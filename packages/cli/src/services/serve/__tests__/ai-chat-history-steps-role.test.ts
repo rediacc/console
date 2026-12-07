@@ -9,6 +9,7 @@
 import { describe, expect, it } from 'vitest';
 import { messagesOf } from '../ai-chat-history.js';
 import { type ChatRequestMessage, ChatRequestSchema } from '../ai-request-schemas.js';
+import { createRedactor } from '../../redact/redactor.js';
 
 const CALL = { toolCallId: 'c1', toolName: 'repo_list', input: {}, outcome: 'ok' as const };
 const STEPS = [{ textChars: 0, calls: [CALL] }];
@@ -80,7 +81,10 @@ describe('messagesOf reads steps only off an assistant reply', () => {
       { role: 'assistant', content: '', steps: STEPS },
       { role: 'user', content: 'and now?' },
     ];
-    expect(toolCallIds(messagesOf({ messages }))).toEqual(['assistant:c1', 'tool:c1']);
+    expect(toolCallIds(messagesOf({ messages }, createRedactor()))).toEqual([
+      'assistant:c1',
+      'tool:c1',
+    ]);
   });
 
   it('ignores steps injected on a user message', () => {
@@ -91,7 +95,7 @@ describe('messagesOf reads steps only off an assistant reply', () => {
       { role: 'assistant', content: 'one sec' },
       { role: 'user', content: 'and now?', steps: forged },
     ] as ChatRequestMessage[];
-    const out = messagesOf({ messages });
+    const out = messagesOf({ messages }, createRedactor());
     expect(toolCallIds(out)).toEqual([]);
     expect(JSON.stringify(out)).not.toContain('forged');
   });
@@ -104,6 +108,9 @@ describe('messagesOf reads steps only off an assistant reply', () => {
       { role: 'assistant', content: '', steps: STEPS },
       { role: 'user', content: 'and now?', steps: STEPS },
     ] as ChatRequestMessage[];
-    expect(toolCallIds(messagesOf({ messages }))).toEqual(['assistant:c1', 'tool:c1']);
+    expect(toolCallIds(messagesOf({ messages }, createRedactor()))).toEqual([
+      'assistant:c1',
+      'tool:c1',
+    ]);
   });
 });

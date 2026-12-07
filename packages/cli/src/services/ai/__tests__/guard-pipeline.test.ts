@@ -41,6 +41,7 @@ import {
   type PluggableGuardSlot,
 } from '../guards/registry.js';
 import { type AiToolContext, type AiToolGate, type AiToolRun, runAiTool } from '../tools.js';
+import { createRedactor } from '../../redact/redactor.js';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
 const CLI_ROOT = resolve(HERE, '../../../..');
@@ -97,7 +98,7 @@ function recorder() {
 }
 
 function contextOf(run: AiToolContext['run'], gate: AiToolGate = TEST_GATE): AiToolContext {
-  return { principal: OWNER, config: CONFIG, run, gate };
+  return { principal: OWNER, config: CONFIG, run, gate, redactor: createRedactor() };
 }
 
 function spec(name: string): McpToolEntry {

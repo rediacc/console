@@ -34,6 +34,7 @@ import {
   stateDigestOf,
 } from '../guards/state.js';
 import { type AiToolContext, type AiToolGate, type AiToolRun, runAiTool } from '../tools.js';
+import { createRedactor } from '../../redact/redactor.js';
 
 const OWNER: SessionPrincipal = {
   orgId: 'org-1',
@@ -139,7 +140,7 @@ function chat(mode: 'ask' | 'skip', ledger: AiApprovalLedger = new AiApprovalLed
 }
 
 function contextOf(run: AiToolContext['run'], gate: AiToolGate, config: RdcConfig): AiToolContext {
-  return { principal: OWNER, config, run, gate };
+  return { principal: OWNER, config, run, gate, redactor: createRedactor() };
 }
 
 function spec(name: string): McpToolEntry {

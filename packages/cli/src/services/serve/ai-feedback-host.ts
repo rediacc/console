@@ -16,6 +16,7 @@ import {
   runFeedbackClassify,
   runFeedbackDraft,
 } from '../ai/feedback-offer.js';
+import type { FenceRedactor } from '../ai/untrusted.js';
 import { type ToolRunLog, toolRequestId } from './ai-chat-tools.js';
 
 /** The two switches the chat request carries; absent means on. */
@@ -37,8 +38,9 @@ export function chatFeedbackHost(input: {
   model: LanguageModel;
   profile: Profile;
   abortSignal: AbortSignal;
+  redactor: FenceRedactor;
 }): ChatFeedbackHost {
-  const { conversationId, flags, runLog, model, profile, abortSignal } = input;
+  const { conversationId, flags, runLog, model, profile, abortSignal, redactor } = input;
   const options = { model, abortSignal };
   return {
     runIdOf: (toolCallId) => toolRequestId(conversationId, toolCallId),
@@ -69,6 +71,7 @@ export function chatFeedbackHost(input: {
       classify: (record) => runFeedbackClassify(profile, record, options),
       draft: (record) => runFeedbackDraft(profile, record, options),
       judged: new Set(),
+      redactor,
     },
   };
 }

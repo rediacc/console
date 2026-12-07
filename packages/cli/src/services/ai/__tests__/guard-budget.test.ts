@@ -28,6 +28,7 @@ import { clearTurnLedgers } from '../guards/ledger.js';
 import { type AiConversationFacts, TEST_GATE } from '../guards/pipeline.js';
 import { GUARD_MODULES } from '../guards/registry.js';
 import { type AiToolContext, type AiToolGate, type AiToolRun, runAiTool } from '../tools.js';
+import { createRedactor } from '../../redact/redactor.js';
 
 const OWNER: SessionPrincipal = {
   orgId: 'org-1',
@@ -97,7 +98,7 @@ function contextOf(
   config: RdcConfig = CONFIG
 ): AiToolContext {
   const gate: AiToolGate = { ...TEST_GATE, facts };
-  return { principal: OWNER, config, run, gate };
+  return { principal: OWNER, config, run, gate, redactor: createRedactor() };
 }
 
 /** The config with an org policy that carries `aiTurnBudget`. */

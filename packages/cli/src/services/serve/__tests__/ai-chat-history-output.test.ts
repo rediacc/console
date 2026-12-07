@@ -30,6 +30,7 @@ import { buildAiTools } from '../../ai/tools.js';
 import { messagesOf, replyFold } from '../ai-chat-history.js';
 import type { DispatchOutcome } from '../command-dispatch.js';
 import type { SessionPrincipal } from '../sessions.js';
+import { createRedactor } from '../../redact/redactor.js';
 
 type StreamPart =
   Awaited<ReturnType<MockLanguageModelV4['doStream']>>['stream'] extends ReadableStream<infer P>
@@ -107,9 +108,16 @@ async function turnOn(
   const events: AiEvent[] = [];
   await runAiTurn({
     model: mock,
-    tools: buildAiTools({ principal: OWNER, config: CONFIG, run, results, gate: TEST_GATE }),
+    tools: buildAiTools({
+      principal: OWNER,
+      config: CONFIG,
+      run,
+      results,
+      gate: TEST_GATE,
+      redactor: createRedactor(),
+    }),
     messages,
-    context: ledgerOf(results.list()),
+    context: ledgerOf(results.list(), createRedactor()),
     emit: (event) => events.push(event),
     issueApproval: () => 'tok',
   });
@@ -152,17 +160,20 @@ describe('a later turn after the result store is gone', () => {
 
     // Turn two on an empty store: the executor slept and its results are gone.
     const empty = new ResultStore();
-    const history = messagesOf({
-      messages: [
-        { role: 'user', content: 'list the repos' },
-        {
-          role: 'assistant',
-          content: opened.text,
-          ...(opened.steps ? { steps: opened.steps } : {}),
-        },
-        { role: 'user', content: 'which URL does it serve?' },
-      ],
-    });
+    const history = messagesOf(
+      {
+        messages: [
+          { role: 'user', content: 'list the repos' },
+          {
+            role: 'assistant',
+            content: opened.text,
+            ...(opened.steps ? { steps: opened.steps } : {}),
+          },
+          { role: 'user', content: 'which URL does it serve?' },
+        ],
+      },
+      createRedactor()
+    );
     const second = await turnOn(empty, history, [textStep('https://a.example')]);
     expect(empty.list('conv')).toEqual([]);
     const sent = JSON.stringify(second.prompt);
@@ -181,31 +192,34 @@ describe('a later turn after the result store is gone', () => {
   });
 
   it('says a ran call whose output was not kept really ran, and offers a rerun', () => {
-    const history = messagesOf({
-      messages: [
-        { role: 'user', content: 'list the repos' },
-        {
-          role: 'assistant',
-          content: 'One repo.',
-          steps: [
-            {
-              calls: [
-                {
-                  toolCallId: 'c1',
-                  toolName: 'repo_list',
-                  input: {},
-                  outcome: 'ok',
-                  rows: 1,
-                  handle: 'r9',
-                },
-              ],
-            },
-            { textChars: 9 },
-          ],
-        },
-        { role: 'user', content: 'and?' },
-      ],
-    });
+    const history = messagesOf(
+      {
+        messages: [
+          { role: 'user', content: 'list the repos' },
+          {
+            role: 'assistant',
+            content: 'One repo.',
+            steps: [
+              {
+                calls: [
+                  {
+                    toolCallId: 'c1',
+                    toolName: 'repo_list',
+                    input: {},
+                    outcome: 'ok',
+                    rows: 1,
+                    handle: 'r9',
+                  },
+                ],
+              },
+              { textChars: 9 },
+            ],
+          },
+          { role: 'user', content: 'and?' },
+        ],
+      },
+      createRedactor()
+    );
     const said = JSON.stringify(history);
     expect(said).toContain('output not retained. It really ran; run the command again');
     expect(said).not.toContain('r9');
@@ -214,24 +228,27 @@ describe('a later turn after the result store is gone', () => {
   it('says an output cut at the bound is partial, and a whole one is not', () => {
     const replay = (output: string) =>
       JSON.stringify(
-        messagesOf({
-          messages: [
-            { role: 'user', content: 'list' },
-            {
-              role: 'assistant',
-              content: 'ok',
-              steps: [
-                {
-                  calls: [
-                    { toolCallId: 'c1', toolName: 'repo_list', input: {}, outcome: 'ok', output },
-                  ],
-                },
-                { textChars: 2 },
-              ],
-            },
-            { role: 'user', content: 'and?' },
-          ],
-        })
+        messagesOf(
+          {
+            messages: [
+              { role: 'user', content: 'list' },
+              {
+                role: 'assistant',
+                content: 'ok',
+                steps: [
+                  {
+                    calls: [
+                      { toolCallId: 'c1', toolName: 'repo_list', input: {}, outcome: 'ok', output },
+                    ],
+                  },
+                  { textChars: 2 },
+                ],
+              },
+              { role: 'user', content: 'and?' },
+            ],
+          },
+          createRedactor()
+        )
       );
     expect(replay('x'.repeat(AI_REPLY_CALL_OUTPUT_MAX_BYTES))).toContain(
       'partial output, truncated'

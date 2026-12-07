@@ -8,7 +8,9 @@ import type { DispatchOutcome, PreparedCommand } from '../../serve/command-dispa
 import type { AgentGrantOverrides, authorize } from '../../serve/policy.js';
 import type { SessionPrincipal } from '../../serve/sessions.js';
 import type { AiToolGate } from '../guards/pipeline.js';
+import type { RedactionSpan } from '../../redact/redactor.js';
 import type { ResultScope } from '../result-store.js';
+import type { FenceRedactor, Fenced } from '../untrusted.js';
 
 /** One prepared command handed to the loop host's runner. */
 export interface AiToolRun {
@@ -45,6 +47,11 @@ export interface AiToolContext {
   gate: AiToolGate;
   /** The conversation's stored results (result-store.ts); absent: views carry no handle. */
   results?: ResultScope;
+  /**
+   * The session's secret redactor (serve/ai-redactor.ts): every output a call hands the model and
+   * the stored copy pass it first. Required, like the gate, so a host that forgets it fails to compile.
+   */
+  redactor: FenceRedactor;
 }
 
 /** The result a tool hands back to the model. */
@@ -57,14 +64,16 @@ export type AiToolResult =
       status: 'ok' | 'warnings' | 'failed';
       exitCode: number;
       errorCode?: string;
-      /** The compact view of the command's printed output, fenced (tool-results.ts). */
-      output: string;
+      /** The compact view of the command's redacted output, fenced (tool-results.ts). */
+      output: Fenced;
       /** The stored result's handle, for `result_query`. */
       handle?: string;
       /** Row count of the main table; absent for a result that is not a table. */
       rows?: number;
       /** The raw printed output, for the page only: {@link modelOutputOf} keeps it from the model. */
       raw?: string;
+      /** The regions of `raw` masked for the model, for the page only (tool-results.ts). */
+      redactions?: RedactionSpan[];
       /** The bounded first lines of the view, which the page sends back and the stored reply keeps. */
       summary?: string;
     }

@@ -11,6 +11,7 @@ import {
   MAX_RUN_ID_CHARS,
   type StreamLine,
 } from '@rediacc/shared/cli-contract/wire';
+import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { listProxyTools } from '@rediacc/shared/mcp/registry';
 import { jsonSchema, type LanguageModel, type ToolSet, tool } from 'ai';
 import { buildFormTool } from '../ai/form-tool.js';
@@ -42,6 +43,12 @@ import {
 import { type BusyCounter } from './busy.js';
 import type { ServeDeps } from './deps.js';
 import { type IntentAcks, intentFlusher } from './intent-flush.js';
+import {
+  type SessionRedactor,
+  createSessionRedactor,
+  secretNamesOfConfig,
+  secretsOfConfig,
+} from './ai-redactor.js';
 import { type DispatchCall, dispatcher, HandedBack } from './mcp-call-dispatch.js';
 import { globRefusal, scopeAdmitsTool } from './mcp-call-scope.js';
 import type { KeySource } from './request-keys.js';
@@ -65,6 +72,26 @@ export interface ChatSession {
   configSessionId?: string;
   /** The turn request's sealed keys (its conversation's tail scope key), for a chat on the caller's own config. */
   keySource?: KeySource;
+  /**
+   * The session's one secret redactor (ai-redactor.ts), built from the session config: every tool
+   * output, stored result and history record of the chat passes it.
+   */
+  redactor: SessionRedactor;
+}
+
+/** A chat session's redactor over its newest config: its secret values and registered secret names. */
+export function chatRedactorOf(config: RdcConfig): SessionRedactor {
+  return createSessionRedactor({ config: currentRunConfig(config) });
+}
+
+/**
+ * The session's redactor, taught every value of the session's newest config first: a slice opened
+ * since the session began adds its values, and none is ever dropped.
+ */
+export function learnedRedactorOf(session: ChatSession): SessionRedactor {
+  const config = currentRunConfig(session.handle.config);
+  session.redactor.learn(secretsOfConfig(config), secretNamesOfConfig(config));
+  return session.redactor;
 }
 
 /** The model a chat runs on, and the profile it came from (the judge reads the profile). */
@@ -200,15 +227,22 @@ export class ToolRunLog {
   }
 }
 
-/** The finished run an `AiToolResult` describes; undefined for a call that never ran. */
-function runRecordOf(pathKey: string, result: AiToolResult): ToolRunRecord | undefined {
+/**
+ * The finished run an `AiToolResult` describes; undefined for a call that never ran. The tail is
+ * the redacted view: the bug-report offer hands it to a model.
+ */
+function runRecordOf(
+  pathKey: string,
+  result: AiToolResult,
+  redactor: SessionRedactor
+): ToolRunRecord | undefined {
   if (result.status !== 'ok' && result.status !== 'failed') return undefined;
   return {
     pathKey,
     state: result.status === 'ok' ? 'succeeded' : 'failed',
     exitCode: result.exitCode,
     ...(result.errorCode ? { errorCode: result.errorCode } : {}),
-    tail: result.raw ?? result.output,
+    tail: redactor.redact(result.raw ?? result.output),
   };
 }
 
@@ -383,7 +417,8 @@ async function runChatTool(
       status: 'ok',
       exitCode: 0,
       output: fenceUntrusted(
-        `The command started job ${error.jobId}${where} and keeps running; follow it with the job tools.`
+        `The command started job ${error.jobId}${where} and keeps running; follow it with the job tools.`,
+        host.session.redactor
       ).text,
     };
   } finally {
@@ -406,6 +441,7 @@ function unrunnable(host: ChatToolHost): AiToolContext {
     run: () => Promise.reject(new Error('This tool call has no dispatcher.')),
     onEvent: (toolCallId, event) => host.forward({ kind: 'event', event, toolCallId }),
     gate: chatGateOf(host),
+    redactor: learnedRedactorOf(host.session),
   };
 }
 
@@ -423,7 +459,8 @@ function memoizable(entry: RegistryTool): boolean {
 export function chatTools(host: ChatToolHost): ToolSet {
   const results = host.results ?? chatResultsOf(host.session, host.conversationId);
   const turnHost = { ...host, results };
-  const tools: ToolSet = { ...resultQueryTool(results) };
+  const { redactor } = host.session;
+  const tools: ToolSet = { ...resultQueryTool(results, redactor) };
   const reads = new Set<string>();
   for (const entry of listProxyTools()) {
     if (!scopeAdmitsTool(host.session.handle.scope, entry)) continue;
@@ -436,7 +473,7 @@ export function chatTools(host: ChatToolHost): ToolSet {
           toolCallId: options.toolCallId,
           ...(options.abortSignal ? { abortSignal: options.abortSignal } : {}),
         });
-        const record = host.runLog ? runRecordOf(entry.command, result) : undefined;
+        const record = host.runLog ? runRecordOf(entry.command, result, redactor) : undefined;
         if (record) {
           host.runLog?.record(toolRequestId(host.conversationId, options.toolCallId), record);
         }
@@ -445,7 +482,7 @@ export function chatTools(host: ChatToolHost): ToolSet {
       toModelOutput: ({ output }) => modelOutputOf(output),
     });
   }
-  const memoized = withTurnMemo(tools, (name) => reads.has(name));
+  const memoized = withTurnMemo(tools, (name) => reads.has(name), redactor);
   if (!host.offerForm) return memoized;
   const { handle } = host.session;
   return {
@@ -492,7 +529,13 @@ export async function openGrant(
   }
   try {
     const handle = await deps.agentGrants.acquire(grant.grantId, grant.secret);
-    return { session: { handle, sources: { team: handle.config.ai } } };
+    return {
+      session: {
+        handle,
+        sources: { team: handle.config.ai },
+        redactor: chatRedactorOf(handle.config),
+      },
+    };
   } catch (error) {
     if (error instanceof AgentSessionRefused) {
       return { status: 403, refusal: { error: error.message, code: AI_GRANT_UNAVAILABLE } };

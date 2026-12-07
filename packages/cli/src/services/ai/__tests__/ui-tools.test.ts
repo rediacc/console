@@ -14,6 +14,7 @@ import { TEST_GATE } from '../guards/pipeline.js';
 import { runAiTurn } from '../loop.js';
 import { buildAiTools } from '../tools.js';
 import { ASK_FORM_TOOL, PLAN_TOOL, PRESENT_TOOL, UI_TOOL_NAMES, uiEventOf } from '../ui-tools.js';
+import { createRedactor } from '../../redact/redactor.js';
 
 type StreamPart =
   Awaited<ReturnType<MockLanguageModelV4['doStream']>>['stream'] extends ReadableStream<infer P>
@@ -57,6 +58,7 @@ describe('the UI tools', () => {
     expect(listProxyTools().some((t) => t.name === ASK_FORM_TOOL)).toBe(false);
     const built = buildAiTools({
       gate: TEST_GATE,
+      redactor: createRedactor(),
       principal: {
         orgId: 'o',
         teamId: null,

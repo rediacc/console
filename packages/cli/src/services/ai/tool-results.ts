@@ -5,6 +5,10 @@
  * the raw text for its expandable card, and `result_query` (result-query.ts) answers follow-up
  * questions from the stored copy. A read-only call repeated with the same input in one turn is
  * answered from the first call, never run twice.
+ *
+ * Every text the model can read passes the session's secret redactor first (PLAN-sma-secrets
+ * Design 2): the stored copy, the view, its summary and the fenced output hold placeholders, and
+ * only the page's raw copy keeps the real values, with the page-only `redactions` spans over it.
  */
 
 import { AI_RUN_SUMMARY_MAX } from '@rediacc/shared/ai/seal';
@@ -18,9 +22,10 @@ import {
   ResultQueryInputSchema,
   runResultQuery,
 } from './result-query.js';
+import type { RedactionSpan } from '../redact/redactor.js';
 import type { ResultScope } from './result-store.js';
 import { RESULT_TOKEN_BUDGET, viewOf } from './result-view.js';
-import { fenceUntrusted, stripAnsi } from './untrusted.js';
+import { type FenceRedactor, type Fenced, fenceUntrusted, stripAnsi } from './untrusted.js';
 
 /** The raw text a tool result carries to the page; a longer one is cut and says so. */
 export const RAW_FOR_PAGE_LIMIT = 256 * 1024;
@@ -28,21 +33,47 @@ export const RAW_FOR_PAGE_LIMIT = 256 * 1024;
 /** What a ran command hands back: the fenced view the model reads, and the page's extras. */
 export interface ShapedOutput {
   /**
-   * The fenced compact view; the only text of the result the model reads. The reply's steps keep
-   * its head unfenced (shared ai/seal.ts `foldReplyStep`), so a later turn reads it again.
+   * The fenced compact view of the redacted output; the only text of the result the model reads.
+   * The reply's steps keep its head unfenced (shared ai/seal.ts `foldReplyStep`), so a later turn
+   * reads it again.
    */
-  output: string;
+  output: Fenced;
   /** The stored result's handle, when the chat keeps a store. */
   handle?: string;
   /** Row count of the main table; absent for a result that is not a table. */
   rows?: number;
-  /** The raw printed output for the page's card; never sent to the model. */
+  /** The raw printed output for the page's card, real values included; never sent to the model. */
   raw?: string;
   /**
-   * The first lines of the view, bounded, which the page sends back and the stored reply keeps:
-   * a later turn reads what this command answered even after the result store lost it.
+   * The regions of `raw` the redactor masked for the model, each with its label, so the page marks
+   * them; absent when nothing in `raw` was masked. Page-only, like `raw`.
+   */
+  redactions?: RedactionSpan[];
+  /**
+   * The first lines of the redacted view, bounded, which the page sends back and the stored reply
+   * keeps: a later turn reads what this command answered even after the result store lost it.
    */
   summary?: string;
+}
+
+/**
+ * The page-only fields of one output: the raw copy, cut at {@link RAW_FOR_PAGE_LIMIT} with a note,
+ * and the redaction spans that fall inside the kept part, the last one cut at its end.
+ */
+function pageFieldsOf(
+  raw: string,
+  spans: readonly RedactionSpan[]
+): Pick<ShapedOutput, 'raw' | 'redactions'> {
+  if (raw === '') return {};
+  const kept = Math.min(raw.length, RAW_FOR_PAGE_LIMIT);
+  const pageRaw =
+    raw.length > RAW_FOR_PAGE_LIMIT
+      ? `${raw.slice(0, RAW_FOR_PAGE_LIMIT)}\n[${raw.length - RAW_FOR_PAGE_LIMIT} more characters held by the executor]`
+      : raw;
+  const redactions = spans
+    .filter((span) => span.start < kept)
+    .map((span) => ({ ...span, end: Math.min(span.end, kept) }));
+  return { raw: pageRaw, ...(redactions.length === 0 ? {} : { redactions }) };
 }
 
 /**
@@ -69,48 +100,53 @@ export function runSummaryOf(viewText: string, limit = AI_RUN_SUMMARY_MAX): stri
   return summary.slice(0, limit);
 }
 
-/** Store one printed output and build the view the model reads. */
+/**
+ * Store one printed output and build the view the model reads. The redactor runs on the whole
+ * output before the store, the view and its cut, so the stored copy and everything the model reads
+ * hold placeholders and no cut splits a secret.
+ */
 export function shapeOutput(
   printed: string,
   call: {
     tool: string;
     input: Record<string, unknown>;
     status: 'ok' | 'warnings' | 'failed';
+    redactor: FenceRedactor;
     results?: ResultScope;
     budget?: number;
   }
 ): ShapedOutput {
   const raw = stripAnsi(printed);
+  const redacted = call.redactor.redactWithSpans(raw);
   const stored = call.results?.put({
     tool: call.tool,
     input: call.input,
     status: call.status,
-    raw,
+    raw: redacted.text,
   });
-  const view = viewOf(raw, {
+  const view = viewOf(redacted.text, {
     budget: call.budget ?? RESULT_TOKEN_BUDGET,
     ...(stored ? { handle: stored.handle } : {}),
   });
   if (stored && view.rows !== undefined) stored.rows = view.rows;
   const lead = stored ? [`handle: ${stored.handle}`] : [];
   const summary = runSummaryOf(view.text);
-  const pageRaw =
-    raw.length > RAW_FOR_PAGE_LIMIT
-      ? `${raw.slice(0, RAW_FOR_PAGE_LIMIT)}\n[${raw.length - RAW_FOR_PAGE_LIMIT} more characters held by the executor]`
-      : raw;
   return {
-    output: fenceUntrusted([...lead, view.text].join('\n')).text,
+    output: fenceUntrusted([...lead, view.text].join('\n'), call.redactor).text,
     ...(stored ? { handle: stored.handle } : {}),
     ...(view.rows === undefined ? {} : { rows: view.rows }),
-    ...(raw === '' ? {} : { raw: pageRaw }),
+    ...pageFieldsOf(raw, redacted.spans),
     ...(summary === undefined ? {} : { summary }),
   };
 }
 
-/** The keys of a tool result the page reads and the model never does: the raw copy and its summary. */
-const PAGE_ONLY_KEYS = new Set(['raw', 'summary']);
+/**
+ * The keys of a tool result the page reads and the model never does: the raw copy, its redaction
+ * spans and the summary.
+ */
+const PAGE_ONLY_KEYS = new Set(['raw', 'redactions', 'summary']);
 
-/** What the model reads of a tool result: everything but the page's raw copy and summary. */
+/** What the model reads of a tool result: everything but the page-only keys. */
 export function modelOutputOf(output: unknown): ToolResultOutput {
   if (typeof output !== 'object' || output === null) {
     return { type: 'json', value: (output ?? null) as never };
@@ -121,18 +157,18 @@ export function modelOutputOf(output: unknown): ToolResultOutput {
   return { type: 'json', value: rest as never };
 }
 
-/** The `result_query` tool over one conversation's stored results. */
-export function resultQueryTool(results: ResultScope): ToolSet {
+/** The `result_query` tool over one conversation's stored results, answering through `redactor`. */
+export function resultQueryTool(results: ResultScope, redactor: FenceRedactor): ToolSet {
   return {
     [RESULT_QUERY_TOOL]: tool({
       description: RESULT_QUERY_DESCRIPTION,
       inputSchema: ResultQueryInputSchema,
       execute: (input) => {
-        const answer = runResultQuery(results, input);
+        const answer = runResultQuery(results, input, redactor);
         return Promise.resolve({
           status: answer.ok ? 'ok' : 'failed',
           exitCode: answer.ok ? 0 : 1,
-          output: fenceUntrusted(answer.text).text,
+          output: fenceUntrusted(answer.text, redactor).text,
           handle: input.handle,
           ...(answer.rows === undefined ? {} : { rows: answer.rows }),
         });
@@ -159,10 +195,12 @@ export function callKeyOf(name: string, input: unknown): string {
 export class TurnMemo {
   private readonly seen = new Map<string, Promise<unknown>>();
 
+  constructor(private readonly redactor: FenceRedactor) {}
+
   /** `run`, or the earlier identical call's answer pointed at by handle. */
   async call<T>(key: string, run: () => Promise<T>): Promise<T | Record<string, unknown>> {
     const earlier = this.seen.get(key);
-    if (earlier !== undefined) return repeatOf(await earlier);
+    if (earlier !== undefined) return repeatOf(await earlier, this.redactor);
     const first = run();
     this.seen.set(key, first);
     // A failed or refused first call is not memoized: the repeat may be a deliberate retry.
@@ -186,7 +224,7 @@ export class TurnMemo {
 }
 
 /** The short answer of a repeated identical call: a pointer to the first result, not its rows again. */
-function repeatOf(first: unknown): Record<string, unknown> {
+function repeatOf(first: unknown, redactor: FenceRedactor): Record<string, unknown> {
   const prior = (first ?? {}) as { handle?: unknown; rows?: unknown; status?: unknown };
   const handle = typeof prior.handle === 'string' ? prior.handle : undefined;
   const rows = typeof prior.rows === 'number' ? `, ${prior.rows} rows` : '';
@@ -197,7 +235,7 @@ function repeatOf(first: unknown): Record<string, unknown> {
     status: 'ok',
     exitCode: 0,
     repeated: true,
-    output: fenceUntrusted(text).text,
+    output: fenceUntrusted(text, redactor).text,
     ...(handle ? { handle } : {}),
     ...(typeof prior.rows === 'number' ? { rows: prior.rows } : {}),
   };
@@ -207,10 +245,15 @@ function repeatOf(first: unknown): Record<string, unknown> {
  * `tools` with one turn's memo: a call of a tool `reads` admits, repeated with the same input,
  * answers from the first call. Any other command (one that may change what the reads saw, such
  * as a fork) clears the memo once it ran, so a read after it runs again. `result_query` only reads
- * stored results and leaves the memo. Build it once per turn.
+ * stored results and leaves the memo. Build it once per turn; a repeat's pointer is fenced through
+ * `redactor` like every other result.
  */
-export function withTurnMemo(tools: ToolSet, reads: (name: string) => boolean): ToolSet {
-  const memo = new TurnMemo();
+export function withTurnMemo(
+  tools: ToolSet,
+  reads: (name: string) => boolean,
+  redactor: FenceRedactor
+): ToolSet {
+  const memo = new TurnMemo(redactor);
   const out: ToolSet = {};
   for (const [name, entry] of Object.entries(tools)) {
     const execute = entry.execute;

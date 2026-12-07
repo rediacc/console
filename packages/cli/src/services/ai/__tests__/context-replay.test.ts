@@ -32,6 +32,7 @@ import { resultQueryTool, withTurnMemo } from '../tool-results.js';
 import { buildAiTools } from '../tools.js';
 import { fenceUntrusted, TOOL_OUTPUT_RULE } from '../untrusted.js';
 import { HOSTINGER_REPOS, machineReposOutput, repoListOutput } from './fixtures/hostinger-repos.js';
+import { createRedactor } from '../../redact/redactor.js';
 
 type StreamPart =
   Awaited<ReturnType<MockLanguageModelV4['doStream']>>['stream'] extends ReadableStream<infer P>
@@ -144,7 +145,7 @@ function legacyTools(): ToolSet {
         Promise.resolve({
           status: 'ok',
           exitCode: 0,
-          output: fenceUntrusted(outputOf(entry.command)).text,
+          output: fenceUntrusted(outputOf(entry.command), createRedactor()).text,
         }),
     });
   }
@@ -209,17 +210,25 @@ async function replayCurrent(
     const mock = new MockLanguageModelV4({ doStream: scriptOf(turn) });
     const tools = withTurnMemo(
       {
-        ...resultQueryTool(results),
-        ...buildAiTools({ principal: OWNER, config: CONFIG, run, results, gate: TEST_GATE }),
+        ...resultQueryTool(results, createRedactor()),
+        ...buildAiTools({
+          principal: OWNER,
+          config: CONFIG,
+          run,
+          results,
+          gate: TEST_GATE,
+          redactor: createRedactor(),
+        }),
       },
-      (name) => name === 'repo_list' || name === 'machine_repos'
+      (name) => name === 'repo_list' || name === 'machine_repos',
+      createRedactor()
     );
     const errors: string[] = [];
     await runAiTurn({
       model: mock,
       tools,
       messages: [...history],
-      context: ledgerOf(results.list()),
+      context: ledgerOf(results.list(), createRedactor()),
       emit: (event) => {
         if (event.type === 'error') errors.push(event.message);
       },
@@ -251,7 +260,7 @@ describe('the hostinger session replayed', () => {
     const results = resultScopeOf(store, 'conv');
     const first = results.get('r1');
     expect(first?.rows).toBe(17);
-    const { execute } = resultQueryTool(results).result_query;
+    const { execute } = resultQueryTool(results, createRedactor()).result_query;
     const answer = (await execute?.({ handle: 'r2', select: ['name'] }, {
       toolCallId: 'q',
       messages: [],
@@ -309,7 +318,7 @@ describe('the hostinger session replayed', () => {
   it('tells the next turn which results already ran, so the model never disowns them', async () => {
     const store = new ResultStore();
     await replayCurrent(store);
-    const ledger = ledgerOf(resultScopeOf(store, 'conv').list());
+    const ledger = ledgerOf(resultScopeOf(store, 'conv').list(), createRedactor());
     expect(ledger).toContain('r1\tmachine_repos name=hostinger\tok, 17 rows');
     expect(ledger).toContain('r2\trepo_list machine=hostinger\tok, 17 rows');
   });

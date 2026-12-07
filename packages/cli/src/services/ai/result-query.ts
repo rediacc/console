@@ -8,6 +8,11 @@
  *
  * The answer is rendered within the same token budget as a first view (result-view.ts), and the
  * caller fences it, since the rows are still command output.
+ *
+ * Every query reads the stored copy through the session's redactor (PLAN-sma-secrets Design 2):
+ * the store already holds the redacted output, and a value the session learned after it was stored
+ * is masked again before any filter, grep or row reads it, so neither the answer nor a match count
+ * reveals a known secret.
  */
 
 import { AI_RESULT_QUERY_TOOL } from '@rediacc/shared/ai/suggestion';
@@ -21,6 +26,7 @@ import {
   tableShape,
   unwrapEnvelope,
 } from './result-view.js';
+import type { FenceRedactor } from './untrusted.js';
 
 /** A helper tool: it runs no command, so the page never shows it as one. */
 export const RESULT_QUERY_TOOL = AI_RESULT_QUERY_TOOL;
@@ -293,16 +299,30 @@ function rowsAnswer(
   return { ok: true, text: `${table.text}${paging}`, rows: total };
 }
 
-/** Evaluate one query over a stored result. */
+/** `value` with every string in it, keys included, passed through `redactor`. */
+function redactedJson(value: Json, redactor: FenceRedactor): Json {
+  if (typeof value === 'string') return redactor.redact(value);
+  if (Array.isArray(value)) return value.map((item) => redactedJson(item, redactor));
+  if (value === null || typeof value !== 'object') return value;
+  return Object.fromEntries(
+    Object.entries(value).map(([key, inner]) => [
+      redactor.redact(key),
+      redactedJson(inner, redactor),
+    ])
+  );
+}
+
+/** Evaluate one query over a stored result, read through `redactor`. */
 export function runResultQuery(
   results: ResultScope,
   input: Query,
+  redactor: FenceRedactor,
   budget = RESULT_TOKEN_BUDGET
 ): QueryAnswer {
   const stored = results.get(input.handle);
   if (!stored) return missingHandle(results, input.handle);
-  if (stored.json === undefined) return textQuery(stored.raw, input, budget);
-  const picked = listOf(stored.json, input.path);
+  if (stored.json === undefined) return textQuery(redactor.redact(stored.raw), input, budget);
+  const picked = listOf(redactedJson(stored.json, redactor), input.path);
   if (typeof picked === 'string') return { ok: false, text: picked };
   const rows = picked.list.filter((row) => (input.where ?? []).every((c) => matches(row, c)));
   if (input.groupBy) return groupCounts(rows, input.groupBy, rows.length, budget);

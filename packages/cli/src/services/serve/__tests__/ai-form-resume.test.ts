@@ -34,6 +34,8 @@ import {
 import { AiFormAnswers } from '../ai-form-routes.js';
 import { ChatRequestSchema } from '../ai-request-schemas.js';
 import type { SessionPrincipal } from '../sessions.js';
+import { createRedactor } from '../../redact/redactor.js';
+import type { Fenced } from '../../ai/untrusted.js';
 
 const SENTINEL = 'S3NTINEL-dns/token+value';
 const ENCODED = [
@@ -142,7 +144,8 @@ const echoing: FormResumeHost['run'] = (_spec, input, call, options) => {
     status: 'failed',
     exitCode: 1,
     errorCode: 'CF_AUTH',
-    output: `Cloudflare refused ${ENCODED.join(' and ')} for ${call.toolCallId}`,
+    // A stub of the run: its output stands in for one the fence built.
+    output: `Cloudflare refused ${ENCODED.join(' and ')} for ${call.toolCallId}` as Fenced,
   } satisfies AiToolResult);
 };
 
@@ -224,7 +227,11 @@ describe('every exit of a form resume withdraws the grants (review b481489e.1)',
     let runs = 0;
     const { host, revoked, events } = setup(() => {
       runs += 1;
-      return Promise.resolve({ status: 'ok', exitCode: 0, output: 'ran' } satisfies AiToolResult);
+      return Promise.resolve({
+        status: 'ok',
+        exitCode: 0,
+        output: 'ran' as Fenced,
+      } satisfies AiToolResult);
     });
     // The first handle is good; a second one, for another secret field, is not a live handle.
     const answered = host.answers.take(PRINCIPAL, 'conv-1', 'call-1');
@@ -288,7 +295,7 @@ describe('an answered form in the history', () => {
         { role: 'user', content: 'why?' },
       ],
     });
-    const messages = messagesOf(body);
+    const messages = messagesOf(body, createRedactor());
     const calls = messages.flatMap((m) =>
       Array.isArray(m.content) ? m.content.filter((p) => p.type === 'tool-call') : []
     );
@@ -308,7 +315,9 @@ describe('an answered form in the history', () => {
         { role: 'user', content: 'never mind' },
       ],
     });
-    expect(JSON.stringify(messagesOf(body))).toContain('Put a form to the user with ask_form');
+    expect(JSON.stringify(messagesOf(body, createRedactor()))).toContain(
+      'Put a form to the user with ask_form'
+    );
   });
 
   it('refuses a form on a user message and an answer on a reply', () => {
@@ -339,7 +348,7 @@ describe('an answered form in the history', () => {
         { role: 'user', content: '', formAnswer: RECORD },
       ],
     });
-    const text = JSON.stringify(messagesOf(body));
+    const text = JSON.stringify(messagesOf(body, createRedactor()));
     expect(text).toContain('"provided"');
     expect(text).not.toContain('Put a form to the user');
   });

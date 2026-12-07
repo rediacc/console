@@ -17,6 +17,7 @@ import {
   runFeedbackClassify,
   runFeedbackDraft,
 } from '../feedback-offer.js';
+import { createRedactor } from '../../redact/redactor.js';
 
 const TOKEN = 'abcdefgh12345678ZYXW';
 const USAGE = {
@@ -61,6 +62,7 @@ function setup(run: FeedbackRunRecord | undefined, over: Partial<FeedbackOfferDe
     classify,
     draft,
     judged: new Set(),
+    redactor: createRedactor(),
     ...over,
   };
   return { deps, classify, draft };

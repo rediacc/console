@@ -6,7 +6,7 @@
  * the table does not know is ambiguous and goes to one classify-only model call. Each run is judged
  * once. The draft comes from the server run record and its opened sealed tail, never from the
  * conversation or the local ring buffer, and every text that leaves this module has passed
- * `scrubText`. The offer is a typed `feedback_offer` event; the send is the account worker's route
+ * `scrubText`; the opened tail passes the session's secret redactor first. The offer is a typed `feedback_offer` event; the send is the account worker's route
  * on the user's click, so nothing here holds a feedback credential or posts a report.
  */
 
@@ -17,6 +17,7 @@ import type { AiEvent } from '@rediacc/shared/cli-contract/wire';
 import { generateText, type LanguageModel } from 'ai';
 import { z } from 'zod';
 import { createProviderModel, type ProviderModelOptions } from './provider.js';
+import type { FenceRedactor } from './untrusted.js';
 
 /** The `feedback_offer` member of the wire's `AiEventSchema`. */
 type FeedbackOfferEvent = Extract<AiEvent, { type: 'feedback_offer' }>;
@@ -36,7 +37,7 @@ export interface RedactedRunRecord {
   readonly pathKey: string;
   readonly exitCode?: number;
   readonly errorCode?: string;
-  /** The opened tail after `scrubText`, empty when the row has none or it would not open. */
+  /** The opened tail after the session redactor and `scrubText`, empty when the row has none or it would not open. */
   readonly tail: string;
 }
 
@@ -72,6 +73,8 @@ export interface FeedbackOfferDeps {
   readonly draft: (record: RedactedRunRecord) => Promise<FeedbackDraft>;
   /** Runs already judged, so a run is judged once. */
   readonly judged: Set<string>;
+  /** The session's secret redactor, which the opened tail passes before any model reads it. */
+  readonly redactor: FenceRedactor;
 }
 
 export type FeedbackOfferVerdict =
@@ -89,7 +92,7 @@ async function redact(run: FeedbackRunRecord, deps: FeedbackOfferDeps): Promise<
   let tail = '';
   if (run.sealedTail) {
     try {
-      tail = scrubText(await deps.openTail(run.sealedTail));
+      tail = scrubText(deps.redactor.redact(await deps.openTail(run.sealedTail)));
     } catch {
       tail = '';
     }

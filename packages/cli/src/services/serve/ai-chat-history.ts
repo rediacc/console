@@ -46,6 +46,7 @@ import {
   userRunNote,
 } from '../ai/context-trim.js';
 import { recheckedSuggestions } from '../ai/suggest.js';
+import type { FenceRedactor } from '../ai/untrusted.js';
 import {
   formAnswerMessages,
   formRan,
@@ -85,11 +86,14 @@ export function trimmedHistory(messages: ModelMessage[]): ModelMessage[] {
  * the user wrote past is noted on its reply. A call a later reply or this turn's resume answers
  * again under the same id is left out of the earlier reply, so every id is called once.
  */
-export function messagesOf(body: {
-  messages: readonly ChatRequestMessage[];
-  author?: ChatRequest['author'];
-  resume?: ChatRequest['resume'];
-}): ModelMessage[] {
+export function messagesOf(
+  body: {
+    messages: readonly ChatRequestMessage[];
+    author?: ChatRequest['author'];
+    resume?: ChatRequest['resume'];
+  },
+  redactor: FenceRedactor
+): ModelMessage[] {
   const answered = new Set(
     body.messages.flatMap((m) => [
       ...(m.questionAnswer ? [m.questionAnswer.toolCallId] : []),
@@ -103,9 +107,9 @@ export function messagesOf(body: {
     body.messages.flatMap((m, index): ModelMessage[] => {
       if (m.role === 'user') {
         // The account names who sent the turn's new message, so the model knows who answered it.
-        return userMessagesOf(m, index === last ? body.author?.name : undefined, forms);
+        return userMessagesOf(m, index === last ? body.author?.name : undefined, forms, redactor);
       }
-      return replyMessagesOf(m, answered, callsLater[index] ?? new Set());
+      return replyMessagesOf(m, answered, callsLater[index] ?? new Set(), redactor);
     })
   );
 }
@@ -114,27 +118,29 @@ export function messagesOf(body: {
 function userMessagesOf(
   m: ChatRequestMessage,
   by: string | undefined,
-  forms: HistoryForms
+  forms: HistoryForms,
+  redactor: FenceRedactor
 ): ModelMessage[] {
-  if (m.questionAnswer) return answerMessagesOf(m, m.questionAnswer, by);
+  if (m.questionAnswer) return answerMessagesOf(m, m.questionAnswer, by, redactor);
   if (m.formAnswer) {
     const answer = formAnswerMessages(m.formAnswer, forms);
     return m.content.trim() === ''
       ? answer
-      : [...answer, { role: 'user', content: userContentOf(m) }];
+      : [...answer, { role: 'user', content: userContentOf(m, redactor) }];
   }
-  return [{ role: 'user', content: userContentOf(m) }];
+  return [{ role: 'user', content: userContentOf(m, redactor) }];
 }
 
 /** An earlier reply as the model reads it: rebuilt from its steps, else its text form. */
 function replyMessagesOf(
   m: ChatRequestMessage,
   answered: ReadonlySet<string>,
-  callsLater: ReadonlySet<string>
+  callsLater: ReadonlySet<string>,
+  redactor: FenceRedactor
 ): ModelMessage[] {
-  const steps = stepMessagesOf(m, answered, callsLater);
+  const steps = stepMessagesOf(m, answered, callsLater, redactor);
   if (steps) return steps;
-  const content = assistantContentOf(m, answered);
+  const content = assistantContentOf(m, answered, redactor);
   return content === '' ? [] : [{ role: 'assistant', content }];
 }
 
@@ -170,7 +176,11 @@ function stepsOf(m: ChatRequestMessage | undefined): AiReplyStep[] {
 const CARD_TOOLS: ReadonlySet<string> = new Set([AI_PLAN_TOOL, AI_PRESENT_TOOL]);
 
 /** The result part answering one call of an earlier step. */
-function stepResultPart(call: AiReplyCall, summary: string | undefined): ToolContent[number] {
+function stepResultPart(
+  call: AiReplyCall,
+  summary: string | undefined,
+  redactor: FenceRedactor
+): ToolContent[number] {
   const { toolCallId, toolName } = call;
   if (CARD_TOOLS.has(toolName) && call.outcome === 'ok') {
     return {
@@ -184,7 +194,7 @@ function stepResultPart(call: AiReplyCall, summary: string | undefined): ToolCon
     type: 'tool-result',
     toolCallId,
     toolName,
-    output: { type: 'text', value: stepResultText(call, summary) },
+    output: { type: 'text', value: stepResultText(call, redactor, summary) },
   };
 }
 
@@ -196,7 +206,8 @@ function stepResultPart(call: AiReplyCall, summary: string | undefined): ToolCon
 function stepMessagesOf(
   m: ChatRequestMessage,
   answered: ReadonlySet<string>,
-  callsLater: ReadonlySet<string>
+  callsLater: ReadonlySet<string>,
+  redactor: FenceRedactor
 ): ModelMessage[] | undefined {
   const steps = stepsOf(m);
   if (!stepsCall(steps)) return undefined;
@@ -215,7 +226,7 @@ function stepMessagesOf(
     const calls = (step.calls ?? []).filter(
       (call) => !callsLater.has(call.toolCallId) && !form.ofForm(call)
     );
-    out.push(...oneStepMessages(text, calls, summaries));
+    out.push(...oneStepMessages(text, calls, summaries, redactor));
   }
   const tail = [m.content.slice(offset).trim(), ...replyNotesOf(m, answered)]
     .filter((part) => part !== '')
@@ -227,7 +238,8 @@ function stepMessagesOf(
 function oneStepMessages(
   text: string,
   calls: readonly AiReplyCall[],
-  summaries: ReadonlyMap<string, string>
+  summaries: ReadonlyMap<string, string>,
+  redactor: FenceRedactor
 ): ModelMessage[] {
   const content: Exclude<AssistantContent, string> = text === '' ? [] : [{ type: 'text', text }];
   for (const call of calls) {
@@ -244,7 +256,7 @@ function oneStepMessages(
     { role: 'assistant', content },
     {
       role: 'tool',
-      content: calls.map((call) => stepResultPart(call, summaries.get(call.toolCallId))),
+      content: calls.map((call) => stepResultPart(call, summaries.get(call.toolCallId), redactor)),
     },
   ];
 }
@@ -278,11 +290,14 @@ function replyNotesOf(m: ChatRequestMessage, answered: ReadonlySet<string>): str
 function answerMessagesOf(
   m: ChatRequestMessage,
   record: AiQuestionAnswerRecord,
-  answeredBy: string | undefined
+  answeredBy: string | undefined,
+  redactor: FenceRedactor
 ): ModelMessage[] {
   const answer = answeredQuestionMessages(record, answeredBy);
   const runs = m.userRuns ?? [];
-  return runs.length > 0 ? [...answer, { role: 'user', content: userRunNote(runs) }] : answer;
+  return runs.length > 0
+    ? [...answer, { role: 'user', content: userRunNote(runs, redactor) }]
+    : answer;
 }
 
 /**
@@ -322,15 +337,19 @@ function unansweredQuestionNote(asked: AiAskedQuestions): string {
 }
 
 /** A user message as the model reads it: the record of the commands the user ran, then its text. */
-function userContentOf(m: ChatRequestMessage): string {
+function userContentOf(m: ChatRequestMessage, redactor: FenceRedactor): string {
   const runs = m.userRuns ?? [];
-  return runs.length > 0 ? `${userRunNote(runs)}\n\n${m.content}` : m.content;
+  return runs.length > 0 ? `${userRunNote(runs, redactor)}\n\n${m.content}` : m.content;
 }
 
 /** An earlier reply stored before steps were kept: its run record, its text, its offers, its failure note. */
-function assistantContentOf(m: ChatRequestMessage, answered: ReadonlySet<string>): string {
+function assistantContentOf(
+  m: ChatRequestMessage,
+  answered: ReadonlySet<string>,
+  redactor: FenceRedactor
+): string {
   const ran = ranCommandsOf(m.runs);
-  return [ran.length > 0 ? runRecordOf(ran) : '', m.content, ...replyNotesOf(m, answered)]
+  return [ran.length > 0 ? runRecordOf(ran, redactor) : '', m.content, ...replyNotesOf(m, answered)]
     .filter((part) => part !== '')
     .join('\n\n');
 }

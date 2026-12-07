@@ -23,6 +23,7 @@ import {
   checkedCommandOf,
   runAiTool,
 } from '../tools.js';
+import { createRedactor } from '../../redact/redactor.js';
 
 const OWNER: SessionPrincipal = {
   orgId: 'org-1',
@@ -83,7 +84,7 @@ function recorder() {
 }
 
 function contextOf(run: AiToolContext['run'], config = configWith()): AiToolContext {
-  return { principal: OWNER, config, run, gate: TEST_GATE };
+  return { principal: OWNER, config, run, gate: TEST_GATE, redactor: createRedactor() };
 }
 
 function spec(name: string): AiToolSpec {

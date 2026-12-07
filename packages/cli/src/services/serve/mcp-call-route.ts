@@ -64,6 +64,7 @@ import {
 } from './mcp-call-result.js';
 import { globRefusal, scopeAdmitsTool } from './mcp-call-scope.js';
 import { pageOf } from './result-page.js';
+import { createSessionRedactor } from './ai-redactor.js';
 import { sliceRecorderOf } from './sliced-config.js';
 
 /** The reason a local-only tool gives when its registry entry states none. */
@@ -178,6 +179,7 @@ async function guarded(
         agentGrant: handle.overrides,
         authorize: call.deps.authorize,
         gate: MCP_GATE,
+        redactor: createSessionRedactor({ config: handle.config }),
         run: async (run) => {
           captured = await dispatch(run);
           return captured;

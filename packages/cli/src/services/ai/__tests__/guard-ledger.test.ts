@@ -28,6 +28,7 @@ import {
 import { type AiConversationFacts, TEST_GATE } from '../guards/pipeline.js';
 import { GUARD_MODULES } from '../guards/registry.js';
 import { type AiToolContext, type AiToolGate, type AiToolRun, runAiTool } from '../tools.js';
+import { createRedactor } from '../../redact/redactor.js';
 
 const OWNER: SessionPrincipal = {
   orgId: 'org-1',
@@ -98,7 +99,7 @@ function recorder(
 
 function contextOf(run: AiToolContext['run'], facts?: AiConversationFacts): AiToolContext {
   const gate: AiToolGate = facts ? { ...TEST_GATE, facts } : TEST_GATE;
-  return { principal: OWNER, config: CONFIG, run, gate };
+  return { principal: OWNER, config: CONFIG, run, gate, redactor: createRedactor() };
 }
 
 function spec(name: string): McpToolEntry {

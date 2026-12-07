@@ -37,6 +37,7 @@ import {
   makeGrant,
   ORG_ID,
 } from './agent-grant-harness.js';
+import { createRedactor } from '../../redact/redactor.js';
 
 await vi.hoisted(async () => {
   const { mkdtempSync } = await import('node:fs');
@@ -244,7 +245,7 @@ describe('control: the calls the X-class refusal leaves as they are', () => {
     const policy: PolicyDocument = { version: 1, defaults: { commands: { allow: ['*'] } } };
     const config = { ...configWithFork('cfg-chat'), policy } as RdcConfig;
     const result = await runAiTool(
-      { principal: owner, config, run, gate: TEST_GATE },
+      { principal: owner, config, run, gate: TEST_GATE, redactor: createRedactor() },
       entry,
       { name: MACHINE },
       { toolCallId: 'call-1' }

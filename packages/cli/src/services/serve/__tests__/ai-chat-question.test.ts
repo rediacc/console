@@ -21,6 +21,7 @@ import { runAiTurn, SYSTEM_PROMPT } from '../../ai/loop.js';
 import { ASK_USER_RULE, ASK_USER_TOOL, UI_TOOL_NAMES, uiEventOf } from '../../ai/ui-tools.js';
 import { messagesOf, replyFold, transcriptOf } from '../ai-chat-history.js';
 import { type ChatRequestMessage, ChatRequestSchema } from '../ai-request-schemas.js';
+import { createRedactor } from '../../redact/redactor.js';
 
 const USAGE = {
   inputTokens: { total: 1, noCache: 1, cacheRead: undefined, cacheWrite: undefined },
@@ -194,10 +195,13 @@ describe('the answer that resumes the model', () => {
   });
 
   it('reads as the ask_user call and one result holding every answer, with who answered', () => {
-    const messages = messagesOf({
-      messages: history,
-      author: { userId: 'u-2', name: 'Ayse' },
-    });
+    const messages = messagesOf(
+      {
+        messages: history,
+        author: { userId: 'u-2', name: 'Ayse' },
+      },
+      createRedactor()
+    );
     expect(messages).toHaveLength(4);
     expect(messages[2]).toEqual({
       role: 'assistant',
@@ -248,7 +252,7 @@ describe('the answer that resumes the model', () => {
     await runAiTurn({
       model: mock,
       tools: {},
-      messages: messagesOf({ messages: history }),
+      messages: messagesOf({ messages: history }, createRedactor()),
       emit: (event) => events.push(event),
       issueApproval: noApproval,
     });
@@ -264,9 +268,12 @@ describe('the answer that resumes the model', () => {
   });
 
   it('notes a card the user wrote past, so the model knows its question went unanswered', () => {
-    const messages = messagesOf({
-      messages: [history[0], history[1], { role: 'user', content: 'actually, keep both' }],
-    });
+    const messages = messagesOf(
+      {
+        messages: [history[0], history[1], { role: 'user', content: 'actually, keep both' }],
+      },
+      createRedactor()
+    );
     expect(messages).toHaveLength(3);
     expect(String(messages[1]?.content)).toContain('replied in the next message instead');
     expect(messages[2]).toEqual({ role: 'user', content: 'actually, keep both' });

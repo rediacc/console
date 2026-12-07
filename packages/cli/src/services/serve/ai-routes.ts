@@ -95,6 +95,7 @@ import { runAiTurn } from '../ai/loop.js';
 import { promptCacheKeyOf } from '../ai/provider.js';
 import { SuggestionBudget } from '../ai/suggest.js';
 import { type AiGateCall, type AiToolGate } from '../ai/tools.js';
+import type { FenceRedactor } from '../ai/untrusted.js';
 import { turnUsage } from '../ai/usage.js';
 import { outputService } from '../core/output.js';
 import { ForensicsTicket } from '../forensics/client.js';
@@ -107,6 +108,7 @@ import { formTurnOf, runResumedCalls } from './ai-chat-resume.js';
 import {
   type ChatSession,
   type ChatToolHost,
+  chatRedactorOf,
   chatResultsOf,
   chatTools,
   commandLineOf,
@@ -428,7 +430,8 @@ export function registerAiRoutes(
     const sources = await profileSources(principal, config, configSessionId);
     // The turn request's sealed keys seal each run's tail under the conversation's scope key.
     const keySource = request && { request, sessions: deps.sessions, principal, configSessionId };
-    const session = { handle, sources, ...(configSessionId ? { configSessionId } : {}) };
+    const redactor = chatRedactorOf(handle.config);
+    const session = { handle, sources, redactor, ...(configSessionId ? { configSessionId } : {}) };
     return { session: keySource ? { ...session, keySource } : session };
   }
 
@@ -447,7 +450,8 @@ export function registerAiRoutes(
     principal: SessionPrincipal,
     profile: Profile,
     body: ChatRequest,
-    call: AiGateCall
+    call: AiGateCall,
+    redactor: FenceRedactor
   ): Promise<boolean> =>
     judgedCall(
       {
@@ -455,6 +459,7 @@ export function registerAiRoutes(
         ai,
         tally: judgeTally,
         judge: judgeOf(profile, rediaccOf(principal, body.conversationId)),
+        redactor,
       },
       principal,
       body,
@@ -481,7 +486,7 @@ export function registerAiRoutes(
             pathKey: call.command.pathKey,
             repo: call.target.repo?.name ?? null,
           }),
-          judge: () => judged(principal, profile, body, call),
+          judge: () => judged(principal, profile, body, call, session.redactor),
           ...(fix ? { fix: await fixHoldState(fix, call) } : {}),
         });
       },
@@ -575,7 +580,7 @@ export function registerAiRoutes(
     if (!io.continuation) await record.opening();
     warnUnrecorded(turn, io.emit);
     const reply = replyFold(body.conversationId);
-    const messages = messagesOf(body);
+    const messages = messagesOf(body, session.redactor);
     if (io.continuation) messages.push({ role: 'user', content: io.continuation });
     const usage = turnUsage(built.name, profile, body.conversationId);
     const runLog = new ToolRunLog();
@@ -671,9 +676,10 @@ export function registerAiRoutes(
         model,
         profile,
         abortSignal: io.signal,
+        redactor: session.redactor,
       }),
       messages,
-      context: ledgerOf(stored),
+      context: ledgerOf(stored, session.redactor),
       cacheKey: promptCacheKeyOf(body.conversationId),
       factGuard: {
         priorEvidence: stored.length > 0 || historyRanCommands(body),

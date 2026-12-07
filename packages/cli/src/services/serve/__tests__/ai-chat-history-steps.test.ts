@@ -19,6 +19,7 @@ import {
   trimmedHistory,
 } from '../ai-chat-history.js';
 import { type ChatRequestMessage, ChatRequestSchema } from '../ai-request-schemas.js';
+import { createRedactor } from '../../redact/redactor.js';
 
 const USAGE = {
   inputTokens: { total: 1, noCache: 1, cacheRead: undefined, cacheWrite: undefined },
@@ -84,7 +85,7 @@ async function turn(history: readonly ChatRequestMessage[], doStream: ReturnType
   await runAiTurn({
     model: mock,
     tools: { ...uiTools(), ...tools },
-    messages: messagesOf({ messages: history }),
+    messages: messagesOf({ messages: history }, createRedactor()),
     emit: (event) => {
       fold.take(event);
       events.push(event);
@@ -108,32 +109,37 @@ const toolMessage = (messages: readonly ModelMessage[]) =>
 
 describe('an earlier reply that ran a command', () => {
   it('reads as an assistant tool-call followed by its result, matched by id', () => {
-    const messages = messagesOf({
-      messages: [
-        { role: 'user', content: 'list the repos' },
-        {
-          role: 'assistant',
-          content: 'There are 2.',
-          runs: [{ toolCallId: 'c1', tool: 'repo_list', ok: true, rows: 2, summary: 'mail\nshop' }],
-          steps: [
-            {
-              calls: [
-                {
-                  toolCallId: 'c1',
-                  toolName: 'repo_list',
-                  input: { machine: 'hostinger' },
-                  outcome: 'ok',
-                  rows: 2,
-                  handle: 'r1',
-                },
-              ],
-            },
-            { textChars: 12 },
-          ],
-        },
-        { role: 'user', content: 'restart the first one' },
-      ],
-    });
+    const messages = messagesOf(
+      {
+        messages: [
+          { role: 'user', content: 'list the repos' },
+          {
+            role: 'assistant',
+            content: 'There are 2.',
+            runs: [
+              { toolCallId: 'c1', tool: 'repo_list', ok: true, rows: 2, summary: 'mail\nshop' },
+            ],
+            steps: [
+              {
+                calls: [
+                  {
+                    toolCallId: 'c1',
+                    toolName: 'repo_list',
+                    input: { machine: 'hostinger' },
+                    outcome: 'ok',
+                    rows: 2,
+                    handle: 'r1',
+                  },
+                ],
+              },
+              { textChars: 12 },
+            ],
+          },
+          { role: 'user', content: 'restart the first one' },
+        ],
+      },
+      createRedactor()
+    );
     expect(messages.map((m) => m.role)).toEqual(['user', 'assistant', 'tool', 'assistant', 'user']);
     expect(messages[1]).toEqual({
       role: 'assistant',
@@ -163,27 +169,30 @@ describe('an earlier reply that ran a command', () => {
   });
 
   it('masks a secret the model once wrote into a call input', () => {
-    const messages = messagesOf({
-      messages: [
-        {
-          role: 'assistant',
-          content: '',
-          steps: [
-            {
-              calls: [
-                {
-                  toolCallId: 'c1',
-                  toolName: 'repo_list',
-                  input: { machine: 'm1', password: 'hunter2' },
-                  outcome: 'ok',
-                },
-              ],
-            },
-          ],
-        },
-        { role: 'user', content: 'next' },
-      ],
-    });
+    const messages = messagesOf(
+      {
+        messages: [
+          {
+            role: 'assistant',
+            content: '',
+            steps: [
+              {
+                calls: [
+                  {
+                    toolCallId: 'c1',
+                    toolName: 'repo_list',
+                    input: { machine: 'm1', password: 'hunter2' },
+                    outcome: 'ok',
+                  },
+                ],
+              },
+            ],
+          },
+          { role: 'user', content: 'next' },
+        ],
+      },
+      createRedactor()
+    );
     expect(JSON.stringify(messages)).not.toContain('hunter2');
   });
 
@@ -234,13 +243,16 @@ describe('a refused or declined call', () => {
     );
     const steps = one.reply.steps ?? [];
     expect(steps[0]?.calls?.[0]).toMatchObject({ outcome: 'refused', reason: 'no such repo' });
-    const messages = messagesOf({
-      messages: [
-        { role: 'user', content: 'start web' },
-        one.reply,
-        { role: 'user', content: 'why?' },
-      ],
-    });
+    const messages = messagesOf(
+      {
+        messages: [
+          { role: 'user', content: 'start web' },
+          one.reply,
+          { role: 'user', content: 'why?' },
+        ],
+      },
+      createRedactor()
+    );
     const said = JSON.stringify(toolMessage(messages));
     expect(said).toContain('repo_up was refused before it ran: no such repo');
     expect(messages[1]).toMatchObject({
@@ -263,24 +275,30 @@ describe('a refused or declined call', () => {
         },
       ],
     });
-    const declined = messagesOf({
-      messages: [
-        { role: 'user', content: 'stop mail' },
-        held('rejected'),
-        { role: 'user', content: 'ok' },
-      ],
-    });
+    const declined = messagesOf(
+      {
+        messages: [
+          { role: 'user', content: 'stop mail' },
+          held('rejected'),
+          { role: 'user', content: 'ok' },
+        ],
+      },
+      createRedactor()
+    );
     expect(JSON.stringify(toolMessage(declined))).toContain(
       'The user declined repo_down at its approval, so it did not run'
     );
-    const resumed = messagesOf({
-      messages: [
-        { role: 'user', content: 'stop mail' },
-        held('held'),
-        { role: 'user', content: 'go' },
-      ],
-      resume: { calls: [{ toolCallId: 'h1', tool: 'repo_down', input: { ref: 'mail' } }] },
-    });
+    const resumed = messagesOf(
+      {
+        messages: [
+          { role: 'user', content: 'stop mail' },
+          held('held'),
+          { role: 'user', content: 'go' },
+        ],
+        resume: { calls: [{ toolCallId: 'h1', tool: 'repo_down', input: { ref: 'mail' } }] },
+      },
+      createRedactor()
+    );
     expect(JSON.stringify(resumed)).not.toContain('"h1"');
     expect(resumed.map((m) => m.role)).toEqual(['user', 'assistant', 'user']);
   });
@@ -317,7 +335,7 @@ describe('a long thread', () => {
     messages.push({ role: 'user', content: 'last' });
     // 241 messages exceed the old 200-message request cap; the request is no longer refused.
     expect(ChatRequestSchema.safeParse({ conversationId: 'c', messages }).success).toBe(true);
-    const model = messagesOf({ messages });
+    const model = messagesOf({ messages }, createRedactor());
     expect(model.length).toBeLessThanOrEqual(MODEL_MESSAGES_MAX);
     expect(model[0]?.role).toBe('user');
     const calls = model.map(callIdsOf);

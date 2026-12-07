@@ -53,6 +53,7 @@ import {
   truncateHeadTail,
   UNTRUSTED_OUTPUT_LIMIT_BYTES,
 } from '../untrusted.js';
+import { createRedactor } from '../../redact/redactor.js';
 
 const OWNER: SessionPrincipal = {
   orgId: 'org-1',
@@ -110,7 +111,13 @@ function recorder(outcome: Partial<DispatchOutcome> = {}) {
 }
 
 function contextOf(overrides: Partial<AiToolContext> & Pick<AiToolContext, 'run'>): AiToolContext {
-  return { principal: OWNER, config: configWith(GRAND_OK), gate: TEST_GATE, ...overrides };
+  return {
+    principal: OWNER,
+    config: configWith(GRAND_OK),
+    gate: TEST_GATE,
+    redactor: createRedactor(),
+    ...overrides,
+  };
 }
 
 const CALL = { toolCallId: 'call-1' };
@@ -898,15 +905,19 @@ describe('untrusted.ts', () => {
   });
 
   it('mints a fresh token per call and refuses a chosen token the payload contains', () => {
-    expect(fenceUntrusted('a').token).not.toBe(fenceUntrusted('a').token);
-    expect(fenceUntrusted('a', { token: 'tok' }).text).toBe(
+    expect(fenceUntrusted('a', createRedactor()).token).not.toBe(
+      fenceUntrusted('a', createRedactor()).token
+    );
+    expect(fenceUntrusted('a', createRedactor(), { token: 'tok' }).text).toBe(
       'BEGIN UNTRUSTED TOOL OUTPUT tok\na\nEND UNTRUSTED TOOL OUTPUT tok'
     );
-    expect(() => fenceUntrusted('has tok inside', { token: 'tok' })).toThrow(/fence token occurs/);
+    expect(() => fenceUntrusted('has tok inside', createRedactor(), { token: 'tok' })).toThrow(
+      /fence token occurs/
+    );
   });
 
   it('fences the 16 KB payload, not the raw output', () => {
-    const { text, token } = fenceUntrusted('y'.repeat(100_000));
+    const { text, token } = fenceUntrusted('y'.repeat(100_000), createRedactor());
     const payload = text.slice(
       text.indexOf('\n') + 1,
       text.lastIndexOf(`\nEND UNTRUSTED TOOL OUTPUT ${token}`)

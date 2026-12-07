@@ -47,6 +47,7 @@ import {
   VIEW_SWITCHES,
 } from '../ai/tools.js';
 import type { FormIssuer } from '../ai/ui-tools.js';
+import { fenceUntrusted } from '../ai/untrusted.js';
 import { formSubCallId } from './ai-chat-history-runs.js';
 import { type ChatToolHost, judgeArgvOf, runFormCommand } from './ai-chat-tools.js';
 import type { AiFormAnswers, PlannedCommand } from './ai-form-routes.js';
@@ -323,7 +324,8 @@ async function runWithSecrets(
     result = {
       status: 'failed',
       exitCode: 1,
-      output: scrub(error instanceof Error ? error.message : String(error)),
+      // A thrown run is still tool output: fenced, through the redactor of this run's secrets.
+      output: fenceUntrusted(error instanceof Error ? error.message : String(error), redactor).text,
     };
   }
   host.emit(toolResultEventOf({ toolCallId: subId, output: result }));

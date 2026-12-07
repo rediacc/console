@@ -9,6 +9,7 @@ import { DEFAULT_ADVISORY_PREFERENCES } from '@rediacc/shared/advisory';
 import { describe, expect, it } from 'vitest';
 import { OPENSSH_ADVISORY } from '../../advisory/__tests__/fixture.js';
 import { composeFixPrompt, FIX_PROMPT_BASE, type FixPromptInput } from '../fix-prompt.js';
+import { createRedactor } from '../../redact/redactor.js';
 
 const GOLDEN = new URL('./fixtures/fix-prompt.golden.txt', import.meta.url);
 
@@ -26,7 +27,7 @@ const input: FixPromptInput = {
 
 describe('composeFixPrompt', () => {
   it('matches the golden prompt, FIX_PROMPT_BASE first', () => {
-    const { text } = composeFixPrompt(input);
+    const { text } = composeFixPrompt(input, createRedactor());
     if (process.env.UPDATE_GOLDEN === '1') writeFileSync(GOLDEN, `${text}\n`);
     expect(`${text}\n`).toBe(readFileSync(GOLDEN, 'utf8'));
     expect(text.startsWith(FIX_PROMPT_BASE)).toBe(true);
@@ -41,7 +42,7 @@ describe('composeFixPrompt', () => {
   });
 
   it('records the curated revision and joins the curated section and the labels', () => {
-    const composed = composeFixPrompt(input);
+    const composed = composeFixPrompt(input, createRedactor());
     expect(composed.revision).toBe(OPENSSH_ADVISORY.revision);
     expect(composed.text).toContain(`## From Rediacc\n${OPENSSH_ADVISORY.fixPrompt}`);
     expect(composed.text).toContain('- shop: openssh, nginx');
@@ -50,48 +51,57 @@ describe('composeFixPrompt', () => {
   });
 
   it('drops S5 when no repository is a cluster repo, and offers it when one is', () => {
-    const miss = composeFixPrompt(input);
+    const miss = composeFixPrompt(input, createRedactor());
     expect(miss.strategies).not.toContain('S5');
     expect(miss.text).not.toMatch(/^- S5 /m);
     expect(miss.strategies[0]).toBe('S1');
     expect(miss.strategies).toContain('S6');
     expect(miss.strategies).toContain('S3b');
-    const cluster = composeFixPrompt({
-      ...input,
-      repos: [
-        ...input.repos,
-        { ref: 'edge', labels: [], holds: ['fixed-image-available', 'cluster-repo'] },
-      ],
-    });
+    const cluster = composeFixPrompt(
+      {
+        ...input,
+        repos: [
+          ...input.repos,
+          { ref: 'edge', labels: [], holds: ['fixed-image-available', 'cluster-repo'] },
+        ],
+      },
+      createRedactor()
+    );
     expect(cluster.strategies).toContain('S5');
     expect(cluster.text).toMatch(/^- S5 Canary: .*Applies to: edge\.$/m);
   });
 
   it('offers only mitigation and skip when no fixed image exists', () => {
-    const composed = composeFixPrompt({
-      ...input,
-      repos: [{ ref: 'shop', labels: ['openssh'], holds: ['no-fixed-image'] }],
-    });
+    const composed = composeFixPrompt(
+      {
+        ...input,
+        repos: [{ ref: 'shop', labels: ['openssh'], holds: ['no-fixed-image'] }],
+      },
+      createRedactor()
+    );
     expect(composed.strategies).toEqual(['S7', 'S8']);
   });
 
   it('falls back to the raw source records under the base prompt with no curated advisory', () => {
-    const composed = composeFixPrompt({
-      ...input,
-      advisory: null,
-      sources: [
-        {
-          source: 'kev',
-          sourceId: 'CVE-2024-6387',
-          aliases: [],
-          modified: '2026-12-01T00:00:00Z',
-          summary: 'OpenSSH signal handler race',
-          severity: null,
-          kevDateAdded: '2024-07-01',
-          affected: [],
-        },
-      ],
-    });
+    const composed = composeFixPrompt(
+      {
+        ...input,
+        advisory: null,
+        sources: [
+          {
+            source: 'kev',
+            sourceId: 'CVE-2024-6387',
+            aliases: [],
+            modified: '2026-12-01T00:00:00Z',
+            summary: 'OpenSSH signal handler race',
+            severity: null,
+            kevDateAdded: '2024-07-01',
+            affected: [],
+          },
+        ],
+      },
+      createRedactor()
+    );
     expect(composed.revision).toBeNull();
     expect(composed.text).not.toContain('## From Rediacc');
     expect(composed.text).toContain(
@@ -111,21 +121,24 @@ describe('composeFixPrompt', () => {
       affected: [],
     };
     const again = { ...input, advisory: null, sources: [hostile] };
-    const text = composeFixPrompt(again).text;
+    const text = composeFixPrompt(again, createRedactor()).text;
     const open = text.indexOf('rdc repo delete shop');
     expect(text.lastIndexOf('BEGIN UNTRUSTED TOOL OUTPUT', open)).toBeGreaterThan(-1);
     expect(text.indexOf('END UNTRUSTED TOOL OUTPUT', open)).toBeGreaterThan(open);
-    expect(composeFixPrompt(again).text).toBe(text);
+    expect(composeFixPrompt(again, createRedactor()).text).toBe(text);
   });
 
   it('names the finding when there is no advisory and no source, and asks for one when there is neither', () => {
     const none = { ...input, advisory: null };
-    const finding = composeFixPrompt({
-      ...none,
-      finding: { code: 'DISK_FULL', severity: 'high', subject: 'machine atlas' },
-    } as FixPromptInput);
+    const finding = composeFixPrompt(
+      {
+        ...none,
+        finding: { code: 'DISK_FULL', severity: 'high', subject: 'machine atlas' },
+      } as FixPromptInput,
+      createRedactor()
+    );
     expect(finding.text).toContain('Finding DISK_FULL (high) on machine atlas');
-    const neither = composeFixPrompt(none);
+    const neither = composeFixPrompt(none, createRedactor());
     expect(neither.text).toContain('No advisory or finding was given; ask the team what to fix');
   });
 });

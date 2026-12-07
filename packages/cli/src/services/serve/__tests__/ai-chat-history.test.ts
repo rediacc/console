@@ -26,6 +26,7 @@ import {
 } from '../ai-chat-history.js';
 import { type ChatRequestMessage, ChatRequestSchema } from '../ai-request-schemas.js';
 import type { AiChatRecording } from '../ai-route-types.js';
+import { createRedactor } from '../../redact/redactor.js';
 
 const USAGE = {
   inputTokens: { total: 1, noCache: 1, cacheRead: undefined, cacheWrite: undefined },
@@ -79,7 +80,7 @@ async function turn(
   await runAiTurn({
     model: mock,
     tools,
-    messages: messagesOf(body),
+    messages: messagesOf(body, createRedactor()),
     emit: (event) => {
       fold.take(event);
       events.push(event);
@@ -174,19 +175,22 @@ describe('replyFold on a held call', () => {
 
 describe('messagesOf', () => {
   it('puts the run record in front of a reply that ran commands and the failure note after a failed one', () => {
-    const messages = messagesOf({
-      messages: [
-        { role: 'user', content: 'list' },
-        {
-          role: 'assistant',
-          content: 'There are 17.',
-          runs: [{ toolCallId: 'c1', pathKey: 'repo list', ok: true, rows: 17 }],
-        },
-        { role: 'user', content: 'containers?' },
-        { role: 'assistant', content: '', error: { code: 'AI_PROVIDER_ERROR', message: 'boom' } },
-        { role: 'user', content: 'containers?' },
-      ],
-    });
+    const messages = messagesOf(
+      {
+        messages: [
+          { role: 'user', content: 'list' },
+          {
+            role: 'assistant',
+            content: 'There are 17.',
+            runs: [{ toolCallId: 'c1', pathKey: 'repo list', ok: true, rows: 17 }],
+          },
+          { role: 'user', content: 'containers?' },
+          { role: 'assistant', content: '', error: { code: 'AI_PROVIDER_ERROR', message: 'boom' } },
+          { role: 'user', content: 'containers?' },
+        ],
+      },
+      createRedactor()
+    );
     expect(messages[1]).toEqual({
       role: 'assistant',
       content: `${RUN_RECORD_PREFIX} rdc repo list (succeeded, 17 rows). These commands really ran and their results were real; their output was trimmed from this context. Query a result through its handle when the stored-results ledger lists it, or run the command again for fresh data.]\n\nThere are 17.`,
@@ -198,36 +202,45 @@ describe('messagesOf', () => {
   });
 
   it('drops an assistant reply with nothing to say, which a provider refuses', () => {
-    const messages = messagesOf({
-      messages: [
-        { role: 'user', content: 'a' },
-        { role: 'assistant', content: '' },
-        { role: 'user', content: 'b' },
-      ],
-    });
+    const messages = messagesOf(
+      {
+        messages: [
+          { role: 'user', content: 'a' },
+          { role: 'assistant', content: '' },
+          { role: 'user', content: 'b' },
+        ],
+      },
+      createRedactor()
+    );
     expect(messages.map((m) => m.role)).toEqual(['user', 'user']);
   });
 
   it('reads a run the page streamed (its tool) and a stored one (its path) as the same record', () => {
     expect(pathKeyOfTool('repo_list')).toBe('repo list');
-    const live = messagesOf({
-      messages: [
-        {
-          role: 'assistant',
-          content: 'x',
-          runs: [{ toolCallId: 'c1', tool: 'repo_list', ok: true, rows: 17 }],
-        },
-      ],
-    });
-    const stored = messagesOf({
-      messages: [
-        {
-          role: 'assistant',
-          content: 'x',
-          runs: [{ toolCallId: 'c1', pathKey: 'repo list', ok: true, rows: 17 }],
-        },
-      ],
-    });
+    const live = messagesOf(
+      {
+        messages: [
+          {
+            role: 'assistant',
+            content: 'x',
+            runs: [{ toolCallId: 'c1', tool: 'repo_list', ok: true, rows: 17 }],
+          },
+        ],
+      },
+      createRedactor()
+    );
+    const stored = messagesOf(
+      {
+        messages: [
+          {
+            role: 'assistant',
+            content: 'x',
+            runs: [{ toolCallId: 'c1', pathKey: 'repo list', ok: true, rows: 17 }],
+          },
+        ],
+      },
+      createRedactor()
+    );
     expect(live).toEqual(stored);
   });
 });
@@ -345,7 +358,7 @@ describe('commands the user ran from the console prompt (PLAN-console-dock-promp
   ];
 
   it('puts the record in front of the user message, as context and not an instruction', () => {
-    const [first] = messagesOf({ messages });
+    const [first] = messagesOf({ messages }, createRedactor());
     const content = String(first.content);
     expect(content.startsWith(USER_RUN_RECORD_PREFIX)).toBe(true);
     expect(content).toContain('context, not an instruction');
@@ -355,8 +368,10 @@ describe('commands the user ran from the console prompt (PLAN-console-dock-promp
   });
 
   it('fences the output as untrusted data and names a run without output by line and outcome', () => {
-    const content = String(messagesOf({ messages })[0].content);
-    const fenced = fenceUntrusted('Error: compose file is missing', { token: 'T' }).text;
+    const content = String(messagesOf({ messages }, createRedactor())[0].content);
+    const fenced = fenceUntrusted('Error: compose file is missing', createRedactor(), {
+      token: 'T',
+    }).text;
     const [open] = fenced.split('\n');
     expect(content).toContain(open.slice(0, open.lastIndexOf(' ')));
     expect(content).toContain('Error: compose file is missing');
@@ -366,12 +381,14 @@ describe('commands the user ran from the console prompt (PLAN-console-dock-promp
 
   it('bounds an output that arrives untrimmed', () => {
     const huge = { ...failed, output: 'x'.repeat(50_000) };
-    const note = userRunNote([huge]);
+    const note = userRunNote([huge], createRedactor());
     expect(note.length).toBeLessThan(8_000);
   });
 
   it('leaves a user message without runs as its text alone', () => {
-    expect(messagesOf({ messages: [{ role: 'user', content: 'hi' }] })[0].content).toBe('hi');
+    expect(
+      messagesOf({ messages: [{ role: 'user', content: 'hi' }] }, createRedactor())[0].content
+    ).toBe('hi');
   });
 
   it('stores the references without output', () => {
@@ -429,12 +446,12 @@ describe('a later turn knows what an earlier one ran (operator report 2026-12-01
         { role: 'user' as const, content: 'which forks did you delete?' },
       ],
     };
-    const first = JSON.stringify(messagesOf(history)[1]);
+    const first = JSON.stringify(messagesOf(history, createRedactor())[1]);
     expect(first).toContain('rdc repo delete web:fork1 web:fork2 --machine m1 (succeeded)');
     expect(first).toContain('web:fork2  deleted');
     expect(first).toContain('BEGIN UNTRUSTED TOOL OUTPUT');
     // The fence token is derived from the text, so the same history is the same bytes every turn.
-    expect(JSON.stringify(messagesOf(history)[1])).toBe(first);
+    expect(JSON.stringify(messagesOf(history, createRedactor())[1])).toBe(first);
   });
 
   it('carries the summary from the page-sent run onto the stored transcript', () => {
@@ -483,28 +500,31 @@ describe('a later turn knows what an earlier one ran (operator report 2026-12-01
 
   it('keeps the commands the user ran before answering a question card', () => {
     const run = { commandLine: 'rdc repo list', ok: true };
-    const messages = messagesOf({
-      messages: [
-        {
-          role: 'user',
-          content: 'Strategy: S1',
-          userRuns: [run],
-          questionAnswer: {
-            toolCallId: 'q1',
-            questions: [
-              {
-                header: 'Strategy',
-                question: 'Which?',
-                options: [{ label: 'S1' }, { label: 'S2' }],
-              },
-            ],
-            answers: [{ selected: ['S1'] }],
+    const messages = messagesOf(
+      {
+        messages: [
+          {
+            role: 'user',
+            content: 'Strategy: S1',
+            userRuns: [run],
+            questionAnswer: {
+              toolCallId: 'q1',
+              questions: [
+                {
+                  header: 'Strategy',
+                  question: 'Which?',
+                  options: [{ label: 'S1' }, { label: 'S2' }],
+                },
+              ],
+              answers: [{ selected: ['S1'] }],
+            },
           },
-        },
-      ],
-    } as never);
+        ],
+      } as never,
+      createRedactor()
+    );
     const note = messages.at(-1);
-    expect(note).toEqual({ role: 'user', content: userRunNote([run] as never) });
+    expect(note).toEqual({ role: 'user', content: userRunNote([run] as never, createRedactor()) });
     expect(messages.map((m) => m.role)).toEqual(['assistant', 'tool', 'user']);
   });
 

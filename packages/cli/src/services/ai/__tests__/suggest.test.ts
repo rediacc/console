@@ -27,6 +27,7 @@ import {
   suggestAnswer,
 } from '../suggest.js';
 import { SUGGEST_TOOL, UI_TOOL_NAMES, uiEventOf } from '../ui-tools.js';
+import { createRedactor } from '../../redact/redactor.js';
 
 const USAGE = {
   inputTokens: { total: 1, noCache: 1, cacheRead: undefined, cacheWrite: undefined },
@@ -251,7 +252,7 @@ describe('a reply that suggested commands', () => {
         { role: 'user', content: 'yes, do it' },
       ],
     });
-    const model = messagesOf(body);
+    const model = messagesOf(body, createRedactor());
     expect(model[1]?.content).toContain('rdc repo up mail:testa@hostinger');
     expect(model[1]?.content).toContain('none of which ran from the offer');
     expect(transcriptOf(body)[1]).toMatchObject({ suggestions: [suggestion] });
@@ -277,7 +278,7 @@ describe('a reply that suggested commands', () => {
         { role: 'user', content: 'yes' },
       ],
     });
-    const content = String(messagesOf(body)[1]?.content);
+    const content = String(messagesOf(body, createRedactor())[1]?.content);
     expect(content).toContain('rdc repo up mail:testa@hostinger]');
     expect(content).not.toContain('user approved');
     expect(content).not.toContain('repo explode');

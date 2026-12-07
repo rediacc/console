@@ -23,6 +23,7 @@ import { TEST_GATE } from '../guards/pipeline.js';
 import { GUARD_MODULES } from '../guards/registry.js';
 import { TARGET_UNRESOLVED, targetGuard } from '../guards/target.js';
 import { type AiToolContext, type AiToolRun, runAiTool } from '../tools.js';
+import { createRedactor } from '../../redact/redactor.js';
 
 const OWNER: SessionPrincipal = {
   orgId: 'org-1',
@@ -88,6 +89,7 @@ function contextOf(run: AiToolContext['run']): AiToolContext {
     config: config(),
     run,
     gate: TEST_GATE,
+    redactor: createRedactor(),
     agentGrant: { allowGrandRepos: true, allowClusterOps: true },
   };
 }

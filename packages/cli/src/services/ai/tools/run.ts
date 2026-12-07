@@ -167,6 +167,7 @@ export async function runAiTool(
       tool: spec.name,
       input,
       status,
+      redactor: ctx.redactor,
       ...(ctx.results ? { results: ctx.results } : {}),
     }),
   });

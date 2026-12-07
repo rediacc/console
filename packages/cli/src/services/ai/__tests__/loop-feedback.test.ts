@@ -16,6 +16,7 @@ import {
   runFeedbackClassify,
 } from '../feedback-offer.js';
 import { runAiTurn } from '../loop.js';
+import { createRedactor } from '../../redact/redactor.js';
 
 type StreamPart =
   Awaited<ReturnType<MockLanguageModelV4['doStream']>>['stream'] extends ReadableStream<infer P>
@@ -72,6 +73,7 @@ function turn(output: unknown, options: TurnOptions = {}) {
     classify: async () => ({ offer: false, reason: 'unused' }),
     draft: options.draft ?? (async () => ({ message: 'repo up crashed' })),
     judged: new Set(),
+    redactor: createRedactor(),
   };
   const model = new MockLanguageModelV4({
     doStream: options.steps ?? [callStep('t1'), doneStep()],
@@ -210,6 +212,7 @@ describe('the bug-report offer scrubs what leaves it', () => {
       classify: async () => ({ offer: false, reason: 'unused' }),
       draft: async () => ({ message: 'm' }),
       judged: new Set(),
+      redactor: createRedactor(),
       ...over,
     };
   }

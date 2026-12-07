@@ -14,6 +14,7 @@ import {
   judgeInAutoMode,
 } from '../ai/judge.js';
 import type { AiGateCall } from '../ai/tools.js';
+import type { FenceRedactor } from '../ai/untrusted.js';
 import { outputService } from '../core/output.js';
 import type { AgentGrantHandle } from './agent-grant-session.js';
 import { messagesOf } from './ai-chat-history.js';
@@ -30,6 +31,8 @@ export interface JudgeContext {
   ai: Pick<AiRouteDeps, 'modes'>;
   tally: ReturnType<typeof createJudgeTally>;
   judge: (input: JudgeInput) => Promise<JudgeVerdict>;
+  /** The session's redactor, which the history the judge reads passes (ai-chat-history.ts). */
+  redactor: FenceRedactor;
 }
 
 /** What the cancel of one job needs from the routes. */
@@ -47,7 +50,7 @@ export async function judgedCall(
   call: AiGateCall
 ): Promise<boolean> {
   const { deps, ai } = ctx;
-  const input = buildJudgeInput(messagesOf(body), {
+  const input = buildJudgeInput(messagesOf(body, ctx.redactor), {
     pathKey: call.command.pathKey,
     argv: judgeArgvOf(call.command),
     target: {

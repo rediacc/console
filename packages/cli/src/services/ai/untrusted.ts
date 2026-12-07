@@ -6,16 +6,37 @@
  * written by anyone. Before it enters the conversation it is
  *   1. stripped of ANSI escape sequences, so no terminal control text rides
  *      along and the byte count is the visible one;
- *   2. truncated to {@link UNTRUSTED_OUTPUT_LIMIT_BYTES} of UTF-8 as a head and
+ *   2. passed through the session's secret redactor (PLAN-sma-secrets Design 2),
+ *      before the cut, so a truncation never splits a secret into an unmatched half;
+ *   3. truncated to {@link UNTRUSTED_OUTPUT_LIMIT_BYTES} of UTF-8 as a head and
  *      a tail, with the cut marked by how many bytes it dropped;
- *   3. wrapped in a boundary carrying a random token minted per call, after the
+ *   4. wrapped in a boundary carrying a random token minted per call, after the
  *      output exists, so the output cannot know the token and an end marker it
  *      forges does not close the fence.
+ *
+ * The fence is the one door: the redactor is a required argument, and the text it returns is the
+ * branded {@link Fenced} string, which only this module mints, so a tool result whose output skipped
+ * the fence does not compile.
  *
  * {@link TOOL_OUTPUT_RULE} is the system prompt line that tells the model what
  * the fence means; the loop host puts it in every turn's system prompt.
  */
 import { randomBytes } from 'node:crypto';
+import type { RedactedText } from '../redact/redactor.js';
+
+/**
+ * What the fence needs of a redactor: the masked text, and the masked regions with their labels.
+ * The session redactor (serve/ai-redactor.ts) and the bare one (redact/redactor.ts) both fit.
+ */
+export interface FenceRedactor {
+  redact(text: string): string;
+  redactWithSpans(text: string): RedactedText;
+}
+
+declare const FENCED: unique symbol;
+
+/** A string {@link fenceUntrusted} built: redacted, cut and fenced. No other code can mint one. */
+export type Fenced = string & { readonly [FENCED]: true };
 
 /** The payload limit of one tool result, before the fence is added. */
 export const UNTRUSTED_OUTPUT_LIMIT_BYTES = 16 * 1024;
@@ -113,18 +134,22 @@ export interface FenceOptions {
 
 /** A fenced tool output and the token its fence carries. */
 export interface FencedOutput {
-  text: string;
+  text: Fenced;
   token: string;
 }
 
 /**
- * Strip, truncate and fence one tool output. A random token that the payload
- * happens to contain is replaced by another; a caller-chosen one that it
- * contains is an error, since the fence could then be closed from inside.
+ * Strip, redact, truncate and fence one tool output. A random token that the
+ * payload happens to contain is replaced by another; a caller-chosen one that
+ * it contains is an error, since the fence could then be closed from inside.
  */
-export function fenceUntrusted(output: string, options: FenceOptions = {}): FencedOutput {
+export function fenceUntrusted(
+  output: string,
+  redactor: FenceRedactor,
+  options: FenceOptions = {}
+): FencedOutput {
   const payload = truncateHeadTail(
-    stripAnsi(output),
+    redactor.redact(stripAnsi(output)),
     options.limitBytes ?? UNTRUSTED_OUTPUT_LIMIT_BYTES
   );
   let token = options.token ?? newToken();
@@ -133,7 +158,7 @@ export function fenceUntrusted(output: string, options: FenceOptions = {}): Fenc
   }
   while (payload.includes(token)) token = newToken();
   return {
-    text: `${OPEN_WORD} ${token}\n${payload}\n${CLOSE_WORD} ${token}`,
+    text: `${OPEN_WORD} ${token}\n${payload}\n${CLOSE_WORD} ${token}` as Fenced,
     token,
   };
 }
