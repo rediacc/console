@@ -1356,7 +1356,53 @@ def test_cleanup_stale_state_files():
         sb.cleanup()
 
 
+def test_epoch_reading_and_transcript_lookup():
+    """A compacted epoch with no boundary in the tail is not told it was never compacted, and a session id with no usable character finds no transcript (reviews 5e3db558.1, 5e3db558.2)."""
+    print("\n[epoch reading without a boundary; transcript lookup]")
+    seen = B.epoch_reading(10_000, 100_000, 2, None, "abc")
+    check(
+        "epoch>0 with no stamp says the context is new",
+        seen.startswith("New context (epoch 2"),
+        seen,
+    )
+    check("epoch>0 with no stamp does not claim no compaction", "no compaction" not in seen, seen)
+    fresh = B.epoch_reading(10_000, 100_000, 0, None, "abc")
+    check(
+        "control: epoch 0 with no stamp still says no compaction",
+        "no compaction in this transcript" in fresh,
+        fresh,
+    )
+    stamped = B.epoch_reading(10_000, 100_000, 1, "2026-12-07T10:00:00Z", "abc")
+    check(
+        "control: a stamped epoch names the minute",
+        "compacted at 2026-12-07T10:00:00Z" in stamped,
+        stamped,
+    )
+    tmp = Path(tempfile.mkdtemp())
+    try:
+        (tmp / "projects" / "p1").mkdir(parents=True)
+        (tmp / "projects" / "p1" / "real.jsonl").write_text("{}\n", "utf-8")
+        old = os.environ.get("CLAUDE_CONFIG_DIR")
+        os.environ["CLAUDE_CONFIG_DIR"] = str(tmp)
+        try:
+            check("a symbol-only session id finds no transcript", B.find_transcript("!!!") is None)
+            got = B.find_transcript("real")
+            check(
+                "control: a real id prefix finds its transcript",
+                got is not None and got.name == "real.jsonl",
+                str(got),
+            )
+        finally:
+            if old is None:
+                del os.environ["CLAUDE_CONFIG_DIR"]
+            else:
+                os.environ["CLAUDE_CONFIG_DIR"] = old
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def main():
+    test_epoch_reading_and_transcript_lookup()
     test_arithmetic()
     test_arithmetic_in(HERE)
     test_bands(HERE)

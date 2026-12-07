@@ -720,7 +720,7 @@ def _box_line(ref, row) -> str:
 def box_verdict(named, serving, read, works_in=None) -> Verdict:
     """PLAN-box-lease-binding D5 as one decision: refuse (`box-bound`) when a box the brief names is IN-FLIGHT or LANDED-AWAITING-TICK, with the land or the judge command; admit a brief that names only a plan with a note listing that plan's bound boxes; admit with a note when `read` raises (fail open, loudly). `read` is a zero-argument reader of `wl_boxaudit.bindings`.
 
-    `works_in` is the brief's `Works-In-Lease` id, by default `named.works_in` (`brief_boxes`). A box IN-FLIGHT in exactly that lease, not held never-land, is admitted with a note: the follow-up finishes the slice inside the lease that holds it (#9f7d2560). Any other lease, a landed box or no line refuses as before."""
+    `works_in` is the brief's `Works-In-Lease` id, by default `named.works_in` (`brief_boxes`). A box IN-FLIGHT in exactly that lease, not held never-land, is admitted with a note: the follow-up finishes the slice inside the lease that holds it (#9f7d2560). A box held do-not-land and only in the lease the brief's `Supersedes-Lease` names is admitted with a note too (the brief redoes that lease's slice). Any other lease, a landed box or no line refuses as before."""
     named_in = named
     if works_in is None:
         works_in = str(getattr(named, "works_in", "") or "")
@@ -745,22 +745,19 @@ def box_verdict(named, serving, read, works_in=None) -> Verdict:
     hits = [ref for ref in hits if ref not in inside and ref not in redone]
     if hits:
         return Verdict(False, "box-bound", tuple(_box_line(ref, bound[ref]) for ref in hits))
-    if redone and not inside:
-        return Verdict(
-            True,
-            "ok",
-            (),
-            "these boxes sit only in lease %s, held do not land, which this brief supersedes: %s"
-            % (supersedes, ", ".join("%s#%s" % ref for ref in sorted(redone))),
-        )
-    if inside:
-        return Verdict(
-            True,
-            "ok",
-            (),
-            "these boxes are in flight in lease %s, which this brief works in, so the slice is finished there before it lands: %s"
-            % (works_in, ", ".join("%s#%s" % ref for ref in sorted(inside))),
-        )
+    if redone or inside:
+        notes = []
+        if inside:
+            notes.append(
+                "these boxes are in flight in lease %s, which this brief works in, so the slice is finished there before it lands: %s"
+                % (works_in, ", ".join("%s#%s" % ref for ref in sorted(inside)))
+            )
+        if redone:
+            notes.append(
+                "these boxes sit only in lease %s, held do not land, which this brief supersedes: %s"
+                % (supersedes, ", ".join("%s#%s" % ref for ref in sorted(redone)))
+            )
+        return Verdict(True, "ok", (), "; ".join(notes))
     plans = sorted(p for p in serving if not any(b == p for b, _s in named))
     lines = ["%s#%s %s" % (b, s, bound[(b, s)]["state"]) for b, s in sorted(bound) if b in plans]
     if lines:

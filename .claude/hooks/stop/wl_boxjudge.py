@@ -25,6 +25,7 @@ import os
 import pathlib
 import re
 import subprocess
+import sys
 import tempfile
 import time
 
@@ -245,7 +246,11 @@ def _reported_patterns(landed: Landed):
     """The `Owns-Reported:` globs of the commit's message, compiled; [] when it names none or the message cannot be read."""
     try:
         message = _git(landed.repo, "show", "-s", "--format=%B", landed.sha)
-    except (RuntimeError, OSError, subprocess.SubprocessError):
+    except (RuntimeError, OSError, subprocess.SubprocessError) as exc:
+        # The failure is fail-safe (the reported files drop out and their clauses demote), so it is said, not raised.
+        sys.stderr.write(
+            "wl_boxjudge: cannot read %s's Owns-Reported (%s)\n" % (landed.sha[:8], exc)
+        )
         return []
     globs = [
         g for value in _OWNS_REPORTED_RE.findall(message) for g in re.split(r"[,\s]+", value) if g
@@ -278,10 +283,12 @@ def _has_added_line(diff: str) -> bool:
 
 
 def _fit(text: str, room: int):
-    """`(text, cut)`: `text` cut at a line end to fit `room` with CUT_MARK appended where it was cut."""
+    """`(text, cut)`: `text` cut at a line end to fit `room` with CUT_MARK appended where it was cut; a `room` too small for the mark leaves "" so the result never exceeds `room`."""
     if len(text) <= room:
         return text, False
-    keep = max(0, room - len(CUT_MARK))
+    if room < len(CUT_MARK):
+        return "", True
+    keep = room - len(CUT_MARK)
     cut = text[:keep]
     if "\n" in cut:
         cut = cut[: cut.rindex("\n") + 1]
@@ -573,7 +580,7 @@ def _live_target(block: str) -> str:
 
 _LIVE_TAG = re.compile(r"^\s*- \[.\]\s+\S+\s+\[live\]", re.IGNORECASE)
 _RUN_WORDS = re.compile(
-    r"testrun\.e2e|vm:check|e2e env|(?<![\w-])(?:suite \d+|free workers?|live cluster|ceph)(?![\w-])",
+    r"testrun\.e2e|vm:check|e2e env|(?<![\w-])(?:suite \d+|free workers?|live cluster|ceph (?:cluster|fleet|set))(?![\w-])",
     re.IGNORECASE,
 )
 
@@ -600,11 +607,12 @@ def _live_box(block, clause_texts) -> bool:
 
 
 def _owed_kind(rows, *, omitted, code_side, fallback, live_box=False) -> str:
-    """What a partial owes. A failed Accept command is code. A live box (`_live_box`) with unmet clauses owes `live`. Otherwise the kinds of the clauses not met decide: every one live-dependent (live, ci, post-push, operator) names that kind (`live` first), any code clause keeps `code`. With no clause unmet the code-side reasons (an uncovered clause, a cut) stay code, and the model's own kind is the fallback."""
+    """What a partial owes. A failed Accept command is code. A live box (`_live_box`) whose model-judged unmet clauses include a code one owes `live` instead; its ci, post-push and operator clauses keep their kind, and a clause the model left unjudged stays code (a run cannot judge it). Otherwise the kinds of the clauses not met decide: every one live-dependent (live, ci, post-push, operator) names that kind (`live` first), any code clause keeps `code`. With no clause unmet the code-side reasons (an uncovered clause, a cut) stay code, and the model's own kind is the fallback."""
     if any(r.startswith("accept `") for r in code_side):
         return "code"
-    unmet = [r["owed"] for r in rows if r["state"] != "met"] + ["code"] * bool(omitted)
-    if unmet and live_box and "code" in unmet:
+    judged = [r["owed"] for r in rows if r["state"] != "met"]
+    unmet = judged + ["code"] * bool(omitted)
+    if judged and live_box and "code" in judged:
         return "live"
     if unmet:
         if "code" in unmet:

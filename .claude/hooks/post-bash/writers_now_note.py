@@ -80,7 +80,7 @@ def _not_lead(doc):
 
 
 def note_for(doc, now=None):
-    """The note text for one PostToolUse payload, or "" when neither a round nor a refill is due, effort is `off`, or a note was given within NOTE_EVERY_MIN minutes."""
+    """The note text for one PostToolUse payload, or "" when the call is a sub-agent's or comes from a lease tree (`_not_lead`), neither a round nor a refill is due, effort is `off`, or a note was given within NOTE_EVERY_MIN minutes."""
     now = time.time() if now is None else now
     if _not_lead(doc):
         return ""

@@ -132,3 +132,31 @@ def test_supersedes_is_refused_for_a_lease_not_held_never_land_or_another_lease(
     other = verdict(brief() + "Supersedes-Lease: %s\n" % OTHER, bindings(hold=NEVER))
     assert not other.allow
     assert other.kind == "box-bound"
+
+
+def test_a_brief_with_a_box_in_its_lease_and_a_superseded_box_names_both():
+    """The note lists the superseded box too, so it is not admitted silently beside the inside one."""
+    sig2 = "9f8e7d6c"
+    base = "agent/plans/" + PLAN
+
+    def row(sig, lease, hold):
+        return {
+            "state": X.IN_FLIGHT,
+            "plan": base,
+            "sig": sig,
+            "lease": lease,
+            "commits": 1,
+            "hold": hold,
+        }
+
+    def read():
+        return {(base, SIG): row(SIG, LEASE, None), (base, sig2): row(sig2, OTHER, NEVER)}
+
+    text = (
+        "Plan-Box: %s#%s clauses=all\nPlan-Box: %s#%s clauses=all\nOwns: docs/zz/**\n"
+        "Works-In-Lease: %s\nSupersedes-Lease: %s\n" % (PLAN, SIG, PLAN, sig2, LEASE, OTHER)
+    )
+    got = verdict(text, read)
+    assert got.allow, got
+    assert "%s#%s" % (PLAN, SIG) in got.note
+    assert "%s#%s" % (PLAN, sig2) in got.note

@@ -455,7 +455,9 @@ def test_a_non_empty_in_owns_diff_keeps_the_names_only_listing(repo):
     inp = _input(repo)
     assert getattr(inp, "shown_outside", ()) == ()
     assert getattr(inp, "outside_diff", "") == ""
-    assert "+outside the box" not in J.render_prompt(inp)
+    prompt = J.render_prompt(inp)
+    assert "Landed diff OUTSIDE the box's Owns" not in prompt
+    assert "docs/notes.md" in prompt
     assert inp.outside == ("docs/notes.md",)
 
 
@@ -510,3 +512,76 @@ def test_the_cap_cuts_the_outside_diff_and_marks_it(repo):
     assert inp.capped
     assert J.CUT_MARK in inp.outside_diff
     assert len(J.render_prompt(inp)) <= cap
+
+
+def test_fit_never_exceeds_a_room_smaller_than_the_cut_mark():
+    text = "line one\nline two\n" * 50
+    for room in (0, 10, len(J.CUT_MARK) - 1):
+        got, cut = J._fit(text, room)
+        assert cut, room
+        assert len(got) <= room, (room, len(got))
+    got, cut = J._fit(text, len(J.CUT_MARK) + 20)
+    assert cut
+    assert got.endswith(J.CUT_MARK)
+    assert len(got) <= len(J.CUT_MARK) + 20
+    assert J._fit("short", 10) == ("short", False)
+
+
+def test_an_unreadable_commit_message_is_said_on_stderr_and_drops_the_reported_files(
+    repo, monkeypatch, capsys
+):
+    sha = _commit_outside(
+        repo,
+        "fix: elsewhere\n\nPlan-Box: %s#%s clauses=all\nOwns-Reported: lib/a.py" % (PLAN, SIG),
+        {"lib/a.py": "A = 1\n"},
+    )
+    real = J._git
+
+    def broken(root, *argv):
+        if argv[:2] == ("show", "-s"):
+            raise RuntimeError("git show: boom")
+        return real(root, *argv)
+
+    monkeypatch.setattr(J, "_git", broken)
+    assert J._reported_patterns(J.Landed(sha=sha, repo=str(repo))) == []
+    assert "cannot read" in capsys.readouterr().err
+    monkeypatch.setattr(J, "_git", real)
+    assert J._reported_patterns(J.Landed(sha=sha, repo=str(repo)))
+    assert capsys.readouterr().err == ""
+
+
+def _row(owed, state="unmet"):
+    return {"clause": "C", "state": state, "anchor": "", "owed": owed}
+
+
+def _kind(rows, *, omitted=False, live_box=True):
+    return J._owed_kind(rows, omitted=omitted, code_side=[], fallback="code", live_box=live_box)
+
+
+def test_a_live_box_turns_a_judged_code_clause_into_live():
+    assert _kind([_row("code"), _row("live")]) == "live"
+
+
+def test_a_live_box_keeps_the_ci_kind_of_a_ci_only_unmet_clause():
+    assert _kind([_row("ci")]) == "ci"
+    assert _kind([_row("post-push"), _row("operator")]) == "post-push"
+
+
+def test_a_clause_the_model_left_unjudged_still_owes_code_in_a_live_box():
+    assert _kind([_row("live")], omitted=True) == "code"
+
+
+def test_control_a_non_live_box_with_a_code_clause_owes_code():
+    assert _kind([_row("code"), _row("live")], live_box=False) == "code"
+
+
+def test_the_untagged_heuristic_needs_every_unmet_clause_to_name_a_run():
+    block = "- [ ] Q1 [writer] run it.\n  Owns: x/**"
+    assert J._live_box(block, ["run testrun.e2e on the fleet", "vm:check passes"])
+    assert not J._live_box(block, ["run testrun.e2e on the fleet", "fix the parser"])
+    assert not J._live_box(block, [])
+
+
+def test_a_code_clause_that_only_mentions_ceph_is_not_a_run():
+    assert not J._names_live("fix the ceph status parser to read the new json")
+    assert J._names_live("the suite runs on the ceph cluster")

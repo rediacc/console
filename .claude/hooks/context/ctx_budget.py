@@ -767,7 +767,7 @@ def newest_lead_boundary(transcript_path, whole=False):
 
 
 def epoch_reading(usage, threshold, epoch, compacted_at, session_id=""):
-    """The one-line reading of a context's budget. `compacted_at` is a UTC stamp, or None when the transcript carries no compaction."""
+    """The one-line reading of a context's budget. `compacted_at` is a UTC stamp, or None when the transcript shows no compaction time; with `epoch` above 0 the context was compacted all the same, and the reading says only that its time is unknown."""
     if threshold and usage <= threshold:
         used = 100.0 * usage / threshold
         pct = "%.1f%% used; %.1f%% until auto-compact" % (used, 100.0 - used)
@@ -780,6 +780,13 @@ def epoch_reading(usage, threshold, epoch, compacted_at, session_id=""):
             "Budget notes and 'at NN%% context' lines above this point describe the previous "
             "context. Current reading on demand: %s"
             % (epoch, compacted_at, fmt(usage), fmt(threshold), pct, again)
+        )
+    if epoch > 0:
+        return (
+            "New context (epoch %d, compaction time not in this transcript): %s of %s tokens in use (%s). "
+            "Budget notes and 'at NN%% context' lines above this point describe the previous "
+            "context. Current reading on demand: %s"
+            % (epoch, fmt(usage), fmt(threshold), pct, again)
         )
     return (
         "Context (epoch %d, no compaction in this transcript): %s of %s tokens in use (%s). "
@@ -812,7 +819,10 @@ def find_transcript(session_id=None, start=None):
     root = Path(os.environ.get("CLAUDE_CONFIG_DIR") or (Path.home() / ".claude")) / "projects"
     sid = session_id or os.environ.get("CLAUDE_SESSION_ID") or ""
     if sid:
-        pattern = "*/%s*.jsonl" % re.sub(r"[^A-Za-z0-9-]", "", sid)
+        clean = re.sub(r"[^A-Za-z0-9-]", "", sid)
+        if not clean:
+            return None
+        pattern = "*/%s*.jsonl" % clean
         hits = [h for h in root.glob(pattern) if h.is_file()]
         return max(hits, key=lambda h: h.stat().st_mtime) if hits else None
     here = start or os.getcwd()
