@@ -283,7 +283,7 @@ export function dockerDriver(
             continue;
           if (cmpVersion(m[1], cur[1]) <= 0) continue;
           // A development image is no release (ubuntu:27.04 in 2026-12): never a candidate.
-          if (isUnreleasedDistroTag(repo, name, Date.parse(ctx.now))) continue;
+          if (isUnreleasedDistroTag(repo, name, deps.nowMs())) continue;
           found.set(name, {
             version: `${image}:${name}`,
             publishedMs: Number.isNaN(at) ? null : at,
