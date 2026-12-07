@@ -234,7 +234,7 @@ describe('the target state a form approval records (GR25)', () => {
       toolCallId: 'call-1/0',
       command: down,
       entry,
-      target: { repo: { name: 'shop:trial', state: 'fork' } },
+      target: { repo: { name: 'shop:trial', state: 'fork' }, isOpsVm: false },
       risk: 'destructive',
       principal: PRINCIPAL,
       config,
