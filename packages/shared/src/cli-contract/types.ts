@@ -390,7 +390,7 @@ export interface ContractCommand {
    * The command makes a new grand repo, named by this positional; an agent needs a grand-repo
    * opt-in naming it (decide.ts rule 7).
    */
-  createsGrand?: { namePositional: string };
+  createsGrand?: { namePositional: string; nameOption?: string };
   /** Nonsensical against a fork. */
   forkBlocked?: boolean;
   /** Never available to an agent, with no override. */

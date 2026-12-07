@@ -187,7 +187,9 @@ export const ContractCommandSchema = z.object({
   timeoutMs: z.number().int().positive().optional(),
   repoArg: z.string().optional(),
   grandGuard: z.boolean().optional(),
-  createsGrand: z.object({ namePositional: z.string().min(1) }).optional(),
+  createsGrand: z
+    .object({ namePositional: z.string().min(1), nameOption: z.string().min(1).optional() })
+    .optional(),
   forkBlocked: z.boolean().optional(),
   agentBlocked: z.boolean().optional(),
   readsGrandOnly: z.boolean().optional(),
@@ -461,6 +463,14 @@ function checkPositionalBindings(cmd: ContractCommand): string[] {
   if (cmd.createsGrand && !byName.has(cmd.createsGrand.namePositional)) {
     problems.push(
       `${cmd.pathKey}: createsGrand.namePositional "${cmd.createsGrand.namePositional}" names no positional`,
+    );
+  }
+  if (
+    cmd.createsGrand?.nameOption &&
+    !cmd.options.some((o) => o.long === cmd.createsGrand?.nameOption)
+  ) {
+    problems.push(
+      `${cmd.pathKey}: createsGrand.nameOption "${cmd.createsGrand.nameOption}" names no option`,
     );
   }
   if (

@@ -38,6 +38,7 @@ import type { AiApprovalCommand, AiApprovalRisk, AiEvent } from '@rediacc/shared
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { listProxyTools, type McpToolEntry } from '@rediacc/shared/mcp/registry';
 import type { DecisionNext, DecisionTarget } from '@rediacc/shared/policy';
+import { parseRef } from '@rediacc/shared/ref';
 import { jsonSchema, type StopCondition, type ToolSet, tool } from 'ai';
 import { z } from 'zod';
 import type { RenetEvent } from '../executor/types.js';
@@ -340,6 +341,27 @@ export function checkedCommandOf(
 }
 
 /**
+ * The repo a creating call that can rename its result makes (`backup restore`): the `--as` value,
+ * else the name inside the artifact ref (`repo[:tag][@place]`), the CLI's own rule.
+ */
+function restoredName(
+  nameOption: string,
+  namePositional: string | null,
+  params: Record<string, unknown>,
+  positionals: Record<string, unknown>
+): string | undefined {
+  const renamed = targetFrom(nameOption, null, params, positionals);
+  if (renamed) return renamed;
+  const artifact = targetFrom(null, namePositional, params, positionals);
+  if (artifact === undefined) return undefined;
+  try {
+    return parseRef(artifact).name;
+  } catch {
+    return artifact;
+  }
+}
+
+/**
  * The target a call names, by flag or positional. A command that makes a new grand repo
  * (`repo create`) names it by its own positional, which decide()'s create rule reads, and its
  * `--datastore` carries the ops-VM test when no machine is named.
@@ -350,9 +372,11 @@ export function callTargetRef(
   machine: string | undefined
 ): TargetRef {
   const created = entry.createsGrand?.namePositional ?? null;
-  const ref =
-    targetFrom(entry.repoOption, entry.repoPositional, params, positionals) ??
-    targetFrom(null, created, params, positionals);
+  const nameOption = entry.createsGrand?.nameOption ?? null;
+  const ref = nameOption
+    ? restoredName(nameOption, created, params, positionals)
+    : (targetFrom(entry.repoOption, entry.repoPositional, params, positionals) ??
+      targetFrom(null, created, params, positionals));
   const datastore = entry.createsGrand ? targetFrom('datastore', null, params, {}) : undefined;
   return {
     ...(ref ? { ref } : {}),

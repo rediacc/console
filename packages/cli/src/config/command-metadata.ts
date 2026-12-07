@@ -50,7 +50,7 @@ export interface CommandMeta {
    * opt-in naming it (decide.ts rule 7). Override: REDIACC_ALLOW_GRAND_REPO, or a grant's
    * `allowGrandRepos`; an ops-VM placement is exempt.
    */
-  createsGrand?: { namePositional: string };
+  createsGrand?: { namePositional: string; nameOption?: string };
   /** Block fork repos, command is nonsensical on interim fork environments */
   forkBlocked?: boolean;
   /** Absolute agent block, command is fundamentally incompatible with agent usage. No override. */
@@ -190,6 +190,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
   'backup restore': {
     mcpSurface: PROXY,
     grandGuard: true,
+    createsGrand: { namePositional: 'artifact-ref', nameOption: 'as' },
     mcp: { destructive: true, idempotent: false, timeout: 'write', excludeOptions: ['debug'] },
   },
   'backup usage': {

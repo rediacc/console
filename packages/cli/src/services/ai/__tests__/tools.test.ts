@@ -11,7 +11,7 @@
  * so a refused call is proven to have dispatched nothing.
  */
 
-import { getCommand } from '@rediacc/shared/cli-contract';
+import { type ContractCommand, getCommand } from '@rediacc/shared/cli-contract';
 import {
   type AiApprovalRisk,
   type AiEvent,
@@ -36,6 +36,7 @@ import {
   type AiToolResult,
   type AiToolRun,
   buildAiTools,
+  callTargetRef,
   COMMAND_REJECTED,
   DESCRIBE_COMMAND_SEVERITY,
   DESCRIBE_COMMAND_TOOL,
@@ -347,6 +348,25 @@ function modeGate(mode: AiMode) {
 }
 
 const MODES = ['ask', 'auto', 'skip'] as const satisfies readonly AiMode[];
+
+describe('callTargetRef on a command that names its created repo by option or positional', () => {
+  const restore = {
+    ...getCommand('backup restore'),
+    createsGrand: { namePositional: 'artifact-ref', nameOption: 'as' },
+  } as ContractCommand;
+  const refOf = (input: Record<string, unknown>) =>
+    callTargetRef(restore, requestOf(spec('backup_restore'), restore, input), 'prod-1').ref;
+
+  it('resolves the --as value as the restored repo', () => {
+    expect(
+      refOf({ 'artifact-ref': 'shop@prod-1', as: 'shop-restored', machine: 'prod-1' })
+    ).toBe('shop-restored');
+  });
+
+  it('falls back to the artifact name without --as', () => {
+    expect(refOf({ 'artifact-ref': 'shop@prod-1', machine: 'prod-1' })).toBe('shop');
+  });
+});
 
 describe('a grand-repo create by the agent (decide() rule 7)', () => {
   const CREATE = { name: 'billing', machine: 'm1', size: '1G' };
