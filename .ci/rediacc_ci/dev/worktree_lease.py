@@ -1736,7 +1736,7 @@ def items_to_close(items, lease_id, agent):
 
 
 def close_items(root, me, lease_id, agent, landed_shas, *, items=None):
-    """Tick every item `items_to_close` names with `landed <lease> as <landed shas>` through `worklist.py --tick`. `(rc, lines)`; rc 1 when the worklist cannot be read or a tick is refused, each named."""
+    """Tick every item `items_to_close` names with `landed <lease> as commit:<sha> ...` through `worklist.py --tick`. `(rc, lines)`; rc 1 when the worklist cannot be read or a tick is refused, each named."""
     if items is None:
         with _project_env(root):
             items = _read_items(root)
@@ -1748,7 +1748,11 @@ def close_items(root, me, lease_id, agent, landed_shas, *, items=None):
     ids = items_to_close(items, lease_id, agent)
     if not ids:
         return 0, ["close-items: no open item names lease %s" % lease_id]
-    evidence = "landed %s as %s" % (lease_id, " ".join(s[:CLOSE_SHA] for s in landed_shas))
+    # Each sha as `commit:<sha>`: the tick verb refuses evidence that names no commit, so a bare sha list left every landed item open (2026-12-07, entries 615 and 607).
+    evidence = "landed %s as %s" % (
+        lease_id,
+        " ".join("commit:" + s[:CLOSE_SHA] for s in landed_shas),
+    )
     rc, lines = 0, []
     for item_id in ids:
         done = subprocess.run(
