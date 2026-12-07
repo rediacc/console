@@ -506,11 +506,42 @@ def _live_target(block: str) -> str:
     return named[0] if len(named) == 1 else ""
 
 
-def _owed_kind(rows, *, omitted, code_side, fallback) -> str:
-    """What a partial owes. A failed Accept command is code. Otherwise the kinds of the clauses not met decide: every one live-dependent (live, ci, post-push, operator) names that kind (`live` first), any code clause keeps `code`. With no clause unmet the code-side reasons (an uncovered clause, a cut) stay code, and the model's own kind is the fallback."""
+_LIVE_TAG = re.compile(r"^\s*- \[.\]\s+\S+\s+\[live\]", re.IGNORECASE)
+_RUN_WORDS = re.compile(
+    r"testrun\.e2e|vm:check|e2e env|(?<![\w-])(?:suite \d+|free workers?|live cluster|ceph)(?![\w-])",
+    re.IGNORECASE,
+)
+
+
+def _names_live(text: str) -> bool:
+    """True when a clause text names a live target (`wl_survey.targets_named`) or a run (a suite, vm:check, testrun.e2e)."""
+    try:
+        import wl_survey
+
+        if wl_survey.targets_named(text):
+            return True
+    except (
+        Exception
+    ):  # swallowed-failure-ok: the target words are an annotation; the run words still decide.
+        pass
+    return bool(_RUN_WORDS.search(text))
+
+
+def _live_box(block, clause_texts) -> bool:
+    """A box tagged `[live]`, or one whose every clause text names a live target or a run, owes a live run, whatever kind the model gave its unmet clauses."""
+    lines = (block or "").strip().splitlines()
+    if lines and _LIVE_TAG.match(lines[0]):
+        return True
+    return bool(clause_texts) and all(_names_live(t) for t in clause_texts)
+
+
+def _owed_kind(rows, *, omitted, code_side, fallback, live_box=False) -> str:
+    """What a partial owes. A failed Accept command is code. A live box (`_live_box`) with unmet clauses owes `live`. Otherwise the kinds of the clauses not met decide: every one live-dependent (live, ci, post-push, operator) names that kind (`live` first), any code clause keeps `code`. With no clause unmet the code-side reasons (an uncovered clause, a cut) stay code, and the model's own kind is the fallback."""
     if any(r.startswith("accept `") for r in code_side):
         return "code"
     unmet = [r["owed"] for r in rows if r["state"] != "met"] + ["code"] * bool(omitted)
+    if unmet and live_box and "code" in unmet:
+        return "live"
     if unmet:
         if "code" in unmet:
             return "code"
@@ -518,6 +549,13 @@ def _owed_kind(rows, *, omitted, code_side, fallback) -> str:
             if kind in unmet:
                 return kind
     return "code" if code_side else fallback
+
+
+def _unmet_texts(inp, rows) -> list:
+    """The clause map texts of the clauses not met (all clause texts when none is unmet, and [] with no map)."""
+    texts = {c["id"]: c["text"] for c in inp.clauses or ()}
+    unmet = [r["clause"] for r in rows if r["state"] != "met"]
+    return [texts[c] for c in (unmet or list(texts)) if c in texts]
 
 
 def decide(inp: JudgeInput, answer) -> Judgement:
@@ -571,6 +609,7 @@ def decide(inp: JudgeInput, answer) -> Judgement:
             omitted=any(r.endswith("not judged") for r in remaining),
             code_side=code_side,
             fallback=answer.get("owed", "code"),
+            live_box=_live_box(inp.block, _unmet_texts(inp, rows)),
         )
         if owed == "live":
             target = _live_target(inp.block)

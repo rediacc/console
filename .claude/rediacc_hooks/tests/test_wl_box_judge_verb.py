@@ -57,11 +57,11 @@ print(json.dumps({"is_error": False, "total_cost_usd": 0.01, "structured_output"
 """
 
 
-def plan_text(accept="`true` rc 0"):
+def plan_text(accept="`true` rc 0", tag="writer", body="add the greeting to src/app.py."):
     return (
         "# PLAN\nStatus: approved\nOwner: deadbeef\nDepends-On: no-dep -- x\nPriority: P2 -- s\n"
         "Concurrency: parallel\nOwns: src/**\n\n## Boxes\n"
-        "- [ ] O1 [writer] add the greeting to src/app.py. Accept: %s.\n" % accept
+        "- [ ] O1 [%s] %s Accept: %s.\n" % (tag, body, accept)
     )
 
 
@@ -77,11 +77,11 @@ def stub(wl):
     return wl.base / "stub-calls"
 
 
-def seed(wl, accept="`true` rc 0"):
+def seed(wl, accept="`true` rc 0", **box):
     wl.reg_repo()
     plan = wl.proj / REL
     plan.parent.mkdir(parents=True, exist_ok=True)
-    plan.write_text(plan_text(accept), encoding="utf-8")
+    plan.write_text(plan_text(accept, **box), encoding="utf-8")
     (wl.proj / ".ci" / "config").mkdir(parents=True, exist_ok=True)
     (wl.proj / ".ci" / "config" / "plan-boxes.json").write_text(
         json.dumps({"plans": {}}), encoding="utf-8"
@@ -183,6 +183,46 @@ def test_partial_writes_progress_rows_and_a_partial_row_and_leaves_the_box_open(
     assert bound, bound
     assert bound["state"] == BA.JUDGED_PARTIAL, bound
     assert bound["landed"] == [landed], bound
+
+
+V2_BODY = (
+    "Suite 17 with W5 on two free workers and a Ceph set that is not the live cluster on 21-23."
+)
+V2_ACCEPT = "`true` rc 0 against a k8s and Ceph e2e env, the suite not skipped"
+
+
+def test_a_live_tagged_box_with_an_unmet_clause_owes_live(wl):
+    """Box V2 of PLAN-csi-staging-redesign: every unmet clause is a fleet run, the model said `code` (defect #b3274115)."""
+    sig = seed(wl, V2_ACCEPT, tag="live", body=V2_BODY)
+    defined = wl.cli(
+        "--box-clauses",
+        ME,
+        REL,
+        sig,
+        "C1 [code] the greeting",
+        "C2 [live] the suite run",
+        "--write",
+    )
+    assert defined.rc == 0, (defined.out, defined.err)
+    land(wl, sig, clauses="C1")
+    wl.env.update(STUB_VERDICT="partial", STUB_CLAUSES="C1,C2", STUB_UNMET="C2")
+    got = wl.cli("--box-judge", ME, REL, sig, "--write")
+    assert got.rc == 0, (got.out, got.err)
+    rows = investigations(wl, sig)
+    assert [r["owed"] for r in rows] == ["live"], rows
+
+
+def test_control_a_writer_box_with_an_unmet_code_clause_still_owes_code(wl):
+    sig = seed(wl)
+    defined = wl.cli(
+        "--box-clauses", ME, REL, sig, "C1 [code] the greeting", "C2 [code] the docs", "--write"
+    )
+    assert defined.rc == 0, (defined.out, defined.err)
+    land(wl, sig, clauses="C1")
+    wl.env.update(STUB_VERDICT="partial", STUB_CLAUSES="C1,C2", STUB_UNMET="C2")
+    got = wl.cli("--box-judge", ME, REL, sig, "--write")
+    assert got.rc == 0, (got.out, got.err)
+    assert [r["owed"] for r in investigations(wl, sig)] == ["code"]
 
 
 def test_not_done_writes_an_absent_row_and_one_item(wl):
