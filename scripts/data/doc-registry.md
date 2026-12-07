@@ -1068,6 +1068,7 @@ Scans: the `hooks` wiring in .claude/settings.json, closed transitively over the
 | .claude/rediacc_hooks/tests/test_wl_armed_stop.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_background_waits.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_benchblock.py | (none) | via pytest (testpaths) | py |
+| .claude/rediacc_hooks/tests/test_wl_bgsweep_detached_waiter.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_bgsweep_livework.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_bgsweep_stop.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_box_judge_verb.py | (none) | via pytest (testpaths) | py |
