@@ -637,7 +637,7 @@ def cluster_rows(body) -> list[tuple[str, list[tuple[str, str]]]]:
 
 REVIEW_BOX_RE = re.compile(r"\bbox none\b", re.IGNORECASE)
 # A per-commit review finding id (`0badc0de.1`) in a review cluster's row.
-FINDING_ID_RE = re.compile(r"(?<![0-9a-f.])[0-9a-f]{8}\.\d+(?![0-9.])")
+FINDING_ID_RE = re.compile(r"(?<![0-9a-f.])[0-9a-f]{8}\.\d+(?!\d|\.\d)")
 
 
 def review_staffed(items, session, since) -> list[str]:
@@ -662,7 +662,7 @@ def findings_staffed(items, session, findings) -> bool:
         if rec.get("state") not in STAFFING_STATES or not C.owned_by_me(rec.get("owner"), session):
             continue
         text = " ".join(str(rec.get(k) or "") for k in ("text", "lastnote", "lease_note"))
-        if all(re.search(r"(?<![0-9a-f.])" + re.escape(f) + r"(?![0-9.])", text) for f in wanted):
+        if all(re.search(r"(?<![0-9a-f.])" + re.escape(f) + r"(?!\d|\.\d)", text) for f in wanted):
             return True
     return False
 

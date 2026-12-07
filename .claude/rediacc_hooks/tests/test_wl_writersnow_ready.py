@@ -539,6 +539,9 @@ def test_a_review_cluster_is_staffed_by_an_in_flight_item_naming_its_findings_be
         "text": "fix 0badc0de.1 in a lease",
     }
     assert "CL-RV" not in free_ids([staffing])
+    # A finding id that ends a sentence still names the finding (7befbc1e.1); 0badc0de.10 does not name 0badc0de.1.
+    assert "CL-RV" not in free_ids([{**staffing, "text": "fix 0badc0de.1."}])
+    assert "CL-RV" in free_ids([{**staffing, "text": "fix 0badc0de.10 in a lease"}])
     # CONTROL: an item naming another finding, or one no longer in flight, leaves the cluster free.
     assert "CL-RV" in free_ids([{**staffing, "text": "fix 0badc0de.2 in a lease"}])
     assert "CL-RV" in free_ids([{**staffing, "state": "x"}])
