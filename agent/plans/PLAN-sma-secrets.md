@@ -56,9 +56,10 @@ A box that fixes a finding with a private-record id lands its failing test and i
 
 ### Wave 1: the egress header, coordination, masking, placeholders, MCP, chips
 
-- [ ] SC9 [writer] Gateway payload logging off (R22): ai-egress.ts sends the per-request header that disables payload logging, named as Cloudflare's AI Gateway logging page names it when the box is built (the page and the quoted sentence go in the test's header comment); `cf-aig-metadata` is unchanged.
+- [x] SC9 [writer] Gateway payload logging off (R22): ai-egress.ts sends the per-request header that disables payload logging, named as Cloudflare's AI Gateway logging page names it when the box is built (the page and the quoted sentence go in the test's header comment); `cf-aig-metadata` is unchanged.
   Depends on: none.
   Control: the egress test fails when the header is absent on the forwarded request, and a mutation entry pins it (a row in check:ci-proxy-configs serves where that gate fits better). Accept: `cd workers/proxy && npx vitest run src/__tests__/ai-egress.test.ts` rc 0
+    (ticked) 2026-12-07T16:30:00Z by d778be9d: landed in dbb66b7fd5: cf-aig-collect-log-payload false; ai-egress.test.ts rc 0 (29 tests), red with the header renamed
 - [ ] SC10 [lead] Coordinate with the owner of PLAN-console-ai-credits.md and PLAN-console-dock-prompt.md (d778be9d): one worklist item, two correction lines. Under D3 of the credits plan: payload logging is off per request since R22 while metadata logging stays on. Under Context item 6 and Design item 6 of the dock-prompt plan: command output reaching a model is redacted at the fence (R20), not only fenced and masked. Box lines stay byte-identical.
   Depends on: none.
   Accept: `grep -n 'R22' agent/plans/PLAN-console-ai-credits.md && grep -n 'R20' agent/plans/PLAN-console-dock-prompt.md` rc 0

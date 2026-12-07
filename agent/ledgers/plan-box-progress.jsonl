@@ -228,3 +228,11 @@
 {"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-sma-guardrails.md","sig":"0c4cfa55","clause":"all","state":"landed","ref":"f8f0ebbb44fbb556291e322dbcd70baaee86d374","at":"2026-12-07T03:35:26Z"}
 {"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-sma-guardrails.md","sig":"f8b9e27c","clause":"all","state":"landed","ref":"4963a370d4d00a3db154e23690472e556dbb02a3","at":"2026-12-07T03:35:26Z"}
 {"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-sma-guardrails.md","sig":"5bd3614f","clause":"all","state":"landed","ref":"19f6758809f9d60a71f08ad67e2462057f490af5","at":"2026-12-07T03:35:26Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-cncf-conformance.md","sig":"d35de403","clause":"all","state":"live-owed","ref":"released #ddbf5132","at":"2026-12-07T16:25:02Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-sma-executor-cost.md","sig":"e2fe4ecd","clause":"all","state":"live-owed","ref":"released #9acda2ae","at":"2026-12-07T16:27:38Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-sma-secrets.md","sig":"5f36c41f","clause":"all","state":"live-owed","ref":"released #9acda2ae","at":"2026-12-07T16:27:42Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-sma-security-first.md","sig":"c68bef69","clause":"all","state":"live-owed","ref":"released #9acda2ae","at":"2026-12-07T16:27:49Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-sma-security-first.md","sig":"c68bef69","clause":"all","state":"live-owed","ref":"released #c598929f","at":"2026-12-07T16:27:57Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-sma-secrets.md","sig":"5f36c41f","clause":"all","state":"live-owed","ref":"released #35eb165d","at":"2026-12-07T16:28:05Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-sma-executor-cost.md","sig":"e2fe4ecd","clause":"all","state":"live-owed","ref":"released #2f844937","at":"2026-12-07T16:28:13Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-cncf-conformance.md","sig":"d35de403","clause":"all","state":"live-owed","ref":"released #271221e4","at":"2026-12-07T16:28:20Z"}

@@ -55,9 +55,10 @@ For every writer box the failing test and its fix land in one commit, with the r
 - [ ] DT4 [operator] Mint the vulndb signing key offline and run the first signed publish to data.rediacc.com.
   Depends on: DT3, PLAN-post-quantum.md#PQ2.
   Owns: none. Accept: `curl -fsS -o /dev/null https://data.rediacc.com/vulndb/channels/stable.json` rc 0; door:operator-only for the key ceremony
-- [ ] DT5 [writer] Machine inventory: each image resolved to its OS release and package database, read from the layers without running the image.
+- [x] DT5 [writer] Machine inventory: each image resolved to its OS release and package database, read from the layers without running the image.
   Depends on: none.
   Owns: private/renet/pkg/inventory/** (new, except kube.go), private/renet/cmd/renet/repository_inventory.go (new). Tests first: a fixture layer tar yields no OS release today. Accept: `cd private/renet && go test ./pkg/inventory/...` rc 0
+    (ticked) 2026-12-07T16:29:48Z by d778be9d: box judge tick: landed commit:51f98cf16932 commit:d41340b3711c commit:392889541e53; 4/4 clause(s) met; accept: 1 command(s) rc 0
 - [ ] DT6 [writer] Offline matcher, and `renet repo scan` as a daily detached job after the feed updates.
   Depends on: DT2, DT5.
   Owns: private/renet/pkg/vulndb/match.go (new), private/renet/cmd/renet/repository_scan.go (new), private/renet/cmd/renet/repository_scan_test.go (new), private/renet/cmd/renet/job_command_kinds.go. Tests first: a package at the fixed version is still flagged. Accept: `cd private/renet && go test ./pkg/vulndb/... && go test ./cmd/renet/ -run 'Scan'` rc 0
