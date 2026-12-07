@@ -55,7 +55,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { GREEN, NC, RED, YELLOW } from '../lib/console.js';
-import { type ControlCase, dispatchSelftest, requireControls } from '../lib/controls.js';
+import { type ControlCase, selftestThenControls } from '../lib/controls.js';
 import { isEntryPoint } from '../lib/entry-point.js';
 import { requireSubmodule, submodulePath } from '../lib/submodule-presence.js';
 import {
@@ -1304,12 +1304,13 @@ function tsFiles(dir: string): string[] {
 
 function main(): void {
   if (
-    dispatchSelftest('check-account-live-state-leases', () =>
-      requireControls('account-live-state-leases controls', controls)
+    selftestThenControls(
+      'check-account-live-state-leases',
+      'account-live-state-leases controls',
+      controls
     )
   )
     return;
-  requireControls('account-live-state-leases controls', controls);
 
   const acct = submodulePath('private/account');
   const srcDir = path.join(acct, 'src');

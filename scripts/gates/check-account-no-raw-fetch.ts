@@ -49,7 +49,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { GREEN, NC, RED, YELLOW } from '../lib/console.js';
-import { type ControlCase, dispatchSelftest, requireControls } from '../lib/controls.js';
+import { type ControlCase, selftestThenControls } from '../lib/controls.js';
 import { isEntryPoint } from '../lib/entry-point.js';
 import { requireSubmodule, submodulePath } from '../lib/submodule-presence.js';
 import {
@@ -405,13 +405,8 @@ export function controls(): ControlCase[] {
 }
 
 function main(): void {
-  if (
-    dispatchSelftest('check-account-no-raw-fetch', () =>
-      requireControls('account-no-raw-fetch controls', controls)
-    )
-  )
+  if (selftestThenControls('check-account-no-raw-fetch', 'account-no-raw-fetch controls', controls))
     return;
-  requireControls('account-no-raw-fetch controls', controls);
 
   const webSrc = submodulePath('private/account/web/src');
   const client = path.join(webSrc, 'api/client.ts');

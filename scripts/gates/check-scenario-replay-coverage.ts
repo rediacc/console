@@ -38,7 +38,7 @@ import process from 'node:process';
 import { AI_REPLY_CALL_OUTCOMES } from '../../packages/shared/src/ai/reply-steps.js';
 import { AiMessageBodySchema } from '../../packages/shared/src/ai/seal.js';
 import { GREEN, NC, RED } from '../lib/console.js';
-import { type ControlCase, dispatchSelftest, requireControls } from '../lib/controls.js';
+import { type ControlCase, selftestThenControls } from '../lib/controls.js';
 import { isEntryPoint } from '../lib/entry-point.js';
 import { REPO_ROOT } from '../lib/repo-root.js';
 
@@ -208,12 +208,13 @@ function controls(): ControlCase[] {
 
 export function main(): number {
   if (
-    dispatchSelftest('check-scenario-replay-coverage', () =>
-      requireControls('check-scenario-replay-coverage controls:', controls)
+    selftestThenControls(
+      'check-scenario-replay-coverage',
+      'check-scenario-replay-coverage controls:',
+      controls
     )
   )
     return 0;
-  requireControls('check-scenario-replay-coverage controls:', controls);
   const file =
     process.env.SCENARIO_REPLAY_DECISIONS ??
     path.join(REPO_ROOT, '.ci/config/scenario-replay-not-shown.json');

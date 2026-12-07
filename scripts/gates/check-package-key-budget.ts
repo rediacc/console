@@ -33,7 +33,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GATES } from '../ci-runner/manifest';
-import { refused } from '../lib/controls';
+import { refused, verdictRc } from '../lib/controls';
 import {
   baselineAdditions,
   renderRefusal,
@@ -88,12 +88,11 @@ const selftest = (): number => {
   ];
   const bad = cases.filter((c) => !c.ok);
   for (const c of cases) console.log(`  ${c.ok ? 'ok  ' : 'FAIL'} ${c.name}`);
-  if (bad.length > 0) {
-    console.error(`✗ selftest: ${bad.length} control(s) failed`);
-    return 1;
-  }
-  console.log(`✓ selftest: ${cases.length} controls passed`);
-  return 0;
+  return verdictRc(
+    bad.length,
+    `✗ selftest: ${bad.length} control(s) failed`,
+    `✓ selftest: ${cases.length} controls passed`
+  );
 };
 
 const main = (): number => {

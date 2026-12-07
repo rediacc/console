@@ -233,3 +233,28 @@ export function dispatchSelftest(gate: string, selftest: () => void, detail = ''
   console.log(`${gate}: selftest ok${detail}`);
   return true;
 }
+
+/**
+ * The head of a gate's main() when it has controls and a `--selftest` flag: under the flag, run the controls once and print the ok line (return true so the caller returns before the real scan); otherwise run the controls before the real verdict (return false). The same eight lines sat at the top of check-account-live-state-leases, check-account-no-raw-fetch and check-scenario-replay-coverage until check:ci-shape-duplication counted the third copy (2026-12-07).
+ */
+export function selftestThenControls(
+  gate: string,
+  heading: string,
+  cases: ControlCase[] | (() => ControlCase[])
+): boolean {
+  if (dispatchSelftest(gate, () => requireControls(heading, cases))) return true;
+  requireControls(heading, cases);
+  return false;
+}
+
+/**
+ * The tail of a check or a selftest: print the failure line to stderr and return 1 when `failed` is above zero, otherwise print the ok line and return 0. The same five-line `if (failed) { console.error; return 1 } console.log; return 0` ended check-ai-command-cards, check-package-key-budget and check-shard-manifest-coverage until check:ci-shape-duplication counted the third copy (2026-12-07); the lines differ, the act (say which, then return the exit code) is one.
+ */
+export function verdictRc(failed: number, failLine: string, okLine: string): number {
+  if (failed > 0) {
+    console.error(failLine);
+    return 1;
+  }
+  console.log(okLine);
+  return 0;
+}

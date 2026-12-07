@@ -48,6 +48,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { verdictRc } from '../lib/controls.js';
 
 type Severity = 'none' | 'caution' | 'destructive';
 const RANK: Record<Severity, number> = { none: 0, caution: 1, destructive: 2 };
@@ -619,13 +620,12 @@ async function main(): Promise<number> {
   const exempted = OVERRIDE_EXEMPT_UNTIL_CK9.filter((k) => inp.overrides.has(k));
   if (exempted.length > 0) console.log(`exempt until CK9 (descriptionOverride beside a card): ${exempted.join(', ')}`);
   const summary = `${inp.leaves.length} proxy-capable leaves, ${covered} with a card, ${inp.missingBaseline.length} listed missing, ${inp.staleBaseline.length} listed stale`;
-  if (verdict.problems.length > 0) {
-    for (const p of verdict.problems) console.error(p);
-    console.error(`check-ai-command-cards FAILED: ${verdict.problems.length} problem(s); ${summary}`);
-    return 1;
-  }
-  console.log(`check-ai-command-cards OK: ${summary}`);
-  return 0;
+  for (const p of verdict.problems) console.error(p);
+  return verdictRc(
+    verdict.problems.length,
+    `check-ai-command-cards FAILED: ${verdict.problems.length} problem(s); ${summary}`,
+    `check-ai-command-cards OK: ${summary}`
+  );
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
