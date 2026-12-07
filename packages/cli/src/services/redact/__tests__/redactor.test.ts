@@ -222,7 +222,7 @@ const FRAGMENTS = [
   '⟦secret:x⟧',
   '7f3c9a2e-1b4d-4e8f-9a6c-2d5e8f1a3b7c',
   'LICENSE_SEAT',
-];
+] as const;
 
 /** A random text of fragments, spellings of known values and the short secret, from `seed`. */
 function randomText(seed: number, spellings: readonly string[]): string {

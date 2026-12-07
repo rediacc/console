@@ -737,7 +737,8 @@ describe('RemoteConfigAdapter', () => {
     }
 
     it('a kept record without its salt is no prior (review 08f2a701.2)', async () => {
-      const { fckSalt: _salt, ...saltless } = seen(5);
+      const saltless: Partial<ReturnType<typeof seen>> = { ...seen(5) };
+      delete saltless.fckSalt;
       expect((await pushWith(saltless)).prior).toBeUndefined();
     });
 

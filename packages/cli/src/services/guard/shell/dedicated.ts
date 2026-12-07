@@ -59,6 +59,11 @@ const MAX_BRACE_WORDS = 256;
 const REPO_CAT = 'rdc repo cat <ref>';
 const REPO_LOGS = 'rdc repo logs <ref>';
 const MACHINE_STATUS = 'rdc machine status';
+/** Fallbacks: the path of a bare /proc/<pid>/cwd and /proc/<pid>/root, the placeholder for a read with no path, and the context when none is given. */
+const CURRENT_DIR = '.';
+const ROOT_DIR = '/';
+const PATH_PLACEHOLDER = '<path>';
+const DEFAULT_CONTEXT: DedicatedContext = 'repo';
 const MOUNT_PREFIX = /^\/mnt\/rediacc\/mounts\/[^/]+(?:\/(.*))?$/;
 const PSEUDO_PREFIX = /^\/(?:dev|proc|sys|run)(?:\/|$)/;
 const CONTAINER_LOG =
@@ -430,7 +435,7 @@ const FIELD_SEP = '\u0000';
 /** `$@` keeps the parameters apart for field splitting; `$*` joins them with IFS's first character. */
 function positionalJoined(scope: Scope, star: boolean): string | null {
   if (!scope.positional || scope.positional.includes(null)) return null;
-  return scope.positional.join(star ? (lookupVar(scope, 'IFS') ?? ' ').charAt(0) : FIELD_SEP);
+  return scope.positional.join(star ? (lookupVar(scope, 'IFS') ?? DEFAULT_IFS).charAt(0) : FIELD_SEP);
 }
 
 const DEFAULT_IFS = ' \t\n';
@@ -1483,9 +1488,9 @@ const FD_PATH = /^\/(?:dev\/fd|proc\/(?:self|thread-self|\d+)\/fd)\/(\d+)$/;
 /** /proc views of the working directory and root, and descriptors opened with `exec N<file`. */
 function classifyProc(t: string, scope: Scope, hops: number): PathClass | undefined {
   const cwd = PROC_CWD.exec(t);
-  if (cwd) return classifyRelative(cwd[1] ?? '.', scope);
+  if (cwd) return classifyRelative(cwd[1] ?? CURRENT_DIR, scope);
   const root = PROC_ROOT.exec(t);
-  if (root) return classifyAbsolute(root[1] ?? '/', scope, hops + 1);
+  if (root) return classifyAbsolute(root[1] ?? ROOT_DIR, scope, hops + 1);
   const fd = FD_PATH.exec(t);
   const opened = fd ? scope.fds.get(fd[1]) : undefined;
   return opened ? classifyPathAt(opened, scope, hops + 1) : undefined;
@@ -1539,7 +1544,7 @@ function refuseRead(call: Call, paths: RW[], suffix = ''): boolean {
     if (cls?.kind === 'repo') {
       call.findings.refuse(
         call.name,
-        `${REPO_CAT} --remote-file ${cls.rel ?? '<path>'}${suffix}`,
+        `${REPO_CAT} --remote-file ${cls.rel ?? PATH_PLACEHOLDER}${suffix}`,
         call.ctx.depth
       );
       return true;
@@ -2127,7 +2132,7 @@ function findHandler(call: Call): void {
 // ---------------------------------------------------------------------------
 // Shells, eval, interpreters
 
-const SHELLS = ['sh', 'bash', 'dash', 'zsh', 'ksh', 'mksh', 'ash', 'hush', 'posh', 'yash', 'rbash'];
+const SHELLS = ['sh', 'bash', 'dash', 'zsh', 'ksh', 'mksh', 'ash', 'hush', 'posh', 'yash', 'rbash'] as const;
 
 function isShellOption(t: string | null): t is string {
   return t !== null && t !== '-' && t !== '--' && /^[-+]/.test(t);
@@ -2815,7 +2820,7 @@ export function detectDedicated(command: string, options: DedicatedOptions = {})
     scope: new Scope(),
     findings,
     depth: 0,
-    context: options.context ?? 'repo',
+    context: options.context ?? DEFAULT_CONTEXT,
     inSubstitution: false,
   });
   if (findings.refusal) return { kind: 'refused', ...findings.refusal };

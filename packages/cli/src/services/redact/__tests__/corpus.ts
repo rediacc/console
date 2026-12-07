@@ -145,7 +145,7 @@ export const LEAK_CASES: LeakCase[] = [
 ];
 
 /** Output the model needs whole: nothing in it is a secret, so redaction must return it unchanged. */
-export const NEVER_REDACT: string[] = [
+export const NEVER_REDACT: readonly string[] = [
   // GUIDs and network ids
   'repo shop:latest guid 7f3c9a2e-1b4d-4e8f-9a6c-2d5e8f1a3b7c network 2816',
   // image digests
@@ -171,4 +171,4 @@ export const NEVER_REDACT: string[] = [
   'AI_FORM_NOT_ANSWERED: the form was not answered; retry with a fresh form',
   // a long hex commit id and a base64-looking run (the catch-all the feedback scrubber uses would eat these)
   'commit 2207e9ffec4a1b3c5d7e9f0a2b4c6d8e0f1a3b5c merged into main',
-];
+] as const;

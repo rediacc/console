@@ -589,7 +589,7 @@ describe('the refusal names a runnable dedicated command', () => {
 });
 
 /** Rows the normaliser cannot reduce: opaque, and never read-only. */
-const OPAQUE: string[] = [
+const OPAQUE: readonly string[] = [
   '$X etc/app.conf',
   '"$CMD"',
   '${!name} etc/app.conf',
@@ -614,7 +614,7 @@ const OPAQUE: string[] = [
   '`$GETCMD`',
   "python3 -c 'import subprocess, sys; subprocess.run(sys.argv[1:])' cat etc/app.conf",
   'node -e \'require("child_process").execSync(process.env.CMD)\'',
-];
+] as const;
 
 describe('rows the normaliser cannot reduce', () => {
   it.each(OPAQUE.map((c) => [JSON.stringify(c), c] as const))('%s is opaque', (_shown, cmd) => {

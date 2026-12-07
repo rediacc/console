@@ -231,6 +231,7 @@ export type CustomResult =
     };
 
 const MAX_CUSTOM_SLOTS = 64;
+const UNKNOWN_MODEL_FAULT = 'unknown model';
 
 /** The reason a request is malformed or names nothing in the catalog, or undefined when it is well formed. */
 function requestFault(
@@ -290,7 +291,7 @@ export function checkCustom(
   const model = models.find((m) => m.id === req.model);
   const file = model?.files.find((f) => f.quant === req.quant);
   const fault = requestFault(model, file, req);
-  if (fault || !model || !file) return refuse(fault ?? 'unknown model');
+  if (fault || !model || !file) return refuse(fault ?? UNKNOWN_MODEL_FAULT);
   if (req.ctx > model.ctxMax) {
     return refuse(`context ${req.ctx} is above the ${req.model} limit of ${model.ctxMax}`, {
       slots: 0,
