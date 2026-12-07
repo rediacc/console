@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.2
 language: ja
-sourceHash: "f9fa098ae706a6e5"
-sourceCommit: "b59d2de2eac2a8c2fea38f344b589563ebbc27d7"
+sourceHash: "fd5bcfd1ae271216"
+sourceCommit: "47659c6c80c69b7d26dbb7e2e50c4ee974a79f8a"
 ---
 
 # 登録と同期

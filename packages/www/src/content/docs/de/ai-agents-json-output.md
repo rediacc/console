@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 51
 language: de
-sourceHash: "33352ef483237d32"
-sourceCommit: "d2199979809c120f2f7fa657c0ad263ef82cee80"
+sourceHash: "07a0ff5817d4e65a"
+sourceCommit: "dd4fc43f7bc08d2afabac363921035b799d801f2"
 ---
 
 Jeder `rdc`-Befehl kann sein Ergebnis als ein JSON-Envelope ausgeben, sodass ein Skript oder ein KI-Agent eine feste Struktur statt Text parst. Die Ausgabe wechselt von selbst auf JSON, wenn `rdc` ohne Terminal läuft (in einer Pipe, in einer Subshell oder von einem Agenten gestartet). Mit `--output json` (oder `-o json`) erzwingen Sie sie.

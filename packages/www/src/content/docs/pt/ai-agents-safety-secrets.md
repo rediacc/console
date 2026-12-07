@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 36
 language: pt
-sourceHash: "52ffeee1c0808c6a"
-sourceCommit: "91fa580a127f59341155d3e9c915a9cac7f226c0"
+sourceHash: "74df17ed7b0beee7"
+sourceCommit: "dd4fc43f7bc08d2afabac363921035b799d801f2"
 ---
 
 As alterações sensíveis seguem a regra do `passwd(1)`: para mudar um segredo, é preciso provar que se conhece o valor atual. As pessoas e os agentes passam pela mesma barreira, sem atalho pelo teclado. Os segredos são também ocultados na leitura, para que um agente possa acompanhar um valor sem o ver.

@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 51
 language: ar
-sourceHash: "33352ef483237d32"
-sourceCommit: "d2199979809c120f2f7fa657c0ad263ef82cee80"
+sourceHash: "07a0ff5817d4e65a"
+sourceCommit: "dd4fc43f7bc08d2afabac363921035b799d801f2"
 ---
 
 يستطيع كل أمر `rdc` طباعة نتيجته في غلاف JSON واحد، فيحلّل السكربت أو وكيل الذكاء الاصطناعي شكلاً ثابتاً بدل نص حر. تتحول المخرجات إلى JSON تلقائياً عندما يعمل `rdc` بلا طرفية (عبر أنبوب أو في صدفة فرعية أو يطلقه وكيل). أضف `--output json` (أو `-o json`) لفرضها.

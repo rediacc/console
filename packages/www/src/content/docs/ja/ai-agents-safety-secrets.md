@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 36
 language: ja
-sourceHash: "52ffeee1c0808c6a"
-sourceCommit: "91fa580a127f59341155d3e9c915a9cac7f226c0"
+sourceHash: "74df17ed7b0beee7"
+sourceCommit: "dd4fc43f7bc08d2afabac363921035b799d801f2"
 ---
 
 機密性の高い変更は、`passwd(1)`と同じルールに従います。シークレットを変更するには、現在の値を知っていることを証明しなければなりません。人もエージェントも同じゲートを通り、キーボードからの迂回路はありません。シークレットは読み取り時にもマスキングされるため、エージェントは値を見なくても追跡できます。

@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 51
 language: zh
-sourceHash: "33352ef483237d32"
-sourceCommit: "d2199979809c120f2f7fa657c0ad263ef82cee80"
+sourceHash: "07a0ff5817d4e65a"
+sourceCommit: "dd4fc43f7bc08d2afabac363921035b799d801f2"
 ---
 
 每个 `rdc` 命令都可以把结果输出为一个 JSON 信封，这样脚本或 AI 代理解析的是固定结构，而不是文本。当 `rdc` 在没有终端的情况下运行（通过管道、在子 shell 中或由代理拉起）时，输出会自动切换为 JSON。添加 `--output json`（或 `-o json`）可强制使用 JSON。

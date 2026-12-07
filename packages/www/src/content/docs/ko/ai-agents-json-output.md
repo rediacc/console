@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 51
 language: ko
-sourceHash: "33352ef483237d32"
-sourceCommit: "d2199979809c120f2f7fa657c0ad263ef82cee80"
+sourceHash: "07a0ff5817d4e65a"
+sourceCommit: "dd4fc43f7bc08d2afabac363921035b799d801f2"
 ---
 
 모든 `rdc` 명령은 결과를 JSON 엔벨로프 하나로 출력할 수 있으므로, 스크립트나 AI 에이전트는 텍스트가 아니라 고정된 형태를 파싱합니다. `rdc`가 터미널 없이 실행되면(파이프, 서브셸, 에이전트가 생성한 경우) 출력은 저절로 JSON으로 바뀝니다. 강제하려면 `--output json`(또는 `-o json`)을 추가하세요.

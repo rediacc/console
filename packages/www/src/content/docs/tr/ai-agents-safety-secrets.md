@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 36
 language: tr
-sourceHash: "52ffeee1c0808c6a"
-sourceCommit: "91fa580a127f59341155d3e9c915a9cac7f226c0"
+sourceHash: "74df17ed7b0beee7"
+sourceCommit: "dd4fc43f7bc08d2afabac363921035b799d801f2"
 ---
 
 Hassas değişiklikler `passwd(1)` kuralını izler: bir gizli değeri değiştirmek için mevcut değeri bildiğinizi kanıtlayın. İnsanlar ve ajanlar aynı kapıdan geçer, klavye için bir atlama yolu yoktur. Gizli değerler okunurken de maskelenir; böylece bir ajan bir değeri görmeden takip edebilir.

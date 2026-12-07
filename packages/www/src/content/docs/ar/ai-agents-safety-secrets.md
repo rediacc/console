@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 36
 language: ar
-sourceHash: "52ffeee1c0808c6a"
-sourceCommit: "91fa580a127f59341155d3e9c915a9cac7f226c0"
+sourceHash: "74df17ed7b0beee7"
+sourceCommit: "dd4fc43f7bc08d2afabac363921035b799d801f2"
 ---
 
 تتبع التغييرات الحساسة قاعدة `passwd(1)`: لتغيير سر، أثبت أنك تعرف قيمته الحالية. يمرّ البشر والوكلاء عبر البوابة نفسها، دون أي التفاف عبر لوحة المفاتيح. وتُعتَّم الأسرار أيضاً عند القراءة، فيتتبّع الوكيل قيمة دون أن يراها.

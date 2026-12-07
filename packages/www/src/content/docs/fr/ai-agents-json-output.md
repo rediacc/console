@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 51
 language: fr
-sourceHash: "33352ef483237d32"
-sourceCommit: "d2199979809c120f2f7fa657c0ad263ef82cee80"
+sourceHash: "07a0ff5817d4e65a"
+sourceCommit: "dd4fc43f7bc08d2afabac363921035b799d801f2"
 ---
 
 Chaque commande `rdc` peut afficher son résultat sous la forme d'une enveloppe JSON, de sorte qu'un script ou un agent IA analyse une structure fixe plutôt que du texte. La sortie passe d'elle-même en JSON lorsque `rdc` s'exécute sans terminal (redirigé, dans un sous-shell ou lancé par un agent). Ajoutez `--output json` (ou `-o json`) pour la forcer.

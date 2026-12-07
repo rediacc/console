@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 51
 language: et
-sourceHash: "33352ef483237d32"
-sourceCommit: "d2199979809c120f2f7fa657c0ad263ef82cee80"
+sourceHash: "07a0ff5817d4e65a"
+sourceCommit: "dd4fc43f7bc08d2afabac363921035b799d801f2"
 ---
 
 Iga `rdc` käsk võib oma tulemuse printida ühe JSON-ümbrikuna, nii et skript või AI agent parsib fikseeritud kuju teksti asemel. Väljund lülitub ise JSON-ile, kui `rdc` töötab ilma terminalita (toru, alamkest või agendi käivitatud). Lisa `--output json` (või `-o json`), et seda sundida.

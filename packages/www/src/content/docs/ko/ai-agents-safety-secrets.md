@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 36
 language: ko
-sourceHash: "52ffeee1c0808c6a"
-sourceCommit: "91fa580a127f59341155d3e9c915a9cac7f226c0"
+sourceHash: "74df17ed7b0beee7"
+sourceCommit: "dd4fc43f7bc08d2afabac363921035b799d801f2"
 ---
 
 민감한 변경은 `passwd(1)` 규칙을 따릅니다. 시크릿을 바꾸려면 현재 값을 알고 있음을 증명해야 합니다. 사람과 에이전트가 같은 관문을 통과하며 키보드 우회는 없습니다. 시크릿은 읽을 때도 마스킹되므로, 에이전트는 값을 보지 않고도 값을 추적할 수 있습니다.

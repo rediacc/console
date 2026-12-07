@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: es
-sourceHash: "44643b83fb2d8d10"
-sourceCommit: "0e8161e5b7993fab22099313991f98621e821318"
+sourceHash: "daf20c1e0a4bccaf"
+sourceCommit: "47659c6c80c69b7d26dbb7e2e50c4ee974a79f8a"
 ---
 
 # Almacenamiento de configuración
