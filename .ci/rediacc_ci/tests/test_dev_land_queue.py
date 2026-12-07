@@ -1676,3 +1676,119 @@ def test_290_control_a_lease_whose_dirty_path_is_still_dirty_stays_listed(
     lq.drain(common, _dirt_batch(why), FakeRuns().then)
     assert list(lq.fold(common)) == [1]
     assert set(lq.deferred_leases(common)) == {"a-1"}
+
+
+def _prepick_setup(common, tmp_path, monkeypatch, ids=("a-1", "b-1")):
+    root = tmp_path / "co"
+    subprocess.run(["git", "init", "-q", str(root)], check=True)
+    monkeypatch.setattr(lq.paths, "repo_root", lambda: root)
+    (common / "rediacc-worktrees").mkdir()
+    for lease_id in ids:
+        (common / "rediacc-worktrees" / ("%s.json" % lease_id)).write_text("{}")
+    return root
+
+
+def _refusing_then_landing(calls, refusal):
+    def batch(entry, path):
+        calls.append(list(entry["ids"]))
+        with open(path, "a", encoding="utf-8") as out:
+            if entry["ids"] == ["a-1"] and len(calls) == 1:
+                out.write(refusal + "\n")
+                return 1
+            out.writelines("step picks %s rc=0\n" % lease_id for lease_id in entry["ids"])
+        return 0
+
+    return batch
+
+
+def test_28de83df_a_lease_deferred_on_a_prepick_refusal_is_queued_again_by_the_next_clean_batch(
+    common, tmp_path, monkeypatch
+):
+    _prepick_setup(common, tmp_path, monkeypatch)
+    calls = []
+    batch = _refusing_then_landing(calls, "refused: staged changes in /co")
+    lq.enqueue(common, ["a-1"], "one", None, spawn=lambda _c: None, trailers=trailers_of({}))
+    lq.drain(common, batch, FakeRuns().then)
+    assert set(lq.deferred_leases(common)) == {"a-1"}
+    assert lq.deferred_leases(common)["a-1"]["prepick"] is True
+    lq.enqueue(common, ["b-1"], "one", None, spawn=lambda _c: None, trailers=trailers_of({}))
+    lq.drain(common, batch, FakeRuns().then)
+    assert calls == [["a-1"], ["b-1"], ["a-1"]], calls
+    assert "refusal before any pick" in lq.fold(common)[3]["requeued"]
+    assert lq.deferred_leases(common) == {}
+    drainer_log = (common / "rediacc-land-queue" / "drainer.log").read_text()
+    assert "pre-pick requeue: entry 3 queues a-1 again" in drainer_log
+
+
+def test_28de83df_control_a_content_deferred_lease_is_not_queued_again(
+    common, tmp_path, monkeypatch
+):
+    _prepick_setup(common, tmp_path, monkeypatch)
+    calls = []
+
+    def batch(entry, path):
+        calls.append(list(entry["ids"]))
+        with open(path, "a", encoding="utf-8") as out:
+            if entry["ids"] == ["a-1"]:
+                out.write("deferred: lease a-1 is held for #ab12cd34: metering waits\n")
+                return 1
+            out.write("step picks b-1 rc=0\n")
+        return 0
+
+    lq.enqueue(common, ["a-1"], "one", None, spawn=lambda _c: None, trailers=trailers_of({}))
+    lq.drain(common, batch, FakeRuns().then)
+    lq.enqueue(common, ["b-1"], "one", None, spawn=lambda _c: None, trailers=trailers_of({}))
+    lq.drain(common, batch, FakeRuns().then)
+    assert calls == [["a-1"], ["b-1"]]
+    assert set(lq.deferred_leases(common)) == {"a-1"}
+
+
+def test_28de83df_control_a_lease_named_refusal_is_not_queued_again(common, tmp_path, monkeypatch):
+    _prepick_setup(common, tmp_path, monkeypatch)
+    calls = []
+    batch = _refusing_then_landing(calls, "refused: lease a-1 is held; nothing was picked")
+    lq.enqueue(common, ["a-1"], "one", None, spawn=lambda _c: None, trailers=trailers_of({}))
+    lq.drain(common, batch, FakeRuns().then)
+    lq.enqueue(common, ["b-1"], "one", None, spawn=lambda _c: None, trailers=trailers_of({}))
+    lq.drain(common, batch, FakeRuns().then)
+    assert calls == [["a-1"], ["b-1"]]
+    assert lq.deferred_leases(common)["a-1"]["prepick"] is False
+
+
+def test_28de83df_control_a_checkout_with_staged_changes_keeps_the_lease_listed_and_says_why(
+    common, tmp_path, monkeypatch
+):
+    root = _prepick_setup(common, tmp_path, monkeypatch)
+    calls = []
+    batch = _refusing_then_landing(calls, "refused: staged changes in /co")
+    lq.enqueue(common, ["a-1"], "one", None, spawn=lambda _c: None, trailers=trailers_of({}))
+    lq.drain(common, batch, FakeRuns().then)
+    (root / "x.txt").write_text("x\n")
+    subprocess.run(["git", "-C", str(root), "add", "x.txt"], check=True)
+    lq.enqueue(common, ["b-1"], "one", None, spawn=lambda _c: None, trailers=trailers_of({}))
+    lq.drain(common, batch, FakeRuns().then)
+    assert calls == [["a-1"], ["b-1"]]
+    assert set(lq.deferred_leases(common)) == {"a-1"}
+    drainer_log = (common / "rediacc-land-queue" / "drainer.log").read_text()
+    assert "pre-pick requeue of a-1 waits: staged changes in" in drainer_log
+
+
+def test_28de83df_a_prepick_lease_is_queued_again_only_once(common, tmp_path, monkeypatch):
+    _prepick_setup(common, tmp_path, monkeypatch)
+    calls = []
+
+    def batch(entry, path):
+        calls.append(list(entry["ids"]))
+        with open(path, "a", encoding="utf-8") as out:
+            if "a-1" in entry["ids"]:
+                out.write("refused: staged changes in /co\n")
+                return 1
+            out.write("step picks b-1 rc=0\n")
+        return 0
+
+    lq.enqueue(common, ["a-1"], "one", None, spawn=lambda _c: None, trailers=trailers_of({}))
+    lq.drain(common, batch, FakeRuns().then)
+    lq.enqueue(common, ["b-1"], "one", None, spawn=lambda _c: None, trailers=trailers_of({}))
+    lq.drain(common, batch, FakeRuns().then)
+    assert calls == [["a-1"], ["b-1"], ["a-1"]], "one requeue, then it stays listed"
+    assert set(lq.deferred_leases(common)) == {"a-1"}
