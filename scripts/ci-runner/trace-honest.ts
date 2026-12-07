@@ -16,12 +16,12 @@
  *   tsx scripts/ci-runner/trace-honest.ts [--mode trace|sparse|both] [--quick [--base <ref>] [--full]] [--budget-s N] [--rotation <i>/<n>|auto] [--gate <id> ...] [--origin declared|traced] [--sparse-top N] [--jobs N] [--max-log-mb N] [--list]
  *   tsx scripts/ci-runner/trace-honest.ts --selftest
  *
- * AS A GATE (check:ci-gate-paths-honest, PLAN-ciquick-cpu.md W3.3). Locally `--quick --mode trace` judges the gates a push changed against the push base. In CI the quality-i18n step installs strace, builds the CLI and passes `--base origin/${GITHUB_BASE_REF:-main}`, since a workflow checkout is detached and no push base resolves from a branch; that lane checks out full history, which the merge-base needs. The full rotation is `--rotation auto --mode both --sparse-top 10`; it has no scheduled CI home yet (ci-drift.yml, which the plan named, was retired, and one 15-minute lane cannot hold the union of setups a third of the estate needs), so it runs by hand.
+ * AS A GATE (check:ci-gate-paths-honest, PLAN-ciquick-cpu.md W3.3). Locally `--quick --mode trace` judges the gates a push changed against the push base, after `--selftest`, whose planted-defect controls no other gate runs. In CI the quality-i18n step installs strace, builds the CLI and passes `--base origin/${GITHUB_BASE_REF:-main}`, since a workflow checkout is detached and no push base resolves from a branch; that lane checks out full history, which the merge-base needs. The full rotation is `--rotation auto --mode both --sparse-top 10`; it has no scheduled CI home yet (ci-drift.yml, which the plan named, was retired, and one 15-minute lane cannot hold the union of setups a third of the estate needs), so it runs by hand.
  *
  * ---- gate ----
  * id: check:ci-gate-paths-honest
  * step: Gate paths are honest
- * run: npx tsx scripts/ci-runner/trace-honest.ts --quick --mode trace
+ * run: npx tsx scripts/ci-runner/trace-honest.ts --selftest && npx tsx scripts/ci-runner/trace-honest.ts --quick --mode trace
  * lane: quality-i18n
  * needs: node
  * emit: false

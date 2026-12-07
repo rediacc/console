@@ -28845,7 +28845,7 @@
   },
   {
     "id": "check:ci-gate-paths-honest",
-    "run": "npx tsx scripts/ci-runner/trace-honest.ts --quick --mode trace",
+    "run": "npx tsx scripts/ci-runner/trace-honest.ts --selftest && npx tsx scripts/ci-runner/trace-honest.ts --quick --mode trace",
     "gate": true,
     "needs": [
       "build:packages",

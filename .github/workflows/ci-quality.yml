@@ -2192,6 +2192,7 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq strace
           npm run build:cli
           npm run build:www
+          npx tsx scripts/ci-runner/trace-honest.ts --selftest
           npx tsx scripts/ci-runner/trace-honest.ts --quick --mode trace --base "origin/${GITHUB_BASE_REF:-main}"
         env:
           # REQUIRED: the build:www above fetches the latest release from the GitHub API and throws when unauthenticated calls hit the shared 60/hour per-IP cap (see the "Build www (produces dist/route-manifest.json)" step). `github.token` is injected automatically and is read-only.

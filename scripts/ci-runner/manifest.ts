@@ -27519,7 +27519,8 @@ export const GATES: readonly GateSpec[] = [
   {
     // PLAN-ciquick-cpu A3, W3.3. Carry is sound only while every gate's declared inputs name what it reads: this re-traces, under strace, each paths-bearing gate whose lock entry or leaf closure changed since the push base, and reds on a read, listing or index scan its paths, lists and names do not declare.
     id: 'check:ci-gate-paths-honest',
-    run: 'npx tsx scripts/ci-runner/trace-honest.ts --quick --mode trace',
+    // Led by its `--selftest`, which holds the planted-defect controls (an undeclared read, listing, index scan, history read and network connection each red in a fixture repository under strace). No other gate runs it, so without the lead a judge that stopped flagging a class would leave this gate green on every trace.
+    run: 'npx tsx scripts/ci-runner/trace-honest.ts --selftest && npx tsx scripts/ci-runner/trace-honest.ts --quick --mode trace',
     gate: true,
     // A traced gate reads the build output its needs edges name, so every producer a candidate needs runs first and the trace sees what the gate sees in its own lane. trace-honest.ts missingProducers reports a selected gate whose producer is outside this closure, or whose output is absent, as untraced (2026-11-29: nine build:www consumers were red under the trace in a tree with no packages/www/dist).
     needs: ['build:packages', 'build:cli', 'build:www'],
