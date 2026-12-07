@@ -315,7 +315,12 @@ def _import_text(text):
 
 
 def _imported_findings(script, base, home, loader, depth):
-    """The hand writes an `import` of `script` makes: what `_import_text` keeps, judged as a script run from `base`, and the modules that text imports in turn, found under `home`."""
+    """The hand writes an `import` of `script` makes: what `_import_text` keeps, judged as a script run from `base`, and the modules that text imports in turn, found under `home`. A module tracked and unchanged from HEAD is reviewed code and is not read, as `shellscan.interpreter_program` skips such a script run by path."""
+    try:
+        if shellscan._tracked_unchanged(script):
+            return
+    except (OSError, ValueError):
+        pass
     try:
         with open(script, encoding="utf-8", errors="replace") as handle:
             text = _import_text(handle.read())
