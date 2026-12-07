@@ -39,6 +39,7 @@ import {
   type AiApprovals,
 } from '../../ai/approvals.js';
 import { AiConversationStore } from '../../ai/autonomy.js';
+import { clearTurnLedgers } from '../../ai/guards/ledger.js';
 import { DEFAULT_MAX_OUTPUT_TOKENS, MAX_TOOL_STEPS, STEP_LIMIT_REASON } from '../../ai/loop.js';
 import { createProviderModel, type ProviderModelOptions } from '../../ai/provider.js';
 import { AiTranscripts, createAiRecorder } from '../../ai/recorder.js';
@@ -279,6 +280,9 @@ beforeEach(() => {
   modes = [];
   submitted = [];
   verdict = { ok: true };
+  // The turn ledger is process-wide RAM: every test reuses CHAT's conversation and turn, so one
+  // test's recorded calls would replay, or spend the turn budget of, the next test's.
+  clearTurnLedgers();
 });
 
 describe('POST /v1/ai/mode', () => {
@@ -546,7 +550,7 @@ function aiOf(model: string): AiConfig {
 
 const CHAT = {
   conversationId: 'conv-1',
-  messages: [{ role: 'user', content: 'bring shop up' }],
+  messages: [{ role: 'user', content: 'bring shop, shop:trial, shop:other and billing up' }],
 };
 
 /** The lines of an NDJSON answer. */
@@ -559,6 +563,10 @@ async function lines(response: Response): Promise<Record<string, unknown>[]> {
 }
 
 function chat(hono: Hono, body: unknown = CHAT, init: RequestInit = {}) {
+  // Each request here stands for a fresh turn, though most resend CHAT's one user message (turn 1):
+  // the repeat guard and the turn budget would otherwise answer a later request from an earlier
+  // one's record. Their own tests (guard-ledger, guard-budget) drive the ledger across turns.
+  clearTurnLedgers();
   return hono.request(AI_ROUTES.chat, {
     method: 'POST',
     headers: {
@@ -1913,7 +1921,7 @@ describe('the approval token, end to end', () => {
           messages: [
             {
               role: 'user',
-              content: 'Investigate.\n{"context":{"kind":"repo"}}',
+              content: 'Investigate shop:other.\n{"context":{"kind":"repo"}}',
             },
           ],
           taskId,

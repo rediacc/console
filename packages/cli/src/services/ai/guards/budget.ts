@@ -3,14 +3,18 @@
  * state-changing calls, 1 machine and 3 repos changed, and 3 read-write shell commands. A call over
  * the budget is held and the executor asks; the user's next turn starts a fresh budget.
  *
- * The limits are org settings with these defaults: an org may lower them freely and raise them to at
- * most {@link TURN_BUDGET_MAX_FACTOR} times the defaults, so no setting switches the guard off
- * ({@link turnBudgetOf}). The counts live in the turn ledger (ledger.ts) and grow only from
+ * The limits are org settings with these defaults, the org policy's `aiTurnBudget` (shared
+ * policy/schema.ts, read by {@link orgTurnBudgetSettings} from the config the call's gate came with):
+ * an org may lower them freely and raise them to at most {@link TURN_BUDGET_MAX_FACTOR} times the
+ * defaults, so no setting switches the guard off ({@link turnBudgetOf}). The counts live in the turn ledger (ledger.ts) and grow only from
  * dispatched calls (the pipeline's `shape` step), so a refused or held call spends nothing.
  *
  * Until the shell classifier (GR15, GR16) lands every shell command counts as read-write.
  */
 
+import type { RdcConfig } from '@rediacc/shared/config-schema';
+import { type EffectivePolicy, mergePolicies, PolicyDocumentSchema } from '@rediacc/shared/policy';
+import { boundEffectivePolicy } from '../../config/policy-record.js';
 import { changesState, repoOf, turnLedgerOf } from './ledger.js';
 import type { GuardCall, GuardModule, GuardStop } from './pipeline.js';
 
@@ -142,12 +146,29 @@ export function turnBudgetGuard(
 }
 
 /**
- * The org settings of a call. The config schema carries no turn budget field yet, so every org runs
- * on the defaults until one lands.
+ * The effective policy a config carries: the policy records bound to a remote config, else the
+ * `policy` field of a local-file config, the sources serve/policy.ts authorizes against (the same
+ * reading as ai-approval.ts `effectivePolicyOf`). A malformed local document carries none.
  */
-export function noTurnBudgetSettings(_call: GuardCall): TurnBudgetSettings | undefined {
-  return undefined;
+function effectivePolicyOf(config: RdcConfig): EffectivePolicy | null {
+  const bound = boundEffectivePolicy(config);
+  if (bound) return bound;
+  if (config.remote !== undefined || config.policy === undefined) return null;
+  const parsed = PolicyDocumentSchema.safeParse(config.policy);
+  return parsed.success ? mergePolicies(parsed.data) : null;
+}
+
+/**
+ * The org settings of a call: the org policy's `aiTurnBudget`, read from the config the call carries
+ * (the session's, which the chat host's gate and the MCP route's gate run under). A team policy's is
+ * ignored; absent, every limit keeps its default.
+ */
+export function orgTurnBudgetSettings(
+  call: Pick<GuardCall, 'config'>
+): TurnBudgetSettings | undefined {
+  if (!call.config) return undefined;
+  return effectivePolicyOf(call.config)?.org?.aiTurnBudget;
 }
 
 /** The `turn-budget` slot (Design 1) as registry.ts places it. */
-export const turnBudget: GuardModule = turnBudgetGuard(noTurnBudgetSettings);
+export const turnBudget: GuardModule = turnBudgetGuard(orgTurnBudgetSettings);

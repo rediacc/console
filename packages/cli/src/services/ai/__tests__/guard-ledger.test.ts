@@ -6,7 +6,10 @@
  * Covered: an identical state-changing call after a recorded outcome is answered with that outcome
  * and not run again; a refused call is not recorded, so its retry runs; a failed read-write call
  * stops further changes on that repo for the turn while another repo still runs; the next user turn
- * starts a fresh ledger; reads are never replayed; a host with no user turns keeps no ledger.
+ * starts a fresh ledger; reads are never replayed; a host with no user turns keeps no ledger. The
+ * ledger is keyed over the dispatcher's requestId: another conversation's identical call runs, a card
+ * answered mid-turn keeps the turn's ledger, and a replay names the earlier run's request; a host
+ * that names no requestId keeps none (control).
  */
 
 import type { RdcConfig } from '@rediacc/shared/config-schema';
@@ -64,11 +67,16 @@ const CONFIG = {
 } as RdcConfig;
 
 /** A turn whose user named every ref the tests call, so only the guard under test answers. */
-function turn(turnId: string): AiConversationFacts {
+function turn(
+  turnId: string,
+  conversation = 'conv-1',
+  answers: string[] = []
+): AiConversationFacts {
   return {
     userTexts: ['work on shop:trial and shop:b'],
-    answers: [],
+    answers,
     turnId,
+    requestIdOf: (toolCallId) => `${conversation}:${toolCallId}`,
     now: () => 1_700_000_000_000,
   };
 }
@@ -194,6 +202,54 @@ describe('the repeat guard', () => {
       await runAiTool(contextOf(run), spec('repo_up'), { ref: 'shop:trial' }, nextCall());
     }
     expect(runs).toHaveLength(3);
+  });
+
+  it("is keyed over the dispatcher's requestId: another conversation's identical call runs", async () => {
+    const { runs, run } = recorder();
+    await runAiTool(
+      contextOf(run, turn('1', 'conv-a')),
+      spec('repo_up'),
+      { ref: 'shop:trial' },
+      nextCall()
+    );
+    expect(
+      await runAiTool(
+        contextOf(run, turn('1', 'conv-b')),
+        spec('repo_up'),
+        { ref: 'shop:trial' },
+        nextCall()
+      )
+    ).toMatchObject({ status: 'ok' });
+    expect(runs).toHaveLength(2);
+  });
+
+  it('a card answered mid-turn keeps the turn ledger, and the replay names the earlier request', async () => {
+    const { runs, run } = recorder();
+    const opened = await runAiTool(
+      contextOf(run, turn('1')),
+      spec('repo_up'),
+      { ref: 'shop:trial' },
+      { toolCallId: 'up-first' }
+    );
+    expect(opened).toMatchObject({ status: 'ok' });
+    const answered = await runAiTool(
+      contextOf(run, turn('1', 'conv-1', ['shop:trial'])),
+      spec('repo_up'),
+      { ref: 'shop:trial' },
+      nextCall()
+    );
+    expect(answered).toMatchObject({ status: 'refused', code: AI_REPEAT_REPLAYED });
+    expect((answered as { reason: string }).reason).toContain('request conv-1:up-first');
+    expect(runs).toHaveLength(1);
+  });
+
+  it('a host that names no dispatcher requestId keeps no ledger (control)', async () => {
+    const { runs, run } = recorder();
+    const facts = { ...turn('1'), requestIdOf: null };
+    for (let i = 0; i < 2; i++) {
+      await runAiTool(contextOf(run, facts), spec('repo_up'), { ref: 'shop:trial' }, nextCall());
+    }
+    expect(runs).toHaveLength(2);
   });
 
   it('records the fork a repo fork creates and the repo a create names', () => {

@@ -51,6 +51,13 @@ export interface AiConversationFacts {
   readonly answers: readonly string[];
   /** The id of the user turn the call belongs to; null for a host with no turns. */
   readonly turnId: string | null;
+  /**
+   * The requestId the dispatcher runs one of this conversation's calls under (ai-chat-tools.ts
+   * `toolRequestId`, `<conversation>:<toolCallId>`): the repeat ledger (ledger.ts) is keyed over it,
+   * so two conversations never share a ledger and each recorded outcome names the run it came from.
+   * Null for a host with no conversation (the hosted MCP route, a test), which keeps no ledger.
+   */
+  readonly requestIdOf: ((toolCallId: string) => string) | null;
   /** The clock every time-bound guard reads (recovery-point age, budgets), in epoch milliseconds. */
   readonly now: () => number;
 }
@@ -60,6 +67,7 @@ export const NO_CONVERSATION_FACTS: AiConversationFacts = Object.freeze({
   userTexts: Object.freeze([]) as readonly string[],
   answers: Object.freeze([]) as readonly string[],
   turnId: null,
+  requestIdOf: null,
   now: () => Date.now(),
 });
 

@@ -99,6 +99,22 @@ export const POLICY_RULE_KEYS = [
 ] as const satisfies readonly (keyof PolicyRule)[];
 export type PolicyRuleKey = (typeof POLICY_RULE_KEYS)[number];
 
+/** One limit of the AI turn budget: a whole number from 0. */
+const turnLimit = z.number().int().min(0).optional();
+
+/**
+ * The org's AI turn budget (PLAN-sma-guardrails Design 8, GR6): per user turn, the most
+ * state-changing calls, distinct machines and repos changed, and read-write shell commands the
+ * executor runs before it asks. An absent field keeps its default; the executor clamps a value above
+ * four times its default to four times (cli guards/budget.ts), so no setting switches the guard off.
+ */
+export const AiTurnBudgetSchema = z.strictObject({
+  stateChangingCalls: turnLimit,
+  machinesChanged: turnLimit,
+  reposChanged: turnLimit,
+  readWriteShell: turnLimit,
+});
+
 /**
  * The whole policy for one organization.
  *
@@ -117,6 +133,11 @@ export const PolicyDocumentSchema = z.object({
    * reports it. A `locked` list inside a team policy is itself ignored and reported.
    */
   locked: z.array(z.enum(POLICY_RULE_KEYS)).optional(),
+  /**
+   * Org policy only: the AI turn budget beside the rules' `aiModesDisabled` ({@link AiTurnBudgetSchema}).
+   * The executor reads the org policy's value; a team policy's is ignored.
+   */
+  aiTurnBudget: AiTurnBudgetSchema.optional(),
 });
 type PolicyDocument = z.infer<typeof PolicyDocumentSchema>;
 

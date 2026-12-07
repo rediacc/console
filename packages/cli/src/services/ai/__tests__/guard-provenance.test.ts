@@ -76,7 +76,13 @@ const WORLD: Families = {
 };
 
 function said(userTexts: string[], answers: string[] = []): AiConversationFacts {
-  return { userTexts, answers, turnId: '1', now: () => 1_700_000_000_000 };
+  return {
+    userTexts,
+    answers,
+    turnId: '1',
+    requestIdOf: (id) => `conv-1:${id}`,
+    now: () => 1_700_000_000_000,
+  };
 }
 
 function recorder(stdout = '{"success":true}') {

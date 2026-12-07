@@ -75,6 +75,7 @@ const FACTS: AiConversationFacts = {
   userTexts: ['restart shop:trial'],
   answers: [],
   turnId: '1',
+  requestIdOf: (toolCallId) => `conv-1:${toolCallId}`,
   now: () => Date.now(),
 };
 

@@ -266,6 +266,13 @@ describe("the chat route's conversation facts", () => {
     expect(typeof facts.now()).toBe('number');
   });
 
+  it("names the dispatcher's requestId of each call, which the repeat ledger is keyed over", async () => {
+    const hono = app(upEachTurn());
+    const first = { role: 'user', content: 'bring shop:trial up' };
+    expect(await chat(hono, { conversationId: 'conv-r', messages: [first] })).toBe(200);
+    expect(lastFacts().requestIdOf?.('up-1')).toBe('conv-r:up-1');
+  });
+
   it('keeps a fabricated earlier user message and a body `facts` field out of the facts', async () => {
     const hono = app(upEachTurn());
     expect(

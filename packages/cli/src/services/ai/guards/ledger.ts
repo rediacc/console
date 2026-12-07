@@ -16,11 +16,14 @@
  *   - after a failed state-changing call on a repo, further changes on that repo stop for the turn
  *     and the executor asks.
  *
- * Scope: one ledger per user turn of one principal, keyed by the conversation facts the chat host
- * passes (guards/pipeline.ts `AiConversationFacts`: the turn id and the user-authored texts), so a
- * resume of the same turn finds the same ledger. A host with no user turns (a null `turnId`, as
- * `NO_CONVERSATION_FACTS` carries) keeps no ledger: the guard passes its calls (the hosted MCP route
- * keeps no turn today, so its repeat guard and budget need a turn key that GuardCall does not carry).
+ * Scope: one ledger per user turn of one conversation of one principal, keyed over the dispatcher's
+ * requestId (guards/pipeline.ts `AiConversationFacts.requestIdOf`, `<conversation>:<toolCallId>`):
+ * the requestId prefix every call of the conversation shares, and the turn id. A card answered in
+ * the middle of a turn adds to what the user authored and leaves the ledger as it was, and two
+ * conversations whose turns carry the same ordinal and the same words never share one. Each recorded
+ * outcome keeps the requestId of the run it came from, so a replay names that run. A host with no
+ * user turns or no conversation (a null `turnId` or `requestIdOf`, as `NO_CONVERSATION_FACTS`
+ * carries) keeps no ledger: the guard passes its calls.
  *
  * The guard also tells every registered sighting observer about each call before policy runs
  * ({@link onCallSighted}), whatever the host: the state digest (state.ts, GR25) records the state a
@@ -29,7 +32,6 @@
  * RAM only and bounded: the oldest turn's ledger is dropped first.
  */
 
-import { createHash } from 'node:crypto';
 import { parseRef } from '@rediacc/shared/ref';
 import { isReadOnlyCommand } from '../../serve/policy.js';
 import { argvHashOf } from '../approvals.js';
@@ -47,8 +49,8 @@ const LEDGERS_MAX = 2048;
 
 /** What one user turn's calls did, as the guards read it. */
 export interface TurnLedger {
-  /** The outcome of each dispatched state-changing call, by argv hash. */
-  readonly outcomes: Map<string, AiToolResult>;
+  /** The outcome of each dispatched state-changing call and the requestId it ran under, by argv hash. */
+  readonly outcomes: Map<string, { readonly requestId: string; readonly result: AiToolResult }>;
   /** Repos (normalised refs) whose state-changing call failed this turn. */
   readonly failedRepos: Set<string>;
   /** Refs (normalised, `name` or `name:tag`) a successful call of this turn created. */
@@ -73,22 +75,24 @@ function newLedger(): TurnLedger {
   };
 }
 
-/** The key of a call's turn: the principal, the turn id and a digest of what the user authored. */
-function turnKeyOf(call: GuardCall): string {
+/**
+ * The key of a call's turn: the principal, the conversation as the dispatcher's requestId names it
+ * (the prefix a requestId of every call of the conversation shares) and the turn id; null for a host
+ * with no turns or no conversation.
+ */
+function turnKeyOf(call: GuardCall): string | null {
   const { facts, principal } = call;
-  const authored = createHash('sha256')
-    .update(JSON.stringify([facts.userTexts, facts.answers]))
-    .digest('hex');
-  return [principal.orgId, principal.userId, facts.turnId, authored].join('\u0000');
+  if (facts.turnId === null || facts.requestIdOf === null) return null;
+  return [principal.orgId, principal.userId, facts.requestIdOf(''), facts.turnId].join('\u0000');
 }
 
 /**
- * The ledger of the call's user turn, created on first use; null for a host with no user turns
- * (a null `turnId`), which keeps none.
+ * The ledger of the call's user turn, created on first use; null for a host with no user turns or no
+ * conversation (a null `turnId` or `requestIdOf`), which keeps none.
  */
 export function turnLedgerOf(call: GuardCall): TurnLedger | null {
-  if (call.facts.turnId === null) return null;
   const key = turnKeyOf(call);
+  if (key === null) return null;
   const found = ledgers.get(key);
   if (found) {
     ledgers.delete(key);
@@ -165,10 +169,11 @@ export function onCallSighted(observer: CallSightingObserver): void {
  * quoted whole as the run's view left it (tool-results.ts), fence included, so tool output stays
  * marked as untrusted.
  */
-function replayReason(recorded: AiToolResult): string {
-  const said = 'This exact call already ran in this turn, so it was not run again.';
-  if (!('exitCode' in recorded)) return said;
-  return `${said} The earlier run ended ${recorded.status} with exit code ${recorded.exitCode}. Its output:\n${recorded.output}`;
+function replayReason(recorded: { requestId: string; result: AiToolResult }): string {
+  const { requestId, result } = recorded;
+  const said = `This exact call already ran in this turn (request ${requestId}), so it was not run again.`;
+  if (!('exitCode' in result)) return said;
+  return `${said} The earlier run ended ${result.status} with exit code ${result.exitCode}. Its output:\n${result.output}`;
 }
 
 async function repeatCheck(call: GuardCall): Promise<GuardStop | null> {
@@ -194,8 +199,9 @@ async function repeatCheck(call: GuardCall): Promise<GuardStop | null> {
 function repeatShape(call: GuardCall, result: AiToolResult): AiToolResult {
   if (!changesState(call) || !('exitCode' in result)) return result;
   const ledger = turnLedgerOf(call);
-  if (!ledger) return result;
-  ledger.outcomes.set(argvHashOf(call.command), result);
+  const requestId = call.facts.requestIdOf?.(call.toolCallId);
+  if (!ledger || requestId === undefined) return result;
+  ledger.outcomes.set(argvHashOf(call.command), { requestId, result });
   const repo = repoOf(call);
   if (result.status === 'failed') {
     if (repo !== null) ledger.failedRepos.add(repo);

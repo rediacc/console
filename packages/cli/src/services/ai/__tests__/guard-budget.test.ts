@@ -5,17 +5,20 @@
  * Covered: eight distinct restarts in one turn run five and then ask; a fourth repo in one turn
  * asks; a fourth read-write shell command asks; a second machine changed asks; the next turn starts a
  * fresh budget; reads spend nothing. Control: an org setting above four times a default is clamped
- * to four times, a lower one is kept, and a malformed one keeps the default.
+ * to four times, a lower one is kept, and a malformed one keeps the default. The settings are the org
+ * policy's `aiTurnBudget`: a lower one holds earlier, one above four times is clamped, none keeps the
+ * defaults (control), and the schema refuses a negative, fractional or unknown limit.
  */
 
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { listProxyTools, type McpToolEntry } from '@rediacc/shared/mcp/registry';
-import type { PolicyDocument } from '@rediacc/shared/policy';
+import { type PolicyDocument, PolicyDocumentSchema } from '@rediacc/shared/policy';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DispatchOutcome } from '../../serve/command-dispatch.js';
 import type { SessionPrincipal } from '../../serve/sessions.js';
 import {
   AI_TURN_BUDGET,
+  orgTurnBudgetSettings,
   TURN_BUDGET_DEFAULTS,
   TURN_BUDGET_MAX_FACTOR,
   turnBudget,
@@ -70,6 +73,7 @@ function turn(turnId: string): AiConversationFacts {
     userTexts: ['work on shop:trial shop:b shop:c shop:d on m1 and m2'],
     answers: [],
     turnId,
+    requestIdOf: (toolCallId) => `conv-1:${toolCallId}`,
     now: () => 1_700_000_000_000,
   };
 }
@@ -87,9 +91,18 @@ function recorder() {
   return { runs, run };
 }
 
-function contextOf(run: AiToolContext['run'], facts: AiConversationFacts): AiToolContext {
+function contextOf(
+  run: AiToolContext['run'],
+  facts: AiConversationFacts,
+  config: RdcConfig = CONFIG
+): AiToolContext {
   const gate: AiToolGate = { ...TEST_GATE, facts };
-  return { principal: OWNER, config: CONFIG, run, gate };
+  return { principal: OWNER, config, run, gate };
+}
+
+/** The config with an org policy that carries `aiTurnBudget`. */
+function withBudget(aiTurnBudget: Record<string, unknown>): RdcConfig {
+  return { ...CONFIG, policy: { ...GRAND_OK, aiTurnBudget } as PolicyDocument };
 }
 
 function spec(name: string): McpToolEntry {
@@ -230,5 +243,49 @@ describe('the org settings (control)', () => {
       })
     ).toEqual({ stateChangingCalls: 2, machinesChanged: 0, reposChanged: 3, readWriteShell: 3 });
     expect(turnBudgetOf(undefined)).toEqual(TURN_BUDGET_DEFAULTS);
+  });
+});
+
+describe('the org settings in the policy', () => {
+  it('an org policy aiTurnBudget lowers the budget the guard holds at', async () => {
+    const { runs, run } = recorder();
+    const ctx = contextOf(run, turn('1'), withBudget({ stateChangingCalls: 2 }));
+    const answers = [];
+    for (const ref of ['shop:trial', 'shop:b', 'shop:c']) {
+      answers.push(await runAiTool(ctx, spec('repo_up'), { ref }, nextCall()));
+    }
+    expect(runs).toHaveLength(2);
+    expect(answers[2]).toMatchObject({ status: 'approval_required', code: AI_TURN_BUDGET });
+    expect((answers[2] as { reason: string }).reason).toMatch(/\(2\)/);
+  });
+
+  it('a setting in the policy above four times a default is clamped to four times', () => {
+    const settings = orgTurnBudgetSettings({
+      config: withBudget({ stateChangingCalls: 1000, reposChanged: 2 }),
+    } as never);
+    expect(settings).toEqual({ stateChangingCalls: 1000, reposChanged: 2 });
+    expect(turnBudgetOf(settings)).toEqual({
+      stateChangingCalls: 20,
+      machinesChanged: 1,
+      reposChanged: 2,
+      readWriteShell: 3,
+    });
+  });
+
+  it('a config whose policy sets no aiTurnBudget runs on the defaults (control)', () => {
+    expect(orgTurnBudgetSettings({ config: CONFIG } as never)).toBeUndefined();
+    expect(
+      orgTurnBudgetSettings({ config: { ...CONFIG, policy: undefined } } as never)
+    ).toBeUndefined();
+  });
+
+  it('the policy schema keeps aiTurnBudget strict: whole numbers from 0, no other key', () => {
+    const doc = (aiTurnBudget: unknown) => ({ ...GRAND_OK, aiTurnBudget });
+    expect(
+      PolicyDocumentSchema.safeParse(doc({ stateChangingCalls: 3, readWriteShell: 0 })).success
+    ).toBe(true);
+    expect(PolicyDocumentSchema.safeParse(doc({ stateChangingCalls: -1 })).success).toBe(false);
+    expect(PolicyDocumentSchema.safeParse(doc({ stateChangingCalls: 1.5 })).success).toBe(false);
+    expect(PolicyDocumentSchema.safeParse(doc({ turns: 3 })).success).toBe(false);
   });
 });

@@ -114,6 +114,7 @@ import {
   openGrant,
   type StartedJob,
   ToolRunLog,
+  toolRequestId,
   turnEffortOf,
 } from './ai-chat-tools.js';
 import { chatFeedbackHost } from './ai-feedback-host.js';
@@ -198,6 +199,8 @@ class HeardConversations {
       userTexts: [...(entry?.texts ?? [])],
       answers: [...(entry?.answers.values() ?? [])].flat(),
       turnId,
+      // The id the dispatcher runs each call under (runChatTool), which the repeat ledger is keyed over.
+      requestIdOf: (toolCallId) => toolRequestId(conversationId, toolCallId),
       now: () => Date.now(),
     };
   }

@@ -374,6 +374,7 @@ describe('the pipeline in runAiTool', () => {
       userTexts: ['start shop:trial'],
       answers: ['shop:trial'],
       turnId: 'turn-7',
+      requestIdOf: (id) => `conv-7:${id}`,
       now: () => 1_700_000_000_000,
     };
     const calls: GuardCall[] = [];
@@ -407,6 +408,7 @@ describe('the chat host', () => {
       userTexts: ['start shop:trial'],
       answers: [],
       turnId: 'turn-1',
+      requestIdOf: (id) => `conv-1:${id}`,
       now: () => 0,
     };
     const taken: unknown[] = [];
