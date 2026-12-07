@@ -1205,6 +1205,7 @@ Scans: the `hooks` wiring in .claude/settings.json, closed transitively over the
 | .claude/rediacc_hooks/tests/test_wl_silent_a.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_silent_b.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_silent_waivers.py | (none) | via pytest (testpaths) | py |
+| .claude/rediacc_hooks/tests/test_wl_silent_waivers2.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_snapshot.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_soakedpins.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_standdown_class.py | (none) | via pytest (testpaths) | py |
