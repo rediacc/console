@@ -105,3 +105,28 @@ def test_check_at_stands_down_outside_a_git_repo(tmp_path):
     """A project root that is not a git repo has no lease to drop: no raise, nothing named."""
     got = {"unlanded": [_row("Z-1")]}
     assert LQ.check_at(got, tmp_path) == []
+
+
+def test_check_at_reads_the_common_dir_through_git_run(common, monkeypatch, tmp_path):
+    """check_at asks the owned `wl_core.git_run` for the common dir; the direct `land_queue.common_dir` path would raise here."""
+    calls = []
+
+    def planted(root, args, **_kw):
+        calls.append((root, list(args)))
+        return 0, (str(common) + "\n").encode()
+
+    def direct(_root):
+        raise AssertionError("check_at must not use land_queue.common_dir")
+
+    monkeypatch.setattr(LQ.wl_core, "git_run", planted)
+    monkeypatch.setattr(land_queue, "common_dir", direct)
+    got = {"unlanded": [_row("Z-1")]}
+    assert LQ.check_at(got, tmp_path) == LQ.check(got, common) == ["Z-1"]
+    assert calls == [(tmp_path, ["rev-parse", "--path-format=absolute", "--git-common-dir"])]
+
+
+def test_check_at_names_a_git_that_cannot_run(monkeypatch, tmp_path, capsys):
+    """git_run answering None stands the check down and names the failure on stderr."""
+    monkeypatch.setattr(LQ.wl_core, "git_run", lambda *_a, **_k: None)
+    assert LQ.check_at({"unlanded": [_row("Z-1")]}, tmp_path) == []
+    assert "git could not run" in capsys.readouterr().err

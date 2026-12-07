@@ -14,6 +14,8 @@ import json
 import pathlib
 import sys
 
+import wl_core
+
 _SYSPATH_HOP = pathlib.Path(__file__).resolve().parents[2] / "rediacc_hooks" / "syspath.py"
 
 
@@ -74,12 +76,18 @@ def lines(ids, me):
 
 
 def check_at(got, root):
-    """`check` for the project at `root`; a root with no git common dir has no lease to drop, so the check stands down and returns []."""
-    try:
-        common = _land_queue().common_dir(pathlib.Path(root))
-    except RuntimeError:
+    """`check` for the project at `root`; a root with no git common dir has no lease to drop, so the check stands down and returns []. The common dir comes through `wl_core.git_run`, the owned git site of the Stop hooks. A git that cannot run or times out stands down too, and says so on stderr."""
+    answer = wl_core.git_run(
+        root, ["rev-parse", "--path-format=absolute", "--git-common-dir"], timeout=20
+    )
+    if answer is None:
+        sys.stderr.write("wl_landqueue: git could not run in %s; land queue check skipped\n" % root)
         return []
-    return check(got, common)
+    code, out = answer
+    text = out.decode("utf-8", "surrogateescape").strip()
+    if code != 0 or not text:
+        return []
+    return check(got, pathlib.Path(text))
 
 
 def _common_dir():
