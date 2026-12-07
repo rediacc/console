@@ -33,32 +33,34 @@ const step = (parts: StreamPart[]) => ({
 function scripted() {
   let calls = 0;
   return new MockLanguageModelV4({
-    doStream: async () => {
+    doStream: () => {
       calls += 1;
-      return calls === 1
-        ? step([
-            {
-              type: 'tool-call',
-              toolCallId: 'c1',
-              toolName: 'repo_up',
-              input: '{}',
-            },
-            {
-              type: 'finish',
-              usage: USAGE,
-              finishReason: { unified: 'tool-calls', raw: 'tool_use' },
-            },
-          ])
-        : step([
-            { type: 'text-start', id: 't' },
-            { type: 'text-delta', id: 't', delta: 'Starting the first one.' },
-            { type: 'text-end', id: 't' },
-            {
-              type: 'finish',
-              usage: USAGE,
-              finishReason: { unified: 'stop', raw: 'end_turn' },
-            },
-          ]);
+      return Promise.resolve(
+        calls === 1
+          ? step([
+              {
+                type: 'tool-call',
+                toolCallId: 'c1',
+                toolName: 'repo_up',
+                input: '{}',
+              },
+              {
+                type: 'finish',
+                usage: USAGE,
+                finishReason: { unified: 'tool-calls', raw: 'tool_use' },
+              },
+            ])
+          : step([
+              { type: 'text-start', id: 't' },
+              { type: 'text-delta', id: 't', delta: 'Starting the first one.' },
+              { type: 'text-end', id: 't' },
+              {
+                type: 'finish',
+                usage: USAGE,
+                finishReason: { unified: 'stop', raw: 'end_turn' },
+              },
+            ])
+      );
     },
   });
 }
