@@ -697,3 +697,36 @@ describe('robustness', () => {
     expect(detectDedicated('').kind).toBe('clear');
   });
 });
+
+describe('case statements: a pattern is not a command', () => {
+  // vm:check vmc-12071538-d68932 (2026-12-07): the second arm's `*)` pattern was read as a globbed program name, matched `df`, and the drill's licence purge and container removal were refused with "rdc machine status --system".
+  it.each([
+    ['case x in a) true ;; *) true ;; esac'],
+    ['case x in a) true ;; *f) true ;; esac'],
+    ['case x in (a) true ;; (*) true ;; esac'],
+    ['case x in\n  a) true ;;\n  *) true ;;\nesac'],
+    ['case x in a|*f) true ;; esac'],
+    ['case x in a) true ;& *) true ;;& *c*) true ;; esac'],
+    ['case x in a) case y in *) true ;; esac ;; *) true ;; esac'],
+    [
+      'rc=0; o=$(docker rm -f vmc-a 2>&1) || case "$o" in *"No such container"*) ;; *) echo "$o" >&2; rc=1 ;; esac; exit $rc',
+    ],
+    [
+      'set -u\nlisted=$(sudo renet repository license-status --all-datastores --output json 2>/dev/null) || exit 1\nfail=0\ncase "$listed" in *\'"5df8812e-6e23-477b-95d9-29bee86c4309"\'*) echo KEPT; fail=1 ;; *) sudo rm -rf /var/lib/rediacc/license/repos/5df8812e-6e23-477b-95d9-29bee86c4309 && echo PURGED ;; esac\nexit $fail',
+    ],
+  ])('%j is clear', (cmd) => {
+    expect(detectDedicated(cmd)).toEqual({ kind: 'clear' });
+  });
+
+  it.each([
+    ['case x in a) cat etc/app.conf ;; esac', CAT],
+    ['case x in a) true ;; *) cat etc/app.conf ;; esac', CAT],
+    ['case x in\n  *)\n    docker logs web\n    ;;\nesac', LOGS],
+    ['case x in a) true ;; esac; cat etc/app.conf', CAT],
+    ['case x in (a) true ;; esac; (cat etc/app.conf)', CAT],
+  ])('%j still judges the arm bodies and what follows esac', (cmd, naming) => {
+    const v = detectDedicated(cmd);
+    expect(v.kind).toBe('refused');
+    expect(v.kind === 'refused' && v.dedicated).toContain(naming);
+  });
+});

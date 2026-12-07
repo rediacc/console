@@ -197,12 +197,40 @@ interface ParsedScript {
   events: ParenEvent[];
 }
 
+/**
+ * Where the builder stands inside a `case` statement: reading the subject up to
+ * `in`, reading an arm's pattern up to its `)`, or in an arm's body. A pattern
+ * is not a command: read as one, `*)` was a globbed program name that matched
+ * `df` (vm:check vmc-12071538-d68932, 2026-12-07).
+ */
+type CaseState = 'subject' | 'pattern' | 'body';
+
+/** The operators that end a case arm and open the next pattern. */
+const ARM_ENDS = new Set([';;', ';&', ';;&']);
+
+/** A `:` word: the head under which a pattern's words are kept, so their substitutions are still judged and the words themselves never are. */
+function patternHead(start: number): WordToken {
+  return {
+    kind: 'word',
+    value: ':',
+    raw: ':',
+    start,
+    quoted: false,
+    substitutions: [],
+    glob: false,
+    brace: false,
+    tilde: false,
+    assignment: false,
+  };
+}
+
 class PipelineBuilder {
   readonly pipelines: Cmd[][] = [];
   readonly events: ParenEvent[] = [];
   private current: Cmd[] = [{ words: [], redirects: [] }];
   private readonly pendingHeredocs: Redir[] = [];
   private awaitingTarget: Redir | null = null;
+  private readonly cases: CaseState[] = [];
 
   add(token: ShellToken): void {
     if (token.kind === 'word') this.word(token);
@@ -226,7 +254,37 @@ class PipelineBuilder {
       this.awaitingTarget = null;
       return;
     }
+    if (this.casePattern(token)) return;
     this.last().words.push(token);
+  }
+
+  /** Moves the `case` state on `token`; true when the token is a pattern word, kept under a `:` head. */
+  private casePattern(token: WordToken): boolean {
+    const top = this.cases.length - 1;
+    const state = this.cases[top];
+    const atStart = this.current.length === 1 && this.last().words.length === 0;
+    const keyword = token.quoted ? null : token.value;
+    if (atStart && keyword === 'esac' && state !== undefined && state !== 'subject') {
+      this.cases.pop();
+      return false;
+    }
+    if (state === 'pattern') {
+      if (atStart) this.last().words.push(patternHead(token.start));
+      this.last().words.push(token);
+      return true;
+    }
+    this.caseKeyword(keyword, atStart);
+    return false;
+  }
+
+  /** `case` opens a statement at a command's start; `in` after its subject opens the first pattern. */
+  private caseKeyword(keyword: string | null, atStart: boolean): void {
+    const top = this.cases.length - 1;
+    if (this.cases[top] === 'subject' && keyword === 'in' && this.last().words.length >= 2) {
+      this.cases[top] = 'pattern';
+    } else if (atStart && keyword === 'case') {
+      this.cases.push('subject');
+    }
   }
 
   private redirect(_raw: string, op: string, fd: string | undefined): void {
@@ -243,6 +301,7 @@ class PipelineBuilder {
 
   private operator(op: string): void {
     this.awaitingTarget = null;
+    if (this.caseOperator(op)) return;
     if (op === '|' || op === '|&') {
       this.current.push({ words: [], redirects: [] });
       return;
@@ -250,6 +309,23 @@ class PipelineBuilder {
     this.endPipeline();
     if (op === '(' || op === ')')
       this.events.push({ type: op === '(' ? 'open' : 'close', at: this.pipelines.length });
+  }
+
+  /** Moves the `case` state on `op`; true when the operator belongs to the `case` syntax. `(` before a pattern, `|` between alternatives and line breaks are part of the pattern; its `)` opens the arm's body, and `;;`, `;&` or `;;&` the next pattern. */
+  private caseOperator(op: string): boolean {
+    const top = this.cases.length - 1;
+    const state = this.cases[top];
+    if (state === 'pattern') {
+      if (op === ')') {
+        this.cases[top] = 'body';
+        this.endPipeline();
+      }
+      return true;
+    }
+    if (state !== 'body' || !ARM_ENDS.has(op)) return false;
+    this.cases[top] = 'pattern';
+    this.endPipeline();
+    return true;
   }
 
   private endPipeline(): void {
