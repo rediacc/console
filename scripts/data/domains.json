@@ -206,6 +206,13 @@
       ]
     },
     {
+      "id": "gate-tests",
+      "paths": ["scripts/gates/__tests__/**"],
+      "home": "scripts/gates/__tests__",
+      "stays": true,
+      "why": "Vitest controls that drive a gate in scripts/gates by name (check-builder-env-contract.test.ts is the first); they sit beside the gate they plant violations against and no relocation is declared for them."
+    },
+    {
       "id": "generators",
       "paths": [
         "scripts/gen/**",

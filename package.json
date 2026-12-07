@@ -10,7 +10,8 @@
     "packages/cli",
     "packages/e2e-tests",
     "packages/www",
-    "packages/json"
+    "packages/json",
+    "packages/ai-knowledge"
   ],
   "scripts": {
     "build": "npm run build:packages && npm run build:cli",
