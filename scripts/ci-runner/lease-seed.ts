@@ -51,6 +51,28 @@ function linkCaches(lease: string, live: string): void {
   }
 }
 
+function newestMtime(dir: string): number {
+  let newest = 0;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    const at = entry.isDirectory() ? newestMtime(full) : fs.statSync(full).mtimeMs;
+    if (at > newest) newest = at;
+  }
+  return newest;
+}
+
+/** True when a tracked source file of the package or of `packages/shared` is newer than everything in the live `dist`: clean source does not mean a current build, since a dist is only rebuilt when somebody runs the build (measured 2026-12-07: a seeded shared dist lacked `nameOption`, so `tsc --noEmit` failed with TS2339 in two leases). A false positive costs one build in the lease, a false negative a wrong judgment, so any doubt rebuilds. */
+export function distIsStale(live: string, pkg: string): boolean {
+  const built = newestMtime(path.join(live, pkg, 'dist'));
+  const files = run('git', ['ls-files', '-z', '--', pkg, 'packages/shared'], live)
+    .split('\0')
+    .filter((f) => f !== '');
+  return files.some((f) => {
+    const full = path.join(live, f);
+    return fs.existsSync(full) && fs.statSync(full).mtimeMs > built;
+  });
+}
+
 /** A live `dist` built from dirty source would judge the wrong code, so it is copied only when both the package and `packages/shared`, which its dist was built against, are clean. A copy, not a hard link, because a build in the lease writes in place. */
 function seedDist(lease: string, live: string, pkg: string): string {
   const manifest = path.join(lease, pkg, 'package.json');
@@ -58,12 +80,14 @@ function seedDist(lease: string, live: string, pkg: string): string {
   const source = path.join(live, pkg, 'dist');
   // The dependants of `packages/shared` were built against it, so its dirt taints their dist too.
   const dirty = run('git', ['status', '--porcelain', '--', pkg, 'packages/shared'], live);
-  if (dirty === '' && fs.existsSync(source)) {
+  if (dirty === '' && fs.existsSync(source) && !distIsStale(live, pkg)) {
     run('cp', ['-a', source, path.join(lease, pkg, 'dist')], lease);
     return `${pkg}/dist: copied from a clean live package`;
   }
   const scripts = (
-    JSON.parse(fs.readFileSync(manifest, 'utf8')) as { scripts?: Record<string, string> }
+    JSON.parse(fs.readFileSync(manifest, 'utf8')) as {
+      scripts?: Record<string, string>;
+    }
   ).scripts;
   if (scripts?.build === undefined) return `${pkg}: no build script`;
   run('npm', ['run', 'build'], path.join(lease, pkg));

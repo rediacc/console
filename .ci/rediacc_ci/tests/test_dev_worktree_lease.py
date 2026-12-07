@@ -443,6 +443,34 @@ def test_lease_dirty_shared_source_builds_in_the_tree_instead_of_copying(repo):
     assert (shared / "dist" / "built.txt").read_text(encoding="utf-8") == "live\n"
 
 
+def test_lease_stale_seeded_dist_is_rebuilt_from_the_lease_source(repo):
+    """Clean source with a dist older than it (the live build never re-ran) is built again in the lease."""
+    shared = repo.root / "packages" / "shared"
+    past = shared.joinpath("index.js").stat().st_mtime - 3600
+    os.utime(shared / "dist" / "built.txt", (past, past))
+    result = run_lease(repo.root, "--name", "t")
+    assert result.returncode == 0, result.stderr
+    tree = pathlib.Path(result.stdout.strip())
+    assert (tree / "packages" / "shared" / "dist" / "built.txt").read_text(
+        encoding="utf-8"
+    ) == "built\n"
+    assert "built in the lease" in result.stderr
+
+
+def test_lease_current_seeded_dist_is_copied_without_a_build(repo):
+    """Control: a dist newer than its source is copied, and no build runs."""
+    shared = repo.root / "packages" / "shared"
+    future = shared.joinpath("index.js").stat().st_mtime + 3600
+    os.utime(shared / "dist" / "built.txt", (future, future))
+    result = run_lease(repo.root, "--name", "t")
+    assert result.returncode == 0, result.stderr
+    tree = pathlib.Path(result.stdout.strip())
+    assert (tree / "packages" / "shared" / "dist" / "built.txt").read_text(
+        encoding="utf-8"
+    ) == "live\n"
+    assert "built in the lease" not in result.stderr
+
+
 def test_lease_package_absent_from_the_tree_is_refused_not_read_from_live(repo):
     """The lockfile at the tip no longer holds what the live root has installed, so the real install leaves packages out and only the upward walk would find them."""
     root = repo.root
