@@ -99,3 +99,9 @@ def test_main_exits_2_on_a_bad_call(tmp_path, capsys):
     listing.write_text("{}", encoding="utf-8")
     assert LQ.main(["wl_landqueue.py", str(listing)]) == 2
     assert "not a JSON list" in capsys.readouterr().err
+
+
+def test_check_at_stands_down_outside_a_git_repo(tmp_path):
+    """A project root that is not a git repo has no lease to drop: no raise, nothing named."""
+    got = {"unlanded": [_row("Z-1")]}
+    assert LQ.check_at(got, tmp_path) == []

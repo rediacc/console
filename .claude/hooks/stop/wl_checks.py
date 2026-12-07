@@ -3769,7 +3769,7 @@ def worktree_check(
     try:
         import wl_landqueue
 
-        dropped = wl_landqueue.check(got, wl_landqueue._land_queue().common_dir(pathlib.Path(root)))
+        dropped = wl_landqueue.check_at(got, root)
         if dropped:
             notes.append(wl_landqueue.lines(dropped, session_id[:8]))
     except Exception as exc:

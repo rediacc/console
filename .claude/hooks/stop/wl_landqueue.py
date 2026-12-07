@@ -73,6 +73,15 @@ def lines(ids, me):
     )
 
 
+def check_at(got, root):
+    """`check` for the project at `root`; a root with no git common dir has no lease to drop, so the check stands down and returns []."""
+    try:
+        common = _land_queue().common_dir(pathlib.Path(root))
+    except RuntimeError:
+        return []
+    return check(got, common)
+
+
 def _common_dir():
     return _land_queue().common_dir(pathlib.Path(__file__).resolve().parents[3])
 
