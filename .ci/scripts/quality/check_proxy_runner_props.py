@@ -13,7 +13,8 @@ ANTI-VACUITY. No matching source file, or no matching file that reads `ctx.props
 `--root <dir>` points the gate at a copy of the tree. Exit 0 clean, 1 findings, 2 no verdict or a control failed.
 
 ---- gate ----
-step: Proxy runner props
+kind: local-only
+blocker: BLOCKER: scans files BR3 creates (ai-runner, runner-relay), exits 2 until then; BR4w wires it into CI after BR3.
 needs: none
 lane: quality-static
 why: The runner egress and the relay keep one org's chat off another org's customer-run

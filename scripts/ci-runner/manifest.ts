@@ -30485,6 +30485,19 @@ export const GATES: readonly GateSpec[] = [
   },
   // >>> gen-gates: header-declared gates (npm run gen:gates -- --write; do not edit)
   {
+    id: 'check:ci-ai-command-cards',
+    run:
+      'tsx scripts/gates/check-ai-command-cards.ts --selftest && tsx scripts/gates/check-ai-command-cards.ts',
+    gate: true,
+    leaves: ['scripts/gates/check-ai-command-cards.ts'],
+    ci: {
+      kind: 'step',
+      workflow: '.github/workflows/ci-quality.yml',
+      job: 'quality-code',
+      step: 'AI command cards cover every proxy-capable command',
+    },
+  },
+  {
     id: 'check:ci-detect-wasm',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.detect_wasm',
     gate: true,
@@ -30509,6 +30522,17 @@ export const GATES: readonly GateSpec[] = [
     },
   },
   {
+    id: 'check:ci-proxy-runner-props',
+    run: '.ci/scripts/quality/check_proxy_runner_props.py',
+    gate: true,
+    leaves: ['.ci/scripts/quality/check_proxy_runner_props.py'],
+    ci: {
+      kind: 'local-only',
+      blocker:
+        'BLOCKER: scans files BR3 creates (ai-runner, runner-relay), exits 2 until then; BR4w wires it into CI after BR3.',
+    },
+  },
+  {
     id: 'check:ci-removed-env-vars',
     run: '.ci/scripts/quality/check_removed_env_vars.py',
     gate: true,
@@ -30518,6 +30542,19 @@ export const GATES: readonly GateSpec[] = [
       workflow: '.github/workflows/ci-quality.yml',
       job: 'quality-code',
       step: 'Removed env vars stay removed',
+    },
+  },
+  {
+    id: 'check:ci-scenario-replay-coverage',
+    run:
+      'tsx scripts/gates/check-scenario-replay-coverage.ts --selftest && tsx scripts/gates/check-scenario-replay-coverage.ts',
+    gate: true,
+    leaves: ['scripts/gates/check-scenario-replay-coverage.ts'],
+    ci: {
+      kind: 'step',
+      workflow: '.github/workflows/ci-quality.yml',
+      job: 'quality-packages',
+      step: 'Scenario replay covers every chat message field',
     },
   },
   // <<< gen-gates
