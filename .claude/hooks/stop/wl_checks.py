@@ -3783,8 +3783,11 @@ def worktree_check(
     try:
         import wl_landqueue
 
-        dirt = wl_landqueue.check_dirt(
-            got, wl_landqueue._land_queue().common_dir(pathlib.Path(root))
+        # No unlanded row, no queue to read: `common_dir` raises where `.git` does not resolve, and asking it first queued a "deferral check raised" advisory on every such stop (test_wl_core_blocking.py::test_09, 2026-12-07).
+        dirt = (
+            wl_landqueue.check_dirt(got, wl_landqueue._land_queue().common_dir(pathlib.Path(root)))
+            if got.get("unlanded")
+            else []
         )
         if dirt:
             vadd(

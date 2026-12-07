@@ -230,3 +230,27 @@ def test_control_the_stop_stays_silent_on_a_lease_deferred_for_an_open_area(
 ):
     _deferred_for(common, "D-1", AREA)
     assert _drive_stop(monkeypatch, tmp_path, common, [_row("D-1")]) == []
+
+
+def test_a_stop_with_no_unlanded_lease_asks_no_common_dir_and_notes_nothing(monkeypatch, tmp_path):
+    """09ff7a7fe6 resolved the git common dir with `land_queue.common_dir`, which raises outside a git repo, before knowing whether any lease needed it: every stop in a tree whose `.git` does not resolve (the hook fixture's plain directory) queued a `worktree-orphan` advisory "the uncommitted-work deferral check raised RuntimeError", one block line more than the outstanding checks (test_wl_core_blocking.py::test_09). With no unlanded row there is nothing to read the queue for."""
+    root = tmp_path / "notgit"
+    (root / ".git").mkdir(parents=True)
+    got = {"unlanded": [], "held": [], "cache": {}, "orphans": [], "armed": []}
+    monkeypatch.setattr(CK.C, "project_start", lambda _event: str(root))
+    monkeypatch.setattr(CK.C, "project_root", lambda _start: str(root))
+    monkeypatch.setattr(WT, "survey", lambda *_a, **_k: got)
+    monkeypatch.setattr(WT, "report_lines", lambda _got: "")
+    notes = []
+    monkeypatch.setattr(CK, "outq_add", lambda _w, _s, _d, _key, text, *_a: notes.append(text))
+    CK.worktree_check(
+        {},
+        "abcd1234-session",
+        {},
+        types.SimpleNamespace(items=[]),
+        [],
+        {"cwd": str(root)},
+        lambda *_a, **_k: None,
+        armed={},
+    )
+    assert not [n for n in notes if "deferral check raised" in n], notes
