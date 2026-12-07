@@ -23,11 +23,18 @@ import {
   toBase64,
 } from '@rediacc/shared/config-crypto';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../../utils/agent-guard.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../../utils/agent-guard.js')>()),
   isAgentEnvironment: () => false,
+}));
+
+// `machine add` scans the new machine's host keys over SSH; the fake machine at 10.2.2.2 does not exist, so the scan is faked rather than left to dial out.
+vi.mock('../../../utils/host-keys.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../../utils/host-keys.js')>()),
+  scanHostKeys: async () => '10.2.2.2 ssh-ed25519 AAAAFAKE',
 }));
 
 await vi.hoisted(async () => {
@@ -37,6 +44,9 @@ await vi.hoisted(async () => {
   process.env.XDG_CONFIG_HOME = scratch;
   process.env.XDG_STATE_HOME = scratch;
   process.env.XDG_CACHE_HOME = scratch;
+  // `machine add` writes ~/.ssh/config_rediacc through getSSHHome(), which reads HOME.
+  process.env.HOME = scratch;
+  process.env.USERPROFILE = scratch;
   process.env.REDIACC_TELEMETRY_DISABLED = '1';
 });
 
@@ -165,6 +175,11 @@ describe('a sealed run on a config slice (E12)', () => {
       expect.objectContaining({ op: 'set', pointer: '/machines/m2' }),
     ]);
     expect(intents.intents[0]?.value?.ip).toBe('10.2.2.2');
+    // Hermetic: the SSH config entry lands in the scratch HOME, never the developer's ~/.ssh.
+    expect(process.env.HOME).toContain('rdc-sliced-run-');
+    expect(readFileSync(`${process.env.HOME}/.ssh/config_rediacc`, 'utf8')).toContain(
+      'Host rediacc--m2'
+    );
     expect(s.store.puts).toHaveLength(0);
     expect((await s.store.current()).resources?.machines?.m2).toBeUndefined();
   });
