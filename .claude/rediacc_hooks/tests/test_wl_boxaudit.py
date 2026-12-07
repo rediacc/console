@@ -762,6 +762,38 @@ def test_a_stale_run_does_not_stand_down_and_the_block_names_it(tmp_path):
     assert "pid 9" in note
 
 
+def test_a_run_with_an_unreadable_stat_is_stale_with_an_unknown_age_and_the_block_names_it(
+    tmp_path, monkeypatch
+):
+    _fake_proc(tmp_path, 8, ["python3", SCRIPT, "--box-judge", ME, "--landed", "--write"])
+    (tmp_path / "8" / "stat").unlink()
+    fresh, stale = _runs(tmp_path)
+    assert fresh == []
+    assert [r[0] for r in stale] == [8]
+    blocking, _adv, note = BA.owed_split(ROWS, fresh, stale)
+    assert blocking == ROWS
+    assert "pid 8, age unknown" in note
+    checks = wlfix.import_wl("wl_checks")
+    vadds, _adv = _drive_landed_work(checks, monkeypatch, [], stale)
+    text = next(t for k, t in vadds if k == "plan-box-owed")
+    assert "HOOK BUG" not in text
+    assert "pid 8" in text
+
+
+def test_control_a_known_age_still_renders_in_minutes(tmp_path):
+    _fake_proc(
+        tmp_path, 9, ["python3", SCRIPT, "--box-judge", ME, "--landed", "--write"], age_min=75
+    )
+    _fresh, stale = _runs(tmp_path)
+    assert "pid 9, 75 min old" in BA.owed_split(ROWS, [], stale)[2]
+
+
+def test_a_lease_run_covers_no_box_even_with_landed_and_a_plain_landed_run_covers_all():
+    a = ["python3", "worklist.py", "--box-judge", ME]
+    assert BA._judge_cover([*a, "--lease", "d778be9d-1", "--landed", "--write"], 2) == set()
+    assert BA._judge_cover([*a, "--landed", "--write"], 2) is None
+
+
 def _drive_landed_work(checks, monkeypatch, fresh, stale):
     """Run the real `landed-work` segment of the Stop hook over two owed rows with the live-run reader faked; returns (vadd calls, outq_add calls)."""
     wl_ci = wlfix.import_wl("wl_ci")
@@ -798,7 +830,12 @@ def test_the_check_files_owed_boxes_as_an_advisory_while_a_fresh_run_covers_them
 def test_control_the_check_blocks_when_no_run_exists(monkeypatch):
     checks = wlfix.import_wl("wl_checks")
     vadds, advisories = _drive_landed_work(checks, monkeypatch, [], [])
-    assert [k for k, _t in vadds if k == "plan-box-owed"] == ["plan-box-owed"]
+    texts = [t for k, t in vadds if k == "plan-box-owed"]
+    assert len(texts) == 1
+    # The crash branch files under the same key (review 2298a04c.3), so the text is the control.
+    assert "HOOK BUG" not in texts[0]
+    assert "LANDED, AWAITING A TICK" in texts[0]
+    assert "line a" in texts[0]
     assert advisories == []
 
 

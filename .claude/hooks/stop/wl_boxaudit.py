@@ -1053,9 +1053,9 @@ def _under(path, root):
 
 
 def _judge_cover(argv, i):
-    """None when the run judges every landed box (`--landed`), else the set of `<PLAN-file>.md#<sig>` keys its argv names (a `--lease` run names none: its boxes are unknown here)."""
+    """None when the run judges every landed box (`--landed` without `--lease`), else the set of `<PLAN-file>.md#<sig>` keys its argv names (a `--lease` run names none, `--landed` or not: it narrows to that lease's boxes, unknown here)."""
     rest = argv[i + 2 :]
-    if "--landed" in rest:
+    if "--landed" in rest and "--lease" not in rest:
         return None
     pos = [a for a in rest if not a.startswith("--")]
     if len(pos) >= 2 and "--lease" not in rest:
@@ -1099,6 +1099,11 @@ def live_judge_runs(me, root, proc="/proc", max_age_min=JUDGE_RUN_MAX_MIN, now=N
     return fresh, stale
 
 
+def _age_text(age):
+    """`N min old`, or `age unknown` when the process start time was unreadable (age inf)."""
+    return "age unknown" if age == float("inf") else "%d min old" % age
+
+
 def owed_split(rows, fresh, stale, max_age_min=JUDGE_RUN_MAX_MIN):
     """`(blocking rows, advisory or None, stale note or "")` for the owed `rows` (`stop_check`'s blocking rows). A row a fresh run covers (its argv names the box, or `--landed`) is stood down in the advisory; every other row keeps blocking, and a stale run is named in the note so the block says why it returned."""
     covered, blocking = [], []
@@ -1116,7 +1121,7 @@ def owed_split(rows, fresh, stale, max_age_min=JUDGE_RUN_MAX_MIN):
     if blocking and stale:
         note = "A --box-judge run older than %d minutes does not stand the check down (%s)." % (
             max_age_min,
-            ", ".join("pid %d, %d min old" % (r[0], r[3]) for r in stale[:3]),
+            ", ".join("pid %d, %s" % (r[0], _age_text(r[3])) for r in stale[:3]),
         )
     return blocking, advisory, note
 

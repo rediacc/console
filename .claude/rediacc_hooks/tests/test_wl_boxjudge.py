@@ -567,6 +567,12 @@ def test_a_live_box_keeps_the_ci_kind_of_a_ci_only_unmet_clause():
     assert _kind([_row("post-push"), _row("operator")]) == "post-push"
 
 
+def test_a_live_box_keeps_ci_beside_a_code_clause_unless_a_live_one_is_unmet():
+    assert _kind([_row("code"), _row("ci")]) == "ci"
+    assert _kind([_row("code"), _row("operator")]) == "operator"
+    assert _kind([_row("code"), _row("ci"), _row("live")]) == "live"
+
+
 def test_a_clause_the_model_left_unjudged_still_owes_code_in_a_live_box():
     assert _kind([_row("live")], omitted=True) == "code"
 

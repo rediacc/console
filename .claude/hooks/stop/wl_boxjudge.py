@@ -607,12 +607,17 @@ def _live_box(block, clause_texts) -> bool:
 
 
 def _owed_kind(rows, *, omitted, code_side, fallback, live_box=False) -> str:
-    """What a partial owes. A failed Accept command is code. A live box (`_live_box`) whose model-judged unmet clauses include a code one owes `live` instead; its ci, post-push and operator clauses keep their kind, and a clause the model left unjudged stays code (a run cannot judge it). Otherwise the kinds of the clauses not met decide: every one live-dependent (live, ci, post-push, operator) names that kind (`live` first), any code clause keeps `code`. With no clause unmet the code-side reasons (an uncovered clause, a cut) stay code, and the model's own kind is the fallback."""
+    """What a partial owes. A failed Accept command is code. A live box (`_live_box`) whose model-judged unmet clauses include a code one owes `live` instead, unless a ci, post-push or operator clause is unmet beside it and no live one is (that kind wins, `ci` first), and a clause the model left unjudged stays code (a run cannot judge it). Otherwise the kinds of the clauses not met decide: every one live-dependent (live, ci, post-push, operator) names that kind (`live` first), any code clause keeps `code`. With no clause unmet the code-side reasons (an uncovered clause, a cut) stay code, and the model's own kind is the fallback."""
     if any(r.startswith("accept `") for r in code_side):
         return "code"
     judged = [r["owed"] for r in rows if r["state"] != "met"]
     unmet = judged + ["code"] * bool(omitted)
     if judged and live_box and "code" in judged:
+        # A ci, post-push or operator clause beside the code one keeps its kind unless a live clause is also unmet (review 3231f559.1).
+        if "live" not in judged:
+            for kind in ("ci", "post-push", "operator"):
+                if kind in judged:
+                    return kind
         return "live"
     if unmet:
         if "code" in unmet:
