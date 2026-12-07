@@ -23,6 +23,7 @@ import {
   isClusterLifecycleCommand,
   staleDenyRefusal,
 } from '@rediacc/shared/policy';
+import { parseRef } from '@rediacc/shared/ref';
 import type { Command } from 'commander';
 import { configFileStorage } from '../adapters/config-file-storage.js';
 import type {
@@ -46,7 +47,12 @@ import { ERROR_CODES } from '../types/errors.js';
 import type { RemoteConfig } from '../types/index.js';
 import { isAgentEnvironment } from './agent-guard.js';
 import { CliExitError } from './cli-exit-error.js';
-import { auditClusterOverride, decisionCommandOf, refusalError } from './command-policy-refusal.js';
+import {
+  auditClusterOverride,
+  type CreatedNameBinding,
+  decisionCommandOf,
+  refusalError,
+} from './command-policy-refusal.js';
 import { type SessionRecovery, sessionRecoveryOf } from './command-policy-session.js';
 
 export { CONFIRM_GRAND_FLAG } from './command-policy-refusal.js';
@@ -566,6 +572,30 @@ function boundValue(bag: Record<string, unknown>, name: string | null): string |
   return name ? refValue(bag[name]) : undefined;
 }
 
+/**
+ * The repo a creating command makes: the `nameOption` value when the command has one and it is set
+ * (`backup restore --as`), else the name inside the `namePositional` value, which is a plain name
+ * for `repo create` and an artifact ref (`repo[:tag][@place]`) for `backup restore`. An
+ * unparseable ref stays whole, so the verdict still sees a named target, and an unbound command
+ * returns undefined, which `decide` counts as grand (fail closed). The one rule for the CLI
+ * refusal path; the AI tool path (`callTargetRef`) carries its own copy to be pointed here.
+ */
+export function createdNameOf(
+  createsGrand: CreatedNameBinding,
+  positionals: Record<string, unknown>,
+  params: Record<string, unknown>
+): string | undefined {
+  const renamed = boundValue(params, createsGrand.nameOption ?? null);
+  if (renamed) return renamed;
+  const named = boundValue(positionals, createsGrand.namePositional);
+  if (named === undefined || createsGrand.nameOption === undefined) return named;
+  try {
+    return parseRef(named).name;
+  } catch {
+    return named;
+  }
+}
+
 /** Positional kinds that name the subject a cluster opt-in must cover. */
 const SUBJECT_KINDS: ReadonlySet<string> = new Set(['cluster', 'datastore-ref']);
 
@@ -581,7 +611,7 @@ function targetOf(entry: ContractCommand, actionCommand: Command): TargetRef {
   const ref =
     boundValue(positionals, entry.repoPositional) ??
     boundValue(params, entry.repoOption) ??
-    boundValue(positionals, entry.createsGrand?.namePositional ?? null);
+    (entry.createsGrand ? createdNameOf(entry.createsGrand, positionals, params) : undefined);
   const machine =
     boundValue(positionals, entry.machinePositional) ?? boundValue(params, entry.machineOption);
   const subjectPositional = entry.positionals.find((p) => SUBJECT_KINDS.has(p.kind));

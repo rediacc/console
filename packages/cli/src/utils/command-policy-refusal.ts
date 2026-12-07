@@ -23,6 +23,12 @@ import {
 /** The root option a `needs_confirmation` retry repeats the asked-for name in (cli.ts registers it). */
 export const CONFIRM_GRAND_FLAG = '--confirm-grand';
 
+/** The `createsGrand` fields that name the repo a creating command makes. */
+export interface CreatedNameBinding {
+  namePositional: string;
+  nameOption?: string;
+}
+
 /**
  * The contract fields `decide` reads. A hidden command has no contract entry (`rdc run`), so its
  * guard flags come from COMMAND_METADATA, the source the contract is generated from.
@@ -34,7 +40,7 @@ export function decisionCommandOf(
   const meta = COMMAND_METADATA[commandPath] as
     | {
         grandGuard?: boolean;
-        createsGrand?: { namePositional: string };
+        createsGrand?: CreatedNameBinding;
         forkBlocked?: boolean;
         agentBlocked?: boolean;
       }

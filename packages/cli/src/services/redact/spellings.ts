@@ -2,8 +2,8 @@
  * The spellings of a secret a command may echo. This is the form path's spelling logic
  * (raw, base64, unpadded base64, base64url, URL-encoded) grown by the forms Design 1 of
  * PLAN-sma-secrets names: JSON-escaped, shell-quoted, and the base64 of the value with the
- * trailing newline `echo value | base64` adds. The form path's own copy in
- * serve/ai-chat-resume.ts is replaced by this module when the session redactor lands (SC3).
+ * trailing newline `echo value | base64` adds. This module is the one copy, used by the session
+ * redactor in serve/ai-redactor.ts.
  */
 
 /** The value single-quoted for a POSIX shell: `'it'\''s'`. */
