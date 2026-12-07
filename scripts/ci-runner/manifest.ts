@@ -26238,7 +26238,7 @@ export const GATES: readonly GateSpec[] = [
       'workers/**',
     ],
     pathsOrigin: 'declared',
-    leaves: ['scripts/gates/check-source-rules.ts'],
+    leaves: ['scripts/__tests__/source-rules.i18n-scope.test.ts', 'scripts/gates/check-source-rules.ts'],
     ci: {
       kind: 'step',
       workflow: '.github/workflows/ci-quality.yml',

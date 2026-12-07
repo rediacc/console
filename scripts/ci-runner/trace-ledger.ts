@@ -2429,6 +2429,17 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     coveragePct: 0.1,
     seconds: 5.5,
   },
+  'check:ci-proxy-runner-props': {
+    tracedAt: '2026-12-07T02:12Z',
+    tree: '6b525cd989f237c7f119fb3da007ab214d7fff16',
+    verdict: 'whole-tree',
+    reason:
+      'exited 2 under the trace, so the read set may be partial; fix the gate or its environment and re-trace',
+    reads: 2,
+    listed: 2,
+    coveragePct: 0,
+    seconds: 0.1,
+  },
   'check:ci-proxy-wrangler-dev-e2e': {
     tracedAt: '2026-11-18T03:53Z',
     tree: 'd32c060fd0e8805a6efff4287e8c029acf9d38c7',
@@ -2755,6 +2766,15 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     listed: 34,
     coveragePct: 100,
     seconds: 0.4,
+  },
+  'check:ci-scenario-replay-coverage': {
+    tracedAt: '2026-12-07T02:12Z',
+    tree: '6b525cd989f237c7f119fb3da007ab214d7fff16',
+    verdict: 'paths',
+    reads: 28,
+    listed: 12,
+    coveragePct: 0.1,
+    seconds: 1.6,
   },
   'check:ci-schema-call-sites': {
     tracedAt: '2026-11-24T09:21Z',

@@ -27532,6 +27532,7 @@
     ],
     "pathsOrigin": "declared",
     "leaves": [
+      "scripts/__tests__/source-rules.i18n-scope.test.ts",
       "scripts/gates/check-source-rules.ts"
     ],
     "ci": {

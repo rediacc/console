@@ -1453,11 +1453,38 @@ function selftest(): number {
   ck(`could-affect: the www source tree is seen at all (${www.length} path(s))`, www.length > 100);
   // A www page MAY carry a region (the MCP tool tables of ai-agents-mcp.md do), and a writer owning that page is rightly told so. What must stay true is that NO PROVIDER READS the www tree: every www hit is a marker-bearing target, never an input or the machinery.
   const wwwHits = couldAffect(ROOT, www);
-  const wwwNonTargets = wwwHits.filter((h) => h.why !== 'target');
+  // BLOCKER: a www build plugin walks up to the monorepo root by reading each ancestor's `package.json` (commit 6d05d76939), so json-inventory's namer corpus legitimately counts it as a code file that writes `package.json` down. That is a true over-approximation (a wiring namer outranks a code one, so no row can move), not a provider reading the www tree. Named by path and provider so it stays visible: every OTHER non-target www hit still fails the control below, and the plant after it proves an unlisted one is refused.
+  const WWW_KNOWN_NAMERS: ReadonlyMap<string, string> = new Map([
+    ['packages/www/src/plugins/translation-keys.mjs', 'json-inventory'],
+  ]);
+  const isKnownNamer = (h: { path: string; why: string; providers: string[] }): boolean =>
+    h.why === 'input' &&
+    h.providers.length === 1 &&
+    WWW_KNOWN_NAMERS.get(h.path) === h.providers[0];
+  const wwwNonTargets = wwwHits.filter((h) => h.why !== 'target' && !isKnownNamer(h));
+  const wwwExempt = wwwHits.filter(isKnownNamer);
   ck(
-    `control: an Owns of packages/www/src/** could move no provider (${wwwHits.length} region target(s) named, ${wwwNonTargets.length} other hit(s))`,
+    `control: an Owns of packages/www/src/** could move no provider (${wwwHits.length} region target(s) named, ${wwwExempt.length} named namer exemption(s) [${wwwExempt.map((h) => h.path).join(', ')}], ${wwwNonTargets.length} other hit(s))`,
     wwwNonTargets.length === 0,
     wwwNonTargets.slice(0, 6)
+  );
+  ck(
+    'planted: a www input hit outside the named namer list is NOT exempt',
+    !isKnownNamer({
+      path: 'packages/www/src/lib/other.ts',
+      why: 'input',
+      providers: ['json-inventory'],
+    }) &&
+      !isKnownNamer({
+        path: 'packages/www/src/plugins/translation-keys.mjs',
+        why: 'input',
+        providers: ['json-inventory', 'gates'],
+      }) &&
+      !isKnownNamer({
+        path: 'packages/www/src/plugins/translation-keys.mjs',
+        why: 'machinery',
+        providers: ['json-inventory'],
+      })
   );
   const anyPath: Provider = { ...P, id: 'reads-everything', inputs: { scope: () => true } };
   ck(

@@ -2097,6 +2097,13 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: PYTHONPATH=.ci python3 -m rediacc_ci.quality.cli_contract_coverage
 
+      # A chat message field the scenario replay never learned about is dropped
+      # from a published page with no check failing; the schema's own shape is
+      # read, so a new field turns this red until www decides.
+      - name: Scenario replay covers every chat message field
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npx tsx scripts/gates/check-scenario-replay-coverage.ts --selftest && npx tsx scripts/gates/check-scenario-replay-coverage.ts
+
   # ============================================================================
   # L7 i18n -- alone. Needs full history (translation freshness diffs against
   # origin/main), the account submodule, built packages, AND a ~100s R2 audio
