@@ -1,5 +1,5 @@
 {
-  "version": "6ac14daaa0a7ab6d",
+  "version": "dc1d023591e0d65e",
   "languages": [
     "ar",
     "de",
@@ -1651,6 +1651,10 @@
       "timeout": "write",
       "timeoutMs": 300000,
       "grandGuard": true,
+      "createsGrand": {
+        "namePositional": "artifact-ref",
+        "nameOption": "as"
+      },
       "interactive": false,
       "proxyCapable": true,
       "detachable": true,

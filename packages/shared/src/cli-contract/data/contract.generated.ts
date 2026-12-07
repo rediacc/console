@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '6ac14daaa0a7ab6d';
+export const CLI_CONTRACT_VERSION = 'dc1d023591e0d65e';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "6ac14daaa0a7ab6d",
+  "version": "dc1d023591e0d65e",
   "languages": [
     "ar",
     "de",
@@ -1659,6 +1659,10 @@ export const CLI_CONTRACT: CliContract = {
       "timeout": "write",
       "timeoutMs": 300000,
       "grandGuard": true,
+      "createsGrand": {
+        "namePositional": "artifact-ref",
+        "nameOption": "as"
+      },
       "interactive": false,
       "proxyCapable": true,
       "detachable": true,
