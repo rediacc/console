@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-06T23:42:48.987Z",
+  "generatedAt": "2026-12-07T06:54:27.241Z",
   "legs": [
     {
       "index": 1,
@@ -683,6 +683,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_boxready.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_cap_wait.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_checks_backup_lag.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_checks_git_route.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_ci_category.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_identity.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_judge_fixset_scope.py",
