@@ -577,6 +577,15 @@ def test_a_clause_the_model_left_unjudged_still_owes_code_in_a_live_box():
     assert _kind([_row("live")], omitted=True) == "code"
 
 
+def test_an_unjudged_clause_beside_judged_code_and_ci_owes_code_in_a_live_box():
+    assert _kind([_row("code"), _row("ci")], omitted=True) == "code"
+    assert _kind([_row("code"), _row("live")], omitted=True) == "code"
+
+
+def test_control_the_same_judged_rows_without_an_unjudged_clause_keep_ci():
+    assert _kind([_row("code"), _row("ci")], omitted=False) == "ci"
+
+
 def test_control_a_non_live_box_with_a_code_clause_owes_code():
     assert _kind([_row("code"), _row("live")], live_box=False) == "code"
 

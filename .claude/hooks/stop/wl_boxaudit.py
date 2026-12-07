@@ -1105,7 +1105,7 @@ def _age_text(age):
 
 
 def owed_split(rows, fresh, stale, max_age_min=JUDGE_RUN_MAX_MIN):
-    """`(blocking rows, advisory or None, stale note or "")` for the owed `rows` (`stop_check`'s blocking rows). A row a fresh run covers (its argv names the box, or `--landed`) is stood down in the advisory; every other row keeps blocking, and a stale run is named in the note so the block says why it returned."""
+    """`(blocking rows, advisory or None, stale note or "")` for the owed `rows` (`stop_check`'s blocking rows). A row a fresh run covers (its argv names the box, or carries `--landed` without `--lease <id>`; a `--lease <id> --landed` run covers no box, see `_judge_cover`) is stood down in the advisory; every other row keeps blocking, and a stale run is named in the note so the block says why it returned."""
     covered, blocking = [], []
     for row in rows:
         ok = any(c is None or row[0] in c for _p, _c, c, _a in fresh)
