@@ -8,6 +8,8 @@
  * mode's hold and its grant) are core steps tools.ts implements in their place.
  */
 
+import { turnBudget } from './budget.js';
+import { repeatGuard } from './ledger.js';
 import { mcpIrreversibleGuard } from './mcp-irreversible.js';
 import type { GuardModule } from './pipeline.js';
 import { classHoldSlot } from './slots/class-hold.js';
@@ -15,11 +17,9 @@ import { namedTargetsSlot } from './slots/named-targets.js';
 import { offsiteCopySlot } from './slots/offsite-copy.js';
 import { placeholderSlot } from './slots/placeholder.js';
 import { recoveryPointSlot } from './slots/recovery-point.js';
-import { repeatSlot } from './slots/repeat.js';
 import { resultEnvelopeSlot } from './slots/result-envelope.js';
 import { shellSlot } from './slots/shell.js';
 import { stateDigestSlot } from './slots/state-digest.js';
-import { turnBudgetSlot } from './slots/turn-budget.js';
 import { targetGuard } from './target.js';
 
 /** Design 1's order, after validation and target resolution from the config. */
@@ -68,14 +68,14 @@ export type CoreGuardSlot = (typeof CORE_GUARD_SLOTS)[number];
 export const GUARD_MODULES = Object.freeze({
   target: targetGuard,
   'named-targets': namedTargetsSlot,
-  repeat: repeatSlot,
+  repeat: repeatGuard,
   'mcp-irreversible': mcpIrreversibleGuard,
   'class-hold': classHoldSlot,
   'recovery-point': recoveryPointSlot,
   'offsite-copy': offsiteCopySlot,
   shell: shellSlot,
   placeholder: placeholderSlot,
-  'turn-budget': turnBudgetSlot,
+  'turn-budget': turnBudget,
   'state-digest': stateDigestSlot,
   'result-envelope': resultEnvelopeSlot,
 } satisfies Readonly<Record<Exclude<GuardSlot, CoreGuardSlot>, GuardModule>>);
