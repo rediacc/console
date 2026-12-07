@@ -54,3 +54,22 @@ Each batch box migrates every primitive of PLAN-settings-ui-components.md landed
 - [x] SU7 [writer] The six data bugs of brief Step 7, each reproduced by a failing test or a live read before any fix, a non-reproducing one recorded with its evidence: Security summary skeleton until sessions load; the Members "Name" column mapping; the upsell hidden on paid plans; one unit and one source for repository size (GB vs GiB, coordinated with PLAN-ui-findings-docs-proof's plan-limit table, never edited under its live writer); Usage overview Storage metric and card links; R4's organization section, role-gated, with Account > Preferences keeping only personal settings and org-default fields read-only when the default is ticked. Owns (15): private/account/web/src/pages/Settings.tsx, private/account/web/src/pages/advisories/settings/AgenticSettings.tsx, private/account/web/src/pages/advisories/settings/AdvisorySettingsCard.tsx, private/account/web/src/pages/advisories/settings/TeamChecksCard.tsx, private/account/web/src/pages/advisories/settings/MachineKeyCard.tsx, private/account/web/src/components/settings/OrganizationSettings.tsx, private/account/web/src/components/settings/__tests__/organization-settings.test.tsx, private/account/web/src/components/settings/SettingsTabContent.tsx, private/account/web/src/lib/nav-config.ts, private/account/web/src/lib/__tests__/nav-config.test.ts, private/account/web/src/pages/Team.tsx, private/account/web/src/pages/Subscription.tsx, private/account/web/src/pages/BackupStorage.tsx, private/account/web/src/pages/UsageOverview.tsx, private/account/web/src/pages/__tests__/settings-ui-data-bugs.test.tsx. Each file is taken only after its batch box has landed. Control: each bug's test fails before its fix. Accept: `npx vitest run src/pages/__tests__/settings-ui-data-bugs.test.tsx src/components/settings/__tests__/organization-settings.test.tsx src/lib/__tests__/nav-config.test.ts` rc 0.
   Depends on: SU-MA, SU-MB, SU-MC.
     (ticked) 2026-12-06T04:41:59Z by d778be9d: commit:b4f90f5d3c cd private/account/web && npx vitest run settings-ui-data-bugs.test.tsx organization-settings.test.tsx nav-config.test.ts rc 0
+
+### P5: live proof (moved from PLAN-settings-ui-gates.md)
+
+- [ ] SU-L1m [live] The branch account Worker deployed to the eu bench with `PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`; the SU8d spec and axe run against it at all three viewports with zero failures.
+  Accept: live-proof bench account-smoke
+  Depends on: SU6, SU7, PLAN-settings-ui-gates.md#df968090.
+  (moved from PLAN-settings-ui-gates.md SU-L1 a70c2f77 because the gates plan owns no account surface)
+- [ ] SU-L2m [live] After screenshots of every section and tab at 1280x900 on the eu bench with seeded data, beside SU0's before set in agent/programs/settings-ui/state/screenshots/, and attached to the PR body. Owns (1): agent/programs/settings-ui/state/screenshots/after/**.
+  Accept: live-proof bench account-smoke
+  Depends on: SU-L1m.
+  (moved from PLAN-settings-ui-gates.md SU-L2 5ff7e451 because the gates plan owns no account surface)
+- [ ] SU-L3m [live] PLAN-ui-defect-classes C2's crawl re-run on the eu bench with every role after the migrations, zero findings.
+  Accept: live-proof bench account-smoke
+  Depends on: SU-L1m.
+  (moved from PLAN-settings-ui-gates.md SU-L3 2ce35679 because the gates plan owns no account surface)
+- [ ] LP-benchm [live] The plan's bench live proof: SU-L1m, SU-L2m and SU-L3m recorded as one live-proof row against the eu bench deploy of the branch.
+  Accept: live-proof bench account-smoke
+  Depends on: SU-L1m, SU-L2m, SU-L3m.
+  (moved from PLAN-settings-ui-gates.md LP-bench a5116485 because the gates plan owns no account surface)

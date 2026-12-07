@@ -45,15 +45,19 @@ agent/programs/settings-ui/01-verified-context.md: `no-inline-style-prop.grit` i
 - [ ] SU-L1 [live] The branch account Worker deployed to the eu bench with `PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`; the SU8d spec and axe run against it at all three viewports with zero failures.
   Accept: live-proof bench account-smoke
   Depends on: PLAN-settings-ui-migration.md#SU6, PLAN-settings-ui-migration.md#SU7, SU8e.
+  (corrected) served by PLAN-settings-ui-migration.md SU-L1m; ticked when that box is
 - [ ] SU-L2 [live] After screenshots of every section and tab at 1280x900 on the eu bench with seeded data, beside SU0's before set in agent/programs/settings-ui/state/screenshots/, and attached to the PR body. Owns (1): agent/programs/settings-ui/state/screenshots/after/**.
   Accept: live-proof bench account-smoke
   Depends on: SU-L1.
+  (corrected) served by PLAN-settings-ui-migration.md SU-L2m; ticked when that box is
 - [ ] SU-L3 [live] PLAN-ui-defect-classes C2's crawl re-run on the eu bench with every role after the migrations, zero findings.
   Accept: live-proof bench account-smoke
   Depends on: SU-L1.
+  (corrected) served by PLAN-settings-ui-migration.md SU-L3m; ticked when that box is
 - [ ] LP-bench [live] The plan's bench live proof: SU-L1, SU-L2 and SU-L3 recorded as one live-proof row against the eu bench deploy of the branch.
   Accept: live-proof bench account-smoke
   Depends on: SU-L1, SU-L2, SU-L3.
+  (corrected) served by PLAN-settings-ui-migration.md LP-benchm; ticked when that box is
 
 ## Risks
 
