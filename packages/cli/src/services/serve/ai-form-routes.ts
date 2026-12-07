@@ -44,9 +44,11 @@ import type { AiApprovalCommand } from '@rediacc/shared/cli-contract/wire';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import type { Context, Hono } from 'hono';
 import { z } from 'zod';
-import { APPROVAL_TTL_MS } from '../ai/approvals.js';
+import { APPROVAL_TTL_MS, type ApprovalState } from '../ai/approvals.js';
 import { type AiForms } from '../ai/form-ledger.js';
 import { checkAskForm } from '../ai/form-tool.js';
+import { NO_CONVERSATION_FACTS } from '../ai/guards/pipeline.js';
+import { stateDigest } from '../ai/guards/state.js';
 import { judgeApproval, recordApproval, recordRefusal } from './ai-approval.js';
 import { formSubCallId } from './ai-chat-history-runs.js';
 import { filledCommandOf, scrubSecrets } from './ai-chat-resume.js';
@@ -264,18 +266,63 @@ const notRun = (why: string): PlannedCommand => ({
   settled: { outcome: 'not_run', why },
 });
 
+/**
+ * The state of the target a form command changes as the submit finds it, read by the state guard's
+ * own `held` step (GR25), so the token records it as a chat card's does. A command that changes
+ * nothing, or a read that throws, leaves none.
+ */
+async function targetStateOf(
+  sc: SubmitContext,
+  toolCallId: string,
+  masked: AiApprovalCommand,
+  judged: Extract<Awaited<ReturnType<typeof judgeApproval>>, { entry: unknown }>
+): Promise<ApprovalState | undefined> {
+  let state: ApprovalState | undefined;
+  try {
+    await stateDigest.held?.({
+      toolCallId,
+      command: masked,
+      entry: judged.entry,
+      target: judged.target,
+      // The state guard reads no risk; the judged flags already decided the step-up.
+      risk: 'caution',
+      principal: sc.principal,
+      config: currentRunConfig(sc.config),
+      facts: {
+        ...NO_CONVERSATION_FACTS,
+        approvalState: {
+          held: (_id, held) => {
+            state = held;
+          },
+          approved: () => undefined,
+        },
+      },
+    });
+  } catch {
+    // The token records no state, as a chat card's does when its read throws.
+  }
+  return state;
+}
+
 /** One approved command: its grant (bound to the masked argv, audited) and the handle of each secret. */
 async function approve(
   sc: SubmitContext,
   index: number,
   masked: AiApprovalCommand,
-  judged: { destructive: boolean; grand: boolean },
+  judged: Extract<Awaited<ReturnType<typeof judgeApproval>>, { entry: unknown }>,
   typed: ReadonlyMap<string, string>
 ): Promise<PlannedCommand> {
   const { principal, body } = sc;
   const toolCallId = formSubCallId(body.toolCallId, index);
   const stepUpMethod = (body.stepUpMethod[index] ?? null) as StepUpMethod | null;
-  const approvalToken = sc.ai.approvals.issue(principal, body.conversationId, toolCallId, masked);
+  const state = await targetStateOf(sc, toolCallId, masked, judged);
+  const approvalToken = sc.ai.approvals.issue(
+    principal,
+    body.conversationId,
+    toolCallId,
+    masked,
+    state
+  );
   const answer = {
     conversationId: body.conversationId,
     toolCallId,

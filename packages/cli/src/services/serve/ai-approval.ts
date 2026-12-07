@@ -3,9 +3,11 @@
  */
 
 import { isPreviewRun, isStepUpMethod } from '@rediacc/shared/auth';
+import type { ContractCommand } from '@rediacc/shared/cli-contract';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import {
   type AiDisableableMode,
+  type DecisionTarget,
   disabledAiModes,
   type EffectivePolicy,
   mergePolicies,
@@ -67,7 +69,13 @@ export async function judgeApproval(
   body: ApprovalRequest,
   config: RdcConfig | undefined
 ): Promise<
-  | { grand: boolean; destructive: boolean; repo: string | null }
+  | {
+      grand: boolean;
+      destructive: boolean;
+      repo: string | null;
+      entry: ContractCommand;
+      target: DecisionTarget;
+    }
   | { refusal: Record<string, unknown> }
 > {
   const { pathKey, params, positionals } = body.command;
@@ -86,7 +94,7 @@ export async function judgeApproval(
   const destructive = entry.severity === 'destructive' && !isPreviewRun(entry, params);
   const needsStepUp = body.decision === 'approve' && (grand || destructive);
   if (!needsStepUp || isStepUpMethod(body.stepUpMethod)) {
-    return { grand, destructive, repo: target.repo?.name ?? null };
+    return { grand, destructive, repo: target.repo?.name ?? null, entry, target };
   }
   const why = grand ? `targets the grand repo "${target.repo?.name}"` : 'is destructive';
   return {

@@ -50,6 +50,8 @@ await vi.hoisted(async () => {
 import { AiApprovalLedger } from '../../ai/approvals.js';
 import { AiConversationStore } from '../../ai/autonomy.js';
 import { AiFormLedger } from '../../ai/form-ledger.js';
+import { type GuardCall, NO_CONVERSATION_FACTS } from '../../ai/guards/pipeline.js';
+import { AI_STATE_MOVED, stateDigest } from '../../ai/guards/state.js';
 import { AI_FIELD_NOT_ATTESTED } from '../ai-request-schemas.js';
 import { AI_ROUTES, registerAiRoutes } from '../ai-routes.js';
 import { aiSealedRelayMiddleware, formSecretsOf } from '../ai-sealed-relay.js';
@@ -219,6 +221,60 @@ beforeEach(() => {
   approvals = new AiApprovalLedger();
   forms = new AiFormLedger();
   audited = [];
+});
+
+describe('the target state a form approval records (GR25)', () => {
+  const down = { pathKey: 'repo down', params: {}, positionals: { ref: 'shop:trial' } };
+
+  /** The stop `check` of the state guard gives the approved run of the form command, over `config`. */
+  function checkedOver(config: RdcConfig) {
+    const entry = getCommand('repo down');
+    if (!entry) throw new Error('repo down is not in the contract');
+    const call: GuardCall = {
+      toolCallId: 'call-1/0',
+      command: down,
+      entry,
+      target: { repo: { name: 'shop:trial', state: 'fork' } },
+      risk: 'destructive',
+      principal: PRINCIPAL,
+      config,
+      facts: {
+        ...NO_CONVERSATION_FACTS,
+        approvalState: {
+          held: () => undefined,
+          approved: (command) => approvals.approvedState(PRINCIPAL, 'conv-1', command),
+        },
+      },
+    };
+    expect(approvals.takeGrant(PRINCIPAL, 'conv-1', down)).toBe(true);
+    return stateDigest.check?.(call);
+  }
+
+  async function approveDown() {
+    const answer = await post(app(), {
+      ...asked({
+        title: 'Stop the trial',
+        commands: [{ pathKey: 'repo down', values: { ref: 'shop:trial' } }],
+      }),
+      commands: [{ pathKey: 'repo down', params: {}, positionals: { ref: 'shop:trial' } }],
+      stepUpMethod: ['passkey'],
+    });
+    expect(states(answer.body)).toEqual(['approved']);
+  }
+
+  it('refuses the approved run when the target moved between the submit and the run', async () => {
+    await approveDown();
+    const moved = fleetConfig();
+    const trial = moved.resources?.repositories?.shop?.tags?.trial;
+    if (!trial) throw new Error('fixture has no trial tag');
+    trial.repositoryGuid = OTHER_FORK_GUID;
+    expect(await checkedOver(moved)).toMatchObject({ verdict: 'held', code: AI_STATE_MOVED });
+  });
+
+  it('control: the same approved run over the unmoved target is not stopped', async () => {
+    await approveDown();
+    expect(await checkedOver(fleetConfig())).toBeNull();
+  });
 });
 
 describe('POST /v1/ai/form', () => {
