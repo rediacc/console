@@ -198,7 +198,7 @@ def _py_targets(node):
         if receiver is None or module in ("io", "codecs", "builtins"):
             return [*node.args[:1], *named] if _py_mode_writes(node, 1) else []
         if module == "os":
-            return [*node.args[:1], *named]
+            return [] if _py_os_flags_read(node) else [*node.args[:1], *named]
         # `X.open(path, mode)` (gzip, bz2, lzma, tarfile, ...) writes its first argument; a Path's `.open(mode)` writes its receiver (review 2ee20b8c.1). A first argument that is a literal no mode spells, or a literal string second argument, marks the module form; otherwise both readings count.
         first = node.args[0] if node.args else None
         if (isinstance(first, ast.Constant) and not _py_mode_text(str(first.value))) or (
@@ -219,6 +219,26 @@ def _py_targets(node):
         # A module bound under another name (`import shutil as sh; sh.move(...)`).
         return [*node.args[:2], *named]
     return []
+
+
+_PY_OS_READ_FLAGS = frozenset(
+    ("O_RDONLY", "O_CLOEXEC", "O_NOFOLLOW", "O_NONBLOCK", "O_DIRECTORY", "O_NOATIME", "O_BINARY")
+)
+
+
+def _py_os_flags_read(node):
+    """Are the flags of the `os.open` call `node` read-only: only `|` of the read flags above or 0 (review 2ee20b8c.4)? Missing or unreadable flags count as writing."""
+    flags = next((k.value for k in node.keywords if k.arg == "flags"), None)
+    flags = flags if flags is not None or len(node.args) < 2 else node.args[1]
+    stack = [flags] if flags is not None else []
+    for leaf in stack:
+        if isinstance(leaf, ast.BinOp) and isinstance(leaf.op, ast.BitOr):
+            stack += [leaf.left, leaf.right]
+        elif getattr(leaf, "attr", getattr(leaf, "id", None)) not in _PY_OS_READ_FLAGS and not (
+            isinstance(leaf, ast.Constant) and leaf.value == 0 and type(leaf.value) is int
+        ):
+            return False
+    return bool(stack)
 
 
 def _py_targets_name(node):

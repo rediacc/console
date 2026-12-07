@@ -129,6 +129,27 @@ WORLD_CASES = [
         "python3 - <<'EOF'\nimport gzip\np = 'agent/' + 'worklist/d778be9d.jsonl'\ngzip.open(p, 'rt').read()\nEOF",
         False,
     ),
+    # An os.open is judged by its flags: read-only flags admit, any writing flag refuses (review 2ee20b8c.4).
+    (
+        "os.open reads a store",
+        "python3 -c \"import os; os.close(os.open('agent/reggate/main.jsonl', os.O_RDONLY | os.O_CLOEXEC))\"",
+        False,
+    ),
+    (
+        "os.open appends to a store",
+        "python3 -c \"import os; os.open('agent/reggate/main.jsonl', os.O_WRONLY | os.O_APPEND)\"",
+        True,
+    ),
+    (
+        "os.open opens a store read-write",
+        "python3 -c \"import os; os.open('agent/worklist/d778be9d.jsonl', flags=os.O_RDWR)\"",
+        True,
+    ),
+    (
+        "os.open with flags it cannot read",
+        "python3 -c \"import os; f = 1; os.open('agent/reggate/main.jsonl', f)\"",
+        True,
+    ),
     (
         "gzip writes beside the stores",
         "python3 -c \"import gzip; gzip.open('/tmp/x.gz', 'a')\"",
