@@ -79,6 +79,9 @@ IDLE_CLASS_TEXT = _CLASS_DEF
 DYNAMIC = "scripts/dynamic.py"
 DYNAMIC_TEXT = _LATENT_DEF + 'globals()["regen"]()\n'
 SEALED = "scripts/sealed.py"
+# Review 17bb5b3a.1: an imported module tracked and unchanged from HEAD is reviewed code and is not read; the same module edited past HEAD is.
+TRACKED_EAGER = "scripts/tracked_eager.py"
+EDITED_EAGER = "scripts/edited_eager.py"
 
 
 def _checkout():
@@ -99,6 +102,8 @@ def _checkout():
         (HAND, HAND_TEXT),
         (READER, READER_TEXT),
         (WRITER, WRITER_TEXT),
+        (TRACKED_EAGER, EAGER_TEXT),
+        (EDITED_EAGER, EAGER_TEXT),
     ):
         (CHECKOUT / rel).parent.mkdir(parents=True, exist_ok=True)
         (CHECKOUT / rel).write_text(text, encoding="utf-8")
@@ -122,6 +127,8 @@ def _checkout():
             IMPORTER,
             TRACKED_SIBLING,
             IMPORTER_OK,
+            TRACKED_EAGER,
+            EDITED_EAGER,
         ],
         [*git, "-C", str(CHECKOUT), "commit", "-q", "--no-verify", "-m", "seed"],
     ):
@@ -145,6 +152,7 @@ def _checkout():
         (IDLE_CLASS, IDLE_CLASS_TEXT),
         (DYNAMIC, DYNAMIC_TEXT),
         (SEALED, EAGER_TEXT),
+        (EDITED_EAGER, EAGER_TEXT + "# edited past HEAD\n"),
     ):
         (CHECKOUT / rel).parent.mkdir(parents=True, exist_ok=True)
         (CHECKOUT / rel).write_text(text, encoding="utf-8")
@@ -323,6 +331,16 @@ SCRIPTS = [
     (
         "an import of a module the reading cannot open",
         here("chmod 644 %s && python3 -c 'import scripts.sealed'" % SEALED),
+        True,
+    ),
+    (
+        "an import of a tracked module unchanged from HEAD",
+        here("python3 -c 'import scripts.tracked_eager'"),
+        False,
+    ),
+    (
+        "an import of that module edited past HEAD (control)",
+        here("python3 -c 'import scripts.edited_eager'"),
         True,
     ),
     (
