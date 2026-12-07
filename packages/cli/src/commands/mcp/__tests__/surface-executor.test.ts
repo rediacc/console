@@ -220,6 +220,13 @@ const MACHINE_NAME_COMMANDS: ReadonlySet<string> = new Set([
   'machine remove',
 ]);
 
+/** Destructive commands: the mcp-irreversible guard refuses them on the hosted route, whose targets here are no fork (8abd8948d3). */
+const IRREVERSIBLE_REFUSED: ReadonlySet<string> = new Set([
+  'machine prune',
+  'machine remove',
+  'provider remove',
+]);
+
 /** Dummy values for the input fields a tool requires. */
 function minimalArgs(entry: McpToolEntry): Record<string, unknown> {
   const schema = entry.inputSchema as {
@@ -263,6 +270,17 @@ describe('the executor and in-memory tools of the surface table run on the execu
       const answer = await callTool(world, entry.name, minimalArgs(entry));
       const code = answer.result?.structuredContent?.code;
       expect(answer.result, path).toBeDefined();
+      if (IRREVERSIBLE_REFUSED.has(path)) {
+        // 8abd8948d3: a destructive call on a target that is not a fork is refused before dispatch on the hosted route.
+        expect(code, path).toBe('POLICY_DENIED');
+        expect(answer.result?.isError, path).toBe(true);
+        expect(
+          String(answer.result?.structuredContent?.message ?? ''),
+          path
+        ).toContain('cannot be undone');
+        expect(dispatchStub.reached, path).toEqual([]);
+        continue;
+      }
       expect(code, `${path}: ${answer.result?.structuredContent?.message ?? ''}`).toBeUndefined();
       expect(answer.result?.isError, `${path}: ${JSON.stringify(answer.result)}`).toBe(false);
       expect(dispatchStub.reached, path).toEqual([path]);
