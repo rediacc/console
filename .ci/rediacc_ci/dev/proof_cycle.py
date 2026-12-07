@@ -13,7 +13,7 @@ THE STEPS, one `step <name> rc=<n> [detail]` stdout line each. The work runs as 
      - `vm`, when `vm` is a target or the preflight added it: the receipt-first backup drills when no backup receipt admits the snapshot tree (`drills`), the kept clone of the PROOF TREE seated at the snapshot (`prepareClone` of scripts/ci-runner/quick-clone.ts, no gate lane), then one pinned `vm_check --commit <snapshot> --changed` in the proof tree. A phase set still unadmitted after a green vm prints a red `ladder` line (the phases, the refusal, the waiting boxes and the full `vm_check --commit` command).
      - `bench` then `live:bench`: `deploy_bench` (for a `bench-cache` check) and `deploy_proxy --target bench` (for a `bench-proxy-cache` check) from the proof tree when a collected bench box needs one, then the bench boxes. A red deploy reds the bench boxes only.
      - `live:<target>`, one lane per other live target of `--targets`: the target's boxes recorded one by one with `live_proof record --write --ledger-root <main checkout>` from the proof tree.
-     In every target lane a box with no ladder phase starts at once; a ladder-charged box starts once the vm lane is green, and a red vm reds the ladder-charged boxes only (with no `vm` target they start at once and the recorder judges the ladder itself). A red box does not stop its target's other boxes, and a red lane stops no other lane.
+     In every target lane a box with no ladder phase starts at once; a ladder-charged box starts once the vm lane is green, and a red vm reds only the ladder-charged boxes whose `Needs:` waits on the VM (`verified-vmcheck`, or a need unknown or malformed): a ladder-charged `none` or `bench-deploy` box still runs and the recorder judges its ladder itself (consultant ruling 2026-12-07; with no `vm` target every box starts at once). A red box does not stop its target's other boxes, and a red lane stops no other lane.
 
 The cycle holds the `proof-tree` lock (`worktree_proof.proof_lock`) from before the freeze to its last line, so no other make, move or cycle moves the tree under a running lane; a lock another process holds refuses the cycle before any step.
 
@@ -61,6 +61,8 @@ VM = "vm"
 BENCH = "bench"
 # The deploy a bench check's record comes from (`Check.deploy` of the live registry), and the module that writes it.
 BENCH_DEPLOYS = {"bench-cache": "deploy_bench", "bench-proxy-cache": "deploy_proxy"}
+# The `Needs:` values that do not wait on a VERIFIED vm:check: a ladder-charged box carrying one still runs when the vm lane is red (`bench-deploy` boxes of bench run only after the bench deploy is green, as every bench box does).
+VM_FREE_NEEDS = frozenset({"none", "bench-deploy"})
 PLANS_GLOB = "agent/plans/PLAN-*.md"
 LOG_REL = pathlib.PurePath(".ci", "cache", "proof-cycle")
 TICKED_FILES = ("agent/ledgers/live-proof.jsonl", ".ci/config/plan-boxes.json")
@@ -118,7 +120,8 @@ then three kinds of lane at once:
                  --ledger-root <main checkout>; one `red live:<target> <n> box(es):
                  <reason> [<sigs>]` line per reason
 A box with no ladder phase starts at once; a ladder-charged box waits for a green
-vm, and a red vm reds only those. A red freeze or prepare stops the cycle; a red
+vm; a red vm skips only those whose Needs: waits on it (verified-vmcheck),
+and a ladder-charged `none` or `bench-deploy` box still runs. A red freeze or prepare stops the cycle; a red
 lane stops no other lane. Then one ready `worklist.py --plan-tick` line per
 VERIFIED row and the one combined commit line. Nothing is committed.
 
@@ -173,6 +176,8 @@ class LiveBox:
     deploy: str = ""
     # The VM phases a green vm lane must admit before the box is recorded; empty starts it at once.
     phases: frozenset[str] = frozenset()
+    # The box's `Needs:` value as the survey reads it (`wl_boxready.box_need`); "" when unknown or malformed.
+    need: str = ""
 
 
 @dataclasses.dataclass
@@ -247,8 +252,9 @@ def collect_boxes(tree, targets):
             if check is not None:
                 admitted = LT.row_surfaces(check.surfaces, check, accept.target)
                 phases = LT.ladder_phases(admitted, check)
+            need = ready.box_need(deps.box_block(text, box.line))
             found.append(
-                LiveBox(rel, box.sig, accept.target, accept.check, machine, deploy, phases)
+                LiveBox(rel, box.sig, accept.target, accept.check, machine, deploy, phases, need)
             )
     return found
 
@@ -538,6 +544,13 @@ def _checked(ctx):
         raise worktree_proof.ProofStaleError(why)
 
 
+def vm_red_split(charged):
+    """`(run, skipped)` of the ladder-charged boxes once the vm lane is red (consultant ruling 2026-12-07, worklist #e2b7df2d): a box whose `Needs:` does not name the VM (VM_FREE_NEEDS) still runs and the recorder judges its ladder itself; a `verified-vmcheck` box, and one whose need is unknown, is skipped."""
+    run = [b for b in charged if b.need in VM_FREE_NEEDS]
+    skipped = [b for b in charged if b.need not in VM_FREE_NEEDS]
+    return run, skipped
+
+
 def run_target(target, boxes, ctx, gate=None):
     """Every box of one target, in order, the ladder-charged ones after the vm lane is green (`gate`, default green); a red box does not stop the next. The bound and the pin are re-checked first, and the pin again before every box: once the snapshot moved, no further box of the target runs."""
     try:
@@ -564,10 +577,10 @@ def run_target(target, boxes, ctx, gate=None):
     blocked = []
     charged = [b for b in mine if b.phases]
     if charged and gate is not None and not gate.wait():
-        blocked = [b.sig for b in charged]
-    else:
-        for box in charged:
-            record(box)
+        charged, skipped = vm_red_split(charged)
+        blocked = [b.sig for b in skipped]
+    for box in charged:
+        record(box)
     detail = "%d box(es), %d red" % (len(mine), len(red) + len(blocked) + len(unrun))
     if blocked:
         detail += "; vm red, not run: %s" % " ".join(blocked)

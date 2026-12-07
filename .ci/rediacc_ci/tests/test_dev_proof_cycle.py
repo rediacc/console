@@ -5,6 +5,7 @@ A throwaway console on a development branch stands in for the main checkout; the
 
 from __future__ import annotations
 
+import dataclasses
 import os
 import pathlib
 import signal
@@ -308,6 +309,103 @@ def test_a_red_vm_reds_only_the_ladder_charged_boxes(repo):
     assert ("record", "hostinger", "bbbb0001") in fake.calls
     assert ("record", "hostinger", "bbbb0002") not in fake.calls
     assert ("record", "bench", "aaaa0001") in fake.calls
+
+
+# THE NEEDS SPLIT (consultant ruling 2026-12-07, worklist #e2b7df2d): a red vm skips only the ladder-charged boxes whose `Needs:` waits on the VM; a `none` box still runs. On 2026-12-07 one red vm leg skipped 99 of 100 bench and 25 of 25 hostinger boxes.
+VM_NEED_BOX = proof_cycle.LiveBox(
+    PLAN_B,
+    "bbbb0003",
+    "hostinger",
+    "renet-ladder",
+    "eu-remote",
+    "renet-hash",
+    need="verified-vmcheck",
+)
+FREE_BOX = proof_cycle.LiveBox(
+    PLAN_B, "bbbb0004", "hostinger", "renet-ladder", "eu-remote", "renet-hash", need="none"
+)
+DEPLOY_NEED_BOX = proof_cycle.LiveBox(
+    PLAN_A, "aaaa0004", "bench", "account-smoke", None, "bench-cache", need="bench-deploy"
+)
+SPLIT_BOXES = (HOST_BOX, VM_NEED_BOX, FREE_BOX, DEPLOY_NEED_BOX)
+SPLIT_PHASES = {"bbbb0003": RENET, "bbbb0004": RENET, "aaaa0004": frozenset({"account"})}
+
+
+def vm_red_case(repo, **rcs):
+    """`(vm box skipped with no receipt, none box ran, bench-deploy box ran, out, fake)` of a cycle whose vm leg is red."""
+    fake = Fake(
+        repo.parent / "console-proof", boxes=SPLIT_BOXES, rcs={"vm": 1, **rcs}, phases=SPLIT_PHASES
+    )
+    _rc, out = cycle(repo, fake)
+    vm_skipped = ("record", "hostinger", "bbbb0003") not in fake.calls and not any(
+        r.get("box") == "bbbb0003" for r in fake.ledger
+    )
+    free_ran = ("record", "hostinger", "bbbb0004") in fake.calls
+    deploy_ran = ("record", "bench", "aaaa0004") in fake.calls
+    return vm_skipped, free_ran, deploy_ran, out, fake
+
+
+def test_a_red_vm_skips_only_the_boxes_that_need_a_verified_vmcheck(repo):
+    vm_skipped, free_ran, deploy_ran, out, fake = vm_red_case(repo)
+    assert vm_skipped
+    assert free_ran
+    assert deploy_ran
+    assert ("record", "hostinger", "bbbb0001") in fake.calls
+    line = line_of(out, "live:hostinger")
+    assert line.split()[2] == "rc=1"
+    assert "vm red, not run: bbbb0003" in line
+    assert "bbbb0004" not in line
+    assert step_of(out, "live:bench") == ["live:bench", "rc=0"]
+
+
+def test_a_bench_deploy_box_waits_for_the_bench_deploy_on_a_red_vm(repo):
+    _vm_skipped, free_ran, deploy_ran, out, _fake = vm_red_case(repo, deploy_bench=1)
+    assert free_ran
+    assert not deploy_ran
+    assert "bench deploy red" in line_of(out, "live:bench")
+
+
+def test_control_the_old_rule_skips_the_none_box(repo, monkeypatch):
+    monkeypatch.setattr(proof_cycle, "vm_red_split", lambda charged: ([], list(charged)))
+    vm_skipped, free_ran, _deploy_ran, _out, _fake = vm_red_case(repo)
+    assert vm_skipped
+    assert not free_ran
+
+
+def test_control_without_the_split_the_vm_box_is_recorded(repo, monkeypatch):
+    monkeypatch.setattr(proof_cycle, "vm_red_split", lambda charged: (list(charged), []))
+    vm_skipped, _free_ran, _deploy_ran, _out, _fake = vm_red_case(repo)
+    assert not vm_skipped
+
+
+def test_with_vm_green_the_selection_ignores_the_need(repo):
+    """With a green vm every box is recorded, as before the split: the calls equal those of the same boxes with no need read."""
+
+    def records(boxes):
+        fake = Fake(repo.parent / "console-proof", boxes=boxes, phases=SPLIT_PHASES)
+        rc, out = cycle(repo, fake)
+        return rc, sorted(c for c in fake.calls if c[0] == "record"), steps(out)
+
+    stripped = tuple(dataclasses.replace(b, need="") for b in SPLIT_BOXES)
+    got, before = records(SPLIT_BOXES), records(stripped)
+    assert got == before
+    assert got[0] == 0
+    assert len(got[1]) == len(SPLIT_BOXES)
+
+
+def test_an_unknown_need_is_skipped_on_a_red_vm():
+    """A box whose need was not read (""), or a malformed one, keeps today's rule: skipped on a red vm."""
+    run, skipped = proof_cycle.vm_red_split(
+        [
+            LADDER_BOX,
+            VM_NEED_BOX,
+            FREE_BOX,
+            DEPLOY_NEED_BOX,
+            proof_cycle.LiveBox(PLAN_B, "bbbb0005", "hostinger", "c", need="pushed-head"),
+        ]
+    )
+    assert [b.sig for b in run] == ["bbbb0004", "aaaa0004"]
+    assert [b.sig for b in skipped] == ["bbbb0002", "bbbb0003", "bbbb0005"]
 
 
 def test_a_red_bench_deploy_reds_only_the_bench_boxes(repo, fake):
@@ -1151,6 +1249,20 @@ def test_collect_boxes_reads_the_open_live_boxes(tmp_path):
     assert all(len(b.sig) == 8 for b in found)
     narrowed = proof_cycle.collect_boxes(tmp_path, ["hostinger"])
     assert [b.target for b in narrowed] == ["hostinger", "hostinger"]
+
+
+def test_collect_boxes_reads_each_boxs_need(tmp_path):
+    plans = tmp_path / "agent" / "plans"
+    plans.mkdir(parents=True)
+    text = PLAN_TEXT.replace(
+        "machine=eu-remote\n", "machine=eu-remote\n    Needs: verified-vmcheck\n", 1
+    )
+    (plans / "PLAN-fixture.md").write_text(text, encoding="utf-8")
+    found = proof_cycle.collect_boxes(tmp_path, ["bench", "hostinger"])
+    assert [(b.target, b.need) for b in found] == [
+        ("bench", "none"),
+        ("hostinger", "verified-vmcheck"),
+    ]
 
 
 # --------------------------------------------------------------------------- the verb
