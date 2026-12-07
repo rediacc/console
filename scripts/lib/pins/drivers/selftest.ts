@@ -941,7 +941,10 @@ async function dockerCases(
     ],
     next: null,
   });
-  const ui = await dockerDriver(() => deps({ json: ubHub }, UBUNTU_NOW).deps, mutant).inspect(ub, cu);
+  const ui = await dockerDriver(() => deps({ json: ubHub }, UBUNTU_NOW).deps, mutant).inspect(
+    ub,
+    cu
+  );
   const up = await dockerDriver(() => deps({ json: ubHub }, UBUNTU_NOW).deps, mutant).plan(
     ub,
     ui.releases.find((r) => r.version === 'ubuntu:26.04') as (typeof ui.releases)[number],
@@ -1001,15 +1004,18 @@ async function dockerCases(
   // CONTROL, the other direction: a line that genuinely began last week reads last week.
   const fresh = await dockerDriver(
     () =>
-      deps({
-        json: () => ({
-          results: [
-            { name: '27.04', id: 2000, last_updated: iso(NOW - 6 * DAY) },
-            { name: 'resolute-20260106', id: 1049, last_updated: iso(NOW - 268 * DAY) },
-          ],
-          next: null,
-        }),
-      }, UBUNTU_NOW).deps,
+      deps(
+        {
+          json: () => ({
+            results: [
+              { name: '27.04', id: 2000, last_updated: iso(NOW - 6 * DAY) },
+              { name: 'resolute-20260106', id: 1049, last_updated: iso(NOW - 268 * DAY) },
+            ],
+            next: null,
+          }),
+        },
+        UBUNTU_NOW
+      ).deps,
     mutant
   ).inspect(ub, cu);
   out.push({
@@ -1018,6 +1024,30 @@ async function dockerCases(
       (fresh.releases[0] as { lineFirstMs?: number | null } | undefined)?.lineFirstMs ===
       NOW - 6 * DAY,
     detail: JSON.stringify(fresh.releases),
+  });
+
+  // CONTROL, a development image is no release (isUnreleasedDistroTag): under the fixed NOW clock a 26.10 and a 27.04 tag yield no release, and the same listing under UBUNTU_NOW yields both.
+  const futureHub = () => ({
+    results: [
+      { name: '26.10', id: 3000, last_updated: iso(NOW - 3 * DAY) },
+      { name: '27.04', id: 3001, last_updated: iso(NOW - 2 * DAY) },
+    ],
+    next: null,
+  });
+  const early = await dockerDriver(() => deps({ json: futureHub }).deps, mutant).inspect(ub, cu);
+  const late = await dockerDriver(() => deps({ json: futureHub }, UBUNTU_NOW).deps, mutant).inspect(
+    ub,
+    cu
+  );
+  const lateVersions = late.releases.map((r) => r.version).sort();
+  out.push({
+    name: 'docker: CONTROL a future ubuntu tag (26.10, 27.04) is no release under the fixed clock and is one past its release month',
+    ok:
+      early.releases.length === 0 &&
+      lateVersions.length === 2 &&
+      lateVersions[0] === 'ubuntu:26.10' &&
+      lateVersions[1] === 'ubuntu:27.04',
+    detail: JSON.stringify({ early: early.releases, late: late.releases }),
   });
 
   // THE DIGEST MOVES WITH THE TAG (#d4b2a051): a FROM pinned by tag AND index digest gets both rewritten.
