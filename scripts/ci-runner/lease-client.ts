@@ -51,8 +51,27 @@ export interface RunnerLease extends PoolLease {
   readonly note: string;
   /** The broker's token total at the handshake, which is the run's core budget C (run.ts coreBudget). Absent when nothing is leased. */
   readonly total?: number;
+  /** Why a broker lease failed mid-run; absent while it holds and for a lease that never was a broker. */
+  readonly degradedReason?: string;
   /** Release everything and end the broker. Idempotent. */
   close(): void;
+}
+
+/** What a run records of its lease, in the run-start event and the receipt: the kind, the header note, and the mid-run failure (null while none). A run with no lease at all says so rather than leaving the field out. */
+export interface LeaseRecord {
+  kind: RunnerLease['kind'] | 'none';
+  note: string;
+  degraded: string | null;
+}
+
+export function leaseRecord(lease: RunnerLease | undefined): LeaseRecord {
+  if (lease === undefined)
+    return {
+      kind: 'none',
+      note: 'core lease: NONE, this run does not use the core scheduler (no lease opened)',
+      degraded: null,
+    };
+  return { kind: lease.kind, note: lease.note, degraded: lease.degradedReason ?? null };
 }
 
 const UNBOUNDED: LeaseView = {
@@ -180,6 +199,8 @@ interface OpenLeaseOptions {
   command?: readonly string[];
   /** Where a mid-run degradation is reported. */
   warn?: (text: string) => void;
+  /** Called once, with the reason, when a broker lease fails mid-run (the event stream's `lease-degraded`). */
+  onDegrade?: (why: string) => void;
   handshakeMs?: number;
   requestMs?: number;
 }
@@ -244,6 +265,7 @@ export async function openLease(opts: OpenLeaseOptions): Promise<RunnerLease> {
     degraded = why;
     tokens.length = 0;
     link.close();
+    opts.onDegrade?.(why);
     opts.warn?.(
       `ci-runner: WARNING: the core lease failed mid-run (${why}); the rest of this run assumes the whole machine, and its tokens are released\n`
     );
@@ -255,6 +277,9 @@ export async function openLease(opts: OpenLeaseOptions): Promise<RunnerLease> {
     openedAt,
     get held(): boolean {
       return degraded === undefined;
+    },
+    get degradedReason(): string | undefined {
+      return degraded === undefined || degraded === 'closed' ? undefined : degraded;
     },
     available: async (inUse: number): Promise<LeaseView> => {
       if (degraded !== undefined) return UNBOUNDED;

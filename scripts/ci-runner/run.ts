@@ -116,7 +116,14 @@ import {
   stepDurationsMs,
 } from './lanes';
 import { learnedSelftest } from './learned-selftest';
-import { grantFromEnv, leaseClientSelftest, openLease, type RunnerLease } from './lease-client';
+import {
+  grantFromEnv,
+  leaseClientSelftest,
+  leaseRecord,
+  type LeaseRecord,
+  openLease,
+  type RunnerLease,
+} from './lease-client';
 import { publicKeyLines, seedPublicKeys, seedReceipt, seedTypecheckCache } from './lease-seed';
 import {
   cappedChanged,
@@ -6121,6 +6128,8 @@ interface Receipt {
   judgedRoot: string;
   /** Where the run's CPU went (report.ts Utilisation). Diagnostic; the push guard does not read it. */
   utilisation: Utilisation | null;
+  /** The core lease this run drew from (lease-client.ts leaseRecord): kind, the header note, and the mid-run failure or null. Diagnostic; the push guard does not read it. Absent on a receipt written before 2026-12-07. */
+  lease?: LeaseRecord;
   /**
    * Slow gates the change set touched that this lane DROPPED (a tree writer, over budget, or unpriced), each with the command that runs it. Always written, `[]` when nothing dropped. The push guard refuses while any of them has no passing `droppedVerified` entry at this tree, and refuses a receipt with no such field at all.
    */
@@ -7230,6 +7239,7 @@ async function runGraph(
   util?: Utilisation;
   startedAt: number;
   ranking?: RankingDecision;
+  lease: LeaseRecord;
 }> {
   // A runner nested inside a gate sizes itself from the grant it was launched with, never from the whole machine.
   const jobs = opts.jobs ?? grantFromEnv() ?? Math.max(1, os.availableParallelism() - 2);
@@ -7257,7 +7267,20 @@ async function runGraph(
   const sched: Sched = opts.sched ?? DEFAULT_SCHED;
   // Under `cores`, --jobs names C, the core budget, rather than a slot count.
   const lease: RunnerLease | undefined =
-    sched === 'cores' ? await openLease({ root: REPO_ROOT, warn: humanOut }) : undefined;
+    sched === 'cores'
+      ? await openLease({
+          root: REPO_ROOT,
+          warn: humanOut,
+          // A mid-run degrade lands in the events stream beside the run-start that named the lease.
+          onDegrade: (why) =>
+            ctx?.events.emit({
+              ev: 'lease-degraded',
+              run: ctx.runId,
+              at: new Date().toISOString(),
+              why,
+            }),
+        })
+      : undefined;
   const budget = sched === 'cores' ? coreBudget(opts.jobs, lease?.total) : undefined;
 
   const reporter = createReporter({
@@ -7331,6 +7354,7 @@ async function runGraph(
       pid: process.pid,
       gates: graph.length,
       sched,
+      lease: leaseRecord(lease),
       ranking: ranking.on
         ? {
             on: true,
@@ -7523,7 +7547,15 @@ async function runGraph(
       humanOut(
         `ci-runner: core release: ${r.id} ${r.released.from} -> ${r.released.to} core(s) at ${Math.round((r.released.at - started) / 1000)} s (its workers went idle; ${r.released.from - r.released.to} core(s) back to the pool)\n`
       );
-  return { results, exitCode, wallMs: meta.wallMs, util, startedAt: started, ranking };
+  return {
+    results,
+    exitCode,
+    wallMs: meta.wallMs,
+    util,
+    startedAt: started,
+    ranking,
+    lease: leaseRecord(lease),
+  };
 }
 
 /** One gate's `key` and `key_kind` for its ledger row. */
@@ -8858,7 +8890,7 @@ async function main(): Promise<number> {
     events.emit({ ev: 'run-end', run: runId, exit: null, receipt: 'none', why: 'signal' });
   });
 
-  const { results, exitCode, wallMs, util, startedAt, ranking } =
+  const { results, exitCode, wallMs, util, startedAt, ranking, lease } =
     graph.length === 0
       ? {
           results: [] as GateResult[],
@@ -8867,6 +8899,7 @@ async function main(): Promise<number> {
           util: undefined,
           startedAt: Date.now(),
           ranking: undefined,
+          lease: leaseRecord(undefined),
         }
       : await runGraph(graph, opts, selection.description, humanOut, ctx);
 
@@ -8982,6 +9015,7 @@ async function main(): Promise<number> {
         finishedAt: new Date().toISOString(),
         judgedRoot: REPO_ROOT,
         utilisation: util ?? null,
+        lease,
         droppedTouched: selection.droppedTouched ?? [],
         droppedVerified: {},
         pushBase: selection.pushBase ?? null,
