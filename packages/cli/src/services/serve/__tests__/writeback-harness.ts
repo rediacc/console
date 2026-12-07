@@ -577,6 +577,22 @@ export interface ContainerExecutor {
 }
 
 /**
+ * Seal and send one request with the client's other requests held back until the executor has
+ * answered its headers, as the console's sealed session does (`proxy-sealed-session.ts`): the
+ * executor opens requests strictly in counter order, so a request sealed second but delivered
+ * first is refused as a gap.
+ */
+const sendQueues = new WeakMap<ExecChannelClient, Promise<unknown>>();
+export function sendInOrder<T>(client: ExecChannelClient, work: () => Promise<T>): Promise<T> {
+  const run = (sendQueues.get(client) ?? Promise.resolve()).then(work);
+  sendQueues.set(
+    client,
+    run.catch(() => undefined)
+  );
+  return run;
+}
+
+/**
  * POST one command to `baseUrl` as a sealed frame on `sessionId`'s channel, the way the console
  * does, and answer the opened response: the executor's status and its plain body. A refusal ahead
  * of the channel (an unknown session, a malformed frame) is answered as it came, in clear JSON.
@@ -601,26 +617,30 @@ export async function postSealed(call: {
   const body = { ...call.body, requestId: call.body.requestId ?? randomUUID() };
   const entry = getCommand(body.pathKey);
   if (!entry) throw new Error(`${body.pathKey} is not in the contract`);
-  const frame = await sealRequest(client, {
-    method: 'POST',
-    path: PROXY_ROUTES.command,
-    contentType: 'application/json',
-    body: toBase64(
-      new TextEncoder().encode(JSON.stringify({ contractVersion: CLI_CONTRACT_VERSION, ...body }))
-    ),
-    ...(slice ? { slice } : {}),
-    ...(call.keys ? { keys: call.keys } : {}),
-  });
-  const response = await fetch(`${call.baseUrl}${PROXY_ROUTES.command}`, {
-    method: 'POST',
-    headers: {
-      authorization: `Bearer ${call.bearer ?? OWNER_TOKEN}`,
-      'content-type': SEALED_REQUEST_CONTENT_TYPE,
-      'x-config-session': call.sessionId,
-      [RUN_DESCRIPTOR_HEADER]: encodeRunDescriptor(await describeRun(entry, body)),
-    },
-    body: JSON.stringify(frame),
-    ...(call.signal ? { signal: call.signal } : {}),
+  const descriptor = encodeRunDescriptor(await describeRun(entry, body));
+  const { frame, response } = await sendInOrder(client, async () => {
+    const sealed = await sealRequest(client, {
+      method: 'POST',
+      path: PROXY_ROUTES.command,
+      contentType: 'application/json',
+      body: toBase64(
+        new TextEncoder().encode(JSON.stringify({ contractVersion: CLI_CONTRACT_VERSION, ...body }))
+      ),
+      ...(slice ? { slice } : {}),
+      ...(call.keys ? { keys: call.keys } : {}),
+    });
+    const answered = await fetch(`${call.baseUrl}${PROXY_ROUTES.command}`, {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${call.bearer ?? OWNER_TOKEN}`,
+        'content-type': SEALED_REQUEST_CONTENT_TYPE,
+        'x-config-session': call.sessionId,
+        [RUN_DESCRIPTOR_HEADER]: descriptor,
+      },
+      body: JSON.stringify(sealed),
+      ...(call.signal ? { signal: call.signal } : {}),
+    });
+    return { frame: sealed, response: answered };
   });
   if (!response.body || response.headers.get('content-type')?.includes('application/json')) {
     return response;
@@ -717,20 +737,22 @@ async function postIntentAck(
   call: { baseUrl: string; client: ExecChannelClient; sessionId: string; bearer?: string },
   ack: { flushId: string; ok: true; version: number }
 ): Promise<void> {
-  const frame = await sealRequest(call.client, {
-    method: 'POST',
-    path: PROXY_ROUTES.commandIntents,
-    contentType: 'application/json',
-    body: toBase64(new TextEncoder().encode(JSON.stringify(ack))),
-  });
-  const response = await fetch(`${call.baseUrl}${PROXY_ROUTES.commandIntents}`, {
-    method: 'POST',
-    headers: {
-      authorization: `Bearer ${call.bearer ?? OWNER_TOKEN}`,
-      'content-type': SEALED_REQUEST_CONTENT_TYPE,
-      'x-config-session': call.sessionId,
-    },
-    body: JSON.stringify(frame),
+  const response = await sendInOrder(call.client, async () => {
+    const frame = await sealRequest(call.client, {
+      method: 'POST',
+      path: PROXY_ROUTES.commandIntents,
+      contentType: 'application/json',
+      body: toBase64(new TextEncoder().encode(JSON.stringify(ack))),
+    });
+    return fetch(`${call.baseUrl}${PROXY_ROUTES.commandIntents}`, {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${call.bearer ?? OWNER_TOKEN}`,
+        'content-type': SEALED_REQUEST_CONTENT_TYPE,
+        'x-config-session': call.sessionId,
+      },
+      body: JSON.stringify(frame),
+    });
   });
   await response.arrayBuffer();
 }
@@ -781,17 +803,20 @@ async function pollSealed(call: {
   saveTo: FakeConfigStore;
 }): Promise<{ status: number; body: Record<string, unknown> }> {
   const route = PROXY_ROUTES.jobPoll(call.jobId);
-  const frame = await sealRequest(call.client, {
-    method: 'GET',
-    path: `${route}?${call.query}`,
-    slice: call.slice,
-  });
-  const response = await fetch(`${call.baseUrl}${route}`, {
-    headers: {
-      authorization: `Bearer ${OWNER_TOKEN}`,
-      'x-config-session': call.sessionId,
-      [SEALED_REQUEST_HEADER]: encodeFrameHeader(frame),
-    },
+  const { frame, response } = await sendInOrder(call.client, async () => {
+    const sealed = await sealRequest(call.client, {
+      method: 'GET',
+      path: `${route}?${call.query}`,
+      slice: call.slice,
+    });
+    const answered = await fetch(`${call.baseUrl}${route}`, {
+      headers: {
+        authorization: `Bearer ${OWNER_TOKEN}`,
+        'x-config-session': call.sessionId,
+        [SEALED_REQUEST_HEADER]: encodeFrameHeader(sealed),
+      },
+    });
+    return { frame: sealed, response: answered };
   });
   if (!response.body) throw new Error('no poll body');
   const opened = await openResponseStream(call.client, frame.n, response.body);
