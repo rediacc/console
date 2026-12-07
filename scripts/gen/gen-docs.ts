@@ -1453,39 +1453,57 @@ function selftest(): number {
   ck(`could-affect: the www source tree is seen at all (${www.length} path(s))`, www.length > 100);
   // A www page MAY carry a region (the MCP tool tables of ai-agents-mcp.md do), and a writer owning that page is rightly told so. What must stay true is that NO PROVIDER READS the www tree: every www hit is a marker-bearing target, never an input or the machinery.
   const wwwHits = couldAffect(ROOT, www);
-  // BLOCKER: a www build plugin (commit 6d05d76939) and the scenario-replay renderer (commit dcf65480a7) walk up to the monorepo root by reading each ancestor's `package.json`, so json-inventory's namer corpus legitimately counts each as a code file that writes `package.json` down. That is a true over-approximation (a wiring namer outranks a code one, so no row can move), not a provider reading the www tree. Named by path and provider so it stays visible: every OTHER non-target www hit still fails the control below, and the plant after it proves an unlisted one is refused.
-  const WWW_KNOWN_NAMERS: ReadonlyMap<string, string> = new Map([
-    ['packages/www/src/plugins/translation-keys.mjs', 'json-inventory'],
-    ['packages/www/src/components/scenario-replay/render.ts', 'json-inventory'],
+  // BLOCKER: json-inventory's namer corpus counts any non-prose file whose text writes a tracked `.json` path down, and two www files do: the translation-keys build plugin (commit 6d05d76939) reads each ancestor's `package.json` while walking up to the monorepo root, and the scenario-replay renderer (commit dcf65480a7) names `.ci/config/scenario-replay-not-shown.json` in its header comment. That is a true over-approximation (a wiring namer outranks a code one, so no row can move), not a provider reading the www tree. Fixing it at the root would mean teaching `namerText` to drop comments, which changes every provider row, so each entry is exempt by path, provider AND the json path it must still name, and the liveness control below proves the reason is still true.
+  const WWW_KNOWN_NAMERS: ReadonlyMap<string, { provider: string; names: string }> = new Map([
+    [
+      'packages/www/src/plugins/translation-keys.mjs',
+      { provider: 'json-inventory', names: 'package.json' },
+    ],
+    [
+      'packages/www/src/components/scenario-replay/render.ts',
+      { provider: 'json-inventory', names: '.ci/config/scenario-replay-not-shown.json' },
+    ],
   ]);
   const isKnownNamer = (h: { path: string; why: string; providers: string[] }): boolean =>
     h.why === 'input' &&
     h.providers.length === 1 &&
-    WWW_KNOWN_NAMERS.get(h.path) === h.providers[0];
-  const wwwNonTargets = wwwHits.filter((h) => h.why !== 'target' && !isKnownNamer(h));
-  const wwwExempt = wwwHits.filter(isKnownNamer);
+    WWW_KNOWN_NAMERS.get(h.path)?.provider === h.providers[0];
+  // The ONE filter the control and its plants both drive, so a plant fails if the filter stops using `isKnownNamer`.
+  const splitWwwHits = (hits: typeof wwwHits): { nonTargets: typeof wwwHits; exempt: typeof wwwHits } => ({
+    nonTargets: hits.filter((h) => h.why !== 'target' && !isKnownNamer(h)),
+    exempt: hits.filter(isKnownNamer),
+  });
+  const { nonTargets: wwwNonTargets, exempt: wwwExempt } = splitWwwHits(wwwHits);
   ck(
     `control: an Owns of packages/www/src/** could move no provider (${wwwHits.length} region target(s) named, ${wwwExempt.length} named namer exemption(s) [${wwwExempt.map((h) => h.path).join(', ')}], ${wwwNonTargets.length} other hit(s))`,
     wwwNonTargets.length === 0,
     wwwNonTargets.slice(0, 6)
   );
+  // Liveness and truth of the BLOCKER reason: each exemption must still be a real hit AND its file must still name the json path it is exempt for. A stale or untrue entry fails here instead of silently widening the allowlist.
+  const wwwStale = [...WWW_KNOWN_NAMERS].filter(
+    ([k, v]) =>
+      !wwwExempt.some((h) => h.path === k) ||
+      !fs.readFileSync(path.join(ROOT, k), 'utf-8').includes(v.names)
+  );
   ck(
-    'planted: a www input hit outside the named namer list is NOT exempt',
-    !isKnownNamer({
-      path: 'packages/www/src/lib/other.ts',
-      why: 'input',
-      providers: ['json-inventory'],
-    }) &&
-      !isKnownNamer({
-        path: 'packages/www/src/plugins/translation-keys.mjs',
-        why: 'input',
-        providers: ['json-inventory', 'gates'],
-      }) &&
-      !isKnownNamer({
-        path: 'packages/www/src/plugins/translation-keys.mjs',
-        why: 'machinery',
-        providers: ['json-inventory'],
-      })
+    `control: every WWW_KNOWN_NAMERS entry is still a live hit and still names its json path (${WWW_KNOWN_NAMERS.size} entr(ies))`,
+    wwwStale.length === 0,
+    wwwStale.map(([k]) => k)
+  );
+  // Planted, through the real filter: the same exemption fields, but a path outside the list, a second provider, and a non-input reason each stay in `nonTargets`, while the exact listed row leaves it.
+  const plantHit = (path_: string, why: string, providers: string[]): (typeof wwwHits)[number] =>
+    ({ path: path_, why, providers }) as (typeof wwwHits)[number];
+  const wwwPlant = splitWwwHits([
+    plantHit('packages/www/src/lib/other.ts', 'input', ['json-inventory']),
+    plantHit('packages/www/src/plugins/translation-keys.mjs', 'input', ['json-inventory', 'gates']),
+    plantHit('packages/www/src/plugins/translation-keys.mjs', 'machinery', ['json-inventory']),
+    plantHit('packages/www/src/plugins/translation-keys.mjs', 'input', ['json-inventory']),
+  ]);
+  ck(
+    'planted: the real filter keeps an unlisted, multi-provider or non-input www hit and exempts only the listed row',
+    wwwPlant.nonTargets.length === 3 &&
+      wwwPlant.exempt.length === 1 &&
+      wwwPlant.exempt[0].path === 'packages/www/src/plugins/translation-keys.mjs'
   );
   const anyPath: Provider = { ...P, id: 'reads-everything', inputs: { scope: () => true } };
   ck(
