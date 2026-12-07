@@ -2,7 +2,7 @@
 
 WHY. A `Plan-Box:` trailer is a writer's claim, and a lease bound to a box is a binding, never proof. On 2026-12-03 about ten writers were started on boxes whose code had already landed with no tick, and a tick printed from a trailer alone would close a box its diff does not serve. The judge reads the landed diff against the box's clauses once, at landing, and code decides what the verdict may write.
 
-THE INPUT, built by code (`build_input`): the box block with its sub-lines; its clause map when a `define` row exists; the landed commits naming the box, shown as a diff limited to the box's `Owns:` globs (else the plan's) with a name-only list of what they changed outside; each Accept command with its real exit code and the last ACCEPT_TAIL characters of its output. The prompt is capped at MAX_PROMPT characters; a diff cut by the cap carries CUT_MARK and can never tick.
+THE INPUT, built by code (`build_input`): the box block with its sub-lines; its clause map when a `define` row exists; the landed commits naming the box, shown as a diff limited to the box's `Owns:` globs (else the plan's) with a name-only list of what they changed outside; each Accept command with its real exit code and the last ACCEPT_TAIL characters of its output. The prompt is capped at MAX_PROMPT characters; a diff cut by the cap carries CUT_MARK, and a clause is `met` only on an anchor inside the shown part, so a cut demotes the clauses whose evidence it hid and never a verdict whose clauses all stand.
 
 THE ANSWER, one tool-less schema-constrained call (`SCHEMA`): `verdict` (tick, partial, not-done), `clauses` [{clause, state, anchor}], `remaining`, `note`, and `owed` (what a partial still owes, one of `wl_planrec.INV_OWED`).
 
@@ -522,8 +522,7 @@ def decide(inp: JudgeInput, answer) -> Judgement:
     code_side += ["accept `%s` rc %d" % (a.command, a.rc) for a in inp.accept if a.rc != 0]
     if not inp.covered:
         code_side.append("the trailers and progress rows do not cover every clause")
-    if inp.capped:
-        code_side.append("the diff was cut at the %d-character prompt cap" % MAX_PROMPT)
+    # A cut diff alone never demotes: each `met` clause was validated against a line the model was shown, so the cut can only hide evidence for a clause that is then not `met`.
     remaining += code_side
     if answer["remaining"].strip():
         remaining.append(answer["remaining"].strip())

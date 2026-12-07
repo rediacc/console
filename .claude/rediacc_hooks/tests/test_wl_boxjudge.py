@@ -185,11 +185,33 @@ def test_an_uncovered_clause_demotes_the_tick_to_partial(repo, tmp_path):
     assert any("trailer" in r for r in got.remaining)
 
 
-def test_a_capped_diff_never_ticks(repo, tmp_path):
-    inp = _input(repo, cap=len(J.render_prompt(_input(repo))) - 40)
+def _capped_input(repo):
+    """The HEAD commit grown by a long tail in the same file, so the cap cuts the tail and keeps the greeting line."""
+    app = repo / "src" / "app.py"
+    app.write_text(
+        app.read_text(encoding="utf-8") + "".join("# pad %d\n" % i for i in range(40)),
+        encoding="utf-8",
+    )
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "--amend", "--no-edit")
+    return _input(repo, cap=len(J.render_prompt(_input(repo))) - 40)
+
+
+def test_a_capped_diff_with_every_clause_met_on_a_shown_line_still_ticks(repo, tmp_path):
+    inp = _capped_input(repo)
+    assert inp.capped
+    assert ("src/app.py", 2) in inp.anchors
     got = _judge(inp, FakeModel(_answer()), tmp_path)
+    assert got.outcome == "tick", got
+    assert not any("cap" in r for r in got.remaining)
+
+
+def test_a_capped_diff_demotes_a_clause_whose_anchor_was_cut_away(repo, tmp_path):
+    inp = _capped_input(repo)
+    assert ("src/app.py", 43) not in inp.anchors
+    got = _judge(inp, FakeModel(_answer(anchor="src/app.py:43")), tmp_path)
     assert got.outcome == "partial"
-    assert any("cap" in r for r in got.remaining)
+    assert got.clauses[0]["state"] == "unverifiable"
 
 
 def test_a_clause_from_the_clause_map_the_answer_omits_demotes(repo, tmp_path):
