@@ -57,7 +57,7 @@ describe('fixPlanSchema and planHash', () => {
         (x) => x.toString(16).padStart(2, '0')
       ).join('');
     const domain = new TextEncoder().encode('rediacc-step-value-v1\0');
-    const valueHash = async (v: unknown): Promise<string> => {
+    const valueHash = (v: unknown): Promise<string> => {
       const body = canonicalBytes(v);
       const all = new Uint8Array(domain.length + body.length);
       all.set(domain, 0);

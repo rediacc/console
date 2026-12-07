@@ -40,12 +40,11 @@ describe('cardSchema', () => {
 
   it('refuses an em dash in any text field', () => {
     expect(cardSchema.safeParse({ ...valid(), purpose: 'Copy — a repo' }).success).toBe(false);
+    expect(cardSchema.safeParse({ ...valid(), aiDescription: 'Copies — a repo.' }).success).toBe(
+      false
+    );
     expect(
-      cardSchema.safeParse({ ...valid(), aiDescription: 'Copies — a repo.' }).success
-    ).toBe(false);
-    expect(
-      cardSchema.safeParse({ ...valid(), questions: [...questions.slice(0, 4), 'a — b?'] })
-        .success
+      cardSchema.safeParse({ ...valid(), questions: [...questions.slice(0, 4), 'a — b?'] }).success
     ).toBe(false);
   });
 

@@ -85,9 +85,8 @@ describe('PricingCalculator failed estimate', () => {
     (async () => ({ ok, json: async () => body })) as unknown as typeof fetch;
 
   it('clears the loading label when the request throws', async () => {
-    const { price, error } = await run((async () => {
-      throw new Error('offline');
-    }) as typeof fetch);
+    const { price, error } = await run((() =>
+      Promise.reject(new Error('offline'))) as typeof fetch);
     expect(price.text).toBe('');
     expect(error.text).toBe('Could not estimate');
   });
@@ -120,9 +119,9 @@ describe('PricingCalculator failed estimate', () => {
       priceEl,
       errorEl,
       render: () => {},
-      fetchImpl: (async () => {
+      fetchImpl: (() => {
         seen.push(priceEl.textContent);
-        return { ok: false, json: async () => ({}) };
+        return Promise.resolve({ ok: false, json: () => Promise.resolve({}) });
       }) as unknown as typeof fetch,
     });
     await estimate();

@@ -56,7 +56,9 @@ function wholeSeconds(fromMs: number, toMs: number): number {
 
 /** Refuse a wake when the counter reports under REFUSE_BELOW_SECONDS remaining. */
 export function decideWake(remainingSeconds: number): WakeDecision {
-  return remainingSeconds < REFUSE_BELOW_SECONDS ? { ok: false, code: FREE_BUDGET_SPENT } : { ok: true };
+  return remainingSeconds < REFUSE_BELOW_SECONDS
+    ? { ok: false, code: FREE_BUDGET_SPENT }
+    : { ok: true };
 }
 
 export class FreeMeter {
@@ -64,7 +66,7 @@ export class FreeMeter {
 
   constructor(
     private readonly clock: Clock,
-    state?: MeterState,
+    state?: MeterState
   ) {
     this.state = state ? { ...state } : emptyMeterState();
   }
@@ -99,7 +101,10 @@ export class FreeMeter {
   /** Close the open period at the current reading: whole seconds, at least MIN_WAKE_SECONDS. Returns the seconds charged. */
   stop(): number {
     if (this.state.awakeSince === null) return 0;
-    const charge = Math.max(MIN_WAKE_SECONDS, wholeSeconds(this.state.awakeSince, this.clock.now()));
+    const charge = Math.max(
+      MIN_WAKE_SECONDS,
+      wholeSeconds(this.state.awakeSince, this.clock.now())
+    );
     return this.close(charge);
   }
 
@@ -126,7 +131,8 @@ export class FreeMeter {
 
   /** Seconds of the open slices not yet spent, counting the open period. */
   slackSeconds(): number {
-    const spent = this.state.awakeSince === null ? 0 : wholeSeconds(this.state.awakeSince, this.clock.now());
+    const spent =
+      this.state.awakeSince === null ? 0 : wholeSeconds(this.state.awakeSince, this.clock.now());
     return this.state.granted - spent;
   }
 

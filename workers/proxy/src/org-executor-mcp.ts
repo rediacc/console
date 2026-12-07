@@ -60,10 +60,14 @@ async function answerRefusal(
   }
   const code = typeof body?.code === 'string' && body.code !== '' ? body.code : 'EXECUTOR_FAILED';
   // A body that is not the container's JSON (a framework's plain 500, a gateway page) still says what it said.
-  const said =
-    typeof body?.error === 'string' && body.error !== '' ? body.error : body ? '' : text.trim();
+  const said = refusalText(body, text);
   const reason = said === '' ? undefined : Array.from(said).slice(0, REASON_MAX).join('');
   return { ok: false, code, status: response.status, ...(reason ? { reason } : {}) };
+}
+
+function refusalText(body: { error?: unknown } | undefined, text: string): string {
+  if (typeof body?.error === 'string' && body.error !== '') return body.error;
+  return body ? '' : text.trim();
 }
 
 /** The code of a refused or failed container answer, for the answers that carry no reason. */

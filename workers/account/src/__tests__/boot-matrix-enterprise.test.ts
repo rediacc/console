@@ -255,6 +255,23 @@ async function wrongAnswers(env: Record<string, unknown>, where: string): Promis
   return wrong;
 }
 
+/** One case's outcome: a boot refusal (a finding too when the case must serve), or the wrong answers of a served boot. */
+async function runCase(
+  c: Case
+): Promise<{ refusal?: string; findings: string[]; served: boolean }> {
+  const where = `acme [${c.label}]`;
+  const refused = bootRefusal(c.env);
+  if (refused) {
+    return {
+      refusal: `  BOOT REFUSAL ${where}: the env parse refuses ${refused.join(', ')}`,
+      findings: c.mustServe ? [`${where}: refused ${refused.join(', ')}; must be served`] : [],
+      served: false,
+    };
+  }
+  const wrong = await wrongAnswers(c.env, where);
+  return { findings: wrong, served: wrong.length === 0 };
+}
+
 const summary: string[] = [];
 
 afterAll(() => {
@@ -283,16 +300,10 @@ describe('account boot matrix, enterprise company config', () => {
     const refusals: string[] = [];
     let served = 0;
     for (const c of cases) {
-      const where = `acme [${c.label}]`;
-      const refused = bootRefusal(c.env);
-      if (refused) {
-        refusals.push(`  BOOT REFUSAL ${where}: the env parse refuses ${refused.join(', ')}`);
-        if (c.mustServe) findings.push(`${where}: refused ${refused.join(', ')}; must be served`);
-        continue;
-      }
-      const wrong = await wrongAnswers(c.env, where);
-      findings.push(...wrong);
-      if (wrong.length === 0) served++;
+      const result = await runCase(c);
+      if (result.refusal) refusals.push(result.refusal);
+      findings.push(...result.findings);
+      if (result.served) served++;
     }
 
     summary.push(

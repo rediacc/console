@@ -17,7 +17,7 @@ const TIERS = {
   business: 'Business',
 } as const;
 
-type Catalog = { pages: { pricing: { plans: Record<string, { name: string }> } } };
+type Catalog = { pages: { pricing: { plans: Record<string, { name: string } | undefined> } } };
 
 describe('pricing tier names', () => {
   it('covers every site locale, including the default', () => {

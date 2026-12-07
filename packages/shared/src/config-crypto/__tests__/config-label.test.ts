@@ -60,7 +60,7 @@ describe('config label crypto', () => {
     expect(normaliseConfigName(' Prod  EU')).toBe('prod eu');
   });
 
-  it('folds compatibility forms through NFKC', async () => {
+  it('folds compatibility forms through NFKC', () => {
     expect(normaliseConfigName('ＰＲＯＤ')).toBe('prod');
   });
 

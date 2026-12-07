@@ -41,7 +41,7 @@ describe('stepDigest (AP15)', () => {
 
   it('is SHA-256 of the canonical step with every value replaced by its domain-separated value hash', async () => {
     const domain = new TextEncoder().encode('rediacc-step-value-v1\0');
-    const valueHash = async (v: unknown) => {
+    const valueHash = (v: unknown) => {
       const body = canonicalize(v);
       const bytes = new Uint8Array(domain.length + body.length);
       bytes.set(domain, 0);

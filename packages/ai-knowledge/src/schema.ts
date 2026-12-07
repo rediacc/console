@@ -43,7 +43,11 @@ export const cardSchema = z
   .superRefine((card, ctx) => {
     for (const i of card.heldOut) {
       if (i >= card.questions.length) {
-        ctx.addIssue({ code: 'custom', path: ['heldOut'], message: `index ${i} is not a question` });
+        ctx.addIssue({
+          code: 'custom',
+          path: ['heldOut'],
+          message: `index ${i} is not a question`,
+        });
       }
     }
   });

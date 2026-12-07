@@ -5,27 +5,43 @@ import { describe, expect, it } from 'vitest';
 // A locale's pricing tier facts (sizes, counts, percentages, trial length) must
 // carry the same numbers as English. Prose is free to differ; digits are not.
 const dir = fileURLToPath(new URL('../translations/', import.meta.url));
-const load = (file: string): any => JSON.parse(readFileSync(`${dir}${file}`, 'utf8'));
+interface Pricing {
+  technicalSummary: { values: Record<string, Record<string, string>> };
+  ui: { billingToggle: { annualSavings: string } };
+  faq: { items: { answer: string }[] };
+}
+const load = (file: string) =>
+  JSON.parse(readFileSync(`${dir}${file}`, 'utf8')) as { pages: { pricing: Pricing } };
+
+const byCodeUnit = (a: string, b: string): number => {
+  if (a < b) return -1;
+  return a > b ? 1 : 0;
+};
+const sorted = (items: string[]): string[] => [...items].sort(byCodeUnit);
 
 const numbers = (text: string): string[] =>
-  (text.replace(/(?<=\d)[,.  ](?=\d{3}\b)/g, '').match(/\d+(?:[.,]\d+)?/g) ?? []).sort();
+  (text.replace(/(?<=\d)[,.  ](?=\d{3}\b)/g, '').match(/\d+(?:[.,]\d+)?/g) ?? []).sort(byCodeUnit);
 
-const trialAnswers = (items: Array<{ answer: string }>): string[] =>
+const trialAnswers = (items: { answer: string }[]): string[] =>
   items.map((item) => item.answer).filter((answer) => numbers(answer).includes('14'));
 
 const en = load('en.json').pages.pricing;
 const locales = readdirSync(dir).filter((f) => /^[a-z]{2}\.json$/.test(f) && f !== 'en.json');
 
-const facts: Array<[string, string]> = [];
-for (const [plan, values] of Object.entries<Record<string, string>>(en.technicalSummary.values)) {
+const facts: [string, string][] = [];
+for (const [plan, values] of Object.entries(en.technicalSummary.values)) {
   for (const [metric, value] of Object.entries(values)) {
     facts.push([`technicalSummary.values.${plan}.${metric}`, value]);
   }
 }
 facts.push(['ui.billingToggle.annualSavings', en.ui.billingToggle.annualSavings]);
 
-const at = (root: any, path: string): string =>
-  path.split('.').reduce((node, key) => node?.[key], root);
+const at = (root: unknown, path: string): string | undefined =>
+  path
+    .split('.')
+    .reduce<unknown>((node, key) => (node as Record<string, unknown> | undefined)?.[key], root) as
+    | string
+    | undefined;
 
 describe('pricing numeric facts match English', () => {
   it('finds the tier values it guards', () => {
@@ -52,7 +68,7 @@ describe('pricing numeric facts match English', () => {
 
   it('the trial lookup ignores item order and finds nothing when no answer names 14', () => {
     const items = en.faq.items;
-    expect([...trialAnswers([...items].reverse())].sort()).toEqual([...trialAnswers(items)].sort());
+    expect(sorted(trialAnswers([...items].reverse()))).toEqual(sorted(trialAnswers(items)));
     expect(trialAnswers([{ answer: 'no trial length here' }])).toEqual([]);
     expect(trialAnswers(items).length).toBeGreaterThan(0);
   });

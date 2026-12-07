@@ -10,7 +10,12 @@ import {
 } from '../free-meter';
 
 function fixture(startMs = 1_000_000) {
-  const clock = { t: startMs, now() { return this.t; } };
+  const clock = {
+    t: startMs,
+    now() {
+      return this.t;
+    },
+  };
   return { clock, meter: new FreeMeter(clock) };
 }
 

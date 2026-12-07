@@ -13,6 +13,23 @@ interface EstimateBody<R> {
   error?: string;
 }
 
+/** The request's outcome: a resolution when the answer was ok and carried one, else the message to show. */
+async function post<R>(
+  fetchImpl: typeof fetch,
+  url: string,
+  input: unknown,
+  errorLabel: string
+): Promise<{ resolution?: R; error: string }> {
+  const res = await fetchImpl(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  });
+  const body = (await res.json().catch(() => null)) as EstimateBody<R> | null;
+  if (res.ok && body?.resolution) return { resolution: body.resolution, error: '' };
+  return { error: body?.error ?? errorLabel };
+}
+
 export function createEstimator<R>(options: {
   url: string;
   errorLabel: string;
@@ -26,18 +43,10 @@ export function createEstimator<R>(options: {
     const mine = ++sequence;
     view.showLoading();
     try {
-      const res = await (options.fetchImpl ?? fetch)(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(readInput()),
-      });
-      const body = (await res.json().catch(() => null)) as EstimateBody<R> | null;
+      const outcome = await post<R>(options.fetchImpl ?? fetch, url, readInput(), errorLabel);
       if (mine !== sequence) return;
-      if (!res.ok || !body?.resolution) {
-        view.showError(body?.error ?? errorLabel);
-        return;
-      }
-      view.render(body.resolution);
+      if (outcome.resolution) view.render(outcome.resolution);
+      else view.showError(outcome.error);
     } catch {
       if (mine !== sequence) return;
       view.showError(errorLabel);

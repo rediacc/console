@@ -60,8 +60,8 @@ export function isHashedStepValue(value: unknown): value is HashedStepValue {
  * The hash is unsalted and unkeyed (the digest must recompute identically on both sides), so a holder of a
  * blinded step can confirm a guess at a low-entropy value such as a short password (review 2a4eea79.2).
  */
-export async function stepValueHash(value: unknown): Promise<string> {
-  if (isHashedStepValue(value)) return value[HASHED_VALUE_KEY];
+export function stepValueHash(value: unknown): Promise<string> {
+  if (isHashedStepValue(value)) return Promise.resolve(value[HASHED_VALUE_KEY]);
   const body = canonicalize(value);
   const bytes = new Uint8Array(VALUE_DOMAIN.length + body.length);
   bytes.set(VALUE_DOMAIN, 0);

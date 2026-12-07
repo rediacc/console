@@ -305,7 +305,7 @@ function scan(
       const fileDerived = bare !== null && derivedFromFile(src, bare[1] as string);
       if (bare && !fileDerived && boundFromProjectStart(src, bare[1] as string)) return;
       const why = fileDerived
-        ? `\`${bare?.[1]}\` is derived from __file__ (the hook file's own repo), not from project_start(), so a run from another checkout opens that checkout's store`
+        ? `\`${bare[1]}\` is derived from __file__ (the hook file's own repo), not from project_start(), so a run from another checkout opens that checkout's store`
         : /os\.getcwd\(\)/.test(line)
           ? 'resolves from cwd, skipping the CLAUDE_PROJECT_DIR rung -- in a tree with nested repos this reads the WRONG store'
           : /project_root\s*\(/.test(line)

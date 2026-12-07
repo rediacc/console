@@ -16,7 +16,7 @@ export const IDENTITY_FEATURE_KEYS = [
   'groupMapping',
 ] as const satisfies readonly (keyof FeatureFlags)[];
 export type IdentityFeatureKey = (typeof IDENTITY_FEATURE_KEYS)[number];
-export type IdentityFeatures = Record<IdentityFeatureKey, boolean>;
+export type IdentityFeatures = { [K in IdentityFeatureKey]: boolean };
 
 /** JIT adds at most this many members while an org is trialing (D5). */
 export const JIT_TRIAL_MEMBER_CAP = 5;

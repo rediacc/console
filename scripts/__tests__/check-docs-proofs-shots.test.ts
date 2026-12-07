@@ -110,9 +110,9 @@ const specsOf = (root: string): ShotSpec[] => [
   check(
     'flag: changing RunBlock.tsx flags portal-runs.md and its images',
     plan.flagged.length === 1 &&
-      plan.flagged[0]?.doc === 'portal-runs.md' &&
-      plan.flagged[0]?.components.join() === RUN_BLOCK &&
-      plan.flagged[0]?.images.join() === 'portal-runs/list,portal-runs/failed-run',
+      plan.flagged.at(0)?.doc === 'portal-runs.md' &&
+      plan.flagged.at(0)?.components.join() === RUN_BLOCK &&
+      plan.flagged.at(0)?.images.join() === 'portal-runs/list,portal-runs/failed-run',
     JSON.stringify(plan.flagged)
   );
   check('flag: only that page spec is regenerated', plan.regenerate.join() === SPEC_FILE);

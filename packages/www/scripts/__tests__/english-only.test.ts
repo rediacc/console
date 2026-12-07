@@ -8,11 +8,11 @@ import { ENGLISH_ONLY, isEnglishOnly } from '../lib/english-only.js';
 type Entry = { collection: string; path: string; reason: string };
 const CONTENT = fileURLToPath(new URL('../../src/content', import.meta.url));
 
-export function findPendingReasons(entries: Entry[]): Entry[] {
+function findPendingReasons(entries: Entry[]): Entry[] {
   return entries.filter((e) => /pending/i.test(e.reason) || e.reason.trim().length < 12);
 }
 
-export function findFullyTranslated(entries: Entry[], content = CONTENT): Entry[] {
+function findFullyTranslated(entries: Entry[], content = CONTENT): Entry[] {
   return entries.filter(
     (e) =>
       !e.path.endsWith('/') &&

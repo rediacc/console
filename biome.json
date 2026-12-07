@@ -201,7 +201,12 @@
       }
     },
     {
-      "includes": ["**", "!private/account/**", "!packages/shared/src/**/__tests__/**"],
+      "includes": [
+        "**",
+        "!private/account/**",
+        "!packages/shared/src/**/__tests__/**",
+        "!packages/ai-knowledge/src/schema.ts"
+      ],
       "plugins": [
         "biome-plugins/no-constant-alias.grit",
         "biome-plugins/no-ant-css-var.grit",

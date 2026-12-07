@@ -208,6 +208,12 @@ function byCommand(a: AnimationStatics, b: AnimationStatics): number {
   return 0;
 }
 
+function byCodeUnit(a: string, b: string): number {
+  if (a < b) return -1;
+  if (a > b) return 1;
+  return 0;
+}
+
 /** The static half of every animation spec, sorted by command. */
 export function deriveAnimationStatics(contract: CliContract): AnimationStaticsFile {
   const commands = contract.commands
@@ -226,7 +232,7 @@ export function deriveAnimationStatics(contract: CliContract): AnimationStaticsF
         },
         sensitive: [...c.options.map((o) => o.long), ...c.positionals.map((p) => p.name)]
           .filter((name) => isSensitiveParam(c, name))
-          .sort(),
+          .sort(byCodeUnit),
       })
     )
     .sort(byCommand);

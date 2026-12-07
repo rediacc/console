@@ -290,11 +290,11 @@ export interface ContractOption {
  * - `shape`: the value of `name` has the stated shape (`place`: a ref ending in `@place`).
  */
 export type ContractRule =
-  | { kind: "oneOf"; names: string[]; required: boolean; unless?: string }
-  | { kind: "anyOf"; names: string[] }
-  | { kind: "requires"; name: string; needs: string[] }
-  | { kind: "excludes"; name: string; conflicts: string[] }
-  | { kind: "shape"; name: string; shape: "place" };
+  | { kind: 'oneOf'; names: string[]; required: boolean; unless?: string }
+  | { kind: 'anyOf'; names: string[] }
+  | { kind: 'requires'; name: string; needs: string[] }
+  | { kind: 'excludes'; name: string; conflicts: string[] }
+  | { kind: 'shape'; name: string; shape: 'place' };
 
 export interface ContractCommand {
   /** Path segments, e.g. ["repo", "secret", "list"]. */

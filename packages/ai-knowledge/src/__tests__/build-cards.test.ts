@@ -2,7 +2,12 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { buildCards, measureTokens, DEFAULT_CONTRACT, GENERATED_HEADER } from '../../scripts/build-cards.js';
+import {
+  buildCards,
+  measureTokens,
+  DEFAULT_CONTRACT,
+  GENERATED_HEADER,
+} from '../../scripts/build-cards.js';
 
 let dir: string;
 let cardsDir: string;
@@ -35,7 +40,8 @@ const card = (over: Record<string, unknown> = {}) => ({
 const writeCards = (domain: string, cards: Record<string, unknown>) =>
   writeFileSync(join(cardsDir, `${domain}.json`), JSON.stringify(cards));
 
-const build = () => buildCards({ cardsDir, contractPath, retiredPath, repoRoot: join(__dirname, '../../../..') });
+const build = () =>
+  buildCards({ cardsDir, contractPath, retiredPath, repoRoot: join(__dirname, '../../../..') });
 
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), 'build-cards-'));
@@ -48,7 +54,10 @@ beforeEach(() => {
     JSON.stringify({
       commands: [
         cmd(['repo'], { hasSubcommands: true, proxyCapable: false }),
-        cmd(['repo', 'up'], { options: [{ long: 'no-start' }], positionals: [{ name: 'repo-ref' }] }),
+        cmd(['repo', 'up'], {
+          options: [{ long: 'no-start' }],
+          positionals: [{ name: 'repo-ref' }],
+        }),
         cmd(['repo', 'down']),
       ],
     })
@@ -59,7 +68,9 @@ afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
 describe('buildCards', () => {
   it('builds a valid card into a deterministic generated file', () => {
-    writeCards('repo', { 'repo up': card({ aiDescription: 'Starts a repo; set no_start to skip the start.' }) });
+    writeCards('repo', {
+      'repo up': card({ aiDescription: 'Starts a repo; set no_start to skip the start.' }),
+    });
     const a = build();
     expect(a.problems).toEqual([]);
     const parsed = JSON.parse(a.output);
@@ -69,7 +80,9 @@ describe('buildCards', () => {
   });
 
   it('refuses the hyphenated spelling of an option key (C1)', () => {
-    writeCards('repo', { 'repo up': card({ aiDescription: 'Starts a repo; pass no-start to skip it.' }) });
+    writeCards('repo', {
+      'repo up': card({ aiDescription: 'Starts a repo; pass no-start to skip it.' }),
+    });
     expect(build().problems.join('\n')).toContain('names "no-start", the key is "no_start"');
   });
 
@@ -85,12 +98,19 @@ describe('buildCards', () => {
 
   it('refuses a card filed under a group path', () => {
     writeCards('repo', { repo: card() });
-    expect(build().problems.join('\n')).toContain('card "repo": not a contract leaf (a group path)');
+    expect(build().problems.join('\n')).toContain(
+      'card "repo": not a contract leaf (a group path)'
+    );
   });
 
   it('refuses a notFor.use that names a group path or a non-leaf', () => {
     writeCards('repo', {
-      'repo up': card({ notFor: [{ use: 'repo', when: 'to stop' }, { use: 'repo gone', when: 'to stop' }] }),
+      'repo up': card({
+        notFor: [
+          { use: 'repo', when: 'to stop' },
+          { use: 'repo gone', when: 'to stop' },
+        ],
+      }),
     });
     const p = build().problems.join('\n');
     expect(p).toContain('notFor.0.use "repo" is a group path, not a leaf');
@@ -104,7 +124,10 @@ describe('buildCards', () => {
 
   it('refuses a retired term and a missing source file', () => {
     writeCards('repo', {
-      'repo up': card({ purpose: 'Starts a repo through rclone.', sources: [{ file: 'nope/missing.ts', symbol: 'x' }] }),
+      'repo up': card({
+        purpose: 'Starts a repo through rclone.',
+        sources: [{ file: 'nope/missing.ts', symbol: 'x' }],
+      }),
     });
     const p = build().problems.join('\n');
     expect(p).toContain('names the retired term "rclone"');
@@ -117,11 +140,27 @@ describe('buildCards', () => {
   });
 
   it('judges the shipped contract: the real no-start option is spelled no_start', () => {
-    writeCards('repo', { 'repo up': card({ aiDescription: 'Starts a repo; pass no-start to skip it.' }) });
-    const r = buildCards({ cardsDir, contractPath: DEFAULT_CONTRACT, retiredPath, repoRoot: join(__dirname, '../../../..') });
+    writeCards('repo', {
+      'repo up': card({ aiDescription: 'Starts a repo; pass no-start to skip it.' }),
+    });
+    const r = buildCards({
+      cardsDir,
+      contractPath: DEFAULT_CONTRACT,
+      retiredPath,
+      repoRoot: join(__dirname, '../../../..'),
+    });
     expect(r.problems.join('\n')).toContain('the key is "no_start"');
-    writeCards('repo', { 'repo up': card({ aiDescription: 'Starts a repo; pass no_start to skip it.' }) });
-    expect(buildCards({ cardsDir, contractPath: DEFAULT_CONTRACT, retiredPath, repoRoot: join(__dirname, '../../../..') }).problems).toEqual([]);
+    writeCards('repo', {
+      'repo up': card({ aiDescription: 'Starts a repo; pass no_start to skip it.' }),
+    });
+    expect(
+      buildCards({
+        cardsDir,
+        contractPath: DEFAULT_CONTRACT,
+        retiredPath,
+        repoRoot: join(__dirname, '../../../..'),
+      }).problems
+    ).toEqual([]);
   });
 });
 
@@ -129,7 +168,9 @@ describe('measureTokens', () => {
   it('refuses an aiDescription above the token cap', async () => {
     writeCards('repo', { 'repo up': card() });
     const { cards } = build();
-    expect(await measureTokens(cards, async () => 61)).toEqual(['card "repo up": aiDescription is 61 tokens, the cap is 60']);
+    expect(await measureTokens(cards, async () => 61)).toEqual([
+      'card "repo up": aiDescription is 61 tokens, the cap is 60',
+    ]);
     expect(await measureTokens(cards, async () => 60)).toEqual([]);
   });
 });

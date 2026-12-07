@@ -5,77 +5,77 @@
  * consumer that loads contract.json over the wire (or a test that guards the
  * generator's output) can prove the shape before relying on it.
  */
-import { z } from "zod";
-import { EXECUTOR_SERVED_COMMANDS } from "./executor-served.js";
-import type { CliContract, ContractCommand, ContractRule } from "./types.js";
+import { z } from 'zod';
+import { EXECUTOR_SERVED_COMMANDS } from './executor-served.js';
+import type { CliContract, ContractCommand, ContractRule } from './types.js';
 
 /** Re-exported from its one source, the EXECUTOR_SERVED table the contract generator also reads. */
 export { EXECUTOR_SERVED_COMMANDS };
 
-export const CommandPlaneSchema = z.enum(["config", "machine", "other"]);
+export const CommandPlaneSchema = z.enum(['config', 'machine', 'other']);
 
-export const TimeoutClassSchema = z.enum(["read", "write"]);
+export const TimeoutClassSchema = z.enum(['read', 'write']);
 
 export const CommandGroupSchema = z.enum([
-  "INFRASTRUCTURE",
-  "REPOSITORIES",
-  "EXECUTION",
-  "ORGANIZATION",
-  "TOOLS",
+  'INFRASTRUCTURE',
+  'REPOSITORIES',
+  'EXECUTION',
+  'ORGANIZATION',
+  'TOOLS',
 ]);
 
 export const PositionalKindSchema = z.enum([
-  "repo-ref",
-  "machine",
-  "datastore-ref",
-  "cluster",
-  "storage",
-  "strategy",
-  "artifact-ref",
-  "job-id",
-  "target",
-  "file",
-  "provider",
-  "plain",
+  'repo-ref',
+  'machine',
+  'datastore-ref',
+  'cluster',
+  'storage',
+  'strategy',
+  'artifact-ref',
+  'job-id',
+  'target',
+  'file',
+  'provider',
+  'plain',
 ]);
 
 export const ResourceKindSchema = z.enum([
-  "machine",
-  "repo",
-  "datastore",
-  "cluster",
-  "provider",
-  "container",
-  "template",
-  "snapshot",
-  "job",
-  "strategy",
-  "artifact",
+  'machine',
+  'repo',
+  'datastore',
+  'cluster',
+  'provider',
+  'container',
+  'template',
+  'snapshot',
+  'job',
+  'strategy',
+  'artifact',
 ]);
 
 export const FormatHintSchema = z.enum([
-  "size",
-  "cron",
-  "duration",
-  "integer",
-  "port",
-  "path",
-  "ip",
-  "ipv4",
-  "ipv6",
-  "cidr",
-  "domain",
-  "url",
-  "percent",
-  "guid",
-  "bandwidth",
+  'size',
+  'cron',
+  'duration',
+  'integer',
+  'port',
+  'path',
+  'ip',
+  'ipv4',
+  'ipv6',
+  'cidr',
+  'domain',
+  'url',
+  'percent',
+  'guid',
+  'bandwidth',
 ]);
 
-export const OptionTierSchema = z.enum(["common", "advanced"]);
+export const OptionTierSchema = z.enum(['common', 'advanced']);
 
-export const CommandSeveritySchema = z.enum(["none", "caution", "destructive"]);
+export const CommandSeveritySchema = z.enum(['none', 'caution', 'destructive']);
 
-export const PreviewPolaritySchema = z.enum(["opt-in", "default"]);
+export const PreviewPolaritySchema = z.enum(['opt-in', 'default']);
 
 /** Whether `flag` names a boolean option of the command is checked below. */
 export const CommandPreviewSchema = z.object({
@@ -83,7 +83,7 @@ export const CommandPreviewSchema = z.object({
   polarity: PreviewPolaritySchema,
 });
 
-export const ErrorOriginSchema = z.enum(["user", "environment", "rediacc"]);
+export const ErrorOriginSchema = z.enum(['user', 'environment', 'rediacc']);
 
 export const ContractErrorCodeSchema = z.object({
   code: z.string().min(1),
@@ -135,28 +135,28 @@ export const ContractOptionSchema = z.object({
 
 const RuleNamesSchema = z.array(z.string().min(1)).min(1);
 
-export const ContractRuleSchema = z.discriminatedUnion("kind", [
+export const ContractRuleSchema = z.discriminatedUnion('kind', [
   z.object({
-    kind: z.literal("oneOf"),
+    kind: z.literal('oneOf'),
     names: z.array(z.string().min(1)).min(2),
     required: z.boolean(),
     unless: z.string().min(1).optional(),
   }),
-  z.object({ kind: z.literal("anyOf"), names: RuleNamesSchema }),
+  z.object({ kind: z.literal('anyOf'), names: RuleNamesSchema }),
   z.object({
-    kind: z.literal("requires"),
+    kind: z.literal('requires'),
     name: z.string().min(1),
     needs: RuleNamesSchema,
   }),
   z.object({
-    kind: z.literal("excludes"),
+    kind: z.literal('excludes'),
     name: z.string().min(1),
     conflicts: RuleNamesSchema,
   }),
   z.object({
-    kind: z.literal("shape"),
+    kind: z.literal('shape'),
     name: z.string().min(1),
-    shape: z.literal("place"),
+    shape: z.literal('place'),
   }),
 ]);
 
@@ -215,10 +215,7 @@ export const ContractGroupSchema = z.object({
   groupDescriptionShort: z
     .string()
     .min(1)
-    .refine(
-      (s) => [...s].length <= SUMMARY_MAX_LENGTH,
-      `at most ${SUMMARY_MAX_LENGTH} characters`,
-    ),
+    .refine((s) => [...s].length <= SUMMARY_MAX_LENGTH, `at most ${SUMMARY_MAX_LENGTH} characters`),
   groupDescriptionKey: z.string().min(1),
   groupDescription: z.string().min(1),
 });
@@ -241,7 +238,7 @@ export function parseCliContract(value: unknown): CliContract {
 
 /** Non-throwing variant. */
 export function safeParseCliContract(
-  value: unknown,
+  value: unknown
 ): z.ZodSafeParseResult<z.infer<typeof CliContractSchema>> {
   return CliContractSchema.safeParse(value);
 }
@@ -249,13 +246,11 @@ export function safeParseCliContract(
 /** Identity invariants: a command's path, key and domain must agree. */
 function checkIdentity(cmd: ContractCommand): string[] {
   const problems: string[] = [];
-  if (cmd.pathKey !== cmd.path.join(" ")) {
+  if (cmd.pathKey !== cmd.path.join(' ')) {
     problems.push(`${cmd.pathKey}: pathKey does not match path`);
   }
   if (cmd.domain !== cmd.path[0]) {
-    problems.push(
-      `${cmd.pathKey}: domain "${cmd.domain}" is not the first path segment`,
-    );
+    problems.push(`${cmd.pathKey}: domain "${cmd.domain}" is not the first path segment`);
   }
   return problems;
 }
@@ -271,17 +266,10 @@ function checkProxyCapability(cmd: ContractCommand): string[] {
   const problems: string[] = cmd.proxyCapable ? proxyCapableProblems(cmd) : [];
 
   if (!cmd.proxyCapable && cmd.proxyBlockedReason === undefined) {
-    problems.push(
-      `${cmd.pathKey}: not proxyCapable but gives no proxyBlockedReason`,
-    );
+    problems.push(`${cmd.pathKey}: not proxyCapable but gives no proxyBlockedReason`);
   }
-  if (
-    cmd.proxyBlockedReasonKey !== undefined &&
-    cmd.proxyBlockedReason === undefined
-  ) {
-    problems.push(
-      `${cmd.pathKey}: proxyBlockedReasonKey set without a proxyBlockedReason`,
-    );
+  if (cmd.proxyBlockedReasonKey !== undefined && cmd.proxyBlockedReason === undefined) {
+    problems.push(`${cmd.pathKey}: proxyBlockedReasonKey set without a proxyBlockedReason`);
   }
 
   return problems;
@@ -290,18 +278,16 @@ function checkProxyCapability(cmd: ContractCommand): string[] {
 /** What a proxyCapable command may not be: off the machine plane unless executor-served, interactive, or carrying a block reason. */
 function proxyCapableProblems(cmd: ContractCommand): string[] {
   const problems: string[] = [];
-  if (cmd.plane !== "machine" && !EXECUTOR_SERVED_COMMANDS.has(cmd.pathKey)) {
+  if (cmd.plane !== 'machine' && !EXECUTOR_SERVED_COMMANDS.has(cmd.pathKey)) {
     problems.push(
-      `${cmd.pathKey}: proxyCapable but plane is "${cmd.plane}" and the command is not executor-served`,
+      `${cmd.pathKey}: proxyCapable but plane is "${cmd.plane}" and the command is not executor-served`
     );
   }
   if (cmd.interactive) {
     problems.push(`${cmd.pathKey}: proxyCapable but interactive`);
   }
   if (cmd.proxyBlockedReason !== undefined) {
-    problems.push(
-      `${cmd.pathKey}: proxyCapable but carries a proxyBlockedReason`,
-    );
+    problems.push(`${cmd.pathKey}: proxyCapable but carries a proxyBlockedReason`);
   }
   return problems;
 }
@@ -318,26 +304,20 @@ function checkSemantics(cmd: ContractCommand): string[] {
   const summaryLength = [...cmd.summary].length;
   if (summaryLength > SUMMARY_MAX_LENGTH) {
     problems.push(
-      `${cmd.pathKey}: summary is ${summaryLength} characters, over ${SUMMARY_MAX_LENGTH}`,
+      `${cmd.pathKey}: summary is ${summaryLength} characters, over ${SUMMARY_MAX_LENGTH}`
     );
   }
   if (cmd.preview) {
     const flag = cmd.preview.flag;
     const opt = cmd.options.find((o) => o.long === flag);
     if (!opt) {
-      problems.push(
-        `${cmd.pathKey}: preview.flag "${flag}" names no option of this command`,
-      );
+      problems.push(`${cmd.pathKey}: preview.flag "${flag}" names no option of this command`);
     } else if (opt.valueTaking) {
-      problems.push(
-        `${cmd.pathKey}: preview.flag "${flag}" takes a value, not a switch`,
-      );
+      problems.push(`${cmd.pathKey}: preview.flag "${flag}" takes a value, not a switch`);
     }
   }
-  if (cmd.destructive === true && cmd.severity === "none") {
-    problems.push(
-      `${cmd.pathKey}: MCP-annotated destructive but severity is "none"`,
-    );
+  if (cmd.destructive === true && cmd.severity === 'none') {
+    problems.push(`${cmd.pathKey}: MCP-annotated destructive but severity is "none"`);
   }
 
   return problems;
@@ -353,13 +333,11 @@ function checkOptionChoices(cmd: ContractCommand): string[] {
   for (const opt of cmd.options) {
     if (!opt.choices) continue;
     if (!opt.valueTaking) {
-      problems.push(
-        `${cmd.pathKey} --${opt.long}: declares choices but takes no value`,
-      );
+      problems.push(`${cmd.pathKey} --${opt.long}: declares choices but takes no value`);
     }
     if (opt.defaultValue !== null && !opt.choices.includes(opt.defaultValue)) {
       problems.push(
-        `${cmd.pathKey} --${opt.long}: default "${opt.defaultValue}" is not one of its choices (${opt.choices.join(", ")})`,
+        `${cmd.pathKey} --${opt.long}: default "${opt.defaultValue}" is not one of its choices (${opt.choices.join(', ')})`
       );
     }
   }
@@ -379,14 +357,10 @@ function checkOptionHints(cmd: ContractCommand): string[] {
 
   for (const opt of cmd.options) {
     if (opt.kinds && !opt.valueTaking) {
-      problems.push(
-        `${cmd.pathKey} --${opt.long}: declares kinds but takes no value`,
-      );
+      problems.push(`${cmd.pathKey} --${opt.long}: declares kinds but takes no value`);
     }
-    if (opt.mandatory && opt.tier === "advanced") {
-      problems.push(
-        `${cmd.pathKey} --${opt.long}: mandatory option may not be tier "advanced"`,
-      );
+    if (opt.mandatory && opt.tier === 'advanced') {
+      problems.push(`${cmd.pathKey} --${opt.long}: mandatory option may not be tier "advanced"`);
     }
   }
 
@@ -407,7 +381,7 @@ function checkExamples(cmd: ContractCommand): string[] {
   for (const ex of cmd.examples) {
     if (ex.command !== prefix && !ex.command.startsWith(`${prefix} `)) {
       problems.push(
-        `${cmd.pathKey}: example ${JSON.stringify(ex.command)} does not start with "${prefix}"`,
+        `${cmd.pathKey}: example ${JSON.stringify(ex.command)} does not start with "${prefix}"`
       );
     }
   }
@@ -420,10 +394,32 @@ function checkOutput(cmd: ContractCommand): string[] {
   if (!cmd.output) return [];
   if (!cmd.output.columns.includes(cmd.output.primaryKey)) {
     return [
-      `${cmd.pathKey}: output.primaryKey "${cmd.output.primaryKey}" is not one of its columns (${cmd.output.columns.join(", ")})`,
+      `${cmd.pathKey}: output.primaryKey "${cmd.output.primaryKey}" is not one of its columns (${cmd.output.columns.join(', ')})`,
     ];
   }
   return [];
+}
+
+/** A create rule bound to no positional or option names no repo, so only a `*` opt-in would ever admit it. */
+function checkCreatesGrandBindings(
+  cmd: ContractCommand,
+  byName: ReadonlyMap<string, unknown>
+): string[] {
+  const problems: string[] = [];
+  if (cmd.createsGrand && !byName.has(cmd.createsGrand.namePositional)) {
+    problems.push(
+      `${cmd.pathKey}: createsGrand.namePositional "${cmd.createsGrand.namePositional}" names no positional`
+    );
+  }
+  if (
+    cmd.createsGrand?.nameOption &&
+    !cmd.options.some((o) => o.long === cmd.createsGrand?.nameOption)
+  ) {
+    problems.push(
+      `${cmd.pathKey}: createsGrand.nameOption "${cmd.createsGrand.nameOption}" names no option`
+    );
+  }
+  return problems;
 }
 
 /**
@@ -439,46 +435,27 @@ function checkPositionalBindings(cmd: ContractCommand): string[] {
   const problems: string[] = [];
   const byName = new Map(cmd.positionals.map((p) => [p.name, p]));
 
-  const repoRef = cmd.positionals.find((p) => p.kind === "repo-ref");
+  const repoRef = cmd.positionals.find((p) => p.kind === 'repo-ref');
   if (repoRef && cmd.repoPositional !== repoRef.name) {
     problems.push(
-      `${cmd.pathKey}: has a repo-ref positional "${repoRef.name}" but repoPositional is ${JSON.stringify(cmd.repoPositional)}`,
+      `${cmd.pathKey}: has a repo-ref positional "${repoRef.name}" but repoPositional is ${JSON.stringify(cmd.repoPositional)}`
     );
   }
-  const machineRef = cmd.positionals.find((p) => p.kind === "machine");
+  const machineRef = cmd.positionals.find((p) => p.kind === 'machine');
   if (machineRef && cmd.machinePositional !== machineRef.name) {
     problems.push(
-      `${cmd.pathKey}: has a machine positional "${machineRef.name}" but machinePositional is ${JSON.stringify(cmd.machinePositional)}`,
+      `${cmd.pathKey}: has a machine positional "${machineRef.name}" but machinePositional is ${JSON.stringify(cmd.machinePositional)}`
     );
   }
-  if (
-    cmd.repoPositional !== null &&
-    byName.get(cmd.repoPositional)?.kind !== "repo-ref"
-  ) {
+  if (cmd.repoPositional !== null && byName.get(cmd.repoPositional)?.kind !== 'repo-ref') {
     problems.push(
-      `${cmd.pathKey}: repoPositional "${cmd.repoPositional}" is not a repo-ref positional`,
+      `${cmd.pathKey}: repoPositional "${cmd.repoPositional}" is not a repo-ref positional`
     );
   }
-  // A create rule bound to no positional names no repo, so only a `*` opt-in would ever admit it.
-  if (cmd.createsGrand && !byName.has(cmd.createsGrand.namePositional)) {
+  problems.push(...checkCreatesGrandBindings(cmd, byName));
+  if (cmd.machinePositional !== null && byName.get(cmd.machinePositional)?.kind !== 'machine') {
     problems.push(
-      `${cmd.pathKey}: createsGrand.namePositional "${cmd.createsGrand.namePositional}" names no positional`,
-    );
-  }
-  if (
-    cmd.createsGrand?.nameOption &&
-    !cmd.options.some((o) => o.long === cmd.createsGrand?.nameOption)
-  ) {
-    problems.push(
-      `${cmd.pathKey}: createsGrand.nameOption "${cmd.createsGrand.nameOption}" names no option`,
-    );
-  }
-  if (
-    cmd.machinePositional !== null &&
-    byName.get(cmd.machinePositional)?.kind !== "machine"
-  ) {
-    problems.push(
-      `${cmd.pathKey}: machinePositional "${cmd.machinePositional}" is not a machine positional`,
+      `${cmd.pathKey}: machinePositional "${cmd.machinePositional}" is not a machine positional`
     );
   }
 
@@ -488,15 +465,15 @@ function checkPositionalBindings(cmd: ContractCommand): string[] {
 /** Every name a rule mentions. */
 function ruleNames(rule: ContractRule): string[] {
   switch (rule.kind) {
-    case "oneOf":
+    case 'oneOf':
       return [...rule.names, ...(rule.unless ? [rule.unless] : [])];
-    case "anyOf":
+    case 'anyOf':
       return rule.names;
-    case "requires":
+    case 'requires':
       return [rule.name, ...rule.needs];
-    case "excludes":
+    case 'excludes':
       return [rule.name, ...rule.conflicts];
-    case "shape":
+    case 'shape':
       return [rule.name];
   }
 }
@@ -511,15 +488,10 @@ function checkRules(cmd: ContractCommand): string[] {
     const where = `${cmd.pathKey}: rule ${i} (${rule.kind})`;
     const problems = ruleNames(rule)
       .filter((name) => !options.has(name) && !positionals.has(name))
-      .map(
-        (name) =>
-          `${where} names "${name}", which is no option or positional of the command`,
-      );
-    const option = rule.kind === "shape" ? options.get(rule.name) : undefined;
+      .map((name) => `${where} names "${name}", which is no option or positional of the command`);
+    const option = rule.kind === 'shape' ? options.get(rule.name) : undefined;
     if (option && !option.valueTaking) {
-      problems.push(
-        `${where} names the switch "${option.long}", which carries no value`,
-      );
+      problems.push(`${where} names the switch "${option.long}", which carries no value`);
     }
     return problems;
   });
@@ -528,15 +500,13 @@ function checkRules(cmd: ContractCommand): string[] {
 /** What a detachable command must not be: off the proxy, off the machine plane (it runs no machine job there), or a job verb. */
 function checkDetachableCommand(cmd: ContractCommand): string[] {
   const problems: string[] = [];
-  if (!cmd.proxyCapable)
-    problems.push(`${cmd.pathKey}: detachable but not proxyCapable`);
-  if (cmd.plane !== "machine") {
+  if (!cmd.proxyCapable) problems.push(`${cmd.pathKey}: detachable but not proxyCapable`);
+  if (cmd.plane !== 'machine') {
     problems.push(
-      `${cmd.pathKey}: detachable but plane is "${cmd.plane}", so it runs no machine job`,
+      `${cmd.pathKey}: detachable but plane is "${cmd.plane}", so it runs no machine job`
     );
   }
-  if (cmd.domain === "job")
-    problems.push(`${cmd.pathKey}: a job verb cannot be detachable`);
+  if (cmd.domain === 'job') problems.push(`${cmd.pathKey}: a job verb cannot be detachable`);
   return problems;
 }
 
@@ -549,16 +519,12 @@ function checkDetachableCommand(cmd: ContractCommand): string[] {
 function checkDetachable(cmd: ContractCommand): string[] {
   const problems: string[] = [];
   if (cmd.detachable) problems.push(...checkDetachableCommand(cmd));
-  const exception = cmd.proxyCapable && cmd.domain !== "job" && !cmd.detachable;
+  const exception = cmd.proxyCapable && cmd.domain !== 'job' && !cmd.detachable;
   if (exception && !cmd.detachBlockedReason) {
-    problems.push(
-      `${cmd.pathKey}: proxyable but not detachable, with no detachBlockedReason`,
-    );
+    problems.push(`${cmd.pathKey}: proxyable but not detachable, with no detachBlockedReason`);
   }
   if (!exception && cmd.detachBlockedReason) {
-    problems.push(
-      `${cmd.pathKey}: detachBlockedReason set on a command that is not an exception`,
-    );
+    problems.push(`${cmd.pathKey}: detachBlockedReason set on a command that is not an exception`);
   }
   return problems;
 }
@@ -567,23 +533,20 @@ function checkDetachable(cmd: ContractCommand): string[] {
 function checkGroups(contract: CliContract): string[] {
   const problems: string[] = [];
   // Code-unit order, as the generator sorts (generate-cli-contract.ts buildGroups): locale collation could refuse a valid index (review 7d08bb7f.3).
-  const byCodeUnit = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
-  const topLevel = [...new Set(contract.commands.map((c) => c.path[0]))].sort(
-    byCodeUnit,
-  );
+  const byCodeUnit = (a: string, b: string) => {
+    if (a < b) return -1;
+    return a > b ? 1 : 0;
+  };
+  const topLevel = [...new Set(contract.commands.map((c) => c.path[0]))].sort(byCodeUnit);
   const indexed = contract.groups.map((g) => g.name);
   const sorted = [...indexed].sort(byCodeUnit);
-  if (indexed.join("\n") !== sorted.join("\n"))
-    problems.push("groups: not sorted by name");
-  if (new Set(indexed).size !== indexed.length)
-    problems.push("groups: duplicate entry");
+  if (indexed.join('\n') !== sorted.join('\n')) problems.push('groups: not sorted by name');
+  if (new Set(indexed).size !== indexed.length) problems.push('groups: duplicate entry');
   for (const name of topLevel) {
-    if (!indexed.includes(name))
-      problems.push(`groups: no entry for top-level command "${name}"`);
+    if (!indexed.includes(name)) problems.push(`groups: no entry for top-level command "${name}"`);
   }
   for (const name of indexed) {
-    if (!topLevel.includes(name))
-      problems.push(`groups: "${name}" names no contract command`);
+    if (!topLevel.includes(name)) problems.push(`groups: "${name}" names no contract command`);
   }
   return problems;
 }
@@ -607,7 +570,7 @@ export function checkContractInvariants(contract: CliContract): string[] {
       ...checkPositionalBindings(cmd),
       ...checkRules(cmd),
       ...checkDetachable(cmd),
-      ...checkSemantics(cmd),
+      ...checkSemantics(cmd)
     );
     if (seen.has(cmd.pathKey)) problems.push(`${cmd.pathKey}: duplicate entry`);
     seen.add(cmd.pathKey);
@@ -617,8 +580,7 @@ export function checkContractInvariants(contract: CliContract): string[] {
 
   const seenCodes = new Set<string>();
   for (const row of contract.errorCodes) {
-    if (seenCodes.has(row.code))
-      problems.push(`error code ${row.code}: duplicate entry`);
+    if (seenCodes.has(row.code)) problems.push(`error code ${row.code}: duplicate entry`);
     seenCodes.add(row.code);
   }
 

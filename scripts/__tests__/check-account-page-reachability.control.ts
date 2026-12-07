@@ -153,7 +153,7 @@ async function main(): Promise<void> {
   const empty = pruningControls([]);
   check(
     'CONTROL: an empty lookup-table list is refused by name and registers no pruning check',
-    empty !== undefined && empty.includes('LOOKUP_TABLE_FILES is empty') && passed === before,
+    empty?.includes('LOOKUP_TABLE_FILES is empty') === true && passed === before,
     { rc: null, out: String(empty) }
   );
   const refused = pruningControls();

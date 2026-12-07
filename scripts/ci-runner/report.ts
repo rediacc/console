@@ -996,19 +996,23 @@ export function streamSelftest(): { failures: string[]; assertions: number } {
     sink.gate(res('w:ok', 'ok'));
     sink.gate({ ...res('w:red', 'fail', '::finding::rule/k9\n'), timedOutMs: 5000 });
     const midRun = readReport(fs.readFileSync(file, 'utf8'));
+    const settledOk = midRun.settled['w:ok'] as ReportGate | undefined;
+    const settledRed = midRun.settled['w:red'] as ReportGate | undefined;
     check(
       !midRun.ended &&
         midRun.error === undefined &&
         midRun.torn === 0 &&
         midRun.planned.join() === 'w:ok,w:red,w:never' &&
         midRun.unfinished.join() === 'w:never' &&
-        midRun.settled['w:ok'].status === 'ok' &&
-        midRun.settled['w:ok'].exitCode === 0 &&
-        midRun.settled['w:ok'].ms === 1500 &&
-        midRun.settled['w:red'].status === 'fail' &&
-        midRun.settled['w:red'].exitCode === 1 &&
-        midRun.settled['w:red'].timedOutMs === 5000 &&
-        midRun.settled['w:red'].findings?.join() === 'rule/k9',
+        settledOk !== undefined &&
+        settledOk.status === 'ok' &&
+        settledOk.exitCode === 0 &&
+        settledOk.ms === 1500 &&
+        settledRed !== undefined &&
+        settledRed.status === 'fail' &&
+        settledRed.exitCode === 1 &&
+        settledRed.timedOutMs === 5000 &&
+        settledRed.findings?.join() === 'rule/k9',
       `rows written by openReportFile must read back as settled gates with a missing end row, got ${JSON.stringify(midRun)}`
     );
     sink.end(1, 42);

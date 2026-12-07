@@ -1199,7 +1199,9 @@ function controlLocaleIdenticalOnly(): void {
     }
     const stats = checkLocaleDir('control', tmp, true).stats;
     const reported = (lang: string): string =>
-      [...(stats?.[lang]?.untranslatedKeys ?? [])].sort().join(',');
+      [...(stats?.[lang]?.untranslatedKeys ?? [])]
+        .sort((a, b) => Number(a > b) - Number(a < b))
+        .join(',');
     const expected: Record<string, string> = { fr: 'c', it: 'a,n', de: 'a,c,n' };
     // 'Custom' is exempt under the pricing plan keys only: the same value under another key is still reported.
     const plan = {
