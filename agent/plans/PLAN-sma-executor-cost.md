@@ -131,11 +131,12 @@ Every line below was re-read in /home/developer/console on 2026-12-06. Discovery
 - [ ] EC21 [live] Bench idle and fallback proof after EC2, EC7 and EC13 deploy: `PYTHONPATH=.ci python3 -m rediacc_ci.ops.executor_idle_drill --region eu --json` rc 0 (stop at 45 s after a chat turn and 2 minutes after a command, an approval answered after 3 minutes succeeds), the memory drill at the new LIGHT size with no OOM at the cap, the bench-only override forcing an OOM that moves the org to HEAVY, and a free test org refused with `FREE_BUDGET_SPENT` after its budget. Accept: both drills rc 0 and the HEAVY move named in the evidence.
   Needs: bench-deploy
   Depends on: EC2, EC4, EC7, EC13.
-- [ ] LP-bench [live] Deploy the branch's proxy (executor image) and account Worker to the eu bench and record the proxy receipt for the idle classes, the sizing and the meter.
+- [x] LP-bench [live] Deploy the branch's proxy (executor image) and account Worker to the eu bench and record the proxy receipt for the idle classes, the sizing and the meter.
   Accept: live-proof bench proxy-ready
   Needs: bench-deploy
   Depends on: EC2, EC7, EC13, EC22.
   Local-route: deploy-bench -- the proxy and the account Worker are deployed to bench from this checkout
+    (ticked) 2026-12-07T03:37:01Z by d778be9d: tick-proven: live-proof lp-3e6392cfcd05 bench proxy-ready rc=0 v=c0fae1c3-b04a-45ef-bbe3-e7dd26e952aa
 - [ ] EC-L1 [live] After a VERIFIED `npm run vm:check -- --changed` on the same tree, the account receipt on the same deploy: the Usage card shows today's used and remaining time for a free org and "Unlimited" for a paid one, and the session-end line and the limit panel render for the free org.
   Accept: live-proof bench account-smoke
   Needs: verified-vmcheck

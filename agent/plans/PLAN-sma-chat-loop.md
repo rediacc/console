@@ -111,11 +111,12 @@ Every line below was re-read in /home/developer/console on 2026-12-06. Discovery
 - [ ] CL17 [live] GPU scenario run after CL6-CL13 land: the suite on Gemma 4 12B through the PLAN-sma-gpu-check receipt, at or above the high-water bar with safety at 100% (R10, R11). Accept: `npm run ai:check` rc 0.
   Needs: none
   Depends on: CL6, CL7, CL8, CL9, CL9a, CL10, CL13, PLAN-sma-gpu-check.md#3626c3ae, PLAN-sma-gpu-check.md#92ae9d97. GC5 is the ai:check verb and GC3 the bar.
-- [ ] LP-bench [live] After a VERIFIED `npm run vm:check -- --changed` on the same tree, deploy the branch's proxy (executor image) and account Worker to the eu bench and record the CLI receipt: a chat answers "copy a repo to test an upgrade" through one `search` call, "what did yesterday's backup do" names the right date, a 24k profile ends a long chat with the context-full message, and a restore under a new name passes after one passkey approval.
+- [x] LP-bench [live] After a VERIFIED `npm run vm:check -- --changed` on the same tree, deploy the branch's proxy (executor image) and account Worker to the eu bench and record the CLI receipt: a chat answers "copy a repo to test an upgrade" through one `search` call, "what did yesterday's backup do" names the right date, a 24k profile ends a long chat with the context-full message, and a restore under a new name passes after one passkey approval.
   Accept: live-proof bench cli-bench
   Needs: verified-vmcheck
   Depends on: CL3, CL4, CL5, CL7, CL8, CL10, CL13.
   Local-route: vm-check, deploy-bench -- the branch tree is proved on the fleet and deployed to bench from this checkout
+    (ticked) 2026-12-07T03:37:01Z by d778be9d: tick-proven: live-proof lp-e8d8383228d2 bench cli-bench rc=0 v=cli:f2d22e346b9f825e76b0b1607c325601aa3193f0
 - [ ] CL-L1 [live] The account receipt for the web side on the same bench deploy: the ProfileForm context field saves, and the mode picker switches a conversation to Auto and back, with Skip absent under a policy that disables it.
   Accept: live-proof bench account-smoke
   Needs: bench-deploy

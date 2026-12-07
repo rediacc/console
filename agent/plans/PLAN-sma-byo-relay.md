@@ -194,9 +194,10 @@ R43 lets transport, routing and the page proceed before PQ0-PQ3. The header carr
   Depends on: BR6, BR9, PLAN-post-quantum.md#14c606fb, PLAN-post-quantum.md#448e1824, PLAN-post-quantum.md#3ddb6841, PLAN-post-quantum.md#31b39c94, PLAN-sma-security-first.md#6ec6e310, PLAN-sma-security-first.md#02921dde.
   Local-route: deploy-proxy-bench, bench-cli -- the proxy is redeployed to bench from this checkout mid-run, and the runner and the chat use the CLI built here
   Owns: none -- runs only. Accept: each of the five outcomes recorded in the tick with the command and its rc; this box also records the CLI receipt (`live-proof bench cli-bench`) for the runner client and the executor provider.
-- [ ] LP-bench [live] Deploy the branch's proxy Worker to the eu bench and record the proxy receipt for the relay object, the egress and the connect route.
+- [x] LP-bench [live] Deploy the branch's proxy Worker to the eu bench and record the proxy receipt for the relay object, the egress and the connect route.
   Depends on: BR2, BR3, PLAN-post-quantum.md#14c606fb, PLAN-post-quantum.md#448e1824, PLAN-post-quantum.md#3ddb6841, PLAN-post-quantum.md#31b39c94, PLAN-sma-security-first.md#6ec6e310, PLAN-sma-security-first.md#02921dde.
   Accept: live-proof bench proxy-ready
+    (ticked) 2026-12-07T03:37:01Z by d778be9d: tick-proven: live-proof lp-a73f70a889e0 bench proxy-ready rc=0 v=c0fae1c3-b04a-45ef-bbe3-e7dd26e952aa
 
 ## Risks
 

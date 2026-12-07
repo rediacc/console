@@ -163,9 +163,10 @@ A `local` preset is admitted only where the executor runs as the on-prem daemon,
   Depends on: OP8, PLAN-enterprise-tenants.md#92d4fea4. CL4 proves the plain air-gapped install.
   Local-route: vm-check -- the ops fleet VM .12 runs the offline install from this checkout's CLI
   Owns: none -- runs only. Accept: the bundle and install commands rc 0 and the tampered-bundle install rc 1, each recorded in the tick.
-- [ ] LP-bench [live] Deploy the branch's account Worker to the eu bench and record the CLI receipt for the install, bundle and `server ai` verbs and the local profile.
+- [x] LP-bench [live] Deploy the branch's account Worker to the eu bench and record the CLI receipt for the install, bundle and `server ai` verbs and the local profile.
   Depends on: OP5, OP6, OP8, OP12.
   Accept: live-proof bench cli-bench
+    (ticked) 2026-12-07T03:37:00Z by d778be9d: tick-proven: live-proof lp-2b5f02938c49 bench cli-bench rc=0 v=cli:f2d22e346b9f825e76b0b1607c325601aa3193f0
 - [ ] LP-hostinger [live] Fresh hostinger receipt through `--config eu-bench` for the inventory v2 fields after `rdc machine setup` with this branch's renet.
   Depends on: OP1.
   Accept: live-proof hostinger renet-live

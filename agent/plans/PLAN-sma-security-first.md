@@ -68,10 +68,11 @@ For every box of this plan the failing test and its fix land in one commit; the 
 - [ ] SX1 [lead] Write agent/programs/small-model-ai/05-threat-model.md: actors, who can write each input (user, tool output, docs, cards, model, runner), which guard box stops what, residual risks; ids and box signatures only, trigger-level detail in private/ai-lab (L2a).
   Depends on: none.
   Accept: `test -s agent/programs/small-model-ai/05-threat-model.md && grep -c '#[0-9a-f]\{8\}' agent/programs/small-model-ai/05-threat-model.md` rc 0
-- [ ] LP-bench [live] Deploy the branch's executor to the eu bench, then: a chat turn whose tool output carries a canary secret shows the model only the placeholder; a hosted MCP call of an X-class command answers the coded refusal; a form proposing an excluded command is refused before it shows; an unresolvable target on a state-changing call is refused before any card.
+- [x] LP-bench [live] Deploy the branch's executor to the eu bench, then: a chat turn whose tool output carries a canary secret shows the model only the placeholder; a hosted MCP call of an X-class command answers the coded refusal; a form proposing an excluded command is refused before it shows; an unresolvable target on a state-changing call is refused before any card.
   Depends on: GR1, GR2, GR3, GR18, SC2, SC3, SC4.
   Accept: live-proof bench cli-bench
   Needs: bench-deploy
+    (ticked) 2026-12-07T03:37:00Z by d778be9d: tick-proven: live-proof lp-dd741de2d390 bench cli-bench rc=0 v=cli:f2d22e346b9f825e76b0b1607c325601aa3193f0
 
 ## Risks
 

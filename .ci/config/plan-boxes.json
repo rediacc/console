@@ -5303,11 +5303,10 @@
       "owner": "5646b51c",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 22,
-      "done": 1,
+      "open": 21,
+      "done": 2,
       "open_sigs": [
         "04d3b353",
-        "05425b88",
         "0a2a6c2b",
         "299bdab0",
         "2b94d219",
@@ -5330,6 +5329,7 @@
         "f50441d2"
       ],
       "done_sigs": [
+        "05425b88",
         "3ef37b4d"
       ]
     },
@@ -5338,14 +5338,13 @@
       "owner": "5646b51c",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 20,
-      "done": 0,
+      "open": 19,
+      "done": 1,
       "open_sigs": [
         "055a3059",
         "0eb40ae8",
         "1b0458f1",
         "2a829b46",
-        "3d095536",
         "4100d727",
         "48c9bd30",
         "58a9e320",
@@ -5362,7 +5361,9 @@
         "e5beb000",
         "f6af6aaf"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "3d095536"
+      ]
     },
     "agent/plans/PLAN-sma-command-knowledge.md": {
       "status": "approved",
@@ -5434,8 +5435,8 @@
       "owner": "5646b51c",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 23,
-      "done": 1,
+      "open": 22,
+      "done": 2,
       "open_sigs": [
         "058181b5",
         "0bd0049d",
@@ -5450,7 +5451,6 @@
         "626fb04b",
         "6ae95b2d",
         "79435883",
-        "8c6e0c5f",
         "968c1ed3",
         "a2ab4ac4",
         "c88e072c",
@@ -5462,6 +5462,7 @@
         "eb024400"
       ],
       "done_sigs": [
+        "8c6e0c5f",
         "a66be436"
       ]
     },
@@ -5555,8 +5556,8 @@
       "owner": "5646b51c",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 17,
-      "done": 2,
+      "open": 16,
+      "done": 3,
       "open_sigs": [
         "02cd6ea6",
         "1b9d2266",
@@ -5565,7 +5566,6 @@
         "4b067f1a",
         "5ad09bf4",
         "63d8d2c6",
-        "6516a0fb",
         "6eff2051",
         "a343f042",
         "b012f55d",
@@ -5578,6 +5578,7 @@
       ],
       "done_sigs": [
         "5d3869a9",
+        "6516a0fb",
         "db1fa85d"
       ]
     },
@@ -5608,8 +5609,8 @@
       "owner": "5646b51c",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 8,
-      "done": 2,
+      "open": 7,
+      "done": 3,
       "open_sigs": [
         "02921dde",
         "1a0f4f6a",
@@ -5617,12 +5618,12 @@
         "6ec6e310",
         "84f5abfb",
         "8809e693",
-        "ae4041ec",
         "c68bef69"
       ],
       "done_sigs": [
         "1db7e36c",
-        "994005d1"
+        "994005d1",
+        "ae4041ec"
       ]
     },
     "agent/plans/PLAN-ssr-nav-locale.md": {
