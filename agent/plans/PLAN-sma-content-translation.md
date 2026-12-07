@@ -88,9 +88,14 @@ Facts re-read on 2026-12-06 in /home/developer/console, branch 1121-1. A writer 
   Control: a command removed from the fixture contract makes the route's build fail, and a page data row with a missing translation key fails check:i18n.
   Accept: `npm run build:www` rc 0 within its budget, `npm run check:ci-search-index` rc 0, `npm run check:i18n` rc 0
   Depends on: PLAN-sma-command-knowledge.md#7710a1ff. CK16 exports the page data.
+    (corrected ASKED:2026-12-07T06:11Z) Superseded by ruling R60: no per-command pages and no per-command route ship. The existing single command reference page `/en/docs/cli-application` stays the one page, and CT20 carries the work. This box closes with CT20's landed commit.
 - [ ] CT10 [writer] The llms routes (Design 7): llms.txt links every per-command `.md` page, llms-full.txt gains the generated English commands section, and the `.md` route and the docs zip resolve `{{t:` keys for generated pages instead of serving raw keys. Owns: packages/www/src/pages/llms.txt.ts, packages/www/src/pages/llms-full.txt.ts, packages/www/src/pages/[lang]/docs/[slug].md.ts, packages/www/src/pages/docs-markdown.zip.ts.
   Red first: a route test fails while any served body holds `{{t:` or a leaf is missing from the commands section. Accept: `cd packages/www && npx vitest run src/pages/__tests__` rc 0
   Depends on: CT9, PLAN-sma-command-knowledge.md#f8eb6660. CK17 builds the commands section.
+    (corrected ASKED:2026-12-07T06:11Z) Per ruling R60, llms.txt links the single page `cli-application.md` and its per-command anchors instead of per-command pages, and `en/cli-application` leaves `EXCLUDED_SLUGS` in `packages/www/src/pages/llms.txt.ts:15`. The `{{t:` resolution in the `.md` route and the docs zip still applies, now to the single page.
+- [ ] CT20 [writer] Single command reference page per ruling R60: every command's card content (questions, for / not for, use-X-instead) renders as an anchored section on the existing `cli-application` page, from command-cards.generated.json, in English with the stable section labels translated per L1, and `packages/www/scripts/generate-cli-command-pages.js` (CK16, landed in 402c7935ef) is retired or folded into the single page's generator, since no per-command page ships. Owns: packages/www/scripts/generate-cli-docs.js, packages/www/scripts/generate-cli-command-pages.js, packages/www/scripts/__tests__/**, packages/www/src/content/docs/*/cli-application.md.
+  Red first: a test rendering the reference page from a fixture contract fails while any command lacks its anchored card section or any per-command page file is still emitted. Accept: `cd packages/www && npx vitest run scripts/__tests__` rc 0 and `npm run build:www` rc 0
+  Depends on: PLAN-sma-command-knowledge.md#7710a1ff. CK16 holds the page data the single page now reads.
 
 ### Wave D: the single translation wave
 

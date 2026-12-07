@@ -204,3 +204,13 @@ Source: `/home/developer/rag-probe/discovery/QUESTIONS.md`. Each took the recomm
 | D-28 | GPU box down: an operator-signed waiver per PR, recorded, plus a catch-up run when the box returns | |
 | D-29 | wave 0 adds a Gemma multi-turn simulator baseline before any tuning, plus hold-out and paraphrase sets so tuning cannot overfit the eval | R10 |
 | D-30 | work order: wave 0 pins, baseline, overlay; 1 CLI-only safety fixes and CPU tier; 2 shared landing 1 (policy fixes); 3 Gemma tuning and shared landing 2; 4 GPU receipt and verifier; 5 fix flow and operator class; 6 on-prem AI and BYO docs; 7 translation wave, per-command and scenario pages | mapped onto the ten plans in `04-execution-guide.md` |
+
+## Rulings after the program was committed (operator /ask, 2026-12-07)
+
+**R57** (ASKED:2026-12-07T06:11Z): lead decision L1 (translations: AI-facing text English-only; stable UI strings translated inside their own plan; docs and www prose in the final wave) is confirmed and is no longer open to veto.
+
+**R58** (ASKED:2026-12-07T06:11Z): lead decisions L2 and L3 are confirmed (the security-first PR ships first; a read-write shell command naming an unmentioned host is held even in Skip; machine removal requires a recent off-machine backup; runner key rotation needs an admin short-code confirmation; the rest of L2 and L3 as recorded).
+
+**R59** (ASKED:2026-12-07T06:11Z): open question O9 is settled: if the LIGHT executor shrinks to 512 MiB, the saving buys capacity (about twice the concurrent executors per region for the same budget, and a larger free share), not a lower bill.
+
+**R60** (ASKED:2026-12-07T06:11Z): no per-command pages. The existing single command reference page `https://www.rediacc.com/en/docs/cli-application` stays the one page, and the program improves it: each command's card content (questions, for and not for, use-X-instead) as an anchored section on that page, the page included in llms.txt and llms-full.txt, and its markdown route rendering real text instead of unresolved placeholders. This replaces the per-command page generation and its per-group fallback (CT9 corrected, CT20 added in PLAN-sma-content-translation.md).

@@ -49,8 +49,8 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - epic 29d3123a, plan agent/plans/PLAN-tooling-speed.md, outside the set, 1247 commit(s) on the branch, 0 open item(s): Tooling speed: Stop hook, profiler, lifecycle, watchdog, wrangler lane
   - epic dfaac428, plan agent/plans/PLAN-tooling-code-reduction.md, outside the set, 5 commit(s) on the branch, 0 open item(s): Tooling code reduction: scaffolding, gate generator, env registry, gate tables, hook tables, fire ledger
   - epic dcc5af7a, plan agent/plans/PLAN-console-contract-semantics.md, outside the set, 29 commit(s) on the branch, 0 open item(s): Console rework program: plans and decisions (agent/programs/console-rework)
-  - epic a43284ad, no plan, 108 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
-- Writers: 1 live (session d778be9d): worker:a47d062ebbf2eb177.
+  - epic a43284ad, no plan, 115 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
+- Writers: 0 live (session d778be9d).
 - Leased items: 248: #015a4469 (worker:brzdcrzlz, d778be9d), #021c84b2 (worker:brzdcrzlz, d778be9d), #04318e31 (worker:brzdcrzlz, d778be9d), #04c2746f (worker:brzdcrzlz, d778be9d), #0501ed6a (worker:brzdcrzlz, d778be9d), #053668bd (worker:brzdcrzlz, d778be9d), #069b1ad8 (worker:brzdcrzlz, d778be9d), #093091db (worker:brzdcrzlz, d778be9d), #09bc1591 (worker:brzdcrzlz, d778be9d), #0ad44fb3 (worker:brzdcrzlz, d778be9d), #0bc9a26e (worker:brzdcrzlz, d778be9d), #0e4a77f8 (worker:brzdcrzlz, d778be9d), and 236 more.
 - Next plan: agent/plans/PLAN-backup-program.md, Promoted entry 2; starts on the next branch after PR #607 merges.
 <!-- queue:inflight:end -->
@@ -58,7 +58,7 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 ## Promoted
 
 <!-- queue:progress:begin -->
-Promoted: 2 of 183 plans done, 2301 of 3134 boxes done (73%).
+Promoted: 2 of 183 plans done, 2301 of 3135 boxes done (73%).
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -244,7 +244,7 @@ Promoted: 2 of 183 plans done, 2301 of 3134 boxes done (73%).
 | 180 | PLAN-sma-executor-cost.md | 2/24 | 22 open |
 | 181 | PLAN-sma-onprem-ai.md | 3/19 | 16 open |
 | 182 | PLAN-sma-byo-relay.md | 2/23 | 21 open |
-| 183 | PLAN-sma-content-translation.md | 2/19 | 17 open |
+| 183 | PLAN-sma-content-translation.md | 2/20 | 18 open |
 <!-- queue:progress:end -->
 
 1. agent/plans/PLAN-ciquick-cpu.md -- operator ruling ASKED:2026-11-16T11:35Z (fixes A+B+C) and operator 2026-11-17 ("we should prioritze the plan we haven't started to make the ci quick faster"): sound gate reuse, pytest by impact locally, faster slow tests; first in the queue
