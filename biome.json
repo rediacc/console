@@ -304,7 +304,10 @@
             "noMisusedPromises": "error",
             "useNullishCoalescing": "error",
             "useIncludes": "error",
-            "useStringStartsEndsWith": "error",
+            "useStringStartsEndsWith": {
+              "level": "error",
+              "fix": "none"
+            },
             "useRegexpExec": "error"
           },
           "style": {
