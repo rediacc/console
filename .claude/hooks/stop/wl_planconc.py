@@ -79,6 +79,8 @@ LANDED_AWAITING_TICK = "LANDED-AWAITING-TICK"
 BOUND_STATES = (IN_FLIGHT, LANDED_AWAITING_TICK)
 # A brief's `Works-In-Lease: <id>` line: the writer works inside that lease's tree. The one parser of the line, the same pattern `block_writer_brief` checks the lease with; a box IN-FLIGHT in exactly that lease admits the brief (#9f7d2560: a half-done slice is finished in its own lease, not landed first).
 WORKS_IN_RE = re.compile(r"(?<![\w-])Works-In-Lease:[ \t]*`?([A-Za-z0-9][A-Za-z0-9_.-]*)")
+# A brief's `Supersedes-Lease: <id>` line: the writer redoes the work of a lease held `do not land`; the same pattern `block_writer_brief.SUPERSEDES_RE` checks.
+SUPERSEDES_RE = re.compile(r"(?<![\w-])Supersedes-Lease:[ \t]*`?([A-Za-z0-9][A-Za-z0-9_.-]*)")
 # A hold whose reason starts so marks a lease that never lands (`block_writer_brief.NEVER_LAND_PREFIX`), so no follow-up writer finishes a box inside it.
 NEVER_LAND_PREFIX = "do not land"
 
@@ -584,6 +586,7 @@ class BriefBoxes(set):
     """The boxes a brief names, a set of (plan basename, sig8), carrying the brief's `Works-In-Lease` id as `works_in` ("" when it names none), so `box_verdict` reads it from what every caller already passes."""
 
     works_in = ""
+    supersedes = ""
 
 
 def works_in_lease(text: str) -> str:
@@ -596,6 +599,8 @@ def brief_boxes(text: str) -> BriefBoxes:
     """{(plan basename, sig8)} of every box the brief names as `PLAN-x.md#<sig8>` or `PLAN-x.md [<sig8>]` (PLAN-box-lease-binding D5), with the brief's `Works-In-Lease` id on `.works_in`."""
     out = BriefBoxes((m.group(1), m.group(2)) for m in BOX_REF_RE.finditer(str(text or "")))
     out.works_in = works_in_lease(text)
+    m = SUPERSEDES_RE.search(str(text or ""))
+    out.supersedes = m.group(1) if m else ""
     return out
 
 
@@ -659,6 +664,16 @@ def _finishes_in_lease(row, works_in: str) -> bool:
     )
 
 
+def _superseded(row, supersedes: str) -> bool:
+    """True when the box is IN-FLIGHT only in the lease the brief's `Supersedes-Lease:` names and that lease is held never-land: its commits never land, so the box is free for the writer that redoes it."""
+    return bool(
+        supersedes
+        and row["state"] == IN_FLIGHT
+        and row["lease"] == supersedes
+        and _never_land(row["hold"])
+    )
+
+
 def box_reader(root):
     """The guard's reader of the binding states: one call of `wl_boxaudit.bindings(root)`, its answer or its exception kept, so a read warmed before the claim lock is not paid again inside it."""
     memo: list = []
@@ -706,6 +721,7 @@ def box_verdict(named, serving, read, works_in=None) -> Verdict:
     """PLAN-box-lease-binding D5 as one decision: refuse (`box-bound`) when a box the brief names is IN-FLIGHT or LANDED-AWAITING-TICK, with the land or the judge command; admit a brief that names only a plan with a note listing that plan's bound boxes; admit with a note when `read` raises (fail open, loudly). `read` is a zero-argument reader of `wl_boxaudit.bindings`.
 
     `works_in` is the brief's `Works-In-Lease` id, by default `named.works_in` (`brief_boxes`). A box IN-FLIGHT in exactly that lease, not held never-land, is admitted with a note: the follow-up finishes the slice inside the lease that holds it (#9f7d2560). Any other lease, a landed box or no line refuses as before."""
+    named_in = named
     if works_in is None:
         works_in = str(getattr(named, "works_in", "") or "")
     named = {(b, s[:8]) for b, s in (named or ())}
@@ -723,10 +739,20 @@ def box_verdict(named, serving, read, works_in=None) -> Verdict:
             % (type(exc).__name__, str(exc)[:160]),
         )
     hits = sorted(ref for ref in named if ref in bound)
+    supersedes = str(getattr(named_in, "supersedes", "") or "")
     inside = [ref for ref in hits if _finishes_in_lease(bound[ref], works_in)]
-    hits = [ref for ref in hits if ref not in inside]
+    redone = [ref for ref in hits if _superseded(bound[ref], supersedes)]
+    hits = [ref for ref in hits if ref not in inside and ref not in redone]
     if hits:
         return Verdict(False, "box-bound", tuple(_box_line(ref, bound[ref]) for ref in hits))
+    if redone and not inside:
+        return Verdict(
+            True,
+            "ok",
+            (),
+            "these boxes sit only in lease %s, held do not land, which this brief supersedes: %s"
+            % (supersedes, ", ".join("%s#%s" % ref for ref in sorted(redone))),
+        )
     if inside:
         return Verdict(
             True,

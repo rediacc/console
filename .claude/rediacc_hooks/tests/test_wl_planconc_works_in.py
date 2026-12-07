@@ -110,3 +110,25 @@ def test_an_explicit_works_in_argument_wins_over_the_brief():
     named = X.brief_boxes(brief())
     assert X.box_verdict(named, {PLAN}, bindings(), works_in=LEASE).allow
     assert not X.box_verdict(X.brief_boxes(brief(LEASE)), {PLAN}, bindings(), works_in="").allow
+
+
+NEVER = "do not land -- superseded by a synthetic redo"
+
+
+def test_a_superseded_never_land_lease_frees_its_box():
+    """A box in flight only in a lease held `do not land` is admitted when the brief names that lease in `Supersedes-Lease:`."""
+    text = brief() + "Supersedes-Lease: %s\n" % LEASE
+    assert X.brief_boxes(text).supersedes == LEASE
+    got = verdict(text, bindings(hold=NEVER))
+    assert got.allow, got
+    assert LEASE in got.note
+
+
+def test_supersedes_is_refused_for_a_lease_not_held_never_land_or_another_lease():
+    """Control: the line frees nothing when the lease is live, or names a different lease."""
+    live = verdict(brief() + "Supersedes-Lease: %s\n" % LEASE, bindings())
+    assert not live.allow
+    assert live.kind == "box-bound"
+    other = verdict(brief() + "Supersedes-Lease: %s\n" % OTHER, bindings(hold=NEVER))
+    assert not other.allow
+    assert other.kind == "box-bound"
