@@ -258,7 +258,7 @@ class PipelineBuilder {
     this.last().words.push(token);
   }
 
-  /** Moves the `case` state on `token`; true when the token is a pattern word, kept under a `:` head. */
+  /** Moves the `case` state on `token`; true when the token is a pattern word. Each pattern after the first arm's opens its own command, so its words are kept under a `:` head; the first arm's pattern sits on the `case x in` command, whose head is `case`, so its words are never judged as a program either. */
   private casePattern(token: WordToken): boolean {
     const top = this.cases.length - 1;
     const state = this.cases[top];

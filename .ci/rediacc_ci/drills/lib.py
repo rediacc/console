@@ -91,7 +91,7 @@ DRILL_RAW_READ = "REDIACC_DRILL_RAW_READ"
 def raw_read_env(command: str) -> dict[str, str]:
     """The child environment that names `command` as a raw read the harness runs on purpose, for `rdc term connect -c`.
 
-    The CLI refuses an agent's command that only wraps a read with a dedicated rdc command (`assertNotDedicatedWrapper`, packages/cli/src/utils/agent-guard.ts), and vm:check runs in an agent session. A step whose point is the raw read (V1.3: a repository session reaches its own daemon with `docker ps`; I1.4 and K2: container state no rdc command reports) passes this on that one call. The value is the sha256 hex of the exact command, so it names that command and nothing else: a step whose read has a dedicated command uses that command instead (`rdc repo cat`, `rdc repo logs`)."""
+    The CLI refuses an agent's command that only wraps a read with a dedicated rdc command (`assertNotDedicatedWrapper`, packages/cli/src/utils/agent-guard.ts), and vm:check runs in an agent session. A step whose point is the raw read (V1.3: a repository session reaches its own daemon with `docker ps`; I1.4 and K2: container state no rdc command reports) passes this on that one call. The value is the sha256 hex of the exact command, so it names that command and nothing else (a stray or blanket export exempts nothing). It is a usability override like REDIACC_SKIP_FILE_WRITE_GUARD, not a security boundary: anyone can compute the digest, and the detector never refuses an opaque command anyway. A step whose read has a dedicated command uses that command instead (`rdc repo cat`, `rdc repo logs`)."""
     return {DRILL_RAW_READ: hashlib.sha256(command.encode()).hexdigest()}
 
 

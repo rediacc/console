@@ -1703,4 +1703,11 @@ def test_help_and_docstring_state_the_red_vm_rule():
     """Reviews 5e73978e.1 and .2: the usage text names the unknown-need skip and run_target's docstring the red-vm split."""
     flat = " ".join(proof_cycle.CYCLE_HELP.split())
     assert "unknown or malformed" in flat
-    assert "vm_red_split" in proof_cycle.run_target.__doc__
+    doc = " ".join(proof_cycle.run_target.__doc__.split())
+    assert "vm_red_split" in doc
+    # The rule itself, not only the name: every need that still runs on a red vm is named, and the rest is said to be skipped.
+    for need in proof_cycle.VM_FREE_NEEDS:
+        assert "`%s`" % need in doc
+    assert "red vm" in doc
+    assert "the rest are skipped" in doc
+    assert " or ".join("`%s`" % n for n in sorted(proof_cycle.VM_FREE_NEEDS, reverse=True)) in doc

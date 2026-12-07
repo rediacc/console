@@ -719,6 +719,24 @@ describe('case statements: a pattern is not a command', () => {
   });
 
   it.each([
+    ['case x in df) true ;; esac'],
+    ['case x in a) true ;; df) true ;; esac'],
+  ])('%j: a pattern named like a dedicated program is clear in the first and a later arm', (cmd) => {
+    expect(detectDedicated(cmd)).toEqual({ kind: 'clear' });
+  });
+
+  it.each([
+    ['case x in $(cat etc/app.conf)) true ;; esac', CAT],
+    ['case x in a) true ;; $(cat etc/app.conf)) true ;; esac', CAT],
+    ['case x in a) true ;; `cat etc/app.conf`) true ;; esac', CAT],
+    ['case x in a|$(cat etc/app.conf)) true ;; esac', CAT],
+  ])('%j still judges a command substitution inside a pattern', (cmd, naming) => {
+    const v = detectDedicated(cmd);
+    expect(v.kind).toBe('refused');
+    expect(v.kind === 'refused' && v.dedicated).toContain(naming);
+  });
+
+  it.each([
     ['case x in a) cat etc/app.conf ;; esac', CAT],
     ['case x in a) true ;; *) cat etc/app.conf ;; esac', CAT],
     ['case x in\n  *)\n    docker logs web\n    ;;\nesac', LOGS],
