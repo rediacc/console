@@ -333,6 +333,52 @@ SHELL = [
         shell("./run.sh worktree land scripts/ci-runner/manifest.ts"),
         True,
     ),
+    # Operator ruling 2026-12-07: a target behind a loop variable overwrote the manifest and corrupted the lock (allowed, rc 0, before the fix).
+    (
+        "a for loop redirecting onto both files",
+        shell(
+            "for f in manifest.ts gates.lock.json; do git show :scripts/ci-runner/$f > scripts/ci-runner/$f; done"
+        ),
+        True,
+    ),
+    (
+        "a for loop copying onto the lock",
+        shell("for f in gates.lock.json; do cp /tmp/x scripts/ci-runner/$f; done"),
+        True,
+    ),
+    (
+        "a copy onto an unknown name in the registry directory",
+        shell("cp /tmp/x scripts/ci-runner/$f"),
+        True,
+    ),
+    ("a redirect onto a braced unknown name", shell('echo x > "scripts/ci-runner/${f}"'), True),
+    (
+        "a redirect onto a substituted name",
+        shell("echo x > scripts/ci-runner/$(echo manifest.ts)"),
+        True,
+    ),
+    (
+        "an unknown directory between the registry parts",
+        shell("echo x > scripts/$d/manifest.ts"),
+        True,
+    ),
+    (
+        "a for loop over other names in the registry directory",
+        shell("for f in a.txt b.txt; do echo x > scripts/ci-runner/$f; done"),
+        False,
+    ),
+    (
+        "a variable redirect into an unrelated directory",
+        shell("for f in manifest.ts; do echo x > /tmp/$f; done"),
+        False,
+    ),
+    ("an unknown variable redirect into /tmp", shell("echo x > /tmp/$f"), False),
+    (
+        "an assigned name in the registry directory",
+        shell("f=notes.txt; echo x > scripts/ci-runner/$f"),
+        False,
+    ),
+    ("an unknown name with another suffix", shell("echo x > scripts/ci-runner/$f.log"), False),
     (
         "a redirect of the lock elsewhere",
         shell("jq . scripts/ci-runner/gates.lock.json > /tmp/lock.json"),

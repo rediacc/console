@@ -18,9 +18,13 @@ readings the walk does not make or makes too loosely for it (a Python program ju
 
 THE PLANTS STAY IN THE GUARDS. `check:ci-guard-mutations` plants a guard's DEFECT into a scratch copy of the GUARD's source, so a predicate living here would be unplantable. An edit half binds its row in one line (`RULE = _write_rules.ROWS[...]`) and its DEFECT swaps that row for `NOTHING`, the row no path matches: with it every write passes, which the suite must catch.
 
+A TARGET BEHIND A VARIABLE MAY LAND (operator ruling 2026-12-07). The walk hands a redirect or copy target it cannot expand as typed, so `for f in manifest.ts gates.lock.json; do git show :scripts/ci-runner/$f > scripts/ci-runner/$f; done` reached the shell half as the path `scripts/ci-runner/$f`, which no literal landing test matches, and it overwrote the manifest and corrupted the lock. `may_land` reads such a target conservatively: each `for` variable is each word of the list it walks, a variable the command assigned is its value, and anything else (`${f%.x}`, `$(...)`, a backtick, a name the walk does not know) is any text, which may land on a protected file when a protected path's first directory is spelled literally at a component boundary of the target. `echo > /tmp/$f` names no protected directory and passes.
+
 SHARED HELPERS. `result_text` (the text an edit leaves, formerly copied into three guards), `literals` and `code_writes_through_disk` (formerly copied into the review-file and user-only shell halves). Each guard keeps its own `_LITERAL` compile, because check:ci-guard-mention-anchoring declares that pattern per guard file.
 """
 
+import fnmatch
+import itertools
 import os
 import re
 import subprocess
@@ -299,3 +303,79 @@ def moved_store(cmd, cwd, lands):
             if lands(os.path.join(base, src)):
                 return "move of %s out of the store" % src
     return ""
+
+
+# A shell expansion inside a write target: a plain `$NAME`/`${NAME}`, any other `${...}`, a `$(...)`, a backtick span, or a special parameter.
+_EXPANSION = re.compile(
+    r"\$(?:\{([A-Za-z_][A-Za-z0-9_]*)\}|([A-Za-z_][A-Za-z0-9_]*)|\{[^}]*\}?|\([^)]*\)?|[0-9@*#?$!-])|`[^`]*`?"
+)
+_GLOB_CHARS = frozenset("*?[")
+_EXPANSIONS_MAX = 64
+
+
+def _known(run, name, assigned):
+    """The literal value `run` holds for the plain variable `name`: each word of the `for` list it walks, with `assigned` the value an earlier statement of the command gave it, or None when the walk does not know it."""
+    loop = getattr(run, "loop_vars", None) or {}
+    if name in loop:
+        return list(loop[name])
+    if not assigned:
+        return None
+    held = (getattr(run, "vars", None) or {}).get(name)
+    text = held[0] if isinstance(held, tuple) and held else None
+    # A value bash would split (`L="a b"; echo > $L` is an ambiguous redirect) is not one path, so it stays unknown.
+    if isinstance(text, str) and not re.search(r"[\s\0$`]", text):
+        return [text]
+    return None
+
+
+def _expansions(path, run, assigned):
+    """Every text `path` may stand for once its known variables are replaced (at most `_EXPANSIONS_MAX`); an expansion the walk cannot know is left in place."""
+    parts, choices = [], []
+    last = 0
+    for m in _EXPANSION.finditer(path):
+        name = m.group(1) or m.group(2)
+        values = _known(run, name, assigned) if name else None
+        parts.append(path[last : m.start()])
+        choices.append(values or [m.group(0)])
+        last = m.end()
+    parts.append(path[last:])
+    out = []
+    for combo in itertools.product(*choices):
+        out.append("".join(p + v for p, v in zip(parts, combo, strict=False)) + parts[-1])
+        if len(out) >= _EXPANSIONS_MAX:
+            break
+    return out
+
+
+def _wildcard(text):
+    """`text` as an fnmatch pattern: each unknown expansion is `*`, a glob character stays a glob."""
+    return _EXPANSION.sub("*", text)
+
+
+def _may_name(pattern, protected):
+    """Can some string `pattern` matches name `protected` (a repository-relative path), with the protected path's first directory spelled literally at a component boundary of the pattern? `*` crosses `/`, so an unknown expansion may stand for several components."""
+    head = protected.split("/", 1)[0] + "/"
+    start = 0
+    while True:
+        j = pattern.find(head, start)
+        if j < 0:
+            return False
+        if j == 0 or pattern[j - 1] == "/":
+            probe = pattern[:j].replace("*", "x").replace("?", "x") + protected
+            if fnmatch.fnmatchcase(probe, pattern):
+                return True
+        start = j + 1
+
+
+def may_land(path, run, protected, lands, assigned=True):
+    """Does the write target `path`, holding a shell expansion the walk left unexpanded, land on a protected file? Each `for` variable of `run` is each word of its list and an assigned one its value, each concrete text judged by `lands`; what stays unknown is any text, judged against the repository-relative `protected` paths by `_may_name`. A target with no expansion is `lands`' alone, so this answers False for it. `assigned` False leaves an assigned variable unknown, for a guard that already reads the walk's expanded record of it."""
+    if not path or not ("$" in path or "`" in path):
+        return False
+    for text in _expansions(path, run, assigned):
+        if lands(text):
+            return True
+        if "$" in text or "`" in text or _GLOB_CHARS & set(text):
+            pattern = _wildcard(text).replace("\\", "/")
+            if any(_may_name(pattern, rel) for rel in protected):
+                return True
+    return False

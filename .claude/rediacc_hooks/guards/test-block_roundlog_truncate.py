@@ -35,6 +35,23 @@ CASES = [
         "L=/tmp/x.md; if true; then L=%s; fi; echo x > $L" % LOG,
         True,
     ),
+    # Operator ruling 2026-12-07: a `for` variable is each word of its list (allowed, rc 0, before the fix).
+    (
+        "truncate through a for loop name",
+        "for f in pr-babysit-1008-1.md; do echo x > agent/$f; done",
+        True,
+    ),
+    ("truncate through a for loop path", "for f in %s /tmp/a.md; do : > $f; done" % LOG, True),
+    (
+        "truncate through a for loop over other files",
+        "for f in a.md b.md; do echo x > agent/$f; done",
+        False,
+    ),
+    (
+        "append through a for loop name",
+        "for f in pr-babysit-1008-1.md; do echo x >> agent/$f; done",
+        False,
+    ),
     ("append through an assigned name", "L=%s; echo x >> $L" % LOG, False),
     ("truncate through a name holding another file", "L=/tmp/notes.md; echo x > $L", False),
     ("truncate through an unset variable", "echo x > $UNSET_L", False),

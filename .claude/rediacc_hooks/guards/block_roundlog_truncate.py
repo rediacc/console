@@ -629,8 +629,19 @@ def _record_truncates(write, cwd):
     if not ((write.how in TRUNCATING and not keeps) or (write.how == "option" and name == "dd")):
         return False
     if write.how in ("redirect", "append"):
-        return not re.fullmatch(r"\d+|-", write.word) and _names_log(write.word)
-    return _names_log(write.word, shellscan._run_directory(write.run, cwd))
+        if re.fullmatch(r"\d+|-", write.word):
+            return False
+        names = _names_log
+    else:
+        directory = shellscan._run_directory(write.run, cwd)
+
+        def names(word):
+            return _names_log(word, directory)
+
+    # A `for` variable is each word of its list (operator ruling 2026-12-07); an assigned one is the walk's expanded record, and a log is matched by basename, so an unknown name stays unread (no protected directory anchors it).
+    return names(write.word) or _write_rules.may_land(
+        write.word, write.run, (), names, assigned=False
+    )
 
 
 def _verb_truncates(run_, cwd):

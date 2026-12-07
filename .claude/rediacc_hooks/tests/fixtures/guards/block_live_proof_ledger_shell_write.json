@@ -60,6 +60,12 @@
     ["a commit message naming a redirect", "git commit -m 'never > agent/ledgers/live-proof.jsonl by hand'", false],
     ["append to another ledger", "echo x >> agent/ledgers/effort-outcomes.jsonl", false],
     ["append to a sibling", "echo x >> agent/ledgers/live-proof.jsonl.bak", false],
+    {"//": "Operator ruling 2026-12-07: a target behind a variable reached the ledger unread (the three refused rows were allowed, rc 0, before the fix)."},
+    ["a for loop redirecting onto the ledger", "for f in live-proof.jsonl; do echo '{}' >> agent/ledgers/$f; done", true],
+    ["a copy onto an unknown name in the ledger directory", "cp /tmp/y agent/ledgers/$f", true],
+    ["a redirect onto a braced unknown name in the ledger directory", "echo x > \"agent/ledgers/${f}\"", true],
+    ["a for loop over other ledgers", "for f in census.jsonl ops-health.jsonl; do echo x >> agent/ledgers/$f; done", false],
+    ["a variable redirect into an unrelated directory", "for f in live-proof.jsonl; do echo x > /tmp/$f; done", false],
     ["an unrelated redirect", "echo hello > /tmp/x", false],
     ["pytest of the recorder", "PYTHONPATH=.ci python3 -m pytest -q .ci/rediacc_ci/tests/test_ops_live_proof.py", false]
   ]

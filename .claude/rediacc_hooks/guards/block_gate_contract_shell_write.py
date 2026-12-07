@@ -8,6 +8,8 @@ A HOOK SUITE IS JUDGED BY WHAT ITS EDIT ADDS (#f71672a0, review f690564a.1). The
 
 A LOADED SCRIPT IS A RUN. A Python program that loads a script by a literal path (`runpy.run_path`, `execfile`, `spec_from_file_location`, a literal inside `exec`/`compile`/`eval` such as `exec(open(p).read())`) is judged as `python3 <that script>` from the same directory, so `python3 -c "import runpy; runpy.run_path('w.py')"` is refused where `python3 w.py` is. So is a module the run imports from its first sys.path entry (the script's directory, else the working directory): `import w`, `from p import w`, `importlib.import_module('w')`, `__import__('w')` and `python3 -m w` (review f690564a.3).
 
+A TARGET BEHIND A VARIABLE MAY LAND (operator ruling 2026-12-07). `for f in manifest.ts gates.lock.json; do git show :scripts/ci-runner/$f > scripts/ci-runner/$f; done` was allowed, because the walk hands the redirect target as typed and `scripts/ci-runner/$f` is neither file; it overwrote the manifest and corrupted the lock. A target holding an expansion is read by `_write_rules.may_land`: a `for` variable is each word of its list, an assigned one its value, and an unknown one any text, which may name either file when `scripts/` is spelled at a component boundary of the target. `echo > /tmp/$f` passes.
+
 RESIDUE: a path assembled from parts in non-Python code, and a loader handed a computed path, are not read. check:ci-gate-contract and check:ci-gates-lock still judge the result.
 
 THIS GUARD HAS NO BASH TWIN (`OWN_SUITE = True`), so it is judged against `test-block_gate_contract_shell_write.py` beside it and against its own DEFECT, never against a golden.
@@ -21,7 +23,7 @@ import shlex
 import tempfile
 
 from rediacc_hooks import hookio, shellscan
-from rediacc_hooks.guards import tables
+from rediacc_hooks.guards import _write_rules, tables
 
 CHAIN = "pre-bash"
 OWN_SUITE = True
@@ -35,6 +37,8 @@ DEFECT = (
 )
 
 TARGET = re.compile(r"(\A|/)scripts/ci-runner/(manifest\.ts|gates\.lock\.json)\Z")
+# The two files as repository paths, for a target whose name sits behind a variable (`_write_rules.may_land`).
+PROTECTED = ("scripts/ci-runner/manifest.ts", "scripts/ci-runner/gates.lock.json")
 TARGET_TEXT = re.compile(r"scripts/ci-runner/(manifest\.ts|gates\.lock\.json)")
 INTERPRETERS = shellscan.INTERPRETER_NAMES
 # The tracked hook suites, which build a scratch world and write only there.
@@ -254,7 +258,10 @@ def _findings(cmd, cwd, records, depth=0, suites=True, follow=True):
         of_run = write.how == "interpreter" and write.run is not None and suites
         if of_run and _suite_head(shellscan.script_target(write.run, cwd, cmd)) is not None:
             continue
-        if write.how in _WRITES and _lands(write.path, cwd):
+        if write.how in _WRITES and (
+            _lands(write.path, cwd)
+            or _write_rules.may_land(write.path, write.run, PROTECTED, lambda p: _lands(p, cwd))
+        ):
             name = write.run.name.rsplit("/", 1)[-1] if write.run is not None else "a command"
             yield write.path, "%s, %s" % (name, write.how)
     for run in shellscan.every_run(cmd):

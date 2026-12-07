@@ -45,6 +45,8 @@ if RULE.path is None:
     raise RuntimeError("the live_proof_ledger row of _write_rules.ROWS names no path")
 LEDGER_PATH = RULE.path
 LEDGER_NAME = "live-proof.jsonl"
+# The ledger as a repository path, for a target whose name sits behind a variable (`_write_rules.may_land`, operator ruling 2026-12-07).
+LEDGER_REPO_PATH = "agent/ledgers/" + LEDGER_NAME
 INTERPRETERS = shellscan.INTERPRETER_NAMES
 _PATH_MAX = shellscan.PATH_MAX
 _GLOB = frozenset("*?[")
@@ -744,7 +746,12 @@ def _offending(cmd, cwd, records=None):
     if records is None:
         records = shellscan.write_records(cmd, cwd)
     for write in records:
-        if write.how in _HOW and _is_ledger(write.path, "/"):
+        if write.how in _HOW and (
+            _is_ledger(write.path, "/")
+            or _write_rules.may_land(
+                write.path, write.run, (LEDGER_REPO_PATH,), lambda p: _is_ledger(p, "/")
+            )
+        ):
             name = write.run.name.rsplit("/", 1)[-1]
             return _HOW[write.how] % {"path": write.path, "name": name}
     for run in shellscan.every_run(cmd):
