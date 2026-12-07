@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-07T06:54:27.241Z",
+  "generatedAt": "2026-12-07T09:21:13.586Z",
   "legs": [
     {
       "index": 1,
@@ -327,6 +327,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_hookreport.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_judge_local_batch.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_land_holder_shared.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_lkg_failures.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_named_reads_stack.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_planconc_narrow.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_promote.py",
@@ -865,6 +866,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_agent_session_archival.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_archival_due.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_armed_standdown.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_checks_context_marker.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_cite_extensions.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_claimcheck_format.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_cli_project_root.py",
@@ -1237,6 +1239,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_interim_reports.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_judge_held.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_lease_replace.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_lessons_registry_failure.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_liveproof_transcript_root.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_named_reads_git.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_outcomes.py",
