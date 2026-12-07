@@ -1,26 +1,23 @@
-## SESSION d778be9d 2026-12-06T23:36:52Z
+## SESSION d778be9d 2026-12-07T04:28:25Z
 
-# STATE d778be9d (2026-12-07 ~00:40Z, context at 92%)
+# STATE d778be9d (epoch 43, 2026-12-07T04:28Z)
 
 ## Big pieces
-- Effort on since 4e7a91b908. Draining the small-model-ai program (PLAN-sma-*, epic a43284ad, this session staffs it per session 5646b51c). Done and queued: EC12 331, CL16 332, EC10 334, OP3 335, SF11 336, OP2 337, CT1 338, CT4 339, EC4/6/8 341, BR4 342, CT3 343, CK1 344, SC9 345, OP1 348, SF7 tooling 349, CK10 351, BR7 352, SC1 353, GR18 354, GR14 356, GR1 357.
-- Landing fixes queued: hold enforcement 358 (batch defers held leases; single-lease dry read and --run still ignore holds, #eb6908ff), follow-up for ticked boxes 340, generator-input dirt 312. Repairs: canary keys 327, renet constants 330, account test timeout 346, egress writeback test 347, calculator build and css 355, two CLI tests 360.
-- HELD do-not-land: lease 761 metering (refuses free orgs until FREE_BUDGET_KEY is registered, minted per region and bench, and proven on bench, #531c18b7). Until entry 358 lands, check `./run.sh worktree land --queue --status` each wake and keep 761 out of a picking batch.
-- Operator rulings ASKED:2026-12-06T21:26Z: refund hourly range back (#c817f8fe, after lease 733), calculator contact sales above 40 (landed; repair 355), the 19 swallowed-failure waivers fixed (leases 750, 751 queued 324/325).
+- Small-model-ai boxes for peer console-76 (guards, command knowledge, on-prem AI, content, executor cost).
+- Landing queue: cloud-inventory block removed (bd94f5d636, 4b37956ed9); last open area family:ci-i18n, repair = lease d778be9d-816 as entry 428.
+- Proof cycle bnor7g9ax on bench, hostinger, vm (newest /tmp/wn-owed/proofcycle-*.log).
 
 ## Delegated
-- a8cf82987a0c71237: item #8048b1c7, packages/cli/src/services/serve/ai-routes.ts and its tests; chat route passes stored-conversation gate facts, forged-body test; accept: vitest src/services/serve and tsc rc 0.
-- a6cf84d2ef4ee32ac: item #7e69a5f5, packages/cli/src/services/ai/tools.ts and tools/**; pure split below the 512-line cap; accept: check:ci-max-lines clean for tools*, vitest src/services/ai, tsc rc 0.
-- a217d3b9af5ab5321: item #e93fa18d, packages/ai-knowledge/scripts/**, generated/**, build-cards.test.ts, .ci/config/generated-artifacts.json; CK2 card builder, Depends-On-Lease 773; accept: vitest build-cards.test.ts rc 0.
-- af2e9fc47bd4ca4bc: item #cc5142f7, scripts/gates/check-ai-command-cards.ts and its two baseline files; CK3 gate, wiring reported not edited; accept: --selftest and the gate rc 0.
-- Queue watcher bbzakhtwb holds the landing-wait items; wake timer re-armed each cycle.
+- a691445509de75332 #f008f709 guard follow-ups; owns ai/loop.ts ui-tools.ts ai-approval.ts guards/budget.ts serve/ai-form-routes.ts + tests; accept vitest src/services/ai src/services/serve, tsc rc 0.
+- aed6f8dd1ffffdcc2 #825d9a8d read-only awk guard; owns that guard + its test; accept its test rc 0.
+- bh8yv2vi3 queue watcher holds ~230 landing-wait items; on exit restart /tmp/wn-owed/qwatch.sh and --relay.
+- bnor7g9ax proof cycle holds runners #a66a8aef #4496e560 #ac39700c.
 
 ## Owed ticks
-- After landings: `worklist.py --box-judge d778be9d --landed --write`, then tick by hand after reading unmet clauses (#93423c01). Gate wiring owed when held manifest/package.json release (#7637b433: CT4, BR4, CK1, CK3). Account vm:check owed for CK10, BR7, OP1, EC11.
-- Blocked on the operator: ai-lab repo seed (SF1) gates BR0, SF7 rest; OP9 catalog key; OP10, GR8, GC9, CT8.
+Partial or live-owed, judged and open: sma-guardrails 0c4cfa55 5bd3614f f8b9e27c (entry 426); sma-security-first 1a0f4f6a 2700e009 84f5abfb c68bef69; sma-command-knowledge 17420246 9f66cf15 cf6c3bef f3c19913; sma-executor-cost 79435883 d0bbf837 e2fe4ecd eb024400; sma-content-translation 8b5fd124; sma-foundation 83acaa51; sma-onprem-ai 63d8d2c6; sma-byo-relay 77c3dafb; sma-secrets 5f36c41f; silent-failure-sweep e498feca. Older plans: account-api-health 8da92f6a; ai-security-fixes-mobile 29184be1 41cf4ae0 e20fd178; app-chrome 12624e00 b238120b; box-lease-binding 733199c3; canary-on-clusters 179cb8b9; cf-token-hardening 68c3e4cb b7f42c74; ciquick-cpu 81e84eee; cli-approval-tap d6743a28 eb8d4771; cloud-inventory fa0e72fd; cncf-conformance d35de403; csi-staging-redesign 5dba6edc; drain-throughput b8c60921; enterprise-tenants 5f5ca7ff; health-checks-local 85f55665; identity-sso 51aa0a83 f327c5a6 f51a3f0f; jobs-backup-real-machine-tests fe5245eb; org-security-levels 3114959b; plan-verbs 050ca424; preview-signer b312ee25; pricing-public-calculator aedd531c; proof-tree 2d3eec19; pr-path-ephemeral-credentials 174b1ea1; rmcp-agent-grants 05121adc 6a8d35a0; rmcp-decide 795eb35a; rmcp-docs 41ac618b c9790d6c; rmcp-local-mcp 6beaba55; run-animations 970738d8; tooling-code-reduction c288a491; tooling-speed 89a8fc86; ui-defect-classes 91d0fc23; ui-findings-docs-proof 6a6f0f93 7cdf3f27 dcaf5fc2; vscode-browser-exposure 991eacb0.
 
 ## Next action
-1. Read the landing queue; confirm 761 stays deferred; when areas close, judge landed boxes with --box-judge and tick.
-2. Run the 20-minute writer round (`worklist.py --writers-now-survey`), judge UNSURE rows, staff startable small-model-ai clusters in the 04-execution-guide file order.
-3. Rerun the proof cycle once the queue drains (holds #a09ada5a #843519fb #1045ab95).
-4. Fix the stdin commit hang (#0db17bc0) and the single-lease hold gap (#eb6908ff) with writers.
+1. Read ./run.sh worktree land --queue --status and .git/rediacc-land-green.json open_delta; if entry 428 refused, read .git/rediacc-land-queue/428.log and fix the cause.
+2. worklist.py --box-judge d778be9d --landed --write after each landing; tick boxes whose clauses all hold.
+3. Read the proof cycle log when bnor7g9ax ends; fix each red at its root.
+4. Writer round every 20 minutes.
