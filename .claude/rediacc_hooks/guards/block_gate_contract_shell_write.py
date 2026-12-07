@@ -265,12 +265,13 @@ _DEFS = (ast.FunctionDef, ast.AsyncFunctionDef)
 
 
 def _import_text(text):
-    """The part of a module `import` runs, as Python text: its top-level statements, a class body without its methods, no `if __name__ == "__main__":` body, and each top-level function the kept code calls by name (transitively, decorators included), since a call at import time runs it. None when the text does not parse, which leaves the caller to read it whole (#a43284ad: `python3 -c "import rediacc_ci.dev.worktree_land_run"` was refused for a gates.lock.json write inside a function nothing at import time calls)."""
+    """The part of a module `import` runs, as Python text: its top-level statements, a class body without its methods unless the kept code names the class, no `if __name__ == "__main__":` body, and each top-level function the kept code calls by name (transitively, decorators included), since a call at import time runs it. None when the text does not parse, which leaves the caller to read it whole (#a43284ad: `python3 -c "import rediacc_ci.dev.worktree_land_run"` was refused for a gates.lock.json write inside a function nothing at import time calls)."""
     try:
         tree = ast.parse(text)
     except (SyntaxError, ValueError, RecursionError):
         return None
     functions = {node.name: node for node in tree.body if isinstance(node, _DEFS)}
+    classes = {node.name: node for node in tree.body if isinstance(node, ast.ClassDef)}
     kept: list[ast.stmt] = []
     for node in tree.body:
         if isinstance(node, _DEFS):
@@ -298,15 +299,22 @@ def _import_text(text):
                 kept.append(ast.If(test=node.test, body=[ast.Pass()], orelse=node.orelse))
         else:
             kept.append(node)
+    # A class the kept code names can be instantiated and its methods called at import (`GATE = Gate(); GATE.write()`, review e8851dda.2), so a named class is kept whole, methods included.
     called: set[str] = set()
     pending = list(kept)
     while pending:
         for sub in ast.walk(pending.pop()):
             name = sub.id if isinstance(sub, ast.Name) else None
-            if name in functions and name not in called:
+            if name in called:
+                continue
+            if name in functions:
                 called.add(name)
                 pending.append(functions[name])
+            elif name in classes:
+                called.add(name)
+                pending.append(classes[name])
     kept += [functions[name] for name in functions if name in called]
+    kept += [classes[name] for name in classes if name in called]
     module = ast.fix_missing_locations(ast.Module(body=kept, type_ignores=[]))
     try:
         return ast.unparse(module)
@@ -325,7 +333,8 @@ def _imported_findings(script, base, home, loader, depth):
         with open(script, encoding="utf-8", errors="replace") as handle:
             text = _import_text(handle.read())
     except OSError:
-        return
+        # A module this reading cannot open is judged whole, as a run of it would be (review e8851dda.5).
+        text = None
     if text is None:
         yield from _script_findings(script, base, depth, True)
         return

@@ -101,7 +101,7 @@ def _code_writes_store(code):
 
 
 # PYTHON IS JUDGED BY THE PATH IT OPENS, NOT BY THE LINE (#a43284ad, operator ruling 2026-12-07). The line reading refused a heredoc editing tests/fixtures/guards/block_live_proof_ledger_shell_write.json because one line held a fixture row naming a ledger path beside `json.dump(d, open(p, "w"))`, where `p` is the fixture.
-# Python that parses is read by its write calls instead: the path expression each one writes (an `open` with a writing mode, a Path's `.open`/`.write_text`/`.unlink`/`.rename`, `os.replace`, `shutil.copy`/`move`, `os.open`, `os.remove`), every name in it resolved through the assignments, loop targets and `with` bindings the program makes, and judged by STORE_TEXT. A store path in a literal the program only writes AS DATA is no store write. A literal handed to a command runner (`os.system`, `subprocess.*`, `os.popen`) is a shell command and keeps the line reading.
+# Python that parses is read by its write calls instead: the path expression each one writes (an `open` with a writing mode, a Path's `.open`/`.write_text`/`.unlink`/`.rename`, `os.replace`, `shutil.copy`/`move`, `os.open`, `os.remove`), every name in it resolved through the assignments, loop targets and `with` bindings the program makes, and judged by STORE_TEXT. A store path in a literal the program only writes AS DATA is no store write. A literal handed to a command runner (`os.system`, `subprocess.*`, `os.popen`) is a shell command: it is refused when it holds write code beside a store path (`_code_writes_store`) or redirects, tees or appends into a store (`_SHELL_STORE_WRITE`).
 _PY_WRITE_MODE = re.compile(r"[wax+]")
 _PY_RECEIVER_WRITES = frozenset(
     (
@@ -144,6 +144,16 @@ _PY_RUNNERS = frozenset(
     )
 )
 _PY_FILE_MODULES = frozenset(("os", "shutil"))
+# Calls and modules a path expression may use and still reduce to literal text.
+_PY_PATH_BUILDERS = frozenset(
+    ("Path", "PurePath", "PosixPath", "join", "str", "fspath", "abspath", "normpath")
+)
+_PY_PATH_MODULES = frozenset(("os", "path", "pathlib"))
+_PY_PATH_KEYWORDS = frozenset(("file", "path", "src", "dst", "target"))
+# A shell redirect, `tee` or append in a string a command runner takes, aimed at a store (review e8851dda.4: a single `>` holds no WRITE_CODE token).
+_SHELL_STORE_WRITE = re.compile(
+    r"(?:>>?|>\||\btee\b(?:\s+-\S+)*)\s*['\"]?[^\s'\";|&]*(?<![\w.-])agent/(?:reggate|worklist|ledgers)(?:/|\b)"
+)
 _PY_RESOLVE_DEPTH = 4
 
 
@@ -160,28 +170,30 @@ def _py_mode_writes(node, position):
 
 
 def _py_targets(node):
-    """The path expressions the call `node` writes, or [] when it writes none."""
+    """The path expressions the call `node` writes, or [] when it writes none. A path passed by keyword (`open(file=...)`, `shutil.move(src=..., dst=...)`) counts as one passed by position (review e8851dda.1)."""
     func = node.func
     name = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", "")
     receiver = func.value if isinstance(func, ast.Attribute) else None
     module = getattr(receiver, "id", "") if receiver is not None else ""
+    named = [k.value for k in node.keywords if k.arg in _PY_PATH_KEYWORDS]
     if name == "open":
         if receiver is None or module in ("io", "codecs", "builtins"):
-            return node.args[:1] if _py_mode_writes(node, 1) else []
+            return [*node.args[:1], *named] if _py_mode_writes(node, 1) else []
         if module == "os":
-            return node.args[:1]
+            return [*node.args[:1], *named]
         return [receiver] if _py_mode_writes(node, 0) else []
-    out = []
-    if receiver is not None and module in _PY_FILE_MODULES:
-        if name in _PY_MODULE_WRITES:
-            out.extend(node.args[:2])
-    elif receiver is not None and name in _PY_RECEIVER_WRITES:
-        out.append(receiver)
-        if name in ("rename", "replace"):
-            out.extend(node.args[:1])
-    elif receiver is None and name in _PY_FREE_WRITES:
-        out.extend(node.args[:1])
-    return out
+    if receiver is None or module in _PY_FILE_MODULES:
+        # A module function, or the same name imported bare (`from shutil import move`).
+        return [*node.args[:2], *named] if name in _PY_MODULE_WRITES | _PY_FREE_WRITES else []
+    if name in ("rename", "replace"):
+        # A Path's rename/replace takes one target; `str.replace(old, new)` takes two (review e8851dda.6).
+        return [receiver, *node.args[:1], *named] if len(node.args) + len(named) == 1 else []
+    if name in _PY_RECEIVER_WRITES:
+        return [receiver]
+    if name in _PY_MODULE_WRITES:
+        # A module bound under another name (`import shutil as sh; sh.move(...)`).
+        return [*node.args[:2], *named]
+    return []
 
 
 def _py_bindings(tree):
@@ -227,17 +239,49 @@ def _py_store_write(code):
                 for value in bound.get(leaf.id, ()):
                     yield from texts(value, depth + 1, seen)
 
+    def resolved(expr, depth, seen):
+        """Does `expr` reduce to literal text: every name bound to resolvable values, only path-building calls, at least one string literal?"""
+        literal = False
+        for leaf in ast.walk(expr):
+            if isinstance(leaf, ast.Constant) and isinstance(leaf.value, str):
+                literal = True
+            elif isinstance(leaf, ast.Call):
+                func = leaf.func
+                called = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", "")
+                if called not in _PY_PATH_BUILDERS:
+                    return False
+            elif isinstance(leaf, ast.Name) and isinstance(leaf.ctx, ast.Load):
+                if leaf.id in _PY_PATH_MODULES or leaf.id in _PY_PATH_BUILDERS:
+                    continue
+                if leaf.id in seen or depth >= _PY_RESOLVE_DEPTH or not bound.get(leaf.id):
+                    return False
+                if not all(resolved(v, depth + 1, seen | {leaf.id}) for v in bound[leaf.id]):
+                    return False
+                literal = True
+            elif isinstance(leaf, (ast.Starred, ast.Subscript, ast.Lambda)):
+                return False
+        return literal
+
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call):
             continue
-        for target in _py_targets(node):
-            if any(STORE_TEXT.search(t) for t in texts(target, 0, set())):
-                return True
         func = node.func
         name = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", "")
+        targets = _py_targets(node)
+        for target in targets:
+            if any(STORE_TEXT.search(t) for t in texts(target, 0, set())):
+                return True
+        # A write whose path does not reduce to literal text is judged by the whole call: a store path anywhere in it refuses (review e8851dda.1), since what it opens cannot be read.
+        writes = bool(targets) or (name == "open" and not node.args and node.keywords)
+        opaque = writes and not all(resolved(t, 0, frozenset()) for t in targets or [node])
+        if opaque and STORE_TEXT.search(ast.get_source_segment(code, node) or ""):
+            return True
         if name in _PY_RUNNERS:
             for arg in [*node.args, *(k.value for k in node.keywords)]:
-                if any(_code_writes_store(t) for t in texts(arg, 0, set())):
+                if any(
+                    _code_writes_store(t) or _SHELL_STORE_WRITE.search(t)
+                    for t in texts(arg, 0, set())
+                ):
                     return True
     return False
 

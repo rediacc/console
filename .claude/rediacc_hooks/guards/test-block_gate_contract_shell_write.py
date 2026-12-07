@@ -63,6 +63,15 @@ LATENT = "scripts/latent.py"
 LATENT_TEXT = _LATENT_DEF + 'if __name__ == "__main__":\n    regen()\n'
 EAGER = "scripts/eager.py"
 EAGER_TEXT = _LATENT_DEF + "regen()\n"
+# Review e8851dda.2: a method runs at import when the top level instantiates its class and calls it.
+_CLASS_DEF = (
+    'LOCK = "scripts/ci-runner/' + 'gates.lock.json"\n\n\n'
+    'class Gate:\n    def write(self):\n        open(LOCK, "w").write("[]")\n\n\n'
+)
+CLASSY = "scripts/classy.py"
+CLASSY_TEXT = _CLASS_DEF + "GATE = Gate()\nGATE.write()\n"
+IDLE_CLASS = "scripts/idle_class.py"
+IDLE_CLASS_TEXT = _CLASS_DEF
 
 
 def _checkout():
@@ -117,6 +126,8 @@ def _checkout():
         (UNTRACKED, SUITE_TEXT),
         (LATENT, LATENT_TEXT),
         (EAGER, EAGER_TEXT),
+        (CLASSY, CLASSY_TEXT),
+        (IDLE_CLASS, IDLE_CLASS_TEXT),
     ):
         (CHECKOUT / rel).parent.mkdir(parents=True, exist_ok=True)
         (CHECKOUT / rel).write_text(text, encoding="utf-8")
@@ -244,6 +255,16 @@ SCRIPTS = [
         "an import of a module calling the writer at import",
         here("python3 -c 'import scripts.eager'"),
         True,
+    ),
+    (
+        "an import of a module calling a method at import",
+        here("python3 -c 'import scripts.classy'"),
+        True,
+    ),
+    (
+        "an import of a module whose class nothing instantiates",
+        here("python3 -c 'import scripts.idle_class'"),
+        False,
     ),
 ]
 
