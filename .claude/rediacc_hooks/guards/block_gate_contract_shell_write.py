@@ -29,7 +29,10 @@ ORDER = 74
 __getattr__ = tables("block_gate_contract_shell_write", "EDGE_CASES")
 
 # The landing test is the whole guard: with it gone no record lands on either file.
-DEFECT = ("    return bool(TARGET.search(norm))", "    return False")
+DEFECT = (
+    "    return os.path.exists(norm) or os.path.isdir(os.path.dirname(norm))",
+    "    return False",
+)
 
 TARGET = re.compile(r"(\A|/)scripts/ci-runner/(manifest\.ts|gates\.lock\.json)\Z")
 TARGET_TEXT = re.compile(r"scripts/ci-runner/(manifest\.ts|gates\.lock\.json)")
@@ -84,7 +87,10 @@ def _lands(path, cwd):
         norm = os.path.realpath(joined).replace("\\", "/")
     except (OSError, ValueError):
         norm = os.path.normpath(joined).replace("\\", "/")
-    return bool(TARGET.search(norm))
+    if not TARGET.search(norm):
+        return False
+    # A write cannot create a file under a directory that is not there: `cd .ci && echo x > scripts/ci-runner/<lock>` names a path no checkout holds, so it is not the registry (#0003ec58).
+    return os.path.exists(norm) or os.path.isdir(os.path.dirname(norm))
 
 
 def _suite_head(path):

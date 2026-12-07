@@ -73,6 +73,7 @@ def _checkout():
     ):
         (CHECKOUT / rel).parent.mkdir(parents=True, exist_ok=True)
         (CHECKOUT / rel).write_text(text, encoding="utf-8")
+    (CHECKOUT / "scripts/ci-runner").mkdir(parents=True, exist_ok=True)
     git = ["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false"]
     for argv in (
         ["git", "init", "-q", str(CHECKOUT)],
@@ -190,6 +191,35 @@ SCRIPTS = [
         False,
     ),
     ("a reader of the hand script", here("cat " + HAND), False),
+    # Worklist #825d9a8d: a read of either file is not a write.
+    (
+        "an awk read of the manifest",
+        here("awk 'NR<3679 && /gen-manifest: region/ {print}' scripts/ci-runner/" + "manifest.ts"),
+        False,
+    ),
+    (
+        "a python -c import of a quality module from .ci",
+        here(
+            'cd .ci && python3 -c "from rediacc_ci.quality import plant_proofs; print(plant_proofs)"'
+        ),
+        False,
+    ),
+    # Worklist #0003ec58: a path under a directory the checkout lacks is no registry.
+    (
+        "a redirect to the lock under a directory that is not there",
+        here("cd .claude && echo x > scripts/ci-runner/" + "gates.lock.json"),
+        False,
+    ),
+    (
+        "a redirect to the lock under the real directory (control)",
+        here("echo x > scripts/ci-runner/" + "gates.lock.json"),
+        True,
+    ),
+    (
+        "an awk program that writes the manifest (control)",
+        here("awk '{print > \"scripts/ci-runner/" + "manifest.ts\"}' /dev/null"),
+        True,
+    ),
 ]
 
 
