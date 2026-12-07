@@ -238,9 +238,10 @@ Activity lists (Settings latest activity, Vault recent activity) show a sentence
   Depends on: B3.
   Needs: none
     (ticked) 2026-12-06T20:06:22Z by d778be9d: commit:4b5c9adc58 read clause by clause on HEAD by a reader agent: commit 321180b06c; .github/workflows/quality-docs-proof.yml runs check:ci-docs-proofs, triages in-run when the model key is present, uploads rows and report, fails naming `npm run docs:proof -- --triage` when key absent (lines ~55-75). `npm run check:ci-workflows` rc=0. `npm run gen:gates -- --check` rc=1 but only from check-source-rules manifest/package.json leaf mismatch and a selftest leg, no d
-- [ ] B5 [writer] Generated-content checks per D4 inside the proof gate: every contract command has a summary key and every top-level group a `groupDescription` and `groupDescriptionShort` in packages/shared/src/cli-contract/data/i18n/en.json, and each has its anchor in cli-application.md; planted controls first (a group with its description key removed, a command anchor removed) each produce a finding. Accept: `npm run check:ci-docs-proofs` rc 0.
+- [x] B5 [writer] Generated-content checks per D4 inside the proof gate: every contract command has a summary key and every top-level group a `groupDescription` and `groupDescriptionShort` in packages/shared/src/cli-contract/data/i18n/en.json, and each has its anchor in cli-application.md; planted controls first (a group with its description key removed, a command anchor removed) each produce a finding. Accept: `npm run check:ci-docs-proofs` rc 0.
   Depends on: B2, U12.
   Needs: none
+    (ticked) 2026-12-07T20:56:07Z by d778be9d: present: commit e9636003f5 implements every clause (scripts/docs-proof/generated.ts judgeGenerated, check-docs-proofs.ts checkGenerated and generatedCases); npm run check:ci-docs-proofs rc 0, 43 controls passed, 30 CLI groups and 259 commands checked against 478 anchors
 
 ### Phase 3: screenshots from a local seeded portal (1 week)
 
