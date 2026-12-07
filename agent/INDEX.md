@@ -692,7 +692,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-site-entry-points.md` | approved | 162 | 3 | 8 | 23469 |
 | `agent/plans/PLAN-skip-release-gates-r2-manifest.md` | compacted | 39 | 0 | 0 | 3156 |
 | `agent/plans/PLAN-sma-byo-relay.md` | approved | 212 | 21 | 2 | 43639 |
-| `agent/plans/PLAN-sma-chat-loop.md` | approved | 134 | 18 | 2 | 32988 |
+| `agent/plans/PLAN-sma-chat-loop.md` | approved | 135 | 17 | 3 | 33124 |
 | `agent/plans/PLAN-sma-command-knowledge.md` | approved | 147 | 19 | 3 | 36606 |
 | `agent/plans/PLAN-sma-content-translation.md` | approved | 143 | 17 | 3 | 29613 |
 | `agent/plans/PLAN-sma-executor-cost.md` | approved | 161 | 18 | 6 | 36842 |
