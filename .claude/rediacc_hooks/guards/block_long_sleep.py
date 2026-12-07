@@ -179,8 +179,27 @@ def _is_python(run_):
     return run_.name.rsplit("/", 1)[-1].startswith("python")
 
 
-def _reaches_a_process(tree):
+# The file-handling names `_EXECUTORS` keeps for the inline case. A script or heredoc program that only reads and writes files starts nothing: a file it writes is judged when a later command runs it, so these do not make its text a pause.
+_FILE_IO = frozenset(("open", "io", "pathlib", "Path", "tempfile"))
+
+
+def _inert_python(text, cmd):
+    """Whether a Python program read from a heredoc or a script file starts no process and sends no stdout anywhere a shell reads: its text then only BUILDS strings, so a pause named in it runs nothing (2026-12-07: `python3 - <<'EOF'` assembling a string, and a fix script run by path holding the same words, were refused). Unparseable text, any executor name, a rebound stream and a piped, captured or redirected command all stay judged as text."""
+    try:
+        tree = ast.parse(text)
+    except (SyntaxError, ValueError):
+        return False
+    if _reaches_a_process(tree, _EXECUTORS - _FILE_IO):
+        return False
+    shell = cmd
+    for body in shellscan.heredoc_bodies(cmd):
+        shell = shell.replace(body, "")
+    return not _stdout_escapes(shell)
+
+
+def _reaches_a_process(tree, executors=None):
     """Whether any name, attribute, import or call in the program could start a process or shell, or send its stdout to a file or another stream a later command runs (`sys.stdout = open(...)`, `redirect_stdout`). When in doubt: yes."""
+    executors = _EXECUTORS if executors is None else executors
     for node in ast.walk(tree):
         if (
             isinstance(node, ast.Attribute)
@@ -188,13 +207,15 @@ def _reaches_a_process(tree):
             and isinstance(node.ctx, ast.Store)
         ):
             return True
-        if getattr(node, "id", None) in _EXECUTORS or getattr(node, "attr", None) in _EXECUTORS:
+        if isinstance(node, ast.Name) and node.id in executors:
+            return True
+        if isinstance(node, ast.Attribute) and node.attr in executors:
             return True
         if isinstance(node, ast.Import) and any(
-            a.name.split(".")[0] in _EXECUTORS for a in node.names
+            a.name.split(".")[0] in executors for a in node.names
         ):
             return True
-        if isinstance(node, ast.ImportFrom) and (node.module or "").split(".")[0] in _EXECUTORS:
+        if isinstance(node, ast.ImportFrom) and (node.module or "").split(".")[0] in executors:
             return True
     return False
 
@@ -270,6 +291,17 @@ def _unprinted(text):
     return "\n".join(kept)
 
 
+def _stdin_python_is_inert(cmd, cwd):
+    """True when every heredoc body of `cmd` is read as the program of a Python run (`python3 - <<EOF`) and `_inert_python` holds for it. Any heredoc that is not Python (a commit message, a doc, a shell) fails the parse of the joined text, so its body stays scanned under the 2026-08-25 ruling."""
+    if not shellscan.PROGRAM_PREFILTER.search(cmd):
+        return False
+    for run_ in shellscan.every_run(cmd):
+        text, kind = shellscan.interpreter_program(run_, cmd, cwd)
+        if kind == "stdin" and text and _is_python(run_) and _inert_python(text, cmd):
+            return True
+    return False
+
+
 def _sleeps(cmd, cwd=None):
     """Every sleep in `cmd`, in seconds: the commands bash runs, then the text kept on purpose."""
     found = []
@@ -285,9 +317,12 @@ def _sleeps(cmd, cwd=None):
                 found.append(seconds)
         elif base in _ELSEWHERE:
             found.extend(_arith(m) for m in _TEXT_SLEEP.findall(" ".join(run_.argv)))
-    # The 2026-08-25 ruling: every heredoc body, nested in a payload or not, except one that is only data.
+    # The 2026-08-25 ruling: every heredoc body, nested in a payload or not, except one that is only data (`_data_bodies`) or the program of an inert stdin Python run (`_stdin_python_is_inert`).
+    bodies = shellscan.heredoc_bodies(cmd)
+    if bodies and _stdin_python_is_inert(cmd, cwd):
+        bodies = []
     data = _data_bodies(cmd, cwd, runs)
-    for body in shellscan.heredoc_bodies(cmd):
+    for body in bodies:
         if body not in data:
             found.extend(_arith(m) for m in _TEXT_SLEEP.findall(body))
     # A PROGRAM'S TEXT IS READ THE WAY A HEREDOC BODY IS (#78afdc0b): `python3 -c 'os.system("<pause> 900")'` and the same line in a script run by path stall the session exactly as the heredoc form, which was the only one refused (rc 0 against rc 2 at c72518af1).

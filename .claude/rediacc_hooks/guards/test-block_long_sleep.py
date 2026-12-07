@@ -30,6 +30,12 @@ DIRECT.write_text(
     "#!/usr/bin/env python3\nimport os\nos.system(%r)\n" % (S + " 900"), encoding="utf-8"
 )
 DIRECT.chmod(0o755)
+# 2026-12-07: a fix script run by path that only BUILDS the words (and edits a file with them), and one that also starts a process.
+BUILDS = _SCRIPTS / "builds.py"
+BUILDS.write_text(
+    "import sys\ntext = 'do %s 60; done'\nopen(sys.argv[1] + '/note.txt', 'w').write(text)\n" % S,
+    encoding="utf-8",
+)
 SHORT = _SCRIPTS / "short.py"
 SHORT.write_text("import os\nos.system(%r)\n" % (S + " 5"), encoding="utf-8")
 
@@ -471,6 +477,38 @@ CASES = [
         False,
         True,
     ),
+    # --- 2026-12-07: a program read from a heredoc or a file that only builds the words runs no pause ---
+    (
+        "python heredoc only building a string is admitted",
+        "python3 - <<'EOF'\ns = 'do " + S + " 60; done'\nprint(len(s))\nEOF",
+        False,
+        False,
+    ),
+    (
+        "a script by path only building a string is admitted",
+        "python3 %s /tmp" % BUILDS,
+        False,
+        False,
+    ),
+    (
+        "python heredoc running a long pause is refused",
+        "python3 - <<'EOF'\nimport os\nos.system('" + S + " 60')\nEOF",
+        False,
+        True,
+    ),
+    (
+        "python heredoc building a string and piped to bash is refused",
+        "python3 - <<'EOF' | bash\nprint('" + S + " 60')\nEOF",
+        False,
+        True,
+    ),
+    (
+        "python heredoc beside a prose heredoc keeps the ruling",
+        "python3 - <<'A'\nx = 1\nA\ngit commit -F - <<'B'\nits " + S + " 60 arm\nB",
+        False,
+        True,
+    ),
+    ("a real long pause beside an inert script", S + " 60; python3 %s /tmp" % BUILDS, False, True),
     # --- caps ---
     ("at the cap", S + " 20", False, False),
     ("short", S + " 10", False, False),
