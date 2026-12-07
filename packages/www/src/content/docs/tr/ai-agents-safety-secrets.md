@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 36
 language: tr
-sourceHash: "74df17ed7b0beee7"
-sourceCommit: "dd4fc43f7bc08d2afabac363921035b799d801f2"
+sourceHash: "82a6cbde3627f10a"
+sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
 ---
 
 Hassas değişiklikler `passwd(1)` kuralını izler: bir gizli değeri değiştirmek için mevcut değeri bildiğinizi kanıtlayın. İnsanlar ve ajanlar aynı kapıdan geçer, klavye için bir atlama yolu yoktur. Gizli değerler okunurken de maskelenir; böylece bir ajan bir değeri görmeden takip edebilir.
@@ -35,7 +35,7 @@ Eski değer olmadan döndürmek için etkileşimli bir terminaldeki insan `rdc c
 
 ### Sonraki eylem ipuçları
 
-Başarısız bir ön koşul, JSON zarfında bir `errors[].next` nesnesi döndürür. Ajan, komut uydurmak yerine `next.options[].run` değerini olduğu gibi insana iletir. Döndürme seçeneği insanın çalıştırması içindir ve ajana reddedilir. Alan yapısı [JSON çıktısı](/en/docs/ai-agents-json-output#structured-next-action-hints) sayfasındadır.
+Başarısız bir ön koşul, JSON zarfında bir `errors[].next` nesnesi döndürür. Ajan, komut uydurmak yerine `next.options[].run` değerini olduğu gibi insana iletir. Döndürme seçeneği insanın çalıştırması içindir ve ajana reddedilir. Alan yapısı [JSON çıktısı](/tr/docs/ai-agents-json-output#structured-next-action-hints) sayfasındadır.
 
 ## Maskeleme
 
@@ -56,15 +56,15 @@ Fork, üst deponun diskinin yazarken kopyalanan (copy-on-write) bir kopyasıdır
 | Depo verisi, erişim kapsamı, ajan korumaları, denetim günlüğü, dağıtım sırasında gizli değer enjeksiyonu | Rediacc |
 | Gizli değerleri kullanan uygulama kodu ve bir imaja gömülü kimlik bilgileri | Depo geliştiricisi |
 
-Yerleşik önlem [depo başına gizli değerlerdir](/en/docs/repositories-secrets). Bunlar depo diskinden ayrı durur ve bir fork'a kopyalanmaz; bu yüzden fork boş bir gizli değer haritasıyla açılır. Aynı `--current` kapısı bunları da korur. Bir depodaki compose dosyası başka bir deponun gizli değerlerine başvuramaz.
+Yerleşik önlem [depo başına gizli değerlerdir](/tr/docs/repositories-secrets). Bunlar depo diskinden ayrı durur ve bir fork'a kopyalanmaz; bu yüzden fork boş bir gizli değer haritasıyla açılır. Aynı `--current` kapısı bunları da korur. Bir depodaki compose dosyası başka bir deponun gizli değerlerine başvuramaz.
 
 Kalan boşlukları iki uygulama kapatır:
 
 1. Üretim kimlik bilgilerini deponun kendi dosyalarından uzak tutun. İmaja işlenmiş bir `.env` ya da `up()` sırasında bir birime yazılan bir kimlik bilgisi her fork'a kopyalanır. Mevcutları depo başına gizli değerlere taşıyın.
-2. Uygulama izin veriyorsa bir fork'un dışa giden ağını kısıtlayın. Fork başına çıkış izin listeleri henüz mevcut değildir.
+2. Uygulama izin veriyorsa bir fork'un dışa giden ağını kısıtlayın. Yeni bir fork `registry` politikasıyla gelir; `rdc repo policy set <fork> --egress` komutu bunu `none` değerine daraltır ya da bir ana makine listesine genişletir ([Fork çıkışı](/tr/docs/repositories-limits#fork-egress)).
 
 ## İlgili sayfalar
 
-- [Yapay Zeka Ajanı Güvenliği](/en/docs/ai-agents-safety)
-- [Denetim günlüğü](/en/docs/ai-agents-safety-audit)
-- [Şifreli yapılandırma deposu](/en/docs/config-storage)
+- [Yapay Zeka Ajanı Güvenliği](/tr/docs/ai-agents-safety)
+- [Denetim günlüğü](/tr/docs/ai-agents-safety-audit)
+- [Şifreli yapılandırma deposu](/tr/docs/config-storage)

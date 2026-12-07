@@ -8,8 +8,8 @@ tags:
 subcategory: advanced
 order: 8
 language: zh
-sourceHash: "db861b6140dc5bd9"
-sourceCommit: "4c8e5f6dcaf6b6317e8e0f5cf3715f1a547e0c4e"
+sourceHash: "3b26f09feb9baf44"
+sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -80,9 +80,9 @@ Fork 的工作原理相同。1 GB、100 GB、1 TB，每次时间相同。
 
 > Fork 五次也无妨，你的磁盘甚至感觉不到。
 
-## fork 不会继承的内容：密钥
+## fork 不会继承的内容：每仓库密钥
 
-fork 有一件事刻意不继承：密钥。fork 启动时没有 API 密钥、没有数据库密码、没有 Stripe 令牌。这就是"克隆生产环境，万无一失"真正奏效的原因。你的沙盒无法向真实客户收费，因为它无法伪装成你。我们会在[管理密钥](/zh/docs/tutorial-managing-secrets)教程中正式设置这一机制。
+fork 是父级磁盘的一份副本，所以生产环境放在磁盘上的一切也都在 fork 里：`.env` 文件、配置文件中的密钥、数据库卷里的密码。fork 不会继承的是[每仓库密钥](/zh/docs/repositories-secrets)（`rdc repo secret`）：它们与磁盘分开存放，所以 fork 启动时密钥映射为空。存放在那里的生产凭证会留在生产环境，而新 fork 的出站网络从 `registry` [出站策略](/zh/docs/repositories-limits#fork-egress)开始。[管理密钥](/zh/docs/tutorial-managing-secrets)教程会把凭证从磁盘上移走。
 
 ## 验证隔离性
 

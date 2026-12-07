@@ -1,7 +1,7 @@
 ---
 title: Risksiz Yükseltmeler
 description: >-
-  Anında klonlama ve saatlik anlık görüntüleri kullanarak veritabanı
+  Anında fork'lar, zamanlanmış yedekler ve bir promote ile veritabanı
   yükseltmelerini risk olmadan test edin.
 category: Use Cases
 tags:
@@ -10,8 +10,8 @@ tags:
 subcategory: resilience
 order: 4
 language: tr
-sourceHash: "852e967b9d505861"
-sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
+sourceHash: "2b24b9c67db89420"
+sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
 ---
 
 > **Her Şeyi Test Edin. Risk Yok. Güvenle Yükseltin.**
@@ -53,21 +53,22 @@ Mehmet, ekibi çevrimdışı alamayan üretim veritabanlarını yönetiyor. Bug�
 * **100 TB'lik veritabanının bir kopyası saniyeler içinde oluşturulur** 
 * Yükseltme testleri **canlı sistemi etkilemeden** gerçekleştirilir
 
-### 2. **Saatlik Anlık Görüntüler** 
-* Yükseltme işlemi sırasında **hangi adımın ne zamandan beri başarısız olduğu** belirlenir 
-* Sorunlu işlemler **önceden tespit edilir** ve düzeltilir
+### 2. **Zamanlanmış Yedekler** 
+* Saatlik bir [yedekleme stratejisi](/tr/docs/backup-restore-schedules) her saat için bir geri yükleme noktası tutar ve her çalışma yalnızca değişen hücreleri yükler
+* Provada başarısız olan bir adım yeni bir fork'tan yinelenir; yedekler canlı sistem için geri yükleme noktalarıdır, hangi adımın başarısız olduğunun kaydı değildir
 
-### 3. **Sorunsuz Yükseltme** 
-* Yükseltme başarısız olursa **canlı ortam etkilenmez** 
-* Yükseltme başarılı olursa yeni canlı ortam en son klon haline gelir
+### 3. **Promote** 
+* Yükseltme fork'ta başarısız olursa **canlı ortam etkilenmez** 
+* Başarılı olursa `rdc repo promote`, fork'un verisini canlı deponun kimliği altına alır ve eski veriyi bir yedek fork olarak saklar; böylece o fork'un bir promote'u geri döndürür
+* Promote, değiştirme için iki depoyu da durdurur. Canlı sistemin fork'tan sonra yaptığı yazmalar, yükseltme canlı depoda yinelenmedikçe ya da yazmalar önce dondurulmadıkça (`rdc repo freeze`) promote edilen veride yer almaz
 
 ## Sonuç
 
 **Zaman ve Maliyet Tasarrufu:** 
-* Yedekleme süresi **7 günden 10 saniyeye** düşürüldü
+* Prova için tam bir kopya **günler süren bir yedek yerine saniyeler** aldı; 100 TB'ın ilk yedeği ise yükleme süresi kadar sürer
 
 **Risksiz Yükseltme:** 
-* Test ortamında hatalar önceden tespit edildi → **Canlı sistemde sorun yaşanmadı**
+* Hatalar önce fork'ta bulundu → **Canlı sistemde sorun yaşanmadı**
 
-**Sıfır Kesinti Süresi:** 
-* Müşteriler ve çalışanlar **hiçbir aksaklık hissetmediler**
+**Kısa, Planlı Kesinti:** 
+* Tek kesinti, hafta sonu penceresi yerine promote'un durdur ve değiştir adımıdır

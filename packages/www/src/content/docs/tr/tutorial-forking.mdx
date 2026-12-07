@@ -8,8 +8,8 @@ tags:
 subcategory: advanced
 order: 8
 language: tr
-sourceHash: "db861b6140dc5bd9"
-sourceCommit: "4c8e5f6dcaf6b6317e8e0f5cf3715f1a547e0c4e"
+sourceHash: "3b26f09feb9baf44"
+sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -80,9 +80,9 @@ Fork'lama da aynı şekilde çalışır. 1 GB, 100 GB, 1 TB. Her seferinde aynı
 
 > İstediğiniz kadar fork alın. Diskiniz fark bile etmez.
 
-## Fork'ların *devralmadığı* şey: gizli bilgiler
+## Fork'ların *devralmadığı* şey: depo başına gizli değerler
 
-Fork'un kasıtlı olarak takip etmediği bir şey vardır: gizli bilgiler. Bir fork; API anahtarı, veritabanı parolası, Stripe token'ı olmadan başlar. "Üretimi klonlayın, hiçbir şeyi bozmayın" sloganının gerçekten işe yaramasının nedeni budur. Sandbox'ınız sizi taklit edemeyeceği için gerçek müşterilere fatura kesamaz. Bunu [Gizli Bilgileri Yönetme](/tr/docs/tutorial-managing-secrets) öğreticisinde düzgünce ayarlıyoruz.
+Fork, ebeveynin diskinin bir kopyasıdır; bu yüzden üretimin diskte tuttuğu her şey fork'ta da bulunur: bir `.env` dosyası, bir yapılandırma dosyasındaki anahtar, bir veritabanı biriminin içindeki parola. Fork'un devralmadığı şey [depo başına gizli değerlerdir](/tr/docs/repositories-secrets) (`rdc repo secret`): bunlar diskten ayrı durur, dolayısıyla fork boş bir gizli değer haritasıyla başlar. Orada tutulan üretim kimlik bilgileri üretimde kalır ve yeni bir fork'un giden ağı `registry` [çıkış politikasıyla](/tr/docs/repositories-limits#fork-egress) başlar. [Gizli Bilgileri Yönetme](/tr/docs/tutorial-managing-secrets) öğreticisi kimlik bilgilerini diskten çıkarır.
 
 ## İzolasyonu doğrulayın
 

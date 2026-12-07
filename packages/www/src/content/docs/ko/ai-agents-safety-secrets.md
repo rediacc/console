@@ -35,7 +35,7 @@ printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsA
 
 ### 다음 작업 힌트
 
-전제 조건 실패는 JSON 엔벨로프에 `errors[].next` 객체를 돌려줍니다. 에이전트는 명령을 지어내지 않고 `next.options[].run`을 사람에게 그대로 전달합니다. 교체 옵션은 사람이 실행하는 것이며 에이전트에게는 거부됩니다. 필드 구조는 [JSON 출력](/en/docs/ai-agents-json-output#structured-next-action-hints)에 있습니다.
+전제 조건 실패는 JSON 엔벨로프에 `errors[].next` 객체를 돌려줍니다. 에이전트는 명령을 지어내지 않고 `next.options[].run`을 사람에게 그대로 전달합니다. 교체 옵션은 사람이 실행하는 것이며 에이전트에게는 거부됩니다. 필드 구조는 [JSON 출력](/ko/docs/ai-agents-json-output#structured-next-action-hints)에 있습니다.
 
 ## 마스킹
 
@@ -56,7 +56,7 @@ printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsA
 | 리포지토리 데이터, 접근 범위, 에이전트 가드, 감사 로그, 배포 시점의 시크릿 주입 | Rediacc |
 | 시크릿을 사용하는 애플리케이션 코드, 이미지에 포함된 자격 증명 | 리포지토리 개발자 |
 
-기본 제공 완화책은 [리포지토리별 시크릿](/en/docs/repositories-secrets)입니다. 이는 리포지토리 디스크와 따로 보관되고 포크로 복사되지 않으므로, 포크는 빈 시크릿 맵으로 부팅합니다. 같은 `--current` 관문이 이를 보호합니다. 한 리포지토리의 compose 파일은 다른 리포지토리의 시크릿을 참조할 수 없습니다.
+기본 제공 완화책은 [리포지토리별 시크릿](/ko/docs/repositories-secrets)입니다. 이는 리포지토리 디스크와 따로 보관되고 포크로 복사되지 않으므로, 포크는 빈 시크릿 맵으로 부팅합니다. 같은 `--current` 관문이 이를 보호합니다. 한 리포지토리의 compose 파일은 다른 리포지토리의 시크릿을 참조할 수 없습니다.
 
 남은 틈은 두 가지 관행으로 막습니다.
 
@@ -65,6 +65,6 @@ printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsA
 
 ## 관련 문서
 
-- [AI 에이전트 안전](/en/docs/ai-agents-safety)
-- [감사 로그](/en/docs/ai-agents-safety-audit)
-- [암호화된 구성 저장소](/en/docs/config-storage)
+- [AI 에이전트 안전](/ko/docs/ai-agents-safety)
+- [감사 로그](/ko/docs/ai-agents-safety-audit)
+- [암호화된 구성 저장소](/ko/docs/config-storage)

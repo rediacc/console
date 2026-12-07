@@ -8,13 +8,13 @@ tags:
 subcategory: account
 order: 15.1
 language: tr
-sourceHash: "66174d75f0915d59"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "02ff4aca96827604"
+sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
 ---
 
 # Güvenlik duyuruları: denetimler ve düzeltmeler
 
-Maruz kalma denetimi, bir deponun etkilenip etkilenmediğini söyler. Etkilendiğinde ajan uygun stratejileri, önerileni başa koyarak, kendi yanıtınız için bir alanı olan tek bir soru kartı olarak sunar. Veri kaybı her seçenekte belirtilir. Kartı bir ekip yöneticisi yanıtlar ([Güvenlik duyuruları](/en/docs/security-advisories#approvals)).
+Maruz kalma denetimi, bir deponun etkilenip etkilenmediğini söyler. Aşağıdaki stratejiler, etkilenen bir depo için tanımlanmış düzeltmelerdir ve her birinin veri kaybı belirtilmiştir. Bunları ajanda sunan soru kartı ile bir düzeltmenin ekip yöneticisi onayı ([Güvenlik duyuruları](/tr/docs/security-advisories#approvals)) planlanmıştır ve henüz bağlanmamıştır: bugün bir strateji, adını andığı `rdc` komutlarıyla uygulanır.
 
 ## Maruz kalma denetimi
 
@@ -39,9 +39,9 @@ Bir depo okunamadığında komut `1` koduyla çıkar.
 |---|---|---|
 | Bir fork'ta prova, ardından yerinde uygulama | Düzeltme önce bir fork'ta, ardından bir anlık görüntüden sonra depoda çalışır. Önerilen | Başarıda yok. Geri almada sonraki yazmalar kaybolur |
 | Anlık görüntüyle yerinde | Anlık görüntü, uygulama, doğrulama. Yama düzeyi yükseltmeler için | Geri almada sonraki yazmalar kaybolur |
-| Bir fork'ta düzeltme, ardından yükseltme (promote) | Fork yükseltilir ve eski veri bir yedek fork olarak korunur | Fork ile promote arasındaki yazmalar. Kart boşluğu dakika olarak belirtir |
+| Bir fork'ta düzeltme, ardından yükseltme (promote) | Fork yükseltilir ve eski veri bir yedek fork olarak korunur | Fork ile promote arasındaki yazmalar |
 | Yazma dondurmasıyla promote | Yazmalar donar, son bir fork düzeltilir ve yükseltilir, ardından yazmalar sürer | Yok. Kesinti dondurma süresine eşittir |
-| Yetişme birleştirmesiyle promote | Fork'tan sonraki değişiklikler promote'tan önce birleştirilir | Olası, çünkü birleştirme dosyalar üzerinde çalışır. Veritabanı birimi olan depolar için kapalı |
+| Yetişme birleştirmesiyle promote | Fork'tan sonraki değişiklikler promote'tan önce birleştirilir | Olası, çünkü birleştirme dosyalar üzerinde çalışır. Veritabanı birimi olan depolar için uygun değil; bunu henüz hiçbir şey zorunlu kılmıyor |
 | Rota anahtarlamasıyla blue-green | Trafik düzeltilmiş fork'a geçer ve hemen geri dönebilir | Fork'un görmediği yazmalar |
 | Canary | Trafiğin ağırlıklı bir payı önce düzeltilmiş imaja gider. Yalnızca küme depoları | Yok |
 | Önce yedek | Yedekle, yerinde uygula, başarısızlıkta geri yükle | Bir geri yükleme sonraki yazmaları kaybeder |
@@ -50,12 +50,10 @@ Bir depo okunamadığında komut `1` koduyla çıkar.
 
 ## Bir prova fork'undan önce
 
-Ajan iki soru sorar ve en dar seçenek önerilir:
+Planlanan: ajan bir prova fork'undan önce en dar seçeneği önererek iki soru soracak ve düzeltme istemini sohbette "Prompt from Rediacc, revision N" olarak salt okunur gösterecek. O zamana kadar ikisi de elle ayarlanır:
 
-1. Fork'un **ağ çıkışı**: yalnızca kayıt defteri, kayıt defteri artı listelenen ana makineler, açık internet veya hiçbiri.
-2. **Veri bağlaması**: fork'un verisinin salt okunur bağlanıp bağlanmayacağı.
-
-Ana düzeltme istemi, sohbette "Prompt from Rediacc, revision N" olarak salt okunur görünür.
+1. Fork'un **ağ çıkışı**: yeni bir fork `registry` ile gelir; `rdc repo policy set <fork> --egress` komutu `none`, `registry`, `open` veya bir ana makine listesi (kayıt defterleri artı listelenen ana makineler) ayarlar, bkz. [Fork çıkışı](/tr/docs/repositories-limits#fork-egress).
+2. **Veri bağlaması**: `rdc repo fork --read-only`, fork'un kapsayıcılarını verisinin salt okunur bir görünümü üzerinde çalıştırır.
 
 ## Seçim
 
@@ -65,6 +63,6 @@ Ana düzeltme istemi, sohbette "Prompt from Rediacc, revision N" olarak salt oku
 
 ## İlgili sayfalar
 
-- [Güvenlik duyuruları](/en/docs/security-advisories)
-- [Fork'lar](/en/docs/repositories)
-- [Yedekleme ve geri yükleme](/en/docs/backup-restore)
+- [Güvenlik duyuruları](/tr/docs/security-advisories)
+- [Fork'lar](/tr/docs/repositories)
+- [Yedekleme ve geri yükleme](/tr/docs/backup-restore)

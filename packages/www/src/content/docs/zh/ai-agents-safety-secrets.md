@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 36
 language: zh
-sourceHash: "74df17ed7b0beee7"
-sourceCommit: "dd4fc43f7bc08d2afabac363921035b799d801f2"
+sourceHash: "82a6cbde3627f10a"
+sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
 ---
 
 敏感更改遵循 `passwd(1)` 规则：要更改密钥，必须证明知道当前的值。人和代理走同一道关卡，没有键盘绕过的办法。读取时密钥也会被脱敏，因此代理可以跟踪某个值，却看不到它。
@@ -61,7 +61,7 @@ printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsA
 还有两项做法可以补上剩余的缺口：
 
 1. 不要把生产凭证放进仓库自己的文件。提交进镜像的 `.env`，或在 `up()` 期间写入卷的凭证，都会被复制到每个分叉。请把现有的凭证迁移到每仓库密钥中。
-2. 在应用允许的情况下，限制分叉的出站网络。目前还不支持按分叉设置出站白名单。
+2. 在应用允许的情况下，限制分叉的出站网络。新分叉使用 `registry` 策略，`rdc repo policy set <fork> --egress` 可以把它收窄为 `none`，或放宽为一份主机列表（[分叉出站](/zh/docs/repositories-limits#fork-egress)）。
 
 ## 相关内容
 
