@@ -28,12 +28,15 @@ function english(key: string): unknown {
   }, en);
 }
 
+function compareText(a: string, b: string): number {
+  if (a < b) return -1;
+  return a > b ? 1 : 0;
+}
+
 const squash = (text: string) => text.replaceAll(/\s+/g, ' ').trim();
 
 describe('group descriptions', () => {
-  const topLevel = [...new Set(contract.commands.map((c) => c.path[0]))].sort((a, b) =>
-    a < b ? -1 : a > b ? 1 : 0
-  );
+  const topLevel = [...new Set(contract.commands.map((c) => c.path[0]))].sort(compareText);
 
   it('indexes exactly the 30 top-level groups of the contract', () => {
     expect(topLevel).toHaveLength(30);

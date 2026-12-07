@@ -16,8 +16,8 @@ import {
   createRequestConfigScope,
   runInRequestContext,
 } from '../../services/core/request-context.js';
-import { ConfigFileStorage } from '../config-file-storage.js';
 import { omitKey } from '../../utils/omit-key.js';
+import { ConfigFileStorage } from '../config-file-storage.js';
 
 function base(): RdcConfig {
   return {

@@ -485,13 +485,7 @@ async function findByName(
   remote: PendingRemoteConfig,
   name: string
 ): Promise<{ match?: RemoteConfigEntry; entries: RemoteConfigEntry[] }> {
-  let wanted: string;
-  try {
-    wanted = normaliseConfigName(name);
-  } catch (error) {
-    if (!(error instanceof ConfigLabelError)) throw error;
-    throw new ValidationError(t('commands.vault.enable.nameInvalid', { name }));
-  }
+  const wanted = normaliseWantedName(name);
   const entries = (await listEntries(adapter, true)) ?? [];
   const labelled = entries.filter(
     (e) => e.labelSealed && (e.teamId ?? null) === (remote.teamId ?? null)
@@ -499,18 +493,38 @@ async function findByName(
   if (labelled.length === 0) return { entries };
   const cek = await adapter.unwrapCek();
   for (const entry of labelled) {
-    try {
-      const opened = await openConfigLabel(
-        cek,
-        { storeId: remote.storeId, configId: entry.configId, teamId: entry.teamId ?? null },
-        entry.labelSealed ?? ''
-      );
-      if (normaliseConfigName(opened) === wanted) return { match: entry, entries };
-    } catch (error) {
-      if (!(error instanceof ConfigLabelError)) throw error;
-    }
+    if (await labelEquals(cek, remote, entry, wanted)) return { match: entry, entries };
   }
   return { entries };
+}
+
+function normaliseWantedName(name: string): string {
+  try {
+    return normaliseConfigName(name);
+  } catch (error) {
+    if (!(error instanceof ConfigLabelError)) throw error;
+    throw new ValidationError(t('commands.vault.enable.nameInvalid', { name }));
+  }
+}
+
+/** True when the entry's sealed label opens to `wanted`; a label that does not open is no match. */
+async function labelEquals(
+  cek: Awaited<ReturnType<RemoteConfigAdapter['unwrapCek']>>,
+  remote: PendingRemoteConfig,
+  entry: RemoteConfigEntry,
+  wanted: string
+): Promise<boolean> {
+  try {
+    const opened = await openConfigLabel(
+      cek,
+      { storeId: remote.storeId, configId: entry.configId, teamId: entry.teamId ?? null },
+      entry.labelSealed ?? ''
+    );
+    return normaliseConfigName(opened) === wanted;
+  } catch (error) {
+    if (!(error instanceof ConfigLabelError)) throw error;
+    return false;
+  }
 }
 
 /** Re-address a pointer at an existing store entry. */
@@ -532,6 +546,67 @@ interface Addressed {
   seeded: boolean;
 }
 
+function nameTakenError(name: string, error: RemoteConfigNameTakenError): ValidationError {
+  return new ValidationError(
+    t('commands.vault.enable.nameTaken', { name, id: error.existingConfigId })
+  );
+}
+
+// An attach names an entry that exists; with a `--name` that entry is labelled with it (a push of its own content at its own version), so the name is never dropped.
+async function attachEntry(
+  buildAdapter: (p: RemoteConfig) => RemoteConfigAdapter,
+  minted: RemoteConfig,
+  entry: RemoteConfigEntry,
+  labelName?: string
+): Promise<Addressed> {
+  const pointer = pointerFor(minted, entry);
+  const adapter = buildAdapter(pointer);
+  let pulled = await adapter.pull();
+  if (labelName !== undefined) {
+    try {
+      await adapter.push(pulled.config, pulled.version, { labelName });
+    } catch (error) {
+      if (error instanceof RemoteConfigNameTakenError) throw nameTakenError(labelName, error);
+      throw error;
+    }
+    pulled = await adapter.pull();
+  }
+  return { pointer, target: entry, pulled, seeded: false };
+}
+
+async function seedOrAttachEntry(
+  mintedAdapter: RemoteConfigAdapter,
+  attach: (entry: RemoteConfigEntry, labelName?: string) => Promise<Addressed>,
+  minted: RemoteConfig,
+  local: RdcConfig,
+  name?: string
+): Promise<Addressed> {
+  try {
+    return { pointer: minted, pulled: await seed(mintedAdapter, local, name), seeded: true };
+  } catch (error) {
+    if (error instanceof RemoteConfigNameTakenError) throw nameTakenError(name ?? '', error);
+    if (!(error instanceof RemoteConfigExistsForTeamError)) throw error;
+    return attach(await existingForTeam(mintedAdapter, error.existingConfigId), name);
+  }
+}
+
+/** The by-name path: attach to the labelled match, else to the unlabelled entry of the local id, else seed a labelled config. */
+async function addressByName(
+  mintedAdapter: RemoteConfigAdapter,
+  remote: PendingRemoteConfig,
+  minted: RemoteConfig,
+  name: string,
+  attach: (entry: RemoteConfigEntry, labelName?: string) => Promise<Addressed>,
+  seedOrAttach: (name?: string) => Promise<Addressed>
+): Promise<Addressed> {
+  const found = await findByName(mintedAdapter, remote, name);
+  if (found.match) return attach(found.match);
+  // The local id already names an unlabelled entry: it is attached to and labelled with the name.
+  const own = found.entries.find((e) => e.configId === minted.configId);
+  if (own) return attach(own, name);
+  return seedOrAttach(name);
+}
+
 /**
  * Decide which store entry this enable addresses and pull it, seeding only a store whose list is
  * empty (see the module doc).
@@ -545,47 +620,15 @@ async function addressAndPull(
   // Fresh-store handoffs carry no configId: mint one from the local config's own id (already a stable UUID); it is seeded on an empty store, or beside listed configs only when the operator picked "create new" interactively.
   const minted: RemoteConfig = { ...remote, configId: remote.configId ?? local.id };
   const mintedAdapter = buildAdapter(minted);
-  const nameTaken = (name: string, error: RemoteConfigNameTakenError): ValidationError =>
-    new ValidationError(t('commands.vault.enable.nameTaken', { name, id: error.existingConfigId }));
-  // An attach names an entry that exists; with a `--name` that entry is labelled with it (a push of its own content at its own version), so the name is never dropped.
-  const attach = async (entry: RemoteConfigEntry, labelName?: string): Promise<Addressed> => {
-    const pointer = pointerFor(minted, entry);
-    const adapter = buildAdapter(pointer);
-    let pulled = await adapter.pull();
-    if (labelName !== undefined) {
-      try {
-        await adapter.push(pulled.config, pulled.version, { labelName });
-      } catch (error) {
-        if (error instanceof RemoteConfigNameTakenError) throw nameTaken(labelName, error);
-        throw error;
-      }
-      pulled = await adapter.pull();
-    }
-    return { pointer, target: entry, pulled, seeded: false };
-  };
-
-  const seedOrAttach = async (name?: string): Promise<Addressed> => {
-    try {
-      return { pointer: minted, pulled: await seed(mintedAdapter, local, name), seeded: true };
-    } catch (error) {
-      if (error instanceof RemoteConfigNameTakenError) throw nameTaken(name ?? '', error);
-      if (!(error instanceof RemoteConfigExistsForTeamError)) throw error;
-      return attach(await existingForTeam(mintedAdapter, error.existingConfigId), name);
-    }
-  };
+  const attach = (entry: RemoteConfigEntry, labelName?: string) =>
+    attachEntry(buildAdapter, minted, entry, labelName);
+  const seedOrAttach = (name?: string) =>
+    seedOrAttachEntry(mintedAdapter, attach, minted, local, name);
 
   // A name decides by the store's labels (D6), unless --config-id or the handoff already named the config: attach to the match with no prompt, else create a labelled config.
   const byName = opts.name !== undefined && !opts.configId && !remote.configId;
-  let labelName: string | undefined;
-  if (byName) {
-    const found = await findByName(mintedAdapter, remote, opts.name ?? '');
-    if (found.match) return attach(found.match);
-    // The local id already names an unlabelled entry: it is attached to and labelled with the name.
-    const own = found.entries.find((e) => e.configId === minted.configId);
-    if (own) return attach(own, opts.name);
-    labelName = opts.name;
-  }
-  if (labelName !== undefined) return seedOrAttach(labelName);
+  if (byName)
+    return addressByName(mintedAdapter, remote, minted, opts.name ?? '', attach, seedOrAttach);
 
   // Attach to an existing entry of the store (an explicit --config-id, or the operator's pick) instead of creating a new one beside it.
   // An attach names an entry that exists; its 404 propagates, it is not a fresh store to seed.

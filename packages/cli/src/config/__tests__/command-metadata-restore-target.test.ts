@@ -8,7 +8,7 @@ import { createCli } from '../../cli.js';
 import { COMMAND_METADATA } from '../command-metadata.js';
 
 describe('backup restore createsGrand', () => {
-  const declared = COMMAND_METADATA['backup restore']?.createsGrand;
+  const declared = COMMAND_METADATA['backup restore'].createsGrand;
 
   it('names the artifact positional and the --as option', () => {
     expect(declared).toEqual({ namePositional: 'artifact-ref', nameOption: 'as' });

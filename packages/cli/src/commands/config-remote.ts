@@ -8,6 +8,7 @@ import type { OutputFormat, RdcConfig, RemoteConfig } from '../types/index.js';
 import { hasRemoteConfig } from '../types/index.js';
 import { handleError, ValidationError } from '../utils/errors.js';
 import { askConfirm } from '../utils/prompt.js';
+import type { SecureStorage } from '../utils/secure-storage.js';
 import { withSpinner } from '../utils/spinner.js';
 import {
   applyHandoff,
@@ -105,7 +106,7 @@ async function disableRemote(configName: string): Promise<void> {
 
 // ─── Status Flow ─────────────────────────────────────────────────────────
 
-function statusLabel(accessLoss: 'key-missing' | 'rejected' | null, connected: boolean): string {
+function statusLabel(accessLoss: AccessLoss, connected: boolean): string {
   if (accessLoss === 'key-missing') return 'device-key-missing';
   if (accessLoss === 'rejected') return 'device-cannot-open';
   return connected ? 'connected' : 'error';
@@ -119,6 +120,88 @@ function accessLossKey(accessLoss: 'key-missing' | 'rejected', enrolledHere: boo
     : 'commands.vault.status.deviceNotEnrolled';
 }
 
+type AccessLoss = 'key-missing' | 'rejected' | null;
+
+async function openRemoteAdapter(
+  remote: RemoteConfig,
+  configName: string,
+  secureStorage: SecureStorage
+) {
+  const { RemoteConfigAdapter } = await import('../adapters/remote-config-adapter.js');
+  const { remoteTokenStorage } = await import('../adapters/remote-token-storage.js');
+  return new RemoteConfigAdapter(remote, configName, remoteTokenStorage, secureStorage);
+}
+
+async function testRemoteServer(
+  remote: RemoteConfig,
+  configName: string,
+  secureStorage: SecureStorage
+): Promise<boolean> {
+  try {
+    return await (await openRemoteAdapter(remote, configName, secureStorage)).testConnection();
+  } catch {
+    return false;
+  }
+}
+
+/** The server's head of this config: one list request, 'unknown' when it cannot be had (status stays a read). */
+async function fetchServerHead(
+  remote: RemoteConfig,
+  configName: string,
+  secureStorage: SecureStorage
+): Promise<Record<string, unknown>> {
+  try {
+    const entry = (
+      await (await openRemoteAdapter(remote, configName, secureStorage)).listConfigs()
+    ).find((candidate) => candidate.configId === remote.configId);
+    if (!entry) return { serverVersion: 'unknown' };
+    return {
+      serverVersion: entry.version,
+      serverUpdatedAt: entry.lastModified,
+      serverUpdatedBy: entry.updatedBy ?? '-',
+    };
+  } catch {
+    return { serverVersion: 'unknown' };
+  }
+}
+
+interface RemoteProbe {
+  connected: boolean;
+  /** null: unknown, the server could not be asked (status stays a read and reports what is known locally). */
+  deviceCanOpen: boolean | null;
+  accessLoss: AccessLoss;
+  head: Record<string, unknown>;
+}
+
+async function probeRemote(
+  remote: RemoteConfig,
+  configName: string,
+  secureStorage: SecureStorage
+): Promise<RemoteProbe> {
+  let connected = false;
+  let deviceCanOpen: boolean | null = null;
+  let accessLoss: AccessLoss = null;
+  try {
+    // The same question `enable` asks before it re-enrolls this device; it never prompts or unlocks.
+    const { deviceAccessLoss } = await import('./config-remote-reenroll.js');
+    accessLoss = await deviceAccessLoss(remote, configName);
+    deviceCanOpen = accessLoss === null;
+    // Reachability is its own proof: a healthy local key says nothing about the server.
+    if (deviceCanOpen) connected = await testRemoteServer(remote, configName, secureStorage);
+  } catch {
+    // Server unreachable, or an error that says nothing about this device's credentials: fall back to a plain connection test.
+    connected = await testRemoteServer(remote, configName, secureStorage);
+  }
+  // A device that cannot open the store asks the server nothing more; an unreachable server has no head to show.
+  let head: Record<string, unknown> = {};
+  if (accessLoss === null) {
+    head = connected
+      ? await fetchServerHead(remote, configName, secureStorage)
+      : { serverVersion: 'unknown' };
+  }
+  return { connected, deviceCanOpen, accessLoss, head };
+}
+
 async function showStatus(configName: string, format: OutputFormat): Promise<void> {
   const { configFileStorage } = await import('../adapters/config-file-storage.js');
   const config = await configFileStorage.load(configName);
@@ -129,66 +212,14 @@ async function showStatus(configName: string, format: OutputFormat): Promise<voi
   }
 
   const remote = config.remote;
-  let connected = false;
-  // null: unknown, the server could not be asked (status stays a read and reports what is known locally).
-  let deviceCanOpen: boolean | null = null;
-  let accessLoss: 'key-missing' | 'rejected' | null = null;
-
-  // Outside the try: a device with no usable secure storage is told so, with the remedy, instead of reading "error".
+  // Outside the probe: a device with no usable secure storage is told so, with the remedy, instead of reading "error".
   const { getSecureStorage } = await import('../utils/secure-storage.js');
-  const secureStorage = getSecureStorage();
-
-  const openAdapter = async () => {
-    const { RemoteConfigAdapter } = await import('../adapters/remote-config-adapter.js');
-    const { remoteTokenStorage } = await import('../adapters/remote-token-storage.js');
-    return new RemoteConfigAdapter(remote, configName, remoteTokenStorage, secureStorage);
-  };
-
-  const testServer = async (): Promise<boolean> => {
-    try {
-      return await (await openAdapter()).testConnection();
-    } catch {
-      return false;
-    }
-  };
-
-  // The server's head of this config: one list request, 'unknown' when it cannot be had (status stays a read).
-  const serverHead = async (): Promise<Record<string, unknown>> => {
-    try {
-      const entry = (await (await openAdapter()).listConfigs()).find(
-        (candidate) => candidate.configId === remote.configId
-      );
-      if (!entry) return { serverVersion: 'unknown' };
-      return {
-        serverVersion: entry.version,
-        serverUpdatedAt: entry.lastModified,
-        serverUpdatedBy: entry.updatedBy ?? '-',
-      };
-    } catch {
-      return { serverVersion: 'unknown' };
-    }
-  };
-
-  try {
-    // The same question `enable` asks before it re-enrolls this device; it never prompts or unlocks.
-    const { deviceAccessLoss } = await import('./config-remote-reenroll.js');
-    accessLoss = await deviceAccessLoss(remote, configName);
-    deviceCanOpen = accessLoss === null;
-    // Reachability is its own proof: a healthy local key says nothing about the server.
-    if (deviceCanOpen) connected = await testServer();
-  } catch {
-    // Server unreachable, or an error that says nothing about this device's credentials: fall back to a plain connection test.
-    connected = await testServer();
-  }
-
+  const { connected, deviceCanOpen, accessLoss, head } = await probeRemote(
+    remote,
+    configName,
+    getSecureStorage()
+  );
   const status = statusLabel(accessLoss, connected);
-  // A device that cannot open the store asks the server nothing more; an unreachable server has no head to show.
-  const head =
-    accessLoss === null && connected
-      ? await serverHead()
-      : accessLoss === null
-        ? { serverVersion: 'unknown' }
-        : {};
 
   outputService.print(
     {

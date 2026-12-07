@@ -9,7 +9,7 @@ vi.mock('../../core/output.js', () => ({
   outputService: { warn: m.warn, info: vi.fn() },
 }));
 
-import { cpuGraceDaysLeft, type CpuCeilingStatus, warnCpuCeiling } from '../license-cpu.js';
+import { type CpuCeilingStatus, cpuGraceDaysLeft, warnCpuCeiling } from '../license-cpu.js';
 
 const NOW = new Date('2026-12-02T12:00:00Z');
 const DAY = 24 * 60 * 60 * 1000;

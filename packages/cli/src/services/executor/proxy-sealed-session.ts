@@ -18,8 +18,8 @@
  */
 
 import {
-  ExecChannelError,
   type ExecChannelClient,
+  ExecChannelError,
   type ExecRequestFrame,
   encodeFrameHeader,
   openResponseStream,

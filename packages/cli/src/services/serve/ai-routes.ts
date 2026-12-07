@@ -286,6 +286,30 @@ export function registerAiRoutes(
     return { config: await aiConfig(deps, c.req.raw, principal, configSessionId), configSessionId };
   }
 
+  /** One history message: passed as it stands unless it answers a card this executor holds (or a new answer to a lost card), which is judged. */
+  function judgeMessage(
+    principal: SessionPrincipal,
+    body: ChatRequest,
+    attested: boolean,
+    m: ChatRequest['messages'][number],
+    pastTurn: boolean
+  ):
+    | { message: ChatRequest['messages'][number] }
+    | { refusal: { error: string; code: string }; status: 403 | 422 } {
+    if (!m.questionAnswer) return { message: m };
+    const lost = !cards.held(principal.orgId, body.conversationId, m.questionAnswer.toolCallId);
+    if (pastTurn && lost) return { message: m };
+    const verdict = cards.judge(principal.orgId, body.conversationId, m.questionAnswer, {
+      attested,
+      attestedApprover: attested && body.answerer?.approver === true,
+      fixRun: body.fix !== undefined,
+    });
+    if (!verdict.ok) {
+      return { status: verdict.status, refusal: { error: verdict.error, code: verdict.code } };
+    }
+    return { message: { ...m, questionAnswer: verdict.record } };
+  }
+
   /**
    * Every answer in the page-supplied history is judged, not only the last: an earlier message
    * carrying a forged answer to a card this executor holds would otherwise reach the model unjudged
@@ -304,24 +328,9 @@ export function registerAiRoutes(
     const messages: ChatRequest['messages'] = [];
     const lastAssistant = body.messages.findLastIndex((m) => m.role === 'assistant');
     for (const [index, m] of body.messages.entries()) {
-      if (!m.questionAnswer) {
-        messages.push(m);
-        continue;
-      }
-      const lost = !cards.held(principal.orgId, body.conversationId, m.questionAnswer.toolCallId);
-      if (index < lastAssistant && lost) {
-        messages.push(m);
-        continue;
-      }
-      const verdict = cards.judge(principal.orgId, body.conversationId, m.questionAnswer, {
-        attested,
-        attestedApprover: attested && body.answerer?.approver === true,
-        fixRun: body.fix !== undefined,
-      });
-      if (!verdict.ok) {
-        return { status: verdict.status, refusal: { error: verdict.error, code: verdict.code } };
-      }
-      messages.push({ ...m, questionAnswer: verdict.record });
+      const judged = judgeMessage(principal, body, attested, m, index < lastAssistant);
+      if ('refusal' in judged) return judged;
+      messages.push(judged.message);
     }
     return { messages };
   }

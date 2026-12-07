@@ -68,13 +68,8 @@ const { t } = await import('../../../i18n/index.js');
 const { disableLocal } = await import('../../../commands/config-remote-unlink.js');
 const { clearMasterPasswordCache } = await import('../../core/master-password.js');
 const { newPasswordRecord, rememberMasterPassword } = await import('../../core/master-password.js');
-const {
-  recoverSealKey,
-  registerSealRecovery,
-  releaseSealKey,
-  resetSealRecoveryNotices,
-  unsealForLocal,
-} = await import('../seal-recovery.js');
+const { recoverSealKey, registerSealRecovery, resetSealRecoveryNotices, unsealForLocal } =
+  await import('../seal-recovery.js');
 
 const PRIVATE_KEY = 'throwaway-private-key-material-w3-01';
 const DNS_TOKEN = 'throwaway-dns-token-w3-02';

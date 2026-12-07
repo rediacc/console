@@ -29,7 +29,9 @@ vi.mock('../../utils/errors.js', async (importOriginal) => ({
   handleError: mockHandleError,
 }));
 
-const { assertRepoUnmountedForResize, registerExtendedRepoCommands } = await import('../repo-extended.js');
+const { assertRepoUnmountedForResize, registerExtendedRepoCommands } = await import(
+  '../repo-extended.js'
+);
 const { Command } = await import('commander');
 const { PreconditionValidationError } = await import('../../utils/errors.js');
 

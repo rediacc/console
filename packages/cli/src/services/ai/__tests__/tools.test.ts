@@ -36,8 +36,8 @@ import {
   type AiToolResult,
   type AiToolRun,
   buildAiTools,
-  callTargetRef,
   COMMAND_REJECTED,
+  callTargetRef,
   DESCRIBE_COMMAND_SEVERITY,
   DESCRIBE_COMMAND_TOOL,
   type DescribeAnswer,
@@ -358,9 +358,9 @@ describe('callTargetRef on a command that names its created repo by option or po
     callTargetRef(restore, requestOf(spec('backup_restore'), restore, input), 'prod-1').ref;
 
   it('resolves the --as value as the restored repo', () => {
-    expect(
-      refOf({ 'artifact-ref': 'shop@prod-1', as: 'shop-restored', machine: 'prod-1' })
-    ).toBe('shop-restored');
+    expect(refOf({ 'artifact-ref': 'shop@prod-1', as: 'shop-restored', machine: 'prod-1' })).toBe(
+      'shop-restored'
+    );
   });
 
   it('falls back to the artifact name without --as', () => {

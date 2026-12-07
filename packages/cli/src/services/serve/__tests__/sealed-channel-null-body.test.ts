@@ -5,9 +5,9 @@
 
 import {
   deriveExecChannelKeys,
-  encodeFrameHeader,
   ExecChannelClient,
   ExecChannelExecutor,
+  encodeFrameHeader,
   openResponseStream,
   SEALED_REQUEST_HEADER,
   sealRequest,
@@ -37,7 +37,10 @@ async function harness() {
     channelFor: (id: string) => (id === SESSION ? executor : undefined),
   } as unknown as SessionStore;
   const app = new Hono();
-  app.use('*', sealedChannelMiddleware(sessions, () => Promise.resolve(PRINCIPAL)));
+  app.use(
+    '*',
+    sealedChannelMiddleware(sessions, () => Promise.resolve(PRINCIPAL))
+  );
   for (const status of [204, 205, 304] as const) {
     app.get(`/null/${status}`, (c) => c.body(null, status));
   }
@@ -57,16 +60,23 @@ async function sealedGet(path: string) {
   });
   if (!res.body) throw new Error('no answer body');
   const opened = await openResponseStream(client, frame.n, res.body);
-  return { outer: res.status, inner: opened.head.status, text: await new Response(opened.body).text() };
+  return {
+    outer: res.status,
+    inner: opened.head.status,
+    text: await new Response(opened.body).text(),
+  };
 }
 
 describe('a null-body status on a sealed session', () => {
-  it.each([204, 205, 304])('seals a %i answer: the status rides inside the frame', async (status) => {
-    const answer = await sealedGet(`/null/${status}`);
-    expect(answer.outer).toBe(200);
-    expect(answer.inner).toBe(status);
-    expect(answer.text).toBe('');
-  });
+  it.each([204, 205, 304])(
+    'seals a %i answer: the status rides inside the frame',
+    async (status) => {
+      const answer = await sealedGet(`/null/${status}`);
+      expect(answer.outer).toBe(200);
+      expect(answer.inner).toBe(status);
+      expect(answer.text).toBe('');
+    }
+  );
 
   it('control: an ordinary answer keeps its own status outside and inside', async () => {
     const answer = await sealedGet('/ok');
