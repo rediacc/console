@@ -2762,7 +2762,7 @@
       "optionRepo": "Hoidla, milles server töötab (vaikimisi: elite)",
       "install": {
         "summary": "Paigalda kontoserver masinasse",
-        "description": "Paigaldab ise majutatava kontoserveri olemasolevasse masinasse: kontrollib masinat, seadistab renet'i, kui see puudub, ootab DNS-i, seadistab TLS-i, loob hoidla, genereerib võtmed masinas, litsentsib, käivitab serveri ja loob omaniku konto. Igal väärtusel on lipp; terminalis küsitakse puuduvat väärtust. Uuesti käivitamine jätab tehtud sammud vahele.",
+        "description": "Paigaldab ise majutatava kontoserveri olemasolevasse masinasse: kontrollib masinat, seadistab renet'i, kui see puudub, mõõdab masinasisese tehisintellekti GPU-le sobivaks, ootab DNS-i, seadistab TLS-i, loob hoidla, genereerib võtmed masinas, litsentsib, käivitab serveri ja loob omaniku konto. Igal väärtusel on lipp; terminalis küsitakse puuduvat väärtust. Uuesti käivitamine jätab tehtud sammud vahele.",
         "machineArgument": "Seadistatud masin, millele paigaldada (või registreeri uus valikutega --ip ja --user)",
         "optionIp": "Olemasoleva serveri või LAN-seadme aadress, mis tuleb enne registreerida",
         "optionUser": "SSH-kasutaja sellel masinal",
@@ -2786,10 +2786,14 @@
         "termsHint": "Kui kasutustingimusi ei võetud vastu, käivita uuesti valikuga --accept-terms (või sea RDC_ACCEPT_TERMS=1)",
         "optionLocalImage": "Salvesta --image kohalikust Dockerist ja saada see tõmbamise asemel",
         "optionNoDnsWait": "Prindi DNS-kirjed, ootamata nende lahendumist",
+        "optionAi": "Masinasisene tehisintellekt: auto (vaikimisi: suurim GPU-le mahtuv mudel; lülitatakse välja ja põhjus prinditakse, kui masin ei suuda ühtegi mudelit pakkuda), off või <model>:<quant> kataloogist",
+        "optionAiSlots": "Valikuga --ai <model>:<quant>: mitu vestlust võib korraga käia (vaikimisi: 2)",
+        "optionAiCtx": "Valikuga --ai <model>:<quant>: iga vestluse kontekst tokenites (vaikimisi: 65536)",
+        "optionAiKv": "Valikuga --ai <model>:<quant>: KV-vahemälu tüüp, f16 (vaikimisi) või q8_0",
         "optionBwsProject": "Kopeeri genereeritud võtmed ka sellesse Bitwarden Secrets Manageri projekti; ilma selleta ei lahku ükski võti masinast",
         "optionRotate": "Koos --bws-project asenda erinev salvestatud väärtus keeldumise asemel",
         "optionYes": "Ära küsi midagi: võta vaikeväärtused ja keeldu puuduvast väärtusest",
-        "help": "Sammud järjekorras (iga samm salvestatakse, nii et uuesti käivitamine jätab tehtu vahele):\n  preflight  sudo -n, arhitektuur, pordid 80 ja 443, kettaruum ja kella nihe\n  setup      rdc machine setup, kui renet puudub\n  dns        prindib A- ja AAAA-kirjed, seejärel ootab, kuni mõlemad domeenid lahenduvad masinale\n  tls        Let's Encrypt, Cloudflare DNS-01 või olemasolev sertifikaat\n  repo       loob hoidla ja rakendab elite malli\n  keys       genereerib kõik võtmed masinas hoidla secrets.env faili\n  licence    --cert, muidu sisseloginud registreeritud konto sertifikaat\n  image      tõmbab kujutise masinas või saadab --image-file\n  up         käivitab serveri ja ootab vastust aadressilt https://<domain>/health\n  owner      loob omaniku konto\n\nPaigaldus vajab registreeritud kontot: logi enne käivitamist sisse käsuga rdc auth login (Community või kõrgem) või anna --cert. Anonüümne tasuta litsents ei saa kohapealset serverit käitada, seega lükatakse paigaldus ilma kummagita tagasi enne, kui masinat puudutatakse.\nHoidla loomiseks peavad kasutustingimused olema vastu võetud: järelevalveta käivitamisel anna juurvalik --accept-terms (või sea RDC_ACCEPT_TERMS=1).\nVeel registreerimata masin lisatakse valikutega --ip ja --user. Pilve-VM luuakse enne käsuga rdc machine provision.\nDNS-kirjeid prinditakse, kuid kunagi ei kirjutata kliendi tsooni.\nTerminalis lõpeb paigaldus ühekordse taastepaketiga. Hoia seda turvalises kohas: seda ei logita kunagi ja see ei kuulu valiku --output json väljundisse, kuid rdc server backup prindib selle hiljem uuesti.",
+        "help": "Sammud järjekorras (iga samm salvestatakse, nii et uuesti käivitamine jätab tehtu vahele):\n  preflight  sudo -n, arhitektuur, pordid 80 ja 443, kettaruum ja kella nihe\n  setup      rdc machine setup, kui renet puudub\n  ai         mõõdab masinasisese tehisintellekti masina NVIDIA GPU-le sobivaks (--ai auto|off|<model>:<quant>); GPU puudumisel lülitab välja ja prindib põhjuse\n  dns        prindib A- ja AAAA-kirjed, seejärel ootab, kuni mõlemad domeenid lahenduvad masinale\n  tls        Let's Encrypt, Cloudflare DNS-01 või olemasolev sertifikaat\n  repo       loob hoidla ja rakendab elite malli\n  keys       genereerib kõik võtmed masinas hoidla secrets.env faili\n  licence    --cert, muidu sisseloginud registreeritud konto sertifikaat\n  image      tõmbab kujutise masinas või saadab --image-file\n  up         käivitab serveri ja ootab vastust aadressilt https://<domain>/health\n  owner      loob omaniku konto\n\nPaigaldus vajab registreeritud kontot: logi enne käivitamist sisse käsuga rdc auth login (Community või kõrgem) või anna --cert. Anonüümne tasuta litsents ei saa kohapealset serverit käitada, seega lükatakse paigaldus ilma kummagita tagasi enne, kui masinat puudutatakse.\nHoidla loomiseks peavad kasutustingimused olema vastu võetud: järelevalveta käivitamisel anna juurvalik --accept-terms (või sea RDC_ACCEPT_TERMS=1).\nVeel registreerimata masin lisatakse valikutega --ip ja --user. Pilve-VM luuakse enne käsuga rdc machine provision.\nDNS-kirjeid prinditakse, kuid kunagi ei kirjutata kliendi tsooni.\nTerminalis lõpeb paigaldus ühekordse taastepaketiga. Hoia seda turvalises kohas: seda ei logita kunagi ja see ei kuulu valiku --output json väljundisse, kuid rdc server backup prindib selle hiljem uuesti.",
         "step": "Samm: {{step}}",
         "skipped": "Samm {{step}}: tehtud varem, jäetud vahele",
         "done": "Kontoserver töötab aadressil https://{{domain}}",
@@ -2960,6 +2964,26 @@
         "byoFailed": "Hosti {{host}} sertifikaadi paigaldamine nurjus: {{detail}}",
         "byoInstalled": "Hosti {{host}} sertifikaat paigaldatud",
         "cloudflareNeedsToken": "--tls cloudflare vajab valikut --cf-token"
+      },
+      "ai": {
+        "off": "Masinasisene tehisintellekt: väljas ({{reason}})",
+        "chosen": "Masinasisene tehisintellekt: {{model}} {{quant}}, {{slots}} vestlust korraga, igaühel {{ctx}} tokenit konteksti, {{kv}}-vahemälu",
+        "reasons": {
+          "flag": "välja lülitatud valikuga --ai off",
+          "offline": "õhkvahega paigaldus ei sisalda tehisintellekti kataloogi",
+          "no-gpu": "masinast ei leitud NVIDIA GPU-d",
+          "probe-failed": "GPU kontroll ebaõnnestus: {{detail}}",
+          "catalog": "tehisintellekti kataloogi ei õnnestunud lugeda: {{detail}}",
+          "too-small": "{{detail}}"
+        },
+        "errors": {
+          "notWhole": "{{flag}} peab olema vähemalt 1 täisarv (sain \"{{value}}\")",
+          "badAi": "--ai peab olema auto, off või <model>:<quant> (sain \"{{value}}\")",
+          "badKv": "--ai-kv peab olema üks väärtustest {{allowed}} (sain \"{{value}}\")",
+          "tuningNeedsModel": "{{flags}} kehtivad ainult valikuga --ai <model>:<quant>, mitte valikuga --ai {{ai}}",
+          "customUnavailable": "--ai nimetab mudeli, mida siin ei saa pakkuda: {{reason}}",
+          "doesNotFit": "--ai mudel ei mahu sellele GPU-le: {{reason}}"
+        }
       },
       "prompts": {
         "machine": "Masin, millele paigaldada",
@@ -4025,7 +4049,8 @@
       "confirmTitle": "Kinnita",
       "confirmDeclined": "Kasutaja ei kinnitanud, seega midagi ei käivitatud.",
       "confirmStale": "See kinnitus ei vasta enam päringule. Kutsu tööriist uuesti välja, et kinnitust uuesti küsitaks.",
-      "confirmByArgument": "Jätkamiseks küsi kasutajalt luba ja kutsu siis {{tool}} samade argumentidega uuesti välja, määrates confirm väärtuseks \"{{value}}\"."
+      "confirmByArgument": "Jätkamiseks küsi kasutajalt luba ja kutsu siis {{tool}} samade argumentidega uuesti välja, määrates confirm väärtuseks \"{{value}}\".",
+      "dedicatedWrapper": "Agendid ei tohi käsku \"{{program}}\" nii käivitada: see käsk vaid mähib lugemist, millel on oma rdc käsk.\n\nKäivita hoopis see:\n  {{dedicated}}"
     },
     "approval": {
       "needsTap": "See käsk vajab kinnitust puudutusega ({{reasons}}).",

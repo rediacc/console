@@ -2762,7 +2762,7 @@
       "optionRepo": "Repositório em que o servidor roda (padrão: elite)",
       "install": {
         "summary": "Instalar o servidor de contas em uma máquina",
-        "description": "Instala o servidor de contas auto-hospedado em uma máquina existente: verifica a máquina, configura o renet quando ele não está presente, aguarda o DNS, configura o TLS, cria o repositório, gera as chaves na própria máquina, licencia, inicia o servidor e cria a conta do proprietário. Todo valor tem uma flag; em um terminal, valores ausentes são perguntados. Uma nova execução pula as etapas já concluídas.",
+        "description": "Instala o servidor de contas auto-hospedado em uma máquina existente: verifica a máquina, configura o renet quando ele não está presente, dimensiona a IA local conforme a GPU, aguarda o DNS, configura o TLS, cria o repositório, gera as chaves na própria máquina, licencia, inicia o servidor e cria a conta do proprietário. Todo valor tem uma flag; em um terminal, valores ausentes são perguntados. Uma nova execução pula as etapas já concluídas.",
         "machineArgument": "Máquina configurada onde instalar (ou registre uma com --ip e --user)",
         "optionIp": "Endereço de um servidor ou dispositivo de LAN existente a registrar antes",
         "optionUser": "Utilizador SSH nessa máquina",
@@ -2786,10 +2786,14 @@
         "termsHint": "Se os Termos de Serviço não foram aceitos, execute novamente com --accept-terms (ou defina RDC_ACCEPT_TERMS=1)",
         "optionLocalImage": "Salvar a --image do Docker local e enviá-la em vez de baixar",
         "optionNoDnsWait": "Exibir os registros DNS sem aguardar que sejam resolvidos",
+        "optionAi": "IA local: auto (padrão: o maior modelo que cabe na GPU; desativada, com o motivo exibido, se a máquina não puder servir nenhum), off ou <model>:<quant> do catálogo",
+        "optionAiSlots": "Com --ai <model>:<quant>: quantos chats podem rodar ao mesmo tempo (padrão: 2)",
+        "optionAiCtx": "Com --ai <model>:<quant>: o contexto, em tokens, de cada chat (padrão: 65536)",
+        "optionAiKv": "Com --ai <model>:<quant>: o tipo de cache KV, f16 (padrão) ou q8_0",
         "optionBwsProject": "Copiar também as chaves geradas para este projeto do Bitwarden Secrets Manager; sem isso nenhuma chave sai da máquina",
         "optionRotate": "Com --bws-project, substituir um valor armazenado que difere em vez de recusar",
         "optionYes": "Não perguntar nada: usar os padrões e recusar um valor ausente",
-        "help": "Etapas, em ordem (cada uma é registrada, então uma nova execução pula o que já foi feito):\n  preflight  sudo -n, arquitetura, portas 80 e 443, espaço em disco e diferença de relógio\n  setup      rdc machine setup, quando o renet não está presente\n  dns        exibe os registros A e AAAA e aguarda até que os dois domínios apontem para a máquina\n  tls        Let's Encrypt, Cloudflare DNS-01 ou um certificado existente\n  repo       cria o repositório e aplica o template elite\n  keys       gera todas as chaves na máquina, no secrets.env do repositório\n  licence    --cert; caso contrário, um certificado da conta registrada com login ativo\n  image      baixa a imagem na máquina, ou envia --image-file\n  up         inicia o servidor e aguarda https://<domain>/health\n  owner      cria a conta do proprietário\n\nUma instalação precisa de uma conta registrada: faça login com rdc auth login (Community ou superior) antes de executá-la, ou passe --cert. A licença gratuita anônima não consegue rodar um servidor local, então uma instalação sem nenhuma das duas é recusada antes de mexer na máquina.\nCriar o repositório exige aceitar os Termos de Serviço: em uma execução sem acompanhamento, passe a opção raiz --accept-terms (ou defina RDC_ACCEPT_TERMS=1).\nUma máquina ainda não registrada é adicionada com --ip e --user. Uma VM na nuvem é criada antes com rdc machine provision.\nOs registros DNS são exibidos e nunca gravados na zona de um cliente.\nEm um terminal, a instalação termina com um pacote de recuperação de uso único. Guarde-o em local seguro: ele nunca é registrado em log nem incluído em --output json, e rdc server backup o exibe novamente depois.",
+        "help": "Etapas, em ordem (cada uma é registrada, então uma nova execução pula o que já foi feito):\n  preflight  sudo -n, arquitetura, portas 80 e 443, espaço em disco e diferença de relógio\n  setup      rdc machine setup, quando o renet não está presente\n  ai         dimensiona a IA local conforme a GPU NVIDIA da máquina (--ai auto|off|<model>:<quant>); sem GPU, fica desativada e o motivo é exibido\n  dns        exibe os registros A e AAAA e aguarda até que os dois domínios apontem para a máquina\n  tls        Let's Encrypt, Cloudflare DNS-01 ou um certificado existente\n  repo       cria o repositório e aplica o template elite\n  keys       gera todas as chaves na máquina, no secrets.env do repositório\n  licence    --cert; caso contrário, um certificado da conta registrada com login ativo\n  image      baixa a imagem na máquina, ou envia --image-file\n  up         inicia o servidor e aguarda https://<domain>/health\n  owner      cria a conta do proprietário\n\nUma instalação precisa de uma conta registrada: faça login com rdc auth login (Community ou superior) antes de executá-la, ou passe --cert. A licença gratuita anônima não consegue rodar um servidor local, então uma instalação sem nenhuma das duas é recusada antes de mexer na máquina.\nCriar o repositório exige aceitar os Termos de Serviço: em uma execução sem acompanhamento, passe a opção raiz --accept-terms (ou defina RDC_ACCEPT_TERMS=1).\nUma máquina ainda não registrada é adicionada com --ip e --user. Uma VM na nuvem é criada antes com rdc machine provision.\nOs registros DNS são exibidos e nunca gravados na zona de um cliente.\nEm um terminal, a instalação termina com um pacote de recuperação de uso único. Guarde-o em local seguro: ele nunca é registrado em log nem incluído em --output json, e rdc server backup o exibe novamente depois.",
         "step": "Etapa: {{step}}",
         "skipped": "Etapa {{step}}: já concluída antes, ignorada",
         "done": "O servidor de contas está em execução em https://{{domain}}",
@@ -2960,6 +2964,26 @@
         "byoFailed": "Falha ao instalar o certificado de {{host}}: {{detail}}",
         "byoInstalled": "Certificado instalado para {{host}}",
         "cloudflareNeedsToken": "--tls cloudflare exige --cf-token"
+      },
+      "ai": {
+        "off": "IA local: desativada ({{reason}})",
+        "chosen": "IA local: {{model}} {{quant}}, {{slots}} chat(s) ao mesmo tempo, {{ctx}} tokens de contexto cada, cache {{kv}}",
+        "reasons": {
+          "flag": "desativada com --ai off",
+          "offline": "uma instalação isolada da rede não inclui catálogo de IA",
+          "no-gpu": "nenhuma GPU NVIDIA encontrada na máquina",
+          "probe-failed": "a detecção da GPU falhou: {{detail}}",
+          "catalog": "não foi possível ler o catálogo de IA: {{detail}}",
+          "too-small": "{{detail}}"
+        },
+        "errors": {
+          "notWhole": "{{flag}} deve ser um número inteiro de pelo menos 1 (recebido \"{{value}}\")",
+          "badAi": "--ai deve ser auto, off ou <model>:<quant> (recebido \"{{value}}\")",
+          "badKv": "--ai-kv deve ser um destes valores: {{allowed}} (recebido \"{{value}}\")",
+          "tuningNeedsModel": "{{flags}} só valem para --ai <model>:<quant>, não para --ai {{ai}}",
+          "customUnavailable": "--ai indica um modelo que não pode ser servido aqui: {{reason}}",
+          "doesNotFit": "--ai não cabe nesta GPU: {{reason}}"
+        }
       },
       "prompts": {
         "machine": "Máquina onde instalar",
@@ -4025,7 +4049,8 @@
       "confirmTitle": "Confirmar",
       "confirmDeclined": "O utilizador não confirmou, por isso nada foi executado.",
       "confirmStale": "Esta confirmação já não corresponde à chamada. Chame a ferramenta de novo para que a pergunta seja feita outra vez.",
-      "confirmByArgument": "Para continuar, pergunte ao utilizador e depois chame {{tool}} de novo com os mesmos argumentos e confirm definido como \"{{value}}\"."
+      "confirmByArgument": "Para continuar, pergunte ao utilizador e depois chame {{tool}} de novo com os mesmos argumentos e confirm definido como \"{{value}}\".",
+      "dedicatedWrapper": "Agentes não podem executar \"{{program}}\" desta forma: o comando apenas encapsula uma leitura que já tem um comando rdc próprio.\n\nExecute isto no lugar:\n  {{dedicated}}"
     },
     "approval": {
       "needsTap": "Este comando precisa de uma aprovação por toque ({{reasons}}).",

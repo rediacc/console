@@ -2762,7 +2762,7 @@
       "optionRepo": "Sunucunun çalıştığı depo (varsayılan: elite)",
       "install": {
         "summary": "Hesap sunucusunu bir makineye kur",
-        "description": "Kendi sunucunuzda barındırılan hesap sunucusunu mevcut bir makineye kurar: makineyi denetler, eksikse renet'i kurar, DNS'i bekler, TLS'i yapılandırır, depoyu oluşturur, anahtarları makinede üretir, lisanslar, sunucuyu başlatır ve sahip hesabını oluşturur. Her değerin bir bayrağı vardır; terminalde eksik değer sorulur. Yeniden çalıştırma, tamamlanmış adımları atlar.",
+        "description": "Kendi sunucunuzda barındırılan hesap sunucusunu mevcut bir makineye kurar: makineyi denetler, eksikse renet'i kurar, makinedeki yapay zekâyı GPU'ya göre boyutlandırır, DNS'i bekler, TLS'i yapılandırır, depoyu oluşturur, anahtarları makinede üretir, lisanslar, sunucuyu başlatır ve sahip hesabını oluşturur. Her değerin bir bayrağı vardır; terminalde eksik değer sorulur. Yeniden çalıştırma, tamamlanmış adımları atlar.",
         "machineArgument": "Kurulum yapılacak yapılandırılmış makine (veya --ip ve --user ile bir tane kaydedin)",
         "optionIp": "Önce kaydedilecek mevcut bir sunucunun veya LAN cihazının adresi",
         "optionUser": "O makinedeki SSH kullanıcısı",
@@ -2786,10 +2786,14 @@
         "termsHint": "Hizmet Şartları kabul edilmediyse --accept-terms ile yeniden çalıştırın (veya RDC_ACCEPT_TERMS=1 ayarlayın)",
         "optionLocalImage": "--image imajını yerel Docker'dan kaydet ve çekmek yerine gönder",
         "optionNoDnsWait": "DNS kayıtlarını çözümlenmelerini beklemeden yazdır",
+        "optionAi": "Makinedeki yapay zekâ: auto (varsayılan: GPU'ya sığan en büyük model; makine hiçbirini çalıştıramıyorsa nedeni yazdırılarak kapatılır), off veya katalogdan <model>:<quant>",
+        "optionAiSlots": "--ai <model>:<quant> ile: aynı anda kaç sohbetin çalışabileceği (varsayılan: 2)",
+        "optionAiCtx": "--ai <model>:<quant> ile: her sohbet için bağlam uzunluğu, token cinsinden (varsayılan: 65536)",
+        "optionAiKv": "--ai <model>:<quant> ile: KV önbellek türü, f16 (varsayılan) veya q8_0",
         "optionBwsProject": "Üretilen anahtarları ayrıca bu Bitwarden Secrets Manager projesine kopyala; bu olmadan hiçbir anahtar makineden çıkmaz",
         "optionRotate": "--bws-project ile, farklı olan kayıtlı bir değeri reddetmek yerine değiştir",
         "optionYes": "Hiçbir şey sorma: varsayılanları al ve eksik değeri reddet",
-        "help": "Adımlar, sırayla (her biri kaydedilir, bu yüzden yeniden çalıştırma tamamlananları atlar):\n  preflight  sudo -n, mimari, 80 ve 443 numaralı bağlantı noktaları, disk alanı ve saat kayması\n  setup      renet eksikse rdc machine setup\n  dns        A ve AAAA kayıtlarını yazdırır, ardından her iki alan adı da makineye çözümlenene kadar bekler\n  tls        Let's Encrypt, Cloudflare DNS-01 veya mevcut bir sertifika\n  repo       depoyu oluşturur ve elite şablonunu uygular\n  keys       tüm anahtarları makinede, deponun secrets.env dosyasına üretir\n  licence    --cert, yoksa oturum açmış kayıtlı hesabın bir sertifikası\n  image      imajı makinede çeker veya --image-file gönderir\n  up         sunucuyu başlatır ve https://<domain>/health yanıtını bekler\n  owner      sahip hesabını oluşturur\n\nKurulum için kayıtlı bir hesap gerekir: çalıştırmadan önce oturum açın (rdc auth login ile, Community veya üzeri) ya da --cert verin. Anonim ücretsiz lisans şirket içi bir sunucuyu çalıştıramaz; bu yüzden ikisi de olmayan bir kurulum makineye dokunulmadan reddedilir.\nDepoyu oluşturmak için Hizmet Şartları'nın kabul edilmiş olması gerekir: gözetimsiz bir çalıştırmada kök seçenek --accept-terms'i verin (veya RDC_ACCEPT_TERMS=1 ayarlayın).\nHenüz kaydedilmemiş bir makine --ip ve --user ile eklenir. Bulut VM'si önce rdc machine provision ile oluşturulur.\nDNS kayıtları yazdırılır, hiçbir zaman müşteri bölgesine yazılmaz.\nTerminalde kurulum, tek seferlik bir kurtarma paketiyle biter. Güvenli bir yerde saklayın: günlüğe hiç yazılmaz, --output json çıktısına girmez ve rdc server backup onu daha sonra yeniden yazdırır.",
+        "help": "Adımlar, sırayla (her biri kaydedilir, bu yüzden yeniden çalıştırma tamamlananları atlar):\n  preflight  sudo -n, mimari, 80 ve 443 numaralı bağlantı noktaları, disk alanı ve saat kayması\n  setup      renet eksikse rdc machine setup\n  ai         makinedeki yapay zekâyı makinenin NVIDIA GPU'suna göre boyutlandırır (--ai auto|off|<model>:<quant>); GPU yoksa nedeni yazdırılarak kapatılır\n  dns        A ve AAAA kayıtlarını yazdırır, ardından her iki alan adı da makineye çözümlenene kadar bekler\n  tls        Let's Encrypt, Cloudflare DNS-01 veya mevcut bir sertifika\n  repo       depoyu oluşturur ve elite şablonunu uygular\n  keys       tüm anahtarları makinede, deponun secrets.env dosyasına üretir\n  licence    --cert, yoksa oturum açmış kayıtlı hesabın bir sertifikası\n  image      imajı makinede çeker veya --image-file gönderir\n  up         sunucuyu başlatır ve https://<domain>/health yanıtını bekler\n  owner      sahip hesabını oluşturur\n\nKurulum için kayıtlı bir hesap gerekir: çalıştırmadan önce oturum açın (rdc auth login ile, Community veya üzeri) ya da --cert verin. Anonim ücretsiz lisans şirket içi bir sunucuyu çalıştıramaz; bu yüzden ikisi de olmayan bir kurulum makineye dokunulmadan reddedilir.\nDepoyu oluşturmak için Hizmet Şartları'nın kabul edilmiş olması gerekir: gözetimsiz bir çalıştırmada kök seçenek --accept-terms'i verin (veya RDC_ACCEPT_TERMS=1 ayarlayın).\nHenüz kaydedilmemiş bir makine --ip ve --user ile eklenir. Bulut VM'si önce rdc machine provision ile oluşturulur.\nDNS kayıtları yazdırılır, hiçbir zaman müşteri bölgesine yazılmaz.\nTerminalde kurulum, tek seferlik bir kurtarma paketiyle biter. Güvenli bir yerde saklayın: günlüğe hiç yazılmaz, --output json çıktısına girmez ve rdc server backup onu daha sonra yeniden yazdırır.",
         "step": "Adım: {{step}}",
         "skipped": "Adım {{step}}: daha önce tamamlandı, atlandı",
         "done": "Hesap sunucusu https://{{domain}} adresinde çalışıyor",
@@ -2960,6 +2964,26 @@
         "byoFailed": "{{host}} için sertifika kurulumu başarısız oldu: {{detail}}",
         "byoInstalled": "{{host}} için sertifika kuruldu",
         "cloudflareNeedsToken": "--tls cloudflare için --cf-token gerekir"
+      },
+      "ai": {
+        "off": "Makinedeki yapay zekâ: kapalı ({{reason}})",
+        "chosen": "Makinedeki yapay zekâ: {{model}} {{quant}}, aynı anda {{slots}} sohbet, sohbet başına {{ctx}} token bağlam, {{kv}} önbellek",
+        "reasons": {
+          "flag": "--ai off ile kapatıldı",
+          "offline": "ağdan yalıtılmış kurulum yapay zekâ kataloğu içermez",
+          "no-gpu": "makinede NVIDIA GPU bulunamadı",
+          "probe-failed": "GPU yoklaması başarısız oldu: {{detail}}",
+          "catalog": "yapay zekâ kataloğu okunamadı: {{detail}}",
+          "too-small": "{{detail}}"
+        },
+        "errors": {
+          "notWhole": "{{flag}} en az 1 olan bir tam sayı olmalıdır (alınan: \"{{value}}\")",
+          "badAi": "--ai değeri auto, off veya <model>:<quant> olmalıdır (alınan: \"{{value}}\")",
+          "badKv": "--ai-kv değeri {{allowed}} değerlerinden biri olmalıdır (alınan: \"{{value}}\")",
+          "tuningNeedsModel": "{{flags}} yalnızca --ai <model>:<quant> ile geçerlidir, --ai {{ai}} ile değil",
+          "customUnavailable": "--ai burada çalıştırılamayan bir model belirtiyor: {{reason}}",
+          "doesNotFit": "--ai ile belirtilen model bu GPU'ya sığmıyor: {{reason}}"
+        }
       },
       "prompts": {
         "machine": "Kurulum yapılacak makine",
@@ -4025,7 +4049,8 @@
       "confirmTitle": "Onayla",
       "confirmDeclined": "Kullanıcı onay vermedi, bu yüzden hiçbir şey çalıştırılmadı.",
       "confirmStale": "Bu onay artık çağrıyla eşleşmiyor. Onayın yeniden sorulması için aracı tekrar çağırın.",
-      "confirmByArgument": "Devam etmek için önce kullanıcıya sorun, ardından {{tool}} aracını aynı argümanlarla ve confirm değerini \"{{value}}\" yaparak yeniden çağırın."
+      "confirmByArgument": "Devam etmek için önce kullanıcıya sorun, ardından {{tool}} aracını aynı argümanlarla ve confirm değerini \"{{value}}\" yaparak yeniden çağırın.",
+      "dedicatedWrapper": "Ajanlar \"{{program}}\" komutunu bu şekilde çalıştıramaz: komut yalnızca kendi rdc komutu olan bir okumayı sarmalar.\n\nBunun yerine şunu çalıştırın:\n  {{dedicated}}"
     },
     "approval": {
       "needsTap": "Bu komut dokunarak onay gerektiriyor ({{reasons}}).",

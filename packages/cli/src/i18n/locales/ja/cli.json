@@ -2762,7 +2762,7 @@
       "optionRepo": "サーバーが動作するリポジトリ (既定: elite)",
       "install": {
         "summary": "マシンにアカウントサーバーをインストールする",
-        "description": "既存のマシンにセルフホストのアカウントサーバーをインストールします。マシンの確認、renet がない場合のセットアップ、DNS の待機、TLS の設定、リポジトリの作成、マシン上でのキー生成、ライセンス付与、起動、オーナーアカウントの作成まで行います。すべての値にフラグがあり、ターミナルでは未指定の値を尋ねます。再実行すると完了済みのステップはスキップされます。",
+        "description": "既存のマシンにセルフホストのアカウントサーバーをインストールします。マシンの確認、renet がない場合のセットアップ、GPU に合わせたオンボード AI のサイジング、DNS の待機、TLS の設定、リポジトリの作成、マシン上でのキー生成、ライセンス付与、起動、オーナーアカウントの作成まで行います。すべての値にフラグがあり、ターミナルでは未指定の値を尋ねます。再実行すると完了済みのステップはスキップされます。",
         "machineArgument": "インストール先の設定済みマシン (または --ip と --user で登録)",
         "optionIp": "先に登録する既存サーバーまたは LAN デバイスのアドレス",
         "optionUser": "そのマシンの SSH ユーザー",
@@ -2786,10 +2786,14 @@
         "termsHint": "利用規約に同意していない場合は、--accept-terms を付けて再実行してください (または RDC_ACCEPT_TERMS=1 を設定)",
         "optionLocalImage": "ローカルの Docker から --image を保存し、pull せずに転送する",
         "optionNoDnsWait": "名前解決を待たずに DNS レコードを表示する",
+        "optionAi": "オンボード AI: auto (既定。GPU に収まる最大のモデルを選び、マシンで動かせない場合は理由を表示して無効化)、off、またはカタログの <model>:<quant>",
+        "optionAiSlots": "--ai <model>:<quant> 指定時に、同時に実行できるチャット数 (既定: 2)",
+        "optionAiCtx": "--ai <model>:<quant> 指定時の、チャットごとのコンテキスト長 (トークン数、既定: 65536)",
+        "optionAiKv": "--ai <model>:<quant> 指定時の KV キャッシュの種類: f16 (既定) または q8_0",
         "optionBwsProject": "生成したキーをこの Bitwarden Secrets Manager プロジェクトにもコピーする。指定しなければキーはマシンの外に出ません",
         "optionRotate": "--bws-project と併用し、値が異なる保存済みの項目を拒否せず置き換える",
         "optionYes": "何も尋ねない: 既定値を使い、不足している値は拒否する",
-        "help": "ステップ (順番どおり。各ステップは記録されるため、再実行では完了済みがスキップされます):\n  preflight  sudo -n、アーキテクチャ、ポート 80 と 443、ディスク容量、時計のずれ\n  setup      renet がない場合の rdc machine setup\n  dns        A と AAAA レコードを表示し、両ドメインがマシンに解決されるまで待機\n  tls        Let's Encrypt、Cloudflare DNS-01、または既存の証明書\n  repo       リポジトリを作成し、elite テンプレートを適用\n  keys       すべてのキーをマシン上で生成し、リポジトリの secrets.env に保存\n  licence    --cert、なければログイン中の登録済みアカウントの証明書\n  image      マシン上でイメージを pull、または --image-file を転送\n  up         サーバーを起動し、https://<domain>/health を待機\n  owner      オーナーアカウントを作成\n\nインストールには登録済みアカウントが必要です。実行前に rdc auth login でログインする (Community 以上) か、--cert を渡してください。匿名の無料ライセンスではオンプレミスサーバーを動かせないため、どちらもないインストールはマシンに触れる前に拒否されます。\nリポジトリの作成には利用規約への同意が必要です。無人実行ではルートオプション --accept-terms を渡してください (または RDC_ACCEPT_TERMS=1 を設定)。\n未登録のマシンは --ip と --user で追加します。クラウド VM は先に rdc machine provision で作成します。\nDNS レコードは表示のみで、お客様のゾーンには書き込みません。\nターミナルでは、インストールの最後にワンタイムのリカバリーバンドルが表示されます。安全な場所に保管してください。ログには残らず、--output json にも含まれません。後から rdc server backup で再表示できます。",
+        "help": "ステップ (順番どおり。各ステップは記録されるため、再実行では完了済みがスキップされます):\n  preflight  sudo -n、アーキテクチャ、ポート 80 と 443、ディスク容量、時計のずれ\n  setup      renet がない場合の rdc machine setup\n  ai         マシンの NVIDIA GPU に合わせてオンボード AI のサイズを決定 (--ai auto|off|<model>:<quant>)。GPU がない場合は理由を表示して無効化\n  dns        A と AAAA レコードを表示し、両ドメインがマシンに解決されるまで待機\n  tls        Let's Encrypt、Cloudflare DNS-01、または既存の証明書\n  repo       リポジトリを作成し、elite テンプレートを適用\n  keys       すべてのキーをマシン上で生成し、リポジトリの secrets.env に保存\n  licence    --cert、なければログイン中の登録済みアカウントの証明書\n  image      マシン上でイメージを pull、または --image-file を転送\n  up         サーバーを起動し、https://<domain>/health を待機\n  owner      オーナーアカウントを作成\n\nインストールには登録済みアカウントが必要です。実行前に rdc auth login でログインする (Community 以上) か、--cert を渡してください。匿名の無料ライセンスではオンプレミスサーバーを動かせないため、どちらもないインストールはマシンに触れる前に拒否されます。\nリポジトリの作成には利用規約への同意が必要です。無人実行ではルートオプション --accept-terms を渡してください (または RDC_ACCEPT_TERMS=1 を設定)。\n未登録のマシンは --ip と --user で追加します。クラウド VM は先に rdc machine provision で作成します。\nDNS レコードは表示のみで、お客様のゾーンには書き込みません。\nターミナルでは、インストールの最後にワンタイムのリカバリーバンドルが表示されます。安全な場所に保管してください。ログには残らず、--output json にも含まれません。後から rdc server backup で再表示できます。",
         "step": "ステップ: {{step}}",
         "skipped": "ステップ {{step}}: 以前に完了済みのためスキップ",
         "done": "アカウントサーバーが https://{{domain}} で稼働しています",
@@ -2960,6 +2964,26 @@
         "byoFailed": "{{host}} の証明書のインストールに失敗しました: {{detail}}",
         "byoInstalled": "{{host}} の証明書をインストールしました",
         "cloudflareNeedsToken": "--tls cloudflare には --cf-token が必要です"
+      },
+      "ai": {
+        "off": "オンボード AI: 無効 ({{reason}})",
+        "chosen": "オンボード AI: {{model}} {{quant}}、同時チャット {{slots}} 件、チャットごとのコンテキスト {{ctx}} トークン、{{kv}} キャッシュ",
+        "reasons": {
+          "flag": "--ai off が指定されています",
+          "offline": "エアギャップ環境のインストールには AI カタログが含まれません",
+          "no-gpu": "マシンに NVIDIA GPU が見つかりません",
+          "probe-failed": "GPU の検出に失敗しました: {{detail}}",
+          "catalog": "AI カタログを読み取れませんでした: {{detail}}",
+          "too-small": "{{detail}}"
+        },
+        "errors": {
+          "notWhole": "{{flag}} には 1 以上の整数を指定してください (指定された値: \"{{value}}\")",
+          "badAi": "--ai には auto、off、<model>:<quant> のいずれかを指定してください (指定された値: \"{{value}}\")",
+          "badKv": "--ai-kv には {{allowed}} のいずれかを指定してください (指定された値: \"{{value}}\")",
+          "tuningNeedsModel": "{{flags}} は --ai <model>:<quant> でのみ使えます (--ai {{ai}} では使えません)",
+          "customUnavailable": "--ai で指定したモデルはここでは提供できません: {{reason}}",
+          "doesNotFit": "--ai で指定したモデルはこの GPU に収まりません: {{reason}}"
+        }
       },
       "prompts": {
         "machine": "インストール先のマシン",
@@ -4025,7 +4049,8 @@
       "confirmTitle": "確認",
       "confirmDeclined": "ユーザーが確認しなかったため、何も実行されませんでした。",
       "confirmStale": "この確認は呼び出しと一致しなくなりました。もう一度確認を求めるには、ツールを再度呼び出してください。",
-      "confirmByArgument": "続行するには、ユーザーに確認したうえで、同じ引数のまま confirm を \"{{value}}\" にして {{tool}} を再度呼び出してください。"
+      "confirmByArgument": "続行するには、ユーザーに確認したうえで、同じ引数のまま confirm を \"{{value}}\" にして {{tool}} を再度呼び出してください。",
+      "dedicatedWrapper": "エージェントは \"{{program}}\" をこの方法で実行できません。このコマンドは、専用の rdc コマンドがある読み取り処理を包んでいるだけです。\n\n代わりにこちらを実行してください:\n  {{dedicated}}"
     },
     "approval": {
       "needsTap": "このコマンドはタップによる承認が必要です ({{reasons}})。",

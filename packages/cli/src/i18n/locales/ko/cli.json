@@ -2762,7 +2762,7 @@
       "optionRepo": "서버가 실행되는 저장소 (기본값: elite)",
       "install": {
         "summary": "머신에 계정 서버 설치",
-        "description": "기존 머신에 셀프 호스팅 계정 서버를 설치합니다. 머신 점검, renet이 없으면 설정, DNS 대기, TLS 구성, 저장소 생성, 머신에서 키 생성, 라이선스 발급, 시작, 소유자 계정 생성 순으로 진행합니다. 모든 값에는 플래그가 있으며, 터미널에서는 빠진 값을 물어봅니다. 다시 실행하면 이미 끝난 단계는 건너뜁니다.",
+        "description": "기존 머신에 셀프 호스팅 계정 서버를 설치합니다. 머신 점검, renet이 없으면 설정, GPU에 맞춘 온박스 AI 크기 설정, DNS 대기, TLS 구성, 저장소 생성, 머신에서 키 생성, 라이선스 발급, 시작, 소유자 계정 생성 순으로 진행합니다. 모든 값에는 플래그가 있으며, 터미널에서는 빠진 값을 물어봅니다. 다시 실행하면 이미 끝난 단계는 건너뜁니다.",
         "machineArgument": "설치할 구성된 머신 (또는 --ip와 --user로 등록)",
         "optionIp": "먼저 등록할 기존 서버 또는 LAN 장치의 주소",
         "optionUser": "해당 머신의 SSH 사용자",
@@ -2786,10 +2786,14 @@
         "termsHint": "서비스 약관에 동의하지 않았다면 --accept-terms 를 붙여 다시 실행하세요 (또는 RDC_ACCEPT_TERMS=1 설정)",
         "optionLocalImage": "로컬 Docker에서 --image를 저장해 pull 대신 전송",
         "optionNoDnsWait": "DNS 레코드가 해석되길 기다리지 않고 출력만 함",
+        "optionAi": "온박스 AI: auto (기본값, GPU에 들어가는 가장 큰 모델을 고르며 머신이 모델을 구동할 수 없으면 이유를 출력하고 끔), off, 또는 카탈로그의 <model>:<quant>",
+        "optionAiSlots": "--ai <model>:<quant>를 쓸 때 동시에 실행할 수 있는 채팅 수 (기본값: 2)",
+        "optionAiCtx": "--ai <model>:<quant>를 쓸 때 채팅마다 쓰는 컨텍스트 토큰 수 (기본값: 65536)",
+        "optionAiKv": "--ai <model>:<quant>를 쓸 때 KV 캐시 유형: f16 (기본값) 또는 q8_0",
         "optionBwsProject": "생성된 키를 이 Bitwarden Secrets Manager 프로젝트에도 복사. 지정하지 않으면 키는 머신 밖으로 나가지 않음",
         "optionRotate": "--bws-project와 함께 사용하며, 값이 다른 저장 항목을 거부하지 않고 교체",
         "optionYes": "아무것도 묻지 않음: 기본값을 사용하고 빠진 값은 거부",
-        "help": "단계 (순서대로, 각 단계는 기록되므로 다시 실행하면 끝난 단계는 건너뜀):\n  preflight  sudo -n, 아키텍처, 포트 80과 443, 디스크 공간, 시계 오차\n  setup      renet이 없을 때 rdc machine setup\n  dns        A와 AAAA 레코드를 출력한 뒤 두 도메인이 머신으로 해석될 때까지 대기\n  tls        Let's Encrypt, Cloudflare DNS-01 또는 기존 인증서\n  repo       저장소를 만들고 elite 템플릿 적용\n  keys       모든 키를 머신에서 생성해 저장소의 secrets.env에 저장\n  licence    --cert, 없으면 로그인한 등록 계정의 인증서\n  image      머신에서 이미지를 pull하거나 --image-file 전송\n  up         서버를 시작하고 https://<domain>/health 대기\n  owner      소유자 계정 생성\n\n설치에는 등록 계정이 필요합니다. 실행 전에 rdc auth login 으로 로그인하거나 (Community 이상) --cert 를 전달하세요. 익명 무료 라이선스로는 온프레미스 서버를 실행할 수 없으므로, 둘 다 없는 설치는 머신을 건드리기 전에 거부됩니다.\n저장소를 만들려면 서비스 약관에 동의해야 합니다. 무인 실행에서는 루트 옵션 --accept-terms 를 전달하세요 (또는 RDC_ACCEPT_TERMS=1 설정).\n아직 등록되지 않은 머신은 --ip와 --user로 추가합니다. 클라우드 VM은 먼저 rdc machine provision으로 만듭니다.\nDNS 레코드는 출력만 하며 고객의 영역에는 쓰지 않습니다.\n터미널에서는 설치가 끝날 때 일회성 복구 번들이 표시됩니다. 안전한 곳에 보관하세요. 로그에 남지 않고 --output json에도 포함되지 않으며, 나중에 rdc server backup으로 다시 출력할 수 있습니다.",
+        "help": "단계 (순서대로, 각 단계는 기록되므로 다시 실행하면 끝난 단계는 건너뜀):\n  preflight  sudo -n, 아키텍처, 포트 80과 443, 디스크 공간, 시계 오차\n  setup      renet이 없을 때 rdc machine setup\n  ai         머신의 NVIDIA GPU에 맞춰 온박스 AI 크기를 정함 (--ai auto|off|<model>:<quant>), GPU가 없으면 이유를 출력하고 끔\n  dns        A와 AAAA 레코드를 출력한 뒤 두 도메인이 머신으로 해석될 때까지 대기\n  tls        Let's Encrypt, Cloudflare DNS-01 또는 기존 인증서\n  repo       저장소를 만들고 elite 템플릿 적용\n  keys       모든 키를 머신에서 생성해 저장소의 secrets.env에 저장\n  licence    --cert, 없으면 로그인한 등록 계정의 인증서\n  image      머신에서 이미지를 pull하거나 --image-file 전송\n  up         서버를 시작하고 https://<domain>/health 대기\n  owner      소유자 계정 생성\n\n설치에는 등록 계정이 필요합니다. 실행 전에 rdc auth login 으로 로그인하거나 (Community 이상) --cert 를 전달하세요. 익명 무료 라이선스로는 온프레미스 서버를 실행할 수 없으므로, 둘 다 없는 설치는 머신을 건드리기 전에 거부됩니다.\n저장소를 만들려면 서비스 약관에 동의해야 합니다. 무인 실행에서는 루트 옵션 --accept-terms 를 전달하세요 (또는 RDC_ACCEPT_TERMS=1 설정).\n아직 등록되지 않은 머신은 --ip와 --user로 추가합니다. 클라우드 VM은 먼저 rdc machine provision으로 만듭니다.\nDNS 레코드는 출력만 하며 고객의 영역에는 쓰지 않습니다.\n터미널에서는 설치가 끝날 때 일회성 복구 번들이 표시됩니다. 안전한 곳에 보관하세요. 로그에 남지 않고 --output json에도 포함되지 않으며, 나중에 rdc server backup으로 다시 출력할 수 있습니다.",
         "step": "단계: {{step}}",
         "skipped": "단계 {{step}}: 이전에 완료되어 건너뜀",
         "done": "계정 서버가 https://{{domain}} 에서 실행 중입니다",
@@ -2960,6 +2964,26 @@
         "byoFailed": "{{host}} 의 인증서 설치 실패: {{detail}}",
         "byoInstalled": "{{host}} 의 인증서를 설치했습니다",
         "cloudflareNeedsToken": "--tls cloudflare에는 --cf-token이 필요합니다"
+      },
+      "ai": {
+        "off": "온박스 AI: 꺼짐 ({{reason}})",
+        "chosen": "온박스 AI: {{model}} {{quant}}, 동시 채팅 {{slots}}개, 채팅당 컨텍스트 {{ctx}}토큰, {{kv}} 캐시",
+        "reasons": {
+          "flag": "--ai off로 꺼짐",
+          "offline": "오프라인(에어갭) 설치에는 AI 카탈로그가 없습니다",
+          "no-gpu": "머신에서 NVIDIA GPU를 찾지 못했습니다",
+          "probe-failed": "GPU 확인에 실패했습니다: {{detail}}",
+          "catalog": "AI 카탈로그를 읽지 못했습니다: {{detail}}",
+          "too-small": "{{detail}}"
+        },
+        "errors": {
+          "notWhole": "{{flag}} 값은 1 이상의 정수여야 합니다 (입력값: \"{{value}}\")",
+          "badAi": "--ai 값은 auto, off, <model>:<quant> 중 하나여야 합니다 (입력값: \"{{value}}\")",
+          "badKv": "--ai-kv 값은 {{allowed}} 중 하나여야 합니다 (입력값: \"{{value}}\")",
+          "tuningNeedsModel": "{{flags}}은(는) --ai <model>:<quant>에서만 쓸 수 있으며 --ai {{ai}}에서는 쓸 수 없습니다",
+          "customUnavailable": "--ai로 지정한 모델은 여기서 구동할 수 없습니다: {{reason}}",
+          "doesNotFit": "--ai로 지정한 모델이 이 GPU에 들어가지 않습니다: {{reason}}"
+        }
       },
       "prompts": {
         "machine": "설치할 머신",
@@ -4025,7 +4049,8 @@
       "confirmTitle": "확인",
       "confirmDeclined": "사용자가 확인하지 않아 아무것도 실행되지 않았습니다.",
       "confirmStale": "이 확인은 더 이상 호출과 일치하지 않습니다. 다시 확인을 받으려면 도구를 다시 호출하세요.",
-      "confirmByArgument": "계속하려면 사용자에게 확인을 받은 뒤, 같은 인수에 confirm을 \"{{value}}\"(으)로 설정해 {{tool}}을(를) 다시 호출하세요."
+      "confirmByArgument": "계속하려면 사용자에게 확인을 받은 뒤, 같은 인수에 confirm을 \"{{value}}\"(으)로 설정해 {{tool}}을(를) 다시 호출하세요.",
+      "dedicatedWrapper": "에이전트는 \"{{program}}\"을(를) 이렇게 실행할 수 없습니다. 이 명령은 전용 rdc 명령이 있는 조회를 감싸기만 합니다.\n\n대신 이렇게 실행하세요:\n  {{dedicated}}"
     },
     "approval": {
       "needsTap": "이 명령은 탭 승인이 필요합니다 ({{reasons}}).",
