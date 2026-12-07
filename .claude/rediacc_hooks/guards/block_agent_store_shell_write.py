@@ -65,6 +65,16 @@ _HOW = {
     "remove": "%(name)s of %(path)s",
     "interpreter": "%(name)s code writing %(path)s",
 }
+# The readings that open their target as a file. A target spelled with a trailing `/`, or naming a store DIRECTORY itself, writes no store line: bash refuses `> agent/reggate/` and `> agent/reggate` with "Is a directory" (tee, truncate and sed -i fail the same way), and where the directory is absent the write makes a plain file that no store reader folds. So `echo ... > agent/reggate in this repo` in a sentence is no store write (check:ci-guard-mention-anchoring). A copy and a remove are not among them: `cp x agent/reggate/` lands inside the directory, and `rm -rf agent/reggate` empties every log in it.
+_OPENS_AS_FILE = frozenset(("redirect", "append", "tee", "truncate", "in-place"))
+_STORE_DIR = re.compile(r"(?:\A|/)agent/(?:reggate|worklist|ledgers)\Z")
+
+
+def _opens_no_file(write):
+    """Is `write` a file-opening reading of a word ending in `/`, or of a store directory itself, which writes no store line?"""
+    if write.how not in _OPENS_AS_FILE:
+        return False
+    return write.word.endswith("/") or bool(_STORE_DIR.search(os.path.normpath(write.path)))
 
 
 def _lands_on_store(path):
@@ -102,7 +112,8 @@ def _code_writes_store(code):
 
 # PYTHON IS JUDGED BY THE PATH IT OPENS, NOT BY THE LINE (#a43284ad, operator ruling 2026-12-07). The line reading refused a heredoc editing tests/fixtures/guards/block_live_proof_ledger_shell_write.json because one line held a fixture row naming a ledger path beside `json.dump(d, open(p, "w"))`, where `p` is the fixture.
 # Python that parses is read by its write calls instead: the path expression each one writes (an `open` with a writing mode, a Path's `.open`/`.write_text`/`.unlink`/`.rename`, `os.replace`, `shutil.copy`/`move`, `os.open`, `os.remove`), every name in it resolved through the assignments, loop targets and `with` bindings the program makes, and judged by STORE_TEXT. A store path in a literal the program only writes AS DATA is no store write. A literal handed to a command runner (`os.system`, `subprocess.*`, `os.popen`) is a shell command: it is refused when it holds write code beside a store path (`_code_writes_store`) or redirects, tees or appends into a store (`_SHELL_STORE_WRITE`).
-_PY_WRITE_MODE = re.compile(r"[wax+]")
+# The mode letters that write, read as characters of a parsed mode string, never as a pattern over text.
+_PY_WRITE_MODE = frozenset("wax+")
 _PY_RECEIVER_WRITES = frozenset(
     (
         "write_text",
@@ -165,7 +176,7 @@ def _py_mode_writes(node, position):
     if mode is None:
         return False
     if isinstance(mode, ast.Constant) and isinstance(mode.value, str):
-        return bool(_PY_WRITE_MODE.search(mode.value))
+        return not _PY_WRITE_MODE.isdisjoint(mode.value)
     return True
 
 
@@ -292,7 +303,7 @@ def _offending(cmd, cwd, records):
         if write.how == "interpreter" and _sanctioned(write.run, cwd):
             continue
         name = write.run.name.rsplit("/", 1)[-1] if write.run is not None else "a command"
-        if write.how in _HOW and _lands_on_store(write.path):
+        if write.how in _HOW and not _opens_no_file(write) and _lands_on_store(write.path):
             return _HOW[write.how] % {"path": write.path, "name": name}
         if (write.how in _HOW or write.how == "unknown") and _unexpanded_store(write.word):
             shown = write.word.replace(shellscan._UNRESOLVED, "?")

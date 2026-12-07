@@ -61,6 +61,20 @@ for step in (
 WORLD_CASES = [
     ("an untracked new script under .claude/hooks", "python3 .claude/hooks/stop/wl_new.py", True),
     ("a tracked but modified hook script", "python3 .claude/hooks/stop/wl_edit.py", True),
+    # A file-opening write of a store DIRECTORY, or of a word ending in `/`, writes no store line (bash: "Is a directory"); a sentence naming one is prose (check:ci-guard-mention-anchoring).
+    (
+        "a sentence redirecting to a store directory",
+        "echo never run > agent/reggate in this repo",
+        False,
+    ),
+    ("an append to a store directory with a slash", "echo x >> agent/worklist/", False),
+    ("a tee to a ledger directory", "echo x | tee -a agent/ledgers/", False),
+    (
+        "a redirect into a file inside a store directory",
+        "echo x > agent/ledgers/effort-outcomes.jsonl",
+        True,
+    ),
+    ("a copy into a store directory", "cp /tmp/x agent/reggate/", True),
     ("move of a store file away", "mv agent/reggate/main.jsonl /tmp/x", True),
     ("rename of a store file by cd", "cd agent/reggate && mv main.jsonl /tmp/x", True),
     ("copy of a store file is a read", "cp agent/reggate/main.jsonl /tmp/x", False),
