@@ -893,47 +893,72 @@ def test_next_marker_writes_the_base_pair_while_held_and_clears_it_when_the_gree
     assert (green.sha, green.base_sha, dict(green.base_known)) == ("h2", "", {})
 
 
-def test_the_base_pair_and_the_doubt_round_trip_and_a_mis_shaped_pair_is_none():
-    marker = held_marker(ok("check:lint"), path_doubt=("check:ci-paths-origin",))
+def test_the_base_pair_round_trips_and_a_mis_shaped_pair_is_none():
+    marker = held_marker(ok("check:lint"))
     assert ld.parse_marker(ld.render_marker(marker)) == marker
     doc = json.loads(ld.render_marker(marker))
     doc["base_known"] = ["not", "a", "map"]
     parsed = ld.parse_marker(json.dumps(doc))
     assert (parsed.base_sha, parsed.base_known, parsed.sha) == ("", {}, FAR)
-    doc["path_doubt"] = "check:ci-paths-origin"
-    assert ld.parse_marker(json.dumps(doc)).path_doubt == ld.PATH_TRUST_GATES
 
 
-def test_a_legacy_marker_doubts_the_path_gates_it_records_red():
-    legacy = {
-        "sha": "m1",
-        "known": {"check:ci-gate-paths-honest": "fail", "check:ci-paths-origin": "ok"},
-        "open_delta": {},
-    }
-    assert ld.parse_marker(json.dumps(legacy)).path_doubt == ("check:ci-gate-paths-honest",)
-    legacy["known"] = {"check:lint": "fail"}
-    assert ld.parse_marker(json.dumps(legacy)).path_doubt == (), (
-        "control: a path gate the marker never read is not doubted"
+def test_an_iteration_1_marker_with_path_doubt_reads_and_the_field_is_not_written_back():
+    doc = json.loads(ld.render_marker(held_marker(ok("check:lint"))))
+    assert "path_doubt" not in doc
+    doc["path_doubt"] = ["check:ci-gate-paths-honest", "check:ci-paths-origin"]
+    parsed = ld.parse_marker(json.dumps(doc))
+    assert parsed == held_marker(ok("check:lint")), "the old field neither breaks nor gates a read"
+    assert "path_doubt" not in json.loads(ld.render_marker(parsed))
+
+
+# ---------------------------------------------------------------- the carry is per gate: trace receipts (operator faster-checks task, iteration 2)
+
+
+def test_a_cached_gate_with_no_matching_receipt_is_not_carried():
+    marker = held_marker(ok("check:lint", "check:test-cli", "check:env"))
+    never = frozenset({"check:env"})
+    carried, why = ld.unreceipted(marker, never, frozenset({"check:lint"}))
+    assert carried == frozenset({"check:env", "check:test-cli"})
+    assert "(1)" in why, why
+    assert "no trace receipt" in why, why
+    base = ld.valid_base(marker, walk("b1"), None, selects, uncached=carried, uncached_why=why)
+    assert base.known == ok("check:lint")
+    assert ld.base_run_ids(("check:lint", "check:test-cli"), base) == ["check:test-cli"], (
+        "the touched gate with no receipt runs on the base"
     )
 
 
-def test_a_doubted_path_gate_keeps_every_cached_status_from_being_carried():
-    marker = held_marker(ok("check:lint"), path_doubt=("check:ci-gate-paths-honest",))
-    uncached, why = ld.doubted(marker, frozenset())
-    assert "check:lint" in uncached
-    assert "check:ci-gate-paths-honest" in why
-    base = ld.valid_base(marker, walk("b1"), None, selects, uncached=uncached, uncached_why=why)
-    assert base.known == {}
-    clear = marker._replace(path_doubt=())
-    assert ld.doubted(clear, frozenset({"check:env"})) == (frozenset({"check:env"}), ""), (
-        "control: with no doubt the uncached set passes through"
+def test_control_every_gate_receipted_carries_all_but_the_uncached():
+    marker = held_marker(ok("check:lint", "check:test-cli", "check:env"))
+    never = frozenset({"check:env"})
+    carried, _why = ld.unreceipted(marker, never, frozenset({"check:lint", "check:test-cli"}))
+    assert carried == never
+    base = ld.valid_base(marker, walk("b1"), None, selects, uncached=carried)
+    assert base.known == ok("check:lint", "check:test-cli")
+
+
+def test_unreadable_receipts_carry_nothing():
+    marker = held_marker(ok("check:lint"))
+    carried, why = ld.unreceipted(marker, frozenset({"check:env"}), None)
+    assert carried == frozenset({"check:lint", "check:env"})
+    assert "could not be read" in why
+    assert ld.valid_base(marker, walk("b1"), None, selects, uncached=carried).known == {}
+
+
+def test_a_red_estate_path_checker_no_longer_gates_a_receipted_gate():
+    marker = held_marker(
+        {"check:lint": "ok", "check:ci-gate-paths-honest": "fail", "check:ci-paths-origin": "fail"}
     )
-    assert ld.doubted(marker, None) == (None, ""), "unreadable carry rules stay None"
+    carried, _why = ld.unreceipted(marker, frozenset(), frozenset({"check:lint"}))
+    base = ld.valid_base(marker, walk("b1"), None, selects, uncached=carried)
+    assert base.known == ok("check:lint"), (
+        "the two whole-estate checkers read red and the receipted gate is still carried"
+    )
 
 
-def test_next_doubt_clears_on_ok_joins_on_red_and_keeps_an_unjudged_gate():
-    doubt = ("check:ci-gate-paths-honest", "check:ci-paths-origin")
-    assert ld.next_doubt(doubt, {"check:ci-paths-origin": "ok"}) == ("check:ci-gate-paths-honest",)
-    assert ld.next_doubt((), {"check:ci-paths-origin": "fail"}) == ("check:ci-paths-origin",)
-    assert ld.next_doubt(doubt, {"check:ci-paths-origin": "blocked"}, None) == doubt
-    assert ld.next_doubt(doubt, {"check:ci-gate-paths-honest": "fail"}, ok(*doubt)) == ()
+def test_a_reading_of_a_gate_with_no_receipt_is_still_persisted():
+    base = ld.Base("b1", ok("check:lint", "check:test-cli"))
+    assert ld.base_reading(base, "b1", never=frozenset({"check:env"})) == (
+        "b1",
+        ok("check:lint", "check:test-cli"),
+    ), "only the uncached gates are never persisted; the receipt is checked when the pair is read"

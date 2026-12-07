@@ -278,10 +278,20 @@ def _gitlink_message(plan, key, landed, picked):
 CLOCK = time.monotonic
 
 
+def _utc_now() -> str:
+    """The wall time a phase line names, as `YYYY-MM-DDTHH:MM:SSZ` in UTC."""
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+# The wall clock of a phase line; a test plants a fixed one.
+WALL = _utc_now
+
+
 class Runner:
     def __init__(self, emit):
         self.emit = emit
         self.mark = CLOCK()
+        self.phase_mark = self.mark
         self.rc = 0
         self.landed: list[tuple[str, str]] = []  # (lease sha, landed sha), in landing order
         self.notes: list[str] = []  # refused review marks: shown and recorded, never a stop
@@ -294,6 +304,12 @@ class Runner:
         now = CLOCK()
         seconds, self.mark = now - self.mark, now
         return "%ds" % round(max(seconds, 0))
+
+    def phase(self, name):
+        """One `step phase <name> rc=0 <s>s at <UTC>` line: a batch phase ended, `<s>` whole seconds after the previous phase line (or the runner's start). It keeps its own mark, so the elapsed seconds of every other step line read as before, it never sets `rc`, and `land_queue.PICKED_LINE_RE` (`^step picks <id> rc=0`) cannot read it as a landed lease."""
+        now = CLOCK()
+        seconds, self.phase_mark = now - self.phase_mark, now
+        self.emit("step phase %s rc=0 %ds at %s" % (name, round(max(seconds, 0)), WALL()))
 
     def step(self, name, rc, detail=""):
         self.emit(
@@ -2295,11 +2311,13 @@ def land_batch(
     except SelectError as exc:
         emit("refused: %s; nothing was picked" % exc)
         return 1
+    run.phase("selects")
     lock = LandLock(live, "batch:" + ",".join(ids), emit)
     why = lock.take(LAND_WAIT)
     if why:
         emit("refused: %s" % why)
         return 1
+    run.phase("lock")
     # Finding #5517de22: from the first pick to each lease's own gc step, a gc running beside the batch (the sweeper's store gc above all) keeps every lease tree of it.
     tree_hold = TreeHold(live, [item.plan.lease_id for item in leases])
     try:
@@ -2656,12 +2674,13 @@ def _deferred_line(lease_id, paths):
 
 
 class GateCommands(NamedTuple):
-    """The two runner commands of a batch and the two files its carry rules live in. `select` prints the touched set of the `--paths` appended to it as one JSON document (`ids`) and runs nothing; `only` runs the gates named after `--only`, with `--json` and an incremental `--report-file`. `lock` and `exempt` are the gate lock and carry-exempt.json, relative to the checkout, read by `Gates.uncached`; both "" is a runner that declares no gate uncarriable (a test's stand-in)."""
+    """The runner commands of a batch and the two files its carry rules live in. `select` prints the touched set of the `--paths` appended to it as one JSON document (`ids`) and runs nothing; `only` runs the gates named after `--only`, with `--json` and an incremental `--report-file`. `lock` and `exempt` are the gate lock and carry-exempt.json, relative to the checkout, read by `Gates.uncached`; both "" is a runner that declares no gate uncarriable (a test's stand-in). `receipts` prints, as one JSON document, the gates whose trace receipt matches their lock entry and leaf closure (`valid`, scripts/ci-runner/trace-receipt.ts), read by `Gates.receipted`; "" is a runner that names no receipt command, under which every gate counts as receipted and the batch says so (a test's stand-in)."""
 
     select: str = "npx tsx scripts/ci-runner/run.ts --narrow --touched --print --json"
     only: str = "npm run ci --"
     lock: str = "scripts/ci-runner/gates.lock.json"
     exempt: str = ".ci/policy/carry-exempt.json"
+    receipts: str = "npx tsx scripts/ci-runner/trace-receipt.ts --valid --json"
 
 
 # Read at call time, so a test of a caller (`worktree_lease`) plants its own.
@@ -2752,6 +2771,27 @@ def read_report(text):
     return (verdicts if opened else None), findings, ended
 
 
+def _receipt_ids(text):
+    """`(valid ids, receipt count)` of the last stdout line that is a JSON document with a `valid` list of strings and an integer `receipts`, or None."""
+    for line in reversed((text or "").splitlines()):
+        if not line.startswith("{"):
+            continue
+        try:
+            doc = json.loads(line)
+        except ValueError:
+            continue
+        if not isinstance(doc, dict):
+            continue
+        valid, count = doc.get("valid"), doc.get("receipts")
+        if (
+            isinstance(valid, list)
+            and all(isinstance(i, str) for i in valid)
+            and isinstance(count, int)
+        ):
+            return frozenset(valid), count
+    return None
+
+
 def _select_ids(text):
     """The `ids` of the last stdout line that is a JSON document naming them, or None."""
     for line in reversed((text or "").splitlines()):
@@ -2777,6 +2817,27 @@ class Gates:
         self.cycle_runs = 0
         self.report = land_lock_path(live).with_name(REPORT_FILE % os.getpid())
         self._uncached = None
+        self._receipted = None
+
+    def receipted(self):
+        """`(gate ids, receipt count, problem)`: the gates whose trace receipt matches their current lock entry and leaf closure, read once from the `receipts` command. `problem` names a command that failed or printed no document, and the ids are then None: the caller carries no cached status. A runner whose `receipts` is "" returns `(None, 0, "")`, every gate receipted (a test's stand-in), which the caller names."""
+        if self._receipted is None:
+            if not self.commands.receipts:
+                self._receipted = (None, 0, "")
+            else:
+                done = _bash(self.live, self.commands.receipts, timeout=SELECT_TIMEOUT)
+                read = _receipt_ids(done.stdout) if done.returncode == 0 else None
+                if read is None:
+                    tail = (done.stderr or done.stdout).strip()[-TAIL:]
+                    self._receipted = (
+                        None,
+                        0,
+                        "the trace receipts could not be read: `%s` exited %d and printed no receipt document: %s"
+                        % (self.commands.receipts, done.returncode, tail),
+                    )
+                else:
+                    self._receipted = (read[0], read[1], "")
+        return self._receipted
 
     def uncached(self):
         """`(gate ids, problem)`: the gates no green marker may carry (`land_delta.uncached_gates` over the checkout's `lock` and `exempt` files), read once. `problem` names a file that could not be read, and the gate ids are then None: the caller drops the whole cache rather than guess which gates it may trust."""
@@ -3463,19 +3524,18 @@ def _gate_cycle(gates, touched, base, open_delta, emit):
 
 
 class BaseRead(NamedTuple):
-    """What `_batch_base` read. `base` is judged against; `blind` are the gates with no base reading for a reason that is no verdict (the base run was killed, or another land moved the checkout under it), whose red after the picks reads unjudged; `refusal` names a lock that could not be taken back. `reading` is the `(base_sha, base_known)` the marker persists (`land_delta.base_reading`), and `verdicts` the base run's statuses from runs that finished, which `land_delta.next_doubt` reads. `never` are the uncached gates, and `trusted` is False while `path_doubt` holds or the carry rules cannot be read, under which nothing is persisted."""
+    """What `_batch_base` read. `base` is judged against; `blind` are the gates with no base reading for a reason that is no verdict (the base run was killed, or another land moved the checkout under it), whose red after the picks reads unjudged; `refusal` names a lock that could not be taken back. `reading` is the `(base_sha, base_known)` the marker persists (`land_delta.base_reading`). `never` are the uncached gates (`land_delta.uncached_gates`), and `trusted` is False while the carry rules cannot be read, under which nothing is persisted."""
 
     base: land_delta.Base
     blind: set
     refusal: str = ""
     reading: tuple | None = None
-    verdicts: dict | None = None
     never: frozenset = frozenset()
     trusted: bool = False
 
 
 def _batch_base(gates, lock, run, marker, touched, live) -> BaseRead:
-    """The base the cycle is judged against: the green marker's statuses still valid at HEAD (its newer pair, `land_delta.valid_base`), plus one run (with the land lock released) of the touched gates it holds none for. The reading persisted for the next batch is taken at the HEAD the walk started from and keeps no status of a killed or cut-short run, a moved gate, a blind gate or an uncached gate; while `path_doubt` holds, or the carry rules cannot be read, it keeps none at all."""
+    """The base the cycle is judged against: the green marker's statuses still valid at HEAD (its newer pair, `land_delta.valid_base`) for the gates whose trace receipt matches (`Gates.receipted`, `land_delta.unreceipted`), plus one run (with the land lock released) of the touched gates it holds none for, so a touched gate with no matching receipt runs on the base as before. The reading persisted for the next batch is taken at the HEAD the walk started from and keeps no status of a killed or cut-short run, a moved gate, a blind gate or an uncached gate; while the carry rules cannot be read it keeps none at all."""
     emit = run.emit
     head = git(live, "rev-parse", "HEAD").stdout.strip()
 
@@ -3485,35 +3545,62 @@ def _batch_base(gates, lock, run, marker, touched, live) -> BaseRead:
         ).stdout.split()
 
     uncached, problem = gates.uncached()
-    uncached_why = "read state outside the tree"
+    cached = frozenset(marker.known) | frozenset(marker.base_known)
     if problem:
         emit("base: %s; no cached status is trusted" % problem)
-        uncached = frozenset(marker.known) | frozenset(marker.base_known)
-        uncached_why = "are dropped because the carry rules could not be read"
+        uncached = cached
+        carried, uncached_why = cached, "are dropped because the carry rules could not be read"
     else:
-        uncached, doubt_why = land_delta.doubted(marker, uncached)
-        uncached_why = doubt_why or uncached_why
-    trusted = not (problem or marker.path_doubt)
+        receipted, count, receipt_problem = gates.receipted()
+        if receipt_problem:
+            emit("base: %s; no cached status is carried" % receipt_problem)
+            carried, uncached_why = land_delta.unreceipted(marker, uncached, None)
+        elif receipted is None:
+            emit(
+                "base: the runner names no trace-receipt command, so every cached gate counts as receipted (a test's stand-in)"
+            )
+            carried, uncached_why = uncached, "read state outside the tree"
+        else:
+            carried, uncached_why = land_delta.unreceipted(marker, uncached, receipted)
+            emit(
+                "base: %d trace receipt(s), %d matching; of %d cached gate(s) %d may be carried, %d read state outside the tree, %d hold no matching receipt"
+                % (
+                    count,
+                    len(receipted),
+                    len(cached),
+                    len(cached - carried),
+                    len(cached & uncached),
+                    len(cached & (carried - uncached)),
+                )
+            )
+    trusted = not problem
+
+    def walk(drop, why=""):
+        return land_delta.valid_base(
+            marker,
+            first_parent,
+            lambda sha: _diff_paths(live, sha),
+            gates.selects,
+            uncached=drop,
+            uncached_why=why,
+        )
+
+    base = walk(carried, uncached_why)
+    emit("base: %s" % base.why)
+    # The statuses still valid at HEAD whatever the receipts say: a gate with no matching receipt is not carried, and its reading is still persisted, so a receipt written later carries it (a change to its lock entry or leaf closure since then selects it and drops the reading first).
+    valid = walk(uncached) if trusted and carried != uncached else base
 
     def keep(read, dropped=()):
-        """The `(base_sha, base_known)` to persist: nothing kept while no carried status is trusted."""
+        """The `(base_sha, base_known)` to persist: `read`'s statuses over the receipt-blind `valid` ones, nothing kept while the carry rules cannot be read."""
         if not trusted:
             return head, {}
-        return land_delta.base_reading(read, head, dropped=dropped, never=uncached)
+        full = read._replace(known={**valid.known, **read.known})
+        return land_delta.base_reading(full, head, dropped=dropped, never=uncached)
 
-    base = land_delta.valid_base(
-        marker,
-        first_parent,
-        lambda sha: _diff_paths(live, sha),
-        gates.selects,
-        uncached=uncached,
-        uncached_why=uncached_why,
-    )
-    emit("base: %s" % base.why)
     ids = land_delta.base_run_ids(touched, base)
     if not ids:
         emit("base: every touched gate has a cached status, so no base run is made")
-        return BaseRead(base, set(), "", keep(base), None, uncached, trusted)
+        return BaseRead(base, set(), "", keep(base), uncached, trusted)
     lock.release()
     first = gates.run_only(ids)
     gates.base_runs += 1
@@ -3545,7 +3632,7 @@ def _batch_base(gates, lock, run, marker, touched, live) -> BaseRead:
             "base: another land moved the checkout while the lock was taken back, so the base reading is dropped and a red of those %d gate(s) after the picks reads UNJUDGED"
             % len(ids)
         )
-        return BaseRead(base, set(ids), "", keep(base, ids), None, uncached, trusted)
+        return BaseRead(base, set(ids), "", keep(base, ids), uncached, trusted)
     if moved:
         emit(
             "base: another land moved the checkout from %s to %s while the base ran; the %d gate(s) its diff touches lose their base reading (%s) and a red of theirs after the picks reads UNJUDGED; the other %d keep theirs"
@@ -3579,7 +3666,6 @@ def _batch_base(gates, lock, run, marker, touched, live) -> BaseRead:
         blind,
         "",
         reading,
-        {g: v for g, v in verdicts.items() if g not in cut},
         uncached,
         trusted,
     )
@@ -3798,6 +3884,7 @@ def _land_batch_locked(leases, me, run, **kw):
     kw["links"] = links
     # 1. Preflight, before any run.
     leases, deferred, stopped = _preflight(leases, paths_of, run)
+    run.phase("preflight")
     if stopped:
         emit("refused: the preflight stopped the batch; nothing was picked")
         return 1
@@ -3894,6 +3981,7 @@ def _land_batch_locked(leases, me, run, **kw):
             else BaseRead(land_delta.Base(), set())
         )
         base, blind, why = read.base, read.blind, read.refusal
+        run.phase("base")
     except SelectError as exc:
         emit("refused: %s; nothing was picked" % exc)
         return 1
@@ -3902,11 +3990,7 @@ def _land_batch_locked(leases, me, run, **kw):
         return 1
     # The base reading is written before any pick, so a batch that stops later (a failed generate, a select error) still leaves it to the next batch; step 7 writes it again with the rest of the marker.
     if read.reading is not None:
-        early = marker._replace(
-            base_sha=read.reading[0],
-            base_known=dict(read.reading[1]),
-            path_doubt=land_delta.next_doubt(marker.path_doubt, read.verdicts),
-        )
+        early = marker._replace(base_sha=read.reading[0], base_known=dict(read.reading[1]))
         if early != marker and _write_marker(live, early, emit):
             marker = early
             emit(
@@ -3917,6 +4001,7 @@ def _land_batch_locked(leases, me, run, **kw):
     # 3. Picks, one generate, the shard placement.
     before = git(live, "rev-parse", "HEAD").stdout.strip()
     landed, conflicted, stopped = _batch_picks(leases, me, run, kw) if leases else ([], [], False)
+    run.phase("picks")
     if stopped:
         return 1
     waiting += conflicted
@@ -3942,6 +4027,7 @@ def _land_batch_locked(leases, me, run, **kw):
             "stop: the shard placement or the commit of its manifests failed; every lease is landed and none is checked or ticked"
         )
         return 1
+    run.phase("generate")
     # 4. One cycle, with the land lock released: the accept commands, then one run of the touched gates.
     judged_head = git(live, "rev-parse", "HEAD").stdout.strip()
     common = _diff_paths(live, mid, judged_head)
@@ -3963,6 +4049,7 @@ def _land_batch_locked(leases, me, run, **kw):
     ]
     lock.release()
     accept_red, accept_blind = _batch_accepts(landed, run, judged)
+    run.phase("accepts")
     select_error = ""
     try:
         touched = list(
@@ -3986,6 +4073,7 @@ def _land_batch_locked(leases, me, run, **kw):
             moved_by_picks = gates.selects(_diff_paths(live, read.reading[0], judged_head))
         except SelectError as exc:
             moved_error = str(exc)
+    run.phase("cycle")
     if _retake(lock, run, "the batch (%s) is landed and checked" % " ".join(ids)):
         return 1
     if select_error:
@@ -4063,6 +4151,7 @@ def _land_batch_locked(leases, me, run, **kw):
     # 6. The tail of every lease that is green, with one after-picks for the batch.
     dirty_before = _dirty_digests(live)
     ticked, failed = _batch_tail(landed, outcome, me, run, kw)
+    run.phase("tail")
     written = [p for p, digest in _dirty_digests(live).items() if dirty_before.get(p) != digest]
     still = set(_status_paths(live))
     for line in _tick_commit_lines([p for p in written if p in still]):
@@ -4090,7 +4179,6 @@ def _land_batch_locked(leases, me, run, **kw):
         held=[*outcome.red, *unjudged, *held],
         outside=outside,
         reading=reading,
-        doubt=land_delta.next_doubt(marker.path_doubt, read.verdicts, settled),
     )
     new_outside = sorted({g for area in areas for g in area.outside if g in outside})
     if new_outside:
