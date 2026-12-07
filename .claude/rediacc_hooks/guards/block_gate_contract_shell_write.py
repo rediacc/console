@@ -536,7 +536,12 @@ def _findings(cmd, cwd, records, depth=0, suites=True, follow=True):
             yield "a gate registry file", "%s code this hook cannot read" % name
         for line in code.splitlines():
             m = TARGET_TEXT.search(line)
-            if m and WRITE_CODE.search(line):
+            # An inline program names its path relative to where the interpreter runs, so it counts only when that resolved path lands on a registry file: a `cd` into a directory with no such tree is no hand write of the registry. A script file keeps the text match, since the directory it was written for is not the one it is run from.
+            if (
+                m
+                and WRITE_CODE.search(line)
+                and (kind != "inline" or _lands(m.group(0), _run_dir(run, cwd)))
+            ):
                 yield m.group(0), "%s code" % name
         if name.startswith("python") and follow:
             base, loader = _run_dir(run, cwd), run.name.rsplit("/", 1)[-1]

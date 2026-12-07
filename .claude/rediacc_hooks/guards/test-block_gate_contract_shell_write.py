@@ -262,6 +262,19 @@ SCRIPTS = [
         ),
         False,
     ),
+    # The line scan of python -c text judges the RESOLVED path too (hook misfire, operator ruling 2026-12-07).
+    (
+        "a python -c writing the lock under a directory that is not there",
+        here(
+            "cd .claude && python3 -c \"import os; os.unlink('scripts/ci-runner/gates.lock.json')\""
+        ),
+        False,
+    ),
+    (
+        "a python -c writing the lock from the checkout root (control)",
+        here("python3 -c \"import os; os.unlink('scripts/ci-runner/" + "gates.lock.json')\""),
+        True,
+    ),
     # Worklist #0003ec58: a path under a directory the checkout lacks is no registry.
     (
         "a redirect to the lock under a directory that is not there",
