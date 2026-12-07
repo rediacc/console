@@ -25,6 +25,7 @@ SHARED HELPERS. `result_text` (the text an edit leaves, formerly copied into thr
 
 import fnmatch
 import itertools
+import math
 import os
 import re
 import subprocess
@@ -329,7 +330,7 @@ def _known(run, name, assigned):
 
 
 def _expansions(path, run, assigned):
-    """Every text `path` may stand for once its known variables are replaced (at most `_EXPANSIONS_MAX`); an expansion the walk cannot know is left in place."""
+    """Every text `path` may stand for once its known variables are replaced; an expansion the walk cannot know is left in place. Past `_EXPANSIONS_MAX` combinations the variable with the most words is left in place too, widest first, until the rest fit, so the cap reads a long list as any text rather than dropping its tail (a1f4f45f.1)."""
     parts, choices = [], []
     last = 0
     for m in _EXPANSION.finditer(path):
@@ -339,12 +340,14 @@ def _expansions(path, run, assigned):
         choices.append(values or [m.group(0)])
         last = m.end()
     parts.append(path[last:])
-    out = []
-    for combo in itertools.product(*choices):
-        out.append("".join(p + v for p, v in zip(parts, combo, strict=False)) + parts[-1])
-        if len(out) >= _EXPANSIONS_MAX:
-            break
-    return out
+    raw = [m.group(0) for m in _EXPANSION.finditer(path)]
+    while math.prod(len(c) for c in choices) > _EXPANSIONS_MAX:
+        widest = max(range(len(choices)), key=lambda i: len(choices[i]))
+        choices[widest] = [raw[widest]]
+    return [
+        "".join(p + v for p, v in zip(parts, combo, strict=False)) + parts[-1]
+        for combo in itertools.product(*choices)
+    ]
 
 
 def _wildcard(text):
@@ -368,7 +371,7 @@ def _may_name(pattern, protected):
 
 
 def may_land(path, run, protected, lands, assigned=True):
-    """Does the write target `path`, holding a shell expansion the walk left unexpanded, land on a protected file? Each `for` variable of `run` is each word of its list and an assigned one its value, each concrete text judged by `lands`; what stays unknown is any text, judged against the repository-relative `protected` paths by `_may_name`. A target with no expansion is `lands`' alone, so this answers False for it. `assigned` False leaves an assigned variable unknown, for a guard that already reads the walk's expanded record of it."""
+    """Does the write target `path`, holding a shell expansion the walk left unexpanded, land on a protected file? Each `for` variable of `run` is each word of its list and an assigned one its value, each concrete text judged by `lands`; what stays unknown is any text, judged against the repository-relative `protected` paths by `_may_name`. Past `_EXPANSIONS_MAX` combinations the widest variables are any text rather than their first words, so the cap fails closed: a protected word past the cap is still reached through `_may_name`. A target with no expansion is `lands`' alone, so this answers False for it. `assigned` False leaves an assigned variable unknown, for a guard that already reads the walk's expanded record of it."""
     if not path or not ("$" in path or "`" in path):
         return False
     for text in _expansions(path, run, assigned):
