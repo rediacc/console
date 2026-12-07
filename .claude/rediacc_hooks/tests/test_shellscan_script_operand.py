@@ -8,6 +8,7 @@ THE TABLE IS RUN AGAINST EVERY SWITCHED GUARD, both ways: each prefix and direct
 import json
 import os
 import stat
+import subprocess
 
 import pytest
 
@@ -176,6 +177,11 @@ def world(tmp_path_factory):
     _make(os.path.join(root, ".claude/hooks/stop/w.py"), write)
     _make(os.path.join(root, "cdp/sub/w.py"), write)
     _make(os.path.join(root, "cdp/sub/r.py"), "print(1)\n")
+    # block_agent_store_shell_write admits a hook script only when git tracks it unchanged (7bfc567f4f), so the one under .claude/hooks/ is committed.
+    git = ["git", "-C", root, "-c", "user.name=t", "-c", "user.email=t@t"]
+    subprocess.run([*git, "init", "-q"], check=True)
+    subprocess.run([*git, "add", "--", ".claude/hooks/stop/w.py"], check=True)
+    subprocess.run([*git, "commit", "-q", "-m", "hook script", "--no-gpg-sign"], check=True)
     return root
 
 
