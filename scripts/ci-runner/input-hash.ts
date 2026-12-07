@@ -277,8 +277,19 @@ export function gitResolveRef(root: string, ref: string): string | null {
   }
 }
 
-function cmdOut(cmd: string, args: string[]): string {
-  return execFileSync(cmd, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+/** A tool's answer to a version probe, memoised per process on the command, its arguments and the PATH that resolves it: the salt read `node --version` and `python3 --version` on every call, 154 spawns in one `--selftest` (8 s of its wall at load 40, worklist #59130058). A changed PATH probes again, so a tool swapped in front of the old one is seen; a failing probe is not stored and throws again. */
+const toolProbes = new Map<string, string>();
+
+export function cmdOut(cmd: string, args: string[]): string {
+  const key = `${cmd}\0${args.join('\0')}\0${process.env.PATH ?? ''}`;
+  const held = toolProbes.get(key);
+  if (held !== undefined) return held;
+  const out = execFileSync(cmd, args, {
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+  }).trim();
+  toolProbes.set(key, out);
+  return out;
 }
 
 /** The env var the devbox and the CI container lanes set to the pinned devcontainer digest (PLAN-two-track-merge-dev D6/R1). */
@@ -1035,6 +1046,35 @@ export function inputHashSelftest(tmpDir: string): void {
         threw = true;
       }
       must(threw, `a pin that is not a digest reference must refuse: ${bad}`);
+    }
+
+    // THE PROBE MEMO (cmdOut): a second probe on one PATH reuses the answer, and a tool put in front of the old one on a changed PATH is probed again and moves the salt. Without the PATH in the memo key the fake node below would never be seen.
+    {
+      const realPath = process.env.PATH ?? '';
+      const realNode = cmdOut('node', ['--version']);
+      const fakeBin = fs.mkdtempSync(path.join(tmpDir, 'input-hash-bin-'));
+      fs.writeFileSync(path.join(fakeBin, 'node'), '#!/bin/sh\necho v0.0.0-fake\n', {
+        mode: 0o755,
+      });
+      const realSalt = saltHash(root, t3, {});
+      let fakeNode = '';
+      let fakeSalt = '';
+      try {
+        process.env.PATH = `${fakeBin}${path.delimiter}${realPath}`;
+        fakeNode = cmdOut('node', ['--version']);
+        fakeSalt = saltHash(root, t3, {});
+      } finally {
+        process.env.PATH = realPath;
+        fs.rmSync(fakeBin, { recursive: true, force: true });
+      }
+      must(
+        fakeNode === 'v0.0.0-fake' && fakeSalt !== realSalt,
+        `a node put first on a changed PATH must be probed again and move the salt, got ${fakeNode}`
+      );
+      must(
+        cmdOut('node', ['--version']) === realNode && saltHash(root, t3, {}) === realSalt,
+        'CONTROL: the restored PATH reads the real node again, and the same salt'
+      );
     }
 
     // planCarry

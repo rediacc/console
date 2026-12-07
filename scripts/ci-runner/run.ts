@@ -2145,6 +2145,181 @@ const SELFTEST_ASSERTION_FLOOR = 413;
 const SELFTEST_REQUIRE_FLOOR = 150;
 
 /**
+ * THE SUB-SELFTESTS RUN IN CHILD RUNNERS beside the rest of `--selftest` (worklist #59130058), one child per group (`run.ts --selftest-part <result.json> <part,...>`). Two kinds left the parent. The git-fixture ones build throwaway repositories with synchronous git spawns: about 12 s of a 30 s selftest at load 25, during which this process could run nothing else. The real-clock ones (the heavy-lock timer, core release with the busy sampler, the reclaim loop) spend about 12 s waiting on timers and child processes, and they keep a process whose event loop nothing else blocks, so a synchronous spawn elsewhere cannot stretch one of their timers. Each part returns its failures and its assertion count; the names prefix their failures as they did in-process.
+ */
+const SELFTEST_PARTS = [
+  'incremental',
+  'quick-clone',
+  'narrow-record',
+  'account-unit-carry',
+  'heavy-lock',
+  'core-release',
+  'reclaim-loop',
+] as const;
+type SelftestPartName = (typeof SELFTEST_PARTS)[number];
+
+/** The child groups. The heavy-lock timer drives a POSIX shell and core_lease.py and never ran on Windows, so it is neither started nor expected there. */
+export function selftestPartGroups(platform: NodeJS.Platform): SelftestPartName[][] {
+  return [
+    ['incremental', 'quick-clone', 'narrow-record', 'account-unit-carry'],
+    ...(platform === 'win32' ? [] : [['heavy-lock'] as SelftestPartName[]]),
+    ['core-release', 'reclaim-loop'],
+  ];
+}
+
+const SELFTEST_PART_RUNS: Record<
+  SelftestPartName,
+  () => Promise<{ failures: string[]; assertions: number }>
+> = {
+  incremental: async () => incrementalSelftest(os.tmpdir()),
+  'quick-clone': () => quickCloneSelftest(os.tmpdir()),
+  'narrow-record': async () => narrowRecordSelftest(os.tmpdir()),
+  'account-unit-carry': async () => {
+    const r = accountUnitCarryCounted();
+    return {
+      failures: r.failures === 0 ? [] : ['its selftest failed (FAIL lines above)'],
+      assertions: r.assertions,
+    };
+  },
+  'heavy-lock': async () => {
+    const failures: string[] = [];
+    let assertions = 0;
+    await heavyLockTimerSelftest({ cwd: REPO_ROOT, mergeOutput: false }, (ok, message) => {
+      assertions++;
+      if (!ok) failures.push(message);
+    });
+    return { failures, assertions };
+  },
+  // CORE RELEASE (W12, pool.ts releasedGrant): an elastic gate granted 18 of 24 cores whose workers drop to 4 busy gives cores back, and a queued 15-core gate starts BEFORE it ends; a gate whose workers stay busy keeps its grant, and so does one the reader cannot see. One assertion, as in-process.
+  'core-release': async () => {
+    const failures = [...(await coreReleaseSelftest()), ...(await busySamplerSelftest())];
+    return {
+      failures: failures.length === 0 ? [] : [failures.join('\n')],
+      assertions: 1,
+    };
+  },
+  // The borrow through the real pool loop, and the reading (both in sim.ts, so they run with the scheduler's other cases). One assertion, plus one per failure, as in-process.
+  'reclaim-loop': async () => {
+    const failures = await reclaimLoopSelftest();
+    return { failures, assertions: Math.max(1, failures.length) };
+  },
+};
+
+/** The child half: runs the named parts in order and writes `{failures, assertions: {<part>: n}}` to `out`. A part that throws is a failure by name, and the rest still run. Exit 0 once the file is written, whatever the parts found: the verdict is the file's, read by readSelftestPart. */
+async function selftestPart(out: string | undefined, list: string | undefined): Promise<number> {
+  const names = (list ?? '').split(',').filter((n) => n !== '');
+  const unknown = names.filter((n) => !(SELFTEST_PARTS as readonly string[]).includes(n));
+  if (
+    out === undefined ||
+    out === '' ||
+    out.startsWith('--') ||
+    names.length === 0 ||
+    unknown.length > 0
+  ) {
+    process.stderr.write(
+      `ci-runner: --selftest-part needs the result file path and a comma list of parts out of ${SELFTEST_PARTS.join(',')}${unknown.length > 0 ? `; unknown: ${unknown.join(',')}` : ''}\n`
+    );
+    return 2;
+  }
+  const failures: string[] = [];
+  const assertions: Record<string, number> = {};
+  for (const name of names as SelftestPartName[]) {
+    try {
+      const r = await SELFTEST_PART_RUNS[name]();
+      assertions[name] = r.assertions;
+      for (const f of r.failures) failures.push(`${name}: ${f}`);
+    } catch (err) {
+      failures.push(`${name}: threw ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+  // tree-write: safe the result file is the temp path the parent selftest passes, outside every tree
+  fs.writeFileSync(out, JSON.stringify({ failures, assertions }));
+  return 0;
+}
+
+/** The parent half's reading of the child: its exit code, its result file's text (undefined when absent) and the parts it was started with. Every one of them must be present with at least one assertion. Pure. */
+export function readSelftestPart(
+  code: number | null,
+  text: string | undefined,
+  expected: readonly SelftestPartName[]
+): { failures: string[]; assertions: number } {
+  const failures: string[] = [];
+  if (code !== 0) failures.push(`selftest part: the child runner exited ${code}`);
+  if (text === undefined) {
+    failures.push('selftest part: the child runner wrote no result');
+    return { failures, assertions: 0 };
+  }
+  let doc: { failures?: unknown; assertions?: Record<string, unknown> };
+  try {
+    doc = JSON.parse(text) as typeof doc;
+  } catch (err) {
+    failures.push(`selftest part: the result file is unreadable: ${(err as Error).message}`);
+    return { failures, assertions: 0 };
+  }
+  if (Array.isArray(doc.failures)) for (const f of doc.failures) failures.push(String(f));
+  else failures.push('selftest part: the result file carries no failures list');
+  let assertions = 0;
+  for (const name of expected) {
+    const n = doc.assertions?.[name];
+    if (typeof n !== 'number' || n <= 0)
+      failures.push(`${name}: the child runner reported no assertions for it`);
+    else assertions += n;
+  }
+  return { failures, assertions };
+}
+
+/** Spawns one child runner for `names` on a temp result file and resolves with its reading. A watchdog kills a child still running after 240 s, which reads as a failure by name. */
+function startSelftestPart(
+  names: readonly SelftestPartName[]
+): Promise<{ failures: string[]; assertions: number }> {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ci-runner-part-'));
+  const out = path.join(dir, 'result.json');
+  const child = spawn(
+    process.execPath,
+    [
+      '--import',
+      'tsx',
+      path.join(REPO_ROOT, 'scripts/ci-runner/run.ts'),
+      '--selftest-part',
+      out,
+      names.join(','),
+    ],
+    {
+      cwd: REPO_ROOT,
+      env: process.env,
+      stdio: ['ignore', 'inherit', 'inherit'],
+    }
+  );
+  return new Promise((resolve) => {
+    let killed = false;
+    const dog = setTimeout(() => {
+      killed = true;
+      child.kill('SIGKILL');
+    }, 240_000);
+    const finish = (code: number | null): void => {
+      clearTimeout(dog);
+      const text = fs.existsSync(out) ? fs.readFileSync(out, 'utf8') : undefined;
+      fs.rmSync(dir, { recursive: true, force: true });
+      const read = readSelftestPart(code, text, names);
+      if (killed)
+        read.failures.push(
+          `selftest part ${names.join(',')}: the child runner was still running after 240 s and was SIGKILLed`
+        );
+      resolve(read);
+    };
+    child.on('error', (err) => {
+      clearTimeout(dog);
+      fs.rmSync(dir, { recursive: true, force: true });
+      resolve({
+        failures: [`selftest part: the child runner did not start: ${err.message}`],
+        assertions: 0,
+      });
+    });
+    child.on('close', (code) => finish(code));
+  });
+}
+
+/**
  * W12 (agent/plans/PLAN-ciquick-cpu.md): core release through the real pool loop. Budget C 24 with no epsilon; an elastic gate (min 2, max 18) that the area rule grants 18 beside a queued fixed 15-core gate, so 18 + 15 > 24 holds the second until cores come back. The busy reader is the seam run.ts fills from /proc (`startBusySampler`); here it reports a constant width. Returns the failures, empty when every case holds.
  */
 async function coreReleaseSelftest(): Promise<string[]> {
@@ -2726,6 +2901,8 @@ export function narrowLockNote(
 async function selftest(): Promise<number> {
   // Started first and awaited last: two real runner processes whose seconds of startup and kill grace overlap everything below.
   const processCheck = runnerProcessSelftest();
+  // Started beside it: the git-fixture and real-clock sub-selftests, about 24 s of the selftest's wall in this process, run in child runners of their own (SELFTEST_PARTS).
+  const partChecks = selftestPartGroups(process.platform).map(startSelftestPart);
   const specs = [
     syntheticSpec('selftest:pass', 'echo selftest-pass'),
     syntheticSpec('selftest:fail', `echo ${SELFTEST_OUT}; echo ${SELFTEST_ERR} >&2; exit 3`),
@@ -3995,7 +4172,7 @@ async function selftest(): Promise<number> {
       quick.timedOutMs === undefined && quick.code === 0,
       `CONTROL: a gate inside its kill timer must pass untouched, got timedOutMs ${quick.timedOutMs}, code ${quick.code}`
     );
-    await heavyLockTimerSelftest(wrapOpts, require_);
+    // The heavy-lock timer runs in a child runner (SELFTEST_PARTS, 'heavy-lock').
   }
   const cannot = await runPool([syntheticSpec('selftest:cannot-run', 'exit 77')], {
     jobs: 1,
@@ -4120,9 +4297,7 @@ async function selftest(): Promise<number> {
   const lanesCost = laneCostSelftest();
   require_(lanesCost.length === 0, lanesCost.join('\n'));
 
-  // THE INCREMENTAL RECEIPT (input-hash.ts and the carry in this file): INCREMENTAL-PROOF-1..3 and their controls.
-  const inc = incrementalSelftest(os.tmpdir());
-  for (const f of inc.failures) require_(false, `incremental: ${f}`);
+  // THE INCREMENTAL RECEIPT (input-hash.ts and the carry in this file): INCREMENTAL-PROOF-1..3 and their controls, run in a child runner started at the top (SELFTEST_PARTS).
 
   // --quick DIFF SELECTION (quick-select.ts). The pure half: touch, import closure, npm script change, the mutant matcher, the budget, the base fallback.
   const qs = quickSelectSelftest(os.tmpdir(), matchesAny);
@@ -4819,11 +4994,7 @@ async function selftest(): Promise<number> {
         `a hold clock must survive polls, restart after a silent gap, and still end at the bound, got ${JSON.stringify({ steady, afterGap, stillHeld, control })}`
       );
     }
-    // CORE RELEASE (W12, pool.ts releasedGrant): an elastic gate granted 18 of 24 cores whose workers drop to 4 busy gives cores back, and a queued 15-core gate starts BEFORE it ends; a gate whose workers stay busy keeps its grant, and so does one the reader cannot see.
-    const releaseFailures = [...(await coreReleaseSelftest()), ...(await busySamplerSelftest())];
-    require_(releaseFailures.length === 0, releaseFailures.join('\n'));
-    // The borrow through the real pool loop, and the reading (both in sim.ts, so they run with the scheduler's other cases).
-    for (const failure of await reclaimLoopSelftest()) require_(false, failure);
+    // CORE RELEASE and the reclaim loop run in a child runner (SELFTEST_PARTS, 'core-release' and 'reclaim-loop').
   }
 
   // A RETIRED FIELD IS REFUSED BY NAME; a well-formed range is not. 4 assertions.
@@ -5451,24 +5622,87 @@ async function selftest(): Promise<number> {
   for (const f of ledgerCheck.failures) require_(false, `ledger: ${f}`);
   const streamCheck = streamSelftest();
   for (const f of streamCheck.failures) require_(false, `stream: ${f}`);
-  const cloneCheck = await quickCloneSelftest(os.tmpdir());
-  for (const f of cloneCheck.failures) require_(false, `quick-clone: ${f}`);
+  // quick-clone runs in a child runner (SELFTEST_PARTS).
   const learned = await learnedSelftest();
   for (const f of learned.failures) require_(false, `learned: ${f}`);
-  const narrowRecord = narrowRecordSelftest(os.tmpdir());
-  for (const f of narrowRecord.failures) require_(false, `narrow-record: ${f}`);
+  // narrow-record runs in a child runner (SELFTEST_PARTS).
   for (const row of learned.table) process.stdout.write(`ci-runner: ${row}\n`);
 
-  // THE ACCOUNT PER-UNIT CARRY (PLAN-ciquick-gate-contract K7): one changed vitest file re-runs one unit, an unrelated change carries all. Its controls print their own ok/FAIL lines; a non-zero return is one failure here.
-  const accountCarry = accountUnitCarryCounted();
-  require_(
-    accountCarry.failures === 0,
-    'account-unit-carry: its selftest failed (FAIL lines above)'
-  );
+  // THE ACCOUNT PER-UNIT CARRY (PLAN-ciquick-gate-contract K7): one changed vitest file re-runs one unit, an unrelated change carries all. It runs in a child runner (SELFTEST_PARTS); its controls print their own ok/FAIL lines.
+
+  // THE CHILD'S VERDICT IS READ, NOT TRUSTED: a dead child, a missing or torn result, a part missing from it or one that asserted nothing is a failure by name (readSelftestPart).
+  {
+    const fixed = (o: object): string => JSON.stringify(o);
+    const all = Object.fromEntries(SELFTEST_PARTS.map((name) => [name, 1]));
+    require_(
+      readSelftestPart(0, fixed({ failures: [], assertions: all }), SELFTEST_PARTS).failures
+        .length === 0,
+      'CONTROL: a child that exited 0 with every part asserting must read clean'
+    );
+    require_(
+      readSelftestPart(1, fixed({ failures: [], assertions: all }), SELFTEST_PARTS).failures.some(
+        (f) => f.includes('exited 1')
+      ),
+      'a child that exited 1 must be a failure, whatever its result file says'
+    );
+    require_(
+      readSelftestPart(0, undefined, SELFTEST_PARTS).failures.some((f) =>
+        f.includes('wrote no result')
+      ),
+      'a child that wrote no result must be a failure'
+    );
+    require_(
+      readSelftestPart(0, '{"failures": [', SELFTEST_PARTS).failures.some((f) =>
+        f.includes('unreadable')
+      ),
+      'a torn result file must be a failure'
+    );
+    require_(
+      readSelftestPart(
+        0,
+        fixed({ failures: ['incremental: planted'], assertions: all }),
+        SELFTEST_PARTS
+      ).failures.includes('incremental: planted'),
+      "a part's failure must reach the selftest's failures"
+    );
+    const { incremental: _dropped, ...missing } = all;
+    require_(
+      readSelftestPart(
+        0,
+        fixed({ failures: [], assertions: missing }),
+        SELFTEST_PARTS
+      ).failures.some((f) => f.includes('incremental')),
+      'a part missing from the result must be a failure by name'
+    );
+    require_(
+      readSelftestPart(
+        0,
+        fixed({ failures: [], assertions: { ...all, 'quick-clone': 0 } }),
+        SELFTEST_PARTS
+      ).failures.some((f) => f.includes('quick-clone')),
+      'a part that asserted nothing must be a failure by name'
+    );
+    // Every part runs in exactly one child: a part added to SELFTEST_PARTS and left out of every group would never run, and nothing else would notice.
+    const byName = (a: string, b: string): number => a.localeCompare(b);
+    const placed = (platform: NodeJS.Platform): string[] =>
+      selftestPartGroups(platform).flat().sort(byName);
+    require_(
+      JSON.stringify(placed('linux')) === JSON.stringify([...SELFTEST_PARTS].sort(byName)),
+      `every selftest part must sit in exactly one child group on linux, got ${JSON.stringify(placed('linux'))}`
+    );
+    require_(
+      JSON.stringify(placed('win32')) ===
+        JSON.stringify(SELFTEST_PARTS.filter((n) => n !== 'heavy-lock').sort(byName)),
+      `on Windows every part but the heavy-lock timer must sit in exactly one group, got ${JSON.stringify(placed('win32'))}`
+    );
+  }
 
   const timeoutAssertions = gateTimeoutSelftest();
   const proc = await processCheck;
   failures.push(...proc.failures);
+  const partResults = await Promise.all(partChecks);
+  for (const r of partResults) failures.push(...r.failures);
+  const parts = { assertions: partResults.reduce((n, r) => n + r.assertions, 0) };
 
   // The total: every require_ above, plus the assertions each sub-selftest counted itself (their failures reach `failures` through require_ or a push, their passes only through `.assertions`).
   const subAssertions = [
@@ -5478,15 +5712,13 @@ async function selftest(): Promise<number> {
     sel,
     lw,
     leaseCheck,
-    inc,
-    cloneCheck,
+    parts,
     proc,
     rankCheck,
     ledgerCheck,
     streamCheck,
     learned,
-    narrowRecord,
-  ].reduce((n, r) => n + r.assertions, timeoutAssertions + accountCarry.assertions);
+  ].reduce((n, r) => n + r.assertions, timeoutAssertions);
   const total = requireCount + subAssertions;
   const ownCount = requireCount;
   // Sub-selftests alone count above the total floor, so require_ has its own: 188 calls counted when this was written.
@@ -8027,6 +8259,9 @@ async function main(): Promise<number> {
   // `--list-units <lane>` prints the lane's test units, one JSON object per line (PLAN-ci-time-budget T2.8): the input to a shard manifest and to the per-unit durations T1.6/T3.2 measure. Handled before parseArgs, which knows only gate flags.
   const listUnitsAt = process.argv.indexOf('--list-units');
   if (listUnitsAt >= 0) return listUnits(process.argv[listUnitsAt + 1]);
+  // `--selftest-part <result.json>`: the git-fixture half of `--selftest`, started by it as a child (SELFTEST_PARTS). Before parseArgs and the tmp probe, which the parent already ran.
+  const partAt = process.argv.indexOf('--selftest-part');
+  if (partAt >= 0) return selftestPart(process.argv[partAt + 1], process.argv[partAt + 2]);
   const opts = parseArgs(process.argv.slice(2));
   // Before the selftest too: `ci:quick` runs `--selftest` first, and that is the step that broke on a full /tmp. `--list` only prints, and the selftest drives it in-process several times, so it is the one mode that skips the probe.
   if (!opts.list) {
