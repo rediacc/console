@@ -431,13 +431,13 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     seconds: 284.9,
   },
   'check:ci-builder-env-contract': {
-    tracedAt: '2026-11-29T18:17Z',
-    tree: '02f31e7e2c66c47e32c57fbe95c198f426ebb40a',
+    tracedAt: '2026-12-07T17:10Z',
+    tree: '48a2938a7056256aa441a3849eb586eacb7b77bc',
     verdict: 'paths',
-    reads: 11,
-    listed: 3,
+    reads: 13,
+    listed: 4,
     coveragePct: 0.1,
-    seconds: 0.2,
+    seconds: 4.4,
   },
   'check:ci-bws-map': {
     tracedAt: '2026-11-24T08:55Z',

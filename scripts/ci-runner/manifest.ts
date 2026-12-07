@@ -6837,6 +6837,7 @@ export const GATES: readonly GateSpec[] = [
     leaves: [
       'scripts/ci-runner/__tests__/host-memory.test.ts',
       'scripts/ci-runner/__tests__/lease-seed.test.ts',
+      'scripts/ci-runner/__tests__/trace-receipt.test.ts',
       'scripts/ci-runner/__tests__/verify-changed.test.ts',
       'scripts/ci-runner/run.ts',
     ],
@@ -20606,7 +20607,8 @@ export const GATES: readonly GateSpec[] = [
   },
   {
     id: 'check:ci-builder-env-contract',
-    run: 'tsx scripts/gates/check-builder-env-contract.ts',
+    run:
+      'tsx scripts/gates/check-builder-env-contract.ts --selftest && tsx scripts/gates/check-builder-env-contract.ts',
     gate: true,
     paths: [
       '.ci/rediacc_ci/deploy/preview_keys.py',
@@ -20615,12 +20617,14 @@ export const GATES: readonly GateSpec[] = [
       '.github/workflows/cd-deploy-account.yml',
       '.github/workflows/cd-deploy-worker.yml',
       '.github/workflows/ci.yml',
+      '.npmrc',
       'package.json',
+      'scripts/gates/__tests__/check-builder-env-contract.test.ts',
       'scripts/gates/check-builder-env-contract.ts',
       'scripts/gates/lib/gate-problems.ts',
       'tsconfig.json',
     ],
-    lists: ['scripts', 'scripts/gates', 'scripts/gates/lib'],
+    lists: ['scripts', 'scripts/gates', 'scripts/gates/__tests__', 'scripts/gates/lib'],
     pathsOrigin: 'traced',
     leaves: ['scripts/gates/check-builder-env-contract.ts'],
     ci: {

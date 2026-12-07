@@ -88,15 +88,28 @@
  * ---- gate ----
  * step: Builder env contract
  * needs: node
+ * selftest: true
  * ---- end gate ----
  */
 
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { recordProblem } from './lib/gate-problems.js';
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
+
+// --selftest runs the floor controls in scripts/gates/__tests__/check-builder-env-contract.test.ts, which no other gate ran. A tsx that cannot start is a loud failure, never a pass.
+if (process.argv.includes('--selftest')) {
+  const test = join(ROOT, 'scripts', 'gates', '__tests__', 'check-builder-env-contract.test.ts');
+  const r = spawnSync('npx', ['tsx', test], { cwd: ROOT, stdio: 'inherit' });
+  if (r.status === null) {
+    console.error(`x builder env contract selftest did not run (${r.error?.message ?? 'killed by ' + r.signal}); run: npm ci`);
+    process.exit(1);
+  }
+  process.exit(r.status);
+}
 
 /** The values `matrix.secretSuffix` takes in cd-deploy-account.yml. */
 const REGION_SUFFIXES = ['EU', 'US', 'ASIA'];

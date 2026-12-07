@@ -969,7 +969,10 @@ jobs:
       # ci` executed them locally and nothing in CI did, which is the exact
       # asymmetry check:ci-gen-gates exists to name.
       - name: CI runner selftest
-        run: npm run check:ci-runner-selftest
+        # trace-receipt.test.ts drives the real trace-honest.ts under strace and exits loudly when strace is missing, so the lane installs it.
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq strace
+          npm run check:ci-runner-selftest
 
       # Hermetic text check: the canonical CI-watch loop must live in one
       # place and be attempt-stable. Nine divergent copies existed before this,
@@ -1086,7 +1089,7 @@ jobs:
       - name: Builder env contract
         id: gate_check_ci_builder_env_contract
         if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 2) }}
-        run: npx tsx scripts/gates/check-builder-env-contract.ts
+        run: npx tsx scripts/gates/check-builder-env-contract.ts --selftest && npx tsx scripts/gates/check-builder-env-contract.ts
       - name: Ceph image pin freshness
         id: gate_check_ci_ceph_image_pin
         if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 2) }}
