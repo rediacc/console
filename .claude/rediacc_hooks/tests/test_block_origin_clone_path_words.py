@@ -132,6 +132,47 @@ def test_a_copied_source_with_no_verb_is_allowed(tmp_path):
     assert _run(cmd) == (0, "")
 
 
+# #f0af70ed: a backup copy of a source file, beside an in-place edit and a run of it, was refused because the copy used `remote` or `fetch` as ordinary words. A file's text counts only where a git or gh invocation spells the verb.
+PLAIN_WORDS = "const remote = fetch(url);\n// pull the list, then submodule it\n"
+
+
+def test_a_copied_source_using_verb_words_as_plain_words_is_allowed(tmp_path):
+    source = tmp_path / "gen.ts"
+    source.write_text(PLAIN_WORDS, encoding="utf-8")
+    backup = tmp_path / "gen.bak"
+    # The backup of an earlier run: the guard reads the files that exist when the command starts.
+    backup.write_text(PLAIN_WORDS, encoding="utf-8")
+    cmd = "f=%s; cp $f %s; sed -i s/a/b/ $f; npx tsx $f --selftest; cp %s $f" % (
+        source,
+        backup,
+        backup,
+    )
+    assert _run(cmd) == (0, "")
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "git -C /x fetch origin\n",
+        "git-pull\n",
+        "gh repo clone a/b\n",
+        'run(["git", "remote", "add", "o", "u"])\n',
+    ],
+)
+def test_a_copied_source_spelling_a_git_verb_beside_an_unread_run_is_refused(tmp_path, line):
+    source = tmp_path / "gen.ts"
+    source.write_text(PLAIN_WORDS + line, encoding="utf-8")
+    backup = tmp_path / "gen.bak"
+    cmd = "f=%s; cp $f %s; sed -i s/a/b/ $f; npx tsx $f --selftest; cp %s $f" % (
+        source,
+        backup,
+        backup,
+    )
+    rc, err = _run(cmd + " " + str(source))
+    assert rc == 2
+    assert "cannot judge" in err
+
+
 @pytest.mark.parametrize(
     "extra",
     [

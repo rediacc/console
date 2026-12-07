@@ -146,6 +146,13 @@ SPELLABLE = ("clone", "fetch", "pull", "remote", "submodule")
 # Each dashed prefix starts at a word boundary too, so `digit-clone`, `legit-pull` and `foo--fetch` are names while `/usr/lib/git-core/git-pull` still counts (review 91768330.1).
 VERB_WORD = re.compile(r"(?<![\w.-])(?:--|git-)?(?:%s)(?![\w.-])" % "|".join(SPELLABLE))
 OUTSIDE_VERBS = frozenset(("fetch", "pull", "remote", "submodule"))
+# A verb in a FILE's text, which is source code or prose and holds `remote`, `fetch` or `pull` as ordinary words (gen-docs.ts does): only a git or gh invocation counts there, spelled as a command line (`git -C x clone`, `git-pull`, `gh repo clone`, `--clone`) or as an argv list (`"git", "fetch"`). The command's own text keeps the bare `VERB_WORD` reading (#f0af70ed).
+FILE_VERB = re.compile(
+    r"(?<![\w.-])git[\s\"',\[]+(?:-[^\s\"',]+[\s\"',]+(?:[^-\s\"',][^\s\"',]*[\s\"',]+)?)*(?:%(v)s)(?![\w.-])"
+    r"|(?<![\w.-])git-(?:%(v)s)(?![\w.-])"
+    r"|(?<![\w.-])gh[\s\"',\[]+repo[\s\"',\[]+(?:clone|fork)(?![\w.-])"
+    r"|(?<![\w.-])--clone(?![\w.-])" % {"v": "|".join(SPELLABLE)}
+)
 
 MESSAGE = (
     "BLOCKED: %s\n"
@@ -766,7 +773,7 @@ def _script_file(target):
 def _names_a_verb(cmd, world):
     """Does `cmd` spell a clone verb as a word, or name a readable, untracked-or-changed file whose text does?
 
-    The whole text is read, not only the runs' words, because a verb written into the unread script sits in a heredoc body, a `sed` expression or an assignment as often as in an argv. A file the command names is read the way a script run by path is: a source copied or `cat`'d into the unread script carries its verbs under any name, and a tracked unchanged one is exempt.
+    The whole text is read, not only the runs' words, because a verb written into the unread script sits in a heredoc body, a `sed` expression or an assignment as often as in an argv. A file the command names is read the way a script run by path is: a source copied or `cat`'d into the unread script carries its verbs under any name, and a tracked unchanged one is exempt. Its text counts only where a git or gh invocation spells a verb (`FILE_VERB`), since source and prose use `remote` and `fetch` as ordinary words.
     """
     if VERB_WORD.search(PLAIN_NOISE.sub("", cmd)):
         return True
@@ -781,7 +788,7 @@ def _names_a_verb(cmd, world):
         if not os.path.isfile(target):
             continue
         text = _script_file(target)[0]
-        if text and VERB_WORD.search(PLAIN_NOISE.sub("", text)):
+        if text and FILE_VERB.search(text):
             return True
     return False
 
