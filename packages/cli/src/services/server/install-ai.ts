@@ -127,6 +127,20 @@ async function probeGpu(deps: ServerDeps, machine: string): Promise<Probe> {
   };
 }
 
+/** The operator-facing text of an off reason; each key is a literal so the key-usage gate sees every leaf. */
+export function aiReasonText(reason: NonNullable<AiRecord['reason']>, detail?: string): string {
+  const d = { detail: detail ?? '' };
+  const texts: Record<NonNullable<AiRecord['reason']>, () => string> = {
+    flag: () => t('commands.server.ai.reasons.flag', d),
+    offline: () => t('commands.server.ai.reasons.offline', d),
+    'no-gpu': () => t('commands.server.ai.reasons.no-gpu', d),
+    'probe-failed': () => t('commands.server.ai.reasons.probe-failed', d),
+    catalog: () => t('commands.server.ai.reasons.catalog', d),
+    'too-small': () => t('commands.server.ai.reasons.too-small', d),
+  };
+  return texts[reason]();
+}
+
 const off = (reason: NonNullable<AiRecord['reason']>, detail?: string): AiRecord => ({
   mode: 'off',
   reason,
@@ -162,7 +176,7 @@ export async function resolveAi(
     if (custom) {
       throw new ServerError(
         t('commands.server.ai.errors.customUnavailable', {
-          reason: t(`commands.server.ai.reasons.${reason}`, { detail: detail ?? '' }),
+          reason: aiReasonText(reason, detail),
         })
       );
     }

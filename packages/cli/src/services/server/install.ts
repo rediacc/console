@@ -98,7 +98,7 @@ import {
 } from './common.js';
 import { dnsRecords, printDnsRecords, waitForDns, writeOwnedRecords } from './dns.js';
 import { createOwner, waitHealthy } from './http.js';
-import { type AiRequest, aiEnv, parseAiRequest, resolveAi } from './install-ai.js';
+import { type AiRequest, aiEnv, aiReasonText, parseAiRequest, resolveAi } from './install-ai.js';
 import {
   INSTALL_STEPS,
   type InstallOptions,
@@ -430,9 +430,7 @@ export class ServerInstall {
       outputService.info(
         ai.mode === 'off'
           ? t('commands.server.ai.off', {
-              reason: t(`commands.server.ai.reasons.${ai.reason ?? 'flag'}`, {
-                detail: ai.detail ?? '',
-              }),
+              reason: aiReasonText(ai.reason ?? 'flag', ai.detail),
             })
           : t('commands.server.ai.chosen', {
               model: ai.model,
