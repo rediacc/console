@@ -33,7 +33,6 @@ import json
 import os
 import pathlib
 import re
-import subprocess
 import sys
 from typing import Any
 
@@ -86,18 +85,13 @@ class BoxAudit:
 
 
 def _git(root, *args):
-    try:
-        done = subprocess.run(
-            ["git", "--no-optional-locks", "-C", str(root), *args],
-            capture_output=True,
-            text=True,
-            errors="replace",
-            timeout=GIT_TIMEOUT_S,
-            check=False,
-        )
-    except (OSError, subprocess.SubprocessError):
+    """(exit code, stdout) of `git --no-optional-locks -C root <args>`, run through `wl_core.git_run`, which answers a read-only query from its HEAD-keyed cache while the state it was read at holds; (1, "") when git could not run or timed out."""
+    import wl_core as C
+
+    got = C.git_run(root, args, timeout=GIT_TIMEOUT_S, opts=("--no-optional-locks",))
+    if got is None:
         return 1, ""
-    return done.returncode, done.stdout
+    return got[0], got[1].decode("utf-8", errors="replace")
 
 
 def merge_base(root):
@@ -840,8 +834,36 @@ def _compute_bindings(root, base, items, live, world, lease_cache=None, facts=No
 def bindings(root, *, items=(), live=None, use_cache=True):
     """{(plan rel, sig): row} for every open box of a live plan that work is bound to (module docstring, THE BINDING READER). A row carries `state` (BINDING_STATES), `plan`, `sig`, and per state: `lease`, `agent`, `commits` (the lease's unlanded commit count), `status` (`live`, `held`, `stranded` or `finished`) and `hold` for IN-FLIGHT; `landed` (the landed shas no investigation row has read) for LANDED-AWAITING-TICK; `landed`, `remaining` (the clause ids no trailer or progress row covers), `owed` and `note` of the partial row for JUDGED-PARTIAL. An unbound box has no row.
 
-    `items` are the worklist records a lease hold is checked against; `live` is `wl_worktrees.live_work`'s answer, or None to read a writer's liveness from its `.finished` marker. Cached per HEAD, lease pin set and `inputs_stamp` (`_bindings_key`).
+    `items` are the worklist records a lease hold is checked against; `live` is `wl_worktrees.live_work`'s answer, or None to read a writer's liveness from its `.finished` marker. Cached per HEAD, lease pin set and `inputs_stamp` (`_bindings_key`), and read once per `wl_worktrees.run_memo()` scope for one checkout, `items`, `live` and `use_cache` (`_memo_fingerprint`); each caller gets its own outer dict over the shared rows.
     """
+    import wl_worktrees as W
+
+    key = (
+        "bindings",
+        os.path.realpath(str(root)),
+        _memo_fingerprint(list(items or ())),
+        _memo_fingerprint(live),
+        bool(use_cache),
+    )
+    return dict(
+        W.memoized(key, lambda: _bindings(root, items=items, live=live, use_cache=use_cache))
+    )
+
+
+def _memo_fingerprint(value):
+    """A sha256 of `value` as sorted JSON, sets sorted and anything else by its repr: equal inputs give equal keys, so a memo answer is only ever reused for the same question."""
+
+    def other(obj):
+        if isinstance(obj, (set, frozenset)):
+            return sorted(obj, key=repr)
+        return repr(obj)
+
+    body = json.dumps(value, sort_keys=True, default=other)
+    return hashlib.sha256(body.encode("utf-8")).hexdigest()
+
+
+def _bindings(root, *, items=(), live=None, use_cache=True):
+    """The rows `bindings` answers, read from its HEAD-keyed cache file or computed."""
     import wl_worktrees as W
 
     root = pathlib.Path(root)

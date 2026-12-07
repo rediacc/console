@@ -420,8 +420,46 @@ def due(rows, session, now, open_boxes, loop=None, root=None, live=None) -> tupl
     return True, facts
 
 
+# The persisted answers of `promoted_open` and of the review half of `current_queue_sig` (`wl_boxready.verdict_get`), each under the sha256 of what it reads.
+OPEN_COUNT_FILE = "promoted-open"
+BOX_SIGS_FILE = "promoted-box-sigs"
+REVIEW_IDS_FILE = "review-open-ids"
+PERSISTED_KEEP = 8
+
+
+def _plans_key(root) -> str:
+    """The sha256 a reading of the Promoted plans is kept under: the entries of agent/plans (QUEUE.md included) and its `_done/` by name, size and mtime, and `wl_boxready.code_stamp`."""
+    import wl_boxready as BR
+    import wl_planqueue as PQ
+
+    where = pathlib.Path(root)
+    return BR.verdict_digest(
+        [
+            BR.VERDICT_KEY_VERSION,
+            os.path.realpath(str(root)),
+            BR.stat_rows(where / "agent" / "plans"),
+            BR.stat_rows(where / PQ.PROGRESS_DONE_DIR),
+            BR.code_stamp(),
+        ]
+    )
+
+
 def promoted_open(root) -> int:
-    """The open boxes of the Promoted entries of agent/plans/QUEUE.md, each plan counted once (wl_planqueue.promoted_progress). A QUEUE.md that cannot be read raises, and so does a Promoted plan whose counts cannot be read (ValueError naming each): a plan that adds 0 would let the cadence stay silent over open boxes, and the callers send a raise to the read-failure note (review bd9a688e.1)."""
+    """The open boxes of the Promoted entries of agent/plans/QUEUE.md, each plan counted once (wl_planqueue.promoted_progress). A QUEUE.md that cannot be read raises, and so does a Promoted plan whose counts cannot be read (ValueError naming each): a plan that adds 0 would let the cadence stay silent over open boxes, and the callers send a raise to the read-failure note (review bd9a688e.1).
+
+    The count reads QUEUE.md and the plan files under agent/plans and its `_done/`, so it is kept under `_plans_key`, and an unchanged queue counts nothing again. A raise is never kept."""
+    import wl_boxready as BR
+
+    key = _plans_key(root)
+    kept = BR.verdict_get(OPEN_COUNT_FILE, root, key)
+    if isinstance(kept, int):
+        return kept
+    count = _promoted_open(root)
+    BR.verdict_put(OPEN_COUNT_FILE, root, key, count, keep=PERSISTED_KEEP)
+    return count
+
+
+def _promoted_open(root) -> int:
     import wl_planqueue as PQ
 
     text = (pathlib.Path(root) / PQ.QUEUE_REL).read_text(encoding="utf-8")
@@ -713,8 +751,32 @@ def settled_bound_sigs(root, items) -> set[str]:
 def promoted_box_sigs(root) -> tuple[set[str], set[str]]:
     """(done, open): the sigs of every ticked box of the Promoted plans (a plan moved to `_done/` is read there) minus any sig still open in one of them, and the sigs still open in one of them.
 
-    Boxes with identical text in two plans (the `LP-bench [live]` receipts) share one sig: ticked in one plan and open in another, it is not done, and counting it as done made every survey that lists the open one read as "ticked since". A QUEUE.md that cannot be read raises; a plan file that is gone adds nothing.
+    Boxes with identical text in two plans (the `LP-bench [live]` receipts) share one sig: ticked in one plan and open in another, it is not done, and counting it as done made every survey that lists the open one read as "ticked since". A QUEUE.md that cannot be read raises; a plan file that is gone adds nothing. Read once per `wl_worktrees.run_memo()` scope per checkout (the done sigs, the open sigs and the queue signature each asked for it), each caller getting its own sets, and kept under `_plans_key` (BOX_SIGS_FILE), so an unchanged queue parses nothing again. A raise is never kept.
     """
+    import wl_worktrees as W
+
+    done, still_open = W.memoized(
+        ("promoted_box_sigs", os.path.realpath(str(root))), lambda: _kept_box_sigs(root)
+    )
+    return set(done), set(still_open)
+
+
+def _kept_box_sigs(root) -> tuple[frozenset[str], frozenset[str]]:
+    """`_promoted_box_sigs`, served from BOX_SIGS_FILE under `_plans_key` when it holds this key."""
+    import wl_boxready as BR
+
+    key = _plans_key(root)
+    kept = BR.verdict_get(BOX_SIGS_FILE, root, key)
+    if isinstance(kept, list) and len(kept) == 2 and all(isinstance(part, list) for part in kept):
+        return frozenset(map(str, kept[0])), frozenset(map(str, kept[1]))
+    done, still_open = _promoted_box_sigs(root)
+    BR.verdict_put(
+        BOX_SIGS_FILE, root, key, [sorted(done), sorted(still_open)], keep=PERSISTED_KEEP
+    )
+    return done, still_open
+
+
+def _promoted_box_sigs(root) -> tuple[frozenset[str], frozenset[str]]:
     import wl_planqueue as PQ
     import wl_planrec as PR
 
@@ -730,7 +792,7 @@ def promoted_box_sigs(root) -> tuple[set[str], set[str]]:
             body = path.read_text(encoding="utf-8")
             done.update(sig for _i, _l, _b, sig in PR.done_boxes(body))
             still_open.update(sig for _i, _l, _b, sig in PR.open_boxes(body))
-    return done - still_open, still_open
+    return frozenset(done - still_open), frozenset(still_open)
 
 
 def promoted_done_sigs(root) -> set[str]:
@@ -980,20 +1042,11 @@ def _hold_age(rec, now, in_own, has_until) -> float | None:
 
 
 def _git_rc(root, *args) -> tuple[int, str]:
-    """(exit code, stdout) of one read-only git call in `root`; (-1, "") when git cannot run."""
-    import subprocess
-
-    try:
-        run = subprocess.run(
-            ["git", "--no-optional-locks", "-C", str(root), *args],
-            capture_output=True,
-            text=True,
-            timeout=20,
-            check=False,
-        )
-    except (OSError, subprocess.SubprocessError):
+    """(exit code, stdout) of one read-only git call in `root`, run through `wl_core.git_run` (its HEAD-keyed cache answers a cacheable query while the state it was read at holds); (-1, "") when git cannot run."""
+    got = C.git_run(root, args, timeout=20, opts=("--no-optional-locks",))
+    if got is None:
         return -1, ""
-    return run.returncode, run.stdout
+    return got[0], got[1].decode("utf-8", errors="replace")
 
 
 def _lease_untouched(root, lease_id) -> bool:
@@ -1158,10 +1211,15 @@ def runner_status(items, session, now, live_ids=(), resolve=None) -> dict[str, t
         if not C.owned_by_me(rec.get("owner"), session):
             continue
         state = rec.get("state")
+        # Every runner state is a hold state, so a record in neither can name nothing; its age, a date parse per record, is read only for a record whose text names a runner.
+        if state not in HOLD_STATES:
+            continue
         own = str(rec.get("basetext") or rec.get("text") or "")
         notes = "\n".join(str(rec.get(k) or "") for k in ("lastnote", "lease_note"))
-        age = _upd_min(rec, now)
-        if state in RUNNER_STATES:
+        if state in RUNNER_STATES and (
+            RUNNER_TOKEN_RE.search(own) or RUNNER_TOKEN_RE.search(notes)
+        ):
+            age = _upd_min(rec, now)
             fresh = age is not None and age < RUNNER_RECENT_MIN
             alive = state == ">" and rec.get("worker") in live
             if fresh or alive:
@@ -1169,8 +1227,6 @@ def runner_status(items, session, now, live_ids=(), resolve=None) -> dict[str, t
                     for target in RUNNER_TOKEN_RE.findall(part):
                         if target not in staffed or rank < staffed[target][0]:
                             staffed[target] = (rank, "#%s" % rec.get("id"))
-        if state not in HOLD_STATES:
-            continue
         for in_own, part in ((True, own), (False, notes)):
             for target, clauses, reason in hold_tokens(part):
                 stood = _hold_age(rec, now, in_own, bool(clauses))
@@ -1195,12 +1251,13 @@ def runner_status(items, session, now, live_ids=(), resolve=None) -> dict[str, t
 
 
 def live_targets(
-    text, done, items, session, now, live_ids=(), vm_verified=None, resolve=None
+    text, done, items, session, now, live_ids=(), vm_verified=None, resolve=None, status=None
 ) -> list[dict]:
-    """One row per live target, in LIVE_TARGETS order: `target`, `startable` (the `## Staffing` table's count when the survey has one, else the section 1 rows counted by `target_counts`), `needs` (the per-value counts, {} when the table decided), `state` (`staffed`, `held`, `released` or `unstaffed`; prod is `held` by default with PROD_HELD_DEFAULT unless an item staffs or holds it; a released hold stays held) and `note`. `resolve` is `runner_status`'s clause reader."""
+    """One row per live target, in LIVE_TARGETS order: `target`, `startable` (the `## Staffing` table's count when the survey has one, else the section 1 rows counted by `target_counts`), `needs` (the per-value counts, {} when the table decided), `state` (`staffed`, `held`, `released` or `unstaffed`; prod is `held` by default with PROD_HELD_DEFAULT unless an item staffs or holds it; a released hold stays held) and `note`. `resolve` is `runner_status`'s clause reader; `status` is `runner_status`'s answer when the caller already holds it for the same items, session, clock, live ids and resolver (`capacity` reads it once for both uses), None to read it here."""
     table = staffing_table(text)
     counts = target_counts(survey_rows(text), done, vm_verified) if table is None else None
-    status = runner_status(items, session, now, live_ids, resolve=resolve)
+    if status is None:
+        status = runner_status(items, session, now, live_ids, resolve=resolve)
     out = []
     for target in LIVE_TARGETS:
         if counts is None:
@@ -1317,7 +1374,7 @@ def ready_path_for(survey) -> pathlib.Path:
 
 
 def promoted_ready(root, items, session="", live_ids=()):
-    """(ready, skipped) of `wl_boxready.ready_boxes` over every Promoted plan, `items` the worklist records (a box a `[>]` item leased to a live agent of `session` names, or an IN-FLIGHT lease binding holds, is skipped there as tracked; `live_ids` are the live worker ids). ([], []) without a QUEUE.md, before any graph is loaded."""
+    """(ready, skipped) of `wl_boxready.ready_boxes` over every Promoted plan, through `wl_boxready.promoted_ready_boxes`, which reuses the verdict kept for unchanged inputs, `items` the worklist records (a box a `[>]` item leased to a live agent of `session` names, or an IN-FLIGHT lease binding holds, is skipped there as tracked; `live_ids` are the live worker ids). ([], []) without a QUEUE.md, before any graph is loaded."""
     import wl_boxaudit
     import wl_boxready
     import wl_planqueue as PQ
@@ -1325,7 +1382,7 @@ def promoted_ready(root, items, session="", live_ids=()):
     if not (pathlib.Path(root) / PQ.QUEUE_REL).is_file():
         return [], []
     items = list(items or ())
-    return wl_boxready.ready_boxes(
+    return wl_boxready.promoted_ready_boxes(
         str(root),
         items=items,
         live_agents=wl_boxready.live_agent_ids(root, session, live_ids),
@@ -1477,7 +1534,7 @@ def current_queue_sig(root, records=None) -> str | None:
     """`queue_sig` of the queue as it stands (`records` the review records, read through `gather_reviews` when None), or None when the Promoted queue cannot be read (unknown counts as moved), with the exception named on stderr (`_say_read_failure`)."""
     try:
         sigs = promoted_open_sigs(root)
-        recs = gather_reviews(root) if records is None else records
+        ids = open_review_ids(root) if records is None else open_finding_ids(records)
     except Exception as exc:
         _say_read_failure(
             "the queue signature read",
@@ -1485,7 +1542,31 @@ def current_queue_sig(root, records=None) -> str | None:
             "the queue counts as moved, so no round is skipped on a queue this read could not see",
         )
         return None
-    return queue_sig(sigs, open_finding_ids(recs))
+    return queue_sig(sigs, ids)
+
+
+def open_review_ids(root) -> list[str]:
+    """`open_finding_ids` of `gather_reviews(root)`, kept under the sha256 of the branch and every entry of its review directory (name, size, mtime) and `wl_boxready.code_stamp`: a directory nothing was written to is not parsed again (3648 review files, 1.3 s, on 2026-12-07)."""
+    import wl_boxready as BR
+    import wl_review
+
+    branch = C.git_branch(root)
+    folder = wl_review.branch_dir(root, branch) if branch else None
+    key = BR.verdict_digest(
+        [
+            BR.VERDICT_KEY_VERSION,
+            os.path.realpath(str(root)),
+            branch,
+            BR.stat_rows(folder) if folder is not None else [],
+            BR.code_stamp(),
+        ]
+    )
+    kept = BR.verdict_get(REVIEW_IDS_FILE, root, key)
+    if isinstance(kept, list):
+        return [str(i) for i in kept]
+    ids = open_finding_ids(gather_reviews(root))
+    BR.verdict_put(REVIEW_IDS_FILE, root, key, ids, keep=PERSISTED_KEEP)
+    return ids
 
 
 def producing(cap, rows, live) -> bool:
@@ -1569,6 +1650,8 @@ def capacity(
     clusters, table = parse_survey(text)
     done = set(done_sigs())
     resolve = resolve or hold_resolver(root, items, session)
+    # One reading of the runner and hold items serves the live targets here and the held clusters below.
+    status = runner_status(items, session, now, live_ids, resolve=resolve)
     facts["targets"] = live_targets(
         text,
         done,
@@ -1578,6 +1661,7 @@ def capacity(
         live_ids,
         vm_verified,
         resolve=resolve,
+        status=status,
     )
     named = named_sigs(
         items,
@@ -1633,9 +1717,7 @@ def capacity(
     facts["free"].extend(missed)
     facts["missed"] = sum(len(cl["sigs"]) for cl in missed)
     # A cluster that cannot start carries a `runner-hold:<cluster-id>` item; while the hold stands the cluster is no free work, and a released or expired hold puts it back.
-    facts["held_clusters"] = held_cluster_ids(
-        runner_status(items, session, now, live_ids, resolve=resolve)
-    )
+    facts["held_clusters"] = held_cluster_ids(status)
     facts["free"] = [cl for cl in facts["free"] if str(cl.get("id")) not in facts["held_clusters"]]
     # Movement since the round started (R20261202.2): a queue signature other than the one the round recorded, which a tick since the start changes. A landing that ticks nothing and brings no new finding is not movement, and neither is `ticked`: the survey's tables can still list a box ticked before the round (a working-tree tick the survey agent read as IN-LEASE), which ordered four re-surveys of an unchanged queue on 2026-12-03 (rounds 2526d22e to 2e2a8ece). Read only when `assess` would read it: no free cluster, or REFRESH_TICKS table sigs ticked.
     if not facts["free"] or facts["ticked"] >= REFRESH_TICKS:

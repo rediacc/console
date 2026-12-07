@@ -63,6 +63,39 @@ ORPHAN_RECORD = "a record with no tree"
 ORPHAN_PIN = "a pin with neither a record nor a tree"
 
 
+# ONE READING PER RUN. The writers-now note (`.claude/hooks/post-bash/writers_now_note.py`) measured 15.1 s cold on 2026-12-07 against the hook runner's 10 s kill, and part of it was the same answer read again: `read_world` five times, `wl_boxaudit.bindings` three times, the vm:check probe twice. Inside `run_memo()` a value `memoized` computes is computed once per key and every later ask in that run gets the same object; outside one, every ask computes, so a long-lived process (the test suite, a stop that writes leases) never reads a world older than its own writes. A computation that raises stores nothing and the exception propagates. `RUN_MEMO_STATS` counts hits and misses for the tests.
+# The live memo under "memo", None outside a run: a holder dict, so the scope is set without a module-level `global`.
+_RUN = {"memo": None}
+RUN_MEMO_STATS = {"hit": 0, "miss": 0}
+
+
+@contextlib.contextmanager
+def run_memo():
+    """The scope of one run's memo; nested scopes share the outermost one, which clears on exit."""
+    outer = _RUN["memo"] is not None
+    if not outer:
+        _RUN["memo"] = {}
+    try:
+        yield
+    finally:
+        if not outer:
+            _RUN["memo"] = None
+
+
+def memoized(key, compute):
+    """`compute()`, computed once per `key` inside `run_memo()`, and on every call outside it."""
+    memo = _RUN["memo"]
+    if memo is None:
+        return compute()
+    if key in memo:
+        RUN_MEMO_STATS["hit"] += 1
+        return memo[key]
+    RUN_MEMO_STATS["miss"] += 1
+    value = compute()
+    memo[key] = value
+    return value
+
+
 def _git(cwd, *args):
     """stdout, or None when git failed or could not run. `--no-optional-locks` is load-bearing: a plain status rewrites the index the signature reads (wl_scratch.git_doubt records the same trap)."""
     try:
@@ -405,7 +438,11 @@ def _stray_dirs(base):
 
 
 def read_world(root):
-    """Every lease fact readable from git and the record store. A checkout git cannot read holds nothing to follow."""
+    """Every lease fact readable from git and the record store. A checkout git cannot read holds nothing to follow. Read once per `run_memo()` scope per checkout (`memoized`); callers share that dict, and the one key a reader adds to it, `pending_of`'s `pending_read`, is a reading of the same world."""
+    return memoized(("read_world", os.path.realpath(str(root))), lambda: _read_world(root))
+
+
+def _read_world(root):
     world: dict[str, Any] = {
         "leases": {},
         "tips": {},

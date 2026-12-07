@@ -83,6 +83,15 @@ def note_for(doc, now=None):
     # Claim the quiet throttle BEFORE the reads below: the hook runner kills this member at 10 s, and a stamp written only after a verdict meant a read slower than that was never stamped, so every Bash call restarted it and timed out again (2026-12-05: 35 s per run, a timeout on each call).
     _touch_quiet(me8)
     _load_syspath().on_sys_path(STOP)
+    import wl_worktrees
+
+    # One run's reads share one memo: the lease world, the bindings, the vm:check verdict and the Promoted sigs are each read once (`wl_worktrees.run_memo`).
+    with wl_worktrees.run_memo():
+        return _note(doc, session, me8)
+
+
+def _note(doc, session, me8):
+    """`note_for`'s verdict once the throttles let it read."""
     import wl_boxready
     import wl_core as C
     import wl_planqueue

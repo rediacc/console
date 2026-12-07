@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import dataclasses
 import functools
+import hashlib
 import importlib.util
 import json
 import os
@@ -202,15 +203,42 @@ def live_tier_modules():
 
 
 def vmcheck_admits(root, owns=()) -> bool:
-    """`rediacc_ci.proof.vm_tier.admit` admits HEAD's tree through the verified chain of HEAD, the reading `block_vm_unverified_push` takes, charged with the VM sides the `owns` globs reach (`surfaces.owns_sides`) and HEAD's per-phase digests. Owns reaching no side (the default) charge none, and the tree is judged whole-tier. A failure to import or to judge answers no."""
+    """`rediacc_ci.proof.vm_tier.admit` admits HEAD's tree through the verified chain of HEAD, the reading `block_vm_unverified_push` takes, charged with the VM sides the `owns` globs reach (`surfaces.owns_sides`) and HEAD's per-phase digests. Owns reaching no side (the default) charge none, and the tree is judged whole-tier. A failure to import or to judge answers no.
+
+    The verdict is a function of HEAD, its tree, the sides, the receipt folder and the proof code and map (`_vm_key`), so it is computed once per `wl_worktrees.run_memo()` scope for those, and a verdict judged without error is kept in VM_VERDICT_FILE under that key: two Owns lists reaching the same sides share one judgement, and a later process on an unchanged tree and receipt folder judges nothing. A failed judgement is never kept."""
     rc_head, head = _git(root, "rev-parse", "HEAD")
     rc_tree, tree = _git(root, "rev-parse", "HEAD^{tree}")
     if rc_head or rc_tree or not head or not tree:
         return False
+    where = pathlib.Path(root)
     try:
         surfaces, vm_tier = proof_modules()
-        where = pathlib.Path(root)
         sides = surfaces.owns_sides(owns)
+        key = _vm_key(where, head, tree, sides, vm_tier)
+    except _PROBE_ERRORS as exc:
+        _say_broken_proof(exc, "vm:check")
+        return False
+    import wl_worktrees as W
+
+    return W.memoized(
+        ("vmcheck", key), lambda: _vm_verdict(where, head, tree, sides, surfaces, vm_tier, key)
+    )
+
+
+def _say_broken_proof(exc, probe):
+    """A broken proof module answers no for every tree, so a SyntaxError is named on stderr rather than left as a silent no."""
+    if isinstance(exc, SyntaxError):
+        sys.stderr.write(
+            "wl_boxready: a proof module does not parse (%s); %s answers no\n" % (exc, probe)
+        )
+
+
+def _vm_verdict(where, head, tree, sides, surfaces, vm_tier, key) -> bool:
+    """The kept verdict under `key` (VM_VERDICT_FILE), else `vm_tier.admit` judged now and kept when it judged without error."""
+    kept = verdict_get(VM_VERDICT_FILE, where, key)
+    if kept is not None:
+        return bool(kept)
+    try:
         verdict = vm_tier.admit(
             where,
             tree,
@@ -220,13 +248,138 @@ def vmcheck_admits(root, owns=()) -> bool:
             inputs_by=surfaces.inputs_by(where, tree) if sides else None,
         )
     except _PROBE_ERRORS as exc:
-        if isinstance(exc, SyntaxError):
-            # A broken proof module answers no for every tree, so it is named rather than left as a silent no.
-            sys.stderr.write(
-                "wl_boxready: a proof module does not parse (%s); vm:check answers no\n" % exc
-            )
+        _say_broken_proof(exc, "vm:check")
         return False
-    return bool(verdict.ok)
+    ok = bool(verdict.ok)
+    verdict_put(VM_VERDICT_FILE, where, key, ok)
+    return ok
+
+
+# ---- persisted verdicts ------------------------------------------------------
+#
+# WHY (2026-12-07): the writers-now note runs after every Bash call once its 60 s quiet stamp lapses, and its cold path re-judged the same vm:check receipts and the same ready queue each time, 15.1 s against the hook runner's 10 s kill. A verdict here is kept in a JSON file under the sha256 of everything it reads, the way `wl_survey` keys its compiled state by hash: an input that moves changes the key, so a kept answer is only ever the answer the same inputs gave. The files live beside `wl_boxaudit`'s caches, in `$TMPDIR/claude-worklist/.judge/`.
+VM_VERDICT_FILE = "vmcheck-verdicts"
+READY_VERDICT_FILE = "ready-verdict"
+# A key schema version: bumped when what a key covers changes, so an older file's entries read as misses.
+VERDICT_KEY_VERSION = 1
+# The vm:check verdicts kept per checkout (one per HEAD and side set); the oldest go first.
+VM_VERDICTS_KEEP = 64
+# The proof code and maps a vm:check verdict and the ready verdict rest on, beside this module's own directory: a changed module or map is a new key.
+CI_DIR = pathlib.Path(__file__).resolve().parents[3] / ".ci"
+
+
+def _verdict_path(name, root) -> pathlib.Path:
+    base = pathlib.Path(os.environ.get("TMPDIR", "/tmp"), "claude-worklist", ".judge")
+    tag = re.sub(r"[^A-Za-z0-9]", "_", os.path.realpath(str(root)))[-40:]
+    return base / ("%s-%s.json" % (name, tag))
+
+
+def _verdict_doc(name, root) -> dict:
+    """The kept verdicts of file `name` for `root`, {} when there is none yet. A file that exists and does not parse is named on stderr and read as empty, so the caller judges afresh and rewrites it."""
+    path = _verdict_path(name, root)
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {}
+    except (OSError, ValueError) as exc:
+        sys.stderr.write(
+            "wl_boxready: the verdict file %s is unreadable (%s); judging afresh\n" % (path, exc)
+        )
+        return {}
+    if not isinstance(doc, dict):
+        sys.stderr.write(
+            "wl_boxready: the verdict file %s is not an object; judging afresh\n" % path
+        )
+        return {}
+    return doc
+
+
+def _persist_on() -> bool:
+    """False under WORKLIST_READ_MEMO=off (`wl_core.read_memo_on`), the switch `wl_core`'s read memo and git cache honour too: nothing is read from or written to a verdict file then."""
+    import wl_core as C
+
+    return C.read_memo_on()
+
+
+def verdict_get(name, root, key):
+    """The value kept under `key` in file `name`, or None when none is (or persistence is off, `_persist_on`)."""
+    if not _persist_on():
+        return None
+    return _verdict_doc(name, root).get(key)
+
+
+def verdict_put(name, root, key, value, keep=VM_VERDICTS_KEEP) -> None:
+    """Keep `value` under `key` in file `name` (tmp and rename), the newest `keep` keys only. A write that fails is named on stderr: the verdict stands, only the next run judges again."""
+    if not _persist_on():
+        return
+    doc = _verdict_doc(name, root)
+    doc.pop(key, None)
+    doc[key] = value
+    while len(doc) > keep:
+        doc.pop(next(iter(doc)))
+    path = _verdict_path(name, root)
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_name("%s.%d.tmp" % (path.name, os.getpid()))
+        tmp.write_text(json.dumps(doc), encoding="utf-8")
+        os.replace(tmp, path)
+    except OSError as exc:
+        sys.stderr.write("wl_boxready: cannot keep a verdict in %s (%s)\n" % (path, exc))
+
+
+def stat_rows(folder, pattern="*") -> list:
+    """[name, size, mtime_ns] of each entry of `folder` matching `pattern`, sorted; [] when the folder does not exist."""
+    rows = []
+    try:
+        entries = sorted(pathlib.Path(folder).glob(pattern))
+    except OSError:
+        return rows
+    for path in entries:
+        try:
+            st = path.stat()
+        except OSError:
+            continue
+        rows.append([path.name, st.st_size, st.st_mtime_ns])
+    return rows
+
+
+def file_row(path) -> list:
+    """[size, mtime_ns] of `path`, [] when it does not exist."""
+    try:
+        st = os.stat(path)
+    except OSError:
+        return []
+    return [st.st_size, st.st_mtime_ns]
+
+
+def code_stamp() -> list:
+    """What the verdicts rest on in code: the stat rows of this hook directory's modules, the `.claude/rediacc_hooks` modules, the proof modules and the proof map beside them."""
+    here = pathlib.Path(__file__).resolve().parent
+    return [
+        stat_rows(here, "*.py"),
+        stat_rows(here.parents[1] / "rediacc_hooks", "*.py"),
+        stat_rows(CI_DIR / "rediacc_ci" / "proof", "*.py"),
+        file_row(CI_DIR / "config" / "proof-tiers.json"),
+    ]
+
+
+def verdict_digest(parts) -> str:
+    return hashlib.sha256(json.dumps(parts, sort_keys=True).encode("utf-8")).hexdigest()
+
+
+def _vm_key(where, head, tree, sides, vm_tier) -> str:
+    """The sha256 a vm:check verdict is kept under: HEAD, its tree, the sides, every top-level entry of the receipt folder (`vm_tier.receipt_dir`: the archives, the latest receipt, the `runs` directory) by name, size and mtime, the checkout's proof map and `code_stamp`. The chain's other reads are commits and trees, which never change under a sha."""
+    return verdict_digest(
+        [
+            VERDICT_KEY_VERSION,
+            head,
+            tree,
+            sorted(sides),
+            stat_rows(vm_tier.receipt_dir(where)),
+            file_row(where / ".ci" / "config" / "proof-tiers.json"),
+            code_stamp(),
+        ]
+    )
 
 
 def default_probe(root) -> NeedsProbe:
@@ -488,6 +641,101 @@ def in_flight_boxes(bindings) -> set[tuple[str, str]]:
     }
 
 
+def tracking_items(items, live_agents) -> list:
+    """The records of `items` that can hide a box in `ready_boxes`: `[>]` items whose `worker` is one of `live_agents`. The only part of `items` the verdict reads, so `ready_key` signs exactly these."""
+    agents = {str(a) for a in live_agents or () if a}
+    return [
+        r for r in items or () if r.get("state") == ">" and str(r.get("worker") or "") in agents
+    ]
+
+
+def ready_key(root, items=(), live_agents=(), bindings=None, me="") -> str | None:
+    """The sha256 the ready verdict of the Promoted queue is kept under (READY_VERDICT_FILE), or None when git does not read HEAD (nothing is kept then). It signs everything `ready_boxes` reads with its default plans, graph and probe: every entry of the plan folders (QUEUE.md included) and agent/INDEX.md and the investigation ledger by name, size and mtime; the `tracking_items` (id and text); the binding rows; `me`, which the skip lines carry; and for the three `Needs:` probes HEAD, its tree, the upstream's sha, the bench deploy records, the vm:check receipt folder and the proof map; and `code_stamp`. Commits, trees and ancestry under a sha never change, so these cover the probes' git reads."""
+    import wl_plandeps as D
+    import wl_planrec as R
+
+    where = pathlib.Path(root)
+    rc_head, head = _git(where, "rev-parse", "HEAD")
+    rc_tree, tree = _git(where, "rev-parse", "HEAD^{tree}")
+    if rc_head or rc_tree or not head or not tree:
+        return None
+    rc_up, upstream = _git(where, "rev-parse", "--verify", "-q", "@{upstream}")
+    tracked = sorted(
+        [str(r.get("id") or ""), str(r.get("text") or "")]
+        for r in tracking_items(items, live_agents)
+    )
+    bound = sorted(
+        [str(rel), str(sig), json.dumps(row, sort_keys=True, default=repr)]
+        for (rel, sig), row in (bindings or {}).items()
+    )
+    return verdict_digest(
+        [
+            VERDICT_KEY_VERSION,
+            os.path.realpath(str(root)),
+            [[folder, stat_rows(where / folder)] for folder in D.PLAN_DIRS],
+            file_row(where / D.INDEX_REL),
+            file_row(R.investigation_path(where)),
+            tracked,
+            bound,
+            str(me or ""),
+            head,
+            tree,
+            [rc_up, upstream],
+            stat_rows(where.joinpath(*BENCH_RECORD_DIR)),
+            stat_rows(where / ".ci" / "cache" / "vm-check"),
+            file_row(where / ".ci" / "config" / "proof-tiers.json"),
+            code_stamp(),
+        ]
+    )
+
+
+# The ready verdicts kept per checkout: a few, so a queue that flips back (a lease taken and released) still hits.
+READY_VERDICTS_KEEP = 8
+
+
+def promoted_ready_boxes(root, items=(), live_agents=(), bindings=None, me=""):
+    """`ready_boxes` over the Promoted queue with the default graph and probe, answered from READY_VERDICT_FILE when `ready_key` matches a kept verdict. A fresh verdict is kept only when the key reads the same after judging, so a plan or a receipt that moved meanwhile keeps nothing. A kept entry that does not decode is named on stderr and judged afresh."""
+    key = ready_key(root, items, live_agents, bindings, me)
+    if key is not None:
+        kept = verdict_get(READY_VERDICT_FILE, root, key)
+        if kept is not None:
+            got = _decode_ready(kept)
+            if got is not None:
+                return got
+            sys.stderr.write("wl_boxready: a kept ready verdict does not decode; judging afresh\n")
+    ready, skipped = ready_boxes(
+        str(root), items=items, live_agents=live_agents, bindings=bindings, me=me
+    )
+    if key is not None and ready_key(root, items, live_agents, bindings, me) == key:
+        verdict_put(
+            READY_VERDICT_FILE, root, key, _encode_ready(ready, skipped), keep=READY_VERDICTS_KEEP
+        )
+    return ready, skipped
+
+
+def _encode_ready(ready, skipped) -> dict:
+    return {
+        "ready": [[b.rel, b.sig, b.id, b.text, list(b.owns)] for b in ready],
+        "skipped": [[k.rel, k.sig, k.id, k.why, k.state] for k in skipped],
+    }
+
+
+def _decode_ready(doc):
+    """([ReadyBox], [Skip]) of an `_encode_ready` document, None when it is not one."""
+    try:
+        ready = [
+            ReadyBox(str(rel), str(sig), str(bid), str(text), tuple(str(g) for g in owns))
+            for rel, sig, bid, text, owns in doc["ready"]
+        ]
+        skipped = [
+            Skip(str(rel), str(sig), str(bid), str(why), str(state))
+            for rel, sig, bid, why, state in doc["skipped"]
+        ]
+    except (KeyError, TypeError, ValueError):
+        return None
+    return ready, skipped
+
+
 def ready_boxes(
     root,
     plans=None,
@@ -512,10 +760,7 @@ def ready_boxes(
     if graph is None:
         graph = D.Graph.load(root)
     finished = D.finished_states() | {"moved", "removed"}
-    agents = {str(a) for a in live_agents or () if a}
-    tracking = [
-        r for r in items or () if r.get("state") == ">" and str(r.get("worker") or "") in agents
-    ]
+    tracking = tracking_items(items, live_agents)
     bound = in_flight_boxes(bindings)
     rows_by_box = _binding_rows(bindings)
     per_plan: list[tuple[str, list[_Box]]] = []
