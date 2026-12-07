@@ -571,7 +571,7 @@ def parse_survey(text) -> tuple[list[dict] | None, set[str]]:
             clusters.append(shape)
         elif REVIEW_BOX_RE.search(head):
             # A review-finding cluster (`box none`) names no plan sig; it is staffed by an item naming its id (see `capacity`).
-            clusters.append({**shape, "review": True})
+            clusters.append({**shape, "review": True, "findings": FINDING_ID_RE.findall(head)})
     return clusters, sigs
 
 
@@ -636,6 +636,8 @@ def cluster_rows(body) -> list[tuple[str, list[tuple[str, str]]]]:
 
 
 REVIEW_BOX_RE = re.compile(r"\bbox none\b", re.IGNORECASE)
+# A per-commit review finding id (`0badc0de.1`) in a review cluster's row.
+FINDING_ID_RE = re.compile(r"(?<![0-9a-f.])[0-9a-f]{8}\.\d+(?![0-9.])")
 
 
 def review_staffed(items, session, since) -> list[str]:
@@ -649,6 +651,20 @@ def review_staffed(items, session, since) -> list[str]:
             continue
         out.append(" ".join(str(rec.get(k) or "") for k in ("text", "lastnote", "lease_note")))
     return out
+
+
+def findings_staffed(items, session, findings) -> bool:
+    """Whether one in-flight item of this session, written at any time, names every finding id of a review cluster. A rerun of a round's final write records a new round, and `review_staffed` counts only items first written after the latest round began, so the item that staffed the cluster just before the rerun stopped counting (2026-12-07, round 5cfd42b2's refill of CL-RF1 beside #c06a1f3b)."""
+    wanted = [f for f in findings or () if f]
+    if not wanted:
+        return False
+    for rec in items or ():
+        if rec.get("state") not in STAFFING_STATES or not C.owned_by_me(rec.get("owner"), session):
+            continue
+        text = " ".join(str(rec.get(k) or "") for k in ("text", "lastnote", "lease_note"))
+        if all(re.search(r"(?<![0-9a-f.])" + re.escape(f) + r"(?![0-9.])", text) for f in wanted):
+            return True
+    return False
 
 
 def _id_re(raw, extendable=False):
@@ -1727,7 +1743,9 @@ def capacity(
     review_ids = [c["id"] for c in clusters if c.get("review")]
     for cl in clusters:
         if cl.get("review"):
-            if not _names_cluster(staffed, cl["id"], review_ids):
+            if not _names_cluster(staffed, cl["id"], review_ids) and not findings_staffed(
+                items, session, cl.get("findings")
+            ):
                 facts["free"].append(cl)
             continue
         left = [s for s in cl["sigs"] if s not in gone]

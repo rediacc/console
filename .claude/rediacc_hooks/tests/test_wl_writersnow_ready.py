@@ -506,3 +506,39 @@ def test_a_filtered_survey_does_not_count_the_other_plans_as_dropped(tmp_path):
     # CONTROL: a survey naming no ready plan at all keeps every ready box (an unscoped survey, the 1414Z drop).
     rows = _survey(tmp_path, rows=[(BU1, "CODE")])
     assert sorted(_ready_ids(_cap(root, rows))) == ["READY-model", "READY-stripe"]
+
+
+def test_a_review_cluster_is_staffed_by_an_in_flight_item_naming_its_findings_before_the_round(
+    tmp_path,
+):
+    """An in-flight item written before the round began still staffs a review cluster when it names every finding id; a rerun of the final write records a new round after it."""
+    rows = _plant(tmp_path, TABLE_SURVEY)
+
+    def free_ids(items):
+        got = WN.capacity(
+            rows,
+            ME,
+            tmp_path,
+            items,
+            2,
+            set,
+            now=NOW,
+            sig_now=lambda: None,
+            mem_gb=lambda: None,
+            open_sigs=lambda: {"a1a1a1a1", "b1b1b1b1", "c1c1c1c1"},
+            ready=list,
+        )
+        return [c["id"] for c in got["free"]]
+
+    early = "2026-12-02T14:00:00Z"
+    staffing = {
+        "id": "i1",
+        "owner": ME,
+        "state": ">",
+        "first": early,
+        "text": "fix 0badc0de.1 in a lease",
+    }
+    assert "CL-RV" not in free_ids([staffing])
+    # CONTROL: an item naming another finding, or one no longer in flight, leaves the cluster free.
+    assert "CL-RV" in free_ids([{**staffing, "text": "fix 0badc0de.2 in a lease"}])
+    assert "CL-RV" in free_ids([{**staffing, "state": "x"}])
