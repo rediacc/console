@@ -56,6 +56,8 @@ const DAY = 86_400_000;
 const NOW = Date.parse('2026-10-14T12:00:00Z');
 const OLD = Date.parse('2026-08-01T00:00:00Z');
 const FRESH = Date.parse('2026-10-14T06:00:00Z');
+// Ubuntu YY.MM tags count as released only from the month after (isUnreleasedDistroTag, 8fb234219e), so the cases that list 26.10 and 27.04 read a clock past both; their stamps stay NOW-relative.
+const UBUNTU_NOW = Date.parse('2027-06-01T00:00:00Z');
 const iso = (ms: number): string => new Date(ms).toISOString();
 const sha = (c: string): string => c.repeat(40);
 
@@ -939,8 +941,8 @@ async function dockerCases(
     ],
     next: null,
   });
-  const ui = await dockerDriver(() => deps({ json: ubHub }).deps, mutant).inspect(ub, cu);
-  const up = await dockerDriver(() => deps({ json: ubHub }).deps, mutant).plan(
+  const ui = await dockerDriver(() => deps({ json: ubHub }, UBUNTU_NOW).deps, mutant).inspect(ub, cu);
+  const up = await dockerDriver(() => deps({ json: ubHub }, UBUNTU_NOW).deps, mutant).plan(
     ub,
     ui.releases.find((r) => r.version === 'ubuntu:26.04') as (typeof ui.releases)[number],
     cu
@@ -1007,7 +1009,7 @@ async function dockerCases(
           ],
           next: null,
         }),
-      }).deps,
+      }, UBUNTU_NOW).deps,
     mutant
   ).inspect(ub, cu);
   out.push({
