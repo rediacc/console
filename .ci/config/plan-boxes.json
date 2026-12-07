@@ -2866,18 +2866,18 @@
       "owner": "164e0358",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 5,
-      "done": 2,
+      "open": 4,
+      "done": 3,
       "open_sigs": [
         "37b4ad99",
-        "7238f54e",
         "8b18e64a",
         "a10f7fd1",
         "f255e09f"
       ],
       "done_sigs": [
         "0008c5c0",
-        "1919d18b"
+        "1919d18b",
+        "7238f54e"
       ]
     },
     "agent/plans/PLAN-fu-foundation.md": {
