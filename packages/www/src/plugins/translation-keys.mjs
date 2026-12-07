@@ -21,13 +21,30 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+/**
+ * The monorepo root: the nearest ancestor whose package.json declares `workspaces`. Found by walking up
+ * from this module and then from the working directory, because once Astro bundles the module
+ * `import.meta.url` points into `dist/.prerender/chunks` and a fixed `../../..` lands in the wrong place.
+ */
+function findRepoRoot() {
+  for (const start of [path.dirname(fileURLToPath(import.meta.url)), process.cwd()]) {
+    for (let dir = start; ; dir = path.dirname(dir)) {
+      try {
+        if (JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8')).workspaces) return dir;
+      } catch {
+        // no readable package.json here; keep walking
+      }
+      if (path.dirname(dir) === dir) break;
+    }
+  }
+  throw new Error('repo root not found: no ancestor package.json declares workspaces');
+}
 
 /**
  * CLI locales. The retired `packages/web` locale tree used to be probed first; it no
  * longer exists, so this is the only source.
  */
-const CLI_LOCALES_PATH = path.resolve(__dirname, '../../../cli/src/i18n/locales');
+const CLI_LOCALES_PATH = path.join(findRepoRoot(), 'packages/cli/src/i18n/locales');
 
 /**
  * Digest of every CLI locale catalog. Astro's content store caches a doc's rendered body by the
