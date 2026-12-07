@@ -500,7 +500,8 @@ def _live_target(block: str) -> str:
         import wl_survey
 
         named = wl_survey.targets_named(block)
-    except Exception:  # swallowed-failure-ok: the target is an annotation; a survey import failure leaves the kind alone.
+    # swallowed-failure-ok: the target is an annotation; a survey import failure leaves the kind alone.
+    except Exception:
         return ""
     return named[0] if len(named) == 1 else ""
 
