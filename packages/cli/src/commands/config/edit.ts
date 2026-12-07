@@ -4,7 +4,8 @@
  * Flow:
  *   1. Refuse every AI agent for the interactive editor, --apply and --reveal (no override
  *      exists); refuse --apply for a human whose stdin is not a TTY.
- *   2. Render the config as redacted JSONC (or full JSONC with --reveal + audit).
+ *   2. Render the config as redacted JSONC (or full JSONC with --reveal + audit; repo secret
+ *      values stay stubs even then).
  *   3. Spawn $EDITOR; wait for the user to close it.
  *   4. Re-parse the saved file; reject any modified `<redacted:…>` stub
  *      whose new value is still a stub (round-trip: untouched stubs map back
@@ -40,11 +41,13 @@ import {
   parseConfig,
   type RdcConfig,
   RdcConfigSchema,
+  setByPointer,
   stringifyConfig,
+  walkSensitive,
 } from '@rediacc/shared/config-schema';
 import { type Command, Option } from 'commander';
 import { t } from '../../i18n/index.js';
-import { redactClone } from '../../schema/fingerprint.js';
+import { redactClone, shortFingerprint } from '../../schema/fingerprint.js';
 import { configService } from '../../services/config/config-resources.js';
 import { isRemoteConfigFile, updateSyncedConfig } from '../../services/config/synced-write.js';
 import { auditLog } from '../../services/core/audit-log.js';
@@ -71,12 +74,29 @@ interface RenderOptions {
   reveal: boolean;
 }
 
+const REPO_SECRET_VALUE = /^\/resources\/repositories\/[^/]+\/tags\/[^/]+\/secrets\/[^/]+\/value$/;
+
+/**
+ * A copy of `config` whose repo secret values are redaction stubs and nothing else redacted: a reveal never
+ * shows a repo secret value (ruling F12', PLAN-fu-secrets.md FK1). The stub is the one `redactClone` writes,
+ * so an untouched stub reconciles back to the stored value on save.
+ */
+export function stubRepoSecretValues<T>(config: T): T {
+  let result: unknown = structuredClone(config);
+  for (const { pointer, value, meta } of walkSensitive(config)) {
+    if (!REPO_SECRET_VALUE.test(pointer) || value === null || value === undefined) continue;
+    const stub = `${meta.redactAs ?? `<redacted:${meta.kind}>`}:${shortFingerprint(value)}`;
+    result = setByPointer(result, pointer, stub);
+  }
+  return result as T;
+}
+
 /**
  * Render an RdcConfig as JSONC suitable for $EDITOR. Untouched stubs round-trip
  * back to current values via SHA-256 short-fingerprint comparison.
  */
 function renderJsonc(config: RdcConfig, options: RenderOptions): string {
-  const view = options.reveal ? config : redactClone(config);
+  const view = options.reveal ? stubRepoSecretValues(config) : redactClone(config);
   const banner = [
     `// ${t('commands.config.edit.bannerTitle', { name: configService.getCurrentName(), version: config.version })}`,
     `// ${t('commands.config.edit.bannerStrip')}`,

@@ -11,7 +11,7 @@ import { handleError, ValidationError } from '../utils/errors.js';
 import { readStdinValue } from '../utils/stdin.js';
 import { registerAuditCommands } from './config/audit.js';
 import { registerCurrentCommand } from './config/current.js';
-import { registerEditCommands } from './config/edit.js';
+import { registerEditCommands, stubRepoSecretValues } from './config/edit.js';
 import { registerFieldCommands } from './config/field.js';
 import { registerAccessCommands } from './config-access.js';
 import { registerImportMachineCommand } from './config-import-machine.js';
@@ -414,6 +414,8 @@ ${t('help.examples')}
         // Default: redact sensitive values. --reveal opts in (humans only). The redactor is schema-driven (packages/shared/src/config-schema/walker.ts).
         if (options.reveal) {
           await applyRevealGate(cfg);
+          // A reveal never shows a repo secret value (ruling F12', PLAN-fu-secrets.md FK1).
+          Object.assign(cfg as Record<string, unknown>, stubRepoSecretValues(cfg));
         } else {
           const { redactClone } = await import('../schema/fingerprint.js');
           const redacted = redactClone(cfg);
