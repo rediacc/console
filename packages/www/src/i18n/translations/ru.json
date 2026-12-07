@@ -4776,7 +4776,7 @@
         },
         "blurb": "Тестируйте безопасность непрерывно, а не раз в год",
         "bottomCta": {
-          "command": "rdc backup restore production --as production-verify -m primary --up",
+          "command": "rdc backup restore production@primary --as production-verify -m primary --up",
           "primaryCta": "Начать бесплатно",
           "description": "Начните с бесплатной редакции Community. Настройте первый непрерывный пентест за 30 секунд.",
           "title": "Закройте окно, на которое рассчитывают атакующие"
@@ -8019,7 +8019,7 @@
         },
         "blurb": "Dev-среды, точно соответствующие продакшну",
         "bottomCta": {
-          "command": "rdc backup restore dev-sarah --as dev-sarah-verify --up",
+          "command": "rdc backup restore dev-sarah@server-1 --as dev-sarah-verify -m server-1 --up",
           "description": "Начните с бесплатной редакции Community. Паритет с продакшеном включён.",
           "primaryCta": "Начать бесплатно",
           "title": "Навсегда покончите с несоответствием сред"

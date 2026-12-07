@@ -4793,7 +4793,7 @@
         },
         "blurb": "연간이 아닌 지속적으로 보안을 테스트하세요",
         "bottomCta": {
-          "command": "rdc backup restore production --as production-verify -m primary --up",
+          "command": "rdc backup restore production@primary --as production-verify -m primary --up",
           "primaryCta": "무료 시작",
           "description": "무료 Community 에디션으로 시작하세요. 30초 안에 첫 지속적 침투 테스트를 예약하세요.",
           "title": "공격자들이 노리는 기간을 없애세요"
@@ -8026,7 +8026,7 @@
         },
         "blurb": "프로덕션과 정확히 일치하는 개발 환경",
         "bottomCta": {
-          "command": "rdc backup restore dev-sarah --as dev-sarah-verify --up",
+          "command": "rdc backup restore dev-sarah@server-1 --as dev-sarah-verify -m server-1 --up",
           "description": "무료 Community 에디션으로 시작하세요. 프로덕션 패리티가 포함됩니다.",
           "primaryCta": "무료 시작",
           "title": "환경 불일치를 영구적으로 해결하세요"

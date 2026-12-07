@@ -3,7 +3,7 @@
     "algorithm": "crc32",
     "sourceLanguage": "en",
     "keyCount": 6019,
-    "sourceCommit": "0429e9189aefdc12249750c4666020b84d8012ff"
+    "sourceCommit": "dcf65480a76e0b481ebc9523147e3cfcca543eb0"
   },
   "hashes": {
     "announcement.link": "767605c6",
@@ -2701,7 +2701,7 @@
     "pages.solutionPages.continuousSecurityTesting.benefits.items.2.title": "69552250",
     "pages.solutionPages.continuousSecurityTesting.benefits.title": "75feb9cf",
     "pages.solutionPages.continuousSecurityTesting.blurb": "f93ae470",
-    "pages.solutionPages.continuousSecurityTesting.bottomCta.command": "646b16b2",
+    "pages.solutionPages.continuousSecurityTesting.bottomCta.command": "37f8f1f1",
     "pages.solutionPages.continuousSecurityTesting.bottomCta.description": "8aa38622",
     "pages.solutionPages.continuousSecurityTesting.bottomCta.primaryCta": "1da5e42d",
     "pages.solutionPages.continuousSecurityTesting.bottomCta.title": "0d6eb3f9",
@@ -4626,7 +4626,7 @@
     "pages.solutionPages.productionParity.benefits.items.2.title": "a780a399",
     "pages.solutionPages.productionParity.benefits.title": "75feb9cf",
     "pages.solutionPages.productionParity.blurb": "1fe07f19",
-    "pages.solutionPages.productionParity.bottomCta.command": "8134df6f",
+    "pages.solutionPages.productionParity.bottomCta.command": "e38fea8c",
     "pages.solutionPages.productionParity.bottomCta.description": "df39d119",
     "pages.solutionPages.productionParity.bottomCta.primaryCta": "1da5e42d",
     "pages.solutionPages.productionParity.bottomCta.title": "3b2bc95c",

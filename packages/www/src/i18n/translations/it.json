@@ -4807,7 +4807,7 @@
         },
         "blurb": "Testa la sicurezza in modo continuo, non annuale",
         "bottomCta": {
-          "command": "rdc backup restore production --as production-verify -m primary --up",
+          "command": "rdc backup restore production@primary --as production-verify -m primary --up",
           "primaryCta": "Inizia Gratis",
           "description": "Inizia con l'edizione Community gratuita. Pianifica il tuo primo penetration test continuo in 30 secondi.",
           "title": "Chiudi la finestra su cui contano gli attaccanti"
@@ -8050,7 +8050,7 @@
         },
         "blurb": "Ambienti di sviluppo identici alla produzione",
         "bottomCta": {
-          "command": "rdc backup restore dev-sarah --as dev-sarah-verify --up",
+          "command": "rdc backup restore dev-sarah@server-1 --as dev-sarah-verify -m server-1 --up",
           "description": "Inizia con l'edizione Community gratuita. Parità con la produzione inclusa.",
           "primaryCta": "Inizia Gratis",
           "title": "Elimina il disallineamento tra ambienti per sempre"

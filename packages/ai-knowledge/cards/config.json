@@ -58,7 +58,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "7ba6833259756ea3bb0accd41dae9049d973b298ad31e8d70137ff87b3b6b798"
+      "sourceHash": "5c62f22b405015f6fe2ce8f8ff7defa7fc01572c8eba607bb878faebff53282a"
     }
   },
   "config field list": {
@@ -186,7 +186,7 @@
     }
   },
   "config reconcile": {
-    "purpose": "Rebuilds runtime state from what the machines actually hold.",
+    "purpose": "Rebuilds runtime state from what the machines actually hold. Fixes stale attach and routing data.",
     "for": [
       "rebuild config state from the machines",
       "reconcile my config with reality"
@@ -202,7 +202,7 @@
     "heldOut": [
       4
     ],
-    "aiDescription": "Rebuilds runtime state from what the machines actually hold.",
+    "aiDescription": "Rebuilds runtime state from what the machines hold. Fixes stale attach and routing data.",
     "cliOnly": null,
     "sources": [
       {
@@ -213,7 +213,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "7ba6833259756ea3bb0accd41dae9049d973b298ad31e8d70137ff87b3b6b798"
+      "sourceHash": "5c62f22b405015f6fe2ce8f8ff7defa7fc01572c8eba607bb878faebff53282a"
     }
   },
   "config set": {
@@ -244,11 +244,11 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "7ba6833259756ea3bb0accd41dae9049d973b298ad31e8d70137ff87b3b6b798"
+      "sourceHash": "5c62f22b405015f6fe2ce8f8ff7defa7fc01572c8eba607bb878faebff53282a"
     }
   },
   "config show": {
-    "purpose": "Shows the details of the current config.",
+    "purpose": "Shows the details of the current config. Sensitive values are redacted.",
     "for": [
       "show my config",
       "what config am I using"
@@ -264,7 +264,7 @@
     "heldOut": [
       4
     ],
-    "aiDescription": "Shows the details of the current config.",
+    "aiDescription": "Shows the details of the current config. Sensitive values are redacted.",
     "cliOnly": null,
     "sources": [
       {
@@ -275,7 +275,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "7ba6833259756ea3bb0accd41dae9049d973b298ad31e8d70137ff87b3b6b798"
+      "sourceHash": "5c62f22b405015f6fe2ce8f8ff7defa7fc01572c8eba607bb878faebff53282a"
     }
   }
 }

@@ -4794,7 +4794,7 @@
         },
         "blurb": "Testa turvalisust pidevalt, mitte aastase intervalliga",
         "bottomCta": {
-          "command": "rdc backup restore production --as production-verify -m primary --up",
+          "command": "rdc backup restore production@primary --as production-verify -m primary --up",
           "primaryCta": "Alusta tasuta",
           "description": "Alustage tasuta Community väljaandega. Planeerige esimene pidev pentest 30 sekundiga.",
           "title": "Sulgege aken, millele ründajad loodavad"
@@ -8037,7 +8037,7 @@
         },
         "blurb": "Arenduskeskkonnad, mis vastavad tootmisele täpselt",
         "bottomCta": {
-          "command": "rdc backup restore dev-sarah --as dev-sarah-verify --up",
+          "command": "rdc backup restore dev-sarah@server-1 --as dev-sarah-verify -m server-1 --up",
           "description": "Alusta tasuta Community versiooniga. Tootmispariteetsus on kaasas.",
           "primaryCta": "Alusta tasuta",
           "title": "Lõpeta keskkondade mittevastavus igaveseks"

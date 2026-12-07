@@ -4746,7 +4746,7 @@
         },
         "blurb": "持续测试安全性，而非每年一次",
         "bottomCta": {
-          "command": "rdc backup restore production --as production-verify -m primary --up",
+          "command": "rdc backup restore production@primary --as production-verify -m primary --up",
           "primaryCta": "免费开始",
           "description": "从免费的社区版开始。30 秒内安排你的第一次持续渗透测试。",
           "title": "关闭攻击者依赖的窗口"
@@ -7979,7 +7979,7 @@
         },
         "blurb": "与生产完全一致的开发环境",
         "bottomCta": {
-          "command": "rdc backup restore dev-sarah --as dev-sarah-verify --up",
+          "command": "rdc backup restore dev-sarah@server-1 --as dev-sarah-verify -m server-1 --up",
           "description": "从免费的社区版开始。包含生产一致性功能。",
           "primaryCta": "免费开始",
           "title": "永远终结环境不一致"

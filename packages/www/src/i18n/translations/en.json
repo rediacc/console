@@ -3792,7 +3792,7 @@
           "title": "End environment mismatch forever",
           "description": "Match production from day one. Start the 14-day free trial.",
           "primaryCta": "Start free trial",
-          "command": "rdc backup restore dev-sarah --as dev-sarah-verify --up"
+          "command": "rdc backup restore dev-sarah@server-1 --as dev-sarah-verify -m server-1 --up"
         },
         "references": {
           "items": [
@@ -7519,7 +7519,7 @@
           "title": "Close the window attackers count on",
           "description": "Set up the first daily test in 30 seconds. Start the 14-day free trial.",
           "primaryCta": "Start free trial",
-          "command": "rdc backup restore production --as production-verify -m primary --up"
+          "command": "rdc backup restore production@primary --as production-verify -m primary --up"
         },
         "references": {
           "items": [

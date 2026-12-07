@@ -496,7 +496,7 @@
     }
   },
   "repo diff": {
-    "purpose": "Shows a git style file level diff between two forked repositories.",
+    "purpose": "Shows a git style file level diff (added, modified, deleted, renamed) between two forked repositories.",
     "for": [
       "diff two repos",
       "what changed between forks"
@@ -512,7 +512,7 @@
     "heldOut": [
       4
     ],
-    "aiDescription": "Shows a git style file level diff between two forked repositories.",
+    "aiDescription": "Shows a git style file level diff (added, modified, deleted, renamed) between two forked repositories.",
     "cliOnly": null,
     "sources": [
       {
@@ -523,7 +523,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "438d311848811139b45f76513fe67960a6fc234b95168cab65ee92256891d53f"
+      "sourceHash": "4f3c69b1c6747d032886865c68e3909563a2bfa0b3e3047362b5629ed41679d4"
     }
   },
   "repo down": {
@@ -1519,23 +1519,23 @@
     }
   },
   "repo secret get": {
-    "purpose": "Shows the digest of a secret. The value is never returned.",
+    "purpose": "Shows the key and mode of a secret. The value is never returned, and the digest is shown to a person only.",
     "for": [
       "check a secret",
-      "get a secret digest"
+      "is a secret set"
     ],
     "notFor": [],
     "questions": [
       "check a secret",
-      "get a secret digest",
-      "is the secret set",
-      "show the secret hash",
+      "is a secret set",
+      "which mode is the secret in",
+      "show the secret mode",
       "verify a repo secret exists"
     ],
     "heldOut": [
       4
     ],
-    "aiDescription": "Shows the digest of a secret. The value is never returned.",
+    "aiDescription": "Shows the key and mode of a secret. The value is never returned, and the digest is shown to a person only.",
     "cliOnly": null,
     "sources": [
       {
@@ -1546,7 +1546,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "209379a399405c9d219d43d9ac967cda60b4820d4518e1fdf156a83450db8455"
+      "sourceHash": "90293dcaa62e22bec68ebf7987da494c9c267edde6338bcad64c8e291d79f27f"
     }
   },
   "repo secret list": {
@@ -1577,7 +1577,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "209379a399405c9d219d43d9ac967cda60b4820d4518e1fdf156a83450db8455"
+      "sourceHash": "90293dcaa62e22bec68ebf7987da494c9c267edde6338bcad64c8e291d79f27f"
     }
   },
   "repo status": {

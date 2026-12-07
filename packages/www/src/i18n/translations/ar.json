@@ -4772,7 +4772,7 @@
         },
         "blurb": "اختبر الأمان باستمرار، وليس سنويًا",
         "bottomCta": {
-          "command": "rdc backup restore production --as production-verify -m primary --up",
+          "command": "rdc backup restore production@primary --as production-verify -m primary --up",
           "primaryCta": "ابدأ مجاناً",
           "description": "ابدأ مع الإصدار المجاني Community. جدوِل أول اختبار اختراق مستمر في 30 ثانية.",
           "title": "أغلق النافذة التي يعتمد عليها المهاجمون"
@@ -8009,7 +8009,7 @@
         },
         "blurb": "بيئات تطوير تطابق الإنتاج تمامًا",
         "bottomCta": {
-          "command": "rdc backup restore dev-sarah --as dev-sarah-verify --up",
+          "command": "rdc backup restore dev-sarah@server-1 --as dev-sarah-verify -m server-1 --up",
           "description": "ابدأ مع الإصدار المجاني Community. تطابق الإنتاج مُضمّن.",
           "primaryCta": "ابدأ مجاناً",
           "title": "أنهِ عدم تطابق البيئات للأبد"

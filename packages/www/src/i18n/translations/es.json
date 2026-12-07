@@ -4789,7 +4789,7 @@
         },
         "blurb": "Pruebe la seguridad continuamente, no anualmente",
         "bottomCta": {
-          "command": "rdc backup restore production --as production-verify -m primary --up",
+          "command": "rdc backup restore production@primary --as production-verify -m primary --up",
           "primaryCta": "Empieza gratis",
           "description": "Comienza con la edición Community gratuita. Programa tu primer pentesting continuo en 30 segundos.",
           "title": "Cierra la ventana con la que cuentan los atacantes"
@@ -8032,7 +8032,7 @@
         },
         "blurb": "Entornos de desarrollo que coinciden exactamente con producción",
         "bottomCta": {
-          "command": "rdc backup restore dev-sarah --as dev-sarah-verify --up",
+          "command": "rdc backup restore dev-sarah@server-1 --as dev-sarah-verify -m server-1 --up",
           "description": "Comienza con la edición Community gratuita. Paridad con producción incluida.",
           "primaryCta": "Empieza gratis",
           "title": "Elimina la disparidad de entornos para siempre"

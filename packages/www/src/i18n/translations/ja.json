@@ -4779,7 +4779,7 @@
         },
         "blurb": "年次ではなく継続的にセキュリティをテスト",
         "bottomCta": {
-          "command": "rdc backup restore production --as production-verify -m primary --up",
+          "command": "rdc backup restore production@primary --as production-verify -m primary --up",
           "primaryCta": "無料で始める",
           "description": "無料のCommunityエディションから始めましょう。30秒で最初の継続的ペンテストをスケジュールできます。",
           "title": "攻撃者が頼りにするウィンドウを閉じる"
@@ -8012,7 +8012,7 @@
         },
         "blurb": "本番環境と完全に一致する開発環境",
         "bottomCta": {
-          "command": "rdc backup restore dev-sarah --as dev-sarah-verify --up",
+          "command": "rdc backup restore dev-sarah@server-1 --as dev-sarah-verify -m server-1 --up",
           "description": "無料のCommunityエディションから始めましょう。本番パリティ機能付き。",
           "primaryCta": "無料で始める",
           "title": "環境の不一致を永久に解消"

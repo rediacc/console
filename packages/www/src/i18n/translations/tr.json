@@ -4773,7 +4773,7 @@
         },
         "blurb": "Güvenliği yılda bir değil, sürekli test edin",
         "bottomCta": {
-          "command": "rdc backup restore production --as production-verify -m primary --up",
+          "command": "rdc backup restore production@primary --as production-verify -m primary --up",
           "primaryCta": "Ücretsiz Başlayın",
           "description": "Ücretsiz Community sürümüyle başlayın. İlk sürekli sızma testinizi 30 saniyede zamanlayın.",
           "title": "Saldırganların güvendiği pencereyi kapatın"
@@ -8016,7 +8016,7 @@
         },
         "blurb": "Üretimle birebir eşleşen geliştirme ortamları",
         "bottomCta": {
-          "command": "rdc backup restore dev-sarah --as dev-sarah-verify --up",
+          "command": "rdc backup restore dev-sarah@server-1 --as dev-sarah-verify -m server-1 --up",
           "description": "Ücretsiz Community sürümüyle başlayın. Üretim eşliği dahil.",
           "primaryCta": "Ücretsiz Başlayın",
           "title": "Ortam uyumsuzluğuna sonsuza dek son verin"
