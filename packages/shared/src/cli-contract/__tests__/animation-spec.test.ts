@@ -68,6 +68,15 @@ describe('overlay schema', () => {
     expect(AnimationOverlaySchema.safeParse(forkOverlay()).success).toBe(true);
   });
 
+  it('accepts status implemented, which a family track sets once its component draws the command', () => {
+    expect(
+      AnimationOverlaySchema.safeParse({ ...forkOverlay(), status: 'implemented' }).success
+    ).toBe(true);
+    expect(AnimationOverlaySchema.safeParse({ ...forkOverlay(), status: 'done' }).success).toBe(
+      false
+    );
+  });
+
   it('refuses an overlay that sets `destructive`, which the contract owns', () => {
     const result = AnimationOverlaySchema.safeParse({
       ...forkOverlay(),

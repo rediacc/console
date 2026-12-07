@@ -115,7 +115,7 @@ const OverlayObjectSchema = z.strictObject({
   /** The contract `pathKey`, e.g. `repo fork`. */
   command: z.string().min(1),
   family: z.enum(ANIMATION_FAMILIES),
-  status: z.enum(['verified', 'gap']),
+  status: z.enum(['verified', 'implemented', 'gap']),
   preview: z.enum(['none', 'destructive', 'cross-machine']).optional(),
   cancel: z.enum(['none', 'backend-abort']).optional(),
   retry: z.enum(['whole-command', 'resume', 'none']).optional(),
