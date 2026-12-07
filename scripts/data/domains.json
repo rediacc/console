@@ -196,12 +196,13 @@
     },
     {
       "id": "gates",
-      "paths": ["scripts/gates/check-*.ts", "scripts/gates/lib/*.ts"],
+      "paths": ["scripts/gates/check-*.ts", "scripts/gates/lib/*.ts", "scripts/gates/__tests__/*.test.ts"],
       "home": "scripts/gates",
       "stays": true,
       "why": "The TypeScript gate bodies (scripts/gates/check-*.ts) and the helper modules they share (scripts/gates/lib/*.ts). THE P2 MOVE IS DONE: they left scripts/ for scripts/gates/ on 2026-09-09, so this is now a STAYS declaration, and the references that break if they move again are the ones the move had to rewrite: the npm script commands in package.json, the leaves entries in scripts/ci-runner/manifest.ts and the generated scripts/ci-runner/gates.lock.json, the knip root entry glob, and 219 further files across .ci/, .claude/, scripts/ and packages/.",
       "notes": [
         "scripts/gate-bind.ts's inScope test accepts any path under `scripts`, so scripts/gates/ stays visible to the binder.",
+        "scripts/gates/__tests__/*.test.ts holds the controls for one gate body each (check-builder-env-contract.test.ts copies scripts/gates/check-builder-env-contract.ts and scripts/gates/lib/gate-problems.ts into a temp tree), and each derives the repository root from its own location with three `..` segments, so it moves with the gate it tests or not at all.",
         "Every moved file sits one directory deeper, so its own root derivation gained one `..`; 259 lines across the 125 files were rewritten for that and for the relative import specifiers."
       ]
     },
