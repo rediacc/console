@@ -477,6 +477,16 @@ GIT_SHAPES = {
             "seen = set()\nseen.add(my_worktree_helper)\n"
         ),
     ),
+    # #b1bc0636: a bare `worktree` property or variable beside a git call and an `add` is not a git invocation either; no `git` precedes it in the same statement.
+    "worktree_property.ts": (
+        "npx tsx",
+        (
+            'import { execFileSync } from "child_process";\n'
+            "const snap = { worktree: 1, worktreeSnapshot: 2 };\n"
+            'execFileSync("git", ["add", "-A"]);\n'
+            "const seen = new Set<number>(); seen.add(snap.worktree);\n"
+        ),
+    ),
     # #b1bc0636: a camelCase identifier holding the word (worktreeSnapshot, getWorktreePath) beside a git call and an `add` is not the verb's subcommand.
     "camel_identifier.ts": (
         "npx tsx",
