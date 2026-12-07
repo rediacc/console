@@ -477,6 +477,18 @@ GIT_SHAPES = {
             "seen = set()\nseen.add(my_worktree_helper)\n"
         ),
     ),
+    # #b1bc0636: a camelCase identifier holding the word (worktreeSnapshot, getWorktreePath) beside a git call and an `add` is not the verb's subcommand.
+    "camel_identifier.ts": (
+        "npx tsx",
+        (
+            'import { execFileSync } from "child_process";\n'
+            'const git = (...a: string[]) => execFileSync("git", a);\n'
+            'function worktreeSnapshot() { return git("status"); }\n'
+            "function getWorktreePath() { return worktreeSnapshot(); }\n"
+            'git("add", "-A");\n'
+            "const seen = new Set<string>(); seen.add(String(getWorktreePath()));\n"
+        ),
+    ),
 }
 GIT_SHAPES_REFUSED = {
     "generic_alias.ts": (
@@ -491,6 +503,14 @@ GIT_SHAPES_REFUSED = {
     "bare_worktree_add.py": (
         "python3",
         'import subprocess\nsubprocess.run(["git", "worktree", "add", "/p"])\n',
+    ),
+    "git_worktree_add.ts": (
+        "npx tsx",
+        'import { execFileSync } from "child_process";\nexecFileSync("git", ["worktree", "add", "/p"]);\nconst worktreeSnapshot = 1;\n',
+    ),
+    "git_C_worktree_add.ts": (
+        "npx tsx",
+        'import { execFileSync } from "child_process";\nexecFileSync("git", ["-C", ".", "worktree", "add", "x"]);\nconst worktreeSnapshot = 1;\n',
     ),
     "env_alias.sh": (
         "bash",
