@@ -6,11 +6,6 @@ export const ENGLISH_ONLY = [
     path: 'cli/',
     reason: 'generated from the CLI --help output, which cannot be translated line by line',
   },
-  {
-    collection: 'blog',
-    path: 'fork-a-running-kubernetes-cluster.md',
-    reason: 'the 12 locale copies are written by SF12 of PLAN-sma-foundation, which deletes this entry in the same commit',
-  },
 ];
 
 export function englishOnlyPaths(collection) {
