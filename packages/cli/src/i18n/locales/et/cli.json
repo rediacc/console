@@ -1895,6 +1895,8 @@
             "description": "Loetle hoidlad, millel on autostart lubatud",
             "empty": "Hoidlal \"{{machine}}\" pole autostart-lubatud repositooriume",
             "failed": "Autostarti hoidlate loetlemine ebaõnnestus",
+            "stateNeedsSecrets": "vajab saladusi",
+            "needsSecretsHint": "Hoidlad märkega \"vajab saladusi\" jäävad pärast taaskäivitust seisma, sest nende viimane käivitus kasutas hallatavaid saladusi. Käivita need kliendist.",
             "service": "Autostart-teenus: installitud={{installed}}, lubatud={{enabled}}",
             "starting": "Autostarti hoidlate loetlemine masinal \"{{machine}}\"..."
           }

@@ -1895,6 +1895,8 @@
             "description": "Listar os repositórios com arranque automático activado",
             "empty": "Nenhum repositório com arranque automático ativado em \"{{machine}}\"",
             "failed": "Falha ao listar os repositórios com arranque automático",
+            "stateNeedsSecrets": "requer segredos",
+            "needsSecretsHint": "Os repositórios marcados como \"requer segredos\" continuam parados após um arranque, porque o último arranque usou segredos geridos. Inicie-os a partir de um cliente.",
             "service": "Serviço de arranque automático: instalado={{installed}}, ativado={{enabled}}",
             "starting": "A listar repositórios com arranque automático em \"{{machine}}\"..."
           }

@@ -1895,6 +1895,8 @@
             "description": "자동 시작이 활성화된 저장소를 나열합니다",
             "empty": "\"{{machine}}\"에 자동 시작이 활성화된 저장소가 없습니다",
             "failed": "자동 시작 저장소 목록 조회 실패",
+            "stateNeedsSecrets": "시크릿 필요",
+            "needsSecretsHint": "\"시크릿 필요\"로 표시된 리포지토리는 마지막 시작에서 관리형 시크릿을 사용했기 때문에 부팅 후에도 중지된 상태로 남습니다. 클라이언트에서 시작하세요.",
             "service": "자동 시작 서비스: installed={{installed}}, enabled={{enabled}}",
             "starting": "\"{{machine}}\"에서 자동 시작 저장소를 나열하는 중..."
           }

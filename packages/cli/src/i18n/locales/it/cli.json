@@ -1895,6 +1895,8 @@
             "description": "Elenca i repository con avvio automatico abilitato",
             "empty": "Nessun repository con avvio automatico su \"{{machine}}\"",
             "failed": "Impossibile elencare i repository con avvio automatico",
+            "stateNeedsSecrets": "richiede segreti",
+            "needsSecretsHint": "I repository contrassegnati come \"richiede segreti\" restano spenti dopo un riavvio perché il loro ultimo avvio usava segreti gestiti. Avviali da un client.",
             "service": "Servizio di avvio automatico: installed={{installed}}, enabled={{enabled}}",
             "starting": "Elenco dei repository con avvio automatico su \"{{machine}}\"..."
           }

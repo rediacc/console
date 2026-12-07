@@ -1895,6 +1895,8 @@
             "description": "Lister les dépôts avec le démarrage automatique activé",
             "empty": "Aucun dépôt avec démarrage automatique sur « {{machine}} »",
             "failed": "Échec de la récupération de la liste de démarrage automatique",
+            "stateNeedsSecrets": "secrets requis",
+            "needsSecretsHint": "Les dépôts marqués \"secrets requis\" restent arrêtés après un redémarrage, car leur dernier démarrage utilisait des secrets gérés. Lancez-les depuis un client.",
             "service": "Service de démarrage automatique : installé={{installed}}, activé={{enabled}}",
             "starting": "Listage des dépôts avec démarrage automatique sur \"{{machine}}\"..."
           }

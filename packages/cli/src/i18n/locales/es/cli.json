@@ -1895,6 +1895,8 @@
             "description": "Listar repositorios con inicio automático habilitado",
             "empty": "No hay repositorios con inicio automático en \"{{machine}}\"",
             "failed": "Fallo al listar repositorios con inicio automático",
+            "stateNeedsSecrets": "requiere secretos",
+            "needsSecretsHint": "Los repositorios marcados como \"requiere secretos\" siguen apagados tras un reinicio porque su último arranque usó secretos gestionados. Inícialos desde un cliente.",
             "service": "Servicio de inicio automático: instalado={{installed}}, habilitado={{enabled}}",
             "starting": "Listando repositorios con inicio automático en \"{{machine}}\"..."
           }

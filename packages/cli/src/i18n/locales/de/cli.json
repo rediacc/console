@@ -1895,6 +1895,8 @@
             "description": "Repositories mit aktiviertem Autostart auflisten",
             "empty": "Keine Repositories mit aktiviertem Autostart auf \"{{machine}}\"",
             "failed": "Abrufen der Autostart-Liste fehlgeschlagen",
+            "stateNeedsSecrets": "braucht Secrets",
+            "needsSecretsHint": "Mit \"braucht Secrets\" markierte Repositories bleiben nach einem Neustart aus, weil ihr letzter Start verwaltete Secrets nutzte. Starte sie von einem Client aus.",
             "service": "Autostart-Dienst: installiert={{installed}}, aktiviert={{enabled}}",
             "starting": "Autostart-Repositories auf \"{{machine}}\" werden aufgelistet..."
           }

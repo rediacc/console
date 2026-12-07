@@ -1895,6 +1895,8 @@
             "description": "Otomatik başlatma etkin olan depoları listele",
             "empty": "\"{{machine}}\" üzerinde otomatik başlatma etkin depo yok",
             "failed": "Otomatik başlatma depolarını listeleme başarısız",
+            "stateNeedsSecrets": "gizli anahtar gerekli",
+            "needsSecretsHint": "\"Gizli anahtar gerekli\" olarak işaretlenen depolar, son başlatmalarında yönetilen gizli anahtarlar kullanıldığı için yeniden başlatmadan sonra kapalı kalır. Bunları bir istemciden başlatın.",
             "service": "Otomatik başlatma servisi: kurulu={{installed}}, etkin={{enabled}}",
             "starting": "\"{{machine}}\" üzerindeki otomatik başlatma depoları listeleniyor..."
           }

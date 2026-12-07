@@ -2,7 +2,7 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 3655,
+    "keyCount": 3657,
     "sourceCommit": "c8fa5cbacc76ceca6ef2c7a77afd0062d2dfbc42"
   },
   "hashes": {
@@ -1701,8 +1701,10 @@
     "commands.repo.admin.autostart.list.descriptionShort": "15dea103",
     "commands.repo.admin.autostart.list.empty": "03f954f2",
     "commands.repo.admin.autostart.list.failed": "eb75ee10",
+    "commands.repo.admin.autostart.list.needsSecretsHint": "8bbc7c4b",
     "commands.repo.admin.autostart.list.service": "72f1264b",
     "commands.repo.admin.autostart.list.starting": "5492e1b1",
+    "commands.repo.admin.autostart.list.stateNeedsSecrets": "d4192c28",
     "commands.repo.admin.description": "923832c1",
     "commands.repo.admin.fsck.clean": "9c53d6c8",
     "commands.repo.admin.fsck.danglingHeader": "41aef4e0",

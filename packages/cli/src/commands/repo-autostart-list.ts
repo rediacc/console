@@ -16,8 +16,11 @@ import { settleRepoJob } from './repo-job-outcome.js';
 interface AutostartListPayload {
   service_installed?: boolean;
   service_enabled?: boolean;
-  repositories?: { name: string; enabled: boolean; on_disk: boolean }[] | null;
+  repositories?: { name: string; enabled: boolean; on_disk: boolean; state?: string }[] | null;
 }
+
+/** The coded state renet reports for a repo whose last start used managed secrets (left down for a client start). */
+const NEEDS_SECRETS = 'needs-secrets';
 
 export interface AutostartListOptions {
   machine: string;
@@ -71,6 +74,7 @@ bindStepHandler('renderAutostartList', async ({ output, params }) => {
     guid: r.name,
     enabled: r.enabled ? 'yes' : 'no',
     onDisk: r.on_disk ? 'yes' : 'no',
+    state: r.state === NEEDS_SECRETS ? t('commands.repo.admin.autostart.list.stateNeedsSecrets') : '-',
   }));
 
   if (rows.length === 0) {
@@ -79,6 +83,9 @@ bindStepHandler('renderAutostartList', async ({ output, params }) => {
     );
   } else {
     outputService.print(rows, 'table');
+  }
+  if (rows.some((r) => r.state !== '-')) {
+    outputService.info(t('commands.repo.admin.autostart.list.needsSecretsHint'));
   }
   outputService.info(
     t('commands.repo.admin.autostart.list.service', {
