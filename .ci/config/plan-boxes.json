@@ -5303,8 +5303,8 @@
       "owner": "5646b51c",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 23,
-      "done": 0,
+      "open": 22,
+      "done": 1,
       "open_sigs": [
         "04d3b353",
         "05425b88",
@@ -5314,7 +5314,6 @@
         "2f30fdc9",
         "35e54420",
         "3dca03e0",
-        "3ef37b4d",
         "519fb517",
         "591e5eff",
         "6973dac9",
@@ -5330,7 +5329,9 @@
         "d86a513f",
         "f50441d2"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "3ef37b4d"
+      ]
     },
     "agent/plans/PLAN-sma-chat-loop.md": {
       "status": "approved",
@@ -5401,8 +5402,8 @@
       "owner": "5646b51c",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 19,
-      "done": 0,
+      "open": 18,
+      "done": 1,
       "open_sigs": [
         "0699d126",
         "200c078c",
@@ -5413,7 +5414,6 @@
         "5e4a6bec",
         "6f5cd4e3",
         "71c3bda0",
-        "8375d059",
         "87f60d50",
         "8b5fd124",
         "a0b7bc45",
@@ -5424,15 +5424,17 @@
         "c69b430d",
         "d14eb8b6"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "8375d059"
+      ]
     },
     "agent/plans/PLAN-sma-executor-cost.md": {
       "status": "approved",
       "owner": "5646b51c",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 24,
-      "done": 0,
+      "open": 23,
+      "done": 1,
       "open_sigs": [
         "058181b5",
         "0bd0049d",
@@ -5450,7 +5452,6 @@
         "8c6e0c5f",
         "968c1ed3",
         "a2ab4ac4",
-        "a66be436",
         "c88e072c",
         "cfaf93d7",
         "d0bbf837",
@@ -5459,7 +5460,9 @@
         "e2fe4ecd",
         "eb024400"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "a66be436"
+      ]
     },
     "agent/plans/PLAN-sma-foundation.md": {
       "status": "approved",
@@ -5513,8 +5516,8 @@
       "owner": "5646b51c",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 26,
-      "done": 0,
+      "open": 25,
+      "done": 1,
       "open_sigs": [
         "00bd8807",
         "0c4cfa55",
@@ -5540,18 +5543,19 @@
         "d14bfa04",
         "d5268404",
         "ddfe2b9c",
-        "f8b9e27c",
-        "ff9d59d0"
+        "f8b9e27c"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "ff9d59d0"
+      ]
     },
     "agent/plans/PLAN-sma-onprem-ai.md": {
       "status": "approved",
       "owner": "5646b51c",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 19,
-      "done": 0,
+      "open": 17,
+      "done": 2,
       "open_sigs": [
         "02cd6ea6",
         "1b9d2266",
@@ -5559,7 +5563,6 @@
         "2b8ecc84",
         "4b067f1a",
         "5ad09bf4",
-        "5d3869a9",
         "63d8d2c6",
         "6516a0fb",
         "6eff2051",
@@ -5567,13 +5570,15 @@
         "b012f55d",
         "c3994f92",
         "d4a4787e",
-        "db1fa85d",
         "dc6c218c",
         "dd23f3e1",
         "e5968425",
         "f40cf005"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "5d3869a9",
+        "db1fa85d"
+      ]
     },
     "agent/plans/PLAN-sma-secrets.md": {
       "status": "approved",
@@ -5602,8 +5607,8 @@
       "owner": "5646b51c",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 10,
-      "done": 0,
+      "open": 9,
+      "done": 1,
       "open_sigs": [
         "02921dde",
         "1a0f4f6a",
@@ -5612,11 +5617,12 @@
         "6ec6e310",
         "84f5abfb",
         "8809e693",
-        "994005d1",
         "ae4041ec",
         "c68bef69"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "994005d1"
+      ]
     },
     "agent/plans/PLAN-ssr-nav-locale.md": {
       "status": "compacted",
