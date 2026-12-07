@@ -518,10 +518,13 @@ def test_the_merge_guard_pins_the_walk_to_the_pr_head_oid():
 def test_the_guard_end_to_end_refuses_a_head_oid_the_clone_lacks(tmp_path):
     """The `gh pr view` the guard already makes carries headRefOid; a clean branch whose walked tip lacks it is refused as stale-tip."""
     repo = _world(tmp_path, "resolved")
+    # The PR head must exist in the clone (the VM receipt step fails closed on an absent head before the review step runs, ruling #c5ade565), yet sit off the walked tip: a sibling of the branch commit on main's tree, which touches no VM path.
+    base = _git(repo, "rev-parse", "origin/main")
+    side = _git(repo, "commit-tree", "%s^{tree}" % base, "-p", base, "-m", "side")
     stub_bin = tmp_path / "bin"
     stub_bin.mkdir()
     gh = stub_bin / "gh"
-    gh.write_text(GH_STUB.replace("@HEAD@", "0" * 40), encoding="utf-8")
+    gh.write_text(GH_STUB.replace("@HEAD@", side), encoding="utf-8")
     gh.chmod(0o755)
     payload = json.dumps(
         {
