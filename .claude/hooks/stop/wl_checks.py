@@ -6596,18 +6596,19 @@ def _stop_landed_work(ns):
             state_doc.get("boxowed"), wl_boxaudit.uninvestigated_cached(root, me8)
         )
         state_doc["boxowed"] = _bo_memo
-        _bo_runs = wl_boxaudit.live_judge_runs(me8) if _bo_rows else []
-        if _bo_rows and _bo_runs:
+        _bo_fresh, _bo_stale = wl_boxaudit.live_judge_runs(me8, root) if _bo_rows else ([], [])
+        _bo_rows, _bo_adv, _bo_note = wl_boxaudit.owed_split(_bo_rows, _bo_fresh, _bo_stale)
+        if _bo_adv:
             outq_add(
                 ns["worklist"],
                 ns["session_id"],
                 state_doc,
                 "plan-box-owed",
-                wl_boxaudit.standdown_note(_bo_rows, _bo_runs),
+                _bo_adv,
                 1,
                 refresh_min=10,
             )
-        elif _bo_rows:
+        if _bo_rows:
             vadd(
                 "plan-box-owed",
                 False,
@@ -6619,7 +6620,8 @@ def _stop_landed_work(ns):
                         "  %s\n    %s" % (line, cmd) for _k, line, cmd in _bo_rows[:8]
                     ),
                     "me": me8,
-                },
+                }
+                + ("\n" + _bo_note if _bo_note else ""),
                 subject=sorted(k for k, _l, _c in _bo_rows),
             )
     except Exception as exc:

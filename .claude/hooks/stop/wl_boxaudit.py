@@ -1029,39 +1029,96 @@ def stop_check(memo, current, threshold=OWED_STOPS):
     return new, blocking
 
 
-def live_judge_runs(me, proc="/proc"):
-    """[(pid, command line)] of every `worklist.py --box-judge <me> ... --write` process alive now, read from the process table. A run over the owed boxes is the tick being written, so the owed check stands down for it (a run took over 5 minutes on 2026-12-07 and the check blocked four stops meanwhile). This hook's own process and any run of another session are not counted; no run found is the empty list and the check blocks as before."""
+JUDGE_RUN_MAX_MIN = 60
+
+
+def _proc_start_epoch(proc, pid):
+    """Start time of `pid` in epoch seconds from <proc>/<pid>/stat (field 22, clock ticks since boot) and <proc>/stat's btime; None when either is unreadable."""
+    try:
+        with open(os.path.join(proc, str(pid), "stat"), encoding="utf-8") as fh:
+            ticks = int(fh.read().rsplit(")", 1)[1].split()[19])
+        with open(os.path.join(proc, "stat"), encoding="utf-8") as fh:
+            btime = next(int(ln.split()[1]) for ln in fh if ln.startswith("btime "))
+        return btime + ticks / os.sysconf("SC_CLK_TCK")
+    except (OSError, ValueError, IndexError, StopIteration):
+        return None
+
+
+def _under(path, root):
+    try:
+        pathlib.Path(path).resolve().relative_to(pathlib.Path(root).resolve())
+        return True
+    except (ValueError, OSError):
+        return False
+
+
+def _judge_cover(argv, i):
+    """None when the run judges every landed box (`--landed`), else the set of `<PLAN-file>.md#<sig>` keys its argv names (a `--lease` run names none: its boxes are unknown here)."""
+    rest = argv[i + 2 :]
+    if "--landed" in rest:
+        return None
+    pos = [a for a in rest if not a.startswith("--")]
+    if len(pos) >= 2 and "--lease" not in rest:
+        return {"%s#%s" % (pos[0].rsplit("/", 1)[-1], pos[1])}
+    return set()
+
+
+def live_judge_runs(me, root, proc="/proc", max_age_min=JUDGE_RUN_MAX_MIN, now=None):
+    """`(fresh, stale)`: lists of `(pid, command line, covers, age minutes)` for every `worklist.py --box-judge <me> ... --write` process alive now. A run counts only when its script and its cwd both resolve under `root` (this checkout), and it is fresh when younger than `max_age_min`; an older one is returned as stale so the block can name it. `covers` is `_judge_cover`'s answer. This hook's own pid and other sessions' runs are not counted."""
+    import time
+
     me8 = (me or "")[:8]
-    out = []
+    now = time.time() if now is None else now
+    fresh, stale = [], []
     try:
         entries = os.listdir(proc)
     except OSError:
-        return out
-    for name in entries:
+        return fresh, stale
+    for name in sorted(entries):
         if not name.isdigit() or int(name) == os.getpid():
             continue
         try:
             with open(os.path.join(proc, name, "cmdline"), "rb") as fh:
                 argv = [a.decode("utf-8", "replace") for a in fh.read().split(b"\0") if a]
+            cwd = os.readlink(os.path.join(proc, name, "cwd"))
         except OSError:
             continue
         if "--box-judge" not in argv or "--write" not in argv:
             continue
-        if not any(os.path.basename(a) == "worklist.py" for a in argv):
-            continue
+        scripts = [a for a in argv if os.path.basename(a) == "worklist.py"]
         i = argv.index("--box-judge")
-        if argv[i + 1 : i + 2] and argv[i + 1][:8] == me8:
-            out.append((int(name), " ".join(argv)[:160]))
-    return sorted(out)
+        if not scripts or argv[i + 1 : i + 2] == [] or argv[i + 1][:8] != me8:
+            continue
+        script = scripts[0] if os.path.isabs(scripts[0]) else os.path.join(cwd, scripts[0])
+        if not (_under(script, root) and _under(cwd, root)):
+            continue
+        started = _proc_start_epoch(proc, int(name))
+        age = (now - started) / 60 if started is not None else float("inf")
+        row = (int(name), " ".join(argv)[:160], _judge_cover(argv, i), age)
+        (fresh if age < max_age_min else stale).append(row)
+    return fresh, stale
 
 
-def standdown_note(rows, runs):
-    """The advisory line that replaces the block while a judge run of this session is alive."""
-    return (
-        "plan-box-owed stood down: %d landed box(es) await a tick and a --box-judge run of this "
-        "session is alive (%s); the check blocks again if that run ends without a verdict."
-        % (len(rows), ", ".join("pid %d: %s" % r for r in runs[:3]))
-    )
+def owed_split(rows, fresh, stale, max_age_min=JUDGE_RUN_MAX_MIN):
+    """`(blocking rows, advisory or None, stale note or "")` for the owed `rows` (`stop_check`'s blocking rows). A row a fresh run covers (its argv names the box, or `--landed`) is stood down in the advisory; every other row keeps blocking, and a stale run is named in the note so the block says why it returned."""
+    covered, blocking = [], []
+    for row in rows:
+        ok = any(c is None or row[0] in c for _p, _c, c, _a in fresh)
+        (covered if ok else blocking).append(row)
+    advisory = None
+    if covered:
+        advisory = (
+            "plan-box-owed stood down: %d landed box(es) await a tick and a --box-judge run of this "
+            "session is alive (%s); the check blocks again if that run ends without a verdict."
+            % (len(covered), ", ".join("pid %d: %s" % (r[0], r[1]) for r in fresh[:3]))
+        )
+    note = ""
+    if blocking and stale:
+        note = "A --box-judge run older than %d minutes does not stand the check down (%s)." % (
+            max_age_min,
+            ", ".join("pid %d, %d min old" % (r[0], r[3]) for r in stale[:3]),
+        )
+    return blocking, advisory, note
 
 
 def inputs_stamp(root):

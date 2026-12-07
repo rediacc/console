@@ -673,38 +673,143 @@ def test_stopcheck_a_landed_box_nothing_has_read_blocks_on_the_second_stop_and_t
     assert key not in memo
 
 
-def _fake_proc(tmp_path, pid, argv):
+PROJECT = pathlib.Path("/home/developer/console")
+
+
+def _fake_proc(tmp_path, pid, argv, cwd=None, age_min=1, root=PROJECT):
+    """One /proc entry: cmdline, a cwd symlink, and a stat whose start time is `age_min` minutes before the fake now (clock 1000000 s, btime 0, 100 ticks/s)."""
     d = tmp_path / str(pid)
     d.mkdir()
     (d / "cmdline").write_bytes(b"\0".join(a.encode() for a in argv) + b"\0")
+    (d / "cwd").symlink_to(str(cwd if cwd is not None else root))
+    start = 1000000 - age_min * 60
+    fields = ["S"] + ["0"] * 18 + [str(int(start * 100))] + ["0"] * 5
+    (d / "stat").write_text("%d (python3) %s\n" % (pid, " ".join(fields)), encoding="utf-8")
+    (tmp_path / "stat").write_text("cpu 0\nbtime 0\n", encoding="utf-8")
 
 
-def test_live_judge_run_of_this_session_is_found_and_named(tmp_path):
+def _runs(tmp_path, root=PROJECT):
+    return BA.live_judge_runs(ME, root, proc=str(tmp_path), now=1000000)
+
+
+SCRIPT = str(PROJECT / ".claude/hooks/stop/worklist.py")
+ROWS = [
+    ("PLAN-a.md#aaaaaaaa", "line a", "cmd a"),
+    ("PLAN-b.md#bbbbbbbb", "line b", "cmd b"),
+]
+
+
+def test_live_judge_run_of_this_session_is_found_and_covers_landed(tmp_path):
+    _fake_proc(tmp_path, 4242, ["python3", SCRIPT, "--box-judge", ME, "--landed", "--write"])
+    fresh, stale = _runs(tmp_path)
+    assert [r[0] for r in fresh] == [4242]
+    assert stale == []
+    blocking, advisory, note = BA.owed_split(ROWS, fresh, stale)
+    assert blocking == []
+    assert "pid 4242" in advisory
+    assert note == ""
+
+
+def test_a_run_naming_one_box_covers_only_that_box(tmp_path):
     _fake_proc(
         tmp_path,
-        4242,
-        ["python3", "/x/.claude/hooks/stop/worklist.py", "--box-judge", ME, "--landed", "--write"],
+        7,
+        ["python3", SCRIPT, "--box-judge", ME, "/x/agent/plans/PLAN-a.md", "aaaaaaaa", "--write"],
     )
-    runs = BA.live_judge_runs(ME, proc=str(tmp_path))
-    assert [p for p, _c in runs] == [4242]
-    note = BA.standdown_note([("k", "l", "c")], runs)
-    assert "pid 4242" in note
-    assert "stood down" in note
+    fresh, stale = _runs(tmp_path)
+    blocking, advisory, _note = BA.owed_split(ROWS, fresh, stale)
+    assert [r[0] for r in blocking] == ["PLAN-b.md#bbbbbbbb"]
+    assert "1 landed box" in advisory
 
 
-def test_control_no_judge_run_or_a_dry_or_foreign_run_does_not_stand_the_check_down(tmp_path):
-    assert BA.live_judge_runs(ME, proc=str(tmp_path)) == []
-    _fake_proc(tmp_path, 1, ["python3", "worklist.py", "--box-judge", ME, "--landed"])
-    _fake_proc(tmp_path, 2, ["python3", "worklist.py", "--box-judge", "cafe1234", "--write"])
+def test_control_no_dry_foreign_or_wrong_script_run_stands_the_check_down(tmp_path):
+    assert _runs(tmp_path) == ([], [])
+    _fake_proc(tmp_path, 1, ["python3", SCRIPT, "--box-judge", ME, "--landed"])
+    _fake_proc(tmp_path, 2, ["python3", SCRIPT, "--box-judge", "cafe1234", "--write"])
     _fake_proc(tmp_path, 3, ["vim", "--box-judge", ME, "--write"])
-    assert BA.live_judge_runs(ME, proc=str(tmp_path)) == []
-    assert BA.live_judge_runs(ME, proc=str(tmp_path / "missing")) == []
+    assert _runs(tmp_path) == ([], [])
+    assert BA.live_judge_runs(ME, PROJECT, proc=str(tmp_path / "missing")) == ([], [])
+    blocking, advisory, _n = BA.owed_split(ROWS, [], [])
+    assert blocking == ROWS
+    assert advisory is None
 
 
-def test_wl_checks_routes_a_live_run_to_an_advisory_not_the_block():
-    src = (pathlib.Path(BA.__file__).parent / "wl_checks.py").read_text(encoding="utf-8")
-    assert "wl_boxaudit.live_judge_runs(me8)" in src
-    assert "standdown_note" in src
+def test_a_run_in_another_checkout_is_foreign(tmp_path):
+    other = tmp_path / "elsewhere"
+    other.mkdir()
+    _fake_proc(
+        tmp_path,
+        5,
+        ["python3", str(other / "worklist.py"), "--box-judge", ME, "--landed", "--write"],
+        cwd=other,
+    )
+    _fake_proc(
+        tmp_path, 6, ["python3", SCRIPT, "--box-judge", ME, "--landed", "--write"], cwd=other
+    )
+    assert _runs(tmp_path) == ([], [])
+
+
+def test_a_stale_run_does_not_stand_down_and_the_block_names_it(tmp_path):
+    _fake_proc(
+        tmp_path, 9, ["python3", SCRIPT, "--box-judge", ME, "--landed", "--write"], age_min=61
+    )
+    fresh, stale = _runs(tmp_path)
+    assert fresh == []
+    assert [r[0] for r in stale] == [9]
+    blocking, advisory, note = BA.owed_split(ROWS, fresh, stale)
+    assert blocking == ROWS
+    assert advisory is None
+    assert "pid 9" in note
+
+
+def _drive_landed_work(checks, monkeypatch, fresh, stale):
+    """Run the real `landed-work` segment of the Stop hook over two owed rows with the live-run reader faked; returns (vadd calls, outq_add calls)."""
+    wl_ci = wlfix.import_wl("wl_ci")
+    vadds, advisories = [], []
+    monkeypatch.setattr(BA, "uninvestigated_cached", lambda _root, _me: list(ROWS))
+    monkeypatch.setattr(BA, "stop_check", lambda _memo, cur, _threshold=2: ({}, list(cur)))
+    monkeypatch.setattr(BA, "live_judge_runs", lambda _me, _root, **_k: (fresh, stale))
+    monkeypatch.setattr(wl_ci, "publish_divergence", lambda _root: ("ok", 0, ""))
+    monkeypatch.setattr(wl_ci, "submodule_pointer_moves", lambda _root: [])
+    monkeypatch.setattr(checks, "outq_add", lambda *a, **_k: advisories.append(a) or True)
+    ns = {
+        "me8": ME,
+        "root": str(PROJECT),
+        "state_doc": {},
+        "vadd": lambda key, _always, text, **_k: vadds.append((key, text)),
+        "vsig_clear": lambda *_a, **_k: None,
+        "worklist": None,
+        "session_id": ME,
+    }
+    checks._stop_landed_work(ns)
+    return vadds, advisories
+
+
+def test_the_check_files_owed_boxes_as_an_advisory_while_a_fresh_run_covers_them(monkeypatch):
+    checks = wlfix.import_wl("wl_checks")
+    fresh = [(4242, "worklist.py --box-judge", None, 1.0)]
+    vadds, advisories = _drive_landed_work(checks, monkeypatch, fresh, [])
+    assert [k for k, _t in vadds if k == "plan-box-owed"] == []
+    assert len(advisories) == 1
+    assert "plan-box-owed" in advisories[0]
+    assert "pid 4242" in advisories[0][4]
+
+
+def test_control_the_check_blocks_when_no_run_exists(monkeypatch):
+    checks = wlfix.import_wl("wl_checks")
+    vadds, advisories = _drive_landed_work(checks, monkeypatch, [], [])
+    assert [k for k, _t in vadds if k == "plan-box-owed"] == ["plan-box-owed"]
+    assert advisories == []
+
+
+def test_the_check_blocks_and_names_a_stale_run(monkeypatch):
+    checks = wlfix.import_wl("wl_checks")
+    vadds, advisories = _drive_landed_work(
+        checks, monkeypatch, [], [(9, "worklist.py --box-judge", None, 75.0)]
+    )
+    text = next(t for k, t in vadds if k == "plan-box-owed")
+    assert "pid 9" in text
+    assert advisories == []
 
 
 def _jsonl_append(path, row):
