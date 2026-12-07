@@ -7,7 +7,7 @@ HOW.
                 <TMPDIR>/claude-worklist/.lkg/<digest>/.claude/hooks/stop/, beside a link to the live `.claude/rediacc_hooks`, and `current` points at it. One hash per stop, one copy per change.
   * fallback()  when the live tree crashes, re-run the SAME stop (the raw stdin bytes) against the snapshot, with WORKLIST_LKG_CHILD=1 as the recursion guard,
                 and hand back its verdict under one prefixed line naming the crash and the snapshot. It is the full battery, so it is not an escape hatch.
-                With no snapshot yet, `git archive HEAD .claude/hooks/stop` is the snapshot.
+                With no snapshot yet, the stop directory as HEAD holds it (a scratch index plus `checkout-index`, since `git archive` honours `export-ignore`) is the snapshot.
 
 WHEN IT STEPS ASIDE and the ordinary crash block fires: the snapshot is missing and git cannot supply one, the snapshot itself fails, or the live tree has been crashing for CRASH_GIVEUP_MIN while nothing in the stop directory changed for QUIET_EDIT_MIN -- nobody is mid-edit, so the crash is the state of the tree and must be seen.
 
@@ -16,14 +16,12 @@ Stdlib only, deliberately: it must import when every sibling is broken.
 
 import contextlib
 import hashlib
-import io
 import json
 import os
 import pathlib
 import shutil
 import subprocess
 import sys
-import tarfile
 import tempfile
 import time
 
@@ -132,19 +130,27 @@ def _git_snapshot(live):
         )
         if top.returncode != 0:
             return None
-        blob = subprocess.run(
-            ["git", "-C", top.stdout.strip(), "archive", "HEAD", STOP_REL, PKG_REL],
-            capture_output=True,
-            timeout=30,
-            check=False,
-        )
-        if blob.returncode != 0 or not blob.stdout:
-            return None
+        # A SCRATCH INDEX, NOT `git archive`: `.gitattributes` sets `* export-ignore` (so GitHub's source archives hold only LICENSE), `git archive` honours it and exits 0 with a tarball holding no hook file (worklist #84ffdddb). `read-tree` into a throwaway index and `checkout-index` from it read the tree itself and touch neither the checkout's index nor its files.
+        toplevel = top.stdout.strip()
         out = lkg_root() / "git-head"
         shutil.rmtree(out, ignore_errors=True)
         out.mkdir(parents=True, exist_ok=True)
-        with tarfile.open(fileobj=io.BytesIO(blob.stdout)) as tar:
-            tar.extractall(out, filter="data")
+        with tempfile.TemporaryDirectory(prefix="lkg-index-") as scratch:
+            env = dict(os.environ, GIT_INDEX_FILE=str(pathlib.Path(scratch) / "index"))
+            steps = [
+                ["read-tree", "--prefix=%s/" % rel, "HEAD:%s" % rel] for rel in (STOP_REL, PKG_REL)
+            ]
+            steps.append(["checkout-index", "-a", "--prefix=%s/" % str(out).rstrip("/")])
+            for args in steps:
+                step = subprocess.run(
+                    ["git", "-C", toplevel, *args],
+                    capture_output=True,
+                    timeout=30,
+                    check=False,
+                    env=env,
+                )
+                if step.returncode != 0:
+                    return None
         d = out / STOP_REL
         return d if (d / "worklist.py").is_file() else None
     except Exception as exc:
