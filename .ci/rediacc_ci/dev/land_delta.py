@@ -14,7 +14,8 @@ THE ORDER A LAND CALLS IT IN.
     limiting = {g: a for g, a in marker.open_delta.items() if g not in outside}  # outside_areas(...) are logged and close
     held = blocked(leases, limiting, selects, items)                 # the red limit, before any pick
     order, linked = hold_linked(ids, links, deferred, pending, absent) # `Depends-On-Lease` and `Land-Group`, before any pick
-    base = valid_base(marker, first_parent, diff_paths, selects, uncached=uncached_gates(lock rows, exempt ids))
+    uncached, why = doubted(marker, uncached_gates(lock rows, exempt ids))   # path_doubt: every cached gate
+    base = valid_base(marker, first_parent, diff_paths, selects, uncached=uncached)  # the newer pair: base_sha/base_known, else sha/known
         # carry rules unreadable: uncached = every cached gate, uncached_why says so (the whole cache drops)
     ids = base_run_ids(touched, base)                                 # T - known, usually nothing
     base = with_base_run(base, verdicts of `--only ids --json` over the pre-pick tree)
@@ -23,7 +24,10 @@ THE ORDER A LAND CALLS IT IN.
     if rerun_ids(cycle): cycle = merge(cycle, judge(rerun_ids(cycle), base.known, marker.open_delta, verdicts2, rc2))
     outcome = settle(leases, cycle, selects, accept_red)              # landed / red / unjudged per lease
     areas = group_areas(cycle.new_red, leases, selects, findings, uncached=...)  # one brief(area) each
-    marker = next_marker(marker, base, head, verdicts, areas, held=[*outcome.red, *outcome.unjudged, *held], outside=...)
+    reading = base_reading(base, pre-pick HEAD, dropped=<killed, moved or blind>, never=<uncached>)  # written before any pick
+    marker = next_marker(marker, base, head, verdicts, areas, held=[*outcome.red, *outcome.unjudged, *held], outside=...,
+                         reading=judged_reading(reading, head, selects(diff pre-pick HEAD..head), verdicts, dropped=<killed>, never=<uncached>),
+                         doubt=next_doubt(marker.path_doubt, <finished base verdicts>, verdicts))
     write render_marker(marker)
 
 STATUSES. The runner reports `ok`, `fail`, `skipped` and `blocked` (scripts/ci-runner/report.ts). `fail` and `skipped` are red, the two that make the runner exit 1. `blocked` and a gate the report does not name are no verdict: such a gate is unjudged, which withholds the leases that select it and never names them red.
@@ -44,6 +48,8 @@ GREEN_STATUS = "ok"
 # SIGKILL as a shell reports it, and as lease_weight.py's scope does when systemd-oomd kills the run.
 KILLED_RCS = (137, 247)
 WALK_LIMIT = 500
+# The gates that judge whether the declared `paths` of every other gate are true: `check:ci-gate-paths-honest` (a gate read a path its `paths` do not declare) and `check:ci-paths-origin` (a declared glob matches nothing, or names no origin). A carried status is stale only when a diff selects its gate, so a gate with untrue paths can carry a status its real inputs no longer hold. Neither gate prints a `::finding::` key naming the gates it judged, so the batch cannot tell which gates they name; while either is not read `ok`, no status is carried at all (`doubted`).
+PATH_TRUST_GATES = ("check:ci-gate-paths-honest", "check:ci-paths-origin")
 ONLY_COMMAND = "npm run ci -- --only %s"
 ROOT_CWD = "."
 # The `Writer-Agent` of a pick no agent made (`land_blame.LEAD`); it is no SendMessage target, so a brief never names it as a writer.
@@ -68,11 +74,14 @@ class Lease(NamedTuple):
 
 
 class Marker(NamedTuple):
-    """The green marker file. `sha` is the last commit a batch left with nothing open, `known` the gate statuses read at it, `open_delta` the `{gate: area}` of the reds a batch added that no repair has closed yet."""
+    """The green marker file. `sha` is the last commit a batch left with nothing open, `known` the gate statuses read at it, `open_delta` the `{gate: area}` of the reds a batch added that no repair has closed yet. `base_sha` and `base_known` are the newest base reading, written by every batch whatever it leaves open: the pre-pick HEAD and the statuses that hold there (`base_reading`), written before any pick, then the judged HEAD and the statuses that hold there once the batch's gate run has read it (`judged_reading`); they are empty when the green pair is newer. `path_doubt` names the gates of `PATH_TRUST_GATES` not read `ok` since they last read red, under which no carried status is trusted (`doubted`)."""
 
     sha: str = ""
     known: Mapping = _EMPTY
     open_delta: Mapping = _EMPTY
+    base_sha: str = ""
+    base_known: Mapping = _EMPTY
+    path_doubt: tuple = ()
 
 
 class Base(NamedTuple):
@@ -137,8 +146,18 @@ def _open_map(value):
     return {str(k): v if isinstance(v, str) else str(v) for k, v in value.items()}
 
 
+def _doubt_of(doc, known) -> tuple:
+    """The `path_doubt` a file holds. A file written before the field existed (no `path_doubt` key) doubts each gate of `PATH_TRUST_GATES` its `known` records red, so the reds the old marker recorded keep the carry off until those gates pass; a value that is not a list of strings doubts all of them."""
+    if "path_doubt" not in doc:
+        return tuple(g for g in PATH_TRUST_GATES if known.get(g) in RED_STATUSES)
+    value = doc["path_doubt"]
+    if not isinstance(value, list) or not all(isinstance(g, str) for g in value):
+        return PATH_TRUST_GATES
+    return tuple(sorted(set(value)))
+
+
 def parse_marker(text) -> Marker:
-    """The marker a file's text holds. A missing, unreadable or mis-shaped file is the empty marker, under which every touched gate runs on the pre-pick tree: a cache that cannot be read costs one run and never invents a known red. The one part kept from a mis-shaped file is `open_delta` (a dict whose keys are gate ids): it is the red limit, and dropping it would release leases whose area is still under repair."""
+    """The marker a file's text holds. A missing, unreadable or mis-shaped file is the empty marker, under which every touched gate runs on the pre-pick tree: a cache that cannot be read costs one run and never invents a known red. The one part kept from a mis-shaped file is `open_delta` (a dict whose keys are gate ids): it is the red limit, and dropping it would release leases whose area is still under repair. A mis-shaped base pair (`base_sha` not a string, `base_known` not a string map) is read as no base pair, which costs the same one run; `path_doubt` is read by `_doubt_of`."""
     try:
         doc = json.loads(text or "")
     except ValueError:
@@ -147,9 +166,14 @@ def parse_marker(text) -> Marker:
         return Marker()
     open_delta = _open_map(doc.get("open_delta", {}))
     known = _str_map(doc.get("known", {}))
+    base_known = _str_map(doc.get("base_known", {}))
+    base_sha = doc.get("base_sha", "")
+    if not isinstance(base_sha, str) or base_known is None:
+        base_sha, base_known = "", {}
+    doubt = _doubt_of(doc, known or {})
     if not isinstance(doc.get("sha"), str) or known is None:
-        return Marker("", {}, open_delta)
-    return Marker(doc["sha"], known, open_delta)
+        return Marker("", {}, open_delta, base_sha, base_known, doubt)
+    return Marker(doc["sha"], known, open_delta, base_sha, base_known, doubt)
 
 
 def render_marker(marker: Marker) -> str:
@@ -158,6 +182,9 @@ def render_marker(marker: Marker) -> str:
         "sha": marker.sha,
         "known": dict(marker.known),
         "open_delta": dict(marker.open_delta),
+        "base_sha": marker.base_sha,
+        "base_known": dict(marker.base_known),
+        "path_doubt": sorted(marker.path_doubt),
     }
     return json.dumps(doc, indent=2, sort_keys=True) + "\n"
 
@@ -242,7 +269,9 @@ def valid_base(
     uncached=(),
     uncached_why="read state outside the tree",
 ) -> Base:
-    """The statuses of `marker` that still hold at HEAD. The walk follows `first_parent()` for at most `limit` commits; with the marker at HEAD nothing is stale and `diff_paths` is not called, with it further back every cached gate `selects(diff_paths(marker.sha))` names is stale, and with it not on the line the whole cache is stale. A cached gate of `uncached` (`uncached_gates`) is stale wherever the marker sits: its verdict hangs on state no diff shows, so only a reading of the pre-pick tree tells its old red from a new one. `uncached_why` names why in `Base.why`: a caller that drops the whole cache because the carry rules could not be read says so instead."""
+    """The statuses of `marker` that still hold at HEAD, read from its newer pair: `base_sha` and `base_known` when a base pair is recorded, else `sha` and `known`. The walk follows `first_parent()` for at most `limit` commits; with the marker at HEAD nothing is stale and `diff_paths` is not called, with it further back every cached gate `selects(diff_paths(marker.sha))` names is stale, and with it not on the line the whole cache is stale. A cached gate of `uncached` (`uncached_gates`) is stale wherever the marker sits: its verdict hangs on state no diff shows, so only a reading of the pre-pick tree tells its old red from a new one. `uncached_why` names why in `Base.why`: a caller that drops the whole cache because the carry rules could not be read says so instead."""
+    if marker.base_sha:
+        marker = marker._replace(sha=marker.base_sha, known=marker.base_known, base_sha="")
     cached = frozenset(marker.known)
     never = cached & frozenset(uncached)
     if never:
@@ -283,6 +312,56 @@ def valid_base(
         len(stale),
     )
     return Base(marker.sha, known, stale, why)
+
+
+def doubted(marker: Marker, uncached) -> tuple:
+    """`(uncached, uncached_why)` for `valid_base` under the marker's `path_doubt`: `uncached` itself when nothing is doubted, else every gate the cache holds (the newer pair's and the green pair's) with an `uncached_why` naming the doubted gates. `uncached` None (the carry rules could not be read) is returned as None."""
+    if not marker.path_doubt or uncached is None:
+        return uncached, ""
+    every = frozenset(marker.known) | frozenset(marker.base_known) | frozenset(uncached)
+    return every, (
+        "are dropped because %s did not read ok since it last read red, so no declared paths are trusted"
+        % ", ".join(marker.path_doubt)
+    )
+
+
+def next_doubt(doubt, *readings) -> tuple:
+    """`doubt` after each `{gate: status}` of `readings` in order: a gate of `PATH_TRUST_GATES` read `ok` leaves it, one read red joins it, and one a reading does not judge (absent, `blocked`) keeps its place."""
+    out = set(doubt)
+    for verdicts in readings:
+        for gate in PATH_TRUST_GATES:
+            status = (verdicts or {}).get(gate)
+            if status == GREEN_STATUS:
+                out.discard(gate)
+            elif status in RED_STATUSES:
+                out.add(gate)
+    return tuple(sorted(out))
+
+
+def base_reading(base: Base, at, dropped=(), never=()) -> tuple:
+    """`(base_sha, base_known)`, the base reading a batch persists: `at` is the commit the statuses of `base` hold at (the pre-pick HEAD `valid_base` walked from), and `base_known` keeps each red or green status of `base.known` except the gates of `dropped` (a reading of a killed or cut-short base run, a gate another land moved under the run, a gate with no base reading) and of `never` (the gates no marker may carry, `uncached_gates`; the wiring persists no status at all while `path_doubt` holds or the carry rules cannot be read). A status that is neither red nor green is never persisted."""
+    drop = frozenset(dropped) | frozenset(never)
+    return at, {
+        g: s
+        for g, s in base.known.items()
+        if g not in drop and (s in RED_STATUSES or s == GREEN_STATUS)
+    }
+
+
+def judged_reading(reading, at, stale, verdicts, dropped=(), never=()) -> tuple:
+    """`(base_sha, base_known)` at `at`, the HEAD the batch's gate run judged: the statuses of `reading` (the pre-pick `base_reading`) whose gates `stale` (the gates the diff from the pre-pick HEAD to `at` selects) does not name, with each red or green status of `verdicts` (the run's report, unjudged gates left out) laid over them, except the gates of `dropped` (read by a run that did not finish) and of `never` (`uncached_gates`).
+
+    WHY THE JUDGED HEAD. A gate the base run reads is selected by a lease of that batch, whose picks then change its inputs, so the next batch finds every such reading stale: kept at the pre-pick HEAD alone, the three batches before 2026-12-07 12:21 would have run 190 base gates instead of 194. The reading taken after the picks is the one the next batch's diff can leave standing."""
+    drop = frozenset(dropped) | frozenset(never)
+    known = {g: s for g, s in reading[1].items() if g not in frozenset(stale) and g not in drop}
+    known.update(
+        {
+            g: s
+            for g, s in (verdicts or {}).items()
+            if g not in drop and (s in RED_STATUSES or s == GREEN_STATUS)
+        }
+    )
+    return at, known
 
 
 def base_run_ids(touched, base: Base) -> list:
@@ -586,9 +665,21 @@ def outside_areas(open_delta, outside) -> dict:
 
 
 def next_marker(
-    marker: Marker, base: Base, head, verdicts, areas=(), held=(), outside=()
+    marker: Marker,
+    base: Base,
+    head,
+    verdicts,
+    areas=(),
+    held=(),
+    outside=(),
+    reading=None,
+    doubt=None,
 ) -> Marker:
     """The marker a batch leaves. A gate leaves `open_delta` only when this batch's report reads it `ok` (a gate the report does not name stays open), or when it is in `outside` (`outside_state_gates`), and the batch's own areas join it without their `outside` gates. `sha` moves to `head`, with `known` rebuilt from the valid base and the report, only when `open_delta` is then empty and `held` (the red, unjudged and deferred leases) is empty too; otherwise `sha` and `known` stay as they were and only `open_delta` changes.
+
+    The base pair is written whatever stays open: `reading` is the `(base_sha, base_known)` of `judged_reading` (or of `base_reading` when the run's statuses cannot be laid over it), None keeping the marker's own. When `sha` moves the pair is cleared, since the green pair is then newer and `valid_base` reads it. `doubt` (`next_doubt`) replaces `path_doubt`, None keeping it.
+
+    WHY THE BASE PAIR (worklist #a43284ad, operator task 2026-12-07). `sha` and `known` move only on a batch that leaves nothing open, and the marker 5c61240cf623 had areas open for so long that it fell past `WALK_LIMIT` first-parent commits, after which `valid_base` dropped the whole cache: 2,206 of 3,635 landing gate runs (61%) were pre-pick base runs, up to 346 gates a batch, each re-reading statuses the batch before had just read. The base pair keeps those readings at the commit they were read at, so a gate no diff since then selects is carried; the green meaning of `sha` (the full check run, `proof_cycle --at green`, `land_blame`) is untouched.
 
     WHY `outside` (worklist #a43284ad). The free-budget worker declared a Durable Object in workers/account/wrangler*.toml for every region while only bench-eu had it deployed, so `check:ci-cf-inventory` and `check:ci-cf-inventory-readonly`, which list the live Cloudflare account, read red and opened area plan:PLAN-sma-executor-cost.md. Only a production release turns them green, no lease can, and the red limit deferred every lease whose paths select them (lease d778be9d-816, and with it the repair of family:ci-i18n that about twenty leases waited on). A gate whose verdict reads state outside the tree (`outside_state_gates`, never a `cache`-kind or `CODE_VERDICT_GATES` gate, whose red a lease wrote) is reported in the batch log and its brief, never kept open."""
     verdicts = verdicts or {}
@@ -599,11 +690,17 @@ def next_marker(
         if verdicts.get(g) != GREEN_STATUS and g not in outside
     }
     open_delta.update({g: a for g, a in delta_of(areas).items() if g not in outside})
+    base_sha, base_known = (
+        (marker.base_sha, dict(marker.base_known)) if reading is None else reading
+    )
+    path_doubt = tuple(marker.path_doubt) if doubt is None else tuple(doubt)
     if open_delta or tuple(held):
-        return Marker(marker.sha, dict(marker.known), open_delta)
+        return Marker(
+            marker.sha, dict(marker.known), open_delta, base_sha, dict(base_known), path_doubt
+        )
     known = dict(base.known)
     known.update({g: s for g, s in verdicts.items() if s in RED_STATUSES or s == GREEN_STATUS})
-    return Marker(head, known, {})
+    return Marker(head, known, {}, "", {}, path_doubt)
 
 
 # ---------------------------------------------------------------- lease links (operator ruling #d0255524, incident #b69d4981)

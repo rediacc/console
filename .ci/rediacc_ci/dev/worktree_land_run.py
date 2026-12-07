@@ -4,7 +4,7 @@ Order: each submodule's picks, then the gitlink commit that bumps it, then the c
 
 A pick that applies to nothing (HEAD already holds its change through another commit) is skipped with `cherry-pick --skip` and recorded in the superseded ledger with the HEAD that held it, the row gc reads as landed. A single land leaves a pick it cannot settle in progress for the lead. A batch (`land_batch`) leaves none: it aborts the pick, takes the lease's own commits back with `reset --keep` once every commit since the lease began is that lease's, names the lease `deferred:` and goes on with the next one.
 
-A batch (`land_batch`, `--batch` and `--batch-all`) is the big-batch landing of the operator rulings of 2026-12-04, built on `land_delta` (the red delta) and `land_preflight` (the stop lines and the accept directory). Its order: the preflight, one `stop:` line per cause before any run; the red limit, which defers a lease touching an area still open in the green marker unless the batch carries that area's `Land-Repair:` lease, and never on a gate that reads state outside the tree (`land_delta.outside_state_gates`), whose open row is named and dropped; the cached base of `<git-common-dir>/rediacc-land-green.json`, of which only the touched gates with no valid status run on the pre-pick tree; the picks, one generate and the shard placement, whose moved manifests the land commits; ONE cycle with the land lock released, each lease's accept commands in their package directory and one `--only <touched gates> --json --report-file` run; the tail of each green lease around one `after_picks`; the repair briefs of the new reds by area; and the marker, which moves only when no area is open and no lease is red, unjudged or held. Nothing is bisected: a new red belongs to the leases whose paths select that gate. A killed run reads UNJUDGED, never red, and the gates it left run once more. No gate runs under the land lock, and a gate another land's commits touched while the run went is left to the next batch.
+A batch (`land_batch`, `--batch` and `--batch-all`) is the big-batch landing of the operator rulings of 2026-12-04, built on `land_delta` (the red delta) and `land_preflight` (the stop lines and the accept directory). Its order: the preflight, one `stop:` line per cause before any run; the red limit, which defers a lease touching an area still open in the green marker unless the batch carries that area's `Land-Repair:` lease, and never on a gate that reads state outside the tree (`land_delta.outside_state_gates`), whose open row is named and dropped; the cached base of `<git-common-dir>/rediacc-land-green.json` (its newer pair: `base_sha`/`base_known`, else `sha`/`known`), of which only the touched gates with no valid status run on the pre-pick tree, and whose reading is written as the base pair before any pick; the picks, one generate and the shard placement, whose moved manifests the land commits; ONE cycle with the land lock released, each lease's accept commands in their package directory and one `--only <touched gates> --json --report-file` run; the tail of each green lease around one `after_picks`; the repair briefs of the new reds by area; and the marker, whose green `sha` moves only when no area is open and no lease is red, unjudged or held, and whose base pair moves every batch to the judged HEAD with the readings that still hold there. Nothing is bisected: a new red belongs to the leases whose paths select that gate. A killed run reads UNJUDGED, never red, and the gates it left run once more. No gate runs under the land lock, and a gate another land's commits touched while the run went is left to the next batch.
 
 `execute` is the testable core: it takes the resolved plan and runs git in the directories given.
 """
@@ -3423,23 +3423,24 @@ def _batch_accepts(landed, run, judged):
 
 
 def _gate_cycle(gates, touched, base, open_delta, emit):
-    """One run of `touched`, judged; a run that did not finish is followed by ONE run of the gates it left unjudged. Returns `(cycle, verdicts, findings)`."""
+    """One run of `touched`, judged; a run that did not finish is followed by ONE run of the gates it left unjudged. Returns `(cycle, verdicts, findings, cut)`: `cut` are the gates whose verdict came from a run that did not finish, which judge this batch and are never persisted."""
     if not touched:
         emit("note: the batch's paths select no gate, so no gate run is made")
-        return land_delta.judge((), base.known, open_delta, {}), {}, {}
+        return land_delta.judge((), base.known, open_delta, {}), {}, {}, set()
     first = gates.run_only(touched)
     gates.cycle_runs += 1
     verdicts, findings = dict(first.verdicts or {}), dict(first.findings)
+    cut = set() if first.finished else set(verdicts)
     cycle = land_delta.judge(touched, base.known, open_delta, first.verdicts, first.rc)
     again = land_delta.rerun_ids(cycle)
     if first.finished or not again:
-        return cycle, verdicts, findings
+        return cycle, verdicts, findings, cut
     if first.timed_out:
         emit(
             "note: the gate run %s: UNJUDGED, not red; %d gate(s) have no verdict and a timeout is not run again"
             % (first.why, len(again))
         )
-        return cycle, verdicts, findings
+        return cycle, verdicts, findings, cut
     emit(
         "note: the gate run %s: UNJUDGED, not red; %d of %d gate(s) settled and the other %d run once more"
         % (first.why, len(touched) - len(again), len(touched), len(again))
@@ -3448,6 +3449,8 @@ def _gate_cycle(gates, touched, base, open_delta, emit):
     gates.cycle_runs += 1
     verdicts.update(second.verdicts or {})
     findings.update(second.findings)
+    if not second.finished:
+        cut |= set(second.verdicts or {})
     cycle = land_delta.merge(
         cycle, land_delta.judge(again, base.known, open_delta, second.verdicts, second.rc)
     )
@@ -3456,24 +3459,48 @@ def _gate_cycle(gates, touched, base, open_delta, emit):
             "note: the rerun %s too; %d gate(s) stay UNJUDGED and there is no third run"
             % (second.why, len(cycle.unjudged))
         )
-    return cycle, verdicts, findings
+    return cycle, verdicts, findings, cut
 
 
-def _batch_base(gates, lock, run, marker, touched, live):
-    """The base the cycle is judged against: the green marker's statuses still valid at HEAD, plus one run (with the land lock released) of the touched gates it holds none for. Returns `(base, blind, refusal)`; `blind` are the gates with no base reading for a reason that is no verdict (the base run was killed, or another land moved the checkout under it), whose red after the picks reads unjudged."""
+class BaseRead(NamedTuple):
+    """What `_batch_base` read. `base` is judged against; `blind` are the gates with no base reading for a reason that is no verdict (the base run was killed, or another land moved the checkout under it), whose red after the picks reads unjudged; `refusal` names a lock that could not be taken back. `reading` is the `(base_sha, base_known)` the marker persists (`land_delta.base_reading`), and `verdicts` the base run's statuses from runs that finished, which `land_delta.next_doubt` reads. `never` are the uncached gates, and `trusted` is False while `path_doubt` holds or the carry rules cannot be read, under which nothing is persisted."""
+
+    base: land_delta.Base
+    blind: set
+    refusal: str = ""
+    reading: tuple | None = None
+    verdicts: dict | None = None
+    never: frozenset = frozenset()
+    trusted: bool = False
+
+
+def _batch_base(gates, lock, run, marker, touched, live) -> BaseRead:
+    """The base the cycle is judged against: the green marker's statuses still valid at HEAD (its newer pair, `land_delta.valid_base`), plus one run (with the land lock released) of the touched gates it holds none for. The reading persisted for the next batch is taken at the HEAD the walk started from and keeps no status of a killed or cut-short run, a moved gate, a blind gate or an uncached gate; while `path_doubt` holds, or the carry rules cannot be read, it keeps none at all."""
     emit = run.emit
+    head = git(live, "rev-parse", "HEAD").stdout.strip()
 
     def first_parent():
         return git(
-            live, "rev-list", "--first-parent", "-n", str(land_delta.WALK_LIMIT + 1), "HEAD"
+            live, "rev-list", "--first-parent", "-n", str(land_delta.WALK_LIMIT + 1), head
         ).stdout.split()
 
     uncached, problem = gates.uncached()
     uncached_why = "read state outside the tree"
     if problem:
         emit("base: %s; no cached status is trusted" % problem)
-        uncached = frozenset(marker.known)
+        uncached = frozenset(marker.known) | frozenset(marker.base_known)
         uncached_why = "are dropped because the carry rules could not be read"
+    else:
+        uncached, doubt_why = land_delta.doubted(marker, uncached)
+        uncached_why = doubt_why or uncached_why
+    trusted = not (problem or marker.path_doubt)
+
+    def keep(read, dropped=()):
+        """The `(base_sha, base_known)` to persist: nothing kept while no carried status is trusted."""
+        if not trusted:
+            return head, {}
+        return land_delta.base_reading(read, head, dropped=dropped, never=uncached)
+
     base = land_delta.valid_base(
         marker,
         first_parent,
@@ -3486,12 +3513,13 @@ def _batch_base(gates, lock, run, marker, touched, live):
     ids = land_delta.base_run_ids(touched, base)
     if not ids:
         emit("base: every touched gate has a cached status, so no base run is made")
-        return base, set(), ""
-    head = git(live, "rev-parse", "HEAD").stdout.strip()
+        return BaseRead(base, set(), "", keep(base), None, uncached, trusted)
     lock.release()
     first = gates.run_only(ids)
     gates.base_runs += 1
     verdicts, finished, why = dict(first.verdicts or {}), first.finished, first.why
+    # A reading of a run that did not finish is used to judge this batch and never persisted.
+    cut = set() if first.finished else set(ids)
     rest = [g for g in ids if g not in verdicts]
     if not finished and rest and not first.timed_out:
         emit("base: the base run %s; the %d gate(s) it left run once more" % (first.why, len(rest)))
@@ -3499,6 +3527,7 @@ def _batch_base(gates, lock, run, marker, touched, live):
         gates.base_runs += 1
         verdicts.update(second.verdicts or {})
         finished, why = second.finished, second.why
+        cut = (cut - set(rest)) | (set() if second.finished else set(rest))
     # Finding #c7e95c85: a commit landing while the base ran (the lead's ticks, another land) took the whole reading with it, so every red after the picks read UNJUDGED. Only the gates its diff selects lose their reading; the select runs before the lock is taken back.
     seen = git(live, "rev-parse", "HEAD").stdout.strip()
     moved = set()
@@ -3510,13 +3539,13 @@ def _batch_base(gates, lock, run, marker, touched, live):
             moved = set(ids)
     refusal = lock.take(LAND_WAIT)
     if refusal:
-        return base, set(), refusal
+        return BaseRead(base, set(), refusal)
     if git(live, "rev-parse", "HEAD").stdout.strip() != seen:
         emit(
             "base: another land moved the checkout while the lock was taken back, so the base reading is dropped and a red of those %d gate(s) after the picks reads UNJUDGED"
             % len(ids)
         )
-        return base, set(ids), ""
+        return BaseRead(base, set(ids), "", keep(base, ids), None, uncached, trusted)
     if moved:
         emit(
             "base: another land moved the checkout from %s to %s while the base ran; the %d gate(s) its diff touches lose their base reading (%s) and a red of theirs after the picks reads UNJUDGED; the other %d keep theirs"
@@ -3539,7 +3568,21 @@ def _batch_base(gates, lock, run, marker, touched, live):
             "; %s, %d gate(s) have no base reading" % (why, len(blind)) if blind else "",
         )
     )
-    return base, blind, ""
+    reading = keep(base, blind | moved | cut)
+    if cut:
+        emit(
+            "base: %d gate(s) were read by a run that did not finish, so their base reading is not kept for the next batch"
+            % len(cut)
+        )
+    return BaseRead(
+        base,
+        blind,
+        "",
+        reading,
+        {g: v for g, v in verdicts.items() if g not in cut},
+        uncached,
+        trusted,
+    )
 
 
 class TreeHold:
@@ -3845,17 +3888,31 @@ def _land_batch_locked(leases, me, run, **kw):
             )
         )
         asked = set(touched)
-        base, blind, why = (
+        read = (
             _batch_base(gates, lock, run, marker, touched, live)
             if leases
-            else (land_delta.Base(), set(), "")
+            else BaseRead(land_delta.Base(), set())
         )
+        base, blind, why = read.base, read.blind, read.refusal
     except SelectError as exc:
         emit("refused: %s; nothing was picked" % exc)
         return 1
     if why:
         emit("refused: %s; nothing was picked" % why)
         return 1
+    # The base reading is written before any pick, so a batch that stops later (a failed generate, a select error) still leaves it to the next batch; step 7 writes it again with the rest of the marker.
+    if read.reading is not None:
+        early = marker._replace(
+            base_sha=read.reading[0],
+            base_known=dict(read.reading[1]),
+            path_doubt=land_delta.next_doubt(marker.path_doubt, read.verdicts),
+        )
+        if early != marker and _write_marker(live, early, emit):
+            marker = early
+            emit(
+                "base: %d reading(s) kept at %s for the next batch"
+                % (len(early.base_known), early.base_sha[:12])
+            )
     waiting = [*deferred, *held, *linked]
     # 3. Picks, one generate, the shard placement.
     before = git(live, "rev-parse", "HEAD").stdout.strip()
@@ -3918,10 +3975,17 @@ def _land_batch_locked(leases, me, run, **kw):
                 ]
             )
         )
-        cycle, verdicts, findings = _gate_cycle(gates, touched, base, marker.open_delta, emit)
+        cycle, verdicts, findings, cut = _gate_cycle(gates, touched, base, marker.open_delta, emit)
     except SelectError as exc:
         select_error = str(exc)
-        cycle, verdicts, findings = land_delta.Cycle(), {}, {}
+        cycle, verdicts, findings, cut = land_delta.Cycle(), {}, {}, set()
+    # The gates the picks, the generate and the placement moved since the base reading, read before the lock is taken back: the base readings they select do not hold at the judged HEAD.
+    moved_by_picks, moved_error = None, ""
+    if read.reading is not None and read.trusted and not select_error:
+        try:
+            moved_by_picks = gates.selects(_diff_paths(live, read.reading[0], judged_head))
+        except SelectError as exc:
+            moved_error = str(exc)
     if _retake(lock, run, "the batch (%s) is landed and checked" % " ".join(ids)):
         return 1
     if select_error:
@@ -4005,6 +4069,18 @@ def _land_batch_locked(leases, me, run, **kw):
         emit(line)
     # 7. The red delta and the green marker.
     settled = {g: s for g, s in verdicts.items() if g not in cycle.unjudged}
+    reading = read.reading
+    if reading is not None and not read.trusted:
+        reading = (judged_head, {})
+    elif reading is not None and moved_error:
+        emit(
+            "note: %s; the base reading stays at %s and this run's statuses are not kept"
+            % (moved_error, reading[0][:12])
+        )
+    elif reading is not None and moved_by_picks is not None:
+        reading = land_delta.judged_reading(
+            reading, judged_head, moved_by_picks, settled, dropped=cut, never=read.never
+        )
     after = land_delta.next_marker(
         marker,
         base,
@@ -4013,6 +4089,8 @@ def _land_batch_locked(leases, me, run, **kw):
         areas,
         held=[*outcome.red, *unjudged, *held],
         outside=outside,
+        reading=reading,
+        doubt=land_delta.next_doubt(marker.path_doubt, read.verdicts, settled),
     )
     new_outside = sorted({g for area in areas for g in area.outside if g in outside})
     if new_outside:

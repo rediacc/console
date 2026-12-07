@@ -3843,7 +3843,10 @@ def test_control_a_green_batch_advances_the_marker_with_what_it_read(repo, tmp_p
         "sha": sh(repo, "rev-parse", "HEAD"),
         "known": {"g:f1.txt": "ok", "g:f2.txt": "ok"},
         "open_delta": {},
-    }
+        "base_sha": "",
+        "base_known": {},
+        "path_doubt": [],
+    }, "a moved green pair is the newer one, so the base pair is cleared"
     assert "green marker at %s" % marker["sha"][:12] in lines[-1], lines
 
 
@@ -3866,7 +3869,12 @@ def test_batch_a_killed_gate_run_reads_unjudged_and_reruns_only_the_unfinished_g
     assert "npm run ci -- --only g:f3.txt" in unjudged[0], unjudged
     assert [m[1].ran for m in made] == [FULL, FULL, []], lines
     assert (repo / "f3.txt").is_file(), "its picks stay landed"
-    assert not run.marker_path(repo).exists(), "an unjudged lease holds the marker: none is written"
+    marker = marker_of(repo)
+    assert marker["sha"] == "", "an unjudged lease holds the green marker where it was"
+    assert marker["base_sha"] == sh(repo, "rev-parse", "HEAD"), "the reading is at the judged HEAD"
+    assert marker["base_known"] == {}, (
+        "the picks moved every pre-pick reading, and g:f1.txt and g:f2.txt settled in killed runs: none is kept"
+    )
     assert "1 unjudged (l3)" in lines[-1], lines
 
 
@@ -4586,10 +4594,15 @@ def test_7f9b6449_1_a_failed_shard_place_fails_the_batch_and_holds_the_marker(
     shard = gate_script(tmp_path, hint, red_runs=9)
     gates, _runs = fake_gates(tmp_path)
     one = batch_lease(repo, "l1", {"tests/new.test.ts": "x\n"})
+    before = sh(repo, "rev-parse", "HEAD")
     rc, lines = land_batch([one[0]], gates=gates, shard_check=shard)
     assert rc == 1, lines
     assert "step shard:place unit-lane rc=1 0s" in lines, lines
-    assert not run.marker_path(repo).exists(), "a failed placement never advances the marker"
+    marker = marker_of(repo)
+    assert marker["sha"] == "", "a failed placement never advances the green marker"
+    assert (marker["base_sha"], marker["base_known"]) == (before, {"g:tests/new.test.ts": "ok"}), (
+        "the pre-pick reading was written before the picks, so the stopped batch still leaves it"
+    )
     # Review e204203f.2: the stop line names the placement, and says what the batch left behind.
     assert (
         "stop: the shard placement or the commit of its manifests failed; every lease is landed and none is checked or ticked"
@@ -6156,3 +6169,83 @@ def test_7e880f59_control_gen_docs_as_the_last_generator_is_not_run_again(repo):
     assert ok == [CONTRACT], lines
     assert lines == ["step commit generated rc=0 0s"], lines
     assert REGEN not in (repo / "doc.md").read_text()
+
+
+# ---- the base pair (operator task 2026-12-07, worklist #a43284ad) ----
+#
+# The green pair moves only on a batch that leaves nothing open, and the live marker 5c61240cf623 sat past WALK_LIMIT first-parent commits for days, so every batch dropped the whole cache: 61% of the landing gate runs were pre-pick base runs. Each batch now writes its reading as `base_sha`/`base_known`, held or not, and the next batch carries every status no diff since then touched.
+
+SHARED = ("check:s", ["s1.txt", "s2.txt", "bad.txt"], "bad.txt")
+OPEN_RED = ("check:area", ["zzz.txt"], True)
+
+
+def plant_held(repo):
+    """A marker held by an open area whose gate stays red, so only the base pair can carry."""
+    plant_marker(repo, sha="", open_delta={"check:area": "family:area"})
+
+
+def test_a_held_batch_keeps_its_judged_reading_and_the_next_batch_carries_it(repo, tmp_path):
+    gates, runs = fake_gates(tmp_path, rules=[SHARED, OPEN_RED], per_path=False)
+    plant_held(repo)
+    one = batch_lease(repo, "l1", {"s1.txt": "x\n"})
+    _rc, lines = land_batch([one[0]], gates=gates)
+    marker = marker_of(repo)
+    assert marker["sha"] == "", lines
+    assert marker["base_sha"] == sh(repo, "rev-parse", "HEAD")
+    assert marker["base_known"]["check:s"] == "ok", marker
+    two = batch_lease(repo, "l2", {"s2.txt": "x\n"})
+    _rc, lines = land_batch([two[0]], gates=gates)
+    assert runs() == [["check:s"], ["check:area", "check:s"], ["check:area", "check:s"]], (
+        "batch 1 reads check:s on its base; batch 2 carries it from the base pair and runs no base"
+    )
+    assert "base: every touched gate has a cached status, so no base run is made" in lines, lines
+
+
+def test_a_carried_green_that_goes_red_after_the_picks_is_a_new_red_of_its_lease(repo, tmp_path):
+    gates, runs = fake_gates(tmp_path, rules=[SHARED, OPEN_RED], per_path=False)
+    plant_held(repo)
+    one = batch_lease(repo, "l1", {"s1.txt": "x\n"})
+    land_batch([one[0]], gates=gates)
+    two = batch_lease(repo, "l2", {"s2.txt": "x\n", "bad.txt": "x\n"})
+    rc, lines = land_batch([two[0]], gates=gates)
+    assert rc == 1, lines
+    assert runs()[2:] == [["check:area", "check:s"]], "carried, so no base run in batch 2"
+    assert any(line.startswith("red: lease l2: new red: check:s") for line in lines), lines
+
+
+def test_a_doubted_path_gate_carries_nothing_and_keeps_nothing(repo, tmp_path):
+    gates, runs = fake_gates(tmp_path, rules=[SHARED, OPEN_RED], per_path=False)
+    head = sh(repo, "rev-parse", "HEAD")
+    doc = {
+        "sha": "",
+        "known": {},
+        "open_delta": {"check:area": "family:area"},
+        "base_sha": head,
+        "base_known": {"check:s": "ok"},
+        "path_doubt": ["check:ci-gate-paths-honest"],
+    }
+    run.marker_path(repo).write_text(json.dumps(doc))
+    one = batch_lease(repo, "l1", {"s1.txt": "x\n"})
+    _rc, lines = land_batch([one[0]], gates=gates)
+    assert runs()[0] == ["check:s"], "the carried status is not trusted, so the base reads it"
+    assert any("check:ci-gate-paths-honest did not read ok" in line for line in lines), lines
+    marker = marker_of(repo)
+    assert marker["base_known"] == {}, "nothing is kept while the doubt holds"
+    assert marker["path_doubt"] == ["check:ci-gate-paths-honest"], "never read, so still doubted"
+
+
+def test_control_an_undoubted_base_pair_at_head_is_carried(repo, tmp_path):
+    gates, runs = fake_gates(tmp_path, rules=[SHARED, OPEN_RED], per_path=False)
+    head = sh(repo, "rev-parse", "HEAD")
+    doc = {
+        "sha": "",
+        "known": {},
+        "open_delta": {"check:area": "family:area"},
+        "base_sha": head,
+        "base_known": {"check:s": "ok"},
+        "path_doubt": [],
+    }
+    run.marker_path(repo).write_text(json.dumps(doc))
+    one = batch_lease(repo, "l1", {"s1.txt": "x\n"})
+    land_batch([one[0]], gates=gates)
+    assert runs() == [["check:area", "check:s"]], "carried from the base pair: no base run"

@@ -788,3 +788,152 @@ def test_history_gates_whose_red_a_lease_writes_hold_and_record_only_ones_are_re
     rows = [{"id": g} for g in HISTORY_CODE + HISTORY_RECORD]
     found = ld.outside_state_gates(rows, dict.fromkeys(HISTORY_CODE + HISTORY_RECORD, "history"))
     assert found == set(HISTORY_RECORD), found
+
+
+# ---- the base pair (operator task 2026-12-07, worklist #a43284ad) ----
+#
+# The green pair (`sha`, `known`) moves only on a batch that leaves nothing open. With areas open for days, the marker 5c61240cf623 fell past WALK_LIMIT first-parent commits, `valid_base` dropped the whole cache, and 61% of the landing gate runs were pre-pick base runs re-reading what the batch before had just read. Every batch now writes its base reading at the commit it was read at (`base_sha`, `base_known`), and `valid_base` reads that newer pair under the same staleness rule.
+
+FAR = "far-green"  # a green marker sha no walk reaches
+
+
+def held_marker(base_known, base_sha="b1", **kw):
+    """A marker whose green pair is out of reach and whose base pair is at `base_sha`."""
+    return ld.Marker(FAR, {}, {"check:x": "family:x"}, base_sha, dict(base_known), **kw)
+
+
+def test_a_carried_green_that_goes_red_after_the_picks_is_new_and_blamed_on_its_lease():
+    marker = held_marker(ok("check:test-cli"))
+    base = ld.valid_base(marker, walk("h1", "b1"), lambda _sha: ("docs/a.md",), selects)
+    assert base.known == ok("check:test-cli"), "carried from the base pair"
+    assert ld.base_run_ids(("check:test-cli",), base) == [], "a carried status runs no base"
+    cycle = ld.judge(("check:test-cli",), base.known, marker.open_delta, {"check:test-cli": "fail"})
+    assert cycle.new_red == ("check:test-cli",)
+    outcome = ld.settle((CLI, WWW), cycle, selects)
+    assert dict(outcome.red) == {"s-2": "new red: check:test-cli"}
+    assert outcome.landed == ("s-3",)
+
+
+def test_a_carried_gate_whose_inputs_changed_since_the_base_sha_is_stale_and_runs():
+    asked = []
+
+    def diff(sha):
+        asked.append(sha)
+        return ("packages/cli/src/x.ts",)
+
+    marker = held_marker(ok("check:test-cli", "check:www-build"))
+    base = ld.valid_base(marker, walk("h2", "h1", "b1"), diff, selects)
+    assert asked == ["b1"], "staleness is read from the base pair's own sha"
+    assert base.stale == frozenset({"check:test-cli"})
+    assert base.known == ok("check:www-build"), "control: the untouched carried gate stays"
+    assert ld.base_run_ids(("check:test-cli", "check:www-build"), base) == ["check:test-cli"]
+
+
+def test_a_carried_red_whose_inputs_are_touched_is_read_again_on_the_base():
+    marker = held_marker({"check:test-cli": "fail"})
+    base = ld.valid_base(marker, walk("h1", "b1"), lambda _sha: ("packages/cli/src/x.ts",), selects)
+    assert ld.base_run_ids(("check:test-cli",), base) == ["check:test-cli"]
+    base = ld.with_base_run(base, ok("check:test-cli"))
+    cycle = ld.judge(("check:test-cli",), base.known, {}, {"check:test-cli": "fail"})
+    assert cycle.new_red == ("check:test-cli",), "the fresh green reading, not the carried red"
+
+
+def test_control_an_untouched_carried_red_stays_known_red():
+    marker = held_marker({"check:test-cli": "fail"})
+    base = ld.valid_base(marker, walk("h1", "b1"), lambda _sha: ("docs/a.md",), selects)
+    cycle = ld.judge(("check:test-cli",), base.known, {}, {"check:test-cli": "fail"})
+    assert (cycle.known_red, cycle.new_red) == (("check:test-cli",), ())
+
+
+def test_a_killed_blind_or_verdictless_reading_is_not_persisted():
+    base = ld.Base("b1", {"g:a": "ok", "g:b": "fail", "g:c": "ok", "g:d": "blocked"})
+    at, known = ld.base_reading(base, "h1", dropped={"g:c"})
+    assert at == "h1"
+    assert known == {"g:a": "ok", "g:b": "fail"}, "g:c dropped, a blocked status never kept"
+
+
+def test_control_every_red_or_green_reading_is_persisted_when_nothing_is_dropped():
+    base = ld.Base("b1", {"g:a": "ok", "g:b": "fail"})
+    assert ld.base_reading(base, "h1") == ("h1", {"g:a": "ok", "g:b": "fail"})
+
+
+def test_an_outside_state_gate_is_never_carried_nor_persisted():
+    marker = held_marker(ok("check:ci-review-resolutions", "check:lint"))
+    never = frozenset({"check:ci-review-resolutions"})
+    base = ld.valid_base(marker, walk("b1"), None, selects, uncached=never)
+    assert base.known == ok("check:lint")
+    assert "check:ci-review-resolutions" in base.stale
+    assert ld.base_run_ids(("check:ci-review-resolutions",), base) == [
+        "check:ci-review-resolutions"
+    ]
+    full = ld.with_base_run(base, ok("check:ci-review-resolutions"))
+    assert ld.base_reading(full, "b1", never=never) == ("b1", ok("check:lint"))
+
+
+def test_valid_base_reads_the_base_pair_over_an_unreachable_green_pair():
+    marker = held_marker(ok("check:lint"))
+    assert ld.valid_base(marker, walk("b1"), None, selects).known == ok("check:lint")
+    no_pair = marker._replace(base_sha="", base_known={})
+    assert ld.valid_base(no_pair, walk("b1"), None, selects).known == {}, (
+        "control: without the base pair the far green marker drops the cache"
+    )
+
+
+def test_next_marker_writes_the_base_pair_while_held_and_clears_it_when_the_green_pair_moves():
+    marker = held_marker(ok("check:lint"))
+    reading = ("h1", ok("check:lint", "check:test-cli"))
+    held = ld.next_marker(marker, ld.Base(), "h2", {}, held=("s-1",), reading=reading)
+    assert (held.sha, held.base_sha, dict(held.base_known)) == (FAR, "h1", reading[1])
+    assert held.open_delta == marker.open_delta
+    kept = ld.next_marker(marker, ld.Base(), "h2", {}, held=("s-1",))
+    assert (kept.base_sha, dict(kept.base_known)) == ("b1", ok("check:lint")), (
+        "control: no reading keeps the marker's own pair"
+    )
+    green = ld.next_marker(marker, ld.Base(), "h2", ok("check:x"), reading=reading)
+    assert (green.sha, green.base_sha, dict(green.base_known)) == ("h2", "", {})
+
+
+def test_the_base_pair_and_the_doubt_round_trip_and_a_mis_shaped_pair_is_none():
+    marker = held_marker(ok("check:lint"), path_doubt=("check:ci-paths-origin",))
+    assert ld.parse_marker(ld.render_marker(marker)) == marker
+    doc = json.loads(ld.render_marker(marker))
+    doc["base_known"] = ["not", "a", "map"]
+    parsed = ld.parse_marker(json.dumps(doc))
+    assert (parsed.base_sha, parsed.base_known, parsed.sha) == ("", {}, FAR)
+    doc["path_doubt"] = "check:ci-paths-origin"
+    assert ld.parse_marker(json.dumps(doc)).path_doubt == ld.PATH_TRUST_GATES
+
+
+def test_a_legacy_marker_doubts_the_path_gates_it_records_red():
+    legacy = {
+        "sha": "m1",
+        "known": {"check:ci-gate-paths-honest": "fail", "check:ci-paths-origin": "ok"},
+        "open_delta": {},
+    }
+    assert ld.parse_marker(json.dumps(legacy)).path_doubt == ("check:ci-gate-paths-honest",)
+    legacy["known"] = {"check:lint": "fail"}
+    assert ld.parse_marker(json.dumps(legacy)).path_doubt == (), (
+        "control: a path gate the marker never read is not doubted"
+    )
+
+
+def test_a_doubted_path_gate_keeps_every_cached_status_from_being_carried():
+    marker = held_marker(ok("check:lint"), path_doubt=("check:ci-gate-paths-honest",))
+    uncached, why = ld.doubted(marker, frozenset())
+    assert "check:lint" in uncached
+    assert "check:ci-gate-paths-honest" in why
+    base = ld.valid_base(marker, walk("b1"), None, selects, uncached=uncached, uncached_why=why)
+    assert base.known == {}
+    clear = marker._replace(path_doubt=())
+    assert ld.doubted(clear, frozenset({"check:env"})) == (frozenset({"check:env"}), ""), (
+        "control: with no doubt the uncached set passes through"
+    )
+    assert ld.doubted(marker, None) == (None, ""), "unreadable carry rules stay None"
+
+
+def test_next_doubt_clears_on_ok_joins_on_red_and_keeps_an_unjudged_gate():
+    doubt = ("check:ci-gate-paths-honest", "check:ci-paths-origin")
+    assert ld.next_doubt(doubt, {"check:ci-paths-origin": "ok"}) == ("check:ci-gate-paths-honest",)
+    assert ld.next_doubt((), {"check:ci-paths-origin": "fail"}) == ("check:ci-paths-origin",)
+    assert ld.next_doubt(doubt, {"check:ci-paths-origin": "blocked"}, None) == doubt
+    assert ld.next_doubt(doubt, {"check:ci-gate-paths-honest": "fail"}, ok(*doubt)) == ()
