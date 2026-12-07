@@ -8,13 +8,13 @@ tags:
 subcategory: account
 order: 15.1
 language: fr
-sourceHash: "66174d75f0915d59"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "02ff4aca96827604"
+sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
 ---
 
 # Avis de sécurité : contrôles et corrections
 
-Le contrôle d'exposition indique si un dépôt est concerné. Lorsqu'il l'est, l'agent propose les stratégies adaptées, la recommandée en premier, sous la forme d'une carte de question avec un champ pour une réponse libre. La perte de données est indiquée sur chaque option. Un administrateur d'équipe répond à la carte ([Avis de sécurité](/fr/docs/security-advisories#approvals)).
+Le contrôle d'exposition indique si un dépôt est concerné. Les stratégies ci-dessous sont les corrections définies pour un dépôt concerné, chacune avec sa perte de données indiquée. La carte de questions qui les propose dans l'agent et l'approbation d'une correction par un administrateur d'équipe ([Avis de sécurité](/fr/docs/security-advisories#approvals)) sont prévues et pas encore branchées : aujourd'hui, une stratégie s'exécute avec les commandes `rdc` qu'elle nomme.
 
 ## Contrôle d'exposition
 
@@ -39,9 +39,9 @@ La commande se termine avec le code `1` lorsqu'un dépôt n'a pas pu être lu.
 |---|---|---|
 | Répéter sur un fork, puis appliquer sur place | La correction s'exécute d'abord sur un fork, puis sur le dépôt après un instantané. Recommandée | Aucune en cas de succès. Un retour arrière perd les écritures ultérieures |
 | Sur place avec un instantané | Instantané, application, vérification. Pour les montées de version de correctif | Un retour arrière perd les écritures ultérieures |
-| Corriger sur un fork, puis promouvoir | Le fork est promu et les anciennes données conservées comme fork de sauvegarde | Les écritures entre le fork et la promotion. La carte indique l'écart en minutes |
+| Corriger sur un fork, puis promouvoir | Le fork est promu et les anciennes données conservées comme fork de sauvegarde | Les écritures entre le fork et la promotion |
 | Promouvoir avec gel des écritures | Les écritures sont gelées, un dernier fork est corrigé et promu, puis les écritures reprennent | Aucune. L'interruption est égale à la durée du gel |
-| Promouvoir avec rattrapage | Les modifications depuis le fork sont fusionnées avant la promotion | Possible, car la fusion travaille sur des fichiers. Désactivée pour les dépôts avec des volumes de bases de données |
+| Promouvoir avec rattrapage | Les modifications depuis le fork sont fusionnées avant la promotion | Possible, car la fusion travaille sur des fichiers. Pas pour les dépôts avec des volumes de bases de données ; rien ne l'impose encore |
 | Blue-green par bascule de route | Le trafic bascule vers le fork corrigé et peut revenir aussitôt | Les écritures que le fork n'a pas vues |
 | Canari | Une part pondérée du trafic va d'abord vers l'image corrigée. Dépôts de cluster uniquement | Aucune |
 | Sauvegarde d'abord | Sauvegarder, appliquer sur place, restaurer en cas d'échec | Une restauration perd les écritures ultérieures |
@@ -50,12 +50,10 @@ La commande se termine avec le code `1` lorsqu'un dépôt n'a pas pu être lu.
 
 ## Avant un fork de répétition
 
-L'agent pose deux questions, et le choix le plus restreint est recommandé :
+Prévu : l'agent posera deux questions avant un fork de répétition, recommandera le choix le plus restreint et affichera son invite de correction en lecture seule dans la conversation sous la forme « Prompt from Rediacc, revision N ». D'ici là, les deux se règlent à la main :
 
-1. **Sortie réseau** du fork : registre uniquement, registre plus hôtes listés, Internet ouvert, ou aucune.
-2. **Montage des données** : indique si les données du fork sont montées en lecture seule.
-
-L'invite principale de correction apparaît en lecture seule dans la conversation sous la forme « Prompt from Rediacc, revision N ».
+1. **Sortie réseau** du fork : un nouveau fork reçoit `registry` ; `rdc repo policy set <fork> --egress` définit `none`, `registry`, `open` ou une liste d'hôtes (les registres plus les hôtes listés), voir [Sortie réseau d'un fork](/fr/docs/repositories-limits#fork-egress).
+2. **Montage des données** : `rdc repo fork --read-only` exécute les conteneurs du fork sur une vue en lecture seule de ses données.
 
 ## Choisir
 

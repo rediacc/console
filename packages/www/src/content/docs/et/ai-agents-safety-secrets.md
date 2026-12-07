@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 36
 language: et
-sourceHash: "74df17ed7b0beee7"
-sourceCommit: "dd4fc43f7bc08d2afabac363921035b799d801f2"
+sourceHash: "82a6cbde3627f10a"
+sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
 ---
 
 Tundlikud muudatused järgivad käsu `passwd(1)` reeglit: saladuse muutmiseks tõesta, et praegune väärtus on teada. Inimesed ja agendid läbivad sama värava, klaviatuurist möödapääsu pole. Saladused varjatakse ka lugemisel, nii et agent saab väärtust jälgida seda nägemata.
@@ -61,7 +61,7 @@ Sisseehitatud leevendus on [hoidlapõhised saladused](/et/docs/repositories-secr
 Kaks tava sulgevad ülejäänud lüngad:
 
 1. Hoia tootmismandaadid hoidla enda failidest väljas. Tõmmisesse sisse pandud `.env` või `up()` ajal kettale kirjutatud mandaat kopeeritakse igasse hargnemisse. Tõsta olemasolevad hoidlapõhistesse saladustesse.
-2. Piira hargnemise väljuvat võrku, kus rakendus seda lubab. Hargnemispõhiseid väljapääsuloendeid veel ei ole.
+2. Piira hargnemise väljuvat võrku, kus rakendus seda lubab. Uus hargnemine saab poliitika `registry` ning `rdc repo policy set <fork> --egress` kitsendab selle väärtusele `none` või laiendab hostide loendiks ([Hargnemise väljuv liiklus](/et/docs/repositories-limits#fork-egress)).
 
 ## Seotud
 

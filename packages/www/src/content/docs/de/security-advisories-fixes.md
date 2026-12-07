@@ -8,13 +8,13 @@ tags:
 subcategory: account
 order: 15.1
 language: de
-sourceHash: "66174d75f0915d59"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "02ff4aca96827604"
+sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
 ---
 
 # Sicherheitshinweise: Prüfungen und Lösungen
 
-Die Exposure-Prüfung sagt, ob ein Repository betroffen ist. Ist es das, bietet der Agent die passenden Strategien an, die empfohlene zuerst, als eine Fragekarte mit einem Feld für eine eigene Antwort. Der Datenverlust wird bei jeder Option genannt. Eine Fragekarte beantwortet ein Team-Admin ([Sicherheitshinweise](/de/docs/security-advisories#approvals)).
+Die Exposure-Prüfung sagt, ob ein Repository betroffen ist. Die Strategien unten sind die für ein betroffenes Repository definierten Lösungen, jeweils mit angegebenem Datenverlust. Die Fragekarte, die sie im Agenten anbietet, und die Freigabe einer Lösung durch einen Team-Admin ([Sicherheitshinweise](/de/docs/security-advisories#approvals)) sind geplant und noch nicht angebunden: Heute wird eine Strategie mit den `rdc`-Befehlen ausgeführt, die sie nennt.
 
 ## Exposure-Prüfung
 
@@ -39,9 +39,9 @@ Der Befehl endet mit `1`, wenn ein Repository nicht gelesen werden konnte.
 |---|---|---|
 | Auf einem Fork proben, dann an Ort und Stelle anwenden | Die Lösung läuft zuerst auf einem Fork, dann nach einem Snapshot auf dem Repository. Empfohlen | Keiner bei Erfolg. Ein Rollback verliert spätere Schreibvorgänge |
 | An Ort und Stelle mit Snapshot | Snapshot, anwenden, verifizieren. Für Patch-Level-Updates | Ein Rollback verliert spätere Schreibvorgänge |
-| Auf einem Fork beheben, dann promoten | Der Fork wird promotet, und die alten Daten bleiben als Backup-Fork erhalten | Schreibvorgänge zwischen dem Fork und dem Promote. Die Karte nennt die Lücke in Minuten |
+| Auf einem Fork beheben, dann promoten | Der Fork wird promotet, und die alten Daten bleiben als Backup-Fork erhalten | Schreibvorgänge zwischen dem Fork und dem Promote |
 | Promoten mit Schreibstopp | Schreibvorgänge werden eingefroren, ein letzter Fork wird behoben und promotet, dann laufen Schreibvorgänge weiter | Keiner. Die Ausfallzeit entspricht dem Stopp |
-| Promoten mit Nachholen | Änderungen seit dem Fork werden vor dem Promote zusammengeführt | Möglich, weil das Zusammenführen auf Dateien arbeitet. Aus bei Repositories mit Datenbank-Volumes |
+| Promoten mit Nachholen | Änderungen seit dem Fork werden vor dem Promote zusammengeführt | Möglich, weil das Zusammenführen auf Dateien arbeitet. Nicht für Repositories mit Datenbank-Volumes; bisher erzwingt das nichts |
 | Blue-Green per Routenwechsel | Der Datenverkehr wechselt auf den behobenen Fork und kann sofort zurückwechseln | Schreibvorgänge, die der Fork nicht sah |
 | Canary | Ein gewichteter Anteil des Datenverkehrs geht zuerst an das behobene Image. Nur Cluster-Repositories | Keiner |
 | Erst Backup | Sichern, an Ort und Stelle anwenden, bei Fehlschlag wiederherstellen | Eine Wiederherstellung verliert spätere Schreibvorgänge |
@@ -50,12 +50,10 @@ Der Befehl endet mit `1`, wenn ein Repository nicht gelesen werden konnte.
 
 ## Vor einem Probe-Fork
 
-Der Agent stellt zwei Fragen und empfiehlt die engste Wahl:
+Geplant: Der Agent wird vor einem Probe-Fork zwei Fragen stellen, die engste Wahl empfehlen und seinen Lösungs-Prompt im Chat schreibgeschützt als „Prompt from Rediacc, revision N“ anzeigen. Bis dahin werden beide von Hand gesetzt:
 
-1. **Netzwerk-Egress** des Forks: nur Registry, Registry plus gelistete Hosts, offenes Internet oder keiner.
-2. **Daten-Mount**: ob die Daten des Forks schreibgeschützt eingebunden werden.
-
-Der Haupt-Prompt der Lösung erscheint im Chat schreibgeschützt als „Prompt from Rediacc, revision N“.
+1. **Netzwerk-Egress** des Forks: Ein neuer Fork erhält `registry`; `rdc repo policy set <fork> --egress` setzt `none`, `registry`, `open` oder eine Host-Liste (die Registries plus die gelisteten Hosts), siehe [Egress eines Forks](/de/docs/repositories-limits#fork-egress).
+2. **Daten-Mount**: `rdc repo fork --read-only` führt die Container des Forks auf einer schreibgeschützten Sicht seiner Daten aus.
 
 ## Auswählen
 

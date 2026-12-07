@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 36
 language: de
-sourceHash: "74df17ed7b0beee7"
-sourceCommit: "dd4fc43f7bc08d2afabac363921035b799d801f2"
+sourceHash: "82a6cbde3627f10a"
+sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
 ---
 
 Sensible Änderungen folgen der Regel von `passwd(1)`: Um ein Secret zu ändern, muss man beweisen, dass man den aktuellen Wert kennt. Menschen und Agenten durchlaufen dieselbe Schranke, ohne Umweg über die Tastatur. Secrets werden außerdem beim Lesen geschwärzt, sodass ein Agent einen Wert verfolgen kann, ohne ihn zu sehen.
@@ -61,7 +61,7 @@ Die eingebaute Gegenmaßnahme sind [Secrets pro Repository](/de/docs/repositorie
 Zwei Maßnahmen schließen die verbleibenden Lücken:
 
 1. Halten Sie Produktionszugangsdaten aus den eigenen Dateien des Repositorys heraus. Eine `.env`, die ins Image eingecheckt wurde, oder eine Zugangsdatei, die bei `up()` auf ein Volume geschrieben wird, landet in jedem Fork. Verschieben Sie vorhandene in Secrets pro Repository.
-2. Beschränken Sie den ausgehenden Netzwerkverkehr eines Forks, wo die Anwendung das zulässt. Egress-Allowlists pro Fork gibt es noch nicht.
+2. Beschränken Sie den ausgehenden Netzwerkverkehr eines Forks, wo die Anwendung das zulässt. Ein neuer Fork erhält die Richtlinie `registry`, und `rdc repo policy set <fork> --egress` beschränkt sie auf `none` oder erweitert sie um eine Host-Liste ([Egress eines Forks](/de/docs/repositories-limits#fork-egress)).
 
 ## Verwandte Themen
 

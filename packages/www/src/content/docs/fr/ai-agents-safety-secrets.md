@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 36
 language: fr
-sourceHash: "74df17ed7b0beee7"
-sourceCommit: "dd4fc43f7bc08d2afabac363921035b799d801f2"
+sourceHash: "82a6cbde3627f10a"
+sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
 ---
 
 Les modifications sensibles suivent la règle de `passwd(1)` : pour changer un secret, il faut prouver qu'on connaît la valeur actuelle. Les humains et les agents passent par la même porte, sans contournement par le clavier. Les secrets sont aussi masqués à la lecture, de sorte qu'un agent peut suivre une valeur sans la voir.
@@ -61,7 +61,7 @@ L'atténuation intégrée consiste en les [secrets par dépôt](/fr/docs/reposit
 Deux pratiques comblent les lacunes restantes :
 
 1. Gardez les identifiants de production hors des fichiers du dépôt. Un `.env` intégré dans l'image, ou un identifiant écrit dans un volume pendant `up()`, est copié dans chaque fork. Déplacez ceux qui existent déjà vers les secrets par dépôt.
-2. Restreignez le réseau sortant d'un fork là où l'application le permet. Les listes d'autorisation de sortie par fork ne sont pas encore disponibles.
+2. Restreignez le réseau sortant d'un fork là où l'application le permet. Un nouveau fork reçoit la politique `registry`, et `rdc repo policy set <fork> --egress` la restreint à `none` ou l'élargit à une liste d'hôtes ([Sortie réseau d'un fork](/fr/docs/repositories-limits#fork-egress)).
 
 ## Voir aussi
 

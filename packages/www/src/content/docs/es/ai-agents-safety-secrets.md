@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 36
 language: es
-sourceHash: "74df17ed7b0beee7"
-sourceCommit: "dd4fc43f7bc08d2afabac363921035b799d801f2"
+sourceHash: "82a6cbde3627f10a"
+sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
 ---
 
 Los cambios sensibles siguen la regla de `passwd(1)`: para cambiar un secreto hay que demostrar que se conoce el valor actual. Las personas y los agentes pasan por la misma puerta, sin atajos de teclado. Además, los secretos se ocultan al leerlos, de modo que un agente puede seguir un valor sin verlo.
@@ -61,7 +61,7 @@ La mitigación incorporada son los [secretos por repositorio](/es/docs/repositor
 Dos prácticas cierran las brechas restantes:
 
 1. Mantén las credenciales de producción fuera de los archivos del propio repositorio. Un `.env` incluido en la imagen, o una credencial escrita en un volumen durante `up()`, se copia a todos los forks. Mueve las existentes a secretos por repositorio.
-2. Restringe la red saliente de un fork cuando la aplicación lo permita. Las listas de salida permitida por fork aún no están disponibles.
+2. Restringe la red saliente de un fork cuando la aplicación lo permita. Un fork nuevo recibe la política `registry`, y `rdc repo policy set <fork> --egress` la reduce a `none` o la amplía a una lista de hosts ([Salida de red de un fork](/es/docs/repositories-limits#fork-egress)).
 
 ## Relacionado
 

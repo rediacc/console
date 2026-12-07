@@ -8,8 +8,8 @@ tags:
 subcategory: advanced
 order: 8
 language: ja
-sourceHash: "db861b6140dc5bd9"
-sourceCommit: "4c8e5f6dcaf6b6317e8e0f5cf3715f1a547e0c4e"
+sourceHash: "3b26f09feb9baf44"
+sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -80,9 +80,9 @@ echo "Hello from production" > index.html
 
 > 何度でもフォークしてください。ディスクは気づきもしません。
 
-## フォークが*引き継がない*もの: シークレット
+## フォークが*引き継がない*もの: リポジトリごとのシークレット
 
-フォークが意図的に引き継がないものが1つあります。シークレットです。フォークは API キー、データベースパスワード、Stripe トークンを持たない状態で起動します。だからこそ「本番をクローンして、何も壊さない」が実際に機能するのです。サンドボックスは本物の顧客に課金できません。なぜなら、あなたのふりをすることができないからです。この仕組みは [シークレットの管理](/ja/docs/tutorial-managing-secrets) チュートリアルで適切にセットアップします。
+フォークは親のディスクのコピーなので、本番がディスクに置いているものはすべてフォークにも含まれます。`.env`ファイル、設定ファイル内のキー、データベースボリューム内のパスワードなどです。フォークが引き継がないのは、[リポジトリごとのシークレット](/ja/docs/repositories-secrets)(`rdc repo secret`)です。これはディスクとは別に保存されるため、フォークは空のシークレットマップで起動します。そこに保管した本番の認証情報は本番に残り、新しいフォークの外向きのネットワークは`registry`の[送信ポリシー](/ja/docs/repositories-limits#fork-egress)から始まります。認証情報をディスクの外へ移す方法は、[シークレットの管理](/ja/docs/tutorial-managing-secrets)チュートリアルで扱います。
 
 ## 分離を確認する
 

@@ -8,13 +8,13 @@ tags:
 subcategory: account
 order: 15.1
 language: et
-sourceHash: "66174d75f0915d59"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "02ff4aca96827604"
+sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
 ---
 
 # Turvanõuanded: kontrollid ja parandused
 
-Ohustatuse kontroll ütleb, kas hoidla on mõjutatud. Kui on, pakub agent sobivaid strateegiaid, soovitatav esimesena, ühe küsimuskaardina koos väljaga oma vastuse jaoks. Andmekadu on igal valikul välja öeldud. Kaardile vastab meeskonna administraator ([Turvanõuanded](/et/docs/security-advisories#approvals)).
+Ohustatuse kontroll ütleb, kas hoidla on mõjutatud. Allolevad strateegiad on mõjutatud hoidla jaoks määratletud parandused, igaühel on andmekadu nimetatud. Küsimuskaart, mis neid agendis pakub, ja meeskonna administraatori heakskiit parandusele ([Turvanõuanded](/et/docs/security-advisories#approvals)) on planeeritud ning veel ühendamata: täna viiakse strateegia ellu käskudega `rdc`, mida see nimetab.
 
 ## Ohustatuse kontroll
 
@@ -39,9 +39,9 @@ Käsk väljub koodiga `1`, kui hoidlat ei õnnestunud lugeda.
 |---|---|---|
 | Harjuta hargnemisel, seejärel rakenda kohapeal | Parandus töötab esmalt hargnemisel, seejärel hoidlal pärast hetktõmmist. Soovitatav | Edu korral puudub. Tagasipööramine kaotab hilisemad kirjutused |
 | Kohapeal hetktõmmisega | Hetktõmmis, rakenda, kontrolli. Paiga tasemel uuenduste jaoks | Tagasipööramine kaotab hilisemad kirjutused |
-| Paranda hargnemisel, seejärel edenda | Hargnemine edendatakse ja vanad andmed jäävad varukoopia hargnemisena | Kirjutused hargnemise ja edenduse vahel. Kaart nimetab lünga minutites |
+| Paranda hargnemisel, seejärel edenda | Hargnemine edendatakse ja vanad andmed jäävad varukoopia hargnemisena | Kirjutused hargnemise ja edenduse vahel |
 | Edenda kirjutuskülmutusega | Kirjutused külmutatakse, viimane hargnemine parandatakse ja edendatakse, seejärel kirjutused jätkuvad | Puudub. Seisak võrdub külmutusega |
-| Edenda järelejõudmisega | Muudatused alates hargnemisest liidetakse enne edendust | Võimalik, sest liitmine töötab failidel. Andmebaasiköitega hoidlatel väljas |
+| Edenda järelejõudmisega | Muudatused alates hargnemisest liidetakse enne edendust | Võimalik, sest liitmine töötab failidel. Mitte andmebaasiköitega hoidlatele; seda ei jõusta veel miski |
 | Sinine-roheline marsruudi vahetusega | Liiklus lülitub parandatud hargnemisele ja saab kohe tagasi lülituda | Kirjutused, mida hargnemine ei näinud |
 | Kanaar | Kaalutud osa liiklusest läheb esmalt parandatud tõmmisele. Ainult klastri hoidlad | Puudub |
 | Esmalt varukoopia | Tee varukoopia, rakenda kohapeal, ebaõnnestumisel taasta | Taastamine kaotab hilisemad kirjutused |
@@ -50,12 +50,10 @@ Käsk väljub koodiga `1`, kui hoidlat ei õnnestunud lugeda.
 
 ## Enne proovihargnemist
 
-Agent esitab kaks küsimust ja soovitab kõige kitsama valiku:
+Planeeritud: agent esitab enne harjutushargnemist kaks küsimust, soovitab kõige kitsama valiku ja näitab oma paranduse viipa vestluses kirjutuskaitstuna kui „Prompt from Rediacc, revision N“. Seni seatakse mõlemad käsitsi:
 
-1. Hargnemise **võrgust väljuv liiklus**: ainult register, register pluss loetletud hostid, avatud internet või puudub.
-2. **Andmete haakimine**: kas hargnemise andmed haagitakse kirjutuskaitstuna.
-
-Peamine paranduse viip ilmub vestluses kirjutuskaitstuna kui „Prompt from Rediacc, revision N“.
+1. Hargnemise **võrgust väljuv liiklus**: uus hargnemine saab väärtuse `registry`; `rdc repo policy set <fork> --egress` seab väärtuseks `none`, `registry`, `open` või hostide loendi (registrid pluss loetletud hostid), vt [Hargnemise väljuv liiklus](/et/docs/repositories-limits#fork-egress).
+2. **Andmete haakimine**: `rdc repo fork --read-only` käivitab hargnemise konteinerid selle andmete kirjutuskaitstud vaates.
 
 ## Valik
 

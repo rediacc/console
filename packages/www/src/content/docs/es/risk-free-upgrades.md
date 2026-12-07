@@ -1,6 +1,6 @@
 ---
 title: Actualizaciones sin riesgos
-description: Pruebe las actualizaciones de la base de datos sin riesgos mediante la clonación instantánea y las instantáneas cada hora.
+description: "Prueba actualizaciones de bases de datos sin riesgo con forks instantáneos, copias de seguridad programadas y una promoción."
 category: Use Cases
 tags:
   - forking
@@ -8,8 +8,8 @@ tags:
 subcategory: resilience
 order: 4
 language: es
-sourceHash: "852e967b9d505861"
-sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
+sourceHash: "2b24b9c67db89420"
+sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
 ---
 
 > **Pruébalo todo. No arriesgues nada. Actualice con confianza.**
@@ -51,21 +51,22 @@ Aquí es lo que cambia con Rediacc:
 * Se crea un **clon de la base de datos de 100 TB en cuestión de segundos**
 * Las pruebas de actualización se realizan **sin afectar el sistema en vivo**
 
-### 2. **Instantáneas por hora**
-* Se determina **qué paso ha estado fallando desde cuándo** durante el proceso de actualización
-* Las operaciones problemáticas se **identifican de antemano** y se corrigen
+### 2. **Copias de seguridad programadas**
+* Una [estrategia de copias de seguridad](/es/docs/backup-restore-schedules) por hora conserva un punto de restauración para cada hora, y cada ejecución sube solo las celdas que cambiaron
+* Un paso fallido del ensayo se repite desde un fork nuevo; las copias son los puntos de restauración del sistema en vivo, no un registro de qué paso falló
 
-### 3. **Actualización perfecta**
-* Si la actualización falla, **el entorno en vivo no se ve afectado**
-* Si la actualización se realiza correctamente, el nuevo entorno en vivo se convierte en el último clon.
+### 3. **Promoción**
+* Si la actualización falla en el fork, **el entorno en vivo no se ve afectado**
+* Si tiene éxito, `rdc repo promote` intercambia los datos del fork bajo la identidad del repositorio en vivo y conserva los datos antiguos como un fork de respaldo, de modo que una promoción de ese fork lo revierte
+* La promoción detiene ambos repositorios durante el intercambio, y las escrituras que el sistema en vivo recibió después del fork no están en los datos promovidos, salvo que la actualización se repita en el repositorio en vivo o se congelen antes las escrituras (`rdc repo freeze`)
 
 ## Resultado
 
 **Ahorro de tiempo y costos:**
-* El tiempo de respaldo se redujo de **7 días a 10 segundos**
+* Una copia completa para ensayar tardó **segundos en lugar de una copia de respaldo de varios días**; la primera copia de 100 TB sigue tardando lo que tarde la subida
 
 **Actualización sin riesgos:**
-* Los errores se detectaron de antemano en el entorno de prueba → **No hay problemas en el sistema en vivo**
+* Los errores se encontraron primero en el fork → **No hay problemas en el sistema en vivo**
 
-**Tiempo de inactividad cero:**
-* Los clientes y empleados **no sintieron ninguna interrupción**
+**Inactividad breve y planificada:**
+* La única interrupción es la parada y el intercambio de la promoción, en lugar de una ventana de fin de semana

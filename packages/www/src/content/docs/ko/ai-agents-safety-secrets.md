@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 36
 language: ko
-sourceHash: "74df17ed7b0beee7"
-sourceCommit: "dd4fc43f7bc08d2afabac363921035b799d801f2"
+sourceHash: "82a6cbde3627f10a"
+sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
 ---
 
 민감한 변경은 `passwd(1)` 규칙을 따릅니다. 시크릿을 바꾸려면 현재 값을 알고 있음을 증명해야 합니다. 사람과 에이전트가 같은 관문을 통과하며 키보드 우회는 없습니다. 시크릿은 읽을 때도 마스킹되므로, 에이전트는 값을 보지 않고도 값을 추적할 수 있습니다.
@@ -61,7 +61,7 @@ printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsA
 남은 틈은 두 가지 관행으로 막습니다.
 
 1. 프로덕션 자격 증명을 리포지토리 자체 파일에 두지 마세요. 이미지에 커밋된 `.env`나 `up()` 중에 볼륨에 기록한 자격 증명은 모든 포크로 복사됩니다. 기존의 것은 리포지토리별 시크릿으로 옮기세요.
-2. 애플리케이션이 허용하는 곳에서는 포크의 아웃바운드 네트워크를 제한하세요. 포크별 송신 허용 목록은 아직 제공되지 않습니다.
+2. 애플리케이션이 허용하는 곳에서는 포크의 아웃바운드 네트워크를 제한하세요. 새 포크에는 `registry` 정책이 적용되며, `rdc repo policy set <fork> --egress`로 `none`으로 좁히거나 호스트 목록으로 넓힐 수 있습니다([포크 송신](/ko/docs/repositories-limits#fork-egress)).
 
 ## 관련 문서
 

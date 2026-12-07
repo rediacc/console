@@ -8,13 +8,13 @@ tags:
 subcategory: account
 order: 15.1
 language: it
-sourceHash: "66174d75f0915d59"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "02ff4aca96827604"
+sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
 ---
 
 # Avvisi di sicurezza: controlli e correzioni
 
-Il controllo di esposizione dice se un repository è interessato. Quando lo è, l'agente propone le strategie adatte, con quella consigliata per prima, come un'unica scheda di domanda con un campo per una risposta propria. La perdita di dati è dichiarata su ogni opzione. Risponde alla scheda un admin del team ([Avvisi di sicurezza](/it/docs/security-advisories#approvals)).
+Il controllo di esposizione dice se un repository è interessato. Le strategie qui sotto sono le correzioni definite per un repository interessato, ciascuna con la perdita di dati indicata. La scheda di domande che le propone nell'agente e l'approvazione di una correzione da parte di un amministratore del team ([Avvisi di sicurezza](/it/docs/security-advisories#approvals)) sono pianificate e non ancora collegate: oggi una strategia si esegue con i comandi `rdc` che nomina.
 
 ## Controllo di esposizione
 
@@ -39,9 +39,9 @@ Il comando termina con `1` quando un repository non è stato leggibile.
 |---|---|---|
 | Prova su un fork, poi applica sul posto | La correzione viene eseguita prima su un fork, poi sul repository dopo uno snapshot. Consigliata | Nessuna in caso di successo. Un rollback perde le scritture successive |
 | Sul posto con snapshot | Snapshot, applicazione, verifica. Per aggiornamenti a livello di patch | Un rollback perde le scritture successive |
-| Correzione su un fork, poi promozione | Il fork viene promosso e i vecchi dati conservati come fork di backup | Le scritture tra il fork e la promozione. La scheda indica l'intervallo in minuti |
+| Correzione su un fork, poi promozione | Il fork viene promosso e i vecchi dati conservati come fork di backup | Le scritture tra il fork e la promozione |
 | Promozione con blocco delle scritture | Le scritture si bloccano, un fork finale viene corretto e promosso, poi le scritture riprendono | Nessuna. Il fermo equivale al blocco |
-| Promozione con recupero | Le modifiche successive al fork vengono unite prima della promozione | Possibile, perché l'unione opera sui file. Disattivata per i repository con volumi di database |
+| Promozione con recupero | Le modifiche successive al fork vengono unite prima della promozione | Possibile, perché l'unione opera sui file. Non per i repository con volumi di database; per ora nulla lo impone |
 | Blue-green con cambio di route | Il traffico passa al fork corretto e può tornare indietro subito | Le scritture che il fork non ha visto |
 | Canary | Una quota ponderata di traffico va prima all'immagine corretta. Solo repository di cluster | Nessuna |
 | Prima il backup | Backup, applicazione sul posto, ripristino in caso di errore | Un ripristino perde le scritture successive |
@@ -50,12 +50,10 @@ Il comando termina con `1` quando un repository non è stato leggibile.
 
 ## Prima di un fork di prova
 
-L'agente pone due domande, e viene consigliata la scelta più restrittiva:
+Pianificato: l'agente porrà due domande prima di un fork di prova, consigliando la scelta più restrittiva, e mostrerà il prompt della correzione in sola lettura nella chat come "Prompt from Rediacc, revision N". Fino ad allora entrambe si impostano a mano:
 
-1. **Egress di rete** del fork: solo registry, registry più host elencati, internet aperto, oppure nessuno.
-2. **Mount dei dati**: se i dati del fork sono montati in sola lettura.
-
-Il prompt principale della correzione compare in sola lettura nella chat come "Prompt from Rediacc, revision N".
+1. **Egress di rete** del fork: un nuovo fork riceve `registry`; `rdc repo policy set <fork> --egress` imposta `none`, `registry`, `open` o un elenco di host (i registry più gli host elencati), vedi [Egress dei fork](/it/docs/repositories-limits#fork-egress).
+2. **Mount dei dati**: `rdc repo fork --read-only` esegue i container del fork su una vista in sola lettura dei suoi dati.
 
 ## Scegliere
 

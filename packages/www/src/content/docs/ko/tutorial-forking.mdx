@@ -8,8 +8,8 @@ tags:
 subcategory: advanced
 order: 8
 language: ko
-sourceHash: "db861b6140dc5bd9"
-sourceCommit: "4c8e5f6dcaf6b6317e8e0f5cf3715f1a547e0c4e"
+sourceHash: "3b26f09feb9baf44"
+sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -80,9 +80,9 @@ echo "Hello from production" > index.html
 
 > 다섯 번 포크해도 디스크는 알아채지도 못합니다.
 
-## 포크가 *상속하지 않는* 것: 시크릿
+## 포크가 *상속하지 않는* 것: 리포지토리별 시크릿
 
-포크가 의도적으로 따르지 않는 한 가지가 있습니다: 시크릿입니다. 포크는 API 키, 데이터베이스 비밀번호, Stripe 토큰 없이 시작합니다. 그래서 "프로덕션 복제, 아무것도 망가뜨리지 않음"이 실제로 작동합니다. 샌드박스는 여러분인 척 할 수 없으므로 실제 고객에게 청구할 수 없습니다. [시크릿 관리](/ko/docs/tutorial-managing-secrets) 튜토리얼에서 이것을 제대로 설정합니다.
+포크는 부모 디스크의 복사본이므로, 프로덕션이 디스크에 두는 모든 것이 포크에도 들어 있습니다. `.env` 파일, 설정 파일 안의 키, 데이터베이스 볼륨 안의 비밀번호가 그렇습니다. 포크가 상속하지 않는 것은 [리포지토리별 시크릿](/ko/docs/repositories-secrets)(`rdc repo secret`)입니다. 이는 디스크와 따로 보관되므로 포크는 빈 시크릿 맵으로 시작합니다. 여기에 보관한 프로덕션 자격 증명은 프로덕션에 남고, 새 포크의 아웃바운드 네트워크는 `registry` [송신 정책](/ko/docs/repositories-limits#fork-egress)으로 시작합니다. [시크릿 관리](/ko/docs/tutorial-managing-secrets) 튜토리얼에서 자격 증명을 디스크 밖으로 옮깁니다.
 
 ## 격리 확인
 

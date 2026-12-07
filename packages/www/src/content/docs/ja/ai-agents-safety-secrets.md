@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 36
 language: ja
-sourceHash: "74df17ed7b0beee7"
-sourceCommit: "dd4fc43f7bc08d2afabac363921035b799d801f2"
+sourceHash: "82a6cbde3627f10a"
+sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
 ---
 
 機密性の高い変更は、`passwd(1)`と同じルールに従います。シークレットを変更するには、現在の値を知っていることを証明しなければなりません。人もエージェントも同じゲートを通り、キーボードからの迂回路はありません。シークレットは読み取り時にもマスキングされるため、エージェントは値を見なくても追跡できます。
@@ -61,7 +61,7 @@ printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsA
 残りの隙間は、2つの運用で埋められます。
 
 1. 本番の認証情報を、リポジトリ自身のファイルに置かないようにします。イメージにコミットされた`.env`や、`up()`の間にボリュームに書き込まれた認証情報は、すべてのフォークにコピーされます。既存のものは、リポジトリごとのシークレットに移してください。
-2. アプリケーションが許す範囲で、フォークの外向きのネットワークを制限します。フォークごとの送信許可リストは、まだ利用できません。
+2. アプリケーションが許す範囲で、フォークの外向きのネットワークを制限します。新しいフォークには`registry`ポリシーが適用され、`rdc repo policy set <fork> --egress`で`none`に絞るか、ホストの一覧に広げられます([フォークの外向き通信](/ja/docs/repositories-limits#fork-egress))。
 
 ## 関連ページ
 

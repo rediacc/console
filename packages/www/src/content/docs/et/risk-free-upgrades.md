@@ -1,6 +1,6 @@
 ---
 title: Riskivabad täiendused
-description: Testi andmebaasi täiendusi riskivabalt hetkekloonitamise ja igatuunniste hetktõmmiste abil.
+description: "Testi andmebaasi täiendusi riskita hetkeliste hargnemiste, ajastatud varukoopiate ja edenduse abil."
 category: Use Cases
 tags:
   - forking
@@ -8,8 +8,8 @@ tags:
 subcategory: resilience
 order: 4
 language: et
-sourceHash: "852e967b9d505861"
-sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
+sourceHash: "2b24b9c67db89420"
+sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
 ---
 
 > **Testi kõike. Riskita midagi. Värskendu enesekindlalt.**
@@ -51,21 +51,22 @@ Siin näete, mis muutub Rediacciga:
 * **100 TB andmebaasi klooni luuakse sekundites**
 * Täienduse teste teostatakse **ilma elussüsteemi mõjutamata**
 
-### 2. **Igatuunnised hetktõmmised**
-* **Määratakse, milline etapp on millest alates ebaõnnestunud** täiendusprotsessi käigus
-* Probleemkohad **tuvastatakse eelnevalt** ja parandatakse
+### 2. **Ajastatud varukoopiad**
+* Igatunnine [varundusstrateegia](/et/docs/backup-restore-schedules) hoiab iga tunni kohta taastepunkti ja iga käivitus laadib üles ainult muutunud lahtrid
+* Harjutuse ebaõnnestunud etappi korratakse värskelt hargnemiselt; varukoopiad on elussüsteemi taastepunktid, mitte ülevaade sellest, milline etapp ebaõnnestus
 
-### 3. **Sujuv täiendus**
-* Kui täiendus ebaõnnestub, **ei mõjutata elussüsteemi**
-* Kui täiendus õnnestub, muutub klooni uueks elussüsteemiks
+### 3. **Edendus**
+* Kui täiendus hargnemisel ebaõnnestub, **ei mõjutata elussüsteemi**
+* Kui see õnnestub, vahetab `rdc repo promote` hargnemise andmed elushoidla identiteedi alla ja jätab vanad andmed varukoopia hargnemisena, nii et selle hargnemise edendus pöörab muudatuse tagasi
+* Edendus peatab vahetuseks mõlemad hoidlad ning kirjutused, mille elussüsteem pärast hargnemist vastu võttis, ei ole edendatud andmetes, kui täiendust ei korrata elushoidlal või kirjutusi enne ei külmutata (`rdc repo freeze`)
 
 ## Tulemus
 
 **Aja ja kulude kokkuhoid:**
-* Varukoopia aeg vähenes **7 päevast 10 sekundisse**
+* Täielik koopia harjutamiseks valmis **sekunditega mitmepäevase varukoopia asemel**; 100 TB esimene varukoopia võtab endiselt nii kaua kui üleslaadimine
 
 **Riskivaba täiendus:**
-* Vead tuvastatakse testikeskkonnas → **Elussüsteemis probleeme pole**
+* Vead leiti esmalt hargnemisel → **Elussüsteemis probleeme pole**
 
-**Seisakuid pole:**
-* Kliendid ja töötajad **ei märganud häireid**
+**Lühike, planeeritud seisak:**
+* Ainus katkestus on edenduse peatamine ja vahetus, mitte nädalavahetuse aken

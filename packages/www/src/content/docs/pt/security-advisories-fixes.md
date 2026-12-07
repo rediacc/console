@@ -8,13 +8,13 @@ tags:
 subcategory: account
 order: 15.1
 language: pt
-sourceHash: "66174d75f0915d59"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "02ff4aca96827604"
+sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
 ---
 
 # Avisos de segurança: verificações e correções
 
-A verificação de exposição indica se um repositório está afetado. Quando está, o agente oferece as estratégias adequadas, a recomendada em primeiro lugar, num único cartão de pergunta com um campo para uma resposta própria. A perda de dados é indicada em cada opção. Um administrador da equipa responde ao cartão ([Avisos de segurança](/pt/docs/security-advisories#approvals)).
+A verificação de exposição indica se um repositório está afetado. As estratégias abaixo são as correções definidas para um repositório afetado, cada uma com a perda de dados indicada. O cartão de perguntas que as oferece no agente e a aprovação de uma correção por um administrador da equipa ([Avisos de segurança](/pt/docs/security-advisories#approvals)) estão planeados e ainda não ligados: hoje uma estratégia executa-se com os comandos `rdc` que nomeia.
 
 ## Verificação de exposição
 
@@ -39,9 +39,9 @@ O comando termina com `1` quando um repositório não pôde ser lido.
 |---|---|---|
 | Ensaio num fork e depois aplicação no local | A correção corre primeiro num fork e depois no repositório após um snapshot. Recomendada | Nenhuma em caso de êxito. Uma reversão perde as escritas posteriores |
 | No local com um snapshot | Snapshot, aplicação, verificação. Para atualizações ao nível de patch | Uma reversão perde as escritas posteriores |
-| Correção num fork e depois promoção | O fork é promovido e os dados antigos ficam como um fork de backup | Escritas entre o fork e a promoção. O cartão indica o intervalo em minutos |
+| Correção num fork e depois promoção | O fork é promovido e os dados antigos ficam como um fork de backup | Escritas entre o fork e a promoção |
 | Promoção com congelamento de escritas | As escritas congelam, um fork final é corrigido e promovido, e as escritas retomam depois | Nenhuma. A indisponibilidade equivale ao congelamento |
-| Promoção com atualização | As alterações desde o fork são fundidas antes da promoção | Possível, porque o merge trabalha sobre ficheiros. Desativada para repositórios com volumes de bases de dados |
+| Promoção com atualização | As alterações desde o fork são fundidas antes da promoção | Possível, porque o merge trabalha sobre ficheiros. Não para repositórios com volumes de bases de dados; nada o impõe ainda |
 | Blue-green por mudança de rota | O tráfego passa para o fork corrigido e pode voltar de imediato | Escritas que o fork não viu |
 | Canary | Uma fração ponderada do tráfego vai primeiro para a imagem corrigida. Apenas repositórios de cluster | Nenhuma |
 | Backup primeiro | Backup, aplicação no local, restauro em caso de falha | Um restauro perde as escritas posteriores |
@@ -50,12 +50,10 @@ O comando termina com `1` quando um repositório não pôde ser lido.
 
 ## Antes de um fork de ensaio
 
-O agente faz duas perguntas, e a escolha mais restrita é a recomendada:
+Planeado: o agente fará duas perguntas antes de um fork de ensaio, recomendando a escolha mais restrita, e mostrará o pedido da correção em modo só de leitura no chat como "Prompt from Rediacc, revision N". Até lá, ambas definem-se à mão:
 
-1. **Saída de rede** do fork: apenas o registo, o registo mais anfitriões listados, internet aberta, ou nenhuma.
-2. **Montagem de dados**: se os dados do fork são montados só de leitura.
-
-O pedido principal da correção aparece no chat em modo só de leitura como "Prompt from Rediacc, revision N".
+1. **Saída de rede** do fork: um novo fork recebe `registry`; `rdc repo policy set <fork> --egress` define `none`, `registry`, `open` ou uma lista de anfitriões (os registos mais os anfitriões listados), ver [Saída de rede dos forks](/pt/docs/repositories-limits#fork-egress).
+2. **Montagem de dados**: `rdc repo fork --read-only` executa os contentores do fork sobre uma vista só de leitura dos seus dados.
 
 ## Escolher
 

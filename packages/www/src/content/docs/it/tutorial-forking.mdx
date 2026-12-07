@@ -8,8 +8,8 @@ tags:
 subcategory: advanced
 order: 8
 language: it
-sourceHash: "db861b6140dc5bd9"
-sourceCommit: "4c8e5f6dcaf6b6317e8e0f5cf3715f1a547e0c4e"
+sourceHash: "3b26f09feb9baf44"
+sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -80,9 +80,9 @@ Ecco perché il tuo disco non esplode. Cinque fork di un repo da 100 GB? Ancora 
 
 > Fai il fork cinque volte se vuoi: il tuo disco non se ne accorgerà nemmeno.
 
-## Cosa i fork *non* ereditano: i segreti
+## Cosa i fork *non* ereditano: i segreti per repository
 
-C'è una cosa che il fork deliberatamente non segue: i segreti. Un fork inizia senza chiavi API, senza password del database, senza token Stripe. Ecco perché "clona la produzione, non rompere nulla" funziona davvero: la tua sandbox non può addebitare ai clienti reali perché non può fingersi te. Configuriamo questo correttamente nel tutorial [Gestione dei Segreti](/it/docs/tutorial-managing-secrets).
+Un fork è una copia del disco del parent, quindi tutto ciò che la produzione tiene su disco è anche nel fork: un file `.env`, una chiave in un file di configurazione, una password in un volume di database. Ciò che il fork non eredita sono i [segreti per repository](/it/docs/repositories-secrets) (`rdc repo secret`): vivono separati dal disco, quindi un fork si avvia con una mappa dei segreti vuota. Le credenziali di produzione conservate lì restano con la produzione, e la rete in uscita di un nuovo fork parte con la [policy di egress](/it/docs/repositories-limits#fork-egress) `registry`. Il tutorial [Gestione dei Segreti](/it/docs/tutorial-managing-secrets) sposta le credenziali fuori dal disco.
 
 ## Verifica l'isolamento
 
