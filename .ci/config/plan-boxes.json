@@ -2821,8 +2821,8 @@
       "owner": "164e0358",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 16,
-      "done": 1,
+      "open": 14,
+      "done": 3,
       "open_sigs": [
         "040779ae",
         "1e6c8fb7",
@@ -2832,17 +2832,17 @@
         "45f783c6",
         "4625c57b",
         "4b6bfb84",
-        "5e962953",
         "715e4218",
         "730bbbe2",
         "934e4b10",
         "aff21ed4",
-        "bdb63b86",
         "c5d17548",
         "f255e09f"
       ],
       "done_sigs": [
-        "b1462026"
+        "5e962953",
+        "b1462026",
+        "bdb63b86"
       ]
     },
     "agent/plans/PLAN-fu-docs-translation.md": {
@@ -2937,15 +2937,14 @@
       "owner": "164e0358",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 16,
-      "done": 0,
+      "open": 15,
+      "done": 1,
       "open_sigs": [
         "102557df",
         "17cb98ec",
         "241e78e9",
         "4a832bcf",
         "6921f7e2",
-        "6e5738e2",
         "9081b784",
         "90a44792",
         "91e7c74c",
@@ -2957,42 +2956,44 @@
         "f255e09f",
         "f82caa47"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "6e5738e2"
+      ]
     },
     "agent/plans/PLAN-fu-secrets.md": {
       "status": "approved",
       "owner": "164e0358",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 12,
-      "done": 0,
+      "open": 9,
+      "done": 3,
       "open_sigs": [
         "049ac4f2",
         "1a2e5ca3",
-        "41471bd4",
         "607c5e22",
         "6e18144b",
-        "b3e8d47a",
         "c0f0d9a9",
         "c14e6773",
         "ceb4aad5",
         "dfff9113",
-        "ea795422",
-        "f5272010"
+        "ea795422"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "41471bd4",
+        "b3e8d47a",
+        "f5272010"
+      ]
     },
     "agent/plans/PLAN-fu-security-now.md": {
       "status": "approved",
       "owner": "164e0358",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 15,
-      "done": 1,
+      "open": 13,
+      "done": 3,
       "open_sigs": [
         "08d3c558",
         "4848ba11",
-        "584dd149",
         "64fc0120",
         "78e36835",
         "8c3b9ed6",
@@ -3003,11 +3004,12 @@
         "cf617769",
         "d22ac567",
         "e863aade",
-        "f255e09f",
-        "fbc24e21"
+        "f255e09f"
       ],
       "done_sigs": [
-        "f9e9fe51"
+        "584dd149",
+        "f9e9fe51",
+        "fbc24e21"
       ]
     },
     "agent/plans/PLAN-fu-signed-updates.md": {

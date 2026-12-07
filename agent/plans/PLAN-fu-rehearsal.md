@@ -47,9 +47,10 @@ For every writer box the failing test and its fix land in one commit, with the r
 - [ ] RHL0 [live] Bench test 12 of agent/programs/fork-upgrades/package/02-review-r4.md section 4: the share of shipped templates that start and pass health with empty or placeholder secrets. No check id exists.
   Depends on: none.
   Accept: evidence recorded on this box: each template, its start and health result, and the share
-- [ ] RH1 [writer] Change description, recipe types and the recipe hash.
+- [x] RH1 [writer] Change description, recipe types and the recipe hash.
   Depends on: none.
   Owns: private/renet/pkg/recipe/types.go (new), private/renet/pkg/recipe/hash.go (new) and their tests. Tests first: the hash ignores a changed argv. Accept: `cd private/renet && go test ./pkg/recipe/...` rc 0
+    (ticked) 2026-12-07T17:40:27Z by d778be9d: present (survey judge, round ecf12aa9): landed 392889541e, every clause found in the tree; private/renet/pkg/recipe/types.go:28
 - [ ] RH2 [writer] Recipe from diff(B to E): text on config paths under a size cap, image digests and commands; an identity-string scan.
   Depends on: RH1, PLAN-fu-foundation.md#FD2.
   Owns: private/renet/pkg/recipe/build.go (new) and its test. Tests first: a binary file on a config path is carried. Accept: `cd private/renet && go test ./pkg/recipe/...` rc 0

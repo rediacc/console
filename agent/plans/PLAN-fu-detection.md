@@ -43,9 +43,10 @@ Every line below was re-read in /home/developer/console on 2026-12-07.
 
 For every writer box the failing test and its fix land in one commit, with the red run quoted in the commit body; no red-only commit is pushed.
 
-- [ ] DT1 [writer] One origin and one pointer format for the data bundles: the CLI models root (packages/cli/src/services/server/bundle/models.ts:58-60) and renet's DefaultOrigin (private/renet/pkg/models/source_http.go:15) agree.
+- [x] DT1 [writer] One origin and one pointer format for the data bundles: the CLI models root (packages/cli/src/services/server/bundle/models.ts:58-60) and renet's DefaultOrigin (private/renet/pkg/models/source_http.go:15) agree.
   Depends on: none.
   Owns: packages/cli/src/services/server/bundle/models.ts, packages/cli/src/services/server/__tests__/bundle-origin.test.ts (new). Tests first: an origin-equality test comparing the CLI root with the renet constant fails today. Accept: `cd packages/cli && npx vitest run src/services/server` rc 0
+    (ticked) 2026-12-07T17:40:22Z by d778be9d: present (survey judge, round ecf12aa9): landed 9b797f8bbc, every clause found in the tree; packages/cli/src/services/server/bundle/models.ts:59
 - [ ] DT2 [writer] vulndb verifier on the pkg/models layout with a per-purpose key, a signed date and a "detection data stale" state; the last good copy is kept.
   Depends on: PLAN-post-quantum.md#PQ2.
   Owns: private/renet/pkg/vulndb/** (new, except malware.go), private/renet/pkg/models/keys/keys.go. Tests first: a replayed older pointer is accepted. Accept: `cd private/renet && go test ./pkg/vulndb/...` rc 0
@@ -68,9 +69,10 @@ For every writer box the failing test and its fix land in one commit, with the r
 - [ ] DT8 [writer] Language packages inside images (npm, PyPI, Composer, Maven, Go modules), report-only.
   Depends on: DT7.
   Owns: private/renet/pkg/inventory/lang/** (new). Tests first: lockfile fixtures yield no packages. Accept: `cd private/renet && go test ./pkg/inventory/...` rc 0
-- [ ] DT9 [writer] Babysitter advisory producer: `collectBabysitFindings` (packages/shared/src/findings/babysit.ts:427) gains an advisory source fed by the machine scan.
+- [x] DT9 [writer] Babysitter advisory producer: `collectBabysitFindings` (packages/shared/src/findings/babysit.ts:427) gains an advisory source fed by the machine scan.
   Depends on: none.
   Owns: packages/shared/src/findings/babysit.ts, packages/cli/src/services/babysit/collect.ts. Tests first: no `advisory.*` code is ever emitted. Accept: `cd packages/shared && npx vitest run src/findings && cd ../cli && npx vitest run src/services/babysit` rc 0
+    (ticked) 2026-12-07T17:40:25Z by d778be9d: present (survey judge, round ecf12aa9): landed 790d3aa06c, every clause found in the tree; packages/shared/src/findings/babysit.ts:355
 - [ ] DT10 [writer] Change cases (upgrade, security fix, maintenance) generalising advisory cases (packages/shared/src/advisory/case.ts:15-35).
   Depends on: none.
   Owns: packages/shared/src/advisory/case.ts, packages/shared/src/advisory/schema.ts, private/account/src/services/fix-case.service.ts, private/account/src/db/schema.ts (the kind column only), private/account/drizzle/0216_*.sql (new; numbered at write time after the highest on main). Tests first: a `kind` field is rejected by the schema. Accept: `cd packages/shared && npx vitest run src/advisory && cd ../../private/account && npx vitest run tests/integration/fix-cases.test.ts` rc 0

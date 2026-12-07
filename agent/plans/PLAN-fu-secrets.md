@@ -32,15 +32,18 @@ Every line below was re-read in /home/developer/console on 2026-12-07.
 - [ ] FKC1 [lead] Ask the owners of PLAN-config-editor and PLAN-config-change-awareness (ConfigEditor.tsx) to hide reveal for repo secret paths; align with PLAN-sma-secrets SC5 and SC8; `ui/tabs.tsx` stays with PLAN-chat-surface.
   Depends on: none.
   Owns: the worklist items only. Accept: the worklist item ids recorded in the tick evidence
-- [ ] FK1 [writer] Every CLI reveal path keeps repo secret values as stubs: `config edit --reveal` and `--dump --reveal` (packages/cli/src/commands/config/edit.ts:70-85) and `config show --reveal` (packages/cli/src/commands/config.ts:253, :416).
+- [x] FK1 [writer] Every CLI reveal path keeps repo secret values as stubs: `config edit --reveal` and `--dump --reveal` (packages/cli/src/commands/config/edit.ts:70-85) and `config show --reveal` (packages/cli/src/commands/config.ts:253, :416).
   Depends on: none.
   Owns: packages/cli/src/commands/config.ts, packages/cli/src/commands/config/edit.ts, packages/cli/src/commands/__tests__/config-show-reveal-secret-paths.test.ts (new). Tests first: the test expects a stub for a repo secret path from each command and gets the value today. Accept: `cd packages/cli && npx vitest run src/commands/__tests__` rc 0
-- [ ] FK2 [writer] The server reveal refuses repo secret paths (private/account/src/routes/console.ts:1494-1512).
+    (ticked) 2026-12-07T17:40:16Z by d778be9d: present (survey judge, round ecf12aa9): landed 01c6540312, every clause found in the tree; packages/cli/src/commands/config/edit.ts:77
+- [x] FK2 [writer] The server reveal refuses repo secret paths (private/account/src/routes/console.ts:1494-1512).
   Depends on: none.
   Owns: private/account/src/routes/console.ts, private/account/tests/integration/console-reveal.test.ts. Tests first: a reveal of a repo secret path answers 200 today. Accept: `cd private/account && npx vitest run tests/integration/console-reveal.test.ts` rc 0
-- [ ] FK3 [writer] A per-key audit event carrying the key name and a change counter, never the value or a digest.
+    (ticked) 2026-12-07T17:40:18Z by d778be9d: present (survey judge, round ecf12aa9): landed 74c1beba2f, every clause found in the tree; private/account/src/routes/console.ts:415
+- [x] FK3 [writer] A per-key audit event carrying the key name and a change counter, never the value or a digest.
   Depends on: none.
   Owns: packages/shared/src/audit/console-events.ts, packages/shared/src/audit/__tests__/console-events.test.ts, packages/cli/src/commands/repo-secret.ts. Tests first: an event schema test for the new event. Accept: `(cd packages/shared && npx vitest run src/audit) && (cd packages/cli && npx vitest run src/commands)` rc 0
+    (ticked) 2026-12-07T17:40:20Z by d778be9d: present (survey judge, round ecf12aa9): landed e875a987a6, every clause found in the tree; packages/shared/src/audit/console-events.ts:40
 - [ ] FK4 [writer] A per-key fork policy `none|placeholder|test-value`, `none` by default, plus one GEN edit.
   Depends on: FK3.
   Owns: packages/shared/src/config-schema/secrets-schema.ts, packages/cli/src/commands/repo-secret.ts, GEN (packages/shared/src/cli-contract/data/contract.generated.ts, packages/cli/src/config/command-docs.ts, packages/cli/src/i18n/locales/*/cli.json). Tests first: a registerFork fixture shows a value copied into the fork where the policy says `none`. Accept: `(cd packages/shared && npx vitest run src/config-schema) && npm run check:cli-docs` rc 0

@@ -42,9 +42,10 @@ Every line below was re-read in /home/developer/console on 2026-12-07.
 - [ ] FSC1 [lead] I2: add the correction line to PLAN-ai-security-fixes-mobile RV5 ("replaced by PLAN-fu-security-now.md#FS4, no `--force`") and file a worklist item to that plan's owner.
   Depends on: none.
   Owns: the worklist item only. Accept: the worklist item id recorded in the tick evidence
-- [ ] FS1 [writer] S1: merge reads, writes and deletes resolve beneath the result mount, and `--base` is validated as a GUID (private/renet/pkg/repomerge/merge.go:147-184).
+- [x] FS1 [writer] S1: merge reads, writes and deletes resolve beneath the result mount, and `--base` is validated as a GUID (private/renet/pkg/repomerge/merge.go:147-184).
   Depends on: none.
   Owns: private/renet/pkg/repomerge/merge.go, private/renet/pkg/repomerge/merge_test.go, private/renet/cmd/renet/repository_merge.go. Tests first: the private S1 fixture expects a refusal and fails today. Accept: `cd private/renet && go test ./pkg/repomerge/...` rc 0
+    (ticked) 2026-12-07T17:40:11Z by d778be9d: present (survey judge, round ecf12aa9): landed df26ad2c2a, every clause found in the tree; private/renet/pkg/repomerge/merge.go:48
 - [ ] FS4 [writer] S4: the `PlanMerge` database guard (private/renet/pkg/repository/merge_plan.go:86-130) becomes a hard refusal with no override; file mode and owner are kept on every merged file.
   Depends on: FS1.
   Owns: private/renet/pkg/repository/merge_plan.go, private/renet/pkg/repository/merge_plan_test.go, private/renet/cmd/renet/repository_merge_threeway.go, then private/renet/pkg/repomerge/merge.go after FS1. Tests first: `--resolve` over a database-directory fixture succeeds today. Accept: `cd private/renet && go test ./pkg/repository/... ./pkg/repomerge/...` rc 0
@@ -57,9 +58,10 @@ Every line below was re-read in /home/developer/console on 2026-12-07.
 - [ ] FS5 [writer] S2b report-only: the first holder of each host is recorded in machine state and later claims are logged, nothing refused yet (enforcement is PLAN-fu-foundation FD7).
   Depends on: FS3.
   Owns: private/renet/pkg/router/claims.go (new), private/renet/pkg/router/claims_test.go (new), private/renet/pkg/router/docker.go. Tests first: the recorded holder flips with start order today. Accept: `cd private/renet && go test ./pkg/router/...` rc 0
-- [ ] FS6 [writer] S7: the kube lifecycle gets a namespace-bound credential instead of the admin kubeconfig; cluster-scoped kinds need a grant (private/renet/pkg/reporuntime/kube.go:657-683).
+- [x] FS6 [writer] S7: the kube lifecycle gets a namespace-bound credential instead of the admin kubeconfig; cluster-scoped kinds need a grant (private/renet/pkg/reporuntime/kube.go:657-683).
   Depends on: none.
   Owns: private/renet/pkg/reporuntime/kube.go, private/renet/pkg/kube/manifest.go, private/renet/cmd/renet/reporuntime_dispatch.go, private/renet/pkg/reporuntime/contract_fixture_kube_test.go. Tests first: the contract fixture reads a second namespace today. Accept: `cd private/renet && go test ./pkg/reporuntime/... ./pkg/kube/...` rc 0
+    (ticked) 2026-12-07T17:40:14Z by d778be9d: present (survey judge, round ecf12aa9): landed df26ad2c2a, every clause found in the tree; private/renet/pkg/reporuntime/kube.go:221
 - [ ] FS7 [writer] N1: state records that a start used managed secrets; autostart reports the coded state `needs-secrets` instead of starting without them (private/renet/cmd/renet/repository_autostart.go:244-283).
   Depends on: none.
   Owns: private/renet/cmd/renet/repository_autostart.go, private/renet/cmd/renet/repository_autostart_test.go, private/renet/cmd/renet/runtime_commands.go, private/renet/pkg/repository/state.go. Tests first: the test expects the coded state and gets `up()` today. Accept: `cd private/renet && go test ./cmd/renet/ -run 'Autostart'` rc 0
