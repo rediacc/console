@@ -2,7 +2,7 @@
 
 THE FILE HAS TWO LISTS.
 `## Promoted` is the operator's hand-ordered list: it comes first, in its own order, and no tool adds, reorders or edits its entries.
-The ONE exception is retirement (worklist #7b9fe4f1): when `check_plan_folders.py --move` moves a plan into `_done/` or `_removed/`, `retire_promoted` removes that plan's entry and renumbers the rest, and `--retire-promoted` does the same for every entry already naming a moved stub; nothing else in the section changes. The one generated part of that section is the progress block between PROGRESS_BEGIN and PROGRESS_END directly under its heading (operator 2026-10-08, worklist #1420d4b8): an overall line and a done/total box ratio per entry, keyed by the entry's own number, so the hand-written lines are never touched and `entries` never reads a progress row; since the operator ruling ASKED:2026-12-07T07:44Z it also says what the open boxes wait on, which are partly done and the pace (`render_progress_full`).
+The ONE exception is retirement (worklist #7b9fe4f1): when `check_plan_folders.py --move` moves a plan into `_done/` or `_removed/`, `retire_promoted` removes that plan's entry and renumbers the rest, and `--retire-promoted` does the same for every entry already naming a moved stub; nothing else in the section changes. The one generated part of that section is the progress block between PROGRESS_BEGIN and PROGRESS_END directly under its heading (operator 2026-10-08, worklist #1420d4b8): an overall line and a done/total box ratio per entry, keyed by the entry's own number, so the hand-written lines are never touched and `entries` never reads a progress row; what the open boxes wait on, which are partly done and the pace (operator ruling ASKED:2026-12-07T07:44Z) read ledgers and git history, so they ride the in-flight block (`promoted_detail_lines`) and the committed block stays a function of the plan files alone.
 `## Generated` sits between GEN_BEGIN and GEN_END and is rendered here from the canonical plan order, so the loop always has a next plan even when nobody has promoted one. `rediacc_hooks.plan_gate.queue` reads Promoted, then Generated, through `entries`; this module is the one place that
 knows the headings, the markers and the entry shape.
 
@@ -783,8 +783,8 @@ def _state(row: EntryProgress) -> str:
     return "%d open" % row.opened
 
 
-def render_progress(rows, detail=None) -> str:
-    """The lines between the progress markers: the overall line, then one table row per entry. Each plan counts once in the overall line, however many entries name it. With `detail` (`promoted_detail`) the overall line is followed by the waits, partly done and pace lines and a legend, and each row gains the wait and partly done columns."""
+def render_progress(rows) -> str:
+    """The lines between the progress markers: the overall line, then one table row per entry. Each plan counts once in the overall line, however many entries name it. Every number is read from the plan files alone, so a copy of `agent/plans` with no git and no ledger renders the same bytes (the waits, partly done and pace readings ride the in-flight block, `promoted_detail_lines`)."""
     rows = tuple(rows)
     if not rows:
         return "Promoted: no entries.\n"
@@ -800,16 +800,10 @@ def render_progress(rows, detail=None) -> str:
         "Promoted: %d of %d plans done, %d of %d boxes done (%s).\n"
         % (plans_done, len(unique), boxes_done, boxes_all, pct)
     ]
-    if detail is not None:
-        out += _detail_lines(detail)
-        out += ["\n", LEGEND]
-        head += [*WAIT_HEADERS, "Part"]
     out += ["\n", "| %s |\n" % " | ".join(head), "|%s\n" % ("---|" * len(head))]
     for row in rows:
         ratio = "-" if row.why else "%d/%d" % (row.done, row.total)
         cells = [row.num, row.rel.rsplit("/", 1)[-1], ratio, _state(row)]
-        if detail is not None:
-            cells.append(_detail_cells(row, detail))
         out.append("| %s |\n" % " | ".join(cells))
     return "".join(out)
 
@@ -846,20 +840,20 @@ def without_progress(text: str) -> str:
 
 
 def with_fresh_progress(root, text: str) -> str:
-    """`text` with its progress block re-rendered from the plan files under `root` (`render_progress_full`)."""
+    """`text` with its progress block re-rendered from the plan files under `root` (`render_progress`)."""
     if not re.search(r"(?m)^%s[ \t]*$" % re.escape(PROMOTED_HEADING), text):
         return text
-    return with_progress(text, render_progress_full(root, text))
+    return with_progress(text, render_progress(promoted_progress(root, text)))
 
 
 # ------------------------------------------------------------ what the open boxes wait on, partly done boxes, pace
-# Operator ruling ASKED:2026-12-07T07:44Z: a block that counts only ticked boxes hides finished but unticked work, so the block gains three summary lines and per-plan columns.
+# Operator ruling ASKED:2026-12-07T07:44Z: a block that counts only ticked boxes hides finished but unticked work, so the operator sees three more readings of the Promoted plans and a per-plan breakdown of them.
+#
+# THEY RIDE THE IN-FLIGHT BLOCK, NOT THE PROGRESS BLOCK (worklist #30a6614f, #352d4a2a, #706e6d49). Their inputs are the judgment ledger, the progress ledger and the box ledger's git history, and the committed progress block is compared by check:ci-plan-record in places that hold none of them the same way: the commit-policy pre-commit check runs `--rendered-only` on a `git checkout-index` copy with no `.git`, and RC on an export of HEAD's `agent/`. With the readings inside the progress block every plan commit whose QUEUE.md came from a working-tree render was refused, and the Stop hook's re-render left QUEUE.md dirty on every stop. `promoted_detail_lines` renders them into the in-flight block (`gather_inflight`), which is runtime state and never compared, so the committed block stays a function of `agent/plans` alone (`test_an_export_of_the_plans_alone_renders_the_working_tree_block`).
 #
 # WAITS. Each open box of a Promoted plan is classed by the writer survey compiler's rules (`wl_survey.box_classes`, over the plan files and the judgment ledger only, cached by input hash) and counted in one of seven buckets (`wl_survey.WAITS`): code owed, live run owed, done but not ticked (PRESENT, a ruling's closure, a judged PRESENT), a time window, the operator, GitHub, unsure (no rule decides it and no judge answered).
 # PARTLY DONE. From `agent/ledgers/plan-box-progress.jsonl` (`partial_boxes`): an open box with a part landed (a `progress` row in state landed or proved, the latest row per clause), and of those the boxes whose every remaining part is owed to a live run.
-# PACE. Boxes ticked and added in the 24 hours and the 7 days before the ANCHOR, the newest `(ticked)` stamp of the Promoted plans (`pace`): the working-tree `.ci/config/plan-boxes.json` against its last commit whose AUTHOR date is at or before the window start. A reworded box has a new sig, so it counts as added. The choice of source was measured on 2026-12-07: the full `git log` of the box ledger costs 0.25 s and one `git show` of it 10 ms, against `git log -p` over every Promoted plan; the anchor and the author date are what make it deterministic: the commit that carries a render is authored after every stamp the render read, so it never falls inside a window, and a rebase keeps author dates.
-#
-# Every input is tracked and the clock is never read, so a clean checkout renders the same bytes and check:ci-plan-record RQ keeps comparing the whole block. A judgment, a progress row or a box ledger commit therefore moves the block like a tick does.
+# PACE. Boxes ticked and added in the 24 hours and the 7 days before the ANCHOR, the newest `(ticked)` stamp of the Promoted plans (`pace`): `.ci/config/plan-boxes.json` in the working tree against its last commit whose AUTHOR date is at or before the window start, read from HEAD of the checkout (`wl_survey.tracked_view`). A reworded box has a new sig, so it counts as added. The choice of source was measured on 2026-12-07: the full `git log` of the box ledger costs 0.25 s and one `git show` of it 10 ms, against `git log -p` over every Promoted plan.
 
 BOX_LEDGER_REL = ".ci/config/plan-boxes.json"
 PACE_WINDOWS = (("24 hours", 24 * 3600), ("7 days", 7 * 24 * 3600))
@@ -874,11 +868,6 @@ WAIT_LABELS = (
     ("operator", "operator"),
     ("github", "GitHub"),
     ("unsure", "unsure"),
-)
-WAIT_HEADERS = ("Code", "Live", "Unticked", "Time", "Op", "GH", "Unsure")
-LEGEND = (
-    "Columns: Code = code owed, Live = live run owed, Unticked = done but not ticked, Time = waits on a time window, "
-    "Op = operator, GH = GitHub, Unsure = no rule decides it, Part = open boxes with landed parts / of those, waiting only on a live run.\n"
 )
 
 
@@ -981,7 +970,7 @@ def _ledger_sets(raw: str | None) -> tuple[set, set] | None:
 
 
 def pace(root, texts, view=None) -> Pace:
-    """Boxes ticked and added per window before the newest `(ticked)` stamp of `texts` (the section comment above), the box ledger read through `view` (None: `wl_survey.tracked_view(root)`, so an RC export reads HEAD of the checkout it was exported from)."""
+    """Boxes ticked and added per window before the newest `(ticked)` stamp of `texts` (the section comment above): the box ledger as the file under `root` holds it, against its history read through `view` (None: `wl_survey.tracked_view(root)`)."""
     import calendar
     import time
 
@@ -995,7 +984,11 @@ def pace(root, texts, view=None) -> Pace:
 
     anchor = epoch(max(stamps, key=epoch))
     view = view or _wl("wl_survey").tracked_view(root)
-    now = _ledger_sets(view.read(BOX_LEDGER_REL))
+    try:
+        current = (pathlib.Path(root) / BOX_LEDGER_REL).read_text(encoding="utf-8")
+    except OSError:
+        current = None
+    now = _ledger_sets(current)
     history = view.log(BOX_LEDGER_REL)
     windows = []
     for label, span in PACE_WINDOWS:
@@ -1042,10 +1035,6 @@ def promoted_detail(root, rows) -> Detail:
     return Detail(counted, waits, partial, pace(root, texts, view))
 
 
-def _cell(n: int) -> str:
-    return str(n) if n else "-"
-
-
 def _plural(n: int, word: str) -> str:
     return "%d %s%s" % (n, word, "" if n == 1 else "s")
 
@@ -1056,13 +1045,13 @@ def _detail_lines(detail: Detail) -> list[str]:
         for bucket, n in counts.items():
             total[bucket] = total.get(bucket, 0) + n
     waits = ", ".join("%s %d" % (label, total.get(key, 0)) for key, label in WAIT_LABELS)
-    out = ["Open boxes wait on: %s.\n" % waits]
+    out = ["Open boxes wait on: %s." % waits]
     part = Partial()
     for p in detail.partial.values():
         part = part + p
     if part.boxes:
         out.append(
-            "Partly done: %d open %s with landed parts (%s landed), %d of them waiting only on a live run (%s owed).\n"
+            "Partly done: %d open %s with landed parts (%s landed), %d of them waiting only on a live run (%s owed)."
             % (
                 part.boxes,
                 "box" if part.boxes == 1 else "boxes",
@@ -1072,10 +1061,10 @@ def _detail_lines(detail: Detail) -> list[str]:
             )
         )
     else:
-        out.append("Partly done: no open box has a landed part.\n")
+        out.append("Partly done: no open box has a landed part.")
     pc = detail.pace
     if not pc.anchor:
-        out.append("Pace: no tick stamp in the Promoted plans, so no window to count.\n")
+        out.append("Pace: no tick stamp in the Promoted plans, so no window to count.")
     else:
         spans = []
         for label, ticked, added in pc.windows:
@@ -1084,29 +1073,43 @@ def _detail_lines(detail: Detail) -> list[str]:
             else:
                 spans.append("last %s %d ticked, %d added" % (label, ticked, added))
         out.append(
-            "Pace to the newest tick (%s), from the box ledger history: %s.\n"
+            "Pace to the newest tick (%s), from the box ledger history: %s."
             % (pc.anchor, "; ".join(spans))
         )
     return out
 
 
-def _detail_cells(row: EntryProgress, detail: Detail) -> str:
-    rel = detail.counted.get(row.rel)
-    if row.why or rel is None:
-        return " | ".join(["-"] * (len(WAIT_HEADERS) + 1))
+def _plan_detail(rel: str, detail: Detail) -> str:
+    """One plan's waits and partly done boxes, the buckets it has none of left out."""
     counts = detail.waits.get(rel, {})
-    cells = [_cell(counts.get(key, 0)) for key, _label in WAIT_LABELS]
+    waits = ", ".join(
+        "%s %d" % (label, counts[key]) for key, label in WAIT_LABELS if counts.get(key)
+    )
     p = detail.partial.get(rel, Partial())
-    cells.append("%d/%d" % (p.boxes, p.live_only) if p.boxes else "-")
-    return " | ".join(cells)
+    part = (
+        "partly done %d (%d waiting only on a live run)" % (p.boxes, p.live_only) if p.boxes else ""
+    )
+    return "; ".join(x for x in (waits, part) if x) or "no open box classed"
 
 
-def render_progress_full(root, text: str) -> str:
-    """The progress block of `text` with the three extra readings: what is written between the markers."""
+def promoted_detail_lines(root, text: str) -> list[str]:
+    """The in-flight lines of the readings the progress block does not carry (the section comment above): the waits, partly done and pace summary lines, then one line per Promoted plan with open boxes, in entry order. [] without a Promoted entry."""
     rows = promoted_progress(root, text)
     if not rows:
-        return render_progress(rows)
-    return render_progress(rows, promoted_detail(root, rows))
+        return []
+    detail = promoted_detail(root, rows)
+    out = [
+        "- Promoted readings (runtime, from the judgment and progress ledgers and the box ledger history):"
+    ]
+    out += ["  - %s" % line for line in _detail_lines(detail)]
+    seen: set[str] = set()
+    for row in rows:
+        rel = detail.counted.get(row.rel)
+        if row.why or rel is None or rel in seen or not row.opened:
+            continue
+        seen.add(rel)
+        out.append("  - %s: %s." % (row.rel.rsplit("/", 1)[-1], _plan_detail(rel, detail)))
+    return out
 
 
 # ------------------------------------------------------------ retiring a moved plan's Promoted entry
@@ -1311,7 +1314,7 @@ class TreeLine:
 
 @dataclasses.dataclass(frozen=True)
 class InFlight:
-    """Everything the block shows. `writers` is None when the live writers could not be counted."""
+    """Everything the block shows. `writers` is None when the live writers could not be counted; `promoted` is the Promoted readings (`promoted_detail_lines`), rendered last."""
 
     settings: Settings = dataclasses.field(default_factory=Settings)
     kind: str = ""
@@ -1328,6 +1331,7 @@ class InFlight:
     next_why: str = ""
     next_when: str = ""
     trees: tuple[TreeLine, ...] = ()
+    promoted: tuple[str, ...] = ()
 
 
 def inflight_text(text: str) -> str | None:
@@ -1486,6 +1490,7 @@ def render_inflight(inf: InFlight) -> str:
         )
     else:
         out.append("- Next plan: none; the queue holds no plan with an open box.")
+    out.extend(inf.promoted)
     return "\n".join(out) + "\n"
 
 
@@ -1606,10 +1611,8 @@ def gather_inflight(root, worklist, session_id, fold=None, loop=None, writers=No
         )
     )
     nxt, why, when = loop.next_plan, "", ""
+    text = (root / QUEUE_REL).read_text(encoding="utf-8") if (root / QUEUE_REL).is_file() else ""
     if nxt:
-        text = (
-            (root / QUEUE_REL).read_text(encoding="utf-8") if (root / QUEUE_REL).is_file() else ""
-        )
         promoted, generated = entries(text)
         if nxt in promoted:
             why = "Promoted entry %d%s" % (
@@ -1648,6 +1651,7 @@ def gather_inflight(root, worklist, session_id, fold=None, loop=None, writers=No
         next_why=why,
         next_when=when,
         trees=landing_trees(root, worklist, session_id),
+        promoted=tuple(promoted_detail_lines(root, text)),
     )
 
 

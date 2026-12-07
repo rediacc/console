@@ -1593,8 +1593,8 @@ def _sigless(text: str) -> str:
     return _SIG_RE.sub(lambda m: m.group(1)[:4] + "…" + m.group(1)[4:], text)
 
 
-# ---- the class of every open box, for the QUEUE.md progress block ------------------
-# Operator ruling ASKED:2026-12-07T07:44Z: the Promoted progress block says what the open boxes wait on, by the class this compiler gives each box. The block is a committed render that check:ci-plan-record compares in a clean checkout and in an export of HEAD's `agent/` alone (RC), so `box_classes` runs the same rules over the PLAN FILES AND THE JUDGMENT LEDGER ONLY: no binding (a lease is local state), no worklist item, no lease tree, every `Needs:` taken as met (`static_probe`: a need gates staffing, not what the box waits on), and no file read by the absence rule (`8-static`: a READY writer box is CODE-START unless a judge answered it). Reading the tree there would let a code commit that adds a file a box names move the committed block with no plan change, which the commit-time plan-renders check never sees. A box whose class rests on a binding in the live survey (IN-LEASE, LANDED-UNTICKED) therefore reads here by its text and its judgment alone; the block's partly done line (`agent/ledgers/plan-box-progress.jsonl`) carries the landed parts.
+# ---- the class of every open box, for the QUEUE.md in-flight readings ------------------
+# Operator ruling ASKED:2026-12-07T07:44Z: the operator sees what the open Promoted boxes wait on, by the class this compiler gives each box. The count rides the runtime in-flight block (`wl_planqueue.promoted_detail_lines`), never the committed progress block: it reads the judgment ledger, which the commit-time copy and the RC export of check:ci-plan-record do not hold the way the working tree does (worklist #30a6614f). `box_classes` runs the same rules over the PLAN FILES AND THE JUDGMENT LEDGER ONLY: no binding (a lease is local state), no worklist item, no lease tree, every `Needs:` taken as met (`static_probe`: a need gates staffing, not what the box waits on), and no file read by the absence rule (`8-static`: a READY writer box is CODE-START unless a judge answered it), so the count moves with a plan or a judgment and not with every code commit. A box whose class rests on a binding in the live survey (IN-LEASE, LANDED-UNTICKED) therefore reads here by its text and its judgment alone; the partly done line (`agent/ledgers/plan-box-progress.jsonl`) carries the landed parts.
 #
 # CACHED BY INPUT HASH. Classing the Promoted queue costs about 2 s cold (838 open boxes: the graph 0.2 s, `ready_boxes` 1.0 s, the box read 0.3 s, the rules 0.6 s; measured 2026-12-07), too slow for a render every Stop-hook run pays. The answer is cached under TMPDIR, keyed on the bytes of every plan file under agent/plans, the judgment ledger, the plan rels asked for and the source of the modules the rules live in; hashing those costs about 30 ms. A commit moves no key.
 
@@ -1636,21 +1636,17 @@ def static_probe():
     return B.NeedsProbe(vmcheck=met, bench=met, pushed=met)
 
 
-# The checkout this module runs from: an RC export is an export of its HEAD (`tracked_view`).
-CODE_ROOT = pathlib.Path(__file__).resolve().parents[3]
-
-
 @dataclasses.dataclass(frozen=True)
 class TrackedView:
-    """Where the box ledger and its history are read for the pace line (`wl_planqueue.pace`): `git` is the work tree git runs in ("" when none), `export` True when the root is an export of that work tree's HEAD.
+    """Where the box ledger's HISTORY is read for the pace line (`wl_planqueue.pace`): `git` is the directory git runs in ("" when none) and `rev` the commit the history is walked from. The ledger itself is never read here: the pace reads it from the root being rendered, so every copy of a commit renders from the ledger that commit carries.
 
-    THE EXPORT CASE. check:ci-plan-record RC re-renders QUEUE.md from HEAD's `agent/` copied into a scratch directory with no git and no `.ci/` (`check_plan_record.export_head_agent`). Such a root is an export of the checkout this module runs from when its QUEUE.md equals that checkout's `HEAD:agent/plans/QUEUE.md`; its box ledger is then read at HEAD there, which is what the committed render read. Any other root without git (a fixture) has no tracked view.
+    ONE ROOT READS IT: the working tree the in-flight block is rendered in (`wl_planqueue.promoted_detail_lines`). The pace never reaches the committed progress block, so no export or commit-time copy reads a history. A root git does not take as its own work tree (a fixture, a copy) has no tracked view and renders no pace numbers.
 
     Every git query goes through `wl_core.git_run`, whose HEAD-keyed cache answers a warm Stop-hook run without a process (test_wl_stop_speed_git).
     """
 
     git: str = ""
-    export: bool = False
+    rev: str = "HEAD"
 
     def _run(self, *args) -> bytes | None:
         import wl_core as C
@@ -1666,21 +1662,10 @@ class TrackedView:
         out = self._run(*args)
         return None if out is None else out.decode("utf-8", "replace")
 
-    def read(self, rel: str) -> str | None:
-        """A tracked file's text: the working tree's copy, or HEAD's blob for an export."""
-        if self.export:
-            return self._text("show", "HEAD:%s" % rel)
-        if not self.git:
-            return None
-        try:
-            return (pathlib.Path(self.git) / rel).read_text(encoding="utf-8")
-        except OSError:
-            return None
-
     def log(self, rel: str) -> list[tuple[str, int]]:
-        """[(sha, author epoch)] of the commits reachable from HEAD that touch `rel`, newest first."""
+        """[(sha, author epoch)] of the commits reachable from `rev` that touch `rel`, newest first."""
         out = []
-        for line in (self._text("log", "--format=%H %at", "HEAD", "--", rel) or "").splitlines():
+        for line in (self._text("log", "--format=%H %at", self.rev, "--", rel) or "").splitlines():
             sha, _, at = line.partition(" ")
             if at.strip().isdigit():
                 out.append((sha, int(at)))
@@ -1691,24 +1676,15 @@ class TrackedView:
 
 
 def tracked_view(root) -> TrackedView:
-    """The `TrackedView` of `root`: its own work tree when it is one, the code checkout at HEAD when it is an export of it, else none."""
+    """The `TrackedView` of `root`: `root` itself when git takes it as a work tree, else none."""
     import wl_core as C
 
     base = pathlib.Path(root).resolve()
-    if (base / ".git").exists():
-        got = C.git_run(str(base), ["rev-parse", "--show-toplevel"])
-        if got is not None and got[0] == 0:
-            top = got[1].decode("utf-8", "replace").strip()
-            if top and pathlib.Path(top).resolve() == base:
-                return TrackedView(str(base))
-        return TrackedView()
-    try:
-        mine = (base / "agent" / "plans" / "QUEUE.md").read_bytes()
-    except OSError:
-        return TrackedView()
-    code = TrackedView(str(CODE_ROOT), export=True)
-    if code._run("show", "HEAD:agent/plans/QUEUE.md") == mine:
-        return code
+    got = C.git_run(str(base), ["rev-parse", "--show-toplevel"])
+    if got is not None and got[0] == 0:
+        top = got[1].decode("utf-8", "replace").strip()
+        if top and pathlib.Path(top).resolve() == base:
+            return TrackedView(str(base))
     return TrackedView()
 
 

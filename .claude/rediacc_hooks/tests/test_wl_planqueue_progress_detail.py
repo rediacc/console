@@ -1,10 +1,11 @@
-"""The three readings the Promoted progress block gained (operator ruling ASKED:2026-12-07T07:44Z): what the open boxes wait on, the partly done boxes, and the pace.
+"""The three readings of the Promoted plans (operator ruling ASKED:2026-12-07T07:44Z): what the open boxes wait on, the partly done boxes, and the pace, and the committed progress block that does NOT carry them.
 
-Each number is known from the fixture below. The wait classes come from the writer survey compiler (`wl_survey.box_classes`, the rules of `compile_survey` over tracked inputs only), the partly done boxes from `agent/ledgers/plan-box-progress.jsonl`, and the pace from the git history of `.ci/config/plan-boxes.json` anchored at the newest `(ticked)` stamp of the Promoted plans, so the block a clean checkout renders is the block the session rendered before its commit.
+Each number is known from the fixture below. The wait classes come from the writer survey compiler (`wl_survey.box_classes`, the rules of `compile_survey` over tracked inputs only), the partly done boxes from `agent/ledgers/plan-box-progress.jsonl`, and the pace from the git history of `.ci/config/plan-boxes.json` anchored at the newest `(ticked)` stamp of the Promoted plans. Those inputs are not what a commit-time copy or an RC export holds, so the readings ride the runtime in-flight block (`promoted_detail_lines`) and the committed block reads the plan files alone (worklist #30a6614f, #352d4a2a).
 """
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import os
 import shutil
@@ -317,57 +318,139 @@ def test_pace_without_a_stamp_says_so(root):
     assert pace.windows == ()
 
 
-# ---- the rendered block ------------------------------------------------------------------------
+# ---- the in-flight readings and the committed block ---------------------------------------------
 
 
-def test_the_block_carries_the_three_summary_lines_and_the_columns(root):
-    body = PQ.render_progress_full(str(root), HAND)
-    lines = body.splitlines()
-    assert lines[0] == "Promoted: 0 of 2 plans done, 3 of 14 boxes done (21%)."
+def test_the_in_flight_readings_carry_the_three_summary_lines_and_each_plan(root):
+    lines = PQ.promoted_detail_lines(str(root), HAND)
+    assert lines[0].startswith("- Promoted readings (runtime")
     assert lines[1] == (
-        "Open boxes wait on: code 2, live run 2, done but not ticked 2, time 1, operator 2, GitHub 1, unsure 1."
+        "  - Open boxes wait on: code 2, live run 2, done but not ticked 2, time 1, operator 2, GitHub 1, unsure 1."
     )
     assert lines[2] == (
-        "Partly done: 2 open boxes with landed parts (2 parts landed), 1 of them waiting only on a live run (1 part owed)."
+        "  - Partly done: 2 open boxes with landed parts (2 parts landed), 1 of them waiting only on a live run (1 part owed)."
     )
     assert lines[3] == (
-        "Pace to the newest tick (%s), from the box ledger history: last 24 hours 2 ticked, 2 added; last 7 days 3 ticked, 4 added."
+        "  - Pace to the newest tick (%s), from the box ledger history: last 24 hours 2 ticked, 2 added; last 7 days 3 ticked, 4 added."
         % ANCHOR
     )
-    assert (
-        "| # | Plan | Boxes done | State | Code | Live | Unticked | Time | Op | GH | Unsure | Part |"
-        in lines
+    assert lines[4] == (
+        "  - PLAN-mix.md: code 2, live run 2, done but not ticked 2, time 1, operator 1, GitHub 1, unsure 1; "
+        "partly done 2 (1 waiting only on a live run)."
     )
-    assert "| 1 | PLAN-mix.md | 2/12 | 10 open | 2 | 2 | 2 | 1 | 1 | 1 | 1 | 2/1 |" in lines
-    assert "| 2 | PLAN-small.md | 1/2 | 1 open | - | - | - | - | 1 | - | - | - |" in lines
-    legend = [ln for ln in lines if ln.startswith("Columns:")]
-    assert len(legend) == 1
-    assert "Unticked = done but not ticked" in legend[0]
-    assert "\u2014" not in body
+    assert lines[5] == "  - PLAN-small.md: operator 1."
+    assert len(lines) == 6
+    assert "\u2014" not in "".join(lines)
 
 
-def test_the_fresh_block_is_the_full_render(root):
-    text = PQ.with_fresh_progress(str(root), HAND)
-    assert PQ.progress_text(text) == PQ.render_progress_full(str(root), HAND)
+def test_the_in_flight_block_renders_the_readings_last(root):
+    lines = tuple(PQ.promoted_detail_lines(str(root), HAND))
+    body = PQ.render_inflight(PQ.InFlight(promoted=lines))
+    assert body.endswith("\n".join(lines) + "\n")
+    assert PQ.render_inflight(PQ.InFlight()).count("Promoted readings") == 0
+
+
+def test_the_committed_block_holds_only_the_plan_counts(root):
+    body = PQ.progress_text(PQ.with_fresh_progress(str(root), HAND))
+    assert body.splitlines()[0] == "Promoted: 0 of 2 plans done, 3 of 14 boxes done (21%)."
+    assert "| # | Plan | Boxes done | State |" in body
+    assert "| 1 | PLAN-mix.md | 2/12 | 10 open |" in body
+    for reading in ("wait on", "Partly done", "Pace", "Columns:"):
+        assert reading not in body, reading
     assert PQ.problems(str(root), update=True) == []
     assert PQ.problems(str(root)) == [], "CONTROL: a fresh render is silent"
 
 
-def test_an_rc_export_of_head_renders_the_committed_block(root, tmp_path, monkeypatch):
-    """check:ci-plan-record RC renders HEAD's `agent/` copied into a directory with no git and no `.ci/`: the tracked paths and the box ledger are then read at HEAD of the checkout it came from, so the committed block is the one RC renders."""
+# ---- the commit-time copy and the RC export render what the working tree rendered ---------------
+# The block is rendered in the working tree by `--rendered-only --update` and judged twice more on copies with no `.git`: the commit-policy pre-commit hook checks the commit's index out into a scratch tree and runs the checker there with GIT_DIR and GIT_WORK_TREE naming the repository and that tree (`artifacts.judge`), and check:ci-plan-record RC exports HEAD's `agent/` into a scratch directory (`check_plan_record.export_head_agent`).
+
+GATE = wlfix.STOP_DIR.parents[2] / ".ci" / "scripts" / "quality" / "check_plan_record.py"
+
+
+@pytest.fixture(scope="module")
+def cpr():
+    """check_plan_record loaded from its file, the way `.ci/rediacc_ci/tests/test_plan_record_index_view.py` loads it."""
+    with pytest.MonkeyPatch.context() as mp:
+        mp.delenv("PLAN_RECORD_ROOT", raising=False)
+        mp.syspath_prepend(str(GATE.parent))
+        spec = importlib.util.spec_from_file_location("check_plan_record_progress_detail", GATE)
+        assert spec is not None
+        assert spec.loader is not None
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+    return mod
+
+
+def _rendered(root) -> str:
+    """Write the fresh block into the working tree's queue file, as `--rendered-only --update` does, and return the block."""
+    assert PQ.problems(str(root), update=True) == []
+    block = PQ.progress_text((root / PQ.QUEUE_REL).read_text(encoding="utf-8")) or ""
+    assert "| 1 | PLAN-mix.md | 2/12 | 10 open |" in block, block
+    return block
+
+
+def _commit_tree(root, tmp_path, monkeypatch, leave_out=()):
+    """The pre-commit hook's copy of the commit (`artifacts.checkout_tree` and `judge`): every working-tree change staged into a copy of the index, except `leave_out`, checked out under a directory with no `.git`, and GIT_DIR and GIT_WORK_TREE set the way the hook sets them for its checker."""
+    index = tmp_path / "commit-index"
+    shutil.copy(root / ".git" / "index", index)
+    env = dict(os.environ, GIT_INDEX_FILE=str(index))
+    spec = ["."] + [":(exclude)%s" % p for p in leave_out]
+    subprocess.run(
+        ["git", "-C", str(root), "add", "-A", "--", *spec], check=True, env=env, capture_output=True
+    )
+    tree = tmp_path / "commit-tree"
+    subprocess.run(
+        ["git", "-C", str(root), "checkout-index", "-a", "--prefix=%s/" % tree],
+        check=True,
+        env=env,
+        capture_output=True,
+    )
+    assert not (tree / ".git").exists()
+    monkeypatch.setenv("GIT_DIR", str(root / ".git"))
+    monkeypatch.setenv("GIT_WORK_TREE", str(tree))
+    return tree
+
+
+def test_the_commit_tree_renders_the_block_the_working_tree_rendered(root, tmp_path, monkeypatch):
+    want = _rendered(root)
+    tree = _commit_tree(root, tmp_path, monkeypatch)
+    assert PQ.progress_text(PQ.with_fresh_progress(str(tree), HAND)) == want
+    assert PQ.problems(str(tree)) == [], (
+        "the commit-time check passes the commit that carries the render"
+    )
+
+
+def _commit_render(root) -> str:
+    """Commit the pending tick, then the render, the way a session lands them; return the committed block."""
     _git(root, "add", "-A")
     _git(root, "commit", "-q", "-m", "the tick", date="2026-12-06T12:00:00Z")
-    (root / PQ.QUEUE_REL).write_text(PQ.with_fresh_progress(str(root), HAND), encoding="utf-8")
+    want = _rendered(root)
     _git(root, "add", "-A")
     _git(root, "commit", "-q", "-m", "the render", date="2026-12-06T12:05:00Z")
+    return want
+
+
+def test_an_rc_export_of_head_renders_the_committed_block(root, tmp_path, cpr):
+    """check:ci-plan-record RC renders HEAD's `agent/` exported into a directory with no git, and renders the committed block."""
+    want = _commit_render(root)
     export = tmp_path / "export"
-    shutil.copytree(root / "agent", export / "agent")
-    want = PQ.render_progress_full(str(root), HAND)
-    other = tmp_path / "elsewhere"
-    other.mkdir()
-    monkeypatch.setattr(S, "CODE_ROOT", other)
-    assert PQ.render_progress_full(str(export), HAND) != want, (
-        "CONTROL: no checkout to read, no pace"
-    )
-    monkeypatch.setattr(S, "CODE_ROOT", root)
-    assert PQ.render_progress_full(str(export), HAND) == want
+    export.mkdir()
+    assert cpr.export_head_agent(root, export) == ""
+    assert not (export / ".git").exists()
+    assert PQ.progress_text(PQ.with_fresh_progress(str(export), HAND)) == want
+    assert PQ.problems(str(export)) == []
+
+
+# ---- the committed block is a function of agent/plans alone (worklist #30a6614f, #352d4a2a) ------
+
+
+def test_an_export_of_the_plans_alone_renders_the_working_tree_block(root, tmp_path):
+    """The committed block renders the same bytes from a copy of `agent/plans` with no `.git`, no ledgers and no box ledger as from the working tree, which holds all three: nothing outside the plan files moves it."""
+    want = PQ.progress_text(PQ.with_fresh_progress(str(root), HAND))
+    export = tmp_path / "plans-only"
+    shutil.copytree(root / "agent" / "plans", export / "agent" / "plans")
+    assert not (export / ".git").exists()
+    assert not (export / "agent" / "ledgers").exists()
+    assert not (export / PQ.BOX_LEDGER_REL).exists()
+    got = PQ.progress_text(PQ.with_fresh_progress(str(export), HAND))
+    assert got == want
