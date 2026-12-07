@@ -829,6 +829,24 @@ def test_block_premature_ready(tmp_path):
         ("gh pr ready 42 --repo " + GH_REPO),
         "premature-ready: flipping ready while CI is not SUCCESS is refused",
     )
+    # Green CI on a head this tree does not hold: no receipt can be matched, so the flip is refused (the receipt half of the guard still bites).
+    absent_repo, _ = ready_repo(tmp_path / "repo-absent")
+    code, _ = hookcases.run_guard(
+        "guards/block_premature_ready.py",
+        '{"tool_input":{"command":%s},"cwd":%s}'
+        % (json.dumps("gh pr ready 42 --repo " + GH_REPO), json.dumps(str(absent_repo))),
+        want_stderr=False,
+        env={
+            **path_env(stub_gh_ready(tmp_path / "gh-absent", "SUCCESS", "a" * 40)),
+            "CLAUDE_PROJECT_DIR": str(absent_repo),
+        },
+    )
+    block.note(
+        2,
+        "premature-ready: a green CI on a head absent from the tree is refused",
+        ok=code == 2,
+        detail="got %d" % code,
+    )
     ready_case(
         0,
         "SUCCESS",
