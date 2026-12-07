@@ -59,6 +59,7 @@ interface ContentDiffResult {
   new_size: number;
   unified?: string;
   identical: boolean;
+  redacted?: boolean;
 }
 
 interface DiffOptions {
@@ -184,7 +185,12 @@ function colorizeDiffLine(line: string): string {
   return line;
 }
 
-function renderContent(c: ContentDiffResult): void {
+export function renderContent(c: ContentDiffResult): void {
+  if (c.redacted) {
+    const p = c.path.replace(/^\//, '');
+    writeStdout(`Redacted secret file a/${p} and b/${p} differ\n`);
+    return;
+  }
   if (c.binary) {
     const p = c.path.replace(/^\//, '');
     writeStdout(`Binary files a/${p} and b/${p} differ\n`);

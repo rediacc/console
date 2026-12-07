@@ -241,11 +241,9 @@ describe('MCP tool definitions', () => {
       }
     });
 
-    it('repo_checkout binds its repo to the <commit-or-branch-ref> positional', () => {
-      // Checkout clones a commit/branch (not a family) into a fresh fork, so its positional is role-named; the repo field is the positional name.
-      expect(TOOLS.find((t) => t.name === 'repo_checkout')!.repoArgField).toBe(
-        'commit-or-branch-ref'
-      );
+    it('repo_checkout binds its repo to the --from option, not the commit-or-branch positional', () => {
+      // The positional names a commit or branch, never a repository (058bb2b32b), so the repo field is the --from working fork.
+      expect(TOOLS.find((t) => t.name === 'repo_checkout')!.repoArgField).toBe('from');
     });
 
     it('the backup tools bind their repo to the <ref> positional too', () => {
