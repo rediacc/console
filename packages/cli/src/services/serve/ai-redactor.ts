@@ -10,6 +10,7 @@
  * with no cause, so no value rides an error.
  */
 import type { RdcConfig } from '@rediacc/shared/config-schema';
+import { stripFingerprintSuffix } from '../../schema/fingerprint.js';
 import {
   createRedactor,
   type KnownSecret,
@@ -82,6 +83,14 @@ export interface SessionRedactorInput {
   secretNames?: readonly string[];
 }
 
+/**
+ * A redaction stub's 8-hex suffix is a stable digest of the secret, so nothing a model reads carries it
+ * (PLAN-fu-foundation FD4). Spans stay over the input text, so stripping the output text moves none.
+ */
+function withoutSuffix(redacted: RedactedText): RedactedText {
+  return { ...redacted, text: stripFingerprintSuffix(redacted.text) };
+}
+
 export class SessionRedactor {
   readonly #redactor: SecretRedactor;
 
@@ -104,16 +113,16 @@ export class SessionRedactor {
   }
 
   redact(text: string): string {
-    return this.#guard(() => this.#redactor.redact(text));
+    return this.#guard(() => stripFingerprintSuffix(this.#redactor.redact(text)));
   }
 
   redactWithSpans(text: string): RedactedText {
-    return this.#guard(() => this.#redactor.redactWithSpans(text));
+    return this.#guard(() => withoutSuffix(this.#redactor.redactWithSpans(text)));
   }
 
   /** `text` with only the session's known values masked, as the list stands now (provider.ts's second net). */
   redactKnown(text: string): RedactedText {
-    return this.#guard(() => this.#redactor.redactKnown(text));
+    return this.#guard(() => withoutSuffix(this.#redactor.redactKnown(text)));
   }
 
   /** `value` with every string it holds masked; objects and arrays are copied, other leaves kept. */
@@ -122,7 +131,7 @@ export class SessionRedactor {
   }
 
   #walk(inner: unknown, open: WeakSet<object>): unknown {
-    if (typeof inner === 'string') return this.#redactor.redact(inner);
+    if (typeof inner === 'string') return stripFingerprintSuffix(this.#redactor.redact(inner));
     if (inner === null || typeof inner !== 'object') return inner;
     if (open.has(inner)) throw new Error(SESSION_REDACTION_FAILED);
     open.add(inner);

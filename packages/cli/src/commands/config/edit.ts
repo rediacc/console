@@ -47,7 +47,11 @@ import {
 } from '@rediacc/shared/config-schema';
 import { type Command, Option } from 'commander';
 import { t } from '../../i18n/index.js';
-import { redactClone, shortFingerprint } from '../../schema/fingerprint.js';
+import {
+  redactClone,
+  redactCloneForTransmission,
+  shortFingerprint,
+} from '../../schema/fingerprint.js';
 import { configService } from '../../services/config/config-resources.js';
 import { isRemoteConfigFile, updateSyncedConfig } from '../../services/config/synced-write.js';
 import { auditLog } from '../../services/core/audit-log.js';
@@ -96,7 +100,9 @@ export function stubRepoSecretValues<T>(config: T): T {
  * back to current values via SHA-256 short-fingerprint comparison.
  */
 function renderJsonc(config: RdcConfig, options: RenderOptions): string {
-  const view = options.reveal ? stubRepoSecretValues(config) : redactClone(config);
+  // An agent may read `--dump`, so its stubs carry no fingerprint suffix (a stable digest of the secret).
+  const redacted = isAgentEnvironment() ? redactCloneForTransmission(config) : redactClone(config);
+  const view = options.reveal ? stubRepoSecretValues(config) : redacted;
   const banner = [
     `// ${t('commands.config.edit.bannerTitle', { name: configService.getCurrentName(), version: config.version })}`,
     `// ${t('commands.config.edit.bannerStrip')}`,
