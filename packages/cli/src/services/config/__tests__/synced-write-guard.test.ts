@@ -55,6 +55,11 @@ const ALLOWED: Record<string, { count: number; reason: string }> = {
     count: 1,
     reason: 'remote enable: seeds the cache from the store',
   },
+  'adapters/remote-config-adapter.ts': {
+    count: 1,
+    reason:
+      'repoint: moves the device-local remote pointer (storeId, teamId) after config_moved; the pointer never leaves this host',
+  },
   'commands/config.ts': {
     count: 1,
     reason: 'config init on a new or local config (a remote one goes through updateSyncedConfig)',
