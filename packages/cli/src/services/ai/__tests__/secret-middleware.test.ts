@@ -12,7 +12,12 @@ import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { generateText, type ModelMessage } from 'ai';
 import { describe, expect, it } from 'vitest';
 import { createSessionRedactor } from '../../serve/ai-redactor.js';
-import { createProviderModel, SECRET_REDACTED_LATE, secretNetCount } from '../provider.js';
+import {
+  createProviderModel,
+  nettedPrompt,
+  SECRET_REDACTED_LATE,
+  secretNetCount,
+} from '../provider.js';
 
 const SECRET = 'mN4bV7cX2zL9kJ6hG3fD8sA5pQ1w';
 const LATE = 'opened-in-turn-two-Rt5Yu8Io2P';
@@ -212,5 +217,160 @@ describe('the second net', () => {
     expect(bodies[1]).not.toContain(LATE);
     expect(bodies[1]).toContain('⟦secret:repo/shop/main/secrets/API_TOKEN⟧');
     expect(secretNetCount() - before).toBe(1);
+  });
+
+  describe('structural keys are exempt only at their schema positions', () => {
+    const KEYS = ['type', 'role', 'data', 'mediaType', 'toolName', 'toolCallId', 'providerOptions'];
+    /** One object carrying the secret under every structural key name, nested once more. */
+    const planted = (): Record<string, unknown> => ({
+      ...Object.fromEntries(KEYS.map((key) => [key, SECRET])),
+      nested: Object.fromEntries(KEYS.map((key) => [key, { [key]: SECRET }])),
+    });
+    /** Each planted object holds 2 * KEYS.length copies of the secret. */
+    const PER_PLANT = 2 * KEYS.length;
+
+    const prompt = [
+      { role: 'system', content: 'be brief' },
+      {
+        role: 'user',
+        content: [
+          { type: 'text', text: 'hello', providerOptions: { acme: planted() } },
+          {
+            type: 'file',
+            mediaType: 'text/plain',
+            data: { type: 'text', text: `pw ${SECRET}` },
+          },
+        ],
+        providerOptions: { acme: planted() },
+      },
+      {
+        role: 'assistant',
+        content: [
+          {
+            type: 'reasoning',
+            text: 'thinking',
+            providerOptions: { anthropic: { signature: `sig-${SECRET}`, note: planted() } },
+          },
+          {
+            type: 'tool-call',
+            toolCallId: `call-${SECRET}`,
+            toolName: 'repo_env',
+            input: planted(),
+          },
+        ],
+      },
+      {
+        role: 'tool',
+        content: [
+          {
+            type: 'tool-result',
+            toolCallId: `call-${SECRET}`,
+            toolName: 'repo_env',
+            output: { type: 'json', value: planted() },
+          },
+          {
+            type: 'tool-result',
+            toolCallId: 'call-2',
+            toolName: 'repo_env',
+            output: { type: 'error-json', value: [planted()] },
+          },
+          {
+            type: 'tool-result',
+            toolCallId: 'call-3',
+            toolName: 'repo_env',
+            output: {
+              type: 'content',
+              value: [
+                { type: 'text', text: SECRET, providerOptions: { acme: planted() } },
+                { type: 'file', mediaType: 'image/png', data: { type: 'data', data: 'iVBORw0K' } },
+              ],
+            },
+          },
+        ],
+      },
+    ];
+
+    it('masks a known value under each structural key name in tool output, tool input and user content', () => {
+      const hits = { count: 0 };
+      const out = JSON.stringify(
+        nettedPrompt(prompt, createSessionRedactor({ config: CONFIG }), hits)
+      );
+      // The only copies left are the two call ids and the reasoning signature, all at schema
+      // positions; every planted copy is masked.
+      expect(out.split(SECRET)).toHaveLength(4);
+      for (const key of KEYS) expect(out).not.toContain(`"${key}":"${SECRET}"`);
+      expect(out).not.toContain(`pw ${SECRET}`);
+      // 7 planted objects, the text file and the content text part.
+      expect(hits.count).toBe(7 * PER_PLANT + 2);
+    });
+
+    it('control: the tool call id, the tool name, each part and message kind and the opaque tokens pass unchanged', () => {
+      const out = nettedPrompt(prompt, createSessionRedactor({ config: CONFIG }), {
+        count: 0,
+      }) as typeof prompt;
+      const assistant = out[2]?.content as Record<string, unknown>[];
+      const tool = out[3]?.content as Record<string, unknown>[];
+      expect(out.map((message) => message.role)).toEqual(['system', 'user', 'assistant', 'tool']);
+      expect(assistant.map((part) => part.type)).toEqual(['reasoning', 'tool-call']);
+      expect(assistant[1]?.toolCallId).toBe(`call-${SECRET}`);
+      expect(assistant[1]?.toolName).toBe('repo_env');
+      expect(tool[0]?.toolCallId).toBe(`call-${SECRET}`);
+      expect(tool.map((part) => (part.output as { type: string }).type)).toEqual([
+        'json',
+        'error-json',
+        'content',
+      ]);
+      const reasoningOptions = assistant[0]?.providerOptions as Record<
+        string,
+        Record<string, unknown>
+      >;
+      expect(reasoningOptions.anthropic?.signature).toBe(`sig-${SECRET}`);
+      const content = (tool[2]?.output as { value: Record<string, unknown>[] }).value;
+      expect(content[1]).toEqual({
+        type: 'file',
+        mediaType: 'image/png',
+        data: { type: 'data', data: 'iVBORw0K' },
+      });
+    });
+
+    it('control: a prompt with no known value comes back equal and counts nothing', () => {
+      const clean = JSON.parse(
+        JSON.stringify(prompt).split(SECRET).join('nothing-known')
+      ) as unknown;
+      const hits = { count: 0 };
+      expect(nettedPrompt(clean, createSessionRedactor({ config: CONFIG }), hits)).toEqual(clean);
+      expect(hits.count).toBe(0);
+    });
+
+    it('keeps a value under a structural key name in a JSON tool result out of the request body', async () => {
+      const { fetch, bodies } = capturing();
+      const model = createProviderModel(PROFILES.anthropic as Profile, {
+        fetch,
+        secretNet: createSessionRedactor({ config: CONFIG }),
+      });
+      await generateText({
+        model,
+        messages: [
+          { role: 'user', content: 'show the env' },
+          {
+            role: 'assistant',
+            content: [{ type: 'tool-call', toolCallId: 't1', toolName: 'repo_env', input: {} }],
+          },
+          {
+            role: 'tool',
+            content: [
+              {
+                type: 'tool-result',
+                toolCallId: 't1',
+                toolName: 'repo_env',
+                output: { type: 'json', value: { type: SECRET, data: { toolCallId: SECRET } } },
+              },
+            ],
+          },
+        ],
+      });
+      expect(bodies[0]).not.toContain(SECRET);
+      expect(bodies[0]).toContain('⟦secret:repo/shop/main/secrets/DB_PASSWORD⟧');
+    });
   });
 });

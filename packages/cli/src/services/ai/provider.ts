@@ -281,40 +281,136 @@ export function secretNetCount(): number {
   return redactedLate;
 }
 
-/**
- * Prompt keys the net leaves as they are: the part and message kinds, the ids and names the
- * provider matches calls by, and the provider options, which carry reasoning signatures a changed
- * byte would break. File bytes are left too: they are not text.
- */
-const UNNETTED_KEYS: ReadonlySet<string> = new Set([
-  'type',
-  'role',
-  'toolCallId',
-  'toolName',
-  'providerOptions',
-  'mediaType',
-  'data',
-]);
+type Hits = { count: number };
+type Fields = Record<string, unknown>;
 
 /**
  * `value` with every string of its arrays and plain objects passed through the exact-value pass,
- * counting the masked values; any other object (bytes, a URL) is left as it is.
+ * counting the masked values; any other object (bytes, a URL) is left as it is. No key is exempt
+ * here: the structural fields are exempt only at their schema positions, in {@link nettedPrompt}.
  */
-function netted(value: unknown, net: PromptSecretNet, hits: { count: number }): unknown {
+function netted(value: unknown, net: PromptSecretNet, hits: Hits): unknown {
   if (typeof value === 'string') {
     const masked = net.redactKnown(value);
     hits.count += masked.spans.length;
     return masked.text;
   }
   if (Array.isArray(value)) return value.map((item) => netted(item, net, hits));
-  if (value === null || typeof value !== 'object') return value;
-  if (Object.getPrototypeOf(value) !== Object.prototype) return value;
+  if (!isFields(value)) return value;
   return Object.fromEntries(
-    Object.entries(value).map(([key, inner]) => [
-      key,
-      UNNETTED_KEYS.has(key) ? inner : netted(inner, net, hits),
+    Object.entries(value).map(([key, inner]) => [key, netted(inner, net, hits)])
+  );
+}
+
+function isFields(value: unknown): value is Fields {
+  return (
+    value !== null && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype
+  );
+}
+
+/** `fields` with each key in `kept` left as written and each key in `walk` sent to its walker. */
+function nettedFields(
+  fields: Fields,
+  net: PromptSecretNet,
+  hits: Hits,
+  kept: ReadonlySet<string>,
+  walk: Readonly<Record<string, (inner: unknown) => unknown>> = {}
+): Fields {
+  return Object.fromEntries(
+    Object.entries(fields).map(([key, inner]) => {
+      if (kept.has(key)) return [key, inner];
+      const walker = walk[key];
+      return [key, walker ? walker(inner) : netted(inner, net, hits)];
+    })
+  );
+}
+
+/**
+ * Provider option keys holding opaque provider tokens a changed byte would break: the reasoning
+ * signatures and redacted reasoning the Anthropic and Google models verify on the next turn.
+ */
+const OPAQUE_PROVIDER_OPTION_KEYS: ReadonlySet<string> = new Set([
+  'signature',
+  'redactedData',
+  'thoughtSignature',
+]);
+
+/** A `providerOptions` record: every value netted except the opaque tokens of each namespace. */
+function nettedProviderOptions(value: unknown, net: PromptSecretNet, hits: Hits): unknown {
+  if (!isFields(value)) return netted(value, net, hits);
+  return Object.fromEntries(
+    Object.entries(value).map(([namespace, options]) => [
+      namespace,
+      isFields(options)
+        ? nettedFields(options, net, hits, OPAQUE_PROVIDER_OPTION_KEYS)
+        : netted(options, net, hits),
     ])
   );
+}
+
+/** File data: its `type`, its bytes and its provider reference stay; a text file is netted. */
+function nettedFileData(value: unknown, net: PromptSecretNet, hits: Hits): unknown {
+  if (!isFields(value)) return value;
+  return nettedFields(value, net, hits, new Set(['type', 'data', 'url', 'reference']));
+}
+
+/** The structural fields of a part, kept wherever the part sits. */
+const PART_KEPT: ReadonlySet<string> = new Set([
+  'type',
+  'toolCallId',
+  'toolName',
+  'approvalId',
+  'approved',
+  'providerExecuted',
+  'kind',
+  'mediaType',
+]);
+
+/** One part of a message or of a `content` tool output, by the AI SDK prompt schema. */
+function nettedPart(part: unknown, net: PromptSecretNet, hits: Hits): unknown {
+  if (!isFields(part)) return netted(part, net, hits);
+  return nettedFields(part, net, hits, PART_KEPT, {
+    providerOptions: (inner) => nettedProviderOptions(inner, net, hits),
+    data: (inner) => nettedFileData(inner, net, hits),
+    ...(part.type === 'tool-result'
+      ? { output: (inner: unknown) => nettedToolOutput(inner, net, hits) }
+      : {}),
+  });
+}
+
+/** A tool result's output: its `type` stays, a `content` list is walked part by part. */
+function nettedToolOutput(output: unknown, net: PromptSecretNet, hits: Hits): unknown {
+  if (!isFields(output)) return netted(output, net, hits);
+  return nettedFields(output, net, hits, new Set(['type']), {
+    providerOptions: (inner) => nettedProviderOptions(inner, net, hits),
+    ...(output.type === 'content' && Array.isArray(output.value)
+      ? {
+          value: (inner: unknown) =>
+            (inner as unknown[]).map((item) => nettedPart(item, net, hits)),
+        }
+      : {}),
+  });
+}
+
+/**
+ * The outgoing prompt with every known value masked. The fields left as written are exactly the
+ * structural ones at the positions the AI SDK prompt schema defines them: a message's `role`, a
+ * part's `type`, the tool call id and name and the approval id the provider pairs calls by, a file's
+ * media type and bytes, and the opaque reasoning tokens in provider options. The same key name
+ * anywhere else (a tool's JSON output, a tool call's input, a user's text) is netted.
+ */
+export function nettedPrompt(prompt: unknown, net: PromptSecretNet, hits: Hits): unknown {
+  if (!Array.isArray(prompt)) return netted(prompt, net, hits);
+  return prompt.map((message: unknown) => {
+    if (!isFields(message)) return netted(message, net, hits);
+    return nettedFields(message, net, hits, new Set(['role']), {
+      providerOptions: (inner) => nettedProviderOptions(inner, net, hits),
+      content: (inner) =>
+        Array.isArray(inner)
+          ? inner.map((part: unknown) => nettedPart(part, net, hits))
+          : netted(inner, net, hits),
+    });
+  });
 }
 
 /** The second net as AI SDK language-model middleware over the whole outgoing prompt. */
@@ -322,7 +418,7 @@ function secretNetMiddleware(net: PromptSecretNet): LanguageModelMiddleware {
   return {
     transformParams: ({ params }) => {
       const hits = { count: 0 };
-      const prompt = netted(params.prompt, net, hits) as typeof params.prompt;
+      const prompt = nettedPrompt(params.prompt, net, hits) as typeof params.prompt;
       redactedLate += hits.count;
       return Promise.resolve({ ...params, prompt });
     },
