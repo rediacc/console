@@ -6141,7 +6141,7 @@
   {
     "id": "search-6314",
     "content": "1.17 seal",
-    "body": "A remote-enabled config is sealed by default: its secrets are encrypted on disk under a random key held in the OS keyring, and a master password can be stacked on top. Subcommands: status, on, off. rdc config seal <a id=\"cli-local-config-master-password\"></a>",
+    "body": "A remote-enabled config is sealed by default: its secrets are encrypted on disk under a random key held in the OS keyring, and a master password can be stacked on top. Subcommands: status, on, off. <a id=\"cli-local-config-seal-status\"></a> #### status Show the seal mode of a config rdc config seal status [name] <a id=\"cli-local-config-seal-on\"></a> #### on Seal a remote-enabled config under an OS keyring key rdc config seal on [name] <a id=\"cli-local-config-seal-off\"></a> #### off Opt a config out of sealing and keep its secrets in plaintext rdc config seal off [name] <a id=\"cli-local-config-master-password\"></a>",
     "excerpt": "A remote-enabled config is sealed by default: its secrets are encrypted on disk under a random key held in the OS keyring, and a master password can b...",
     "category": "Documentation",
     "page": "/en/docs/cli-application",
@@ -6153,7 +6153,7 @@
   {
     "id": "search-6315",
     "content": "1.18 master-password",
-    "body": "Protect a config's secrets with a master password. On a remote-enabled config the password stacks on top of the keyring seal. The password comes from a prompt (entered twice), from --password-file, or from stdin when the path is -. rdc config master-password --- <a id=\"cli-local-group-datastore\"></a>",
+    "body": "Protect a config's secrets with a master password. On a remote-enabled config the password stacks on top of the keyring seal. The password comes from a prompt (entered twice), from --password-file, or from stdin when the path is -. <a id=\"cli-local-config-master-password-set\"></a> #### set Set a master password on a config rdc config master-password set [name] [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | --password-file <path> | Read the password from a file, or from stdin when the path is - | No | - | <a id=\"cli-local-config-master-password-change\"></a> #### change Change the master password of a config rdc config master-password change [name] [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | --password-file <path> | Read the password from a file, or from stdin when the path is - | No | - | <a id=\"cli-local-config-master-password-remove\"></a> #### remove Remove the master password from a config rdc config master-password remove [name] [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | --yes | Skip confirmation prompt | No | - | --- <a id=\"cli-local-group-datastore\"></a>",
     "excerpt": "Protect a config's secrets with a master password. On a remote-enabled config the password stacks on top of the keyring seal. The password comes from...",
     "category": "Documentation",
     "page": "/en/docs/cli-application",

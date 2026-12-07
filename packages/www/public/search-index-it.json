@@ -5986,7 +5986,7 @@
   {
     "id": "search-14338",
     "content": "1.17 seal",
-    "body": "Una configurazione con archivio remoto è sigillata per impostazione predefinita: i suoi segreti sono cifrati su disco con una chiave casuale custodita nel portachiavi del sistema, e sopra si può aggiungere una password principale. Sottocomandi: status, on, off. rdc config seal <a id=\"cli-local-config-master-password\"></a>",
+    "body": "Una configurazione con archivio remoto è sigillata per impostazione predefinita: i suoi segreti sono cifrati su disco con una chiave casuale custodita nel portachiavi del sistema, e sopra si può aggiungere una password principale. Sottocomandi: status, on, off. <a id=\"cli-local-config-seal-status\"></a> #### status Mostra la modalità di sigillo di una configurazione rdc config seal status [name] <a id=\"cli-local-config-seal-on\"></a> #### on Sigilla una configurazione con archivio remoto con una chiave del portachiavi del sistema rdc config seal on [name] <a id=\"cli-local-config-seal-off\"></a> #### off Escludi una configurazione dal sigillo e lascia i suoi segreti in chiaro rdc config seal off [name] <a id=\"cli-local-config-master-password\"></a>",
     "excerpt": "Una configurazione con archivio remoto è sigillata per impostazione predefinita: i suoi segreti sono cifrati su disco con una chiave casuale custodita...",
     "category": "Documentation",
     "page": "/it/docs/cli-application",
@@ -5998,7 +5998,7 @@
   {
     "id": "search-14339",
     "content": "1.18 master-password",
-    "body": "Protegge i segreti di una configurazione con una password principale. Su una configurazione con archivio remoto la password si somma al sigillo del portachiavi. La password viene letta da un prompt (inserita due volte), da --password-file o da stdin quando il percorso è -. rdc config master-password --- <a id=\"cli-local-group-datastore\"></a>",
+    "body": "Protegge i segreti di una configurazione con una password principale. Su una configurazione con archivio remoto la password si somma al sigillo del portachiavi. La password viene letta da un prompt (inserita due volte), da --password-file o da stdin quando il percorso è -. <a id=\"cli-local-config-master-password-set\"></a> #### set Imposta una password principale per una configurazione rdc config master-password set [name] [options] | Flag | Descrizione | Obbligatorio | Predefinito | |------|-------------|----------|---------| | --password-file <path> | Leggi la password da un file, o da stdin quando il percorso è - | No | - | <a id=\"cli-local-config-master-password-change\"></a> #### change Cambia la password principale di una configurazione rdc config master-password change [name] [options] | Flag | Descrizione | Obbligatorio | Predefinito | |------|-------------|----------|---------| | --password-file <path> | Leggi la password da un file, o da stdin quando il percorso è - | No | - | <a id=\"cli-local-config-master-password-remove\"></a> #### remove Rimuovi la password principale da una configurazione rdc config master-password remove [name] [options] | Flag | Descrizione | Obbligatorio | Predefinito | |------|-------------|----------|---------| | --yes | Salta la richiesta di conferma | No | - | --- <a id=\"cli-local-group-datastore\"></a>",
     "excerpt": "Protegge i segreti di una configurazione con una password principale. Su una configurazione con archivio remoto la password si somma al sigillo del po...",
     "category": "Documentation",
     "page": "/it/docs/cli-application",

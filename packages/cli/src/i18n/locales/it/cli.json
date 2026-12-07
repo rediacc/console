@@ -3912,6 +3912,12 @@
       "heading": "Installazione",
       "text": "Scarica l'ultimo binario per la tua piattaforma dalla [pagina delle release Rediacc](https://www.rediacc.com) oppure installa tramite il gestore di pacchetti:"
     },
+    "cardLabels": {
+      "questions": "Domande a cui risponde questo comando",
+      "for": "Serve per",
+      "notFor": "Non serve per",
+      "useInstead": "Usa invece"
+    },
     "optionLabels": {
       "no": "No",
       "yes": "Sì"

@@ -5986,7 +5986,7 @@
   {
     "id": "search-20356",
     "content": "1.17 seal",
-    "body": "Uma configuração com armazenamento remoto é selada por padrão: seus segredos são cifrados no disco com uma chave aleatória guardada no chaveiro do sistema, e uma senha mestra pode ser somada por cima. Subcomandos: status, on, off. rdc config seal <a id=\"cli-local-config-master-password\"></a>",
+    "body": "Uma configuração com armazenamento remoto é selada por padrão: seus segredos são cifrados no disco com uma chave aleatória guardada no chaveiro do sistema, e uma senha mestra pode ser somada por cima. Subcomandos: status, on, off. <a id=\"cli-local-config-seal-status\"></a> #### status Mostrar o modo de selagem de uma configuração rdc config seal status [name] <a id=\"cli-local-config-seal-on\"></a> #### on Selar uma configuração com armazenamento remoto com uma chave do chaveiro do sistema rdc config seal on [name] <a id=\"cli-local-config-seal-off\"></a> #### off Excluir uma configuração da selagem e manter seus segredos em texto simples rdc config seal off [name] <a id=\"cli-local-config-master-password\"></a>",
     "excerpt": "Uma configuração com armazenamento remoto é selada por padrão: seus segredos são cifrados no disco com uma chave aleatória guardada no chaveiro do sis...",
     "category": "Documentation",
     "page": "/pt/docs/cli-application",
@@ -5998,7 +5998,7 @@
   {
     "id": "search-20357",
     "content": "1.18 master-password",
-    "body": "Protege os segredos de uma configuração com uma senha mestra. Em uma configuração com armazenamento remoto, a senha se soma à selagem do chaveiro. A senha é lida de um prompt (digitada duas vezes), de --password-file ou de stdin quando o caminho é -. rdc config master-password --- <a id=\"cli-local-group-datastore\"></a>",
+    "body": "Protege os segredos de uma configuração com uma senha mestra. Em uma configuração com armazenamento remoto, a senha se soma à selagem do chaveiro. A senha é lida de um prompt (digitada duas vezes), de --password-file ou de stdin quando o caminho é -. <a id=\"cli-local-config-master-password-set\"></a> #### set Definir uma senha mestra em uma configuração rdc config master-password set [name] [options] | Flag | Descrição | Obrigatório | Predefinição | |------|-------------|----------|---------| | --password-file <path> | Ler a senha de um arquivo, ou de stdin quando o caminho é - | Não | - | <a id=\"cli-local-config-master-password-change\"></a> #### change Alterar a senha mestra de uma configuração rdc config master-password change [name] [options] | Flag | Descrição | Obrigatório | Predefinição | |------|-------------|----------|---------| | --password-file <path> | Ler a senha de um arquivo, ou de stdin quando o caminho é - | Não | - | <a id=\"cli-local-config-master-password-remove\"></a> #### remove Remover a senha mestra de uma configuração rdc config master-password remove [name] [options] | Flag | Descrição | Obrigatório | Predefinição | |------|-------------|----------|---------| | --yes | Ignorar pedido de confirmação | Não | - | --- <a id=\"cli-local-group-datastore\"></a>",
     "excerpt": "Protege os segredos de uma configuração com uma senha mestra. Em uma configuração com armazenamento remoto, a senha se soma à selagem do chaveiro. A s...",
     "category": "Documentation",
     "page": "/pt/docs/cli-application",

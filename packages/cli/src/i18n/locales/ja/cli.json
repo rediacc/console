@@ -3912,6 +3912,12 @@
       "heading": "インストール",
       "text": "[Rediaccリリースページ](https://www.rediacc.com)からプラットフォーム用の最新バイナリをダウンロードするか、パッケージマネージャーでインストールしてください："
     },
+    "cardLabels": {
+      "questions": "このコマンドが答える質問",
+      "for": "用途",
+      "notFor": "対象外",
+      "useInstead": "代わりに使うコマンド"
+    },
     "optionLabels": {
       "no": "いいえ",
       "yes": "はい"

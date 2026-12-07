@@ -89,16 +89,7 @@ export const CLI_PAGE = `${DOCS_DIR}/cli-application.md`;
  * Contract commands cli-application.md is known not to anchor, exempt BY NAME and printed on every run. An entry fails
  * once its anchor exists or the command is gone, so the list only shrinks.
  */
-const NO_LONG_DESCRIPTION =
-  'BLOCKER: its cli.json entry (packages/cli/src/i18n/locales/en/cli.json) carries descriptionShort but no description, so packages/www/scripts/generate-cli-docs.js (hasSubCommands/isCommand) does not emit its anchor; the section gets one by writing the description in en and the 12 locales and regenerating cli-application.md.';
-export const CLI_ANCHOR_PENDING: Readonly<Record<string, string>> = {
-  'config master-password change': NO_LONG_DESCRIPTION,
-  'config master-password remove': NO_LONG_DESCRIPTION,
-  'config master-password set': NO_LONG_DESCRIPTION,
-  'config seal off': NO_LONG_DESCRIPTION,
-  'config seal on': NO_LONG_DESCRIPTION,
-  'config seal status': NO_LONG_DESCRIPTION,
-};
+export const CLI_ANCHOR_PENDING: Readonly<Record<string, string>> = {};
 
 export const isPortalPage = (doc: string): boolean => /^portal-[^/]+\.mdx?$/.test(doc);
 

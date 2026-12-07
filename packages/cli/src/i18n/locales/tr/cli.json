@@ -3912,6 +3912,12 @@
       "heading": "Kurulum",
       "text": "Platformunuz için en son ikili dosyayı [Rediacc sürümler sayfasından](https://www.rediacc.com) indirin veya paket yöneticiniz aracılığıyla kurun:"
     },
+    "cardLabels": {
+      "questions": "Bu komutun yanıtladığı sorular",
+      "for": "Şunun için kullanılır",
+      "notFor": "Şunun için uygun değil",
+      "useInstead": "Bunun yerine kullanın"
+    },
     "optionLabels": {
       "no": "Hayır",
       "yes": "Evet"

@@ -1,23 +1,18 @@
 import { getCollection } from 'astro:content';
 import type { APIRoute } from 'astro';
-
-// Docs excluded from LLM context (cloud-specific or auto-generated references)
-const EXCLUDED_SLUGS = ['en/cli-application'] as const;
+import { resolveDocBody } from '../utils/resolve-doc-body';
 
 // Fallback sort order for docs without an explicit order (pushes them to end)
 const ORDER_FALLBACK = 99;
 
 export const GET: APIRoute = async () => {
-  const docs = await getCollection(
-    'docs',
-    (d) => d.data.language === 'en' && !(EXCLUDED_SLUGS as readonly string[]).includes(d.id)
-  );
+  const docs = await getCollection('docs', (d) => d.data.language === 'en');
   docs.sort((a, b) => (a.data.order ?? ORDER_FALLBACK) - (b.data.order ?? ORDER_FALLBACK));
 
   let content = '# Rediacc - Full Documentation\n\n';
 
   for (const doc of docs) {
-    content += `## ${doc.data.title}\n\n${doc.body}\n\n---\n\n`;
+    content += `## ${doc.data.title}\n\n${resolveDocBody(doc.body ?? '', 'en', doc.id)}\n\n---\n\n`;
   }
 
   return new Response(content, {

@@ -3912,6 +3912,12 @@
       "heading": "安装",
       "text": "从 [Rediacc 发布页面](https://www.rediacc.com) 下载适用于您平台的最新二进制文件，或通过包管理器安装："
     },
+    "cardLabels": {
+      "questions": "此命令回答的问题",
+      "for": "适用于",
+      "notFor": "不适用于",
+      "useInstead": "请改用"
+    },
     "optionLabels": {
       "no": "否",
       "yes": "是"

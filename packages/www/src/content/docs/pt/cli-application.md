@@ -7,7 +7,7 @@ order: 2
 language: pt
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/pt/cli.json
-sourceHash: "eda1d630a1cadf58"
+sourceHash: "62e2a9d3aca8f5c1"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -437,8 +437,31 @@ rdc config import-machine <machine> [options]
 
 {{t:cli.commands.config.seal.description}}
 
+<a id="cli-local-config-seal-status"></a>
+#### status
+
+{{t:cli.commands.config.seal.status.descriptionShort}}
+
 ```bash
-rdc config seal
+rdc config seal status [name]
+```
+
+<a id="cli-local-config-seal-on"></a>
+#### on
+
+{{t:cli.commands.config.seal.on.descriptionShort}}
+
+```bash
+rdc config seal on [name]
+```
+
+<a id="cli-local-config-seal-off"></a>
+#### off
+
+{{t:cli.commands.config.seal.off.descriptionShort}}
+
+```bash
+rdc config seal off [name]
 ```
 
 <a id="cli-local-config-master-password"></a>
@@ -446,9 +469,47 @@ rdc config seal
 
 {{t:cli.commands.config.masterPassword.description}}
 
+<a id="cli-local-config-master-password-set"></a>
+#### set
+
+{{t:cli.commands.config.masterPassword.set.descriptionShort}}
+
 ```bash
-rdc config master-password
+rdc config master-password set [name] [options]
 ```
+
+| {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
+|------|-------------|----------|---------|
+| `--password-file <path>` | {{t:cli.commands.config.masterPassword.optionPasswordFile}} | {{t:cli.docs.optionLabels.no}} | - |
+
+
+<a id="cli-local-config-master-password-change"></a>
+#### change
+
+{{t:cli.commands.config.masterPassword.change.descriptionShort}}
+
+```bash
+rdc config master-password change [name] [options]
+```
+
+| {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
+|------|-------------|----------|---------|
+| `--password-file <path>` | {{t:cli.commands.config.masterPassword.optionPasswordFile}} | {{t:cli.docs.optionLabels.no}} | - |
+
+
+<a id="cli-local-config-master-password-remove"></a>
+#### remove
+
+{{t:cli.commands.config.masterPassword.remove.descriptionShort}}
+
+```bash
+rdc config master-password remove [name] [options]
+```
+
+| {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
+|------|-------------|----------|---------|
+| `--yes` | {{t:cli.options.yes}} | {{t:cli.docs.optionLabels.no}} | - |
+
 
 ---
 

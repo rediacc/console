@@ -18,12 +18,6 @@ function copyAsChunk(rel: string): string {
 afterEach(() => fs.rmSync(chunkDir, { recursive: true, force: true }));
 
 describe('build-time repo lookups survive bundling', () => {
-  it('generate-cli-command-pages finds the contract and the cli catalogs', async () => {
-    const mod = await import(/* @vite-ignore */ copyAsChunk('scripts/generate-cli-command-pages.js'));
-    expect(fs.existsSync(mod.DEFAULT_CONTRACT)).toBe(true);
-    expect(fs.existsSync(mod.cliJsonPath('en'))).toBe(true);
-  });
-
   it('translation-keys digests the real cli catalogs', async () => {
     const mod = await import(/* @vite-ignore */ copyAsChunk('src/plugins/translation-keys.mjs'));
     const empty = mod.catalogDigest(path.join(chunkDir, 'missing'));

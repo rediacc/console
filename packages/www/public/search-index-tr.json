@@ -5986,7 +5986,7 @@
   {
     "id": "search-24368",
     "content": "1.17 seal",
-    "body": "Uzak depolaması açık bir yapılandırma varsayılan olarak mühürlüdür: sırları, işletim sistemi anahtarlığında tutulan rastgele bir anahtarla şifrelenerek diske yazılır ve üzerine bir ana parola eklenebilir. Alt komutlar: status, on, off. rdc config seal <a id=\"cli-local-config-master-password\"></a>",
+    "body": "Uzak depolaması açık bir yapılandırma varsayılan olarak mühürlüdür: sırları, işletim sistemi anahtarlığında tutulan rastgele bir anahtarla şifrelenerek diske yazılır ve üzerine bir ana parola eklenebilir. Alt komutlar: status, on, off. <a id=\"cli-local-config-seal-status\"></a> #### status Bir yapılandırmanın mühür modunu gösterir rdc config seal status [name] <a id=\"cli-local-config-seal-on\"></a> #### on Uzak depolaması açık bir yapılandırmayı işletim sistemi anahtarlığındaki bir anahtarla mühürler rdc config seal on [name] <a id=\"cli-local-config-seal-off\"></a> #### off Bir yapılandırmayı mühürlemeden çıkarır ve sırlarını düz metin olarak tutar rdc config seal off [name] <a id=\"cli-local-config-master-password\"></a>",
     "excerpt": "Uzak depolaması açık bir yapılandırma varsayılan olarak mühürlüdür: sırları, işletim sistemi anahtarlığında tutulan rastgele bir anahtarla şifrelenere...",
     "category": "Documentation",
     "page": "/tr/docs/cli-application",
@@ -5998,7 +5998,7 @@
   {
     "id": "search-24369",
     "content": "1.18 master-password",
-    "body": "Bir yapılandırmanın sırlarını ana parolayla korur. Uzak depolaması açık bir yapılandırmada parola, anahtarlık mührünün üzerine eklenir. Parola bir istemden (iki kez girilir), --password-file ile veya yol - ise stdin'den okunur. rdc config master-password --- <a id=\"cli-local-group-datastore\"></a>",
+    "body": "Bir yapılandırmanın sırlarını ana parolayla korur. Uzak depolaması açık bir yapılandırmada parola, anahtarlık mührünün üzerine eklenir. Parola bir istemden (iki kez girilir), --password-file ile veya yol - ise stdin'den okunur. <a id=\"cli-local-config-master-password-set\"></a> #### set Bir yapılandırmaya ana parola belirler rdc config master-password set [name] [options] | Bayrak | Açıklama | Gerekli | Varsayılan | |------|-------------|----------|---------| | --password-file <path> | Parolayı bir dosyadan okur; yol - ise stdin'den okur | Hayır | - | <a id=\"cli-local-config-master-password-change\"></a> #### change Bir yapılandırmanın ana parolasını değiştirir rdc config master-password change [name] [options] | Bayrak | Açıklama | Gerekli | Varsayılan | |------|-------------|----------|---------| | --password-file <path> | Parolayı bir dosyadan okur; yol - ise stdin'den okur | Hayır | - | <a id=\"cli-local-config-master-password-remove\"></a> #### remove Bir yapılandırmanın ana parolasını kaldırır rdc config master-password remove [name] [options] | Bayrak | Açıklama | Gerekli | Varsayılan | |------|-------------|----------|---------| | --yes | Onay istemini atla | Hayır | - | --- <a id=\"cli-local-group-datastore\"></a>",
     "excerpt": "Bir yapılandırmanın sırlarını ana parolayla korur. Uzak depolaması açık bir yapılandırmada parola, anahtarlık mührünün üzerine eklenir. Parola bir ist...",
     "category": "Documentation",
     "page": "/tr/docs/cli-application",

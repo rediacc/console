@@ -2,7 +2,7 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 3632,
+    "keyCount": 3636,
     "sourceCommit": "021cc04d24c2a6609d5bbb6a5af18eb984e567b9"
   },
   "hashes": {
@@ -3012,6 +3012,10 @@
     "docs.admonitions.note": "6f8f552a",
     "docs.admonitions.tip": "70cefeac",
     "docs.admonitions.warning": "8ff3a55a",
+    "docs.cardLabels.for": "fc5d44bc",
+    "docs.cardLabels.notFor": "ccae550e",
+    "docs.cardLabels.questions": "f5ec1d6c",
+    "docs.cardLabels.useInstead": "9e486408",
     "docs.errors.heading": "d232ff1d",
     "docs.errors.intro": "e5e170d8",
     "docs.errors.meanings.authRequired": "65747ed7",

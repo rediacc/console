@@ -3912,6 +3912,12 @@
       "heading": "Instalação",
       "text": "Transfira o binário mais recente para a sua plataforma a partir da [página de versões Rediacc](https://www.rediacc.com) ou instale através do seu gestor de pacotes:"
     },
+    "cardLabels": {
+      "questions": "Perguntas que este comando responde",
+      "for": "Serve para",
+      "notFor": "Não serve para",
+      "useInstead": "Use em vez disso"
+    },
     "optionLabels": {
       "no": "Não",
       "yes": "Sim"

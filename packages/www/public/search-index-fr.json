@@ -5986,7 +5986,7 @@
   {
     "id": "search-12332",
     "content": "1.17 seal",
-    "body": "Une configuration à stockage distant est scellée par défaut : ses secrets sont chiffrés sur le disque sous une clé aléatoire conservée dans le trousseau de clés du système, et un mot de passe maître peut s'y superposer. Sous-commandes : status, on, off. rdc config seal <a id=\"cli-local-config-master-password\"></a>",
+    "body": "Une configuration à stockage distant est scellée par défaut : ses secrets sont chiffrés sur le disque sous une clé aléatoire conservée dans le trousseau de clés du système, et un mot de passe maître peut s'y superposer. Sous-commandes : status, on, off. <a id=\"cli-local-config-seal-status\"></a> #### status Afficher le mode de scellement d'une configuration rdc config seal status [name] <a id=\"cli-local-config-seal-on\"></a> #### on Sceller une configuration à stockage distant avec une clé du trousseau du système rdc config seal on [name] <a id=\"cli-local-config-seal-off\"></a> #### off Retirer une configuration du scellement et garder ses secrets en clair rdc config seal off [name] <a id=\"cli-local-config-master-password\"></a>",
     "excerpt": "Une configuration à stockage distant est scellée par défaut : ses secrets sont chiffrés sur le disque sous une clé aléatoire conservée dans le trousse...",
     "category": "Documentation",
     "page": "/fr/docs/cli-application",
@@ -5998,7 +5998,7 @@
   {
     "id": "search-12333",
     "content": "1.18 master-password",
-    "body": "Protège les secrets d'une configuration par un mot de passe maître. Sur une configuration à stockage distant, le mot de passe s'ajoute au scellement par trousseau. Il est lu depuis une invite (saisi deux fois), depuis --password-file, ou depuis stdin quand le chemin est -. rdc config master-password --- <a id=\"cli-local-group-datastore\"></a>",
+    "body": "Protège les secrets d'une configuration par un mot de passe maître. Sur une configuration à stockage distant, le mot de passe s'ajoute au scellement par trousseau. Il est lu depuis une invite (saisi deux fois), depuis --password-file, ou depuis stdin quand le chemin est -. <a id=\"cli-local-config-master-password-set\"></a> #### set Définir un mot de passe maître pour une configuration rdc config master-password set [name] [options] | Option | Libellé | Requis | Défaut | |------|-------------|----------|---------| | --password-file <path> | Lire le mot de passe depuis un fichier, ou depuis stdin quand le chemin est - | Non | - | <a id=\"cli-local-config-master-password-change\"></a> #### change Modifier le mot de passe maître d'une configuration rdc config master-password change [name] [options] | Option | Libellé | Requis | Défaut | |------|-------------|----------|---------| | --password-file <path> | Lire le mot de passe depuis un fichier, ou depuis stdin quand le chemin est - | Non | - | <a id=\"cli-local-config-master-password-remove\"></a> #### remove Retirer le mot de passe maître d'une configuration rdc config master-password remove [name] [options] | Option | Libellé | Requis | Défaut | |------|-------------|----------|---------| | --yes | Ignorer l'invite de confirmation | Non | - | --- <a id=\"cli-local-group-datastore\"></a>",
     "excerpt": "Protège les secrets d'une configuration par un mot de passe maître. Sur une configuration à stockage distant, le mot de passe s'ajoute au scellement p...",
     "category": "Documentation",
     "page": "/fr/docs/cli-application",

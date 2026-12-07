@@ -5986,7 +5986,7 @@
   {
     "id": "search-10326",
     "content": "1.17 seal",
-    "body": "Kaugsalvestusega konfiguratsioon on vaikimisi pitseeritud: selle saladused krüpteeritakse kettal juhusliku võtmega, mida hoitakse operatsioonisüsteemi võtmehoidlas, ja selle peale saab lisada ülemparooli. Alamkäsud: status, on, off. rdc config seal <a id=\"cli-local-config-master-password\"></a>",
+    "body": "Kaugsalvestusega konfiguratsioon on vaikimisi pitseeritud: selle saladused krüpteeritakse kettal juhusliku võtmega, mida hoitakse operatsioonisüsteemi võtmehoidlas, ja selle peale saab lisada ülemparooli. Alamkäsud: status, on, off. <a id=\"cli-local-config-seal-status\"></a> #### status Näitab konfiguratsiooni pitseerimisrežiimi rdc config seal status [name] <a id=\"cli-local-config-seal-on\"></a> #### on Pitseerib kaugsalvestusega konfiguratsiooni operatsioonisüsteemi võtmehoidla võtmega rdc config seal on [name] <a id=\"cli-local-config-seal-off\"></a> #### off Jätab konfiguratsiooni pitseerimisest välja ja hoiab selle saladusi lihttekstina rdc config seal off [name] <a id=\"cli-local-config-master-password\"></a>",
     "excerpt": "Kaugsalvestusega konfiguratsioon on vaikimisi pitseeritud: selle saladused krüpteeritakse kettal juhusliku võtmega, mida hoitakse operatsioonisüsteemi...",
     "category": "Documentation",
     "page": "/et/docs/cli-application",
@@ -5998,7 +5998,7 @@
   {
     "id": "search-10327",
     "content": "1.18 master-password",
-    "body": "Kaitseb konfiguratsiooni saladusi ülemparooliga. Kaugsalvestusega konfiguratsioonil lisandub parool võtmehoidla pitsatile. Parool loetakse küsimusest (sisestatakse kaks korda), valikuga --password-file või stdin-ist, kui tee on -. rdc config master-password --- <a id=\"cli-local-group-datastore\"></a>",
+    "body": "Kaitseb konfiguratsiooni saladusi ülemparooliga. Kaugsalvestusega konfiguratsioonil lisandub parool võtmehoidla pitsatile. Parool loetakse küsimusest (sisestatakse kaks korda), valikuga --password-file või stdin-ist, kui tee on -. <a id=\"cli-local-config-master-password-set\"></a> #### set Määrab konfiguratsioonile ülemparooli rdc config master-password set [name] [options] | Lipuke | Kirjeldus | Kohustuslik | Vaikimisi | |------|-------------|----------|---------| | --password-file <path> | Loeb parooli failist või stdin-ist, kui tee on - | Ei | - | <a id=\"cli-local-config-master-password-change\"></a> #### change Muudab konfiguratsiooni ülemparooli rdc config master-password change [name] [options] | Lipuke | Kirjeldus | Kohustuslik | Vaikimisi | |------|-------------|----------|---------| | --password-file <path> | Loeb parooli failist või stdin-ist, kui tee on - | Ei | - | <a id=\"cli-local-config-master-password-remove\"></a> #### remove Eemaldab konfiguratsiooni ülemparooli rdc config master-password remove [name] [options] | Lipuke | Kirjeldus | Kohustuslik | Vaikimisi | |------|-------------|----------|---------| | --yes | Jäta kinnitusviip vahele | Ei | - | --- <a id=\"cli-local-group-datastore\"></a>",
     "excerpt": "Kaitseb konfiguratsiooni saladusi ülemparooliga. Kaugsalvestusega konfiguratsioonil lisandub parool võtmehoidla pitsatile. Parool loetakse küsimusest...",
     "category": "Documentation",
     "page": "/et/docs/cli-application",

@@ -24,6 +24,7 @@ import {
   toAnchorId,
   toGroupAnchorId,
 } from './lib/cli-reference-catalog.js';
+import { REPO_ROOT } from './lib/repo-root.js';
 import { computeSourceHash } from './validate-translation-freshness.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -85,18 +86,29 @@ function toKebab(str) {
 /**
  * Check if a node in cli.json represents a command (has a "description" key)
  */
-function isCommand(node) {
-  return node && typeof node === 'object' && typeof node.description === 'string';
+function isCommand(node, at) {
+  if (!node || typeof node !== 'object') return false;
+  if (typeof node.description === 'string') return true;
+  // A leaf such as `config seal on` ships only `descriptionShort`. It is a command only when the command tree names it, which keeps hidden helpers like `completion complete` off the page.
+  return (
+    typeof node.descriptionShort === 'string' &&
+    commandTreeDescriptionKeys.has(`commands.${tk(at)}.descriptionShort`)
+  );
+}
+
+/** The key under a command that carries its text: leaves such as `config seal on` ship only `descriptionShort`. */
+function descField(node) {
+  return typeof node.description === 'string' ? 'description' : 'descriptionShort';
 }
 
 /**
  * Check if a node has sub-commands (nested objects that themselves have descriptions)
  */
-function hasSubCommands(node) {
+function hasSubCommands(node, at) {
   if (!node || typeof node !== 'object') return false;
   for (const [key, value] of Object.entries(node)) {
     if (key === 'description') continue;
-    if (isCommand(value)) return true;
+    if (isCommand(value, `${at}.${key}`)) return true;
   }
   return false;
 }
@@ -104,10 +116,10 @@ function hasSubCommands(node) {
 /**
  * Get the ordered sub-command keys for a node
  */
-function getSubCommandKeys(node) {
+function getSubCommandKeys(node, at) {
   return Object.keys(node).filter((key) => {
     if (key === 'description') return false;
-    return isCommand(node[key]);
+    return isCommand(node[key], `${at}.${key}`);
   });
 }
 
@@ -195,9 +207,13 @@ function buildCommandSyntax(group, ...subParts) {
 
 const COMMAND_TREE_PATH = path.resolve(__dirname, '../../cli/scripts/command-tree.json');
 let commandTreeLookup = {};
+const commandTreeDescriptionKeys = new Set();
 try {
   const tree = JSON.parse(fs.readFileSync(COMMAND_TREE_PATH, 'utf-8'));
   commandTreeLookup = buildCommandLookup(tree);
+  for (const node of Object.values(commandTreeLookup)) {
+    if (node.descriptionKey) commandTreeDescriptionKeys.add(node.descriptionKey);
+  }
 } catch {
   /* graceful fallback — tables simply won't be emitted */
 }
@@ -278,8 +294,57 @@ function yamlQuote(value) {
  * and the target language's cli.json for frontmatter values.
  * Body content is identical across all languages (uses {{t:}} keys).
  */
-export function generate(lang, cliJsonEn, { sourceHash } = {}) {
+export const DEFAULT_CARDS = path.join(
+  REPO_ROOT,
+  'packages/ai-knowledge/generated/command-cards.generated.json'
+);
+
+/** The card build's output, keyed by command path key (`repo fork`); an empty card set is valid. */
+export function loadGeneratedCards(cardsPath = DEFAULT_CARDS) {
+  const parsed = JSON.parse(fs.readFileSync(cardsPath, 'utf-8'));
+  if (parsed.schema !== 1 || typeof parsed.cards !== 'object' || parsed.cards === null) {
+    throw new Error(`${cardsPath}: not a command-cards file of schema 1`);
+  }
+  return parsed.cards;
+}
+
+/**
+ * One command's card as an anchored block under its section (ruling R60: no per-command pages). The
+ * card prose is English on every locale; only the labels are `{{t:}}` keys.
+ */
+function emitCard(card, anchor, ownAnchorFor) {
+  const lines = [`<a id="${anchor}-card"></a>`, ''];
+  if (card.questions?.length > 0) {
+    lines.push('**{{t:cli.docs.cardLabels.questions}}**', '');
+    for (const q of card.questions) lines.push(`- ${q}`);
+    lines.push('');
+  }
+  if (card.for?.length > 0) {
+    lines.push('**{{t:cli.docs.cardLabels.for}}**', '');
+    for (const f of card.for) lines.push(`- ${f}`);
+    lines.push('');
+  }
+  if (card.notFor?.length > 0) {
+    lines.push('**{{t:cli.docs.cardLabels.notFor}}**', '');
+    for (const n of card.notFor) {
+      lines.push(
+        `- ${n.when} {{t:cli.docs.cardLabels.useInstead}}: [\`rdc ${n.use}\`](#${ownAnchorFor(n.use)})`
+      );
+    }
+    lines.push('');
+  }
+  return lines;
+}
+
+export function generate(lang, cliJsonEn, { sourceHash, cards = loadGeneratedCards(), rendered } = {}) {
   const scope = 'local';
+  const cardLines = (group, ...subParts) => {
+    const key = [group, ...subParts.map(toKebab)].join(' ');
+    const card = cards[key];
+    if (!card) return [];
+    rendered?.add(key);
+    return emitCard(card, toAnchorId(scope, key), (use) => toAnchorId(scope, use));
+  };
 
   // Load the target language's cli.json for frontmatter
   const langCliJson = JSON.parse(fs.readFileSync(getCliJsonPath(lang), 'utf-8'));
@@ -398,7 +463,7 @@ export function generate(lang, cliJsonEn, { sourceHash } = {}) {
     }
 
     // Process sub-commands
-    const subKeys = getSubCommandKeys(groupData);
+    const subKeys = getSubCommandKeys(groupData, group);
     let subNum = 0;
 
     // Standalone command (no sub-commands, e.g., update, doctor)
@@ -407,7 +472,7 @@ export function generate(lang, cliJsonEn, { sourceHash } = {}) {
       lines.push('```bash');
       lines.push(buildEnrichedSyntax(group));
       lines.push('```');
-      lines.push(...emitOptionsTable(group));
+      lines.push(...emitOptionsTable(group), ...cardLines(group));
       lines.push('');
     }
 
@@ -415,7 +480,7 @@ export function generate(lang, cliJsonEn, { sourceHash } = {}) {
       const subData = groupData[subKey];
       subNum++;
 
-      if (hasSubCommands(subData)) {
+      if (hasSubCommands(subData, `${group}.${subKey}`)) {
         lines.push(`<a id="${toAnchorId(scope, `${group} ${toKebab(subKey)}`)}"></a>`);
         // This is a sub-group (e.g., auth.tfa, auth.token, team.member, permission.group, organization.vault)
         lines.push(`### ${sectionNum}.${subNum} ${toKebab(subKey)}`);
@@ -439,23 +504,23 @@ export function generate(lang, cliJsonEn, { sourceHash } = {}) {
           lines.push('```bash');
           lines.push(buildEnrichedSyntax(group, subKey));
           lines.push('```');
-          lines.push(...emitOptionsTable(group, subKey));
+          lines.push(...emitOptionsTable(group, subKey), ...cardLines(group, subKey));
           lines.push('');
         }
 
         // Nested sub-commands
-        const nestedKeys = getSubCommandKeys(subData);
+        const nestedKeys = getSubCommandKeys(subData, `${group}.${subKey}`);
         for (const nestedKey of nestedKeys) {
           const nestedData = subData[nestedKey];
 
-          if (hasSubCommands(nestedData)) {
+          if (hasSubCommands(nestedData, `${group}.${subKey}.${nestedKey}`)) {
             // 3rd level nesting (e.g., ceph.cluster.vault.get)
             lines.push(`#### ${toKebab(nestedKey)}`);
             lines.push('');
             lines.push(`{{t:cli.commands.${tk(`${group}.${subKey}.${nestedKey}`)}.description}}`);
             lines.push('');
 
-            const level3Keys = getSubCommandKeys(nestedData);
+            const level3Keys = getSubCommandKeys(nestedData, `${group}.${subKey}.${nestedKey}`);
             for (const l3Key of level3Keys) {
               const commandPath = `${group}.${subKey}.${nestedKey}.${l3Key}`;
               lines.push(
@@ -463,12 +528,12 @@ export function generate(lang, cliJsonEn, { sourceHash } = {}) {
               );
               lines.push(`**${toKebab(l3Key)}:**`);
               lines.push('');
-              lines.push(`{{t:cli.commands.${tk(commandPath)}.description}}`);
+              lines.push(`{{t:cli.commands.${tk(commandPath)}.${descField(nestedData[l3Key])}}}`);
               lines.push('');
               lines.push('```bash');
               lines.push(buildEnrichedSyntax(group, subKey, nestedKey, l3Key));
               lines.push('```');
-              lines.push(...emitOptionsTable(group, subKey, nestedKey, l3Key));
+              lines.push(...emitOptionsTable(group, subKey, nestedKey, l3Key), ...cardLines(group, subKey, nestedKey, l3Key));
               lines.push('');
 
               // Supplements for deeply nested
@@ -484,7 +549,7 @@ export function generate(lang, cliJsonEn, { sourceHash } = {}) {
             );
             lines.push(`#### ${toKebab(nestedKey)}`);
             lines.push('');
-            lines.push(`{{t:cli.commands.${tk(commandPath)}.description}}`);
+            lines.push(`{{t:cli.commands.${tk(commandPath)}.${descField(nestedData)}}}`);
             lines.push('');
 
             // after_description supplement
@@ -497,7 +562,7 @@ export function generate(lang, cliJsonEn, { sourceHash } = {}) {
             lines.push('```bash');
             lines.push(buildEnrichedSyntax(group, subKey, nestedKey));
             lines.push('```');
-            lines.push(...emitOptionsTable(group, subKey, nestedKey));
+            lines.push(...emitOptionsTable(group, subKey, nestedKey), ...cardLines(group, subKey, nestedKey));
             lines.push('');
 
             // Supplements
@@ -512,7 +577,7 @@ export function generate(lang, cliJsonEn, { sourceHash } = {}) {
         lines.push(`<a id="${toAnchorId(scope, `${group} ${toKebab(subKey)}`)}"></a>`);
         lines.push(`### ${sectionNum}.${subNum} ${toKebab(subKey)}`);
         lines.push('');
-        lines.push(`{{t:cli.commands.${tk(commandPath)}.description}}`);
+        lines.push(`{{t:cli.commands.${tk(commandPath)}.${descField(subData)}}}`);
         lines.push('');
 
         // after_description supplement
@@ -525,7 +590,7 @@ export function generate(lang, cliJsonEn, { sourceHash } = {}) {
         lines.push('```bash');
         lines.push(buildEnrichedSyntax(group, subKey));
         lines.push('```');
-        lines.push(...emitOptionsTable(group, subKey));
+        lines.push(...emitOptionsTable(group, subKey), ...cardLines(group, subKey));
         lines.push('');
 
         // Supplements
@@ -595,16 +660,24 @@ if (isMainModule) {
   const matter = await import('gray-matter');
 
   // Generate English first (without sourceHash) to compute the hash
-  const enContent = generate('en', cliJsonEn);
+  const cards = loadGeneratedCards();
+  const rendered = new Set();
+  const enContent = generate('en', cliJsonEn, { cards, rendered });
   const parsed = matter.default(enContent);
   const hash = computeSourceHash(parsed.data, parsed.content);
 
   // Now generate all languages with sourceHash included
   for (const lang of LANGUAGES) {
-    const content = generate(lang, cliJsonEn, { sourceHash: hash });
+    const content = generate(lang, cliJsonEn, { sourceHash: hash, cards });
     fs.writeFileSync(getOutputPath(lang), content, 'utf-8');
     console.log(
       `\x1b[32m✓\x1b[0m Generated ${lang}/cli-application.md (${content.split('\n').length} lines, sourceHash: ${hash})`
     );
+  }
+
+  const missing = Object.keys(cards).filter((k) => !rendered.has(k));
+  if (missing.length > 0) {
+    console.error(`cards with no command section on the page: ${missing.join(', ')}`);
+    process.exit(1);
   }
 }

@@ -5986,7 +5986,7 @@
   {
     "id": "search-8320",
     "content": "1.17 seal",
-    "body": "Una configuración con almacén remoto se sella de forma predeterminada: sus secretos se cifran en el disco con una clave aleatoria guardada en el llavero del sistema, y se puede añadir una contraseña maestra encima. Subcomandos: status, on, off. rdc config seal <a id=\"cli-local-config-master-password\"></a>",
+    "body": "Una configuración con almacén remoto se sella de forma predeterminada: sus secretos se cifran en el disco con una clave aleatoria guardada en el llavero del sistema, y se puede añadir una contraseña maestra encima. Subcomandos: status, on, off. <a id=\"cli-local-config-seal-status\"></a> #### status Mostrar el modo de sellado de una configuración rdc config seal status [name] <a id=\"cli-local-config-seal-on\"></a> #### on Sellar una configuración con almacén remoto con una clave del llavero del sistema rdc config seal on [name] <a id=\"cli-local-config-seal-off\"></a> #### off Excluir una configuración del sellado y dejar sus secretos en texto plano rdc config seal off [name] <a id=\"cli-local-config-master-password\"></a>",
     "excerpt": "Una configuración con almacén remoto se sella de forma predeterminada: sus secretos se cifran en el disco con una clave aleatoria guardada en el llave...",
     "category": "Documentation",
     "page": "/es/docs/cli-application",
@@ -5998,7 +5998,7 @@
   {
     "id": "search-8321",
     "content": "1.18 master-password",
-    "body": "Protege los secretos de una configuración con una contraseña maestra. En una configuración con almacén remoto, la contraseña se suma al sellado del llavero. Se lee desde un aviso (escrita dos veces), desde --password-file o desde stdin cuando la ruta es -. rdc config master-password --- <a id=\"cli-local-group-datastore\"></a>",
+    "body": "Protege los secretos de una configuración con una contraseña maestra. En una configuración con almacén remoto, la contraseña se suma al sellado del llavero. Se lee desde un aviso (escrita dos veces), desde --password-file o desde stdin cuando la ruta es -. <a id=\"cli-local-config-master-password-set\"></a> #### set Establecer una contraseña maestra en una configuración rdc config master-password set [name] [options] | Opción | Descripción | Obligatorio | Predeterminado | |------|-------------|----------|---------| | --password-file <path> | Leer la contraseña desde un archivo, o desde stdin cuando la ruta es - | No | - | <a id=\"cli-local-config-master-password-change\"></a> #### change Cambiar la contraseña maestra de una configuración rdc config master-password change [name] [options] | Opción | Descripción | Obligatorio | Predeterminado | |------|-------------|----------|---------| | --password-file <path> | Leer la contraseña desde un archivo, o desde stdin cuando la ruta es - | No | - | <a id=\"cli-local-config-master-password-remove\"></a> #### remove Quitar la contraseña maestra de una configuración rdc config master-password remove [name] [options] | Opción | Descripción | Obligatorio | Predeterminado | |------|-------------|----------|---------| | --yes | Omitir indicador de confirmación | No | - | --- <a id=\"cli-local-group-datastore\"></a>",
     "excerpt": "Protege los secretos de una configuración con una contraseña maestra. En una configuración con almacén remoto, la contraseña se suma al sellado del ll...",
     "category": "Documentation",
     "page": "/es/docs/cli-application",

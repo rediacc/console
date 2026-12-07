@@ -3912,6 +3912,12 @@
       "heading": "Guide d'installation",
       "text": "Téléchargez le dernier binaire pour votre plateforme depuis la [page des versions Rediacc](https://www.rediacc.com) ou installez via votre gestionnaire de paquets :"
     },
+    "cardLabels": {
+      "questions": "Questions auxquelles cette commande répond",
+      "for": "Sert à",
+      "notFor": "Ne sert pas à",
+      "useInstead": "À utiliser à la place"
+    },
     "optionLabels": {
       "no": "Non",
       "yes": "Oui"

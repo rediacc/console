@@ -3912,6 +3912,12 @@
       "heading": "Paigaldamine",
       "text": "Laadi oma platvormile sobiv uusim binaarne fail alla [Rediacc väljaannete lehelt](https://www.rediacc.com) või paigalda pakihalduri kaudu:"
     },
+    "cardLabels": {
+      "questions": "Küsimused, millele see käsk vastab",
+      "for": "Sobib selleks, et",
+      "notFor": "Ei sobi selleks",
+      "useInstead": "Kasuta selle asemel"
+    },
     "optionLabels": {
       "no": "Ei",
       "yes": "Jah"

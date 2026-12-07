@@ -3912,6 +3912,12 @@
       "heading": "Installationsanleitung",
       "text": "Laden Sie die neueste Version für Ihre Plattform von der [Rediacc-Releases-Seite](https://www.rediacc.com) herunter oder installieren Sie über Ihren Paketmanager:"
     },
+    "cardLabels": {
+      "questions": "Fragen, die dieser Befehl beantwortet",
+      "for": "Geeignet für",
+      "notFor": "Nicht geeignet für",
+      "useInstead": "Stattdessen verwenden"
+    },
     "optionLabels": {
       "no": "Nein",
       "yes": "Ja"

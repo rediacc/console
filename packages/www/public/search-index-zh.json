@@ -5986,8 +5986,8 @@
   {
     "id": "search-26374",
     "content": "1.17 seal",
-    "body": "启用远程存储的配置默认会加封：其机密以系统密钥环中保存的随机密钥加密后写入磁盘，还可以在其上叠加主密码。子命令：status、on、off。 rdc config seal <a id=\"cli-local-config-master-password\"></a>",
-    "excerpt": "启用远程存储的配置默认会加封：其机密以系统密钥环中保存的随机密钥加密后写入磁盘，还可以在其上叠加主密码。子命令：status、on、off。 rdc config seal <a id=\"cli-local-config-master-password\"></a>",
+    "body": "启用远程存储的配置默认会加封：其机密以系统密钥环中保存的随机密钥加密后写入磁盘，还可以在其上叠加主密码。子命令：status、on、off。 <a id=\"cli-local-config-seal-status\"></a> #### status 显示配置的加封模式 rdc config seal status [name] <a id=\"cli-local-config-seal-on\"></a> #### on 用系统密钥环中的密钥为启用远程存储的配置加封 rdc config seal on [name] <a id=\"cli-local-config-seal-off\"></a> #### off 让配置退出加封，其机密以明文保存 rdc config seal off [name] <a id=\"cli-local-config-master-password\"></a>",
+    "excerpt": "启用远程存储的配置默认会加封：其机密以系统密钥环中保存的随机密钥加密后写入磁盘，还可以在其上叠加主密码。子命令：status、on、off。 <a id=\"cli-local-config-seal-status\"></a> #### status 显示配置的加封模式 rdc config seal...",
     "category": "Documentation",
     "page": "/zh/docs/cli-application",
     "fragment": "117-seal",
@@ -5998,8 +5998,8 @@
   {
     "id": "search-26375",
     "content": "1.18 master-password",
-    "body": "用主密码保护配置的机密。对启用远程存储的配置，密码叠加在密钥环加封之上。密码通过提示（输入两次）、--password-file 读取，路径为 - 时则从 stdin 读取。 rdc config master-password --- <a id=\"cli-local-group-datastore\"></a>",
-    "excerpt": "用主密码保护配置的机密。对启用远程存储的配置，密码叠加在密钥环加封之上。密码通过提示（输入两次）、--password-file 读取，路径为 - 时则从 stdin 读取。 rdc config master-password --- <a id=\"cli-local-group-datastor...",
+    "body": "用主密码保护配置的机密。对启用远程存储的配置，密码叠加在密钥环加封之上。密码通过提示（输入两次）、--password-file 读取，路径为 - 时则从 stdin 读取。 <a id=\"cli-local-config-master-password-set\"></a> #### set 为配置设置主密码 rdc config master-password set [name] [options] | 标志 | 描述 | 必填 | 默认值 | |------|-------------|----------|---------| | --password-file <path> | 从文件读取密码；路径为 - 时从 stdin 读取 | 否 | - | <a id=\"cli-local-config-master-password-change\"></a> #### change 更改配置的主密码 rdc config master-password change [name] [options] | 标志 | 描述 | 必填 | 默认值 | |------|-------------|----------|---------| | --password-file <path> | 从文件读取密码；路径为 - 时从 stdin 读取 | 否 | - | <a id=\"cli-local-config-master-password-remove\"></a> #### remove 移除配置的主密码 rdc config master-password remove [name] [options] | 标志 | 描述 | 必填 | 默认值 | |------|-------------|----------|---------| | --yes | 跳过确认提示 | 否 | - | --- <a id=\"cli-local-group-datastore\"></a>",
+    "excerpt": "用主密码保护配置的机密。对启用远程存储的配置，密码叠加在密钥环加封之上。密码通过提示（输入两次）、--password-file 读取，路径为 - 时则从 stdin 读取。 <a id=\"cli-local-config-master-password-set\"></a> #### set 为配置...",
     "category": "Documentation",
     "page": "/zh/docs/cli-application",
     "fragment": "118-master-password",

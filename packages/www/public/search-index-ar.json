@@ -5986,7 +5986,7 @@
   {
     "id": "search-2302",
     "content": "1.17 seal",
-    "body": "يُختم الإعداد الذي فُعّل تخزينه عن بُعد افتراضيًا: تُشفَّر أسراره على القرص بمفتاح عشوائي محفوظ في سلسلة مفاتيح نظام التشغيل، ويمكن إضافة كلمة مرور رئيسية فوقه. الأوامر الفرعية: status وon وoff. rdc config seal <a id=\"cli-local-config-master-password\"></a>",
+    "body": "يُختم الإعداد الذي فُعّل تخزينه عن بُعد افتراضيًا: تُشفَّر أسراره على القرص بمفتاح عشوائي محفوظ في سلسلة مفاتيح نظام التشغيل، ويمكن إضافة كلمة مرور رئيسية فوقه. الأوامر الفرعية: status وon وoff. <a id=\"cli-local-config-seal-status\"></a> #### status عرض وضع الختم للإعداد rdc config seal status [name] <a id=\"cli-local-config-seal-on\"></a> #### on ختم إعداد مفعّل التخزين عن بُعد بمفتاح من سلسلة مفاتيح نظام التشغيل rdc config seal on [name] <a id=\"cli-local-config-seal-off\"></a> #### off استثناء إعداد من الختم وإبقاء أسراره نصًا عاديًا rdc config seal off [name] <a id=\"cli-local-config-master-password\"></a>",
     "excerpt": "يُختم الإعداد الذي فُعّل تخزينه عن بُعد افتراضيًا: تُشفَّر أسراره على القرص بمفتاح عشوائي محفوظ في سلسلة مفاتيح نظام التشغيل، ويمكن إضافة كلمة مرور رئ...",
     "category": "Documentation",
     "page": "/ar/docs/cli-application",
@@ -5998,7 +5998,7 @@
   {
     "id": "search-2303",
     "content": "1.18 master-password",
-    "body": "تحمي أسرار الإعداد بكلمة مرور رئيسية. في الإعداد المفعّل تخزينه عن بُعد تُضاف كلمة المرور فوق ختم سلسلة المفاتيح. تُقرأ كلمة المرور من مطالبة (تُدخل مرتين) أو من --password-file أو من stdin عندما يكون المسار -. rdc config master-password --- <a id=\"cli-local-group-datastore\"></a>",
+    "body": "تحمي أسرار الإعداد بكلمة مرور رئيسية. في الإعداد المفعّل تخزينه عن بُعد تُضاف كلمة المرور فوق ختم سلسلة المفاتيح. تُقرأ كلمة المرور من مطالبة (تُدخل مرتين) أو من --password-file أو من stdin عندما يكون المسار -. <a id=\"cli-local-config-master-password-set\"></a> #### set تعيين كلمة مرور رئيسية للإعداد rdc config master-password set [name] [options] | العلامة | الوصف | مطلوب | افتراضي | |------|-------------|----------|---------| | --password-file <path> | قراءة كلمة المرور من ملف، أو من stdin عندما يكون المسار - | لا | - | <a id=\"cli-local-config-master-password-change\"></a> #### change تغيير كلمة المرور الرئيسية للإعداد rdc config master-password change [name] [options] | العلامة | الوصف | مطلوب | افتراضي | |------|-------------|----------|---------| | --password-file <path> | قراءة كلمة المرور من ملف، أو من stdin عندما يكون المسار - | لا | - | <a id=\"cli-local-config-master-password-remove\"></a> #### remove إزالة كلمة المرور الرئيسية من الإعداد rdc config master-password remove [name] [options] | العلامة | الوصف | مطلوب | افتراضي | |------|-------------|----------|---------| | --yes | تخطي نافذة التأكيد | لا | - | --- <a id=\"cli-local-group-datastore\"></a>",
     "excerpt": "تحمي أسرار الإعداد بكلمة مرور رئيسية. في الإعداد المفعّل تخزينه عن بُعد تُضاف كلمة المرور فوق ختم سلسلة المفاتيح. تُقرأ كلمة المرور من مطالبة (تُدخل م...",
     "category": "Documentation",
     "page": "/ar/docs/cli-application",

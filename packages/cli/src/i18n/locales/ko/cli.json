@@ -3912,6 +3912,12 @@
       "heading": "설치",
       "text": "[Rediacc 릴리스 페이지](https://www.rediacc.com)에서 플랫폼에 맞는 최신 바이너리를 다운로드하거나 패키지 매니저를 통해 설치하세요:"
     },
+    "cardLabels": {
+      "questions": "이 명령이 답하는 질문",
+      "for": "용도",
+      "notFor": "용도가 아닌 경우",
+      "useInstead": "대신 사용할 명령"
+    },
     "optionLabels": {
       "no": "아니오",
       "yes": "예"

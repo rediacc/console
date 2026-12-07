@@ -4565,6 +4565,12 @@
       "error": "Error",
       "meaning": "Meaning"
     },
+    "cardLabels": {
+      "questions": "Questions this command answers",
+      "for": "Use it to",
+      "notFor": "Not for",
+      "useInstead": "Use instead"
+    },
     "optionLabels": {
       "yes": "Yes",
       "no": "No"
