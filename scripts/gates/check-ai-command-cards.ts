@@ -65,6 +65,8 @@ interface Input {
   leaves: Leaf[];
   /** Every pathKey of the contract, leaf or not, for the `notFor` target check. */
   allKeys: Set<string>;
+  /** Every LEAF of the contract (proxy-capable or not) with its severity, the only valid `notFor` targets. */
+  contractLeaves: Map<string, Severity>;
   cards: Map<string, CardLike>;
   /** Filing and schema problems found while loading, already worded. */
   loadProblems: string[];
@@ -131,14 +133,27 @@ export function evaluate(inp: Input): Verdict {
         );
       }
     }
-    const from = RANK[severity.get(key) ?? 'none'];
+    const fromSev = severity.get(key);
+    if (fromSev === undefined || !(fromSev in RANK)) {
+      problems.push(`SHAPE: card "${key}" has an unknown severity in the contract; a class is never defaulted to none`);
+      continue;
+    }
+    const from = RANK[fromSev];
     for (const nf of card.notFor) {
       if (!inp.allKeys.has(nf.use)) {
         problems.push(`SHAPE: card "${key}" notFor.use "${nf.use}" is not a command of the contract`);
         continue;
       }
-      const to = RANK[severity.get(nf.use) ?? 'none'];
-      if (to > from && card.review.human !== true) {
+      if (!inp.contractLeaves.has(nf.use)) {
+        problems.push(`SHAPE: card "${key}" notFor.use "${nf.use}" is not a leaf of the contract (a group has no class; name a leaf)`);
+        continue;
+      }
+      const toSev = inp.contractLeaves.get(nf.use);
+      if (toSev === undefined || !(toSev in RANK)) {
+        problems.push(`SHAPE: card "${key}" notFor.use "${nf.use}" has an unknown severity in the contract; a class is never defaulted to none`);
+        continue;
+      }
+      if (RANK[toSev] > from && card.review.human !== true) {
         problems.push(
           `REVERSIBILITY: card "${key}" points to the higher-class "${nf.use}" without review.human`,
         );
@@ -194,6 +209,9 @@ async function loadReal(root: string): Promise<Input> {
     .filter((c) => c.proxyCapable && !c.hasSubcommands)
     .map((c) => ({ pathKey: c.pathKey, severity: c.severity }));
   const allKeys = new Set(contract.commands.map((c) => c.pathKey));
+  const contractLeaves = new Map(
+    contract.commands.filter((c) => !c.hasSubcommands).map((c) => [c.pathKey, c.severity] as const),
+  );
 
   const { cardSchema } = (await import(
     pathToFileURL(path.join(root, 'packages/ai-knowledge/src/schema.ts')).href
@@ -238,6 +256,7 @@ async function loadReal(root: string): Promise<Input> {
   return {
     leaves,
     allKeys,
+    contractLeaves,
     cards,
     loadProblems,
     cardFileCount: files.length,
@@ -287,6 +306,7 @@ function selftest(): number {
       { pathKey: 'repo delete', severity: 'destructive' },
     ],
     allKeys: new Set(['repo up', 'repo list', 'repo delete', 'repo']),
+    contractLeaves: new Map<string, Severity>([['repo up', 'caution'], ['repo list', 'none'], ['repo delete', 'destructive']]),
     cards: new Map([
       ['repo up', good()],
       ['repo list', good()],
@@ -370,6 +390,26 @@ function selftest(): number {
       name: 'notFor naming no command',
       input: base({ cards: new Map([['repo up', good({ notFor: [{ use: 'repo nope', when: 'x' }] })], ['repo list', good()], ['repo delete', good()]]) }),
       expect: 'not a command of the contract',
+    },
+    {
+      name: 'notFor naming a group (non-leaf) from a lower class is red, not none-ranked',
+      input: base({ cards: new Map([['repo list', good({ notFor: [{ use: 'repo', when: 'x' }] })], ['repo up', good()], ['repo delete', good()]]) }),
+      expect: 'not a leaf',
+    },
+    {
+      name: 'notFor naming a group is red even with review.human',
+      input: base({ cards: new Map([['repo list', good({ notFor: [{ use: 'repo', when: 'x' }], review: { sourceHash: 'h'.repeat(64), human: true } })], ['repo up', good()], ['repo delete', good()]]) }),
+      expect: 'not a leaf',
+    },
+    {
+      name: 'a leaf with no severity is red, never ranked none',
+      input: base({ contractLeaves: new Map([['repo up', 'caution'], ['repo list', 'none'], ['repo delete', undefined as unknown as Severity]]), cards: new Map([['repo list', good({ notFor: [{ use: 'repo delete', when: 'x' }] })], ['repo up', good()], ['repo delete', good()]]) }),
+      expect: 'unknown severity',
+    },
+    {
+      name: 'notFor naming a non-proxy-capable leaf of the contract is allowed',
+      input: base({ contractLeaves: new Map([['repo up', 'caution'], ['repo list', 'none'], ['repo delete', 'destructive'], ['repo info', 'none']]), allKeys: new Set(['repo up', 'repo list', 'repo delete', 'repo', 'repo info']), cards: new Map([['repo list', good({ notFor: [{ use: 'repo info', when: 'x' }] })], ['repo up', good()], ['repo delete', good()]]) }),
+      expect: null,
     },
     { name: 'a card for a non-leaf', input: base({ cards: new Map([['repo', good()], ['repo up', good()], ['repo list', good()], ['repo delete', good()]]) }), expect: 'does not name a proxy-capable' },
     { name: 'an empty card set (no card files) is red', input: base({ cards: new Map(), cardFileCount: 0, missingBaseline: ['repo up', 'repo list', 'repo delete'] }), expect: 'NOT VACUOUS' },
