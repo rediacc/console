@@ -682,6 +682,8 @@ def _worklist_git(directory: str, *args: str) -> str:
     done = subprocess.run(
         ["python3", str(WORKLIST), "--git", *args],
         cwd=directory,
+        # f514a66232: the git verbs root at project_start(), CLAUDE_PROJECT_DIR first, so the fixture is pinned there rather than left to cwd.
+        env={**os.environ, "CLAUDE_PROJECT_DIR": directory},
         capture_output=True,
         stdin=subprocess.DEVNULL,
         timeout=600,
