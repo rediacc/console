@@ -52,7 +52,7 @@ async function smoke(profile: Record<string, unknown>): Promise<SmokeResult> {
     // The builder requires the second net (provider.ts ProviderModelOptions.secretNet); the session
     // redactor over the current config is the one the executor's /v1/ai/test route passes.
     const secretNet = createSessionRedactor({
-      config: (await configService.getCurrent()) as never,
+      config: (await configService.getCurrent()) ?? undefined,
     });
     return await runSmoke(createProviderModel(profile as never, { secretNet }));
   } catch (error) {
