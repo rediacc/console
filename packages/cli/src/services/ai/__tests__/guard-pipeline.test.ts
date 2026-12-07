@@ -20,6 +20,7 @@ import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { listProxyTools, type McpToolEntry } from '@rediacc/shared/mcp/registry';
 import type { PolicyDocument } from '@rediacc/shared/policy';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createRedactor } from '../../redact/redactor.js';
 import { chatGateOf } from '../../serve/ai-chat-tools.js';
 import type { DispatchOutcome } from '../../serve/command-dispatch.js';
 import type { SessionPrincipal } from '../../serve/sessions.js';
@@ -41,7 +42,6 @@ import {
   type PluggableGuardSlot,
 } from '../guards/registry.js';
 import { type AiToolContext, type AiToolGate, type AiToolRun, runAiTool } from '../tools.js';
-import { createRedactor } from '../../redact/redactor.js';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
 const CLI_ROOT = resolve(HERE, '../../../..');

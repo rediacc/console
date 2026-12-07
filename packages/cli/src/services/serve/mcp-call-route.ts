@@ -48,6 +48,7 @@ import {
   AgentSessionRefused,
   AgentSessionUnavailable,
 } from './agent-grant-session.js';
+import { createSessionRedactor } from './ai-redactor.js';
 import { AUDIT_UNAVAILABLE, AuditUnavailableError } from './audit.js';
 import type { BusyCounter } from './busy.js';
 import type { DispatchOutcome } from './command-dispatch.js';
@@ -64,7 +65,6 @@ import {
 } from './mcp-call-result.js';
 import { globRefusal, scopeAdmitsTool } from './mcp-call-scope.js';
 import { pageOf } from './result-page.js';
-import { createSessionRedactor } from './ai-redactor.js';
 import { sliceRecorderOf } from './sliced-config.js';
 
 /** The reason a local-only tool gives when its registry entry states none. */

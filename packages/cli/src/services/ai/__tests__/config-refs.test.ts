@@ -10,6 +10,7 @@ import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { listProxyTools } from '@rediacc/shared/mcp/registry';
 import type { PolicyDocument } from '@rediacc/shared/policy';
 import { describe, expect, it } from 'vitest';
+import { createRedactor } from '../../redact/redactor.js';
 import type { DispatchOutcome } from '../../serve/command-dispatch.js';
 import type { SessionPrincipal } from '../../serve/sessions.js';
 import { LISTED_NAMES_MAX } from '../config-refs.js';
@@ -23,7 +24,6 @@ import {
   checkedCommandOf,
   runAiTool,
 } from '../tools.js';
-import { createRedactor } from '../../redact/redactor.js';
 
 const OWNER: SessionPrincipal = {
   orgId: 'org-1',

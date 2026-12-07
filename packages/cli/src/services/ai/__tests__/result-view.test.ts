@@ -6,6 +6,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
+import { createRedactor } from '../../redact/redactor.js';
 import { clearConsumedToolResults, clearedStub, ledgerOf, runRecordOf } from '../context-trim.js';
 import { runResultQuery } from '../result-query.js';
 import { ResultStore, resultScopeOf } from '../result-store.js';
@@ -20,7 +21,6 @@ import {
 } from '../tool-results.js';
 import { truncateHeadTail } from '../untrusted.js';
 import { HOSTINGER_REPOS, machineReposOutput, repoListOutput } from './fixtures/hostinger-repos.js';
-import { createRedactor } from '../../redact/redactor.js';
 
 const NAMES = HOSTINGER_REPOS.map((r) => r.name);
 

@@ -7,9 +7,9 @@
  */
 
 import { describe, expect, it } from 'vitest';
+import { createRedactor } from '../../redact/redactor.js';
 import { messagesOf } from '../ai-chat-history.js';
 import { type ChatRequestMessage, ChatRequestSchema } from '../ai-request-schemas.js';
-import { createRedactor } from '../../redact/redactor.js';
 
 const CALL = { toolCallId: 'c1', toolName: 'repo_list', input: {}, outcome: 'ok' as const };
 const STEPS = [{ textChars: 0, calls: [CALL] }];

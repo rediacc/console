@@ -19,9 +19,9 @@ import { MockLanguageModelV4 } from 'ai/test';
 import { describe, expect, it } from 'vitest';
 import { runAiTurn, SYSTEM_PROMPT } from '../../ai/loop.js';
 import { ASK_USER_RULE, ASK_USER_TOOL, UI_TOOL_NAMES, uiEventOf } from '../../ai/ui-tools.js';
+import { createRedactor } from '../../redact/redactor.js';
 import { messagesOf, replyFold, transcriptOf } from '../ai-chat-history.js';
 import { type ChatRequestMessage, ChatRequestSchema } from '../ai-request-schemas.js';
-import { createRedactor } from '../../redact/redactor.js';
 
 const USAGE = {
   inputTokens: { total: 1, noCache: 1, cacheRead: undefined, cacheWrite: undefined },

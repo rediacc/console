@@ -16,16 +16,16 @@ import { type ToolResultPart, type ToolSet, tool } from 'ai';
 
 type ToolResultOutput = ToolResultPart['output'];
 
+import type { RedactionSpan } from '../redact/redactor.js';
 import {
   RESULT_QUERY_DESCRIPTION,
   RESULT_QUERY_TOOL,
   ResultQueryInputSchema,
   runResultQuery,
 } from './result-query.js';
-import type { RedactionSpan } from '../redact/redactor.js';
 import type { ResultScope } from './result-store.js';
 import { RESULT_TOKEN_BUDGET, viewOf } from './result-view.js';
-import { type FenceRedactor, type Fenced, fenceUntrusted, stripAnsi } from './untrusted.js';
+import { type Fenced, type FenceRedactor, fenceUntrusted, stripAnsi } from './untrusted.js';
 
 /** The raw text a tool result carries to the page; a longer one is cut and says so. */
 export const RAW_FOR_PAGE_LIMIT = 256 * 1024;

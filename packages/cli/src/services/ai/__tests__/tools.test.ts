@@ -24,6 +24,7 @@ import { simulateReadableStream, type Tool } from 'ai';
 import { MockLanguageModelV4 } from 'ai/test';
 import { describe, expect, it } from 'vitest';
 import { CUSTOM_TOOLS } from '../../../commands/mcp/custom-tools.js';
+import { createRedactor } from '../../redact/redactor.js';
 import type { AiMode } from '../../serve/ai-routes.js';
 import { buildArgv, type DispatchOutcome } from '../../serve/command-dispatch.js';
 import type { AgentGrantOverrides } from '../../serve/policy.js';
@@ -53,7 +54,6 @@ import {
   truncateHeadTail,
   UNTRUSTED_OUTPUT_LIMIT_BYTES,
 } from '../untrusted.js';
-import { createRedactor } from '../../redact/redactor.js';
 
 const OWNER: SessionPrincipal = {
   orgId: 'org-1',

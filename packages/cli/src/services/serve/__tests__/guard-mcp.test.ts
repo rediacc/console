@@ -21,6 +21,7 @@ import { TEST_GATE } from '../../ai/guards/pipeline.js';
 import { GUARD_MODULES, GUARD_SLOTS } from '../../ai/guards/registry.js';
 import { type AiToolRun, runAiTool } from '../../ai/tools.js';
 import type { ExecuteOptions } from '../../executor/types.js';
+import { createRedactor } from '../../redact/redactor.js';
 import { AgentGrantSessions } from '../agent-grant-session.js';
 import type { DispatchOutcome } from '../command-dispatch.js';
 import { routeAgentPrincipals } from '../container-config.js';
@@ -37,7 +38,6 @@ import {
   makeGrant,
   ORG_ID,
 } from './agent-grant-harness.js';
-import { createRedactor } from '../../redact/redactor.js';
 
 await vi.hoisted(async () => {
   const { mkdtempSync } = await import('node:fs');

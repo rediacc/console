@@ -15,6 +15,7 @@ import { UNVERIFIED_CARD_ID } from '../../ai/fact-guard.js';
 import { runAiTurn } from '../../ai/loop.js';
 import { runSummaryOf } from '../../ai/tool-results.js';
 import { fenceUntrusted } from '../../ai/untrusted.js';
+import { createRedactor } from '../../redact/redactor.js';
 import {
   historyRanCommands,
   messagesOf,
@@ -26,7 +27,6 @@ import {
 } from '../ai-chat-history.js';
 import { type ChatRequestMessage, ChatRequestSchema } from '../ai-request-schemas.js';
 import type { AiChatRecording } from '../ai-route-types.js';
-import { createRedactor } from '../../redact/redactor.js';
 
 const USAGE = {
   inputTokens: { total: 1, noCache: 1, cacheRead: undefined, cacheWrite: undefined },

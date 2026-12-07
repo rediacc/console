@@ -16,6 +16,7 @@ import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { listProxyTools, type McpToolEntry } from '@rediacc/shared/mcp/registry';
 import type { PolicyDocument } from '@rediacc/shared/policy';
 import { describe, expect, it } from 'vitest';
+import { createRedactor } from '../../redact/redactor.js';
 import type { DispatchOutcome } from '../../serve/command-dispatch.js';
 import type { SessionPrincipal } from '../../serve/sessions.js';
 import { isStateChanging, unresolvedTargetProblem } from '../config-refs.js';
@@ -23,7 +24,6 @@ import { TEST_GATE } from '../guards/pipeline.js';
 import { GUARD_MODULES } from '../guards/registry.js';
 import { TARGET_UNRESOLVED, targetGuard } from '../guards/target.js';
 import { type AiToolContext, type AiToolRun, runAiTool } from '../tools.js';
-import { createRedactor } from '../../redact/redactor.js';
 
 const OWNER: SessionPrincipal = {
   orgId: 'org-1',

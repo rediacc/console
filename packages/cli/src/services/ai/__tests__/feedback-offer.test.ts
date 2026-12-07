@@ -9,6 +9,7 @@ import { AiEventSchema } from '@rediacc/shared/cli-contract/wire';
 import { WK_ANTHROPIC_API_BASE } from '@rediacc/shared/config/well-known.generated';
 import { MockLanguageModelV4 } from 'ai/test';
 import { describe, expect, it, vi } from 'vitest';
+import { createRedactor } from '../../redact/redactor.js';
 import {
   decideFeedbackOffer,
   type FeedbackOfferDeps,
@@ -17,7 +18,6 @@ import {
   runFeedbackClassify,
   runFeedbackDraft,
 } from '../feedback-offer.js';
-import { createRedactor } from '../../redact/redactor.js';
 
 const TOKEN = 'abcdefgh12345678ZYXW';
 const USAGE = {

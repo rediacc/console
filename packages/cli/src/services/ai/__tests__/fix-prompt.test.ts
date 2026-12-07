@@ -8,8 +8,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { DEFAULT_ADVISORY_PREFERENCES } from '@rediacc/shared/advisory';
 import { describe, expect, it } from 'vitest';
 import { OPENSSH_ADVISORY } from '../../advisory/__tests__/fixture.js';
-import { composeFixPrompt, FIX_PROMPT_BASE, type FixPromptInput } from '../fix-prompt.js';
 import { createRedactor } from '../../redact/redactor.js';
+import { composeFixPrompt, FIX_PROMPT_BASE, type FixPromptInput } from '../fix-prompt.js';
 
 const GOLDEN = new URL('./fixtures/fix-prompt.golden.txt', import.meta.url);
 

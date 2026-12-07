@@ -9,6 +9,7 @@ import { APICallError, simulateReadableStream, tool } from 'ai';
 import { MockLanguageModelV4 } from 'ai/test';
 import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
+import { createRedactor } from '../../redact/redactor.js';
 import {
   decideFeedbackOffer,
   type FeedbackOfferDeps,
@@ -16,7 +17,6 @@ import {
   runFeedbackClassify,
 } from '../feedback-offer.js';
 import { runAiTurn } from '../loop.js';
-import { createRedactor } from '../../redact/redactor.js';
 
 type StreamPart =
   Awaited<ReturnType<MockLanguageModelV4['doStream']>>['stream'] extends ReadableStream<infer P>

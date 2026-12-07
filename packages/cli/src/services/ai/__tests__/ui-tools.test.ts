@@ -10,11 +10,11 @@ import { listProxyTools } from '@rediacc/shared/mcp/registry';
 import { simulateReadableStream } from 'ai';
 import { MockLanguageModelV4 } from 'ai/test';
 import { describe, expect, it } from 'vitest';
+import { createRedactor } from '../../redact/redactor.js';
 import { TEST_GATE } from '../guards/pipeline.js';
 import { runAiTurn } from '../loop.js';
 import { buildAiTools } from '../tools.js';
 import { ASK_FORM_TOOL, PLAN_TOOL, PRESENT_TOOL, UI_TOOL_NAMES, uiEventOf } from '../ui-tools.js';
-import { createRedactor } from '../../redact/redactor.js';
 
 type StreamPart =
   Awaited<ReturnType<MockLanguageModelV4['doStream']>>['stream'] extends ReadableStream<infer P>

@@ -4,13 +4,13 @@ import type { AiApprovalCommand, AiApprovalRisk } from '@rediacc/shared/cli-cont
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import type { DecisionNext } from '@rediacc/shared/policy';
 import type { RenetEvent } from '../../executor/types.js';
+import type { RedactionSpan } from '../../redact/redactor.js';
 import type { DispatchOutcome, PreparedCommand } from '../../serve/command-dispatch.js';
 import type { AgentGrantOverrides, authorize } from '../../serve/policy.js';
 import type { SessionPrincipal } from '../../serve/sessions.js';
 import type { AiToolGate } from '../guards/pipeline.js';
-import type { RedactionSpan } from '../../redact/redactor.js';
 import type { ResultScope } from '../result-store.js';
-import type { FenceRedactor, Fenced } from '../untrusted.js';
+import type { Fenced, FenceRedactor } from '../untrusted.js';
 
 /** One prepared command handed to the loop host's runner. */
 export interface AiToolRun {

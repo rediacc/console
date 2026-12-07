@@ -27,10 +27,10 @@ import { TEST_GATE } from '../../ai/guards/pipeline.js';
 import { runAiTurn } from '../../ai/loop.js';
 import { ResultStore, resultScopeOf } from '../../ai/result-store.js';
 import { buildAiTools } from '../../ai/tools.js';
+import { createRedactor } from '../../redact/redactor.js';
 import { messagesOf, replyFold } from '../ai-chat-history.js';
 import type { DispatchOutcome } from '../command-dispatch.js';
 import type { SessionPrincipal } from '../sessions.js';
-import { createRedactor } from '../../redact/redactor.js';
 
 type StreamPart =
   Awaited<ReturnType<MockLanguageModelV4['doStream']>>['stream'] extends ReadableStream<infer P>

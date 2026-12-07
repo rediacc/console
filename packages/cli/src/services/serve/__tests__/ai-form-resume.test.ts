@@ -23,6 +23,8 @@ import { describe, expect, it } from 'vitest';
 import { AiFormLedger } from '../../ai/form-ledger.js';
 import { AiTranscripts, createAiRecorder, type TranscriptTurn } from '../../ai/recorder.js';
 import type { AiToolResult } from '../../ai/tools.js';
+import type { Fenced } from '../../ai/untrusted.js';
+import { createRedactor } from '../../redact/redactor.js';
 import { messagesOf } from '../ai-chat-history.js';
 import {
   AI_FORM_NOT_ANSWERED,
@@ -34,8 +36,6 @@ import {
 import { AiFormAnswers } from '../ai-form-routes.js';
 import { ChatRequestSchema } from '../ai-request-schemas.js';
 import type { SessionPrincipal } from '../sessions.js';
-import { createRedactor } from '../../redact/redactor.js';
-import type { Fenced } from '../../ai/untrusted.js';
 
 const SENTINEL = 'S3NTINEL-dns/token+value';
 const ENCODED = [

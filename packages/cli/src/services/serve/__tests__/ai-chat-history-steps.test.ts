@@ -10,6 +10,7 @@ import { MockLanguageModelV4 } from 'ai/test';
 import { describe, expect, it } from 'vitest';
 import { runAiTurn } from '../../ai/loop.js';
 import { uiTools } from '../../ai/ui-tools.js';
+import { createRedactor } from '../../redact/redactor.js';
 import {
   historyRanCommands,
   MODEL_MESSAGES_MAX,
@@ -19,7 +20,6 @@ import {
   trimmedHistory,
 } from '../ai-chat-history.js';
 import { type ChatRequestMessage, ChatRequestSchema } from '../ai-request-schemas.js';
-import { createRedactor } from '../../redact/redactor.js';
 
 const USAGE = {
   inputTokens: { total: 1, noCache: 1, cacheRead: undefined, cacheWrite: undefined },

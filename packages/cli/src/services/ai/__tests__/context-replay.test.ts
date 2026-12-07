@@ -21,6 +21,7 @@ import {
 } from 'ai';
 import { MockLanguageModelV4 } from 'ai/test';
 import { describe, expect, it } from 'vitest';
+import { createRedactor } from '../../redact/redactor.js';
 import type { DispatchOutcome } from '../../serve/command-dispatch.js';
 import type { SessionPrincipal } from '../../serve/sessions.js';
 import { ledgerOf } from '../context-trim.js';
@@ -32,7 +33,6 @@ import { resultQueryTool, withTurnMemo } from '../tool-results.js';
 import { buildAiTools } from '../tools.js';
 import { fenceUntrusted, TOOL_OUTPUT_RULE } from '../untrusted.js';
 import { HOSTINGER_REPOS, machineReposOutput, repoListOutput } from './fixtures/hostinger-repos.js';
-import { createRedactor } from '../../redact/redactor.js';
 
 type StreamPart =
   Awaited<ReturnType<MockLanguageModelV4['doStream']>>['stream'] extends ReadableStream<infer P>
