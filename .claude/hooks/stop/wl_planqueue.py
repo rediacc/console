@@ -14,7 +14,7 @@ best-keyed member and named under `### Not queued`. Ties go to operator Priority
 
 THE SUBJECTS are live plans directly under agent/plans (Status not in `wl_planfile.FINISHED_STATES`, not `removed`, stubs excluded), TRACKED ONLY: the file is a committed render, so another session's untracked draft must not enter it (`wl_store.agent_plan_files(root, tracked_only=True)`, the rule 02726a896 set for agent/INDEX.md). The dependency graph drops the same untracked files, so a draft cannot move a tracked plan's rank either.
 
-Reads no environment variable. Heavy imports are lazy so `plan_gate` can read the format on the post-push path without loading the plan graph.
+Reads no environment variable but TMPDIR, which places the lease gc reading cache (`lease_cache_path`) beside the other Stop-hook caches. Heavy imports are lazy so `plan_gate` can read the format on the post-push path without loading the plan graph.
 """
 
 from __future__ import annotations
@@ -1243,6 +1243,7 @@ def promoted_detail_lines(root, text: str) -> list[str]:
     ]
     out += ["  - %s" % line for line in _detail_lines(detail)]
     out += ["  - %s" % line for line in _estimate_lines(rows, detail)]
+    out += ["  - %s" % line for line in lease_lines(root)]
     seen: set[str] = set()
     for row in rows:
         rel = detail.counted.get(row.rel)
@@ -1251,6 +1252,331 @@ def promoted_detail_lines(root, text: str) -> list[str]:
         seen.add(rel)
         parts = [_plan_detail(rel, detail), _plan_estimate(row, rel, detail)]
         out.append("  - %s: %s." % (row.rel.rsplit("/", 1)[-1], "; ".join(p for p in parts if p)))
+    return out
+
+
+# ------------------------------------------------------------ the lease lines of the in-flight readings
+# Operator request 2026-12-07: next to the completion estimate, the writer worktrees (leases), one fact per line. They read the sources `./run.sh worktree leases`, `land --queue --status` and `gc` read, through their functions: the lease records and the trees on disk (`worktree_lease._read_records`, `_main_checkout`), the hold records (`wl_worktrees.read_holds`, the reader `worktree_lease._read_world` uses), the land queue (`land_queue.fold`, `deferred_leases`) and gc's own verdict per lease (`worktree_lease._judge`).
+# THE GC VERDICT IS CACHED, NOT READ INLINE. One `_judge` pass over 107 leases took 38.6 s on 2026-12-07 (`run_gc` listing: git in every tree, the roster of every owner), and this block renders on every stop. So the verdict (live writer, unlanded commits, collectable) is read by a detached child (`python3 wl_planqueue.py --lease-cache <main>`, niced, one at a time under a lock) into LEASE_CACHE, and the render reads that file with its age; a missing or stale file starts the child (at most once per LEASE_RESPAWN_GAP) and renders the gc-backed facts as unavailable with that reason. Everything else is a file read at render time (about 10 ms). A source that cannot be read renders its line as unavailable with the reason, never an exception.
+# The lines are runtime state: they ride `promoted_detail_lines`, which only the in-flight block renders, so the committed Promoted block never carries them.
+
+LEASE_CACHE_NAME = "lease-gc-%s.json"
+LEASE_CACHE_MAX_AGE = 600
+LEASE_RESPAWN_GAP = 120
+LEASE_DEFERRAL_KINDS = (
+    "needs hand resolution",
+    "open area",
+    "held",
+    "waits on another lease",
+    "batch refused before picking",
+    "uncommitted work",
+    "other",
+)
+_SYSPATH_FILE = pathlib.Path(__file__).resolve().parents[2] / "rediacc_hooks" / "syspath.py"
+
+
+def _ci(name: str):
+    """`rediacc_ci.dev.<name>`, through the one scoped `.ci` loader the hooks share (`rediacc_hooks/syspath.py`)."""
+    spec = importlib.util.spec_from_file_location("_wl_planqueue_syspath", _SYSPATH_FILE)
+    if spec is None or spec.loader is None:
+        raise ImportError("cannot load %s" % _SYSPATH_FILE)
+    hop = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(hop)
+    return hop.import_from_ci("rediacc_ci.dev.%s" % name)
+
+
+def lease_cache_path(main) -> pathlib.Path:
+    """The gc verdict cache of the main checkout `main`, beside the other Stop-hook caches under `$TMPDIR/claude-worklist/.judge`."""
+    base = pathlib.Path(os.environ.get("TMPDIR", "/tmp"), "claude-worklist", ".judge")
+    key = re.sub(r"[^A-Za-z0-9]", "_", str(main))[-40:]
+    return base / (LEASE_CACHE_NAME % key)
+
+
+def _why_text(exc: BaseException) -> str:
+    return ("%s: %s" % (type(exc).__name__, exc)).strip().rstrip(":")[:160]
+
+
+def _age_text(seconds: float) -> str:
+    """`3d 4h`, `2h 05m` or `7m`."""
+    s = max(0, int(seconds))
+    if s >= 86400:
+        return "%dd %dh" % (s // 86400, (s % 86400) // 3600)
+    if s >= 3600:
+        return "%dh %02dm" % (s // 3600, (s % 3600) // 60)
+    return "%dm" % (s // 60)
+
+
+def deferral_kind(why: str) -> str:
+    """The reason class of one `land_queue.deferred_leases` reason, one of LEASE_DEFERRAL_KINDS."""
+    lq = _ci("land_queue")
+    why = why or ""
+    if why.startswith("needs-hand-resolution") or lq.conflict_paths(why) is not None:
+        return "needs hand resolution"
+    if lq.AREA_HOLD_RE.match(why):
+        return "open area"
+    if why.startswith("is held for"):
+        return "held"
+    if why.startswith("it depends on lease"):
+        return "waits on another lease"
+    if why.startswith("the batch exited"):
+        return "batch refused before picking"
+    if why.startswith("uncommitted work"):
+        return "uncommitted work"
+    return "other"
+
+
+def write_lease_cache(main) -> int:
+    """The child's work: gc's verdict per lease of the main checkout `main` (`worktree_lease._judge`, the rows `gc` lists) into `lease_cache_path(main)`. 0 written, 1 another child holds the lock. A reading that raises is written as the cache's `error`, so the render names it."""
+    import fcntl
+    import json
+    import time
+
+    main = pathlib.Path(main)
+    path = lease_cache_path(main)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(str(path) + ".lock", "a", encoding="utf-8") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return 1
+        start = time.time()
+        doc: dict = {"at": start, "rows": {}, "error": ""}
+        try:
+            wt = _ci("worktree_lease")
+            live_prefix = wt.RULE_LIVE + ":"
+            with wt._project_env(main):
+                world = wt._read_world(main)
+                live = wt._read_live(main)
+                ids = sorted({*world.records, *world.pins, *wt._holder_entries(main)})
+                for lease_id in ids:
+                    row = wt._judge(world, live, lease_id)
+                    doc["rows"][lease_id] = {
+                        "live": any(w.startswith(live_prefix) for w in row.why),
+                        "writer": any(
+                            w.startswith(live_prefix) and "the live writer" in w for w in row.why
+                        ),
+                        "unlanded": any(wt._is_unlanded_problem(w) for w in row.why),
+                        "collectable": not row.why,
+                    }
+        except Exception as exc:
+            doc["error"] = _why_text(exc)
+        doc["seconds"] = round(time.time() - start, 1)
+        _wl("wl_planrec").write_atomic(path, json.dumps(doc, sort_keys=True))
+    return 0
+
+
+def _lease_cache_busy(path: pathlib.Path) -> bool:
+    import fcntl
+
+    try:
+        with open(str(path) + ".lock", "a", encoding="utf-8") as lock:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                return True
+            fcntl.flock(lock, fcntl.LOCK_UN)
+    except OSError:
+        return False
+    return False
+
+
+def spawn_lease_cache(main) -> None:
+    """Start the detached, niced child that rewrites the gc verdict cache of `main`."""
+    import subprocess
+    import sys
+
+    subprocess.Popen(
+        [
+            "nice",
+            "-n",
+            "10",
+            sys.executable,
+            str(pathlib.Path(__file__).resolve()),
+            "--lease-cache",
+            str(main),
+        ],
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        start_new_session=True,
+        cwd=str(pathlib.Path(__file__).resolve().parent),
+    )
+
+
+def read_lease_cache(main, now: float, spawn=None) -> tuple[dict | None, str]:
+    """`(rows, note)`: the cached gc verdict rows of `main` and `as of <stamp>, <age> old`, or `(None, why)` when there is none to show. A missing or stale file (older than LEASE_CACHE_MAX_AGE) starts `spawn(main)` (`spawn_lease_cache` by default) unless a child already runs or one started within LEASE_RESPAWN_GAP; a stale file is still shown, with its age."""
+    import json
+    import time
+
+    spawn = spawn_lease_cache if spawn is None else spawn
+    path = lease_cache_path(main)
+    doc = None
+    why = ""
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(doc, dict) or not isinstance(doc.get("rows"), dict):
+            doc, why = None, "the gc reading cache %s is not a reading" % path
+    except FileNotFoundError:
+        why = "no gc reading yet"
+    except (OSError, ValueError) as exc:
+        why = "the gc reading cache is unreadable (%s)" % _why_text(exc)
+    at = float(doc.get("at") or 0) if doc else 0.0
+    started = pathlib.Path(str(path) + ".started")
+    if doc is None or now - at > LEASE_CACHE_MAX_AGE:
+        try:
+            last = started.stat().st_mtime
+        except OSError:
+            last = 0.0
+        if _lease_cache_busy(path):
+            why = why and "%s, a reading is running" % why
+        elif now - last >= LEASE_RESPAWN_GAP:
+            try:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                started.touch()
+                spawn(main)
+                why = why and "%s, a reading started in the background (about 40 s)" % why
+            except OSError as exc:
+                why = why and "%s, and the background reading could not start (%s)" % (
+                    why,
+                    _why_text(exc),
+                )
+    if doc is None:
+        return None, why
+    if doc.get("error"):
+        return None, "the last gc reading failed: %s" % doc["error"]
+    stamp = time.strftime("%Y-%m-%dT%H:%MZ", time.gmtime(at))
+    return doc["rows"], "gc reading as of %s, %s old" % (stamp, _age_text(now - at))
+
+
+def lease_lines(root, now: float | None = None, spawn=None) -> list[str]:
+    """The lease facts of the checkout `root`, one per line (the section comment above). Never raises: a source that cannot be read renders its line as `unavailable (<why>)`."""
+    import time
+
+    now = time.time() if now is None else now
+    try:
+        return _lease_lines(root, now, spawn)
+    except Exception as exc:
+        return ["Leases: unavailable (%s)." % _why_text(exc)]
+
+
+def _lease_lines(root, now: float, spawn) -> list[str]:
+    try:
+        wt = _ci("worktree_lease")
+        lq = _ci("land_queue")
+        watch = _wl("wl_worktrees")
+        path = pathlib.Path(os.path.realpath(str(root)))
+        main = wt._main_checkout(wt._holding_checkout(path) or path)
+    except Exception as exc:
+        return ["Leases: unavailable (%s)." % _why_text(exc)]
+    out: list[str] = []
+    records: dict = {}
+    opened: list[str] = []
+    try:
+        records = wt._read_records(main)
+        holder = main / wt.spike.HOLDER
+        opened = [i for i in records if (holder / i).is_dir() and not (holder / i).is_symlink()]
+    except Exception as exc:
+        out.append("Leases open: unavailable (%s)." % _why_text(exc))
+        records = {}
+    hold_why = ""
+    try:
+        holds = {
+            i: h
+            for i, h in watch.read_holds(main / ".git").items()
+            if not h.get("broken") and i in records
+        }
+    except Exception as exc:
+        holds = None
+        hold_why = _why_text(exc)
+    queued: dict[str, str] = {}
+    deferred: dict | None = None
+    queue_why = ""
+    try:
+        common = lq.common_dir(main)
+        for entry in lq.fold(common).values():
+            if entry.get("state") in ("pending", "running"):
+                for lease_id in entry.get("ids") or ():
+                    if queued.get(lease_id) != "running":
+                        queued[lease_id] = entry["state"]
+        deferred = lq.deferred_leases(common)
+    except Exception as exc:
+        queue_why = _why_text(exc)
+        queued = {}
+    rows, gc_note = read_lease_cache(main, now, spawn) if records else ({}, "")
+    if records:
+        if rows is None:
+            out.append("Leases open: %d (live writers unavailable: %s)." % (len(opened), gc_note))
+        else:
+            fresh = [i for i in opened if i not in rows]
+            writers = sum(1 for i in opened if (rows.get(i) or {}).get("writer"))
+            out.append(
+                "Leases open: %d (%d with a live writer%s; %s)."
+                % (
+                    len(opened),
+                    writers,
+                    ", %d made after the gc reading" % len(fresh) if fresh else "",
+                    gc_note,
+                )
+            )
+    elif not out:
+        out.append("Leases open: 0.")
+    skip = set(queued) | set(deferred or {}) | set(holds or {})
+    waiting: list[str] = []
+    if rows is None:
+        out.append("Leases finished and waiting to land: unavailable (%s)." % gc_note)
+    else:
+        waiting = [
+            i
+            for i in opened
+            if i in rows and rows[i].get("unlanded") and not rows[i].get("live") and i not in skip
+        ]
+        out.append(
+            "Leases finished and waiting to land (not queued, deferred or held): %d." % len(waiting)
+        )
+    if queue_why:
+        out.append("Leases in the landing queue: unavailable (%s)." % queue_why)
+        out.append("Leases deferred by a landing batch: unavailable (%s)." % queue_why)
+    else:
+        running = sum(1 for s in queued.values() if s == "running")
+        out.append(
+            "Leases in the landing queue: %d (%d pending, %d running)."
+            % (len(queued), len(queued) - running, running)
+        )
+        counts: dict[str, int] = {}
+        for d in (deferred or {}).values():
+            kind = deferral_kind(str(d.get("why") or ""))
+            counts[kind] = counts.get(kind, 0) + 1
+        ranked = sorted(counts.items(), key=lambda kv: (-kv[1], LEASE_DEFERRAL_KINDS.index(kv[0])))
+        out.append(
+            "Leases deferred by a landing batch: %d%s."
+            % (
+                len(deferred or {}),
+                " (%s)" % ", ".join("%s %d" % kv for kv in ranked) if ranked else "",
+            )
+        )
+    if holds is None:
+        out.append("Leases held, do not land: unavailable (%s)." % hold_why)
+    else:
+        out.append("Leases held, do not land: %d." % len(holds))
+    if rows is None:
+        out.append("Leases collectable by gc: unavailable (%s)." % gc_note)
+    else:
+        out.append(
+            "Leases collectable by gc: %d." % sum(1 for r in rows.values() if r.get("collectable"))
+        )
+    if rows is not None:
+        if waiting:
+            ages = sorted((watch.finished_at(main, i, records.get(i) or {}), i) for i in waiting)
+            at, lease_id = ages[0]
+            out.append(
+                "Oldest finished lease waiting to land: %s, %s."
+                % (
+                    lease_id,
+                    "%s since its writer finished" % _age_text(now - at) if at else "age unknown",
+                )
+            )
+        else:
+            out.append("Oldest finished lease waiting to land: none.")
     return out
 
 
@@ -1817,3 +2143,13 @@ def refresh_inflight(root, worklist, session_id, fold=None, loop=None, writers=N
             R.write_atomic(path, new)
             return True
     return False
+
+
+if __name__ == "__main__":
+    import sys
+
+    # The detached child `spawn_lease_cache` starts: `wl_planqueue.py --lease-cache <main checkout>`.
+    if len(sys.argv) == 3 and sys.argv[1] == "--lease-cache":
+        sys.exit(write_lease_cache(sys.argv[2]))
+    sys.stderr.write("usage: wl_planqueue.py --lease-cache <main checkout>\n")
+    sys.exit(2)

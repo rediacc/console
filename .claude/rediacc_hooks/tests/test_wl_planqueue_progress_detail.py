@@ -6,14 +6,18 @@ Each number is known from the fixture below. The wait classes come from the writ
 from __future__ import annotations
 
 import calendar
+import contextlib
 import importlib.util
 import json
 import os
 import shutil
 import subprocess
+import time
+import types
 
 import pytest
 
+from rediacc_hooks import syspath
 from rediacc_hooks.tests import wlfix
 
 PQ = wlfix.import_wl("wl_planqueue")
@@ -408,12 +412,22 @@ def test_the_in_flight_readings_carry_the_three_summary_lines_and_each_plan(root
     assert lines[7] == (
         "  - Estimated completion at the ticking pace alone: 2027-01-11 (11 open boxes at 0.3 ticked/day)."
     )
-    assert lines[8] == (
+    # A checkout with no lease and no land queue: every lease line counts zero, nothing is unavailable.
+    assert lines[8:15] == [
+        "  - Leases open: 0.",
+        "  - Leases finished and waiting to land (not queued, deferred or held): 0.",
+        "  - Leases in the landing queue: 0 (0 pending, 0 running).",
+        "  - Leases deferred by a landing batch: 0.",
+        "  - Leases held, do not land: 0.",
+        "  - Leases collectable by gc: 0.",
+        "  - Oldest finished lease waiting to land: none.",
+    ]
+    assert lines[15] == (
         "  - PLAN-mix.md: code 2, live run 2, done but not ticked 2, time 1, operator 1, GitHub 1, unsure 1; "
         "partly done 2 (1 waiting only on a live run); est. done 2027-01-08 at 0.3 ticked/day."
     )
-    assert lines[9] == "  - PLAN-small.md: operator 1; no recent ticks."
-    assert len(lines) == 10
+    assert lines[16] == "  - PLAN-small.md: operator 1; no recent ticks."
+    assert len(lines) == 17
     assert "\u2014" not in "".join(lines)
 
 
@@ -434,7 +448,7 @@ def test_the_committed_block_holds_only_the_plan_counts(root):
     ]
     assert "| # | Plan | Boxes done | State |" in body
     assert "| 1 | PLAN-mix.md | 2/12 | 10 open |" in body
-    for reading in ("wait on", "Partly done", "Pace", "pace", "Estimated", "Columns:"):
+    for reading in ("wait on", "Partly done", "Pace", "pace", "Estimated", "Columns:", "Leases"):
         assert reading not in body, reading
     assert PQ.problems(str(root), update=True) == []
     assert PQ.problems(str(root)) == [], "CONTROL: a fresh render is silent"
@@ -533,3 +547,244 @@ def test_an_export_of_the_plans_alone_renders_the_working_tree_block(root, tmp_p
     assert not (export / PQ.BOX_LEDGER_REL).exists()
     got = PQ.progress_text(PQ.with_fresh_progress(str(export), HAND))
     assert got == want
+
+
+# ---- the lease lines (operator request 2026-12-07) ----------------------------------------------
+# One fact per line next to the completion estimate, read through the lease registry, the hold records, the land queue and gc's cached verdict. The fixture below is a main checkout with nine leases whose every count is known, a land queue file and a gc reading cache.
+
+NOW = calendar.timegm((2026, 12, 7, 12, 0, 0, 0, 0, 0))
+LQ = syspath.import_from_ci("rediacc_ci.dev.land_queue")
+
+
+def _stamp(epoch) -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(epoch))
+
+
+def _lease_main(tmp_path, leases, cache=None, queue=None, holds=None, finished=None):
+    """A main checkout under `tmp_path/main`: `leases` {id: (tree on disk, created epoch)}, the gc `cache` rows (None writes no cache), `queue` events, `holds` {id: record} and `finished` {id: epoch}."""
+    main = tmp_path / "main"
+    main.mkdir()
+    _git(main, "init", "-q")
+    records = main / ".git" / LQ.RECORD_DIR
+    records.mkdir()
+    holder = main / ".claude" / "worktrees"
+    holder.mkdir(parents=True)
+    for lease_id, (tree, created) in leases.items():
+        path = holder / lease_id
+        if tree:
+            path.mkdir()
+        (records / ("%s.json" % lease_id)).write_text(
+            json.dumps({"id": lease_id, "path": str(path), "created_at": _stamp(created)}),
+            encoding="utf-8",
+        )
+    for lease_id, record in (holds or {}).items():
+        (records / ("%s.hold" % lease_id)).write_text(json.dumps(record), encoding="utf-8")
+    for lease_id, at in (finished or {}).items():
+        (records / ("%s.finished" % lease_id)).write_text(
+            json.dumps({"finished_at": at}), encoding="utf-8"
+        )
+    if queue is not None:
+        (main / ".git" / LQ.QUEUE).write_text(
+            "".join((e if isinstance(e, str) else json.dumps(e)) + "\n" for e in queue),
+            encoding="utf-8",
+        )
+    if cache is not None:
+        path = PQ.lease_cache_path(main)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(cache), encoding="utf-8")
+    return main
+
+
+def _row(live=False, writer=False, unlanded=False, collectable=False) -> dict:
+    return {"live": live, "writer": writer, "unlanded": unlanded, "collectable": collectable}
+
+
+HAND_WHY = "needs-hand-resolution: x.py; a writer runs `./run.sh worktree refresh t-e --resolve`"
+AREA_WHY = "touches the open area family:x (gate(s) check:x) and waits for that area's repair batch"
+HELD_WHY = "is held for #abcdef12: do not land -- superseded"
+
+
+@pytest.fixture
+def leases(tmp_path, monkeypatch):
+    monkeypatch.setenv("TMPDIR", str(tmp_path / "tmp"))
+    (tmp_path / "tmp").mkdir()
+    ids = ("t-a", "t-b", "t-c", "t-d", "t-e", "t-f", "t-g", "t-h", "t-i")
+    tree = dict.fromkeys(ids, (True, NOW - 3600))
+    tree["t-c"] = (True, NOW - 3 * 3600)
+    tree["t-gone"] = (False, NOW - 9000)
+    rows = {
+        "t-a": _row(live=True, writer=True, unlanded=True),
+        "t-b": _row(unlanded=True),
+        "t-c": _row(unlanded=True),
+        "t-d": _row(unlanded=True),
+        "t-e": _row(unlanded=True),
+        "t-f": _row(unlanded=True),
+        "t-g": _row(unlanded=True),
+        "t-h": _row(collectable=True),
+        "t-i": _row(unlanded=True),
+        "t-gone": _row(collectable=True),
+    }
+    queue = [
+        {"event": "enqueue", "n": 1, "ids": ["t-d"], "me": "fixture"},
+        {"event": "enqueue", "n": 2, "ids": ["t-i"], "me": "fixture"},
+        {"event": "start", "n": 2},
+        {"event": "enqueue", "n": 3, "ids": ["t-e", "t-f", "t-g"], "me": "fixture"},
+        {"event": "start", "n": 3},
+        {"event": "done", "n": 3, "rc": 1},
+        {"event": "deferred", "n": 3, "id": "t-e", "why": HAND_WHY},
+        {"event": "deferred", "n": 3, "id": "t-f", "why": AREA_WHY},
+        {"event": "deferred", "n": 3, "id": "t-g", "why": HELD_WHY},
+    ]
+    return _lease_main(
+        tmp_path,
+        tree,
+        cache={"at": NOW - 150, "rows": rows, "error": ""},
+        queue=queue,
+        holds={"t-g": {"item": "abcdef12", "reason": "do not land -- superseded"}},
+        finished={"t-b": NOW - 2 * 3600 + 300},
+    )
+
+
+def _no_spawn(main):
+    raise AssertionError("a fresh reading starts no child: %s" % main)
+
+
+def test_the_lease_lines_count_each_kind(leases):
+    lines = PQ.lease_lines(str(leases), now=NOW, spawn=_no_spawn)
+    assert lines == [
+        "Leases open: 9 (1 with a live writer; gc reading as of 2026-12-07T11:57Z, 2m old).",
+        "Leases finished and waiting to land (not queued, deferred or held): 2.",
+        "Leases in the landing queue: 2 (1 pending, 1 running).",
+        "Leases deferred by a landing batch: 3 (needs hand resolution 1, open area 1, held 1).",
+        "Leases held, do not land: 1.",
+        "Leases collectable by gc: 2.",
+        "Oldest finished lease waiting to land: t-c, 3h 00m since its writer finished.",
+    ]
+    assert "—" not in "".join(lines)
+
+
+def test_a_lease_tree_reads_its_main_checkout(leases):
+    """A render inside a lease tree that is no linked tree of the store is refused as a main checkout, and says so instead of raising."""
+    lines = PQ.lease_lines(str(leases / ".claude" / "worktrees" / "t-a"), now=NOW, spawn=_no_spawn)
+    assert len(lines) == 1
+    assert lines[0].startswith("Leases: unavailable (")
+
+
+def test_the_deferral_reasons_rank_by_count():
+    assert PQ.deferral_kind(HAND_WHY) == "needs hand resolution"
+    assert PQ.deferral_kind(AREA_WHY) == "open area"
+    assert PQ.deferral_kind(HELD_WHY) == "held"
+    assert (
+        PQ.deferral_kind("it depends on lease t-x (`Depends-On-Lease`)") == "waits on another lease"
+    )
+    assert (
+        PQ.deferral_kind("the batch exited 1 before picking it: refused: staged changes in /x")
+        == "batch refused before picking"
+    )
+    assert PQ.deferral_kind("uncommitted work (1 M. x)") == "uncommitted work"
+    assert PQ.deferral_kind("something new") == "other"
+
+
+def test_no_gc_reading_renders_unavailable_and_starts_one(tmp_path, monkeypatch):
+    """CONTROL: with no cache the gc-backed facts render unavailable with the reason, the file-read facts still count, and the child starts once per LEASE_RESPAWN_GAP."""
+    monkeypatch.setenv("TMPDIR", str(tmp_path / "tmp"))
+    main = _lease_main(tmp_path, {"t-a": (True, NOW - 60)})
+    started = []
+    lines = PQ.lease_lines(str(main), now=NOW, spawn=started.append)
+    why = "no gc reading yet, a reading started in the background (about 40 s)"
+    assert lines == [
+        "Leases open: 1 (live writers unavailable: %s)." % why,
+        "Leases finished and waiting to land: unavailable (%s)." % why,
+        "Leases in the landing queue: 0 (0 pending, 0 running).",
+        "Leases deferred by a landing batch: 0.",
+        "Leases held, do not land: 0.",
+        "Leases collectable by gc: unavailable (%s)." % why,
+    ]
+    assert started == [main]
+    again = PQ.lease_lines(str(main), now=NOW + 5, spawn=started.append)
+    assert again[0] == "Leases open: 1 (live writers unavailable: no gc reading yet)."
+    assert started == [main], "no second child inside the respawn gap"
+
+
+def test_a_stale_reading_is_shown_with_its_age_and_refreshed(tmp_path, monkeypatch):
+    monkeypatch.setenv("TMPDIR", str(tmp_path / "tmp"))
+    main = _lease_main(
+        tmp_path,
+        {"t-a": (True, NOW - 60)},
+        cache={"at": NOW - 2 * 3600, "rows": {"t-a": _row(collectable=True)}, "error": ""},
+    )
+    started = []
+    lines = PQ.lease_lines(str(main), now=NOW, spawn=started.append)
+    assert lines[0] == (
+        "Leases open: 1 (0 with a live writer; gc reading as of 2026-12-07T10:00Z, 2h 00m old)."
+    )
+    assert lines[5] == "Leases collectable by gc: 1."
+    assert started == [main]
+
+
+def test_a_failed_reading_and_a_broken_queue_render_unavailable(tmp_path, monkeypatch):
+    monkeypatch.setenv("TMPDIR", str(tmp_path / "tmp"))
+    main = _lease_main(
+        tmp_path,
+        {"t-a": (True, NOW - 60)},
+        cache={"at": NOW - 30, "rows": {}, "error": "LeaseRefusedError: git could not read"},
+        queue=["{not json"],
+    )
+    lines = PQ.lease_lines(str(main), now=NOW, spawn=_no_spawn)
+    why = "the last gc reading failed: LeaseRefusedError: git could not read"
+    assert lines[0] == "Leases open: 1 (live writers unavailable: %s)." % why
+    assert lines[2].startswith("Leases in the landing queue: unavailable (RuntimeError: ")
+    assert lines[3].startswith("Leases deferred by a landing batch: unavailable (RuntimeError: ")
+    assert lines[5] == "Leases collectable by gc: unavailable (%s)." % why
+
+
+def test_a_missing_source_module_renders_unavailable(tmp_path, monkeypatch):
+    """CONTROL: the lease registry module cannot be imported, and the render says so in one line instead of raising."""
+
+    def missing(name):
+        raise ImportError("No module named 'rediacc_ci.dev.%s'" % name)
+
+    monkeypatch.setattr(PQ, "_ci", missing)
+    assert PQ.lease_lines(str(tmp_path), now=NOW) == [
+        "Leases: unavailable (ImportError: No module named 'rediacc_ci.dev.worktree_lease')."
+    ]
+
+
+def test_the_child_writes_gcs_verdict_per_lease(tmp_path, monkeypatch):
+    """`write_lease_cache` classes each `_judge` row: a live-writer phrase, any rule-2 phrase, an unlanded-commit phrase, and an empty `why` (collectable)."""
+    monkeypatch.setenv("TMPDIR", str(tmp_path / "tmp"))
+    whys = {
+        "t-a": ["rule 2: the live writer abc holds it", "rule 4: . holds 1 unlanded commit(s): x"],
+        "t-b": ["rule 4: . holds 2 unlanded commit(s): x y"],
+        "t-c": ["rule 2: 1 process(es) work inside it"],
+        "t-d": [],
+    }
+    fake = types.SimpleNamespace(
+        RULE_LIVE="rule 2",
+        _project_env=lambda _root: contextlib.nullcontext(),
+        _read_world=lambda _root: types.SimpleNamespace(
+            records={"t-a": {}, "t-b": {}}, pins={"t-c": {}}
+        ),
+        _read_live=lambda _root: {},
+        _holder_entries=lambda _root: ["t-d"],
+        _judge=lambda _world, _live, i: types.SimpleNamespace(why=whys[i]),
+        _is_unlanded_problem=lambda w: "unlanded commit(s)" in w,
+    )
+    monkeypatch.setattr(PQ, "_ci", lambda _name: fake)
+    assert PQ.write_lease_cache(tmp_path) == 0
+    doc = json.loads(PQ.lease_cache_path(tmp_path).read_text(encoding="utf-8"))
+    assert doc["error"] == ""
+    assert doc["rows"] == {
+        "t-a": _row(live=True, writer=True, unlanded=True),
+        "t-b": _row(unlanded=True),
+        "t-c": _row(live=True),
+        "t-d": _row(collectable=True),
+    }
+
+
+def test_the_lease_lines_sit_after_the_estimate_in_the_readings(root, monkeypatch):
+    monkeypatch.setattr(PQ, "lease_lines", lambda _root: ["Leases open: 7."])
+    lines = PQ.promoted_detail_lines(str(root), HAND)
+    assert lines[7].startswith("  - Estimated completion at the ticking pace alone:")
+    assert lines[8] == "  - Leases open: 7."
+    assert lines[9].startswith("  - PLAN-mix.md:")
