@@ -49,20 +49,20 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - epic 29d3123a, plan agent/plans/PLAN-tooling-speed.md, outside the set, 1271 commit(s) on the branch, 0 open item(s): Tooling speed: Stop hook, profiler, lifecycle, watchdog, wrangler lane
   - epic dfaac428, plan agent/plans/PLAN-tooling-code-reduction.md, outside the set, 5 commit(s) on the branch, 0 open item(s): Tooling code reduction: scaffolding, gate generator, env registry, gate tables, hook tables, fire ledger
   - epic dcc5af7a, plan agent/plans/PLAN-console-contract-semantics.md, outside the set, 29 commit(s) on the branch, 0 open item(s): Console rework program: plans and decisions (agent/programs/console-rework)
-  - epic a43284ad, no plan, 176 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
-  - epic 7d163780, no plan, 3 commit(s) on the branch, 0 open item(s): fork-upgrades program: plans and program folder for fork-based upgrades and fixes (detection, rehearsal, apply, approvals, secrets, security now)
-- Writers: 0 live (session 164e0358).
-- Leased items: 292: #015a4469 (worker:bgneor0ux, d778be9d), #016631e6 (worker:bgneor0ux, d778be9d), #021c84b2 (worker:bgneor0ux, d778be9d), #03806aaa (worker:bgneor0ux, d778be9d), #04318e31 (worker:bgneor0ux, d778be9d), #0477fa03 (worker:a602627e10ff5cbe5, d778be9d), #04c2746f (worker:bgneor0ux, d778be9d), #0501ed6a (worker:bgneor0ux, d778be9d), #053668bd (worker:bgneor0ux, d778be9d), #069b1ad8 (worker:bgneor0ux, d778be9d), #07333c12 (worker:a602627e10ff5cbe5, d778be9d), #093091db (worker:bgneor0ux, d778be9d), and 280 more.
+  - epic a43284ad, no plan, 225 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
+  - epic 7d163780, no plan, 6 commit(s) on the branch, 0 open item(s): fork-upgrades program: plans and program folder for fork-based upgrades and fixes (detection, rehearsal, apply, approvals, secrets, security now)
+- Writers: 7 live (session d778be9d): worker:a17726f7356e3c3a8, worker:aa249e5700c3e078e, worker:ad0dec6f8731cde1b, worker:a0d0566fdae87cf85, worker:af998a49f2f14f0be, worker:a9d88fdc385eb5d51, worker:a941ec47942abade5.
+- Leased items: 119: #0477fa03 (worker:land:d778be9d-885, d778be9d), #04c2746f (worker:land:d778be9d-706, d778be9d), #056c9c57 (worker:aa249e5700c3e078e, d778be9d), #07333c12 (worker:land:d778be9d-885, d778be9d), #0860503f (worker:bdxqjwc2a, d778be9d), #0862b613 (worker:land:d778be9d-909, d778be9d), #0ad44fb3 (worker:land:d778be9d-761, d778be9d), #0b89db10 (worker:aa249e5700c3e078e, d778be9d), #0c846d0c (worker:aa249e5700c3e078e, d778be9d), #0dbf31a4 (worker:land:d778be9d-881, d778be9d), #12a74e2b (worker:land:d778be9d-848, d778be9d), #13246729 (worker:land:d778be9d-528, d778be9d), and 107 more.
 - Next plan: agent/plans/PLAN-backup-program.md, Promoted entry 2; starts on the next branch after PR #607 merges.
 <!-- queue:inflight:end -->
 
 ## Promoted
 
 <!-- queue:progress:begin -->
-Promoted: 2 of 197 plans done, 2319 of 3298 boxes done (70%).
-Open boxes wait on: code 444, live run 434, done but not ticked 3, time 19, operator 32, GitHub 40, unsure 7.
+Promoted: 2 of 197 plans done, 2322 of 3298 boxes done (70%).
+Open boxes wait on: code 442, live run 433, done but not ticked 3, time 19, operator 32, GitHub 40, unsure 7.
 Partly done: 5 open boxes with landed parts (5 parts landed), 0 of them waiting only on a live run (0 parts owed).
-Pace to the newest tick (2026-12-07T16:48Z), from the box ledger history: last 24 hours: no box ledger history that old; last 7 days: no box ledger history that old.
+Pace to the newest tick (2026-12-07T17:12Z), from the box ledger history: last 24 hours: no box ledger history that old; last 7 days: no box ledger history that old.
 
 Columns: Code = code owed, Live = live run owed, Unticked = done but not ticked, Time = waits on a time window, Op = operator, GH = GitHub, Unsure = no rule decides it, Part = open boxes with landed parts / of those, waiting only on a live run.
 
@@ -250,9 +250,9 @@ Columns: Code = code owed, Live = live run owed, Unticked = done but not ticked,
 | 180 | PLAN-sma-executor-cost.md | 6/24 | 18 open | 17 | 1 | - | - | - | - | - | - |
 | 181 | PLAN-sma-onprem-ai.md | 3/19 | 16 open | 11 | 3 | - | - | 2 | - | - | - |
 | 182 | PLAN-sma-byo-relay.md | 2/23 | 21 open | 18 | 3 | - | - | - | - | - | - |
-| 183 | PLAN-sma-content-translation.md | 2/20 | 18 open | 12 | 4 | 2 | - | - | - | - | 1/0 |
+| 183 | PLAN-sma-content-translation.md | 3/20 | 17 open | 11 | 4 | 2 | - | - | - | - | 1/0 |
 | 184 | PLAN-fu-security-now.md | 1/16 | 15 open | 10 | 5 | - | - | - | - | - | - |
-| 185 | PLAN-fu-signed-updates.md | 0/7 | 7 open | 3 | 3 | - | - | 1 | - | - | - |
+| 185 | PLAN-fu-signed-updates.md | 1/7 | 6 open | 3 | 2 | - | - | 1 | - | - | - |
 | 186 | PLAN-fu-legal.md | 0/6 | 6 open | 3 | 1 | - | - | 2 | - | - | - |
 | 187 | PLAN-fu-secrets.md | 0/12 | 12 open | 9 | 3 | - | - | - | - | - | - |
 | 188 | PLAN-fu-foundation.md | 2/24 | 22 open | 18 | 4 | - | - | - | - | - | - |
@@ -260,7 +260,7 @@ Columns: Code = code owed, Live = live run owed, Unticked = done but not ticked,
 | 190 | PLAN-fu-detection.md | 1/17 | 16 open | 11 | 4 | - | - | 1 | - | - | - |
 | 191 | PLAN-fu-rehearsal.md | 0/16 | 16 open | 11 | 5 | - | - | - | - | - | - |
 | 192 | PLAN-fu-cluster-rehearsal.md | 0/5 | 5 open | 2 | 3 | - | - | - | - | - | - |
-| 193 | PLAN-fu-approvals.md | 0/11 | 11 open | 7 | 3 | - | - | 1 | - | - | - |
+| 193 | PLAN-fu-approvals.md | 1/11 | 10 open | 6 | 3 | - | - | 1 | - | - | - |
 | 194 | PLAN-fu-apply.md | 0/14 | 14 open | 10 | 4 | - | - | - | - | - | - |
 | 195 | PLAN-fu-surfaces.md | 0/14 | 14 open | 10 | 4 | - | - | - | - | - | - |
 | 196 | PLAN-fu-cluster-apply.md | 0/5 | 5 open | 2 | 3 | - | - | - | - | - | - |

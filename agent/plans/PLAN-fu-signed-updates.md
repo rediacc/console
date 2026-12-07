@@ -46,9 +46,10 @@ Every line below was re-read in /home/developer/console on 2026-12-07.
 - [ ] UM6 [live] One real update per channel, from an unsigned-era client to a signed manifest (02-review-r4.md test 13).
   Depends on: UM5.
   Accept: both update runs, with versions before and after, recorded under the box
-- [ ] LP-bench [live] The CLI built from the head tree runs against the eu bench.
+- [x] LP-bench [live] The CLI built from the head tree runs against the eu bench.
   Depends on: UM5.
   Accept: live-proof bench cli-bench
+    (ticked) 2026-12-07T16:52:49Z by d778be9d: tick-proven: live-proof lp-bc17b421fbe2 bench cli-bench rc=0 v=cli:cc3122b1989cc08f682a40401fe572694ea5db8d
 
 ## Risks
 

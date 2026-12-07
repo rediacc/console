@@ -570,7 +570,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-forensics-shipping.md` | approved | 141 | 2 | 14 | 36068 |
 | `agent/plans/PLAN-free-license.md` | approved | 128 | 1 | 12 | 32022 |
 | `agent/plans/PLAN-fu-apply.md` | approved | 76 | 14 | 0 | 10085 |
-| `agent/plans/PLAN-fu-approvals.md` | approved | 68 | 11 | 0 | 8579 |
+| `agent/plans/PLAN-fu-approvals.md` | approved | 69 | 10 | 1 | 8778 |
 | `agent/plans/PLAN-fu-cluster-apply.md` | approved | 45 | 5 | 0 | 3682 |
 | `agent/plans/PLAN-fu-cluster-rehearsal.md` | approved | 56 | 5 | 0 | 5499 |
 | `agent/plans/PLAN-fu-detection.md` | approved | 103 | 16 | 1 | 13645 |
@@ -581,7 +581,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-fu-rehearsal.md` | approved | 100 | 16 | 0 | 12569 |
 | `agent/plans/PLAN-fu-secrets.md` | approved | 72 | 12 | 0 | 8940 |
 | `agent/plans/PLAN-fu-security-now.md` | approved | 93 | 15 | 1 | 12413 |
-| `agent/plans/PLAN-fu-signed-updates.md` | approved | 56 | 7 | 0 | 5223 |
+| `agent/plans/PLAN-fu-signed-updates.md` | approved | 57 | 6 | 1 | 5378 |
 | `agent/plans/PLAN-fu-surfaces.md` | approved | 75 | 14 | 0 | 9526 |
 | `agent/plans/PLAN-funnel-metrics.md` | approved | 73 | 3 | 6 | 12751 |
 | `agent/plans/PLAN-gh-swallow-gates-audit.md` | compacted | 49 | 0 | 6 | 4454 |
@@ -694,7 +694,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-sma-byo-relay.md` | approved | 212 | 21 | 2 | 43639 |
 | `agent/plans/PLAN-sma-chat-loop.md` | approved | 134 | 18 | 2 | 32988 |
 | `agent/plans/PLAN-sma-command-knowledge.md` | approved | 147 | 19 | 3 | 36606 |
-| `agent/plans/PLAN-sma-content-translation.md` | approved | 142 | 18 | 2 | 29478 |
+| `agent/plans/PLAN-sma-content-translation.md` | approved | 143 | 17 | 3 | 29613 |
 | `agent/plans/PLAN-sma-executor-cost.md` | approved | 161 | 18 | 6 | 36842 |
 | `agent/plans/PLAN-sma-foundation.md` | approved | 105 | 12 | 0 | 22963 |
 | `agent/plans/PLAN-sma-gpu-check.md` | approved | 111 | 13 | 0 | 25273 |

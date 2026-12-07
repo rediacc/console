@@ -2766,14 +2766,13 @@
       "owner": "164e0358",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 11,
-      "done": 0,
+      "open": 10,
+      "done": 1,
       "open_sigs": [
         "004ded7c",
         "02124b54",
         "212bc062",
         "3e790b23",
-        "4bde8035",
         "4c61d92b",
         "5cfaed76",
         "62e6ff61",
@@ -2781,7 +2780,9 @@
         "c881e8a2",
         "f0e9bd04"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "4bde8035"
+      ]
     },
     "agent/plans/PLAN-fu-cluster-apply.md": {
       "status": "approved",
@@ -5726,8 +5727,8 @@
       "owner": "5646b51c",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 18,
-      "done": 2,
+      "open": 17,
+      "done": 3,
       "open_sigs": [
         "0699d126",
         "200c078c",
@@ -5738,7 +5739,6 @@
         "5e4a6bec",
         "6f5cd4e3",
         "71c3bda0",
-        "87f60d50",
         "8b5fd124",
         "a0b7bc45",
         "ae0c890e",
@@ -5750,6 +5750,7 @@
       ],
       "done_sigs": [
         "8375d059",
+        "87f60d50",
         "d14eb8b6"
       ]
     },

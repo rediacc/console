@@ -28,9 +28,10 @@ Every line below was re-read in /home/developer/console on 2026-12-07.
 
 ## Boxes
 
-- [ ] AK1 [writer] Approver credential list: an entry is member, credential id, public key and relying-party id; a new entry is pending until one org admin signs it; storage in new private/account/drizzle/0217_*.sql and schema.ts, the shared shape in new packages/shared/src/approval/approver-list.ts, the service in new private/account/src/services/approver-list.service.ts, its routes in routes/fix-approvals.ts.
+- [x] AK1 [writer] Approver credential list: an entry is member, credential id, public key and relying-party id; a new entry is pending until one org admin signs it; storage in new private/account/drizzle/0217_*.sql and schema.ts, the shared shape in new packages/shared/src/approval/approver-list.ts, the service in new private/account/src/services/approver-list.service.ts, its routes in routes/fix-approvals.ts.
   Depends on: PLAN-config-unlock-security.md#A2.
   Owns: approver-list.ts, approver-list.service.ts, 0217_*.sql, schema.ts, routes/fix-approvals.ts, new private/account/tests/integration/approver-list.test.ts. Tests first: an entry the server adds without an admin signature is reported as signed. Accept: `(cd packages/shared && npx vitest run src/approval) && (cd private/account && npx vitest run tests/integration/approver-list.test.ts)` rc 0
+    (ticked) 2026-12-07T17:12:17Z by d778be9d: present: console 3ab9237488 and account 13375fd7 (gitlink 3c2b2bb940); accept rc 0: shared src/approval 33 tests, account approver-list.test.ts 9 tests
 - [ ] AK2 [writer] Web: an org admin sees each new approver (member and credential fingerprint) and signs once, in new private/account/web/src/components/config/ApproverList.tsx; English keys in en/approve.json.
   Depends on: AK1, PLAN-config-unlock-security.md#A4.
   Owns: ApproverList.tsx, private/account/web/src/i18n/locales/en/approve.json. Tests first: an entry is signed with no confirmation step. Accept: `cd private/account/web && npx vitest run src/components/config` rc 0
