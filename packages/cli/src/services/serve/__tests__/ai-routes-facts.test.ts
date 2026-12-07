@@ -443,6 +443,8 @@ describe("the chat route's conversation facts", () => {
         questions: { header: string; options: { label: string }[] }[];
       };
       expect(card.toolCallId).toBe('up-1-which');
+      // The turn ends on the card, as on ask_user: the model makes no second call beside it.
+      expect(first.map((e) => e.type)).not.toContain('text_delta');
       expect(card.questions[0]?.options.map((o) => o.label)).toEqual(['shop', 'shop:trial']);
       // The card is held like the model's own, so its answer is judged and becomes a fact.
       const second = await events(hono, {
@@ -467,7 +469,7 @@ describe("the chat route's conversation facts", () => {
       });
       expect(second.map((e) => e.type)).not.toContain('question');
       expect(second.find((e) => e.type === 'approval_required')).toMatchObject({
-        toolCallId: 'up-3',
+        toolCallId: 'up-2',
       });
     });
 

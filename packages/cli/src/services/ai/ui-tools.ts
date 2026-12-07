@@ -72,6 +72,15 @@ const ASKED = { status: 'question_asked' } as const;
 export const stopOnQuestion: StopCondition<ToolSet> = ({ steps }) =>
   steps.at(-1)?.toolResults.some((part) => part.toolName === ASK_USER_TOOL) ?? false;
 
+/**
+ * A stop condition that ends the turn after a step whose tool results include a call the executor
+ * sent its own question card for (GR4), the way {@link stopOnQuestion} does for `ask_user`.
+ */
+export const stopOnGuardQuestion =
+  (asked: (toolCallId: string) => boolean): StopCondition<ToolSet> =>
+  ({ steps }) =>
+    steps.at(-1)?.toolResults.some((part) => asked(part.toolCallId)) ?? false;
+
 const PlanInputSchema = z.strictObject({
   steps: z
     .array(z.strictObject({ title: z.string().min(1).max(500) }))

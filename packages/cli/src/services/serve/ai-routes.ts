@@ -584,6 +584,8 @@ export function registerAiRoutes(
     // The executor's own question card of each call a guard stopped with candidates (GR4), by the
     // stopped call's id, streamed right after that call's result.
     const guardCards = new Map<string, AiQuestion[]>();
+    // The ids of those calls, kept after the card streams, so the turn stops after their step.
+    const guardAsked = new Set<string>();
     restoreAllowances(session, body);
     const stored = chatResultsOf(session, body.conversationId).list();
     const host: ChatToolHost = {
@@ -601,7 +603,12 @@ export function registerAiRoutes(
       // and the approval tokens' record of target state (guards/state.ts, GR25).
       facts: {
         ...heard.factsOf(session.handle.principal.orgId, body.conversationId, turnIdOf(body)),
-        questions: { ask: (toolCallId, questions) => guardCards.set(toolCallId, questions) },
+        questions: {
+          ask: (toolCallId, questions) => {
+            guardAsked.add(toolCallId);
+            guardCards.set(toolCallId, questions);
+          },
+        },
         approvalState: {
           held: (toolCallId, state) => heldStates.set(toolCallId, state),
           approved: (command) =>
@@ -673,6 +680,7 @@ export function registerAiRoutes(
         names: resourceNamesOf(session.handle.config),
       },
       suggestions: new SuggestionBudget(session.handle.config),
+      askedByExecutor: (toolCallId) => guardAsked.has(toolCallId),
       commandLineOf,
       ...turnEffortOf(body, profile),
       ...(maxOutputTokens ? { maxOutputTokens } : {}),

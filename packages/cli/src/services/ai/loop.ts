@@ -52,6 +52,7 @@ import { approvalResultOf, stopOnApproval, toolResultEventOf } from './tools.js'
 import {
   ASK_USER_RULE,
   type FormIssuer,
+  stopOnGuardQuestion,
   stopOnQuestion,
   UI_TOOL_NAMES,
   uiEventOf,
@@ -149,6 +150,11 @@ export interface AiTurnInput {
    * fresh budget checks the contract alone.
    */
   suggestions?: SuggestionBudget;
+  /**
+   * Whether the executor sent its own question card for a tool call (a guard stopped it with
+   * candidates, GR4); the turn ends after the step that ran it, as after `ask_user`. Absent: none did.
+   */
+  askedByExecutor?: (toolCallId: string) => boolean;
 }
 
 function errorEvent(error: unknown): AiEvent {
@@ -534,7 +540,13 @@ export async function runAiTurn(input: AiTurnInput): Promise<void> {
       // A tool result the model already answered after leaves a stub with its handle (context-trim.ts).
       prepareStep: ({ messages }) => ({ messages: clearConsumedToolResults(messages, cleared) }),
       tools: turnTools(input.model, uiTools(fold.suggestions), formToolsOf(input)),
-      stopWhen: [isStepCount(MAX_TOOL_STEPS), stopOnApproval, stopOnQuestion, stopOnForm],
+      stopWhen: [
+        isStepCount(MAX_TOOL_STEPS),
+        stopOnApproval,
+        stopOnQuestion,
+        stopOnGuardQuestion(input.askedByExecutor ?? (() => false)),
+        stopOnForm,
+      ],
       maxOutputTokens: input.maxOutputTokens ?? DEFAULT_MAX_OUTPUT_TOKENS,
       ...turnOptionsOf(input),
       // The customer's provider decides when to back off; a retry here would hide a rate limit from the page.
