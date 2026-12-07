@@ -379,3 +379,27 @@ def test_run_accepts_runs_each_command_in_the_accept_env(tmp_path, monkeypatch):
     (out,) = BJ.run_accepts(tmp_path, ["echo $BJ_MARK"])
     assert out.rc == 0
     assert "from-accept-env" in out.output
+
+
+CLI = wlfix.import_wl("wl_cli")
+REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
+
+
+def test_a_cap_inside_a_gate_id_never_leaves_a_half_citation():
+    gate = "check:ci-plan-citations"
+    text = "pad `%s` tail" % gate
+    assert not _dead(CLI.plain_note(REPO_ROOT, text))
+    for cut in range(len("pad `check:"), len("pad `") + len(gate)):
+        out = CLI.cap_note(REPO_ROOT, text, cut)
+        assert len(out) <= cut
+        assert not _dead(out), (cut, out)
+
+
+def _dead(note):
+    g = PR._citation_gate()
+    return [t for k, t in g.citations(note) if g.unresolved(REPO_ROOT, k, t)[0]]
+
+
+def test_control_a_short_note_is_unchanged():
+    text = "box judge partial on commit:abc: nothing odd here"
+    assert CLI.cap_note(REPO_ROOT, text, 560) == CLI.plain_note(REPO_ROOT, text)

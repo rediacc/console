@@ -1266,6 +1266,17 @@ def _verb(tool, root, argv, write):
     return done.returncode, " ".join(said.split("Nothing was written", 1)[0].split())[:600]
 
 
+def cap_note(root, text, limit):
+    """`text` made inert by `plain_note`, then cut to `limit` characters at a token boundary: a cap that falls inside a word (a gate id, a path) drops the cut word whole, and the result runs through `plain_note` again so no half citation reaches `check:ci-plan-citations`."""
+    text = plain_note(root, text)
+    if len(text) > limit:
+        cut = text[:limit]
+        if not text[limit].isspace() and not cut[-1].isspace():
+            cut = cut.rpartition(" ")[0] or cut
+        text = plain_note(root, cut.rstrip())
+    return text
+
+
 def judgement_commands(root, me, rel, j, cites, pointers=None):
     """The verb calls a verdict writes, through the existing verbs only (D4): a `tick` is ONE `--plan-tick ... --investigate present <pointers>` call, so the row and the tick are built under a `present` verdict and Clause 1 holds by construction; a `partial` is a `--box-progress` row per met clause of the clause map, then `--plan-investigate ... partial --owed <kind>`; a `not-done` is `--plan-investigate ... absent` and one `--add` item. `unjudged` writes nothing. `cites` are the console shas (12 characters) of the landed commits; `pointers` overrides the `<kind>:<token>` list the tick and the rows cite."""
     import wl_boxjudge as J
@@ -1299,7 +1310,7 @@ def judgement_commands(root, me, rel, j, cites, pointers=None):
             for row in j.clauses
             if row["state"] == "met" and row["clause"] in ids and ref
         ]
-        note = plain_note(root, "box judge partial on %s: %s" % (landed, reasons))[:560]
+        note = cap_note(root, "box judge partial on %s: %s" % (landed, reasons), 560)
         cmds.append(
             [
                 "--plan-investigate",
@@ -1315,15 +1326,17 @@ def judgement_commands(root, me, rel, j, cites, pointers=None):
             ]
         )
         return cmds
-    note = plain_note(
+    note = cap_note(
         root,
         "box judge not-done on %s: the landed diff does not serve the box. %s" % (landed, reasons),
-    )[:560]
-    item = plain_note(
+        560,
+    )
+    item = cap_note(
         root,
         "(%s) box judge: the Plan-Box trailer of %s names %s#%s, and its diff does not serve that box: %s"
         % (me[:8], landed, rel.rsplit("/", 1)[-1], sig, j.note or reasons),
-    )[:400]
+        400,
+    )
     return [
         ["--plan-investigate", me, rel, sig, "absent", *pointers, "--", note],
         ["--add", me, item],
