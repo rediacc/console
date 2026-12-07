@@ -26,12 +26,7 @@ import {
   type PushPrior,
 } from '@rediacc/shared/config-schema';
 import { t } from '../i18n/index.js';
-import { ConfigServerError } from '../services/config/config-server-client.js';
-import {
-  loadEffectivePolicy,
-  type PolicyHighWater,
-  parsePolicyRecordField,
-} from '../services/config/policy-record.js';
+import { loadEffectivePolicy, parsePolicyRecordField } from '../services/config/policy-record.js';
 import type { RdcConfig, RemoteConfig } from '../types/index.js';
 import type { SecureStorage, SyncReadableSecureStorage } from '../utils/secure-storage.js';
 import { clearSealKeyCache, readCachedSecret } from './config-seal-key.js';
@@ -46,6 +41,7 @@ import {
   RemoteTokenExpiredError,
 } from './remote-config-errors.js';
 import { LeasedConfigFetch, type RemoteAdapterTransport } from './remote-config-fetch.js';
+import { fetchPolicyRecord, policyHighWaterOf } from './remote-config-policy.js';
 import { namePreconditionPaths } from './remote-config-push-names.js';
 import {
   buildSyncRecord,
@@ -315,51 +311,15 @@ export class RemoteConfigAdapter {
       storeId: this.remote.storeId,
       config: { configId: this.remote.configId, teamId: this.remote.teamId ?? null },
       orgConfigId,
-      fetchRecord: (configId, teamId) => this.fetchPolicyRecord(lease, configId, teamId),
+      fetchRecord: (configId, teamId) =>
+        fetchPolicyRecord((path) => this.fetch(lease, path), configId, teamId),
       key: cek,
-      highWater: this.policyHighWater(lease),
+      highWater: policyHighWaterOf(lease, this.configName, (l) => this.syncRecord(l)),
     });
     return {
       principal: session.principal,
       policy,
       ...(session.approvalTap ? { approvalTap: true } : {}),
-    };
-  }
-
-  /** `GET /configs/:id/policy`: the record, or null when the server holds none for that config. */
-  private async fetchPolicyRecord(lease: TokenLease, configId: string, teamId: string | null) {
-    const path = `/account/api/v1/configs/${configId}/policy${teamId ? `?teamId=${teamId}` : ''}`;
-    const answer = await this.fetch<Record<string, unknown>>(lease, path).catch(
-      (error: unknown) => {
-        if (error instanceof ConfigServerError && error.status === 404) {
-          throw new ConfigServerError(
-            `The policy record was requested for config ${configId} (GET /configs/${configId}/policy) and the server answered 404, so it has no such route or does not know this config: ${error.message}`,
-            404,
-            error.code,
-            error.newServerToken
-          );
-        }
-        throw error;
-      }
-    );
-    return parsePolicyRecordField(answer.data.policy);
-  }
-
-  /** The policy high-water marks of this config's token file, raised under the lease. */
-  private policyHighWater(lease: TokenLease): PolicyHighWater {
-    return {
-      get: (key) => this.syncRecord(lease)?.policyHighWater?.[key],
-      raise: async (key, version) => {
-        const seen = this.syncRecord(lease);
-        if (!seen) {
-          throw new Error(
-            `No sync record for config "${this.configName}": a policy is read only after a pull.`
-          );
-        }
-        const marks = seen.policyHighWater ?? {};
-        if (version <= (marks[key] ?? 0)) return;
-        await lease.recordSync({ ...seen, policyHighWater: { ...marks, [key]: version } });
-      },
     };
   }
 

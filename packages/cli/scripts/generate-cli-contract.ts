@@ -21,23 +21,23 @@
  * Usage:
  *   npx tsx packages/cli/scripts/generate-cli-contract.ts [--output <dir>]
  */
+
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type {
-  CliContract,
-  CommandExample,
-  CommandGroup,
-  CommandPreview,
-  CommandSeverity,
-  ContractCommand,
-  ContractErrorCode,
-  ContractGroup,
-  ContractOption,
-  ContractPositional,
-  ContractRule,
-  OutputHints,
+import {
+  type CommandExample,
+  type CommandGroup,
+  type CommandPreview,
+  type CommandSeverity,
+  type ContractCommand,
+  type ContractErrorCode,
+  type ContractGroup,
+  type ContractOption,
+  type ContractPositional,
+  type ContractRule,
+  type OutputHints,
 } from '../../shared/src/cli-contract/types.js';
 import {
   checkContractInvariants,
@@ -57,6 +57,8 @@ import { COMMAND_REGISTRY } from '../src/config/command-registry.js';
 import { COMMAND_PREVIEW, COMMAND_SEVERITY, NOT_PREVIEW } from '../src/config/command-safety.js';
 import { listErrorCodeOrigins } from '../src/types/error-origins.js';
 import { type ArgumentReader, commandRules, ruleViolation } from '../src/utils/command-rules.js';
+import { type CliContract } from '../types.js';
+import { proxyBlockedReason } from './generate-cli-contract-proxyblock.js';
 import {
   createDescriptionResolver,
   flattenHelpNamespaces,
@@ -70,7 +72,6 @@ import {
   DETACH_EXCLUSIONS,
   EXECUTOR_SERVED,
   GENERIC_DETACH_BLOCKED,
-  GENERIC_PROXY_BLOCKED,
   PROXY_EXCLUSIONS,
 } from './lib/contract-curation.js';
 import {
@@ -85,37 +86,6 @@ import { collectClassificationProblems } from './lib/option-classification.js';
 import { at } from './lib/table.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-
-/** `repo sync upload` -> `commands.proxyBlocked.repoSyncUpload`; `-` splits words too. */
-function proxyBlockedKeyFor(pathKey: string): string {
-  const words = pathKey.split(/[\s-]+/).filter(Boolean);
-  const camel = words
-    .map((w, i) => (i === 0 ? w : w.charAt(0).toUpperCase() + w.slice(1)))
-    .join('');
-  return `commands.proxyBlocked.${camel}`;
-}
-
-/** Why a command that reaches a machine still cannot be proxied, with the i18n key of that text. */
-function proxyBlockedReason(
-  pathKey: string,
-  plane: string,
-  interactive: boolean
-): { text: string; key: string } | undefined {
-  const excluded = PROXY_EXCLUSIONS[pathKey];
-  if (excluded) return { text: excluded, key: proxyBlockedKeyFor(pathKey) };
-  if (interactive) {
-    return { text: GENERIC_PROXY_BLOCKED.interactive, key: 'commands.proxyBlocked.interactive' };
-  }
-  if (plane === 'config') {
-    return { text: GENERIC_PROXY_BLOCKED.localConfig, key: 'commands.proxyBlocked.localConfig' };
-  }
-  if (plane === 'other') {
-    return { text: GENERIC_PROXY_BLOCKED.localTooling, key: 'commands.proxyBlocked.localTooling' };
-  }
-  return undefined;
-}
-
-// ---------- Args ----------
 
 function readArg(name: string, fallback: string): string {
   const i = process.argv.indexOf(`--${name}`);
@@ -355,7 +325,7 @@ function checkProxyBlockedKey(pathKey: string, reason: { text: string; key: stri
   }
 }
 
-const commands: ContractCommand[] = walked.map((w) => {
+export const commands: ContractCommand[] = walked.map((w) => {
   const domain = w.path[0];
   const meta = at(COMMAND_METADATA, w.pathKey);
   const mcp = meta?.mcp;
