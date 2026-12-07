@@ -40,6 +40,8 @@ from rediacc_ci.dev import (
 from rediacc_ci.dev import land_resolvers as lr
 
 GEN_DOCS = ("npx", "tsx", "scripts/gen/gen-docs.ts", "--write")
+# gen-docs' entry: the commit-policy hook (`gen_docs_pre_commit`) judges a commit only in a checkout that holds it, and the generated-outputs commits run gen-docs only there too.
+GEN_ENTRY_REL = "scripts/gen/gen-docs.ts"
 SHARD_CHECK = ("npx", "tsx", "scripts/gates/check-shard-manifest-coverage.ts")
 SHARD_PLACE_RE = re.compile(r"npm run shard:place -- ([A-Za-z0-9._-]+)")
 # A lane `shard:place` refuses (scripts/ci-runner/shard-place.ts PLACE_REFUSED) gets another verb in the gate's line, which only the lead can run: a bucketed lane is rebalanced, quality-code is generated.
@@ -1673,6 +1675,80 @@ def _recovery_line(plan, ctx, chosen, held):
     )
 
 
+def _staged_paths(live):
+    """The paths staged in `live`'s index; raises RuntimeError naming git's reason when the index cannot be read."""
+    done = git(live, "diff", "--cached", "--name-only", "-z")
+    if done.returncode:
+        raise RuntimeError(
+            "git diff --cached in %s failed: %s"
+            % (live, (done.stderr or done.stdout).strip()[-TAIL:])
+        )
+    return {p for p in done.stdout.split("\0") if p}
+
+
+def _commit_outputs(live, run, step, paths, body, gen_cmd, gen_ran=False):
+    """Commit `paths` by path in one commit with the message `body` (a list of lines); returns the committed paths, or None after a `step <step> rc=<n>` line naming the failure.
+
+    Before the commit, in a checkout that holds gen-docs' entry (`GEN_ENTRY_REL`) and unless gen-docs was the last generator to run (`gen_ran`), `gen_cmd` runs and every path it moves rides the same commit, with a body line naming them: the commit-policy hook refuses a commit that stages a region's input (a workflow step `gate-bind` wrote) while the region stays stale (item #7e880f59, entries 355 and 391). A failed gen-docs is its own step line, `gen-docs before <step>`.
+
+    A refused add or commit unstages exactly the paths this call staged (those not staged before it), keeps their working-tree content, and says so in an `unstaged:` line, so the next batch does not refuse on "staged changes" (entries 360 and 397); a failed unstage is named in a `stop:` line."""
+    paths = list(dict.fromkeys(paths))
+    if not gen_ran and (pathlib.Path(live) / GEN_ENTRY_REL).is_file():
+        name = "gen-docs before %s" % step
+        try:
+            before = set(_status_paths(live))
+            done = subprocess.run(
+                list(gen_cmd), cwd=str(live), capture_output=True, text=True, check=False
+            )
+            tail = (done.stderr or done.stdout).strip()[-TAIL:] if done.returncode else ""
+            if run.step(name, done.returncode, tail):
+                return None
+            extra = [p for p in _status_paths(live) if p not in before and p not in paths]
+        except (OSError, RuntimeError) as exc:
+            run.step(name, 1, str(exc))
+            return None
+        if extra:
+            paths += extra
+            line = "gen-docs ran before the commit and moved %s, which ride along." % ", ".join(
+                extra
+            )
+            # After the body's first paragraph (subject, blank, paragraph, blank), before the trailers.
+            blanks = [i for i, text in enumerate(body) if text == ""]
+            at = blanks[1] + 1 if len(blanks) >= 2 else len(body)
+            body = [*body[:at], line, "", *body[at:]] if at < len(body) else [*body, "", line]
+    try:
+        staged_before = _staged_paths(live)
+    except RuntimeError as exc:
+        run.step(step, 1, str(exc))
+        return None
+    fd, msg = tempfile.mkstemp(prefix="land-all-", suffix=".msg")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write("\n".join(body) + "\n")
+        done = retry_lock(live, "add", "--", *paths)
+        if not done.returncode:
+            done = retry_lock(live, "commit", "-F", msg, "--", *paths)
+    finally:
+        os.unlink(msg)
+    if not done.returncode:
+        run.step(step, 0)
+        return paths
+    run.step(step, done.returncode, (done.stderr or done.stdout).strip()[-TAIL:])
+    own = [p for p in paths if p not in staged_before]
+    if own:
+        undone = retry_lock(live, "reset", "-q", "--", *own)
+        if undone.returncode:
+            run.emit(
+                "stop: %s staged by the refused commit could not be unstaged: %s"
+                % (" ".join(own), (undone.stderr or undone.stdout).strip()[-TAIL:])
+            )
+        else:
+            run.emit(
+                "unstaged: %s (the refused commit kept the working-tree content)" % " ".join(own)
+            )
+    return None
+
+
 def _generate(plan, run, ctx, before, messages):
     """Each registry artifact whose inputs the picks changed runs its generator; the moved outputs are committed once, with any output that was uncommitted before and is its own generator's input (`_own_outputs`). True on success."""
     live = plan.live
@@ -1733,17 +1809,8 @@ def _generate(plan, run, ctx, before, messages):
         *_trailers(messages),
         "Release-Note: none -- regenerated outputs of landed commits",
     ]
-    fd, msg = tempfile.mkstemp(prefix="land-all-", suffix=".msg")
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8") as handle:
-            handle.write("\n".join(body) + "\n")
-        rc = retry_lock(live, "add", "--", *moved).returncode
-        done = retry_lock(live, "commit", "-F", msg, "--", *moved) if not rc else None
-    finally:
-        os.unlink(msg)
-    rc = rc or done.returncode
-    detail = (done.stderr or done.stdout).strip()[-TAIL:] if done and rc else ""
-    if run.step("commit generated", rc, detail):
+    gen_ran = chosen[-1]["id"] in GEN_DOCS_KEYS
+    if _commit_outputs(live, run, "commit generated", moved, body, ctx.gen_cmd, gen_ran) is None:
         run.emit("stop: the regenerated outputs %s are left uncommitted" % " ".join(moved))
         return False
     return True
@@ -2263,13 +2330,13 @@ def land_batch(
             bench_unapplied=bench_unapplied,
             tree_hold=tree_hold,
         )
-        return _leave_clean(live, run, lock, start_head, start_dirty, leases) or rc
+        return _leave_clean(live, run, lock, start_head, start_dirty, leases, gen_cmd) or rc
     finally:
         tree_hold.release_all()
         lock.release()
 
 
-def _leave_clean(live, run, lock, start_head, start_dirty, leases) -> int:
+def _leave_clean(live, run, lock, start_head, start_dirty, leases, gen_cmd=GEN_DOCS) -> int:
     """Whatever the batch's own generators wrote and left uncommitted is committed (a lease landed) or put back (HEAD did not move), so the next batch does not defer on it (item #2fec2f8d).
 
     Finding: the follow-up generate runs the whole `gen-docs` but commits only `land_followups.GEN_PATHS`, so `docs/ci-overhaul/07-port-brief.md` and `scripts/data/doc-registry.md` stayed dirty after batches 46 and 47 and deferred the leases after them. Only a path that was clean when the batch started, is now dirty and is an output of a registry artifact is touched; `agent/**` (the tick and review records, which the lead commits in one batch) and every other dirty path stay as they are. Returns 1 when the sweep itself failed."""
@@ -2300,20 +2367,13 @@ def _leave_clean(live, run, lock, start_head, start_dirty, leases) -> int:
             *_trailers(messages),
             "Release-Note: none -- batch leaves the checkout clean",
         ]
-        fd, msg = tempfile.mkstemp(prefix="land-clean-", suffix=".msg")
-        try:
-            with os.fdopen(fd, "w", encoding="utf-8") as handle:
-                handle.write("\n".join(body) + "\n")
-            rc = retry_lock(live, "add", "--", *left).returncode
-            done = retry_lock(live, "commit", "-F", msg, "--", *left) if not rc else None
-        finally:
-            os.unlink(msg)
-        rc = rc or done.returncode
-        detail = (done.stderr or done.stdout).strip()[-TAIL:] if done and rc else ""
-        if run.step("clean generated", rc, detail):
+        committed = _commit_outputs(live, run, "clean generated", left, body, gen_cmd)
+        if committed is None:
             run.emit("stop: the generated outputs %s are left uncommitted" % " ".join(left))
             return 1
-        run.emit("clean: committed the generated output(s) the batch left: %s" % " ".join(left))
+        run.emit(
+            "clean: committed the generated output(s) the batch left: %s" % " ".join(committed)
+        )
         return 0
     tracked = set(git(live, "ls-files", "--", *left).stdout.split())
     for rel in left:

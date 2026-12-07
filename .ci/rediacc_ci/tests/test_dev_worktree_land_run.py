@@ -5791,3 +5791,210 @@ def test_290_the_post_pick_stop_names_the_commands_that_finish_the_batch(
     for part in ("queue_gen.py", "npm run ci -- --narrow", "(l1)"):
         assert part in hint, hint
     assert "`./run.sh worktree land <id> --ticks --run`" in hint, hint
+
+
+# ---- item #7e880f59: a refused generated-outputs commit leaves nothing staged, and gen-docs rides the commit ----
+#
+# Entries 355 and 391 (2026-12-06): `gate-bind` rewrote .github/workflows/ci-quality.yml, the commit-policy hook refused the generated commit because the doc regions that read the workflow were left stale, the `git add` stayed staged, and every later batch refused with "staged changes" (entries 360 and 397) until a hand commit.
+
+
+def _refusing_hook(repo, script):
+    """A git pre-commit hook in the fixture repo; `script` is its shell body."""
+    hook = repo / ".git" / "hooks" / "pre-commit"
+    hook.parent.mkdir(parents=True, exist_ok=True)
+    hook.write_text("#!/bin/sh\n" + script)
+    hook.chmod(0o755)
+
+
+def _staged(repo):
+    return sh(repo, "diff", "--cached", "--name-only")
+
+
+def _gen_entry(repo):
+    """The checkout holds gen-docs' entry, the file the commit-policy hook and the land step key gen-docs on."""
+    _write(repo, run.GEN_ENTRY_REL, "// fixture entry\n")
+    sh(repo, "add", "--", run.GEN_ENTRY_REL)
+    sh(repo, "commit", "-q", "-m", "chore: gen entry", "--", run.GEN_ENTRY_REL)
+
+
+def test_7e880f59_a_refused_generated_commit_unstages_its_outputs_and_fails_loudly(repo):
+    registry_fixture(repo)
+    message = boxed_message("Land-Check: true\n")
+    sha = lease_commit(repo, {"contract/input.txt": "lease\n"}, message)
+    _refusing_hook(repo, "echo 'commit-policy: refused' >&2\nexit 1\n")
+    rc, lines = land_all(repo, [sha], Calls(repo), messages={sha: message})
+    assert rc == 1, lines
+    assert _staged(repo) == "", "the refused commit left %s staged" % _staged(repo)
+    assert (repo / CONTRACT).read_text() == "{\"generated\": 'lease'}\n", "the content stays"
+    step = [line for line in lines if line.startswith("step commit generated rc=1")]
+    assert step, lines
+    assert "commit-policy: refused" in step[0], lines
+    assert "unstaged: %s (the refused commit kept the working-tree content)" % CONTRACT in lines, (
+        lines
+    )
+    assert "stop: the regenerated outputs %s are left uncommitted" % CONTRACT in lines, lines
+    assert top_steps(lines)[-1] == "generate", lines
+
+
+def test_7e880f59_control_an_admitted_generated_commit_unstages_nothing(repo):
+    registry_fixture(repo)
+    message = boxed_message("Land-Check: true\n")
+    sha = lease_commit(repo, {"contract/input.txt": "lease\n"}, message)
+    _refusing_hook(repo, "exit 0\n")
+    rc, lines = land_all(repo, [sha], Calls(repo), messages={sha: message})
+    assert rc == 0, lines
+    assert not any(line.startswith("unstaged:") for line in lines), lines
+    assert sh(repo, "log", "-1", "--format=%s").startswith("chore(land): regenerate contract")
+
+
+def test_7e880f59_a_path_staged_before_the_commit_is_not_unstaged(repo):
+    registry_fixture(repo)
+    _refusing_hook(repo, "exit 1\n")
+    _write(repo, CONTRACT, "dirty\n")
+    _write(repo, "peer.txt", "staged by someone else\n")
+    sh(repo, "add", "--", "peer.txt")
+    lines: list[str] = []
+    ok = run._commit_outputs(
+        repo, run.Runner(lines.append), "commit generated", [CONTRACT], ["chore: x"], GEN_CMD
+    )
+    assert ok is None, lines
+    assert _staged(repo) == "peer.txt", "only the call's own paths are unstaged"
+
+
+def test_7e880f59_gen_docs_runs_before_the_generated_commit_and_its_regions_ride_along(repo):
+    registry_fixture(repo)
+    _gen_entry(repo)
+    message = boxed_message("Land-Check: true\n")
+    sha = lease_commit(repo, {"contract/input.txt": "lease\n"}, message)
+    # The commit-policy hook stand-in: a commit staging the contract without its region file is refused.
+    _refusing_hook(
+        repo, "git diff --cached --name-only | grep -qx doc.md || { echo stale >&2; exit 1; }\n"
+    )
+    rc, lines = land_all(repo, [sha], Calls(repo), messages={sha: message}, gen_cmd=GEN_CMD)
+    assert rc == 0, lines
+    assert "step gen-docs before commit generated rc=0 0s" in lines, lines
+    committed = sh(repo, "show", "--name-only", "--format=", "HEAD").splitlines()
+    assert sorted(committed) == sorted([CONTRACT, "doc.md"]), committed
+    assert REGEN in (repo / "doc.md").read_text()
+    assert (
+        "landing ran each generator and commits the moved outputs.\n\n"
+        "gen-docs ran before the commit and moved doc.md, which ride along.\n\nPR-TASK: 1"
+    ) in sh(repo, "log", "-1", "--format=%B")
+    assert _staged(repo) == ""
+
+
+def test_7e880f59_control_without_the_gen_docs_entry_no_gen_docs_runs(repo):
+    registry_fixture(repo)
+    message = boxed_message("Land-Check: true\n")
+    sha = lease_commit(repo, {"contract/input.txt": "lease\n"}, message)
+    rc, lines = land_all(repo, [sha], Calls(repo), messages={sha: message}, gen_cmd=GEN_CMD)
+    assert rc == 0, lines
+    assert not any("gen-docs before" in line for line in lines), lines
+    assert REGEN not in (repo / "doc.md").read_text()
+    assert sh(repo, "show", "--name-only", "--format=", "HEAD").splitlines() == [CONTRACT]
+
+
+def test_7e880f59_a_failing_gen_docs_stops_by_name_and_stages_nothing(repo):
+    registry_fixture(repo)
+    _gen_entry(repo)
+    message = boxed_message("Land-Check: true\n")
+    sha = lease_commit(repo, {"contract/input.txt": "lease\n"}, message)
+    failing = (sys.executable, "-c", "import sys; sys.stderr.write('gen broke'); sys.exit(3)")
+    rc, lines = land_all(repo, [sha], Calls(repo), messages={sha: message}, gen_cmd=failing)
+    assert rc == 1, lines
+    assert "step gen-docs before commit generated rc=3 0s gen broke" in lines, lines
+    assert "stop: the regenerated outputs %s are left uncommitted" % CONTRACT in lines, lines
+    assert _staged(repo) == ""
+
+
+def test_7e880f59_leave_clean_a_refused_commit_unstages_and_runs_gen_docs(repo):
+    registry_fixture(repo)
+    _gen_entry(repo)
+    _refusing_hook(repo, "exit 1\n")
+    start = sh(repo, "rev-parse", "HEAD~1")
+    _write(repo, CONTRACT, "dirty\n")
+    lines: list[str] = []
+    rc = run._leave_clean(
+        repo, run.Runner(lines.append), _TakeLock(), start, set(), [], gen_cmd=GEN_CMD
+    )
+    assert rc == 1, lines
+    assert "step gen-docs before clean generated rc=0 0s" in lines, lines
+    assert _staged(repo) == "", _staged(repo)
+    assert any(line.startswith("unstaged: ") and "doc.md" in line for line in lines), lines
+    assert (repo / CONTRACT).read_text() == "dirty\n"
+
+
+def test_7e880f59_a_failed_unstage_is_named_with_its_paths(repo, monkeypatch):
+    registry_fixture(repo)
+    _refusing_hook(repo, "exit 1\n")
+    _write(repo, CONTRACT, "dirty\n")
+    real = run.retry_lock
+
+    def retry(cwd, *args, **kw):
+        if args[0] == "reset":
+            return subprocess.CompletedProcess(args, 1, "", "index locked")
+        return real(cwd, *args, **kw)
+
+    monkeypatch.setattr(run, "retry_lock", retry)
+    lines: list[str] = []
+    ok = run._commit_outputs(
+        repo, run.Runner(lines.append), "commit generated", [CONTRACT], ["chore: x"], GEN_CMD
+    )
+    assert ok is None, lines
+    assert (
+        "stop: %s staged by the refused commit could not be unstaged: index locked" % CONTRACT
+        in lines
+    ), lines
+    assert not any(line.startswith("unstaged:") for line in lines), lines
+
+
+def test_7e880f59_a_gen_docs_that_cannot_start_is_a_named_step(repo):
+    registry_fixture(repo)
+    _gen_entry(repo)
+    _write(repo, CONTRACT, "dirty\n")
+    lines: list[str] = []
+    missing = (str(repo / "no-such-generator"),)
+    ok = run._commit_outputs(
+        repo, run.Runner(lines.append), "commit generated", [CONTRACT], ["chore: x"], missing
+    )
+    assert ok is None, lines
+    assert len(lines) == 1, lines
+    assert lines[0].startswith("step gen-docs before commit generated rc=1 0s"), lines
+    assert "no-such-generator" in lines[0], lines
+    assert _staged(repo) == ""
+
+
+def test_7e880f59_an_unreadable_index_stops_before_any_add(repo, monkeypatch):
+    registry_fixture(repo)
+    _write(repo, CONTRACT, "dirty\n")
+
+    def unreadable(_live):
+        raise RuntimeError("git diff --cached failed: boom")
+
+    monkeypatch.setattr(run, "_staged_paths", unreadable)
+    lines: list[str] = []
+    ok = run._commit_outputs(
+        repo, run.Runner(lines.append), "commit generated", [CONTRACT], ["chore: x"], GEN_CMD
+    )
+    assert ok is None, lines
+    assert lines == ["step commit generated rc=1 0s git diff --cached failed: boom"], lines
+    assert _staged(repo) == ""
+
+
+def test_7e880f59_control_gen_docs_as_the_last_generator_is_not_run_again(repo):
+    registry_fixture(repo)
+    _gen_entry(repo)
+    _write(repo, CONTRACT, "dirty\n")
+    lines: list[str] = []
+    ok = run._commit_outputs(
+        repo,
+        run.Runner(lines.append),
+        "commit generated",
+        [CONTRACT],
+        ["chore: x"],
+        GEN_CMD,
+        gen_ran=True,
+    )
+    assert ok == [CONTRACT], lines
+    assert lines == ["step commit generated rc=0 0s"], lines
+    assert REGEN not in (repo / "doc.md").read_text()
