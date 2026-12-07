@@ -18,8 +18,8 @@ import { repeatSlot } from './slots/repeat.js';
 import { resultEnvelopeSlot } from './slots/result-envelope.js';
 import { shellSlot } from './slots/shell.js';
 import { stateDigestSlot } from './slots/state-digest.js';
-import { targetSlot } from './slots/target.js';
 import { turnBudgetSlot } from './slots/turn-budget.js';
+import { targetGuard } from './target.js';
 
 /** Design 1's order, after validation and target resolution from the config. */
 export const GUARD_SLOTS = [
@@ -63,7 +63,7 @@ export type CoreGuardSlot = (typeof CORE_GUARD_SLOTS)[number];
  * `satisfies` makes a slot without a module, or a module for a core step, a compile error.
  */
 export const GUARD_MODULES = Object.freeze({
-  target: targetSlot,
+  target: targetGuard,
   'named-targets': namedTargetsSlot,
   repeat: repeatSlot,
   'class-hold': classHoldSlot,

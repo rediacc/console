@@ -13,7 +13,7 @@
  */
 
 import type { ContractCommand } from '@rediacc/shared/cli-contract';
-import type { RdcConfig } from '@rediacc/shared/config-schema';
+import type { RdcConfig, RepositoryConfig } from '@rediacc/shared/config-schema';
 import { parseRef } from '@rediacc/shared/ref';
 import { grandTagsOf, resolveRepoKey } from '../config/config-resources-resolve.js';
 import { flattenRepositories } from '../config/resource-state.js';
@@ -100,4 +100,180 @@ export function unknownRefProblem(
   if (REPO_MAY_BE_ABSENT_COMMANDS.has(entry.pathKey)) return undefined;
   const refs = fieldValue(entry.repoOption, entry.repoPositional, params, positionals);
   return unknownRepo(config, refs);
+}
+
+/**
+ * Whether a command changes state: any severity above `none`, or the MCP `destructive` annotation
+ * (the union of the two flags until the reversibility table replaces them, K4). Only these calls are
+ * held to {@link unresolvedTargetProblem}; reads keep the checks above.
+ */
+export function isStateChanging(entry: ContractCommand): boolean {
+  return entry.severity !== 'none' || entry.destructive === true;
+}
+
+const REF_GRAMMAR = 'repo[:tag][@machine]';
+
+/** Every value a target field holds, kept raw: a non-string or an empty string is a value too. */
+function rawValues(value: unknown): unknown[] {
+  if (value === undefined || value === null) return [];
+  return Array.isArray(value) ? value : [value];
+}
+
+function rawFieldValues(
+  option: string | null,
+  positional: string | null,
+  params: Record<string, unknown>,
+  positionals: Record<string, unknown>
+): unknown[] {
+  return [
+    ...(option ? rawValues(params[option]) : []),
+    ...(positional ? rawValues(positionals[positional]) : []),
+  ];
+}
+
+/** A value as the refusal quotes it: JSON, so whitespace and control characters stay visible. */
+const quoted = (value: unknown): string => JSON.stringify(value);
+
+/**
+ * Why a machine value is no name at all: a non-string or the empty string, both of which
+ * {@link unknownRefProblem} skips. Any other string is matched exactly against the config's machine
+ * keys there (no wildcard, case folding or trimming), so a name the config does not hold is that
+ * check's refusal, answered inside `decide`.
+ */
+function machineProblem(config: RdcConfig, value: unknown): string | undefined {
+  if (typeof value === 'string' && value !== '') return undefined;
+  const machines = Object.keys(config.resources?.machines ?? {}).sort(byCodeUnit);
+  return `The machine ${quoted(value)} is not a machine name, so this call that changes state was not run. ${namesList('machines', machines)}`;
+}
+
+/** The config keys of every live repository record whose GUID is exactly `guid`. */
+function keysWithGuid(repos: Record<string, { repositoryGuid: string }>, guid: string): string[] {
+  return Object.keys(repos).filter((key) => repos[key]?.repositoryGuid === guid);
+}
+
+/** Whether a `@place` names exactly one machine or cluster of the config. */
+function placeResolves(config: RdcConfig, place: string): boolean {
+  const machines = Object.keys(config.resources?.machines ?? {});
+  const clusters = Object.keys(config.resources?.clusters ?? {});
+  return [...machines, ...clusters].filter((name) => name === place).length === 1;
+}
+
+/** What a repository or artifact field admits beyond a ref that parses. */
+interface RefRules {
+  /** A GUID no live record carries is admitted (a `backup` command, `repo pull`). */
+  mayBeAbsent: boolean;
+  /** A parsed name must resolve to a config record here (an artifact, which nothing else reads). */
+  mustResolve: boolean;
+}
+
+/** Why a GUID ref names no single live record: exact equality with `repositoryGuid`, no case folding. */
+function guidProblem(
+  repos: Record<string, { repositoryGuid: string }>,
+  guid: string,
+  rules: RefRules
+): string | undefined {
+  const matches = keysWithGuid(repos, guid).length;
+  if (matches === 1 || (matches === 0 && rules.mayBeAbsent)) return undefined;
+  return 'does not name exactly one repository in this config by its GUID';
+}
+
+/** Why a ref that is not a GUID breaks the grammar, names an unknown place, or (with `mustResolve`) no record. */
+function namedRefProblem(
+  config: RdcConfig,
+  repos: Record<string, RepositoryConfig>,
+  ref: string,
+  rules: RefRules
+): string | undefined {
+  let parsed: ReturnType<typeof parseRef>;
+  try {
+    parsed = parseRef(ref);
+  } catch {
+    return `is not a repository reference (${REF_GRAMMAR})`;
+  }
+  if (parsed.place !== undefined && !placeResolves(config, parsed.place)) {
+    return `has the place "${parsed.place}", which does not name exactly one machine or cluster in this config`;
+  }
+  if (!rules.mustResolve) return undefined;
+  const key = parsed.tag ? `${parsed.name}:${parsed.tag}` : parsed.name;
+  const families = config.resources?.repositories;
+  if (resolveRepoKey(repos, key, grandTagsOf(families)) !== undefined) return undefined;
+  return 'does not name exactly one repository in this config';
+}
+
+/**
+ * Why a repository or artifact value does not parse and resolve: a non-string, a string that breaks
+ * the ref grammar, a GUID no single live record carries (unless `mayBeAbsent`), or a `@place` the
+ * config does not hold. With `mustResolve`, a parsed name no record resolves to is refused too.
+ * There is no prefix match, wildcard or case folding: the grammar admits none, and a GUID matches
+ * only when it equals a record's `repositoryGuid` exactly.
+ */
+function repoRefProblem(
+  config: RdcConfig,
+  field: string,
+  value: unknown,
+  rules: RefRules
+): string | undefined {
+  const repos = flattenRepositories(config.resources?.repositories, undefined);
+  let why: string | undefined;
+  if (typeof value !== 'string') why = 'is not a repository reference';
+  else if (GUID.test(value)) why = guidProblem(repos, value, rules);
+  else why = namedRefProblem(config, repos, value, rules);
+  if (why === undefined) return undefined;
+  const names = Object.keys(repos).sort(byCodeUnit);
+  return `The ${field} ${quoted(value)} ${why}, so this call that changes state was not run. ${namesList('repositories', names)}`;
+}
+
+/** The first problem `check` finds among `values`, or undefined. */
+function firstProblem(
+  values: readonly unknown[],
+  check: (value: unknown) => string | undefined
+): string | undefined {
+  for (const value of values) {
+    const problem = check(value);
+    if (problem !== undefined) return problem;
+  }
+  return undefined;
+}
+
+/**
+ * Fail-closed target resolution (H1, GR3 of PLAN-sma-security-first): why a state-changing call's
+ * repository, artifact or machine field does not parse and resolve to exactly one config entry, or
+ * undefined. Every value of those fields is checked, the empty string and a non-string included,
+ * where {@link unknownRefProblem} skips what it cannot parse: a value that breaks the grammar, a GUID
+ * no single live record carries, and a `@place` the config does not hold are refused here.
+ *
+ * A well-formed repository or machine name the config does not hold is left to
+ * {@link unknownRefProblem}, which `decide` answers after policy, so the decision code of a policy
+ * refusal on an unknown name stays the one every surface gives (the parity table's
+ * `null-agent-unresolved-no-optin` row); that refusal also comes before any card. The two together
+ * leave no state-changing call whose target resolves to anything but one config entry.
+ *
+ * A `backup` command and `repo pull` may still name a repository the config does not hold, by a ref
+ * that parses or by a GUID. The artifact of `backup restore` is its source repository, which the
+ * command itself requires the config to hold and {@link unknownRefProblem} never reads, so it must
+ * resolve here.
+ */
+export function unresolvedTargetProblem(
+  entry: ContractCommand,
+  params: Record<string, unknown>,
+  positionals: Record<string, unknown>,
+  config: RdcConfig
+): string | undefined {
+  const { machineOption, machinePositional, repoOption, repoPositional } = entry;
+  const machines = rawFieldValues(machineOption, machinePositional, params, positionals);
+  const mayBeAbsent =
+    REPO_MAY_BE_ABSENT_DOMAINS.has(entry.domain) || REPO_MAY_BE_ABSENT_COMMANDS.has(entry.pathKey);
+  const refs = rawFieldValues(repoOption, repoPositional, params, positionals);
+  const artifacts = entry.positionals
+    .filter((p) => p.kind === 'artifact-ref')
+    .flatMap((p) => rawValues(positionals[p.name]));
+  return (
+    firstProblem(machines, (value) => machineProblem(config, value)) ??
+    firstProblem(refs, (value) =>
+      repoRefProblem(config, 'repository', value, { mayBeAbsent, mustResolve: false })
+    ) ??
+    firstProblem(artifacts, (value) =>
+      repoRefProblem(config, 'artifact', value, { mayBeAbsent: false, mustResolve: true })
+    )
+  );
 }
