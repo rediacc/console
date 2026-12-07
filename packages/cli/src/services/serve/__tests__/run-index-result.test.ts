@@ -78,18 +78,25 @@ async function setup(answer: (call: Call) => Response = () => Response.json({ ok
 describe('run result upload', () => {
   it('uploads one object holding the result and the tail, and the row post carries no tail', async () => {
     const { begin, posts, uploads, open } = await setup();
-    await begin().end({ state: 'succeeded', exitCode: 0, stdout: '{"ok":true}', stderr: 'warn' });
+    // A sealed body is random ciphertext, so a short word shows up in it by chance. A 24-char random
+    // sentinel cannot, so its absence from the body proves the plaintext was sealed.
+    const sentinel = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) =>
+      b.toString(16).padStart(2, '0')
+    ).join('');
+    const stdout = JSON.stringify({ marker: sentinel });
+    await begin().end({ state: 'succeeded', exitCode: 0, stdout, stderr: 'warn' });
 
     expect(uploads()).toHaveLength(1);
     const [upload] = uploads();
     expect(upload?.url).toBe(
       'https://account.test/account/api/v1/console/runs/run-r/result?onBehalfOfTokenId=tok-1'
     );
-    expect(upload?.body).not.toContain('ok');
+    expect(sentinel).toHaveLength(24);
+    expect(upload?.body).not.toContain(sentinel);
     expect(await open(upload?.body as string)).toEqual({
-      result: '{"ok":true}',
+      result: stdout,
       resultPartial: false,
-      tail: '{"ok":true}\nwarn',
+      tail: `${stdout}\nwarn`,
       tailPartial: false,
     });
     expect(posts().every((post) => !('tail' in post))).toBe(true);
