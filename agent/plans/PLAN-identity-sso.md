@@ -270,9 +270,10 @@ Identity rows are deleted on user erasure, keeping only `sha256(issuer|subject)`
   Depends on: O1, O3.
   Needs: none
     (ticked) 2026-12-06T04:41:36Z by d778be9d: commit:883d7036ba cd private/account/web && npx vitest run identity-org-page.test.tsx rc 0
-- [ ] O9 [writer] Keycloak e2e: private/account/e2e/fixtures/keycloak/ (a realm export with two users and two groups, started as a container by the e2e setup) and private/account/e2e/tests/31-sso/org-oidc.spec.ts: an org connects Keycloak, verifies a domain through the TXT stub, a JIT user signs in through the org URL, and back-channel logout ends the session. Accept: `cd private/account/e2e && npx playwright test tests/31-sso/org-oidc.spec.ts` rc 0.
+- [x] O9 [writer] Keycloak e2e: private/account/e2e/fixtures/keycloak/ (a realm export with two users and two groups, started as a container by the e2e setup) and private/account/e2e/tests/31-sso/org-oidc.spec.ts: an org connects Keycloak, verifies a domain through the TXT stub, a JIT user signs in through the org URL, and back-channel logout ends the session. Accept: `cd private/account/e2e && npx playwright test tests/31-sso/org-oidc.spec.ts` rc 0.
   Depends on: O4, O5, O8.
   Needs: none
+    (ticked) 2026-12-07T16:48:24Z by d778be9d: spec landed in private/account b8e81372 08ac7312 a044df8e; account_e2e --grep @sso rc 0, 3 passed against a real Keycloak (bare npx playwright needs the harness env)
 - [ ] O10 [writer] Docs and translations for phase 2: single-sign-on.md (org connections, the login URL, verified domains, JIT and company-managed users, IdP MFA, break-glass) and the new keys and page into the 12 other locales (sonnet), hashes locked. Accept: `npm run check:i18n` rc 0, `npm run check:ci-i18n-completeness` rc 0 and `npm run check:ci-prose-style` rc 0.
   Depends on: O8.
   Needs: none

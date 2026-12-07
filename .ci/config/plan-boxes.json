@@ -3381,8 +3381,8 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 20,
-      "done": 30,
+      "open": 19,
+      "done": 31,
       "open_sigs": [
         "08e91b2d",
         "13c6bcc9",
@@ -3400,7 +3400,6 @@
         "cba9a8e8",
         "d1018810",
         "e9718679",
-        "f327c5a6",
         "f4f289d0",
         "f51a3f0f",
         "f5419894"
@@ -3433,6 +3432,7 @@
         "e3058649",
         "e8e69de6",
         "eb29af03",
+        "f327c5a6",
         "f4b4cc61",
         "f7260500",
         "fec26fa2"
@@ -4388,16 +4388,16 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 2,
-      "done": 10,
+      "open": 1,
+      "done": 11,
       "open_sigs": [
-        "22dea0e2",
-        "2d3eec19"
+        "22dea0e2"
       ],
       "done_sigs": [
         "04d2890a",
         "125a53fc",
         "2b434c31",
+        "2d3eec19",
         "3a5e37ab",
         "54fb3b75",
         "6691219c",
@@ -5757,8 +5757,8 @@
       "owner": "5646b51c",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 21,
-      "done": 3,
+      "open": 18,
+      "done": 6,
       "open_sigs": [
         "058181b5",
         "0bd0049d",
@@ -5772,20 +5772,20 @@
         "4f9979eb",
         "626fb04b",
         "6ae95b2d",
-        "79435883",
         "968c1ed3",
         "a2ab4ac4",
         "c88e072c",
         "cfaf93d7",
-        "d0bbf837",
         "d52abf5b",
-        "db2b3adc",
-        "eb024400"
+        "db2b3adc"
       ],
       "done_sigs": [
+        "79435883",
         "8c6e0c5f",
         "a66be436",
-        "e2fe4ecd"
+        "d0bbf837",
+        "e2fe4ecd",
+        "eb024400"
       ]
     },
     "agent/plans/PLAN-sma-foundation.md": {

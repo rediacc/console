@@ -595,7 +595,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-health-checks-local.md` | approved | 716 | 14 | 67 | 133503 |
 | `agent/plans/PLAN-host-temp-disposal.md` | approved | 142 | 3 | 16 | 39275 |
 | `agent/plans/PLAN-hostinger-to-bench.md` | approved | 116 | 5 | 17 | 25645 |
-| `agent/plans/PLAN-identity-sso.md` | approved | 364 | 20 | 30 | 67050 |
+| `agent/plans/PLAN-identity-sso.md` | approved | 365 | 19 | 31 | 67263 |
 | `agent/plans/PLAN-jobs-backup-real-machine-tests.md` | approved | 55 | 1 | 10 | 12683 |
 | `agent/plans/PLAN-judge-gate-worthiness-and-surface-scope.md` | compacted | 39 | 0 | 0 | 3232 |
 | `agent/plans/PLAN-judge-prompt-trap-conflation.md` | compacted | 54 | 0 | 8 | 3828 |
@@ -637,7 +637,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-product-domain-rename.md` | executing | 231 | 2 | 26 | 48541 |
 | `agent/plans/PLAN-production-key-only.md` | approved | 351 | 2 | 15 | 52554 |
 | `agent/plans/PLAN-promote-mutation-runner.md` | compacted | 39 | 0 | 0 | 2977 |
-| `agent/plans/PLAN-proof-tree.md` | approved | 140 | 2 | 10 | 30850 |
+| `agent/plans/PLAN-proof-tree.md` | approved | 141 | 1 | 11 | 30993 |
 | `agent/plans/PLAN-proxied-licence-tunnel-auth-fix.md` | executing | 122 | 1 | 5 | 26493 |
 | `agent/plans/PLAN-proxy-cd-six-targets.md` | approved | 420 | 1 | 30 | 71332 |
 | `agent/plans/PLAN-push-decoupling.md` | approved | 258 | 3 | 20 | 36489 |
@@ -695,7 +695,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-sma-chat-loop.md` | approved | 134 | 18 | 2 | 32988 |
 | `agent/plans/PLAN-sma-command-knowledge.md` | approved | 147 | 19 | 3 | 36606 |
 | `agent/plans/PLAN-sma-content-translation.md` | approved | 142 | 18 | 2 | 29478 |
-| `agent/plans/PLAN-sma-executor-cost.md` | approved | 158 | 21 | 3 | 36405 |
+| `agent/plans/PLAN-sma-executor-cost.md` | approved | 161 | 18 | 6 | 36842 |
 | `agent/plans/PLAN-sma-foundation.md` | approved | 105 | 12 | 0 | 22963 |
 | `agent/plans/PLAN-sma-gpu-check.md` | approved | 111 | 13 | 0 | 25273 |
 | `agent/plans/PLAN-sma-guardrails.md` | approved | 193 | 20 | 6 | 41766 |
