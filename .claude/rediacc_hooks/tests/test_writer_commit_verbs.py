@@ -427,7 +427,10 @@ def _typed_verb_guard():
             "    if not verb or verb in WRITER_VERBS or verb in PLAIN_VERBS or not os.path.isdir(directory):\n",
             "    if True:\n",
         ),
-        ("        if redefining and not write.refusal", "        if False and not write.refusal"),
+        (
+            "        if judged and not write.refusal",
+            "        if False and not write.refusal",
+        ),
     ]
     for old, new in plants:
         assert src.count(old) == 1, "the plant %r no longer applies" % old
@@ -471,6 +474,40 @@ STILL_REDEFINING = [
     ("function defined in a branch", "if true; then git() { rm -rf x; }; fi; git archive HEAD"),
     ("real function after a quoted one", "echo 'git()'; git() { rm -rf x; }; git archive HEAD"),
 ]
+
+
+# A same-run prefix that changes which binaries git runs or which repository and configuration file it reads redefines the verb as surely as an earlier assignment does: `GIT_EXEC_PATH=/tmp/evil git archive HEAD` was admitted while `export GIT_EXEC_PATH=/tmp/evil && git archive HEAD` was refused. The `GIT_TRACE=1` prefix row of HARMLESS_TEXT is the control.
+SAME_RUN_REDEFINING = [
+    ("same-run GIT_EXEC_PATH prefix", "GIT_EXEC_PATH=/tmp/evil git archive HEAD"),
+    ("same-run PATH prefix", "PATH=/tmp/evil:/usr/bin git archive HEAD"),
+    ("same-run GIT_DIR prefix", "GIT_DIR=/tmp/evil.git git archive HEAD"),
+    ("same-run GIT_CONFIG_GLOBAL prefix", "GIT_CONFIG_GLOBAL=/tmp/evil.cfg git archive HEAD"),
+    ("same-run GIT_CONFIG prefix", "GIT_CONFIG=/tmp/evil.cfg git archive HEAD"),
+    ("GIT_EXEC_PATH behind env", "env GIT_EXEC_PATH=/tmp/evil git archive HEAD"),
+    (
+        "GIT_EXEC_PATH after a GIT_TRACE prefix",
+        "GIT_TRACE=1 GIT_EXEC_PATH=/tmp/evil git archive HEAD",
+    ),
+]
+
+
+@pytest.mark.parametrize(
+    ("row", "command"), SAME_RUN_REDEFINING, ids=[r for r, _ in SAME_RUN_REDEFINING]
+)
+def test_a_same_run_redefining_prefix_fails_a_verb_outside_the_known_ones_closed(
+    world, row, command
+):
+    root, _lease = world
+    refused, err = _verdict(command, root, "general-purpose")
+    assert refused, "%s: admitted" % row
+    assert "can redefine" in err, err
+
+
+def test_a_same_run_prefix_leaves_a_known_plain_verb_admitted(world):
+    """CONTROL: a plain verb under the same prefix is judged as typed, as it is after an earlier assignment."""
+    root, _lease = world
+    refused, err = _verdict("GIT_EXEC_PATH=/tmp/evil git status", root, "general-purpose")
+    assert not refused, err
 
 
 @pytest.mark.parametrize(("row", "command"), HARMLESS_TEXT, ids=[r for r, _ in HARMLESS_TEXT])

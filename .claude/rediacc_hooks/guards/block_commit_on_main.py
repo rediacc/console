@@ -16,7 +16,7 @@ WHAT IS JUDGED. Every `git commit` bash would run in the command (a `sh -c` payl
 
 WRITERS NEVER COMMIT IN THE MAIN CHECKOUT (section 3.2 of the commit-policy plan). The lead commits each writer's output once it has spot-checked it, so every git verb that creates a commit (`WRITER_VERBS`: `commit`, the landing verbs `cherry-pick`, `revert`, `merge`, `am`, `rebase`, `pull` and `commit-tree` with their no-commit forms, and the ref writers `fast-import`, `filter-branch`, `filter-repo` and `replay`, in any `-C`/`cd` spelling and in any submodule of this checkout) from a sub-agent is refused on any branch, unless its repository is a lease tree (`commit_policy.lease_root`), where the writer commits on the detached HEAD and the lead lands it. T0(a) settled how a sub-agent is recognised: PreToolUse fires for a sub-agent's Bash call (probed live 2026-10-04 from a writer: a `timeout 1 sleep 600` was refused by `block_long_sleep`), and the payload carries `agent_id` and `agent_type` only for a sub-agent, never on a main-loop call (measured 2026-08-09, `.claude/hooks/trapguard/dispatch.py`). There is no exemption (operator /ask 2026-10-04 declined one for `pr-babysitter`): a delegated `/pr-babysit bg` loop reports, and the lead commits. Before #60454abe only `commit` was judged, and a landing sub-agent ran `git -C private/renet cherry-pick` in the main checkout unrefused (2026-11-06). A sequencer's `--abort`/`--quit` and the read-only `--show-current-patch` create nothing and stay admitted.
 
-THE VERB IS THE ONE GIT RUNS, NOT THE ONE TYPED (#6bb5e37a). Until then `git -c alias.cp=cherry-pick cp <sha>`, or `git cp` with `alias.cp` in the repository's config, created a commit from a sub-agent unrefused. `resolve` follows the typed verb through the command line's `-c`/`--config-env`/`GIT_CONFIG_*` and the configuration git reads where it runs (`-C` included), alias by alias up to `ALIAS_DEPTH`. Where it cannot read the answer (a `!shell` alias, an unreadable configuration, a chain past the cap, a name that is neither a command nor an alias, a `git config` naming an alias earlier in the same command, or any earlier clause that can redefine it: a file written anywhere but a plain temporary file, such as `printf '[alias]...' >> .git/config`, a shell function named `git`, or an assigned `PATH`, `HOME`, `XDG_CONFIG_HOME` or `GIT_*`) a sub-agent in the main checkout is refused, never admitted unread. Lease and lead behave exactly as before.
+THE VERB IS THE ONE GIT RUNS, NOT THE ONE TYPED (#6bb5e37a). Until then `git -c alias.cp=cherry-pick cp <sha>`, or `git cp` with `alias.cp` in the repository's config, created a commit from a sub-agent unrefused. `resolve` follows the typed verb through the command line's `-c`/`--config-env`/`GIT_CONFIG_*` and the configuration git reads where it runs (`-C` included), alias by alias up to `ALIAS_DEPTH`. Where it cannot read the answer (a `!shell` alias, an unreadable configuration, a chain past the cap, a name that is neither a command nor an alias, a `git config` naming an alias earlier in the same command, or any earlier clause that can redefine it: a file written anywhere but a plain temporary file, such as `printf '[alias]...' >> .git/config`, a shell function named `git`, or an assigned `PATH`, `HOME`, `XDG_CONFIG_HOME` or `GIT_*`, or a same-run prefix of `GIT_EXEC_PATH`, `PATH`, `GIT_DIR` or a `GIT_CONFIG` file variable) a sub-agent in the main checkout is refused, never admitted unread. Lease and lead behave exactly as before.
 
 THE GIT-LEVEL TWIN. `.claude/rediacc_hooks/git/commit-msg` enforces the same rule on every commit in a checkout whose `core.hooksPath` points there, including the operator's own terminal; that layer honours `COMMIT_POLICY_OK=1`, this one never does.
 """
@@ -334,6 +334,10 @@ DEV_SINKS = ("/dev/null", "/dev/stdout", "/dev/stderr", "/dev/tty")
 # The variables whose assignment earlier in the command changes which `git` runs or which configuration it reads.
 REDEFINING_VARS = frozenset(("PATH", "HOME", "XDG_CONFIG_HOME"))
 HARMLESS_GIT_VARS = frozenset(("GIT_CURL_VERBOSE",))
+# The variables whose same-run prefix (`NAME=... git <verb>`, `env NAME=... git <verb>`) changes which binaries git runs, which repository it opens or which configuration file it reads. The inline `GIT_CONFIG_COUNT`/`_KEY_<n>`/`_VALUE_<n>`/`GIT_CONFIG_PARAMETERS` are not here: `_lookup_env` reads those exactly.
+PREFIX_REDEFINING_VARS = frozenset(
+    ("GIT_EXEC_PATH", "PATH", "GIT_DIR", "GIT_CONFIG", "GIT_CONFIG_GLOBAL", "GIT_CONFIG_SYSTEM")
+)
 # The walk's variable-state key under which a shell function named `git` is recorded.
 FN_GIT_KEY = "\x00fn\x00git"
 # `cp` options that write only the named destination: no link made or kept, no tree walked.
@@ -436,6 +440,14 @@ def _redefining_var(run):
     return ""
 
 
+def _redefining_prefix(run):
+    """`NAME=...` for a `PREFIX_REDEFINING_VARS` name `run`'s own command line sets (its `NAME=value` prefix or an `env NAME=value` in front of it), "" for none. `GIT_EXEC_PATH=/tmp/evil git archive HEAD` was admitted while the same assignment one clause earlier was refused."""
+    for name in getattr(run, "env", None) or {}:
+        if name in PREFIX_REDEFINING_VARS:
+            return "%s=..." % name
+    return ""
+
+
 def _file_writer(run, base=""):
     """A label for a non-git `run` that can redefine a later git verb (write a git configuration file, define or source something), "" for one that cannot: an `INERT_COMMANDS` name or `mkdir` whose redirects all land on harmless targets, a `cp` or `tee` that writes only harmless targets, and `eval` or a `sh -c` payload, whose own runs this loop judges in turn."""
     from rediacc_hooks import shellscan
@@ -531,10 +543,11 @@ def writer_runs(cmd, base, created=frozenset()):
             later_defining = ""
         # An alias read at hook time is the configuration BEFORE the command runs, so a `git config` earlier in the same command that names an alias or an include can redefine what the later verb means.
         redefining = defining or _redefining_var(run)
-        if redefining and not write.refusal and write.typed not in WRITER_VERBS | PLAIN_VERBS:
+        where = "earlier in the same command" if redefining else "set on the same run"
+        judged = redefining or _redefining_prefix(run)
+        if judged and not write.refusal and write.typed not in WRITER_VERBS | PLAIN_VERBS:
             write = write._replace(
-                refusal="`%s` earlier in the same command can redefine `%s`"
-                % (redefining, write.typed)
+                refusal="`%s` %s can redefine `%s`" % (judged, where, write.typed)
             )
         if write.typed == "config" and any(
             "alias" in a.lower() or "include" in a.lower() or a in ("-e", "--edit")

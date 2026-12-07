@@ -86,7 +86,7 @@
         "block_cli_bundle": 128,
         "block_commit_meta": 459,
         "block_commit_of_live_writer_file": 248,
-        "block_commit_on_main": 673,
+        "block_commit_on_main": 686,
         "block_compacted_plan_edit": 281,
         "block_deploy_target_without_row": 92,
         "block_deploy_target_without_row_shell": 197,
