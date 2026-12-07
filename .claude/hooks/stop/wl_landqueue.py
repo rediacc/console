@@ -4,6 +4,8 @@ WHY. A `land --batch` that defers a lease (a pick conflict, an open area, a held
 
 The rows are the stop's own lease survey (`wl_worktrees.survey`): its `unlanded` rows already leave out the leases a live writer holds, the parked ones and the armed ones. A row in the `./run.sh worktree leases --json` shape (`unlanded` as `{repo: [sha]}` and a `hold`) is read too, so the same check runs over that listing by hand.
 
+A second note (worklist #b3428729) covers the lease a batch deferred for the checkout's uncommitted work (`land_queue.DIRT_RE`): `dirt_deferred` names it with the dirty paths the deferral recorded and the command that queues it again, and `wl_checks.worktree_check` raises it under `worktree-unlanded`, in the Stop hook's own survey, so only the session that owns the lease reads it. A lease deferred for an open area or a pick conflict is not named.
+
     python3 .claude/hooks/stop/wl_landqueue.py <leases.json|->   # names the dropped leases, exit 1 when any
 """
 
@@ -60,6 +62,43 @@ def check(got, common):
         a.get("id") for a in got.get("armed") or ()
     ]
     return dropped(got.get("unlanded") or (), queued, deferred, held)
+
+
+def dirt_deferred(rows, deferred, dirt_re=None):
+    """`[(lease id, [dirty paths])]` of the `rows` with unlanded commits that a batch deferred for the checkout's uncommitted work (`land_queue.DIRT_RE` on the deferral's reason, whose group is the dirty paths), in row order. A lease deferred for any other reason (an open area, a pick conflict) is not named: those have their own cure."""
+    out = []
+    if not deferred:
+        return out
+    pattern = dirt_re or _land_queue().DIRT_RE
+    for row in rows:
+        entry = deferred.get(row.get("id")) if row.get("id") else None
+        if entry is None or not _has_commits(row):
+            continue
+        hit = pattern.match(str(entry.get("why") or ""))
+        if hit:
+            out.append((str(row["id"]), hit.group(1).split()))
+    return out
+
+
+def check_dirt(got, common):
+    """`dirt_deferred` over a stop's survey `got` (its `unlanded` rows, which leave out the leases a live writer holds, the parked ones and the armed ones: the session's own finished leases)."""
+    _queued, deferred = queue_view(common)
+    return dirt_deferred(got.get("unlanded") or (), deferred)
+
+
+def dirt_lines(found, me):
+    """The note naming each lease deferred for uncommitted work with its dirty paths and the command that queues it again, or "" when none."""
+    if not found:
+        return ""
+    rows = "\n".join(
+        "  %s: %s" % (lease_id, ", ".join(paths) or "(no path named)") for lease_id, paths in found
+    )
+    ids = " ".join(lease_id for lease_id, _paths in found)
+    return (
+        "LAND QUEUE SET ASIDE %d lease(s) for uncommitted work in the checkout; each waits until its owner commits or reverts the paths named, and none lands before then:\n%s\n"
+        "  once the paths are committed or put back to HEAD by their owner, queue again: ./run.sh worktree land --queue %s --me %s"
+        % (len(found), rows, ids, me)
+    )
 
 
 def lines(ids, me):

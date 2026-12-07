@@ -2,11 +2,16 @@
 
 from __future__ import annotations
 
+import subprocess
+import types
+
 import pytest
 
 from rediacc_hooks.tests import wlfix
 
 LQ = wlfix.import_wl("wl_landqueue")
+CK = wlfix.import_wl("wl_checks")
+WT = wlfix.import_wl("wl_worktrees")
 land_queue = LQ._land_queue()
 
 
@@ -130,3 +135,98 @@ def test_check_at_names_a_git_that_cannot_run(monkeypatch, tmp_path, capsys):
     monkeypatch.setattr(LQ.wl_core, "git_run", lambda *_a, **_k: None)
     assert LQ.check_at({"unlanded": [_row("Z-1")]}, tmp_path) == []
     assert "git could not run" in capsys.readouterr().err
+
+
+def _deferred_for(common, lease_id, reason):
+    """A lease the batch deferred with `reason`, through the real queue and drainer."""
+    land_queue.enqueue(common, [lease_id], "me", None, spawn=lambda _c: None)
+
+    def run(_entry, path):
+        with open(path, "a", encoding="utf-8") as out:
+            out.write("deferred: lease %s: %s\n" % (lease_id, reason))
+        return 1
+
+    land_queue.drain(common, run_batch=run, run_then=lambda *_a: 0)
+
+
+DIRT = (
+    "%s (agent/plans/QUEUE.md CLAUDE.md); nothing of it was picked"
+    % land_queue.land_preflight.DIRT_REASON
+)
+AREA = "touches the open area renet (the marker holds it open)"
+
+
+def test_a_lease_deferred_for_uncommitted_work_is_named_with_its_paths_and_the_command(common):
+    """Worklist #b3428729: lease d778be9d-847 sat deferred about 2 hours on a regenerated agent/plans/QUEUE.md and nothing told the lead."""
+    _deferred_for(common, "D-1", DIRT)
+    found = LQ.check_dirt({"unlanded": [_row("D-1")]}, common)
+    assert found == [("D-1", ["agent/plans/QUEUE.md", "CLAUDE.md"])]
+    text = LQ.dirt_lines(found, "deadbeef")
+    assert "D-1: agent/plans/QUEUE.md, CLAUDE.md" in text
+    assert "./run.sh worktree land --queue D-1 --me deadbeef" in text
+
+
+def test_control_a_lease_deferred_for_an_open_area_or_with_no_commits_stays_silent(common):
+    _deferred_for(common, "D-1", AREA)
+    _deferred_for(common, "X-1", DIRT)
+    assert LQ.check_dirt({"unlanded": [_row("D-1")]}, common) == []
+    assert LQ.check_dirt({"unlanded": [_row("X-1", commits=False)]}, common) == []
+    assert LQ.check_dirt({"unlanded": [_row("H-1")]}, common) == []
+    assert LQ.dirt_lines([], "deadbeef") == ""
+
+
+def _drive_stop(monkeypatch, tmp_path, common, rows):
+    """`wl_checks.worktree_check` over `rows` with the real queue under `common`; returns the blocked checks."""
+    repo = tmp_path / "repo"
+    subprocess.run(["git", "init", "-q", str(repo)], check=True)
+    rows = [dict(r, path="/x/%s" % r["id"], dirty=0, classes=[], finished_at=0) for r in rows]
+    got = {"unlanded": rows, "held": [], "cache": {}, "orphans": [], "armed": []}
+    monkeypatch.setattr(CK.C, "project_start", lambda _event: str(repo))
+    monkeypatch.setattr(CK.C, "project_root", lambda _start: str(repo))
+    for name in ("vm_check_running",):
+        monkeypatch.setattr(CK, name, lambda: False)
+    monkeypatch.setattr(CK, "release_local_running", lambda _root: False)
+    monkeypatch.setattr(CK, "drill_running", lambda _root: False)
+    monkeypatch.setattr(CK, "staged_index_paths", lambda _root: [])
+    monkeypatch.setattr(CK, "dirty_overlap", lambda _root, _rows: [])
+    monkeypatch.setattr(CK, "green_receipt_on_unpushed_head", lambda _root: False)
+    monkeypatch.setattr(WT, "survey", lambda *_a, **_k: got)
+    monkeypatch.setattr(WT, "report_lines", lambda _got: "")
+    monkeypatch.setattr(
+        LQ,
+        "_land_queue",
+        lambda: types.SimpleNamespace(
+            common_dir=lambda _r: common,
+            queued_ids=land_queue.queued_ids,
+            deferred_leases=land_queue.deferred_leases,
+            DIRT_RE=land_queue.DIRT_RE,
+        ),
+    )
+    monkeypatch.setattr(CK, "outq_add", lambda *_a, **_k: None)
+    blocked = []
+    CK.worktree_check(
+        {},
+        "abcd1234-session",
+        {},
+        types.SimpleNamespace(items=[]),
+        [],
+        {"cwd": str(repo)},
+        lambda *a, **_k: blocked.append(a),
+        armed={},
+    )
+    return [b for b in blocked if "LAND QUEUE SET ASIDE" in b[2]]
+
+
+def test_the_stop_blocks_on_a_lease_set_aside_for_dirt(monkeypatch, tmp_path, common):
+    _deferred_for(common, "D-1", DIRT)
+    got = _drive_stop(monkeypatch, tmp_path, common, [_row("D-1")])
+    assert len(got) == 1
+    assert got[0][0] == "worktree-unlanded"
+    assert "agent/plans/QUEUE.md" in got[0][2]
+
+
+def test_control_the_stop_stays_silent_on_a_lease_deferred_for_an_open_area(
+    monkeypatch, tmp_path, common
+):
+    _deferred_for(common, "D-1", AREA)
+    assert _drive_stop(monkeypatch, tmp_path, common, [_row("D-1")]) == []

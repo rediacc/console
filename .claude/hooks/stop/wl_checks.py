@@ -3779,6 +3779,25 @@ def worktree_check(
         notes.append(
             "land queue: the dropped-lease check raised %s: %s" % (type(exc).__name__, exc)
         )
+    # A lease the land queue set aside for the checkout's uncommitted work (worklist #b3428729): the batch deferred it with its dirty paths and nothing told the lead. This is the Stop path, so only the master session reads it, and only for its own survey's leases; it blocks under `worktree-unlanded` like any other finished lease left unlanded.
+    try:
+        import wl_landqueue
+
+        dirt = wl_landqueue.check_dirt(
+            got, wl_landqueue._land_queue().common_dir(pathlib.Path(root))
+        )
+        if dirt:
+            vadd(
+                "worktree-unlanded",
+                False,
+                wl_landqueue.dirt_lines(dirt, session_id[:8]),
+                subject=["dirt:" + lease_id for lease_id, _paths in dirt],
+            )
+    except Exception as exc:
+        notes.append(
+            "land queue: the uncommitted-work deferral check raised %s: %s"
+            % (type(exc).__name__, exc)
+        )
     if notes:
         outq_add(worklist, session_id, state_doc, "worktree-orphan", "\n\n".join(notes), 3)
 
