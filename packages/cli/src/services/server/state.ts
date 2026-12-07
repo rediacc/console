@@ -12,6 +12,27 @@ import { getStateDir } from '@rediacc/shared/paths';
 import { getEffectiveConfigName } from '../config/config-name.js';
 import type { LicenceMode, TlsMethod } from './types.js';
 
+/** The ai step's outcome: what is served, on which card, from which catalog, and why `off` when it is. */
+export interface AiRecord {
+  mode: 'auto' | 'custom' | 'off';
+  /** Why the mode is `off`: the operator said so, or what the box lacked. */
+  reason?: 'flag' | 'offline' | 'no-gpu' | 'probe-failed' | 'catalog' | 'too-small';
+  detail?: string;
+  model?: string;
+  quant?: string;
+  slots?: number;
+  /** Context per slot. */
+  ctx?: number;
+  kv?: string;
+  catalogSeq?: number;
+  gpuUuid?: string;
+  gpuName?: string;
+  gpuTotalMiB?: number;
+  gpuFreeMiB?: number;
+  /** True once the load test after `up` has served the choice (PLAN-sma-onprem-ai OP11). */
+  measured: boolean;
+}
+
 export interface ServerRecord {
   domain: string;
   storeDomain: string;
@@ -25,6 +46,7 @@ export interface ServerRecord {
   /** The cert's subscription, when the server runs under one. */
   subscriptionId?: string;
   image?: string;
+  ai?: AiRecord;
   /** The repo was created by this install, so a rerun may use it. */
   repoCreated?: boolean;
   steps: Record<string, string>;

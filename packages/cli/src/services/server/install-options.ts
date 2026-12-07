@@ -5,6 +5,7 @@ import type { LicenceMode, TlsMethod } from './types.js';
 export const INSTALL_STEPS = [
   'preflight',
   'setup',
+  'ai',
   'dns',
   'tls',
   'repo',
@@ -54,6 +55,12 @@ export interface InstallOptions {
   bwsProject?: string;
   /** Replace a differing value in that project instead of refusing. */
   rotate?: boolean;
+  /** `auto` (the default), `off` or `<model>:<quant>`. */
+  ai?: string;
+  /** Slots, context per slot and KV type for a `<model>:<quant>` choice. */
+  aiSlots?: string;
+  aiCtx?: string;
+  aiKv?: string;
   yes?: boolean;
   /** `--output json` (or another machine-readable format): the bundle is never printed. */
   machineReadable?: boolean;
@@ -69,4 +76,5 @@ export interface InstallResult {
   subscriptionId?: string;
   image: string;
   tls: TlsMethod;
+  ai: string;
 }

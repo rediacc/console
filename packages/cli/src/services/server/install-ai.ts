@@ -1,0 +1,213 @@
+/**
+ * The `ai` install step (PLAN-sma-onprem-ai Design A): what the operator asked for (`--ai`, `--ai-slots`,
+ * `--ai-ctx`, `--ai-kv`), the fresh GPU probe over SSH, the choice from the signed catalog through the sizing rule,
+ * and the `AI_*` values the settings step writes. Nothing is asked mid-run: auto becomes `off` with a recorded reason
+ * when the box cannot serve a model, and a custom value that does not fit is refused naming the largest that does.
+ * Only NVIDIA GPUs are sized (the inventory reports no VRAM size for the others); a box with several is sized on its
+ * largest card.
+ */
+
+import { t } from '../../i18n/index.js';
+import { ValidationError } from '../../utils/errors.js';
+import { CatalogError } from './ai/catalog.js';
+import {
+  type CustomRequest,
+  checkCustom,
+  type KvType,
+  sizeAuto,
+  TARGET_CTX,
+  TARGET_SLOTS,
+} from './ai/sizing.js';
+import { RENET_PATH, ServerError } from './box.js';
+import { loadCatalog } from './install-ai-catalog.js';
+import type { InstallOptions } from './install-options.js';
+import type { AiRecord } from './state.js';
+import { AI_KV_TYPES, type ServerDeps } from './types.js';
+
+export type AiRequest = { kind: 'auto' } | { kind: 'off' } | ({ kind: 'custom' } & CustomRequest);
+
+/** `<model>:<quant>`: names the box's secrets.env can hold, so a bad one is refused here and not at the settings step. */
+const NAMED = /^[\w.+-]+:[\w.+-]+$/;
+const WHOLE = /^[1-9]\d*$/;
+
+function wholeNumber(flag: string, raw: string): number {
+  if (!WHOLE.test(raw))
+    throw new ValidationError(t('commands.server.ai.errors.notWhole', { flag, value: raw }));
+  return Number(raw);
+}
+
+/** The tuning flags given, by name. */
+function tuningFlags(opts: InstallOptions): string[] {
+  const given: [string, string | undefined][] = [
+    ['--ai-slots', opts.aiSlots],
+    ['--ai-ctx', opts.aiCtx],
+    ['--ai-kv', opts.aiKv],
+  ];
+  return given.filter(([, value]) => value !== undefined).map(([flag]) => flag);
+}
+
+function parseCustom(given: string, opts: InstallOptions): AiRequest {
+  const colon = given.indexOf(':');
+  if (!NAMED.test(given) || colon <= 0) {
+    throw new ValidationError(t('commands.server.ai.errors.badAi', { value: given }));
+  }
+  const kv = opts.aiKv ?? 'f16';
+  if (!(AI_KV_TYPES as readonly string[]).includes(kv)) {
+    throw new ValidationError(
+      t('commands.server.ai.errors.badKv', { value: kv, allowed: AI_KV_TYPES.join(', ') })
+    );
+  }
+  return {
+    kind: 'custom',
+    model: given.slice(0, colon),
+    quant: given.slice(colon + 1),
+    slots: opts.aiSlots === undefined ? TARGET_SLOTS : wholeNumber('--ai-slots', opts.aiSlots),
+    ctx: opts.aiCtx === undefined ? TARGET_CTX : wholeNumber('--ai-ctx', opts.aiCtx),
+    kv: kv as KvType,
+  };
+}
+
+/** The request the flags state, refused before any machine change when a flag is malformed or stray. */
+export function parseAiRequest(opts: InstallOptions): AiRequest {
+  const given = opts.ai ?? 'auto';
+  if (given !== 'auto' && given !== 'off') return parseCustom(given, opts);
+  const tuning = tuningFlags(opts);
+  if (tuning.length > 0) {
+    throw new ValidationError(
+      t('commands.server.ai.errors.tuningNeedsModel', { flags: tuning.join(', '), ai: given })
+    );
+  }
+  return { kind: given };
+}
+
+interface Gpu {
+  uuid: string;
+  name: string;
+  totalMiB: number;
+  freeMiB: number;
+}
+
+interface GpuRowJson {
+  vendor?: string;
+  uuid?: string;
+  name?: string;
+  memory_total_mib?: number;
+  memory_free_mib?: number;
+}
+
+type Probe = { gpu: Gpu } | { none: 'no-gpu' | 'probe-failed'; detail?: string };
+
+/** A fresh `renet system gpu-list --live` on the machine; the largest NVIDIA card, or why there is none. */
+async function probeGpu(deps: ServerDeps, machine: string): Promise<Probe> {
+  const result = await deps.ssh(
+    machine,
+    `sudo -n ${RENET_PATH} system gpu-list --live --output json`
+  );
+  if (result.code !== 0) {
+    return { none: 'probe-failed', detail: result.stderr.trim().split('\n').at(-1) ?? '' };
+  }
+  let rows: GpuRowJson[];
+  try {
+    const report = JSON.parse(result.stdout) as { inventory?: { gpus?: GpuRowJson[] | null } };
+    rows = report.inventory?.gpus ?? [];
+  } catch {
+    return { none: 'probe-failed', detail: 'not JSON' };
+  }
+  const nvidia = rows
+    .filter((r) => r.vendor === 'nvidia' && (r.memory_total_mib ?? 0) > 0)
+    .sort((a, b) => (b.memory_total_mib ?? 0) - (a.memory_total_mib ?? 0))[0];
+  if (!nvidia) return { none: 'no-gpu' };
+  return {
+    gpu: {
+      uuid: nvidia.uuid ?? '',
+      name: nvidia.name ?? '',
+      totalMiB: nvidia.memory_total_mib ?? 0,
+      freeMiB: nvidia.memory_free_mib ?? 0,
+    },
+  };
+}
+
+const off = (reason: NonNullable<AiRecord['reason']>, detail?: string): AiRecord => ({
+  mode: 'off',
+  reason,
+  ...(detail ? { detail } : {}),
+  measured: false,
+});
+
+/** The verified catalog, or why it could not be read; only a catalog or release-host failure is a reason, anything else is a bug and propagates. */
+async function readCatalog(
+  deps: ServerDeps
+): Promise<{ catalog: Awaited<ReturnType<typeof loadCatalog>> } | { failed: string }> {
+  try {
+    return { catalog: await loadCatalog(deps) };
+  } catch (error) {
+    if (error instanceof ServerError || error instanceof CatalogError) {
+      return { failed: error.message };
+    }
+    throw error;
+  }
+}
+
+/** The choice for this box, or the refusal of a custom value that does not fit. Runs before settings write anything. */
+export async function resolveAi(
+  deps: ServerDeps,
+  machine: string,
+  request: AiRequest,
+  offline: boolean
+): Promise<AiRecord> {
+  if (request.kind === 'off') return off('flag');
+  const custom = request.kind === 'custom';
+  // An absent or unusable GPU or catalog turns auto off with its reason; a model the operator named is refused instead.
+  const unavailable = (reason: NonNullable<AiRecord['reason']>, detail?: string): AiRecord => {
+    if (custom) {
+      throw new ServerError(
+        t('commands.server.ai.errors.customUnavailable', {
+          reason: t(`commands.server.ai.reasons.${reason}`, { detail: detail ?? '' }),
+        })
+      );
+    }
+    return off(reason, detail);
+  };
+  if (offline) return unavailable('offline');
+  const probe = await probeGpu(deps, machine);
+  if ('none' in probe) return unavailable(probe.none, probe.detail);
+  const { gpu } = probe;
+  const read = await readCatalog(deps);
+  if ('failed' in read) return unavailable('catalog', read.failed);
+  const { catalog } = read;
+  const base = {
+    catalogSeq: catalog.seq,
+    gpuUuid: gpu.uuid,
+    gpuName: gpu.name,
+    gpuTotalMiB: gpu.totalMiB,
+    gpuFreeMiB: gpu.freeMiB,
+    measured: false,
+  };
+  if (request.kind === 'custom') {
+    const checked = checkCustom(catalog.models, gpu.freeMiB, gpu.totalMiB, request);
+    if (!checked.ok) {
+      throw new ValidationError(
+        t('commands.server.ai.errors.doesNotFit', { reason: checked.reason })
+      );
+    }
+    const { kind: _kind, ...asked } = request;
+    return { mode: 'custom', ...asked, ...base };
+  }
+  const sized = sizeAuto(catalog.models, gpu.freeMiB, gpu.totalMiB);
+  if (!sized.ok) return off('too-small', sized.reason);
+  const { model, quant, slots, ctx, kv } = sized.choice;
+  return { mode: 'auto', model, quant, slots, ctx, kv, ...base };
+}
+
+/** The non-secret box values for the record; `off` carries the mode alone, so the template starts no AI service. */
+export function aiEnv(record: AiRecord | undefined): Record<string, string> {
+  if (!record || record.mode === 'off') return { AI_MODE: 'off' };
+  return {
+    AI_MODE: record.mode,
+    AI_MODEL: record.model ?? '',
+    AI_QUANT: record.quant ?? '',
+    AI_SLOTS: String(record.slots ?? ''),
+    AI_CTX: String(record.ctx ?? ''),
+    AI_KV: record.kv ?? '',
+  };
+}

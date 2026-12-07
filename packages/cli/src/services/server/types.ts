@@ -14,6 +14,9 @@ export type TlsMethod = 'letsencrypt' | 'cloudflare' | 'byo';
  */
 export type LicenceMode = 'auto' | 'free';
 
+/** The KV cache types `--ai-kv` admits (the sizing rule's KV element sizes). */
+export const AI_KV_TYPES = ['f16', 'q8_0'] as const;
+
 export const TLS_METHODS: readonly TlsMethod[] = ['letsencrypt', 'cloudflare', 'byo'] as const;
 export const LICENCE_MODES: readonly LicenceMode[] = ['auto', 'free'] as const;
 

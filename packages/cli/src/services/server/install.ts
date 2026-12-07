@@ -1,7 +1,7 @@
 /**
  * `rdc server install`: the self-hosted account server (Elite) as a repo on one machine.
  *
- * THE STEPS, each recorded when done so a rerun skips it: machine, preflight, setup, dns, tls,
+ * THE STEPS, each recorded when done so a rerun skips it: machine, preflight, setup, ai, dns, tls,
  * repo, template, keys, bws, licence, settings, image, up, wait, owner. Every value is asked for first
  * (on a terminal), so the run is unattended once it starts.
  *
@@ -10,6 +10,11 @@
  *              `rdc machine provision`, which this never calls.
  *   preflight  sudo -n, architecture, ports 80/443, disk, clock skew.
  *   setup      `rdc machine setup` when renet is missing.
+ *   ai         the on-box AI: `--ai auto|off|<model>:<quant>` (with `--ai-slots`, `--ai-ctx`, `--ai-kv` for a named
+ *              model). A fresh GPU probe and the signed catalog give the choice through the sizing rule; auto
+ *              becomes `off` with its reason recorded when there is no NVIDIA GPU, no catalog or no fit, and a
+ *              named model that does not fit is refused before the box is changed further. Recorded in
+ *              `ServerRecord.ai`.
  *   dns        print the A/AAAA records and wait until both names resolve to the machine. A
  *              customer zone is never written; a name in a Rediacc-owned zone is, when
  *              CLOUDFLARE_API_TOKEN is set and the name does not resolve yet.
@@ -31,7 +36,7 @@
  * account holds COMMUNITY or higher); `--licence free` is refused the same way. A rerun of an
  * unfinished install recorded on the free tier redoes its licence step; a finished one is pointed
  * at `rdc server cert apply <domain>`.
- *   settings   the domains, the image ref, ROOT_EMAIL and ON_PREMISE_MODE into secrets.env.
+ *   settings   the domains, the image ref, ROOT_EMAIL, ON_PREMISE_MODE and the `AI_*` values into secrets.env.
  *   image      pull inside the repo's daemon, or ship `--image-file` into images/.
  *   up         `repo up`.
  *   wait       `/health` answers 200 over a certificate covering the domain, then the inbox's
@@ -93,6 +98,7 @@ import {
 } from './common.js';
 import { dnsRecords, printDnsRecords, waitForDns, writeOwnedRecords } from './dns.js';
 import { createOwner, waitHealthy } from './http.js';
+import { type AiRequest, aiEnv, parseAiRequest, resolveAi } from './install-ai.js';
 import {
   INSTALL_STEPS,
   type InstallOptions,
@@ -144,6 +150,8 @@ export class ServerInstall {
   private renetMissing: boolean | undefined;
   /** The verified `--bundle` of an offline install. */
   private manifest?: BundleManifest;
+  /** What `--ai` and its tuning flags ask for, validated before any machine change. */
+  private aiRequest: AiRequest = { kind: 'auto' };
 
   constructor(
     private readonly opts: InstallOptions,
@@ -189,6 +197,7 @@ export class ServerInstall {
       ...(this.record.subscriptionId ? { subscriptionId: this.record.subscriptionId } : {}),
       image: this.plan.image,
       tls: this.plan.tls,
+      ai: this.record.ai?.mode ?? 'off',
     };
   }
 
@@ -254,6 +263,7 @@ export class ServerInstall {
   private async resolvePlan(): Promise<Plan> {
     this.assertRegisteredAccount();
     assertOfflineOptions(this.opts);
+    this.aiRequest = parseAiRequest(this.opts);
     if (this.opts.offline && this.opts.bundle && this.opts.signer) {
       this.manifest = await verifyBundle(this.deps, this.opts.bundle, this.opts.signer);
     }
@@ -409,6 +419,30 @@ export class ServerInstall {
         await rdcMust(this.deps, ['machine', 'setup', this.plan.machine, ...offline]);
       }
     },
+    ai: async () => {
+      this.record.ai = await resolveAi(
+        this.deps,
+        this.plan.machine,
+        this.aiRequest,
+        this.opts.offline === true
+      );
+      const ai = this.record.ai;
+      outputService.info(
+        ai.mode === 'off'
+          ? t('commands.server.ai.off', {
+              reason: t(`commands.server.ai.reasons.${ai.reason ?? 'flag'}`, {
+                detail: ai.detail ?? '',
+              }),
+            })
+          : t('commands.server.ai.chosen', {
+              model: ai.model,
+              quant: ai.quant,
+              slots: ai.slots,
+              ctx: ai.ctx,
+              kv: ai.kv,
+            })
+      );
+    },
     dns: async () => {
       const addresses = machineAddresses(this.plan.machineConfig);
       const records = dnsRecords([this.plan.domain, this.plan.storeDomain], addresses);
@@ -516,6 +550,7 @@ export class ServerInstall {
         ELITE_IMAGE: this.plan.image,
         TAG: imageTag(this.plan.image),
         ...(this.opts.offline ? { ELITE_OFFLINE: '1' } : {}),
+        ...aiEnv(this.record.ai),
         ROOT_EMAIL: this.plan.owner,
         // Every installed box is an on-premise server: terms gate off, on-prem licence route.
         ON_PREMISE_MODE: 'true',

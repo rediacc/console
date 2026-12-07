@@ -2884,7 +2884,7 @@
       "optionRepo": "Repository the server runs in (default: elite)",
       "install": {
         "summary": "Install the account server on a machine",
-        "description": "Install the self-hosted account server on an existing machine: check the machine, set up renet when it is missing, wait for DNS, configure TLS, create the repository, generate its keys on the machine, license it, start it and create the owner account. Every value has a flag; on a terminal a missing value is asked for. A rerun skips the steps that are already done.",
+        "description": "Install the self-hosted account server on an existing machine: check the machine, set up renet when it is missing, size the on-box AI to its GPU, wait for DNS, configure TLS, create the repository, generate its keys on the machine, license it, start it and create the owner account. Every value has a flag; on a terminal a missing value is asked for. A rerun skips the steps that are already done.",
         "machineArgument": "Configured machine to install on (or register one with --ip and --user)",
         "optionIp": "Address of an existing server or LAN device to register first",
         "optionUser": "SSH user on that machine",
@@ -2908,10 +2908,14 @@
         "termsHint": "If the Terms of Service were not accepted, rerun with --accept-terms (or set RDC_ACCEPT_TERMS=1)",
         "optionLocalImage": "Save the --image from the local Docker and ship it instead of pulling",
         "optionNoDnsWait": "Print the DNS records without waiting for them to resolve",
+        "optionAi": "On-box AI: auto (the default: the largest model that fits the GPU, off with the reason printed when the machine cannot serve one), off, or <model>:<quant> from the catalog",
+        "optionAiSlots": "With --ai <model>:<quant>, how many chats can run at once (default: 2)",
+        "optionAiCtx": "With --ai <model>:<quant>, the context in tokens for each chat (default: 65536)",
+        "optionAiKv": "With --ai <model>:<quant>, the KV cache type: f16 (default) or q8_0",
         "optionBwsProject": "Also copy the generated keys to this Bitwarden Secrets Manager project; without it no key leaves the machine",
         "optionRotate": "With --bws-project, replace a stored value that differs instead of refusing",
         "optionYes": "Ask nothing: take the defaults and refuse a missing value",
-        "help": "Steps, in order (each one is recorded, so a rerun skips what is done):\n  preflight  sudo -n, architecture, ports 80 and 443, disk space and clock skew\n  setup      rdc machine setup, when renet is missing\n  dns        print the A and AAAA records, then wait until both domains resolve to the machine\n  tls        Let's Encrypt, Cloudflare DNS-01, or an existing certificate\n  repo       create the repository and apply the elite template\n  keys       generate every key on the machine, into the repository's secrets.env\n  licence    --cert, else a certificate from the logged-in registered account\n  image      pull the image on the machine, or ship --image-file\n  up         start the server and wait for https://<domain>/health\n  owner      create the owner account\n\nAn install needs a registered account: log in with rdc auth login (Community or higher) before running it, or pass --cert. The anonymous free license cannot run an on-premise server, so an install without either is refused before the machine is touched.\nCreating the repository needs the Terms of Service accepted: pass the root option --accept-terms (or set RDC_ACCEPT_TERMS=1) on an unattended run.\nA machine that is not registered yet is added with --ip and --user. A cloud VM is created first with rdc machine provision.\nThe DNS records are printed and never written to a customer zone.\nOn a terminal the install ends with a one-time recovery bundle. Store it somewhere safe: it is never logged and never part of --output json, and rdc server backup prints it again later.",
+        "help": "Steps, in order (each one is recorded, so a rerun skips what is done):\n  preflight  sudo -n, architecture, ports 80 and 443, disk space and clock skew\n  setup      rdc machine setup, when renet is missing\n  ai         size the on-box AI to the machine's NVIDIA GPU (--ai auto|off|<model>:<quant>); off, with the reason printed, when there is no GPU\n  dns        print the A and AAAA records, then wait until both domains resolve to the machine\n  tls        Let's Encrypt, Cloudflare DNS-01, or an existing certificate\n  repo       create the repository and apply the elite template\n  keys       generate every key on the machine, into the repository's secrets.env\n  licence    --cert, else a certificate from the logged-in registered account\n  image      pull the image on the machine, or ship --image-file\n  up         start the server and wait for https://<domain>/health\n  owner      create the owner account\n\nAn install needs a registered account: log in with rdc auth login (Community or higher) before running it, or pass --cert. The anonymous free license cannot run an on-premise server, so an install without either is refused before the machine is touched.\nCreating the repository needs the Terms of Service accepted: pass the root option --accept-terms (or set RDC_ACCEPT_TERMS=1) on an unattended run.\nA machine that is not registered yet is added with --ip and --user. A cloud VM is created first with rdc machine provision.\nThe DNS records are printed and never written to a customer zone.\nOn a terminal the install ends with a one-time recovery bundle. Store it somewhere safe: it is never logged and never part of --output json, and rdc server backup prints it again later.",
         "step": "Step: {{step}}",
         "skipped": "Step {{step}}: done earlier, skipped",
         "done": "The account server is running at https://{{domain}}",
@@ -3082,6 +3086,26 @@
         "byoFailed": "Installing the certificate for {{host}} failed: {{detail}}",
         "byoInstalled": "Certificate installed for {{host}}",
         "cloudflareNeedsToken": "--tls cloudflare needs --cf-token"
+      },
+      "ai": {
+        "off": "On-box AI: off ({{reason}})",
+        "chosen": "On-box AI: {{model}} {{quant}}, {{slots}} chat(s) at once, {{ctx}} tokens of context each, {{kv}} cache",
+        "reasons": {
+          "flag": "--ai off",
+          "offline": "an air-gapped install carries no AI catalog",
+          "no-gpu": "no NVIDIA GPU found on the machine",
+          "probe-failed": "the GPU probe failed: {{detail}}",
+          "catalog": "the AI catalog could not be read: {{detail}}",
+          "too-small": "{{detail}}"
+        },
+        "errors": {
+          "notWhole": "{{flag}} must be a whole number of at least 1 (got \"{{value}}\")",
+          "badAi": "--ai must be auto, off or <model>:<quant> (got \"{{value}}\")",
+          "badKv": "--ai-kv must be one of {{allowed}} (got \"{{value}}\")",
+          "tuningNeedsModel": "{{flags}} only apply to --ai <model>:<quant>, not to --ai {{ai}}",
+          "customUnavailable": "--ai names a model, but it cannot be served here: {{reason}}",
+          "doesNotFit": "--ai does not fit this GPU: {{reason}}"
+        }
       },
       "prompts": {
         "machine": "Machine to install on",

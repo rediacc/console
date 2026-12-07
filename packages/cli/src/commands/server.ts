@@ -16,6 +16,7 @@ import { liveServerDeps } from '../services/server/deps.js';
 import { ServerInstall } from '../services/server/install.js';
 import type { InstallOptions } from '../services/server/install-options.js';
 import {
+  AI_KV_TYPES,
   BUNDLE_ARCHES,
   type BundleArch,
   DEFAULT_BUNDLE_ARCH,
@@ -79,6 +80,14 @@ function registerInstall(server: Command): void {
     .option('--offline', t('commands.server.install.optionOffline'))
     .option('--bundle <dir>', t('commands.server.install.optionBundle'))
     .option('--signer <fingerprint>', t('commands.server.install.optionSigner'))
+    .option('--ai <choice>', t('commands.server.install.optionAi'))
+    .option('--ai-slots <n>', t('commands.server.install.optionAiSlots'))
+    .option('--ai-ctx <tokens>', t('commands.server.install.optionAiCtx'))
+    .addOption(
+      new Option('--ai-kv <type>', t('commands.server.install.optionAiKv')).choices([
+        ...AI_KV_TYPES,
+      ])
+    )
     .option('--bws-project <id>', t('commands.server.install.optionBwsProject'))
     .option('--rotate', t('commands.server.install.optionRotate'))
     .option('-y, --yes', t('commands.server.install.optionYes'))
