@@ -117,7 +117,13 @@ export const RoiContactSales: React.FC<{ label: string; visible?: boolean }> = (
 }) =>
   visible ? (
     <p className="sp-roi-contact-sales">
-      <a href={EXTERNAL_LINKS.SCHEDULE_CONSULTATION} target="_blank" rel="noopener noreferrer">
+      <a
+        href={EXTERNAL_LINKS.SCHEDULE_CONSULTATION}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-track="cta_click"
+        data-track-label="roi-contact-sales"
+      >
         {label}
       </a>
     </p>

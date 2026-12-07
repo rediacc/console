@@ -24,6 +24,7 @@ export type SecurityLevel = (typeof SECURITY_LEVELS)[number];
 
 /** A computed or stamped posture: a preset, or `custom` once any floor of the applied one is unmet. */
 export type PostureLabel = SecurityLevel | 'custom';
+const CUSTOM_LABEL: PostureLabel = 'custom';
 
 /** SOC 2 Trust Services Criteria the registry may cite (closed; checked against legal-soc2.md by X3). */
 export const SOC2_CONTROLS = [
@@ -553,7 +554,7 @@ export function computePosture(values: SecurityValues, appliedLevel: PostureLabe
   }
   const entries = presetEntries(values);
   const meets = highestMet(entries, values);
-  if (appliedLevel === null) return { label: meets ?? 'custom', meets };
+  if (appliedLevel === null) return { label: meets ?? CUSTOM_LABEL, meets };
   if (appliedLevel === 'custom') return { label: 'custom', meets };
   return { label: meetsLevel(entries, values, appliedLevel) ? appliedLevel : 'custom', meets };
 }

@@ -32,7 +32,7 @@ export type FreeBudgetRefusal = { refused: 'bad-key' | 'bad-org' | 'bad-seconds'
 const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS days (day TEXT PRIMARY KEY, granted INTEGER NOT NULL, used INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS slices (org_id TEXT NOT NULL, day TEXT NOT NULL, open INTEGER NOT NULL, PRIMARY KEY (org_id, day))',
-];
+] as const;
 
 function utcDay(nowMs: number): string {
   return new Date(nowMs).toISOString().slice(0, 10);

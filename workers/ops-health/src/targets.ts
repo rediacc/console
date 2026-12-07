@@ -35,7 +35,7 @@ export interface TargetsLoad {
 export const RESERVED_IDS = ['targets', 'mailer'] as const;
 
 /** The id namespace of the build-time regions.json endpoints. */
-const RESERVED_PREFIXES = ['health:', 'account-api-', 'bench-account-api-'];
+const RESERVED_PREFIXES = ['health:', 'account-api-', 'bench-account-api-'] as const;
 
 const ID_RE = /^[a-z0-9][a-z0-9._:-]{0,63}$/;
 const HOST_RE = /^[A-Za-z0-9.-]{1,253}$/;

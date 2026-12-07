@@ -57,7 +57,8 @@ describe('parseScenarioTranscript', () => {
   });
 
   it.each(Object.keys(envelope))('refuses a missing envelope field %s', (field) => {
-    const { [field]: _dropped, ...rest } = envelope as Record<string, unknown>;
+    const rest: Record<string, unknown> = { ...envelope };
+    delete rest[field];
     expect(() => parseScenarioTranscript(transcript([userMessage], rest))).toThrow(/envelope/);
   });
 

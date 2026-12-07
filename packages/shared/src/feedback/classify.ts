@@ -89,7 +89,9 @@ const CLASSES = new Map<string, ErrorClass>([
 /** Every code with a class, for the registry-coverage test. */
 export const CLASSIFIED_CODES: readonly string[] = [...CLASSES.keys()];
 
+const UNCLASSIFIED: ErrorClass = 'unknown';
+
 /** Class of one error code: `bug`, `not-bug`, or `unknown` for a code outside the catalog. */
 export function classifyError(code: string): ErrorClass {
-  return CLASSES.get(code) ?? 'unknown';
+  return CLASSES.get(code) ?? UNCLASSIFIED;
 }
