@@ -1,4 +1,5 @@
 import { t } from '../i18n/index.js';
+import { type DedicatedContext, detectDedicated } from '../services/guard/shell/dedicated.js';
 import { ValidationError } from './errors.js';
 import { isGrandEnvWildcard } from './grand-env.js';
 import { isOpsVmMachine } from './ops-vm.js';
@@ -83,6 +84,24 @@ export async function assertAgentMachineAccess(machineName: string): Promise<voi
     throw new ValidationError(t(errorKey, { machine: machineName, platform: process.platform }));
   }
   throw new ValidationError(t('errors.agent.machineGuard', { machine: machineName }));
+}
+
+/**
+ * Refuse an agent's free-form shell command that only wraps a read with a
+ * dedicated rdc command (PLAN-sma-guardrails GR17, R18), naming the command
+ * `detectDedicated` returns. `context` is where the command runs: `repo` for a
+ * repository or machine shell (`term connect -c`), `container` inside a
+ * container (`repo exec`), where file readers read the container's own files.
+ * A human run, a clear command and an opaque one pass: the detector never
+ * refuses on a guess.
+ */
+export function assertNotDedicatedWrapper(command: string, context: DedicatedContext): void {
+  if (!isAgentEnvironment()) return;
+  const verdict = detectDedicated(command, { context });
+  if (verdict.kind !== 'refused') return;
+  throw new ValidationError(
+    t('errors.agent.dedicatedWrapper', { program: verdict.program, dedicated: verdict.dedicated })
+  );
 }
 
 /** Reset cached state (for testing only). */

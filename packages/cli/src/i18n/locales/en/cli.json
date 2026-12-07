@@ -3992,7 +3992,8 @@
       "confirmTitle": "Confirm",
       "confirmDeclined": "The user did not confirm, so nothing ran.",
       "confirmStale": "This confirmation no longer matches the call. Call the tool again to be asked again.",
-      "confirmByArgument": "To go ahead, ask the user, then call {{tool}} again with the same arguments and confirm set to \"{{value}}\"."
+      "confirmByArgument": "To go ahead, ask the user, then call {{tool}} again with the same arguments and confirm set to \"{{value}}\".",
+      "dedicatedWrapper": "Agents cannot run \"{{program}}\" this way: the command only wraps a read that has a dedicated rdc command.\n\nRun this instead:\n  {{dedicated}}"
     },
     "approval": {
       "needsTap": "This command needs an approval tap ({{reasons}}).",

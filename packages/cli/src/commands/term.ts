@@ -18,6 +18,7 @@ import { deployRepoKeyIfNeeded } from '../services/repo/repo-key-deployment.js';
 import { assertRepoMountedOnMachine } from '../services/repo/repo-mount-check.js';
 import {
   assertAgentMachineAccess,
+  assertNotDedicatedWrapper,
   isAgentEnvironment,
   isLegitimateWildcardOverride,
 } from '../utils/agent-guard.js';
@@ -280,6 +281,8 @@ async function enforceTermPolicy(
   if (options.command) {
     enforceDirectRenetGuard(options.command);
     enforceFileWriteGuard(options.command);
+    // The -c command runs in a shell on the machine (a repo shell, or the machine shell of a place target), not in a container, so it is judged in the repo context.
+    assertNotDedicatedWrapper(options.command, 'repo');
   }
 
   if (target.kind === 'repo') {
