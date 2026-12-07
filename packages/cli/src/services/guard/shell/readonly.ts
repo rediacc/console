@@ -14,9 +14,11 @@
  * is read-write too. An option value that GNU tools read as an action is
  * pinned to its read-only spellings (grep -d recurse is grep -r). A glob is
  * accepted only without a slash, so it cannot reach into another directory,
- * and only when its expansion cannot begin with `-` (a literal first character,
- * or a leading `./`), so a file name in the working directory cannot become an
- * option such as grep -r or tree -o.
+ * and only when no word of its expansion can begin with `-`: its first
+ * character is a literal other than `-`, or it starts with `./`. So a file
+ * name in the working directory cannot become an option such as grep -r or
+ * tree -o, and a brace word such as `-{x,r}` cannot split into fresh options,
+ * whether it stands as a positional, an option's value or an attached value.
  *
  * Read-write is never a refusal here: R17 protects it (recovery point, then
  * run), and the caller decides what that means.
@@ -725,6 +727,12 @@ function judgeArgumentWords(program: string, spec: ProgramSpec, args: WordToken[
   return null;
 }
 
+/**
+ * Runs on every argument word before the option grammar, so an option's value slot
+ * (`-e WORD`, `-eWORD`, `--regexp=WORD`, pinned or not) gets the same expansion check
+ * as a positional: a glob or brace word may expand into several words, and every word
+ * after the first is parsed afresh.
+ */
 function argumentReason(program: string, spec: ProgramSpec, arg: WordToken): string | null {
   if (ENVIRON_FILE.test(arg.value)) return `argument ${arg.raw} names an environment file`;
   if (PROC_SEGMENT.test(arg.value)) return `argument ${arg.raw} reads under /proc`;
@@ -732,11 +740,21 @@ function argumentReason(program: string, spec: ProgramSpec, arg: WordToken): str
   if (!spec.globSafe) {
     return `argument ${arg.raw} is an unquoted glob, and ${program} has options a glob could expand into`;
   }
+  return globReason(program, arg);
+}
+
+/** A glob or brace word for a globSafe program: it must stay in the working directory and form no option. */
+function globReason(program: string, arg: WordToken): string | null {
   // A leading `./` pins the expansion to the working directory and keeps it from starting with `-`.
   const rest = arg.value.startsWith('./') ? arg.value.slice(2) : arg.value;
   if (rest.includes('/')) return `glob ${arg.raw} reaches into another directory`;
   // echo prints its arguments whatever they are; every other program parses a leading `-` as an option.
-  if (rest === arg.value && program !== 'echo' && OPTION_FORMING_START.has(arg.value[0])) {
+  if (rest !== arg.value || program === 'echo') return null;
+  if (arg.value.startsWith('-')) {
+    // Every word `-{x,r}` or `-*` expands to starts with `-`, and only the first can be consumed as a value.
+    return `glob ${arg.raw} starts with -, so each word it expands to is an option`;
+  }
+  if (OPTION_FORMING_START.has(arg.value[0])) {
     return `glob ${arg.raw} may expand into an option (a file name starting with -); spell it ./${arg.raw}`;
   }
   return null;

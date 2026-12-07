@@ -423,3 +423,11 @@
 {"label": "rw", "cmd": "tree *"}
 {"label": "rw", "cmd": "file *"}
 {"label": "rw", "cmd": "grep PATH [-]r"}
+{"label": "rw", "cmd": "grep -e -{x,r} /"}
+{"label": "rw", "cmd": "grep -e -* /"}
+{"label": "rw", "cmd": "grep -f -{a,r} /"}
+{"label": "rw", "cmd": "grep x -- -*"}
+{"label": "rw", "cmd": "grep --include=*.ts x ."}
+{"label": "rw", "cmd": "head -n -{1,r} f"}
+{"label": "ro", "cmd": "grep -e x{,y} file"}
+{"label": "ro", "cmd": "echo -*"}

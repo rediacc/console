@@ -230,6 +230,20 @@ describe('recursive content walks and globs that form options are read-write', (
     ['grep PATH [-]r', /may expand into an option/],
     ['cat {-r,x}', /may expand into an option/],
     ['printf *', /may expand into an option/],
+    // Review cebc5ddc.1/.2: a glob or brace word that starts with `-` expands to several words, and
+    // every word after the first is a fresh option, so a value slot is no shelter.
+    ['grep -e -{x,r} /', /starts with -/],
+    ['grep -e -* /', /starts with -/],
+    ['grep --regexp -{x,r} /', /starts with -/],
+    ['grep -f -{x,r} /', /starts with -/],
+    ['grep -e{x,-r} /', /starts with -/],
+    ['grep --regexp={x,-r} /', /starts with -/],
+    ['grep -d -{skip,r} /', /starts with -/],
+    ['head -n -{1,r} f', /starts with -/],
+    ['grep x -- -*', /starts with -/],
+    ['grep --include=*.ts x .', /starts with -/],
+    ['grep -e {x,-r} /', /may expand into an option/],
+    ['grep -e * /', /may expand into an option/],
   ] as const)('%j is never read-only (%s)', (cmd, reason) => {
     const verdict = judgeReadOnly(cmd);
     expect(verdict.readOnly, `judged read-only: ${cmd}`).toBe(false);
@@ -249,6 +263,10 @@ describe('recursive content walks and globs that form options are read-write', (
     'ls ./*.log',
     'du -sh ./*',
     'echo *',
+    'echo -*',
+    // A literal non-dash prefix keeps every expanded word from starting with `-`.
+    'grep -e x{,y} file',
+    'grep -e x* file',
     // Name walkers print names and metadata, never file content, so they stay read-only.
     'ls -R /etc',
     'du -a /var',
