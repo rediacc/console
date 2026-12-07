@@ -1270,10 +1270,12 @@ def _names_finding(message, finding_id):
     )
 
 
-def review_fixes(root, finding_ids):
+def review_fixes(root, finding_ids, items=(), failures=None):
     """{finding id: {"lease", "repo", "sha", "owner", "path"}} for each of `finding_ids` (per-commit review finding ids) that a commit of an UNLANDED lease names, in a `Fixes-Review: <id>` trailer or anywhere in its message. The first lease in id order wins, and within it the oldest commit.
 
-    Every lease with a readable record is read, a peer's too: the fix is on its way either way, and the lease's own session is held to landing it (`worktree-unlanded`). A tree at the live tip costs no git call; a tree with commits costs one `git log`, and the landed reading (`unlanded_commits`) runs only for a lease whose message names a wanted finding. A lease git cannot read holds no fix, so its finding keeps blocking."""
+    Every lease with a readable record is read, a peer's too: the fix is on its way either way, and the lease's own session is held to landing it (`worktree-unlanded`). A tree at the live tip costs no git call; a tree with commits costs one `git log`, and the landed reading (`unlanded_commits`) runs only for a lease whose message names a wanted finding. A lease git cannot read holds no fix, so its finding keeps blocking.
+
+    A finding no commit message names is still on its way when one of `items` (worklist records the caller already narrowed to its own session) is in flight (state `>`) with a `land:<lease id>` worker and names the finding as a whole token (`_names_finding`) in its text, last note or lease note, and that lease's record reads and it still holds an unlanded commit: a fix committed before its finding id was known is never amended, so the item waiting for its landing is what ties the two. The answer is the same row with `sha` the lease's oldest unlanded commit (the first repo in name order holding one). A lease with no record, a broken one or nothing unlanded does not count; one whose live tip or landed reading cannot be read does not count either, and its reason is appended to `failures` (a list, when the caller passes one) so the caller records it."""
     wanted = [fid for fid in dict.fromkeys(finding_ids or ()) if fid]
     if not wanted:
         return {}
@@ -1323,7 +1325,71 @@ def review_fixes(root, finding_ids):
                         "owner": str(record.get("owner") or "")[:8],
                         "path": str(record.get("path") or ""),
                     }
+    for fid in wanted:
+        if fid in out:
+            continue
+        for lease_id in _land_items_naming(items, fid):
+            found = _oldest_unlanded(world, lease_id, landing_branch, failures)
+            if found:
+                record = world["records"][lease_id]
+                out[fid] = {
+                    "lease": lease_id,
+                    "repo": found[0],
+                    "sha": found[1],
+                    "owner": str(record.get("owner") or "")[:8],
+                    "path": str(record.get("path") or ""),
+                }
+                break
     return out
+
+
+def _land_items_naming(items, finding_id):
+    """The lease ids, in id order, of the in-flight (`>`) records of `items` whose worker is `land:<lease id>` and whose text, last note or lease note names `finding_id` (`_names_finding`)."""
+    leases = set()
+    for rec in items or ():
+        worker = str(rec.get("worker") or "")
+        if rec.get("state") != ">" or not wl_leasehelp.is_land_worker(worker):
+            continue
+        text = " ".join(str(rec.get(k) or "") for k in ("text", "lastnote", "lease_note"))
+        if _names_finding(text, finding_id):
+            leases.add(worker[len(wl_leasehelp.LAND_WORKER_PREFIX) :])
+    return sorted(leases)
+
+
+def _oldest_unlanded(world, lease_id, landing_branch, failures):
+    """(repo, sha) of lease `lease_id`'s oldest unlanded commit, the first repo in name order holding one, or None when it holds none, has no readable record, or cannot be read; an unreadable tip or landed reading appends its reason to `failures` (when a list)."""
+    record = world["records"].get(lease_id)
+    repos = world["leases"].get(lease_id)
+    if not record or record.get("broken") or not repos:
+        return None
+
+    def fail(why):
+        if failures is not None:
+            failures.append("lease %s: %s" % (lease_id, why))
+
+    tips = world["tips"]
+    if landing_branch and str(record.get("cut_from") or "") == landing_branch:
+        tips, why = landing_tips(repos, landing_branch)
+        if why:
+            fail(why)
+            return None
+    pins = world["pins"].get(lease_id) or {}
+    base = record.get("base") or {}
+    for repo in sorted(repos):
+        row = repos[repo]
+        tip = tips.get(repo, "")
+        if not tip:
+            fail("no live tip for repo %s" % repo)
+            return None
+        left = unlanded_commits(
+            row["path"], row["head"], pins.get(repo, ""), tip, base.get(repo, "")
+        )
+        if left is None:
+            fail("git could not read the unlanded commits of repo %s" % repo)
+            return None
+        if left:
+            return repo, left[0]
+    return None
 
 
 def finished_at(root, lease_id, record=None):
