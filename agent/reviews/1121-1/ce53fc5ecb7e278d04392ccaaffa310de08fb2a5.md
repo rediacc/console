@@ -22,4 +22,4 @@ Body-Sig: cd2b1360bf4fef97
 Anchor: in-diff
 Claim: The new test asserts only that the substring "vm_red_split" appears in run_target.__doc__, so it still passes if that docstring names the function while stating the wrong run/skip rule; it does not check the red-vm behaviour it is titled for.
 Class: missing-control-test
-Resolution: open
+Resolution: fixed 6d04caa13f9ecf29b6e391e50238496dc01809c4 | d778be9d 2026-12-07T21:32:25Z
