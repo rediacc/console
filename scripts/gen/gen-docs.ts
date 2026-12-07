@@ -1465,12 +1465,13 @@ function selftest(): number {
       { provider: 'json-inventory', names: '.ci/config/scenario-replay-not-shown.json' },
     ],
   ]);
-  const isKnownNamer = (h: { path: string; why: string; providers: string[] }): boolean =>
+  type NamerHit = { path: string; why: string; providers: string[] };
+  const isKnownNamer = (h: NamerHit): boolean =>
     h.why === 'input' &&
     h.providers.length === 1 &&
     WWW_KNOWN_NAMERS.get(h.path)?.provider === h.providers[0];
-  // The ONE filter the control and its plants both drive, so a plant fails if the filter stops using `isKnownNamer`.
-  const splitWwwHits = (hits: typeof wwwHits): { nonTargets: typeof wwwHits; exempt: typeof wwwHits } => ({
+  // The ONE filter the control and its plants both drive, so a plant fails if the filter stops using `isKnownNamer`. Generic over the fields it reads, so a plant needs no cast to the full hit type.
+  const splitWwwHits = <H extends NamerHit>(hits: H[]): { nonTargets: H[]; exempt: H[] } => ({
     nonTargets: hits.filter((h) => h.why !== 'target' && !isKnownNamer(h)),
     exempt: hits.filter(isKnownNamer),
   });
@@ -1480,16 +1481,33 @@ function selftest(): number {
     wwwNonTargets.length === 0,
     wwwNonTargets.slice(0, 6)
   );
-  // Liveness and truth of the BLOCKER reason: each exemption must still be a real hit AND its file must still name the json path it is exempt for. A stale or untrue entry fails here instead of silently widening the allowlist.
-  const wwwStale = [...WWW_KNOWN_NAMERS].filter(
-    ([k, v]) =>
-      !wwwExempt.some((h) => h.path === k) ||
-      !fs.readFileSync(path.join(ROOT, k), 'utf-8').includes(v.names)
-  );
+  // Liveness and truth of the BLOCKER reason: each exemption must still be a real hit AND its file must still write the json path it is exempt for (the namer's own test is a text match over the whole file, so the check is the same text match). A stale or untrue entry fails here instead of silently widening the allowlist. The predicate takes the exempt hits and the file reader, so a plant drives it.
+  const staleNamers = (exempt: NamerHit[], read: (rel: string) => string): string[] =>
+    [...WWW_KNOWN_NAMERS]
+      .filter(([k, v]) => !exempt.some((h) => h.path === k) || !read(k).includes(v.names))
+      .map(([k]) => k);
+  const readReal = (rel: string): string => fs.readFileSync(path.join(ROOT, rel), 'utf-8');
+  const wwwStale = staleNamers(wwwExempt, readReal);
   ck(
     `control: every WWW_KNOWN_NAMERS entry is still a live hit and still names its json path (${WWW_KNOWN_NAMERS.size} entr(ies))`,
     wwwStale.length === 0,
-    wwwStale.map(([k]) => k)
+    wwwStale
+  );
+  // Planted: an entry whose file no longer names its json path, and an entry that is no longer a hit, are each reported; the real, live state reports none.
+  const liveHits: NamerHit[] = [...WWW_KNOWN_NAMERS].map(([k, v]) => ({
+    path: k,
+    why: 'input',
+    providers: [v.provider],
+  }));
+  const [firstKnown] = [...WWW_KNOWN_NAMERS.keys()];
+  ck(
+    'planted: the liveness predicate reports an entry whose file lost its json path, and one that stopped being a hit',
+    staleNamers(liveHits, (rel) => [...WWW_KNOWN_NAMERS].map(([, v]) => v.names).join('\n') + rel).length === 0 &&
+      staleNamers(liveHits, () => 'no json path here').length === WWW_KNOWN_NAMERS.size &&
+      staleNamers(
+        liveHits.filter((h) => h.path !== firstKnown),
+        (rel) => [...WWW_KNOWN_NAMERS].map(([, v]) => v.names).join('\n') + rel
+      ).join() === firstKnown
   );
   // Planted, through the real filter: the same exemption fields, but a path outside the list, a second provider, and a non-input reason each stay in `nonTargets`, while the exact listed row leaves it.
   const plantHit = (path_: string, why: string, providers: string[]): (typeof wwwHits)[number] =>
