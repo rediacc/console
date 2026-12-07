@@ -22,4 +22,4 @@ Body-Sig: c721977e0f030a54
 Anchor: in-diff
 Claim: The note_for docstring lists the conditions that return "" (no due round or refill, effort off, recent note) but omits the new sub-agent and lease-tree silence added at line 84, so the documented contract is incomplete.
 Class: doc-contradicts-code
-Resolution: open
+Resolution: fixed 3231f559e6d2e0fdba8858450540daeb4737001a | d778be9d 2026-12-07T22:42:52Z
