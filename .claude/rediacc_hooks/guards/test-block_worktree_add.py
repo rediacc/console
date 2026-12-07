@@ -467,6 +467,16 @@ GIT_SHAPES = {
         ),
     ),
     "sentence_verb.ts": ("npx tsx", "console.log(`the worktree we add here`);\n"),
+    # 88d20a00.1: WORKTREE_WORD refuses a `_` beside the word, so an identifier holding it is not the verb's subcommand; without that boundary this script (a git call, an identifier, a `Set.add`) is read as a git invocation.
+    "worktree_identifier.py": (
+        "python3",
+        (
+            "import subprocess\n"
+            'subprocess.run(["git", "status"])\n'
+            "my_worktree_helper = 1\n"
+            "seen = set()\nseen.add(my_worktree_helper)\n"
+        ),
+    ),
 }
 GIT_SHAPES_REFUSED = {
     "generic_alias.ts": (
@@ -477,6 +487,10 @@ GIT_SHAPES_REFUSED = {
             'const verb = pick(["add"])[0];\n'
             'execFileSync("git", ["-c", "alias.wt=worktree", "wt", verb, "/p"]);\n'
         ),
+    ),
+    "bare_worktree_add.py": (
+        "python3",
+        'import subprocess\nsubprocess.run(["git", "worktree", "add", "/p"])\n',
     ),
     "env_alias.sh": (
         "bash",
