@@ -397,6 +397,63 @@ ck(
     r,
 )
 
+print("== 6. A GREP FED BY A PIPE, AND grep -v (2026-12-07 misfires) ==")
+# Live 2026-12-07: `... | grep -qE '^ 480 '` read "unevaluated: grep needs exactly one pattern and one file" and `grep -vq pending <file>` read "grep option 'v' is outside the evaluable set", each a POLL WAITING row every stop on a healthy waiter.
+status = work / "status.txt"
+status.write_text("pending\npending\n", encoding="utf-8")
+r = P.condition("until grep -vq pending %s; do %s 60; done" % (status, NAP))
+ck("grep -vq <pat> <file> is evaluable", r and r["argv"] is not None, r)
+ck("grep -vq on a file of only that line reads no match", r and P.evaluate(r) == "no match now", r)
+status.write_text("pending\ndone\n", encoding="utf-8")
+ck("control: grep -vq matches once another line is there", r and P.evaluate(r) == "matches now", r)
+counted = work / "counted.txt"
+counted.write_text("".join("row %d\n" % i for i in range(480)), encoding="utf-8")
+r = P.condition("until wc -l %s | grep -qE '^480 '; do %s 60; done" % (counted, NAP))
+ck("a grep fed by wc -l of one literal file is evaluable", r and r.get("feed"), r)
+ck("the pipeline names both halves", r and "wc -l" in r["text"] and "grep -qE" in r["text"], r)
+ck("the fed grep matches the count", r and P.evaluate(r) == "matches now", r)
+r = P.condition("until wc -l %s | grep -qE '^481 '; do %s 60; done" % (counted, NAP))
+ck(
+    "control: the fed grep on another count reads no match",
+    r and P.evaluate(r) == "no match now",
+    r,
+)
+r = P.condition("until cat %s | grep -q READY; do %s 60; done" % (work / "absent.txt", NAP))
+ck(
+    "a fed grep on an absent file reads not-yet, not unevaluated",
+    r and P.evaluate(r) == "no match now (the file does not exist yet)",
+    r,
+)
+PIPED = "until ls %s | wc -l | grep -qE '^ 480 '; do %s 600; done" % (work, NAP)
+r = P.condition(PIPED)
+ck("a grep fed by a command the evaluator does not run is healthy-silent", r and r.get("silent"), r)
+ck("control: it is still not evaluated", r and r["argv"] is None, r)
+r = P.condition("until gh run view 5 --json status | grep -q completed; do %s 30; done" % NAP)
+ck("gh run view piped into grep -q is healthy-silent too", r and r.get("silent"), r)
+ck(
+    "control: an unevaluable head that is no fed grep is not healthy-silent",
+    not (P.condition("while ! curl -sf http://x/health; do %s 5; done" % NAP) or {}).get("silent"),
+)
+ck(
+    "control: a grep with no file and no pipe is not healthy-silent",
+    not (P.condition("until grep -q x; do %s 5; done" % NAP) or {}).get("silent"),
+)
+quiet = stop_with(PIPED, 33)
+ck(
+    "a healthy-silent poll loop past the threshold keeps VERIFIED ALIVE, not POLL WAITING",
+    "VERIFIED ALIVE" in quiet and "POLL WAITING" not in quiet,
+    quiet,
+)
+ck("its row still names the condition", "[waits on: wc -l | grep -qE" in quiet, quiet)
+# Only `pending` lines, so the loop is still polling when the stop reads it (a match would end it).
+status.write_text("pending\n", encoding="utf-8")
+vq = stop_with("until grep -vq pending %s; do %s 600; done" % (status, NAP), 33)
+ck(
+    "the real case still fires: a grep -vq loop past the threshold reads POLL WAITING, evaluated",
+    "POLL WAITING 33m ON:" in vq and "(no match now)" in vq,
+    vq,
+)
+
 print()
 if Tally.count < 45:
     print("VACUOUS: only %d checks ran; this suite has 45+" % Tally.count)

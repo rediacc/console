@@ -3,6 +3,8 @@
 THE DEFECT (operator finding, 2026-12-05). Three background shells started by writers ran `for i in $(seq 1 60); do l=$(git -C <tree> log --grep 'Lease: d778be9d-500' --oneline | head -1); if [ -n "$l" ]; then ...; exit 0; fi; sleep 60; done` and waited 33-41 minutes on a trailer no landed commit carried. The pure-wait check-in labelled each one "silent but its OS process is VERIFIED ALIVE (a loop that prints only at the end is healthy)", and the lead confirmed them as fine. An alive process proves the loop is still looping, never that its wait can end.
 
 So for a shell whose command is a poll loop (`for`/`while`/`until` with a `sleep`), this module names the condition the loop waits on, and past POLL_WAIT_MIN of silence the check-in row says POLL WAITING with that condition instead of "healthy". Where the condition is a read-only `git [-C <dir>] log --grep <pat>` or `grep -q <pat> <file>`, it is evaluated ONCE: the argv is rebuilt here from an allowlist (never the loop's own text, never a shell), the pattern is one argument, and the run is bounded by EVAL_TIMEOUT_S. Anything outside the allowlist is reported `unevaluated: <why>`, never as healthy.
+
+A GREP FED BY A PIPE (2026-12-07). `grep -q <pat>` with no file reads the previous command of its pipeline. When that command is an allowlisted read-only reader of one literal file (`cat`, `head`, `tail`, `wc`; `_feed`), both are rebuilt here and run as one bounded pipeline. When it is any other command (`gh run view 5 | grep -q completed`, `... | wc -l | grep -qE '^ 480 '`), the evaluator does not run it, and the condition is HEALTHY-SILENT (`silent`): the row names it under the old VERIFIED ALIVE wording and the check-in is not fired for it. A pipeline whose producer is not a probe asks nothing the evaluator can answer, so reporting it POLL WAITING "unevaluated" accused a healthy loop every stop. `-v` (`grep -vq pending <file>`) is in the evaluable set: it inverts the match and reads nothing new.
 """
 
 from __future__ import annotations
@@ -16,6 +18,8 @@ import subprocess
 POLL_WAIT_MIN = int(os.environ.get("WORKLIST_POLL_WAIT_MIN", "20"))
 EVAL_TIMEOUT_S = 2.0
 CLIP = 120
+# The `why` of a grep reading its pipeline's previous command when that command is no `_feed` reader: a healthy-silent condition, never POLL WAITING (module docstring).
+SILENT_WHY = "its input is the output of a command the evaluator does not run"
 
 _LOOP = re.compile(r"(?:^|[;&|(\s])(for|while|until)\s")
 _DO = re.compile(r"(?:^|[;\s])do(?:\s|$)")
@@ -41,28 +45,36 @@ def is_poll_loop(command: str) -> bool:
 
 def _segments(command: str) -> list[list[str]]:
     """Simple commands of `command` as word lists, split on shell punctuation; [] when it does not tokenize."""
+    return [words for _piped, words in _piped_segments(command)]
+
+
+def _piped_segments(command: str) -> list[tuple[bool, list[str]]]:
+    """`_segments` with, per segment, whether a bare `|` precedes it: its stdin is the previous segment's output."""
     lex = shlex.shlex(command, posix=True, punctuation_chars=True)
     lex.whitespace_split = True
     try:
         tokens = list(lex)
     except ValueError:
         return []
-    out, cur = [], []
+    out, cur, piped, sep = [], [], False, ""
     for tok in tokens:
         if tok and all(ch in "();<>|&" for ch in tok):
             if cur:
-                out.append(cur)
-            cur = []
+                out.append((piped, cur))
+            cur, sep = [], tok
             continue
         if not cur and tok in _KEYWORDS:
             continue
         if not cur and tok.endswith("=$"):
             # `l=$` before a `$(` substitution: kept as its own segment so the assignment reads as non-literal.
-            out.append([tok])
+            out.append((False, [tok]))
+            sep = ""
             continue
+        if not cur:
+            piped, sep = sep == "|", ""
         cur.append(tok)
     if cur:
-        out.append(cur)
+        out.append((piped, cur))
     return out
 
 
@@ -218,8 +230,38 @@ def _git_log_grep(words: list[str], scope: _Scope):
     return argv, None
 
 
-def _grep_q(words: list[str], scope: _Scope):
-    """(argv, None) for an allowlisted `grep -q <pat> <file>`, (None, why) for another quiet grep, None when not one."""
+_FEED_PROGS = {"cat": set(), "head": {"-n"}, "tail": {"-n"}, "wc": set()}
+_FEED_FLAG = re.compile(r"^-(?:[lcwm]+|n\d+|\d+)$")
+
+
+def _feed(words: list[str], scope: _Scope) -> list[str] | None:
+    """The argv of an allowlisted read-only reader of ONE literal file (`cat`, `head`/`tail` with `-n N` or `-N`, `wc -l|-c|-w|-m`), rebuilt from its words; None for any other command, a reader of stdin included."""
+    if not words or words[0] not in _FEED_PROGS:
+        return None
+    prog, opts, files, j = words[0], [], [], 1
+    while j < len(words):
+        w = words[j]
+        if w in _FEED_PROGS[prog] and j + 1 < len(words) and words[j + 1].isdigit():
+            opts += [w, words[j + 1]]
+            j += 2
+            continue
+        if w.startswith("-") and len(w) > 1:
+            if not _FEED_FLAG.match(w) or (prog == "wc") != bool(re.match(r"^-[lcwm]+$", w)):
+                return None
+            opts.append(w)
+        else:
+            files.append(w)
+        j += 1
+    if len(files) != 1:
+        return None
+    path, why = scope.path(files[0])
+    if why:
+        return None
+    return [prog, *opts, "--", path]
+
+
+def _grep_q(words: list[str], scope: _Scope, feed: list[str] | None = None, piped: bool = False):
+    """(argv, None) for an allowlisted `grep -q <pat> <file>`, (None, why) for another quiet grep, None when not one. `piped`: the grep reads its pipeline's previous segment, whose argv is `feed` when `_feed` allowlists it; with no file the argv then reads stdin, and a pipe from any other command answers (None, SILENT_WHY)."""
     if not words or words[0] != "grep":
         return None
     flags, pats, rest, j = set(), [], [], 1
@@ -243,9 +285,16 @@ def _grep_q(words: list[str], scope: _Scope):
         return None
     if not pats and rest:
         pats, rest = [rest[0]], rest[1:]
-    unknown = sorted(f for f in flags if f not in set("qsFEiwx") | {"--quiet"})
+    unknown = sorted(f for f in flags if f not in set("qsFEiwxv") | {"--quiet"})
     if unknown:
         return None, "grep option %r is outside the evaluable set" % unknown[0]
+    if piped and len(pats) == 1 and not rest:
+        if feed is None:
+            return None, SILENT_WHY
+        if _EXPANSION.search(pats[0]):
+            return None, "the grep pattern carries a shell expansion"
+        opts = "-q" + "".join(sorted(f for f in flags if len(f) == 1 and f != "q"))
+        return ["grep", opts, "-e", pats[0]], None
     if len(pats) != 1 or len(rest) != 1:
         return None, "grep needs exactly one pattern and one file to be evaluable"
     pat = pats[0]
@@ -267,14 +316,25 @@ def condition(command: str, cwd: str | None = None) -> dict | None:
         return None
     command = strip_redirections(command)
     scope = _Scope(cwd)
-    for words in _segments(command):
+    prev: list[str] = []
+    for piped, words in _piped_segments(command):
         scope.read(words)
-        for probe in (_git_log_grep, _grep_q):
-            got = probe(words, scope)
-            if got is None:
-                continue
+        got = _git_log_grep(words, scope)
+        feed = _feed(prev, scope) if piped else None
+        if got is None:
+            got = _grep_q(words, scope, feed, piped)
+        if got is not None:
             argv, why = got
-            return {"text": _clip(shlex.join(words)), "argv": argv, "why": why}
+            text = shlex.join(words)
+            if piped and prev:
+                text = "%s | %s" % (shlex.join(prev), text)
+            out = {"text": _clip(text), "argv": argv, "why": why}
+            if argv and piped and feed:
+                out["feed"] = feed
+            if why == SILENT_WHY:
+                out["silent"] = True
+            return out
+        prev = words
     head = _HEAD.search(command)
     if head:
         return {
@@ -296,6 +356,48 @@ def condition(command: str, cwd: str | None = None) -> dict | None:
     }
 
 
+def _run_fed(feed: list[str], argv: list[str], timeout: float, env: dict) -> str:
+    """Run `feed | argv` (no shell, both bounded by `timeout`) and read grep's exit code."""
+    try:
+        producer = subprocess.Popen(
+            feed,
+            shell=False,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            stdin=subprocess.DEVNULL,
+            env=env,
+        )
+    except OSError as exc:
+        return "unevaluated: %s: %s" % (type(exc).__name__, exc)
+    try:
+        done = subprocess.run(
+            argv,
+            shell=False,
+            stdin=producer.stdout,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            env=env,
+            check=False,
+        )
+    except subprocess.TimeoutExpired:
+        return "unevaluated: the probe ran past %gs" % timeout
+    except OSError as exc:
+        return "unevaluated: %s: %s" % (type(exc).__name__, exc)
+    finally:
+        if producer.stdout is not None:
+            producer.stdout.close()
+        producer.kill()
+        producer.wait()
+    if done.returncode == 0:
+        return "matches now"
+    if done.returncode == 1:
+        if not os.path.exists(feed[-1]):
+            return "no match now (the file does not exist yet)"
+        return "no match now"
+    return "unevaluated: grep rc=%d %s" % (done.returncode, _clip(done.stderr or ""))
+
+
 def evaluate(cond: dict, timeout: float = EVAL_TIMEOUT_S) -> str:
     """`matches now`, `no match now`, or `unevaluated: <why>` for one `condition()` result."""
     argv = cond.get("argv")
@@ -304,6 +406,8 @@ def evaluate(cond: dict, timeout: float = EVAL_TIMEOUT_S) -> str:
     env = dict(
         os.environ, GIT_PAGER="cat", PAGER="cat", GIT_OPTIONAL_LOCKS="0", GIT_TERMINAL_PROMPT="0"
     )
+    if cond.get("feed"):
+        return _run_fed(cond["feed"], argv, timeout, env)
     try:
         done = subprocess.run(
             argv,
@@ -333,15 +437,17 @@ def evaluate(cond: dict, timeout: float = EVAL_TIMEOUT_S) -> str:
     return "unevaluated: grep rc=%d %s" % (done.returncode, _clip(done.stderr or ""))
 
 
-def overdue(task: dict, age_min) -> bool:
-    """A running shell poll loop whose output has been silent for POLL_WAIT_MIN or longer."""
-    return (
+def overdue(task: dict, age_min, cwd: str | None = None) -> bool:
+    """A running shell poll loop whose output has been silent for POLL_WAIT_MIN or longer, unless its condition is healthy-silent (a grep fed by a command the evaluator does not run)."""
+    if not (
         isinstance(task, dict)
         and task.get("type") == "shell"
         and age_min is not None
         and age_min >= POLL_WAIT_MIN
         and is_poll_loop(task.get("command") or "")
-    )
+    ):
+        return False
+    return not (condition(task.get("command") or "", cwd) or {}).get("silent")
 
 
 def any_overdue(live_bg, facts) -> bool:
@@ -354,7 +460,7 @@ def any_overdue(live_bg, facts) -> bool:
 
 def row_suffix(task: dict, age_min, cwd: str | None = None) -> str | None:
     """The check-in row text for a poll loop past POLL_WAIT_MIN, or None (the caller keeps its own wording)."""
-    if not overdue(task, age_min):
+    if not overdue(task, age_min, cwd):
         return None
     cond = condition(task.get("command") or "", cwd) or {}
     return (
