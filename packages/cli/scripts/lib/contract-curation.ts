@@ -123,10 +123,9 @@ export const DETACH_EXCLUSIONS: Record<string, string> = {
 const POSITIONAL_KIND_BY_NAME: Record<string, PositionalKind> = {
   ref: 'repo-ref',
   'repo-ref': 'repo-ref',
-  // Repo-ref aliases: some repo verbs name their positional by role for clarity (`repo fork <parent-ref>`, `repo promote <fork-ref>`, `repo checkout <commit-or-branch-ref>`, `repo merge --from <source-ref>`). They all name a repo, so they bind the console's repo picker exactly like `<ref>`.
+  // Repo-ref aliases: some repo verbs name their positional by role for clarity (`repo fork <parent-ref>`, `repo promote <fork-ref>`, `repo merge --from <source-ref>`). They all name a repo, so they bind the console's repo picker exactly like `<ref>`.
   'parent-ref': 'repo-ref',
   'fork-ref': 'repo-ref',
-  'commit-or-branch-ref': 'repo-ref',
   'source-ref': 'repo-ref',
   machine: 'machine',
   datastore: 'datastore-ref',
@@ -160,6 +159,8 @@ export function classifyPositional(pathKey: string, domain: string, name: string
   if (domain === 'job' && (name === 'id' || name === 'job-id')) return 'job-id';
   // `provider remove <name>` names an EXISTING configured provider, so the console can bind its provider picker to it. Path-aware on purpose: `provider add <name>` and `machine provision <name>` name NEW resources, so there is nothing to pick and they stay plain.
   if (pathKey === 'provider remove' && name === 'name') return 'provider';
+  // `repo admin orphan delete <ref>` names an orphan image as `<guid>@<machine>`, which no config repository carries, so it is not a repo-ref: the AI tool path's config check would refuse every orphan as an unknown repository.
+  if (pathKey === 'repo admin orphan delete' && name === 'ref') return 'plain';
   // A machine verb's `<name>` positional names an EXISTING configured machine (`machine status`, `health`, `deprovision`, `prune`, `remove`, `setup`, `scan-keys`), so the console can bind its machine picker to it and its container discovery / context / policy layers can resolve the machine from the ref. Same path-aware carve-out as `provider remove` above: the commands
   // below name a machine (or provider) that does NOT exist yet, so there is nothing to pick and they stay plain: `machine add` registers a brand-new machine under this name, `machine provision` provisions a brand-new cloud machine under this name, `provider add` names a new cloud PROVIDER, not a machine.
   if (domain === 'machine' && name === 'name' && !MACHINE_NAME_CREATORS.has(pathKey)) {

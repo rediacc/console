@@ -1054,7 +1054,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
       destructive: true,
       idempotent: false,
       timeout: 'write' as const,
-      repoArg: 'commit-or-branch-ref',
+      repoArg: 'from',
       requiredArgs: ['commit-or-branch-ref', 'tag'],
       descriptionOverride:
         'Reflink-clone an immutable commit (or branch tip) into a fresh writable working fork and point HEAD at it.',

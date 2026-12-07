@@ -1,5 +1,5 @@
 {
-  "version": "dc1d023591e0d65e",
+  "version": "ca2879c03feb8b97",
   "languages": [
     "ar",
     "de",
@@ -11957,7 +11957,7 @@
       "positionals": [
         {
           "name": "ref",
-          "kind": "repo-ref",
+          "kind": "plain",
           "required": true,
           "variadic": false,
           "descriptionKey": "commands.repo.admin.orphan.delete.refArg",
@@ -11974,7 +11974,7 @@
       "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
-      "repoPositional": "ref"
+      "repoPositional": null
     },
     {
       "path": [
@@ -12882,7 +12882,7 @@
       "positionals": [
         {
           "name": "commit-or-branch-ref",
-          "kind": "repo-ref",
+          "kind": "plain",
           "required": true,
           "variadic": false,
           "descriptionKey": "options.repoRef",
@@ -12894,15 +12894,15 @@
       "idempotent": false,
       "timeout": "write",
       "timeoutMs": 300000,
-      "repoArg": "commit-or-branch-ref",
+      "repoArg": "from",
       "grandGuard": true,
       "interactive": false,
       "proxyCapable": true,
       "detachable": true,
       "machineOption": null,
-      "repoOption": null,
+      "repoOption": "from",
       "machinePositional": null,
-      "repoPositional": "commit-or-branch-ref"
+      "repoPositional": null
     },
     {
       "path": [

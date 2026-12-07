@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = 'dc1d023591e0d65e';
+export const CLI_CONTRACT_VERSION = 'ca2879c03feb8b97';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "dc1d023591e0d65e",
+  "version": "ca2879c03feb8b97",
   "languages": [
     "ar",
     "de",
@@ -11965,7 +11965,7 @@ export const CLI_CONTRACT: CliContract = {
       "positionals": [
         {
           "name": "ref",
-          "kind": "repo-ref",
+          "kind": "plain",
           "required": true,
           "variadic": false,
           "descriptionKey": "commands.repo.admin.orphan.delete.refArg",
@@ -11982,7 +11982,7 @@ export const CLI_CONTRACT: CliContract = {
       "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
-      "repoPositional": "ref"
+      "repoPositional": null
     },
     {
       "path": [
@@ -12890,7 +12890,7 @@ export const CLI_CONTRACT: CliContract = {
       "positionals": [
         {
           "name": "commit-or-branch-ref",
-          "kind": "repo-ref",
+          "kind": "plain",
           "required": true,
           "variadic": false,
           "descriptionKey": "options.repoRef",
@@ -12902,15 +12902,15 @@ export const CLI_CONTRACT: CliContract = {
       "idempotent": false,
       "timeout": "write",
       "timeoutMs": 300000,
-      "repoArg": "commit-or-branch-ref",
+      "repoArg": "from",
       "grandGuard": true,
       "interactive": false,
       "proxyCapable": true,
       "detachable": true,
       "machineOption": null,
-      "repoOption": null,
+      "repoOption": "from",
       "machinePositional": null,
-      "repoPositional": "commit-or-branch-ref"
+      "repoPositional": null
     },
     {
       "path": [
