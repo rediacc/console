@@ -5080,8 +5080,7 @@ def _sed_writes(script):
 
 def _awk_writes(program):
     """The strings an awk program may write to or run, or None for a program that writes nothing: one whose text outside its string literals neither redirects (`>`), pipes (`|`) nor calls `system`. For one that does, every string literal, whole (a `print > "file"` target) and split into words (a `print | "cmd"` or `system("cmd")` command line). It does not tell a comparison from a redirect, which only widens the reading."""
-    bare = _AWK_LITERAL.sub('""', program).replace("||", "")
-    if not (">" in bare or "|" in bare or "system" in bare):
+    if not (_awk_may_redirect(program) or "system" in _AWK_LITERAL.sub('""', program)):
         return None
     out: list[str] = []
     for m in _AWK_LITERAL.finditer(program):
@@ -5206,17 +5205,93 @@ def _whole_word_operands(spec, argv):
     return operands
 
 
-def _awk_may_redirect(word):
-    """Whether an awk program word can write somewhere its text does not name. THE RULE, NOT A PARSE (reviews 660ec7a0.1, f125e7ea.1, f125e7ea.2): a pattern that follows a print statement to its `>` was dodged twice in one round, by a `;` inside a string literal and by a target that starts with a literal. So nothing is followed: a word that holds a print or printf AND a `>` or `|` anywhere, or a `system(` call, or a `getline` beside a `|`, may redirect.
+_AWK_KEYWORDS = frozenset(
+    ("print", "printf", "if", "else", "while", "do", "return", "in", "for", "case")
+)
+_AWK_REGEX_AFTER = frozenset("(,;{}!~&|=<>?:+-*%^")
 
-    IT IS LEXICAL, AND IT OVER-READS ON PURPOSE (review fd4eda1a.3). The word is never parsed, so the letters `print` beside a `>` or `|` answer True wherever they sit: a comparison inside a printing program (`$3 > 5 {print}`), and a program that prints nothing at all but spells the word inside a regex or a string (`/print|x/`, `$1 == "print" || $2 > 3`). Each is read as a program that may redirect, which is the direction that fails closed: telling those apart
-    means following awk's grammar, the parse that was dodged. What answers False is a word with no `print`, `system(` or piped `getline` in it (`$3 > 5`, `/a|b/{p=1} p`), and a printing word with neither `>` nor `|` (`{print $1}`).
+
+def _awk_mask(word):
+    """`word` with every string literal and regex literal blanked to spaces (length kept), or None when one never closes. A `/` opens a regex where an operand is expected (after an operator, a bracket, a keyword, or at the start) and is a division after a name, a number or a `)`; a `[...]` bracket group inside a regex may hold an unescaped `/`."""
+    out, i, n, prev = [], 0, len(word), ""
+    while i < n:
+        ch = word[i]
+        if ch == '"':
+            j = i + 1
+            while j < n and word[j] != '"':
+                j += 2 if word[j] == "\\" else 1
+            if j >= n or word[j] != '"':
+                return None
+            out.append('""')
+            i, prev = j + 1, '"'
+            continue
+        if ch == "/":
+            tail = re.search(r"[A-Za-z_]+$", "".join(out).rstrip())
+            expects_operand = (
+                prev == ""
+                or prev in _AWK_REGEX_AFTER
+                or (tail is not None and tail.group(0) in _AWK_KEYWORDS)
+            )
+            if expects_operand:
+                j, bracket = i + 1, False
+                while j < n and (bracket or word[j] != "/"):
+                    if word[j] == "\\":
+                        j += 1
+                    elif word[j] == "[":
+                        bracket = True
+                    elif word[j] == "]":
+                        bracket = False
+                    j += 1
+                if j >= n:
+                    return None
+                out.append("//")
+                i, prev = j + 1, "/"
+                continue
+        out.append(ch)
+        if not ch.isspace():
+            prev = ch
+        i += 1
+    return "".join(out)
+
+
+def _awk_print_redirects(masked):
+    """Whether a `>`, `>>` or `|` follows a `print` or `printf` keyword at bracket depth 0 before its statement ends (`;`, `{`, `}` or a newline at depth 0): the only place awk reads them as an output redirect. Inside brackets (`print (a > b)`) and outside any print statement (`NR > 5`, `if (x > 5) ...`) they are comparisons; `||` is a logical or."""
+    for m in re.finditer(r"\bprintf?\b", masked):
+        depth, i = 0, m.end()
+        while i < len(masked):
+            ch = masked[i]
+            if ch in "([":
+                depth += 1
+            elif ch in ")]":
+                depth = max(depth - 1, 0)
+            elif depth == 0:
+                if ch in ";{}\n":
+                    break
+                if ch == ">":
+                    return True
+                if ch == "|" and masked[i : i + 2] != "||":
+                    return True
+                if ch == "|":
+                    i += 1
+            i += 1
+    return False
+
+
+def _awk_may_redirect(word):
+    """Whether an awk program word can write somewhere its text does not name. THE RULE, NOT A PARSE (reviews 660ec7a0.1, f125e7ea.1, f125e7ea.2): nothing is followed to its target, so a `system(` call, a `getline` beside a `|`, and a `>` or `|` that follows a print statement at bracket depth 0 all answer True, whatever the target is.
+
+    A COMPARISON IS NOT A REDIRECT (worklist #825d9a8d). The first version answered True for any word holding `print` and a `>` or `|` anywhere, so `awk 'NR>5 {print NR}' manifest.ts` was refused as a hand write of the file it only read. The `>` now counts only after a print keyword, outside brackets, before its statement ends, read over the word with string and regex literals blanked (`_awk_mask`). It still over-reads where the text is not parsed (`print $1 > $2 ? a : b`), and a word whose literal never closes falls back to the old rule, any `print` beside a `>` or `|`, which is the direction that fails closed.
     """
     if re.search(r"\bsystem\s*\(", word):
         return True
     if "|" in word and re.search(r"\bgetline\b", word):
         return True
-    return re.search(r"\bprintf?\b", word) is not None and (">" in word or "|" in word)
+    if re.search(r"\bprintf?\b", word) is None:
+        return False
+    masked = _awk_mask(word)
+    if masked is None:
+        return ">" in word or "|" in word
+    return _awk_print_redirects(masked)
 
 
 def _awk_landings(argv, valued):

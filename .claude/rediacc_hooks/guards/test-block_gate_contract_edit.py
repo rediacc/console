@@ -238,6 +238,74 @@ SHELL = [
     ("perl -pi on the manifest", shell("perl -pi -e 's/a/b/' scripts/ci-runner/manifest.ts"), True),
     ("a cp onto the lock", shell("cp /tmp/x.json scripts/ci-runner/gates.lock.json"), True),
     ("python code writing the manifest", shell(PY_WRITE), True),
+    # #825d9a8d: a `>` in a comparison beside a print is not a redirect, so a read-only awk over the manifest passes while every write form stays refused.
+    (
+        "awk comparing NR beside a print reads the manifest",
+        shell(
+            "awk 'NR<3679 && /gen-manifest: region/ {if (NR>3) print NR}' scripts/ci-runner/manifest.ts"
+        ),
+        False,
+    ),
+    (
+        "awk with a comparison in a print condition reads the manifest",
+        shell("awk '{ if (NR > 5) print $0 }' scripts/ci-runner/manifest.ts"),
+        False,
+    ),
+    (
+        "awk printing to the manifest",
+        shell("awk '{print > \"scripts/ci-runner/manifest.ts\"}' /tmp/x"),
+        True,
+    ),
+    (
+        "awk redirecting to its own operand",
+        shell("awk '{print > ARGV[1]}' scripts/ci-runner/manifest.ts"),
+        True,
+    ),
+    (
+        "awk appending to the lock",
+        shell("awk '{print >> FILENAME}' scripts/ci-runner/gates.lock.json"),
+        True,
+    ),
+    (
+        "awk piping a print over the manifest",
+        shell("awk 'NR>1 {print | \"sh\"}' scripts/ci-runner/manifest.ts"),
+        True,
+    ),
+    (
+        "awk system over the manifest",
+        shell("awk 'NR>1 {system(\"x\")}' scripts/ci-runner/manifest.ts"),
+        True,
+    ),
+    (
+        "awk -i inplace on the manifest",
+        shell("awk -i inplace '{print}' scripts/ci-runner/manifest.ts"),
+        True,
+    ),
+    (
+        "awk redirect after a comparison",
+        shell("awk 'NR>5 {print > ARGV[1]}' scripts/ci-runner/manifest.ts"),
+        True,
+    ),
+    (
+        "awk redirect after a regex with a semicolon",
+        shell("awk '{print /;/ > ARGV[1]}' scripts/ci-runner/manifest.ts"),
+        True,
+    ),
+    (
+        "sed -n reading a range of the manifest",
+        shell("sed -n '3679,3700p' scripts/ci-runner/manifest.ts"),
+        False,
+    ),
+    (
+        "perl -ne comparing beside a print",
+        shell("perl -ne 'print if $. > 5' scripts/ci-runner/manifest.ts"),
+        False,
+    ),
+    (
+        "python reading the manifest",
+        shell("python3 -c \"print(len(open('scripts/ci-runner/manifest.ts').read()) > 5)\""),
+        False,
+    ),
     ("cat of the lock", shell("cat scripts/ci-runner/gates.lock.json"), False),
     ("grep in the manifest", shell("grep -n check:ci-alpha scripts/ci-runner/manifest.ts"), False),
     ("the lock generator", shell("npm run gen:gates-lock"), False),

@@ -59,9 +59,16 @@ OPTION_FORMS = [
         [("x", "option"), (R, "option")],
     ),
     ("an awk redirect elsewhere", "awk '{print > \"x\"}' /tmp/a", "awk", [("x", "option"), A]),
-    ("an awk comparison beside a print", "awk '$3 > 5 {print}' %s" % R, "awk", [(R, "option")]),
-    # Review fd4eda1a.3, an OVER-READ the lexical rule accepts: this program prints nothing, and the letters `print` beside a `|` are read as a program that may redirect.
-    ("over-read: print inside a regex", "awk '/print|x/' %s" % R, "awk", [(R, "option")]),
+    # #825d9a8d: a comparison beside a print is not a redirect, so the operand is only read.
+    ("an awk comparison beside a print", "awk '$3 > 5 {print}' %s" % R, "awk", []),
+    (
+        "an awk redirect after a comparison",
+        "awk 'NR>5 {print > \"x\"}' %s" % R,
+        "awk",
+        [("x", "option"), (R, "option")],
+    ),
+    # The letters `print` inside a regex are masked, so a program that prints nothing is no redirect (was an over-read, review fd4eda1a.3).
+    ("print inside a regex", "awk '/print|x/' %s" % R, "awk", []),
     (
         "an awk redirect through -v",
         "awk -v out=%s '{print > out}' /tmp/a" % R,
@@ -206,10 +213,23 @@ MAY_REDIRECT = [
     ('{printf "%s\\n", $1 | "sort"}', True),
     ('{system("date")}', True),
     ('{"date" | getline d}', True),
-    ("$3 > 5 {print}", True),
-    # The lexical over-reads (review fd4eda1a.3): neither program redirects, and each is read as one that may.
-    ("/print|x/", True),
-    ('$1 == "print" || $2 > 3', True),
+    ("NR>5 {print > ARGV[1]}", True),
+    ("{print >> FILENAME}", True),
+    ("{print /;/ > ARGV[1]}", True),
+    ('{print "a" > "x"}', True),
+    ("{print (1 > 2) > ARGV[1]}", True),
+    ('{print $1 | "sort"}', True),
+    ('{print "unterminated > x}', True),
+    # A comparison is not a redirect (#825d9a8d), and print inside a literal is not a print.
+    ("$3 > 5 {print}", False),
+    ("NR>5 {print NR}", False),
+    ("{ if (NR > 5) print $0 }", False),
+    ("{print (1 > 2)}", False),
+    ("{print $1 || $2}", False),
+    ("/print|x/", False),
+    ('$1 == "print" || $2 > 3', False),
+    ('{print "a > b"}', False),
+    ("{print /a>b/}", False),
     ("{print $1}", False),
     ("$3 > 5", False),
     ("/a|b/{p=1} p", False),
