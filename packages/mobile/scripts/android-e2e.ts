@@ -36,6 +36,9 @@ export const E2E_EMAIL = 'e2e-mobile@rediacc.test';
 /** The password `start_account` seeds (LOGIN_PHRASE in .ci/rediacc_ci/testrun/start_account.py). */
 export const E2E_PASSWORD = 'E2eClusterLicensing123!';
 const APP_ID = 'com.rediacc.app';
+const NO_EMULATOR = 'no emulator';
+const ROOT_PATH = '/';
+const HTTP_BAD_GATEWAY = 502;
 const PROVIDER = 'com.rediacc.testprovider/com.rediacc.testprovider.TestCredentialProviderService';
 
 export interface E2eInputs {
@@ -367,7 +370,7 @@ export async function runAndroidE2e(inputs: E2eInputs): Promise<number> {
   async function teardown(): Promise<void> {
     if (inputs.keep) {
       console.log(
-        `[e2e] --keep: left running: ${st.serial ?? 'no emulator'}, server ${st.origin ?? '-'}, account API ${st.apiBase ?? '-'}, run dir ${st.runDir}; stop with Ctrl-C`
+        `[e2e] --keep: left running: ${st.serial ?? NO_EMULATOR}, server ${st.origin ?? '-'}, account API ${st.apiBase ?? '-'}, run dir ${st.runDir}; stop with Ctrl-C`
       );
       await new Promise<void>((resolve) => process.once('SIGINT', () => resolve()));
       inputs.keep = false;
@@ -600,7 +603,7 @@ export async function runAndroidE2e(inputs: E2eInputs): Promise<number> {
           cert: readFileSync(join(st.runDir, 'leaf.pem')),
         },
         (req, res) => {
-          const port = upstreamFor(req.url ?? '/') === 'api' ? apiPort : vitePort;
+          const port = upstreamFor(req.url ?? ROOT_PATH) === 'api' ? apiPort : vitePort;
           const up = http.request(
             {
               host: '127.0.0.1',
@@ -615,7 +618,7 @@ export async function runAndroidE2e(inputs: E2eInputs): Promise<number> {
               },
             },
             (r) => {
-              res.writeHead(r.statusCode ?? 502, r.headers);
+              res.writeHead(r.statusCode ?? HTTP_BAD_GATEWAY, r.headers);
               r.pipe(res);
             }
           );
