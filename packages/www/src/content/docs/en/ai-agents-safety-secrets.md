@@ -59,7 +59,7 @@ The built-in mitigation is [per-repo secrets](/en/docs/repositories-secrets). Th
 Two practices close the remaining gaps:
 
 1. Keep production credentials out of the repository's own files. A `.env` committed into the image, or a credential written to a volume during `up()`, is copied into every fork. Move existing ones into per-repo secrets.
-2. Restrict a fork's outbound network where the application allows it. Per-fork egress allowlists are not available yet.
+2. Restrict a fork's outbound network where the application allows it. A new fork gets the `registry` policy, and `rdc repo policy set <fork> --egress` narrows it to `none` or widens it to a host list ([Fork egress](/en/docs/repositories-limits#fork-egress)).
 
 ## Related
 

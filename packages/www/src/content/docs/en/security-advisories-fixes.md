@@ -12,7 +12,7 @@ language: en
 
 # Security advisories: checks and fixes
 
-The exposure check says whether a repository is affected. When it is, the agent offers the strategies that fit, the recommended one first, as one question card with a field for an own answer. Data loss is stated on every option. A team admin answers the card ([Security advisories](/en/docs/security-advisories#approvals)).
+The exposure check says whether a repository is affected. The strategies below are the fixes defined for an affected repository, each with its data loss stated. The question card that offers them in the agent and the team-admin approval of a fix ([Security advisories](/en/docs/security-advisories#approvals)) are planned and not yet wired in: today a strategy is carried out with the `rdc` commands it names.
 
 ## Exposure check
 
@@ -37,9 +37,9 @@ The command exits `1` when a repository could not be read.
 |---|---|---|
 | Rehearse on a fork, then apply in place | The fix runs on a fork first, then on the repository after a snapshot. Recommended | None on success. A rollback loses later writes |
 | In place with a snapshot | Snapshot, apply, verify. For patch-level bumps | A rollback loses later writes |
-| Fix on a fork, then promote | The fork is promoted and the old data kept as a backup fork | Writes between the fork and the promote. The card states the gap in minutes |
+| Fix on a fork, then promote | The fork is promoted and the old data kept as a backup fork | Writes between the fork and the promote |
 | Promote with a write freeze | Writes freeze, a final fork is fixed and promoted, then writes resume | None. Downtime equals the freeze |
-| Promote with catch-up | Changes since the fork are merged before the promote | Possible, because the merge works on files. Off for repositories with database volumes |
+| Promote with catch-up | Changes since the fork are merged before the promote | Possible, because the merge works on files. Not for repositories with database volumes; nothing enforces this yet |
 | Blue-green by route switch | Traffic switches to the fixed fork and can switch back at once | Writes the fork did not see |
 | Canary | A weighted share of traffic goes to the fixed image first. Cluster repositories only | None |
 | Backup first | Back up, apply in place, restore on failure | A restore loses later writes |
@@ -48,12 +48,10 @@ The command exits `1` when a repository could not be read.
 
 ## Before a rehearsal fork
 
-The agent asks two questions, and the narrowest choice is recommended:
+Planned: the agent will ask two questions before a rehearsal fork, recommending the narrowest choice, and show its fix prompt read-only in the chat as "Prompt from Rediacc, revision N". Until then both are set by hand:
 
-1. **Network egress** of the fork: registry only, registry plus listed hosts, open internet, or none.
-2. **Data mount**: whether the fork's data is mounted read-only.
-
-The main fix prompt appears read-only in the chat as "Prompt from Rediacc, revision N".
+1. **Network egress** of the fork: a new fork gets `registry`; `rdc repo policy set <fork> --egress` sets `none`, `registry`, `open` or a host list (the registries plus the listed hosts), see [Fork egress](/en/docs/repositories-limits#fork-egress).
+2. **Data mount**: `rdc repo fork --read-only` runs the fork's containers on a read-only view of its data.
 
 ## Choosing
 
