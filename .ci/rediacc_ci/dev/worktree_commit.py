@@ -8,6 +8,7 @@ The message is bound to the lease (PR-TASK 29d3123a, operator ruling ASKED:2026-
 from __future__ import annotations
 
 import os
+import re
 import sys
 
 from rediacc_ci import log
@@ -169,6 +170,24 @@ def _group(cwd, targets):
     return [(r, by_repo[r]) for r in ordered], ""
 
 
+#: The first line of a commit-policy refusal (`githooks._refuse`); a `commit-policy: note:` line admits.
+REFUSAL_LINE_RE = re.compile(r"^commit-policy: (?!note:)")
+
+
+def failure_text(text):
+    """A failed step's output with the commit-policy refusal first (#f7e17ee6).
+
+    Git runs pre-commit before commit-msg, so a pre-commit note that ADMITS (`landing-owned: ...`, a skipped check) is printed above a commit-msg refusal, and headlining the first line named the note as the cause. When a `commit-policy:` refusal line is present, the text starts there and the earlier lines follow under a label; any other output is returned as git printed it.
+    """
+    lines = text.strip().splitlines()
+    first = next((i for i, line in enumerate(lines) if REFUSAL_LINE_RE.match(line)), None)
+    if not first:
+        return "\n".join(lines)
+    return "\n".join(
+        [*lines[first:], "notes printed before the refusal (each admitted):", *lines[:first]]
+    )
+
+
 def _commit_one(cwd, targets, msg_file, text):
     # A path already removed with `git rm` is in no index entry and not on disk, so `git add` refuses it; the commit pathspec still names it and records the deletion. `-A` stages a deletion made without `git rm`. Only the named paths are ever passed.
     stageable = []
@@ -200,7 +219,7 @@ def _commit_one(cwd, targets, msg_file, text):
             return 1
         if done.returncode != 0:
             log.error(
-                "refused: git %s failed: %s" % (step[0], (done.stderr or done.stdout).strip())
+                "refused: git %s failed: %s" % (step[0], failure_text(done.stderr or done.stdout))
             )
             return done.returncode or 1
     sha = _git(cwd, "rev-parse", "--short", "HEAD").stdout.strip()

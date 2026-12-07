@@ -142,6 +142,8 @@ def test_a_lease_commit_with_a_stale_output_is_admitted_with_the_note_and_runs_n
     assert not ran, "the checker ran for a lease commit, whose outputs landing owns"
     assert "%stiny (out/gen.txt) %s" % (NOTE, TAIL) in proc.stderr, proc.stderr
     assert GAT.STALE not in proc.stderr
+    # #f7e17ee6: the note says it admits, so a refusal printed after it is not read as its cause.
+    assert "%stiny (out/gen.txt) %s; a note, not a refusal" % (NOTE, TAIL) in proc.stderr
 
 
 def test_control_the_lease_admission_is_refused_without_the_lease_branch(tiny_lease):

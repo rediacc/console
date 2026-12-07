@@ -481,9 +481,9 @@ def lease_message_paths_refusal(msg: str, repo: str, paths: list[str]) -> int:
         if any(pat.match(c) for cs in candidates.values() for c in cs for pat in patterns):
             return 0
         return _refuse(
-            "this lease commit's message does not describe its diff: no `Owns-Reported:` glob\n"
-            "(%s) matches a staged path (%s). A message file written for another lease reads\n"
-            "this way (9226677582). Pass the message with `--msg -` or from\n"
+            "this lease commit's message does not describe its diff: an `Owns-Reported:` line naming its paths admits it.\n"
+            "No `Owns-Reported:` glob (%s) matches a staged path (%s). A message file written\n"
+            "for another lease reads this way (9226677582). Pass the message with `--msg -` or from\n"
             "`$(git rev-parse --git-dir)/lease-msg/<name>`, and name this commit's own paths."
             % (", ".join(globs), shown)
         )
@@ -496,9 +496,10 @@ def lease_message_paths_refusal(msg: str, repo: str, paths: list[str]) -> int:
             if any(_named_in(msg, t) for t in tokens):
                 return 0
     return _refuse(
-        "this lease commit's message does not describe its diff: it has no `Owns-Reported:`\n"
-        "glob, and no staged path's file name or parent directory appears in it (%s). A\n"
-        "message file written for another lease reads this way (9226677582). Add\n"
+        "this lease commit's message does not describe its diff: an `Owns-Reported:` line naming its paths admits it.\n"
+        "The message has no `Owns-Reported:` glob,\n"
+        "and no staged path's file name or parent directory appears in it (%s). A message file\n"
+        "written for another lease reads this way (9226677582). Add\n"
         "`Owns-Reported: <globs of this commit's paths>` to the message." % shown
     )
 
