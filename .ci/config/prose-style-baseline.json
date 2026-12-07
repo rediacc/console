@@ -15,7 +15,7 @@
   "that shrank by 29 can still hide one brand-new violation. Comparing sizes is not",
   "the same claim as diffing the sets."
  ],
- "count": 2051,
+ "count": 2050,
  "files": 550,
  "by_rule": {
   "R1": 999,
@@ -23,7 +23,7 @@
   "R14": 1,
   "R18": 1,
   "R2": 565,
-  "R7": 388
+  "R7": 387
  },
  "findings": {
   ".ci/breakpoint/README.md": {
@@ -1430,7 +1430,6 @@
    ],
    "R7": [
     "0bd11fd19011a86c",
-    "77b2e8fcbb04d405",
     "ba25795126abd04a",
     "d27a9a1bb1afdd6e"
    ]
