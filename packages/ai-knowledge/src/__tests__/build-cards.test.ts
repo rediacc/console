@@ -4,9 +4,9 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   buildCards,
-  measureTokens,
   DEFAULT_CONTRACT,
   GENERATED_HEADER,
+  measureTokens,
 } from '../../scripts/build-cards.js';
 
 let dir: string;

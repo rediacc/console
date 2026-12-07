@@ -298,7 +298,9 @@ export function staleEvidence(
 ): TagInfo[] {
   // A development image is not a release, whatever its push date (isUnreleasedDistroTag).
   const newer = tags
-    .filter((t) => isNewer(tag, t.name) && !(repo !== null && isUnreleasedDistroTag(repo, t.name, now)))
+    .filter(
+      (t) => isNewer(tag, t.name) && !(repo !== null && isUnreleasedDistroTag(repo, t.name, now))
+    )
     .sort((a, b) => (isNewer(a.name, b.name) ? 1 : -1));
   if (newer.length === 0) return [];
   const newest = newer[0];

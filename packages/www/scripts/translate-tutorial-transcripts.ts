@@ -23,6 +23,7 @@ import { fileURLToPath } from 'node:url';
 import { query } from '@anthropic-ai/claude-agent-sdk';
 
 import { NON_ENGLISH_LOCALES } from '@rediacc/locales';
+
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const wwwRoot = path.resolve(scriptDir, '..');
 const transcriptDir = path.join(wwwRoot, 'src', 'data', 'tutorial-transcripts');

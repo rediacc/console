@@ -30922,8 +30922,7 @@ export const GATES: readonly GateSpec[] = [
   },
   {
     id: 'check:ci-ai-command-cards',
-    run:
-      'tsx scripts/gates/check-ai-command-cards.ts --selftest && tsx scripts/gates/check-ai-command-cards.ts',
+    run: 'tsx scripts/gates/check-ai-command-cards.ts --selftest && tsx scripts/gates/check-ai-command-cards.ts',
     gate: true,
     paths: [
       '.ci/config/ai-command-cards-baseline.json',
@@ -31032,6 +31031,18 @@ export const GATES: readonly GateSpec[] = [
       workflow: '.github/workflows/ci-quality.yml',
       job: 'quality-code',
       step: 'Gate declarations agree',
+    },
+  },
+  {
+    id: 'check:ci-import-order',
+    run: 'tsx scripts/gates/check-import-order.ts --selftest && tsx scripts/gates/check-import-order.ts',
+    gate: true,
+    leaves: ['scripts/gates/check-import-order.ts'],
+    ci: {
+      kind: 'step',
+      workflow: '.github/workflows/ci-quality.yml',
+      job: 'quality-code',
+      step: 'Import order',
     },
   },
   {

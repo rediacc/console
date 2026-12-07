@@ -15,8 +15,8 @@
 
 import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ensurePlayerStyles } from './tutorial-video-styles';
 import type { TutorialSourceSet } from '../components/TutorialVideoPlayer';
+import { ensurePlayerStyles } from './tutorial-video-styles';
 
 /** Resolve once React has actually rendered the <video>, or null if it never does.
  *

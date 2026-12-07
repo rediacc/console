@@ -21,6 +21,7 @@ export const IncidentStepSchema = z.strictObject({
   detail: z.string().max(500).optional(),
 });
 type IncidentStep = z.infer<typeof IncidentStepSchema>;
+
 export type { IncidentStep };
 
 /** Days after close before the hold and the lock rules are released. */
@@ -56,6 +57,7 @@ export const IncidentSchema = z
     path: ['awareAt'],
   });
 type Incident = z.infer<typeof IncidentSchema>;
+
 export type { Incident };
 
 /** The instant a closed incident's hold and lock rules may be released, null while it is open. */

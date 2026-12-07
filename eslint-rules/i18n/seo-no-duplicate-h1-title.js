@@ -8,7 +8,7 @@
  * must not be a substring of the title (after stripping brand suffixes like " | Rediacc").
  */
 
-import { memberKey, objectMembers, joinPath } from './shared/json-ast.js';
+import { joinPath, memberKey, objectMembers } from './shared/json-ast.js';
 
 /**
  * The String node of an object's `title` member, or null. Last one wins, as

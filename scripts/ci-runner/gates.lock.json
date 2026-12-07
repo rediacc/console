@@ -32518,6 +32518,20 @@
     }
   },
   {
+    "id": "check:ci-import-order",
+    "run": "tsx scripts/gates/check-import-order.ts --selftest && tsx scripts/gates/check-import-order.ts",
+    "gate": true,
+    "leaves": [
+      "scripts/gates/check-import-order.ts"
+    ],
+    "ci": {
+      "kind": "step",
+      "workflow": ".github/workflows/ci-quality.yml",
+      "job": "quality-code",
+      "step": "Import order"
+    }
+  },
+  {
     "id": "check:ci-removed-env-vars",
     "run": ".ci/scripts/quality/check_removed_env_vars.py",
     "gate": true,

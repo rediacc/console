@@ -195,10 +195,14 @@ function lit(s: string): string {
   return q(s);
 }
 
-/** `key: value,` at `indent`, broken after the colon the way biome breaks a property over 100 columns. */
+/** A key this short keeps its value on the key's line however long the value is (measured against biome 2.6: 4 columns stay, 5 break). */
+const SHORT_KEY_MAX = 4;
+
+/** `key: value,` at `indent`, broken after the colon the way biome breaks a property over 100 columns, except for a short key. */
 function prop(indent: string, key: string, value: string): string[] {
   const one = `${indent}${key}: ${value},`;
-  return one.length <= 100 ? [one] : [`${indent}${key}:`, `${indent}  ${value},`];
+  if (one.length <= 100 || key.length <= SHORT_KEY_MAX) return [one];
+  return [`${indent}${key}:`, `${indent}  ${value},`];
 }
 
 /** One header-declared spec as manifest source, in the field order the hand entries use (id, env, run, slow, gate, leaves, when, ci). */
@@ -455,6 +459,11 @@ function selftest(): number {
   check(
     long.includes('      blocker:\n        ') && !long.includes("blocker: 'BLOCKER"),
     'CONTROL: a property over 100 columns breaks after the colon, the way biome writes it'
+  );
+  const longRun = serialiseSpec({ ...spec, run: `tsx ${'x'.repeat(110)}` });
+  check(
+    longRun.includes("    run: 'tsx x") && !longRun.includes('    run:\n'),
+    'CONTROL: a short key (run) keeps a value over 100 columns on its own line, the way biome writes it'
   );
   check(
     lit("it's") === `"it's"` && lit('plain') === "'plain'",

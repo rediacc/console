@@ -40,6 +40,7 @@ import { policyPath } from '../lib/policy-paths.js';
 import { shared as runRoot } from '../lib/runtmp.js';
 import { spawnWatched } from './exec.js';
 import { GateCores, gateCoresSelftest } from './gate-cores.js';
+import { catBlobs, gainedImports, makeNewImports } from './import-drift.js';
 import { CARRY_EXEMPT_REL, exemptIdsOf, matchGlob } from './input-hash.js';
 import { openLease, type RunnerLease } from './lease-client.js';
 import {
@@ -63,7 +64,6 @@ import {
   waitPidGone,
   writeStraceStub,
 } from './path-trace.js';
-import { catBlobs, gainedImports, makeNewImports } from './import-drift.js';
 import { leafClosure, resolvePushBase } from './quick-select.js';
 import {
   BUILD_PRODUCERS,

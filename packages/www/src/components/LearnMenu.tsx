@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef } from 'react';
 import { useTranslation } from '../i18n/react';
-import { CATEGORY_ORDER, CATEGORY_KEYS } from '../utils/docs-categories';
+import { CATEGORY_KEYS, CATEGORY_ORDER } from '../utils/docs-categories';
 import '../styles/learn-menu.css';
 import type { Language } from '../i18n/types';
 

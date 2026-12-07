@@ -42,7 +42,9 @@ function optionLine(opt) {
 
 function ruleLines(cmd) {
   const rules = Array.isArray(cmd.rules) ? cmd.rules : [];
-  return rules.map((r) => `- ${typeof r === 'string' ? r : (r.text ?? r.message ?? JSON.stringify(r))}`);
+  return rules.map(
+    (r) => `- ${typeof r === 'string' ? r : (r.text ?? r.message ?? JSON.stringify(r))}`
+  );
 }
 
 function commandBlock(cmd, card) {
@@ -52,7 +54,11 @@ function commandBlock(cmd, card) {
   if (card) {
     lines.push('Use it for:', ...card.for.map((f) => `- ${f}`), '');
     if (card.notFor.length > 0) {
-      lines.push('Not for:', ...card.notFor.map((n) => `- ${n.when} Use \`rdc ${n.use}\` instead.`), '');
+      lines.push(
+        'Not for:',
+        ...card.notFor.map((n) => `- ${n.when} Use \`rdc ${n.use}\` instead.`),
+        ''
+      );
     }
   }
   if (cmd.options.length > 0) lines.push('Options:', ...cmd.options.map(optionLine), '');
@@ -76,11 +82,15 @@ export function buildCommandsSection({ contract, cards, budgetTokens = DEFAULT_B
   const section = `## Commands\n\nEvery leaf command of the rdc CLI, one block each.\n\n${body}`;
   const unresolved = section.indexOf('{{t:');
   if (unresolved !== -1) {
-    throw new Error(`llms-commands: unresolved placeholder near "${section.slice(unresolved, unresolved + 40)}"`);
+    throw new Error(
+      `llms-commands: unresolved placeholder near "${section.slice(unresolved, unresolved + 40)}"`
+    );
   }
   const tokens = estimateTokens(section);
   if (tokens > budgetTokens) {
-    throw new Error(`llms-commands: the commands section is about ${tokens} tokens, over the budget of ${budgetTokens}`);
+    throw new Error(
+      `llms-commands: the commands section is about ${tokens} tokens, over the budget of ${budgetTokens}`
+    );
   }
   return section;
 }
@@ -90,7 +100,11 @@ export function commandSlug(pathKey) {
 }
 
 /** One line per leaf for llms.txt: a link to the command's page and the card's one-line purpose (the contract summary when it has no card). */
-export function buildCommandLinkList({ contract, cards, urlFor = (key) => `/en/docs/commands/${commandSlug(key)}` }) {
+export function buildCommandLinkList({
+  contract,
+  cards,
+  urlFor = (key) => `/en/docs/commands/${commandSlug(key)}`,
+}) {
   const lines = leavesOf(contract).map((cmd) => {
     const text = cards[cmd.pathKey]?.aiDescription ?? cmd.summary;
     return `- [rdc ${cmd.pathKey}](${urlFor(cmd.pathKey)}): ${text}`;

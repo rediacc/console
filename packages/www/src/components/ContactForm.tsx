@@ -1,7 +1,7 @@
 import { Turnstile } from '@marsidev/react-turnstile';
 import React, { useRef, useState } from 'react';
-import { useLanguage } from '../hooks/useLanguage';
 import { captchaMessage, useCaptchaGuard } from '../hooks/useCaptchaGuard';
+import { useLanguage } from '../hooks/useLanguage';
 import { useTranslation } from '../i18n/react';
 import { sendContact } from '../utils/contact-submit';
 

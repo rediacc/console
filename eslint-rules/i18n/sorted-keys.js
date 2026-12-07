@@ -3,7 +3,7 @@
  * Supports auto-fix to sort keys automatically.
  */
 
-import { memberKey, objectMembers, joinPath } from './shared/json-ast.js';
+import { joinPath, memberKey, objectMembers } from './shared/json-ast.js';
 
 /**
  * Fixer that rewrites the whole object with its members in sorted order.

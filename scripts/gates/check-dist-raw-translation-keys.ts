@@ -44,8 +44,8 @@ import path from 'node:path';
 import process from 'node:process';
 import { globSync } from 'glob';
 import { GREEN, NC, RED } from '../lib/console.js';
-import { isEntryPoint } from '../lib/entry-point.js';
 import { type ControlCase, summarizeControls } from '../lib/controls.js';
+import { isEntryPoint } from '../lib/entry-point.js';
 import { refuseFindings } from '../lib/findings-report.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');

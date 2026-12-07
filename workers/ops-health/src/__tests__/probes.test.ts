@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { covers, type CtAnswer, lookupCt, type ProbeDeps, runProbe } from '../probes';
+import { type CtAnswer, covers, lookupCt, type ProbeDeps, runProbe } from '../probes';
 import type { ProbeTarget } from '../targets';
 import { fakeFetch, fakeSocket, T0 } from './helpers';
 

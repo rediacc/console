@@ -19,6 +19,7 @@ import type { InterpolationParams, Language, PathValue, Translations } from './t
 
 /** A parsed locale catalog. Deliberately loose: the client slices are a subset of the full ones. */
 type TranslationCatalog = Record<string, unknown>;
+
 export type { TranslationCatalog };
 
 /**

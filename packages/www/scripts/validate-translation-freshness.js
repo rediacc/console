@@ -4,15 +4,14 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import matter from 'gray-matter';
-
 import { NON_ENGLISH_LOCALES } from '@rediacc/locales';
+import matter from 'gray-matter';
+import { isEnglishOnly } from './lib/english-only.js';
 import {
   detectChangedFiles,
   getFileAtCommit,
   getLatestCommitForFile,
 } from './lib/translation-freshness-git.js';
-import { isEnglishOnly } from './lib/english-only.js';
 
 export { detectChangedFiles };
 

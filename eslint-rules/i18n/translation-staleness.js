@@ -10,7 +10,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { memberKey, objectMembers, joinPath } from './shared/json-ast.js';
+import { joinPath, memberKey, objectMembers } from './shared/json-ast.js';
 
 /**
  * Calculate CRC32 hash of a string (IEEE polynomial)

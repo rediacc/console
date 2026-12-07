@@ -152,7 +152,8 @@ export function makeNewImports(root: string): NewImports {
     };
     for (const { e, tree, touched, declared } of plan) {
       const paths = e.paths ?? [];
-      const leaf = touched.length === 0 ? new Set<string>() : leafClosure(root, e.leaves ?? []).files;
+      const leaf =
+        touched.length === 0 ? new Set<string>() : leafClosure(root, e.leaves ?? []).files;
       result.set(
         e.id,
         gainedImports(

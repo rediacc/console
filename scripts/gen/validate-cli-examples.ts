@@ -36,12 +36,11 @@ import {
   parseRdcCommand,
   SHELL_FENCE_LANGS,
 } from '../../packages/www/scripts/lib/cli-reference-catalog.js';
-
+import { scanShellText, scanSourceOptions, scanSourceText } from '../lib/command-path-checker.ts';
 // Shared stale-command-path detector (commands that no longer exist)
 import { correctedCommands, findCorrectedBoxes, maskCorrectedBoxes } from '../lib/corrected-box.ts';
 import { isPlanRecordFile, maskPlanBoxes } from '../lib/corrected-box.ts';
 import { onlyTracked, trackedFiles } from '../lib/tracked-files.ts';
-import { scanShellText, scanSourceOptions, scanSourceText } from '../lib/command-path-checker.ts';
 // Shared positional-syntax detector (zero-positional commands)
 import { scanText as scanPositional } from '../lib/positional-cli-detector.ts';
 

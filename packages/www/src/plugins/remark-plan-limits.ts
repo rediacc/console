@@ -1,10 +1,6 @@
-import type { Root, Text } from "mdast";
-import { visit } from "unist-util-visit";
-import {
-  PLAN_LIMIT_FIELDS,
-  planLimitValue,
-  resolvePlanLimits,
-} from "./plan-limit-values.mjs";
+import type { Root, Text } from 'mdast';
+import { visit } from 'unist-util-visit';
+import { PLAN_LIMIT_FIELDS, planLimitValue, resolvePlanLimits } from './plan-limit-values.mjs';
 
 /**
  * Resolves `{{limit:<PLAN>.<field>}}` in docs prose to the number in the one plan-limit table
@@ -17,7 +13,7 @@ export { PLAN_LIMIT_FIELDS, planLimitValue };
 
 export function remarkPlanLimits() {
   return (tree: Root) => {
-    visit(tree, "text", (node: Text) => {
+    visit(tree, 'text', (node: Text) => {
       node.value = resolvePlanLimits(node.value);
     });
   };

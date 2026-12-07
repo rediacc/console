@@ -23,6 +23,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { SITE_LOCALES } from '@rediacc/locales';
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // All supported languages

@@ -7,8 +7,8 @@
  * `scripts/gen/gen-legal.ts` substitutes when it renders the archived text, which is what keeps
  * the page and the hashed text saying the same thing.
  */
-import { LEGAL_ENTITY } from '@rediacc/shared/legal/entity.generated';
 import { LEGAL_URLS } from '@rediacc/shared/legal';
+import { LEGAL_ENTITY } from '@rediacc/shared/legal/entity.generated';
 import { PLAN_PRICING } from '@rediacc/shared/subscription/constants';
 import type { Language } from '../i18n/types';
 

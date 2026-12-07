@@ -15,7 +15,6 @@
  *   ACCOUNT_ED25519_PUBLIC_KEY Ed25519 public key (SPKI base64) for signature verification
  */
 
-import { WK_RELEASES_ORIGIN } from '../../../packages/shared/src/config/well-known.generated.js';
 import {
   type E2eResponseEnvelope,
   importX25519PublicKey,
@@ -29,6 +28,7 @@ import {
   type SignedRepoLicense,
   verifySignature,
 } from '@rediacc/shared/subscription';
+import { WK_RELEASES_ORIGIN } from '../../../packages/shared/src/config/well-known.generated.js';
 
 const RELEASES_HOST = new URL(WK_RELEASES_ORIGIN).host;
 const PREVIEW_URL = process.env.PREVIEW_URL;

@@ -98,7 +98,9 @@ describe('claim-overstatement scope and list handling', () => {
   });
 
   it('keeps an unpunctuated bullet from lending its scope words to the next line', () => {
-    const hits = scan('- Server audit log per org and day\n- The workstation audit log is hash-chained.');
+    const hits = scan(
+      '- Server audit log per org and day\n- The workstation audit log is hash-chained.'
+    );
     expect(hits.map((h) => h.line)).toEqual([2]);
   });
 });

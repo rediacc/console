@@ -33,12 +33,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GATES } from '../ci-runner/manifest';
+import { refused } from '../lib/controls';
 import {
   baselineAdditions,
   renderRefusal,
   writeBaselineVerdict,
 } from '../lib/shrink-only-baseline';
-import { refused } from '../lib/controls';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const BASELINE = path.join(ROOT, 'scripts/data/package-key-budget-baseline.json');

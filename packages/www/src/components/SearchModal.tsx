@@ -1,9 +1,9 @@
 import Fuse, { type FuseResultMatch } from 'fuse.js';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../hooks/useLanguage';
-import Overlay from './Overlay';
 import { useTranslation } from '../i18n/react';
 import type { Language } from '../i18n/types';
+import Overlay from './Overlay';
 
 interface SearchItem {
   id: string;

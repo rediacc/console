@@ -46,9 +46,9 @@
  * learns to exempt Estonian, its findings for `et` are expected output, not defects.
  */
 import process from 'node:process';
+import { SITE_LOCALES } from '@rediacc/locales';
 import type { SparseVideoManifest } from './lib/update-video-manifest.js';
 
-import { SITE_LOCALES } from '@rediacc/locales';
 const manifestUrl = new URL('../src/data/video-manifest.json', import.meta.url);
 
 // All 13 site locales, sourced from packages/locales rather than hand-maintained.

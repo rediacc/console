@@ -1,10 +1,10 @@
 import { resolveRequiredDirOption } from './i18n/shared/require-path-option.js';
 import {
-  ROOT_DIR,
   getResources,
   getStringValue,
   hasPath,
   isNotTranslationKey,
+  ROOT_DIR,
   splitKey,
 } from './translation-helpers.js';
 

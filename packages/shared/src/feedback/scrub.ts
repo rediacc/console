@@ -51,11 +51,14 @@ function isSecretKey(key: string, value: string): boolean {
 function scrubKeyValues(text: string): string {
   // A plain key's value is scanned again: in "Got: password=x" the "Got" pair would otherwise take
   // the password pair whole as its value and leave the secret in place.
-  return text.replace(KEY_VALUE, (match, quote: string, key: string, sep: string, value: string) => {
-    if (isSecretKey(key, value)) return `${quote}${key}${quote}${sep}<redacted>`;
-    const inner = scrubKeyValues(value);
-    return inner === value ? match : `${quote}${key}${quote}${sep}${inner}`;
-  });
+  return text.replace(
+    KEY_VALUE,
+    (match, quote: string, key: string, sep: string, value: string) => {
+      if (isSecretKey(key, value)) return `${quote}${key}${quote}${sep}<redacted>`;
+      const inner = scrubKeyValues(value);
+      return inner === value ? match : `${quote}${key}${quote}${sep}${inner}`;
+    }
+  );
 }
 
 /**

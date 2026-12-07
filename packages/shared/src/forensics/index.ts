@@ -5,10 +5,10 @@
 export {
   BATCH_LEVELS,
   BATCH_SCHEMA,
-  type BatchLevel,
   BatchFormatError,
   type BatchHeader,
   BatchHeaderSchema,
+  type BatchLevel,
   type BatchSection,
   type BatchVerdict,
   batchHash,
@@ -48,8 +48,8 @@ export {
 } from './claim.js';
 export {
   type AuditDayInput,
-  BROWSER_VERIFY_LIMIT_BYTES,
   type BatchInput,
+  BROWSER_VERIFY_LIMIT_BYTES,
   type EvidenceFinding,
   type EvidenceSource,
   type VerificationReport,

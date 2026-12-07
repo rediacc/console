@@ -1,8 +1,8 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
 import { NON_ENGLISH_LOCALES } from '@rediacc/locales';
+import { describe, expect, it } from 'vitest';
 import { ENGLISH_ONLY, isEnglishOnly } from '../lib/english-only.js';
 
 type Entry = { collection: string; path: string; reason: string };

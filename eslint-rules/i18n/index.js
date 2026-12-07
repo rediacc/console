@@ -4,23 +4,23 @@
  * Custom rules for strict i18n validation in locale JSON files and TypeScript source.
  */
 
-import { noEmptyTranslations } from './no-empty-translations.js';
-import { sortedKeys } from './sorted-keys.js';
-import { keyNamingConvention } from './key-naming-convention.js';
-import { interpolationMatch } from './interpolation-match.js';
-import { noUnusedKeys } from './no-unused-keys.js';
+import { cliFlagConsistency } from './cli-flag-consistency.js';
 import { crossLanguageConsistency } from './cross-language-consistency.js';
-import { translationCoverage } from './translation-coverage.js';
-import { noUntranslatedValues } from './no-untranslated-values.js';
-import { noUntranslatedTutorialTranscriptValues } from './no-untranslated-tutorial-transcript-values.js';
 import { interpolationConsistency } from './interpolation-consistency.js';
-import { translationStaleness } from './translation-staleness.js';
-import { seoTitleLength } from './seo-title-length.js';
-import { seoDescriptionLength } from './seo-description-length.js';
-import { seoNoDuplicateH1Title } from './seo-no-duplicate-h1-title.js';
+import { interpolationMatch } from './interpolation-match.js';
+import { keyNamingConvention } from './key-naming-convention.js';
+import { noEmptyTranslations } from './no-empty-translations.js';
 import { noPositionalCliSyntax } from './no-positional-cli-syntax.js';
 import { noUndefinedCliFlags } from './no-undefined-cli-flags.js';
-import { cliFlagConsistency } from './cli-flag-consistency.js';
+import { noUntranslatedTutorialTranscriptValues } from './no-untranslated-tutorial-transcript-values.js';
+import { noUntranslatedValues } from './no-untranslated-values.js';
+import { noUnusedKeys } from './no-unused-keys.js';
+import { seoDescriptionLength } from './seo-description-length.js';
+import { seoNoDuplicateH1Title } from './seo-no-duplicate-h1-title.js';
+import { seoTitleLength } from './seo-title-length.js';
+import { sortedKeys } from './sorted-keys.js';
+import { translationCoverage } from './translation-coverage.js';
+import { translationStaleness } from './translation-staleness.js';
 
 /**
  * Plugin for JSON locale file validation
@@ -55,24 +55,24 @@ export const i18nSourcePlugin = {
   },
 };
 
+export { cliFlagConsistency } from './cli-flag-consistency.js';
+export { crossLanguageConsistency } from './cross-language-consistency.js';
+export { interpolationConsistency } from './interpolation-consistency.js';
+export { interpolationMatch } from './interpolation-match.js';
+export { keyNamingConvention } from './key-naming-convention.js';
 // Export individual rules for direct import
 export { noEmptyTranslations } from './no-empty-translations.js';
-export { sortedKeys } from './sorted-keys.js';
-export { keyNamingConvention } from './key-naming-convention.js';
-export { interpolationMatch } from './interpolation-match.js';
-export { noUnusedKeys } from './no-unused-keys.js';
-export { crossLanguageConsistency } from './cross-language-consistency.js';
-export { translationCoverage } from './translation-coverage.js';
-export { noUntranslatedValues } from './no-untranslated-values.js';
-export { noUntranslatedTutorialTranscriptValues } from './no-untranslated-tutorial-transcript-values.js';
-export { interpolationConsistency } from './interpolation-consistency.js';
-export { translationStaleness } from './translation-staleness.js';
-export { seoTitleLength } from './seo-title-length.js';
-export { seoDescriptionLength } from './seo-description-length.js';
-export { seoNoDuplicateH1Title } from './seo-no-duplicate-h1-title.js';
 export { noPositionalCliSyntax } from './no-positional-cli-syntax.js';
 export { noUndefinedCliFlags } from './no-undefined-cli-flags.js';
-export { cliFlagConsistency } from './cli-flag-consistency.js';
+export { noUntranslatedTutorialTranscriptValues } from './no-untranslated-tutorial-transcript-values.js';
+export { noUntranslatedValues } from './no-untranslated-values.js';
+export { noUnusedKeys } from './no-unused-keys.js';
+export { seoDescriptionLength } from './seo-description-length.js';
+export { seoNoDuplicateH1Title } from './seo-no-duplicate-h1-title.js';
+export { seoTitleLength } from './seo-title-length.js';
+export { sortedKeys } from './sorted-keys.js';
+export { translationCoverage } from './translation-coverage.js';
+export { translationStaleness } from './translation-staleness.js';
 
 // Default export for ESLint plugin
 export default i18nJsonPlugin;

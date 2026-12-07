@@ -49,16 +49,22 @@ describe('llms-commands', () => {
   });
 
   it('refuses a card that is no leaf', () => {
-    expect(() => buildCommandsSection({ contract, cards: { repo: card } })).toThrow(/no contract leaf/);
+    expect(() => buildCommandsSection({ contract, cards: { repo: card } })).toThrow(
+      /no contract leaf/
+    );
   });
 
   it('refuses an unresolved placeholder', () => {
     const bad = { ...card, purpose: 'See {{t:cli.docs.x}}.' };
-    expect(() => buildCommandsSection({ contract, cards: { 'backup restore': bad } })).toThrow(/unresolved/);
+    expect(() => buildCommandsSection({ contract, cards: { 'backup restore': bad } })).toThrow(
+      /unresolved/
+    );
   });
 
   it('refuses a section over the budget', () => {
-    expect(() => buildCommandsSection({ contract, cards: {}, budgetTokens: 10 })).toThrow(/over the budget/);
+    expect(() => buildCommandsSection({ contract, cards: {}, budgetTokens: 10 })).toThrow(
+      /over the budget/
+    );
   });
 
   it('link list holds one line per leaf, the card text first', () => {

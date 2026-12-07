@@ -2,13 +2,13 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '../hooks/useLanguage';
 import { SUPPORTED_LANGUAGES } from '../i18n/language-utils';
 import { useTranslation } from '../i18n/react';
+import type { Language } from '../i18n/types';
 import LanguageMenu from './LanguageMenu';
 import LearnMenu from './LearnMenu';
 import NavCtaMenu from './NavCtaMenu';
 import PersonaMegaMenu from './PersonaMegaMenu';
 import SearchModal from './SearchModal';
 import Sidebar from './Sidebar';
-import type { Language } from '../i18n/types';
 
 type Translate = ReturnType<typeof useTranslation>['t'];
 type Crumb = { href: string; label: string };

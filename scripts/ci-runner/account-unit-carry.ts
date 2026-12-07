@@ -11,8 +11,9 @@
  *
  * Usage: npx tsx scripts/ci-runner/account-unit-carry.ts plan|record [--report <vitest json>]|--selftest
  */
-import { createHash } from 'node:crypto';
+
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

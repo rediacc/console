@@ -5,8 +5,8 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { memberKey, objectMembers } from './shared/json-ast.js';
 import { lintRoot } from '../lib/paths.js';
+import { memberKey, objectMembers } from './shared/json-ast.js';
 
 const englishCache = new Map();
 

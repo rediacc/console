@@ -4,9 +4,9 @@
  */
 
 import path from 'node:path';
+import { joinPath, memberKey, objectMembers } from './shared/json-ast.js';
 import { extractUsedKeys } from './shared/key-extractor.js';
 import { resolveRequiredDirOption } from './shared/require-path-option.js';
-import { memberKey, objectMembers, joinPath } from './shared/json-ast.js';
 
 /**
  * Check if a key or any of its parent paths are used

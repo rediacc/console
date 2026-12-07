@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   decideWake,
-  FreeMeter,
   FREE_BUDGET_SPENT,
+  FreeMeter,
   METERED_CARD_HOLD_MS,
   METERED_IDLE_TAIL_MS,
   MIN_WAKE_SECONDS,

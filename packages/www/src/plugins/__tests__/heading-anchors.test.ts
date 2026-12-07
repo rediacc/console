@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
 import Slugger from 'github-slugger';
+import { describe, expect, it } from 'vitest';
 import { contentFileInfo, englishAnchorsFor, scanHeadings } from '../heading-anchors.mjs';
 
 describe('scanHeadings', () => {

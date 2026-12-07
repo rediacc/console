@@ -40,7 +40,7 @@
 
 import fs from 'node:fs';
 import { COMMAND_TREE_PATH } from '../lib/paths.js';
-import { memberKey, objectMembers, joinPath } from './shared/json-ast.js';
+import { joinPath, memberKey, objectMembers } from './shared/json-ast.js';
 
 // Root/global options the program registers (these are filtered out of per-command nodes in command-tree.json, so they must be added explicitly) plus Commander built-ins. Mirrors GLOBAL_OPTION_LONGS in packages/cli/scripts/export-command-tree.ts.
 const GLOBAL_FLAGS = ['--output', '--context', '--lang', '--version', '--help', '--help-all'];

@@ -1,4 +1,4 @@
-import { memberKey, objectMembers, joinPath } from './shared/json-ast.js';
+import { joinPath, memberKey, objectMembers } from './shared/json-ast.js';
 
 /**
  * ESLint rule to enforce SEO-friendly meta description lengths in translation JSON files.

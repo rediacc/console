@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+
 /**
  * Generates `packages/www/src/i18n/client/<locale>.json` for every site locale.
  *
@@ -23,11 +24,11 @@
  * Run: `npm run i18n:generate-client -w @rediacc/www`
  */
 
-import { SITE_LOCALES, type SiteLocale } from '@rediacc/locales';
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
+import { SITE_LOCALES, type SiteLocale } from '@rediacc/locales';
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const wwwRoot = path.resolve(scriptDir, '..');
@@ -317,6 +318,7 @@ export const CLIENT_DIRS: Record<BundleName, string> = {
 };
 
 type ClientBundleName = BundleName;
+
 export type { ClientBundleName };
 
 // ─── The control: the allowlist must cover the islands ────────────────────────

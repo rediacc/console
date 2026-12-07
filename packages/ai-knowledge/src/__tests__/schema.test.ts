@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cardSchema, cardFileSchema } from '../schema.js';
+import { cardFileSchema, cardSchema } from '../schema.js';
 
 const questions = ['one?', 'two?', 'three?', 'four?', 'five?'];
 

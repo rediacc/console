@@ -1,4 +1,4 @@
-import { PLAN_LIMIT_TABLE } from "@rediacc/shared/subscription/plan-limit-table";
+import { PLAN_LIMIT_TABLE } from '@rediacc/shared/subscription/plan-limit-table';
 
 /**
  * The value side of the `{{limit:<PLAN>.<field>}}` docs placeholder, shared by the remark plugin
@@ -6,7 +6,7 @@ import { PLAN_LIMIT_TABLE } from "@rediacc/shared/subscription/plan-limit-table"
  * markdown without Astro's remark pipeline and would otherwise index the raw placeholder.
  */
 
-const num = (n) => (n === null ? "Unlimited" : String(n));
+const num = (n) => (n === null ? 'Unlimited' : String(n));
 
 /** Every field a placeholder may name, with the table value it reads. */
 export const PLAN_LIMIT_FIELDS = {
@@ -33,12 +33,12 @@ const PLACEHOLDER_RE = /\{\{limit:([A-Za-z_]+)\.([A-Za-z]+)\}\}/g;
 export function planLimitValue(plan, field) {
   if (!Object.hasOwn(PLAN_LIMIT_TABLE, plan)) {
     throw new Error(
-      `plan-limits: unknown plan "${plan}" in {{limit:${plan}.${field}}} (known: ${Object.keys(PLAN_LIMIT_TABLE).join(", ")})`,
+      `plan-limits: unknown plan "${plan}" in {{limit:${plan}.${field}}} (known: ${Object.keys(PLAN_LIMIT_TABLE).join(', ')})`
     );
   }
   if (!Object.hasOwn(PLAN_LIMIT_FIELDS, field)) {
     throw new Error(
-      `plan-limits: unknown field "${field}" in {{limit:${plan}.${field}}} (known: ${Object.keys(PLAN_LIMIT_FIELDS).join(", ")})`,
+      `plan-limits: unknown field "${field}" in {{limit:${plan}.${field}}} (known: ${Object.keys(PLAN_LIMIT_FIELDS).join(', ')})`
     );
   }
   return PLAN_LIMIT_FIELDS[field](PLAN_LIMIT_TABLE[plan]);
@@ -51,11 +51,8 @@ export function planLimitValue(plan, field) {
  * @returns {string}
  */
 export function resolvePlanLimits(text) {
-  if (!text.includes("{{limit:")) return text;
-  const out = text.replace(PLACEHOLDER_RE, (_m, plan, field) =>
-    planLimitValue(plan, field),
-  );
-  if (out.includes("{{limit:"))
-    throw new Error(`plan-limits: malformed placeholder in "${out}"`);
+  if (!text.includes('{{limit:')) return text;
+  const out = text.replace(PLACEHOLDER_RE, (_m, plan, field) => planLimitValue(plan, field));
+  if (out.includes('{{limit:')) throw new Error(`plan-limits: malformed placeholder in "${out}"`);
   return out;
 }

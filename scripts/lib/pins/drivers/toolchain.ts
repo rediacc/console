@@ -46,7 +46,6 @@ import {
   verifySignedRelease,
 } from '../../../pins/signed-release.js';
 import { NotCompared, UnreadableListing } from '../../upstream.js';
-import { fileLedger } from '../first-seen.js';
 import {
   type DriverContext,
   type FileWrite,
@@ -59,6 +58,7 @@ import {
   planLeafSites,
   type Release,
 } from '../driver.js';
+import { fileLedger } from '../first-seen.js';
 import { idName, type PinEntry, type PinScope } from '../registry.js';
 import { pinnedNpm } from './npm.js';
 import { ghcrImageReleases, hfFileReleases } from './toolchain-ai-sources.js';

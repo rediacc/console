@@ -39,6 +39,7 @@ export const LANGUAGES = [
  * the set; this file only decides the order they are displayed in.
  */
 type Language = SiteLocale;
+
 export type { Language };
 
 // (No LOCALE_DISPLAY_ORDER alias: knip correctly flags an unused duplicate export, and the name `LANGUAGES` is load-bearing across 37 call sites. The comment above carries the meaning instead.)
@@ -49,4 +50,5 @@ const _displayOrderIsComplete: _MutuallyAssignable<(typeof LANGUAGES)[number], S
 void _displayOrderIsComplete;
 
 type InterpolationParams = Record<string, string | number>;
+
 export type { InterpolationParams };

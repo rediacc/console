@@ -3,7 +3,7 @@
  * Detects: "", "   ", null values
  */
 
-import { memberKey, objectMembers, joinPath } from './shared/json-ast.js';
+import { joinPath, memberKey, objectMembers } from './shared/json-ast.js';
 
 /**
  * Report one leaf value, recursing through nested objects.

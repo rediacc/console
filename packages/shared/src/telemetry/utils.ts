@@ -75,7 +75,15 @@ const SECRET_STEMS = [
 ] as const;
 
 /** "key" closing a joined word ("masterkey", "sshkey", "signingkey") is a secret, bar these ordinary words. */
-const NON_SECRET_KEY_WORDS = new Set(['monkey', 'donkey', 'turkey', 'hockey', 'jockey', 'whiskey', 'hotkey']);
+const NON_SECRET_KEY_WORDS = new Set([
+  'monkey',
+  'donkey',
+  'turkey',
+  'hockey',
+  'jockey',
+  'whiskey',
+  'hotkey',
+]);
 
 /** A counting word beside a secret word says the value measures a secret, it is not one. */
 const COUNTING_WORDS = new Set(['count', 'length', 'size', 'total', 'used', 'max', 'min']);

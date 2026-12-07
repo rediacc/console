@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '../hooks/useLanguage';
 import { useTranslation } from '../i18n/react';
-import { AccountCta } from './AccountCta';
 import type { Language } from '../i18n/types';
+import { AccountCta } from './AccountCta';
 
 interface SidebarProps {
   /** Locale from Navigation; authoritative on the server, where useLanguage() returns 'en'. */

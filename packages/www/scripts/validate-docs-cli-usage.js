@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { SITE_LOCALES } from '@rediacc/locales';
 import matter from 'gray-matter';
 import {
   mergeContinuationLines,
@@ -12,7 +13,6 @@ import {
 } from './lib/cli-reference-catalog.js';
 import { findRegressions, loadBacklog, writeBacklog } from './lib/p7-backlog.js';
 
-import { SITE_LOCALES } from '@rediacc/locales';
 // ---------------------------------------------------------------------------
 // Positional-syntax pre-scan
 //

@@ -6,8 +6,9 @@
  * one place instead of being re-implemented (and eventually got wrong) three
  * times.
  */
-import fs from 'node:fs';
+
 import { Buffer } from 'node:buffer';
+import fs from 'node:fs';
 
 /** Blob copy granularity. Peak RSS is a small constant multiple of this. */
 export const COPY_CHUNK = 8 * 1024 * 1024;

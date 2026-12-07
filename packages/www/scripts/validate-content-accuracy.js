@@ -258,7 +258,8 @@ const FORENSIC_TRAIL_RE = /forensic[ -]trail/i;
 const FORENSIC_GRADE_RE = /forensic[ -]grade/i;
 const HASH_CHAINED_RE = /hash-chained/i;
 const AUDIT_LOG_RE = /audit[ -]log/i;
-const CHAIN_SCOPE_RE = /chained per org and (?:per )?day|per org and (?:per )?day|chained per file|day file/i;
+const CHAIN_SCOPE_RE =
+  /chained per org and (?:per )?day|per org and (?:per )?day|chained per file|day file/i;
 
 // Each entry exempts one line (file suffix plus a substring of the line) and states why the claim holds there. An entry without a reason exempts nothing.
 export const CLAIM_OVERSTATEMENT_ALLOWLIST = [

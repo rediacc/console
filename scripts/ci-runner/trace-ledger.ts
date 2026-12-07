@@ -1641,6 +1641,17 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     coveragePct: 0.3,
     seconds: 2.3,
   },
+  'check:ci-import-order': {
+    tracedAt: '2026-12-07T01:34Z',
+    tree: 'e5c5701187d9fe0f35000f87833d74e89637525d',
+    verdict: 'whole-tree',
+    reason:
+      'exited 1 under the trace, so the read set may be partial; fix the gate or its environment and re-trace',
+    reads: 19216,
+    listed: 1035,
+    coveragePct: 100,
+    seconds: 25.8,
+  },
   'check:ci-inline-suppressions': {
     tracedAt: '2026-11-24T09:06Z',
     tree: 'dbafcae177477c6154df23d1be9cc8f7f49d6db6',
