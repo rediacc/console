@@ -201,9 +201,25 @@ def _with_dependents(rows, seed) -> frozenset:
 
 # The carry-exempt kinds whose verdict hangs on state no lease holds (a live service, the calendar, git history and branch state), so their red opens no area. `cache` is left out: a gate exempt for an untracked cache (`check:ci-pytest`, `check:ci-gen-gates`) turns red on code a lease wrote and keeps holding the leases that select it.
 OUTSIDE_KINDS = frozenset({"network", "clock", "history"})
-# Gates that read outside state only incidentally and turn red on code a lease wrote, so they keep holding whatever their kind or `env` entry says: `check:ci-account-portal` (network: npm ci, tsc and vite build of private/account), `check:ci-renet` (network: Go may fetch a toolchain or a module, the lint and tests are the verdict), `check:ci-lockfile` (network: the registry resolves the tracked lockfile, which a lease edits), and `build:www` (an `env` GITHUB_TOKEN only lifts an API rate limit for the Astro build).
+# Gates that read outside state only incidentally and turn red on code a lease wrote, so they keep holding whatever their kind or `env` entry says.
+#   network: `check:ci-account-portal` (npm ci, tsc and vite build of private/account), `check:ci-renet` (Go may fetch a toolchain or a module, the lint and tests are the verdict), `check:ci-lockfile` (the registry resolves the tracked lockfile, which a lease edits).
+#   env: `build:www` (its GITHUB_TOKEN only lifts an API rate limit for the Astro build).
+#   history: `check:ci-runner-selftest` (the runner's own selftest over scripts/ci-runner, which a lease edits), `check:ci-guard-mutations` and `check:ci-guard-mention-anchoring` (they run the hook guards a lease edits), `check:ci-paths-origin` (every gate glob against the tracked files: a lease adding, deleting or moving a file or a glob turns it red), `check:ci-renet-types` (the generated types against private/renet code a lease edits; only the `git describe` stamp reads history), `check:ci-commit-citations` (a code or test file a lease writes cites a sha origin/main does not carry), `check:ci-gate-paths-honest` (re-traces the gates whose scripts a lease's diff changed).
+# The history gates left out read only `agent/**`, commit trailers or branch records, which no lease writes: check:ci-plan-deps, check:ci-plan-boxes, check:ci-plan-implementation, check:ci-plan-citations, check:ci-plan-record, check:ci-plan-live-proof, check:ci-decision-ids, check:ci-reggate-debt, check:ci-review-resolutions, check:ci-pr-task-trailers, check:ci-release-note-trailers, and check:ci-docker-image-freshness (Docker Hub tags and submodule history).
 CODE_VERDICT_GATES = frozenset(
-    {"check:ci-account-portal", "check:ci-renet", "check:ci-lockfile", "build:www"}
+    {
+        "check:ci-account-portal",
+        "check:ci-renet",
+        "check:ci-lockfile",
+        "build:www",
+        "check:ci-runner-selftest",
+        "check:ci-guard-mutations",
+        "check:ci-guard-mention-anchoring",
+        "check:ci-paths-origin",
+        "check:ci-renet-types",
+        "check:ci-commit-citations",
+        "check:ci-gate-paths-honest",
+    }
 )
 
 

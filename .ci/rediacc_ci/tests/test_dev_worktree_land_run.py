@@ -5642,7 +5642,18 @@ def test_batch_an_open_area_of_an_env_gate_holds_no_lease(repo, tmp_path):
 
 @pytest.mark.parametrize(
     ("gate", "kind"),
-    [("check:state", "cache"), ("check:ci-renet", "network"), ("check:ci-lockfile", "network")],
+    [
+        ("check:state", "cache"),
+        ("check:ci-renet", "network"),
+        ("check:ci-lockfile", "network"),
+        ("check:ci-runner-selftest", "history"),
+        ("check:ci-guard-mutations", "history"),
+        ("check:ci-guard-mention-anchoring", "history"),
+        ("check:ci-paths-origin", "history"),
+        ("check:ci-renet-types", "history"),
+        ("check:ci-commit-citations", "history"),
+        ("check:ci-gate-paths-honest", "history"),
+    ],
 )
 def test_control_an_open_area_of_a_cache_kind_or_code_verdict_gate_still_defers_the_lease(
     repo, tmp_path, gate, kind
@@ -5691,6 +5702,20 @@ def test_gates_outside_reads_the_exempt_kinds_and_names_an_unreadable_file(tmp_p
     assert found is None, found
     assert "could not be read" in problem, problem
     assert "no.json" in problem, problem
+
+
+@pytest.mark.parametrize("gate", ["check:ci-plan-boxes", "check:ci-pr-task-trailers"])
+def test_batch_an_open_area_of_a_history_gate_no_lease_writes_holds_no_lease(repo, tmp_path, gate):
+    """A history gate that reads only `agent/**` or commit trailers stays released."""
+    fake, _runs = fake_gates(tmp_path, rules=[(gate, ["f2.txt"], True)], per_path=False)
+    _carry_rules(repo, exempt=[gate], kind="history")
+    plant_marker(repo, sha="", open_delta={gate: "family:released"})
+    two = batch_lease(repo, "l2", {"f2.txt": "x\n"})
+    rc, lines = land_batch([two[0]], gates=_carrying(fake))
+    assert not any(line.startswith("deferred:") for line in lines), lines
+    assert (repo / "f2.txt").exists(), lines
+    assert marker_of(repo)["open_delta"] == {}, lines
+    assert rc == 0, lines
 
 
 def test_batch_unreadable_carry_rules_say_so_and_every_open_area_keeps_holding(repo, tmp_path):

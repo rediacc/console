@@ -770,3 +770,21 @@ def test_control_cache_kinds_and_code_verdict_gates_stay_in_tree_where_uncached_
         "check:ci-lockfile",
         "check:ci-account-portal",
     } <= ld.CODE_VERDICT_GATES
+
+
+HISTORY_CODE = (
+    "check:ci-runner-selftest",
+    "check:ci-guard-mutations",
+    "check:ci-guard-mention-anchoring",
+    "check:ci-paths-origin",
+    "check:ci-renet-types",
+    "check:ci-commit-citations",
+    "check:ci-gate-paths-honest",
+)
+HISTORY_RECORD = ("check:ci-plan-boxes", "check:ci-pr-task-trailers", "check:ci-review-resolutions")
+
+
+def test_history_gates_whose_red_a_lease_writes_hold_and_record_only_ones_are_released():
+    rows = [{"id": g} for g in HISTORY_CODE + HISTORY_RECORD]
+    found = ld.outside_state_gates(rows, dict.fromkeys(HISTORY_CODE + HISTORY_RECORD, "history"))
+    assert found == set(HISTORY_RECORD), found
