@@ -12,9 +12,7 @@
  * Until the shell classifier (GR15, GR16) lands every shell command counts as read-write.
  */
 
-import type { RdcConfig } from '@rediacc/shared/config-schema';
-import { type EffectivePolicy, mergePolicies, PolicyDocumentSchema } from '@rediacc/shared/policy';
-import { boundEffectivePolicy } from '../../config/policy-record.js';
+import { effectivePolicyOf } from '../../config/policy-record.js';
 import { changesState, repoOf, turnLedgerOf } from './ledger.js';
 import type { GuardCall, GuardModule, GuardStop } from './pipeline.js';
 
@@ -143,19 +141,6 @@ export function turnBudgetGuard(
       return result;
     },
   };
-}
-
-/**
- * The effective policy a config carries: the policy records bound to a remote config, else the
- * `policy` field of a local-file config, the sources serve/policy.ts authorizes against (the same
- * reading as ai-approval.ts `effectivePolicyOf`). A malformed local document carries none.
- */
-function effectivePolicyOf(config: RdcConfig): EffectivePolicy | null {
-  const bound = boundEffectivePolicy(config);
-  if (bound) return bound;
-  if (config.remote !== undefined || config.policy === undefined) return null;
-  const parsed = PolicyDocumentSchema.safeParse(config.policy);
-  return parsed.success ? mergePolicies(parsed.data) : null;
 }
 
 /**

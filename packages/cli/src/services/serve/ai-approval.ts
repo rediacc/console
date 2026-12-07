@@ -9,13 +9,10 @@ import {
   type AiDisableableMode,
   type DecisionTarget,
   disabledAiModes,
-  type EffectivePolicy,
-  mergePolicies,
-  PolicyDocumentSchema,
 } from '@rediacc/shared/policy';
 import { auditApproval, auditRefusal } from '../ai/approval-audit.js';
 import { isGrandTarget } from '../ai/autonomy.js';
-import { boundEffectivePolicy } from '../config/policy-record.js';
+import { effectivePolicyOf } from '../config/policy-record.js';
 import { toolRequestId } from './ai-chat-tools.js';
 import type { ApprovalRequest } from './ai-routes.js';
 import { prepareCommand } from './command-dispatch.js';
@@ -28,19 +25,6 @@ export const AI_APPROVAL_STEPUP_REQUIRED = 'AI_APPROVAL_STEPUP_REQUIRED';
 
 /** A request these routes refuse before any policy work. */
 export class BadAiRequest extends Error {}
-
-/**
- * The effective policy the config carries: the policy records bound to a remote config, else the
- * `policy` field of a local-file config (the same sources serve/policy.ts authorizes against). A
- * malformed local document disables nothing here; authorize() refuses every command under it.
- */
-function effectivePolicyOf(config: RdcConfig): EffectivePolicy | null {
-  const bound = boundEffectivePolicy(config);
-  if (bound) return bound;
-  if (config.remote !== undefined || config.policy === undefined) return null;
-  const parsed = PolicyDocumentSchema.safeParse(config.policy);
-  return parsed.success ? mergePolicies(parsed.data) : null;
-}
 
 /** The modes the policy disables for this caller (D6), in `AI_DISABLEABLE_MODES` order. */
 export function disabledModesFor(

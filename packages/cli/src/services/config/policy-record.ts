@@ -246,3 +246,17 @@ export function bindEffectivePolicy(config: RdcConfig, effective: EffectivePolic
 export function boundEffectivePolicy(config: RdcConfig): EffectivePolicy | undefined {
   return bound.get(config);
 }
+
+/**
+ * The effective policy a config carries for a reader that only needs the merged limits: the policy
+ * records bound to a remote config, else the `policy` field of a local-file config (the sources
+ * serve/policy.ts authorizes against). A malformed local document carries none; authorize() refuses
+ * every command under it.
+ */
+export function effectivePolicyOf(config: RdcConfig): EffectivePolicy | null {
+  const effective = boundEffectivePolicy(config);
+  if (effective) return effective;
+  if (config.remote !== undefined || config.policy === undefined) return null;
+  const parsed = PolicyDocumentSchema.safeParse(config.policy);
+  return parsed.success ? mergePolicies(parsed.data) : null;
+}
