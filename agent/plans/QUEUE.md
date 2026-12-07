@@ -59,10 +59,10 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 ## Promoted
 
 <!-- queue:progress:begin -->
-Promoted: 2 of 197 plans done, 2311 of 3298 boxes done (70%).
-Open boxes wait on: code 452, live run 434, done but not ticked 3, time 19, operator 32, GitHub 40, unsure 7.
-Partly done: 6 open boxes with landed parts (6 parts landed), 0 of them waiting only on a live run (0 parts owed).
-Pace to the newest tick (2026-12-07T16:30Z), from the box ledger history: last 24 hours: no box ledger history that old; last 7 days: no box ledger history that old.
+Promoted: 2 of 197 plans done, 2314 of 3298 boxes done (70%).
+Open boxes wait on: code 449, live run 434, done but not ticked 3, time 19, operator 32, GitHub 40, unsure 7.
+Partly done: 5 open boxes with landed parts (5 parts landed), 0 of them waiting only on a live run (0 parts owed).
+Pace to the newest tick (2026-12-07T16:43Z), from the box ledger history: last 24 hours: no box ledger history that old; last 7 days: no box ledger history that old.
 
 Columns: Code = code owed, Live = live run owed, Unticked = done but not ticked, Time = waits on a time window, Op = operator, GH = GitHub, Unsure = no rule decides it, Part = open boxes with landed parts / of those, waiting only on a live run.
 
@@ -232,7 +232,7 @@ Columns: Code = code owed, Live = live run owed, Unticked = done but not ticked,
 | 162 | PLAN-proof-tree.md | 10/12 | 2 open | 2 | - | - | - | - | - | - | - |
 | 163 | PLAN-run-animations.md | 19/35 | 16 open | 11 | 5 | - | - | - | - | - | - |
 | 164 | PLAN-email-templates.md | 8/10 | 2 open | 1 | 1 | - | - | - | - | - | - |
-| 165 | PLAN-box-lease-binding.md | 6/11 | 5 open | 5 | - | - | - | - | - | - | 1/0 |
+| 165 | PLAN-box-lease-binding.md | 7/11 | 4 open | 4 | - | - | - | - | - | - | - |
 | 166 | PLAN-settings-ui-components.md | 0/6 | 6 open | 6 | - | - | - | - | - | - | - |
 | 167 | PLAN-settings-ui-migration.md | 1/11 | 10 open | 6 | 4 | - | - | - | - | - | - |
 | 168 | PLAN-settings-ui-gates.md | 0/9 | 9 open | 5 | 4 | - | - | - | - | - | - |
@@ -251,11 +251,11 @@ Columns: Code = code owed, Live = live run owed, Unticked = done but not ticked,
 | 181 | PLAN-sma-onprem-ai.md | 3/19 | 16 open | 11 | 3 | - | - | 2 | - | - | - |
 | 182 | PLAN-sma-byo-relay.md | 2/23 | 21 open | 18 | 3 | - | - | - | - | - | - |
 | 183 | PLAN-sma-content-translation.md | 2/20 | 18 open | 12 | 4 | 2 | - | - | - | - | 1/0 |
-| 184 | PLAN-fu-security-now.md | 0/16 | 16 open | 11 | 5 | - | - | - | - | - | - |
+| 184 | PLAN-fu-security-now.md | 1/16 | 15 open | 10 | 5 | - | - | - | - | - | - |
 | 185 | PLAN-fu-signed-updates.md | 0/7 | 7 open | 3 | 3 | - | - | 1 | - | - | - |
 | 186 | PLAN-fu-legal.md | 0/6 | 6 open | 3 | 1 | - | - | 2 | - | - | - |
 | 187 | PLAN-fu-secrets.md | 0/12 | 12 open | 9 | 3 | - | - | - | - | - | - |
-| 188 | PLAN-fu-foundation.md | 1/24 | 23 open | 19 | 4 | - | - | - | - | - | - |
+| 188 | PLAN-fu-foundation.md | 2/24 | 22 open | 18 | 4 | - | - | - | - | - | - |
 | 189 | PLAN-fu-foundation-cluster.md | 0/7 | 7 open | 4 | 3 | - | - | - | - | - | - |
 | 190 | PLAN-fu-detection.md | 1/17 | 16 open | 11 | 4 | - | - | 1 | - | - | - |
 | 191 | PLAN-fu-rehearsal.md | 0/16 | 16 open | 11 | 5 | - | - | - | - | - | - |

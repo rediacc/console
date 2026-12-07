@@ -798,18 +798,18 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 5,
-      "done": 6,
+      "open": 4,
+      "done": 7,
       "open_sigs": [
         "57e7120a",
         "6f895332",
-        "733199c3",
         "82b10abf",
         "869d5322"
       ],
       "done_sigs": [
         "24ae6050",
         "4b4ceb22",
+        "733199c3",
         "81cdb854",
         "83d6e722",
         "83e51912",
@@ -2883,8 +2883,8 @@
       "owner": "164e0358",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 23,
-      "done": 1,
+      "open": 22,
+      "done": 2,
       "open_sigs": [
         "308ef8f8",
         "380cd5ef",
@@ -2898,7 +2898,6 @@
         "7c118b60",
         "81c30cce",
         "88947d90",
-        "8a242e93",
         "9146bca2",
         "9e07ba39",
         "a00b33d0",
@@ -2911,7 +2910,8 @@
         "f88c5aa1"
       ],
       "done_sigs": [
-        "2a8a26be"
+        "2a8a26be",
+        "8a242e93"
       ]
     },
     "agent/plans/PLAN-fu-legal.md": {
@@ -2986,8 +2986,8 @@
       "owner": "164e0358",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 16,
-      "done": 0,
+      "open": 15,
+      "done": 1,
       "open_sigs": [
         "08d3c558",
         "4848ba11",
@@ -3003,10 +3003,11 @@
         "d22ac567",
         "e863aade",
         "f255e09f",
-        "f9e9fe51",
         "fbc24e21"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "f9e9fe51"
+      ]
     },
     "agent/plans/PLAN-fu-signed-updates.md": {
       "status": "approved",

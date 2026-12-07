@@ -489,7 +489,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-backup-restore-target-license.md` | compacted | 56 | 0 | 0 | 5560 |
 | `agent/plans/PLAN-backup-schedule-origin-guard.md` | proposed | 47 | 1 | 3 | 7057 |
 | `agent/plans/PLAN-backup-toc-exact-opt-in.md` | proposed | 77 | 7 | 3 | 12893 |
-| `agent/plans/PLAN-box-lease-binding.md` | approved | 128 | 5 | 6 | 30613 |
+| `agent/plans/PLAN-box-lease-binding.md` | approved | 129 | 4 | 7 | 30706 |
 | `agent/plans/PLAN-bump-k3s-upstream-1-36-4.md` | compacted | 35 | 0 | 0 | 2420 |
 | `agent/plans/PLAN-canary-on-clusters.md` | proposed | 73 | 4 | 6 | 16985 |
 | `agent/plans/PLAN-cf-token-hardening.md` | draft | 62 | 5 | 3 | 10186 |
@@ -576,11 +576,11 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-fu-detection.md` | approved | 103 | 16 | 1 | 13645 |
 | `agent/plans/PLAN-fu-docs-translation.md` | approved | 46 | 5 | 0 | 4196 |
 | `agent/plans/PLAN-fu-foundation-cluster.md` | approved | 68 | 7 | 0 | 6304 |
-| `agent/plans/PLAN-fu-foundation.md` | approved | 149 | 23 | 1 | 20550 |
+| `agent/plans/PLAN-fu-foundation.md` | approved | 150 | 22 | 2 | 20726 |
 | `agent/plans/PLAN-fu-legal.md` | approved | 52 | 6 | 0 | 5593 |
 | `agent/plans/PLAN-fu-rehearsal.md` | approved | 100 | 16 | 0 | 12569 |
 | `agent/plans/PLAN-fu-secrets.md` | approved | 72 | 12 | 0 | 8940 |
-| `agent/plans/PLAN-fu-security-now.md` | approved | 92 | 16 | 0 | 12237 |
+| `agent/plans/PLAN-fu-security-now.md` | approved | 93 | 15 | 1 | 12413 |
 | `agent/plans/PLAN-fu-signed-updates.md` | approved | 56 | 7 | 0 | 5223 |
 | `agent/plans/PLAN-fu-surfaces.md` | approved | 75 | 14 | 0 | 9526 |
 | `agent/plans/PLAN-funnel-metrics.md` | approved | 73 | 3 | 6 | 12751 |

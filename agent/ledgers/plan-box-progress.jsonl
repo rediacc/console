@@ -236,3 +236,6 @@
 {"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-sma-secrets.md","sig":"5f36c41f","clause":"all","state":"live-owed","ref":"released #35eb165d","at":"2026-12-07T16:28:05Z"}
 {"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-sma-executor-cost.md","sig":"e2fe4ecd","clause":"all","state":"live-owed","ref":"released #2f844937","at":"2026-12-07T16:28:13Z"}
 {"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-cncf-conformance.md","sig":"d35de403","clause":"all","state":"live-owed","ref":"released #271221e4","at":"2026-12-07T16:28:20Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-org-security-levels.md","sig":"3114959b","clause":"all","state":"live-owed","ref":"released #4b1f26c9","at":"2026-12-07T16:39:21Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-sma-foundation.md","sig":"83acaa51","clause":"all","state":"live-owed","ref":"released #4b1f26c9","at":"2026-12-07T16:39:25Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-org-security-levels.md","sig":"3114959b","clause":"all","state":"live-owed","ref":"released #f73eda0e","at":"2026-12-07T16:39:32Z"}

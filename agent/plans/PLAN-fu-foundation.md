@@ -56,10 +56,11 @@ For every writer box the failing test and its fix land in one commit, with the r
   Depends on: none.
   Owns: the worklist item and the one correction line.
   Accept: `grep -n 'PLAN-fu-foundation.md#FD14' agent/plans/PLAN-cli-approval-tap.md` rc 0
-- [ ] FD1 [writer] Named-volume scope, content hash and binary flag on diff entries (private/renet/pkg/repodiff/filter.go:21-28, private/renet/pkg/repodiff/types.go:44-76).
+- [x] FD1 [writer] Named-volume scope, content hash and binary flag on diff entries (private/renet/pkg/repodiff/filter.go:21-28, private/renet/pkg/repodiff/types.go:44-76).
   Depends on: none.
   Owns: private/renet/pkg/repodiff/{types,engine,filter,confirm,walk,mountset}.go and their tests, private/renet/cmd/renet/repository_diff.go. Tests first: a change inside a named volume yields no entry today.
   Accept: `cd private/renet && go test ./pkg/repodiff/...` rc 0
+    (ticked) 2026-12-07T16:36:20Z by d778be9d: box judge tick: landed commit:51f98cf16932 commit:d41340b3711c commit:1975f16ee3ed; 5/5 clause(s) met; accept: 1 command(s) rc 0
 - [ ] FD2 [writer] Data-path classifier from container mounts; diff and merge skip the same names at every depth.
   Depends on: FD1, PLAN-fu-security-now.md#FS4.
   Owns: private/renet/pkg/repodiff/classify.go, private/renet/pkg/repository/pathclass.go (new), private/renet/pkg/repository/merge_plan.go. Tests first: a writable bind mount is classed CONFIG today.
