@@ -190,7 +190,7 @@ def _py_mode_writes(node, position):
 def _py_targets(node):
     """The path expressions the call `node` writes, or [] when it writes none. A path passed by keyword (`open(file=...)`, `shutil.move(src=..., dst=...)`) counts as one passed by position (review e8851dda.1)."""
     func = node.func
-    name = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", "")
+    name = _py_targets_name(node)
     receiver = func.value if isinstance(func, ast.Attribute) else None
     module = getattr(receiver, "id", "") if receiver is not None else ""
     named = [k.value for k in node.keywords if k.arg in _PY_PATH_KEYWORDS]
@@ -219,6 +219,11 @@ def _py_targets(node):
         # A module bound under another name (`import shutil as sh; sh.move(...)`).
         return [*node.args[:2], *named]
     return []
+
+
+def _py_targets_name(node):
+    """The called name of the call `node`: an attribute's name, or the bare function name."""
+    return node.func.attr if isinstance(node.func, ast.Attribute) else getattr(node.func, "id", "")
 
 
 def _py_bindings(tree):
@@ -254,8 +259,30 @@ def _py_store_write(code):
         return None
     bound = _py_bindings(tree)
 
+    def folded(expr, depth):
+        """The strings `expr` can evaluate to, folding `+`, f-strings, `/` and the path builders through the bindings, so a store path split across literals or names reads whole (review 2ee20b8c.1). An unreadable part folds to ""."""
+        if isinstance(expr, ast.Constant):
+            return [expr.value] if isinstance(expr.value, str) else [""]
+        if isinstance(expr, ast.Name) and depth < _PY_RESOLVE_DEPTH:
+            return [t for v in bound.get(expr.id, ())[:4] for t in folded(v, depth + 1)] or [""]
+        sep, parts = "", []
+        if isinstance(expr, ast.BinOp) and isinstance(expr.op, (ast.Add, ast.Div)):
+            sep, parts = ("/" if isinstance(expr.op, ast.Div) else ""), [expr.left, expr.right]
+        elif isinstance(expr, ast.JoinedStr):
+            parts = [getattr(v, "value", v) for v in expr.values]
+        elif isinstance(expr, ast.Call) and _py_targets_name(expr) in _PY_PATH_BUILDERS:
+            sep, parts = "/", expr.args
+        if not parts:
+            return [""]
+        out = [""]
+        for i, part in enumerate(parts):
+            out = [a + (sep if i else "") + b for a in out for b in folded(part, depth)][:16]
+        return out
+
     def texts(expr, depth, seen):
         yield ast.get_source_segment(code, expr) or ""
+        if depth == 0:
+            yield from folded(expr, 0)
         if depth >= _PY_RESOLVE_DEPTH:
             return
         for leaf in ast.walk(expr):

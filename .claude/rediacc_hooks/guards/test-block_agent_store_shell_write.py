@@ -115,6 +115,21 @@ WORLD_CASES = [
         False,
     ),
     (
+        "gzip appends to a store path split across literals",
+        "python3 - <<'EOF'\nimport gzip\np = 'agent/' + 'worklist/d778be9d.jsonl'\ngzip.open(p, 'at').write('x')\nEOF",
+        True,
+    ),
+    (
+        "open writes a store path joined from parts",
+        "python3 -c \"import os; open(os.path.join('agent', 'ledgers', 'effort-outcomes.jsonl'), 'a')\"",
+        True,
+    ),
+    (
+        "gzip reads a store path split across literals",
+        "python3 - <<'EOF'\nimport gzip\np = 'agent/' + 'worklist/d778be9d.jsonl'\ngzip.open(p, 'rt').read()\nEOF",
+        False,
+    ),
+    (
         "gzip writes beside the stores",
         "python3 -c \"import gzip; gzip.open('/tmp/x.gz', 'a')\"",
         False,
