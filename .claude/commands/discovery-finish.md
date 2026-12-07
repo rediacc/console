@@ -47,7 +47,7 @@ Invoke the `intake` skill with the brief path and the discovery folder (DECISION
 
 Each command finishes and has its exit code read before the next starts:
 
-1. `worklist.py --epic <me> new "<program title>"`, then commit the epic ledger on its own before anything cites it: `git diff -- agent/worklist/epics.jsonl` first. A pathspec commit takes the whole working file, so when another session's uncommitted rows are present, ask that session to commit them first, or include them only when they are finished rows already cited by committed commits, and say so in the message. The epic ledger is never part of the plan commit in step 7.
+1. `worklist.py --epic <me> new "<program title>"`, then commit the epic ledger on its own before anything cites it: `git diff -- agent/worklist/epics.jsonl` first. A pathspec commit takes the whole working file, so when another session's uncommitted rows are present, ask that session to commit them first, or include them only when they are finished rows already cited by committed commits, and say so in the message. Commit it with a message file written in its own call (subject `chore(worklist): epic <id> for the <slug> program`, a body line naming whose rows it carries, and the trailers `PR-TASK: <epic>` and `Plan-Box: none -- epic ledger row`), then `git commit -F <file> -- agent/worklist/epics.jsonl`. The epic ledger is never part of the plan commit in step 7.
 2. `worklist.py --plan-new <me> agent/plans/PLAN-<x>.md --write`, once per plan; plans can register as each writer finishes.
 3. `npm run check:ci-plan-boxes -- --update`, then `npm run check:ci-plan-record -- --update`.
 4. `npm run check:ci-prose-style`. Read the findings for the new paths, not only the exit code.
