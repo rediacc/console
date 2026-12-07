@@ -504,7 +504,9 @@ def _promoted(root) -> list[str]:
 
 
 class _Compiler:
-    def __init__(self, root, boxes, bindings, ready, skipped, judged, probe, trees, graph):
+    def __init__(
+        self, root, boxes, bindings, ready, skipped, judged, probe, trees, graph, static=False
+    ):
         import wl_boxready as B
         import wl_plandeps as D
         import wl_writersnow as W
@@ -520,6 +522,8 @@ class _Compiler:
         self.probe = probe
         self.trees = [str(t) for t in trees]
         self.graph = graph
+        # `box_classes` compiles with `static`: the absence rule reads no file, so the class of a box depends on the plan files and the judgment ledger alone (`absence`).
+        self.static = static
         self.rows: dict[tuple[str, str], Row] = {}
         self.pending: dict[tuple[str, str], _Box] = {}
         self.busy: set[tuple[str, str]] = set()
@@ -875,10 +879,21 @@ class _Compiler:
         return out
 
     def absence(self, box, unlock) -> Row:
-        """Rule 8 (check 6 of the survey): CODE-START needs a named file that is absent everywhere."""
+        """Rule 8 (check 6 of the survey): CODE-START needs a named file that is absent everywhere. Compiled `static`, no file is read: the box is CODE-START unless the judgment ledger answers it (rule `8-static`)."""
         files = [p for p in named_files(box.block) if self.anchored(p)]
         extra = {"unlock": unlock, "blockers": ()}
         note = ("; %s" % unlock) if unlock else ""
+        if self.static:
+            row = self.unsure(
+                box,
+                "8-static",
+                "absence: not read for the queue block; code owed unless judged" + note,
+                (CODE_START, PRESENT),
+                **extra,
+            )
+            if row.cls == UNSURE:
+                row = dataclasses.replace(row, cls=CODE_START, rule="8-static")
+            return row
         cands = (PRESENT, CODE_START)
         if not files:
             return self.unsure(
@@ -1524,3 +1539,193 @@ _SIG_RE = re.compile(r"(?<![#0-9A-Za-z])([0-9a-f]{8})(?![0-9A-Za-z])")
 def _sigless(text: str) -> str:
     """A cell with every bare 8-hex token broken, so `parse_survey` never reads an accept's commit sha or digest as one of the cluster's boxes."""
     return _SIG_RE.sub(lambda m: m.group(1)[:4] + "…" + m.group(1)[4:], text)
+
+
+# ---- the class of every open box, for the QUEUE.md progress block ------------------
+# Operator ruling ASKED:2026-12-07T07:44Z: the Promoted progress block says what the open boxes wait on, by the class this compiler gives each box. The block is a committed render that check:ci-plan-record compares in a clean checkout and in an export of HEAD's `agent/` alone (RC), so `box_classes` runs the same rules over the PLAN FILES AND THE JUDGMENT LEDGER ONLY: no binding (a lease is local state), no worklist item, no lease tree, every `Needs:` taken as met (`static_probe`: a need gates staffing, not what the box waits on), and no file read by the absence rule (`8-static`: a READY writer box is CODE-START unless a judge answered it). Reading the tree there would let a code commit that adds a file a box names move the committed block with no plan change, which the commit-time plan-renders check never sees. A box whose class rests on a binding in the live survey (IN-LEASE, LANDED-UNTICKED) therefore reads here by its text and its judgment alone; the block's partly done line (`agent/ledgers/plan-box-progress.jsonl`) carries the landed parts.
+#
+# CACHED BY INPUT HASH. Classing the Promoted queue costs about 2 s cold (838 open boxes: the graph 0.2 s, `ready_boxes` 1.0 s, the box read 0.3 s, the rules 0.6 s; measured 2026-12-07), too slow for a render every Stop-hook run pays. The answer is cached under TMPDIR, keyed on the bytes of every plan file under agent/plans, the judgment ledger, the plan rels asked for and the source of the modules the rules live in; hashing those costs about 30 ms. A commit moves no key.
+
+# The seven things an open box waits on, in the order the block names them, and the bucket of each class.
+WAITS = ("code", "live", "unticked", "time", "operator", "github", "unsure")
+WAIT_OF = {
+    CODE_START: "code",
+    CODE_LEAD: "code",
+    HELD: "code",
+    IN_LEASE: "code",
+    LANDED_UNTICKED: "unticked",
+    CLOSED_BY_RULING: "unticked",
+    PRESENT: "unticked",
+    GITHUB: "github",
+    TIME: "time",
+    OPERATOR: "operator",
+    UNSURE: "unsure",
+    **dict.fromkeys(LIVE_CLASSES, "live"),
+}
+CLASS_CACHE_NAME = "planqueue-classes-%s.json"
+# The modules whose rules decide a class: a change to any of them retires every cached answer.
+_CLASS_SOURCES = (
+    "wl_survey.py",
+    "wl_boxready.py",
+    "wl_plandeps.py",
+    "wl_planrec.py",
+    "wl_planenforce.py",
+    "wl_writersnow.py",
+)
+
+
+def static_probe():
+    """A `wl_boxready.NeedsProbe` that answers every need as met, so no class depends on a receipt, a deploy record or the upstream."""
+    import wl_boxready as B
+
+    def met(*_args) -> bool:
+        return True
+
+    return B.NeedsProbe(vmcheck=met, bench=met, pushed=met)
+
+
+# The checkout this module runs from: an RC export is an export of its HEAD (`tracked_view`).
+CODE_ROOT = pathlib.Path(__file__).resolve().parents[3]
+
+
+@dataclasses.dataclass(frozen=True)
+class TrackedView:
+    """Where the box ledger and its history are read for the pace line (`wl_planqueue.pace`): `git` is the work tree git runs in ("" when none), `export` True when the root is an export of that work tree's HEAD.
+
+    THE EXPORT CASE. check:ci-plan-record RC re-renders QUEUE.md from HEAD's `agent/` copied into a scratch directory with no git and no `.ci/` (`check_plan_record.export_head_agent`). Such a root is an export of the checkout this module runs from when its QUEUE.md equals that checkout's `HEAD:agent/plans/QUEUE.md`; its box ledger is then read at HEAD there, which is what the committed render read. Any other root without git (a fixture) has no tracked view.
+
+    Every git query goes through `wl_core.git_run`, whose HEAD-keyed cache answers a warm Stop-hook run without a process (test_wl_stop_speed_git).
+    """
+
+    git: str = ""
+    export: bool = False
+
+    def _run(self, *args) -> bytes | None:
+        import wl_core as C
+
+        if not self.git:
+            return None
+        got = C.git_run(self.git, list(args), timeout=60)
+        if got is None or got[0] != 0:
+            return None
+        return got[1]
+
+    def _text(self, *args) -> str | None:
+        out = self._run(*args)
+        return None if out is None else out.decode("utf-8", "replace")
+
+    def read(self, rel: str) -> str | None:
+        """A tracked file's text: the working tree's copy, or HEAD's blob for an export."""
+        if self.export:
+            return self._text("show", "HEAD:%s" % rel)
+        if not self.git:
+            return None
+        try:
+            return (pathlib.Path(self.git) / rel).read_text(encoding="utf-8")
+        except OSError:
+            return None
+
+    def log(self, rel: str) -> list[tuple[str, int]]:
+        """[(sha, author epoch)] of the commits reachable from HEAD that touch `rel`, newest first."""
+        out = []
+        for line in (self._text("log", "--format=%H %at", "HEAD", "--", rel) or "").splitlines():
+            sha, _, at = line.partition(" ")
+            if at.strip().isdigit():
+                out.append((sha, int(at)))
+        return out
+
+    def show(self, sha: str, rel: str) -> str | None:
+        return self._text("show", "%s:%s" % (sha, rel))
+
+
+def tracked_view(root) -> TrackedView:
+    """The `TrackedView` of `root`: its own work tree when it is one, the code checkout at HEAD when it is an export of it, else none."""
+    import wl_core as C
+
+    base = pathlib.Path(root).resolve()
+    if (base / ".git").exists():
+        got = C.git_run(str(base), ["rev-parse", "--show-toplevel"])
+        if got is not None and got[0] == 0:
+            top = got[1].decode("utf-8", "replace").strip()
+            if top and pathlib.Path(top).resolve() == base:
+                return TrackedView(str(base))
+        return TrackedView()
+    try:
+        mine = (base / "agent" / "plans" / "QUEUE.md").read_bytes()
+    except OSError:
+        return TrackedView()
+    code = TrackedView(str(CODE_ROOT), export=True)
+    if code._run("show", "HEAD:agent/plans/QUEUE.md") == mine:
+        return code
+    return TrackedView()
+
+
+def classify_boxes(root, rels, *, judgments=None, graph=None) -> dict[tuple[str, str], str]:
+    """{(plan rel, sig): class} of every open box of `rels`, by the compiler's rules over the plan files and the judgment ledger alone (the section comment above). `judgments` are the ledger rows (None reads the ledger)."""
+    import wl_boxready as B
+    import wl_plandeps as D
+
+    root = str(root)
+    rels = list(dict.fromkeys(rels))
+    if graph is None:
+        graph = D.Graph.load(root)
+    probe = static_probe()
+    ready, skipped = B.ready_boxes(
+        root, rels, items=(), graph=graph, probe=probe, live_agents=(), bindings={}
+    )
+    judged = _judged(read_judgments(root) if judgments is None else judgments)
+    boxes = _read_boxes(root, rels)
+    comp = _Compiler(root, boxes, {}, ready, skipped, judged, probe, (), graph, static=True)
+    return {(r.plan, r.sig): r.cls for r in comp.run()}
+
+
+def _class_key(root, rels) -> str:
+    h = hashlib.sha256()
+    h.update(json.dumps(list(rels)).encode("utf-8"))
+    base = pathlib.Path(root)
+    for path in sorted((base / "agent" / "plans").rglob("*.md")):
+        try:
+            data = path.read_bytes()
+        except OSError:
+            continue
+        h.update(b"\0p\0" + str(path.relative_to(base)).encode("utf-8") + b"\0" + data)
+    for path in [base / LEDGER_REL] + [pathlib.Path(__file__).with_name(n) for n in _CLASS_SOURCES]:
+        try:
+            h.update(b"\0s\0" + path.read_bytes())
+        except OSError:
+            h.update(b"\0missing\0" + str(path).encode("utf-8"))
+    return h.hexdigest()
+
+
+def _class_cache_path(root) -> pathlib.Path:
+    base = pathlib.Path(os.environ.get("TMPDIR", "/tmp"), "claude-worklist", ".judge")
+    tag = hashlib.sha1(str(pathlib.Path(root).resolve()).encode("utf-8")).hexdigest()[:12]
+    return base / (CLASS_CACHE_NAME % tag)
+
+
+def box_classes(root, rels) -> dict[tuple[str, str], str]:
+    """`classify_boxes`, cached by input hash (the section comment above). A cache that cannot be read or written is ignored: the answer is computed."""
+    root = str(root)
+    rels = list(dict.fromkeys(rels))
+    key = _class_key(root, rels)
+    cache = _class_cache_path(root)
+    try:
+        doc = json.loads(cache.read_text(encoding="utf-8"))
+        if doc.get("key") == key:
+            return {(p, s): c for p, s, c in doc.get("classes") or []}
+    except (OSError, ValueError, AttributeError, TypeError):
+        pass
+    got = classify_boxes(root, rels)
+    _write_cache(cache, {"key": key, "classes": sorted([p, s, c] for (p, s), c in got.items())})
+    return got
+
+
+def _write_cache(path: pathlib.Path, doc: dict) -> None:
+    """Write a cache file atomically; a failure is ignored, since every cache here is a memo of a computed answer."""
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_name(path.name + ".%d.tmp" % os.getpid())
+        tmp.write_text(json.dumps(doc), encoding="utf-8")
+        os.replace(tmp, path)
+    except OSError:
+        pass
