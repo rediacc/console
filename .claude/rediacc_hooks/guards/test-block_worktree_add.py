@@ -413,13 +413,14 @@ PROSE = {
         "npx tsx",
         (
             'const RED = "", NC = "", m = "x";\n'
+            'require("child_process").execSync("git status");\n'
             "console.error(`  ${RED}in the index, absent from the worktree:${NC} ${m}`);\n"
             "const seen = new Set<string>();\nseen.add(m);\n"
         ),
     ),
     "prose.py": (
         "python3",
-        'print("in the index, absent from the worktree")\nseen = set()\nseen.add(1)\n',
+        'import subprocess\nsubprocess.run(["git", "status"])\nprint("in the index, absent from the worktree")\nseen = set()\nseen.add(1)\n',
     ),
 }
 PROSE_REFUSED = {
@@ -431,7 +432,10 @@ PROSE_REFUSED = {
         "python3",
         'import subprocess\nW = "worktree"\nsubprocess.run(["git", W, "add", "/p"])\n',
     ),
-    "prose_verb.ts": ("npx tsx", "console.log(`the worktree we add here`);\n"),
+    "prose_verb.ts": (
+        "npx tsx",
+        'require("child_process").execSync("git status");\nconsole.log(`the worktree we add here`);\n',
+    ),
 }
 for prose_name, (_runner, prose_text) in {**PROSE, **PROSE_REFUSED}.items():
     pathlib.Path(FIXTURE_DIR, prose_name).write_text(prose_text, encoding="utf-8")
@@ -442,6 +446,52 @@ PROSE_ROWS = [
 REFUSED += [
     ("not prose: %s" % name, "%s %s/%s" % (runner, FIXTURE_DIR, name))
     for name, (runner, _text) in PROSE_REFUSED.items()
+]
+# #3a42fe36: an edited scripts/gen/gen-docs.ts gained a TypeScript generic arrow, the JS scanner gave up at its `<` and handed back the raw text, and a comment naming the tree beside the file's `Set.add` calls refused `npx tsx scripts/gen/gen-docs.ts --selftest` (measured 2026-12-07, rc 2). The text arm now needs a git invocation (`_runs_git_phrase`): `worktree` within GIT_WINDOW characters of a `git` word, followed by no subcommand this arm does not judge. GIT_SHAPES are allowed; each GIT_SHAPES_REFUSED twin runs the verb and stays refused, the generic arrow included.
+GIT_SHAPES = {
+    "gendocs_generic.ts": (
+        "npx tsx",
+        (
+            "// in the index, gone from the worktree -- see doc-providers.ts\n"
+            "const pick = <H extends string>(xs: H[]): H[] => xs;\n"
+            "const seen = new Set<string>();\n"
+            'seen.add(pick(["x"])[0]);\n'
+        ),
+    ),
+    "worktree_list.py": (
+        "python3",
+        (
+            "import subprocess\n"
+            'subprocess.run(["git", "worktree", "list", "--porcelain"])\n'
+            "seen = set()\nseen.add(1)\n"
+        ),
+    ),
+    "sentence_verb.ts": ("npx tsx", "console.log(`the worktree we add here`);\n"),
+}
+GIT_SHAPES_REFUSED = {
+    "generic_alias.ts": (
+        "npx tsx",
+        (
+            "const pick = <H extends string>(xs: H[]): H[] => xs;\n"
+            'const { execFileSync } = require("child_process");\n'
+            'const verb = pick(["add"])[0];\n'
+            'execFileSync("git", ["-c", "alias.wt=worktree", "wt", verb, "/p"]);\n'
+        ),
+    ),
+    "env_alias.sh": (
+        "bash",
+        "export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=alias.wt GIT_CONFIG_VALUE_0=worktree\ngit wt add /x\n",
+    ),
+}
+for shape_name, (_runner, shape_text) in {**GIT_SHAPES, **GIT_SHAPES_REFUSED}.items():
+    pathlib.Path(FIXTURE_DIR, shape_name).write_text(shape_text, encoding="utf-8")
+GIT_SHAPE_ROWS = [
+    ("no git invocation: %s" % name, "%s %s/%s" % (runner, FIXTURE_DIR, name))
+    for name, (runner, _text) in GIT_SHAPES.items()
+]
+REFUSED += [
+    ("a git invocation: %s" % name, "%s %s/%s" % (runner, FIXTURE_DIR, name))
+    for name, (runner, _text) in GIT_SHAPES_REFUSED.items()
 ]
 # The JS helper is also caught by the text reading (`_text_verdict` folds the concatenation), so only the shell rows depend on the script arm alone.
 SCRIPT_ARM_ROWS = [row for row in APART_ROWS if row[1].startswith("bash ")]
@@ -688,6 +738,7 @@ ALLOWED = [
     *COMMENTED_ROWS,
     DEPS_LIKE_ROW,
     *PROSE_ROWS,
+    *GIT_SHAPE_ROWS,
 ]
 
 # (family, text, does the comment-stripped text still name the phrase): the scanners on their own, both directions, and the raw-text fallback for a construct they do not read.
@@ -1038,7 +1089,7 @@ REVERSE = [
     (
         "the script arm reads two words anywhere",
         (
-            "    if _spells_invocation(masked) or _names_phrase(_code_text(family, masked)):\n",
+            "    if _spells_invocation(masked) or _runs_git_phrase(_code_text(family, masked)):\n",
             "    if _names_phrase(text):\n",
         ),
         _row(FALSE_POSITIVES, "a comment naming the tree beside git add"),
@@ -1158,6 +1209,25 @@ REVERSE = [
         ("_mentions_worktree(_slash_code_text(_mask_file_names(code)))", "None"),
         DEPS_LIKE_ROW,
     ),
+    # #3a42fe36: the phrase anywhere in code again refuses the gen-docs generic-arrow shape; the subcommand skip taken out refuses a `git worktree list` script beside a `.add(`; so each row is allowed BY the git-invocation reading.
+    (
+        "the script arm reads the phrase without a git invocation",
+        (
+            "_spells_invocation(masked) or _runs_git_phrase(_code_text(family, masked))",
+            "_spells_invocation(masked) or _names_phrase(_code_text(family, masked))",
+        ),
+        _row(GIT_SHAPE_ROWS, "no git invocation: gendocs_generic.ts"),
+    ),
+    (
+        "the git-invocation reading skips no subcommand",
+        ("        if after and after.group(1) in NOT_THIS_ARM:\n", "        if False:\n"),
+        _row(GIT_SHAPE_ROWS, "no git invocation: worktree_list.py"),
+    ),
+    (
+        "the git-invocation reading needs no git word",
+        ("        if not GIT_WORD.search(", "        if not True or not GIT_WORD.search("),
+        _row(GIT_SHAPE_ROWS, "no git invocation: sentence_verb.ts"),
+    ),
     # #90988086: with prose literals kept, the gen-docs shape and its Python twin are refused again, so each is allowed BY the prose drop.
     (
         "the JS scanner keeps a prose literal",
@@ -1187,7 +1257,7 @@ for label, pair, rows in (
     (
         "the script arm without the comment-stripped phrase",
         (
-            "_spells_invocation(masked) or _names_phrase(_code_text(family, masked))",
+            "_spells_invocation(masked) or _runs_git_phrase(_code_text(family, masked))",
             "_spells_invocation(masked)",
         ),
         SCRIPT_ARM_ROWS,

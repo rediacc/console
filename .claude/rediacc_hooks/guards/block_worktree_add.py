@@ -1641,10 +1641,34 @@ def _code_text(family, text):
     return text
 
 
+# A SCRIPT IS REFUSED FOR A GIT INVOCATION, NOT FOR TWO WORDS IN ITS CODE (#3a42fe36). The comment-stripped reading refused a script whose code held `worktree` anywhere and `add` or `create` anywhere, and when a scanner cannot place a construct `_code_text` hands back the raw text, comments included. Measured 2026-12-07: an edited scripts/gen/gen-docs.ts gained a TypeScript generic arrow (`<H extends NamerHit>(hits: H[]) => ...`), the JS scanner gave up at its `<`, and the comment "in the index, gone from the worktree" beside the file's `Set.add` calls refused `npx tsx scripts/gen/gen-docs.ts --selftest` until the edit was committed. So the reading now needs what a run of the verb needs: a `worktree` word within GIT_WINDOW characters of a `git` word (either side, so `GIT_CONFIG_VALUE_0=worktree git wt add` counts), whose next word is not a subcommand that is not this arm's (`list`, `prune`, `repair`, and the lease verbs this arm does not judge). `"git worktree " + verb`, `git -c alias.wt=worktree wt add` and `wt(){ git worktree "$@"; }` all keep it; a sentence naming the tree with no `git` beside it, and `["git", "worktree", "list"]`, do not.
+# OUT OF REACH, stated so a green is not read as more: the text arm no longer refuses a script that holds the `git` word more than GIT_WINDOW characters from `worktree` (`G = "git"` at the top, `[G, "-c", "alias.wt=worktree", "wt", "add"]` far below). Such a script is still judged as a `-c` program (`_code_verdict`, which folds a built string), and the adjacent spelling (`_spells_invocation`) is refused wherever it sits.
+GIT_WINDOW = 80
+GIT_WORD = re.compile(r"(?<![a-z0-9])git(?![a-z0-9])")
+WORKTREE_WORD = re.compile(r"(?<![a-z0-9])worktree(?![a-z0-9])")
+WORKTREE_NEXT = re.compile(r"[^a-z0-9]{0,16}([a-z0-9_]+)")
+NOT_THIS_ARM = frozenset({"list", "prune", "repair", "remove", "move", "lock", "unlock"})
+
+
+def _runs_git_phrase(text):
+    """Does a script's comment-stripped `text` name the phrase (`_names_phrase`) with a `worktree` word that sits in a git invocation: a `git` word within GIT_WINDOW characters, and no subcommand after it that this arm does not judge?"""
+    if not _names_phrase(text):
+        return False
+    bare = PHRASE_NOISE.sub("", text).lower()
+    for word in WORKTREE_WORD.finditer(bare):
+        if not GIT_WORD.search(bare, max(0, word.start() - GIT_WINDOW), word.end() + GIT_WINDOW):
+            continue
+        after = WORKTREE_NEXT.match(bare, word.end())
+        if after and after.group(1) in NOT_THIS_ARM:
+            continue
+        return True
+    return False
+
+
 def _file_verdict(family, text, depth):
-    """The arm a script run by path trips: "script" when its text spells the invocation (`_spells_invocation`) or names the phrase anywhere outside a comment (`_names_phrase` of `_code_text`), else what the same text trips as a `-c` program (a built string folded, an implicit concatenation `ast` joins, the port's `cmd_create`), or for a shell script as a command line."""
+    """The arm a script run by path trips: "script" when its text spells the invocation (`_spells_invocation`) or names the phrase in a git invocation outside a comment (`_runs_git_phrase` of `_code_text`), else what the same text trips as a `-c` program (a built string folded, an implicit concatenation `ast` joins, the port's `cmd_create`), or for a shell script as a command line."""
     masked = _mask_file_names(text)
-    if _spells_invocation(masked) or _names_phrase(_code_text(family, masked)):
+    if _spells_invocation(masked) or _runs_git_phrase(_code_text(family, masked)):
         return "script"
     if family == "shell":
         return shell_verdict(text, depth)
@@ -1840,11 +1864,11 @@ PROGRAM_NOTE = (
 )
 
 SCRIPT_MESSAGE = (
-    "❌ BLOCKED: this runs a script, by path or read on stdin from a file, whose text "
-    "names `worktree` together with `add` "
-    "or `create`, and the script is untracked or differs from HEAD. Such a script is refused "
-    "whatever it does with the words, because no reading of what a file can execute is "
-    "complete. A script whose file only QUOTES the words (a fixture table, a docstring, a "
+    "❌ BLOCKED: this runs a script, by path or read on stdin from a file, whose code "
+    "spells `worktree add` or `worktree create`, or names `worktree` beside a `git` word "
+    "with `add` or `create` in its code, and the script is untracked or differs from HEAD. "
+    "Such a script is refused without a proof that it runs the verb, because no reading of "
+    "what a file can execute is complete. A script whose file only QUOTES the words (a fixture table, a docstring, a "
     "selftest) has a safe path: commit it, then run it, because the hook does not read a tracked "
     "script unchanged from HEAD (`git status --porcelain -- <script>` must print nothing for "
     "it); a commit is not a review, so commit only a script whose text you have judged "

@@ -1243,7 +1243,7 @@ def test_block_worktree_add_script_refusal_names_the_rule(tmp_path):
     table.write_text(FILE_MENTIONS["table.py"], encoding="utf-8")
     rc, _out, err = dispatch.run_one("block_worktree_add", bash_json("python3 %s" % table))
     assert rc == 2
-    assert "names `worktree` together with `add`" in err
+    assert "names `worktree` beside a `git` word" in err
     assert "found inside the program text" not in err
     # CONTROL: the same text in a tracked, unchanged file is not read. A second file, because shellscan caches the tracked answer per file for the process.
     repo = tmp_path / "repo"
