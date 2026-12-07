@@ -11,6 +11,7 @@ import dataclasses
 import hashlib
 import importlib.util
 import json
+import re
 import subprocess
 import sys
 import types
@@ -1331,6 +1332,17 @@ def test_enterprise_owns_resolve_to_the_enterprise_check_and_not_to_account_smok
     assert LT.row_surfaces(touched, checks["account-smoke"], "bench") == []
 
 
+def test_every_enterprise_proof_step_binds_the_enterprise_bws_project() -> None:
+    """The lab's store_api_key refuses without ENTERPRISE_PROOF_BWS_PROJECT, and the recorder's environment never carries it (proof cycles of 2026-12-07 failed the signer step on it), so each step binds the id itself."""
+    steps = LT.registry()["enterprise-proof"].steps
+    assert [s.id for s in steps] == ["signer", "region-loss"]
+    for step in steps:
+        argv = list(step.argv)
+        tail = argv[argv.index("--") + 1 :]
+        assert tail[0] == "env", argv
+        assert re.fullmatch(r"ENTERPRISE_PROOF_BWS_PROJECT=[0-9a-f-]{36}", tail[1]), argv
+
+
 def test_the_old_map_reads_the_enterprise_owns_as_touching_no_surface(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -1362,7 +1374,9 @@ def test_the_enterprise_check_runs_both_proofs_on_bench_under_the_two_profiles()
     for run, verb in zip(runs, ("signer", "region-loss"), strict=True):
         split = run.argv.index("--")
         assert run.argv[:3] == ("python3", "-m", "rediacc_ci.core.bws_env")
-        assert run.argv[split + 1 :] == (
+        assert run.argv[split + 1 : split + 3] == ("env", run.argv[split + 2])
+        assert run.argv[split + 2].startswith("ENTERPRISE_PROOF_BWS_PROJECT=")
+        assert run.argv[split + 3 :] == (
             "python3",
             "-m",
             "rediacc_ci.enterprise.proof",
@@ -1422,7 +1436,7 @@ def test_an_enterprise_only_plan_records_the_enterprise_proof_from_the_head_tree
     assert admit.phases == [], "the enterprise surface has no VM phase, so no VM run is asked for"
     assert out.row["ladder"] == {"vm": None}
     ran = [c for c in bed.fake.calls if bed.fake.key(c) == "enterprise"]
-    assert [c[c.index("--") + 4] for c in ran] == ["signer", "region-loss"]
+    assert [c[c.index("--") + 6] for c in ran] == ["signer", "region-loss"]
     assert bed.fake.ran("wrangler") == 0, "a tooling deploy asks wrangler nothing"
     code, lines = LP.verify(bed.root, PLAN_REL)
     assert code == 0, lines
