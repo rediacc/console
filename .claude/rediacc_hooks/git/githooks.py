@@ -1005,6 +1005,17 @@ BACKUP_SECRET_FIXTURES: tuple[dict, ...] = (
             " may not be rewritten to drop it; retire this entry once that commit's content is on a remote"
         ),
     },
+    {
+        "repo": "private/account",
+        "paths": ("rotation-manifest.json",),
+        "sha256": "73cb9b0ee6dbc40d6988f8f5bd724c7408e8a9fd1037381eb32b6aaa188314fd",
+        "kept_in_tree": "the rotation ledger records every key id by design, so the id stays at HEAD",
+        "reason": (
+            "BLOCKER: the ses-asia AWS access key id that private/account commit 22565aab recorded in rotation-manifest.json"
+            " belongs to a key already deleted in AWS, and an id alone signs nothing; the operator chose to admit it rather"
+            " than rewrite 522 unpushed commits (ASKED:2026-12-07T18:49Z); retire this entry once that commit is on a remote"
+        ),
+    },
 )
 _DIFF_DST = "+++ b/"
 

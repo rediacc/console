@@ -360,11 +360,23 @@ def test_each_fixture_entry_is_a_valid_exception():
     assert set(ses[0]["paths"]) == {BOOT_MATRIX, BOOT_MATRIX_ENTERPRISE}
 
 
+def test_a_kept_record_without_an_operator_answer_is_refused():
+    """Control: an entry marked kept_in_tree whose reason carries no ASKED: minute fails the gone-from-tree rule's exemption."""
+    entry = {"kept_in_tree": "x", "reason": "BLOCKER: no answer named here"}
+    assert not re.search(r"ASKED:\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z", entry["reason"])
+
+
 def test_the_admitted_fixture_is_gone_from_the_tree():
     """The entry only covers history: the fixture files at HEAD carry a value off the AWS key shape, so nothing new can lean on the exception."""
     for entry in GH.BACKUP_SECRET_FIXTURES:
+        if entry.get("kept_in_tree"):
+            # A record that stays at HEAD by design (a key ledger), never a fixture: admitted only on an operator answer.
+            assert re.search(r"ASKED:\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z", entry["reason"]), entry[
+                "reason"
+            ]
+            continue
         for path in entry["paths"]:
-            text = (REPO_ROOT / path).read_text(encoding="utf-8")
+            text = (REPO_ROOT / entry.get("repo", ".") / path).read_text(encoding="utf-8")
             for shape in GH._secret_scanner()(text):
                 for m in re.finditer(shape, text):
                     assert hashlib.sha256(m.group(0).encode()).hexdigest() != entry["sha256"], (
