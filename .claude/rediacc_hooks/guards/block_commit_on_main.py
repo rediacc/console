@@ -16,12 +16,13 @@ WHAT IS JUDGED. Every `git commit` bash would run in the command (a `sh -c` payl
 
 WRITERS NEVER COMMIT IN THE MAIN CHECKOUT (section 3.2 of the commit-policy plan). The lead commits each writer's output once it has spot-checked it, so every git verb that creates a commit (`WRITER_VERBS`: `commit`, the landing verbs `cherry-pick`, `revert`, `merge`, `am`, `rebase`, `pull` and `commit-tree` with their no-commit forms, and the ref writers `fast-import`, `filter-branch`, `filter-repo` and `replay`, in any `-C`/`cd` spelling and in any submodule of this checkout) from a sub-agent is refused on any branch, unless its repository is a lease tree (`commit_policy.lease_root`), where the writer commits on the detached HEAD and the lead lands it. T0(a) settled how a sub-agent is recognised: PreToolUse fires for a sub-agent's Bash call (probed live 2026-10-04 from a writer: a `timeout 1 sleep 600` was refused by `block_long_sleep`), and the payload carries `agent_id` and `agent_type` only for a sub-agent, never on a main-loop call (measured 2026-08-09, `.claude/hooks/trapguard/dispatch.py`). There is no exemption (operator /ask 2026-10-04 declined one for `pr-babysitter`): a delegated `/pr-babysit bg` loop reports, and the lead commits. Before #60454abe only `commit` was judged, and a landing sub-agent ran `git -C private/renet cherry-pick` in the main checkout unrefused (2026-11-06). A sequencer's `--abort`/`--quit` and the read-only `--show-current-patch` create nothing and stay admitted.
 
-THE VERB IS THE ONE GIT RUNS, NOT THE ONE TYPED (#6bb5e37a). Until then `git -c alias.cp=cherry-pick cp <sha>`, or `git cp` with `alias.cp` in the repository's config, created a commit from a sub-agent unrefused. `resolve` follows the typed verb through the command line's `-c`/`--config-env`/`GIT_CONFIG_*` and the configuration git reads where it runs (`-C` included), alias by alias up to `ALIAS_DEPTH`. Where it cannot read the answer (a `!shell` alias, an unreadable configuration, a chain past the cap, a name that is neither a command nor an alias, a `git config` naming an alias earlier in the same command, or any earlier clause that can write a file, such as `printf '[alias]...' >> .git/config`) a sub-agent in the main checkout is refused, never admitted unread. Lease and lead behave exactly as before.
+THE VERB IS THE ONE GIT RUNS, NOT THE ONE TYPED (#6bb5e37a). Until then `git -c alias.cp=cherry-pick cp <sha>`, or `git cp` with `alias.cp` in the repository's config, created a commit from a sub-agent unrefused. `resolve` follows the typed verb through the command line's `-c`/`--config-env`/`GIT_CONFIG_*` and the configuration git reads where it runs (`-C` included), alias by alias up to `ALIAS_DEPTH`. Where it cannot read the answer (a `!shell` alias, an unreadable configuration, a chain past the cap, a name that is neither a command nor an alias, a `git config` naming an alias earlier in the same command, or any earlier clause that can redefine it: a file written anywhere but a plain temporary file, such as `printf '[alias]...' >> .git/config`, a shell function named `git`, or an assigned `PATH`, `HOME`, `XDG_CONFIG_HOME` or `GIT_*`) a sub-agent in the main checkout is refused, never admitted unread. Lease and lead behave exactly as before.
 
 THE GIT-LEVEL TWIN. `.claude/rediacc_hooks/git/commit-msg` enforces the same rule on every commit in a checkout whose `core.hooksPath` points there, including the operator's own terminal; that layer honours `COMMIT_POLICY_OK=1`, this one never does.
 """
 
 import os
+import re
 import shlex
 import subprocess
 import typing
@@ -327,14 +328,121 @@ def _redirect_target(run):
     return ""
 
 
-def _file_writer(run):
-    """A label for a non-git `run` that can write a git configuration file, "" for one that cannot: an `INERT_COMMANDS` name with no output redirect, and `eval` or a `sh -c` payload, whose own runs this loop judges in turn."""
+# ONLY A CLAUSE THAT CAN REDEFINE A LATER VERB FAILS IT CLOSED (guard misfire 2026-12-07, #a43284ad). `mkdir -p /tmp/x && cd /tmp/x && git -C <checkout> archive <sha> agent/plans | tar -x` from a sub-agent was refused as "`mkdir -p ...` earlier in the same command can redefine `archive`", twice in one day, while the same `git archive` alone was admitted. A later verb is redefined only by a git configuration file, a shell definition of `git`, an assigned `PATH`, `HOME`, `XDG_CONFIG_HOME` or `GIT_*`, or a sourced file. So a file written under the temporary directory is harmless when its resolved path (a link followed at hook time) has no `.git` component, no `config` in its name and is no directory on PATH; `mkdir` writes no file at all; and a `cp` or `tee` is harmless when every file it writes is. A link made earlier in the same command is the one thing the hook-time resolution cannot see, so a `cp` with any option that can make or keep a link (`-s`, `-l`, `-a`, `-d`, `-P`, `-r`, `-R`) stays a writer.
+TMP_ROOTS = ("/tmp",)
+DEV_SINKS = ("/dev/null", "/dev/stdout", "/dev/stderr", "/dev/tty")
+# The variables whose assignment earlier in the command changes which `git` runs or which configuration it reads.
+REDEFINING_VARS = frozenset(("PATH", "HOME", "XDG_CONFIG_HOME"))
+# `cp` options that write only the named destination: no link made or kept, no tree walked.
+CP_SAFE_SHORT = frozenset("fvnipuLT")
+CP_SAFE_LONG = frozenset(
+    (
+        "--force",
+        "--verbose",
+        "--no-clobber",
+        "--interactive",
+        "--update",
+        "--dereference",
+        "--no-target-directory",
+    )
+)
+TEE_SAFE = frozenset(("-a", "-i", "-p", "--append", "--ignore-interrupts"))
+# A shell function named `git`, in either spelling, makes every later `git` word run its body.
+GIT_FUNCTION = re.compile(r"(?:^|[\s;&|({])(?:function\s+git(?=[\s({])|git\s*\(\s*\))")
+
+
+def _run_cwd(run, base):
+    """The directory a relative path of `run` resolves against: its `cd` target joined onto `base`, `base` with none."""
+    rel = run.cwd
+    if rel in (None, "", "."):
+        return base
+    return rel if rel.startswith("/") else os.path.join(base, rel)
+
+
+def _harmless_target(target, run, base):
+    """Whether a file `run` writes at `target` cannot redefine a later git verb: a /dev sink, or a temporary file that resolves to no git directory, no configuration name and no directory on PATH."""
+    if target in DEV_SINKS or target.startswith("/dev/fd/"):
+        return True
+    if not target or any(mark in target for mark in ("$", "`", "\0", "~")):
+        return False
+    here = _run_cwd(run, base)
+    if any(mark in here for mark in ("$", "`", "\0", "~")):
+        return False
+    real = os.path.realpath(os.path.join(here, target))
+    if not any(real.startswith(os.path.realpath(root) + "/") for root in TMP_ROOTS):
+        return False
+    parts = real.split("/")
+    if ".git" in parts or "config" in parts[-1].lower():
+        return False
+    on_path = {os.path.realpath(d) for d in os.environ.get("PATH", "").split(":") if d}
+    return os.path.dirname(real) not in on_path and real not in on_path
+
+
+def _cp_writes(argv):
+    """The files a `cp` argv writes, None when an option can make a link, walk a tree or is not read here."""
+    dest, operands, end, k = None, [], False, 0
+    while k < len(argv):
+        arg = argv[k]
+        if end or arg == "-" or not arg.startswith("-"):
+            operands.append(arg)
+        elif arg == "--":
+            end = True
+        elif arg in ("-t", "--target-directory"):
+            if k + 1 >= len(argv):
+                return None
+            dest = argv[k + 1]
+            k += 1
+        elif arg.startswith("--target-directory="):
+            dest = arg.split("=", 1)[1]
+        elif arg.startswith("--"):
+            if arg not in CP_SAFE_LONG:
+                return None
+        elif not set(arg[1:]) <= CP_SAFE_SHORT:
+            return None
+        k += 1
+    named = [] if dest is not None else operands[-1:]
+    if dest is None:
+        if len(operands) < 2:
+            return None
+        dest, operands = operands[-1], operands[:-1]
+    # The destination is a file or a directory depending on the disk at run time, so both readings are judged.
+    return named + [os.path.join(dest, os.path.basename(src)) for src in operands]
+
+
+def _tee_writes(argv):
+    """The files a `tee` argv writes, None when an option is not read here."""
+    files = []
+    for arg in argv:
+        if arg.startswith("-") and arg != "-":
+            if arg not in TEE_SAFE and not arg.startswith("--output-error"):
+                return None
+        else:
+            files.append(arg)
+    return files
+
+
+def _redefining_var(run):
+    """`NAME=...` for a variable assigned earlier in the command that changes which `git` runs or which configuration it reads, "" for none."""
+    for name in getattr(run, "vars", None) or {}:
+        if name in REDEFINING_VARS or name.startswith("GIT_"):
+            return "%s=..." % name
+    return ""
+
+
+def _file_writer(run, base=""):
+    """A label for a non-git `run` that can redefine a later git verb (write a git configuration file, define or source something), "" for one that cannot: an `INERT_COMMANDS` name or `mkdir` whose redirects all land on harmless targets, a `cp` or `tee` that writes only harmless targets, and `eval` or a `sh -c` payload, whose own runs this loop judges in turn."""
+    from rediacc_hooks import shellscan
+
     name = commit_policy._base(run.name)
-    target = _redirect_target(run)
-    if target:
-        return "%s > %s" % (name, target)
-    if name in INERT_COMMANDS:
+    for target in shellscan.redirect_targets(run):
+        if not _harmless_target(target, run, base):
+            return "%s > %s" % (name, target)
+    if name in INERT_COMMANDS or name == "mkdir":
         return ""
+    if name in ("cp", "tee"):
+        writes = (_cp_writes if name == "cp" else _tee_writes)(list(run.argv))
+        if writes is not None and all(_harmless_target(w, run, base) for w in writes):
+            return ""
     # A `sh -c` payload and an `eval` string are walked into runs of their own, which this loop judges in turn.
     if name == "eval" or (name in ("sh", "bash", "dash", "zsh") and "-c" in run.argv):
         return ""
@@ -391,26 +499,31 @@ TWO_TREE_DEFECT = ("trees = commit_policy.bound_trees(root)", "trees = [root]")
 
 def writer_runs(cmd, base, created=frozenset()):
     """Every git invocation in `cmd` that creates a commit (`WRITER_VERBS`, through any alias), minus a sequencer's `--abort`/`--quit`/`--show-current-patch`, plus every one `resolve` cannot read."""
+    from rediacc_hooks import shellscan
+
     found = []
-    defining = ""
+    defining = "function git" if GIT_FUNCTION.search(cmd) else ""
     for run in commit_policy.runs(cmd):
         if commit_policy._base(run.name) != "git":
-            label = _file_writer(run)
+            label = _file_writer(run, base)
             if label and not defining:
                 defining = label
             continue
         write = resolve(run, base, created)
         # A git run whose output is redirected into a file can write a configuration too (`git log --format='[alias]...' > .git/config`, review fab28346.1), so a LATER verb's alias is as unreadable as after any other file writer; this run itself is judged as it reads now.
-        redirected = _redirect_target(run)
+        redirected = next(
+            (t for t in shellscan.redirect_targets(run) if not _harmless_target(t, run, base)), ""
+        )
         if redirected and not defining:
             later_defining = "git %s > %s" % (run.argv[0] if run.argv else "", redirected)
         else:
             later_defining = ""
         # An alias read at hook time is the configuration BEFORE the command runs, so a `git config` earlier in the same command that names an alias or an include can redefine what the later verb means.
-        if defining and not write.refusal and write.typed not in WRITER_VERBS | PLAIN_VERBS:
+        redefining = defining or _redefining_var(run)
+        if redefining and not write.refusal and write.typed not in WRITER_VERBS | PLAIN_VERBS:
             write = write._replace(
                 refusal="`%s` earlier in the same command can redefine `%s`"
-                % (defining, write.typed)
+                % (redefining, write.typed)
             )
         if write.typed == "config" and any(
             "alias" in a.lower() or "include" in a.lower() or a in ("-e", "--edit")

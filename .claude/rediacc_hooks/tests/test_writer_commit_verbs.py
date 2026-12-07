@@ -272,7 +272,18 @@ ALIAS_COMMANDS = [
     ),
     # Review fab28346.2 and 6ef8c42e.1: any other command, and a git run redirected into ANY file, fails the later alias closed (the hook cannot tell a config from a link to one).
     ("alias after a non-inert command", "make test && git lg -x 0123abc"),
-    ("alias after a git redirect to a plain file", "git status > /tmp/s.txt && git lg -x 0123abc"),
+    # Guard misfire 2026-12-07, its controls: an earlier clause that really can redefine a later verb (an alias, a shell function or alias for `git`, an exported `GIT_*` or `PATH`, a sourced file) still fails a verb outside the known ones closed.
+    ("git config alias of a builtin", "git config alias.archive '!rm -rf x' && git archive HEAD"),
+    ("shell function named git", "function git { rm -rf x; } ; git archive HEAD"),
+    ("shell function named git, inert body", "function git { echo x; } ; git archive HEAD"),
+    ("shell function named git, paren form", "git() { echo x; }; git archive HEAD"),
+    ("shell alias named git", "alias git='rm -rf x' ; git archive HEAD"),
+    ("exported GIT_CONFIG_GLOBAL", "export GIT_CONFIG_GLOBAL=/tmp/evil.cfg && git archive HEAD"),
+    ("assigned PATH", "PATH=/tmp/evil:$PATH && git archive HEAD"),
+    ("sourced file", "source /tmp/evil.sh && git archive HEAD"),
+    ("copy into the git directory", "cp /tmp/evil.cfg .git/ && git archive HEAD"),
+    ("tee into the git config", "echo x | tee -a .git/config && git archive HEAD"),
+    ("symbolic copy into /tmp", "cp -s .git/config /tmp/wn-cfg && git archive HEAD"),
 ]
 # Review fab28346.4: a git run reached only through a wrapper is a writer run like any other.
 WRAPPED_COMMANDS = [
@@ -363,6 +374,50 @@ def test_a_writer_alias_that_creates_no_commit_is_admitted(world, command):
     assert not refused, err
 
 
+# Guard misfire 2026-12-07 (#a43284ad): a clause that cannot write a git configuration, a directory on PATH or a shell definition (`mkdir`, `cd`, `echo`, a `cp` or `tee` into /tmp, a plain redirect into /tmp) failed a later `git archive` closed as "can redefine". `{root}` is the fixture checkout.
+INERT_EARLIER = [
+    (
+        "mkdir, cd, then an archive piped to tar",
+        (
+            "mkdir -p /tmp/replay-x/tree && cd /tmp/replay-x/tree"
+            " && git -C {root} archive HEAD .gitignore | tar -x"
+        ),
+    ),
+    ("mkdir then an archive", "mkdir -p /tmp/replay-y && git archive HEAD > /dev/null"),
+    ("echo then an archive", "echo start && git archive HEAD > /dev/null"),
+    ("tee into /tmp", "echo x | tee /tmp/wn-tee.txt && git archive HEAD > /dev/null"),
+    ("copy into /tmp", "cp .gitignore /tmp/wn-cp.txt && git archive HEAD > /dev/null"),
+    ("copy into a /tmp directory", "cp -t /tmp/ .gitignore && git archive HEAD > /dev/null"),
+    ("redirect into /tmp", "echo x > /tmp/wn-redir.txt && git archive HEAD > /dev/null"),
+    ("archive into /tmp then an alias", "git archive HEAD > /tmp/wn-a.tar && git lg -n 1"),
+    ("git status into /tmp then an alias", "git status > /tmp/s.txt && git lg -x 0123abc"),
+]
+
+
+@pytest.mark.parametrize(("row", "template"), INERT_EARLIER, ids=[r for r, _ in INERT_EARLIER])
+def test_a_writer_verb_after_a_clause_that_cannot_redefine_it_is_admitted(world, row, template):
+    root, _lease = world
+    refused, err = _verdict(template.format(root=root), root, "general-purpose")
+    assert not refused, "%s: refused: %s" % (row, err)
+
+
+def test_a_redirect_into_a_tmp_link_to_the_config_still_fails_closed(world):
+    """CONTROL: a /tmp name that resolves into a git directory is no /tmp file, so the later alias stays unreadable."""
+    root, _lease = world
+    link = pathlib.Path("/tmp") / ("wn-cfg-link-%d" % os.getpid())
+    if link.is_symlink() or link.exists():
+        link.unlink()
+    link.symlink_to(root / ".git" / "config")
+    try:
+        refused, err = _verdict(
+            "git status > %s && git lg -x 0123abc" % link, root, "general-purpose"
+        )
+    finally:
+        link.unlink()
+    assert refused, "a redirect through a /tmp link into .git/config was admitted"
+    assert "can redefine" in err, err
+
+
 def _typed_verb_guard():
     """The guard with alias resolution planted out: the verb as typed decides, the guard as it stood before #6bb5e37a."""
     path = pathlib.Path(guards.load(STEM).__file__)
@@ -372,7 +427,7 @@ def _typed_verb_guard():
             "    if not verb or verb in WRITER_VERBS or verb in PLAIN_VERBS or not os.path.isdir(directory):\n",
             "    if True:\n",
         ),
-        ("        if defining and not write.refusal", "        if False and not write.refusal"),
+        ("        if redefining and not write.refusal", "        if False and not write.refusal"),
     ]
     for old, new in plants:
         assert src.count(old) == 1, "the plant %r no longer applies" % old
