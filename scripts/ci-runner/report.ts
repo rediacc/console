@@ -1002,13 +1002,13 @@ export function streamSelftest(): { failures: string[]; assertions: number } {
         midRun.torn === 0 &&
         midRun.planned.join() === 'w:ok,w:red,w:never' &&
         midRun.unfinished.join() === 'w:never' &&
-        midRun.settled['w:ok']?.status === 'ok' &&
-        midRun.settled['w:ok']?.exitCode === 0 &&
-        midRun.settled['w:ok']?.ms === 1500 &&
-        midRun.settled['w:red']?.status === 'fail' &&
-        midRun.settled['w:red']?.exitCode === 1 &&
-        midRun.settled['w:red']?.timedOutMs === 5000 &&
-        midRun.settled['w:red']?.findings?.join() === 'rule/k9',
+        midRun.settled['w:ok'].status === 'ok' &&
+        midRun.settled['w:ok'].exitCode === 0 &&
+        midRun.settled['w:ok'].ms === 1500 &&
+        midRun.settled['w:red'].status === 'fail' &&
+        midRun.settled['w:red'].exitCode === 1 &&
+        midRun.settled['w:red'].timedOutMs === 5000 &&
+        midRun.settled['w:red'].findings?.join() === 'rule/k9',
       `rows written by openReportFile must read back as settled gates with a missing end row, got ${JSON.stringify(midRun)}`
     );
     sink.end(1, 42);

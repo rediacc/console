@@ -28,7 +28,15 @@ import {
   type RuleInstance,
 } from '../data/source-rules.ts';
 import { isEntryPoint } from '../lib/entry-point.js';
-import { type Finding, type RuleModule, runJsonRule, runSourceRule } from '../lib/rule-host.ts';
+import {
+  type AnyNode,
+  type Finding,
+  type PreparedSource,
+  prepareSource,
+  type RuleModule,
+  runJsonRule,
+  runSourceRule,
+} from '../lib/rule-host.ts';
 import { shared } from '../lib/runtmp.js';
 import { foldedControl } from './lib/run-control.js';
 
@@ -121,11 +129,16 @@ export async function lintFile(posixPath: string): Promise<TaggedFinding[]> {
   const abs = path.join(REPO_ROOT, posixPath);
   const code = fs.readFileSync(abs, 'utf8');
   const out: TaggedFinding[] = [];
+  // One parse per file for every source instance in scope (rule-host.ts prepareSource): parsing per instance was most of this gate's wall.
+  let prepared: PreparedSource | undefined;
   for (const instance of instances) {
     const rule = await loadRuleModule(instance.modulePath, instance.exportName);
     const run = { filename: abs, cwd: REPO_ROOT, options: instance.options ?? [] };
+    if (instance.kind !== 'json') prepared ??= prepareSource(code, abs);
     const findings =
-      instance.kind === 'json' ? runJsonRule(rule, code, run) : runSourceRule(rule, code, run);
+      instance.kind === 'json'
+        ? runJsonRule(rule, code, run)
+        : runSourceRule(rule, code, run, prepared);
     for (const f of findings) out.push({ ...f, ruleId: instance.ruleId, file: posixPath });
   }
   return out;
@@ -912,9 +925,119 @@ async function differential(dir: string): Promise<number> {
   return bad === 0 ? 0 : 1;
 }
 
+/** One rule run as comparable text: its findings, or the error it threw. */
+function runOutcome(run: () => Finding[]): string {
+  try {
+    return JSON.stringify(run());
+  } catch (error) {
+    return `threw ${error instanceof Error ? error.message : String(error)}`;
+  }
+}
+
+/**
+ * THE SHARED PARSE (rule-host.ts prepareSource): lintFile hands one parse of a file to every rule in scope, so a rule that wrote to the AST, its parent links or its scopes would change what the next rule sees. For every source probe's planted text, every source probe rule runs on a fresh parse and then on ONE shared parse, forward and then in reverse order, and each outcome must match its fresh one. The comparator's own control plants a rule that rewrites the AST and requires the reporter after it to differ; a mismatched prepared parse must be refused. Returns the number of failures.
+ */
+async function sharedParseControl(probes: Probe[]): Promise<number> {
+  let bad = 0;
+  const live = probes.filter((p) => p.kind === 'source' && !p.precondition?.());
+  const rules = await Promise.all(
+    live.map(async (q) => ({ q, rule: await loadRuleModule(q.modulePath, q.exportName) }))
+  );
+  let pairs = 0;
+  let nonEmpty = 0;
+  const drift: string[] = [];
+  for (const p of live) {
+    const filename = path.isAbsolute(p.filePath) ? p.filePath : path.join(REPO_ROOT, p.filePath);
+    const runOf = (q: Probe) => ({ filename, cwd: REPO_ROOT, options: q.options ?? [] });
+    const fresh = rules.map(({ q, rule }) =>
+      runOutcome(() => runSourceRule(rule, p.bad, runOf(q)))
+    );
+    let prepared: PreparedSource;
+    try {
+      prepared = prepareSource(p.bad, filename);
+    } catch (error) {
+      drift.push(`${p.ruleId}: its planted text does not parse: ${String(error)}`);
+      continue;
+    }
+    const order = [...rules.keys(), ...[...rules.keys()].reverse()];
+    for (const i of order) {
+      const { q, rule } = rules[i];
+      const shared = runOutcome(() => runSourceRule(rule, p.bad, runOf(q), prepared));
+      pairs++;
+      if (fresh[i] !== '[]') nonEmpty++;
+      if (shared !== fresh[i]) drift.push(`${q.ruleId} over ${p.ruleId}'s planted text`);
+    }
+  }
+  if (pairs === 0 || nonEmpty === 0 || drift.length > 0) {
+    bad++;
+    console.error(
+      `✗ shared parse: ${pairs} rule run(s), ${nonEmpty} with findings, ${drift.length} differing from a fresh parse` +
+        drift
+          .slice(0, 10)
+          .map((d) => `\n    ${d}`)
+          .join('')
+    );
+  } else {
+    console.log(
+      `✓ shared parse: ${pairs} rule run(s) over ${live.length} planted text(s) (${nonEmpty} with findings) match a fresh parse in both orders`
+    );
+  }
+
+  // The comparator's control: a rule that rewrites every Identifier's type empties the reporter after it on a shared parse, never on a fresh one.
+  // The visitor maps are built from entries: a literal `Identifier:` key reads to biome as a component defined inside a function.
+  const visit = 'Identifier';
+  const reporter: RuleModule = {
+    meta: { messages: { id: 'identifier' } },
+    create: (context) =>
+      Object.fromEntries([[visit, (node: AnyNode) => context.report({ node, messageId: 'id' })]]),
+  };
+  const mutator: RuleModule = {
+    meta: { messages: {} },
+    create: () =>
+      Object.fromEntries([
+        [
+          visit,
+          (node: AnyNode) => {
+            (node as { type: string }).type = 'RewrittenByAMutatingRule';
+          },
+        ],
+      ]),
+  };
+  const text = 'const alpha = beta;\n';
+  const filename = path.join(REPO_ROOT, 'scripts/__shared_parse_control__.ts');
+  const run = { filename, cwd: REPO_ROOT, options: [] };
+  const freshReport = runOutcome(() => runSourceRule(reporter, text, run));
+  const plantedShared = prepareSource(text, filename);
+  runSourceRule(mutator, text, run, plantedShared);
+  const afterMutator = runOutcome(() => runSourceRule(reporter, text, run, plantedShared));
+  if (freshReport === '[]' || afterMutator === freshReport) {
+    bad++;
+    console.error(
+      `✗ shared parse CONTROL: a rule that rewrites the AST went unseen (fresh ${freshReport.slice(0, 80)}, after it ${afterMutator.slice(0, 80)})`
+    );
+  } else {
+    console.log(
+      "✓ shared parse CONTROL: a rule that rewrites the AST changes the next rule's findings"
+    );
+  }
+  const mismatch = runOutcome(() =>
+    runSourceRule(reporter, `${text}\n`, run, prepareSource(text, filename))
+  );
+  if (!mismatch.startsWith('threw rule-host: a prepared parse')) {
+    bad++;
+    console.error(
+      `✗ shared parse: a prepared parse of other text was not refused (${mismatch.slice(0, 120)})`
+    );
+  } else {
+    console.log('✓ shared parse: a prepared parse of other text is refused');
+  }
+  return bad;
+}
+
 async function selftest(): Promise<number> {
   let bad = 0;
   const probes = [...buildProbes(), ...buildNewHostRuleProbes()];
+  bad += await sharedParseControl(probes);
   for (const probe of probes) {
     const problem = probe.precondition?.();
     if (problem) {

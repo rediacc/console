@@ -93,10 +93,16 @@
  * runs the full set, and so does a run with no base, a GitHub Actions run, and
  * `--all`; the scope line names which and why. The rules are `scopeGuards`.
  *
+ * TWO GATES, ONE FILE. `--cli-only` is check:ci-guard-mutations, `--hook-only`
+ * is check:ci-guard-mutations-hooks, each with its own traced inputs, so a
+ * packages/cli edit no longer waits on the hook arm's several hundred suite
+ * runs and a hook guard edit selects the arm that judges it. Neither flag runs
+ * both arms (a hand run); both together are refused.
+ *
  * ---- gate ----
  * step: Guard mutations
  * needs: node
- * run: tsx scripts/gates/check-guard-mutations.ts --selftest
+ * run: tsx scripts/gates/check-guard-mutations.ts --selftest --cli-only
  * lane: quality-packages
  * ---- end gate ----
  */
@@ -129,7 +135,15 @@ const GUARDS_DIR = join(REPO, '.claude/rediacc_hooks/guards');
 const GOLDENS_DIR = join(REPO, '.claude/rediacc_hooks/tests/goldens');
 const CI_DIR = join(REPO, '.ci');
 const REDIRECT = join(CI_DIR, 'rediacc_ci/quality/guard_mutant_site.py');
-const SUITE_TIMEOUT_MS = 600_000;
+/**
+ * One suite run's kill timer: 600 s, or `GUARD_MUTATIONS_SUITE_TIMEOUT_S` seconds when that is a positive integer. The override exists for path-trace: under strace with every core busy, two suites passed their 600 s timer on 2026-12-07 (the arm's wall went from 509 s to 894.8 s), so the gate exited 1 and the trace could only record a whole-tree verdict.
+ */
+export function suiteTimeoutMs(env: NodeJS.ProcessEnv = process.env): number {
+  const raw = env.GUARD_MUTATIONS_SUITE_TIMEOUT_S;
+  const s = raw && /^\d+$/.test(raw) ? Number.parseInt(raw, 10) : 0;
+  return s > 0 ? s * 1000 : 600_000;
+}
+const SUITE_TIMEOUT_MS = suiteTimeoutMs();
 
 interface Mutant {
   /** What the guard protects, in one line. */
@@ -223,21 +237,26 @@ const pristine = new Map<string, string>();
  * anti-vacuity meta-gate, which points a validator at an empty tree and
  * requires a non-zero exit WITH a matching diagnostic.
  */
-function assertSubjectPresent(): void {
+function assertSubjectPresent(arms: Arms): void {
   const missing: string[] = [];
-  if (!existsSync(join(PKG, 'src'))) missing.push('packages/cli/src');
-  for (const m of [...MUTANTS, NO_OP_MUTANT]) {
-    for (const f of [m.file, m.test]) {
-      if (!existsSync(join(PKG, f)) && !missing.includes(f)) missing.push(f);
+  if (arms.cli) {
+    if (!existsSync(join(PKG, 'src'))) missing.push('packages/cli/src');
+    for (const m of [...MUTANTS, NO_OP_MUTANT]) {
+      for (const f of [m.file, m.test]) {
+        if (!existsSync(join(PKG, f)) && !missing.includes(f)) missing.push(f);
+      }
     }
   }
-  for (const rel of [
-    '.claude/rediacc_hooks/guards',
-    '.ci/rediacc_ci/quality/guard_mutants.py',
-    '.ci/rediacc_ci/quality/guard_mutant_site.py',
-    `.claude/rediacc_hooks/guards/test-${HOOK_CONTROL_STEM}.py`,
-    `.claude/rediacc_hooks/guards/${HOOK_UNLOADED_STEM}.py`,
-  ]) {
+  // Probed only when the hook arm runs: an existsSync is a read under path-trace, and the CLI arm's traced inputs must not reach the hook guards it never judges.
+  for (const rel of arms.hook
+    ? [
+        '.claude/rediacc_hooks/guards',
+        '.ci/rediacc_ci/quality/guard_mutants.py',
+        '.ci/rediacc_ci/quality/guard_mutant_site.py',
+        `.claude/rediacc_hooks/guards/test-${HOOK_CONTROL_STEM}.py`,
+        `.claude/rediacc_hooks/guards/${HOOK_UNLOADED_STEM}.py`,
+      ]
+    : []) {
     if (!existsSync(join(REPO, rel))) missing.push(rel);
   }
   if (missing.length > 0) {
@@ -1512,17 +1531,75 @@ function printControls(controls: Control[]): number {
   return failed;
 }
 
+/** Which arms one invocation runs. */
+export interface Arms {
+  cli: boolean;
+  hook: boolean;
+}
+
+/**
+ * The arms the flags select: `--cli-only` the CLI arm, `--hook-only` the hook arm, neither both. Each arm is its own registered gate (check:ci-guard-mutations is the CLI arm, check:ci-guard-mutations-hooks the hook arm), so each declares the inputs it reads and a change selects only the arm that judges it: a packages/cli edit paid for the 400 s hook arm in every `npm run ci -- --narrow` and timed lease writers out (worklist #991475b7). Both flags together would run nothing, which is refused rather than passed.
+ */
+export function armsOf(argv: readonly string[]): Arms | string {
+  const cliOnly = argv.includes('--cli-only');
+  const hookOnly = argv.includes('--hook-only');
+  if (cliOnly && hookOnly)
+    return '--cli-only and --hook-only together select no arm, and a gate that runs nothing must not pass';
+  return { cli: !hookOnly, hook: !cliOnly };
+}
+
 async function main(): Promise<number> {
   const selftest = process.argv.includes('--selftest');
-  const hookOnly = process.argv.includes('--hook-only');
   const planOnly = process.argv.includes('--plan-only');
   const everyGuard = process.argv.includes('--all');
+  const arms = armsOf(process.argv);
   console.log('Guard Mutations');
   console.log('='.repeat(60));
+  if (typeof arms === 'string') {
+    console.error(`✗ ${arms}`);
+    return 2;
+  }
+  console.log(
+    `arms: ${[arms.cli ? 'cli' : '', arms.hook ? 'hook' : ''].filter(Boolean).join(' + ')}`
+  );
 
-  assertSubjectPresent();
+  if (selftest) {
+    const same = (a: Arms | string, cli: boolean, hook: boolean) =>
+      typeof a !== 'string' && a.cli === cli && a.hook === hook;
+    const armControls: Control[] = [
+      {
+        name: 'arms: --cli-only runs the CLI arm and never the hook arm',
+        ok: same(armsOf(['--cli-only']), true, false),
+      },
+      {
+        name: 'arms: --hook-only runs the hook arm and never the CLI arm',
+        ok: same(armsOf(['--hook-only']), false, true),
+      },
+      {
+        name: 'arms: CONTROL, no flag runs both arms, so the two above are a choice and not a default',
+        ok: same(armsOf([]), true, true),
+      },
+      {
+        name: 'arms: --cli-only with --hook-only is refused, never an empty green',
+        ok: typeof armsOf(['--cli-only', '--hook-only']) === 'string',
+      },
+      {
+        name: 'suite timer: GUARD_MUTATIONS_SUITE_TIMEOUT_S=3600 is 3,600 s, and unset, zero or junk keep the 600 s default',
+        ok:
+          suiteTimeoutMs({ GUARD_MUTATIONS_SUITE_TIMEOUT_S: '3600' }) === 3_600_000 &&
+          suiteTimeoutMs({}) === 600_000 &&
+          suiteTimeoutMs({ GUARD_MUTATIONS_SUITE_TIMEOUT_S: '0' }) === 600_000 &&
+          suiteTimeoutMs({ GUARD_MUTATIONS_SUITE_TIMEOUT_S: '-5' }) === 600_000 &&
+          suiteTimeoutMs({ GUARD_MUTATIONS_SUITE_TIMEOUT_S: '1e9' }) === 600_000,
+      },
+    ];
+    if (printControls(armControls) > 0) return 1;
+  }
 
-  const cliCode = hookOnly ? 0 : runCliArm(selftest);
+  assertSubjectPresent(arms);
+
+  const cliCode = arms.cli ? runCliArm(selftest) : 0;
+  if (!arms.hook) return cliCode;
 
   console.log(`\nHOOK arm (.claude/rediacc_hooks/guards, DEFECT and MUTANTS)`);
   const hookOpts: Parameters<typeof runHookArm>[0] = everyGuard

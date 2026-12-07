@@ -2086,6 +2086,12 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npm run check:ci-guard-mutations
 
+      # The same file's hook arm: every hook guard that declares DEFECT or
+      # MUTANTS, planted into a scratch copy, must turn its own suite red.
+      - name: Guard mutations (hook guards)
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run check:ci-guard-mutations-hooks
+
       # A tutorial app healthcheck sized while watching a fast machine aborts the
       # whole non-resumable 18-cast recording on a slower one. Static, because no
       # CI gate can afford to record 18 casts against a VM fleet.
