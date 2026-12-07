@@ -5496,10 +5496,10 @@ def test_control_take_back_staged_ignores_a_foreign_drizzle_file_when_the_lease_
 # The marker cached `ok` for `check:ci-review-resolutions` 260 commits back. That gate reads `agent/reviews/<branch>/` and the branch name, outside its `paths`, so the cache was never dropped; the branch gained open findings, and every batch after lease d778be9d-514 (only `package.json`) read the red as that lease's, kept `family-ci-review.md` open and sent its writer to repair a gate that a lease reads green.
 
 
-def _carry_rules(repo, env_gates=(), exempt=()):
-    """Commit a gate lock and a carry-exempt.json naming `env_gates` (an `env` entry each) and `exempt`, at the paths `GateCommands` reads by default."""
+def _carry_rules(repo, env_gates=(), exempt=(), kind="history"):
+    """Commit a gate lock and a carry-exempt.json naming `env_gates` (an `env` entry each) and `exempt` (each of `kind`), at the paths `GateCommands` reads by default."""
     rows = [{"id": g, "env": {"GITHUB_HEAD_REF": "${{ github.head_ref }}"}} for g in env_gates]
-    doc = {"schema": 1, "exempt": [{"id": g, "kind": "history"} for g in exempt]}
+    doc = {"schema": 1, "exempt": [{"id": g, "kind": kind} for g in exempt]}
     files = {
         "scripts/ci-runner/gates.lock.json": json.dumps(rows),
         ".ci/policy/carry-exempt.json": json.dumps(doc),
@@ -5625,6 +5625,72 @@ def test_control_an_open_area_of_an_in_tree_gate_still_defers_the_lease(repo, tm
     assert not (repo / "f2.txt").exists(), "the held lease is not picked"
     assert not any("read state outside the tree" in line for line in lines), lines
     assert marker_of(repo)["open_delta"] == OUTSIDE_OPEN, "the in-tree area stays open"
+
+
+def test_batch_an_open_area_of_an_env_gate_holds_no_lease(repo, tmp_path):
+    """The cloud-token gates (`check:ci-cf-inventory`) are released by their `env` entry alone."""
+    fake, _runs = fake_gates(tmp_path, rules=[("check:state", ["f2.txt"], True)], per_path=False)
+    _carry_rules(repo, env_gates=["check:state"])
+    plant_marker(repo, sha="", open_delta=OUTSIDE_OPEN)
+    two = batch_lease(repo, "l2", {"f2.txt": "x\n"})
+    rc, lines = land_batch([two[0]], gates=_carrying(fake))
+    assert not any(line.startswith("deferred:") for line in lines), lines
+    assert (repo / "f2.txt").exists(), lines
+    assert marker_of(repo)["open_delta"] == {}, lines
+    assert rc == 0, lines
+
+
+@pytest.mark.parametrize(
+    ("gate", "kind"),
+    [("check:state", "cache"), ("check:ci-renet", "network"), ("check:ci-lockfile", "network")],
+)
+def test_control_an_open_area_of_a_cache_kind_or_code_verdict_gate_still_defers_the_lease(
+    repo, tmp_path, gate, kind
+):
+    """A carry-exempt gate of kind `cache` (`check:ci-pytest`) and a `CODE_VERDICT_GATES` gate turn red on code a lease wrote, so they hold the leases that select them as before."""
+    fake, _runs = fake_gates(tmp_path, rules=[(gate, ["f2.txt"], True)], per_path=False)
+    _carry_rules(repo, exempt=[gate], kind=kind)
+    open_delta = {gate: "family:held"}
+    plant_marker(repo, sha="", open_delta=open_delta)
+    two = batch_lease(repo, "l2", {"f2.txt": "x\n"})
+    rc, lines = land_batch([two[0]], gates=_carrying(fake))
+    assert rc == 1, lines
+    held = [line for line in lines if line.startswith("deferred: lease l2")]
+    assert held, lines
+    assert "touches the open area family:held (gate(s) %s)" % gate in held[0], lines
+    assert not (repo / "f2.txt").exists(), "the held lease is not picked"
+    assert not any("read state outside the tree" in line for line in lines), lines
+    assert marker_of(repo)["open_delta"] == open_delta, lines
+
+
+def test_control_a_new_red_of_a_cache_kind_gate_opens_its_area(repo, tmp_path):
+    fake, _runs = fake_gates(tmp_path, rules=[("check:state", ["*"], "f1.txt")], per_path=False)
+    _carry_rules(repo, exempt=["check:state"], kind="cache")
+    plant_marker(repo, known={"check:state": "ok"})
+    one = batch_lease(repo, "l1", {"f1.txt": "x\n"})
+    rc, lines = land_batch([one[0]], gates=_carrying(fake))
+    assert rc == 1, lines
+    assert any("1 NEW red (check:state)" in line for line in lines), lines
+    assert not any(line.startswith("note: new red gate(s)") for line in lines), lines
+    assert marker_of(repo)["open_delta"] == {"check:state": "family:state"}, lines
+    brief = (repo / ".git" / run.BRIEFS_DIR / "family-state.md").read_text().splitlines()
+    assert land_delta.OUTSIDE_LINE % "check:state" in brief, "the brief still says it is uncached"
+
+
+def test_gates_outside_reads_the_exempt_kinds_and_names_an_unreadable_file(tmp_path):
+    (tmp_path / "lock.json").write_text(json.dumps([{"id": "check:e", "env": {"T": "x"}}]))
+    exempt = [{"id": "check:n", "kind": "network"}, {"id": "check:c", "kind": "cache"}]
+    (tmp_path / "ex.json").write_text(json.dumps({"schema": 1, "exempt": exempt}))
+    gates = run.Gates(tmp_path, run.GateCommands("s", "o", "lock.json", "ex.json"), lambda _l: None)
+    assert gates.outside() == (frozenset({"check:e", "check:n"}), "")
+    assert gates.uncached() == (frozenset({"check:e", "check:n", "check:c"}), "")
+    broken = run.Gates(
+        tmp_path, run.GateCommands("s", "o", "lock.json", "no.json"), lambda _l: None
+    )
+    found, problem = broken.outside()
+    assert found is None, found
+    assert "could not be read" in problem, problem
+    assert "no.json" in problem, problem
 
 
 def test_batch_unreadable_carry_rules_say_so_and_every_open_area_keeps_holding(repo, tmp_path):

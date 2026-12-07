@@ -718,3 +718,55 @@ def test_control_next_marker_opens_the_area_of_a_new_red_that_is_not_outside():
     after = ld.next_marker(ld.Marker("m1"), ld.Base(), "h2", {CF: "fail"}, areas)
     assert after.open_delta == {CF: "plan:PLAN-x.md"}, after
     assert after.sha == "m1"
+
+
+# ---- the coordinator's narrowing of #a43284ad: only outside state releases a gate ----
+
+KIND_ROWS = [
+    {"id": "check:cf", "env": {"CLOUDFLARE_API_TOKEN": "x"}},
+    {"id": "check:net"},
+    {"id": "check:clock"},
+    {"id": "check:hist"},
+    {"id": "check:ci-pytest"},
+    {"id": "check:ci-no-rclone-embedded", "env": {"RCLONE_GATE_REQUIRE_BINARIES": "1"}},
+    {"id": "check:ci-renet"},
+    {"id": "build:www", "env": {"GITHUB_TOKEN": "x"}},
+    {"id": "check:on-cf", "needs": ["check:cf"]},
+    {"id": "check:on-pytest", "needs": ["check:ci-pytest"]},
+    {"id": "check:on-renet", "needs": ["check:ci-renet"]},
+    {"id": "build:net", "gate": False, "env": {"T": "x"}},
+    {"id": "check:on-build", "needs": ["build:net"]},
+    {"id": "check:plain"},
+]
+KINDS = {
+    "check:net": "network",
+    "check:clock": "clock",
+    "check:hist": "history",
+    "check:ci-pytest": "cache",
+    "check:ci-no-rclone-embedded": "cache",
+    "check:ci-renet": "network",
+}
+
+
+def test_outside_state_gates_are_env_and_network_clock_history_kinds_and_their_dependents():
+    assert ld.outside_state_gates(KIND_ROWS, KINDS) == {
+        "check:cf",
+        "check:net",
+        "check:clock",
+        "check:hist",
+        "check:on-cf",
+        "build:net",
+    }
+
+
+def test_control_cache_kinds_and_code_verdict_gates_stay_in_tree_where_uncached_holds_them():
+    found = ld.outside_state_gates(KIND_ROWS, KINDS)
+    held = {"check:ci-pytest", "check:ci-no-rclone-embedded", "check:ci-renet", "build:www"}
+    assert not found & held, "an env entry on a cache-kind gate, a code-verdict gate: both hold"
+    assert not found & {"check:on-pytest", "check:on-renet", "check:on-build"}
+    assert held <= ld.uncached_gates(KIND_ROWS, list(KINDS)), "the cache rule is unchanged"
+    assert {
+        "check:ci-renet",
+        "check:ci-lockfile",
+        "check:ci-account-portal",
+    } <= ld.CODE_VERDICT_GATES

@@ -169,9 +169,19 @@ def uncached_gates(rows, exempt) -> frozenset:
     """The gate ids whose status no marker may carry, from the rows of scripts/ci-runner/gates.lock.json and the ids of .ci/policy/carry-exempt.json: a gate with an `env` entry (it reads state the tree does not hold: a branch name, an event), a carry-exempt gate (clock, history, cache, network), and a gate whose `needs` names such a gate, transitively. A `needs` on a producer (`gate: false`) does not pass it on, the artifact edge of scripts/ci-runner/input-hash.ts, whose `inputHash` is null for the same three reasons; its rarer ones (a forbidden glob, a capped leaf closure) are not mirrored here.
 
     WHY (worklist #8d7d86a5). `check:ci-review-resolutions` reads `agent/reviews/<branch>/` and the branch name, none of which its `paths` name, so a status the marker cached 260 commits back still read `ok` while the branch had 22 open high findings. The batch that next selected it (lease d778be9d-514, through `package.json`) read it red after the picks, called that red NEW, blamed the lease and wrote a repair brief nobody could act on."""
-    rows = [row for row in rows or () if isinstance(row, dict) and isinstance(row.get("id"), str)]
+    rows = _gate_rows(rows)
+    return _with_dependents(rows, {row["id"] for row in rows if row.get("env")} | set(exempt or ()))
+
+
+def _gate_rows(rows) -> list:
+    """The rows of gates.lock.json that are objects with a string `id`."""
+    return [row for row in rows or () if isinstance(row, dict) and isinstance(row.get("id"), str)]
+
+
+def _with_dependents(rows, seed) -> frozenset:
+    """`seed` with every gate whose `needs` names a member, transitively; a `needs` on a producer (`gate: false`) does not pass it on."""
     by_id = {row["id"]: row for row in rows}
-    out = {row["id"] for row in rows if row.get("env")} | set(exempt or ())
+    out = set(seed)
     grew = True
     while grew:
         grew = False
@@ -187,6 +197,24 @@ def uncached_gates(rows, exempt) -> frozenset:
                 out.add(row["id"])
                 grew = True
     return frozenset(out)
+
+
+# The carry-exempt kinds whose verdict hangs on state no lease holds (a live service, the calendar, git history and branch state), so their red opens no area. `cache` is left out: a gate exempt for an untracked cache (`check:ci-pytest`, `check:ci-gen-gates`) turns red on code a lease wrote and keeps holding the leases that select it.
+OUTSIDE_KINDS = frozenset({"network", "clock", "history"})
+# Gates that read outside state only incidentally and turn red on code a lease wrote, so they keep holding whatever their kind or `env` entry says: `check:ci-account-portal` (network: npm ci, tsc and vite build of private/account), `check:ci-renet` (network: Go may fetch a toolchain or a module, the lint and tests are the verdict), `check:ci-lockfile` (network: the registry resolves the tracked lockfile, which a lease edits), and `build:www` (an `env` GITHUB_TOKEN only lifts an API rate limit for the Astro build).
+CODE_VERDICT_GATES = frozenset(
+    {"check:ci-account-portal", "check:ci-renet", "check:ci-lockfile", "build:www"}
+)
+
+
+def outside_state_gates(rows, kinds) -> frozenset:
+    """The gate ids whose red no lease can repair, so it opens no area and holds no lease: a gate with an `env` entry that is not carry-exempt as `cache`, a carry-exempt gate of an `OUTSIDE_KINDS` kind, and a gate whose `needs` names such a gate, transitively (the edge `uncached_gates` follows); never a gate of `CODE_VERDICT_GATES`. `kinds` is `{gate id: kind}` from .ci/policy/carry-exempt.json."""
+    rows = _gate_rows(rows)
+    kinds = kinds or {}
+    seed = {row["id"] for row in rows if row.get("env") and kinds.get(row["id"]) != "cache"} | {
+        gate for gate, kind in kinds.items() if kind in OUTSIDE_KINDS
+    }
+    return _with_dependents(rows, seed - CODE_VERDICT_GATES) - CODE_VERDICT_GATES
 
 
 def valid_base(
@@ -533,7 +561,7 @@ def blocked(leases, open_delta, selects, items=None) -> dict:
 
 
 def outside_areas(open_delta, outside) -> dict:
-    """`{area: sorted gate ids}` of the rows of `open_delta` whose gate is in `outside` (`uncached_gates`): the open rows a batch reports and drops, since no lease can repair them."""
+    """`{area: sorted gate ids}` of the rows of `open_delta` whose gate is in `outside` (`outside_state_gates`): the open rows a batch reports and drops, since no lease can repair them."""
     found: dict = {}
     for gate, area in open_delta.items():
         if gate in outside:
@@ -544,9 +572,9 @@ def outside_areas(open_delta, outside) -> dict:
 def next_marker(
     marker: Marker, base: Base, head, verdicts, areas=(), held=(), outside=()
 ) -> Marker:
-    """The marker a batch leaves. A gate leaves `open_delta` only when this batch's report reads it `ok` (a gate the report does not name stays open), or when it is in `outside` (`uncached_gates`), and the batch's own areas join it without their `outside` gates. `sha` moves to `head`, with `known` rebuilt from the valid base and the report, only when `open_delta` is then empty and `held` (the red, unjudged and deferred leases) is empty too; otherwise `sha` and `known` stay as they were and only `open_delta` changes.
+    """The marker a batch leaves. A gate leaves `open_delta` only when this batch's report reads it `ok` (a gate the report does not name stays open), or when it is in `outside` (`outside_state_gates`), and the batch's own areas join it without their `outside` gates. `sha` moves to `head`, with `known` rebuilt from the valid base and the report, only when `open_delta` is then empty and `held` (the red, unjudged and deferred leases) is empty too; otherwise `sha` and `known` stay as they were and only `open_delta` changes.
 
-    WHY `outside` (worklist #a43284ad). The free-budget worker declared a Durable Object in workers/account/wrangler*.toml for every region while only bench-eu had it deployed, so `check:ci-cf-inventory` and `check:ci-cf-inventory-readonly`, which list the live Cloudflare account, read red and opened area plan:PLAN-sma-executor-cost.md. Only a production release turns them green, no lease can, and the red limit deferred every lease whose paths select them (lease d778be9d-816, and with it the repair of family:ci-i18n that about twenty leases waited on). A gate whose verdict reads state outside the tree is reported in the batch log and its brief, never kept open."""
+    WHY `outside` (worklist #a43284ad). The free-budget worker declared a Durable Object in workers/account/wrangler*.toml for every region while only bench-eu had it deployed, so `check:ci-cf-inventory` and `check:ci-cf-inventory-readonly`, which list the live Cloudflare account, read red and opened area plan:PLAN-sma-executor-cost.md. Only a production release turns them green, no lease can, and the red limit deferred every lease whose paths select them (lease d778be9d-816, and with it the repair of family:ci-i18n that about twenty leases waited on). A gate whose verdict reads state outside the tree (`outside_state_gates`, never a `cache`-kind or `CODE_VERDICT_GATES` gate, whose red a lease wrote) is reported in the batch log and its brief, never kept open."""
     verdicts = verdicts or {}
     outside = frozenset(outside)
     open_delta = {

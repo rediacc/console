@@ -4,7 +4,7 @@ Order: each submodule's picks, then the gitlink commit that bumps it, then the c
 
 A pick that applies to nothing (HEAD already holds its change through another commit) is skipped with `cherry-pick --skip` and recorded in the superseded ledger with the HEAD that held it, the row gc reads as landed. A single land leaves a pick it cannot settle in progress for the lead. A batch (`land_batch`) leaves none: it aborts the pick, takes the lease's own commits back with `reset --keep` once every commit since the lease began is that lease's, names the lease `deferred:` and goes on with the next one.
 
-A batch (`land_batch`, `--batch` and `--batch-all`) is the big-batch landing of the operator rulings of 2026-12-04, built on `land_delta` (the red delta) and `land_preflight` (the stop lines and the accept directory). Its order: the preflight, one `stop:` line per cause before any run; the red limit, which defers a lease touching an area still open in the green marker unless the batch carries that area's `Land-Repair:` lease, and never on a gate that reads state outside the tree (`land_delta.uncached_gates`), whose open row is named and dropped; the cached base of `<git-common-dir>/rediacc-land-green.json`, of which only the touched gates with no valid status run on the pre-pick tree; the picks, one generate and the shard placement, whose moved manifests the land commits; ONE cycle with the land lock released, each lease's accept commands in their package directory and one `--only <touched gates> --json --report-file` run; the tail of each green lease around one `after_picks`; the repair briefs of the new reds by area; and the marker, which moves only when no area is open and no lease is red, unjudged or held. Nothing is bisected: a new red belongs to the leases whose paths select that gate. A killed run reads UNJUDGED, never red, and the gates it left run once more. No gate runs under the land lock, and a gate another land's commits touched while the run went is left to the next batch.
+A batch (`land_batch`, `--batch` and `--batch-all`) is the big-batch landing of the operator rulings of 2026-12-04, built on `land_delta` (the red delta) and `land_preflight` (the stop lines and the accept directory). Its order: the preflight, one `stop:` line per cause before any run; the red limit, which defers a lease touching an area still open in the green marker unless the batch carries that area's `Land-Repair:` lease, and never on a gate that reads state outside the tree (`land_delta.outside_state_gates`), whose open row is named and dropped; the cached base of `<git-common-dir>/rediacc-land-green.json`, of which only the touched gates with no valid status run on the pre-pick tree; the picks, one generate and the shard placement, whose moved manifests the land commits; ONE cycle with the land lock released, each lease's accept commands in their package directory and one `--only <touched gates> --json --report-file` run; the tail of each green lease around one `after_picks`; the repair briefs of the new reds by area; and the marker, which moves only when no area is open and no lease is red, unjudged or held. Nothing is bisected: a new red belongs to the leases whose paths select that gate. A killed run reads UNJUDGED, never red, and the gates it left run once more. No gate runs under the land lock, and a gate another land's commits touched while the run went is left to the next batch.
 
 `execute` is the testable core: it takes the resolved plan and runs git in the directories given.
 """
@@ -2780,13 +2780,28 @@ class Gates:
 
     def uncached(self):
         """`(gate ids, problem)`: the gates no green marker may carry (`land_delta.uncached_gates` over the checkout's `lock` and `exempt` files), read once. `problem` names a file that could not be read, and the gate ids are then None: the caller drops the whole cache rather than guess which gates it may trust."""
+        rows, kinds, problem = self._carry_rules()
+        if problem:
+            return None, problem
+        return land_delta.uncached_gates(rows, list(kinds)), ""
+
+    def outside(self):
+        """`(gate ids, problem)`: the gates whose red no lease can repair (`land_delta.outside_state_gates` over the same two files), so they hold no lease; `problem` and None as in `uncached`, and the caller then lets every open area hold."""
+        rows, kinds, problem = self._carry_rules()
+        if problem:
+            return None, problem
+        return land_delta.outside_state_gates(rows, kinds), ""
+
+    def _carry_rules(self):
+        """`(gate rows, {exempt id: kind}, problem)` of the checkout's `lock` and `exempt` files, read once; neither file named is a runner that declares no rule (a test's stand-in)."""
         if self._uncached is None:
             if not (self.commands.lock or self.commands.exempt):
-                self._uncached = (frozenset(), "")
+                self._uncached = ([], {}, "")
             elif not (self.commands.lock and self.commands.exempt):
                 # One file named and not the other is a broken runner, never the checkout directory read as a file (review 32454e61.3).
                 self._uncached = (
-                    None,
+                    [],
+                    {},
                     "the carry rules name %s but not %s"
                     % (
                         ("the gate lock", "the exempt file")
@@ -2795,23 +2810,24 @@ class Gates:
                     ),
                 )
             else:
-                self._uncached = self._read_uncached()
+                self._uncached = self._read_carry_rules()
         return self._uncached
 
-    def _read_uncached(self):
+    def _read_carry_rules(self):
         try:
             rows = json.loads((pathlib.Path(self.live) / self.commands.lock).read_text("utf-8"))
             doc = json.loads((pathlib.Path(self.live) / self.commands.exempt).read_text("utf-8"))
-            exempt = [e["id"] for e in doc["exempt"]]
-            if not isinstance(rows, list) or not all(isinstance(i, str) for i in exempt):
+            kinds = {e["id"]: e.get("kind") for e in doc["exempt"]}
+            if not isinstance(rows, list) or not all(isinstance(i, str) for i in kinds):
                 raise ValueError("not a list of gate rows and exempt ids")
-        except (OSError, ValueError, KeyError, TypeError) as exc:
-            return None, "the carry rules (%s, %s) could not be read: %s" % (
-                self.commands.lock,
-                self.commands.exempt,
-                exc,
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+            return (
+                [],
+                {},
+                "the carry rules (%s, %s) could not be read: %s"
+                % (self.commands.lock, self.commands.exempt, exc),
             )
-        return land_delta.uncached_gates(rows, exempt), ""
+        return rows, kinds, ""
 
     def selects(self, paths):
         """The gate ids the runner's touched set names for `paths`, in the runner's order."""
@@ -3778,8 +3794,8 @@ def _land_batch_locked(leases, me, run, **kw):
                 "note: lease %s is the repair of %s by `land --queue --repair`, read like its `Land-Repair: %s` trailer"
                 % (item.plan.lease_id, area, area)
             )
-    # A gate that reads state outside the tree (`land_delta.uncached_gates`: an env entry or carry-exempt.json) holds no lease: no lease can turn it green (worklist #a43284ad). Its open row is named here and dropped from the marker this batch writes; carry rules that cannot be read tell no gate apart, so every open area keeps holding.
-    outside, carry_problem = gates.uncached()
+    # A gate that reads state outside the tree (`land_delta.outside_state_gates`: an env entry, or carry-exempt.json of kind network, clock or history, never a `cache` kind or a `CODE_VERDICT_GATES` gate) holds no lease: no lease can turn it green (worklist #a43284ad). Its open row is named here and dropped from the marker this batch writes; carry rules that cannot be read tell no gate apart, so every open area keeps holding.
+    outside, carry_problem = gates.outside()
     if carry_problem:
         emit(
             "note: %s; no open gate can be told to read state outside the tree, so every open area holds its leases"
@@ -3788,7 +3804,7 @@ def _land_batch_locked(leases, me, run, **kw):
     outside = outside or frozenset()
     for area, open_outside in sorted(land_delta.outside_areas(marker.open_delta, outside).items()):
         emit(
-            "note: area %s: gate(s) %s read state outside the tree (an env entry or carry-exempt.json), which no lease can repair; it holds no lease and its row leaves the green marker in this batch"
+            "note: area %s: gate(s) %s read state outside the tree (an env entry, or carry-exempt.json of kind network, clock or history), which no lease can repair; it holds no lease and its row leaves the green marker in this batch"
             % (area, ", ".join(open_outside))
         )
     limiting = {
@@ -3977,7 +3993,9 @@ def _land_batch_locked(leases, me, run, **kw):
         1 if withheld else 0,
         "%d withheld of %d" % (withheld, len(ids)) if withheld else "",
     )
-    areas = land_delta.group_areas(cycle.new_red, delta, gates.selects, findings, uncached=outside)
+    areas = land_delta.group_areas(
+        cycle.new_red, delta, gates.selects, findings, uncached=gates.uncached()[0] or ()
+    )
     # 6. The tail of every lease that is green, with one after-picks for the batch.
     dirty_before = _dirty_digests(live)
     ticked, failed = _batch_tail(landed, outcome, me, run, kw)
@@ -3996,7 +4014,7 @@ def _land_batch_locked(leases, me, run, **kw):
         held=[*outcome.red, *unjudged, *held],
         outside=outside,
     )
-    new_outside = sorted({g for area in areas for g in area.outside})
+    new_outside = sorted({g for area in areas for g in area.outside if g in outside})
     if new_outside:
         emit(
             "note: new red gate(s) %s read state outside the tree: their brief is printed below and they open no area, so no later lease waits on them; rerun them in the checkout on the live branch"
