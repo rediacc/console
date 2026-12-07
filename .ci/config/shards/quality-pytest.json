@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-07T22:15:37.331Z",
+  "generatedAt": "2026-12-07T23:53:57.560Z",
   "legs": [
     {
       "index": 1,
@@ -1267,7 +1267,8 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_standdown_red_unrouted.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_stop_speed_planfile.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_stuck_and_blockers.py",
-        "pytest:.claude/rediacc_hooks/tests/test_wl_wake_ready_read.py"
+        "pytest:.claude/rediacc_hooks/tests/test_wl_wake_ready_read.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_worktrees_review_fixes_land_items.py"
       ]
     }
   ]
