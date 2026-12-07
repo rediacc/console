@@ -174,6 +174,8 @@ Survey: </tmp/writers-now/...md>, a hint; the tree decides.
 
 Boundary: only the files named by Owns above, plus the outputs of the one generator the Rules below admit. Any other file is not edited: the exact change goes into the report for the lead.
 
+Commit lines: a commit that changes a customer path carries a `Release-Note:` trailer of one customer-facing sentence, and `Release-Note: none -- <why>` marks internal work. A file a commit edits outside Owns (a test, a doc region or a generated output the box needed) is named in that commit's `Owns-Reported:` line and again in the report, so the lead sees the overrun before landing. Both lines are written before the first commit attempt, because the commit-msg hook refuses a message without them and each refusal costs a round.
+
 Slice: this lease is landed only once the whole feature slice is in it, so the follow-ups the boxes need (the 12 locale pages and translation keys of a new English page or string, the wiring, the hash locks) are done here when the context allows. Each one left undone goes in the report as a FOLLOW-UP line, and the lead briefs a follow-up writer `Works-In-Lease: <this lease id>` to finish it in this tree.
 
 Implement each box and run its acceptance command. A box the tree already holds changes nothing:
