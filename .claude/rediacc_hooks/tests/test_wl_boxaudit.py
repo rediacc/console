@@ -885,6 +885,40 @@ def test_bind_a_partial_row_taken_after_the_landing_reads_judged_partial(bound):
     assert row["note"] == "the bench half is owed"
 
 
+def test_bind_an_unread_landing_row_taken_after_the_landing_reads_landed_awaiting_tick(bound):
+    """A `partial` row the land step wrote ("recorded by land at <sha>, not read", operator ruling ASKED:2026-12-04T17:57Z) read no box text: it is no judgment, so the box stays LANDED-AWAITING-TICK, the set `--box-judge --landed` judges and the survey classes LANDED-UNTICKED. Six writers were sent to finished boxes on 2026-12-07 while it read as JUDGED-PARTIAL."""
+    tree = bound.lease("agent-aaaa1111", agent="aaaa1111")
+    sha = _commit(tree, "b1.txt", _trailer("lease"))
+    _git(bound.root, "cherry-pick", "-x", sha)
+    at = _git(bound.root, "rev-parse", "HEAD")[:12]
+    bound.inv(
+        "lease",
+        "partial",
+        owed="code",
+        note="post-landing: box %s has landed work in %s and no investigation row; "
+        "recorded by land at %s, not read" % (BSIG["lease"], at, at),
+    )
+    row = bound.bindings()[(REL, BSIG["lease"])]
+    assert row["state"] == BA.LANDED_AWAITING_TICK, row
+    assert BA.unread_investigation(
+        {"verdict": "partial", "note": "recorded by land at abc, not read"}
+    )
+    assert not BA.unread_investigation({"verdict": "partial", "note": "the bench half is owed"})
+
+
+def test_bind_control_a_read_row_after_an_unread_landing_row_still_decides(bound):
+    """CONTROL: an unread landing row is skipped, not a reset: a judged partial written after it keeps its JUDGED-PARTIAL reading."""
+    tree = bound.lease("agent-aaaa1111", agent="aaaa1111")
+    sha = _commit(tree, "b1.txt", _trailer("lease"))
+    _git(bound.root, "cherry-pick", "-x", sha)
+    bound.inv("lease", "partial", owed="code", note="recorded by land at abc, not read")
+    bound.inv("lease", "partial", owed="live", note="the bench half is owed")
+    bound.inv("lease", "partial", owed="code", note="recorded by land at def, not read")
+    row = bound.bindings()[(REL, BSIG["lease"])]
+    assert row["state"] == BA.JUDGED_PARTIAL, row
+    assert row["owed"] == "live"
+
+
 def test_bind_a_present_row_taken_after_the_landing_binds_nothing(bound):
     tree = bound.lease("agent-aaaa1111", agent="aaaa1111")
     sha = _commit(tree, "b1.txt", _trailer("lease"))

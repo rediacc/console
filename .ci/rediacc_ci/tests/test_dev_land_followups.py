@@ -281,7 +281,7 @@ def test_default_add_and_investigate_drive_worklist(tmp_path):
     )
     audit = (
         "def uninvestigated_cached(root, me):\n"
-        "    return [('k1', 'l', 'worklist.py --note ' + 'the box text was read against that diff')]\n"
+        "    return [('k1', 'l', 'worklist.py --box-judge me agent/plans/PLAN-x.md abcd1234 --write')]\n"
     )
     root = fake_stop_tree(tmp_path, {"worklist.py": worklist, "wl_boxaudit.py": audit})
     log = root / ".claude" / "hooks" / "stop" / "worklist.py.log"
@@ -296,7 +296,8 @@ def test_default_add_and_investigate_drive_worklist(tmp_path):
             sys.modules["wl_boxaudit"] = saved
     text = log.read_text()
     assert "--add me hello" in text
-    assert "recorded by land at deadbeefcafe, not read" in text
+    assert "--box-judge me agent/plans/PLAN-x.md abcd1234 --write" in text
+    assert "not read" not in text, "the landing writes no unread investigation row"
 
 
 def test_default_generate_runs_the_gen_command(tmp_path, monkeypatch):

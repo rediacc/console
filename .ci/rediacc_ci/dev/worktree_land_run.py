@@ -1898,7 +1898,7 @@ def _record_accept(run, messages, command, rc):
 
 
 def run_followups(live, me, landed_shas, accepts_run, refused_marks, emit):
-    """Rail 4 of the bookkeeping rails (`land_followups`): investigation rows (operator ruling ASKED:2026-12-04T17:57Z, worded as recorded by land, not read), tick-proven with the accepts this landing ran, a second generate, and an item per refused review mark. The exit code of `land_followups.report`."""
+    """Rail 4 of the bookkeeping rails (`land_followups`): a `--box-judge --write` per landed box nothing has read (operator ruling ASKED:2026-12-04T17:57Z; the judge reads the box, so no row is written unread), tick-proven with the accepts this landing ran, a second generate, and an item per refused review mark. The exit code of `land_followups.report`."""
     steps = land_followups.run(
         live,
         me,

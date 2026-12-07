@@ -4721,7 +4721,7 @@ def test_batch_a_red_followup_makes_the_batch_exit_1(repo):
 
 
 def test_run_followups_calls_rail_4_with_the_investigation_rows(monkeypatch):
-    """Operator ruling ASKED:2026-12-04T17:57Z: the landing writes the investigation rows (worded as recorded by land, not read)."""
+    """Operator ruling ASKED:2026-12-04T17:57Z: the landing judges every landed box nothing has read (`--box-judge --write`)."""
     seen = {}
 
     def fake_run(root, me, landed_shas, accepts_run, **kw):

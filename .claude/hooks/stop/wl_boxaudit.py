@@ -476,10 +476,21 @@ def _judge(root, a, base, head, me):
     return a
 
 
+# The note the land step's follow-up wrote on a `partial` row from 2026-12-04 to 2026-12-06 (operator ruling ASKED:2026-12-04T17:57Z, `land_followups`): a tool recorded the row and no box text was read. Seven such rows sit in the append-only ledger.
+UNREAD_NOTE = re.compile(r"recorded by land at \S+, not read")
+
+
+def unread_investigation(row) -> bool:
+    """True for a row no reader of the box wrote (`UNREAD_NOTE`). It is no judgment: `latest_investigations` skips it, so a box whose only row after its landing is unread stays LANDED-AWAITING-TICK, which `--box-judge --landed` judges and the survey classes LANDED-UNTICKED (BB3 writer finding, 2026-12-07: six writers were sent to finished boxes while it read as JUDGED-PARTIAL)."""
+    return bool(UNREAD_NOTE.search(str(row.get("note") or "")))
+
+
 def latest_investigations(rows) -> dict[Any, Any]:
-    """{(plan, sig): the latest row} over the investigation ledger's `rows`, indexed once: `R.investigation_for` scans every row, and asking it per box cost 943 scans of the whole ledger (0.66 s a stop under the profiler, 2026-11-24, PLAN-tooling-speed.md SP8). A later row overwrites an earlier one, so this is `investigation_for`'s "latest"; a row with an unhashable plan or sig can never equal a string key and is skipped (both rules pinned by test_wl_boxaudit.py, review cd51d482.1)."""
+    """{(plan, sig): the latest row} over the investigation ledger's `rows`, indexed once: `R.investigation_for` scans every row, and asking it per box cost 943 scans of the whole ledger (0.66 s a stop under the profiler, 2026-11-24, PLAN-tooling-speed.md SP8). A later row overwrites an earlier one, so this is `investigation_for`'s "latest"; a row with an unhashable plan or sig can never equal a string key and is skipped (both rules pinned by test_wl_boxaudit.py, review cd51d482.1), and so is an unread row (`unread_investigation`), so the latest READ row answers."""
     out: dict[Any, Any] = {}
     for r in rows:
+        if isinstance(r, dict) and unread_investigation(r):
+            continue
         with contextlib.suppress(TypeError):
             out[(r.get("plan"), r.get("sig"))] = r
     return out

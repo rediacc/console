@@ -2,7 +2,7 @@
 
 `run(root, me, landed_shas, accepts_run)` runs, in order, one step each, every one printing `step <name> rc=<n>`:
 
-1. investigation rows for each landed box with none (only with `investigate=True`; the rows are worded "recorded by land at <sha>, not read", since a tool cannot attest that a box text was read);
+1. one `worklist.py --box-judge <me> <plan> <sig> --write` per landed box no investigation row has read since (only with `investigate=True`; `wl_boxaudit.uninvestigated`), so the row is a judge's reading of the box against the landed diff. The `partial` rows this step wrote from 2026-12-04 to 2026-12-06, worded "recorded by land at <sha>, not read", read no box text, and every reader skips them (`wl_boxaudit.unread_investigation`);
 2. `wl_tickproven.tick_proven(root, me, write=True)` with the accepts the landing just ran;
 3. a second generate pass (the whole `gen-docs --write`), committing exactly the paths it rewrote in that run, read from a before/after status of the tree; a path that was already dirty before the run is never committed (unchanged or moved), and a moved one is named in a `note:` line;
 4. one worklist item per review mark the landing refused.
@@ -40,7 +40,6 @@ LIVE_STORES = (
     ".claude/settings.local.json",
 )
 GEN_CMD = ("npx", "tsx", "scripts/gen/gen-docs.ts", "--write")
-READ_PHRASE = "the box text was read against that diff"
 
 
 def _stop_module(root, name):
@@ -78,15 +77,13 @@ def _worklist(root, *args):
     )
 
 
-def default_investigate(root, me, landed_shas):
-    """Investigation rows for every landed box with none; `(rc, detail)`."""
+def default_investigate(root, me, _landed_shas):
+    """The judge command of every landed box nothing has read (`wl_boxaudit.uninvestigated`), run as given; `(rc, detail)`. The judge reads the landed commits from the trailers itself, so the landed shas go unread."""
     boxaudit = _stop_module(root, "wl_boxaudit")
-    at = (landed_shas[-1] if landed_shas else "HEAD")[:12]
     rows = boxaudit.uninvestigated_cached(root, me)
     bad = []
     for key, _line, command in rows:
-        text = command.replace(READ_PHRASE, "recorded by land at %s, not read" % at)
-        argv = text.split(" ", 1)[1] if text.startswith("worklist.py ") else text
+        argv = command.split(" ", 1)[1] if command.startswith("worklist.py ") else command
         done = _worklist(root, *shlex.split(argv))
         if done.returncode:
             bad.append("%s: %s" % (key, (done.stderr or done.stdout).strip()[-TAIL:]))

@@ -256,6 +256,57 @@ def test_landed_lists_then_judges_every_landed_awaiting_tick_box_and_caches(wl, 
     assert "0 box(es) landed" in again.out, again.out
 
 
+def _landing_row(wl, sig, landed, note):
+    """A `partial` row carrying `note`, appended with HEAD past the landed commit, as the land step's follow-up wrote it."""
+    (wl.proj / "later.txt").write_text("later\n", encoding="utf-8")
+    wl.git("add", "-A")
+    wl.git("commit", "-qm", "chore: the record commit after the landing")
+    got = wl.cli(
+        "--plan-investigate",
+        ME,
+        REL,
+        sig,
+        "partial",
+        "--owed",
+        "code",
+        "commit:%s" % landed[:12],
+        "plan:%s" % REL,
+        "--",
+        note,
+        "--write",
+    )
+    assert got.rc == 0, (got.out, got.err)
+
+
+def test_landed_picks_a_box_whose_only_row_the_land_step_wrote_unread(wl):
+    """The land step's "recorded by land at <sha>, not read" row is no judgment: `--box-judge --landed` still picks the box."""
+    sig = seed(wl)
+    landed = land(wl, sig)
+    _landing_row(
+        wl,
+        sig,
+        landed,
+        "post-landing: box %s has landed work in %s and no investigation row; "
+        "recorded by land at %s, not read" % (sig, landed[:12], landed[:12]),
+    )
+    dry = wl.cli("--box-judge", ME, "--landed")
+    assert dry.rc == 0, (dry.out, dry.err)
+    assert "box-judge: 1 box(es) (dry run)" in dry.out, dry.out
+    assert "PLAN-fx.md#%s" % sig in dry.out, dry.out
+
+
+def test_control_landed_skips_a_box_a_judge_read_as_partial(wl):
+    """CONTROL: the same row with a judge's note keeps its judged-partial handling, so `--landed` skips the box."""
+    sig = seed(wl)
+    landed = land(wl, sig)
+    _landing_row(
+        wl, sig, landed, "the box was read against the landed diff; the docs clause is unmet"
+    )
+    dry = wl.cli("--box-judge", ME, "--landed")
+    assert dry.rc == 0, (dry.out, dry.err)
+    assert "box-judge: 0 box(es) (dry run)" in dry.out, dry.out
+
+
 def test_a_box_no_landed_commit_names_is_refused(wl):
     sig = seed(wl)
     got = wl.cli("--box-judge", ME, REL, sig, "--write")
