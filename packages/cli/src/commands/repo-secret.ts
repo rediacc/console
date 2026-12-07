@@ -4,7 +4,7 @@
  * **Write-only model (V2).** Mirrors GitHub Actions secrets:
  *   - `set` / `unset` write or delete.
  *   - `list` returns names + modes (never values, never digests).
- *   - `get` returns `{ key, mode, digest }` only, the plaintext value is
+ *   - `get` returns `{ key, mode, digest }` (an agent gets `{ key, mode }`), the plaintext value is
  *     never returned to anyone (human or agent). Use `--current` to verify
  *     a value you already know via passwd-style precondition.
  *
@@ -36,6 +36,7 @@ import { canonicalJson } from '@rediacc/shared/config-schema';
 import { type Command, Option } from 'commander';
 import { t } from '../i18n/index.js';
 import { shortFingerprint } from '../schema/fingerprint.js';
+import { isAgentEnvironment } from '../utils/agent-guard.js';
 import { configService } from '../services/config/config-resources.js';
 import { type AuditEventDraft, auditLog, readAuditLog } from '../services/core/audit-log.js';
 import {
@@ -211,14 +212,16 @@ async function handleSecretGet(ref: string, options: SecretGetOptions): Promise<
     );
   }
 
-  // Write-only model: NEVER return the plaintext value, regardless of caller. Digest lets the user verify "is this still the value I think it is" via the --current ceremony on a subsequent `set`.
+  // Write-only model: NEVER return the plaintext value, regardless of caller. Digest lets a person verify "is this still the value I think it is" via the --current ceremony on a subsequent `set`. An agent gets mode only: the digest is stable across reads and repos, so it would let an agent correlate secrets.
   const pointer = buildSecretPointer(repoKey, options.key);
-  const digest = shortFingerprint(entry.value);
+  const view = isAgentEnvironment()
+    ? { key: options.key, mode: entry.mode }
+    : { key: options.key, mode: entry.mode, digest: shortFingerprint(entry.value) };
   const format = getOutputFormat();
   if (format === 'table') {
-    outputService.print([{ key: options.key, mode: entry.mode, digest }], 'table');
+    outputService.print([view], 'table');
   } else {
-    outputService.print({ key: options.key, mode: entry.mode, digest }, format);
+    outputService.print(view, format);
   }
   emit({ command: 'repo secret get', paths: [pointer], outcome: 'ok' });
 }

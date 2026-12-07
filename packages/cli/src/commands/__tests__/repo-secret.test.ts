@@ -173,7 +173,7 @@ describe('rdc repo secret get/list', () => {
     restoreEnv(envBackup);
   });
 
-  // V2: write-only model. `get` returns digest only, no plaintext for anyone, no agent-vs-human asymmetry. The fork-vs-grand `grandGuard` is gone (mutation-gate is the actual safety property; reads are always safe because there's no plaintext to leak).
+  // V2: write-only model. `get` returns no plaintext for anyone; the digest is shown to a person and omitted for an agent (stable cross-repo digests would let an agent correlate secrets). The fork-vs-grand `grandGuard` is gone (mutation-gate is the actual safety property; reads are always safe because there's no plaintext to leak).
   describe('agent on grand repo (V2: read-safe, no grandGuard)', () => {
     beforeEach(() => {
       process.env.REDIACC_AGENT = '1';
@@ -188,13 +188,13 @@ describe('rdc repo secret get/list', () => {
       expect(mockPrint.mock.calls[0]?.[0]).toEqual([{ key: 'X', mode: 'env' }]);
     });
 
-    it('get returns digest only — never the value', async () => {
+    it('get returns mode only for an agent: no digest, never the value', async () => {
       mockReadRepositorySecret.mockReturnValue({ mode: 'env', value: 'sk_live_XYZ' });
       await run(['repo', 'secret', 'get', 'app', '--key', 'STRIPE']);
 
       const call = mockPrint.mock.calls[0]?.[0][0];
-      expect(call).toMatchObject({ key: 'STRIPE', mode: 'env' });
-      expect(call.digest).toMatch(/^[0-9a-f]{8}$/);
+      expect(call).toEqual({ key: 'STRIPE', mode: 'env' });
+      expect(call).not.toHaveProperty('digest');
       // Critical write-only invariant: value never reaches output, ever.
       expect(call).not.toHaveProperty('value');
       expect(JSON.stringify(call)).not.toContain('sk_live_XYZ');
@@ -208,12 +208,11 @@ describe('rdc repo secret get/list', () => {
       mockGetCurrent.mockResolvedValue(readConfig);
     });
 
-    it('get returns digest only on a fork too', async () => {
+    it('get returns mode only on a fork too (no digest for an agent)', async () => {
       mockReadRepositorySecret.mockReturnValue({ mode: 'file', value: 'pem-content' });
       await run(['repo', 'secret', 'get', 'app:dev', '--key', 'KEY']);
       const call = mockPrint.mock.calls[0]?.[0][0];
-      expect(call).toMatchObject({ key: 'KEY', mode: 'file' });
-      expect(call.digest).toMatch(/^[0-9a-f]{8}$/);
+      expect(call).toEqual({ key: 'KEY', mode: 'file' });
       expect(call).not.toHaveProperty('value');
       expect(JSON.stringify(call)).not.toContain('pem-content');
     });
@@ -235,13 +234,13 @@ describe('rdc repo secret get/list', () => {
     });
   });
 
-  describe('human (no agent env) — also gets digest-only on get (V2 symmetric)', () => {
+  describe('human (no agent env) — also gets digest-only on get (agents do not)', () => {
     beforeEach(() => {
       mockGetRepository.mockResolvedValue(grandRepo);
       mockGetCurrent.mockResolvedValue(readConfig);
     });
 
-    it('get returns digest only — humans no longer see plaintext (write-only)', async () => {
+    it('get returns digest and mode — humans no longer see plaintext (write-only)', async () => {
       mockReadRepositorySecret.mockReturnValue({ mode: 'env', value: 'plaintext-secret' });
       await run(['repo', 'secret', 'get', 'app', '--key', 'X']);
       const call = mockPrint.mock.calls[0]?.[0][0];
