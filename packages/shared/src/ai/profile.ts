@@ -54,6 +54,8 @@ export const ProfileSchema = z
     maxOutputTokens: z.number().int().min(1).max(MAX_OUTPUT_TOKENS_CEILING).optional(),
     /** The effort every chat on this profile asks for; the provider's own default when absent. */
     effort: z.enum(EFFORT_LEVELS).optional(),
+    /** The context window of `model` in tokens, for a model whose listing does not report it; the loop budgets its history against it. */
+    contextTokens: z.number().int().positive().optional(),
     headers: z.record(z.string().min(1), z.string()).optional(),
     capabilities: CapabilitiesSchema,
     preset: z.string().min(1).optional(),

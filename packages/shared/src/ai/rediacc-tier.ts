@@ -28,6 +28,12 @@ export const REDIACC_DEFAULT_MODELS: Readonly<Record<RediaccTier, string>> = {
   premium: 'anthropic/claude-sonnet-4-5',
 };
 
+/** The context window in tokens of each tier's default model: Workers AI's llama-3.3-70b-instruct-fp8-fast serves 24000, Claude Sonnet 4.5 serves 200000. */
+export const REDIACC_CONTEXT_TOKENS: Readonly<Record<RediaccTier, number>> = {
+  standard: 24_000,
+  premium: 200_000,
+};
+
 export const REDIACC_CHOICE_PREFIX = 'rediacc:';
 
 /** The profile name that selects `tier`. */
@@ -53,6 +59,7 @@ export function buildRediaccProfile(tier: RediaccTier): Profile {
     baseURL: REDIACC_AI_BASE_URL,
     authScheme: 'bearer',
     model,
+    contextTokens: REDIACC_CONTEXT_TOKENS[tier],
     preset: 'rediacc',
     byokOnly: true,
     capabilities: { tools: true, streaming: true, parallelToolCalls: false, vision: false },

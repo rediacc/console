@@ -24,6 +24,8 @@ export interface ModelEntry {
   deprecated?: boolean;
   /** The effort levels the provider reports the model accepts; absent: the provider reports none, so no effort is offered. */
   effort?: EffortLevel[];
+  /** The model's context window in tokens (Anthropic `max_input_tokens`, llama.cpp `meta.n_ctx`); absent: the provider reports none. */
+  contextTokens?: number;
 }
 
 /** Why a live listing gave no list. */

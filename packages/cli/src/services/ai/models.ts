@@ -64,6 +64,8 @@ interface ProviderModel {
   lifecycle?: unknown;
   capabilities?: unknown;
   effort?: unknown;
+  max_input_tokens?: unknown;
+  meta?: unknown;
 }
 
 interface ProviderPage {
@@ -156,18 +158,30 @@ export function effortOf(raw: ProviderModel, openaiOverlay: boolean): EffortLeve
   return openaiOverlay && typeof raw.id === 'string' ? overlayEffort(raw.id) : [];
 }
 
+/** A positive integer token count, or undefined. */
+const tokenCount = (value: unknown): number | undefined =>
+  typeof value === 'number' && Number.isInteger(value) && value > 0 ? value : undefined;
+
+/** The context window a listing reports: Anthropic's `max_input_tokens`, else llama.cpp's `meta.n_ctx`. */
+function contextTokensOf(raw: ProviderModel): number | undefined {
+  const meta = raw.meta && typeof raw.meta === 'object' ? (raw.meta as { n_ctx?: unknown }) : null;
+  return tokenCount(raw.max_input_tokens) ?? tokenCount(meta?.n_ctx);
+}
+
 /** One provider model as an entry, or null when it names no id. */
 function entryOf(raw: ProviderModel, openaiOverlay: boolean): ModelEntry | null {
   if (typeof raw.id !== 'string' || raw.id === '') return null;
   const displayName = firstString(raw.display_name, raw.name);
   const createdAt = createdAtOf(raw);
   const effort = effortOf(raw, openaiOverlay);
+  const contextTokens = contextTokensOf(raw);
   return {
     id: raw.id,
     ...(displayName && displayName !== raw.id ? { displayName } : {}),
     ...(createdAt ? { createdAt } : {}),
     ...(raw.lifecycle === 'deprecated' ? { deprecated: true } : {}),
     ...(effort.length > 0 ? { effort } : {}),
+    ...(contextTokens ? { contextTokens } : {}),
   };
 }
 

@@ -161,3 +161,47 @@ describe('effort levels from the listing (operator ruling 2026-11-30)', () => {
     expect(nulled).toMatchObject({ ok: false, reason: 'provider-error', status: 200 });
   });
 });
+
+describe('context window from the listing (CL4 of PLAN-sma-chat-loop)', () => {
+  const answer = (body: unknown) => asFetch(() => Promise.resolve(Response.json(body)));
+
+  it('reads Anthropic max_input_tokens', async () => {
+    const result = await listProviderModels(PROFILE, {
+      fetch: answer({
+        data: [
+          { id: 'claude-sonnet-5-5', max_input_tokens: 200000 },
+          { id: 'claude-bad', max_input_tokens: 0 },
+          { id: 'claude-text', max_input_tokens: '200000' },
+        ],
+      }),
+    });
+    expect(result.ok && result.models.map((model) => model.contextTokens)).toEqual([
+      200000,
+      undefined,
+      undefined,
+    ]);
+  });
+
+  it('reads llama.cpp meta.n_ctx and yields none without it', async () => {
+    const llama: Profile = {
+      ...PROFILE,
+      format: 'openai-chat',
+      baseURL: 'https://llama.example.com/v1',
+      authScheme: 'bearer',
+    };
+    const result = await listProviderModels(llama, {
+      fetch: answer({
+        data: [
+          { id: 'with-ctx', meta: { n_ctx: 65536 } },
+          { id: 'without-ctx', meta: { n_vocab: 32000 } },
+          { id: 'no-meta' },
+        ],
+      }),
+    });
+    expect(result.ok).toBe(true);
+    const models = result.ok ? result.models : [];
+    expect(models[0]?.contextTokens).toBe(65536);
+    expect(models[1]).not.toHaveProperty('contextTokens');
+    expect(models[2]).not.toHaveProperty('contextTokens');
+  });
+});
