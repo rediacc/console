@@ -98,6 +98,27 @@ WORLD_CASES = [
         False,
     ),
     ("read through a link to the reggate directory", "cat rg/main.jsonl", False),
+    # A module's `open(path, mode)` writes its first argument, not the module (review 2ee20b8c.1).
+    (
+        "gzip appends to a store",
+        "python3 -c \"import gzip; gzip.open('agent/reggate/main.jsonl', 'a').write(b'x')\"",
+        True,
+    ),
+    (
+        "bz2 writes a store through a bound path",
+        "python3 -c \"import bz2; p = 'agent/worklist/d778be9d.jsonl'; bz2.open(p, mode='wt')\"",
+        True,
+    ),
+    (
+        "gzip reads a store",
+        "python3 -c \"import gzip; gzip.open('agent/reggate/main.jsonl', 'rt').read()\"",
+        False,
+    ),
+    (
+        "gzip writes beside the stores",
+        "python3 -c \"import gzip; gzip.open('/tmp/x.gz', 'a')\"",
+        False,
+    ),
 ]
 
 SHELL_CASES = load_table(STEM, "SHELL_CASES")

@@ -111,8 +111,16 @@ def _code_writes_store(code):
 
 # PYTHON IS JUDGED BY THE PATH IT OPENS, NOT BY THE LINE (#a43284ad, operator ruling 2026-12-07). The line reading refused a heredoc editing tests/fixtures/guards/block_live_proof_ledger_shell_write.json because one line held a fixture row naming a ledger path beside `json.dump(d, open(p, "w"))`, where `p` is the fixture.
 # Python that parses is read by its write calls instead: the path expression each one writes (an `open` with a writing mode, a Path's `.open`/`.write_text`/`.unlink`/`.rename`, `os.replace`, `shutil.copy`/`move`, `os.open`, `os.remove`), every name in it resolved through the assignments, loop targets and `with` bindings the program makes, and judged by STORE_TEXT. A store path in a literal the program only writes AS DATA is no store write. A literal handed to a command runner (`os.system`, `subprocess.*`, `os.popen`) is a shell command: it is refused when it holds write code beside a store path (`_code_writes_store`) or redirects, tees or appends into a store (`_SHELL_STORE_WRITE`).
-# The mode letters that write, read as characters of a parsed mode string, never as a pattern over text.
+# The mode letters that write, and every letter a mode may hold, read as characters of a parsed mode string, never as a pattern over text.
 _PY_WRITE_MODE = frozenset("wax+")
+_PY_MODE_CHARS = frozenset("rwaxbtU+")
+
+
+def _py_mode_text(value):
+    """Could the literal `value` spell an open mode: one to five mode letters?"""
+    return 1 <= len(value) <= 5 and _PY_MODE_CHARS.issuperset(value)
+
+
 _PY_RECEIVER_WRITES = frozenset(
     (
         "write_text",
@@ -191,7 +199,14 @@ def _py_targets(node):
             return [*node.args[:1], *named] if _py_mode_writes(node, 1) else []
         if module == "os":
             return [*node.args[:1], *named]
-        return [receiver] if _py_mode_writes(node, 0) else []
+        # `X.open(path, mode)` (gzip, bz2, lzma, tarfile, ...) writes its first argument; a Path's `.open(mode)` writes its receiver (review 2ee20b8c.1). A first argument that is a literal no mode spells, or a literal string second argument, marks the module form; otherwise both readings count.
+        first = node.args[0] if node.args else None
+        if (isinstance(first, ast.Constant) and not _py_mode_text(str(first.value))) or (
+            len(node.args) > 1 and isinstance(getattr(node.args[1], "value", None), str)
+        ):
+            return [*node.args[:1], *named] if _py_mode_writes(node, 1) else []
+        written = [receiver] if _py_mode_writes(node, 0) else []
+        return written + ([*node.args[:1], *named] if _py_mode_writes(node, 1) else [])
     if receiver is None or module in _PY_FILE_MODULES:
         # A module function, or the same name imported bare (`from shutil import move`).
         return [*node.args[:2], *named] if name in _PY_MODULE_WRITES | _PY_FREE_WRITES else []
