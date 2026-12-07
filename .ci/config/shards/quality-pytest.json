@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-07T17:37:56.433Z",
+  "generatedAt": "2026-12-07T19:50:16.543Z",
   "legs": [
     {
       "index": 1,
@@ -140,6 +140,7 @@
         "pytest:.ci/rediacc_ci/tests/test_scratch_tmp.py",
         "pytest:.ci/rediacc_ci/tests/test_security_check_commands.py",
         "pytest:.ci/rediacc_ci/tests/test_setup_install_deps.py",
+        "pytest:.ci/rediacc_ci/tests/test_sweep_swallowed_status.py",
         "pytest:.ci/rediacc_ci/tests/test_testrun_onprem_scenarios.py",
         "pytest:.ci/rediacc_ci/tests/test_testrun_rdc_update.py",
         "pytest:.ci/rediacc_ci/tests/test_vm_check_list_evidence.py",
