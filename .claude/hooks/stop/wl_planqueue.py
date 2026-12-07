@@ -784,7 +784,7 @@ def _state(row: EntryProgress) -> str:
 
 
 def render_progress(rows) -> str:
-    """The lines between the progress markers: the overall line, then one table row per entry. Each plan counts once in the overall line, however many entries name it. Every number is read from the plan files alone, so a copy of `agent/plans` with no git and no ledger renders the same bytes (the waits, partly done and pace readings ride the in-flight block, `promoted_detail_lines`)."""
+    """The lines between the progress markers: the overall readings one fact per line (operator request 2026-12-07: plans done, boxes done, boxes open), then one table row per entry. Each plan counts once in the overall lines, however many entries name it. Every number is read from the plan files alone, so a copy of `agent/plans` with no git and no ledger renders the same bytes (the waits, partly done and pace readings ride the in-flight block, `promoted_detail_lines`)."""
     rows = tuple(rows)
     if not rows:
         return "Promoted: no entries.\n"
@@ -797,8 +797,10 @@ def render_progress(rows) -> str:
     pct = "%d%%" % (boxes_done * 100 // boxes_all) if boxes_all else "no boxes"
     head = ["#", "Plan", "Boxes done", "State"]
     out = [
-        "Promoted: %d of %d plans done, %d of %d boxes done (%s).\n"
-        % (plans_done, len(unique), boxes_done, boxes_all, pct)
+        "Promoted, from the plan files:\n",
+        "- Plans done: %d of %d.\n" % (plans_done, len(unique)),
+        "- Boxes done: %d of %d (%s).\n" % (boxes_done, boxes_all, pct),
+        "- Boxes open: %d.\n" % (boxes_all - boxes_done),
     ]
     out += ["\n", "| %s |\n" % " | ".join(head), "|%s\n" % ("---|" * len(head))]
     for row in rows:
@@ -855,8 +857,11 @@ def with_fresh_progress(root, text: str) -> str:
 # PARTLY DONE. From `agent/ledgers/plan-box-progress.jsonl` (`partial_boxes`): an open box with a part landed (a `progress` row in state landed or proved, the latest row per clause), and of those the boxes whose every remaining part is owed to a live run.
 # PACE. Boxes ticked and added in the 24 hours and the 7 days before the ANCHOR, the newest `(ticked)` stamp of the Promoted plans (`pace`): `.ci/config/plan-boxes.json` in the working tree against its last commit whose AUTHOR date is at or before the window start, read from HEAD of the checkout (`wl_survey.tracked_view`). A reworded box has a new sig, so it counts as added. The choice of source was measured on 2026-12-07: the full `git log` of the box ledger costs 0.25 s and one `git show` of it 10 ms, against `git log -p` over every Promoted plan.
 
+# ESTIMATE (operator request 2026-12-07). The box ledger read the same way over the RATE_DAYS before the anchor gives the ticked and added boxes per plan (`Rate`); summed over the Promoted plans and divided by RATE_DAYS they are the daily rates, and the open boxes over the net rate (ticked minus added per day) give the completion date, counted from the anchor (`estimate`). A net rate at or below zero means the queue grows, which the line says plainly, and the gross date (open boxes over ticked per day) still shows one. Each plan's row gets the same gross estimate from its own ticks, or "no recent ticks".
+
 BOX_LEDGER_REL = ".ci/config/plan-boxes.json"
 PACE_WINDOWS = (("24 hours", 24 * 3600), ("7 days", 7 * 24 * 3600))
+RATE_DAYS = 10
 _TICK_STAMP = re.compile(r"\(ticked\) (\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d)?Z)")
 LANDED_STATES = ("landed", "proved")
 LIVE_OWED = "live-owed"
@@ -890,11 +895,72 @@ class Partial:
 
 
 @dataclasses.dataclass(frozen=True)
+class Rate:
+    """The box ledger over the RATE_DAYS before the anchor: `ticked` and `added` boxes per plan basename. `days` is 0 when the ledger history does not reach that far back (or cannot be read), and then there is no rate."""
+
+    days: int = 0
+    ticked: dict = dataclasses.field(default_factory=dict)
+    added: dict = dataclasses.field(default_factory=dict)
+
+    def per_day(self, bases) -> tuple[float, float]:
+        """(ticked per day, added per day) summed over the plan basenames `bases`."""
+        if not self.days:
+            return 0.0, 0.0
+        bases = set(bases)
+        ticked = sum(n for b, n in self.ticked.items() if b in bases)
+        added = sum(n for b, n in self.added.items() if b in bases)
+        return ticked / self.days, added / self.days
+
+
+@dataclasses.dataclass(frozen=True)
 class Pace:
-    """`anchor` (the newest tick stamp, minute precision, "" when none) and `windows`: (label, ticked, added) per window, the two counts None when the box ledger has no commit that old."""
+    """`anchor` (the newest tick stamp, minute precision, "" when none), `at` (the same as an epoch), `windows`: (label, ticked, added) per window, the two counts None when the box ledger has no commit that old, and `rate` (`Rate`) over RATE_DAYS."""
 
     anchor: str = ""
     windows: tuple = ()
+    at: int = 0
+    rate: Rate = dataclasses.field(default_factory=Rate)
+
+
+@dataclasses.dataclass(frozen=True)
+class Estimate:
+    """A completion estimate for `open` boxes at `ticked` and `added` boxes per day from the epoch `start`: `net_date` (open over ticked minus added, "" when that is zero or negative) and `gross_date` (open over ticked, "" with no ticks), both YYYY-MM-DD."""
+
+    open: int
+    ticked: float
+    added: float
+    net_date: str = ""
+    gross_date: str = ""
+
+    @property
+    def growing(self) -> bool:
+        return self.ticked - self.added <= 0
+
+
+def _date_after(start: int, open_n: int, per_day: float) -> str:
+    import math
+    import time
+
+    if per_day <= 0:
+        return ""
+    days = math.ceil(open_n / per_day)
+    return time.strftime("%Y-%m-%d", time.gmtime(start + days * 86400))
+
+
+def estimate(open_n: int, ticked: float, added: float, start: int) -> Estimate:
+    """The completion estimate of `open_n` boxes (the ESTIMATE comment above)."""
+    return Estimate(
+        open_n,
+        ticked,
+        added,
+        _date_after(start, open_n, ticked - added),
+        _date_after(start, open_n, ticked),
+    )
+
+
+def _rate_text(x: float) -> str:
+    """A daily rate: whole numbers from 10 up, one decimal below."""
+    return "%d" % round(x) if abs(x) >= 10 else ("%.1f" % x).replace("-0.0", "0.0")
 
 
 @dataclasses.dataclass(frozen=True)
@@ -999,7 +1065,19 @@ def pace(root, texts, view=None) -> Pace:
             windows.append((label, None, None))
             continue
         windows.append((label, len(now[1] - then[1]), len(now[0] - then[0])))
-    return Pace(time.strftime("%Y-%m-%dT%H:%MZ", time.gmtime(anchor)), tuple(windows))
+    rate = Rate()
+    cut = anchor - RATE_DAYS * 86400
+    base_sha = next((sha for sha, at in history if at <= cut), None)
+    then = _ledger_sets(view.show(base_sha, BOX_LEDGER_REL)) if base_sha else None
+    if now is not None and then is not None:
+        ticked: dict[str, int] = {}
+        added: dict[str, int] = {}
+        for base, _sig in now[1] - then[1]:
+            ticked[base] = ticked.get(base, 0) + 1
+        for base, _sig in now[0] - then[0]:
+            added[base] = added.get(base, 0) + 1
+        rate = Rate(RATE_DAYS, ticked, added)
+    return Pace(time.strftime("%Y-%m-%dT%H:%MZ", time.gmtime(anchor)), tuple(windows), anchor, rate)
 
 
 def promoted_detail(root, rows) -> Detail:
@@ -1066,17 +1144,79 @@ def _detail_lines(detail: Detail) -> list[str]:
     if not pc.anchor:
         out.append("Pace: no tick stamp in the Promoted plans, so no window to count.")
     else:
-        spans = []
         for label, ticked, added in pc.windows:
             if ticked is None:
-                spans.append("last %s: no box ledger history that old" % label)
+                out.append(
+                    "Pace, last %s to the newest tick (%s): no box ledger history that old."
+                    % (label, pc.anchor)
+                )
             else:
-                spans.append("last %s %d ticked, %d added" % (label, ticked, added))
+                out.append(
+                    "Pace, last %s to the newest tick (%s): %d ticked, %d added."
+                    % (label, pc.anchor, ticked, added)
+                )
+    return out
+
+
+def _estimate_lines(rows, detail: Detail) -> list[str]:
+    """The RATE_DAYS pace line and the overall completion estimate of the Promoted plans (the ESTIMATE comment above)."""
+    pc = detail.pace
+    if not pc.anchor:
+        return []
+    if not pc.rate.days:
+        return [
+            "%d-day pace: the box ledger history does not reach %d days before %s, so no estimate."
+            % (RATE_DAYS, RATE_DAYS, pc.anchor)
+        ]
+    bases = {rel.rsplit("/", 1)[-1] for rel in detail.counted.values()}
+    ticked, added = pc.rate.per_day(bases)
+    out = [
+        "%d-day pace of the Promoted plans, to the newest tick (%s): %s ticked/day, %s added/day, net %s/day."
+        % (RATE_DAYS, pc.anchor, _rate_text(ticked), _rate_text(added), _rate_text(ticked - added))
+    ]
+    unique: dict[str, EntryProgress] = {}
+    for row in rows:
+        if not row.why:
+            unique.setdefault(row.rel, row)
+    open_n = sum(r.opened for r in unique.values())
+    if not open_n:
+        return [*out, "Estimated completion: no open box."]
+    est = estimate(open_n, ticked, added, pc.at)
+    if not est.growing:
         out.append(
-            "Pace to the newest tick (%s), from the box ledger history: %s."
-            % (pc.anchor, "; ".join(spans))
+            "Estimated completion: %s (%d open boxes at a net %s boxes/day)."
+            % (est.net_date, open_n, _rate_text(ticked - added))
+        )
+        return out
+    out.append(
+        "Estimated completion: no net date, the queue is growing (adding %s boxes/day, ticking %s/day)."
+        % (_rate_text(added), _rate_text(ticked))
+    )
+    if est.gross_date:
+        out.append(
+            "Estimated completion at the ticking pace alone: %s (%d open boxes at %s ticked/day)."
+            % (est.gross_date, open_n, _rate_text(ticked))
+        )
+    else:
+        out.append(
+            "Estimated completion at the ticking pace alone: none, no box was ticked in %d days."
+            % RATE_DAYS
         )
     return out
+
+
+def _plan_estimate(row: EntryProgress, rel: str, detail: Detail) -> str:
+    """One plan's gross estimate from its own RATE_DAYS tick rate, or "no recent ticks"."""
+    pc = detail.pace
+    if not pc.rate.days:
+        return ""
+    ticked, _added = pc.rate.per_day({rel.rsplit("/", 1)[-1]})
+    if not ticked:
+        return "no recent ticks"
+    return "est. done %s at %s ticked/day" % (
+        estimate(row.opened, ticked, 0.0, pc.at).gross_date,
+        _rate_text(ticked),
+    )
 
 
 def _plan_detail(rel: str, detail: Detail) -> str:
@@ -1093,7 +1233,7 @@ def _plan_detail(rel: str, detail: Detail) -> str:
 
 
 def promoted_detail_lines(root, text: str) -> list[str]:
-    """The in-flight lines of the readings the progress block does not carry (the section comment above): the waits, partly done and pace summary lines, then one line per Promoted plan with open boxes, in entry order. [] without a Promoted entry."""
+    """The in-flight lines of the readings the progress block does not carry (the section comment above): the waits, partly done and pace summary lines, the RATE_DAYS pace and the completion estimate, then one line per Promoted plan with open boxes and its own estimate, in entry order. [] without a Promoted entry."""
     rows = promoted_progress(root, text)
     if not rows:
         return []
@@ -1102,13 +1242,15 @@ def promoted_detail_lines(root, text: str) -> list[str]:
         "- Promoted readings (runtime, from the judgment and progress ledgers and the box ledger history):"
     ]
     out += ["  - %s" % line for line in _detail_lines(detail)]
+    out += ["  - %s" % line for line in _estimate_lines(rows, detail)]
     seen: set[str] = set()
     for row in rows:
         rel = detail.counted.get(row.rel)
         if row.why or rel is None or rel in seen or not row.opened:
             continue
         seen.add(rel)
-        out.append("  - %s: %s." % (row.rel.rsplit("/", 1)[-1], _plan_detail(rel, detail)))
+        parts = [_plan_detail(rel, detail), _plan_estimate(row, rel, detail)]
+        out.append("  - %s: %s." % (row.rel.rsplit("/", 1)[-1], "; ".join(p for p in parts if p)))
     return out
 
 

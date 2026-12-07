@@ -5,6 +5,7 @@ Each number is known from the fixture below. The wait classes come from the writ
 
 from __future__ import annotations
 
+import calendar
 import importlib.util
 import json
 import os
@@ -312,6 +313,69 @@ def test_pace_is_the_same_after_the_pending_commit(root):
     assert PQ.pace(str(root), [MIX, SMALL]) == before
 
 
+def test_the_ten_day_rate_counts_each_plans_ticks_and_additions(root):
+    """The ledger 10 days before the anchor (the 2026-11-25 commit: a and b open) against the working tree (b, c, e open; a, d, f done): 3 ticked and 4 added, all in PLAN-mix.md."""
+    rate = PQ.pace(str(root), [MIX, SMALL]).rate
+    assert rate == PQ.Rate(10, {"PLAN-mix.md": 3}, {"PLAN-mix.md": 4})
+    assert rate.per_day({"PLAN-mix.md", "PLAN-small.md"}) == (0.3, 0.4)
+    assert rate.per_day({"PLAN-small.md"}) == (0.0, 0.0)
+
+
+def test_the_ten_day_rate_needs_history_that_old(root):
+    """CONTROL: a box ledger whose history starts after the 10-day cut gives no rate, and the estimate says so instead of dividing by a short window."""
+    view = PQ._wl("wl_survey").tracked_view(str(root))
+    anchor = PQ.pace(str(root), [MIX, SMALL]).at
+
+    class Short:
+        def log(self, rel):
+            return [(sha, at) for sha, at in view.log(rel) if at > anchor - 7 * 86400]
+
+        def show(self, sha, rel):
+            return view.show(sha, rel)
+
+    got = PQ.pace(str(root), [MIX, SMALL], Short())
+    assert got.rate == PQ.Rate()
+    detail = PQ.Detail({}, {}, {}, got)
+    assert PQ._estimate_lines((), detail) == [
+        "10-day pace: the box ledger history does not reach 10 days before %s, so no estimate."
+        % ANCHOR
+    ]
+
+
+def test_estimate_at_a_positive_net_rate_gives_a_date():
+    start = calendar.timegm((2026, 12, 5, 10, 0, 0))
+    est = PQ.estimate(100, 7.0, 2.0, start)
+    assert not est.growing
+    assert est.net_date == "2026-12-25", "100 open at a net 5 a day is 20 days"
+    assert est.gross_date == "2026-12-20", "100 open at 7 ticked a day is 15 days"
+
+
+def test_estimate_of_a_growing_queue_keeps_the_gross_date():
+    start = calendar.timegm((2026, 12, 5, 10, 0, 0))
+    est = PQ.estimate(11, 0.3, 0.4, start)
+    assert est.growing
+    assert est.net_date == ""
+    assert est.gross_date == "2027-01-11"
+    none = PQ.estimate(11, 0.0, 0.4, start)
+    assert none.growing
+    assert (none.net_date, none.gross_date) == ("", "")
+
+
+def test_a_shrinking_queue_renders_the_net_date(root):
+    """The working-tree ledger with a and b ticked and nothing added since the 10-day cut: 0.2 ticked a day, 11 open boxes, 55 days."""
+    ledger = root / PQ.BOX_LEDGER_REL
+    ledger.write_text(_ledger(set(), {"a", "b"}), encoding="utf-8")
+    lines = PQ.promoted_detail_lines(str(root), HAND)
+    assert (
+        "  - 10-day pace of the Promoted plans, to the newest tick (%s): 0.2 ticked/day, 0.0 added/day, net 0.2/day."
+        % ANCHOR
+    ) in lines
+    assert "  - Estimated completion: 2027-01-29 (11 open boxes at a net 0.2 boxes/day)." in lines
+    assert not any("growing" in line for line in lines)
+    assert lines[-2].endswith("est. done 2027-01-24 at 0.2 ticked/day."), lines[-2]
+    assert lines[-1] == "  - PLAN-small.md: operator 1; no recent ticks."
+
+
 def test_pace_without_a_stamp_says_so(root):
     pace = PQ.pace(str(root), ["# P\n\n- [ ] X1 open\n"])
     assert pace.anchor == ""
@@ -330,16 +394,26 @@ def test_the_in_flight_readings_carry_the_three_summary_lines_and_each_plan(root
     assert lines[2] == (
         "  - Partly done: 2 open boxes with landed parts (2 parts landed), 1 of them waiting only on a live run (1 part owed)."
     )
-    assert lines[3] == (
-        "  - Pace to the newest tick (%s), from the box ledger history: last 24 hours 2 ticked, 2 added; last 7 days 3 ticked, 4 added."
+    assert (
+        lines[3] == "  - Pace, last 24 hours to the newest tick (%s): 2 ticked, 2 added." % ANCHOR
+    )
+    assert lines[4] == "  - Pace, last 7 days to the newest tick (%s): 3 ticked, 4 added." % ANCHOR
+    assert lines[5] == (
+        "  - 10-day pace of the Promoted plans, to the newest tick (%s): 0.3 ticked/day, 0.4 added/day, net -0.1/day."
         % ANCHOR
     )
-    assert lines[4] == (
-        "  - PLAN-mix.md: code 2, live run 2, done but not ticked 2, time 1, operator 1, GitHub 1, unsure 1; "
-        "partly done 2 (1 waiting only on a live run)."
+    assert lines[6] == (
+        "  - Estimated completion: no net date, the queue is growing (adding 0.4 boxes/day, ticking 0.3/day)."
     )
-    assert lines[5] == "  - PLAN-small.md: operator 1."
-    assert len(lines) == 6
+    assert lines[7] == (
+        "  - Estimated completion at the ticking pace alone: 2027-01-11 (11 open boxes at 0.3 ticked/day)."
+    )
+    assert lines[8] == (
+        "  - PLAN-mix.md: code 2, live run 2, done but not ticked 2, time 1, operator 1, GitHub 1, unsure 1; "
+        "partly done 2 (1 waiting only on a live run); est. done 2027-01-08 at 0.3 ticked/day."
+    )
+    assert lines[9] == "  - PLAN-small.md: operator 1; no recent ticks."
+    assert len(lines) == 10
     assert "\u2014" not in "".join(lines)
 
 
@@ -352,10 +426,15 @@ def test_the_in_flight_block_renders_the_readings_last(root):
 
 def test_the_committed_block_holds_only_the_plan_counts(root):
     body = PQ.progress_text(PQ.with_fresh_progress(str(root), HAND))
-    assert body.splitlines()[0] == "Promoted: 0 of 2 plans done, 3 of 14 boxes done (21%)."
+    assert body.splitlines()[:4] == [
+        "Promoted, from the plan files:",
+        "- Plans done: 0 of 2.",
+        "- Boxes done: 3 of 14 (21%).",
+        "- Boxes open: 11.",
+    ]
     assert "| # | Plan | Boxes done | State |" in body
     assert "| 1 | PLAN-mix.md | 2/12 | 10 open |" in body
-    for reading in ("wait on", "Partly done", "Pace", "Columns:"):
+    for reading in ("wait on", "Partly done", "Pace", "pace", "Estimated", "Columns:"):
         assert reading not in body, reading
     assert PQ.problems(str(root), update=True) == []
     assert PQ.problems(str(root)) == [], "CONTROL: a fresh render is silent"

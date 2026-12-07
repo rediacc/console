@@ -2347,7 +2347,7 @@ def selftest():
         # RQ-PROGRESS: the block under `## Promoted` carries the plan's real ratio, and a planted stale ratio, a missed render after a tick, and a deleted block are each a finding.
         ck(
             "RQ-PROGRESS CONTROL: the rendered block carries the overall line and the entry's 1/2 ratio",
-            "Promoted: 0 of 1 plans done, 1 of 2 boxes done (50%)."
+            "- Plans done: 0 of 1.\n- Boxes done: 1 of 2 (50%).\n"
             in (PQ.progress_text(fresh) or "")
             and "| 1 | PLAN-hand-picked.md | 1/2 | 1 open |" in (PQ.progress_text(fresh) or ""),
             f"{PQ.progress_text(fresh)!r}",
@@ -2378,7 +2378,7 @@ def selftest():
         ck(
             "RQ-PROGRESS CONTROL: --update re-renders the ratio and the queue is silent again",
             "| 1 | PLAN-hand-picked.md | 2/2 | done |" in (PQ.progress_text(ticked) or "")
-            and "Promoted: 1 of 1 plans done" in (PQ.progress_text(ticked) or "")
+            and "- Plans done: 1 of 1." in (PQ.progress_text(ticked) or "")
             and PQ.problems(root) == [],
             f"{PQ.progress_text(ticked)!r} {PQ.problems(root)}",
         )
