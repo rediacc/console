@@ -777,3 +777,19 @@ def test_the_named_go_is_the_one_on_the_callers_path_not_the_parents(
     # Control: a caller PATH with no go never runs the install, whatever the parent has.
     _found, messages = toolchain.acquire_shfmt("9.99.0", env={"PATH": str(tmp_path / "empty")})
     assert messages == ["download stubbed"], messages
+
+
+def test_a_caller_env_with_no_path_searches_defpath_not_the_parents_path(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Review 37188792.1: an env with no PATH key is searched on os.defpath, as subprocess does, so the parent's go is not named."""
+    theirs = tmp_path / "theirs"
+    theirs.mkdir()
+    (theirs / "go").write_text("#!/bin/sh\nexit 1\n")
+    (theirs / "go").chmod(0o755)
+    monkeypatch.setenv("PATH", "%s:/usr/bin:/bin" % theirs)
+    monkeypatch.setattr(toolchain.os, "defpath", str(tmp_path / "none"))
+    monkeypatch.setattr(toolchain, "download_shfmt", lambda *_a, **_k: (None, ["download stubbed"]))
+    monkeypatch.setattr(toolchain, "cache_dir", lambda _env=None: tmp_path / "cache")
+    _found, messages = toolchain.acquire_shfmt("9.99.0", env={})
+    assert messages == ["download stubbed"], messages

@@ -21,13 +21,16 @@ HOOKED_SUBCOMMANDS = frozenset(
         "merge",
         "am",
         "push",
+        "pull",
         "revert",
         "checkout",
         "switch",
         "reset",
     }
 )
-_OPTIONS_WITH_VALUE = frozenset({"-C", "-c", "--git-dir", "--work-tree", "--namespace"})
+_OPTIONS_WITH_VALUE = frozenset(
+    {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--config-env", "--super-prefix"}
+)
 
 
 class GitResult(subprocess.CompletedProcess):

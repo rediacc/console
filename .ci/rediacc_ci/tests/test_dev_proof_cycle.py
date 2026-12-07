@@ -1697,3 +1697,10 @@ def test_an_interrupt_during_cleanup_still_propagates(monkeypatch):
     monkeypatch.setattr(proof_cycle, "stop_started", interrupted)
     with pytest.raises(KeyboardInterrupt):
         proof_cycle._stop_after_failure(_Ctx(), set(), lambda _l: None)
+
+
+def test_help_and_docstring_state_the_red_vm_rule():
+    """Reviews 5e73978e.1 and .2: the usage text names the unknown-need skip and run_target's docstring the red-vm split."""
+    flat = " ".join(proof_cycle.CYCLE_HELP.split())
+    assert "unknown or malformed" in flat
+    assert "vm_red_split" in proof_cycle.run_target.__doc__

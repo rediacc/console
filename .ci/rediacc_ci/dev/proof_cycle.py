@@ -120,8 +120,8 @@ then three kinds of lane at once:
                  --ledger-root <main checkout>; one `red live:<target> <n> box(es):
                  <reason> [<sigs>]` line per reason
 A box with no ladder phase starts at once; a ladder-charged box waits for a green
-vm; a red vm skips only those whose Needs: waits on it (verified-vmcheck),
-and a ladder-charged `none` or `bench-deploy` box still runs. A red freeze or prepare stops the cycle; a red
+vm; a red vm skips those whose Needs: waits on it (verified-vmcheck) or is
+unknown or malformed, and a ladder-charged `none` or `bench-deploy` box still runs. A red freeze or prepare stops the cycle; a red
 lane stops no other lane. Then one ready `worklist.py --plan-tick` line per
 VERIFIED row and the one combined commit line. Nothing is committed.
 
@@ -552,7 +552,7 @@ def vm_red_split(charged):
 
 
 def run_target(target, boxes, ctx, gate=None):
-    """Every box of one target, in order, the ladder-charged ones after the vm lane is green (`gate`, default green); a red box does not stop the next. The bound and the pin are re-checked first, and the pin again before every box: once the snapshot moved, no further box of the target runs."""
+    """Every box of one target, in order, the ladder-charged ones after the vm lane is green (`gate`, default green); on a red vm only `vm_red_split`'s run list (needs `none` or `bench-deploy`) still runs and the rest are skipped; a red box does not stop the next. The bound and the pin are re-checked first, and the pin again before every box: once the snapshot moved, no further box of the target runs."""
     try:
         _checked(ctx)
     except worktree_proof.ProofRefusedError as exc:
