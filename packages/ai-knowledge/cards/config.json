@@ -248,7 +248,7 @@
     }
   },
   "config show": {
-    "purpose": "Shows the details of the current config. Sensitive values are redacted.",
+    "purpose": "Shows the details of the current config, with sensitive values redacted; --reveal never shows repo secret values.",
     "for": [
       "show the config",
       "what config is in use"
@@ -264,7 +264,7 @@
     "heldOut": [
       4
     ],
-    "aiDescription": "Shows the details of the current config. Sensitive values are redacted.",
+    "aiDescription": "Shows the details of the current config, with sensitive values redacted; --reveal never shows repo secret values.",
     "cliOnly": null,
     "sources": [
       {
