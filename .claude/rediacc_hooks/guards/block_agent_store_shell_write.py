@@ -276,8 +276,8 @@ def _py_bindings(tree):
     return bound
 
 
-def _py_store_write(code):
-    """Does Python `code` write a store, judged by the paths its write calls open? None when it does not parse, which leaves the line reading to judge it."""
+def _py_store_write(code, temp_words=None):
+    """Does Python `code` write a store, judged by the paths its write calls open? None when it does not parse, which leaves the line reading to judge it. `temp_words` collects the literals of the write targets skipped as temp-rooted."""
     try:
         tree = ast.parse(code)
     except (SyntaxError, ValueError, RecursionError, MemoryError):
@@ -407,7 +407,11 @@ def _py_store_write(code):
         func = node.func
         name = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", "")
         # A write rooted under a fresh temporary directory is no repo store, as long as no link the program makes leaves it (a guard suite's scratch world).
-        targets = [t for t in _py_targets(node) if not (links_stay and temp_rooted(t, 0))]
+        targets, rooted = [], []
+        for t in _py_targets(node):
+            (rooted if links_stay and temp_rooted(t, 0) else targets).append(t)
+        for t in rooted if temp_words is not None else ():
+            temp_words.update(c.value for c in ast.walk(t) if isinstance(c, ast.Constant))
         for target in targets:
             if any(STORE_TEXT.search(t) for t in texts(target, 0, set())):
                 return True
@@ -431,6 +435,11 @@ def _offending(cmd, cwd, records):
     for write in records:
         if write.how == "interpreter" and _sanctioned(write.run, cwd):
             continue
+        # The walk's literal reading joins a write's literal to the cwd; a literal this guard read inside a temp-rooted target of a program writing no store is no store write.
+        if write.how == "interpreter" and write.run.name.rsplit("/", 1)[-1].startswith("python"):
+            text, words = shellscan.interpreter_program(write.run, cmd, cwd)[0], set()
+            if text and _py_store_write(text, words) is False and write.word in words:
+                continue
         name = write.run.name.rsplit("/", 1)[-1] if write.run is not None else "a command"
         if write.how in _HOW and not _opens_no_file(write) and _lands_on_store(write.path):
             return _HOW[write.how] % {"path": write.path, "name": name}

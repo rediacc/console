@@ -162,6 +162,11 @@ WORLD_CASES = [
         False,
     ),
     (
+        "a TemporaryDirectory world beside a real store append",
+        "python3 - <<'EOF'\nimport os, tempfile\nwith tempfile.TemporaryDirectory() as d:\n    open(os.path.join(d, 'agent/ledgers/effort-outcomes.jsonl'), 'a')\nopen('agent/ledgers/effort-outcomes.jsonl', 'a')\nEOF",
+        True,
+    ),
+    (
         "the same world rooted at the checkout",
         "python3 - <<'EOF'\nimport pathlib\nW = pathlib.Path('.')\nfor rel in ['agent/reggate/main.jsonl']:\n    (W / rel).write_text('x')\nEOF",
         True,
