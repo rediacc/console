@@ -222,6 +222,10 @@ def _commit_one(cwd, targets, msg_file, text):
                 "refused: git %s failed: %s" % (step[0], failure_text(done.stderr or done.stdout))
             )
             return done.returncode or 1
+    # Notes a commit hook admitted the commit with (stderr of a successful `git commit`) are the only place they are said; they were thrown away with the result.
+    admitted = (done.stderr or "").strip()
+    if admitted:
+        print(admitted, file=sys.stderr)
     sha = _git(cwd, "rev-parse", "--short", "HEAD").stdout.strip()
     print("%s %s" % (os.path.relpath(cwd, os.getcwd()) if cwd != os.getcwd() else ".", sha))
     return 0

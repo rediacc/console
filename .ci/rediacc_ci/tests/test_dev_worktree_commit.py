@@ -466,3 +466,32 @@ def test_submodule_commit_keeps_its_hooks_so_a_missing_plan_box_is_refused(lease
     result = run_commit(tree, "--msg", msg, "--", "%s/s.txt" % SUB)
     assert result.returncode != 0
     assert spike.must(tree / SUB, "rev-parse", "HEAD") == before
+
+
+def _note_hook(tree, tmp_path, note):
+    """A pre-commit hook that admits the commit and says `note` on stderr, in place of the real hooks."""
+    hooks = tmp_path / "note-hooks"
+    hooks.mkdir()
+    hook = hooks / "pre-commit"
+    hook.write_text("#!/bin/sh\necho '%s' >&2\nexit 0\n" % note, encoding="utf-8")
+    hook.chmod(0o755)
+    spike.must(tree, "config", "core.hooksPath", str(hooks))
+
+
+def test_an_admitted_pre_commit_note_is_shown_when_the_commit_succeeds(leased, tmp_path):
+    _repo, tree = leased
+    _note_hook(tree, tmp_path, "NOTE-admitted-by-hook")
+    spike.write(tree / "a.txt", "a\n")
+    result = run_commit(tree, "--msg", message(tree, "feat: a\n"), "--", "a.txt")
+    assert result.returncode == 0, result.stderr
+    assert "NOTE-admitted-by-hook" in result.stderr
+    assert result.stdout.strip().endswith(spike.must(tree, "rev-parse", "--short", "HEAD"))
+
+
+def test_control_a_silent_hook_leaves_a_successful_commit_silent_on_stderr(leased, tmp_path):
+    _repo, tree = leased
+    _note_hook(tree, tmp_path, "")
+    spike.write(tree / "a.txt", "a\n")
+    result = run_commit(tree, "--msg", message(tree, "feat: a\n"), "--", "a.txt")
+    assert result.returncode == 0, result.stderr
+    assert result.stderr.strip() == ""
