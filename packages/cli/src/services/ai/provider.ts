@@ -16,6 +16,12 @@
  * stay under the profile's `baseURL`. A Rediacc tier profile skips the build-time check (its
  * `ai.internal` host would fail it) and has only the call-time prefix check of rediacc-provider.ts.
  * Redirects are refused, so a provider answer cannot forward the key to another host.
+ *
+ * Every model this module builds is wrapped with the second net (PLAN-sma-secrets Design 3): an
+ * exact-value pass of the session's secret redactor over the whole outgoing prompt, with the value
+ * list as it stands at send time, so a path that bypassed the fence, or a value learned after a
+ * result was fenced, still never reaches the provider. Each value it masks counts as
+ * {@link SECRET_REDACTED_LATE}.
  */
 import { createHash } from 'node:crypto';
 import { createAnthropic } from '@ai-sdk/anthropic';
@@ -28,7 +34,8 @@ import {
   validateBaseUrl,
   validateProfile,
 } from '@rediacc/shared/ai';
-import type { LanguageModel } from 'ai';
+import { type LanguageModel, type LanguageModelMiddleware, wrapLanguageModel } from 'ai';
+import type { RedactedText } from '../redact/redactor.js';
 import { createRediaccModel } from './rediacc-provider.js';
 
 type FetchFunction = typeof globalThis.fetch;
@@ -44,7 +51,20 @@ export class ProviderProfileError extends Error {
   }
 }
 
+/**
+ * What the second net needs of the session's redactor: the exact-value pass over its value list as
+ * it stands at the call (serve/ai-redactor.ts `redactKnown`).
+ */
+export interface PromptSecretNet {
+  redactKnown(text: string): RedactedText;
+}
+
 export interface ProviderModelOptions {
+  /**
+   * The session's secret redactor, whose known values the second net masks in every outgoing
+   * prompt. Required, so a builder that forgets it fails to compile.
+   */
+  secretNet: PromptSecretNet;
   /**
    * The fetch the guarded requests go out through; `globalThis.fetch` when
    * omitted. Tests pass one that reaches a local mock server, after the guard
@@ -250,16 +270,86 @@ export function turnProviderOptions(
   return Object.keys(options).length > 0 ? options : undefined;
 }
 
+/** The name of the second net's counter: one per known value it masked in an outgoing prompt. */
+export const SECRET_REDACTED_LATE = 'secret_redacted_late';
+
+/** The process's {@link SECRET_REDACTED_LATE} count; it holds a number, never a value. */
+let redactedLate = 0;
+
+/** How many known values the second net has masked in this process. */
+export function secretNetCount(): number {
+  return redactedLate;
+}
+
 /**
- * Build the AI SDK model of `profile`; a Rediacc tier profile goes to rediacc-provider.ts, which
- * skips the customer base URL guard its `ai.internal` host would fail. Throws ProviderProfileError when the
- * profile fails its shape check or the base URL guard, and a TypeError when a Rediacc tier's user or
- * conversation id is not 1-128 safe characters.
+ * Prompt keys the net leaves as they are: the part and message kinds, the ids and names the
+ * provider matches calls by, and the provider options, which carry reasoning signatures a changed
+ * byte would break. File bytes are left too: they are not text.
+ */
+const UNNETTED_KEYS: ReadonlySet<string> = new Set([
+  'type',
+  'role',
+  'toolCallId',
+  'toolName',
+  'providerOptions',
+  'mediaType',
+  'data',
+]);
+
+/**
+ * `value` with every string of its arrays and plain objects passed through the exact-value pass,
+ * counting the masked values; any other object (bytes, a URL) is left as it is.
+ */
+function netted(value: unknown, net: PromptSecretNet, hits: { count: number }): unknown {
+  if (typeof value === 'string') {
+    const masked = net.redactKnown(value);
+    hits.count += masked.spans.length;
+    return masked.text;
+  }
+  if (Array.isArray(value)) return value.map((item) => netted(item, net, hits));
+  if (value === null || typeof value !== 'object') return value;
+  if (Object.getPrototypeOf(value) !== Object.prototype) return value;
+  return Object.fromEntries(
+    Object.entries(value).map(([key, inner]) => [
+      key,
+      UNNETTED_KEYS.has(key) ? inner : netted(inner, net, hits),
+    ])
+  );
+}
+
+/** The second net as AI SDK language-model middleware over the whole outgoing prompt. */
+function secretNetMiddleware(net: PromptSecretNet): LanguageModelMiddleware {
+  return {
+    transformParams: ({ params }) => {
+      const hits = { count: 0 };
+      const prompt = netted(params.prompt, net, hits) as typeof params.prompt;
+      redactedLate += hits.count;
+      return Promise.resolve({ ...params, prompt });
+    },
+  };
+}
+
+/**
+ * Build the AI SDK model of `profile`, wrapped with the second net; a Rediacc tier profile goes to
+ * rediacc-provider.ts, which skips the customer base URL guard its `ai.internal` host would fail.
+ * Throws ProviderProfileError when the profile fails its shape check or the base URL guard, and a
+ * TypeError when a Rediacc tier's user or conversation id is not 1-128 safe characters.
  */
 export function createProviderModel(
   profile: Profile,
-  options: ProviderModelOptions = {}
+  options: ProviderModelOptions
 ): LanguageModel {
+  return wrapLanguageModel({
+    model: unwrappedModel(profile, options),
+    middleware: secretNetMiddleware(options.secretNet),
+  });
+}
+
+/** The model of `profile` before the second net wraps it. */
+function unwrappedModel(
+  profile: Profile,
+  options: ProviderModelOptions
+): Exclude<LanguageModel, string> {
   if (isRediaccProfile(profile)) {
     if (options.rediacc === undefined) {
       throw new ProviderProfileError([

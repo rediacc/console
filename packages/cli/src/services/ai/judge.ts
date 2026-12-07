@@ -146,25 +146,26 @@ export const JUDGE_SYSTEM_PROMPT = [
   'Answer with JSON only, exactly {"verdict":"allow"|"block","reason":"<one sentence>"}, and nothing else.',
 ].join('\n');
 
-export interface RunJudgeOptions extends ProviderModelOptions {
-  /** A ready model, used in place of the profile's (tests). */
-  model?: LanguageModel;
+/**
+ * A ready model, used in place of the profile's (the routes pass one their own builder made, which
+ * the second net already wraps), or the options the profile's judge model is built with, its secret
+ * net included.
+ */
+export type RunJudgeOptions = ({ model: LanguageModel } | ProviderModelOptions) & {
   abortSignal?: AbortSignal;
-}
+};
 
 /** Ask the judge. A provider failure or an unparseable answer is a block; this never throws. */
 export async function runJudge(
   profile: Profile,
   input: JudgeInput,
-  options: RunJudgeOptions = {}
+  options: RunJudgeOptions
 ): Promise<JudgeVerdict> {
   try {
     const model =
-      options.model ??
-      createProviderModel(
-        { ...profile, model: judgeModelOf(profile) },
-        options.fetch ? { fetch: options.fetch } : {}
-      );
+      'model' in options
+        ? options.model
+        : createProviderModel({ ...profile, model: judgeModelOf(profile) }, options);
     const result = await generateText({
       model,
       system: JUDGE_SYSTEM_PROMPT,

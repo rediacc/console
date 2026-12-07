@@ -10,6 +10,7 @@ import { WK_ANTHROPIC_API_BASE } from '@rediacc/shared/config/well-known.generat
 import type { ModelMessage } from 'ai';
 import { MockLanguageModelV4 } from 'ai/test';
 import { describe, expect, expectTypeOf, it } from 'vitest';
+import { createRedactor } from '../../redact/redactor.js';
 import {
   buildJudgeInput,
   createJudgeTally,
@@ -187,7 +188,7 @@ describe('judge verdict', () => {
     const verdict = await runJudge(
       { ...PROFILE, judgeModel: 'claude-judge' },
       buildJudgeInput(CONVERSATION, COMMAND),
-      { fetch: fetchImpl }
+      { fetch: fetchImpl, secretNet: createRedactor() }
     );
     expect(sentModel).toBe('claude-judge');
     expect(verdict).toEqual(allow);

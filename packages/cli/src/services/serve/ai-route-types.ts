@@ -93,7 +93,7 @@ export type AiApprovalVerdict =
 /** The chat host's own seams; every one has a production default. */
 export interface AiChatDeps {
   /** The AI SDK model of a profile; `createProviderModel` when absent. Tests pass a mock model. */
-  createModel?: (profile: Profile, options?: ProviderModelOptions) => LanguageModel;
+  createModel?: (profile: Profile, options: ProviderModelOptions) => LanguageModel;
   /**
    * The profile sources of a request, team over shared (D3). Absent: the session's own config is the
    * only source. The container tier lends the second config when it loads both.

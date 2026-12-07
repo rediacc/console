@@ -40,15 +40,15 @@ import {
   AgentSessionRefused,
   AgentSessionUnavailable,
 } from './agent-grant-session.js';
-import { type BusyCounter } from './busy.js';
-import type { ServeDeps } from './deps.js';
-import { type IntentAcks, intentFlusher } from './intent-flush.js';
 import {
-  type SessionRedactor,
   createSessionRedactor,
+  type SessionRedactor,
   secretNamesOfConfig,
   secretsOfConfig,
 } from './ai-redactor.js';
+import { type BusyCounter } from './busy.js';
+import type { ServeDeps } from './deps.js';
+import { type IntentAcks, intentFlusher } from './intent-flush.js';
 import { type DispatchCall, dispatcher, HandedBack } from './mcp-call-dispatch.js';
 import { globRefusal, scopeAdmitsTool } from './mcp-call-scope.js';
 import type { KeySource } from './request-keys.js';
@@ -74,7 +74,8 @@ export interface ChatSession {
   keySource?: KeySource;
   /**
    * The session's one secret redactor (ai-redactor.ts), built from the session config: every tool
-   * output, stored result and history record of the chat passes it.
+   * output, stored result and history record of the chat passes it, and the second net of its
+   * models (provider.ts) masks its known values in every outgoing prompt.
    */
   redactor: SessionRedactor;
 }

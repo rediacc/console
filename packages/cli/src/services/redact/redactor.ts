@@ -116,6 +116,23 @@ function merge(candidates: Candidate[]): Candidate[] {
   return merged;
 }
 
+/** The placeholders already in `text`: regions no rule masks again. */
+function holesOf(text: string): [number, number][] {
+  return [...text.matchAll(PLACEHOLDER)].map((m) => [m.index, m.index + m[0].length]);
+}
+
+/** `text` with each span (ascending, disjoint) replaced by its placeholder, and the spans. */
+function applied(text: string, spans: readonly Candidate[]): RedactedText {
+  let out = '';
+  let at = 0;
+  for (const span of spans) {
+    out += text.slice(at, span.start) + placeholderOf(span.label);
+    at = span.end;
+  }
+  out += text.slice(at);
+  return { text: out, spans: spans.map(({ start, end, label }) => ({ start, end, label })) };
+}
+
 export class SecretRedactor {
   readonly #spellings: string[] = [];
   readonly #spellingLabels: string[] = [];
@@ -157,12 +174,19 @@ export class SecretRedactor {
     return this.redactWithSpans(text).text;
   }
 
+  /**
+   * `text` with only the known values masked, every spelling of each, and no pattern rule run: the
+   * exact-value pass of the second net (PLAN-sma-secrets Design 3), which reads the value list as
+   * it stands at the call.
+   */
+  redactKnown(text: string): RedactedText {
+    const holes = holesOf(text);
+    return applied(text, merge(this.#exactCandidates(text).flatMap((c) => clip(c, holes))));
+  }
+
   /** `text` masked, and the masked regions of the input with their labels. */
   redactWithSpans(text: string): RedactedText {
-    const holes: [number, number][] = [...text.matchAll(PLACEHOLDER)].map((m) => [
-      m.index,
-      m.index + m[0].length,
-    ]);
+    const holes = holesOf(text);
     // The pattern rules read a copy in which every placeholder and every region already masked
     // is a run of line breaks of the same length, so a placeholder's own text never matches a
     // rule. The rules run again over the masked copy until they find nothing new: a second pass,
@@ -183,17 +207,7 @@ export class SecretRedactor {
       if (found.length === 0) break;
       spans = merge([...spans, ...found]);
     }
-    let out = '';
-    let at = 0;
-    for (const span of spans) {
-      out += text.slice(at, span.start) + placeholderOf(span.label);
-      at = span.end;
-    }
-    out += text.slice(at);
-    return {
-      text: out,
-      spans: spans.map(({ start, end, label }) => ({ start, end, label })),
-    };
+    return applied(text, spans);
   }
 
   #exactCandidates(text: string): Candidate[] {

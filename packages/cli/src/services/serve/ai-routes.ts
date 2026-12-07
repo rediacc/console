@@ -95,7 +95,6 @@ import { runAiTurn } from '../ai/loop.js';
 import { promptCacheKeyOf } from '../ai/provider.js';
 import { SuggestionBudget } from '../ai/suggest.js';
 import { type AiGateCall, type AiToolGate } from '../ai/tools.js';
-import type { FenceRedactor } from '../ai/untrusted.js';
 import { turnUsage } from '../ai/usage.js';
 import { outputService } from '../core/output.js';
 import { ForensicsTicket } from '../forensics/client.js';
@@ -451,14 +450,14 @@ export function registerAiRoutes(
     profile: Profile,
     body: ChatRequest,
     call: AiGateCall,
-    redactor: FenceRedactor
+    redactor: ChatSession['redactor']
   ): Promise<boolean> =>
     judgedCall(
       {
         deps,
         ai,
         tally: judgeTally,
-        judge: judgeOf(profile, rediaccOf(principal, body.conversationId)),
+        judge: judgeOf(profile, rediaccOf(principal, body.conversationId, redactor)),
         redactor,
       },
       principal,
@@ -744,7 +743,7 @@ export function registerAiRoutes(
       const built = buildModel(
         session.sources,
         body.profile,
-        rediaccOf(principal, body.conversationId),
+        rediaccOf(principal, body.conversationId, session.redactor),
         body.model
       );
       if ('refusal' in built) return c.json(built.refusal, built.status);
@@ -779,7 +778,7 @@ export function registerAiRoutes(
     const built = buildModel(
       session.sources,
       body.profile,
-      rediaccOf(principal, body.conversationId),
+      rediaccOf(principal, body.conversationId, session.redactor),
       body.model
     );
     if ('refusal' in built) return c.json(built.refusal, built.status);

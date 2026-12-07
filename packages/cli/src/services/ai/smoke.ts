@@ -206,11 +206,11 @@ export async function runSmoke(
 /** Build the model of `profile` and run the smoke; a refused profile fails without a request. */
 export function smokeProfile(
   profile: Profile,
-  options: SmokeOptions & ProviderModelOptions = {}
+  options: SmokeOptions & ProviderModelOptions
 ): Promise<SmokeResult> {
   let model: LanguageModel;
   try {
-    model = createProviderModel(profile, { fetch: options.fetch });
+    model = createProviderModel(profile, { fetch: options.fetch, secretNet: options.secretNet });
   } catch (error) {
     if (!(error instanceof ProviderProfileError)) return Promise.reject(error);
     return Promise.resolve<SmokeResult>({

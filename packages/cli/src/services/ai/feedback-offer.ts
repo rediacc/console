@@ -220,11 +220,13 @@ const FEEDBACK_DRAFT_PROMPT = [
   'Never add a secret, a hostname, an address or a path that the input does not already show redacted.',
 ].join('\n');
 
-export interface FeedbackModelOptions extends ProviderModelOptions {
-  /** A ready model, used in place of the profile's (tests). */
-  model?: LanguageModel;
+/**
+ * A ready model, used in place of the profile's (the routes pass the chat's own, which the second
+ * net already wraps), or the options the profile's model is built with, its secret net included.
+ */
+export type FeedbackModelOptions = ({ model: LanguageModel } | ProviderModelOptions) & {
   abortSignal?: AbortSignal;
-}
+};
 
 async function ask(
   profile: Profile,
@@ -232,8 +234,7 @@ async function ask(
   record: RedactedRunRecord,
   options: FeedbackModelOptions
 ): Promise<string> {
-  const model =
-    options.model ?? createProviderModel(profile, options.fetch ? { fetch: options.fetch } : {});
+  const model = 'model' in options ? options.model : createProviderModel(profile, options);
   const result = await generateText({
     model,
     system,
@@ -248,7 +249,7 @@ async function ask(
 export async function runFeedbackClassify(
   profile: Profile,
   record: RedactedRunRecord,
-  options: FeedbackModelOptions = {}
+  options: FeedbackModelOptions
 ): Promise<FeedbackClassification> {
   try {
     return parseFeedbackClassification(
@@ -264,7 +265,7 @@ export async function runFeedbackClassify(
 export async function runFeedbackDraft(
   profile: Profile,
   record: RedactedRunRecord,
-  options: FeedbackModelOptions = {}
+  options: FeedbackModelOptions
 ): Promise<FeedbackDraft> {
   return parseFeedbackDraft(await ask(profile, FEEDBACK_DRAFT_PROMPT, record, options));
 }

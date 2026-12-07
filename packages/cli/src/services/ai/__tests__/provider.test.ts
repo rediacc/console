@@ -13,6 +13,7 @@ import type { EffortLevel, Profile } from '@rediacc/shared/ai';
 import { WK_ACCOUNT_EGRESS_HOST } from '@rediacc/shared/config/well-known.generated';
 import { jsonSchema, streamText, tool } from 'ai';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { createRedactor } from '../../redact/redactor.js';
 import { byCodeUnit, runAiTurn } from '../loop.js';
 import {
   createProviderModel,
@@ -220,7 +221,7 @@ const echoNonce = tool({
 });
 
 async function runTurn(profile: Profile, effort?: EffortLevel) {
-  const model = createProviderModel(profile, { fetch: toMock });
+  const model = createProviderModel(profile, { fetch: toMock, secretNet: createRedactor() });
   const providerOptions = effortProviderOptions(model, effort);
   const result = streamText({
     model,
@@ -324,7 +325,7 @@ describe('effort on the request (operator ruling 2026-11-30)', () => {
 
 /** One runAiTurn on `profile` against the mock server, with the registry-like catalog. */
 async function runLoopTurn(profile: Profile, extra: { context?: string; cacheKey?: string } = {}) {
-  const model = createProviderModel(profile, { fetch: toMock });
+  const model = createProviderModel(profile, { fetch: toMock, secretNet: createRedactor() });
   const calls: AiModelCall[] = [];
   const events: { type: string }[] = [];
   await runAiTurn({
@@ -402,15 +403,20 @@ describe('the D5 guard', () => {
     ['RFC 1918', 'https://192.168.1.10/v1'],
     ['plain http', 'http://api.anthropic.example/v1'],
   ])('refuses to build a model for a %s base URL', (_label, baseURL) => {
-    expect(() => createProviderModel(anthropicProfile({ baseURL }), { fetch: toMock })).toThrow(
-      ProviderProfileError
-    );
+    expect(() =>
+      createProviderModel(anthropicProfile({ baseURL }), {
+        fetch: toMock,
+        secretNet: createRedactor(),
+      })
+    ).toThrow(ProviderProfileError);
     expect(recorded).toEqual([]);
   });
 
   it('refuses a profile header that collides with the auth header', () => {
     expect(() =>
-      createProviderModel(openaiProfile({ headers: { Authorization: 'Bearer other' } }))
+      createProviderModel(openaiProfile({ headers: { Authorization: 'Bearer other' } }), {
+        secretNet: createRedactor(),
+      })
     ).toThrow(/collides with the bearer auth header/);
   });
 

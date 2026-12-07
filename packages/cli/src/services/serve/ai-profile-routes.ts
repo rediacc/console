@@ -29,10 +29,15 @@ import type { LanguageModel } from 'ai';
 import type { Context, Hono } from 'hono';
 import type { z } from 'zod';
 import { listProviderModels } from '../ai/models.js';
-import { type ProviderModelOptions, ProviderProfileError } from '../ai/provider.js';
+import {
+  type PromptSecretNet,
+  type ProviderModelOptions,
+  ProviderProfileError,
+} from '../ai/provider.js';
 import { runSmoke } from '../ai/smoke.js';
 import { refusedSmoke } from './ai-chat-tools.js';
 import { CONTEXT_NOTE_ROUTE, registerContextNoteRoute } from './ai-context-note-route.js';
+import { createSessionRedactor } from './ai-redactor.js';
 import type { TestRequestSchema } from './ai-request-schemas.js';
 import { AI_PROFILE_UNRESOLVED, type AiRouteDeps } from './ai-route-types.js';
 import { readRecording, transcription } from './ai-transcribe-route.js';
@@ -82,7 +87,11 @@ export interface ProfileRouteContext {
     configSessionId: string | undefined
   ) => Promise<AiConfigs>;
   modelOf: (profile: Profile, options: ProviderModelOptions) => LanguageModel;
-  rediaccOf: (principal: SessionPrincipal, conversationId: string) => ProviderModelOptions;
+  rediaccOf: (
+    principal: SessionPrincipal,
+    conversationId: string,
+    secretNet: PromptSecretNet
+  ) => ProviderModelOptions;
   refusal: (c: Context, error: unknown) => Response;
 }
 
@@ -130,7 +139,8 @@ export function registerProfileRoutes(app: Hono, ctx: ProfileRouteContext): void
       const profile = await resolved(principal, session, body.profile);
       if (!profile.ok) return unresolved(c, profile.message);
       try {
-        const model = ctx.modelOf(profile.profile, ctx.rediaccOf(principal, 'smoke-test'));
+        const net = createSessionRedactor({ config: session.config });
+        const model = ctx.modelOf(profile.profile, ctx.rediaccOf(principal, 'smoke-test', net));
         return c.json(await runSmoke(model, { abortSignal: c.req.raw.signal }));
       } catch (error) {
         if (!(error instanceof ProviderProfileError)) throw error;

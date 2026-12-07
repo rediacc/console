@@ -111,6 +111,11 @@ export class SessionRedactor {
     return this.#guard(() => this.#redactor.redactWithSpans(text));
   }
 
+  /** `text` with only the session's known values masked, as the list stands now (provider.ts's second net). */
+  redactKnown(text: string): RedactedText {
+    return this.#guard(() => this.#redactor.redactKnown(text));
+  }
+
   /** `value` with every string it holds masked; objects and arrays are copied, other leaves kept. */
   scrub<T>(value: T): T {
     return this.#guard(() => this.#walk(value, new WeakSet()) as T);

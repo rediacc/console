@@ -52,6 +52,7 @@ import {
 import { AI_APPROVAL_STEPUP_REQUIRED } from '../ai-approval.js';
 import { AI_APPROVAL_SPENT } from '../ai-chat-resume.js';
 import { AI_GRANT_UNAVAILABLE } from '../ai-chat-tools.js';
+import { SessionRedactor } from '../ai-redactor.js';
 import { ACCOUNT_ATTESTED_FIELDS, AI_FIELD_NOT_ATTESTED } from '../ai-request-schemas.js';
 import {
   AI_ALLOWANCE_UNKNOWN,
@@ -948,8 +949,11 @@ describe('POST /v1/ai/chat on a Rediacc tier profile', () => {
     await (await chat(hono, TIER_CHAT)).text();
     const billed = {
       rediacc: { userId: 'user-owner', conversationId: 'conv-1' },
+      secretNet: expect.any(SessionRedactor),
     };
     expect(built.map((b) => b.options)).toEqual([billed, billed]);
+    // The chat and its judge carry the one session redactor as their second net (provider.ts).
+    expect(built[0]?.options?.secretNet).toBe(built[1]?.options?.secretNet);
     expect(judgeAnswer.doGenerateCalls).toHaveLength(1);
   });
 
@@ -965,7 +969,12 @@ describe('POST /v1/ai/chat on a Rediacc tier profile', () => {
     const response = await chat(app(fleetConfig(), { chat: chatDeps }), TIER_CHAT);
     await response.text();
     expect(response.status).toBe(200);
-    expect(seen).toEqual([{ rediacc: { userId: 'user-owner', conversationId: 'conv-1' } }]);
+    expect(seen).toEqual([
+      {
+        rediacc: { userId: 'user-owner', conversationId: 'conv-1' },
+        secretNet: expect.any(SessionRedactor),
+      },
+    ]);
   });
 
   it('surfaces a ledger refusal as an error event with its AI_CREDITS code', async () => {

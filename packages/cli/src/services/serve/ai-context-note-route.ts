@@ -17,6 +17,7 @@ import { draftContextNoteFor } from '../ai/context-note.js';
 import { ProviderProfileError } from '../ai/provider.js';
 import { BadAiRequest } from './ai-approval.js';
 import type { ProfileRouteContext } from './ai-profile-routes.js';
+import { createSessionRedactor } from './ai-redactor.js';
 import { AI_PROFILE_UNRESOLVED } from './ai-route-types.js';
 import type { SessionPrincipal } from './sessions.js';
 
@@ -50,7 +51,9 @@ async function modelFor(
   }
   const profile = body.model ? { ...resolved.profile, model: body.model } : resolved.profile;
   try {
-    return { model: ctx.modelOf(profile, ctx.rediaccOf(principal, body.conversationId)) };
+    // The note's prompt carries conversation text: the second net masks the session's known values.
+    const net = createSessionRedactor({ config: session.config });
+    return { model: ctx.modelOf(profile, ctx.rediaccOf(principal, body.conversationId, net)) };
   } catch (error) {
     if (!(error instanceof ProviderProfileError)) throw error;
     return { refusal: { error: error.message, code: AI_PROFILE_UNRESOLVED }, status: 422 };

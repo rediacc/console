@@ -2,6 +2,7 @@ import { buildRediaccProfile, CREDIT_REFUSAL_MESSAGES } from '@rediacc/shared/ai
 import { WK_OPENAI_API_BASE } from '@rediacc/shared/config/well-known.generated';
 import { streamText } from 'ai';
 import { describe, expect, it } from 'vitest';
+import { createRedactor } from '../../redact/redactor.js';
 import { createProviderModel, ProviderProfileError } from '../provider.js';
 import {
   AI_CONVERSATION_HEADER,
@@ -47,7 +48,11 @@ function sseAnswer(): Response {
 describe('rediacc tier model', () => {
   it('sends a chat to ai.internal with the id headers, no auth and no redirects', async () => {
     const { fetch, seen } = recordingFetch(sseAnswer);
-    const model = createProviderModel(buildRediaccProfile('standard'), { fetch, rediacc: IDS });
+    const model = createProviderModel(buildRediaccProfile('standard'), {
+      fetch,
+      rediacc: IDS,
+      secretNet: createRedactor(),
+    });
     const result = streamText({ model, prompt: 'hello' });
     expect(await result.text).toBe('hi');
     expect(seen).toHaveLength(1);
@@ -64,10 +69,13 @@ describe('rediacc tier model', () => {
   });
 
   it('needs the user and conversation ids', () => {
-    expect(() => createProviderModel(buildRediaccProfile('premium'))).toThrow(ProviderProfileError);
+    expect(() =>
+      createProviderModel(buildRediaccProfile('premium'), { secretNet: createRedactor() })
+    ).toThrow(ProviderProfileError);
     expect(() =>
       createProviderModel(buildRediaccProfile('premium'), {
         rediacc: { userId: 'bad id', conversationId: 'c' },
+        secretNet: createRedactor(),
       })
     ).toThrow(TypeError);
   });

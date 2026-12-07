@@ -8,6 +8,7 @@ import type { LanguageModel } from 'ai';
 import { type JudgeInput, type JudgeVerdict, judgeModelOf, runJudge } from '../ai/judge.js';
 import {
   createProviderModel,
+  type PromptSecretNet,
   type ProviderModelOptions,
   ProviderProfileError,
 } from '../ai/provider.js';
@@ -16,12 +17,18 @@ import { AI_PROFILE_UNRESOLVED, type AiRouteDeps } from './ai-route-types.js';
 import type { SessionPrincipal } from './sessions.js';
 
 export function modelBuildersOf(ai: AiRouteDeps) {
-  /** The ids a Rediacc tier call is billed under: the authenticated person and a conversation (the smoke route names the fixed `smoke-test`). */
+  /**
+   * The options a request's model is built with: the ids a Rediacc tier call is billed under (the
+   * authenticated person and a conversation; the smoke route names the fixed `smoke-test`), and the
+   * session redactor the second net masks every outgoing prompt with (provider.ts).
+   */
   const rediaccOf = (
     principal: SessionPrincipal,
-    conversationId: string
+    conversationId: string,
+    secretNet: PromptSecretNet
   ): ProviderModelOptions => ({
     rediacc: { userId: principal.userId, conversationId },
+    secretNet,
   });
 
   const modelOf = (profile: Profile, options: ProviderModelOptions): LanguageModel =>

@@ -12,6 +12,7 @@ import { WK_ACCOUNT_EGRESS_HOST } from '@rediacc/shared/config/well-known.genera
 import { APICallError, simulateReadableStream } from 'ai';
 import { MockLanguageModelV4 } from 'ai/test';
 import { describe, expect, it } from 'vitest';
+import { createRedactor } from '../../redact/redactor.js';
 import { runSmoke, SMOKE_TOOL_NAME, smokeProfile } from '../smoke.js';
 
 /** A part of a mock model's stream, read off the mock itself rather than a package the CLI does not declare. */
@@ -214,6 +215,7 @@ describe('smokeProfile', () => {
       capabilities: { tools: true, streaming: true, parallelToolCalls: false, vision: false },
     } as Profile;
     const result = await smokeProfile(profile, {
+      secretNet: createRedactor(),
       fetch: () => {
         sent += 1;
         return Promise.resolve(new Response('{}'));
@@ -230,7 +232,7 @@ describe('smokeProfile', () => {
         throw new Error('profile store unreadable');
       },
     });
-    const call = (): Promise<unknown> => smokeProfile(broken);
+    const call = (): Promise<unknown> => smokeProfile(broken, { secretNet: createRedactor() });
     // A synchronous throw would escape this call; the contract is a rejected promise.
     let promise: Promise<unknown>;
     expect(() => {

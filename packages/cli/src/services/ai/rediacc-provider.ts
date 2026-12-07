@@ -115,7 +115,10 @@ export function rediaccFetch(options: RediaccModelOptions): FetchFunction {
 }
 
 /** The AI SDK model of a Rediacc tier profile. */
-export function createRediaccModel(profile: Profile, options: RediaccModelOptions): LanguageModel {
+export function createRediaccModel(
+  profile: Profile,
+  options: RediaccModelOptions
+): Exclude<LanguageModel, string> {
   if (!isRediaccProfile(profile)) {
     throw new TypeError('createRediaccModel takes a profile built by the Rediacc tier');
   }
