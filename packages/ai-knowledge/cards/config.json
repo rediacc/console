@@ -1,1 +1,281 @@
-{}
+{
+  "config access list": {
+    "purpose": "Lists the access keys of the config.",
+    "for": [
+      "list access keys",
+      "which access keys exist"
+    ],
+    "notFor": [],
+    "questions": [
+      "list access keys",
+      "which access keys exist",
+      "show config access keys",
+      "who has access to this config",
+      "show the keys on the config"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Lists the access keys of the config.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/config-access.ts",
+        "symbol": "commands.config.access.list.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "d4638cbfbb5cef6286c612c4391113ec68734e71d40e2817823cce40674ecf35"
+    }
+  },
+  "config clear": {
+    "purpose": "Clears the defaults, either all of them or one named key.",
+    "for": [
+      "reset my defaults",
+      "clear a default value"
+    ],
+    "notFor": [],
+    "questions": [
+      "reset my defaults",
+      "clear a default value",
+      "forget the default team",
+      "remove all config defaults",
+      "unset a default"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Clears the defaults, either all of them or one named key.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/config.ts",
+        "symbol": "commands.config.clear.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "7ba6833259756ea3bb0accd41dae9049d973b298ad31e8d70137ff87b3b6b798"
+    }
+  },
+  "config field list": {
+    "purpose": "Lists every registered sensitivity pointer template with its kind and commit and encrypt policy.",
+    "for": [
+      "which config fields are sensitive",
+      "list field policies"
+    ],
+    "notFor": [],
+    "questions": [
+      "which config fields are sensitive",
+      "list field policies",
+      "show the encrypted fields",
+      "what are the sensitivity pointers",
+      "which values get encrypted"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Lists every registered sensitivity pointer template with its kind and commit and encrypt policy.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/config/field.ts",
+        "symbol": "commands.config.field.list.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "93e8f1de770e30a6314b66d5f1431c43ef94c951d7b08bbd96b24ff5340231b2"
+    }
+  },
+  "config field set": {
+    "purpose": "Writes a config value at a JSON Pointer.",
+    "for": [
+      "set a config field",
+      "write a value into the config"
+    ],
+    "notFor": [],
+    "questions": [
+      "set a config field",
+      "write a value into the config",
+      "change a config value by pointer",
+      "update one field of the config",
+      "edit the config at a path"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Writes a config value at a JSON Pointer.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/config/field.ts",
+        "symbol": "commands.config.field.set.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "93e8f1de770e30a6314b66d5f1431c43ef94c951d7b08bbd96b24ff5340231b2"
+    }
+  },
+  "config field unset": {
+    "purpose": "Deletes a config value at a JSON Pointer.",
+    "for": [
+      "delete a config field",
+      "remove a value from the config"
+    ],
+    "notFor": [],
+    "questions": [
+      "delete a config field",
+      "remove a value from the config",
+      "unset a config pointer",
+      "erase one config field",
+      "drop a value at a path"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Deletes a config value at a JSON Pointer.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/config/field.ts",
+        "symbol": "commands.config.field.unset.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "93e8f1de770e30a6314b66d5f1431c43ef94c951d7b08bbd96b24ff5340231b2"
+    }
+  },
+  "config prune": {
+    "purpose": "Sweeps stale leftovers out of the local config file.",
+    "for": [
+      "clean up my config",
+      "remove stale config entries"
+    ],
+    "notFor": [],
+    "questions": [
+      "clean up my config",
+      "remove stale config entries",
+      "prune the config file",
+      "tidy leftovers in the config",
+      "the config has junk in it"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Sweeps stale leftovers out of the local config file.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/config-prune-cmd.ts",
+        "symbol": "commands.config.prune.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "3f35592c15f14ba06cec10ab13ec7d96265f0e622936049d81e755de88da9e55"
+    }
+  },
+  "config reconcile": {
+    "purpose": "Rebuilds runtime state from what the machines actually hold.",
+    "for": [
+      "rebuild config state from the machines",
+      "reconcile my config with reality"
+    ],
+    "notFor": [],
+    "questions": [
+      "rebuild config state from the machines",
+      "reconcile my config with reality",
+      "the config disagrees with the machine",
+      "resync runtime state",
+      "fix drift between config and machines"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Rebuilds runtime state from what the machines actually hold.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/config.ts",
+        "symbol": "commands.config.reconcile.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "7ba6833259756ea3bb0accd41dae9049d973b298ad31e8d70137ff87b3b6b798"
+    }
+  },
+  "config set": {
+    "purpose": "Sets a default value such as the team, region or bridge.",
+    "for": [
+      "set a default",
+      "change the default team"
+    ],
+    "notFor": [],
+    "questions": [
+      "set a default",
+      "change the default team",
+      "set the default region",
+      "choose a default bridge",
+      "configure a default value"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Sets a default value such as the team, region or bridge.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/config.ts",
+        "symbol": "commands.config.set.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "7ba6833259756ea3bb0accd41dae9049d973b298ad31e8d70137ff87b3b6b798"
+    }
+  },
+  "config show": {
+    "purpose": "Shows the details of the current config.",
+    "for": [
+      "show my config",
+      "what config am I using"
+    ],
+    "notFor": [],
+    "questions": [
+      "show my config",
+      "what config am I using",
+      "display the current settings",
+      "print the configuration",
+      "what are my defaults"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Shows the details of the current config.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/config.ts",
+        "symbol": "commands.config.show.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "7ba6833259756ea3bb0accd41dae9049d973b298ad31e8d70137ff87b3b6b798"
+    }
+  }
+}

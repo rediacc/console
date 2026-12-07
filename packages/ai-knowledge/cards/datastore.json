@@ -1,1 +1,312 @@
-{}
+{
+  "datastore attach": {
+    "purpose": "Attaches a datastore to a machine.",
+    "for": [
+      "attach a datastore",
+      "connect a datastore to a machine"
+    ],
+    "notFor": [],
+    "questions": [
+      "attach a datastore",
+      "connect a datastore to a machine",
+      "mount a datastore on a server",
+      "use this datastore on that machine",
+      "plug a datastore into a machine"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Attaches a datastore to a machine.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/datastore.ts",
+        "symbol": "commands.datastore.attach.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "3cc96844d15ae40a5c07bcc76c2b534a8b4c3d3c47f50cae878cba34ced3ec35"
+    }
+  },
+  "datastore create": {
+    "purpose": "Creates a named datastore on a machine.",
+    "for": [
+      "create a datastore",
+      "make a new datastore"
+    ],
+    "notFor": [],
+    "questions": [
+      "create a datastore",
+      "make a new datastore",
+      "add a named datastore to a machine",
+      "I need a datastore for shared data",
+      "provision a datastore"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Creates a named datastore on a machine.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/datastore.ts",
+        "symbol": "commands.datastore.create.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "3cc96844d15ae40a5c07bcc76c2b534a8b4c3d3c47f50cae878cba34ced3ec35"
+    }
+  },
+  "datastore delete": {
+    "purpose": "Destroys a datastore and everything in it.",
+    "for": [
+      "delete a datastore",
+      "destroy a datastore and its data"
+    ],
+    "notFor": [],
+    "questions": [
+      "delete a datastore",
+      "destroy a datastore and its data",
+      "remove the datastore for good",
+      "wipe a datastore",
+      "I no longer need this datastore"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Destroys a datastore and everything in it.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/datastore.ts",
+        "symbol": "commands.datastore.delete.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "3cc96844d15ae40a5c07bcc76c2b534a8b4c3d3c47f50cae878cba34ced3ec35"
+    }
+  },
+  "datastore detach": {
+    "purpose": "Detaches a datastore from the machine it is attached to.",
+    "for": [
+      "detach a datastore",
+      "disconnect a datastore"
+    ],
+    "notFor": [],
+    "questions": [
+      "detach a datastore",
+      "disconnect a datastore",
+      "unmount a datastore from a machine",
+      "stop using a datastore on this machine",
+      "release a datastore"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Detaches a datastore from the machine it is attached to.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/datastore.ts",
+        "symbol": "commands.datastore.detach.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "3cc96844d15ae40a5c07bcc76c2b534a8b4c3d3c47f50cae878cba34ced3ec35"
+    }
+  },
+  "datastore fork": {
+    "purpose": "Forks a datastore copy on write, so the copy is near instant.",
+    "for": [
+      "fork a datastore",
+      "copy a datastore quickly"
+    ],
+    "notFor": [],
+    "questions": [
+      "fork a datastore",
+      "copy a datastore quickly",
+      "clone a datastore",
+      "make a test copy of a datastore",
+      "snapshot copy of a datastore"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Forks a datastore copy on write, so the copy is near instant.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/datastore.ts",
+        "symbol": "commands.datastore.fork.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "3cc96844d15ae40a5c07bcc76c2b534a8b4c3d3c47f50cae878cba34ced3ec35"
+    }
+  },
+  "datastore list": {
+    "purpose": "Lists the named datastores.",
+    "for": [
+      "what datastores do I have",
+      "list datastores"
+    ],
+    "notFor": [],
+    "questions": [
+      "what datastores do I have",
+      "list datastores",
+      "show my datastores",
+      "which datastores exist",
+      "datastores on a machine"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Lists the named datastores.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/datastore.ts",
+        "symbol": "commands.datastore.list.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "3cc96844d15ae40a5c07bcc76c2b534a8b4c3d3c47f50cae878cba34ced3ec35"
+    }
+  },
+  "datastore resize": {
+    "purpose": "Grows or shrinks a datastore.",
+    "for": [
+      "resize a datastore",
+      "make a datastore bigger"
+    ],
+    "notFor": [],
+    "questions": [
+      "resize a datastore",
+      "make a datastore bigger",
+      "shrink a datastore",
+      "grow the datastore",
+      "change datastore size"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Grows or shrinks a datastore.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/datastore.ts",
+        "symbol": "commands.datastore.resize.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "3cc96844d15ae40a5c07bcc76c2b534a8b4c3d3c47f50cae878cba34ced3ec35"
+    }
+  },
+  "datastore snapshot create": {
+    "purpose": "Takes a snapshot of a datastore.",
+    "for": [
+      "snapshot a datastore",
+      "take a datastore snapshot"
+    ],
+    "notFor": [],
+    "questions": [
+      "snapshot a datastore",
+      "take a datastore snapshot",
+      "save the datastore state",
+      "checkpoint a datastore",
+      "back up a datastore point in time"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Takes a snapshot of a datastore.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/datastore.ts",
+        "symbol": "commands.datastore.snapshot.create.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "3cc96844d15ae40a5c07bcc76c2b534a8b4c3d3c47f50cae878cba34ced3ec35"
+    }
+  },
+  "datastore snapshot list": {
+    "purpose": "Lists the snapshots of a datastore.",
+    "for": [
+      "list datastore snapshots",
+      "what snapshots does the datastore have"
+    ],
+    "notFor": [],
+    "questions": [
+      "list datastore snapshots",
+      "what snapshots does the datastore have",
+      "show datastore snapshot history",
+      "which datastore checkpoints exist",
+      "datastore snapshots"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Lists the snapshots of a datastore.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/datastore.ts",
+        "symbol": "commands.datastore.snapshot.list.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "3cc96844d15ae40a5c07bcc76c2b534a8b4c3d3c47f50cae878cba34ced3ec35"
+    }
+  },
+  "datastore status": {
+    "purpose": "Shows the state of one datastore.",
+    "for": [
+      "datastore status",
+      "show one datastore"
+    ],
+    "notFor": [],
+    "questions": [
+      "datastore status",
+      "show one datastore",
+      "how is my datastore",
+      "is the datastore attached",
+      "details of a datastore"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Shows the state of one datastore.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/datastore.ts",
+        "symbol": "commands.datastore.status.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "3cc96844d15ae40a5c07bcc76c2b534a8b4c3d3c47f50cae878cba34ced3ec35"
+    }
+  }
+}

@@ -1,1 +1,33 @@
-{}
+{
+  "incident status": {
+    "purpose": "Lists incidents or shows one with its deadline clocks.",
+    "for": [
+      "show incidents",
+      "what incidents are open"
+    ],
+    "notFor": [],
+    "questions": [
+      "show incidents",
+      "what incidents are open",
+      "incident deadline clocks",
+      "how long until the incident deadline",
+      "list security incidents"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Lists incidents or shows one with its deadline clocks.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/incident.ts",
+        "symbol": "commands.incident.status.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "7548fe6d27ea5c4f462860e4da81a13a34afe6dad181a1fadbad587ccf6f1d19"
+    }
+  }
+}

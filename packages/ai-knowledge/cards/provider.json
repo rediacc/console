@@ -1,1 +1,95 @@
-{}
+{
+  "provider add": {
+    "purpose": "Adds a cloud provider.",
+    "for": [
+      "add a cloud provider",
+      "connect a provider"
+    ],
+    "notFor": [],
+    "questions": [
+      "add a cloud provider",
+      "connect a provider",
+      "register a cloud account",
+      "configure a provider",
+      "set up a provider for provisioning"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Adds a cloud provider.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/machine/provider.ts",
+        "symbol": "commands.provider.add.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "c6d839d07bbcd7ee574b23b302e0052227db86dbf73a9d5c0bfd1b24a8631556"
+    }
+  },
+  "provider list": {
+    "purpose": "Lists the configured cloud providers.",
+    "for": [
+      "list providers",
+      "which cloud providers are configured"
+    ],
+    "notFor": [],
+    "questions": [
+      "list providers",
+      "which cloud providers are configured",
+      "show my providers",
+      "what providers do I have",
+      "configured cloud accounts"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Lists the configured cloud providers.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/machine/provider.ts",
+        "symbol": "commands.provider.list.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "c6d839d07bbcd7ee574b23b302e0052227db86dbf73a9d5c0bfd1b24a8631556"
+    }
+  },
+  "provider remove": {
+    "purpose": "Removes a cloud provider configuration.",
+    "for": [
+      "remove a cloud provider",
+      "delete a provider"
+    ],
+    "notFor": [],
+    "questions": [
+      "remove a cloud provider",
+      "delete a provider",
+      "forget a provider",
+      "disconnect a cloud account",
+      "drop a provider config"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Removes a cloud provider configuration.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/machine/provider.ts",
+        "symbol": "commands.provider.remove.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "c6d839d07bbcd7ee574b23b302e0052227db86dbf73a9d5c0bfd1b24a8631556"
+    }
+  }
+}

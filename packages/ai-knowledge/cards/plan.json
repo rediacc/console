@@ -1,1 +1,64 @@
-{}
+{
+  "plan refresh": {
+    "purpose": "Refreshes the licenses from the account server.",
+    "for": [
+      "refresh my license",
+      "update licenses"
+    ],
+    "notFor": [],
+    "questions": [
+      "refresh my license",
+      "update licenses",
+      "renew the plan licenses",
+      "sync licenses from the account",
+      "my license looks old"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Refreshes the licenses from the account server.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/subscription.ts",
+        "symbol": "commands.plan.refresh.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "a98dbb58bf2ae3a527461f3c72ea191977e6f21a7ee9fa388eceef67ed4ab68f"
+    }
+  },
+  "plan status": {
+    "purpose": "Shows the subscription and the license state of a machine.",
+    "for": [
+      "show my plan",
+      "what is my subscription"
+    ],
+    "notFor": [],
+    "questions": [
+      "show my plan",
+      "what is my subscription",
+      "license state of a machine",
+      "am I licensed",
+      "plan and license status"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Shows the subscription and the license state of a machine.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/subscription.ts",
+        "symbol": "commands.plan.status.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "a98dbb58bf2ae3a527461f3c72ea191977e6f21a7ee9fa388eceef67ed4ab68f"
+    }
+  }
+}

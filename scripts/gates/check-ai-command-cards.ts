@@ -72,6 +72,8 @@ interface Input {
   loadProblems: string[];
   cardFileCount: number;
   overrides: Set<string>;
+  /** Commands excused from NO OVERRIDE until CK9 (defaults to OVERRIDE_EXEMPT_UNTIL_CK9). */
+  overrideExempt?: readonly string[];
   hashOf: (card: CardLike) => string | null;
   missingBaseline: string[];
   staleBaseline: string[];
@@ -85,12 +87,47 @@ interface Verdict {
 
 const MIN_PREFIX = 12;
 
+/**
+ * BLOCKER: these commands carry a card AND a hand-written `mcp.descriptionOverride` in command-metadata.ts. The cards
+ * landed (CK6) before the override is deleted: PLAN-sma-command-knowledge.md CK9 deletes `descriptionOverride` from
+ * command-metadata.ts and the tool builder and joins the card text instead, so until CK9 the override is the live
+ * tool text and removing it here would change what the model reads. Each entry is named, printed on every run, and
+ * LIVENESS-checked: an entry whose override is gone is a red until it is deleted from this list. A command NOT in
+ * this list that has a card and an override is still a NO OVERRIDE red. The list only shrinks.
+ */
+export const OVERRIDE_EXEMPT_UNTIL_CK9: readonly string[] = [
+  'config reconcile',
+  'legal credits',
+  'machine infra show',
+  'machine scan-keys',
+  'machine setup',
+  'machine status',
+  'provider list',
+  'repo admin fsck',
+  'repo checkout',
+  'repo commit',
+  'repo down',
+  'repo fork',
+  'repo gc',
+  'repo merge',
+  'repo migrate',
+  'repo push',
+  'repo up',
+];
+
 export function evaluate(inp: Input): Verdict {
   const problems: string[] = [...inp.loadProblems];
   const leafKeys = new Set(inp.leaves.map((l) => l.pathKey));
   const severity = new Map(inp.leaves.map((l) => [l.pathKey, l.severity] as const));
   const missingBase = new Set(inp.missingBaseline);
   const staleBase = new Set(inp.staleBaseline);
+  const exemptList = inp.overrideExempt ?? OVERRIDE_EXEMPT_UNTIL_CK9;
+  const exempt = new Set(exemptList);
+  for (const key of exemptList) {
+    if (!inp.overrides.has(key) || !inp.cards.has(key)) {
+      problems.push(`STALE exemption: "${key}" no longer has both a card and an override; delete it from OVERRIDE_EXEMPT_UNTIL_CK9`);
+    }
+  }
 
   if (inp.cardFileCount === 0) problems.push('NOT VACUOUS: no card file was found under packages/ai-knowledge/cards');
   if (inp.leaves.length === 0) problems.push('NOT VACUOUS: the contract has no proxy-capable leaf');
@@ -118,7 +155,7 @@ export function evaluate(inp: Input): Verdict {
       problems.push(`SHAPE: card "${key}" does not name a proxy-capable command of the contract`);
       continue;
     }
-    if (inp.overrides.has(key)) {
+    if (inp.overrides.has(key) && !exempt.has(key)) {
       problems.push(`NO OVERRIDE: "${key}" has a card and a descriptionOverride in command-metadata.ts; delete the override`);
     }
     const actual = inp.hashOf(card);
@@ -315,6 +352,7 @@ function selftest(): number {
     loadProblems: [],
     cardFileCount: 1,
     overrides: new Set(),
+    overrideExempt: [],
     hashOf: () => 'h'.repeat(64),
     missingBaseline: [],
     staleBaseline: [],
@@ -355,6 +393,13 @@ function selftest(): number {
     },
     { name: 'a missing source file', input: base({ hashOf: () => null }), expect: 'source file is missing' },
     { name: 'a descriptionOverride beside a card', input: base({ overrides: new Set(['repo up']) }), expect: 'NO OVERRIDE' },
+    { name: 'an override named in the CK9 exemption is excused', input: base({ overrides: new Set(['repo up']), overrideExempt: ['repo up'] }), expect: null },
+    {
+      name: 'an override of a different command than the exempt one is still red',
+      input: base({ overrides: new Set(['repo list']), overrideExempt: ['repo up'] }),
+      expect: 'NO OVERRIDE',
+    },
+    { name: 'an exemption whose override is gone is stale', input: base({ overrideExempt: ['repo up'] }), expect: 'STALE exemption' },
     {
       name: 'a stored hash prefix of 12 characters is accepted',
       input: base({ cards: new Map([['repo up', good({ review: { sourceHash: 'h'.repeat(12) } })], ['repo list', good()], ['repo delete', good()]]) }),
@@ -445,6 +490,8 @@ async function main(): Promise<number> {
     return 0;
   }
   const covered = inp.leaves.filter((l) => inp.cards.has(l.pathKey)).length;
+  const exempted = OVERRIDE_EXEMPT_UNTIL_CK9.filter((k) => inp.overrides.has(k));
+  if (exempted.length > 0) console.log(`exempt until CK9 (descriptionOverride beside a card): ${exempted.join(', ')}`);
   const summary = `${inp.leaves.length} proxy-capable leaves, ${covered} with a card, ${inp.missingBaseline.length} listed missing, ${inp.staleBaseline.length} listed stale`;
   if (verdict.problems.length > 0) {
     for (const p of verdict.problems) console.error(p);

@@ -1,1 +1,95 @@
-{}
+{
+  "advisory check": {
+    "purpose": "Checks which repositories on a machine are affected by a curated advisory.",
+    "for": [
+      "am I affected by this advisory",
+      "check my repos against an advisory"
+    ],
+    "notFor": [],
+    "questions": [
+      "am I affected by this advisory",
+      "check my repos against an advisory",
+      "is any repository vulnerable to this advisory",
+      "scan repositories for an advisory",
+      "which of my repos does this advisory hit"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Checks which repositories on a machine are affected by a curated advisory.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/advisory.ts",
+        "symbol": "commands.advisory.check.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "688723c817809885ab01ee69100ad5b8abee067d6f719a61518de15f50d66d51"
+    }
+  },
+  "advisory list": {
+    "purpose": "Lists the curated advisories, one row each with its id and title.",
+    "for": [
+      "what advisories are there",
+      "list security advisories"
+    ],
+    "notFor": [],
+    "questions": [
+      "what advisories are there",
+      "list security advisories",
+      "show all curated advisories",
+      "are there any known advisories",
+      "which advisories exist"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Lists the curated advisories, one row each with its id and title.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/advisory.ts",
+        "symbol": "commands.advisory.list.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "688723c817809885ab01ee69100ad5b8abee067d6f719a61518de15f50d66d51"
+    }
+  },
+  "advisory show": {
+    "purpose": "Shows one curated advisory in full: what it covers and what to do.",
+    "for": [
+      "show me this advisory",
+      "what does advisory say"
+    ],
+    "notFor": [],
+    "questions": [
+      "show me this advisory",
+      "what does advisory say",
+      "explain one advisory",
+      "read the advisory details",
+      "what is the fix for this advisory"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Shows one curated advisory in full: what it covers and what to do.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/advisory.ts",
+        "symbol": "commands.advisory.show.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "688723c817809885ab01ee69100ad5b8abee067d6f719a61518de15f50d66d51"
+    }
+  }
+}

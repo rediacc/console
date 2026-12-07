@@ -1,1 +1,746 @@
-{}
+{
+  "backup browse": {
+    "purpose": "Lists the files inside a repository or, with the at option, inside a stored backup snapshot.",
+    "for": [
+      "what files are in my backup",
+      "browse a backup snapshot"
+    ],
+    "notFor": [],
+    "questions": [
+      "what files are in my backup",
+      "browse a backup snapshot",
+      "list files inside a snapshot",
+      "look inside a stored backup",
+      "show the files a repo contains"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Lists the files inside a repository or, with the at option, inside a stored backup snapshot.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-storage.ts",
+        "symbol": "commands.backup.browse.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "b64d9d609e3bbebd1e7080e93e62d3c6c5f724d7bb363cb4aa297dde0166d5ef"
+    }
+  },
+  "backup cancel": {
+    "purpose": "Cancels a backup that is currently running on a remote machine.",
+    "for": [
+      "stop the running backup",
+      "cancel my backup"
+    ],
+    "notFor": [],
+    "questions": [
+      "stop the running backup",
+      "cancel my backup",
+      "abort a backup in progress",
+      "kill the backup job on the machine",
+      "I started a backup by mistake, stop it"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Cancels a backup that is currently running on a remote machine.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-ops.ts",
+        "symbol": "commands.backup.cancel.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "194dadd862f1941d1672170fbf142f01f0ec6008aae22b0a3f1fba7c13d501b8"
+    }
+  },
+  "backup check": {
+    "purpose": "Proves a stored snapshot opens with the passphrase by restoring a single file from it.",
+    "for": [
+      "can my backup be opened",
+      "test that a snapshot is restorable"
+    ],
+    "notFor": [],
+    "questions": [
+      "can my backup be opened",
+      "test that a snapshot is restorable",
+      "prove the backup passphrase works",
+      "check a stored snapshot",
+      "verify I can restore from this backup"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Proves a stored snapshot opens with the passphrase by restoring a single file from it.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-check.ts",
+        "symbol": "commands.backup.check.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "b3f08800e744bebdf087c0c6b60d2ce811ab20bc2391c591e384a80304a763d4"
+    }
+  },
+  "backup immutability show": {
+    "purpose": "Shows the delayed deletion window currently in force for stored backups.",
+    "for": [
+      "how long before a backup delete takes effect",
+      "show the immutability window"
+    ],
+    "notFor": [],
+    "questions": [
+      "how long before a backup delete takes effect",
+      "show the immutability window",
+      "what is the delayed delete period",
+      "is my backup protected from deletion",
+      "show backup deletion delay"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Shows the delayed deletion window currently in force for stored backups.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-immutability.ts",
+        "symbol": "commands.backup.immutability.show.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "b0147af98c1910fcc80b2fa5f0ae0c4b30ede9ad98817604026cc7e277293244"
+    }
+  },
+  "backup list": {
+    "purpose": "Lists the backup artifacts that exist on a machine.",
+    "for": [
+      "what backups do I have",
+      "list backups on a machine"
+    ],
+    "notFor": [],
+    "questions": [
+      "what backups do I have",
+      "list backups on a machine",
+      "show my backup artifacts",
+      "which backups exist",
+      "what can I restore from"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Lists the backup artifacts that exist on a machine.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup.ts",
+        "symbol": "commands.backup.list.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "420015a2a2e144a2028b1bdc38c55882938fe593792d54b9ba0b4ff2e8c8a3ab"
+    }
+  },
+  "backup manifests": {
+    "purpose": "Lists the backup snapshot manifests the server has recorded.",
+    "for": [
+      "show backup manifests",
+      "list snapshot manifests"
+    ],
+    "notFor": [],
+    "questions": [
+      "show backup manifests",
+      "list snapshot manifests",
+      "which snapshots are recorded on the server",
+      "what snapshots does the server know",
+      "list recorded backup snapshots"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Lists the backup snapshot manifests the server has recorded.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-storage.ts",
+        "symbol": "commands.backup.manifests.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "b64d9d609e3bbebd1e7080e93e62d3c6c5f724d7bb363cb4aa297dde0166d5ef"
+    }
+  },
+  "backup reconcile": {
+    "purpose": "Resets a repository's stored bytes ledger to what the store actually holds. Never deletes a chunk.",
+    "for": [
+      "fix the backup storage numbers",
+      "my stored bytes ledger is wrong"
+    ],
+    "notFor": [],
+    "questions": [
+      "fix the backup storage numbers",
+      "my stored bytes ledger is wrong",
+      "reconcile backup usage with the store",
+      "backup usage does not match the store",
+      "reset the stored bytes ledger"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Resets a repository's stored bytes ledger to what the store actually holds. Never deletes a chunk.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-reconcile.ts",
+        "symbol": "commands.backup.reconcile.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "1591d874eea7f4ba50fecec3470375afc4f9e7cd0787fca4cea09dd02803ed22"
+    }
+  },
+  "backup repair": {
+    "purpose": "Re-uploads chunks the store lost or holds wrong, using this machine's anchor.",
+    "for": [
+      "my backup store lost chunks",
+      "repair a damaged backup"
+    ],
+    "notFor": [],
+    "questions": [
+      "my backup store lost chunks",
+      "repair a damaged backup",
+      "re-upload missing backup chunks",
+      "fix corrupted chunks in the store",
+      "backup verify found bad chunks, repair them"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Re-uploads chunks the store lost or holds wrong, using this machine's anchor.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-repair.ts",
+        "symbol": "commands.backup.repair.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "1a3132b26db78168c474fd9724c7bdced0b3e0b9bb802dac63b0920d45fe33c6"
+    }
+  },
+  "backup restore": {
+    "purpose": "Turns a backup artifact into a live repository, optionally under a new name or on another machine.",
+    "for": [
+      "restore my backup",
+      "bring a backup back as a repository"
+    ],
+    "notFor": [],
+    "questions": [
+      "restore my backup",
+      "bring a backup back as a repository",
+      "recover a repo from a snapshot",
+      "restore a backup onto another machine",
+      "rebuild a repo from its backup"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Turns a backup artifact into a live repository, optionally under a new name or on another machine.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup.ts",
+        "symbol": "commands.backup.restore.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "420015a2a2e144a2028b1bdc38c55882938fe593792d54b9ba0b4ff2e8c8a3ab"
+    }
+  },
+  "backup retention preview": {
+    "purpose": "Shows which snapshots the next retention sweep would delete and how much space that frees.",
+    "for": [
+      "what would retention delete",
+      "preview the next backup sweep"
+    ],
+    "notFor": [],
+    "questions": [
+      "what would retention delete",
+      "preview the next backup sweep",
+      "how much space will retention free",
+      "which snapshots will be pruned",
+      "dry run of backup retention"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Shows which snapshots the next retention sweep would delete and how much space that frees.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-retention-commands.ts",
+        "symbol": "commands.backup.retention.preview.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "0fa0e4f7cb6d878f8688dd3bb51e1a39f2a1a554a7d9c640d64e9c2d4a10e6d6"
+    }
+  },
+  "backup run": {
+    "purpose": "Runs a backup of a repository right now instead of waiting for its schedule.",
+    "for": [
+      "back up now",
+      "run a backup immediately"
+    ],
+    "notFor": [],
+    "questions": [
+      "back up now",
+      "run a backup immediately",
+      "take a backup of my repo",
+      "start a backup right away",
+      "make a backup before I change something"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Runs a backup of a repository right now instead of waiting for its schedule.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-ops.ts",
+        "symbol": "commands.backup.run.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "194dadd862f1941d1672170fbf142f01f0ec6008aae22b0a3f1fba7c13d501b8"
+    }
+  },
+  "backup schedule": {
+    "purpose": "Deploys a machine's backup schedule to the machine as systemd timers.",
+    "for": [
+      "install the backup schedule",
+      "deploy scheduled backups to a machine"
+    ],
+    "notFor": [],
+    "questions": [
+      "install the backup schedule",
+      "deploy scheduled backups to a machine",
+      "turn on timed backups",
+      "push the backup timers to the server",
+      "make backups run automatically"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Deploys a machine's backup schedule to the machine as systemd timers.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-ops.ts",
+        "symbol": "commands.backup.schedule.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "194dadd862f1941d1672170fbf142f01f0ec6008aae22b0a3f1fba7c13d501b8"
+    }
+  },
+  "backup snapshot": {
+    "purpose": "Uploads a chunk store snapshot: a full inventory first, then only the changed cells.",
+    "for": [
+      "upload a snapshot to the store",
+      "take a chunk store snapshot"
+    ],
+    "notFor": [],
+    "questions": [
+      "upload a snapshot to the store",
+      "take a chunk store snapshot",
+      "snapshot to the backup store",
+      "push a snapshot of the repo to backup storage",
+      "create a store snapshot"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Uploads a chunk store snapshot: a full inventory first, then only the changed cells.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-storage-snapshot.ts",
+        "symbol": "commands.backup.snapshot.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "5c5bdf38b5f339696fbd4f92c8a40e69f71cb3bc541a724d129136ac74f82e72"
+    }
+  },
+  "backup status": {
+    "purpose": "Shows the backup status and the timer state on a remote machine.",
+    "for": [
+      "are my backups running",
+      "show backup status"
+    ],
+    "notFor": [],
+    "questions": [
+      "are my backups running",
+      "show backup status",
+      "did the scheduled backup run",
+      "check the backup timers",
+      "what is the backup state on this machine"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Shows the backup status and the timer state on a remote machine.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-ops.ts",
+        "symbol": "commands.backup.status.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "194dadd862f1941d1672170fbf142f01f0ec6008aae22b0a3f1fba7c13d501b8"
+    }
+  },
+  "backup strategy bind": {
+    "purpose": "Binds a backup strategy to a machine so its schedule is deployed there.",
+    "for": [
+      "attach a backup strategy to a machine",
+      "use this strategy on that machine"
+    ],
+    "notFor": [],
+    "questions": [
+      "attach a backup strategy to a machine",
+      "use this strategy on that machine",
+      "bind a strategy",
+      "apply a backup strategy to a server",
+      "make a machine follow a strategy"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Binds a backup strategy to a machine so its schedule is deployed there.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-strategy.ts",
+        "symbol": "commands.backup.strategy.bind.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "4026640564370f391234845cde904dd82950d07dd1655efaa1b91465ce036feb"
+    }
+  },
+  "backup strategy list": {
+    "purpose": "Lists every backup strategy that is defined.",
+    "for": [
+      "what backup strategies exist",
+      "list backup strategies"
+    ],
+    "notFor": [],
+    "questions": [
+      "what backup strategies exist",
+      "list backup strategies",
+      "show my strategies",
+      "which strategies are configured",
+      "show all backup plans"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Lists every backup strategy that is defined.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-strategy.ts",
+        "symbol": "commands.backup.strategy.list.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "4026640564370f391234845cde904dd82950d07dd1655efaa1b91465ce036feb"
+    }
+  },
+  "backup strategy remove": {
+    "purpose": "Removes a backup strategy or one of its destinations.",
+    "for": [
+      "delete a backup strategy",
+      "remove a backup destination"
+    ],
+    "notFor": [],
+    "questions": [
+      "delete a backup strategy",
+      "remove a backup destination",
+      "drop this strategy",
+      "get rid of a backup plan",
+      "remove where backups are sent"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Removes a backup strategy or one of its destinations.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-strategy.ts",
+        "symbol": "commands.backup.strategy.remove.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "4026640564370f391234845cde904dd82950d07dd1655efaa1b91465ce036feb"
+    }
+  },
+  "backup strategy set": {
+    "purpose": "Creates a backup strategy or updates an existing one: destinations, schedule and retention.",
+    "for": [
+      "create a backup strategy",
+      "change how often backups run"
+    ],
+    "notFor": [],
+    "questions": [
+      "create a backup strategy",
+      "change how often backups run",
+      "add a backup destination",
+      "update a strategy",
+      "set the backup retention"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Creates a backup strategy or updates an existing one: destinations, schedule and retention.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-strategy.ts",
+        "symbol": "commands.backup.strategy.set.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "4026640564370f391234845cde904dd82950d07dd1655efaa1b91465ce036feb"
+    }
+  },
+  "backup strategy show": {
+    "purpose": "Shows the details of one backup strategy.",
+    "for": [
+      "show a backup strategy",
+      "what does this strategy do"
+    ],
+    "notFor": [],
+    "questions": [
+      "show a backup strategy",
+      "what does this strategy do",
+      "display strategy details",
+      "how is this strategy configured",
+      "read my backup plan"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Shows the details of one backup strategy.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-strategy.ts",
+        "symbol": "commands.backup.strategy.show.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "4026640564370f391234845cde904dd82950d07dd1655efaa1b91465ce036feb"
+    }
+  },
+  "backup strategy unbind": {
+    "purpose": "Unbinds a backup strategy from a machine so its schedule stops being deployed there.",
+    "for": [
+      "detach a strategy from a machine",
+      "stop backups on this machine"
+    ],
+    "notFor": [],
+    "questions": [
+      "detach a strategy from a machine",
+      "stop backups on this machine",
+      "unbind a backup strategy",
+      "remove the strategy from the server",
+      "machine should no longer use this strategy"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Unbinds a backup strategy from a machine so its schedule stops being deployed there.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-strategy.ts",
+        "symbol": "commands.backup.strategy.unbind.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "4026640564370f391234845cde904dd82950d07dd1655efaa1b91465ce036feb"
+    }
+  },
+  "backup toc-key sync": {
+    "purpose": "Installs a repository's listing key on its machine, or replaces a different one.",
+    "for": [
+      "install the listing key",
+      "sync the table of contents key"
+    ],
+    "notFor": [],
+    "questions": [
+      "install the listing key",
+      "sync the table of contents key",
+      "backup browse cannot list files, fix the key",
+      "replace the repo listing key",
+      "push the toc key to the machine"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Installs a repository's listing key on its machine, or replaces a different one.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-toc-key.ts",
+        "symbol": "commands.backup.tocKey.sync.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "2231b0cf8c94a6f613f4bf54b7231dc231e6497a13b47c68b060e8cf06d990e7"
+    }
+  },
+  "backup undelete": {
+    "purpose": "Cancels a delayed snapshot delete before it takes effect.",
+    "for": [
+      "undo a snapshot delete",
+      "I deleted a snapshot by mistake"
+    ],
+    "notFor": [],
+    "questions": [
+      "undo a snapshot delete",
+      "I deleted a snapshot by mistake",
+      "cancel a pending backup deletion",
+      "recover a snapshot marked for deletion",
+      "stop the delayed delete"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Cancels a delayed snapshot delete before it takes effect.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-immutability.ts",
+        "symbol": "commands.backup.undelete.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "b0147af98c1910fcc80b2fa5f0ae0c4b30ede9ad98817604026cc7e277293244"
+    }
+  },
+  "backup usage": {
+    "purpose": "Shows backup storage quota, stored bytes and the usage of each repository.",
+    "for": [
+      "how much backup space am I using",
+      "show my backup quota"
+    ],
+    "notFor": [],
+    "questions": [
+      "how much backup space am I using",
+      "show my backup quota",
+      "backup storage usage per repo",
+      "am I near my backup limit",
+      "how big are my backups"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Shows backup storage quota, stored bytes and the usage of each repository.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-storage.ts",
+        "symbol": "commands.backup.usage.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "b64d9d609e3bbebd1e7080e93e62d3c6c5f724d7bb363cb4aa297dde0166d5ef"
+    }
+  },
+  "backup verify": {
+    "purpose": "Verifies a repository's backup anchor against the chunk store.",
+    "for": [
+      "verify my backups",
+      "is the backup intact"
+    ],
+    "notFor": [],
+    "questions": [
+      "verify my backups",
+      "is the backup intact",
+      "check the anchor against the store",
+      "are all backup chunks present",
+      "validate backup integrity"
+    ],
+    "heldOut": [
+      4
+    ],
+    "aiDescription": "Verifies a repository's backup anchor against the chunk store.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-storage.ts",
+        "symbol": "commands.backup.verify.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "b64d9d609e3bbebd1e7080e93e62d3c6c5f724d7bb363cb4aa297dde0166d5ef"
+    }
+  }
+}

@@ -32,8 +32,10 @@ const card = {
 };
 
 describe('loadCards', () => {
-  it('loads the shipped (empty) domain files', () => {
-    expect(loadCards(DEFAULT_CARDS_DIR).size).toBe(0);
+  it('loads the shipped domain files: every card parses and none is empty', () => {
+    const cards = loadCards(DEFAULT_CARDS_DIR);
+    expect(cards.size).toBeGreaterThanOrEqual(159);
+    expect(cards.has('repo fork')).toBe(true);
   });
 
   it('keys cards by pathKey across domain files', () => {
