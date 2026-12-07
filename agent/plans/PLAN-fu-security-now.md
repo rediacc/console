@@ -62,9 +62,10 @@ Every line below was re-read in /home/developer/console on 2026-12-07.
   Depends on: none.
   Owns: private/renet/pkg/reporuntime/kube.go, private/renet/pkg/kube/manifest.go, private/renet/cmd/renet/reporuntime_dispatch.go, private/renet/pkg/reporuntime/contract_fixture_kube_test.go. Tests first: the contract fixture reads a second namespace today. Accept: `cd private/renet && go test ./pkg/reporuntime/... ./pkg/kube/...` rc 0
     (ticked) 2026-12-07T17:40:14Z by d778be9d: present (survey judge, round ecf12aa9): landed df26ad2c2a, every clause found in the tree; private/renet/pkg/reporuntime/kube.go:221
-- [ ] FS7 [writer] N1: state records that a start used managed secrets; autostart reports the coded state `needs-secrets` instead of starting without them (private/renet/cmd/renet/repository_autostart.go:244-283).
+- [x] FS7 [writer] N1: state records that a start used managed secrets; autostart reports the coded state `needs-secrets` instead of starting without them (private/renet/cmd/renet/repository_autostart.go:244-283).
   Depends on: none.
   Owns: private/renet/cmd/renet/repository_autostart.go, private/renet/cmd/renet/repository_autostart_test.go, private/renet/cmd/renet/runtime_commands.go, private/renet/pkg/repository/state.go. Tests first: the test expects the coded state and gets `up()` today. Accept: `cd private/renet && go test ./cmd/renet/ -run 'Autostart'` rc 0
+    (ticked) 2026-12-07T17:58:28Z by d778be9d: present: renet 99ba87e5 (ancestor of the gitlink, landed via df26ad2c2a); go test ./cmd/renet/ -run Autostart -count=1 rc 0, 18 tests passed
 - [ ] FS8 [writer] The CLI renders the `needs-secrets` code in 13 locales.
   Depends on: FS7.
   Owns: packages/cli/src/commands/repo-autostart-list.ts, packages/cli/src/commands/__tests__/repo-autostart-list-needs-secrets.test.ts (new), packages/cli/src/i18n/locales/*/cli.json. Tests first: a render test for the new code. Accept: `(cd packages/cli && npx vitest run src/commands) && npm run check:i18n` rc 0

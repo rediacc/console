@@ -2866,26 +2866,27 @@
       "owner": "164e0358",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 7,
-      "done": 0,
+      "open": 5,
+      "done": 2,
       "open_sigs": [
-        "0008c5c0",
-        "1919d18b",
         "37b4ad99",
         "7238f54e",
         "8b18e64a",
         "a10f7fd1",
         "f255e09f"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "0008c5c0",
+        "1919d18b"
+      ]
     },
     "agent/plans/PLAN-fu-foundation.md": {
       "status": "approved",
       "owner": "164e0358",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 22,
-      "done": 2,
+      "open": 21,
+      "done": 3,
       "open_sigs": [
         "308ef8f8",
         "380cd5ef",
@@ -2896,7 +2897,6 @@
         "4da7580e",
         "77bfe9d3",
         "7a7db364",
-        "7c118b60",
         "81c30cce",
         "88947d90",
         "9146bca2",
@@ -2912,6 +2912,7 @@
       ],
       "done_sigs": [
         "2a8a26be",
+        "7c118b60",
         "8a242e93"
       ]
     },
@@ -2989,8 +2990,8 @@
       "owner": "164e0358",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 13,
-      "done": 3,
+      "open": 12,
+      "done": 4,
       "open_sigs": [
         "08d3c558",
         "4848ba11",
@@ -2999,7 +3000,6 @@
         "8c3b9ed6",
         "a0551a80",
         "c1f2cc7e",
-        "c5baeda7",
         "c9eaebf8",
         "cf617769",
         "d22ac567",
@@ -3008,6 +3008,7 @@
       ],
       "done_sigs": [
         "584dd149",
+        "c5baeda7",
         "f9e9fe51",
         "fbc24e21"
       ]
