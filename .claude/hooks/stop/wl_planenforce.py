@@ -16,6 +16,7 @@ import json
 import pathlib
 import re
 
+import wl_common
 import wl_planorder as PO
 import wl_planrec as R
 
@@ -94,7 +95,10 @@ def ceiling(clock, today=None):
 def _read_text(root, rel):
     try:
         return (pathlib.Path(root) / rel).read_text(encoding="utf-8", errors="replace")
-    except OSError:
+    except FileNotFoundError:
+        return ""
+    except OSError as exc:
+        wl_common.name_failure("wl_planenforce._read_text", exc, rel)
         return ""
 
 
@@ -178,7 +182,8 @@ def dependency_box(root, rows):
             box = first_box(root, target.rel)
             if box is not None:
                 return target.rel, box, rel.rsplit("/", 1)[-1]
-    except (OSError, ValueError, KeyError, AttributeError, TypeError):
+    except (OSError, ValueError, KeyError, AttributeError, TypeError) as exc:
+        wl_common.name_failure("wl_planenforce.dependency_box", exc, root)
         return None
     return None
 

@@ -29,6 +29,8 @@ import sys
 import tempfile
 import time
 
+import wl_common
+
 WAKE_DEFAULT_MIN = 30
 # Inside the harness's own background-task ceiling (2 hours), so the harness never kills a timer before it fires.
 WAKE_MAX_MIN = 110
@@ -55,18 +57,27 @@ def is_waker_pid(pid) -> bool:
     try:
         pid = int(pid)
         os.kill(pid, 0)
-    except (TypeError, ValueError, OSError):
+    except (TypeError, ValueError, ProcessLookupError):
+        return False
+    except OSError as exc:
+        wl_common.name_failure("wl_wake.is_waker_pid", exc, pid)
         return False
     try:
         return b"wl_wake" in pathlib.Path("/proc/%d/cmdline" % pid).read_bytes()
-    except OSError:
+    except (FileNotFoundError, ProcessLookupError):
+        return False
+    except OSError as exc:
+        wl_common.name_failure("wl_wake.is_waker_pid", exc, "cmdline %d" % pid)
         return False
 
 
 def read_lock(me: str):
     try:
         doc = json.loads(lock_path(me).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError) as exc:
+        wl_common.name_failure("wl_wake.read_lock", exc, me)
         return None
     return doc if isinstance(doc, dict) else None
 

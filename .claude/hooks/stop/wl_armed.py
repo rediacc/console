@@ -19,6 +19,7 @@ import re
 import subprocess
 from typing import TYPE_CHECKING, Any
 
+import wl_common
 import wl_core as C
 
 if TYPE_CHECKING:
@@ -445,6 +446,7 @@ def receipt_green_for_head(root) -> tuple[bool, str]:
         except FileNotFoundError:
             continue
         except (OSError, ValueError) as exc:
+            wl_common.name_failure("wl_armed.receipt_green_for_head", exc, path.name)
             return False, "%s is unreadable (%s)" % (path.name, type(exc).__name__)
         if path == archive and not (
             isinstance(doc, dict) and doc.get("headTree") == tree and doc.get("whole") is True
@@ -475,6 +477,7 @@ def read_json(path) -> tuple[Any, str]:
     except FileNotFoundError:
         return None, "%s is absent" % pathlib.Path(path).name
     except (OSError, ValueError) as exc:
+        wl_common.name_failure("wl_armed.read_json", exc, pathlib.Path(path).name)
         return None, "%s is unreadable (%s)" % (pathlib.Path(path).name, type(exc).__name__)
 
 

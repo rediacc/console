@@ -44,6 +44,7 @@ import tempfile
 import time
 from typing import Any
 
+import wl_common
 import wl_core as C
 import wl_leasehelp as LH
 import wl_plandeps as PD
@@ -337,7 +338,8 @@ def _git_tracked_set(root):
             text=True,
             check=False,
         )
-    except OSError:
+    except OSError as exc:
+        wl_common.name_failure("wl_store._git_tracked_set", exc, root)
         return None
     if out.returncode != 0:
         return None
@@ -374,7 +376,7 @@ def agent_traps_path(root):
 
 
 def agent_session_dirs(root):
-    """Every session directory under agent/, name-sorted, minus the reserved names. [] when the tree is absent or unreadable, never an exception: peer visibility is a courtesy to the reader and must never be able to fail a stop."""
+    """Every session directory under agent/, name-sorted, minus the reserved names. [] when the tree is absent (silent) or unreadable (named on stderr), never an exception: peer visibility is a courtesy to the reader and must never be able to fail a stop."""
     try:
         return sorted(
             (
@@ -384,7 +386,10 @@ def agent_session_dirs(root):
             ),
             key=lambda p: p.name,
         )
-    except OSError:
+    except FileNotFoundError:
+        return []
+    except OSError as exc:
+        wl_common.name_failure("wl_store.agent_session_dirs", exc, root)
         return []
 
 
@@ -432,7 +437,10 @@ def agent_next_action(root, owner, limit=1500):
             .joinpath("STATE.md")
             .read_text(encoding="utf-8", errors="replace")
         )
-    except OSError:
+    except FileNotFoundError:
+        return ""
+    except OSError as exc:
+        wl_common.name_failure("wl_store.agent_next_action", exc, owner)
         return ""
     i = text.find("## Next action")
     if i < 0:
@@ -524,7 +532,10 @@ def trap_entries(root):
     """
     try:
         text = agent_traps_path(root).read_text(encoding="utf-8", errors="replace")
-    except OSError:
+    except FileNotFoundError:
+        return []
+    except OSError as exc:
+        wl_common.name_failure("wl_store.trap_entries", exc, "TRAPS.md")
         return []
     entries = []
     fence = ""
@@ -624,7 +635,10 @@ def live_intent(worklist, session_id, now=None):
     live, expired = None, None
     try:
         rows = p.read_text(encoding="utf-8", errors="replace").splitlines()
-    except OSError:
+    except FileNotFoundError:
+        return None, None
+    except OSError as exc:
+        wl_common.name_failure("wl_store.live_intent", exc, p.name)
         return None, None
     for line in rows:
         try:
@@ -712,13 +726,16 @@ def state_batch():
 
 
 def load_state(worklist, session_id):
-    """The v10 per-session doc. A corrupt or missing doc is the empty default: every consumer treats absent keys as first sight, which can delay a nudge by one stop but can never fail open on an obligation check."""
+    """The v10 per-session doc. A corrupt or missing doc is the empty default (corrupt or unreadable is named once on stderr, missing is silent): every consumer treats absent keys as first sight, which can delay a nudge by one stop but can never fail open on an obligation check."""
     p = state_path(worklist, session_id)
     try:
         pending = _PENDING_STATE.get(str(p))
         d = json.loads(pending if pending is not None else p.read_text(encoding="utf-8"))
         return d if isinstance(d, dict) else {}
-    except (OSError, ValueError):
+    except FileNotFoundError:
+        return {}
+    except (OSError, ValueError) as exc:
+        wl_common.name_failure("wl_store.load_state", exc, p.name)
         return {}
 
 
@@ -924,7 +941,10 @@ def append_store_lines(path, lock_path, payloads, root=None):
 def _read_text(path):
     try:
         return pathlib.Path(path).read_text(encoding="utf-8", errors="replace")
-    except OSError:
+    except FileNotFoundError:
+        return None
+    except OSError as exc:
+        wl_common.name_failure("wl_store._read_text", exc, path)
         return None
 
 

@@ -22,6 +22,7 @@ import sys
 import time
 import uuid
 
+import wl_common
 import wl_core as C
 import wl_schedred
 import worklist_messages as M
@@ -106,7 +107,8 @@ def _guarded(root, fn, default):
         d.mkdir(parents=True, exist_ok=True)
     try:
         guard = os.open(str(d / GUARD_NAME), os.O_RDWR | os.O_CREAT, 0o644)
-    except OSError:
+    except OSError as exc:
+        wl_common.name_failure("wl_opshealth._guarded", exc, GUARD_NAME)
         return default
     try:
         fcntl.flock(guard, fcntl.LOCK_EX)
@@ -163,7 +165,10 @@ def lock_record(path):
     """The lock's JSON record, or None when it cannot be read (a lock mid-write, or a foreign one)."""
     try:
         rec = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError) as exc:
+        wl_common.name_failure("wl_opshealth.lock_record", exc, path.name)
         return None
     return rec if isinstance(rec, dict) else None
 
@@ -235,7 +240,10 @@ def recent_attempt(root, now):
     """True when a refresher was started less than RETRY_S before `now`."""
     try:
         at = float(json.loads((cache_dir(root) / LAST_NAME).read_text(encoding="utf-8"))["at"])
-    except (OSError, ValueError, KeyError, TypeError):
+    except FileNotFoundError:
+        return False
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        wl_common.name_failure("wl_opshealth.recent_attempt", exc, LAST_NAME)
         return False
     # A clock stepped back puts `at` ahead of `now`: the distance either way counts, so the backoff holds across a small step (review 368858a0.1).
     return abs(now - at) < RETRY_S

@@ -936,7 +936,10 @@ def _hook_refresh_only(root, rel):
 
     try:
         now = (pathlib.Path(root) / rel).read_text(encoding="utf-8")
-    except OSError:
+    except FileNotFoundError:
+        return False
+    except OSError as exc:
+        wl_common.name_failure("wl_reggate._hook_refresh_only", exc, rel)
         return False
     head = C._git(root, "show", "HEAD:%s" % rel)
     if head is None:
@@ -1070,7 +1073,10 @@ def package_scripts(root):
         d = json.loads((pathlib.Path(root) / "package.json").read_text(encoding="utf-8"))
         s = d.get("scripts")
         return s if isinstance(s, dict) else {}
-    except (OSError, ValueError):
+    except FileNotFoundError:
+        return {}
+    except (OSError, ValueError) as exc:
+        wl_common.name_failure("wl_reggate.package_scripts", exc, "package.json")
         return {}
 
 
@@ -1094,7 +1100,10 @@ def _manifest_entries(root):
     try:
         with open(os.path.join(str(root), *LOCK_REL), encoding="utf-8") as fh:
             parsed = json.load(fh)
-    except (OSError, ValueError):
+    except FileNotFoundError:
+        return []
+    except (OSError, ValueError) as exc:
+        wl_common.name_failure("wl_reggate._manifest_entries", exc, "gates.lock.json")
         return []
     return [g for g in parsed if isinstance(g, dict) and isinstance(g.get("id"), str)]
 
@@ -1248,7 +1257,10 @@ def recorded_verdict(root, rel, digest):
         return None
     try:
         raw = (logs / name).read_bytes()
-    except OSError:
+    except FileNotFoundError:
+        return None
+    except OSError as exc:
+        wl_common.name_failure("wl_reggate.recorded_verdict", exc, name)
         return None
     if hashlib.sha256(raw).hexdigest() != want:
         return None

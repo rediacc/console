@@ -111,6 +111,7 @@ import sys
 import tempfile
 from typing import Any
 
+import wl_common
 import wl_core as C
 import wl_plandeps as PD
 import wl_planfid as PFID
@@ -513,7 +514,10 @@ _FLAT_LEGACY_RE = re.compile(r"^agent/PLAN-(.+)\.md$")
 def _package_scripts(root) -> dict:
     try:
         data = json.loads((pathlib.Path(root) / "package.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except FileNotFoundError:
+        return {}
+    except (OSError, ValueError) as exc:
+        wl_common.name_failure("wl_planrec._package_scripts", exc, "package.json")
         return {}
     s = data.get("scripts")
     return s if isinstance(s, dict) else {}
@@ -522,7 +526,10 @@ def _package_scripts(root) -> dict:
 def _trap_ids(root) -> set:
     try:
         text = (pathlib.Path(root) / TRAPS_REL).read_text(encoding="utf-8", errors="replace")
-    except OSError:
+    except FileNotFoundError:
+        return set()
+    except OSError as exc:
+        wl_common.name_failure("wl_planrec._trap_ids", exc, TRAPS_REL)
         return set()
     return set(re.findall(r"^Trap-Id:[ \t]*(\S+)[ \t]*$", text, re.MULTILINE))
 
@@ -1495,11 +1502,14 @@ def why_index(root):
     """{path: [record, ...]} read back out of `agent/INDEX.md`. ONE file read.
 
     Returns {} for an absent file, an index with no edge section, or an
-    unreadable one. The three are indistinguishable HERE on purpose -- the distinction that matters to a caller is "is there an index at all", which `why_lines` answers separately by asking whether the file exists.
+    unreadable one (the last is also named once on stderr, so a blind read is not taken for a quiet one). The three are indistinguishable in the return on purpose -- the distinction that matters to a caller is "is there an index at all", which `why_lines` answers separately by asking whether the file exists.
     """
     try:
         text = (pathlib.Path(root) / INDEX_REL).read_text(encoding="utf-8", errors="replace")
-    except OSError:
+    except FileNotFoundError:
+        return {}
+    except OSError as exc:
+        wl_common.name_failure("wl_planrec.why_index", exc, INDEX_REL)
         return {}
     cut = text.find(EDGE_SECTION)
     if cut < 0:
