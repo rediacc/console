@@ -1,23 +1,26 @@
-## SESSION d778be9d 2026-12-07T04:28:25Z
-
-# STATE d778be9d (epoch 43, 2026-12-07T04:28Z)
+## SESSION d778be9d 2026-12-07T16:18:12Z
 
 ## Big pieces
-- Small-model-ai boxes for peer console-76 (guards, command knowledge, on-prem AI, content, executor cost).
-- Landing queue: cloud-inventory block removed (bd94f5d636, 4b37956ed9); last open area family:ci-i18n, repair = lease d778be9d-816 as entry 428.
-- Proof cycle bnor7g9ax on bench, hostinger, vm (newest /tmp/wn-owed/proofcycle-*.log).
+Operator task "fewer, faster checks" (#e2b7df2d). Targets: CPU under about 70 pct of a working hour, code-done-to-proven under 30 min. Baseline 11:15Z: 8.6 of 24 cores busy, load 22-41, landing queue busy 96 pct (61 pct of gate runs are 346-gate base runs), proof cycles 7.7 h with zero VERIFIED, code-done-to-landed median about 48 min, guard-mutations 426 s wall / 3,996 CPU-s.
+Rules: one change per iteration, measure before and after (wall, CPU-s, uptime load, /usr/bin/time -v) and put both in the commit body; keep only if faster and no coverage lost; no new plan files; each iteration is a worklist item ticked with its sha.
+Fable performance consultant: agent a7fc3b09c59c0fb05. It keeps its transcript: resume it with SendMessage to a7fc3b09c59c0fb05 after each writer report; never start a second one.
+
+## Iterations
+1. Gate readings carried between landing batches: landed 821bccebc4.
+2. Per-gate trace receipts: landed 2c7e2ba54f; review fixes d0e3c891ff (entry 504); receipt keyed on tracer version d0fcdb5130 (entry 505). Replay: 25,387 s to 24,755 s batch wall with 2 receipts, 19,485 s with every carriable gate receipted. Consultant: keep.
+Area-only proof base: landed a1a617bf4f (162 paths vs 2,848; all 8 areas still selected while go.mod/go.sum differ from the base). Consultant: keep.
+3. Six gates reading undeclared files: plant-proofs f1e1c0df54 (entry 497), vocabulary-parity 0c744ddf09 (entry 499). After 499 lands: path-trace --write for gh-retry-reads, label-refs, account-raw-keys, plant-proofs, then seed trace-receipt for each. account-server is blocked by tests reaching eu.rediacc.cloud and load-sensitive timing (tracked).
+4. Next: meter check:ci-guard-mutations by CI_RUNNER_CORES (baseline 426 s wall, 3,996 CPU-s).
+Proof cycle at cc3122b198 started 15:38Z detached (log /tmp/wn-owed/proofcycle-1538.log, timing in .time, load in .uptime): its wall, CPU and areas proven are the first code-done-to-proven number after the speed changes.
 
 ## Delegated
-- a691445509de75332 #f008f709 guard follow-ups; owns ai/loop.ts ui-tools.ts ai-approval.ts guards/budget.ts serve/ai-form-routes.ts + tests; accept vitest src/services/ai src/services/serve, tsc rc 0.
-- aed6f8dd1ffffdcc2 #825d9a8d read-only awk guard; owns that guard + its test; accept its test rc 0.
-- bh8yv2vi3 queue watcher holds ~230 landing-wait items; on exit restart /tmp/wn-owed/qwatch.sh and --relay.
-- bnor7g9ax proof cycle holds runners #a66a8aef #4496e560 #ac39700c.
+- acaab6b1e5036370a #c14a903b: four Stop-hook misfires.
+- a17726f7356e3c3a8 #71a2c0a3: line-by-line Promoted progress and 10-day completion estimate; waits for entry 496.
+- aa249e5700c3e078e #056c9c57: gate inputs for three checks and two unrun tests; waits for entry 499.
+- Landing queue: merged batch 482-504 running since 15:41Z; 505-507 pending.
 
 ## Owed ticks
-Partial or live-owed, judged and open: sma-guardrails 0c4cfa55 5bd3614f f8b9e27c (entry 426); sma-security-first 1a0f4f6a 2700e009 84f5abfb c68bef69; sma-command-knowledge 17420246 9f66cf15 cf6c3bef f3c19913; sma-executor-cost 79435883 d0bbf837 e2fe4ecd eb024400; sma-content-translation 8b5fd124; sma-foundation 83acaa51; sma-onprem-ai 63d8d2c6; sma-byo-relay 77c3dafb; sma-secrets 5f36c41f; silent-failure-sweep e498feca. Older plans: account-api-health 8da92f6a; ai-security-fixes-mobile 29184be1 41cf4ae0 e20fd178; app-chrome 12624e00 b238120b; box-lease-binding 733199c3; canary-on-clusters 179cb8b9; cf-token-hardening 68c3e4cb b7f42c74; ciquick-cpu 81e84eee; cli-approval-tap d6743a28 eb8d4771; cloud-inventory fa0e72fd; cncf-conformance d35de403; csi-staging-redesign 5dba6edc; drain-throughput b8c60921; enterprise-tenants 5f5ca7ff; health-checks-local 85f55665; identity-sso 51aa0a83 f327c5a6 f51a3f0f; jobs-backup-real-machine-tests fe5245eb; org-security-levels 3114959b; plan-verbs 050ca424; preview-signer b312ee25; pricing-public-calculator aedd531c; proof-tree 2d3eec19; pr-path-ephemeral-credentials 174b1ea1; rmcp-agent-grants 05121adc 6a8d35a0; rmcp-decide 795eb35a; rmcp-docs 41ac618b c9790d6c; rmcp-local-mcp 6beaba55; run-animations 970738d8; tooling-code-reduction c288a491; tooling-speed 89a8fc86; ui-defect-classes 91d0fc23; ui-findings-docs-proof 6a6f0f93 7cdf3f27 dcaf5fc2; vscode-browser-exposure 991eacb0.
+After the batch lands: --box-judge d778be9d --landed --write and commit the ticks; regenerate and commit agent/plans/QUEUE.md (#706e6d49); mark review findings 2c7e2ba5.1 .2 and 9ec12b01.1 .3 fixed and 9ec12b01.2 not-a-bug with the landed shas; d6c5aef6 findings pass (#34196ffb).
 
 ## Next action
-1. Read ./run.sh worktree land --queue --status and .git/rediacc-land-green.json open_delta; if entry 428 refused, read .git/rediacc-land-queue/428.log and fix the cause.
-2. worklist.py --box-judge d778be9d --landed --write after each landing; tick boxes whose clauses all hold.
-3. Read the proof cycle log when bnor7g9ax ends; fix each red at its root.
-4. Writer round every 20 minutes.
+When batch 482-504 lands: box-judge, QUEUE.md commit, review marks; then send the proof cycle numbers and the batch phase timings to the consultant a7fc3b09c59c0fb05 and ask for iteration 4.
