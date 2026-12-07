@@ -131,4 +131,12 @@ describe('stepDigest (AP15)', () => {
     const bad = { [HASHED_VALUE_KEY]: 'ab' };
     expect(await stepValueHash(bad)).not.toBe('ab');
   });
+
+  it('answers an uncanonicalizable value as a rejected promise, never a synchronous throw', async () => {
+    let returned: Promise<string> | undefined;
+    expect(() => {
+      returned = stepValueHash(Number.NaN);
+    }).not.toThrow();
+    await expect(returned).rejects.toThrow('non-finite');
+  });
 });

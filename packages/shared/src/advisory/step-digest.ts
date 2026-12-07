@@ -62,11 +62,14 @@ export function isHashedStepValue(value: unknown): value is HashedStepValue {
  */
 export function stepValueHash(value: unknown): Promise<string> {
   if (isHashedStepValue(value)) return Promise.resolve(value[HASHED_VALUE_KEY]);
-  const body = canonicalize(value);
-  const bytes = new Uint8Array(VALUE_DOMAIN.length + body.length);
-  bytes.set(VALUE_DOMAIN, 0);
-  bytes.set(body, VALUE_DOMAIN.length);
-  return sha256Hex(bytes);
+  // A canonicalize failure is a rejection, as when this function was async: callers use .then/.catch.
+  return Promise.resolve().then(() => {
+    const body = canonicalize(value);
+    const bytes = new Uint8Array(VALUE_DOMAIN.length + body.length);
+    bytes.set(VALUE_DOMAIN, 0);
+    bytes.set(body, VALUE_DOMAIN.length);
+    return sha256Hex(bytes);
+  });
 }
 
 /** The hashed form of a step value, the shape a party sends in place of a value it must not reveal. */
