@@ -35,6 +35,7 @@ import sys
 import tempfile
 import time
 
+import wl_common
 import wl_models
 import wl_store
 
@@ -967,7 +968,10 @@ def lock_live(sha, now=None):
     """True while a reviewer holds this sha: its pid is a live wl_review, or a spawn is still inside its grace window."""
     try:
         doc = json.loads(lock_path(sha).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except FileNotFoundError:
+        return False
+    except (OSError, ValueError) as exc:
+        wl_common.name_failure("wl_review.lock_live", exc, sha[:8])
         return False
     if not isinstance(doc, dict):
         return False
@@ -4444,7 +4448,10 @@ def green_receipt_tree(root):
     """The tree the checkout's latest receipt vouches for when it is a whole run that is green, or red only on carried gates (`carried_only`, judged against HEAD's carried-reds.json, as the push guard judges it), else None."""
     try:
         doc = json.loads((pathlib.Path(root) / RECEIPT_REL).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError) as exc:
+        wl_common.name_failure("wl_review.green_receipt_tree", exc, RECEIPT_REL)
         return None
     if not isinstance(doc, dict) or doc.get("whole") is not True:
         return None

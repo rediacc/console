@@ -14,6 +14,7 @@ import time
 import urllib.parse
 from typing import Any
 
+import wl_common
 import wl_core as C
 import wl_gh
 import wl_store as S
@@ -1339,7 +1340,10 @@ def ciquick_on_red(root, live_bg, ledger_dir=None):
             encoding="utf-8"
         )
         receipt = json.loads(text)
-    except (OSError, ValueError):
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError) as exc:
+        wl_common.name_failure("wl_ci.ciquick_on_red", exc, "prepush-receipt.json")
         return None
     if not isinstance(receipt, dict) or receipt.get("exitCode") in (0, None):
         return None

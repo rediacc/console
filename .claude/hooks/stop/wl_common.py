@@ -12,9 +12,27 @@ check:ci-shape-duplication's advisory profile reported the copies as shapes (age
 Stdlib only, so it imports when every other sibling is broken, and no module gains a dependency heavier than the copy it replaces.
 """
 
+import contextlib
 import json
 import os
 import subprocess
+import sys
+
+_NAMED_FAILURES: set = set()
+
+
+def name_failure(site, exc, subject=""):
+    """Say on stderr that `site` fell back to its default because `exc` broke a read, once per (site, subject) per process. The caller keeps its verdict (a stop is never taken down by a read); only the silence ends, so a check gone blind is not read as quiet. A closed stderr cannot carry the line and must not wedge the stop."""
+    key = (site, str(subject))
+    if key in _NAMED_FAILURES:
+        return
+    _NAMED_FAILURES.add(key)
+    where = "%s %s" % (site, subject) if subject else site
+    # swallowed-failure-ok: stderr is the only channel and it is gone
+    with contextlib.suppress(OSError, AttributeError, ValueError):
+        sys.stderr.write(
+            "%s: read failed (%s: %s); its default stands\n" % (where, type(exc).__name__, exc)
+        )
 
 
 class Checker:

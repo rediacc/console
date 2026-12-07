@@ -612,7 +612,8 @@ def scan_transcript(jsonl, ent):
         with jsonl.open("rb") as fh:
             fh.seek(off)
             blob = fh.read(SCAN_STEP_BYTES)
-    except OSError:
+    except OSError as exc:
+        wl_common.name_failure("wl_roster.scan_transcript", exc, jsonl)
         return ent
     cut = blob.rfind(b"\n")
     if cut < 0:

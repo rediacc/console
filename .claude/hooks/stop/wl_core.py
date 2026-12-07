@@ -1074,11 +1074,13 @@ def pending_tasks(session_id, transcript_path=None):
             try:
                 with open(f, encoding="utf-8") as fh:
                     t = json.load(fh)
-            except (OSError, ValueError):
+            except (OSError, ValueError) as exc:
+                wl_common.name_failure("wl_core.pending_tasks", exc, f)
                 continue
             if t.get("status") in ("pending", "in_progress"):
                 out.append((str(t.get("id", "?")), str(t.get("subject", ""))[:70], t.get("status")))
-    except OSError:
+    except OSError as exc:
+        wl_common.name_failure("wl_core.pending_tasks", exc, d)
         return []
     out.sort(key=lambda x: int(x[0]) if x[0].isdigit() else 1 << 30)
     return out
@@ -1100,11 +1102,13 @@ def actionable_tasks(session_id, transcript_path=None):
             try:
                 with open(f, encoding="utf-8") as fh:
                     t = json.load(fh)
-            except (OSError, ValueError):
+            except (OSError, ValueError) as exc:
+                wl_common.name_failure("wl_core.actionable_tasks", exc, f)
                 continue
             if t.get("id") is not None:
                 all_t[str(t["id"])] = t
-    except OSError:
+    except OSError as exc:
+        wl_common.name_failure("wl_core.actionable_tasks", exc, d)
         return []
     out = []
     for tid, t in all_t.items():
@@ -1133,11 +1137,13 @@ def task_statuses(session_id, transcript_path=None):
             try:
                 with open(f, encoding="utf-8") as fh:
                     t = json.load(fh)
-            except (OSError, ValueError):
+            except (OSError, ValueError) as exc:
+                wl_common.name_failure("wl_core.task_statuses", exc, f)
                 continue
             if t.get("id") is not None:
                 out[str(t["id"])] = (str(t.get("status", "")), str(t.get("subject", ""))[:70])
-    except OSError:
+    except OSError as exc:
+        wl_common.name_failure("wl_core.task_statuses", exc, d)
         return {}
     return out
 

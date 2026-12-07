@@ -44,6 +44,7 @@ import sys
 import time
 from typing import Any
 
+import wl_common
 import wl_core as C
 import wl_store as S
 
@@ -779,7 +780,8 @@ def delivered_ids(transcript_path, cursor=None, require_result=True):
         with path.open("rb") as fh:
             fh.seek(off)
             blob = fh.read()
-    except OSError:
+    except OSError as exc:
+        wl_common.name_failure("wl_report.delivered_ids", exc, path)
         return ids, cur
     cut = blob.rfind(b"\n")
     if cut >= 0:

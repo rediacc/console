@@ -220,7 +220,8 @@ def _backup_lag_ask(root):
             env=env,
             check=False,
         )
-    except (OSError, subprocess.SubprocessError):
+    except (OSError, subprocess.SubprocessError) as exc:
+        note_read_failure("backup-lag-ask", exc)
         return None, False
     # Exit 1 is also what python gives for a module it cannot find, so the verdict line on stdout is required too.
     if proc.returncode == 1 and proc.stdout.startswith("backup-ref: "):
@@ -463,7 +464,8 @@ def ask_answer_times(transcript):
             size = fh.tell()
             fh.seek(max(0, size - ASKED_TAIL_BYTES))
             lines = fh.read().splitlines()
-    except (OSError, TypeError):
+    except (OSError, TypeError) as exc:
+        note_read_failure("ask-answer-times", exc)
         return []
     asks, times = set(), []
     for rec in wl_common.records(lines, need=b'"tool_'):
@@ -944,7 +946,8 @@ def plan_owner(root, rel):
     """
     try:
         text = (pathlib.Path(root) / rel).read_text(encoding="utf-8", errors="replace")
-    except OSError:
+    except OSError as exc:
+        note_read_failure("plan-owner", exc)
         return None
     head = "\n".join(text.splitlines()[:PLAN_HEADER_LINES])
     m = PLAN_OWNER_RE.search(head)
@@ -3043,7 +3046,10 @@ def vm_check_running(path=None):
     path = path or vm_check_lock_path()
     try:
         fd = os.open(path, os.O_RDONLY)
-    except OSError:
+    except FileNotFoundError:
+        return False
+    except OSError as exc:
+        note_read_failure("vm-check-lock", exc)
         return False
     try:
         fcntl.flock(fd, fcntl.LOCK_SH | fcntl.LOCK_NB)
@@ -3109,9 +3115,13 @@ def staged_index_paths(root):
             text=True,
             timeout=20,
         )
-    except (OSError, subprocess.SubprocessError):
+    except (OSError, subprocess.SubprocessError) as exc:
+        note_read_failure("staged-index", exc)
         return []
     if out.returncode != 0:
+        note_read_failure(
+            "staged-index", RuntimeError("git diff --cached exited %d" % out.returncode)
+        )
         return []
     return [line for line in out.stdout.splitlines() if line.strip()]
 
@@ -3126,9 +3136,11 @@ def dirty_overlap(root, rows):
             text=True,
             timeout=20,
         )
-    except (OSError, subprocess.SubprocessError):
+    except (OSError, subprocess.SubprocessError) as exc:
+        note_read_failure("dirty-overlap", exc)
         return []
     if out.returncode != 0:
+        note_read_failure("dirty-overlap", RuntimeError("git diff exited %d" % out.returncode))
         return []
     dirty = {line for line in out.stdout.splitlines() if line.strip()}
     if not dirty:
