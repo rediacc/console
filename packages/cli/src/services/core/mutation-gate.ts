@@ -177,7 +177,10 @@ function evaluateSensitiveMutation(
       decision: { pointer: entry.pointer, meta, action: 'refused', reason: 'digest mismatch' },
       failure: {
         pointer: entry.pointer,
-        reason: `--current digest mismatch (expected ${stored.slice(0, 8)}…, got ${claimed.slice(0, 8)}…)`,
+        // An agent is never shown any part of the stored digest, only that its value did not match.
+        reason: agent
+          ? `--current digest mismatch (the supplied value did not match the current one, got ${claimed.slice(0, 8)}…)`
+          : `--current digest mismatch (expected ${stored.slice(0, 8)}…, got ${claimed.slice(0, 8)}…)`,
       },
     };
   }
