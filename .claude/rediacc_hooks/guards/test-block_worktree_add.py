@@ -1225,7 +1225,7 @@ REVERSE = [
     ),
     (
         "the git-invocation reading needs no git word",
-        ("        if not GIT_WORD.search(", "        if not True or not GIT_WORD.search("),
+        ("        if not GIT_WORD.search(", "        if False and not GIT_WORD.search("),
         _row(GIT_SHAPE_ROWS, "no git invocation: sentence_verb.ts"),
     ),
     # #90988086: with prose literals kept, the gen-docs shape and its Python twin are refused again, so each is allowed BY the prose drop.
