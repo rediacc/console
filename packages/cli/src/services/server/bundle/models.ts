@@ -1,12 +1,13 @@
 /**
  * The detection models of an air-gapped bundle (D12): the stable channel's pointer, the manifest it
  * names and the objects that manifest lists, each with its detached `.sig`, written under `models/`
- * in the layout the public data bucket serves them in. The box's renet verifies them with the model
+ * in the layout the public data bucket serves them in (`MODELS_ORIGIN`). The box's renet verifies them with the model
  * key; the bundle only carries them, and records every file, signatures included, in the manifest and the
  * sums, which `verifyBundle` checks at install, so a signature changed after bundling is refused.
  */
 
 import { dirname, join } from 'node:path';
+import { WK_PUBLIC_DATA_ORIGIN } from '@rediacc/shared/config/well-known.generated';
 import { t } from '../../../i18n/index.js';
 import { outputService } from '../../core/output.js';
 import { ServerError } from '../box.js';
@@ -55,10 +56,12 @@ function objectHashes(text: string, file: string): string[] {
   });
 }
 
-/** The models root on the release host: the channel's origin without its `/cli` path, plus `/models`. */
-function modelsBase(deps: ServerDeps): string {
-  return `${deps.release.baseUrl().replace(/\/cli$/, '')}/models`;
-}
+/**
+ * The models root: the public data origin plus `/models`, the same URL as renet's `DefaultOrigin`
+ * (private/renet/pkg/models/source_http.go) without its trailing slash. The release channel's host
+ * serves the binaries, not the data bundles.
+ */
+export const MODELS_ORIGIN = `${WK_PUBLIC_DATA_ORIGIN}/models`;
 
 async function fetchFile(
   deps: ServerDeps,
@@ -67,7 +70,7 @@ async function fetchFile(
   expected?: string
 ): Promise<ManifestFile> {
   const file = `${MODELS_DIR}/${rel}`;
-  const url = `${modelsBase(deps)}/${rel}`;
+  const url = `${MODELS_ORIGIN}/${rel}`;
   await deps.makeDir(dirname(join(out, file)));
   await deps.release.download(url, join(out, file));
   const sha256 = await deps.sha256File(join(out, file));

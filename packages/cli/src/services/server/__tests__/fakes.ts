@@ -6,6 +6,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
+import { WK_PUBLIC_DATA_ORIGIN } from '@rediacc/shared/config/well-known.generated';
 import { delegationCertId } from '@rediacc/shared/subscription';
 import { ServerError } from '../box.js';
 import { fingerprintOf } from '../bundle/signing.js';
@@ -44,7 +45,7 @@ export function certFor(
 }
 
 export const FAKE_RELEASE_BASE = 'https://releases.test/cli';
-const FAKE_MODELS_BASE = 'https://releases.test/models';
+const FAKE_MODELS_BASE = `${WK_PUBLIC_DATA_ORIGIN}/models`;
 
 /** The stable models channel the release host serves by default: a pointer, its manifest, two objects, each signed. */
 export const FAKE_MODELS: Record<string, string> = (() => {
