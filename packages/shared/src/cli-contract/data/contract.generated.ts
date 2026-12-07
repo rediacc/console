@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '1690ec184bb24853';
+export const CLI_CONTRACT_VERSION = 'b815e65f33d98c5a';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "1690ec184bb24853",
+  "version": "b815e65f33d98c5a",
   "languages": [
     "ar",
     "de",
@@ -15893,7 +15893,7 @@ export const CLI_CONTRACT: CliContract = {
             "machine"
           ],
           "tier": "common",
-          "descriptionKey": "commands.server.ai.reasons.too-small",
+          "descriptionKey": null,
           "label": ""
         },
         {
@@ -16082,7 +16082,7 @@ export const CLI_CONTRACT: CliContract = {
             "machine"
           ],
           "tier": "common",
-          "descriptionKey": "commands.server.ai.reasons.too-small",
+          "descriptionKey": null,
           "label": ""
         },
         {

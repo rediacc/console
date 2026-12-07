@@ -138,6 +138,9 @@ export function createDescriptionResolver(cliJson: Record<string, unknown>): Des
     for (const [key, value] of flat) {
       strings.set(key, value);
       if (value.includes('{{')) {
+        // A placeholder-only value ("{{detail}}") compiles to ^.*$ and would claim
+        // every unmatched description; it has no owner text to recover a key from.
+        if (value.replaceAll(/\{\{.*?\}\}/g, '').trim() === '') continue;
         const escaped = value.replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&');
         const pattern = new RegExp('^' + escaped.replaceAll(/\\\{\\\{.*?\\\}\\\}/g, '.*') + '$');
         interpolated.push({ pattern, key });

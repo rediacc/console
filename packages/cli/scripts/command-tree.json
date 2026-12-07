@@ -1,6 +1,6 @@
 {
   "name": "rdc",
-  "descriptionKey": "commands.server.ai.reasons.too-small",
+  "descriptionKey": null,
   "options": [
     {
       "flags": "--config <name>",
@@ -4115,7 +4115,7 @@
             },
             {
               "flags": "--to-machine <machine>",
-              "descriptionKey": "commands.server.ai.reasons.too-small",
+              "descriptionKey": null,
               "mandatory": false,
               "defaultValue": null
             },
@@ -4190,7 +4190,7 @@
             },
             {
               "flags": "--from-machine <machine>",
-              "descriptionKey": "commands.server.ai.reasons.too-small",
+              "descriptionKey": null,
               "mandatory": false,
               "defaultValue": null
             },
@@ -8611,7 +8611,7 @@
   "globalOptions": [
     {
       "flags": "-V, --version",
-      "descriptionKey": "commands.server.ai.reasons.too-small",
+      "descriptionKey": null,
       "mandatory": false,
       "defaultValue": null
     },
