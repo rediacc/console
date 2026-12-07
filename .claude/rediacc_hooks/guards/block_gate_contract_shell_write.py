@@ -266,8 +266,21 @@ def _is_main_guard(node):
 _DEFS = (ast.FunctionDef, ast.AsyncFunctionDef)
 
 
-def _import_text(text):
-    """The part of a module `import` runs, as Python text: its top-level statements, a class body without its methods unless the kept code names the class, no `if __name__ == "__main__":` body, and each top-level function the kept code calls by name (transitively, decorators included), since a call at import time runs it. None when the text does not parse, which leaves the caller to read it whole (#a43284ad: `python3 -c "import rediacc_ci.dev.worktree_land_run"` was refused for a gates.lock.json write inside a function nothing at import time calls)."""
+def _names(node):
+    """Every name `node` could reach a definition by: a bare name, an attribute, an imported name, and a string literal (`globals()["f"]`, `getattr(m, "f")`)."""
+    for sub in ast.walk(node):
+        if isinstance(sub, ast.Name):
+            yield sub.id
+        elif isinstance(sub, ast.Attribute):
+            yield sub.attr
+        elif isinstance(sub, ast.alias):
+            yield from (sub.name, sub.asname or "")
+        elif isinstance(sub, ast.Constant) and isinstance(sub.value, str):
+            yield sub.value
+
+
+def _import_text(text, seeds=()):
+    """The part of a module `import` runs, as Python text: its top-level statements, a class body without its methods unless the kept code or the importer (`seeds`) names the class, no `if __name__ == "__main__":` body, and each top-level function either one names (transitively, decorators included, string literals counted as names), since the importer or the import itself can call it. None when the text does not parse, which leaves the caller to read it whole (#a43284ad: `python3 -c "import rediacc_ci.dev.worktree_land_run"` was refused for a gates.lock.json write inside a function nothing at import time calls)."""
     try:
         tree = ast.parse(text)
     except (SyntaxError, ValueError, RecursionError):
@@ -302,19 +315,17 @@ def _import_text(text):
         else:
             kept.append(node)
     # A class the kept code names can be instantiated and its methods called at import (`GATE = Gate(); GATE.write()`, review e8851dda.2), so a named class is kept whole, methods included.
+    # The importer reaches what it names too: `from m import f; f()`, `m.f()`, `getattr(m, "f")()` (review e8851dda.2 sibling).
     called: set[str] = set()
-    pending = list(kept)
-    while pending:
-        for sub in ast.walk(pending.pop()):
-            name = sub.id if isinstance(sub, ast.Name) else None
-            if name in called:
-                continue
-            if name in functions:
+    pending, names = list(kept), set(seeds)
+    while pending or names:
+        names.update(_names(pending.pop()) if pending else ())
+        for name in names - called:
+            node = functions.get(name) or classes.get(name)
+            if node is not None:
                 called.add(name)
-                pending.append(functions[name])
-            elif name in classes:
-                called.add(name)
-                pending.append(classes[name])
+                pending.append(node)
+        names = set()
     kept += [functions[name] for name in functions if name in called]
     kept += [classes[name] for name in classes if name in called]
     module = ast.fix_missing_locations(ast.Module(body=kept, type_ignores=[]))
@@ -324,7 +335,7 @@ def _import_text(text):
         return None
 
 
-def _imported_findings(script, base, home, loader, depth):
+def _imported_findings(script, base, home, loader, depth, seeds=()):
     """The hand writes an `import` of `script` makes: what `_import_text` keeps, judged as a script run from `base`, and the modules that text imports in turn, found under `home`. A module tracked and unchanged from HEAD is reviewed code and is not read, as `shellscan.interpreter_program` skips such a script run by path."""
     try:
         if shellscan._tracked_unchanged(script):
@@ -333,10 +344,11 @@ def _imported_findings(script, base, home, loader, depth):
         pass
     try:
         with open(script, encoding="utf-8", errors="replace") as handle:
-            text = _import_text(handle.read())
+            text = _import_text(handle.read(), seeds)
     except OSError:
-        # A module this reading cannot open is judged whole, as a run of it would be (review e8851dda.5).
-        text = None
+        # A module this reading cannot open may be opened before Python imports it (`chmod 644 m.py && python3 -c 'import m'`), so it refuses (review e8851dda.5).
+        yield "a gate registry file", "python3 import of a module this hook cannot read"
+        return
     if text is None:
         yield from _script_findings(script, base, depth, True)
         return
@@ -357,6 +369,10 @@ def _loaded_scripts(text, kind, base, home, loader, depth):
     scripts = [p if os.path.isabs(p) else os.path.join(base, p) for p in paths if _plain(p)]
     whole = scripts + (list(_module_files(modules, home)) if kind == "module" else [])
     imported = [] if kind == "module" else list(_module_files(modules, home))
+    try:
+        seeds = set(_names(ast.parse(text))) if imported else set()
+    except (SyntaxError, ValueError, RecursionError):
+        seeds = set()
     for script in whole:
         if not os.path.isfile(script):
             continue
@@ -366,7 +382,7 @@ def _loaded_scripts(text, kind, base, home, loader, depth):
         if not os.path.isfile(script):
             continue
         real = os.path.realpath(script)
-        for path, how in _imported_findings(real, base, home, loader, depth):
+        for path, how in _imported_findings(real, base, home, loader, depth, seeds):
             yield path, "%s, imported through %s" % (how, loader)
 
 

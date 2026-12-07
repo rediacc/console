@@ -72,6 +72,10 @@ CLASSY = "scripts/classy.py"
 CLASSY_TEXT = _CLASS_DEF + "GATE = Gate()\nGATE.write()\n"
 IDLE_CLASS = "scripts/idle_class.py"
 IDLE_CLASS_TEXT = _CLASS_DEF
+# Review e8851dda.2, the sibling shapes: a function the top level reaches by a string (`globals()["regen"]()`), and a module this reading cannot open, which a `chmod` earlier on the same line can open before Python imports it (e8851dda.5).
+DYNAMIC = "scripts/dynamic.py"
+DYNAMIC_TEXT = _LATENT_DEF + 'globals()["regen"]()\n'
+SEALED = "scripts/sealed.py"
 
 
 def _checkout():
@@ -130,9 +134,12 @@ def _checkout():
         (EAGER, EAGER_TEXT),
         (CLASSY, CLASSY_TEXT),
         (IDLE_CLASS, IDLE_CLASS_TEXT),
+        (DYNAMIC, DYNAMIC_TEXT),
+        (SEALED, EAGER_TEXT),
     ):
         (CHECKOUT / rel).parent.mkdir(parents=True, exist_ok=True)
         (CHECKOUT / rel).write_text(text, encoding="utf-8")
+    (CHECKOUT / SEALED).chmod(0)
 
 
 def here(cmd):
@@ -266,6 +273,42 @@ SCRIPTS = [
     (
         "an import of a module whose class nothing instantiates",
         here("python3 -c 'import scripts.idle_class'"),
+        False,
+    ),
+    # The importer calls what the module defines: a function or method the importing program names runs, so it is read (review e8851dda.2 sibling).
+    (
+        "an import calling the module's writer by name",
+        here("python3 -c 'from scripts.latent import regen; regen()'"),
+        True,
+    ),
+    (
+        "an import calling the writer through the module",
+        here("python3 -c 'import scripts.latent as m; m.regen()'"),
+        True,
+    ),
+    (
+        "an import reaching the writer by a string",
+        here("python3 -c 'import scripts.latent as m; getattr(m, \"regen\")()'"),
+        True,
+    ),
+    (
+        "an import naming the class and calling its method",
+        here("python3 -c 'from scripts.idle_class import Gate; Gate().write()'"),
+        True,
+    ),
+    (
+        "a module calling its writer through globals() at import",
+        here("python3 -c 'import scripts.dynamic'"),
+        True,
+    ),
+    (
+        "an import of a module the reading cannot open",
+        here("chmod 644 %s && python3 -c 'import scripts.sealed'" % SEALED),
+        True,
+    ),
+    (
+        "an import naming only the module's constant (control)",
+        here("python3 -c 'from scripts.latent import LOCK; print(LOCK)'"),
         False,
     ),
 ]
