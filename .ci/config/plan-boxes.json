@@ -5369,18 +5369,18 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 6,
-      "done": 1,
+      "open": 5,
+      "done": 2,
       "open_sigs": [
         "3688d3a1",
         "381c033b",
         "4758d848",
         "a7433b45",
-        "df6cabc5",
-        "eeba939d"
+        "df6cabc5"
       ],
       "done_sigs": [
-        "e9f8b2c2"
+        "e9f8b2c2",
+        "eeba939d"
       ]
     },
     "agent/plans/PLAN-runtime-caller-identity.md": {
