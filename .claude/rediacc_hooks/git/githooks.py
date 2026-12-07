@@ -960,6 +960,51 @@ BACKUP_SECRET_FIXTURES: tuple[dict, ...] = (
             " rewritten to drop it; retire this entry once both commits' content is on a remote (`--not --remotes` then skips it)"
         ),
     },
+    {
+        "paths": ("packages/cli/src/services/redact/__tests__/corpus.ts",),
+        "sha256": "72f7504f07ac52a99f2c19e4aecf5b7893868d52b054b15cf7f68540731a8a2b",
+        "reason": (
+            "BLOCKER: the Stripe secret-key shape value in the redactor test corpus that commit 31458907d5 added is invented"
+            " (the file header states every value is synthetic, so no real secret lives in this public tree), and 1121-1"
+            " may not be rewritten to drop it; retire this entry once that commit's content is on a remote"
+        ),
+    },
+    {
+        "paths": ("packages/cli/src/services/redact/__tests__/corpus.ts",),
+        "sha256": "1a5d44a2dca19669d72edf4c4f1c27c4c1ca4b4408fbb17f6ce4ad452d78ddb3",
+        "reason": (
+            "BLOCKER: the AWS access-key-id shape (the documented EXAMPLE form) value in the redactor test corpus that commit 31458907d5 added is invented"
+            " (the file header states every value is synthetic, so no real secret lives in this public tree), and 1121-1"
+            " may not be rewritten to drop it; retire this entry once that commit's content is on a remote"
+        ),
+    },
+    {
+        "paths": ("packages/cli/src/services/redact/__tests__/corpus.ts",),
+        "sha256": "620e24b631970fdc64de36b73f4ce2206a2e3fe2d040e02f2d0d7d88fdc198b8",
+        "reason": (
+            "BLOCKER: the GitHub token shape value in the redactor test corpus that commit 31458907d5 added is invented"
+            " (the file header states every value is synthetic, so no real secret lives in this public tree), and 1121-1"
+            " may not be rewritten to drop it; retire this entry once that commit's content is on a remote"
+        ),
+    },
+    {
+        "paths": ("packages/cli/src/services/redact/__tests__/corpus.ts",),
+        "sha256": "cc6589719cb48effb43e7b4b43e06cac0333e3bb108f722723df664e7eb94179",
+        "reason": (
+            "BLOCKER: the Slack bot-token shape value in the redactor test corpus that commit 31458907d5 added is invented"
+            " (the file header states every value is synthetic, so no real secret lives in this public tree), and 1121-1"
+            " may not be rewritten to drop it; retire this entry once that commit's content is on a remote"
+        ),
+    },
+    {
+        "paths": ("packages/cli/src/services/redact/__tests__/corpus.ts",),
+        "sha256": "a200ae171b6e445dc609e3daf614430afc757fb7f9cfef42350e4f8bb1bce45b",
+        "reason": (
+            "BLOCKER: the Stripe webhook-secret shape value in the redactor test corpus that commit 31458907d5 added is invented"
+            " (the file header states every value is synthetic, so no real secret lives in this public tree), and 1121-1"
+            " may not be rewritten to drop it; retire this entry once that commit's content is on a remote"
+        ),
+    },
 )
 _DIFF_DST = "+++ b/"
 
