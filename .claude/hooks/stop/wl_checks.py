@@ -6596,7 +6596,18 @@ def _stop_landed_work(ns):
             state_doc.get("boxowed"), wl_boxaudit.uninvestigated_cached(root, me8)
         )
         state_doc["boxowed"] = _bo_memo
-        if _bo_rows:
+        _bo_runs = wl_boxaudit.live_judge_runs(me8) if _bo_rows else []
+        if _bo_rows and _bo_runs:
+            outq_add(
+                ns["worklist"],
+                ns["session_id"],
+                state_doc,
+                "plan-box-owed",
+                wl_boxaudit.standdown_note(_bo_rows, _bo_runs),
+                1,
+                refresh_min=10,
+            )
+        elif _bo_rows:
             vadd(
                 "plan-box-owed",
                 False,

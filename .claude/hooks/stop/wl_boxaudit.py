@@ -1022,6 +1022,41 @@ def stop_check(memo, current, threshold=OWED_STOPS):
     return new, blocking
 
 
+def live_judge_runs(me, proc="/proc"):
+    """[(pid, command line)] of every `worklist.py --box-judge <me> ... --write` process alive now, read from the process table. A run over the owed boxes is the tick being written, so the owed check stands down for it (a run took over 5 minutes on 2026-12-07 and the check blocked four stops meanwhile). This hook's own process and any run of another session are not counted; no run found is the empty list and the check blocks as before."""
+    me8 = (me or "")[:8]
+    out = []
+    try:
+        entries = os.listdir(proc)
+    except OSError:
+        return out
+    for name in entries:
+        if not name.isdigit() or int(name) == os.getpid():
+            continue
+        try:
+            with open(os.path.join(proc, name, "cmdline"), "rb") as fh:
+                argv = [a.decode("utf-8", "replace") for a in fh.read().split(b"\0") if a]
+        except OSError:
+            continue
+        if "--box-judge" not in argv or "--write" not in argv:
+            continue
+        if not any(os.path.basename(a) == "worklist.py" for a in argv):
+            continue
+        i = argv.index("--box-judge")
+        if argv[i + 1 : i + 2] and argv[i + 1][:8] == me8:
+            out.append((int(name), " ".join(argv)[:160]))
+    return sorted(out)
+
+
+def standdown_note(rows, runs):
+    """The advisory line that replaces the block while a judge run of this session is alive."""
+    return (
+        "plan-box-owed stood down: %d landed box(es) await a tick and a --box-judge run of this "
+        "session is alive (%s); the check blocks again if that run ends without a verdict."
+        % (len(rows), ", ".join("pid %d: %s" % r for r in runs[:3]))
+    )
+
+
 def inputs_stamp(root):
     """The cache stamp of everything `audit` reads beside HEAD: `[name, size, mtime_ns]` of the progress, investigation and live-proof ledgers, the report index, and every live plan file under agent/plans/.
 

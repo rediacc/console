@@ -673,6 +673,40 @@ def test_stopcheck_a_landed_box_nothing_has_read_blocks_on_the_second_stop_and_t
     assert key not in memo
 
 
+def _fake_proc(tmp_path, pid, argv):
+    d = tmp_path / str(pid)
+    d.mkdir()
+    (d / "cmdline").write_bytes(b"\0".join(a.encode() for a in argv) + b"\0")
+
+
+def test_live_judge_run_of_this_session_is_found_and_named(tmp_path):
+    _fake_proc(
+        tmp_path,
+        4242,
+        ["python3", "/x/.claude/hooks/stop/worklist.py", "--box-judge", ME, "--landed", "--write"],
+    )
+    runs = BA.live_judge_runs(ME, proc=str(tmp_path))
+    assert [p for p, _c in runs] == [4242]
+    note = BA.standdown_note([("k", "l", "c")], runs)
+    assert "pid 4242" in note
+    assert "stood down" in note
+
+
+def test_control_no_judge_run_or_a_dry_or_foreign_run_does_not_stand_the_check_down(tmp_path):
+    assert BA.live_judge_runs(ME, proc=str(tmp_path)) == []
+    _fake_proc(tmp_path, 1, ["python3", "worklist.py", "--box-judge", ME, "--landed"])
+    _fake_proc(tmp_path, 2, ["python3", "worklist.py", "--box-judge", "cafe1234", "--write"])
+    _fake_proc(tmp_path, 3, ["vim", "--box-judge", ME, "--write"])
+    assert BA.live_judge_runs(ME, proc=str(tmp_path)) == []
+    assert BA.live_judge_runs(ME, proc=str(tmp_path / "missing")) == []
+
+
+def test_wl_checks_routes_a_live_run_to_an_advisory_not_the_block():
+    src = (pathlib.Path(BA.__file__).parent / "wl_checks.py").read_text(encoding="utf-8")
+    assert "wl_boxaudit.live_judge_runs(me8)" in src
+    assert "standdown_note" in src
+
+
 def _jsonl_append(path, row):
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a", encoding="utf-8") as fh:
