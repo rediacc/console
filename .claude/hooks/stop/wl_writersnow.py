@@ -1021,7 +1021,8 @@ def judge_until(clauses, resolve=None) -> tuple[bool | None, str]:
             except Exception as exc:
                 verdict, why = None, "%s: %s" % (type(exc).__name__, str(exc)[:80])
         if verdict is True:
-            done.append("%s %s" % (name, UNTIL_WORDS[kind][0]))
+            # A reader may name what made the clause hold (a landed lease's commit), which the close line then carries as `--tick` evidence.
+            done.append("%s %s%s" % (name, UNTIL_WORDS[kind][0], " (%s)" % why if why else ""))
         elif verdict is False:
             waiting.append("%s %s%s" % (name, UNTIL_WORDS[kind][1], " (%s)" % why if why else ""))
         else:
@@ -1085,6 +1086,34 @@ def _lease_collected(root, lease_id) -> bool:
     return any(n > int(got.group(2)) for n in numbers)
 
 
+# The `why` of a landed lease whose landed commit no console commit names: `staffing_order`'s close line then carries this template instead of a line `--tick` refuses for naming no commit.
+LANDED_SHA_UNKNOWN = "commit:<landed sha>"
+
+
+def _lease_landed_sha(root, lease_id) -> str:
+    """The 12-hex sha of the newest console commit of the last CHERRY_SINCE that landed `lease_id`: one carrying the `Lease: <id>` trailer the lander stamps on each pick (rediacc_ci/dev/land_blame.py), or the `chore(<sm>): land lease <id> commits` gitlink commit of a submodule-only lease. "" when none does or git does not read. Both patterns are anchored to a whole line, so `Depends-On-Lease: <id>` and a longer id sharing the prefix never match."""
+    lid = re.escape(lease_id)
+    rc, out = _git_rc(
+        root,
+        "log",
+        "-1",
+        "--format=%H",
+        "--since=%s" % CHERRY_SINCE,
+        "-E",
+        "--grep=^Lease: %s$" % lid,
+        "--grep=^chore\\([^)]*\\): land lease %s commits$" % lid,
+        "HEAD",
+    )
+    sha = out.strip() if rc == 0 else ""
+    return sha[:12] if re.fullmatch(r"[0-9a-f]{40,64}", sha) else ""
+
+
+def _landed(root, lease_id) -> tuple[bool, str]:
+    """(True, "commit:<sha12>") for a landed lease, the commit `--tick` reads as the evidence that closes its hold (2026-12-07: a close line naming no commit was refused by `--tick`); LANDED_SHA_UNKNOWN when no commit names the lease."""
+    sha = _lease_landed_sha(root, lease_id)
+    return True, ("commit:%s" % sha) if sha else LANDED_SHA_UNKNOWN
+
+
 def _read_lease(root, session, ref) -> tuple[bool | None, str]:
     import wl_handover
 
@@ -1093,13 +1122,13 @@ def _read_lease(root, session, ref) -> tuple[bool | None, str]:
     if got is None:
         why = wl_handover.UNREADABLE.get(lease_id)
         if not why and _lease_collected(root, lease_id):
-            return True, ""
+            return _landed(root, lease_id)
         why = why or "no such lease is known, or its state does not read"
         return None, "lease %s: %s" % (lease_id, why)
     # `lease_landed` answers "holds nothing to land", which a lease cut a minute ago also does.
     if got and _lease_untouched(root, lease_id):
         return False, "lease %s has no commit yet" % lease_id
-    return got, ""
+    return _landed(root, lease_id) if got else (got, "")
 
 
 def _read_commit(root, ref) -> tuple[bool | None, str]:
@@ -1162,7 +1191,7 @@ def _read_box(root, ref) -> tuple[bool | None, str]:
 def hold_resolver(root, items=(), session=""):
     """The real reader of a hold's `until:` clauses: `resolve(kind, ref) -> (verdict, why)`, the callable `runner_status(..., resolve=)`, `live_targets` and `wl_survey.compile_survey` take. Each answer is read once per resolver and nothing is read before the first call, so a world with no `until:` hold costs nothing.
 
-    - `lease`, ref `<session8>-<n>` or the bare `<n>` of this `session`: `wl_handover.lease_landed`, True once the lease holds nothing to land. A lease whose tree still sits at its cut point is False ("no commit yet"); an unknown or unreadable lease is None.
+    - `lease`, ref `<session8>-<n>` or the bare `<n>` of this `session`: `wl_handover.lease_landed`, True once the lease holds nothing to land, with `commit:<sha12>` of the commit that landed it as the why (`_landed`). A lease whose tree still sits at its cut point is False ("no commit yet"); an unknown or unreadable lease is None.
     - `commit`, ref 7 to 40 hex: True when it is an ancestor of the console HEAD at `root` or a `cherry picked from commit <sha>` line of the last CHERRY_SINCE names it (how a lease's commits are picked); else False; None when git does not read. A submodule commit is not read: name its lease or its box.
     - `item`, ref a worklist id or a unique prefix of one, any session's: True when its state is closed (`wl_leasehelp.CLOSED_STATES`), False while open, None when no item or several match.
     - `box`, ref `<plan>#<sig8>` with the plan as `PLAN-x.md`, `PLAN-x`, `x` or a path: True when ticked (`wl_armed.box_state`), False while open, None when no plan file under PLAN_DIRS holds the sig.
@@ -1197,7 +1226,7 @@ def runner_status(items, session, now, live_ids=(), resolve=None) -> dict[str, t
 
     - ("staffed", "#<id>"): a `runner:<target>` item open or leased whose worker is live (`live_ids`) or which moved in the last RUNNER_RECENT_MIN minutes. An item carrying the token in its own text is named before one carrying it only in a note.
     - ("held", "#<id>: <reason>"): a `runner-hold:<target> -- <reason>` item open, deferred or leased, created less than HOLD_MAX_MIN minutes ago (`_hold_age`: a note does not extend it). With `until:<clauses>` the hold stands while a clause does not hold or cannot be read, HOLD_UNTIL_MAX_MIN minutes at most, and the note ends "(until <each such clause and why>)".
-    - ("released", "#<id>: until <clauses>, hold released"): a hold whose every `until:` clause holds. The target counts as unstaffed (`unstaffed`), and the item is ready to tick with the text after "#<id>: " as evidence (`staffing_order` prints the line).
+    - ("released", "#<id>: until <clauses>, hold released"): a hold whose every `until:` clause holds; a landed lease clause reads `lease:<n> landed (commit:<sha12>)`, so the text is `--tick` evidence. The target counts as unstaffed (`unstaffed`), and the item is ready to tick with the text after "#<id>: " as evidence (`staffing_order` prints the line).
 
     `resolve(kind, ref)` answers one clause: True, False or None, or the pair (verdict, why); kind is `lease`, `commit`, `item` or `box` and ref is as written after the kind (`parse_until`). It is injected so this function stays pure: `capacity` and `wl_survey.compile_survey` pass `hold_resolver(root, items, session)`. With `resolve=None` no clause reads, so a hold with `until:` is held and never released.
 

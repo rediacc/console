@@ -2312,3 +2312,53 @@ def test_a_rerun_onto_the_same_path_records_the_seed_count_of_its_seeds_file(wl)
     assert one["seed_count"] >= 1, "SETUP: the fixture produced no seed: %s" % first.out
     listed = pathlib.Path(two["seeds"]).read_text(encoding="utf-8").count("\n- [S")
     assert two["seed_count"] == listed == one["seed_count"]
+
+
+def _lease_commit(root, name, trailer):
+    (root / name).write_text("1\n", encoding="utf-8")
+    _git(root, "add", name)
+    _git(root, "commit", "-q", "-m", "fix: %s\n\n%s" % (name, trailer))
+    return _git(root, "rev-parse", "HEAD")
+
+
+def _tick_line(order):
+    line = next(x for x in order.splitlines() if "close the hold:" in x)
+    return line.split("'", 1)[1].rsplit("'", 1)[0]
+
+
+def test_a_released_lease_hold_prints_a_close_line_that_names_the_landed_commit(
+    hold_repo, monkeypatch
+) -> None:
+    """2026-12-07 misfire: the close line read `'until lease:<id> landed, hold released'`, which names no commit, so `--tick` refused the very line the hook printed. The landed commit (the `Lease: <id>` trailer the lander stamps) rides the line, and `--tick`'s own commit-ref reader accepts it."""
+    landed = _lease_commit(hold_repo["root"], "l1", "Lease: aaaa1111-320\nWriter-Agent: lead")
+    # A neighbour lease whose id shares the prefix, and a `Depends-On-Lease:` line, are not it.
+    _lease_commit(hold_repo["root"], "l2", "Depends-On-Lease: aaaa1111-320\nLease: aaaa1111-3201")
+    handover = wlfix.import_wl("wl_handover")
+    monkeypatch.setattr(handover, "lease_landed", lambda _root, _lid: True)
+    monkeypatch.setattr(WN, "_lease_untouched", lambda _root, _lid: False)
+    resolve = WN.hold_resolver(hold_repo["root"], [], "aaaa1111-full-session-id")
+    assert resolve("lease", "320") == (True, "commit:%s" % landed[:12])
+    items = [hold("h1", LEASE_HOLD, 300)]
+    order = WN.staffing_order(hold_cap(items, resolve))
+    evidence = _tick_line(order)
+    assert evidence == "until lease:320 landed (commit:%s), hold released" % landed[:12]
+    cli = wlfix.import_wl("wl_cli")
+    assert cli.commit_ref_problem(hold_repo["root"], evidence) is None
+    ck = wlfix.import_wl("wl_checks")
+    assert ck.completion_evidence(hold_repo["root"], evidence)
+
+
+def test_control_a_released_lease_hold_with_no_landed_commit_still_orders_the_target(
+    hold_repo, monkeypatch
+) -> None:
+    """Silent control: no commit carries the trailer (landed under another sha). The hold is still released, the target still ordered staffed, and the close line names what it lacks instead of printing a line `--tick` refuses as if it were ready."""
+    handover = wlfix.import_wl("wl_handover")
+    monkeypatch.setattr(handover, "lease_landed", lambda _root, _lid: True)
+    monkeypatch.setattr(WN, "_lease_untouched", lambda _root, _lid: False)
+    resolve = WN.hold_resolver(hold_repo["root"], [], "aaaa1111-full-session-id")
+    assert resolve("lease", "320")[0] is True
+    cap = hold_cap([hold("h1", LEASE_HOLD, 300)], resolve)
+    assert [t["target"] for t in WN.unstaffed(cap)] == ["bench", "vm"]
+    order = WN.staffing_order(cap)
+    assert "close the hold:" in order
+    assert "commit:<landed sha>" in _tick_line(order)
