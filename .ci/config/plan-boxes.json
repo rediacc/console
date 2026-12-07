@@ -5402,8 +5402,8 @@
       "owner": "5646b51c",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 18,
-      "done": 1,
+      "open": 17,
+      "done": 2,
       "open_sigs": [
         "0699d126",
         "200c078c",
@@ -5421,11 +5421,11 @@
         "b066af77",
         "b5b9f7da",
         "bcffd5d0",
-        "c69b430d",
-        "d14eb8b6"
+        "c69b430d"
       ],
       "done_sigs": [
-        "8375d059"
+        "8375d059",
+        "d14eb8b6"
       ]
     },
     "agent/plans/PLAN-sma-executor-cost.md": {

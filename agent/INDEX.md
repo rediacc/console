@@ -680,7 +680,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-sma-byo-relay.md` | approved | 211 | 22 | 1 | 43490 |
 | `agent/plans/PLAN-sma-chat-loop.md` | approved | 132 | 20 | 0 | 32657 |
 | `agent/plans/PLAN-sma-command-knowledge.md` | approved | 144 | 22 | 0 | 35785 |
-| `agent/plans/PLAN-sma-content-translation.md` | approved | 136 | 18 | 1 | 27605 |
+| `agent/plans/PLAN-sma-content-translation.md` | approved | 137 | 17 | 2 | 27800 |
 | `agent/plans/PLAN-sma-executor-cost.md` | approved | 156 | 23 | 1 | 36144 |
 | `agent/plans/PLAN-sma-foundation.md` | approved | 105 | 12 | 0 | 22963 |
 | `agent/plans/PLAN-sma-gpu-check.md` | approved | 111 | 13 | 0 | 25273 |

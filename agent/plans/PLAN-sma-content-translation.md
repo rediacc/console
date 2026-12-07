@@ -48,9 +48,10 @@ Facts re-read on 2026-12-06 in /home/developer/console, branch 1121-1. A writer 
 
 ### Wave A: the replay and its gates
 
-- [ ] CT1 [writer] Transcript loader `packages/www/src/lib/scenario-transcript.ts` (Design 1): parses the envelope and each message with the shared schemas and returns typed items for the component. Owns: packages/www/src/lib/scenario-transcript.ts, packages/www/src/lib/__tests__/scenario-transcript.test.ts.
+- [x] CT1 [writer] Transcript loader `packages/www/src/lib/scenario-transcript.ts` (Design 1): parses the envelope and each message with the shared schemas and returns typed items for the component. Owns: packages/www/src/lib/scenario-transcript.ts, packages/www/src/lib/__tests__/scenario-transcript.test.ts.
   Red first: planted transcripts with an unknown message field, a step on a user message and a missing envelope field are each refused. Accept: `cd packages/www && npx vitest run src/lib/__tests__/scenario-transcript.test.ts` rc 0
   Depends on: none.
+    (ticked) 2026-12-07T00:20:53Z by d778be9d: scenario transcript landed commit:70f824c40da3; the box judge read all 7 clauses met (verdict tick; recorded partial only for its mechanical check)
 - [ ] CT2 [writer] Evidence gating (Design 2): packages/www/src/data/scenario-evidence.json, the record lookup and the hash and approval checks in the loader, and the `scenario` value in the blog category enum (content.config.ts:15). Owns: packages/www/src/data/scenario-evidence.json, packages/www/src/lib/scenario-transcript.ts, packages/www/src/content.config.ts, packages/www/src/lib/__tests__/scenario-evidence.test.ts.
   Red first: a transcript with no record, one whose sha256 differs from its record, and one whose record has no approval stamp are each refused at build. Control: a transcript whose sha256 has no row in scenario-evidence.json, and one whose row lacks an approval stamp, each fail the www build. Accept: `cd packages/www && npx vitest run src/lib/__tests__/scenario-evidence.test.ts` rc 0
   Depends on: CT1.
