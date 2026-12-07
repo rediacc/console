@@ -22,10 +22,10 @@ Body-Sig: f2565778e8f41d87
 Anchor: in-diff
 Claim: A brace or glob word in an unpinned option's value slot is never checked for option-forming expansion: takeValue hands it to checkValue, which only compares pinned options, so `grep -e {x,-r} /` is judged read-only while the shell expands it to `grep -e x -r /`, a recursive walk from /. No test covers a brace or glob value, so the gap is untested.
 Class: security
-Resolution: open
+Resolution: fixed f173fba8ac6fad9256d9dce015e965c89dcace9d | d778be9d 2026-12-07T00:32:00Z
 
 ### cebc5ddc.2 [low] packages/cli/src/services/guard/shell/readonly.ts:17
 Anchor: in-diff
 Claim: The header says a glob is accepted only when its expansion cannot begin with `-`, but a literal leading `-` (e.g. `-*` after `--`) is listed as an accepted case, so the comment states a guarantee the code does not enforce.
 Class: doc-contradicts-code
-Resolution: open
+Resolution: fixed f173fba8ac6fad9256d9dce015e965c89dcace9d | d778be9d 2026-12-07T00:32:01Z

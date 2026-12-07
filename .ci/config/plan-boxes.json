@@ -5369,8 +5369,8 @@
       "owner": "5646b51c",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 22,
-      "done": 0,
+      "open": 19,
+      "done": 3,
       "open_sigs": [
         "03238985",
         "0829cb5d",
@@ -5381,7 +5381,6 @@
         "5fab4105",
         "6034c119",
         "75825c34",
-        "7710a1ff",
         "7ab356ce",
         "8d84198a",
         "9f66cf15",
@@ -5390,12 +5389,14 @@
         "b246dae1",
         "cf6c3bef",
         "dda4783e",
-        "e1efe509",
         "f3c19913",
-        "f8eb6660",
         "fb39b451"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "7710a1ff",
+        "e1efe509",
+        "f8eb6660"
+      ]
     },
     "agent/plans/PLAN-sma-content-translation.md": {
       "status": "approved",
