@@ -72,11 +72,12 @@ SCHEMA = {
             "items": {
                 "type": "object",
                 "additionalProperties": False,
-                "required": ["clause", "state", "anchor"],
+                "required": ["clause", "state", "anchor", "owed"],
                 "properties": {
                     "clause": {"type": "string"},
                     "state": {"type": "string", "enum": list(STATES)},
                     "anchor": {"type": "string"},
+                    "owed": {"type": "string", "enum": list(OWED)},
                 },
             },
         },
@@ -91,7 +92,7 @@ INSTRUCTIONS = """You judge whether landed commits serve one plan box. Read the 
 - List every clause of the box: each id of the clause map when one is given, otherwise each requirement of the box text quoted briefly.
 - A clause is `met` only when a line of the landed diff below shows it; its `anchor` is `<path>:<line>` with the path as shown after `b/` and the line number on the new side of a `+` or context line. A clause the diff cannot show (a live run, a doc elsewhere, a test result) is `unverifiable`; one the diff contradicts or omits is `unmet`.
 - `verdict` is `tick` when every clause is met, `not-done` when the diff does not serve the box at all, otherwise `partial`.
-- `remaining` names the clauses not met; `owed` says what they still need (`code` for more code, `live` for a live system, `ci` for a CI run, `post-push` for a pushed head, `operator` for an operator act); `note` is one sentence on the verdict."""
+- each clause's own `owed` is what that clause still needs when it is not met (a met clause says `code`); `remaining` names the clauses not met; the top-level `owed` says what they still need (`code` for more code, `live` for a live system, `ci` for a CI run, `post-push` for a pushed head, `operator` for an operator act); `note` is one sentence on the verdict."""
 
 _ANCHOR_RE = re.compile(r"^\s*(.+?):(\d+)(?:-\d+)?\s*$")
 _HUNK_RE = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")
@@ -144,6 +145,8 @@ class Judgement:
     remaining: tuple = ()
     note: str = ""
     owed: str = ""
+    # The one live target the box names when `owed` is `live`, else "".
+    target: str = ""
     why: str = ""
     cost: dict | None = None
     cached: bool = False
@@ -479,6 +482,7 @@ def validate(answer):
             and row.get("clause").strip()
             and row.get("state") in STATES
             and isinstance(row.get("anchor", ""), str)
+            and row.get("owed", "code") in OWED
         ):
             return None, "a clause row is not {clause, state, anchor}: %r" % (row,)
     for key in ("remaining", "note"):
@@ -488,6 +492,31 @@ def validate(answer):
     if owed not in OWED:
         return None, "owed %r is not one of %s" % (owed, ", ".join(OWED))
     return answer, ""
+
+
+def _live_target(block: str) -> str:
+    """The live target the box text names when it names exactly one, else ""."""
+    try:
+        import wl_survey
+
+        named = wl_survey.targets_named(block)
+    except Exception:  # swallowed-failure-ok: the target is an annotation; a survey import failure leaves the kind alone.
+        return ""
+    return named[0] if len(named) == 1 else ""
+
+
+def _owed_kind(rows, *, omitted, code_side, fallback) -> str:
+    """What a partial owes. A failed Accept command is code. Otherwise the kinds of the clauses not met decide: every one live-dependent (live, ci, post-push, operator) names that kind (`live` first), any code clause keeps `code`. With no clause unmet the code-side reasons (an uncovered clause, a cut) stay code, and the model's own kind is the fallback."""
+    if any(r.startswith("accept `") for r in code_side):
+        return "code"
+    unmet = [r["owed"] for r in rows if r["state"] != "met"] + ["code"] * bool(omitted)
+    if unmet:
+        if "code" in unmet:
+            return "code"
+        for kind in ("live", "ci", "post-push", "operator"):
+            if kind in unmet:
+                return kind
+    return "code" if code_side else fallback
 
 
 def decide(inp: JudgeInput, answer) -> Judgement:
@@ -504,6 +533,7 @@ def decide(inp: JudgeInput, answer) -> Judgement:
             "clause": given["clause"].strip(),
             "state": given["state"],
             "anchor": given.get("anchor", "").strip(),
+            "owed": given.get("owed") or answer.get("owed", "code"),
         }
         if row["state"] == "met" and not anchor_in_diff(row["anchor"], inp.anchors):
             row["state"] = "unverifiable"
@@ -533,9 +563,18 @@ def decide(inp: JudgeInput, answer) -> Judgement:
         outcome = "tick"
     else:
         outcome = "partial"
-    owed = ""
+    owed, target = "", ""
     if outcome == "partial":
-        owed = "code" if code_side else answer.get("owed", "code")
+        owed = _owed_kind(
+            rows,
+            omitted=any(r.endswith("not judged") for r in remaining),
+            code_side=code_side,
+            fallback=answer.get("owed", "code"),
+        )
+        if owed == "live":
+            target = _live_target(inp.block)
+            if target:
+                remaining.append("owed live on %s" % target)
     return Judgement(
         inp.plan,
         inp.sig,
@@ -546,6 +585,7 @@ def decide(inp: JudgeInput, answer) -> Judgement:
         remaining=tuple(remaining),
         note=answer["note"].strip(),
         owed=owed,
+        target=target,
         capped=inp.capped,
         accept=tuple((a.command, a.rc) for a in inp.accept),
     )

@@ -360,3 +360,51 @@ def test_the_real_call_timing_out_is_unjudged(repo, tmp_path, monkeypatch):
 
 def test_sonnet_model_is_a_sonnet_name():
     assert "sonnet" in M.sonnet_model()
+
+
+# ---------------------------------------------------------------- the owed kind
+
+
+def _partial_answer(unmet_owed, top="code"):
+    return {
+        "verdict": "partial",
+        "clauses": [
+            {"clause": "C1", "state": "met", "anchor": "src/app.py:2", "owed": "code"},
+            {"clause": "C5", "state": "unverifiable", "anchor": "", "owed": unmet_owed},
+        ],
+        "remaining": "C5 needs the release tag of the conformance run",
+        "note": "C5 waits on a run",
+        "owed": top,
+    }
+
+
+def test_a_box_whose_only_unmet_clause_needs_a_live_run_owes_live(repo, tmp_path):
+    inp = _input(repo, covered=False)
+    got = _judge(inp, FakeModel(_partial_answer("live")), tmp_path)
+    assert got.outcome == "partial"
+    assert got.owed == "live", got
+
+
+def test_control_an_unmet_code_clause_keeps_owed_code(repo, tmp_path):
+    got = _judge(_input(repo, covered=False), FakeModel(_partial_answer("code", "live")), tmp_path)
+    assert got.owed == "code", got
+
+
+def test_a_live_clause_beside_an_unmet_code_clause_owes_code(repo, tmp_path):
+    answer = _partial_answer("live")
+    answer["clauses"].append({"clause": "C6", "state": "unmet", "anchor": "", "owed": "code"})
+    got = _judge(_input(repo, covered=False), FakeModel(answer), tmp_path)
+    assert got.owed == "code", got
+
+
+def test_a_live_owed_box_naming_one_target_records_it(repo, tmp_path):
+    inp = _input(repo, covered=False)
+    inp = J.dataclasses.replace(inp, block=inp.block + "\n  C5 runs on hostinger.")
+    got = _judge(inp, FakeModel(_partial_answer("live")), tmp_path)
+    assert got.owed == "live", got
+    assert got.target == "hostinger", got
+
+
+def test_a_failed_accept_command_owes_code_whatever_the_clauses_say(repo, tmp_path):
+    got = _judge(_input(repo, accept_rc=1), FakeModel(_partial_answer("live")), tmp_path)
+    assert got.owed == "code", got

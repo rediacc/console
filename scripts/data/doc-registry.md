@@ -646,7 +646,7 @@ Scans: the `hooks` wiring in .claude/settings.json, closed transitively over the
 | .claude/hooks/stop/wl_storestatus.py | (none) | via .claude/hooks/stop/test-wl_writersnow-refill.py | py |
 | .claude/hooks/stop/wl_stuckshell.py | (none) | via .claude/hooks/stop/test-always-tier.py | py |
 | .claude/hooks/stop/wl_stucksub.py | (none) | via .claude/hooks/stop/test-pollwait.py | py |
-| .claude/hooks/stop/wl_survey.py | (none) | via .claude/hooks/stop/wl_boxready.py | py |
+| .claude/hooks/stop/wl_survey.py | (none) | via .claude/hooks/stop/wl_boxjudge.py | py |
 | .claude/hooks/stop/wl_tickproven.py | (none) | via .claude/hooks/stop/wl_boxjudge.py | py |
 | .claude/hooks/stop/wl_trapfires.py | (none) | via .claude/hooks/stop/test-always-tier.py | py |
 | .claude/hooks/stop/wl_uncommitted.py | (none) | via .claude/hooks/post-tool/commit_remind.py | py |
