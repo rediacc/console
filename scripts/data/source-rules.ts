@@ -217,11 +217,23 @@ const ACCOUNT_WEB_EXTRA_UNTRANSLATED_PATTERNS = [
   '^Rediacc CLI$', // the product name of the CLI, kept in every locale (signIns.cliClient)
   '^(Machine|Assistant|Notifications)$', // the same words in French (machine labels, the assistant and notifications nav items)
   '^(Model|Form)$', // the same words in Turkish (the model picker and column, the form view)
+  '^2FA$', // the international abbreviation for two-factor authentication, kept as is by de, es, et, fr, it, ja, ko, pt, ru and tr (team.twoFactorColumn)
 ];
 
 /** Same-as-English values a single locale genuinely shares with English, keyed by locale. Each applies to that locale's files only, so the same word left untranslated in another locale is still refused. */
 export const ACCOUNT_WEB_LOCALE_UNTRANSLATED_PATTERNS: Record<string, string[]> = {
   it: ['^(Job|Account|Home)$'], // the loanwords Italian uses for the job column (its jobs subtitle says job too) and the account and home nav items
+  de: ['^Terminal$'], // the same word in German (the console terminal pill)
+  es: ['^Terminal$'], // the same word in Spanish (the console terminal pill)
+  et: ['^Terminal$'], // the same word in Estonian (the console terminal pill)
+  fr: ['^Terminal$'], // the same word in French (the console terminal pill)
+  pt: ['^Terminal$'], // the same word in Portuguese (the console terminal pill)
+  tr: ['^Terminal$'], // the same word in Turkish (the console terminal pill)
+};
+
+/** Same-as-English values one locale of the account server's email catalog shares with English (the account server's counterpart of ACCOUNT_WEB_LOCALE_UNTRANSLATED_PATTERNS). */
+const ACCOUNT_LOCALE_UNTRANSLATED_PATTERNS: Record<string, string[]> = {
+  it: ['^Account$'], // the loanword Italian uses for an account (security.newDeviceLogin.labels.account)
 };
 
 const ACCOUNT_EXTRA_UNTRANSLATED_PATTERNS = [
@@ -780,6 +792,7 @@ const ACCOUNT_WEB_JSON = i18nJsonInstances({
 const ACCOUNT_JSON = i18nJsonInstances({
   localesDir: 'private/account/src/i18n/locales',
   extraUntranslatedPatterns: ACCOUNT_EXTRA_UNTRANSLATED_PATTERNS,
+  localeUntranslatedPatterns: ACCOUNT_LOCALE_UNTRANSLATED_PATTERNS,
 });
 
 /** packages.js:186-233's www translation and tutorial-transcript SEO checks. */

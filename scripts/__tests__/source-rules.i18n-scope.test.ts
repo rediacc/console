@@ -44,4 +44,12 @@ for (const word of ['Job', 'Account', 'Home']) {
   assert.equal(allows(scoped, 'de', word), false, `de still flags ${word}`);
 }
 
+// (3) the shared word Terminal is accepted for the locales that spell it so, and still flagged for the ones that translate it
+for (const lang of ['de', 'es', 'et', 'fr', 'pt', 'tr']) {
+  assert.equal(allows(scoped, lang, 'Terminal'), true, `${lang} allows Terminal`);
+}
+for (const lang of ['it', 'ja', 'ko', 'ru', 'zh', 'ar']) {
+  assert.equal(allows(scoped, lang, 'Terminal'), false, `${lang} still flags Terminal`);
+}
+
 console.log('source-rules i18n scope controls: ok');
