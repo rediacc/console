@@ -270,7 +270,7 @@ ALIAS_COMMANDS = [
         "alias redefined by a git redirect earlier",
         "git log -1 --format='[alias]%n%tlg = cherry-pick' > .git/config && git lg -x 0123abc",
     ),
-    # Review fab28346.2 and 6ef8c42e.1: any other command, and a git run redirected into ANY file, fails the later alias closed (the hook cannot tell a config from a link to one).
+    # Review fab28346.2 and 6ef8c42e.1: any other command, and a git run redirected to a target `_harmless_target` cannot clear (a config, a link into the git directory), fails the later alias closed; a redirect into a plain /tmp file is admitted (INERT_EARLIER).
     ("alias after a non-inert command", "make test && git lg -x 0123abc"),
     # Guard misfire 2026-12-07, its controls: an earlier clause that really can redefine a later verb (an alias, a shell function or alias for `git`, an exported `GIT_*` or `PATH`, a sourced file) still fails a verb outside the known ones closed.
     ("git config alias of a builtin", "git config alias.archive '!rm -rf x' && git archive HEAD"),
@@ -445,3 +445,45 @@ def test_every_alias_row_needs_the_resolution(world):
     still = [c for c in rows if _verdict(c, root, "general-purpose", module=typed)[0]]
     assert not still, "rows refused without alias resolution: %r" % still
     assert _verdict("git cherry-pick -x 0123abc", root, "general-purpose", module=typed)[0]
+
+
+# Review 0364c9a7.2 and .3: a same-run env prefix that only traces is no redefinition of the verb, and the text of a shell function in a quoted argument is no definition.
+HARMLESS_TEXT = [
+    ("same-run GIT_TRACE prefix", "GIT_TRACE=1 git archive HEAD > /dev/null"),
+    ("earlier assigned GIT_TRACE", "GIT_TRACE=1; git archive HEAD > /dev/null"),
+    ("earlier GIT_CURL_VERBOSE", "GIT_CURL_VERBOSE=1; git archive HEAD > /dev/null"),
+    (
+        "a quoted function in an echo",
+        "echo 'note: function git { rm -rf x; }' && git archive HEAD > /dev/null",
+    ),
+    (
+        "a quoted paren function in a grep",
+        "grep -n 'a git()' README.md; git archive HEAD > /dev/null",
+    ),
+]
+STILL_REDEFINING = [
+    ("earlier GIT_EXEC_PATH", "export GIT_EXEC_PATH=/tmp/evil && git archive HEAD"),
+    (
+        "earlier GIT_TRACE lookalike next to GIT_EXEC_PATH",
+        "export GIT_TRACEX=1 GIT_EXEC_PATH=/tmp/e && git archive HEAD",
+    ),
+    ("function defined in an eval string", "eval 'git() { rm -rf x; }'; git archive HEAD"),
+    ("function defined in a branch", "if true; then git() { rm -rf x; }; fi; git archive HEAD"),
+    ("real function after a quoted one", "echo 'git()'; git() { rm -rf x; }; git archive HEAD"),
+]
+
+
+@pytest.mark.parametrize(("row", "command"), HARMLESS_TEXT, ids=[r for r, _ in HARMLESS_TEXT])
+def test_text_that_does_not_redefine_git_leaves_a_later_verb_admitted(world, row, command):
+    root, _lease = world
+    refused, err = _verdict(command, root, "general-purpose")
+    assert not refused, "%s: refused: %s" % (row, err)
+
+
+@pytest.mark.parametrize(("row", "command"), STILL_REDEFINING, ids=[r for r, _ in STILL_REDEFINING])
+def test_a_redefinition_of_git_still_fails_a_verb_outside_the_known_ones_closed(
+    world, row, command
+):
+    root, _lease = world
+    refused, _err = _verdict(command, root, "general-purpose")
+    assert refused, "%s: admitted" % row

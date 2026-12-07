@@ -333,6 +333,9 @@ TMP_ROOTS = ("/tmp",)
 DEV_SINKS = ("/dev/null", "/dev/stdout", "/dev/stderr", "/dev/tty")
 # The variables whose assignment earlier in the command changes which `git` runs or which configuration it reads.
 REDEFINING_VARS = frozenset(("PATH", "HOME", "XDG_CONFIG_HOME"))
+HARMLESS_GIT_VARS = frozenset(("GIT_CURL_VERBOSE",))
+# The walk's variable-state key under which a shell function named `git` is recorded.
+FN_GIT_KEY = "\x00fn\x00git"
 # `cp` options that write only the named destination: no link made or kept, no tree walked.
 CP_SAFE_SHORT = frozenset("fvnipuLT")
 CP_SAFE_LONG = frozenset(
@@ -347,7 +350,7 @@ CP_SAFE_LONG = frozenset(
     )
 )
 TEE_SAFE = frozenset(("-a", "-i", "-p", "--append", "--ignore-interrupts"))
-# A shell function named `git`, in either spelling, makes every later `git` word run its body.
+# A shell function named `git`, in either spelling, makes every later `git` word run its body. It is searched over the command with its quoted spans removed, so the text of a definition inside an `echo` or `grep` argument is no definition; an `eval` or `sh -c` string that defines one is read from the walk's own state (`FN_GIT_KEY`).
 GIT_FUNCTION = re.compile(r"(?:^|[\s;&|({])(?:function\s+git(?=[\s({])|git\s*\(\s*\))")
 
 
@@ -422,9 +425,13 @@ def _tee_writes(argv):
 
 
 def _redefining_var(run):
-    """`NAME=...` for a variable assigned earlier in the command that changes which `git` runs or which configuration it reads, "" for none."""
+    """`NAME=...` for a variable assigned EARLIER in the command (the walk's state before this run, so this run's own `NAME=... git ...` prefix is not read) that changes which `git` runs or which configuration it reads, "" for none. `GIT_TRACE*` and `GIT_CURL_VERBOSE` only print and redefine nothing."""
     for name in getattr(run, "vars", None) or {}:
-        if name in REDEFINING_VARS or name.startswith("GIT_"):
+        if name in REDEFINING_VARS or (
+            name.startswith("GIT_")
+            and name not in HARMLESS_GIT_VARS
+            and not name.startswith("GIT_TRACE")
+        ):
             return "%s=..." % name
     return ""
 
@@ -502,8 +509,12 @@ def writer_runs(cmd, base, created=frozenset()):
     from rediacc_hooks import shellscan
 
     found = []
-    defining = "function git" if GIT_FUNCTION.search(cmd) else ""
+    defining = (
+        "function git" if GIT_FUNCTION.search(shellscan._strip_quoted_left_to_right(cmd)) else ""
+    )
     for run in commit_policy.runs(cmd):
+        if not defining and FN_GIT_KEY in (getattr(run, "vars", None) or {}):
+            defining = "function git"
         if commit_policy._base(run.name) != "git":
             label = _file_writer(run, base)
             if label and not defining:
