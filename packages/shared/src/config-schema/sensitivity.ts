@@ -101,6 +101,7 @@ const RAW_REGISTRY: Record<PointerTemplate, SensitivityMeta> = {
   '/ai/providers/*/model': { kind: 'public' },
   '/ai/providers/*/judgeModel': { kind: 'public' },
   '/ai/providers/*/maxOutputTokens': { kind: 'public' },
+  '/ai/providers/*/contextTokens': { kind: 'public' },
   '/ai/providers/*/effort': { kind: 'public' },
   '/ai/providers/*/capabilities/tools': { kind: 'public' },
   '/ai/providers/*/capabilities/streaming': { kind: 'public' },
