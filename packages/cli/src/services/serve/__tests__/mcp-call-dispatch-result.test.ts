@@ -96,12 +96,20 @@ function fakeIndex() {
   return { index, handle };
 }
 
-const executor: Executor = {
-  execute: (): Promise<ExecuteResult> =>
-    Promise.resolve({ success: true, exitCode: 0, durationMs: 1, stdout: STDOUT }),
-};
+function executorOf(stdout: string): Executor {
+  return {
+    execute: (): Promise<ExecuteResult> =>
+      Promise.resolve({ success: true, exitCode: 0, durationMs: 1, stdout }),
+  };
+}
 
-async function runTool(results: boolean) {
+const SECRET = 'hunter2-very-secret-value';
+
+async function runTool(
+  results: boolean,
+  options: { stdout?: string; redactor?: ReturnType<typeof createRedactor> } = {}
+) {
+  const executor = executorOf(options.stdout ?? STDOUT);
   const { index, handle } = fakeIndex();
   const spec = listProxyTools().find((e) => e.name === 'repo_status');
   if (!spec) throw new Error('repo_status is not served');
@@ -129,7 +137,7 @@ async function runTool(results: boolean) {
       principal: { ...principal, teamId: null, orgRole: 'owner' },
       config,
       gate: TEST_GATE,
-      redactor: createRedactor(),
+      redactor: options.redactor ?? createRedactor(),
       run,
       ...(results ? { results: resultScopeOf(store, 'scope') } : {}),
     } as never,
@@ -148,6 +156,21 @@ describe('the run row result of a dispatched tool call', () => {
     expect(entry?.raw).toBe(STORED);
     expect(ended.result).toBe(entry?.raw);
     expect(ended.result).not.toBe(STDOUT);
+  });
+
+  it('is the redacted copy: a known secret in stdout never reaches the row result', async () => {
+    const stdout = `{"state":"up","note":"${SECRET}"}`;
+    const redactor = createRedactor({ secrets: [{ value: SECRET, label: 'test-secret' }] });
+    const { ended, store } = await runTool(true, { stdout, redactor });
+    expect(store.get('scope', 'r1')?.raw).not.toContain(SECRET);
+    expect(ended.result).not.toContain(SECRET);
+    expect(ended.result).toBe(store.get('scope', 'r1')?.raw);
+  });
+
+  it('control: the same stdout with an empty redactor keeps the value, so the test above can fail', async () => {
+    const stdout = `{"state":"up","note":"${SECRET}"}`;
+    const { ended } = await runTool(true, { stdout });
+    expect(ended.result).toContain(SECRET);
   });
 
   it('control: with no store entry the row carries no result of its own, so stdout is the fallback', async () => {

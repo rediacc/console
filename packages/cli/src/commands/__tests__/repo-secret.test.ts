@@ -234,7 +234,7 @@ describe('rdc repo secret get/list', () => {
     });
   });
 
-  describe('human (no agent env): also gets digest-only on get (agents do not)', () => {
+  describe('human (no agent env): get returns mode and digest, never the value', () => {
     beforeEach(() => {
       mockGetRepository.mockResolvedValue(grandRepo);
       mockGetCurrent.mockResolvedValue(readConfig);

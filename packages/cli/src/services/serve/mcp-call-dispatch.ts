@@ -283,7 +283,7 @@ export function dispatcher(call: DispatchCall, request: ReturnType<typeof reques
       },
       () => undefined
     );
-    // The row ends whenever the dispatch does, also after the call answered a job handle; it never fails the call.
+    // The row ends once the dispatch settles and its store entry (if any) exists, also after the call answered a job handle; it never fails the call.
     void dispatched
       .then(
         async (outcome) => {
