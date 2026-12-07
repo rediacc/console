@@ -363,8 +363,9 @@ describe('response frames', () => {
         void drained.then((value) => {
           text_ = value;
         });
-        // The pull that arms the grace timer runs on a later tick than the first advance.
-        for (let i = 0; i < 50 && text_ === undefined; i++) {
+        // The pull that arms the grace timer runs on a later tick than the first advance. The bound is wall time, not a tick count: the sealed frames decrypt on the crypto thread pool, so a loaded machine needs more ticks than an idle one.
+        const deadline = Date.now() + 20_000;
+        while (text_ === undefined && Date.now() < deadline) {
           await vi.advanceTimersByTimeAsync(300);
           await new Promise<void>((resolve) => setImmediate(resolve));
         }
