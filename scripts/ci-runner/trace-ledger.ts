@@ -270,6 +270,17 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     coveragePct: 100,
     seconds: 6.9,
   },
+  'check:ci-ai-command-cards': {
+    tracedAt: '2026-12-07T17:08Z',
+    tree: 'fe78f46ef1f181b8a1773b25937304fbe28c8743',
+    verdict: 'whole-tree',
+    reason:
+      'exited 1 under the trace, so the read set may be partial; fix the gate or its environment and re-trace',
+    reads: 104,
+    listed: 4,
+    coveragePct: 0.6,
+    seconds: 0.6,
+  },
   'check:ci-allowlist-key-matching': {
     tracedAt: '2026-12-06T08:49Z',
     tree: 'becbf7a261c747dc9a0add53fd4571452b038937',
@@ -2768,13 +2779,13 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     seconds: 0.4,
   },
   'check:ci-scenario-replay-coverage': {
-    tracedAt: '2026-12-07T02:12Z',
-    tree: '6b525cd989f237c7f119fb3da007ab214d7fff16',
+    tracedAt: '2026-12-07T17:08Z',
+    tree: 'fe78f46ef1f181b8a1773b25937304fbe28c8743',
     verdict: 'paths',
-    reads: 28,
-    listed: 12,
-    coveragePct: 0.1,
-    seconds: 1.6,
+    reads: 33,
+    listed: 13,
+    coveragePct: 0.2,
+    seconds: 1.3,
   },
   'check:ci-schema-call-sites': {
     tracedAt: '2026-11-24T09:21Z',

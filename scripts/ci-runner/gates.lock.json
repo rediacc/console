@@ -31945,6 +31945,84 @@
     }
   },
   {
+    "id": "check:ci-proxy-runner-props",
+    "run": ".ci/scripts/quality/check_proxy_runner_props.py",
+    "gate": true,
+    "paths": [
+      ".ci/scripts/quality/check_proxy_runner_props.py"
+    ],
+    "lists": [
+      ".ci/scripts/quality",
+      "workers/proxy/src"
+    ],
+    "leaves": [
+      ".ci/scripts/quality/check_proxy_runner_props.py"
+    ],
+    "ci": {
+      "kind": "local-only",
+      "blocker": "BLOCKER: scans files BR3 creates (ai-runner, runner-relay), exits 2 until then; BR4w wires it into CI after BR3."
+    }
+  },
+  {
+    "id": "check:ci-scenario-replay-coverage",
+    "run": "tsx scripts/gates/check-scenario-replay-coverage.ts --selftest && tsx scripts/gates/check-scenario-replay-coverage.ts",
+    "gate": true,
+    "paths": [
+      ".ci/config/scenario-replay-not-shown.json",
+      "package.json",
+      "packages/shared/package.json",
+      "packages/shared/src/advisory/step-digest.ts",
+      "packages/shared/src/ai/form-answer.ts",
+      "packages/shared/src/ai/form-base.ts",
+      "packages/shared/src/ai/form-layout.ts",
+      "packages/shared/src/ai/form.ts",
+      "packages/shared/src/ai/question.ts",
+      "packages/shared/src/ai/reply-steps.ts",
+      "packages/shared/src/ai/seal.ts",
+      "packages/shared/src/ai/suggestion.ts",
+      "packages/shared/src/ai/user-run.ts",
+      "packages/shared/src/cli-contract/mask.ts",
+      "packages/shared/src/config-crypto/aes.ts",
+      "packages/shared/src/config-crypto/canonical.ts",
+      "packages/shared/src/config-crypto/constants.ts",
+      "packages/shared/src/config-crypto/hkdf.ts",
+      "packages/shared/src/encryption/constants.ts",
+      "packages/shared/src/telemetry/utils.ts",
+      "packages/shared/src/utils/omit-key.ts",
+      "packages/www/src/components/scenario-replay/**",
+      "packages/www/src/lib/scenario-transcript.ts",
+      "scripts/gates/check-scenario-replay-coverage.ts",
+      "scripts/lib/console.ts",
+      "scripts/lib/controls.ts",
+      "scripts/lib/entry-point.ts",
+      "scripts/lib/repo-root.ts",
+      "tsconfig.json"
+    ],
+    "lists": [
+      "packages/shared/src",
+      "packages/shared/src/advisory",
+      "packages/shared/src/ai",
+      "packages/shared/src/cli-contract",
+      "packages/shared/src/config-crypto",
+      "packages/shared/src/encryption",
+      "packages/shared/src/telemetry",
+      "packages/shared/src/utils",
+      "scripts",
+      "scripts/gates",
+      "scripts/lib"
+    ],
+    "pathsOrigin": "traced",
+    "leaves": [
+      "scripts/gates/check-scenario-replay-coverage.ts"
+    ],
+    "ci": {
+      "kind": "step",
+      "workflow": ".github/workflows/ci-quality.yml",
+      "job": "quality-packages",
+      "step": "Scenario replay covers every chat message field"
+    }
+  },
+  {
     "id": "check:ci-ai-command-cards",
     "run": "tsx scripts/gates/check-ai-command-cards.ts --selftest && tsx scripts/gates/check-ai-command-cards.ts",
     "gate": true,
@@ -31987,18 +32065,6 @@
     }
   },
   {
-    "id": "check:ci-proxy-runner-props",
-    "run": ".ci/scripts/quality/check_proxy_runner_props.py",
-    "gate": true,
-    "leaves": [
-      ".ci/scripts/quality/check_proxy_runner_props.py"
-    ],
-    "ci": {
-      "kind": "local-only",
-      "blocker": "BLOCKER: scans files BR3 creates (ai-runner, runner-relay), exits 2 until then; BR4w wires it into CI after BR3."
-    }
-  },
-  {
     "id": "check:ci-removed-env-vars",
     "run": ".ci/scripts/quality/check_removed_env_vars.py",
     "gate": true,
@@ -32010,20 +32076,6 @@
       "workflow": ".github/workflows/ci-quality.yml",
       "job": "quality-code",
       "step": "Removed env vars stay removed"
-    }
-  },
-  {
-    "id": "check:ci-scenario-replay-coverage",
-    "run": "tsx scripts/gates/check-scenario-replay-coverage.ts --selftest && tsx scripts/gates/check-scenario-replay-coverage.ts",
-    "gate": true,
-    "leaves": [
-      "scripts/gates/check-scenario-replay-coverage.ts"
-    ],
-    "ci": {
-      "kind": "step",
-      "workflow": ".github/workflows/ci-quality.yml",
-      "job": "quality-packages",
-      "step": "Scenario replay covers every chat message field"
     }
   }
 ]
