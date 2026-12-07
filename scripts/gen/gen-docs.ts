@@ -1453,9 +1453,10 @@ function selftest(): number {
   ck(`could-affect: the www source tree is seen at all (${www.length} path(s))`, www.length > 100);
   // A www page MAY carry a region (the MCP tool tables of ai-agents-mcp.md do), and a writer owning that page is rightly told so. What must stay true is that NO PROVIDER READS the www tree: every www hit is a marker-bearing target, never an input or the machinery.
   const wwwHits = couldAffect(ROOT, www);
-  // BLOCKER: a www build plugin walks up to the monorepo root by reading each ancestor's `package.json` (commit 6d05d76939), so json-inventory's namer corpus legitimately counts it as a code file that writes `package.json` down. That is a true over-approximation (a wiring namer outranks a code one, so no row can move), not a provider reading the www tree. Named by path and provider so it stays visible: every OTHER non-target www hit still fails the control below, and the plant after it proves an unlisted one is refused.
+  // BLOCKER: a www build plugin (commit 6d05d76939) and the scenario-replay renderer (commit dcf65480a7) walk up to the monorepo root by reading each ancestor's `package.json`, so json-inventory's namer corpus legitimately counts each as a code file that writes `package.json` down. That is a true over-approximation (a wiring namer outranks a code one, so no row can move), not a provider reading the www tree. Named by path and provider so it stays visible: every OTHER non-target www hit still fails the control below, and the plant after it proves an unlisted one is refused.
   const WWW_KNOWN_NAMERS: ReadonlyMap<string, string> = new Map([
     ['packages/www/src/plugins/translation-keys.mjs', 'json-inventory'],
+    ['packages/www/src/components/scenario-replay/render.ts', 'json-inventory'],
   ]);
   const isKnownNamer = (h: { path: string; why: string; providers: string[] }): boolean =>
     h.why === 'input' &&
