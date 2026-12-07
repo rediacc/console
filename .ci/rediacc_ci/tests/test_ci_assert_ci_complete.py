@@ -37,12 +37,21 @@ def twin_view(env: dict[str, str]) -> dict[str, str]:
 def without_plan_groups_line(stderr: str, env_extra: dict[str, str]) -> str:
     """Drop the port's own PLAN_GROUPS finding so the rest compares byte for byte.
 
-    The drop is asserted, not assumed: when the env leaves PLAN_GROUPS unset the port MUST have printed one line for it (otherwise an unset result would read as green), and when it is set to an acceptable value it must have printed none.
+    The drop is asserted, not assumed: when the env leaves PLAN_GROUPS unset the port MUST have printed one line for it (otherwise an unset result would read as green), when it is set to an acceptable value it must have printed none, and when it is set to a red value it must have printed exactly one line naming that value. Acceptable is 'success' on a pull_request (the job is hard there) and 'success' or 'skipped' elsewhere.
     """
     lines = stderr.splitlines(keepends=True)
     hits = [ln for ln in lines if "PLAN_GROUPS:" in ln]
-    if env_extra.get("RESULT_PLAN_GROUPS"):
+    value = env_extra.get("RESULT_PLAN_GROUPS")
+    accepted = (
+        ("success",)
+        if env_extra.get("GITHUB_EVENT_NAME") == "pull_request"
+        else ("success", "skipped")
+    )
+    if value in accepted:
         assert not hits, "an acceptable PLAN_GROUPS must print nothing: %r" % (hits,)
+    elif value:
+        assert len(hits) == 1, "a red PLAN_GROUPS must be one finding: %r" % (hits,)
+        assert value in hits[0], "the finding must name the red value %r: %r" % (value, hits[0])
     else:
         assert len(hits) == 1, "an unset PLAN_GROUPS must be a finding: %r" % (hits,)
         assert "<unset>" in hits[0]
