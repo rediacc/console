@@ -2,8 +2,8 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 3625,
-    "sourceCommit": "ab88c1fa5c909a16171ddd946463178f25b74cca"
+    "keyCount": 3632,
+    "sourceCommit": "021cc04d24c2a6609d5bbb6a5af18eb984e567b9"
   },
   "hashes": {
     "advisory.checkHeader": "9be1bab2",
@@ -3288,6 +3288,13 @@
     "errors.repoResizeMountedNext": "3ef1f918",
     "errors.repositoryAlreadyMounted": "aad3cbfb",
     "errors.repositoryNotFound": "920337ed",
+    "errors.rules.atLeastOne": "fe02a2c8",
+    "errors.rules.atMostOne": "ae4dc612",
+    "errors.rules.exactlyOne": "058a732e",
+    "errors.rules.excludes": "01347afa",
+    "errors.rules.place": "a18f8653",
+    "errors.rules.required": "07803610",
+    "errors.rules.requires": "e9c0168a",
     "errors.sealKeyLost": "77873986",
     "errors.session.orgMismatch": "9148753d",
     "errors.session.orgMismatchNoId": "a7083b86",
