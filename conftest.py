@@ -38,6 +38,12 @@ def _real_tree_twins() -> set[str]:
     return _CACHE["real_tree_twins"]
 
 
+def pytest_addoption(parser: pytest.Parser, pluginmanager: pytest.PytestPluginManager) -> None:
+    """Keep `-p no:cacheprovider` runnable. pyproject sets `cache_dir`, an ini key only the cacheprovider plugin registers, and `--strict-config` turns a key nobody registered into "ERROR: Unknown config option: cache_dir" followed by "no tests ran" (finding a2388ac0, measured 2026-12-07). With the plugin off the key is registered here as an inert one, so the run executes its tests."""
+    if not pluginmanager.has_plugin("cacheprovider"):
+        parser.addini("cache_dir", "inert: the cacheprovider plugin is disabled", default="")
+
+
 def pytest_report_header() -> list[str]:
     """PRINT THE SHAPE, so a collapse in the join is visible rather than silent.
 
