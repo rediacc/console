@@ -49,222 +49,220 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - epic 29d3123a, plan agent/plans/PLAN-tooling-speed.md, outside the set, 1271 commit(s) on the branch, 0 open item(s): Tooling speed: Stop hook, profiler, lifecycle, watchdog, wrangler lane
   - epic dfaac428, plan agent/plans/PLAN-tooling-code-reduction.md, outside the set, 5 commit(s) on the branch, 0 open item(s): Tooling code reduction: scaffolding, gate generator, env registry, gate tables, hook tables, fire ledger
   - epic dcc5af7a, plan agent/plans/PLAN-console-contract-semantics.md, outside the set, 29 commit(s) on the branch, 0 open item(s): Console rework program: plans and decisions (agent/programs/console-rework)
-  - epic a43284ad, no plan, 225 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
+  - epic a43284ad, no plan, 231 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
   - epic 7d163780, no plan, 6 commit(s) on the branch, 0 open item(s): fork-upgrades program: plans and program folder for fork-based upgrades and fixes (detection, rehearsal, apply, approvals, secrets, security now)
-- Writers: 7 live (session d778be9d): worker:a17726f7356e3c3a8, worker:aa249e5700c3e078e, worker:ad0dec6f8731cde1b, worker:a0d0566fdae87cf85, worker:af998a49f2f14f0be, worker:a9d88fdc385eb5d51, worker:a941ec47942abade5.
-- Leased items: 119: #0477fa03 (worker:land:d778be9d-885, d778be9d), #04c2746f (worker:land:d778be9d-706, d778be9d), #056c9c57 (worker:aa249e5700c3e078e, d778be9d), #07333c12 (worker:land:d778be9d-885, d778be9d), #0860503f (worker:bdxqjwc2a, d778be9d), #0862b613 (worker:land:d778be9d-909, d778be9d), #0ad44fb3 (worker:land:d778be9d-761, d778be9d), #0b89db10 (worker:aa249e5700c3e078e, d778be9d), #0c846d0c (worker:aa249e5700c3e078e, d778be9d), #0dbf31a4 (worker:land:d778be9d-881, d778be9d), #12a74e2b (worker:land:d778be9d-848, d778be9d), #13246729 (worker:land:d778be9d-528, d778be9d), and 107 more.
+- Writers: 4 live (session d778be9d): worker:a26b364a65a83b93b, worker:a98296fa554e6557f, worker:a495d65f1f890dcc9, worker:a91231f3e1f94feb9.
+- Leased items: 137: #0144c7db (worker:lead, d778be9d), #0477fa03 (worker:land:d778be9d-885, d778be9d), #04c2746f (worker:land:d778be9d-706, d778be9d), #056c9c57 (worker:land:d778be9d-921, d778be9d), #07333c12 (worker:land:d778be9d-885, d778be9d), #0860503f (worker:bdxqjwc2a, d778be9d), #0862b613 (worker:land:d778be9d-909, d778be9d), #0ad44fb3 (worker:land:d778be9d-761, d778be9d), #0b89db10 (worker:land:d778be9d-921, d778be9d), #0c846d0c (worker:land:d778be9d-921, d778be9d), #0dbf31a4 (worker:land:d778be9d-881, d778be9d), #12a74e2b (worker:land:d778be9d-848, d778be9d), and 125 more.
 - Next plan: agent/plans/PLAN-backup-program.md, Promoted entry 2; starts on the next branch after PR #607 merges.
 <!-- queue:inflight:end -->
 
 ## Promoted
 
 <!-- queue:progress:begin -->
-Promoted: 2 of 197 plans done, 2322 of 3298 boxes done (70%).
-Open boxes wait on: code 442, live run 433, done but not ticked 3, time 19, operator 32, GitHub 40, unsure 7.
-Partly done: 5 open boxes with landed parts (5 parts landed), 0 of them waiting only on a live run (0 parts owed).
-Pace to the newest tick (2026-12-07T17:12Z), from the box ledger history: last 24 hours: no box ledger history that old; last 7 days: no box ledger history that old.
+Promoted, from the plan files:
+- Plans done: 2 of 197.
+- Boxes done: 2322 of 3298 (70%).
+- Boxes open: 976.
 
-Columns: Code = code owed, Live = live run owed, Unticked = done but not ticked, Time = waits on a time window, Op = operator, GH = GitHub, Unsure = no rule decides it, Part = open boxes with landed parts / of those, waiting only on a live run.
-
-| # | Plan | Boxes done | State | Code | Live | Unticked | Time | Op | GH | Unsure | Part |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | PLAN-ciquick-cpu.md | 31/38 | 7 open | 2 | 5 | - | - | - | - | - | - |
-| 2 | PLAN-backup-program.md | 190/192 | 2 open | 1 | - | - | - | - | 1 | - | - |
-| 3 | PLAN-sandbox-tenant-separation.md | 7/8 | 1 open | - | - | - | - | 1 | - | - | - |
-| 4 | PLAN-gpu-device-grants.md | 13/14 | 1 open | - | 1 | - | - | - | - | - | - |
-| 5 | PLAN-proxy-cd-six-targets.md | 30/31 | 1 open | - | - | - | - | - | 1 | - | - |
-| 6 | PLAN-tested-on-bench.md | 16/20 | 4 open | 2 | 2 | - | - | - | - | - | - |
-| 7 | PLAN-backup-restore-path.md | 9/10 | 1 open | - | 1 | - | - | - | - | - | - |
-| 8 | PLAN-production-key-only.md | 15/17 | 2 open | 1 | 1 | - | - | - | - | - | - |
-| 9 | PLAN-detached-jobs.md | 33/41 | 8 open | - | 8 | - | - | - | - | - | - |
-| 10 | PLAN-backup-local-image.md | 12/14 | 2 open | - | 2 | - | - | - | - | - | - |
-| 11 | PLAN-jobs-backup-real-machine-tests.md | 10/11 | 1 open | - | - | - | - | - | - | 1 | - |
-| 12 | PLAN-free-license.md | 12/13 | 1 open | - | 1 | - | - | - | - | - | - |
-| 13 | PLAN-backup-integrity.md | 53/56 | 3 open | - | 3 | - | - | - | - | - | - |
-| 14 | PLAN-backup-critical-tier.md | 49/51 | 2 open | - | 2 | - | - | - | - | - | - |
-| 15 | PLAN-rediaccfile-unprivileged.md | 18/23 | 5 open | - | 4 | - | - | 1 | - | - | - |
-| 16 | PLAN-worktree-lease.md | 15/16 | 1 open | 1 | - | - | - | - | - | - | - |
-| 17 | PLAN-tick-tracking.md | 13/15 | 2 open | 2 | - | - | - | - | - | - | - |
-| 18 | PLAN-renet-down-before-kill.md | 13/15 | 2 open | - | 2 | - | - | - | - | - | - |
-| 19 | PLAN-repo-resource-limits.md | 10/13 | 3 open | - | 3 | - | - | - | - | - | - |
-| 20 | PLAN-health-checks-local.md | 67/81 | 14 open | 2 | 10 | - | - | - | 2 | - | 1/0 |
-| 21 | PLAN-backup-multi-target.md | 18/21 | 3 open | - | 2 | - | - | - | - | 1 | - |
-| 22 | PLAN-scope-bws-signing-key-to-consuming-step.md | 9/10 | 1 open | - | - | - | - | - | 1 | - | - |
-| 23 | PLAN-renet-docker-running-semantics.md | 14/15 | 1 open | - | 1 | - | - | - | - | - | - |
-| 24 | PLAN-product-domain-rename.md | 26/28 | 2 open | 1 | - | - | - | - | 1 | - | - |
-| 25 | PLAN-website-routing-and-mail.md | 15/20 | 5 open | 1 | 1 | - | - | 2 | 1 | - | - |
-| 26 | PLAN-enterprise-isolation.md | 28/34 | 6 open | - | 3 | - | - | - | 2 | 1 | - |
-| 27 | PLAN-ciquick-green-then-batch.md | 7/7 | done | - | - | - | - | - | - | - | - |
-| 28 | PLAN-vmcheck-incremental.md | 2/3 | 1 open | - | 1 | - | - | - | - | - | - |
-| 29 | PLAN-ci-vm-image-followups.md | 0/2 | 2 open | - | - | - | - | - | 2 | - | - |
-| 30 | PLAN-d1-scaling.md | 20/31 | 11 open | 5 | 5 | - | 1 | - | - | - | - |
-| 31 | PLAN-experience-feedback.md | 12/16 | 4 open | 4 | - | - | - | - | - | - | - |
-| 32 | PLAN-local-first-delivery.md | 14/15 | 1 open | - | - | - | - | - | - | 1 | - |
-| 33 | PLAN-account-notices.md | 16/17 | 1 open | - | 1 | - | - | - | - | - | - |
-| 34 | PLAN-enterprise-tenants.md | 32/47 | 15 open | 1 | 13 | - | - | - | 1 | - | - |
-| 35 | PLAN-onprem-relicence-inbox.md | 11/13 | 2 open | - | 2 | - | - | - | - | - | - |
-| 36 | PLAN-d1-eu-jurisdiction.md | 5/22 | 17 open | 1 | 16 | - | - | - | - | - | - |
-| 37 | PLAN-hostinger-to-bench.md | 17/22 | 5 open | - | 5 | - | - | - | - | - | - |
-| 38 | PLAN-multi-region-bench.md | 20/23 | 3 open | - | 3 | - | - | - | - | - | - |
-| 39 | PLAN-root-api-token.md | 13/15 | 2 open | 1 | - | - | 1 | - | - | - | - |
-| 40 | PLAN-site-entry-points.md | 8/11 | 3 open | - | 2 | - | 1 | - | - | - | - |
-| 41 | PLAN-root-grants.md | 11/19 | 8 open | 1 | 5 | - | - | 2 | - | - | - |
-| 42 | PLAN-push-decoupling.md | 20/23 | 3 open | - | 3 | - | - | - | - | - | - |
-| 43 | PLAN-stop-hook-store-status.md | 6/9 | 3 open | 2 | - | - | 1 | - | - | - | - |
-| 44 | PLAN-rdc-feedback.md | 18/21 | 3 open | - | 3 | - | - | - | - | - | - |
-| 45 | PLAN-account-sidebar-redesign.md | 12/15 | 3 open | - | 3 | - | - | - | - | - | - |
-| 46 | PLAN-email-sender-separation.md | 12/18 | 6 open | - | 6 | - | - | - | - | - | - |
-| 47 | PLAN-pr-loop-single-source.md | 7/9 | 2 open | 2 | - | - | - | - | - | - | - |
-| 48 | PLAN-two-track-merge-dev.md | 41/44 | 3 open | 3 | - | - | - | - | - | - | - |
-| 49 | PLAN-simple-two-tree-loop.md | 10/12 | 2 open | 2 | - | - | - | - | - | - | - |
-| 50 | PLAN-preview-signer.md | 28/37 | 9 open | 1 | 3 | - | - | - | 5 | - | - |
-| 51 | PLAN-weekly-lessons.md | 7/8 | 1 open | 1 | - | - | - | - | - | - | - |
-| 52 | PLAN-tooling-speed.md | 7/8 | 1 open | - | - | - | - | - | - | 1 | - |
-| 53 | PLAN-tooling-code-reduction.md | 9/11 | 2 open | 1 | 1 | - | - | - | - | - | - |
-| 54 | PLAN-silent-failure-sweep.md | 9/10 | 1 open | 1 | - | - | - | - | - | - | - |
-| 55 | PLAN-console-contract-semantics.md | 12/15 | 3 open | 2 | 1 | - | - | - | - | - | - |
-| 56 | PLAN-console-confirm-stepup.md | 10/11 | 1 open | - | 1 | - | - | - | - | - | - |
-| 57 | PLAN-console-audit-r2.md | 11/13 | 2 open | - | 2 | - | - | - | - | - | - |
-| 58 | PLAN-console-run-index.md | 14/15 | 1 open | - | 1 | - | - | - | - | - | - |
-| 59 | PLAN-console-command-line.md | 14/16 | 2 open | - | 2 | - | - | - | - | - | - |
-| 60 | PLAN-console-ia.md | 8/10 | 2 open | 1 | 1 | - | - | - | - | - | - |
-| 61 | PLAN-console-animations.md | 7/9 | 2 open | - | 2 | - | - | - | - | - | - |
-| 62 | PLAN-rmcp-policy-record.md | 17/26 | 9 open | - | 6 | - | - | 3 | - | - | - |
-| 63 | PLAN-rmcp-decide.md | 8/9 | 1 open | - | 1 | - | - | - | - | - | - |
-| 64 | PLAN-rmcp-writeback.md | 14/17 | 3 open | - | 3 | - | - | - | - | - | - |
-| 65 | PLAN-rmcp-executor-hardening.md | 19/21 | 2 open | - | 2 | - | - | - | - | - | - |
-| 66 | PLAN-rmcp-agent-grants.md | 15/19 | 4 open | - | 4 | - | - | - | - | - | - |
-| 67 | PLAN-console-ai-providers.md | 14/15 | 1 open | - | 1 | - | - | - | - | - | - |
-| 68 | PLAN-console-ai-assistant.md | 16/17 | 1 open | - | 1 | - | - | - | - | - | - |
-| 69 | PLAN-console-ai-credits.md | 11/15 | 4 open | 1 | 3 | - | - | - | - | - | - |
-| 70 | PLAN-console-ai-feedback.md | 8/9 | 1 open | - | 1 | - | - | - | - | - | - |
-| 71 | PLAN-console-ai-in-pages.md | 9/10 | 1 open | - | 1 | - | - | - | - | - | - |
-| 72 | PLAN-rmcp-config-edit-removal.md | 8/9 | 1 open | - | 1 | - | - | - | - | - | - |
-| 73 | PLAN-rmcp-local-mcp.md | 11/13 | 2 open | - | 2 | - | - | - | - | - | - |
-| 74 | PLAN-rmcp-orphan-recovery.md | 5/8 | 3 open | - | 3 | - | - | - | - | - | - |
-| 75 | PLAN-rmcp-remote-worker.md | 18/27 | 9 open | - | 9 | - | - | - | - | - | - |
-| 76 | PLAN-rmcp-docs.md | 15/20 | 5 open | 3 | 2 | - | - | - | - | - | - |
-| 77 | PLAN-stripe-disable.md | 6/8 | 2 open | 1 | 1 | - | - | - | - | - | - |
-| 78 | PLAN-forensics-capture.md | 11/13 | 2 open | 1 | 1 | - | - | - | - | - | - |
-| 79 | PLAN-forensics-shipping.md | 14/16 | 2 open | 1 | 1 | - | - | - | - | - | - |
-| 80 | PLAN-forensics-detection.md | 12/15 | 3 open | 2 | 1 | - | - | - | - | - | - |
-| 81 | PLAN-forensics-investigation.md | 15/17 | 2 open | 1 | 1 | - | - | - | - | - | - |
-| 82 | PLAN-forensics-alerts-notices.md | 13/15 | 2 open | 1 | 1 | - | - | - | - | - | - |
-| 83 | PLAN-forensics-reports.md | 12/14 | 2 open | - | 2 | - | - | - | - | - | - |
-| 84 | PLAN-forensics-docs-legal.md | 12/13 | 1 open | - | 1 | - | - | - | - | - | - |
-| 85 | PLAN-unlimited-writers.md | 4/5 | 1 open | 1 | - | - | - | - | - | - | - |
-| 86 | PLAN-drain-throughput.md | 8/15 | 7 open | 1 | - | 1 | 2 | 3 | - | - | - |
-| 87 | PLAN-native-host-rdc-feedback.md | 8/9 | 1 open | 1 | - | - | - | - | - | - | - |
-| 88 | PLAN-host-temp-disposal.md | 16/19 | 3 open | 1 | 1 | - | 1 | - | - | - | - |
-| 89 | PLAN-cf-token-hardening.md | 3/8 | 5 open | - | 2 | - | - | 2 | - | 1 | - |
-| 90 | PLAN-nightly-green.md | 12/15 | 3 open | - | 2 | - | - | - | 1 | - | - |
-| 91 | PLAN-backup-schedule-origin-guard.md | 3/4 | 1 open | - | 1 | - | - | - | - | - | - |
-| 92 | PLAN-release-credits-compliance.md | 8/10 | 2 open | - | 2 | - | - | - | - | - | - |
-| 93 | PLAN-reggate-debt-collection.md | 9/11 | 2 open | 2 | - | - | - | - | - | - | - |
-| 94 | PLAN-retire-nightlies-and-mentions.md | 10/16 | 6 open | 2 | 2 | - | - | - | 2 | - | - |
-| 95 | PLAN-renet-i18n-baseline-drain.md | 16/16 | done | - | - | - | - | - | - | - | - |
-| 96 | PLAN-datastore-migrate-correctness.md | 11/13 | 2 open | - | 2 | - | - | - | - | - | - |
-| 97 | PLAN-backup-toc-exact-opt-in.md | 3/10 | 7 open | 6 | 1 | - | - | - | - | - | - |
-| 98 | PLAN-vscode-browser-exposure.md | 6/10 | 4 open | 2 | 2 | - | - | - | - | - | - |
-| 99 | PLAN-release-notes.md | 9/13 | 4 open | 2 | 1 | - | - | - | 1 | - | - |
-| 100 | PLAN-pr-path-ephemeral-credentials.md | 7/13 | 6 open | 1 | 1 | - | - | 3 | 1 | - | - |
-| 101 | PLAN-plan-verbs.md | 2/3 | 1 open | - | - | - | - | - | - | 1 | - |
-| 102 | PLAN-windows-lane.md | 16/32 | 16 open | 4 | 10 | - | - | - | 2 | - | - |
-| 103 | PLAN-config-sealed-local.md | 9/10 | 1 open | - | 1 | - | - | - | - | - | - |
-| 104 | PLAN-proxied-licence-tunnel-auth-fix.md | 5/6 | 1 open | - | 1 | - | - | - | - | - | - |
-| 105 | PLAN-executor-account-routes.md | 5/8 | 3 open | 1 | 2 | - | - | - | - | - | - |
-| 106 | PLAN-pricing-plan-model.md | 3/4 | 1 open | - | 1 | - | - | - | - | - | - |
-| 107 | PLAN-pricing-partner-directory.md | 3/5 | 2 open | - | 2 | - | - | - | - | - | - |
-| 108 | PLAN-pricing-seat-repo-caps.md | 3/5 | 2 open | - | 2 | - | - | - | - | - | - |
-| 109 | PLAN-pricing-cpu-ceiling.md | 4/7 | 3 open | - | 3 | - | - | - | - | - | - |
-| 110 | PLAN-pricing-free-professional.md | 3/5 | 2 open | - | 2 | - | - | - | - | - | - |
-| 111 | PLAN-pricing-billing-upgrade.md | 6/8 | 2 open | - | 2 | - | - | - | - | - | - |
-| 112 | PLAN-pricing-coupons.md | 3/5 | 2 open | - | 2 | - | - | - | - | - | - |
-| 113 | PLAN-pricing-public-calculator.md | 5/7 | 2 open | - | 2 | - | - | - | - | - | - |
-| 114 | PLAN-account-api-health.md | 8/12 | 4 open | 1 | 3 | - | - | - | - | - | - |
-| 115 | PLAN-cloud-inventory.md | 18/30 | 12 open | 9 | 3 | - | - | - | - | - | - |
-| 116 | PLAN-preprod-simulation.md | 8/11 | 3 open | - | 2 | - | - | - | 1 | - | - |
-| 117 | PLAN-ciquick-gate-contract.md | 17/18 | 1 open | 1 | - | - | - | - | - | - | - |
-| 118 | PLAN-netaudit-cost.md | 7/11 | 4 open | 1 | 2 | - | - | - | 1 | - | - |
-| 119 | PLAN-ui-defect-classes.md | 15/17 | 2 open | - | 2 | - | - | - | - | - | - |
-| 120 | PLAN-cli-vocabulary.md | 16/17 | 1 open | - | 1 | - | - | - | - | - | - |
-| 121 | PLAN-ai-composer.md | 6/7 | 1 open | - | 1 | - | - | - | - | - | - |
-| 122 | PLAN-page-docs.md | 17/19 | 2 open | - | 2 | - | - | - | - | - | - |
-| 123 | PLAN-ai-context-feedback.md | 12/13 | 1 open | - | 1 | - | - | - | - | - | - |
-| 124 | PLAN-console-dock-prompt.md | 11/12 | 1 open | - | 1 | - | - | - | - | - | - |
-| 125 | PLAN-console-form-layout.md | 5/6 | 1 open | - | 1 | - | - | - | - | - | - |
-| 126 | PLAN-console-run-timings.md | 5/6 | 1 open | - | 1 | - | - | - | - | - | - |
-| 127 | PLAN-portal-shell.md | 7/8 | 1 open | - | 1 | - | - | - | - | - | - |
-| 128 | PLAN-chat-sync-share.md | 6/7 | 1 open | - | 1 | - | - | - | - | - | - |
-| 129 | PLAN-canary-on-clusters.md | 6/10 | 4 open | - | 3 | - | - | 1 | - | - | - |
-| 130 | PLAN-ai-security-fixes-mobile.md | 53/61 | 8 open | 2 | 4 | - | - | - | 2 | - | - |
-| 131 | PLAN-config-unlock-security.md | 60/70 | 10 open | - | 10 | - | - | - | - | - | - |
-| 132 | PLAN-agent-tree-lifecycle.md | 6/7 | 1 open | - | - | - | 1 | - | - | - | - |
-| 133 | PLAN-legal-wording-consistency.md | 8/10 | 2 open | 1 | 1 | - | - | - | - | - | - |
-| 134 | PLAN-config-editor.md | 7/9 | 2 open | - | 2 | - | - | - | - | - | - |
-| 135 | PLAN-tutorial-recorder-licence.md | 13/17 | 4 open | - | 3 | - | - | 1 | - | - | - |
-| 136 | PLAN-fix-upgrade-drills-flat-daemon-bringup.md | 1/2 | 1 open | 1 | - | - | - | - | - | - | - |
-| 137 | PLAN-ghcr-registry-cleanup.md | 2/7 | 5 open | - | 3 | - | - | 1 | 1 | - | - |
-| 138 | PLAN-stop-hook-retro-20261117.md | 8/9 | 1 open | - | - | - | 1 | - | - | - | - |
-| 139 | PLAN-stop-hook-retro-20261122.md | 2/3 | 1 open | - | - | - | 1 | - | - | - | - |
-| 140 | PLAN-stop-hook-retro-20261125.md | 5/6 | 1 open | - | - | - | 1 | - | - | - | - |
-| 141 | PLAN-stop-hook-retro-20261202.md | 8/10 | 2 open | - | - | - | 2 | - | - | - | - |
-| 142 | PLAN-cluster-crosssite-transport.md | 6/7 | 1 open | - | 1 | - | - | - | - | - | - |
-| 143 | PLAN-csi-staging-redesign.md | 8/12 | 4 open | - | 4 | - | - | - | - | - | - |
-| 144 | PLAN-kubelet-cgroup-rediacc-slice.md | 5/8 | 3 open | - | 3 | - | - | - | - | - | - |
-| 145 | PLAN-cluster-live-proofs.md | 7/18 | 11 open | - | 10 | - | - | 1 | - | - | - |
-| 146 | PLAN-multicluster-local-suite.md | 5/6 | 1 open | - | 1 | - | - | - | - | - | - |
-| 147 | PLAN-terms-region-notice.md | 8/10 | 2 open | - | 2 | - | - | - | - | - | - |
-| 148 | PLAN-www-funnel-truthfulness.md | 10/12 | 2 open | - | 1 | - | - | 1 | - | - | - |
-| 149 | PLAN-partner-sales-track.md | 12/13 | 1 open | - | 1 | - | - | - | - | - | - |
-| 150 | PLAN-cncf-conformance.md | 2/5 | 3 open | 1 | 2 | - | - | - | - | - | - |
-| 151 | PLAN-family-loop-migrate.md | 6/10 | 4 open | 1 | 3 | - | - | - | - | - | - |
-| 152 | PLAN-zot-manifest-list-commit.md | 5/9 | 4 open | 1 | 3 | - | - | - | - | - | - |
-| 153 | PLAN-first-release-checks.md | 1/30 | 29 open | 1 | 11 | - | 6 | - | 11 | - | - |
-| 154 | PLAN-funnel-metrics.md | 6/9 | 3 open | 1 | 2 | - | - | - | - | - | - |
-| 155 | PLAN-ai-ask-form.md | 8/9 | 1 open | - | 1 | - | - | - | - | - | - |
-| 156 | PLAN-config-modes.md | 25/34 | 9 open | 4 | 5 | - | - | - | - | - | - |
-| 157 | PLAN-org-security-levels.md | 32/51 | 19 open | 8 | 11 | - | - | - | - | - | - |
-| 158 | PLAN-config-change-awareness.md | 15/20 | 5 open | 1 | 4 | - | - | - | - | - | - |
-| 159 | PLAN-identity-sso.md | 31/50 | 19 open | 13 | 6 | - | - | - | - | - | - |
-| 160 | PLAN-ui-findings-docs-proof.md | 34/44 | 10 open | 8 | 2 | - | - | - | - | - | - |
-| 161 | PLAN-landing-all.md | 14/15 | 1 open | 1 | - | - | - | - | - | - | - |
-| 162 | PLAN-proof-tree.md | 11/12 | 1 open | 1 | - | - | - | - | - | - | - |
-| 163 | PLAN-run-animations.md | 19/35 | 16 open | 11 | 5 | - | - | - | - | - | - |
-| 164 | PLAN-email-templates.md | 8/10 | 2 open | 1 | 1 | - | - | - | - | - | - |
-| 165 | PLAN-box-lease-binding.md | 7/11 | 4 open | 4 | - | - | - | - | - | - | - |
-| 166 | PLAN-settings-ui-components.md | 0/6 | 6 open | 6 | - | - | - | - | - | - | - |
-| 167 | PLAN-settings-ui-migration.md | 1/11 | 10 open | 6 | 4 | - | - | - | - | - | - |
-| 168 | PLAN-settings-ui-gates.md | 0/9 | 9 open | 5 | 4 | - | - | - | - | - | - |
-| 169 | PLAN-app-chrome.md | 3/9 | 6 open | 5 | 1 | - | - | - | - | - | - |
-| 170 | PLAN-ui-themes.md | 0/6 | 6 open | 5 | 1 | - | - | - | - | - | - |
-| 171 | PLAN-run-result-store.md | 1/7 | 6 open | 5 | 1 | - | - | - | - | - | - |
-| 172 | PLAN-chat-surface.md | 0/14 | 14 open | 12 | 2 | - | - | - | - | - | - |
-| 173 | PLAN-sma-foundation.md | 0/12 | 12 open | 11 | - | - | - | 1 | - | - | - |
-| 174 | PLAN-sma-security-first.md | 4/10 | 6 open | 6 | - | - | - | - | - | - | 2/0 |
-| 175 | PLAN-sma-guardrails.md | 6/26 | 20 open | 16 | 3 | - | - | 1 | - | - | - |
-| 176 | PLAN-sma-secrets.md | 1/11 | 10 open | 9 | 1 | - | - | - | - | - | - |
-| 177 | PLAN-sma-command-knowledge.md | 3/22 | 19 open | 17 | 2 | - | - | - | - | - | 1/0 |
-| 178 | PLAN-sma-chat-loop.md | 2/20 | 18 open | 17 | 1 | - | - | - | - | - | - |
-| 179 | PLAN-sma-gpu-check.md | 0/13 | 13 open | 12 | - | - | - | 1 | - | - | - |
-| 180 | PLAN-sma-executor-cost.md | 6/24 | 18 open | 17 | 1 | - | - | - | - | - | - |
-| 181 | PLAN-sma-onprem-ai.md | 3/19 | 16 open | 11 | 3 | - | - | 2 | - | - | - |
-| 182 | PLAN-sma-byo-relay.md | 2/23 | 21 open | 18 | 3 | - | - | - | - | - | - |
-| 183 | PLAN-sma-content-translation.md | 3/20 | 17 open | 11 | 4 | 2 | - | - | - | - | 1/0 |
-| 184 | PLAN-fu-security-now.md | 1/16 | 15 open | 10 | 5 | - | - | - | - | - | - |
-| 185 | PLAN-fu-signed-updates.md | 1/7 | 6 open | 3 | 2 | - | - | 1 | - | - | - |
-| 186 | PLAN-fu-legal.md | 0/6 | 6 open | 3 | 1 | - | - | 2 | - | - | - |
-| 187 | PLAN-fu-secrets.md | 0/12 | 12 open | 9 | 3 | - | - | - | - | - | - |
-| 188 | PLAN-fu-foundation.md | 2/24 | 22 open | 18 | 4 | - | - | - | - | - | - |
-| 189 | PLAN-fu-foundation-cluster.md | 0/7 | 7 open | 4 | 3 | - | - | - | - | - | - |
-| 190 | PLAN-fu-detection.md | 1/17 | 16 open | 11 | 4 | - | - | 1 | - | - | - |
-| 191 | PLAN-fu-rehearsal.md | 0/16 | 16 open | 11 | 5 | - | - | - | - | - | - |
-| 192 | PLAN-fu-cluster-rehearsal.md | 0/5 | 5 open | 2 | 3 | - | - | - | - | - | - |
-| 193 | PLAN-fu-approvals.md | 1/11 | 10 open | 6 | 3 | - | - | 1 | - | - | - |
-| 194 | PLAN-fu-apply.md | 0/14 | 14 open | 10 | 4 | - | - | - | - | - | - |
-| 195 | PLAN-fu-surfaces.md | 0/14 | 14 open | 10 | 4 | - | - | - | - | - | - |
-| 196 | PLAN-fu-cluster-apply.md | 0/5 | 5 open | 2 | 3 | - | - | - | - | - | - |
-| 197 | PLAN-fu-docs-translation.md | 0/5 | 5 open | 4 | 1 | - | - | - | - | - | - |
+| # | Plan | Boxes done | State |
+|---|---|---|---|
+| 1 | PLAN-ciquick-cpu.md | 31/38 | 7 open |
+| 2 | PLAN-backup-program.md | 190/192 | 2 open |
+| 3 | PLAN-sandbox-tenant-separation.md | 7/8 | 1 open |
+| 4 | PLAN-gpu-device-grants.md | 13/14 | 1 open |
+| 5 | PLAN-proxy-cd-six-targets.md | 30/31 | 1 open |
+| 6 | PLAN-tested-on-bench.md | 16/20 | 4 open |
+| 7 | PLAN-backup-restore-path.md | 9/10 | 1 open |
+| 8 | PLAN-production-key-only.md | 15/17 | 2 open |
+| 9 | PLAN-detached-jobs.md | 33/41 | 8 open |
+| 10 | PLAN-backup-local-image.md | 12/14 | 2 open |
+| 11 | PLAN-jobs-backup-real-machine-tests.md | 10/11 | 1 open |
+| 12 | PLAN-free-license.md | 12/13 | 1 open |
+| 13 | PLAN-backup-integrity.md | 53/56 | 3 open |
+| 14 | PLAN-backup-critical-tier.md | 49/51 | 2 open |
+| 15 | PLAN-rediaccfile-unprivileged.md | 18/23 | 5 open |
+| 16 | PLAN-worktree-lease.md | 15/16 | 1 open |
+| 17 | PLAN-tick-tracking.md | 13/15 | 2 open |
+| 18 | PLAN-renet-down-before-kill.md | 13/15 | 2 open |
+| 19 | PLAN-repo-resource-limits.md | 10/13 | 3 open |
+| 20 | PLAN-health-checks-local.md | 67/81 | 14 open |
+| 21 | PLAN-backup-multi-target.md | 18/21 | 3 open |
+| 22 | PLAN-scope-bws-signing-key-to-consuming-step.md | 9/10 | 1 open |
+| 23 | PLAN-renet-docker-running-semantics.md | 14/15 | 1 open |
+| 24 | PLAN-product-domain-rename.md | 26/28 | 2 open |
+| 25 | PLAN-website-routing-and-mail.md | 15/20 | 5 open |
+| 26 | PLAN-enterprise-isolation.md | 28/34 | 6 open |
+| 27 | PLAN-ciquick-green-then-batch.md | 7/7 | done |
+| 28 | PLAN-vmcheck-incremental.md | 2/3 | 1 open |
+| 29 | PLAN-ci-vm-image-followups.md | 0/2 | 2 open |
+| 30 | PLAN-d1-scaling.md | 20/31 | 11 open |
+| 31 | PLAN-experience-feedback.md | 12/16 | 4 open |
+| 32 | PLAN-local-first-delivery.md | 14/15 | 1 open |
+| 33 | PLAN-account-notices.md | 16/17 | 1 open |
+| 34 | PLAN-enterprise-tenants.md | 32/47 | 15 open |
+| 35 | PLAN-onprem-relicence-inbox.md | 11/13 | 2 open |
+| 36 | PLAN-d1-eu-jurisdiction.md | 5/22 | 17 open |
+| 37 | PLAN-hostinger-to-bench.md | 17/22 | 5 open |
+| 38 | PLAN-multi-region-bench.md | 20/23 | 3 open |
+| 39 | PLAN-root-api-token.md | 13/15 | 2 open |
+| 40 | PLAN-site-entry-points.md | 8/11 | 3 open |
+| 41 | PLAN-root-grants.md | 11/19 | 8 open |
+| 42 | PLAN-push-decoupling.md | 20/23 | 3 open |
+| 43 | PLAN-stop-hook-store-status.md | 6/9 | 3 open |
+| 44 | PLAN-rdc-feedback.md | 18/21 | 3 open |
+| 45 | PLAN-account-sidebar-redesign.md | 12/15 | 3 open |
+| 46 | PLAN-email-sender-separation.md | 12/18 | 6 open |
+| 47 | PLAN-pr-loop-single-source.md | 7/9 | 2 open |
+| 48 | PLAN-two-track-merge-dev.md | 41/44 | 3 open |
+| 49 | PLAN-simple-two-tree-loop.md | 10/12 | 2 open |
+| 50 | PLAN-preview-signer.md | 28/37 | 9 open |
+| 51 | PLAN-weekly-lessons.md | 7/8 | 1 open |
+| 52 | PLAN-tooling-speed.md | 7/8 | 1 open |
+| 53 | PLAN-tooling-code-reduction.md | 9/11 | 2 open |
+| 54 | PLAN-silent-failure-sweep.md | 9/10 | 1 open |
+| 55 | PLAN-console-contract-semantics.md | 12/15 | 3 open |
+| 56 | PLAN-console-confirm-stepup.md | 10/11 | 1 open |
+| 57 | PLAN-console-audit-r2.md | 11/13 | 2 open |
+| 58 | PLAN-console-run-index.md | 14/15 | 1 open |
+| 59 | PLAN-console-command-line.md | 14/16 | 2 open |
+| 60 | PLAN-console-ia.md | 8/10 | 2 open |
+| 61 | PLAN-console-animations.md | 7/9 | 2 open |
+| 62 | PLAN-rmcp-policy-record.md | 17/26 | 9 open |
+| 63 | PLAN-rmcp-decide.md | 8/9 | 1 open |
+| 64 | PLAN-rmcp-writeback.md | 14/17 | 3 open |
+| 65 | PLAN-rmcp-executor-hardening.md | 19/21 | 2 open |
+| 66 | PLAN-rmcp-agent-grants.md | 15/19 | 4 open |
+| 67 | PLAN-console-ai-providers.md | 14/15 | 1 open |
+| 68 | PLAN-console-ai-assistant.md | 16/17 | 1 open |
+| 69 | PLAN-console-ai-credits.md | 11/15 | 4 open |
+| 70 | PLAN-console-ai-feedback.md | 8/9 | 1 open |
+| 71 | PLAN-console-ai-in-pages.md | 9/10 | 1 open |
+| 72 | PLAN-rmcp-config-edit-removal.md | 8/9 | 1 open |
+| 73 | PLAN-rmcp-local-mcp.md | 11/13 | 2 open |
+| 74 | PLAN-rmcp-orphan-recovery.md | 5/8 | 3 open |
+| 75 | PLAN-rmcp-remote-worker.md | 18/27 | 9 open |
+| 76 | PLAN-rmcp-docs.md | 15/20 | 5 open |
+| 77 | PLAN-stripe-disable.md | 6/8 | 2 open |
+| 78 | PLAN-forensics-capture.md | 11/13 | 2 open |
+| 79 | PLAN-forensics-shipping.md | 14/16 | 2 open |
+| 80 | PLAN-forensics-detection.md | 12/15 | 3 open |
+| 81 | PLAN-forensics-investigation.md | 15/17 | 2 open |
+| 82 | PLAN-forensics-alerts-notices.md | 13/15 | 2 open |
+| 83 | PLAN-forensics-reports.md | 12/14 | 2 open |
+| 84 | PLAN-forensics-docs-legal.md | 12/13 | 1 open |
+| 85 | PLAN-unlimited-writers.md | 4/5 | 1 open |
+| 86 | PLAN-drain-throughput.md | 8/15 | 7 open |
+| 87 | PLAN-native-host-rdc-feedback.md | 8/9 | 1 open |
+| 88 | PLAN-host-temp-disposal.md | 16/19 | 3 open |
+| 89 | PLAN-cf-token-hardening.md | 3/8 | 5 open |
+| 90 | PLAN-nightly-green.md | 12/15 | 3 open |
+| 91 | PLAN-backup-schedule-origin-guard.md | 3/4 | 1 open |
+| 92 | PLAN-release-credits-compliance.md | 8/10 | 2 open |
+| 93 | PLAN-reggate-debt-collection.md | 9/11 | 2 open |
+| 94 | PLAN-retire-nightlies-and-mentions.md | 10/16 | 6 open |
+| 95 | PLAN-renet-i18n-baseline-drain.md | 16/16 | done |
+| 96 | PLAN-datastore-migrate-correctness.md | 11/13 | 2 open |
+| 97 | PLAN-backup-toc-exact-opt-in.md | 3/10 | 7 open |
+| 98 | PLAN-vscode-browser-exposure.md | 6/10 | 4 open |
+| 99 | PLAN-release-notes.md | 9/13 | 4 open |
+| 100 | PLAN-pr-path-ephemeral-credentials.md | 7/13 | 6 open |
+| 101 | PLAN-plan-verbs.md | 2/3 | 1 open |
+| 102 | PLAN-windows-lane.md | 16/32 | 16 open |
+| 103 | PLAN-config-sealed-local.md | 9/10 | 1 open |
+| 104 | PLAN-proxied-licence-tunnel-auth-fix.md | 5/6 | 1 open |
+| 105 | PLAN-executor-account-routes.md | 5/8 | 3 open |
+| 106 | PLAN-pricing-plan-model.md | 3/4 | 1 open |
+| 107 | PLAN-pricing-partner-directory.md | 3/5 | 2 open |
+| 108 | PLAN-pricing-seat-repo-caps.md | 3/5 | 2 open |
+| 109 | PLAN-pricing-cpu-ceiling.md | 4/7 | 3 open |
+| 110 | PLAN-pricing-free-professional.md | 3/5 | 2 open |
+| 111 | PLAN-pricing-billing-upgrade.md | 6/8 | 2 open |
+| 112 | PLAN-pricing-coupons.md | 3/5 | 2 open |
+| 113 | PLAN-pricing-public-calculator.md | 5/7 | 2 open |
+| 114 | PLAN-account-api-health.md | 8/12 | 4 open |
+| 115 | PLAN-cloud-inventory.md | 18/30 | 12 open |
+| 116 | PLAN-preprod-simulation.md | 8/11 | 3 open |
+| 117 | PLAN-ciquick-gate-contract.md | 17/18 | 1 open |
+| 118 | PLAN-netaudit-cost.md | 7/11 | 4 open |
+| 119 | PLAN-ui-defect-classes.md | 15/17 | 2 open |
+| 120 | PLAN-cli-vocabulary.md | 16/17 | 1 open |
+| 121 | PLAN-ai-composer.md | 6/7 | 1 open |
+| 122 | PLAN-page-docs.md | 17/19 | 2 open |
+| 123 | PLAN-ai-context-feedback.md | 12/13 | 1 open |
+| 124 | PLAN-console-dock-prompt.md | 11/12 | 1 open |
+| 125 | PLAN-console-form-layout.md | 5/6 | 1 open |
+| 126 | PLAN-console-run-timings.md | 5/6 | 1 open |
+| 127 | PLAN-portal-shell.md | 7/8 | 1 open |
+| 128 | PLAN-chat-sync-share.md | 6/7 | 1 open |
+| 129 | PLAN-canary-on-clusters.md | 6/10 | 4 open |
+| 130 | PLAN-ai-security-fixes-mobile.md | 53/61 | 8 open |
+| 131 | PLAN-config-unlock-security.md | 60/70 | 10 open |
+| 132 | PLAN-agent-tree-lifecycle.md | 6/7 | 1 open |
+| 133 | PLAN-legal-wording-consistency.md | 8/10 | 2 open |
+| 134 | PLAN-config-editor.md | 7/9 | 2 open |
+| 135 | PLAN-tutorial-recorder-licence.md | 13/17 | 4 open |
+| 136 | PLAN-fix-upgrade-drills-flat-daemon-bringup.md | 1/2 | 1 open |
+| 137 | PLAN-ghcr-registry-cleanup.md | 2/7 | 5 open |
+| 138 | PLAN-stop-hook-retro-20261117.md | 8/9 | 1 open |
+| 139 | PLAN-stop-hook-retro-20261122.md | 2/3 | 1 open |
+| 140 | PLAN-stop-hook-retro-20261125.md | 5/6 | 1 open |
+| 141 | PLAN-stop-hook-retro-20261202.md | 8/10 | 2 open |
+| 142 | PLAN-cluster-crosssite-transport.md | 6/7 | 1 open |
+| 143 | PLAN-csi-staging-redesign.md | 8/12 | 4 open |
+| 144 | PLAN-kubelet-cgroup-rediacc-slice.md | 5/8 | 3 open |
+| 145 | PLAN-cluster-live-proofs.md | 7/18 | 11 open |
+| 146 | PLAN-multicluster-local-suite.md | 5/6 | 1 open |
+| 147 | PLAN-terms-region-notice.md | 8/10 | 2 open |
+| 148 | PLAN-www-funnel-truthfulness.md | 10/12 | 2 open |
+| 149 | PLAN-partner-sales-track.md | 12/13 | 1 open |
+| 150 | PLAN-cncf-conformance.md | 2/5 | 3 open |
+| 151 | PLAN-family-loop-migrate.md | 6/10 | 4 open |
+| 152 | PLAN-zot-manifest-list-commit.md | 5/9 | 4 open |
+| 153 | PLAN-first-release-checks.md | 1/30 | 29 open |
+| 154 | PLAN-funnel-metrics.md | 6/9 | 3 open |
+| 155 | PLAN-ai-ask-form.md | 8/9 | 1 open |
+| 156 | PLAN-config-modes.md | 25/34 | 9 open |
+| 157 | PLAN-org-security-levels.md | 32/51 | 19 open |
+| 158 | PLAN-config-change-awareness.md | 15/20 | 5 open |
+| 159 | PLAN-identity-sso.md | 31/50 | 19 open |
+| 160 | PLAN-ui-findings-docs-proof.md | 34/44 | 10 open |
+| 161 | PLAN-landing-all.md | 14/15 | 1 open |
+| 162 | PLAN-proof-tree.md | 11/12 | 1 open |
+| 163 | PLAN-run-animations.md | 19/35 | 16 open |
+| 164 | PLAN-email-templates.md | 8/10 | 2 open |
+| 165 | PLAN-box-lease-binding.md | 7/11 | 4 open |
+| 166 | PLAN-settings-ui-components.md | 0/6 | 6 open |
+| 167 | PLAN-settings-ui-migration.md | 1/11 | 10 open |
+| 168 | PLAN-settings-ui-gates.md | 0/9 | 9 open |
+| 169 | PLAN-app-chrome.md | 3/9 | 6 open |
+| 170 | PLAN-ui-themes.md | 0/6 | 6 open |
+| 171 | PLAN-run-result-store.md | 1/7 | 6 open |
+| 172 | PLAN-chat-surface.md | 0/14 | 14 open |
+| 173 | PLAN-sma-foundation.md | 0/12 | 12 open |
+| 174 | PLAN-sma-security-first.md | 4/10 | 6 open |
+| 175 | PLAN-sma-guardrails.md | 6/26 | 20 open |
+| 176 | PLAN-sma-secrets.md | 1/11 | 10 open |
+| 177 | PLAN-sma-command-knowledge.md | 3/22 | 19 open |
+| 178 | PLAN-sma-chat-loop.md | 2/20 | 18 open |
+| 179 | PLAN-sma-gpu-check.md | 0/13 | 13 open |
+| 180 | PLAN-sma-executor-cost.md | 6/24 | 18 open |
+| 181 | PLAN-sma-onprem-ai.md | 3/19 | 16 open |
+| 182 | PLAN-sma-byo-relay.md | 2/23 | 21 open |
+| 183 | PLAN-sma-content-translation.md | 3/20 | 17 open |
+| 184 | PLAN-fu-security-now.md | 1/16 | 15 open |
+| 185 | PLAN-fu-signed-updates.md | 1/7 | 6 open |
+| 186 | PLAN-fu-legal.md | 0/6 | 6 open |
+| 187 | PLAN-fu-secrets.md | 0/12 | 12 open |
+| 188 | PLAN-fu-foundation.md | 2/24 | 22 open |
+| 189 | PLAN-fu-foundation-cluster.md | 0/7 | 7 open |
+| 190 | PLAN-fu-detection.md | 1/17 | 16 open |
+| 191 | PLAN-fu-rehearsal.md | 0/16 | 16 open |
+| 192 | PLAN-fu-cluster-rehearsal.md | 0/5 | 5 open |
+| 193 | PLAN-fu-approvals.md | 1/11 | 10 open |
+| 194 | PLAN-fu-apply.md | 0/14 | 14 open |
+| 195 | PLAN-fu-surfaces.md | 0/14 | 14 open |
+| 196 | PLAN-fu-cluster-apply.md | 0/5 | 5 open |
+| 197 | PLAN-fu-docs-translation.md | 0/5 | 5 open |
 <!-- queue:progress:end -->
 
 1. agent/plans/PLAN-ciquick-cpu.md -- operator ruling ASKED:2026-11-16T11:35Z (fixes A+B+C) and operator 2026-11-17 ("we should prioritze the plan we haven't started to make the ci quick faster"): sound gate reuse, pytest by impact locally, faster slow tests; first in the queue
