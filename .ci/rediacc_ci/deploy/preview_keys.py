@@ -175,6 +175,7 @@ def write_outputs(keys: Keys, environ: typing.Mapping[str, str]) -> None:
     target = environ.get(OUTPUT_ENV, "")
     if not target:
         return
+    # tree-write: safe GITHUB_OUTPUT names a file the Actions runner provides outside the checkout; unset it is a no-op
     with open(target, "a", encoding="utf-8") as fh:
         fh.write("%s=%s\n" % (PUBLIC_OUTPUT, keys.x25519_public))
 

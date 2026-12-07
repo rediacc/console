@@ -63,6 +63,7 @@ function edit(root: string, rel: string, fn: (text: string) => string): void {
   const before = fs.readFileSync(file, 'utf8');
   const after = fn(before);
   if (after === before) throw new Error(`mutation changed nothing in ${rel}`);
+  // tree-write: safe every caller passes the mkdtemp copy of the tree the harness builds, never the checkout
   fs.writeFileSync(file, after);
 }
 
