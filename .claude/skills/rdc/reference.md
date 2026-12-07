@@ -2734,7 +2734,7 @@ Run this process as an executor so clients can run commands through it instead o
 
 ### rdc server install [machine]
 
-Install the self-hosted account server on an existing machine: check the machine, set up renet when it is missing, wait for DNS, configure TLS, create the repository, generate its keys on the machine, license it, start it and create the owner account. Every value has a flag; on a terminal a missing value is asked for. A rerun skips the steps that are already done.
+Install the self-hosted account server on an existing machine: check the machine, set up renet when it is missing, size the on-box AI to its GPU, wait for DNS, configure TLS, create the repository, generate its keys on the machine, license it, start it and create the owner account. Every value has a flag; on a terminal a missing value is asked for. A rerun skips the steps that are already done.
 
 **Options:**
 
@@ -2762,6 +2762,10 @@ Install the self-hosted account server on an existing machine: check the machine
 - `--offline`: Install air-gapped from --bundle: no upstream, registry or package call
 - `--bundle <dir>`: Offline bundle directory written by 'rdc server bundle'
 - `--signer <fingerprint>`: Fingerprint printed by 'rdc server bundle'; the bundle must be signed by that key
+- `--ai <choice>`: On-box AI: auto (the default: the largest model that fits the GPU, off with the reason printed when the machine cannot serve one), off, or <model>:<quant> from the catalog
+- `--ai-slots <n>`: With --ai <model>:<quant>, how many chats can run at once (default: 2)
+- `--ai-ctx <tokens>`: With --ai <model>:<quant>, the context in tokens for each chat (default: 65536)
+- `--ai-kv <type>`: With --ai <model>:<quant>, the KV cache type: f16 (default) or q8_0
 - `--bws-project <id>`: Also copy the generated keys to this Bitwarden Secrets Manager project; without it no key leaves the machine
 - `--rotate`: With --bws-project, replace a stored value that differs instead of refusing
 - `-y, --yes`: Ask nothing: take the defaults and refuse a missing value

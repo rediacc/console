@@ -1,6 +1,6 @@
 {
   "name": "rdc",
-  "descriptionKey": null,
+  "descriptionKey": "commands.server.ai.reasons.too-small",
   "options": [
     {
       "flags": "--config <name>",
@@ -4115,7 +4115,7 @@
             },
             {
               "flags": "--to-machine <machine>",
-              "descriptionKey": null,
+              "descriptionKey": "commands.server.ai.reasons.too-small",
               "mandatory": false,
               "defaultValue": null
             },
@@ -4190,7 +4190,7 @@
             },
             {
               "flags": "--from-machine <machine>",
-              "descriptionKey": null,
+              "descriptionKey": "commands.server.ai.reasons.too-small",
               "mandatory": false,
               "defaultValue": null
             },
@@ -8319,6 +8319,30 @@
               "defaultValue": null
             },
             {
+              "flags": "--ai <choice>",
+              "descriptionKey": "commands.server.install.optionAi",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--ai-slots <n>",
+              "descriptionKey": "commands.server.install.optionAiSlots",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--ai-ctx <tokens>",
+              "descriptionKey": "commands.server.install.optionAiCtx",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--ai-kv <type>",
+              "descriptionKey": "commands.server.install.optionAiKv",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
               "flags": "--bws-project <id>",
               "descriptionKey": "commands.server.install.optionBwsProject",
               "mandatory": false,
@@ -8587,7 +8611,7 @@
   "globalOptions": [
     {
       "flags": "-V, --version",
-      "descriptionKey": null,
+      "descriptionKey": "commands.server.ai.reasons.too-small",
       "mandatory": false,
       "defaultValue": null
     },

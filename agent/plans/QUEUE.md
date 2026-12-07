@@ -49,9 +49,9 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - epic 29d3123a, plan agent/plans/PLAN-tooling-speed.md, outside the set, 1247 commit(s) on the branch, 0 open item(s): Tooling speed: Stop hook, profiler, lifecycle, watchdog, wrangler lane
   - epic dfaac428, plan agent/plans/PLAN-tooling-code-reduction.md, outside the set, 5 commit(s) on the branch, 0 open item(s): Tooling code reduction: scaffolding, gate generator, env registry, gate tables, hook tables, fire ledger
   - epic dcc5af7a, plan agent/plans/PLAN-console-contract-semantics.md, outside the set, 29 commit(s) on the branch, 0 open item(s): Console rework program: plans and decisions (agent/programs/console-rework)
-  - epic a43284ad, no plan, 121 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
-- Writers: 2 live (session d778be9d): worker:aa46ad04d2d5e2c80, worker:a5b6915e7feb25215.
-- Leased items: 249: #015a4469 (worker:boslide7j, d778be9d), #021c84b2 (worker:boslide7j, d778be9d), #03806aaa (worker:bk3y5f94a, d778be9d), #04318e31 (worker:boslide7j, d778be9d), #04c2746f (worker:boslide7j, d778be9d), #0501ed6a (worker:boslide7j, d778be9d), #053668bd (worker:boslide7j, d778be9d), #069b1ad8 (worker:boslide7j, d778be9d), #093091db (worker:boslide7j, d778be9d), #09bc1591 (worker:boslide7j, d778be9d), #0ad44fb3 (worker:boslide7j, d778be9d), #0bc9a26e (worker:boslide7j, d778be9d), and 237 more.
+  - epic a43284ad, no plan, 127 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
+- Writers: 2 live (session d778be9d): worker:a296f00910b3a0aca, worker:a2b71ca06c4155acf.
+- Leased items: 252: #015a4469 (worker:boslide7j, d778be9d), #021c84b2 (worker:boslide7j, d778be9d), #03806aaa (worker:bk3y5f94a, d778be9d), #04318e31 (worker:boslide7j, d778be9d), #04c2746f (worker:boslide7j, d778be9d), #0501ed6a (worker:boslide7j, d778be9d), #053668bd (worker:boslide7j, d778be9d), #069b1ad8 (worker:boslide7j, d778be9d), #093091db (worker:boslide7j, d778be9d), #09bc1591 (worker:boslide7j, d778be9d), #0ad44fb3 (worker:boslide7j, d778be9d), #0bc9a26e (worker:boslide7j, d778be9d), and 240 more.
 - Next plan: agent/plans/PLAN-backup-program.md, Promoted entry 2; starts on the next branch after PR #607 merges.
 <!-- queue:inflight:end -->
 

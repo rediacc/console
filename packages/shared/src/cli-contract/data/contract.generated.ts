@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = 'ca2879c03feb8b97';
+export const CLI_CONTRACT_VERSION = '1690ec184bb24853';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "ca2879c03feb8b97",
+  "version": "1690ec184bb24853",
   "languages": [
     "ar",
     "de",
@@ -15893,7 +15893,7 @@ export const CLI_CONTRACT: CliContract = {
             "machine"
           ],
           "tier": "common",
-          "descriptionKey": null,
+          "descriptionKey": "commands.server.ai.reasons.too-small",
           "label": ""
         },
         {
@@ -16082,7 +16082,7 @@ export const CLI_CONTRACT: CliContract = {
             "machine"
           ],
           "tier": "common",
-          "descriptionKey": null,
+          "descriptionKey": "commands.server.ai.reasons.too-small",
           "label": ""
         },
         {
@@ -18578,7 +18578,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "TOOLS",
       "plane": "machine",
       "descriptionKey": "commands.server.install.description",
-      "label": "Install the self-hosted account server on an existing machine: check the machine, set up renet when it is missing, wait for DNS, configure TLS, create the repository, generate its keys on the machine, license it, start it and create the owner account. Every value has a flag; on a terminal a missing value is asked for. A rerun skips the steps that are already done.",
+      "label": "Install the self-hosted account server on an existing machine: check the machine, set up renet when it is missing, size the on-box AI to its GPU, wait for DNS, configure TLS, create the repository, generate its keys on the machine, license it, start it and create the owner account. Every value has a flag; on a terminal a missing value is asked for. A rerun skips the steps that are already done.",
       "summaryKey": "commands.server.install.summary",
       "summary": "Install the account server on a machine",
       "severity": "caution",
@@ -18860,6 +18860,54 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "advanced",
           "descriptionKey": "commands.server.install.optionSigner",
           "label": "Fingerprint printed by 'rdc server bundle'; the bundle must be signed by that key"
+        },
+        {
+          "flags": "--ai <choice>",
+          "long": "ai",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.server.install.optionAi",
+          "label": "On-box AI: auto (the default: the largest model that fits the GPU, off with the reason printed when the machine cannot serve one), off, or <model>:<quant> from the catalog"
+        },
+        {
+          "flags": "--ai-slots <n>",
+          "long": "ai-slots",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.server.install.optionAiSlots",
+          "label": "With --ai <model>:<quant>, how many chats can run at once (default: 2)"
+        },
+        {
+          "flags": "--ai-ctx <tokens>",
+          "long": "ai-ctx",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.server.install.optionAiCtx",
+          "label": "With --ai <model>:<quant>, the context in tokens for each chat (default: 65536)"
+        },
+        {
+          "flags": "--ai-kv <type>",
+          "long": "ai-kv",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "choices": [
+            "f16",
+            "q8_0"
+          ],
+          "tier": "common",
+          "descriptionKey": "commands.server.install.optionAiKv",
+          "label": "With --ai <model>:<quant>, the KV cache type: f16 (default) or q8_0"
         },
         {
           "flags": "--bws-project <id>",

@@ -7,7 +7,7 @@ order: 2
 language: tr
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/tr/cli.json
-sourceHash: "62e2a9d3aca8f5c1"
+sourceHash: "3d027f14fa5c8bf0"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -1886,7 +1886,7 @@ rdc repo push <ref> [options]
 | {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
 |------|-------------|----------|---------|
 | `--to <remote>` | {{t:cli.commands.repo.push.optionTo}} | {{t:cli.docs.optionLabels.no}} | - |
-| `--to-machine <machine>` | — | {{t:cli.docs.optionLabels.no}} | - |
+| `--to-machine <machine>` | {{t:cli.commands.server.ai.reasons.too-small}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--provision <provider>` | {{t:cli.commands.repo.push.optionProvision}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--checkpoint` | {{t:cli.commands.repo.push.optionCheckpoint}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--force` | {{t:cli.commands.repo.push.optionForce}} | {{t:cli.docs.optionLabels.no}} | - |
@@ -1909,7 +1909,7 @@ rdc repo pull <ref> [options]
 | {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
 |------|-------------|----------|---------|
 | `--from <remote>` | {{t:cli.commands.repo.pull.optionFrom}} | {{t:cli.docs.optionLabels.no}} | - |
-| `--from-machine <machine>` | — | {{t:cli.docs.optionLabels.no}} | - |
+| `--from-machine <machine>` | {{t:cli.commands.server.ai.reasons.too-small}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--force` | {{t:cli.commands.repo.pull.optionForce}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--up` | {{t:cli.commands.repo.pull.optionUp}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--bwlimit <limit>` | {{t:cli.commands.repo.push.optionBwlimit}} | {{t:cli.docs.optionLabels.no}} | - |
@@ -3836,6 +3836,10 @@ rdc server install [machine] [options]
 | `--offline` | {{t:cli.commands.server.install.optionOffline}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--bundle <dir>` | {{t:cli.commands.server.install.optionBundle}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--signer <fingerprint>` | {{t:cli.commands.server.install.optionSigner}} | {{t:cli.docs.optionLabels.no}} | - |
+| `--ai <choice>` | {{t:cli.commands.server.install.optionAi}} | {{t:cli.docs.optionLabels.no}} | - |
+| `--ai-slots <n>` | {{t:cli.commands.server.install.optionAiSlots}} | {{t:cli.docs.optionLabels.no}} | - |
+| `--ai-ctx <tokens>` | {{t:cli.commands.server.install.optionAiCtx}} | {{t:cli.docs.optionLabels.no}} | - |
+| `--ai-kv <type>` | {{t:cli.commands.server.install.optionAiKv}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--bws-project <id>` | {{t:cli.commands.server.install.optionBwsProject}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--rotate` | {{t:cli.commands.server.install.optionRotate}} | {{t:cli.docs.optionLabels.no}} | - |
 | `-y, --yes` | {{t:cli.commands.server.install.optionYes}} | {{t:cli.docs.optionLabels.no}} | - |
