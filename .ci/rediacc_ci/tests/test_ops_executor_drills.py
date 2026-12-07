@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import typing
+
+import pytest
 
 from rediacc_ci.ops import executor_idle_drill as idle
 from rediacc_ci.ops import executor_memory_drill as memory
@@ -187,3 +190,33 @@ def test_spike_cli_exit_codes(tmp_path: pathlib.Path, capsys) -> None:
     assert spike.main(["--recorded", str(bad), "--json"]) == 1
     assert json.loads(capsys.readouterr().out)["verdict"] == "fail"
     assert spike.main(["--recorded", str(broken)]) == 2
+
+
+def test_idle_approval_error_status_with_a_non_json_body_is_not_ok() -> None:
+    """An approval POST that fails with a non-JSON body parses to {}; its status still names the failure (review 04ec6e28.1)."""
+    assert idle.approval_code(502, {}) == "HTTP_502"
+    run = {**GOOD_RUN, "approval": {"waited_s": 180, "answer_code": idle.approval_code(502, {})}}
+    assert idle.evaluate(run)["verdict"] == "fail"
+
+
+def test_idle_approval_code_reads_the_body_code_first() -> None:
+    assert (
+        idle.approval_code(409, {"error": {"code": "AI_APPROVAL_UNKNOWN"}}) == "AI_APPROVAL_UNKNOWN"
+    )
+    assert idle.approval_code(200, {"code": "AI_APPROVAL_UNKNOWN"}) == "AI_APPROVAL_UNKNOWN"
+
+
+def test_control_idle_approval_code_ok_on_success() -> None:
+    assert idle.approval_code(200, {}) == "OK"
+
+
+def test_idle_live_run_refuses_without_a_token(monkeypatch, tmp_path: pathlib.Path) -> None:
+
+    monkeypatch.delenv(idle.BEARER_ENV, raising=False)
+    args = argparse.Namespace(
+        chat_body=tmp_path / "c.json",
+        command_body=tmp_path / "d.json",
+        approval_body=tmp_path / "a.json",
+    )
+    with pytest.raises(idle.RefusedError, match=idle.BEARER_ENV):
+        idle.live_run(args)

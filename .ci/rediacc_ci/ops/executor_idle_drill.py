@@ -116,6 +116,11 @@ def evaluate(run: dict, wakes_wanted: int = DEFAULT_WAKES) -> dict:
             "approval answered %s after %ss: the card died with the container"
             % (APPROVAL_UNKNOWN, approval.get("waited_s"))
         )
+    elif str(approval.get("answer_code") or "").startswith("HTTP_"):
+        failures.append(
+            "approval POST failed with %s and no error code in its body"
+            % approval.get("answer_code")
+        )
     elif not approval:
         failures.append("no approval answer recorded")
     wakes = [w for w in run.get("wakes_s") or [] if w is not None]
@@ -177,6 +182,15 @@ def post(url: str, body_path: pathlib.Path, token: str, timeout: float = 120.0) 
     return status, parsed if isinstance(parsed, dict) else {}
 
 
+def approval_code(status: int, answer: dict) -> str:
+    """The approval answer's code: the error code the body names, else `HTTP_<status>` for an error status (a non-JSON error body parses to {}), else OK."""
+    error = answer.get("error") if isinstance(answer.get("error"), dict) else {}
+    code = error.get("code") or answer.get("code")
+    if code:
+        return str(code)
+    return "HTTP_%d" % status if status >= HTTP_ERROR else "OK"
+
+
 def wait_for_stop(
     tail: TailReader, since: float, limit_s: float, sleep: Callable[[float], None] = time.sleep
 ) -> float | None:
@@ -215,15 +229,17 @@ def live_run(args: argparse.Namespace) -> dict:
         # The approval: a turn that raises the card, a wait, then the answer.
         post(origin + "/v1/ai/chat", args.command_body, token)
         time.sleep(APPROVAL_WAIT_S)
-        _status, answer = post(origin + "/v1/ai/approval", args.approval_body, token)
-        error = answer.get("error") if isinstance(answer.get("error"), dict) else {}
+        status, answer = post(origin + "/v1/ai/approval", args.approval_body, token)
         run["approval"] = {
             "waited_s": APPROVAL_WAIT_S,
-            "answer_code": error.get("code") or answer.get("code") or "OK",
+            "answer_code": approval_code(status, answer),
         }
         wakes: list[float | None] = []
         for _ in range(args.wakes):
-            wait_for_stop(tail, time.time(), args.limit)
+            if wait_for_stop(tail, time.time(), args.limit) is None:
+                # No stop line before this wake: a timed request now would be warm, not a wake.
+                wakes.append(None)
+                continue
             began = time.time()
             status, _body = post(origin + "/v1/ai/chat", args.chat_body, token)
             wakes.append(round(time.time() - began, 3) if status < HTTP_ERROR else None)
