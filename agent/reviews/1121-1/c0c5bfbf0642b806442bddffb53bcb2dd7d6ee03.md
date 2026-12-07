@@ -22,10 +22,10 @@ Body-Sig: 5c041fda5875f7f1
 Anchor: in-diff
 Claim: The new `await assertNoRepoSlugCollision(name);` call in registerNewRepo is not exercised by any test: every test mock of listRepositories returns [], so removing this call would leave all tests green and a colliding `shop-test` beside `shop:test` would be registered again.
 Class: missing-control-test
-Resolution: open
+Resolution: fixed fcb73866345d9b175849daa174f602cf3ed5bc49 | d778be9d 2026-12-07T02:10:57Z
 
 ### c0c5bfbf.2 [medium] packages/cli/src/commands/repo-fork.ts:444
 Anchor: in-diff
 Claim: The new assertNoSlugCollision call in handleForkAction has no test that reaches it with a colliding list; the only fork test mocks listRepositories as [], so deleting the check would not fail any test.
 Class: missing-control-test
-Resolution: open
+Resolution: fixed fcb73866345d9b175849daa174f602cf3ed5bc49 | d778be9d 2026-12-07T02:10:57Z
