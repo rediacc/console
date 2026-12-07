@@ -137,6 +137,8 @@ export function createDescriptionResolver(cliJson: Record<string, unknown>): Des
     const flat = flattenObject(nsData as Record<string, unknown>, namespace);
     for (const [key, value] of flat) {
       strings.set(key, value);
+      // An empty or whitespace-only value has no text to recover a key from.
+      if (value.trim() === '') continue;
       if (value.includes('{{')) {
         // A placeholder-only value ("{{detail}}") compiles to ^.*$ and would claim
         // every unmatched description; it has no owner text to recover a key from.

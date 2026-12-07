@@ -14,12 +14,19 @@ describe('createDescriptionResolver', () => {
       ai: { reasons: { 'too-small': '{{detail}}' } },
       push: { optionTo: 'Target machine' },
       greet: { hello: 'Hello {{name}}!' },
+      blank: { empty: '', spaces: '   ', padded: '{{a}}  {{b}}' },
     },
   });
 
   it('never maps a description to a placeholder-only value', () => {
     expect(resolver.findDescriptionKey('output the version number')).toBeNull();
     expect(resolver.findDescriptionKey('')).toBeNull();
+  });
+
+  it('never maps a description to an empty or whitespace-only value', () => {
+    expect(resolver.findDescriptionKey('')).toBeNull();
+    expect(resolver.findDescriptionKey('   ')).toBeNull();
+    expect(resolver.findDescriptionKey('x  y')).toBeNull();
   });
 
   it('still resolves exact values and templates with literal text', () => {
