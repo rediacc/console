@@ -460,7 +460,7 @@ What `--plan-why <path>` answers from. Each row is a path a compacted plan cited
 
 ## Plan census
 
-Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans block can be printed from THIS file instead of opening all 367 of them. The hook checks freshness with `stat` alone (path set plus byte size) and falls back to reading the plans, loudly, when the two disagree.
+Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans block can be printed from THIS file instead of opening all 381 of them. The hook checks freshness with `stat` alone (path set plus byte size) and falls back to reading the plans, loudly, when the two disagree.
 
 | Plan | Status | lines | open | ticked | bytes |
 |---|---|---|---|---|---|
@@ -569,6 +569,20 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-forensics-reports.md` | approved | 127 | 2 | 12 | 25477 |
 | `agent/plans/PLAN-forensics-shipping.md` | approved | 141 | 2 | 14 | 36068 |
 | `agent/plans/PLAN-free-license.md` | approved | 128 | 1 | 12 | 32022 |
+| `agent/plans/PLAN-fu-apply.md` | approved | 76 | 14 | 0 | 10085 |
+| `agent/plans/PLAN-fu-approvals.md` | approved | 68 | 11 | 0 | 8579 |
+| `agent/plans/PLAN-fu-cluster-apply.md` | approved | 45 | 5 | 0 | 3682 |
+| `agent/plans/PLAN-fu-cluster-rehearsal.md` | approved | 56 | 5 | 0 | 5499 |
+| `agent/plans/PLAN-fu-detection.md` | approved | 102 | 17 | 0 | 13469 |
+| `agent/plans/PLAN-fu-docs-translation.md` | approved | 46 | 5 | 0 | 4196 |
+| `agent/plans/PLAN-fu-foundation-cluster.md` | approved | 68 | 7 | 0 | 6304 |
+| `agent/plans/PLAN-fu-foundation.md` | approved | 148 | 24 | 0 | 20374 |
+| `agent/plans/PLAN-fu-legal.md` | approved | 52 | 6 | 0 | 5593 |
+| `agent/plans/PLAN-fu-rehearsal.md` | approved | 100 | 16 | 0 | 12569 |
+| `agent/plans/PLAN-fu-secrets.md` | approved | 72 | 12 | 0 | 8940 |
+| `agent/plans/PLAN-fu-security-now.md` | approved | 92 | 16 | 0 | 12237 |
+| `agent/plans/PLAN-fu-signed-updates.md` | approved | 56 | 7 | 0 | 5223 |
+| `agent/plans/PLAN-fu-surfaces.md` | approved | 75 | 14 | 0 | 9526 |
 | `agent/plans/PLAN-funnel-metrics.md` | approved | 73 | 3 | 6 | 12751 |
 | `agent/plans/PLAN-gh-swallow-gates-audit.md` | compacted | 49 | 0 | 6 | 4454 |
 | `agent/plans/PLAN-ghcr-registry-cleanup.md` | proposed | 56 | 5 | 2 | 13406 |
@@ -832,7 +846,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/_done/PLAN-www-solution-video-gaps.md` | done | 65 | 0 | 0 | 6663 |
 | `agent/plans/_removed/PLAN-deletion-budget.md` | removed | 418 | 28 | 0 | 55796 |
 
-367 plan(s), 305 carrying boxes. Regenerate with `npm run check:ci-plan-record -- --update`.
+381 plan(s), 319 carrying boxes. Regenerate with `npm run check:ci-plan-record -- --update`.
 
 ## Expired plans
 
