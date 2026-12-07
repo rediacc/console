@@ -776,3 +776,61 @@ def test_a_blocker_closed_by_ruling_unlocks_with_closes_not_ticks(root):
 def test_the_module_docstring_names_both_unlock_verbs():
     """Review 6b3ab3a7.1: the compiler writes "the lead closes X" for a blocker closed by ruling, so rule 7's text says both."""
     assert '"the lead ticks or closes X"' in S.__doc__
+
+
+# ---- a judged-partial box is not landed-unticked (worklist #377d3dc9) ------------
+#
+# On 2026-12-07 the survey classed 45 open boxes LANDED-UNTICKED while `--box-judge --landed` judged 0: every one was
+# JUDGED-PARTIAL (a box-judge row read every landed commit and found clauses unmet), which the survey folded into
+# LANDED-UNTICKED, the class the lead ticks. The two selectors now agree: LANDED-UNTICKED is exactly the boxes
+# `--box-judge --landed` picks, and a partial box goes where its remainder points (PLAN-box-lease-binding.md D3).
+
+
+def _partial(box_id, owed, remaining=("c2",)):
+    return _bind(
+        "JUDGED-PARTIAL", box_id, landed=["d" * 40], owed=owed, remaining=list(remaining), note="x"
+    )
+
+
+def test_landed_unticked_is_exactly_what_box_judge_landed_selects(root, monkeypatch):
+    """W2 has a landed trailer and no judgment (LANDED-AWAITING-TICK), W7 has a landed trailer already judged partial, W6 has no landed trailer at all."""
+    bound = dict([_bind("LANDED-AWAITING-TICK", "W2", landed=["a" * 40]), _partial("W7", "code")])
+    model = _compile(root, bindings=bound)
+    survey = {r.sig for r in model.rows if r.cls == "LANDED-UNTICKED"}
+    cli = importlib.import_module("wl_cli")
+    monkeypatch.setattr(BA, "bindings", lambda _root, **_kw: bound)
+    judge = {sig for _rel, sig, _picks in cli._boxjudge_targets(str(root), ["--landed"])}
+    assert survey == judge == {SIG["W2"]}
+    assert _row(model, "W6").cls == "CODE-START"
+
+
+def test_a_partial_box_with_a_code_remainder_is_code_start_even_with_its_files_present(root):
+    """W7's named file exists; with no binding that is UNSURE candidate PRESENT, but a judge already read the landed diff and named an unmet code clause."""
+    row = _row(_compile(root, bindings=dict([_partial("W7", "code")])), "W7")
+    assert (row.cls, row.binding) == ("CODE-START", "JUDGED-PARTIAL")
+    assert "c2" in row.evidence
+    # Control: an empty owed kind is a code remainder too, and the unbound box stays UNSURE.
+    assert _row(_compile(root, bindings=dict([_partial("W7", "")])), "W7").cls == "CODE-START"
+    assert _row(_compile(root, bindings={}), "W7").cls == "UNSURE"
+
+
+@pytest.mark.parametrize(
+    ("owed", "cls"),
+    [("operator", "OPERATOR"), ("ci", "GITHUB"), ("post-push", "GITHUB"), ("live", "UNSURE")],
+)
+def test_a_partial_box_with_a_non_code_remainder_goes_where_its_owed_kind_points(root, owed, cls):
+    row = _row(_compile(root, bindings=dict([_partial("W8", owed)])), "W8")
+    assert row.cls == cls
+    assert row.cls != "LANDED-UNTICKED"
+    if cls == "UNSURE":
+        assert "LANDED-UNTICKED" not in row.candidates
+        assert set(row.candidates) == {"LIVE-BENCH", "LIVE-VM", "LIVE-HOSTINGER", "LIVE-PROD"}
+
+
+def test_a_partial_blocker_holds_its_dependent(root):
+    """W4 depends on W2. A landed, unjudged W2 releases W4 (the lead ticks it); a W2 judged partial does not."""
+    released = _row(_compile(root), "W4")
+    assert released.cls == "CODE-START"
+    held = _row(_compile(root, bindings=dict([_partial("W2", "code")])), "W4")
+    assert held.cls == "HELD"
+    assert [(b.sig, b.cls) for b in held.blockers] == [(SIG["W2"], "CODE-START")]

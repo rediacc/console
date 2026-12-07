@@ -10,7 +10,7 @@ THE RULE ORDER, first match wins, and the rule's name is in each row's evidence:
 2. `2-github-only`: a valid `GitHub-only:` tag (`wl_plandeps.box_github_wait`) -> GITHUB, or TIME for `soak`.
 3. `3-operator`: an `[operator]` tag word -> OPERATOR.
 4. `4-lp-box`, `4-local-route`, `4-target-tag`, `4-live-keyword`: an `LP-<target>` box, a valid `Local-route:` correction, a target tag word, or a `[live]` box whose text names exactly one target -> LIVE-<target>. A `[live]` box naming none or several is UNSURE (`4-live-target`). A binding only annotates "code landed" or "code in lease"; it never changes the group.
-5. `5-binding`: a `[writer]` box with an IN-FLIGHT binding -> IN-LEASE; LANDED-AWAITING-TICK or JUDGED-PARTIAL -> LANDED-UNTICKED, `local` or `live` read from its accept (`wl_boxaudit.bindings`).
+5. `5-binding`: a `[writer]` box with an IN-FLIGHT binding -> IN-LEASE; LANDED-AWAITING-TICK -> LANDED-UNTICKED, `local` or `live` read from its accept (`wl_boxaudit.bindings`), so LANDED-UNTICKED is exactly the set `worklist.py --box-judge <me> --landed` judges. A JUDGED-PARTIAL box is never LANDED-UNTICKED (a judge already found clauses unmet; worklist #377d3dc9): a code remainder goes on to rules 6-8, where rule 8 makes a READY one CODE-START (`8-partial`) whatever files exist; an operator remainder -> OPERATOR, ci or post-push -> GITHUB, live -> UNSURE with the live candidates (`5-partial-*`).
 6. `6-conditional`: the block says CONTINGENCY, Conditional, Only if, optional, or "After <an open live box>" -> UNSURE, candidate HELD.
 7. `7-held-*`: the ready file holds the box (`wl_boxready.ready_boxes`) -> HELD, each blocker re-resolved against the class map: every blocker LANDED-UNTICKED, PRESENT or CLOSED-BY-RULING releases the box to rule 8 with "the lead ticks or closes X" as its unlock (closes for a blocker CLOSED-BY-RULING); a blocker IN-LEASE arms it behind that landing; a ref that names no box is UNSURE (the parser hold of check 4).
 8. `8-absent`: a READY (or released) box is CODE-START only when a file it names is absent in the main checkout and in every lease tree; with every named file present, a file found only in a lease, or no root-anchored file named, it is UNSURE, candidate PRESENT (`8-present`, `8-in-lease`, `8-no-file`).
@@ -620,7 +620,6 @@ class _Compiler:
         lead = {
             "IN-FLIGHT": IN_LEASE,
             "LANDED-AWAITING-TICK": LANDED_UNTICKED,
-            "JUDGED-PARTIAL": LANDED_UNTICKED,
         }
         cands = list(candidates)
         if bind in lead and "5-" not in rule:
@@ -656,6 +655,8 @@ class _Compiler:
                     "IN-FLIGHT in lease %s (%s unlanded commit(s), %s)"
                     % (bind.get("lease"), bind.get("commits") or 0, bind.get("status") or "?"),
                 )
+            if state == "JUDGED-PARTIAL":
+                return self.partial_rule(box, bind)
             if state:
                 kind = accept_kind(box.block)
                 return self.make(
@@ -667,6 +668,19 @@ class _Compiler:
                     accept=kind,
                 )
         return None
+
+    def partial_rule(self, box, bind) -> Row | None:
+        """Rule 5 for a JUDGED-PARTIAL writer box: a box-judge row read every landed commit and named clauses unmet, so nothing is left for the lead to tick (`--box-judge --landed` skips it too). A code remainder returns None, so the ready file (which lists it READY with the remainder, D3) and rules 6-8 class it; `absence` makes it CODE-START. Any other owed kind is held where it points: operator -> OPERATOR, ci or post-push -> GITHUB, live -> UNSURE with the live candidates."""
+        owed = str(bind.get("owed") or "").strip().lower()
+        if owed in self.B.CODE_REMAINDER_KINDS:
+            return None
+        left = ", ".join(str(c) for c in bind.get("remaining") or () if c) or "unnamed"
+        why = "JUDGED-PARTIAL, owes %s (remaining %s)" % (owed, left)
+        if owed == "operator":
+            return self.make(box, OPERATOR, "5-partial-operator", why)
+        if owed in ("ci", "post-push"):
+            return self.make(box, GITHUB, "5-partial-github", why)
+        return self.unsure(box, "5-partial-live", why, LIVE_CLASSES)
 
     def live_rule(self, box, wait) -> Row | None:
         tags = box.tags
@@ -894,6 +908,17 @@ class _Compiler:
             if row.cls == UNSURE:
                 row = dataclasses.replace(row, cls=CODE_START, rule="8-static")
             return row
+        bind = self.bind(box)
+        if bind.get("state") == "JUDGED-PARTIAL":
+            left = ", ".join(str(c) for c in bind.get("remaining") or () if c) or "unnamed"
+            return self.make(
+                box,
+                CODE_START,
+                "8-partial",
+                "READY%s; judged partial on its landed code, the code remainder is owed: %s"
+                % (note, left),
+                **extra,
+            )
         cands = (PRESENT, CODE_START)
         if not files:
             return self.unsure(
