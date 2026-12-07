@@ -70,10 +70,11 @@ For every writer box the failing test and its fix land in one commit, with the r
   Owns: private/renet/pkg/repodiff/content.go, packages/cli/src/commands/repo-diff.ts. Tests first: a `.env` fixture is printed in clear today.
   Accept: `(cd private/renet && go test ./pkg/repodiff/...) && (cd packages/cli && npx vitest run src/commands)` rc 0
     (ticked) 2026-12-07T17:58:25Z by d778be9d: box judge tick: landed commit:964b1acb4678 commit:549f3c657d07 commit:2d69ea3f1695 commit:cea01e43a79d; 2/2 clause(s) met; accept: 1 command(s) rc 0
-- [ ] FD4 [writer] Strip the fingerprint suffix from anything sent to a model or the account server (packages/cli/src/schema/fingerprint.ts:35-39, :69).
+- [x] FD4 [writer] Strip the fingerprint suffix from anything sent to a model or the account server (packages/cli/src/schema/fingerprint.ts:35-39, :69).
   Depends on: none.
   Owns: packages/cli/src/schema/fingerprint.ts, packages/cli/src/schema/__tests__/fingerprint.test.ts. Tests first: the outgoing stub carries the suffix today.
   Accept: `cd packages/cli && npx vitest run src/schema` rc 0
+    (ticked) 2026-12-07T19:38:13Z by d778be9d: commit:bca672536c35 landed from lease d778be9d-941
 - [ ] FD5 [writer] Maintenance state closing HTTP, TCP and UDP, surviving container start, with no self-thaw while a journal is open (private/renet/pkg/repository/freeze.go:16-17, :44-45).
   Depends on: PLAN-fu-security-now.md#FS3.
   Owns: private/renet/pkg/repository/freeze.go, private/renet/pkg/proxy/freeze.go, private/renet/cmd/renet/repository_freeze.go, the overlay part of private/renet/pkg/router/routes.go. Tests first: the timer thaw fires with a journal open.

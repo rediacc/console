@@ -239,3 +239,16 @@
 {"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-org-security-levels.md","sig":"3114959b","clause":"all","state":"live-owed","ref":"released #4b1f26c9","at":"2026-12-07T16:39:21Z"}
 {"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-sma-foundation.md","sig":"83acaa51","clause":"all","state":"live-owed","ref":"released #4b1f26c9","at":"2026-12-07T16:39:25Z"}
 {"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-org-security-levels.md","sig":"3114959b","clause":"all","state":"live-owed","ref":"released #f73eda0e","at":"2026-12-07T16:39:32Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-executor-account-routes.md","sig":"184fcf5b","clause":"all","state":"live-owed","ref":"released #c34e1d88","at":"2026-12-07T17:04:24Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-ai-security-fixes-mobile.md","sig":"41cf4ae0","clause":"all","state":"live-owed","ref":"released #29b03ab2","at":"2026-12-07T17:04:28Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-app-chrome.md","sig":"b238120b","clause":"all","state":"live-owed","ref":"released #29b03ab2","at":"2026-12-07T17:04:31Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-app-chrome.md","sig":"12624e00","clause":"all","state":"live-owed","ref":"released #29b03ab2","at":"2026-12-07T17:04:31Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-executor-account-routes.md","sig":"184fcf5b","clause":"all","state":"live-owed","ref":"released #29b03ab2","at":"2026-12-07T17:04:33Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-result-store.md","sig":"4758d848","clause":"all","state":"live-owed","ref":"released #29b03ab2","at":"2026-12-07T17:04:38Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-sma-command-knowledge.md","sig":"9f66cf15","clause":"all","state":"live-owed","ref":"released #29b03ab2","at":"2026-12-07T17:04:40Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-sma-security-first.md","sig":"2700e009","clause":"all","state":"live-owed","ref":"released #29b03ab2","at":"2026-12-07T17:04:42Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-fu-foundation.md","sig":"380cd5ef","clause":"all","state":"landed","ref":"bca672536c354a1fec4f6c37b77992c9acf22557","at":"2026-12-07T19:38:12Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-sma-content-translation.md","sig":"d5848442","clause":"all","state":"landed","ref":"24234d4e3649f1edc7519046223117ab94576794","at":"2026-12-07T20:57:13Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-sma-content-translation.md","sig":"d5848442","clause":"all","state":"landed","ref":"1ceae401902a7dfe779a388fd39c1fcc9dbfdfba","at":"2026-12-07T20:57:13Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-fu-foundation.md","sig":"88947d90","clause":"all","state":"landed","ref":"bdc0ba676d0453e5aef297f8062ae2d6ebbcf2da","at":"2026-12-07T21:48:35Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-fu-foundation.md","sig":"4c68f124","clause":"all","state":"landed","ref":"4e5b4337a63e05fe237b6c17e92bdfe08f556df7","at":"2026-12-07T21:48:36Z"}
