@@ -200,12 +200,14 @@ def test_p04_inverse_a_blocked_stop_without_an_admission_writes_nothing(wl):
 
 
 def test_p05_the_block_footer_names_the_hint_propose_outlet(wl):
-    """CONTROL: before P0.5 the footer ordered a fix and offered no way to record a misfire that cannot be fixed this turn."""
+    """CONTROL: before P0.5 the footer ordered a fix and offered no way to record a misfire that cannot be fixed this turn. Since 4b01a9ce9b (operator ruling 2026-12-07) a misfire is fixed in the turn that meets it, inline or by a tracked lease writer, and `--hint-propose` is named only for a lesson no code can enforce."""
     three_rotating(wl)
     reason = json.loads(wl.run().out)["reason"]
-    assert "worklist.py --hint-propose deadbeef '<lesson>' SOURCE: <check-key>" in reason, reason[
+    assert "this session fixes it in this turn" in reason, reason[-500:]
+    assert "worklist.py --add deadbeef '<the misfire, with the exact output>'" in reason, reason[
         -500:
     ]
+    assert "--hint-propose is only for a lesson no code can enforce" in reason, reason[-500:]
 
 
 AGENT = "a1234567890abcdef"
