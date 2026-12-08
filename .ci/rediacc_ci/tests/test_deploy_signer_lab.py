@@ -22,6 +22,12 @@ KEYS = {
 
 
 @pytest.fixture(autouse=True)
+def _no_session_transcript(monkeypatch):
+    """No live session transcript proves an operator answer here; a test that needs one plants it."""
+    monkeypatch.setattr(proof, "session_transcript", lambda: None)
+
+
+@pytest.fixture(autouse=True)
 def _nothing_declared(monkeypatch):
     """The live `.ci/config/bench-production.json` decides nothing here; a test that needs a declaration passes one. The default read returns one entry held by a region no signer is named for, because an EMPTY declaration refuses every stop (review 856c142a.1)."""
     monkeypatch.setattr(
@@ -413,6 +419,21 @@ MALFORMED_ASKED = (
 )
 
 
+def _operator_answered(monkeypatch, tmp_path, at):
+    """This session's transcript holds one AskUserQuestion whose answer the harness recorded at `at`."""
+    ask = {
+        "timestamp": "2026-12-08T08:00:00.000Z",
+        "message": {"content": [{"type": "tool_use", "name": "AskUserQuestion", "id": "toolu_q"}]},
+    }
+    answer = {
+        "timestamp": at,
+        "message": {"content": [{"type": "tool_result", "tool_use_id": "toolu_q"}]},
+    }
+    path = tmp_path / "session.jsonl"
+    path.write_text("".join(json.dumps(r) + "\n" for r in (ask, answer)), encoding="utf-8")
+    monkeypatch.setattr(proof, "session_transcript", lambda: str(path))
+
+
 def _protected_in(region: str):
     def declared():
         return [
@@ -425,10 +446,11 @@ def _protected_in(region: str):
 
 
 @pytest.mark.parametrize("signer", ["signer-bench-eu", "signer-bench-us", "signer-bench-asia"])
-def test_a_protected_bench_signer_is_admitted_with_a_well_formed_operator_answer(
+def test_a_protected_bench_signer_is_admitted_with_a_proven_operator_answer(
     signer, monkeypatch, tmp_path, capsys
 ):
-    """Operator ruling ASKED:2026-12-08T13:33Z: a protected bench signer may be stopped briefly when the caller names an operator answer `ASKED:<YYYY-MM-DDTHH:MM>Z`; the override is printed."""
+    """Operator ruling ASKED:2026-12-08T13:33Z: a protected bench signer may be stopped briefly when the caller names an operator answer `ASKED:<YYYY-MM-DDTHH:MM>Z` that this session's transcript records; the override is printed."""
+    _operator_answered(monkeypatch, tmp_path, "2026-12-08T13:35:20.000Z")
     _plant_regions(monkeypatch, tmp_path, {"eu": True, "us": True, "asia": True})
     region = signer.rsplit("-", 1)[1]
     here = _protected_in(region)
@@ -445,6 +467,25 @@ def test_a_protected_bench_signer_is_admitted_with_a_well_formed_operator_answer
     clear = _protected_in("us" if region != "us" else "eu")
     ds.stop_signer(signer, asked=ASKED, run=run, env=KEYS, protected=clear)
     assert ASKED not in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("answered_at", [None, "2026-12-08T09:00:00.000Z"])
+def test_a_well_formed_minute_no_operator_answer_proves_does_not_admit(
+    answered_at, monkeypatch, tmp_path
+):
+    """Review 646208e7.1: a minute of the right form that matches no AskUserQuestion answer in this session's transcript (or with no transcript at all) keeps the declared refusal, and nothing is deleted."""
+    if answered_at:
+        _operator_answered(monkeypatch, tmp_path, answered_at)
+    here = _protected_in("eu")
+    reason = ds.stop_refusal("signer-bench-eu", asked=ASKED, protected=here)
+    assert "production licences" in reason, reason
+    assert "not proven" in reason, reason
+    run = FakeRun()
+    with pytest.raises(proof.LabError, match="not proven"):
+        ds.stop_signer("signer-bench-eu", asked=ASKED, run=run, env=KEYS, protected=here)
+    with pytest.raises(proof.LabError, match="not proven"):
+        ds.cut_region("eu", asked=ASKED, run=run, env=KEYS, protected=here)
+    assert run.calls == []
 
 
 @pytest.mark.parametrize("asked", MALFORMED_ASKED)

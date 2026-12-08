@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import dataclasses
+import json
 import pathlib
 from typing import TYPE_CHECKING, Any, cast
 
@@ -936,13 +937,43 @@ def test_a_bench_named_signer_the_lab_declares_protected_is_refused() -> None:
 ASKED = "ASKED:2026-12-08T13:35Z"
 
 
+def plant_transcript(tmp_path: pathlib.Path, answered_at: str) -> pathlib.Path:
+    """A session transcript holding one AskUserQuestion whose answer the harness recorded at `answered_at`."""
+    ask = {
+        "timestamp": "2026-12-08T08:00:00.000Z",
+        "message": {"content": [{"type": "tool_use", "name": "AskUserQuestion", "id": "toolu_q"}]},
+    }
+    answer = {
+        "timestamp": answered_at,
+        "message": {"content": [{"type": "tool_result", "tool_use_id": "toolu_q"}]},
+    }
+    path = tmp_path / "session.jsonl"
+    path.write_text("".join(json.dumps(r) + "\n" for r in (ask, answer)), encoding="utf-8")
+    return path
+
+
+def operator_answered(monkeypatch: pytest.MonkeyPatch, tmp_path: pathlib.Path, at: str) -> None:
+    """This session's transcript holds an operator answer recorded at `at`."""
+    path = plant_transcript(tmp_path, at)
+    monkeypatch.setattr(proof, "session_transcript", lambda: str(path))
+
+
+@pytest.fixture(autouse=True)
+def _no_session_transcript(monkeypatch: pytest.MonkeyPatch) -> None:
+    """No live session transcript proves anything here; a test that needs an operator answer plants one."""
+    monkeypatch.setattr(proof, "session_transcript", lambda: None)
+
+
 def run_asked(verb: str, lab: FakeLab, asked: str) -> tuple[int, list[str]]:
     lines: list[str] = []
     rc = proof.run_verb(verb, cast("proof.Lab", lab), bench=True, asked=asked, out=lines.append)
     return rc, lines
 
 
-def test_a_protected_bench_signer_is_stopped_with_a_well_formed_operator_answer() -> None:
+def test_a_protected_bench_signer_is_stopped_with_a_proven_operator_answer(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: pathlib.Path
+) -> None:
+    operator_answered(monkeypatch, tmp_path, "2026-12-08T13:35:20.000Z")
     for verb, driver in (("signer", "stop_signer"), ("region-loss", "cut_region")):
         lab = FakeLab(stop_refusals={"signer-bench-eu": PRODUCTION})
         rc, lines = run_asked(verb, lab, ASKED)
@@ -959,6 +990,44 @@ def test_a_protected_bench_signer_is_stopped_with_a_well_formed_operator_answer(
         assert rc == 1, (verb, lines)
         assert driver not in lab.calls
         assert not any(ASKED in line for line in lines)
+
+
+@pytest.mark.parametrize("answered_at", [None, "2026-12-08T09:00:00.000Z"])
+def test_a_well_formed_minute_no_operator_answer_proves_admits_nothing(
+    answered_at: str | None, monkeypatch: pytest.MonkeyPatch, tmp_path: pathlib.Path
+) -> None:
+    """Review 646208e7.1: a minute of the right form that matches no AskUserQuestion answer in this session's transcript (or with no transcript at all) is refused, so a caller cannot type a minute the operator never gave."""
+    if answered_at:
+        operator_answered(monkeypatch, tmp_path, answered_at)
+    for verb, driver in (("signer", "stop_signer"), ("region-loss", "cut_region")):
+        lab = FakeLab(stop_refusals={"signer-bench-eu": PRODUCTION})
+        rc, lines = run_asked(verb, lab, ASKED)
+        assert rc == 1, (verb, lines)
+        assert any(
+            line.startswith("BROKEN  signer-bench-eu may be stopped")
+            and "not proven" in line
+            and "transcript" in line
+            for line in lines
+        ), (verb, lines)
+        assert driver not in lab.calls
+        assert lab.asked_seen == []
+
+
+def test_the_session_transcript_is_found_by_the_harness_session_id(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: pathlib.Path
+) -> None:
+    """`session_transcript` reads `<CLAUDE_CONFIG_DIR>/projects/*/<CLAUDE_CODE_SESSION_ID>.jsonl` from any project directory. CONTROL: an unset, path-shaped or unknown id finds nothing."""
+    monkeypatch.undo()
+    sid = "d778be9d-a8e6-4b88-a419-e8a03e7e9888"
+    planted = tmp_path / "projects" / "-home-x-console" / f"{sid}.jsonl"
+    planted.parent.mkdir(parents=True)
+    planted.write_text("{}\n", encoding="utf-8")
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path))
+    monkeypatch.setenv(proof.SESSION_ENV, sid)
+    assert proof.session_transcript() == str(planted)
+    for other in ("", "../projects/-home-x-console/" + sid, "d778be9d-0000-4000-8000-000000000000"):
+        monkeypatch.setenv(proof.SESSION_ENV, other)
+        assert proof.session_transcript() is None, other
 
 
 @pytest.mark.parametrize(
@@ -1004,7 +1073,10 @@ def test_the_operator_answer_does_not_lift_a_refusal_the_lab_keeps() -> None:
     assert "stop_signer" not in lab.calls
 
 
-def test_the_cli_takes_the_operator_answer_for_the_stopping_verbs_only() -> None:
+def test_the_cli_takes_the_operator_answer_for_the_stopping_verbs_only(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: pathlib.Path
+) -> None:
+    operator_answered(monkeypatch, tmp_path, "2026-12-08T13:35:00.000Z")
     lab = FakeLab(stop_refusals={"signer-bench-eu": PRODUCTION})
     argv = ["signer", "--bench", "--protected-stop-asked", ASKED]
     assert proof.main(argv, lab=cast("proof.Lab", lab)) == 0

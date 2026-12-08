@@ -25,12 +25,14 @@ import dataclasses
 import datetime
 import functools
 import importlib
+import os
 import pathlib
 import re
 import sys
 import time
 from typing import TYPE_CHECKING, Protocol
 
+from rediacc_ci import paths
 from rediacc_ci.core import resource_lock, toolchain
 from rediacc_ci.well_known import INFRA_DOMAIN
 
@@ -400,11 +402,49 @@ def asked_shape_refusal(asked: str) -> str:
     return "" if m else f"the override {asked!r} is not an operator answer {ASKED_FORM}"
 
 
+# The harness's id for this session (`wl_core.resolve_session_id` reads the same variable); its transcript is the one record of an operator answer the session cannot write by describing it.
+SESSION_ENV = "CLAUDE_CODE_SESSION_ID"
+_SESSION_ID_RE = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
+
+
+def session_transcript() -> str | None:
+    """This session's transcript, `<projects>/*/<$CLAUDE_CODE_SESSION_ID>.jsonl` under `$CLAUDE_CONFIG_DIR` (else `~/.claude`), or None when the id is unset or not a session id, or no single transcript carries it. Read across every project directory, because a proof runs from the proof tree while the session's transcript lives under the checkout it started in."""
+    sid = os.environ.get(SESSION_ENV, "").strip()
+    if not _SESSION_ID_RE.fullmatch(sid):
+        return None
+    base = os.environ.get("CLAUDE_CONFIG_DIR")
+    projects = (pathlib.Path(base) if base else pathlib.Path.home() / ".claude") / "projects"
+    hits = sorted(projects.glob(f"*/{sid}.jsonl"))
+    return str(hits[0]) if len(hits) == 1 else None
+
+
+def asked_proof_refusal(asked: str) -> str:
+    """Why the minute in `asked` is not proven an operator answer, or "" when it is: it must match an AskUserQuestion answer in this session's transcript (`session_transcript`) within the window of `wl_checks._asked_in_transcript`, the proof the push guards and `release.local_gates --force-asked` share (review 646208e7.1: a minute of the right form alone admitted a stop the operator never answered)."""
+    transcript = session_transcript()
+    if not transcript:
+        return (
+            f"the override {asked} is not proven: no transcript of this session was found "
+            f"(${SESSION_ENV} names none), and only an operator answer the harness recorded admits the stop"
+        )
+    paths.on_sys_path(paths.hooks_stop_dir())
+    try:
+        wl_checks = importlib.import_module("wl_checks")
+    except ImportError as exc:
+        return f"the override {asked} is not proven: wl_checks does not import ({exc})"
+    if wl_checks._asked_in_transcript(asked, transcript):
+        return ""
+    window = getattr(wl_checks, "ASKED_WINDOW_S", "?")
+    return (
+        f"the override {asked} is not proven: no AskUserQuestion answer within {window} s of that "
+        f"minute in this session's transcript {transcript}"
+    )
+
+
 def asked_refusal(signer: str, asked: str) -> str:
-    """Why the operator answer `asked` cannot admit stopping the protected signer `signer`, or "" when it can: it must be well formed (`asked_shape_refusal`) and `signer` a bench signer (`signer-bench-*`); a production signer is never stopped, whatever the answer. It lifts only a declared-subscription refusal: the lab keeps an empty or unreadable declaration's refusal (`deploy_signer.stop_refusal`)."""
+    """Why the operator answer `asked` cannot admit stopping the protected signer `signer`, or "" when it can: `signer` must be a bench signer (`signer-bench-*`), `asked` well formed (`asked_shape_refusal`) and its minute proven an operator answer in this session's transcript (`asked_proof_refusal`); a production signer is never stopped, whatever the answer. It lifts only a declared-subscription refusal: the lab keeps an empty or unreadable declaration's refusal (`deploy_signer.stop_refusal`)."""
     if not signer.startswith(BENCH_SIGNER_PREFIX):
         return f"the override admits only a bench signer ({BENCH_SIGNER_PREFIX}*), not {signer}"
-    return asked_shape_refusal(asked)
+    return asked_shape_refusal(asked) or asked_proof_refusal(asked)
 
 
 def _asked_kw(p: Proof) -> dict[str, str]:
@@ -441,7 +481,7 @@ def _restore(lab: Lab, p: Proof, signer: str, caller: str, *, region: str = "") 
 
 
 def _may_stop(lab: Lab, p: Proof, *signers: str) -> bool:
-    """Ask before any of `signers` is stopped or cut. The lab's `stop_refusal` is asked for every signer, whatever its name, and a reason it gives refuses the stop: the name prefix never short-circuits that read (review 72da208f.1). A refused bench signer is admitted only when the run names an operator answer (`Proof.asked`, `--protected-stop-asked`) that `asked_refusal` accepts and the lab, asked again with it, lifts its refusal; the admission is printed as a note. With no reason given, a bench signer (`signer-bench-*`) may be stopped briefly (operator ruling ASKED:2026-12-08T11:36Z), and any other signer is a production signer and is refused, because the lab never stops one. Each refusal is a broken claim, and the caller then stops nothing; a lab error is a refusal too."""
+    """Ask before any of `signers` is stopped or cut. The lab's `stop_refusal` is asked for every signer, whatever its name, and a reason it gives refuses the stop: the name prefix never short-circuits that read (review 72da208f.1). A refused bench signer is admitted only when the run names an operator answer (`Proof.asked`, `--protected-stop-asked`) that `asked_refusal` accepts (well formed, and its minute an operator answer in this session's transcript) and the lab, asked again with it, lifts its refusal; the admission is printed as a note. With no reason given, a bench signer (`signer-bench-*`) may be stopped briefly (operator ruling ASKED:2026-12-08T11:36Z), and any other signer is a production signer and is refused, because the lab never stops one. Each refusal is a broken claim, and the caller then stops nothing; a lab error is a refusal too."""
     allowed = True
     for signer in signers:
         try:
