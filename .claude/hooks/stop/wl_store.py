@@ -2508,17 +2508,19 @@ def import_legacy(worklist, again=False, root=None):
     )
 
 
-def migrate_candidates(worklist, fold, me, projects_dir=None, events=None):
+def migrate_candidates(worklist, fold, me, projects_dir=None, events=None, root=None):
     """Sessions with un-migrated remaining work that are not demonstrably live.
 
-    Returns a list of dicts, richest first: the operator picks from this and nothing moves until they do.
+    Returns a list of dicts, richest first: the operator picks from this and nothing moves until they do. `root` is the store's checkout root; a worklist path cannot be turned back into one, so a caller that is not standing in the store's project passes it, and the transcript directory and the branch lookup follow it (the cwd's project when None).
     """
+    if root is None:
+        root = C.project_root(C.project_start())
     if projects_dir is None:
-        projects_dir = default_projects_dir()
+        projects_dir = default_projects_dir(root)
     me8 = str(me or "")[:8]
     mine = {me8} | set(fold.aliases_of(me8) if hasattr(fold, "aliases_of") else [])
     if events is None:
-        events = _read_events(worklist)
+        events = _read_events(worklist, root)
     already = {str((r.get("mg") or {}).get("from") or "") for r in fold.items if r.get("mg")}
     handed = set()
     for ev in events:
@@ -2536,7 +2538,6 @@ def migrate_candidates(worklist, fold, me, projects_dir=None, events=None):
             continue
         by_owner.setdefault(owner, []).append((rid, rec))
 
-    root = C.project_root(C.project_start())
     my_branch = _branch_of(root)
 
     def _newest_branch_host(owner):
@@ -2706,15 +2707,18 @@ def plan_candidates(root):
     return out
 
 
-def migrate_items(worklist, fold, me, prev, projects_dir=None, events=None):
+def migrate_items(worklist, fold, me, prev, projects_dir=None, events=None, root=None):
     """Re-tag prev's remaining items to me. (moved, refused) or raises ValueError.
 
     RE-TAG, not alias: the operator chose it, and it has the property that matters here -- after the move the items are MINE, so the Stop hook blocks on them exactly as it would on work I typed myself. An alias would have left them owned by a session that no longer exists.
 
     The originals are ticked `[x]` with a note naming the new id. Nothing is deleted and nothing is rewritten; both facts stay in an append-only log, so the history still says who really did the work.
+    `root` is the store's checkout root (see `migrate_candidates`); the cwd's project when None.
     """
+    if root is None:
+        root = C.project_root(C.project_start())
     if projects_dir is None:
-        projects_dir = default_projects_dir()
+        projects_dir = default_projects_dir(root)
     me8, prev8 = str(me or "")[:8], str(prev or "")[:8]
     if not me8 or not prev8:
         raise ValueError("both a session and a predecessor are required")

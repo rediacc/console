@@ -17,6 +17,8 @@ import sys
 import time
 from typing import TYPE_CHECKING
 
+import pytest
+
 from rediacc_hooks.tests.wlfix import import_wl
 
 if TYPE_CHECKING:
@@ -1033,3 +1035,37 @@ def test_215b_a_named_prefix_still_moves_a_recent_other_host_session(wl):
     stamp_host(wl, "remote02", "ffffffffffff", 60)
     out = mig(wl, "remote02")
     assert "migrated 1 item(s) from remote02" in out, out[:600]
+
+
+# ---- the transcript directory follows the store's root, not the cwd (review 47865dce.1) --------
+
+
+def test_migrate_resolves_the_transcript_directory_from_the_given_root_not_the_cwd(
+    tmp_path, monkeypatch
+):
+    """`migrate_candidates` and `migrate_items` defaulted `projects_dir` with `default_projects_dir()` and no root, so the directory followed the cwd's project while `compact_store` used the store's root. Run from an unrelated directory, both must now ask for the transcripts of the root they were handed. Control: with no root the cwd's project, not the given one, is the default."""
+    store = import_wl("wl_store")
+    main = tmp_path / "console"
+    main.mkdir()
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    monkeypatch.chdir(elsewhere)
+    asked = []
+
+    def spy(root=None):
+        asked.append(root)
+        return []
+
+    monkeypatch.setattr(store, "default_projects_dir", spy)
+    fold = store.Fold([], "", [])
+    worklist = tmp_path / "wl.md"
+    store.migrate_candidates(worklist, fold, "deadbeef", root=main)
+    assert asked == [main], asked
+    del asked[:]
+    with pytest.raises(ValueError, match="predecessor"):
+        store.migrate_items(worklist, fold, "deadbeef", "", root=main)
+    assert asked == [main], asked
+    del asked[:]
+    store.migrate_candidates(worklist, fold, "deadbeef")
+    assert len(asked) == 1, asked
+    assert asked[0] != main, asked
