@@ -1732,6 +1732,11 @@ for label, pair, (row_name, row_command) in REVERSE:
         print("%s: %r refused again" % (label, row_name))
 
 WALK_OFF = ("WORKTREE_ADD, scan) or runs_worktree_add(cmd))", "WORKTREE_ADD, scan))")
+# Review a6d0a620.1: the JS family's phrase readings made again on the decoded text, taken out.
+JS_DECODE_OFF = (
+    "    if family in SLASH_FAMILIES and SOURCE_ESCAPE.search(masked):\n",
+    "    if False:\n",
+)
 
 # THE REWORK'S OWN PLANTS: back to dd6898eb0's adjacency-only script arm, every shell APART script is admitted; without the written-script lookup in the `$` arm, the printf shape is admitted. So the APART rows are refused BY these lines, not by another arm.
 for label, pair, rows in (
@@ -1831,10 +1836,14 @@ for label, pair, rows in (
     # Review a6d0a620.1: each escape reading put back admits its own rows, so they are refused BY the decode, not by another arm.
     (
         "the mention reading reads an escape as a space",
-        (
-            "SOURCE_ESCAPE.sub(_decode_escape, LEASE_ROOT_TEXT",
-            'SOURCE_ESCAPE.sub(" ", LEASE_ROOT_TEXT',
-        ),
+        # The decoded phrase readings refuse these rows too (`\x61dd` decodes beside `worktree`), so each of the first two plants takes them out with it.
+        [
+            (
+                "SOURCE_ESCAPE.sub(_decode_escape, LEASE_ROOT_TEXT",
+                'SOURCE_ESCAPE.sub(" ", LEASE_ROOT_TEXT',
+            ),
+            JS_DECODE_OFF,
+        ],
         [
             _row(REFUSED, "a git invocation: run_sh_escaped_holes.ts"),
             _row(REFUSED, "a git invocation: run_sh_escaped_u_holes.ts"),
@@ -1842,15 +1851,18 @@ for label, pair, rows in (
     ),
     (
         "the prose reading drops an escape's backslash only",
-        (
-            'PHRASE_NOISE.sub("", SOURCE_ESCAPE.sub(_decode_escape, content))',
-            'PHRASE_NOISE.sub("", content)',
-        ),
+        [
+            (
+                'PHRASE_NOISE.sub("", SOURCE_ESCAPE.sub(_decode_escape, content))',
+                'PHRASE_NOISE.sub("", content)',
+            ),
+            JS_DECODE_OFF,
+        ],
         [_row(REFUSED, "a git invocation: run_sh_escaped_prose_holes.ts")],
     ),
     (
         "the JS phrase readings skip the decoded text",
-        ("    if family in SLASH_FAMILIES and SOURCE_ESCAPE.search(masked):\n", "    if False:\n"),
+        JS_DECODE_OFF,
         [_row(REFUSED, "a git invocation: spawn_escaped.ts")],
     ),
     (
@@ -1865,7 +1877,7 @@ for label, pair, rows in (
     # #3dc774ff: an alias spelled in a script is also refused by the git run walk once the script text is judged as a command line, so the script-arm plants take the walk out too, and each row is shown refused BY the reading it pins.
     planted: tuple[str, str] | list[tuple[str, str]] = pair
     if label not in {"the git run walk", "the $ arm without the written-script lookup"}:
-        planted = [pair, WALK_OFF]
+        planted = [*pair, WALK_OFF] if isinstance(pair, list) else [pair, WALK_OFF]
     admitted = [
         n
         for (n, _c), (rc, _e) in zip(
