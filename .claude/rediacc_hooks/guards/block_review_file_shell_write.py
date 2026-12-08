@@ -340,22 +340,39 @@ def _value_source(name, cmd, by_builtin):
     return "\n".join(texts) if texts else None
 
 
-# A RUN WHOSE NAME THE WALK CANNOT SPELL CLOBBERS ONLY WHAT ITS OWN TEXT CAN SAY (#5170eeed). `R=$PWD/ruff; T=a.py; $R format -- $T` leaves every variable unknown (`shellscan._opaque`), since `$R` might be `read` or `eval`, so with a commit message on the line naming `agent/reviews/<branch>/` the operand `$T` read as a review path (rc 2). Such a run can only assign from its own words, its input and the assignments of the names it expands, so when none of that text spells `reviews`, and nothing else on the line may assign NAME, NAME keeps its `NAME=value` words.
+# A RUN WHOSE NAME THE WALK CANNOT SPELL CLOBBERS ONLY WHAT IT CAN NAME (#5170eeed, review 58f525f3.1). `R=$PWD/ruff; T=a.py; $R format -- $T` leaves every variable unknown (`shellscan._opaque`), since `$R` might be `read` or `eval`, so with a commit message on the line naming `agent/reviews/<branch>/` the operand `$T` read as a review path (rc 2). A command word that is a path is a file bash runs, never a builtin, so it assigns nothing; any other unknown word may be `source` or `eval` (`$R ./f`, `$R "$(cat f)"`) and assign anything. A path run is still held to naming NAME the way `printf -v D`, `printf -vD`, `read D`, `getopts ab D`, `wait -p D` and `eval "D=..."` do (a word, a bundled option, a name in a variable or from outside the line), and only when no run may assign NAME and none names it does NAME keep its `NAME=value` words.
 _ASSIGNERS = frozenset(
     {"source", ".", "trap", "eval", "declare", "typeset", "local", "readonly", "export", "let"}
-    | {"getopts", "wait", "coproc"}
+    | {"getopts", "wait", "coproc", "printf", "read", "mapfile", "readarray"}
 )
+
+
+def _spelled(text, cmd):
+    """`text` with the `NAME=value` words of every name it expands appended, transitively, and the names among them the line never assigns."""
+    seen, outside = set(), set()
+    while names := set(re.findall(r"\$\{?([A-Za-z_]\w*)", text)) - seen:
+        seen |= (values := {n: _assignment_values(n, cmd) for n in sorted(names)}).keys()
+        outside |= {n for n, v in values.items() if not v}
+        text += " " + " ".join(v for vs in values.values() for v in vs)
+    return text, outside
+
+
+def _is_path(run, cmd):
+    """Whether a run's command word is a path: a word with a `/`, or a variable whose every `NAME=value` word starts with one and holds no substitution (`R="$(echo eval D=x)"` may be any builtin)."""
+    names = re.findall(r"\$\{?([A-Za-z_]\w*)", run.name)
+    vals = [run.name] if "/" in run.name else [v for n in names for v in _assignment_values(n, cmd)]
+    first = [(re.sub("[\"']", "", v).split() or [""])[0] for v in vals]
+    return bool(vals) and not re.search(r"\$\(|`", " ".join(vals)) and all("/" in f for f in first)
 
 
 def _only_unknown_names_clobber(name, cmd, runs):
     unknown = [r for r in runs if "$" in r.name or "`" in r.name]
-    text, seen = " ".join(" ".join([r.name, *r.argv, r.feed or ""]) for r in unknown), set()
-    while names := set(re.findall(r"\$\{?([A-Za-z_]\w*)", text)) - seen:
-        seen |= names
-        text += " " + " ".join(v for n in sorted(names) for v in _assignment_values(n, cmd))
+    args, outside = _spelled(" ".join(" ".join([*r.argv, r.feed or ""]) for r in unknown), cmd)
     others = " ".join(" ".join([*r.argv, r.feed or ""]) for r in runs)
     return bool(unknown) and not (
-        "reviews" in text
+        outside
+        or re.search(r"(?<![\w${])%s\b|(?<!\S)-[A-Za-z]+%s\b" % (name, name), args)
+        or not all(_is_path(r, cmd) for r in unknown)
         or re.search(r"\(\(|\$\[|\$\{%s:?=|\{%s\}[<>]" % (name, name), others)
         or any(
             r.name.rsplit("/", 1)[-1] in _ASSIGNERS

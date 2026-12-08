@@ -1194,6 +1194,48 @@ OWN_CASES = [
         "D=plain; $R x; . ./f; echo hi > $D/y.md; echo agent/reviews/x",
         True,
     ),
+    # Review 58f525f3.1 and its class: a command word the walk cannot spell that is no path may be any builtin (`source`, `eval`, `read` with its default REPLY), and a path run is held to naming NAME the way `printf -v`, `read`, `mapfile`, `getopts`, `wait -p` and `eval` do (a word, a bundled `-vNAME`, a name in a variable or from outside the line); a known `printf`/`read` whose name is bundled counts too. Each refused row was allowed after 58f525f3 (rc 0), and a path run that names nothing keeps the fallback.
+    *(
+        (
+            "control: an unknown command name assigning " + label,
+            "D=plain; " + body + "; echo hi > $D/y.md; echo agent/reviews/x",
+            True,
+        )
+        for label, body in (
+            ("by -v NAME", "R=$PWD/printf; $R -v D 'agent/re%s' views"),
+            ("by a bundled -vNAME", "R=$PWD/x; $R -vD 'agent/re%s' views"),
+            ("by a name in a variable", "X=D; R=$PWD/x; $R -v $X 'agent/re%s' views"),
+            ("by a name from outside the line", "R=$PWD/x; $R -v $X 'agent/re%s' views"),
+            ("from a file", "R=$PWD/x; $R D < f"),
+            ("by NAME=value pieces", 'Y=views; R=$PWD/x; $R "D=agent/re$Y"'),
+            ("by a command in a variable", "S='read D'; R=$PWD/x; $R $S < f"),
+            ("beside a bundled known printf", "printf -vD 'agent/re%s' views; R=$PWD/x; $R a"),
+            ("beside a bundled known read", "read -aD < f; R=$PWD/x; $R a"),
+        )
+    ),
+    *(
+        (
+            "control: an unknown command word that may be " + label,
+            body + "; echo agent/reviews/x",
+            True,
+        )
+        for label, body in (
+            ("read, assigning the default REPLY", "REPLY=plain; $R < f; echo hi > $REPLY/y.md"),
+            ("source", "D=plain; $R ./f; echo hi > $D/y.md"),
+            (
+                "source, made in a substitution",
+                "D=plain; R=$(echo source); $R ./f; echo hi > $D/y.md",
+            ),
+            ("eval", 'D=plain; R=$(echo eval); $R "$(cat f)"; echo hi > $D/y.md'),
+        )
+    ),
+    *(
+        (label, "D=plain; R=$PWD/x; " + body + "; echo hi > $D/y.md; echo agent/reviews/x", False)
+        for label, body in (
+            ("a path run naming no variable keeps its NAME=value words", "$R a b"),
+            ("a path run handed a file keeps its NAME=value words", "$R ./f"),
+        )
+    ),
     # #49595e90: an unreadable program is a review write only when the command or a source it may be made from names the review store; a readable program that mentions it as data does not make it one.
     (
         "an unreadable tsx program whose sibling run only mentions the directory",
@@ -1242,8 +1284,23 @@ MUTANTS = [
         ("if not texts and _only_unknown_names_clobber(name, cmd, runs):", "if False:"),
     ),
     (
-        "an unknown command name's own text never read (#5170eeed)",
-        ('        "reviews" in text\n', "        False\n"),
+        "an unknown command word that is no path read as one (58f525f3.1)",
+        ("        or not all(_is_path(r, cmd) for r in unknown)\n", ""),
+    ),
+    (
+        "a path run naming NAME never read as assigning it (58f525f3.1)",
+        (
+            '        or re.search(r"(?<![\\w${])%s\\b|(?<!\\S)-[A-Za-z]+%s\\b" % (name, name), args)\n',
+            "",
+        ),
+    ),
+    (
+        "a path run's name from outside the line never read as NAME (58f525f3.1)",
+        ("        outside\n        or", "        False\n        or"),
+    ),
+    (
+        "a known printf or read with a bundled name never an assigner (58f525f3.1)",
+        ('"coproc", "printf", "read", "mapfile", "readarray"}', '"coproc"}'),
     ),
     (
         "an edited tracked script never compared with HEAD (r92 seed S8)",
