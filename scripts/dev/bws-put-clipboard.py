@@ -86,17 +86,6 @@ def one_secret(value: bytes) -> str | None:
     return None
 
 
-def remove_secret_file(path: str) -> bool:
-    """Shred the file; False when it is still on disk afterwards."""
-    with contextlib.suppress(FileNotFoundError, subprocess.TimeoutExpired):
-        subprocess.run(["shred", "-u", path], check=False, timeout=30)
-    if os.path.exists(path):
-        with contextlib.suppress(OSError):
-            os.unlink(path)
-        return False
-    return True
-
-
 def store(value: bytes, names: list[str]) -> int:
     fd, path = tempfile.mkstemp(prefix="bws-put-")
     rc = 0
