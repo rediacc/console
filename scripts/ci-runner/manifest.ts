@@ -3686,7 +3686,11 @@ export const GATES: readonly GateSpec[] = [
     mutex: ['tree:repo'],
     writesTree:
       'copies packages/cli sources into packages/cli/.guard-mutations.<pid>.<rand>.tmp and mutates them there',
+    // DECLARED, NOT TRACED (2026-12-08): since 1aba8a361e the gate runs only the suites of the guards its change set reaches, and it reads that change set with `git diff --name-only <base>` against the working tree, so path-trace rules it whole-tree (it reads what every tracked file holds through the index) and strips its paths, and check:ci-gate-contract's shrink-only whole-tree baseline refuses a new id. The gate is carry-exempt (kind history), so these globs never reuse a result; they only steer ci:quick and --narrow selection. They are the CLI arm's traced set of 2026-11-18 plus what the hook arm reads and that trace never saw: the guard trees and every Python tree SHARED_TREES names (a change under any of them runs the full set), and the runner modules the gate imports for its push base (quick-select.ts, input-hash.ts and the two lib modules input-hash.ts imports).
     paths: [
+      '.ci/rediacc_ci/**',
+      '.claude/hooks/**',
+      '.claude/rediacc_hooks/**',
       '.npmrc',
       'package.json',
       'packages/cli/**',
@@ -3739,13 +3743,17 @@ export const GATES: readonly GateSpec[] = [
       'packages/shared/src/validation/cidr.ts',
       'packages/shared/tsconfig.json',
       'packages/www/package.json',
+      'scripts/ci-runner/input-hash.ts',
+      'scripts/ci-runner/quick-select.ts',
       'scripts/gates/check-guard-mutations.ts',
       'scripts/lib/console.ts',
       'scripts/lib/controls.ts',
+      'scripts/lib/entry-point.ts',
+      'scripts/lib/policy-paths.ts',
       'tsconfig.json',
     ],
     lists: ['', 'packages', 'scripts', 'scripts/gates', 'scripts/lib'],
-    pathsOrigin: 'traced',
+    pathsOrigin: 'declared',
     leaves: ['scripts/gates/check-guard-mutations.ts'],
     ci: {
       kind: 'step',
