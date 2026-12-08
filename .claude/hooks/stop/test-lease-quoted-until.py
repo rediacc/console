@@ -50,7 +50,7 @@ def classify(events, tag):
     return S.classify_items(fold, "sess")
 
 
-def lease(i, when, exp, note, worker="land:x-1"):
+def plant_dated_lease(i, when, exp, note, worker="land:x-1"):
     return {
         "ev": "lease",
         "id": i,
@@ -62,7 +62,7 @@ def lease(i, when, exp, note, worker="land:x-1"):
     }
 
 
-def add(i):
+def plant_dated_add(i):
     return {
         "ev": "add",
         "id": i,
@@ -77,19 +77,21 @@ def add(i):
 old = until(-H(minutes=30))
 
 ev = [
-    add("aaaaaaaa"),
-    lease("aaaaaaaa", -H(hours=2), -H(minutes=30), "queue: first"),
-    lease("aaaaaaaa", -H(minutes=5), H(minutes=100), ""),
+    plant_dated_add("aaaaaaaa"),
+    plant_dated_lease("aaaaaaaa", -H(hours=2), -H(minutes=30), "queue: first"),
+    plant_dated_lease("aaaaaaaa", -H(minutes=5), H(minutes=100), ""),
 ]
 o = classify(ev, "one")
 check("renewal with an empty note is not reported expired", [x for x in o[0] if "expired" in x], [])
 check("renewal with an empty note is in flight", [r["id"] for r in o[3]], ["aaaaaaaa"])
 
 ev = [
-    add("bbbbbbbb"),
-    lease("bbbbbbbb", -H(hours=2), -H(minutes=30), "queue: first"),
-    lease("bbbbbbbb", -H(minutes=10), H(minutes=5), "stuck, the hook shows until:%s" % old),
-    lease("bbbbbbbb", -H(minutes=5), H(minutes=100), ""),
+    plant_dated_add("bbbbbbbb"),
+    plant_dated_lease("bbbbbbbb", -H(hours=2), -H(minutes=30), "queue: first"),
+    plant_dated_lease(
+        "bbbbbbbb", -H(minutes=10), H(minutes=5), "stuck, the hook shows until:%s" % old
+    ),
+    plant_dated_lease("bbbbbbbb", -H(minutes=5), H(minutes=100), ""),
 ]
 o = classify(ev, "two")
 check(
@@ -99,7 +101,13 @@ check(
 )
 check("the quoting item is in flight", [r["id"] for r in o[3]], ["bbbbbbbb"])
 
-o = classify([add("cccccccc"), lease("cccccccc", -H(hours=2), -H(minutes=30), "first")], "three")
+o = classify(
+    [
+        plant_dated_add("cccccccc"),
+        plant_dated_lease("cccccccc", -H(hours=2), -H(minutes=30), "first"),
+    ],
+    "three",
+)
 check(
     "control: a lease with only a past until is still reported expired",
     len([x for x in o[0] if "lease expired" in x]),
@@ -107,8 +115,8 @@ check(
 )
 
 ev = [
-    add("dddddddd"),
-    lease("dddddddd", -H(minutes=5), H(minutes=100), "the hook shows until:10:29Z"),
+    plant_dated_add("dddddddd"),
+    plant_dated_lease("dddddddd", -H(minutes=5), H(minutes=100), "the hook shows until:10:29Z"),
 ]
 o = classify(ev, "four")
 check(

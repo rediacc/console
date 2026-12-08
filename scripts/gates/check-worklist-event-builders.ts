@@ -59,6 +59,10 @@ const ALLOWED: Record<string, string> = {
     'the --migrate verb: its `add` is a NEW item and its `state` closes the original; both are real changes, not a reconstruction',
   plant_historical_peer_event:
     'test-backlog.py fixture: one raw 2020-dated `add` in a scratch store so a peer reads IDLE; no fold is rebuilt, and add_item would stamp now',
+  plant_dated_lease:
+    'test-lease-quoted-until.py fixture: a raw `lease` with a past `at` and `until` in a scratch store, so the quoted-until misfire can be replayed; no fold is rebuilt, and lease_item would stamp now',
+  plant_dated_add:
+    'test-lease-quoted-until.py fixture: a raw `add` dated four hours back in a scratch store, beside the dated leases above; no fold is rebuilt',
 };
 
 /** Floor for the corpus: see the VACUOUS refusal in main(). */
