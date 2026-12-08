@@ -3235,7 +3235,11 @@ def surface_new(root, branch, session_id, cfg=None):
             if f.oracle_refuted()
         )
     # HELD DURING A PICK SEQUENCE (PLAN-landing-all.md D5, box RV1). A cherry-pick, a sequencer or a live `land --all` commits the review records itself, so telling the lead to commit them mid-sequence sends it to commit into a half-landed tree.
-    if not pick_sequence_active(root):
+    active, land_problems = pick_sequence_state(root)
+    lines.extend(
+        "a land record could not be read, so no landing is assumed: %s" % p for p in land_problems
+    )
+    if not active:
         lines.append(
             "Review records (the ledger and any `<sha>.md`) ride the next commit (`git commit -F <msg> -- <paths> %s/`) or `worklist.py --review-commit <me>`; a push waits until they are committed."
             % pathlib.Path(REVIEWS_REL, branch_slug(branch))
@@ -3244,95 +3248,108 @@ def surface_new(root, branch, session_id, cfg=None):
 
 
 LAND_LOCK = "rediacc-land.lock"
-
-
-def _land_preflight():
-    """`rediacc_ci.dev.land_preflight`, the one rule for the holder of the land lock, through the canonical hop (`.claude/rediacc_hooks/syspath.py` `import_from_ci`); ImportError when it cannot load."""
-    helper = pathlib.Path(__file__).resolve().parents[2] / "rediacc_hooks" / "syspath.py"
-    spec = importlib.util.spec_from_file_location("_wl_review_syspath", helper)
-    if spec is None or spec.loader is None:
-        raise ImportError("cannot load %s" % helper)
-    syspath = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(syspath)
-    return syspath.import_from_ci("rediacc_ci.dev.land_preflight")
-
-
-def _land_holder_alive(pid, proc="/proc"):
-    """True while the pid a land lock names can still be its holder: `land_preflight.land_holder_alive`, the rule the land itself applies (a running `worktree land` or `worktree sync`; a pid `kill -0` reports gone, a zombie and a pid that is another program hold nothing; a command line that cannot be read holds the lock), read here over `proc`. A rule that cannot load holds the lock too, since its holder cannot be shown gone."""
-
-    def cmdline(p):
-        try:
-            raw = pathlib.Path(proc, str(p), "cmdline").read_bytes()
-        except FileNotFoundError:
-            return [] if os.path.isdir(os.path.join(proc, "self")) else None
-        except OSError:
-            return None
-        return [word.decode("utf-8", "replace") for word in raw.split(b"\0") if word]
-
-    try:
-        preflight = _land_preflight()
-    except ImportError as exc:
-        sys.stderr.write(
-            "review: the land-lock rule cannot load (%s); the lock is read as held\n" % exc
-        )
-        return True
-    return preflight.land_holder_alive(pid, cmdline=cmdline)
-
-
-def _land_lock_live(lock):
-    """True when `lock` (written by `worktree land <id> --all`) names a pid that is still a running land. A lock that exists but cannot be read or decoded, or whose first word is no usable pid (empty, not ASCII digits, zero), is held, since its holder cannot be shown gone; `wl_checks.land_lock_held` reads it the same way. A missing file, a pid `kill -0` reports gone, a zombie and a pid that is no land release it (`_land_holder_alive`)."""
-    try:
-        words = lock.read_text(encoding="utf-8").split()
-    except FileNotFoundError:
-        return False
-    except (OSError, ValueError):
-        return True
-    if not words or not (words[0].isascii() and words[0].isdigit()) or int(words[0]) == 0:
-        return True
-    return _land_holder_alive(int(words[0]))
-
-
 # A landing releases the lock while its check runs and leaves `rediacc-land.check.<pid>` (`<pid> <start ticks> <label>`) for that time; `.ci/rediacc_ci/dev/land_phase.py` writes it and holds the format. Read here without that module, as the lock is.
 LAND_CHECK_PREFIX = "rediacc-land.check."
-_STAT_STARTTIME = 19
+# The flags of a landing that picks and commits; the dry reading (`land <id>` alone) changes nothing.
+LAND_TOOL_FLAGS = ("--all", "--batch", "--batch-all")
 
 
-def _pid_start(pid):
-    """The start time of `pid` in clock ticks (`/proc/<pid>/stat` field 22), or 0 when /proc cannot say."""
+def _boxaudit():
+    """`wl_boxaudit`, which holds the /proc readers and the landing tool's argv (a3b408bdd9, review 62bba439.1); imported only once a land record exists, so a quiet repository pays nothing for it."""
+    import wl_boxaudit
+
+    return wl_boxaudit
+
+
+def land_tool_live(pid, root, proc="/proc", start=None, now=None, max_min=None):
+    """`(live, problem)` for the pid a land record names. `live` is True only when the pid is the landing tool of this checkout right now: argv[1:5] is `-m rediacc_ci worktree land` under a python argv[0] and a python exe, with `--all`, `--batch` or `--batch-all` after it, its cwd at or under `root`, started under `max_min` minutes ago (`wl_boxaudit.BATCH_LAND_MAX_MIN` by default) and, when `start` is given, started at those clock ticks. A gone pid, a zombie, another program (a reused pid, or a process that only carries the words somewhere in its argv) and a stale one are `(False, None)`. A live pid whose argv, exe, cwd or start cannot be read is `(False, problem)`: it relaxes nothing and the caller names it (review 62bba439.1 swept to this reader)."""
+    ba = _boxaudit()
+    max_min = ba.BATCH_LAND_MAX_MIN if max_min is None else max_min
+    where = os.path.join(proc, str(pid))
+    if not os.path.isdir(where):
+        return False, None
     try:
-        text = pathlib.Path("/proc", str(pid), "stat").read_text(encoding="utf-8", errors="replace")
-        return int(text.rsplit(")", 1)[1].split()[_STAT_STARTTIME])
-    except (OSError, ValueError, IndexError):
-        return 0
+        argv = ba._proc_argv(proc, pid)
+        if not argv:
+            return False, None
+        exe = os.path.basename(os.readlink(os.path.join(where, "exe")))
+        cwd = os.path.realpath(os.readlink(os.path.join(where, "cwd")))
+    except OSError as exc:
+        if not os.path.isdir(where):
+            return False, None
+        return False, "pid %d could not be read (%s: %s)" % (pid, type(exc).__name__, exc)
+    if not os.path.basename(argv[0]).startswith("python") or not exe.startswith("python"):
+        return False, None
+    if tuple(argv[1:5]) != ba.LAND_TOOL_ARGV or not any(f in argv[5:] for f in LAND_TOOL_FLAGS):
+        return False, None
+    root_real = os.path.realpath(str(root))
+    if cwd != root_real and not cwd.startswith(root_real + os.sep):
+        return False, None
+    if start is not None:
+        ticks = ba._start_ticks(proc, pid)
+        if ticks is None:
+            return False, "the start time of pid %d could not be read" % pid
+        if ticks != start:
+            return False, None
+    age = ba._proc_age_min(proc, pid, time.time() if now is None else now)
+    if age is None:
+        return False, "the age of pid %d could not be read" % pid
+    if age > max_min:
+        return False, None
+    return True, None
 
 
-def _check_phase_live(common):
-    """True when a landing under `common` is in its check phase: a marker naming a running pid with the start time it recorded. A marker of a gone or reused pid is stale; one that cannot be read or parsed is held, since its holder cannot be shown gone."""
+def land_lock_state(lock, root, proc="/proc", now=None):
+    """`(live, problems)` for `lock` (written by `worktree land`, `<pid> <label>`): live while its pid is the landing tool of `root` (`land_tool_live`). A missing file is `(False, [])`. A lock that exists and cannot be read or decoded, or whose first word is no usable pid (empty, not ASCII digits, zero), is `(False, [problem])`: an unreadable record relaxes nothing (review 62bba439.1)."""
+    try:
+        words = pathlib.Path(lock).read_text(encoding="utf-8").split()
+    except FileNotFoundError:
+        return False, []
+    except (OSError, ValueError) as exc:
+        return False, [
+            "the land lock %s could not be read (%s: %s)" % (lock, type(exc).__name__, exc)
+        ]
+    if not words or not (words[0].isascii() and words[0].isdigit()) or int(words[0]) == 0:
+        return False, ["the land lock %s holds no `<pid> <label>` line" % lock]
+    live, problem = land_tool_live(int(words[0]), root, proc=proc, now=now)
+    return live, [problem] if problem else []
+
+
+def check_phase_state(common, root, proc="/proc", now=None):
+    """`(live, problems)`: live when a check marker under `common` names a pid that is the landing tool of `root` at the start ticks the marker recorded (`land_tool_live`). A marker of a gone, reused or unrelated pid is stale. A marker that cannot be read or parsed, or that recorded no start ticks (`0`, /proc could not say when it was written), relaxes nothing and is named in `problems`."""
+    problems = []
     for marker in sorted(pathlib.Path(common).glob(LAND_CHECK_PREFIX + "*")):
         try:
             words = marker.read_text(encoding="utf-8").split()
         except FileNotFoundError:
             continue
-        except OSError:
-            return True
-        if len(words) < 2 or not words[0].isdigit() or not words[1].isdigit():
-            return True
+        except (OSError, ValueError) as exc:
+            problems.append(
+                "the check marker %s could not be read (%s: %s)" % (marker, type(exc).__name__, exc)
+            )
+            continue
+        if len(words) < 2 or not (
+            words[0].isascii() and words[0].isdigit() and words[1].isascii() and words[1].isdigit()
+        ):
+            problems.append("the check marker %s holds no `<pid> <start> <label>` line" % marker)
+            continue
         pid, start = int(words[0]), int(words[1])
-        try:
-            os.kill(pid, 0)
-        except ProcessLookupError:
+        if not start:
+            problems.append(
+                "the check marker %s records no start time, so pid %d cannot be shown to be its landing"
+                % (marker, pid)
+            )
             continue
-        except OSError:
-            return True
-        now = _pid_start(pid)
-        if start and now and now != start:
-            continue
-        return True
-    return False
+        live, problem = land_tool_live(pid, root, proc=proc, start=start, now=now)
+        if problem:
+            problems.append(problem)
+        if live:
+            return True, problems
+    return False, problems
 
 
-def pick_sequence_active(root):
-    """True while `root` is inside a pick sequence: a `CHERRY_PICK_HEAD`, a `sequencer` directory, a `<git-common-dir>/rediacc-land.lock` naming a live pid (PLAN-landing-all.md D5), or a landing in its check phase, which holds no lock and still commits the records itself."""
+def pick_sequence_state(root, proc="/proc", now=None):
+    """`(active, problems)`: active while `root` is inside a pick sequence: a `CHERRY_PICK_HEAD`, a `sequencer` directory, a `<git-common-dir>/rediacc-land.lock` naming the live landing tool of this checkout (PLAN-landing-all.md D5), or a landing of it in its check phase, which holds no lock and still commits the records itself. A land record that cannot be read is in `problems` and holds nothing."""
     root = pathlib.Path(root)
     rc, out = git(
         root,
@@ -3344,14 +3361,23 @@ def pick_sequence_active(root):
         "--git-common-dir",
     )
     if rc != 0:
-        return False
+        return False, []
     paths = [root / p for p in out.splitlines() if p.strip()]
     if len(paths) != 3:
-        return False
+        return False, []
     pick_head, sequencer, common = paths
     if pick_head.exists() or sequencer.is_dir():
-        return True
-    return _land_lock_live(common / LAND_LOCK) or _check_phase_live(common)
+        return True, []
+    lock_live, problems = land_lock_state(common / LAND_LOCK, root, proc=proc, now=now)
+    if lock_live:
+        return True, problems
+    phase_live, more = check_phase_state(common, root, proc=proc, now=now)
+    return phase_live, problems + more
+
+
+def pick_sequence_active(root, proc="/proc", now=None):
+    """`pick_sequence_state` without its problems."""
+    return pick_sequence_state(root, proc=proc, now=now)[0]
 
 
 # --------------------------------------------------------------------------- the verbs (sections 5 and 6)

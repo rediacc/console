@@ -725,11 +725,30 @@ def test_a_sequencer_directory_holds_the_commit_note(world):
     _assert_held(world, sha)
 
 
-def _land_like():
-    """A live process whose command line reads as a running land (`... worktree land`)."""
-    return subprocess.Popen(
-        [sys.executable, "-c", "import time; time.sleep(60)", "worktree", "land"]
+def _land_like(world):
+    """A live process that is the landing tool to every reader (`python -m rediacc_ci worktree land <id> --all`, in the checkout): a throwaway `rediacc_ci` package whose `__main__` only sleeps, so nothing lands. A process that only carries the words in its argv holds nothing for `pick_sequence_active` (review 62bba439.1; `test_wl_review_land_marker.py`)."""
+    pkg = world.tmp / "fake-land-tool" / "rediacc_ci"
+    pkg.mkdir(parents=True, exist_ok=True)
+    (pkg / "__init__.py").write_text("", encoding="utf-8")
+    (pkg / "__main__.py").write_text("import time\ntime.sleep(60)\n", encoding="utf-8")
+    argv = [sys.executable, "-m", "rediacc_ci", "worktree", "land", "w1", "--all"]
+    proc = subprocess.Popen(
+        argv, cwd=str(world.repo), env=dict(os.environ, PYTHONPATH=str(pkg.parent))
     )
+    deadline = time.monotonic() + 10
+    while time.monotonic() < deadline:
+        try:
+            if (
+                pathlib.Path("/proc", str(proc.pid), "cmdline").read_bytes().split(b"\0")[1]
+                == b"-m"
+            ):
+                return proc
+        except (OSError, IndexError):
+            pass
+        time.sleep(0.02)
+    proc.kill()
+    proc.wait()
+    raise AssertionError("the land-tool fixture never exec'd")
 
 
 def _no_land():
@@ -739,7 +758,7 @@ def _no_land():
 
 def test_a_land_lock_naming_a_live_pid_holds_the_commit_note(world):
     sha = _fresh_review(world)
-    holder = _land_like()
+    holder = _land_like(world)
     try:
         _land_lock(world).write_text("%d\n" % holder.pid, encoding="utf-8")
         assert R.pick_sequence_active(world.repo)
@@ -771,7 +790,7 @@ def test_e266e2b6_the_stop_hook_reads_the_land_lock_by_the_same_rule(world):
     finally:
         other.kill()
         other.wait()
-    holder = _land_like()
+    holder = _land_like(world)
     try:
         _land_lock(world).write_text("%d lease-x\n" % holder.pid, encoding="utf-8")
         assert checks.land_lock_held(world.repo), "the control: a running land holds the lock"
@@ -782,7 +801,7 @@ def test_e266e2b6_the_stop_hook_reads_the_land_lock_by_the_same_rule(world):
     assert not checks.land_lock_held(world.repo)
 
 
-# Review 86a9c663.1, 801b5b40.3, 21857c29.2/.3: a lock that exists but names no usable pid is held, by BOTH readers, and never reaches `os.kill`.
+# Review 86a9c663.1, 801b5b40.3, 21857c29.2/.3: a lock that exists but names no usable pid never reaches `os.kill`. The Stop hook reads it as held; the review hook reads it as no landing and names it, since an unreadable record relaxes nothing there (review 62bba439.1).
 UNUSABLE_LOCKS = {
     "undecodable": b"\xff\xfe\x00\xff",
     "empty": b"",
@@ -793,13 +812,15 @@ UNUSABLE_LOCKS = {
 
 
 @pytest.mark.parametrize("name", sorted(UNUSABLE_LOCKS))
-def test_a_lock_naming_no_usable_pid_is_held_by_both_readers(world, name, monkeypatch):
+def test_a_lock_naming_no_usable_pid_reaches_no_kill(world, name, monkeypatch):
     checks = wlfix.import_wl("wl_checks")
     _land_lock(world).write_bytes(UNUSABLE_LOCKS[name])
     killed = []
     monkeypatch.setattr(os, "kill", lambda pid, _sig: killed.append(pid))
     assert checks.land_lock_held(world.repo), "the Stop hook reads %s as held" % name
-    assert R._land_lock_live(_land_lock(world)), "the review hook reads %s as held" % name
+    live, problems = R.land_lock_state(_land_lock(world), world.repo)
+    assert not live, "the review hook reads %s as no landing" % name
+    assert len(problems) == 1, "the review hook names %s: %r" % (name, problems)
     assert killed == [], "a pid that is no pid never reaches kill(2): %r" % killed
 
 
@@ -807,7 +828,7 @@ def test_no_lock_file_is_held_by_neither_reader(world):
     checks = wlfix.import_wl("wl_checks")
     assert not _land_lock(world).exists()
     assert not checks.land_lock_held(world.repo)
-    assert not R._land_lock_live(_land_lock(world))
+    assert R.land_lock_state(_land_lock(world), world.repo) == (False, [])
 
 
 def test_a_land_lock_naming_a_dead_pid_prints_the_note_as_today(world):
@@ -827,12 +848,17 @@ def test_a_landing_in_its_check_phase_holds_the_commit_note(world):
     """The land lock is released while the check runs; the check marker keeps the note held, since the landing still commits the records itself."""
     sha = _fresh_review(world)
     assert not _land_lock(world).exists()
-    marker = _check_marker(world, os.getpid())
-    assert R.pick_sequence_active(world.repo)
-    _assert_held(world, sha)
-    # Control: with the marker gone the repository is quiet again.
-    marker.unlink()
-    assert not R.pick_sequence_active(world.repo)
+    holder = _land_like(world)
+    try:
+        marker = _check_marker(world, holder.pid, land_phase.start_ticks(holder.pid))
+        assert R.pick_sequence_active(world.repo)
+        _assert_held(world, sha)
+        # Control: with the marker gone the repository is quiet again.
+        marker.unlink()
+        assert not R.pick_sequence_active(world.repo)
+    finally:
+        holder.kill()
+        holder.wait()
 
 
 def test_a_check_marker_naming_a_dead_pid_prints_the_note_as_today(world):
@@ -842,24 +868,25 @@ def test_a_check_marker_naming_a_dead_pid_prints_the_note_as_today(world):
     _assert_noted(world, sha)
 
 
-def test_the_review_hook_reads_the_marker_the_landing_writes(world, monkeypatch):
-    """One file format, two readers: the marker `land_phase.enter_check` writes is active to `pick_sequence_active`, a reused pid (another start time) is not, and an unparsable marker is held. The start time is planted, so the reused-pid arm always runs, whether or not /proc reports one (review a6f4520a.6)."""
-    monkeypatch.setattr(R, "_pid_start", lambda _pid: 4242)
-    monkeypatch.setattr(land_phase, "start_ticks", lambda _pid: 4242)
-    marker = land_phase.enter_check(world.repo, "batch:w1,w2")
-    assert R.pick_sequence_active(world.repo)
-    pid, _start, label = marker.read_text(encoding="utf-8").split(None, 2)
-    # The reused-pid arm: the marker names another start time than the live pid's.
-    marker.write_text("%s %d %s" % (pid, 4243, label), encoding="utf-8")
-    assert not R.pick_sequence_active(world.repo)
-    # The same marker is held when /proc cannot say what the live start time is (0).
-    monkeypatch.setattr(R, "_pid_start", lambda _pid: 0)
-    assert R.pick_sequence_active(world.repo)
-    monkeypatch.setattr(R, "_pid_start", lambda _pid: 4242)
-    marker.write_text("garbage\n", encoding="utf-8")
-    assert R.pick_sequence_active(world.repo)
-    land_phase.leave_check(marker)
-    assert not R.pick_sequence_active(world.repo)
+def test_the_review_hook_reads_the_marker_the_landing_writes(world):
+    """One file format, two readers: the marker `land_phase.enter_check` writes for a running landing tool is active to `pick_sequence_active`, a reused pid (another start time) is not (review a6f4520a.6), and an unparsable marker is no landing and is named (review 62bba439.1)."""
+    holder = _land_like(world)
+    try:
+        marker = land_phase.enter_check(world.repo, "batch:w1,w2", pid=holder.pid)
+        assert R.pick_sequence_active(world.repo)
+        pid, start, label = marker.read_text(encoding="utf-8").split(None, 2)
+        # The reused-pid arm: the marker names another start time than the live pid's.
+        marker.write_text("%s %d %s" % (pid, int(start) + 1, label), encoding="utf-8")
+        assert not R.pick_sequence_active(world.repo)
+        marker.write_text("garbage\n", encoding="utf-8")
+        active, problems = R.pick_sequence_state(world.repo)
+        assert not active
+        assert len(problems) == 1, problems
+        land_phase.leave_check(marker)
+        assert not R.pick_sequence_active(world.repo)
+    finally:
+        holder.kill()
+        holder.wait()
 
 
 def test_a_quiet_repository_prints_the_note_as_today(world):
