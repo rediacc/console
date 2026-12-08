@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-08T15:00:30.412Z",
+  "generatedAt": "2026-12-08T18:53:32.302Z",
   "legs": [
     {
       "index": 1,
@@ -111,6 +111,7 @@
         "pytest:.ci/rediacc_ci/tests/test_proxies_go_unit.py",
         "pytest:.ci/rediacc_ci/tests/test_prsignals_pins.py",
         "pytest:.ci/rediacc_ci/tests/test_pytest_lease_reexec.py",
+        "pytest:.ci/rediacc_ci/tests/test_quality_bao_map.py",
         "pytest:.ci/rediacc_ci/tests/test_quality_bash_lib_migration_complete.py",
         "pytest:.ci/rediacc_ci/tests/test_quality_ci_gate_prerequisites.py",
         "pytest:.ci/rediacc_ci/tests/test_quality_ci_job_aggregation.py",
@@ -963,6 +964,7 @@
         "pytest:.ci/rediacc_ci/tests/test_ci_profiler_control.py",
         "pytest:.ci/rediacc_ci/tests/test_ci_profiler_sampler_linux.py",
         "pytest:.ci/rediacc_ci/tests/test_ci_trace_root_cause.py",
+        "pytest:.ci/rediacc_ci/tests/test_core_bao_env.py",
         "pytest:.ci/rediacc_ci/tests/test_core_bws_env.py",
         "pytest:.ci/rediacc_ci/tests/test_core_curl_stdin.py",
         "pytest:.ci/rediacc_ci/tests/test_core_env.py",
