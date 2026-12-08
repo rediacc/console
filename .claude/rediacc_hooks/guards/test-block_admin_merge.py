@@ -94,11 +94,14 @@ def groups_config(mode):
     return json.dumps({"mode": mode, "wiring": ["packages/cli/src/cli.ts"]})
 
 
-def write_groups_config(root, mode="advisory"):
-    """The mode file in a world built elsewhere (the VM and two-tree worlds): the gate reads it from the working tree, and with no plan there the verdict cannot run, which advisory mode admits."""
+def commit_groups_config(root, mode="advisory"):
+    """The mode file committed at HEAD of a world built elsewhere (the VM and two-tree worlds), returning the new HEAD. The gate reads the file at `origin/main` and at the judged head, never the working tree, so a world that only wrote it would fail closed on its absence; with no plan in the world the verdict cannot run, which advisory mode admits."""
     path = pathlib.Path(root) / GROUPS_CONFIG
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(groups_config(mode), encoding="utf-8")
+    _git(root, "add", "--", GROUPS_CONFIG)
+    _git(root, "commit", "-q", "-m", "chore(ci): the plan-group mode")
+    return _git(root, "rev-parse", "HEAD")
 
 
 def _make_checkout(mode="advisory", plans=None):
@@ -372,7 +375,8 @@ if (
 
 def _vm_world(cli, receipt):
     root = VMG.world(pathlib.Path(tempfile.mkdtemp(prefix="vm-", dir=RUN_TMP)) / "repo", cli=cli)
-    write_groups_config(root)
+    # On the branch, after the world's own work commit: the head carries the mode file and the VM arm still judges the work commit's paths (the config is no VM trigger path).
+    commit_groups_config(root)
     if receipt:
         VMG.plant_receipt(root)
     return root, VMG._git(root, "rev-parse", "HEAD")
@@ -448,15 +452,14 @@ def two_trees(record=True):
     main, landing = base / "main", base / "landing"
     main.mkdir()
     _git(main, "init", "-q", "--initial-branch=main")
-    _git(main, "commit", "-q", "--allow-empty", "-m", "seed")
+    # The mode file rides the seed, so `origin/main` and both published branch tips carry it and each branch's only commits past main stay the reviewed ones.
+    commit_groups_config(main)
     _git(main, "update-ref", "refs/remotes/origin/main", "HEAD")
     _git(main, "branch", LANDING)
     _git(main, "checkout", "-q", "-b", DEV)
     _git(main, "worktree", "add", "-q", str(landing), LANDING)
     tips = {DEV: _reviewed_commit(main, DEV, "dev.py")}
     tips[LANDING] = _reviewed_commit(landing, LANDING, "landing.py")
-    write_groups_config(main)
-    write_groups_config(landing)
     if record:
         common = pathlib.Path(_git(main, "rev-parse", "--path-format=absolute", "--git-common-dir"))
         (common / "rediacc-landing.json").write_text(
