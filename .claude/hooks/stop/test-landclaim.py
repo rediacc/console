@@ -24,7 +24,7 @@ STOP = _REAL.parent
 _CI = _REAL.parents[3] / ".ci" / "rediacc_ci"
 ME = "cafe0000"
 SID = ME + "-0000-4000-8000-000000000000"
-FLOOR = 48
+FLOOR = 66
 
 
 def _by_file(name):
