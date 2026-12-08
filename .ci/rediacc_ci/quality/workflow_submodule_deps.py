@@ -264,19 +264,27 @@ def named_workspaces(commands: Iterable[str]) -> list[str]:
 
 
 def entered_packages(cmd: str) -> list[str]:
-    """The packages a runner command starts in (`cd packages/X && npx vitest run`), sorted; [] unless EVERY runner line of `cmd` enters one.
+    """The packages a runner command starts in (`cd packages/X && npx vitest run`), sorted; [] unless EVERY runner of `cmd`, each one on a line included, enters one.
 
     A runner started inside a package reads that package's config only: packages/mobile is a standalone npm tree (no root workspace), so `(cd packages/mobile && npx vitest run)` is the only way to run its tests, and sweeping every package for it charged the Android build with packages/shared's private/renet reads. Read from the runner command itself, never from walked script bodies (a body that says `cd packages/cli` scopes nothing the job runs), and a runner line with no `cd packages/X &&` before it keeps the whole sweep.
     """
     entered: set[str] = set()
     for line in cmd.splitlines():
-        runner = TEST_RUNNERS.search(line)
-        if not runner:
-            continue
-        found = re.findall(r"\bcd\s+packages/([\w-]+)/?\s*&&", line[: runner.start()])
-        if not found:
-            return []
-        entered.add(found[-1])
+        # EVERY runner on the line is judged (review 1a01c898.1): `(cd packages/mobile && npx vitest run) && npx vitest run` ends with a root-level runner that sweeps every package. Each runner is read against the text since the previous runner; with no `cd` of its own it inherits that runner's package only while no `)`, `;`, `||` or `|` closed the scope between them.
+        previous: str | None = None
+        cursor = 0
+        for runner in TEST_RUNNERS.finditer(line):
+            segment = line[cursor : runner.start()]
+            found = re.findall(r"\bcd\s+packages/([\w-]+)/?\s*&&", segment)
+            if found:
+                package = found[-1]
+            elif previous and not re.search(r"[);|]|\bcd\b", segment):
+                package = previous
+            else:
+                return []
+            entered.add(package)
+            previous = package
+            cursor = runner.end()
     return sorted(entered)
 
 
@@ -590,12 +598,20 @@ def run_controls(subs: list[str], scripts: dict[str, str]) -> list[str]:
         failures.append(
             f"a runner started inside a package was scoped to {entered}, not ['mobile']"
         )
+    # Every runner on one line is judged, so two runners each scoped to the same package stay scoped.
+    twice = entered_packages(
+        "(cd packages/mobile && npx vitest run) && (cd packages/mobile && npx vitest run)"
+    )
+    if twice != ["mobile"]:
+        failures.append(f"two scoped runners on one line were scoped to {twice}, not ['mobile']")
     failures.extend(
         f"a runner line that does not start inside a package was scoped: {unscoped!r}"
         for unscoped in (
             "cd scripts && npx vitest run",
             "(cd packages/mobile && npx vitest run)\nnpx vitest run",
             "npx vitest run && cd packages/mobile",
+            "(cd packages/mobile && npx vitest run) && npx vitest run",
+            "(cd packages/mobile && npx vitest run) && (cd packages/cli && npx vitest run) && npx vitest run",
         )
         if entered_packages(unscoped)
     )
