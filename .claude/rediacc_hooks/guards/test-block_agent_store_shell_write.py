@@ -37,6 +37,8 @@ for rel, body in FILES.items():
     (WORLD / rel).parent.mkdir(parents=True, exist_ok=True)
     (WORLD / rel).write_text(body, encoding="utf-8")
 (WORLD / "agent" / "reggate-old").mkdir()
+# A directory with no stores under it: a bare store directory name written there names no directory.
+(WORLD / "sub-absent").mkdir()
 (WORLD / "rg").symlink_to(WORLD / "agent" / "reggate", target_is_directory=True)
 (WORLD / "wl").symlink_to(WORLD / "agent" / "worklist" / "d778be9d.jsonl")
 
@@ -69,6 +71,13 @@ WORLD_CASES = [
     ),
     ("an append to a store directory with a slash", "echo x >> agent/worklist/", False),
     ("a tee to a ledger directory", "echo x | tee -a agent/ledgers/", False),
+    # A bare store directory name is admitted only while the directory exists; where it is absent the write makes a file at the store's path (review d5854946.1).
+    (
+        "a redirect onto an absent store directory name",
+        "cd sub-absent && echo x > agent/reggate",
+        True,
+    ),
+    ("a redirect onto a store-like sibling name", "echo x > agent/reggate-old", False),
     (
         "a redirect into a file inside a store directory",
         "echo x > agent/ledgers/effort-outcomes.jsonl",

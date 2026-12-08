@@ -65,16 +65,15 @@ _HOW = {
     "remove": "%(name)s of %(path)s",
     "interpreter": "%(name)s code writing %(path)s",
 }
-# The readings that open their target as a file. A target spelled with a trailing `/`, or naming a store DIRECTORY itself, writes no store line: bash refuses `> agent/reggate/` and `> agent/reggate` with "Is a directory" (tee, truncate and sed -i fail the same way), and where the directory is absent the write makes a plain file that no store reader folds. So `echo ... > agent/reggate in this repo` in a sentence is no store write (check:ci-guard-mention-anchoring). A copy and a remove are not among them: `cp x agent/reggate/` lands inside the directory, and `rm -rf agent/reggate` empties every log in it.
+# The readings that open their target as a file. A target spelled with a trailing `/` opens nothing: the open fails with "Is a directory" whether or not the directory exists, so `echo ... > agent/reggate/ in this repo` in a sentence is no store write (check:ci-guard-mention-anchoring). A bare store DIRECTORY name opens nothing only while that directory exists (bash: "Is a directory"); where it is absent, `echo x > agent/reggate` creates a regular file at the store's own path, so it is refused then (review d5854946.1). A copy and a remove are not among them: `cp x agent/reggate/` lands inside the directory, and `rm -rf agent/reggate` empties every log in it.
 _OPENS_AS_FILE = frozenset(("redirect", "append", "tee", "truncate", "in-place"))
 _STORE_DIR = re.compile(r"(?:\A|/)agent/(?:reggate|worklist|ledgers)\Z")
 
 
 def _opens_no_file(write):
-    """Is `write` a file-opening reading of a word ending in `/`, or of a store directory itself, which writes no store line?"""
-    if write.how not in _OPENS_AS_FILE:
-        return False
-    return write.word.endswith("/") or bool(_STORE_DIR.search(os.path.normpath(write.path)))
+    """Is `write` a file-opening reading of a word ending in `/`, or of a store directory name that is a directory on disk, which writes no store line?"""
+    store_dir = _STORE_DIR.search(os.path.normpath(write.path)) and os.path.isdir(write.path)
+    return write.how in _OPENS_AS_FILE and (write.word.endswith("/") or bool(store_dir))
 
 
 def _lands_on_store(path):
