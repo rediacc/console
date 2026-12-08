@@ -18,6 +18,7 @@ from rediacc_ci.dev import land_phase
 from rediacc_ci.dev import worktree_lease as lease
 from rediacc_ci.dev import worktree_refresh as refresh_mod
 from rediacc_ci.dev import worktree_spike as spike
+from rediacc_ci.tests.test_dev_git_optional_locks import join_reader
 from rediacc_ci.tests.test_dev_worktree_lease import (
     SUB,
     TRAILERS,
@@ -1254,8 +1255,7 @@ def _status_reads_beside_index_writes(tree, rounds=100, min_reads=5, read=None):
         writes_ended = time.monotonic()
     finally:
         stop.set()
-        reader.result()  # re-raises whatever killed the reader, so a dead reader cannot pass vacuously
-        pool.shutdown()
+        join_reader(pool, reader, sys.exc_info()[1])
     overlapping = [r for r in reads if r <= writes_ended]
     assert len(overlapping) >= min_reads, (
         f"only {len(overlapping)} status reads overlapped the {rounds} index writes"

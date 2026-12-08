@@ -9,6 +9,7 @@ import concurrent.futures
 import pathlib
 import re
 import subprocess
+import sys
 import threading
 import time
 
@@ -50,6 +51,20 @@ def repo(tmp_path, monkeypatch):
     return tmp_path
 
 
+def join_reader(pool, future, write_error):
+    """Stop-side of a reader beside a write loop: always shut the pool down, and never drop an error. A reader that died re-raises here so it cannot pass vacuously; when the write loop raised too, the write loop's error is raised with the reader's chained as its cause (review 98397102.2)."""
+    try:
+        reader_error = future.exception()
+    finally:
+        pool.shutdown()
+    if write_error is not None:
+        if reader_error is not None:
+            raise write_error from reader_error
+        raise write_error
+    if reader_error is not None:
+        raise reader_error
+
+
 def _collisions(repo, reader, rounds=100, min_reads=MIN_OVERLAPPING_READS):
     """Run `reader()` in a thread while `rounds` `git add` calls run; the add failures that name index.lock. At least `min_reads` reads must finish before the adds end."""
     stop = threading.Event()
@@ -80,8 +95,7 @@ def _collisions(repo, reader, rounds=100, min_reads=MIN_OVERLAPPING_READS):
         adds_ended = time.monotonic()
     finally:
         stop.set()
-        looper.result()  # re-raises whatever killed the reader, so a dead reader cannot pass vacuously
-        pool.shutdown()
+        join_reader(pool, looper, sys.exc_info()[1])
     overlapping = [r for r in reads if r <= adds_ended]
     assert len(overlapping) >= min_reads, f"only {len(overlapping)} reads overlapped the adds"
     return failures
@@ -106,6 +120,25 @@ def test_control_a_read_that_finishes_after_the_adds_is_not_an_overlapping_read(
 
     with pytest.raises(AssertionError, match="only 0 reads overlapped"):
         _collisions(repo, lambda: time.sleep(2), rounds=1, min_reads=1)
+
+
+def test_control_both_the_add_loop_and_the_reader_raising_loses_neither_error(repo, monkeypatch):
+    """Review 98397102.2: the reader's error used to replace the add loop's. Now the add loop's error is raised with the reader's chained."""
+
+    def dying_reader():
+        raise RuntimeError("reader died")
+
+    real_run = subprocess.run
+
+    def failing_add(argv, **kwargs):
+        if "add" in argv:
+            raise OSError("add loop died")
+        return real_run(argv, **kwargs)
+
+    monkeypatch.setattr(subprocess, "run", failing_add)
+    with pytest.raises(OSError, match="add loop died") as caught:
+        _collisions(repo, dying_reader, rounds=1, min_reads=0)
+    assert isinstance(caught.value.__cause__, RuntimeError)
 
 
 class _Recorder:
