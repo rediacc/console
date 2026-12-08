@@ -172,6 +172,7 @@ PLAN_RECORDS = (
 #: 2026-11-30 (ede591202c vocabulary-parity gate): 72 -> 73. check:ci-vocabulary-parity's lock entry carries `names: ['**']` (a whole-name-set listing), so it joins the readers of every record like check:ci-domain-partition; the policy lacked it from the gate's first commit, and check:ci-record-paths was red on the tree until it was declared.
 #: 2026-12-03 (ci:quick red groups 3 4 7): 73 -> 74. check:ci-deploy-inventory joins: deploy_inventory.py PLAN_FILES names agent/plans/PLAN-cloud-inventory.md and its _done twin and plan_box_marks() reads them (deploy_inventory.py:445), a real plan reader the policy had not declared.
 #: 2026-12-03 (ci:quick red, check:ci-pytest): 74 -> 73. check:test-workers leaves the readers. It joined on 2026-11-30 through the `lists: ['.ci/config']` a cold vitest module cache traced (Node's nearest-package.json probe for ops-health.json), but the committed lock entry (re-traced in 901302cfed) names `.ci/config/ops-health.json` as a path and no `.ci/config` listing, and the gate opens no agent/ record and no plan-boxes.json, so the derivation no longer reaches it. Re-tracing it cold would bring the listing, and the entry, back.
+#: 2026-12-08 (item #4eac7404, check:ci-record-paths red on the tree with 57 undeclared readers): 73 -> 78. check:ci-config-parity, check:ci-hook-exec-baseline, check:ci-operator-rulings, check:ci-ops-health and check:ci-unsatisfiable-pid-wait join on the over-count rule. Their import closures reach plan_lifecycle.py (cites agent/plans, agent/INDEX.md and plan-boxes.json at :53 and :79-80), live_tier.py:38 (cites live-proof.jsonl), commit_policy.py:241 (scan root agent/) or wl_away.py:153 (a *.jsonl glob); check:ci-unsatisfiable-pid-wait joins through the `names: ['**']` of its lock entry (gates.lock.json:31875), like check:ci-domain-partition.
 PLAN_READERS = frozenset(
     {
         "check:ci-account-env-retired",
@@ -182,6 +183,7 @@ PLAN_READERS = frozenset(
         "check:ci-allowlist-key-matching",
         "check:ci-cli-contract",
         "check:ci-commit-citations",
+        "check:ci-config-parity",
         "check:ci-container-build-context",
         "check:ci-dead-python",
         "check:ci-decision-ids",
@@ -204,6 +206,7 @@ PLAN_READERS = frozenset(
         "check:ci-gh-retry-reads",
         "check:ci-go-module-sync",
         "check:ci-hint-corpus",
+        "check:ci-hook-exec-baseline",
         "check:ci-i18n-cli-key-usage",
         "check:ci-i18n-value-types",
         "check:ci-inner-timeout-reachable",
@@ -214,6 +217,8 @@ PLAN_READERS = frozenset(
         "check:ci-max-lines",
         "check:ci-model-invocable-commands",
         "check:ci-npmrc",
+        "check:ci-operator-rulings",
+        "check:ci-ops-health",
         "check:ci-pipefail-grep-q",
         "check:ci-plan-bindings",
         "check:ci-plan-boxes",
@@ -244,6 +249,7 @@ PLAN_READERS = frozenset(
         "check:ci-trap-registry",
         "check:ci-tree-shape",
         "check:ci-typecheck-scope-coverage",
+        "check:ci-unsatisfiable-pid-wait",
         "check:ci-unverified-downloads",
         "check:ci-vocabulary-parity",
         "check:cli-examples",
@@ -361,8 +367,8 @@ def test_the_plan_records_have_exactly_the_measured_readers(real_derivation):
         readers |= set(derived[glob]) - set(by_glob[glob]["notReaders"])
         declared |= set(by_glob[glob]["readers"])
     assert readers == PLAN_READERS, (sorted(readers - PLAN_READERS), sorted(PLAN_READERS - readers))
-    # The dated comments above are the decision record and say 73; the literal is the set they count.
-    assert len(PLAN_READERS) == 73, "PLAN_READERS holds %d; update the dated comments" % len(
+    # The dated comments above are the decision record and say 78; the literal is the set they count.
+    assert len(PLAN_READERS) == 78, "PLAN_READERS holds %d; update the dated comments" % len(
         PLAN_READERS
     )
     assert declared == PLAN_READERS, sorted(declared ^ PLAN_READERS)

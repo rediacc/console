@@ -136,6 +136,10 @@
           "evidence": ".ci/rediacc_ci/quality/trap_registry.py:761 (glob) *.md"
         },
         {
+          "id": "check:ci-hook-exec-baseline",
+          "evidence": ".ci/rediacc_ci/quality/agent_session_archival.py:306 (cite) agent/reviews"
+        },
+        {
           "id": "check:ci-i18n-cli-key-usage",
           "evidence": "scripts/gates/check-cli-i18n-key-usage.ts:100 (glob) **/*.{md,mdx,astro,ts,tsx,json}"
         },
@@ -168,6 +172,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:6182 (declared) names **"
         },
         {
+          "id": "check:ci-ops-health",
+          "evidence": ".ci/rediacc_ci/quality/agent_session_archival.py:306 (cite) agent/reviews"
+        },
+        {
           "id": "check:ci-pipefail-grep-q",
           "evidence": "scripts/ci-runner/gates.lock.json:4278 (declared) names **"
         },
@@ -186,6 +194,10 @@
         {
           "id": "check:ci-plan-deps",
           "evidence": ".ci/rediacc_ci/quality/trap_registry.py:761 (glob) *.md"
+        },
+        {
+          "id": "check:ci-plan-feedback",
+          "evidence": ".ci/rediacc_ci/quality/agent_session_archival.py:306 (cite) agent/reviews"
         },
         {
           "id": "check:ci-plan-folders",
@@ -270,6 +282,10 @@
         {
           "id": "check:ci-typecheck-scope-coverage",
           "evidence": "scripts/ci-runner/gates.lock.json:1459 (declared) names **"
+        },
+        {
+          "id": "check:ci-unsatisfiable-pid-wait",
+          "evidence": "scripts/ci-runner/gates.lock.json:31875 (declared) names **"
         },
         {
           "id": "check:ci-unverified-downloads",
@@ -445,6 +461,10 @@
           "evidence": ".claude/hooks/stop/wl_checks.py:2946 (glob) *.jsonl"
         },
         {
+          "id": "check:ci-hook-exec-baseline",
+          "evidence": ".claude/hooks/stop/wl_away.py:153 (glob) *.jsonl"
+        },
+        {
           "id": "check:ci-inner-timeout-reachable",
           "evidence": ".claude/rediacc_hooks/commit_policy.py:236 (root) agent/"
         },
@@ -473,6 +493,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:6182 (declared) names **"
         },
         {
+          "id": "check:ci-ops-health",
+          "evidence": ".claude/hooks/stop/wl_away.py:153 (glob) *.jsonl"
+        },
+        {
           "id": "check:ci-pipefail-grep-q",
           "evidence": "scripts/ci-runner/gates.lock.json:4278 (declared) names **"
         },
@@ -491,6 +515,10 @@
         {
           "id": "check:ci-plan-deps",
           "evidence": ".claude/hooks/stop/wl_checks.py:2946 (glob) *.jsonl"
+        },
+        {
+          "id": "check:ci-plan-feedback",
+          "evidence": ".claude/hooks/stop/wl_away.py:153 (glob) *.jsonl"
         },
         {
           "id": "check:ci-plan-folders",
@@ -563,6 +591,10 @@
         {
           "id": "check:ci-typecheck-scope-coverage",
           "evidence": "scripts/ci-runner/gates.lock.json:1459 (declared) names **"
+        },
+        {
+          "id": "check:ci-unsatisfiable-pid-wait",
+          "evidence": "scripts/ci-runner/gates.lock.json:31875 (declared) names **"
         },
         {
           "id": "check:ci-unverified-downloads",
@@ -725,6 +757,10 @@
           "evidence": ".claude/hooks/stop/wl_checks.py:2946 (glob) *.jsonl"
         },
         {
+          "id": "check:ci-hook-exec-baseline",
+          "evidence": ".claude/hooks/stop/wl_away.py:153 (glob) *.jsonl"
+        },
+        {
           "id": "check:ci-inner-timeout-reachable",
           "evidence": ".claude/rediacc_hooks/commit_policy.py:236 (root) agent/"
         },
@@ -753,6 +789,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:6182 (declared) names **"
         },
         {
+          "id": "check:ci-ops-health",
+          "evidence": ".claude/hooks/stop/wl_away.py:153 (glob) *.jsonl"
+        },
+        {
           "id": "check:ci-pipefail-grep-q",
           "evidence": "scripts/ci-runner/gates.lock.json:4278 (declared) names **"
         },
@@ -767,6 +807,10 @@
         {
           "id": "check:ci-plan-deps",
           "evidence": ".claude/hooks/stop/wl_checks.py:2946 (glob) *.jsonl"
+        },
+        {
+          "id": "check:ci-plan-feedback",
+          "evidence": ".claude/hooks/stop/wl_away.py:153 (glob) *.jsonl"
         },
         {
           "id": "check:ci-plan-folders",
@@ -841,6 +885,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:1459 (declared) names **"
         },
         {
+          "id": "check:ci-unsatisfiable-pid-wait",
+          "evidence": "scripts/ci-runner/gates.lock.json:31875 (declared) names **"
+        },
+        {
           "id": "check:ci-unverified-downloads",
           "evidence": "scripts/ci-runner/gates.lock.json:11996 (declared) names **"
         },
@@ -911,6 +959,10 @@
         {
           "id": "check:ci-allowlist-key-matching",
           "evidence": "scripts/ci-runner/gates.lock.json:12269 (declared) names **"
+        },
+        {
+          "id": "check:ci-config-parity",
+          "evidence": ".ci/rediacc_ci/proof/live_tier.py:38 (cite) agent/ledgers/live-proof.jsonl"
         },
         {
           "id": "check:ci-container-build-context",
@@ -999,6 +1051,10 @@
         {
           "id": "check:ci-hint-corpus",
           "evidence": ".claude/hooks/stop/wl_boxaudit.py:452 (cite) agent/ledgers/live-proof.jsonl"
+        },
+        {
+          "id": "check:ci-hook-exec-baseline",
+          "evidence": ".claude/hooks/stop/wl_away.py:153 (glob) *.jsonl"
         },
         {
           "id": "check:ci-inner-timeout-reachable",
@@ -1111,6 +1167,10 @@
         {
           "id": "check:ci-typecheck-scope-coverage",
           "evidence": "scripts/ci-runner/gates.lock.json:1459 (declared) names **"
+        },
+        {
+          "id": "check:ci-unsatisfiable-pid-wait",
+          "evidence": "scripts/ci-runner/gates.lock.json:31875 (declared) names **"
         },
         {
           "id": "check:ci-unverified-downloads",
@@ -1336,6 +1396,14 @@
           "evidence": "scripts/ci-runner/gates.lock.json:3615 (declared) lists .ci/config"
         },
         {
+          "id": "check:ci-operator-rulings",
+          "evidence": ".claude/hooks/stop/wl_core.py:1003 (glob) *.json"
+        },
+        {
+          "id": "check:ci-ops-health",
+          "evidence": ".claude/hooks/stop/wl_ci.py:804 (cite) .ci/config/carried-reds.json"
+        },
+        {
           "id": "check:ci-paths-origin",
           "evidence": "scripts/ci-runner/quick-clone.ts:831 (cite) .ci/config/carried-reds.json"
         },
@@ -1354,6 +1422,10 @@
         {
           "id": "check:ci-plan-deps",
           "evidence": ".claude/hooks/stop/wl_ci.py:801 (cite) .ci/config/carried-reds.json"
+        },
+        {
+          "id": "check:ci-plan-feedback",
+          "evidence": ".claude/hooks/stop/wl_ci.py:804 (cite) .ci/config/carried-reds.json"
         },
         {
           "id": "check:ci-plan-implementation",
@@ -1442,6 +1514,10 @@
         {
           "id": "check:ci-typecheck-scope-coverage",
           "evidence": "scripts/ci-runner/gates.lock.json:1459 (declared) names **"
+        },
+        {
+          "id": "check:ci-unsatisfiable-pid-wait",
+          "evidence": "scripts/ci-runner/gates.lock.json:31875 (declared) names **"
         },
         {
           "id": "check:ci-unverified-downloads",
@@ -1598,6 +1674,10 @@
           "evidence": ".ci/rediacc_ci/quality/plan_lifecycle.py:52 (cite) agent/plans"
         },
         {
+          "id": "check:ci-hook-exec-baseline",
+          "evidence": ".ci/rediacc_ci/quality/plan_lifecycle.py:53 (cite) agent/plans"
+        },
+        {
           "id": "check:ci-i18n-cli-key-usage",
           "evidence": "scripts/gates/check-cli-i18n-key-usage.ts:100 (glob) **/*.{md,mdx,astro,ts,tsx,json}"
         },
@@ -1616,6 +1696,14 @@
         {
           "id": "check:ci-model-invocable-commands",
           "evidence": "scripts/ci-runner/gates.lock.json:7529 (declared) names **"
+        },
+        {
+          "id": "check:ci-operator-rulings",
+          "evidence": ".claude/rediacc_hooks/commit_policy.py:241 (root) agent/"
+        },
+        {
+          "id": "check:ci-ops-health",
+          "evidence": ".ci/rediacc_ci/quality/plan_lifecycle.py:53 (cite) agent/plans"
         },
         {
           "id": "check:ci-pipefail-grep-q",
@@ -1712,6 +1800,10 @@
         {
           "id": "check:ci-typecheck-scope-coverage",
           "evidence": "scripts/ci-runner/gates.lock.json:1459 (declared) names **"
+        },
+        {
+          "id": "check:ci-unsatisfiable-pid-wait",
+          "evidence": "scripts/ci-runner/gates.lock.json:31875 (declared) names **"
         },
         {
           "id": "check:ci-unverified-downloads",
@@ -1874,6 +1966,10 @@
           "evidence": ".ci/rediacc_ci/quality/plan_lifecycle.py:79 (cite) agent/INDEX.md"
         },
         {
+          "id": "check:ci-hook-exec-baseline",
+          "evidence": ".ci/rediacc_ci/quality/plan_lifecycle.py:80 (cite) agent/INDEX.md"
+        },
+        {
           "id": "check:ci-i18n-cli-key-usage",
           "evidence": "scripts/gates/check-cli-i18n-key-usage.ts:100 (glob) **/*.{md,mdx,astro,ts,tsx,json}"
         },
@@ -1894,6 +1990,14 @@
           "evidence": "scripts/ci-runner/gates.lock.json:7529 (declared) names **"
         },
         {
+          "id": "check:ci-operator-rulings",
+          "evidence": ".claude/rediacc_hooks/commit_policy.py:241 (root) agent/"
+        },
+        {
+          "id": "check:ci-ops-health",
+          "evidence": ".ci/rediacc_ci/quality/plan_lifecycle.py:80 (cite) agent/INDEX.md"
+        },
+        {
           "id": "check:ci-pipefail-grep-q",
           "evidence": "scripts/ci-runner/gates.lock.json:4278 (declared) names **"
         },
@@ -1912,6 +2016,10 @@
         {
           "id": "check:ci-plan-deps",
           "evidence": "scripts/ci-runner/gates.lock.json:5247 (declared) paths agent/INDEX.md"
+        },
+        {
+          "id": "check:ci-plan-feedback",
+          "evidence": ".ci/rediacc_ci/quality/plan_lifecycle.py:80 (cite) agent/INDEX.md"
         },
         {
           "id": "check:ci-plan-folders",
@@ -1976,6 +2084,10 @@
         {
           "id": "check:ci-typecheck-scope-coverage",
           "evidence": "scripts/ci-runner/gates.lock.json:1459 (declared) names **"
+        },
+        {
+          "id": "check:ci-unsatisfiable-pid-wait",
+          "evidence": "scripts/ci-runner/gates.lock.json:31875 (declared) names **"
         },
         {
           "id": "check:ci-unverified-downloads",
@@ -2165,6 +2277,14 @@
           "evidence": "scripts/ci-runner/gates.lock.json:3615 (declared) lists .ci/config"
         },
         {
+          "id": "check:ci-operator-rulings",
+          "evidence": ".claude/hooks/stop/wl_core.py:1003 (glob) *.json"
+        },
+        {
+          "id": "check:ci-ops-health",
+          "evidence": ".ci/rediacc_ci/quality/plan_lifecycle.py:79 (cite) .ci/config/plan-boxes.json"
+        },
+        {
           "id": "check:ci-pipefail-grep-q",
           "evidence": "scripts/ci-runner/gates.lock.json:4278 (declared) names **"
         },
@@ -2183,6 +2303,10 @@
         {
           "id": "check:ci-plan-deps",
           "evidence": ".ci/rediacc_ci/quality/plan_lifecycle.py:78 (cite) .ci/config/plan-boxes.json"
+        },
+        {
+          "id": "check:ci-plan-feedback",
+          "evidence": ".ci/rediacc_ci/quality/plan_lifecycle.py:79 (cite) .ci/config/plan-boxes.json"
         },
         {
           "id": "check:ci-plan-folders",
@@ -2263,6 +2387,10 @@
         {
           "id": "check:ci-typecheck-scope-coverage",
           "evidence": "scripts/ci-runner/gates.lock.json:1459 (declared) names **"
+        },
+        {
+          "id": "check:ci-unsatisfiable-pid-wait",
+          "evidence": "scripts/ci-runner/gates.lock.json:31875 (declared) names **"
         },
         {
           "id": "check:ci-unverified-downloads",
@@ -2404,6 +2532,10 @@
           "evidence": ".claude/hooks/stop/wl_boxaudit.py:449 (cite) agent/ledgers/plan-investigation.jsonl"
         },
         {
+          "id": "check:ci-hook-exec-baseline",
+          "evidence": ".claude/hooks/stop/wl_away.py:153 (glob) *.jsonl"
+        },
+        {
           "id": "check:ci-inner-timeout-reachable",
           "evidence": ".claude/rediacc_hooks/commit_policy.py:236 (root) agent/"
         },
@@ -2418,6 +2550,10 @@
         {
           "id": "check:ci-model-invocable-commands",
           "evidence": "scripts/ci-runner/gates.lock.json:7529 (declared) names **"
+        },
+        {
+          "id": "check:ci-ops-health",
+          "evidence": ".claude/hooks/stop/wl_away.py:153 (glob) *.jsonl"
         },
         {
           "id": "check:ci-pipefail-grep-q",
@@ -2438,6 +2574,10 @@
         {
           "id": "check:ci-plan-deps",
           "evidence": ".claude/hooks/stop/wl_boxaudit.py:449 (cite) agent/ledgers/plan-investigation.jsonl"
+        },
+        {
+          "id": "check:ci-plan-feedback",
+          "evidence": ".claude/hooks/stop/wl_away.py:153 (glob) *.jsonl"
         },
         {
           "id": "check:ci-plan-folders",
@@ -2482,6 +2622,10 @@
         {
           "id": "check:ci-typecheck-scope-coverage",
           "evidence": "scripts/ci-runner/gates.lock.json:1459 (declared) names **"
+        },
+        {
+          "id": "check:ci-unsatisfiable-pid-wait",
+          "evidence": "scripts/ci-runner/gates.lock.json:31875 (declared) names **"
         },
         {
           "id": "check:ci-unverified-downloads",
@@ -2647,6 +2791,10 @@
           "evidence": ".claude/hooks/stop/wl_checks.py:2946 (glob) *.jsonl"
         },
         {
+          "id": "check:ci-hook-exec-baseline",
+          "evidence": ".claude/hooks/stop/wl_away.py:153 (glob) *.jsonl"
+        },
+        {
           "id": "check:ci-inner-timeout-reachable",
           "evidence": ".claude/rediacc_hooks/commit_policy.py:236 (root) agent/"
         },
@@ -2661,6 +2809,10 @@
         {
           "id": "check:ci-model-invocable-commands",
           "evidence": "scripts/ci-runner/gates.lock.json:7529 (declared) names **"
+        },
+        {
+          "id": "check:ci-ops-health",
+          "evidence": ".claude/hooks/stop/wl_away.py:153 (glob) *.jsonl"
         },
         {
           "id": "check:ci-pipefail-grep-q",
@@ -2681,6 +2833,10 @@
         {
           "id": "check:ci-plan-deps",
           "evidence": ".claude/hooks/stop/wl_checks.py:2946 (glob) *.jsonl"
+        },
+        {
+          "id": "check:ci-plan-feedback",
+          "evidence": ".claude/hooks/stop/wl_away.py:153 (glob) *.jsonl"
         },
         {
           "id": "check:ci-plan-folders",
@@ -2725,6 +2881,10 @@
         {
           "id": "check:ci-typecheck-scope-coverage",
           "evidence": "scripts/ci-runner/gates.lock.json:1459 (declared) names **"
+        },
+        {
+          "id": "check:ci-unsatisfiable-pid-wait",
+          "evidence": "scripts/ci-runner/gates.lock.json:31875 (declared) names **"
         },
         {
           "id": "check:ci-unverified-downloads",
@@ -2810,6 +2970,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:12269 (declared) names **"
         },
         {
+          "id": "check:ci-config-parity",
+          "evidence": ".ci/rediacc_ci/proof/live_tier.py:38 (cite) agent/ledgers/live-proof.jsonl"
+        },
+        {
           "id": "check:ci-container-build-context",
           "evidence": "scripts/ci-runner/gates.lock.json:12316 (declared) names **"
         },
@@ -2890,6 +3054,10 @@
           "evidence": ".claude/hooks/stop/wl_boxaudit.py:452 (cite) agent/ledgers/live-proof.jsonl"
         },
         {
+          "id": "check:ci-hook-exec-baseline",
+          "evidence": ".claude/hooks/stop/wl_away.py:153 (glob) *.jsonl"
+        },
+        {
           "id": "check:ci-inner-timeout-reachable",
           "evidence": ".claude/rediacc_hooks/commit_policy.py:236 (root) agent/"
         },
@@ -2904,6 +3072,10 @@
         {
           "id": "check:ci-model-invocable-commands",
           "evidence": "scripts/ci-runner/gates.lock.json:7529 (declared) names **"
+        },
+        {
+          "id": "check:ci-ops-health",
+          "evidence": ".ci/rediacc_ci/proof/live_tier.py:38 (cite) agent/ledgers/live-proof.jsonl"
         },
         {
           "id": "check:ci-pipefail-grep-q",
@@ -2924,6 +3096,10 @@
         {
           "id": "check:ci-plan-deps",
           "evidence": ".claude/hooks/stop/wl_boxaudit.py:452 (cite) agent/ledgers/live-proof.jsonl"
+        },
+        {
+          "id": "check:ci-plan-feedback",
+          "evidence": ".ci/rediacc_ci/proof/live_tier.py:38 (cite) agent/ledgers/live-proof.jsonl"
         },
         {
           "id": "check:ci-plan-folders",
@@ -2968,6 +3144,10 @@
         {
           "id": "check:ci-typecheck-scope-coverage",
           "evidence": "scripts/ci-runner/gates.lock.json:1459 (declared) names **"
+        },
+        {
+          "id": "check:ci-unsatisfiable-pid-wait",
+          "evidence": "scripts/ci-runner/gates.lock.json:31875 (declared) names **"
         },
         {
           "id": "check:ci-unverified-downloads",
@@ -3149,6 +3329,10 @@
           "evidence": ".claude/hooks/stop/wl_checks.py:2946 (glob) *.jsonl"
         },
         {
+          "id": "check:ci-hook-exec-baseline",
+          "evidence": ".claude/hooks/stop/wl_away.py:153 (glob) *.jsonl"
+        },
+        {
           "id": "check:ci-inner-timeout-reachable",
           "evidence": ".claude/rediacc_hooks/commit_policy.py:236 (root) agent/"
         },
@@ -3181,6 +3365,10 @@
           "evidence": ".claude/hooks/stop/wl_ruling.py:137 (glob) *.jsonl"
         },
         {
+          "id": "check:ci-ops-health",
+          "evidence": ".claude/hooks/stop/wl_away.py:153 (glob) *.jsonl"
+        },
+        {
           "id": "check:ci-pipefail-grep-q",
           "evidence": "scripts/ci-runner/gates.lock.json:4278 (declared) names **"
         },
@@ -3199,6 +3387,10 @@
         {
           "id": "check:ci-plan-deps",
           "evidence": ".claude/hooks/stop/wl_checks.py:2946 (glob) *.jsonl"
+        },
+        {
+          "id": "check:ci-plan-feedback",
+          "evidence": ".claude/hooks/stop/wl_away.py:153 (glob) *.jsonl"
         },
         {
           "id": "check:ci-plan-folders",
@@ -3263,6 +3455,10 @@
         {
           "id": "check:ci-typecheck-scope-coverage",
           "evidence": "scripts/ci-runner/gates.lock.json:1459 (declared) names **"
+        },
+        {
+          "id": "check:ci-unsatisfiable-pid-wait",
+          "evidence": "scripts/ci-runner/gates.lock.json:31875 (declared) names **"
         },
         {
           "id": "check:ci-unverified-downloads",
@@ -3428,6 +3624,10 @@
           "evidence": ".claude/hooks/stop/wl_checks.py:2946 (glob) *.jsonl"
         },
         {
+          "id": "check:ci-hook-exec-baseline",
+          "evidence": ".claude/hooks/stop/wl_away.py:153 (glob) *.jsonl"
+        },
+        {
           "id": "check:ci-inner-timeout-reachable",
           "evidence": ".claude/rediacc_hooks/commit_policy.py:236 (root) agent/"
         },
@@ -3460,6 +3660,10 @@
           "evidence": ".claude/hooks/stop/wl_ruling.py:137 (glob) *.jsonl"
         },
         {
+          "id": "check:ci-ops-health",
+          "evidence": ".claude/hooks/stop/wl_away.py:153 (glob) *.jsonl"
+        },
+        {
           "id": "check:ci-pipefail-grep-q",
           "evidence": "scripts/ci-runner/gates.lock.json:4278 (declared) names **"
         },
@@ -3478,6 +3682,10 @@
         {
           "id": "check:ci-plan-deps",
           "evidence": ".claude/hooks/stop/wl_checks.py:2946 (glob) *.jsonl"
+        },
+        {
+          "id": "check:ci-plan-feedback",
+          "evidence": ".claude/hooks/stop/wl_away.py:153 (glob) *.jsonl"
         },
         {
           "id": "check:ci-plan-folders",
@@ -3542,6 +3750,600 @@
         {
           "id": "check:ci-typecheck-scope-coverage",
           "evidence": "scripts/ci-runner/gates.lock.json:1459 (declared) names **"
+        },
+        {
+          "id": "check:ci-unsatisfiable-pid-wait",
+          "evidence": "scripts/ci-runner/gates.lock.json:31875 (declared) names **"
+        },
+        {
+          "id": "check:ci-unverified-downloads",
+          "evidence": "scripts/ci-runner/gates.lock.json:11996 (declared) names **"
+        },
+        {
+          "id": "check:ci-vocabulary-parity",
+          "evidence": "scripts/ci-runner/gates.lock.json:20157 (declared) names **"
+        }
+      ],
+      "notReaders": [
+        {
+          "id": "check:ci-pin-freshness",
+          "reason": "Its only citation of agent/ is txn.ts dirtyHashes, which SKIPS every path under agent/ when it hashes the files a pin step changed (a startsWith('agent/') continue, because the hooks and peer sessions append there while a step runs). No file under agent/ is opened or judged, so no file's content can change this gate's verdict."
+        },
+        {
+          "id": "check:ci-portal-sitekey-guard",
+          "reason": "It reaches .ci/rediacc_ci/release/release_notes.py through rediacc_ci.release.local, and the derivation reads the `agent/**` in .ci/config/release-notes.json as a read of every agent/ record; that glob is an `internal` pattern a commit path is matched against to decide whether it owes a Release-Note trailer, and no file under agent/ is opened. The gate judges the build steps of release/local.py, the www components and secret-supply.json, so no agent/ file's content reaches its verdict."
+        },
+        {
+          "id": "check:ci-reggate-debt",
+          "reason": "It imports the Stop hook's wl_reggate and wl_core to fold the debt ledgers, and the derivation follows those hook modules to their other citations (wl_checks, wl_boxaudit, plan_lifecycle, trap_registry). The gate's verdict is computed from agent/reggate/*.jsonl (a declared reader) and .ci/policy/reggate-debt-legacy.json alone; this record is never opened by it."
+        },
+        {
+          "id": "check:ci-release-note-trailers",
+          "reason": "The commit-range gate reads `git log` over the PR range and each submodule's gitlink delta, and reaches .ci/rediacc_ci/release/release_notes.py only for `.ci/config/release-notes.json`; the derivation reads the `agent/**` there as a read of every agent/ record, but that glob is an `internal` pattern a commit path is matched against to decide whether it owes a Release-Note trailer, and no file under agent/ is opened. Its verdict is computed from commit messages and changed paths, never from a record's content."
+        },
+        {
+          "id": "check:ci-paths-origin",
+          "reason": "It imports scripts/ci-runner/run.ts, whose only citations of the record globs are the planAdvance parity corpus scripts/ci-runner/advance-parity.json (fixture data read only inside run.ts `selftest()`, through ADVANCE_PARITY_REL) and its selftest fixtures; the runner reads .ci/policy/record-paths.json for the globs and never opens a record file."
+        },
+        {
+          "id": "check:ci-runner-selftest",
+          "reason": "It imports scripts/ci-runner/run.ts, whose only citations of the record globs are the planAdvance parity corpus scripts/ci-runner/advance-parity.json (fixture data read only inside run.ts `selftest()`, through ADVANCE_PARITY_REL) and its selftest fixtures; the runner reads .ci/policy/record-paths.json for the globs and never opens a record file."
+        },
+        {
+          "id": "check:ci-removed-env-vars",
+          "reason": "Its `excluded` list in .ci/config/removed-env-vars.json names agent/ledgers/ and scan() skips an excluded path before it opens the file (.ci/scripts/quality/check_removed_env_vars.py:85), so no ledger is read; the only agent/ledgers strings in the module are the selftest fixture rows at :174-175, which the selftest feeds to its own throwaway repository."
+        }
+      ]
+    },
+    {
+      "glob": "agent/ledgers/unblock-runs.jsonl",
+      "except": [],
+      "probes": [
+        "agent/ledgers/unblock-runs.jsonl"
+      ],
+      "readers": [
+        {
+          "id": "check:ci-account-env-retired",
+          "evidence": ".ci/rediacc_ci/quality/account_env_retired.py:59 (root) agent/"
+        },
+        {
+          "id": "check:ci-agent-browser-exit",
+          "evidence": "scripts/ci-runner/gates.lock.json:9191 (declared) names **"
+        },
+        {
+          "id": "check:ci-agent-hint-liveness",
+          "evidence": ".claude/hooks/stop/wl_checks.py:2946 (glob) *.jsonl"
+        },
+        {
+          "id": "check:ci-agent-session-archival",
+          "evidence": ".claude/hooks/stop/wl_checks.py:2946 (glob) *.jsonl"
+        },
+        {
+          "id": "check:ci-allowlist-key-matching",
+          "evidence": "scripts/ci-runner/gates.lock.json:12269 (declared) names **"
+        },
+        {
+          "id": "check:ci-commit-citations",
+          "evidence": ".ci/scripts/quality/check_commit_citations.py:59 (root) agent/ledgers/"
+        },
+        {
+          "id": "check:ci-container-build-context",
+          "evidence": "scripts/ci-runner/gates.lock.json:12316 (declared) names **"
+        },
+        {
+          "id": "check:ci-dead-python",
+          "evidence": ".ci/rediacc_ci/quality/dead_python.py:95 (root) agent/"
+        },
+        {
+          "id": "check:ci-dead-service-methods",
+          "evidence": "scripts/ci-runner/gates.lock.json:5972 (declared) names **"
+        },
+        {
+          "id": "check:ci-dead-translation-keys",
+          "evidence": "scripts/gates/check-dead-translation-keys.ts:548 (glob) *.*"
+        },
+        {
+          "id": "check:ci-decision-ids",
+          "evidence": ".claude/hooks/stop/wl_checks.py:2946 (glob) *.jsonl"
+        },
+        {
+          "id": "check:ci-deploy-inventory-static",
+          "evidence": "scripts/ci-runner/gates.lock.json:8179 (declared) names **"
+        },
+        {
+          "id": "check:ci-docker-npm-pins",
+          "evidence": "scripts/ci-runner/gates.lock.json:16929 (declared) names **"
+        },
+        {
+          "id": "check:ci-dockerfile-mirror-resilience",
+          "evidence": "scripts/ci-runner/gates.lock.json:5718 (declared) names **"
+        },
+        {
+          "id": "check:ci-domain-partition",
+          "evidence": "scripts/ci-runner/gates.lock.json:9481 (declared) names **"
+        },
+        {
+          "id": "check:ci-durable-paths-tracked",
+          "evidence": ".ci/rediacc_ci/quality/durable_paths_tracked.py:43 (root) agent/ledgers/"
+        },
+        {
+          "id": "check:ci-env-registry",
+          "evidence": ".ci/rediacc_ci/quality/worklist_env_registry.py:733 (root) agent/"
+        },
+        {
+          "id": "check:ci-fetch-integrity",
+          "evidence": "scripts/ci-runner/gates.lock.json:8878 (declared) names **"
+        },
+        {
+          "id": "check:ci-fetch-retry",
+          "evidence": "scripts/ci-runner/gates.lock.json:1364 (declared) names **"
+        },
+        {
+          "id": "check:ci-gate-paths-honest",
+          "evidence": "scripts/ci-runner/path-trace.ts:4864 (glob) agent/**"
+        },
+        {
+          "id": "check:ci-gate-reachability-coverage",
+          "evidence": ".claude/hooks/stop/wl_checks.py:2946 (glob) *.jsonl"
+        },
+        {
+          "id": "check:ci-gate-test-real-file-plants",
+          "evidence": "scripts/ci-runner/gates.lock.json:4103 (declared) names **"
+        },
+        {
+          "id": "check:ci-gate-tree-writes",
+          "evidence": "scripts/ci-runner/gates.lock.json:14373 (declared) names **"
+        },
+        {
+          "id": "check:ci-gen-gates",
+          "evidence": "scripts/gates/check-gate-manifest.ts:474 (root) agent/"
+        },
+        {
+          "id": "check:ci-generated-artifacts",
+          "evidence": "scripts/ci-runner/gates.lock.json:6758 (declared) names **"
+        },
+        {
+          "id": "check:ci-gh-retry-reads",
+          "evidence": ".claude/rediacc_hooks/commit_policy.py:236 (root) agent/"
+        },
+        {
+          "id": "check:ci-git-history-depth",
+          "evidence": "scripts/ci-runner/gates.lock.json:1427 (declared) names **"
+        },
+        {
+          "id": "check:ci-go-module-sync",
+          "evidence": "scripts/ci-runner/gates.lock.json:14548 (declared) names **"
+        },
+        {
+          "id": "check:ci-hint-corpus",
+          "evidence": ".claude/hooks/stop/wl_checks.py:2946 (glob) *.jsonl"
+        },
+        {
+          "id": "check:ci-hook-exec-baseline",
+          "evidence": ".claude/hooks/stop/wl_away.py:153 (glob) *.jsonl"
+        },
+        {
+          "id": "check:ci-inner-timeout-reachable",
+          "evidence": ".claude/rediacc_hooks/commit_policy.py:236 (root) agent/"
+        },
+        {
+          "id": "check:ci-jq-boolean-default",
+          "evidence": "scripts/ci-runner/gates.lock.json:11281 (declared) names **"
+        },
+        {
+          "id": "check:ci-lint-rule-liveness",
+          "evidence": "scripts/ci-runner/gates.lock.json:7600 (declared) names **"
+        },
+        {
+          "id": "check:ci-literal-sources",
+          "evidence": ".ci/rediacc_ci/quality/literal_sources.py:2512 (root) agent/"
+        },
+        {
+          "id": "check:ci-merge-method-prose",
+          "evidence": "scripts/ci-runner/gates.lock.json:2679 (declared) names **"
+        },
+        {
+          "id": "check:ci-model-invocable-commands",
+          "evidence": "scripts/ci-runner/gates.lock.json:7529 (declared) names **"
+        },
+        {
+          "id": "check:ci-no-inline-python",
+          "evidence": "scripts/ci-runner/gates.lock.json:6182 (declared) names **"
+        },
+        {
+          "id": "check:ci-operator-rulings",
+          "evidence": ".claude/hooks/stop/wl_ruling.py:137 (glob) *.jsonl"
+        },
+        {
+          "id": "check:ci-ops-health",
+          "evidence": ".claude/hooks/stop/wl_away.py:153 (glob) *.jsonl"
+        },
+        {
+          "id": "check:ci-pipefail-grep-q",
+          "evidence": "scripts/ci-runner/gates.lock.json:4278 (declared) names **"
+        },
+        {
+          "id": "check:ci-plan-bindings",
+          "evidence": ".ci/rediacc_ci/quality/plan_bindings.py:334 (glob) *.jsonl"
+        },
+        {
+          "id": "check:ci-plan-boxes",
+          "evidence": ".ci/rediacc_ci/quality/plan_boxes.py:398 (root) agent/"
+        },
+        {
+          "id": "check:ci-plan-citations",
+          "evidence": ".claude/hooks/stop/wl_checks.py:2946 (glob) *.jsonl"
+        },
+        {
+          "id": "check:ci-plan-deps",
+          "evidence": ".claude/hooks/stop/wl_checks.py:2946 (glob) *.jsonl"
+        },
+        {
+          "id": "check:ci-plan-feedback",
+          "evidence": ".claude/hooks/stop/wl_away.py:153 (glob) *.jsonl"
+        },
+        {
+          "id": "check:ci-plan-folders",
+          "evidence": ".ci/rediacc_ci/quality/plan_folders.py:155 (root) agent/"
+        },
+        {
+          "id": "check:ci-plan-implementation",
+          "evidence": ".claude/hooks/stop/wl_checks.py:2946 (glob) *.jsonl"
+        },
+        {
+          "id": "check:ci-plan-live-proof",
+          "evidence": ".claude/hooks/stop/wl_checks.py:2946 (glob) *.jsonl"
+        },
+        {
+          "id": "check:ci-plan-record",
+          "evidence": ".claude/hooks/stop/wl_checks.py:2946 (glob) *.jsonl"
+        },
+        {
+          "id": "check:ci-plant-proofs",
+          "evidence": "scripts/ci-runner/gates.lock.json:5359 (declared) names **"
+        },
+        {
+          "id": "check:ci-resprofile",
+          "evidence": ".ci/rediacc_ci/quality/resprofile.py:235 (root) agent/"
+        },
+        {
+          "id": "check:ci-retired-commands",
+          "evidence": "scripts/ci-runner/gates.lock.json:6044 (declared) names **"
+        },
+        {
+          "id": "check:ci-schema-call-sites",
+          "evidence": "scripts/ci-runner/gates.lock.json:12214 (declared) names **"
+        },
+        {
+          "id": "check:ci-secret-supply",
+          "evidence": "scripts/ci-runner/gates.lock.json:5438 (declared) names **"
+        },
+        {
+          "id": "check:ci-shape-duplication",
+          "evidence": "scripts/ci-runner/gates.lock.json:1316 (declared) names **"
+        },
+        {
+          "id": "check:ci-skip-constructs",
+          "evidence": "scripts/ci-runner/gates.lock.json:13374 (declared) names **"
+        },
+        {
+          "id": "check:ci-source-rules",
+          "evidence": "scripts/ci-runner/gates.lock.json:11754 (declared) names **"
+        },
+        {
+          "id": "check:ci-standalone-selftests",
+          "evidence": "scripts/ci-runner/gates.lock.json:4156 (declared) names **"
+        },
+        {
+          "id": "check:ci-tracked-sidecars",
+          "evidence": "scripts/ci-runner/gates.lock.json:7343 (declared) names **"
+        },
+        {
+          "id": "check:ci-tree-shape",
+          "evidence": ".claude/hooks/stop/wl_checks.py:2946 (glob) *.jsonl"
+        },
+        {
+          "id": "check:ci-typecheck-scope-coverage",
+          "evidence": "scripts/ci-runner/gates.lock.json:1459 (declared) names **"
+        },
+        {
+          "id": "check:ci-unsatisfiable-pid-wait",
+          "evidence": "scripts/ci-runner/gates.lock.json:31875 (declared) names **"
+        },
+        {
+          "id": "check:ci-unverified-downloads",
+          "evidence": "scripts/ci-runner/gates.lock.json:11996 (declared) names **"
+        },
+        {
+          "id": "check:ci-vocabulary-parity",
+          "evidence": "scripts/ci-runner/gates.lock.json:20157 (declared) names **"
+        }
+      ],
+      "notReaders": [
+        {
+          "id": "check:ci-pin-freshness",
+          "reason": "Its only citation of agent/ is txn.ts dirtyHashes, which SKIPS every path under agent/ when it hashes the files a pin step changed (a startsWith('agent/') continue, because the hooks and peer sessions append there while a step runs). No file under agent/ is opened or judged, so no file's content can change this gate's verdict."
+        },
+        {
+          "id": "check:ci-portal-sitekey-guard",
+          "reason": "It reaches .ci/rediacc_ci/release/release_notes.py through rediacc_ci.release.local, and the derivation reads the `agent/**` in .ci/config/release-notes.json as a read of every agent/ record; that glob is an `internal` pattern a commit path is matched against to decide whether it owes a Release-Note trailer, and no file under agent/ is opened. The gate judges the build steps of release/local.py, the www components and secret-supply.json, so no agent/ file's content reaches its verdict."
+        },
+        {
+          "id": "check:ci-reggate-debt",
+          "reason": "It imports the Stop hook's wl_reggate and wl_core to fold the debt ledgers, and the derivation follows those hook modules to their other citations (wl_checks, wl_boxaudit, plan_lifecycle, trap_registry). The gate's verdict is computed from agent/reggate/*.jsonl (a declared reader) and .ci/policy/reggate-debt-legacy.json alone; this record is never opened by it."
+        },
+        {
+          "id": "check:ci-release-note-trailers",
+          "reason": "The commit-range gate reads `git log` over the PR range and each submodule's gitlink delta, and reaches .ci/rediacc_ci/release/release_notes.py only for `.ci/config/release-notes.json`; the derivation reads the `agent/**` there as a read of every agent/ record, but that glob is an `internal` pattern a commit path is matched against to decide whether it owes a Release-Note trailer, and no file under agent/ is opened. Its verdict is computed from commit messages and changed paths, never from a record's content."
+        },
+        {
+          "id": "check:ci-paths-origin",
+          "reason": "It imports scripts/ci-runner/run.ts, whose only citations of the record globs are the planAdvance parity corpus scripts/ci-runner/advance-parity.json (fixture data read only inside run.ts `selftest()`, through ADVANCE_PARITY_REL) and its selftest fixtures; the runner reads .ci/policy/record-paths.json for the globs and never opens a record file."
+        },
+        {
+          "id": "check:ci-runner-selftest",
+          "reason": "It imports scripts/ci-runner/run.ts, whose only citations of the record globs are the planAdvance parity corpus scripts/ci-runner/advance-parity.json (fixture data read only inside run.ts `selftest()`, through ADVANCE_PARITY_REL) and its selftest fixtures; the runner reads .ci/policy/record-paths.json for the globs and never opens a record file."
+        },
+        {
+          "id": "check:ci-removed-env-vars",
+          "reason": "Its `excluded` list in .ci/config/removed-env-vars.json names agent/ledgers/ and scan() skips an excluded path before it opens the file (.ci/scripts/quality/check_removed_env_vars.py:85), so no ledger is read; the only agent/ledgers strings in the module are the selftest fixture rows at :174-175, which the selftest feeds to its own throwaway repository."
+        }
+      ]
+    },
+    {
+      "glob": "agent/ledgers/unblock-blindspots.jsonl",
+      "except": [],
+      "probes": [
+        "agent/ledgers/unblock-blindspots.jsonl"
+      ],
+      "readers": [
+        {
+          "id": "check:ci-account-env-retired",
+          "evidence": ".ci/rediacc_ci/quality/account_env_retired.py:59 (root) agent/"
+        },
+        {
+          "id": "check:ci-agent-browser-exit",
+          "evidence": "scripts/ci-runner/gates.lock.json:9191 (declared) names **"
+        },
+        {
+          "id": "check:ci-agent-hint-liveness",
+          "evidence": ".claude/hooks/stop/wl_checks.py:2946 (glob) *.jsonl"
+        },
+        {
+          "id": "check:ci-agent-session-archival",
+          "evidence": ".claude/hooks/stop/wl_checks.py:2946 (glob) *.jsonl"
+        },
+        {
+          "id": "check:ci-allowlist-key-matching",
+          "evidence": "scripts/ci-runner/gates.lock.json:12269 (declared) names **"
+        },
+        {
+          "id": "check:ci-commit-citations",
+          "evidence": ".ci/scripts/quality/check_commit_citations.py:59 (root) agent/ledgers/"
+        },
+        {
+          "id": "check:ci-container-build-context",
+          "evidence": "scripts/ci-runner/gates.lock.json:12316 (declared) names **"
+        },
+        {
+          "id": "check:ci-dead-python",
+          "evidence": ".ci/rediacc_ci/quality/dead_python.py:95 (root) agent/"
+        },
+        {
+          "id": "check:ci-dead-service-methods",
+          "evidence": "scripts/ci-runner/gates.lock.json:5972 (declared) names **"
+        },
+        {
+          "id": "check:ci-dead-translation-keys",
+          "evidence": "scripts/gates/check-dead-translation-keys.ts:548 (glob) *.*"
+        },
+        {
+          "id": "check:ci-decision-ids",
+          "evidence": ".claude/hooks/stop/wl_checks.py:2946 (glob) *.jsonl"
+        },
+        {
+          "id": "check:ci-deploy-inventory-static",
+          "evidence": "scripts/ci-runner/gates.lock.json:8179 (declared) names **"
+        },
+        {
+          "id": "check:ci-docker-npm-pins",
+          "evidence": "scripts/ci-runner/gates.lock.json:16929 (declared) names **"
+        },
+        {
+          "id": "check:ci-dockerfile-mirror-resilience",
+          "evidence": "scripts/ci-runner/gates.lock.json:5718 (declared) names **"
+        },
+        {
+          "id": "check:ci-domain-partition",
+          "evidence": "scripts/ci-runner/gates.lock.json:9481 (declared) names **"
+        },
+        {
+          "id": "check:ci-durable-paths-tracked",
+          "evidence": ".ci/rediacc_ci/quality/durable_paths_tracked.py:43 (root) agent/ledgers/"
+        },
+        {
+          "id": "check:ci-env-registry",
+          "evidence": ".ci/rediacc_ci/quality/worklist_env_registry.py:733 (root) agent/"
+        },
+        {
+          "id": "check:ci-fetch-integrity",
+          "evidence": "scripts/ci-runner/gates.lock.json:8878 (declared) names **"
+        },
+        {
+          "id": "check:ci-fetch-retry",
+          "evidence": "scripts/ci-runner/gates.lock.json:1364 (declared) names **"
+        },
+        {
+          "id": "check:ci-gate-paths-honest",
+          "evidence": "scripts/ci-runner/path-trace.ts:4864 (glob) agent/**"
+        },
+        {
+          "id": "check:ci-gate-reachability-coverage",
+          "evidence": ".claude/hooks/stop/wl_checks.py:2946 (glob) *.jsonl"
+        },
+        {
+          "id": "check:ci-gate-test-real-file-plants",
+          "evidence": "scripts/ci-runner/gates.lock.json:4103 (declared) names **"
+        },
+        {
+          "id": "check:ci-gate-tree-writes",
+          "evidence": "scripts/ci-runner/gates.lock.json:14373 (declared) names **"
+        },
+        {
+          "id": "check:ci-gen-gates",
+          "evidence": "scripts/gates/check-gate-manifest.ts:474 (root) agent/"
+        },
+        {
+          "id": "check:ci-generated-artifacts",
+          "evidence": "scripts/ci-runner/gates.lock.json:6758 (declared) names **"
+        },
+        {
+          "id": "check:ci-gh-retry-reads",
+          "evidence": ".claude/rediacc_hooks/commit_policy.py:236 (root) agent/"
+        },
+        {
+          "id": "check:ci-git-history-depth",
+          "evidence": "scripts/ci-runner/gates.lock.json:1427 (declared) names **"
+        },
+        {
+          "id": "check:ci-go-module-sync",
+          "evidence": "scripts/ci-runner/gates.lock.json:14548 (declared) names **"
+        },
+        {
+          "id": "check:ci-hint-corpus",
+          "evidence": ".claude/hooks/stop/wl_checks.py:2946 (glob) *.jsonl"
+        },
+        {
+          "id": "check:ci-hook-exec-baseline",
+          "evidence": ".claude/hooks/stop/wl_away.py:153 (glob) *.jsonl"
+        },
+        {
+          "id": "check:ci-inner-timeout-reachable",
+          "evidence": ".claude/rediacc_hooks/commit_policy.py:236 (root) agent/"
+        },
+        {
+          "id": "check:ci-jq-boolean-default",
+          "evidence": "scripts/ci-runner/gates.lock.json:11281 (declared) names **"
+        },
+        {
+          "id": "check:ci-lint-rule-liveness",
+          "evidence": "scripts/ci-runner/gates.lock.json:7600 (declared) names **"
+        },
+        {
+          "id": "check:ci-literal-sources",
+          "evidence": ".ci/rediacc_ci/quality/literal_sources.py:2512 (root) agent/"
+        },
+        {
+          "id": "check:ci-merge-method-prose",
+          "evidence": "scripts/ci-runner/gates.lock.json:2679 (declared) names **"
+        },
+        {
+          "id": "check:ci-model-invocable-commands",
+          "evidence": "scripts/ci-runner/gates.lock.json:7529 (declared) names **"
+        },
+        {
+          "id": "check:ci-no-inline-python",
+          "evidence": "scripts/ci-runner/gates.lock.json:6182 (declared) names **"
+        },
+        {
+          "id": "check:ci-operator-rulings",
+          "evidence": ".claude/hooks/stop/wl_ruling.py:137 (glob) *.jsonl"
+        },
+        {
+          "id": "check:ci-ops-health",
+          "evidence": ".claude/hooks/stop/wl_away.py:153 (glob) *.jsonl"
+        },
+        {
+          "id": "check:ci-pipefail-grep-q",
+          "evidence": "scripts/ci-runner/gates.lock.json:4278 (declared) names **"
+        },
+        {
+          "id": "check:ci-plan-bindings",
+          "evidence": ".ci/rediacc_ci/quality/plan_bindings.py:334 (glob) *.jsonl"
+        },
+        {
+          "id": "check:ci-plan-boxes",
+          "evidence": ".ci/rediacc_ci/quality/plan_boxes.py:398 (root) agent/"
+        },
+        {
+          "id": "check:ci-plan-citations",
+          "evidence": ".claude/hooks/stop/wl_checks.py:2946 (glob) *.jsonl"
+        },
+        {
+          "id": "check:ci-plan-deps",
+          "evidence": ".claude/hooks/stop/wl_checks.py:2946 (glob) *.jsonl"
+        },
+        {
+          "id": "check:ci-plan-feedback",
+          "evidence": ".claude/hooks/stop/wl_away.py:153 (glob) *.jsonl"
+        },
+        {
+          "id": "check:ci-plan-folders",
+          "evidence": ".ci/rediacc_ci/quality/plan_folders.py:155 (root) agent/"
+        },
+        {
+          "id": "check:ci-plan-implementation",
+          "evidence": ".claude/hooks/stop/wl_checks.py:2946 (glob) *.jsonl"
+        },
+        {
+          "id": "check:ci-plan-live-proof",
+          "evidence": ".claude/hooks/stop/wl_checks.py:2946 (glob) *.jsonl"
+        },
+        {
+          "id": "check:ci-plan-record",
+          "evidence": ".claude/hooks/stop/wl_checks.py:2946 (glob) *.jsonl"
+        },
+        {
+          "id": "check:ci-plant-proofs",
+          "evidence": "scripts/ci-runner/gates.lock.json:5359 (declared) names **"
+        },
+        {
+          "id": "check:ci-resprofile",
+          "evidence": ".ci/rediacc_ci/quality/resprofile.py:235 (root) agent/"
+        },
+        {
+          "id": "check:ci-retired-commands",
+          "evidence": "scripts/ci-runner/gates.lock.json:6044 (declared) names **"
+        },
+        {
+          "id": "check:ci-schema-call-sites",
+          "evidence": "scripts/ci-runner/gates.lock.json:12214 (declared) names **"
+        },
+        {
+          "id": "check:ci-secret-supply",
+          "evidence": "scripts/ci-runner/gates.lock.json:5438 (declared) names **"
+        },
+        {
+          "id": "check:ci-shape-duplication",
+          "evidence": "scripts/ci-runner/gates.lock.json:1316 (declared) names **"
+        },
+        {
+          "id": "check:ci-skip-constructs",
+          "evidence": "scripts/ci-runner/gates.lock.json:13374 (declared) names **"
+        },
+        {
+          "id": "check:ci-source-rules",
+          "evidence": "scripts/ci-runner/gates.lock.json:11754 (declared) names **"
+        },
+        {
+          "id": "check:ci-standalone-selftests",
+          "evidence": "scripts/ci-runner/gates.lock.json:4156 (declared) names **"
+        },
+        {
+          "id": "check:ci-tracked-sidecars",
+          "evidence": "scripts/ci-runner/gates.lock.json:7343 (declared) names **"
+        },
+        {
+          "id": "check:ci-tree-shape",
+          "evidence": ".claude/hooks/stop/wl_checks.py:2946 (glob) *.jsonl"
+        },
+        {
+          "id": "check:ci-typecheck-scope-coverage",
+          "evidence": "scripts/ci-runner/gates.lock.json:1459 (declared) names **"
+        },
+        {
+          "id": "check:ci-unsatisfiable-pid-wait",
+          "evidence": "scripts/ci-runner/gates.lock.json:31875 (declared) names **"
         },
         {
           "id": "check:ci-unverified-downloads",
@@ -3621,6 +4423,10 @@
         {
           "id": "check:ci-commit-citations",
           "evidence": ".ci/scripts/quality/check_commit_citations.py:59 (cite) agent/reviews/"
+        },
+        {
+          "id": "check:ci-config-parity",
+          "evidence": ".ci/rediacc_ci/proof/live_tier.py:38 (cite) agent"
         },
         {
           "id": "check:ci-config-server-key-constant",
@@ -3721,6 +4527,10 @@
         {
           "id": "check:ci-hint-corpus",
           "evidence": ".ci/rediacc_ci/quality/plan_lifecycle.py:51 (cite) agent"
+        },
+        {
+          "id": "check:ci-hook-exec-baseline",
+          "evidence": ".ci/rediacc_ci/quality/agent_session_archival.py:43 (cite) agent"
         },
         {
           "id": "check:ci-i18n-cli-help-render",
@@ -3883,6 +4693,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:5438 (declared) names **"
         },
         {
+          "id": "check:ci-selftest-reachability",
+          "evidence": "scripts/gates/check-selftest-reachability.ts:447 (cite) agent/programs/p/package/ci/copied-selftest.mjs"
+        },
+        {
           "id": "check:ci-shape-duplication",
           "evidence": "scripts/ci-runner/gates.lock.json:1316 (declared) names **"
         },
@@ -3913,6 +4727,10 @@
         {
           "id": "check:ci-typecheck-scope-coverage",
           "evidence": "scripts/ci-runner/gates.lock.json:1459 (declared) names **"
+        },
+        {
+          "id": "check:ci-unsatisfiable-pid-wait",
+          "evidence": "scripts/ci-runner/gates.lock.json:31875 (declared) names **"
         },
         {
           "id": "check:ci-unverified-downloads",
