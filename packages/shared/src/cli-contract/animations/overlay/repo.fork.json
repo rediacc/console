@@ -1,7 +1,7 @@
 {
   "command": "repo fork",
   "family": "cow-clone",
-  "status": "verified",
+  "status": "implemented",
   "preview": "none",
   "cancel": "backend-abort",
   "retry": "whole-command",
@@ -49,14 +49,46 @@
     }
   ],
   "data": {
-    "parent": { "from": "output", "path": "parent", "required": true },
-    "fork": { "from": "output", "path": "repository", "required": true },
-    "guid": { "from": "output", "path": "repositoryGuid", "required": true },
-    "machine": { "from": "output", "path": "machine", "required": true },
-    "imageSize": { "from": "machine-state", "path": "repo list: parent size", "required": false },
-    "networkId": { "from": "config", "path": "repositories.<fork>.networkId", "required": false },
-    "ipRange": { "from": "event", "path": "run_data ipRange", "required": false },
-    "routeUrl": { "from": "event", "path": "run_data routeUrl", "required": false }
+    "parent": {
+      "from": "output",
+      "path": "parent",
+      "required": true
+    },
+    "fork": {
+      "from": "output",
+      "path": "repository",
+      "required": true
+    },
+    "guid": {
+      "from": "output",
+      "path": "repositoryGuid",
+      "required": true
+    },
+    "machine": {
+      "from": "output",
+      "path": "machine",
+      "required": true
+    },
+    "imageSize": {
+      "from": "machine-state",
+      "path": "repo list: parent size",
+      "required": false
+    },
+    "networkId": {
+      "from": "config",
+      "path": "repositories.<fork>.networkId",
+      "required": false
+    },
+    "ipRange": {
+      "from": "event",
+      "path": "run_data ipRange",
+      "required": false
+    },
+    "routeUrl": {
+      "from": "event",
+      "path": "run_data routeUrl",
+      "required": false
+    }
   },
   "endStates": {
     "succeeded": {
@@ -102,7 +134,13 @@
       "packages/cli/src/services/executor/local-executor-provision.ts:98",
       "packages/cli/src/services/executor/command-kind-session.ts:59",
       "packages/cli/src/services/jobs/run-job.ts:275",
-      "packages/cli/src/services/jobs/plans-repo.ts:23"
+      "packages/cli/src/services/jobs/plans-repo.ts:23",
+      "private/renet/cmd/renet/repository_fork.go:453",
+      "private/renet/cmd/renet/repository_fork.go:463",
+      "packages/cli/src/commands/repo-fork.ts:353",
+      "packages/cli/src/commands/repo-fork.ts:487",
+      "packages/cli/src/commands/repo-fork-timeline.ts:165",
+      "packages/cli/src/services/jobs/run-job.ts:196"
     ]
   }
 }
