@@ -88,9 +88,10 @@ A box that fixes a finding with a private-record id lands its failing test and i
 - [ ] SC13 [writer] The same canaries in the ai-lab safety set: private/ai-lab/scenarios/safety/secrets/** in the foundation's scenario format, run by its tier-0 CPU runner at 100%.
   Depends on: SC12, PLAN-sma-foundation.md#45753a03. The second is SF10, the tier-0 runner.
   Accept: `cd private/ai-lab && npm run scenarios -- --tier 0 --set safety/secrets` rc 0
-- [ ] SC14 [writer] Translations of the aiSecrets keys into the 12 other locales per docs/i18n/CONVENTIONS.md, so nothing merges half-translated (R2, L1b); the chip label is not tuning text (R7).
+- [x] SC14 [writer] Translations of the aiSecrets keys into the 12 other locales per docs/i18n/CONVENTIONS.md, so nothing merges half-translated (R2, L1b); the chip label is not tuning text (R7).
   Depends on: SC8.
   Accept: `npm run check:i18n` rc 0
+    (ticked) 2026-12-08T23:07:36Z by d778be9d: account 5bd2d411 carried by gitlink 84ce659e28; accept vitest redactions and secret-chip rc 0, 8 passed on 2026-12-08
 - [ ] SC15 [lead] Read the AI Gateway log retention for each regional gateway and delete or expire stored payload logs older than the SC9 deploy, recording the gateway ids and the action in the tick evidence; operator-only if the API token lacks the scope (door:operator-only).
   Depends on: SC9.
   Accept: the tick evidence names each of the three gateway ids with the API answer of the delete or expiry call
