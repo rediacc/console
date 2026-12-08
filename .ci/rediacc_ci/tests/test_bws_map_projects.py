@@ -76,26 +76,76 @@ def test_refresh_refuses_while_a_placeholder_stands() -> None:
         REFRESH.map_projects({"project": RELEASE, "secrets": {}})
 
 
+def _row(n: int, key: str, project: str) -> dict[str, str]:
+    return {"id": "aaaaaaaa-0000-4000-8000-%012d" % n, "key": key, "projectId": project}
+
+
 def test_refresh_labels_each_entry_by_the_project_it_was_listed_from() -> None:
-    by_label = {
-        "release": [
-            {"id": "aaaaaaaa-0000-4000-8000-000000000001", "key": "A", "projectId": RELEASE}
-        ],
-        "pr-safe": [
-            {"id": "aaaaaaaa-0000-4000-8000-000000000002", "key": "B", "projectId": PR_SAFE}
-        ],
-    }
-    secrets, problems = REFRESH.merge_projects(by_label)
+    projects = {"release": RELEASE, "pr-safe": PR_SAFE}
+    by_project = {RELEASE: [_row(1, "A", RELEASE)], PR_SAFE: [_row(2, "B", PR_SAFE)]}
+    secrets, problems = REFRESH.merge_projects(by_project, projects)
     assert problems == []
     assert secrets == {
         "A": {"id": "aaaaaaaa-0000-4000-8000-000000000001", "project": "release"},
         "B": {"id": "aaaaaaaa-0000-4000-8000-000000000002", "project": "pr-safe"},
     }
-    by_label["pr-safe"].append(
-        {"id": "aaaaaaaa-0000-4000-8000-000000000003", "key": "A", "projectId": PR_SAFE}
+
+
+def test_one_name_in_two_different_projects_is_still_a_problem() -> None:
+    """CONTROL: two labels with DIFFERENT ids and the same name live in both: one copy would silently win."""
+    projects = {"release": RELEASE, "pr-safe": PR_SAFE}
+    by_project = {
+        RELEASE: [_row(1, "A", RELEASE)],
+        PR_SAFE: [_row(2, "B", PR_SAFE), _row(3, "A", PR_SAFE)],
+    }
+    _secrets, problems = REFRESH.merge_projects(by_project, projects, {"A": "release"})
+    assert len(problems) == 1
+    assert "A" in problems[0]
+    assert "more than one project" in problems[0]
+    assert "pr-safe" in problems[0]
+    assert "release" in problems[0]
+
+
+def test_two_labels_sharing_a_project_list_it_once_and_keep_each_entrys_label() -> None:
+    """Operator ruling ASKED:2026-12-08T15:29Z: `pr-safe` points at the release project. A secret there is home under either label, and the map's label is kept."""
+    projects = {"release": RELEASE, "pr-safe": RELEASE}
+    assert REFRESH.project_labels(projects) == {RELEASE: ["release", "pr-safe"]}
+    by_project = {RELEASE: [_row(1, "A", RELEASE), _row(2, "B", RELEASE), _row(3, "NEW", RELEASE)]}
+    current = {"A": "release", "B": "pr-safe"}
+    secrets, problems = REFRESH.merge_projects(by_project, projects, current)
+    assert problems == []
+    assert {k: v["project"] for k, v in secrets.items()} == {
+        "A": "release",
+        "B": "pr-safe",
+        "NEW": "release",
+    }, "each entry keeps its map label; a new name takes the first label of its project"
+    assert secrets["B"]["id"] == "aaaaaaaa-0000-4000-8000-000000000002"
+
+
+def test_a_label_naming_another_project_is_relabelled_to_its_live_home() -> None:
+    """A map label whose id is NOT the project the name is live in is not kept: the entry moves to the live project's first label."""
+    projects = {"release": RELEASE, "pr-safe": PR_SAFE}
+    secrets, problems = REFRESH.merge_projects(
+        {RELEASE: [_row(1, "A", RELEASE)], PR_SAFE: [_row(2, "B", PR_SAFE)]},
+        projects,
+        {"A": "pr-safe", "B": "release"},
     )
-    _secrets, problems = REFRESH.merge_projects(by_label)
-    assert any("A" in p and "more than one project" in p for p in problems)
+    assert problems == []
+    assert {k: v["project"] for k, v in secrets.items()} == {"A": "release", "B": "pr-safe"}
+
+
+def test_an_aliased_project_takes_the_highest_floor_of_its_labels() -> None:
+    assert REFRESH.project_floor(["pr-safe"]) == REFRESH.PROJECT_FLOORS["pr-safe"]
+    assert REFRESH.project_floor(["release", "pr-safe"]) == REFRESH.PROJECT_FLOORS["release"]
+
+
+def test_an_aliased_map_with_a_placeholder_label_still_refuses() -> None:
+    """CONTROL: a label holding the placeholder raises MapError whatever the other label holds."""
+    doc = _doc(RELEASE)
+    assert REFRESH.map_projects(doc) == {"release": RELEASE, "pr-safe": RELEASE}
+    doc["projects"]["release"] = REFRESH.PROJECT_PLACEHOLDER
+    with pytest.raises(REFRESH.MapError, match="release"):
+        REFRESH.map_projects(doc)
 
 
 def test_the_rotation_floor_is_per_account() -> None:

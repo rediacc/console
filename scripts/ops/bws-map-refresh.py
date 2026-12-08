@@ -24,7 +24,8 @@ REFUSALS (a map that is wrong is worse than a map that is missing)
     silently shrinking the map is how a name stops resolving.
   - any id that is not a UUID.
   - any secret outside the project it was listed from.
-  - duplicate names in a listing, or one name live in two projects.
+  - duplicate names in a listing, or one name live in two different projects.
+    Two labels naming ONE project are one listing: an entry keeps its map label.
 
 USAGE
   BWS_ACCESS_TOKEN="$(cat ~/.config/rediacc/bws-release-token)" scripts/ops/bws-map-refresh.py [--bws /path/to/bws]
@@ -131,24 +132,45 @@ def map_projects(doc: dict) -> dict[str, str]:
     return {str(k): str(v) for k, v in projects.items()}
 
 
+def project_labels(projects: dict[str, str]) -> dict[str, list[str]]:
+    """{project id: [labels]} in the map's label order. Several labels may name one project (operator ruling ASKED:2026-12-08T15:29Z points `pr-safe` at the release project), and each distinct project is listed once."""
+    out: dict[str, list[str]] = {}
+    for label, project in projects.items():
+        out.setdefault(project, []).append(label)
+    return out
+
+
+def project_floor(labels: list[str]) -> int:
+    """The floor a listing of a project shared by `labels` is held to: the highest of theirs, so an alias never lowers it."""
+    return max(PROJECT_FLOORS.get(label, MIN_ENTRIES) for label in labels)
+
+
 def merge_projects(
-    by_label: dict[str, list[dict[str, str]]],
+    by_project: dict[str, list[dict[str, str]]],
+    projects: dict[str, str],
+    current: dict[str, str] | None = None,
 ) -> tuple[dict[str, dict[str, str]], list[str]]:
-    """({name: {id, project}}, problems) from each project's projected listing. A name live in two projects is a problem: the map is keyed by name, so one of the two would silently win."""
+    """({name: {id, project}}, problems) from each DISTINCT project's projected listing, keyed by project id.
+
+    A name live in two different projects is a problem: the map is keyed by name, so one of the two would silently win. A project that several labels share is one listing, so a name in it is at home under any of them: the entry keeps its `current` map label when that label names the project, and otherwise takes the project's first label in map order.
+    """
+    labels_of = project_labels(projects)
     seen: dict[str, list[str]] = {}
-    for label, entries in by_label.items():
+    for project, entries in by_project.items():
         for e in entries:
-            seen.setdefault(e["key"], []).append(label)
+            seen.setdefault(e["key"], []).append("/".join(labels_of.get(project, [project])))
     problems = [
-        f"{key} is live in more than one project ({', '.join(sorted(labels))}); delete the copy that is not its home"
-        for key, labels in sorted(seen.items())
-        if len(labels) > 1
+        f"{key} is live in more than one project ({', '.join(sorted(homes))}); delete the copy that is not its home"
+        for key, homes in sorted(seen.items())
+        if len(homes) > 1
     ]
-    secrets = {
-        e["key"]: {"id": e["id"], "project": label}
-        for label, entries in by_label.items()
-        for e in entries
-    }
+    current = current or {}
+    secrets: dict[str, dict[str, str]] = {}
+    for project, entries in by_project.items():
+        labels = labels_of.get(project, [project])
+        for e in entries:
+            kept = current.get(e["key"], "")
+            secrets[e["key"]] = {"id": e["id"], "project": kept if kept in labels else labels[0]}
     return dict(sorted(secrets.items())), problems
 
 
@@ -270,8 +292,9 @@ def main() -> int:
     if not bws or not Path(bws).exists():
         die("bws not found; install it as .devcontainer/Dockerfile does, or pass --bws")
 
-    by_label: dict[str, list[dict[str, str]]] = {}
-    for label, project in projects.items():
+    by_project: dict[str, list[dict[str, str]]] = {}
+    for project, labels in project_labels(projects).items():
+        label = "/".join(labels)
         try:
             entries = list_live(str(bws), project)
         except ListingError as exc:
@@ -290,12 +313,15 @@ def main() -> int:
         for key in parked:
             print(f"  excluded parked entry {key} (retired; never mapped)", file=sys.stderr)
 
-        problems = listing_problems(entries, project, PROJECT_FLOORS.get(label, MIN_ENTRIES))
+        problems = listing_problems(entries, project, project_floor(labels))
         if problems:
             die(f"project {label}: {problems[0]}")
-        by_label[label] = entries
+        by_project[project] = entries
 
-    secrets, problems = merge_projects(by_label)
+    current = {
+        str(k): str((v or {}).get("project") or "") for k, v in (doc.get("secrets") or {}).items()
+    }
+    secrets, problems = merge_projects(by_project, projects, current)
     if problems:
         die(problems[0])
 

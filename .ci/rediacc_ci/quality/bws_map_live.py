@@ -85,6 +85,9 @@ def load_refresh(root: pathlib.Path) -> types.ModuleType:
         "project_listing",
         "split_archives",
         "listing_problems",
+        "merge_projects",
+        "project_labels",
+        "project_floor",
         "ListingError",
     ):
         if not hasattr(module, name):
@@ -119,6 +122,17 @@ def compare(
         "store_only": sorted(set(live_ids) - set(map_ids)),
         "not_stored": sorted(set(exemptions) - expected_exempt),
     }
+
+
+def misfiled(
+    labels: dict[str, str], live: dict[str, dict[str, str]], projects: dict[str, str]
+) -> list[str]:
+    """Mapped names whose map label resolves to a different project id than the one they are live in. Two labels naming one project are the same home (operator ruling ASKED:2026-12-08T15:29Z points `pr-safe` at the release project)."""
+    return sorted(
+        n
+        for n in set(labels) & set(live)
+        if projects.get(labels[n]) != projects.get(live[n]["project"])
+    )
 
 
 def read_map(
@@ -175,9 +189,10 @@ def run(
         return CANNOT_RUN
     refresh = load_refresh(root)
     environ[bws_env.ACCESS_ENV] = token
-    by_label: dict[str, list[dict[str, str]]] = {}
+    by_project: dict[str, list[dict[str, str]]] = {}
     archives: list[str] = []
-    for label, project in projects.items():
+    for project, shared in refresh.project_labels(projects).items():
+        label = "/".join(shared)
         try:
             entries = refresh.list_live(bws, project, env=environ)
         except refresh.ListingError as exc:
@@ -190,22 +205,20 @@ def run(
             return 1
         entries, clones = refresh.split_archives(entries)
         archives += clones
-        problems = refresh.listing_problems(
-            entries, project, refresh.PROJECT_FLOORS.get(label, refresh.MIN_ENTRIES)
-        )
+        problems = refresh.listing_problems(entries, project, refresh.project_floor(shared))
         if problems:
             for p in problems:
                 log.error("bws map live: project %s: %s" % (label, p))
             return 1
-        by_label[label] = entries
+        by_project[project] = entries
     del token, environ
-    live, problems = refresh.merge_projects(by_label)
+    live, problems = refresh.merge_projects(by_project, projects, labels)
     if problems:
         for p in problems:
             log.error("bws map live: %s" % p)
         return 1
     entries = [{"key": k, "id": v["id"]} for k, v in live.items()]
-    misfiled = sorted(n for n in set(labels) & set(live) if labels[n] != live[n]["project"])
+    wrong_home = misfiled(labels, live, projects)
     live_ids = {e["key"]: e["id"] for e in entries}
     got = compare(map_ids, exemptions, live_ids)
     log.info(
@@ -248,13 +261,13 @@ def run(
             "  EXEMPT %s is exempted in %s but is not in the live store: delete the exemption"
             % (name, UNREQUESTED_REL)
         )
-    for name in misfiled:
+    for name in wrong_home:
         log.error(
             "  MISFILED %s is mapped under project %s but is live in %s: run scripts/ops/bws-map-refresh.py"
             % (name, labels[name], live[name]["project"])
         )
     refused = (
-        len(got["lingering"]) + len(got["moved"]) + len(got["exempt_lingering"]) + len(misfiled)
+        len(got["lingering"]) + len(got["moved"]) + len(got["exempt_lingering"]) + len(wrong_home)
     )
     if refused:
         log.error(
@@ -324,11 +337,27 @@ def _fake_bws(directory: pathlib.Path, mode: str) -> str:
 
 FIXTURE_PR_SAFE = "11111111-2222-4333-8444-555555555555"
 
+#: A fake `bws` that serves a rows file per project and records each project it was asked to list.
+_STORE_BWS = """#!%(python)s
+import json, sys
+project = sys.argv[5]
+with open(%(calls)r, "a") as fh:
+    fh.write(project + "\\n")
+rows = [r for r in json.loads(open(%(rows)r).read()) if r["projectId"] == project]
+sys.stdout.write(json.dumps(rows))
+"""
 
-def fixture_root(dest: pathlib.Path, root: pathlib.Path, *, fill: bool = True) -> pathlib.Path:
-    """A scratch tree holding copies of the map, the unrequested record and the refresh script, the map's `pr-safe` id filled with a fixture UUID unless `fill` is False. The real map carries a real id or the placeholder; the scratch copy sets the fixture id, or the placeholder itself when `fill` is False, so neither control depends on the real map state."""
+
+def fixture_root(
+    dest: pathlib.Path, root: pathlib.Path, *, fill: bool = True, alias: bool = False
+) -> pathlib.Path:
+    """A scratch tree holding copies of the map, the unrequested record and the refresh script, the map's `pr-safe` id filled with a fixture UUID unless `fill` is False. The real map carries a real id or the placeholder; the scratch copy sets the fixture id, or the placeholder itself when `fill` is False, so neither control depends on the real map state. `alias` points `pr-safe` at the `release` id instead (the ASKED:2026-12-08T15:29Z layout) and labels the map's first entry `pr-safe`, so both labels hold an entry in the one project."""
     doc = json.loads((root / MAP_REL).read_text(encoding="utf-8"))
     doc["projects"]["pr-safe"] = FIXTURE_PR_SAFE if fill else bws_env.MAP_PROJECT_PLACEHOLDER
+    if alias:
+        doc["projects"]["pr-safe"] = doc["projects"]["release"]
+        first = min(doc["secrets"])
+        doc["secrets"][first]["project"] = "pr-safe"
     for rel, text in (
         (MAP_REL, json.dumps(doc)),
         (UNREQUESTED_REL, (root / UNREQUESTED_REL).read_text(encoding="utf-8")),
@@ -453,11 +482,67 @@ def selftest() -> bool:
             "CONTROL: the skip is loud: it says SKIP and that the names were NOT compared",
             "SKIP" in buf.getvalue() and "NOT compared" in buf.getvalue(),
         )
+
+    with tempfile.TemporaryDirectory(prefix="bws-map-live-") as tmp:
+        base = pathlib.Path(tmp)
+        aliased = fixture_root(base / "aliased", root, alias=True)
+        doc = json.loads((aliased / MAP_REL).read_text(encoding="utf-8"))
+        rows = [
+            {"id": v["id"], "key": k, "projectId": doc["projects"][v["project"]]}
+            for k, v in doc["secrets"].items()
+        ]
+        calls = base / "calls"
+        (base / "rows.json").write_text(json.dumps(rows), encoding="utf-8")
+        store = base / "bws-store"
+        store.write_text(
+            _STORE_BWS
+            % {"python": sys.executable, "rows": str(base / "rows.json"), "calls": str(calls)},
+            encoding="utf-8",
+        )
+        store.chmod(0o700)
+        buf = io.StringIO()
+        log.reset(stream=buf, colour=False)
+        try:
+            rc = run(
+                aliased,
+                {"HOME": tmp, "PATH": tmp, "BWS_BIN": str(store), bws_env.ACCESS_ENV: "fake"},
+                fallbacks=(),
+            )
+        finally:
+            log.reset()
+        check(
+            "CONTROL: two labels naming one project pass with each entry under its own label (rc %d)"
+            % rc,
+            rc == 0 and "more than one project" not in buf.getvalue(),
+        )
+        check(
+            "CONTROL: a project two labels share is listed once",
+            calls.exists() and len(calls.read_text(encoding="utf-8").split()) == 1,
+        )
+    projects = {"release": "r", "pr-safe": "r", "other": "o"}
+    live = {"A": {"project": "release"}, "B": {"project": "release"}}
+    check(
+        "CONTROL: a map label resolving to the live project id is not MISFILED",
+        misfiled({"A": "pr-safe", "B": "release"}, live, projects) == [],
+    )
+    check(
+        "PLANT: a map label resolving to a different project id is MISFILED",
+        misfiled({"A": "other", "B": "release"}, live, projects) == ["A"],
+    )
     print("  %d control(s) ran" % check.count)
     return not check.ok
 
 
-__all__ = ["compare", "find_bws", "fixture_root", "load_refresh", "main", "run", "selftest"]
+__all__ = [
+    "compare",
+    "find_bws",
+    "fixture_root",
+    "load_refresh",
+    "main",
+    "misfiled",
+    "run",
+    "selftest",
+]
 
 
 if __name__ == "__main__":
