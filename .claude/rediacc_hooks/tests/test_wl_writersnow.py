@@ -2473,6 +2473,11 @@ RF_ADD = "(d778be9d) review cluster review findings %s (cross-OS procfs scope to
 def _folded(add_text, closed=False):
     """The record the store folds from an add with the ids in its text, then a lease to an agent and no later note (the shape of worklist item #8c0c3377 on 2026-12-08)."""
     store = wlfix.import_wl("wl_store")
+    base = datetime.datetime.now(datetime.UTC).replace(microsecond=0)
+
+    def at(minutes):
+        return (base + datetime.timedelta(minutes=minutes)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
     events = [
         {
             "ev": "add",
@@ -2480,20 +2485,18 @@ def _folded(add_text, closed=False):
             "s": " ",
             "o": RF_SESSION,
             "t": add_text,
-            "at": "2026-12-08T10:00:00Z",
+            "at": at(0),
         },
         {
             "ev": "lease",
             "id": "8c0c3377",
             "w": "agent1",
             "worker": "agent1",
-            "at": "2026-12-08T10:01:00Z",
+            "at": at(1),
         },
     ]
     if closed:
-        events.append(
-            {"ev": "state", "id": "8c0c3377", "s": "x", "note": "", "at": "2026-12-08T10:02:00Z"}
-        )
+        events.append({"ev": "state", "id": "8c0c3377", "s": "x", "note": "", "at": at(2)})
     records = store._fold_events(events)[0]
     return list(records.values())
 
