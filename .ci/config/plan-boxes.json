@@ -283,19 +283,19 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 5,
-      "done": 4,
+      "open": 4,
+      "done": 5,
       "open_sigs": [
         "12624e00",
         "44fab1ab",
         "4f7c5f00",
-        "a72707b0",
-        "d4d2afd0"
+        "a72707b0"
       ],
       "done_sigs": [
         "741d14b4",
         "952f7429",
         "b238120b",
+        "d4d2afd0",
         "dbea91ad"
       ]
     },
@@ -5369,15 +5369,15 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 4,
-      "done": 3,
+      "open": 3,
+      "done": 4,
       "open_sigs": [
-        "3688d3a1",
         "381c033b",
         "a7433b45",
         "df6cabc5"
       ],
       "done_sigs": [
+        "3688d3a1",
         "4758d848",
         "e9f8b2c2",
         "eeba939d"
@@ -5696,14 +5696,13 @@
       "owner": "5646b51c",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 18,
-      "done": 4,
+      "open": 17,
+      "done": 5,
       "open_sigs": [
         "03238985",
         "0829cb5d",
         "0c6bab51",
         "17420246",
-        "2e80d101",
         "53631fab",
         "5fab4105",
         "6034c119",
@@ -5719,6 +5718,7 @@
         "fb39b451"
       ],
       "done_sigs": [
+        "2e80d101",
         "7710a1ff",
         "9f66cf15",
         "e1efe509",

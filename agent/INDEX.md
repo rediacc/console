@@ -476,7 +476,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-ai-composer.md` | approved | 40 | 1 | 6 | 7731 |
 | `agent/plans/PLAN-ai-context-feedback.md` | approved | 80 | 1 | 12 | 23019 |
 | `agent/plans/PLAN-ai-security-fixes-mobile.md` | approved | 373 | 7 | 54 | 89057 |
-| `agent/plans/PLAN-app-chrome.md` | approved | 88 | 5 | 4 | 24370 |
+| `agent/plans/PLAN-app-chrome.md` | approved | 89 | 4 | 5 | 24535 |
 | `agent/plans/PLAN-ask-flow-preemptive-settled-check.md` | compacted | 38 | 0 | 0 | 2358 |
 | `agent/plans/PLAN-backup-critical-tier.md` | approved | 800 | 2 | 49 | 116356 |
 | `agent/plans/PLAN-backup-integrity.md` | approved | 513 | 3 | 53 | 82986 |
@@ -675,7 +675,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-root-api-token.md` | approved | 323 | 2 | 13 | 44321 |
 | `agent/plans/PLAN-root-grants.md` | approved | 327 | 8 | 11 | 35091 |
 | `agent/plans/PLAN-run-animations.md` | approved | 219 | 15 | 20 | 50574 |
-| `agent/plans/PLAN-run-result-store.md` | approved | 81 | 4 | 3 | 20057 |
+| `agent/plans/PLAN-run-result-store.md` | approved | 82 | 3 | 4 | 20176 |
 | `agent/plans/PLAN-runtime-caller-identity.md` | compacted | 39 | 0 | 0 | 2546 |
 | `agent/plans/PLAN-sandbox-tenant-separation.md` | approved | 123 | 1 | 7 | 25158 |
 | `agent/plans/PLAN-scope-bws-signing-key-to-consuming-step.md` | executing | 134 | 1 | 9 | 12472 |
@@ -693,7 +693,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-skip-release-gates-r2-manifest.md` | compacted | 39 | 0 | 0 | 3156 |
 | `agent/plans/PLAN-sma-byo-relay.md` | approved | 212 | 21 | 2 | 43639 |
 | `agent/plans/PLAN-sma-chat-loop.md` | approved | 135 | 17 | 3 | 33124 |
-| `agent/plans/PLAN-sma-command-knowledge.md` | approved | 148 | 18 | 4 | 36754 |
+| `agent/plans/PLAN-sma-command-knowledge.md` | approved | 149 | 17 | 5 | 36917 |
 | `agent/plans/PLAN-sma-content-translation.md` | approved | 144 | 16 | 4 | 29712 |
 | `agent/plans/PLAN-sma-executor-cost.md` | approved | 161 | 18 | 6 | 36842 |
 | `agent/plans/PLAN-sma-foundation.md` | approved | 105 | 12 | 0 | 22963 |
