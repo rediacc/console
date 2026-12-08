@@ -9,7 +9,7 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: zh
-sourceHash: "bea5f7b7e41a9c69"
+sourceHash: "d77e761e96be5295"
 sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
 ---
 
@@ -27,7 +27,7 @@ sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
 | `rdc backup browse <repo>` | 列出仓库包含的文件 |
 | `rdc backup verify <repo>` | 对照数据块存储验证备份 |
 | `rdc backup usage` | 已存储字节数与配额的对比 |
-| `rdc backup restore <repo> --as <name> --at <snapshot-id> -m <machine> --up` | 把快照恢复为一个新名称并启动它 |
+| `rdc backup restore <repo>@<machine> --as <name> --at <snapshot-id> -m <machine> --up` | 把快照恢复为一个新名称并启动它 |
 | `rdc backup snapshots delete <repo> <snapshot-id>` | 删除一个快照；下一次垃圾回收会释放其数据 |
 
 ## 保留

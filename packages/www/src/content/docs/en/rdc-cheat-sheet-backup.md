@@ -25,7 +25,7 @@ Commands for snapshots, restores, retention, schedules and moving repositories b
 | `rdc backup browse <repo>` | List the files a repository contains |
 | `rdc backup verify <repo>` | Verify the backup against the chunk store |
 | `rdc backup usage` | Stored bytes against the quota |
-| `rdc backup restore <repo> --as <name> --at <snapshot-id> -m <machine> --up` | Restore a snapshot under a new name and start it |
+| `rdc backup restore <repo>@<machine> --as <name> --at <snapshot-id> -m <machine> --up` | Restore a snapshot under a new name and start it |
 | `rdc backup snapshots delete <repo> <snapshot-id>` | Delete one snapshot; the next garbage collection frees its data |
 
 ## Retention

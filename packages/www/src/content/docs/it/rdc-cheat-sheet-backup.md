@@ -9,7 +9,7 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: it
-sourceHash: "bea5f7b7e41a9c69"
+sourceHash: "d77e761e96be5295"
 sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
 ---
 
@@ -27,7 +27,7 @@ Comandi per snapshot, ripristini, retention, pianificazioni e spostamento dei re
 | `rdc backup browse <repo>` | Elenca i file contenuti in un repository |
 | `rdc backup verify <repo>` | Verifica il backup rispetto al chunk store |
 | `rdc backup usage` | Byte memorizzati rispetto alla quota |
-| `rdc backup restore <repo> --as <name> --at <snapshot-id> -m <machine> --up` | Ripristina uno snapshot con un nuovo nome e lo avvia |
+| `rdc backup restore <repo>@<machine> --as <name> --at <snapshot-id> -m <machine> --up` | Ripristina uno snapshot con un nuovo nome e lo avvia |
 | `rdc backup snapshots delete <repo> <snapshot-id>` | Elimina uno snapshot; la successiva garbage collection libera i suoi dati |
 
 ## Retention

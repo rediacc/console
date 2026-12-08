@@ -9,7 +9,7 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: fr
-sourceHash: "bea5f7b7e41a9c69"
+sourceHash: "d77e761e96be5295"
 sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
 ---
 
@@ -27,7 +27,7 @@ Commandes pour les instantanés, les restaurations, la rétention, les planifica
 | `rdc backup browse <repo>` | Lister les fichiers que contient un dépôt |
 | `rdc backup verify <repo>` | Vérifier la sauvegarde par rapport au magasin de chunks |
 | `rdc backup usage` | Octets stockés par rapport au quota |
-| `rdc backup restore <repo> --as <name> --at <snapshot-id> -m <machine> --up` | Restaurer un instantané sous un nouveau nom et le démarrer |
+| `rdc backup restore <repo>@<machine> --as <name> --at <snapshot-id> -m <machine> --up` | Restaurer un instantané sous un nouveau nom et le démarrer |
 | `rdc backup snapshots delete <repo> <snapshot-id>` | Supprimer un instantané ; la prochaine collecte des déchets libère ses données |
 
 ## Rétention

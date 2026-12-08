@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 3.1
 language: es
-sourceHash: "bea5f7b7e41a9c69"
+sourceHash: "d77e761e96be5295"
 sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
 ---
 
@@ -26,7 +26,7 @@ Comandos para instantáneas, restauraciones, retención, programaciones y trasla
 | `rdc backup browse <repo>` | Lista los archivos que contiene un repositorio |
 | `rdc backup verify <repo>` | Verifica la copia de seguridad frente al almacén de fragmentos |
 | `rdc backup usage` | Bytes almacenados frente a la cuota |
-| `rdc backup restore <repo> --as <name> --at <snapshot-id> -m <machine> --up` | Restaura una instantánea con un nombre nuevo y la inicia |
+| `rdc backup restore <repo>@<machine> --as <name> --at <snapshot-id> -m <machine> --up` | Restaura una instantánea con un nombre nuevo y la inicia |
 | `rdc backup snapshots delete <repo> <snapshot-id>` | Elimina una instantánea; la siguiente recolección de basura libera sus datos |
 
 ## Retención

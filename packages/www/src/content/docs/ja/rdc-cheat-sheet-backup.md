@@ -9,7 +9,7 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: ja
-sourceHash: "bea5f7b7e41a9c69"
+sourceHash: "d77e761e96be5295"
 sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
 ---
 
@@ -27,7 +27,7 @@ sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
 | `rdc backup browse <repo>` | リポジトリに含まれるファイルを一覧表示します |
 | `rdc backup verify <repo>` | バックアップを、チャンクストアに照らして検証します |
 | `rdc backup usage` | クォータに対する保存バイト数 |
-| `rdc backup restore <repo> --as <name> --at <snapshot-id> -m <machine> --up` | スナップショットを新しい名前でリストアして起動します |
+| `rdc backup restore <repo>@<machine> --as <name> --at <snapshot-id> -m <machine> --up` | スナップショットを新しい名前でリストアして起動します |
 | `rdc backup snapshots delete <repo> <snapshot-id>` | 1つのスナップショットを削除します。次回のガベージコレクションで、そのデータが解放されます |
 
 ## 保持期間

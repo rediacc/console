@@ -9,7 +9,7 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: tr
-sourceHash: "bea5f7b7e41a9c69"
+sourceHash: "d77e761e96be5295"
 sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
 ---
 
@@ -27,7 +27,7 @@ Anlık görüntüler, geri yüklemeler, saklama, zamanlamalar ve depoları makin
 | `rdc backup browse <repo>` | Bir deponun içerdiği dosyaları listeler |
 | `rdc backup verify <repo>` | Yedeği parça deposuna karşı doğrular |
 | `rdc backup usage` | Kotaya karşı saklanan baytlar |
-| `rdc backup restore <repo> --as <name> --at <snapshot-id> -m <machine> --up` | Bir anlık görüntüyü yeni bir adla geri yükler ve başlatır |
+| `rdc backup restore <repo>@<machine> --as <name> --at <snapshot-id> -m <machine> --up` | Bir anlık görüntüyü yeni bir adla geri yükler ve başlatır |
 | `rdc backup snapshots delete <repo> <snapshot-id>` | Tek bir anlık görüntüyü siler; verisini bir sonraki çöp toplama serbest bırakır |
 
 ## Saklama

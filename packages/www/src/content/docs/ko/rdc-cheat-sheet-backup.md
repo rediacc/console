@@ -9,7 +9,7 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: ko
-sourceHash: "bea5f7b7e41a9c69"
+sourceHash: "d77e761e96be5295"
 sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
 ---
 
@@ -27,7 +27,7 @@ sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
 | `rdc backup browse <repo>` | 리포지토리에 들어 있는 파일 나열 |
 | `rdc backup verify <repo>` | 청크 저장소와 대조해 백업 검증 |
 | `rdc backup usage` | 할당량 대비 저장된 바이트 |
-| `rdc backup restore <repo> --as <name> --at <snapshot-id> -m <machine> --up` | 스냅샷을 새 이름으로 복원하고 시작 |
+| `rdc backup restore <repo>@<machine> --as <name> --at <snapshot-id> -m <machine> --up` | 스냅샷을 새 이름으로 복원하고 시작 |
 | `rdc backup snapshots delete <repo> <snapshot-id>` | 스냅샷 하나 삭제. 다음 가비지 컬렉션이 그 데이터를 비움 |
 
 ## 보존

@@ -9,7 +9,7 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: de
-sourceHash: "bea5f7b7e41a9c69"
+sourceHash: "d77e761e96be5295"
 sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
 ---
 
@@ -27,7 +27,7 @@ Befehle für Snapshots, Wiederherstellungen, Aufbewahrung, Zeitpläne und das Ve
 | `rdc backup browse <repo>` | Die Dateien auflisten, die ein Repository enthält |
 | `rdc backup verify <repo>` | Das Backup gegen den Chunk-Store verifizieren |
 | `rdc backup usage` | Gespeicherte Bytes gegenüber dem Kontingent |
-| `rdc backup restore <repo> --as <name> --at <snapshot-id> -m <machine> --up` | Einen Snapshot unter neuem Namen wiederherstellen und starten |
+| `rdc backup restore <repo>@<machine> --as <name> --at <snapshot-id> -m <machine> --up` | Einen Snapshot unter neuem Namen wiederherstellen und starten |
 | `rdc backup snapshots delete <repo> <snapshot-id>` | Einen Snapshot löschen, die nächste Garbage Collection gibt seine Daten frei |
 
 ## Aufbewahrung

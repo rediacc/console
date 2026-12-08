@@ -9,7 +9,7 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: ar
-sourceHash: "bea5f7b7e41a9c69"
+sourceHash: "d77e761e96be5295"
 sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
 ---
 
@@ -27,7 +27,7 @@ sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
 | `rdc backup browse <repo>` | يسرد الملفات التي يحتويها المستودع |
 | `rdc backup verify <repo>` | يتحقق من النسخة الاحتياطية مقابل مخزن الأجزاء |
 | `rdc backup usage` | البايتات المخزّنة مقابل الحصة |
-| `rdc backup restore <repo> --as <name> --at <snapshot-id> -m <machine> --up` | يستعيد لقطة باسم جديد ويشغّلها |
+| `rdc backup restore <repo>@<machine> --as <name> --at <snapshot-id> -m <machine> --up` | يستعيد لقطة باسم جديد ويشغّلها |
 | `rdc backup snapshots delete <repo> <snapshot-id>` | يحذف لقطة واحدة؛ ويحرّر جمع المهملات التالي بياناتها |
 
 ## الاحتفاظ

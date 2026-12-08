@@ -9,7 +9,7 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: pt
-sourceHash: "bea5f7b7e41a9c69"
+sourceHash: "d77e761e96be5295"
 sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
 ---
 
@@ -27,7 +27,7 @@ Comandos para snapshots, restauros, retenção, agendas e para mover repositóri
 | `rdc backup browse <repo>` | Lista os ficheiros que um repositório contém |
 | `rdc backup verify <repo>` | Verifica o backup face ao armazenamento de chunks |
 | `rdc backup usage` | Bytes guardados face à quota |
-| `rdc backup restore <repo> --as <name> --at <snapshot-id> -m <machine> --up` | Restaura um snapshot com um novo nome e inicia-o |
+| `rdc backup restore <repo>@<machine> --as <name> --at <snapshot-id> -m <machine> --up` | Restaura um snapshot com um novo nome e inicia-o |
 | `rdc backup snapshots delete <repo> <snapshot-id>` | Elimina um snapshot; a recolha de lixo seguinte liberta os seus dados |
 
 ## Retenção

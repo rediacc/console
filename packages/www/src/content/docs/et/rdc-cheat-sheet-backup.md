@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 3.1
 language: et
-sourceHash: "bea5f7b7e41a9c69"
+sourceHash: "d77e761e96be5295"
 sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
 ---
 
@@ -26,7 +26,7 @@ Käsud hetktõmmiste, taastamiste, säilituse, ajakavade ja hoidlate masinatevah
 | `rdc backup browse <repo>` | Loetle hoidla sisalduvad failid |
 | `rdc backup verify <repo>` | Kontrolli varukoopiat tükihoidla vastu |
 | `rdc backup usage` | Salvestatud baidid kvoodi vastu |
-| `rdc backup restore <repo> --as <name> --at <snapshot-id> -m <machine> --up` | Taasta hetktõmmis uue nime all ja käivita see |
+| `rdc backup restore <repo>@<machine> --as <name> --at <snapshot-id> -m <machine> --up` | Taasta hetktõmmis uue nime all ja käivita see |
 | `rdc backup snapshots delete <repo> <snapshot-id>` | Kustuta üks hetktõmmis; järgmine prügikoristus vabastab selle andmed |
 
 ## Säilitus

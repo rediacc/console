@@ -9,7 +9,7 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: ru
-sourceHash: "bea5f7b7e41a9c69"
+sourceHash: "d77e761e96be5295"
 sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
 ---
 
@@ -27,7 +27,7 @@ sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
 | `rdc backup browse <repo>` | Показать файлы, которые содержит репозиторий |
 | `rdc backup verify <repo>` | Проверить резервную копию по хранилищу чанков |
 | `rdc backup usage` | Сохранённые байты относительно квоты |
-| `rdc backup restore <repo> --as <name> --at <snapshot-id> -m <machine> --up` | Восстановить снимок под новым именем и запустить его |
+| `rdc backup restore <repo>@<machine> --as <name> --at <snapshot-id> -m <machine> --up` | Восстановить снимок под новым именем и запустить его |
 | `rdc backup snapshots delete <repo> <snapshot-id>` | Удалить один снимок; следующая сборка мусора освободит его данные |
 
 ## Хранение
