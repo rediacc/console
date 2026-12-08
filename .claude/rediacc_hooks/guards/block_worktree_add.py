@@ -1250,7 +1250,7 @@ def _filled_sequences(sequences, mentions):
 LEASE_ROOT_TEXT = re.compile(r"\.claude/worktrees(?![\w-])(?:/[^\s'\"`]*)?")
 
 
-# A FLAG, A CONFIG KEY OR A LONGER WORD IS NOT THE SUBCOMMAND (#e1f04bb8). Measured 2026-12-08: running a lease's test-block_destructive_git_restore.py was refused as `git worktree add`, with no worktree verb in the file. Its strings `"git restore --staged --worktree ."`, `"... -c core.worktree=%s ..."` and `"rediacc-worktrees"` each held the substring, and that licensed `_filled_sequences` to fill the unknown `*argv` of its helper `["git", "-C", cwd, *argv]` with `worktree add`. So a mention is `worktree` standing as a word git can read as its subcommand: not after a word character or a `.` (`core.worktree`, `x_worktree`), not as a flag (`--worktree`, `-worktree`), not followed by a word character or `-` (`worktrees`, `worktree-x`). A bare `worktree` word, `"worktree"`, `alias.wt=worktree` and `GIT_CONFIG_VALUE_0=worktree` still are. A source escape (`\t`, `\x09`) is read as the break it spells first, so `"git\tworktree\tadd"` still names it.
+# A FLAG, A CONFIG KEY OR A LONGER WORD IS NOT THE SUBCOMMAND (#e1f04bb8). Measured 2026-12-08: running a lease's test-block_destructive_git_restore.py was refused as `git worktree add`, with no worktree verb in the file. Its strings `"git restore --staged --worktree ."`, `"... -c core.worktree=%s ..."` and `"rediacc-worktrees"` each held the substring, and that licensed `_filled_sequences` to fill the unknown `*argv` of its helper `["git", "-C", cwd, *argv]` with `worktree add`. So a mention is `worktree` standing as a word git can read as its subcommand: not after a word character or a `.` (`core.worktree`, `x_worktree`), not as a flag (`--worktree`, `-worktree`), not followed by a word character or `-` (`worktrees`, `worktree-x`). A bare `worktree` word, `"worktree"`, `alias.wt=worktree` and `GIT_CONFIG_VALUE_0=worktree` still are. A source escape is DECODED to the character it spells first (`_decode_escape`, reviews a6d0a620.1 and 8611c2f1.1/.2), so `"git\tworktree\tadd"` and `"\x77orktree"` still name it while `"core\x2eworktree"` reads as the config key it spells; an escape reads exactly as the character it spells, so `"x\x2dworktree"` names it as `"x-worktree"` does. An escaped backslash is decoded as one, so `"\\x77orktree"` is a literal backslash before `x77orktree` and names nothing.
 SUBCOMMAND_WORD = re.compile(r"(?<![\w.])(?<!--)(?<![\s'\"`]-)worktree(?![\w-])")
 SOURCE_ESCAPE = re.compile(
     r"\\(?:x([0-9a-fA-F]{2})|u([0-9a-fA-F]{4})|U([0-9a-fA-F]{8})|u\{([0-9a-fA-F]{1,6})\}|N\{[^}]*\}|([0-7]{1,3})|(.))",
@@ -1286,8 +1286,6 @@ OTHER_TOOL_SUBCOMMAND = re.compile(
     r"(?<![\w.-])run\.sh[ \t]+worktree[ \t]+(?!(?:%s)(?![\w-]))[a-z][a-z0-9-]*(?![\w$])"
     % "|".join(GIT_WORKTREE_SUBCOMMANDS)
 )
-
-
 def _mentions_worktree(text):
     """Does `text` name `worktree` as a word that can be git's subcommand (`SUBCOMMAND_WORD`), outside a lease path (`.claude/worktrees[/...]`) and outside another tool's subcommand (`OTHER_TOOL_SUBCOMMAND`)?"""
     bare = " " + SOURCE_ESCAPE.sub(_decode_escape, LEASE_ROOT_TEXT.sub(" ", text))

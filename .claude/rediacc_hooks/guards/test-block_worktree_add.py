@@ -774,8 +774,38 @@ for control_name, control_line in (
             "python3 %s/%s . /tmp/x" % (FIXTURE_DIR, control_name),
         )
     )
+# Reviews 8611c2f1.1/.2: a source escape is decoded to the character it spells before the word test. Measured before the fix, beside the same `*argv` helper: `"core\x2eworktree"` (an escaped dot) was refused at rc 2 because every escape read as a break, and `"\x77orktree"`, `"\u0077orktree"` and `"\167orktree"` (an escaped letter) were allowed at rc 0 because the escape was not decoded. `"git \x77orktree add"` and `"git\tworktree\tadd"` are controls refused before and after: the `ast` reading decodes the constant itself.
+ESCAPE_BASE = NOT_SUBCOMMAND.split("CASES = ", 1)[0]
+ESCAPE_TAIL = '_git(d, *sys.argv[3:], "add", "staged.txt")\n'
+ESCAPE_FIXTURES = {
+    "escape_dot.py": ('KEY = "core\\x2eworktree"\n', False),
+    "escape_backslash.py": ('KEY = "a\\\\x77orktree"\n', False),
+    "escape_hex_letter.py": ('SUB = "\\x77orktree"\n', True),
+    "escape_unicode_letter.py": ('SUB = "\\u0077orktree"\n', True),
+    "escape_octal_letter.py": ('SUB = "\\167orktree"\n', True),
+    "escape_letter_command.py": ('CASES = ["git \\x77orktree add"]\n', True),
+    "escape_tab_command.py": ('CASES = ["git\\tworktree\\tadd"]\n', True),
+}
+ESCAPE_ROWS = {}
+for escape_name, (escape_line, escape_refused) in ESCAPE_FIXTURES.items():
+    pathlib.Path(FIXTURE_DIR, escape_name).write_text(
+        ESCAPE_BASE + escape_line + ESCAPE_TAIL, encoding="utf-8"
+    )
+    ESCAPE_ROWS[escape_name] = (
+        "a source escape beside a git *argv helper: %s" % escape_name,
+        "python3 %s/%s ." % (FIXTURE_DIR, escape_name),
+    )
+    if escape_refused:
+        REFUSED.append(ESCAPE_ROWS[escape_name])
+# The old reading, every escape a break and none decoded: the escaped dot is refused again and the escaped letters admitted again, so both sides are held BY `_decode_escape`.
+ESCAPE_PLANT = (
+    'bare = " " + SOURCE_ESCAPE.sub(_decode_escape, LEASE_ROOT_TEXT.sub(" ", text))',
+    'bare = " " + SOURCE_ESCAPE.sub(" ", LEASE_ROOT_TEXT.sub(" ", text))',
+)
 FALSE_POSITIVES = [
     NOT_SUBCOMMAND_ROW,
+    ESCAPE_ROWS["escape_dot.py"],
+    ESCAPE_ROWS["escape_backslash.py"],
     (
         "a comment naming the tree beside git add",
         "python3 %s/selftest.py --selftest" % FIXTURE_DIR,
@@ -1598,6 +1628,11 @@ LETTERS_PLANT = (
 
 # THE REVERSE PLANTS (#a904d9f4): each puts back one piece of the old two-words-anywhere reading, and the false positive it caused must be refused again, so the allowed rows above cannot be green because the rows stopped reaching the arm.
 REVERSE = [
+    (
+        "every source escape reads as a break",
+        ESCAPE_PLANT,
+        ESCAPE_ROWS["escape_dot.py"],
+    ),
     # #e1f04bb8: with the substring reading back, the flag, the config key and the longer word license the fill of `*argv` again.
     (
         "a flag, a config key or a longer word is a mention",
@@ -1873,6 +1908,18 @@ for label, pair, rows in (
             "            for word in ():\n",
         ),
         [PRINTF_ROW],
+    ),
+    (
+        "no source escape is decoded",
+        ESCAPE_PLANT,
+        [
+            ESCAPE_ROWS[name]
+            for name in (
+                "escape_hex_letter.py",
+                "escape_unicode_letter.py",
+                "escape_octal_letter.py",
+            )
+        ],
     ),
     # #91fcb384: walking only a run named git admits every program name the walk cannot know, so those rows are refused BY `_may_be_git`.
     (
