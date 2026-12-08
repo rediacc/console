@@ -389,13 +389,13 @@ def test_each_ip_carries_its_add_time_in_the_rule_description():
     assert [ip for ip, _ in _stored(api)] == ["203.0.113.1", "203.0.113.2"]
 
 
-def test_an_ip_older_than_seven_days_is_dropped_before_adding():
+def test_an_ip_older_than_three_days_is_dropped_before_adding():
     api = FakeCloudflare()
     _run(api, "add", "203.0.113.1")
-    CLOCK.advance(days=6, hours=23)
+    CLOCK.advance(days=2, hours=23)
     _run(api, "add", "203.0.113.2")
     assert [ip for ip, _ in _stored(api)] == ["203.0.113.1", "203.0.113.2"]
-    CLOCK.advance(hours=2)  # .1 is now 7d 1h old, .2 is 2h old
+    CLOCK.advance(hours=2)  # .1 is now 3d 1h old, .2 is 2h old
     _run(api, "add", "203.0.113.3")
     assert [ip for ip, _ in _stored(api)] == ["203.0.113.2", "203.0.113.3"]
 
@@ -414,21 +414,21 @@ def test_expiry_applies_to_remove_and_clear_runs_too():
 def test_readding_a_live_ip_refreshes_its_stamp():
     api = FakeCloudflare()
     _run(api, "add", "203.0.113.1")
-    CLOCK.advance(days=5)
+    CLOCK.advance(days=2)
     _run(api, "add", "203.0.113.1")
-    CLOCK.advance(days=5)  # 10 days after the first add, 5 after the refresh
+    CLOCK.advance(days=2)  # 4 days after the first add, 2 after the refresh
     _run(api, "add", "203.0.113.2")
     stored = dict(_stored(api))
     assert set(stored) == {"203.0.113.1", "203.0.113.2"}
-    assert stored["203.0.113.1"] == CLOCK.now - datetime.timedelta(days=5)
+    assert stored["203.0.113.1"] == CLOCK.now - datetime.timedelta(days=2)
 
 
 def test_the_cap_counts_after_expiry():
     api = FakeCloudflare()
     for n in range(1, 6):
         _run(api, "add", "203.0.113.%d" % n)
-        CLOCK.advance(days=1)
-    CLOCK.advance(days=2)  # .1 is 7d old and .2 is 6d old at the next run: .1 expires
+        CLOCK.advance(hours=12)
+    CLOCK.advance(hours=13)  # .1 is 73h old and .2 is 61h old at the next run: .1 expires
     _run(api, "add", "203.0.113.9")
     ips = [ip for ip, _ in _stored(api)]
     assert ips == ["203.0.113.%d" % n for n in (2, 3, 4, 5, 9)]  # five, none evicted
@@ -481,7 +481,7 @@ def test_readding_inside_a_slash_64_refreshes_that_one_entry():
     api = FakeCloudflare()
     _run(api, "add", "2001:db8:1:2:aaaa::1")
     _run(api, "add", "203.0.113.1")
-    CLOCK.advance(days=3)
+    CLOCK.advance(days=2)
     _run(api, "add", "2001:db8:1:2:bbbb::2")
     stored = dict(_stored(api))
     assert list(stored) == ["203.0.113.1", "2001:db8:1:2::/64"]
@@ -774,10 +774,12 @@ def test_a_first_write_includes_every_pin_first():
     assert _stored_ips(_pinned_rule_api()) == [PIN4, PIN6, "198.51.100.7"]
 
 
-def test_a_pinned_entry_survives_thirty_days_and_a_full_rotating_list():
+def test_a_pinned_entry_survives_fifteen_days_and_a_full_rotating_list():
     api = _pinned_rule_api()
     for day in range(30):
-        CLOCK.advance(days=1)
+        CLOCK.advance(
+            hours=12
+        )  # two runs a day, so the newest five stay inside the three-day expiry
         assert _run(api, "add-current", detect=lambda d=day: ["203.0.113.%d" % d]) == 0
     stored = _stored_ips(api)
     assert stored[:2] == [PIN4, PIN6]

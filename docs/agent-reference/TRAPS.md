@@ -2098,7 +2098,7 @@ Documented-In: text:.ci/rediacc_ci/ops/bench_access.py whose bench request answe
 
 On 2026-11-10 `./rdc.sh --config eu-bench` answered `{"errors":[{"code":"GENERAL_ERROR","message":"HTTP 403"}]}` on stdout with nothing but progress lines on stderr. A session read the 403 as a rate limit, wrote "bench rate-limits this IP until 2026-11-12" onto worklist items, and left bench work idle for hours.
 
-The 403 was Cloudflare's own block page. Bench sits behind ONE WAF custom rule that allows a short IP list (`.ci/rediacc_ci/ops/bench_access.py`): each entry expires 7 days after it was added, and this machine's egress IP rotates nightly, so falling off the list is routine and nothing about it waits out. The fix is one command, `PYTHONPATH=.ci python3 -m rediacc_ci.ops.bench_access add-current`, then a rerun.
+The 403 was Cloudflare's own block page. Bench sits behind ONE WAF custom rule that allows a short IP list (`.ci/rediacc_ci/ops/bench_access.py`): each entry expires 3 days after it was added, and this machine's egress IP rotates nightly, so falling off the list is routine and nothing about it waits out. The fix is one command, `PYTHONPATH=.ci python3 -m rediacc_ci.ops.bench_access add-current`, then a rerun.
 
 A second, different refusal follows it: with the new IP allowed, the eu-bench login is still tied to the old one, and the CLI asks for an authenticator code. That is the agent's own step too: `npm run login:bench` moves the login headlessly (see the `human-remedy-read-as-operator-step` entry above).
 
