@@ -187,11 +187,7 @@ export class SecretRedactor {
   /** `text` masked, and the masked regions of the input with their labels. */
   redactWithSpans(text: string): RedactedText {
     const holes = holesOf(text);
-    // The pattern rules read a copy in which every placeholder and every region already masked
-    // is a run of line breaks of the same length, so a placeholder's own text never matches a
-    // rule. The rules run again over the masked copy until they find nothing new: a second pass,
-    // which sees each masked region as a placeholder, then reads the same structure and finds
-    // nothing either, which is what makes redact(redact(x)) equal redact(x).
+    // The pattern rules read a copy in which every placeholder and every region already masked is a run of line breaks of the same length, so a placeholder's own text never matches a rule. The rules run again over the masked copy until they find nothing new: a second pass, which sees each masked region as a placeholder, then reads the same structure and finds nothing either, which is what makes redact(redact(x)) equal redact(x).
     let spans = merge(this.#exactCandidates(text).flatMap((c) => clip(c, holes)));
     for (let round = 0; round < MAX_RULE_ROUNDS; round++) {
       const scan = blankOut(text, [

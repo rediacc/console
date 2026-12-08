@@ -6721,7 +6721,9 @@ def _stop_landed_work(ns):
 
 
 def commit_review_texts(root, state, review_view, items, session_id):
-    """(block, malformed, note) of the per-commit review state `state` for the Stop hook: `wl_review.stop_texts` with this session's live `[>]` items as holders (`review_view` is `review_items`, which already demoted a dead worker's lease to `!`, so the block names one and the in-flight route runs as printed), and with the fix of an open finding that sits in an unlanded lease (`wl_worktrees.review_fixes`, read only while a finding would block) moved from the block to the note. This session's own records of `items` go to `review_fixes` too, so a `[>]` item whose `land:<lease>` worker waits on a lease still holding an unlanded commit carries the finding it names to the note even when no commit message names it. A reader that raises is recorded (`commit-review-lease-fixes`) and the finding keeps blocking; a lease a `land:` item names that cannot be read is recorded (`commit-review-land-items`) and its finding keeps blocking."""
+    """(block, malformed, note) of the per-commit review state `state` for the Stop hook: `wl_review.stop_texts` with this session's live `[>]` items as holders (`review_view` is `review_items`, which already demoted a dead worker's lease to `!`, so the block names one and the in-flight route runs as printed), and with the fix of an open finding that sits in an unlanded lease (`wl_worktrees.review_fixes`, read only while a finding would block) moved from the block to the note.
+    This session's own records of `items` go to `review_fixes` too, so a `[>]` item whose `land:<lease>` worker waits on a lease still holding an unlanded commit carries the finding it names to the note even when no commit message names it.
+    A reader that raises is recorded (`commit-review-lease-fixes`) and the finding keeps blocking; a lease a `land:` item names that cannot be read is recorded (`commit-review-land-items`) and its finding keeps blocking."""
     import wl_review
 
     holders = sorted(

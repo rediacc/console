@@ -106,7 +106,10 @@ def acquire(me: str, minutes: float, pid: int | None = None, now: float | None =
 
 
 def extend(me: str, holder: dict, requested_until: float) -> dict:
-    """The lock a live timer holds, with `until` raised to `requested_until` when that is later (R20261117.5): an arm whose sleep outlasts the holder's lengthens the live timer instead of being dropped, and the sleeper re-reads `until` on each tick. The read-compare-replace runs under an exclusive flock on a sidecar file and re-reads the lock inside it, so two concurrent arms cannot shorten a longer extension (review c717e55c.2). The lock is rewritten in place, atomically, from the lock as it stands then; the lock as it stands is returned unchanged when its own time is later, and the holder as passed when the lock vanished meanwhile (a released lock is never recreated). A rewrite that fails returns the holder with `extend_failed` set to the requested time, which `main` reports as an error (review c717e55c.3)."""
+    """The lock a live timer holds, with `until` raised to `requested_until` when that is later (R20261117.5): an arm whose sleep outlasts the holder's lengthens the live timer instead of being dropped, and the sleeper re-reads `until` on each tick.
+    The read-compare-replace runs under an exclusive flock on a sidecar file and re-reads the lock inside it, so two concurrent arms cannot shorten a longer extension (review c717e55c.2).
+    The lock is rewritten in place, atomically, from the lock as it stands then; the lock as it stands is returned unchanged when its own time is later, and the holder as passed when the lock vanished meanwhile (a released lock is never recreated).
+    A rewrite that fails returns the holder with `extend_failed` set to the requested time, which `main` reports as an error (review c717e55c.3)."""
     path = lock_path(me)
     tmp = path.with_name(path.name + ".%d.tmp" % os.getpid())
     try:

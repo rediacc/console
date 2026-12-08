@@ -564,9 +564,7 @@ async function lines(response: Response): Promise<Record<string, unknown>[]> {
 }
 
 function chat(hono: Hono, body: unknown = CHAT, init: RequestInit = {}) {
-  // Each request here stands for a fresh turn, though most resend CHAT's one user message (turn 1):
-  // the repeat guard and the turn budget would otherwise answer a later request from an earlier
-  // one's record. Their own tests (guard-ledger, guard-budget) drive the ledger across turns.
+  // Each request here stands for a fresh turn, though most resend CHAT's one user message (turn 1): the repeat guard and the turn budget would otherwise answer a later request from an earlier one's record. Their own tests (guard-ledger, guard-budget) drive the ledger across turns.
   clearTurnLedgers();
   return hono.request(AI_ROUTES.chat, {
     method: 'POST',

@@ -2699,7 +2699,10 @@ def _deferred_line(lease_id, paths):
 
 
 class GateCommands(NamedTuple):
-    """The runner commands of a batch and the two files its carry rules live in. `select` prints the touched set of the `--paths` appended to it as one JSON document (`ids`) and runs nothing; `only` runs the gates named after `--only`, with `--json` and an incremental `--report-file`. `lock` and `exempt` are the gate lock and carry-exempt.json, relative to the checkout, read by `Gates.uncached`; both "" is a runner that declares no gate uncarriable (a test's stand-in). `receipts` prints, as one JSON document, the gates whose trace receipt matches their lock entry and leaf closure (`valid`, scripts/ci-runner/trace-receipt.ts), read by `Gates.receipted`; "" is a runner that names no receipt command, under which every gate counts as receipted and the batch says so (a test's stand-in)."""
+    """The runner commands of a batch and the two files its carry rules live in.
+    `select` prints the touched set of the `--paths` appended to it as one JSON document (`ids`) and runs nothing; `only` runs the gates named after `--only`, with `--json` and an incremental `--report-file`.
+    `lock` and `exempt` are the gate lock and carry-exempt.json, relative to the checkout, read by `Gates.uncached`; both "" is a runner that declares no gate uncarriable (a test's stand-in).
+    `receipts` prints, as one JSON document, the gates whose trace receipt matches their lock entry and leaf closure (`valid`, scripts/ci-runner/trace-receipt.ts), read by `Gates.receipted`; "" is a runner that names no receipt command, under which every gate counts as receipted and the batch says so (a test's stand-in)."""
 
     select: str = "npx tsx scripts/ci-runner/run.ts --narrow --touched --print --json"
     only: str = "npm run ci --"

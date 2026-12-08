@@ -780,10 +780,7 @@ def test_the_module_docstring_names_both_unlock_verbs():
 
 # ---- a judged-partial box is not landed-unticked (worklist #377d3dc9) ------------
 #
-# On 2026-12-07 the survey classed 45 open boxes LANDED-UNTICKED while `--box-judge --landed` judged 0: every one was
-# JUDGED-PARTIAL (a box-judge row read every landed commit and found clauses unmet), which the survey folded into
-# LANDED-UNTICKED, the class the lead ticks. The two selectors now agree: LANDED-UNTICKED is exactly the boxes
-# `--box-judge --landed` picks, and a partial box goes where its remainder points (PLAN-box-lease-binding.md D3).
+# On 2026-12-07 the survey classed 45 open boxes LANDED-UNTICKED while `--box-judge --landed` judged 0: every one was JUDGED-PARTIAL (a box-judge row read every landed commit and found clauses unmet), which the survey folded into LANDED-UNTICKED, the class the lead ticks. The two selectors now agree: LANDED-UNTICKED is exactly the boxes `--box-judge --landed` picks, and a partial box goes where its remainder points (PLAN-box-lease-binding.md D3).
 
 
 def _partial(box_id, owed, remaining=("c2",)):

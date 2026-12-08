@@ -212,7 +212,7 @@ async function handleSecretGet(ref: string, options: SecretGetOptions): Promise<
     );
   }
 
-  // Write-only model: NEVER return the plaintext value, regardless of caller. Digest lets a person verify "is this still the value I think it is" via the --current ceremony on a subsequent `set`. An agent gets mode only: the digest is stable across reads and repos, so it would let an agent correlate secrets.
+  // Write-only model: NEVER return the plaintext value, regardless of caller. Digest lets a person verify "is this still the expected value" via the --current ceremony on a subsequent `set`. An agent gets mode only: the digest is stable across reads and repos, so it would let an agent correlate secrets.
   const pointer = buildSecretPointer(repoKey, options.key);
   const view = isAgentEnvironment()
     ? { key: options.key, mode: entry.mode }
