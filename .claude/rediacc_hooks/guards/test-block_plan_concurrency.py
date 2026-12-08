@@ -1127,6 +1127,13 @@ def _bound(_root):
     return BOUND_ROWS
 
 
+def _bound_held(_root):
+    """The in-flight box with its lease held `do not land`."""
+    row = dict(BOUND_ROWS[("agent/plans/PLAN-p.md", "aaaa1111")])
+    row["hold"] = {"item": "abcd1234", "reason": "do not land -- waits on the writer sent into it"}
+    return {("agent/plans/PLAN-p.md", "aaaa1111"): row}
+
+
 def _unreadable(_root):
     raise OSError("lease store unreadable")
 
@@ -1192,6 +1199,34 @@ BOX_CASES: list[tuple[typing.Any, ...]] = [
             "--plan-investigate <me> agent/plans/PLAN-p.md bbbb2222 partial --owed code <kind>:<token> <kind>:<token> -- <note> --write",
             "fedcba987654",
         ],
+        "guard",
+    ),
+    (
+        "k1d a brief working in the lease holding the box, held do not land, is admitted (item 755df452)",
+        _bound_held,
+        payload(
+            "Plan-Box: PLAN-p.md#aaaa1111 clauses=all\nWorks-In-Lease: cafe0000-9\nOwns: a/x.py"
+        ),
+        0,
+        [],
+        "guard",
+    ),
+    (
+        "k1e CONTROL: the same box in a lease the brief does not work in is refused",
+        _bound_held,
+        payload(
+            "Plan-Box: PLAN-p.md#aaaa1111 clauses=all\nWorks-In-Lease: cafe0000-8\nOwns: a/x.py"
+        ),
+        2,
+        ["PLAN-p.md#aaaa1111 is in flight"],
+        "guard",
+    ),
+    (
+        "k1f a Plan-Box none brief quoting the bound box in its reason is admitted (item 755df452)",
+        _bound,
+        payload("Plan-Box: none -- quotes PLAN-p.md#aaaa1111 only\nOwns: a/x.py"),
+        0,
+        [],
         "guard",
     ),
     (
