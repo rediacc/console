@@ -5322,11 +5322,10 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 15,
-      "done": 20,
+      "open": 14,
+      "done": 21,
       "open_sigs": [
         "06c57870",
-        "1429fe7a",
         "1d76082f",
         "343330d5",
         "455c78fe",
@@ -5343,6 +5342,7 @@
       ],
       "done_sigs": [
         "012cdb04",
+        "1429fe7a",
         "1cd8709d",
         "247938c1",
         "39bbf497",
