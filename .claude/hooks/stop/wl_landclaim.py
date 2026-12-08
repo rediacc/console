@@ -422,12 +422,10 @@ class Reader:
 
 
 def _submodules(root):
-    try:
-        import wl_git
+    """The submodules of `root`; wl_git.submodules already reads a missing .gitmodules as none, so any other error is a real fault and propagates."""
+    import wl_git
 
-        return wl_git.submodules(str(root))
-    except Exception:
-        return []
+    return wl_git.submodules(str(root))
 
 
 def _shas_line(commits):

@@ -91,7 +91,12 @@ def land_waiting_at(root):
         if code != 0 or not text:
             return None
         return land_waiting(pathlib.Path(text))
-    except Exception:
+    except (OSError, ValueError, RuntimeError, ImportError) as exc:
+        print(
+            "wl_landqueue: the land queue under %s cannot be read (%s: %s); falling back to the lease's until stamp"
+            % (root, type(exc).__name__, exc),
+            file=sys.stderr,
+        )
         return None
 
 
