@@ -362,9 +362,7 @@ def test_structural_edges_are_recorded_and_join_no_cluster() -> None:
     assert {"paths", "needs", "step"} <= {e["origin"] for e in b.edges}
 
 
-def test_an_oversized_co_failure_cluster_is_refused_with_its_reason() -> None:
-    """A chain of pairwise co-failures past MAX_CLUSTER would pull the whole chain in for one red."""
-    n = M.MAX_CLUSTER + 1
+def _oversized_chain(n: int) -> tuple[Ledger, list[dict[str, Any]]]:
     lock = _mass_lock(n)
     ids = [e["id"] for e in lock]
     lg = Ledger()
@@ -376,6 +374,14 @@ def test_an_oversized_co_failure_cluster_is_refused_with_its_reason() -> None:
             lg.run(t + 60, {g: ("fail" if g in fail else "pass", None) for g in ids})
             lg.run(t + 120, dict.fromkeys(ids, ("pass", None)))
             t += 3600
+    return lg, lock
+
+
+def test_an_oversized_co_failure_cluster_is_refused_with_its_reason() -> None:
+    """A chain of pairwise co-failures past MAX_CLUSTER would pull the whole chain in for one red."""
+    n = M.MAX_CLUSTER + 1
+    lg, lock = _oversized_chain(n)
+    ids = [e["id"] for e in lock]
     b = lg.build(lock=lock)
     assert b.model["clusters"] == []
     [refused] = b.notes["refused_clusters"]
@@ -384,6 +390,40 @@ def test_an_oversized_co_failure_cluster_is_refused_with_its_reason() -> None:
     assert "exceeds MAX_CLUSTER %d" % M.MAX_CLUSTER in refused["reason"]
     assert "co-failure %d" % (n - 1) in refused["reason"]
     assert "1 refused over MAX_CLUSTER" in M.report(b, [])
+
+
+def test_refresh_names_each_refused_cluster_on_stderr(
+    tmp_path: pathlib.Path, monkeypatch: Any, capsys: Any
+) -> None:
+    """The report counts refused clusters; stderr names each one, so a refresh run in a terminal shows the refusal without opening the report."""
+    n = M.MAX_CLUSTER + 1
+    lg, lock = _oversized_chain(n)
+    monkeypatch.setattr(M, "load_lock", lambda _root: lock)
+    d = tmp_path / "ledger"
+    L.append_rows(d, lg.rows, now=NOW)
+    out: list[str] = []
+    rc = M.refresh(
+        d, paths.repo_root(), ci=False, probe=False, backfill=False, now=NOW, out=out.append
+    )
+    assert rc == 0
+    refused = [ln for ln in capsys.readouterr().err.splitlines() if "REFUSED" in ln]
+    assert len(refused) == 1, refused
+    assert "gate_model refresh: REFUSED" in refused[0]
+    assert "exceeds MAX_CLUSTER %d" % M.MAX_CLUSTER in refused[0]
+
+
+def test_control_refresh_with_no_refused_cluster_prints_no_refused_line(
+    tmp_path: pathlib.Path, monkeypatch: Any, capsys: Any
+) -> None:
+    lg, lock = _oversized_chain(M.MAX_CLUSTER)
+    monkeypatch.setattr(M, "load_lock", lambda _root: lock)
+    d = tmp_path / "ledger"
+    L.append_rows(d, lg.rows, now=NOW)
+    rc = M.refresh(
+        d, paths.repo_root(), ci=False, probe=False, backfill=False, now=NOW, out=lambda _s: None
+    )
+    assert rc == 0
+    assert "REFUSED" not in capsys.readouterr().err
 
 
 def test_control_a_cluster_at_max_size_is_kept() -> None:
