@@ -9364,7 +9364,7 @@ export const GATES: readonly GateSpec[] = [
     },
   },
   {
-    // The LIVE half that check:ci-bws-map declines by design: every name in .ci/config/bws-secret-map.json (and every stored-kind exemption in bws-unrequested.json) must still be a secret in the live `ci-shared` project, at its mapped UUID. Names and ids only; the listing is scripts/ops/bws-map-refresh.py's own `list_live`, which projects away the value before returning.
+    // The LIVE half that check:ci-bws-map declines by design: every name in .ci/config/bws-secret-map.json (and every stored-kind exemption in bws-unrequested.json) must still be a secret in the live `release` project, at its mapped UUID. Names and ids only; the listing is scripts/ops/bws-map-refresh.py's own `list_live`, which projects away the value before returning.
     // NO `paths:` DELIBERATELY. A secret is deleted in the Bitwarden web vault, never in a diff, so the one change this gate exists to catch touches no file; an entry without paths is always selected.
     id: 'check:ci-bws-map-live',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.bws_map_live',

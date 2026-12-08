@@ -264,7 +264,7 @@ Commands this target uses (each one as its own background call, read to completi
                         (the route for every box it reaches; the lines below serve a box it cannot)
   - bench deploy:       PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region <eu|us|asia>
   - enterprise proofs:  ./run.sh enterprise proof <add|routing|signer|release|replay|proxy|cost|region-loss|remove|keys> --bench
-                        (ENTERPRISE_PROOF_BWS_PROJECT set to the enterprise bws project id)
+                        (ENTERPRISE_PROOF_BWS_PROJECT set to the admin bws project id)
   - LP-<target> boxes:  .claude/hooks/stop/worklist.py --live-proof <me> <plan> <sig> --write
   - VM proof:           npm run vm:check -- --commit <sha> --changed
   - drills:             PYTHONPATH=.ci python3 -m rediacc_ci.drills.<name>

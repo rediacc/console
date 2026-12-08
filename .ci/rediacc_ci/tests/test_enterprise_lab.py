@@ -223,9 +223,7 @@ def test_a_missing_bws_project_refusal_names_the_variable_the_lab_reads(monkeypa
             pass
 
         def export(self, _ctx, _name, **_kw):
-            raise self.LifecycleError(
-                "--bws-project names the enterprise bws project this verb reads"
-            )
+            raise self.LifecycleError("--bws-project names the admin bws project this verb reads")
 
     built, adder = _with_lifecycle(monkeypatch, Refusing())
     adder.companies["proof-x"] = {"id": "c00000000000000aa", "name": "proof-x", "region": "eu", "state": "active"}  # fmt: skip
@@ -687,11 +685,11 @@ class NoProjectLifecycle(FakeLifecycle):
     """A lifecycle whose remove and missing_buckets refuse for want of `--bws-project`."""
 
     def missing_buckets(self, _ctx, _name):
-        raise self.LifecycleError("--bws-project names the enterprise bws project this verb reads")
+        raise self.LifecycleError("--bws-project names the admin bws project this verb reads")
 
     def remove(self, ctx, name, *, delete_data, confirm=None):
         self.calls.append(("remove", ctx, name, {"delete_data": delete_data, "confirm": confirm}))
-        raise self.LifecycleError("--bws-project names the enterprise bws project this verb reads")
+        raise self.LifecycleError("--bws-project names the admin bws project this verb reads")
 
 
 _COMPANY_ROW = {"id": "c00000000000000aa", "name": "proof-x", "region": "eu", "state": "active"}
@@ -783,7 +781,7 @@ def test_a_missing_bws_project_refusal_of_the_bucket_check_names_the_variable(mo
 
 
 def test_export_and_remove_open_the_store_of_the_proof_bws_project(monkeypatch):
-    """Region-loss 2026-11-14: export refused with '--bws-project names the enterprise bws project this verb reads' because the lab built its context with no project."""
+    """Region-loss 2026-11-14: export refused with '--bws-project names the admin bws project this verb reads' because the lab built its context with no project."""
     monkeypatch.setenv(lab.BWS_PROJECT_ENV, "proj-1")
     fake = FakeLifecycle()
     built, _adder = _with_lifecycle(monkeypatch, fake)

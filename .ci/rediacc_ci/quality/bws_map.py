@@ -1767,7 +1767,7 @@ def main() -> int:
         age = (dt.datetime.now(dt.UTC) - refreshed).days
         if age > MAX_MAP_AGE_DAYS:
             problems.append(
-                f"map refreshed_at is {age} days old (limit {MAX_MAP_AGE_DAYS}); regenerate from ci-shared"
+                f"map refreshed_at is {age} days old (limit {MAX_MAP_AGE_DAYS}); regenerate from the release and pr-safe projects"
             )
     except (KeyError, ValueError) as e:
         problems.append(f"map has no parseable refreshed_at: {e}")

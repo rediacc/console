@@ -206,7 +206,7 @@ class LiveLab:
         return registry.Registry(control_db.transport(), bench=self.bench)
 
     def _provision(self) -> Callable[..., Any] | None:
-        """The secrets-step provisioner over the enterprise bws project `ENTERPRISE_PROOF_BWS_PROJECT` names (the id `store_api_key` reads); None without it, and the step then refuses naming `--bws-project`."""
+        """The secrets-step provisioner over the admin bws project `ENTERPRISE_PROOF_BWS_PROJECT` names (the id `store_api_key` reads); None without it, and the step then refuses naming `--bws-project`."""
         project = os.environ.get(BWS_PROJECT_ENV, "")
         return onboarding.live_provision(project) if project else None
 
@@ -293,7 +293,7 @@ class LiveLab:
     ) -> Any:
         # None lets the context inherit os.environ, as the CLI path does; the CI simulation sets only its variable.
         env = {"GITHUB_ACTIONS": "true"} if github_actions else None
-        # The enterprise bws project the proof lab's other steps read, so export, remove and update open the store `--bws-project` would.
+        # The admin bws project the proof lab's other steps read, so export, remove and update open the store `--bws-project` would.
         project = os.environ.get(BWS_PROJECT_ENV, "")
         return self._lifecycle_ctx(
             lifecycle,
@@ -1136,7 +1136,7 @@ def turnstile_domains(*, listing: Listing = cf_list) -> list[str]:
 #
 # The `enterprise proof replay` and `proof proxy` token readers (agent/plans/PLAN-enterprise-isolation.md, box V6's group, which V7's proxy token rides). SEAMS binds them by name.
 #
-# SIGNING IN AS A FAKE OWNER. `owner_session(company)` is the owner's first sign-in, the one company mode designs: the owner account is passwordless (private/account/src/services/enterprise-bootstrap.service.ts `ensureOwner`), and `POST /account/api/v1/subscriptions/enterprise/owner-mail` under the company's own `ACCOUNT_SERVER_API_KEY` mails it a magic link (`authService.sendCompanyOwnerMail`). That route carries no captcha, unlike the public `POST /auth/magic-link`. A bench company captures every mail in its own D1 (`captured_emails`, `kind = 'magic-link'`), so the link is read back from `account-<name>`, the one mail body the owner did not hold before the request (a set difference, so neither clock nor row order is read; two new bodies mean another sign-in raced this one and are a `LabError`), and `POST /account/api/v1/auth/magic-link/verify` answers a step-up (a server-minted link has no browser binding), which the confirmation `POST /account/api/v1/auth/magic-link/step-up` completes from the same address and answers the session as its `access_token` cookie. The owner has no TOTP; a verify answering `requiresTwoFactor` is a `LabError`. The owner address is read from the company D1 (`company_orgs` -> `organizations.owner_user_id` -> `users.email`) and the key from the enterprise bws project (`secrets.store_name(<id>, "ACCOUNT_SERVER_API_KEY")`, project id in `ENTERPRISE_PROOF_BWS_PROJECT`). The link's token is never put into an error.
+# SIGNING IN AS A FAKE OWNER. `owner_session(company)` is the owner's first sign-in, the one company mode designs: the owner account is passwordless (private/account/src/services/enterprise-bootstrap.service.ts `ensureOwner`), and `POST /account/api/v1/subscriptions/enterprise/owner-mail` under the company's own `ACCOUNT_SERVER_API_KEY` mails it a magic link (`authService.sendCompanyOwnerMail`). That route carries no captcha, unlike the public `POST /auth/magic-link`. A bench company captures every mail in its own D1 (`captured_emails`, `kind = 'magic-link'`), so the link is read back from `account-<name>`, the one mail body the owner did not hold before the request (a set difference, so neither clock nor row order is read; two new bodies mean another sign-in raced this one and are a `LabError`), and `POST /account/api/v1/auth/magic-link/verify` answers a step-up (a server-minted link has no browser binding), which the confirmation `POST /account/api/v1/auth/magic-link/step-up` completes from the same address and answers the session as its `access_token` cookie. The owner has no TOTP; a verify answering `requiresTwoFactor` is a `LabError`. The owner address is read from the company D1 (`company_orgs` -> `organizations.owner_user_id` -> `users.email`) and the key from the admin bws project (`secrets.store_name(<id>, "ACCOUNT_SERVER_API_KEY")`, project id in `ENTERPRISE_PROOF_BWS_PROJECT`). The link's token is never put into an error.
 #
 # `mint(company, kind)`: a `session` is that cookie; an `api-token` (scope `license:read`) and a `proxy-token` (scope `proxy:exec`) are `POST /account/api/v1/api-tokens` under the session for the subscription the company's control row names (`scope.subscription_id`).
 #
@@ -1394,11 +1394,11 @@ def _host(company: str, companies: Companies) -> str:
 
 
 def store_api_key(company: str, *, env: Mapping[str, str] | None = None) -> str:
-    """The company's ACCOUNT_SERVER_API_KEY from the enterprise bws project `ENTERPRISE_PROOF_BWS_PROJECT` names."""
+    """The company's ACCOUNT_SERVER_API_KEY from the admin bws project `ENTERPRISE_PROOF_BWS_PROJECT` names."""
     environ = os.environ if env is None else env
     project = environ.get(BWS_PROJECT_ENV, "")
     if not project:
-        raise proof.LabError("%s is not set (the enterprise bws project id)" % BWS_PROJECT_ENV)
+        raise proof.LabError("%s is not set (the admin bws project id)" % BWS_PROJECT_ENV)
     try:
         name = secrets.store_name(company, API_KEY_ENTRY)
         found = secrets.BwsStore.from_env(project).read([name])
@@ -1406,9 +1406,7 @@ def store_api_key(company: str, *, env: Mapping[str, str] | None = None) -> str:
         raise proof.LabError("company %s: %s" % (company, exc)) from None
     value = found.get(name, "")
     if not value:
-        raise proof.LabError(
-            "company %s: no %s in the enterprise project" % (company, API_KEY_ENTRY)
-        )
+        raise proof.LabError("company %s: no %s in the admin project" % (company, API_KEY_ENTRY))
     return value
 
 
@@ -2000,7 +1998,7 @@ def e2e_envelope(
 #
 # A signer Worker has no route, so the proof asks a caller to ask it: `POST /account/api/v1/subscriptions/signer-probe` on the caller's own host (private/account/src/services/signer-probe.service.ts) makes one canned request through that Worker's `LICENSE_SIGNER` binding and answers `{ok, body, props}` or `{ok: false, error: <code>}`. The route answers on bench alone (404 elsewhere, before any key is read) and under the answering Worker's own `ACCOUNT_SERVER_API_KEY`.
 #
-# TWO KINDS OF CALLER. A bench region's account Worker (`account-bench`, `account-bench-<r>`) answers on that region's bench host (regions.json `bench.host`) under the shared key, which the `enterprise` profile (`PROFILE`) binds alongside the Cloudflare pair. A bench company's `account-<name>` answers on its own account host (`names.hosts`) under the company's own key, read from the enterprise bws project (`store_api_key`); every bench company Worker carries `ENVIRONMENT = "bench"` and binds `LICENSE_SIGNER` through workers/account/enterprise.template.toml. Any other caller is a `LabError` before a request is sent. A company Worker builds its requests on its own subscription, so of the scope cases it is asked only `proof.COMPANY_SCOPE_CODES`.
+# TWO KINDS OF CALLER. A bench region's account Worker (`account-bench`, `account-bench-<r>`) answers on that region's bench host (regions.json `bench.host`) under the shared key, which the `enterprise` profile (`PROFILE`) binds alongside the Cloudflare pair. A bench company's `account-<name>` answers on its own account host (`names.hosts`) under the company's own key, read from the admin bws project (`store_api_key`); every bench company Worker carries `ENVIRONMENT = "bench"` and binds `LICENSE_SIGNER` through workers/account/enterprise.template.toml. Any other caller is a `LabError` before a request is sent. A company Worker builds its requests on its own subscription, so of the scope cases it is asked only `proof.COMPANY_SCOPE_CODES`.
 #
 # RENEWAL. `renew(caller)` sends the licence last issued to the caller in this run back as the `renew` kind, and the account server signs its successor (next sequence, chained to the presented payload) through the same binding; an admitted renewal becomes the caller's current licence. A caller with no licence yet is issued one first, and a refused issue is the renewal's answer.
 #

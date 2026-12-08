@@ -59,9 +59,9 @@ Watch a run with the ci-watch skill (`.ci/scripts/ci/ci-trace.py --wait --run <i
 
 Every deploy credential comes from Bitwarden Secrets Manager. **Without it nothing can publish.**
 
-1. **The token.** It lives at `~/.config/rediacc/bws-access-token` (mode 0600). Only the operator creates it, with `scripts/dev/bws-rotate.py` in their own terminal; the script refuses non-interactive input, so an agent cannot write it. Check it exists, never print it:
+1. **The token.** It lives at `~/.config/rediacc/bws-release-token` (mode 0600). Only the operator creates it, with `scripts/dev/bws-rotate.py` in their own terminal; the script refuses non-interactive input, so an agent cannot write it. Check it exists, never print it:
    ```bash
-   test -s ~/.config/rediacc/bws-access-token && echo "bws token present" || echo "MISSING: ask the operator to run scripts/dev/bws-rotate.py"
+   test -s ~/.config/rediacc/bws-release-token && echo "bws token present" || echo "MISSING: ask the operator to run scripts/dev/bws-rotate.py"
    ```
 2. **The binary.** `bws` is installed on the host (`~/.local/bin/bws`) and in the devbox image. Run credentialed steps directly with `PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env exec --profile <p> -- ...`; `./run.sh devbox exec -- ...` wraps the same command when the host has no `bws`. `which bws` tells which case applies.
 3. **The profile.** `deploy-workers` in `.ci/config/secret-supply.json` binds exactly what a code deploy needs: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `TURNSTILE_SITE_KEY`. Confirm the names resolve (values are never printed):

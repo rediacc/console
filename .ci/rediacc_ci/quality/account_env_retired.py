@@ -1,6 +1,6 @@
 r"""check:ci-account-env-retired -- `private/account/.env` and `.env.bench` stay retired.
 
-WHAT RETIRED THEM. `agent/plans/PLAN-account-env-to-bws.md`: Bitwarden (project `ci-shared`) is the single source of truth. Every local secret reaches a process through `python3 -m rediacc_ci.core.bws_env exec --profile P` (profiles under `consumers` in `.ci/config/secret-supply.json`), the non-secret constants are the committed `private/account/dev.defaults.env`, and the one credential the store cannot hold, the machine-account token, lives in its own 0600 file outside the repository (`bws_env.token_path()`). This gate keeps the file from coming back through any of the doors it used to be opened by.
+WHAT RETIRED THEM. `agent/plans/PLAN-account-env-to-bws.md`: Bitwarden (project `release`) is the single source of truth. Every local secret reaches a process through `python3 -m rediacc_ci.core.bws_env exec --profile P` (profiles under `consumers` in `.ci/config/secret-supply.json`), the non-secret constants are the committed `private/account/dev.defaults.env`, and the one credential the store cannot hold, the machine-account token, lives in its own 0600 file outside the repository (`bws_env.token_path()`). This gate keeps the file from coming back through any of the doors it used to be opened by.
 
 THE CLAUSES.
 
@@ -359,7 +359,7 @@ def selftest() -> bool:
     with tempfile.TemporaryDirectory() as tmp:
         grown = {
             "bootstrap_names": ["BWS_ACCESS_TOKEN"],
-            "dotenv": {"names": {"ROOT_EMAIL": "ci-shared"}},
+            "dotenv": {"names": {"ROOT_EMAIL": "release"}},
         }
         root = _fixture(tmp, {}, supply=grown)
         check(

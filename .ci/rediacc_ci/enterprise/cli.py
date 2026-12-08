@@ -104,7 +104,7 @@ def _add_parser() -> argparse.ArgumentParser:
     ap.add_argument("--unlisted", action="store_true", help="no www lookup entry")
     ap.add_argument("--lookup-domain", default="", help="default: the owner's mail domain")
     ap.add_argument("--bench", action="store_true", help="bench control, signers and ENVIRONMENT")
-    ap.add_argument("--bws-project", default="", help="the enterprise bws project id")
+    ap.add_argument("--bws-project", default="", help="the admin bws project id")
     ap.add_argument("--lookup-namespace-id", default=enterprise_lookup.NAMESPACE_ID)
     return ap
 
@@ -160,7 +160,7 @@ def _reapply_parser() -> argparse.ArgumentParser:
     )
     ap.add_argument("key", help="the company's opaque id, or the 8-hex key of its id")
     ap.add_argument("--bench", action="store_true", help="the bench control databases")
-    ap.add_argument("--bws-project", default="", help="the enterprise bws project id")
+    ap.add_argument("--bws-project", default="", help="the admin bws project id")
     ap.add_argument(
         "--deploy", action="store_true", help="run configs and deploy even when the configs match"
     )
@@ -200,7 +200,7 @@ def reapply_main(argv: Sequence[str], *, run: Reapply | None = None) -> int:
         return 0 if exc.code == 0 else EXIT_USAGE
     if not opts.dry_run and not opts.bws_project:
         print(
-            "%s: reapply needs --bws-project (the enterprise bws project the secrets step pushes from)"
+            "%s: reapply needs --bws-project (the admin bws project the secrets step pushes from)"
             % SELF,
             file=sys.stderr,
         )
@@ -410,7 +410,7 @@ def _live_teardown(
     def build(region: str) -> Any:
         token = _credentials(error, env)
         if not bws_project:
-            raise error("--bws-project names the enterprise bws project whose entries are deleted")
+            raise error("--bws-project names the admin bws project whose entries are deleted")
         mint_token = env.get("CF_MANAGEMENT_TOKEN", "")
         if not mint_token:
             raise error(
@@ -463,7 +463,7 @@ def lifecycle_context(
         except secrets.SecretsError as exc:
             store = Unbound(error, "the enterprise bws store cannot be opened: %s" % exc)
     else:
-        store = Unbound(error, "--bws-project names the enterprise bws project this verb reads")
+        store = Unbound(error, "--bws-project names the admin bws project this verb reads")
     return lifecycle.Context(
         registry=registry.Registry(q, bench=bench),
         query=q,
@@ -586,7 +586,7 @@ def bucket_key_main(
     environ = dict(os.environ if env is None else env)
     try:
         if not args.bws_project:
-            raise lifecycle.LifecycleError("--bws-project names the enterprise bws project")
+            raise lifecycle.LifecycleError("--bws-project names the admin bws project")
         ctx = (context or lifecycle_context)(
             lifecycle, bench=args.bench, bws_project=args.bws_project
         )

@@ -142,11 +142,11 @@
     },
     "CF_EMAIL": {
       "kind": "no-github-twin",
-      "reason": "Admin credential seeded 2026-09-24 on the operator's choice to keep it in ci-shared (agent/plans/PLAN-account-env-to-bws.md Q2). Read only by the local secret-rotation tool, never by a workflow."
+      "reason": "Admin credential seeded 2026-09-24 on the operator's choice to keep it in the store now named `release` (agent/plans/PLAN-account-env-to-bws.md Q2). Read only by the local secret-rotation tool, never by a workflow."
     },
     "CF_GLOBAL_API_KEY": {
       "kind": "no-github-twin",
-      "reason": "Admin credential seeded 2026-09-24 on the operator's choice to keep it in ci-shared (agent/plans/PLAN-account-env-to-bws.md Q2). Read only by the local secret-rotation tool, never by a workflow."
+      "reason": "Admin credential seeded 2026-09-24 on the operator's choice to keep it in the store now named `release` (agent/plans/PLAN-account-env-to-bws.md Q2). Read only by the local secret-rotation tool, never by a workflow."
     },
     "CLOUDFLARE_R2_MIGRATION_ACCESS_KEY_ID": {
       "kind": "no-github-twin",

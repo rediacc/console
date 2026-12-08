@@ -192,7 +192,7 @@ def evaluate_vars(spec, vars_reads, jobs, vault: set[str]) -> list[str]:
     # 1. FORWARD
     findings.extend(
         "UNDECLARED %s reads vars.%s, and %s has no entry for it. The ruling is that no "
-        "workflow depends on a GitHub variable: seed the value into ci-shared, refresh the "
+        "workflow depends on a GitHub variable: seed the value into the `release` project, refresh the "
         "map, and read it through ./.github/actions/bws-secrets instead. If you got here by "
         "DELETING the entry, the read is still there -- trimming the file is not a way past "
         "the gate." % (_where(read), read.name, SPEC_REL)
@@ -269,7 +269,7 @@ def evaluate_vars(spec, vars_reads, jobs, vault: set[str]) -> list[str]:
             twin = entry.get("bws") or name
             if twin not in vault:
                 findings.append(
-                    "FALSE MIGRATION %s: kind `migrated` names the ci-shared twin %s, and %s "
+                    "FALSE MIGRATION %s: kind `migrated` names the release twin %s, and %s "
                     "does not hold it. Seed it and run scripts/ops/bws-map-refresh.py first."
                     % (name, twin, MAP_REL)
                 )
@@ -301,7 +301,7 @@ def evaluate_secrets(secrets_reads, bootstrap: set[str]) -> list[str]:
     allowed = bootstrap | RUNNER_MINTED
     return [
         "GITHUB SECRET %s reads secrets.%s. The only GitHub secrets allowed are the bootstrap "
-        "ruling in %s (%s) and the runner-minted %s. Seed the value into ci-shared and fetch "
+        "ruling in %s (%s) and the runner-minted %s. Seed the value into the `release` project and fetch "
         "it through ./.github/actions/bws-secrets."
         % (
             _where(read),

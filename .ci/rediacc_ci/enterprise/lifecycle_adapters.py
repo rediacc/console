@@ -1,4 +1,4 @@
-"""The production `Exporter` and `Teardown` of enterprise.lifecycle, over wrangler, the R2 S3 endpoint, the Cloudflare API and the enterprise bws project.
+"""The production `Exporter` and `Teardown` of enterprise.lifecycle, over wrangler, the R2 S3 endpoint, the Cloudflare API and the admin bws project.
 
 WHAT EACH CALL REACHES. `CloudflareExporter.dump_d1` runs `wrangler d1 export account-<company> --remote` (argv from `core.wrangler.ARGV`, the one spelling of a wrangler call) into a temporary file and returns its text; `bucket_keys` and `get_object` read the bucket over R2's S3 API, because the Cloudflare REST API serves no object listing (measured 2026-10-01, `ops/reset_bench.py` RULE T 1). `secrets.json` is written by `lifecycle.export` itself, at mode 0600, from the `Store` in the `Context` (the enterprise `BwsStore`), so the exporter holds no secret. `CloudflareTeardown` deletes the product zone's Worker Routes whose script is one of the company's Workers (`/zones/{id}/workers/routes`), then the two Workers (`proxy-<company>` first, since it binds `account-<company>`) and the D1 database `account-<company>` through the Cloudflare API, the lookup entry through `ops.enterprise_lookup.delete` (the namespace's one writer; the KV key is the HMAC of the domain, so neither the domain nor the pepper reaches argv), the bucket tokens `enterprise-<id>-backups`, `-configs` and `-audit` the `CloudflareMinter` created, each bucket (emptied over S3, then deleted through the API), and each store entry through `bws secret delete <id>`.
 
@@ -228,7 +228,7 @@ class BwsDeleter:
     ) -> None:
         if not project_id:
             raise LifecycleError(
-                "no enterprise bws project id; company secrets are never deleted from the shared project"
+                "no admin bws project id; company secrets are never deleted from the release project"
             )
         self.project_id = project_id
         self._list = list_rows
@@ -236,7 +236,7 @@ class BwsDeleter:
         self._rows: list[dict] | None = None
 
     def delete(self, name: str) -> bool:
-        """Delete every row named `name` in the enterprise project; False when none was left."""
+        """Delete every row named `name` in the admin project; False when none was left."""
         if not secrets.STORE_NAME.fullmatch(name):
             raise LifecycleError("refusing a non-opaque store name")
         if self._rows is None:
@@ -289,7 +289,7 @@ class BwsDeleter:
 
 
 class CloudflareTeardown:
-    """`lifecycle.Teardown` over the Cloudflare API, the R2 S3 endpoint, the lookup writer and the enterprise bws project. `done` journals each completed step; `lookup_domains(company)` names the company's lookup domains, which the control row does not hold."""
+    """`lifecycle.Teardown` over the Cloudflare API, the R2 S3 endpoint, the lookup writer and the admin bws project. `done` journals each completed step; `lookup_domains(company)` names the company's lookup domains, which the control row does not hold."""
 
     def __init__(
         self,

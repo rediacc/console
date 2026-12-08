@@ -2,7 +2,7 @@
 
 WHAT A COMPANY GETS. Generated per company: the X25519 pair (a shared one would let one breached Worker open another company's captured request tunnel), `ACCOUNT_JWT_SECRET`, `ACCOUNT_CONFIG_SERVER_KEY` (stored durably, because losing it loses layer 3 of the config store), `ACCOUNT_SERVER_API_KEY` and `ACCOUNT_BACKUP_STORE_KEK`. Minted per company: an IAM user on the shared SES sender, allowed `ses:SendEmail` and `ses:SendRawEmail` only, and an R2 token scoped to object read and write on `backups-<company>`, pushed as R2's S3 pair (the token id and sha256 of its value, as rotation's `r2-keypair` shape does); two more R2 tokens, scoped the same way to `configs-<company>` and to `audit-<company>`, are kept in the store only (`BUCKET_KEYS`), since the Worker binds those buckets and only the lifecycle verbs reach them over S3. Shared and handed in by the caller: the Ed25519 PUBLIC key, the Turnstile secret, the region's OTLP credentials, the SES sender, `ROOT_EMAIL`, and the shared ops-health ingest token, which is never pushed: the Worker gets its own `OPS_HEALTH_INGEST_TOKEN` derived from it (`company_ingest_token`), good for its own masked heartbeat source only; the SES region is the region's `sesRegion` from regions.json, the one the IAM user's policy allows. Absent, and refused if offered: the Ed25519 private key (the signer holds it), `FREE_LICENSE_HMAC_KEY` (a company issues no FREE licences), Stripe and every `SELLER_*` (contract billing lives outside). The shared pusher demands the FREE key (`set_account_worker_secrets.REQUIRED_NONEMPTY`), so a company has its own `COMPANY_REQUIRED`.
 
-OPAQUE NAMES. A company is known outside its control row by `c<16 hex>`, drawn from the OS's randomness and never derived from the name: a hash of a guessable company name is reversed by a dictionary. Store entries are `<id>_<WORKER KEY>` in the separate enterprise bws project, the Cloudflare tokens are `enterprise-<id>-backups`, `enterprise-<id>-configs` and `enterprise-<id>-audit`, and the IAM user `rediacc-ses-<id>`. The bucket and Worker names carry the label, as the Design's Shape fixes; they appear inside the Worker payload and in wrangler's `--name`, never in a store name.
+OPAQUE NAMES. A company is known outside its control row by `c<16 hex>`, drawn from the OS's randomness and never derived from the name: a hash of a guessable company name is reversed by a dictionary. Store entries are `<id>_<WORKER KEY>` in the separate admin bws project, the Cloudflare tokens are `enterprise-<id>-backups`, `enterprise-<id>-configs` and `enterprise-<id>-audit`, and the IAM user `rediacc-ses-<id>`. The bucket and Worker names carry the label, as the Design's Shape fixes; they appear inside the Worker payload and in wrangler's `--name`, never in a store name.
 
 NO VALUE IN ARGV, A LOG LINE OR AN EXCEPTION. Values reach wrangler as one JSON document on its STDIN through `set_account_worker_secrets.wrangler_argv`, and wrangler's output is captured, not echoed, since it can name the Worker. The bws write goes through `bws_env.write_secret`, whose request rides stdin. Every refusal names keys and the opaque id only. A seam that raises is re-raised as `SecretsError` carrying the step and the exception's TYPE, because an external error text may quote what it was handed. Every `SecretsError` that translates another exception is raised AFTER the except block has closed, so it carries neither `__cause__` nor `__context__`: `from None` inside the block only hides the original from the printed traceback, and the original stays reachable as `__context__`. The production adapters translate their libraries' own errors the same way.
 
@@ -156,7 +156,7 @@ def _check_id(company_id: str) -> str:
 
 
 def store_name(company_id: str, key: str) -> str:
-    """`<id>_<KEY>`, the name a company secret is stored under in the enterprise bws project."""
+    """`<id>_<KEY>`, the name a company secret is stored under in the admin bws project."""
     _check_id(company_id)
     if not _WORKER_KEY.fullmatch(key):
         raise SecretsError("store key %r is not an UPPER_SNAKE Worker key" % key)
@@ -745,7 +745,7 @@ def rotate_executor_key(
 
 
 class BwsStore:
-    """The enterprise bws project. `list_rows` returns `bws secret list` rows; `write` is `bws_env.write_secret` bound to the account dir and token env, returning None or a value-free reason."""
+    """The admin bws project. `list_rows` returns `bws secret list` rows; `write` is `bws_env.write_secret` bound to the account dir and token env, returning None or a value-free reason."""
 
     def __init__(
         self,
@@ -756,7 +756,7 @@ class BwsStore:
     ) -> None:
         if not project_id:
             raise SecretsError(
-                "no enterprise bws project id; company secrets never go to the shared project"
+                "no admin bws project id; company secrets never go to the release project"
             )
         self.project_id = project_id
         self._list = list_rows

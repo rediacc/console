@@ -104,7 +104,7 @@ Stripe credentials are rotated manually via the Stripe dashboard, so the one-sho
 
 ### 3b. SES (US/Asia) and 3c. OTLP — superseded, no GitHub step
 
-These two sub-flows described a rotation tool that pushed SES and OTLP credentials into GitHub environments (`githubSecretEnvScope`, `github-secret-env:` refs). Neither exists. Since 2026-09-24 the rotation tool (`private/account/scripts/rotation/`) writes CI credentials to Bitwarden Secrets Manager project `ci-shared` only, has no GitHub consumer at all, and the org holds no SES or OTLP secrets to delete. A rotation is `./run.sh rotation rotate <slug>`; see `private/account/docs/secrets/rotation.md`.
+These two sub-flows described a rotation tool that pushed SES and OTLP credentials into GitHub environments (`githubSecretEnvScope`, `github-secret-env:` refs). Neither exists. Since 2026-09-24 the rotation tool (`private/account/scripts/rotation/`) writes CI credentials to Bitwarden Secrets Manager project `release` only, has no GitHub consumer at all, and the org holds no SES or OTLP secrets to delete. A rotation is `./run.sh rotation rotate <slug>`; see `private/account/docs/secrets/rotation.md`.
 
 ### Verify after all three sub-flows:
 

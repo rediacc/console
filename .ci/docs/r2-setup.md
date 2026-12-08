@@ -92,7 +92,7 @@ If the rule is ever removed or disabled, `Validate Install Methods` on CI will f
 
 ## 6. Bitwarden Secret for the Zone ID
 
-The zone id is the `CLOUDFLARE_ZONE_ID` secret in the Bitwarden `ci-shared` project (it left GitHub Actions variables on 2026-09-24), and every consuming job fetches it through `./.github/actions/bws-secrets`. To change it, from the console root (the value travels in the environment and on the writer's stdin, never on argv, which `bws secret edit --value` would put it on):
+The zone id is the `CLOUDFLARE_ZONE_ID` secret in the Bitwarden `release` project (it left GitHub Actions variables on 2026-09-24), and every consuming job fetches it through `./.github/actions/bws-secrets`. To change it, from the console root (the value travels in the environment and on the writer's stdin, never on argv, which `bws secret edit --value` would put it on):
 
 ```bash
 CLOUDFLARE_ZONE_ID="9e802649c143c9cefd811d8fd671d31c" \

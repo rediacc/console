@@ -789,7 +789,7 @@ def live_actions(
         key = api_key_of(plan.company_id) if api_key_of is not None else ""
         if not key:
             raise OnboardingError(
-                "company %s: the %s step needs the company's own %s from the enterprise bws project (--bws-project)"
+                "company %s: the %s step needs the company's own %s from the admin bws project (--bws-project)"
                 % (plan.company_id, route, ACCOUNT_KEY_ENV)
             )
         url = "https://%s%s%s" % (plan.hosts[0], SUBSCRIPTIONS_PATH, route)
@@ -969,7 +969,7 @@ def live_actions(
         plan = ctx.plan
         if provision is None:
             raise OnboardingError(
-                "company %s: the secrets step needs --bws-project (the enterprise bws project)"
+                "company %s: the secrets step needs --bws-project (the admin bws project)"
                 % plan.company_id
             )
         company = secrets.Company(
@@ -1139,7 +1139,7 @@ class Minters:
 
 
 def live_api_key(project_id: str, env: Mapping[str, str] | None = None) -> Callable[[str], str]:
-    """The company's own ACCOUNT_SERVER_API_KEY, read from the enterprise bws project the `secrets` step wrote it to; "" when absent."""
+    """The company's own ACCOUNT_SERVER_API_KEY, read from the admin bws project the `secrets` step wrote it to; "" when absent."""
     environ = dict(os.environ if env is None else env)
 
     def read(company_id: str) -> str:
@@ -1156,7 +1156,7 @@ def live_api_key(project_id: str, env: Mapping[str, str] | None = None) -> Calla
 def live_provision(
     project_id: str, env: Mapping[str, str] | None = None
 ) -> Callable[[secrets.Company], Any]:
-    """Box D2's provisioner over its production adapters: the enterprise bws project, a Cloudflare management token (`CF_MANAGEMENT_TOKEN`), the AWS CLI, and the shared values of the company's region from the environment."""
+    """Box D2's provisioner over its production adapters: the admin bws project, a Cloudflare management token (`CF_MANAGEMENT_TOKEN`), the AWS CLI, and the shared values of the company's region from the environment."""
     environ = dict(os.environ if env is None else env)
 
     def provision(company: secrets.Company) -> Any:

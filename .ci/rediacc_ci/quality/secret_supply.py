@@ -30,11 +30,11 @@ THE TWO HALVES, AND WHY THEY ARE ONE GATE.
 
 THE HALVES CHECK EACH OTHER, WHICH IS WHY THEY SHARE A FILE AND A GATE:
 
-  * `ci-shared` is false unless the vault map holds the name.
-  * `ci-shared-alias` is false unless `dotenv.aliases` names the store entry and
+  * `release` is false unless the vault map holds the name.
+  * `release-alias` is false unless `dotenv.aliases` names the store entry and
     the vault map holds THAT name.
   * `dev-shared` and `admin-bootstrap` are false if it does -- a value seeded
-    into `ci-shared` instead is a DEV credential in the PRODUCTION store, which
+    into `release` instead is a DEV credential in the PRODUCTION store, which
     is the exact confusion this box's plan line names ("Dev keys come from
     `dev-shared`, not from production"), so it reds rather than passing as done.
   * `dev.defaults.env` and `dev.local.env` are refused for any name the manifest
@@ -45,7 +45,7 @@ THE HALVES CHECK EACH OTHER, WHICH IS WHY THEY SHARE A FILE AND A GATE:
 So the dotenv table cannot be filled in with wishes, even though the file it describes is invisible to CI.
 
 WHAT IS RUNNABLE TODAY AND WHAT IS NOT, stated up front because the seeding is blocked and a gate that pretends otherwise is worse than no gate. The `dev-shared` project DOES NOT EXIST. Verified against the live vault on 2026-09-09: `bws` 2.1.0 has six verbs and no service-account verb, `bw` 2026.8.0 exposes only org item moves, and the organization holds exactly ONE project,
-`ci-shared`, with all 58 secrets. Only the web vault can create a project, so the seeding is `door:operator-only`.
+`release`, with all 58 secrets. Only the web vault can create a project, so the seeding is `door:operator-only`.
 
 THIS GATE DOES NOT WAIT FOR THAT. It is red-or-green today, on the tree as it is, because what it checks is the AGREEMENT between the recorded state and the derived state -- not the presence of the project. And it starts enforcing the seeded state with no edit to itself: a seeded name lands in `.ci/config/bws-secret-map.json` at the next refresh, leaves the derived residue, and its
 entry reds as RESOLVED with instructions to drain it. The blocked names are PRINTED BY NAME on every run, the way the landmark gate prints its two exempt pages, so the debt cannot go quiet while it waits.
@@ -63,7 +63,7 @@ of accumulating a table of names nobody has looked at since.
 
 NAMES ONLY, NEVER VALUES, and it is enforced by shape rather than by care: the only thing this module extracts from `.env` is the text to the LEFT of the first
 `=`. `.ci/lib/bws-env.sh:16-18` states the same rule for the fetch helper and the
-reason applies here with more force, because a gate's output is a log surface and this repository is public. The one opaque identifier this file does carry is the `ci-shared` project UUID, which `.ci/config/bws-secret-map.json` already holds in the clear; it is pinned so that a map regenerated against a DIFFERENT project reds instead of silently reshaping the residue.
+reason applies here with more force, because a gate's output is a log surface and this repository is public. The one opaque identifier this file does carry is the `release` project UUID, which `.ci/config/bws-secret-map.json` already holds in the clear; it is pinned so that a map regenerated against a DIFFERENT project reds instead of silently reshaping the residue.
 
 ANTI-VACUITY, and none of it is `n > 0` on a number that is supposed to fall.
 
@@ -163,7 +163,7 @@ BOOTSTRAP_KIND = "bootstrap-irreducible"
 #
 # True -> the name MUST be in the vault map False -> the name must NOT be in the vault map
 IN_VAULT = {
-    "ci-shared": True,
+    "release": True,
     "dev-shared": False,
     "admin-bootstrap": False,
     "dev.defaults.env": False,
@@ -174,7 +174,7 @@ IN_VAULT = {
 }
 
 # The destination whose store entry has ANOTHER name, recorded in `dotenv.aliases` (PLAN-account-env-to-bws T11, Q4: the `_DEV` keypair and the EU SES alias).
-ALIAS_DEST = "ci-shared-alias"
+ALIAS_DEST = "release-alias"
 
 # The only destination a bootstrap credential may take.
 BOOTSTRAP_DEST = "token-file"
@@ -410,15 +410,15 @@ def evaluate_dotenv(spec, vault: set[str], shard: set[str]) -> list[str]:
                 )
         if want is True and name not in vault:
             findings.append(
-                "FALSE DESTINATION %s -> ci-shared: %s does not hold that name, so the "
+                "FALSE DESTINATION %s -> release: %s does not hold that name, so the "
                 "claim that the value is already in the vault is false. Seed it, or give "
                 "it the destination it really has." % (name, MAP_REL)
             )
         if want is False and name in vault:
             findings.append(
                 "FALSE DESTINATION %s -> %s: %s already holds that name. If the seeding "
-                "landed, the destination is now `ci-shared` and this row must say so; if "
-                "a DEV value was seeded into `ci-shared`, that is the production store "
+                "landed, the destination is now `release` and this row must say so; if "
+                "a DEV value was seeded into `release`, that is the production store "
                 "and the value is in the wrong place." % (name, dest, MAP_REL)
             )
         if dest in PLAINTEXT_DESTS and name in shard:
@@ -495,7 +495,7 @@ def evaluate_consumers(spec, vault: set[str]) -> list[str]:
                     continue
                 store, local = parsed
                 total += 1
-                # A profile with its own token_file reads another Bitwarden project (rotation-admin), which the ci-shared map cannot see; every OPTIONAL name of such a profile is exempt (today only CF_ROTATION_TOKEN is one), and its required ones still have to resolve until they leave ci-shared.
+                # A profile with its own token_file reads another Bitwarden project (admin), which the release map cannot see; every OPTIONAL name of such a profile is exempt (today only CF_ROTATION_TOKEN is one), and its required ones still have to resolve until they leave release.
                 other_store = bool(body.get("token_file")) and half == "optional"
                 if store not in vault and not other_store:
                     findings.append(
@@ -803,13 +803,13 @@ _SPEC: dict[str, Any] = {
         "path": "private/account/.env",
         "destinations": {
             "token-file": "the bootstrap token's own file",
-            "ci-shared": "already in the vault",
-            "ci-shared-alias": "in the vault under another name",
+            "release": "already in the vault",
+            "release-alias": "in the vault under another name",
             "dev-shared": "blocked",
             "dev.defaults.env": "a committed plain file",
         },
         "names": {
-            "FIX_HELD": "ci-shared",
+            "FIX_HELD": "release",
             "FIX_PLAIN": "dev.defaults.env",
             "FIX_ROUTED_CRED": "dev-shared",
         },
@@ -960,11 +960,11 @@ def selftest() -> bool:
     # ---- destination claims are CHECKED, not believed ----------------------
     with tempfile.TemporaryDirectory() as tmp:
         lying = copy.deepcopy(_SPEC)
-        lying["dotenv"]["names"]["FIX_PLAIN"] = "ci-shared"
+        lying["dotenv"]["names"]["FIX_PLAIN"] = "release"
         root = _fixture(tmp, spec=lying)
         check(
-            "CONTROL: a `ci-shared` destination the vault does not hold reds",
-            any(f.startswith("FALSE DESTINATION FIX_PLAIN -> ci-shared") for f in _findings(root)),
+            "CONTROL: a `release` destination the vault does not hold reds",
+            any(f.startswith("FALSE DESTINATION FIX_PLAIN -> release") for f in _findings(root)),
         )
 
     with tempfile.TemporaryDirectory() as tmp:
@@ -1019,10 +1019,10 @@ def selftest() -> bool:
     # ---- aliases and consumer profiles are CHECKED, not believed ------------
     with tempfile.TemporaryDirectory() as tmp:
         aliased = copy.deepcopy(_SPEC)
-        aliased["dotenv"]["names"]["FIX_PLAIN"] = "ci-shared-alias"
+        aliased["dotenv"]["names"]["FIX_PLAIN"] = "release-alias"
         root = _fixture(tmp, spec=aliased)
         check(
-            "CONTROL: a `ci-shared-alias` row with no alias recorded reds",
+            "CONTROL: a `release-alias` row with no alias recorded reds",
             any(f.startswith("ALIAS OF NOTHING FIX_PLAIN") for f in _findings(root)),
         )
         aliased["dotenv"]["aliases"] = {"FIX_PLAIN": "FIX_NOT_IN_VAULT"}
@@ -1044,7 +1044,7 @@ def selftest() -> bool:
         stray["dotenv"]["aliases"] = {"FIX_HELD": "FIX_ALIAS_SRC"}
         root = _fixture(tmp + "/d", spec=stray)
         check(
-            "CONTROL: an alias for a row not routed `ci-shared-alias` reds",
+            "CONTROL: an alias for a row not routed `release-alias` reds",
             any(f.startswith("STRAY ALIAS FIX_HELD") for f in _findings(root)),
         )
 
@@ -1064,7 +1064,7 @@ def selftest() -> bool:
         own["consumers"]["fix-profile"]["optional"].append("FIX_OTHER_PROJECT")
         root = _fixture(tmp + "/t1", spec=own)
         check(
-            "ANTI-SILENCER: an optional name of a token_file profile (another project) is not judged by the ci-shared map",
+            "ANTI-SILENCER: an optional name of a token_file profile (another project) is not judged by the release map",
             not any(f.startswith("UNRESOLVED SPEC fix-profile") for f in _findings(root)),
         )
         own = copy.deepcopy(_SPEC)
