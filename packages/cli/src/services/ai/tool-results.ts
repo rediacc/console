@@ -17,6 +17,7 @@ import { type ToolResultPart, type ToolSet, tool } from 'ai';
 type ToolResultOutput = ToolResultPart['output'];
 
 import type { RedactionSpan } from '../redact/redactor.js';
+import { envelopeText, type ResultEnvelope } from './guards/envelope.js';
 import {
   RESULT_QUERY_DESCRIPTION,
   RESULT_QUERY_TOOL,
@@ -114,10 +115,13 @@ export function shapeOutput(
     redactor: FenceRedactor;
     results?: ResultScope;
     budget?: number;
+    /** Stands in for an empty output (guards/envelope.ts); a command that printed something keeps its own. */
+    envelope?: ResultEnvelope;
   }
 ): ShapedOutput {
   const raw = stripAnsi(printed);
-  const redacted = call.redactor.redactWithSpans(raw);
+  const modelText = call.envelope && raw.trim() === '' ? envelopeText(call.envelope) : raw;
+  const redacted = call.redactor.redactWithSpans(modelText);
   const stored = call.results?.put({
     tool: call.tool,
     input: call.input,

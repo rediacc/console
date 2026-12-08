@@ -8,7 +8,8 @@ import type { DecisionTarget } from '@rediacc/shared/policy';
 import type { DispatchOutcome, PreparedCommand } from '../../serve/command-dispatch.js';
 import { authorize, PolicyDenied, resolveExecutorTarget } from '../../serve/policy.js';
 import { riskOf } from '../autonomy.js';
-import { unknownRefProblem } from '../config-refs.js';
+import { isStateChanging, unknownRefProblem } from '../config-refs.js';
+import { buildEnvelope, type ResultEnvelope } from '../guards/envelope.js';
 import {
   type AiToolGate,
   answerOf,
@@ -128,6 +129,24 @@ async function decideCall(
   return { answer: stop ? answerOf(stop, command, risk) : null, call };
 }
 
+/** The envelope that stands in for an empty output of a state-changing call (guards/envelope.ts). */
+function envelopeFor(
+  call: GuardCall,
+  status: 'ok' | 'warnings' | 'failed',
+  result: DispatchOutcome['result']
+): { envelope?: ResultEnvelope } {
+  if (!isStateChanging(call.entry)) return {};
+  return {
+    envelope: buildEnvelope({
+      pathKey: call.entry.pathKey,
+      target: call.target,
+      status,
+      exitCode: result.exitCode,
+      ...(result.errorCode ? { errorCode: result.errorCode } : {}),
+    }),
+  };
+}
+
 /** Run one tool call through the executor's path. */
 export async function runAiTool(
   ctx: AiToolContext,
@@ -170,6 +189,7 @@ export async function runAiTool(
       input,
       status,
       redactor: ctx.redactor,
+      ...envelopeFor(decided.call, status, result),
       ...(ctx.results ? { results: ctx.results } : {}),
     });
     settleStored(shaped.handle ? ctx.results?.get(shaped.handle)?.raw : undefined);

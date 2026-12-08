@@ -17,6 +17,7 @@ import type { JobOverlap } from '@rediacc/shared/cli-contract/wire';
 import { BackgroundEnvelopeSchema } from '@rediacc/shared/cli-contract/wire';
 import { DECISION_CODES, type DecisionCode } from '@rediacc/shared/policy';
 import { t } from '../../i18n/index.js';
+import { buildEnvelope } from '../../services/ai/guards/envelope.js';
 import { JOB_CLIENT_ENV } from '../../services/jobs/attach.js';
 import { CONFIRM_GRAND_FLAG } from '../../utils/command-policy.js';
 import { hasAttachWindow } from './tool-factory.js';
@@ -247,7 +248,8 @@ export async function executeRdcCommand(
       return {
         success: true,
         command: argv.join(' '),
-        data: null,
+        // An empty stdout is a finished command that printed nothing, not an absent result.
+        data: buildEnvelope({ pathKey: argv.join(' '), status: 'ok', exitCode: 0 }),
         errors: null,
         warnings: [],
         duration_ms: 0,
