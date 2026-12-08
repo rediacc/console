@@ -1094,13 +1094,13 @@ export const GATES: readonly GateSpec[] = [
       step: 'i18n',
     },
   },
-  // Layer (b) of PLAN-account-sidebar-redesign Design 7 (config keys such as `labelKey`), led by its `--selftest`, which runs the control that plants a raw key in all three layers. The control runs the portal's raw-key render test under vitest, hence build:packages and the account-vitest mutex.
+  // Layer (b) of PLAN-account-sidebar-redesign Design 7 (config keys such as `labelKey`), led by its `--selftest`, which runs the control that plants a raw key in all three layers. The control runs the portal's raw-key render test under the portal's own vitest, hence build:packages and the account-web-vitest mutex it shares with check:ci-test-account-web.
   {
     id: 'check:ci-account-raw-keys',
     run: 'npm run check:ci-account-raw-keys',
     gate: true,
     needs: ['build:packages'],
-    mutex: ['account-vitest'],
+    mutex: ['account-web-vitest'],
     paths: [
       '.ci/config/account-raw-key-allowlist.json',
       '.ci/rediacc_ci/__init__.py',
@@ -22146,11 +22146,12 @@ export const GATES: readonly GateSpec[] = [
   {
     id: 'check:ci-test-account-web',
     run: 'VITEST_MAX_WORKERS="$CI_RUNNER_CORES" npm run check:ci-test-account-web',
-    slow: true, // 32.6s measured
+    slow: true, // 290 s wall and 2,425 core-s alone at load 47 on 24 cores (item 37731e01, 2026-12-08)
     budgetS: 120,
     gate: true,
     needs: ['build:packages'],
-    mutex: ['account-vitest'],
+    // Its own mutex, not account-vitest (item 37731e01). This suite runs the portal's vitest in private/account/web, a separate package with its own node_modules and module cache, and opens no port and writes no file the account server suite reads. Sharing account-vitest with check:ci-account-server chained the two: the batch landing of 2026-12-08 (rediacc-land-report.2717596) spent 1,775 s here and 2,120 s there one after the other, 3,895 s of a 4,063 s run. The portal raw-key gate runs the same vitest and keeps the pairing.
+    mutex: ['account-web-vitest'],
     // ELASTIC (PF5, 2026-10-05): `weight: 2` retired. vitest takes every core by default, so the old budget of 2 understated it. VITEST_MAX_WORKERS is the knob (vitest 5.0.3 reads it after config resolution and it overrides `maxWorkers`), set from the pool's grant; it travels through npm and the Python proxies, which pass the environment on. Unset (a CI step, where no runner grants) it is empty, and vitest keeps its own default.
     cores: { min: 1, max: 'all' },
     heavy: true,

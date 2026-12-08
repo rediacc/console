@@ -135,6 +135,8 @@ CARRY_SCRIPT = ("scripts", "ci-runner", "account-unit-carry.ts")
 UNIT_PREFIX = "account-server:"
 # path-trace.ts COLD_CACHE_ENV exports this as "0" for every traced command: a warm carry store would run only the moved units, so the trace would record a fraction of the suite's read set and trace-honest would vouch for paths it never saw read.
 CARRY_OFF_ENV = "CI_UNIT_CARRY"
+# The vitest JSON report of a carried run, relative to the console root: a red run records the files it marks passed (`account-unit-carry.ts record --report`), so one red file does not send every file that passed beside it into the next run (item 37731e01).
+REPORT_PATH = (".ci", "cache", "account-units", "vitest-report.json")
 
 
 def _carry_plan(root: pathlib.Path) -> dict | None:
@@ -177,25 +179,37 @@ def _carry_plan(root: pathlib.Path) -> dict | None:
 
 
 def _run_tests(root: pathlib.Path) -> int:
-    """`npm run test`, narrowed to the units whose hash moved since they last passed."""
+    """`npm run test`, narrowed to the units whose hash moved since they last passed.
+
+    A carried run also writes vitest's JSON report. A `--reporter` on the command line replaces vitest's own choice, so the console reporter is named too: `minimal`, the one vitest 5 picks under an agent (defaults chunk: `isAgent ? "minimal" : "default"`), failures and the summary only; `default` printed every test's stdout, 249,514 lines against 219 on the same tree. CI never carries, so its run keeps vitest's choice. Green, every planned unit is recorded; red, only the files the report marks passed (`record --report`), and no report (a killed run) records nothing. The verdict is always the suite's own exit code.
+    """
     plan = _carry_plan(root)
-    if plan is None or plan["carried"] == 0:
-        rc = _npm(["run", "test"])
-    elif not plan["run"]:
+    if plan is not None and plan["carried"] > 0 and not plan["run"]:
         log.step(
             "All %d account test files carried (nothing they depend on changed)." % plan["total"]
         )
         return 0
+    report = root.joinpath(*REPORT_PATH)
+    reporter = []
+    if plan is not None:
+        report.parent.mkdir(parents=True, exist_ok=True)
+        report.unlink(missing_ok=True)
+        reporter = ["--reporter=minimal", "--reporter=json", "--outputFile.json=%s" % report]
+    if plan is None or plan["carried"] == 0:
+        rc = _npm(["run", "test", *(["--", *reporter] if reporter else [])])
     else:
         log.step(
             "Running %d of %d account test files; %d carried."
             % (len(plan["run"]), plan["total"], plan["carried"])
         )
-        rc = _npm(["run", "test", "--", *[u[len(UNIT_PREFIX) :] for u in plan["run"]]])
-    if rc == 0 and plan is not None:
-        subprocess.run(
-            ["npx", "tsx", str(root.joinpath(*CARRY_SCRIPT)), "record"], cwd=root, check=False
-        )
+        rc = _npm(["run", "test", "--", *reporter, *[u[len(UNIT_PREFIX) :] for u in plan["run"]]])
+    if plan is None:
+        return rc
+    tool = ["npx", "tsx", str(root.joinpath(*CARRY_SCRIPT)), "record"]
+    if rc == 0:
+        subprocess.run(tool, cwd=root, check=False)
+    elif report.is_file():
+        subprocess.run([*tool, "--report", str(report)], cwd=root, check=False)
     return rc
 
 

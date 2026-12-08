@@ -7,9 +7,9 @@
  *
  * The wide roots are not a list kept here: they are the gate's own `paths` and `lists` in gates.lock.json (wideRootsFromLock), the set path-trace.ts records from a full traced run and trace-honest.ts holds to the suite's reads, so a wide unit is keyed on exactly what the gate is.
  *
- * A change to the global inputs (package.json, package-lock.json, vitest.config.ts, tsconfig.json, the globalSetup files, CARRY_VERSION, and the source of this file and unit-enumerators.ts, so an edit to the carry logic counts) re-keys the whole store, so every unit re-runs. A failed run records nothing, so a unit that never passed is never carried. CI has no `.ci/cache`, so it runs every unit.
+ * A change to the global inputs (package.json, package-lock.json, vitest.config.ts, tsconfig.json, the globalSetup files, CARRY_VERSION, and the source of this file and unit-enumerators.ts, so an edit to the carry logic counts) re-keys the whole store, so every unit re-runs. A failed run records only the files its vitest JSON report marks passed (`record --report <file>`), so a red file and a unit that never passed are never carried, while one red file no longer sends the 650 files that passed beside it into the next run. CI has no `.ci/cache`, so it runs every unit.
  *
- * Usage: npx tsx scripts/ci-runner/account-unit-carry.ts plan|record|--selftest
+ * Usage: npx tsx scripts/ci-runner/account-unit-carry.ts plan|record [--report <vitest json>]|--selftest
  */
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
@@ -27,6 +27,7 @@ const TOOL_FILES = [
   fileURLToPath(new URL('./unit-enumerators.ts', import.meta.url)),
 ];
 const ACCOUNT = 'private/account';
+const UNIT_PREFIX = 'account-server:';
 const GATE_ID = 'check:ci-account-server';
 const LOCK_REL = 'scripts/ci-runner/gates.lock.json';
 
@@ -390,8 +391,33 @@ export async function plan(repoRoot: string): Promise<Plan> {
   return p;
 }
 
-/** Merge the units the last `plan` ran into the passed store; call only after the run exited 0. */
-export function record(repoRoot: string): number {
+/**
+ * The units of `run` whose file the vitest JSON report (`--reporter=json --outputFile.json=<file>`) marks `passed`, or null when the report is missing, unreadable or not of that shape. A file the report does not name (it never ran: a killed run, a collection the run did not reach) is not in the answer, and neither is a file whose status is anything but `passed` (a failed test, a suite that failed to import).
+ */
+export function passedInReport(
+  repoRoot: string,
+  reportPath: string,
+  run: readonly string[]
+): string[] | null {
+  let doc: unknown;
+  try {
+    doc = JSON.parse(fs.readFileSync(reportPath, 'utf-8'));
+  } catch {
+    return null;
+  }
+  const results = (doc as { testResults?: unknown }).testResults;
+  if (!Array.isArray(results)) return null;
+  const acct = path.join(repoRoot, ACCOUNT);
+  const passedFiles = new Set<string>();
+  for (const r of results as { name?: unknown; status?: unknown }[]) {
+    if (typeof r?.name === 'string' && r.status === 'passed')
+      passedFiles.add(path.relative(acct, path.resolve(acct, r.name)));
+  }
+  return run.filter((id) => passedFiles.has(id.slice(UNIT_PREFIX.length)));
+}
+
+/** Merge into the passed store the units the last `plan` ran: every one after a run that exited 0, else only `only` (the files a red run's report marks passed, `passedInReport`). */
+export function record(repoRoot: string, only?: readonly string[]): number {
   const pending = JSON.parse(
     fs.readFileSync(path.join(cacheDir(repoRoot), 'pending.json'), 'utf-8')
   ) as Plan;
@@ -400,7 +426,8 @@ export function record(repoRoot: string): number {
   const live = new Set(Object.keys(pending.hashes));
   const passed: Record<string, string> = {};
   for (const [id, h] of Object.entries(base)) if (live.has(id)) passed[id] = h;
-  for (const id of pending.run) passed[id] = pending.hashes[id] as string;
+  const ran = new Set(pending.run);
+  for (const id of only ?? pending.run) if (ran.has(id)) passed[id] = pending.hashes[id] as string;
   fs.writeFileSync(
     path.join(cacheDir(repoRoot), 'passed.json'),
     JSON.stringify({ salt: pending.salt, passed })
@@ -545,6 +572,49 @@ export function accountUnitCarryCounted(): {
     planFrom(hashUnits(root, units), { ...store, salt: 'other' }).run.length === 5,
     'another salt carries nothing'
   );
+  // A red run records the files its report marks passed, and only those of the run (item 37731e01).
+  {
+    // The store directory exists before the plan, as .ci/cache does in a checkout: the fixture lock lists `.ci`, so creating it after would move the wide unit.
+    fs.mkdirSync(cacheDir(root), { recursive: true });
+    const pend = planFrom(hashUnits(root, units), null);
+    fs.writeFileSync(path.join(cacheDir(root), 'pending.json'), JSON.stringify(pend));
+    fs.rmSync(path.join(cacheDir(root), 'passed.json'), { force: true });
+    const report = path.join(root, 'report.json');
+    const abs = (rel: string): string => path.join(root, ACCOUNT, rel);
+    fs.writeFileSync(
+      report,
+      JSON.stringify({
+        testResults: [
+          { name: abs('tests/unit/a.test.ts'), status: 'passed' },
+          { name: abs('tests/unit/b.test.ts'), status: 'failed' },
+          { name: abs('tests/unit/s.test.ts'), status: 'passed' },
+          { name: abs('tests/unit/elsewhere.test.ts'), status: 'passed' },
+        ],
+      })
+    );
+    const ok = passedInReport(root, report, pend.run);
+    check(
+      ok !== null && ok.map(short).join() === 'a,s',
+      'the report yields the passed files of the run, never a failed one or one the run did not plan'
+    );
+    record(root, ok ?? []);
+    const after = planFrom(hashUnits(root, units), readStore(root));
+    check(
+      after.run.map(short).join() === 'b,w,m' && after.carried.map(short).join() === 'a,s',
+      'after a red run the passed files carry and the failed and unreported ones run again'
+    );
+    record(root);
+    check(
+      planFrom(hashUnits(root, units), readStore(root)).run.length === 0,
+      'CONTROL: a green run records every file it ran'
+    );
+    check(
+      passedInReport(root, path.join(root, 'absent.json'), pend.run) === null &&
+        (fs.writeFileSync(report, '{"x":1}'), passedInReport(root, report, pend.run)) === null,
+      'a missing report, or one without testResults, is unreadable (null), never an empty pass list'
+    );
+    fs.rmSync(path.join(root, '.ci', 'cache'), { recursive: true, force: true });
+  }
   // Review 2159714a.2/.3: a `//` inside a string is no comment, and a dependency static imports cannot name makes the unit wide.
   const isWide = (rel: string, body: string): boolean => {
     w(`${A}${rel}`, body);
@@ -699,9 +769,26 @@ if (
         `${JSON.stringify({ run: p.run, carried: p.carried.length, total: p.run.length + p.carried.length })}\n`
       );
     });
-  } else if (cmd === 'record') process.stdout.write(`recorded ${record(root)} unit(s)\n`);
-  else {
-    process.stderr.write('usage: account-unit-carry.ts plan|record|--selftest\n');
+  } else if (cmd === 'record' && process.argv.length === 3)
+    process.stdout.write(`recorded ${record(root)} unit(s)\n`);
+  else if (cmd === 'record' && process.argv[3] === '--report' && process.argv.length === 5) {
+    const pending = JSON.parse(
+      fs.readFileSync(path.join(cacheDir(root), 'pending.json'), 'utf-8')
+    ) as Plan;
+    const passedIds = passedInReport(root, path.resolve(process.argv[4] as string), pending.run);
+    if (passedIds === null) {
+      process.stderr.write(
+        `account-unit-carry: no readable vitest JSON report at ${process.argv[4]}, so nothing of the red run is recorded\n`
+      );
+      process.exit(1);
+    }
+    process.stdout.write(
+      `recorded ${passedIds.length} of ${pending.run.length} run file(s) the report marks passed; store holds ${record(root, passedIds)} unit(s)\n`
+    );
+  } else {
+    process.stderr.write(
+      'usage: account-unit-carry.ts plan|record [--report <vitest json>]|--selftest\n'
+    );
     process.exit(2);
   }
 }

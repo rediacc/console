@@ -1138,7 +1138,7 @@
       "build:packages"
     ],
     "mutex": [
-      "account-vitest"
+      "account-web-vitest"
     ],
     "paths": [
       ".ci/config/account-raw-key-allowlist.json",
@@ -23123,7 +23123,7 @@
       "build:packages"
     ],
     "mutex": [
-      "account-vitest"
+      "account-web-vitest"
     ],
     "cores": {
       "min": 1,

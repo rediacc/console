@@ -523,3 +523,88 @@ def test_a_traced_run_turns_the_carry_off(tmp_path, monkeypatch):
     # CONTROL: any other value keeps the carry.
     monkeypatch.setenv(run_account.CARRY_OFF_ENV, "1")
     assert run_account._carry_plan(tmp_path) == plan
+
+
+def _drive_run_tests(tmp_path, monkeypatch, plan, rc, write_report):
+    """`_run_tests` over a fixed plan with the npm and planner calls recorded: the npm argv lists and the planner argv lists, in order. `write_report` makes the fake npm leave a JSON report where the reporter flag points."""
+    monkeypatch.setattr(run_account, "_carry_plan", lambda _root: plan)
+    npm_calls: list[list[str]] = []
+
+    def fake_npm(args):
+        npm_calls.append(list(args))
+        flag = [a for a in args if a.startswith("--outputFile.json=")]
+        if write_report and flag:
+            pathlib.Path(flag[0].split("=", 1)[1]).write_text('{"testResults": []}')
+        return rc
+
+    tool_calls: list[list[str]] = []
+    monkeypatch.setattr(run_account, "_npm", fake_npm)
+    monkeypatch.setattr(
+        run_account.subprocess,
+        "run",
+        lambda argv, **_k: tool_calls.append(list(argv)) or subprocess.CompletedProcess(argv, 0),
+    )
+    got = run_account._run_tests(tmp_path)
+    return got, npm_calls, tool_calls
+
+
+PLAN = {"carried": 3, "total": 5, "run": ["account-server:tests/a.test.ts"]}
+
+
+def test_a_red_run_records_the_files_its_report_marks_passed(tmp_path, monkeypatch):
+    """Item 37731e01: one red file used to record nothing, so every later run re-ran all 656 files. A red run with a JSON report now hands that report to `record --report`, which keeps only the files it marks passed."""
+    rc, npm_calls, tool_calls = _drive_run_tests(tmp_path, monkeypatch, PLAN, 1, True)
+    assert rc == 1, "the gate's verdict stays the suite's exit code"
+    assert any(a.startswith("--outputFile.json=") for a in npm_calls[0]), npm_calls
+    assert "--reporter=minimal" in npm_calls[0]
+    assert "--reporter=json" in npm_calls[0]
+    records = [c for c in tool_calls if "record" in c]
+    assert len(records) == 1, tool_calls
+    assert records[0][-2] == "--report", tool_calls
+
+
+def test_a_red_run_without_a_report_records_nothing(tmp_path, monkeypatch):
+    """CONTROL: a run killed before vitest wrote its report has nothing to vouch for, so no record call is made."""
+    rc, _npm_calls, tool_calls = _drive_run_tests(tmp_path, monkeypatch, PLAN, 1, False)
+    assert rc == 1
+    assert [c for c in tool_calls if "record" in c] == []
+
+
+def test_a_green_run_records_every_file_it_ran(tmp_path, monkeypatch):
+    """CONTROL: rc 0 keeps the plain `record`, which stores every unit the plan ran."""
+    rc, _npm_calls, tool_calls = _drive_run_tests(tmp_path, monkeypatch, PLAN, 0, True)
+    assert rc == 0
+    records = [c for c in tool_calls if "record" in c]
+    assert len(records) == 1, tool_calls
+    assert records[0][-1] == "record", tool_calls
+
+
+def test_a_stale_report_is_never_read_as_this_runs(tmp_path, monkeypatch):
+    """A report left by an earlier run must not vouch for this one: it is removed before the suite starts, so a run that writes none records nothing."""
+    report = tmp_path.joinpath(*run_account.REPORT_PATH)
+    report.parent.mkdir(parents=True)
+    report.write_text('{"testResults": []}')
+    rc, _npm_calls, tool_calls = _drive_run_tests(tmp_path, monkeypatch, PLAN, 1, False)
+    assert rc == 1
+    assert [c for c in tool_calls if "record" in c] == []
+
+
+def _lock_mutex(gate_id: str) -> set[str]:
+    lock = json.loads(paths.from_root("scripts", "ci-runner", "gates.lock.json").read_text())
+    entry = next(g for g in lock if g["id"] == gate_id)
+    return set(entry.get("mutex", []))
+
+
+def test_the_portal_suite_never_waits_on_the_account_server_suite():
+    """Item 37731e01: the two suites run different vitest packages (private/account and private/account/web) and share no file, port or module cache, yet one `account-vitest` mutex ran them one after the other, 3,895 s of a 4,063 s batch landing."""
+    server = _lock_mutex("check:ci-account-server")
+    web = _lock_mutex("check:ci-test-account-web")
+    assert server, "the account server suite declares no mutex"
+    assert web, "the portal suite declares no mutex"
+    assert not server & web, "the account server and portal suites share %r" % (server & web)
+
+
+def test_the_portal_vitest_gates_still_exclude_each_other():
+    """CONTROL: the raw-key gate runs the portal's own vitest beside its module cache, so it keeps the portal suite's mutex; and the server suite keeps its own with the scope audit."""
+    assert _lock_mutex("check:ci-account-raw-keys") & _lock_mutex("check:ci-test-account-web")
+    assert _lock_mutex("check:ci-account-server") & _lock_mutex("check:ci-account-scope-audit")
