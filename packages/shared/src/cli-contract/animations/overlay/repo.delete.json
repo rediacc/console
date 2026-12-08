@@ -1,7 +1,7 @@
 {
   "command": "repo delete",
   "family": "destructive",
-  "status": "verified",
+  "status": "implemented",
   "preview": "destructive",
   "cancel": "none",
   "retry": "whole-command",
@@ -10,8 +10,8 @@
       "id": "reach",
       "titleKey": "console.animations.cmd.repo-delete.step.reach.title",
       "detailKey": "console.animations.cmd.repo-delete.step.reach.detail",
-      "emits": ["account", "routing", "executor_start", "executor_admit"],
-      "internal": []
+      "emits": [],
+      "internal": ["account", "routing", "executor_start", "executor_admit"]
     },
     {
       "id": "connect",

@@ -27,7 +27,7 @@ describe("the overlay lookup", () => {
   });
 
   it("reads the shared package overlays", () => {
-    expect(sharedOverlayFor()("backup run")?.planned).toContain("renet_run");
+    expect(sharedOverlayFor()("repo fork")?.planned).toContain("cow_reflink");
   });
 });
 
@@ -42,11 +42,11 @@ describe("the serve run index", () => {
     const run = index.begin({
       principal: PRINCIPAL,
       runId: "r1",
-      pathKey: "backup run",
+      pathKey: "repo fork",
     });
-    const out = run.stream.relay({ type: "step_start", name: "renet_run" });
+    const out = run.stream.relay({ type: "step_start", name: "cow_reflink" });
     expect(out.map((e) => e.type)).toEqual(["run_planned", "step_start"]);
-    expect(out[0]?.steps).toContain("renet_run");
+    expect(out[0]?.steps).toContain("cow_reflink");
   });
 });
 

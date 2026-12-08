@@ -1,7 +1,7 @@
 {
   "command": "backup snapshot",
   "family": "backup-vault",
-  "status": "verified",
+  "status": "implemented",
   "preview": "none",
   "cancel": "backend-abort",
   "retry": "resume",
@@ -10,8 +10,8 @@
       "id": "reach",
       "titleKey": "console.animations.cmd.backup-snapshot.step.reach.title",
       "detailKey": "console.animations.cmd.backup-snapshot.step.reach.detail",
-      "emits": ["account", "routing", "executor_start", "executor_admit"],
-      "internal": []
+      "emits": [],
+      "internal": ["account", "routing", "executor_start", "executor_admit"]
     },
     {
       "id": "connect",
@@ -24,8 +24,8 @@
       "id": "upload",
       "titleKey": "console.animations.cmd.backup-snapshot.step.upload.title",
       "detailKey": "console.animations.cmd.backup-snapshot.step.upload.detail",
-      "emits": ["renet_run"],
-      "internal": ["backup_snapshot"],
+      "emits": [],
+      "internal": ["renet_run", "backup_snapshot"],
       "progress": "none"
     },
     {

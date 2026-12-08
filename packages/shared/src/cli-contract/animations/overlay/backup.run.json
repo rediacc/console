@@ -1,7 +1,7 @@
 {
   "command": "backup run",
   "family": "backup-vault",
-  "status": "verified",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -10,8 +10,8 @@
       "id": "reach",
       "titleKey": "console.animations.cmd.backup-run.step.reach.title",
       "detailKey": "console.animations.cmd.backup-run.step.reach.detail",
-      "emits": ["account", "routing", "executor_start", "executor_admit"],
-      "internal": []
+      "emits": [],
+      "internal": ["account", "routing", "executor_start", "executor_admit"]
     },
     {
       "id": "connect",
@@ -24,8 +24,8 @@
       "id": "backup",
       "titleKey": "console.animations.cmd.backup-run.step.backup.title",
       "detailKey": "console.animations.cmd.backup-run.step.backup.detail",
-      "emits": ["renet_run"],
-      "internal": ["backup-unit"]
+      "emits": [],
+      "internal": ["renet_run", "backup-unit"]
     }
   ],
   "data": {
