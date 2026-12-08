@@ -2908,7 +2908,7 @@ async function selftest(): Promise<number> {
   // Started first and awaited last: two real runner processes whose seconds of startup and kill grace overlap everything below.
   const processCheck = runnerProcessSelftest();
   // Started beside it: the git-fixture and real-clock sub-selftests, about 24 s of the selftest's wall in this process, run in child runners of their own (SELFTEST_PARTS).
-  const partChecks = selftestPartGroups(process.platform).map(startSelftestPart);
+  const partChecks = selftestPartGroups(process.platform).map((names) => startSelftestPart(names));
   const specs = [
     syntheticSpec('selftest:pass', 'echo selftest-pass'),
     syntheticSpec('selftest:fail', `echo ${SELFTEST_OUT}; echo ${SELFTEST_ERR} >&2; exit 3`),
