@@ -8,12 +8,14 @@ Auto-discovered by TAILED in .claude/rediacc_hooks/tests/test_hooks_delegates.py
 EVERY REFUSAL HAS A PASSING TWIN: a lease whose only until is in the past is still reported expired.
 """
 
+import atexit
 import datetime
 import importlib
 import importlib.util
 import json
 import os
 import pathlib
+import shutil
 import tempfile
 
 _CI = pathlib.Path(__file__).resolve().parents[3] / ".ci" / "rediacc_ci"
@@ -24,6 +26,8 @@ controls = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(controls)
 
 _store = tempfile.mkdtemp(prefix="wl-lease-quoted-")
+# A standalone suite deletes every temp directory it creates.
+atexit.register(shutil.rmtree, _store, ignore_errors=True)
 os.environ["WORKLIST_STORE_DIR"] = _store
 S = importlib.import_module("wl_store")
 

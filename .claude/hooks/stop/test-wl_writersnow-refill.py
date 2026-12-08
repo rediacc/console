@@ -2,11 +2,13 @@
 """wl_writersnow capacity refill: every unstaffed startable cluster of the newest survey is named while live writers sit below CAPACITY_FLOOR, inside the clock's window or not; the survey is re-run once it has none left or REFRESH_TICKS of its boxes were ticked; and the half-hourly clock still fires on its own, carrying the shortfall when the roster is below the floor.
 A live target with startable boxes that no `runner:<target>` item staffs and no fresh `runner-hold:<target> -- <reason>` item holds orders STAFF RUNNERS ahead of any new survey, and a held cluster whose named blockers all closed is free again (operator order 2026-11-27); each of those rules has a mutant that removes it and makes its case fail. Each branch has a silent control beside it, and the Stop segment renders every message under the one `writers-now-due` key."""
 
+import atexit
 import datetime
 import importlib
 import importlib.util
 import os
 import pathlib
+import shutil
 import sys
 import tempfile
 import types
@@ -1315,4 +1317,10 @@ def main():
 
 
 if __name__ == "__main__":
+    # The judge caches under `$TMPDIR/claude-worklist/`; a standalone suite deletes what it created.
+    atexit.register(
+        shutil.rmtree,
+        os.path.join(os.environ.get("TMPDIR", "/tmp"), "claude-worklist"),
+        ignore_errors=True,
+    )
     sys.exit(main())

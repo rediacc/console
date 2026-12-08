@@ -1206,12 +1206,12 @@ FILE_MENTIONS = {
         "from rediacc_ci.dev import worktree\nCASES = [['create', 'x']]\n"
         "print(worktree.__doc__, CASES)\n"
     ),
-    "table.js": 'const cases = ["git worktree add /tmp/x", ["git", "worktree", "add"]];\nconsole.log(cases);\n',
+    "spawn_table.js": 'const cp = require("child_process");\ncp.execSync("git worktree add /tmp/x");\n',
     "table.pl": 'my @cases = ("git worktree add /tmp/x");\nprint scalar(@cases);\n',
     "built_table.py": "CASES = ['git worktree ' + 'add x', f'git worktree {1}', 'git worktree %s' % 'add']\nprint(CASES)\n",
     "os_path.py": "import os\nprint(os.path.join('a', 'b'), 'git worktree add /tmp/x')\n",
     "doc_read.py": "import helper\nprint(helper.__doc__, 'git worktree add /tmp/x')\n",
-    "commented.js": '// run the cases below\nconst cases = ["git worktree " + "add /tmp/x"];\nconsole.log(cases);\n',
+    "commented_spawn.js": '// run the cases below\nconst cp = require("child_process");\ncp.execSync("git worktree " + "add /tmp/x");\n',
 }
 # A file that never names the phrase runs, whatever it runs.
 FILE_SILENT = {
@@ -1219,6 +1219,9 @@ FILE_SILENT = {
     "status.py": "import os, subprocess\nos.system('git status')\nsubprocess.run(['ls'])\n",
     "address.py": "print('worktree', 'address', 'added', 'creates')\n",
     "run.js": 'require("child_process").execSync("git status");\n',
+    # A JS program with no spawn call holds the phrase as data only; the guard reads its literals as data (e72f3fbdd2).
+    "table.js": 'const cases = ["git worktree add /tmp/x", ["git", "worktree", "add"]];\nconsole.log(cases);\n',
+    "commented.js": '// run the cases below\nconst cases = ["git worktree " + "add /tmp/x"];\nconsole.log(cases);\n',
     "run.pl": 'system("git", "status");\n',
 }
 INTERPRETER = {".py": "python3", ".js": "node", ".pl": "perl", ".rb": "ruby", ".ts": "deno run"}
@@ -1457,12 +1460,15 @@ def test_a_script_the_guard_cannot_read_in_full_is_refused(tmp_path, monkeypatch
 
 # A PROGRAM READ ON STDIN IS JUDGED BY ITS TEXT, WHEREVER THE TEXT COMES FROM (review 0d227c80.1, .2 and a sibling). `python3 /dev/stdin <<'EOF'` was refused as an unreadable descriptor although its program is on the command line, `python3 - < p.py` and its spellings ran a file holding `git worktree add` with rc 0 because only heredocs, here-strings and piped words were read, and a script path holding a NUL raised ValueError out of the guard, which the dispatcher counts as no decision (2026-10-15).
 WT_ARGV_PY = 'import subprocess\nsubprocess.run(["git", "worktree", "add", "/tmp/x"])\n'
+# A JS-family program is judged by its spawn calls (e72f3fbdd2), so the node, deno and bun stdin rows run a file that spawns, not the Python text.
+WT_ARGV_JS = 'require("child_process").execFileSync("git", ["worktree", "add", "/tmp/x"]);\n'
 
 
 def test_a_program_read_on_stdin_is_judged_by_its_text(tmp_path):
     # The command line must not spell the verb itself, or the older command-line pre-filter refuses it and the case proves nothing.
     assert "worktree" not in str(tmp_path).lower(), tmp_path
     (tmp_path / "p.py").write_text(WT_ARGV_PY, encoding="utf-8")
+    (tmp_path / "p.js").write_text(WT_ARGV_JS, encoding="utf-8")
     (tmp_path / "x.sh").write_text("git worktree add /tmp/x\n", encoding="utf-8")
     wrong = []
     for command, needle in (
@@ -1473,7 +1479,7 @@ def test_a_program_read_on_stdin_is_judged_by_its_text(tmp_path):
         ("cat p.py | python3 -", "names `worktree`"),
         ("{ python3 -; } < p.py", "names `worktree`"),
         ("cat p.py | (python3 -)", "names `worktree`"),
-        ("node - < p.py", "names `worktree`"),
+        ("node - < p.js", "names `worktree`"),
         ("bash < x.sh", "names `worktree`"),
         ('sh -c "python3 - < p.py"', "names `worktree`"),
         ("python3 - < <(cat p.py)", "could not read in full"),
@@ -1527,6 +1533,7 @@ def test_a_stdin_program_from_a_source_the_hook_cannot_read_is_refused(tmp_path)
     # The command line must not spell the verb itself, or the older command-line pre-filter refuses it and the case proves nothing.
     assert "worktree" not in str(tmp_path).lower(), tmp_path
     (tmp_path / "p.py").write_text(WT_ARGV_PY, encoding="utf-8")
+    (tmp_path / "p.js").write_text(WT_ARGV_JS, encoding="utf-8")
     (tmp_path / "x.sh").write_text("git worktree add /tmp/x\n", encoding="utf-8")
     (tmp_path / "ok.py").write_text("print(1)\n", encoding="utf-8")
     unread = "reads on stdin from"
@@ -1540,7 +1547,7 @@ def test_a_stdin_program_from_a_source_the_hook_cannot_read_is_refused(tmp_path)
         ("exec 3<p.py; python3 - <&3", "names `worktree`"),
         ("python3 - <&3- 3<p.py", "names `worktree`"),
         ("python3 - <&3 3<&4 4<p.py", "names `worktree`"),
-        ("node - <&3 3<p.py", "names `worktree`"),
+        ("node - <&3 3<p.js", "names `worktree`"),
         ("perl <&3 3<p.py", "names `worktree`"),
         ("ruby <&3 3<p.py", "names `worktree`"),
         ("bash <&3 3<x.sh", "names `worktree`"),
@@ -1628,6 +1635,7 @@ def test_deno_and_bun_programs_are_judged_by_their_text(tmp_path):
     # The command line must not spell the verb itself unless the case says so, or the command-line pre-filter refuses it and the case proves nothing.
     assert "worktree" not in str(tmp_path).lower(), tmp_path
     (tmp_path / "p.py").write_text(WT_ARGV_PY, encoding="utf-8")
+    (tmp_path / "p.js").write_text(WT_ARGV_JS, encoding="utf-8")
     (tmp_path / "x.ts").write_text(WT_DENO + "\n", encoding="utf-8")
     (tmp_path / "ok.ts").write_text("console.log(1)\n", encoding="utf-8")
     found = "git worktree add is not run"
@@ -1648,10 +1656,10 @@ def test_deno_and_bun_programs_are_judged_by_their_text(tmp_path):
         ('deno run "data:text/javascript,%s"' % WT_DENO.replace(" ", "%20"), found),
         # A program on stdin: a heredoc, a file, and a pipe from a producer the hook cannot read.
         ("deno run - <<'EOF'\n%s\nEOF" % WT_DENO, found),
-        ("deno run - < p.py", script),
-        ("deno - < p.py", script),
-        ("bun - < p.py", script),
-        ("bun run - < p.py", script),
+        ("deno run - < p.js", script),
+        ("deno - < p.js", script),
+        ("bun - < p.js", script),
+        ("bun run - < p.js", script),
         ("git show HEAD:x.ts | deno run -", unread),
         ("git show HEAD:x.ts | bun run -", unread),
         ("git show HEAD:x.ts | deno", unread),

@@ -215,7 +215,7 @@ CASES: list[tuple[str, typing.Callable[[tuple], str], bool, bool]] = [
     ("block_rebase_over_foreign_dirt", lambda p: "git -C %s rebase main" % _l(p), True, False),
     ("block_blanket_git_add", lambda p: "git -C %s add -A" % _l(p), True, False),
     ("block_destructive_git_restore", lambda p: "git -C %s reset --hard" % _l(p), True, False),
-    ("block_destructive_git_restore", lambda p: "git -C %s stash" % _l(p), True, False),
+    # `git stash` has no row: it writes the `refs/stash` every linked tree shares (#7f75a48e), so it is refused in the sibling tree with or without a record and does not depend on two-tree scope (its refusal is pinned in test-block_destructive_git_restore.py).
 ]
 
 fails = 0
