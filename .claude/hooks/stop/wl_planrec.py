@@ -1735,7 +1735,7 @@ def is_dirty(root, rel):
     A dirty path is REFUSED, and the reason is the blob. `git hash-object` hashes the bytes on disk, so compacting a dirty file would mint a pointer to content that exists in no commit and, once the file is overwritten by the record, in no working tree either. The text would be gone. This is the one refusal in this module that protects against data loss rather than against a wrong
     claim.
     """
-    return bool(_git_out(root, "status", "--porcelain", "--", rel).strip())
+    return bool(_git_out(root, "--no-optional-locks", "status", "--porcelain", "--", rel).strip())
 
 
 # --------------------------------------------------------------------------- The model call. ONE bounded `claude -p`, in wl_shapedup.ask's shape.
@@ -2203,7 +2203,9 @@ def dirty_paths(root, under="agent"):
     A RENAME reports `R old -> new`, and it is the NEW path that is dirty.
     """
     out = set()
-    for ln in (_git_raw(root, "status", "--porcelain", "--", under) or "").splitlines():
+    for ln in (
+        _git_raw(root, "--no-optional-locks", "status", "--porcelain", "--", under) or ""
+    ).splitlines():
         if len(ln) <= 3:
             continue
         rel = ln[3:]

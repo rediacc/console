@@ -34,7 +34,7 @@ GIT_TIMEOUT_S = 20
 
 
 def _git(root, *args):
-    """stdout of one read-only git command in `root`, or "" on any failure. A query wl_core.git_cacheable admits is answered from the HEAD-keyed cache."""
+    """stdout of one read-only git command in `root`, or "" on any failure. `--no-optional-locks` keeps a status read from taking index.lock for its optional refresh, which collides with a writer's add or commit in the same tree. A query wl_core.git_cacheable admits is answered from the HEAD-keyed cache."""
     import wl_core
 
     if wl_core.git_cacheable(args):
@@ -42,7 +42,7 @@ def _git(root, *args):
         return wl_core.git_text(got[1]) if got is not None and got[0] == 0 else ""
     try:
         proc = subprocess.run(
-            ["git", "-C", str(root), *args],
+            ["git", "--no-optional-locks", "-C", str(root), *args],
             capture_output=True,
             text=True,
             check=False,

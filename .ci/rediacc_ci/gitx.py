@@ -210,7 +210,7 @@ def status_entries(root: os.PathLike[str] | str | None = None) -> list[tuple[str
 
     None, NOT [], when git failed. An empty list means "clean"; a failed probe means "I do not know", and collapsing the two is TRAP 5 in the dirt-check's clothing.
     """
-    result = git(["status", "--porcelain=v1", "-z"], root=root)
+    result = git(["--no-optional-locks", "status", "--porcelain=v1", "-z"], root=root)
     if not result.ok:
         return None
     fields = result.stdout.split("\0")
@@ -257,7 +257,7 @@ def has_staged_changes(root: os.PathLike[str] | str | None = None) -> bool | Non
 
     Separate from `is_dirty` because they are genuinely different questions, and because the retired `scripts/dev/worktree.sh` needed both at all four of its sites (its port, `rediacc_ci.dev.worktree`, asks `git status --porcelain` instead).
     """
-    result = git(["diff", "--cached", "--quiet"], root=root)
+    result = git(["--no-optional-locks", "diff", "--cached", "--quiet"], root=root)
     if result.returncode in (0, 1):
         return result.returncode == 1
     return None
@@ -268,7 +268,7 @@ def has_unstaged_changes(root: os.PathLike[str] | str | None = None) -> bool | N
 
     This is the one that surprises people. A tree whose every change is staged answers False here and True from `is_dirty`, and both are correct.
     """
-    result = git(["diff", "--quiet"], root=root)
+    result = git(["--no-optional-locks", "diff", "--quiet"], root=root)
     if result.returncode in (0, 1):
         return result.returncode == 1
     return None

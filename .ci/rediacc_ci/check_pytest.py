@@ -1317,7 +1317,9 @@ def write_scope(root: pathlib.Path, record: dict, *, whole: bool = True) -> None
     target = root / ".ci" / "cache" / "quality-pytest" / SCOPE_RELPATH.name
     target.parent.mkdir(parents=True, exist_ok=True)
     head = gitx.git(["rev-parse", "HEAD"], root=root)
-    dirty = gitx.git(["status", "--porcelain", "--untracked-files=normal"], root=root)
+    dirty = gitx.git(
+        ["--no-optional-locks", "status", "--porcelain", "--untracked-files=normal"], root=root
+    )
     clean = dirty.returncode == 0 and not dirty.stdout.strip()
     green_head = head.stdout.strip() if head.returncode == 0 and clean and whole else None
     record = dict(record, python=sys.version, head=green_head)

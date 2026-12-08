@@ -425,7 +425,7 @@ def _verify(path, root, tip, shas):
         if head != sha or spike.git(tree, "symbolic-ref", "-q", "HEAD").returncode == 0:
             message = "%s is not detached at %s (HEAD %s)" % (tree, sha, head or "unreadable")
             raise LeaseRefusedError(message)
-    status = spike.must(path, "status", "--porcelain")
+    status = spike.must(path, "--no-optional-locks", "status", "--porcelain")
     if status:
         message = "the tree is not clean after the seed: %s" % " | ".join(status.splitlines()[:3])
         raise LeaseRefusedError(message)

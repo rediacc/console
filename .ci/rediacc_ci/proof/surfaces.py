@@ -481,7 +481,7 @@ def make_git(cwd: pathlib.Path) -> Callable[[Sequence[str]], str | None]:
     def run(args: Sequence[str]) -> str | None:
         try:
             proc = subprocess.run(
-                ["git", "-C", str(cwd), "-c", "core.quotePath=false", *args],
+                ["git", "--no-optional-locks", "-C", str(cwd), "-c", "core.quotePath=false", *args],
                 capture_output=True,
                 text=True,
                 check=False,

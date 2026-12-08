@@ -84,7 +84,7 @@ def open_items(project, slug):
 def facts(project, event, slug):
 
     def git(*a):
-        return run(["git", *a], project).strip()
+        return run(["git", "--no-optional-locks", *a], project).strip()
 
     branch = git("rev-parse", "--abbrev-ref", "HEAD") or "(detached or unknown)"
     head = git("log", "-1", "--format=%h %s")

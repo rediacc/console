@@ -107,7 +107,10 @@ def dirty_paths(root, git=None):
         pass
     found = {}
     for repo in repos:
-        rc, out = git(pathlib.Path(root) / repo, ["status", "--porcelain", "--untracked-files=no"])
+        rc, out = git(
+            pathlib.Path(root) / repo,
+            ["--no-optional-locks", "status", "--porcelain", "--untracked-files=no"],
+        )
         found[repo] = (
             {line[3:].split(" -> ")[-1].strip('"') for line in out.splitlines()}
             if rc == 0

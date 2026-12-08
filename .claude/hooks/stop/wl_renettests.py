@@ -141,10 +141,15 @@ def uncovered(receipt, required):
 # --------------------------------------------------------------------------- git
 
 
+def lock_free(env):
+    """`--no-optional-locks` for a plain read, so a status or diff never takes index.lock beside a writer's add or commit in the tree; none when `env` points git at a scratch index, whose `add -A` is a write."""
+    return [] if env else ["--no-optional-locks"]
+
+
 def _git(cwd, *argv, env=None):
     try:
         proc = subprocess.run(
-            ["git", "-C", str(cwd), "-c", "core.quotePath=false", *argv],
+            ["git", *lock_free(env), "-C", str(cwd), "-c", "core.quotePath=false", *argv],
             capture_output=True,
             text=True,
             check=False,

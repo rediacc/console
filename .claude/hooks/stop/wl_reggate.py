@@ -516,7 +516,9 @@ def _clean_rel(rel):
 
 def _dirty_paths(root):
     """Every path `git status --porcelain` names, or an empty set when git cannot answer. A broken git proves NOTHING here, the opposite of _is_dirty's err-toward-True: that one decides whether to run a gate, this one whether a debt is paid."""
-    status = C._git(root, "status", "--porcelain", "--untracked-files=all") or ""
+    status = (
+        C._git(root, "--no-optional-locks", "status", "--porcelain", "--untracked-files=all") or ""
+    )
     return {_porcelain_path(ln) for ln in status.splitlines() if ln.strip()}
 
 
@@ -918,7 +920,7 @@ def fixset_files(root, ids, live_paths=None):
             files.update(_expand_gitlinks(root, _gitlink_moves_commit(root, i)))
     if files:
         return sorted(files), "diff-tree"
-    status = C._git(root, "status", "--porcelain") or ""
+    status = C._git(root, "--no-optional-locks", "status", "--porcelain") or ""
     dirty = {_porcelain_path(ln) for ln in status.splitlines() if ln.strip()}
     dirty = {rel for rel in dirty if not _hook_refresh_only(root, rel)}
     files.update(dirty)
@@ -1452,7 +1454,7 @@ def _is_dirty(rel, root):
     """
     try:
         pr = subprocess.run(
-            ["git", "status", "--porcelain", "--", rel],
+            ["git", "--no-optional-locks", "status", "--porcelain", "--", rel],
             cwd=str(root),
             capture_output=True,
             text=True,

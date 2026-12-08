@@ -106,7 +106,12 @@ def default_generate(root):
 
 def _dirty(root, paths):
     done = _git(
-        root, "status", "--porcelain", "--untracked-files=all", *(("--", *paths) if paths else ())
+        root,
+        "--no-optional-locks",
+        "status",
+        "--porcelain",
+        "--untracked-files=all",
+        *(("--", *paths) if paths else ()),
     )
     if done.returncode:
         raise RuntimeError("git status failed: %s" % (done.stderr or done.stdout).strip()[-TAIL:])
@@ -123,7 +128,7 @@ def _repo_state(root, rel):
 
     def nested(*args):
         done = git_bounded.run(
-            ["git", *args],
+            ["git", "--no-optional-locks", *args],
             timeout=git_bounded.bound_for(args),
             cwd=str(base),
             capture_output=True,
