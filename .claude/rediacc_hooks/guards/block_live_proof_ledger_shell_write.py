@@ -245,6 +245,8 @@ class _Scopes:
         self.nonlocals: dict = {0: set()}
         self.scope_of: dict = {}
         self.bindings: list = []  # (scope, identifier, value expression or None)
+        self.adds: list = []  # (container name, value added to it)
+        self.loops: list = []  # (target, scope, iterable)
         self._next = 1
         self._subject = None  # the subject of the innermost `match` being walked
         self._visit(tree, 0)
@@ -374,6 +376,7 @@ class _Scopes:
         elif isinstance(node, (ast.For, ast.AsyncFor)):
             self._visit(node.iter, scope)
             self._target(node.target, scope, node.iter)
+            self.loops.append((node.target, scope, node.iter))
             for stmt in [*node.body, *node.orelse]:
                 self._visit(stmt, scope)
         elif isinstance(node, ast.withitem):
@@ -411,6 +414,12 @@ class _Scopes:
             if isinstance(node, ast.Name):
                 self.scope_of[id(node)] = scope
             self._visit_children(node, scope)
+            # What is added to a container (`L.append(p)`) reaches a loop over it (`for rel in L: write(rel)`, sweep a43284ad), never the container itself: `bad.append(...)` is no write.
+            func = getattr(node, "func", None)
+            if getattr(func, "attr", "") in shellscan._PY_CONTAINER_ADDS and isinstance(
+                func.value, ast.Name
+            ):
+                self.adds.extend((func.value, a) for a in node.args)
 
     def _enclosing(self, scope):
         """The scopes a free name in `scope` is looked up in next: outward, class bodies skipped."""
@@ -451,6 +460,15 @@ class _Scopes:
                 out.setdefault(k, []).append(value)
             else:
                 out.setdefault(k, [])
+        adds: dict = {}
+        for n, value in self.adds:
+            adds.setdefault(self.key(n), []).append(value)
+        for target, scope, it in self.loops:
+            for n in _names_in(target) if isinstance(it, ast.Name) else ():
+                if isinstance(n.ctx, ast.Store):
+                    out.setdefault((self.resolve(scope, n.id), n.id), []).extend(
+                        adds.get(self.key(it), ())
+                    )
         return out
 
 

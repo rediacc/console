@@ -43,7 +43,9 @@
       "2026-12-08: block_writer_brief raised 534 -> 562 by hand. The guard grew through dda3a3bb5d (the writer-brief guard re-reads a writing lease before refusing); the land queue deferred every lease touching the guards on this red.",
       "2026-12-08: block_worktree_add raised 2112 -> 2435 by hand. The guard grew through the review fixes queued in leases d778be9d-1143 and d778be9d-1145 (a6d0a620.1: escapes read as the character they spell, decoded JS phrases); the tip guard is 2060 lines, inside the slack of the new ceiling; the land queue deferred every lease touching the guards on this red.",
       "Raised by hand on 2026-12-08 to the measured size, both guards having grown past their pin through landed fixes: block_gate_contract_shell_write 452 to 507 (import-reading and unreadable-module refusals, review e8851dda.2 and .5) and the long-wait guard 275 to 370 (landed growth that left the tip red).",
-      "2026-12-08: block_gate_contract_shell_write raised 548 -> 564 by hand. The guard reads what an importer names and refuses an unreadable module (aa43d875a8), landed on top of the tip size of 548; the lease refresh found it red at 564."
+      "2026-12-08: block_gate_contract_shell_write raised 548 -> 564 by hand. The guard reads what an importer names and refuses an unreadable module (aa43d875a8), landed on top of the tip size of 548; the lease refresh found it red at 564.",
+      "2026-12-08: block_review_file_shell_write raised 1729 -> 1743 by hand. The guard grew through 2b3fb942fc (a temp-directory variable no longer reads as a review path) and the check stayed red on the branch tip; the hole sweep a43284ad touches no line of it but needs the check green.",
+      "2026-12-08: block_unasked_release raised 1183 -> 1187 by hand. The sweep a43284ad reads a Python program's write calls through shellscan.python_writes_to, so a path joined on another line, an aliased import or a loop over a list reaches the release clone too."
     ],
     "processesPerCall": {
       "slack": 0.25,
@@ -128,7 +130,7 @@
         "block_raw_pr_body_edit": 680,
         "block_rebase_over_foreign_dirt": 368,
         "block_renet_untested_push": 440,
-        "block_review_file_shell_write": 1729,
+        "block_review_file_shell_write": 1743,
         "block_roundlog_truncate": 2093,
         "block_second_branch": 204,
         "block_second_open_pr": 541,
@@ -141,7 +143,7 @@
         "block_stale_pr_branch_date": 251,
         "block_suppressions": 231,
         "block_suppressions_shell_write": 319,
-        "block_unasked_release": 1183,
+        "block_unasked_release": 1187,
         "block_unlinked_commit_author": 446,
         "block_unproven_bulk_transform": 1072,
         "block_unpushed_submodule_pin": 214,

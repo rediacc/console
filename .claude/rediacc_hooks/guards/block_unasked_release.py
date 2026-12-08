@@ -1077,6 +1077,10 @@ def _interpreter_write(run, name, cmd, cwd, where, base):
     for line in code.splitlines():
         if RELEASE_LITERAL.search(line) and WRITE_CODE.search(line):
             return "%s code that writes into the release clone" % name
+    # A Python program is also read by its write calls (`shellscan.python_writes_to`), so a path joined on another line, an aliased import (`from shutil import copyfile as c`) or a loop over a list reaches the clone too (sweep a43284ad).
+    python = name.startswith("python") and text
+    if python and shellscan.python_writes_to(text, lambda s: _in_release(s, where, base)):
+        return "%s code that writes into the release clone" % name
     return ""
 
 

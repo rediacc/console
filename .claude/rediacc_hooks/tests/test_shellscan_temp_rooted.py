@@ -59,6 +59,19 @@ TEMP = [
         "an environment read",
         "d = tempfile.mkdtemp()\nos.environ.get('HOME')\nopen(os.path.join(d, 'agent/ledgers/x.jsonl'), 'a')",
     ),
+    # The controls of reviews c57154f8.1 and .2 and of the escape reading: the stdlib reached under an alias, a named list nothing changes, and a move inside the directory stay temp-rooted.
+    (
+        "the stdlib under import aliases",
+        "from tempfile import mkdtemp as mk\nfrom os.path import join as j\nd = mk()\nopen(j(d, 'agent/ledgers/x.jsonl'), 'a')",
+    ),
+    (
+        "a named list nothing changes",
+        "W = pathlib.Path(tempfile.mkdtemp())\nL = ['agent/ledgers/x.jsonl']\nfor rel in L:\n    (W / rel).write_text('x')",
+    ),
+    (
+        "a move inside the directory",
+        "W = pathlib.Path(tempfile.mkdtemp())\n(W / 'a').rename(W / 'b')\n(W / 'b' / 'agent/ledgers/x.jsonl').write_text('x')",
+    ),
 ]
 
 
@@ -147,6 +160,57 @@ PLACED = [
     (
         "a later part read from argv",
         "W = pathlib.Path(tempfile.mkdtemp())\n(W / sys.argv[1] / 'agent/ledgers/x.jsonl').write_text('x')",
+    ),
+    # Review c57154f8.1: a builder or maker the program defines or rebinds itself is not the stdlib one.
+    (
+        "a local join",
+        "def join(a, b):\n    return b\nd = tempfile.mkdtemp()\nopen(join(d, 'agent/ledgers/x.jsonl'), 'a')",
+    ),
+    (
+        "a local mkdtemp",
+        "def mkdtemp():\n    return '.'\nd = mkdtemp()\nopen(os.path.join(d, 'agent/ledgers/x.jsonl'), 'a')",
+    ),
+    (
+        "a lambda bound to Path",
+        "Path = lambda *a: a[-1]\nd = tempfile.mkdtemp()\nopen(Path(d, 'agent/ledgers/x.jsonl'), 'a')",
+    ),
+    (
+        "a module root rebound",
+        "class F:\n    def mkdtemp(self):\n        return '.'\ntempfile = F()\nd = tempfile.mkdtemp()\nopen(os.path.join(d, 'agent/ledgers/x.jsonl'), 'a')",
+    ),
+    # Review c57154f8.2: a list the program changes after its literal holds what was put in it.
+    (
+        "a list element stored by subscript",
+        "W = pathlib.Path(tempfile.mkdtemp())\nL = ['x']\nL[0] = os.path.join(os.getcwd(), 'agent/ledgers/x.jsonl')\nfor rel in L:\n    (W / rel).write_text('x')",
+    ),
+    (
+        "a list appended to",
+        "W = pathlib.Path(tempfile.mkdtemp())\nL = ['x']\nL.append(os.path.join(os.getcwd(), 'agent/ledgers/x.jsonl'))\nfor rel in L:\n    (W / rel).write_text('x')",
+    ),
+    (
+        "a list grown by augmented assignment",
+        "W = pathlib.Path(tempfile.mkdtemp())\nL = ['x']\nL += [os.path.join(os.getcwd(), 'agent/ledgers/x.jsonl')]\nfor rel in L:\n    (W / rel).write_text('x')",
+    ),
+    (
+        "a list bound twice",
+        "W = pathlib.Path(tempfile.mkdtemp())\nL = ['x']\nif W:\n    L = [os.path.join(os.getcwd(), 'agent/ledgers/x.jsonl')]\nfor rel in L:\n    (W / rel).write_text('x')",
+    ),
+    # The escape reading moved from the store guard (5ad23098d1): a link or mover handed on uncalled, an entry moved in, an archive extracted.
+    (
+        "a link function handed to partial",
+        "import functools\nW = pathlib.Path(tempfile.mkdtemp())\nfunctools.partial(os.symlink, os.getcwd(), W / 'l')()\n(W / 'l' / 'agent/ledgers/x.jsonl').write_text('x')",
+    ),
+    (
+        "a link function bound to a name",
+        "W = pathlib.Path(tempfile.mkdtemp())\nf = os.symlink\nf(os.getcwd(), W / 'l')\n(W / 'l' / 'agent/ledgers/x.jsonl').write_text('x')",
+    ),
+    (
+        "an entry moved in from outside",
+        "import shutil\nW = pathlib.Path(tempfile.mkdtemp())\nshutil.move(os.getcwd() + '/x', W / 'l')\n(W / 'l' / 'agent/ledgers/x.jsonl').write_text('x')",
+    ),
+    (
+        "an archive extracted",
+        "import tarfile\nW = pathlib.Path(tempfile.mkdtemp())\ntarfile.open('/tmp/a.tar').extractall(W)\n(W / 'l' / 'agent/ledgers/x.jsonl').write_text('x')",
     ),
     (
         "a temporary world beside a real store write",

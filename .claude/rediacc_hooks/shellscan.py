@@ -5638,6 +5638,24 @@ def python_imports(tree):
         elif isinstance(node, ast.ImportFrom) and node.module:
             for a in node.names:
                 names[a.asname or a.name] = "%s.%s" % (node.module, a.name)
+    # A name bound exactly once to a dotted import (`m = gzip`, `w = os.replace`, `w = Path.write_text`) names what that spells, so a write reached through it is read like the import itself (sweep a43284ad, hole b).
+    once: dict[str, list] = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
+            once.setdefault(node.id, []).append(node)
+    for node in ast.walk(tree):
+        if (
+            isinstance(node, ast.Assign)
+            and len(node.targets) == 1
+            and isinstance(node.targets[0], ast.Name)
+            and len(once.get(node.targets[0].id, ())) == 1
+            and node.targets[0].id not in names
+        ):
+            root = node.value
+            while isinstance(root, ast.Attribute):
+                root = root.value
+            if isinstance(root, ast.Name) and root.id in names:
+                names[node.targets[0].id] = python_qualified(node.value, names)
     return names
 
 
@@ -5691,6 +5709,22 @@ def _py_mode_can_write(mode):
     return True
 
 
+_PY_PATH_CLASSES = frozenset(("pathlib.Path", "pathlib.PurePath", "pathlib.PosixPath"))
+
+
+def _py_module_open(node):
+    """Is the `X.open(...)` call `node` spelled the module way, `open(path, mode)`: a first argument that is a literal no mode spells (one to five of `rwaxbt+U`), or a literal string second argument?"""
+    first = node.args[0] if node.args else None
+    if isinstance(first, ast.Constant) and not (
+        isinstance(first.value, str)
+        and 1 <= len(first.value) <= 5
+        and set(first.value) <= set("rwaxbt+U")
+    ):
+        return True
+    second = node.args[1] if len(node.args) > 1 else None
+    return isinstance(second, ast.Constant) and isinstance(second.value, str)
+
+
 def python_keyword(node, name):
     return next((k.value for k in node.keywords if k.arg == name), None)
 
@@ -5705,53 +5739,61 @@ def python_write_targets(tree, imports=None):
         if not isinstance(node, ast.Call):
             continue
         func = node.func
-        attr = (
-            func.attr
-            if isinstance(func, ast.Attribute)
-            else func.id
-            if isinstance(func, ast.Name)
-            else ""
-        )
+        # The name a call spells AFTER its import aliases (sweep a43284ad, hole b): `from os import symlink as s; s(a, b)` is `os.symlink`, `import os as o; o.replace(a, b)` is `os.replace`, and a bare name nothing imports keeps its own spelling.
+        qualified = python_qualified(func, imports)
+        head, _, attr = qualified.rpartition(".")
+        attr = attr or (func.attr if isinstance(func, ast.Attribute) else "")
         if attr == "open":
-            qualified = python_qualified(func, imports)
             on_module = isinstance(func, ast.Name) or (
                 isinstance(func, ast.Attribute)
                 and isinstance(func.value, ast.Name)
                 and func.value.id in imports
             )
+            mode = node.args[1] if len(node.args) > 1 else python_keyword(node, "mode")
+            path = node.args[0] if node.args else python_keyword(node, "file")
             if qualified == "os.open":
                 flags = node.args[1] if len(node.args) > 1 else python_keyword(node, "flags")
                 path = node.args[0] if node.args else python_keyword(node, "path")
                 if flags is not None and path is not None and _py_flags_can_write(flags):
                     yield path
-            elif on_module:
-                mode = node.args[1] if len(node.args) > 1 else python_keyword(node, "mode")
-                path = node.args[0] if node.args else python_keyword(node, "file")
+            elif on_module or _py_module_open(node):
                 if path is not None and _py_mode_can_write(mode):
                     yield path
             elif isinstance(func, ast.Attribute):
-                mode = node.args[0] if node.args else python_keyword(node, "mode")
-                if _py_mode_can_write(mode):
+                # `X.open(...)` on a receiver this reading cannot type (`tarfile.TarFile.open(p, 'w')`, a module reached through a call): a Path's `.open(mode)` writes the receiver, a module's `open(path, mode)` its first argument, and both readings count (review 2ee20b8c.1).
+                first = node.args[0] if node.args else python_keyword(node, "mode")
+                if _py_mode_can_write(first):
                     yield func.value
+                if path is not None and _py_mode_can_write(mode):
+                    yield path
             continue
         # `os.replace(a, b)` and `str.replace(old, new)` share a name: a module call counts only when `os` or `shutil` qualifies it, and the receiver form only with Path's single argument.
-        module = (
-            isinstance(func, ast.Attribute)
-            and isinstance(func.value, ast.Name)
-            and func.value.id in ("os", "shutil")
-        )
+        module = head.split(".")[0] in ("os", "shutil", "posix")
         receiver_write = attr in _PY_RECEIVER_WRITES or (
             attr in _PY_RECEIVER_MOVES and len(node.args) == 1
         )
         if isinstance(func, ast.Attribute) and not module and receiver_write:
             yield func.value
             yield from node.args[:1] if attr in _PY_RECEIVER_MOVES else ()
+        # A Path method reached through its class (`pathlib.Path.write_text(p, s)`, `w = Path.write_text; w(p, s)`) takes its receiver as the first argument.
+        if (
+            head in _PY_PATH_CLASSES
+            and attr in _PY_RECEIVER_WRITES | _PY_RECEIVER_MOVES
+            and node.args
+        ):
+            yield node.args[0]
+            yield from node.args[1:2] if attr in _PY_RECEIVER_MOVES else ()
         if module and attr in _PY_DEST_CALLS and len(node.args) > 1:
             if attr in ("replace", "rename", "move"):
                 yield node.args[0]
             yield node.args[1]
         if module and attr in _PY_REMOVE_CALLS and node.args:
             yield node.args[0]
+
+
+_PY_CONTAINER_ADDS = frozenset(
+    ("append", "extend", "insert", "add", "update", "setdefault", "__setitem__")
+)
 
 
 def python_bindings(tree):
@@ -5766,13 +5808,38 @@ def python_bindings(tree):
                         bound.setdefault(n.id, []).append(node.value)
         elif isinstance(node, ast.NamedExpr):
             bound.setdefault(node.target.id, []).append(node.value)
+        elif isinstance(node, (ast.For, ast.AsyncFor, ast.comprehension)):
+            # A loop variable carries what a named or displayed iterable holds (`for rel in L: (W / rel).write_text(...)`, review c57154f8.2); a call's result (`for p in out.split()`) is no literal the program wrote.
+            if isinstance(node.iter, (ast.Name, ast.List, ast.Tuple, ast.Set)):
+                for n in ast.walk(node.target):
+                    if isinstance(n, ast.Name):
+                        bound.setdefault(n.id, []).append(node.iter)
+        elif (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and isinstance(node.func.value, ast.Name)
+            and node.func.attr in _PY_CONTAINER_ADDS
+        ):
+            # A container carries what is added to it (`L.append(p)`, `L.extend(...)`, `D.update(...)`).
+            bound.setdefault(node.func.value.id, []).extend(node.args)
     return bound
 
 
 # A WRITE UNDER A FRESH TEMPORARY DIRECTORY LANDS ON NO FILE A GUARD PROTECTS. `with tempfile.TemporaryDirectory() as d: open(os.path.join(d, 'agent/ledgers/x.jsonl'), 'a')` writes inside a directory the program itself just created, yet the literal reading (`_program_writes`) dropped `d` and placed the literal under the cwd, so every guard reading the walk saw a repo store write. `python_temp_rooted` is the one answer to "is this target rooted there", shared with block_agent_store_shell_write's own AST reading, and it admits only what it can prove: every binding of every name it follows is read (a parameter, a loop variable over unread values, an import, an `except`/`match` capture or a `global` makes the name unproven), every later part is literal text that cannot leave the directory (no absolute part, no `..`, no attribute, subscript or call other than str/int/len), and the whole program is withdrawn when it links out of a temporary directory, rebinds `tempfile.tempdir`, writes the environment, imports a link function under any name, or reaches its own namespace (exec, eval, globals, getattr). A `dir=` argument, or TMPDIR, TEMP or TMP set on the command line, roots the directory wherever it names, so neither is temp-rooted.
-_PY_TEMP_MAKERS = frozenset(("mkdtemp", "TemporaryDirectory"))
+# The stdlib callables the reading trusts, by the name a call spells after its imports (review c57154f8.1): a local `def join(a, b): return b`, a lambda bound to `Path` or a module root rebound by anything but its import is none of them.
+_PY_TEMP_MAKERS = frozenset(("tempfile.mkdtemp", "tempfile.TemporaryDirectory"))
 _PY_TEMP_BUILDERS = frozenset(
-    ("Path", "PurePath", "PosixPath", "join", "joinpath", "str", "fspath", "abspath", "normpath")
+    (
+        "pathlib.Path",
+        "pathlib.PurePath",
+        "pathlib.PosixPath",
+        "os.path.join",
+        "posixpath.join",
+        "os.fspath",
+        "os.path.abspath",
+        "os.path.normpath",
+        "str",
+    )
 )
 _PY_TEMP_LINKS = frozenset(("symlink", "symlink_to", "hardlink_to", "link"))
 _PY_TEMP_TAINT_NAMES = frozenset(
@@ -5827,7 +5894,16 @@ def _python_every_binding(tree):
             return list(expr.elts)
         return None
 
+    # A name holds its literal elements only while nothing else touches it (review c57154f8.2): every occurrence other than its one plain assignment is a loop's iterable (`for x in L`, `for k, v in D.items()`). A subscript store, an augmented assignment, a method call (`L.append(...)`), a pass to a function or a second binding of any kind leaves it unread.
+    iterated = set()
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.For, ast.AsyncFor, ast.comprehension)):
+            it = node.iter
+            if isinstance(it, ast.Call) and isinstance(it.func, ast.Attribute):
+                it = it.func.value if it.func.attr == "items" and not it.args else it
+            iterated.add(id(it))
     bound_once: dict = {}
+    touched: dict = {}
     for node in ast.walk(tree):
         if (
             isinstance(node, ast.Assign)
@@ -5835,6 +5911,11 @@ def _python_every_binding(tree):
             and isinstance(node.targets[0], ast.Name)
         ):
             bound_once.setdefault(node.targets[0].id, []).append(node.value)
+            iterated.add(id(node.targets[0]))
+        elif isinstance(node, ast.Name) and id(node) not in iterated:
+            touched[node.id] = True
+    for name in touched:
+        bound_once.pop(name, None)
     for node in ast.walk(tree):
         if isinstance(node, ast.Assign):
             for target in node.targets:
@@ -5913,6 +5994,28 @@ def python_temp_rooted(tree, env=None):
     """A predicate over the path expressions of the Python `tree`: is the path rooted at a directory the program creates fresh with `tempfile.mkdtemp()` or `tempfile.TemporaryDirectory()` (no `dir=`, no `/` or `..` in an affix; `.name` and `with ... as` followed), joined by `/`, `os.path.join`, `Path(...)`, `.joinpath` or `+ '/...'` to literal text that stays inside it? An absolute literal is never temp-rooted. `env` is the run's command-line environment (`_Run.env`); a TMPDIR, TEMP or TMP there, and every program-wide withdrawal named in the comment above, make it answer False for every expression."""
     bound = _python_every_binding(tree)
     parents = {id(child): node for node in ast.walk(tree) for child in ast.iter_child_nodes(node)}
+    imports = python_imports(tree)
+    # The bindings each name owes to its imports: every `import` of it, or the one assignment `python_imports` reads as an alias of an import (`j = os.path.join`).
+    imported: dict = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.alias):
+            imported.setdefault((node.asname or node.name).split(".")[0], []).append(node)
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Assign) and len(node.targets) == 1:
+            target = node.targets[0]
+            if isinstance(target, ast.Name) and target.id in imports and target.id not in imported:
+                imported[target.id] = [node]
+
+    def stdlib(func):
+        """The dotted name `func` spells after its imports when its root is bound by nothing but them (or, for a builtin, by nothing at all); else ""."""
+        root = func
+        while isinstance(root, ast.Attribute):
+            root = root.value
+        if not isinstance(root, ast.Name):
+            return ""
+        if len(bound.get(root.id, ())) != len(imported.get(root.id, ())):
+            return ""
+        return python_qualified(func, imports)
 
     def tame(expr, depth, seen):
         for leaf in ast.walk(expr):
@@ -5977,7 +6080,7 @@ def python_temp_rooted(tree, env=None):
             return rooted(expr.value, depth, seen)
         if isinstance(expr, ast.Call):
             func = expr.func
-            called = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", "")
+            called = stdlib(func)
             if called in _PY_TEMP_MAKERS:
                 # mkdtemp(suffix, prefix, dir) and TemporaryDirectory(suffix, prefix, dir, ...): a third positional argument is `dir`.
                 affixes = [*expr.args, *(k.value for k in expr.keywords)]
@@ -5995,13 +6098,13 @@ def python_temp_rooted(tree, env=None):
                         for a in affixes
                     )
                 )
-            if called == "joinpath" and isinstance(func, ast.Attribute):
+            if isinstance(func, ast.Attribute) and func.attr == "joinpath":
                 return (
                     not expr.keywords
                     and rooted(func.value, depth, seen)
                     and rest_tame(expr.args, depth)
                 )
-            if called in _PY_TEMP_BUILDERS and called != "joinpath":
+            if called in _PY_TEMP_BUILDERS:
                 return (
                     bool(expr.args)
                     and not expr.keywords
@@ -6036,7 +6139,10 @@ def python_temp_rooted(tree, env=None):
                     return True
             if isinstance(node, ast.Call):
                 func = node.func
-                called = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", "")
+                # The name the call stands for after its aliases (`f = os.symlink; f(a, b)` is a link).
+                called = python_qualified(func, imports).rpartition(".")[2] or getattr(
+                    func, "attr", ""
+                )
                 if called in _PY_TEMP_LINKS:
                     own = called in ("symlink_to", "hardlink_to") and isinstance(
                         func, ast.Attribute
@@ -6050,11 +6156,69 @@ def python_temp_rooted(tree, env=None):
                         return True
                     if not all(rooted(e, 0, frozenset()) for e in ends):
                         return True
-        return False
+        return _python_temp_escapes(tree, imports, parents, lambda e: rooted(e, 0, frozenset()))
 
     if withdrawn():
         return lambda _expr: False
     return lambda expr: rooted(expr, 0, frozenset())
+
+
+# AN ENTRY MADE ELSEWHERE BROUGHT UNDER THE DIRECTORY TAKES A WRITE OUT OF IT (moved here from block_agent_store_shell_write by sweep a43284ad, from 5ad23098d1 and review 692504d9.2, so every guard reading the walk withdraws alike): a link or mover named as data or handed on uncalled (`methodcaller('symlink_to', ...)`, `partial(os.symlink, ...)`, `f = os.symlink`), an entry moved in from outside, an archive extracted, and a copy that keeps links. A move inside the directory, `str.replace`, `errors='replace'` and a plain copy keep the reading.
+_PY_TEMP_MOVERS = frozenset(("rename", "renames", "replace", "move"))
+_PY_TEMP_EXTRACTORS = frozenset(("extract", "extractall", "unpack_archive", "makelink"))
+_PY_TEMP_COPIERS = frozenset(("copy", "copy2", "copyfile", "copymode", "copystat", "copytree"))
+_PY_TEMP_ERROR_CALLS = frozenset(("decode", "encode", "open", "register_error", "lookup_error"))
+
+
+def _python_temp_escapes(tree, imports, parents, temp):
+    """Does the Python `tree` bring an entry made elsewhere under a directory, or reach a link call no reading checks (the comment above)? `temp` is the temporary-root predicate the answer withdraws."""
+    reached = _PY_TEMP_LINKS | _PY_TEMP_MOVERS | _PY_TEMP_EXTRACTORS | {"copytree"}
+    called = {id(n.func) for n in ast.walk(tree) if isinstance(n, ast.Call)}
+
+    def error_word(node):
+        parent = parents.get(id(node))
+        if isinstance(parent, ast.keyword):
+            return parent.arg == "errors"
+        func = getattr(parent, "func", None)
+        name = getattr(func, "attr", getattr(func, "id", ""))
+        return isinstance(parent, ast.Call) and name in _PY_TEMP_ERROR_CALLS
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Constant) and node.value in reached and not error_word(node):
+            return True
+        if (
+            isinstance(node, (ast.Name, ast.Attribute))
+            and id(node) not in called
+            and getattr(node, "attr", getattr(node, "id", None)) in reached
+            and isinstance(node.ctx, ast.Load)
+        ):
+            return True
+        if not isinstance(node, ast.Call):
+            continue
+        func = node.func
+        head, _, name = python_qualified(func, imports).rpartition(".")
+        name = name or getattr(func, "attr", "")
+        receiver = func.value if isinstance(func, ast.Attribute) else None
+        if name in _PY_TEMP_EXTRACTORS:
+            return True
+        if name in _PY_TEMP_MOVERS:
+            if receiver is None or head.split(".")[0] in ("os", "shutil"):
+                source = node.args[0] if node.args else None
+                source = source or next((k.value for k in node.keywords if k.arg == "src"), None)
+            elif len(node.args) + len(node.keywords) == 1:
+                source = receiver
+            else:
+                continue
+            if source is None or not temp(source):
+                return True
+        if name in _PY_TEMP_COPIERS:
+            if name == "copytree" and len(node.args) > 2:
+                return True
+            for flag in (k for k in node.keywords if k.arg in ("symlinks", "follow_symlinks")):
+                keeps = flag.arg == "symlinks"
+                if not (isinstance(flag.value, ast.Constant) and flag.value.value is (not keeps)):
+                    return True
+    return False
 
 
 def python_holds(expr, holds, names):
