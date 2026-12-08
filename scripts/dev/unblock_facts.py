@@ -3,10 +3,10 @@
 
     python3 scripts/dev/unblock_facts.py [--me <session prefix>]
 
-Each table comes from a source that already exists; nothing is written unless `--record SEEN FIX` or `--mark-fixed SEEN SHA` asks for one ledger row:
+Each table comes from a source that already exists; nothing is written unless `--record SEEN FIX`, `--mark-fixed SEEN SHA` or `--mark-run` asks for one ledger row:
 
 1. Blind spots not yet covered: the entries of `agent/ledgers/unblock-blindspots.jsonl` with no `fixed_by`, which the command turns into gatherer extensions first.
-2. Live targets: the startable boxes per target from the newest writers-now survey's `## Staffing` table (its path is the last row of `agent/ledgers/writers-now-rounds.jsonl`), with the staffing or hold state the hook derives from the worklist (`wl_writersnow.live_targets`).
+2. Live targets: the startable boxes per target from the newest writers-now survey's `## Staffing` table (its path is the last row of `agent/ledgers/writers-now-rounds.jsonl`), with the staffing or hold state the hook derives from the worklist (`wl_writersnow.live_targets`); production is not held by default, since ruling ASKED:2026-12-08T05:52Z allows every live target. A line before it names this session's last run from `agent/ledgers/unblock-runs.jsonl`.
 3. Holds this session placed: every open `runner-hold:` or `held:` item and every do-not-land lease hold, with its age and whether its release condition is moving. A hold older than STARVING_MIN minutes whose condition is not moving is STARVING; one whose condition already holds is RELEASABLE; a prose hold past its window is EXPIRED (it holds nothing but stays open).
 4. Held code clusters by chain root: the survey's "Blocked behind" clusters, each followed through its `BOX:` blockers (then the per-plan `waits on` evidence) to the first box that no other box holds, grouped by that root and its class.
 5. Staffed but stuck: `[>]` items whose worker is `land:<lease>` while that lease is deferred in the land queue, with the clusters they name.
@@ -37,6 +37,10 @@ PROSE_HOLD_MIN = 120
 UNTIL_HOLD_MIN = 24 * 60
 BLINDSPOTS = ROOT / "agent" / "ledgers" / "unblock-blindspots.jsonl"
 ROUNDS = ROOT / "agent" / "ledgers" / "writers-now-rounds.jsonl"
+# One row per /unblock run (`--mark-run`); the Stop hook's `starving-hold` check stands down for 20 minutes after this session's newest row.
+RUNS = ROOT / "agent" / "ledgers" / "unblock-runs.jsonl"
+# Operator ruling ASKED:2026-12-08T05:52Z: every live target is allowed, production included (no real customers yet).
+LIVE_RULING = "ASKED:2026-12-08T05:52Z"
 ROOT_ROWS = 25
 
 LEASE_ROW = re.compile(
@@ -655,6 +659,50 @@ def mark_fixed(seen: str, sha: str, path: pathlib.Path | None = None) -> str:
     return ""
 
 
+def last_run(me: str, path: pathlib.Path | None = None) -> dict | None:
+    """This session's newest row of the /unblock run ledger (a row's `me` and `me` match on their common 8-character prefix), or None when it has none."""
+    path = path or RUNS
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return None
+    found = None
+    for raw in lines:
+        try:
+            e = json.loads(raw)
+        except ValueError:
+            continue
+        if isinstance(e, dict) and str(e.get("me") or "")[:8] == me[:8] and e.get("at"):
+            found = e
+    return found
+
+
+def mark_run(me: str, path: pathlib.Path | None = None) -> dict:
+    """Append this run's marker `{"at": <UTC second>, "me": <me>}` to the run ledger and return it."""
+    path = path or RUNS
+    row = {"at": datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"), "me": me}
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(row, sort_keys=True) + "\n")
+    return row
+
+
+def apply_live_ruling(rows: list[dict]) -> list[dict]:
+    """The live-target rows with production's held-by-default lifted: under ruling LIVE_RULING every target is allowed, so a prod row held only by the hook's default (no hold item) reads `unstaffed`. A real hold item and a staffed target are left as they are."""
+    out = []
+    for row in rows:
+        r = dict(row)
+        if (
+            r["target"] == "prod"
+            and r["state"] == "held"
+            and str(r["note"]).startswith("held by default")
+        ):
+            r["state"] = "unstaffed"
+            r["note"] = "allowed by ruling %s; no runner:prod item staffs it yet" % LIVE_RULING
+        out.append(r)
+    return out
+
+
 def latest_survey() -> tuple[str, str]:
     """(path, text) of the newest writers-now survey, named by the last row of the rounds ledger; ("", error) when it does not read."""
     try:
@@ -899,7 +947,9 @@ def print_live_targets(me: str, survey_path: str, text: str, items, now) -> None
         return
     try:
         _c, _s, w = _hooks()
-        rows = w.live_targets(text, set(), items, me, now, resolve=w.hold_resolver(ROOT, items, me))
+        rows = apply_live_ruling(
+            w.live_targets(text, set(), items, me, now, resolve=w.hold_resolver(ROOT, items, me))
+        )
     except HOOK_ERRORS as exc:  # the staffing reader is the hook's; say why it did not read
         print("the staffing state could not be derived (%s: %s)" % (type(exc).__name__, exc))
         print()
@@ -1053,6 +1103,11 @@ def main(argv: list[str] | None = None) -> int:
         "--me", default="", help="session prefix whose holds and in-flight items to read"
     )
     ap.add_argument(
+        "--mark-run",
+        action="store_true",
+        help="append this run's marker to agent/ledgers/unblock-runs.jsonl (needs --me) and exit",
+    )
+    ap.add_argument(
         "--record",
         nargs=2,
         metavar=("SEEN", "FIX"),
@@ -1065,6 +1120,13 @@ def main(argv: list[str] | None = None) -> int:
         help="close the open blind spot whose seen text matches with fixed_by SHA and exit",
     )
     a = ap.parse_args(argv)
+    if a.mark_run:
+        if not a.me:
+            print("--mark-run needs --me <session id or prefix>", file=sys.stderr)
+            return 2
+        row = mark_run(a.me)
+        print("marked /unblock run at %s for %s" % (row["at"], row["me"]))
+        return 0
     if a.record:
         seen, fix = (" ".join(x.split()) for x in a.record)
         if not seen or not fix:
@@ -1086,6 +1148,13 @@ def main(argv: list[str] | None = None) -> int:
 
     print_blindspots()
     print_away()
+    if me:
+        run_row = last_run(me)
+        print(
+            "Last /unblock run of %s: %s (the starving-hold check stands down for 20 minutes after it; mark this run with --mark-run)."
+            % (me, run_row["at"] if run_row else "none recorded")
+        )
+        print()
     lrows, lerr = leases()
     q, qerr = queue()
     state = q.get("state", {}) if q else {}

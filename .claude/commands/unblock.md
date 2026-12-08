@@ -10,7 +10,7 @@ allowed-tools: Bash(python3 scripts/dev/unblock_facts.py:*), Bash(.claude/hooks/
 
 ## Why this command exists
 
-On the night of 2026-12-07 about 313 startable live boxes on bench, hostinger and the VM fleet sat frozen behind three holds this session placed ("wait for the consultant's M0-M4 timing runs") that nothing worked on, production's 40 sat held by default, 191 of 196 code clusters were held behind box chains rooted in those live boxes, and the few startable clusters counted as staffed because an item pointed at a worktree stuck in the land queue. Every check was satisfied while plan progress barely moved (2342 to 2345 of 3298 boxes). The operator's ruling of 2026-12-08T05:52Z allows every live target (bench, hostinger, the VM fleet, production); there are no real customers yet. The command analyzes, unblocks, and repairs its own blind spots each time it runs.
+On the night of 2026-12-07 about 313 startable live boxes on bench, hostinger and the VM fleet sat frozen behind three holds this session placed ("wait for the consultant's M0-M4 timing runs") that nothing worked on, production's 40 sat held by default with no hold item behind them, 191 of 196 code clusters were held behind box chains rooted in those live boxes, and the few startable clusters counted as staffed because an item pointed at a worktree stuck in the land queue. Every check was satisfied while plan progress barely moved (2342 to 2345 of 3298 boxes). The operator's ruling of 2026-12-08T05:52Z allows every live target (bench, hostinger, the VM fleet, production); there are no real customers yet. The command analyzes, unblocks, and repairs its own blind spots each time it runs.
 
 ## What to do
 
@@ -39,7 +39,7 @@ Do these in this turn, in one message where they are independent:
 - **STARVING holds of this session**: release each one. Tick the hold item with the evidence `released: <its condition> was not moving (<why column>); /unblock <UTC minute>`, then staff what it held (next bullets). A hold whose reason still stands gets a fresh `until:` clause that names something moving (a queued lease, an item with a live worker) instead of the stale one.
 - **RELEASABLE holds**: tick each with the evidence `until <condition>, hold released`.
 - **EXPIRED holds**: tick each with `expired: prose hold past its window, holds nothing`. They clutter the store and the next reader.
-- **Held or unstaffed live targets**: every target is allowed (ruling 2026-12-08T05:52Z), so start the runners for each one with startable boxes: bench, hostinger and the VM fleet through one `./run.sh worktree proof cycle --me <me> --targets <list>` run from the proof tree, production through a `runner:prod` item with its own runner, following `.claude/commands/writers-now.md` (proof cycle and production sections). Record a `runner:<target>` item per target and lease it to the real worker id.
+- **Held or unstaffed live targets**: every target is allowed, production included (ruling ASKED:2026-12-08T05:52Z), so production is never treated as held by default: an unstaffed production row is staffed like any other. Start the runners for each one with startable boxes: bench, hostinger and the VM fleet through one `./run.sh worktree proof cycle --me <me> --targets <list>` run from the proof tree, production through a `runner:prod` item with its own runner, following `.claude/commands/writers-now.md` (proof cycle and production sections). Record a `runner:<target>` item per target and lease it to the real worker id.
 - **Staffed but stuck**: for each deferred lease, read its blocker. A check area whose repair is already queued takes `./run.sh worktree land --queue <lease> --me <me> --repair <area>`; a lease waiting on another lease waits; a hand conflict takes `./run.sh worktree refresh <lease> --resolve` in a lease writer; a do-not-land hold is re-read against its reason and, when that reason no longer holds, the hold item is ticked and the lease re-queued.
 - **Chain roots the session can clear**: a root of class "startable code box" gets a writer now (`worklist.py --writers-now-start` or a lease writer with the cluster's Owns); a "lead box" root is the lead's own step and is done in this turn when it takes minutes; a "landing" root is landed with `./run.sh worktree land <id> --all --me <me>` once its spot-check passes; a "live target" root rides the runner started above.
 
@@ -53,6 +53,16 @@ python3 scripts/dev/unblock_facts.py --record '<what was not shown, with the exa
 
 The next call repairs it in step 1. Nothing noticed is a valid outcome; say so in one line.
 
-### 6. Report in one screen
+### 6. Mark the run
+
+After step 4 has acted, append this run's marker so the Stop hook's `starving-hold` check stands down for 20 minutes while the released holds and started runners take effect:
+
+```
+python3 scripts/dev/unblock_facts.py --mark-run --me "${CLAUDE_CODE_SESSION_ID:0:8}"
+```
+
+It appends `{"at": "<UTC second>", "me": "<prefix>"}` to `agent/ledgers/unblock-runs.jsonl`, and the gatherer's "Last /unblock run" line reads it back on the next call. Mark the run only when step 4 ran; a run that stopped before acting leaves the check armed.
+
+### 7. Report in one screen
 
 The top blockers with the boxes each frees, what this run released, started and re-queued (item ids and worker ids), the questions asked or parked with their DEFAULT, the blind spots recorded, and the writer started for last run's blind spots. Keep the gatherer's tables as printed when quoting them; do not recompute numbers.

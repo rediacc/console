@@ -372,3 +372,47 @@ def test_record_and_mark_fixed_fold_by_seen(tmp_path: pathlib.Path, monkeypatch)
     before = p.read_text(encoding="utf-8")
     assert BT.main(["--mark-fixed", "nothing like it", "abc1234"]) == 1
     assert p.read_text(encoding="utf-8") == before
+
+
+def test_mark_run_appends_a_row_and_last_run_reads_this_sessions_newest(
+    tmp_path: pathlib.Path, monkeypatch
+) -> None:
+    p = tmp_path / "unblock-runs.jsonl"
+    monkeypatch.setattr(BT, "RUNS", p)
+    assert BT.last_run("d778be9d", p) is None
+    assert BT.main(["--mark-run", "--me", "d778be9d"]) == 0
+    p.write_text(
+        p.read_text(encoding="utf-8") + '{"at": "2026-12-08T09:00:00Z", "me": "aaaabbbb"}\nbad\n',
+        encoding="utf-8",
+    )
+    row = BT.last_run("d778be9d", p)
+    assert row is not None
+    assert row["me"] == "d778be9d"
+    assert len(row["at"]) == len("2026-12-08T09:00:00Z")
+    assert row["at"].endswith("Z")
+    # control: another session's row is never this session's run; a full session id matches by prefix.
+    assert BT.last_run("aaaabbbb-1111-2222", p)["at"] == "2026-12-08T09:00:00Z"
+    # control: --mark-run without --me is refused and writes nothing.
+    before = p.read_text(encoding="utf-8")
+    assert BT.main(["--mark-run"]) == 2
+    assert p.read_text(encoding="utf-8") == before
+
+
+def test_prod_is_not_held_by_default_under_the_live_target_ruling() -> None:
+    rows = [
+        {"target": "bench", "startable": 3, "needs": {}, "state": "staffed", "note": "#a"},
+        {
+            "target": "prod",
+            "startable": 40,
+            "needs": {},
+            "state": "held",
+            "note": "held by default: no production authorization the hooks can read",
+        },
+        {"target": "vm", "startable": 2, "needs": {}, "state": "held", "note": "#b: a real hold"},
+    ]
+    out = {r["target"]: r for r in BT.apply_live_ruling(rows)}
+    assert out["prod"]["state"] == "unstaffed"
+    assert "ASKED:2026-12-08T05:52Z" in out["prod"]["note"]
+    # control: a real hold item on a target, and a staffed target, are left as they are.
+    assert out["vm"]["state"] == "held"
+    assert out["bench"]["state"] == "staffed"
