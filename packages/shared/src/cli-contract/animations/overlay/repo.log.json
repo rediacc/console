@@ -1,7 +1,7 @@
 {
   "command": "repo log",
   "family": "history",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -37,7 +37,11 @@
       "path": "repositories.<ref>.headCommit (or the GUID of an immutable commit)",
       "required": true
     },
-    "entries": { "from": "output", "path": "entries", "required": true }
+    "entries": {
+      "from": "output",
+      "path": "entries",
+      "required": true
+    }
   },
   "endStates": {
     "succeeded": {
@@ -63,7 +67,8 @@
       "packages/cli/src/commands/repo-branching.ts:203",
       "packages/cli/src/commands/repo-branching.ts:233",
       "packages/cli/src/services/jobs/plans-repo.ts:351",
-      "packages/cli/src/services/jobs/run-job.ts:275"
+      "packages/cli/src/services/jobs/run-job.ts:275",
+      "packages/cli/src/services/jobs/run-job.ts:196"
     ]
   }
 }
