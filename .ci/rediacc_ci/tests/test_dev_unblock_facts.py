@@ -483,3 +483,58 @@ def test_proof_log_dirs_name_the_main_checkout_and_its_proof_tree(monkeypatch) -
     # control: git answering nothing keeps this tree's root.
     monkeypatch.setattr(BT, "run", lambda *_cmd: (128, ""))
     assert BT.main_checkout() == BT.ROOT
+
+
+def test_holds_json_carries_every_hold_id_flag_and_condition_expired_included() -> None:
+    items = [
+        _item("h1000001", "runner-hold:bench until:item:zzzz0001 -- wait", first=200),
+        _item("h2000002", "runner-hold:hostinger until:item:zzzz0002 -- wait", first=2000),
+    ]
+    rows = BT.hold_rows(items, "d778be9d", NOW, {}, _never)
+    got = {r["id"]: r for r in __import__("json").loads(BT.holds_json(rows))}
+    assert set(got) == {"h1000001", "h2000002"}
+    assert got["h2000002"]["flag"] == "EXPIRED"
+    assert got["h1000001"]["flag"] == "STARVING"
+    assert got["h1000001"]["condition"] == "until item:zzzz0001"
+
+
+def test_holds_json_flag_prints_the_json_and_needs_me(monkeypatch, capsys) -> None:
+    assert BT.main(["--holds-json"]) == 2
+    assert "--holds-json needs --me" in capsys.readouterr().err
+    items = [_item("h1000001", "runner-hold:bench until:item:zzzz0001 -- wait")]
+    monkeypatch.setattr(BT, "load_items", lambda: (items, ""))
+    monkeypatch.setattr(BT, "queue", lambda: ({}, ""))
+    real = BT._hooks()
+    monkeypatch.setattr(real[2], "hold_resolver", lambda *_a: _never)
+    assert BT.main(["--holds-json", "--me", "d778be9d"]) == 0
+    assert '"id": "h1000001"' in capsys.readouterr().out
+
+
+def test_stale_step_notice_flags_step_lines_older_than_the_newest_cycle() -> None:
+    cycles = [{"start": 2_000_000.0}, {"start": 1_000_000.0}]
+    notice = BT.stale_step_notice(1_500_000.0, cycles)
+    assert notice.startswith("STALE: these step lines were saved at ")
+    assert "were not saved" in notice
+    # control: step lines newer than the newest cycle's start, or no cycle, raise nothing.
+    assert BT.stale_step_notice(2_500_000.0, cycles) == ""
+    assert BT.stale_step_notice(1.0, []) == ""
+
+
+def test_staff_rows_quote_the_bare_plan_box_line_the_verb_prints() -> None:
+    printed = {"bbbbbbb1": "Plan-Box: PLAN-a.md#bbbbbbb1 clauses=all"}
+    rows = {r["cluster"]: r for r in BT.staff_rows(SURVEY, lambda _p: printed)}
+    assert rows["CL-H-B1-bbbbbbb1"]["lines"] == ["Plan-Box: PLAN-a.md#bbbbbbb1 clauses=all"]
+    # a sig the verb did not print is built in the same form, bare plan name.
+    assert rows["CL-H-D1-ddddddd1"]["lines"] == [
+        "Plan-Box: PLAN-a.md#ddddddd1 clauses=all",
+        "Plan-Box: PLAN-a.md#99999991 clauses=all",
+    ]
+    assert all("agent/plans/" not in ln for r in rows.values() for ln in r["lines"])
+    # control: a path-prefixed plan name is reduced to the file name.
+    assert (
+        BT.plan_box_line("agent/plans/PLAN-x.md", "abcdef01")
+        == "Plan-Box: PLAN-x.md#abcdef01 clauses=all"
+    )
+    assert BT.parse_plan_box_lines(
+        "466bfbde  all  H0 [lead] x\nPlan-Box: PLAN-q.md#466bfbde clauses=all\n"
+    ) == {"466bfbde": "Plan-Box: PLAN-q.md#466bfbde clauses=all"}

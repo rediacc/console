@@ -1084,6 +1084,23 @@ def print_live_targets(me: str, survey_path: str, text: str, items, now) -> None
     print()
 
 
+def holds_json(rows: list[dict]) -> str:
+    """Every hold row (EXPIRED included) as a JSON list of `{id, flag, condition, target, age_min}`, so a step that acts on many holds reads the item ids without patching `hold_rows`."""
+    return json.dumps(
+        [
+            {
+                "id": r["id"],
+                "flag": r["flag"] or "-",
+                "condition": r["condition"],
+                "target": r["target"],
+                "age_min": None if r["age"] is None else round(r["age"], 1),
+            }
+            for r in rows
+        ],
+        indent=1,
+    )
+
+
 def print_holds(me: str, items, now, state: dict, lrows: list[dict]) -> None:
     print("## Holds this session placed")
     try:
@@ -1140,11 +1157,22 @@ def _utc(epoch: float) -> str:
     return datetime.datetime.fromtimestamp(epoch, datetime.UTC).strftime("%Y-%m-%dT%H:%MZ")
 
 
+def stale_step_notice(log_mtime: float, cycles: list[dict]) -> str:
+    """The one-line warning when the saved step lines are older than the newest cycle in the box logs: `proof_cycle` prints its step lines to stdout only, so a cycle run by hand leaves no dated step file and the newest saved lines belong to an earlier cycle. "" when the log is not older than the newest cycle."""
+    if not cycles or cycles[0]["start"] <= log_mtime:
+        return ""
+    return (
+        "STALE: these step lines were saved at %s, before the newest cycle started at %s; that cycle's step lines were not saved (proof_cycle prints them to its stdout only and writes no dated step file), so read its wall from the cycle table below."
+        % (_utc(log_mtime), _utc(cycles[0]["start"]))
+    )
+
+
 def print_proof_timings() -> None:
     print("## Proof cycle timings")
     main = main_checkout()
     dirs = proof_log_dirs(main)
     path, text = newest_step_log(main)
+    cycles = proof_cycles(dirs)
     if path:
         steps = parse_step_lines(text)
         print("Newest cycle's step lines (%s):" % path)
@@ -1162,6 +1190,13 @@ def print_proof_timings() -> None:
                 )
             )
         print()
+        try:
+            stale = stale_step_notice(pathlib.Path(path).stat().st_mtime, cycles)
+        except OSError:
+            stale = ""
+        if stale:
+            print(stale)
+            print()
         notice = step_time_notice(steps)
         if notice:
             print(notice + ".")
@@ -1171,7 +1206,6 @@ def print_proof_timings() -> None:
             "no land-queue proof-cycle log holds step lines (a cycle run by hand prints them to its terminal only)."
         )
         print()
-    cycles = proof_cycles(dirs)
     if not cycles:
         print("no box logs under %s" % ", ".join(str(d) for d in dirs))
         print()
@@ -1194,6 +1228,56 @@ def print_proof_timings() -> None:
         "%d cycles in the box logs (a cycle is box logs whose starts lie at most %d minutes apart; its wall runs from the first box start to the last box end and leaves out freeze, preflight and prepare)."
         % (len(cycles), PROOF_GAP_MIN)
     )
+    print()
+
+
+def plan_box_line(plan: str, sig: str, printed: dict[str, str] | None = None) -> str:
+    """The `Plan-Box:` trailer line for one box, in the form `worklist.py --plan-boxes <plan>` prints (`Plan-Box: PLAN-x.md#<sig8> clauses=all`): the plan's bare file name, never an `agent/plans/` path, which the spawn guard refuses. `printed` maps sig8 to the line the verb printed; a sig it does not hold gets the same form built here."""
+    if printed and sig in printed:
+        return printed[sig]
+    return "Plan-Box: %s#%s clauses=all" % (pathlib.PurePosixPath(plan).name, sig)
+
+
+def parse_plan_box_lines(out: str) -> dict[str, str]:
+    """{sig8: line} of the `Plan-Box: ...` lines `worklist.py --plan-boxes <plan>` prints."""
+    got = {}
+    for line in out.splitlines():
+        m = re.match(r"Plan-Box: \S+#([0-9a-f]{8})\b", line.strip())
+        if m:
+            got[m.group(1)] = line.strip()
+    return got
+
+
+def staff_rows(text: str, printed_for=None) -> list[dict]:
+    """One row per held cluster of the survey: {cluster, lines [Plan-Box line per box]}. `printed_for(plan)` returns that plan's `parse_plan_box_lines` map (None reads the verb)."""
+    reader = printed_for or plan_box_printed
+    return [
+        {
+            "cluster": c["id"],
+            "lines": [plan_box_line(p, sig, reader(p)) for p, sig, _lab in c["boxes"]],
+        }
+        for c in parse_held_clusters(text)
+    ]
+
+
+def plan_box_printed(plan: str) -> dict[str, str]:
+    """What `python3 .claude/hooks/stop/worklist.py --plan-boxes <plan>` prints for one plan; {} when it does not answer."""
+    name = pathlib.PurePosixPath(plan).name
+    rc, out = run([sys.executable, str(HOOKS / "worklist.py"), "--plan-boxes", name])
+    return parse_plan_box_lines(out) if rc == 0 else {}
+
+
+def print_staff_rows(text: str) -> None:
+    print("## Staff rows (quote these Plan-Box lines in the spawn brief)")
+    rows = staff_rows(text)
+    if not rows:
+        print("no held cluster in the survey")
+        print()
+        return
+    for r in rows:
+        print("- %s" % r["cluster"])
+        for line in r["lines"]:
+            print("  %s" % line)
     print()
 
 
@@ -1279,6 +1363,11 @@ def main(argv: list[str] | None = None) -> int:
         help="append this run's marker to agent/ledgers/unblock-runs.jsonl (needs --me) and exit",
     )
     ap.add_argument(
+        "--holds-json",
+        action="store_true",
+        help="print every hold of --me (EXPIRED included) as JSON with its item id, flag and condition, and exit",
+    )
+    ap.add_argument(
         "--record",
         nargs=2,
         metavar=("SEEN", "FIX"),
@@ -1316,6 +1405,26 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     me = a.me[:8]
     now = datetime.datetime.now(datetime.UTC)
+    if a.holds_json:
+        if not me:
+            print("--holds-json needs --me <session id or prefix>", file=sys.stderr)
+            return 2
+        items, ierr = load_items()
+        if ierr:
+            print(ierr, file=sys.stderr)
+            return 1
+        q, _qerr = queue()
+        try:
+            _c, _s, w = _hooks()
+            resolve = w.hold_resolver(ROOT, items, me)
+        except HOOK_ERRORS as exc:
+            print(
+                "the hold clause reader could not load (%s: %s)" % (type(exc).__name__, exc),
+                file=sys.stderr,
+            )
+            return 1
+        print(holds_json(hold_rows(items, me, now, q.get("state", {}) if q else {}, resolve)))
+        return 0
 
     print_blindspots()
     print_away()
@@ -1340,6 +1449,8 @@ def main(argv: list[str] | None = None) -> int:
             print_holds(me, items, now, state, lrows)
             print_stuck(me, items, state)
     print_roots(survey_path, text)
+    if survey_path:
+        print_staff_rows(text)
     print_proof_timings()
     print_worktree_tables(me, (lrows, lerr, q, qerr))
     return 0
