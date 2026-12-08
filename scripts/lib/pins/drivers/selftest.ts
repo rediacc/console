@@ -1283,7 +1283,7 @@ async function dockerCases(
     ok: majorView.state === 'major-only',
     detail: JSON.stringify(majorView),
   });
-  // ca913d6b.1: a series move published inside the window is offered but never eligible, --major or not.
+  // ca913d6b.1: a series move published inside the window is offered but never eligible; the --major variant below runs the exact path that moved traefik early.
   const freshSeries = await dockerDriver(
     () =>
       deps({
@@ -1305,6 +1305,52 @@ async function dockerCases(
     name: 'docker: a series move published inside the release-age window is not eligible and names when it clears',
     ok: fv?.eligible === false && fv.clearsAt === soakClearsAt(FRESH, DAY),
     detail: JSON.stringify(freshSeries.releases),
+  });
+  // b3e34b2d.1 and .2: a series tag with no date fails closed, a dated tag past the window is eligible (CONTROL), and --major (allowMajor through viewOf) never waives the window.
+  const seriesWorld = (tags: Array<{ name: string; last_updated?: string }>) =>
+    dockerDriver(
+      () =>
+        deps({
+          json: (u: string) =>
+            u.includes('/tags/26.13.0-slim')
+              ? { digest: dA, tag_last_pushed: iso(OLD) }
+              : {
+                  results: [...tags, { name: '26.13.0-slim', last_updated: iso(OLD) }],
+                  next: null,
+                },
+        }).deps,
+      mutant
+    );
+  const verdictOf = async (tags: Array<{ name: string; last_updated?: string }>) =>
+    (await seriesWorld(tags).inspect(pn, ctxOf(patchTree))).releases.find(
+      (r) => r.version === 'node:26.13.1-slim'
+    )?.verdict;
+  const majorStateOf = async (tags: Array<{ name: string; last_updated?: string }>) => {
+    registerDrivers({ docker: seriesWorld(tags) });
+    return viewOf(patchWorld, ctxOf(patchTree), pn, { allowMajor: true });
+  };
+  const undated = await verdictOf([{ name: '26.13.1-slim' }]);
+  const pastWindow = await verdictOf([{ name: '26.13.1-slim', last_updated: iso(OLD) }]);
+  const undatedMajor = await majorStateOf([{ name: '26.13.1-slim' }]);
+  const freshMajor = await majorStateOf([{ name: '26.13.1-slim', last_updated: iso(FRESH) }]);
+  const pastMajor = await majorStateOf([{ name: '26.13.1-slim', last_updated: iso(OLD) }]);
+  out.push({
+    name: 'docker: a series tag with no date is not eligible (fails closed)',
+    ok: undated?.eligible === false,
+    detail: JSON.stringify(undated),
+  });
+  out.push({
+    name: 'docker: CONTROL a dated series tag past the window is eligible',
+    ok: pastWindow?.eligible === true,
+    detail: JSON.stringify(pastWindow),
+  });
+  out.push({
+    name: 'docker: with --major a series tag with no date or inside the window stays deferred, past the window it is bumpable',
+    ok:
+      undatedMajor.state === 'deferred' &&
+      freshMajor.state === 'deferred' &&
+      pastMajor.state === 'bumpable',
+    detail: JSON.stringify({ undatedMajor, freshMajor, pastMajor }),
   });
   return out;
 }
