@@ -457,7 +457,20 @@ def stash_read_failures() -> tuple[list[str], int]:
     ):
         if bool(judge(blank)) != refused:
             failures.append("stash read (%s): expected refused=%s: %r" % (label, refused, cmd))
-    return failures, 3
+    # Review 31634a88.1: real directories, no faked read. A directory with no repository at or above it is admitted (git answers rc 128 and touches no refs/stash), while one whose `.git` points nowhere, a repository whose read fails, stays refused.
+    plain = tempfile.mkdtemp(prefix="no-repo-", dir=RUN_TMP)
+    broken = tempfile.mkdtemp(prefix="broken-repo-", dir=RUN_TMP)
+    pathlib.Path(broken, ".git").write_text(
+        "gitdir: %s\n" % os.path.join(RUN_TMP, "missing-gitdir"), encoding="utf-8"
+    )
+    for label, where, refused in (
+        ("no repository at or above the target", plain, False),
+        ("target .git names a missing git dir", broken, True),
+    ):
+        real_cmd = "git -C %s stash -u" % where
+        if bool(guard._walked_refusal(real_cmd, _ROOT, _ROOT)) != refused:
+            failures.append("stash read (%s): expected refused=%s: %r" % (label, refused, real_cmd))
+    return failures, 5
 
 
 def main() -> int:

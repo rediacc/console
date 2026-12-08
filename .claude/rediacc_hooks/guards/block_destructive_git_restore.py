@@ -760,14 +760,31 @@ def _submodule_refusal(sub, args, repo, root, depth):
     return None
 
 
+def _under_a_repository(path):
+    """Whether `path` or a directory above it holds a `.git` entry, or is itself a git dir (`HEAD` beside `objects`): the places a git command could find a repository."""
+    here = os.path.realpath(path)
+    while True:
+        if os.path.lexists(os.path.join(here, ".git")) or (
+            os.path.isfile(os.path.join(here, "HEAD"))
+            and os.path.isdir(os.path.join(here, "objects"))
+        ):
+            return True
+        parent = os.path.dirname(here)
+        if parent == here:
+            return False
+        here = parent
+
+
 def _shares_stash(repo, root):
-    """Whether a stash typed in `repo` may touch `root`'s `refs/stash`: True when both `--git-common-dir` reads agree, and True when EITHER read fails (fail closed: an unreadable value proves no separation); False only when both are readable and name different repositories."""
+    """Whether a stash typed in `repo` may touch `root`'s `refs/stash`: True when both `--git-common-dir` reads agree, and True when EITHER read fails (fail closed: an unreadable value proves no separation) unless no repository sits at or above `repo`, where git answers rc 128 and touches no `refs/stash`; False when both are readable and name different repositories."""
     repo_dir, root_dir = (
         commit_policy.git(
             ["rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=d, foreign=True
         )
         for d in (repo, root)
     )
+    if not repo_dir and root_dir and not _under_a_repository(repo):
+        return False
     if not repo_dir or not root_dir:
         return True
     return os.path.realpath(repo_dir) == os.path.realpath(root_dir)
