@@ -32,7 +32,7 @@ THE 2026-10-09 WIDENING (#18c7e53c, operator ruling 2026-10-09: /branch-rebase b
 THE 2026-10-09 SECOND WIDENING (#a234b06e). The same audit's B38-B49 still answered rc 0 after the first: `git rm -f`, `git rm --cached -r .`, `git read-tree --reset -u HEAD`, `git checkout-index -f -a`, `git submodule update --init --force` and `git submodule foreach git clean -fd`. Each decision below was measured on git 2.53.0 in a scratch repository holding a modified tracked file, a staged modification, a staged new file and an untracked file, and in a superproject whose submodule held a modified file:
   - `git rm -f` / `--force` lost the modified file; plain `git rm` refused it (rc 1, "has local modifications") and refused the staged one, and `git rm -r <dir>` left the untracked file in it alone. So `-f` is refused and plain `git rm` is not.
   - `git rm --cached -r .` (and a wildcard `--cached`) lost no file content but emptied the shared index (4 entries to 0): every peer's staged new file dropped out, and the whole tree was staged for deletion, which the next commit that reads the index (`git rebase --continue`, a merge commit, `--amend`) records. A `--cached` that is recursive, carries a wildcard or pathspec magic, or reads `--pathspec-from-file` is refused; one literal path stages one deletion and is not.
-  - `git read-tree` replaces the shared index wholesale, and with `-u` the work tree too: `--reset -u HEAD` lost the modified and the staged file, and so did `-m -u HEAD`, so `-u` is no protection. No session flow runs it (neither /branch-rebase nor /pr-merge does), and the index-only spelling a session needs is `git reset`. Refused unless it is `-n`/`--dry-run`, or writes `--index-output=<file>` without `-u`.
+  - `git read-tree` replaces the shared index wholesale, and with `-u` the work tree too: `--reset -u HEAD` lost the modified and the staged file, and so did `-m -u HEAD`, so `-u` is no protection. No session flow runs it (neither /branch-rebase nor /pr-merge does), and the index-only spelling a session needs is `git reset`. Refused unless it is `-n`/`--dry-run`, or writes a private index without `-u`: `--index-output=<file>` or a command-line `GIT_INDEX_FILE=<file>`, where the file is known and no git directory's own (#294a24a0).
   - `git checkout-index -f` lost the modified file; without `-f` git skipped it ("already exists", rc 1). `-f` is refused unless `--temp` or a `--prefix` outside the repository sends the files elsewhere, which is the documented export idiom.
   - `git mv -f` lost the modified destination; plain `git mv` refused ("destination exists", rc 128). The class sibling found by this sweep.
   - `git submodule update --force` / `-f` and `git submodule deinit -f` lost the submodule's modified file; without it git refused (rc 1 and rc 128). The script's own loop reads `-f|--force` by exact spelling and only before the first operand (`--forc` and `update sm --force` are usage errors that run nothing), and the guard reads it the same way. `git submodule--helper update|deinit`, the parse-options helper the script calls, takes the same `--force` and is read by git's prefix rules.
@@ -229,7 +229,8 @@ NOTES = {
     "git read-tree": (
         "`git read-tree` replaces the shared index wholesale, and with `-u` the work tree "
         "too (`-m -u` included: measured, it overwrote a staged file). Unstage a path with "
-        "`git reset -- <path>`; `-n` and `--index-output=<file>` without `-u` stay allowed."
+        "`git reset -- <path>`; `-n`, and a private index (`--index-output=<file>` or "
+        "`GIT_INDEX_FILE=<file>` outside every git directory) without `-u`, stay allowed."
     ),
     "git checkout-index --force": (
         "`-f` overwrites the tracked files that already exist with their index version. "
@@ -611,14 +612,34 @@ def _rm_refusal(args):
     return None
 
 
-def _read_tree_refusal(args):
-    """The label for a walked `git read-tree` that writes the shared index or the work tree, else None."""
+def _private_index(value, repo, cwd):
+    """Whether `value`, an index path handed to git (`GIT_INDEX_FILE`, `--index-output`), names a private file: known (no unresolved expansion, not empty) and, read against the repository top (where git resolves it, measured on git 2.53.0) and against the shell directory alike, no file directly inside a git directory (one holding `HEAD`), which is where every shared index lives: `.git/index`, a linked tree's `worktrees/<id>/index`, a submodule's `modules/<name>/index` (#294a24a0)."""
+    if not value or shellscan._UNRESOLVED in value:
+        return False
+    for start in {repo, cwd}:
+        real = os.path.realpath(os.path.join(start, value))
+        if os.path.isfile(os.path.join(os.path.dirname(real), "HEAD")):
+            return False
+    return True
+
+
+def _read_tree_refusal(args, env, repo, cwd):
+    """The label for a walked `git read-tree` that writes the shared index or the work tree, else None.
+
+    The index it writes is `--index-output=<file>`, else `GIT_INDEX_FILE` from the command line, else the shared one. A private file there leaves the shared index untouched, so it is admitted without `-u` (#294a24a0: `GIT_INDEX_FILE=<private> git read-tree HEAD` was refused, and `--index-output` naming the shared index itself was admitted)."""
     parsed = _parse(READ_TREE, args)
     if parsed.on("dry-run"):
         return None
-    if parsed.values("index-output") and not parsed.on("u"):
-        return None
-    return "git read-tree"
+    if parsed.on("u"):
+        return "git read-tree"
+    outputs = parsed.values("index-output")
+    if outputs:
+        target = outputs[-1]
+    elif "GIT_INDEX_FILE" in env:
+        target = env["GIT_INDEX_FILE"]
+    else:
+        return "git read-tree"
+    return None if _private_index(target, repo, cwd) else "git read-tree"
 
 
 def _checkout_index_refusal(args, repo):
@@ -632,12 +653,12 @@ def _checkout_index_refusal(args, repo):
     return "git checkout-index --force"
 
 
-def _plain_refusal(sub, args, repo):
-    """The label for a walked `git rm|read-tree|checkout-index|mv` that discards in `repo`, else None."""
+def _plain_refusal(sub, args, repo, env=None, cwd=None):
+    """The label for a walked `git rm|read-tree|checkout-index|mv` that discards in `repo`, else None. `env` and `cwd` are the run's command-line environment and shell directory, which only `read-tree` reads."""
     if sub == "rm":
         return _rm_refusal(args)
     if sub == "read-tree":
-        return _read_tree_refusal(args)
+        return _read_tree_refusal(args, env or {}, repo, cwd or repo)
     if sub == "checkout-index":
         return _checkout_index_refusal(args, repo)
     parsed = _parse(MV, args)
@@ -799,7 +820,9 @@ def _walked_refusal(cmd, root, base, depth=0):
         elif sub == "reset" and _reset_mode(args) in RESET_DISCARDS:
             hit = ("git reset --hard", {})
         elif sub in ("rm", "read-tree", "checkout-index", "mv"):
-            label = _plain_refusal(sub, args, repo)
+            label = _plain_refusal(
+                sub, args, repo, run.env, commit_policy.effective_dir(run, base, created)
+            )
             hit = (label, {}) if label else None
         elif sub in ("submodule", "submodule--helper"):
             # Already a finished note: a foreach note carries the payload's own verdict.

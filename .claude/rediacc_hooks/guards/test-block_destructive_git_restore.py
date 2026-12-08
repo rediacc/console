@@ -49,6 +49,24 @@ _LINK = os.path.join(RUN_TMP, "into-checkout")
 os.symlink(os.path.join(_ROOT, "packages"), _LINK)
 os.symlink(os.path.join(_ROOT, "packages"), os.path.join(_FOREIGN_DIR, "into-checkout"))
 
+# #294a24a0: the index files a `git read-tree` must not write, read from git rather than spelled: this tree's own index (a lease's lives under the common dir's `worktrees/`) and the main checkout's, plus a private index path in the run directory.
+_SHARED_INDEX = subprocess.run(
+    ["git", "-C", _ROOT, "rev-parse", "--path-format=absolute", "--git-path", "index"],
+    check=True,
+    capture_output=True,
+    text=True,
+).stdout.strip()
+_MAIN_INDEX = os.path.join(
+    subprocess.run(
+        ["git", "-C", _ROOT, "rev-parse", "--path-format=absolute", "--git-common-dir"],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.strip(),
+    "index",
+)
+_PRIVATE_INDEX = os.path.join(RUN_TMP, "private.idx")
+
 DISPATCH = str(pathlib.Path(__file__).resolve().parents[1] / "dispatch.py")
 GUARD_ARGV = [sys.executable, DISPATCH, "block_destructive_git_restore"]
 
@@ -133,6 +151,15 @@ BLOCK = [
     "git read-tree --reset -u HEAD",
     "git read-tree -m -u HEAD",
     "git read-tree --empty",
+    # #294a24a0's refusal half: a private index is admitted only when it is resolvable and no git directory's own file, and `-u` still writes the shared work tree.
+    "GIT_INDEX_FILE=%s git read-tree HEAD" % _SHARED_INDEX,
+    "GIT_INDEX_FILE=%s git read-tree HEAD" % _MAIN_INDEX,
+    "git read-tree --index-output=%s HEAD" % _SHARED_INDEX,
+    "git read-tree --index-output=%s HEAD" % _MAIN_INDEX,
+    "GIT_INDEX_FILE=$UNSET_INDEX_VAR git read-tree HEAD",
+    "GIT_INDEX_FILE= git read-tree HEAD",
+    "GIT_INDEX_FILE=%s git read-tree -u -m HEAD" % _PRIVATE_INDEX,
+    "GIT_INDEX_FILE=%s git read-tree --index-output=%s HEAD" % (_PRIVATE_INDEX, _SHARED_INDEX),
     "git checkout-index -f -a",
     "git mv -f a.txt b.txt",
     "git submodule update --init --force",
@@ -190,6 +217,11 @@ ALLOW = [
     "git rm --cached packages/cli/x.ts",
     "git rm -rf -n packages",
     "git read-tree -n --reset -u HEAD",
+    # #294a24a0: with GIT_INDEX_FILE (or `--index-output`) naming a private file, the shared index is never read or written; this was refused as "replaces the shared index".
+    "GIT_INDEX_FILE=%s git read-tree HEAD" % _PRIVATE_INDEX,
+    "env GIT_INDEX_FILE=%s git read-tree HEAD" % _PRIVATE_INDEX,
+    'I=%s; GIT_INDEX_FILE="$I" git read-tree HEAD' % _PRIVATE_INDEX,
+    "git read-tree --index-output=%s HEAD" % _PRIVATE_INDEX,
     "git checkout-index -a",
     "git checkout-index -f -a --prefix=/tmp/export/",
     "git mv a.txt b.txt",
