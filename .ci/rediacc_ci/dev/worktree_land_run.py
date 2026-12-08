@@ -1,4 +1,4 @@
-"""`./run.sh worktree land <id> --run`: execute the picks `land` prints (PLAN-drain-throughput Design D, DT12); `--all` (`land_all`, PLAN-landing-all D1 and D2) runs the whole landing around them: picks, generate, check, ticks, after-picks, review-commit and gc. The land lock covers the writes (picks, generate, and the tail from ticks to gc) and is released while the check runs, so a second land queues for minutes behind the picks rather than behind a narrow run. No check holds it: a red read while another land moved the checkout runs again with the lock released, once, and only when the red carries a gate the picks turned red (a red already red before the picks reads green and runs nothing more). The narrow check judges only what the picks made red: it runs once over the pre-pick tree and once after the picks, each with `--json`, and a gate red after the picks stops the land only when it was green or absent before (a base whose verdict cannot be read counts every red as new).
+"""`./run.sh worktree land <id> --run`: execute the picks `land` prints (PLAN-drain-throughput Design D, DT12); `--all` (`land_all`, PLAN-landing-all D1 and D2) runs the whole landing around them: picks, generate, check, ticks, after-picks, review-commit and gc. The land lock covers the writes (picks, generate, and the tail from ticks to gc) and is released while the check runs (a `land_phase` marker names the landing for that time, `LandLock.begin_check` and `end_check`), so a second land queues for minutes behind the picks rather than behind a narrow run. No check holds it: a red read while another land moved the checkout runs again with the lock released, once, and only when the red carries a gate the picks turned red (a red already red before the picks reads green and runs nothing more). The narrow check judges only what the picks made red: it runs once over the pre-pick tree and once after the picks, each with `--json`, and a gate red after the picks stops the land only when it was green or absent before (a base whose verdict cannot be read counts every red as new).
 
 Order: each submodule's picks, then the gitlink commit that bumps it, then the console's picks one at a time. A conflicted pick is settled from git's index stages by the resolver table (`.ci/config/land-resolvers.json`, read through `land_resolvers`, PLAN-landing-all D1): a console file whose every hunk sits inside a `gen-docs` region takes HEAD's side and gen-docs runs; any other path takes the first matching rule, and a rule that keeps HEAD's copy of a generated output runs that artifact's registry generator before the pick continues. Every conflicted path is classified before any is written, so one path no rule settles (a code file, a same-key JSON edit) stops the pick with every unsettled path and its reason printed and the conflict left as git marked it. A submodule commit that adds a `drizzle/NNNN_<slug>.sql` migration lands through `land_migrations.land_pick` (D3): a number HEAD already holds is renumbered to the next free one with the journal rebuilt. A git step refused because another git process holds the index lock (a background reviewer running git in the same repository) waits and retries a bounded number of times, resuming a pick left in progress with `cherry-pick --continue`; a lock still held is named as a lock, never as a conflict. Afterwards new test files are placed on a shard and the queued TICK rows are applied. One line per step, with its rc.
 
@@ -35,6 +35,7 @@ from rediacc_ci.dev import (
     land_delta,
     land_followups,
     land_migrations,
+    land_phase,
     land_preflight,
 )
 from rediacc_ci.dev import land_resolvers as lr
@@ -1377,9 +1378,28 @@ class LandLock:
     def __init__(self, live, label, emit):
         self.live, self.label, self.emit = live, label, emit
         self.path = None
+        self.marker = None
+
+    def begin_check(self):
+        """Write this land's check-phase marker (`land_phase`), which `worktree refresh` and the review hook read while the lock is released. Called with the lock still held, right before `release`. Idempotent while the marker stands. A marker that cannot be written is named, and the check runs without it."""
+        if self.marker is not None:
+            return
+        try:
+            self.marker = land_phase.enter_check(self.live, self.label)
+        except OSError as exc:
+            self.emit(
+                "note: the check-phase marker could not be written (%s), so a refresh or a review cannot see this check running"
+                % exc
+            )
+
+    def end_check(self):
+        """Remove the marker; a no-op without one. Called when the lock is taken again and on every exit path of a landing."""
+        marker, self.marker = self.marker, None
+        land_phase.leave_check(marker)
 
     def take(self, wait) -> str:
         """ "" once held, else the reason."""
+        self.end_check()
         if self.path is not None:
             return ""
         self.path, why = take_land_lock(self.live, self.label, wait, self.emit)
@@ -1400,6 +1420,7 @@ def unlocked_check(lock, run, command, base=None):
 
     With `base` (a `Base`, for a narrow command already carrying `--json`), each verdict is judged against it (`judge`): a red whose every red gate was red before the picks reads green and so runs nothing more, a red with a gate new against the base runs once more and is judged against the base again, and the lists of each verdict are printed as it is read (a superseded first verdict's lists come before the rerun note, the verdict that stands prints last). A base with no verdict counts every red as new."""
     mark = lock.mark()
+    lock.begin_check()
     lock.release()
     done, said = _judged(lock.live, command, base)
     if done.returncode == 0 or _timed_out(done):
@@ -2046,6 +2067,7 @@ def land_all(
         )
     finally:
         lock.release()
+        lock.end_check()
 
 
 def _retake(lock, run, state) -> int:
@@ -2352,6 +2374,7 @@ def land_batch(
     finally:
         tree_hold.release_all()
         lock.release()
+        lock.end_check()
 
 
 def _leave_clean(live, run, lock, start_head, start_dirty, leases, gen_cmd=GEN_DOCS) -> int:
@@ -4047,6 +4070,7 @@ def _land_batch_locked(leases, me, run, **kw):
     delta = [
         delta_lease(x.item, judged.get(x.item.plan.lease_id, ()), x.ctx.writer) for x in landed
     ]
+    lock.begin_check()
     lock.release()
     accept_red, accept_blind = _batch_accepts(landed, run, judged)
     run.phase("accepts")

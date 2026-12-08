@@ -22,7 +22,14 @@ import pytest
 import wl_checks
 
 from rediacc_ci import paths
-from rediacc_ci.dev import land_blame, land_delta, land_followups, land_queue, worktree_spike
+from rediacc_ci.dev import (
+    land_blame,
+    land_delta,
+    land_followups,
+    land_phase,
+    land_queue,
+    worktree_spike,
+)
 from rediacc_ci.dev import worktree_land_run as run
 from rediacc_ci.dev import worktree_lease as lease
 
@@ -6368,3 +6375,92 @@ def test_a_phase_line_keeps_its_own_mark_and_never_sets_rc(monkeypatch):
         "step phase picks rc=0 4s at 2026-12-07T12:00:00Z",
     ], "the step line reads its seconds from its own mark, as before the phase lines"
     assert runner.rc == 0
+
+
+# ---- finding #8120eb6a: the check-phase marker exists exactly while a landing checks ----
+#
+# `land_phase.enter_check` had no caller, so `worktree refresh` and the review hook never saw a landing in its check with the land lock released.
+
+
+def _marker_files(repo):
+    return sorted(land_phase_common(repo).glob("rediacc-land.check.*"))
+
+
+def land_phase_common(repo):
+    return land_phase.common_dir(repo)
+
+
+def test_8120eb6a_all_marks_the_check_phase_for_the_length_of_the_check(repo, monkeypatch):
+    message = boxed_message("Land-Check: the-check\n")
+    sha = lease_commit(repo, {"code.txt": "b\n"}, message)
+    seen: list = []
+
+    def fake_bash(live, command):
+        seen.append(land_phase.lease_in_check(land_phase_common(live), "lease1"))
+        return subprocess.CompletedProcess(command, 0, "", "")
+
+    monkeypatch.setattr(run, "_bash", fake_bash)
+    rc, lines = land_all(repo, [sha], Calls(repo), messages={sha: message})
+    assert rc == 0, lines
+    assert seen == [(os.getpid(), "lease1")], "the marker names this land while the check runs"
+    assert _marker_files(repo) == [], "and is gone once the land is over"
+
+
+def test_8120eb6a_all_removes_the_marker_when_the_check_raises(repo, monkeypatch):
+    message = boxed_message("Land-Check: the-check\n")
+    sha = lease_commit(repo, {"code.txt": "b\n"}, message)
+
+    def fake_bash(_live, _command):
+        raise RuntimeError("check blew up")
+
+    monkeypatch.setattr(run, "_bash", fake_bash)
+    with pytest.raises(RuntimeError):
+        land_all(repo, [sha], Calls(repo), messages={sha: message})
+    assert _marker_files(repo) == []
+
+
+def test_8120eb6a_control_no_marker_outside_a_check_phase(repo, monkeypatch):
+    sha = lease_commit(repo, {"code.txt": "b\n"}, boxed_message())
+    steps: list = []
+    real = run.take_land_lock
+
+    def watching(live, lease_id, wait=0.0, emit=None):
+        steps.append(_marker_files(live))
+        return real(live, lease_id, wait, emit)
+
+    monkeypatch.setattr(run, "take_land_lock", watching)
+    monkeypatch.setattr(
+        run, "_bash", lambda _live, command: subprocess.CompletedProcess(command, 0, "", "")
+    )
+    rc, lines = land_all(repo, [sha], Calls(repo), messages={sha: boxed_message()})
+    assert rc == 0, lines
+    assert steps, "the lock was taken"
+    assert all(found == [] for found in steps), "no marker at either lock take"
+
+
+def test_8120eb6a_a_marker_that_cannot_be_written_is_named_and_the_check_still_runs(
+    repo, monkeypatch
+):
+    message = boxed_message("Land-Check: the-check\n")
+    sha = lease_commit(repo, {"code.txt": "b\n"}, message)
+
+    def refuse(*_args, **_kw):
+        raise OSError("read-only common dir")
+
+    monkeypatch.setattr(land_phase, "enter_check", refuse)
+    monkeypatch.setattr(
+        run, "_bash", lambda _live, command: subprocess.CompletedProcess(command, 0, "", "")
+    )
+    rc, lines = land_all(repo, [sha], Calls(repo), messages={sha: message})
+    assert rc == 0, lines
+    assert any("check-phase marker could not be written (read-only common dir)" in x for x in lines)
+
+
+def test_8120eb6a_batch_marks_the_check_cycle_and_removes_the_marker(repo):
+    glob = str(land_phase_common(repo) / "rediacc-land.check.*")
+    message = NONE_BOX + "Land-Check: ls %s\n" % glob
+    one = batch_lease(repo, "l1", {"f1.txt": "x\n"}, message)
+    two = batch_lease(repo, "l2", {"f2.txt": "x\n"}, message)
+    rc, lines = land_batch([one[0], two[0]])
+    assert rc == 0, lines
+    assert _marker_files(repo) == []
