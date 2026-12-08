@@ -660,14 +660,16 @@ if (isMainModule) {
   const matter = await import('gray-matter');
 
   // Generate English first (without sourceHash) to compute the hash
-  const cards = loadGeneratedCards();
+  // `--cards <file>` renders from another card file and `--check` only verifies that every card found its section, writing nothing (the exit-code control drives both).
+  const flag = (name) => process.argv.indexOf(name);
+  const cards = loadGeneratedCards(flag('--cards') > 0 ? process.argv[flag('--cards') + 1] : undefined);
   const rendered = new Set();
   const enContent = generate('en', cliJsonEn, { cards, rendered });
   const parsed = matter.default(enContent);
   const hash = computeSourceHash(parsed.data, parsed.content);
 
   // Now generate all languages with sourceHash included
-  for (const lang of LANGUAGES) {
+  for (const lang of flag('--check') > 0 ? [] : LANGUAGES) {
     const content = generate(lang, cliJsonEn, { sourceHash: hash, cards });
     fs.writeFileSync(getOutputPath(lang), content, 'utf-8');
     console.log(

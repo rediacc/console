@@ -1,7 +1,12 @@
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { SITE_LOCALES } from '@rediacc/locales';
 import { describe, expect, it } from 'vitest';
 import { generate, loadGeneratedCards } from '../generate-cli-docs.js';
+import { resolveDocBody } from '../../src/utils/resolve-doc-body.js';
 import { toAnchorId } from '../lib/cli-reference-catalog.js';
 
 const en = JSON.parse(
@@ -34,10 +39,44 @@ describe('every generated command card renders as an anchored section (R60, CT20
     }
   });
 
-  it('control: a card for a command the page lacks is reported as not rendered', () => {
+  it('control: a card for a command the page lacks is reported and the generator exits 1', () => {
     const orphan = { 'no such command': { questions: ['q'] } };
     const seen = new Set<string>();
     generate('en', en, { cards: orphan, rendered: seen });
-    expect(seen.has('no such command')).toBe(false);
+    expect([...seen]).toEqual([]);
+    expect(Object.keys(orphan).filter((k) => !seen.has(k))).toEqual(['no such command']);
+
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cards-'));
+    const file = path.join(dir, 'cards.json');
+    const script = fileURLToPath(new URL('../generate-cli-docs.js', import.meta.url));
+    const run = (c: object) => {
+      fs.writeFileSync(file, JSON.stringify({ schema: 1, cards: c }));
+      return spawnSync(process.execPath, [script, '--check', '--cards', file], { encoding: 'utf-8' });
+    };
+    const bad = run(orphan);
+    expect(bad.status).toBe(1);
+    expect(bad.stderr).toContain('no such command');
+    expect(run({}).status).toBe(0);
   });
+});
+
+describe('the stable card labels are translated per locale on the committed pages (L1, CT20)', () => {
+  const page = (lang: string) =>
+    fs.readFileSync(
+      fileURLToPath(new URL(`../../src/content/docs/${lang}/cli-application.md`, import.meta.url)),
+      'utf-8'
+    );
+  for (const lang of SITE_LOCALES) {
+    it(`${lang}: placeholders resolve to the locale's label`, () => {
+      const body = resolveDocBody(page(lang), lang, 'cli-application');
+      const labels = JSON.parse(
+        fs.readFileSync(
+          fileURLToPath(new URL(`../../../cli/src/i18n/locales/${lang}/cli.json`, import.meta.url)),
+          'utf-8'
+        )
+      ).docs.cardLabels;
+      expect(body).toContain(`**${labels.questions}**`);
+      expect(body).not.toMatch(/\{\{t:cli\.docs\.cardLabels/);
+    });
+  }
 });
