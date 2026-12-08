@@ -31,8 +31,9 @@ interface Site {
 const CLASSIFIED: Record<string, Site> = {
   'config.ts': { sites: 1, refuses: [{ command: 'config show', option: 'reveal' }] },
   'config/field.ts': { sites: 1, refuses: [{ command: 'config field get', option: 'reveal' }] },
+  // The second site only drops the stub fingerprint suffix from a --dump an agent may read; it refuses no option.
   'config/edit.ts': {
-    sites: 1,
+    sites: 2,
     refuses: [
       { command: 'config edit', option: 'reveal' },
       { command: 'config edit', option: 'apply' },
@@ -44,6 +45,11 @@ const CLASSIFIED: Record<string, Site> = {
       { command: 'repo privilege grant', option: 'root' },
       { command: 'repo privilege grant', option: 'path' },
     ],
+  },
+  'repo-secret.ts': {
+    sites: 1,
+    refuses: [],
+    none: 'omits the secret digest from the agent view of a secret read, no option',
   },
   'repo-prune.ts': { sites: 1, refuses: [{ command: 'repo prune', option: 'offline' }] },
   'repo-policy.ts': {
