@@ -10,7 +10,7 @@ A LOADED SCRIPT IS A RUN. A Python program that loads a script by a literal path
 
 A TARGET BEHIND A VARIABLE MAY LAND (operator ruling 2026-12-07). `for f in manifest.ts gates.lock.json; do git show :scripts/ci-runner/$f > scripts/ci-runner/$f; done` was allowed, because the walk hands the redirect target as typed and `scripts/ci-runner/$f` is neither file; it overwrote the manifest and corrupted the lock. A target holding an expansion is read by `_write_rules.may_land`: a `for` variable is each word of its list, an assigned one its value, and an unknown one any text, which may name either file when `scripts/` is spelled at a component boundary of the target. `echo > /tmp/$f` passes.
 
-A PATH HANDED TO A FUNCTION OR A SCRIPT IS AN ARGUMENT (#2909ba0e). A command the tables do not list reads as "unread", every word of it a possible landing. A function the same command defines is judged by its body's own records, and a shell script whose text is readable is judged by what that text writes (a landing on either file, a write to a word holding an expansion, a program the walk cannot read); `measure scripts/ci-runner/gates.lock.json` and `bash m.sh <lock>` over a reader pass. An unreadable script, and any other unlisted command, still refuse.
+A PATH HANDED TO A FUNCTION OR A SCRIPT IS AN ARGUMENT (#2909ba0e). A command the tables do not list reads as "unread", every word of it a possible landing. A function the same command defines is judged by its body with the call's arguments bound in place of `$1`..`$9`, `$@` and `$*`, a call whose binding this cannot model (`shift`, `${1:-x}`, an argument holding an expansion) refusing on any body write to a positional parameter (review 9776d867.1: `w() { echo x > "$1"; }; w <lock>` was admitted), and a shell script whose text is readable is judged by what that text writes (a landing on either file, a write to a word holding an expansion, a program the walk cannot read); `measure scripts/ci-runner/gates.lock.json` and `bash m.sh <lock>` over a reader pass. An unreadable script, and any other unlisted command, still refuse.
 
 RESIDUE: a path assembled from parts in non-Python code, and a loader handed a computed path, are not read. check:ci-gate-contract and check:ci-gates-lock still judge the result.
 
@@ -394,21 +394,78 @@ def _plain(path):
 
 
 def _defines_function(name, cmd):
-    """Does `cmd` define the shell function `name` (`name() {`, `function name`)? Its body is part of the command, so the walk already judged what it writes."""
+    """Does `cmd` define the shell function `name` (`name() {`, `function name`)? The walk judged the body's writes as typed, so a write through a positional parameter is judged again with a call's arguments bound (`_function_call_writes`)."""
     word = re.escape(name)
     return bool(
         re.search(r"(?:\A|[;&|(){}\n]\s*)(?:function\s+%s\b|%s\s*\(\s*\))" % (word, word), cmd)
     )
 
 
-def _argument_only(write, cwd, cmd):
-    """Is an "unread" landing only an argument (#2909ba0e)? The command is a function this command defines, or a shell script whose own text is readable and writes nothing a handed path could reach: no landing on either file, no write to a word holding an expansion (`$1`, `$@`), and no program the walk cannot read. A script this hook cannot read stays a write, as does any command the tables do not list."""
+# The spellings of a positional parameter `_bound_body` cannot model (`shift`, `set --`, `${1:-x}`, `${@:2}`, `$#`, `${!n}`), which leave the call a write.
+_POSITIONAL_UNMODELED = re.compile(
+    r"\$\{[#!@*]|\$\{[0-9]+[^0-9}]|\$\{[0-9]{2,}|\$#|(?:\A|[\s;&|(){}])(?:shift|set\s+--)(?=\Z|[\s;&|)])"
+)
+_SAFE_ARGUMENT = re.compile(r"\A[A-Za-z0-9_./:@%+=,~-]*\Z")
+
+
+def _positional():
+    """The positional parameters `_bound_body` substitutes: `$1`..`$9`, `${1}`..`${9}`, `$@`, `$*` and the quoted `"$@"`/`"$*"`. A pattern over text a function body holds, not a command matcher, so it is built here rather than kept as a module constant guard_mention_anchoring would probe as one."""
+    return re.compile(r'"\$[@*]"|\$\{[1-9]\}|\$[1-9@*]')
+
+
+def _bound_body(cmd, argv):
+    """`cmd` with every positional parameter replaced by the call's `argv` (`$1`..`$9`, `${1}`, `$@`, `$*`, `"$@"`), so the writes a defined function's body makes through its arguments are read where they land; None when a parameter is spelled in a form this cannot model or an argument holds an expansion or a character a raw substitution would change (#a43284ad, review 9776d867.1: `w() { echo x > "$1"; }; p=<lock>; w $p` binds `$p` before the walk has assigned it)."""
+    if _POSITIONAL_UNMODELED.search(cmd) or not all(_SAFE_ARGUMENT.match(a) for a in argv):
+        return None
+
+    def value(match):
+        text = match.group(0)
+        if text.strip('"') in ("$@", "$*"):
+            return " ".join(argv)
+        k = int(text.strip("${}")) - 1
+        return argv[k] if k < len(argv) else ""
+
+    return _positional().sub(value, cmd)
+
+
+def _unbound_write(records):
+    """Is one of `records` a program the walk cannot read, or a write to a word holding a positional parameter?"""
+    return any(
+        r.how == "unknown" or (r.how in _WRITES and _positional().search(r.path or ""))
+        for r in records
+    )
+
+
+def _function_call_writes(run, cwd, cmd, depth):
+    """Does a call `run` of a function `cmd` defines write either file through its arguments? The body is judged with the call's arguments bound (`_bound_body`): any write that lands, a program the walk cannot read, or a write to a word still holding a positional parameter is a write. Calls of the functions `cmd` defines are judged by that binding, not again as unread commands (review 9776d867.1: `w() { echo x > "$1"; }; w <lock>` was admitted unread)."""
+    if depth >= _LOAD_DEPTH:
+        return True
+    bound = _bound_body(cmd, list(run.argv))
+    if bound is None:
+        return _unbound_write(shellscan.write_records(cmd, cwd))
+    records = [
+        r
+        for r in shellscan.write_records(bound, cwd)
+        if not (
+            r.how == "unread"
+            and r.run is not None
+            and "/" not in r.run.name
+            and _defines_function(r.run.name, bound)
+        )
+    ]
+    if _unbound_write(records):
+        return True
+    return any(True for _ in _findings(bound, cwd, records, depth + 1, False, False))
+
+
+def _argument_only(write, cwd, cmd, depth=0):
+    """Is an "unread" landing only an argument (#2909ba0e)? The command is a function this command defines whose body, with the call's arguments bound, writes neither file (`_function_call_writes`), or a shell script whose own text is readable and writes nothing a handed path could reach: no landing on either file, no write to a word holding an expansion (`$1`, `$@`), and no program the walk cannot read. A script this hook cannot read stays a write, as does any command the tables do not list."""
     run = write.run
     if run is None:
         return False
     base = run.name.rsplit("/", 1)[-1]
     if "/" not in run.name and _defines_function(base, cmd):
-        return True
+        return not _function_call_writes(run, cwd, cmd, depth)
     if not (base in shellscan.SHELL_NAMES or "/" in run.name):
         return False
     target = shellscan.script_target(run, cwd, cmd)
@@ -435,7 +492,7 @@ def _findings(cmd, cwd, records, depth=0, suites=True, follow=True):
         of_run = write.how == "interpreter" and write.run is not None and suites
         if of_run and _suite_head(shellscan.script_target(write.run, cwd, cmd)) is not None:
             continue
-        if write.how == "unread" and _argument_only(write, cwd, cmd):
+        if write.how == "unread" and _argument_only(write, cwd, cmd, depth):
             continue
         if write.how in _WRITES and (
             _lands(write.path, cwd)

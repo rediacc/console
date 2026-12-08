@@ -287,6 +287,39 @@ ARGUMENTS = [
         here('measure() { wc -c "$1"; }; p=' + LOCK + "; measure $p"),
         False,
     ),
+    # Review 9776d867.1: a defined function is judged by its body with the call's arguments bound.
+    ("a function writing its argument", here('w() { echo x > "$1"; }; w ' + LOCK), True),
+    (
+        "a function writing its argument through function and $@",
+        here('function w { cp /dev/null "$@"; }; w ' + LOCK),
+        True,
+    ),
+    ("a function writing its second argument", here('w() { tee "${2}"; }; w a ' + LOCK), True),
+    (
+        "a function writing its argument through a variable",
+        here('w() { echo x > "$1"; }; p=' + LOCK + "; w $p"),
+        True,
+    ),
+    (
+        "a function handing its argument to another that writes it",
+        here('a() { echo x > "$1"; }; b() { a "$1"; }; b ' + LOCK),
+        True,
+    ),
+    (
+        "a function shifting before it writes",
+        here('w() { shift; echo > "$1"; }; w a ' + LOCK),
+        True,
+    ),
+    (
+        "a function writing its first argument, handed the lock second",
+        here('w() { wc -c "$2"; echo x > "$1"; }; w /tmp/out ' + LOCK),
+        False,
+    ),
+    (
+        "a function writing beside its argument",
+        here('w() { wc -c "$1" > /tmp/count; }; w ' + LOCK),
+        False,
+    ),
     ("a script that only reads its argument", here("bash %s %s" % (READER, LOCK)), False),
     ("that script run by path", here("sh %s %s" % (READER, LOCK)), False),
     ("a script that writes its argument (control)", here("bash %s %s" % (WRITER, LOCK)), True),
