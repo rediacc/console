@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import dataclasses
+import datetime
 import functools
 import importlib
 import pathlib
@@ -198,10 +199,10 @@ class Lab(Protocol):
     def signer_of(self, caller: str) -> str: ...
     def expected_props(self, caller: str) -> dict[str, str]: ...
     def certificate_audited(self, signer: str, certificate_id: str) -> bool: ...
-    def stop_refusal(self, signer: str) -> str: ...
-    def stop_signer(self, signer: str) -> None: ...
+    def stop_refusal(self, signer: str, *, asked: str = "") -> str: ...
+    def stop_signer(self, signer: str, *, asked: str = "") -> None: ...
     def start_signer(self, signer: str) -> None: ...
-    def cut_region(self, region: str) -> None: ...
+    def cut_region(self, region: str, *, asked: str = "") -> None: ...
     def restore_region(self, region: str) -> None: ...
 
     # Companies.
@@ -291,6 +292,8 @@ class Proof:
     outcomes: list[Outcome] = dataclasses.field(default_factory=list)
     notes: list[str] = dataclasses.field(default_factory=list)
     hidden: list[str] = dataclasses.field(default_factory=list)
+    # The operator answer (`ASKED:<YYYY-MM-DDTHH:MM>Z`) that admits stopping a protected bench signer, or "" (`asked_refusal`).
+    asked: str = ""
 
     def hide(self, *words: str) -> None:
         """Mask each word (case-insensitively) in every claim and detail recorded from now on."""
@@ -382,6 +385,31 @@ def _start_and_settle(start: Callable[[], object], probe: Callable[[], Answer]) 
 
 
 BENCH_SIGNER_PREFIX = "signer-bench-"
+ASKED_FORM = "ASKED:<YYYY-MM-DDTHH:MM>Z"
+_ASKED_RE = re.compile(r"ASKED:(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})Z")
+
+
+def asked_shape_refusal(asked: str) -> str:
+    """Why `asked` is not an operator answer of the form `ASKED_FORM` naming a real UTC minute, or "" when it is."""
+    m = _ASKED_RE.fullmatch(asked)
+    if m:
+        try:
+            datetime.datetime.strptime(m.group(1) + "+0000", "%Y-%m-%dT%H:%M%z")
+        except ValueError:
+            m = None
+    return "" if m else f"the override {asked!r} is not an operator answer {ASKED_FORM}"
+
+
+def asked_refusal(signer: str, asked: str) -> str:
+    """Why the operator answer `asked` cannot admit stopping the protected signer `signer`, or "" when it can: it must be well formed (`asked_shape_refusal`) and `signer` a bench signer (`signer-bench-*`); a production signer is never stopped, whatever the answer. It lifts only a declared-subscription refusal: the lab keeps an empty or unreadable declaration's refusal (`deploy_signer.stop_refusal`)."""
+    if not signer.startswith(BENCH_SIGNER_PREFIX):
+        return f"the override admits only a bench signer ({BENCH_SIGNER_PREFIX}*), not {signer}"
+    return asked_shape_refusal(asked)
+
+
+def _asked_kw(p: Proof) -> dict[str, str]:
+    """The `asked` keyword for a stop or cut: passed only when the run names an operator answer."""
+    return {"asked": p.asked} if p.asked else {}
 
 
 def _restore(lab: Lab, p: Proof, signer: str, caller: str, *, region: str = "") -> bool:
@@ -413,11 +441,21 @@ def _restore(lab: Lab, p: Proof, signer: str, caller: str, *, region: str = "") 
 
 
 def _may_stop(lab: Lab, p: Proof, *signers: str) -> bool:
-    """Ask before any of `signers` is stopped or cut. The lab's `stop_refusal` is asked for every signer, whatever its name, and a reason it gives refuses the stop: the name prefix never short-circuits that read (review 72da208f.1). With no reason given, a bench signer (`signer-bench-*`) may be stopped briefly (operator ruling ASKED:2026-12-08T11:36Z), and any other signer is a production signer and is refused, because the lab never stops one. Each refusal is a broken claim, and the caller then stops nothing; a lab error is a refusal too."""
+    """Ask before any of `signers` is stopped or cut. The lab's `stop_refusal` is asked for every signer, whatever its name, and a reason it gives refuses the stop: the name prefix never short-circuits that read (review 72da208f.1). A refused bench signer is admitted only when the run names an operator answer (`Proof.asked`, `--protected-stop-asked`) that `asked_refusal` accepts and the lab, asked again with it, lifts its refusal; the admission is printed as a note. With no reason given, a bench signer (`signer-bench-*`) may be stopped briefly (operator ruling ASKED:2026-12-08T11:36Z), and any other signer is a production signer and is refused, because the lab never stops one. Each refusal is a broken claim, and the caller then stops nothing; a lab error is a refusal too."""
     allowed = True
     for signer in signers:
         try:
             refusal = lab.stop_refusal(signer)
+            if refusal and p.asked:
+                why = asked_refusal(signer, p.asked)
+                if why:
+                    refusal = f"{refusal}; {why}"
+                else:
+                    refusal = lab.stop_refusal(signer, asked=p.asked)
+                    if not refusal:
+                        p.notes.append(
+                            f"{signer} is protected and is stopped under the operator answer {p.asked}"
+                        )
         except LAB_ERRORS as exc:
             refusal = f"{type(exc).__name__}: {exc}"
         if not refusal and not signer.startswith(BENCH_SIGNER_PREFIX):
@@ -508,7 +546,7 @@ def verb_signer(lab: Lab, p: Proof, *, bench: bool) -> None:
     caller = callers[0]
     signer = lab.signer_of(caller)
     try:
-        if not p.attempt(f"{signer} stops", lambda: lab.stop_signer(signer)):
+        if not p.attempt(f"{signer} stops", lambda: lab.stop_signer(signer, **_asked_kw(p))):
             return
         p.refused(
             f"{caller}: a stopped signer is named",
@@ -575,13 +613,15 @@ def _region_loss_bench(lab: Lab, p: Proof) -> None:
     p.admitted(f"{region} company renews before the cut", lab.renew(caller))
     # Every cut sits inside a try whose finally restores it, so a non-LAB error from `cut_region` itself still puts the signer back.
     try:
-        if not p.attempt(f"{other} signer is cut", lambda: lab.cut_region(other)):
+        if not p.attempt(f"{other} signer is cut", lambda: lab.cut_region(other, **_asked_kw(p))):
             return
         p.admitted(f"{region} company issues with {other} cut", lab.issue(caller, "licence"))
         p.admitted(f"{region} company renews with {other} cut", lab.renew(caller))
         restored = False
         try:
-            if not p.attempt(f"{region} signer is cut", lambda: lab.cut_region(region)):
+            if not p.attempt(
+                f"{region} signer is cut", lambda: lab.cut_region(region, **_asked_kw(p))
+            ):
                 return
             p.refused(
                 f"{region} company gets the named error",
@@ -639,7 +679,9 @@ def _region_loss_bench_placed(lab: Lab, p: Proof, regions: Sequence[str]) -> Non
         survivors = [r for r in regions if r != cut]
         # The cut sits inside a try whose finally restores it, so a non-LAB error from `cut_region` itself still puts the signer back. A failed cut (a lab error) may have half-applied, so it is restored too; restoring a signer that never stopped holds and adds no broken claim.
         try:
-            if not p.attempt(f"{cut} signer is cut", functools.partial(lab.cut_region, cut)):
+            if not p.attempt(
+                f"{cut} signer is cut", functools.partial(lab.cut_region, cut, **_asked_kw(p))
+            ):
                 return
             for region in survivors:
                 p.admitted(
@@ -684,7 +726,7 @@ def verb_region_loss(lab: Lab, p: Proof, *, bench: bool) -> None:
         return
     p.admitted("eu company renews before the cut", lab.renew(eu))
     try:
-        if not p.attempt("eu signer is cut", lambda: lab.cut_region("eu")):
+        if not p.attempt("eu signer is cut", lambda: lab.cut_region("eu", **_asked_kw(p))):
             return
         p.admitted("us company issues with eu cut", lab.issue(us, "licence"))
         p.admitted("us company renews with eu cut", lab.renew(us))
@@ -1160,9 +1202,11 @@ VERBS: dict[str, Callable[..., None]] = {
 PRODUCTION_VERBS: frozenset[str] = frozenset({"keys"})
 
 
-def run_verb(verb: str, lab: Lab, *, bench: bool, out: Callable[[str], None] = print) -> int:
-    """Run one verb and print its claims. 0 at least one held and none broken, 1 any broken or none held."""
-    p = Proof()
+def run_verb(
+    verb: str, lab: Lab, *, bench: bool, asked: str = "", out: Callable[[str], None] = print
+) -> int:
+    """Run one verb and print its claims. 0 at least one held and none broken, 1 any broken or none held. `asked` is the operator answer that admits stopping a protected bench signer (`_may_stop`)."""
+    p = Proof(asked=asked)
     try:
         VERBS[verb](lab, p, bench=bench)
     except LAB_ERRORS as exc:
@@ -1197,13 +1241,35 @@ def load_lab(*, bench: bool) -> Lab | None:
     return lab
 
 
+# The verbs that stop or cut a signer, and so the only ones `--protected-stop-asked` applies to.
+STOPPING_VERBS = frozenset({"signer", "region-loss"})
+
+
 def parse(argv: Sequence[str]) -> argparse.Namespace:
     ap = argparse.ArgumentParser(
         prog="./run.sh enterprise proof", description=__doc__.split("\n")[0]
     )
     ap.add_argument("verb", choices=sorted(VERBS))
     ap.add_argument("--bench", action="store_true", help="run against bench with fake companies")
-    return ap.parse_args(list(argv))
+    ap.add_argument(
+        "--protected-stop-asked",
+        default=None,
+        metavar=ASKED_FORM,
+        type=_asked_arg,
+        help="the operator answer that admits stopping a bench signer the bench-production "
+        f"declaration protects ({', '.join(sorted(STOPPING_VERBS))} only; never a production signer)",
+    )
+    args = ap.parse_args(list(argv))
+    if args.protected_stop_asked and args.verb not in STOPPING_VERBS:
+        ap.error(f"--protected-stop-asked applies to {', '.join(sorted(STOPPING_VERBS))} only")
+    return args
+
+
+def _asked_arg(value: str) -> str:
+    why = asked_shape_refusal(value)
+    if why:
+        raise argparse.ArgumentTypeError(why)
+    return value
 
 
 def main(argv: Sequence[str], *, lab: Lab | None = None) -> int:
@@ -1245,7 +1311,7 @@ def _run_bound(args: argparse.Namespace, lab: Lab | None) -> int:
             file=sys.stderr,
         )
         return 2
-    return run_verb(args.verb, bound, bench=args.bench)
+    return run_verb(args.verb, bound, bench=args.bench, asked=args.protected_stop_asked or "")
 
 
 if __name__ == "__main__":

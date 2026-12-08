@@ -861,14 +861,20 @@ BENCH_SIGNER_PREFIX = "signer-bench-"
 def stop_refusal(
     signer: str,
     *,
+    asked: str = "",
     protected: typing.Callable[[], typing.Sequence[bench_production.Protected]] | None = None,
 ) -> str:
-    """Why `signer` must not be stopped or cut, or "" when it may. The declaration (`.ci/config/bench-production.json`, or `protected`) is read first, whatever the name: `bench_production.signer_stop_refusal` over it refuses a signer whose region holds a declared subscription and refuses every signer while the declaration is empty, and an unreadable declaration is a refusal too (the guard fails closed). The name prefix never short-circuits that read (review b7ad4251.1). With no refusal declared, a bench signer (`signer-bench-*`) may be stopped briefly for enterprise fail-over checks (operator ruling ASKED:2026-12-08T11:36Z), and any other signer is a production signer and stays refused."""
+    """Why `signer` must not be stopped or cut, or "" when it may. The declaration (`.ci/config/bench-production.json`, or `protected`) is read first, whatever the name: `bench_production.signer_stop_refusal` over it refuses a signer whose region holds a declared subscription and refuses every signer while the declaration is empty, and an unreadable declaration is a refusal too (the guard fails closed). The name prefix never short-circuits that read (review b7ad4251.1). A declared-subscription refusal is lifted only by `asked` (operator ruling ASKED:2026-12-08T13:37Z), an operator answer `proof.asked_refusal` accepts (well formed, and a bench signer); it never lifts an empty or unreadable declaration's refusal. With no refusal declared, a bench signer (`signer-bench-*`) may be stopped briefly for enterprise fail-over checks (operator ruling ASKED:2026-12-08T11:36Z), and any other signer is a production signer and stays refused, whatever `asked` says."""
     try:
         entries = (protected or bench_production.load)()
         reason = bench_production.signer_stop_refusal(signer, entries) or ""
     except bench_production.ProductionRefusalError as exc:
-        reason = str(exc)
+        return str(exc)
+    if reason and entries and asked:
+        why = proof.asked_refusal(signer, asked)
+        if not why:
+            return ""
+        reason = "%s; %s" % (reason, why)
     if reason or signer.startswith(BENCH_SIGNER_PREFIX):
         return reason
     return "%s is a production signer and is never stopped or cut" % signer
@@ -877,6 +883,7 @@ def stop_refusal(
 def stop_signer(
     signer: str,
     *,
+    asked: str = "",
     run: Runner = run_process,
     env: typing.Mapping[str, str] | None = None,
     protected: typing.Callable[[], typing.Sequence[bench_production.Protected]] | None = None,
@@ -885,9 +892,16 @@ def stop_signer(
 
     The Worker is not deleted: a caller's `LICENSE_SIGNER` service binding does not reattach to a recreated Worker (account-bench answered SIGNER_UNAVAILABLE after the 2026-11-12 restart until a full deploy_bench). A signer without its private key refuses with SIGNER_KEY_UNSET, which its callers read as SIGNER_UNAVAILABLE. The secret list is read back after the delete, and a list still naming the key is a LabError.
 
-    A bench signer is admitted by `stop_refusal` (ASKED:2026-12-08T11:36Z) only when the declaration refuses nothing in its region; a production signer stays refused. Refused before the delete unless every name the redeploy refuses without (`deploy`'s check: CLOUDFLARE_API_TOKEN and both key names) is bound: on 2026-11-12 `proof signer --bench` without the deploy-signer profile stopped signer-bench-eu, failed the restart on the missing key and left bench signing down (SIGNER_UNAVAILABLE). A restart can still fail on Cloudflare's side; this refuses only what is knowable before the delete."""
+    A bench signer is admitted by `stop_refusal` (ASKED:2026-12-08T11:36Z) only when the declaration refuses nothing in its region, or when `asked` names an operator answer that lifts a declared-subscription refusal, which is printed to stderr; a production signer stays refused. Refused before the delete unless every name the redeploy refuses without (`deploy`'s check: CLOUDFLARE_API_TOKEN and both key names) is bound: on 2026-11-12 `proof signer --bench` without the deploy-signer profile stopped signer-bench-eu, failed the restart on the missing key and left bench signing down (SIGNER_UNAVAILABLE). A restart can still fail on Cloudflare's side; this refuses only what is knowable before the delete."""
     _require_bench_signer(signer)
     refusal = stop_refusal(signer, protected=protected)
+    if refusal and asked:
+        refusal = stop_refusal(signer, asked=asked, protected=protected)
+        if not refusal:
+            print(
+                "%s is protected and is stopped under the operator answer %s" % (signer, asked),
+                file=sys.stderr,
+            )
     if refusal:
         raise proof.LabError(refusal)
     source = os.environ if env is None else env
@@ -948,12 +962,13 @@ def _bench_signer(region: str) -> str:
 def cut_region(
     region: str,
     *,
+    asked: str = "",
     run: Runner = run_process,
     env: typing.Mapping[str, str] | None = None,
     protected: typing.Callable[[], typing.Sequence[bench_production.Protected]] | None = None,
 ) -> None:
-    """Bench only: stop the region's bench signer, under `stop_signer`'s refusals. Its control database is not cut (see the module docstring)."""
-    stop_signer(_bench_signer(region), run=run, env=env, protected=protected)
+    """Bench only: stop the region's bench signer, under `stop_signer`'s refusals and its `asked` override. Its control database is not cut (see the module docstring)."""
+    stop_signer(_bench_signer(region), asked=asked, run=run, env=env, protected=protected)
 
 
 def restore_region(

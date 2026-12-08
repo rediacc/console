@@ -401,6 +401,91 @@ def test_a_bench_named_signer_is_refused_when_the_declaration_protects_it(
     assert run.calls == []
 
 
+ASKED = "ASKED:2026-12-08T13:35Z"
+MALFORMED_ASKED = (
+    "",
+    "2026-12-08T13:35Z",
+    "ASKED:2026-12-08 13:35Z",
+    "ASKED:2026-12-08T13:35",
+    "ASKED:2026-13-40T25:99Z",
+    "ASKED:yes",
+    "ASKED:2026-12-08T13:35Z trailing",
+)
+
+
+def _protected_in(region: str):
+    def declared():
+        return [
+            bench_production.Protected(
+                DECLARED[0].subscription_id, "m", "production licences", region
+            )
+        ]
+
+    return declared
+
+
+@pytest.mark.parametrize("signer", ["signer-bench-eu", "signer-bench-us", "signer-bench-asia"])
+def test_a_protected_bench_signer_is_admitted_with_a_well_formed_operator_answer(
+    signer, monkeypatch, tmp_path, capsys
+):
+    """Operator ruling ASKED:2026-12-08T13:37Z: a protected bench signer may be stopped briefly when the caller names an operator answer `ASKED:<YYYY-MM-DDTHH:MM>Z`; the override is printed."""
+    _plant_regions(monkeypatch, tmp_path, {"eu": True, "us": True, "asia": True})
+    region = signer.rsplit("-", 1)[1]
+    here = _protected_in(region)
+    assert "production licences" in ds.stop_refusal(signer, protected=here)
+    assert ds.stop_refusal(signer, asked=ASKED, protected=here) == ""
+    run = FakeRun(json.dumps([{"name": "ACCOUNT_ED25519_PUBLIC_KEY"}]))
+    ds.stop_signer(signer, asked=ASKED, run=run, env=KEYS, protected=here)
+    ds.cut_region(region, asked=ASKED, run=run, env=KEYS, protected=here)
+    assert len([c for c in run.calls if "delete" in c]) == 2
+    err = capsys.readouterr().err
+    assert err.count(ASKED) == 2, err
+    assert signer in err
+    # control: an unprotected bench signer prints no override line
+    clear = _protected_in("us" if region != "us" else "eu")
+    ds.stop_signer(signer, asked=ASKED, run=run, env=KEYS, protected=clear)
+    assert ASKED not in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("asked", MALFORMED_ASKED)
+def test_a_malformed_operator_answer_does_not_admit_a_protected_bench_signer(asked):
+    here = _protected_in("eu")
+    reason = ds.stop_refusal("signer-bench-eu", asked=asked, protected=here)
+    assert "production licences" in reason
+    run = FakeRun()
+    with pytest.raises(proof.LabError, match="not stopped or cut"):
+        ds.stop_signer("signer-bench-eu", asked=asked, run=run, env=KEYS, protected=here)
+    with pytest.raises(proof.LabError, match="not stopped or cut"):
+        ds.cut_region("eu", asked=asked, run=run, env=KEYS, protected=here)
+    assert run.calls == []
+
+
+@pytest.mark.parametrize("signer", ["signer-eu", "signer-us", "account-bench", "signer-bench"])
+def test_the_operator_answer_never_admits_a_non_bench_signer(signer):
+    for declared in (lambda: DECLARED, lambda: _elsewhere(signer)):
+        reason = ds.stop_refusal(signer, asked=ASKED, protected=declared)
+        assert reason, signer
+    run = FakeRun()
+    with pytest.raises(proof.LabError, match="not a bench signer"):
+        ds.stop_signer(signer, asked=ASKED, run=run, env=KEYS, protected=lambda: DECLARED)
+    assert run.calls == []
+
+
+def test_the_operator_answer_never_applies_to_an_empty_or_unreadable_declaration():
+    def unreadable(*_a):
+        raise bench_production.ProductionRefusalError("cannot read; the guard fails closed")
+
+    assert "declares no protected subscription" in ds.stop_refusal(
+        "signer-bench-eu", asked=ASKED, protected=list
+    )
+    assert "fails closed" in ds.stop_refusal("signer-bench-eu", asked=ASKED, protected=unreadable)
+    run = FakeRun()
+    for declared in (list, unreadable):
+        with pytest.raises(proof.LabError):
+            ds.stop_signer("signer-bench-eu", asked=ASKED, run=run, env=KEYS, protected=declared)
+    assert run.calls == []
+
+
 def test_stop_refusal_reads_the_committed_declaration_by_default(monkeypatch):
     """Review b7ad4251.2: with no `protected` given, `bench_production.load` is read, and an unreadable declaration refuses (fails closed), for a production name and a bench name alike."""
     reads = []

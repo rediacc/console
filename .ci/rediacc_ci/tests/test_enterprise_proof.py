@@ -65,6 +65,9 @@ class FakeLab:
     version_asked: list[str] = dataclasses.field(default_factory=list)
     # signer -> why it must not be stopped (bench_production declares a subscription).
     stop_refusals: dict[str, str] = dataclasses.field(default_factory=dict)
+    # The refusal that stands even with an operator answer (an empty or unreadable declaration).
+    unoverridable: dict[str, str] = dataclasses.field(default_factory=dict)
+    asked_seen: list[tuple[str, str, str]] = dataclasses.field(default_factory=list)
     _lag_left: int = 0
     _old: tuple[frozenset[str], frozenset[str]] = (frozenset(), frozenset())
     # add
@@ -237,12 +240,17 @@ class FakeLab:
         self._rec("gone_callers")
         return list(self.gone) if bench else []
 
-    def stop_refusal(self, signer: str) -> str:
+    def stop_refusal(self, signer: str, *, asked: str = "") -> str:
         self._rec("stop_refusal")
+        if asked:
+            self.asked_seen.append(("stop_refusal", signer, asked))
+            return self.unoverridable.get(signer, "")
         return self.stop_refusals.get(signer, "")
 
-    def stop_signer(self, signer: str) -> None:
+    def stop_signer(self, signer: str, *, asked: str = "") -> None:
         self._rec("stop_signer")
+        if asked:
+            self.asked_seen.append(("stop_signer", signer, asked))
         self._transition()
         self.stopped.add(signer)
 
@@ -252,8 +260,10 @@ class FakeLab:
         if not self.restart_breaks:
             self.stopped.discard(signer)
 
-    def cut_region(self, region: str) -> None:
+    def cut_region(self, region: str, *, asked: str = "") -> None:
         self._rec("cut_region")
+        if asked:
+            self.asked_seen.append(("cut_region", region, asked))
         self._transition()
         self.cut.add(region)
 
@@ -921,6 +931,93 @@ def test_a_bench_named_signer_the_lab_declares_protected_is_refused() -> None:
         assert "stop_refusal" in lab.calls
         for call in ("stop_signer", "cut_region"):
             assert call not in lab.calls, (verb, call, lab.calls)
+
+
+ASKED = "ASKED:2026-12-08T13:35Z"
+
+
+def run_asked(verb: str, lab: FakeLab, asked: str) -> tuple[int, list[str]]:
+    lines: list[str] = []
+    rc = proof.run_verb(verb, cast("proof.Lab", lab), bench=True, asked=asked, out=lines.append)
+    return rc, lines
+
+
+def test_a_protected_bench_signer_is_stopped_with_a_well_formed_operator_answer() -> None:
+    for verb, driver in (("signer", "stop_signer"), ("region-loss", "cut_region")):
+        lab = FakeLab(stop_refusals={"signer-bench-eu": PRODUCTION})
+        rc, lines = run_asked(verb, lab, ASKED)
+        assert rc == 0, (verb, lines)
+        assert any(line.startswith("ok      signer-bench-eu may be stopped") for line in lines)
+        assert any(
+            line.startswith("note") and "signer-bench-eu" in line and ASKED in line
+            for line in lines
+        ), (verb, lines)
+        assert any(c[0] == driver and c[2] == ASKED for c in lab.asked_seen), lab.asked_seen
+        # control: without the answer the same lab refuses and stops nothing
+        lab = FakeLab(stop_refusals={"signer-bench-eu": PRODUCTION})
+        rc, lines = run(verb, lab)
+        assert rc == 1, (verb, lines)
+        assert driver not in lab.calls
+        assert not any(ASKED in line for line in lines)
+
+
+@pytest.mark.parametrize(
+    "asked",
+    ["2026-12-08T13:35Z", "ASKED:2026-12-08 13:35Z", "ASKED:2026-13-40T25:99Z", "ASKED:yes"],
+)
+def test_a_malformed_operator_answer_admits_nothing(asked: str) -> None:
+    lab = FakeLab(stop_refusals={"signer-bench-eu": PRODUCTION})
+    rc, lines = run_asked("signer", lab, asked)
+    assert rc == 1, lines
+    assert any(
+        line.startswith("BROKEN  signer-bench-eu may be stopped")
+        and "ASKED:<YYYY-MM-DDTHH:MM>Z" in line
+        for line in lines
+    ), lines
+    assert "stop_signer" not in lab.calls
+    assert lab.asked_seen == []
+
+
+def test_the_operator_answer_never_admits_a_production_signer() -> None:
+    lab = ProductionSigner(stop_refusals={"signer-eu": PRODUCTION})
+    rc, lines = run_asked("signer", lab, ASKED)
+    assert rc == 1, lines
+    assert any(
+        line.startswith("BROKEN  signer-eu may be stopped") and "bench signer" in line
+        for line in lines
+    ), lines
+    assert "stop_signer" not in lab.calls
+    assert lab.asked_seen == []
+    # a production signer the lab declares nothing for is still refused
+    rc, lines = run_asked("signer", ProductionSigner(), ASKED)
+    assert rc == 1, lines
+
+
+def test_the_operator_answer_does_not_lift_a_refusal_the_lab_keeps() -> None:
+    unarmed = "declares no protected subscription"
+    lab = FakeLab(
+        stop_refusals={"signer-bench-eu": unarmed}, unoverridable={"signer-bench-eu": unarmed}
+    )
+    rc, lines = run_asked("signer", lab, ASKED)
+    assert rc == 1, lines
+    assert any(unarmed in line for line in broken(lines)), lines
+    assert "stop_signer" not in lab.calls
+
+
+def test_the_cli_takes_the_operator_answer_for_the_stopping_verbs_only() -> None:
+    lab = FakeLab(stop_refusals={"signer-bench-eu": PRODUCTION})
+    argv = ["signer", "--bench", "--protected-stop-asked", ASKED]
+    assert proof.main(argv, lab=cast("proof.Lab", lab)) == 0
+    assert "stop_signer" in lab.calls
+    bad = ["signer", "--bench", "--protected-stop-asked", "ASKED:yes"]
+    lab = FakeLab(stop_refusals={"signer-bench-eu": PRODUCTION})
+    assert proof.main(bad, lab=cast("proof.Lab", lab)) == 2
+    assert lab.calls == []
+    other = ["replay", "--bench", "--protected-stop-asked", ASKED]
+    assert proof.main(other, lab=cast("proof.Lab", FakeLab())) == 2
+    # control: without the flag the protected bench signer is refused
+    lab = FakeLab(stop_refusals={"signer-bench-eu": PRODUCTION})
+    assert proof.main(["signer", "--bench"], lab=cast("proof.Lab", lab)) == 1
 
 
 class ProductionSigner(FakeLab):
