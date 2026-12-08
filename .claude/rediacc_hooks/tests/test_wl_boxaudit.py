@@ -850,47 +850,216 @@ def test_the_check_blocks_and_names_a_stale_run(monkeypatch):
     assert advisories == []
 
 
-def _fake_batch(tmp_path, pid, argv, cwd, age_min, now=1_000_000.0):
-    _fake_proc(tmp_path, pid, argv, cwd=cwd)
-    d = tmp_path / str(pid)
-    tick = os.sysconf("SC_CLK_TCK")
-    start = int((100000 - age_min * 60) * tick)
-    fields = ["S"] + ["0"] * 18 + [str(start)] + ["0"] * 5
-    (d / "stat").write_text("%d (python3) %s\n" % (pid, " ".join(fields)), encoding="utf-8")
-    (tmp_path / "stat").write_text("cpu 0\nbtime %d\n" % (now - 100000), encoding="utf-8")
-    return now
-
-
+NOW = 1_000_000.0
 BATCH = ["python3", "-m", "rediacc_ci", "worktree", "land", "--batch-all", "--all", "--me", ME]
+# The review 62bba439.1 spoof: the words in a free-form argv of a process that is no landing.
+SPOOF = [
+    "python3",
+    "-c",
+    "import time; time.sleep(600)",
+    "worktree",
+    "land",
+    "--batch-all",
+    "--me",
+    ME,
+]
+HOLD = ["/usr/bin/python3", "-I", "-c", "import sys; sys.stdin.buffer.read()"]
 
 
-def test_live_batch_landing_of_this_session_and_checkout_stands_the_check_down(tmp_path):
+def _land_fixture(tmp_path):
+    """`(proc dir, checkout root)`: a fake /proc whose boot time puts the fake now at NOW, and a checkout with a `.git` directory (the git common dir the landing records sit in)."""
+    proc = tmp_path / "proc"
     root = tmp_path / "co"
-    root.mkdir()
-    now = _fake_batch(tmp_path, 777, BATCH, root, 5)
-    runs = BA.live_batch_lands(ME, root, proc=str(tmp_path), now=now)
-    assert [p for p, _a, _c in runs] == [777]
-    note = BA.batch_standdown_note([("k", "l", "c")], runs)
+    proc.mkdir()
+    (root / ".git").mkdir(parents=True)
+    (proc / "stat").write_text("cpu 0\nbtime %d\n" % (NOW - 100000), encoding="utf-8")
+    return proc, root
+
+
+def _start(age_min):
+    return int((100000 - age_min * 60) * os.sysconf("SC_CLK_TCK"))
+
+
+def _fake_land_proc(proc, pid, argv, cwd, age_min=5, exe="/usr/bin/python3.14", ppid=1):
+    """One fake /proc entry: cmdline, cwd and exe links, a stat started `age_min` minutes before NOW, and a status naming `ppid`."""
+    d = proc / str(pid)
+    d.mkdir()
+    (d / "cmdline").write_bytes(b"\0".join(a.encode() for a in argv) + b"\0")
+    (d / "cwd").symlink_to(str(cwd))
+    (d / "exe").symlink_to(exe)
+    fields = ["S"] + ["0"] * 18 + [str(_start(age_min))] + ["0"] * 5
+    (d / "stat").write_text("%d (python3) %s\n" % (pid, " ".join(fields)), encoding="utf-8")
+    (d / "status").write_text("Name:\tpython3\nPPid:\t%d\n" % ppid, encoding="utf-8")
+
+
+def _lock(root, pid, label="batch:%s-1,%s-2" % (ME, ME)):
+    (root / ".git" / "rediacc-land.lock").write_text("%d %s\n" % (pid, label), encoding="utf-8")
+
+
+def _batches(proc, root, **kw):
+    return BA.live_batch_lands(ME, root, proc=str(proc), now=NOW, **kw)
+
+
+def test_a_batch_named_by_the_land_lock_stands_the_check_down(tmp_path):
+    proc, root = _land_fixture(tmp_path)
+    _fake_land_proc(proc, 777, BATCH, root)
+    _lock(root, 777)
+    rows, problems = _batches(proc, root)
+    assert [p for p, _a, _c in rows] == [777]
+    assert problems == []
+    note = BA.batch_standdown_note([("k", "l", "c")], rows)
     assert "pid 777" in note
     assert "stood down" in note
-    src = (pathlib.Path(BA.__file__).parent / "wl_checks.py").read_text(encoding="utf-8")
-    assert "live_batch_lands(me8, root)" in src
+    # Review 62bba439.3: the note says what the code does; no verdict is read.
+    assert "verdict" not in note
+    assert "%d minutes" % BA.BATCH_LAND_MAX_MIN in note
 
 
-def test_control_stale_foreign_checkout_or_absent_batch_does_not_stand_down(tmp_path):
-    root = tmp_path / "co"
+def test_a_batch_named_by_its_check_marker_stands_down_only_at_the_recorded_start(tmp_path):
+    proc, root = _land_fixture(tmp_path)
+    _fake_land_proc(proc, 778, BATCH, root)
+    marker = root / ".git" / ("rediacc-land.check.778")
+    marker.write_text("778 %d batch:%s-1\n" % (_start(5), ME), encoding="utf-8")
+    assert [p for p, _a, _c in _batches(proc, root)[0]] == [778]
+    # Control: the pid now belongs to a process started at another time.
+    marker.write_text("778 %d batch:%s-1\n" % (_start(9), ME), encoding="utf-8")
+    assert _batches(proc, root)[0] == []
+
+
+def test_a_batch_holding_a_lease_tree_of_this_session_stands_down(tmp_path):
+    proc, root = _land_fixture(tmp_path)
+    tree = root / ".claude" / "worktrees" / ("%s-5" % ME)
+    other = root / ".claude" / "worktrees" / "cafe1234-5"
+    tree.mkdir(parents=True)
+    other.mkdir(parents=True)
+    _fake_land_proc(proc, 779, BATCH, root)
+    _fake_land_proc(proc, 780, HOLD, other, ppid=779)
+    # Control: a holder in another session's lease tree names no batch of this session.
+    assert _batches(proc, root)[0] == []
+    _fake_land_proc(proc, 781, HOLD, tree, ppid=779)
+    assert [p for p, _a, _c in _batches(proc, root)[0]] == [779]
+
+
+def test_a_free_form_argv_carrying_the_land_words_does_not_stand_down(tmp_path):
+    """Review 62bba439.1: the spoof stood the check down for up to 120 minutes; it now does not, with or without a record naming its pid."""
+    proc, root = _land_fixture(tmp_path)
+    _fake_land_proc(proc, 900, SPOOF, root)
+    assert _batches(proc, root) == ([], [])
+    _lock(root, 900)
+    tree = root / ".claude" / "worktrees" / ("%s-5" % ME)
+    tree.mkdir(parents=True)
+    _fake_land_proc(proc, 901, HOLD, tree, ppid=900)
+    assert _batches(proc, root) == ([], [])
+
+
+def test_the_tool_argv_without_a_landing_record_or_under_another_exe_does_not_stand_down(tmp_path):
+    proc, root = _land_fixture(tmp_path)
+    _fake_land_proc(proc, 910, BATCH, root)
+    # A batch still before its first pick, or a process that only looks like one: no lock, marker or holder names it.
+    assert _batches(proc, root) == ([], [])
+    _fake_land_proc(proc, 911, BATCH, root, exe="/usr/bin/sleep")
+    _lock(root, 911)
+    assert _batches(proc, root) == ([], [])
+
+
+def test_control_stale_foreign_checkout_other_session_or_absent_batch_does_not_stand_down(tmp_path):
+    proc, root = _land_fixture(tmp_path)
     other = tmp_path / "other"
-    root.mkdir()
     other.mkdir()
-    assert BA.live_batch_lands(ME, root, proc=str(tmp_path)) == []
-    now = _fake_batch(tmp_path, 1, BATCH, root, 500)
-    assert BA.live_batch_lands(ME, root, proc=str(tmp_path), now=now) == []
-    now = _fake_batch(tmp_path, 2, BATCH, other, 5)
-    assert BA.live_batch_lands(ME, root, proc=str(tmp_path), now=now) == []
-    now = _fake_batch(tmp_path, 3, [*BATCH[:-1], "cafe1234"], root, 5)
-    assert BA.live_batch_lands(ME, root, proc=str(tmp_path), now=now) == []
-    now = _fake_batch(tmp_path, 4, ["vim", "land", "--batch-all", "--me", ME], root, 5)
-    assert BA.live_batch_lands(ME, root, proc=str(tmp_path), now=now) == []
+    assert _batches(proc, root) == ([], [])
+    _lock(root, 1)
+    assert _batches(proc, root) == ([], [])  # the lock names a pid that is gone
+    _fake_land_proc(proc, 1, BATCH, root, age_min=500)
+    assert _batches(proc, root)[0] == []
+    _fake_land_proc(proc, 2, BATCH, other)
+    _lock(root, 2)
+    assert _batches(proc, root)[0] == []
+    _fake_land_proc(proc, 3, [*BATCH[:-1], "cafe1234"], root)
+    _lock(root, 3)
+    assert _batches(proc, root)[0] == []
+    _fake_land_proc(proc, 4, BATCH, root)
+    _lock(root, 4, label="%s-9" % ME)  # a single-lease land, not a batch
+    assert _batches(proc, root)[0] == []
+
+
+def test_an_unreadable_land_lock_is_named_and_stands_nothing_down(tmp_path):
+    proc, root = _land_fixture(tmp_path)
+    _fake_land_proc(proc, 777, BATCH, root)
+    (root / ".git" / "rediacc-land.lock").mkdir()
+    rows, problems = _batches(proc, root)
+    assert rows == []
+    assert len(problems) == 1
+    assert "rediacc-land.lock" in problems[0]
+    (root / ".git" / "rediacc-land.lock").rmdir()
+    (root / ".git" / "rediacc-land.lock").write_text("garbage\n", encoding="utf-8")
+    rows, problems = _batches(proc, root)
+    assert rows == []
+    assert "no `<pid> <label>` line" in problems[0]
+
+
+def _drive_with_batches(checks, monkeypatch, tmp_path, setup):
+    """Run the real landed-work segment with `live_batch_lands` reading the fake /proc and checkout `setup(proc, root)` built (review 62bba439.2)."""
+    proc, root = _land_fixture(tmp_path)
+    setup(proc, root)
+    real = BA.live_batch_lands
+    monkeypatch.setattr(
+        BA, "live_batch_lands", lambda me, _root, **_k: real(me, root, proc=str(proc), now=NOW)
+    )
+    return _drive_landed_work(checks, monkeypatch, [], [])
+
+
+def _alive(proc, root):
+    _fake_land_proc(proc, 777, BATCH, root)
+    _lock(root, 777)
+
+
+def test_the_segment_files_an_advisory_while_a_batch_is_alive(monkeypatch, tmp_path):
+    checks = wlfix.import_wl("wl_checks")
+    vadds, advisories = _drive_with_batches(checks, monkeypatch, tmp_path, _alive)
+    assert [k for k, _t in vadds if k == "plan-box-owed"] == []
+    assert len(advisories) == 1
+    assert advisories[0][3] == "plan-box-owed"
+    assert "pid 777" in advisories[0][4]
+
+
+def test_the_segment_blocks_once_the_batch_is_gone(monkeypatch, tmp_path):
+    checks = wlfix.import_wl("wl_checks")
+    vadds, advisories = _drive_with_batches(
+        checks, monkeypatch, tmp_path, lambda _proc, root: _lock(root, 777)
+    )
+    texts = [t for k, t in vadds if k == "plan-box-owed"]
+    assert len(texts) == 1
+    assert "LANDED, AWAITING A TICK" in texts[0]
+    assert advisories == []
+
+
+def test_the_segment_blocks_once_the_batch_ages_out(monkeypatch, tmp_path):
+    checks = wlfix.import_wl("wl_checks")
+
+    def aged(proc, root):
+        _fake_land_proc(proc, 777, BATCH, root, age_min=BA.BATCH_LAND_MAX_MIN + 5)
+        _lock(root, 777)
+
+    vadds, advisories = _drive_with_batches(checks, monkeypatch, tmp_path, aged)
+    texts = [t for k, t in vadds if k == "plan-box-owed"]
+    assert len(texts) == 1
+    assert "LANDED, AWAITING A TICK" in texts[0]
+    assert advisories == []
+
+
+def test_the_segment_blocks_and_names_an_unreadable_land_lock(monkeypatch, tmp_path):
+    checks = wlfix.import_wl("wl_checks")
+
+    def unreadable(proc, root):
+        _fake_land_proc(proc, 777, BATCH, root)
+        (root / ".git" / "rediacc-land.lock").mkdir()
+
+    vadds, advisories = _drive_with_batches(checks, monkeypatch, tmp_path, unreadable)
+    texts = [t for k, t in vadds if k == "plan-box-owed"]
+    assert len(texts) == 1
+    assert "A batch landing could not be read" in texts[0]
+    assert "rediacc-land.lock" in texts[0]
+    assert advisories == []
 
 
 def _jsonl_append(path, row):

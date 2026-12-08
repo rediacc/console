@@ -6644,7 +6644,11 @@ def _stop_landed_work(ns):
                 1,
                 refresh_min=10,
             )
-        if _bo_rows and (_bo_batches := wl_boxaudit.live_batch_lands(me8, root)):
+        # A record of a batch landing that cannot be read stands nothing down and is named in the block (review 62bba439.1).
+        _bo_batches, _bo_batch_bad = (
+            wl_boxaudit.live_batch_lands(me8, root) if _bo_rows else ([], [])
+        )
+        if _bo_batches:
             outq_add(
                 ns["worklist"],
                 ns["session_id"],
@@ -6667,7 +6671,10 @@ def _stop_landed_work(ns):
                     ),
                     "me": me8,
                 }
-                + ("\n" + _bo_note if _bo_note else ""),
+                + ("\n" + _bo_note if _bo_note else "")
+                + "".join(
+                    "\nA batch landing could not be read: %s." % p for p in _bo_batch_bad[:3]
+                ),
                 subject=sorted(k for k, _l, _c in _bo_rows),
             )
     except Exception as exc:

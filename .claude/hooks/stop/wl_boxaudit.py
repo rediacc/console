@@ -1127,6 +1127,15 @@ def owed_split(rows, fresh, stale, max_age_min=JUDGE_RUN_MAX_MIN):
 
 
 BATCH_LAND_MAX_MIN = 120
+# The landing tool's own command line: `./run.sh worktree land ...` runs `python3 -m rediacc_ci worktree land ...`, so these are argv[1:5] exactly. A process that only carries the words somewhere in its argv (`python3 -c "..." worktree land --batch-all --me <me8>`) is no landing (review 62bba439.1).
+LAND_TOOL_ARGV = ("-m", "rediacc_ci", "worktree", "land")
+# The records a batch landing leaves under the git common directory (`.ci/rediacc_ci/dev/worktree_land_run.py`, `land_phase.py`), read here without importing them: the land lock `<pid> <label>` while it picks and runs its tail, a check marker `rediacc-land.check.<pid>` holding `<pid> <start ticks> <label>` (the format `land_phase.enter_check` writes; no landing calls it as of 2026-12-08, so a batch in its check phase is found by its holders), and one idle child per lease tree (`TreeHold`, from the first pick to each lease's gc step) whose cwd is that tree. A batch's label is `batch:<id>,<id>`.
+LAND_LOCK = "rediacc-land.lock"
+LAND_CHECK_PREFIX = "rediacc-land.check."
+BATCH_LABEL = "batch:"
+LEASE_TREES = (".claude", "worktrees")
+HOLD_ARGV = ("-I", "-c", "import sys; sys.stdin.buffer.read()")
+_STAT_STARTTIME = 19
 
 
 def _proc_age_min(proc, pid, now):
@@ -1134,7 +1143,7 @@ def _proc_age_min(proc, pid, now):
     try:
         with open(os.path.join(proc, str(pid), "stat"), "rb") as fh:
             tail = fh.read().decode("utf-8", "replace").rsplit(")", 1)[1].split()
-        start_ticks = int(tail[19])
+        start_ticks = int(tail[_STAT_STARTTIME])
         with open(os.path.join(proc, "stat"), encoding="utf-8") as fh:
             btime = next(int(ln.split()[1]) for ln in fh if ln.startswith("btime "))
         tick = os.sysconf("SC_CLK_TCK")
@@ -1143,28 +1152,150 @@ def _proc_age_min(proc, pid, now):
     return (now - (btime + start_ticks / tick)) / 60.0
 
 
+def _start_ticks(proc, pid):
+    """The start time of `pid` in clock ticks (`<proc>/<pid>/stat` field 22), or None when unreadable."""
+    try:
+        with open(os.path.join(proc, str(pid), "stat"), "rb") as fh:
+            return int(
+                fh.read().decode("utf-8", "replace").rsplit(")", 1)[1].split()[_STAT_STARTTIME]
+            )
+    except (OSError, IndexError, ValueError):
+        return None
+
+
+def _proc_argv(proc, pid):
+    """The argv of `pid`; raises OSError when it cannot be read."""
+    with open(os.path.join(proc, str(pid), "cmdline"), "rb") as fh:
+        return [a.decode("utf-8", "replace") for a in fh.read().split(b"\0") if a]
+
+
+def _proc_ppid(proc, pid):
+    """The parent pid of `pid` from `<proc>/<pid>/status`, or None when unreadable."""
+    try:
+        with open(os.path.join(proc, str(pid), "status"), encoding="utf-8", errors="replace") as fh:
+            return next(int(ln.split()[1]) for ln in fh if ln.startswith("PPid:"))
+    except (OSError, IndexError, ValueError, StopIteration):
+        return None
+
+
+def _git_common_dir(root):
+    """The git common directory of the checkout `root`: its `.git` directory, or for a linked tree the `commondir` its `.git` file points through. Raises OSError naming what could not be read."""
+    dot = pathlib.Path(root) / ".git"
+    if dot.is_dir():
+        return dot
+    text = dot.read_text(encoding="utf-8").strip()
+    if not text.startswith("gitdir:"):
+        raise OSError("%s names no gitdir" % dot)
+    gitdir = pathlib.Path(text[len("gitdir:") :].strip())
+    gitdir = gitdir if gitdir.is_absolute() else pathlib.Path(root) / gitdir
+    common = (gitdir / "commondir").read_text(encoding="utf-8").strip()
+    common_path = pathlib.Path(common)
+    return common_path if common_path.is_absolute() else gitdir / common_path
+
+
+def _batch_records(common, problems):
+    """`{pid: (start ticks or None, what)}` of the batch landings the land lock and the check markers under `common` name. A record that exists and cannot be read or parsed is appended to `problems` and names no pid: it never stands the check down."""
+    found = {}
+    lock = pathlib.Path(common) / LAND_LOCK
+    try:
+        words = lock.read_text(encoding="utf-8").split()
+    except FileNotFoundError:
+        words = None
+    except (OSError, ValueError) as exc:
+        problems.append(
+            "the land lock %s could not be read (%s: %s)" % (lock, type(exc).__name__, exc)
+        )
+        words = None
+    if words is not None:
+        if len(words) >= 2 and words[0].isascii() and words[0].isdigit():
+            if words[1].startswith(BATCH_LABEL):
+                found[int(words[0])] = (None, "the land lock")
+        else:
+            problems.append("the land lock %s holds no `<pid> <label>` line" % lock)
+    for marker in sorted(pathlib.Path(common).glob(LAND_CHECK_PREFIX + "*")):
+        try:
+            words = marker.read_text(encoding="utf-8").split(None, 2)
+        except FileNotFoundError:
+            continue
+        except (OSError, ValueError) as exc:
+            problems.append(
+                "the check marker %s could not be read (%s: %s)" % (marker, type(exc).__name__, exc)
+            )
+            continue
+        if len(words) < 3 or not (words[0].isdigit() and words[1].isdigit()):
+            problems.append("the check marker %s holds no `<pid> <start> <label>` line" % marker)
+            continue
+        if words[2].strip().startswith(BATCH_LABEL):
+            found.setdefault(int(words[0]), (int(words[1]) or None, "a check marker"))
+    return found
+
+
 def live_batch_lands(me, root, proc="/proc", now=None, max_min=BATCH_LAND_MAX_MIN):
-    """[(pid, age in minutes, command line)] of every `worktree land --batch-all|--batch ... --me <me>` process alive now, whose cwd is under `root` and which started under `max_min` minutes ago. Its own tick step judges the boxes it landed, so the owed check stands down for it: `--box-judge --write` beside it would race it on the plan files. The batch's landed set is not read, so it covers every owed box. A batch of another session or checkout, a stale one, and this hook's own process are not counted; none found is the empty list."""
+    """`(rows, problems)`: rows are `[(pid, age in minutes, command line)]` of every batch landing of this session alive now, problems the records that could not be read.
+
+    Its own tick step judges the boxes it landed, so the owed check stands down for it: `--box-judge --write` beside it would race it on the plan files. The batch's landed set is not read, so it covers every owed box. A process counts only when a record of the landing tool names its pid (the land lock or a check marker with a `batch:` label, or a lease-tree holder child of it under `root`'s lease trees) AND the pid is that tool: argv[1:5] is `-m rediacc_ci worktree land` under a python interpreter (its argv[0] and its exe), with `--batch` or `--batch-all` and `--me <me>`, its cwd under `root`, started under `max_min` minutes ago, and, for a check marker, started at the ticks the marker recorded. A free-form argv carrying the words, a batch of another session or checkout, a stale one and a batch still before its first pick (no lock, marker or holder yet) are not counted. A record that exists and cannot be read, or a live process a record names whose argv, exe or cwd cannot be read, is named in `problems` and stands nothing down (review 62bba439.1); a /proc entry that vanishes during the scan is skipped."""
     import time
 
     me8 = (me or "")[:8]
     now = time.time() if now is None else now
     root_real = os.path.realpath(str(root))
-    out = []
+    problems: list[str] = []
+    if not me8:
+        return [], problems
     try:
-        entries = os.listdir(proc)
-    except OSError:
-        return out
+        common = _git_common_dir(root)
+    except (OSError, ValueError) as exc:
+        problems.append(
+            "the git common directory of %s could not be read (%s: %s)"
+            % (root, type(exc).__name__, exc)
+        )
+        return [], problems
+    records = _batch_records(common, problems)
+    trees = os.path.join(root_real, *LEASE_TREES) + os.sep
+    try:
+        entries = [n for n in os.listdir(proc) if n.isdigit()]
+    except OSError as exc:
+        problems.append("%s could not be listed (%s)" % (proc, exc))
+        return [], problems
     for name in entries:
-        if not name.isdigit() or int(name) == os.getpid():
+        try:
+            argv = _proc_argv(proc, name)
+        except OSError:
+            continue
+        if tuple(argv[1:4]) != HOLD_ARGV:
             continue
         try:
-            with open(os.path.join(proc, name, "cmdline"), "rb") as fh:
-                argv = [a.decode("utf-8", "replace") for a in fh.read().split(b"\0") if a]
             cwd = os.path.realpath(os.readlink(os.path.join(proc, name, "cwd")))
         except OSError:
             continue
-        if "worktree" not in argv or "land" not in argv:
+        # The holder's tree is `<root>/.claude/worktrees/<me8>-<n>`: a lease of this session.
+        if not cwd.startswith(trees) or not cwd[len(trees) :].split(os.sep)[0].startswith(
+            me8 + "-"
+        ):
+            continue
+        parent = _proc_ppid(proc, name)
+        if parent is not None:
+            records.setdefault(parent, (None, "a lease-tree holder"))
+    out = []
+    for pid, (start, what) in sorted(records.items()):
+        if pid == os.getpid():
+            continue
+        if not os.path.isdir(os.path.join(proc, str(pid))):
+            continue
+        try:
+            argv = _proc_argv(proc, pid)
+            exe = os.path.basename(os.readlink(os.path.join(proc, str(pid), "exe")))
+            cwd = os.path.realpath(os.readlink(os.path.join(proc, str(pid), "cwd")))
+        except OSError as exc:
+            problems.append("pid %d, named by %s, could not be read (%s)" % (pid, what, exc))
+            continue
+        if (
+            not argv
+            or not os.path.basename(argv[0]).startswith("python")
+            or not exe.startswith("python")
+        ):
+            continue
+        if tuple(argv[1:5]) != LAND_TOOL_ARGV:
             continue
         if "--batch-all" not in argv and "--batch" not in argv:
             continue
@@ -1172,26 +1303,30 @@ def live_batch_lands(me, root, proc="/proc", now=None, max_min=BATCH_LAND_MAX_MI
             who = argv[argv.index("--me") + 1]
         else:
             who = next((a[5:] for a in argv if a.startswith("--me=")), "")
-        if not me8 or who[:8] != me8:
+        if who[:8] != me8:
             continue
         if cwd != root_real and not cwd.startswith(root_real + os.sep):
             continue
-        age = _proc_age_min(proc, name, now)
+        if start is not None and _start_ticks(proc, pid) != start:
+            continue
+        age = _proc_age_min(proc, pid, now)
         if age is None or age > max_min:
             continue
-        out.append((int(name), int(age), " ".join(argv)[:160]))
-    return sorted(out)
+        out.append((pid, int(age), " ".join(argv)[:160]))
+    return out, problems
 
 
-def batch_standdown_note(rows, batches):
+def batch_standdown_note(rows, batches, max_min=BATCH_LAND_MAX_MIN):
     """The advisory line that replaces the block while a batch landing of this session is alive."""
     return (
         "plan-box-owed stood down: %d landed box(es) await a tick and a batch landing of this "
-        "session is alive (%s); its tick step judges them, and the check blocks again if it ends "
-        "without a verdict."
+        "session is alive (%s); its tick step judges them. The stand-down lasts while that "
+        "process lives and is under %d minutes old; then every box still without an "
+        "investigation row blocks again."
         % (
             len(rows),
             ", ".join("pid %d, %d min old: %s" % (p, a, c) for p, a, c in batches[:3]),
+            max_min,
         )
     )
 
