@@ -326,10 +326,9 @@ FIXTURE_PR_SAFE = "11111111-2222-4333-8444-555555555555"
 
 
 def fixture_root(dest: pathlib.Path, root: pathlib.Path, *, fill: bool = True) -> pathlib.Path:
-    """A scratch tree holding copies of the map, the unrequested record and the refresh script, the map's `pr-safe` id filled with a fixture UUID unless `fill` is False. The real map holds the placeholder until the project exists, so a control that must reach the comparison runs here."""
+    """A scratch tree holding copies of the map, the unrequested record and the refresh script, the map's `pr-safe` id filled with a fixture UUID unless `fill` is False. The real map carries a real id or the placeholder; the scratch copy sets the fixture id, or the placeholder itself when `fill` is False, so neither control depends on the real map state."""
     doc = json.loads((root / MAP_REL).read_text(encoding="utf-8"))
-    if fill:
-        doc["projects"]["pr-safe"] = FIXTURE_PR_SAFE
+    doc["projects"]["pr-safe"] = FIXTURE_PR_SAFE if fill else bws_env.MAP_PROJECT_PLACEHOLDER
     for rel, text in (
         (MAP_REL, json.dumps(doc)),
         (UNREQUESTED_REL, (root / UNREQUESTED_REL).read_text(encoding="utf-8")),
