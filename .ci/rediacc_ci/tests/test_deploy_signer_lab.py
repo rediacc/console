@@ -354,51 +354,34 @@ def test_cut_and_restore_refuse_a_bench_region_that_is_not_deployable():
 
 
 @pytest.mark.parametrize("signer", ["signer-bench-eu", "signer-bench-us", "signer-bench-asia"])
-def test_stop_and_cut_refuse_while_bench_carries_production_data(signer, monkeypatch, tmp_path):
-    """Review b7fd0615.2: every bench region's signer is held to the production-data refusal, so the regions are marked deployable on a planted regions.json first (an undeployable region is refused for that reason instead, see the test above)."""
-    _plant_regions(monkeypatch, tmp_path, {"eu": True, "us": True, "asia": True})
-    run = FakeRun(json.dumps([{"name": "ACCOUNT_ED25519_PUBLIC_KEY"}]))
-    with pytest.raises(proof.LabError, match=r"bench carries production data.*hostinger"):
-        ds.stop_signer(signer, run=run, env=KEYS, protected=lambda: DECLARED)
-    with pytest.raises(proof.LabError, match="is not stopped or cut"):
-        ds.cut_region(signer.rsplit("-", 1)[1], run=run, env=KEYS, protected=lambda: DECLARED)
-    assert run.calls == []
-    assert "hostinger" in ds.stop_refusal(signer, protected=lambda: DECLARED)
-    # control: a declaration that holds nothing in this signer's region lets the stop delete the key
-    assert ds.stop_refusal(signer, protected=lambda: _elsewhere(signer)) == ""
-    ds.stop_signer(signer, run=run, env=KEYS, protected=lambda: _elsewhere(signer))
-    assert run.calls[0][len(ds.wrangler.ARGV) : len(ds.wrangler.ARGV) + 3] == [
-        "secret",
-        "delete",
-        "ACCOUNT_ED25519_PRIVATE_KEY",
-    ]
+def test_a_bench_signer_stop_and_cut_are_admitted_whatever_bench_declares(
+    signer, monkeypatch, tmp_path
+):
+    """Operator ruling ASKED:2026-12-08T11:36Z: a bench signer may be stopped briefly for enterprise fail-over checks, so a declared production subscription, an empty declaration and an unreadable one no longer refuse it."""
 
-
-@pytest.mark.parametrize("signer", ["signer-bench-eu", "signer-bench-us", "signer-bench-asia"])
-def test_an_empty_declaration_refuses_the_stop_and_the_cut(signer):
-    """Review 856c142a.1: an unarmed (empty) list fails closed, as it does for reset_bench."""
-    run = FakeRun(json.dumps([{"name": "ACCOUNT_ED25519_PUBLIC_KEY"}]))
-    assert "declares no protected subscription" in ds.stop_refusal(signer, protected=list)
-    with pytest.raises(proof.LabError, match="fails closed"):
-        ds.stop_signer(signer, run=run, env=KEYS, protected=list)
-    assert run.calls == []
-
-
-def test_an_unreadable_declaration_refuses_the_stop(monkeypatch):
     def unreadable(*_a):
         raise bench_production.ProductionRefusalError("cannot read; the guard fails closed")
 
-    monkeypatch.setattr(bench_production, "load", unreadable)
+    _plant_regions(monkeypatch, tmp_path, {"eu": True, "us": True, "asia": True})
+    for declared in (lambda: DECLARED, list, unreadable):
+        assert ds.stop_refusal(signer, protected=declared) == ""
+    run = FakeRun(json.dumps([{"name": "ACCOUNT_ED25519_PUBLIC_KEY"}]))
+    ds.stop_signer(signer, run=run, env=KEYS, protected=lambda: DECLARED)
+    ds.cut_region(signer.rsplit("-", 1)[1], run=run, env=KEYS, protected=list)
+    deletes = [c for c in run.calls if "delete" in c]
+    assert len(deletes) == 2
+
+
+@pytest.mark.parametrize("signer", ["signer-eu", "signer-us", "account-bench", "signer-bench"])
+def test_a_production_signer_stop_is_still_refused_with_a_reason(signer):
+    """Only `signer-bench-*` is admitted: every other name keeps the lab's refusal, declared or not, and nothing is deleted."""
     run = FakeRun()
-    assert "fails closed" in ds.stop_refusal("signer-bench-eu")
-    with pytest.raises(proof.LabError, match="fails closed"):
-        ds.cut_region("eu", run=run, env=KEYS)
+    assert "hostinger" in ds.stop_refusal(signer, protected=lambda: DECLARED)
+    assert "declares no protected subscription" in ds.stop_refusal(signer, protected=list)
+    assert ds.stop_refusal(signer, protected=lambda: _elsewhere(signer))
+    with pytest.raises(proof.LabError, match="not a bench signer"):
+        ds.stop_signer(signer, run=run, env=KEYS, protected=lambda: DECLARED)
     assert run.calls == []
-
-
-def test_stop_refusal_reads_the_declaration_by_default(monkeypatch):
-    monkeypatch.setattr(bench_production, "load", lambda *_a: DECLARED)
-    assert "production backups" in ds.stop_refusal("signer-bench-eu")
 
 
 def test_stop_signer_refuses_a_signer_that_still_lists_its_private_key():

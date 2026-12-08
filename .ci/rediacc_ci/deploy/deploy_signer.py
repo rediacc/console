@@ -855,17 +855,23 @@ def _require_bench_signer(signer: str) -> None:
         )
 
 
+BENCH_SIGNER_PREFIX = "signer-bench-"
+
+
 def stop_refusal(
     signer: str,
     *,
     protected: typing.Callable[[], typing.Sequence[bench_production.Protected]] | None = None,
 ) -> str:
-    """Why the bench signer `signer` must not be stopped or cut, or "" when it may: `bench_production.signer_stop_refusal` over `.ci/config/bench-production.json`, and a declaration that cannot be read is a refusal (the guard fails closed)."""
+    """Why `signer` must not be stopped or cut, or "" when it may. A bench signer (`signer-bench-*`) may be stopped briefly for enterprise fail-over checks, whatever `.ci/config/bench-production.json` declares (operator ruling ASKED:2026-12-08T11:36Z). Any other signer is a production signer and stays refused, with the lab's reason: `bench_production.signer_stop_refusal` over the declaration (an unreadable declaration is a refusal too, the guard fails closed), else a plain production-signer reason."""
+    if signer.startswith(BENCH_SIGNER_PREFIX):
+        return ""
     try:
         entries = (protected or bench_production.load)()
-        return bench_production.signer_stop_refusal(signer, entries) or ""
+        reason = bench_production.signer_stop_refusal(signer, entries) or ""
     except bench_production.ProductionRefusalError as exc:
-        return str(exc)
+        reason = str(exc)
+    return reason or "%s is a production signer and is never stopped or cut" % signer
 
 
 def stop_signer(
@@ -879,7 +885,7 @@ def stop_signer(
 
     The Worker is not deleted: a caller's `LICENSE_SIGNER` service binding does not reattach to a recreated Worker (account-bench answered SIGNER_UNAVAILABLE after the 2026-11-12 restart until a full deploy_bench). A signer without its private key refuses with SIGNER_KEY_UNSET, which its callers read as SIGNER_UNAVAILABLE. The secret list is read back after the delete, and a list still naming the key is a LabError.
 
-    Refused, right after the check that the name is a bench signer and before anything else, while `.ci/config/bench-production.json` declares a protected subscription (`stop_refusal`): bench then carries production licences, and a stopped signer stops their renewals. Refused before the delete unless every name the redeploy refuses without (`deploy`'s check: CLOUDFLARE_API_TOKEN and both key names) is bound: on 2026-11-12 `proof signer --bench` without the deploy-signer profile stopped signer-bench-eu, failed the restart on the missing key and left bench signing down (SIGNER_UNAVAILABLE). A restart can still fail on Cloudflare's side; this refuses only what is knowable before the delete."""
+    A bench signer is admitted by `stop_refusal` (ASKED:2026-12-08T11:36Z); a production signer stays refused. Refused before the delete unless every name the redeploy refuses without (`deploy`'s check: CLOUDFLARE_API_TOKEN and both key names) is bound: on 2026-11-12 `proof signer --bench` without the deploy-signer profile stopped signer-bench-eu, failed the restart on the missing key and left bench signing down (SIGNER_UNAVAILABLE). A restart can still fail on Cloudflare's side; this refuses only what is knowable before the delete."""
     _require_bench_signer(signer)
     refusal = stop_refusal(signer, protected=protected)
     if refusal:
