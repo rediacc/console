@@ -238,6 +238,22 @@ WORLD_CASES = [
         "python3 -c \"import os; os.system('echo use tee agent/reggate/main.jsonl')\"",
         False,
     ),
+    # A read flag counts only as `os.<FLAG>`; a bare name or another receiver may hold writing flags (review dd513d68.1).
+    (
+        "os.open with a bare O_RDONLY rebound to writing flags",
+        "python3 -c \"import os; O_RDONLY = os.O_WRONLY | os.O_APPEND; os.open('agent/worklist/d778be9d.jsonl', O_RDONLY)\"",
+        True,
+    ),
+    (
+        "os.open with another receiver's O_RDONLY",
+        "python3 -c \"import os, types; ns = types.SimpleNamespace(O_RDONLY=os.O_WRONLY); os.open('agent/worklist/d778be9d.jsonl', ns.O_RDONLY)\"",
+        True,
+    ),
+    (
+        "os.open of a store with os.O_RDONLY alone",
+        "python3 -c \"import os; os.close(os.open('agent/worklist/d778be9d.jsonl', os.O_RDONLY))\"",
+        False,
+    ),
 ]
 
 SHELL_CASES = load_table(STEM, "SHELL_CASES")

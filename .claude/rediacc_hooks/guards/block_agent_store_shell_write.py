@@ -237,9 +237,12 @@ def _py_os_flags_read(node):
     for leaf in stack:
         if isinstance(leaf, ast.BinOp) and isinstance(leaf.op, ast.BitOr):
             stack += [leaf.left, leaf.right]
-        elif getattr(leaf, "attr", getattr(leaf, "id", None)) not in _PY_OS_READ_FLAGS and not (
-            isinstance(leaf, ast.Constant) and leaf.value == 0 and type(leaf.value) is int
-        ):
+        # A read flag counts only as `os.<FLAG>`: a bare name or another receiver may be bound to anything (`O_RDONLY = os.O_WRONLY`, review dd513d68.1).
+        elif not (
+            isinstance(leaf, ast.Attribute)
+            and getattr(leaf.value, "id", None) == "os"
+            and leaf.attr in _PY_OS_READ_FLAGS
+        ) and not (isinstance(leaf, ast.Constant) and leaf.value == 0 and type(leaf.value) is int):
             return False
     return bool(stack)
 
