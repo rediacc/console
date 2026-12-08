@@ -874,10 +874,12 @@ RUNNER_TOKEN_RE = re.compile(
 )
 # A cluster the survey or `capacity` names (`CL-<id>`, `READY-<plan>`) takes the same hold when it cannot start (another lease owns its files, or its box is not doable in a lease): the `ready-unstaffed` check then leaves it out of `free` while the hold stands (`held_cluster_ids`), where an open note no longer staffs it.
 HOLD_CLUSTER_RE = r"(?:CL|READY)-[A-Za-z0-9_.-]+"
-# THE HOLD GRAMMAR (operator rulings ASKED:2026-12-04, item #57610e77). `runner-hold:<target> until:<clause>[,<clause>] -- <reason>`, the target a live target or a cluster id (HOLD_CLUSTER_RE), the clauses `lease:<id>` (the lease landed), `commit:<sha7-40>` (on the branch, as an ancestor of HEAD or through a `cherry picked from commit <sha>` line), `item:<id>` (the worklist item closed) and `box:<plan>#<sig8>` (the box ticked). A hold was prose before: its age was the only release, and a note re-stamped that age, so a stale hold could park a target for good. The groups are (target, the `until:` spec or "", reason).
+# Any other name holds only itself (item #4eac7404: `runner-hold:ciquick-measurements until:item:8f3901c5 -- ...`, item #53463464, never parsed): `runner_status` keys it by its name, which no live target and no cluster id equals, so it never staffs or holds a target it does not name. A name starts and ends with a letter or digit, so `CL-` is none.
+HOLD_NAME_RE = r"[A-Za-z0-9](?:[A-Za-z0-9_.-]*[A-Za-z0-9])?"
+# THE HOLD GRAMMAR (operator rulings ASKED:2026-12-04, item #57610e77). `runner-hold:<target> until:<clause>[,<clause>] -- <reason>`, the target a live target, a cluster id (HOLD_CLUSTER_RE) or any other name (HOLD_NAME_RE), the clauses `lease:<id>` (the lease landed), `commit:<sha7-40>` (on the branch, as an ancestor of HEAD or through a `cherry picked from commit <sha>` line), `item:<id>` (the worklist item closed) and `box:<plan>#<sig8>` (the box ticked). A hold was prose before: its age was the only release, and a note re-stamped that age, so a stale hold could park a target for good. The groups are (target, the `until:` spec or "", reason).
 HOLD_TOKEN_RE = re.compile(
-    r"(?<![\w-])runner-hold:(bench|hostinger|vm|prod|%s)(?:\s+until:(\S+))?\s+--\s+(\S[^\n]*?)(?=\s+runner(?:-hold)?:|$)"
-    % HOLD_CLUSTER_RE,
+    r"(?<![\w-])runner-hold:(%s)(?:\s+until:(\S+))?\s+--\s+(\S[^\n]*?)(?=\s+runner(?:-hold)?:|$)"
+    % HOLD_NAME_RE,
     re.MULTILINE,
 )
 UNTIL_REF_RES = {
@@ -1243,7 +1245,7 @@ def hold_resolver(root, items=(), session=""):
 
 
 def runner_status(items, session, now, live_ids=(), resolve=None) -> dict[str, tuple[str, str]]:
-    """{target: (state, note)} from this session's items, a held cluster keyed by its id (HOLD_CLUSTER_RE) beside the live targets. A target with no live token is absent. The states, strongest first:
+    """{target: (state, note)} from this session's items, a held cluster keyed by its id (HOLD_CLUSTER_RE) and any other named hold by its name (HOLD_NAME_RE) beside the live targets. A target with no live token is absent. The states, strongest first:
 
     - ("staffed", "#<id>"): a `runner:<target>` item open or leased whose worker is live (`live_ids`) or which moved in the last RUNNER_RECENT_MIN minutes. An item carrying the token in its own text is named before one carrying it only in a note.
     - ("held", "#<id>: <reason>"): a `runner-hold:<target> -- <reason>` item open, deferred or leased, created less than HOLD_MAX_MIN minutes ago (`_hold_age`: a note does not extend it). With `until:<clauses>` the hold stands while a clause does not hold or cannot be read, HOLD_UNTIL_MAX_MIN minutes at most, and the note ends "(until <each such clause and why>)".

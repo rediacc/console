@@ -1762,6 +1762,72 @@ def test_a_hold_with_until_expires_after_24_hours() -> None:
     assert WN.runner_status(outside, ME8, NOW, resolve=no) == {}
 
 
+# Item #4eac7404: a hold whose name is no live target and no cluster id (`runner-hold:ciquick-measurements until:item:8f3901c5 -- ...`, item #53463464) was invisible to the reader. Any `runner-hold:<name>` now parses with the same `until:` semantics, and a named hold never staffs or holds a live target it does not name.
+
+NAMED_HOLD = "runner-hold:ciquick-measurements until:item:8f3901c5 -- the timing runs wait for the proof cycle"
+
+
+def test_a_non_target_hold_parses_with_the_until_grammar() -> None:
+    assert WN.hold_tokens(NAMED_HOLD) == [
+        ("ciquick-measurements", [("item", "8f3901c5")], "the timing runs wait for the proof cycle")
+    ]
+
+
+def test_a_non_target_hold_holds_and_releases_by_its_clauses() -> None:
+    items = [hold("m1", NAMED_HOLD, 300)]
+    held = WN.runner_status(items, ME8, NOW, resolve=answers({("item", "8f3901c5"): False}))
+    assert held["ciquick-measurements"][0] == "held"
+    assert "(until item:8f3901c5 open)" in held["ciquick-measurements"][1]
+    released = WN.runner_status(items, ME8, NOW, resolve=answers({("item", "8f3901c5"): True}))
+    assert released == {
+        "ciquick-measurements": ("released", "#m1: until item:8f3901c5 closed, hold released")
+    }
+
+
+def test_a_non_target_hold_keeps_the_24_hour_cap_and_the_2_hour_prose_life() -> None:
+    no = answers({("item", "8f3901c5"): False})
+    inside = [hold("m1", NAMED_HOLD, WN.HOLD_UNTIL_MAX_MIN - 1)]
+    outside = [hold("m1", NAMED_HOLD, WN.HOLD_UNTIL_MAX_MIN + 1)]
+    assert WN.runner_status(inside, ME8, NOW, resolve=no)["ciquick-measurements"][0] == "held"
+    assert WN.runner_status(outside, ME8, NOW, resolve=no) == {}
+    prose = "runner-hold:ciquick-measurements -- the host is busy"
+    young = [hold("m2", prose, WN.HOLD_MAX_MIN - 1)]
+    old = [hold("m2", prose, WN.HOLD_MAX_MIN + 1)]
+    assert WN.runner_status(young, ME8, NOW)["ciquick-measurements"][0] == "held"
+    assert WN.runner_status(old, ME8, NOW) == {}
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        NAMED_HOLD,
+        "runner-hold:bench-proof until:item:8f3901c5 -- a name that starts with a target",
+        "runner-hold:vmcheck -- a prose hold whose name starts with a target",
+    ],
+)
+def test_a_non_target_hold_never_holds_a_live_target_or_a_cluster(text) -> None:
+    items = [hold("m1", text, 30)]
+    no = answers({("item", "8f3901c5"): False})
+    cap = hold_cap(items, no)
+    assert [t["target"] for t in WN.unstaffed(cap)] == ["bench", "vm"]
+    assert all(t["state"] == "unstaffed" for t in cap["targets"] if t["target"] != "prod")
+    assert WN.held_cluster_ids(WN.runner_status(items, ME8, NOW, resolve=no)) == {}
+
+
+def test_control_a_target_hold_with_the_same_clause_still_holds_its_target() -> None:
+    text = NAMED_HOLD.replace("ciquick-measurements", "bench")
+    items = [hold("m1", text, 30)]
+    no = answers({("item", "8f3901c5"): False})
+    assert WN.hold_tokens(text)[0][0] == "bench"
+    cap = hold_cap(items, no)
+    assert [t["target"] for t in WN.unstaffed(cap)] == ["vm"]
+    bench = next(t for t in cap["targets"] if t["target"] == "bench")
+    assert bench["state"] == "held"
+    assert (
+        bench["note"] == "#m1: the timing runs wait for the proof cycle (until item:8f3901c5 open)"
+    )
+
+
 def test_a_prose_hold_holds_at_119_minutes_and_is_gone_at_121() -> None:
     prose = "runner-hold:bench -- load above nproc"
     assert WN.runner_status([hold("h3", prose, 119)], ME8, NOW)["bench"] == (
@@ -1995,8 +2061,14 @@ def test_a_cluster_hold_parses_with_the_until_grammar() -> None:
     ]
 
 
-def test_control_a_cluster_word_that_is_no_cluster_id_still_parses_as_nothing() -> None:
-    assert WN.hold_tokens("runner-hold:cluster-a -- no such target") == []
+def test_a_cluster_word_that_is_no_cluster_id_parses_as_a_named_hold_but_holds_no_cluster() -> None:
+    """Item #4eac7404: any `runner-hold:<name>` parses, so `cluster-a` is a named hold; it is no cluster id, so it never leaves a cluster out of `free`. A name ending in `-` is still no name."""
+    assert WN.hold_tokens("runner-hold:cluster-a -- no such target") == [
+        ("cluster-a", [], "no such target")
+    ]
+    status = WN.runner_status([hold("h9", "runner-hold:cluster-a -- no such target", 10)], ME8, NOW)
+    assert status == {"cluster-a": ("held", "#h9: no such target")}
+    assert WN.held_cluster_ids(status) == {}
     assert WN.hold_tokens("runner-hold:CL- -- an empty id") == []
 
 
