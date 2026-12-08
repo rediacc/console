@@ -475,14 +475,35 @@ def test_sf10_control_a_readable_chain_reports_no_ancestor_error(store):
 # ---- worker:lead is live exactly while a background task of the session runs ----------------
 
 
+def _timers(tasks):
+    """The timers among `tasks`, by the Stop hook's own reading (`wl_wake.split_wakers`)."""
+    return wlfix.import_wl("wl_wake").split_wakers(tasks)[1]
+
+
+WAKE_TIMER = {
+    "id": "bgwake001",
+    "type": "shell",
+    "status": "running",
+    "command": "python3 .claude/hooks/stop/wl_wake.py %s --minutes 30" % ME,
+}
+
+
 @pytest.mark.parametrize(
-    ("tasks", "gone"),
+    ("tasks", "verdict", "gone"),
     [
-        ([{"id": "bgagent01", "type": "agent", "status": "running"}], False),
-        ([], True),
+        ([{"id": "bgagent01", "type": "agent", "status": "running"}], "unverifiable", False),
+        # The wake timer alone: a background shell task in the event's list, so it covers the lead while a process holds its stream.
+        ([WAKE_TIMER], "confirmed", False),
+        # CONTROL: the same timer with no process holding its stream does not cover the lead, the roster's shell rule.
+        ([WAKE_TIMER], "suspect", True),
+        ([], "unverifiable", True),
     ],
 )
-def test_liveness_ladder_reads_worker_lead_by_the_lead_covered_rule(store, tasks, gone):
+def test_liveness_ladder_reads_worker_lead_by_the_lead_covered_rule(
+    store, monkeypatch, tasks, verdict, gone
+):
+    assert [t for t in tasks if t["type"] == "shell"] == _timers(tasks)
+    monkeypatch.setattr(LV, "verify_background", lambda bg: {str(b["id"]): verdict for b in bg})
     rid = S.add_item(store.wl, ME, "(%s) lead drives this inline" % ME, root=store.root)
     until = WC.stamp_ahead(60)[:16] + "Z"
     S.lease_item(store.wl, ME, rid, until, "lead", "x", worker_verified=True)
