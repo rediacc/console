@@ -330,22 +330,59 @@ EVERY_MODE_KINDS = ("shape",)
 ADVISORY_SHOW = 5
 
 
-def groups_mode(root: str) -> tuple[str, str]:
-    """(mode, "") from GROUPS_CONFIG_REL under `root`, or ("", why) when it is missing, not JSON, or names no known mode."""
+def _config_at(root: str, ref: str, absent_ok: bool) -> tuple[dict | None, str]:
+    """(config, "") from GROUPS_CONFIG_REL at commit `ref`, (None, "") when the file is absent there and `absent_ok`, else (None, why)."""
     import json
 
-    path = pathlib.Path(root) / GROUPS_CONFIG_REL
+    if not commit_policy.git(["rev-parse", "--verify", "--quiet", "%s^{commit}" % ref], cwd=root):
+        return None, "%s is not a commit" % ref
+    # `cat-file -t` and not `-e`: `-e` prints nothing on success, which commit_policy.git returns as a falsy "".
+    if not commit_policy.git(
+        ["cat-file", "-t", "%s:%s" % (ref, GROUPS_CONFIG_REL)], cwd=root, lazy=True
+    ):
+        return None, ("" if absent_ok else "%s is absent at %s" % (GROUPS_CONFIG_REL, ref))
+    text = commit_policy.git(["show", "%s:%s" % (ref, GROUPS_CONFIG_REL)], cwd=root, lazy=True)
     try:
-        mode = json.loads(path.read_text(encoding="utf-8")).get("mode")
-    except (OSError, ValueError, AttributeError) as exc:
-        return "", "%s is unreadable (%s)" % (GROUPS_CONFIG_REL, type(exc).__name__)
+        cfg = json.loads(text or "")
+        mode, wiring = cfg.get("mode"), cfg.get("wiring")
+    except (ValueError, AttributeError) as exc:
+        return None, "%s at %s is unreadable (%s)" % (GROUPS_CONFIG_REL, ref, type(exc).__name__)
     if mode not in GROUPS_MODES:
-        return "", "%s names mode %r, not one of %s" % (
+        return None, "%s at %s names mode %r, not one of %s" % (
             GROUPS_CONFIG_REL,
+            ref,
             mode,
             ", ".join(GROUPS_MODES),
         )
-    return mode, ""
+    if (
+        not isinstance(wiring, list)
+        or not wiring
+        or not all(isinstance(w, str) and w for w in wiring)
+    ):
+        return None, "%s at %s: wiring is not a non-empty list of path globs" % (
+            GROUPS_CONFIG_REL,
+            ref,
+        )
+    return {"mode": mode, "wiring": wiring}, ""
+
+
+def groups_config(root: str, rev: str = "") -> tuple[dict | None, str]:
+    """({"mode", "wiring"}, "") read at the two commits the verdict judges, or (None, why) when either cannot be read.
+
+    The working tree is never read: a merge gate that took the config from the checkout, or from the PR head alone, would let a PR commit `"mode": "advisory"` (or a shorter `wiring`) and judge itself under it. The config is read at MERGE_BASE_REF and at `rev` ("" reads HEAD), and the stricter reading wins: `block` at either is block mode, and `wiring` is the union of both lists, so a PR can neither loosen the base's mode nor darken a group by dropping a wiring file, while a PR that switches to block or adds a wiring file is judged under it at once. A ref that does not resolve, or a file that is not JSON, names no known mode or carries no wiring at either, is a why (fail closed). The one absence admitted is the base lacking the file, which is the PR that introduces it; the head lacking it is a why.
+    """
+    base_cfg, why = _config_at(root, MERGE_BASE_REF, absent_ok=True)
+    if why:
+        return None, why
+    head_cfg, why = _config_at(root, rev or "HEAD", absent_ok=False)
+    if why or head_cfg is None:
+        return None, why
+    sides = [c for c in (base_cfg, head_cfg) if c]
+    mode = "block" if any(c["mode"] == "block" for c in sides) else "advisory"
+    wiring: list[str] = []
+    for c in sides:
+        wiring.extend(w for w in c["wiring"] if w not in wiring)
+    return {"mode": mode, "wiring": wiring}, ""
 
 
 def _advise(text: str) -> None:
@@ -359,13 +396,13 @@ def plan_merge_refusal(root: str, pr_body: str | None = None, rev: str = "") -> 
 
     THE RULE IS THE PLAN GROUP (merge groups R2, R6; operator rulings 2026-12-05 #9ad8fc32). `rediacc_ci.quality.plan_groups.verdict` judges every live plan's groups between the merge base of MERGE_BASE_REF and `rev` ("" reads HEAD) under `root`. A group lit at `rev` with an open box that the PR touches is `refused`, a group that shipped lit and complete and that the PR reopens is `shipped-reopened`, and a dark group merges freely, so a half-built feature rides a PR as long as nothing switches it on. `pr_body` is not read: no body line admits a merge (R7), and the parameter stays for the two callers' signature.
 
-    THE MODE DECIDES (operator decision 2026-12-05). In `block` mode the refused and shipped-reopened rows refuse, and a gate module that does not import, a revision that does not resolve, a tree with no live plan or an unreadable wiring file is a refusal with its reason (fail closed). In `advisory` mode those rows and errors print to stderr and nothing is refused. A `shape` row refuses in both modes. A mode that cannot be read refuses: without it the gate cannot tell which reading applies.
+    THE MODE DECIDES (operator decision 2026-12-05). In `block` mode the refused and shipped-reopened rows refuse, and a gate module that does not import, a revision that does not resolve, a tree with no live plan or an unreadable wiring file is a refusal with its reason (fail closed). In `advisory` mode those rows and errors print to stderr and nothing is refused. A `shape` row refuses in both modes. The mode and the wiring are read at MERGE_BASE_REF and `rev`, never the working tree: `block` at either wins and the wiring is their union (`groups_config`). A mode that cannot be read at either refuses: without it the gate cannot tell which reading applies.
     """
     del pr_body
-    mode, why = groups_mode(root)
-    if not mode:
+    config, why = groups_config(root, rev)
+    if config is None:
         return "the plan-group mode cannot be read: %s; the merge gate fails closed" % why
-    block = mode == "block"
+    block = config["mode"] == "block"
     try:
         groups = syspath.import_from_ci("rediacc_ci.quality.plan_groups")
     except (ImportError, SystemExit) as exc:
@@ -378,7 +415,7 @@ def plan_merge_refusal(root: str, pr_body: str | None = None, rev: str = "") -> 
         _advise(text)
         return ""
     try:
-        verdict = groups.verdict(MERGE_BASE_REF, rev or "HEAD", root)
+        verdict = groups.verdict(MERGE_BASE_REF, rev or "HEAD", root, config=config)
     except groups.CannotRunError as exc:
         text = "the plan groups cannot be judged: %s" % exc
     except (groups.UnknownReadError, OSError, ValueError, KeyError) as exc:
@@ -407,7 +444,7 @@ def plan_merge_refusal(root: str, pr_body: str | None = None, rev: str = "") -> 
         "%d plan group row(s) refuse the merge in %s mode (new work goes in a new phase; a half-built group stays dark): %s"
         % (
             len(rows),
-            mode,
+            config["mode"],
             " | ".join(row.line() for row in rows),
         )
     )

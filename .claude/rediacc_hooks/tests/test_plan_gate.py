@@ -777,7 +777,7 @@ def _group_git(root, *argv):
 
 def _group_commit(root, files):
     for rel, text in files.items():
-        p = root / rel
+        p = pathlib.Path(root) / rel
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(text, encoding="utf-8")
     _group_git(root, "add", "-A")
@@ -896,16 +896,84 @@ def test_a_shape_row_refuses_in_advisory_mode_too(tmp_path):
     assert "advisory mode" in got, got
 
 
-def test_a_verdict_that_cannot_run_refuses_only_in_block_mode(tmp_path, capsys):
+def test_an_unresolvable_merge_base_ref_fails_closed_in_every_mode(tmp_path):
     for mode in ("block", "advisory"):
         root, head = _lighting(tmp_path / mode, mode)
         _group_git(root, "update-ref", "-d", "refs/remotes/origin/main")
         got = plan_gate.plan_merge_refusal(root, None, rev=head)
-        if mode == "block":
-            assert "cannot be judged" in got, got
-        else:
-            assert got == "", got
-            assert "cannot be judged" in capsys.readouterr().err
+        assert "mode cannot be read" in got, got
+        assert "origin/main" in got, got
+
+
+def test_the_mode_is_read_at_the_judged_refs_not_the_working_tree(tmp_path):
+    root, head = _lighting(tmp_path, "block")
+    cfg = pathlib.Path(root) / ".ci" / "config" / "plan-groups.json"
+    cfg.write_text(json.dumps({"mode": "advisory", "wiring": []}), encoding="utf-8")
+    got = plan_gate.plan_merge_refusal(root, "Plan: agent/plans/PLAN-v.md", rev=head)
+    assert "PLAN-v.md#phase-1-vault-verb" in got, got
+    assert "block mode" in got, got
+
+
+def test_a_pr_head_that_commits_advisory_cannot_loosen_a_block_base(tmp_path):
+    loosened = json.dumps({"mode": "advisory", "wiring": ["packages/cli/src/cli.ts"]})
+    root, head = _group_repo(
+        tmp_path,
+        "block",
+        {
+            "agent/plans/PLAN-v.md": _group_plan(GROUP_HALF),
+            "packages/cli/src/commands/vault.ts": "1\n",
+        },
+        {"packages/cli/src/cli.ts": GROUP_LIT_CLI, ".ci/config/plan-groups.json": loosened},
+    )
+    got = plan_gate.plan_merge_refusal(root, "Plan: agent/plans/PLAN-v.md", rev=head)
+    assert "PLAN-v.md#phase-1-vault-verb" in got, got
+    assert "block mode" in got, got
+
+
+def test_a_head_that_switches_to_block_is_judged_in_block_mode(tmp_path):
+    tightened = json.dumps({"mode": "block", "wiring": ["packages/cli/src/cli.ts"]})
+    root, head = _group_repo(
+        tmp_path,
+        "advisory",
+        {
+            "agent/plans/PLAN-v.md": _group_plan(GROUP_HALF),
+            "packages/cli/src/commands/vault.ts": "1\n",
+        },
+        {"packages/cli/src/cli.ts": GROUP_LIT_CLI, ".ci/config/plan-groups.json": tightened},
+    )
+    got = plan_gate.plan_merge_refusal(root, "Plan: agent/plans/PLAN-v.md", rev=head)
+    assert "block mode" in got, got
+
+
+def test_a_mode_file_the_base_lacks_is_read_at_the_head_alone(tmp_path):
+    root, _ = _lighting(tmp_path, "block")
+    dark = _group_git(root, "rev-parse", "refs/remotes/origin/main")
+    _group_git(root, "checkout", "-q", "--detach", dark)
+    _group_git(root, "rm", "-q", ".ci/config/plan-groups.json")
+    _group_git(root, "commit", "-q", "-m", "no config")
+    _group_git(root, "update-ref", "refs/remotes/origin/main", "HEAD")
+    cfg = {"mode": "block", "wiring": ["packages/cli/src/cli.ts"]}
+    head = _group_commit(
+        root,
+        {".ci/config/plan-groups.json": json.dumps(cfg), "packages/cli/src/cli.ts": GROUP_LIT_CLI},
+    )
+    got = plan_gate.plan_merge_refusal(root, "Plan: agent/plans/PLAN-v.md", rev=head)
+    assert "block mode" in got, got
+
+
+def test_a_pr_head_that_drops_a_wiring_file_cannot_darken_a_group(tmp_path):
+    dropped = json.dumps({"mode": "block", "wiring": ["packages/other.ts"]})
+    root, head = _group_repo(
+        tmp_path,
+        "block",
+        {
+            "agent/plans/PLAN-v.md": _group_plan(GROUP_HALF),
+            "packages/cli/src/commands/vault.ts": "1\n",
+        },
+        {"packages/cli/src/cli.ts": GROUP_LIT_CLI, ".ci/config/plan-groups.json": dropped},
+    )
+    got = plan_gate.plan_merge_refusal(root, "Plan: agent/plans/PLAN-v.md", rev=head)
+    assert "PLAN-v.md#phase-1-vault-verb" in got, got
 
 
 def test_an_unimportable_gate_refuses_only_in_block_mode(tmp_path, monkeypatch, capsys):
@@ -926,9 +994,13 @@ def test_an_unimportable_gate_refuses_only_in_block_mode(tmp_path, monkeypatch, 
 
 
 def test_an_unreadable_mode_fails_closed(tmp_path):
-    root, head = _lighting(tmp_path, "block")
-    cfg = pathlib.Path(root) / ".ci" / "config" / "plan-groups.json"
-    cfg.write_text('{"mode": "sometimes"}', encoding="utf-8")
+    root, _ = _lighting(tmp_path, "block")
+    head = _group_commit(root, {".ci/config/plan-groups.json": '{"mode": "sometimes"}'})
     assert "mode cannot be read" in plan_gate.plan_merge_refusal(root, None, rev=head)
-    cfg.unlink()
+    head = _group_commit(root, {".ci/config/plan-groups.json": "not json"})
     assert "mode cannot be read" in plan_gate.plan_merge_refusal(root, None, rev=head)
+    _group_git(root, "rm", "-q", ".ci/config/plan-groups.json")
+    _group_git(root, "commit", "-q", "-m", "drop config")
+    head = _group_git(root, "rev-parse", "HEAD")
+    assert "mode cannot be read" in plan_gate.plan_merge_refusal(root, None, rev=head)
+    assert "mode cannot be read" in plan_gate.plan_merge_refusal(root, None, rev="no-such-rev")
