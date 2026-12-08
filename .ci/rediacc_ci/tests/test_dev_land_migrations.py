@@ -135,7 +135,7 @@ def test_two_leases_both_adding_0189_land_as_0189_and_the_next_free_number(repo,
     assert not (repo / "drizzle/0189_beta.sql").exists()
     assert_oracle(repo)
     entries = read_journal(repo)["entries"]
-    assert [e["tag"] for e in entries][-2:] == ["0189_alpha", "0192_beta"]
+    assert [e["tag"] for e in entries][-2:] == ["0191_owner_transfer", "0192_beta"]
     assert entries[-1]["when"] > entries[-2]["when"]
 
     renamed_test = repo / "tests/integration/migration-0192-beta.test.ts"
@@ -160,7 +160,7 @@ def test_a_free_number_is_untouched(repo, tmp_path):
     landed = lm.land_pick(repo, sha, records_dir=tmp_path / "records")
     assert landed.renames == []
     assert landed.bench_unapplied == []
-    assert read_journal(repo)["entries"][-1]["tag"] == "0189_alpha"
+    assert [e["tag"] for e in read_journal(repo)["entries"]] == sorted([*BASE_TAGS, "0189_alpha"])
     assert "Migration-Renumbered" not in sh(repo, "log", "-1", "--format=%B")
     assert_oracle(repo)
 
@@ -420,3 +420,33 @@ def test_an_added_line_starting_with_plus_plus_is_still_rewritten(repo, tmp_path
     lm.land_pick(repo, first, records_dir=records)
     lm.land_pick(repo, second, records_dir=records)
     assert (repo / "src/loop.c").read_text() == "++i; // migration 0192\n"
+
+
+# ---- #46cc012f: the rebuilt journal is in migration-number order ----
+
+
+def test_a_pick_with_a_free_number_below_the_newest_lands_in_number_order(repo, tmp_path):
+    sha = lease_commit(repo, "alpha")
+    lm.land_pick(repo, sha, records_dir=tmp_path / "records")
+    entries = read_journal(repo)["entries"]
+    assert [e["tag"] for e in entries] == sorted(e["tag"] for e in entries)
+    assert [e["idx"] for e in entries] == list(range(len(entries)))
+    assert_oracle(repo)
+
+
+def test_control_a_pick_above_the_newest_number_goes_last(repo, tmp_path):
+    sha = lease_commit(repo, "gamma", number="0192")
+    lm.land_pick(repo, sha, records_dir=tmp_path / "records")
+    entries = read_journal(repo)["entries"]
+    assert entries[-1]["tag"] == "0192_gamma"
+    assert [e["tag"] for e in entries] == sorted(e["tag"] for e in entries)
+    assert_oracle(repo)
+
+
+def test_the_oracle_flags_entries_out_of_number_order():
+    entries = [
+        {"idx": 0, "when": 1, "tag": "0217_b"},
+        {"idx": 1, "when": 2, "tag": "0216_a"},
+    ]
+    found = lm.problems(entries, ["0216_a", "0217_b"])
+    assert any("number order" in f for f in found)

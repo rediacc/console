@@ -103,7 +103,10 @@ def problems(entries: list[dict], files: Iterable[str]) -> list[str]:
                 "entry %s has a `when` not above %s's"
                 % (entry.get("tag"), entries[i - 1].get("tag"))
             )
-    tags = sorted(str(e.get("tag")) for e in entries)
+    listed = [str(e.get("tag")) for e in entries]
+    if listed != sorted(listed):
+        found.append("entries are not in migration number order: %s" % ", ".join(listed))
+    tags = sorted(listed)
     files = sorted(files)
     if tags != files:
         missing = sorted(set(tags) - set(files))
@@ -244,13 +247,18 @@ def _rebuild_journal(repo, sha: str, renames) -> None:
     journal = _journal_at(repo, "HEAD")
     before = {e.get("tag") for e in _journal_at(repo, "%s^" % sha)["entries"]}
     entries = list(journal["entries"])
+    brought = []
     for picked in _journal_at(repo, sha)["entries"]:
         if picked.get("tag") in before or any(e.get("tag") == picked.get("tag") for e in entries):
             continue
-        entry = dict(picked, tag=rename.get(picked.get("tag"), picked.get("tag")), idx=len(entries))
-        if entries:
-            entry["when"] = max(int(entry.get("when", 0)), int(entries[-1].get("when", 0)) + 1)
-        entries.append(entry)
+        brought.append(dict(picked, tag=rename.get(picked.get("tag"), picked.get("tag"))))
+    # Migration-number order, the order drizzle applies them in: a free number below HEAD's newest lands in its place.
+    ordered = sorted([*entries, *brought], key=lambda e: str(e.get("tag")))
+    when = 0
+    for i, entry in enumerate(ordered):
+        entry["idx"] = i
+        entry["when"] = when = max(int(entry.get("when", 0)), when + 1 if i else 0)
+    entries = ordered
     journal["entries"] = entries
     (pathlib.Path(repo) / JOURNAL).write_text(json.dumps(journal, indent=2) + "\n")
     _git(repo, "add", "--", JOURNAL)
