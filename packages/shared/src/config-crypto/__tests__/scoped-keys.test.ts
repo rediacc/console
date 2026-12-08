@@ -16,7 +16,7 @@ import {
 import { fromBase64 } from '../aes.js';
 import { importNonExtractableCek } from '../cek-companions.js';
 import { encodeJson, parseSealedRequestPayload } from '../exec-transport.js';
-import { openRunTail, openRunTailWithCek, sealRunTail } from '../run-tail.js';
+import { openRunResult, openRunResultWithCek, sealRunResult } from '../run-result.js';
 import {
   conversationKeyGrant,
   deriveAiConversationKey,
@@ -42,29 +42,32 @@ describe('run tail scopes', () => {
     expect(runTailScopeOf(':leading')).toBe('run::leading');
   });
 
-  it('a tail sealed under its scope key opens with the CEK from the run id alone', async () => {
+  it('an object sealed under its result scope key opens with the CEK from the run id alone', async () => {
     const key = cek();
-    const scope = await deriveRunTailScopeKey(key, 'org-1', runTailScopeOf('conv-a:t1'));
-    const sealed = await sealRunTail(scope, 'org-1', 'conv-a:t1', 'line 1\nline 2');
-    expect(await openRunTailWithCek(key, 'org-1', 'conv-a:t1', sealed)).toBe('line 1\nline 2');
-    expect(await openRunTail(scope, 'org-1', 'conv-a:t1', sealed)).toBe('line 1\nline 2');
+    const scope = await deriveRunResultScopeKey(key, 'org-1', runTailScopeOf('conv-a:t1'));
+    const ctx = { orgId: 'org-1', runId: 'conv-a:t1', cekGeneration: 2 };
+    const sealed = await sealRunResult(scope, ctx, { result: null, tail: 'line 1\nline 2' });
+    expect((await openRunResultWithCek(key, ctx, sealed)).tail).toBe('line 1\nline 2');
+    expect((await openRunResult(scope, ctx, sealed)).tail).toBe('line 1\nline 2');
   });
 
-  it('a scope key opens nothing of another scope, and the CEK itself is not a tail key', async () => {
+  it('a scope key opens nothing of another scope, and the CEK itself is not a result key', async () => {
     const key = cek();
-    const convA = await deriveRunTailScopeKey(key, 'org-1', 'conversation:conv-a');
-    const runX = await deriveRunTailScopeKey(key, 'org-1', 'run:x');
+    const convA = await deriveRunResultScopeKey(key, 'org-1', 'conversation:conv-a');
+    const runX = await deriveRunResultScopeKey(key, 'org-1', 'run:x');
+    const input = { result: null, tail: 'secret' };
+    const ctx = (runId: string) => ({ orgId: 'org-1', runId, cekGeneration: 0 });
     // The conversation A key seals a run of conversation B: the browser derives B's key and it fails.
-    const crossConv = await sealRunTail(convA, 'org-1', 'conv-b:t1', 'secret');
-    await expect(openRunTailWithCek(key, 'org-1', 'conv-b:t1', crossConv)).rejects.toThrow();
+    const crossConv = await sealRunResult(convA, ctx('conv-b:t1'), input);
+    await expect(openRunResultWithCek(key, ctx('conv-b:t1'), crossConv)).rejects.toThrow();
     // A run key sealing another run fails the same way.
-    const crossRun = await sealRunTail(runX, 'org-1', 'y', 'secret');
-    await expect(openRunTailWithCek(key, 'org-1', 'y', crossRun)).rejects.toThrow();
-    // A tail sealed straight under the CEK does not open (the CEK is never a tail key).
-    const underCek = await sealRunTail(key, 'org-1', 'x', 'secret');
-    await expect(openRunTailWithCek(key, 'org-1', 'x', underCek)).rejects.toThrow();
+    const crossRun = await sealRunResult(runX, ctx('y'), input);
+    await expect(openRunResultWithCek(key, ctx('y'), crossRun)).rejects.toThrow();
+    // An object sealed straight under the CEK does not open (the CEK is never a result key).
+    const underCek = await sealRunResult(key, ctx('x'), input);
+    await expect(openRunResultWithCek(key, ctx('x'), underCek)).rejects.toThrow();
     // Another org's key for the same scope differs.
-    const otherOrg = await deriveRunTailScopeKey(key, 'org-2', 'run:x');
+    const otherOrg = await deriveRunResultScopeKey(key, 'org-2', 'run:x');
     expect(Array.from(otherOrg)).not.toEqual(Array.from(runX));
   });
 });

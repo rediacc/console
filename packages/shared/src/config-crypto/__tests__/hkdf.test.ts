@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sealAiTitle } from '../../ai/seal.js';
 import { cekWrap, deriveWrappingKey } from '../cek.js';
 import { hkdfDeriveKey } from '../hkdf.js';
-import { sealRunTail } from '../run-tail.js';
+import { sealRunResult } from '../run-result.js';
 import { sdkDerive } from '../sdk.js';
 
 /** Random bytes over a plain ArrayBuffer, the BufferSource Web Crypto takes. */
@@ -47,8 +47,16 @@ describe('hkdfDeriveKey extractability', () => {
     expect((await crypto.subtle.exportKey('raw', key)).byteLength).toBe(32);
   });
 
-  it('keeps the run-tail and AI conversation subkeys non-extractable', async () => {
-    expect(await extractableFlags(() => sealRunTail(ikm, 'org', 'run', 'tail'))).toEqual([false]);
+  it('keeps the run-result and AI conversation subkeys non-extractable', async () => {
+    expect(
+      await extractableFlags(() =>
+        sealRunResult(
+          ikm,
+          { orgId: 'org', runId: 'run', cekGeneration: 1 },
+          { result: null, tail: 'tail' }
+        )
+      )
+    ).toEqual([false]);
     expect(
       await extractableFlags(() =>
         sealAiTitle(
