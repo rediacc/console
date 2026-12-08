@@ -18,6 +18,10 @@ Updated: 2026-12-08
 - R4 (operator, ~18:1xZ): implement now, without waiting on a plan; this file records the remaining work (operator, ~19:3xZ).
 - Inherited: enterprise secrets are sensitive; production data on hostinger is never wiped; secret values ride stdin or files, never argv; clean break with no dual-read path; pull-request jobs never get `id-token: write` (PLAN-pr-path-ephemeral-credentials.md D2), so they read through a short-lived `BAO_PR_TOKEN` minted by a main-only workflow.
 
+## Decisions taken while the operator was away
+
+- D1 (2026-12-08 ~19:3xZ, for OB4): the `pr-safe` token role's max TTL is raised from 1 h to 2 h on the live store (`auth/token/roles/pr-safe` token_explicit_max_ttl 7200, still orphan, non-renewable, pr-safe only), and the minter runs every 30 minutes, so a leaked pull-request token lives at most 2 h instead of the 48 h the draft design assumed. Overridable: a longer TTL needs only the role change and the minter schedule.
+
 ## Context: what is live (2026-12-08)
 
 - OpenBao 2.7.3 in rdc repo `openbao` on hostinger, autostart on, laid out like gitlab (a fork gets `bao-fork-<tag>.hostinger.rediacc.io`, never the production name). Static seal: a 32-byte key generated once by `up()` inside the repo's LUKS mount. `https://bao.rediacc.io/v1/sys/health` answers initialized, unsealed; the store survives a restart. DNS rides the existing `*.rediacc.io` wildcard (DNS-only).
