@@ -1249,3 +1249,50 @@ def test_stale_note_rows_list_old_notes_whose_unblocker_moved() -> None:
     assert rows[0]["plan"] == "PLAN-fx.md"
     assert "updated after the note" in rows[0]["why"]
     assert rows[0]["age"] >= BT.STALE_NOTE_MIN
+
+
+def test_newest_step_log_reads_the_stamped_steps_file_and_its_wall(
+    tmp_path: pathlib.Path,
+) -> None:
+    main = tmp_path / "console"
+    old = main / ".git" / "rediacc-land-queue"
+    old.mkdir(parents=True)
+    (old / "1.then.log").write_text("step stale rc=0 old\n", encoding="utf-8")
+    saved = main / ".ci" / "cache" / "proof-cycle"
+    saved.mkdir(parents=True)
+    (saved / "steps-20261208T070100Z.log").write_text(
+        "step freeze rc=0 snap wall=30s start=2026-12-08T07:01:00Z end=2026-12-08T07:01:30Z\n"
+        "step live:bench rc=1 3 boxes red wall=700s start=2026-12-08T07:01:30Z end=2026-12-08T07:13:10Z\n",
+        encoding="utf-8",
+    )
+    # the land-queue log is older, so the stamped steps file is the newest.
+    __import__("os").utime(old / "1.then.log", (1_000_000_000, 1_000_000_000))
+    path, text = BT.newest_step_log(main)
+    assert path.endswith("steps-20261208T070100Z.log")
+    steps = BT.parse_step_lines(text)
+    assert [(s["name"], s["wall"]) for s in steps] == [("freeze", 30), ("live:bench", 700)]
+    assert steps[1]["detail"] == "3 boxes red"
+    assert steps[1]["start"] == "2026-12-08T07:01:30Z"
+    assert BT.step_time_notice(steps) == ""
+    # control: with no saved steps file the land-queue log is still read.
+    for f in saved.iterdir():
+        f.unlink()
+    assert BT.newest_step_log(main)[0].endswith("1.then.log")
+
+
+def test_the_holds_table_lists_every_expired_id_in_full_under_the_count(
+    monkeypatch, capsys
+) -> None:
+    """The count line cut its id list at 200 characters; the full ids now print on their own line. The JSON form is test_holds_json_carries_every_hold_id_flag_and_condition_expired_included."""
+    items = [
+        _item("h2bbbbbbbbbb", "runner-hold:vm until:item:zzzz0002 -- wait", first=2000),
+        _item("h1aaaaaaaaaa", "runner-hold:bench until:item:zzzz0001 -- wait"),
+    ]
+    real = BT._hooks()
+    monkeypatch.setattr(real[2], "hold_resolver", lambda *_a: _never)
+    BT.print_holds("d778be9d", items, NOW, {}, [])
+    table = capsys.readouterr().out
+    assert "EXPIRED ids: h2bbbbbbbbbb" in table
+    # control: with no expired hold there is no id line.
+    BT.print_holds("d778be9d", items[1:], NOW, {}, [])
+    assert "EXPIRED ids:" not in capsys.readouterr().out

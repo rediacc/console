@@ -6,10 +6,12 @@ A throwaway console on a development branch stands in for the main checkout; the
 from __future__ import annotations
 
 import dataclasses
+import datetime
 import hashlib
 import importlib
 import os
 import pathlib
+import re
 import shlex
 import signal
 import subprocess
@@ -672,7 +674,8 @@ def test_the_default_emit_writes_the_step_lines_to_a_dated_file(repo, capsys):
     shown = [x for x in capsys.readouterr().out.splitlines() if x.startswith("step ")]
     files = sorted((repo / ".ci" / "cache" / "proof-cycle").glob("steps-*.log"))
     assert len(files) == 1
-    assert files[0].read_text(encoding="utf-8").splitlines() == shown
+    saved = files[0].read_text(encoding="utf-8").splitlines()
+    assert [re.sub(r" wall=\d+s start=\S+ end=\S+$", "", x) for x in saved] == shown
     assert shown[0].startswith("step freeze rc=0")
 
 
@@ -2545,3 +2548,43 @@ def test_provision_replaced_reads_the_real_provision_detail():
         "renet on h was e16e5b1294cc, now the proof tree's 9b6e07424522 (`x`)"
     )
     assert not proof_cycle.provision_replaced("renet on h is the proof tree's 9b6e07424522")
+
+
+def test_the_saved_step_lines_carry_per_step_stamps_and_stdout_stays_plain(repo, capsys):
+    """Blind spot 2026-12-08: the saved step lines carried rc and detail only, so the timings table had no per-step wall time."""
+    fake = Fake(repo.parent / "console-proof", boxes=ALL)
+    proof_cycle.run_cycle(repo, me=ME, runners=fake.runners(), targets=["vm", "bench"])
+    shown = capsys.readouterr().out.splitlines()
+    saved = sorted((repo / ".ci" / "cache" / "proof-cycle").glob("steps-*.log"))
+    assert len(saved) == 1, saved
+    lines = saved[0].read_text(encoding="utf-8").splitlines()
+    assert lines
+    for line in lines:
+        assert re.search(r" wall=\d+s start=\S+Z end=\S+Z$", line), line
+    # stdout stays the plain lines: the stamps are saved, not printed.
+    assert not any("wall=" in line and "start=" in line for line in shown)
+
+
+def test_step_file_stamps_each_step_from_the_previous_end_and_survives_a_bad_path(tmp_path, capsys):
+    t0 = datetime.datetime(2026, 12, 8, 7, 0, 0, tzinfo=datetime.UTC)
+    ticks = iter([t0, t0 + datetime.timedelta(seconds=30), t0 + datetime.timedelta(seconds=100)])
+    emit = proof_cycle._step_file_emit(tmp_path, clock=lambda: next(ticks))
+    emit("step freeze rc=0 snapshot")
+    emit("some note")
+    emit("step prepare rc=0")
+    assert capsys.readouterr().out.splitlines() == [
+        "step freeze rc=0 snapshot",
+        "some note",
+        "step prepare rc=0",
+    ]
+    saved = sorted((tmp_path / ".ci" / "cache" / "proof-cycle").glob("steps-*.log"))
+    assert [p.name for p in saved] == ["steps-20261208T070000Z.log"]
+    assert saved[0].read_text(encoding="utf-8").splitlines() == [
+        "step freeze rc=0 snapshot wall=30s start=2026-12-08T07:00:00Z end=2026-12-08T07:00:30Z",
+        "step prepare rc=0 wall=70s start=2026-12-08T07:00:30Z end=2026-12-08T07:01:40Z",
+    ]
+    # control: a folder that cannot be written never fails the cycle.
+    blocked = tmp_path / "file"
+    blocked.write_text("x", encoding="utf-8")
+    proof_cycle._step_file_emit(blocked)("step a rc=0")
+    assert capsys.readouterr().out.splitlines() == ["step a rc=0"]

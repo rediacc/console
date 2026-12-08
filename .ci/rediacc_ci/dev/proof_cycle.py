@@ -1412,18 +1412,40 @@ def _print(line):
     sys.stdout.flush()
 
 
-def _step_file_emit(main):
-    """The default `emit`: each line to stdout, and each `step ...` line also to `steps-<UTC stamp>.log` under the main checkout's proof-cycle cache folder, so a reader finds the newest cycle's steps without the terminal."""
-    stamp = datetime.datetime.now(datetime.UTC).strftime("%Y%m%dT%H%M%SZ")
-    path = main / LOG_REL / ("steps-%s.log" % stamp)
+STEP_STAMPED = re.compile(r"^step \S+ rc=-?\d+\b")
+
+
+def _utc_now():
+    return datetime.datetime.now(datetime.UTC)
+
+
+def _stamp(moment):
+    return moment.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _step_file_emit(main, clock=_utc_now):
+    """The default `emit`: each line to stdout, and each `step ...` line also to `steps-<UTC stamp>.log` under the main checkout's proof-cycle cache folder, so a reader finds the newest cycle's steps without the terminal. A saved `step <name> rc=<n>` line carries ` wall=<n>s start=<UTC> end=<UTC>`: its end is the moment the line is emitted and its start the previous step line's end (this emitter's creation for the first), so lanes that run side by side show the gap between reports, not an exact own time. Stdout keeps the plain line."""
+    begun = clock()
+    path = main / LOG_REL / ("steps-%s.log" % begun.strftime("%Y%m%dT%H%M%SZ"))
+    state = {"last": begun}
 
     def emit(line):
         _print(line)
         if line.startswith("step "):
+            text = line
+            if STEP_STAMPED.match(line):
+                end = clock()
+                start, state["last"] = state["last"], end
+                text = "%s wall=%ds start=%s end=%s" % (
+                    line,
+                    max(0, round((end - start).total_seconds())),
+                    _stamp(start),
+                    _stamp(end),
+                )
             try:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 with open(path, "a", encoding="utf-8") as sink:
-                    sink.write(line + "\n")
+                    sink.write(text + "\n")
             except OSError as exc:
                 log.error("proof cycle step file %s: %s" % (path, exc))
 

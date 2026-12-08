@@ -61,6 +61,7 @@ PROOF_CYCLES_SHOWN = 6
 BOX_LOG = re.compile(r"^(\d{8}T\d{6}Z)-([a-z]+)-([0-9a-f]{8})\.log$")
 STEP_LINE = re.compile(r"^step (\S+) rc=(-?\d+)(?:\s+(.*))?$")
 STEP_WALL = re.compile(r"\bwall=(\d+(?:\.\d+)?)s\b")
+STEP_STAMPS = re.compile(r"\bwall=\S+ start=(\S+) end=(\S+)")
 # Operator ruling ASKED:2026-12-08T05:52Z: every live target is allowed, production included (no real customers yet).
 LIVE_RULING = "ASKED:2026-12-08T05:52Z"
 ROOT_ROWS = 25
@@ -824,12 +825,17 @@ def parse_step_lines(text: str) -> list[dict]:
             continue
         detail = m.group(3) or ""
         w = STEP_WALL.search(detail)
+        stamps = STEP_STAMPS.search(detail)
+        if stamps:
+            detail = (detail[: stamps.start()] + detail[stamps.end() :]).strip()
         out.append(
             {
                 "name": m.group(1),
                 "rc": int(m.group(2)),
                 "detail": detail,
                 "wall": int(float(w.group(1))) if w else None,
+                "start": stamps.group(1) if stamps else "",
+                "end": stamps.group(2) if stamps else "",
             }
         )
     return out
@@ -1174,9 +1180,11 @@ def print_holds(me: str, items, now, state: dict, lrows: list[dict]) -> None:
             STARVING_MIN,
             sum(r["flag"] == "RELEASABLE" for r in rows),
             len(expired),
-            cell(" ".join("#" + r["id"] for r in expired), 200) or "none",
+            "see the id list below" if expired else "none",
         )
     )
+    if expired:
+        print("EXPIRED ids: " + " ".join(r["id"] for r in expired))
     lh = lease_hold_rows(lrows, items, now)
     if lh:
         print()

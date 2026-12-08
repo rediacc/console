@@ -95,6 +95,9 @@ A decision is the operator's only when the answer changes what happens next and 
 
 Do these in this turn, in one message where they are independent:
 
+- **Ticking the holds**: `python3 scripts/dev/unblock_facts.py --me <me> --holds-json` prints every hold row (the full item id, its flag, condition, target and age, EXPIRED included) as JSON; tick from its ids instead of the table's short ones.
+- **Staffing briefs**: each brief's `Plan-Box:` line is copied verbatim from `python3 .claude/hooks/stop/worklist.py --plan-boxes <plan>`, the bare `PLAN-x.md#<sig8> clauses=...` form with no `agent/plans/` prefix; a spawn with the prefixed form is refused with "Missing Plan-Box".
+
 - **STARVING holds of this session**: release each one. Tick the hold item with the evidence `released: <its condition> was not moving (<why column>); /unblock <UTC minute>`, then staff what it held (next bullets). A hold whose reason still stands gets a fresh `until:` clause that names something moving (a queued lease, an item with a live worker) instead of the stale one.
 - **RELEASABLE holds**: tick each with the evidence `until <condition>, hold released`.
 - **EXPIRED holds**: tick each with `expired: prose hold past its window, holds nothing (flagged at scripts/dev/unblock_facts.py:579) nocommit:no-tracked-change`, citing the line that flags a hold EXPIRED (re-read with `grep -n '"EXPIRED"' scripts/dev/unblock_facts.py` when the file moves); `--tick` requires a file:line and the `nocommit:` reason. A hold whose lease still holds unlanded commits refuses the tick; it is re-leased to that lease's landing (`--lease <me> <id> +120 worker:land:<lease>`) instead. They clutter the store and the next reader.
