@@ -475,7 +475,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-ai-ask-form.md` | approved | 138 | 1 | 8 | 30913 |
 | `agent/plans/PLAN-ai-composer.md` | approved | 40 | 1 | 6 | 7731 |
 | `agent/plans/PLAN-ai-context-feedback.md` | approved | 80 | 1 | 12 | 23019 |
-| `agent/plans/PLAN-ai-security-fixes-mobile.md` | approved | 373 | 7 | 54 | 89057 |
+| `agent/plans/PLAN-ai-security-fixes-mobile.md` | approved | 374 | 7 | 54 | 89521 |
 | `agent/plans/PLAN-app-chrome.md` | approved | 89 | 4 | 5 | 24535 |
 | `agent/plans/PLAN-ask-flow-preemptive-settled-check.md` | compacted | 38 | 0 | 0 | 2358 |
 | `agent/plans/PLAN-backup-critical-tier.md` | approved | 800 | 2 | 49 | 116356 |

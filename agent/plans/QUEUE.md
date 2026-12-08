@@ -49,22 +49,22 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - epic 29d3123a, plan agent/plans/PLAN-tooling-speed.md, outside the set, 1295 commit(s) on the branch, 0 open item(s): Tooling speed: Stop hook, profiler, lifecycle, watchdog, wrangler lane
   - epic dfaac428, plan agent/plans/PLAN-tooling-code-reduction.md, outside the set, 5 commit(s) on the branch, 0 open item(s): Tooling code reduction: scaffolding, gate generator, env registry, gate tables, hook tables, fire ledger
   - epic dcc5af7a, plan agent/plans/PLAN-console-contract-semantics.md, outside the set, 29 commit(s) on the branch, 0 open item(s): Console rework program: plans and decisions (agent/programs/console-rework)
-  - epic a43284ad, no plan, 575 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
+  - epic a43284ad, no plan, 576 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
   - epic 7d163780, no plan, 6 commit(s) on the branch, 0 open item(s): fork-upgrades program: plans and program folder for fork-based upgrades and fixes (detection, rehearsal, apply, approvals, secrets, security now)
-- Writers: 5 live (session d778be9d): worker:af27ce9791d20a4ee, worker:a5e8e2171b659c74c, worker:a87b7a7b035565c2b, worker:a6c9168402a08ef6a, worker:a7babad389a254c2b.
-- Leased items: 151: #00914651 (worker:land:d778be9d-973, d778be9d), #03e925a7 (worker:land:d778be9d-1063, d778be9d), #056c9c57 (worker:land:d778be9d-921, d778be9d), #07d43781 (worker:land:d778be9d-1051, d778be9d), #0862b613 (worker:land:d778be9d-909, d778be9d), #0967b6f9 (worker:land:d778be9d-996, d778be9d), #0ad44fb3 (worker:land:d778be9d-761, d778be9d), #0b89db10 (worker:land:d778be9d-921, d778be9d), #0c846d0c (worker:land:d778be9d-921, d778be9d), #0c8c63d2 (worker:land:d778be9d-973, d778be9d), #0d228d0d (worker:bcwtqaaco, d778be9d), #0e22a493 (worker:land:d778be9d-990, d778be9d), and 139 more.
+- Writers: 7 live (session d778be9d): worker:a5e8e2171b659c74c, worker:aa7334485d621182e, worker:a807bab4384b2543d, worker:a1b3ac7cbcd74d45f, worker:a4c408672aa3947d6, worker:a14ece42294635a89, worker:a2b1735a0f7203271.
+- Leased items: 166: #00914651 (worker:land:d778be9d-973, d778be9d), #03e925a7 (worker:land:d778be9d-1063, d778be9d), #04e4b73f (worker:a4c408672aa3947d6, d778be9d), #056c9c57 (worker:land:d778be9d-921, d778be9d), #07d43781 (worker:land:d778be9d-1051, d778be9d), #0862b613 (worker:land:d778be9d-909, d778be9d), #0967b6f9 (worker:land:d778be9d-996, d778be9d), #0ad44fb3 (worker:land:d778be9d-761, d778be9d), #0b89db10 (worker:land:d778be9d-921, d778be9d), #0c846d0c (worker:land:d778be9d-921, d778be9d), #0c8c63d2 (worker:land:d778be9d-973, d778be9d), #0d228d0d (worker:bcwtqaaco, d778be9d), and 154 more.
 - Next plan: agent/plans/PLAN-backup-program.md, Promoted entry 2; starts on the next branch after PR #607 merges.
 - Promoted readings (runtime, from the judgment and progress ledgers and the box ledger history):
-  - Open boxes wait on: code 415, live run 433, done but not ticked 3, time 19, operator 32, GitHub 40, unsure 7.
+  - Open boxes wait on: code 412, live run 433, done but not ticked 3, time 19, operator 32, GitHub 40, unsure 7.
   - Partly done: 7 open boxes with landed parts (7 parts landed), 0 of them waiting only on a live run (0 parts owed).
-  - Pace, last 24 hours to the newest tick (2026-12-08T08:22Z): 48 ticked, 159 added.
-  - Pace, last 7 days to the newest tick (2026-12-08T08:22Z): 679 ticked, 958 added.
-  - 10-day pace of the Promoted plans, to the newest tick (2026-12-08T08:22Z): 80 ticked/day, 108 added/day, net -28/day.
+  - Pace, last 24 hours to the newest tick (2026-12-08T08:42Z): 51 ticked, 159 added.
+  - Pace, last 7 days to the newest tick (2026-12-08T08:42Z): 677 ticked, 950 added.
+  - 10-day pace of the Promoted plans, to the newest tick (2026-12-08T08:42Z): 80 ticked/day, 108 added/day, net -28/day.
   - Estimated completion: no net date, the queue is growing (adding 108 boxes/day, ticking 80/day).
-  - Estimated completion at the ticking pace alone: 2026-12-20 (949 open boxes at 80 ticked/day).
-  - Leases open: 123 (2 with a live writer; gc reading as of 2026-12-08T08:26Z, 7m old).
+  - Estimated completion at the ticking pace alone: 2026-12-20 (946 open boxes at 80 ticked/day).
+  - Leases open: 139 (2 with a live writer, 16 made after the gc reading; gc reading as of 2026-12-08T08:26Z, 23m old).
   - Leases finished and waiting to land (not queued, deferred or held): 1.
-  - Leases in the landing queue: 18 (3 pending, 15 running).
+  - Leases in the landing queue: 27 (12 pending, 15 running).
   - Leases deferred by a landing batch: 56 (open area 27, needs hand resolution 19, held 4, waits on another lease 4, uncommitted work 2).
   - Leases held, do not land: 10.
   - Leases collectable by gc: 1.
@@ -235,15 +235,15 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - PLAN-settings-ui-components.md: code 6; no recent ticks.
   - PLAN-settings-ui-migration.md: code 6, live run 4; est. done 2027-03-18 at 0.1 ticked/day.
   - PLAN-settings-ui-gates.md: code 5, live run 4; no recent ticks.
-  - PLAN-app-chrome.md: code 4, live run 1; est. done 2026-12-21 at 0.4 ticked/day.
+  - PLAN-app-chrome.md: code 3, live run 1; est. done 2026-12-16 at 0.5 ticked/day.
   - PLAN-ui-themes.md: code 5, live run 1; no recent ticks.
-  - PLAN-run-result-store.md: code 3, live run 1; est. done 2026-12-22 at 0.3 ticked/day.
+  - PLAN-run-result-store.md: code 2, live run 1; est. done 2026-12-16 at 0.4 ticked/day.
   - PLAN-chat-surface.md: code 12, live run 2; no recent ticks.
   - PLAN-sma-foundation.md: code 11, operator 1; no recent ticks.
   - PLAN-sma-security-first.md: code 5; partly done 2 (0 waiting only on a live run); est. done 2026-12-18 at 0.5 ticked/day.
   - PLAN-sma-guardrails.md: code 16, live run 3, operator 1; est. done 2027-01-11 at 0.6 ticked/day.
   - PLAN-sma-secrets.md: code 9, live run 1; est. done 2027-03-18 at 0.1 ticked/day.
-  - PLAN-sma-command-knowledge.md: code 16, live run 2; partly done 1 (0 waiting only on a live run); est. done 2027-01-22 at 0.4 ticked/day.
+  - PLAN-sma-command-knowledge.md: code 15, live run 2; partly done 1 (0 waiting only on a live run); est. done 2027-01-11 at 0.5 ticked/day.
   - PLAN-sma-chat-loop.md: code 16, live run 1; est. done 2027-02-03 at 0.3 ticked/day.
   - PLAN-sma-gpu-check.md: code 12, operator 1; no recent ticks.
   - PLAN-sma-executor-cost.md: code 17, live run 1; est. done 2027-01-07 at 0.6 ticked/day.

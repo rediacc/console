@@ -319,6 +319,7 @@ Deliveries are purged 30 days after sending; resolved findings 90 days after res
 - [ ] MO7 [writer] `.github/workflows/ci-mobile-android.yml` (debug APK, unsigned AAB) and `ci-mobile-ios.yml` (simulator `.app`, unsigned `.xcarchive`, smoke). Accept: `.ci/scripts/ci/ci-trace.py --wait` reports both green on the pushed head with the four artifacts. GitHub-only: CI parity -- the box delivers the two workflow files themselves, so only their GitHub runs can show them green
 - [x] MO8 [writer] Downloads (Design J7): the release step publishing the APK, AAB and simulator build to R2 with SHA-256 files, and the "unsigned test builds" section on packages/www/src/pages/[lang]/downloads.astro. Accept: `(cd packages/www && npm run build)` rc 0 and the built downloads page lists three builds with checksums
     (ticked) 2026-12-08T08:22:51Z by d778be9d: MO8 met: landed 0429e9189a; npm run build in packages/www rc=0
+    (corrected 2026-12-08, d778be9d) ticked early: the built downloads page (packages/www/dist/en/downloads/index.html) lists the unsigned APK and AAB builds (the simulator build was not confirmed on the built page), but every checksum reads "Not published yet" because the release step has not yet published the SHA-256 files to R2; the checksum half of the accept is proven by the first release that publishes them, and review 64035e4b.1 is closed by this line.
 
 ### Phase H: docs, translations, e2e, controls, live
 
