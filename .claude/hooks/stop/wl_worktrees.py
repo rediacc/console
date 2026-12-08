@@ -484,12 +484,49 @@ def live_work(roster, cwd, session_id):
     prompts = [
         (aid, wl_leasehelp.first_prompt((metas.get(aid) or {}).get("jsonl"))) for aid in sorted(ids)
     ]
+    # A writer that cut its own lease (`./run.sh worktree lease`) has no agent in the record, no tree in its meta and no lease in its brief: only its transcript, which holds the printed path, ties it to the lease.
+    transcripts = [
+        (aid, str(metas[aid]["jsonl"]))
+        for aid in sorted(ids)
+        if (metas.get(aid) or {}).get("jsonl")
+    ]
     return {
         "ids": ids,
         "trees": trees,
         "prompts": prompts,
+        "transcripts": transcripts,
         "cwd": os.path.realpath(cwd) if cwd else "",
     }
+
+
+TRANSCRIPT_CHUNK = 1 << 20
+
+
+def transcript_names(jsonl, needle):
+    """True when the transcript file holds `needle` (bytes of a lease path), read in chunks with an overlap so a match across a boundary counts. Raises OSError when the file cannot be read."""
+    keep = len(needle) - 1
+    tail = b""
+    with open(jsonl, "rb") as fh:
+        while True:
+            block = fh.read(TRANSCRIPT_CHUNK)
+            if not block:
+                return False
+            if needle in tail + block:
+                return True
+            tail = (tail + block)[-keep:] if keep > 0 else b""
+
+
+def transcript_holder(path, live):
+    """(agent id, "") of the first live writer whose transcript names the lease `path`, or ("", why) naming the transcripts that could not be read (a lease is then never taken as held by them)."""
+    needle = path.encode("utf-8")
+    unreadable = []
+    for aid, jsonl in live.get("transcripts") or ():
+        try:
+            if transcript_names(jsonl, needle):
+                return aid, ""
+        except OSError as exc:
+            unreadable.append("%s (%s)" % (aid, exc.strerror or exc))
+    return "", "; ".join(unreadable)
 
 
 def _holder(lease_id, record, live, leases, cwds):
@@ -503,6 +540,8 @@ def _holder(lease_id, record, live, leases, cwds):
     if not path:
         return ""
     if wl_scratch.lease_holder(lease_id, path, live.get("prompts") or ()):
+        return "a live writer"
+    if transcript_holder(path, live)[0]:
         return "a live writer"
     # A session working inside its own lease has no roster row, and its shell does not live between tool calls.
     here = live.get("cwd") or ""
@@ -1197,6 +1236,14 @@ def survey(root, session_id, items, live_fn, cache, role="", armed=None):
         if _holder(lease_id, record, live, leases, cwds):
             out["held"].append(lease_id)
             continue
+        raw_path = str(record.get("path") or "")
+        if raw_path:
+            why = transcript_holder(os.path.realpath(raw_path), live)[1]
+            if why:
+                out["doubts"].append(
+                    "%s: a live writer's transcript could not be read, so it is not counted as holding the lease: %s"
+                    % (lease_id, why)
+                )
         hold = world["holds"].get(lease_id)
         if hold:
             found, why = hold_check(hold, items, record)

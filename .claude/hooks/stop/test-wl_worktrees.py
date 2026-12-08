@@ -513,6 +513,7 @@ if live is not None:
         "trees": set(live["trees"]),
         "cwd": live.get("cwd", ""),
         "prompts": [tuple(row) for row in live.get("prompts", ())],
+        "transcripts": [tuple(row) for row in live.get("transcripts", ())],
     }
 cache = {}
 if cache_path:
@@ -652,6 +653,25 @@ def control_live(tmp):
         tmp, main, live={"ids": [], "trees": [], "prompts": [("wb", "work in w10 not this one")]}
     )
     check("a prompt naming another tree holds nothing", ids(got["unlanded"]), ["w1"])
+    log = tmp / "writer.jsonl"
+    log.write_text('{"out": "%s"}\n' % lease, encoding="utf-8")
+    (lease / "d.txt").write_text("d\n", encoding="utf-8")
+    got = read(tmp, main, live={"ids": ["wz"], "trees": [], "transcripts": [["wz", str(log)]]})
+    check("a live writer whose transcript names the tree holds the lease", got["held"], ["w1"])
+    other = tmp / "other.jsonl"
+    other.write_text('{"out": "/elsewhere/w10"}\n', encoding="utf-8")
+    got = read(tmp, main, live={"ids": ["wz"], "trees": [], "transcripts": [["wz", str(other)]]})
+    check("a transcript naming another tree holds nothing", ids(got["unlanded"]), ["w1"])
+    got = read(tmp, main, live={"ids": ["wz"], "trees": [], "transcripts": []})
+    check("a dirty lease with no live writer is listed", ids(got["unlanded"]), ["w1"])
+    gone = tmp / "gone.jsonl"
+    got = read(tmp, main, live={"ids": ["wz"], "trees": [], "transcripts": [["wz", str(gone)]]})
+    check("an unreadable transcript keeps the lease listed", ids(got["unlanded"]), ["w1"])
+    check(
+        "an unreadable transcript is named",
+        any("could not be read" in d for d in got["doubts"]),
+        True,
+    )
     moved_gitlink = "1 .M SC.. 160000 160000 160000 aaa bbb private/renet"
     staged_gitlink = "1 MM SC.. 160000 160000 160000 aaa bbb private/renet"
     code = (
