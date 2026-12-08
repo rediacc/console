@@ -1,7 +1,7 @@
 {
   "command": "repo checkout",
   "family": "history",
-  "status": "verified",
+  "status": "implemented",
   "preview": "none",
   "cancel": "backend-abort",
   "retry": "whole-command",
@@ -138,7 +138,13 @@
       "packages/cli/src/commands/repo-branching.ts:183",
       "packages/cli/src/commands/repo-branching.ts:191",
       "packages/cli/src/services/jobs/steps-conversions-repo.ts:19",
-      "packages/cli/src/services/jobs/plans-repo.ts:204"
+      "packages/cli/src/services/jobs/plans-repo.ts:204",
+      "private/renet/cmd/renet/repository_fork.go:453",
+      "private/renet/cmd/renet/repository_fork.go:463",
+      "packages/cli/src/commands/repo-fork.ts:353",
+      "packages/cli/src/commands/repo-fork.ts:487",
+      "packages/cli/src/commands/repo-fork-timeline.ts:165",
+      "packages/cli/src/services/jobs/run-job.ts:196"
     ]
   }
 }
