@@ -158,7 +158,9 @@ def test_the_rotation_floor_is_per_account() -> None:
     assert ROTATE.ACCOUNTS["admin"].token_file == "bws-admin-token"
     assert ROTATE.ACCOUNTS["admin"].gh_secrets == ()
     assert ("BWS_CI_PR_TOKEN", "") in ROTATE.ACCOUNTS["ci-pr"].gh_secrets
-    assert ("BWS_RELEASE_TOKEN", "release") in ROTATE.ACCOUNTS["release"].gh_secrets
+    release_secrets = ROTATE.ACCOUNTS["release"].gh_secrets
+    assert ("BWS_RELEASE_ACCESS_TOKEN", "release") in release_secrets
+    assert ("BWS_RELEASE_ACCESS_TOKEN", "release-stable") in release_secrets
 
 
 def test_rotation_refuses_a_token_reading_outside_its_projects() -> None:

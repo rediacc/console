@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Rotate one Bitwarden machine account's token: take the new token from the operator's terminal, prove it works, then install it everywhere that already holds one.
 
-THREE ACCOUNTS, ONE PER PROJECT SET (operator ruling 2026-12-08), chosen with `--account` (default `release`): `release` reads `release` and `pr-safe` and is installed as `~/.config/rediacc/bws-release-token` plus the CI secret `BWS_RELEASE_TOKEN` (GitHub `release` environment; the repository secret `BWS_ACCESS_TOKEN` too until the workflows are renamed); `ci-pr` reads `pr-safe` only and is installed as `bws-ci-pr-token` plus the repository secret `BWS_CI_PR_TOKEN`; `admin` reads `admin` (and `release`) and is installed as `bws-admin-token` only, never as a CI secret. Each account has its own floor, and `release` and `ci-pr` are refused when they can read a project outside their set.
+THREE ACCOUNTS, ONE PER PROJECT SET (operator ruling 2026-12-08), chosen with `--account` (default `release`): `release` reads `release` and `pr-safe` and is installed as `~/.config/rediacc/bws-release-token` plus the CI secret `BWS_RELEASE_ACCESS_TOKEN` (GitHub `release` and `release-stable` environments; the repository secret `BWS_ACCESS_TOKEN` too until the workflows are renamed); `ci-pr` reads `pr-safe` only and is installed as `bws-ci-pr-token` plus the repository secret `BWS_CI_PR_TOKEN`; `admin` reads `admin` (and `release`) and is installed as `bws-admin-token` only, never as a CI secret. Each account has its own floor, and `release` and `ci-pr` are refused when they can read a project outside their set.
 
 WHAT THIS IS FOR. `agent/plans/PLAN-bws-rotation-on-failure.md` deletes the hand-maintained expiry date and makes a non-zero `bws` the only signal there is. This is the other half of that trade: the procedure the failure points at.
 
@@ -72,11 +72,15 @@ class Account(NamedTuple):
 
 # THE FLOOR IS PER ACCOUNT, and for the reason `scripts/ops/bws-map-refresh.py` holds one per project: a scoped-down token or a wrong project returns a SHORT list rather than an error. A rotation that installed such a token would succeed here and fail in CI, one secret at a time, days later. `release` reads the bulk of the store; `ci-pr` reads only the 17 `pr-safe` names; `admin` reads at least the seven rotation admin keys.
 ACCOUNTS = {
-    # `BWS_ACCESS_TOKEN` is the repository secret the workflows read until they move to `BWS_RELEASE_TOKEN` in the `release` environment; a rotation refreshes whichever a repository holds and never creates either.
+    # `BWS_ACCESS_TOKEN` is the repository secret the workflows read until they move to `BWS_RELEASE_ACCESS_TOKEN` in the `release` and `release-stable` environments; a rotation refreshes whichever a repository holds and never creates either.
     "release": Account(
         "bws-release-token",
         40,
-        (("BWS_RELEASE_TOKEN", "release"), ("BWS_ACCESS_TOKEN", "")),
+        (
+            ("BWS_RELEASE_ACCESS_TOKEN", "release"),
+            ("BWS_RELEASE_ACCESS_TOKEN", "release-stable"),
+            ("BWS_ACCESS_TOKEN", ""),
+        ),
         ("release", "pr-safe"),
     ),
     "ci-pr": Account("bws-ci-pr-token", 15, (("BWS_CI_PR_TOKEN", ""),), ("pr-safe",)),

@@ -108,7 +108,7 @@ def seed(root: Path, rows: int = 44) -> None:
         '    repo="$4"\n'
         '    printf \'LIST %%s\\n\' "$repo" >>"$log"\n'
         '    grep -qx "$repo" "%s/holders" 2>/dev/null || exit 0\n'
-        "    printf 'BWS_ACCESS_TOKEN\\t2026-09-02T13:43:11Z\\n'\n"
+        "    case \"$*\" in *\"--env \"*) printf 'BWS_RELEASE_ACCESS_TOKEN\\t2026-09-02T13:43:11Z\\n' ;; *) printf 'BWS_ACCESS_TOKEN\\t2026-09-02T13:43:11Z\\n' ;; esac\n"
         "    ;;\n"
         '  "secret set")\n'
         '    body="$(cat)"\n'
@@ -535,6 +535,25 @@ def test_exactly_the_repositories_that_hold_a_secret_are_written(tmp_path):
     assert ("SKIP     " + HOMEBREW_TAP_REPO) in out, "the second such repository was not named"
 
 
+def test_a_rotation_sets_the_release_token_in_both_environments(tmp_path):
+    root = tmp_path / "t"
+    root.mkdir()
+    seed(root)
+    rc, out = run_full(root, FIXTURE_TOKEN)
+    assert rc == 0, "a valid rotation failed: %s" % out
+    gh_log = (root / "gh.log").read_text(encoding="utf-8")
+    set_lines = [ln for ln in gh_log.splitlines() if ln.startswith("SET")]
+    for env in ("release", "release-stable"):
+        assert any(
+            "BWS_RELEASE_ACCESS_TOKEN" in ln.split(" stdin=")[0]
+            and ("--env %s " % env) in ln.split(" stdin=")[0]
+            for ln in set_lines
+        ), "BWS_RELEASE_ACCESS_TOKEN was not refreshed in the %s environment" % env
+    assert not any("BWS_RELEASE_TOKEN" in ln.split(" stdin=")[0] for ln in set_lines), (
+        "the retired name BWS_RELEASE_TOKEN was written"
+    )
+
+
 def test_a_repository_that_gains_a_secret_is_written_on_the_next_run(tmp_path):
     root = tmp_path / "t"
     root.mkdir()
@@ -548,7 +567,7 @@ def test_a_repository_that_gains_a_secret_is_written_on_the_next_run(tmp_path):
     assert ELITE_REPO in "\n".join(ln for ln in gh_log.splitlines() if ln.startswith("SET")), (
         "a repository that now HOLDS the secret was skipped, so the refresh set is hardcoded"
     )
-    # Each repository is judged per secret row (the `release` environment's BWS_RELEASE_TOKEN and the repository's BWS_ACCESS_TOKEN), so only the row it holds must not be reported absent.
+    # Each repository is judged per secret row (the `release` and `release-stable` environments' BWS_RELEASE_ACCESS_TOKEN and the repository's BWS_ACCESS_TOKEN), so only the row it holds must not be reported absent.
     assert ("SKIP     " + ELITE_REPO + " (carries no BWS_ACCESS_TOKEN;") not in out, (
         "the same repository secret was both written and reported as absent"
     )
