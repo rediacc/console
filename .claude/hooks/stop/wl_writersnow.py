@@ -1770,6 +1770,8 @@ def capacity(
     facts["missed"] = sum(len(cl["sigs"]) for cl in missed)
     # A cluster that cannot start carries a `runner-hold:<cluster-id>` item; while the hold stands the cluster is no free work, and a released or expired hold puts it back.
     facts["held_clusters"] = held_cluster_ids(status)
+    # The free clusters a standing hold sets aside, kept so `wl_starve` can name a starving hold's boxes and put them back.
+    facts["held_out"] = [cl for cl in facts["free"] if str(cl.get("id")) in facts["held_clusters"]]
     facts["free"] = [cl for cl in facts["free"] if str(cl.get("id")) not in facts["held_clusters"]]
     # Movement since the round started (R20261202.2): a queue signature other than the one the round recorded, which a tick since the start changes. A landing that ticks nothing and brings no new finding is not movement, and neither is `ticked`: the survey's tables can still list a box ticked before the round (a working-tree tick the survey agent read as IN-LEASE), which ordered four re-surveys of an unchanged queue on 2026-12-03 (rounds 2526d22e to 2e2a8ece). Read only when `assess` would read it: no free cluster, or REFRESH_TICKS table sigs ticked.
     if not facts["free"] or facts["ticked"] >= REFRESH_TICKS:

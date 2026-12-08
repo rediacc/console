@@ -152,6 +152,8 @@ _BUILD_ONLY = frozenset(
         "writers-now-due",
         # Ready work with no writer or runner and no hold (wl_floor.FLOOR, operator ruling ASKED:2026-12-04, item #57610e77): staffing it is how the development tree builds, at every effort level. The landing tree parks it with the other starters, and the check stands itself down there (wl_writersnow.stand_down).
         "ready-unstaffed",
+        # A hold of this session starving ready work (wl_floor.FLOOR, wl_starve): releasing or re-routing it through /unblock is how the development tree gets building again. The landing tree parks it with the other starters, and the check stands itself down there (wl_writersnow.stand_down).
+        "starving-hold",
         # An armed action of this session fired, expired or went void (agent/plans/PLAN-armed-actions.md Design 10): it starts held development work the moment its trigger fires; the landing tree finishes and does not start (ruling B2), and it owns no development arms.
         "armed-action-due",
         # A commit landed on the live branch names a still-open box with no investigation row (wl_boxaudit): the tick duty of the plan the branch builds. Kept by the development tree, which builds the plans and commits each verified unit with its box ticked; parked in the landing tree on purpose, whose role is to babysit the PR to green and merge it ("finish, don't start"), so a tick owed there is carried by the development tree's next commit rather than started from the landing tree (e8e49cc0.2).

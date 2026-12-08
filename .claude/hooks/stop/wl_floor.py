@@ -21,6 +21,8 @@ FLOOR = frozenset(
         "wake-timer",
         # Ready work never idles (operator ruling ASKED:2026-12-04, item #57610e77): an unstaffed live target or a free startable cluster blocks at every level until it is staffed or held. Only a pause (effort `off` with a `pause:` note), the landing tree, the merge phase and a roster that cannot count stand it down, each in the check itself.
         "ready-unstaffed",
+        # A hold this session placed that starves ready work (operator request 2026-12-08T05:52Z, wl_starve): an hour old, its release condition moved by nothing, startable work behind it. It orders /unblock at every level; a pause, the landing tree, the merge phase and an /unblock run of the last 20 minutes stand it down, each in the check itself.
+        "starving-hold",
         # The two branches out of step (operator rulings ASKED 2026-12-05, wl_prscope.branch_sync_floor): a landing commit the development branch lacks, one that cannot apply there and waits on its writer, or a red landing gate a development commit already fixed. Each is a fix the PR or the next branch is missing, so no level silences it.
         "branch-sync",
     }

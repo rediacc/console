@@ -1,0 +1,473 @@
+"""The `starving-hold` FLOOR check (operator request 2026-12-08T05:52Z, wl_starve): a hold this session placed that has stood an hour on a release condition nothing works on, over startable work, orders /unblock, and stops counting as staffing for `ready-unstaffed`.
+
+The failing case is the measured one of 2026-12-07T20:59Z: `runner-hold:<target> until:item:53463464` items over the bench, hostinger and VM fleet targets, the named item open with no worker, standing about nine hours while `ready-unstaffed` stood down because each target "had a hold". The controls keep it silent where it must be: a live worker on the item, a hold under an hour, a target with no startable box, and an /unblock run of this session in the last 20 minutes.
+"""
+
+from __future__ import annotations
+
+import datetime
+import json
+import os
+import pathlib
+import types
+
+from rediacc_hooks.tests import wlfix
+
+S = wlfix.import_wl("wl_starve")
+W = wlfix.import_wl("wl_writersnow")
+CHECKS = wlfix.import_wl("wl_checks")
+FLOOR = wlfix.import_wl("wl_floor")
+STD = wlfix.import_wl("wl_standdown")
+E = wlfix.import_wl("wl_effort")
+WA = wlfix.import_wl("wl_armed")
+HINTS = wlfix.import_wl("wl_hints")
+STORESTATUS = wlfix.import_wl("wl_storestatus")
+BOXREADY = wlfix.import_wl("wl_boxready")
+
+KEY = "starving-hold"
+READY = "ready-unstaffed"
+EFFORT = pathlib.Path(__file__).resolve().parents[2] / "config" / "effort.json"
+ME = "d778be9d-0000-0000-0000-000000000000"
+NOW = datetime.datetime(2026, 12, 8, 6, 0, tzinfo=datetime.UTC)
+LIVE = "a0f1e2d3c4b5a6978"
+WAITED = "53463464"
+
+
+def at(minutes_ago):
+    return (NOW - datetime.timedelta(minutes=minutes_ago)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def hold_item(
+    rid,
+    target,
+    minutes_ago,
+    until="item:%s" % WAITED,
+    why="the clean proof rerun follows the M0-M4 timing runs",
+):
+    spec = " until:%s" % until if until else ""
+    return {
+        "id": rid,
+        "state": " ",
+        "owner": ME,
+        "text": "runner-hold:%s%s -- %s" % (target, spec, why),
+        "first": at(minutes_ago),
+        "upd": at(minutes_ago),
+    }
+
+
+def waited(state=" ", worker=""):
+    return {
+        "id": WAITED,
+        "state": state,
+        "owner": ME,
+        "text": "M0-M4 timing runs",
+        "worker": worker,
+        "first": at(600),
+        "upd": at(600),
+    }
+
+
+def cap_dict(bench=120, vm=0, cluster_sigs=("h1h1h1h1",)):
+    return {
+        "targets": [
+            {"target": "bench", "startable": bench, "needs": {}, "state": "held", "note": "#h1: x"},
+            {"target": "hostinger", "startable": 0, "needs": {}, "state": "unstaffed", "note": ""},
+            {"target": "vm", "startable": vm, "needs": {}, "state": "held", "note": "#h2: x"},
+            {
+                "target": "prod",
+                "startable": 3,
+                "needs": {},
+                "state": "held",
+                "note": W.PROD_HELD_DEFAULT,
+            },
+        ],
+        "free": [],
+        "held_out": [{"id": "CL-H", "sigs": list(cluster_sigs), "head": "plan-h H1"}],
+        "held_clusters": {"CL-H": "#h3: x"},
+        "round": "feedf00d",
+        "survey": "survey.md",
+        "who": ME[:8],
+    }
+
+
+def readers(root, items, holds=None, records=None, heads=None, queued=()):
+    return {
+        "lease_world": lambda _root: (holds or {}, records or {}, heads or {}, ""),
+        "queued": lambda: (set(queued), ""),
+        "resolve": W.hold_resolver(root, items, ME),
+    }
+
+
+def run(tmp_path, items, cap=None, live=(), problem="", **kw):
+    cap = cap_dict() if cap is None else cap
+    return S.assess(
+        tmp_path, items, ME, NOW, set(live), cap, problem, readers=readers(tmp_path, items, **kw)
+    )
+
+
+def marker(root, rows):
+    path = pathlib.Path(root) / S.MARKER_REL
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        "".join((r if isinstance(r, str) else json.dumps(r)) + "\n" for r in rows), encoding="utf-8"
+    )
+
+
+# ---- the measured failure and its controls
+
+
+def test_a_nine_hour_hold_on_an_item_with_no_worker_fires(tmp_path) -> None:
+    items = [hold_item("h1", "bench", 540), waited()]
+    got = run(tmp_path, items)
+    assert [h["id"] for h in got["starved"]] == ["h1"]
+    text = got["text"]
+    assert text.startswith("STARVING HOLD (blocks at every effort level): 1 hold(s)")
+    assert (
+        "#h1 runner-hold:bench until item:%s, 9h00m old, holds 120 startable bench box(es)" % WAITED
+        in text
+    )
+    assert "not moving: item:%s: item #%s is open with no live worker" % (WAITED, WAITED) in text
+    assert "Run /unblock now" in text
+    assert S.MARKER_REL in text
+
+
+def test_control_a_live_worker_on_the_item_keeps_it_silent(tmp_path) -> None:
+    items = [hold_item("h1", "bench", 540), waited(state=">", worker=LIVE)]
+    got = run(tmp_path, items, live=(LIVE,))
+    assert got["starved"] == []
+    assert got["text"] == ""
+
+
+def test_control_a_dead_worker_on_the_item_does_not_count(tmp_path) -> None:
+    items = [hold_item("h1", "bench", 540), waited(state=">", worker="gone0001")]
+    got = run(tmp_path, items, live=(LIVE,))
+    assert [h["id"] for h in got["starved"]] == ["h1"]
+    assert "its lease names gone0001, not live" in got["text"]
+
+
+def test_control_a_hold_under_an_hour_is_silent(tmp_path) -> None:
+    items = [hold_item("h1", "bench", 30), waited()]
+    assert run(tmp_path, items)["starved"] == []
+
+
+def test_control_a_target_with_no_startable_box_is_silent(tmp_path) -> None:
+    items = [hold_item("h2", "vm", 540), waited()]
+    assert run(tmp_path, items)["starved"] == []
+    # The same hold fires once the survey counts work behind it.
+    assert [h["id"] for h in run(tmp_path, items, cap=cap_dict(vm=7))["starved"]] == ["h2"]
+
+
+def test_control_a_closed_item_releases_the_hold_and_nothing_starves(tmp_path) -> None:
+    items = [hold_item("h1", "bench", 540), {**waited(), "state": "x"}]
+    assert run(tmp_path, items)["starved"] == []
+
+
+def test_prod_is_never_judged(tmp_path) -> None:
+    items = [hold_item("h9", "prod", 540), waited()]
+    assert run(tmp_path, items)["starved"] == []
+
+
+def test_a_peer_sessions_hold_is_not_this_sessions(tmp_path) -> None:
+    items = [{**hold_item("h1", "bench", 540), "owner": "ffffffff-peer"}, waited()]
+    assert run(tmp_path, items)["starved"] == []
+
+
+def test_a_prose_hold_over_an_hour_has_no_checkable_condition(tmp_path) -> None:
+    items = [hold_item("h1", "bench", 90, until="")]
+    got = run(tmp_path, items)
+    assert [h["id"] for h in got["starved"]] == ["h1"]
+    assert "(prose, no until:)" in got["text"]
+    assert "a prose hold with no checkable condition" in got["text"]
+
+
+def test_one_moving_hold_keeps_the_target_held(tmp_path) -> None:
+    other = {
+        "id": "77777777",
+        "state": ">",
+        "owner": ME,
+        "text": "proof run",
+        "worker": LIVE,
+        "first": at(10),
+        "upd": at(10),
+    }
+    items = [
+        hold_item("h1", "bench", 540),
+        hold_item("h4", "bench", 540, until="item:77777777"),
+        waited(),
+        other,
+    ]
+    assert run(tmp_path, items, live=(LIVE,))["starved"] == []
+
+
+def test_a_held_cluster_starves_and_names_its_boxes(tmp_path) -> None:
+    items = [hold_item("h3", "CL-H", 120), waited()]
+    got = run(tmp_path, items)
+    assert [h["target"] for h in got["starved"]] == ["CL-H"]
+    assert "holds cluster box(es) h1h1h1h1" in got["text"]
+    # A cluster the survey does not set aside holds no box.
+    empty = cap_dict()
+    empty["held_out"] = []
+    assert run(tmp_path, items, cap=empty)["starved"] == []
+
+
+def test_an_unread_capacity_model_names_the_problem_and_never_stands_down(tmp_path) -> None:
+    items = [hold_item("h1", "bench", 540), waited()]
+    got = run(
+        tmp_path, items, cap={}, problem="the writers-now capacity model raised OSError: boom"
+    )
+    assert [h["id"] for h in got["starved"]] == ["h1"]
+    assert "work unknown: the writers-now capacity model raised OSError: boom" in got["text"]
+
+
+# ---- lease holds
+
+
+def lease_hold(until, minutes_ago=180, **extra):
+    return {
+        "item": "",
+        "reason": "waits on the sibling lease",
+        "session": ME[:8],
+        "never": False,
+        "until": until,
+        "by": "",
+        "answer": "",
+        "state": "held",
+        "state_why": "",
+        "held_at": at(minutes_ago),
+        **extra,
+    }
+
+
+def test_a_lease_hold_on_a_lease_nobody_lands_fires(tmp_path) -> None:
+    holds = {"d778be9d-5": lease_hold("lease:d778be9d-4")}
+    records = {
+        "d778be9d-5": {"agent": "", "boxes": [{"plan": "PLAN-x.md", "sig": "abababab"}]},
+        "d778be9d-4": {"agent": "gone"},
+    }
+    resolve_items: list = []
+    rd = readers(tmp_path, resolve_items, holds=holds, records=records)
+    rd["resolve"] = lambda _kind, _ref: (False, "")
+    got = S.assess(tmp_path, [], ME, NOW, set(), cap_dict(), "", readers=rd)
+    assert [h["id"] for h in got["starved"]] == ["d778be9d-5"]
+    assert (
+        "lease d778be9d-5 worktree hold until lease:d778be9d-4, 3h00m old, holds lease box(es) abababab"
+        in got["text"]
+    )
+    assert "lease d778be9d-4 has no land queue entry and no live writer" in got["text"]
+
+
+def test_control_a_lease_hold_whose_lease_is_queued_is_silent(tmp_path) -> None:
+    holds = {"d778be9d-5": lease_hold("lease:d778be9d-4")}
+    records = {"d778be9d-5": {"agent": "", "boxes": [{"sig": "abababab"}]}}
+    rd = readers(tmp_path, [], holds=holds, records=records, queued=("d778be9d-4",))
+    rd["resolve"] = lambda _kind, _ref: (False, "")
+    assert S.assess(tmp_path, [], ME, NOW, set(), cap_dict(), "", readers=rd)["starved"] == []
+
+
+def test_an_operator_clause_waits_on_an_ask(tmp_path) -> None:
+    holds = {"d778be9d-6": lease_hold("operator")}
+    records = {"d778be9d-6": {"agent": "", "boxes": [{"sig": "cdcdcdcd"}]}}
+    got = S.assess(
+        tmp_path,
+        [],
+        ME,
+        NOW,
+        set(),
+        cap_dict(),
+        "",
+        readers=readers(tmp_path, [], holds=holds, records=records),
+    )
+    assert "it waits on an operator answer nobody asked for" in got["text"]
+    answered = {"d778be9d-6": lease_hold("operator", answer="ASKED:2026-12-08T05:00Z")}
+    got = S.assess(
+        tmp_path,
+        [],
+        ME,
+        NOW,
+        set(),
+        cap_dict(),
+        "",
+        readers=readers(tmp_path, [], holds=answered, records=records),
+    )
+    assert got["starved"] == []
+
+
+# ---- the /unblock stand-down
+
+
+def test_a_recent_unblock_run_stands_it_down(tmp_path) -> None:
+    items = [hold_item("h1", "bench", 540), waited()]
+    marker(tmp_path, [{"at": at(10), "me": ME[:8]}])
+    got = run(tmp_path, items)
+    assert got["text"] == ""
+    assert got["stood"].startswith("an /unblock run")
+    assert got["starved"], (
+        "a stood-down check still reports what starves, so ready-unstaffed is told"
+    )
+
+
+def test_control_an_old_or_peer_unblock_run_does_not(tmp_path) -> None:
+    items = [hold_item("h1", "bench", 540), waited()]
+    marker(tmp_path, [{"at": at(30), "me": ME[:8]}, {"at": at(5), "me": "ffffffff"}])
+    assert run(tmp_path, items)["text"]
+
+
+def test_an_unreadable_marker_row_is_named_never_a_stand_down(tmp_path) -> None:
+    items = [hold_item("h1", "bench", 540), waited()]
+    marker(tmp_path, ["{not json", {"at": "yesterday", "me": ME[:8]}])
+    got = run(tmp_path, items)
+    assert "2 row(s) of %s do not parse" % S.MARKER_REL in got["text"]
+
+
+# ---- ready-unstaffed no longer counts a starving hold as staffing
+
+
+def test_release_in_cap_turns_the_held_target_and_cluster_back_into_work(tmp_path) -> None:
+    items = [hold_item("h1", "bench", 540), hold_item("h3", "CL-H", 540), waited()]
+    cap = cap_dict()
+    assert W.staffing_subject(cap) == {"clusters": [], "targets": []}, (
+        "red: a held target is staffing"
+    )
+    got = run(tmp_path, items, cap=cap)
+    assert sorted(S.release_in_cap(cap, got["starved"])) == ["CL-H", "bench"]
+    assert W.staffing_subject(cap) == {"clusters": ["CL-H"], "targets": ["bench"]}
+    assert "hold starving" in cap["targets"][0]["note"]
+
+
+# ---- the key's place in the hook
+
+
+def test_it_is_a_floor_key_with_its_floor_row() -> None:
+    assert KEY in FLOOR.FLOOR
+    row = json.loads(EFFORT.read_text(encoding="utf-8"))["checks"].get(KEY)
+    assert row == {"block": "floor"}, row
+    blocking, advisory = E.produced_keys()
+    assert KEY in blocking
+    table = json.loads(EFFORT.read_text(encoding="utf-8"))
+    assert [p for p in E.table_problems(table, blocking, advisory) if KEY in p] == []
+
+
+def test_the_development_tree_keeps_it_and_it_sits_on_the_ladder() -> None:
+    assert STD.keeps(STD.PR_LOOP, KEY, False, False)
+    assert any(KEY in keys for _tier, keys in CHECKS.PRIORITY_LADDER)
+
+
+# ---- the Stop segment, end to end over a real survey file
+
+SURVEY = """# survey
+
+## 1. Plan tables
+
+| sig8 | box | group | needs | evidence |
+|---|---|---|---|---|
+| a1a1a1a1 | A1 [writer] first | CODE | none | x |
+
+## Staffing
+
+| target | startable | runner |
+|---|---|---|
+| bench | 120 | - |
+| hostinger | 0 | - |
+| vm | 0 | - |
+| prod | 0 | - |
+
+## 4. CODE boxes clustered by shared files
+
+### Startable now
+
+- **CL-A (sonnet)**: plan-a A1 a1a1a1a1. Files: a.py.
+"""
+
+
+class Patched:
+    def __init__(self, rows):
+        self.rows = rows
+        self.saved: list = []
+
+    def _set(self, obj, name, value):
+        self.saved.append((obj, name, getattr(obj, name)))
+        setattr(obj, name, value)
+
+    def __enter__(self):
+        self._set(STORESTATUS, "blocking", lambda _rows: False)
+        self._set(HINTS, "weekly_block", lambda *_a, **_k: "")
+        self._set(W, "read_rounds", lambda _root: self.rows)
+        self._set(W, "promoted_open", lambda _root: 40)
+        self._set(W, "promoted_done_sigs", lambda _root: set())
+        self._set(W, "promoted_open_sigs", lambda _root: set())
+        self._set(W, "promoted_ready", lambda *_a, **_k: ([], []))
+        self._set(WA, "vmcheck_admits_push", lambda _root: False)
+        self._set(BOXREADY, "vmcheck_admits", lambda *_a, **_k: False)
+        self._set(W, "mem_available_gb", lambda: None)
+        self._set(W, "live_agent_ids", lambda _root, _session, _ids: {LIVE})
+        self._set(W, "bound_sigs", lambda _root, _items: set())
+        self._set(W, "settled_bound_sigs", lambda _root, _items: set())
+        self._set(CHECKS.wl_roster, "session_subagents_dir", lambda *_a: None)
+        self._set(S, "lease_world", lambda _root: ({}, {}, {}, ""))
+        self._set(S, "queued_leases", lambda: (set(), ""))
+        self._set(W.C, "utcnow", lambda: NOW)
+        self._set(CHECKS.C, "utcnow", lambda: NOW)
+        return self
+
+    def __exit__(self, *_exc):
+        for obj, name, value in reversed(self.saved):
+            setattr(obj, name, value)
+
+
+def segment(tmp_path, items):
+    path = tmp_path / "survey.md"
+    path.write_text(SURVEY, encoding="utf-8")
+    stamp = NOW.timestamp() - 12 * 60
+    os.utime(path, (stamp, stamp))
+    rows = [{"round": "feedf00d", "session": ME, "at": at(14), "survey": str(path)}]
+    leased_a = {
+        "id": "10",
+        "state": ">",
+        "owner": ME,
+        "text": "CL-A writer a1a1a1a1",
+        "worker": LIVE,
+    }
+    fired: list = []
+
+    def vadd(key, _block, text, **_latch):
+        fired.append((key, text))
+
+    ns = {
+        "_ss_rows": [],
+        "me8": ME[:8],
+        "vadd": vadd,
+        "root": tmp_path,
+        "worklist": tmp_path / "wl",
+        "session_id": ME,
+        "_loop": types.SimpleNamespace(role=""),
+        "event": {},
+        "live_bg": [],
+        "fold": types.SimpleNamespace(items=[leased_a, *items]),
+        "_live_worker_ids": {LIVE},
+        "_roster": {"writers": ["w1"]},
+    }
+    with Patched(rows):
+        CHECKS._stop_store_freshness(ns)
+    return dict(fired)
+
+
+def test_the_segment_fires_starving_hold_and_ready_unstaffed_over_the_measured_hold(
+    tmp_path,
+) -> None:
+    got = segment(tmp_path, [hold_item("h1", "bench", 540), waited()])
+    assert KEY in got, sorted(got)
+    assert "120 startable bench box(es)" in got[KEY]
+    assert READY in got, "a starving hold no longer counts as staffing"
+    assert "bench: 120 startable box(es)" in got[READY]
+
+
+def test_control_the_segment_stays_silent_with_a_live_worker_on_the_item(tmp_path) -> None:
+    got = segment(tmp_path, [hold_item("h1", "bench", 540), waited(state=">", worker=LIVE)])
+    assert KEY not in got, sorted(got)
+    assert READY not in got, sorted(got)
+
+
+def test_control_the_segment_stays_silent_under_an_hour(tmp_path) -> None:
+    got = segment(tmp_path, [hold_item("h1", "bench", 30), waited()])
+    assert KEY not in got, sorted(got)
+    assert READY not in got, sorted(got)

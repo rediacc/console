@@ -2707,6 +2707,8 @@ PRIORITY_LADDER = (
                 "idle-capacity",
                 # Ready work of the current survey with no writer or runner and no hold (a FLOOR key, operator ruling ASKED:2026-12-04, item #57610e77): staffing it is the mission moving, at every effort level.
                 "ready-unstaffed",
+                # A hold this session placed that has stood an hour on a condition nothing works on, over startable work (a FLOOR key, wl_starve, operator request 2026-12-08T05:52Z): the mission frozen behind the session's own hold.
+                "starving-hold",
                 # The landing and development branches out of step (a FLOOR key, operator rulings ASKED 2026-12-05): a landing fix the development branch lacks, or a development fix the red landing PR lacks, is the mission's own work missing from a branch.
                 "branch-sync",
                 "defer-expired",
@@ -3708,8 +3710,12 @@ def worktree_check(
                     [r for r in got["unlanded"] if r["id"] not in cover],
                     wl_landqueue._land_queue().common_dir(pathlib.Path(root)),
                 )
-            except Exception:
+            except Exception as area_exc:
                 areas = []
+                got.setdefault("doubts", []).append(
+                    "the land queue area deferrals could not be read: %s: %s"
+                    % (type(area_exc).__name__, str(area_exc)[:160])
+                )
             if areas:
                 got["areas"] = areas
                 got["unlanded"] = [r for r in got["unlanded"] if r["id"] not in dict(areas)]
@@ -8330,6 +8336,8 @@ def _stop_store_freshness(ns):
         vadd("lessons-weekly", False, _lw)
     # ---- THE WRITERS-NOW CADENCE (agent/plans/PLAN-writers-now-cadence.md WN2, operator ruling #ac2de21f, halved by the operator request of 2026-11-26): no /writers-now round of this session in the last 30 minutes (wl_writersnow.WINDOW_MIN) while the Promoted queue has an open box. effort.json blocks it at `on`; it stands down in the landing tree and the merge phase (wl_writersnow.stand_down). The capacity model read below feeds `ready-unstaffed`, which took STAFF RUNNERS and REFILL from this key. A read that fails goes to the read-failure note, never to a silent pass.
     # THE REMEDY IS THE COMPILER (operator ruling ASKED:2026-12-04T05:47Z): the messages name `worklist.py --writers-now-survey`, which compiles the survey and records the round in one command. A compiled round is judged by its row alone (`wl_writersnow.judge_round`: the survey embeds the row's state_sig, and a skip row sits on an unmoved queue signature), so an unchanged round counts with no survey agent: `_wn_live` below matters only for a round an agent still writes.
+    _wn_cap_problem = ""
+    _wn_facts = None
     try:
         import wl_writersnow
 
@@ -8391,6 +8399,10 @@ def _stop_store_freshness(ns):
                 )
             except Exception as exc:
                 note_read_failure("writers-now-due", exc)
+                _wn_cap_problem = "the writers-now capacity model raised %s: %s" % (
+                    type(exc).__name__,
+                    str(exc)[:120],
+                )
         # A survey its round's agent is still writing is in progress, not spent: a partial file read as "no free cluster" ordered a second round over the running one (2026-12-03, round e9b67f8f at 9 minutes).
         if _wn_cap and _wn_cap.get("read"):
             _wn_cap["producing"] = wl_writersnow.producing(_wn_cap, _wn_rows, _wn_live)
@@ -8399,6 +8411,51 @@ def _stop_store_freshness(ns):
         note_read_failure("writers-now-due", exc)
         _wn_kind = ""
         _wn_cap = None
+        _wn_cap_problem = "the writers-now cadence read raised %s: %s" % (
+            type(exc).__name__,
+            str(exc)[:120],
+        )
+    # ---- A HOLD THAT STARVES READY WORK (operator request 2026-12-08T05:52Z, wl_starve): `starving-hold`, a FLOOR key (wl_floor). A hold this session placed (a `runner-hold:` item on a live target or a cluster, or a `./run.sh worktree hold` record) that has stood AGE_MIN minutes on a release condition nothing works on, over startable work, orders /unblock. It runs before `ready-unstaffed` because a starving hold stops counting as staffing (`wl_starve.release_in_cap` rewrites the capacity model in place). Stood down by the landing tree and the merge phase, by a pause, and for 20 minutes after an /unblock run of this session (wl_starve.MARKER_REL). A reader that fails is named in the text when a hold starves and in the read-failure note otherwise, never a silent pass.
+    try:
+        import wl_starve
+        import wl_writersnow
+
+        _sh_cfg = ns.get("_cfg")
+        if not wl_writersnow.stand_down(ns["_loop"]) and not wl_effort.paused(
+            getattr(_sh_cfg, "effort", None), (getattr(_sh_cfg, "notes", None) or {}).get("effort")
+        ):
+            _sh_cap = _wn_cap
+            if _sh_cap is None and not _wn_cap_problem and _wn_facts and not _wn_facts.get("open"):
+                # No open Promoted box: no live target or cluster has startable work.
+                _sh_cap = {
+                    "targets": [
+                        {"target": t, "startable": 0, "state": "unstaffed"}
+                        for t in wl_writersnow.LIVE_TARGETS
+                    ],
+                    "held_out": [],
+                }
+            _sh = wl_starve.assess(
+                ns["root"],
+                ns["fold"].items,
+                ns["session_id"],
+                C.utcnow(),
+                ns["_live_worker_ids"],
+                _sh_cap,
+                _wn_cap_problem,
+            )
+            wl_starve.release_in_cap(_wn_cap, _sh["starved"])
+            if _sh["text"]:
+                vadd(
+                    "starving-hold",
+                    False,
+                    _sh["text"],
+                    subject=["%s:%s" % (h["kind"], h["id"]) for h in _sh["starved"]],
+                    latch_min=30,
+                )
+            elif _sh["problems"]:
+                note_read_failure("starving-hold", RuntimeError("; ".join(_sh["problems"])))
+    except Exception as exc:
+        note_read_failure("starving-hold", exc)
     # ---- READY WORK NEVER IDLES (operator ruling ASKED:2026-12-04, item #57610e77): `ready-unstaffed`, a FLOOR key (wl_floor), so it blocks at every effort level. It fires while the capacity model above shows a live target with startable boxes that is neither staffed nor held (`wl_writersnow.unstaffed`, a released hold included) or a free startable cluster the host's memory has room for; the text is `wl_writersnow.staffing_order`. It took STAFF RUNNERS and REFILL from `writers-now-due`, which keeps the clock and the survey refresh. Stood down by the landing tree and the merge phase (no capacity is read there), by a roster that cannot count, and by a pause (effort `off` with a `pause:` note); effort `off` without that note still blocks. The latch keeps an unchanged set of targets and clusters from holding every stop: it surfaces again after 30 minutes or when the set changes.
     try:
         _ru_cfg = ns.get("_cfg")

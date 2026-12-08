@@ -1,0 +1,468 @@
+"""wl_starve: the Stop hook's `starving-hold` check, a hold this session placed that starves ready work (operator request 2026-12-08T05:52Z: "detect 'AI context hold' and enforce AI agent to call /unblock").
+
+WHY. At 2026-12-07T20:59Z a session placed three `runner-hold:` items on the bench, hostinger and VM fleet targets, each `until item:53463464` ("the clean proof rerun follows the M0-M4 timing runs, per the consultant"). Nothing worked on that item: it had no live worker and stayed open. The holds stood about nine hours, inside their 24-hour `until:` cap, while about 313 startable live boxes and 191 code clusters stayed frozen behind them, and `ready-unstaffed` stood down because each target "had a hold". Every check was satisfied and nothing moved.
+
+THE CHECK. A hold is STARVING when all three hold:
+  1. this session placed it and it has stood at least AGE_MIN minutes: a `runner-hold:<target>` token on one of this session's open, deferred or leased items (target a live target or a cluster id, its age read the way `wl_writersnow.runner_status` reads it, and still inside that function's cap, so an expired hold is `ready-unstaffed`'s already), or a `./run.sh worktree hold` record whose `session` is this session (its age from `held_at`);
+  2. its release condition is not moving: some clause it waits on is neither met nor being worked. An `item:<id>` clause moves while the item is leased (`[>]`) to a live worker; a `lease:<id>` clause while the lease has a pending or running land queue entry or its recorded agent is live; a `box:<plan>#<sig8>` clause while a live `[>]` item names the sig or a queued or live lease records the box; a `commit:<sha>` clause while any land queue entry is pending or running; an `operator` clause never (only an answer releases it, and asking is /unblock's job). A clause that does not read is not moving, and the text says why. A prose hold (no `until:`) has no checkable condition and is not moving. A lease hold the land tail marked `needs-decision` is not moving;
+  3. the work it holds is startable: a live target's startable box count in the newest writers-now survey (`wl_writersnow.capacity` facts, `targets`), a held cluster's unticked sigs (`held_out`, the free clusters `capacity` set aside for a standing hold), or a held lease's recorded boxes (its commits past the cut point when it records none). An unread capacity model never stands the check down: the hold is reported with its work as unknown and the reason.
+`prod` is never judged: production is held by default (`wl_writersnow.PROD_HELD_DEFAULT`), so releasing a hold there frees nothing. A `never` lease hold (a superseded copy) is never judged either.
+
+A target held by several items starves only when every hold on it starves: one hold that moves keeps the target held.
+
+THE ORDER. The text names each starving hold, its age, what it holds and why its condition is not moving, and orders `/unblock`: it analyzes each hold, asks the operator what only the operator can decide, and releases or re-routes the hold.
+
+THE MARKER CONTRACT (for the /unblock command). The check stands down for UNBLOCK_WINDOW_MIN minutes after an /unblock run of this session. A run appends ONE JSON row per run to `agent/ledgers/unblock-runs.jsonl` (MARKER_REL):
+    {"at": "<YYYY-MM-DDTHH:MM:SSZ, UTC>", "me": "<session id or its 8-character prefix>"}
+Extra keys are allowed and ignored. A row whose `me` and the session agree on a prefix of at least 8 characters, stamped no more than UNBLOCK_WINDOW_MIN minutes ago, stands the check down. A ledger that cannot be read, or a row that does not parse, never stands it down: the text names the problem instead.
+
+READY-UNSTAFFED. A starving hold no longer counts as staffing (`release_in_cap`): its target row reads `unstaffed` and its cluster rejoins `free`, so the FLOOR check `ready-unstaffed` orders the work staffed again beside this one.
+"""
+
+from __future__ import annotations
+
+import json
+import pathlib
+import re
+
+import wl_core as C
+
+# Minutes a hold stands before it can starve.
+AGE_MIN = 60
+# Minutes an /unblock run of this session stands the check down.
+UNBLOCK_WINDOW_MIN = 20
+# The /unblock run ledger (THE MARKER CONTRACT above).
+MARKER_REL = "agent/ledgers/unblock-runs.jsonl"
+# The shortest prefix on which a marker row's `me` and the session must agree.
+ME_PREFIX_MIN = 8
+# The targets a starving hold is never judged on (production is held by default).
+UNJUDGED_TARGETS = ("prod",)
+OPERATOR_CLAUSE = "operator"
+HOLD_KIND_RUNNER = "runner-hold"
+HOLD_KIND_LEASE = "lease-hold"
+# A lease hold's states that are not standing holds.
+LEASE_HOLD_DONE = ("released",)
+LEASE_HOLD_DECIDE = "needs-decision"
+UNKNOWN = None
+
+
+def _age_text(minutes) -> str:
+    whole = int(minutes or 0)
+    return "%dh%02dm" % (whole // 60, whole % 60) if whole >= 60 else "%dm" % whole
+
+
+def _agrees(a, b) -> bool:
+    a, b = str(a or ""), str(b or "")
+    n = min(len(a), len(b))
+    return n >= ME_PREFIX_MIN and a[:n] == b[:n]
+
+
+def unblock_ran(root, session, now) -> tuple[bool, str]:
+    """(True, "") when this session's /unblock run is at most UNBLOCK_WINDOW_MIN minutes old in MARKER_REL; (False, "") when none is; (False, problem) when the ledger or a row does not read, which never stands the check down."""
+    path = pathlib.Path(root) / MARKER_REL
+    try:
+        text = path.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return False, ""
+    except OSError as exc:
+        return False, "%s does not read (%s: %s)" % (MARKER_REL, type(exc).__name__, exc)
+    bad = 0
+    ran = False
+    for line in text.splitlines():
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+        except ValueError:
+            bad += 1
+            continue
+        if not isinstance(row, dict):
+            bad += 1
+            continue
+        stamp = C.parse_stamp(row.get("at"))
+        if stamp is None:
+            bad += 1
+            continue
+        if _agrees(row.get("me"), session) and 0 <= (now - stamp).total_seconds() / 60.0 <= (
+            UNBLOCK_WINDOW_MIN
+        ):
+            ran = True
+    problem = '%d row(s) of %s do not parse as {"at", "me"}' % (bad, MARKER_REL) if bad else ""
+    return ran, problem
+
+
+def _item(items, ref):
+    ref = str(ref or "").lstrip("#")
+    hits = [r for r in items or () if str(r.get("id") or "") == ref]
+    if not hits:
+        hits = [r for r in items or () if ref and str(r.get("id") or "").startswith(ref)]
+    return hits[0] if len(hits) == 1 else None
+
+
+class World:
+    """What a clause's movement is read from: the folded items, the live worker ids, the land queue's pending or running lease ids and the lease records (each `{"agent", "boxes"}`). `queued` None means the land queue did not read; `records` None means the lease records did not read."""
+
+    def __init__(self, items, live_ids, queued, records, session):
+        self.items = list(items or ())
+        self.live = set(live_ids or ())
+        self.queued = queued
+        self.records = records
+        self.session8 = str(session or "")[:8]
+
+    def _lease_id(self, ref, writer=""):
+        return ref if "-" in ref else "%s-%s" % (str(writer or self.session8)[:8], ref)
+
+    def _lease_boxes(self, lease_id):
+        rows = ((self.records or {}).get(lease_id) or {}).get("boxes") or ()
+        return {str(r.get("sig") or "") for r in rows if isinstance(r, dict)}
+
+    def moving(self, kind, ref, writer="") -> tuple[bool, str]:
+        """(True, why) when something works on the clause; (False, why) when nothing does."""
+        if kind == "item":
+            rec = _item(self.items, ref)
+            if rec is None:
+                return False, "item #%s does not match exactly one item" % ref
+            if rec.get("state") == ">" and rec.get("worker") in self.live:
+                return True, "item #%s is leased to live worker %s" % (rec["id"], rec["worker"])
+            worker = rec.get("worker") if rec.get("state") == ">" else ""
+            return False, "item #%s is open with no live worker%s" % (
+                rec["id"],
+                " (its lease names %s, not live)" % worker if worker else "",
+            )
+        if kind == "lease":
+            lease_id = self._lease_id(ref, writer)
+            if self.queued is None:
+                return False, "lease %s: the land queue does not read" % lease_id
+            if lease_id in self.queued:
+                return True, "lease %s has a land queue entry" % lease_id
+            agent = ((self.records or {}).get(lease_id) or {}).get("agent")
+            if agent and agent in self.live:
+                return True, "lease %s has live writer %s" % (lease_id, agent)
+            return False, "lease %s has no land queue entry and no live writer" % lease_id
+        if kind == "box":
+            sig = ref.rpartition("#")[2]
+            for rec in self.items:
+                if (
+                    rec.get("state") == ">"
+                    and rec.get("worker") in self.live
+                    and sig in str(rec.get("text") or "")
+                ):
+                    return True, "box %s is named by item #%s on a live worker" % (sig, rec["id"])
+            for lease_id in sorted(self.queued or ()):
+                if sig in self._lease_boxes(lease_id):
+                    return True, "box %s rides queued lease %s" % (sig, lease_id)
+            for lease_id, rec in sorted((self.records or {}).items()):
+                if rec.get("agent") in self.live and sig in self._lease_boxes(lease_id):
+                    return True, "box %s rides lease %s of a live writer" % (sig, lease_id)
+            return False, "box %s has no live writer and rides no queued lease" % sig
+        if kind == "commit":
+            if self.queued is None:
+                return False, "commit %s: the land queue does not read" % ref
+            if self.queued:
+                return True, "a landing is queued (%d lease(s))" % len(self.queued)
+            return False, "commit %s is not on the branch and no landing is queued" % ref
+        if kind == OPERATOR_CLAUSE:
+            return False, "it waits on an operator answer nobody asked for"
+        return False, "%s is no clause any reader knows" % ref
+
+
+def _clause_name(kind, ref) -> str:
+    return ref if kind in ("?", OPERATOR_CLAUSE) else "%s:%s" % (kind, ref)
+
+
+def judge_clauses(clauses, resolve, world, writer="", prose=None) -> tuple[bool, list[str]]:
+    """(moving, reasons) of a hold's clauses [(kind, ref)]: met clauses are skipped, and the hold moves only while every unmet clause moves. `resolve(kind, ref)` is `wl_writersnow.hold_resolver`'s reader; an unreadable clause is unmet and not moving. A prose hold (`prose`, by default an empty list) is not moving; an empty list that is not prose is a hold whose clauses are all met already (an answered `operator` clause), which the land tail releases, so it counts as moving."""
+    if not clauses:
+        if prose is False:
+            return True, ["every clause is met; the land tail releases it"]
+        return False, ["a prose hold with no checkable condition"]
+    stuck, moves = [], []
+    for kind, ref in clauses:
+        name = _clause_name(kind, ref)
+        if kind not in ("?", OPERATOR_CLAUSE):
+            try:
+                got = resolve(kind, ref) if resolve else (None, "no reader was handed in")
+            except Exception as exc:
+                got = (None, "%s: %s" % (type(exc).__name__, str(exc)[:80]))
+            verdict, why = got if isinstance(got, tuple) else (got, "")
+            if verdict is True:
+                continue
+            if verdict is None:
+                stuck.append("%s does not read (%s)" % (name, why or "no reason given"))
+                continue
+        ok, why = world.moving(kind, ref, writer)
+        (moves if ok else stuck).append("%s: %s" % (name, why))
+    return (not stuck), (stuck or moves)
+
+
+def runner_holds(items, session, now, resolve, world) -> list[dict]:
+    """This session's standing `runner-hold:` holds, one dict per token: `kind`, `id`, `target`, `age` (minutes), `moving`, `why` ([str]), `until` (the clause names). A hold past its cap or released by its clauses is no standing hold and is left out, as `wl_writersnow.runner_status` leaves it out."""
+    import wl_writersnow as W
+
+    out = []
+    for rec in items or ():
+        if not C.owned_by_me(rec.get("owner"), session) or rec.get("state") not in W.HOLD_STATES:
+            continue
+        own = str(rec.get("basetext") or rec.get("text") or "")
+        notes = "\n".join(str(rec.get(k) or "") for k in ("lastnote", "lease_note"))
+        for in_own, part in ((True, own), (False, notes)):
+            for target, clauses, reason in W.hold_tokens(part):
+                if target in UNJUDGED_TARGETS:
+                    continue
+                stood = W._hold_age(rec, now, in_own, bool(clauses))
+                limit = W.HOLD_UNTIL_MAX_MIN if clauses else W.HOLD_MAX_MIN
+                if stood is None or stood >= limit:
+                    continue
+                if clauses and W.judge_until(clauses, resolve)[0] is True:
+                    continue
+                moving, why = judge_clauses(clauses, resolve, world)
+                out.append(
+                    {
+                        "kind": HOLD_KIND_RUNNER,
+                        "id": str(rec.get("id") or ""),
+                        "target": target,
+                        "age": stood,
+                        "moving": moving,
+                        "why": why,
+                        "reason": reason,
+                        "until": [_clause_name(k, r) for k, r in clauses],
+                    }
+                )
+    return out
+
+
+def _lease_clauses(hold) -> list[tuple[str, str]]:
+    import wl_writersnow as W
+
+    clauses: list[tuple[str, str]] = []
+    for raw in [p.strip() for p in str(hold.get("until") or "").split(",") if p.strip()]:
+        if raw == OPERATOR_CLAUSE:
+            if not hold.get("answer"):
+                clauses.append((OPERATOR_CLAUSE, OPERATOR_CLAUSE))
+            continue
+        kind, _sep, ref = raw.partition(":")
+        if kind == "lease" and ref:
+            clauses.append(("lease", ref))
+        else:
+            clauses.extend(W.parse_until(raw))
+    item = str(hold.get("item") or "")
+    if item and ("item", item) not in clauses:
+        clauses.append(("item", item))
+    return clauses
+
+
+def lease_holds(holds, records, heads, session, now, resolve, world) -> list[dict]:
+    """This session's standing `./run.sh worktree hold` holds: `holds` is `wl_worktrees.read_holds`'s dict, `records` the lease records, `heads` {lease id: True when a repo of the lease moved past its cut point}. Each dict as `runner_holds`', `target` the lease id and `boxes` its recorded box sigs. A `never`, broken or released hold, and one older than none of its stamps read, is left out."""
+    out = []
+    for lease_id, hold in sorted((holds or {}).items()):
+        if hold.get("broken") or hold.get("never") or not _agrees(hold.get("session"), session):
+            continue
+        state = hold.get("state") or ""
+        if state in LEASE_HOLD_DONE:
+            continue
+        stamp = C.parse_stamp(hold.get("held_at"))
+        if stamp is None:
+            continue
+        age = (now - stamp).total_seconds() / 60.0
+        clauses = _lease_clauses(hold)
+        if state == LEASE_HOLD_DECIDE:
+            moving, why = False, ["needs-decision: %s" % (hold.get("state_why") or "?")]
+        else:
+            moving, why = judge_clauses(
+                clauses,
+                resolve,
+                world,
+                hold.get("session") or "",
+                prose=not (str(hold.get("until") or "").strip() or hold.get("item")),
+            )
+        rows = ((records or {}).get(lease_id) or {}).get("boxes") or ()
+        boxes = sorted({str(r.get("sig") or "?") for r in rows if isinstance(r, dict)})
+        out.append(
+            {
+                "kind": HOLD_KIND_LEASE,
+                "id": lease_id,
+                "target": lease_id,
+                "age": age,
+                "moving": moving,
+                "why": why,
+                "reason": str(hold.get("reason") or ""),
+                "until": [_clause_name(k, r) for k, r in clauses],
+                "boxes": boxes,
+                "moved": bool((heads or {}).get(lease_id)),
+            }
+        )
+    return out
+
+
+def held_work(hold, cap, cap_problem="") -> tuple[int | None, str]:
+    """(count, words) of the startable work `hold` holds; count None when it cannot be read, the words then saying why."""
+    import wl_writersnow as W
+
+    if hold["kind"] == HOLD_KIND_LEASE:
+        if hold.get("boxes"):
+            return len(hold["boxes"]), "lease box(es) %s" % " ".join(hold["boxes"])
+        return (1, "its commits past the cut point") if hold.get("moved") else (0, "no commit")
+    target = hold["target"]
+    if not cap or not cap.get("targets"):
+        why = cap_problem or "no writers-now survey of this session reads"
+        return UNKNOWN, "work unknown: %s" % why
+    if re.fullmatch(W.HOLD_CLUSTER_RE, target):
+        for cl in cap.get("held_out") or ():
+            if str(cl.get("id")) == target:
+                sigs = list(cl.get("sigs") or ())
+                return len(sigs), "cluster box(es) %s" % " ".join(sigs)
+        return 0, "no unticked box of the survey"
+    for row in cap.get("targets") or ():
+        if row.get("target") == target:
+            return int(row.get("startable") or 0), "%d startable %s box(es)" % (
+                int(row.get("startable") or 0),
+                target,
+            )
+    return 0, "no %s row in the survey" % target
+
+
+def starving(holds, cap, cap_problem="") -> list[dict]:
+    """The starving holds of `holds` (`runner_holds` + `lease_holds`): at least AGE_MIN minutes old, not moving, over startable work (a count above 0, or unknown), and, for a target or cluster, every standing hold on it starving. Each dict gains `work` (count or None) and `held` (words)."""
+    by_target: dict[tuple[str, str], list[dict]] = {}
+    for hold in holds:
+        by_target.setdefault((hold["kind"], hold["target"]), []).append(hold)
+    out = []
+    for group in by_target.values():
+        if any(h["moving"] or h["age"] < AGE_MIN for h in group):
+            continue
+        for hold in group:
+            count, words = held_work(hold, cap, cap_problem)
+            if count == 0:
+                continue
+            out.append({**hold, "work": count, "held": words})
+    return out
+
+
+def release_in_cap(cap, starved) -> list[str]:
+    """Turn the starving runner holds of `starved` back into unstaffed work in `cap` (`wl_writersnow.capacity` facts), in place: a held target row reads `unstaffed` with a note naming the starving hold, and a held cluster rejoins `free`. Returns the targets and cluster ids released."""
+    import wl_writersnow as W
+
+    if not cap:
+        return []
+    released = []
+    names = {h["target"]: h for h in starved if h["kind"] == HOLD_KIND_RUNNER}
+    for row in cap.get("targets") or ():
+        hold = names.get(row.get("target"))
+        if hold and row.get("state") == "held":
+            row["state"] = "unstaffed"
+            row["note"] = "#%s: hold starving (%s)" % (hold["id"], "; ".join(hold["why"]))
+            released.append(row["target"])
+    keep = []
+    for cl in cap.get("held_out") or ():
+        name = str(cl.get("id"))
+        if name in names and re.fullmatch(W.HOLD_CLUSTER_RE, name):
+            cap.setdefault("free", []).append(cl)
+            (cap.get("held_clusters") or {}).pop(name, None)
+            released.append(name)
+        else:
+            keep.append(cl)
+    if "held_out" in cap:
+        cap["held_out"] = keep
+    return released
+
+
+def render(starved, me8, problems=()) -> str:
+    """The `starving-hold` text."""
+    out = [
+        "STARVING HOLD (blocks at every effort level): %d hold(s) this session placed have stood "
+        "%d minutes or more on a release condition nothing is moving, over startable work."
+        % (len(starved), AGE_MIN)
+    ]
+    for h in starved:
+        until = " until %s" % ",".join(h["until"]) if h["until"] else " (prose, no until:)"
+        if h["kind"] == HOLD_KIND_RUNNER:
+            head = "#%s runner-hold:%s%s" % (h["id"], h["target"], until)
+        else:
+            head = "lease %s worktree hold%s" % (h["id"], until)
+        out.append("  - %s, %s old, holds %s" % (head, _age_text(h["age"]), h["held"]))
+        out.append("    reason: %s" % (h.get("reason") or "(none)"))
+        out.append("    not moving: %s" % "; ".join(h["why"]))
+    out.extend("  ! %s" % p for p in problems)
+    out.append(
+        "Run /unblock now: it analyzes each hold, asks the operator what only the operator can "
+        "decide, and releases or re-routes the hold. The check stands down for %d minutes after "
+        'an /unblock run of session %s (one {"at", "me"} row in %s). A starving hold no longer '
+        "counts as staffing, so ready-unstaffed names its work too."
+        % (UNBLOCK_WINDOW_MIN, me8, MARKER_REL)
+    )
+    return "\n".join(out)
+
+
+def lease_world(root) -> tuple[dict | None, dict | None, dict, str]:
+    """(holds, records, heads, problem) from `wl_worktrees.read_world(root)`: holds and records None with the problem named when the world does not read; `heads` {lease id: True when a repo moved past its cut point}."""
+    import wl_worktrees
+
+    try:
+        world = wl_worktrees.read_world(root)
+    except Exception as exc:
+        return (
+            None,
+            None,
+            {},
+            "the lease records do not read (%s: %s)"
+            % (
+                type(exc).__name__,
+                str(exc)[:120],
+            ),
+        )
+    heads = {}
+    for lease_id, repos in (world.get("leases") or {}).items():
+        base = ((world.get("records") or {}).get(lease_id) or {}).get("base") or {}
+        heads[lease_id] = any(
+            row.get("head") and base.get(repo) and row.get("head") != base.get(repo)
+            for repo, row in (repos or {}).items()
+        )
+    return world.get("holds") or {}, world.get("records") or {}, heads, ""
+
+
+def queued_leases() -> tuple[set | None, str]:
+    """(pending or running land queue lease ids, "") or (None, problem)."""
+    import wl_landqueue
+
+    try:
+        return set(wl_landqueue.queue_view(wl_landqueue._common_dir())[0]), ""
+    except Exception as exc:
+        return None, "the land queue does not read (%s: %s)" % (type(exc).__name__, str(exc)[:120])
+
+
+def assess(root, items, session, now, live_ids, cap, cap_problem="", readers=None) -> dict:
+    """{"starved": [...], "text": str, "stood": str, "problems": [str]} for one stop. `readers` overrides `lease_world`, `queued_leases` and the clause resolver for tests (keys `lease_world`, `queued`, `resolve`). `stood` names a stand-down (a recent /unblock run), and `text` is "" when nothing starves or the check stands down."""
+    import wl_writersnow as W
+
+    readers = readers or {}
+    problems: list[str] = []
+    holds_raw, records, heads, lp = (readers.get("lease_world") or lease_world)(root)
+    if lp:
+        problems.append(lp)
+    queued, qp = (readers.get("queued") or queued_leases)()
+    if qp:
+        problems.append(qp)
+    world = World(items, live_ids, queued, records, session)
+    resolve = readers.get("resolve") or W.hold_resolver(root, items, session)
+    holds = runner_holds(items, session, now, resolve, world)
+    if holds_raw:
+        holds += lease_holds(holds_raw, records, heads, session, now, resolve, world)
+    starved = starving(holds, cap, cap_problem)
+    ran, mp = unblock_ran(root, session, now)
+    if mp:
+        problems.append(mp)
+    if not starved:
+        return {"starved": [], "text": "", "stood": "", "problems": problems}
+    if ran:
+        return {
+            "starved": starved,
+            "text": "",
+            "stood": "an /unblock run in the last %d minutes" % UNBLOCK_WINDOW_MIN,
+            "problems": problems,
+        }
+    return {
+        "starved": starved,
+        "text": render(starved, str(session or "")[:8], problems),
+        "stood": "",
+        "problems": problems,
+    }

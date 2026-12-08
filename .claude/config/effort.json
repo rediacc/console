@@ -62,6 +62,9 @@
     "ready-unstaffed": {
       "block": "floor"
     },
+    "starving-hold": {
+      "block": "floor"
+    },
     "branch-sync": {
       "block": "floor"
     },
