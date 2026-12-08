@@ -120,7 +120,7 @@ FRAGMENTS: dict[tuple[str, str], str] = {
     ),
     ("block_worktree_add.py", "SOURCE_ESCAPE"): (
         "BLOCKER: a lexer for a backslash escape (`\\x77`, `\\u0077`, `\\t`, octal) applied only to program text _mentions_worktree already holds, "
-        "so the escape is read as what it spells before the word test; it matches a backslash and escape digits, no word a sentence could name."
+        "so the escape is read as what it spells before the word test; it matches a backslash and the one escape character or code that follows it, no word a sentence could name."
     ),
     ("block_bash_write_to_running_script.py", "NOT_ARROW"): (
         "BLOCKER: a one-character lookbehind stand-in `(^|[^->])` that only stops a quoted `->` arrow scoring as a redirect; "
