@@ -335,7 +335,35 @@ def _value_source(name, cmd, by_builtin):
             texts.append(run.feed)
         elif base == "printf" and name in argv and "-v" in argv:
             texts.append(" ".join(argv))
+    if not texts and _only_unknown_names_clobber(name, cmd, runs):
+        texts = _assignment_values(name, cmd)
     return "\n".join(texts) if texts else None
+
+
+# A RUN WHOSE NAME THE WALK CANNOT SPELL CLOBBERS ONLY WHAT ITS OWN TEXT CAN SAY (#5170eeed). `R=$PWD/ruff; T=a.py; $R format -- $T` leaves every variable unknown (`shellscan._opaque`), since `$R` might be `read` or `eval`, so with a commit message on the line naming `agent/reviews/<branch>/` the operand `$T` read as a review path (rc 2). Such a run can only assign from its own words, its input and the assignments of the names it expands, so when none of that text spells `reviews`, and nothing else on the line may assign NAME, NAME keeps its `NAME=value` words.
+_ASSIGNERS = frozenset(
+    {"source", ".", "trap", "eval", "declare", "typeset", "local", "readonly", "export", "let"}
+    | {"getopts", "wait", "coproc"}
+)
+
+
+def _only_unknown_names_clobber(name, cmd, runs):
+    unknown = [r for r in runs if "$" in r.name or "`" in r.name]
+    text, seen = " ".join(" ".join([r.name, *r.argv, r.feed or ""]) for r in unknown), set()
+    while names := set(re.findall(r"\$\{?([A-Za-z_]\w*)", text)) - seen:
+        seen |= names
+        text += " " + " ".join(v for n in sorted(names) for v in _assignment_values(n, cmd))
+    others = " ".join(" ".join([*r.argv, r.feed or ""]) for r in runs)
+    return bool(unknown) and not (
+        "reviews" in text
+        or re.search(r"\(\(|\$\[|\$\{%s:?=|\{%s\}[<>]" % (name, name), others)
+        or any(
+            r.name.rsplit("/", 1)[-1] in _ASSIGNERS
+            or name in (getattr(r, "loop_vars", None) or {})
+            or any(k.startswith(shellscan._FN_KEY) for k in (getattr(r, "vars", None) or {}))
+            for r in runs
+        )
+    )
 
 
 def _trimmed(value, op, pattern):
@@ -503,36 +531,14 @@ def _review_forms(word):
 
 # Git verbs whose positional words are refs, refspecs, patterns or names, never a file the verb writes: a glob refspec such as `refs/heads/*/*:refs/heads/q/*/*` is two adjacent `*` segments, which `_review_forms` reads as `agent/reviews`. The first operand of the remote verbs stays judged (a remote may be a path); an option stays judged whatever it carries. The word after a separate-form value option (`--receive-pack X`, `-o X`) is judged for the REMOTE verbs only, because there it is a program or path the verb runs or writes, wherever it sits; for a ref verb that word is a message, a format or a ref (`update-ref -m X ref`, `tag -m X v1`) and is dropped with the other positionals.
 _GIT_REF_VERBS = frozenset(
-    (
-        "branch",
-        "tag",
-        "for-each-ref",
-        "show-ref",
-        "update-ref",
-        "symbolic-ref",
-        "remote",
-        "merge",
-        "rebase",
-        "cherry-pick",
-        "revert",
-        "describe",
-        "name-rev",
-        "rev-parse",
-        "reflog",
-    )
+    {"branch", "tag", "for-each-ref", "show-ref", "update-ref", "symbolic-ref", "remote", "merge"}
+    | {"rebase", "cherry-pick", "revert", "describe", "name-rev", "rev-parse", "reflog"}
 )
 _GIT_REMOTE_VERBS = frozenset(("push", "fetch", "pull", "ls-remote"))
 # Options of the remote verbs that take their value as the NEXT word; that word is a program or path the verb may run or write, so it is read like the option.
 _GIT_VALUE_OPTIONS = frozenset(
-    (
-        "--receive-pack",
-        "--exec",
-        "--upload-pack",
-        "--repo",
-        "--push-option",
-        "--server-option",
-        "-o",
-    )
+    {"--receive-pack", "--exec", "--upload-pack", "--repo", "--push-option", "--server-option"}
+    | {"-o"}
 )
 
 
@@ -833,17 +839,9 @@ def _is_review_string(value):
 
 # Calls that hand a command to a shell or start a program (e30f1ad1.2), by qualified name: the first argument (or `args=`/`cmd=`) is the command, a string for a shell and a list for an argv.
 _SHELL_CALLS = frozenset(
-    (
-        "os.system",
-        "os.popen",
-        "subprocess.run",
-        "subprocess.call",
-        "subprocess.check_call",
-        "subprocess.check_output",
-        "subprocess.Popen",
-        "subprocess.getoutput",
-        "subprocess.getstatusoutput",
-    )
+    {"os.system", "os.popen", "subprocess.run", "subprocess.call", "subprocess.check_call"}
+    | {"subprocess.check_output", "subprocess.Popen", "subprocess.getoutput"}
+    | {"subprocess.getstatusoutput"}
 )
 # Text standing in for a piece of a command the ast cannot spell: a name bound to a review path renders as one, anything else as an unknown path segment.
 # The unknown ends in `/` so text glued after it still starts a segment: `f"{root}agent/reviews/a.md"` renders `_/agent/reviews/a.md`, which REVIEW_WORD matches. A bare `_` made it `_agent/reviews/a.md`, which it did not (review 071b7987.1).

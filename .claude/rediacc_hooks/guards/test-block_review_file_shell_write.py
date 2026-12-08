@@ -62,6 +62,12 @@ _SHA_RECORD = "agent/reviews/1127-1/" + "b" * 40 + ".md"
     _GEN_SRC + "\nopen(%r, 'w').write('clean')\n" % _SHA_RECORD, encoding="utf-8"
 )
 _GEN_RUN = "%s --rendered-only --update > /tmp/x/upd.out 2>&1" % _GEN_REL
+# #5170eeed, the measured shape: ruff run through `$R`, the paths in variables, then a commit (the staging step dropped and the commit route renamed in the row) whose message names the review store.
+_RUFF_MEASURED = """cd /tmp && R=$PWD/.ci/cache/toolchain/uv-tools/bin/ruff; P=.ci/rediacc_ci/dev/land_queue.py; T=.ci/rediacc_ci/tests/test_dev_land_queue.py
+$R check --fix -- $T; $R format -- $P $T; ls -- $P $T
+./run.sh commit-msg - -- $P $T <<EOF 2>&1 | tail -8
+fix(land): records are keyed by sha under agent/reviews/<branch>/
+EOF"""
 
 # #49595e90: a tsx program whose text names the review directory only as test data (a selftest fixture), rewritten in the same command from a source this hook cannot read, then run. Measured 2026-12-08: `cp run.ts /tmp/m/run_ok.ts; python3 - <<EOF (edits run.ts) ...; npx tsx run.ts --selftest; cp /tmp/m/run_ok.ts run.ts; npx tsx run.ts --selftest` was refused as a review-record write (rc 2) while nothing in it writes one.
 _TSX = pathlib.Path(tempfile.mkdtemp(prefix="test-review-tsx-"))
@@ -1166,6 +1172,28 @@ OWN_CASES = [
         "python3 -c \"open('%s', 'w').write('x')\"" % _SHA_RECORD,
         True,
     ),
+    # #5170eeed: a run whose command name the walk cannot spell (`$R`, a path under $PWD) left every variable unknown, so `$T` was read as the line's unknown and the commit message naming `agent/reviews/<branch>/` made it a review path: refused (rc 2, lease d778be9d-1150, 2026-12-08) while ruff formats two Python files.
+    ("a formatter run through a variable, the line naming the store", _RUFF_MEASURED, False),
+    (
+        "control: a formatter run through a variable onto a review file",
+        "R=$PWD/ruff; T=agent/reviews/x/y.md; $R check -- $T; $R format -- $T",
+        True,
+    ),
+    (
+        "control: an unknown command name fed a review directory",
+        "D=plain; R=$(echo read); $R D <<< agent/reviews/x; echo hi > $D/y.md",
+        True,
+    ),
+    (
+        "control: an unknown command name made from a review assignment",
+        'D=plain; R="$(echo eval D=agent/reviews/x)"; $R; echo hi > $D/y.md',
+        True,
+    ),
+    (
+        "control: an unknown command name beside a source",
+        "D=plain; $R x; . ./f; echo hi > $D/y.md; echo agent/reviews/x",
+        True,
+    ),
     # #49595e90: an unreadable program is a review write only when the command or a source it may be made from names the review store; a readable program that mentions it as data does not make it one.
     (
         "an unreadable tsx program whose sibling run only mentions the directory",
@@ -1209,6 +1237,14 @@ OWN_CASES = [
 ]
 
 MUTANTS = [
+    (
+        "an unknown command name clobbers every variable (#5170eeed)",
+        ("if not texts and _only_unknown_names_clobber(name, cmd, runs):", "if False:"),
+    ),
+    (
+        "an unknown command name's own text never read (#5170eeed)",
+        ('        "reviews" in text\n', "        False\n"),
+    ),
     (
         "an edited tracked script never compared with HEAD (r92 seed S8)",
         (
