@@ -192,7 +192,7 @@ def test_the_gate_is_registered_with_a_contract_and_a_ci_yml_binding():
         "kind": "step",
         "workflow": ".github/workflows/ci.yml",
         "job": "plan-groups",
-        "step": "Plan groups",
+        "step": "Judge the plan groups",
     }
     assert ".ci/config/plan-groups.json" in entry["paths"]
     assert sorted(entry["refs"]) == ["HEAD", "origin/main"]
