@@ -604,6 +604,26 @@ def brief_boxes(text: str) -> BriefBoxes:
     return out
 
 
+# A `Plan-Box:` header line of a brief, its value up to the end of the line.
+PLAN_BOX_LINE_RE = re.compile(
+    r"(?mi)^[ \t]*(?:[-*][ \t]*)?`?Plan-Box:(?![ \t]*`?none\b)[ \t]*`?([^\n]*)"
+)
+
+
+def header_boxes(text: str) -> BriefBoxes:
+    """`brief_boxes` for the spawn guard: boxes read ONLY from the `Plan-Box:` header lines, so a `Plan-Box: none -- ...` line, or prose that merely quotes a box reference, names none. `.works_in` and `.supersedes` read as in `brief_boxes`."""
+    text = str(text or "")
+    out = BriefBoxes(
+        (m.group(1), m.group(2))
+        for line in PLAN_BOX_LINE_RE.finditer(text)
+        for m in BOX_REF_RE.finditer(line.group(1))
+    )
+    out.works_in = works_in_lease(text)
+    m = SUPERSEDES_RE.search(text)
+    out.supersedes = m.group(1) if m else ""
+    return out
+
+
 def _field(row, *names):
     """The first non-empty of `names` on a binding row, a dict or an object."""
     for name in names:
@@ -655,13 +675,8 @@ def _never_land(hold) -> bool:
 
 
 def _finishes_in_lease(row, works_in: str) -> bool:
-    """True when the brief works inside exactly the unlanded lease that holds the box: the box is IN-FLIGHT there and that lease is not held never-land. A LANDED-AWAITING-TICK box, another lease, or no `Works-In-Lease` line is False."""
-    return bool(
-        works_in
-        and row["state"] == IN_FLIGHT
-        and row["lease"] == works_in
-        and not _never_land(row["hold"])
-    )
+    """True when the brief works inside exactly the unlanded lease that holds the box: the box is IN-FLIGHT there, held or not (the writer is sent into the lease to do the work its hold waits on, so landing first is impossible). A LANDED-AWAITING-TICK box, another lease, or no `Works-In-Lease` line is False."""
+    return bool(works_in and row["state"] == IN_FLIGHT and row["lease"] == works_in)
 
 
 def _superseded(row, supersedes: str) -> bool:

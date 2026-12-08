@@ -84,13 +84,33 @@ def test_a_landed_box_is_refused_even_naming_its_lease():
     assert "judge it first" in got.lines[0]
 
 
-def test_a_lease_held_do_not_land_is_refused():
+def test_a_lease_held_do_not_land_still_admits_a_brief_working_in_it():
+    """The writer is sent into the lease to do the work its hold waits on, so `land it first` cannot apply (item 755df452)."""
     got = verdict(
         brief(LEASE), bindings(hold={"item": "abcd1234", "reason": "do not land -- superseded"})
     )
+    assert got.allow, got
+
+
+def test_a_box_held_in_a_different_lease_is_refused_without_working_in_it():
+    got = verdict(brief(OTHER), bindings(hold={"item": "abcd1234", "reason": "waiting on locales"}))
     assert not got.allow
     assert got.kind == "box-bound"
-    assert "Works-In-Lease" not in got.lines[0]
+
+
+def test_header_boxes_reads_only_plan_box_lines():
+    ref = "%s#%s" % (PLAN, SIG)
+    quoted = "Plan-Box: none -- quotes %s in prose\nsee also %s here\n" % (ref, ref)
+    assert X.header_boxes(quoted) == set()
+    assert X.header_boxes("Plan-Box: %s clauses=all\n" % ref) == {(PLAN, SIG)}
+    assert X.header_boxes("- `Plan-Box: %s`\n" % ref) == {(PLAN, SIG)}
+    got = X.header_boxes(brief(LEASE) + "Works-In-Lease: %s\n" % LEASE)
+    assert got.works_in == LEASE
+
+
+def test_a_none_brief_quoting_a_bound_box_is_admitted():
+    quoted = "Plan-Box: none -- quotes %s#%s\nOwns: docs/zz/**\n" % (PLAN, SIG)
+    assert X.box_verdict(X.header_boxes(quoted), set(), bindings()).allow
 
 
 def test_an_ordinary_hold_still_admits_the_same_lease():

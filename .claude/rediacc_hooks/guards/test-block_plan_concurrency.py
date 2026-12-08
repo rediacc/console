@@ -1099,7 +1099,9 @@ HANDOVER_WAIVES_BOX_DEFECT = (
     'HANDOVER_WAIVED_KINDS = frozenset(("mutex", "overlap"))',
     'HANDOVER_WAIVED_KINDS = frozenset(("mutex", "overlap", "box-bound"))',
 )
-HANDOVER_BOX_BRIEF = "serve PLAN-p.md#aaaa1111\nHandover: #%s\nOwns: docs/e/**" % HID
+HANDOVER_BOX_BRIEF = (
+    "Plan-Box: PLAN-p.md#aaaa1111 clauses=all\nHandover: #%s\nOwns: docs/e/**" % HID
+)
 HANDOVER_BOX_WORLD = {
     "plans": {"p": PAR_A, "q": PAR_C},
     "handovers": handover_rows("lease:hx1"),
@@ -1167,7 +1169,7 @@ BOX_CASES: list[tuple[typing.Any, ...]] = [
     (
         "k1 a writer brief naming a box in an unlanded lease is refused with the land command",
         _bound,
-        payload("Plan: PLAN-p.md\nserve PLAN-p.md#aaaa1111"),
+        payload("Plan: PLAN-p.md\nPlan-Box: PLAN-p.md#aaaa1111 clauses=all"),
         2,
         ["PLAN-p.md#aaaa1111 is in flight", "./run.sh worktree land cafe0000-9 --all --me <me>"],
         "guard",
@@ -1175,7 +1177,7 @@ BOX_CASES: list[tuple[typing.Any, ...]] = [
     (
         "k1c CONTROL: the rule off admits the same brief",
         _bound,
-        payload("Plan: PLAN-p.md\nserve PLAN-p.md#aaaa1111"),
+        payload("Plan: PLAN-p.md\nPlan-Box: PLAN-p.md#aaaa1111 clauses=all"),
         0,
         [],
         "defect",
@@ -1183,7 +1185,7 @@ BOX_CASES: list[tuple[typing.Any, ...]] = [
     (
         "k2 a planless brief naming a landed unticked box is refused with the judge command",
         _bound,
-        payload("serve PLAN-p.md [bbbb2222]\nOwns: a/x.py"),
+        payload("Plan-Box: PLAN-p.md [bbbb2222]\nOwns: a/x.py"),
         2,
         [
             "--plan-tick <me> agent/plans/PLAN-p.md bbbb2222 <evidence> --investigate present <kind>:<token> <kind>:<token> --write",
@@ -1227,7 +1229,7 @@ BOX_CASES: list[tuple[typing.Any, ...]] = [
     (
         "k6 a reader that raises admits, with a stderr line naming the error",
         _unreadable,
-        payload("Plan: PLAN-p.md\nserve PLAN-p.md#aaaa1111"),
+        payload("Plan: PLAN-p.md\nPlan-Box: PLAN-p.md#aaaa1111 clauses=all"),
         0,
         ["box bindings could not be read (OSError: lease store unreadable)"],
         "guard",

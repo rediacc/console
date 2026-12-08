@@ -216,7 +216,7 @@ def run(event):
         owns_problem = X.owns_line_problem(text) if declared is None else None
         # A brief `Owns: none -- <reason>` (the grammar refuses a bare `none`, which reads as None above) is a runner: it holds no plan, as `live_plans` already treats such an agent once it is live, so it serves none here and claims nothing (#79b7e92e).
         runner = declared == ()
-        named = X.brief_boxes(text)
+        named = X.header_boxes(text)
         names_work = bool(X.spawn_plans(text) or LH.item_refs(text) or named)
         # THE CHEAP PATH: a spawn that names no plan, no item and no Owns can only be refused by a live mutex, and there is none anywhere unless some plan declares one. Reading ~40 plan heads costs milliseconds; a full fold costs ~0.5 s.
         cheap = not names_work and declared is None and not X.exclusive_plans(root)
