@@ -33,7 +33,9 @@
       "The two-way budgets of agent/plans/PLAN-tooling-code-reduction.md D6 (CR8): processes per Bash call, guard chain latency p50, lines per guard and test seconds per guard. Each table is {slack, max}; a measurement above `max` GREW, one under `max * (1 - slack)` SHRANK and must be repinned, so the ceilings only move down unless a change raises one by hand with its reason.",
       "Measured from committed files only, so CI and a laptop agree: processesPerCall from perCall above, chainLatencyP50Ms from .ci/config/hook-ledger.json (the ledger snapshot), guardLines from .claude/rediacc_hooks/guards/<stem>.py, guardTestSeconds from the units of .ci/config/lane-durations.json (a unit named test_<stem>* or test-<stem>*, plus the two suites every guard shares, keyed by unit id).",
       "Checked by `python3 .claude/hooks/stop/wl_hookreport.py --check-budgets`; `--write-budgets` lowers and adds ceilings and refuses to raise one.",
-      "stopP50Ms is OWED: the Stop p50 needs the per-check timing of PLAN-tooling-speed.md SP3, which is not on this tree. It carries no number until then, and nothing reads its absence as zero."
+      "stopP50Ms is OWED: the Stop p50 needs the per-check timing of PLAN-tooling-speed.md SP3, which is not on this tree. It carries no number until then, and nothing reads its absence as zero.",
+      "2026-12-08: block_gate_contract_shell_write raised 452 -> 491 by hand. The guard reached 491 lines on 1121-1 through the landed review fixes 9a1b346a6a (keyword paths, opaque write targets, methods run at import) and 9776d8670d (a path handed to a function or a readable script is no registry write); the check stayed red on the branch tip until this repin.",
+      "2026-12-08: block_long_sleep raised 275 -> 370 by hand. The guard grew when it learned to read sleeps written into script files and run from them (51127084dd); the same tip check was red on it."
     ],
     "processesPerCall": {
       "slack": 0.25,
@@ -79,7 +81,7 @@
         "block_destructive_git_restore": 1096,
         "block_edit_of_running_script": 119,
         "block_gate_contract_edit": 165,
-        "block_gate_contract_shell_write": 452,
+        "block_gate_contract_shell_write": 491,
         "block_git_amend": 136,
         "block_git_empty_commit": 163,
         "block_git_force_push": 306,
@@ -94,7 +96,7 @@
         "block_landing_one_way": 334,
         "block_lease_boundary": 167,
         "block_live_proof_ledger_shell_write": 882,
-        "block_long_sleep": 275,
+        "block_long_sleep": 370,
         "block_merge_with_unpushed": 197,
         "block_missing_npm_script": 239,
         "block_no_review_ineligible": 83,
