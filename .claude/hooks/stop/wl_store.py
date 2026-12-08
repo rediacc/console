@@ -1892,7 +1892,13 @@ def deferral_justification(rec):
 
 
 def classify_items(
-    fold, session_id, live_worker_ids=None, order_key=None, in_scope=None, dep_graph=None
+    fold,
+    session_id,
+    live_worker_ids=None,
+    order_key=None,
+    in_scope=None,
+    dep_graph=None,
+    land_waiting=None,
 ):
     """(open_items, others, deferred, in_flight, queued) as display strings / recs, the v2-v9 state machine unchanged: open blocks, [?] is reported, fresh [>] is allowed-and-reported, an expired or invalid lease fails closed into an open item.
 
@@ -1906,6 +1912,17 @@ def classify_items(
 
     `dep_graph` is the plan graph (`wl_plandeps.Graph`, agent/plans/PLAN-plan-dependencies.md section 2c). With it, an open item linked to a plan (`PLAN-x.md [<sig>]`) whose dependencies are unfinished is `waiting` (left out of `open_items`, `rec["waiting_plans"]` names the roots) ONLY when every root is tracked by some open, deferred or leased item; an untracked root or a Depends-On cycle fails closed to open and the display line says where to start. Without it no plan wait exists, which is today's behaviour."""
     open_items, others, deferred, in_flight = [], {}, [], []
+    # THE LAND QUEUE'S WAIT (worklist #db384c4). `land_waiting()` returns the lease ids the land queue lists as pending, running or deferred (never a held one), or None when the queue cannot be read. Read at most once per call, and only for an expired `land:<lease>` item.
+    _lw: list = []
+
+    def land_wait_ids():
+        if not _lw:
+            try:
+                _lw.append(land_waiting() if land_waiting is not None else None)
+            except Exception:
+                _lw.append(None)
+        return _lw[0]
+
     # (rank, display) pairs for this session's open list, sorted once at the end.
     ranked: list[tuple[Any, str]] = []
     # (rank, rec) pairs for this session's out-of-scope open items, same rank.
@@ -1965,6 +1982,16 @@ def classify_items(
                 in_flight.append(rec)
             elif ls == "expired" and rec.get("worker") and rec["worker"] in (live_worker_ids or ()):
                 rec["lease_tolerated"] = True
+                in_flight.append(rec)
+            elif (
+                ls == "expired"
+                and LH.is_land_worker(rec.get("worker"))
+                and (_ids := land_wait_ids()) is not None
+                and rec["worker"][len(LH.LAND_WORKER_PREFIX) :] in _ids
+            ):
+                # AN ITEM WAITING IN THE LAND QUEUE stays in flight past its `until` (capped at 120 minutes) while the queue lists its lease as pending, running or deferred: the queue's own readers decide, and the item expires only when the lease lands, is held never-land or leaves the queue. Otherwise every 2 hours the hook listed 20 to 80 such items as expired and the lead renewed them by hand.
+                rec["lease_tolerated"] = True
+                rec["land_waiting"] = True
                 in_flight.append(rec)
             elif ls == "expired" and LH.waiting_on(rec, by_id):
                 # AN EXPIRED LEASE WAITING ON ANOTHER ITEM is `waiting`, not open, whatever its worker (agent/plans/PLAN-stop-hook-retro-20260925.md R20260925.5, widened 2026-10-04). It once applied to `worker:queue` alone, while N_LEASE_FAILED_CLOSED named `BLOCKED_BY:#<blocker>` as the remedy for EVERY expired lease: on 2026-10-04 #6512e909 (a PR review that follows CI) took the named remedy and the next stop refused it word for word. The blocker is still open and still holds the turn, so nothing is hidden. Its lease expired while the item it declared BLOCKED_BY is still open, so there is nothing to start and nothing to renew; failing closed here cost a turn on 2026-09-24 (#bea10927, waiting on A3). Only the explicit token counts (Decision 4), and the blocker chain's root still blocks as an ordinary item.

@@ -991,6 +991,10 @@ def roster(
                 open_ids.append(r["id"])
             continue
         if ls != "fresh" and not (ls == "expired" and w and w in live_ids):
+            if ls == "expired" and r.get("land_waiting"):
+                # The land queue still lists the lease of a `land:<lease>` item (classify_items stamped it, wl_landqueue.land_waiting): it is in flight, not open.
+                leases.setdefault(w, []).append(r)
+                continue
             if ls == "expired" and w == QUEUE_WORKER and LH.waiting_on(r, by_id):
                 # R20260925.5: an expired queue lease on an item still waiting on its BLOCKED_BY blocker reads as `waiting`, exactly as classify_items; queue_pick below skips it.
                 leases.setdefault(w, []).append(r)

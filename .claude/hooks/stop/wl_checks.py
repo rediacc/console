@@ -4746,7 +4746,12 @@ def _stop_setup(ns):
     _in_scope = (lambda rec: rec["id"] in _scope_ids) if _on_loop else None
     # TWO TREES (agent/plans/PLAN-two-track-merge-dev.md LT5): on or off the loop, a plain open item outside this tree's scope (wl_prscope.foreign_items) fails the predicate, so classify_items queues it instead of blocking on it (wl_prscope.with_tree_scope). Without a landing record the predicate is unchanged.
     _in_scope = wl_prscope.with_tree_scope(_in_scope, _loop)
-    _classify = functools.partial(S.classify_items, in_scope=_in_scope, dep_graph=_dep_graph)
+    _classify = functools.partial(
+        S.classify_items,
+        in_scope=_in_scope,
+        dep_graph=_dep_graph,
+        land_waiting=lambda: __import__("wl_landqueue").land_waiting_at(root),
+    )
     open_items, _others, deferred_recs, in_flight_recs, _queued_recs = _classify(
         fold, session_id, live_worker_ids=_live_worker_ids, order_key=_order_key
     )

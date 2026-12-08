@@ -68,6 +68,33 @@ def check(got, common):
 HELD_DEFERRAL = "is held for "
 
 
+def land_waiting(common):
+    """The lease ids the land queue under `common` still attends to: an entry whose batch has not run or still runs, or a deferral that is not a hold (`HELD_DEFERRAL`: the lease never lands on purpose). The queue's own readers (`queued_ids`, `deferred_leases`) decide; a lease that landed, is held never-land or left the queue is not listed. Raises when the queue cannot be read."""
+    lq = _land_queue()
+    out = set(lq.queued_ids(common))
+    for lease_id, entry in lq.deferred_leases(common).items():
+        if not str((entry or {}).get("why") or "").startswith(HELD_DEFERRAL):
+            out.add(lease_id)
+    return out
+
+
+def land_waiting_at(root):
+    """`land_waiting` for the project at `root`, or None when the queue cannot be read (no git common dir, git cannot run, an unreadable event log): the caller then falls back to the lease's `until` stamp."""
+    try:
+        answer = wl_core.git_run(
+            root, ["rev-parse", "--path-format=absolute", "--git-common-dir"], timeout=20
+        )
+        if answer is None:
+            return None
+        code, out = answer
+        text = out.decode("utf-8", "surrogateescape").strip()
+        if code != 0 or not text:
+            return None
+        return land_waiting(pathlib.Path(text))
+    except Exception:
+        return None
+
+
 def covered(rows, common):
     """`{lease id: why}` of the `rows` the land queue already attends to, so no second landing is ordered beside it: an entry whose batch has not run or still runs while the drainer lives (`pending`/`running`), or a deferral recorded for a hold (`HELD_DEFERRAL`). A finished lease with no entry, a dead drainer, or any other deferral (an open area, a pick conflict, uncommitted work, a dependency) is not covered: nothing attends to it."""
     lq = _land_queue()
