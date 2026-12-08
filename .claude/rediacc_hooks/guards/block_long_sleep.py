@@ -93,6 +93,8 @@ def _duration(argv):
 def _program_texts(cmd, cwd):
     """The program text of every interpreter run that the heredoc scan does not already cover: an inline `-c`/`-e` program and a script run BY PATH, as `shellscan.interpreter_program` reads them (#78afdc0b). A program read from stdin is a heredoc body, scanned below whatever reads it.
 
+    A Python script run by path is reduced to what it executes (`_executed`), so a pause named in a string it only writes to a file is not read as one (2026-12-08). An inline program keeps every literal, as the rows pinned in the test file require.
+
     An "unjudgeable" script is not refused here, unlike the shell-write guards: this guard bounds a pause's COST, and a script the walk cannot read is no more likely to hold one than any other command.
     """
     if not shellscan.PROGRAM_PREFILTER.search(cmd):
@@ -100,9 +102,102 @@ def _program_texts(cmd, cwd):
     out = []
     for run_ in shellscan.every_run(cmd):
         text, kind = shellscan.interpreter_program(run_, cmd, cwd)
-        if kind in ("inline", "file") and text:
-            out.append(_unprinted(text) if _is_python(run_) and not _stdout_escapes(cmd) else text)
+        if kind not in ("inline", "file") or not text:
+            continue
+        if _is_python(run_):
+            if kind == "file":
+                text = _executed(text)
+            elif not _stdout_escapes(cmd):
+                text = _unprinted(text)
+        out.append(text)
     return out
+
+
+# Calls that start a process or hand text to one. A string literal inside their arguments can be run; a literal anywhere else in a script is data.
+_RUNNERS = frozenset(
+    (
+        "system", "popen", "Popen", "run", "call", "check_call", "check_output", "getoutput",
+        "getstatusoutput", "posix_spawn", "spawn", "create_subprocess_shell",
+        "create_subprocess_exec", "communicate", "send", "sendline", "execv", "execve", "execvp",
+        "execl", "execle", "execlp", "execlpe", "execvpe", "spawnl", "spawnv", "spawnlp", "spawnvp",
+    )
+)  # fmt: skip
+# Names that run text built elsewhere, or reach a runner by no name this scan reads: such a script keeps every literal.
+_OPAQUE = frozenset(
+    ("eval", "exec", "compile", "__import__", "getattr", "importlib", "globals", "locals", "vars")
+)
+
+
+def _call_name(func):
+    if isinstance(func, ast.Name):
+        return func.id
+    return func.attr if isinstance(func, ast.Attribute) else ""
+
+
+def _is_runner(func):
+    """A process-starting call, or a write to a child's stdin (`p.stdin.write(...)`)."""
+    name = _call_name(func)
+    if name in _RUNNERS or name.startswith(("exec", "spawn")):
+        return True
+    return (
+        name in ("write", "writelines")
+        and isinstance(func, ast.Attribute)
+        and isinstance(func.value, ast.Attribute)
+        and func.value.attr == "stdin"
+    )
+
+
+def _literal_text(node, assigned):
+    """Every string a runner argument can carry: its constants (an argv list joined by spaces, as a shell would see it) and the constants a plain name in it was assigned."""
+    parts = []
+    for sub in ast.walk(node):
+        if isinstance(sub, (ast.List, ast.Tuple)):
+            items = [e.value for e in sub.elts if isinstance(e, ast.Constant)]
+            if len(items) == len(sub.elts) and all(isinstance(i, (str, bytes)) for i in items):
+                parts.append(" ".join(i.decode() if isinstance(i, bytes) else i for i in items))
+        elif isinstance(sub, ast.Constant) and isinstance(sub.value, (str, bytes)):
+            v = sub.value
+            parts.append(v.decode(errors="replace") if isinstance(v, bytes) else v)
+        elif isinstance(sub, ast.Name):
+            parts.extend(assigned.get(sub.id, ()))
+    return parts
+
+
+def _executed(text):
+    """What a Python script run by path itself executes: `time.sleep(N)` calls as the words `sleep N`, and the strings handed to a runner (`os.system`, `subprocess.*`, a child's stdin). A pause named in a string the script only stores or writes to a file is not one. Unparseable text, or a script that uses `eval`/`exec`/`getattr` and the like, keeps every literal: when in doubt, read it all."""
+    try:
+        tree = ast.parse(text)
+    except (SyntaxError, ValueError):
+        return text
+    if any(
+        (isinstance(n, ast.Name) and n.id in _OPAQUE)
+        or (isinstance(n, ast.Attribute) and n.attr in _OPAQUE)
+        for n in ast.walk(tree)
+    ):
+        return text
+    assigned = {}
+    for n in ast.walk(tree):
+        if (
+            isinstance(n, ast.Assign)
+            and isinstance(n.value, ast.Constant)
+            and isinstance(n.value.value, (str, bytes))
+        ):
+            for t in n.targets:
+                if isinstance(t, ast.Name):
+                    assigned.setdefault(t.id, []).extend(_literal_text(n.value, {}))
+    out = []
+    for n in ast.walk(tree):
+        if not isinstance(n, ast.Call):
+            continue
+        if _call_name(n.func) == "sleep":
+            first = n.args[0] if n.args else None
+            if isinstance(first, ast.Constant) and isinstance(first.value, (int, float)):
+                seconds = first.value
+                out.append("sleep %s" % (int(seconds) if float(seconds).is_integer() else seconds))
+        elif _is_runner(n.func):
+            for arg in list(n.args) + [kw.value for kw in n.keywords]:
+                out.extend(_literal_text(arg, assigned))
+    return "\n".join(out)
 
 
 _STREAMS = frozenset(("stdout", "stderr", "__stdout__", "__stderr__"))
