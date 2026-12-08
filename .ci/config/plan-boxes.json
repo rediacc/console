@@ -3796,21 +3796,22 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 10,
-      "done": 0,
+      "open": 9,
+      "done": 1,
       "open_sigs": [
         "3280906f",
         "5e24cf86",
         "63dc84eb",
         "6586a9fd",
-        "66d86ca4",
         "a262967d",
         "b23ac1fa",
         "b7e34ebf",
         "f73dfd6b",
         "ff609af5"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "66d86ca4"
+      ]
     },
     "agent/plans/PLAN-org-security-levels.md": {
       "status": "approved",
