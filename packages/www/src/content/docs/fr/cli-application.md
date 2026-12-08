@@ -7,7 +7,7 @@ order: 2
 language: fr
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/fr/cli.json
-sourceHash: "5e4d5a432f17d9db"
+sourceHash: "e4f53ff693aa30ed"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -3319,15 +3319,15 @@ rdc repo secret get <ref> [options]
 **{{t:cli.docs.cardLabels.questions}}**
 
 - check a secret
-- get a secret digest
-- is the secret set
-- show the secret hash
+- is a secret set
+- which mode is the secret in
+- show the secret mode
 - verify a repo secret exists
 
 **{{t:cli.docs.cardLabels.for}}**
 
 - check a secret
-- get a secret digest
+- is a secret set
 
 
 <a id="cli-local-repo-secret-list"></a>
