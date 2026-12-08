@@ -469,14 +469,140 @@ function selftest(): number {
       console.error(`selftest FAIL: ${c.name}: expected ${c.expect ?? 'green'}, got ${got.length ? got.join(' | ') : 'green'}`);
     }
   }
-  // The gate must also read the real tree red when a card file is planted bad: drive loadReal over a mirror.
   console.log(`selftest: ${controls.length - failed}/${controls.length} controls behaved`);
+  return failed === 0 ? 0 : 1;
+}
+
+/**
+ * The loader controls: the controls above hand `evaluate` pre-worded load problems, so they cannot see a loader that
+ * stops applying the card schema. These plant bad card files in a temp mirror of the files the gate reads and drive
+ * `loadReal` over it, with the real card schema (the mirror's packages/ai-knowledge/src is a link to the real one).
+ */
+async function selftestLoader(): Promise<number> {
+  const realRoot = path.resolve(HERE, '..', '..');
+  const card = (over: Record<string, unknown> = {}): Record<string, unknown> => ({
+    purpose: 'Starts a repository.',
+    for: ['start a repository'],
+    notFor: [],
+    questions: ['How is a repository started?', 'What starts the app?', 'How is a stack brought up?', 'What runs the services?', 'How does a repo come up?'],
+    heldOut: [0],
+    aiDescription: 'Starts the services of a repository.',
+    cliOnly: null,
+    sources: [{ file: 'src/a.ts', symbol: 'a' }],
+    review: { by: 'selftest', at: '2026-12-08', sourceHash: '' },
+    ...over,
+  });
+  const build = (files: Record<string, string>): string => {
+    const root = fs.mkdtempSync(path.join(process.env.TMPDIR ?? '/tmp', 'ai-cards-selftest-'));
+    fs.mkdirSync(path.join(root, 'packages/ai-knowledge'), { recursive: true });
+    fs.symlinkSync(path.join(realRoot, 'packages/ai-knowledge/src'), path.join(root, 'packages/ai-knowledge/src'));
+    fs.mkdirSync(path.join(root, CARDS_DIR), { recursive: true });
+    const base: Record<string, string> = {
+      [CONTRACT]: JSON.stringify({
+        commands: [
+          { pathKey: 'repo', severity: 'none', proxyCapable: true, hasSubcommands: true },
+          { pathKey: 'repo up', severity: 'caution', proxyCapable: true, hasSubcommands: false },
+        ],
+      }),
+      [METADATA]: "export const COMMAND_METADATA = {\n  'repo up': {\n    mcp: {},\n  },\n};\n",
+      'src/a.ts': 'export const a = 1;\n',
+      [MISSING_FILE]: '{"missing":[]}\n',
+      [STALE_FILE]: '{"stale":[]}\n',
+    };
+    for (const [rel, body] of Object.entries({ ...base, ...files })) {
+      fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
+      fs.writeFileSync(path.join(root, rel), body);
+    }
+    return root;
+  };
+  const hashRoot = build({});
+  const goodHash = sourceHash(hashRoot, { notFor: [], sources: [{ file: 'src/a.ts', symbol: 'a' }], review: { sourceHash: '' } }) as string;
+  fs.rmSync(hashRoot, { recursive: true, force: true });
+  const stamped = (over: Record<string, unknown> = {}) => card({ review: { by: 'selftest', at: '2026-12-08', sourceHash: goodHash }, ...over });
+  const cardsFile = (cards: Record<string, unknown>) => ({ [`${CARDS_DIR}/repo.json`]: JSON.stringify(cards) });
+  const controls: { name: string; files: Record<string, string>; noCardDir?: boolean; expect: string | null }[] = [
+    { name: 'loader: a clean mirror is green', files: cardsFile({ 'repo up': stamped() }), expect: null },
+    {
+      name: 'loader: a card with four questions is refused by the schema',
+      files: cardsFile({ 'repo up': stamped({ questions: ['a?', 'b?', 'c?', 'd?'] }) }),
+      expect: 'card "repo up": questions',
+    },
+    {
+      name: 'loader: a card with nine questions is refused by the schema',
+      files: cardsFile({ 'repo up': stamped({ questions: ['a?', 'b?', 'c?', 'd?', 'e?', 'f?', 'g?', 'h?', 'i?'] }) }),
+      expect: 'card "repo up": questions',
+    },
+    {
+      name: 'loader: an aiDescription over the cap is refused',
+      files: cardsFile({ 'repo up': stamped({ aiDescription: 'x'.repeat(201) }) }),
+      expect: 'card "repo up": aiDescription',
+    },
+    {
+      name: 'loader: an em dash is refused',
+      files: cardsFile({ 'repo up': stamped({ purpose: 'Starts \u2014 a repository.' }) }),
+      expect: 'em dash',
+    },
+    {
+      name: 'loader: a card without a review stamp is refused',
+      files: cardsFile({ 'repo up': (({ review: _r, ...rest }) => rest)(stamped()) }),
+      expect: 'card "repo up": review',
+    },
+    {
+      name: 'loader: an empty review.sourceHash is refused',
+      files: cardsFile({ 'repo up': card() }),
+      expect: 'card "repo up": review.sourceHash',
+    },
+    {
+      name: 'loader: a card filed under the wrong domain is refused',
+      files: { [`${CARDS_DIR}/machine.json`]: JSON.stringify({ 'repo up': stamped() }) },
+      expect: 'belongs in repo.json',
+    },
+    { name: 'loader: a card file that is not JSON is refused', files: { [`${CARDS_DIR}/repo.json`]: '{' }, expect: 'not valid JSON' },
+    {
+      name: 'loader: a moved source file is stale',
+      files: { ...cardsFile({ 'repo up': stamped() }), 'src/a.ts': 'export const a = 2;\n' },
+      expect: 'SOURCES',
+    },
+    {
+      name: 'loader: a descriptionOverride beside a card is read from command-metadata.ts',
+      files: {
+        ...cardsFile({ 'repo up': stamped() }),
+        [METADATA]: "export const COMMAND_METADATA = {\n  'repo up': {\n    mcp: { descriptionOverride: 'x' },\n  },\n};\n",
+      },
+      expect: 'NO OVERRIDE',
+    },
+    { name: 'loader: an empty card directory is red', files: {}, expect: 'NOT VACUOUS' },
+    { name: 'loader: a missing card directory is red', files: {}, noCardDir: true, expect: 'NOT VACUOUS' },
+  ];
+  let failed = 0;
+  for (const c of controls) {
+    const root = build(c.files);
+    if (c.noCardDir) fs.rmSync(path.join(root, CARDS_DIR), { recursive: true });
+    let got: string[];
+    try {
+      got = evaluate({ ...(await loadReal(root)), overrideExempt: [] }).problems;
+    } catch (e) {
+      got = [`threw: ${(e as Error).message}`];
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+    const ok = c.expect === null ? got.length === 0 : got.some((p) => p.includes(c.expect as string));
+    if (!ok) {
+      failed++;
+      console.error(`selftest FAIL: ${c.name}: expected ${c.expect ?? 'green'}, got ${got.length ? got.join(' | ') : 'green'}`);
+    }
+  }
+  console.log(`selftest: ${controls.length - failed}/${controls.length} loader controls behaved`);
   return failed === 0 ? 0 : 1;
 }
 
 async function main(): Promise<number> {
   const args = process.argv.slice(2);
-  if (args.includes('--selftest')) return selftest();
+  if (args.includes('--selftest')) {
+    const a = selftest();
+    const b = await selftestLoader();
+    return a === 0 && b === 0 ? 0 : 1;
+  }
   const inp = await loadReal(ROOT);
   if (args.includes('--seed-baseline')) {
     seedBaselines(ROOT, inp);
