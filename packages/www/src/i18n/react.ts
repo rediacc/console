@@ -40,7 +40,7 @@ import type { Language } from './types';
  *
  * `client/` is a SIBLING of `translations/`, never a child. Three gates derive the site's
  * locale set by listing `src/i18n/translations/*.json` (check-translation-completeness.ts,
- * check-i18n-placeholders.ts, check_i18n_value_types.py), and extra files inside that
+ * check-locale-values.ts, check_i18n_value_types.py), and extra files inside that
  * directory would corrupt every one of them.
  */
 const catalogs = createCatalogStore(english, {

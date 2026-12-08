@@ -309,7 +309,7 @@ const SENTINEL_REPLACEMENT_MAX = 40;
  * not know survived the restore and shipped. ja
  * `pages.solutionPages.migrationSafety.techDiff.description` read "⟦0⟧は復号しません" and
  * tr `pages.resourcesBrief.verifiedBackups.toc.items.5` read "⟦0⟧ vs rakipler", each a
- * literal `⟦0⟧` on the page. check:ci-i18n-placeholders now refuses them, and the repair
+ * literal `⟦0⟧` on the page. check:ci-locale-values now refuses them, and the repair
  * is a locale-only edit to a key the base ledger vouches for, which this gate refuses: the
  * two gates were mutually unsatisfiable, exactly as with the em dash.
  *

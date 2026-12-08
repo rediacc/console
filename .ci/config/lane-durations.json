@@ -2350,8 +2350,6 @@
     "check:ci-command-tree": 5.2,
     "check:ci-command-planes": 4.0,
     "check:ci-design-tree": 1.0,
-    "check:ci-i18n-placeholders": 1.0,
-    "check:ci-i18n-untranslated": 1.0,
     "check:ci-docs-structure-parity": 1.0,
     "check:ci-locale-sources": 1.0,
     "check:ci-config-migrations": 1.0,

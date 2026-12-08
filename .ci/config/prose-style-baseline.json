@@ -4563,16 +4563,6 @@
     "d47e4010c9ee78cd"
    ]
   },
-  "scripts/gates/check-i18n-placeholders.ts": {
-   "R1": [
-    "0b753c56e1336680"
-   ]
-  },
-  "scripts/gates/check-i18n-untranslated.ts": {
-   "R1": [
-    "4a370d4bc3660989"
-   ]
-  },
   "scripts/gates/check-jq-boolean-default.ts": {
    "R7": [
     "f3de94bbdd76eb56"

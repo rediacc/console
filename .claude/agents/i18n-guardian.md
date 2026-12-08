@@ -31,7 +31,7 @@ new/changed keys x 12 locales. FAQ-style arrays: APPEND new items, never insert 
 
 ## The gates and what each one sees
 
-- check-i18n-placeholders: {{x}} parity. A changed en value that gains a placeholder
+- check-locale-values (placeholders rule): {{x}} parity. A changed en value that gains a placeholder
 REDS all 12 locales until the delta lands ("DROPPED {{path}}").
 - check-translation-completeness: missing keys + English-identical values.
 - check-i18n-cross-locale (generalized 2026-08): function-word evidence for Latin

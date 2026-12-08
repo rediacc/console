@@ -59,7 +59,7 @@
       "paths": ["scripts/__tests__/**"],
       "home": "scripts/__tests__",
       "stays": true,
-      "why": "Control tests, invoked by name from package.json (for example check:ci-locale-currency and check:ci-embed-asset-freshness each append a scripts/__tests__/*.control.ts leg). Their paths are inside the package.json command strings the root driver owns."
+      "why": "Control tests, invoked by name from package.json (for example check:ci-embed-asset-versions and check:ci-embed-asset-freshness each append a scripts/__tests__/*.control.ts leg). Their paths are inside the package.json command strings the root driver owns."
     },
     {
       "id": "data",

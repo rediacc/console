@@ -2293,12 +2293,9 @@ jobs:
       - name: i18n cross-locale
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npm run check:ci-i18n-cross-locale-core
-      - name: i18n placeholders
+      - name: i18n locale values
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: npm run check:ci-i18n-placeholders
-      - name: i18n untranslated
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: npm run check:ci-i18n-untranslated
+        run: npm run check:ci-locale-values
       - name: Locale config divergence
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npx tsx scripts/gates/check-locale-config-divergence.ts

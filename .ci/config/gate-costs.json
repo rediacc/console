@@ -898,14 +898,6 @@
       "peak_rss_mb": 201,
       "rank": 100
     },
-    "check:ci-i18n-untranslated": {
-      "cpu_s": 0.338,
-      "wall_s": 0.291,
-      "eff_cores": 1.16,
-      "capped": false,
-      "peak_rss_mb": 55,
-      "rank": 168
-    },
     "check:ci-i18n-value-types": {
       "cpu_s": 0.371,
       "wall_s": 0.364,
@@ -1089,14 +1081,6 @@
       "capped": false,
       "peak_rss_mb": 55,
       "rank": 137
-    },
-    "check:ci-locale-currency": {
-      "cpu_s": 0.588,
-      "wall_s": 0.507,
-      "eff_cores": 1.16,
-      "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 107
     },
     "check:ci-locale-de-contamination": {
       "cpu_s": 0.562,
@@ -2276,7 +2260,6 @@
     "check:ci-i18n-account-key-usage": "fail",
     "check:ci-i18n-completeness": "fail",
     "check:ci-i18n-hashes": "fail",
-    "check:ci-i18n-placeholders": "fail",
     "check:ci-inline-suppressions": "fail",
     "check:ci-label-inventory": "fail",
     "check:ci-lane-budget": "fail",

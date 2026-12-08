@@ -5,7 +5,7 @@
  * WHY THIS IS ITS OWN GATE. Every other i18n check is a STAR: each locale is compared
  * only against English — `no-untranslated-values` (`strValue === englishValue`),
  * `cross-language-consistency` and `translation-coverage` (`sourceLanguage: 'en'`),
- * `interpolation-consistency` (`englishFile`), `scripts/gates/check-i18n-untranslated.ts`
+ * `interpolation-consistency` (`englishFile`), `scripts/gates/check-locale-values.ts`
  * (`const SOURCE = 'en'`). Nothing ever compares two non-English locales.
  *
  * So German sitting in the French file is invisible BY CONSTRUCTION: it differs from

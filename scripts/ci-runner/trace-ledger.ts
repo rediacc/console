@@ -1549,15 +1549,6 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     coveragePct: 0.1,
     seconds: 1.5,
   },
-  'check:ci-i18n-placeholders': {
-    tracedAt: '2026-11-24T09:10Z',
-    tree: 'dbafcae177477c6154df23d1be9cc8f7f49d6db6',
-    verdict: 'paths',
-    reads: 38,
-    listed: 18,
-    coveragePct: 0.3,
-    seconds: 2.3,
-  },
   'check:ci-i18n-sync': {
     tracedAt: '2026-11-24T08:48Z',
     tree: 'dbafcae177477c6154df23d1be9cc8f7f49d6db6',
@@ -1566,15 +1557,6 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     listed: 5,
     coveragePct: 0.1,
     seconds: 4.5,
-  },
-  'check:ci-i18n-untranslated': {
-    tracedAt: '2026-11-24T09:10Z',
-    tree: 'dbafcae177477c6154df23d1be9cc8f7f49d6db6',
-    verdict: 'paths',
-    reads: 19,
-    listed: 3,
-    coveragePct: 0.2,
-    seconds: 1.3,
   },
   'check:ci-i18n-value-types': {
     tracedAt: '2026-11-24T09:08Z',
@@ -1838,15 +1820,6 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     coveragePct: 0.2,
     seconds: 2.2,
   },
-  'check:ci-locale-currency': {
-    tracedAt: '2026-11-24T08:49Z',
-    tree: 'dbafcae177477c6154df23d1be9cc8f7f49d6db6',
-    verdict: 'paths',
-    reads: 21,
-    listed: 6,
-    coveragePct: 0.2,
-    seconds: 1.6,
-  },
   'check:ci-locale-de-contamination': {
     tracedAt: '2026-11-24T09:10Z',
     tree: 'dbafcae177477c6154df23d1be9cc8f7f49d6db6',
@@ -1873,6 +1846,15 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     listed: 15,
     coveragePct: 19,
     seconds: 2.1,
+  },
+  'check:ci-locale-values': {
+    tracedAt: '2026-12-08T09:22Z',
+    tree: 'c48c018f90a8e6d1fddfd248a20942a796727a19',
+    verdict: 'paths',
+    reads: 39,
+    listed: 18,
+    coveragePct: 0.2,
+    seconds: 2.5,
   },
   'check:ci-max-lines': {
     tracedAt: '2026-12-01T03:51Z',
