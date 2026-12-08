@@ -1,0 +1,438 @@
+"""OpenBao fetch and store for workstations and agents: the `bws_env` verbs against https://bao.rediacc.io.
+
+    python3 -m rediacc_ci.core.bao_env exec --profile P [--profile Q] -- CMD ARGS
+    python3 -m rediacc_ci.core.bao_env get NAME [--to-file PATH] [--as release|admin|pr]
+    python3 -m rediacc_ci.core.bao_env store-from-env [--as KIND] STORE > LOCAL ...
+    python3 -m rediacc_ci.core.bao_env store-from-env [--as KIND] --stdin NAME [--path KV_PATH]
+
+ONE CLIENT. The HTTP calls go through `.github/actions/bao-secrets/bao_client.py`, loaded by path, which is the client the CI action runs; a second client here would be a second answer to "how is OpenBao read" (the defect class the bws map gate exists for).
+
+THE SAME PROFILES. `exec` reads the `consumers` profiles of `.ci/config/secret-supply.json` through `bws_env.profiles`/`profile_specs`, so one table says what each consumer binds whichever store serves it. A STORE name resolves to its KV path through `.ci/config/bao-secret-map.json`; a profile whose `token_file` is `bws-admin-token` reads with the admin token and an unmapped name of it lives at `admin/<NAME>`. The shell wins: a name already non-empty in the environment is neither fetched nor replaced.
+
+TOKENS COME FROM FILES. `${XDG_CONFIG_HOME:-~/.config}/rediacc/bao-{release,admin,pr}-token`, mode 0600 in a 0700 directory, first line only. There is no token flag and no token variable: argv is world-readable through /proc/<pid>/cmdline, and every argument is screened before anything runs, refusing a token-shaped argument, a `--token`/`--value` flag, and (for `store-from-env`) an argument equal to a value being stored, without echoing the argument.
+
+NO VALUE IS PRINTED. `exec` puts values only in the child's environment; `get` prints `NAME PATH present|absent` and writes a value only to a 0600 file named by `--to-file`; `store-from-env` prints `NAME PATH match|MISMATCH` after reading the write back.
+
+Seams: BAO_ENV_ROOT (the repository root), BAO_ACTION_DIR (where bao_client.py is), BAO_ADDR (default from the map), BAO_RETRY_DELAYS (seconds between attempts).
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import os
+import re
+import stat
+import sys
+from typing import TYPE_CHECKING
+
+from rediacc_ci import paths, proc
+from rediacc_ci.core import bws_env
+
+if TYPE_CHECKING:
+    from types import ModuleType
+
+USAGE = __doc__.split("\n\n", 2)[1]
+TAG = "rediacc_ci.core.bao_env: "
+MAP_REL = os.path.join(".ci", "config", "bao-secret-map.json")
+ACTION_REL = os.path.join(".github", "actions", "bao-secrets")
+TOKEN_FILES = {"release": "bao-release-token", "admin": "bao-admin-token", "pr": "bao-pr-token"}
+# The secret-supply `token_file` that means "read with the admin token": the bws spelling, kept as the profile key while both stores exist.
+ADMIN_TOKEN_FILE_KEYS = ("bws-admin-token", "bao-admin-token")
+MODE_MASK = 0o077
+# An OpenBao service, batch or recovery token, or the legacy `s.` form.
+TOKEN_RE = re.compile(r"(?:hv[sbr]|[sbr])\.[A-Za-z0-9_-]{20,}")
+FORBIDDEN_FLAGS = ("--token", "--value", "--secret")
+
+
+class RefusalError(Exception):
+    """A refusal; the message is the stderr text."""
+
+
+def root() -> str:
+    return os.environ.get("BAO_ENV_ROOT", "") or str(paths.repo_root())
+
+
+def client() -> ModuleType:
+    """`bao_client.py` from the composite action, loaded by path (it is a standalone stdlib file, not a package member)."""
+    path = os.path.join(
+        os.environ.get("BAO_ACTION_DIR", "") or os.path.join(root(), ACTION_REL), "bao_client.py"
+    )
+    if "bao_client" in sys.modules and getattr(sys.modules["bao_client"], "__file__", "") == path:
+        return sys.modules["bao_client"]
+    spec = importlib.util.spec_from_file_location("bao_client", path)
+    if spec is None or spec.loader is None or not os.path.isfile(path):
+        raise RefusalError("the OpenBao client is missing at %s" % path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["bao_client"] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def load_map() -> dict:
+    path = os.path.join(root(), MAP_REL)
+    try:
+        with open(path, encoding="utf-8") as fh:
+            doc = json.load(fh)
+    except (OSError, ValueError) as exc:
+        raise RefusalError("cannot read %s (%s)" % (path, type(exc).__name__)) from None
+    if not isinstance(doc, dict) or not isinstance(doc.get("secrets"), dict):
+        raise RefusalError("%s has no `secrets` table" % path)
+    return doc
+
+
+def argv_refusal(argv: list[str], values: list[str]) -> str | None:
+    """The refusal text when `argv` carries a token, a credential flag or one of `values`; the text never quotes the argument."""
+    for index, arg in enumerate(argv):
+        flag = arg.split("=", 1)[0]
+        if flag in FORBIDDEN_FLAGS:
+            return (
+                "argument %d is %s: a token or a value never travels on argv (it is world-readable in /proc); tokens come from the 0600 files under ~/.config/rediacc, values from the environment or stdin"
+                % (index + 1, flag)
+            )
+        if TOKEN_RE.search(arg):
+            return (
+                "argument %d looks like an OpenBao token: a token never travels on argv (it is world-readable in /proc); put it in ~/.config/rediacc/bao-<kind>-token, mode 0600"
+                % (index + 1)
+            )
+        if any(v and v == arg for v in values):
+            return (
+                "argument %d equals a value being stored: a value never travels on argv (it is world-readable in /proc); pass it through the environment or --stdin"
+                % (index + 1)
+            )
+    return None
+
+
+def token_dir() -> str:
+    base = os.environ.get("XDG_CONFIG_HOME", "")
+    if not base:
+        base = os.path.join(os.environ.get("HOME", "") or os.path.expanduser("~"), ".config")
+    return os.path.join(base, "rediacc")
+
+
+def read_token(kind: str) -> str:
+    """The first line of `bao-<kind>-token`. Raises RefusalError when it is missing, empty, or readable by group or other."""
+    path = os.path.join(token_dir(), TOKEN_FILES[kind])
+    try:
+        st = os.stat(path)
+    except OSError:
+        raise RefusalError(
+            "the token file %s is missing; only the operator creates it (mode 0600, directory 0700)"
+            % path
+        ) from None
+    wide = []
+    if stat.S_IMODE(st.st_mode) & MODE_MASK:
+        wide.append("%s is mode %04o" % (path, stat.S_IMODE(st.st_mode)))
+    dst = os.stat(os.path.dirname(path))
+    if stat.S_IMODE(dst.st_mode) & MODE_MASK:
+        wide.append("%s is mode %04o" % (os.path.dirname(path), stat.S_IMODE(dst.st_mode)))
+    if wide:
+        raise RefusalError(
+            "refusing to read the token: %s. Fix it with: chmod 700 %s && chmod 600 %s"
+            % ("; ".join(wide), os.path.dirname(path), path)
+        )
+    with open(path, encoding="utf-8") as fh:
+        token = fh.readline().strip()
+    if not token:
+        raise RefusalError("the token file %s is empty" % path)
+    return token
+
+
+def _kw(doc: dict) -> dict:
+    bc = client()
+    raw = os.environ.get("BAO_RETRY_DELAYS", "")
+    try:
+        delays = tuple(float(x) for x in raw.split(",") if x.strip()) if raw else bc.RETRY_DELAYS_S
+    except ValueError:
+        raise RefusalError("BAO_RETRY_DELAYS is not a comma-separated list of seconds") from None
+    return {
+        "field": str(doc.get("field") or bc.DEFAULT_FIELD),
+        "mounts": tuple(doc.get("mounts") or bc.DEFAULT_MOUNTS),
+        "delays": delays,
+    }
+
+
+def addr(doc: dict) -> str:
+    return os.environ.get("BAO_ADDR", "") or str(doc.get("addr") or client().DEFAULT_ADDR)
+
+
+def default_kind(path: str) -> str:
+    return "release" if path.startswith("ci/") else "admin"
+
+
+def read_value(doc: dict, token: str, path: str) -> str | None:
+    """The value at `path`, None when OpenBao does not hold it. Raises RefusalError for any other failure."""
+    bc = client()
+    try:
+        return bc.kv_read(addr(doc), token, path, **_kw(doc))
+    except bc.BaoError as exc:
+        if exc.kind == bc.ABSENT:
+            return None
+        raise RefusalError("%s (%s)" % (exc, exc.kind)) from None
+
+
+def write_value(doc: dict, token: str, path: str, value: str) -> None:
+    bc = client()
+    try:
+        bc.kv_write(addr(doc), token, path, value, **_kw(doc))
+    except bc.BaoError as exc:
+        raise RefusalError("writing %s failed: %s (%s)" % (path, exc, exc.kind)) from None
+
+
+# ------------------------------------------------------------------ exec
+
+
+def hydrate(names: list[str]) -> dict[str, str]:
+    """The child environment for `exec`. Raises RefusalError (a bws_env.RefusalError is turned into one)."""
+    environ = dict(os.environ)
+    try:
+        table = bws_env.profiles({"BWS_ENV_ROOT": root()})
+        required, optional = bws_env.profile_specs(table, names)
+        parked = bws_env.parked_refusal(required + optional, "exec")
+    except bws_env.RefusalError as exc:
+        raise RefusalError("\n".join(exc.lines)) from None
+    if parked:
+        raise RefusalError("\n".join(parked))
+    admin_names = {
+        spec
+        for pname in names
+        if str(table[pname].get("token_file") or "") in ADMIN_TOKEN_FILE_KEYS
+        for half in bws_env.profile_specs(table, [pname])
+        for spec in half
+    }
+    doc = load_map()
+    mapped = doc["secrets"]
+    plan: list[tuple[str, str, str, str, bool]] = []  # (store, local, path, token kind, required)
+    unmapped: list[str] = []
+    for half_required, specs in ((True, required), (False, optional)):
+        for store, local in specs:
+            if environ.get(local):
+                continue
+            admin = (store, local) in admin_names
+            path = mapped.get(store) or ("admin/%s" % store if admin else "")
+            if not path:
+                if half_required:
+                    unmapped.append(store)
+                else:
+                    print(
+                        TAG + "optional %s is not in %s, left unset" % (store, MAP_REL),
+                        file=sys.stderr,
+                    )
+                continue
+            plan.append(
+                (store, local, path, "admin" if admin else default_kind(path), half_required)
+            )
+    if unmapped:
+        raise RefusalError("required name(s) not in %s: %s" % (MAP_REL, " ".join(unmapped)))
+    tokens: dict[str, str] = {}
+    missing: list[str] = []
+    absent_opt: list[str] = []
+    bound = 0
+    for store, local, path, kind, is_required in plan:
+        if kind not in tokens:
+            tokens[kind] = read_token(kind)
+        value = read_value(doc, tokens[kind], path)
+        if not value:
+            (missing if is_required else absent_opt).append("%s (%s)" % (store, path))
+            continue
+        environ[local] = value
+        bound += 1
+    if missing:
+        raise RefusalError(
+            "%d required name(s) absent or empty in OpenBao: %s" % (len(missing), " ".join(missing))
+        )
+    if absent_opt:
+        print(
+            TAG
+            + "%d optional name(s) absent, left unset: %s"
+            % (len(absent_opt), " ".join(absent_opt)),
+            file=sys.stderr,
+        )
+    carried = [p for p in environ.get(bws_env.PROFILES_ENV, "").split(",") if p]
+    environ[bws_env.PROFILES_ENV] = ",".join(dict.fromkeys(carried + names))
+    print(TAG + "profile(s) %s: %d name(s) bound" % (",".join(names), bound), file=sys.stderr)
+    return environ
+
+
+def _exec_verb(argv: list[str]) -> int:
+    names: list[str] = []
+    i = 0
+    while i < len(argv) and argv[i] != "--":
+        if argv[i] == "--profile" and i + 1 < len(argv):
+            names.append(argv[i + 1])
+            i += 2
+            continue
+        if argv[i].startswith("--profile="):
+            names.append(argv[i].split("=", 1)[1])
+            i += 1
+            continue
+        print(
+            TAG + "exec: unexpected argument %r (want --profile P ... -- CMD)" % argv[i],
+            file=sys.stderr,
+        )
+        return 2
+    cmd = argv[i + 1 :] if i < len(argv) else []
+    if not names or not cmd:
+        print(TAG + "exec takes at least one --profile and a command after --", file=sys.stderr)
+        return 2
+    child = hydrate(names)
+    sys.stdout.flush()
+    sys.stderr.flush()
+    try:
+        proc.exec_replace(cmd, env=child)
+    except OSError as exc:
+        print(TAG + "exec: cannot run %s: %s" % (cmd[0], exc.strerror), file=sys.stderr)
+        return 127
+    return 0
+
+
+# ------------------------------------------------------------------ get
+
+
+def _take_kind(argv: list[str]) -> tuple[list[str], str]:
+    rest: list[str] = []
+    kind = ""
+    i = 0
+    while i < len(argv):
+        if argv[i] == "--as" and i + 1 < len(argv):
+            kind = argv[i + 1]
+            i += 2
+            continue
+        rest.append(argv[i])
+        i += 1
+    if kind and kind not in TOKEN_FILES:
+        raise RefusalError("--as takes one of %s" % ", ".join(TOKEN_FILES))
+    return rest, kind
+
+
+def _get_verb(argv: list[str]) -> int:
+    argv, kind = _take_kind(argv)
+    target = ""
+    if "--to-file" in argv:
+        at = argv.index("--to-file")
+        if at + 1 >= len(argv):
+            print(TAG + "get: --to-file takes a PATH", file=sys.stderr)
+            return 2
+        target = argv[at + 1]
+        argv = argv[:at] + argv[at + 2 :]
+    if len(argv) != 1 or argv[0].startswith("-"):
+        print(TAG + "get takes exactly one NAME [--to-file PATH] [--as KIND]", file=sys.stderr)
+        return 2
+    name = argv[0]
+    doc = load_map()
+    path = doc["secrets"].get(name)
+    if not path:
+        raise RefusalError("%s is not in %s" % (name, MAP_REL))
+    value = read_value(doc, read_token(kind or default_kind(path)), path)
+    if not value:
+        print("%s %s absent" % (name, path))
+        return 1
+    if target:
+        fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        os.fchmod(fd, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(value)
+    print("%s %s present" % (name, path))
+    return 0
+
+
+# ------------------------------------------------------------------ store-from-env
+
+
+def _store_verb(argv: list[str], stdin_value: str | None) -> int:
+    argv, kind = _take_kind(argv)
+    doc = load_map()
+    writes: list[tuple[str, str, str]] = []  # (name, path, value)
+    if stdin_value is not None:
+        path_override = ""
+        if "--path" in argv:
+            at = argv.index("--path")
+            if at + 1 >= len(argv):
+                print(TAG + "store-from-env: --path takes a KV path", file=sys.stderr)
+                return 2
+            path_override = argv[at + 1]
+            argv = argv[:at] + argv[at + 2 :]
+        argv = [a for a in argv if a != "--stdin"]
+        if len(argv) != 1:
+            print(
+                TAG + "store-from-env --stdin takes exactly one NAME [--path KV_PATH]",
+                file=sys.stderr,
+            )
+            return 2
+        name = argv[0]
+        path = path_override or doc["secrets"].get(name)
+        if not path:
+            raise RefusalError("%s is not in %s; pass --path to store a new name" % (name, MAP_REL))
+        value = stdin_value.removesuffix("\n")
+        if not value:
+            raise RefusalError("store-from-env --stdin: the value on stdin is empty")
+        writes.append((name, path, value))
+    else:
+        specs = bws_env.parse_specs(argv)
+        malformed = [
+            i + 1
+            for i, (s, local) in enumerate(specs)
+            if not (bws_env.IDENT_RE.match(s) and bws_env.IDENT_RE.match(local))
+        ]
+        if malformed:
+            # The spec is not quoted: a malformed one may be a value typed where a name belongs.
+            raise RefusalError(
+                "store-from-env: spec(s) %s are not `STORE > LOCAL` identifiers"
+                % ", ".join(map(str, malformed))
+            )
+        if not specs:
+            print(TAG + "store-from-env takes at least one `STORE > LOCAL` SPEC", file=sys.stderr)
+            return 2
+        unset = [local for _s, local in specs if not os.environ.get(local)]
+        if unset:
+            raise RefusalError("store-from-env: not set in the environment: %s" % " ".join(unset))
+        unmapped = [s for s, _l in specs if not doc["secrets"].get(s)]
+        if unmapped:
+            raise RefusalError("store-from-env: not in %s: %s" % (MAP_REL, " ".join(unmapped)))
+        writes.extend((s, doc["secrets"][s], os.environ[local]) for s, local in specs)
+    tokens: dict[str, str] = {}
+    ok = True
+    for name, path, value in writes:
+        k = kind or default_kind(path)
+        if k not in tokens:
+            tokens[k] = read_token(k)
+        write_value(doc, tokens[k], path, value)
+        back = read_value(doc, tokens[k], path)
+        verdict = "match" if back == value else "MISMATCH"
+        ok = ok and back == value
+        print("%s %s %s" % (name, path, verdict))
+    return 0 if ok else 1
+
+
+# ------------------------------------------------------------------ main
+
+
+def main(argv: list[str]) -> int:
+    values: list[str] = []
+    if argv and argv[0] == "store-from-env":
+        values = [os.environ.get(local, "") for _s, local in bws_env.parse_specs(argv[1:])]
+    refusal = argv_refusal(argv, values)
+    if refusal:
+        print(TAG + "refused: " + refusal, file=sys.stderr)
+        return 2
+    if not argv or argv[0] in ("-h", "--help"):
+        print(USAGE)
+        return 0 if argv else 2
+    verb, rest = argv[0], argv[1:]
+    try:
+        if verb == "exec":
+            return _exec_verb(rest)
+        if verb == "get":
+            return _get_verb(rest)
+        if verb == "store-from-env":
+            stdin_value = sys.stdin.read() if "--stdin" in rest else None
+            return _store_verb(rest, stdin_value)
+    except RefusalError as exc:
+        print(TAG + str(exc), file=sys.stderr)
+        return 1
+    print(USAGE, file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

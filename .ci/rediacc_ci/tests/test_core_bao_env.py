@@ -1,0 +1,542 @@
+"""The OpenBao fetch, driven for real: `.github/actions/bao-secrets/fetch.py` (the composite action's one step) and `rediacc_ci.core.bao_env` (the local verbs), both against a loopback fake of OpenBao's HTTP API and of GitHub's OIDC token endpoint.
+
+WHAT IS PINNED. The action resolves names through the map before any network call and fails naming an unmapped name; it logs in with the OIDC token for audience https://bao.rediacc.io, or uses a handed token, never both; it masks every value and the token, writes values only to GITHUB_ENV, never to stdout outside an `::add-mask::` command; a connection failure or a 5xx is retried and, when it persists, classed `transient`. The local verbs refuse a token or a value on argv, read a token only from a 0600 file, and never print a value.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import stat
+import subprocess
+import sys
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from typing import TYPE_CHECKING
+from urllib.parse import parse_qs, urlsplit
+
+import pytest
+
+from rediacc_ci import paths
+from rediacc_ci.core import bao_env
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+ROOT = paths.repo_root()
+ACTION_DIR = ROOT / ".github" / "actions" / "bao-secrets"
+FETCH = ACTION_DIR / "fetch.py"
+VALUE = "SENTINEL-BAO-VALUE-5f1c0e"
+MULTI = "line-one-SENTINEL\nline-two-SENTINEL"
+TOKEN = "hvs.SENTINELTOKENabcdefghijklmnopqrstuv"
+REQ_TOKEN = "gh-request-token-SENTINEL"
+JWT = "eyJ.SENTINEL-JWT.sig"
+
+
+class FakeBao:
+    """OpenBao's KV v2 and JWT login, and GitHub's OIDC endpoint, on one loopback port."""
+
+    def __init__(self) -> None:
+        self.store: dict[str, str] = {}
+        self.tokens = {TOKEN}
+        self.fail_next = 0
+        self.fail_status = 503
+        self.log: list[dict] = []
+        fake = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, *_args) -> None:
+                return
+
+            def _send(self, status: int, doc: dict | None = None) -> None:
+                raw = json.dumps(doc).encode() if doc is not None else b""
+                self.send_response(status)
+                self.send_header("Content-Length", str(len(raw)))
+                self.end_headers()
+                self.wfile.write(raw)
+
+            def _handle(self, method: str) -> None:
+                length = int(self.headers.get("Content-Length") or 0)
+                body = json.loads(self.rfile.read(length)) if length else None
+                parts = urlsplit(self.path)
+                fake.log.append(
+                    {
+                        "method": method,
+                        "path": self.path,
+                        "headers": dict(self.headers),
+                        "body": body,
+                    }
+                )
+                if fake.fail_next:
+                    fake.fail_next -= 1
+                    self._send(fake.fail_status, {"errors": ["fake outage"]})
+                    return
+                if parts.path == "/oidc":
+                    if self.headers.get("Authorization") != "bearer %s" % REQ_TOKEN:
+                        self._send(401)
+                        return
+                    self._send(
+                        200,
+                        {"value": JWT, "audience": parse_qs(parts.query).get("audience", [""])[0]},
+                    )
+                    return
+                if parts.path == "/v1/auth/gha/login":
+                    if body.get("jwt") != JWT or body.get("role") not in ("release", "pr-minter"):
+                        self._send(400, {"errors": ["invalid role or jwt"]})
+                        return
+                    self._send(200, {"auth": {"client_token": TOKEN}})
+                    return
+                if self.headers.get("X-Vault-Token") not in fake.tokens:
+                    self._send(403, {"errors": ["permission denied"]})
+                    return
+                segs = parts.path.split("/")
+                # /v1/<mount>/data/<rest>
+                if len(segs) < 5 or segs[3] != "data":
+                    self._send(404, {"errors": []})
+                    return
+                kv = "%s/%s" % (segs[2], "/".join(segs[4:]))
+                if method == "GET":
+                    if kv not in fake.store:
+                        self._send(404, {"errors": []})
+                        return
+                    self._send(
+                        200,
+                        {"data": {"data": {"value": fake.store[kv]}, "metadata": {"version": 1}}},
+                    )
+                    return
+                fake.store[kv] = body["data"]["value"]
+                self._send(200, {"data": {"version": 2}})
+
+            def do_GET(self) -> None:
+                self._handle("GET")
+
+            def do_POST(self) -> None:
+                self._handle("POST")
+
+        self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.addr = "http://127.0.0.1:%d" % self.server.server_address[1]
+        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        self.thread.start()
+
+    def close(self) -> None:
+        if self.thread.is_alive():
+            self.server.shutdown()
+            self.server.server_close()
+            self.thread.join()
+
+
+@pytest.fixture
+def bao():
+    fake = FakeBao()
+    yield fake
+    fake.close()
+
+
+def _map(tmp: Path, secrets: dict[str, str]) -> Path:
+    path = tmp / "bao-secret-map.json"
+    path.write_text(
+        json.dumps(
+            {
+                "addr": "https://bao.rediacc.io",
+                "field": "value",
+                "mounts": ["ci", "admin", "enterprise"],
+                "secrets": secrets,
+            }
+        ),
+        encoding="utf-8",
+    )
+    return path
+
+
+def _run_action(
+    tmp: Path, bao: FakeBao, requested: str, **extra: str
+) -> tuple[subprocess.CompletedProcess, str, str]:
+    genv = tmp / "github_env"
+    gout = tmp / "github_output"
+    genv.write_text("")
+    gout.write_text("")
+    env = {
+        "PATH": os.environ.get("PATH", ""),
+        "REQUESTED": requested,
+        "MAP": str(
+            _map(
+                tmp,
+                {
+                    "A_NAME": "ci/release/A_NAME",
+                    "MULTI": "ci/release/MULTI",
+                    "GONE": "ci/release/GONE",
+                    "PR_NAME": "ci/pr-safe/PR_NAME",
+                },
+            )
+        ),
+        "BAO_ADDR": bao.addr,
+        "BAO_RETRY_DELAYS": "0,0",
+        "GITHUB_ENV": str(genv),
+        "GITHUB_OUTPUT": str(gout),
+    }
+    env.update(extra)
+    proc = subprocess.run(
+        [sys.executable, "-I", str(FETCH)],
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    return proc, genv.read_text(), gout.read_text()
+
+
+def _leaks(text: str, secret: str) -> list[str]:
+    """Every stdout or stderr line carrying any line of `secret` that is not an add-mask command."""
+    pieces = [p for p in secret.split("\n") if p]
+    return [
+        ln
+        for ln in text.splitlines()
+        if any(p in ln for p in pieces) and not ln.startswith("::add-mask::")
+    ]
+
+
+def test_action_token_reads_masks_and_exports(tmp_path, bao):
+    bao.store["ci/release/A_NAME"] = VALUE
+    bao.store["ci/release/MULTI"] = MULTI
+    proc, genv, gout = _run_action(
+        tmp_path, bao, "A_NAME > OUT_A\nMULTI  # comment\n", BAO_INPUT_TOKEN=TOKEN
+    )
+    assert proc.returncode == 0, proc.stderr + proc.stdout
+    for secret in (VALUE, MULTI, TOKEN):
+        assert _leaks(proc.stdout + proc.stderr, secret) == [], secret
+    masks = [ln for ln in proc.stdout.splitlines() if ln.startswith("::add-mask::")]
+    assert "::add-mask::%s" % VALUE in masks
+    assert "::add-mask::%s" % TOKEN in masks
+    assert "::add-mask::line-one-SENTINEL" in masks
+    assert "::add-mask::line-two-SENTINEL" in masks
+    assert "OUT_A<<" in genv
+    assert VALUE in genv
+    assert "MULTI<<" in genv
+    assert MULTI in genv
+    assert "class=clean" in gout
+    reads = [e for e in bao.log if e["method"] == "GET"]
+    assert {e["path"] for e in reads} == {"/v1/ci/data/release/A_NAME", "/v1/ci/data/release/MULTI"}
+    assert all(TOKEN not in e["path"] for e in bao.log)
+
+
+def test_action_unmapped_name_fails_before_any_call(tmp_path, bao):
+    proc, genv, _ = _run_action(tmp_path, bao, "A_NAME\nNOT_IN_MAP\n", BAO_INPUT_TOKEN=TOKEN)
+    assert proc.returncode == 1
+    assert "NOT_IN_MAP" in proc.stdout
+    assert "::error" in proc.stdout
+    assert bao.log == []
+    assert genv == ""
+
+
+def test_action_absent_value_names_the_name_and_path(tmp_path, bao):
+    bao.store["ci/release/A_NAME"] = VALUE
+    proc, genv, gout = _run_action(tmp_path, bao, "A_NAME\nGONE\n", BAO_INPUT_TOKEN=TOKEN)
+    assert proc.returncode == 1
+    assert "GONE" in proc.stdout
+    assert "ci/release/GONE" in proc.stdout
+    assert "class=absent" in gout
+    assert genv == "", "a partial export would hand later steps half a job's secrets"
+
+
+def test_action_transient_is_retried_then_classed(tmp_path, bao):
+    bao.store["ci/release/A_NAME"] = VALUE
+    bao.fail_next = 2
+    proc, genv, _ = _run_action(tmp_path, bao, "A_NAME\n", BAO_INPUT_TOKEN=TOKEN)
+    assert proc.returncode == 0, proc.stdout
+    assert VALUE in genv
+    bao.fail_next = 99
+    proc, _genv, gout = _run_action(tmp_path, bao, "A_NAME\n", BAO_INPUT_TOKEN=TOKEN)
+    assert proc.returncode == 1
+    assert "class=transient" in gout
+    assert "3 attempt(s)" in proc.stdout
+
+
+def test_action_connection_refused_is_transient(tmp_path, bao):
+    bao.close()
+    proc, _genv, gout = _run_action(tmp_path, bao, "A_NAME\n", BAO_INPUT_TOKEN=TOKEN)
+    assert proc.returncode == 1
+    assert "class=transient" in gout
+    assert "connection failed" in proc.stdout
+
+
+def test_action_credential_failure_is_classed(tmp_path, bao):
+    proc, _genv, gout = _run_action(
+        tmp_path, bao, "A_NAME\n", BAO_INPUT_TOKEN="hvs.wrongwrongwrongwrongwrong"
+    )
+    assert proc.returncode == 1
+    assert "class=credential" in gout
+    assert "wrongwrong" not in proc.stdout.replace("::add-mask::hvs.wrongwrongwrongwrongwrong", "")
+
+
+def test_action_role_logs_in_with_the_audience(tmp_path, bao):
+    bao.store["ci/release/A_NAME"] = VALUE
+    proc, genv, _ = _run_action(
+        tmp_path,
+        bao,
+        "A_NAME\n",
+        BAO_ROLE="release",
+        ACTIONS_ID_TOKEN_REQUEST_URL=bao.addr + "/oidc?api-version=2.0",
+        ACTIONS_ID_TOKEN_REQUEST_TOKEN=REQ_TOKEN,
+    )
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert VALUE in genv
+    oidc = next(e for e in bao.log if e["path"].startswith("/oidc"))
+    assert parse_qs(urlsplit(oidc["path"]).query)["audience"] == ["https://bao.rediacc.io"]
+    login = next(e for e in bao.log if e["path"] == "/v1/auth/gha/login")
+    assert login["body"] == {"role": "release", "jwt": JWT}
+    for secret in (JWT, TOKEN, VALUE):
+        assert _leaks(proc.stdout + proc.stderr, secret) == []
+    assert "::add-mask::%s" % JWT in proc.stdout
+
+
+@pytest.mark.parametrize(
+    ("extra", "needle"),
+    [
+        ({}, "exactly one of `role` or `token`"),
+        ({"BAO_ROLE": "release", "BAO_INPUT_TOKEN": TOKEN}, "exactly one of `role` or `token`"),
+        ({"BAO_ROLE": "release"}, "id-token: write"),
+    ],
+)
+def test_action_credential_wiring_refusals(tmp_path, bao, extra, needle):
+    proc, _genv, _gout = _run_action(tmp_path, bao, "A_NAME\n", **extra)
+    assert proc.returncode == 1
+    assert needle in proc.stdout
+    assert bao.log == []
+
+
+def test_action_malformed_and_empty_requests(tmp_path, bao):
+    proc, _g, _o = _run_action(tmp_path, bao, "A NAME\n", BAO_INPUT_TOKEN=TOKEN)
+    assert proc.returncode == 1
+    assert "malformed" in proc.stdout
+    proc, _g, _o = _run_action(tmp_path, bao, "# nothing\n", BAO_INPUT_TOKEN=TOKEN)
+    assert proc.returncode == 1
+    assert "no secrets requested" in proc.stdout
+
+
+def test_action_yml_contract():
+    text = (ACTION_DIR / "action.yml").read_text(encoding="utf-8")
+    for needle in ("secrets:", "role:", "token:", "addr:", "https://bao.rediacc.io", "fetch.py"):
+        assert needle in text, needle
+    assert "uses:" not in text.split("runs:", 1)[1], (
+        "the actions allowlist admits no third-party action"
+    )
+
+
+def test_client_refuses_plain_http_to_a_remote_host():
+    bao_client = bao_env.client()
+    with pytest.raises(bao_client.BaoError) as err:
+        bao_client.kv_read("http://bao.example.com", TOKEN, "ci/release/X")
+    assert err.value.kind == "wiring"
+    with pytest.raises(bao_client.BaoError):
+        bao_client.split_path("ci/../admin/X")
+    assert bao_client.split_path(
+        "enterprise/acme/KEY", ("ci", "enterprise", "enterprise/acme")
+    ) == ("enterprise/acme", "KEY")
+
+
+# ---------------------------------------------------------------- bao_env
+
+
+def _env_root(tmp: Path) -> tuple[Path, Path]:
+    """A fixture repository root (map and secret-supply profiles) and a 0700 config directory holding the token files."""
+    root = tmp / "repo"
+    (root / ".ci" / "config").mkdir(parents=True)
+    _map(
+        root / ".ci" / "config",
+        {
+            "A_NAME": "ci/release/A_NAME",
+            "B_NAME": "ci/release/B_NAME",
+            "OPT_NAME": "ci/release/OPT_NAME",
+        },
+    )
+    supply = {
+        "consumers": {
+            "demo": {"why": "fixture", "required": ["A_NAME > LOCAL_A"], "optional": ["OPT_NAME"]},
+            "admin-demo": {
+                "why": "fixture",
+                "token_file": "bws-admin-token",
+                "required": ["ADMIN_ONLY"],
+                "optional": [],
+            },
+        }
+    }
+    (root / ".ci" / "config" / "secret-supply.json").write_text(
+        json.dumps(supply), encoding="utf-8"
+    )
+    cfg = tmp / "xdg" / "rediacc"
+    cfg.mkdir(parents=True)
+    cfg.chmod(0o700)
+    for kind, tok in (("release", TOKEN), ("admin", TOKEN)):
+        f = cfg / ("bao-%s-token" % kind)
+        f.write_text(tok + "\n")
+        f.chmod(0o600)
+    return root, cfg
+
+
+def _bao_env(
+    tmp: Path, bao: FakeBao, *argv: str, stdin: str = "", **extra: str
+) -> subprocess.CompletedProcess:
+    root, _cfg = (
+        _env_root(tmp) if not (tmp / "repo").exists() else (tmp / "repo", tmp / "xdg" / "rediacc")
+    )
+    env = {
+        "PATH": os.environ.get("PATH", ""),
+        "PYTHONPATH": str(ROOT / ".ci"),
+        "XDG_CONFIG_HOME": str(tmp / "xdg"),
+        "HOME": str(tmp),
+        "BAO_ENV_ROOT": str(root),
+        "BAO_ACTION_DIR": str(ACTION_DIR),
+        "BAO_ADDR": bao.addr,
+        "BAO_RETRY_DELAYS": "0",
+    }
+    env.update(extra)
+    return subprocess.run(
+        [sys.executable, "-m", "rediacc_ci.core.bao_env", *argv],
+        env=env,
+        input=stdin,
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+
+
+def test_env_refuses_a_token_on_argv(tmp_path, bao):
+    for argv in (
+        ("get", TOKEN),
+        ("get", "A_NAME", "--token", "x"),
+        ("get", "A_NAME", "--value=abc"),
+        ("exec", "--profile", "demo", "--", "echo", TOKEN),
+    ):
+        proc = _bao_env(tmp_path, bao, *argv)
+        assert proc.returncode == 2, argv
+        assert TOKEN not in proc.stdout + proc.stderr
+        assert "argv" in proc.stderr
+    assert bao.log == []
+
+
+def test_env_refuses_a_value_on_argv(tmp_path, bao):
+    proc = _bao_env(tmp_path, bao, "store-from-env", "A_NAME > LOCAL_A", VALUE, LOCAL_A=VALUE)
+    assert proc.returncode == 2
+    assert VALUE not in proc.stdout + proc.stderr
+    assert bao.log == []
+
+
+def test_env_exec_binds_profile_values_into_the_child_only(tmp_path, bao):
+    bao.store["ci/release/A_NAME"] = VALUE
+    out = tmp_path / "child.json"
+    script = "import json,os,sys; json.dump({k: os.environ.get(k) for k in ('LOCAL_A','OPT_NAME')}, open(sys.argv[1],'w'))"
+    proc = _bao_env(
+        tmp_path, bao, "exec", "--profile", "demo", "--", sys.executable, "-c", script, str(out)
+    )
+    assert proc.returncode == 0, proc.stderr
+    assert json.loads(out.read_text()) == {"LOCAL_A": VALUE, "OPT_NAME": None}
+    assert VALUE not in proc.stdout + proc.stderr
+    assert "OPT_NAME" in proc.stderr, "an absent optional name is named on stderr"
+
+
+def test_env_exec_shell_wins_and_missing_required_refuses(tmp_path, bao):
+    out = tmp_path / "child.txt"
+    script = "import os,sys; open(sys.argv[1],'w').write(os.environ['LOCAL_A'])"
+    proc = _bao_env(
+        tmp_path,
+        bao,
+        "exec",
+        "--profile",
+        "demo",
+        "--",
+        sys.executable,
+        "-c",
+        script,
+        str(out),
+        LOCAL_A="from-shell",
+    )
+    assert proc.returncode == 0, proc.stderr
+    assert out.read_text() == "from-shell"
+    assert not [e for e in bao.log if e["method"] == "GET" and "A_NAME" in e["path"]]
+    proc = _bao_env(tmp_path, bao, "exec", "--profile", "demo", "--", "true")
+    assert proc.returncode == 1
+    assert "A_NAME" in proc.stderr
+    assert "ci/release/A_NAME" in proc.stderr
+
+
+def test_env_admin_profile_reads_admin_paths_with_the_admin_token(tmp_path, bao):
+    _env_root(tmp_path)
+    admin = tmp_path / "xdg" / "rediacc" / "bao-admin-token"
+    admin.write_text("hvs.ADMINTOKENabcdefghijklmnopqrstu\n")
+    bao.tokens.add("hvs.ADMINTOKENabcdefghijklmnopqrstu")
+    bao.store["admin/ADMIN_ONLY"] = VALUE
+    proc = _bao_env(tmp_path, bao, "exec", "--profile", "admin-demo", "--", "true")
+    assert proc.returncode == 0, proc.stderr
+    get = next(e for e in bao.log if e["method"] == "GET")
+    assert get["path"] == "/v1/admin/data/ADMIN_ONLY"
+    assert get["headers"]["X-Vault-Token"] == "hvs.ADMINTOKENabcdefghijklmnopqrstu"
+
+
+def test_env_token_file_mode_is_enforced(tmp_path, bao):
+    _env_root(tmp_path)
+    (tmp_path / "xdg" / "rediacc" / "bao-release-token").chmod(0o644)
+    proc = _bao_env(tmp_path, bao, "get", "A_NAME")
+    assert proc.returncode == 1
+    assert "0644" in proc.stderr
+    assert "chmod" in proc.stderr
+    (tmp_path / "xdg" / "rediacc" / "bao-release-token").unlink()
+    proc = _bao_env(tmp_path, bao, "get", "A_NAME")
+    assert proc.returncode == 1
+    assert "bao-release-token" in proc.stderr
+    assert bao.log == []
+
+
+def test_env_get_reports_presence_and_writes_a_0600_file(tmp_path, bao):
+    bao.store["ci/release/A_NAME"] = VALUE
+    proc = _bao_env(tmp_path, bao, "get", "A_NAME")
+    assert proc.returncode == 0, proc.stderr
+    assert proc.stdout.strip() == "A_NAME ci/release/A_NAME present"
+    target = tmp_path / "out" / "a.txt"
+    target.parent.mkdir()
+    proc = _bao_env(tmp_path, bao, "get", "A_NAME", "--to-file", str(target))
+    assert proc.returncode == 0, proc.stderr
+    assert target.read_text() == VALUE
+    assert stat.S_IMODE(target.stat().st_mode) == 0o600
+    assert VALUE not in proc.stdout + proc.stderr
+    proc = _bao_env(tmp_path, bao, "get", "B_NAME")
+    assert proc.returncode == 1
+    assert "B_NAME ci/release/B_NAME absent" in proc.stdout
+    proc = _bao_env(tmp_path, bao, "get", "NOT_MAPPED")
+    assert proc.returncode == 1
+    assert "NOT_MAPPED" in proc.stderr
+
+
+def test_env_store_from_env_writes_and_reads_back(tmp_path, bao):
+    proc = _bao_env(tmp_path, bao, "store-from-env", "A_NAME > LOCAL_A", LOCAL_A=VALUE)
+    assert proc.returncode == 0, proc.stderr
+    assert proc.stdout.strip() == "A_NAME ci/release/A_NAME match"
+    assert bao.store["ci/release/A_NAME"] == VALUE
+    post = next(e for e in bao.log if e["method"] == "POST")
+    assert post["body"] == {"data": {"value": VALUE}}
+    assert VALUE not in proc.stdout + proc.stderr
+    proc = _bao_env(tmp_path, bao, "store-from-env", "A_NAME > UNSET_LOCAL")
+    assert proc.returncode == 1
+    assert "UNSET_LOCAL" in proc.stderr
+
+
+def test_env_store_from_env_stdin_writes_to_a_path(tmp_path, bao):
+    proc = _bao_env(tmp_path, bao, "store-from-env", "--stdin", "B_NAME", stdin=VALUE + "\n")
+    assert proc.returncode == 0, proc.stderr
+    assert bao.store["ci/release/B_NAME"] == VALUE
+    proc = _bao_env(
+        tmp_path,
+        bao,
+        "store-from-env",
+        "--stdin",
+        "NEW_NAME",
+        "--path",
+        "ci/release/NEW_NAME",
+        stdin=VALUE,
+    )
+    assert proc.returncode == 0, proc.stderr
+    assert bao.store["ci/release/NEW_NAME"] == VALUE
+    proc = _bao_env(tmp_path, bao, "store-from-env", "--stdin", "B_NAME", stdin="")
+    assert proc.returncode == 1
+    assert "empty" in proc.stderr
