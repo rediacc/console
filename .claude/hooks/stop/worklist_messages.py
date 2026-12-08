@@ -3659,7 +3659,7 @@ V_IDLE_CAPACITY = (
 IDLE_CAPACITY_BOX = "    %s#%s  %s"
 IDLE_CAPACITY_SPAWN = "    /writers-now %s"
 IDLE_CAPACITY_MORE = "    ... and %d more"
-# THE BOUND-BOX SKIP REASONS (agent/plans/PLAN-box-lease-binding.md D3): why `wl_boxready.ready_boxes` keeps a writer box a lease binding holds out of READY, each with the next command. IN_FLIGHT keys: lease, status (" (stranded)" and the like, "" for a live lease), n (unlanded commits), and the session tag. LANDED keys: sha (the landed shas, 12 characters each), the session tag, plan (the plan rel), sig. PARTIAL key: kind (the owed kind of a non-code remainder). BOX_PARTIAL_REMAINDER is the suffix of a READY box whose judged remainder is code; one %s, the clause ids.
+# THE BOUND-BOX SKIP REASONS (agent/plans/PLAN-box-lease-binding.md D3): why `wl_boxready.ready_boxes` keeps a writer box a lease binding holds out of READY, each with the next command. IN_FLIGHT keys: lease, status (" (stranded)" and the like, "" for a live lease), n (unlanded commits), `me` (the session tag). LANDED keys: sha (the landed shas, 12 characters each), `me` (the session tag), plan (the plan rel), sig. PARTIAL key: kind (the owed kind of a non-code remainder). BOX_PARTIAL_REMAINDER is the suffix of a READY box whose judged remainder is code; one %s, the clause ids.
 BOX_BOUND_IN_FLIGHT = (
     "in flight: lease %(lease)s%(status)s, %(n)d unlanded commit(s): "
     "./run.sh worktree land %(lease)s --all --me %(me)s"
