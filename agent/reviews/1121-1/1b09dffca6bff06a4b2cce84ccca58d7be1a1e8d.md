@@ -22,4 +22,4 @@ Body-Sig: de5a41c5d4554467
 Anchor: in-diff
 Claim: The describe title says the human case 'also gets digest-only on get', but the test right below asserts the human output contains both mode and digest, so the title misdescribes the behaviour it pins.
 Class: doc-contradicts-code
-Resolution: fixed 821162bc81db7554fbe28d0f7fd527b32b240754 | d778be9d 2026-12-07T22:42:47Z
+Resolution: fixed 821162bc81db7554fbe28d0f7fd527b32b240754 | d778be9d 2026-12-08T00:18:10Z
