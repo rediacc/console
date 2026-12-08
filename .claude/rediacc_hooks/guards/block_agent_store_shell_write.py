@@ -258,6 +258,158 @@ def _py_targets_name(node):
     return node.func.attr if isinstance(node.func, ast.Attribute) else getattr(node.func, "id", "")
 
 
+# A CALL IS READ BY THE NAME IT STANDS FOR, NOT THE NAME IT IS SPELLED WITH (review 692504d9.2). Every reading below matches a call by its name, so `from os import replace as r`, `o = open`, `import os as o; o.replace(...)` and `getattr(os, 'replace')(...)` each wrote a store unread. `_py_canonical` rewrites the program's calls before anything reads it: a called name bound by an import alias or a plain assignment of a name, an attribute or a literal `getattr` becomes the name it stands for, and an attribute call's receiver bound to a module the readings know becomes that module. Only names a reading knows are rewritten, so an unrelated alias changes nothing.
+_PY_LINKS = frozenset(("symlink", "symlink_to", "hardlink_to", "link"))
+# Calls that bring an entry made elsewhere (a link among them) under a directory: moved, extracted, or copied as a link.
+_PY_MOVERS = frozenset(("rename", "renames", "replace", "move"))
+_PY_EXTRACTORS = frozenset(("extract", "extractall", "unpack_archive", "makelink"))
+_PY_COPIERS = frozenset(("copy", "copy2", "copyfile", "copymode", "copystat", "copytree"))
+# Calls whose literal arguments name an error handler, `replace` among them.
+_PY_ERROR_CALLS = frozenset(("decode", "encode", "open", "register_error", "lookup_error"))
+_PY_KNOWN_MODULES = frozenset(
+    ("os", "path", "shutil", "io", "codecs", "builtins", "pathlib", "subprocess", "tempfile")
+)
+# Program input a write path may reach: what the command line hands it there is the path (review 692504d9.1).
+_PY_ARGV_READ = re.compile(r"\bargv\b|\bparse_(?:known_)?(?:intermixed_)?args\b|\bfileinput\b")
+_PY_ENV_READ = re.compile(r"\benviron\b|\bgetenv(?:b)?\b")
+
+
+def _py_known_names():
+    return (
+        _PY_RECEIVER_WRITES
+        | _PY_MODULE_WRITES
+        | _PY_FREE_WRITES
+        | _PY_RUNNERS
+        | _PY_PATH_BUILDERS
+        | _PY_TEMP_MAKERS
+        | _PY_LINKS
+        | _PY_MOVERS
+        | _PY_EXTRACTORS
+        | _PY_COPIERS
+        | {"open", "joinpath"}
+    )
+
+
+def _py_literal_getattr(expr):
+    """`(receiver, name)` for `getattr(receiver, 'name')`, else None."""
+    if (
+        isinstance(expr, ast.Call)
+        and isinstance(expr.func, ast.Name)
+        and expr.func.id == "getattr"
+        and len(expr.args) >= 2
+        and isinstance(expr.args[1], ast.Constant)
+        and isinstance(expr.args[1].value, str)
+    ):
+        return expr.args[0], expr.args[1].value
+    return None
+
+
+def _py_canonical(tree):
+    """Rewrite, in place, each call of `tree` reached under another name to the name it stands for (the comment above)."""
+    known = _py_known_names()
+    stands: dict[str, set] = {}
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            for alias in node.names:
+                if alias.asname:
+                    stands.setdefault(alias.asname, set()).add(alias.name.rsplit(".", 1)[-1])
+        elif (
+            isinstance(node, ast.Assign)
+            and len(node.targets) == 1
+            and isinstance(node.targets[0], ast.Name)
+        ):
+            value, name = node.value, None
+            if isinstance(value, ast.Name):
+                name = value.id
+            elif isinstance(value, ast.Attribute):
+                name = value.attr
+            elif _py_literal_getattr(value):
+                name = _py_literal_getattr(value)[1]
+            if name and name != node.targets[0].id:
+                stands.setdefault(node.targets[0].id, set()).add(name)
+
+    def resolve(name, wanted):
+        seen, todo = {name}, [name]
+        while todo:
+            for other in stands.get(todo.pop(), ()):
+                if other in wanted:
+                    return other
+                if other not in seen and len(seen) < 32:
+                    seen.add(other)
+                    todo.append(other)
+        return None
+
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        reached = _py_literal_getattr(node.func)
+        if reached:
+            node.func = ast.copy_location(
+                ast.Attribute(value=reached[0], attr=reached[1], ctx=ast.Load()), node.func
+            )
+        func = node.func
+        if isinstance(func, ast.Name) and func.id not in known:
+            func.id = resolve(func.id, known) or func.id
+        elif isinstance(func, ast.Attribute) and isinstance(func.value, ast.Name):
+            receiver = func.value
+            if receiver.id not in _PY_KNOWN_MODULES:
+                receiver.id = resolve(receiver.id, _PY_KNOWN_MODULES) or receiver.id
+
+
+def _py_temp_escapes(tree, temp):
+    """Does the program bring an entry made elsewhere under a directory, or reach a link call this reading cannot check, so a path rooted at a fresh temporary directory may land outside it (review 692504d9.2)? `temp` is the temporary-root predicate the answer withdraws. Read after `_py_canonical`."""
+    reached = _PY_LINKS | _PY_MOVERS | _PY_EXTRACTORS | {"copytree"}
+    called = {id(n.func) for n in ast.walk(tree) if isinstance(n, ast.Call)}
+    parents = {id(c): n for n in ast.walk(tree) for c in ast.iter_child_nodes(n)}
+
+    def _py_error_word(node):
+        """Is the literal an error handler name (`errors='replace'`, `.decode('utf-8', 'replace')`), not a call named as data?"""
+        parent = parents.get(id(node))
+        if isinstance(parent, ast.keyword):
+            return parent.arg == "errors"
+        return isinstance(parent, ast.Call) and _py_targets_name(parent) in _PY_ERROR_CALLS
+
+    for node in ast.walk(tree):
+        # A link or mover named as data (`methodcaller('symlink_to', ...)`) or handed on uncalled (`partial(os.symlink, ...)`) is a call no reading checks.
+        if isinstance(node, ast.Constant) and node.value in reached and not _py_error_word(node):
+            return True
+        if (
+            isinstance(node, (ast.Name, ast.Attribute))
+            and id(node) not in called
+            and getattr(node, "attr", getattr(node, "id", None)) in reached
+            and isinstance(node.ctx, ast.Load)
+        ):
+            return True
+        if not isinstance(node, ast.Call):
+            continue
+        name = _py_targets_name(node)
+        func = node.func
+        receiver = func.value if isinstance(func, ast.Attribute) else None
+        module = getattr(receiver, "id", "")
+        if name in _PY_EXTRACTORS:
+            return True
+        if name in _PY_MOVERS:
+            if receiver is None or module in _PY_FILE_MODULES:
+                source = node.args[0] if node.args else None
+                source = source or next((k.value for k in node.keywords if k.arg == "src"), None)
+            elif len(node.args) + len(node.keywords) == 1:
+                source = receiver
+            else:
+                # `str.replace(old, new)`: no file moves.
+                continue
+            if source is None or not temp(source):
+                return True
+        if name in _PY_COPIERS:
+            flags = [k for k in node.keywords if k.arg in ("symlinks", "follow_symlinks")]
+            if name == "copytree" and len(node.args) > 2:
+                return True
+            for flag in flags:
+                keeps = flag.arg == "symlinks"
+                if not (isinstance(flag.value, ast.Constant) and flag.value.value is (not keeps)):
+                    return True
+    return False
+
+
 def _py_bindings(tree):
     """Each name the program binds, mapped to the expressions bound to it: assignments, loop and comprehension targets (the iterable), and `with ... as` names."""
     bound: dict[str, list[ast.AST]] = {}
@@ -293,12 +445,13 @@ def _shell_writes_store(text, cwd):
     )
 
 
-def _py_store_write(code, env=None, cwd="."):
-    """Does Python `code` write a store, judged by the paths its write calls open? None when it does not parse, which leaves the line reading to judge it. `env` is the run's command-line environment (`shellscan.python_temp_rooted` reads its TMPDIR, TEMP and TMP); `cwd` is where a command-runner string it hands to a shell starts."""
+def _py_store_write(code, env=None, cwd=".", argv="", cmd=""):
+    """Does Python `code` write a store, judged by the paths its write calls open? None when it does not parse, which leaves the line reading to judge it. `env` is the run's command-line environment (`shellscan.python_temp_rooted` reads its TMPDIR, TEMP and TMP); `cwd` is where a command-runner string it hands to a shell starts; `argv` is the run's argument text and `cmd` the whole command, read for a write whose path reaches the program's argv or environment."""
     try:
         tree = ast.parse(code)
     except (SyntaxError, ValueError, RecursionError, MemoryError):
         return None
+    _py_canonical(tree)
     bound = _py_bindings(tree)
 
     def folded(expr, depth):
@@ -371,6 +524,8 @@ def _py_store_write(code, env=None, cwd="."):
         return literal
 
     temp = shellscan.python_temp_rooted(tree, env)
+    if _py_temp_escapes(tree, temp):
+        temp = _never_temp
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call):
             continue
@@ -391,6 +546,13 @@ def _py_store_write(code, env=None, cwd="."):
         opaque = writes and not all(resolved(t, 0, frozenset()) for t in targets or [node])
         if opaque and STORE_TEXT.search(ast.get_source_segment(code, node) or ""):
             return True
+        # A path that reaches the program's argv or environment is what the command line hands it (review 692504d9.1): a store there is the write's own.
+        if opaque:
+            reach = "\n".join(t for target in targets for t in texts(target, 0, set()))
+            handed = (argv if _PY_ARGV_READ.search(reach) else "") + "\n"
+            handed += cmd if _PY_ENV_READ.search(reach) else ""
+            if STORE_TEXT.search(handed):
+                return True
         if name in _PY_RUNNERS:
             for arg in [*node.args, *(k.value for k in node.keywords)]:
                 if any(
@@ -398,6 +560,10 @@ def _py_store_write(code, env=None, cwd="."):
                     for t in texts(arg, 0, set())
                 ):
                     return True
+    return False
+
+
+def _never_temp(_expr):
     return False
 
 
@@ -435,7 +601,7 @@ def _offending(cmd, cwd, records):
         if kind == "inline" and text:
             code = text
         if name.startswith("python") and text and kind in ("stdin", "file", "inline"):
-            verdict = _py_store_write(text, run.env, cwd)
+            verdict = _py_store_write(text, run.env, cwd, argv, cmd)
             if verdict is not None:
                 if verdict or (kind != "inline" and _code_writes_store(argv)):
                     return "%s code writing a store" % name

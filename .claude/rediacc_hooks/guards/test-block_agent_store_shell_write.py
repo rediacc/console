@@ -452,6 +452,130 @@ WORLD_CASES = [
     ),
 ]
 
+# Review 692504d9.1: a write whose path reaches the program's argv or environment cannot be read, so a store the command line hands it is the write's own; review 692504d9.2: a call reached under another name (an import alias, an assigned name, `getattr`, a string handed to a caller) is the call it names, and a link or a moved entry brought into a temporary directory withdraws the temporary reading. The rows are assembled from parts so the commands that run this suite name no store.
+_S = "agent/" + "reggate/main.jsonl"
+_ABS = str(WORLD / _S)
+_PY = "python3 - <<'EOF'\n"
+_TMPW = "import os, operator, functools, pathlib, shutil, sys, tarfile, tempfile\nW = pathlib.Path(tempfile.mkdtemp())\n"
+_INTO = "(W / 'l' / '" + _S + "').write_text('x')\nEOF"
+WORLD_CASES += [
+    (
+        "a temporary world joined to an argv store path",
+        "python3 -c \"import pathlib, sys, tempfile; (pathlib.Path(tempfile.mkdtemp()) / sys.argv[1]).write_text('x')\" "
+        + _ABS,
+        True,
+    ),
+    (
+        "a heredoc writing the argv store path",
+        "python3 - " + _S + " <<'EOF'\nimport sys\np = sys.argv[1]\nopen(p, 'a').write('x')\nEOF",
+        True,
+    ),
+    (
+        "a temporary world joined to an environment store path",
+        "P=" + _S + " " + _PY + "import os, pathlib, tempfile\n"
+        "(pathlib.Path(tempfile.mkdtemp()) / os.environ['P']).write_text('x')\nEOF",
+        True,
+    ),
+    (
+        "an argparse write of an argv store path",
+        "python3 - --out " + _S + " <<'EOF'\nimport argparse\nap = argparse.ArgumentParser()\n"
+        "ap.add_argument('--out')\na = ap.parse_args()\nopen(a.out, 'w')\nEOF",
+        True,
+    ),
+    (
+        "a symlink reached through an assigned name",
+        _PY + _TMPW + "f = os.symlink\nf('/home', W / 'l')\n" + _INTO,
+        True,
+    ),
+    (
+        "an unbound Path.symlink_to",
+        _PY + _TMPW + "f = pathlib.Path.symlink_to\nf(W / 'l', '/home')\n" + _INTO,
+        True,
+    ),
+    (
+        "a symlink named by a string to methodcaller",
+        _PY + _TMPW + "operator.methodcaller('symlink_to', '/home')(W / 'l')\n" + _INTO,
+        True,
+    ),
+    (
+        "a symlink handed to partial",
+        _PY + _TMPW + "functools.partial(os.symlink, '/home')(W / 'l')\n" + _INTO,
+        True,
+    ),
+    (
+        "an outside entry moved into a temporary world",
+        _PY + _TMPW + "shutil.move('/home/x/l', W / 'l')\n" + _INTO,
+        True,
+    ),
+    (
+        "an archive extracted into a temporary world",
+        _PY + _TMPW + "tarfile.open('/tmp/a.tar').extractall(W)\n" + _INTO,
+        True,
+    ),
+    (
+        "a tree copied with its links into a temporary world",
+        _PY + _TMPW + "shutil.copytree('/home/x', W / 'l', symlinks=True)\n" + _INTO,
+        True,
+    ),
+    (
+        "a runner imported under another name",
+        _PY + "from os import system as s\ns('echo x >> " + _S + "')\nEOF",
+        True,
+    ),
+    ("open bound to another name", _PY + "o = open\no('" + _S + "', 'a')\nEOF", True),
+    (
+        "os.replace imported under another name",
+        _PY + "from os import replace as r\nr('/tmp/x', '" + _S + "')\nEOF",
+        True,
+    ),
+    (
+        "os.replace reached through getattr",
+        _PY + "import os\ngetattr(os, 'replace')('/tmp/x', '" + _S + "')\nEOF",
+        True,
+    ),
+    (
+        "os imported under another name replaces a store",
+        _PY + "import os as o\no.replace('/tmp/x', '" + _S + "')\nEOF",
+        True,
+    ),
+    # Controls: a truly temporary world stays allowed, and argv or the environment that names no store writes none.
+    (
+        "a temporary world renamed inside itself",
+        _PY + _TMPW + "(W / 'a').write_text('x')\n(W / 'agent/reggate').mkdir(parents=True)\n"
+        "os.rename(W / 'a', W / '" + _S + "')\n(W / '" + _S + "').write_text('y')\nEOF",
+        False,
+    ),
+    (
+        "a temporary world beside a str.replace",
+        _PY + _TMPW + "n = 'a-b'.replace('-', '_')\n(W / 'agent/reggate').mkdir(parents=True)\n"
+        "(W / '" + _S + "').write_text(n)\nEOF",
+        False,
+    ),
+    (
+        "a temporary world copying a file in",
+        _PY
+        + _TMPW
+        + "shutil.copy('/etc/hostname', W / 'h')\n(W / 'agent/reggate').mkdir(parents=True)\n"
+        "(W / '" + _S + "').write_text('x')\nEOF",
+        False,
+    ),
+    (
+        "an argv write naming no store",
+        "python3 -c \"import sys; open(sys.argv[1], 'w')\" out.txt",
+        False,
+    ),
+    (
+        "an argv read of a store",
+        'python3 -c "import sys; print(open(sys.argv[1]).read())" ' + _S,
+        False,
+    ),
+    (
+        "an environment write naming no store",
+        "P=out.txt python3 -c \"import os; open(os.environ['P'], 'w')\"",
+        False,
+    ),
+]
+
 SHELL_CASES = load_table(STEM, "SHELL_CASES")
 # A refused row must name a real store of the world: a fixture that drifted to paths nothing holds would judge nothing.
 if not all((WORLD / rel).exists() for rel in FILES):
