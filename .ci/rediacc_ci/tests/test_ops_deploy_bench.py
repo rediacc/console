@@ -464,6 +464,7 @@ def _bench_env(monkeypatch, **overrides):
         "ACCOUNT_SERVER_API_KEY": "ak",
         "ACCOUNT_JWT_SECRET": "jw",
         "FREE_LICENSE_HMAC_KEY": "hm",
+        "FREE_BUDGET_KEY": "fb",
         "ACCOUNT_AE_READ_TOKEN": "ae-read",
         "AI_GATEWAY_LOGS_TOKEN": "ai-logs",
         "ACCOUNT_CONFIG_SERVER_KEY": "ck",
@@ -1136,3 +1137,12 @@ def test_the_payload_pushes_each_aliased_oauth_value_and_empty_when_unbound(monk
         monkeypatch.delenv(name)
     payload = deploy_bench.secrets_payload()
     assert {name: payload[name] for name in OAUTH_KEYS} == dict.fromkeys(OAUTH_KEYS, "")
+
+
+def test_the_payload_carries_the_free_budget_key(monkeypatch):
+    """PLAN-sma-executor-cost EC11: the bench Worker gets the free-budget HMAC key the executor route meters a free-eligible org with; an empty one refuses the push, since the Worker would refuse every free-eligible route."""
+    _bench_env(monkeypatch)
+    assert deploy_bench.secrets_payload()["FREE_BUDGET_KEY"] == "fb"
+    _bench_env(monkeypatch, FREE_BUDGET_KEY="")
+    with pytest.raises(deploy_bench.DeployError, match="FREE_BUDGET_KEY"):
+        deploy_bench.secrets_payload()

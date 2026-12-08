@@ -52,6 +52,7 @@ FIXTURE_ENV = {
     "ACCOUNT_SERVER_API_KEY": "ak",
     "ACCOUNT_JWT_SECRET": "jw",
     "FREE_LICENSE_HMAC_KEY": "hm",
+    "FREE_BUDGET_KEY": "fb",
     "ACCOUNT_AE_READ_TOKEN": "ae",
     "AI_GATEWAY_LOGS_TOKEN": "ai",
     "CLOUDFLARE_ACCOUNT_ID": "acct",
@@ -206,9 +207,10 @@ PORT_ONLY_ADDRESSES = (
 
 
 def _without_config_key(calls: str) -> str:
-    """The recorded call with the document lines the twin never had removed: the free-licence HMAC key, the AE read token, the AI gateway logs token, the Cloudflare account id, the backup store KEK, the config server key, the commercial register's name and the sales-digest recipient, the four contact and alerts addresses, the ops-health ingest bearer and the three forensics store values and the eight social sign-in client values (the document's last keys, so their lines and the comma before them go)."""
+    """The recorded call with the document lines the twin never had removed: the free-licence HMAC key, the free-budget key, the AE read token, the AI gateway logs token, the Cloudflare account id, the backup store KEK, the config server key, the commercial register's name and the sales-digest recipient, the four contact and alerts addresses, the ops-health ingest bearer and the three forensics store values and the eight social sign-in client values (the document's last keys, so their lines and the comma before them go)."""
     calls = calls.replace('  "SELLER_REGISTER_NAME": "",\n', "")
     calls = calls.replace('  "FREE_LICENSE_HMAC_KEY": "hm",\n', "")
+    calls = calls.replace('  "FREE_BUDGET_KEY": "fb",\n', "")
     calls = calls.replace('  "ACCOUNT_AE_READ_TOKEN": "ae",\n', "")
     calls = calls.replace('  "AI_GATEWAY_LOGS_TOKEN": "ai",\n', "")
     calls = calls.replace('  "CLOUDFLARE_ACCOUNT_ID": "acct",\n', "")
@@ -465,6 +467,7 @@ PORT_ONLY_GUARDS = (
     "ACCOUNT_CONFIG_SERVER_KEY",
     "ACCOUNT_BACKUP_STORE_KEK",
     "FREE_LICENSE_HMAC_KEY",
+    "FREE_BUDGET_KEY",
     "ACCOUNT_AE_READ_TOKEN",
     "CLOUDFLARE_ACCOUNT_ID",
     *PORT_ONLY_ADDRESSES,
@@ -647,10 +650,10 @@ def test_the_keys_with_no_plain_source_name_are_the_twelve_the_comment_lists() -
 
 def test_the_three_sibling_scripts_are_not_the_same_script() -> None:
     """THE ASSUMPTION THAT WOULD PORT THIS ONE WRONG, refuted in one place. This is the only member of the family that decides anything, and every difference below is driven by a test above."""
-    assert len(port.KEYS) == 42 + 8
+    assert len(port.KEYS) == 43 + 8
     assert len(www.KEYS) == 22
     assert len(preview.KEYS) == 12
-    assert len(port.REQUIRED_NONEMPTY) == 23
+    assert len(port.REQUIRED_NONEMPTY) == 24
     assert not hasattr(port, "REQUIRED_NONEMPTY_STABLE")
     # 8c715164.2: the ten SELLER_* entries (the register name included) are optional here by design: the legal-entity profile and check_bws_map own their completeness, so none is in a non-empty guard list.
     assert not [n for n in port.REQUIRED_NONEMPTY if n.startswith("SELLER_")]
@@ -1092,6 +1095,20 @@ def test_the_free_license_hmac_key_is_pushed_and_demanded(tmp_path: pathlib.Path
     assert calls == ""
     assert "FREE_LICENSE_HMAC_KEY is EMPTY for" in proc.stderr
     assert port.REQUIRED_NONEMPTY.count("FREE_LICENSE_HMAC_KEY") == 1
+
+
+def test_the_free_budget_key_is_pushed_and_demanded(tmp_path: pathlib.Path) -> None:
+    """Port-only (PLAN-sma-executor-cost EC11): the executor route's free-budget HMAC key is pushed under its own name, and an empty value is refused with no wrangler call, since the Worker would refuse every free-eligible org's route."""
+    ok, calls = _port_raw(tmp_path, **_pair_for("stable"))
+    assert ok.returncode == 0, ok.stderr
+    assert json.loads(document(calls))["FREE_BUDGET_KEY"] == "fb"
+    refused = tmp_path / "refused"
+    refused.mkdir()
+    proc, calls = _port_raw(refused, **_pair_for("stable"), FREE_BUDGET_KEY="")
+    assert proc.returncode == 1
+    assert calls == ""
+    assert "FREE_BUDGET_KEY is EMPTY for" in proc.stderr
+    assert port.REQUIRED_NONEMPTY.count("FREE_BUDGET_KEY") == 1
 
 
 @pytest.mark.parametrize("name", ["ACCOUNT_AE_READ_TOKEN", "CLOUDFLARE_ACCOUNT_ID"])

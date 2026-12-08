@@ -492,6 +492,10 @@
       "class": "release-only",
       "reason": "BLOCKER: a regional executor identity private key, the pinned key a deployed executor signs its session offers with; no pull-request job requests it, and classing it release-only keeps a later PR-path read of it a finding rather than a silent grant"
     },
+    "FREE_BUDGET_KEY": {
+      "class": "release-only",
+      "reason": "BLOCKER: the HMAC key of the executor route's free-budget customerKey on the account Worker; no pull-request job requests it, and classing it release-only keeps a later PR-path read of it a finding rather than a silent grant"
+    },
     "FREE_LICENSE_HMAC_KEY": {
       "class": "release-only",
       "reason": "BLOCKER: a production credential, identifier or address; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"

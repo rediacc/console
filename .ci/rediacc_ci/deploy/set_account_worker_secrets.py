@@ -229,6 +229,7 @@ KEYS: tuple[tuple[str, str, str], ...] = (
     ("ACCOUNT_SERVER_API_KEY", "api_key", "ACCOUNT_SERVER_API_KEY"),
     ("ACCOUNT_JWT_SECRET", "jwt", "ACCOUNT_JWT_SECRET"),
     ("FREE_LICENSE_HMAC_KEY", "free_license_hmac", "FREE_LICENSE_HMAC_KEY"),
+    ("FREE_BUDGET_KEY", "free_budget", "FREE_BUDGET_KEY"),
     ("ACCOUNT_AE_READ_TOKEN", "ae_read_token", "ACCOUNT_AE_READ_TOKEN"),
     ("AI_GATEWAY_LOGS_TOKEN", "ai_gateway_logs", "AI_GATEWAY_LOGS_TOKEN"),
     ("CLOUDFLARE_ACCOUNT_ID", "cf_account_id", "CLOUDFLARE_ACCOUNT_ID"),
@@ -289,6 +290,7 @@ REQUIRED_NONEMPTY: tuple[str, ...] = (
     "ACCOUNT_SERVER_API_KEY",
     "ACCOUNT_JWT_SECRET",
     "FREE_LICENSE_HMAC_KEY",
+    "FREE_BUDGET_KEY",
     "ACCOUNT_AE_READ_TOKEN",
     "CLOUDFLARE_ACCOUNT_ID",
     "ROOT_EMAIL",
@@ -382,6 +384,8 @@ def read_env() -> dict[str, str]:
         "ACCOUNT_SERVER_API_KEY": os.environ.get("ACCOUNT_SERVER_API_KEY", ""),
         "ACCOUNT_JWT_SECRET": os.environ.get("ACCOUNT_JWT_SECRET", ""),
         "FREE_LICENSE_HMAC_KEY": os.environ.get("FREE_LICENSE_HMAC_KEY", ""),
+        # The HMAC key of the executor route's free-budget customerKey (PLAN-sma-executor-cost Design 5); unset, the Worker refuses every free-eligible org's executor route.
+        "FREE_BUDGET_KEY": os.environ.get("FREE_BUDGET_KEY", ""),
         "ACCOUNT_AE_READ_TOKEN": os.environ.get("ACCOUNT_AE_READ_TOKEN", ""),
         # The logs-read token of the nightly AI credit reconcile (PLAN-console-ai-credits D8); optional, the reconcile skips while it is empty.
         "AI_GATEWAY_LOGS_TOKEN": os.environ.get("AI_GATEWAY_LOGS_TOKEN", ""),

@@ -797,6 +797,8 @@ def _port_deploy_env(env: dict[str, str]) -> dict[str, str]:
     bound["ACCOUNT_FORENSICS_S3_SECRET_ACCESS_KEY"] = "fake-forensics-secret"
     # ab89774522: the port pushes the AI Gateway logs-read token and refuses without it; the retired bash never held it. A fake value.
     bound["AI_GATEWAY_LOGS_TOKEN"] = "fake-ai-gateway-logs-token"
+    # PLAN-sma-executor-cost EC11: the port pushes the free-budget HMAC key and refuses without it; the retired bash never held it. A fake value.
+    bound["FREE_BUDGET_KEY"] = "fake-free-budget-key-for-tests-0123456789"
     return bound
 
 
@@ -820,6 +822,8 @@ PORT_ONLY_SECRETS = (
     "ACCOUNT_FORENSICS_S3_SECRET_ACCESS_KEY",
     # ab89774522: the AI Gateway logs-read token of the nightly credit reconcile.
     "AI_GATEWAY_LOGS_TOKEN",
+    # PLAN-sma-executor-cost EC11: the free-budget HMAC key of the executor route.
+    "FREE_BUDGET_KEY",
 )
 
 # DECLARED DELTA (Stripe removal): the account Worker takes no Stripe secret, so the port pushes none; the retired bash golden still records these two blank live names, dropped from its side of the comparison.
@@ -1238,6 +1242,7 @@ PAYLOAD_ENV = (
     "ACCOUNT_BACKUP_S3_ACCESS_KEY_ID",
     "ACCOUNT_BACKUP_S3_SECRET_ACCESS_KEY",
     "AI_GATEWAY_LOGS_TOKEN",
+    "FREE_BUDGET_KEY",
 )
 
 
