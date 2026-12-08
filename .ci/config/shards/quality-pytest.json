@@ -799,6 +799,7 @@
         "pytest:.ci/rediacc_ci/tests/test_dev_land_followups.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_resolvers.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_lease_pytest.py",
+        "pytest:.ci/rediacc_ci/tests/test_dev_lease_slim.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_worktree_lease.py",
         "pytest:.ci/rediacc_ci/tests/test_diagnostic_prefix_is_module_path.py",
         "pytest:.ci/rediacc_ci/tests/test_differential_tmp_roots.py",
