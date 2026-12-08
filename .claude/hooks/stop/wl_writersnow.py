@@ -91,6 +91,11 @@ SEED_TEXT_MAX = 240
 REPORT_SEED_RE = re.compile(
     r"\bowed=(?!-)|\boutside\s+(?:\w+\s+)?owns\b|\bfor\s+the\s+lead\b", re.IGNORECASE
 )
+# A line that reports nothing outside the Owns ("Outside Owns: nothing.", "Nothing was needed outside the Owns list.") names no work, so it is no seed (2026-12-08: three such lines were UNSURE rows of one round).
+REPORT_NIL_RE = re.compile(
+    r"\boutside\s+(?:\w+\s+)?owns\b\W*(?:nothing|none)\b|\b(?:nothing|none)\b[^.]{0,40}\boutside\s+(?:\w+\s+){0,2}owns\b",
+    re.IGNORECASE,
+)
 # A matched line that is a markdown heading or ends with a colon (a trailing `**` allowed) introduces a list; BULLET_RE is one item of it.
 REPORT_HEAD_RE = re.compile(r"^\s*#{1,6}\s|:\s*(?:\*\*|__)?\s*$")
 BULLET_RE = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+\S")
@@ -2160,7 +2165,7 @@ def report_seeds(reports, session, since) -> list[dict]:
         while i < len(lines) and n < REPORT_LINES_MAX:
             line = lines[i]
             i += 1
-            if not REPORT_SEED_RE.search(line):
+            if not REPORT_SEED_RE.search(line) or REPORT_NIL_RE.search(line):
                 continue
             text = line
             if REPORT_HEAD_RE.search(line):

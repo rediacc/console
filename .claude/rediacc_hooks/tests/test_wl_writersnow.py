@@ -406,6 +406,20 @@ def test_a_bare_owed_word_in_report_prose_is_not_a_seed() -> None:
     assert len(WN.report_seeds([report("TICK x partial owed=C2:live")], ME8, SINCE)) == 1
 
 
+def test_a_report_line_saying_nothing_fell_outside_owns_is_not_a_seed() -> None:
+    for nil in (
+        "- **Outside Owns:** nothing.",
+        "Nothing was needed outside the Owns list. I put the tests in x.",
+        "Outside my Owns: none",
+    ):
+        assert WN.report_seeds([report(nil)], ME8, SINCE) == [], nil
+    # control: an edit outside the Owns is still a seed
+    assert (
+        len(WN.report_seeds([report("**Outside my Owns:** fixed a JSDoc in gen.js")], ME8, SINCE))
+        == 1
+    )
+
+
 def test_a_heading_for_the_lead_carries_the_bullets_under_it() -> None:
     """The bullets under "Two defects for the lead" are the defects, so the seed keeps them; a plain line keeps only itself, and the text stays within SEED_TEXT_MAX."""
     body = (
