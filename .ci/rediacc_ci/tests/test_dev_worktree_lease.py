@@ -4942,8 +4942,32 @@ def test_gc_collected_row_names_a_discarded_tree(repo):
     assert [(r["id"], r["why"]) for r in rows] == [("col5", "discarded")], rows
 
 
-def test_collected_ledger_is_one_name_under_the_common_git_dir():
+def test_collected_ledger_is_one_name_under_the_common_git_dir(gc_repo):
+    """Review 53a82fc2.3: the row is written to that name directly under `git rev-parse --git-common-dir`, where the worklist tick reads it."""
     assert lease.COLLECTED_LEDGER == "rediacc-lease-collected.jsonl"
+    tree = make_tree(gc_repo, "colx")
+    land(gc_repo, gc_commit(tree, "colx.txt"))
+    done = run_gc(gc_repo.root, "--write")
+    common = pathlib.Path(
+        spike.must(gc_repo.root, "rev-parse", "--path-format=absolute", "--git-common-dir")
+    )
+    assert (common / lease.COLLECTED_LEDGER).is_file(), done.stdout + done.stderr
+
+
+def test_superseded_landed_names_no_pending_row(repo):
+    """Review 53a82fc2.1: a `pending:` landed value names no commit, so a tick never cites `commit:pending:...`."""
+    path = lease._ledger_file(repo.root)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    rows = [
+        {"lease": "sp1", "landed": "a" * 40},
+        {"lease": "sp1", "landed": "pending:sp2"},
+        {"lease": "sp1", "landed": "b" * 40, "dropped": True},
+        {"lease": "sp1", "landed": ""},
+        {"lease": "sp3", "landed": "c" * 40},
+        {"lease": "sp1", "landed": "a" * 40},
+    ]
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    assert lease.superseded_landed(repo.root, "sp1") == ["a" * 40]
 
 
 def test_lease_dirty_names_a_rebase_in_progress_in_the_lease_tree(repo):

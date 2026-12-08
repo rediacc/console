@@ -273,3 +273,63 @@ def test_control_an_area_with_a_repair_entry_in_flight_is_not_read_again(common,
     gates = Gates("ok")
     assert lq._recheck_held_areas(common, {"root": str(checkout)}, gates) == []
     assert gates.ran == [], "the repair entry closes the area itself"
+
+
+def _held_area(common, checkout):
+    _record(common, "a-1")
+    _marker(common, {GATE: AREA})
+    n = _enqueue(common, ["a-1"], checkout)
+    _defer(common, n, "a-1", AREA)
+
+
+def test_an_open_area_is_not_read_while_the_checkout_holds_a_staged_change(common, checkout):
+    """Review 1b938201.1: a staged change in the entry's checkout would be judged by the gates and could close an area red at the committed tip."""
+    _held_area(common, checkout)
+    (checkout / "x.txt").write_text("staged\n")
+    _git(checkout, "add", "x.txt")
+    gates = Gates("ok")
+    assert lq._recheck_held_areas(common, {"root": str(checkout)}, gates) == []
+    assert gates.ran == [], "no gate runs over a staged change"
+    assert lq.open_areas(common) == {AREA}, "the marker keeps the area"
+    assert [ev for ev in lq._events(common) if ev.get("event") == "recheck"] == []
+
+
+def test_control_an_unstaged_edit_does_not_stop_the_read_as_the_land_run_tolerates_it(
+    common, checkout
+):
+    _held_area(common, checkout)
+    (checkout / "x.txt").write_text("untracked\n")
+    gates = Gates("ok")
+    assert lq._recheck_held_areas(common, {"root": str(checkout)}, gates) == [AREA]
+    assert len(gates.ran) == 1
+
+
+def test_a_green_read_does_not_close_the_area_once_head_has_moved(common, checkout):
+    """Review 1b938201.3: the HEAD-moved guard of `_close_rows` keeps a stale green from closing an area after a new commit."""
+    _marker(common, {GATE: AREA})
+    head = _git(checkout, "rev-parse", "HEAD")
+    _git(
+        checkout,
+        "-c",
+        "user.name=t",
+        "-c",
+        "user.email=t@t",
+        "commit",
+        "-q",
+        "--allow-empty",
+        "-m",
+        "moved",
+    )
+    gone, why = lq._close_rows(common, checkout, head, {GATE: AREA})
+    assert gone == {}
+    assert "moved" in why, why
+    assert lq.open_areas(common) == {AREA}, "the marker still holds the area"
+
+
+def test_control_a_green_read_closes_the_area_while_head_is_the_read_tip(common, checkout):
+    _marker(common, {GATE: AREA})
+    head = _git(checkout, "rev-parse", "HEAD")
+    gone, why = lq._close_rows(common, checkout, head, {GATE: AREA})
+    assert gone == {GATE: AREA}
+    assert why == ""
+    assert lq.open_areas(common) == set()

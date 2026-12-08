@@ -1407,7 +1407,7 @@ def _close_rows(common, root, head, closing):
 
 
 def _recheck_held_areas(common, entry, run_gates):
-    """READ AN OPEN AREA AGAIN ON THE TIP (worklist #dbdd4bb). A batch closes an area only when it reaches its gate run, and a batch whose every lease the red limit holds lands nothing and checks nothing, so an area whose gate turned green on the tip without a repair lease (a hand commit, a lease that landed without the trailer) held its leases until someone queued a repair by hand. After each batch, every open area that holds a deferred-listed lease (`AREA_HOLD_RE`) and has no repair entry queued or running (`queued_repairs`, `all` included) has its open gates (no `RECORD_STATE_GATES` gate) run in the entry's checkout at its HEAD, in one run, at most once per area per HEAD (`recheck` events, `last_rechecks`). A gate that reads `ok` leaves the marker (`_close_rows`, under the land lock, only while HEAD has not moved); a gate that reads anything else keeps its area open and its leases deferred. Every read is a `recheck` event and a drainer log line. Returns the areas whose every open gate closed."""
+    """READ AN OPEN AREA AGAIN ON THE TIP (worklist #dbdd4bb). A batch closes an area only when it reaches its gate run, and a batch whose every lease the red limit holds lands nothing and checks nothing, so an area whose gate turned green on the tip without a repair lease (a hand commit, a lease that landed without the trailer) held its leases until someone queued a repair by hand. After each batch, every open area that holds a deferred-listed lease (`AREA_HOLD_RE`) and has no repair entry queued or running (`queued_repairs`, `all` included) has its open gates (no `RECORD_STATE_GATES` gate) run in the entry's checkout at its HEAD, in one run, and not at all while the checkout holds a staged change (`_index_clean`, the land run's own refusal; an unstaged edit is tolerated as it is there). An area is read again at the same HEAD until a read judged it: a read is one `recheck` event (`last_rechecks`), and a run that did not finish, a gate that errored or a refused marker write writes none. A gate that reads `ok` leaves the marker (`_close_rows`, under the land lock, only while HEAD has not moved); a gate that reads anything else keeps its area open and its leases deferred. Every read is a `recheck` event and a drainer log line. Returns the areas whose every open gate closed."""
     root = entry["root"]
     open_delta = _marker_open_delta(common)
     if not open_delta:
@@ -1434,6 +1434,10 @@ def _recheck_held_areas(common, entry, run_gates):
         _drainer_log(
             common, "recheck: HEAD of %s cannot be read; no open area is read again" % root
         )
+        return []
+    clean, unclean = _index_clean(root)
+    if not clean:
+        _drainer_log(common, "recheck: no open area is read again (%s)" % unclean)
         return []
     gates_of = {a: gs for a, gs in gates_of.items() if seen.get(a) != head}
     if not gates_of:

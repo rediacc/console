@@ -43,7 +43,7 @@ from rediacc_ci.release import release_notes
 
 BASE_BRANCH = "main"
 RECORD_DIR = "rediacc-worktrees"
-# One JSON row per lease gc deleted (landed-claim guard, operator rulings ASKED 2026-12-08), directly under `git rev-parse --git-common-dir`: {"id", "time" (UTC), "why" (one of COLLECTED_WHY), "landed" [shas, when known]}. The worklist tick reads it as the trace of a lease that is gone, so a hook module mirrors this one name.
+# One JSON row per lease gc deleted (landed-claim guard, operator rulings ASKED 2026-12-08), directly under `git rev-parse --git-common-dir`: {"id", "time" (UTC), "why" (one of COLLECTED_WHY), "landed" [shas, when known]}, plus "by" (the holder) on a never-by row. The worklist tick reads it as the trace of a lease that is gone, so a hook module mirrors this one name.
 COLLECTED_LEDGER = "rediacc-lease-collected.jsonl"
 COLLECTED_WHY = ("landed", "never-by", "dropped", "discarded")
 # The record key listing, per repo, the heads `worktree refresh` replaced by rebasing the tree.
@@ -1773,7 +1773,12 @@ def superseded_landed(root, lease_id):
     found = []
     for row in _ledger_rows(root):
         landed = str(row.get("landed") or "")
-        if row.get("lease") != lease_id or row.get("dropped") or not landed:
+        if (
+            row.get("lease") != lease_id
+            or row.get("dropped")
+            or not landed
+            or landed.startswith(PENDING_PREFIX)
+        ):
             continue
         if landed not in found:
             found.append(landed)

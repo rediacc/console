@@ -6,6 +6,7 @@ Red first: before the entry listed the account-web locale inputs and manifest, a
 from __future__ import annotations
 
 import json
+import os
 import pathlib
 
 import pytest
@@ -49,8 +50,19 @@ def test_the_entry_stays_hand_reviewed():
     assert entry["when"] == "pre-push"
 
 
+def _may_skip(checked_out, env):
+    """A checkout without the private submodule may skip the listing test; CI checks every submodule out, so a missing one there fails instead of passing as skipped (review 2c74f939.1)."""
+    return not checked_out and not env.get("GITHUB_ACTIONS")
+
+
+def test_a_missing_submodule_skips_locally_and_fails_in_ci():
+    assert _may_skip(False, {}) is True
+    assert _may_skip(False, {"GITHUB_ACTIONS": "true"}) is False
+    assert _may_skip(True, {}) is False
+
+
 @pytest.mark.skipif(
-    not (ROOT / WEB / "en").is_dir(),
+    _may_skip((ROOT / WEB / "en").is_dir(), os.environ),
     reason="private/account is not checked out, so there is no submodule listing to exercise",
 )
 def test_the_registry_gate_lists_the_submodule_files_its_globs_name():
