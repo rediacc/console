@@ -1036,3 +1036,35 @@ def test_a_new_red_goes_to_the_lease_whose_own_path_selects_it_and_falls_back_to
     # CONTROL: with no `own`, the old blame (every selecting lease) stands.
     both = ld.settle((register, hook), cycle, global_selects)
     assert sorted(both.red) == ["d-1010", "d-532"]
+
+
+def test_a_global_input_only_lease_is_not_held_unjudged_behind_a_gate_that_does_not_declare_it():
+    # a5fe0135.1: `settle` read the unjudged hold from the full selection, so the lock edit waited on every unjudged gate.
+    register = ld.Lease("d-532", (LOCK,), ("aaa5320",), ())
+    cycle = ld.Cycle(unjudged=(SWALLOWED,))
+    assert list(ld.settle((register,), cycle, global_selects).unjudged) == ["d-532"], (
+        "the old reading"
+    )
+    outcome = ld.settle((register,), cycle, global_selects, own=OWN)
+    assert outcome.landed == ("d-532",)
+    assert outcome.unjudged == {}
+    # CONTROL: an unjudged gate that declares the global input still holds it.
+    declared = ld.settle(
+        (register,), ld.Cycle(unjudged=("check:ci-gate-contract",)), global_selects, own=OWN
+    )
+    assert list(declared.unjudged) == ["d-532"]
+    # CONTROL: a lease whose own path selects the unjudged gate is held.
+    hook = ld.Lease("d-1010", (HOOK,), ("bbb1010",), ())
+    assert list(ld.settle((hook,), cycle, global_selects, own=OWN).unjudged) == ["d-1010"]
+
+
+def test_the_loosening_counts_what_a_global_input_lease_adds_to_an_undeclaring_gate_as_already_open():
+    # a5fe0135.2, the disclosed cost of `own_selects`: the lease lands beside an open gate it does not declare, and a red it adds to that gate is not blamed on it.
+    register = ld.Lease("d-532", (LOCK,), ("aaa5320",), ())
+    open_delta = {SWALLOWED: "family:ci-swallowed"}
+    cycle = ld.Cycle(open_red=(SWALLOWED,))
+    assert ld.blocked((register,), open_delta, OWN) == {}
+    assert ld.settle((register,), cycle, global_selects, own=OWN).landed == ("d-532",)
+    # CONTROL: the same open red held against a lease whose own path selects it.
+    hook = ld.Lease("d-1010", (HOOK,), ("bbb1010",), ())
+    assert list(ld.blocked((hook,), open_delta, OWN)) == ["d-1010"]

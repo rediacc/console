@@ -453,13 +453,13 @@ def _unjudged_reason(blind, causes):
 
 
 def settle(leases, cycle: Cycle, selects, accept_red=None, causes=None, own=None) -> Outcome:
-    """Where each lease of the batch ends. Red: its accept command was red (`accept_red` is `{lease id: detail}`), or a new red is attributed to it (`attribute`, with `own` as there). Unjudged: neither, and a gate its paths select has no verdict; `causes` (`{gate: cause}`) names why a gate has none, a gate it does not name reading as killed or left with no report (finding #c7e95c85: a red with no base reading was reported as a killed run). Landed: the rest. A known red and a red already open withhold nobody."""
+    """Where each lease of the batch ends. Red: its accept command was red (`accept_red` is `{lease id: detail}`), or a new red is attributed to it (`attribute`, with `own` as there). Unjudged: neither, and a gate its own paths select (`own`, as in `attribute`: a global input counts only for the gates that declare it) has no verdict; `causes` (`{gate: cause}`) names why a gate has none, a gate it does not name reading as killed or left with no report (finding #c7e95c85: a red with no base reading was reported as a killed run). Landed: the rest. A known red and a red already open withhold nobody."""
     accept_red = accept_red or {}
     causes = causes or {}
     by_gate, _loose = attribute(cycle.new_red, leases, selects, own)
     landed, red, unjudged = [], {}, {}
     for lease in leases:
-        chosen = frozenset(selects(lease.paths))
+        chosen = frozenset(selects(lease.paths) if own is None else own(lease.paths))
         reasons = []
         if lease.id in accept_red:
             reasons.append("accept red: %s" % accept_red[lease.id])

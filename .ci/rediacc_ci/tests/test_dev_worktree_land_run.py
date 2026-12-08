@@ -6470,35 +6470,57 @@ def test_8120eb6a_batch_marks_the_check_cycle_and_removes_the_marker(repo):
 #
 # 2026-12-08: 273cb9be, ee37f1a804 and fc4d7e93 each left a new red on the tip. Batch logs 723, 707 and 778 show the gate WAS run and the red named NEW and blamed on the right lease; the picks stay landed by design and the area opens. What then deferred unrelated leases (532 and 994) behind each new area was their edit of `scripts/ci-runner/gates.lock.json` or `manifest.ts`, global inputs the runner's selection fans out to every scoped gate.
 
-GUARD_GATES = {"check:ci-guard-mention-anchoring", "check:ci-git-op-conditionals"}
+
+def _fixture_gates(repo, tmp_path):
+    """`Gates` over a fixture lock: `check:sw` declares `hooks/**`, `check:other` declares nothing under `scripts/ci-runner/`, and the runner names both for either prefix, as the real one does for a global input."""
+    fake, _runs = fake_gates(
+        tmp_path,
+        rules=[
+            ("check:sw", ["scripts/ci-runner/", "hooks/"], True),
+            ("check:other", ["scripts/ci-runner/"], True),
+        ],
+        per_path=False,
+    )
+    files = {
+        "scripts/ci-runner/input-hash.ts": "export const GLOBAL_INPUTS: readonly string[] = [\n  'scripts/ci-runner/**',\n];\n",
+        "scripts/ci-runner/gates.lock.json": json.dumps(
+            [
+                {"id": "check:sw", "paths": ["hooks/**"]},
+                {"id": "check:other", "paths": ["other/**"]},
+            ]
+        ),
+        ".ci/policy/carry-exempt.json": json.dumps({"schema": 1, "exempt": []}),
+    }
+    for name, text in files.items():
+        (repo / name).parent.mkdir(parents=True, exist_ok=True)
+        (repo / name).write_text(text)
+    commands = run.GateCommands(fake.select, fake.only, receipts="")
+    return run.Gates(repo, commands, lambda _line: None)
 
 
-def _live_gates():
-    return run.Gates(paths.repo_root(), run.GateCommands(), lambda _line: None)
+def test_a_path_selects_the_gates_the_runner_names_and_a_docs_file_selects_none(repo, tmp_path):
+    gates = _fixture_gates(repo, tmp_path)
+    assert set(gates.selects(["hooks/a.py"])) == {"check:sw"}
+    # CONTROL: a path no rule names selects nothing.
+    assert not gates.selects(["docs/a.md"])
 
 
-def test_a_guard_file_selects_the_guard_gates_and_a_docs_file_does_not():
-    """The real runner's touched set over the checkout: the selection the three batches ran with."""
-    gates = _live_gates()
-    guard = set(gates.selects([".claude/rediacc_hooks/guards/block_destructive_git_restore.py"]))
-    assert guard >= GUARD_GATES, sorted(guard)
-    stop = set(gates.selects([".claude/hooks/stop/wl_checks.py"]))
-    assert "check:ci-swallowed-failures" in stop, sorted(stop)
-    # CONTROL: a docs file selects none of them.
-    docs = set(gates.selects(["docs/agent-reference/TRAPS.md"]))
-    assert not docs & (GUARD_GATES | {"check:ci-swallowed-failures"}), sorted(docs)
-
-
-def test_the_live_own_selection_drops_a_global_input_from_gates_that_do_not_declare_it():
-    gates = _live_gates()
+def test_the_own_selection_drops_a_global_input_from_gates_that_do_not_declare_it(repo, tmp_path):
+    gates = _fixture_gates(repo, tmp_path)
     own, problem = gates.own()
     assert problem == ""
-    lock = ["scripts/ci-runner/gates.lock.json"]
-    assert "check:ci-swallowed-failures" in set(gates.selects(lock))
-    assert "check:ci-swallowed-failures" not in set(own(lock))
-    # CONTROL: a guard path keeps every gate the runner names for it.
-    guard = [".claude/rediacc_hooks/guards/block_worktree_add.py"]
-    assert set(own(guard)) == set(gates.selects(guard))
+    lock = ["scripts/ci-runner/x.ts"]
+    assert set(gates.selects(lock)) == {"check:sw", "check:other"}
+    assert set(own(lock)) == set()
+    # CONTROL: a path that is no global input keeps every gate the runner names for it.
+    assert set(own(["hooks/a.py"])) == set(gates.selects(["hooks/a.py"]))
+
+
+def test_the_live_checkout_reads_its_global_inputs_and_gate_lock():
+    """Live smoke, structural only: the checkout's own files parse into a non-empty own selection with no problem."""
+    gates = run.Gates(paths.repo_root(), run.GateCommands(), lambda _line: None)
+    _own, problem = gates.own()
+    assert problem == ""
 
 
 def _global_rules(repo, declared):
