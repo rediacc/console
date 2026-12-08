@@ -893,16 +893,34 @@ def test_signer_asks_no_version_of_a_shared_caller() -> None:
 PRODUCTION = "bench carries production data (.ci/config/bench-production.json): subscription x"
 
 
-def test_a_bench_signer_stop_is_admitted_though_the_lab_would_refuse_it() -> None:
+def test_a_bench_signer_stop_is_admitted_when_the_lab_declares_nothing() -> None:
     # operator ruling ASKED:2026-12-08T11:36Z: bench signers may be stopped briefly.
-    lab = FakeLab(stop_refusals={"signer-bench-eu": PRODUCTION, "signer-bench-us": PRODUCTION})
+    lab = FakeLab()
     rc, lines = run("region-loss", lab)
     assert rc == 0, lines
     assert "cut_region" in lab.calls
     assert any(line.startswith("ok      signer-bench-eu may be stopped") for line in lines)
-    assert "stop_refusal" not in lab.calls
-    rc, lines = run("signer", FakeLab(stop_refusals={"signer-bench-eu": PRODUCTION}))
+    assert "stop_refusal" in lab.calls
+    lab = FakeLab()
+    rc, lines = run("signer", lab)
     assert rc == 0, lines
+    assert any(line.startswith("ok      signer-bench-eu may be stopped") for line in lines)
+    assert "stop_signer" in lab.calls
+
+
+def test_a_bench_named_signer_the_lab_declares_protected_is_refused() -> None:
+    # review 72da208f.1: the name prefix never short-circuits; the lab's declaration is read first.
+    for verb in ("signer", "region-loss"):
+        lab = FakeLab(stop_refusals={"signer-bench-eu": PRODUCTION})
+        rc, lines = run(verb, lab)
+        assert rc == 1, (verb, lines)
+        assert any(
+            line.startswith("BROKEN  signer-bench-eu may be stopped") and PRODUCTION in line
+            for line in lines
+        ), (verb, lines)
+        assert "stop_refusal" in lab.calls
+        for call in ("stop_signer", "cut_region"):
+            assert call not in lab.calls, (verb, call, lab.calls)
 
 
 class ProductionSigner(FakeLab):
@@ -996,8 +1014,14 @@ def test_two_region_bench_breaks_when_a_cut_reaches_the_other_regions_company() 
     assert rc == 0
 
 
-def test_two_region_bench_admits_every_bench_signer_whatever_the_lab_says() -> None:
+def test_two_region_bench_refuses_a_bench_signer_the_lab_declares_protected() -> None:
     lab = placed(stop_refusals={"signer-bench-us": PRODUCTION})
+    rc, lines = run("region-loss", lab)
+    assert rc == 1, lines
+    assert any(line.startswith("BROKEN  signer-bench-us may be stopped") for line in lines)
+    assert "cut_region" not in lab.calls
+    # control: with nothing declared both bench signers are cut
+    lab = placed()
     rc, lines = run("region-loss", lab)
     assert rc == 0, lines
     assert "cut_region" in lab.calls

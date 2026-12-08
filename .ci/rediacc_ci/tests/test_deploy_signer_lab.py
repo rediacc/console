@@ -354,22 +354,73 @@ def test_cut_and_restore_refuse_a_bench_region_that_is_not_deployable():
 
 
 @pytest.mark.parametrize("signer", ["signer-bench-eu", "signer-bench-us", "signer-bench-asia"])
-def test_a_bench_signer_stop_and_cut_are_admitted_whatever_bench_declares(
+def test_a_bench_signer_stop_and_cut_are_admitted_when_its_region_is_not_protected(
     signer, monkeypatch, tmp_path
 ):
-    """Operator ruling ASKED:2026-12-08T11:36Z: a bench signer may be stopped briefly for enterprise fail-over checks, so a declared production subscription, an empty declaration and an unreadable one no longer refuse it."""
+    """Operator ruling ASKED:2026-12-08T11:36Z: a bench signer may be stopped briefly for enterprise fail-over checks, once the declaration holds nothing in its region."""
+
+    def clear():
+        return _elsewhere(signer)
+
+    _plant_regions(monkeypatch, tmp_path, {"eu": True, "us": True, "asia": True})
+    assert ds.stop_refusal(signer, protected=clear) == ""
+    run = FakeRun(json.dumps([{"name": "ACCOUNT_ED25519_PUBLIC_KEY"}]))
+    ds.stop_signer(signer, run=run, env=KEYS, protected=clear)
+    ds.cut_region(signer.rsplit("-", 1)[1], run=run, env=KEYS, protected=clear)
+    deletes = [c for c in run.calls if "delete" in c]
+    assert len(deletes) == 2
+
+
+@pytest.mark.parametrize("signer", ["signer-bench-eu", "signer-bench-us", "signer-bench-asia"])
+def test_a_bench_named_signer_is_refused_when_the_declaration_protects_it(
+    signer, monkeypatch, tmp_path
+):
+    """Review b7ad4251.1: the name prefix never short-circuits. A declared subscription in the signer's region, an empty declaration and an unreadable one each refuse a bench-named signer, and nothing is deleted."""
+    region = signer.rsplit("-", 1)[1]
+
+    def here():
+        return [
+            bench_production.Protected(
+                DECLARED[0].subscription_id, "m", "production licences", region
+            )
+        ]
 
     def unreadable(*_a):
         raise bench_production.ProductionRefusalError("cannot read; the guard fails closed")
 
     _plant_regions(monkeypatch, tmp_path, {"eu": True, "us": True, "asia": True})
-    for declared in (lambda: DECLARED, list, unreadable):
-        assert ds.stop_refusal(signer, protected=declared) == ""
-    run = FakeRun(json.dumps([{"name": "ACCOUNT_ED25519_PUBLIC_KEY"}]))
-    ds.stop_signer(signer, run=run, env=KEYS, protected=lambda: DECLARED)
-    ds.cut_region(signer.rsplit("-", 1)[1], run=run, env=KEYS, protected=list)
-    deletes = [c for c in run.calls if "delete" in c]
-    assert len(deletes) == 2
+    assert "production licences" in ds.stop_refusal(signer, protected=here)
+    assert "declares no protected subscription" in ds.stop_refusal(signer, protected=list)
+    assert "fails closed" in ds.stop_refusal(signer, protected=unreadable)
+    run = FakeRun()
+    for declared in (here, list, unreadable):
+        with pytest.raises(proof.LabError, match=r"not stopped or cut|fails closed"):
+            ds.stop_signer(signer, run=run, env=KEYS, protected=declared)
+        with pytest.raises(proof.LabError, match=r"not stopped or cut|fails closed"):
+            ds.cut_region(region, run=run, env=KEYS, protected=declared)
+    assert run.calls == []
+
+
+def test_stop_refusal_reads_the_committed_declaration_by_default(monkeypatch):
+    """Review b7ad4251.2: with no `protected` given, `bench_production.load` is read, and an unreadable declaration refuses (fails closed), for a production name and a bench name alike."""
+    reads = []
+
+    def declared():
+        reads.append(1)
+        return DECLARED
+
+    def unreadable():
+        reads.append(1)
+        raise bench_production.ProductionRefusalError("cannot read; the guard fails closed")
+
+    monkeypatch.setattr(ds.bench_production, "load", declared)
+    for signer in ("signer-eu", "signer-bench-eu"):
+        assert "hostinger" in ds.stop_refusal(signer)
+    assert len(reads) == 2
+    monkeypatch.setattr(ds.bench_production, "load", unreadable)
+    for signer in ("signer-eu", "signer-bench-eu"):
+        assert "fails closed" in ds.stop_refusal(signer)
+    assert len(reads) == 4
 
 
 @pytest.mark.parametrize("signer", ["signer-eu", "signer-us", "account-bench", "signer-bench"])
