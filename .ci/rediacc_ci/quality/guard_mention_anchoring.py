@@ -114,6 +114,10 @@ PROSE_SEP = "\x1f"
 # THE THIRD WAY A PATTERN PASSES. Every module-level pattern of a scanned guard is exactly one of: anchored at command position (`command_anchored`); WORDED, so every worded instance is rendered into the probe sentences and each one stays silent; or declared here as a FRAGMENT, a pattern with no literal word for a sentence to mention, because it parses a piece of a command the guard has
 # already located by other means. Keyed by (guard file, constant name). Printed on every run, and red as STALE when the constant is gone, is anchored, has grown a word (and so is probed), or sits in a guard that is exempt anyway: a declaration that excuses nothing is how an exemption outlives its reason. A new unworded pattern that is not listed here is red, never silently skipped.
 FRAGMENTS: dict[tuple[str, str], str] = {
+    ("block_worktree_add.py", "NAME_USE"): (
+        "BLOCKER: matched only against the text right after a `worktree` word _runs_git_phrase already found in program text, "
+        "to tell a name use (`worktree = 1`, `worktree.add(`, `worktree: x`) from the subcommand; punctuation with no word a sentence could name."
+    ),
     ("block_bash_write_to_running_script.py", "NOT_ARROW"): (
         "BLOCKER: a one-character lookbehind stand-in `(^|[^->])` that only stops a quoted `->` arrow scoring as a redirect; "
         "it is concatenated into REDIR_TARGET and matches nothing a sentence could name."
