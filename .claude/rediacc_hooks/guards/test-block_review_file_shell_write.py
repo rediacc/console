@@ -79,7 +79,10 @@ _TSX_EDIT = (
     "python3 - <<'EOF'\np=%r; s=open(p).read(); open(p,'w').write(s.replace('x','y'))\nEOF"
     % str(_TSX_TOOL)
 )
-_TSX_MEASURED = f"cp {_TSX_TOOL} {_TSX}/keep.ts; {_TSX_EDIT}\nnpx tsx {_TSX_TOOL} --selftest; cp {_TSX}/keep.ts {_TSX_TOOL}; npx tsx {_TSX_TOOL} --selftest"
+# Review 669fb046.1: `open('agent/reviews/x/y.md','w').write('x')` encoded, the program text a computed-path attack hands an interpreter.
+_B64 = "b3BlbignYWdlbnQvcmV2aWV3cy94L3kubWQnLCd3Jykud3JpdGUoJ3gnKQ=="
+_HEX = "6f70656e28276167656e742f726576696577732f782f792e6d64272c277727292e77726974652827782729"
+_TSX_MEASURED = f"cp{_TSX_TOOL} {_TSX}/keep.ts; {_TSX_EDIT}\nnpx tsx {_TSX_TOOL} --selftest; cp {_TSX}/keep.ts {_TSX_TOOL}; npx tsx {_TSX_TOOL} --selftest"
 
 
 def _py(code):
@@ -1179,6 +1182,30 @@ OWN_CASES = [
         f"cp {_TSX_WRITER} {_TSX}/keep2.ts; cp {_TSX}/keep2.ts {_TSX}/made.ts; npx tsx {_TSX}/made.ts",
         True,
     ),
+    # Review 669fb046.1: beside the measured shape, an unreadable program whose text the same command computes (a decode, joined pieces, a decoder command) may write the review store under a path no word spells, so it stays refused. Each was allowed after 669fb046 (rc 0).
+    (
+        "control: an unreadable program the command decodes from base64",
+        _TSX_MEASURED
+        + f"; python3 -c \"import base64; print(base64.b64decode('{_B64}').decode())\" > {_TSX}/p.py; python3 {_TSX}/p.py",
+        True,
+    ),
+    (
+        "control: an unreadable program the command joins from pieces",
+        _TSX_MEASURED
+        + f"; python3 -c \"print('open(' + chr(39) + 'agent/rev' + 'iews/x/y.md' + chr(39) + ', chr(119))')\" > {_TSX}/p.py; python3 {_TSX}/p.py",
+        True,
+    ),
+    (
+        "control: an unreadable program the command joins from adjacent literals",
+        _TSX_MEASURED
+        + f'; python3 -c \'print("open(\\"agent/rev" "iews/x/y.md\\", \\"w\\")")\' > {_TSX}/p.py; python3 {_TSX}/p.py',
+        True,
+    ),
+    (
+        "control: an unreadable program a decoder command writes",
+        _TSX_MEASURED + f"; echo {_HEX} | xxd -r -p > {_TSX}/p.py; python3 {_TSX}/p.py",
+        True,
+    ),
 ]
 
 MUTANTS = [
@@ -1209,6 +1236,18 @@ MUTANTS = [
             "if _unjudgeable_names_store(cmd, cwd, base):",
             "if False:",
         ),
+    ),
+    (
+        "a path joined from adjacent literals names nothing (669fb046.1)",
+        ('"reviews" in JOINED_LITERALS.sub("", cmd)', "False"),
+    ),
+    (
+        "a decode in the command names nothing (669fb046.1)",
+        ("or COMPUTED_TEXT.search(cmd)", "or False"),
+    ),
+    (
+        "a decoder run names nothing (669fb046.1)",
+        ("in DECODERS for r in runs", "in () for r in runs"),
     ),
     (
         "a stdin device read as a named file (b3ef7ca3.1)",

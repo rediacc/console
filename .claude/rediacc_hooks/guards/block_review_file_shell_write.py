@@ -734,13 +734,61 @@ def _unjudgeable_names_store(cmd, cwd, base):
 
     A READABLE PROGRAM THAT ONLY MENTIONS THE DIRECTORY NAMES NOTHING (#49595e90). The pre-filter sends a command to this check when a program it runs by path has `reviews` in its text, and `scripts/ci-runner/run.ts` holds `agent/reviews/x.md` as selftest data, so `cp run.ts /tmp/m/ok.ts; python3 - <<EOF (edits run.ts) ...; npx tsx run.ts --selftest; cp /tmp/m/ok.ts run.ts; npx tsx run.ts --selftest` was refused as a review-record write (rc 2, 2026-12-08): the run after the restoring copy is unjudgeable, and nothing in the command, the program's sources or its directory names the store.
     """
+    runs = list(shellscan.every_run(cmd))
     return bool(
         "reviews" in cmd
+        or _computes_text(cmd, runs)
         or _lands_in_reviews(".", base)
         or _globs_reviews(cmd, cwd)
         or _feeds_listing(cmd)
         or _reaches_reviews(cmd, cwd)
-        or _sources_write_review(list(shellscan.every_run(cmd)), cwd)
+        or _sources_write_review(runs, cwd)
+    )
+
+
+# A PATH THE COMMAND COMPUTES NAMES THE STORE WITHOUT THE WORD (review 669fb046.1). After #49595e90 an unreadable program ran unrefused when no word of the command spelled `reviews`, so `npx tsx run.ts --selftest; python3 -c "import base64; print(base64.b64decode('<open agent/reviews/... encoded>').decode())" > p.py; python3 p.py` wrote a review record (rc 0), and so did the same program joined from pieces (`'agent/rev' + 'iews/...'`, `"agent/rev" "iews/..."`) or written by `xxd -r -p`. So the command is read as naming the store, and the unreadable program is refused, when its text spells `reviews` once the quotes, `+` and `.` joining adjacent literals are gone, when it holds a decode, a character code or an evaluation (COMPUTED_TEXT), or when a run is a decoder (DECODERS), whose output no word of the line holds.
+# OUT OF REACH, stated so a green is not read as more: a carried program that builds the path with plain string methods (`replace`, slicing, case changes), which the measured #49595e90 edit itself uses, and a program a script on disk prints (`python3 gen.py > p.py`), whose source `_sources_write_review` reads for writes only.
+JOINED_LITERALS = re.compile(r"\\?['\"`]\s*[+.]?\s*\\?['\"`]")
+COMPUTED_TEXT = re.compile(
+    r"(?i)base(?:64|32|85)|b(?:64|32|16|85)decode|a85decode|\batob\b|fromCharCode|fromCodePoint"
+    r"|fromhex|unhexlify|\bcodecs\b|rot.?13|\bchr\s*\(|\bzlib\b|\bgzip\b|\bbz2\b|\blzma\b"
+    r"|\bmarshal\b|\bpickle\b|\beval\s*\(|\bexec\s*\(|__import__|importlib|decodeURI|\bunescape\s*\("
+    r"|\\x[0-9a-f]{2}|\\u[0-9a-f{]|\\[0-7]{3}"
+)
+DECODERS = frozenset(
+    (
+        "base64",
+        "base32",
+        "basenc",
+        "xxd",
+        "openssl",
+        "uudecode",
+        "gzip",
+        "gunzip",
+        "zcat",
+        "bzip2",
+        "bunzip2",
+        "bzcat",
+        "xz",
+        "unxz",
+        "xzcat",
+        "zstd",
+        "unzstd",
+        "zstdcat",
+        "lz4",
+        "tr",
+        "rev",
+        "iconv",
+    )
+)
+
+
+def _computes_text(cmd, runs):
+    """Does the command compute text a word of it does not spell: `reviews` across joined literals, a decode or character-code call (COMPUTED_TEXT), or a decoder run (DECODERS)? An unreadable program it runs may then be made from that text."""
+    return bool(
+        "reviews" in JOINED_LITERALS.sub("", cmd)
+        or COMPUTED_TEXT.search(cmd)
+        or any(r.name.rsplit("/", 1)[-1] in DECODERS for r in runs)
     )
 
 
