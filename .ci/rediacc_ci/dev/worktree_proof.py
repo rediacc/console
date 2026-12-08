@@ -639,9 +639,9 @@ def run_gc(root, *, write=False, procs=None, now=None, path=None):
 
 
 def cmd_gc(args):
-    """`worktree gc`: the lease sweep, then the proof tree's row on a sweep that names no `--id`."""
+    """`worktree gc`: the lease sweep, then the proof tree's row on a sweep that names no `--id` and is no `--slim` (a slim never removes a tree)."""
     code = lease.cmd_gc(args)
-    if "--id" in args:
+    if "--id" in args or "--slim" in args:
         return code
     try:
         proof_code, lines = run_gc(paths.repo_root(), write="--write" in args, procs=live_processes)

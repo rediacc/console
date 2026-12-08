@@ -1,7 +1,9 @@
 /**
  * The seed of one lease tree (agent/plans/PLAN-worktree-lease.md Design 2 step 5), called by `.ci/rediacc_ci/dev/worktree_lease.py`:
  *
- *   tsx scripts/ci-runner/lease-seed.ts <lease> <live> <commit>
+ *   tsx scripts/ci-runner/lease-seed.ts [--deps] <lease> <live> <commit>
+ *
+ * `--deps` re-seeds only the dependencies and the seeded build output, for a lease `worktree gc --slim` emptied (`seedDependencies`).
  *
  * Dependencies and builds go through quick-clone's own `syncDependencies` and `syncBuilds`, so a lease and the kept clone judge a live install by one rule. Their state files sit beside the tree, and a lease is seeded once, so they go when the seed ends. Exit 1 names the reason; the caller removes the tree.
  */
@@ -247,15 +249,35 @@ export function seedLease(lease: string, live: string, commit: string): string[]
   }
 }
 
+/**
+ * The re-seed of a lease that `worktree gc --slim` emptied: only the directories the slim deletes (every `node_modules` and the seeded build output), so a second run never nests a `dist/dist` or rewrites the receipt, the credentials or the typecheck cache a writer may have moved on from. The state files go when it ends, as in `seedLease`.
+ */
+export function seedDependencies(lease: string, live: string, commit: string): string[] {
+  try {
+    const notes = syncDependencies(lease, live, commit);
+    syncBuilds(lease, live);
+    assertNoSelfLoop(live);
+    assertNoSelfLoop(lease);
+    return notes;
+  } finally {
+    for (const suffix of ['.deps.json', '.builds.json']) {
+      // tree-write: safe quick-clone's state file beside the lease tree, under the ignored holder
+      fs.rmSync(`${lease}${suffix}`, { force: true });
+    }
+  }
+}
+
 if (isEntryPoint(import.meta.filename)) {
-  const [lease, live, commit, ...rest] = process.argv.slice(2);
+  const argv = process.argv.slice(2);
+  const depsOnly = argv[0] === '--deps';
+  const [lease, live, commit, ...rest] = depsOnly ? argv.slice(1) : argv;
   if (lease === undefined || live === undefined || commit === undefined || rest.length > 0) {
-    process.stderr.write('Usage: lease-seed.ts <lease> <live> <commit>\n');
+    process.stderr.write('Usage: lease-seed.ts [--deps] <lease> <live> <commit>\n');
     process.exit(2);
   }
   try {
-    for (const note of seedLease(lease, live, commit))
-      process.stderr.write(`lease-seed: ${note}\n`);
+    const seed = depsOnly ? seedDependencies : seedLease;
+    for (const note of seed(lease, live, commit)) process.stderr.write(`lease-seed: ${note}\n`);
   } catch (err) {
     process.stderr.write(`lease-seed: ${(err as Error).message}\n`);
     process.exit(1);

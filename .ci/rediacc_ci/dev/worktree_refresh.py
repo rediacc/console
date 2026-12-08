@@ -16,7 +16,7 @@ import sys
 import time
 
 from rediacc_ci import log, paths
-from rediacc_ci.dev import git_bounded, land_phase, land_preflight, lease_dirty
+from rediacc_ci.dev import git_bounded, land_phase, land_preflight, lease_dirty, lease_slim
 from rediacc_ci.dev import worktree_land_run as land_run
 from rediacc_ci.dev import worktree_lease as lease
 from rediacc_ci.dev import worktree_spike as spike
@@ -57,6 +57,8 @@ LAND_WAIT_ENV = "REDIACC_LAND_LOCK_WAIT"
 LAND_WAIT_DEFAULT = 900.0
 LAND_POLL = 0.5
 SLEEP = time.sleep
+# The re-seed a refresh runs for a slimmed lease; None is the real `lease-seed.ts --deps`, and a test sets a stand-in.
+RESEED = None
 
 
 class RefreshStoppedError(lease.LeaseRefusedError):
@@ -632,7 +634,20 @@ def refresh(root, lease_id, mode=""):
     record["refreshed_from"] = {key: old for key, _t, _s, old, _n in targets}
     record["base"] = {key: new for key, _t, _s, _o, new in targets}
     lease._write_record(root, record)
-    return ["refreshed %s onto %s (%d tree(s))" % (lease_id, new_tip, len(targets))]
+    done = ["refreshed %s onto %s (%d tree(s))" % (lease_id, new_tip, len(targets))]
+    # A slimmed lease (`gc --slim`) gets its dependencies back here: a refresh is how a lease is readied for more work.
+    try:
+        return done + lease_slim.ensure_seeded(root, lease_id, seed=RESEED)
+    except (lease.LeaseRefusedError, RuntimeError, OSError) as exc:
+        message = (
+            "%s, but its dependencies were not seeded again (%s); `./run.sh worktree lease --reseed %s` retries"
+            % (
+                done[0],
+                exc,
+                lease_id,
+            )
+        )
+        raise lease.LeaseRefusedError(message) from exc
 
 
 def cmd_refresh(args):

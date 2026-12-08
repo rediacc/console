@@ -30,7 +30,14 @@ from typing import NamedTuple
 
 from rediacc_ci import log, paths
 from rediacc_ci.core import host_slots
-from rediacc_ci.dev import git_bounded, land_queue, lease_dirty, lease_gitlinks, worktree_land_run
+from rediacc_ci.dev import (
+    git_bounded,
+    land_queue,
+    lease_dirty,
+    lease_gitlinks,
+    lease_slim,
+    worktree_land_run,
+)
 from rediacc_ci.dev import worktree_spike as spike
 from rediacc_ci.release import release_notes
 
@@ -67,6 +74,7 @@ TREES = (TREE_DEVELOPMENT, TREE_LANDING)
 LEASE_HELP = """\
 Usage: ./run.sh worktree lease [--name <slug>] [--owner <id8>] [--tree development|landing]
                                   [--at-committed-gitlinks] [--box <PLAN-file>.md#<sig8>]...
+       ./run.sh worktree lease --reseed <id>
 
 Make one detached tree under .claude/worktrees at the live branch's tip, with
 each submodule at its gitlink and dependencies seeded. Uncommitted work in the
@@ -90,6 +98,10 @@ Options:
                   made, for a box that is no open box. Each lease commit's
                   `Plan-Box:` trailers join the same list as `trailer` rows when
                   the post-commit hook moves the pin.
+  --reseed <id>   Re-run the dependency seed of lease <id> (every node_modules
+                  and the seeded build output, `lease-seed.ts --deps`) and drop
+                  the `slimmed` mark `gc --slim --write` left in its record. Run
+                  it before a writer goes back into a slimmed lease.
 """
 BIND_HELP = """\
 Usage: ./run.sh worktree bind <id> --box <PLAN-file>.md#<sig8> [--box ...]
@@ -357,7 +369,8 @@ def _seed_process(argv, code, env):
     )
 
 
-def _run_seed(path, root, tip):
+def _run_seed(path, root, tip, *, deps_only=False):
+    """Seed the tree at `path` from the live checkout `root` at commit `tip`. `deps_only` re-seeds only the dependencies and seeded build output a `gc --slim` deleted (`lease-seed.ts --deps`)."""
     code = paths.CI_DIR.parent
     tsx, entry = code / TSX, code / SEED_ENTRY
     for needed in (tsx, entry):
@@ -365,8 +378,8 @@ def _run_seed(path, root, tip):
             message = "the seed needs %s" % needed
             raise LeaseRefusedError(message)
     env = {k: v for k, v in os.environ.items() if k not in spike.SCRUBBED_ENV}
-    argv = [str(tsx), str(entry), str(path), str(root), tip]
-    label = "lease seed %s" % pathlib.Path(path).name
+    argv = [str(tsx), str(entry), *(["--deps"] if deps_only else []), str(path), str(root), tip]
+    label = "lease %s %s" % ("re-seed" if deps_only else "seed", pathlib.Path(path).name)
     with contextlib.ExitStack() as stack:
         try:
             cores = stack.enter_context(
@@ -762,7 +775,24 @@ def _parse(args):
     return values
 
 
+def _cmd_reseed(args):
+    """`lease --reseed <id>`: bring back the dependencies `gc --slim` deleted, for a writer sent back into the lease."""
+    if len(args) != 2 or not ID_RE.match(args[1]):
+        log.error("Usage: ./run.sh worktree lease --reseed <id>")
+        return 1
+    try:
+        lines = lease_slim.ensure_seeded(paths.repo_root(), args[1], force=True)
+    except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as exc:
+        log.error("refused: %s" % exc)
+        return 1
+    sys.stdout.write("".join(line + "\n" for line in lines))
+    sys.stdout.flush()
+    return 0
+
+
 def cmd_lease(args):
+    if args[:1] == ["--reseed"]:
+        return _cmd_reseed(args)
     values = _parse(args)
     if values is None:
         return 1
@@ -1987,6 +2017,7 @@ commits per repo and the plan boxes its record names (`declared` by
 """
 GC_HELP = """\
 Usage: ./run.sh worktree gc [--write] [--id <id>]
+       ./run.sh worktree gc --slim [--write] [--id <id>]
 
 List every lease tree and pin as DELETE or KEEP with the rule that keeps it.
 Nothing changes without --write, which deletes what passes every rule:
@@ -2028,6 +2059,13 @@ commits are landed. `--write --id <id>` exits 1 when that lease was kept.
      twin exists. Repeatable, mixable with --superseded-by (every unlanded commit
      must be named by one of the two), and the reason needs at least 20 characters.
      The drop (sha, subject, reason, UTC time) is recorded in the same ledger.
+  --slim  delete only the seeded dependencies (every node_modules and the seeded
+     build output) of each lease nothing works in: no process inside it, no live
+     writer, not fresh, no land or refresh on it, no uncommitted path. Unlanded
+     commits and live worklist items do not keep it; commits, git trees and
+     tracked files stay. Prints the bytes held and freed per lease and in total
+     (each inode once). --write deletes and marks the record `slimmed`;
+     `worktree refresh` and `worktree lease --reseed <id>` seed it again.
 """
 RULE_PLACE = "rule 1"
 RULE_LIVE = "rule 2"
@@ -3252,7 +3290,29 @@ def cmd_gc_hook(args):
     return code
 
 
+def _cmd_slim(args):
+    """`gc --slim [--write] [--id <id>]` (`lease_slim.run_slim`)."""
+    rest = [a for a in args if a != "--slim"]
+    write, only = "--write" in rest, ""
+    rest = [a for a in rest if a != "--write"]
+    if rest[:1] == ["--id"] and len(rest) >= 2 and ID_RE.match(rest[1]):
+        only, rest = rest[1], rest[2:]
+    if rest:
+        log.error("--slim takes only --write and --id <id>: %s" % " ".join(rest))
+        return 1
+    try:
+        code, lines = lease_slim.run_slim(paths.repo_root(), write=write, only=only)
+    except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as exc:
+        log.error("refused: %s" % exc)
+        return 1
+    sys.stdout.write("".join(line + "\n" for line in lines))
+    sys.stdout.flush()
+    return code
+
+
 def cmd_gc(args):
+    if "--slim" in args:
+        return _cmd_slim(args)
     parsed = _parse_gc(args)
     if parsed is None:
         return 1
