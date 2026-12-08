@@ -7288,3 +7288,131 @@ def test_a1_joins_at_the_end_of_the_battery_so_the_suites_overlap_the_renet_phas
     assert max(i for i, s in enumerate(ids) if s == "U1") < min(
         i for i, s in enumerate(ids) if s.startswith("A1.")
     ), ids
+
+
+# --------------------------------------------------------------------------- --sides: narrow the required phases
+
+
+def test_sides_parses_and_refuses_what_it_cannot_narrow() -> None:
+    assert vm_check.parse_args(["--sides", "account"], {}).sides == {"account"}
+    assert vm_check.parse_args(["--sides", "renet, account"], {}).sides == {"account", "renet"}
+    assert vm_check.parse_args([], {}).sides == frozenset()
+    for argv in (
+        ["--sides", "moon"],
+        ["--sides", ","],
+        ["--sides", "account", "--only", "V1.2"],
+        ["--sides", "account", "--failed"],
+        ["--sides", "account", "--dry-run"],
+        ["--sides", "account", "--windows-client", "192.168.111.50"],
+    ):
+        with pytest.raises(SystemExit):
+            vm_check.parse_args(argv, {})
+
+
+def run_sides(
+    tmp_path: pathlib.Path,
+    monkeypatch: pytest.MonkeyPatch,
+    world: World,
+    areas: set[str],
+    *argv: str,
+) -> tuple[int, str, dict[str, Any]]:
+    """A `--changed` run on `world` whose trigger is set by hand: both sides required and `areas` touched."""
+
+    def trigger(self: vm_check.VmCheck) -> bool:
+        self.areas = frozenset(areas)
+        self.trigger_info = {
+            "base": "origin/main",
+            "via": "test",
+            "hits": ["private/renet/x.go", "private/account/x.ts"],
+            "sides": ["account", "renet"],
+            "areas": [a for a in vm_check.trigger.AREAS if a in areas],
+        }
+        return True
+
+    monkeypatch.setattr(vm_check.VmCheck, "_evaluate_trigger", trigger)
+    return run_check(tmp_path, world, "--changed", *argv)
+
+
+def test_sides_account_runs_no_renet_phase_no_area_leg_and_records_the_narrowing(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Rank 1 of the 2026-12-08 proof-cycle consultation, the vm:check half: `--sides account` on a change that touched both sides and the ceph and backup areas runs the account phase alone: no renet step, no external leg, no disk preflight, no backup receipt leg, and the receipt records what it dropped. The receipt admits an account push and is phase-missing for a renet one. CONTROL: the same run without `--sides` refuses the full disk before any phase."""
+    gib = vm_check.GIB
+    tight = (int(45.9 * gib), int(24.4 * gib))
+    world = make_world(tmp_path, disk=tight)
+    rc, out, receipt = run_sides(tmp_path, monkeypatch, world, {"ceph", "backup"})
+    assert rc == vm_check.EXIT_NOT_VERIFIED, out
+    assert "Refusing to start: VM disk directory" in out, out
+    world = make_world(tmp_path, disk=tight)
+    rc, out, receipt = run_sides(
+        tmp_path, monkeypatch, world, {"ceph", "backup"}, "--sides", "account"
+    )
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert "narrowed to account" in out, out
+    ids = _ids(receipt)
+    assert {"A1.1", "A1.4", "A2.1"} <= set(ids), ids
+    assert not set(V_STEPS) & set(ids), ids
+    assert not [s for s in ids if s.startswith("X.")], ids
+    assert receipt["phases"] == {
+        "account": {"required": True, "ran": True},
+        "renet": {"required": False, "ran": False},
+    }
+    assert receipt["trigger"]["sides"] == ["account", "renet"]
+    assert receipt["trigger"]["areas"] == []
+    assert receipt["trigger"]["narrowed"] == {
+        "sides": ["account"],
+        "dropped": ["renet"],
+        "areas": ["ceph", "backup"],
+    }
+    assert receipt.get("areas", {}) == {}
+    assert receipt_mod.admit(world.root, TREE, DIGEST, {"account"}).ok
+    assert receipt_mod.admit(world.root, TREE, DIGEST, {"renet"}).code == "phase-missing"
+
+
+def test_sides_renet_keeps_the_areas_and_drops_the_account_phase(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    world = make_world(tmp_path)
+    rc, out, receipt = run_sides(tmp_path, monkeypatch, world, set(), "--sides", "renet")
+    assert rc == vm_check.EXIT_VERIFIED, out
+    ids = _ids(receipt)
+    assert "V1.1" in ids
+    assert not [s for s in ids if s.startswith("A1.")], ids
+    assert receipt["trigger"]["narrowed"] == {
+        "sides": ["renet"],
+        "dropped": ["account"],
+        "areas": [],
+    }
+    assert receipt["phases"]["account"] == {"required": False, "ran": False}
+
+
+def test_sides_naming_no_required_side_verifies_nothing_and_touches_no_fleet(
+    tmp_path: pathlib.Path,
+) -> None:
+    world = account_only_world(tmp_path)
+    rc, out, receipt = run_check(tmp_path, world, "--changed", "--sides", "renet")
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert "names no side this change requires" in out, out
+    assert receipt == {}
+    assert world.rdc_calls() == []
+
+
+def test_a_sides_run_never_replaces_a_same_tree_verified_archive_that_ran_more_sides(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A full VERIFIED run archives TREE with both phases; a later `--sides account` run of the same tree keeps its record under runs/ and leaves receipt.json and the archive byte-identical. CONTROL: with no archive the narrowed run writes both (test_sides_account_runs_no_renet_phase_no_area_leg_and_records_the_narrowing)."""
+    world = make_world(tmp_path)
+    rc, out, full = run_check(tmp_path, world)
+    assert rc == vm_check.EXIT_VERIFIED, out
+    folder = world.root / receipt_mod.CACHE_DIR
+    archive = folder / ("%s.json" % TREE)
+    before = (archive.read_bytes(), (folder / receipt_mod.LATEST).read_bytes())
+    world = make_world(tmp_path)
+    rc, out, latest = run_sides(tmp_path, monkeypatch, world, set(), "--sides", "account")
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert "ran the renet phase this narrowed run did not, so it stays" in out, out
+    assert (archive.read_bytes(), (folder / receipt_mod.LATEST).read_bytes()) == before
+    assert latest["runId"] == full["runId"]
+    records = list((folder / receipt_mod.RUNS_DIR).glob("*/receipt.json"))
+    narrowed = [json.loads(p.read_text()) for p in records]
+    assert [r["trigger"].get("narrowed", {}).get("sides") for r in narrowed] == [["account"]]

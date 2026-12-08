@@ -1634,3 +1634,123 @@ def test_the_leg_key_keeps_through_an_account_only_commit_and_moves_with_the_cli
     assert rc.renet_leg_key(repo.root, OTHER_RENET_SHA) is not None
     assert rc.renet_leg_key(repo.root, "") is None
     assert rc.renet_leg_key(repo.root, "not-a-digest") is None
+
+
+# --------------------------------------------------------------------------- `vm:check --sides`: a narrowed receipt
+
+
+def narrowed_tip(**over: object) -> dict[str, Any]:
+    """An account-only VERIFIED receipt for TREE from a `--changed --sides account` run: the change touched both sides since BASE_HEAD, and the narrowing dropped renet."""
+    trigger = {
+        "base": BASE_HEAD,
+        "via": "verified",
+        "hits": ["x"],
+        "sides": ["account", "renet"],
+        "verifiedBase": {"head": BASE_HEAD, "tree": BASE_TREE},
+        "narrowed": {"sides": ["account"], "dropped": ["renet"], "areas": []},
+    }
+    fields: dict[str, Any] = {
+        "runId": "run-narrowed",
+        "trigger": trigger,
+        "phases": {
+            "renet": {"required": False, "ran": False},
+            "account": {"required": True, "ran": True},
+        },
+    }
+    fields.update(over)
+    return make(**fields)
+
+
+def test_a_narrowed_receipt_is_phase_missing_for_the_side_it_dropped(
+    tmp_path: pathlib.Path,
+) -> None:
+    rc.write(tmp_path, narrowed_tip())
+    assert rc.validate(narrowed_tip()) == []
+    assert rc.admit(tmp_path, TREE, DIGEST, RENET).code == "phase-missing"
+    assert rc.admit(tmp_path, TREE, DIGEST, ACCOUNT).ok
+
+
+def test_the_chain_refuses_a_narrowed_receipt_for_the_side_it_dropped(
+    tmp_path: pathlib.Path,
+) -> None:
+    """The base covers renet, but renet changed since it and the narrowed run dropped it: chain-touched. With the touched sides read as empty (a dirty worktree diff the push range does not see), the dropped side is still never left to the base: chain-narrowed. CONTROL: the same receipt without the narrowing rides its base when renet is untouched."""
+    rc.write(tmp_path, both_ran())
+    rc.write(tmp_path, narrowed_tip())
+    got = rc.admit(tmp_path, TREE, DIGEST, BOTH, chain(frozenset({"renet", "account"})))
+    assert got.code == "chain-touched", got
+    assert "renet side changed" in got.message
+    got = rc.admit(tmp_path, TREE, DIGEST, BOTH, chain(frozenset()))
+    assert got.code == "chain-narrowed", got
+    assert "--sides" in got.message
+    plain = narrowed_tip()
+    del plain["trigger"]["narrowed"]
+    rc.write(tmp_path, plain)
+    assert rc.admit(tmp_path, TREE, DIGEST, BOTH, chain(frozenset())).ok
+
+
+def test_verified_base_admits_refuses_a_narrowed_receipt_as_a_diff_base(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A later `--changed` run must not diff against a commit whose receipt dropped a side changed since the merge base. CONTROL: the same commit with a receipt that ran both sides is a base."""
+
+    class Changed:
+        sides = frozenset({"account", "renet"})
+
+    monkeypatch.setattr(rc.S, "changed_paths", lambda *_a, **_k: Changed())
+    monkeypatch.setattr(rc.S, "inputs", lambda _root, _tree: DIGEST)
+    monkeypatch.setattr(rc.S, "inputs_by", lambda _root, _tree: None)
+    monkeypatch.setattr(rc, "chain_for", lambda _root, _tip: chain(frozenset({"renet"})))
+    rc.write(tmp_path, both_ran())
+    rc.write(tmp_path, narrowed_tip())
+    assert rc.verified_base_admits(tmp_path, "m" * 40)(TIP, TREE) is False
+    full = narrowed_tip(
+        phases={
+            "renet": {"required": True, "ran": True},
+            "account": {"required": True, "ran": True},
+        }
+    )
+    del full["trigger"]["narrowed"]
+    rc.write(tmp_path, full)
+    assert rc.verified_base_admits(tmp_path, "m" * 40)(TIP, TREE) is True
+
+
+@pytest.mark.parametrize(
+    ("narrowed", "error"),
+    [
+        ("account", "trigger.narrowed is not an object"),
+        ({"sides": [], "dropped": ["renet"], "areas": []}, "trigger.narrowed.sides"),
+        ({"sides": ["moon"], "dropped": [], "areas": []}, "trigger.narrowed.sides"),
+        ({"sides": ["account"], "dropped": ["account"], "areas": []}, "trigger.narrowed.dropped"),
+        ({"sides": ["account"], "dropped": ["renet"], "areas": "ceph"}, "trigger.narrowed.areas"),
+    ],
+    ids=["not-object", "empty-sides", "unknown-side", "dropped-a-named-side", "areas-not-list"],
+)
+def test_a_malformed_narrowing_is_refused(narrowed: object, error: str) -> None:
+    receipt = narrowed_tip()
+    receipt["trigger"]["narrowed"] = narrowed
+    errors = rc.validate(receipt)
+    assert any(error in e for e in errors), errors
+
+
+def test_a_narrowed_run_never_replaces_a_same_tree_verified_archive_that_ran_more_sides() -> None:
+    full = both_ran(tree=TREE, inputs=DIGEST, head="e" * 40)
+    narrowed = narrowed_tip()
+    why = rc.narrowed_replace_refusal(full, narrowed)
+    assert why is not None
+    assert "renet" in why
+    # A narrowed FAILED run is held to the same rule.
+    failed = narrowed_tip(status=rc.FAILED, reason={"class": "step-failed", "detail": "A1.1"})
+    assert rc.narrowed_replace_refusal(full, failed) is not None
+    # CONTROLS: no archive, another tree, an archive that is not VERIFIED, one that ran no more sides, or a run that is not narrowed.
+    assert rc.narrowed_replace_refusal(None, narrowed) is None
+    assert rc.narrowed_replace_refusal(both_ran(), narrowed) is None
+    assert (
+        rc.narrowed_replace_refusal(
+            {**full, "status": rc.FAILED, "reason": {"class": "x", "detail": "y"}}, narrowed
+        )
+        is None
+    )
+    assert rc.narrowed_replace_refusal(narrowed_tip(runId="run-older"), narrowed) is None
+    plain = copy.deepcopy(narrowed)
+    del plain["trigger"]["narrowed"]
+    assert rc.narrowed_replace_refusal(full, plain) is None

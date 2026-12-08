@@ -3,6 +3,7 @@
     npm run vm:check [-- --changed] [--os <image>] [--parent <grand>] [--machine <name>] [--wait <s>] [--selftest] [--keep-work]
     npm run vm:check -- --windows-client <ip> [--rdc-exe <path>]
     npm run vm:check -- [--changed] --dry-run [--paths <path>[,...]]
+    npm run vm:check -- [--changed] --sides <side>[,<side>]
     ./run.sh drill vmcheck [same flags]
 
 AREAS. `.ci/config/proof-tiers.json` `tiers.vm.areas` (agent/plans/PLAN-renet-change-test-triggers.md Design item 3) splits the renet surface into license, functions, migrate, multi-vm, ceph, kube and backup. The areas a change touches are read from the same diff as the sides, with or without `--changed` (a full run cannot be the way past an area); an unresolved push base selects every area. A `vmcheck` leg names steps of this battery and runs on its worker fleet (the license area's A0 and A2.3 run even when the account side is not required). A `receipt` leg is judged by that receipt (the backup area by the backup-check receipt). An `external` leg (an e2e suite on a fleet of its own) runs after the base battery, under the same fleet lock, and only when the battery has no finding (`_external_legs`): this run's forks are torn down first, because an e2e global setup can recreate the VMs; the leg's fleet is reused when every ip runs, else brought up with its `up` recipe (`fleet_up_plan` admits only `[VAR=value ...] ./rdc.sh [--config <name>] ops up [flags]`, and every mapped recipe names the dev config (`rediacc_ci.core.ops_fleet`), so a prose recipe is NOT_VERIFIED, never skipped); a running worker whose recipe sets VM_DSK=<N> must have a root disk of N GiB or more (`_probe_disks`, one ssh per VM), else the fleet is recreated once (`_recreate`: `ops down` of the short recipe group, then its `ops up`, since `ops up` alone leaves a running VM alone and the ops VMs are development-only) and measured again, and only a disk still short is NOT_VERIFIED `fleet-disk-too-small`, naming every probed worker's measured size or `unmeasured: <why>` (a recipe that is not machine-runnable cannot be recreated and is refused with the commands); A0 has already made sure the dev gateway answers, which the e2e setup licenses against through .account-state; the leg's commands run from the console root under the suites' scrubbed environment, the last judged by `classify_e2e` from its exit code and TextFileReporter's per-test lines, and the outcome is one `X.<leg id>` row (a failed test is a failed assertion, a fleet, setup or empty run is NOT_VERIFIED). Then XR proves the parent grand is still on the worker and recreates it when the e2e setup removed it. After the run each leg is judged (`judge_areas`, recorded as the receipt's `areas`), and any leg not proven turns a VERIFIED run into NOT_VERIFIED `area-not-verified`, naming the leg, its fleet and the exact commands. A renet path in no area gets the base battery alone.
@@ -39,6 +40,8 @@ VERDICTS. VERIFIED exit 0 (assertions ran, none failed, every required phase ran
 EVIDENCE. Each A1 suite's and A2 drill's full stdout and stderr is kept in `.ci/cache/vm-check/runs/<run id>/<step>-<name>.log` (the newest RUNS_KEEP run directories are kept), its row carries that path as `log`, and the receipt carries the directory as `runDir`. A row's `evidence` stays clipped to 200 bytes, so the log is where a failure is read in full.
 
 `--changed` evaluates `rediacc_ci.proof.surfaces` in worktree mode against the newest commit on the branch whose own receipt the push guard admits, recorded as `trigger.verifiedBase`, or against the push base when there is none (`with_verified_base`, agent/plans/PLAN-vmcheck-incremental.md V2); `--base <ref>` replaces that base with the named ref (recorded as `trigger.base`, `via` `--base`; an unknown ref exits with a message and runs nothing), which is how a run on `main` diffs against a tag; with no hit it prints the no-op line, writes no receipt and exits 0. The receipt is schema 3 (`rediacc_ci.proof.vm_tier`): the shared envelope (`tier`, `tree`, `head`, `dirty`, `inputs`, `surfaces`, `submodules`, `renet`) plus `phases`, `gateway` and `trigger.sides`. Receipts of an earlier schema no longer count, and a run that finds some says so once.
+
+`--sides <side>[,<side>]` (`renet`, `account`) narrows the required phases to the named sides after the trigger has chosen them (`_narrow_sides`): a side the change requires and `--sides` does not name is dropped, and when renet is not named the touched areas are dropped too, so no external leg, disk preflight, receipt leg (the backup check) or area step runs. The receipt records `trigger.narrowed` (`sides`, `dropped`, `areas`) while `trigger.sides` keeps every side the change touched; the push guard reads such a receipt as `phase-missing` for a dropped side and never leaves that side to its VERIFIED base (`vm_tier`, A NARROWED RECEIPT). A narrowed run never replaces a same-tree VERIFIED archive that ran a side it did not: its record goes to `runs/<run id>/receipt.json` (`vm_tier.narrowed_replace_refusal`). Naming no side the change requires verifies nothing, writes no receipt and exits 0, as the no-op line does. It does not combine with `--only`, `--failed` or `--dry-run`, and `--windows-client` needs renet named.
 
 The whole flow runs through `Host` and `Account`, so the tests drive it with a fake host and a fake account and never reach a VM, a gateway or a suite.
 """
@@ -1772,6 +1775,8 @@ class Options:
     rdc_exe: str = ""
     # `--failed` reads the current receipt (`receipt.json`) and, when it is the FAILED receipt of this very tree, reruns exactly its failed and skipped steps and its failed and skipped external legs through the `--only` path (`failed_rerun_ids`), so the merge can repair the receipt; any other receipt is refused by name before any fleet work.
     failed: bool = False
+    # `--sides <side>[,...]` narrows the required phases to the named sides (`_narrow_sides`); empty is no narrowing.
+    sides: frozenset[str] = frozenset()
 
 
 def only_step_ids() -> frozenset[str]:
@@ -1803,6 +1808,7 @@ def parse_args(argv: Sequence[str], environ: Mapping[str, str] | None = None) ->
     parser.add_argument("--commit", default="")
     parser.add_argument("--windows-client", dest="windows_client", default="")
     parser.add_argument("--rdc-exe", dest="rdc_exe", default="")
+    parser.add_argument("--sides", default=None)
     ns = parser.parse_args(rest)
     if ns.windows_client:
         try:
@@ -1861,6 +1867,27 @@ def parse_args(argv: Sequence[str], environ: Mapping[str, str] | None = None) ->
         parser.error(
             "--only names no step: %s (known: %s)" % (", ".join(unknown), ", ".join(sorted(known)))
         )
+    sides = frozenset()
+    if ns.sides is not None:
+        sides = frozenset(s.strip() for s in ns.sides.split(",") if s.strip())
+        if not sides:
+            parser.error("--sides needs at least one side (%s)" % ", ".join(trigger.SIDES))
+        unknown_sides = sorted(sides - set(trigger.SIDES))
+        if unknown_sides:
+            parser.error(
+                "--sides names no side: %s (known: %s)"
+                % (", ".join(unknown_sides), ", ".join(trigger.SIDES))
+            )
+        if only:
+            parser.error("--sides narrows a whole run; --only already names its steps")
+        if ns.failed:
+            parser.error(
+                "--failed reads its steps from the current receipt, so it does not combine with --sides"
+            )
+        if ns.dry_run:
+            parser.error("--sides narrows a run; --dry-run judges nothing")
+        if ns.windows_client and SIDE_RENET not in sides:
+            parser.error("--windows-client rides the renet battery, so --sides must name renet")
     return Options(
         changed=ns.changed,
         base=ns.base or "",
@@ -1878,6 +1905,7 @@ def parse_args(argv: Sequence[str], environ: Mapping[str, str] | None = None) ->
         windows_client=ns.windows_client,
         rdc_exe=ns.rdc_exe,
         failed=ns.failed,
+        sides=sides,
     )
 
 
@@ -2332,6 +2360,8 @@ class VmCheck:
             return EXIT_VERIFIED
         if not self.opts.changed and not self.opts.only:
             self._evaluate_areas()
+        if self.opts.sides and not self._narrow_sides():
+            return EXIT_VERIFIED
         if self.opts.only:
             reason = self._only_refusal()
             if reason:
@@ -2512,6 +2542,39 @@ class VmCheck:
         for hit in self.trigger_info["hits"][:10]:
             self.say("  %s" % hit)
         self._say_areas(changed.unmapped)
+        return True
+
+    def _narrow_sides(self) -> bool:
+        """`--sides`: keep required only the sides the trigger chose AND `--sides` names, and when renet is not named drop the touched areas, so no external leg, disk preflight, receipt leg or area step runs. Records `trigger.narrowed` (`vm_tier`, A NARROWED RECEIPT). False, after saying so, when no required side is left: the run then verifies nothing, as the no-op line does."""
+        required = [side for side in trigger.SIDES if self.phases[side]["required"]]
+        kept = [side for side in required if side in self.opts.sides]
+        if not kept:
+            self.say(
+                "vm:check: --sides %s names no side this change requires (%s); nothing to verify"
+                % (",".join(sorted(self.opts.sides)), ", ".join(required) or "none")
+            )
+            return False
+        for side in trigger.SIDES:
+            self.phases[side]["required"] = side in kept
+        dropped_areas = (
+            [a for a in trigger.AREAS if a in self.areas] if SIDE_RENET not in kept else []
+        )
+        if dropped_areas:
+            self.areas = frozenset()
+            self.trigger_info["areas"] = []
+        self.trigger_info[receipt_mod.NARROWED] = {
+            "sides": sorted(self.opts.sides),
+            "dropped": [side for side in required if side not in kept],
+            "areas": dropped_areas,
+        }
+        self.say(
+            "vm:check: --sides narrowed to %s; dropped %s%s"
+            % (
+                ", ".join(kept),
+                ", ".join(side for side in required if side not in kept) or "no side",
+                "; areas left unjudged: %s" % ", ".join(dropped_areas) if dropped_areas else "",
+            )
+        )
         return True
 
     def _say_areas(self, unmapped: Sequence[str]) -> None:
@@ -4817,6 +4880,10 @@ class VmCheck:
                 self._prune_runs()
             record = self._receipt(status, reason)
             path = receipt_mod.write_run_record(self.root, record)
+        elif self.tree and self.inputs and (kept := self._narrowed_keeps(status, reason)):
+            # A `--sides` run never replaces a same-tree VERIFIED archive that ran a side it did not: its record goes to runs/ only, and the fuller receipt stays where the guard reads it.
+            record = kept
+            path = receipt_mod.write_run_record(self.root, record)
         elif self.tree and self.inputs:
             written = self._receipt(status, reason)
             path = receipt_mod.write(self.root, written)
@@ -4845,6 +4912,26 @@ class VmCheck:
                 return EXIT_CODES[merged]
         self._summary(status, reason, path)
         return EXIT_CODES[status]
+
+    def _narrowed_keeps(self, status: str, reason: dict[str, str] | None) -> dict[str, Any] | None:
+        """This run's record when it is a `--sides` run whose receipt may not replace the archive of its tree (here, or in the main checkout on a pinned run), after saying why; None otherwise (`vm_tier.narrowed_replace_refusal`)."""
+        if not self.opts.sides:
+            return None
+        record = self._receipt(status, reason)
+        for root in (self.root, self.publish_root):
+            if root is None:
+                continue
+            why = receipt_mod.narrowed_replace_refusal(
+                receipt_mod.read_archive(root, self.tree), record
+            )
+            if why:
+                self.say("vm:check: %s; this run's record goes to runs/ only" % why)
+                fresh = not self.run_dir().is_dir()
+                self.run_dir().mkdir(parents=True, exist_ok=True)
+                if fresh:
+                    self._prune_runs()
+                return record
+        return None
 
     def _merge_into_failed(self, run: dict[str, Any]) -> str | None:
         """V1 of agent/plans/PLAN-vmcheck-incremental.md: merge this `--only` run's record into the FAILED receipt archived for the same tree, then judge the merged ledger with the verdict, phases and area legs a full run uses. Writes the merged receipt and returns its status when it is VERIFIED or still FAILED; returns None, writing nothing, when `vm_tier.merge_refusal` refuses or the merged ledger would be NOT_VERIFIED (a step the FAILED run never reached, an area leg it never ran)."""

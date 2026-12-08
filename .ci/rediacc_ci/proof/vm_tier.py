@@ -28,6 +28,8 @@ A merged receipt records each merge in `merged` (`runId`, `tree`, `inputs`, `ste
 
 THE VERIFIED CHAIN (V2). `vm:check --changed` diffs against the newest commit on the branch whose own receipt the guard admits (`verified_base_admits`), and records it as `trigger.verifiedBase` (`head`, `tree`). Such a receipt ran only the sides changed since that base, so `admit` takes a `Chain` (the pushed commit, a `touched(old, new)` that names the sides changed between two commits, and the digest of a tree): a VERIFIED receipt for the pushed tree that did not run a side the push touches admits only when its `verifiedBase` names a commit since which that side is untouched up to the pushed commit, and `admit` itself admits that base tree for the missing sides, recursively up to `CHAIN_MAX` links. Nothing of the recorded base is believed but its commit: the guard recomputes what changed since it and judges the base receipt afresh.
 
+A NARROWED RECEIPT (`vm:check --sides <side>[,<side>]`). A run may narrow its required phases to the named sides; it records `trigger.narrowed` (`sides` named, `dropped` the required sides it did not run, `areas` the touched areas it left unjudged, all of them when renet is not named), while `trigger.sides` keeps naming every side the change touched. Admission needs no trust in the narrowing: a dropped side did not run, so the receipt is `phase-missing` for it, and THE VERIFIED CHAIN refuses to leave a dropped side to the receipt's base (`chain-touched` when the side changed since that base, `chain-narrowed` otherwise), so `verified_base_admits` never takes such a commit as a diff base for that side either. A narrowed run never replaces a same-tree VERIFIED archive that ran a side it did not (`narrowed_replace_refusal`): vm_check keeps its record at `runs/<runId>/receipt.json` instead.
+
 PER-PHASE ADMISSION (agent/plans/PLAN-proof-tree.md D2). A receipt may record `inputsBy` (`surfaces.inputs_by`: one digest per VM phase over that phase's surfaces and its own instrument) beside the whole-tier `inputs`. `admit(..., inputs_by=...)` takes the judged tree's per-phase digests, and a receipt then also matches when every CHARGED side (`sides`, at least one) has an equal `inputsBy` digest (`receipt.phase_inputs_match`), so an account-only commit no longer voids a receipt for a renet-only push, box or live row. A receipt without `inputsBy`, a judge that passes none, or an empty `sides` is judged on the tree and the whole-tier `inputs` alone, as before. A receipt that matches on its charged phases but did not run one of them reads as `phase-missing`, so THE VERIFIED CHAIN rescues it exactly as it rescues a same-tree receipt: a would-be `other-inputs` reaches the chain only when every charged phase matches. `Chain.digest_by` carries the per-phase digests of each base tree down the chain.
 """
 
@@ -72,6 +74,8 @@ MERGEABLE_RUN_REASONS = ("phase-not-run", "only-partial")
 BUILD_KEYS = ("built", "modified", "sha256")
 # The longest VERIFIED chain `admit` follows: every link is one VERIFIED run, and a chain longer than this is a loop or a history nobody should lean on.
 CHAIN_MAX = 8
+# The trigger key a `vm:check --sides` run records its narrowing under (module docstring, A NARROWED RECEIPT).
+NARROWED = "narrowed"
 _RUN_ID = re.compile(r"[A-Za-z0-9_-][A-Za-z0-9_.-]*")
 _BODY = (
     "reason",
@@ -188,6 +192,7 @@ def validate(receipt: object) -> list[str]:
     ):
         errors.append("only is not a non-empty list of step ids")
     errors.extend(_verified_base_errors(receipt.get("trigger")))
+    errors.extend(_narrowed_errors(receipt.get("trigger")))
     errors.extend(_merged_errors(receipt))
     errors.extend(R.inputs_by_errors(receipt))
     errors.extend(_legs_errors(receipt))
@@ -204,6 +209,58 @@ def _verified_base_errors(trigger: object) -> list[str]:
     ):
         return ["trigger.verifiedBase needs a head and a tree, each a git object id"]
     return []
+
+
+def _narrowed_errors(trigger: object) -> list[str]:
+    """`trigger.narrowed` held to its shape (module docstring, A NARROWED RECEIPT)."""
+    if not isinstance(trigger, dict) or NARROWED not in trigger:
+        return []
+    narrowed = trigger[NARROWED]
+    if not isinstance(narrowed, dict):
+        return ["trigger.narrowed is not an object"]
+    named, dropped, areas = narrowed.get("sides"), narrowed.get("dropped"), narrowed.get("areas")
+    errors: list[str] = []
+    if not (isinstance(named, list) and named and all(s in SIDES for s in named)):
+        errors.append("trigger.narrowed.sides is not a non-empty list of %s" % ", ".join(SIDES))
+        named = []
+    if not (
+        isinstance(dropped, list)
+        and all(s in SIDES for s in dropped)
+        and not set(dropped) & set(named)
+    ):
+        errors.append("trigger.narrowed.dropped is not a list of sides the run did not name")
+    if not (isinstance(areas, list) and all(isinstance(a, str) and a for a in areas)):
+        errors.append("trigger.narrowed.areas is not a list of area names")
+    return errors
+
+
+def narrowed_dropped(receipt: dict[str, Any]) -> frozenset[str]:
+    """The required sides a `--sides` run of `receipt` dropped (`trigger.narrowed.dropped`), empty for a run that was not narrowed."""
+    narrowed = (receipt.get("trigger") or {}).get(NARROWED)
+    if not isinstance(narrowed, dict):
+        return frozenset()
+    return frozenset(s for s in narrowed.get("dropped") or () if s in SIDES)
+
+
+def narrowed_replace_refusal(existing: dict[str, Any] | None, new: dict[str, Any]) -> str | None:
+    """Why the narrowed receipt `new` may not replace `existing`, the archive of its tree, or None. A `--sides` run never replaces a same-tree VERIFIED archive that ran a side it did not, whatever its own verdict: the fuller proof stays where the guard reads it. PURE."""
+    if not isinstance((new.get("trigger") or {}).get(NARROWED), dict):
+        return None
+    if existing is None or existing.get("tree") != new.get("tree"):
+        return None
+    if existing.get("status") != VERIFIED:
+        return None
+    more = sorted(_ran_sides(existing) - _ran_sides(new))
+    if not more:
+        return None
+    return (
+        "the VERIFIED receipt %s of tree %s ran the %s phase this narrowed run did not, so it stays"
+        % (
+            existing.get("runId"),
+            str(new.get("tree"))[:12],
+            " and ".join(more),
+        )
+    )
 
 
 def build_of(receipt: dict[str, Any]) -> dict[str, Any] | None:
@@ -692,6 +749,15 @@ def _chained(
             "chain-touched",
             "the %s side changed since the VERIFIED base %s and receipt %s did not run its phase; run `npm run vm:check -- --changed`"
             % (" and ".join(moved), head[:12], run_id),
+            receipt,
+        )
+    narrowed = sorted(missing & narrowed_dropped(receipt))
+    if narrowed:
+        return Verdict(
+            False,
+            "chain-narrowed",
+            "receipt %s dropped the %s phase with --sides, so it leaves nothing to its VERIFIED base %s; run `npm run vm:check -- --changed`"
+            % (run_id, " and ".join(narrowed), head[:12]),
             receipt,
         )
     refused = R.identity_refusal(receipt, sides_surfaces(frozenset(sides) - missing))
