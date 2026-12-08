@@ -1274,6 +1274,80 @@ def test_bind_a_partial_row_taken_after_the_landing_reads_judged_partial(bound):
     assert row["note"] == "the bench half is owed"
 
 
+def _land_stamped(bound, sha, lease_id):
+    """Land `sha` the way the lander does: `cherry-pick -x`, then its `Lease:` stamp (`land_blame.stamp_text`). Returns the landed sha."""
+    _git(bound.root, "cherry-pick", "-x", sha)
+    msg = _git(bound.root, "log", "-1", "--format=%B")
+    _git(bound.root, "commit", "-q", "--amend", "-m", msg.rstrip("\n") + "\nLease: %s\n" % lease_id)
+    return _git(bound.root, "rev-parse", "HEAD")
+
+
+NONE_TRAILER = (
+    "feat: the rest of the track\n\nPlan-Box: none -- partial track, baseline drain pending\n"
+)
+
+
+def test_bind_a_judged_partial_box_whose_lease_holds_an_unnamed_remainder_reads_in_flight(bound):
+    """2026-12-08: RA13 read JUDGED-PARTIAL while lease d778be9d-987, which landed its first half, still held the rest under `Plan-Box: none -- partial track`; the refill offered it to a second writer. The box reads IN-FLIGHT in that lease, keeping its landed shas, and the judged-partial reading returns once the remainder lands."""
+    tree = bound.lease("agent-aaaa1111", agent="aaaa1111")
+    first = _commit(tree, "b1.txt", _trailer("lease"))
+    picked = _land_stamped(bound, first, "agent-aaaa1111")
+    bound.inv("lease", "partial", owed="code", note="the overlays are owed")
+    assert bound.state("lease") == BA.JUDGED_PARTIAL
+    rest = _commit(tree, "b1-rest.txt", NONE_TRAILER)
+    row = bound.bindings()[(REL, BSIG["lease"])]
+    assert (row["state"], row["lease"]) == (BA.IN_FLIGHT, "agent-aaaa1111"), row
+    assert row["landed"] == [picked], row
+    assert row["owed"] == "code", row
+    _land_stamped(bound, rest, "agent-aaaa1111")
+    row = bound.bindings()[(REL, BSIG["lease"])]
+    assert (row["state"], row["lease"]) == (BA.JUDGED_PARTIAL, ""), row
+
+
+def test_bind_a_judged_partial_box_with_an_unlanded_commit_naming_it_reads_in_flight(bound):
+    tree = bound.lease("agent-aaaa1111", agent="aaaa1111")
+    first = _commit(tree, "b1.txt", _trailer("lease"))
+    picked = _land_stamped(bound, first, "agent-aaaa1111")
+    bound.inv("lease", "partial", owed="code", note="the overlays are owed")
+    other = bound.lease("agent-cccc3333", agent="cccc3333")
+    _commit(other, "b1-more.txt", _trailer("lease"))
+    row = bound.bindings()[(REL, BSIG["lease"])]
+    assert (row["state"], row["lease"]) == (BA.IN_FLIGHT, "agent-cccc3333"), row
+    assert row["landed"] == [picked], row
+
+
+def test_bind_control_a_judged_partial_box_with_no_lease_commit_stays_judged_partial(bound):
+    """CONTROL: the landing lease holds nothing more, a commit-free lease from elsewhere holds nothing either; the box stays JUDGED-PARTIAL."""
+    tree = bound.lease("agent-aaaa1111", agent="aaaa1111")
+    first = _commit(tree, "b1.txt", _trailer("lease"))
+    _land_stamped(bound, first, "agent-aaaa1111")
+    bound.lease("agent-cccc3333", agent="cccc3333")
+    bound.inv("lease", "partial", owed="code", note="the overlays are owed")
+    assert bound.state("lease") == BA.JUDGED_PARTIAL
+
+
+def test_bind_control_an_unnamed_commit_in_an_unrelated_lease_binds_nothing(bound):
+    """CONTROL: a `Plan-Box: none` commit binds only in the lease the box's landed half came from."""
+    tree = bound.lease("agent-aaaa1111", agent="aaaa1111")
+    first = _commit(tree, "b1.txt", _trailer("lease"))
+    _land_stamped(bound, first, "agent-aaaa1111")
+    bound.inv("lease", "partial", owed="code", note="the overlays are owed")
+    other = bound.lease("agent-cccc3333", agent="cccc3333")
+    _commit(other, "unrelated.txt", NONE_TRAILER)
+    assert bound.state("lease") == BA.JUDGED_PARTIAL
+
+
+def test_bind_control_a_landing_lease_whose_rest_names_another_box_stays_judged_partial(bound):
+    """CONTROL: the landing lease's remaining commit names a different box, so the remainder of this one is not waiting there."""
+    tree = bound.lease("agent-aaaa1111", agent="aaaa1111")
+    first = _commit(tree, "b1.txt", _trailer("lease"))
+    _land_stamped(bound, first, "agent-aaaa1111")
+    bound.inv("lease", "partial", owed="code", note="the overlays are owed")
+    _commit(tree, "b4.txt", _trailer("free"))
+    assert bound.state("lease") == BA.JUDGED_PARTIAL
+    assert bound.state("free") == BA.IN_FLIGHT
+
+
 def test_bind_an_unread_landing_row_taken_after_the_landing_reads_landed_awaiting_tick(bound):
     """A `partial` row the land step wrote ("recorded by land at <sha>, not read", operator ruling ASKED:2026-12-04T17:57Z) read no box text: it is no judgment, so the box stays LANDED-AWAITING-TICK, the set `--box-judge --landed` judges and the survey classes LANDED-UNTICKED. Six writers were sent to finished boxes on 2026-12-07 while it read as JUDGED-PARTIAL."""
     tree = bound.lease("agent-aaaa1111", agent="aaaa1111")

@@ -18,7 +18,7 @@ ONE VERDICT PER BOX, first match wins:
 
 `investigated` is a separate fact on every row; `plan-box-owed` (T10) reads the binding reader's LANDED-AWAITING-TICK state instead (PLAN-box-lease-binding.md D5).
 
-THE BINDING READER (agent/plans/PLAN-box-lease-binding.md D1). A sixth source, the lease trees, feeds `bindings`, one row per open box that work is bound to, first match wins: `IN-FLIGHT` (an unlanded lease commit's `Plan-Box:` trailer names the box, or the lease record declares it and the lease is live, dirty or held), `LANDED-AWAITING-TICK` (a landed trailer commit names the box and no investigation row was taken on it), `JUDGED-PARTIAL` (the newest row is `partial` and was taken on every landed commit). A declared box is never trusted alone: a finished writer's clean, commit-free tree releases it. The landed half also reads past the merge base for a box with no link in range, so a rebase onto main keeps it.
+THE BINDING READER (agent/plans/PLAN-box-lease-binding.md D1). A sixth source, the lease trees, feeds `bindings`, one row per open box that work is bound to, first match wins: `IN-FLIGHT` (an unlanded lease commit's `Plan-Box:` trailer names the box, or the lease record declares it and the lease is live, dirty or held, or the box is judged partial and the lease its landed half came from, per the `Lease:` stamp, still holds an unlanded commit naming no box), `LANDED-AWAITING-TICK` (a landed trailer commit names the box and no investigation row was taken on it), `JUDGED-PARTIAL` (the newest row is `partial` and was taken on every landed commit). A declared box is never trusted alone: a finished writer's clean, commit-free tree releases it. The landed half also reads past the merge base for a box with no link in range, so a rebase onto main keeps it.
 
 REPORT SCOPE. Only reports captured since the merge-base's commit time are read, and a body is parsed only when it holds the word TICK or the index row already carries `boxes` (T6): the store holds every report of every branch, tens of megabytes, and the audit runs inside a Stop hook.
 """
@@ -612,7 +612,7 @@ def _lease_status(root, lease_id, record, world, live, items, dirty):
 
 
 def lease_links(root, *, items=(), live=None, world=None, cache=None, trailers=None):
-    """{lease id: {"boxes": {(plan basename, sig): [lease sha]}, "declared": [(plan basename, sig)], "commits", "dirty", "status", "hold", "agent"}} over every lease record (`wl_worktrees.lease_commits`): the `Plan-Box:` trailers of each lease's UNLANDED commits, and the boxes its record declares (`boxes` rows with `source: declared`, PLAN-box-lease-binding.md D2).
+    """{lease id: {"boxes": {(plan basename, sig): [lease sha]}, "declared": [(plan basename, sig)], "commits", "unnamed" (the unlanded commits whose message names no box, `Plan-Box: none`), "dirty", "status", "hold", "agent"}} over every lease record (`wl_worktrees.lease_commits`): the `Plan-Box:` trailers of each lease's UNLANDED commits, and the boxes its record declares (`boxes` rows with `source: declared`, PLAN-box-lease-binding.md D2).
     A lease git could not read keeps its declared boxes with `status` `doubt` and the reason in `doubt`: its trailers are unknown, so only the record's own claim binds. `live` is `wl_worktrees.live_work`'s answer, or None to read liveness from the `.finished` markers; `items` are the worklist records a hold is checked against; `cache` is `wl_worktrees.lease_commits`' per-lease cache; `trailers` ({sha: [[plan basename, sig]]}, updated in place) keeps the boxes each commit message names, which never change for a sha, so a lease commit read once costs no `git log` again."""
     import wl_worktrees as W
 
@@ -622,6 +622,7 @@ def lease_links(root, *, items=(), live=None, world=None, cache=None, trailers=N
     for lease_id, got in W.lease_commits(root, world, cache).items():
         record = got["record"]
         boxes: dict[tuple[str, str], list[str]] = {}
+        unnamed = 0
         for repo, shas in sorted((got.get("commits") or {}).items()):
             known = trailers if isinstance(trailers, dict) else {}
             unread = [sha for sha in shas if sha not in known]
@@ -640,6 +641,8 @@ def lease_links(root, *, items=(), live=None, world=None, cache=None, trailers=N
             for sha in shas:
                 for plan, sig in known.get(sha) or ():
                     boxes.setdefault((plan, sig), []).append(sha)
+                if sha in known and not known[sha]:
+                    unnamed += 1
         declared = []
         for row in record.get("boxes") or ():
             if not isinstance(row, dict) or str(row.get("source") or "") != DECLARED_SOURCE:
@@ -652,6 +655,7 @@ def lease_links(root, *, items=(), live=None, world=None, cache=None, trailers=N
                 "boxes": boxes,
                 "declared": declared,
                 "commits": 0,
+                "unnamed": 0,
                 "dirty": 0,
                 "status": "doubt",
                 "hold": None,
@@ -664,6 +668,7 @@ def lease_links(root, *, items=(), live=None, world=None, cache=None, trailers=N
             "boxes": boxes,
             "declared": declared,
             "commits": sum(len(s) for s in got["commits"].values()),
+            "unnamed": unnamed,
             "dirty": got["dirty"],
             "status": status,
             "hold": hold,
@@ -778,6 +783,28 @@ def _bind_row(state, rel, sig, **extra):
     return row
 
 
+# The lease a landed commit came from: the lander's `Lease: <id>` trailer on each pick, and the gitlink commit's "landed <sha> from lease <id>" line.
+LEASE_TRAILER_RE = re.compile(r"^Lease:\s*(\S+)\s*$", re.MULTILINE)
+LEASE_LANDED_RE = re.compile(r"\blanded [0-9a-f]{7,40} from lease ([\w.-]+?)\.?(?:\s|$)")
+
+
+def _landed_sources(root, shas, cache):
+    """The lease ids `shas` (landed commits on HEAD) were landed from, read from their messages; `cache` ({sha: [lease id]}, updated in place) keeps each answer, which never changes for a sha."""
+    unread = [s for s in shas if s not in cache]
+    if unread:
+        msgs = _messages(root, unread)
+        for sha in unread:
+            if sha in msgs:
+                msg = msgs[sha]
+                cache[sha] = sorted(
+                    set(LEASE_TRAILER_RE.findall(msg)) | set(LEASE_LANDED_RE.findall(msg))
+                )
+    out = []
+    for sha in shas:
+        out.extend(cache.get(sha) or ())
+    return out
+
+
 def _compute_bindings(root, base, items, live, world, lease_cache=None, facts=None):
     """The rows `bindings` answers. `facts` ({"descends": {(older, newer): bool}, "trailers": {sha: [[plan, sig]]}}, updated in place) carries what never changes for a pair of commits or one commit across calls."""
     import wl_planrec as R
@@ -799,13 +826,52 @@ def _compute_bindings(root, base, items, live, world, lease_cache=None, facts=No
     progress = PB.read_progress(root)
     memo: dict[tuple[str, str], bool] = facts.setdefault("descends", {})
     out = {}
+    sources: dict[str, list[str]] = facts.setdefault("sources", {})
     for rel, sig, _body in boxes:
         key = (rel.rsplit("/", 1)[-1], sig)
         row = None
+        landed = [(s, c) for s, c in in_range.get(key, []) + past.get(key, [])]
+        settled = None
+        if landed:
+            inv = inv_last.get((rel, sig))
+            ihead = str((inv or {}).get("head") or "")
+            awaiting = [s for s, _c in landed if not _descends(root, s, ihead, memo)]
+            if awaiting:
+                settled = _bind_row(LANDED_AWAITING_TICK, rel, sig, landed=awaiting)
+            elif str(inv.get("verdict") or "").strip().lower() == "partial":
+                covered: set = set()
+                for _s, clauses in landed:
+                    covered.update(["all"] if clauses == "all" else clauses)
+                for c, (state, _ref) in PB.box_state(root, rel, sig, progress).items():
+                    if state in ("landed", "proved"):
+                        covered.add(c)
+                cmap = PB.clause_map(root, rel, sig, progress) or []
+                remaining = [c["id"] for c in cmap if c["id"] not in covered]
+                settled = _bind_row(
+                    JUDGED_PARTIAL,
+                    rel,
+                    sig,
+                    landed=[s for s, _c in landed],
+                    remaining=remaining,
+                    owed=str(inv.get("owed") or ""),
+                    note=str(inv.get("note") or "")[:200],
+                )
+        # A judged-partial box whose landed half came from a lease that still holds an unlanded commit naming no box (`Plan-Box: none -- partial track`) has its remainder waiting there: it reads IN-FLIGHT in that lease, so a refill does not offer it to a second writer (2026-12-08, RA13 on lease d778be9d-987). Once that lease lands or is collected, the judged-partial reading returns.
+        origin = set()
+        if settled is not None and settled["state"] == JUDGED_PARTIAL:
+            origin = set(_landed_sources(root, settled["landed"], sources))
         for lease_id in sorted(links):
             got = links[lease_id]
             named = got["boxes"].get(key)
-            if named or (key in got["declared"] and got["status"] in BINDING_LEASE_STATES):
+            waiting = lease_id in origin and got.get("unnamed", 0) > 0
+            if (
+                named
+                or waiting
+                or (key in got["declared"] and got["status"] in BINDING_LEASE_STATES)
+            ):
+                extra = {}
+                if settled is not None and settled["state"] == JUDGED_PARTIAL:
+                    extra = {k: settled[k] for k in ("landed", "remaining", "owed")}
                 row = _bind_row(
                     IN_FLIGHT,
                     rel,
@@ -816,34 +882,11 @@ def _compute_bindings(root, base, items, live, world, lease_cache=None, facts=No
                     status=got["status"],
                     hold=got["hold"],
                     note=got["doubt"],
+                    **extra,
                 )
                 break
         if row is None:
-            landed = [(s, c) for s, c in in_range.get(key, []) + past.get(key, [])]
-            if landed:
-                inv = inv_last.get((rel, sig))
-                ihead = str((inv or {}).get("head") or "")
-                awaiting = [s for s, _c in landed if not _descends(root, s, ihead, memo)]
-                if awaiting:
-                    row = _bind_row(LANDED_AWAITING_TICK, rel, sig, landed=awaiting)
-                elif str(inv.get("verdict") or "").strip().lower() == "partial":
-                    covered: set = set()
-                    for _s, clauses in landed:
-                        covered.update(["all"] if clauses == "all" else clauses)
-                    for c, (state, _ref) in PB.box_state(root, rel, sig, progress).items():
-                        if state in ("landed", "proved"):
-                            covered.add(c)
-                    cmap = PB.clause_map(root, rel, sig, progress) or []
-                    remaining = [c["id"] for c in cmap if c["id"] not in covered]
-                    row = _bind_row(
-                        JUDGED_PARTIAL,
-                        rel,
-                        sig,
-                        landed=[s for s, _c in landed],
-                        remaining=remaining,
-                        owed=str(inv.get("owed") or ""),
-                        note=str(inv.get("note") or "")[:200],
-                    )
+            row = settled
         if row is not None:
             out[(rel, sig)] = row
     return out
