@@ -794,3 +794,60 @@ def hold_linked(order, links, out, pending=None, absent=None):
         if not changed:
             kept = placed
     return kept, held
+
+
+# ---------------------------------------------------------------- repair candidates (worklist #3908f2ee)
+#
+# On 2026-12-08 batch 778 deferred lease d778be9d-1016 behind family:ci-swallowed although its commit was the fix of the one swallowed handler that kept `check:ci-swallowed-failures` red on the tip, and lease d778be9d-997 (the run-animations translations) behind plan:PLAN-run-animations.md, whose completeness and hash reds it fixes. Each needed a hand `land --queue <id> --repair <area>`. A lease the red limit holds whose paths name a file the area's brief names (its `files:` line, or a path a finding key of its gates names) is now a repair candidate: the queue runs the area's gates over the lease on the tip and queues it as the area's repair only when they read green.
+
+BRIEF_FILES_PREFIX = "files: "
+BRIEF_FINDINGS_RE = re.compile(r"^findings (\S+): (.*)$")
+
+
+def brief_targets(text) -> tuple:
+    """`(files, finding keys)` a repair brief's text names: the comma-separated paths of its `files:` line, and every key of its `findings <gate>:` lines (a line reading `none read from the report` names none). Both are empty for a text with neither."""
+    files, keys = [], []
+    for line in (text or "").splitlines():
+        if line.startswith(BRIEF_FILES_PREFIX):
+            files += [p.strip() for p in line[len(BRIEF_FILES_PREFIX) :].split(",") if p.strip()]
+            continue
+        hit = BRIEF_FINDINGS_RE.match(line)
+        if hit and hit.group(2).strip() != "none read from the report":
+            keys += [k.strip() for k in hit.group(2).split(",") if k.strip()]
+    return tuple(dict.fromkeys(files)), tuple(dict.fromkeys(keys))
+
+
+def candidate_paths(paths, targets, names_path) -> tuple:
+    """The paths of `paths` the brief `targets` (`brief_targets`) names: a path its `files:` line lists, or one a finding key names whole (`names_path(key, path)`, the land wiring's `key_names_path`)."""
+    files, keys = targets
+    listed = set(files)
+    return tuple(p for p in paths if p in listed or any(names_path(k, p) for k in keys))
+
+
+def repair_candidates(holds, paths_of, targets_of, in_flight, tried, names_path) -> dict:
+    """`{area: (lease id, matched paths)}`, at most one lease per area: the first lease of `holds` (`{lease id: the area the red limit held it on}`, in the batch's order) whose paths (`paths_of`) name a file the area's brief names (`targets_of`: `{area: brief_targets}`). An area in `in_flight` (a repair entry is queued or running for it, or `all` is) gets none, a `(lease id, area)` pair in `tried` (a try already failed and the lease was not queued again since) is skipped, and an area with no brief, or a brief naming nothing, gets none."""
+    in_flight = frozenset(in_flight)
+    found: dict = {}
+    if "all" in in_flight:
+        return found
+    for lease_id, area in holds.items():
+        if area in found or area in in_flight or (lease_id, area) in tried:
+            continue
+        targets = targets_of.get(area)
+        if not targets or not (targets[0] or targets[1]):
+            continue
+        hit = candidate_paths(paths_of.get(lease_id, ()), targets, names_path)
+        if hit:
+            found[area] = (lease_id, hit)
+    return found
+
+
+def candidate_verdict(gates, verdicts) -> tuple:
+    """`(green, the gates of `gates` that did not read ok, as "<gate> <status>")` of one candidate run: green only when every gate of the area reads `ok`; a gate the run does not name, or names `blocked`, reads as `no verdict`, never as green."""
+    verdicts = verdicts or {}
+    left = [
+        "%s %s" % (g, verdicts.get(g) or "no verdict")
+        for g in gates
+        if verdicts.get(g) != GREEN_STATUS
+    ]
+    return not left and bool(gates), tuple(left)
