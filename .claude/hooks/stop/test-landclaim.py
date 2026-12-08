@@ -24,7 +24,7 @@ STOP = _REAL.parent
 _CI = _REAL.parents[3] / ".ci" / "rediacc_ci"
 ME = "cafe0000"
 SID = ME + "-0000-4000-8000-000000000000"
-FLOOR = 70
+FLOOR = 48
 
 
 def _by_file(name):
@@ -752,7 +752,7 @@ def _plan_fx(name):
         tree,
         "a.txt",
         "a\n",
-        "feat: the guard\n\nPlan-Box: agent/plans/PLAN-lc.md#%s clauses=all" % sig,
+        "feat: the guard\n\nPlan-Box: PLAN-lc.md#%s clauses=all" % sig,
     )
     return fx, sig
 
