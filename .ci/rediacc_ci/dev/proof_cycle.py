@@ -300,6 +300,9 @@ def run_seat(tree, sha):
 # The drills that produce the backup-check receipt vm:check's receipt-first rule asks for (`vm_check._require_receipts`), in the order its refusal names them.
 BACKUP_DRILLS = ("backup", "backup-onprem")
 
+# The phase set of a ladder that needs only the account side.
+ACCOUNT_SIDE = frozenset({"account"})
+
 
 def backup_receipt(tree, tree_id):
     """`(ok, text)`: whether the backup-check receipt admits `tree_id`, read by vm_check's own reader (`backup_receipt_admits`, the one `_require_receipts` calls)."""
@@ -330,8 +333,12 @@ def run_prepare(tree):
     return _module(tree, "rediacc_ci.core.local_common", "prepare-cli")
 
 
-def run_vm(tree, sha):
-    return _module(tree, "rediacc_ci.drills.vm_check", "--commit", sha, "--changed")
+def run_vm(tree, sha, sides=None):
+    """The pinned `vm_check --commit <sha> --changed`; `sides` narrows it (`--sides`), which the early account-only run uses so a bench box need not wait for the renet battery."""
+    argv = ["--commit", sha, "--changed"]
+    if sides:
+        argv += ["--sides", ",".join(sorted(sides))]
+    return _module(tree, "rediacc_ci.drills.vm_check", *argv)
 
 
 def vm_full_command(tree, sha):
@@ -518,7 +525,8 @@ class Runners:
     fresh: Callable[[Any], Any] = worktree_proof.assert_fresh
     collect: Callable[[Any, Sequence[str]], list[LiveBox]] = collect_boxes
     prepare: Callable[[Any], int] = run_prepare
-    vm: Callable[[Any, str], int] = run_vm
+    # `vm(tree, sha)` is the full `--changed` run; `vm(tree, sha, sides)` is the same narrowed to `sides`.
+    vm: Callable[..., int] = run_vm
     receipt: Callable[[Any, str], tuple[bool, str]] = backup_receipt
     # `drill` answers `(rc, first refusal line)`.
     drill: Callable[[Any, str], Any] = run_drill
@@ -550,21 +558,35 @@ class Context:
 
 
 class VmGate:
-    """The vm lane's verdict, awaited by the ladder-charged boxes: `green` once it is set."""
+    """The vm lane's verdicts, awaited by the ladder-charged boxes. One verdict per ladder (`open_ladder`, first one wins) lets a box start the moment its own phase set is admitted; `open` is the lane's overall verdict, which answers every ladder with no verdict of its own."""
 
     def __init__(self, green=None):
-        self.event = threading.Event()
-        self.green = False
+        self.cond = threading.Condition()
+        self.ladders = {}
+        self.overall = None
         if green is not None:
             self.open(green)
 
-    def open(self, green):
-        self.green = bool(green)
-        self.event.set()
+    @property
+    def green(self):
+        return bool(self.overall)
 
-    def wait(self):
-        self.event.wait()
-        return self.green
+    def open(self, green):
+        with self.cond:
+            if self.overall is None:
+                self.overall = bool(green)
+            self.cond.notify_all()
+
+    def open_ladder(self, phases, green):
+        with self.cond:
+            self.ladders.setdefault(frozenset(phases), bool(green))
+            self.cond.notify_all()
+
+    def wait(self, phases=None):
+        key = frozenset(phases or ())
+        with self.cond:
+            self.cond.wait_for(lambda: key in self.ladders or self.overall is not None)
+            return self.ladders.get(key, self.overall)
 
 
 def pin_refusal(ctx):
@@ -619,11 +641,13 @@ def run_target(target, boxes, ctx, gate=None):
             record(box)
     blocked = []
     charged = [b for b in mine if b.phases]
-    if charged and gate is not None and not gate.wait():
-        charged, skipped = vm_red_split(charged)
-        blocked = [b.sig for b in skipped]
+    # The boxes whose ladder is admitted earliest (the account side) go first.
+    charged.sort(key=lambda b: "renet" in b.phases)
     for box in charged:
-        record(box)
+        if gate is None or gate.wait(box.phases) or vm_red_split([box])[0]:
+            record(box)
+        else:
+            blocked.append(box.sig)
     detail = "%d box(es), %d red" % (len(mine), len(red) + len(blocked) + len(unrun))
     if blocked:
         detail += "; vm red, not run: %s" % " ".join(blocked)
@@ -672,11 +696,21 @@ def _vm_lane(ctx, targets, gate, missing):
                 out.append(("drills", drills))
                 if drills.rc != 0:
                     return out
+            early = _account_first(ctx, asked, missing, gate)
+            if early is not None and early.rc != 0:
+                out.append((VM, early))
+                return out
+            if early is not None and not asked and all(ladder.ok for ladder in missing):
+                out.append((VM, early))
+                green = True
+                return out
             result = _vm_step(ctx, asked, missing)
             out.append((VM, result))
             if result.rc != 0:
                 return out
             still = _judge(ctx, missing)
+            for ladder in missing:
+                gate.open_ladder(ladder.phases, ladder.ok)
             if still:
                 why = "%s after a green vm:check --changed; the full run takes every phase: %s" % (
                     _ladder_text(still),
@@ -806,6 +840,24 @@ def _print(line):
     sys.stdout.flush()
 
 
+def _step_file_emit(main):
+    """The default `emit`: each line to stdout, and each `step ...` line also to `steps-<UTC stamp>.log` under the main checkout's proof-cycle cache folder, so a reader finds the newest cycle's steps without the terminal."""
+    stamp = datetime.datetime.now(datetime.UTC).strftime("%Y%m%dT%H%M%SZ")
+    path = main / LOG_REL / ("steps-%s.log" % stamp)
+
+    def emit(line):
+        _print(line)
+        if line.startswith("step "):
+            try:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                with open(path, "a", encoding="utf-8") as sink:
+                    sink.write(line + "\n")
+            except OSError as exc:
+                log.error("proof cycle step file %s: %s" % (path, exc))
+
+    return emit
+
+
 def _freeze(ctx, at, live_names):
     """`(Outcome, boxes)` of the freeze: the proof tree synced to `at` and the live boxes of its snapshot collected."""
     runners, main = ctx.runners, ctx.main
@@ -900,16 +952,31 @@ def _preflight(ctx, boxes, vm_asked):
     return Outcome(0, "; ".join(parts)), rest, missing
 
 
-def _vm_step(ctx, asked, missing):
-    """The vm step's Outcome: the kept clone seated at the snapshot, then the pinned vm:check."""
+def _account_first(ctx, asked, missing, gate):
+    """None when no missing ladder needs the account side alone; else the Outcome of `vm_check --commit <sha> --changed --sides account`, run first so the ladders that need only that side open their gate (`gate.open_ladder`) before the renet battery. The full `--changed` run follows (a renet-narrowed record could not replace a VERIFIED same-tree account receipt, vm_tier.narrowed_replace_refusal)."""
+    early = [ladder for ladder in missing if ladder.phases == ACCOUNT_SIDE]
+    if not early:
+        return None
+    result = _vm_step(ctx, asked, early, sides=ACCOUNT_SIDE)
+    if result.rc != 0:
+        return result
+    _judge(ctx, early)
+    for ladder in early:
+        gate.open_ladder(ladder.phases, ladder.ok)
+    return result
+
+
+def _vm_step(ctx, asked, missing, sides=None):
+    """The vm step's Outcome: the kept clone seated at the snapshot, then the pinned vm:check (narrowed to `sides` for the early account run)."""
     sha = ctx.sha[:12]
     waits = sum(len(ladder.boxes) for ladder in missing)
     tail = "" if asked else " (added: the ladder of %d box(es) needs its receipt)" % waits
     if ctx.runners.seat(ctx.tree, ctx.sha) != 0:
         why = "the kept clone of %s could not be seated at %s, so vm:check --commit cannot start; the seat's own lines above say why"
         return Outcome(1, why % (ctx.tree, sha) + tail)
-    rc = ctx.runners.vm(ctx.tree, ctx.sha)
-    detail = "vm:check --commit %s --changed%s" % (sha, tail)
+    rc = ctx.runners.vm(ctx.tree, ctx.sha, sides) if sides else ctx.runners.vm(ctx.tree, ctx.sha)
+    narrowed = " --sides %s" % ",".join(sorted(sides)) if sides else ""
+    detail = "vm:check --commit %s --changed%s%s" % (sha, narrowed, tail)
     if rc != 0 and waits:
         detail += "; %d live box(es) wait on its receipt" % waits
     return Outcome(rc, detail)
@@ -970,7 +1037,7 @@ def run_cycle(
 ):
     """Run one cycle and return its exit code; `emit` takes each stdout line. `live` runs the lanes (default `run_parallel`; it takes the `Lane` list and returns each lane's `[(name, Outcome)]` in order). Raises CycleRefusedError or ProofRefusedError before any step."""
     runners = runners or Runners()
-    emit = emit or _print
+    emit = emit or _step_file_emit(pathlib.Path(worktree_proof.main_of(root)))
     live = live or run_parallel
     known = known_targets()
     targets = list(targets) if targets else known

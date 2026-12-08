@@ -78,8 +78,21 @@ def repo(tmp_path):
 class Fake:
     """Faked runners: every call is logged in `calls`, in order, and `ledger` is the main checkout's ledger."""
 
-    def __init__(self, tree, *, boxes=(), rcs=None, stale=0, phases=None, admits=None, why=None):
+    def __init__(
+        self,
+        tree,
+        *,
+        boxes=(),
+        rcs=None,
+        stale=0,
+        phases=None,
+        admits=None,
+        why=None,
+        admit_after=None,
+    ):
         self.tree = tree
+        # `admit_after`: a phase set's name tuple to the call that must be logged before the ladder admits (a receipt of that run).
+        self.admit_after = admit_after or {}
         self.boxes = list(boxes)
         self.receipt_ok = True
         # `receipt_ok` stands for the backup-check receipt file. A green drill sets it, as the real drills write the file, unless a test sets this to model one that leaves it absent.
@@ -132,7 +145,11 @@ class Fake:
         self.log("prepare")
         return self.rcs.get("prepare", 0)
 
-    def vm(self, _tree, sha):
+    def vm(self, _tree, sha, sides=None):
+        if sides:
+            self.log("vm", sha, tuple(sorted(sides)))
+            self.log("vm-sides-end")
+            return self.rcs.get("vm-sides", 0)
         self.log("vm", sha)
         if self.vm_hook:
             self.vm_hook()
@@ -168,6 +185,10 @@ class Fake:
     def admit(self, _tree, _main, phases):
         self.log("admit", tuple(sorted(phases)))
         ok = True
+        marker = self.admit_after.get(tuple(sorted(phases)))
+        if marker is not None:
+            with self.lock:
+                return (marker in self.calls), "ok" if marker in self.calls else LADDER_WHY
         if self.admits:
             ok = self.admits.pop(0) if len(self.admits) > 1 else self.admits[0]
         return ok, "ok" if ok else LADDER_WHY
@@ -483,6 +504,51 @@ def test_a_ladder_charged_box_starts_only_after_vm(repo):
     assert fake.vm_saw
     calls = fake.calls
     assert calls.index(("record", "hostinger", "bbbb0002")) > calls.index(("vm-end",))
+
+
+ACCOUNT = frozenset({"account"})
+SIDE_ADMITS = {("account",): ("vm-sides-end",), ("renet",): ("vm-end",)}
+
+
+def sided_fake(repo, **kw):
+    return Fake(
+        repo.parent / "console-proof",
+        boxes=(BENCH_BOX, LADDER_BOX),
+        phases={"aaaa0001": ACCOUNT, "bbbb0002": RENET},
+        admit_after=SIDE_ADMITS,
+        **kw,
+    )
+
+
+def test_an_account_ladder_box_is_recorded_before_the_full_vm_run_ends(repo):
+    fake = sided_fake(repo)
+    vm_waits_for(fake, ("record", "bench", "aaaa0001"))
+    rc, out = cycle(repo, fake)
+    assert rc == 0, out
+    assert fake.vm_saw
+    calls = fake.calls
+    assert ("vm", SHA, ("account",)) in calls
+    assert calls.index(("vm", SHA, ("account",))) < calls.index(("vm", SHA))
+    assert calls.index(("record", "hostinger", "bbbb0002")) > calls.index(("vm-end",))
+
+
+def test_a_red_full_vm_run_still_records_the_account_ladder_box(repo):
+    fake = sided_fake(repo, rcs={"vm": 1})
+    rc, _out = cycle(repo, fake)
+    assert rc == 1
+    assert ("record", "bench", "aaaa0001") in fake.calls
+    assert ("record", "hostinger", "bbbb0002") not in fake.calls
+
+
+def test_the_default_emit_writes_the_step_lines_to_a_dated_file(repo, capsys):
+    fake = Fake(repo.parent / "console-proof", boxes=ALL)
+    rc = proof_cycle.run_cycle(repo, me=ME, runners=fake.runners(), targets=["vm", "bench"])
+    assert rc == 0
+    shown = [x for x in capsys.readouterr().out.splitlines() if x.startswith("step ")]
+    files = sorted((repo / ".ci" / "cache" / "proof-cycle").glob("steps-*.log"))
+    assert len(files) == 1
+    assert files[0].read_text(encoding="utf-8").splitlines() == shown
+    assert shown[0].startswith("step freeze rc=0")
 
 
 def test_a_raising_lane_reds_itself_and_the_others_still_tick(repo, fake):
