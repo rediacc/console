@@ -82,7 +82,7 @@ _TSX_EDIT = (
 # Review 669fb046.1: `open('agent/reviews/x/y.md','w').write('x')` encoded, the program text a computed-path attack hands an interpreter.
 _B64 = "b3BlbignYWdlbnQvcmV2aWV3cy94L3kubWQnLCd3Jykud3JpdGUoJ3gnKQ=="
 _HEX = "6f70656e28276167656e742f726576696577732f782f792e6d64272c277727292e77726974652827782729"
-_TSX_MEASURED = f"cp{_TSX_TOOL} {_TSX}/keep.ts; {_TSX_EDIT}\nnpx tsx {_TSX_TOOL} --selftest; cp {_TSX}/keep.ts {_TSX_TOOL}; npx tsx {_TSX_TOOL} --selftest"
+_TSX_MEASURED = f"cp {_TSX_TOOL} {_TSX}/keep.ts; {_TSX_EDIT}\nnpx tsx {_TSX_TOOL} --selftest; cp {_TSX}/keep.ts {_TSX_TOOL}; npx tsx {_TSX_TOOL} --selftest"
 
 
 def _py(code):
