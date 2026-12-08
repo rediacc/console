@@ -114,6 +114,10 @@ BLOCK = [
     "git -c x.y=z stash -u",
     "true && git stash -u",
     "git -C .claude/worktrees/no-such-lease stash -u",
+    # Review fc4d7e93.1: `store` moves `refs/stash`, so the commit it records becomes stash@{0} of the list every linked tree shares. Seen rc 0 before the fix; `list`, `show` and `create` below stay allowed.
+    "git stash store 0123abc",
+    "git stash store -m wip 0123abc",
+    "git -C . stash store 0123abc",
     "git clean -fd",
     "git clean -fdx packages/",
     "cd no-such-subdir && git checkout -- foo.txt",  # after a ;/&& chain
@@ -242,7 +246,6 @@ ALLOW = [
     "git stash show -p stash@{0}",
     "git -C private/renet stash list",
     "git stash create",  # writes a dangling commit only
-    "git stash store 0123abc",  # records an existing commit in the reflog only
     "git clean -n",
     "git clean --dry-run -fd",
     "git status",

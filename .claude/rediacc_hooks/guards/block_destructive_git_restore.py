@@ -17,7 +17,7 @@ DELIBERATELY NOT BLOCKED, because these do not discard anything:
     Only PATH-scoped checkout discards.
   - `git reset --soft` / `--mixed` / `git reset -- <path>`: they move HEAD or the index and leave every working-tree file as it is.
   - `git stash list` / `show`: read-only.
-  - `git stash create` / `store`: `create` only writes a dangling commit object and `store` only records an existing commit in the stash reflog (`git help stash`); neither touches the working tree or the index.
+  - `git stash create`: it only writes a dangling commit object (`git help stash`) and touches neither the working tree, the index nor `refs/stash`. `git stash store` is refused: it moves `refs/stash`, so the commit it records becomes `stash@{0}` of the stash list every linked tree shares, and the next `git stash pop` in any of them applies it.
   - `git clean -n` / `--dry-run`: prints what it would remove.
   - `git rm <path>` without `-f`, `git mv` without `-f`, `git checkout-index` without `-f`, and `git submodule update` / `deinit` without `--force`: git refuses each of them by itself over a modified or staged file (see THE 2026-10-09 SECOND WIDENING below for the measurement).
   - `git rm --cached <one literal path>`: it stages one deletion and keeps the file on disk, and git refuses it when the staged content differs from both HEAD and the file.
@@ -79,8 +79,8 @@ RESTORE = GIT + hookio.rx(r"restore([{S}]|$)")
 # Bare `git stash` (stashes everything) OR an explicitly mutating subcommand. `list` and `show` must NOT match, so the verb cannot be a bare wildcard: an earlier draft made it optional, which swallowed `git stash list` and the control harness caught it immediately.
 STASH_BARE = GIT + hookio.rx(r"stash[{S}]*($|[;&|])")
 STASH_VERB = GIT + hookio.rx(r"stash[{S}]+(push|save|pop|apply|drop|clear|branch)([{S}]|$)")
-# THE WALKED STASH CHECK (#7f75a48e, 2026-12-08: a lease writer's stash landed in the shared `refs/stash` although the writer read a refusal). The two patterns above miss every option of the implied push (`-u`, `-m`, `-k`, `--`, a redirect, a quoted verb, a subshell): git reads any first word that is not a subcommand as `push`. So each walked `git stash` is refused unless its first word is one of these four, which write neither the work tree, the index nor the stash list's top (see DELIBERATELY NOT BLOCKED).
-STASH_READ_ONLY = frozenset(("list", "show", "create", "store"))
+# THE WALKED STASH CHECK (#7f75a48e, 2026-12-08: a lease writer's stash landed in the shared `refs/stash` although the writer read a refusal). The two patterns above miss every option of the implied push (`-u`, `-m`, `-k`, `--`, a redirect, a quoted verb, a subshell): git reads any first word that is not a subcommand as `push`. So each walked `git stash` is refused unless its first word is one of these three, which write neither the work tree, the index nor `refs/stash` (see DELIBERATELY NOT BLOCKED). `store` stays out (review fc4d7e93.1): it moves `refs/stash`, the shared stash list's top.
+STASH_READ_ONLY = frozenset(("list", "show", "create"))
 
 # `git clean` deletes UNTRACKED files, which in this repo includes entire packages (pkg/chunkstore is untracked in its entirety). Excluded when -n or --dry-run appears anywhere in the invocation.
 CLEAN = GIT + hookio.rx(r"clean([{S}]|$)")
@@ -195,6 +195,13 @@ NOTES = {
         "branch-rebase.md, step 3). Pick by ancestry with `git ls-files -u <path>` and "
         "`git -C <sm> merge-base --is-ancestor`, set it with `git -C <sm> checkout <sha>`, "
         "then `git add <sm>`; for a file, edit the merged result and `git add` it."
+    ),
+    "git stash": (
+        "Every tree linked to this checkout, each lease and the proof tree included, shares one "
+        "`refs/stash`. A push (any first word that is not a subcommand), `pop`, `apply`, `drop`, "
+        "`clear`, `branch` or `store` moves that stash list or rewrites the tree from it, so a "
+        "stash typed here reaches a peer's `git stash pop`. `git stash list`, `show` and "
+        "`create` stay allowed."
     ),
     "git switch --discard-changes": (
         "`git switch -f` and `--discard-changes` are the same discard as a forced checkout. "
@@ -833,7 +840,7 @@ def _walked_refusal(cmd, root, base, depth=0):
             if parsed.on("force") or parsed.on("discard-changes"):
                 hit = ("git switch --discard-changes", {})
         elif sub == "stash" and (not args or args[0] not in STASH_READ_ONLY):
-            hit = ("git stash", None)
+            hit = ("git stash", {})
         elif sub == "reset" and _reset_mode(args) in RESET_DISCARDS:
             hit = ("git reset --hard", {})
         elif sub in ("rm", "read-tree", "checkout-index", "mv"):
