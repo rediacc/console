@@ -696,7 +696,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-sma-command-knowledge.md` | approved | 149 | 17 | 5 | 36917 |
 | `agent/plans/PLAN-sma-content-translation.md` | approved | 144 | 16 | 4 | 29712 |
 | `agent/plans/PLAN-sma-executor-cost.md` | approved | 161 | 18 | 6 | 36842 |
-| `agent/plans/PLAN-sma-foundation.md` | approved | 106 | 11 | 1 | 23355 |
+| `agent/plans/PLAN-sma-foundation.md` | approved | 107 | 10 | 2 | 23672 |
 | `agent/plans/PLAN-sma-gpu-check.md` | approved | 112 | 13 | 0 | 25738 |
 | `agent/plans/PLAN-sma-guardrails.md` | approved | 193 | 20 | 6 | 41766 |
 | `agent/plans/PLAN-sma-onprem-ai.md` | approved | 182 | 16 | 3 | 32205 |
