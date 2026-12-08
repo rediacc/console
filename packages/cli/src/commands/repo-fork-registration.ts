@@ -5,6 +5,7 @@
  */
 
 import { randomUUID } from 'node:crypto';
+import { forkSecrets } from '@rediacc/shared/config-schema';
 import { t } from '../i18n/index.js';
 import { configService } from '../services/config/config-resources.js';
 import { targetFloor } from '../services/config/network-id-discovery.js';
@@ -110,6 +111,8 @@ export async function registerFork(
   const networkId = await configService.allocateNetworkId({ floor });
   const { privateKey: sshPrivateKey, publicKey: sshPublicKey } = generateSSHKeyPair();
 
+  // Per-key fork policy (PLAN-fu-secrets FK4): only the keys that opted in reach the fork, never with the parent's value.
+  const secrets = forkSecrets(parentConfig.secrets);
   await configService.addRepository(forkKey, {
     repositoryGuid,
     tag: tagName,
@@ -118,6 +121,7 @@ export async function registerFork(
     grandGuid: parentConfig.grandGuid ?? parentConfig.repositoryGuid,
     parentGuid: parentConfig.repositoryGuid,
     ...(immutable ? { immutable: true } : {}),
+    ...(secrets === undefined ? {} : { secrets }),
     sshPrivateKey,
     sshPublicKey,
   });
@@ -130,7 +134,11 @@ export async function registerFork(
     })
   );
   outputService.info(
-    t('commands.repo.fork.starting', { parent, repository: forkKey, machine: machineName })
+    t('commands.repo.fork.starting', {
+      parent,
+      repository: forkKey,
+      machine: machineName,
+    })
   );
 
   return { repositoryGuid, networkId };

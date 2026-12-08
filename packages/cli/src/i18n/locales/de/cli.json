@@ -2472,6 +2472,8 @@
           "empty": "Keine Geheimnisse auf \"{{repository}}\" definiert"
         },
         "modeOption": "Lieferungsmodus: 'env' (sichtbar in Container-Umgebung, docker inspect) oder 'file' (tmpfs-Datei, niemals in env). Standard: file.",
+        "forkOption": "Fork-Richtlinie für diesen Schlüssel: 'none' (ein Fork erhält keinen Wert, Standard), 'placeholder' (ein Fork erhält einen Platzhalterwert) oder 'test-value' (ein Fork erhält den Wert aus --test-value).",
+        "testValueOption": "Wert, den ein Fork bei --fork test-value erhält. Nie der Wert des Eltern-Repos.",
         "rotateOption": "Rotation bestätigen; die Vorbedingung von --current überspringen (als Rotation auditiert). Verwenden, wenn absichtlich rotiert wird, ohne den vorherigen Wert zu verifizieren.",
         "set": {
           "description": "Geheimnis setzen oder überschreiben. Forks erben nicht; auf dem Fork explizit setzen. Im Agent-Kontext ist eine Digest-Übereinstimmung mit --current erforderlich (passwd-Stil).",

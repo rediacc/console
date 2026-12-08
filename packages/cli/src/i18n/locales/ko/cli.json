@@ -2472,6 +2472,8 @@
           "empty": "\"{{repository}}\"에 정의된 시크릿이 없습니다"
         },
         "modeOption": "전달 모드: 'env' (컨테이너 env 및 docker inspect에서 표시) 또는 'file' (tmpfs 파일, env에 없음). 기본값: file.",
+        "forkOption": "이 키의 포크 정책: 'none'(포크는 값을 받지 않음, 기본값), 'placeholder'(포크는 자리 표시자 값을 받음), 'test-value'(포크는 --test-value 값을 받음).",
+        "testValueOption": "--fork test-value일 때 포크가 받는 값. 부모 저장소의 값은 절대 전달되지 않습니다.",
         "rotateOption": "교체를 인정합니다. --current 사전 조건을 건너뜁니다 (교체로 감사 기록). 이전 값을 확인하지 않고 의도적으로 교체할 때 사용하십시오.",
         "set": {
           "description": "시크릿을 설정하거나 덮어씁니다. 포크는 상속하지 않으므로 포크에 명시적으로 설정하십시오. 에이전트 컨텍스트에서는 --current 다이제스트 일치가 필요합니다 (passwd 방식).",

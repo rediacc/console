@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '9aa8042fa4089044';
+export const CLI_CONTRACT_VERSION = '09f4236103acbccb';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "9aa8042fa4089044",
+  "version": "09f4236103acbccb",
   "languages": [
     "ar",
     "de",
@@ -17123,6 +17123,33 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "common",
           "descriptionKey": "commands.repo.secret.modeOption",
           "label": "Delivery mode: 'env' (visible in container env, docker inspect) or 'file' (tmpfs file, never in env). Default: file."
+        },
+        {
+          "flags": "--fork <policy>",
+          "long": "fork",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "choices": [
+            "none",
+            "placeholder",
+            "test-value"
+          ],
+          "tier": "common",
+          "descriptionKey": "commands.repo.secret.forkOption",
+          "label": "Fork policy for this key: 'none' (a fork gets no value, the default), 'placeholder' (a fork gets a marker value) or 'test-value' (a fork gets the --test-value)."
+        },
+        {
+          "flags": "--test-value <value>",
+          "long": "test-value",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.repo.secret.testValueOption",
+          "label": "Value a fork gets under --fork test-value. Never the parent value."
         },
         {
           "flags": "--current <value>",

@@ -2472,6 +2472,8 @@
           "empty": "Hoidlas \"{{repository}}\" ei ole saladusi määratud"
         },
         "modeOption": "Edastusrežiim: 'env' (nähtav konteineri env-is, docker inspect) või 'file' (tmpfs-fail, mitte kunagi env-is). Vaikimisi: file.",
+        "forkOption": "Selle võtme fork-poliitika: 'none' (fork ei saa väärtust, vaikimisi), 'placeholder' (fork saab kohatäite väärtuse) või 'test-value' (fork saab väärtuse --test-value-st).",
+        "testValueOption": "Väärtus, mille fork saab valikuga --fork test-value. Mitte kunagi vanemhoidla väärtus.",
         "rotateOption": "Kinnita rotatsioon; jäta --current eeltingimus vahele (auditeeritakse rotatsioonina). Kasuta siis, kui roteerid tahtlikult ilma eelnevat väärtust kontrollimata.",
         "set": {
           "description": "Määra või kirjuta saladus üle. Forkid ei päri; määra forgi jaoks sõnaselgelt. Agendi kontekstis nõuab --current räsi vastavust (paroolistiilis).",

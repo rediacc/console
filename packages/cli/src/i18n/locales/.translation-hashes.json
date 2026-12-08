@@ -2,7 +2,7 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 3687,
+    "keyCount": 3689,
     "sourceCommit": "274a3059d90df0333906e03752617c999ac60f05"
   },
   "hashes": {
@@ -2281,6 +2281,7 @@
     "commands.repo.secret.currentOption": "f6584ad4",
     "commands.repo.secret.description": "151b3d5a",
     "commands.repo.secret.descriptionShort": "025f7c83",
+    "commands.repo.secret.forkOption": "0ee37468",
     "commands.repo.secret.get.description": "f63088ec",
     "commands.repo.secret.get.descriptionShort": "ca228a77",
     "commands.repo.secret.get.examples.basic": "bed80a30",
@@ -2296,6 +2297,7 @@
     "commands.repo.secret.set.examples.basic": "5a0b2f51",
     "commands.repo.secret.set.examples.envMode": "040bc672",
     "commands.repo.secret.set.success": "8ecb63cb",
+    "commands.repo.secret.testValueOption": "63a8b164",
     "commands.repo.secret.unset.description": "5c1389e4",
     "commands.repo.secret.unset.descriptionShort": "4b10eee5",
     "commands.repo.secret.unset.success": "be8f73c5",

@@ -2472,6 +2472,8 @@
           "empty": "\"{{repository}}\" üzerinde tanımlı gizli anahtar yok"
         },
         "modeOption": "Teslim modu: 'env' (konteyner ortamında görünür, docker inspect) veya 'file' (tmpfs dosyası, asla env'de değil). Varsayılan: file.",
+        "forkOption": "Bu anahtar için fork ilkesi: 'none' (fork değer almaz, varsayılan), 'placeholder' (fork yer tutucu bir değer alır) veya 'test-value' (fork --test-value değerini alır).",
+        "testValueOption": "--fork test-value ile bir fork'un aldığı değer. Hiçbir zaman üst deponun değeri değildir.",
         "rotateOption": "Döndürmeyi onayla; --current ön koşulunu atla (döndürme olarak denetlenir). Önceki değeri doğrulamadan kasıtlı olarak döndürürken kullanın.",
         "set": {
           "description": "Bir gizli anahtarı ayarla veya üzerine yaz. Fork'lar miras almaz; fork üzerinde açıkça ayarla. Aracı bağlamı altında, --current özet eşleşmesi gerektirir (passwd tarzı).",

@@ -238,6 +238,8 @@ const RAW_REGISTRY: Record<PointerTemplate, SensitivityMeta> = {
   '/resources/repositories/*/tags/*/sshPublicKey': { kind: 'public' },
   '/resources/repositories/*/tags/*/secrets/*/value': { kind: 'secret' },
   '/resources/repositories/*/tags/*/secrets/*/mode': { kind: 'public' },
+  '/resources/repositories/*/tags/*/secrets/*/fork': { kind: 'public' },
+  '/resources/repositories/*/tags/*/secrets/*/testValue': { kind: 'secret' },
 
   // ── Deleted (archived) repositories ──────────────────────────────────────
   '/resources/deletedRepositories/*/repositoryGuid': { kind: 'identifier' },

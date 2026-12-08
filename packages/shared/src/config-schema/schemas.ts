@@ -122,7 +122,9 @@ const RepoFamilySchema = z.object({
 });
 
 // Archives OMIT secrets — archiveRepository scrubs them. `tag` splits out of the v2 composite `name` string (migration transform 9).
-const ArchivedRepositorySchema = RepoRecordSchema.omit({ secrets: true }).extend({
+const ArchivedRepositorySchema = RepoRecordSchema.omit({
+  secrets: true,
+}).extend({
   name: z.string(),
   tag: z.string(),
   deletedAt: z.string(),
@@ -331,8 +333,14 @@ export {
   resolveAccessSourceRanges,
   SourceRangesSchema,
 } from './access.js';
-export { BACKUP_STORE_ID_PATTERN, BackupDestinationSchema } from './backup-schema.js';
-export { PREVIEW_NAME_PATTERN, PreviewOverlaySchema } from './preview-schema.js';
+export {
+  BACKUP_STORE_ID_PATTERN,
+  BackupDestinationSchema,
+} from './backup-schema.js';
+export {
+  PREVIEW_NAME_PATTERN,
+  PreviewOverlaySchema,
+} from './preview-schema.js';
 export { utf8ByteLength } from './primitives.js';
 export {
   SECRET_AGGREGATE_MAX_BYTES,
@@ -340,6 +348,10 @@ export {
   SECRET_FILE_VALUE_MAX_BYTES,
   SecretEntrySchema,
   SecretKeySchema,
+  SECRET_FORK_POLICIES,
+  type SecretForkPolicy,
+  forkSecrets,
+  secretForkPolicy,
 } from './secrets-schema.js';
 
 // =============================================================================

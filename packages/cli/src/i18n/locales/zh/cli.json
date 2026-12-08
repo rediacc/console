@@ -2472,6 +2472,8 @@
           "empty": "在 \"{{repository}}\" 上未定义密钥"
         },
         "modeOption": "传递模式：'env'（在容器环境中可见，docker inspect）或 'file'（tmpfs 文件，永不出现在 env 中）。默认：file。",
+        "forkOption": "此密钥的分叉策略：'none'（分叉不获得任何值，默认）、'placeholder'（分叉获得占位值）或 'test-value'（分叉获得 --test-value 的值）。",
+        "testValueOption": "使用 --fork test-value 时分叉获得的值，绝不会是父仓库的值。",
         "rotateOption": "确认轮换；跳过 --current 前置条件（作为轮换审计）。在不验证先前值的情况下故意轮换时使用。",
         "set": {
           "description": "设置或覆盖一个密钥。Fork 不继承；请在 fork 上显式设置。在代理上下文中，需要 --current 摘要匹配（passwd 风格）。",

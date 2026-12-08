@@ -2472,6 +2472,8 @@
           "empty": "Aucun secret défini sur \"{{repository}}\""
         },
         "modeOption": "Mode de livraison : 'env' (visible dans l'environnement du conteneur, docker inspect) ou 'file' (fichier tmpfs, jamais dans env). Défaut : file.",
+        "forkOption": "Politique de fork pour cette clé : 'none' (un fork ne reçoit aucune valeur, par défaut), 'placeholder' (un fork reçoit une valeur de remplacement) ou 'test-value' (un fork reçoit la valeur de --test-value).",
+        "testValueOption": "Valeur reçue par un fork avec --fork test-value. Jamais la valeur du dépôt parent.",
         "rotateOption": "Reconnaître la rotation ; ignorer la précondition --current (audité comme rotation). À utiliser lors d'une rotation intentionnelle sans vérifier la valeur précédente.",
         "set": {
           "description": "Définir ou écraser un secret. Les forks n'héritent pas ; définissez explicitement sur le fork. Dans un contexte d'agent, nécessite une correspondance de digest --current (style passwd).",

@@ -2472,6 +2472,8 @@
           "empty": "No hay secretos definidos en \"{{repository}}\""
         },
         "modeOption": "Modo de entrega: 'env' (visible en entorno del contenedor, docker inspect) o 'file' (archivo tmpfs, nunca en env). Por defecto: file.",
+        "forkOption": "Política de fork para esta clave: 'none' (un fork no recibe valor, por defecto), 'placeholder' (un fork recibe un valor marcador) o 'test-value' (un fork recibe el valor de --test-value).",
+        "testValueOption": "Valor que recibe un fork con --fork test-value. Nunca el valor del repositorio padre.",
         "rotateOption": "Reconocer rotación; omitir precondición --current (auditado como rotación). Usar al rotar intencionalmente sin verificar el valor anterior.",
         "set": {
           "description": "Establecer o sobrescribir un secreto. Los forks no heredan; establece en el fork explícitamente. Bajo contexto de agente, requiere coincidencia de digest --current (estilo passwd).",
