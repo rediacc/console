@@ -349,6 +349,26 @@ CASES = [
         False,
     ),
     ("a heredoc inside a sh -c payload", "sh -c 'cat <<E\n" + S + " 99\nE'", False, True),
+    # --- the Monitor tool (#294a24a0): the harness runs the pre-bash chain for it with tool_name Monitor, and its command always runs in the background ---
+    (
+        "Monitor until-loop pausing 30s is admitted",
+        "until [ -f /tmp/done ]; do " + S + " 30; done",
+        "Monitor",
+        False,
+    ),
+    (
+        "Monitor over the background cap is refused",
+        "while true; do " + S + " 300; done",
+        "Monitor",
+        True,
+    ),
+    ("foreground Bash pause of 30s is refused", S + " 30", False, True),
+    (
+        "bash reading a heredoc pause of 30s is refused",
+        "bash <<'EOF'\n" + S + " 30\nEOF",
+        False,
+        True,
+    ),
     # --- caps ---
     ("at the cap", S + " 20", False, False),
     ("short", S + " 10", False, False),
@@ -361,12 +381,16 @@ CASES = [
 
 
 def blocked(cmd, background):
+    """`background` is True for a Bash run_in_background call, "Monitor" for a Monitor tool call, False for a foreground Bash call."""
     tool_input = {"command": cmd}
-    if background:
+    event = {"tool_name": "Bash", "tool_input": tool_input}
+    if background == "Monitor":
+        event["tool_name"] = "Monitor"
+    elif background:
         tool_input["run_in_background"] = True
     p = _harness.run(
         GUARD_ARGV,
-        input=json.dumps({"tool_input": tool_input}),
+        input=json.dumps(event),
         capture_output=True,
         text=True,
         check=False,

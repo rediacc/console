@@ -347,6 +347,9 @@ def _label(seconds):
 def run(ev):
     cmd = ev.raw("tool_input", "command")
     bg = ev.flag("tool_input", "run_in_background")
+    # The harness runs this chain for the Monitor tool too, with its own tool name (#294a24a0, measured 2026-12-08: an until-loop pausing 30 seconds was refused as a foreground pause). A Monitor command always runs in the background, so it takes the background cap.
+    if ev.field("tool_name") == "Monitor":
+        bg = "true"
 
     # The MAXIMUM sleep in the command, not the first one.
     ordered = sorted(_sleeps(cmd, ev.field("cwd") or None))
