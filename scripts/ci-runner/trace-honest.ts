@@ -8,12 +8,12 @@
  *   - `trace` re-runs the gate under strace (path-trace.ts `traceCommand`) and fails on any tracked read outside `paths ∪ GLOBAL_INPUTS ∪ leaf closure`, any listed directory (a missed lookup's nearest tracked directory included) that is neither in `lists` nor reached by a declared `paths` or `names` glob, a name-only `git ls-files` scan without the `names` it folds to (`**`, or its pathspec globs), content read through git (a narrowed `ls-files -s`, a `git diff <file>`) outside `paths`, a history read pinned to a ref that `refs` does not declare, a read inside a submodule whose gitlink is undeclared, any other git history or index read (a gate with paths may locate the repository, and read history only at the refs it declares), and any connection to the network. Each finding names the path and the fix.
  *   - `sparse` builds a directory holding ONLY the declared inputs (copied; a `lists` child or a `names` match that is not declared content enters as an EMPTY placeholder, so its name is there and its bytes are not), the dependency trees (hard-link copies, as quick-clone.ts does, so workspace links resolve inside it), the ignored build output (hard-link copies) and the read-only toolchain caches (symlinks), and runs the gate there. A verdict that differs from the same gate's run in the real tree means it needed something undeclared. It shares no code path with the tracer's attribution, so a blind spot in one (a daemon read, io_uring) is not a blind spot in both.
  *
- * WHICH GATES. Every lock entry with `paths`, `lists` or `names` and `gate: true` that is not carry-exempt or ciOnly is a candidate. `--quick` judges the candidates whose lock entry changed, or one of whose leaf-closure files changed, since the last push (quick-select.ts `resolvePushBase`), and every traced gate whose declared TS modules gained an import its inputs do not name since its ledger tree (import-drift.ts: static, no strace, so a drifted trace is re-traced without a rotation); an unresolvable base is a failure, never an empty pass. `--rotation <i>/<n>` judges bucket i of n, balanced by measured cost; `--rotation auto` takes i from the UTC day of the year over n = 3. Sparse mode takes the `--sparse-top` (default 10) costliest gates of the selection.
+ * WHICH GATES. Every lock entry with `paths`, `lists` or `names` and `gate: true` that is not carry-exempt or ciOnly is a candidate. `--quick` judges the candidates whose lock entry changed, or one of whose leaf-closure files changed, since the last push (quick-select.ts `resolvePushBase`), and every traced gate whose declared TS modules gained, in that same change, an import its inputs do not name (import-drift.ts read from the push base: static, no strace, so a drifted trace is re-traced without a rotation; `--full` reads the drift since each gate's own ledger tree instead, quickSelection); an unresolvable base is a failure, never an empty pass. The trace pass has a wall budget (`--budget-s`, QUICK_BUDGET_S by default in `--quick`, none otherwise): no trace starts after it, a running one is cut at it, and every gate it left is a named failure. `--rotation <i>/<n>` judges bucket i of n, balanced by measured cost; `--rotation auto` takes i from the UTC day of the year over n = 3. Sparse mode takes the `--sparse-top` (default 10) costliest gates of the selection.
  *
  * NEVER GREEN ON NOTHING. Zero candidates in the lock is a failure (the gate is not seeing the estate). A selection of zero is green only in `--quick`, and says how many candidates it saw and against which base. A red gate is a finding: its trace may be partial and its sparse verdict is meaningless.
  *
  * Usage:
- *   tsx scripts/ci-runner/trace-honest.ts [--mode trace|sparse|both] [--quick [--base <ref>]] [--rotation <i>/<n>|auto] [--gate <id> ...] [--origin declared|traced] [--sparse-top N] [--jobs N] [--max-log-mb N] [--list]
+ *   tsx scripts/ci-runner/trace-honest.ts [--mode trace|sparse|both] [--quick [--base <ref>] [--full]] [--budget-s N] [--rotation <i>/<n>|auto] [--gate <id> ...] [--origin declared|traced] [--sparse-top N] [--jobs N] [--max-log-mb N] [--list]
  *   tsx scripts/ci-runner/trace-honest.ts --selftest
  *
  * AS A GATE (check:ci-gate-paths-honest, PLAN-ciquick-cpu.md W3.3). Locally `--quick --mode trace` judges the gates a push changed against the push base. In CI the quality-i18n step installs strace, builds the CLI and passes `--base origin/${GITHUB_BASE_REF:-main}`, since a workflow checkout is detached and no push base resolves from a branch; that lane checks out full history, which the merge-base needs. The full rotation is `--rotation auto --mode both --sparse-top 10`; it has no scheduled CI home yet (ci-drift.yml, which the plan named, was retired, and one 15-minute lane cannot hold the union of setups a third of the estate needs), so it runs by hand.
@@ -81,6 +81,21 @@ import { TRACE_LEDGER } from './trace-ledger.js';
 const LINKED_CACHES = ['.ci/cache/toolchain', '.ci/cache/bin', '.venv'];
 const DURATIONS_REL = '.ci/cache/gate-durations.json';
 const UNPRICED_MS = 60_000;
+/**
+ * The default wall budget of a `--quick` trace pass, seconds. The gate is `slow` with a 900 s budgetS, which is also its kill timer while it is unmeasured (gate-timeout.ts), so the pass stops starting traces and cuts the running ones at 600 s, leaving the build, the selection and the report room inside that timer. A gate the pass did not finish is a named failure, never a pass. `--budget-s 0` lifts it.
+ */
+export const QUICK_BUDGET_S = 600;
+
+/** The timeout one trace may run under: its own limit, cut to what is left of the pass's budget. Undefined when the budget is spent and the trace must not start; `deadline` Infinity is no budget. */
+export function budgetedTimeoutS(
+  timeoutS: number,
+  deadline: number,
+  now: number
+): number | undefined {
+  if (deadline === Number.POSITIVE_INFINITY) return timeoutS;
+  const left = (deadline - now) / 1000;
+  return left <= 0 ? undefined : Math.min(timeoutS, left);
+}
 
 /** Bucket `index` (1-based) of `of`: the ids dealt longest first onto the lightest bucket, so every bucket costs about the same. */
 export function rotation(
@@ -137,6 +152,47 @@ export function touchedCandidates(
     if (hit !== undefined) out.push({ id: e.id, why: `leaf closure file ${hit} changed` });
   }
   return out;
+}
+
+/** What `--quick` judges, and how many traced gates' drift since their own trace it left for `--full`. */
+export interface QuickSelection {
+  selected: Array<{ id: string; why: string }>;
+  /** Traced gates whose drift was read against the run's base, not since their own trace tree (0 under `full`). */
+  sinceBase: number;
+}
+
+/**
+ * The `--quick` selection. The touched half is touchedCandidates. The drift half (import-drift.ts) reads, by default, only the imports THIS change added to a gate's declared modules: it diffs from `base`, the run's merge base, not from each gate's ledger tree. An import gained in an EARLIER change was that change's run to catch, and `full` (`--quick --full`) reads it again since each trace. Read since the ledger trees, one runner file changed on 2026-12-08 re-traced 79 gates whose declared globs it did not even need to touch, check:ci-account-server among them, and the gate was still running at 29 minutes (#4580b320).
+ */
+export function quickSelection(
+  candidates: readonly LockEntry[],
+  baseLock: ReadonlyMap<string, LockEntry>,
+  changed: ReadonlySet<string>,
+  leafFilesOf: (e: LockEntry) => ReadonlySet<string>,
+  ledger: Readonly<Record<string, { tree: string; verdict: string } | undefined>>,
+  gainedOf: (
+    rows: ReadonlyArray<{ e: LockEntry; tree: string }>
+  ) => ReadonlyMap<string, readonly string[] | null>,
+  base: string,
+  full: boolean
+): QuickSelection {
+  const selected = touchedCandidates(candidates, baseLock, changed, leafFilesOf);
+  const have = new Set(selected.map((x) => x.id));
+  const rows = candidates.flatMap((e) => {
+    const row = ledger[e.id];
+    if (have.has(e.id) || e.pathsOrigin !== 'traced' || row?.verdict !== 'paths') return [];
+    return [{ e, tree: full ? row.tree : base }];
+  });
+  const gained = gainedOf(rows);
+  for (const { e } of rows) {
+    const g = gained.get(e.id);
+    if (g !== null && g !== undefined && g.length > 0)
+      selected.push({
+        id: e.id,
+        why: `its declared modules gained ${g.length} import(s) outside its paths since ${full ? 'its trace' : 'the base'} (${g.slice(0, 2).join(', ')})`,
+      });
+  }
+  return { selected, sinceBase: full ? 0 : rows.length };
 }
 
 // ---------------------------------------------------------------------------
@@ -644,6 +700,10 @@ function removeSparse(dir: string): void {
 interface Args {
   mode: 'trace' | 'sparse' | 'both';
   quick: boolean;
+  /** `--full`: in `--quick`, read each traced gate's import drift since its own ledger tree, not only the imports this change added. */
+  full: boolean;
+  /** `--budget-s`: the wall budget of the whole trace pass, seconds; 0 is none. A gate not traced inside it is a named failure. */
+  budgetS: number;
   base?: string;
   rotation?: string;
   gates: string[];
@@ -680,6 +740,8 @@ function parseArgs(argv: string[]): Args {
   const a: Args = {
     mode: 'trace',
     quick: false,
+    full: false,
+    budgetS: -1,
     gates: [],
     sparseTop: 10,
     jobs: Math.max(1, Math.floor(os.cpus().length / 4)),
@@ -702,6 +764,8 @@ function parseArgs(argv: string[]): Args {
         throw new Error(`--mode takes trace, sparse or both, got ${m}`);
       a.mode = m;
     } else if (t === '--quick') a.quick = true;
+    else if (t === '--full') a.full = true;
+    else if (t === '--budget-s') a.budgetS = seconds(t, val(), 0);
     else if (t === '--base') a.base = val();
     else if (t === '--rotation') a.rotation = val();
     else if (t === '--gate') a.gates.push(val());
@@ -715,6 +779,8 @@ function parseArgs(argv: string[]): Args {
     else if (t === '--origin') a.origin = val();
     else throw new Error(`unknown argument ${t}`);
   }
+  if (a.full && !a.quick) throw new Error('--full widens --quick and means nothing without it');
+  if (a.budgetS < 0) a.budgetS = a.quick ? QUICK_BUDGET_S : 0;
   return a;
 }
 
@@ -969,25 +1035,23 @@ async function main(argv: string[]): Promise<number> {
         e,
       ])
     );
-    selected = touchedCandidates(candidates, baseLock, changed, leafFilesOf);
-    // A declared module that gained an import since the gate was traced: its recorded paths are stale although neither its entry nor its leaf closure changed.
-    const have = new Set(selected.map((x) => x.id));
-    const rows = candidates.flatMap((e) => {
-      const row = TRACE_LEDGER[e.id];
-      return !have.has(e.id) && e.pathsOrigin === 'traced' && row?.verdict === 'paths'
-        ? [{ e, tree: row.tree }]
-        : [];
-    });
-    const gained = makeNewImports(args.root)(rows);
-    for (const { e } of rows) {
-      const g = gained.get(e.id);
-      if (g !== null && g !== undefined && g.length > 0)
-        selected.push({
-          id: e.id,
-          why: `its declared modules gained ${g.length} import(s) outside its paths since its trace (${g.slice(0, 2).join(', ')})`,
-        });
-    }
-    scope = `quick: ${changed.size} changed file(s) since ${via} (${mergeBase.slice(0, 10)})`;
+    // A declared module that gained an import in this change (since its own trace under --full): the gate's recorded paths are stale although neither its entry nor its leaf closure changed (quickSelection).
+    const q = quickSelection(
+      candidates,
+      baseLock,
+      changed,
+      leafFilesOf,
+      TRACE_LEDGER,
+      makeNewImports(args.root),
+      mergeBase,
+      args.full
+    );
+    selected = q.selected;
+    if (q.sinceBase > 0)
+      console.error(
+        `trace-honest: import drift of ${q.sinceBase} traced gate(s) read since the base (${mergeBase.slice(0, 10)}), NOT since each gate's own trace; \`--quick --full\` reads it since each trace`
+      );
+    scope = `quick${args.full ? ' --full' : ''}: ${changed.size} changed file(s) since ${via} (${mergeBase.slice(0, 10)})`;
   } else if (args.rotation !== undefined) {
     const { index, of } = rotationIndex(args.rotation, new Date());
     selected = rotation([...byId.keys()], ledgerCost(TRACE_LEDGER), index, of).map((id) => ({
@@ -1036,6 +1100,9 @@ async function main(argv: string[]): Promise<number> {
   openedLease = await openLease({ root: REPO_ROOT, warn });
   console.error(`trace-honest: ${openedLease.note}`);
   const cores = new GateCores(openedLease, args.jobs, { warn });
+  // THE WALL BUDGET (--budget-s, QUICK_BUDGET_S in --quick): no trace starts after it and a running one is cut at it; each gate it left is named below and fails the pass.
+  const deadline = args.budgetS > 0 ? Date.now() + args.budgetS * 1000 : Number.POSITIVE_INFINITY;
+  const unreached: Array<{ id: string; state: string }> = [];
   if (args.mode !== 'sparse') {
     const ownClosure = needsClosure(SELF_ID, lockById);
     await claimPool(
@@ -1055,6 +1122,10 @@ async function main(argv: string[]): Promise<number> {
           );
           return;
         }
+        if (budgetedTimeoutS(args.timeoutS, deadline, Date.now()) === undefined) {
+          unreached.push({ id, state: 'not started' });
+          return;
+        }
         // Wait for room for every parallel trace's logs before each one starts; refuse rather than fill the disk.
         const space = await waitForFreeSpace(
           runRoot('path-trace-'),
@@ -1072,9 +1143,23 @@ async function main(argv: string[]): Promise<number> {
           return;
         }
         const grant = await cores.take(id);
-        const run = await traceCommand(e.run, view.root, traceOptionsFor(id, args, grant)).finally(
-          () => cores.give(grant)
-        );
+        const timeoutS = budgetedTimeoutS(args.timeoutS, deadline, Date.now());
+        if (timeoutS === undefined) {
+          cores.give(grant);
+          unreached.push({ id, state: 'not started' });
+          return;
+        }
+        const run = await traceCommand(
+          e.run,
+          view.root,
+          traceOptionsFor(id, { ...args, timeoutS }, grant)
+        ).finally(() => cores.give(grant));
+        if (run.exit === 124 && timeoutS < args.timeoutS) {
+          traced++;
+          unreached.push({ id, state: `cut after ${run.seconds}s` });
+          console.error(`  trace  CUT   ${id} (${why}; the ${args.budgetS}s budget ran out)`);
+          return;
+        }
         const f = run.capped
           ? capFindings(id, run, args.maxLogMb)
           : traceFindings(
@@ -1154,6 +1239,19 @@ async function main(argv: string[]): Promise<number> {
         await finishSparse(dir, removeSparse, () => serialCores.give(grant));
       }
     }
+  }
+  if (unreached.length > 0) {
+    const ids = unreached.map((u) => u.id);
+    console.error(
+      `trace-honest: the ${args.budgetS}s wall budget ran out before ${unreached.length} of ${selected.length} selected gate(s) were traced; their declared inputs were NOT judged`
+    );
+    for (const u of unreached)
+      findings.push({
+        id: u.id,
+        mode: 'trace',
+        what: `not judged: the ${args.budgetS}s wall budget ran out (${u.state})`,
+        fix: `trace by name, which has no budget: npx tsx scripts/ci-runner/trace-honest.ts --mode trace ${ids.map((id) => `--gate ${id}`).join(' ')}; or raise --budget-s`,
+      });
   }
   if (findings.length > 0) {
     console.error(
@@ -1510,6 +1608,85 @@ async function selftest(): Promise<number> {
       gi(['x.ts'], []).length === 0,
     'CONTROL: drift ignores an import the trace already saw, a covered one and a dropped one'
   );
+  {
+    // The quick bound (#4580b320): a lock change touching one gate re-traces that gate, not every gate whose trace drifted in some earlier change.
+    const lockChanged = { ...entry, id: 'q:lock', paths: ['q/**'] };
+    const drifted = { ...entry, id: 'q:drift', paths: ['d/**'] };
+    const declaredHit = { ...entry, id: 'q:declared', paths: ['e/**'] };
+    const qBase = new Map<string, LockEntry>([
+      ['q:lock', { ...lockChanged, paths: ['q/old/**'] }],
+      ['q:drift', drifted],
+      ['q:declared', declaredHit],
+    ]);
+    const ledger = {
+      'q:drift': { tree: 't0', verdict: 'paths' },
+      'q:declared': { tree: 't0', verdict: 'paths' },
+    };
+    // The import-drift oracle as git would answer it: since each trace tree (t0) every traced gate gained an import in some earlier change; since the run's base only the gates in `added` did, in this change.
+    const trees: string[] = [];
+    const oracle =
+      (added: readonly string[]) =>
+      (rows: ReadonlyArray<{ e: LockEntry; tree: string }>): Map<string, string[]> => {
+        for (const r of rows) trees.push(`${r.e.id}@${r.tree}`);
+        return new Map(
+          rows.map((r) => [r.e.id, r.tree === 't0' || added.includes(r.e.id) ? ['z.ts'] : []])
+        );
+      };
+    const pick = (changed: string[], added: string[], full: boolean): QuickSelection =>
+      quickSelection(
+        [lockChanged, drifted, declaredHit],
+        qBase,
+        new Set(changed),
+        () => new Set(),
+        ledger,
+        oracle(added),
+        'BASE',
+        full
+      );
+    const ids = (q: QuickSelection): string => q.selected.map((x) => x.id).join() || 'none';
+    const one = pick([LOCK_REL], [], false);
+    check(
+      ids(one) === 'q:lock' &&
+        one.sinceBase === 2 &&
+        trees.join() === 'q:drift@BASE,q:declared@BASE',
+      `quick: a lock change touching one gate re-traces only that gate, its drift read since the base (got ${ids(one)}; asked ${trees.join()})`
+    );
+    const declared = pick([LOCK_REL, 'e/mod.ts'], ['q:declared'], false);
+    check(
+      ids(declared) === 'q:lock,q:declared',
+      `CONTROL: quick still re-traces a gate whose declared module the change gave a new import (got ${ids(declared)})`
+    );
+    trees.length = 0;
+    const full = pick([LOCK_REL], [], true);
+    check(
+      ids(full) === 'q:lock,q:drift,q:declared' &&
+        full.sinceBase === 0 &&
+        trees.join() === 'q:drift@t0,q:declared@t0',
+      `CONTROL: --quick --full still reads every traced gate's drift since its own trace (got ${ids(full)})`
+    );
+    check(
+      budgetedTimeoutS(1800, Number.POSITIVE_INFINITY, 5) === 1800 &&
+        budgetedTimeoutS(1800, 10_000, 4_000) === 6 &&
+        budgetedTimeoutS(5, 10_000, 4_000) === 5 &&
+        budgetedTimeoutS(1800, 10_000, 10_000) === undefined,
+      'budget: no budget keeps the trace timeout, a budget cuts it to what is left, and a spent budget starts nothing'
+    );
+    const quickArgs = parseArgs(['--quick']);
+    const plainArgs = parseArgs(['--gate', 'x']);
+    let fullAlone = '';
+    try {
+      parseArgs(['--full']);
+    } catch (e) {
+      fullAlone = (e as Error).message;
+    }
+    check(
+      quickArgs.budgetS === QUICK_BUDGET_S &&
+        plainArgs.budgetS === 0 &&
+        parseArgs(['--quick', '--budget-s', '0']).budgetS === 0 &&
+        fullAlone.includes('without it'),
+      `budget: --quick defaults to ${QUICK_BUDGET_S}s, a named run and --budget-s 0 to none, and --full alone is refused (${quickArgs.budgetS}, ${plainArgs.budgetS}, "${fullAlone}")`
+    );
+  }
   const blobs = catBlobs(REPO_ROOT, ['HEAD:package.json', 'HEAD:no/such/path.ts']);
   check(
     blobs.get('HEAD:package.json')?.includes('"name"') === true &&
@@ -1659,6 +1836,15 @@ async function selftest(): Promise<number> {
         pathsOrigin: 'traced',
         leaves: ['tool.sh'],
       },
+      // Outlives any short --budget-s: the wall-budget control below cuts it.
+      {
+        id: 'g:slow',
+        run: 'cat a.txt >/dev/null && sleep 15',
+        gate: true,
+        paths: ['a.txt'],
+        pathsOrigin: 'traced',
+        leaves: ['tool.sh'],
+      },
       // The W2.5 accept fixture: `python3 -m` from the root reading two files, declared with and without its listings.
       {
         id: 'g:py',
@@ -1743,6 +1929,35 @@ async function selftest(): Promise<number> {
         `${mode} mode fails the undeclared-read fixture (rc=${liar.status})`
       );
     }
+    // THE WALL BUDGET: a trace still running at the budget is cut and the gate queued behind it never starts; both are named failures, never a pass.
+    const t0 = Date.now();
+    const cut = run(
+      '--mode',
+      'trace',
+      '--jobs',
+      '1',
+      '--budget-s',
+      '3',
+      '--gate',
+      'g:slow',
+      '--gate',
+      'g:honest'
+    );
+    const cutS = (Date.now() - t0) / 1000;
+    const cutOk =
+      cut.status === 1 &&
+      cut.err.includes('g:slow [trace] not judged: the 3s wall budget ran out (cut after') &&
+      cut.err.includes('g:honest [trace] not judged: the 3s wall budget ran out (not started)') &&
+      cutS < 12;
+    check(
+      cutOk,
+      `a 3 s budget cuts a 15 s trace and names the gate it never started, rc 1 in ${cutS.toFixed(1)}s (rc=${cut.status}) ${cutOk ? '' : cut.err.slice(-800)}`
+    );
+    const roomy = run('--mode', 'trace', '--budget-s', '120', '--gate', 'g:honest');
+    check(
+      roomy.status === 0,
+      `CONTROL: a budget the trace fits inside passes (rc=${roomy.status})`
+    );
     // The trace forces the vitest module cache off whatever the caller exports, so a warm cache never decides a verdict (PR-TASK 79b7e92e).
     const warmEnv = spawnSync(tsx, [self, '--root', dir, '--mode', 'trace', '--gate', 'g:honest'], {
       encoding: 'utf8',
@@ -1801,14 +2016,14 @@ async function selftest(): Promise<number> {
         `a non-numeric ${flag} is refused in one line with no stack, not read as NaN and a green on nothing (rc=${bad.status})`
       );
     }
-    const empty = run('--mode', 'trace', '--rotation', '8/8');
+    const empty = run('--mode', 'trace', '--rotation', '9/9');
     check(
       empty.status === 1 && empty.err.includes('a zero selection is green only in --quick'),
-      `an empty rotation bucket (8/8 of 7 candidates) fails outside --quick (rc=${empty.status})`
+      `an empty rotation bucket (9/9 of 8 candidates) fails outside --quick (rc=${empty.status})`
     );
-    const full = run('--rotation', '1/7', '--list');
+    const full = run('--rotation', '1/8', '--list');
     check(
-      full.status === 0 && full.err.includes('selected (rotation 1/7)'),
+      full.status === 0 && full.err.includes('selected (rotation 1/8)'),
       `CONTROL: a non-empty rotation bucket still lists and exits 0 (rc=${full.status})`
     );
     // WIRING: main deals the rotation from the tracked ledger, so re-pricing every candidate in the root's gate-durations cache moves no gate between buckets. Against the old cost source this fails: the cache below inverts the order.
