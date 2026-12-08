@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import shutil
 from typing import TYPE_CHECKING
 
@@ -12,6 +13,9 @@ from rediacc_ci.tests import sqlite_tracking
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
+
+# The preview workers.dev subdomain is a repo variable and `rediacc_ci.deploy.preview_host` fails when it is unset; the suite runs with `rediacc` so its recorded hosts hold, and a test of the unset case deletes it. Set at import because some modules render hosts at collection.
+os.environ.setdefault("CLOUDFLARE_PREVIEW_WORKERS_SUBDOMAIN", "rediacc")
 
 
 @pytest.fixture(autouse=True)

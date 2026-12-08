@@ -47,7 +47,11 @@ CREDENTIALS = {
     "CLOUDFLARE_API_TOKEN": "tok-fixture",
     "CLOUDFLARE_ACCOUNT_ID": "acct-fixture",
 }
-BASE_ENV = {**CREDENTIALS, "TURNSTILE_SITE_KEY": SITE_KEY}
+BASE_ENV = {
+    **CREDENTIALS,
+    "TURNSTILE_SITE_KEY": SITE_KEY,
+    "CLOUDFLARE_PREVIEW_WORKERS_SUBDOMAIN": "rediacc",
+}
 
 # A MODEL of `wrangler d1`, not wrangler. Serves and mutates a JSON state file mapping database name to uuid, so "does this database exist" is a real question with a real answer that a delete and a create both change.
 #

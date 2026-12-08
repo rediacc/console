@@ -110,7 +110,13 @@ import typing
 
 from rediacc_ci import log
 from rediacc_ci.core import common, wrangler
-from rediacc_ci.deploy import deploy_record, deploy_signer, preview_name, preview_signer
+from rediacc_ci.deploy import (
+    deploy_record,
+    deploy_signer,
+    preview_host,
+    preview_name,
+    preview_signer,
+)
 from rediacc_ci.well_known import APEX_DOMAIN, INFRA_DOMAIN
 
 # This module's own dotted name, the prefix of every diagnostic it prints (the same name `python3 -m` runs it by). A literal, because `__name__` is `__main__` under `-m`.
@@ -190,8 +196,8 @@ OPS_HEALTH_INGEST_URL = ""
 ACCOUNT_FORENSICS_S3_BUCKET = ""
 ACCOUNT_FORENSICS_S3_REGION = ""
 # WebAuthn binds to the preview's own workers.dev host, never a production relying party.
-WEBAUTHN_RP_ID = "%s.rediacc.workers.dev"
-WEBAUTHN_ORIGIN = "https://%s.rediacc.workers.dev"
+WEBAUTHN_RP_ID = "%s.@PREVIEW_WORKERS_SUFFIX@"
+WEBAUTHN_ORIGIN = "https://%s.@PREVIEW_WORKERS_SUFFIX@"
 # A preview binds no licence signer (PLAN-preview-signer, Context 11): PR-written code must never
 # reach a signer holding the production key. This flag, admitted under ENVIRONMENT = "preview"
 # alone, lets the account Worker serve without LICENSE_SIGNER; every signing route answers
@@ -481,7 +487,13 @@ def preview_toml(worker_name: str, db_name: str, db_uuid: str) -> str:
     THE TRAILING NEWLINE IS THE HEREDOC'S. A `cat > f <<TOML` writes each line
     with its newline, so the file ends with exactly one.
     """
-    return PREVIEW_TOML % (worker_name, worker_name, worker_name, db_name, db_uuid)
+    return PREVIEW_TOML.replace("@PREVIEW_WORKERS_SUFFIX@", preview_host.suffix()) % (
+        worker_name,
+        worker_name,
+        worker_name,
+        db_name,
+        db_uuid,
+    )
 
 
 # What wrangler prints when `d1 info` names a database that does not exist (Cloudflare API error 7404). That is the one non-zero exit `get_d1_uuid` reads as "absent"; every other non-zero exit is a failed lookup.

@@ -28,7 +28,7 @@ from pathlib import Path
 
 from rediacc_ci import log, paths
 from rediacc_ci.core import wrangler
-from rediacc_ci.deploy import preview_name
+from rediacc_ci.deploy import preview_host, preview_name
 from rediacc_ci.testrun import seed_smoke
 
 EMAIL_RE = re.compile(r"^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$")
@@ -101,7 +101,7 @@ def build_sql(name: str, email: str, now: datetime.datetime, token_hash: str) ->
 
 
 def sign_in_link(name: str, raw_token: str) -> str:
-    return f"https://{name}.rediacc.workers.dev/account/magic-link/verify?token={raw_token}"
+    return f"{preview_host.url(name)}/account/magic-link/verify?token={raw_token}"
 
 
 Runner = Callable[..., subprocess.CompletedProcess[str]]

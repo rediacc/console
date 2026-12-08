@@ -35,6 +35,7 @@ Exit 0 clean, 1 on a finding, 2 when the controls fail or no verdict is possible
 from __future__ import annotations
 
 import json
+import os
 import pathlib
 import sys
 import tomllib
@@ -105,6 +106,8 @@ def shape(doc: dict) -> dict:
 
 def preview_text() -> str:
     """The preview config deploy_www writes for a PR, with placeholder names (only the [vars] and binding names are read)."""
+    # Only variable names are read, never the host, so the gate needs no registered workers.dev subdomain (deploy_www.preview_toml refuses to render without one).
+    os.environ.setdefault("CLOUDFLARE_PREVIEW_WORKERS_SUBDOMAIN", "placeholder")
     return deploy_www.preview_toml("pr-0", "account-pr-0", "uuid-pr-0")
 
 

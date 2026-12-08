@@ -1645,7 +1645,6 @@ jobs:
             GITHUB_APP_PRIVATE_KEY > BWS_GITHUB_APP_PRIVATE_KEY
             CLOUDFLARE_API_TOKEN_PREVIEW > BWS_CLOUDFLARE_API_TOKEN_PREVIEW
             GITHUB_APP_ID > BWS_APP_ID
-            CLOUDFLARE_ACCOUNT_ID > BWS_CLOUDFLARE_ACCOUNT_ID
             ROOT_EMAIL > BWS_ROOT_EMAIL
             PREVIEW_NAME_KEY > BWS_PREVIEW_NAME_KEY
       - uses: ./.github/actions/app-token
@@ -1718,6 +1717,15 @@ jobs:
           list="$(PYTHONPATH=.ci python3 -c 'from rediacc_ci.deploy import deploy_www as d; print(" ".join(d.FORMAT_CONSTANTS))')"
           read -r -a files <<<"${list}" && git -C private/renet diff "${base}" "${head}" -- "${files[@]}" > "${RUNNER_TEMP}/renet.diff"
 
+      # The preview account and its workers.dev subdomain come from .ci/config/preview-account.json through
+      # rediacc_ci.deploy.preview_host, which fails here with a clear message while the subdomain is unset.
+      - name: Select the preview account
+        run: |
+          {
+            echo "PREVIEW_CLOUDFLARE_ACCOUNT_ID=$(PYTHONPATH=.ci python3 -m rediacc_ci.deploy.preview_host account-id)"
+            echo "CLOUDFLARE_PREVIEW_WORKERS_SUBDOMAIN=$(PYTHONPATH=.ci python3 -m rediacc_ci.deploy.preview_host subdomain)"
+          } >> "$GITHUB_ENV"
+
       - name: Download preview pages artifact
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
@@ -1736,7 +1744,7 @@ jobs:
         run: npx tsx scripts/preview-turnstile.ts create "${PR_NUMBER}" "${PREVIEW_NAME}"
         env:
           CLOUDFLARE_API_TOKEN: ${{ env.BWS_CLOUDFLARE_API_TOKEN_PREVIEW }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ env.BWS_CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ env.PREVIEW_CLOUDFLARE_ACCOUNT_ID }}
 
       - name: Build account portal
         run: npm install && npx vite build --outDir ../../../workers/www/dist/account
@@ -1779,7 +1787,7 @@ jobs:
           --renet-diff "${RUNNER_TEMP}/renet.diff"
         env:
           CLOUDFLARE_API_TOKEN: ${{ env.BWS_CLOUDFLARE_API_TOKEN_PREVIEW }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ env.BWS_CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ env.PREVIEW_CLOUDFLARE_ACCOUNT_ID }}
 
       # The preview Worker holds NO production secret (PLAN-pr-path-ephemeral-credentials D3). Its tunnel key,
       # session secret and server API key are generated here for this preview and pushed through the stdin of one
@@ -1791,7 +1799,7 @@ jobs:
         id: preview-secrets
         env:
           CLOUDFLARE_API_TOKEN: ${{ env.BWS_CLOUDFLARE_API_TOKEN_PREVIEW }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ env.BWS_CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ env.PREVIEW_CLOUDFLARE_ACCOUNT_ID }}
           ACCOUNT_ED25519_PUBLIC_KEY: ${{ env.BWS_ACCOUNT_ED25519_PUBLIC_KEY }}
           ROOT_EMAIL: ${{ env.BWS_ROOT_EMAIL }}
           # Per-PR Turnstile secret comes from the create-widget step above,
@@ -1808,7 +1816,7 @@ jobs:
             echo "## Preview Deployment"
             echo ""
             echo "**PR:** #${PR_NUMBER}"
-            echo "**Address:** https://<name>.rediacc.workers.dev, where <name> is printed by \`PYTHONPATH=.ci python3 -m rediacc_ci.deploy.preview_name --pr ${PR_NUMBER}\` with PREVIEW_NAME_KEY set"
+            echo "**Address:** https://<name>.<the preview workers.dev subdomain>, where <name> is printed by \`PYTHONPATH=.ci python3 -m rediacc_ci.deploy.preview_name --pr ${PR_NUMBER}\` with PREVIEW_NAME_KEY set"
           } >> "$GITHUB_STEP_SUMMARY"
 
   # ============================================================================
@@ -1862,8 +1870,16 @@ jobs:
           secrets: |
             ACCOUNT_ED25519_PUBLIC_KEY > BWS_ACCOUNT_ED25519_PUBLIC_KEY
             CLOUDFLARE_API_TOKEN_PREVIEW > BWS_CLOUDFLARE_API_TOKEN_PREVIEW
-            CLOUDFLARE_ACCOUNT_ID > BWS_CLOUDFLARE_ACCOUNT_ID
             PREVIEW_NAME_KEY > BWS_PREVIEW_NAME_KEY
+
+      # The preview account and its workers.dev subdomain come from .ci/config/preview-account.json through
+      # rediacc_ci.deploy.preview_host, which fails here with a clear message while the subdomain is unset.
+      - name: Select the preview account
+        run: |
+          {
+            echo "PREVIEW_CLOUDFLARE_ACCOUNT_ID=$(PYTHONPATH=.ci python3 -m rediacc_ci.deploy.preview_host account-id)"
+            echo "CLOUDFLARE_PREVIEW_WORKERS_SUBDOMAIN=$(PYTHONPATH=.ci python3 -m rediacc_ci.deploy.preview_host subdomain)"
+          } >> "$GITHUB_ENV"
 
       # Derived again here, not taken from deploy-preview: a masked value cannot travel as a job output (see
       # "Derive the preview name" in deploy-preview).
@@ -1875,7 +1891,7 @@ jobs:
           echo "::add-mask::${name}"
           {
             echo "PREVIEW_NAME=${name}"
-            echo "PREVIEW_URL=https://${name}.rediacc.workers.dev"
+            echo "PREVIEW_URL=$(PYTHONPATH=.ci python3 -m rediacc_ci.deploy.preview_host "${name}")"
           } >> "$GITHUB_ENV"
 
       # No app-token step here on purpose: this job checks out no submodules
@@ -1909,7 +1925,7 @@ jobs:
         run: PYTHONPATH=.ci python3 -m rediacc_ci.testrun.seed_smoke
         env:
           CLOUDFLARE_API_TOKEN: ${{ env.BWS_CLOUDFLARE_API_TOKEN_PREVIEW }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ env.BWS_CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ env.PREVIEW_CLOUDFLARE_ACCOUNT_ID }}
           ACCOUNT_JWT_SECRET: ${{ env.SMOKE_SEED }}
 
       - name: Wait for preview worker

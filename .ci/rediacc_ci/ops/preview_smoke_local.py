@@ -25,6 +25,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 
 from rediacc_ci.core import gh_retry
+from rediacc_ci.deploy import preview_host
 
 RECEIPT_DIR = ".ci/cache/preview-smoke"
 
@@ -68,7 +69,7 @@ def preview_name(pr: int, run: Runner = _run, cwd=None) -> str:
 def steps(name: str, pr: int, manifest: str, renet_diff: str) -> list[Step]:
     """The CI smoke path as argv rows, in CI's order."""
     py = [sys.executable, "-m"]
-    url = "https://%s.rediacc.workers.dev" % name
+    url = preview_host.url(name)
     pyenv = {"PYTHONPATH": ".ci", "PREVIEW_NAME": name, "PR_NUMBER": str(pr), "PREVIEW_URL": url}
     deploy = [*py, "rediacc_ci.deploy.deploy_www", "--name", name]
     if manifest:

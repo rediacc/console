@@ -18,7 +18,7 @@ import urllib.error
 import urllib.request
 
 from rediacc_ci.core import common, https
-from rediacc_ci.deploy import preview_name
+from rediacc_ci.deploy import preview_host, preview_name
 
 SELF = "rediacc_ci.deploy.wait_for_preview_worker"
 
@@ -68,7 +68,7 @@ def main(argv: list[str]) -> int:
                 file=sys.stderr,
             )
             return 1
-        preview_url = f"https://{name}.rediacc.workers.dev"
+        preview_url = preview_host.url(name)
 
     required_streak = int(os.environ.get("REQUIRED_STREAK", "3"))
     max_attempts = int(os.environ.get("MAX_ATTEMPTS", "60"))

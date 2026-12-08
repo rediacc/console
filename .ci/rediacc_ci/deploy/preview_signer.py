@@ -28,7 +28,7 @@ import typing
 
 from rediacc_ci import paths
 from rediacc_ci.core import account, wrangler
-from rediacc_ci.deploy import deploy_signer, preview_name
+from rediacc_ci.deploy import deploy_signer, preview_host, preview_name
 from rediacc_ci.enterprise import control_db
 
 SELF = "rediacc_ci.deploy.preview_signer"
@@ -40,7 +40,6 @@ SUFFIX = "-signer"
 REGION = "eu"
 CENTRAL_SIGNER = "signer-bench-eu"
 CENTRAL_ENTRYPOINT = "LicenseSigner"
-HOST_FMT = "%s.rediacc.workers.dev"
 DB_NAME_FMT = "account-pr-%s"
 
 PRIVATE_KEY = "DELEGATED_PRIVATE_KEY"
@@ -105,7 +104,7 @@ def render_values(name: str, pr: str, db_id: str) -> dict[str, str]:
         "WORKER": signer_name(name),
         "PREVIEW_NAME": name,
         "REGION": REGION,
-        "PREVIEW_HOST": HOST_FMT % name,
+        "PREVIEW_HOST": preview_host.host(name),
         "SHARED_DB": DB_NAME_FMT % pr,
         "SHARED_DB_ID": db_id,
         "CENTRAL_SIGNER": CENTRAL_SIGNER,
@@ -141,7 +140,7 @@ def config_refusals(text: str, name: str, pr: str) -> list[str]:
     d1 = doc.get("d1_databases", [])
     if [(d.get("binding"), d.get("database_name")) for d in d1] != [("SHARED", DB_NAME_FMT % pr)]:
         reasons.append("d1 bindings are not exactly SHARED on the preview's own database")
-    host = HOST_FMT % name
+    host = preview_host.host(name)
     if doc.get("vars", {}).get("SHARED_HOSTS") != host:
         reasons.append("vars.SHARED_HOSTS is not the preview's one host")
     central = [s for s in doc.get("services", []) if s.get("binding") == "CENTRAL_SIGNER"]
