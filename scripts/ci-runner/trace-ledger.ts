@@ -271,15 +271,13 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     seconds: 6.9,
   },
   'check:ci-ai-command-cards': {
-    tracedAt: '2026-12-08T10:13Z',
+    tracedAt: '2026-12-08T10:16Z',
     tree: 'acd4873225643f3f0bd42b18188f0f3ddd36074a',
-    verdict: 'whole-tree',
-    reason:
-      'exited 1 under the trace, so the read set may be partial; fix the gate or its environment and re-trace',
+    verdict: 'paths',
     reads: 104,
     listed: 4,
     coveragePct: 0.6,
-    seconds: 1.2,
+    seconds: 2,
   },
   'check:ci-allowlist-key-matching': {
     tracedAt: '2026-12-06T08:49Z',
