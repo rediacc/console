@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-08T18:53:32.302Z",
+  "generatedAt": "2026-12-08T21:08:34.537Z",
   "legs": [
     {
       "index": 1,
@@ -265,6 +265,7 @@
         "pytest:.ci/rediacc_ci/tests/test_infra_obs_mirror.py",
         "pytest:.ci/rediacc_ci/tests/test_local_gates_red_waiver.py",
         "pytest:.ci/rediacc_ci/tests/test_onprem_suite_config_edit.py",
+        "pytest:.ci/rediacc_ci/tests/test_ops_bao_map_refresh.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_deploy_bench.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_dmarc_reports.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_health_tls.py",
@@ -801,6 +802,7 @@
         "pytest:.ci/rediacc_ci/tests/test_deploy_sync_media_to_r2.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_upload_repos_to_r2.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_wait_for_preview_worker.py",
+        "pytest:.ci/rediacc_ci/tests/test_dev_bao_rotate.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_brief_facts.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_blame.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_followups.py",
@@ -1174,6 +1176,7 @@
         "pytest:.ci/rediacc_ci/tests/test_drills_identity.py",
         "pytest:.ci/rediacc_ci/tests/test_drills_license_flavor.py",
         "pytest:.ci/rediacc_ci/tests/test_drills_vm_check_trigger.py",
+        "pytest:.ci/rediacc_ci/tests/test_enterprise_bao_store.py",
         "pytest:.ci/rediacc_ci/tests/test_enterprise_configs.py",
         "pytest:.ci/rediacc_ci/tests/test_enterprise_names.py",
         "pytest:.ci/rediacc_ci/tests/test_enterprise_reapply.py",
