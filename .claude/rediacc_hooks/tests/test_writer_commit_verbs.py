@@ -503,6 +503,26 @@ def test_a_same_run_redefining_prefix_fails_a_verb_outside_the_known_ones_closed
     assert "can redefine" in err, err
 
 
+def test_every_same_run_row_needs_the_prefix_reading(world):
+    """CONTROL (review 320e4216.4): with the same-run prefix reading planted out every SAME_RUN_REDEFINING row is admitted, so each row fails only through `_redefining_prefix`; the GIT_TRACE prefix row of HARMLESS_TEXT cannot tell the two apart and is no proof."""
+    root, _lease = world
+    path = pathlib.Path(guards.load(STEM).__file__)
+    src = path.read_text(encoding="utf-8")
+    old = "        judged = redefining or _redefining_prefix(run)\n"
+    assert src.count(old) == 1, "the plant no longer applies"
+    namespace = {"__name__": "no_prefix_guard", "__file__": str(path)}
+    exec(
+        compile(src.replace(old, "        judged = redefining\n"), "no_prefix_guard", "exec"),
+        namespace,
+    )
+    planted = types.SimpleNamespace(run=namespace["run"])
+    still = [
+        r for r, c in SAME_RUN_REDEFINING if _verdict(c, root, "general-purpose", module=planted)[0]
+    ]
+    assert not still, "rows refused without the prefix reading: %r" % still
+    assert all(_verdict(c, root, "general-purpose")[0] for _, c in SAME_RUN_REDEFINING)
+
+
 def test_a_same_run_prefix_leaves_a_known_plain_verb_admitted(world):
     """CONTROL: a plain verb under the same prefix is judged as typed, as it is after an earlier assignment."""
     root, _lease = world
