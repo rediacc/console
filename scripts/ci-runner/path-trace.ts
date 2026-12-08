@@ -5471,7 +5471,8 @@ export async function logCapCases(check: (ok: boolean, label: string) => void): 
     // a7298eaa.2: --keep-logs puts the logs outside the run dir and leaves them; without it nothing is announced or left.
     const kept = async (keepLogs: boolean): Promise<string | undefined> => {
       const lines: string[] = [];
-      const realWrite = process.stderr.write;
+      // The slot is put back as it was, never as a saved copy assigned in place: Node answers `write` from the prototype, so the assignment left an own property shadowing it (review f797ca53.3's sibling).
+      const own = Object.getOwnPropertyDescriptor(process.stderr, 'write');
       process.stderr.write = ((chunk: string | Uint8Array): boolean => {
         lines.push(String(chunk));
         return true;
@@ -5483,11 +5484,16 @@ export async function logCapCases(check: (ok: boolean, label: string) => void): 
           keepLogs,
         });
       } finally {
-        process.stderr.write = realWrite;
+        if (own === undefined) delete (process.stderr as { write?: unknown }).write;
+        else Object.defineProperty(process.stderr, 'write', own);
       }
       return /logs in (\S+)/.exec(lines.join(''))?.[1];
     };
     const keptDir = await kept(true);
+    check(
+      !Object.hasOwn(process.stderr, 'write'),
+      'kept() puts process.stderr.write back in its own slot: no own property is left shadowing the prototype'
+    );
     try {
       check(
         keptDir !== undefined &&
