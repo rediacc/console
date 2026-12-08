@@ -43,6 +43,9 @@ from rediacc_ci.release import release_notes
 
 BASE_BRANCH = "main"
 RECORD_DIR = "rediacc-worktrees"
+# One JSON row per lease gc deleted (landed-claim guard, operator rulings ASKED 2026-12-08), directly under `git rev-parse --git-common-dir`: {"id", "time" (UTC), "why" (one of COLLECTED_WHY), "landed" [shas, when known]}. The worklist tick reads it as the trace of a lease that is gone, so a hook module mirrors this one name.
+COLLECTED_LEDGER = "rediacc-lease-collected.jsonl"
+COLLECTED_WHY = ("landed", "never-by", "dropped", "discarded")
 # The record key listing, per repo, the heads `worktree refresh` replaced by rebasing the tree.
 REFRESH_REPLACED = "refresh_replaced"
 REFRESH_SEEN = "refresh_replaced_seen"
@@ -1765,6 +1768,18 @@ def items_to_close(items, lease_id, agent):
     return found
 
 
+def superseded_landed(root, lease_id):
+    """The landed shas the superseded ledger names for `lease_id`, in ledger order and each once: the commits that already held the changes of its skipped picks. A dropped row, a `pending:` row and a row with no landed sha name none."""
+    found = []
+    for row in _ledger_rows(root):
+        landed = str(row.get("landed") or "")
+        if row.get("lease") != lease_id or row.get("dropped") or not landed:
+            continue
+        if landed not in found:
+            found.append(landed)
+    return found
+
+
 def close_items(root, me, lease_id, agent, landed_shas, *, items=None):
     """Tick every item `items_to_close` names with `landed <lease> as commit:<sha> ...` through `worklist.py --tick`. `(rc, lines)`; rc 1 when the worklist cannot be read or a tick is refused, each named."""
     if items is None:
@@ -1778,6 +1793,15 @@ def close_items(root, me, lease_id, agent, landed_shas, *, items=None):
     ids = items_to_close(items, lease_id, agent)
     if not ids:
         return 0, ["close-items: no open item names lease %s" % lease_id]
+    if not landed_shas:
+        # Every pick applied to nothing and was skipped as superseded: the run landed no commit, and the superseded ledger names the commits that already held each change.
+        landed_shas = superseded_landed(root, lease_id)
+    if not landed_shas:
+        return 1, [
+            "close-items: #%s not ticked: lease %s has no landed commit in the run nor in the superseded ledger, so no evidence names one"
+            % (item_id, lease_id)
+            for item_id in ids
+        ]
     # Each sha as `commit:<sha>`: the tick verb refuses evidence that names no commit, so a bare sha list left every landed item open (2026-12-07, entries 615 and 607).
     evidence = "landed %s as %s" % (
         lease_id,
@@ -3040,6 +3064,63 @@ def _ledger_retract(root, rows):
         )
 
 
+def _collected_landed(world, lease_id):
+    """The landed shas of a lease about to be collected, when known: each of its commits mapped by the `-x` line on its live tip, then each commit the superseded ledger names for it, each once. A repo git cannot read names none."""
+    found = []
+    record = world.records.get(lease_id)
+    if isinstance(record, dict):
+        pb = _hook_module("wl_planbox")
+        for key in [*sorted(k for k in record.get("base", {}) if k != "."), "."]:
+            try:
+                got = _lease_commits(world.root, record, key)
+            except (LeaseRefusedError, KeyError, TypeError, OSError):
+                continue
+            if got is None or not got[2]:
+                continue
+            live, tip, shas = got
+            mapping = pb.landed_map(live, shas, rev=tip or "HEAD") or {}
+            found += [mapping[sha] for sha in shas if mapping.get(sha)]
+    found += superseded_landed(world.root, lease_id)
+    return list(dict.fromkeys(found))
+
+
+def _collected_row(world, lease_id, recorded, discarded):
+    """The `COLLECTED_LEDGER` row of a lease gc is about to delete; read before the removal, while its record and tree still answer."""
+    hold = world.holds.get(lease_id) or {}
+    if hold.get("never") and hold.get("by"):
+        why = "never-by"
+    elif any(r.get("dropped") for r in recorded):
+        why = "dropped"
+    elif discarded:
+        why = "discarded"
+    else:
+        why = "landed"
+    row = {
+        "id": lease_id,
+        "time": datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "why": why,
+        "landed": _collected_landed(world, lease_id),
+    }
+    if why == "never-by":
+        row["by"] = str(hold.get("by"))
+    return row
+
+
+def _collected_write(root, row):
+    """Append one row to `COLLECTED_LEDGER` on a fresh line. A row that cannot be written is logged and the deletion stands."""
+    path = root / ".git" / COLLECTED_LEDGER
+    try:
+        with path.open("a+b") as handle:
+            handle.seek(0, os.SEEK_END)
+            lead = b""
+            if handle.tell():
+                handle.seek(-1, os.SEEK_END)
+                lead = b"" if handle.read(1) == b"\n" else b"\n"
+            handle.write(lead + (json.dumps(row, sort_keys=True) + "\n").encode("utf-8"))
+    except OSError as err:
+        log.error("could not record the collection of %s in %s (%s)" % (row["id"], path, err))
+
+
 def run_gc(root, *, write=False, only="", discard_dirty="", superseded=(), reason="", drop=()):
     """(rc, lines): the listing, and with `write` the deletion. `discard_dirty` waives the uncommitted paths of the one tree `only` names. `superseded` is [(lease sha or "", landed sha)] naming an unlanded commit of that tree as already landed through another, and `drop` is [lease sha] naming one deliberately given up; together they name every unlanded commit of the tree."""
     root = _main_checkout(root)
@@ -3100,7 +3181,14 @@ def run_gc(root, *, write=False, only="", discard_dirty="", superseded=(), reaso
                             " kept by %s" % ("NOTE", row.lease_id, ", ".join(_rules_of(row.why)))
                         )
                     continue
+                collected = (
+                    _collected_row(world, row.lease_id, recorded, bool(waive_line))
+                    if write
+                    else None
+                )
                 survived = _remove_row(world, row) if write else []
+                if collected is not None and not survived:
+                    _collected_write(root, collected)
                 if survived and recorded:
                     _ledger_retract(root, recorded)
                     recorded = []

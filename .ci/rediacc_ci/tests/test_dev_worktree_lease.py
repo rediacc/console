@@ -4785,6 +4785,167 @@ def test_close_items_a_refused_tick_is_rc_1_and_names_the_item(tmp_path):
     assert any("a1" in line and "refused: nope" in line for line in lines), lines
 
 
+# ---- landed-claim guard (operator rulings ASKED:2026-12-08, worklist #634790e4): the land closes its own items before gc, and gc records what it collected ----
+
+
+def ledger_row(root, row):
+    path = root / ".git" / lease.RECORD_DIR / "superseded.jsonl"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(row, sort_keys=True) + "\n")
+
+
+def argv_recorder(root, log_file):
+    script = root / lease.WORKLIST_REL
+    script.parent.mkdir(parents=True, exist_ok=True)
+    script.write_text(
+        "import sys, json\nopen(%r, 'a').write(json.dumps(sys.argv[1:]) + '\\n')\n" % str(log_file),
+        encoding="utf-8",
+    )
+
+
+def test_close_items_cites_the_ledger_shas_when_every_pick_was_superseded(tmp_path):
+    """Every pick of the lease applied to nothing: the run landed no sha, so the tick cites the commits the superseded ledger names as holding the change, never an empty `landed <id> as `."""
+    root = tmp_path / "root"
+    log_file = tmp_path / "argv.log"
+    argv_recorder(root, log_file)
+    held = "abcdef0123456789abcdef0123456789abcdef01"
+    ledger_row(root, {"sha": "1" * 40, "landed": held, "lease": "ld", "reason": "r"})
+    ledger_row(root, {"sha": "2" * 40, "landed": "9" * 40, "lease": "other", "reason": "r"})
+    ledger_row(root, {"sha": "3" * 40, "landed": "", "lease": "ld", "dropped": True})
+    items = [_item("a1", "writer", worker="land:ld")]
+    rc, lines = lease.close_items(root, "feedface", "ld", "", [], items=items)
+    assert rc == 0, lines
+    argv = [json.loads(line) for line in log_file.read_text().splitlines()]
+    assert argv == [["--tick", "feedface", "a1", "landed ld as commit:%s" % held[:12]]], argv
+
+
+def test_close_items_with_no_landed_sha_anywhere_refuses_without_a_tick(tmp_path):
+    root = tmp_path / "root"
+    log_file = tmp_path / "argv.log"
+    argv_recorder(root, log_file)
+    items = [_item("a1", "writer", worker="land:ld")]
+    rc, lines = lease.close_items(root, "feedface", "ld", "", [], items=items)
+    assert rc == 1, lines
+    assert not log_file.exists(), "no tick runs with evidence that names no commit"
+    assert any("#a1" in line and "no landed commit" in line for line in lines), lines
+
+
+def land_item(root, monkeypatch, lease_id=LAND_ID):
+    """A live item leased to the placeholder worker `land:<lease id>`, through the store's real verbs, and close-items pointed at the real tick verb."""
+    monkeypatch.setattr(lease, "WORKLIST_REL", WORKLIST)
+    item = open_item(root, "land the writer's lease %s" % lease_id)
+    worklist_verb(root, "--lease", GC_SESSION[:8], item, "+60", "worker:land:%s" % lease_id)
+    return item
+
+
+def open_ids(root):
+    return worklist_verb(root, "--list", "--open", GC_SESSION[:8])
+
+
+def test_land_all_closes_its_land_item_then_gc_collects_the_tree(landing, monkeypatch, capsys):
+    repo, tree = landing.repo, landing.tree
+    lease_commit(tree, "chk.txt", CHECK_TRUE + "Land-Check: test -f chk.txt\n")
+    plant_session(repo.root)
+    item = land_item(repo.root, monkeypatch)
+    assert item in open_ids(repo.root), "control: the item is open before the land"
+    rc, out, _seen = land_all_in_process(repo, monkeypatch, capsys)
+    assert rc == 0, out.out + out.err
+    lines = out.out.splitlines()
+    closing = next(i for i, ln in enumerate(lines) if ln.startswith("step close-items rc=0"))
+    collected = next(i for i, ln in enumerate(lines) if ln.startswith("step gc rc=0"))
+    assert closing < collected, out.out
+    assert item not in open_ids(repo.root), out.out
+    assert not tree.exists(), "gc collects the tree once its item is closed"
+
+
+def test_land_batch_closes_with_the_real_tick_verb_then_collects_the_tree(
+    landing, monkeypatch, capsys
+):
+    repo, tree = landing.repo, landing.tree
+    lease_commit(tree, "chk.txt", CHECK_TRUE + "Land-Check: test -f chk.txt\n")
+    plant_session(repo.root)
+    item = land_item(repo.root, monkeypatch)
+    rc, out, _seen = land_batch_in_process(
+        repo, monkeypatch, capsys, "--batch", LAND_ID, "--all", "--me", "feedface"
+    )
+    assert rc == 0, out.out + out.err
+    lines = out.out.splitlines()
+    closing = lines.index("step close-items %s rc=0 0s" % LAND_ID)
+    collected = lines.index("step gc %s rc=0 0s" % LAND_ID)
+    assert closing < collected, out.out
+    assert any(ln.startswith("close-items: ticked #%s" % item) for ln in lines), out.out
+    assert item not in open_ids(repo.root), out.out
+    assert not tree.exists(), "the batch's gc collects the tree, not a later sweep"
+
+
+def collected_rows(root):
+    path = root / ".git" / lease.COLLECTED_LEDGER
+    return [json.loads(ln) for ln in path.read_text(encoding="utf-8").splitlines() if ln]
+
+
+def test_gc_writes_one_collected_row_per_deleted_lease_with_its_landed_shas(gc_repo):
+    repo = gc_repo
+    tree = make_tree(repo, "col1")
+    sha = gc_commit(tree, "col.txt")
+    land(repo, sha)
+    landed = spike.must(repo.root, "rev-parse", "HEAD")
+    kept = make_tree(repo, "col2")
+    spike.write(kept / "code.txt", "edited\n")
+    assert run_gc(repo.root, "--id", "col1").returncode == 0
+    assert not (repo.root / ".git" / lease.COLLECTED_LEDGER).exists(), "a listing writes no row"
+    done = run_gc(repo.root, "--write")
+    assert not tree.exists(), done.stdout + done.stderr
+    rows = collected_rows(repo.root)
+    assert [r["id"] for r in rows] == ["col1"], rows
+    row = rows[0]
+    assert row["why"] == "landed", row
+    assert row["landed"] == [landed], row
+    assert re.match(r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$", row["time"]), row
+
+
+def test_gc_collected_row_names_a_superseded_lease_landed_with_the_ledger_sha(gc_repo):
+    tree, sha, held = superseded_fixture(gc_repo, "col3")
+    done = run_gc(
+        gc_repo.root, "--write", "--id", "col3", "--superseded-by", "%s=%s" % (sha, held),
+        "--reason", "same test fix landed as the named commit",
+    )  # fmt: skip
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert not tree.exists()
+    rows = collected_rows(gc_repo.root)
+    assert [(r["id"], r["why"], r["landed"]) for r in rows] == [("col3", "landed", [held])], rows
+
+
+def test_gc_collected_row_names_a_dropped_lease(gc_repo):
+    tree = make_tree(gc_repo, "col4")
+    sha = gc_commit(tree, "gone.txt")
+    done = run_gc(
+        gc_repo.root, "--write", "--id", "col4", "--drop", sha,
+        "--reason", "abandoned on purpose, the design moved elsewhere",
+    )  # fmt: skip
+    assert done.returncode == 0, done.stdout + done.stderr
+    rows = collected_rows(gc_repo.root)
+    assert [(r["id"], r["why"]) for r in rows] == [("col4", "dropped")], rows
+
+
+def test_gc_collected_row_names_a_discarded_tree(repo):
+    made = run_lease(repo.root, "--name", "col5", "--owner", "cli")
+    assert made.returncode == 0, made.stderr
+    tree = pathlib.Path(made.stdout.strip())
+    spike.write(tree / "code.txt", "edited\n")
+    done = run_gc(
+        repo.root, "--write", "--id", "col5", "--discard-dirty",
+        "the edit is a scratch probe nobody needs any more",
+    )  # fmt: skip
+    assert done.returncode == 0, done.stdout + done.stderr
+    rows = collected_rows(repo.root)
+    assert [(r["id"], r["why"]) for r in rows] == [("col5", "discarded")], rows
+
+
+def test_collected_ledger_is_one_name_under_the_common_git_dir():
+    assert lease.COLLECTED_LEDGER == "rediacc-lease-collected.jsonl"
+
+
 def test_lease_dirty_names_a_rebase_in_progress_in_the_lease_tree(repo):
     """A lease stopped mid-rebase (`worktree refresh --resolve`) is not landable: `_lease_dirty` names it, so a batch defers it."""
     made = run_lease(repo.root, "--name", "mid", "--owner", "cli")

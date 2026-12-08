@@ -2151,16 +2151,23 @@ def _land_all_locked(plan, me, steps, run, **kw):
         emit(line)
     if run.step("review-commit", rc):
         return 1
-    rc, lines = steps.gc()
-    for line in lines:
-        emit(line)
-    if run.step("gc", rc):
-        return 1
+    # The items close before gc (landed-claim guard, operator rulings ASKED 2026-12-08): the tick reads the lease's landing records while the lease still exists, and an open `land:<id>` item keeps the tree by gc's rule 2, so a gc run first kept the tree and returned 1 before any item closed.
+    closed = _close_items(steps, [landed for _lease_sha, landed in ctx.landed], run, "close-items")
+    if closed:
+        emit(
+            "note: close-items failed, so gc is not run and lease %s keeps its tree until its items close"
+            % plan.lease_id
+        )
+    else:
+        rc, lines = steps.gc()
+        for line in lines:
+            emit(line)
+        if run.step("gc", rc):
+            return 1
     # A land into the landing tree copies what it landed to the development branch at once (operator rulings ASKED 2026-12-05); a red here leaves the land red and the rest of its tail runs.
     synced = branch_sync.is_landing(plan.live) and run.step(
         "sync-to-dev", branch_sync.land_tail(plan.live, emit)
     )
-    closed = _close_items(steps, [landed for _lease_sha, landed in ctx.landed], run, "close-items")
     closed = _release_holds(kw.get("holds"), [(plan.lease_id, messages)], run) or closed
     run.notes.extend(ctx.notes)
     owed = run_followups(
@@ -3853,6 +3860,21 @@ def _batch_tail(landed, outcome, me, run, kw):
             emit(line)
         ok = not run.step("review-commit %s" % name, rc)
         if ok:
+            # The items close before gc, as in the single land: the lease still exists while they close, and gc collects the tree once no open item names it.
+            shas = [sha for _l, sha in entry.ctx.landed]
+            closed = _tail_call(
+                live,
+                entry,
+                lambda steps=steps, shas=shas, name=name: _close_items(
+                    steps, shas, run, "close-items %s" % name
+                ),
+                run,
+                gone,
+            )
+            if closed is None:
+                continue
+            ok = not closed
+        if ok:
             if hold is not None:
                 hold.release(name)
             done = _tail_call(live, entry, steps.gc, run, gone)
@@ -3869,20 +3891,6 @@ def _batch_tail(landed, outcome, me, run, kw):
                 )
                 rc = 0
             ok = not run.step("gc %s" % name, rc)
-        if ok:
-            shas = [sha for _l, sha in entry.ctx.landed]
-            closed = _tail_call(
-                live,
-                entry,
-                lambda steps=steps, shas=shas, name=name: _close_items(
-                    steps, shas, run, "close-items %s" % name
-                ),
-                run,
-                gone,
-            )
-            if closed is None:
-                continue
-            ok = not closed
         (ticked if ok else names).append(name)
     names += gone
     # One copy for the whole batch into the landing tree, after every lease's own tail (operator rulings ASKED 2026-12-05).
