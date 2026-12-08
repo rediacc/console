@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-08T07:39:42.214Z",
+  "generatedAt": "2026-12-08T10:22:53.857Z",
   "legs": [
     {
       "index": 1,
@@ -425,6 +425,7 @@
         "pytest:.ci/rediacc_ci/tests/test_enterprise_lifecycle.py",
         "pytest:.ci/rediacc_ci/tests/test_enterprise_no_key_on_account.py",
         "pytest:.ci/rediacc_ci/tests/test_enterprise_secrets.py",
+        "pytest:.ci/rediacc_ci/tests/test_generated_artifacts_i18n_account_web.py",
         "pytest:.ci/rediacc_ci/tests/test_go_lease.py",
         "pytest:.ci/rediacc_ci/tests/test_host_temp.py",
         "pytest:.ci/rediacc_ci/tests/test_infra_ci_pull_images.py",
