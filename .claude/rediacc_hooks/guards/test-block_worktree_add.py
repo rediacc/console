@@ -573,7 +573,7 @@ GIT_SHAPES_REFUSED = {
         'import { $ } from "bun";\nawait $`git worktree add x`;\n',
     ),
     "plain_shell.sh": ("bash", "git worktree add x\n"),
-    # #3e6de535 twins: a bare `worktree` word, or a run.sh `worktree` whose next word is a hole, still licenses the holes of the traced command to be filled with the verb.
+    # #3e6de535 twins: a bare `worktree` word, or a run.sh `worktree` whose next word is a hole in a literal that is not prose (its parenthesis keeps it from the prose drop), still licenses the holes of the traced command to be filled with the verb.
     "bare_word_holes.ts": (
         "npx tsx",
         (
@@ -590,7 +590,7 @@ GIT_SHAPES_REFUSED = {
         "npx tsx",
         (
             "import { spawnSync } from 'node:child_process';\n"
-            "const hint = `./run.sh worktree ${sub}`;\n"
+            "const hint = `(./run.sh worktree ${sub})`;\n"
             "const whole = (m: string) => m;\n"
             "const shown = 'a', CARRY_EXEMPT_REL = 'b', fx = '/tmp/fx';\n"
             "whole(`reads untracked files no manifest node builds (${shown}); no needs edge, paths or whole-tree hash covers an untracked file, so this verdict is not a fix. Local state a clean checkout never has: delete it, or re-trace in a lease (./run.sh worktree lease). Output CI has too: add the gate to ${CARRY_EXEMPT_REL} with kind cache`);\n"
