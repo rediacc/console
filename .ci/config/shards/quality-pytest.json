@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-08T11:07:03.305Z",
+  "generatedAt": "2026-12-08T13:07:03.051Z",
   "legs": [
     {
       "index": 1,
@@ -131,6 +131,7 @@
         "pytest:.ci/rediacc_ci/tests/test_quality_workflows.py",
         "pytest:.ci/rediacc_ci/tests/test_release_advance_contract_floor.py",
         "pytest:.ci/rediacc_ci/tests/test_release_cd_preflight.py",
+        "pytest:.ci/rediacc_ci/tests/test_release_check_existing_release_reasons.py",
         "pytest:.ci/rediacc_ci/tests/test_release_cleanup_channel_docker_tags.py",
         "pytest:.ci/rediacc_ci/tests/test_release_deployment_summary.py",
         "pytest:.ci/rediacc_ci/tests/test_release_install_sh_config_check.py",
