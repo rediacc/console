@@ -3836,11 +3836,14 @@ def _promote_cli(argv):
 
 
 def hold_problems(text, resolve):
-    """(refusal, warnings) for the `runner-hold:` tokens of a new item's text (operator ruling ASKED:2026-12-04, item #57610e77; the grammar is wl_writersnow.hold_tokens). A hold with no `until:` clause warns. A clause the grammar does not know, or a `lease:` or `item:` clause the resolver cannot find (`resolve(kind, ref)` answering None, wl_writersnow.hold_resolver), is the refusal: that hold would never release. `commit:` and `box:` clauses are left to the stop, since a commit or a box may not exist yet."""
+    """(refusal, warnings) for the `runner-hold:` tokens of a new item's text (operator ruling ASKED:2026-12-04, item #57610e77; the grammar is wl_writersnow.hold_tokens). A hold with no `until:` clause warns. A name one edit from a live target (`bnech`, wl_writersnow.near_target) is refused, since it would hold nothing. A clause the grammar does not know, or a `lease:` or `item:` clause the resolver cannot find (`resolve(kind, ref)` answering None, wl_writersnow.hold_resolver), is the refusal: that hold would never release. `commit:` and `box:` clauses are left to the stop, since a commit or a box may not exist yet."""
     import wl_writersnow as WN
 
     warnings: list[str] = []
     for target, clauses, _reason in WN.hold_tokens(text):
+        meant = WN.near_target(target)
+        if meant:
+            return M.CLI_HOLD_NEAR_TARGET % (target, meant, meant), warnings
         if not clauses:
             warnings.append(M.CLI_HOLD_NO_UNTIL % target)
             continue

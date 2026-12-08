@@ -886,6 +886,34 @@ HOLD_CLUSTER_RE = r"(?:CL|READY)-[A-Za-z0-9_.-]+"
 # Any other name holds only itself (item #4eac7404: `runner-hold:ciquick-measurements until:item:8f3901c5 -- ...`, item #53463464, never parsed): `runner_status` keys it by its name, which no live target and no cluster id equals, so it never staffs or holds a target it does not name. A name starts and ends with a letter or digit, so `CL-` is none.
 HOLD_NAME_RE = r"[A-Za-z0-9](?:[A-Za-z0-9_.-]*[A-Za-z0-9])?"
 # THE HOLD GRAMMAR (operator rulings ASKED:2026-12-04, item #57610e77). `runner-hold:<target> until:<clause>[,<clause>] -- <reason>`, the target a live target, a cluster id (HOLD_CLUSTER_RE) or any other name (HOLD_NAME_RE), the clauses `lease:<id>` (the lease landed), `commit:<sha7-40>` (on the branch, as an ancestor of HEAD or through a `cherry picked from commit <sha>` line), `item:<id>` (the worklist item closed) and `box:<plan>#<sig8>` (the box ticked). A hold was prose before: its age was the only release, and a note re-stamped that age, so a stale hold could park a target for good. The groups are (target, the `until:` spec or "", reason).
+
+
+def near_target(name) -> str:
+    """The live target `name` misspells, else "": one insertion, deletion, substitution or adjacent swap away, or equal ignoring case (review d673d86d.1). Such a named hold holds nothing, so `--add` refuses it; `bench-proof` and `vmcheck` are no near miss."""
+    if name in LIVE_TARGETS:
+        return ""
+    low = name.lower()
+    for target in LIVE_TARGETS:
+        if low == target:
+            return target
+        if abs(len(low) - len(target)) > 1:
+            continue
+        if len(low) == len(target):
+            diff = [i for i, (a, b) in enumerate(zip(low, target, strict=True)) if a != b]
+            if len(diff) == 1 or (
+                len(diff) == 2
+                and diff[1] == diff[0] + 1
+                and low[diff[0]] == target[diff[1]]
+                and low[diff[1]] == target[diff[0]]
+            ):
+                return target
+            continue
+        short, long_ = sorted((low, target), key=len)
+        if any(long_[:i] + long_[i + 1 :] == short for i in range(len(long_))):
+            return target
+    return ""
+
+
 HOLD_TOKEN_RE = re.compile(
     TEXT_OPEN_RE
     + r"runner-hold:(%s)(?:\s+until:(\S+))?\s+--\s+(\S[^\n]*?)(?=\s+runner(?:-hold)?:|$)"

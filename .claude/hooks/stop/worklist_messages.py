@@ -813,6 +813,11 @@ CLI_HOLD_NO_UNTIL = (
     "`runner-hold:<target> until:<clause>[,<clause>] -- <reason>`, clauses `lease:<id>`, "
     "`commit:<sha>`, `item:<id>` and `box:<plan>#<sig8>`; it releases when every clause holds."
 )
+CLI_HOLD_NEAR_TARGET = (
+    "REFUSED: `runner-hold:%s` names no live target and holds only itself, yet it is one edit "
+    "from `%s`; spell the target `runner-hold:%s`, or pick a name that is no near miss. "
+    "Nothing was tracked."
+)
 CLI_HOLD_UNKNOWN = (
     "REFUSED: the hold's `until:%s` names %s; a hold waiting on nothing would never release. "
     "Nothing was tracked."

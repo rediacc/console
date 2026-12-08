@@ -1810,8 +1810,44 @@ def test_a_non_target_hold_never_holds_a_live_target_or_a_cluster(text) -> None:
     no = answers({("item", "8f3901c5"): False})
     cap = hold_cap(items, no)
     assert [t["target"] for t in WN.unstaffed(cap)] == ["bench", "vm"]
-    assert all(t["state"] == "unstaffed" for t in cap["targets"] if t["target"] != "prod")
+
+    # Review d673d86d.2: every live target, prod included, reads exactly as it does with no hold at all.
+    def states(c):
+        return [(t["target"], t["state"], t.get("note")) for t in c["targets"]]
+
+    assert states(cap) == states(hold_cap([], no))
     assert WN.held_cluster_ids(WN.runner_status(items, ME8, NOW, resolve=no)) == {}
+
+
+# Review d673d86d.1: a named hold one edit from a live target (a typo such as `bnech`, or `Bench`) holds nothing, so `--add` refuses it and names the target; a name that is no near miss, `bench-proof` among them, is still admitted.
+@pytest.mark.parametrize(
+    ("name", "target"),
+    [
+        ("bnech", "bench"),
+        ("Bench", "bench"),
+        ("hostinegr", "hostinger"),
+        ("vn", "vm"),
+        ("prd", "prod"),
+    ],
+)
+def test_add_refuses_a_hold_one_edit_from_a_live_target(name, target) -> None:
+    msgs = wlfix.import_wl("worklist_messages")
+    refusal, _warnings = WCLI.hold_problems(
+        "runner-hold:%s until:item:8f3901c5 -- a typo" % name,
+        answers({("item", "8f3901c5"): (False, "")}),
+    )
+    assert refusal == msgs.CLI_HOLD_NEAR_TARGET % (name, target, target)
+
+
+@pytest.mark.parametrize(
+    "name", ["ciquick-measurements", "bench-proof", "vmcheck", "bench", "CL-A"]
+)
+def test_control_add_admits_a_hold_that_is_a_target_or_no_near_miss(name) -> None:
+    refusal, _warnings = WCLI.hold_problems(
+        "runner-hold:%s until:item:8f3901c5 -- a real name" % name,
+        answers({("item", "8f3901c5"): (False, "")}),
+    )
+    assert refusal == ""
 
 
 def test_control_a_target_hold_with_the_same_clause_still_holds_its_target() -> None:
