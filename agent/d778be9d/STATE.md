@@ -1,24 +1,23 @@
-## SESSION d778be9d 2026-12-08T00:21:09Z
+## SESSION d778be9d 2026-12-08T01:27:38Z
 
 # STATE for d778be9d (operator away since 2026-12-07T18:53Z)
 
 ## Overnight
-Landed since the last STATE: digest hidden from agents (1b09dffca6, e02ea1ea92); command-knowledge repair (677abdeeb9); box-judge fixes (5d6314d41c, cca57a4bfa, 2d89b8d22b); 16 review fixes (821162bc81, 3231f559e6); Stop hook waiting-fix check (bc5023f5a8); commit-on-main guard (0364c9a734). Lead commits: brief Supersedes-Lease admit (7aacf52d74), never-land hold reading (eb741913d1), three landing-area reds (387403dd3f), close-items commit: evidence (d857e95e47), writers-now staffing (7befbc1ee7, d5f852e49a), guard budgets (98f7a64d89); ticks FD4, RS3, FC3, RA12.
-Decided under rule 2: RA12 ticked from the tip; lease 706 superseded (work landed as 81f04d5326); leases 670, 697, 790, 845 collected with --discard-dirty after a writer verified their paths; 840's locale work recovered as 37bc9c17b7 (entry 660). No [?] parked.
+Landed since the last STATE: pins soak rule and traefik back on v3.8.0 (b3e34b2d0d); six rulings and waiting-fix findings (169c5966ac); docs-shots specs; box audit fixes; guard budgets (98f7a64d89). Decided under rule 2: retrace lease 979 held, then its 11 contract findings resolved in-lease (trace tool record-path fix); keys box RA13 held until the RA14 translations land; four dirty leases collected after a writer verified them. No [?] parked.
 
 ## Delegated
-- adcd06948999c695d (#cf9c13c5): gate path retraces, batch 2 running.
-- a5d832a3061fcfb18 (#c7027eac): shell-scan temp path, mkdtemp under agent/, store guard prose misfire (repair entry 658).
-- a6a2a777f6074ef99 (#748d988f): run-animation RA13, tracks A-F, RA17 in leases 650, 662-667 (land 650 first; shared en/console.json and baseline JSON conflict). Open: vscode serve stop, RA14, RA15.
+- a6975f1d01c511114 (#e5a75aef): account tests must never reach production (advisory feed default); owns private/account tests and vitest config; accept: the account integration suite rc 0 with the no-production-hosts guard on every file.
+- a71a75884d3bb61f4 (#2e46f2f8): RunDock close race, set-password dialog in console e2e, stale run-panel-open specs; owns RunDock and private/account/e2e/tests/27-console (not 27-04); accept: RunDock vitest and e2e 27-03/05/06 rc 0.
+- a5d832a3061fcfb18 (#c7027eac): shell-scan temp path, mkdtemp under agent/, store guard prose misfire (repair lease d778be9d-985, entry 674); accept: guard suites and check:ci-guard-mention-anchoring rc 0.
 
 ## Owed ticks
-The box audit lists 40 owed boxes in plans this session owns, mostly live-owed (bench, hostinger, VM runs held behind the quiet-host timing runs #53463464); tickable-now boxes are judged with --box-judge --landed --write as their leases land.
+About 40 owed boxes in owned plans, mostly live-owed (bench, hostinger, VM) behind the quiet-host timing runs #53463464; tickable boxes are judged with --box-judge --landed --write as their leases land (RA13 after entry 680; CT20 judged 3/7).
 
 ## Big pieces
-Speed task (#e2b7df2d): runner selftest 31 s to 13 s queued (entry 649); next cost: narrow run selects 331 gates (#90ddbb41). M0-M4 timing runs and the clean proof cycle wait for a quiet host; then consultant iteration 5.
+Speed task (#e2b7df2d, lead): runner selftest 31 s to 13 s queued (entry 649); next is the narrow run selecting 331 gates (#90ddbb41); then M0-M4 timing runs and the clean proof cycle for consultant iteration 5.
 
 ## Next action
-1. Mark a55a2a9d.1 fixed when entry 638 lands, and each queued lease's findings with landed shas.
-2. Re-queue 972, 951 and agent-a4e219b0318b659a1 once entry 658 and 98f7a64d89 clear family:ci-guard and family:ci-hook.
-3. Box judge --landed --write after landings (run-animation tracks, themes TH1-TH3, CT20).
-4. Queue drained: M0-M4 timing runs, clean proof cycle, numbers to the consultant.
+1. When entry 674 (guard-area repair) lands, check the leases it unblocks land: 808 (import-order, then mark a55a2a9d.1 fixed with its landed sha), 968, 972, 973, 976, 981, 988, agent-a4e219b0318b659a1; re-queue any left deferred.
+2. Mark each landed lease's review findings fixed with landed shas (items name them); box judge --landed --write after landings.
+3. After entries 680 (RA14) and 650/662-667 (run-animation tracks) land: tick RA13, re-run e2e 27-04 (entry 682).
+4. After 979 and 1002 land: drop the network carry-exempt row of check:ci-account-backup (#b29bcc03).
