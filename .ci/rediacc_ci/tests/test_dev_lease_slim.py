@@ -259,6 +259,43 @@ def test_a_seeded_dir_with_a_tracked_file_loses_only_its_untracked_entries(tmp_p
     assert spike.must(tree, "status", "--porcelain") == ""
 
 
+def test_one_unreadable_cmdline_fails_closed_and_a_vanished_pid_does_not(tmp_path):
+    """a4749411.1: any OSError on one pid's cmdline other than a vanished process raises."""
+    proc = tmp_path / "proc"
+    (proc / "100").mkdir(parents=True)
+    (proc / "100" / "cmdline").write_bytes(b"python\0-m\0x\0")
+    (proc / "200").mkdir()  # no cmdline file: the process exited between the listing and the read
+    (proc / "self").mkdir()
+    assert lease_slim.proc_cmdlines(str(proc)) == {100: ["python", "-m", "x"]}
+    (proc / "300" / "cmdline").mkdir(parents=True)  # a read error that is not a vanished pid
+    with pytest.raises(lease_slim.ProcUnreadableError, match="300/cmdline"):
+        lease_slim.proc_cmdlines(str(proc))
+
+
+def test_a_table_that_goes_unreadable_before_the_delete_names_its_cause_once(
+    slim_repo, monkeypatch
+):
+    """a4749411.2: the re-judge appended the reason `_busy` already gave, so the KEEP row said it twice."""
+    repo = slim_repo
+    tree = base.make_tree(repo, "idle")
+    monkeypatch.setattr(lease_slim.lease, "_in_use", lambda *_a, **_k: [])
+    reads = []
+
+    def reader():
+        reads.append(1)
+        if len(reads) == 1:
+            return {}
+        raise lease_slim.ProcUnreadableError("cannot list /proc: gone")
+
+    code, lines = lease_slim.run_slim(repo.root, write=True, cmdlines=reader)
+    row = base.row_of("\n".join(lines), "idle")
+    assert code == 0
+    assert row.split()[0] == "KEEP", row
+    assert row.count("process table unreadable") == 1, row
+    assert "cannot list /proc: gone" in row, row
+    assert all(p.is_dir() for p in seeded(tree)), "an unreadable table slims nothing"
+
+
 def test_slim_fails_closed_when_the_process_table_cannot_be_read(slim_repo, tmp_path):
     repo = slim_repo
     tree = base.make_tree(repo, "idle")

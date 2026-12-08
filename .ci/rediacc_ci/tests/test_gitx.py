@@ -338,7 +338,7 @@ def test_submodules_match_the_git_config_enumeration_on_the_real_repo():
 def test_the_three_hardcoded_submodule_lists_still_agree_with_gitmodules():
     """THE DRIFT DETECTOR the tree does not have.
 
-    `check-submodule-branches.sh:418`, `.ci/scripts/ci/scope-map.cjs:123` and `.ci/scripts/ci/greenlight.cjs:270` each carry their own copy of the four paths. They agree today, and two files already record that as a live defect rather than a state of grace. This is the case that goes red on the day one of them stops agreeing -- which is the day a fifth submodule is added, when the
+    `submodule_branches.py`, `.ci/scripts/ci/scope-map.cjs` and `.ci/scripts/ci/greenlight.cjs` each carry their own copy of the declared paths. They agree today, and two files already record that as a live defect rather than a state of grace. This is the case that goes red on the day one of them stops agreeing -- which is the day a fifth submodule is added, when the
     shell gate goes blind to it silently.
     """
     root = pathlib.Path(diff.repo())

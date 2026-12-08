@@ -4,9 +4,9 @@
 
 PLAN-landing-all D3 (box MG1). Two lease writers working in parallel both take the next free migration number, so the second one to land collides with the first (2026-12-03: two writers both numbered 0188 and the lead renumbered one by hand, d47f3485). This module is the lander's step for such a pick: it applies the commit with `cherry-pick -n`, and when HEAD already holds a migration number the commit adds, it renames the migration to the next free number (max + 1), rewrites its journal entry (`tag`, `idx`, `when`), rewrites the old tag, a `migration NNNN` mention of the old number and an old `NNNN_snapshot` name in the lines the commit itself adds to its own paths, renames a `migration-NNNN-<slug>.test.ts` (and an added `drizzle/meta/NNNN_snapshot.json`), checks the journal oracle in process, and commits with the lease commit's message, author and a `(cherry picked from commit <sha>)` line, so the result reads as `cherry-pick -x` would. A free number is left as it is.
 
-THE JOURNAL. `drizzle/meta/_journal.json` is rebuilt as HEAD's entries plus the entries the commit adds (those absent from its parent), each with `idx` at its position and `when` raised above the previous entry, so the journal never needs a textual merge; a journal conflict from the pick is resolved that way. A conflict on any other path stops with the pick applied and uncommitted, the journal and the renumbering staged, the paths named, and the exact commit command printed: `cherry-pick -n` leaves no CHERRY_PICK_HEAD, so `git cherry-pick --continue` cannot finish it.
+THE JOURNAL. `drizzle/meta/_journal.json` is rebuilt as HEAD's entries plus the entries the commit adds (those absent from its parent), each with `idx` at its position, HEAD's `when` values untouched and a brought entry's `when` raised above every one before it, so the journal never needs a textual merge; a journal conflict from the pick is resolved that way. A conflict on any other path stops with the pick applied and uncommitted, the journal and the renumbering staged, the paths named, and the exact commit command printed: `cherry-pick -n` leaves no CHERRY_PICK_HEAD, so `git cherry-pick --continue` cannot finish it.
 
-THE ORACLE. The same rules as private/account/tests/integration/migration-journal.test.ts, plus one it lacks: `when` strictly increases, `idx` equals position, the tags equal the `.sql` files, and no two files share a number prefix. HEAD is checked before anything is touched, the result before the commit.
+THE ORACLE. The same rules as private/account/tests/integration/migration-journal.test.ts, plus one it lacks: every `when` is distinct (a pick below the newest number keeps HEAD's applied `when` values, so number order and `when` order may differ), `idx` equals position, the tags equal the `.sql` files, and no two files share a number prefix. HEAD is checked before anything is touched, the result before the commit.
 
 BENCH. A tag bench may have applied is never renumbered: bench applies migrations from whatever account checkout deployed it, so each `bench-*.json` record under `--records` (default `.ci/cache/live-deploys` of the console checkout) is read, and a renamed tag whose `.sql` file is present at the record's `submodules["private/account"].checkout` stops the landing. A records directory that does not exist, and a record that cannot be read (bad JSON, no account checkout, a commit this repository lacks), stop it too, since the bench state is then unknown. `--bench-unapplied <tag>` is the lead's typed decision that bench has not applied that tag: the renumber goes on and the commit carries `Bench-Unapplied: <tag>`. `remote_tags` (any iterable, read once; the `wrangler d1 migrations list --remote` reading) may be passed by a caller holding the credentials; a tag listed there stops the same way.
 
@@ -98,11 +98,8 @@ def problems(entries: list[dict], files: Iterable[str]) -> list[str]:
             found.append(
                 "entry %s has idx %r, not its position %d" % (entry.get("tag"), entry.get("idx"), i)
             )
-        if i and not entry.get("when", 0) > entries[i - 1].get("when", 0):
-            found.append(
-                "entry %s has a `when` not above %s's"
-                % (entry.get("tag"), entries[i - 1].get("tag"))
-            )
+        if entry.get("when", 0) in [e.get("when", 0) for e in entries[:i]]:
+            found.append("entry %s repeats the `when` of an earlier entry" % entry.get("tag"))
     listed = [str(e.get("tag")) for e in entries]
     if listed != sorted(listed):
         found.append("entries are not in migration number order: %s" % ", ".join(listed))
@@ -254,10 +251,12 @@ def _rebuild_journal(repo, sha: str, renames) -> None:
         brought.append(dict(picked, tag=rename.get(picked.get("tag"), picked.get("tag"))))
     # Migration-number order, the order drizzle applies them in: a free number below HEAD's newest lands in its place.
     ordered = sorted([*entries, *brought], key=lambda e: str(e.get("tag")))
-    when = 0
+    # HEAD's `when` values are applied history (drizzle runs an entry whose `when` is above the newest applied one), so they stay as they are; a brought entry goes above every `when` seen so far.
+    newest = max((int(e.get("when", 0)) for e in entries), default=0)
     for i, entry in enumerate(ordered):
         entry["idx"] = i
-        entry["when"] = when = max(int(entry.get("when", 0)), when + 1 if i else 0)
+        if any(entry is b for b in brought):
+            entry["when"] = newest = max(int(entry.get("when", 0)), newest + 1)
     entries = ordered
     journal["entries"] = entries
     (pathlib.Path(repo) / JOURNAL).write_text(json.dumps(journal, indent=2) + "\n")

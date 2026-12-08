@@ -1896,6 +1896,8 @@ def test_refusal_names_a_started_entry_of_a_gone_drainer_as_orphaned(common):
     text = str(exc.value)
     assert "stale" in text
     assert "drainer that started it is not running" in text
+    assert "q-1 is already started in entry 1" in text
+    assert "running in entry" not in text
 
 
 def test_refusal_keeps_running_for_a_live_drainer_with_its_log(common):
@@ -1908,6 +1910,20 @@ def test_refusal_keeps_running_for_a_live_drainer_with_its_log(common):
         pytest.raises(lq.QueueRefusedError, match=r"q-1 is already running in entry 1") as exc,
     ):
         lq.enqueue(common, ["q-1"], "me", None, spawn=no_spawn)
+    assert "stale" not in str(exc.value)
+
+
+def test_refusal_names_a_started_entry_with_a_live_drainer_and_no_log_as_starting(common):
+    """2ca872ac.2: the `starting` suffix had no test."""
+    n = _enqueue_only(common, ["q-1"])
+    lq._append(common, {"event": "start", "n": n})
+    assert not lq.log_path(common, n).exists()
+    with (
+        lq._flock(common / lq.DRAINER_LOCK, blocking=False),
+        pytest.raises(lq.QueueRefusedError, match=r"q-1 is already running in entry 1") as exc,
+    ):
+        lq.enqueue(common, ["q-1"], "me", None, spawn=no_spawn)
+    assert "its log is not written yet" in str(exc.value)
     assert "stale" not in str(exc.value)
 
 

@@ -48,6 +48,9 @@ class SlimRow(NamedTuple):
     targets: list
 
 
+UNREADABLE = "process table unreadable, so no lease can be shown idle"
+
+
 class ProcUnreadableError(OSError):
     """The process table cannot be read, so no lease can be shown idle."""
 
@@ -77,13 +80,13 @@ def _read_procs(reader):
     try:
         return reader(), ""
     except OSError as err:
-        return None, "process table unreadable, so no lease can be shown idle (%s)" % err
+        return None, "%s (%s)" % (UNREADABLE, err)
 
 
 def _busy(root, lease_id, cmdlines):
     """Why a land or a refresh works on the lease now, or ""."""
     if cmdlines is None:
-        return "process table unreadable, so no lease can be shown idle"
+        return UNREADABLE
     common = root / ".git"
     checking = land_phase.lease_in_check(common, lease_id)
     if checking is not None:
@@ -314,7 +317,7 @@ def run_slim(root, *, write=False, only="", cmdlines=None, live=None, size=False
                     lease_id,
                 )
                 if fresh_why:
-                    fresh.why.append(fresh_why)
+                    fresh.why[:] = [w for w in fresh.why if w != UNREADABLE] + [fresh_why]
                 if fresh.why:
                     kept += 1
                     lines.append("  %-6s  %-24s %s" % ("KEEP", lease_id, "; ".join(fresh.why)))

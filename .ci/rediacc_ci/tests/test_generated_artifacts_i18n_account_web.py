@@ -8,6 +8,8 @@ from __future__ import annotations
 import json
 import pathlib
 
+import pytest
+
 from rediacc_ci.quality import generated_artifacts as gate
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
@@ -47,6 +49,10 @@ def test_the_entry_stays_hand_reviewed():
     assert entry["when"] == "pre-push"
 
 
+@pytest.mark.skipif(
+    not (ROOT / WEB / "en").is_dir(),
+    reason="private/account is not checked out, so there is no submodule listing to exercise",
+)
 def test_the_registry_gate_lists_the_submodule_files_its_globs_name():
     tracked = gate.tracked_files(ROOT)
     assert WEB + "/.translation-hashes.json" in tracked

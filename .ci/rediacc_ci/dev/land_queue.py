@@ -624,7 +624,12 @@ def enqueue(
                         "%s is already %s in entry %d (%s)%s"
                         % (
                             lease_id,
-                            "queued" if phase == "queued" else "running",
+                            {
+                                "queued": "queued",
+                                "running": "running",
+                                "starting": "running",
+                                "orphaned": "started",
+                            }[phase],
                             n,
                             log_path(common, n),
                             {

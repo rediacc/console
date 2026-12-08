@@ -5,7 +5,6 @@ Nothing here touches a real checkout: every repository is built under a tmp dire
 
 from __future__ import annotations
 
-import itertools
 import json
 import re
 import subprocess
@@ -104,7 +103,7 @@ def sql_tags(root):
 def assert_oracle(root):
     entries = read_journal(root)["entries"]
     assert [e["idx"] for e in entries] == list(range(len(entries)))
-    assert all(b["when"] > a["when"] for a, b in itertools.pairwise(entries))
+    assert len({e["when"] for e in entries}) == len(entries)
     assert sorted(e["tag"] for e in entries) == sql_tags(root)
 
 
@@ -450,3 +449,25 @@ def test_the_oracle_flags_entries_out_of_number_order():
     ]
     found = lm.problems(entries, ["0216_a", "0217_b"])
     assert any("number order" in f for f in found)
+
+
+def test_a_pick_below_the_newest_number_keeps_every_head_when(repo, tmp_path):
+    """0dbe0a6a.1: raising an applied entry's `when` makes a migrated database run it again."""
+    before = {e["tag"]: e["when"] for e in read_journal(repo)["entries"]}
+    sha = lease_commit(repo, "alpha", when=before[max(before)] + 100)
+    lm.land_pick(repo, sha, records_dir=tmp_path / "records")
+    entries = read_journal(repo)["entries"]
+    assert {t: w for t, w in ((e["tag"], e["when"]) for e in entries) if t in before} == before
+    picked = next(e for e in entries if e["tag"] == "0189_alpha")
+    assert picked["when"] > max(before.values())
+    assert_oracle(repo)
+
+
+def test_the_oracle_flags_a_repeated_when_and_accepts_number_order_with_a_lower_when():
+    held = [
+        {"idx": 0, "when": 5, "tag": "0216_a"},
+        {"idx": 1, "when": 3, "tag": "0217_b"},
+    ]
+    assert lm.problems(held, ["0216_a", "0217_b"]) == []
+    held[1]["when"] = 5
+    assert any("repeats" in f for f in lm.problems(held, ["0216_a", "0217_b"]))
