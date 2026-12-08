@@ -18,7 +18,6 @@ import ast
 import glob
 import os
 import re
-import tempfile
 
 from rediacc_hooks import hookio, shellscan
 from rediacc_hooks.guards import _write_rules, tables
@@ -248,7 +247,19 @@ def _py_os_flags_read(node):
 
 
 _PY_TEMP_MAKERS = frozenset(("mkdtemp", "TemporaryDirectory"))
-_TEMP_ROOTS = tuple(os.path.realpath(d) + "/" for d in ("/tmp", "/var/tmp", tempfile.gettempdir()))
+# Where a temporary directory made with `dir=` stands in a folded path: the directory it names, then this marker for the fresh name. A NUL is no character of a real path.
+_TEMP_MARK = "/\0tmp\0"
+# A directory naming the repo's agent/ directory or a path inside it.
+_AGENT_DIR = re.compile(r"(?:\A|/)agent(?:/|\Z)")
+
+
+def _agent_temp_store(text):
+    """Does the folded path `text` write a store-relative name under a temporary directory made inside agent/ (`tempfile.mkdtemp(dir='agent')`)? The fresh name is dropped and what is left is judged as a store path."""
+    if _TEMP_MARK not in text:
+        return False
+    where, _, rest = text.partition(_TEMP_MARK)
+    where = os.path.normpath(where) if where else ""
+    return bool(where and _AGENT_DIR.search(where) and STORE_TEXT.search(where + rest))
 
 
 def _py_targets_name(node):
@@ -281,8 +292,8 @@ def _py_bindings(tree):
     return bound
 
 
-def _py_store_write(code, temp_words=None):
-    """Does Python `code` write a store, judged by the paths its write calls open? None when it does not parse, which leaves the line reading to judge it. `temp_words` collects the literals of the write targets skipped as temp-rooted."""
+def _py_store_write(code, env=None):
+    """Does Python `code` write a store, judged by the paths its write calls open? None when it does not parse, which leaves the line reading to judge it. `env` is the run's command-line environment (`shellscan.python_temp_rooted` reads its TMPDIR, TEMP and TMP)."""
     try:
         tree = ast.parse(code)
     except (SyntaxError, ValueError, RecursionError, MemoryError):
@@ -302,6 +313,13 @@ def _py_store_write(code, temp_words=None):
             parts = [getattr(v, "value", v) for v in expr.values]
         elif isinstance(expr, ast.Call) and _py_targets_name(expr) in _PY_PATH_BUILDERS:
             sep, parts = "/", expr.args
+        elif isinstance(expr, ast.Call) and _py_targets_name(expr) in _PY_TEMP_MAKERS:
+            # A temporary directory made with `dir=` (or a third positional argument) lies under that directory, so a store-relative name written under it is read with it (`_agent_temp_store`).
+            where = next((k.value for k in expr.keywords if k.arg == "dir"), None)
+            where = where if where is not None or len(expr.args) < 3 else expr.args[2]
+            return [d + _TEMP_MARK for d in folded(where, depth)] if where is not None else [""]
+        elif isinstance(expr, ast.Attribute) and expr.attr == "name":
+            return folded(expr.value, depth)
         if not parts:
             return [""]
         out = [""]
@@ -344,81 +362,16 @@ def _py_store_write(code, temp_words=None):
                 return False
         return literal
 
-    def tame(expr, depth, seen):
-        """Can no string `expr` reaches through its bindings move a path out of a directory: none absolute, none holding `..`?"""
-        for leaf in ast.walk(expr):
-            if isinstance(leaf, ast.Constant) and isinstance(leaf.value, str):
-                if leaf.value.startswith("/") or ".." in leaf.value:
-                    return False
-            elif isinstance(leaf, ast.Name) and leaf.id not in seen and depth < _PY_RESOLVE_DEPTH:
-                seen.add(leaf.id)
-                if not all(tame(v, depth + 1, seen) for v in bound.get(leaf.id, ())):
-                    return False
-        return True
-
-    def temp_rooted(expr, depth):
-        """Is the path `expr` builds rooted at `tempfile.mkdtemp()`/`TemporaryDirectory()` (no `dir=`, no `/` in its affixes) or at an absolute literal whose real path is under the temp directory, every later part `tame`? Every binding of a name must be."""
-        if depth >= _PY_RESOLVE_DEPTH:
-            return False
-        if isinstance(expr, ast.Name):
-            values = bound.get(expr.id, ())
-            return bool(values) and all(temp_rooted(v, depth + 1) for v in values)
-        if isinstance(expr, ast.BinOp) and isinstance(expr.op, (ast.Div, ast.Add)):
-            return temp_rooted(expr.left, depth) and tame(expr.right, depth, set())
-        if isinstance(expr, ast.Attribute) and expr.attr == "name":
-            return temp_rooted(expr.value, depth)
-        if isinstance(expr, ast.Call):
-            called = _py_targets_name(expr)
-            if called in _PY_TEMP_MAKERS:
-                affixes = [*expr.args, *(k.value for k in expr.keywords)]
-                return not any(k.arg == "dir" for k in expr.keywords) and all(
-                    isinstance(a, ast.Constant) and "/" not in str(a.value) for a in affixes
-                )
-            rest = [*expr.args[1:], *(k.value for k in expr.keywords)]
-            return (
-                called in _PY_PATH_BUILDERS
-                and bool(expr.args)
-                and temp_rooted(expr.args[0], depth)
-                and all(tame(a, depth, set()) for a in rest)
-            )
-        literal = isinstance(expr, ast.Constant) and isinstance(expr.value, str)
-        return (
-            literal
-            and expr.value.startswith("/")
-            and ".." not in expr.value
-            and os.path.realpath(expr.value).startswith(_TEMP_ROOTS)
-        )
-
-    def link_stays(n):
-        """Do both ends of the link call `n` (os.symlink/link, or a Path's symlink_to/hardlink_to) stay under a temporary directory?"""
-        own = _py_targets_name(n) in ("symlink_to", "hardlink_to") and isinstance(
-            n.func, ast.Attribute
-        )
-        ends = [
-            *n.args[: 1 if own else 2],
-            *(k.value for k in n.keywords if k.arg in _PY_PATH_KEYWORDS),
-        ]
-        return all(temp_rooted(e, 0) for e in ends + ([n.func.value] if own else []))
-
-    links_stay = all(
-        link_stays(n)
-        for n in ast.walk(tree)
-        if isinstance(n, ast.Call)
-        and _py_targets_name(n) in ("symlink", "symlink_to", "hardlink_to", "link")
-    )
+    temp = shellscan.python_temp_rooted(tree, env)
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call):
             continue
         func = node.func
         name = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", "")
-        # A write rooted under a fresh temporary directory is no repo store, as long as no link the program makes leaves it (a guard suite's scratch world).
-        targets, rooted = [], []
-        for t in _py_targets(node):
-            (rooted if links_stay and temp_rooted(t, 0) else targets).append(t)
-        for t in rooted if temp_words is not None else ():
-            temp_words.update(c.value for c in ast.walk(t) if isinstance(c, ast.Constant))
+        # A write rooted under a directory the program creates fresh is no repo store (a guard suite's scratch world); the predicate is the walk's, so this reading and the walk's records agree.
+        targets = [t for t in _py_targets(node) if not temp(t)]
         for target in targets:
-            if any(STORE_TEXT.search(t) for t in texts(target, 0, set())):
+            if any(STORE_TEXT.search(t) or _agent_temp_store(t) for t in texts(target, 0, set())):
                 return True
         # A write whose path does not reduce to literal text is judged by the whole call: a store path anywhere in it refuses (review e8851dda.1), since what it opens cannot be read.
         writes = bool(targets) or (name == "open" and not node.args and node.keywords)
@@ -440,11 +393,6 @@ def _offending(cmd, cwd, records):
     for write in records:
         if write.how == "interpreter" and _sanctioned(write.run, cwd):
             continue
-        # The walk's literal reading joins a write's literal to the cwd; a literal this guard read inside a temp-rooted target of a program writing no store is no store write.
-        if write.how == "interpreter" and write.run.name.rsplit("/", 1)[-1].startswith("python"):
-            text, words = shellscan.interpreter_program(write.run, cmd, cwd)[0], set()
-            if text and _py_store_write(text, words) is False and write.word in words:
-                continue
         name = write.run.name.rsplit("/", 1)[-1] if write.run is not None else "a command"
         if write.how in _HOW and not _opens_no_file(write) and _lands_on_store(write.path):
             return _HOW[write.how] % {"path": write.path, "name": name}
@@ -472,7 +420,7 @@ def _offending(cmd, cwd, records):
         if kind == "inline" and text:
             code = text
         if name.startswith("python") and text and kind in ("stdin", "file", "inline"):
-            verdict = _py_store_write(text)
+            verdict = _py_store_write(text, run.env)
             if verdict is not None:
                 if verdict or (kind != "inline" and _code_writes_store(argv)):
                     return "%s code writing a store" % name

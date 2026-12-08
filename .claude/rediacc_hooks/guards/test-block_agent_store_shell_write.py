@@ -254,6 +254,78 @@ WORLD_CASES = [
         "python3 -c \"import os; os.close(os.open('agent/worklist/d778be9d.jsonl', os.O_RDONLY))\"",
         False,
     ),
+    # A temporary directory made inside agent/ holds what is written under it there (second store-guard finding).
+    (
+        "a mkdtemp under agent/ writes a store-relative name",
+        "python3 - <<'EOF'\nimport os, sys, pathlib, tempfile\nW = pathlib.Path(tempfile.mkdtemp(dir='agent'))\n(W / 'reggate/main.jsonl').write_text('x')\nEOF",
+        True,
+    ),
+    (
+        "a TemporaryDirectory under agent/ appends to a ledger name",
+        "python3 - <<'EOF'\nimport os, sys, pathlib, tempfile\nwith tempfile.TemporaryDirectory(dir='agent') as d:\n    open(os.path.join(d, 'ledgers/effort-outcomes.jsonl'), 'a')\nEOF",
+        True,
+    ),
+    (
+        "a mkdtemp with a positional dir under agent/",
+        "python3 - <<'EOF'\nimport os, sys, pathlib, tempfile\nW = tempfile.mkdtemp('', 'p', 'agent')\nopen(os.path.join(W, 'worklist/d778be9d.jsonl'), 'a')\nEOF",
+        True,
+    ),
+    (
+        "a mkdtemp inside agent/reggate writes a file name",
+        "python3 - <<'EOF'\nimport os, sys, pathlib, tempfile\nW = tempfile.mkdtemp(dir='agent/reggate')\nopen(os.path.join(W, 'main.jsonl'), 'a')\nEOF",
+        True,
+    ),
+    (
+        "a mkdtemp under ./agent named through a variable",
+        "python3 - <<'EOF'\nimport os, sys, pathlib, tempfile\nD = './agent'\nW = pathlib.Path(tempfile.mkdtemp(dir=D))\n(W / 'reggate/main.jsonl').write_text('x')\nEOF",
+        True,
+    ),
+    (
+        "a mkdtemp under agent/ writes a name that is no store",
+        "python3 - <<'EOF'\nimport os, sys, pathlib, tempfile\nW = pathlib.Path(tempfile.mkdtemp(dir='agent'))\n(W / 'notes.txt').write_text('x')\nEOF",
+        False,
+    ),
+    (
+        "a mkdtemp with no dir writes a store-relative name",
+        "python3 - <<'EOF'\nimport os, sys, pathlib, tempfile\nW = pathlib.Path(tempfile.mkdtemp())\n(W / 'reggate/main.jsonl').write_text('x')\nEOF",
+        False,
+    ),
+    (
+        "a mkdtemp under another directory writes a store-relative name",
+        "python3 - <<'EOF'\nimport os, sys, pathlib, tempfile\nW = pathlib.Path(tempfile.mkdtemp(dir='build'))\n(W / 'reggate/main.jsonl').write_text('x')\nEOF",
+        False,
+    ),
+    # The temp-rooted reading is the walk's (`shellscan.python_temp_rooted`): a root it cannot prove fresh keeps the refusal.
+    (
+        "a parameter shadowing a temporary name writes the store",
+        "python3 - <<'EOF'\nimport os, sys, pathlib, tempfile\ndef w(d):\n    open(os.path.join(d, 'agent/ledgers/effort-outcomes.jsonl'), 'a')\nwith tempfile.TemporaryDirectory() as d:\n    pass\nw('.')\nEOF",
+        True,
+    ),
+    (
+        "a temporary root joined to an unread part",
+        "python3 - <<'EOF'\nimport os, sys, pathlib, tempfile\ndef w(p):\n    open(os.path.join(tempfile.mkdtemp(), p, 'agent/ledgers/effort-outcomes.jsonl'), 'a')\nEOF",
+        True,
+    ),
+    (
+        "a temporary root after TMPDIR is written",
+        "python3 - <<'EOF'\nimport os, sys, pathlib, tempfile\nos.environ['TMPDIR'] = '.'\nd = tempfile.mkdtemp()\nopen(os.path.join(d, 'agent/ledgers/effort-outcomes.jsonl'), 'a')\nEOF",
+        True,
+    ),
+    (
+        "a temporary root with TMPDIR on the command line",
+        "TMPDIR=. python3 - <<'EOF'\nimport os, tempfile\nwith tempfile.TemporaryDirectory() as d:\n    open(os.path.join(d, 'agent/ledgers/effort-outcomes.jsonl'), 'a')\nEOF",
+        True,
+    ),
+    (
+        "a temporary world linked out through an aliased symlink",
+        "python3 - <<'EOF'\nimport pathlib, tempfile\nfrom os import symlink as s\nW = pathlib.Path(tempfile.mkdtemp())\ns('/home', W / 'l')\n(W / 'l' / 'agent/reggate/main.jsonl').write_text('x')\nEOF",
+        True,
+    ),
+    (
+        "a temporary world joined to an argv part",
+        "python3 - <<'EOF'\nimport pathlib, sys, tempfile\nW = pathlib.Path(tempfile.mkdtemp())\n(W / sys.argv[1] / 'agent/reggate/main.jsonl').write_text('x')\nEOF",
+        True,
+    ),
 ]
 
 SHELL_CASES = load_table(STEM, "SHELL_CASES")
