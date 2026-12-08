@@ -1667,6 +1667,14 @@ REVERSE = [
         _row(GIT_SHAPE_ROWS, "no git invocation: run_sh_hole_prose.ts"),
     ),
     (
+        "the JS scanner keeps a prose literal, the run.sh hint",
+        [
+            ("    if _prose_literal(literal[head : len(literal) - tail]):\n", "    if False:\n"),
+            SPAWN_PLANT,
+        ],
+        _row(GIT_SHAPE_ROWS, "no git invocation: run_sh_hole_prose.ts"),
+    ),
+    (
         "the Python reading keeps a prose literal",
         (
             "'\"\"' if tok.type in PY_LITERAL_TOKENS and _prose_literal(tok.string) else tok.string",
