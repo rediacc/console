@@ -1,6 +1,6 @@
 """Company lifecycle after `enterprise add`: list, update, suspend, export and remove.
 
-Every verb is a plain function over a `Context` whose seams are injected, so tests drive them over in-memory control databases and recording fakes and never reach Cloudflare, bws or AWS. The production seams (a D1 query transport, an exporter over the D1 and R2 APIs, a teardown over wrangler and the Cloudflare API, the enterprise bws store) are built by the caller.
+Every verb is a plain function over a `Context` whose seams are injected, so tests drive them over in-memory control databases and recording fakes and never reach Cloudflare, OpenBao or AWS. The production seams (a D1 query transport, an exporter over the D1 and R2 APIs, a teardown over wrangler and the Cloudflare API, the enterprise OpenBao store) are built by the caller.
 
 The rules of PLAN-enterprise-isolation.md (Design, *Company lifecycle*; ruling 10):
 

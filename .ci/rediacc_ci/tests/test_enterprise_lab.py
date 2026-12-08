@@ -215,24 +215,24 @@ def test_caller_version_resolves_the_live_company_not_a_removed_row_of_the_same_
     assert built.caller_version("account-acme") == ""
 
 
-def test_a_missing_bws_project_refusal_names_the_variable_the_lab_reads(monkeypatch, capsys):
-    """Review 668a96ec.2: the lab passes `--bws-project` from ENTERPRISE_PROOF_BWS_PROJECT, so a refusal for want of it names that variable."""
+def test_a_missing_bao_path_refusal_names_the_variable_the_lab_reads(monkeypatch, capsys):
+    """Review 668a96ec.2: the lab passes `--bao-path` from ENTERPRISE_PROOF_BAO_PATH, so a refusal for want of it names that variable."""
 
     class Refusing:
         class LifecycleError(Exception):
             pass
 
         def export(self, _ctx, _name, **_kw):
-            raise self.LifecycleError("--bws-project names the admin bws project this verb reads")
+            raise self.LifecycleError("--bao-path names the admin bws project this verb reads")
 
     built, adder = _with_lifecycle(monkeypatch, Refusing())
     adder.companies["proof-x"] = {"id": "c00000000000000aa", "name": "proof-x", "region": "eu", "state": "active"}  # fmt: skip
-    monkeypatch.delenv(lab.BWS_PROJECT_ENV, raising=False)
+    monkeypatch.delenv(lab.BAO_PATH_ENV, raising=False)
     assert built.export("c00000000000000aa") == 1
-    assert lab.BWS_PROJECT_ENV in capsys.readouterr().err
-    monkeypatch.setenv(lab.BWS_PROJECT_ENV, "proj")
+    assert lab.BAO_PATH_ENV in capsys.readouterr().err
+    monkeypatch.setenv(lab.BAO_PATH_ENV, "proj")
     assert built.export("c00000000000000aa") == 1
-    assert lab.BWS_PROJECT_ENV not in capsys.readouterr().err
+    assert lab.BAO_PATH_ENV not in capsys.readouterr().err
 
 
 def test_add_maps_the_outcome_and_passes_kill_after():
@@ -292,9 +292,9 @@ def test_ensure_company_recreates_a_proof_company_without_a_scope_row(monkeypatc
         adder=adder,
         finder=adder.find,
         resolver=adder.by_id,
-        lifecycle_ctx=lambda _lc, *, bench, env, bws_project="", lookup_domains=(): (
+        lifecycle_ctx=lambda _lc, *, bench, env, bao_path="", lookup_domains=(): (
             types.SimpleNamespace(
-                bench=bench, env=env, bws_project=bws_project, lookup_domains=lookup_domains
+                bench=bench, env=env, bao_path=bao_path, lookup_domains=lookup_domains
             )
         ),
         scoped=lambda row: row["id"] != stale["id"],
@@ -330,9 +330,9 @@ def _owned(monkeypatch, owner_of):
         adder=adder,
         finder=adder.find,
         resolver=adder.by_id,
-        lifecycle_ctx=lambda _lc, *, bench, env, bws_project="", lookup_domains=(): (
+        lifecycle_ctx=lambda _lc, *, bench, env, bao_path="", lookup_domains=(): (
             types.SimpleNamespace(
-                bench=bench, env=env, bws_project=bws_project, lookup_domains=lookup_domains
+                bench=bench, env=env, bao_path=bao_path, lookup_domains=lookup_domains
             )
         ),
         owner_of=owner_of,
@@ -672,9 +672,9 @@ def _with_lifecycle(monkeypatch, fake):
         adder=adder,
         finder=adder.find,
         resolver=adder.by_id,
-        lifecycle_ctx=lambda _lc, *, bench, env, bws_project="", lookup_domains=(): (
+        lifecycle_ctx=lambda _lc, *, bench, env, bao_path="", lookup_domains=(): (
             types.SimpleNamespace(
-                bench=bench, env=env, bws_project=bws_project, lookup_domains=lookup_domains
+                bench=bench, env=env, bao_path=bao_path, lookup_domains=lookup_domains
             )
         ),
     )
@@ -682,30 +682,30 @@ def _with_lifecycle(monkeypatch, fake):
 
 
 class NoProjectLifecycle(FakeLifecycle):
-    """A lifecycle whose remove and missing_buckets refuse for want of `--bws-project`."""
+    """A lifecycle whose remove and missing_buckets refuse for want of `--bao-path`."""
 
     def missing_buckets(self, _ctx, _name):
-        raise self.LifecycleError("--bws-project names the admin bws project this verb reads")
+        raise self.LifecycleError("--bao-path names the admin bws project this verb reads")
 
     def remove(self, ctx, name, *, delete_data, confirm=None):
         self.calls.append(("remove", ctx, name, {"delete_data": delete_data, "confirm": confirm}))
-        raise self.LifecycleError("--bws-project names the admin bws project this verb reads")
+        raise self.LifecycleError("--bao-path names the admin bws project this verb reads")
 
 
 _COMPANY_ROW = {"id": "c00000000000000aa", "name": "proof-x", "region": "eu", "state": "active"}
 
 
-def test_a_missing_bws_project_refusal_of_remove_names_the_variable(monkeypatch, capsys):
+def test_a_missing_bao_path_refusal_of_remove_names_the_variable(monkeypatch, capsys):
     """Review bc35c3f0.1: the hint is wired into `remove` as well as `export`."""
     built, adder = _with_lifecycle(monkeypatch, NoProjectLifecycle())
     adder.companies["proof-x"] = dict(_COMPANY_ROW)
-    monkeypatch.delenv(lab.BWS_PROJECT_ENV, raising=False)
+    monkeypatch.delenv(lab.BAO_PATH_ENV, raising=False)
     assert built.remove("c00000000000000aa", delete_data=True, github_actions=False) == 1
-    assert lab.BWS_PROJECT_ENV in capsys.readouterr().err
+    assert lab.BAO_PATH_ENV in capsys.readouterr().err
     # control: with the variable set the refusal is quoted as it stands
-    monkeypatch.setenv(lab.BWS_PROJECT_ENV, "proj")
+    monkeypatch.setenv(lab.BAO_PATH_ENV, "proj")
     assert built.remove("c00000000000000aa", delete_data=True, github_actions=False) == 1
-    assert lab.BWS_PROJECT_ENV not in capsys.readouterr().err
+    assert lab.BAO_PATH_ENV not in capsys.readouterr().err
 
 
 def test_remove_names_the_lookup_domain_every_lab_add_writes(monkeypatch):
@@ -759,7 +759,7 @@ def test_an_export_or_remove_failure_names_the_company_by_its_id(monkeypatch, ca
 
     built, adder = _with_lifecycle(monkeypatch, NamesIt())
     adder.companies["proof-x"] = dict(_COMPANY_ROW)
-    monkeypatch.setenv(lab.BWS_PROJECT_ENV, "proj")
+    monkeypatch.setenv(lab.BAO_PATH_ENV, "proj")
     assert built.export("c00000000000000aa") == 1
     assert built.remove("c00000000000000aa", delete_data=True, github_actions=False) == 1
     err = capsys.readouterr().err
@@ -767,38 +767,38 @@ def test_an_export_or_remove_failure_names_the_company_by_its_id(monkeypatch, ca
     assert err.count("no company named c00000000000000aa") == 2
 
 
-def test_a_missing_bws_project_refusal_of_the_bucket_check_names_the_variable(monkeypatch):
+def test_a_missing_bao_path_refusal_of_the_bucket_check_names_the_variable(monkeypatch):
     """Review bc35c3f0.1: the hint is wired into `_lost_buckets`, whose LabError names the variable."""
     built, _adder = _with_lifecycle(monkeypatch, NoProjectLifecycle())
-    monkeypatch.delenv(lab.BWS_PROJECT_ENV, raising=False)
-    with pytest.raises(proof.LabError, match=lab.BWS_PROJECT_ENV):
+    monkeypatch.delenv(lab.BAO_PATH_ENV, raising=False)
+    with pytest.raises(proof.LabError, match=lab.BAO_PATH_ENV):
         built._lost_buckets(dict(_COMPANY_ROW))
     # control: with the variable set the message does not name it
-    monkeypatch.setenv(lab.BWS_PROJECT_ENV, "proj")
+    monkeypatch.setenv(lab.BAO_PATH_ENV, "proj")
     with pytest.raises(proof.LabError) as err:
         built._lost_buckets(dict(_COMPANY_ROW))
-    assert lab.BWS_PROJECT_ENV not in str(err.value)
+    assert lab.BAO_PATH_ENV not in str(err.value)
 
 
-def test_export_and_remove_open_the_store_of_the_proof_bws_project(monkeypatch):
-    """Region-loss 2026-11-14: export refused with '--bws-project names the admin bws project this verb reads' because the lab built its context with no project."""
-    monkeypatch.setenv(lab.BWS_PROJECT_ENV, "proj-1")
+def test_export_and_remove_open_the_store_of_the_proof_bao_path(monkeypatch):
+    """Region-loss 2026-11-14: export refused with '--bao-path names the admin bws project this verb reads' because the lab built its context with no project."""
+    monkeypatch.setenv(lab.BAO_PATH_ENV, "proj-1")
     fake = FakeLifecycle()
     built, _adder = _with_lifecycle(monkeypatch, fake)
     cid = built.ensure_company("proof-remove", "eu")
     assert built.export(cid) == 0
     assert built.remove(cid, delete_data=True, github_actions=False) == 0
-    assert [ctx.bws_project for _v, ctx, _n, _kw in fake.calls] == ["proj-1", "proj-1"]
+    assert [ctx.bao_path for _v, ctx, _n, _kw in fake.calls] == ["proj-1", "proj-1"]
 
 
 def test_export_context_has_no_project_when_the_env_is_unset(monkeypatch):
-    """Control: without the variable the context carries no project, so the store stays unbound and refuses naming `--bws-project`."""
-    monkeypatch.delenv(lab.BWS_PROJECT_ENV, raising=False)
+    """Control: without the variable the context carries no project, so the store stays unbound and refuses naming `--bao-path`."""
+    monkeypatch.delenv(lab.BAO_PATH_ENV, raising=False)
     fake = FakeLifecycle()
     built, _adder = _with_lifecycle(monkeypatch, fake)
     cid = built.ensure_company("proof-remove", "eu")
     assert built.export(cid) == 0
-    assert fake.calls[0][1].bws_project == ""
+    assert fake.calls[0][1].bao_path == ""
 
 
 def test_export_and_remove_call_lifecycle_by_name_with_confirm(monkeypatch):
@@ -1998,17 +1998,17 @@ def test_the_api_key_is_read_under_the_companys_store_name(monkeypatch):
         projects.append(project)
         return fake
 
-    monkeypatch.setattr(lab.secrets.BwsStore, "from_env", classmethod(from_env))
-    env = {lab.BWS_PROJECT_ENV: "proj-1"}
+    monkeypatch.setattr(lab.secrets.BaoStore, "from_env", classmethod(from_env))
+    env = {lab.BAO_PATH_ENV: "proj-1"}
     assert lab.store_api_key("c0123456789abcdef", env=env) == "key-1"
     assert projects == ["proj-1"]
     assert fake.asked == [["c0123456789abcdef_ACCOUNT_SERVER_API_KEY"]]
 
 
 def test_a_company_with_no_stored_api_key_is_a_lab_error(monkeypatch):
-    monkeypatch.setattr(lab.secrets.BwsStore, "from_env", classmethod(lambda _c, _p: FakeBws({})))
+    monkeypatch.setattr(lab.secrets.BaoStore, "from_env", classmethod(lambda _c, _p: FakeBws({})))
     with pytest.raises(proof.LabError, match="no ACCOUNT_SERVER_API_KEY"):
-        lab.store_api_key("c0123456789abcdef", env={lab.BWS_PROJECT_ENV: "proj-1"})
+        lab.store_api_key("c0123456789abcdef", env={lab.BAO_PATH_ENV: "proj-1"})
 
 
 STUB_SEEN: list[tuple[str, str, bytes, str]] = []
@@ -2083,7 +2083,7 @@ def test_http_call_with_no_answer_is_a_lab_error_naming_the_path_not_the_host(mo
 
 
 def test_the_api_key_needs_the_enterprise_project():
-    with pytest.raises(proof.LabError, match=lab.BWS_PROJECT_ENV):
+    with pytest.raises(proof.LabError, match=lab.BAO_PATH_ENV):
         lab.store_api_key("c0123456789abcdef", env={})
 
 
@@ -4759,9 +4759,9 @@ def test_caller_version_reads_the_rollout_version_of_the_companys_id(monkeypatch
 def _drive_live_add(monkeypatch, project: str | None) -> dict[str, object]:
     seen: dict[str, object] = {}
     if project is None:
-        monkeypatch.delenv(lab.BWS_PROJECT_ENV, raising=False)
+        monkeypatch.delenv(lab.BAO_PATH_ENV, raising=False)
     else:
-        monkeypatch.setenv(lab.BWS_PROJECT_ENV, project)
+        monkeypatch.setenv(lab.BAO_PATH_ENV, project)
     monkeypatch.setattr(lab.control_db, "ensure_all", lambda **_k: None)
     monkeypatch.setattr(lab.control_db, "transport", lambda: None)
 
@@ -4789,17 +4789,17 @@ def _drive_live_add(monkeypatch, project: str | None) -> dict[str, object]:
     return seen
 
 
-def test_live_add_passes_the_env_bws_project_to_onboarding(monkeypatch):
+def test_live_add_passes_the_env_bao_path_to_onboarding(monkeypatch):
     seen = _drive_live_add(monkeypatch, "proj-123")
     assert seen["project"] == "proj-123"
     assert callable(seen["provision"])
 
 
-def test_live_add_without_the_bws_project_passes_no_provisioner(monkeypatch):
+def test_live_add_without_the_bao_path_passes_no_provisioner(monkeypatch):
     assert _drive_live_add(monkeypatch, None)["provision"] is None
 
 
-def test_live_add_with_an_empty_bws_project_passes_no_provisioner(monkeypatch):
+def test_live_add_with_an_empty_bao_path_passes_no_provisioner(monkeypatch):
     # Review e8770edd.1: an empty value is unset, never a project named "".
     assert _drive_live_add(monkeypatch, "")["provision"] is None
 

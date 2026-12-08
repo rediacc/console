@@ -275,8 +275,8 @@ def test_nothing_printed_names_the_company_or_owner(capsys):
         )
 
     assert cli.reapply_main([KEY, "--dry-run"], run=run) == 0
-    assert cli.reapply_main([KEY, "--bws-project", "p"], run=run) == 1
-    assert cli.reapply_main(["deadbeef", "--bws-project", "p"], run=run) == 1
+    assert cli.reapply_main([KEY, "--bao-path", "p"], run=run) == 1
+    assert cli.reapply_main(["deadbeef", "--bao-path", "p"], run=run) == 1
     got = capsys.readouterr()
     for text in (got.out, got.err):
         _no_identity(text)
@@ -286,12 +286,12 @@ def test_nothing_printed_names_the_company_or_owner(capsys):
     assert "no company matches" in got.err
 
 
-def test_the_cli_refuses_a_live_reapply_without_the_bws_project(capsys):
+def test_the_cli_refuses_a_live_reapply_without_the_bao_path(capsys):
     def never(_opts):
-        raise AssertionError("ran without --bws-project")
+        raise AssertionError("ran without --bao-path")
 
     assert cli.reapply_main([KEY], run=never) == cli.EXIT_USAGE
-    assert "--bws-project" in capsys.readouterr().err
+    assert "--bao-path" in capsys.readouterr().err
     assert cli.reapply_main([], run=never) == cli.EXIT_USAGE
 
 

@@ -1,12 +1,12 @@
-"""The production `Exporter` and `Teardown` of enterprise.lifecycle, over wrangler, the R2 S3 endpoint, the Cloudflare API and the admin bws project.
+"""The production `Exporter` and `Teardown` of enterprise.lifecycle, over wrangler, the R2 S3 endpoint, the Cloudflare API and OpenBao.
 
-WHAT EACH CALL REACHES. `CloudflareExporter.dump_d1` runs `wrangler d1 export account-<company> --remote` (argv from `core.wrangler.ARGV`, the one spelling of a wrangler call) into a temporary file and returns its text; `bucket_keys` and `get_object` read the bucket over R2's S3 API, because the Cloudflare REST API serves no object listing (measured 2026-10-01, `ops/reset_bench.py` RULE T 1). `secrets.json` is written by `lifecycle.export` itself, at mode 0600, from the `Store` in the `Context` (the enterprise `BwsStore`), so the exporter holds no secret. `CloudflareTeardown` deletes the product zone's Worker Routes whose script is one of the company's Workers (`/zones/{id}/workers/routes`), then the two Workers (`proxy-<company>` first, since it binds `account-<company>`) and the D1 database `account-<company>` through the Cloudflare API, the lookup entry through `ops.enterprise_lookup.delete` (the namespace's one writer; the KV key is the HMAC of the domain, so neither the domain nor the pepper reaches argv), the bucket tokens `enterprise-<id>-backups`, `-configs` and `-audit` the `CloudflareMinter` created, each bucket (emptied over S3, then deleted through the API), and each store entry through `bws secret delete <id>`.
+WHAT EACH CALL REACHES. `CloudflareExporter.dump_d1` runs `wrangler d1 export account-<company> --remote` (argv from `core.wrangler.ARGV`, the one spelling of a wrangler call) into a temporary file and returns its text; `bucket_keys` and `get_object` read the bucket over R2's S3 API, because the Cloudflare REST API serves no object listing (measured 2026-10-01, `ops/reset_bench.py` RULE T 1). `secrets.json` is written by `lifecycle.export` itself, at mode 0600, from the `Store` in the `Context` (the enterprise `BaoStore`), so the exporter holds no secret. `CloudflareTeardown` deletes the product zone's Worker Routes whose script is one of the company's Workers (`/zones/{id}/workers/routes`), then the two Workers (`proxy-<company>` first, since it binds `account-<company>`) and the D1 database `account-<company>` through the Cloudflare API, the lookup entry through `ops.enterprise_lookup.delete` (the namespace's one writer; the KV key is the HMAC of the domain, so neither the domain nor the pepper reaches argv), the bucket tokens `enterprise-<id>-backups`, `-configs` and `-audit` the `CloudflareMinter` created, each bucket (emptied over S3, then deleted through the API), and each store entry through a KV metadata delete.
 
 EVERY STEP RESUMES. Each step but the lookup delete first reads whether its target still exists and skips it when it is gone (the lookup delete is repeated as such: a KV delete of an absent key is a no-op), so a rerun of `enterprise remove` after a failure repeats nothing destructive but that one idempotent delete and continues at the failed step. The teardown keeps a journal (`done`), and a failing step raises a `LifecycleError` naming the step, the opaque company id, the steps completed this run and that a rerun resumes. `lifecycle.remove` runs the steps in order and stops at the first raise, so nothing after the failed step runs and the company is not marked removed.
 
 NO VALUE IN ARGV, A LOG LINE OR AN EXCEPTION. R2 credentials ride curl's stdin; Cloudflare auth headers ride curl's stdin through `cf_auth.curl_json`; the lookup pepper stays in the environment. No message carries a response body, a URL path, wrangler or curl output, or the company label: messages name the step, the opaque id, an HTTP status, a Cloudflare error code or an exception TYPE. Every translated exception is raised after its except block has closed, so it carries neither `__cause__` nor `__context__` (the secrets.py discipline).
 
-EVERY EXTERNAL CALL IS A SEAM. `wrangler(argv) -> rc`, `s3(method, path) -> (status, body)`, `http(method, path, body=None, extra_headers=()) -> dict` and the bws `list_rows`/`delete` callables are constructor arguments; `live_wrangler`, `r2_s3_from_env`, `cloudflare_http` and `BwsDeleter.from_env` build the live ones. `tests/test_enterprise_lifecycle_adapters.py` drives all of it with fakes.
+EVERY EXTERNAL CALL IS A SEAM. `wrangler(argv) -> rc`, `s3(method, path) -> (status, body)`, `http(method, path, body=None, extra_headers=()) -> dict` and the `exists`/`delete` callables are constructor arguments; `live_wrangler`, `r2_s3_from_env`, `cloudflare_http` and `BaoDeleter.from_env` build the live ones. `tests/test_enterprise_lifecycle_adapters.py` drives all of it with fakes.
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from rediacc_ci.core import bws_env
+from rediacc_ci.core import bao_env
 from rediacc_ci.core import wrangler as wrangler_mod
 from rediacc_ci.enterprise import names, secrets
 from rediacc_ci.enterprise.lifecycle import (
@@ -216,80 +216,75 @@ class CloudflareExporter:
 # --- secrets deletion ------------------------------------------------------------------
 
 
-class BwsDeleter:
-    """Deletes enterprise store entries by name. `list_rows` returns `bws secret list` rows; `delete(id) -> rc` is `bws secret delete <id>`, whose only argument is the entry's uuid."""
+class BaoDeleter:
+    """Deletes enterprise store entries by name. `exists(path)` says whether the KV entry is there; `delete(path) -> rc` removes every version and the metadata (rc 0 is success)."""
 
     def __init__(
         self,
-        project_id: str,
+        base: str,
         *,
-        list_rows: Callable[[], list[dict]],
+        exists: Callable[[str], bool],
         delete: Callable[[str], int],
     ) -> None:
-        if not project_id:
-            raise LifecycleError(
-                "no admin bws project id; company secrets are never deleted from the release project"
-            )
-        self.project_id = project_id
-        self._list = list_rows
+        try:
+            self.base = secrets.bao_base(base)
+        except secrets.SecretsError as exc:
+            raise LifecycleError(str(exc)) from None
+        self._exists = exists
         self._delete = delete
-        self._rows: list[dict] | None = None
 
     def delete(self, name: str) -> bool:
-        """Delete every row named `name` in the admin project; False when none was left."""
-        if not secrets.STORE_NAME.fullmatch(name):
-            raise LifecycleError("refusing a non-opaque store name")
-        if self._rows is None:
-            self._rows = list(self._list())
-        ids = [
-            str(r.get("id"))
-            for r in self._rows
-            if r.get("key") == name and r.get("projectId") == self.project_id and r.get("id")
-        ]
-        for secret_id in ids:
-            rc = self._delete(secret_id)
-            if rc != 0:
-                raise LifecycleError("deleting store entry %s failed: bws exited %d" % (name, rc))
-            self._rows = [r for r in self._rows if str(r.get("id")) != secret_id]
-        return bool(ids)
+        """Delete the entry `name` names; False when none was left."""
+        try:
+            path = secrets.bao_path_of(self.base, name)
+        except secrets.SecretsError as exc:
+            raise LifecycleError(str(exc)) from None
+        if not self._exists(path):
+            return False
+        rc = self._delete(path)
+        if rc != 0:
+            raise LifecycleError("deleting store entry %s failed (rc %d)" % (name, rc))
+        return True
 
     @classmethod
-    def from_env(cls, project_id: str, env: dict | None = None) -> BwsDeleter:
-        """The live deleter: `bws secret list` for the ids and `bws secret delete <id>`, output captured and dropped, with the `admin` account's token (`bws-admin-token`)."""
+    def from_env(cls, base: str) -> BaoDeleter:
+        """The live deleter over OpenBao with the `admin` token."""
+        exists, delete = live_kv(base)
+        return cls(base, exists=exists, delete=delete)
+
+
+def live_kv(base: str = "enterprise") -> tuple[Callable[[str], bool], Callable[[str], int]]:
+    """`(exists, delete)` over OpenBao KV v2 with the `admin` token: `delete` removes every version and the metadata, and answers 0 or 1 without quoting the server's text."""
+    try:
+        secrets.bao_base(base)
+        doc, token = secrets.bao_session()
+    except secrets.SecretsError as exc:
+        raise LifecycleError(str(exc)) from None
+    bc = bao_env.client()
+
+    def exists(path: str) -> bool:
         try:
-            environ = bws_env.with_admin_token(env)
-        except bws_env.RefusalError:
-            environ = None
-        if environ is None:
-            raise LifecycleError("no admin bws token (%s)" % bws_env.ADMIN_FILE_NAME)
-        binary = bws_env.binary(environ)
-        if not binary:
-            raise LifecycleError("no bws binary")
+            return bao_env.read_value(doc, token, path) is not None
+        except bao_env.RefusalError as exc:
+            raise LifecycleError("reading a store entry failed: %s" % exc) from None
 
-        def list_rows() -> list[dict]:
-            try:
-                return bws_env.listing(binary, environ)
-            except bws_env.RefusalError:
-                pass
-            raise LifecycleError("bws secret list failed")
+    def delete(path: str) -> int:
+        mount, rest = bc.split_path(path, tuple(doc.get("mounts") or bc.DEFAULT_MOUNTS))
+        url = "%s/v1/%s/metadata/%s" % (bao_env.addr(doc).rstrip("/"), mount, rest)
+        try:
+            bc.request("DELETE", url, token=token, what=path)
+        except bc.BaoError:
+            return 1
+        return 0
 
-        def delete(secret_id: str) -> int:
-            proc = subprocess.run(
-                [binary, "secret", "delete", secret_id],
-                env=environ,
-                capture_output=True,
-                check=False,
-            )
-            return int(proc.returncode)
-
-        return cls(project_id, list_rows=list_rows, delete=delete)
+    return exists, delete
 
 
 # --- Teardown --------------------------------------------------------------------------
 
 
 class CloudflareTeardown:
-    """`lifecycle.Teardown` over the Cloudflare API, the R2 S3 endpoint, the lookup writer and the admin bws project. `done` journals each completed step; `lookup_domains(company)` names the company's lookup domains, which the control row does not hold."""
+    """`lifecycle.Teardown` over the Cloudflare API, the R2 S3 endpoint, the lookup writer and OpenBao. `done` journals each completed step; `lookup_domains(company)` names the company's lookup domains, which the control row does not hold."""
 
     def __init__(
         self,
@@ -298,7 +293,7 @@ class CloudflareTeardown:
         http: Http,
         s3: S3,
         company_s3: Callable[[Target, str], S3] | None = None,
-        secrets: BwsDeleter,
+        secrets: BaoDeleter,
         lookup_domains: LookupDomains,
         lookup_run: enterprise_lookup.Runner | None = None,
         lookup_namespace: str = enterprise_lookup.NAMESPACE_ID,

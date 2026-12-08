@@ -13,13 +13,14 @@ from typing import Any
 
 import pytest
 
+from rediacc_ci.core import bao_env
 from rediacc_ci.enterprise import cli, lifecycle, registry, secrets
 from rediacc_ci.enterprise import lifecycle_adapters as la
 
 NOW = "2026-11-09T10:00:00Z"
 ACME = "c0123456789abcdef"
 ACCOUNT = "a" * 32
-PROJECT = "proj-enterprise"
+PROJECT = "enterprise"
 DOMAIN = "acme-corp.example"
 CF_ENV = {
     cli.CF_API_ENV: "cf-token",
@@ -113,7 +114,7 @@ class Rig:
             s3=self._s3_factory,
             company_s3=self._company_s3_factory,
             http=self._http_factory,
-            bws=lambda _project, _env: (self._rows, self._delete),
+            bao=lambda _path, _env: (self._exists, self._delete),
             lookup_run=self._kv,
         )
 
@@ -167,11 +168,11 @@ class Rig:
             return {"success": True, "result": [{"id": "z1"}]}
         return {"success": True, "result": [], "result_info": {"total_pages": 1}}
 
-    def _rows(self) -> list[dict]:
-        return []
+    def _exists(self, _path: str) -> bool:
+        return False
 
-    def _delete(self, secret_id: str) -> int:
-        self.deleted.append(secret_id)
+    def _delete(self, path: str) -> int:
+        self.deleted.append(path)
         return 0
 
     def _kv(self, argv: list[str], _env: dict) -> int:
@@ -188,7 +189,7 @@ class Rig:
 @pytest.fixture
 def rig(tmp_path, monkeypatch):
     monkeypatch.setattr(
-        secrets.BwsStore, "from_env", classmethod(lambda _c, _p, _e=None: FakeStore())
+        secrets.BaoStore, "from_env", classmethod(lambda _c, _p, _e=None: FakeStore())
     )
     monkeypatch.setenv("ENTERPRISE_LOOKUP_PEPPER", "pepper-never-shown")
     return Rig(tmp_path)
@@ -200,7 +201,7 @@ def _said(capsys: Any) -> str:
 
 
 def _export(rig: Rig, env: dict[str, str]) -> int:
-    argv = ["export", "acme", "--bws-project", PROJECT, "--export-root", str(rig.tmp / "x")]
+    argv = ["export", "acme", "--bao-path", PROJECT, "--export-root", str(rig.tmp / "x")]
     return cli.main(argv, context=rig.context(env))
 
 
@@ -233,12 +234,12 @@ def test_export_without_the_configs_key_names_the_bucket_and_the_mint_command(
 ):
     store = FakeStore()
     store.without_configs_pair = True
-    monkeypatch.setattr(secrets.BwsStore, "from_env", classmethod(lambda _c, _p, _e=None: store))
+    monkeypatch.setattr(secrets.BaoStore, "from_env", classmethod(lambda _c, _p, _e=None: store))
     assert _export(rig, CF_ENV) == 1
     said = _said(capsys)
     assert "configs-acme" in said
     assert CONFIGS_ENTRY in said
-    assert "enterprise configs-key acme --bws-project <id>" in said
+    assert "enterprise configs-key acme --bao-path enterprise/<company>" in said
     assert "configs-secret" not in said
 
 
@@ -253,12 +254,12 @@ def test_export_lists_the_audit_bucket_with_the_audit_key_and_not_the_shared_pai
 def test_export_without_the_audit_key_refuses_naming_the_mint_command(rig, capsys, monkeypatch):
     store = FakeStore()
     store.without_audit_pair = True
-    monkeypatch.setattr(secrets.BwsStore, "from_env", classmethod(lambda _c, _p, _e=None: store))
+    monkeypatch.setattr(secrets.BaoStore, "from_env", classmethod(lambda _c, _p, _e=None: store))
     assert _export(rig, CF_ENV) == 1
     said = _said(capsys)
     assert "audit-acme" in said
     assert AUDIT_ENTRY in said
-    assert "enterprise audit-key acme --bws-project <id>" in said
+    assert "enterprise audit-key acme --bao-path enterprise/<company>" in said
     assert "audit-secret" not in said
     # no silent fallback: the shared pair never touched the audit bucket
     assert not any(p.startswith("audit-acme") for _m, p in rig.s3_calls), rig.s3_calls
@@ -279,7 +280,7 @@ def test_company_s3_refuses_a_bucket_that_is_not_the_companys():
 def test_export_without_the_company_key_in_the_store_names_the_entry(rig, capsys, monkeypatch):
     store = FakeStore()
     store.without_pair = True
-    monkeypatch.setattr(secrets.BwsStore, "from_env", classmethod(lambda _c, _p, _e=None: store))
+    monkeypatch.setattr(secrets.BaoStore, "from_env", classmethod(lambda _c, _p, _e=None: store))
     assert _export(rig, CF_ENV) == 1
     said = _said(capsys)
     assert KEYPAIR_ENTRY in said
@@ -298,10 +299,10 @@ def test_remove_delete_data_without_the_company_key_names_the_entry(rig, capsys,
     capsys.readouterr()
     store = FakeStore()
     store.without_pair = True
-    monkeypatch.setattr(secrets.BwsStore, "from_env", classmethod(lambda _c, _p, _e=None: store))
+    monkeypatch.setattr(secrets.BaoStore, "from_env", classmethod(lambda _c, _p, _e=None: store))
     argv = [
         *("remove", "acme", "--delete-data", "--confirm", "acme"),
-        *("--bws-project", PROJECT, "--export-root", str(rig.tmp / "x")),
+        *("--bao-path", PROJECT, "--export-root", str(rig.tmp / "x")),
         *("--lookup-domain", DOMAIN),
     ]
     assert cli.main(argv, context=rig.context(REMOVE_ENV)) == 1
@@ -313,7 +314,7 @@ def test_remove_delete_data_without_the_company_key_names_the_entry(rig, capsys,
 
 
 def test_live_add_gives_bootstrap_and_invite_the_companys_own_key_reader(monkeypatch):
-    """Review d828cfae.1: with --bws-project, live_add hands onboarding both the provisioner and the company-key reader; without it, neither."""
+    """Review d828cfae.1: with --bao-path, live_add hands onboarding both the provisioner and the company-key reader; without it, neither."""
     seen: dict[str, Any] = {}
     monkeypatch.setattr(cli.control_db, "ensure_all", lambda **_k: None)
     monkeypatch.setattr(cli.control_db, "transport", lambda *_a, **_k: None)
@@ -331,12 +332,12 @@ def test_live_add_gives_bootstrap_and_invite_the_companys_own_key_reader(monkeyp
         max_machines=1,
         max_storage_gb=1,
     )
-    opts = argparse.Namespace(bws_project="proj", lookup_namespace_id="ns")
+    opts = argparse.Namespace(bao_path="proj", lookup_namespace_id="ns")
     cli.live_add(req, opts)
     assert seen["provision"] == ("provision", "proj")
     assert seen["api_key_of"] == ("api_key_of", "proj")
     seen.clear()
-    cli.live_add(req, argparse.Namespace(bws_project="", lookup_namespace_id="ns"))
+    cli.live_add(req, argparse.Namespace(bao_path="", lookup_namespace_id="ns"))
     assert seen["provision"] is None
     assert seen["api_key_of"] is None
 
@@ -345,7 +346,7 @@ def test_remove_reaches_a_real_cloudflare_teardown(rig):
     assert _export(rig, CF_ENV) == 0
     argv = [
         *("remove", "acme", "--delete-data", "--confirm", "acme"),
-        *("--bws-project", PROJECT, "--export-root", str(rig.tmp / "x")),
+        *("--bao-path", PROJECT, "--export-root", str(rig.tmp / "x")),
         *("--lookup-domain", DOMAIN),
     ]
     assert cli.main(argv, context=rig.context(REMOVE_ENV)) == 0
@@ -363,7 +364,7 @@ def test_remove_without_the_management_token_refuses_before_any_call(rig, capsys
     assert _export(rig, CF_ENV) == 0
     argv = [
         *("remove", "acme", "--delete-data", "--confirm", "acme"),
-        *("--bws-project", PROJECT, "--export-root", str(rig.tmp / "x")),
+        *("--bao-path", PROJECT, "--export-root", str(rig.tmp / "x")),
         *("--lookup-domain", DOMAIN),
     ]
     assert cli.main(argv, context=rig.context(CF_ENV)) == 1
@@ -393,14 +394,14 @@ def test_export_does_not_need_the_shared_r2_pair(rig):
     ]
 
 
-def test_remove_without_a_bws_project_refuses_naming_the_flag(rig, capsys):
+def test_remove_without_a_bao_path_refuses_naming_the_flag(rig, capsys):
     assert _export(rig, CF_ENV) == 0
     argv = [
         *("remove", "acme", "--delete-data", "--confirm", "acme"),
         *("--export-root", str(rig.tmp / "x")),
     ]
     assert cli.main(argv, context=rig.context(CF_ENV)) == 1
-    assert "--bws-project" in _said(capsys)
+    assert "--bao-path" in _said(capsys)
     assert rig.http_calls == []
 
 
@@ -456,7 +457,7 @@ def test_the_remove_usage_names_every_flag_the_parser_takes():
         opt for opt in parser._option_string_actions if opt.startswith("--") and opt != "--help"
     }
     # The parser must still take the flags the usage block promises, and name no flag the block omits.
-    for flag in ("--lookup-domain", "--bws-project", "--export-root", "--delete-data", "--confirm"):
+    for flag in ("--lookup-domain", "--bao-path", "--export-root", "--delete-data", "--confirm"):
         assert flag in flags, flag
     assert [f for f in sorted(flags) if f not in block and f not in ("--bench", "--resume")] == []
 
@@ -476,23 +477,21 @@ def test_lazy_refuses_a_call_with_no_company_once_two_regions_are_built():
         lazy.read("k")
 
 
-def test_bws_listing_refusal_names_the_first_line_of_the_reason(monkeypatch):
-    def refuse(*_a, **_k):
-        raise cli.bws_env.RefusalError(["first line", "second line"])
+def test_bao_read_refusal_is_value_free_and_names_the_step(monkeypatch, tmp_path):
+    cfg = tmp_path / "rediacc"
+    cfg.mkdir(mode=0o700)
+    token = cfg / "bao-admin-token"
+    token.write_text("hvs." + "b" * 30 + "\n")
+    token.chmod(0o600)
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
 
-    monkeypatch.setattr(cli.bws_env, "with_admin_token", dict)
-    monkeypatch.setattr(cli.bws_env, "binary", lambda _env: "/bin/bws")
-    monkeypatch.setattr(cli.bws_env, "listing", refuse)
-    list_rows, _delete = cli._live_bws(RuntimeError, {})
-    with pytest.raises(RuntimeError, match=r"^bws secret list failed: first line$"):
-        list_rows()
-    monkeypatch.setattr(
-        cli.bws_env,
-        "listing",
-        lambda *_a, **_k: (_ for _ in ()).throw(cli.bws_env.RefusalError([""])),
-    )
-    with pytest.raises(RuntimeError, match=r"^bws secret list failed$"):
-        list_rows()
+    def refuse(*_a, **_k):
+        raise bao_env.RefusalError("GET enterprise/x: HTTP 403 (credential)")
+
+    monkeypatch.setattr(bao_env, "read_value", refuse)
+    exists, _delete = cli._live_bao(RuntimeError)
+    with pytest.raises(RuntimeError, match=r"^reading a store entry failed: .*HTTP 403"):
+        exists("enterprise/%s/X" % ACME)
 
 
 def test_lazy_sends_a_call_without_a_company_to_the_last_named_adapter():
@@ -532,8 +531,8 @@ class RecordingMinter:
         raise AssertionError("configs-key mints no SES user")
 
 
-def _configs_key(rig, monkeypatch, store, minter, extra=("--bws-project", PROJECT), env=None):
-    monkeypatch.setattr(secrets.BwsStore, "from_env", classmethod(lambda _c, _p, _e=None: store))
+def _configs_key(rig, monkeypatch, store, minter, extra=("--bao-path", PROJECT), env=None):
+    monkeypatch.setattr(secrets.BaoStore, "from_env", classmethod(lambda _c, _p, _e=None: store))
     environ = CF_ENV if env is None else env
     return cli.configs_key_main(
         ["acme", *extra],
@@ -562,10 +561,10 @@ def test_configs_key_is_idempotent_when_the_store_holds_the_key(rig, monkeypatch
     assert "already stored" in _said(capsys)
 
 
-def test_configs_key_without_a_bws_project_refuses_naming_the_flag(rig, monkeypatch, capsys):
+def test_configs_key_without_a_bao_path_refuses_naming_the_flag(rig, monkeypatch, capsys):
     store, minter = MintStore(holds_configs=False), RecordingMinter()
     assert _configs_key(rig, monkeypatch, store, minter, extra=()) == 1
-    assert "--bws-project" in _said(capsys)
+    assert "--bao-path" in _said(capsys)
     assert minter.calls == []
 
 
@@ -608,15 +607,15 @@ def test_configs_key_lets_a_programming_error_surface(rig, monkeypatch, error):
 def test_audit_key_mints_the_audit_only_key_for_a_company_without_one(rig, monkeypatch, capsys):
     store = MintStore(holds_configs=True)
     store.without_audit_pair = True
-    monkeypatch.setattr(secrets.BwsStore, "from_env", classmethod(lambda _c, _p, _e=None: store))
-    rc = cli.main(["audit-key", "acme", "--bws-project", PROJECT], context=rig.context(CF_ENV))
+    monkeypatch.setattr(secrets.BaoStore, "from_env", classmethod(lambda _c, _p, _e=None: store))
+    rc = cli.main(["audit-key", "acme", "--bao-path", PROJECT], context=rig.context(CF_ENV))
     assert rc == 1  # control: without CF_MANAGEMENT_TOKEN the verb refuses before minting
     assert "CF_MANAGEMENT_TOKEN" in _said(capsys)
     assert store.created == []
     minter = RecordingMinter()
     assert (
         cli.audit_key_main(
-            ["acme", "--bws-project", PROJECT],
+            ["acme", "--bao-path", PROJECT],
             context=rig.context(CF_ENV),
             minter=minter,
             env=CF_ENV,
@@ -634,9 +633,9 @@ def test_audit_key_mints_the_audit_only_key_for_a_company_without_one(rig, monke
 
 def test_audit_key_is_idempotent_when_the_store_holds_the_key(rig, monkeypatch, capsys):
     store, minter = MintStore(holds_configs=True), RecordingMinter()
-    monkeypatch.setattr(secrets.BwsStore, "from_env", classmethod(lambda _c, _p, _e=None: store))
+    monkeypatch.setattr(secrets.BaoStore, "from_env", classmethod(lambda _c, _p, _e=None: store))
     rc = cli.audit_key_main(
-        ["acme", "--bws-project", PROJECT], context=rig.context(CF_ENV), minter=minter, env=CF_ENV
+        ["acme", "--bao-path", PROJECT], context=rig.context(CF_ENV), minter=minter, env=CF_ENV
     )
     assert rc == 0
     assert store.created == []

@@ -621,43 +621,34 @@ def test_ses_region_refuses_an_unknown_suffix():
 # --- production adapters, driven through fake transports ------------------------
 
 
-def test_bws_store_reads_only_its_project_and_writes_on_stdin_shaped_requests():
-    rows = [
-        {"key": CID + "_ACCOUNT_JWT_SECRET", "value": "j-VALUE", "projectId": "proj-ent"},
-        {"key": CID + "_ACCOUNT_SERVER_API_KEY", "value": "other", "projectId": "proj-shared"},
-    ]
-    requests: list[dict] = []
+def test_bao_store_reads_only_the_named_paths_and_writes_at_the_company_path():
+    held = {
+        "enterprise/%s/ACCOUNT_JWT_SECRET" % CID: "j-VALUE",
+        "enterprise/cfedcba9876543210/ACCOUNT_SERVER_API_KEY": "other",
+    }
+    writes: list[tuple[str, str]] = []
 
-    def writer(request):
-        requests.append(request)
+    def writer(path, value):
+        writes.append((path, value))
 
-    store = es.BwsStore("proj-ent", list_rows=lambda: rows, write=writer)
+    store = es.BaoStore("enterprise", read=held.get, write=writer)
     assert store.read([CID + "_ACCOUNT_JWT_SECRET", CID + "_ACCOUNT_SERVER_API_KEY"]) == {
         CID + "_ACCOUNT_JWT_SECRET": "j-VALUE"
     }
     store.create(CID + "_ACCOUNT_SERVER_API_KEY", "new-VALUE")
-    assert requests == [
-        {
-            "op": "create",
-            "key": CID + "_ACCOUNT_SERVER_API_KEY",
-            "value": "new-VALUE",
-            "note": es.STORE_NOTE,
-            "projectIds": ["proj-ent"],
-        }
-    ]
-    assert NAME not in es.STORE_NOTE
+    assert writes == [("enterprise/%s/ACCOUNT_SERVER_API_KEY" % CID, "new-VALUE")]
 
 
-def test_bws_store_refuses_a_missing_project_and_a_non_opaque_name():
+def test_bao_store_refuses_a_bad_path_and_a_non_opaque_name():
     with pytest.raises(es.SecretsError):
-        es.BwsStore("", list_rows=list, write=lambda _r: None)
-    store = es.BwsStore("p", list_rows=list, write=lambda _r: None)
+        es.BaoStore("", read=lambda _p: None, write=lambda _p, _v: None)
+    store = es.BaoStore("enterprise", read=lambda _p: None, write=lambda _p, _v: None)
     with pytest.raises(es.SecretsError):
         store.create("ACME_JWT", "v")
 
 
-def test_bws_store_write_failure_is_reported_without_the_value():
-    store = es.BwsStore("p", list_rows=list, write=lambda _r: "rc=1: the writer failed")
+def test_bao_store_write_failure_is_reported_without_the_value():
+    store = es.BaoStore("enterprise", read=lambda _p: None, write=lambda _p, _v: "HTTP 403")
     with pytest.raises(es.SecretsError) as err:
         store.create(CID + "_ACCOUNT_JWT_SECRET", "secret-VALUE")
     assert "secret-VALUE" not in str(err.value)

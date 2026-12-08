@@ -2,15 +2,15 @@
 
 WHAT A COMPANY GETS. Generated per company: the X25519 pair (a shared one would let one breached Worker open another company's captured request tunnel), `ACCOUNT_JWT_SECRET`, `ACCOUNT_CONFIG_SERVER_KEY` (stored durably, because losing it loses layer 3 of the config store), `ACCOUNT_SERVER_API_KEY` and `ACCOUNT_BACKUP_STORE_KEK`. Minted per company: an IAM user on the shared SES sender, allowed `ses:SendEmail` and `ses:SendRawEmail` only, and an R2 token scoped to object read and write on `backups-<company>`, pushed as R2's S3 pair (the token id and sha256 of its value, as rotation's `r2-keypair` shape does); two more R2 tokens, scoped the same way to `configs-<company>` and to `audit-<company>`, are kept in the store only (`BUCKET_KEYS`), since the Worker binds those buckets and only the lifecycle verbs reach them over S3. Shared and handed in by the caller: the Ed25519 PUBLIC key, the Turnstile secret, the region's OTLP credentials, the SES sender, `ROOT_EMAIL`, and the shared ops-health ingest token, which is never pushed: the Worker gets its own `OPS_HEALTH_INGEST_TOKEN` derived from it (`company_ingest_token`), good for its own masked heartbeat source only; the SES region is the region's `sesRegion` from regions.json, the one the IAM user's policy allows. Absent, and refused if offered: the Ed25519 private key (the signer holds it), `FREE_LICENSE_HMAC_KEY` (a company issues no FREE licences), Stripe and every `SELLER_*` (contract billing lives outside). The shared pusher demands the FREE key (`set_account_worker_secrets.REQUIRED_NONEMPTY`), so a company has its own `COMPANY_REQUIRED`.
 
-OPAQUE NAMES. A company is known outside its control row by `c<16 hex>`, drawn from the OS's randomness and never derived from the name: a hash of a guessable company name is reversed by a dictionary. Store entries are `<id>_<WORKER KEY>` in the separate admin bws project, the Cloudflare tokens are `enterprise-<id>-backups`, `enterprise-<id>-configs` and `enterprise-<id>-audit`, and the IAM user `rediacc-ses-<id>`. The bucket and Worker names carry the label, as the Design's Shape fixes; they appear inside the Worker payload and in wrangler's `--name`, never in a store name.
+OPAQUE NAMES. A company is known outside its control row by `c<16 hex>`, drawn from the OS's randomness and never derived from the name: a hash of a guessable company name is reversed by a dictionary. Store entries are `<id>_<WORKER KEY>` in OpenBao at `enterprise/<id>/<KEY>`, the Cloudflare tokens are `enterprise-<id>-backups`, `enterprise-<id>-configs` and `enterprise-<id>-audit`, and the IAM user `rediacc-ses-<id>`. The bucket and Worker names carry the label, as the Design's Shape fixes; they appear inside the Worker payload and in wrangler's `--name`, never in a store name.
 
-NO VALUE IN ARGV, A LOG LINE OR AN EXCEPTION. Values reach wrangler as one JSON document on its STDIN through `set_account_worker_secrets.wrangler_argv`, and wrangler's output is captured, not echoed, since it can name the Worker. The bws write goes through `bws_env.write_secret`, whose request rides stdin. Every refusal names keys and the opaque id only. A seam that raises is re-raised as `SecretsError` carrying the step and the exception's TYPE, because an external error text may quote what it was handed. Every `SecretsError` that translates another exception is raised AFTER the except block has closed, so it carries neither `__cause__` nor `__context__`: `from None` inside the block only hides the original from the printed traceback, and the original stays reachable as `__context__`. The production adapters translate their libraries' own errors the same way.
+NO VALUE IN ARGV, A LOG LINE OR AN EXCEPTION. Values reach wrangler as one JSON document on its STDIN through `set_account_worker_secrets.wrangler_argv`, and wrangler's output is captured, not echoed, since it can name the Worker. The OpenBao write goes through `bao_env.write_value`, whose request body rides the HTTPS connection, never argv. Every refusal names keys and the opaque id only. A seam that raises is re-raised as `SecretsError` carrying the step and the exception's TYPE, because an external error text may quote what it was handed. Every `SecretsError` that translates another exception is raised AFTER the except block has closed, so it carries neither `__cause__` nor `__context__`: `from None` inside the block only hides the original from the printed traceback, and the original stays reachable as `__context__`. The production adapters translate their libraries' own errors the same way.
 
 DURABLE BEFORE PUSHED, AND RESUMABLE. Each generated or minted value is written to the store before the push, and a rerun reuses whatever the store already holds, so `enterprise add` resumes without regenerating the config server key or minting a second token. Each pair (X25519, SES, R2's S3 pair) is ONE store entry, `<id>_<PAIR>` holding a JSON object of both halves, so a crash between two writes cannot leave half a pair; an entry missing a half is refused, because the missing half cannot be re-derived. The minters resume too: the IAM minter continues from a user an earlier run created, and both minters revoke what an earlier run minted but never stored (the IAM user's access keys, the same-named Cloudflare token), because the store is the only place a minted secret can be recovered from and the minters run only when the store holds no pair. Every caller-supplied value, the OTLP credential's JSON shape included, is checked before the store is read, anything is minted or anything is written.
 
-THE COMPANY EXECUTOR KEY (agent/plans/PLAN-config-unlock-security.md Design E9, docs/DESIGN-EXECUTOR-SIGNER.md). `rotate_executor_key` draws one Ed25519 key per company on every run, so a reapply that runs the secrets step rotates it: the pair is written to the store first as one entry, `<id>_COMPANY_EXECUTOR_KEYPAIR` (`BwsStore.put` edits an existing entry in place), then the private half reaches the company proxy as the Worker secret `EXECUTOR_IDENTITY_KEY` and the public half the company account Worker as `EXECUTOR_PUBLIC_KEY`, each as the JSON document on the stdin of its own `wrangler secret bulk`. The account Worker asks its signer to certify that public key; no client pins it. The public half is returned and recorded by the onboarding step; the private half never reaches argv, a log line, the report or an exception.
+THE COMPANY EXECUTOR KEY (agent/plans/PLAN-config-unlock-security.md Design E9, docs/DESIGN-EXECUTOR-SIGNER.md). `rotate_executor_key` draws one Ed25519 key per company on every run, so a reapply that runs the secrets step rotates it: the pair is written to the store first as one entry, `<id>_COMPANY_EXECUTOR_KEYPAIR` (`BaoStore.put` writes a new version of the entry), then the private half reaches the company proxy as the Worker secret `EXECUTOR_IDENTITY_KEY` and the public half the company account Worker as `EXECUTOR_PUBLIC_KEY`, each as the JSON document on the stdin of its own `wrangler secret bulk`. The account Worker asks its signer to certify that public key; no client pins it. The public half is returned and recorded by the onboarding step; the private half never reaches argv, a log line, the report or an exception.
 
-EVERY EXTERNAL CALL IS A SEAM. `provision` takes a `Store`, a `Minter` and a `push` callable; the production adapters (`BwsStore`, `CloudflareMinter`, `IamMinter`, `wrangler_push`) take their transports as arguments too, so `tests/test_enterprise_secrets.py` drives all of it with fakes and nothing reaches bws, Cloudflare or AWS.
+EVERY EXTERNAL CALL IS A SEAM. `provision` takes a `Store`, a `Minter` and a `push` callable; the production adapters (`BaoStore`, `CloudflareMinter`, `IamMinter`, `wrangler_push`) take their transports as arguments too, so `tests/test_enterprise_secrets.py` drives all of it with fakes and nothing reaches OpenBao, Cloudflare or AWS.
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Protocol
 
 from rediacc_ci import paths
-from rediacc_ci.core import awscli, bws_env
+from rediacc_ci.core import awscli, bao_env
 from rediacc_ci.deploy import set_account_worker_secrets
 from rediacc_ci.enterprise import configs, names
 from rediacc_ci.ops import cf_auth
@@ -119,7 +119,6 @@ FORBIDDEN: tuple[str, ...] = (
 )
 
 OTLP_KEY = "OBS_OTLP_CREDENTIALS"
-STORE_NOTE = "enterprise company secret; generated by rediacc_ci.enterprise.secrets"
 R2_BUCKET_SCOPE = "com.cloudflare.edge.r2.bucket"
 R2_BUCKET_PERMISSIONS = (
     "Workers R2 Storage Bucket Item Read",
@@ -156,7 +155,7 @@ def _check_id(company_id: str) -> str:
 
 
 def store_name(company_id: str, key: str) -> str:
-    """`<id>_<KEY>`, the name a company secret is stored under in the admin bws project."""
+    """`<id>_<KEY>`, the name a company secret is known by; its OpenBao path is `bao_path_of`'s."""
     _check_id(company_id)
     if not _WORKER_KEY.fullmatch(key):
         raise SecretsError("store key %r is not an UPPER_SNAKE Worker key" % key)
@@ -744,101 +743,92 @@ def rotate_executor_key(
 # --- production adapters ---------------------------------------------------------
 
 
-class BwsStore:
-    """The admin bws project. `list_rows` returns `bws secret list` rows; `write` is `bws_env.write_secret` bound to the account dir and token env, returning None or a value-free reason."""
+BAO_BASE = re.compile(r"enterprise(?:/(c[0-9a-f]{16}))?")
+
+
+def bao_base(base: str) -> str:
+    """`--bao-path`: `enterprise` (every company) or `enterprise/<id>` (one company); anything else is refused, since company secrets never live outside the `enterprise` mount's company space."""
+    if not isinstance(base, str) or not BAO_BASE.fullmatch(base):
+        raise SecretsError(
+            "--bao-path names the OpenBao path company secrets live under: enterprise or enterprise/<company id>"
+        )
+    return base
+
+
+def bao_path_of(base: str, name: str) -> str:
+    """`enterprise/<id>/<KEY>` for the store name `<id>_<KEY>`; a base bound to one company refuses another's names."""
+    match = BAO_BASE.fullmatch(bao_base(base))
+    if not STORE_NAME.fullmatch(name):
+        raise SecretsError("refusing a non-opaque store name")
+    company_id, _, key = name.partition("_")
+    if match and match.group(1) and match.group(1) != company_id:
+        raise SecretsError("refusing a store name of another company than --bao-path binds")
+    return "enterprise/%s/%s" % (company_id, key)
+
+
+def bao_session() -> tuple[dict, str]:
+    """`(map document, admin token)`, the token read from the process's own XDG config directory: `bao-admin-token` (0600 in a 0700 directory), which never leaves this process. A refusal names the file, never a value."""
+    try:
+        return bao_env.load_map(), bao_env.read_token("admin")
+    except bao_env.RefusalError as exc:
+        first = str(exc).splitlines()[0] if str(exc) else ""
+        if "missing" in first or "empty" in first:
+            first = "no admin bao token (bao-admin-token)"
+        raise SecretsError(first or "no admin bao token (bao-admin-token)") from None
+
+
+class BaoStore:
+    """Company secrets at `enterprise/<id>/<KEY>` in OpenBao (KV v2, field `value`). `read(path)` returns the value or None; `write(path, value)` returns None or a value-free reason."""
 
     def __init__(
         self,
-        project_id: str,
+        base: str,
         *,
-        list_rows: Callable[[], list[dict]],
-        write: Callable[[dict], str | None],
+        read: Callable[[str], str | None],
+        write: Callable[[str, str], str | None],
     ) -> None:
-        if not project_id:
-            raise SecretsError(
-                "no admin bws project id; company secrets never go to the release project"
-            )
-        self.project_id = project_id
-        self._list = list_rows
+        self.base = bao_base(base)
+        self._read = read
         self._write = write
 
     def read(self, names: Sequence[str]) -> dict[str, str]:
-        wanted = set(names)
         out: dict[str, str] = {}
-        for row in self._list():
-            key = row.get("key")
-            if key in wanted and row.get("projectId") == self.project_id and key not in out:
-                out[key] = row.get("value") or ""
+        for name in dict.fromkeys(names):
+            value = self._read(bao_path_of(self.base, name))
+            if value is not None:
+                out[name] = value
         return out
 
     def create(self, name: str, value: str) -> None:
-        if not STORE_NAME.fullmatch(name):
-            raise SecretsError("refusing a non-opaque store name")
-        failure = self._write(
-            {
-                "op": "create",
-                "key": name,
-                "value": value,
-                "note": STORE_NOTE,
-                "projectIds": [self.project_id],
-            }
-        )
-        if failure is not None:
-            raise SecretsError("creating %s failed (%s)" % (name, failure))
+        self.put(name, value)
 
     def put(self, name: str, value: str) -> None:
-        """Write one entry in place: an edit of the entry the listing names, a create when there is none."""
-        if not STORE_NAME.fullmatch(name):
-            raise SecretsError("refusing a non-opaque store name")
-        rows = [
-            r
-            for r in self._list()
-            if r.get("key") == name and r.get("projectId") == self.project_id
-        ]
-        if len(rows) > 1:
-            raise SecretsError("%s is in the store more than once" % name)
-        if not rows:
-            self.create(name, value)
-            return
-        failure = self._write(
-            {
-                "op": "edit",
-                "id": rows[0].get("id"),
-                "key": name,
-                "value": value,
-                "note": rows[0].get("note") or STORE_NOTE,
-                "projectIds": [self.project_id],
-            }
-        )
+        """Write one entry as the new version of its path."""
+        path = bao_path_of(self.base, name)
+        failure = self._write(path, value)
         if failure is not None:
-            raise SecretsError("editing %s failed (%s)" % (name, failure))
+            raise SecretsError("writing %s failed (%s)" % (name, failure))
 
     @classmethod
-    def from_env(cls, project_id: str, env: dict | None = None) -> BwsStore:
-        """The live store: `bws secret list` for reads and bws-write.ts (value on stdin) for creates, both with the `admin` account's token (`bws-admin-token`), the only account that reads the `admin` project."""
-        try:
-            environ = bws_env.with_admin_token(env)
-        except bws_env.RefusalError:
-            environ = None
-        if environ is None:
-            raise SecretsError("no admin bws token (%s)" % bws_env.ADMIN_FILE_NAME)
-        binary = bws_env.binary(environ)
-        if not binary:
-            raise SecretsError("no bws binary")
-        account = os.path.join(bws_env.root(environ), *bws_env.WRITER_DIR_PARTS)
+    def from_env(cls, base: str) -> BaoStore:
+        """The live store: reads and writes through `bao_env` with the `admin` token."""
+        bao_base(base)
+        doc, token = bao_session()
 
-        def list_rows() -> list[dict]:
+        def write(path: str, value: str) -> str | None:
             try:
-                return bws_env.listing(binary, environ)
-            except bws_env.RefusalError:
-                pass
-            raise SecretsError("bws secret list failed")
+                bao_env.write_value(doc, token, path, value)
+            except bao_env.RefusalError as exc:
+                return str(exc).splitlines()[0][:120]
+            return None
 
-        return cls(
-            project_id,
-            list_rows=list_rows,
-            write=lambda request: bws_env.write_secret(account, request, environ),
-        )
+        def read(path: str) -> str | None:
+            try:
+                return bao_env.read_value(doc, token, path)
+            except bao_env.RefusalError as exc:
+                raise SecretsError("reading a company secret failed: %s" % exc) from None
+
+        return cls(base, read=read, write=write)
 
 
 Http = Callable[..., dict]

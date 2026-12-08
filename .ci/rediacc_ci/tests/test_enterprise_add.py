@@ -1446,7 +1446,7 @@ def test_live_secrets_step_hands_the_requests_bench_flag_to_the_provisioner(benc
 
 
 def test_live_secrets_step_without_a_provisioner_refuses_by_name():
-    with pytest.raises(onboarding.OnboardingError, match="--bws-project"):
+    with pytest.raises(onboarding.OnboardingError, match="--bao-path"):
         onboarding.live_actions(runner=None)["secrets"](_ctx(World()))
 
 
@@ -1591,19 +1591,19 @@ def test_live_bootstrap_without_a_company_key_source_never_falls_back_to_the_env
 ):
     monkeypatch.setenv(onboarding.ACCOUNT_KEY_ENV, "shared-key")
     fake = FakeAccount()
-    with pytest.raises(onboarding.OnboardingError, match="bws-project"):
+    with pytest.raises(onboarding.OnboardingError, match="bao-path"):
         onboarding.live_actions(runner=None, post=fake)["bootstrap"](_seeded_ctx(World()))
     assert fake.calls == []
 
 
-def test_live_api_key_reads_the_company_entry_from_the_project(monkeypatch):
+def test_live_api_key_reads_the_company_entry_from_the_bao_path(monkeypatch):
     class Store:
         def read(self, names):
             assert names == ["c0123456789abcdef_ACCOUNT_SERVER_API_KEY"]
             return {names[0]: "k-company"}
 
-    monkeypatch.setattr(onboarding.secrets.BwsStore, "from_env", lambda *_a, **_k: Store())
-    assert onboarding.live_api_key("proj", {})("c0123456789abcdef") == "k-company"
+    monkeypatch.setattr(onboarding.secrets.BaoStore, "from_env", lambda *_a, **_k: Store())
+    assert onboarding.live_api_key("enterprise")("c0123456789abcdef") == "k-company"
 
 
 def test_live_invite_posts_the_owner_mail_route():
@@ -1855,7 +1855,7 @@ def test_cli_add_parses_into_a_request():
             "add", "acme", "--region", "us", "--owner", "o@acme.example", "--storage-gb", "50",
             "--max-machines", "12", "--max-storage-gb", "300",
             "--allow-ip", "192.0.2.1", "--allow-ip", "192.0.2.0/24", "--unlisted",
-            "--lookup-domain", "acme.example", "--bench", "--bws-project", "p1",
+            "--lookup-domain", "acme.example", "--bench", "--bao-path", "p1",
         ],
         add=add,
     )  # fmt: skip
@@ -1873,7 +1873,7 @@ def test_cli_add_parses_into_a_request():
         lookup_domain="acme.example",
         bench=True,
     )
-    assert opts.bws_project == "p1"
+    assert opts.bao_path == "p1"
 
 
 def test_cli_add_returns_the_outcome_rc_and_prints_the_error(capsys):
@@ -2049,7 +2049,7 @@ def test_lifecycle_context_binds_the_registry_and_the_live_adapters_lazily(tmp_p
     for seam, call in ((ctx.exporter, "dump_d1"), (ctx.teardown, "undeploy")):
         with pytest.raises(FakeLifecycle.LifecycleError, match="CLOUDFLARE_API_TOKEN"):
             getattr(seam, call)(company)
-    with pytest.raises(FakeLifecycle.LifecycleError, match="--bws-project"):
+    with pytest.raises(FakeLifecycle.LifecycleError, match="--bao-path"):
         ctx.store.read(["x"])
 
 

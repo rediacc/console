@@ -2,23 +2,23 @@
 
     ./run.sh enterprise add <company> --region <r> --owner <mail> --storage-gb <n>
         --max-machines <n> --max-storage-gb <n> [--allow-ip <ip|cidr>]... [--unlisted] [--lookup-domain <d>] [--bench]
-        [--bws-project <id>] [--lookup-namespace-id <id>]
-    ./run.sh enterprise reapply <key> [--bws-project <id>] [--deploy] [--dry-run] [--empty-allowlist] [--bench]
+        [--bao-path enterprise/<company>] [--lookup-namespace-id <id>]
+    ./run.sh enterprise reapply <key> [--bao-path enterprise/<company>] [--deploy] [--dry-run] [--empty-allowlist] [--bench]
     ./run.sh enterprise list [--all] [--bench]
     ./run.sh enterprise update <company> [--max-machines N] [--max-storage-gb N] [--max-expiry-days N]
         [--allow-ip <ip|cidr>]... [--clear-allow-ips] [--ring R --ring-reason T] [--bench]
     ./run.sh enterprise suspend <company> [--resume] [--bench]
-    ./run.sh enterprise export <company> [--accept-missing-bucket <bucket>]... [--export-root <dir>] [--bws-project <id>] [--bench]
+    ./run.sh enterprise export <company> [--accept-missing-bucket <bucket>]... [--export-root <dir>] [--bao-path enterprise/<company>] [--bench]
     ./run.sh enterprise remove <company> [--delete-data --confirm <company>] [--export-root <dir>]
-        [--lookup-domain <d>]... [--bws-project <id>] [--bench]
-    ./run.sh enterprise configs-key <company> --bws-project <id> [--bench]
-    ./run.sh enterprise audit-key <company> --bws-project <id> [--bench]
+        [--lookup-domain <d>]... [--bao-path enterprise/<company>] [--bench]
+    ./run.sh enterprise configs-key <company> --bao-path enterprise/<company> [--bench]
+    ./run.sh enterprise audit-key <company> --bao-path enterprise/<company> [--bench]
     ./run.sh enterprise release ...          (box K2, rediacc_ci.release.rings_run)
     ./run.sh enterprise proof <verb> [--bench]
     ./run.sh enterprise control ensure [--bench] [--region <r>]
     ./run.sh enterprise dns ensure [--check]
 
-`add` (box C1) is `onboarding.run` over the live steps, after `control_db.ensure_all` has made sure every control database of the environment exists with its schema. `reapply` runs an existing company's converge steps again from its stored control row (`reapply.run`), the company named by its opaque id or its masked key (the first 8 hex digits of the sha256 of the id): `secrets` always, `configs` and `deploy` too when the configs drifted or `--deploy` asks; it prints the key only, and needs `--bws-project` unless `--dry-run`. `list`, `update`, `suspend`, `export` and `remove` are box C2's `lifecycle` verbs over one `lifecycle.Context`; the context binds the production Exporter and Teardown (`lifecycle_adapters`) lazily, so `list`, `update` and `suspend` need no Cloudflare credentials, while `export` and `remove` read CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (and `--bws-project` for `remove`) from the environment, as `bws_env exec --profile <p>` provides them, and refuse naming the one that is missing. Neither verb needs the shared R2 S3 pair for a company's own buckets (each is read with the company's own key from the store); the pair is read only for a bucket that is none of the company's three. `configs-key` and `audit-key` mint the configs-only and audit-only keys of a company onboarded before `add` minted them. A verb whose module has not landed refuses with `not built yet: <box>` and exit 2, rather than claiming anything.
+`add` (box C1) is `onboarding.run` over the live steps, after `control_db.ensure_all` has made sure every control database of the environment exists with its schema. `reapply` runs an existing company's converge steps again from its stored control row (`reapply.run`), the company named by its opaque id or its masked key (the first 8 hex digits of the sha256 of the id): `secrets` always, `configs` and `deploy` too when the configs drifted or `--deploy` asks; it prints the key only, and needs `--bao-path` unless `--dry-run`. `list`, `update`, `suspend`, `export` and `remove` are box C2's `lifecycle` verbs over one `lifecycle.Context`; the context binds the production Exporter and Teardown (`lifecycle_adapters`) lazily, so `list`, `update` and `suspend` need no Cloudflare credentials, while `export` and `remove` read CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (and `--bao-path` for `remove`) from the environment, as `bws_env exec --profile <p>` provides them, and refuse naming the one that is missing. Neither verb needs the shared R2 S3 pair for a company's own buckets (each is read with the company's own key from the store); the pair is read only for a bucket that is none of the company's three. `configs-key` and `audit-key` mint the configs-only and audit-only keys of a company onboarded before `add` minted them. A verb whose module has not landed refuses with `not built yet: <box>` and exit 2, rather than claiming anything.
 
 EXIT CODES. 0 done; 1 a refusal or a failed step; 2 usage, or a verb not built yet.
 """
@@ -30,13 +30,11 @@ import dataclasses
 import importlib
 import os
 import pathlib
-import subprocess
 import sys
 from collections.abc import Callable, Mapping, Sequence
 from typing import TYPE_CHECKING, Any
 
 from rediacc_ci import paths
-from rediacc_ci.core import bws_env
 from rediacc_ci.core import wrangler as wrangler_mod
 from rediacc_ci.deploy import proxy_configs as pc
 from rediacc_ci.enterprise import (
@@ -104,7 +102,11 @@ def _add_parser() -> argparse.ArgumentParser:
     ap.add_argument("--unlisted", action="store_true", help="no www lookup entry")
     ap.add_argument("--lookup-domain", default="", help="default: the owner's mail domain")
     ap.add_argument("--bench", action="store_true", help="bench control, signers and ENVIRONMENT")
-    ap.add_argument("--bws-project", default="", help="the admin bws project id")
+    ap.add_argument(
+        "--bao-path",
+        default="",
+        help="the OpenBao path company secrets live under: enterprise or enterprise/<company id>",
+    )
     ap.add_argument("--lookup-namespace-id", default=enterprise_lookup.NAMESPACE_ID)
     return ap
 
@@ -115,11 +117,11 @@ def live_add(req: onboarding.Request, opts: argparse.Namespace) -> onboarding.Ou
         control_db.ensure_all(bench=req.bench)
     except control_db.ControlDbError as exc:
         return onboarding.Outcome(1, "", (), "refused: %s" % exc)
-    provision = onboarding.live_provision(opts.bws_project) if opts.bws_project else None
+    provision = onboarding.live_provision(opts.bao_path) if opts.bao_path else None
     actions = onboarding.live_actions(
         provision=provision,
         lookup_namespace=opts.lookup_namespace_id,
-        api_key_of=onboarding.live_api_key(opts.bws_project) if opts.bws_project else None,
+        api_key_of=onboarding.live_api_key(opts.bao_path) if opts.bao_path else None,
     )
     return onboarding.run(req, query=control_db.transport(), actions=actions)
 
@@ -160,7 +162,11 @@ def _reapply_parser() -> argparse.ArgumentParser:
     )
     ap.add_argument("key", help="the company's opaque id, or the 8-hex key of its id")
     ap.add_argument("--bench", action="store_true", help="the bench control databases")
-    ap.add_argument("--bws-project", default="", help="the admin bws project id")
+    ap.add_argument(
+        "--bao-path",
+        default="",
+        help="the OpenBao path company secrets live under: enterprise or enterprise/<company id>",
+    )
     ap.add_argument(
         "--deploy", action="store_true", help="run configs and deploy even when the configs match"
     )
@@ -177,7 +183,7 @@ def _reapply_parser() -> argparse.ArgumentParser:
 
 def live_reapply(opts: argparse.Namespace) -> onboarding.Outcome:
     """The production reapply over the live steps; the control databases are read, never created."""
-    provision = onboarding.live_provision(opts.bws_project) if opts.bws_project else None
+    provision = onboarding.live_provision(opts.bao_path) if opts.bao_path else None
     actions = onboarding.live_actions(provision=provision)
     return reapply.run(
         opts.key,
@@ -198,10 +204,9 @@ def reapply_main(argv: Sequence[str], *, run: Reapply | None = None) -> int:
         opts = _reapply_parser().parse_args(list(argv))
     except SystemExit as exc:
         return 0 if exc.code == 0 else EXIT_USAGE
-    if not opts.dry_run and not opts.bws_project:
+    if not opts.dry_run and not opts.bao_path:
         print(
-            "%s: reapply needs --bws-project (the admin bws project the secrets step pushes from)"
-            % SELF,
+            "%s: reapply needs --bao-path (the OpenBao path the secrets step writes to)" % SELF,
             file=sys.stderr,
         )
         return EXIT_USAGE
@@ -240,7 +245,7 @@ class LiveSeams:
     s3: Callable[..., Any] | None = None  # (endpoint, env) -> S3, the shared pair
     company_s3: Callable[..., Any] | None = None  # (endpoint, key_id, secret) -> S3
     http: Callable[..., Any] | None = None  # (headers) -> Http
-    bws: Callable[..., Any] | None = None  # (project, env) -> (list_rows, delete)
+    bao: Callable[..., Any] | None = None  # (bao_path, env) -> (exists, delete)
     lookup_run: Callable[..., Any] | None = None
 
 
@@ -329,7 +334,7 @@ def _company_s3(
             raise error("company %s: the requested bucket is not one of its buckets" % company.id)
         verb = KEY_VERBS.get(entry)
         hint = (
-            "run `./run.sh enterprise %s %s --bws-project <id>` (with --bench for a bench company) to mint it"
+            "run `./run.sh enterprise %s %s --bao-path enterprise/<company>` (with --bench for a bench company) to mint it"
             % (verb, company.name)
             if verb
             else "the key is minted by `enterprise add`"
@@ -369,34 +374,12 @@ def _live_exporter(
     return Lazy(error, build)
 
 
-def _live_bws(error: type[Exception], env: Mapping[str, str]) -> tuple[Any, Any]:
-    """(list_rows, delete) over the bws binary with the `admin` account's token (`bws-admin-token`), the delete taking only the entry's uuid."""
+def _live_bao(error: type[Exception]) -> tuple[Any, Any]:
+    """(exists, delete) over OpenBao with the `admin` token (`bao-admin-token`)."""
     try:
-        environ = bws_env.with_admin_token(dict(env))
-    except bws_env.RefusalError:
-        raise error("no admin bws token (%s)" % bws_env.ADMIN_FILE_NAME) from None
-    binary = bws_env.binary(environ)
-    if not binary:
-        raise error("no bws binary")
-
-    def list_rows() -> list[dict]:
-        try:
-            return bws_env.listing(binary, environ)
-        except bws_env.RefusalError as exc:
-            reason = (str(exc).splitlines() or [""])[0]
-        raise error("bws secret list failed: %s" % reason if reason else "bws secret list failed")
-
-    def delete(secret_id: str) -> int:
-        proc = subprocess.run(
-            [binary, "secret", "delete", secret_id],
-            env=environ,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        return int(proc.returncode)
-
-    return list_rows, delete
+        return la.live_kv("enterprise")
+    except la.LifecycleError as exc:
+        raise error(str(exc)) from None
 
 
 def _live_teardown(
@@ -404,13 +387,13 @@ def _live_teardown(
     env: Mapping[str, str],
     seams: LiveSeams,
     store: Any,
-    bws_project: str,
+    bao_path: str,
     lookup_domains: Sequence[str],
 ) -> Lazy:
     def build(region: str) -> Any:
         token = _credentials(error, env)
-        if not bws_project:
-            raise error("--bws-project names the admin bws project whose entries are deleted")
+        if not bao_path:
+            raise error("--bao-path names the OpenBao path whose entries are deleted")
         mint_token = env.get("CF_MANAGEMENT_TOKEN", "")
         if not mint_token:
             raise error(
@@ -418,7 +401,7 @@ def _live_teardown(
                 % secrets.MINT_PROFILE
             )
         s3, jurisdiction, endpoint = _r2(error, region, env, seams)
-        list_rows, delete = (seams.bws or _live_bws_pair(error, env))(bws_project, env)
+        exists, delete = (seams.bao or _live_bao_pair(error))(bao_path, env)
         return la.CloudflareTeardown(
             account_id=env[ACCOUNT_ENV],
             http=(seams.http or la.cloudflare_http)(["-H", "Authorization: Bearer %s" % token]),
@@ -427,7 +410,7 @@ def _live_teardown(
             ),
             s3=s3,
             company_s3=_company_s3(error, store, endpoint, seams),
-            secrets=la.BwsDeleter(bws_project, list_rows=list_rows, delete=delete),
+            secrets=la.BaoDeleter(bao_path, exists=exists, delete=delete),
             lookup_domains=lambda _company: tuple(lookup_domains),
             lookup_run=seams.lookup_run,
             r2_jurisdiction=jurisdiction,
@@ -436,8 +419,8 @@ def _live_teardown(
     return Lazy(error, build)
 
 
-def _live_bws_pair(error: type[Exception], env: Mapping[str, str]) -> Callable[..., Any]:
-    return lambda _project, _env: _live_bws(error, env)
+def _live_bao_pair(error: type[Exception]) -> Callable[..., Any]:
+    return lambda _path, _env: _live_bao(error)
 
 
 def lifecycle_context(
@@ -445,30 +428,30 @@ def lifecycle_context(
     *,
     bench: bool,
     query: registry.Query | None = None,
-    bws_project: str = "",
+    bao_path: str = "",
     export_root: pathlib.Path | None = None,
     env: Mapping[str, str] | None = None,
     lookup_domains: Sequence[str] = (),
     seams: LiveSeams | None = None,
 ) -> Any:
-    """One `lifecycle.Context` over the control databases; the Exporter and Teardown are the live adapters, built on first use, and the store needs `--bws-project`."""
+    """One `lifecycle.Context` over the control databases; the Exporter and Teardown are the live adapters, built on first use, and the store needs `--bao-path`."""
     q = query or control_db.transport()
     error = lifecycle.LifecycleError
     environ = dict(os.environ if env is None else env)
     live = seams or LiveSeams()
     store: Any
-    if bws_project:
+    if bao_path:
         try:
-            store = secrets.BwsStore.from_env(bws_project)
+            store = secrets.BaoStore.from_env(bao_path)
         except secrets.SecretsError as exc:
-            store = Unbound(error, "the enterprise bws store cannot be opened: %s" % exc)
+            store = Unbound(error, "the enterprise OpenBao store cannot be opened: %s" % exc)
     else:
-        store = Unbound(error, "--bws-project names the admin bws project this verb reads")
+        store = Unbound(error, "--bao-path names the OpenBao path this verb reads")
     return lifecycle.Context(
         registry=registry.Registry(q, bench=bench),
         query=q,
         exporter=_live_exporter(error, environ, live, store),
-        teardown=_live_teardown(error, environ, live, store, bws_project, lookup_domains),
+        teardown=_live_teardown(error, environ, live, store, bao_path, lookup_domains),
         store=store,
         export_root=export_root or EXPORT_ROOT,
         env=environ,
@@ -496,7 +479,7 @@ def _lifecycle_parser(verb: str) -> argparse.ArgumentParser:
         ap.add_argument("--resume", action="store_true")
     else:
         ap.add_argument("--export-root", type=pathlib.Path, default=None)
-        ap.add_argument("--bws-project", default="")
+        ap.add_argument("--bao-path", default="")
         if verb == "export":
             ap.add_argument(
                 "--accept-missing-bucket",
@@ -525,7 +508,7 @@ def lifecycle_main(
     ctx = (context or lifecycle_context)(
         lifecycle,
         bench=args.bench,
-        bws_project=getattr(args, "bws_project", ""),
+        bao_path=getattr(args, "bao_path", ""),
         export_root=getattr(args, "export_root", None),
         lookup_domains=tuple(getattr(args, "lookup_domain", None) or ()),
     )
@@ -578,18 +561,18 @@ def bucket_key_main(
     ap = argparse.ArgumentParser(prog="./run.sh enterprise %s" % verb)
     ap.add_argument("company")
     ap.add_argument("--bench", action="store_true")
-    ap.add_argument("--bws-project", default="")
+    ap.add_argument("--bao-path", default="")
     try:
         args = ap.parse_args(list(argv))
     except SystemExit as exc:
         return 0 if exc.code == 0 else EXIT_USAGE
     environ = dict(os.environ if env is None else env)
     try:
-        if not args.bws_project:
-            raise lifecycle.LifecycleError("--bws-project names the admin bws project")
-        ctx = (context or lifecycle_context)(
-            lifecycle, bench=args.bench, bws_project=args.bws_project
-        )
+        if not args.bao_path:
+            raise lifecycle.LifecycleError(
+                "--bao-path names the OpenBao path company secrets live under"
+            )
+        ctx = (context or lifecycle_context)(lifecycle, bench=args.bench, bao_path=args.bao_path)
         target = lifecycle.load_company(ctx, args.company)
         use: secrets.BucketMinter
         if minter is not None:

@@ -18,7 +18,7 @@ COMPANY = secrets.Company(id="c0123456789abcdef", name="acme", region="eu", cf_a
 
 
 class Store:
-    """The store seam: `put` writes in place, as BwsStore.put does."""
+    """The store seam: `put` writes in place, as BaoStore.put does."""
 
     def __init__(self) -> None:
         self.entries: dict[str, str] = {}
@@ -130,38 +130,24 @@ def test_a_store_that_raises_keeps_only_the_error_type():
     assert caught.value.__context__ is None
 
 
-def _bws(rows: list[dict]):
-    writes: list[dict] = []
+def _bao():
+    writes: list[tuple[str, str]] = []
 
-    def write(request: dict) -> str | None:
-        writes.append(request)
+    def write(path: str, value: str) -> str | None:
+        writes.append((path, value))
         return None
 
-    store = secrets.BwsStore("proj-1", list_rows=lambda: rows, write=write)
+    store = secrets.BaoStore("enterprise", read=lambda _p: None, write=write)
     return store, writes
 
 
-def test_bws_put_edits_an_existing_entry_and_creates_an_absent_one():
+def test_bao_put_writes_a_new_version_at_the_company_path():
     name = "c0123456789abcdef_COMPANY_EXECUTOR_KEYPAIR"
-    store, writes = _bws([{"key": name, "projectId": "proj-1", "id": "id-1", "note": "n"}])
+    store, writes = _bao()
     store.put(name, "v2")
-    assert writes == [
-        {
-            "op": "edit",
-            "id": "id-1",
-            "key": name,
-            "value": "v2",
-            "note": "n",
-            "projectIds": ["proj-1"],
-        }
-    ]
-    store, writes = _bws([])
-    store.put(name, "v1")
-    assert writes[0]["op"] == "create"
-    dup = {"key": name, "projectId": "proj-1", "id": "x"}
-    store, writes = _bws([dup, dict(dup)])
-    with pytest.raises(secrets.SecretsError, match="more than once"):
-        store.put(name, "v")
+    store.put(name, "v3")
+    path = "enterprise/c0123456789abcdef/COMPANY_EXECUTOR_KEYPAIR"
+    assert writes == [(path, "v2"), (path, "v3")]
     with pytest.raises(secrets.SecretsError, match="non-opaque"):
         store.put("acme_KEY", "v")
 
@@ -206,7 +192,7 @@ def test_live_provision_rotates_the_key_after_the_secrets_push(monkeypatch):
     monkeypatch.setattr(secrets, "shared_from_env", lambda *_a: {})
     monkeypatch.setattr(secrets, "provision", provision)
     monkeypatch.setattr(secrets, "rotate_executor_key", rotate)
-    monkeypatch.setattr(secrets.BwsStore, "from_env", classmethod(lambda *_a: store))
+    monkeypatch.setattr(secrets.BaoStore, "from_env", classmethod(lambda *_a: store))
     monkeypatch.setattr(secrets, "wrangler_push", push)
     env: dict[str, Any] = {"CF_MANAGEMENT_TOKEN": "t", "AWS_SES_FROM": "mail@example.com"}
     report = onboarding.live_provision("proj", env=env)(COMPANY)
