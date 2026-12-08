@@ -30,6 +30,7 @@ from rediacc_ci.tests.test_dev_worktree_lease import (
     plant_session,
     row_of,
     run_gc,
+    run_land,
     run_lease,
 )
 
@@ -1275,3 +1276,60 @@ def test_control_a_status_read_that_finishes_after_the_writes_is_not_an_overlapp
     tree = cut(repo)
     with pytest.raises(AssertionError, match="only 0 status reads overlapped"):
         _status_reads_beside_index_writes(tree, rounds=1, min_reads=1, read=lambda: time.sleep(2))
+
+
+NEW_SUB = "private/added"
+
+
+def add_submodule_on_live(repo):
+    """Register a second submodule on the live branch after a lease was cut (commit 1b191ecf3b did this with private/ai-lab). Returns the console tip."""
+    origin = repo.root.parent / "added-origin"
+    spike.must(repo.root.parent, "init", "-q", "-b", "main", str(origin))
+    spike.write(origin / "code.txt", "added\n")
+    spike.commit_all(origin, "added: first")
+    spike.must(
+        repo.root, "-c", "protocol.file.allow=always", "submodule", "add", str(origin), NEW_SUB
+    )
+    spike.commit_all(repo.root, "console: register %s" % NEW_SUB)
+    return spike.must(repo.root, "rev-parse", "HEAD")
+
+
+def test_refresh_admits_a_lease_cut_before_a_submodule_was_added(tmp_path):
+    """Land queue entries 895 and 904 (2026-12-08): leases cut before private/ai-lab was registered were refused as repair candidates with "the lease holds no tree for private/ai-lab", so their areas never closed. A lease whose base predates a submodule holds no commit in it; it moves onto the tip with that submodule unchanged at the tip's gitlink, and a second refresh admits it again."""
+    repo = make_repo(tmp_path.resolve())
+    tree = cut(repo)
+    commit_in(tree, "mine.txt", "mine\n")
+    mine = spike.must(tree, "rev-parse", "HEAD")
+    tip = add_submodule_on_live(repo)
+    result = run_refresh(repo.root, "r")
+    assert result.returncode == 0, result.stderr
+    assert spike.must(tree, "rev-parse", "HEAD~1") == tip
+    assert (tree / "mine.txt").read_text(encoding="utf-8") == "mine\n"
+    assert NEW_SUB not in record_of(repo, "r")["base"]
+    spike.write(repo.root / "later.txt", "later\n")
+    spike.commit_all(repo.root, "console: later")
+    again = run_refresh(repo.root, "r")
+    assert again.returncode == 0, again.stderr
+    assert spike.must(tree, "rev-parse", "HEAD~1") == spike.must(repo.root, "rev-parse", "HEAD")
+    # The plain land reads the repos of the lease's base, so the refreshed lease lands its console commit alone.
+    landed = run_land(repo.root, "r")
+    assert landed.returncode == 0, landed.stderr
+    picks = [line for line in landed.stdout.splitlines() if "cherry-pick" in line]
+    assert picks == ["git cherry-pick -x %s" % spike.must(tree, "rev-parse", "HEAD")], landed.stdout
+    assert mine != spike.must(tree, "rev-parse", "HEAD")
+    spike.must(repo.root, *picks[0].split()[1:])
+    assert (repo.root / "mine.txt").read_text(encoding="utf-8") == "mine\n"
+
+
+def test_control_refresh_still_refuses_a_lease_whose_submodule_tree_is_gone(tmp_path):
+    """The control: a submodule in the lease's base, where it holds a commit, still needs its tree; with the tree gone the refresh is refused by name and nothing moves."""
+    repo = make_repo(tmp_path.resolve())
+    tree = cut(repo)
+    commit_in(tree / SUB, "sub-mine.txt", "mine\n")
+    head = spike.must(tree, "rev-parse", "HEAD")
+    advance_live(repo)
+    subprocess.run(["rm", "-rf", str(tree / SUB)], check=True)
+    result = run_refresh(repo.root, "r")
+    assert result.returncode != 0
+    assert "the lease holds no tree for %s" % SUB in result.stderr + result.stdout
+    assert spike.must(tree, "rev-parse", "HEAD") == head

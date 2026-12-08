@@ -231,13 +231,15 @@ def _drop_waived(lease_id, key, tree, rows):
 
 
 def _targets(root, record, held):
-    """`[(key, tree dir, store dir, old base, new sha)]`, submodules first, the console last."""
+    """`[(key, tree dir, store dir, old base, new sha)]`, submodules first, the console last. A submodule the lease's base does not name was registered on the live branch after the cut, so the lease holds no commit in it: it is no target, the console rebase carries its gitlink at the tip's sha, and its directory stays uninitialized (land queue entries 895 and 904, 2026-12-08: leases cut before private/ai-lab were refused as repair candidates). A submodule the base names still needs its tree."""
     tree = pathlib.Path(record["path"])
     base = record.get("base") or {}
     found = []
     for sub, sha in held:
+        if sub not in base:
+            continue
         store = lease._store_of(root, sub)
-        if store is None or sub not in base or not (tree / sub).exists():
+        if store is None or not (tree / sub).exists():
             message = "the lease holds no tree for %s, so it cannot be refreshed" % sub
             raise lease.LeaseRefusedError(message)
         found.append((sub, tree / sub, store, base[sub], sha))
