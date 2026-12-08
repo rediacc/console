@@ -9,6 +9,7 @@ import {
   LUKS_CREDENTIAL,
   NEVER_REDACT,
   SHORT_SECRET,
+  SPLIT_STREAMS,
 } from './corpus.js';
 
 const KNOWN: KnownSecret[] = [
@@ -186,6 +187,22 @@ describe('redaction before truncation', () => {
   });
 });
 
+describe('a secret split across two chunks of a stream', () => {
+  for (const stream of SPLIT_STREAMS) {
+    it(`is masked whole at every split point: ${stream.name}`, () => {
+      const whole = stream.whole;
+      const reference = sessionRedactor().redact(whole);
+      for (const secret of stream.secrets) expect(reference).not.toContain(secret);
+      for (let cut = 1; cut < whole.length; cut++) {
+        const chunks = [whole.slice(0, cut), whole.slice(cut)];
+        const joined = sessionRedactor().redact(chunks.join(''));
+        expect(joined, `cut ${cut}`).toBe(reference);
+        for (const secret of stream.secrets) expect(joined, `cut ${cut}`).not.toContain(secret);
+      }
+    });
+  }
+});
+
 /** A seeded generator, so a property failure reproduces from its seed. */
 function rng(seed: number) {
   let s = seed >>> 0;
@@ -249,6 +266,20 @@ describe('properties', () => {
       const once = redactor.redact(text);
       expect(redactor.redact(once), `seed ${seed}: ${JSON.stringify(text)}`).toBe(once);
       for (const spelling of spellings) expect(once, `seed ${seed}`).not.toContain(spelling);
+    }
+  });
+
+  it('redact(redact(x)) == redact(x) over every corpus text', () => {
+    const texts = [
+      ...LEAK_CASES.map((leak) => leak.printed),
+      ...SPLIT_STREAMS.map((stream) => stream.whole),
+      ...NEVER_REDACT,
+    ];
+    for (const text of texts) {
+      const redactor = sessionRedactor();
+      const once = redactor.redact(text);
+      expect(redactor.redact(once), JSON.stringify(text.slice(0, 60))).toBe(once);
+      expect(redactor.redactWithSpans(once).spans).toEqual([]);
     }
   });
 

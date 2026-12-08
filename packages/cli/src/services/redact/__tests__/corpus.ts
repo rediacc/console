@@ -172,3 +172,44 @@ export const NEVER_REDACT: readonly string[] = [
   // a long hex commit id and a base64-looking run (the catch-all the feedback scrubber uses would eat these)
   'commit 2207e9ffec4a1b3c5d7e9f0a2b4c6d8e0f1a3b5c merged into main',
 ] as const;
+
+/**
+ * One streamed output: the chunks arrive in order, a secret may be cut anywhere inside it, and the
+ * redactor must mask the secret whole once the chunks are joined (the fence redacts the joined
+ * output, never a lone chunk). Every value is synthetic.
+ */
+export interface SplitStream {
+  name: string;
+  /** The whole output the stream carries. */
+  whole: string;
+  /** Substrings that must not survive redaction of the joined chunks. */
+  secrets: string[];
+}
+
+export const SPLIT_STREAMS: SplitStream[] = [
+  {
+    name: 'a known repo secret in an env line',
+    whole: `starting app\nREDIACC_SECRET_DB_PASSWORD=${DB_PASSWORD}\nready\n`,
+    secrets: [DB_PASSWORD],
+  },
+  {
+    name: 'a known cloud token on a line of its own',
+    whole: `provider hetzner\n${CLOUD_TOKEN}\ndone\n`,
+    secrets: [CLOUD_TOKEN],
+  },
+  {
+    name: 'a URL password no value list knows',
+    whole: 'remote smb://backup:Gq7wPz3xNc@nas.lan/share mounted\n',
+    secrets: ['Gq7wPz3xNc'],
+  },
+  {
+    name: 'a key-value secret no value list knows',
+    whole: 'POSTGRES_PASSWORD=hunter2hunter2\nSMTP_HOST=mail.example.com\n',
+    secrets: ['hunter2hunter2'],
+  },
+  {
+    name: 'a shaped token',
+    whole: `charge ok\nSTRIPE_KEY=${'sk_live_'}51HxAbCdEfGhIjKlMnOpQrStUv\n`,
+    secrets: [`${'sk_live_'}51HxAbCdEfGhIjKlMnOpQrStUv`],
+  },
+];
