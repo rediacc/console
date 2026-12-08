@@ -434,7 +434,7 @@ PROSE_REFUSED = {
     ),
     "prose_verb.ts": (
         "npx tsx",
-        'require("child_process").execSync("git status");\nconsole.log(`the worktree we add here`);\n',
+        'require("child_process").execSync("git status && echo the worktree we add here");\n',
     ),
 }
 for prose_name, (_runner, prose_text) in {**PROSE, **PROSE_REFUSED}.items():
@@ -1309,6 +1309,10 @@ def _row(rows, name):
 
 
 # `_could_spell` back on plain substrings, the reading #91fcb384 replaced.
+SPAWN_PLANT = (
+    "        scoped = _spawn_text(_code_text(family, text))\n",
+    "        scoped = None\n",
+)
 LETTERS_PLANT = (
     "    if SPELL_WORKTREE.search(bare) and SPELL_VERB.search(bare):\n",
     '    if "worktree" in bare and any(v in bare for v in ("add", "create", "move", "prune", "lock")):\n',
@@ -1455,30 +1459,36 @@ REVERSE = [
     ),
     (
         "the scanners read nothing (js)",
-        ('    return "".join(out)\n', "    return text\n"),
+        [('    return "".join(out)\n', "    return text\n"), SPAWN_PLANT],
         _row(COMMENTED_ROWS, "whole-line comment: commented.js"),
     ),
     # #1ecd3fec: the JS scanner giving up at a construct again, or a comment licensing the hole fill again, refuses the check-deps-shaped row again, so it is allowed BY those two lines.
     (
         "the JS scanner gives up",
-        (
-            "    if as_division is None or as_regex is None:\n        return text\n",
-            "    return text\n",
-        ),
+        [
+            (
+                "    if as_division is None or as_regex is None:\n        return text\n",
+                "    return text\n",
+            ),
+            SPAWN_PLANT,
+        ],
         DEPS_LIKE_ROW,
     ),
     (
         "a comment licenses the JS hole fill",
-        ("_mentions_worktree(_slash_code_text(_mask_file_names(code)))", "None"),
+        [("_mentions_worktree(_slash_code_text(_mask_file_names(code)))", "None"), SPAWN_PLANT],
         DEPS_LIKE_ROW,
     ),
     # #3a42fe36: the phrase anywhere in code again refuses the gen-docs generic-arrow shape; the subcommand skip taken out refuses a `git worktree list` script beside a `.add(`; so each row is allowed BY the git-invocation reading.
     (
         "the script arm reads the phrase without a git invocation",
-        (
-            "_spells_invocation(masked) or _runs_git_phrase(_code_text(family, masked))",
-            "_spells_invocation(masked) or _names_phrase(_code_text(family, masked))",
-        ),
+        [
+            (
+                "_spells_invocation(masked) or _runs_git_phrase(_code_text(family, masked))",
+                "_spells_invocation(masked) or _names_phrase(_code_text(family, masked))",
+            ),
+            SPAWN_PLANT,
+        ],
         _row(GIT_SHAPE_ROWS, "no git invocation: gendocs_generic.ts"),
     ),
     (
@@ -1488,14 +1498,26 @@ REVERSE = [
     ),
     (
         "the git-invocation reading needs no git word",
-        ("            or not GIT_WORD.search(", "            or False and not GIT_WORD.search("),
+        [
+            ("            or not GIT_WORD.search(", "            or False and not GIT_WORD.search("),
+            SPAWN_PLANT,
+        ],
         _row(GIT_SHAPE_ROWS, "no git invocation: sentence_verb.ts"),
     ),
     # #90988086: with prose literals kept, the gen-docs shape and its Python twin are refused again, so each is allowed BY the prose drop.
     (
         "the JS scanner keeps a prose literal",
-        ("    if _prose_literal(literal[head : len(literal) - tail]):\n", "    if False:\n"),
+        [
+            ("    if _prose_literal(literal[head : len(literal) - tail]):\n", "    if False:\n"),
+            SPAWN_PLANT,
+        ],
         _row(PROSE_ROWS, "a prose literal: gendocs_like.ts"),
+    ),
+    # #5ab1e0bd: with the spawn scoping taken out, a tsx program holding the verb only in a literal is refused again, so the data rows are allowed BY it.
+    (
+        "the JS family reads its whole text",
+        SPAWN_PLANT,
+        _row(GIT_SHAPE_ROWS, "no git invocation: data_strings.ts"),
     ),
     (
         "the Python reading keeps a prose literal",

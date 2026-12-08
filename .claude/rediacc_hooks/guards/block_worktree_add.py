@@ -1706,6 +1706,7 @@ SPAWN_CAPABLE = re.compile(
     r"child_process|execa|shelljs|\bzx\b|\bBun\b|\bDeno\b|\bsh\s*`|\bimport\s*\(|\brequire\s*\(\s*[^'\"\s]|\beval\b|\bFunction\s*\("
 )
 SPAWN_SPAN = 4000
+SPAWN_LITERAL = re.compile(r"'(?:[^'\\]|\\.)*'|\"(?:[^\"\\]|\\.)*\"|`(?:[^`\\]|\\.)*`")
 
 
 def _spawn_text(text):
@@ -1725,7 +1726,11 @@ def _spawn_text(text):
             end += 1
         if depth:
             return None
-        parts.append(text[start:end])
+        region = text[start:end]
+        # A bare name or a `${` hole in the arguments builds the command from something this reading cannot see (`execFileSync("git", [..., verb, ...])`).
+        if "${" in region or re.search(r"[\w$]", SPAWN_LITERAL.sub("", region)):
+            return None
+        parts.append(region)
     for tag in SPAWN_TAG.finditer(text):
         end = text.find("`", tag.end())
         if end < 0:
