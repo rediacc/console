@@ -16,6 +16,7 @@ THE RULE ORDER, first match wins, and the rule's name is in each row's evidence:
 8. `8-absent`: a READY (or released) box is CODE-START only when a file it names is absent in the main checkout and in every lease tree; with every named file present, a file found only in a lease, or no root-anchored file named, it is UNSURE, candidate PRESENT (`8-present`, `8-in-lease`, `8-no-file`).
 9. `9-lead`: a `[lead]` box -> CODE-LEAD, unless its text names a live target, then UNSURE (`9-lead-target`).
 10. `10-untagged`, `10-no-rule`: everything else -> UNSURE.
+11. `11-note-hold` (after the rules, `apply_notes`): the box's newest `note` row of `agent/ledgers/plan-box-progress.jsonl` is shown in its evidence, and a note whose `lease:`, `item:` or `box:` unblocker has not moved since the note (or whose `time:`/`retry_after` lies ahead) turns a CODE-START box into HELD and makes a live box not startable (its needs cell reads `note-hold (<needs>)`). A moved unblocker or a past time releases it.
 
 Boxes are keyed on (plan, sig): the `LP-<target> [live]` receipts share one sig across plans.
 
@@ -250,6 +251,8 @@ class Row:
     judged: bool = False
     target: str = ""
     order: int = 1
+    note: str = ""
+    note_hold: str = ""
 
     @property
     def base(self) -> str:
@@ -1082,6 +1085,68 @@ class _Compiler:
 # ---- clusters --------------------------------------------------------------------
 
 
+NOTE_RULE = "11-note-hold"
+NOTE_CLASS = "NOTE"
+NOTE_EVIDENCE_MAX = EVIDENCE_MAX + 200
+
+
+def apply_notes(root, rows, notes, items, now, lease_tip=None) -> list[Row]:
+    """Each row with its box's newest `note` (`wl_planbox.newest_notes`) shown in its evidence; a note whose unblocker has not moved (`wl_planbox.note_wait` answers `waiting`) holds the box: a CODE-START row becomes HELD under rule `11-note-hold`, and a live row gains the note as a blocker, so it counts as not startable. A blocker carries the box a `box:` unblocker names, so the held cluster is armed behind that box. A moved unblocker or a past `time:`/`retry_after` releases the box; any other class is only annotated."""
+    import wl_planbox as PB
+
+    notes = PB.read_progress(root) if notes is None else list(notes)
+    newest = PB.newest_notes(notes)
+    if not newest:
+        return list(rows)
+    tip = lease_tip or PB.default_lease_tip(root)
+    open_cache: dict[str, Any] = {}
+
+    def open_sigs_of(plan):
+        if plan not in open_cache:
+            try:
+                got = PB.resolve_plan(root, plan)
+            except PB.PlanBoxError:
+                got = None
+            open_cache[plan] = PB.open_sigs(got[1]) if got else None
+        return open_cache[plan]
+
+    out = []
+    for r in rows:
+        note = newest.get((r.base, r.sig))
+        if note is None:
+            out.append(r)
+            continue
+        status, why = PB.note_wait(
+            root, note, now=now, items=items, rows=notes, lease_tip=tip, open_sigs_of=open_sigs_of
+        )
+        line = PB.note_line(note, now, (status, why))
+        evidence = _one_line("%s / %s" % (_one_line(r.evidence, 140), line), NOTE_EVIDENCE_MAX)
+        hold = status == "waiting" and (r.cls == CODE_START or r.cls in LIVE_CLASSES)
+        if not hold:
+            out.append(dataclasses.replace(r, note=line, evidence=evidence))
+            continue
+        kind, ref = PB.parse_unblocker(note.get("unblocker"))
+        plan = sig = ""
+        if kind == "box":
+            plan, _, sig = ref.rsplit("/", 1)[-1].partition("#")
+            plan = "agent/plans/" + plan
+        blocker = Blocker(
+            ref=str(note.get("unblocker") or "retry_after %s" % note.get("retry_after")),
+            plan=plan,
+            sig=sig,
+            cls=NOTE_CLASS,
+            why=why,
+        )
+        changed = {"note": line, "note_hold": why, "blockers": (*r.blockers, blocker)}
+        if r.cls == CODE_START:
+            changed.update(cls=HELD, rule=NOTE_RULE)
+            evidence = _one_line(
+                "%s: waiting on %s / %s" % (NOTE_RULE, why, line), NOTE_EVIDENCE_MAX
+            )
+        out.append(dataclasses.replace(r, evidence=evidence, **changed))
+    return out
+
+
 def _cluster_id(prefix: str, row: Row) -> str:
     name = re.sub(r"[^A-Za-z0-9_]+", "-", row.id).strip("-") or "box"
     return "%s%s-%s" % (prefix, name, row.sig)
@@ -1287,8 +1352,12 @@ def compile_survey(
     graph=None,
     resolve=None,
     since=None,
+    notes=None,
+    lease_tip=None,
 ) -> Model:
     """The survey model of the checkout at `root`.
+
+    `notes` are the rows of `agent/ledgers/plan-box-progress.jsonl` (None reads the ledger) and `lease_tip` the lease reader `wl_planbox.note_wait` ages a `lease:` unblocker with (None: the real lease trees); `apply_notes` shows each box's newest note and holds a box whose unblocker has not moved.
 
     `resolve` reads the `until:` clauses of the `runner-hold:` items (`wl_writersnow.runner_status`; None: the real `wl_writersnow.hold_resolver(root, items, session)`). A hold whose every clause holds gives its target the state `released`, which the `## Staffing` cell shows, which counts as unstaffed for `quiet`, and which moves the `state_sig`.
 
@@ -1325,7 +1394,7 @@ def compile_survey(
     judged = _judged(read_judgments(root) if judgments is None else judgments)
     boxes = _read_boxes(root, rels)
     comp = _Compiler(root, boxes, bindings, ready[0], ready[1], judged, probe, trees, graph)
-    rows = comp.run()
+    rows = apply_notes(root, comp.run(), notes, items, now or C.utcnow(), lease_tip)
     plan_owns = {b.rel: b.plan_owns for b in boxes}
     clusters = code_clusters(rows, plan_owns)
     seed_rows = classify_seeds(seeds, rows, judged)
@@ -1428,6 +1497,11 @@ def staffing_order(model: Model, round_id=None, survey=None, me8=None, mem_gb=No
 # ---- the survey text -------------------------------------------------------------
 
 
+def needs_cell(row: Row) -> str:
+    """The section 1 needs cell. A live box a note holds reads `note-hold (<needs>)`, which `wl_writersnow.survey_rows` reads as no known need, so the hook counts it as not startable exactly as the compiler does."""
+    return "note-hold (%s)" % row.needs if row.note_hold and row.cls in LIVE_CLASSES else row.needs
+
+
 def group_cell(row: Row) -> str:
     """The section 1 group cell: the survey-group token first, the class behind it when it says more."""
     if row.cls == UNSURE:
@@ -1493,7 +1567,7 @@ def render(model: Model, armed_dir: str | None = None) -> str:
             add("|---|---|---|---|---|")
         add(
             "| %s | %s | %s | %s | %s |"
-            % (r.sig, _one_line(r.text, BOX_TEXT_MAX), group_cell(r), r.needs, r.evidence)
+            % (r.sig, _one_line(r.text, BOX_TEXT_MAX), group_cell(r), needs_cell(r), r.evidence)
         )
     add("")
     add("## Totals")

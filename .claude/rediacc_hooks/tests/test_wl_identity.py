@@ -536,6 +536,17 @@ def drive_l1(fix) -> L1Drive:
         # The clause verbs (agent/plans/PLAN-tick-tracking.md T8), each in its listing mode: a bare `<me>` lists the progress ledger after the same _identity_or_die its --write mode runs.
         ("--box-clauses", "--box-clauses @WHO@", "clause maps: 0 box(es)"),
         ("--box-progress", "--box-progress @WHO@", "box progress: 0 row(s)"),
+        # The box notes (operator ruling 2026-12-08), each a dry run against plant_investigate_target's fixture plan: --box-note builds the row for its open box, and --box-note-import reads the plan file itself as an evidence file with no TICK line, both after the same _identity_or_die a real write passes.
+        (
+            "--box-note",
+            "--box-note @WHO@ %s %s blocked --reason l1-reason --dry-run" % (inv_rel, inv_selector),
+            "would append to agent/ledgers/plan-box-progress.jsonl",
+        ),
+        (
+            "--box-note-import",
+            "--box-note-import @WHO@ %s --dry-run" % inv_rel,
+            "would append 0 note row(s)",
+        ),
         # Read-only (T9): the fixture has no git repository and no plan, so the audit prints its header over zero boxes after the same _identity_or_die.
         ("--box-audit", "--box-audit @WHO@", "BOX AUDIT @"),
         # A dry run (no --write): the fixture has no git repository, so no box is proven and nothing is written, after the same _identity_or_die its --write mode runs.

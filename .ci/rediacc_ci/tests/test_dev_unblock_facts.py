@@ -788,6 +788,7 @@ def test_main_prints_one_timing_line_per_section_and_a_total(monkeypatch, capsys
         "print_expired_land",
         "print_roots",
         "print_staff_rows",
+        "print_stale_notes",
         "print_proof_timings",
         "print_holds",
         "print_worktree_tables",
@@ -805,6 +806,7 @@ def test_main_prints_one_timing_line_per_section_and_a_total(monkeypatch, capsys
         "timing expired land leases",
         "timing chain roots",
         "timing staff rows",
+        "timing box notes",
         "timing proof timings",
         "timing worktree leases (background)",
         "timing holds",
@@ -1198,3 +1200,49 @@ def test_mark_run_stores_numbers_and_top_fix(tmp_path) -> None:
     assert row["numbers"] == {"a": 1}
     assert row["top_fix"] == "fix Y"
     assert BT.last_run("d778be9d", p)["top_fix"] == "fix Y"
+
+
+# ---- box notes to retry now (operator ruling 2026-12-08) ----------------------------
+
+NOTE_NOW = datetime.datetime(2026, 12, 9, 13, 0, tzinfo=datetime.UTC)
+
+
+def _note_row(sig: str, at: str, unblocker: str) -> dict:
+    return {
+        "kind": "note",
+        "plan": "agent/plans/PLAN-fx.md",
+        "sig": sig,
+        "state": "blocked",
+        "reason": "waits on %s" % unblocker,
+        "unblocker": unblocker,
+        "at": at,
+    }
+
+
+def test_stale_note_rows_list_old_notes_whose_unblocker_moved() -> None:
+    old, fresh = "2026-12-08T10:00:00Z", "2026-12-09T12:00:00Z"
+    notes = [
+        _note_row("aaaaaaa1", old, "item:abcd1234"),  # old, item updated after: retry now
+        _note_row("aaaaaaa2", old, "item:beef1234"),  # old, item unmoved: still waiting
+        _note_row("aaaaaaa3", fresh, "item:abcd1234"),  # moved but younger than 24 h
+        _note_row("aaaaaaa4", old, "push"),  # nothing watchable
+        _note_row("aaaaaaa5", old, "time:2026-12-09T00:00Z"),  # its time passed: retry now
+        _note_row("aaaaaaa6", old, "item:abcd1234"),  # moved, but the box is no longer open
+    ]
+    items = [
+        {"id": "abcd1234", "state": " ", "upd": "2026-12-08T20:00:00Z"},
+        {"id": "beef1234", "state": " ", "upd": "2026-12-08T09:00:00Z"},
+    ]
+    open_sigs = {"aaaaaaa1", "aaaaaaa2", "aaaaaaa3", "aaaaaaa4", "aaaaaaa5"}
+    rows = BT.stale_note_rows(
+        ROOT,
+        notes,
+        items,
+        NOTE_NOW,
+        lease_tip=lambda _id: None,
+        open_sigs_of=lambda _plan: open_sigs,
+    )
+    assert [r["sig"] for r in rows] == ["aaaaaaa1", "aaaaaaa5"]
+    assert rows[0]["plan"] == "PLAN-fx.md"
+    assert "updated after the note" in rows[0]["why"]
+    assert rows[0]["age"] >= BT.STALE_NOTE_MIN

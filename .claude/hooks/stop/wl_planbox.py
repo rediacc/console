@@ -467,8 +467,8 @@ def _identity(rec):
     return json.dumps({k: v for k, v in rec.items() if k not in ("at", "by")}, sort_keys=True)
 
 
-def append_progress(root, row):
-    """Append ONE row to the progress ledger and return `(row as stored, written)`. A row whose identity (every field but `at` and `by`) equals the latest row of the same kind, box and clause is not appended again; that earlier row is returned with `written=False`. The read and the append sit under one flock. Never commits."""
+def append_progress(root, row, dedupe=True):
+    """Append ONE row to the progress ledger and return `(row as stored, written)`. A row whose identity (every field but `at` and `by`) equals the latest row of the same kind, box and clause is not appended again; that earlier row is returned with `written=False`. `dedupe=False` (a `note` row: the same status seen again is a new sighting with a new `at`) skips that read. The read and the append sit under one flock. Never commits."""
     import wl_core as C
     import wl_store as S
 
@@ -479,7 +479,7 @@ def append_progress(root, row):
     same = _identity(rec)
     with open(_progress_lock(path) + ".dedupe", "a") as guard:
         S._flock(guard, getattr(S.fcntl, "LOCK_EX", 2))
-        for prior in reversed(read_progress(root)):
+        for prior in reversed(read_progress(root) if dedupe else ()):
             if (
                 prior.get("kind") == rec.get("kind")
                 and prior.get("sig") == rec.get("sig")
@@ -695,6 +695,331 @@ def listing(root, kind):
             )
         )
     return "\n".join(out) + "\n"
+
+
+# ---- the per-box status notes: `--box-note` (operator ruling 2026-12-08) ----------
+#
+# WHY. A proof cycle takes hours and a context compacts, so a later session forgot why a box was partial, blocked or not run: the reasons lived only in runner reports under /tmp. A `note` row of this ledger keeps one box's newest status (state, reason, unblocker, next step, evidence) where every box picker reads it: the writer-round survey (`wl_survey.apply_notes`), `--plan-boxes` and `/unblock` (`scripts/dev/unblock_facts.py`).
+#
+# THE HOLD. A note whose unblocker is a lease, an item or a box holds its box while that unblocker has not moved since the note's `at` (`note_wait`), so runners stop retrying it blind; a `time:` unblocker or a `retry_after` in the future holds it too, and one in the past releases it. `push`, `operator` and free text hold nothing: no reader can see them move.
+
+NOTE_STATES = ("partial", "blocked", "not-run", "failed", "done-pending-tick")
+NOTE_TEXT_MAX = 300
+NOTE_EVIDENCE_MAX = 400
+NOTE_UNBLOCKER_KINDS = ("lease", "item", "box", "time")
+NOTE_UNBLOCKER_WORDS = ("push", "operator")
+NOTE_GRAMMAR = (
+    "worklist.py --box-note <me> <plan> <sig> <%s> --reason '...' [--unblocker "
+    "lease:<id>|item:<id>|box:<PLAN-x.md>#<sig8>|push|operator|time:<ISO8601Z>|<free text>] "
+    "[--next '...'] [--evidence '...'] [--retry-after <ISO8601Z>] [--dry-run]"
+    % "|".join(NOTE_STATES)
+)
+_UNBLOCKER_RE = re.compile(r"^(?P<kind>lease|item|box|time):(?P<ref>\S+)$")
+_UNBLOCKER_BOX_RE = re.compile(r"^(?P<plan>PLAN-[A-Za-z0-9._-]+\.md)#(?P<sig>[0-9a-f]{8})$")
+_ITEM_ID_RE = re.compile(r"^#?[0-9a-f]{4,16}$")
+_LEASE_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+# A TICK state of a runner evidence file -> the note state the importer writes.
+TICK_NOTE_STATE = {
+    "done": "done-pending-tick",
+    "present": "done-pending-tick",
+    "partial": "partial",
+    "untouched": "not-run",
+    "blocked": "blocked",
+}
+_EVIDENCE_LINE_RE = re.compile(
+    r"^\s+(?P<key>evidence|not run|close|next|unblocker):\s*(?P<text>.*\S)\s*$"
+)
+
+
+def _one(text, limit=NOTE_TEXT_MAX):
+    one = " ".join(str(text or "").split())
+    return one if len(one) <= limit else one[: limit - 3] + "..."
+
+
+def _stamp_or_raise(value, what):
+    import wl_core as C
+
+    if C.parse_stamp(value) is None:
+        raise PlanBoxError("%s %r is no ISO8601Z stamp (YYYY-MM-DDTHH:MM[:SS]Z)" % (what, value))
+    return value
+
+
+def parse_unblocker(value):
+    """`(kind, ref)` of an unblocker: kind one of NOTE_UNBLOCKER_KINDS, `push`, `operator`, `text` for free text, or "" for none. Raises PlanBoxError on a malformed structured pointer."""
+    v = _one(value, NOTE_TEXT_MAX)
+    if not v:
+        return "", ""
+    if v in NOTE_UNBLOCKER_WORDS:
+        return v, ""
+    m = _UNBLOCKER_RE.match(v)
+    if not m:
+        if re.match(r"^(?:lease|item|box|time):", v):
+            raise PlanBoxError("unblocker %r: %s" % (v, NOTE_GRAMMAR))
+        return "text", v
+    kind, ref = m.group("kind"), m.group("ref")
+    if kind == "box" and not _UNBLOCKER_BOX_RE.match(ref.rsplit("/", 1)[-1]):
+        raise PlanBoxError("unblocker %r: a box is box:<PLAN-x.md>#<sig8>" % v)
+    if kind == "item" and not _ITEM_ID_RE.match(ref):
+        raise PlanBoxError("unblocker %r: an item is item:<hex id>" % v)
+    if kind == "lease" and not _LEASE_ID_RE.match(ref):
+        raise PlanBoxError("unblocker %r: a lease is lease:<id>" % v)
+    if kind == "time":
+        _stamp_or_raise(ref, "unblocker time")
+    return kind, ref
+
+
+def note_row(
+    root,
+    plan,
+    selector,
+    state,
+    reason,
+    me,
+    *,
+    unblocker="",
+    next_step="",
+    evidence="",
+    retry_after="",
+):
+    """The `note` row `--box-note` would append for one OPEN box. Writes nothing; raises PlanBoxError on a done or unknown sig, an unknown state, an empty reason, a malformed unblocker or a bad stamp. `at` is stamped by `append_progress` from the clock."""
+    rel, sig, _body = open_box(root, plan, selector)
+    if state not in NOTE_STATES:
+        raise PlanBoxError("state %r is not one of %s" % (state, ", ".join(NOTE_STATES)))
+    why = _one(reason)
+    if not why:
+        raise PlanBoxError(
+            "a note needs --reason: one line saying why the box stands where it does"
+        )
+    parse_unblocker(unblocker)
+    row = {"kind": "note", "by": me, "plan": rel, "sig": sig, "state": state, "reason": why}
+    for key, val, limit in (
+        ("unblocker", unblocker, NOTE_TEXT_MAX),
+        ("next", next_step, NOTE_TEXT_MAX),
+        ("evidence", evidence, NOTE_EVIDENCE_MAX),
+    ):
+        if _one(val):
+            row[key] = _one(val, limit)
+    if str(retry_after or "").strip():
+        row["retry_after"] = _stamp_or_raise(str(retry_after).strip(), "--retry-after")
+    return row
+
+
+def newest_notes(rows):
+    """{(plan basename, sig): the newest `note` row of that box} (the ledger is append-only, so the last row wins)."""
+    out = {}
+    for r in rows or ():
+        if r.get("kind") == "note" and r.get("sig"):
+            out[(str(r.get("plan") or "").rsplit("/", 1)[-1], r.get("sig"))] = r
+    return out
+
+
+def _epoch(stamp):
+    import wl_core as C
+
+    dt = C.parse_stamp(str(stamp or ""))
+    return dt.timestamp() if dt is not None else None
+
+
+def default_lease_tip(root):
+    """A reader `lease_id -> commit epoch of the lease tree's HEAD`, None when the lease tree is gone. The lease trees live under the MAIN checkout's `.claude/worktrees/`, found through git's common dir so a reader running inside a lease sees them too."""
+    base = Path(root)
+    try:
+        common = subprocess.run(
+            ["git", "-C", str(root), "rev-parse", "--path-format=absolute", "--git-common-dir"],
+            capture_output=True,
+            text=True,
+            timeout=GIT_TIMEOUT_S,
+            check=False,
+        ).stdout.strip()
+        if common:
+            base = Path(common).parent
+    except (OSError, subprocess.SubprocessError):
+        pass
+
+    def tip(lease_id):
+        tree = base / ".claude" / "worktrees" / lease_id
+        if not (tree / ".git").exists():
+            return None
+        try:
+            out = subprocess.run(
+                ["git", "-C", str(tree), "log", "-1", "--format=%ct", "HEAD"],
+                capture_output=True,
+                text=True,
+                timeout=GIT_TIMEOUT_S,
+                check=False,
+            ).stdout.strip()
+            return float(out) if out else None
+        except (OSError, subprocess.SubprocessError, ValueError):
+            return None
+
+    return tip
+
+
+def note_wait(root, note, *, now, items=None, rows=None, lease_tip=None, open_sigs_of=None):
+    """`(status, why)` of one note at `now` (a datetime): `waiting` while its unblocker has not moved since the note (the box is held), `moved` once it has or once its `time:`/`retry_after` passed, `free` when nothing a reader can watch holds it (no unblocker, `push`, `operator`, free text, or the state `done-pending-tick`).
+
+    `items` are the worklist records (an item that is absent, closed or updated after the note moved); `rows` the ledger rows (a `box:` unblocker moved once it is ticked or a newer progress or note row names it); `lease_tip` a reader `lease_id -> commit epoch or None` (None: `default_lease_tip(root)`; a lease moved once its tree is gone or its HEAD is newer than the note); `open_sigs_of` a reader `plan basename -> set of open sigs or None` (None reads the plan)."""
+    at = _epoch(note.get("at")) or 0.0
+    t_now = now.timestamp()
+    if note.get("state") == "done-pending-tick":
+        return "free", "done, the tick is owed"
+    retry = _epoch(note.get("retry_after"))
+    if retry is not None and retry <= t_now:
+        return "moved", "retry_after %s passed" % note.get("retry_after")
+    try:
+        kind, ref = parse_unblocker(note.get("unblocker"))
+    except PlanBoxError:
+        kind, ref = "text", str(note.get("unblocker"))
+    status, why = "free", kind or "no unblocker"
+    if kind == "time":
+        when = _epoch(ref) or 0.0
+        status, why = (
+            ("moved", "time %s passed" % ref) if when <= t_now else ("waiting", "until %s" % ref)
+        )
+    elif kind == "lease":
+        tip = (lease_tip or default_lease_tip(root))(ref)
+        if tip is None:
+            status, why = "moved", "lease %s is gone (landed or collected)" % ref
+        elif tip > at:
+            status, why = "moved", "lease %s committed after the note" % ref
+        else:
+            status, why = "waiting", "lease %s has not moved" % ref
+    elif kind == "item":
+        want = ref.lstrip("#")
+        rec = next((r for r in items or () if str(r.get("id") or "") == want), None)
+        if rec is None:
+            status, why = "moved", "item #%s is no open item" % want
+        elif rec.get("state") not in (" ", ">", "?"):
+            status, why = "moved", "item #%s is closed" % want
+        elif (_epoch(rec.get("upd")) or 0.0) > at:
+            status, why = "moved", "item #%s was updated after the note" % want
+        else:
+            status, why = "waiting", "item #%s has not moved" % want
+    elif kind == "box":
+        m = _UNBLOCKER_BOX_RE.match(ref.rsplit("/", 1)[-1])
+        plan, sig = m.group("plan"), m.group("sig")
+        if open_sigs_of is not None:
+            sigs = open_sigs_of(plan)
+        else:
+            try:
+                resolved = resolve_plan(root, plan)
+            except PlanBoxError:
+                resolved = None
+            sigs = open_sigs(resolved[1]) if resolved else None
+        newer = [
+            r
+            for r in (read_progress(root) if rows is None else rows)
+            if r.get("sig") == sig
+            and same_plan(r.get("plan"), plan)
+            and r.get("kind") in ("progress", "note")
+            and (_epoch(r.get("at")) or 0.0) > at
+        ]
+        if not sigs or sig not in sigs:
+            status, why = "moved", "box %s#%s is no open box" % (plan, sig)
+        elif newer:
+            status, why = (
+                "moved",
+                "box %s#%s has a newer %s row" % (plan, sig, newer[-1].get("kind")),
+            )
+        else:
+            status, why = "waiting", "box %s#%s has not moved" % (plan, sig)
+    if status != "moved" and retry is not None:
+        return "waiting", "retry after %s" % note.get("retry_after")
+    return status, why
+
+
+def note_age(note, now):
+    at = _epoch(note.get("at"))
+    if at is None:
+        return "?"
+    mins = max(0, int((now.timestamp() - at) // 60))
+    return "%dm" % mins if mins < 120 else "%dh" % (mins // 60)
+
+
+def note_line(note, now, wait=None):
+    """One line of a note for a table cell or a listing: `note <age> <state>: <reason> [unblocker <u>, <status>] next: <next>`."""
+    parts = [
+        "note %s %s: %s" % (note_age(note, now), note.get("state"), _one(note.get("reason"), 160))
+    ]
+    if note.get("unblocker") or wait:
+        status = ""
+        if wait:
+            status = wait[0] if wait[0] == "free" else "%s: %s" % wait
+        tail = [x for x in (note.get("unblocker"), status) if x]
+        parts.append("[unblocker %s]" % ", ".join(tail))
+    if note.get("retry_after"):
+        parts.append("retry_after %s" % note["retry_after"])
+    if note.get("next"):
+        parts.append("next: %s" % _one(note["next"], 120))
+    return " ".join(parts)
+
+
+def _owed_unblocker(owed):
+    if owed in ("-", ""):
+        return ""
+    if owed in ("post-push", "push", "ci"):
+        return "push" if owed != "ci" else "owed:ci"
+    if owed == "operator":
+        return "operator"
+    return "owed:%s" % owed
+
+
+def parse_evidence_notes(text):
+    """The note fields a runner evidence file's TICK lines carry: one dict per TICK line in the TICK grammar, `{plan, sig, state, reason, unblocker, next, evidence, line}`. The TICK state maps through TICK_NOTE_STATE; the reason is the `not run:` line, else the `evidence:` line; the unblocker is an `unblocker:` line, else the `owed=` value (`post-push` -> push, `operator` -> operator, anything else free text); `next` is the `close:` (or `next:`) line."""
+    lines = (text or "").splitlines()
+    out = []
+    for i, raw in enumerate(lines):
+        m = _TICK_LINE_RE.match(raw)
+        if not m or m.group("state") not in TICK_NOTE_STATE:
+            continue
+        got = {}
+        for nxt in lines[i + 1 :]:
+            e = _EVIDENCE_LINE_RE.match(nxt)
+            if not e:
+                break
+            got.setdefault(e.group("key"), e.group("text"))
+        reason = (
+            got.get("not run")
+            or got.get("evidence")
+            or "TICK %s without a reason line" % m.group("state")
+        )
+        out.append(
+            {
+                "plan": m.group("plan").rsplit("/", 1)[-1],
+                "sig": m.group("sig"),
+                "state": TICK_NOTE_STATE[m.group("state")],
+                "reason": _one(reason),
+                "unblocker": _one(got.get("unblocker")) or _owed_unblocker(m.group("owed")),
+                "next": _one(got.get("close") or got.get("next")),
+                "evidence": _one(got.get("evidence"), NOTE_EVIDENCE_MAX),
+                "line": i + 1,
+            }
+        )
+    return out
+
+
+def import_notes(root, text, me, write=True):
+    """`(written rows, skipped [(line, plan#sig, why)])` of an evidence file's TICK lines turned into `note` rows through `note_row` (a done or unknown box is skipped and named). With `write=False` nothing is appended and the would-be rows are returned."""
+    rows, skipped = [], []
+    for n in parse_evidence_notes(text):
+        try:
+            row = note_row(
+                root,
+                n["plan"],
+                n["sig"],
+                n["state"],
+                n["reason"],
+                me,
+                unblocker=n["unblocker"],
+                next_step=n["next"],
+                evidence=n["evidence"],
+            )
+        except PlanBoxError as exc:
+            why = (str(exc).splitlines() or [""])[0]
+            skipped.append((n["line"], "%s#%s" % (n["plan"], n["sig"]), why))
+            continue
+        rows.append(append_progress(root, row, dedupe=False)[0] if write else row)
+    return rows, skipped
 
 
 # ---- the pending-tick queue: SubagentStop writes, `--apply-ticks` reads ----------

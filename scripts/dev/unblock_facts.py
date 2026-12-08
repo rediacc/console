@@ -11,6 +11,7 @@ Each table comes from a source that already exists. Nothing is written unless as
 2. Live targets: the startable boxes per target from the newest writers-now survey's `## Staffing` table (its path is the last row of `agent/ledgers/writers-now-rounds.jsonl`), with the staffing or hold state the hook derives from the worklist (`wl_writersnow.live_targets`); production is not held by default, since ruling ASKED:2026-12-08T05:52Z allows every live target. A line before it names this session's last run from `agent/ledgers/unblock-runs.jsonl`.
 3. Holds this session placed: every open `runner-hold:` or `held:` item and every do-not-land lease hold, with its age and whether its release condition is moving. A hold older than STARVING_MIN minutes whose condition is not moving is STARVING; one whose condition already holds is RELEASABLE; a prose hold past its window is EXPIRED (it holds nothing but stays open).
 4. Held code clusters by chain root: the survey's "Blocked behind" clusters, each followed through its `BOX:` blockers (then the per-plan `waits on` evidence) to the first box that no other box holds, grouped by that root and its class.
+4b. Box notes to retry now: the open boxes whose newest `note` row of `agent/ledgers/plan-box-progress.jsonl` is older than STALE_NOTE_MIN minutes while its unblocker (a lease, an item, a box, a time) has moved since (`wl_planbox.note_wait` answers `moved`), so the box waits on nothing any more.
 5. Staffed but stuck: `[>]` items whose worker is `land:<lease>` while that lease is deferred in the land queue, with the clusters they name.
 5b. Land leases that expired: `[>]` items leased to `land:<lease>` whose `until` has passed, each with the ready `--lease` line that renews it.
 6. Proof cycle timings: the `step <name> rc=<n>` lines of the newest saved cycle (the dated `steps-*.log` under `.ci/cache/proof-cycle`, or a land-queue proof-cycle log, whichever is newer; the table names the file it read, with a one-line notice when they carry no wall time) and the last cycles' totals from the box log stamps in that folder. The Staff rows table before it quotes the exact `Plan-Box:` line `worklist.py --plan-boxes` prints per held cluster.
@@ -62,6 +63,8 @@ STEP_WALL = re.compile(r"\bwall=(\d+(?:\.\d+)?)s\b")
 # Operator ruling ASKED:2026-12-08T05:52Z: every live target is allowed, production included (no real customers yet).
 LIVE_RULING = "ASKED:2026-12-08T05:52Z"
 ROOT_ROWS = 25
+# A box note older than this whose unblocker has moved reads "retry now".
+STALE_NOTE_MIN = 24 * 60
 
 LEASE_ROW = re.compile(
     r"^\s+(?P<id>(?:[0-9a-f]{8}-\d+|agent-[0-9a-f]+))\s+owner\s+(?P<owner>\S+)\s.*?unlanded:\s+(?P<unlanded>.*)$"
@@ -1371,6 +1374,87 @@ def print_roots(survey_path: str, text: str) -> None:
     print()
 
 
+def stale_note_rows(root, notes, items, now, lease_tip=None, open_sigs_of=None) -> list[dict]:
+    """The open boxes whose newest note is older than STALE_NOTE_MIN minutes and whose unblocker has moved since the note: `{plan, sig, age, state, reason, unblocker, why}`, oldest first. `notes` are the progress-ledger rows; `lease_tip` and `open_sigs_of` are `wl_planbox.note_wait`'s readers (None: the real lease trees and plan files)."""
+    pb = _hook("wl_planbox")
+    if open_sigs_of is None:
+
+        def open_sigs_of(plan):
+            try:
+                got = pb.resolve_plan(root, plan)
+            except pb.PlanBoxError:
+                return None
+            return pb.open_sigs(got[1]) if got else None
+
+    out = []
+    for (plan, sig), note in pb.newest_notes(notes).items():
+        age = _stamp_min(str(note.get("at") or "").replace("Z", "+00:00"), now)
+        if age is None or age < STALE_NOTE_MIN:
+            continue
+        if sig not in (open_sigs_of(plan) or ()):
+            continue
+        status, why = pb.note_wait(
+            root,
+            note,
+            now=now,
+            items=items,
+            rows=notes,
+            lease_tip=lease_tip,
+            open_sigs_of=open_sigs_of,
+        )
+        if status != "moved":
+            continue
+        out.append(
+            {
+                "plan": plan,
+                "sig": sig,
+                "age": age,
+                "state": note.get("state", ""),
+                "reason": note.get("reason", ""),
+                "unblocker": note.get("unblocker")
+                or "retry_after %s" % note.get("retry_after", ""),
+                "why": why,
+            }
+        )
+    return sorted(out, key=lambda r: -r["age"])
+
+
+def print_stale_notes(items, now) -> None:
+    print("## Box notes to retry now")
+    try:
+        pb = _hook("wl_planbox")
+        rows = stale_note_rows(ROOT, pb.read_progress(ROOT), items, now)
+    except HOOK_ERRORS as exc:  # the ledger reader is another component's; say why it did not read
+        print("the box notes could not be read (%s: %s)" % (type(exc).__name__, exc))
+        print()
+        return
+    if not rows:
+        print(
+            "none: no note older than %dh names an unblocker that has moved."
+            % (STALE_NOTE_MIN // 60)
+        )
+        print()
+        return
+    print("| Box | Note age | State | Reason | Unblocker | What moved |")
+    print("|---|---|---|---|---|---|")
+    for r in rows:
+        print(
+            "| %s#%s | %s | %s | %s | %s | %s |"
+            % (
+                r["plan"],
+                r["sig"],
+                fmt_age(r["age"]),
+                r["state"],
+                cell(r["reason"], 70),
+                cell(r["unblocker"], 40),
+                cell(r["why"], 50),
+            )
+        )
+    print()
+    print("%d box(es) wait on nothing any more: retry each and write a new --box-note." % len(rows))
+    print()
+
+
 def print_stuck(me: str, items, state: dict) -> None:
     print("## Staffed but stuck")
     try:
@@ -2352,6 +2436,7 @@ def main(argv: list[str] | None = None) -> int:
     timed("chain roots", print_roots, survey_path, text)
     if survey_path:
         timed("staff rows", print_staff_rows, text)
+    timed("box notes", print_stale_notes, items, now)
     timed("proof timings", print_proof_timings)
     (lrows, lerr), lsecs = f_leases.result()
     note_timing("worktree leases (background)", lsecs)

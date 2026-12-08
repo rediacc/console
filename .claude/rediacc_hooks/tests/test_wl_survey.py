@@ -1042,3 +1042,83 @@ def test_control_no_item_leaves_the_review_cluster_free(root):
 def test_control_a_closed_item_naming_every_finding_id_leaves_the_review_cluster_free(root):
     done = _rf_item("review findings 17e4b410.1 17dbf8ad.1 1a700145.1")
     assert _rf_free(root, [{**done, "state": "x"}])
+
+
+# ---- per-box status notes (operator ruling 2026-12-08) ------------------------------
+
+NOTE_AT = "2026-12-04T05:00:00Z"
+NOTE_EPOCH = datetime.datetime(2026, 12, 4, 5, 0, tzinfo=datetime.UTC).timestamp()
+
+
+def _box_note(box_id, **kw):
+    row = {
+        "kind": "note",
+        "by": "d778be9d",
+        "plan": REL,
+        "sig": SIG[box_id],
+        "state": "blocked",
+        "reason": "the deploy waits on the landing",
+        "at": NOTE_AT,
+    }
+    row.update(kw)
+    return row
+
+
+def test_note_is_shown_and_an_unmoved_item_holds_a_code_box(root):
+    items = [{"id": "abcd1234", "state": " ", "upd": "2026-12-04T04:00:00Z", "owner": "d778be9d"}]
+    model = _compile(root, items=items, notes=[_box_note("W6", unblocker="item:abcd1234")])
+    w6 = _row(model, "W6")
+    assert w6.cls == "HELD"
+    assert w6.rule == "11-note-hold"
+    assert "item #abcd1234 has not moved" in w6.note_hold
+    assert SIG["W6"] not in {s for c in model.clusters for s in c.sigs}
+    text = S.render(model)
+    line = next(x for x in text.splitlines() if x.startswith("| %s |" % SIG["W6"]))
+    assert "note 60m blocked: the deploy waits on the landing" in line
+    assert "[unblocker item:abcd1234, waiting: item #abcd1234 has not moved]" in line
+    assert "W6" in text.split("### Held for another reason", 1)[1].split("###", 1)[0]
+
+
+def test_note_on_a_live_box_with_an_unmoved_lease_makes_it_not_startable(root):
+    before = _compile(root)
+    assert before.targets["hostinger"]["startable"] == 1
+    notes = [_box_note("L2", unblocker="lease:fx-lease-9")]
+    model = _compile(root, notes=notes, lease_tip=lambda _id: NOTE_EPOCH - 60)
+    l2 = _row(model, "L2")
+    assert l2.cls == "LIVE-HOSTINGER"
+    assert [b.cls for b in l2.blockers] == ["NOTE"]
+    assert model.targets["hostinger"]["startable"] == 0
+    assert model.state_sig != before.state_sig
+    text = S.render(model)
+    assert WN.survey_rows(text)[SIG["L2"]] == ("LIVE-HOSTINGER", "")
+    assert "note-hold (none)" in text
+
+
+def test_a_moved_unblocker_or_a_past_retry_after_releases_the_box(root):
+    updated = [{"id": "abcd1234", "state": " ", "upd": "2026-12-04T05:30:00Z", "owner": "d778be9d"}]
+    model = _compile(root, items=updated, notes=[_box_note("W6", unblocker="item:abcd1234")])
+    w6 = _row(model, "W6")
+    assert w6.cls == "CODE-START"
+    assert "item #abcd1234 was updated after the note" in w6.evidence
+    assert SIG["W6"] in {s for c in model.clusters for s in c.sigs}
+    retry = _box_note("L2", unblocker="lease:fx-lease-9", retry_after="2026-12-04T05:30Z")
+    released = _compile(root, notes=[retry], lease_tip=lambda _id: NOTE_EPOCH - 60)
+    assert not _row(released, "L2").blockers
+    assert released.targets["hostinger"]["startable"] == 1
+    gone = _compile(
+        root, notes=[_box_note("L2", unblocker="lease:fx-lease-9")], lease_tip=lambda _id: None
+    )
+    assert gone.targets["hostinger"]["startable"] == 1
+
+
+def test_a_box_unblocker_arms_the_held_box_behind_that_box(root):
+    note = _box_note("W6", unblocker="box:PLAN-fx.md#%s" % SIG["L2"])
+    model = _compile(root, notes=[note])
+    assert _row(model, "W6").cls == "HELD"
+    armed = [c for c in model.held if SIG["W6"] in c.sigs]
+    assert armed
+    assert [(b.plan, b.sig) for b in armed[0].blockers] == [(REL, SIG["L2"])]
+
+
+def test_control_no_note_compiles_as_before(root):
+    assert S.render(_compile(root, notes=[])) == S.render(_compile(root))

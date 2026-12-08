@@ -1601,6 +1601,107 @@ def _boxrow_cli(argv):
     sys.stdout.write(M.CLI_BOXROW_WROTE % {"ledger": ledger, "row": json.dumps(stored)})
 
 
+def _boxnote_cli(argv):
+    """`--box-note <me> <plan> <sig> <state> --reason '...' [--unblocker ...] [--next '...'] [--evidence '...'] [--retry-after ISO] [--dry-run]` (operator ruling 2026-12-08): append one `note` row for an OPEN box to agent/ledgers/plan-box-progress.jsonl through `wl_planbox.append_progress`, under its lock. The row is built by `wl_planbox.note_row`, so a done or unknown sig, an unknown state, an empty reason or a malformed unblocker exits 2 and writes nothing. NEVER COMMITS."""
+    import wl_planbox as PB
+
+    def die(msg):
+        print(msg, file=sys.stderr)
+        sys.exit(2)
+
+    usage = "usage: " + PB.NOTE_GRAMMAR
+    if len(argv) < 5:
+        die(usage)
+    me = argv[1]
+    if not C.PREFIX_RE.match(me):
+        die("bad prefix %r: pass YOUR session-id prefix first" % me)
+    _identity_or_die(me, die)
+    opts = {"--reason": "", "--unblocker": "", "--next": "", "--evidence": "", "--retry-after": ""}
+    pos, dry, rest = [], False, argv[2:]
+    i = 0
+    while i < len(rest):
+        a = rest[i]
+        if a == "--dry-run":
+            dry = True
+        elif a in opts:
+            if i + 1 >= len(rest):
+                die("%s needs a value\n\n%s" % (a, usage))
+            opts[a] = rest[i + 1]
+            i += 1
+        elif a.startswith("--"):
+            die("unknown flag %r\n\n%s" % (a, usage))
+        else:
+            pos.append(a)
+        i += 1
+    if len(pos) != 3:
+        die(usage)
+    root = C.project_root(C.project_start())
+    try:
+        row = PB.note_row(
+            root,
+            _plan_rel(root, pos[0]),
+            pos[1],
+            pos[2],
+            opts["--reason"],
+            me[:8],
+            unblocker=opts["--unblocker"],
+            next_step=opts["--next"],
+            evidence=opts["--evidence"],
+            retry_after=opts["--retry-after"],
+        )
+    except PB.PlanBoxError as exc:
+        die(M.CLI_PLANREC_REFUSED % exc)
+        return
+    ledger = "/".join(PB.PROGRESS_REL)
+    if dry:
+        print("dry run (--dry-run): would append to %s:\n  %s" % (ledger, json.dumps(row)))
+        return
+    stored, _written = PB.append_progress(root, row, dedupe=False)
+    print("note appended to %s:\n  %s" % (ledger, json.dumps(stored)))
+
+
+def _boxnote_import_cli(argv):
+    """`--box-note-import <me> <evidence file> [--dry-run]`: turn a runner evidence file's TICK lines and their `not run:`/`evidence:`/`close:` lines into `note` rows (`wl_planbox.import_notes`). A TICK naming a done or unknown box is skipped and named. NEVER COMMITS."""
+    import wl_planbox as PB
+
+    def die(msg):
+        print(msg, file=sys.stderr)
+        sys.exit(2)
+
+    usage = "usage: worklist.py --box-note-import <me> <runner evidence file> [--dry-run]"
+    args = [a for a in argv[1:] if a != "--dry-run"]
+    dry = "--dry-run" in argv[1:]
+    if len(args) != 2 or args[1].startswith("--"):
+        die(usage)
+    me = args[0]
+    if not C.PREFIX_RE.match(me):
+        die("bad prefix %r: pass YOUR session-id prefix first" % me)
+    _identity_or_die(me, die)
+    root = C.project_root(C.project_start())
+    # A relative path is read from the cwd, else from the project root (a hook cwd is not always the checkout).
+    path = pathlib.Path(args[1])
+    if not path.is_absolute() and not path.exists():
+        path = pathlib.Path(root, args[1])
+    try:
+        text = path.read_text(encoding="utf-8", errors="replace")
+    except OSError as exc:
+        die("cannot read %s: %s" % (args[1], exc))
+        return
+    rows, skipped = PB.import_notes(root, text, me[:8], write=not dry)
+    ledger = "/".join(PB.PROGRESS_REL)
+    verb = "would append" if dry else "appended"
+    print(
+        "%s %d note row(s) to %s, skipped %d TICK line(s)" % (verb, len(rows), ledger, len(skipped))
+    )
+    for r in rows:
+        print(
+            "  %s#%s %s: %s"
+            % (r["plan"].rsplit("/", 1)[-1], r["sig"], r["state"], r["reason"][:100])
+        )
+    for line, box, why in skipped:
+        print("  skipped line %d %s: %s" % (line, box, why))
+
+
 def _release_live_owed(root, text, me, rid):
     """Write and list the `live-owed` rows a release of item `rid` owes; returns 0, or 1 after naming the failure on stderr.
 
@@ -3025,11 +3126,26 @@ def _plan_boxes_cli(argv):
         print("%s has no open box" % base, file=sys.stderr)
         sys.exit(2)
     rows = PB.read_progress(root)
+    notes = PB.newest_notes(rows)
+    items = _plan_boxes_items(root) if notes else []
+    now = C.utcnow()
     for _i, _raw, body, sig in boxes:
         cmap = PB.clause_map(root, base, sig, rows)
         ids = ",".join(c["id"] for c in cmap) if cmap else "all"
         print("%s  %s  %s" % (sig, ids, body[:88]))
         print("Plan-Box: %s#%s clauses=%s" % (base, sig, ids))
+        note = notes.get((base, sig))
+        if note:
+            wait = PB.note_wait(root, note, now=now, items=items, rows=rows)
+            print("  %s" % PB.note_line(note, now, wait))
+
+
+def _plan_boxes_items(root):
+    """The worklist records `--plan-boxes` ages an `item:` unblocker against; [] when the store does not read (the note then reads that item as moved, never as a hold)."""
+    try:
+        return list(S.load(C.worklist_for(root), sync=False).items)
+    except (OSError, ValueError, KeyError, RuntimeError):
+        return []
 
 
 def _relay_cli(argv, worklist, me, die):
@@ -5489,6 +5605,12 @@ def main():
         return True
     if sys.argv[1:2] and sys.argv[1] in ("--box-clauses", "--box-progress"):
         _boxrow_cli(sys.argv[1:])
+        return True
+    if sys.argv[1:2] == ["--box-note"]:
+        _boxnote_cli(sys.argv[1:])
+        return True
+    if sys.argv[1:2] == ["--box-note-import"]:
+        _boxnote_import_cli(sys.argv[1:])
         return True
     if sys.argv[1:2] == ["--box-audit"]:
         _boxaudit_cli(sys.argv[1:])

@@ -214,6 +214,8 @@ touched, then one TICK line per box signature, the line the lead's tools read (`
     close: <the exact command or question that closes what is owed, or "nothing">
 and one line per review finding of this tree's commits: `FIXED <id> by <lease sha>` for a `Fixes-Review:` trailer, `NOT-A-BUG <id> <evidence>`, or `OPEN <id> <why>`,
 and one line per follow-up of the slice left undone: `FOLLOW-UP <what> owns=<globs> accept=<command>`, which the lead staffs into this same lease before queueing it.
+Every box not finished (partial, blocked, untouched, failed) also gets one status note beside its TICK line, so a later session reads why without this report:
+  .claude/hooks/stop/worklist.py --box-note <me> <plan> <sig> <partial|blocked|not-run|failed|done-pending-tick> --reason '<one line>' --unblocker <lease:<id>|item:<id>|box:<PLAN-x.md>#<sig8>|push|operator|time:<ISO8601Z>|free text> --next '<the next step>' --evidence '<log path or command rc=<n>>'
 For example:
   TICK PLAN-rediaccfile-unprivileged.md#afa91934 partial commits=ec099603d landed=C1 owed=C2:live
     close: worklist.py --live-proof <me> agent/plans/PLAN-rediaccfile-unprivileged.md afa91934 --write --tick
@@ -285,6 +287,12 @@ Recording, and nothing else written:
   - an LP box: --live-proof ... --write WITHOUT --tick; it appends the receipt row and prints the
     ready --plan-tick line, which goes into the evidence file
   - every box: one TICK line appended to /tmp/writers-now/<branch>-<stamp>-evidence-<target>.md
+  - every box not finished, alongside its TICK line: one status note, which the survey, /unblock and
+    --plan-boxes show and which holds the box while its unblocker has not moved:
+    .claude/hooks/stop/worklist.py --box-note <me> <plan> <sig> <partial|blocked|not-run|failed|done-pending-tick>
+    --reason '<one line>' --unblocker <lease:<id>|item:<id>|box:<PLAN-x.md>#<sig8>|push|operator|time:<ISO8601Z>|free text>
+    --next '<the next step>' --evidence '<log path or command rc=<n>>' [--retry-after <ISO8601Z>]
+    (an evidence file written without them is turned into notes by `worklist.py --box-note-import <me> <file>`)
   - progress: .claude/hooks/stop/worklist.py --update <me> <item> <box sig, rc, log path>
   - never --plan-tick, never git add or commit, never an edit to a plan or any tracked file, never a
     machine on the forbidden list. A machine found busy with another run is waited for, not shared.
