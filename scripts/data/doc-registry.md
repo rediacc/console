@@ -583,10 +583,10 @@ Scans: the `hooks` wiring in .claude/settings.json, closed transitively over the
 | .claude/hooks/stop/wl_hosttemp.py | (none) | via .claude/hooks/stop/test-hosttemp.py | py |
 | .claude/hooks/stop/wl_judge.py | (none) | via .claude/hooks/stop/test-defer-settle.py | py |
 | .claude/hooks/stop/wl_landqueue.py | (none) | via .claude/hooks/stop/wl_checks.py | py |
-| .claude/hooks/stop/wl_leasehelp.py | (none) | via .claude/hooks/stop/test-autolease.py | py |
+| .claude/hooks/stop/wl_leasehelp.py | (none) | via .claude/hooks/post-bash/writers_now_note.py | py |
 | .claude/hooks/stop/wl_lessons.py | (none) | via .claude/hooks/stop/wl_cli.py | py |
 | .claude/hooks/stop/wl_lineage.py | (none) | via .claude/hooks/stop/wl_cli.py | py |
-| .claude/hooks/stop/wl_liveness.py | (none) | via .claude/hooks/stop/test-landing-store.py | py |
+| .claude/hooks/stop/wl_liveness.py | (none) | via .claude/hooks/post-bash/writers_now_note.py | py |
 | .claude/hooks/stop/wl_liveproof.py | (none) | via .claude/hooks/stop/test-wl_worktrees.py | py |
 | .claude/hooks/stop/wl_lkg.py | (none) | via .claude/hooks/stop/worklist.py | py |
 | .claude/hooks/stop/wl_longred.py | (none) | via .claude/hooks/stop/test-ci-carried.py | py |
@@ -646,7 +646,7 @@ Scans: the `hooks` wiring in .claude/settings.json, closed transitively over the
 | .claude/hooks/stop/wl_store.py | (none) | via .claude/hooks/context/ctx_budget.py | py |
 | .claude/hooks/stop/wl_storestatus.py | (none) | via .claude/hooks/stop/test-wl_writersnow-refill.py | py |
 | .claude/hooks/stop/wl_stuckshell.py | (none) | via .claude/hooks/stop/test-always-tier.py | py |
-| .claude/hooks/stop/wl_stucksub.py | (none) | via .claude/hooks/stop/test-pollwait.py | py |
+| .claude/hooks/stop/wl_stucksub.py | (none) | via .claude/hooks/post-bash/writers_now_note.py | py |
 | .claude/hooks/stop/wl_survey.py | (none) | via .claude/hooks/stop/wl_boxjudge.py | py |
 | .claude/hooks/stop/wl_tickproven.py | (none) | via .claude/hooks/stop/wl_boxjudge.py | py |
 | .claude/hooks/stop/wl_trapfires.py | (none) | via .claude/hooks/stop/test-always-tier.py | py |

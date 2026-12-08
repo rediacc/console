@@ -136,7 +136,7 @@ def _note(doc, session, me8):
             _items(doc),
             _live_writers(roster),
             lambda: wl_writersnow.promoted_done_sigs(root),
-            live_ids=_live_ids(roster),
+            live_ids=_worker_ids(doc, session, roster),
             open_sigs=lambda: wl_writersnow.promoted_open_sigs(root),
             vm_verified=lambda: wl_boxready.vmcheck_admits(root),
         )
@@ -230,10 +230,51 @@ def _live_writers(rows):
 
 
 def _live_ids(rows):
-    """The live worker ids of `rows` (the stop check's `_live_worker_ids`), or () when the roster could not count."""
+    """The live writer agent ids of `rows` (a runner agent is a writer type, so the roster's writer rows carry it), or () when the roster could not count."""
     return (
         () if rows is None else tuple(str(r.get("id") or "") for r in rows if isinstance(r, dict))
     )
+
+
+def _live_shells(doc, session):
+    """The task ids of this session's background shells that are running now, or None when neither source can tell.
+
+    A live process under the session's harness holds each running shell's `tasks/<id>.output` stream (`wl_stucksub.session_holders`, the proof the Stop hook's `wl_liveness.verify_background` reads), which also sees a shell started after the last stop. With the process table blind, the last Stop event's running shells stand, the event's word as the Stop hook takes it when it cannot verify."""
+    import wl_roster
+    import wl_stucksub
+
+    try:
+        return set(wl_stucksub.session_holders())
+    except wl_stucksub.ProbeBlindError:
+        pass
+    try:
+        event = json.loads(
+            wl_roster.lastevent_path(doc.get("cwd") or os.getcwd(), session).read_text(
+                encoding="utf-8"
+            )
+        )
+    except (OSError, ValueError):
+        return None
+    if not isinstance(event, dict):
+        return None
+    return {
+        str(b.get("id") or "") for b in wl_roster._running(event) if b.get("type") == "shell"
+    } - {""}
+
+
+def _worker_ids(doc, session, rows):
+    """The live worker ids the Stop hook's `_live_worker_ids` holds, read with no Stop event: the roster's live writer agents (`_live_ids`), this session's running background shells (`_live_shells`), and `worker:lead` while any of them runs to wake the lead (`wl_leasehelp.lead_covered`). Before 2026-12-08 only the roster's writer agents counted, so a `runner:<target>` leased to the lead's proof-cycle shell or to `worker:lead` read as unstaffed and the note ordered runners the Stop hook saw staffed (#66c1dd1f). () when the roster could not count, so a blind roster still never refills; with no shell source readable the agents stand alone."""
+    import wl_leasehelp
+
+    if rows is None:
+        return ()
+    ids = set(_live_ids(rows))
+    shells = _live_shells(doc, session) or set()
+    ids |= shells
+    if ids:
+        ids.add(wl_leasehelp.LEAD_WORKER)
+    ids.discard("")
+    return tuple(sorted(ids))
 
 
 def render(text):
