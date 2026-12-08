@@ -36,6 +36,7 @@ const LANE_ORDER = [
   'quality-packages',
   'quality-www-build',
   'quality-account',
+  'quality-ai-lab',
   'quality-go',
   'quality-renet',
 ] as const;

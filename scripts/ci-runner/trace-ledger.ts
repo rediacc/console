@@ -279,6 +279,15 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     coveragePct: 0.6,
     seconds: 0.8,
   },
+  'check:ci-ai-lab': {
+    tracedAt: '2026-12-08T11:19Z',
+    tree: 'e0183e1596f80ac21ca7bdcf3dd7284c69440c89',
+    verdict: 'paths',
+    reads: 18,
+    listed: 5,
+    coveragePct: 0.1,
+    seconds: 23.5,
+  },
   'check:ci-allowlist-key-matching': {
     tracedAt: '2026-12-06T08:49Z',
     tree: 'becbf7a261c747dc9a0add53fd4571452b038937',

@@ -3421,6 +3421,70 @@ jobs:
         run: PYTHONPATH=.ci python3 -m rediacc_ci.private.run_renet quality
 
   # ============================================================================
+  # L10d AI-LAB QUALITY -- `check:ci-ai-lab`, private/ai-lab's own lint, format
+  # check, typecheck and vitest (PLAN-sma-foundation D2, box SF4).
+  #
+  # WHY A LANE OF ITS OWN. private/ai-lab is a private repository with no
+  # workflows and no server-side branch protection, so this job is its only CI
+  # (rulings R3 and R4), in the shape quality-account gives private/account.
+  #
+  # THE TOKEN READS ai-lab AND NOTHING ELSE PRIVATE. The private suite is
+  # readable by as few jobs as possible (Design D1), so the App token names
+  # console and ai-lab only, the checkout takes no submodules, and the one
+  # submodule is initialised by path. setup-workspace runs with its defaults:
+  # the gate needs node and the root tsx, and installs ai-lab's own
+  # dependencies itself with `npm ci` under ai-lab's .npmrc.
+  #
+  # NOT ON A PULL REQUEST, and that is a coverage gap stated rather than hidden.
+  # Reading a private submodule needs the App token, minting it needs
+  # GITHUB_APP_PRIVATE_KEY, and check:ci-bws-pr-path refuses a NEW fetch of
+  # that release-only key on the pull-request path (quality-account and
+  # quality-renet hold baselined ones, follow-up item #a3910bfd). So this lane
+  # runs on the push to main and the scheduled and dispatched runs only, and a
+  # PR that bumps the private/ai-lab gitlink is judged after it merges. The
+  # way back onto the PR path is a read-only deploy key for rediacc/ai-lab
+  # alone, classed same-repo in .ci/config/bws-pr-path.json under an operator
+  # ruling, in place of the App key here.
+  # ============================================================================
+  quality-ai-lab:
+    name: AI Lab
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    if: inputs.is_bot != 'true' && github.event_name != 'pull_request'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Fetch secrets from Bitwarden
+        uses: ./.github/actions/bws-secrets
+        with:
+          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          secrets: |
+            GITHUB_APP_PRIVATE_KEY > BWS_GITHUB_APP_PRIVATE_KEY
+            GITHUB_APP_ID > BWS_APP_ID
+
+      - uses: ./.github/actions/app-token
+        id: app-token
+        with:
+          client-id: ${{ env.BWS_APP_ID }}
+          private-key: ${{ env.BWS_GITHUB_APP_PRIVATE_KEY }}
+          preset: readonly
+          repositories: console,ai-lab
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+      - name: Initialize ai-lab submodule
+        run: git submodule update --init --depth 1 private/ai-lab
+
+      - id: setup
+        uses: ./.github/actions/setup-workspace
+
+      - name: Run ai-lab lint, format, typecheck and tests
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run check:ci-ai-lab
+
+  # ============================================================================
   # L11 WIRING -- node, nothing else, and NEVER a shard.
   #
   # WHY A TWELFTH JOB RATHER THAN A STEP IN AN EXISTING LANE. The gates here

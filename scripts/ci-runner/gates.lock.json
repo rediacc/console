@@ -23380,6 +23380,50 @@
     }
   },
   {
+    "id": "check:ci-ai-lab",
+    "run": "npm run check:ci-ai-lab",
+    "slow": true,
+    "budgetS": 120,
+    "gate": true,
+    "paths": [
+      ".npmrc",
+      "package.json",
+      "packages/ai-knowledge/package.json",
+      "packages/cli/package.json",
+      "packages/e2e-tests/package.json",
+      "packages/json/package.json",
+      "packages/locales/package.json",
+      "packages/provisioning/package.json",
+      "packages/shared/package.json",
+      "packages/www/package.json",
+      "private/ai-lab",
+      "scripts/gates/check-ai-lab.ts",
+      "scripts/lib/console.ts",
+      "scripts/lib/controls.ts",
+      "scripts/lib/entry-point.ts",
+      "scripts/lib/repo-root.ts",
+      "scripts/lib/submodule-presence.ts",
+      "tsconfig.json"
+    ],
+    "lists": [
+      "",
+      "private",
+      "scripts",
+      "scripts/gates",
+      "scripts/lib"
+    ],
+    "pathsOrigin": "traced",
+    "leaves": [
+      "scripts/gates/check-ai-lab.ts"
+    ],
+    "ci": {
+      "kind": "step",
+      "workflow": ".github/workflows/ci-quality.yml",
+      "job": "quality-ai-lab",
+      "step": "Run ai-lab lint, format, typecheck and tests"
+    }
+  },
+  {
     "id": "check:ci-renet-govulncheck",
     "run": "npm run check:ci-renet-govulncheck",
     "gate": true,

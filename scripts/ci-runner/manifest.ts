@@ -22380,6 +22380,43 @@ export const GATES: readonly GateSpec[] = [
     },
   },
   {
+    // PLAN-sma-foundation SF4: private/ai-lab's own lint, format check, typecheck and vitest, the only CI that private repository has (R3, R4). The selftest builds seven scratch trees on ai-lab's real configs and plants a defect per stage, which is most of the cost.
+    id: 'check:ci-ai-lab',
+    run: 'npm run check:ci-ai-lab',
+    slow: true, // 16 s selftest plus about 4 s for the four stages, measured 2026-12-08 in a lease
+    budgetS: 120,
+    gate: true,
+    paths: [
+      '.npmrc',
+      'package.json',
+      'packages/ai-knowledge/package.json',
+      'packages/cli/package.json',
+      'packages/e2e-tests/package.json',
+      'packages/json/package.json',
+      'packages/locales/package.json',
+      'packages/provisioning/package.json',
+      'packages/shared/package.json',
+      'packages/www/package.json',
+      'private/ai-lab',
+      'scripts/gates/check-ai-lab.ts',
+      'scripts/lib/console.ts',
+      'scripts/lib/controls.ts',
+      'scripts/lib/entry-point.ts',
+      'scripts/lib/repo-root.ts',
+      'scripts/lib/submodule-presence.ts',
+      'tsconfig.json',
+    ],
+    lists: ['', 'private', 'scripts', 'scripts/gates', 'scripts/lib'],
+    pathsOrigin: 'traced',
+    leaves: ['scripts/gates/check-ai-lab.ts'],
+    ci: {
+      kind: 'step',
+      workflow: '.github/workflows/ci-quality.yml',
+      job: 'quality-ai-lab',
+      step: 'Run ai-lab lint, format, typecheck and tests',
+    },
+  },
+  {
     // govulncheck, split out of check:ci-renet's `quality` stage on 2026-10-21 (PLAN-plan-per-pr-loop R1 B). An advisory published after the commit landed is upstream drift: as its own step the nightly soak waiver can name it as drift (rediacc_ci.release.nightly_tested_edge GOVULNCHECK_STEP), and a new advisory no longer stops renet's i18n check. Fails closed on every cadence, like the external gates.
     id: 'check:ci-renet-govulncheck',
     run: 'npm run check:ci-renet-govulncheck',

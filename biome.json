@@ -121,7 +121,8 @@
       "private/account/e2e/docs-shots/**/*.ts",
       "private/account/web/src/**/*.ts",
       "private/account/web/src/**/*.tsx",
-      "private/account/web/src/**/*.css"
+      "private/account/web/src/**/*.css",
+      "!!private/ai-lab"
     ],
     "ignoreUnknown": true
   },
