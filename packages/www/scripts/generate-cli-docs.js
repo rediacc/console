@@ -662,7 +662,13 @@ if (isMainModule) {
   // Generate English first (without sourceHash) to compute the hash
   // `--cards <file>` renders from another card file and `--check` only verifies that every card found its section, writing nothing (the exit-code control drives both).
   const flag = (name) => process.argv.indexOf(name);
-  const cards = loadGeneratedCards(flag('--cards') > 0 ? process.argv[flag('--cards') + 1] : undefined);
+  const cardsAt = flag('--cards');
+  const cardsFile = cardsAt > 0 ? process.argv[cardsAt + 1] : undefined;
+  if (cardsAt > 0 && (!cardsFile || cardsFile.startsWith('--'))) {
+    console.error('--cards needs a card file path');
+    process.exit(2);
+  }
+  const cards = loadGeneratedCards(cardsFile);
   const rendered = new Set();
   const enContent = generate('en', cliJsonEn, { cards, rendered });
   const parsed = matter.default(enContent);

@@ -22,7 +22,7 @@ import { policyPath } from '../../policy-paths.js';
 import { REPO_ROOT } from '../../repo-root.js';
 // driver.js first: the driver modules use its exports only inside functions, but a driver as
 // the entry point would evaluate the table before the drivers finish (see ./index.ts).
-import { type DriverContext, type PinPlan, PlanRefused, registerDrivers } from '../driver.js';
+import { type DriverContext, driverFor, type PinPlan, PlanRefused, registerDrivers } from '../driver.js';
 import { lineOf } from '../lines.js';
 import { loadRegistry, type PinEntry, type PinRegistry } from '../registry.js';
 import { soakClearsAt, iso as soakIso } from '../soak.js';
@@ -1283,7 +1283,7 @@ async function dockerCases(
     ok: majorView.state === 'major-only',
     detail: JSON.stringify(majorView),
   });
-  // ca913d6b.1: a series move published inside the window is offered but never eligible; the --major variant below runs the exact path that moved traefik early.
+  // ca913d6b.1: a series move published inside the window is offered but never eligible; the --major variants further down send the same driver answer through viewOf with allowMajor, the path that moved traefik early.
   const freshSeries = await dockerDriver(
     () =>
       deps({
@@ -1325,9 +1325,14 @@ async function dockerCases(
     (await seriesWorld(tags).inspect(pn, ctxOf(patchTree))).releases.find(
       (r) => r.version === 'node:26.13.1-slim'
     )?.verdict;
+  const priorDocker = driverFor(pn, ctxOf(patchTree));
   const majorStateOf = async (tags: Array<{ name: string; last_updated?: string }>) => {
     registerDrivers({ docker: seriesWorld(tags) });
-    return viewOf(patchWorld, ctxOf(patchTree), pn, { allowMajor: true });
+    try {
+      return await viewOf(patchWorld, ctxOf(patchTree), pn, { allowMajor: true });
+    } finally {
+      if (priorDocker) registerDrivers({ docker: priorDocker });
+    }
   };
   const undated = await verdictOf([{ name: '26.13.1-slim' }]);
   const pastWindow = await verdictOf([{ name: '26.13.1-slim', last_updated: iso(OLD) }]);
@@ -1351,6 +1356,12 @@ async function dockerCases(
       freshMajor.state === 'deferred' &&
       pastMajor.state === 'bumpable',
     detail: JSON.stringify({ undatedMajor, freshMajor, pastMajor }),
+  });
+  // 69d3f098.1: the swaps above must not leak the last series world into later cases.
+  out.push({
+    name: 'docker: the registered driver is restored after the --major series swaps',
+    ok: priorDocker !== null && driverFor(pn, ctxOf(patchTree)) === priorDocker,
+    detail: 'driverFor(pn) differs from the driver registered before the swaps',
   });
   return out;
 }

@@ -53,10 +53,21 @@ describe('every generated command card renders as an anchored section (R60, CT20
       fs.writeFileSync(file, JSON.stringify({ schema: 1, cards: c }));
       return spawnSync(process.execPath, [script, '--check', '--cards', file], { encoding: 'utf-8' });
     };
-    const bad = run(orphan);
-    expect(bad.status).toBe(1);
-    expect(bad.stderr).toContain('no such command');
-    expect(run({}).status).toBe(0);
+    try {
+      const bad = run(orphan);
+      expect(bad.status).toBe(1);
+      expect(bad.stderr).toContain('no such command');
+      expect(run({}).status).toBe(0);
+
+      // 849b10ec.1: a `--cards` with no path never falls back to the committed cards.
+      const lone = spawnSync(process.execPath, [script, '--check', '--cards'], { encoding: 'utf-8' });
+      expect(lone.status).toBe(2);
+      expect(lone.stderr).toContain('--cards needs a card file path');
+      const swallowed = spawnSync(process.execPath, [script, '--cards', '--check'], { encoding: 'utf-8' });
+      expect(swallowed.status).toBe(2);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 
@@ -75,7 +86,15 @@ describe('the stable card labels are translated per locale on the committed page
           'utf-8'
         )
       ).docs.cardLabels;
+      const any = (pick: (c: (typeof cards)[string]) => boolean) => Object.values(cards).some(pick);
+      expect(any((c) => !!c.questions?.length)).toBe(true);
+      expect(any((c) => !!c.for?.length)).toBe(true);
       expect(body).toContain(`**${labels.questions}**`);
+      expect(body).toContain(`**${labels.for}**`);
+      if (any((c) => !!c.notFor?.length)) {
+        expect(body).toContain(`**${labels.notFor}**`);
+        expect(body).toContain(`${labels.useInstead}: [`);
+      }
       expect(body).not.toMatch(/\{\{t:cli\.docs\.cardLabels/);
     });
   }
