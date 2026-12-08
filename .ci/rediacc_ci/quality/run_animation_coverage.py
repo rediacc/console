@@ -6,7 +6,7 @@ THE RULES.
 - R0 inputs agree: the generated file holds exactly the contract's proxy-capable leaves (else it is stale and every verdict below would judge the wrong set), the gate's family table equals ANIMATION_FAMILIES in animation-spec.ts, and every D8 command name resolves to at least one leaf.
 - R1 covered (RATCHETED): every proxy-capable leaf has an overlay whose status is `verified` or `implemented`. A missing overlay and a `gap` overlay are the same debt, keyed `R1 <command>`, so an overlay arriving as `gap` does not re-key it.
 - R2 real command: an overlay names a proxy-capable leaf of the contract, its file is named after that command (spaces to dots), and no two overlays name one command.
-- R3 step ids, both directions: every `emits` id is a step id renet's step timers emit (the Go scanner of step_phase_coverage.py, imported) or a step the CLI labels (the `activeLabels` table of packages/cli/src/utils/timeline.ts); and every such id is claimed by some overlay's `emits` or `internal`, or by the optional `plain` list in packages/shared/src/cli-contract/animations/plain.json (RATCHETED, keyed `R3 <id>`). A `plain` id must still be emitted and may not also be claimed by an `emits`. A renet timer call whose id this gate cannot read is a finding: an unread id is an unchecked id.
+- R3 step ids, both directions: every `emits` id is a step id renet's step timers emit (the Go scanner of renet_step_ids.py, imported) or a step the CLI labels (the `activeLabels` table of packages/cli/src/utils/timeline.ts); and every such id is claimed by some overlay's `emits` or `internal`, or by the optional `plain` list in packages/shared/src/cli-contract/animations/plain.json (RATCHETED, keyed `R3 <id>`). A `plain` id must still be emitted and may not also be claimed by an `emits`. A renet timer call whose id this gate cannot read is a finding: an unread id is an unchecked id.
 - R4 sourced: an overlay at `verified` or `implemented` cites `source.files` as `path:line`, each line exists, and each `emits` id appears on at least one cited line.
 - R5 keys: every i18n key the overlay holds (any `*Key` string, every `beats` entry) is `console.<path>` and resolves to a string in private/account/web/src/i18n/locales/en/console.json.
 - R6 contract-owned: no overlay sets `destructive`, at the top or in any step or end state. The contract's severity wins.
@@ -16,7 +16,7 @@ THE BASELINE (.ci/config/run-animation-coverage-baseline.json) is the debt of th
 
 FILTERS. `--only <regex>` judges the commands the regex matches at the START of the command path (`re.match`, so `repo|backup` is the repo and backup groups). `--family-track <A-F>` judges one track of D8: a command's track is its overlay's family's track; a command with no overlay yet belongs to the track D8 names it under (a group name such as `repo replicate` takes all its leaves), and every other command to track F. The two combine as an intersection. A filter judges R1, R2, R4, R5 and R6 for its commands and the overlays of its commands; the claim half of R3 is a property of the whole set and runs only unfiltered, which the output says. A filter that selects no command is CANNOT RUN, never a pass.
 
-ANTI-VACUITY. Missing renet, contract, generated file, timeline.ts, animation-spec.ts or console.json is CANNOT RUN (exit 77). On the real tree the renet scan must clear step_phase_coverage's floors, the contract must hold at least MIN_LEAVES animation leaves and timeline.ts at least MIN_CLI_IDS labelled steps. The overlay directory may be absent (no overlay written yet), and the success line prints how many overlays it read. The controls run before every verdict.
+ANTI-VACUITY. Missing renet, contract, generated file, timeline.ts, animation-spec.ts or console.json is CANNOT RUN (exit 77). On the real tree the renet scan must clear renet_step_ids's floors, the contract must hold at least MIN_LEAVES animation leaves and timeline.ts at least MIN_CLI_IDS labelled steps. The overlay directory may be absent (no overlay written yet), and the success line prints how many overlays it read. The controls run before every verdict.
 
 Exit 0 clean, 1 finding, 2 a control did not behave, 77 cannot run.
 
@@ -46,8 +46,8 @@ from typing import Any
 
 from rediacc_ci import paths
 from rediacc_ci.controls import plant
+from rediacc_ci.quality import renet_step_ids as spc
 from rediacc_ci.quality import shrink_only
-from rediacc_ci.quality import step_phase_coverage as spc
 
 RENET_REL = spc.RENET_REL
 CONTRACT_REL = "packages/shared/src/cli-contract/data/contract.json"

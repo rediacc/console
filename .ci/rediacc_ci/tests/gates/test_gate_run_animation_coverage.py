@@ -17,8 +17,8 @@ import shutil
 import sys
 
 from rediacc_ci import paths
+from rediacc_ci.quality import renet_step_ids as spc
 from rediacc_ci.quality import run_animation_coverage as rac
-from rediacc_ci.quality import step_phase_coverage as spc
 from rediacc_ci.tests.gates import harness
 
 MODULE = "rediacc_ci.quality.run_animation_coverage"

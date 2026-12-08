@@ -3118,15 +3118,6 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     coveragePct: 13.5,
     seconds: 368.4,
   },
-  'check:ci-step-phase-coverage': {
-    tracedAt: '2026-11-28T13:49Z',
-    tree: '25ee2d233cd9fe0928e390ad05bc739e09800a89',
-    verdict: 'paths',
-    reads: 6,
-    listed: 4,
-    coveragePct: 0,
-    seconds: 3.4,
-  },
   'check:ci-subscription-schema': {
     tracedAt: '2026-11-24T10:21Z',
     tree: 'dbafcae177477c6154df23d1be9cc8f7f49d6db6',

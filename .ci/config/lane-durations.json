@@ -1401,7 +1401,6 @@
     "pytest:.claude/rediacc_hooks/tests/test_wl_standdown_resume_dead.py": 8.0,
     "pytest:.claude/rediacc_hooks/tests/test_wl_stuckshell.py": 5538.0,
     "pytest:.ci/rediacc_ci/tests/gates/test_gate_cli_contract_coverage.py": 1438.0,
-    "pytest:.ci/rediacc_ci/tests/gates/test_gate_step_phase_coverage.py": 35466.0,
     "pytest:.ci/rediacc_ci/tests/test_cf_inventory_reap.py": 127.0,
     "pytest:.ci/rediacc_ci/tests/test_core_bws_env_token_file.py": 283.0,
     "pytest:.ci/rediacc_ci/tests/test_deploy_inventory_schema.py": 911.0,
