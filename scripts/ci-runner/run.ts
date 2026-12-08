@@ -2696,6 +2696,33 @@ async function defaultSchedSelftest(): Promise<string[]> {
  * rather than passed. If any leg does not fire, the runner's green means
  * nothing, so this refuses to proceed.
  */
+/**
+ * Replace `stream.write` and return the function that puts the original slot back. Node's streams answer `write` from the prototype, so restoring by assigning a saved bound copy leaves an own `write` property shadowing it after the test (review f797ca53.3); the restore deletes an own property the stream did not have, or puts back the descriptor it did.
+ */
+export function swapWrite(
+  stream: NodeJS.WriteStream,
+  write: (chunk: unknown) => boolean
+): () => void {
+  const own = Object.getOwnPropertyDescriptor(stream, 'write');
+  (stream as { write: unknown }).write = write;
+  return () => {
+    if (own === undefined) delete (stream as { write?: unknown }).write;
+    else Object.defineProperty(stream, 'write', own);
+  };
+}
+
+/**
+ * The NOTE `narrowPlan` prints when gates.lock.json changed and its rows cannot be compared with the base, so every scoped gate is in T; '' when the rows were compared (`lockRows` defined) or the lock did not change.
+ */
+export function narrowLockNote(
+  lockRows: string[] | undefined,
+  lockChanged: boolean,
+  head: string
+): string {
+  if (!lockChanged || lockRows !== undefined) return '';
+  return `  NOTE: ${LOCK_FILE} changed and its rows could not be compared with ${head === '' ? 'a base (no receipt head)' : head.slice(0, 9)}, so every scoped gate is in T\n`;
+}
+
 async function selftest(): Promise<number> {
   // Started first and awaited last: two real runner processes whose seconds of startup and kill grace overlap everything below.
   const processCheck = runnerProcessSelftest();
@@ -2855,18 +2882,17 @@ async function selftest(): Promise<number> {
   // A unit test on select() cannot see that; only the real argv path can. The first draft of this spawned `process.execPath run.ts`, which fails because node cannot execute TypeScript -- so it drives main() in-process with argv set and stdout captured. Same path, no interpreter, no subprocess.
   const listOutput = async (argv: string[]): Promise<string> => {
     const realArgv = process.argv;
-    const realWrite = process.stdout.write.bind(process.stdout);
     let captured = '';
     process.argv = [realArgv[0], realArgv[1], ...argv];
-    (process.stdout as { write: unknown }).write = (chunk: unknown): boolean => {
+    const restoreOut = swapWrite(process.stdout, (chunk: unknown): boolean => {
       captured += String(chunk);
       return true;
-    };
+    });
     try {
       await main();
     } finally {
       process.argv = realArgv;
-      (process.stdout as { write: unknown }).write = realWrite;
+      restoreOut();
     }
     return captured;
   };
@@ -2903,9 +2929,7 @@ async function selftest(): Promise<number> {
   );
   // `--narrow --touched --print --json --paths X` THROUGH main(): one JSON document on stdout whose ids are T u A and nothing else, exit 0, nothing run. The path is the runner's own source, whose selftest gate declares `scripts/ci-runner/**`.
   {
-    const realErr = process.stderr.write.bind(process.stderr);
     const realArgvT = process.argv;
-    const realOutT = process.stdout.write.bind(process.stdout);
     let touchedOut = '';
     let touchedErr = '';
     let touchedCode: number | undefined;
@@ -2919,22 +2943,22 @@ async function selftest(): Promise<number> {
       '--paths',
       'scripts/ci-runner/run.ts',
     ];
-    (process.stdout as { write: unknown }).write = (chunk: unknown): boolean => {
+    const restoreOutT = swapWrite(process.stdout, (chunk: unknown): boolean => {
       touchedOut += String(chunk);
       return true;
-    };
-    (process.stderr as { write: unknown }).write = (chunk: unknown): boolean => {
+    });
+    const restoreErrT = swapWrite(process.stderr, (chunk: unknown): boolean => {
       touchedErr += String(chunk);
       return true;
-    };
+    });
     try {
       touchedCode = await main();
     } catch (e) {
       touchedErr += String(e);
     } finally {
       process.argv = realArgvT;
-      (process.stdout as { write: unknown }).write = realOutT;
-      (process.stderr as { write: unknown }).write = realErr;
+      restoreOutT();
+      restoreErrT();
     }
     const doc = ((): {
       mode?: string;
@@ -2976,23 +3000,28 @@ async function selftest(): Promise<number> {
   }
   // THE OWN SCOPE ON THE LIVE LOCK (finding #90ddbb41): a runner file selected every scoped gate (330 of them for scripts/ci-runner/trace-ledger.ts on 2026-12-08), so a lease's narrow acceptance outran its 900 s limit. It now runs the gates that declare the file and the mechanism gates.
   {
+    // A failed narrow run or an unparsable document is raised with its cause (review f797ca53.2), never read as an empty id list.
     const touchedIds = async (file: string): Promise<string[] | undefined> => {
-      const realErrO = process.stderr.write.bind(process.stderr);
-      (process.stderr as { write: unknown }).write = (): boolean => true;
+      const ownBefore = Object.getOwnPropertyDescriptor(process.stderr, 'write');
+      let err = '';
+      const restoreErr = swapWrite(process.stderr, (chunk: unknown): boolean => {
+        err += String(chunk);
+        return true;
+      });
+      let out = '';
       try {
-        const out = await listOutput([
-          '--narrow',
-          '--touched',
-          '--print',
-          '--json',
-          '--paths',
-          file,
-        ]);
+        out = await listOutput(['--narrow', '--touched', '--print', '--json', '--paths', file]);
         return (JSON.parse(out) as { ids?: string[] }).ids;
-      } catch {
-        return undefined;
+      } catch (e) {
+        throw new Error(
+          `--narrow --touched --print --json --paths ${file} failed: ${String(e)}; stdout ${JSON.stringify(out.slice(0, 200))}, stderr ${JSON.stringify(err.slice(0, 300))}`
+        );
       } finally {
-        (process.stderr as { write: unknown }).write = realErrO;
+        restoreErr();
+        require_(
+          Object.getOwnPropertyDescriptor(process.stderr, 'write')?.value === ownBefore?.value,
+          'the narrow selftest must put process.stderr.write back in its own slot, leaving no shadowing own property'
+        );
       }
     };
     const scopedGates = GATES.filter((g) => g.gate && g.paths !== undefined).length;
@@ -3021,6 +3050,38 @@ async function selftest(): Promise<number> {
         lockRowsChanged(liveLock, liveLock)?.length === 0,
       "a change to one gate's row in the live lock must name exactly that gate, and an unchanged lock none"
     );
+    // The wide fallback is said out loud (review f797ca53.1): a lock change whose rows cannot be compared prints the NOTE naming the base it tried.
+    const blindNote = narrowLockNote(
+      lockRowsChanged(undefined, liveLock),
+      true,
+      '0123456789abcdef'
+    );
+    require_(
+      blindNote.includes(`NOTE: ${LOCK_FILE} changed`) &&
+        blindNote.includes('could not be compared with 012345678') &&
+        blindNote.includes('every scoped gate is in T') &&
+        narrowLockNote(undefined, true, '').includes('a base (no receipt head)'),
+      `a lock change whose rows cannot be compared must print the wide-fallback NOTE, got ${JSON.stringify(blindNote)}`
+    );
+    require_(
+      narrowLockNote(lockRowsChanged(liveLock, liveLock), true, '0123456789abcdef') === '' &&
+        narrowLockNote(undefined, false, '0123456789abcdef') === '',
+      'CONTROL: a lock whose rows were compared, or a change set without the lock, prints no NOTE'
+    );
+    // The seam restore (review f797ca53.3): a stream that answered `write` from its prototype has no own `write` after the restore, and one with an own `write` gets that same function back.
+    {
+      const proto = { write: (): boolean => false };
+      const bare = Object.create(proto) as NodeJS.WriteStream;
+      swapWrite(bare, () => true)();
+      const ownWrite = (): boolean => false;
+      const owned = { write: ownWrite } as unknown as NodeJS.WriteStream;
+      swapWrite(owned, () => true)();
+      require_(
+        !Object.prototype.hasOwnProperty.call(bare, 'write') &&
+          (owned as { write: unknown }).write === ownWrite,
+        'swapWrite must delete an own write it added and put back an own write it replaced'
+      );
+    }
   }
   const onlyOne = await listGateLines(['--list', '--only', 'check:ci-npmrc']);
   require_(
@@ -7847,8 +7908,7 @@ function narrowPlan(
         head === '' ? undefined : gitTry(['show', `${head}:${LOCK_FILE}`]),
         now
       );
-      if (lockRows === undefined)
-        lockNote = `  NOTE: ${LOCK_FILE} changed and its rows could not be compared with ${head === '' ? 'a base (no receipt head)' : head.slice(0, 9)}, so every scoped gate is in T\n`;
+      lockNote = narrowLockNote(lockRows, true, head);
     }
     const touches = touchedSlow(
       // Rules 1-3 only: an absent `paths` becomes an empty one, which rule 1 never matches and rule 4 never sees.
