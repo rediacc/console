@@ -3063,7 +3063,11 @@ async function selftest(): Promise<number> {
   // operator by an instrument that could not have shown otherwise.
   //
   // A unit test on select() cannot see that; only the real argv path can. The first draft of this spawned `process.execPath run.ts`, which fails because node cannot execute TypeScript -- so it drives main() in-process with argv set and stdout captured. Same path, no interpreter, no subprocess.
-  const listOutput = async (argv: string[]): Promise<string> => {
+  // A throw from `entry` carries the stdout captured before it as `stdout` (review 70eb7f5b.2), so a caller can still show what was printed.
+  const listOutput = async (
+    argv: string[],
+    entry: () => Promise<number> = main
+  ): Promise<string> => {
     const realArgv = process.argv;
     let captured = '';
     process.argv = [realArgv[0], realArgv[1], ...argv];
@@ -3072,7 +3076,9 @@ async function selftest(): Promise<number> {
       return true;
     });
     try {
-      await main();
+      await entry();
+    } catch (e) {
+      throw Object.assign(e instanceof Error ? e : new Error(String(e)), { stdout: captured });
     } finally {
       process.argv = realArgv;
       restoreOut();
@@ -3183,8 +3189,11 @@ async function selftest(): Promise<number> {
   }
   // THE OWN SCOPE ON THE LIVE LOCK (finding #90ddbb41): a runner file selected every scoped gate (330 of them for scripts/ci-runner/trace-ledger.ts on 2026-12-08), so a lease's narrow acceptance outran its 900 s limit. It now runs the gates that declare the file and the mechanism gates.
   {
-    // A failed narrow run or an unparsable document is raised with its cause (review f797ca53.2), never read as an empty id list.
-    const touchedIds = async (file: string): Promise<string[] | undefined> => {
+    // A failed narrow run, an unparsable document or one with no `ids` array is raised with its cause (reviews f797ca53.2, 70eb7f5b.1), never read as an empty id list.
+    const narrowIds = async (
+      argv: string[],
+      entry: () => Promise<number> = main
+    ): Promise<string[]> => {
       const ownBefore = Object.getOwnPropertyDescriptor(process.stderr, 'write');
       let err = '';
       const restoreErr = swapWrite(process.stderr, (chunk: unknown): boolean => {
@@ -3193,11 +3202,14 @@ async function selftest(): Promise<number> {
       });
       let out = '';
       try {
-        out = await listOutput(['--narrow', '--touched', '--print', '--json', '--paths', file]);
-        return (JSON.parse(out) as { ids?: string[] }).ids;
+        out = await listOutput(argv, entry);
+        const ids = (JSON.parse(out) as { ids?: unknown } | null)?.ids;
+        if (!Array.isArray(ids)) throw new Error('the document carries no ids array');
+        return ids as string[];
       } catch (e) {
+        const printed = out || ((e as { stdout?: string }).stdout ?? '');
         throw new Error(
-          `--narrow --touched --print --json --paths ${file} failed: ${String(e)}; stdout ${JSON.stringify(out.slice(0, 200))}, stderr ${JSON.stringify(err.slice(0, 300))}`
+          `${argv.join(' ')} failed: ${String(e)}; stdout ${JSON.stringify(printed.slice(0, 200))}, stderr ${JSON.stringify(err.slice(0, 300))}`
         );
       } finally {
         restoreErr();
@@ -3207,18 +3219,44 @@ async function selftest(): Promise<number> {
         );
       }
     };
+    const touchedIds = (file: string): Promise<string[]> =>
+      narrowIds(['--narrow', '--touched', '--print', '--json', '--paths', file]);
+    // CONTROL (review 70eb7f5b.3): each failure path raises; a helper that returned undefined or [] again turns these red.
+    const rejection = async (run: Promise<unknown>): Promise<string> => {
+      try {
+        await run;
+      } catch (e) {
+        return String(e);
+      }
+      return '';
+    };
+    const noIds = await rejection(narrowIds(['--list', '--json', '--only', 'check:ci-npmrc']));
+    require_(
+      noIds.includes('no ids array'),
+      `a narrow document without an ids array must raise, got ${JSON.stringify(noIds)}`
+    );
+    const thrown = await rejection(
+      narrowIds([], async () => {
+        process.stdout.write('partial-before-throw');
+        throw new Error('planted main failure');
+      })
+    );
+    require_(
+      thrown.includes('planted main failure') && thrown.includes('partial-before-throw'),
+      `a throwing narrow run must raise its cause with the stdout printed before it, got ${JSON.stringify(thrown)}`
+    );
     const scopedGates = GATES.filter((g) => g.gate && g.paths !== undefined).length;
-    const ledgerIds = (await touchedIds('scripts/ci-runner/trace-ledger.ts')) ?? [];
+    const ledgerIds = await touchedIds('scripts/ci-runner/trace-ledger.ts');
     require_(
       ledgerIds.length > 0 && ledgerIds.length * 4 < scopedGates,
       `a runner file must select far fewer than the ${scopedGates} scoped gates under --narrow, got ${ledgerIds.length}`
     );
-    const selectorIds = (await touchedIds('scripts/ci-runner/quick-select.ts')) ?? [];
+    const selectorIds = await touchedIds('scripts/ci-runner/quick-select.ts');
     require_(
       RUNNER_MECHANISM_GATES.every((id) => ledgerIds.includes(id) && selectorIds.includes(id)),
       `CONTROL: a runner change (trace-ledger.ts, and the selector quick-select.ts) must still select ${RUNNER_MECHANISM_GATES.join(', ')}; got ${selectorIds.join(',')}`
     );
-    const leafIds = (await touchedIds('.ci/rediacc_ci/quality/npmrc.py')) ?? [];
+    const leafIds = await touchedIds('.ci/rediacc_ci/quality/npmrc.py');
     require_(
       leafIds.includes('check:ci-npmrc') && !leafIds.includes('check:ci-runner-selftest'),
       `CONTROL: a gate's own script must still select that gate under --narrow, and no runner gate; got ${leafIds.join(',')}`
