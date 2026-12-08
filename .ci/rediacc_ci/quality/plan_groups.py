@@ -8,7 +8,7 @@ WHEN A GROUP IS LIT (D2). The switch-on step is the group's `[wire]`-tagged box 
   2. Inferred: a wire box with no Wire: line. The owned modules are every box's `Owns:` sub-line plus every backticked repo path in the group's boxes (paths under `agent/` excluded: a plan citing another plan owns no code). The group is lit when a wiring file (`wiring` in `.ci/config/plan-groups.json`) imports one: a TS/JS/Astro import specifier, relative to the wiring file, resolving to an owned path (`.js` read as `.ts`/`.tsx`, an extensionless one as a file or an `index`), or an owned Go file defining `func new<X>Cmd` that an `AddCommand(` line of a wiring file calls.
   3. No wire box: lit, because hooks, gates and workflows are live on merge.
 
-A wiring file inside a submodule is read at the gitlink the judged tree records (`git -C <submodule> cat-file`), so a lease, a checkout and CI read the same bytes. A gitlink whose commit the local submodule does not hold is UNKNOWN, never dark: the read raises, the group is treated as lit, and a `finding` row names the file.
+A wiring file inside a submodule is read at the gitlink the judged tree records (`git -C <submodule> cat-file`), so a lease, a checkout and CI read the same bytes. A gitlink whose commit the local submodule does not hold, or whose tree it cannot list, is UNKNOWN, never dark: the read raises, the group is treated as lit, and a `finding` row names the file.
 
 THE VERDICT (D3), between the merge base B of `--base` and `--head`, and `--head` H:
 
@@ -131,9 +131,15 @@ class Tree:
 
     @functools.cached_property
     def entries(self) -> dict[str, tuple[str, str]]:
-        """{path: (mode, object id)} for every blob and gitlink at this tree, listed once by `ls-tree -r`, which reads no index."""
+        """{path: (mode, object id)} for every blob and gitlink at this tree, listed once by `ls-tree -r`, which reads no index. Raises UnknownReadError when the listing fails (a commit whose tree the clone lacks): an empty map would read as a tree with no files."""
+        done = _git(self.root, "ls-tree", "-r", "-z", self.sha)
+        if done.returncode != 0:
+            raise UnknownReadError(
+                "the tree of %s cannot be listed in %s: %s"
+                % (self.sha[:10], self.root, done.stderr.strip()[:200])
+            )
         out = {}
-        for line in _git(self.root, "ls-tree", "-r", "-z", self.sha).stdout.split("\0"):
+        for line in done.stdout.split("\0"):
             meta, _tab, path = line.partition("\t")
             parts = meta.split()
             if len(parts) == 3 and path:
@@ -213,8 +219,13 @@ class Tree:
         return {p: self._blobs[p] for p in paths_}
 
     def blob_ids(self, directory: str) -> dict[str, str]:
-        """{path: blob sha} for the files directly in `directory` (not recursive) at this tree."""
+        """{path: blob sha} for the files directly in `directory` (not recursive) at this tree. Raises UnknownReadError when the listing fails."""
         done = _git(self.root, "ls-tree", self.sha, "--", directory.rstrip("/") + "/")
+        if done.returncode != 0:
+            raise UnknownReadError(
+                "%s/ at %s cannot be listed in %s: %s"
+                % (directory.rstrip("/"), self.sha[:10], self.root, done.stderr.strip()[:200])
+            )
         out = {}
         for line in done.stdout.splitlines():
             meta, _tab, path = line.partition("\t")
@@ -257,14 +268,14 @@ def changed_paths(base: Tree, head: Tree) -> tuple[set[str], list[str]]:
         new_mode = head.entries.get(path, ("", ""))[0]
         if GITLINK not in (old_mode, new_mode):
             continue
+        # A side whose commit is missing, or whose tree cannot be listed, is unknown: read as empty, its files would count as untouched.
         try:
-            old = base.sub(path) if old_mode == GITLINK else None
-            new = head.sub(path) if new_mode == GITLINK else None
+            old = base.sub(path).entries if old_mode == GITLINK else {}
+            new = head.sub(path).entries if new_mode == GITLINK else {}
         except UnknownReadError:
             unknown.append(path)
             continue
-        inner = _differing(old.entries if old else {}, new.entries if new else {})
-        out |= {"%s/%s" % (path, f) for f in inner}
+        out |= {"%s/%s" % (path, f) for f in _differing(old, new)}
     return out, unknown
 
 
@@ -680,6 +691,9 @@ def verdict(base: str, head: str, root=None, config: dict | None = None) -> Verd
         if not b_rev:
             raise CannotRunError("%s and %s share no merge base" % (base, head))
         b = Tree(root, b_rev)
+        # The two console trees listed here, so a tree the clone cannot list is CANNOT RUN rather than a crash further in.
+        if not (h.entries or b.entries):
+            raise CannotRunError("neither %s nor %s lists a file" % (h.sha[:10], b.sha[:10]))
     except UnknownReadError as exc:
         raise CannotRunError(str(exc)) from exc
     shapes: dict[str, tuple[bool, list[str]]] = {}

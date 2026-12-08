@@ -1004,3 +1004,69 @@ def test_an_unreadable_mode_fails_closed(tmp_path):
     head = _group_git(root, "rev-parse", "HEAD")
     assert "mode cannot be read" in plan_gate.plan_merge_refusal(root, None, rev=head)
     assert "mode cannot be read" in plan_gate.plan_merge_refusal(root, None, rev="no-such-rev")
+
+
+def _groups_module():
+    return syspath.import_from_ci("rediacc_ci.quality.plan_groups")
+
+
+def _treeless_submodule_world(tmp_path):
+    """A console whose gitlink `private/sm` moves A -> B, where the local submodule clone holds commit B but not B's root tree: the commit resolves and `ls-tree` fails. Returns (root, base sha, head sha)."""
+    root = tmp_path / "console"
+    sub = root / "private" / "sm"
+    sub.mkdir(parents=True)
+    for repo in (root, sub):
+        _group_git(repo, "init", "-q", "-b", "work")
+        _group_git(repo, "config", "user.email", "t@example.invalid")
+        _group_git(repo, "config", "user.name", "t")
+        _group_git(repo, "config", "commit.gpgsign", "false")
+    a = _group_commit(sub, {"a.go": "package a\n"})
+    b = _group_commit(sub, {"b.go": "package b\n"})
+    tree = _group_git(sub, "rev-parse", "%s^{tree}" % b)
+    (sub / ".git" / "objects" / tree[:2] / tree[2:]).unlink()
+    shas = []
+    for link in (a, b):
+        _group_git(root, "update-index", "--add", "--cacheinfo", "160000,%s,private/sm" % link)
+        _group_git(root, "commit", "-q", "-m", "gitlink")
+        shas.append(_group_git(root, "rev-parse", "HEAD"))
+    return root, shas[0], shas[1]
+
+
+def test_a_submodule_whose_tree_cannot_be_listed_is_unknown_not_empty(tmp_path):
+    groups = _groups_module()
+    root, base, head = _treeless_submodule_world(tmp_path)
+    changed, unknown = groups.changed_paths(groups.Tree(root, base), groups.Tree(root, head))
+    assert unknown == ["private/sm"], (changed, unknown)
+    assert "private/sm" in changed
+
+
+def test_a_tree_that_cannot_be_listed_raises_rather_than_reading_empty(tmp_path):
+    groups = _groups_module()
+    root, _base, _head = _treeless_submodule_world(tmp_path)
+    sub = root / "private" / "sm"
+    t = groups.Tree(sub, _group_git(sub, "rev-parse", "HEAD"))
+    with pytest.raises(groups.UnknownReadError):
+        assert t.entries is None
+    with pytest.raises(groups.UnknownReadError):
+        t.blob_ids("")
+
+
+def test_an_unexpected_verdict_error_refuses_in_block_mode_and_only_prints_in_advisory(
+    tmp_path, monkeypatch, capsys
+):
+    groups = _groups_module()
+
+    def broken(*_a, **_k):
+        raise RuntimeError("planted verdict crash")
+
+    for mode in ("block", "advisory"):
+        root, head = _lighting(tmp_path / mode, mode)
+        monkeypatch.setattr(groups, "verdict", broken)
+        got = plan_gate.plan_merge_refusal(root, None, rev=head)
+        monkeypatch.undo()
+        if mode == "block":
+            assert "planted verdict crash" in got, got
+            assert "RuntimeError" in got, got
+        else:
+            assert got == "", got
+            assert "planted verdict crash" in capsys.readouterr().err

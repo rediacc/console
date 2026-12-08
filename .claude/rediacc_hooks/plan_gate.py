@@ -396,7 +396,7 @@ def plan_merge_refusal(root: str, pr_body: str | None = None, rev: str = "") -> 
 
     THE RULE IS THE PLAN GROUP (merge groups R2, R6; operator rulings 2026-12-05 #9ad8fc32). `rediacc_ci.quality.plan_groups.verdict` judges every live plan's groups between the merge base of MERGE_BASE_REF and `rev` ("" reads HEAD) under `root`. A group lit at `rev` with an open box that the PR touches is `refused`, a group that shipped lit and complete and that the PR reopens is `shipped-reopened`, and a dark group merges freely, so a half-built feature rides a PR as long as nothing switches it on. `pr_body` is not read: no body line admits a merge (R7), and the parameter stays for the two callers' signature.
 
-    THE MODE DECIDES (operator decision 2026-12-05). In `block` mode the refused and shipped-reopened rows refuse, and a gate module that does not import, a revision that does not resolve, a tree with no live plan or an unreadable wiring file is a refusal with its reason (fail closed). In `advisory` mode those rows and errors print to stderr and nothing is refused. A `shape` row refuses in both modes. The mode and the wiring are read at MERGE_BASE_REF and `rev`, never the working tree: `block` at either wins and the wiring is their union (`groups_config`). A mode that cannot be read at either refuses: without it the gate cannot tell which reading applies.
+    THE MODE DECIDES (operator decision 2026-12-05). In `block` mode the refused and shipped-reopened rows refuse, and a gate module that does not import, a revision that does not resolve, a tree with no live plan, an unreadable wiring file or any other exception the verdict raises is a refusal with its reason (fail closed). In `advisory` mode those rows and errors print to stderr and nothing is refused. A `shape` row refuses in both modes. The mode and the wiring are read at MERGE_BASE_REF and `rev`, never the working tree: `block` at either wins and the wiring is their union (`groups_config`). A mode that cannot be read at either refuses: without it the gate cannot tell which reading applies.
     """
     del pr_body
     config, why = groups_config(root, rev)
@@ -418,7 +418,8 @@ def plan_merge_refusal(root: str, pr_body: str | None = None, rev: str = "") -> 
         verdict = groups.verdict(MERGE_BASE_REF, rev or "HEAD", root, config=config)
     except groups.CannotRunError as exc:
         text = "the plan groups cannot be judged: %s" % exc
-    except (groups.UnknownReadError, OSError, ValueError, KeyError) as exc:
+    except Exception as exc:
+        # Any failure of the verdict, not only the read errors it names, is a refusal in block mode and a notice in advisory mode; nothing escapes the merge guard as an exception.
         text = "the plan groups could not be read (%s: %s), so the merge cannot be judged" % (
             type(exc).__name__,
             str(exc)[:200],
