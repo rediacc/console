@@ -75,10 +75,11 @@ A box that fixes a finding with a private-record id lands its failing test and i
 - [ ] SC6 [writer] MCP output (M7, Design 6): the local MCP executor.ts and the hosted mcp-call-route.ts pass `data` through the redactor and the fence in the executor leg; after the box, `grep -rn "redact" workers/mcp` confirms the hosted Worker needs no copy of its own.
   Depends on: PLAN-sma-security-first.md#6ec6e310, PLAN-sma-guardrails.md#00bd8807. They are SC2 and GR2b, which edits mcp-call-route.ts first.
   Tests first: a tool call printing a canary value returns a placeholder to the MCP client on both routes, and a command with no secret returns its data unchanged inside the fence. Accept: `cd packages/cli && npx vitest run src/commands/mcp/__tests__/secret-mcp.test.ts src/services/serve/__tests__/secret-mcp-route.test.ts` rc 0
-- [ ] SC8 [writer] The "hidden from AI" chip (Design 5): runtime.ts carries the `redactions` spans into `resultDisplay`; new timeline/SecretChip.tsx renders each span as a chip with click-to-reveal inside the run card's Output tab; English keys in a new aiSecrets namespace registered in i18n/config.ts.
+- [x] SC8 [writer] The "hidden from AI" chip (Design 5): runtime.ts carries the `redactions` spans into `resultDisplay`; new timeline/SecretChip.tsx renders each span as a chip with click-to-reveal inside the run card's Output tab; English keys in a new aiSecrets namespace registered in i18n/config.ts.
   Depends on: PLAN-sma-security-first.md#6ec6e310, PLAN-chat-surface.md#70160ee2. They are SC2, which emits the spans, and CS2, the Output tab.
   Reveal reads the page's own sealed copy of the output; no route returns a redacted value on request. Tests first: a result with two spans renders two chips and reveals the value on click; a result with none renders as today. Control: the web test asserts no network call on reveal.
   Accept: `cd private/account/web && npx vitest run src/lib/ai/__tests__/redactions.test.ts src/components/ai/timeline/__tests__/secret-chip.test.tsx` rc 0
+    (ticked) 2026-12-08T23:49:00Z by d778be9d: landed via 3c9c8b0923 (account) in batch 1badff2b47; accept vitest redactions.test.ts secret-chip.test.tsx rc 0 on 2026-12-08; reveal reads the sealed copy, no network call
 
 ### Wave 2: canaries, translations, stored logs, live
 

@@ -493,7 +493,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-bump-k3s-upstream-1-36-4.md` | compacted | 35 | 0 | 0 | 2420 |
 | `agent/plans/PLAN-canary-on-clusters.md` | proposed | 73 | 4 | 6 | 16985 |
 | `agent/plans/PLAN-cf-token-hardening.md` | draft | 62 | 5 | 3 | 10186 |
-| `agent/plans/PLAN-chat-surface.md` | approved | 117 | 13 | 1 | 31819 |
+| `agent/plans/PLAN-chat-surface.md` | approved | 119 | 11 | 3 | 32250 |
 | `agent/plans/PLAN-chat-sync-share.md` | approved | 58 | 1 | 6 | 17694 |
 | `agent/plans/PLAN-chunk-store-browse-DECISION.md` | compacted | 37 | 0 | 0 | 2572 |
 | `agent/plans/PLAN-chunk-store-browse-engine.md` | compacted | 56 | 0 | 0 | 5233 |
@@ -701,7 +701,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-sma-gpu-check.md` | approved | 112 | 13 | 0 | 25738 |
 | `agent/plans/PLAN-sma-guardrails.md` | approved | 194 | 19 | 7 | 42140 |
 | `agent/plans/PLAN-sma-onprem-ai.md` | approved | 182 | 16 | 3 | 32205 |
-| `agent/plans/PLAN-sma-secrets.md` | approved | 110 | 8 | 3 | 20663 |
+| `agent/plans/PLAN-sma-secrets.md` | approved | 111 | 7 | 4 | 20883 |
 | `agent/plans/PLAN-sma-security-first.md` | approved | 86 | 2 | 8 | 16163 |
 | `agent/plans/PLAN-ssr-nav-locale.md` | compacted | 36 | 0 | 0 | 1976 |
 | `agent/plans/PLAN-staged-duplication-probe.md` | compacted | 52 | 0 | 8 | 3329 |
