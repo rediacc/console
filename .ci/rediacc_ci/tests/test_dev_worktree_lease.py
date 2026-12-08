@@ -2367,8 +2367,8 @@ def test_gc_commit_only_the_reflog_holds_keeps_the_tree(gc_repo):
 
 
 def amended(tree, name, extra=None):
-    """Rewrite the HEAD commit of `tree` in place: same author, author date and subject, a different patch (and `extra` as one more touched file)."""
-    spike.write(tree / name, "%s, rewritten\n" % name)
+    """Rewrite the HEAD commit of `tree` in place: same author, author date and subject, a different patch that keeps every line the older commit added and adds one more (a rewrite that changed a line reads as unlanded, b354045b46), and `extra` as one more touched file."""
+    spike.write(tree / name, "%s\n%s, rewritten\n" % (name, name))
     spike.must(tree, "add", "--", name)
     if extra:
         spike.write(tree / extra, "%s\n" % extra)
@@ -5079,3 +5079,18 @@ def test_answer_refuses_a_session_that_does_not_own_the_lease(unlanded_tree):
     own = hold_until(repo, "--answer", "ASKED:2026-12-04T18:10Z")
     assert own.returncode == 0, own.stderr
     assert hold_record(repo)["answer"] == "ASKED:2026-12-04T18:10Z"
+
+
+def test_gc_reflog_head_whose_rewrite_changed_a_line_stays_unlanded(gc_repo):
+    """Control for b354045b46: a rewrite that changed a line instead of keeping it is no twin, so gc keeps the older head."""
+    repo = gc_repo
+    tree = make_tree(repo, "tc")
+    first = committed(tree, "chg.txt")
+    spike.write(tree / "chg.txt", "chg.txt, changed\n")
+    spike.must(tree, "add", "--", "chg.txt")
+    spike.must(tree, "commit", "--no-gpg-sign", "--amend", "--no-edit")
+    second = spike.must(tree, "rev-parse", "HEAD")
+    assert first != second
+    land(repo, second)
+    row = row_of(run_gc(repo.root).stdout, "tc")
+    assert row.split()[0] == "KEEP", row
