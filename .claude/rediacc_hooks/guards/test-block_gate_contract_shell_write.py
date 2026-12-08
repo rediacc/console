@@ -305,6 +305,22 @@ ARGUMENTS = [
         here('a() { echo x > "$1"; }; b() { a "$1"; }; b ' + LOCK),
         True,
     ),
+    # Review 7f28c55c.1: each nested call is judged with its own arguments, not the outer call's.
+    (
+        "a function handing its second argument to one writing its first",
+        here('a() { echo x > "$1"; }; b() { a "$2"; }; b /tmp/x ' + LOCK),
+        True,
+    ),
+    (
+        "a nested call whose argument the binding cannot model",
+        here('a() { echo x > "$1"; }; b() { a "$q"; }; b /tmp/x ' + LOCK),
+        True,
+    ),
+    (
+        "a function handing its second argument to one writing a scratch path",
+        here('a() { echo x > "$1"; }; b() { a "$2"; }; b /tmp/x /tmp/y'),
+        False,
+    ),
     (
         "a function shifting before it writes",
         here('w() { shift; echo > "$1"; }; w a ' + LOCK),

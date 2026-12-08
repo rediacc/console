@@ -10,7 +10,7 @@ A LOADED SCRIPT IS A RUN. A Python program that loads a script by a literal path
 
 A TARGET BEHIND A VARIABLE MAY LAND (operator ruling 2026-12-07). `for f in manifest.ts gates.lock.json; do git show :scripts/ci-runner/$f > scripts/ci-runner/$f; done` was allowed, because the walk hands the redirect target as typed and `scripts/ci-runner/$f` is neither file; it overwrote the manifest and corrupted the lock. A target holding an expansion is read by `_write_rules.may_land`: a `for` variable is each word of its list, an assigned one its value, and an unknown one any text, which may name either file when `scripts/` is spelled at a component boundary of the target. `echo > /tmp/$f` passes.
 
-A PATH HANDED TO A FUNCTION OR A SCRIPT IS AN ARGUMENT (#2909ba0e). A command the tables do not list reads as "unread", every word of it a possible landing. A function the same command defines is judged by its body with the call's arguments bound in place of `$1`..`$9`, `$@` and `$*`, a call whose binding this cannot model (`shift`, `${1:-x}`, an argument holding an expansion) refusing on any body write to a positional parameter (review 9776d867.1: `w() { echo x > "$1"; }; w <lock>` was admitted), and a shell script whose text is readable is judged by what that text writes (a landing on either file, a write to a word holding an expansion, a program the walk cannot read); `measure scripts/ci-runner/gates.lock.json` and `bash m.sh <lock>` over a reader pass. An unreadable script, and any other unlisted command, still refuse.
+A PATH HANDED TO A FUNCTION OR A SCRIPT IS AN ARGUMENT (#2909ba0e). A command the tables do not list reads as "unread", every word of it a possible landing. A function the same command defines is judged by its body with the call's arguments bound in place of `$1`..`$9`, `$@` and `$*`, a call whose binding this cannot model (`shift`, `${1:-x}`, an argument holding an expansion) refusing on any body write to a positional parameter (review 9776d867.1: `w() { echo x > "$1"; }; w <lock>` was admitted) and a call one such function makes of another judged with its own arguments (review 7f28c55c.1), and a shell script whose text is readable is judged by what that text writes (a landing on either file, a write to a word holding an expansion, a program the walk cannot read); `measure scripts/ci-runner/gates.lock.json` and `bash m.sh <lock>` over a reader pass. An unreadable script, and any other unlisted command, still refuse.
 
 RESIDUE: a path assembled from parts in non-Python code, and a loader handed a computed path, are not read. check:ci-gate-contract and check:ci-gates-lock still judge the result.
 
@@ -436,23 +436,23 @@ def _unbound_write(records):
     )
 
 
-def _function_call_writes(run, cwd, cmd, depth):
-    """Does a call `run` of a function `cmd` defines write either file through its arguments? The body is judged with the call's arguments bound (`_bound_body`): any write that lands, a program the walk cannot read, or a write to a word still holding a positional parameter is a write. Calls of the functions `cmd` defines are judged by that binding, not again as unread commands (review 9776d867.1: `w() { echo x > "$1"; }; w <lock>` was admitted unread)."""
+def _function_call_writes(run, cwd, cmd, depth, judging=frozenset()):
+    """Does a call `run` of a function `cmd` defines write either file through its arguments? The body is judged with the call's arguments bound (`_bound_body`): any write that lands, a program the walk cannot read, or a write to a word still holding a positional parameter is a write. A call of a function `cmd` defines that the bound text holds is judged again here with its own arguments against the unbound `cmd`, never the outer call's binding, and is skipped only when it repeats a call already being judged (review 7f28c55c.1: `a() { echo x > "$1"; }; b() { a "$2"; }; b /tmp/x <lock>` bound a's `$1` to /tmp/x and dropped `a "<lock>"` unjudged)."""
     if depth >= _LOAD_DEPTH:
         return True
     bound = _bound_body(cmd, list(run.argv))
     if bound is None:
         return _unbound_write(shellscan.write_records(cmd, cwd))
-    records = [
-        r
-        for r in shellscan.write_records(bound, cwd)
-        if not (
-            r.how == "unread"
-            and r.run is not None
-            and "/" not in r.run.name
-            and _defines_function(r.run.name, bound)
-        )
-    ]
+    judging = judging | {(run.name, tuple(run.argv))}
+    records = []
+    for r in shellscan.write_records(bound, cwd):
+        call = r.how == "unread" and r.run is not None and "/" not in r.run.name
+        if not (call and _defines_function(r.run.name, cmd)):
+            records.append(r)
+        elif (r.run.name, tuple(r.run.argv)) not in judging and _function_call_writes(
+            r.run, cwd, cmd, depth + 1, judging
+        ):
+            return True
     if _unbound_write(records):
         return True
     return any(True for _ in _findings(bound, cwd, records, depth + 1, False, False))
