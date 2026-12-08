@@ -48,6 +48,34 @@ def stub_gh(directory, body: str, code: int) -> pathlib.Path:
     return directory
 
 
+def ready_repo(directory) -> tuple[pathlib.Path, str]:
+    """A one-commit checkout whose `origin/main` is its own HEAD, so the ready flip's VM receipt read finds nothing touched; returns (path, head sha)."""
+    directory.mkdir(parents=True, exist_ok=True)
+    git = ["git", "-C", str(directory), "-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+    for args in (["init", "-q"], ["commit", "-q", "--allow-empty", "-m", "base"]):
+        subprocess.run([*git, *args], check=True, capture_output=True)
+    head = subprocess.run(
+        [*git, "rev-parse", "HEAD"], check=True, capture_output=True, text=True
+    ).stdout.strip()
+    subprocess.run([*git, "update-ref", "refs/remotes/origin/main", head], check=True)
+    return directory, head
+
+
+def stub_gh_ready(directory, conclusion: str, sha: str) -> pathlib.Path:
+    """A fake `gh` answering `gh pr ready`'s two reads the way the guard reads them: the `--jq` call prints `<conclusion> <head sha>` in one line, the plain `pr view` prints the PR as JSON carrying that same head (`sha`, a head the receipt read finds in its tree)."""
+    directory.mkdir(parents=True, exist_ok=True)
+    fake = directory / "gh"
+    fake.write_text(
+        "#!/bin/sh\n"
+        'case " $* " in *" --jq "*) echo "%s %s"; exit 0 ;; esac\n'
+        'echo \'{"number": 42, "headRefName": "main", "headRefOid": "%s"}\'\n'
+        % (conclusion, sha, sha),
+        encoding="utf-8",
+    )
+    fake.chmod(0o755)
+    return directory
+
+
 def path_env(*prefixes) -> dict:
     return env_with(PATH=os.pathsep.join([str(p) for p in prefixes] + [os.environ["PATH"]]))
 
@@ -782,13 +810,16 @@ def test_block_premature_ready(tmp_path):
     block = hookblocks.Block("premature-ready")
 
     def ready_case(expected: int, conclusion: str, command: str, label: str) -> None:
-        shim = stub_gh(tmp_path / ("gh-" + conclusion), conclusion, 0)
+        repo, sha = ready_repo(tmp_path / ("repo-" + conclusion))
+        shim = stub_gh_ready(tmp_path / ("gh-" + conclusion), conclusion, sha)
         payload = '{"tool_input":{"command":%s},"cwd":%s}' % (
             json.dumps(command),
-            json.dumps(os.getcwd()),
+            json.dumps(str(repo)),
         )
+        env = path_env(shim)
+        env["CLAUDE_PROJECT_DIR"] = str(repo)
         code, _ = hookcases.run_guard(
-            "guards/block_premature_ready.py", payload, want_stderr=False, env=path_env(shim)
+            "guards/block_premature_ready.py", payload, want_stderr=False, env=env
         )
         block.note(expected, label, ok=code == expected, detail="got %d" % code)
 

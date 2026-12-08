@@ -1249,22 +1249,26 @@ def parse_plan_box_lines(out: str) -> dict[str, str]:
 
 
 def staff_rows(text: str, printed_for=None) -> list[dict]:
-    """One row per held cluster of the survey: {cluster, lines [Plan-Box line per box]}. `printed_for(plan)` returns that plan's `parse_plan_box_lines` map (None reads the verb)."""
+    """One row per held cluster of the survey: {cluster, lines [Plan-Box line per box], unverified [plan files whose verb did not answer]}. `printed_for(plan)` returns that plan's `parse_plan_box_lines` map, or None when the verb failed (None for `printed_for` reads the verb); a line of an unverified plan is built here and may be refused by the spawn guard."""
     reader = printed_for or plan_box_printed
-    return [
-        {
-            "cluster": c["id"],
-            "lines": [plan_box_line(p, sig, reader(p)) for p, sig, _lab in c["boxes"]],
-        }
-        for c in parse_held_clusters(text)
-    ]
+    rows = []
+    for c in parse_held_clusters(text):
+        maps = {p: reader(p) for p in dict.fromkeys(p for p, _s, _l in c["boxes"])}
+        rows.append(
+            {
+                "cluster": c["id"],
+                "lines": [plan_box_line(p, sig, maps[p]) for p, sig, _lab in c["boxes"]],
+                "unverified": [pathlib.PurePosixPath(p).name for p, m in maps.items() if m is None],
+            }
+        )
+    return rows
 
 
-def plan_box_printed(plan: str) -> dict[str, str]:
-    """What `python3 .claude/hooks/stop/worklist.py --plan-boxes <plan>` prints for one plan; {} when it does not answer."""
+def plan_box_printed(plan: str) -> dict[str, str] | None:
+    """What `python3 .claude/hooks/stop/worklist.py --plan-boxes <plan>` prints for one plan; None when the verb exits non-zero."""
     name = pathlib.PurePosixPath(plan).name
     rc, out = run([sys.executable, str(HOOKS / "worklist.py"), "--plan-boxes", name])
-    return parse_plan_box_lines(out) if rc == 0 else {}
+    return parse_plan_box_lines(out) if rc == 0 else None
 
 
 def print_staff_rows(text: str) -> None:
@@ -1276,6 +1280,11 @@ def print_staff_rows(text: str) -> None:
         return
     for r in rows:
         print("- %s" % r["cluster"])
+        for plan in r["unverified"]:
+            print(
+                "  WARNING: worklist.py --plan-boxes %s did not answer; its lines below are built here, not printed by the verb, and the spawn guard may refuse them"
+                % plan
+            )
         for line in r["lines"]:
             print("  %s" % line)
     print()

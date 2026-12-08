@@ -538,3 +538,73 @@ def test_staff_rows_quote_the_bare_plan_box_line_the_verb_prints() -> None:
     assert BT.parse_plan_box_lines(
         "466bfbde  all  H0 [lead] x\nPlan-Box: PLAN-q.md#466bfbde clauses=all\n"
     ) == {"466bfbde": "Plan-Box: PLAN-q.md#466bfbde clauses=all"}
+
+
+def test_plan_box_printed_reads_the_verb_and_answers_none_when_it_fails(monkeypatch) -> None:
+    """Review 951eba6a.2: the default path calls `worklist.py --plan-boxes <file name>`; a non-zero rc is None, never an empty map."""
+    seen: list[list[str]] = []
+
+    def ok(cmd: list[str]) -> tuple[int, str]:
+        seen.append(cmd)
+        return 0, "Plan-Box: PLAN-a.md#bbbbbbb1 clauses=all\n"
+
+    monkeypatch.setattr(BT, "run", ok)
+    assert BT.plan_box_printed("agent/plans/PLAN-a.md") == {
+        "bbbbbbb1": "Plan-Box: PLAN-a.md#bbbbbbb1 clauses=all"
+    }
+    assert seen[0][-2:] == ["--plan-boxes", "PLAN-a.md"]
+    # control: a verb that answers with no box lines is an empty map, not a failure.
+    monkeypatch.setattr(BT, "run", lambda *_c: (0, "nothing open\n"))
+    assert BT.plan_box_printed("PLAN-a.md") == {}
+    monkeypatch.setattr(BT, "run", lambda *_c: (3, "boom"))
+    assert BT.plan_box_printed("PLAN-a.md") is None
+
+
+def test_staff_rows_warn_when_the_verb_failed(monkeypatch, capsys) -> None:
+    """Review 951eba6a.1: a plan whose verb failed is named in the row and printed as a warning; an answering verb prints none."""
+    monkeypatch.setattr(BT, "run", lambda *_c: (3, "boom"))
+    rows = BT.staff_rows(SURVEY)
+    assert all(r["unverified"] == ["PLAN-a.md"] for r in rows if r["lines"])
+    BT.print_staff_rows(SURVEY)
+    assert "WARNING: worklist.py --plan-boxes PLAN-a.md did not answer" in capsys.readouterr().out
+    monkeypatch.setattr(BT, "run", lambda *_c: (0, ""))
+    assert all(r["unverified"] == [] for r in BT.staff_rows(SURVEY))
+    BT.print_staff_rows(SURVEY)
+    assert "WARNING" not in capsys.readouterr().out
+
+
+def test_proof_timings_stat_failure_prints_no_stale_notice(monkeypatch, tmp_path, capsys) -> None:
+    """Review 951eba6a.3: a step log whose stat() fails prints no stale notice; control: a readable one prints it."""
+    monkeypatch.setattr(BT, "main_checkout", lambda: tmp_path)
+    monkeypatch.setattr(BT, "proof_log_dirs", lambda _m: (tmp_path, tmp_path))
+    monkeypatch.setattr(BT, "proof_cycles", lambda _d: [])
+    monkeypatch.setattr(BT, "stale_step_notice", lambda *_a: "STALE-NOTICE")
+    monkeypatch.setattr(BT, "newest_step_log", lambda _m=None: (str(tmp_path / "gone.log"), ""))
+    BT.print_proof_timings()
+    assert "STALE-NOTICE" not in capsys.readouterr().out
+    log = tmp_path / "there.log"
+    log.write_text("", encoding="utf-8")
+    monkeypatch.setattr(BT, "newest_step_log", lambda _m=None: (str(log), ""))
+    BT.print_proof_timings()
+    assert "STALE-NOTICE" in capsys.readouterr().out
+
+
+def test_main_prints_staff_rows_only_with_a_survey(monkeypatch, capsys) -> None:
+    """Review 951eba6a.3: `main` wires print_staff_rows under `if survey_path:`."""
+    calls: list[str] = []
+    monkeypatch.setattr(BT, "print_blindspots", lambda: None)
+    monkeypatch.setattr(BT, "print_away", lambda: None)
+    monkeypatch.setattr(BT, "leases", lambda: ([], ""))
+    monkeypatch.setattr(BT, "queue", lambda: ({}, ""))
+    monkeypatch.setattr(BT, "load_items", lambda: ([], ""))
+    monkeypatch.setattr(BT, "print_roots", lambda *_a: None)
+    monkeypatch.setattr(BT, "print_proof_timings", lambda: None)
+    monkeypatch.setattr(BT, "print_worktree_tables", lambda *_a: None)
+    monkeypatch.setattr(BT, "print_staff_rows", calls.append)
+    monkeypatch.setattr(BT, "latest_survey", lambda: ("survey.md", "S"))
+    assert BT.main([]) == 0
+    assert calls == ["S"]
+    monkeypatch.setattr(BT, "latest_survey", lambda: ("", "none"))
+    assert BT.main([]) == 0
+    assert calls == ["S"]
+    capsys.readouterr()
