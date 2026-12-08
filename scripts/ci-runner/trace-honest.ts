@@ -406,6 +406,7 @@ function fillSparse(
   const copyReal = (rel: string): void => {
     const dst = path.join(dir, rel);
     fs.mkdirSync(path.dirname(dst), { recursive: true });
+    // tree-write: safe copies a real file into dst under `dir`, the throwaway sparse tree this function builds, never the work tree
     const r = spawnSync('cp', ['-a', '--reflink=auto', path.join(view.root, rel), dst]);
     if (r.status !== 0) throw new Error(`cp ${rel} failed: ${r.stderr}`);
   };
@@ -416,6 +417,7 @@ function fillSparse(
     const src = path.join(view.root, rel);
     // A reflink copy is its own inode: a gate rewriting a file in place cannot reach the real one. Tried first, and only where the filesystem has reflinks.
     if (reflinkWorks !== false) {
+      // tree-write: safe reflink copy into dst under `dir`, the throwaway sparse tree
       const r = spawnSync('cp', ['-a', '--reflink=always', src, dst]);
       if (r.status === 0) {
         reflinkWorks = true;
@@ -429,6 +431,7 @@ function fillSparse(
       );
     }
     // No reflinks (ext4): a hard link keeps the sparse tree fast, but shares the inode, so the run is guarded (see verifyLinked).
+    // tree-write: safe hard-link copy into dst under `dir`, the throwaway sparse tree; verifyLinked guards the shared inode
     const r = spawnSync('cp', ['-al', src, dst]);
     if (r.status !== 0) throw new Error(`cp -al ${rel} failed: ${r.stderr}`);
     hardLinked.push(rel);

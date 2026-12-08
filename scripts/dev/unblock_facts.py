@@ -1207,7 +1207,10 @@ def print_proof_timings() -> None:
         )
         print()
     if not cycles:
-        print("no box logs under %s" % ", ".join(str(d) for d in dirs))
+        print(
+            "VACUOUS: no box logs under %s, so no cycle timing was read"
+            % ", ".join(str(d) for d in dirs)
+        )
         print()
         return
     print("| Cycle start | Wall | Boxes | Per target | Slowest boxes |")

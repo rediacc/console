@@ -2690,13 +2690,16 @@ export function writeResult(
     const m = fs.readFileSync(mPath, 'utf8');
     const stripped = red ? m : manifestWithoutTracedPaths(m, r.id, opts);
     if (stripped !== m) {
+      // tree-write: safe manifest write of the --write regeneration of a traced gate; mPath is the root's scripts/ci-runner/manifest.ts, this function runs only for `path-trace --write`, the command that regenerates the committed manifest, lock and ledger
       fs.writeFileSync(mPath, stripped);
+      // tree-write: safe lock write of the same --write regeneration, under the root named by the caller
       fs.writeFileSync(lPath, lockWithoutTracedPaths(fs.readFileSync(lPath, 'utf8'), r.id, opts));
       console.error(
         `path-trace: ${r.id} is whole-tree now; its traced paths are removed. It may be generable again: run npx tsx scripts/gen/gen-manifest.ts --write`
       );
     }
   } else {
+    // tree-write: safe manifest write of the --write regeneration, under the root named by the caller
     fs.writeFileSync(
       mPath,
       manifestWithPaths(fs.readFileSync(mPath, 'utf8'), r.id, r.verdict.paths, {
@@ -2706,6 +2709,7 @@ export function writeResult(
         refs: r.verdict.refs,
       })
     );
+    // tree-write: safe lock write of the --write regeneration, under the root named by the caller
     fs.writeFileSync(
       lPath,
       lockWithPaths(fs.readFileSync(lPath, 'utf8'), r.id, r.verdict.paths, {
@@ -2716,6 +2720,7 @@ export function writeResult(
     );
   }
   rows[r.id] = row;
+  // tree-write: safe ledger write of the --write regeneration, under the root named by the caller
   fs.writeFileSync(ledgerPath, renderLedger(rows));
   return true;
 }
@@ -2955,6 +2960,7 @@ async function main(argv: string[]): Promise<number> {
     )
       refused++;
     if (args.out !== undefined)
+      // tree-write: safe appends one result row to the file named by --out, which the caller chooses and which is only written when --out is given
       fs.appendFileSync(
         args.out,
         `${JSON.stringify({ id: r.id, exit: r.exit, seconds: r.seconds, tree, verdict: r.verdict, raw: r.raw })}\n`
@@ -5344,7 +5350,9 @@ async function selftest(): Promise<number> {
       );
       // The record set is read by the same call; an empty one (left untracked) lets the view build.
       const policyFile = policyPath('record-paths.json', vac);
+      // tree-write: safe the selftest plants an empty record set under `vac`, a temp directory of this selftest, outside the work tree
       fs.mkdirSync(path.dirname(policyFile), { recursive: true });
+      // tree-write: safe same temp directory `vac` as the line above
       fs.writeFileSync(policyFile, '{"records":[]}');
       fs.writeFileSync(path.join(vac, 'f.txt'), 'x');
       spawnSync('git', ['add', 'f.txt'], { cwd: vac });
@@ -5502,6 +5510,7 @@ export async function logCapCases(check: (ok: boolean, label: string) => void): 
         `keepLogs: the logs stay on disk outside the run dir (${keptDir})`
       );
     } finally {
+      // tree-write: safe removes keptDir, the temp directory this keepLogs selftest created and just asserted lives outside the run dir
       if (keptDir !== undefined) fs.rmSync(keptDir, { recursive: true, force: true });
     }
     check(

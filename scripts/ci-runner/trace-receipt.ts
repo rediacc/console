@@ -403,6 +403,7 @@ function seed(a: Args): number {
       cpuS,
       wallS,
     };
+    // tree-write: safe appends the receipt row to the receipts file the caller named, which lives under the git common dir or a test's temp dir, not the work tree
     fs.appendFileSync(file, `${JSON.stringify(receipt)}\n`);
     console.log(`trace-receipt: WROTE ${id} (${cost}; ${after.files} closure file(s))`);
   }
