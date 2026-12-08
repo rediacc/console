@@ -5,6 +5,7 @@ A plain `git status` takes index.lock for its opportunistic index refresh, so a 
 
 from __future__ import annotations
 
+import concurrent.futures
 import pathlib
 import re
 import subprocess
@@ -24,6 +25,7 @@ from rediacc_ci.dev import (
 )
 
 FLAG = "--no-optional-locks"
+MIN_OVERLAPPING_READS = 5
 DEV = pathlib.Path(worktree.__file__).parent
 GIT_ENV = {
     "GIT_AUTHOR_NAME": "t",
@@ -51,12 +53,15 @@ def _collisions(repo, reader):
     """Run `reader()` in a thread while 100 `git add` calls run; the add failures that name index.lock."""
     stop = threading.Event()
 
+    reads = []
+
     def loop():
         while not stop.is_set():
             reader()
+            reads.append(1)
 
-    thread = threading.Thread(target=loop)
-    thread.start()
+    pool = concurrent.futures.ThreadPoolExecutor(max_workers=1)
+    looper = pool.submit(loop)
     failures = 0
     try:
         for k in range(100):
@@ -72,7 +77,9 @@ def _collisions(repo, reader):
                 failures += 1
     finally:
         stop.set()
-        thread.join()
+        looper.result()  # re-raises whatever killed the reader, so a dead reader cannot pass vacuously
+        pool.shutdown()
+    assert len(reads) >= MIN_OVERLAPPING_READS, f"only {len(reads)} reads overlapped the adds"
     return failures
 
 
