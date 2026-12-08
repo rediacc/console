@@ -605,7 +605,6 @@ export function openReportFile(file: string | undefined, warn: (text: string) =>
   const append = (row: Record<string, unknown>): void => {
     if (dead || file === undefined) return;
     try {
-      // tree-write: safe the sink is --report-file (refused unless absolute), a path the caller names for its own scratch
       fs.appendFileSync(file, `${JSON.stringify(row)}\n`);
     } catch (e) {
       dead = true;
@@ -618,9 +617,7 @@ export function openReportFile(file: string | undefined, warn: (text: string) =>
     file,
     open(planned: readonly string[], selection: string | undefined): void {
       if (file === undefined) return;
-      // tree-write: safe the sink is --report-file (refused unless absolute), a path the caller names for its own scratch
       fs.mkdirSync(path.dirname(file), { recursive: true });
-      // tree-write: safe the same report file the line above made the directory for
       fs.writeFileSync(
         file,
         `${JSON.stringify({

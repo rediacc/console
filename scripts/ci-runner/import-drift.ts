@@ -71,6 +71,11 @@ export function makeNewImports(root: string): NewImports {
     .split('\n')
     .filter((f) => /\.(m|c)?[jt]sx?$/.test(f))
     .sort(byteOrder);
+  if (tracked.length === 0) {
+    throw new Error(
+      `import-drift: VACUOUS, git ls-files under ${root} listed no TypeScript or JavaScript file, so no gained import could be seen`
+    );
+  }
   const dirtyChanged = (git(['diff', '--name-only', 'HEAD', '--']) ?? '')
     .split('\n')
     .filter(Boolean);

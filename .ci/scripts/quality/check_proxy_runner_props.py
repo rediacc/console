@@ -29,6 +29,10 @@ import pathlib
 import re
 import sys
 
+import _cipath
+import _gate_args
+
+MIN_FILES = 1
 GLOBS = ("workers/proxy/src/ai-runner*.ts", "workers/proxy/src/runner-relay*.ts")
 SOURCES = re.compile(
     r"request\.headers|req\.headers|\bheaders\.get\b|searchParams|request\.(?:json|text|formData)\(|await\s+request\.|\bbody\.",
@@ -82,9 +86,9 @@ def run(root: pathlib.Path) -> int:
         )
         return 2
     files = sorted({p for g in GLOBS for p in root.glob(g)})
-    if not files:
+    if len(files) < MIN_FILES:
         print(
-            "check:ci-proxy-runner-props: no runner egress or relay source under workers/proxy/src (no verdict)",
+            "check:ci-proxy-runner-props: no runner egress or relay source under workers/proxy/src (VACUOUS, no verdict)",
             file=sys.stderr,
         )
         return 2
@@ -126,4 +130,7 @@ def main(argv: list[str]) -> int:
 
 
 if __name__ == "__main__":
+    _gate_args.parse(
+        "check_proxy_runner_props.py", sys.argv[1:], switches=("--selftest",), valued=("--root",)
+    )
     raise SystemExit(main(sys.argv[1:]))

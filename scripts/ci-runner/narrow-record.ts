@@ -130,12 +130,16 @@ export function narrowRecordPath(commonDir: string, leaseId: string): string {
 
 /** Write atomically: a temp file beside the target, then a rename. Throws on failure. */
 export function writeNarrowRecord(file: string, record: NarrowRecord): void {
+  // tree-write: safe the record directory sits under the git common dir (narrowRecordPath), outside the work tree
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const tmp = `${file}.${process.pid}.tmp`;
   try {
+    // tree-write: safe the temp sibling of the record file, under the git common dir
     fs.writeFileSync(tmp, `${JSON.stringify(record, null, 2)}\n`);
+    // tree-write: safe renames the temp sibling onto the record file under the git common dir, outside the work tree
     fs.renameSync(tmp, file);
   } catch (err) {
+    // tree-write: safe removes the temp sibling of the record file, which lives under the git common dir
     fs.rmSync(tmp, { force: true });
     throw err;
   }
@@ -321,6 +325,10 @@ export function narrowRecordSelftest(tmpRoot: string = os.tmpdir()): {
     require_(!isGreenFor(rec, 'other'), 'CONTROL: the record is not green for another tree');
     const listing = (): string[] =>
       fs.existsSync(path.dirname(want)) ? fs.readdirSync(path.dirname(want)) : [];
+    require_(
+      listing().length > 0,
+      'VACUOUS: the record directory lists nothing, so the no-temp-file check below proves nothing'
+    );
     require_(!listing().some((f) => f.endsWith('.tmp')), 'no temp file is left behind');
 
     // A red gate writes exitCode != 0 and lists it; a blocked or missing gate is not green either.
@@ -379,7 +387,9 @@ export function narrowRecordSelftest(tmpRoot: string = os.tmpdir()): {
 
     // A failed write names the path on the warn channel and returns undefined.
     const dir = path.join(common, NARROW_RECORD_DIR);
+    // tree-write: safe the selftest temp common dir, never the checkout
     fs.rmSync(dir, { recursive: true, force: true });
+    // tree-write: safe the fixture plants a file where the record directory belongs, under the selftest temp common dir
     fs.writeFileSync(dir, 'not a directory\n');
     const failedWrite = recordLeaseNarrow({
       ...base,
