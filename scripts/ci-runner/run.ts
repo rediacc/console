@@ -116,7 +116,6 @@ import {
 } from './lanes';
 import { learnedSelftest } from './learned-selftest';
 import { grantFromEnv, leaseClientSelftest, openLease, type RunnerLease } from './lease-client';
-import { narrowRecordSelftest, recordLeaseNarrow } from './narrow-record';
 import { publicKeyLines, seedPublicKeys, seedReceipt, seedTypecheckCache } from './lease-seed';
 import {
   cappedChanged,
@@ -130,6 +129,7 @@ import {
 } from './ledger';
 import { localWarnSelftest, softenLocalWarn, warnedExitCodeFor, warnedFor } from './local-warn';
 import { GATES, type GateSpec } from './manifest';
+import { narrowRecordSelftest, recordLeaseNarrow } from './narrow-record';
 import {
   buildGraph,
   type CoreBudget,
@@ -153,8 +153,12 @@ import { ADVANCE_REFUSED_EXIT, leaseMainOf, NO_CARRY_ENV, quickCloneSelftest } f
 import {
   admitTouched,
   type DropKind,
+  LOCK_FILE,
   leafClosure,
+  lockRowsChanged,
   quickSelectSelftest,
+  RUNNER_MECHANISM_GATES,
+  RUNNER_OWN_GLOBS,
   resolvePushBase,
   type SlowCandidate,
   touchedSlow,
@@ -2968,6 +2972,54 @@ async function selftest(): Promise<number> {
     require_(
       /T {2}inputs the fix touched/.test(touchedErr) && !touchedOut.includes('ci-runner:'),
       'under --json the human lines go to stderr and stdout stays one document'
+    );
+  }
+  // THE OWN SCOPE ON THE LIVE LOCK (finding #90ddbb41): a runner file selected every scoped gate (330 of them for scripts/ci-runner/trace-ledger.ts on 2026-12-08), so a lease's narrow acceptance outran its 900 s limit. It now runs the gates that declare the file and the mechanism gates.
+  {
+    const touchedIds = async (file: string): Promise<string[] | undefined> => {
+      const realErrO = process.stderr.write.bind(process.stderr);
+      (process.stderr as { write: unknown }).write = (): boolean => true;
+      try {
+        const out = await listOutput([
+          '--narrow',
+          '--touched',
+          '--print',
+          '--json',
+          '--paths',
+          file,
+        ]);
+        return (JSON.parse(out) as { ids?: string[] }).ids;
+      } catch {
+        return undefined;
+      } finally {
+        (process.stderr as { write: unknown }).write = realErrO;
+      }
+    };
+    const scopedGates = GATES.filter((g) => g.gate && g.paths !== undefined).length;
+    const ledgerIds = (await touchedIds('scripts/ci-runner/trace-ledger.ts')) ?? [];
+    require_(
+      ledgerIds.length > 0 && ledgerIds.length * 4 < scopedGates,
+      `a runner file must select far fewer than the ${scopedGates} scoped gates under --narrow, got ${ledgerIds.length}`
+    );
+    const selectorIds = (await touchedIds('scripts/ci-runner/quick-select.ts')) ?? [];
+    require_(
+      RUNNER_MECHANISM_GATES.every((id) => ledgerIds.includes(id) && selectorIds.includes(id)),
+      `CONTROL: a runner change (trace-ledger.ts, and the selector quick-select.ts) must still select ${RUNNER_MECHANISM_GATES.join(', ')}; got ${selectorIds.join(',')}`
+    );
+    const leafIds = (await touchedIds('.ci/rediacc_ci/quality/npmrc.py')) ?? [];
+    require_(
+      leafIds.includes('check:ci-npmrc') && !leafIds.includes('check:ci-runner-selftest'),
+      `CONTROL: a gate's own script must still select that gate under --narrow, and no runner gate; got ${leafIds.join(',')}`
+    );
+    const liveLock = fs.readFileSync(path.join(REPO_ROOT, LOCK_FILE), 'utf8');
+    const rows = JSON.parse(liveLock) as { id: string; leaves?: string[] }[];
+    const moved = rows.map((r) =>
+      r.id === 'check:ci-npmrc' ? { ...r, leaves: [...(r.leaves ?? []), 'x'] } : r
+    );
+    require_(
+      lockRowsChanged(liveLock, JSON.stringify(moved))?.join() === 'check:ci-npmrc' &&
+        lockRowsChanged(liveLock, liveLock)?.length === 0,
+      "a change to one gate's row in the live lock must name exactly that gate, and an unchanged lock none"
     );
   }
   const onlyOne = await listGateLines(['--list', '--only', 'check:ci-npmrc']);
@@ -7761,6 +7813,7 @@ function narrowPlan(
   let T: string[] = [];
   const why: Record<string, string> = {};
   let changeSource = '';
+  let lockNote = '';
   // `--paths` is a change set with or without a head; the other readings diff against it.
   if (head !== '' || opts.narrowPaths !== undefined) {
     const picked = narrowChangeSet(opts, head, gitTry, leaseMain !== undefined);
@@ -7781,6 +7834,22 @@ function narrowPlan(
     } catch {
       scriptsBase = undefined;
     }
+    // THE OWN SCOPE (finding #90ddbb41): a runner file selects the gates that declare it, the mechanism gates, and, for a lock change, the gates whose rows moved against the base; it selected every scoped gate (331 for a two-file runner change) and a lease's acceptance outran its 900 s limit.
+    let lockRows: string[] | undefined;
+    if (changed.includes(LOCK_FILE)) {
+      let now: string | undefined;
+      try {
+        now = fs.readFileSync(path.join(REPO_ROOT, LOCK_FILE), 'utf8');
+      } catch {
+        now = undefined;
+      }
+      lockRows = lockRowsChanged(
+        head === '' ? undefined : gitTry(['show', `${head}:${LOCK_FILE}`]),
+        now
+      );
+      if (lockRows === undefined)
+        lockNote = `  NOTE: ${LOCK_FILE} changed and its rows could not be compared with ${head === '' ? 'a base (no receipt head)' : head.slice(0, 9)}, so every scoped gate is in T\n`;
+    }
     const touches = touchedSlow(
       // Rules 1-3 only: an absent `paths` becomes an empty one, which rule 1 never matches and rule 4 never sees.
       gates.map((s) => ({
@@ -7797,6 +7866,7 @@ function narrowPlan(
         scriptsNow: realQuickDiffDeps(opts).scriptsNow(),
         scriptsBase,
         failOpen: NARROW_FAIL_OPEN,
+        ownGlobal: { globs: RUNNER_OWN_GLOBS, mechanism: RUNNER_MECHANISM_GATES, lockRows },
       }
     );
     T = touches.map((t) => t.id);
@@ -7820,6 +7890,7 @@ function narrowPlan(
       ? `  T  UNKNOWN: git could not list what changed since the receipt's head '${head === '' ? '(none)' : head}', so no touched gate is in the set\n`
       : `  T  inputs the fix touched (quick-select rules 1-3, ${changed.length} changed file(s): ${changeSource}) ${list(T)}\n`,
     `  A  associated with the changed classes ${list(A)}${modelNote}\n`,
+    ...(lockNote === '' ? [] : [lockNote]),
     `  narrow set: ${ids.size} gate(s)\n`,
   ];
   const command =
