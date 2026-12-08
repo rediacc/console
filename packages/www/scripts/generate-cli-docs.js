@@ -336,6 +336,11 @@ function emitCard(card, anchor, ownAnchorFor) {
   return lines;
 }
 
+/**
+ * @param {string} lang
+ * @param {any} cliJsonEn
+ * @param {{ sourceHash?: string, cards?: Record<string, any>, rendered?: Set<string> }} [options]
+ */
 export function generate(lang, cliJsonEn, { sourceHash, cards = loadGeneratedCards(), rendered } = {}) {
   const scope = 'local';
   const cardLines = (group, ...subParts) => {
