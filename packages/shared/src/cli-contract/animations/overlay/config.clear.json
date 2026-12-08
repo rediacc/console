@@ -1,7 +1,7 @@
 {
   "command": "config clear",
   "family": "destructive",
-  "status": "gap",
+  "status": "implemented",
   "preview": "destructive",
   "cancel": "none",
   "retry": "whole-command",
@@ -14,8 +14,16 @@
     }
   ],
   "data": {
-    "key": { "from": "args", "path": "key", "required": false },
-    "defaults": { "from": "config", "path": "defaults", "required": false }
+    "key": {
+      "from": "args",
+      "path": "key",
+      "required": false
+    },
+    "defaults": {
+      "from": "config",
+      "path": "defaults",
+      "required": false
+    }
   },
   "endStates": {
     "succeeded": {

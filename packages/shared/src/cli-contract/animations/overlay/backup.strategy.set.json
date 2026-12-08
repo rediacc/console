@@ -1,7 +1,7 @@
 {
   "command": "backup strategy set",
   "family": "backup-vault",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -33,12 +33,31 @@
     }
   ],
   "data": {
-    "strategy": { "from": "args", "path": "strategy", "required": true },
-    "destination": { "from": "args", "path": "--destination" },
-    "cron": { "from": "args", "path": "--cron" },
-    "retention": { "from": "args", "path": "--retention" },
-    "dryRun": { "from": "args", "path": "--dry-run" },
-    "strategyConfig": { "from": "config", "path": "backupStrategies" }
+    "strategy": {
+      "from": "args",
+      "path": "strategy",
+      "required": true
+    },
+    "destination": {
+      "from": "args",
+      "path": "--destination"
+    },
+    "cron": {
+      "from": "args",
+      "path": "--cron"
+    },
+    "retention": {
+      "from": "args",
+      "path": "--retention"
+    },
+    "dryRun": {
+      "from": "args",
+      "path": "--dry-run"
+    },
+    "strategyConfig": {
+      "from": "config",
+      "path": "backupStrategies"
+    }
   },
   "endStates": {
     "succeeded": {

@@ -1,7 +1,7 @@
 {
   "command": "config field unset",
   "family": "destructive",
-  "status": "gap",
+  "status": "implemented",
   "preview": "destructive",
   "cancel": "none",
   "retry": "whole-command",
@@ -20,8 +20,16 @@
     }
   ],
   "data": {
-    "pointer": { "from": "args", "path": "pointer", "required": true },
-    "configVersion": { "from": "config", "path": "version", "required": false }
+    "pointer": {
+      "from": "args",
+      "path": "pointer",
+      "required": true
+    },
+    "configVersion": {
+      "from": "config",
+      "path": "version",
+      "required": false
+    }
   },
   "endStates": {
     "succeeded": {

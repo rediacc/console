@@ -1,7 +1,7 @@
 {
   "command": "cluster evict",
   "family": "destructive",
-  "status": "gap",
+  "status": "implemented",
   "preview": "destructive",
   "cancel": "backend-abort",
   "retry": "whole-command",
@@ -23,14 +23,14 @@
     {
       "id": "deregister",
       "titleKey": "console.animations.cmd.cluster-evict.steps.deregister.title",
-      "emits": ["updateMachineCluster"],
-      "internal": []
+      "emits": [],
+      "internal": ["updateMachineCluster"]
     },
     {
       "id": "record-audit",
       "titleKey": "console.animations.cmd.cluster-evict.steps.record-audit.title",
-      "emits": ["recordClusterAudit"],
-      "internal": []
+      "emits": [],
+      "internal": ["recordClusterAudit"]
     }
   ],
   "data": {

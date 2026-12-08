@@ -1,7 +1,7 @@
 {
   "command": "backup undelete",
   "family": "backup-vault",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -10,8 +10,8 @@
       "id": "reach",
       "titleKey": "console.animations.cmd.backup-undelete.step.reach.title",
       "detailKey": "console.animations.cmd.backup-undelete.step.reach.detail",
-      "emits": ["account", "routing", "executor_start", "executor_admit"],
-      "internal": []
+      "emits": [],
+      "internal": ["account", "routing", "executor_start", "executor_admit"]
     },
     {
       "id": "cancel-delete",

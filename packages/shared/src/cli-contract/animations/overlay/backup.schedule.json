@@ -1,7 +1,7 @@
 {
   "command": "backup schedule",
   "family": "backup-vault",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -10,8 +10,8 @@
       "id": "reach",
       "titleKey": "console.animations.cmd.backup-schedule.step.reach.title",
       "detailKey": "console.animations.cmd.backup-schedule.step.reach.detail",
-      "emits": ["account", "routing", "executor_start", "executor_admit"],
-      "internal": []
+      "emits": [],
+      "internal": ["account", "routing", "executor_start", "executor_admit"]
     },
     {
       "id": "plan",
@@ -31,8 +31,8 @@
       "id": "apply",
       "titleKey": "console.animations.cmd.backup-schedule.step.apply.title",
       "detailKey": "console.animations.cmd.backup-schedule.step.apply.detail",
-      "emits": ["renet_run"],
-      "internal": ["backup-schedule"]
+      "emits": [],
+      "internal": ["renet_run", "backup-schedule"]
     },
     {
       "id": "seed",

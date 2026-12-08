@@ -1,7 +1,7 @@
 {
   "command": "job cancel",
   "family": "destructive",
-  "status": "gap",
+  "status": "implemented",
   "preview": "destructive",
   "cancel": "none",
   "retry": "whole-command",

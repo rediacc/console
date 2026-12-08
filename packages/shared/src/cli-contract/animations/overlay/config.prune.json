@@ -1,7 +1,7 @@
 {
   "command": "config prune",
   "family": "destructive",
-  "status": "gap",
+  "status": "implemented",
   "preview": "destructive",
   "cancel": "none",
   "retry": "whole-command",
@@ -20,8 +20,16 @@
     }
   ],
   "data": {
-    "dryRun": { "from": "args", "path": "dry-run", "required": false },
-    "analysis": { "from": "output", "path": "analysis", "required": true }
+    "dryRun": {
+      "from": "args",
+      "path": "dry-run",
+      "required": false
+    },
+    "analysis": {
+      "from": "output",
+      "path": "analysis",
+      "required": true
+    }
   },
   "endStates": {
     "succeeded": {
