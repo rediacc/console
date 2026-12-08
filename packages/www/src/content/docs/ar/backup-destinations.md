@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 8
 language: ar
-sourceHash: "8e5213db5dac351e"
-sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
+sourceHash: "a0ab9ddb13648e4d"
+sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
 ---
 
 # وجهات النسخ الاحتياطي

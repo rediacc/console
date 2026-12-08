@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7
 language: fr
-sourceHash: "2d0a12275d12e74f"
-sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
+sourceHash: "0942a5acc509f745"
+sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
 ---
 
 # Sauvegarde et restauration

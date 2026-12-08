@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3.1
 language: ja
-sourceHash: "52f6f62f6b96fb4b"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "75374d867d8fc5a4"
+sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
 ---
 
 # データストア
