@@ -694,6 +694,20 @@ function needWidth(
 }
 
 /**
+ * THE LONG GATE'S SHARE (worklist #5e8c5e61). An elastic grant is fixed for the life of its process (CI_RUNNER_CORES cannot change under it, see CORE RELEASE), so a gate that launches on the one core free at that moment keeps one core after every other gate has ended: check:ci-test-account-web ran at perCore 1.05 for 1,775 s. The floor's wait (`needWidth`) cannot see this when the horizon is long enough that one core fits under it, since its `need` is then one; the area rule's own width was the share, and the free-core clamp in elasticGrant was all that cut it to one.
+ *
+ * So a gate whose wall at `own` runs past LONG_ELASTIC_MS is priced at its area-rule width as well: admit() holds it for that width when the wait plus the wider wall ends sooner than running narrow, and reserves its start, so short gates still backfill the free cores around it. A gate predicted to end inside LONG_ELASTIC_MS, or one whose wall model is not trusted (`scales`), takes what is free at once. Returns 0 when there is nothing to wait for.
+ */
+const LONG_ELASTIC_MS = BORROW_WALL_MS;
+
+function shareWidth(g: Candidate, c: number, otherCpuMs: number, own: number): number {
+  const el = g.elastic;
+  if (!scales(el) || elasticWall(el, g.estMs, own) <= LONG_ELASTIC_MS) return 0;
+  const widest = Math.max(el.min, Math.min(el.max, Math.floor(c + FIT_TOLERANCE)));
+  return Math.max(el.min, Math.min(widest, areaGrant(el, g.estMs, c, otherCpuMs)));
+}
+
+/**
  * Fit an admitted gate to the tokens its launch actually got (`got`, from PoolLease.reconcile less what the running gates use). A gate that got its width runs as admitted; an elastic one short of it narrows to what it got when that still meets its `min`. Otherwise it is held (undefined) -- unless admit() launched it past the lease (`pastLease`), and then it runs at max(min, got) with the excess recorded, the one way a grant exceeds the tokens held. Shared with sim.ts so the simulator launches the way the pool does.
  */
 export function fitToLease(
@@ -900,9 +914,10 @@ export function admit(
             reserve(sizedAt(g0, Math.max(el.min, Math.min(need ?? el.min, Math.floor(c)))));
           continue;
         }
-        if (need !== undefined && own < need) {
-          // THE FLOOR WAITS ONLY WHEN WAITING ENDS SOONER. Started now the gate runs at `own`; held, it starts at its reserved moment at `need`. Whichever predicted end is earlier wins, so a critical gate is never parked behind a long one-core gate to save a core.
-          const wide = sizedAt(g0, need);
+        const target = Math.max(need ?? 0, shareWidth(g0, c, other, own));
+        if (target > own) {
+          // THE FLOOR WAITS ONLY WHEN WAITING ENDS SOONER. Started now the gate runs at `own`; held, it starts at its reserved moment at `target` (the floor's `need`, or a long gate's share, shareWidth). Whichever predicted end is earlier wins, so a critical gate is never parked behind a long one-core gate to save a core.
+          const wide = sizedAt(g0, target);
           const narrow = sizedAt(g0, own);
           if (b.reserve !== false && whenFits(wide).at + wide.estMs < now + narrow.estMs) {
             held.push([g0.id, short]);

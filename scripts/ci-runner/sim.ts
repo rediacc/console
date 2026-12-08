@@ -1478,6 +1478,57 @@ export function schedulerSelftest(): { failures: string[]; assertions: number; t
     `a borrow holds no budget and its process is told its real width: ${JSON.stringify(borrowedLaunch)}`
   );
 
+  // 24. A LONG ELASTIC GATE WAITS FOR ITS SHARE RATHER THAN RUN ITS WHOLE LIFE ON THE LAST FREE CORE (worklist #5e8c5e61: check:ci-test-account-web at perCore 1.05 over 1,775 s, a one-core grant kept to its end). A vitest-shaped gate of 3,600 cpu-s becomes ready at 5 s, when 22 one-core gates of 300 s and a fixed 2-core gate of 4,000 s hold all but 1.3 cores of C 23. The 4,000 s gate makes the horizon long enough that the floor's `need` is one core, so before the fix the area rule's width was clamped to the one free core and the gate ran one wide for 3,600 s while the 22 gates ended at 300 s. A grant is fixed for the life of the process (CI_RUNNER_CORES cannot change under it, see CORE RELEASE), so the fix is at launch: held, it starts when the 22 end at the area rule's width and ends far sooner. Four short gates ready beside it must still start at once (the hold leaves them the free cores), and a short elastic gate in the same spot must not wait for width it does not need.
+  const shareMix = (longWork: number): SimGate[] => [
+    { id: 'prep', cores: 1, wallMs: 5_000 },
+    { id: 'big', cores: 2, wallMs: 4_000_000 },
+    ...Array.from({ length: 22 }, (_, i) => ({ id: `fill-${i}`, cores: 1, wallMs: 300_000 })),
+    {
+      id: 'long',
+      cores: 1,
+      wallMs: longWork,
+      elastic: { min: 1, max: 'all' },
+      needs: ['prep'],
+      mutex: ['vitest'],
+    },
+    ...Array.from({ length: 4 }, (_, i) => ({
+      id: `short-${i}`,
+      cores: 1,
+      wallMs: 10_000,
+      needs: ['prep'],
+    })),
+  ];
+  const shareRun = simulate(shareMix(3_600_000), { ...P24, sched: 'cores', capCheck: cap });
+  const longStart = shareRun.starts.get('long') ?? Number.POSITIVE_INFINITY;
+  const longGrant = shareRun.grants.get('long') ?? 0;
+  const longEnd = shareRun.ends.get('long') ?? Number.POSITIVE_INFINITY;
+  const shortLast = Math.max(
+    ...Array.from(
+      { length: 4 },
+      (_, i) => shareRun.starts.get(`short-${i}`) ?? Number.POSITIVE_INFINITY
+    )
+  );
+  table.push(
+    `long elastic on a full pool: granted ${longGrant} at ${(longStart / 1000).toFixed(0)} s, ends ${(longEnd / 1000).toFixed(0)} s; last short start ${(shortLast / 1000).toFixed(0)} s; makespan ${(shareRun.makespanMs / 1000).toFixed(0)} s`
+  );
+  check(
+    longGrant >= 3 && longEnd < 0.5 * (5_000 + 3_600_000),
+    `a long elastic gate must not run its whole life on the one core free when it became ready: granted ${longGrant} at ${longStart} ms, ends ${longEnd} ms (one wide it ends at 3,605 s)`
+  );
+  check(
+    shortLast <= 60_000,
+    `CONTROL: short gates ready beside the held long gate must still start at once, the last started at ${shortLast} ms`
+  );
+  check(
+    shareRun.makespanMs <= (shareRun.ends.get('big') ?? 0) + EPS_MS && shareRun.capViolations === 0,
+    `the wait must not make the long gate the tail or over-admit: makespan ${shareRun.makespanMs} ms against the 4,000 s gate's end ${shareRun.ends.get('big')} ms, cap violations ${shareRun.capViolations}`
+  );
+  const shortElastic = simulate(shareMix(20_000), { ...P24, sched: 'cores', capCheck: cap });
+  check(
+    (shortElastic.starts.get('long') ?? Number.POSITIVE_INFINITY) <= 10_000,
+    `CONTROL: a short elastic gate in the same spot must start at once rather than wait for width, started ${shortElastic.starts.get('long')} ms at ${shortElastic.grants.get('long')}`
+  );
+
   return { failures, assertions, table };
 }
 
