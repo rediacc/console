@@ -160,7 +160,7 @@
         "at": "2026-12-07",
         "sourceHash": "194dadd862f1941d1672170fbf142f01f0ec6008aae22b0a3f1fba7c13d501b8"
       },
-      "sourcesHash": "fb8040798298a3ed3d52332aff203d49c6b057524f590b8695d29bb5b4e12461"
+      "sourcesHash": "f232fb95ed2bdc0d5796a6998c3abfa7aa4393e4627de04e06745b67f598b11b"
     },
     "backup check": {
       "purpose": "Proves a stored snapshot opens with the passphrase by restoring a single file from it.",
@@ -256,7 +256,7 @@
         "at": "2026-12-07",
         "sourceHash": "420015a2a2e144a2028b1bdc38c55882938fe593792d54b9ba0b4ff2e8c8a3ab"
       },
-      "sourcesHash": "7888b302ac1efdcb86d9893e8fc29c6de23179d1e5cad1b366bf27b82038cafb"
+      "sourcesHash": "bf29b8d8015422e0ab24c383d876bdacf58e3eb32c643a05687618dcd43888a1"
     },
     "backup manifests": {
       "purpose": "Lists the backup snapshot manifests the server has recorded.",
@@ -384,7 +384,7 @@
         "at": "2026-12-07",
         "sourceHash": "420015a2a2e144a2028b1bdc38c55882938fe593792d54b9ba0b4ff2e8c8a3ab"
       },
-      "sourcesHash": "da73d86263621f8cc417e78e04a736740ee4ce2546e9144ebc818475736c994c"
+      "sourcesHash": "6a0c1f014e3b6758c2ee9cec770d55b8e6f92246d401e5ab5ed9888d9421d6b9"
     },
     "backup retention preview": {
       "purpose": "Shows which snapshots the next retention sweep would delete and how much space that frees.",
@@ -448,7 +448,7 @@
         "at": "2026-12-07",
         "sourceHash": "194dadd862f1941d1672170fbf142f01f0ec6008aae22b0a3f1fba7c13d501b8"
       },
-      "sourcesHash": "ea82f7ef27d19c14a544f923aa9d2862aa1a65514b17bce5409ee539211dc2ff"
+      "sourcesHash": "be90bb0d034bb4d790c42bed4b8c86897c6b9f256b3a442d6b4ffee239bafc49"
     },
     "backup schedule": {
       "purpose": "Deploys a machine's backup schedule to the machine as systemd timers.",
@@ -480,7 +480,7 @@
         "at": "2026-12-07",
         "sourceHash": "194dadd862f1941d1672170fbf142f01f0ec6008aae22b0a3f1fba7c13d501b8"
       },
-      "sourcesHash": "9e9bb365250dd19a66c79d472daa99175fd888544511cfeaae44cb5ce1949c93"
+      "sourcesHash": "90bd6e28d942d4accb320159968000e6ef59686ba26c4a6c9bedb2b9f406c5aa"
     },
     "backup snapshot": {
       "purpose": "Uploads a chunk store snapshot: a full inventory first, then only the changed cells.",
@@ -544,7 +544,7 @@
         "at": "2026-12-07",
         "sourceHash": "194dadd862f1941d1672170fbf142f01f0ec6008aae22b0a3f1fba7c13d501b8"
       },
-      "sourcesHash": "3c385f33c8488ecfec58e6eb0462dfa1a65acdf17a85e367cfbf1fef26e8dac2"
+      "sourcesHash": "58c10db5767b9f2aa1b8d3671b21e86899fe97318dc3e7196db1b5473bb13d72"
     },
     "backup strategy bind": {
       "purpose": "Binds a backup strategy to a machine so its schedule is deployed there.",

@@ -517,6 +517,7 @@ Run a backup now.
 **Options:**
 
 - `-m, --machine <name>`: Machine name
+- `--repo <name>`: Back up only this repository (name or name:tag)
 - `--debug`: Enable debug output
 
 > MCP tool

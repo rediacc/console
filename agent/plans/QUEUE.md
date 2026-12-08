@@ -49,10 +49,10 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - epic 29d3123a, plan agent/plans/PLAN-tooling-speed.md, outside the set, 1312 commit(s) on the branch, 0 open item(s): Tooling speed: Stop hook, profiler, lifecycle, watchdog, wrangler lane
   - epic dfaac428, plan agent/plans/PLAN-tooling-code-reduction.md, outside the set, 5 commit(s) on the branch, 0 open item(s): Tooling code reduction: scaffolding, gate generator, env registry, gate tables, hook tables, fire ledger
   - epic dcc5af7a, plan agent/plans/PLAN-console-contract-semantics.md, outside the set, 29 commit(s) on the branch, 0 open item(s): Console rework program: plans and decisions (agent/programs/console-rework)
-  - epic a43284ad, no plan, 789 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
+  - epic a43284ad, no plan, 812 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
   - epic 7d163780, no plan, 6 commit(s) on the branch, 0 open item(s): fork-upgrades program: plans and program folder for fork-based upgrades and fixes (detection, rehearsal, apply, approvals, secrets, security now)
-- Writers: 1 live (session d778be9d): worker:a28532278b8278eb7.
-- Leased items: 135: #0473e191 (worker:land:d778be9d-973, d778be9d), #0862b613 (worker:land:d778be9d-909, d778be9d), #0ad44fb3 (worker:land:d778be9d-761, d778be9d), #0e22a493 (worker:land:d778be9d-990, d778be9d), #10f5b691 (worker:land:d778be9d-1090, d778be9d), #11a55472 (worker:land:d778be9d-1141, d778be9d), #12a74e2b (worker:land:d778be9d-848, d778be9d), #12c0af81 (worker:land:d778be9d-1177, d778be9d), #12e39d56 (worker:land:d778be9d-1053, d778be9d), #130aa529 (worker:land:d778be9d-1078, d778be9d), #1429671d (worker:land:d778be9d-1169, d778be9d), #1680a84f (worker:land:d778be9d-1106, d778be9d), and 123 more.
+- Writers: 1 live (session d778be9d): worker:ad9b5d6be4ffd35d1.
+- Leased items: 137: #0473e191 (worker:land:d778be9d-973, d778be9d), #0862b613 (worker:land:d778be9d-909, d778be9d), #0ad44fb3 (worker:land:d778be9d-761, d778be9d), #0e22a493 (worker:land:d778be9d-990, d778be9d), #10f5b691 (worker:land:d778be9d-1090, d778be9d), #11a55472 (worker:land:d778be9d-1141, d778be9d), #12a74e2b (worker:land:d778be9d-848, d778be9d), #12c0af81 (worker:land:d778be9d-1177, d778be9d), #12e39d56 (worker:land:d778be9d-1053, d778be9d), #130aa529 (worker:land:d778be9d-1078, d778be9d), #1429671d (worker:land:d778be9d-1169, d778be9d), #1680a84f (worker:land:d778be9d-1106, d778be9d), and 125 more.
 - Next plan: agent/plans/PLAN-backup-program.md, Promoted entry 2; starts on the next branch after PR #607 merges.
 - Promoted readings (runtime, from the judgment and progress ledgers and the box ledger history):
   - Open boxes wait on: code 399, live run 427, done but not ticked 2, time 19, operator 31, GitHub 40, unsure 7.
@@ -62,9 +62,9 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - 10-day pace of the Promoted plans, to the newest tick (2026-12-08T22:44Z): 81 ticked/day, 102 added/day, net -21/day.
   - Estimated completion: no net date, the queue is growing (adding 102 boxes/day, ticking 81/day).
   - Estimated completion at the ticking pace alone: 2026-12-20 (925 open boxes at 81 ticked/day).
-  - Leases open: 108 (0 with a live writer; gc reading as of 2026-12-08T22:37Z, 9m old).
+  - Leases open: 111 (0 with a live writer, 1 made after the gc reading; gc reading as of 2026-12-08T22:52Z, 3m old).
   - Leases finished and waiting to land (not queued, deferred or held): 0.
-  - Leases in the landing queue: 21 (21 pending, 0 running).
+  - Leases in the landing queue: 23 (23 pending, 0 running).
   - Leases deferred by a landing batch: 65 (needs hand resolution 29, open area 15, waits on another lease 7, uncommitted work 6, other 6, held 2).
   - Leases held, do not land: 10.
   - Leases collectable by gc: 1.

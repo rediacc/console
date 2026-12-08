@@ -1557,6 +1557,12 @@
               "defaultValue": null
             },
             {
+              "flags": "--repo <name>",
+              "descriptionKey": "commands.backup.run.optionRepo",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
               "flags": "--debug",
               "descriptionKey": "options.debug",
               "mandatory": false,

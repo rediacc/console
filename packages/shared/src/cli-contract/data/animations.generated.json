@@ -221,7 +221,7 @@
       "destructive": false,
       "bindings": {
         "machineOption": "machine",
-        "repoOption": null,
+        "repoOption": "repo",
         "machinePositional": null,
         "repoPositional": null
       },
