@@ -526,7 +526,7 @@ GIT_SHAPES = {
             "const whole = (m: string) => m;\n"
             "const shown = 'a', CARRY_EXEMPT_REL = 'b', fx = '/tmp/fx';\n"
             "whole(`reads untracked files no manifest node builds (${shown}); no needs edge, paths or whole-tree hash covers an untracked file, so this verdict is not a fix. Local state a clean checkout never has: delete it, or re-trace in a lease (./run.sh worktree lease). Output CI has too: add the gate to ${CARRY_EXEMPT_REL} with kind cache`);\n"
-            "for (const a of [['init', '-q'], ['add', '-A']]) spawnSync('git', a);\n"
+            "for (const a of [['init', '-q'], ['add', '-A']]) spawnSync('git', a, { cwd: fx });\n"
             "traceCommand(`git init -q ${fx} && git -C ${fx} read-tree --empty && git -C ${fx} ls-files -s >/dev/null && git ls-files -z >/dev/null && cat conf/x.txt >/dev/null`);\n"
         ),
     ),
@@ -573,6 +573,35 @@ GIT_SHAPES_REFUSED = {
         'import { $ } from "bun";\nawait $`git worktree add x`;\n',
     ),
     "plain_shell.sh": ("bash", "git worktree add x\n"),
+    # Review ba252d36.1: a parenthesis inside a literal does not close the spawn call, so the command after it stays in view. The first is the review's own line; the second leaves no word between the quote and the `)`, so only the literal-aware count keeps it refused.
+    "spawn_paren_review.ts": (
+        "npx tsx",
+        'import { execSync } from "node:child_process";\nexecSync("git status ) ; git worktree add x");\n',
+    ),
+    "spawn_paren.ts": (
+        "npx tsx",
+        'import { spawnSync } from "node:child_process";\nspawnSync("sh", ["-c", ")true; git worktree add x"]);\n',
+    ),
+    # Reviews ba252d36.2 and 1e812a6a.1: a literal first argument with a bare name or a template hole after it builds the command from text the scoped reading cannot see, so the whole program stays in view.
+    "spawn_name_arg.ts": (
+        "npx tsx",
+        (
+            'import { execFileSync } from "node:child_process";\n'
+            'const a = ["worktree", "add", "/p"];\nexecFileSync("git", a);\n'
+        ),
+    ),
+    "spawn_hole_arg.ts": (
+        "npx tsx",
+        (
+            'import { execSync } from "node:child_process";\n'
+            "const w = 'worktree';\nexecSync(`git ${w} add x`);\n"
+        ),
+    ),
+    # Review 1e812a6a.3: the template-literal twin of prose_verb.ts, handed to a spawn.
+    "spawn_template_verb.ts": (
+        "npx tsx",
+        'require("child_process").execSync(`git status && echo the worktree we add here`);\n',
+    ),
     # #3e6de535 twins: a bare `worktree` word, or a run.sh `worktree` whose next word is a hole in a literal that is not prose (its parenthesis keeps it from the prose drop), still licenses the holes of the traced command to be filled with the verb.
     "bare_word_holes.ts": (
         "npx tsx",
@@ -1659,6 +1688,24 @@ for label, pair, rows in (
         ),
         # The CR row stays refused under this plant: the script is read in text mode, which turns a bare CR into LF before the scanner sees it, so only U+2028 and U+2029 depend on the terminator set.
         [TERMINATOR_ROW["ls"], TERMINATOR_ROW["ps"]],
+    ),
+    # Review ba252d36.1: a depth count blind to literals closes the call at the `)` inside the `-c` string, and the command after it leaves the scoped text.
+    (
+        "the spawn depth count reads literals as code",
+        ('            if text[end] in "\'\\"`":\n', "            if False:\n"),
+        [_row(REFUSED, "a git invocation: spawn_paren.ts")],
+    ),
+    # Reviews ba252d36.2 and 1e812a6a.1: without the bare-name and hole check, the spawn's own arguments are all the scoped reading sees.
+    (
+        "the spawn scoping keeps a built argument",
+        (
+            '        if "${" in region or re.search(r"[\\w$]", SPAWN_LITERAL.sub("", region)):\n',
+            "        if False:\n",
+        ),
+        [
+            _row(REFUSED, "a git invocation: spawn_name_arg.ts"),
+            _row(REFUSED, "a git invocation: spawn_hole_arg.ts"),
+        ],
     ),
     (
         "the quote-blind perl strip",

@@ -1741,6 +1741,13 @@ def _spawn_text(text):
             return None
         depth, end = 1, start
         while end < len(text) and depth and end - start < SPAWN_SPAN:
+            # A parenthesis inside a literal is the literal's text, not the call's close (review ba252d36.1: `spawnSync("sh", ["-c", ") ; git ..."])` kept only the text before it in view).
+            if text[end] in "'\"`":
+                lit = SPAWN_LITERAL.match(text, end)
+                if lit is None:
+                    return None
+                end = lit.end()
+                continue
             depth += {"(": 1, ")": -1}.get(text[end], 0)
             end += 1
         if depth:
