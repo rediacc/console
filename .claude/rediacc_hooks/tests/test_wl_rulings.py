@@ -201,11 +201,16 @@ def test_an_undecodable_ledger_fires_the_check_and_names_the_read_failure(wl):
     assert "verdict-suppress: UnicodeDecodeError" in queued, queued[-800:]
 
 
-def test_settled_raises_on_an_unreadable_ledger_and_answers_none_on_an_empty_one(tmp_path):
+def test_settled_raises_on_an_unreadable_ledger_and_answers_none_without_a_ledger_and_on_an_empty_file(
+    tmp_path,
+):
     ru = wlfix.import_wl("wl_ruling")
     check = min(ru.RULABLE_CHECKS)
     sig = ru.subject_sig("subject")
     assert ru.settled(tmp_path, check, sig) is None, "no ledger directory is an empty ledger"
+    ru.rulings_dir(tmp_path).mkdir(parents=True)
+    (ru.rulings_dir(tmp_path) / "empty.jsonl").write_bytes(b"")
+    assert ru.settled(tmp_path, check, sig) is None, "an empty ledger file binds nothing"
     ru.record(tmp_path, "d778be9d", ru.rule_row("d778be9d", check, "subject", "text"))
     assert ru.settled(tmp_path, check, sig)["subject"] == "subject"
     (ru.rulings_dir(tmp_path) / "bad.jsonl").write_bytes(b"\xff\xfe\n")

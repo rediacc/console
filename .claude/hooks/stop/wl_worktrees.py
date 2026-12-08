@@ -1395,17 +1395,30 @@ def _finding_paths(root, finding_ids, failures):
 
 
 def _touching(tree, shas, path):
-    """The members of `shas` (in their order) whose own change touches `path`, or None when git could not say."""
+    """The members of `shas` (in their order) whose own change touches `path`, or None when git could not say. Names are read NUL-separated (`-z`), so a non-ASCII or quoted name compares as written rather than as core.quotePath escapes it, and a merge commit is read against its first parent (`--diff-merges=first-parent`), the side a lease's own work lands on, because a plain `--name-only` lists no file for a merge."""
     if not shas:
         return []
-    text = _git(tree, "log", "--no-walk=unsorted", "--format=%x1e%H", "--name-only", *shas, "--")
+    text = _git(
+        tree,
+        "log",
+        "--no-walk=unsorted",
+        "-z",
+        "--diff-merges=first-parent",
+        "--format=%x1e%H",
+        "--name-only",
+        *shas,
+        "--",
+    )
     if text is None:
         return None
     hit = set()
     for entry in text.split("\x1e"):
-        lines = [ln.strip() for ln in entry.strip().splitlines() if ln.strip()]
-        if lines and path in lines[1:]:
-            hit.add(lines[0])
+        parts = entry.split("\0")
+        if len(parts) < 2:
+            continue
+        names = [parts[1].removeprefix("\n"), *parts[2:]]
+        if path in names:
+            hit.add(parts[0].strip())
     return [sha for sha in shas if sha in hit]
 
 

@@ -177,3 +177,60 @@ def test_control_without_items_the_finding_still_blocks(repo):
     st = _state(repo)
     block, _bad, _note = R.stop_texts(st, lease_fixes=W.review_fixes(repo, [FID]), me=ME)
     assert FID in block, block
+
+
+def test_touching_reads_a_non_ascii_and_a_quoted_name_as_written(repo):
+    # Review c26035ec.1: plain `--name-only` prints such names C-quoted, so the raw path never matched.
+    tree = _lease(repo, "w1")
+    name = 'é "x".py'
+    sha = _commit(tree, "fix(x): odd name", rel=name, text="c = 1\n")
+    assert W._touching(tree, [sha], name) == [sha]
+    assert W._touching(tree, [sha], "f.py") == [], "CONTROL: the other file is not touched"
+
+
+def test_touching_counts_a_merge_commit_by_its_first_parent_diff(repo):
+    # Review c26035ec.2: `git log --name-only` lists no file for a merge, so a merge bringing the file in never counted.
+    tree = _lease(repo, "w1")
+    base = _git(tree, "rev-parse", "HEAD")
+    side = _commit(tree, "fix(x): side", rel="g.py", text="c = 1\n")
+    _git(tree, "checkout", "-q", "--detach", base)
+    _commit(tree, "chore(x): main line", rel="h.py", text="d = 1\n")
+    _git(tree, "merge", "-q", "--no-ff", "-m", "merge side", side)
+    merge = _git(tree, "rev-parse", "HEAD")
+    assert W._touching(tree, [merge], "g.py") == [merge]
+    assert W._touching(tree, [merge], "zzz.py") == [], "CONTROL: a file the merge does not bring in"
+
+
+def test_a_commit_touching_the_file_in_another_repo_of_the_lease_does_not_clear_it(repo):
+    # Review c26035ec.3: the touching commit is in the console repo; the finding names a file of another repo.
+    tree = _lease(repo, "w1")
+    sha = _commit(tree, "fix(x): release the lock")
+    world = W.read_world(repo)
+    failures: list[str] = []
+    assert W._oldest_unlanded(world, "w1", "", failures, ("private/other", "f.py")) is None
+    assert failures == [], failures
+    assert W._oldest_unlanded(world, "w1", "", failures, (W.CONSOLE, "f.py")) == (W.CONSOLE, sha)
+
+
+def _rewrite_review_repo(root, repo_label):
+    path = base.R.review_path(root, base.BRANCH, base.SHA)
+    review, err = base.R.read_review(path)
+    assert review is not None, err
+    review.repo = repo_label
+    base.R.write_atomic(path, base.R.render(review))
+
+
+def test_finding_paths_maps_the_console_review_to_the_console_repo_key(repo):
+    assert W._finding_paths(repo, [FID], []) == {FID: (W.CONSOLE, "f.py")}
+    _rewrite_review_repo(repo, "private/other")
+    assert W._finding_paths(repo, [FID], []) == {FID: ("private/other", "f.py")}, (
+        "CONTROL: another repo keeps its name"
+    )
+
+
+def test_finding_paths_names_a_checkout_on_no_branch_and_returns_nothing(repo):
+    _git(repo, "checkout", "-q", "--detach", "HEAD")
+    failures: list[str] = []
+    assert W._finding_paths(repo, [FID], failures) == {}
+    assert len(failures) == 1, failures
+    assert "no branch" in failures[0], failures
