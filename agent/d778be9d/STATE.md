@@ -1,29 +1,29 @@
-## SESSION d778be9d 2026-12-08T16:39:12Z
+## SESSION d778be9d 2026-12-08T16:54:45Z
 
-# STATE d778be9d (2026-12-08 ~16:45Z, context epoch 51 near compaction)
+# STATE d778be9d (2026-12-08 ~16:55Z, context epoch 51 at compaction)
 
 ## Operator rulings today
-- Every live target allowed (ASKED:2026-12-08T05:52Z); production started; a bare interrupt only cancels the Stop hook.
-- Bench eu signer: protected-first, stop only with --protected-stop-asked ASKED:<minute> (ASKED:2026-12-08T13:33Z).
-- Bitwarden free tier three projects: release (was ci-shared), admin (was rotation-admin), enterprise untouched; machine accounts release (was mc-migrate) and admin; admin reads release (saved in the web vault 16:3xZ, not re-read); pr-safe points at release (ASKED:2026-12-08T15:29Z; review 9a53adee.1 waived on #b84463eb).
-- Plan Groups lane-budget carry kept until its first measured run (ASKED:2026-12-08T16:26Z).
-- External drive resync done (10 repos rc 0, 15:33Z); operator may eject.
+- Every live target allowed (ASKED:2026-12-08T05:52Z); bare interrupt only cancels the Stop hook.
+- Bench eu signer stops only with --protected-stop-asked (ASKED:2026-12-08T13:33Z).
+- Bitwarden three projects release/admin/enterprise, machine accounts release/admin, admin reads release, pr-safe -> release (ASKED:2026-12-08T15:29Z, 9a53adee.1 waived #b84463eb).
+- Plan Groups lane-budget carry kept (ASKED:2026-12-08T16:26Z).
+- GitHub environments (ASKED:2026-12-08T16:53Z, item #2f9880e2): release (main-only branch policy) for edge release jobs; release-stable (token copy, required reviewer operator, self-review allowed) for stable and enterprise release jobs; delete the 4 unused stable* trackers now, the 4 edge* after the workflow change lands; W8 workflows name release or release-stable, check:ci-bws-pr-path rule (i) accepts both. Environment release created and BWS_RELEASE_ACCESS_TOKEN pasted by the operator (16:4xZ). Never type a token: the operator pastes the release-stable copy.
+- External drive resync done; operator may eject.
 
 ## Big pieces
-- Push 1121-1 (#855d2a0c) waits on these landings, then a ci:quick rerun: map aliasing 966, CI wiring 971, source rules 972, locale strings 973, plan_groups module 974 (lease 508, two high findings with writer a513b7bd5ebee2eda). Remaining preflight reds after that: gate contract findings, agent session archival overdue, plan housekeeping (plans past 33 days), pin freshness retry.
-- Batch landing running (task b6lbgvi2u, log /tmp/wn-owed/batchall-1.log); confirm lease 805 (held do-not-land, per-command pages superseded by R60) was skipped.
+- Push 1121-1 (#855d2a0c) waits on entries 966 (map aliasing), 971 (CI wiring), 972 (source rules), 973 (locale strings), 974 (plan groups, lease 508, writer a513b7bd5ebee2eda on 3654f637.1 d154b7a7.1), then ci:quick rerun and the remaining preflight reds (gate contract, session archival, plan housekeeping, pin retry, guard size budgets block_worktree_add 2414>2112 and user_only 516>499).
+- Batch landing task b6lbgvi2u (log /tmp/wn-owed/batchall-1.log): confirm lease 805 (held do-not-land) stayed out.
 
 ## Delegated
-- ab34f6bcf8715e5b2 (lease 1143, #b3b88a0a): unreadable-source fail-closed 847ee40b.1 .2, worktree guard admits edited tests that add worktrees only in their own temp repos, plus 387b773d.1 .2, 90505920.1, ba63d1dc.1 .2.
-- a513b7bd5ebee2eda (lease 508, #fa581000): plan groups ci.yml job binding 3654f637.1, mode from the judged ref d154b7a7.1.
+- a513b7bd5ebee2eda (lease 508, #fa581000): plan groups job binding and judged-ref mode.
+- aa690c8b3c83872a7 (lease 1145, #d37556ba): review guard unreadable program 669fb046.1, worktree guard escape decode a6d0a620.1.
 
 ## Owed ticks
-- 660bf985.1 (low, my shared-generated change): add a writer-brief guard test that names the two docs beside an unfinished lease and is admitted.
-- BR7 tick after a vm:check covering 2b90403d (hold #32682e9d); RA13 after track leases (hold #eee00907); W8 after OP2 (hold #2cb6ace9); F7 after lease 1093 (entry 965); TH6 entry 969.
-- Class sweep #f6d70dd2 (one shared unreadable-program helper across about 30 guards).
+- Lease 990 (Track A): run --review-run on a3183b2fbdce80adebaa0aa9648f2ebce2d8472a, 32476c4c8568f798e632dcf0c60faf9a0355f5d9, 82e30cc91d5e4457e36d9f078835c8e36deada29, then land --queue d778be9d-990; its 21 new English keys need 12 locales (RA13 hold #eee00907).
+- 660bf985.1 low: writer-brief test naming the two shared docs. 90505920.1: mark fixed ff0ce3263e once 975 lands.
+- BR7 tick after vm:check covering 2b90403d (hold #32682e9d). W8 now unblocked by OP2 for release; release-stable env per the ruling still to create.
 
 ## Next action
-1. Read the batch landing result; verify 805 stayed out; land and tick what landed by cherry-pick records.
-2. When 966, 971-974 land: rerun npm run ci:quick in the main checkout; fix the remaining preflight reds; push 1121-1 to its draft PR.
-3. OP2: create the GitHub environment release and set BWS_RELEASE_ACCESS_TOKEN from ~/.config/rediacc/bws-release-token after asking the operator; then start W8.
-4. Next proof cycle for bench, hostinger, vm after the push.
+1. Read the batch result; land and tick by cherry-pick records; check 805 skipped.
+2. W8 writer per ruling #2f9880e2 (workflows plus gate rule); create release-stable via gh api with the reviewer and ask the operator to paste the token; lock release to main; delete the 4 stable* environments.
+3. When 966, 971-975 land: rerun ci:quick, clear preflight reds, push 1121-1 to its draft PR; then the next proof cycle (holds on lease 508).
