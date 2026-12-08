@@ -677,7 +677,11 @@ jobs:
       # The usage report under its own profile and the per-job token alone: the scope a rotated
       # CLOUDFLARE_JOB_USAGE_REPORT_TOKEN carries is judged by the report's own API calls (a missing
       # permission is a 403 and rc=2), which no static comparison of permission names can see.
+      # Push and schedule only: OBS_GRAFANA_READ_TOKEN and the per-job token are release-only in
+      # .ci/config/bws-pr-path.json (the token writes Workers Observability settings on the
+      # production account), so a pull-request run never fetches them (check:ci-bws-pr-path rule (i)).
       - name: Fetch secrets from Bitwarden (usage report profile)
+        if: github.event_name != 'pull_request'
         uses: ./.github/actions/bws-secrets
         with:
           access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
@@ -687,6 +691,7 @@ jobs:
             CLOUDFLARE_JOB_USAGE_REPORT_TOKEN > BWS_CF_JOB_TOKEN
 
       - name: "Test: usage report under the per-job token"
+        if: github.event_name != 'pull_request'
         env:
           CLOUDFLARE_API_TOKEN: ${{ env.BWS_CF_JOB_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ env.BWS_CLOUDFLARE_ACCOUNT_ID }}
