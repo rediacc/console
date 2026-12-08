@@ -5769,6 +5769,280 @@ def python_bindings(tree):
     return bound
 
 
+# A WRITE UNDER A FRESH TEMPORARY DIRECTORY LANDS ON NO FILE A GUARD PROTECTS. `with tempfile.TemporaryDirectory() as d: open(os.path.join(d, 'agent/ledgers/x.jsonl'), 'a')` writes inside a directory the program itself just created, yet the literal reading (`_program_writes`) dropped `d` and placed the literal under the cwd, so every guard reading the walk saw a repo store write. `python_temp_rooted` is the one answer to "is this target rooted there", shared with block_agent_store_shell_write's own AST reading, and it admits only what it can prove: every binding of every name it follows is read (a parameter, a loop variable over unread values, an import, an `except`/`match` capture or a `global` makes the name unproven), every later part is literal text that cannot leave the directory (no absolute part, no `..`, no attribute, subscript or call other than str/int/len), and the whole program is withdrawn when it links out of a temporary directory, rebinds `tempfile.tempdir`, writes the environment, or reaches its own namespace (exec, eval, globals). A `dir=` argument, or TMPDIR, TEMP or TMP set on the command line, roots the directory wherever it names, so neither is temp-rooted.
+_PY_TEMP_MAKERS = frozenset(("mkdtemp", "TemporaryDirectory"))
+_PY_TEMP_BUILDERS = frozenset(
+    ("Path", "PurePath", "PosixPath", "join", "joinpath", "str", "fspath", "abspath", "normpath")
+)
+_PY_TEMP_LINKS = frozenset(("symlink", "symlink_to", "hardlink_to", "link"))
+_PY_TEMP_TAINT_NAMES = frozenset(
+    ("exec", "eval", "compile", "globals", "locals", "vars", "setattr", "__import__", "putenv")
+)
+_PY_TEMP_TAINT_ATTRS = frozenset(("__dict__", "putenv", "tempdir", "setattr"))
+_PY_ENVIRON_READS = frozenset(("get", "copy", "keys", "values", "items"))
+_PY_TEMP_ENV = ("TMPDIR", "TEMP", "TMP")
+_PY_TEMP_DEPTH = 6
+_PY_TEMP_PART_CALLS = frozenset(("str", "int", "len"))
+_PY_NAMED_BINDERS = (
+    ast.FunctionDef,
+    ast.AsyncFunctionDef,
+    ast.ClassDef,
+    ast.ExceptHandler,
+    ast.MatchAs,
+    ast.MatchStar,
+)
+
+
+def _python_every_binding(tree):
+    """`{name: [value, ...]}` over every way `tree` binds a name; a value of None is a binding whose value is not read (a parameter, an import, an `except`/`match` capture, a `global`, a function or class name, a tuple target, a loop variable over anything but literal elements)."""
+    bound: dict = {}
+    handled: set = set()
+
+    def put(name_node, value):
+        handled.add(id(name_node))
+        bound.setdefault(name_node.id, []).append(value)
+
+    def unread(target):
+        for leaf in ast.walk(target):
+            if isinstance(leaf, ast.Name):
+                put(leaf, None)
+
+    def elements(expr):
+        """The literal elements `expr` iterates over (a list, tuple or set display, or a name bound once to one), else None."""
+        if isinstance(expr, ast.Name):
+            values = list(bound_once.get(expr.id, ()))
+            expr = values[0] if len(values) == 1 else None
+        if isinstance(expr, (ast.List, ast.Tuple, ast.Set)):
+            return list(expr.elts)
+        return None
+
+    bound_once: dict = {}
+    for node in ast.walk(tree):
+        if (
+            isinstance(node, ast.Assign)
+            and len(node.targets) == 1
+            and isinstance(node.targets[0], ast.Name)
+        ):
+            bound_once.setdefault(node.targets[0].id, []).append(node.value)
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Assign):
+            for target in node.targets:
+                put(target, node.value) if isinstance(target, ast.Name) else unread(target)
+        elif isinstance(node, ast.AnnAssign):
+            if node.value is not None and isinstance(node.target, ast.Name):
+                put(node.target, node.value)
+            else:
+                unread(node.target)
+        elif isinstance(node, ast.AugAssign):
+            if isinstance(node.target, ast.Name):
+                put(
+                    node.target,
+                    ast.BinOp(ast.Name(node.target.id, ast.Load()), node.op, node.value),
+                )
+            else:
+                unread(node.target)
+        elif isinstance(node, ast.NamedExpr):
+            put(node.target, node.value)
+        elif isinstance(node, (ast.For, ast.AsyncFor, ast.comprehension)):
+            target, it = node.target, node.iter
+            items = (
+                isinstance(it, ast.Call)
+                and isinstance(it.func, ast.Attribute)
+                and it.func.attr == "items"
+                and not it.args
+                and isinstance(it.func.value, ast.Name)
+            )
+            table = bound_once.get(it.func.value.id, ()) if items else ()
+            if isinstance(target, ast.Name) and elements(it) is not None:
+                for value in elements(it):
+                    put(target, value)
+            elif (
+                items
+                and len(table) == 1
+                and isinstance(table[0], ast.Dict)
+                and None not in table[0].keys
+                and isinstance(target, ast.Tuple)
+                and len(target.elts) == 2
+                and all(isinstance(e, ast.Name) for e in target.elts)
+            ):
+                for key, value in zip(table[0].keys, table[0].values, strict=True):
+                    put(target.elts[0], key)
+                    put(target.elts[1], value)
+            else:
+                unread(target)
+        elif isinstance(node, ast.withitem) and node.optional_vars is not None:
+            if isinstance(node.optional_vars, ast.Name):
+                put(node.optional_vars, node.context_expr)
+            else:
+                unread(node.optional_vars)
+        elif isinstance(node, ast.arg):
+            bound.setdefault(node.arg, []).append(None)
+        elif isinstance(node, ast.alias):
+            bound.setdefault((node.asname or node.name).split(".")[0], []).append(None)
+        elif isinstance(node, (ast.Global, ast.Nonlocal)):
+            for name in node.names:
+                bound.setdefault(name, []).append(None)
+        elif isinstance(node, _PY_NAMED_BINDERS) and getattr(node, "name", None):
+            # A function or class name, an `except ... as` capture, a `match` capture.
+            bound.setdefault(node.name, []).append(None)
+        elif isinstance(node, ast.MatchMapping) and node.rest:
+            bound.setdefault(node.rest, []).append(None)
+    # Any other store of a name (a form this reading does not list) leaves it unread.
+    for node in ast.walk(tree):
+        if (
+            isinstance(node, ast.Name)
+            and isinstance(node.ctx, ast.Store)
+            and id(node) not in handled
+        ):
+            bound.setdefault(node.id, []).append(None)
+    return bound
+
+
+def python_temp_rooted(tree, env=None):
+    """A predicate over the path expressions of the Python `tree`: is the path rooted at a directory the program creates fresh with `tempfile.mkdtemp()` or `tempfile.TemporaryDirectory()` (no `dir=`, no `/` or `..` in an affix; `.name` and `with ... as` followed), joined by `/`, `os.path.join`, `Path(...)`, `.joinpath` or `+ '/...'` to literal text that stays inside it? An absolute literal is never temp-rooted. `env` is the run's command-line environment (`_Run.env`); a TMPDIR, TEMP or TMP there, and every program-wide withdrawal named in the comment above, make it answer False for every expression."""
+    bound = _python_every_binding(tree)
+    parents = {id(child): node for node in ast.walk(tree) for child in ast.iter_child_nodes(node)}
+
+    def tame(expr, depth, seen):
+        for leaf in ast.walk(expr):
+            if isinstance(leaf, ast.Constant) and isinstance(leaf.value, str):
+                if leaf.value.startswith("/") or ".." in leaf.value or "\0" in leaf.value:
+                    return False
+            elif isinstance(leaf, ast.Name):
+                values = bound.get(leaf.id, ())
+                if leaf.id in seen or depth >= _PY_TEMP_DEPTH or not values or None in values:
+                    return False
+                if not all(tame(v, depth + 1, seen | {leaf.id}) for v in values):
+                    return False
+            elif isinstance(leaf, ast.Call):
+                if not (
+                    isinstance(leaf.func, ast.Name)
+                    and leaf.func.id in _PY_TEMP_PART_CALLS
+                    and not leaf.keywords
+                ):
+                    return False
+                if leaf.func.id == "str" and len(leaf.args) != 1:
+                    return False
+            elif isinstance(
+                leaf,
+                (
+                    ast.Attribute,
+                    ast.Subscript,
+                    ast.Starred,
+                    ast.Lambda,
+                    ast.Await,
+                    ast.Yield,
+                    ast.YieldFrom,
+                ),
+            ):
+                return False
+        return True
+
+    def rest_tame(parts, depth):
+        return all(tame(p, depth, frozenset()) for p in parts)
+
+    def rooted(expr, depth, seen):
+        if depth >= _PY_TEMP_DEPTH:
+            return False
+        if isinstance(expr, ast.Name):
+            values = bound.get(expr.id, ())
+            if expr.id in seen or not values or None in values:
+                return False
+            return all(rooted(v, depth + 1, seen | {expr.id}) for v in values)
+        if isinstance(expr, ast.BinOp) and isinstance(expr.op, ast.Div):
+            return rooted(expr.left, depth, seen) and tame(expr.right, depth, frozenset())
+        # `d + '/x'` stays inside `d`; `d + 'x'` names a sibling of it, which is not fresh.
+        if isinstance(expr, ast.BinOp) and isinstance(expr.op, ast.Add):
+            right = expr.right
+            return (
+                isinstance(right, ast.Constant)
+                and isinstance(right.value, str)
+                and right.value.startswith("/")
+                and ".." not in right.value
+                and "\0" not in right.value
+                and rooted(expr.left, depth, seen)
+            )
+        if isinstance(expr, ast.Attribute) and expr.attr == "name":
+            return rooted(expr.value, depth, seen)
+        if isinstance(expr, ast.Call):
+            func = expr.func
+            called = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", "")
+            if called in _PY_TEMP_MAKERS:
+                # mkdtemp(suffix, prefix, dir) and TemporaryDirectory(suffix, prefix, dir, ...): a third positional argument is `dir`.
+                affixes = [*expr.args, *(k.value for k in expr.keywords)]
+                return (
+                    len(expr.args) <= 2
+                    and all(
+                        k.arg in ("suffix", "prefix", "ignore_cleanup_errors", "delete")
+                        for k in expr.keywords
+                    )
+                    and all(
+                        isinstance(a, ast.Constant)
+                        and (a.value is None or isinstance(a.value, (bool, str)))
+                        and "/" not in str(a.value)
+                        and ".." not in str(a.value)
+                        for a in affixes
+                    )
+                )
+            if called == "joinpath" and isinstance(func, ast.Attribute):
+                return (
+                    not expr.keywords
+                    and rooted(func.value, depth, seen)
+                    and rest_tame(expr.args, depth)
+                )
+            if called in _PY_TEMP_BUILDERS and called != "joinpath":
+                return (
+                    bool(expr.args)
+                    and not expr.keywords
+                    and rooted(expr.args[0], depth, seen)
+                    and rest_tame(expr.args[1:], depth)
+                )
+        # An absolute literal is never temp-rooted, even under /tmp: the directory it names is not fresh (a checkout may live there), and the walk already places it where it lands.
+        return False
+
+    def withdrawn():
+        if any(name in (env or {}) for name in _PY_TEMP_ENV):
+            return True
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Name) and node.id in _PY_TEMP_TAINT_NAMES:
+                return True
+            if isinstance(node, ast.Attribute) and node.attr in _PY_TEMP_TAINT_ATTRS:
+                return True
+            # The environment moves where mkdtemp lands (`os.environ['TMPDIR'] = ...`, `environ.update(...)`, an alias written later), so `environ` is admitted only as a read in place: `environ[...]` loaded, or `environ.get`/`copy`/`keys`/`values`/`items`.
+            if getattr(node, "attr", getattr(node, "id", None)) == "environ" and isinstance(
+                node, (ast.Name, ast.Attribute)
+            ):
+                parent = parents.get(id(node))
+                read = (
+                    isinstance(parent, ast.Subscript)
+                    and parent.value is node
+                    and isinstance(parent.ctx, ast.Load)
+                ) or (isinstance(parent, ast.Attribute) and parent.attr in _PY_ENVIRON_READS)
+                if not read:
+                    return True
+            if isinstance(node, ast.Call):
+                func = node.func
+                called = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", "")
+                if called in _PY_TEMP_LINKS:
+                    own = called in ("symlink_to", "hardlink_to") and isinstance(
+                        func, ast.Attribute
+                    )
+                    ends = [
+                        *node.args[: 1 if own else 2],
+                        *(k.value for k in node.keywords if k.arg in ("src", "dst", "target")),
+                    ]
+                    ends += [func.value] if own else []
+                    if node.keywords and any(k.arg is None for k in node.keywords):
+                        return True
+                    if not all(rooted(e, 0, frozenset()) for e in ends):
+                        return True
+        return False
+
+    if withdrawn():
+        return lambda _expr: False
+    return lambda expr: rooted(expr, 0, frozenset())
+
+
 def python_holds(expr, holds, names):
     """Whether `expr` carries a string constant `holds` accepts, or one of `names`."""
     for n in ast.walk(expr):
@@ -9388,7 +9662,7 @@ def _git_pathspecs(words):
 
 
 def _program_writes(run, cmd, cwd):
-    """`(strings, unknown)` for an interpreter run: every string constant that reaches a Python write call's target, directly or through a name bound to it (each constant on its own, never joined into a path), and whether the program could not be read at all."""
+    """`(strings, unknown)` for an interpreter run: every string constant that reaches a Python write call's target, directly or through a name bound to it (each constant on its own, never joined into a path), and whether the program could not be read at all. A target rooted under a directory the program creates fresh (`python_temp_rooted`) gives none: its literals name no file under the cwd."""
     text, kind = interpreter_program(run, cmd, cwd)
     if kind == "unjudgeable":
         return [], True
@@ -9399,6 +9673,7 @@ def _program_writes(run, cmd, cwd):
     except (SyntaxError, ValueError, RecursionError, MemoryError):
         return [], False
     bound = python_bindings(tree)
+    temp = python_temp_rooted(tree, run.env)
     found: list[str] = []
 
     def strings(expr, seen):
@@ -9411,7 +9686,9 @@ def _program_writes(run, cmd, cwd):
                     strings(value, seen)
 
     for target in python_write_targets(tree):
-        strings(target, set())
+        # A target rooted under a directory the program creates fresh lands on no existing file, so its literals are not placed under the cwd (`python_temp_rooted`).
+        if not temp(target):
+            strings(target, set())
     return list(dict.fromkeys(found)), False
 
 
