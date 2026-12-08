@@ -397,10 +397,52 @@ def ladder_admit(tree, main, phases):
     return again.ok, note
 
 
+# The last non-empty output line of each bench deploy, keyed by kind: the red bench step's reason (the 2026-12-08 cycle's smoke 403 surfaced only after the 2-hour vm lane).
+LAST_DEPLOY_LINE: dict[str, str] = {}
+
+
+def _module_tail(tree, module, *args):
+    """Like `_module` (child output on stderr), returning `(rc, last non-empty line)`."""
+    argv = [sys.executable, "-m", module, *args]
+    last = ""
+    with subprocess.Popen(
+        argv,
+        cwd=tree,
+        env=_env(tree),
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        errors="replace",
+    ) as proc:
+        for line in proc.stdout:
+            sys.stderr.write(line)
+            if line.strip():
+                last = line.strip()
+        rc = proc.wait()
+    return rc, last
+
+
 def run_deploy(tree, kind):
     if kind == "deploy_bench":
-        return _module(tree, "rediacc_ci.ops.deploy_bench")
-    return _module(tree, "rediacc_ci.deploy.deploy_proxy", "--target", "bench")
+        rc, last = _module_tail(tree, "rediacc_ci.ops.deploy_bench")
+    else:
+        rc, last = _module_tail(tree, "rediacc_ci.deploy.deploy_proxy", "--target", "bench")
+    LAST_DEPLOY_LINE[kind] = last
+    return rc
+
+
+def run_bench_preflight(tree):
+    """`bench_access preflight` before the bench lane's first deploy, the way `ci:quick` runs it: a read-only probe that adds this machine to the bench IP allowlist only on a 403. Never fails the cycle: a preflight that cannot run prints one line and the deploy still runs."""
+    try:
+        rc = _module(tree, "rediacc_ci.ops.bench_access", "preflight")
+    except (OSError, subprocess.SubprocessError) as exc:
+        sys.stderr.write(
+            "bench preflight could not run (%s: %s); deploying anyway\n" % (type(exc).__name__, exc)
+        )
+        return 1
+    if rc != 0:
+        sys.stderr.write("bench preflight rc=%d; deploying anyway\n" % rc)
+    return rc
 
 
 def run_record(tree, main, box, me):
@@ -481,6 +523,7 @@ class Runners:
     # `drill` answers `(rc, first refusal line)`.
     drill: Callable[[Any, str], Any] = run_drill
     deploy: Callable[[Any, str], int] = run_deploy
+    bench_preflight: Callable[[Any], int] = run_bench_preflight
     # `record` answers `(rc, first refusal line)`; a bare rc is read as a red box with no reason.
     record: Callable[[Any, Any, LiveBox, str], Any] = run_record
     seat: Callable[[Any, str], int] = run_seat
@@ -656,15 +699,28 @@ def _bench_lane(ctx, live_names, boxes, gate):
 
     def body():
         rc = 0
+        if kinds:
+            ctx.runners.bench_preflight(ctx.tree)
+        failed = ""
         for kind in kinds:
             rc = ctx.runners.deploy(ctx.tree, kind)
             if rc != 0:
+                failed = kind
                 break
         detail = (
             "%s from %s" % (", ".join(kinds), ctx.sha[:12])
             if kinds
             else "no bench box needs a deploy"
         )
+        if rc != 0:
+            last = LAST_DEPLOY_LINE.get(failed, "")
+            if last:
+                detail += ": %s" % last
+            # The stdout step lines print in fixed order once every lane ends (after the vm lane); this stderr line tells the operator now.
+            sys.stderr.write(
+                "step bench rc=%d %s (lane finished; stdout line follows at the end)\n"
+                % (rc, detail)
+            )
         out = [(BENCH, Outcome(rc, detail))]
         if BENCH not in live_names:
             return out

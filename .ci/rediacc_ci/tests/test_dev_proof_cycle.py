@@ -154,6 +154,10 @@ class Fake:
         self.log("deploy", kind)
         return self.rcs.get(kind, 0)
 
+    def bench_preflight(self, _tree):
+        self.log("bench-preflight")
+        return 0
+
     def seat(self, _tree, sha):
         self.log("seat", sha)
         return self.rcs.get("seat", 0)
@@ -197,6 +201,7 @@ class Fake:
             receipt=self.receipt,
             drill=self.drill,
             deploy=self.deploy,
+            bench_preflight=self.bench_preflight,
             record=self.record,
             seat=self.seat,
             phases=self.box_phases,
@@ -1711,3 +1716,25 @@ def test_help_and_docstring_state_the_red_vm_rule():
     assert "red vm" in doc
     assert "the rest are skipped" in doc
     assert " or ".join("`%s`" % n for n in sorted(proof_cycle.VM_FREE_NEEDS, reverse=True)) in doc
+
+
+def test_the_bench_lane_runs_the_preflight_before_the_first_deploy(repo, fake):
+    cycle(repo, fake)
+    order = [c[0] for c in fake.calls if c[0] in ("bench-preflight", "deploy")]
+    assert order == ["bench-preflight", "deploy", "deploy"]
+
+
+def test_a_cycle_with_no_bench_box_runs_no_preflight(repo, fake):
+    cycle(repo, fake, targets=["hostinger"])
+    assert "bench-preflight" not in fake.kinds()
+
+
+def test_a_red_bench_deploy_names_its_last_line_and_prints_early(repo, fake, capsys):
+    fake.rcs["deploy_bench"] = 1
+    proof_cycle.LAST_DEPLOY_LINE["deploy_bench"] = "server-info answered 403, expected 200"
+    try:
+        _rc, out = cycle(repo, fake)
+    finally:
+        proof_cycle.LAST_DEPLOY_LINE.clear()
+    assert "answered 403" in line_of(out, "bench")
+    assert "step bench rc=1" in capsys.readouterr().err
