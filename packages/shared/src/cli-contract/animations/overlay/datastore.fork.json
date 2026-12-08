@@ -1,7 +1,7 @@
 {
   "command": "datastore fork",
   "family": "cow-clone",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -17,14 +17,14 @@
       "id": "record-fork",
       "titleKey": "console.animations.cmd.datastore-fork.steps.record-fork.title",
       "detailKey": "console.animations.cmd.datastore-fork.steps.record-fork.detail",
-      "emits": ["recordDatastore"],
+      "emits": [],
       "internal": []
     },
     {
       "id": "attach-fork",
       "titleKey": "console.animations.cmd.datastore-fork.steps.attach-fork.title",
       "detailKey": "console.animations.cmd.datastore-fork.steps.attach-fork.detail",
-      "emits": ["attachForkedDatastore"],
+      "emits": [],
       "internal": []
     }
   ],
@@ -65,7 +65,8 @@
   "backendGaps": [
     "renet datastore verbs emit no step_start/step_done events (private/renet/cmd/renet/datastore_named.go, pkg/datastore), so the machine leg has no real step keys",
     "no cancel path: a datastore job runs to its end or is waited on with rdc job wait",
-    "the attach-fork step exists only with --attach-to"
+    "the attach-fork step exists only with --attach-to",
+    "overlay step ids are the CLI's own phases (planStep tickets and client-side chain legs), which are not wire step events, so emits is empty and run_planned falls back to these ids"
   ],
   "source": {
     "files": [

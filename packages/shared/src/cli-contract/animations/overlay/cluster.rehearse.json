@@ -1,7 +1,7 @@
 {
   "command": "cluster rehearse",
   "family": "cow-clone",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -58,7 +58,8 @@
   "backendGaps": [
     "No step events: the verb is a client-side chain of renet jobs, and no renet cluster function (kube.go, ceph.go, datastore.go) uses the StepTimer.",
     "Composes cluster fork (--up, writes=local) then a best-effort discard; discard failures are only warn() lines (cluster-fork.ts:482), so residue is not reported as a structured end state.",
-    "No error_code in the failure; the CLI throws a plain Error naming the failed function and machine (cluster-job.ts:103)."
+    "No error_code in the failure; the CLI throws a plain Error naming the failed function and machine (cluster-job.ts:103).",
+    "overlay step ids are the CLI's own phases (planStep tickets and client-side chain legs), which are not wire step events, so emits is empty and run_planned falls back to these ids"
   ],
   "source": {
     "files": [

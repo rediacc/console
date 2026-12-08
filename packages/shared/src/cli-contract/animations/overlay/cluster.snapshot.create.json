@@ -1,7 +1,7 @@
 {
   "command": "cluster snapshot create",
   "family": "cow-clone",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "backend-abort",
   "retry": "whole-command",
@@ -16,7 +16,7 @@
     {
       "id": "report",
       "titleKey": "console.animations.cmd.cluster-snapshot-create.steps.report.title",
-      "emits": ["reportClusterSnapshot"],
+      "emits": [],
       "internal": []
     }
   ],
@@ -52,7 +52,8 @@
   "backendGaps": [
     "The datastore_snapshot_create job emits no step events; only the reportClusterSnapshot ticket step is a real key.",
     "Local-backend datastores fall outside the instant and are reported only in a warn() line (cluster-snapshot.ts:131).",
-    "No error_code in the failure; the CLI throws a plain Error naming the failed function and machine (cluster-job.ts:103)."
+    "No error_code in the failure; the CLI throws a plain Error naming the failed function and machine (cluster-job.ts:103).",
+    "overlay step ids are the CLI's own phases (planStep tickets and client-side chain legs), which are not wire step events, so emits is empty and run_planned falls back to these ids"
   ],
   "source": {
     "files": [
