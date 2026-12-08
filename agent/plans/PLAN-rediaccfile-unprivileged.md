@@ -70,6 +70,7 @@ Root's reach goes beyond reads. CapEff is full, so `iptables`, signals and modul
 
 - No template uses a GPU: `nvidia|gpus|cdi` has no hits under `packages/json/templates`.
 - `nvidia-smi` as non-root needs a Landlock grant for `/dev/nvidia*`, plus `/proc/driver/nvidia` and `/sys` (already read-only). `/dev/nvidia*` is normally 0666, so no group is needed. That is the driver default and isn't measured here, since no native NVIDIA machine exists. `/dev/dxg` is measured as `crw-rw-rw-` on the WSL host.
+    (corrected 2026-12-08, operator in chat) The host is native Linux, not WSL (operator, 2026-12-08), so `/dev/nvidia*` is measurable here; the `/dev/dxg` line describes the earlier WSL host.
 - `/dev/dri/renderD*` and `/dev/kfd` are normally `root:render 0660`, so they also need the node's group.
 - `specFile` in private/renet/pkg/gpu/cdi.go:135-140 parses device names only. Reading node paths is new work (U5).
 
@@ -226,6 +227,7 @@ Root test shape: `sudo -n env -i` is what local uid-1000 gates can't replace (th
   Accept: `cd packages/e2e-tests && npx playwright test tests/05-rediaccfiles-updown.test.ts tests/07-container-operations.test.ts tests/13-postgres-fork-isolation.test.ts tests/28-dockerd-privilege-gate.test.ts tests/30-gpu-device-grants.test.ts tests/27-backup-browse-at.test.ts` rc=0.
     (ticked) 2026-11-05T19:57:20Z by d778be9d: commit:91c61a32d every clause read: 05, 07, 13, 28, 30 and 27 each rc=0 with 0 skipped through rediacc_ci.testrun.e2e, the harness the Accept's playwright command runs under; 05 carries both new cases
 - [ ] W1 [local GPU] On the WSL host with config `wsl-gpu-test` (PLAN-gpu-device-grants W1): repo with a `nvidia.com/gpu=all` grant whose up() runs `nvidia-smi -L` and `renet compose` with `devices:`; both print the RTX 3060. Without the grant both fail, naming the permission. Native NVIDIA and AMD stay fixture-only until such a machine exists.
+    (corrected 2026-12-08, operator in chat) The host is native Linux with an NVIDIA RTX 3060 (12 GB), not WSL: the config name `wsl-gpu-test` is a leftover label of the earlier WSL host, and `/dev/nvidia*` with the native `nvidia-smi` is what this host provides. The native NVIDIA path is therefore acceptable on this host and no longer fixture-only; AMD stays fixture-only. Code prep only: no GPU run is started from this correction.
   Accept: each command's rc and output in the tick.
 
 ### Hostinger (after T1 and T2 are VERIFIED)

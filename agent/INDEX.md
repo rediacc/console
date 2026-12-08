@@ -589,7 +589,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-git-history-media-rewrite.md` | compacted | 37 | 0 | 0 | 2958 |
 | `agent/plans/PLAN-git-ignore-aware-discover.md` | compacted | 57 | 0 | 10 | 4730 |
 | `agent/plans/PLAN-github-actions-workflow-run-trigger-fix.md` | compacted | 54 | 0 | 0 | 3927 |
-| `agent/plans/PLAN-gpu-device-grants.md` | approved | 85 | 1 | 13 | 30265 |
+| `agent/plans/PLAN-gpu-device-grants.md` | approved | 88 | 1 | 13 | 31155 |
 | `agent/plans/PLAN-greenlight-verify-at-read.md` | compacted | 44 | 0 | 0 | 3606 |
 | `agent/plans/PLAN-haiku-model-routing.md` | executing | 249 | 9 | 11 | 30400 |
 | `agent/plans/PLAN-health-checks-local.md` | approved | 716 | 14 | 67 | 133503 |
@@ -644,7 +644,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-pytest-parallelism.md` | compacted | 57 | 0 | 10 | 4644 |
 | `agent/plans/PLAN-rclone-decommission.md` | compacted | 39 | 0 | 0 | 3027 |
 | `agent/plans/PLAN-rdc-feedback.md` | approved | 231 | 3 | 18 | 49012 |
-| `agent/plans/PLAN-rediaccfile-unprivileged.md` | executing | 270 | 5 | 18 | 43638 |
+| `agent/plans/PLAN-rediaccfile-unprivileged.md` | executing | 272 | 5 | 18 | 44267 |
 | `agent/plans/PLAN-reggate-debt-collection.md` | proposed | 92 | 2 | 9 | 19050 |
 | `agent/plans/PLAN-reggate-effort-cap.md` | compacted | 37 | 0 | 0 | 2804 |
 | `agent/plans/PLAN-release-channel-consistency.md` | approved | 169 | 23 | 0 | 32456 |
@@ -697,7 +697,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-sma-content-translation.md` | approved | 144 | 16 | 4 | 29712 |
 | `agent/plans/PLAN-sma-executor-cost.md` | approved | 161 | 18 | 6 | 36842 |
 | `agent/plans/PLAN-sma-foundation.md` | approved | 106 | 11 | 1 | 23355 |
-| `agent/plans/PLAN-sma-gpu-check.md` | approved | 111 | 13 | 0 | 25273 |
+| `agent/plans/PLAN-sma-gpu-check.md` | approved | 112 | 13 | 0 | 25724 |
 | `agent/plans/PLAN-sma-guardrails.md` | approved | 193 | 20 | 6 | 41766 |
 | `agent/plans/PLAN-sma-onprem-ai.md` | approved | 182 | 16 | 3 | 32205 |
 | `agent/plans/PLAN-sma-secrets.md` | approved | 108 | 10 | 1 | 20177 |
