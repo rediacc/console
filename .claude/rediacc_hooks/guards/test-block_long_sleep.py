@@ -33,7 +33,55 @@ DIRECT.chmod(0o755)
 SHORT = _SCRIPTS / "short.py"
 SHORT.write_text("import os\nos.system(%r)\n" % (S + " 5"), encoding="utf-8")
 
+
+def _script(name, body):
+    """A Python script run BY PATH, written untracked beside the others."""
+    path = _SCRIPTS / name
+    path.write_text(body, encoding="utf-8")
+    return path
+
+
+# 2026-12-08 misfire: a script that WRITES a TypeScript file whose string holds a pause ran nothing long, yet the whole program text was read as a heredoc body.
+WRITES = _script(
+    "writes.py",
+    "import pathlib\npathlib.Path('t.ts').write_text(%r)\nopen('u.sh','w').write(%r)\n"
+    % ("await exec('" + S + " 30')", S + " 30"),
+)
+TIME_SLEEP = _script("time_sleep.py", "import time\ntime." + S + "(30)\n")
+FROM_TIME = _script("from_time.py", "from time import " + S + "\n" + S + "(30)\n")
+ARGV_RUN = _script("argv_run.py", "import subprocess\nsubprocess.run(['" + S + "', '30'])\n")
+VAR_RUN = _script("var_run.py", "import os\nc = '" + S + " 30'\nos.system(c)\n")
+STDIN_RUN = _script(
+    "stdin_run.py",
+    "import subprocess\np = subprocess.Popen(['bash'], stdin=subprocess.PIPE)\n"
+    "p.stdin.write(b'" + S + " 30\\n')\n",
+)
+WRITES_THEN_RUNS = _script(
+    "writes_then_runs.py",
+    "import subprocess\nopen('t.ts','w').write('"
+    + S
+    + " 30')\nsubprocess.run(['npx', 'tsx', 't.ts'])\n",
+)
+
 CASES = [
+    # --- a script run by path: only a pause the program itself executes counts (2026-12-08) ---
+    ("script writing a pause into a file is admitted", "python3 %s" % WRITES, False, False),
+    (
+        "script writing a pause into a file, then npx tsx, is admitted",
+        "python3 %s && npx tsx t.ts" % WRITES_THEN_RUNS,
+        False,
+        False,
+    ),
+    ("script calling the time pause is refused", "python3 %s" % TIME_SLEEP, False, True),
+    (
+        "script calling the pause imported from time is refused",
+        "python3 %s" % FROM_TIME,
+        False,
+        True,
+    ),
+    ("script running a subprocess argv pause is refused", "python3 %s" % ARGV_RUN, False, True),
+    ("script running a pause held in a variable is refused", "python3 %s" % VAR_RUN, False, True),
+    ("script writing a pause to a shell's stdin is refused", "python3 %s" % STDIN_RUN, False, True),
     # (name, command, background, expect_blocked)
     # --- prose: the word sits inside a quoted argument, or in data, and runs nothing ---
     (
