@@ -10,7 +10,7 @@ on:
   workflow_call:
     inputs:
       target:
-        description: 'Label for the job name and the GitHub environment'
+        description: 'Label for the job name (the job runs under the release environment)'
         required: true
         type: string
       ref:
@@ -21,9 +21,10 @@ on:
         description: 'Semver version string to embed in the marketing build footer (e.g. 1.0.3)'
         required: true
         type: string
-    secrets:
-      BWS_ACCESS_TOKEN:
-        required: true
+# No `secrets:`: the deploy job reads BWS_RELEASE_ACCESS_TOKEN, an environment
+# secret of `release` (main only, operator ruling ASKED:2026-12-08T16:53Z), which a
+# caller cannot pass through workflow_call; the job's own environment supplies it
+# (check:ci-bws-pr-path rule (iv)).
 # Every job below declares its own permissions, so this workflow-level default
 # is deliberately empty: a job added without a block gets nothing and fails
 # loudly, rather than silently inheriting a scope nobody audited it for.
@@ -44,7 +45,7 @@ jobs:
     permissions:
       contents: read
     environment:
-      name: ${{ inputs.target }}
+      name: release
       url: https://www.rediacc.com
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -57,7 +58,7 @@ jobs:
         # itself and passes forever.
         uses: ./.github/actions/bws-secrets
         with:
-          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          access-token: ${{ secrets.BWS_RELEASE_ACCESS_TOKEN }}
           secrets: |
             ACCOUNT_ED25519_PUBLIC_KEY > BWS_ACCOUNT_ED25519_PUBLIC_KEY
             ACCOUNT_JWT_SECRET > BWS_ACCOUNT_JWT_SECRET
@@ -228,7 +229,7 @@ jobs:
       - name: Fetch the step-scoped signing key(s) for the next step only
         uses: ./.github/actions/bws-secrets
         with:
-          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          access-token: ${{ secrets.BWS_RELEASE_ACCESS_TOKEN }}
           secrets: |
             ACCOUNT_ED25519_PRIVATE_KEY > BWS_ACCOUNT_ED25519_PRIVATE_KEY
             ACCOUNT_X25519_PRIVATE_KEY > BWS_ACCOUNT_X25519_PRIVATE_KEY

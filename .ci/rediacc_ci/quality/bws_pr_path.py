@@ -15,12 +15,16 @@ THE CLASSES are `.ci/config/bws-pr-path.json`: every store name is `pr-safe` or 
         hold is a dead entry and refused the same way.
   (iii) `id-token: write` (or `write-all`) in the effective permissions of a job
         reachable on a pull request, caller jobs included.
-  (iv)  `secrets.BWS_RELEASE_TOKEN`, the `release` machine account's token (an
-        environment secret of the `release` environment, which admits only main), read
-        by a job that does not name `environment: release`, in ANY workflow whether or
-        not a pull request reaches it; a `uses:` job passing it and a workflow-level
-        reference are refused too. Never baselined. Zero readers is green until the
-        flip (OP2 of the plan); the count is printed so the flip is visible.
+  (iv)  `secrets.BWS_RELEASE_ACCESS_TOKEN`, the release machine account's token, read
+        by a job whose environment is not `release` or `release-stable`, in ANY workflow
+        whether or not a pull request reaches it (the plan's W8 calls this the release
+        half of rule (i)). The token is an environment secret of both environments, each
+        of which admits only main (operator ruling ASKED:2026-12-08T16:53Z: `release`
+        for the edge release jobs, `release-stable`, with a required reviewer, for the
+        stable and Enterprise release jobs). A `uses:` job passing it and a
+        workflow-level reference (a `workflow_call` secret declaration included) are
+        refused too: an environment secret cannot pass through a call, so the called
+        job reads it itself. Never baselined; the reader count is printed.
 
 THE CONDITION EVALUATOR IS THREE-VALUED on purpose. It knows `github.event_name` (the triggering event), that `github.ref` is a `refs/pull/` ref, a reusable workflow's `inputs` (caller `with:` values, else the declared default), and `always()`. Everything else (`needs.*`, `steps.*`, `matrix.*`, `vars.*`, `success()`, a root workflow's `inputs`) is UNKNOWN, and an UNKNOWN condition keeps the job: a gate that drops a job it cannot rule out has a false negative where a credential leaks, which is the expensive direction. `&&` and `||` carry
 both a value and a truth, so `always() && ... && github.event_name == 'push'` is false and `github.event_name == 'pull_request' && 'ephemeral' || 'release'` is `'ephemeral'`. A job whose `needs:` include a job that cannot run is dropped unless its `if:` names a status function other than `success()`.
@@ -65,9 +69,10 @@ WORKFLOWS_REL = ".github/workflows"
 FETCH_ACTION = "./.github/actions/bws-secrets"
 REUSABLE_PREFIX = "./.github/workflows/"
 
-# Rule (iv): the release machine account's token is an environment secret of the `release` environment, which admits only main.
-RELEASE_CRED_NAME = "BWS_RELEASE_TOKEN"
-RELEASE_ENVIRONMENT = "release"
+# Rule (iv): the release machine account's token is an environment secret of the two release environments, each admitting only main (operator ruling ASKED:2026-12-08T16:53Z). The GitHub secret is named BWS_RELEASE_ACCESS_TOKEN in both, read 2026-12-08 with `gh api repos/rediacc/console/environments/<env>/secrets`.
+RELEASE_CRED_NAME = "BWS_RELEASE_ACCESS_TOKEN"
+RELEASE_ENVIRONMENTS = ("release", "release-stable")
+_ENVS_TEXT = " or ".join("`environment: %s`" % e for e in RELEASE_ENVIRONMENTS)
 
 PR_SAFE = "pr-safe"
 RELEASE_ONLY = "release-only"
@@ -781,9 +786,9 @@ def _reads_release_token(node: object) -> bool:
 
 
 def rule_iv(wf_dir: pathlib.Path, root: pathlib.Path) -> tuple[list[str], int]:
-    """Rule (iv): every job that reads RELEASE_CRED_NAME (by name or through `toJSON(secrets)`) names `environment: release`, in every `.yml` and `.yaml` workflow, reachable on a pull request or not.
+    """Rule (iv): every job that reads RELEASE_CRED_NAME (by name or through `toJSON(secrets)`) names one of RELEASE_ENVIRONMENTS, in every `.yml` and `.yaml` workflow, reachable on a pull request or not.
 
-    The environment's deployment policy (main only) is what keeps the token from a PR run; a job that reads it outside the environment sees an empty value and misleads the reader into treating it as an ordinary repository secret. Returns (problems, compliant readers). A `uses:` job cannot name an environment, so a caller that references the token is refused too: the called workflow's own job reads it.
+    The environments' deployment policy (main only) is what keeps the token from a PR run; a job that reads it outside the environment sees an empty value and misleads the reader into treating it as an ordinary repository secret. Returns (problems, compliant readers). A `uses:` job cannot name an environment, so a caller that references the token is refused too: the called workflow's own job reads it.
     """
     problems: list[str] = []
     ok = 0
@@ -799,9 +804,10 @@ def rule_iv(wf_dir: pathlib.Path, root: pathlib.Path) -> tuple[list[str], int]:
         top = {k: v for k, v in doc.items() if k != "jobs"}
         if _reads_release_token(top):
             problems.append(
-                "rule (iv) %s reads %s outside any job; a workflow-level value cannot name an environment. "
-                "Fix: read it in the release job that carries `environment: %s`."
-                % (label, RELEASE_CRED_NAME, RELEASE_ENVIRONMENT)
+                "rule (iv) %s reads %s outside any job; a workflow-level value (a `workflow_call` secret declaration "
+                "included) cannot name an environment, and an environment secret cannot pass through a call. "
+                "Fix: read it in the release job that carries %s."
+                % (label, RELEASE_CRED_NAME, _ENVS_TEXT)
             )
         jobs = doc.get("jobs")
         for job_id, body in jobs.items() if isinstance(jobs, dict) else []:
@@ -810,21 +816,15 @@ def rule_iv(wf_dir: pathlib.Path, root: pathlib.Path) -> tuple[list[str], int]:
             if isinstance(body.get("uses"), str):
                 problems.append(
                     "rule (iv) %s:%s passes %s to a called workflow, and a `uses:` job cannot name an environment. "
-                    "Fix: read it inside the called workflow's job that carries `environment: %s`."
-                    % (label, job_id, RELEASE_CRED_NAME, RELEASE_ENVIRONMENT)
+                    "Fix: read it inside the called workflow's job that carries %s."
+                    % (label, job_id, RELEASE_CRED_NAME, _ENVS_TEXT)
                 )
-            elif _environment_name(body) != RELEASE_ENVIRONMENT:
+            elif _environment_name(body) not in RELEASE_ENVIRONMENTS:
                 problems.append(
-                    "rule (iv) %s:%s reads %s without `environment: %s` (it names %r). Fix: add `environment: %s` "
-                    "to the job, or read the PR-safe token instead. Do not add it to the baseline."
-                    % (
-                        label,
-                        job_id,
-                        RELEASE_CRED_NAME,
-                        RELEASE_ENVIRONMENT,
-                        _environment_name(body),
-                        RELEASE_ENVIRONMENT,
-                    )
+                    "rule (iv) %s:%s reads %s without %s (it names %r). Fix: name one of them on the job "
+                    "(`release` for an edge release job, `release-stable` for a stable or Enterprise one), or read "
+                    "the PR-safe token instead. Do not add it to the baseline."
+                    % (label, job_id, RELEASE_CRED_NAME, _ENVS_TEXT, _environment_name(body))
                 )
             else:
                 ok += 1
@@ -1013,7 +1013,7 @@ def evaluate_tree(
     out = [
         "✓ bws pr path: %d PR root(s), %d reachable job(s) (floor %d), %d fetch step(s) requesting %d pr-safe and %d "
         "release-only name(s); %d of %d store name(s) classed (%d release-only); baseline %d finding(s), none new, none fixed; "
-        "%d job(s) read %s, each under environment: release"
+        "%d job(s) read %s, each under environment release or release-stable"
         % (
             len(scan.roots),
             len(scan.jobs),
@@ -1154,7 +1154,7 @@ jobs:
       - name: Fetch the production token
         uses: ./.github/actions/bws-secrets
         with:
-          access-token: ${{ secrets.BWS_RELEASE_TOKEN }}
+          access-token: ${{ secrets.BWS_RELEASE_ACCESS_TOKEN }}
           secrets: |
             PROD_API_TOKEN > BWS_PROD_API_TOKEN
       - run: deploy
@@ -1376,7 +1376,7 @@ def selftest() -> bool:
             plant(
                 FIXED_CI,
                 "      signing: ${{ github.event_name",
-                "      token: ${{ secrets.BWS_RELEASE_TOKEN }}\n      signing: ${{ github.event_name",
+                "      token: ${{ secrets.BWS_RELEASE_ACCESS_TOKEN }}\n      signing: ${{ github.event_name",
             ),
             FIXED_STAGE,
             FIXTURE_CONFIG,
@@ -1384,6 +1384,65 @@ def selftest() -> bool:
         check(
             "(iv) a uses: caller that passes the token is red",
             res.rc == 1 and "iv" in fired_rules(res.stderr),
+        )
+        res = run_fixture(
+            base / "iv-stable",
+            plant(FIXED_CI, "    environment: release\n", "    environment: release-stable\n"),
+            FIXED_STAGE,
+            FIXTURE_CONFIG,
+        )
+        check("(iv) a reader under environment: release-stable is green", res.rc == 0)
+        res = run_fixture(
+            base / "iv-stable-mapping",
+            plant(
+                FIXED_CI,
+                "    environment: release\n",
+                "    environment:\n      name: release-stable\n      url: https://example.invalid\n",
+            ),
+            FIXED_STAGE,
+            FIXTURE_CONFIG,
+        )
+        check(
+            "(iv) the mapping form of environment: release-stable with a url is green", res.rc == 0
+        )
+        res = run_fixture(
+            base / "iv-expr-env",
+            plant(
+                FIXED_CI, "    environment: release\n", "    environment: ${{ inputs.target }}\n"
+            ),
+            FIXED_STAGE,
+            FIXTURE_CONFIG,
+        )
+        check(
+            "(iv) a reader whose environment is an expression is red",
+            res.rc == 1 and fired_rules(res.stderr) == {"iv"},
+        )
+        res = run_fixture(
+            base / "iv-declared",
+            FIXED_CI,
+            plant(
+                FIXED_STAGE,
+                "        default: release\n",
+                "        default: release\n    secrets:\n      %s:\n        required: true\n"
+                % RELEASE_CRED_NAME,
+            ),
+            FIXTURE_CONFIG,
+        )
+        check(
+            "(iv) a workflow_call secret declaring the token is red",
+            res.rc == 1
+            and fired_rules(res.stderr) == {"iv"}
+            and "outside any job" in "\n".join(res.stderr),
+        )
+        res = run_fixture(
+            base / "iv-old-name",
+            plant(FIXED_CI, "secrets.%s }}" % RELEASE_CRED_NAME, "secrets.BWS_RELEASE_TOKEN }}"),
+            FIXED_STAGE,
+            FIXTURE_CONFIG,
+        )
+        check(
+            "(iv) the retired name BWS_RELEASE_TOKEN is not the release token (0 readers)",
+            res.rc == 0 and "0 job(s) read" in res.stdout[0],
         )
         # An unguarded release fetch in a push-only job stays silent; the same fetch in a job only `needs:`-gated on it stays silent.
         res = run_fixture(

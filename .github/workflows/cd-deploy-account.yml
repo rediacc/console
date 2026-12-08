@@ -7,13 +7,14 @@ name: Deploy Account Workers
 on:
   workflow_call:
     inputs:
-      # The release lane that called (edge). It names the GitHub environment
-      # (edge-<region>), the artifact and the stage-executor gate only: every
+      # The release lane that called (edge). It names the job titles, the artifact
+      # and the stage-executor gate only (every job reading the release token runs
+      # under the `release` environment): every
       # region runs ONE shared account and proxy Worker set since the
       # product-domain rename, and the deploy modules always take TARGET=stable,
       # their name for that set (agent/plans/PLAN-product-domain-rename.md).
       target:
-        description: 'Calling release lane (edge); names the GitHub environment, not the Worker set'
+        description: 'Calling release lane (edge); names the job titles, not the Worker set'
         required: true
         type: string
       ref:
@@ -35,19 +36,20 @@ on:
         required: false
         type: string
         default: ''
-    secrets:
-      BWS_ACCESS_TOKEN:
-        required: true
-      # These three used to be read but never declared, so every deployed account
-      # Worker got OTLP_CLIENT_CREDENTIALS="" and shipped no telemetry. Declaring
-      # them fixed that; fetching them from Bitwarden 2026-09-05 fixed it again,
-      # because the org secret the callers passed had been deleted and the whole
-      # chain was carrying "" a second time.
-      # The chunk-store backup plane's key pair is no input: the job fetches the
-      # shared set's pair from Bitwarden (see "Fetch the backup key pair"), and
-      # set_account_worker_secrets refuses an empty value, so a
-      # missing pair is a loud deploy error, not a Worker whose backup endpoints
-      # answer 503 (the shape of the OTLP bug above).
+    # No `secrets:`. Every job here reads BWS_RELEASE_ACCESS_TOKEN, an environment
+    # secret of `release` (main only, operator ruling ASKED:2026-12-08T16:53Z),
+    # which a caller cannot pass through workflow_call; each job names the
+    # environment and reads it itself (check:ci-bws-pr-path rule (iv)).
+    # These three used to be read but never declared, so every deployed account
+    # Worker got OTLP_CLIENT_CREDENTIALS="" and shipped no telemetry. Declaring
+    # them fixed that; fetching them from Bitwarden 2026-09-05 fixed it again,
+    # because the org secret the callers passed had been deleted and the whole
+    # chain was carrying "" a second time.
+    # The chunk-store backup plane's key pair is no input: the job fetches the
+    # shared set's pair from Bitwarden (see "Fetch the backup key pair"), and
+    # set_account_worker_secrets refuses an empty value, so a
+    # missing pair is a loud deploy error, not a Worker whose backup endpoints
+    # answer 503 (the shape of the OTLP bug above).
 # Every job below declares its own permissions, so this workflow-level default
 # is deliberately empty: a job added without a block gets nothing and fails
 # loudly, rather than silently inheriting a scope nobody audited it for.
@@ -90,6 +92,7 @@ jobs:
     # from Bitwarden. No GitHub API write anywhere in this file.
     permissions:
       contents: read
+    environment: release
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -101,7 +104,7 @@ jobs:
         # itself and passes forever.
         uses: ./.github/actions/bws-secrets
         with:
-          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          access-token: ${{ secrets.BWS_RELEASE_ACCESS_TOKEN }}
           secrets: |
             GITHUB_APP_PRIVATE_KEY > BWS_GITHUB_APP_PRIVATE_KEY
             GITHUB_APP_ID > BWS_APP_ID
@@ -176,6 +179,7 @@ jobs:
     permissions:
       contents: read
       actions: read
+    environment: release
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -188,7 +192,7 @@ jobs:
       - name: Fetch secrets from Bitwarden
         uses: ./.github/actions/bws-secrets
         with:
-          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          access-token: ${{ secrets.BWS_RELEASE_ACCESS_TOKEN }}
           secrets: |
             CLOUDFLARE_R2_ENDPOINT > BWS_CLOUDFLARE_R2_ENDPOINT
             CLOUDFLARE_R2_ACCESS_KEY_ID > BWS_CLOUDFLARE_R2_ACCESS_KEY_ID
@@ -258,7 +262,7 @@ jobs:
       # One region at a time, in regions.json order (PLAN-preprod-simulation D-order): a red preview or real-edge smoke in one region leaves the next region undeployed. No step rolls back.
       max-parallel: 1
     environment:
-      name: ${{ inputs.target }}-${{ matrix.id }}
+      name: release
       url: ${{ format('https://{0}', matrix.domain) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -280,7 +284,7 @@ jobs:
         # itself and passes forever.
         uses: ./.github/actions/bws-secrets
         with:
-          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          access-token: ${{ secrets.BWS_RELEASE_ACCESS_TOKEN }}
           secrets: |
             ACCOUNT_BACKUP_S3_ENDPOINT > BWS_ACCOUNT_BACKUP_S3_ENDPOINT
             ACCOUNT_ED25519_PUBLIC_KEY > BWS_ACCOUNT_ED25519_PUBLIC_KEY
@@ -359,7 +363,7 @@ jobs:
       - name: Fetch the backup key pair from Bitwarden
         uses: ./.github/actions/bws-secrets
         with:
-          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          access-token: ${{ secrets.BWS_RELEASE_ACCESS_TOKEN }}
           secrets: |
             ACCOUNT_BACKUP_S3_ACCESS_KEY_ID_STABLE > BWS_ACCOUNT_BACKUP_S3_ACCESS_KEY_ID_STABLE
             ACCOUNT_BACKUP_S3_SECRET_ACCESS_KEY_STABLE > BWS_ACCOUNT_BACKUP_S3_SECRET_ACCESS_KEY_STABLE
@@ -380,7 +384,7 @@ jobs:
         if: matrix.secretSuffix == 'EU'
         uses: ./.github/actions/bws-secrets
         with:
-          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          access-token: ${{ secrets.BWS_RELEASE_ACCESS_TOKEN }}
           secrets: |
             ACCOUNT_CONFIG_SERVER_KEY_EU_STABLE > BWS_ACCOUNT_CONFIG_SERVER_KEY_EU_STABLE
             ACCOUNT_BACKUP_STORE_KEK_EU_STABLE > BWS_ACCOUNT_BACKUP_STORE_KEK_EU_STABLE
@@ -389,7 +393,7 @@ jobs:
         if: matrix.secretSuffix == 'US'
         uses: ./.github/actions/bws-secrets
         with:
-          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          access-token: ${{ secrets.BWS_RELEASE_ACCESS_TOKEN }}
           secrets: |
             ACCOUNT_CONFIG_SERVER_KEY_US_EDGE > BWS_ACCOUNT_CONFIG_SERVER_KEY_US_STABLE
             ACCOUNT_BACKUP_STORE_KEK_US_EDGE > BWS_ACCOUNT_BACKUP_STORE_KEK_US_STABLE
@@ -398,7 +402,7 @@ jobs:
         if: matrix.secretSuffix == 'ASIA'
         uses: ./.github/actions/bws-secrets
         with:
-          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          access-token: ${{ secrets.BWS_RELEASE_ACCESS_TOKEN }}
           secrets: |
             ACCOUNT_CONFIG_SERVER_KEY_ASIA_EDGE > BWS_ACCOUNT_CONFIG_SERVER_KEY_ASIA_STABLE
             ACCOUNT_BACKUP_STORE_KEK_ASIA_EDGE > BWS_ACCOUNT_BACKUP_STORE_KEK_ASIA_STABLE
@@ -567,7 +571,7 @@ jobs:
         if: inputs.target == 'edge'
         uses: ./.github/actions/bws-secrets
         with:
-          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          access-token: ${{ secrets.BWS_RELEASE_ACCESS_TOKEN }}
           secrets: |
             ACCOUNT_X25519_PRIVATE_KEY > BWS_ACCOUNT_X25519_PRIVATE_KEY
       - name: Release preview stage (${{ matrix.id }})
@@ -628,7 +632,7 @@ jobs:
       - name: Fetch the step-scoped signing key(s) for the next step only
         uses: ./.github/actions/bws-secrets
         with:
-          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          access-token: ${{ secrets.BWS_RELEASE_ACCESS_TOKEN }}
           secrets: |
             ACCOUNT_X25519_PRIVATE_KEY > BWS_ACCOUNT_X25519_PRIVATE_KEY
       - name: Set Worker secrets (${{ matrix.id }})

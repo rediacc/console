@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from rediacc_ci import paths
+from rediacc_ci import paths, workflows
 from rediacc_ci.quality import bws_pr_path as gate
 
 if TYPE_CHECKING:
@@ -390,17 +390,34 @@ def test_the_inventory_token_is_same_repo_classed_on_the_real_tree() -> None:
     assert names["CLOUDFLARE_INVENTORY_TOKEN"]["class"] == gate.SAME_REPO
 
 
-RELEASE_TOKEN = "BWS_RELEASE_TOKEN"
+RELEASE_TOKEN = "BWS_RELEASE_ACCESS_TOKEN"
+# Operator ruling ASKED:2026-12-08T16:53Z: edge release jobs name `release` (main only), stable and Enterprise release jobs `release-stable` (main only, a required reviewer).
+RELEASE_JOBS = {
+    "cd-deploy-worker.yml": {"deploy": "release"},
+    "cd-deploy-account.yml": {"build": "release", "stage-executor": "release", "deploy": "release"},
+    "cd-release-edge.yml": {
+        "init": "release",
+        "publish": "release",
+        "tag-and-release": "release",
+        "edge-record": "release",
+    },
+    "cd-release-stable.yml": {"promote": "release-stable", "verify-stable": "release-stable"},
+    "cd-enterprise-release.yml": {"release": "release-stable"},
+}
 
 
-def test_the_release_token_is_named_by_its_account() -> None:
-    assert gate.RELEASE_CRED_NAME == "BWS_RELEASE_TOKEN"
+def test_the_release_token_is_named_by_its_secret() -> None:
+    assert gate.RELEASE_CRED_NAME == RELEASE_TOKEN
+    assert gate.RELEASE_ENVIRONMENTS == ("release", "release-stable")
 
 
 def test_the_fixed_fixture_counts_its_release_token_reader(tmp_path: pathlib.Path) -> None:
     res = gate.run_fixture(tmp_path, gate.FIXED_CI, gate.FIXED_STAGE, gate.FIXTURE_CONFIG)
     assert res.rc == 0, res.stderr
-    assert "1 job(s) read %s, each under environment: release" % RELEASE_TOKEN in res.stdout[0]
+    assert (
+        "1 job(s) read %s, each under environment release or release-stable" % RELEASE_TOKEN
+        in res.stdout[0]
+    )
 
 
 def test_a_release_token_reader_without_the_environment_is_red(tmp_path: pathlib.Path) -> None:
@@ -413,18 +430,33 @@ def test_a_release_token_reader_without_the_environment_is_red(tmp_path: pathlib
     assert "environment: release" in err
 
 
-def test_a_release_token_reader_under_another_environment_is_red(tmp_path: pathlib.Path) -> None:
-    ci = gate.FIXED_CI.replace("    environment: release\n", "    environment: edge\n")
+@pytest.mark.parametrize(
+    "env", ["edge", "edge-eu", "production", "release-canary", "${{ inputs.target }}"]
+)
+def test_a_release_token_reader_under_another_environment_is_red(
+    tmp_path: pathlib.Path, env: str
+) -> None:
+    ci = gate.FIXED_CI.replace("    environment: release\n", "    environment: %s\n" % env)
     assert ci != gate.FIXED_CI
     res = gate.run_fixture(tmp_path, ci, gate.FIXED_STAGE, gate.FIXTURE_CONFIG)
     assert res.rc == 1
     assert gate.fired_rules(res.stderr) == {"iv"}, res.stderr
 
 
-def test_the_mapping_form_of_the_environment_is_accepted(tmp_path: pathlib.Path) -> None:
+@pytest.mark.parametrize("env", ["release", "release-stable"])
+def test_the_mapping_form_of_either_environment_is_accepted(
+    tmp_path: pathlib.Path, env: str
+) -> None:
     ci = gate.FIXED_CI.replace(
-        "    environment: release\n", "    environment:\n      name: release\n"
+        "    environment: release\n",
+        "    environment:\n      name: %s\n      url: https://example.invalid\n" % env,
     )
+    res = gate.run_fixture(tmp_path, ci, gate.FIXED_STAGE, gate.FIXTURE_CONFIG)
+    assert res.rc == 0, res.stderr
+
+
+def test_the_scalar_release_stable_environment_is_accepted(tmp_path: pathlib.Path) -> None:
+    ci = gate.FIXED_CI.replace("    environment: release\n", "    environment: release-stable\n")
     res = gate.run_fixture(tmp_path, ci, gate.FIXED_STAGE, gate.FIXTURE_CONFIG)
     assert res.rc == 0, res.stderr
 
@@ -438,29 +470,74 @@ def test_a_reader_in_a_job_no_pull_request_reaches_is_still_red(tmp_path: pathli
 
 
 def test_the_real_tree_reads_the_release_token_only_under_the_environment() -> None:
-    """Every real reader, today none until OP2, names environment: release; a plant into a real copy is red."""
-    r = _cli()
-    assert r.returncode == 0, r.stdout + r.stderr
-    assert "read %s, each under environment: release" % RELEASE_TOKEN in r.stdout
+    """Rule (iv) alone on the real workflows: no problem, and one compliant reader per release job of the ruling."""
+    problems, readers = gate.rule_iv(ROOT / gate.WORKFLOWS_REL, ROOT)
+    assert problems == []
+    assert readers == sum(len(jobs) for jobs in RELEASE_JOBS.values())
 
 
-def test_a_release_token_planted_into_a_real_release_job_without_the_environment_is_red(
+@pytest.mark.parametrize("name", sorted(RELEASE_JOBS))
+def test_each_release_job_names_its_environment_and_reads_the_release_token(name: str) -> None:
+    """The release workflows read only the release token, each job under the environment the ruling gives it; a `workflow_call` declares no token, since an environment secret cannot pass through a call."""
+    doc = workflows.parse((ROOT / ".github" / "workflows" / name).read_text(encoding="utf-8"))
+    text = json.dumps(doc, default=str)
+    assert "secrets.BWS_ACCESS_TOKEN" not in text, name
+    on = doc.get("on") or doc.get(True) or {}
+    call = on.get("workflow_call") if isinstance(on, dict) else None
+    assert not (isinstance(call, dict) and call.get("secrets")), name
+    for job_id, body in doc["jobs"].items():
+        reads = RELEASE_TOKEN in json.dumps(body, default=str)
+        want = RELEASE_JOBS[name].get(job_id)
+        assert reads == (want is not None), (name, job_id)
+        if want is not None:
+            assert gate._environment_name(body) == want, (name, job_id)
+
+
+def test_the_edge_caller_passes_no_token_to_the_deploy_workflows() -> None:
+    doc = workflows.parse(
+        (ROOT / ".github" / "workflows" / "cd-release-edge.yml").read_text(encoding="utf-8")
+    )
+    for job_id in ("deploy-marketing-edge", "deploy-account-edge"):
+        assert "secrets" not in doc["jobs"][job_id], job_id
+
+
+def test_the_environment_dropped_from_a_real_release_job_is_red(tmp_path: pathlib.Path) -> None:
+    """Judged on the rule (iv) lines alone, so a rule (i) finding elsewhere in the tree cannot mask or fake it."""
+    root = _real_copy(tmp_path)
+    assert "rule (iv)" not in "\n".join(_evaluate_copy(root).stderr)
+    wf = root / ".github" / "workflows" / "cd-release-stable.yml"
+    text = wf.read_text(encoding="utf-8")
+    anchor = "    environment: release-stable\n"
+    assert text.count(anchor) >= 1
+    wf.write_text(text.replace(anchor, "", 1), encoding="utf-8")
+    res = _evaluate_copy(root)
+    assert res.rc == 1
+    iv = [line for line in res.stderr if "rule (iv)" in line]
+    assert len(iv) == 1, res.stderr
+    assert "cd-release-stable.yml:promote" in iv[0], res.stderr
+
+
+def test_a_token_pass_through_planted_into_the_real_edge_caller_is_red(
     tmp_path: pathlib.Path,
 ) -> None:
     root = _real_copy(tmp_path)
-    assert _evaluate_copy(root).rc == 0
-    wf = root / ".github" / "workflows" / "cd-release-stable.yml"
+    wf = root / ".github" / "workflows" / "cd-release-edge.yml"
     text = wf.read_text(encoding="utf-8")
-    anchor = "          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}\n"
-    assert text.count(anchor) >= 1
+    anchor = "    uses: ./.github/workflows/cd-deploy-worker.yml\n"
+    assert text.count(anchor) == 1
     wf.write_text(
-        text.replace(anchor, "          access-token: ${{ secrets.%s }}\n" % RELEASE_TOKEN, 1),
+        text.replace(
+            anchor,
+            anchor
+            + "    secrets:\n      BWS_RELEASE_ACCESS_TOKEN: ${{ secrets.%s }}\n" % RELEASE_TOKEN,
+        ),
         encoding="utf-8",
     )
     res = _evaluate_copy(root)
     assert res.rc == 1
-    assert gate.fired_rules(res.stderr) == {"iv"}, res.stderr
-    assert "cd-release-stable.yml:promote" in "\n".join(res.stderr)
+    iv = [line for line in res.stderr if "rule (iv)" in line]
+    assert len(iv) == 1, res.stderr
+    assert "cd-release-edge.yml:deploy-marketing-edge" in iv[0], res.stderr
 
 
 def _iv_dir(tmp: pathlib.Path, name: str, text: str) -> pathlib.Path:
@@ -479,11 +556,12 @@ def test_rule_iv_inspects_a_yaml_suffixed_workflow(tmp_path: pathlib.Path) -> No
     assert any("w.yaml:j" in p and RELEASE_TOKEN in p for p in problems), problems
 
 
-def test_rule_iv_counts_a_yaml_suffixed_compliant_reader(tmp_path: pathlib.Path) -> None:
+@pytest.mark.parametrize("env", ["release", "release-stable"])
+def test_rule_iv_counts_a_yaml_suffixed_compliant_reader(tmp_path: pathlib.Path, env: str) -> None:
     wf = _iv_dir(
         tmp_path,
         "w.yaml",
-        _IV_JOB % ("    environment: release\n", "echo ${{ secrets.%s }}" % RELEASE_TOKEN),
+        _IV_JOB % ("    environment: %s\n" % env, "echo ${{ secrets.%s }}" % RELEASE_TOKEN),
     )
     assert gate.rule_iv(wf, tmp_path) == ([], 1)
 
@@ -494,8 +572,23 @@ def test_rule_iv_refuses_a_reader_that_dumps_every_secret(tmp_path: pathlib.Path
     assert any("w.yml:j" in p and "environment: release" in p for p in problems), problems
 
 
+def test_rule_iv_refuses_a_workflow_call_declaring_the_token(tmp_path: pathlib.Path) -> None:
+    """An environment secret cannot pass through `workflow_call`, so a declared one is a pass-through that reads nothing."""
+    text = (
+        "on:\n  workflow_call:\n    secrets:\n      %s:\n        required: true\n" % RELEASE_TOKEN
+        + "jobs:\n  j:\n    runs-on: ubuntu-latest\n    environment: release\n    steps:\n      - run: echo ok\n"
+    )
+    problems, _ = gate.rule_iv(_iv_dir(tmp_path, "w.yml", text), tmp_path)
+    assert any("outside any job" in p for p in problems), problems
+
+
 def test_rule_iv_is_silent_for_a_job_that_reads_no_token(tmp_path: pathlib.Path) -> None:
     wf = _iv_dir(
         tmp_path, "w.yml", _IV_JOB % ("", "echo ${{ secrets.OTHER }} ${{ toJSON(github) }}")
     )
+    assert gate.rule_iv(wf, tmp_path) == ([], 0)
+
+
+def test_the_old_token_name_no_longer_counts_as_the_release_token(tmp_path: pathlib.Path) -> None:
+    wf = _iv_dir(tmp_path, "w.yml", _IV_JOB % ("", "echo ${{ secrets.BWS_RELEASE_TOKEN }}"))
     assert gate.rule_iv(wf, tmp_path) == ([], 0)
