@@ -10,6 +10,7 @@ import pathlib
 import re
 import subprocess
 import threading
+import time
 
 import pytest
 
@@ -49,22 +50,23 @@ def repo(tmp_path, monkeypatch):
     return tmp_path
 
 
-def _collisions(repo, reader):
-    """Run `reader()` in a thread while 100 `git add` calls run; the add failures that name index.lock."""
+def _collisions(repo, reader, rounds=100, min_reads=MIN_OVERLAPPING_READS):
+    """Run `reader()` in a thread while `rounds` `git add` calls run; the add failures that name index.lock. At least `min_reads` reads must finish before the adds end."""
     stop = threading.Event()
-
+    # Each read's monotonic finish time: a read still running at `stop.set()` overlapped no add the count can vouch for (review e059e407.1).
     reads = []
 
     def loop():
         while not stop.is_set():
             reader()
-            reads.append(1)
+            reads.append(time.monotonic())
 
     pool = concurrent.futures.ThreadPoolExecutor(max_workers=1)
     looper = pool.submit(loop)
     failures = 0
+    adds_ended = None
     try:
-        for k in range(100):
+        for k in range(rounds):
             path = repo / ("n%d.txt" % k)
             path.write_text("y")
             done = subprocess.run(
@@ -75,11 +77,13 @@ def _collisions(repo, reader):
             )
             if done.returncode != 0 and "index.lock" in done.stderr:
                 failures += 1
+        adds_ended = time.monotonic()
     finally:
         stop.set()
         looper.result()  # re-raises whatever killed the reader, so a dead reader cannot pass vacuously
         pool.shutdown()
-    assert len(reads) >= MIN_OVERLAPPING_READS, f"only {len(reads)} reads overlapped the adds"
+    overlapping = [r for r in reads if r <= adds_ended]
+    assert len(overlapping) >= min_reads, f"only {len(overlapping)} reads overlapped the adds"
     return failures
 
 
@@ -95,6 +99,13 @@ def test_dirty_paths_never_collides_with_git_add(repo):
 
 def test_control_plain_status_still_collides(repo):
     assert _collisions(repo, lambda: _plain_status(repo)) > 0
+
+
+def test_control_a_read_that_finishes_after_the_adds_is_not_an_overlapping_read(repo):
+    """Review e059e407.1: a read still running when the adds end finishes after `stop.set()` and counts zero, so `min_reads=1` fails."""
+
+    with pytest.raises(AssertionError, match="only 0 reads overlapped"):
+        _collisions(repo, lambda: time.sleep(2), rounds=1, min_reads=1)
 
 
 class _Recorder:

@@ -9,6 +9,7 @@ import pathlib
 import subprocess
 import sys
 import threading
+import time
 
 import pytest
 
@@ -1227,27 +1228,50 @@ def test_refresh_resolve_a_record_that_cannot_be_written_puts_trees_and_pins_bac
     assert "refresh_stopped" not in record
 
 
-def test_a_background_status_read_cannot_hold_the_lease_index_lock(tmp_path):
-    """Finding eb30bfc1: `worktree lease`, `commit` and `land` end by starting a detached snapshot build that reads every lease with `git status`, and a plain status takes `index.lock` for an opportunistic refresh. A test's next `git add` or `git commit` in the lease then died on "index.lock: File exists" whenever the build was still running (seen 5 times in 25 runs under load, `-n 12`). The module sets GIT_OPTIONAL_LOCKS=0, which the detached build inherits; a status that runs beside a hundred index writes must leave every one of them alone."""
-    repo = make_repo(tmp_path.resolve())
-    tree = cut(repo)
+def _status_reads_beside_index_writes(tree, rounds=100, min_reads=5, read=None):
+    """Run `read` (default: `git status --porcelain` in `tree`) in a loop beside `rounds` index writes; at least `min_reads` reads must finish before the writes end."""
     stop = threading.Event()
-
+    # Each read's monotonic finish time: a read still running at `stop.set()` overlapped no write the count can vouch for (review e059e407.1).
     reads = []
+
+    def status():
+        spike.git(tree, "status", "--porcelain")
+
+    do_read = read or status
 
     def hammer():
         while not stop.is_set():
-            spike.git(tree, "status", "--porcelain")
-            reads.append(1)
+            do_read()
+            reads.append(time.monotonic())
 
     pool = concurrent.futures.ThreadPoolExecutor(max_workers=1)
     reader = pool.submit(hammer)
+    writes_ended = None
     try:
-        for n in range(100):
+        for n in range(rounds):
             spike.write(tree / "code.txt", "round %d\n" % n)
             spike.must(tree, "add", "--", "code.txt")
+        writes_ended = time.monotonic()
     finally:
         stop.set()
         reader.result()  # re-raises whatever killed the reader, so a dead reader cannot pass vacuously
         pool.shutdown()
-    assert len(reads) >= 5, f"only {len(reads)} status reads overlapped the 100 index writes"
+    overlapping = [r for r in reads if r <= writes_ended]
+    assert len(overlapping) >= min_reads, (
+        f"only {len(overlapping)} status reads overlapped the {rounds} index writes"
+    )
+
+
+def test_a_background_status_read_cannot_hold_the_lease_index_lock(tmp_path):
+    """Finding eb30bfc1: `worktree lease`, `commit` and `land` end by starting a detached snapshot build that reads every lease with `git status`, and a plain status takes `index.lock` for an opportunistic refresh. A test's next `git add` or `git commit` in the lease then died on "index.lock: File exists" whenever the build was still running (seen 5 times in 25 runs under load, `-n 12`). The module sets GIT_OPTIONAL_LOCKS=0, which the detached build inherits; a status that runs beside a hundred index writes must leave every one of them alone."""
+    repo = make_repo(tmp_path.resolve())
+    tree = cut(repo)
+    _status_reads_beside_index_writes(tree)
+
+
+def test_control_a_status_read_that_finishes_after_the_writes_is_not_an_overlapping_read(tmp_path):
+    """Review e059e407.1: a read still running when the write loop ends finishes after `stop.set()` and counts zero, so `min_reads=1` fails."""
+    repo = make_repo(tmp_path.resolve())
+    tree = cut(repo)
+    with pytest.raises(AssertionError, match="only 0 status reads overlapped"):
+        _status_reads_beside_index_writes(tree, rounds=1, min_reads=1, read=lambda: time.sleep(2))
