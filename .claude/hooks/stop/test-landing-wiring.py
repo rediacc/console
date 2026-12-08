@@ -1090,23 +1090,99 @@ def stop1_review_cases(check):
     )
 
 
+def _plant_lease(wl, lease_id):
+    """A real lease in the fixture project: a git checkout, a detached tree under `.claude/worktrees/<id>` cut at HEAD, its record under the git common dir, and one commit in the tree that no pick has landed."""
+
+    def git(cwd, *args):
+        done = subprocess.run(
+            ["git", "-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false", *args],
+            cwd=str(cwd),
+            capture_output=True,
+            text=True,
+            check=False,
+            env={
+                **{k: v for k, v in os.environ.items() if not k.startswith("GIT_")},
+                "GIT_AUTHOR_NAME": "t",
+                "GIT_AUTHOR_EMAIL": "t@example.invalid",
+                "GIT_COMMITTER_NAME": "t",
+                "GIT_COMMITTER_EMAIL": "t@example.invalid",
+            },
+        )
+        if done.returncode != 0:
+            raise SystemExit("fixture: git %s: %s" % (" ".join(args), done.stderr))
+        return done.stdout.strip()
+
+    proj = wl.proj
+    if not (proj / ".git").exists():
+        git(proj, "init", "-q", "-b", "main")
+        (proj / ".gitignore").write_text(".claude/\n.agent/\nagent/\n.ci/\n", encoding="utf-8")
+        (proj / "README.md").write_text("console\n", encoding="utf-8")
+        git(proj, "add", "--", ".gitignore", "README.md")
+        git(proj, "commit", "-q", "-m", "seed")
+    tree = proj / ".claude" / "worktrees" / lease_id
+    tree.parent.mkdir(parents=True, exist_ok=True)
+    git(proj, "worktree", "add", "-q", "--detach", str(tree), "HEAD")
+    records = proj / ".git" / "rediacc-worktrees"
+    records.mkdir(parents=True, exist_ok=True)
+    (records / ("%s.json" % lease_id)).write_text(
+        json.dumps(
+            {
+                "id": lease_id,
+                "path": str(tree),
+                "base": {".": git(proj, "rev-parse", "HEAD")},
+                "owner": wlfix.ME,
+                "cut_from": "main",
+                "agent": "",
+                "boxes": [],
+                "created_at": "2026-12-08T10:00:00Z",
+            }
+        ),
+        encoding="utf-8",
+    )
+    (tree / "a.txt").write_text("a\n", encoding="utf-8")
+    git(tree, "add", "--", "a.txt")
+    git(tree, "commit", "-q", "-m", "feat: one")
+
+
 def land_lease_cases(tmp):
-    """`--lease` admits `worker:land:<one lease id>` (the report fold's placeholder) and nothing wider."""
+    """`--lease` admits `worker:land:<one lease id>` (the report fold's placeholder) for a lease that holds an unlanded commit, and nothing wider: an absent lease is refused as absent."""
     wl = wlfix.Fixture(tmp / "land-lease")
     wl.setup()
     added = wl.cli("--add", wlfix.ME, "wait for the landing of a lease")
     item = added.out.split("#", 1)[1].split(":")[0]
 
-    def lease(worker):
-        return wl.cli("--lease", wlfix.ME, item, "+30", worker)
+    def lease(worker, on=None):
+        return wl.cli("--lease", wlfix.ME, on or item, "+30", worker)
 
     got = lease("worker:land:d778be9d-652")
     T.check("lease: worker:land:<absent lease> is refused", got.rc != 0, True)
     T.check("lease: the refusal names the lease", "d778be9d-652" in got.err, True)
     T.check(
+        "lease: the refusal is the absent-lease one",
+        "lease d778be9d-652 has no tree and no pin in this checkout" in got.err,
+        True,
+    )
+    T.check(
         "lease: the stored worker is absent",
         "land:d778be9d-652" in wl.wl_events(),
         False,
+    )
+    _plant_lease(wl, "d778be9d-653")
+    present = (
+        wl.cli("--add", wlfix.ME, "wait for the landing of a present lease")
+        .out.split("#", 1)[1]
+        .split(":")[0]
+    )
+    got = lease("worker:land:d778be9d-653", on=present)
+    T.check(
+        "lease: worker:land:<lease holding an unlanded commit> is admitted",
+        (got.rc, "leased #%s" % present in got.out),
+        (0, True),
+    )
+    T.check(
+        "lease: the stored worker is land:<lease>",
+        "land:d778be9d-653" in wl.wl_events(),
+        True,
     )
     for label, worker in (
         ("an empty lease id", "worker:land:"),

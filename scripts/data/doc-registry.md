@@ -601,7 +601,7 @@ Scans: the `hooks` wiring in .claude/settings.json, closed transitively over the
 | .claude/hooks/stop/wl_plainwords.py | (none) | via .claude/hooks/stop/wl_checks.py | py |
 | .claude/hooks/stop/wl_planbind.py | (none) | via .claude/rediacc_hooks/tests/test_wl_planbind.py | py |
 | .claude/hooks/stop/wl_planbox.py | (none) | via .claude/hooks/stop/wl_boxaudit.py | py |
-| .claude/hooks/stop/wl_planconc.py | (none) | via .claude/hooks/stop/test-landclaim.py | py |
+| .claude/hooks/stop/wl_planconc.py | (none) | via .claude/hooks/stop/test-plandeps.py | py |
 | .claude/hooks/stop/wl_plandeps.py | (none) | via .claude/hooks/stop/test-depgate.py | py |
 | .claude/hooks/stop/wl_planenforce.py | (none) | via .claude/hooks/stop/test-depgate.py | py |
 | .claude/hooks/stop/wl_planfid.py | (none) | via .claude/hooks/stop/test-planenforce.py | py |

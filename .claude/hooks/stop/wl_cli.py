@@ -2913,7 +2913,7 @@ def _item_cli(argv, worklist):
 
 
 def _landclaim_refusal(root, rec, text, transcript, me):
-    """`wl_landclaim.tick_refusal` for one tick, its ASKED: verified against the lead's transcript. A guard that raises refuses an item bound to a lease or evidence claiming one landed, naming the error; any other tick is not its to judge."""
+    """`wl_landclaim.tick_refusal` for one tick, its ASKED: verified against the lead's transcript. A guard that raises (its import included) refuses an item bound to a lease or evidence claiming one landed, naming the error; any other tick is not its to judge. The binding is read here with the guard's own rule (`wl_landclaim.bound_leases`: a `land:<id>` worker, with or without a `worker:` prefix), inline, because the guard module may be what failed."""
     try:
         import wl_landclaim as LC
 
@@ -2922,7 +2922,8 @@ def _landclaim_refusal(root, rec, text, transcript, me):
         )
     except Exception as exc:
         workers = [*(rec.get("lease_workers") or []), rec.get("worker") or ""]
-        if any(str(w).startswith("land:") for w in workers) or "landed" in (text or "").lower():
+        bound = any(str(w or "").removeprefix("worker:").startswith("land:") for w in workers)
+        if bound or "landed" in (text or "").lower():
             return (
                 "the landed-claim guard raised %s: %s, so the landing is unread and the tick is not admitted"
                 % (

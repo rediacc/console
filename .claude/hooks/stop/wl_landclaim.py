@@ -7,7 +7,7 @@ THE RULINGS, and where each is enforced here:
     R1  Records decide. An item bound to a lease closes only when the landing records show every commit of that lease landed, whatever the note says. The bound leases are every `land:<id>` in the item's lease history (`lease_workers`, wl_store), so a release before the tick, or a re-lease to the lead, still binds. `count` reads them; `tick_refusal` refuses.
     R2  Never-land. A bound lease that will never land closes the item only with a `never-land:<lease>` token AND one of: a never hold whose `--by` names a lease that itself passes R1 (or an ASKED: the transcript verifies), a verified ASKED: in the evidence, a landed commit carrying `Supersedes-Lease: <lease>`, or superseded-ledger `dropped` rows covering every unlanded commit. A bare `--never` hold without `--by` admits nothing. `never_land`.
     R3  Gone lease. A lease with no tree and no pin left closes its item only with a trace: a `Lease: <id>` trailer commit on the live tip of the console or a submodule, a superseded-ledger row naming the lease, or a gc `rediacc-lease-collected.jsonl` row (written under the git common dir by the lease collector from 2026-12-08). No trace refuses; a verified ASKED: is the exit. `trace`.
-    R4  Scope. `--plan-tick` refuses a box IN-FLIGHT in a lease that holds unlanded commits unless that lease is held never-land (`plantick_refusal`, called from wl_planrec.plan_tick), and the Stop hook lists every ticked item of the session whose bound lease still holds unlanded commits (`audit`), so each gets a new open item.
+    R4  Scope. `--plan-tick` refuses a box IN-FLIGHT in a lease that holds unlanded commits unless that lease is held never-land with a superseder named (`--never --by`; a bare `--never` or a `do not land` reason alone admits nothing, as in R2) (`plantick_refusal`, called from wl_planrec.plan_tick), and the Stop hook lists every ticked item of the session whose bound lease still holds unlanded commits (`audit`), so each gets a new open item.
 
 THE CLAIM CHECK (C). Evidence that claims "landed <lease>" must cite only commits OF that lease: a commit whose `Lease:` trailer is the id (the land run stamps every pick, submodule and migration picks included), one whose `(cherry picked from commit <sha>)` line names one of the lease's own commits (base..HEAD, the pin, the heads a refresh replaced), a superseded-ledger landed sha of that lease, or a console commit that moves a gitlink over such a commit. A pick line alone is never enough: three of the four incident shas were real picks of other leases.
 
@@ -33,8 +33,6 @@ LEASE_TRAILER = "Lease"
 SUPERSEDES_TRAILER = "Supersedes-Lease"
 # gc's record of a lease it collected, one JSON row per lease (`id`, `time`, `why`, `landed`), directly under the git common dir. Mirrors COLLECTED_LEDGER in `.ci/rediacc_ci/dev/worktree_lease.py`, which writes it.
 COLLECTED_LOG = "rediacc-lease-collected.jsonl"
-# The hold reason prefix that marks a lease never-land, the words wl_planconc.NEVER_LAND_PREFIX and wl_boxaudit.NEVER_LAND_REASON read.
-NEVER_LAND_REASON = "do not land"
 IN_FLIGHT = "IN-FLIGHT"
 
 ID_CHARS = r"[A-Za-z0-9][A-Za-z0-9._-]*"
@@ -87,7 +85,7 @@ def _read_jsonl(path):
 
 
 class Reader:
-    """One checkout's lease facts, read once: the world (`wl_worktrees.read_world`), the superseded ledger, gc's collected log, and the checkouts (console and each submodule) commits are probed in."""
+    """One checkout's lease facts, read once: the world (`wl_worktrees.read_world`), the superseded ledger, gc's collected log, and the checkouts (console and each submodule) commits are probed in. `doubt` names why the submodule list did not read, "" when it did."""
 
     def __init__(self, root, world=None):
         self.root = pathlib.Path(root)
@@ -99,7 +97,9 @@ class Reader:
         landing = C.landing_record(self.root)
         self.landing_branch = landing["branch"] if landing else ""
         self.checkouts = [(W.CONSOLE, self.root)]
-        for rel, _branch in _submodules(self.root):
+        # Why the submodule checkouts could not be listed, "" when they were: a claim or trace that finds nothing in the console alone names it rather than reading as absent.
+        subs, self.doubt = _submodules(self.root)
+        for rel, _branch in subs:
             path = self.root / rel
             if (path / ".git").exists():
                 self.checkouts.append((rel, path))
@@ -315,8 +315,13 @@ class Reader:
                     "neither its `Lease:` trailer, nor a `(cherry picked from commit ...)` line naming "
                     "one of the lease's own commits, nor a superseded-ledger landed sha of the lease, "
                     "nor a gitlink move over such a commit. Cite the lease's own landed pick (the "
-                    "`land` run prints each as `step pick ... rc=0`), never a sha found by a text search."
-                    % (" and ".join(leases), sha, " or ".join(leases))
+                    "`land` run prints each as `step pick ... rc=0`), never a sha found by a text search.%s"
+                    % (
+                        " and ".join(leases),
+                        sha,
+                        " or ".join(leases),
+                        " Only the console was probed: %s." % self.doubt if self.doubt else "",
+                    )
                 )
         return ""
 
@@ -344,7 +349,7 @@ class Reader:
         return found, ""
 
     def trace(self, lease_id):
-        """(what traces the gone lease, "") or ("", "") for none, or ("", why) for a probe that failed (R3)."""
+        """(what traces the gone lease, "") or ("", "") for none, or ("", why) for a probe that failed (R3), the unread submodule list (`doubt`) included when nothing in the console traces it."""
         for row in self.collected:
             if self._collected_id(row) == lease_id:
                 return "gc's rediacc-lease-collected.jsonl row (%s)" % (
@@ -358,7 +363,7 @@ class Reader:
             return "", why
         if found:
             return "the stamped commit %s in %s" % (found[0][1][:SHA_SHOWN], found[0][0]), ""
-        return "", ""
+        return "", self.doubt
 
     def passes_r1(self, lease_id):
         """(True, "") when the lease landed or is gone with a trace, else (False, why)."""
@@ -447,10 +452,21 @@ class Reader:
 
 
 def _submodules(root):
-    """The submodules of `root`; wl_git.submodules already reads a missing .gitmodules as none, so any other error is a real fault and propagates."""
+    """([(path, branch)] of the submodules `.gitmodules` lists, "") or ([], why) when the file exists and cannot be read. No `.gitmodules` is a checkout with no submodule, not a doubt."""
     import wl_git
 
-    return wl_git.submodules(str(root))
+    path = pathlib.Path(root) / ".gitmodules"
+    if not path.exists():
+        return [], ""
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        return [], "%s could not be read (%s: %s), so no submodule checkout was probed" % (
+            path,
+            type(exc).__name__,
+            exc,
+        )
+    return wl_git.parse_gitmodules(text), ""
 
 
 def _shas_line(commits):
@@ -556,17 +572,12 @@ def lease_worker_refusal(root, lease_id, reader=None):
 
 
 def _never_hold(hold):
-    if not hold:
-        return False
-    if not isinstance(hold, dict):
-        return str(hold).strip().lower().startswith(NEVER_LAND_REASON)
-    return bool(hold.get("never")) or str(hold.get("reason") or "").strip().lower().startswith(
-        NEVER_LAND_REASON
-    )
+    """True for a `./run.sh worktree hold --never --by <superseder>` record. A bare `--never`, or a `do not land` reason with no never flag, admits nothing (R2): free text never closes a box."""
+    return isinstance(hold, dict) and bool(hold.get("never")) and bool(str(hold.get("by") or ""))
 
 
 def plantick_refusal(root, rel, sig, rows=None, holds=None):
-    """ "" unless box `sig` of plan `rel` is IN-FLIGHT in a lease holding unlanded commits that is not held never-land (R4), else the refusal. `rows` is `wl_boxaudit.bindings(root)` and `holds` the lease holds (`wl_worktrees.read_world(root)["holds"]`), each read here when not given."""
+    """ "" unless box `sig` of plan `rel` is IN-FLIGHT in a lease holding unlanded commits that is not held never-land with a superseder (`_never_hold`, R4), else the refusal. `rows` is `wl_boxaudit.bindings(root)` and `holds` the lease holds (`wl_worktrees.read_world(root)["holds"]`, which carry the `never` and `by` fields; a row's own `hold` carries only an item and a reason and admits nothing), each read here when not given."""
     if rows is None:
         import wl_boxaudit
 
@@ -585,7 +596,7 @@ def plantick_refusal(root, rel, sig, rows=None, holds=None):
     lease_id = str(row.get("lease") or "")
     if holds is None:
         holds = W.read_world(root)["holds"]
-    if _never_hold(row.get("hold")) or _never_hold(holds.get(lease_id)):
+    if _never_hold(holds.get(lease_id)):
         return ""
     return (
         "box %s of %s is IN-FLIGHT in lease %s, which holds %d unlanded commit(s) (R4): the box "
@@ -596,6 +607,15 @@ def plantick_refusal(root, rel, sig, rows=None, holds=None):
 
 
 OPEN_STATES = (" ", "?", ">")
+
+
+def _names_lease(text, lease_id):
+    """True when `text` names `lease_id` as a whole token: `d778be9d-1104` does not name `d778be9d-110`, and a trailing sentence period still ends the id."""
+    return bool(
+        re.search(
+            r"(?<![A-Za-z0-9._-])" + re.escape(lease_id) + r"(?!\.?[A-Za-z0-9_-])", text or ""
+        )
+    )
 
 
 def audit(root, items, session_id, reader=None):
@@ -612,7 +632,8 @@ def audit(root, items, session_id, reader=None):
     for rec in items or ():
         if rec.get("state") in OPEN_STATES:
             reopened.update(bound_leases(rec))
-            reopened.update(lid for _r, lid in candidates if lid in str(rec.get("text") or ""))
+            text = str(rec.get("text") or "")
+            reopened.update(lid for _r, lid in candidates if _names_lease(text, lid))
     out = []
     seen = set()
     for rec, lease_id in candidates:

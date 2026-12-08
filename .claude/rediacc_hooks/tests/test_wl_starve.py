@@ -25,6 +25,7 @@ WA = wlfix.import_wl("wl_armed")
 HINTS = wlfix.import_wl("wl_hints")
 STORESTATUS = wlfix.import_wl("wl_storestatus")
 BOXREADY = wlfix.import_wl("wl_boxready")
+LANDQUEUE = wlfix.import_wl("wl_landqueue")
 
 KEY = "starving-hold"
 READY = "ready-unstaffed"
@@ -328,14 +329,43 @@ def test_running_leases_reads_the_lock_and_the_check_markers(tmp_path, monkeypat
 
 
 def test_a_deferred_listing_that_does_not_read_is_named(tmp_path) -> None:
+    """With the deferred listing unread the lease may well be deferred, so the text says the listing does not read and never "no land queue entry", the wording that read as a dropped lease on 2026-12-08 (review add0447a.1). The hold still starves: nothing is shown moving it."""
     holds = {"d778be9d-5": lease_hold("lease:d778be9d-4")}
     records = {"d778be9d-5": {"agent": "", "boxes": [{"sig": "abababab"}]}}
     rd = readers(tmp_path, [], holds=holds, records=records)
-    rd["deferred"] = lambda: ({}, "the land queue's deferred listing does not read (OSError: x)")
+    rd["deferred"] = lambda: (None, "the land queue's deferred listing does not read (OSError: x)")
     rd["resolve"] = lambda _kind, _ref: (False, "")
     got = S.assess(tmp_path, [], ME, NOW, set(), cap_dict(), "", readers=rd)
     assert "the land queue's deferred listing does not read (OSError: x)" in got["problems"]
+    assert [h["id"] for h in got["starved"]] == ["d778be9d-5"]
+    assert (
+        "lease d778be9d-4 has no pending or running land queue entry and no live writer, and "
+        "whether the land queue lists it as deferred does not read"
+    ) in got["text"]
+    assert "has no land queue entry" not in got["text"]
+
+
+def test_the_deferred_reader_returns_none_when_the_listing_fails(monkeypatch) -> None:
+    """`deferred_leases` hands an unread listing on as None, never as an empty listing that reads as "no lease is deferred"."""
+
+    def boom(_common):
+        raise OSError("x")
+
+    monkeypatch.setattr(LANDQUEUE, "_common_dir", lambda: "/nonexistent")
+    monkeypatch.setattr(LANDQUEUE, "queue_view", boom)
+    got, problem = S.deferred_leases()
+    assert got is None
+    assert problem == "the land queue's deferred listing does not read (OSError: x)"
+
+
+def test_control_a_read_empty_deferred_listing_says_no_land_queue_entry(tmp_path) -> None:
+    holds = {"d778be9d-5": lease_hold("lease:d778be9d-4")}
+    records = {"d778be9d-5": {"agent": "", "boxes": [{"sig": "abababab"}]}}
+    rd = readers(tmp_path, [], holds=holds, records=records)
+    rd["resolve"] = lambda _kind, _ref: (False, "")
+    got = S.assess(tmp_path, [], ME, NOW, set(), cap_dict(), "", readers=rd)
     assert "lease d778be9d-4 has no land queue entry and no live writer" in got["text"]
+    assert "does not read" not in got["text"]
 
 
 def test_control_a_lease_hold_whose_lease_is_queued_is_silent(tmp_path) -> None:

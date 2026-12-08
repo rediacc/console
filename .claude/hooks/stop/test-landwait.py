@@ -3,13 +3,15 @@
 
     python3 .claude/hooks/stop/test-landwait.py
 
-Auto-discovered by TAILED in .claude/rediacc_hooks/tests/test_hooks_delegates.py. An item whose work waits in the landing queue stays in flight past its `until` stamp while the queue lists the lease as pending, running or deferred; it fails closed once the lease lands, is held never-land or leaves the queue, and when the queue cannot be read the `until` stamp decides. Nothing here touches the real store or queue: the fold is built in memory and the queue reader is a fake.
+Auto-discovered by TAILED in .claude/rediacc_hooks/tests/test_hooks_delegates.py. An item whose work waits in the landing queue stays in flight past its `until` stamp while the queue lists the lease as pending or running with a live drainer, or as deferred; it fails closed once the lease lands, is held never-land or leaves the queue, or once the drainer that would run its entry is dead, and when the queue cannot be read the `until` stamp decides. The roster reads the same stamp: a stamped item is not an open item there. Nothing here touches the real store or queue: the fold is built in memory and the queue reader is a fake.
 """
 
 import importlib.util
 import pathlib
+import tempfile
 
 import wl_landqueue as LQ
+import wl_roster as R
 import wl_store as S
 
 _CI = pathlib.Path(__file__).resolve().parents[3] / ".ci" / "rediacc_ci"
@@ -25,7 +27,7 @@ def _by_file(name):
 
 
 controls = _by_file("controls")
-T = controls.Controls("landwait", floor=12)
+T = controls.Controls("landwait", floor=24)
 check = T.check
 
 ME = "deadbeef"
@@ -105,14 +107,17 @@ check("a non-land worker: still fails closed", len(got[0]), 1)
 
 
 class FakeQueue:
-    def __init__(self, queued, deferred):
-        self._q, self._d = queued, deferred
+    def __init__(self, queued, deferred, drainer=True):
+        self._q, self._d, self._alive = queued, deferred, drainer
 
     def queued_ids(self, _common):
         return set(self._q)
 
     def deferred_leases(self, _common):
         return dict(self._d)
+
+    def _drainer_alive(self, _common):
+        return self._alive
 
 
 def waiting_with(fake):
@@ -137,6 +142,38 @@ check("land_waiting: queued lease counts", "q1" in got_set, True)
 check("land_waiting: deferred lease counts", "d1" in got_set, True)
 check("land_waiting: a held-never-land deferral does not count", "h1" in got_set, False)
 check("land_waiting: a lease the queue does not list does not count", "z9" in got_set, False)
+
+# A queue entry waits on the drainer that runs it, exactly as `covered` reads it: with the drainer dead nothing runs the entry, so its item fails closed; a deferral is not the drainer's and still counts.
+dead = waiting_with(FakeQueue({"q1"}, {"d1": {"why": "pick conflict in a.py"}}, drainer=False))
+check("land_waiting: a queued lease with a dead drainer does not count", "q1" in dead, False)
+check("land_waiting: a deferred lease with a dead drainer still counts", "d1" in dead, True)
+alive = waiting_with(FakeQueue({"q1"}, {}, drainer=True))
+check("land_waiting: control, a queued lease with a live drainer counts", "q1" in alive, True)
+
+# The roster reads the stamp classify_items leaves: an expired `land:<lease>` item stamped land-waiting is not open work in hand; the same item unstamped is.
+
+
+def roster_open(stamped):
+    rec = land_item("c3c3c3c3", "d778be9d-1")
+    if stamped:
+        rec["land_waiting"] = True
+    where = tempfile.mkdtemp(prefix="landwait-roster-")
+    v = R.roster(
+        {"cwd": where, "session_id": SID, "background_tasks": []},
+        Fold([rec]),
+        SID,
+        state_doc={},
+        cwd=where,
+    )
+    return v["open"], [i for i, _w, _why in v["unknown"]]
+
+
+opened, unknown = roster_open(True)
+check("roster: a land-waiting expired item is not open", opened, [])
+check("roster: a land-waiting expired item stays under its land worker", unknown, ["c3c3c3c3"])
+opened, unknown = roster_open(False)
+check("roster: control, the same item unstamped is open", opened, ["c3c3c3c3"])
+check("roster: control, the unstamped item is under no worker", unknown, [])
 
 
 class BrokenQueue(FakeQueue):

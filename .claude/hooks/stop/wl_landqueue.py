@@ -83,9 +83,9 @@ HELD_DEFERRAL = "is held for "
 
 
 def land_waiting(common):
-    """The lease ids the land queue under `common` still attends to: an entry whose batch has not run or still runs, or a deferral that is not a hold (`HELD_DEFERRAL`: the lease never lands on purpose). The queue's own readers (`queued_ids`, `deferred_leases`) decide; a lease that landed, is held never-land or left the queue is not listed. Raises when the queue cannot be read."""
+    """The lease ids the land queue under `common` still attends to: an entry whose batch has not run or still runs while the drainer lives (the same reading as `covered`), or a deferral that is not a hold (`HELD_DEFERRAL`: the lease never lands on purpose). The queue's own readers (`queued_ids`, `_drainer_alive`, `deferred_leases`) decide; a lease that landed, is held never-land or left the queue is not listed, nor a queued one whose drainer is dead, since nothing runs its entry. Raises when the queue cannot be read."""
     lq = _land_queue()
-    out = set(lq.queued_ids(common))
+    out = set(lq.queued_ids(common)) if lq._drainer_alive(common) else set()
     for lease_id, entry in lq.deferred_leases(common).items():
         if not str((entry or {}).get("why") or "").startswith(HELD_DEFERRAL):
             out.add(lease_id)

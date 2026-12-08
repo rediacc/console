@@ -742,7 +742,83 @@ def case_unknown_refuses():
     )
 
 
+def case_raised_guard_fails_closed():
+    """wl_cli._landclaim_refusal when the guard itself raises: every spelling of a `land:` binding that `bound_leases` reads refuses, naming the error, and an unbound tick that claims nothing is not the guard's to judge."""
+    import wl_cli
+    import wl_landclaim as LC
+
+    def boom(*_a, **_k):
+        raise RuntimeError("planted guard failure")
+
+    saved = LC.tick_refusal
+    LC.tick_refusal = boom
+    try:
+        for label, rec in (
+            ("a land:<id> history entry", {"lease_workers": ["land:cafe0000-1"], "worker": ""}),
+            (
+                "a worker:land:<id> history entry",
+                {"lease_workers": ["worker:land:cafe0000-1"], "worker": ""},
+            ),
+            ("a land:<id> current worker", {"lease_workers": [], "worker": "land:cafe0000-1"}),
+            (
+                "a worker:land:<id> current worker",
+                {"lease_workers": [], "worker": "worker:land:cafe0000-1"},
+            ),
+        ):
+            check(
+                "raised guard: %s binds as bound_leases reads it" % label,
+                LC.bound_leases(rec),
+                ["cafe0000-1"],
+            )
+            got = wl_cli._landclaim_refusal(TOP, rec, "research only, rc=0", "", ME)
+            check(
+                "raised guard: %s refuses, naming the error" % label,
+                "planted guard failure" in got and "not admitted" in got,
+                True,
+            )
+        check(
+            "raised guard: an unbound tick that claims no landing is not refused",
+            wl_cli._landclaim_refusal(
+                TOP, {"lease_workers": ["abc123"], "worker": "abc123"}, "done, rc=0", "", ME
+            ),
+            "",
+        )
+    finally:
+        LC.tick_refusal = saved
+
+
 # ---------------------------------------------------------------- --lease worker:land:<id>
+
+
+def case_unreadable_submodules_named():
+    """A `.gitmodules` that cannot be read is named as the reader's doubt, and a gone lease with no trace reports it as the probe that failed, never as a silent console-only search."""
+    fx = Fx("gitmodules")
+    mod = lc()
+    if isinstance(mod, Exception):
+        check("wl_landclaim imports (gitmodules)", str(mod), True)
+        return
+    check("submodules: a readable .gitmodules leaves no doubt", mod.Reader(fx.root).doubt, "")
+    gm = fx.root / ".gitmodules"
+    gm.unlink()
+    gm.mkdir()
+    r = mod.Reader(fx.root)
+    check(
+        "submodules: an unreadable .gitmodules is the reader's doubt",
+        ".gitmodules" in getattr(r, "doubt", ""),
+        True,
+    )
+    desc, why = r.trace("cafe0000-9")
+    check(
+        "submodules: a gone lease's trace names the unread submodule list",
+        (desc, ".gitmodules" in why),
+        ("", True),
+    )
+    gm.rmdir()
+    check(
+        "submodules: no .gitmodules at all is no submodule and no doubt",
+        mod.Reader(fx.root).doubt,
+        "",
+    )
 
 
 def case_lease_validation():
@@ -875,17 +951,45 @@ def case_plantick_rows():
         "",
     )
     check(
-        "R4 rows: a never hold on the lease admits",
+        "R4 rows: a never hold naming a superseder admits",
         mod.plantick_refusal(
-            "/nonexistent", rel, "abcd1234", rows=rows, holds={"x-1": {"never": True}}
+            "/nonexistent",
+            rel,
+            "abcd1234",
+            rows=rows,
+            holds={"x-1": {"never": True, "by": "x-2", "reason": "do not land: redone"}},
         ),
         "",
     )
+    check(
+        "R4 rows: a bare never hold with no superseder admits nothing (R2)",
+        "IN-FLIGHT"
+        in mod.plantick_refusal(
+            "/nonexistent",
+            rel,
+            "abcd1234",
+            rows=rows,
+            holds={"x-1": {"never": True, "by": "", "reason": "do not land: redone"}},
+        ),
+        True,
+    )
     held = {(rel, "abcd1234"): dict(row, hold={"item": "", "reason": "Do not land: redone"})}
     check(
-        "R4 rows: a `do not land` hold reason admits, as wl_planconc reads it",
-        mod.plantick_refusal("/nonexistent", rel, "abcd1234", rows=held, holds={}),
-        "",
+        "R4 rows: a `do not land` reason on the box's hold row alone admits nothing",
+        "IN-FLIGHT" in mod.plantick_refusal("/nonexistent", rel, "abcd1234", rows=held, holds={}),
+        True,
+    )
+    check(
+        "R4 rows: a `do not land` reason on a hold with no never flag admits nothing",
+        "IN-FLIGHT"
+        in mod.plantick_refusal(
+            "/nonexistent",
+            rel,
+            "abcd1234",
+            rows=rows,
+            holds={"x-1": {"never": False, "by": "", "reason": "do not land: redone"}},
+        ),
+        True,
     )
 
 
@@ -945,6 +1049,18 @@ def case_audit():
     check(
         "audit: an open item bound to the same lease stands the row down",
         mod.audit(fx.root, [bad, reopened], SID),
+        [],
+    )
+    longer = dict(reopened, text="land cafe0000-10 again (cafe0000)", lease_workers=[], worker="")
+    check(
+        "audit: an open item naming a longer lease id does not stand down the shorter one",
+        [(r["item"], r["lease"]) for r in mod.audit(fx.root, [bad, longer], SID)],
+        [("aa11", "cafe0000-1")],
+    )
+    named = dict(longer, text="land cafe0000-1. again (cafe0000)")
+    check(
+        "audit: an open item naming the lease id itself stands the row down",
+        mod.audit(fx.root, [bad, named], SID),
         [],
     )
     peer = dict(bad, owner="babe0000")
@@ -1028,6 +1144,8 @@ CASES = [
     case_gone_without_trace,
     case_gone_ledger_trace,
     case_unknown_refuses,
+    case_raised_guard_fails_closed,
+    case_unreadable_submodules_named,
     case_lease_validation,
     case_plantick_inflight,
     case_plantick_rows,
@@ -1047,9 +1165,11 @@ def main():
             check("%s fixture" % case.__name__, str(exc)[-500:], "no fixture failure")
         except Exception as exc:
             check("%s raised" % case.__name__, "%s: %s" % (type(exc).__name__, exc), "no exception")
-    # The floor binds the whole file; a named run checks only what it ran.
+    # The floor binds the whole file and is the exact count it runs, so a control that stops running fails the run instead of hiding under a lower floor; a named run checks only what it ran.
     if only:
         T.floor = 0
+    else:
+        check("the floor is the exact count of controls this file runs", T.count, FLOOR)
     code = 0 if T.report() else 1
     shutil.rmtree(TOP, ignore_errors=True)
     sys.exit(code)
