@@ -1658,6 +1658,13 @@ def test_control_a_redirect_pair_is_no_placeholder():
     assert run.has_placeholder("ls <id>")
 
 
+def test_a_placeholder_followed_by_an_ampersand_is_still_a_placeholder():
+    """545714ae.1: only the `N>&M` descriptor duplication is exempt, not every tag followed by `&`."""
+    assert run.has_placeholder("cmd <id>&& next")
+    assert run.has_placeholder("cmd <id>& next")
+    assert not run.has_placeholder("cmd <in 2>&1")
+
+
 # ---- `land --batch` (finding #401d5201): one generate and one gate run for many leases ----
 
 NONE_BOX = "feat: x\n\nPR-TASK: 1\nPlan-Box: none -- fixture commit that serves no plan box\n"

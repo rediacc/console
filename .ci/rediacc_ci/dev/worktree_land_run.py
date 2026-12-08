@@ -113,8 +113,8 @@ LAND_CHECK_RE = re.compile(r"^Land-Check:\s*(.+?)\s*$", re.MULTILINE)
 APPLY_TICKS_SUMMARY_RE = re.compile(r"^apply-ticks: \d+ row\(s\)", re.MULTILINE)
 ACCEPT_RE = re.compile(r"`([^`]+)`\s+rc 0\b")
 # A placeholder may be several words (`<the canary tests>`, met in a batch landing on 2026-12-06), but it never ends in a space,
-# so a real redirect pair such as `cmd <in >out` is not one, and it is never followed by `&`, so `cmd <in 2>&1` (stdin from `in`, stderr to stdout) is not one either.
-PLACEHOLDER_RE = re.compile(r"<[A-Za-z](?:[\w -]*\w)?>(?!&)")
+# so a real redirect pair such as `cmd <in >out` is not one, and it is not followed by `&` and a file descriptor, so `cmd <in 2>&1` (stdin from `in`, stderr to stdout) is not one either, while `cmd <id>&& next` is.
+PLACEHOLDER_RE = re.compile(r"<[A-Za-z](?:[\w -]*\w)?>(?!&[0-9-])")
 QUOTED_RE = re.compile(r"\"[^\"]*\"|'[^']*'")
 
 
