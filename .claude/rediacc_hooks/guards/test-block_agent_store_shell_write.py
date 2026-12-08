@@ -326,6 +326,22 @@ WORLD_CASES = [
         "python3 - <<'EOF'\nimport pathlib, sys, tempfile\nW = pathlib.Path(tempfile.mkdtemp())\n(W / sys.argv[1] / 'agent/reggate/main.jsonl').write_text('x')\nEOF",
         True,
     ),
+    # A fold cut at its bounds still refuses a store piece the path reaches (review c322389f.2, .3).
+    (
+        "a store path split across a name bound a fifth time",
+        "python3 - <<'EOF'\nimport gzip\ns = 'a/'\ns = 'b/'\ns = 'c/'\ns = 'd/'\ns = 'agent/'\nt = 'reggate/main.jsonl'\ngzip.open(s + t, 'at')\nEOF",
+        True,
+    ),
+    (
+        "a store path past sixteen combinations",
+        "python3 - <<'EOF'\nimport os\na = 'x'\na = 'y'\nb = 'x'\nb = 'y'\nc = 'x'\nc = 'y'\nd = 'x'\nd = 'y'\ne = 'q'\ne = 'agent'\nopen(os.path.join(a, b, c, d, e, 'ledgers', 'effort-outcomes.jsonl'), 'a')\nEOF",
+        True,
+    ),
+    (
+        "a name bound five times to plain pieces",
+        "python3 - <<'EOF'\nimport gzip\ns = 'a/'\ns = 'b/'\ns = 'c/'\ns = 'd/'\ns = 'e/'\ngzip.open(s + 'out.txt', 'at')\nEOF",
+        False,
+    ),
 ]
 
 SHELL_CASES = load_table(STEM, "SHELL_CASES")

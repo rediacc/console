@@ -249,6 +249,10 @@ def _py_os_flags_read(node):
 _PY_TEMP_MAKERS = frozenset(("mkdtemp", "TemporaryDirectory"))
 # Where a temporary directory made with `dir=` stands in a folded path: the directory it names, then this marker for the fresh name. A NUL is no character of a real path.
 _TEMP_MARK = "/\0tmp\0"
+# A piece of a store path in the text a write's path reaches: the agent directory as a component, or a store directory name.
+_STORE_PIECE = re.compile(
+    r"(?<![\w.-])agent(?![\w.-])|(?<![\w.-])(?:reggate|worklist|ledgers)(?![\w.-])"
+)
 # A directory naming the repo's agent/ directory or a path inside it.
 _AGENT_DIR = re.compile(r"(?:\A|/)agent(?:/|\Z)")
 
@@ -305,7 +309,9 @@ def _py_store_write(code, env=None):
         if isinstance(expr, ast.Constant):
             return [expr.value] if isinstance(expr.value, str) else [""]
         if isinstance(expr, ast.Name) and depth < _PY_RESOLVE_DEPTH:
-            return [t for v in bound.get(expr.id, ())[:4] for t in folded(v, depth + 1)] or [""]
+            values = bound.get(expr.id, ())
+            cut[0] = cut[0] or len(values) > 4
+            return [t for v in values[:4] for t in folded(v, depth + 1)] or [""]
         sep, parts = "", []
         if isinstance(expr, ast.BinOp) and isinstance(expr.op, (ast.Add, ast.Div)):
             sep, parts = ("/" if isinstance(expr.op, ast.Div) else ""), [expr.left, expr.right]
@@ -324,8 +330,13 @@ def _py_store_write(code, env=None):
             return [""]
         out = [""]
         for i, part in enumerate(parts):
-            out = [a + (sep if i else "") + b for a in out for b in folded(part, depth)][:16]
+            out = [a + (sep if i else "") + b for a in out for b in folded(part, depth)]
+            cut[0] = cut[0] or len(out) > 16
+            out = out[:16]
         return out
+
+    # Set when a fold dropped bindings or combinations past its bounds (review c322389f.2, .3): the strings it returned are not every string the path can be.
+    cut = [False]
 
     def texts(expr, depth, seen):
         yield ast.get_source_segment(code, expr) or ""
@@ -371,7 +382,12 @@ def _py_store_write(code, env=None):
         # A write rooted under a directory the program creates fresh is no repo store (a guard suite's scratch world); the predicate is the walk's, so this reading and the walk's records agree.
         targets = [t for t in _py_targets(node) if not temp(t)]
         for target in targets:
-            if any(STORE_TEXT.search(t) or _agent_temp_store(t) for t in texts(target, 0, set())):
+            cut[0] = False
+            seen = list(texts(target, 0, set()))
+            if any(STORE_TEXT.search(t) or _agent_temp_store(t) for t in seen):
+                return True
+            # A fold cut short may have dropped the combination that spells a store, so a store piece anywhere in what the path reaches refuses.
+            if cut[0] and any(_STORE_PIECE.search(t) for t in seen):
                 return True
         # A write whose path does not reduce to literal text is judged by the whole call: a store path anywhere in it refuses (review e8851dda.1), since what it opens cannot be read.
         writes = bool(targets) or (name == "open" and not node.args and node.keywords)
