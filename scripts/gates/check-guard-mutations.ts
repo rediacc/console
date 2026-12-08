@@ -62,22 +62,36 @@
  *
  * CONTROL-FIRST. The gate self-fails when its own instrument cannot fire:
  *   - the pristine CLI sandbox must PASS (else the harness, not the guard, is broken)
- *   - every hook suite must pass, LOADING the copy, with nothing planted,
+ *   - every chosen hook suite must pass, LOADING the copy, with nothing planted,
  *     printing something and leaving its private TMPDIR empty
  *   - `--selftest` plants a mutation that changes NOTHING into each arm and
  *     requires it reported as unprotected; plants a total break into a hook guard
  *     and requires a red; points the redirect at a module the suite never loads
  *     and requires UNREACHED; loads a copy that leaves a directory in TMPDIR
  *     and requires LEAKED; runs the declaration reader over a planted guards
- *     directory (stale, ambiguous, unreadable, valid); and runs a mutant of THIS
- *     FILE that skips the hook arm, which must exit non-zero.
+ *     directory (stale, ambiguous, unreadable, valid); drives the scope rules
+ *     both ways (one changed guard runs only it, a shared helper or no base runs
+ *     the full set, and a behaviour-neutral plant in a chosen guard still comes
+ *     back UNDETECTED); and runs a mutant of THIS FILE that skips the hook arm,
+ *     which must exit non-zero.
  *
  * ADDING A CLI GUARD: append to MUTANTS. `find` must occur exactly once in `file`.
  * ADDING A HOOK GUARD: declare DEFECT / MUTANTS in the guard; nothing here changes.
  *
- * WALL TIME. The hook arm runs every suite at least twice (pristine and each
- * plant), in parallel up to `GUARD_MUTATIONS_JOBS` (default: the core count),
- * longest suite first. The summary line prints the wall time and the job count.
+ * WALL TIME. The hook arm runs each chosen suite at least twice (pristine and
+ * each plant), in parallel up to `GUARD_MUTATIONS_JOBS` (default: the core
+ * count), longest suite first. The summary line prints the wall time and the job
+ * count.
+ *
+ * SCOPE (speed task #e2b7df2d). Run over every guard, the hook arm was 35% of all
+ * gate CPU (4,112 of 11,838 CPU-s, 368 s wall, the floor of ci:quick wall;
+ * .ci/cache/gate-durations.json medians, 2026-12-08). Every declaration is still
+ * read and classified on every run, but only the suites of guards the run's
+ * change set reaches are run: the diff from the merge-base with the run's base
+ * (`CI_RUNNER_BASE`, else the quick lane's push base) to the working tree. A
+ * change to the harness, a shared guard helper or any module the guards import
+ * runs the full set, and so does a run with no base, a GitHub Actions run, and
+ * `--all`; the scope line names which and why. The rules are `scopeGuards`.
  *
  * ---- gate ----
  * step: Guard mutations
@@ -103,6 +117,7 @@ import {
 import { availableParallelism, tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { resolvePushBase } from '../ci-runner/quick-select';
 import { refuse, refused } from '../lib/controls';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -397,6 +412,179 @@ export function readHookDeclarations(guardsDir: string): HookGuard[] {
   return JSON.parse(out) as HookGuard[];
 }
 
+// ---------------------------------------------------------------------------------------------
+// SCOPE: which guards' suites run
+// ---------------------------------------------------------------------------------------------
+
+/** One declaring guard as the scope sees it: its stem and the text of its source, its suite and its `tests/guard_cases/<stem>.py` table, joined. */
+export interface ScopeGuard {
+  stem: string;
+  text: string;
+}
+
+/** Which guards' suites the hook arm runs. `all` is the full set; otherwise exactly `selected`. `why` maps each selected stem (or `*` for the full set) to the changed path that chose it. */
+export interface GuardScope {
+  all: boolean;
+  selected: Set<string>;
+  why: Map<string, string>;
+}
+
+const HOOKS_REL = '.claude/rediacc_hooks/';
+const GUARDS_REL = `${HOOKS_REL}guards/`;
+
+/** The harness: a change here can move EVERY verdict, so it runs the full set. The gate, the controls library it refuses through, the declaration reader, and the redirect that loads the planted copy. */
+export const HARNESS_FILES: readonly string[] = [
+  'scripts/gates/check-guard-mutations.ts',
+  'scripts/lib/controls.ts',
+  '.ci/rediacc_ci/quality/guard_mutants.py',
+  '.ci/rediacc_ci/quality/guard_mutant_site.py',
+];
+
+/** Trees of Python the guards and their suites import transitively by package (`rediacc_hooks.*`, the stop hook's `wl_*` modules, `rediacc_ci.*`). Nothing here maps a file to the guards that reach it, so a change under any of them runs the full set: the wide answer, never a guess. */
+export const SHARED_TREES: readonly string[] = [HOOKS_REL, '.claude/hooks/', '.ci/rediacc_ci/'];
+
+function escapeRe(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/**
+ * The guards whose suites a change set needs run. Pure.
+ *
+ * `changed` undefined means no base resolved: the full set, with `noBaseWhy` as the reason. Otherwise each changed path is placed by the first rule it meets:
+ *   1. a HARNESS_FILES path: the full set.
+ *   2. a declaring guard's own files, `guards/<stem>.py`, `guards/test-<stem>.py` or `tests/guard_cases/<stem>.py`: that guard, plus every declaring guard whose text names the stem as a word (guards import each other: `import block_unverified_push as PUSH`).
+ *   3. a module under `guards/` whose name starts with `_` (`_harness`, `_edit_suite`, `__init__` and its `tables`), a non-Python file there, or a `tests/guard_cases/` module that is not one guard's table: the full set.
+ *   4. any other module under `guards/` (a guard that declares nothing): every declaring guard whose text names its stem as a word.
+ *   5. a suite of a guard that declares nothing (`guards/test-<x>.py`), a pytest module (`tests/test_*.py`) or a golden (`tests/goldens/**`): nothing, since no guard suite imports any of them and the goldens are only the delegated guards' subject.
+ *   6. anything else under SHARED_TREES: the full set.
+ *   7. any other path: every declaring guard whose text contains the path's file name (a guard reads `.ci/config/proof-tiers.json` by name).
+ */
+export function scopeGuards(
+  guards: readonly ScopeGuard[],
+  changed: readonly string[] | undefined,
+  noBaseWhy = 'no base resolved'
+): GuardScope {
+  const scope: GuardScope = { all: false, selected: new Set(), why: new Map() };
+  const full = (why: string): GuardScope => ({
+    all: true,
+    selected: new Set(guards.map((g) => g.stem)),
+    why: new Map([['*', why]]),
+  });
+  if (changed === undefined) return full(noBaseWhy);
+  const declaring = new Set(guards.map((g) => g.stem));
+  const pick = (stem: string, why: string): void => {
+    if (!declaring.has(stem) || scope.selected.has(stem)) return;
+    scope.selected.add(stem);
+    scope.why.set(stem, why);
+  };
+  const ownAndNaming = (stem: string, why: string): void => {
+    pick(stem, why);
+    const word = new RegExp(`\\b${escapeRe(stem)}\\b`);
+    for (const g of guards) if (g.stem !== stem && word.test(g.text)) pick(g.stem, why);
+  };
+  for (const raw of changed) {
+    const p = raw.replace(/\\/g, '/');
+    if (p.includes('/__pycache__/')) continue;
+    if (HARNESS_FILES.includes(p)) return full(`the harness changed: ${p}`);
+    const base = p.slice(p.lastIndexOf('/') + 1);
+    const depth = p.split('/').length;
+    if (p.startsWith(GUARDS_REL) && depth === 4) {
+      const suiteOf = /^test-(.+)\.py$/.exec(base)?.[1];
+      if (suiteOf !== undefined) {
+        if (declaring.has(suiteOf)) ownAndNaming(suiteOf, p);
+        continue;
+      }
+      const stem = /^(.+)\.py$/.exec(base)?.[1];
+      if (stem === undefined)
+        return full(`a non-Python file in the guards directory changed: ${p}`);
+      if (stem.startsWith('_')) return full(`a shared guard helper changed: ${p}`);
+      ownAndNaming(stem, p);
+      continue;
+    }
+    if (p.startsWith(`${HOOKS_REL}tests/guard_cases/`)) {
+      const stem = /^(.+)\.py$/.exec(base)?.[1];
+      if (stem === undefined || stem.startsWith('_') || depth !== 5)
+        return full(`a shared guard-case module changed: ${p}`);
+      ownAndNaming(stem, p);
+      continue;
+    }
+    if (p.startsWith(`${HOOKS_REL}tests/goldens/`)) continue;
+    if (p.startsWith(`${HOOKS_REL}tests/`) && depth === 4 && /^test_.*\.py$/.test(base)) continue;
+    if (SHARED_TREES.some((t) => p.startsWith(t)))
+      return full(`a module the guards import changed: ${p}`);
+    for (const g of guards) if (g.text.includes(base)) pick(g.stem, p);
+  }
+  return scope;
+}
+
+/** `git` in the repository, trimmed, or undefined when it fails. */
+function gitIn(args: readonly string[]): string | undefined {
+  try {
+    return execFileSync('git', [...args], {
+      cwd: REPO,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+      maxBuffer: 256 * 1024 * 1024,
+    }).trim();
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * The change set the scope judges, and where it came from: the files changed between the merge-base of HEAD and the run's base and the WORKING TREE, untracked files included, the shape of the quick lane's own diff (run.ts `changedSinceLastPush`).
+ *
+ * The base is `CI_RUNNER_BASE` when set (the runner's `--changed` base), else the quick lane's push base (quick-select.ts `resolvePushBase`: `@{push}`, `origin/<branch>`, `@{upstream}`, `origin/main`), so a ci:quick run mutates the guards the push it vouches for carries. `files` is undefined, and the full set runs, when no base resolves or git cannot diff, and on GitHub Actions, where the checkout's refs say nothing about what the run changed (a push to main has `origin/main` at HEAD, an empty diff).
+ */
+export function changeSet(): { files?: string[]; label: string } {
+  if (process.env.GITHUB_ACTIONS === 'true')
+    return {
+      label:
+        'GitHub Actions: a CI checkout carries no base that names what the run changed, so every guard runs',
+    };
+  const pinned = process.env.CI_RUNNER_BASE;
+  let ref: string;
+  let mergeBase: string | undefined;
+  if (pinned !== undefined && pinned !== '') {
+    ref = `CI_RUNNER_BASE=${pinned}`;
+    mergeBase = gitIn(['merge-base', 'HEAD', pinned]);
+    if (mergeBase === undefined || mergeBase === '')
+      return { label: `no merge-base of HEAD and ${ref}, so every guard runs` };
+  } else {
+    const resolved = resolvePushBase(gitIn, gitIn(['branch', '--show-current']));
+    if (resolved.mergeBase === undefined)
+      return {
+        label: `no push base resolved (tried ${resolved.tried.join(', ')}), so every guard runs`,
+      };
+    ref = `${resolved.ref} via ${resolved.via}`;
+    mergeBase = resolved.mergeBase;
+  }
+  const diff = gitIn(['diff', '--name-only', '--no-renames', mergeBase]);
+  const untracked = gitIn(['ls-files', '--others', '--exclude-standard']);
+  if (diff === undefined || untracked === undefined)
+    return { label: `git could not diff against ${ref}, so every guard runs` };
+  const files = [
+    ...new Set([...diff.split('\n'), ...untracked.split('\n')].filter((f) => f !== '')),
+  ];
+  return {
+    files,
+    label: `${ref}, merge-base ${mergeBase.slice(0, 12)}, ${files.length} changed path(s)`,
+  };
+}
+
+/** The scope's view of the declarations: each guard's source, suite and guard-case table, read once. */
+export function scopeView(guards: readonly HookGuard[]): ScopeGuard[] {
+  const read = (abs: string): string => (existsSync(abs) ? readFileSync(abs, 'utf8') : '');
+  return guards.map((g) => ({
+    stem: g.stem,
+    text: [
+      read(join(GUARDS_DIR, g.file)),
+      g.suite === null ? '' : read(join(GUARDS_DIR, g.suite)),
+      read(join(REPO, `${HOOKS_REL}tests/guard_cases/${g.stem}.py`)),
+    ].join('\n'),
+  }));
+}
+
 /**
  * A plant's applicability, before anything runs. Pure.
  *
@@ -610,6 +798,12 @@ export interface HookReport {
   lines: string[];
   seconds: number;
   width: number;
+  /** Suite guards the scope left out: their suites did not run this time. */
+  skipped: number;
+  /** The scope line: which change set chose the guards, and why the full set ran when it did. */
+  scopeLine: string;
+  /** Whether the full set ran. A scoped run that selects no guard runs no suite, and says so; only a full run with zero suites is a refusal. */
+  full: boolean;
 }
 
 /** What a hook arm that ran nothing reports. Also the accumulator `runHookArm` starts from. */
@@ -623,6 +817,9 @@ export function emptyHookReport(): HookReport {
     lines: [],
     seconds: 0,
     width: 0,
+    skipped: 0,
+    scopeLine: '',
+    full: true,
   };
 }
 
@@ -645,12 +842,33 @@ function poolWidth(): number {
   return Number.isFinite(n) && n > 0 ? n : 1;
 }
 
-/** Plan, run and judge every hook guard's plants. `planOnly` reads and classifies the declarations and runs no suite. */
-async function runHookArm(opts: { planOnly: boolean }): Promise<HookReport> {
+/**
+ * Plan, run and judge the hook guards' plants. `planOnly` reads and classifies the declarations and runs no suite.
+ *
+ * Every declaration is read and classified (STALE, AMBIGUOUS, UNREADABLE, NO SUITE AND NO GOLDEN) on every run; `scope` decides only whose suites run. With no `scope` it is taken from the run's change set (`changeSet`, `scopeGuards`). `guards` replaces the declarations read from disk, for the selftest's live scope controls.
+ */
+async function runHookArm(opts: {
+  planOnly: boolean;
+  scope?: (guards: readonly HookGuard[]) => GuardScope;
+  scopeLabel?: string;
+  guards?: HookGuard[];
+  width?: number;
+}): Promise<HookReport> {
   const report = emptyHookReport();
   const started = Date.now();
-  report.guards = readHookDeclarations(GUARDS_DIR);
-  report.width = poolWidth();
+  report.guards = opts.guards ?? readHookDeclarations(GUARDS_DIR);
+  report.width = opts.width ?? poolWidth();
+  let scope: GuardScope;
+  let label: string;
+  if (opts.scope !== undefined) {
+    scope = opts.scope(report.guards);
+    label = opts.scopeLabel ?? 'given';
+  } else {
+    const cs = changeSet();
+    label = cs.label;
+    scope = scopeGuards(scopeView(report.guards), cs.files, cs.label);
+  }
+  report.full = scope.all;
   const jobs: Job[] = [];
   const plantJobs = new Map<string, number[]>();
   const pristineJob = new Map<string, number>();
@@ -691,6 +909,10 @@ async function runHookArm(opts: { planOnly: boolean }): Promise<HookReport> {
       continue;
     }
     report.suiteGuards += 1;
+    if (!scope.selected.has(g.stem)) {
+      report.skipped += 1;
+      continue;
+    }
     const guardPath = join(GUARDS_DIR, g.file);
     const source = readFileSync(guardPath);
     const weight = statSync(join(GUARDS_DIR, g.suite)).size;
@@ -721,6 +943,18 @@ async function runHookArm(opts: { planOnly: boolean }): Promise<HookReport> {
     plantJobs.set(g.stem, mine);
   }
 
+  const chosen = report.suiteGuards - report.skipped;
+  if (scope.all) {
+    report.scopeLine = `  scope: FULL SET, all ${report.suiteGuards} guard(s) with a suite run: ${scope.why.get('*') ?? label}`;
+  } else {
+    const named = [...scope.why].map(([stem, why]) => `${stem} (${why})`);
+    report.scopeLine =
+      `  scope: ${chosen} of ${report.suiteGuards} guard(s) with a suite run, chosen by ${label}` +
+      (named.length > 0
+        ? `: ${named.slice(0, 40).join(', ')}${named.length > 40 ? ', ...' : ''}`
+        : '; no changed path reaches a guard, so NO hook suite runs');
+  }
+
   if (opts.planOnly) {
     report.lines.push(
       `  plan: ${report.guards.length} declaring guard(s), ${report.suiteGuards} with a suite, ${jobs.length} suite run(s) planned`
@@ -734,7 +968,7 @@ async function runHookArm(opts: { planOnly: boolean }): Promise<HookReport> {
   report.runs = results.length;
 
   for (const g of report.guards) {
-    if (g.suite === null) continue;
+    if (g.suite === null || !pristineJob.has(g.stem)) continue;
     const p = results[pristineJob.get(g.stem) ?? -1];
     const pv = runVerdict('pristine', p);
     const parts: string[] = [];
@@ -791,7 +1025,7 @@ function indentTail(tail: string): string {
     .join('\n');
 }
 
-/** Print the report and return its exit code. Zero guards, or zero suite runs outside plan-only, is a refusal, never a pass. */
+/** Print the report and return its exit code. Zero guards, or zero suite runs of the FULL set outside plan-only, is a refusal, never a pass; a scoped run that chose no guard ran no suite and says so in its scope line and summary. */
 function judgeHookReport(report: HookReport, planOnly: boolean): number {
   if (report.guards.length === 0) {
     return refused(
@@ -799,11 +1033,12 @@ function judgeHookReport(report: HookReport, planOnly: boolean): number {
       `  Either the arm did not run or the reader lost the tree; its green would mean nothing.`
     );
   }
-  if (!planOnly && report.runs === 0) {
+  if (!planOnly && report.full && report.runs === 0) {
     return refused(
       `\n✗ HOOK ARM ran ZERO suites over ${report.guards.length} declaring guards, so it verified nothing.`
     );
   }
+  console.log(report.scopeLine);
   for (const l of report.lines) console.log(l);
   console.log(
     `  delegated (${report.delegated.length}, no test-<stem>.py; DEFECT is planted by test_guards_differential.py / test_guards_process_table.py under check:ci-pytest): ${report.delegated.join(', ')}`
@@ -811,6 +1046,7 @@ function judgeHookReport(report: HookReport, planOnly: boolean): number {
   const plants = report.guards.reduce((n, g) => n + g.plants.length, 0);
   const shape =
     `${report.guards.length} declaring guards (${report.suiteGuards} with a suite, ${report.delegated.length} delegated), ` +
+    `${report.full ? 'full set' : `scoped: ${report.suiteGuards - report.skipped} run, ${report.skipped} not changed`}, ` +
     `${plants} plants, ${report.runs} suite runs, ${report.width} jobs, wall ${report.seconds.toFixed(1)}s`;
   if (report.findings.length > 0) {
     console.error(`\n✗ HOOK ARM: ${report.findings.length} finding(s) [${shape}]`);
@@ -825,7 +1061,11 @@ function judgeHookReport(report: HookReport, planOnly: boolean): number {
     );
     return 0;
   }
-  console.log(`✓ HOOK ARM: every runnable plant turns its guard's suite red [${shape}]`);
+  console.log(
+    report.full
+      ? `✓ HOOK ARM: every runnable plant turns its guard's suite red [${shape}]`
+      : `✓ HOOK ARM: every runnable plant of the ${report.suiteGuards - report.skipped} changed guard(s) turns its suite red; the ${report.skipped} unchanged were not run (--all runs them) [${shape}]`
+  );
   return 0;
 }
 
@@ -838,7 +1078,7 @@ function judgeHookReport(report: HookReport, planOnly: boolean): number {
  */
 // Every needle the self-copy edits is ASSEMBLED from parts: written whole, the literal would itself be a second occurrence in this file, and the occurrence check below would refuse the copy (measured on the first run of this control).
 const SELF_MUTANT = {
-  find: ['const hook = await', 'runHookArm({ planOnly });'].join(' '),
+  find: ['const hook = await', 'runHookArm(hookOpts);'].join(' '),
   replace: 'const hook = emptyHookReport();',
 };
 
@@ -858,6 +1098,10 @@ function runSelfCopy(mutate: boolean): { rc: number; stderr: string } {
     [
       ['from', "'../lib/controls';"].join(' '),
       `from ${JSON.stringify(join(REPO, 'scripts/lib/controls'))};`,
+    ],
+    [
+      ['from', "'../ci-runner/quick-select';"].join(' '),
+      `from ${JSON.stringify(join(REPO, 'scripts/ci-runner/quick-select'))};`,
     ],
   ];
   if (mutate) swaps.push([SELF_MUTANT.find, SELF_MUTANT.replace]);
@@ -1039,6 +1283,61 @@ async function hookSelftest(): Promise<Control[]> {
         'tmpabc,tsx-x',
   });
 
+  // 2b. The scope, pure: which guards a change set runs.
+  const fx: ScopeGuard[] = [
+    { stem: 'block_a', text: 'def check(): return 1\n' },
+    { stem: 'block_b', text: 'from rediacc_hooks.guards import block_a as A\n' },
+    { stem: 'block_c', text: 'ROWS = ".ci/config/proof-tiers.json"\n' },
+  ];
+  const G = '.claude/rediacc_hooks/guards/';
+  const sel = (changed: string[] | undefined): string =>
+    ((s) =>
+      s.all ? 'ALL' : [...s.selected].sort((x, y) => (x < y ? -1 : x > y ? 1 : 0)).join(','))(
+      scopeGuards(fx, changed)
+    );
+  controls.push({
+    name: 'scope: one changed guard, its suite or its guard-case table runs only that guard',
+    ok:
+      sel([`${G}block_c.py`]) === 'block_c' &&
+      sel([`${G}test-block_c.py`]) === 'block_c' &&
+      sel(['.claude/rediacc_hooks/tests/guard_cases/block_c.py']) === 'block_c',
+    detail: `${sel([`${G}block_c.py`])} / ${sel([`${G}test-block_c.py`])}`,
+  });
+  controls.push({
+    name: 'scope: a changed guard another guard imports runs both, and a data file runs the guards that name it',
+    ok:
+      sel([`${G}block_a.py`]) === 'block_a,block_b' &&
+      sel(['.ci/config/proof-tiers.json']) === 'block_c',
+    detail: `${sel([`${G}block_a.py`])} / ${sel(['.ci/config/proof-tiers.json'])}`,
+  });
+  const noBase = scopeGuards(fx, undefined, 'no push base resolved');
+  controls.push({
+    name: 'scope: a shared guard helper, a shared case module, a hook module, a rediacc_ci module, the harness, or NO BASE runs the full set, naming why',
+    ok:
+      [
+        [`${G}_harness.py`],
+        [`${G}__init__.py`],
+        ['.claude/rediacc_hooks/tests/guard_cases/_shared.py'],
+        ['.claude/rediacc_hooks/hookio.py'],
+        ['.claude/hooks/stop/wl_core.py'],
+        ['.ci/rediacc_ci/core/paths.py'],
+        ['docs/x.md', ...HARNESS_FILES.slice(0, 1)],
+        ['.ci/rediacc_ci/quality/guard_mutant_site.py'],
+      ].every((c) => sel(c) === 'ALL') &&
+      noBase.all &&
+      noBase.why.get('*') === 'no push base resolved',
+  });
+  controls.push({
+    name: 'scope: a path no guard reaches (a doc, a pytest module, a golden, the suite of a guard that declares nothing) runs NO guard, and is not the full set',
+    ok:
+      sel(['docs/x.md']) === '' &&
+      sel([
+        '.claude/rediacc_hooks/tests/test_dispatch.py',
+        '.claude/rediacc_hooks/tests/goldens/block_a.jsonl',
+        `${G}test-warn_x.py`,
+      ]) === '',
+  });
+
   // 3. Live runs of a real suite, through the same runner the arm uses.
   const guardPath = join(GUARDS_DIR, `${HOOK_CONTROL_STEM}.py`);
   const suite = `test-${HOOK_CONTROL_STEM}.py`;
@@ -1117,6 +1416,73 @@ async function hookSelftest(): Promise<Control[]> {
     detail: `rc ${leak.rc}, ${leak.loads} loads, leftovers ${leak.leftovers.join(', ')}`,
   });
 
+  // 3b. The scope, live: the arm runs only the chosen guards' suites, and still reports a surviving plant in one it chose.
+  const decls = readHookDeclarations(GUARDS_DIR);
+  const chosenDecl = decls.find((g) => g.stem === HOOK_CONTROL_STEM);
+  const otherDecl = decls.find((g) => g.stem === HOOK_UNLOADED_STEM && g.suite !== null);
+  const firstPlant = chosenDecl?.plants.find((p) => plantStatus(p) === 'ok');
+  if (chosenDecl === undefined || otherDecl === undefined || firstPlant === undefined) {
+    controls.push({
+      name: `scope live: ${HOOK_CONTROL_STEM} and ${HOOK_UNLOADED_STEM} both declare a runnable plant and have a suite`,
+      ok: false,
+      detail: `${HOOK_CONTROL_STEM}: ${JSON.stringify(chosenDecl?.plants.map((p) => p.label))}; ${HOOK_UNLOADED_STEM}: suite ${otherDecl?.suite ?? 'none'}`,
+    });
+  } else {
+    // A plant whose replacement is its own text: behaviour-neutral, so the suite stays green and the plant must come back UNDETECTED.
+    const surviving: HookGuard = {
+      ...chosenDecl,
+      plants: [{ ...firstPlant, label: 'DEFECT', new: firstPlant.old }],
+    };
+    const pair = [surviving, otherDecl];
+    const scopedBy = (changed: string[] | undefined) => (gs: readonly HookGuard[]) =>
+      scopeGuards(scopeView(gs), changed, 'no base (selftest)');
+    const one = await runHookArm({
+      planOnly: false,
+      guards: pair,
+      scope: scopedBy([`${GUARDS_REL}${HOOK_CONTROL_STEM}.py`]),
+      width: 2,
+    });
+    controls.push({
+      name: `scope live: a change to ${HOOK_CONTROL_STEM} alone runs only its suite (pristine plus its plant), never ${HOOK_UNLOADED_STEM}'s`,
+      ok: !one.full && one.runs === 2 && one.skipped === 1,
+      detail: `full ${one.full}, runs ${one.runs}, skipped ${one.skipped}: ${one.scopeLine}`,
+    });
+    controls.push({
+      name: 'scope live: a surviving planted mutation in the changed guard is still reported UNDETECTED',
+      ok: one.findings.some(
+        (f) => f.stem === HOOK_CONTROL_STEM && f.what.startsWith('UNDETECTED DEFECT')
+      ),
+      detail: one.findings.map((f) => `${f.stem}: ${f.what}`).join('\n') || 'no finding',
+    });
+    const none = await runHookArm({
+      planOnly: false,
+      guards: pair,
+      scope: scopedBy(['docs/unrelated.md']),
+    });
+    controls.push({
+      name: 'scope live: a change reaching no guard runs no suite, finds nothing, and is not reported as the full set',
+      ok: !none.full && none.runs === 0 && none.findings.length === 0 && none.skipped === 2,
+      detail: `full ${none.full}, runs ${none.runs}, skipped ${none.skipped}`,
+    });
+    const helper = await runHookArm({
+      planOnly: true,
+      guards: pair,
+      scope: scopedBy([`${GUARDS_REL}_harness.py`]),
+    });
+    const unbased = await runHookArm({ planOnly: true, guards: pair, scope: scopedBy(undefined) });
+    controls.push({
+      name: 'scope live: a shared-helper change and a run with no base each plan BOTH guards as the full set, naming why',
+      ok:
+        helper.full &&
+        helper.skipped === 0 &&
+        helper.scopeLine.includes('_harness.py') &&
+        unbased.full &&
+        unbased.skipped === 0 &&
+        unbased.scopeLine.includes('no base (selftest)'),
+      detail: `${helper.scopeLine}\n${unbased.scopeLine}`,
+    });
+  }
+
   // 4. A mutant of this gate that skips the hook arm must go red; its unmutated copy must not.
   const unmutated = selfCopyOrFailure(false);
   const mutant = selfCopyOrFailure(true);
@@ -1150,6 +1516,7 @@ async function main(): Promise<number> {
   const selftest = process.argv.includes('--selftest');
   const hookOnly = process.argv.includes('--hook-only');
   const planOnly = process.argv.includes('--plan-only');
+  const everyGuard = process.argv.includes('--all');
   console.log('Guard Mutations');
   console.log('='.repeat(60));
 
@@ -1158,7 +1525,14 @@ async function main(): Promise<number> {
   const cliCode = hookOnly ? 0 : runCliArm(selftest);
 
   console.log(`\nHOOK arm (.claude/rediacc_hooks/guards, DEFECT and MUTANTS)`);
-  const hook = await runHookArm({ planOnly });
+  const hookOpts: Parameters<typeof runHookArm>[0] = everyGuard
+    ? {
+        planOnly,
+        scope: (gs) => scopeGuards(scopeView(gs), undefined, '--all was given'),
+        scopeLabel: '--all',
+      }
+    : { planOnly };
+  const hook = await runHookArm(hookOpts);
   let code = judgeHookReport(hook, planOnly);
 
   if (selftest) {
