@@ -4,7 +4,7 @@ WHY. At 2026-12-07T20:59Z a session placed three `runner-hold:` items on the ben
 
 THE CHECK. A hold is STARVING when all three hold:
   1. this session placed it and it has stood at least AGE_MIN minutes: a `runner-hold:<target>` token on one of this session's open, deferred or leased items (target a live target or a cluster id, its age read the way `wl_writersnow.runner_status` reads it, and still inside that function's cap, so an expired hold is `ready-unstaffed`'s already), or a `./run.sh worktree hold` record whose `session` is this session (its age from `held_at`);
-  2. its release condition is not moving: some clause it waits on is neither met nor being worked. An `item:<id>` clause moves while the item is leased (`[>]`) to a live worker; a `lease:<id>` clause while the lease has a pending or running land queue entry or its recorded agent is live; a `box:<plan>#<sig8>` clause while a live `[>]` item names the sig or a queued or live lease records the box; a `commit:<sha>` clause while any land queue entry is pending or running; an `operator` clause never (only an answer releases it, and asking is /unblock's job). A clause that does not read is not moving, and the text says why. A prose hold (no `until:`) has no checkable condition and is not moving. A lease hold the land tail marked `needs-decision` is not moving;
+  2. its release condition is not moving: some clause it waits on is neither met nor being worked. An `item:<id>` clause moves while the item is leased (`[>]`) to a live worker; a `lease:<id>` clause while the lease has a pending or running land queue entry or its recorded agent is live (a lease the land queue lists as deferred is not moving, and the text names its entry and deferral reason, never "no land queue entry": on 2026-12-08 that wording read as three deferred leases, 1067, 1081 and 1093, gone from the queue, and they were queued again by hand); a `box:<plan>#<sig8>` clause while a live `[>]` item names the sig or a queued or live lease records the box; a `commit:<sha>` clause while any land queue entry is pending or running; an `operator` clause never (only an answer releases it, and asking is /unblock's job). A clause that does not read is not moving, and the text says why. A prose hold (no `until:`) has no checkable condition and is not moving. A lease hold the land tail marked `needs-decision` is not moving;
   3. the work it holds is startable: a live target's startable box count in the newest writers-now survey (`wl_writersnow.capacity` facts, `targets`), a held cluster's unticked sigs (`held_out`, the free clusters `capacity` set aside for a standing hold), or a held lease's recorded boxes (its commits past the cut point when it records none). An unread capacity model never stands the check down: the hold is reported with its work as unknown and the reason.
 `prod` is never judged: production is held by default (`wl_writersnow.PROD_HELD_DEFAULT`), so releasing a hold there frees nothing. A `never` lease hold (a superseded copy) is never judged either.
 
@@ -102,10 +102,12 @@ def _item(items, ref):
 class World:
     """What a clause's movement is read from: the folded items, the live worker ids, the land queue's pending or running lease ids and the lease records (each `{"agent", "boxes"}`). `queued` None means the land queue did not read; `records` None means the lease records did not read."""
 
-    def __init__(self, items, live_ids, queued, records, session):
+    def __init__(self, items, live_ids, queued, records, session, deferred=None):
         self.items = list(items or ())
         self.live = set(live_ids or ())
         self.queued = queued
+        # `{lease id: {"n", "why"}}` of the leases the land queue lists as deferred (`land_queue.deferred_leases`), so a lease clause names the deferral instead of calling the lease gone.
+        self.deferred = deferred or {}
         self.records = records
         self.session8 = str(session or "")[:8]
 
@@ -138,6 +140,13 @@ class World:
             agent = ((self.records or {}).get(lease_id) or {}).get("agent")
             if agent and agent in self.live:
                 return True, "lease %s has live writer %s" % (lease_id, agent)
+            held = self.deferred.get(lease_id)
+            if held:
+                return False, "lease %s is deferred in the land queue (entry %s): %s" % (
+                    lease_id,
+                    held.get("n"),
+                    str(held.get("why") or "")[:160],
+                )
             return False, "lease %s has no land queue entry and no live writer" % lease_id
         if kind == "box":
             sig = ref.rpartition("#")[2]
@@ -430,8 +439,21 @@ def queued_leases() -> tuple[set | None, str]:
         return None, "the land queue does not read (%s: %s)" % (type(exc).__name__, str(exc)[:120])
 
 
+def deferred_leases() -> tuple[dict, str]:
+    """({deferred lease id: {"n", "why"}}, "") of the land queue's deferred listing, or ({}, problem)."""
+    import wl_landqueue
+
+    try:
+        return dict(wl_landqueue.queue_view(wl_landqueue._common_dir())[1]), ""
+    except Exception as exc:
+        return {}, "the land queue's deferred listing does not read (%s: %s)" % (
+            type(exc).__name__,
+            str(exc)[:120],
+        )
+
+
 def assess(root, items, session, now, live_ids, cap, cap_problem="", readers=None) -> dict:
-    """{"starved": [...], "text": str, "stood": str, "problems": [str]} for one stop. `readers` overrides `lease_world`, `queued_leases` and the clause resolver for tests (keys `lease_world`, `queued`, `resolve`). `stood` names a stand-down (a recent /unblock run), and `text` is "" when nothing starves or the check stands down."""
+    """{"starved": [...], "text": str, "stood": str, "problems": [str]} for one stop. `readers` overrides `lease_world`, `queued_leases`, `deferred_leases` and the clause resolver for tests (keys `lease_world`, `queued`, `deferred`, `resolve`). `stood` names a stand-down (a recent /unblock run), and `text` is "" when nothing starves or the check stands down."""
     import wl_writersnow as W
 
     readers = readers or {}
@@ -442,7 +464,10 @@ def assess(root, items, session, now, live_ids, cap, cap_problem="", readers=Non
     queued, qp = (readers.get("queued") or queued_leases)()
     if qp:
         problems.append(qp)
-    world = World(items, live_ids, queued, records, session)
+    deferred, dp = (readers.get("deferred") or deferred_leases)()
+    if dp:
+        problems.append(dp)
+    world = World(items, live_ids, queued, records, session, deferred)
     resolve = readers.get("resolve") or W.hold_resolver(root, items, session)
     holds = runner_holds(items, session, now, resolve, world)
     if holds_raw:

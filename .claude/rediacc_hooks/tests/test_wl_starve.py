@@ -90,10 +90,11 @@ def cap_dict(bench=120, vm=0, cluster_sigs=("h1h1h1h1",)):
     }
 
 
-def readers(root, items, holds=None, records=None, heads=None, queued=()):
+def readers(root, items, holds=None, records=None, heads=None, queued=(), deferred=None):
     return {
         "lease_world": lambda _root: (holds or {}, records or {}, heads or {}, ""),
         "queued": lambda: (set(queued), ""),
+        "deferred": lambda: (dict(deferred or {}), ""),
         "resolve": W.hold_resolver(root, items, ME),
     }
 
@@ -256,6 +257,39 @@ def test_a_lease_hold_on_a_lease_nobody_lands_fires(tmp_path) -> None:
     assert "lease d778be9d-4 has no land queue entry and no live writer" in got["text"]
 
 
+def test_a_lease_hold_on_a_deferred_lease_names_the_deferral_not_a_missing_entry(tmp_path) -> None:
+    """Worklist #edc404a: at 12:4xZ on 2026-12-08 this check said "lease d778be9d-1067 has no land queue entry and no live writer" for three leases the land queue still listed as deferred behind open areas (entries 895, 904); the wording read as leases dropped from the queue and they were queued again by hand. The hold still starves (nothing repairs the area), and the text names the deferral."""
+    holds = {"d778be9d-5": lease_hold("lease:d778be9d-1067")}
+    records = {"d778be9d-5": {"agent": "", "boxes": [{"sig": "abababab"}]}}
+    why = "touches the open area family:ci-hook (gate(s) check:ci-hook-cross-os) and waits for that area's repair batch"
+    rd = readers(
+        tmp_path,
+        [],
+        holds=holds,
+        records=records,
+        deferred={"d778be9d-1067": {"n": 895, "why": why}},
+    )
+    rd["resolve"] = lambda _kind, _ref: (False, "")
+    got = S.assess(tmp_path, [], ME, NOW, set(), cap_dict(), "", readers=rd)
+    assert [h["id"] for h in got["starved"]] == ["d778be9d-5"]
+    assert (
+        "lease d778be9d-1067 is deferred in the land queue (entry 895): touches the open area family:ci-hook"
+        in got["text"]
+    )
+    assert "has no land queue entry" not in got["text"]
+
+
+def test_a_deferred_listing_that_does_not_read_is_named(tmp_path) -> None:
+    holds = {"d778be9d-5": lease_hold("lease:d778be9d-4")}
+    records = {"d778be9d-5": {"agent": "", "boxes": [{"sig": "abababab"}]}}
+    rd = readers(tmp_path, [], holds=holds, records=records)
+    rd["deferred"] = lambda: ({}, "the land queue's deferred listing does not read (OSError: x)")
+    rd["resolve"] = lambda _kind, _ref: (False, "")
+    got = S.assess(tmp_path, [], ME, NOW, set(), cap_dict(), "", readers=rd)
+    assert "the land queue's deferred listing does not read (OSError: x)" in got["problems"]
+    assert "lease d778be9d-4 has no land queue entry and no live writer" in got["text"]
+
+
 def test_control_a_lease_hold_whose_lease_is_queued_is_silent(tmp_path) -> None:
     holds = {"d778be9d-5": lease_hold("lease:d778be9d-4")}
     records = {"d778be9d-5": {"agent": "", "boxes": [{"sig": "abababab"}]}}
@@ -405,6 +439,7 @@ class Patched:
         self._set(CHECKS.wl_roster, "session_subagents_dir", lambda *_a: None)
         self._set(S, "lease_world", lambda _root: ({}, {}, {}, ""))
         self._set(S, "queued_leases", lambda: (set(), ""))
+        self._set(S, "deferred_leases", lambda: ({}, ""))
         self._set(W.C, "utcnow", lambda: NOW)
         self._set(CHECKS.C, "utcnow", lambda: NOW)
         return self

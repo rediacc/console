@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import time
 
 import pytest
@@ -339,3 +340,162 @@ def test_control_a_refresh_inside_its_deadline_returns_its_own_rc_and_output(tmp
     monkeypatch.setattr(lq, "REFRESH_TIMEOUT", 30)
     rc, output = REAL_REFRESH({"root": str(root)}, "L-1", tmp_path / "retry.log")
     assert (rc, output) == (0, "refreshed L-1\n")
+
+
+# The journal rows of worklist #edc404a (2026-12-08, `.git/rediacc-land-queue.jsonl` lines 4161-4390), reasons cut short: leases 1081 (entries 888, 906), 1067 (entry 900) and 1093 (entry 904) were merged into the batches of entries 876, 895 and 904, deferred behind open areas, and their entries closed `done rc=1` as merged.
+HOOK = "touches the open area family:ci-hook (gate(s) check:ci-hook-cross-os) and waits for that area's repair batch"
+ANIM = "touches the open area plan:PLAN-run-animations.md (gate(s) check:ci-i18n-hashes) and waits for that area's repair batch"
+PATHS = "touches the open area family:ci-paths (gate(s) check:ci-paths-origin) and waits for that area's repair batch"
+EDC404A_JOURNAL = [
+    {
+        "event": "enqueue",
+        "n": 876,
+        "ids": ["d778be9d-1064", "d778be9d-1066"],
+        "me": "d778be9d",
+        "root": "/r",
+        "then": None,
+        "env": [],
+    },
+    {
+        "event": "enqueue",
+        "n": 888,
+        "ids": ["d778be9d-1081"],
+        "me": "d778be9d",
+        "root": "/r",
+        "then": None,
+        "env": [],
+    },
+    {
+        "event": "enqueue",
+        "n": 895,
+        "ids": ["d778be9d-1089"],
+        "me": "d778be9d",
+        "root": "/r",
+        "then": None,
+        "env": [],
+    },
+    {
+        "event": "enqueue",
+        "n": 900,
+        "ids": ["d778be9d-1067"],
+        "me": "d778be9d",
+        "root": "/r",
+        "then": None,
+        "env": [],
+    },
+    {"event": "start", "n": 876},
+    {"event": "start", "n": 888},
+    {"event": "landed", "id": "d778be9d-1066", "n": 876},
+    {"event": "deferred", "id": "d778be9d-1064", "n": 876, "prepick": False, "why": HOOK},
+    {"event": "deferred", "id": "d778be9d-1081", "n": 876, "prepick": False, "why": ANIM},
+    {"event": "batch", "n": 876, "rc": 1},
+    {"event": "batch", "n": 888, "rc": 1},
+    {"event": "done", "n": 876, "rc": 1, "why": ""},
+    {"event": "done", "n": 888, "rc": 1, "why": "merged into entry 876 (log 876.log)"},
+    {"event": "start", "n": 895},
+    {"event": "start", "n": 900},
+    {
+        "event": "enqueue",
+        "n": 904,
+        "ids": ["d778be9d-1093"],
+        "me": "d778be9d",
+        "root": "/r",
+        "then": None,
+        "env": [],
+    },
+    {
+        "event": "enqueue",
+        "n": 906,
+        "ids": ["d778be9d-1081"],
+        "me": "d778be9d",
+        "root": "/r",
+        "then": None,
+        "env": [],
+    },
+    {"event": "landed", "id": "d778be9d-1089", "n": 895},
+    {"event": "deferred", "id": "d778be9d-1067", "n": 895, "prepick": False, "why": HOOK},
+    {"event": "batch", "n": 895, "rc": 1},
+    {"event": "batch", "n": 900, "rc": 1},
+    {"event": "done", "n": 895, "rc": 1, "why": ""},
+    {"event": "done", "n": 900, "rc": 1, "why": "merged into entry 895 (log 895.log)"},
+    {"event": "start", "n": 904},
+    {"event": "start", "n": 906},
+    {"event": "deferred", "id": "d778be9d-1093", "n": 904, "prepick": False, "why": PATHS},
+    {"event": "deferred", "id": "d778be9d-1081", "n": 904, "prepick": False, "why": ANIM},
+    {"event": "batch", "n": 904, "rc": 1},
+    {"event": "batch", "n": 906, "rc": 1},
+    {"event": "done", "n": 904, "rc": 1, "why": ""},
+    {"event": "done", "n": 906, "rc": 1, "why": "merged into entry 904 (log 904.log)"},
+    {
+        "event": "candidate",
+        "area": "family:ci-paths",
+        "id": "d778be9d-1093",
+        "n": 904,
+        "ok": False,
+        "why": "its refresh onto the live tip exited 1",
+    },
+    {
+        "event": "deferred",
+        "id": "d778be9d-1093",
+        "n": 904,
+        "why": PATHS
+        + "; tried as the repair of family:ci-paths: its refresh onto the live tip exited 1",
+    },
+    {
+        "event": "recheck",
+        "area": "family:ci-hook",
+        "closed": False,
+        "head": "958324f5",
+        "ok": [],
+        "red": ["check:ci-hook-cross-os fail"],
+    },
+    {
+        "event": "recheck",
+        "area": "family:ci-paths",
+        "closed": False,
+        "head": "958324f5",
+        "ok": [],
+        "red": ["check:ci-paths-origin fail"],
+    },
+    {
+        "event": "recheck",
+        "area": "plan:PLAN-run-animations.md",
+        "closed": False,
+        "head": "958324f5",
+        "ok": [],
+        "red": ["check:ci-i18n-hashes fail"],
+    },
+]
+EDC404A_HELD = ("d778be9d-1067", "d778be9d-1081", "d778be9d-1093")
+
+
+def _journal(common, rows):
+    with open(common / lq.QUEUE, "a", encoding="utf-8") as out:
+        out.write("".join(json.dumps(r, sort_keys=True) + "\n" for r in rows))
+
+
+def test_edc404a_merged_entries_closed_after_a_deferral_keep_their_leases_listed(common):
+    """Worklist #edc404a: the three leases the Stop hook called gone at 12:4xZ were still listed deferred by the queue; their entries closing `done rc=1` (merged) drops none of them. Only a later `landed` event, a new enqueue, or a collected lease record takes one off."""
+    _record(common, "d778be9d-1064", "d778be9d-1066", "d778be9d-1089", *EDC404A_HELD)
+    _journal(common, EDC404A_JOURNAL)
+    listed = lq.deferred_leases(common)
+    for lease_id in EDC404A_HELD:
+        assert lease_id in listed, (lease_id, sorted(listed))
+    assert listed["d778be9d-1067"]["n"] == 895
+    assert listed["d778be9d-1081"]["n"] == 904
+    assert listed["d778be9d-1093"]["why"].startswith(PATHS)
+    assert not set(EDC404A_HELD) & lq.queued_ids(common), "a deferred lease is listed, not queued"
+    text = _status(common)
+    for lease_id in EDC404A_HELD:
+        assert "%s deferred touches the open area" % lease_id in text, text
+
+
+def test_control_edc404a_a_landed_lease_still_leaves_the_queue(common):
+    _record(common, "d778be9d-1064", "d778be9d-1066", "d778be9d-1089", *EDC404A_HELD)
+    _journal(common, EDC404A_JOURNAL)
+    _journal(common, [{"event": "landed", "id": "d778be9d-1067", "n": 933}])
+    listed = lq.deferred_leases(common)
+    assert "d778be9d-1067" not in listed
+    assert "d778be9d-1066" not in listed
+    assert "d778be9d-1089" not in listed
+    assert {"d778be9d-1081", "d778be9d-1093"} <= set(listed)
