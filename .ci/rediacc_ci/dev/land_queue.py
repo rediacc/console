@@ -316,8 +316,38 @@ def reviewed_shas(root, shas):
     return {sha for sha in shas if sha in by_sha}
 
 
+def _holds_commit(repo, sha):
+    """True when the git repo at `repo` holds the commit `sha`."""
+    done = subprocess.run(
+        ["git", "-C", str(repo), "cat-file", "-e", "%s^{commit}" % sha],
+        capture_output=True,
+        check=False,
+    )
+    return done.returncode == 0
+
+
+def review_command(common, lease_id, me, root, sha):
+    """The command that reviews the lease commit `sha`. A commit the lease's console tree holds (or one no lease tree can be found for) gets the worklist form `worklist.py --review-run <me> <sha>`; a commit only a submodule under `private/` of the lease tree holds (`worklist.py --review-run` looks in the main checkout, where it is unknown) gets `wl_review.py --run <sha> --branch <branch> --repo <lease tree>/private/<name>`. The review record lands under `agent/reviews/<branch>/` either way."""
+    found = lease_tree_bases(common, lease_id)
+    tree = found[0] if found else None
+    if tree is not None and tree.is_dir() and not _holds_commit(tree, sha):
+        for sub in sorted((tree / "private").glob("*")):
+            if (sub / ".git").exists() and _holds_commit(sub, sha):
+                paths.on_sys_path(paths.hooks_stop_dir(paths.CI_DIR.parent))
+                branch = importlib.import_module("wl_review").current_branch(str(root))
+                return (
+                    "`python3 .claude/hooks/stop/wl_review.py --run %s --branch %s --repo %s`"
+                    % (
+                        sha,
+                        branch or "<branch>",
+                        sub,
+                    )
+                )
+    return "`python3 .claude/hooks/stop/worklist.py --review-run %s %s`" % (me, sha)
+
+
 def resolved_review_refusal(common, ids, me, root, reviewed=None):
-    """Why the hand-resolved leases of `ids` cannot be queued, or "" when they can. A lease with a hand-resolution record (`resolved_shas`) is admitted only when every commit the resolution changed holds a review record (`reviewed(root, shas)`, default `reviewed_shas`); the refusal names each missing sha with the command that reviews it. The record is the fresh-review half of operator ruling #8c525042 item 3; its narrow-record half has no record to read yet (a `--narrow` run in a lease writes no receipt)."""
+    """Why the hand-resolved leases of `ids` cannot be queued, or "" when they can. A lease with a hand-resolution record (`resolved_shas`) is admitted only when every commit the resolution changed holds a review record (`reviewed(root, shas)`, default `reviewed_shas`); the refusal names each missing sha with the command that reviews it (`review_command`: the worklist `--review-run` form for a console commit, the `wl_review.py --run ... --repo <lease tree>/private/<name>` form for a commit only a submodule of the lease holds). The record is the fresh-review half of operator ruling #8c525042 item 3; its narrow-record half has no record to read yet (a `--narrow` run in a lease writes no receipt)."""
     reviewed = reviewed_shas if reviewed is None else reviewed
     missing = []
     for lease_id in ids:
@@ -338,10 +368,7 @@ def resolved_review_refusal(common, ids, me, root, reviewed=None):
         "a hand resolution changed these lease commits, and each needs a fresh review before it lands: %s; run %s, then queue it again"
         % (
             ", ".join("%s %s" % (lease_id, sha[:12]) for lease_id, sha in missing),
-            "; ".join(
-                "`python3 .claude/hooks/stop/worklist.py --review-run %s %s`" % (me, sha)
-                for _lease_id, sha in missing
-            ),
+            "; ".join(review_command(common, lease_id, me, root, sha) for lease_id, sha in missing),
         )
     )
 

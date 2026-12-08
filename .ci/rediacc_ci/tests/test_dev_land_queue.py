@@ -1941,3 +1941,63 @@ def test_status_shows_a_restarting_or_stopped_drainer_plainly(common):
     assert "1 pending q-1" in text
     drainer_log.write_text("2026-12-08T08:30:00Z pid 1 drainer: idle\n", encoding="utf-8")
     assert "drainer stopped" in "\n".join(lq.status_lines(common))
+
+
+def _lease_with_submodule_commit(common, tmp_path, lease_id):
+    """A lease tree whose console repo and `private/account` submodule each hold one commit; returns (tree, console sha, submodule sha)."""
+    tree = tmp_path / "lease-tree"
+    sub = tree / "private" / "account"
+    shas = []
+    for repo in (tree, sub):  # distinct messages keep the two shas apart
+        repo.mkdir(parents=True, exist_ok=True)
+        _git(repo, "init", "-q")
+        _git(
+            repo,
+            "-c",
+            "user.name=t",
+            "-c",
+            "user.email=t@t",
+            "commit",
+            "-q",
+            "--allow-empty",
+            "-m",
+            repo.name,
+        )
+        shas.append(_git(repo, "rev-parse", "HEAD"))
+    _write_record(common, lease_id, {"path": str(tree), "base": {".": shas[0]}})
+    return tree, shas[0], shas[1]
+
+
+def test_a_submodule_only_review_names_wl_review_with_the_submodule_repo(common, tmp_path):
+    tree, _console, sub_sha = _lease_with_submodule_commit(common, tmp_path, "L-1")
+    _resolved(common, "L-1", sub_sha)
+
+    def none_reviewed(_root, _shas):
+        return set()
+
+    text = lq.resolved_review_refusal(common, ["L-1"], "me", "/nowhere", reviewed=none_reviewed)
+    assert "wl_review.py --run %s --branch" % sub_sha in text, text
+    assert "--repo %s" % (tree / "private" / "account") in text, text
+    assert "--review-run" not in text, text
+
+
+def test_control_a_console_commit_still_names_the_worklist_review_run(common, tmp_path):
+    _tree, console_sha, _sub = _lease_with_submodule_commit(common, tmp_path, "L-1")
+    _resolved(common, "L-1", console_sha)
+
+    def none_reviewed(_root, _shas):
+        return set()
+
+    text = lq.resolved_review_refusal(common, ["L-1"], "me", "/nowhere", reviewed=none_reviewed)
+    assert "worklist.py --review-run me %s" % console_sha in text, text
+    assert "wl_review.py" not in text, text
+
+
+def test_a_submodule_commit_review_record_counts_as_reviewed(tmp_path):
+    main = tmp_path / "main"
+    main.mkdir()
+    _git(main, "init", "-q", "-b", "1121-1")
+    reviews = main / "agent" / "reviews" / "1121-1"
+    reviews.mkdir(parents=True)
+    (reviews / ("%s.md" % ("d" * 40))).write_text("Patch-Id: x\n", encoding="utf-8")
+    assert lq.reviewed_shas(main, ["d" * 40]) == {"d" * 40}
