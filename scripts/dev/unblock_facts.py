@@ -10,7 +10,8 @@ Each table comes from a source that already exists; nothing is written unless `-
 3. Holds this session placed: every open `runner-hold:` or `held:` item and every do-not-land lease hold, with its age and whether its release condition is moving. A hold older than STARVING_MIN minutes whose condition is not moving is STARVING; one whose condition already holds is RELEASABLE; a prose hold past its window is EXPIRED (it holds nothing but stays open).
 4. Held code clusters by chain root: the survey's "Blocked behind" clusters, each followed through its `BOX:` blockers (then the per-plan `waits on` evidence) to the first box that no other box holds, grouped by that root and its class.
 5. Staffed but stuck: `[>]` items whose worker is `land:<lease>` while that lease is deferred in the land queue, with the clusters they name.
-6. The worktree, blocker, projection and in-flight tables: worktrees holding unlanded code (`./run.sh worktree leases`) with their land-queue place (`./run.sh worktree land --queue --status`), the blockers grouped, the Promoted projection from `agent/plans/QUEUE.md`, and this session's `[>]` items.
+6. Proof cycle timings: the newest land-queue proof-cycle log's `step <name> rc=<n>` lines (with a one-line notice when they carry no wall time) and the last cycles' totals from the box log stamps under `.ci/cache/proof-cycle`, for the proof-speed consultation.
+7. The worktree, blocker, projection and in-flight tables: worktrees holding unlanded code (`./run.sh worktree leases`) with their land-queue place (`./run.sh worktree land --queue --status`), the blockers grouped, the Promoted projection from `agent/plans/QUEUE.md`, and this session's `[>]` items.
 
 A source that cannot be read prints a line saying so and its table is skipped; the other tables still print.
 """
@@ -39,6 +40,14 @@ BLINDSPOTS = ROOT / "agent" / "ledgers" / "unblock-blindspots.jsonl"
 ROUNDS = ROOT / "agent" / "ledgers" / "writers-now-rounds.jsonl"
 # One row per /unblock run (`--mark-run`); the Stop hook's `starving-hold` check stands down for 20 minutes after this session's newest row.
 RUNS = ROOT / "agent" / "ledgers" / "unblock-runs.jsonl"
+# The proof cycle's box logs (`<stamp>-<target>-<sig>.log`, stamp = start, mtime = end) in the main checkout and the proof tree, and the land queue's `--then proof-cycle` logs that hold its `step <name> rc=<n>` lines.
+PROOF_LOG_REL = pathlib.PurePath(".ci", "cache", "proof-cycle")
+# Box logs whose starts lie further apart than this belong to different cycles.
+PROOF_GAP_MIN = 30
+PROOF_CYCLES_SHOWN = 6
+BOX_LOG = re.compile(r"^(\d{8}T\d{6}Z)-([a-z]+)-([0-9a-f]{8})\.log$")
+STEP_LINE = re.compile(r"^step (\S+) rc=(-?\d+)(?:\s+(.*))?$")
+STEP_WALL = re.compile(r"\bwall=(\d+(?:\.\d+)?)s\b")
 # Operator ruling ASKED:2026-12-08T05:52Z: every live target is allowed, production included (no real customers yet).
 LIVE_RULING = "ASKED:2026-12-08T05:52Z"
 ROOT_ROWS = 25
@@ -703,6 +712,107 @@ def apply_live_ruling(rows: list[dict]) -> list[dict]:
     return out
 
 
+def proof_cycles(dirs) -> list[dict]:
+    """The proof cycles the box logs show, newest first: box logs sorted by start and split where two starts lie more than PROOF_GAP_MIN minutes apart. Each cycle: start, end (epoch seconds), wall (end minus start), boxes, targets {target: count}, slowest [(target, sig, seconds)] (top three)."""
+    rows = []
+    for d in dirs:
+        try:
+            names = sorted(p for p in pathlib.Path(d).iterdir() if BOX_LOG.match(p.name))
+        except OSError:
+            continue
+        for p in names:
+            stamp, target, sig = BOX_LOG.match(p.name).groups()
+            start = (
+                datetime.datetime.strptime(stamp, "%Y%m%dT%H%M%SZ")
+                .replace(tzinfo=datetime.UTC)
+                .timestamp()
+            )
+            try:
+                end = max(p.stat().st_mtime, start)
+            except OSError:
+                continue
+            rows.append((start, end, target, sig))
+    rows.sort()
+    cycles: list[list] = []
+    for r in rows:
+        if cycles and r[0] - cycles[-1][-1][0] <= PROOF_GAP_MIN * 60:
+            cycles[-1].append(r)
+        else:
+            cycles.append([r])
+    out = []
+    for c in cycles:
+        start, end = c[0][0], max(r[1] for r in c)
+        targets: dict[str, int] = collections.Counter(r[2] for r in c)
+        slow = sorted(((r[2], r[3], int(r[1] - r[0])) for r in c), key=lambda x: -x[2])[:3]
+        out.append(
+            {
+                "start": start,
+                "end": end,
+                "wall": int(end - start),
+                "boxes": len(c),
+                "targets": dict(targets),
+                "slowest": slow,
+            }
+        )
+    return out[::-1]
+
+
+def parse_step_lines(text: str) -> list[dict]:
+    """The `step <name> rc=<n> [detail]` lines of a proof-cycle run, each with its wall seconds when the detail carries `wall=<n>s`, else None."""
+    out = []
+    for line in text.splitlines():
+        m = STEP_LINE.match(line.strip())
+        if not m:
+            continue
+        detail = m.group(3) or ""
+        w = STEP_WALL.search(detail)
+        out.append(
+            {
+                "name": m.group(1),
+                "rc": int(m.group(2)),
+                "detail": detail,
+                "wall": int(float(w.group(1))) if w else None,
+            }
+        )
+    return out
+
+
+def step_time_notice(steps: list[dict]) -> str:
+    """The one-line notice when no step line carries a wall time; "" when one does."""
+    if any(s["wall"] is not None for s in steps):
+        return ""
+    return "per-step wall times are not recorded: the step lines carry rc and detail only; the cycle totals below come from the box log stamps"
+
+
+def main_checkout() -> pathlib.Path:
+    """The main checkout this tree belongs to (the parent of the git common dir), so a run from a lease reads the main checkout's land queue and proof logs; ROOT when git does not answer."""
+    rc, out = run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"])
+    path = pathlib.Path(out.strip().splitlines()[0]) if rc == 0 and out.strip() else None
+    return path.parent if path and path.name == ".git" else ROOT
+
+
+def proof_log_dirs(main: pathlib.Path) -> tuple[pathlib.Path, pathlib.Path]:
+    """The box-log folders of the main checkout and of its proof tree (`<checkout>-proof`)."""
+    return main / PROOF_LOG_REL, main.parent / (main.name + "-proof") / PROOF_LOG_REL
+
+
+def newest_step_log(main: pathlib.Path | None = None) -> tuple[str, str]:
+    """(path, text) of the newest land-queue `--then proof-cycle` log that holds step lines; ("", "") when none does."""
+    folder = (main or ROOT) / ".git" / "rediacc-land-queue"
+    try:
+        logs = sorted(folder.glob("*.then.log"), key=lambda p: p.stat().st_mtime, reverse=True)
+    except OSError:
+        return "", ""
+    for p in logs:
+        try:
+            text = p.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        if STEP_LINE.search(text) or "\nstep " in text:
+            return str(p), text
+    return "", ""
+
+
 def latest_survey() -> tuple[str, str]:
     """(path, text) of the newest writers-now survey, named by the last row of the rounds ledger; ("", error) when it does not read."""
     try:
@@ -1026,6 +1136,67 @@ def print_holds(me: str, items, now, state: dict, lrows: list[dict]) -> None:
     print()
 
 
+def _utc(epoch: float) -> str:
+    return datetime.datetime.fromtimestamp(epoch, datetime.UTC).strftime("%Y-%m-%dT%H:%MZ")
+
+
+def print_proof_timings() -> None:
+    print("## Proof cycle timings")
+    main = main_checkout()
+    dirs = proof_log_dirs(main)
+    path, text = newest_step_log(main)
+    if path:
+        steps = parse_step_lines(text)
+        print("Newest cycle's step lines (%s):" % path)
+        print()
+        print("| Step | rc | Wall | Detail |")
+        print("|---|---|---|---|")
+        for s in steps:
+            print(
+                "| %s | %d | %s | %s |"
+                % (
+                    s["name"],
+                    s["rc"],
+                    "%ds" % s["wall"] if s["wall"] is not None else "-",
+                    cell(s["detail"], 90),
+                )
+            )
+        print()
+        notice = step_time_notice(steps)
+        if notice:
+            print(notice + ".")
+            print()
+    else:
+        print(
+            "no land-queue proof-cycle log holds step lines (a cycle run by hand prints them to its terminal only)."
+        )
+        print()
+    cycles = proof_cycles(dirs)
+    if not cycles:
+        print("no box logs under %s" % ", ".join(str(d) for d in dirs))
+        print()
+        return
+    print("| Cycle start | Wall | Boxes | Per target | Slowest boxes |")
+    print("|---|---|---|---|---|")
+    for c in cycles[:PROOF_CYCLES_SHOWN]:
+        print(
+            "| %s | %s | %d | %s | %s |"
+            % (
+                _utc(c["start"]),
+                fmt_age(c["wall"] / 60.0),
+                c["boxes"],
+                " ".join("%s %d" % kv for kv in sorted(c["targets"].items())),
+                cell(", ".join("%s#%s %ds" % s for s in c["slowest"]), 80),
+            )
+        )
+    print()
+    print(
+        "%d cycles in the box logs (a cycle is box logs whose starts lie at most %d minutes apart; its wall runs from the first box start to the last box end and leaves out freeze, preflight and prepare)."
+        % (len(cycles), PROOF_GAP_MIN)
+    )
+    print()
+
+
 def print_roots(survey_path: str, text: str) -> None:
     print("## Held code clusters by chain root")
     if not survey_path:
@@ -1169,6 +1340,7 @@ def main(argv: list[str] | None = None) -> int:
             print_holds(me, items, now, state, lrows)
             print_stuck(me, items, state)
     print_roots(survey_path, text)
+    print_proof_timings()
     print_worktree_tables(me, (lrows, lerr, q, qerr))
     return 0
 

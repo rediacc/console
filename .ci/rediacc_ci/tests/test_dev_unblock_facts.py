@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import datetime
 import importlib.util
+import os
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
@@ -416,3 +417,69 @@ def test_prod_is_not_held_by_default_under_the_live_target_ruling() -> None:
     # control: a real hold item on a target, and a staffed target, are left as they are.
     assert out["vm"]["state"] == "held"
     assert out["bench"]["state"] == "staffed"
+
+
+def _box_log(folder: pathlib.Path, stamp: str, target: str, sig: str, seconds: int) -> None:
+    p = folder / ("%s-%s-%s.log" % (stamp, target, sig))
+    p.write_text("$ live_proof record\n", encoding="utf-8")
+    start = datetime.datetime.strptime(stamp, "%Y%m%dT%H%M%SZ").replace(tzinfo=datetime.UTC)
+    end = start.timestamp() + seconds
+    os.utime(p, (end, end))
+
+
+def test_proof_cycles_group_box_logs_by_gap_and_total_their_wall_time(
+    tmp_path: pathlib.Path,
+) -> None:
+    _box_log(tmp_path, "20261207T070000Z", "bench", "aaaaaaa1", 120)
+    _box_log(tmp_path, "20261207T070300Z", "bench", "bbbbbbb1", 60)
+    _box_log(tmp_path, "20261207T071000Z", "hostinger", "ccccccc1", 300)
+    # A gap above PROOF_GAP_MIN starts a second cycle.
+    _box_log(tmp_path, "20261207T150000Z", "bench", "aaaaaaa1", 30)
+    (tmp_path / "drill-backup.log").write_text("x", encoding="utf-8")
+    cycles = BT.proof_cycles([tmp_path])
+    assert len(cycles) == 2
+    newest, older = cycles
+    assert newest["boxes"] == 1
+    assert newest["wall"] == 30
+    assert older["boxes"] == 3
+    # 07:00:00 to 07:15:00 (the hostinger box ends 300 s after 07:10).
+    assert older["wall"] == 15 * 60
+    assert older["targets"] == {"bench": 2, "hostinger": 1}
+    assert older["slowest"][0] == ("hostinger", "ccccccc1", 300)
+
+
+def test_step_timings_say_when_no_per_step_wall_time_is_recorded() -> None:
+    text = (
+        "then proof-cycle: ./run.sh worktree proof cycle --me d778be9d --targets vm,bench\n"
+        "step freeze rc=0 snapshot d49abfc6bac2 behind 0, 98 live box(es)\n"
+        "step prepare rc=0 shared, CLI and renet builds\n"
+        "noise line\n"
+        "step live:bench rc=1 3 box(es) red\n"
+    )
+    steps = BT.parse_step_lines(text)
+    assert [(s["name"], s["rc"]) for s in steps] == [
+        ("freeze", 0),
+        ("prepare", 0),
+        ("live:bench", 1),
+    ]
+    assert all(s["wall"] is None for s in steps)
+    assert BT.step_time_notice(steps) == (
+        "per-step wall times are not recorded: the step lines carry rc and detail only; the cycle totals below come from the box log stamps"
+    )
+    # control: a step line carrying wall=<n>s reads its time, and the notice is gone.
+    timed = BT.parse_step_lines("step prepare rc=0 wall=412s shared builds\n")
+    assert timed[0]["wall"] == 412
+    assert BT.step_time_notice(timed) == ""
+
+
+def test_proof_log_dirs_name_the_main_checkout_and_its_proof_tree(monkeypatch) -> None:
+    monkeypatch.setattr(BT, "run", lambda *_cmd: (0, "/w/console/.git\n"))
+    main = BT.main_checkout()
+    assert main == pathlib.Path("/w/console")
+    assert BT.proof_log_dirs(main) == (
+        pathlib.Path("/w/console/.ci/cache/proof-cycle"),
+        pathlib.Path("/w/console-proof/.ci/cache/proof-cycle"),
+    )
+    # control: git answering nothing keeps this tree's root.
+    monkeypatch.setattr(BT, "run", lambda *_cmd: (128, ""))
+    assert BT.main_checkout() == BT.ROOT
