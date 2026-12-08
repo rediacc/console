@@ -169,6 +169,10 @@ def _bucket_s3(
 # --- Exporter --------------------------------------------------------------------------
 
 
+# The prefixes of the per-company buckets (lifecycle.Target.buckets): a name of this shape belongs to exactly one company.
+_COMPANY_BUCKET_KINDS = frozenset({"configs", "backups", "audit"})
+
+
 class CloudflareExporter:
     """`lifecycle.Exporter` over wrangler (the D1 dump) and the R2 S3 endpoint (the bucket objects)."""
 
@@ -196,6 +200,11 @@ class CloudflareExporter:
             return out.read_text(encoding="utf-8")
 
     def _s3_for(self, company: Target, bucket: str) -> S3:
+        """The S3 caller for `bucket`. A name shaped like a company bucket (`configs-`, `backups-`, `audit-`) that is not one of `company`'s own is refused before a credential is chosen, so an export never reads another company's data (the teardown's delete_bucket refuses the same way); a shared bucket such as `releases` stays on the shared pair."""
+        if bucket.split("-", 1)[0] in _COMPANY_BUCKET_KINDS and bucket not in company.buckets:
+            raise LifecycleError(
+                "refusing to export a name that is not a bucket of company %s" % company.id
+            )
         return _bucket_s3(self._s3, self._company_s3, company, bucket)
 
     def bucket_keys(self, company: Target, bucket: str) -> list[str]:

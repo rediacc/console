@@ -1187,3 +1187,21 @@ def test_delete_bucket_refuses_another_companys_audit_bucket(monkeypatch):
     with pytest.raises(lifecycle.LifecycleError, match="not a bucket of company"):
         rig.teardown.delete_bucket(_company(), "audit-globex")
     assert rig.s3.buckets["audit-globex"] == {"keep": b"y"}
+
+
+def test_export_refuses_another_companys_audit_bucket():
+    """The exporter reads only the company's own buckets: another company's audit bucket is refused before any credential or read, as the teardown refuses it (test_delete_bucket_refuses_another_companys_audit_bucket)."""
+    shared = FakeS3({"audit-globex": {"e1": b"secret"}})
+    asked: list[str] = []
+
+    def company_s3(_target, bucket):
+        asked.append(bucket)
+        return shared
+
+    exporter = la.CloudflareExporter(wrangler=FakeWrangler(), s3=shared, company_s3=company_s3)
+    with pytest.raises(lifecycle.LifecycleError, match="not a bucket of company"):
+        exporter.bucket_keys(_company(), "audit-globex")
+    with pytest.raises(lifecycle.LifecycleError, match="not a bucket of company"):
+        exporter.get_object(_company(), "audit-globex", "e1")
+    assert asked == []
+    assert shared.calls == []
