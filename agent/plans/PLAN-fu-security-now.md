@@ -67,9 +67,10 @@ Every line below was re-read in /home/developer/console on 2026-12-07.
   Depends on: none.
   Owns: private/renet/cmd/renet/repository_autostart.go, private/renet/cmd/renet/repository_autostart_test.go, private/renet/cmd/renet/runtime_commands.go, private/renet/pkg/repository/state.go. Tests first: the test expects the coded state and gets `up()` today. Accept: `cd private/renet && go test ./cmd/renet/ -run 'Autostart'` rc 0
     (ticked) 2026-12-07T17:58:28Z by d778be9d: present: renet 99ba87e5 (ancestor of the gitlink, landed via df26ad2c2a); go test ./cmd/renet/ -run Autostart -count=1 rc 0, 18 tests passed
-- [ ] FS8 [writer] The CLI renders the `needs-secrets` code in 13 locales.
+- [x] FS8 [writer] The CLI renders the `needs-secrets` code in 13 locales.
   Depends on: FS7.
   Owns: packages/cli/src/commands/repo-autostart-list.ts, packages/cli/src/commands/__tests__/repo-autostart-list-needs-secrets.test.ts (new), packages/cli/src/i18n/locales/*/cli.json. Tests first: a render test for the new code. Accept: `(cd packages/cli && npx vitest run src/commands) && npm run check:i18n` rc 0
+    (ticked) 2026-12-08T17:37:37Z by d778be9d: FS8 present: needs-secrets render and needsSecretsHint in all 13 CLI locales, commit c8ae8ab2d4; cd packages/cli && npx vitest run src/commands rc=0 (2863 passed) commit:c8ae8ab2d4
 - [x] FS9 [writer] S6 English: correct packages/www/src/content/docs/en/risk-free-upgrades.md:52-69, security-advisories-fixes.md:15 and :40-56, tutorial-forking.mdx:83 and ai-agents-safety-secrets.md:62 to what the code does today.
   Depends on: none.
   Owns: those four English files. Text only, no red-first test. Accept: `npm run validate:content -w @rediacc/www` rc 0
