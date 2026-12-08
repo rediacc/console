@@ -16,12 +16,12 @@ import importlib
 import os
 import pathlib
 import shlex
-import subprocess
 import sys
 import tempfile
 from typing import NamedTuple
 
-from rediacc_ci.dev import git_bounded
+# worktree_land_run imports this module back; each reads the other only at call time.
+from rediacc_ci.dev import git_bounded, worktree_land_run
 
 
 class Step(NamedTuple):
@@ -66,14 +66,17 @@ def _git(root, *args):
     )
 
 
+def _bounded(argv, root, step):
+    """`worktree_land_run.step_run`: the process bounded, its whole group stopped past the bound or when the land ends (item #12c0af81). That module imports this one back, so it is read only at call time."""
+    return worktree_land_run.step_run(argv, root, step)
+
+
 def _worklist(root, *args):
     script = pathlib.Path(root) / ".claude" / "hooks" / "stop" / "worklist.py"
-    return subprocess.run(
+    return _bounded(
         [sys.executable, str(script), *args],
-        cwd=str(root),
-        capture_output=True,
-        text=True,
-        check=False,
+        root,
+        "followups worklist.py %s" % (args[:1] or ("",))[0],
     )
 
 
@@ -100,7 +103,7 @@ def default_tick(root, me, accepts_run):
 
 
 def default_generate(root):
-    done = subprocess.run(list(GEN_CMD), cwd=str(root), capture_output=True, text=True, check=False)
+    done = _bounded(list(GEN_CMD), root, "followups generate")
     return done.returncode, (done.stderr or done.stdout).strip()[-TAIL:] if done.returncode else ""
 
 

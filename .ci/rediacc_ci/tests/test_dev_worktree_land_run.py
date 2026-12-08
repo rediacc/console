@@ -12,6 +12,7 @@ import pathlib
 import re
 import shlex
 import shutil
+import signal
 import subprocess
 import sys
 import threading
@@ -2010,7 +2011,7 @@ def test_batch_green_runs_one_gate_run_over_the_union_and_ticks_every_lease(repo
     assert runs() == [union, union], "with no marker yet: one base run, then ONE run of the union"
     for _item, calls, _sha in made:
         assert calls.ran == FULL, lines
-    ticks = [line for line in lines if line.startswith("step ticks ")]
+    ticks = [line for line in lines if line.startswith("step ticks ") and " rc=" in line]
     assert ticks == ["step ticks l1 rc=0 0s", "step ticks l2 rc=0 0s", "step ticks l3 rc=0 0s"], (
         lines
     )
@@ -3677,7 +3678,7 @@ def test_batch_runs_after_picks_once_with_every_landed_writer(repo, tmp_path):
     rc, lines = land_batch([m[0] for m in made], gates=gates, after=after)
     assert rc == 0, lines
     assert seen == [("agent-l1", "agent-l2", "agent-l3")], "ONE after-picks for the batch"
-    assert [line for line in lines if line.startswith("step after-picks")] == [
+    assert [line for line in lines if line.startswith("step after-picks rc=")] == [
         "step after-picks rc=0 0s"
     ], lines
 
@@ -6623,3 +6624,127 @@ def test_batch_a_global_input_waits_only_behind_an_open_gate_that_declares_it(
     assert bool(deferred) is held, lines
     assert (repo / path).exists() is not held, lines
     assert not any("GLOBAL_INPUTS" in line for line in lines), lines
+
+
+# ---- item #12c0af81: every after-accepts step is named before it starts, bounded, and ends with the land ----
+#
+# `land --batch-all` (2026-12-08, /tmp/wn-owed/batchall-3.log) printed `step phase accepts rc=0 4s at 2026-12-08T19:49:41Z` and then nothing until `timeout 5400` killed it about 45 minutes later: its gate run of 151 gates (`.git/rediacc-land-report.2717596.jsonl`, opened 19:50:04Z, last row 20:22:27Z, `check:ci-account-server` and `check:ci-proxy-runner-props` never settled) was bounded only by `REDIACC_LAND_CHECK_TIMEOUT`'s 5400 s and named by no line. The SIGTERM ended the land with no handler, so the runner, in its own session, ran on as an orphan and the land's check marker stayed behind.
+
+# A child that outlives any bound a test sets, as `sleep <BLOCKED_S>`.
+BLOCKED_S = 300
+
+
+def _term_once(path):
+    """SIGTERM this process once `path` exists (the planted gate child wrote its pid), from a thread."""
+
+    def send():
+        deadline = time.monotonic() + 30
+        while time.monotonic() < deadline and not path.exists():
+            time.sleep(0.05)
+        time.sleep(0.2)
+        os.kill(os.getpid(), signal.SIGTERM)
+
+    thread = threading.Thread(target=send, daemon=True)
+    thread.start()
+    return thread
+
+
+def _gone(pid, within=5.0):
+    deadline = time.monotonic() + within
+    while time.monotonic() < deadline:
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return True
+        time.sleep(0.05)
+    return False
+
+
+def test_batch_a_sigterm_during_the_gate_run_stops_its_group_and_names_the_step(
+    repo, tmp_path, monkeypatch
+):
+    monkeypatch.setattr(run, "CHECK_TIMEOUT", 20.0)
+    fake, _runs = fake_gates(tmp_path)
+    plant_marker(repo, known=dict.fromkeys(gate_ids("f1.txt"), "ok"))
+    one = batch_lease(repo, "l1", {"f1.txt": "x\n"})
+    pidfile = tmp_path / "gate.pid"
+    gates = run.GateCommands(
+        fake.select, "sleep %d & echo $! > %s; wait #" % (BLOCKED_S, pidfile), "", "", ""
+    )
+    swallowed: list[int] = []
+    previous = signal.signal(signal.SIGTERM, lambda signum, _frame: swallowed.append(signum))
+    try:
+        _term_once(pidfile)
+        began = time.monotonic()
+        rc, lines = land_batch([one[0]], gates=gates)
+        took = time.monotonic() - began
+    finally:
+        signal.signal(signal.SIGTERM, previous)
+    assert took < 15, "the land waited %.0f s on a gate run it was told to end: %s" % (took, lines)
+    assert swallowed == [], "the land's own handler takes the signal while it runs"
+    assert rc == 128 + signal.SIGTERM, lines
+    text = "\n".join(lines)
+    assert re.search(r"^step gates start at \d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", text, re.MULTILINE), (
+        lines
+    )
+    stops = [line for line in lines if line.startswith("stop:") and "SIGTERM" in line]
+    assert len(stops) == 1, lines
+    assert "step gates" in stops[0], lines
+    assert _gone(int(pidfile.read_text())), "the gate run's child outlived the land"
+    assert not run.land_lock_path(repo).exists(), "the land lock is released"
+    assert one[1].ran == [], "nothing is ticked without a verdict"
+
+
+def test_batch_names_each_after_accepts_step_before_it_starts(repo, tmp_path):
+    gates, _runs = fake_gates(tmp_path)
+    one = batch_lease(repo, "l1", {"f1.txt": "x\n"})
+    rc, lines = land_batch([one[0]], gates=gates)
+    assert rc == 0, lines
+    assert one[1].ran == FULL, lines
+    for name in ("gates", "lock", "ticks l1", "after-picks", "review-commit l1", "gc l1"):
+        starts = [i for i, line in enumerate(lines) if line.startswith("step %s start at " % name)]
+        ends = [i for i, line in enumerate(lines) if line.startswith("step %s rc=" % name)]
+        assert len(starts) == 1, (name, lines)
+        assert len(ends) == 1, (name, lines)
+        assert starts[0] < ends[0], (name, lines)
+
+
+def _blocked_worklist(root, pidfile):
+    """A `worklist.py` under `root` that starts a grandchild, writes its pid and waits on it: a verb blocked on a held lock."""
+    script = root / lease.WORKLIST_REL
+    script.parent.mkdir(parents=True, exist_ok=True)
+    script.write_text(
+        "import subprocess\n"
+        "child = subprocess.Popen(['sleep', '%d'])\n"
+        "open(%r, 'w').write(str(child.pid))\n"
+        "print('waiting on the worklist lock', flush=True)\n"
+        "child.wait()\n" % (BLOCKED_S, str(pidfile))
+    )
+
+
+@pytest.mark.parametrize("step", ["review-commit", "apply-ticks", "close-items", "plan-tick"])
+def test_a_tail_step_blocked_on_its_child_ends_at_its_bound_named(tmp_path, monkeypatch, step):
+    monkeypatch.setattr(run, "STEP_TIMEOUT", 1.0)
+    pidfile = tmp_path / "child.pid"
+    _blocked_worklist(tmp_path, pidfile)
+    began = time.monotonic()
+    if step == "review-commit":
+        rc, text = lease._review_commit(tmp_path, "d778")
+    elif step == "apply-ticks":
+        lines: list[str] = []
+        runner = run.Runner(lines.append)
+        run._apply_ticks(tmp_path, "d778", "", runner)
+        text = "\n".join(lines)
+        rc = run.TIMED_OUT if "step apply-ticks rc=124" in text else runner.rc
+    elif step == "close-items":
+        monkeypatch.setattr(lease, "items_to_close", lambda _items, _lease, _agent: ["abcd1234"])
+        rc, out = lease.close_items(tmp_path, "d778", "l1", "agent-l1", ["0123456789ab"], items=[])
+        text = "\n".join(out)
+    else:
+        rc, text = lease._run_tick(tmp_path, "d778", "PLAN-x.md", "0123abcd", "evidence"), ""
+    took = time.monotonic() - began
+    assert took < 15, "the %s step waited %.0f s on a blocked child" % (step, took)
+    assert rc in (run.TIMED_OUT, 1), (rc, text)
+    if step != "plan-tick":
+        assert "timed out" in text, text
+    assert _gone(int(pidfile.read_text())), "the step's grandchild outlived its bound"

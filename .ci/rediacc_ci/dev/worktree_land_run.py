@@ -24,7 +24,9 @@ import signal
 import subprocess
 import sys
 import tempfile
+import threading
 import time
+import types
 from typing import NamedTuple
 
 from rediacc_ci.ci import gate_model
@@ -99,6 +101,8 @@ LAND_POLL = 2.0
 # One check command past this many seconds is stopped with rc 124 and named as no verdict (0 disables the limit).
 CHECK_TIMEOUT = _env_seconds("REDIACC_LAND_CHECK_TIMEOUT", 5400.0)
 TIMED_OUT = 124
+# One after-accepts tail step (a worklist verb, a shard placement, a review commit) past this many seconds is stopped with its whole process group, rc 124 and a line naming the step (item #12c0af81; 0 disables the limit). It matches `git_bounded.GIT_HOOKED_TIMEOUT_S`, since a review commit runs the repo's commit hooks.
+STEP_TIMEOUT = _env_seconds("REDIACC_LAND_STEP_TIMEOUT", 1800.0)
 NARROW = "npm run ci -- --narrow"
 JOURNAL_CHECK = "cd private/account && npx vitest run tests/integration/migration-journal.test.ts"
 # `--apply-ticks` labels each row `<plan>#<sig> <state> (agent <last 12 of the agent id>)`.
@@ -296,6 +300,9 @@ class Runner:
         self.mark = CLOCK()
         self.phase_mark = self.mark
         self.rc = 0
+        # The step `begin` named last and its wall time, which a signal's stop line names (item #12c0af81).
+        self.current = ""
+        self.current_at = ""
         self.landed: list[tuple[str, str]] = []  # (lease sha, landed sha), in landing order
         self.notes: list[str] = []  # refused review marks: shown and recorded, never a stop
         self.accepts: list[
@@ -313,6 +320,14 @@ class Runner:
         now = CLOCK()
         seconds, self.phase_mark = now - self.phase_mark, now
         self.emit("step phase %s rc=0 %ds at %s" % (name, round(max(seconds, 0)), WALL()))
+
+    def begin(self, name, detail=""):
+        """One `step <name> start at <UTC>[ <detail>]` line before a step that may run long, so a stall names its step (item #12c0af81: a batch printed nothing for 45 minutes after `step phase accepts`). The mark moves to now, so the step's own `step <name> rc=<n> <s>s` line reads its seconds. It never sets `rc`, and `land_queue.PICKED_LINE_RE` cannot read it as a landed lease, since it carries no `rc=`."""
+        self.mark = CLOCK()
+        self.current, self.current_at = name, WALL()
+        self.emit(
+            "step %s start at %s%s" % (name, self.current_at, (" " + detail) if detail else "")
+        )
 
     def step(self, name, rc, detail=""):
         self.emit(
@@ -1214,12 +1229,8 @@ def _apply_ticks(live, me, agent, run):
     The verb exits 1 when any queued row was refused, and the queue holds every finished writer's rows, so a row of another lease (one left waiting on a commit not landed yet, or refused for its own reasons) used to fail a landing whose every pick succeeded (2026-12-03). With `agent`, the lease's own writer (a batch passes the writers of its leases as a tuple), the step fails only on a REFUSED row one of them queued; refused rows of other leases are named in the step line and kept. Without `agent`, or when the verb failed without a REFUSED row (a usage or identity error), its exit code stands.
     """
     script = pathlib.Path(live) / ".claude" / "hooks" / "stop" / "worklist.py"
-    done = subprocess.run(
-        [sys.executable, str(script), "--apply-ticks", me, "--write"],
-        cwd=str(live),
-        capture_output=True,
-        text=True,
-        check=False,
+    done = step_run(
+        [sys.executable, str(script), "--apply-ticks", me, "--write"], live, "apply-ticks"
     )
     output = (done.stdout or "") + (done.stderr or "")
     for line in output.splitlines():
@@ -1267,13 +1278,9 @@ def place_shards(live, run, shard_check=SHARD_CHECK):
     if not code:
         run.step("shard-coverage", 0)
     for lane in lanes:
-        done = subprocess.run(
-            ["npm", "run", "shard:place", "--", lane],
-            cwd=str(live),
-            capture_output=True,
-            text=True,
-            check=False,
-        )
+        done = step_run(["npm", "run", "shard:place", "--", lane], live, "shard:place %s" % lane)
+        if _timed_out(done):
+            run.emit(done.stderr.strip().splitlines()[-1])
         run.step("shard:place %s" % lane, done.returncode)
     for line in dict.fromkeys(refused):
         found = REBALANCE_LANE_RE.search(line)
@@ -1658,6 +1665,40 @@ def _bash(live, command, timeout=None):
             % limit
         )
         done = subprocess.CompletedProcess(argv, TIMED_OUT, out or "", why)
+        done.timed_out = True
+        return done
+    except BaseException:
+        _stop_group(proc)
+        raise
+    return subprocess.CompletedProcess(argv, proc.returncode, out, err)
+
+
+def step_run(argv, cwd, step, *, timeout=None, capture=True):
+    """One process of an after-accepts tail step, in its own process group with stdin closed, bounded by `timeout` seconds (default `STEP_TIMEOUT`, 0 for none). Past the bound the whole group is stopped and the result is rc 124 with stderr naming the step and the bound; a signal or an exception that ends the land meanwhile stops the group too, so no grandchild (a git hook, a lock waiter) outlives the land. `capture` False leaves stdout and stderr on the land's own, and the bound's line then goes to stderr (item #12c0af81)."""
+    limit = STEP_TIMEOUT if timeout is None else timeout
+    pipe = subprocess.PIPE if capture else None
+    proc = subprocess.Popen(
+        [str(a) for a in argv],
+        cwd=str(cwd),
+        stdin=subprocess.DEVNULL,
+        stdout=pipe,
+        stderr=pipe,
+        text=True,
+        start_new_session=True,
+    )
+    try:
+        out, err = proc.communicate(timeout=limit or None)
+    except subprocess.TimeoutExpired:
+        out, err = _stop_group(proc)
+        why = (
+            "step %s timed out after %d s and its process group was stopped: no result (REDIACC_LAND_STEP_TIMEOUT sets the limit)"
+            % (step, limit)
+        )
+        if not capture:
+            print(why, file=sys.stderr, flush=True)
+        done = subprocess.CompletedProcess(
+            argv, TIMED_OUT, out or "", ((err or "") + "\n" + why).lstrip("\n")
+        )
         done.timed_out = True
         return done
     except BaseException:
@@ -2073,8 +2114,11 @@ def land_all(
 
 
 def _retake(lock, run, state) -> int:
-    """Take the lock again for the tail after the check. 1, with the stop line, when it cannot be taken."""
+    """Take the lock again for the tail after the check, between a `step lock start` line and its `step lock rc=<n>` line, since the wait may last `LAND_TAIL_WAIT`. 1, with the stop line, when it cannot be taken."""
+    run.begin("lock", "waiting up to %ds for the land lock" % LAND_TAIL_WAIT)
     why = lock.take(LAND_TAIL_WAIT)
+    if not why:
+        run.step("lock", 0)
     if why:
         run.step("lock", 1, why)
         run.emit(
@@ -2242,7 +2286,63 @@ def select_batch(rows, me, unfinished):
     return ids, skipped
 
 
-def land_batch(
+class Interrupted(BaseException):
+    """A signal that ends the land (SIGTERM, SIGHUP), raised in the main thread by `_signal_stop_handler`, so every `_bash` and `step_run` in flight stops its process group and every `finally` (the land lock, the check marker, the tree hold) runs on the way out (item #12c0af81)."""
+
+    def __init__(self, signum):
+        super().__init__(signum)
+        self.signum = signum
+
+
+STOP_SIGNALS = (signal.SIGTERM, signal.SIGHUP)
+
+
+def _signal_stop_handler(signum, _frame):
+    raise Interrupted(signum)
+
+
+@contextlib.contextmanager
+def stop_on_signal(run):
+    """While the land runs, SIGTERM and SIGHUP raise `Interrupted` instead of ending the process where it stands, and a land so ended prints one `stop:` line naming the step it was in and returns through `stopped.rc` (128 + the signal). The dispositions found are restored after. Outside the main thread no handler can be installed, and the body runs as before.
+
+    Before (2026-12-08, batchall-3): `timeout 5400` sent SIGTERM 45 minutes into the batch's gate run; the land died with its default disposition, so its `npm run ci -- --only ...` runner, started in its own session, ran on as an orphan for an hour and the land's check marker stayed in `.git`."""
+    stopped = types.SimpleNamespace(rc=None)
+    if threading.current_thread() is not threading.main_thread():
+        yield stopped
+        return
+    before = {s: signal.getsignal(s) for s in STOP_SIGNALS}
+    for s in STOP_SIGNALS:
+        signal.signal(s, _signal_stop_handler)
+    try:
+        yield stopped
+    except Interrupted as exc:
+        name = signal.Signals(exc.signum).name
+        where = (
+            "step %s (started %s)" % (run.current, run.current_at)
+            if run.current
+            else "a step before the first named one"
+        )
+        run.emit(
+            "stop: %s ended the land during %s; that step's process group was stopped and the land lock released, nothing after it ran, and what landed before it stays landed"
+            % (name, where)
+        )
+        stopped.rc = 128 + exc.signum
+    finally:
+        for s, handler in before.items():
+            with contextlib.suppress(ValueError, TypeError, OSError):
+                signal.signal(s, signal.SIG_DFL if handler is None else handler)
+
+
+def land_batch(leases, me, *, emit=print, **kw) -> int:
+    """`_land_batch` under `stop_on_signal`: a SIGTERM or SIGHUP ends the batch with its running step's process group stopped and that step named, rc 128 + the signal."""
+    run = Runner(emit)
+    with stop_on_signal(run) as stopped:
+        return _land_batch(run, leases, me, emit=emit, **kw)
+    return stopped.rc
+
+
+def _land_batch(
+    run,
     leases,
     me,
     *,
@@ -2265,7 +2365,6 @@ def land_batch(
     A lease whose picks stop is deferred, not the batch: its pick is aborted, its own commits are taken back with `reset --keep`, a `deferred:` line names it with its paths and the refresh that settles it in its own tree, and the later leases are picked; the leases that landed are generated, checked and ticked, and the batch returns 1 with the deferred count in its summary. Only a rollback that is refused (a commit of another session sits among the lease's, a staged change is left) or fails stops the batch there: the earlier leases stay landed and are named as unchecked and unticked. No check runs over a tree with a pick in progress.
 
     The commit trailers `Depends-On-Lease: <id>` and `Land-Group: <name>` link leases (`land_delta.hold_linked`): a lease is deferred unpicked while a dependency of it is deferred or unlanded, and the leases of one group land whole or are taken back whole."""
-    run = Runner(emit)
     if not leases:
         emit(
             "refused: the batch names no lease; a batch of nothing would land nothing and say green"
@@ -3839,6 +3938,7 @@ def _batch_tail(landed, outcome, me, run, kw):
         name = entry.item.plan.lease_id
         if name not in outcome.landed:
             continue
+        run.begin("ticks %s" % name)
         done = _tail_call(live, entry, entry.item.steps.ticks, run, gone)
         if done is None:
             continue
@@ -3849,6 +3949,7 @@ def _batch_tail(landed, outcome, me, run, kw):
     if not ready:
         return [], [e.item.plan.lease_id for e in failed] + gone
     agents = tuple(e.item.agent for e in ready if e.item.agent)
+    run.begin("after-picks")
     if run.step("after-picks", after(live, me, emit=emit, shard_check=shard, agent=agents)):
         emit(
             "stop: after-picks failed, so no lease of the batch is review-committed or collected; its line above names why"
@@ -3858,6 +3959,7 @@ def _batch_tail(landed, outcome, me, run, kw):
     names = [e.item.plan.lease_id for e in failed]
     for entry in ready:
         name, steps = entry.item.plan.lease_id, entry.item.steps
+        run.begin("review-commit %s" % name)
         done = _tail_call(live, entry, steps.review_commit, run, gone)
         if done is None:
             continue
@@ -3868,6 +3970,8 @@ def _batch_tail(landed, outcome, me, run, kw):
         if ok:
             # The items close before gc, as in the single land: the lease still exists while they close, and gc collects the tree once no open item names it.
             shas = [sha for _l, sha in entry.ctx.landed]
+            if steps.close_items is not None:
+                run.begin("close-items %s" % name)
             closed = _tail_call(
                 live,
                 entry,
@@ -3883,6 +3987,7 @@ def _batch_tail(landed, outcome, me, run, kw):
         if ok:
             if hold is not None:
                 hold.release(name)
+            run.begin("gc %s" % name)
             done = _tail_call(live, entry, steps.gc, run, gone)
             if done is None:
                 continue
@@ -3901,6 +4006,7 @@ def _batch_tail(landed, outcome, me, run, kw):
     names += gone
     # One copy for the whole batch into the landing tree, after every lease's own tail (operator rulings ASKED 2026-12-05).
     if ticked and branch_sync.is_landing(live):
+        run.begin("sync-to-dev")
         run.step("sync-to-dev", branch_sync.land_tail(live, emit))
     # A lease in `gone` is left out: its tail did not run, so the holds its landed messages name stay (the note `_tail_call` printed says so).
     _release_holds(
@@ -3909,6 +4015,7 @@ def _batch_tail(landed, outcome, me, run, kw):
         run,
     )
     landed_shas = [sha for e in ready for _lease_sha, sha in e.ctx.landed]
+    run.begin("followups")
     if run_followups(live, me, landed_shas, run.accepts, _refused_marks(run.notes), emit):
         run.rc = 1
     return ticked, names
@@ -4137,6 +4244,8 @@ def _land_batch_locked(leases, me, run, **kw):
     accept_red, accept_blind = _batch_accepts(landed, run, judged)
     run.phase("accepts")
     select_error = ""
+    # Item #12c0af81: the gate run is the longest step of a batch (151 gates for 45 minutes and more on 2026-12-08), so its start, its bound and its end are each a line.
+    run.begin("gates", "bound %ds (REDIACC_LAND_CHECK_TIMEOUT)" % CHECK_TIMEOUT)
     try:
         touched = list(
             dict.fromkeys(
@@ -4152,6 +4261,17 @@ def _land_batch_locked(leases, me, run, **kw):
     except SelectError as exc:
         select_error = str(exc)
         cycle, verdicts, findings, cut = land_delta.Cycle(), {}, {}, set()
+        touched = []
+    run.step(
+        "gates",
+        1 if select_error else 0,
+        "%d gate(s) in %d run(s)%s"
+        % (
+            len(touched),
+            gates.cycle_runs,
+            ", %d unjudged" % len(cycle.unjudged) if cycle.unjudged else "",
+        ),
+    )
     # The gates the picks, the generate and the placement moved since the base reading, read before the lock is taken back: the base readings they select do not hold at the judged HEAD.
     moved_by_picks, moved_error = None, ""
     if read.reading is not None and read.trusted and not select_error:

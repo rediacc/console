@@ -1573,8 +1573,8 @@ def _owed_line(ids, covered):
 
 
 def _run_tick(root, me, rel, sig, evidence):
-    """One `--plan-tick ... --write` as a process, the verb's own refusals intact. Returns its exit code."""
-    done = subprocess.run(
+    """One `--plan-tick ... --write` as a process, the verb's own refusals intact, bounded by `worktree_land_run.step_run` (item #12c0af81). Returns its exit code."""
+    done = worktree_land_run.step_run(
         [
             sys.executable,
             str(root / WORKLIST_REL),
@@ -1585,8 +1585,9 @@ def _run_tick(root, me, rel, sig, evidence):
             evidence,
             "--write",
         ],
-        cwd=str(root),
-        check=False,
+        root,
+        "plan-tick %s#%s" % (rel, sig),
+        capture=False,
     )
     return done.returncode
 
@@ -1730,13 +1731,9 @@ def _box_text(root, plan, sig):
 
 
 def _review_commit(root, me):
-    """`worklist.py --review-commit <me>` as a process: (rc, its output)."""
-    done = subprocess.run(
-        [sys.executable, str(root / WORKLIST_REL), "--review-commit", me],
-        cwd=str(root),
-        capture_output=True,
-        text=True,
-        check=False,
+    """`worklist.py --review-commit <me>` as a process, bounded by `worktree_land_run.step_run` (item #12c0af81): (rc, its output)."""
+    done = worktree_land_run.step_run(
+        [sys.executable, str(root / WORKLIST_REL), "--review-commit", me], root, "review-commit"
     )
     return done.returncode, (done.stdout or "") + (done.stderr or "")
 
@@ -1814,7 +1811,7 @@ def close_items(root, me, lease_id, agent, landed_shas, *, items=None):
     )
     rc, lines = 0, []
     for item_id in ids:
-        done = subprocess.run(
+        done = worktree_land_run.step_run(
             [
                 sys.executable,
                 str(pathlib.Path(root) / WORKLIST_REL),
@@ -1823,10 +1820,8 @@ def close_items(root, me, lease_id, agent, landed_shas, *, items=None):
                 item_id,
                 evidence,
             ],
-            cwd=str(root),
-            capture_output=True,
-            text=True,
-            check=False,
+            root,
+            "close-items #%s" % item_id,
         )
         if done.returncode:
             rc = 1
