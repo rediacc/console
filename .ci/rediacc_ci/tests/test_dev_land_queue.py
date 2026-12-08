@@ -1873,3 +1873,55 @@ def test_4f12b868_a_common_dir_of_no_main_checkout_is_refused_by_name(tmp_path, 
     assert "no main checkout" in str(refused.value), refused.value
     assert str(common) in str(refused.value), refused.value
     assert lq.fold(common) == {}, "nothing is queued"
+
+
+def _enqueue_only(common, ids):
+    return lq.enqueue(common, ids, "me", None, spawn=lambda _c: None)
+
+
+def test_refusal_names_a_queued_entry_with_no_log_as_queued(common):
+    n = _enqueue_only(common, ["q-1"])
+    assert not lq.log_path(common, n).exists()
+    with pytest.raises(lq.QueueRefusedError) as exc:
+        lq.enqueue(common, ["q-1"], "me", None, spawn=no_spawn)
+    assert "already queued in entry 1" in str(exc.value)
+    assert "running" not in str(exc.value)
+
+
+def test_refusal_names_a_started_entry_of_a_gone_drainer_as_orphaned(common):
+    n = _enqueue_only(common, ["q-1"])
+    lq._append(common, {"event": "start", "n": n})
+    with pytest.raises(lq.QueueRefusedError) as exc:
+        lq.enqueue(common, ["q-1"], "me", None, spawn=no_spawn)
+    text = str(exc.value)
+    assert "stale" in text
+    assert "drainer that started it is not running" in text
+
+
+def test_refusal_keeps_running_for_a_live_drainer_with_its_log(common):
+    n = _enqueue_only(common, ["q-1"])
+    lq._append(common, {"event": "start", "n": n})
+    lq._log_dir(common).mkdir(parents=True, exist_ok=True)
+    lq.log_path(common, n).write_text("batch started\n", encoding="utf-8")
+    with (
+        lq._flock(common / lq.DRAINER_LOCK, blocking=False),
+        pytest.raises(lq.QueueRefusedError, match=r"q-1 is already running in entry 1") as exc,
+    ):
+        lq.enqueue(common, ["q-1"], "me", None, spawn=no_spawn)
+    assert "stale" not in str(exc.value)
+
+
+def test_status_shows_a_restarting_or_stopped_drainer_plainly(common):
+    _enqueue_only(common, ["q-1"])
+    lq._log_dir(common).mkdir(parents=True, exist_ok=True)
+    drainer_log = lq._log_dir(common) / lq.DRAINER_LOG
+    drainer_log.write_text(
+        "2026-12-08T08:28:23Z pid 1 drainer: code changed since start, restarting: x\n",
+        encoding="utf-8",
+    )
+    text = "\n".join(lq.status_lines(common))
+    assert "drainer: not running" in text
+    assert "drainer restarting" in text
+    assert "1 pending q-1" in text
+    drainer_log.write_text("2026-12-08T08:30:00Z pid 1 drainer: idle\n", encoding="utf-8")
+    assert "drainer stopped" in "\n".join(lq.status_lines(common))

@@ -496,6 +496,30 @@ def parse_then(text):
     return step, targets or None
 
 
+def entry_phase(common, entry):
+    """What an open entry is doing right now, read from the events, the drainer lock and the entry's log: `queued` (no start event), `running` (started, log written, drainer alive), `starting` (started, drainer alive, no log yet) or `orphaned` (marked running while no drainer holds the lock, so the next drainer closes it)."""
+    if entry["state"] == "pending":
+        return "queued"
+    if not _drainer_alive(common):
+        return "orphaned"
+    return "running" if log_path(common, entry["n"]).exists() else "starting"
+
+
+def drainer_note(common):
+    """A plain line on a drainer that is not holding the lock: restarting for new code, or stopped. Empty while it runs."""
+    if _drainer_alive(common):
+        return ""
+    last = ""
+    try:
+        lines = (_log_dir(common) / DRAINER_LOG).read_text(encoding="utf-8").splitlines()
+        last = lines[-1] if lines else ""
+    except OSError:
+        pass
+    if "restarting" in last and "restart failed" not in last:
+        return "restarting (last drainer log line: %s)" % last
+    return "stopped%s" % (" (last drainer log line: %s)" % last if last else "")
+
+
 def _drainer_alive(common):
     with _flock(pathlib.Path(common) / DRAINER_LOCK, blocking=False) as held:
         return held is None
@@ -593,13 +617,20 @@ def enqueue(
                 continue  # the batch is over, so its ids hold nothing even while the then-step runs
             for lease_id in ids:
                 if lease_id in entry["ids"]:
+                    phase = entry_phase(common, entry)
                     raise QueueRefusedError(
-                        "%s is already %s in entry %d (%s)"
+                        "%s is already %s in entry %d (%s)%s"
                         % (
                             lease_id,
-                            "queued" if entry["state"] == "pending" else "running",
+                            "queued" if phase == "queued" else "running",
                             n,
                             log_path(common, n),
+                            {
+                                "queued": "",
+                                "running": "",
+                                "starting": "; started, its log is not written yet",
+                                "orphaned": "; the drainer that started it is not running, so the entry is stale: the next drainer closes it and the lease can then be queued again",
+                            }[phase],
                         )
                     )
         n = max(entries, default=0) + 1
@@ -1705,6 +1736,9 @@ def status_lines(common):
         "land queue: %d open, %d deferred, drainer: %s"
         % (len(live), len(deferred), "running" if _drainer_alive(common) else "not running")
     ]
+    note = drainer_note(common)
+    if note:
+        lines.append("  drainer %s" % note)
     for e in live:
         then = " then %s" % e["then"] if e.get("then") else ""
         repairs = " repairs %s" % ",".join(e["repairs"]) if e.get("repairs") else ""
@@ -1712,7 +1746,9 @@ def status_lines(common):
             "  %d %s %s (%s)%s%s  log %s"
             % (
                 e["n"],
-                e["state"],
+                {"starting": "running", "orphaned": "orphaned"}.get(
+                    entry_phase(common, e), e["state"]
+                ),
                 " ".join(e["ids"]),
                 e["me"],
                 repairs,
