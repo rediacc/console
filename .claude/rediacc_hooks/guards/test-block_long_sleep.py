@@ -62,6 +62,10 @@ WRITES_THEN_RUNS = _script(
     + S
     + " 30')\nsubprocess.run(['npx', 'tsx', 't.ts'])\n",
 )
+STDIN_EXEC = _script("stdin_exec.py", "import os, sys\nos.system(sys.stdin.read())\n")
+# A tracked, unchanged script of the checkout, read as the repo's own code: what it does with its stdin is not modelled.
+WORKLIST = pathlib.Path(__file__).resolve().parents[2] / "hooks" / "stop" / "worklist.py"
+DATA = "services:\n  db:\n    command: sh -c '" + S + " 600; exec db'\n"
 
 CASES = [
     # --- a script run by path: only a pause the program itself executes counts (2026-12-08) ---
@@ -82,6 +86,85 @@ CASES = [
     ("script running a subprocess argv pause is refused", "python3 %s" % ARGV_RUN, False, True),
     ("script running a pause held in a variable is refused", "python3 %s" % VAR_RUN, False, True),
     ("script writing a pause to a shell's stdin is refused", "python3 %s" % STDIN_RUN, False, True),
+    # --- #02299eba: a heredoc that is DATA (written to a file, or read by a script run by path) runs no pause ---
+    (
+        "heredoc written to a compose file by cat",
+        "cat > c.yml <<'EOF'\n" + DATA + "EOF",
+        False,
+        False,
+    ),
+    ("heredoc written by tee", "tee -a c.yml >/dev/null <<'EOF'\n" + DATA + "EOF", False, False),
+    ("printf into a compose file", "printf 'command: " + S + " 600\\n' > c.yml", False, False),
+    (
+        "worklist --add-many heredoc",
+        "python3 %s --add-many me <<'EOF'\n- [ ] drop the %s 600 arm\nEOF" % (WORKLIST, S),
+        False,
+        False,
+    ),
+    (
+        "tracked script heredoc piped to bash",
+        "python3 %s x <<'EOF' | bash\n%s 600\nEOF" % (WORKLIST, S),
+        False,
+        True,
+    ),
+    (
+        "tracked script heredoc piped to python's stdin program",
+        "python3 %s x <<'EOF' | python3 -\nimport os; os.system('%s 600')\nEOF" % (WORKLIST, S),
+        False,
+        True,
+    ),
+    (
+        "compose heredoc, then bash runs the file",
+        "cat > x.sh <<'EOF'\n" + S + " 600\nEOF\nbash x.sh",
+        False,
+        True,
+    ),
+    (
+        "compose heredoc, then ./ runs the file",
+        "cat > x.sh <<'EOF'\n" + S + " 600\nEOF\nchmod +x x.sh; ./x.sh",
+        False,
+        True,
+    ),
+    (
+        "compose heredoc, then source",
+        "cat > x.sh <<'EOF'\n" + S + " 600\nEOF\n. ./x.sh",
+        False,
+        True,
+    ),
+    ("tee heredoc piped to sh", "tee c.yml <<'EOF' | sh\n" + S + " 600\nEOF", False, True),
+    ("cat heredoc to stdout device", "cat > /dev/stdout <<'EOF'\n" + S + " 600\nEOF", False, True),
+    (
+        "python -c running its stdin",
+        "python3 -c 'import os,sys; os.system(sys.stdin.read())' <<'EOF'\n" + S + " 600\nEOF",
+        False,
+        True,
+    ),
+    (
+        "untracked script running its stdin",
+        "python3 %s <<'EOF'\n%s 600\nEOF" % (STDIN_EXEC, S),
+        False,
+        True,
+    ),
+    (
+        "written script running its stdin",
+        "cat > r.py <<'A'\nimport os,sys; os.system(sys.stdin.read())\nA\npython3 r.py <<'B'\n"
+        + S
+        + " 600\nB",
+        False,
+        True,
+    ),
+    ("heredoc fed to xargs pause", "xargs " + S + " <<'EOF'\n600\nEOF", False, True),
+    ("echo piped to xargs pause", "echo 600 | xargs " + S, False, True),
+    ("unknown producer into xargs pause", "seq 600 600 | xargs -n1 " + S, False, True),
+    ("short xargs pause", "echo 5 | xargs " + S, False, False),
+    ("watch running a pause", "watch '" + S + " 600'", False, True),
+    ("function body pause", "f() { " + S + " 600; }; f", False, True),
+    (
+        "commit message heredoc (2026-08-25 ruling)",
+        "git commit -F - <<'M'\nquote " + S + " 600\nM",
+        False,
+        True,
+    ),
     # (name, command, background, expect_blocked)
     # --- prose: the word sits inside a quoted argument, or in data, and runs nothing ---
     (
@@ -126,10 +209,10 @@ CASES = [
         True,
     ),
     (
-        "heredoc written to a doc (ruling kept)",
+        "heredoc written to a doc is data (#02299eba)",
         "cat > d.md <<'EOF'\n" + S + " 600\nEOF",
         False,
-        True,
+        False,
     ),
     # --- a program's text is read like a heredoc body (#78afdc0b): each BLOCKED row was allowed at c72518af1 ---
     (
