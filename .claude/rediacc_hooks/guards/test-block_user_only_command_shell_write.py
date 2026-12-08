@@ -104,7 +104,24 @@ def _unjudgeable_cases():
             'mkdir -p "$(echo n)" && cp tools/cards.ts n && npx tsx n/cards.ts',
             False,
         ),
+        # Reviews 847ee40b.1 and .2: a source that exists and cannot be read is no evidence the program names nothing, so it counts as naming the scope. The planted source is a directory (`_world`), which open refuses under root too.
+        (
+            "an unreadable tsx program made from a source that cannot be read (control)",
+            'mkdir -p "$(echo n)" && cp tools/unread.ts n/cards.ts && npx tsx n/cards.ts',
+            True,
+        ),
     ]
+
+
+def _world(shared):
+    """The shared world with one source the guard cannot read: a directory where a script name points (reviews 847ee40b.1, .2)."""
+    plain = shared.world
+
+    def world(root):
+        plain(root)
+        (root / "tools" / "unread.ts").mkdir(parents=True, exist_ok=True)
+
+    shared.world = world
 
 
 # The expanded forms (#7b3f34ae) are `shellscan.write_records`' now (CR5): a record per typed and per expanded word, each with its own `append`. These plants put the typed-only reading back into the guard's use of the records.
@@ -124,6 +141,15 @@ MUTANTS = [
             (
                 "                if _unjudgeable_names_scope(cmd, cwd, in_dir):\n",
                 "                if False:\n",
+            )
+        ],
+    ),
+    (
+        "an unreadable source read as naming nothing (847ee40b.1)",
+        [
+            (
+                "    except (OSError, ValueError):\n        return True\n",
+                "    except (OSError, ValueError):\n        return False\n",
             )
         ],
     ),
@@ -198,6 +224,7 @@ def _planted(shared, scratch, pairs):
 
 def main():
     shared = _shared()
+    _world(shared)
     own_rows = _own_cases(shared)
     shared.SHELL_CASES = [*shared.SHELL_CASES, *own_rows]
     total = shared.main((STEM,))

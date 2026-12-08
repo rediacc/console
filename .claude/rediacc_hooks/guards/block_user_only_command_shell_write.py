@@ -436,16 +436,16 @@ _FETCHERS = frozenset(("curl", "wget"))
 
 
 def _source_names_scope(path):
-    """True when the file at `path` is larger than a script read, or its text names the key, a command or skill path, or the exception list: a source an unjudgeable program may be made from."""
+    """True when the file at `path` is larger than a script read, cannot be read (a directory, a denied file: review 847ee40b.1, failing closed), or its text names the key, a command or skill path, or the exception list: a source an unjudgeable program may be made from. A path that does not exist is no source."""
     try:
-        if not os.path.isfile(path):
+        if not os.path.exists(path):
             return False
         if os.path.getsize(path) > shellscan._SCRIPT_MAX:
             return True
         with open(path, encoding="utf-8", errors="replace") as handle:
             text = handle.read()
     except (OSError, ValueError):
-        return False
+        return True
     return bool(
         model_invocation.MENTION.search(text) or _NAMED_PATH.search(text) or _names_list(text)
     )
