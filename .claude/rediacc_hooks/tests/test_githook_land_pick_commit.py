@@ -25,6 +25,8 @@ if TYPE_CHECKING:
 
 GD = importlib.import_module("rediacc_hooks.tests.test_githook_gen_docs")
 GAT = importlib.import_module("rediacc_hooks.tests.test_githook_generated_artifacts")
+# The landing tool for the fixtures (#5de20999: `wl_checks.argv_land` reads argv[1:5] `-m rediacc_ci worktree land` under a python argv[0], so a `-c` script carrying the words is no land).
+LLO = importlib.import_module("rediacc_hooks.tests.test_githook_lease_landing_owned")
 
 LOCK = "rediacc-land.lock"
 REFUSAL = "its cherry-pick is stopped in this checkout"
@@ -75,9 +77,7 @@ class Stopped:
         return GD._git(self.repo, "rev-parse", "HEAD").stdout.strip()
 
     def spawn(self, cwd: pathlib.Path, *argv: str) -> int:
-        proc = subprocess.Popen(
-            [sys.executable, "-c", "import time; time.sleep(900)", *argv], cwd=cwd
-        )
+        proc = LLO._spawn(cwd, *argv)
         self.procs.append(proc)
         return proc.pid
 
@@ -101,10 +101,16 @@ class Stopped:
         return proc, self.head() != before
 
     def continue_under_land(self):
-        proc = subprocess.run(
-            [sys.executable, "-c", CONTINUE_UNDER_LAND, str(self.lock), str(self.repo), *LAND_ARGV],
-            cwd=self.repo,
+        command, env = LLO.tool_command(
+            LAND_ARGV,
             env=GD._env(),
+            code=CONTINUE_UNDER_LAND,
+            args=(str(self.lock), str(self.repo)),
+        )
+        proc = subprocess.run(
+            command,
+            cwd=self.repo,
+            env=env,
             capture_output=True,
             text=True,
             check=False,
@@ -198,9 +204,7 @@ def test_a_stopped_multi_commit_pick_is_held_too(tmp_path):
 def test_no_pick_under_a_live_land_passes(tmp_path):
     t = GAT.Tiny(tmp_path)
     t.build()
-    land = subprocess.Popen(
-        [sys.executable, "-c", "import time; time.sleep(900)", *LAND_ARGV], cwd=t.repo
-    )
+    land = LLO._spawn(t.repo, *LAND_ARGV)
     try:
         (t.repo / ".git" / LOCK).write_text("%d fixture-1\n" % land.pid, encoding="utf-8")
         (t.repo / "other" / "z.txt").write_text("changed\n", encoding="utf-8")

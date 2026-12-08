@@ -757,7 +757,7 @@ def _land_like(world):
 
 
 def _no_land():
-    """A live process whose command line is no land and no `worktree sync`. Not this test's own pid: the shared rule (`land_preflight.land_holder_alive`) always counts the calling process as its own holder."""
+    """A live process whose command line is no landing tool."""
     return subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
 
 
@@ -806,7 +806,7 @@ def test_e266e2b6_the_stop_hook_reads_the_land_lock_by_the_same_rule(world):
     assert not checks.land_lock_held(world.repo)
 
 
-# Review 86a9c663.1, 801b5b40.3, 21857c29.2/.3: a lock that exists but names no usable pid never reaches `os.kill`. The Stop hook reads it as held; the review hook reads it as no landing and names it, since an unreadable record relaxes nothing there (review 62bba439.1).
+# Review 86a9c663.1, 801b5b40.3, 21857c29.2/.3: a lock that exists but names no usable pid never reaches `os.kill`. Both hooks read it as no landing and name it, since an unreadable record relaxes nothing (review 62bba439.1; the Stop hook through the same `land_lock_state`, #5de20999).
 UNUSABLE_LOCKS = {
     "undecodable": b"\xff\xfe\x00\xff",
     "empty": b"",
@@ -822,7 +822,9 @@ def test_a_lock_naming_no_usable_pid_reaches_no_kill(world, name, monkeypatch):
     _land_lock(world).write_bytes(UNUSABLE_LOCKS[name])
     killed = []
     monkeypatch.setattr(os, "kill", lambda pid, _sig: killed.append(pid))
-    assert checks.land_lock_held(world.repo), "the Stop hook reads %s as held" % name
+    monkeypatch.setattr(checks, "READ_FAILURES", {})
+    assert not checks.land_lock_held(world.repo), "the Stop hook reads %s as no landing" % name
+    assert "land-lock" in checks.READ_FAILURES, "the Stop hook names %s" % name
     live, problems = R.land_lock_state(_land_lock(world), world.repo)
     assert not live, "the review hook reads %s as no landing" % name
     assert len(problems) == 1, "the review hook names %s: %r" % (name, problems)

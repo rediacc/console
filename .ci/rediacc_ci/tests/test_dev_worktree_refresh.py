@@ -19,6 +19,7 @@ from rediacc_ci.dev import worktree_lease as lease
 from rediacc_ci.dev import worktree_refresh as refresh_mod
 from rediacc_ci.dev import worktree_spike as spike
 from rediacc_ci.tests.test_dev_git_optional_locks import join_reader
+from rediacc_ci.tests.test_dev_land_preflight import holder_process
 from rediacc_ci.tests.test_dev_worktree_lease import (
     SUB,
     TRAILERS,
@@ -177,10 +178,8 @@ def test_refresh_refuses_while_a_live_land_holds_the_lock(tmp_path):
 
 
 def land_like(seconds):
-    """A process whose command line reads as a running land, alive for `seconds`."""
-    return subprocess.Popen(
-        [sys.executable, "-c", "import time; time.sleep(%s)" % seconds, "worktree", "land"]
-    )
+    """A process whose command line is a running land's (`<python> -m rediacc_ci worktree land`), alive for `seconds` (`test_dev_land_preflight.holder_process`)."""
+    return holder_process(seconds, "land")
 
 
 def test_refresh_waits_for_the_land_lock_instead_of_refusing_at_once(tmp_path):

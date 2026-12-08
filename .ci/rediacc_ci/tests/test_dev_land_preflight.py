@@ -2,8 +2,15 @@
 
 from __future__ import annotations
 
+import atexit
 import os
+import pathlib
 import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
 
 from rediacc_ci import paths
 from rediacc_ci.dev import land_preflight as lp
@@ -129,6 +136,45 @@ def test_killed_rc_reads_137():
 # ---- finding #e266e2b6: who still holds the land lock ----
 
 
+_FAKE_TOOL: list[str] = []
+
+
+def holder_process(seconds, *words):
+    """A live process, alive for `seconds`, whose argv is a holder verb's (`<python> -m rediacc_ci worktree <words>`): a throwaway `rediacc_ci` package whose `__main__` only sleeps, made once per process and removed at exit. A `-c` script carrying the words is no holder (#5de20999), so a fixture standing in for a running land needs this shape."""
+    if not _FAKE_TOOL:
+        base = tempfile.mkdtemp(prefix="fake-holder-")
+        atexit.register(shutil.rmtree, base, True)
+        pkg = pathlib.Path(base, "rediacc_ci")
+        pkg.mkdir()
+        (pkg / "__init__.py").write_text("", encoding="utf-8")
+        (pkg / "__main__.py").write_text(
+            "import sys, time\ntime.sleep(float(sys.argv[-1]))\n", encoding="utf-8"
+        )
+        _FAKE_TOOL.append(base)
+    return subprocess.Popen(
+        [sys.executable, "-m", "rediacc_ci", "worktree", *words, str(seconds)],
+        env=dict(os.environ, PYTHONPATH=_FAKE_TOOL[0]),
+    )
+
+
+def test_control_the_holder_fixture_holds_the_lock_and_a_c_script_does_not():
+    real = holder_process(30, "land")
+    spoof = subprocess.Popen(
+        [sys.executable, "-c", "import time; time.sleep(30)", "worktree", "land"]
+    )
+    try:
+        deadline = time.monotonic() + 10
+        while lp.proc_cmdline(real.pid)[1:3] != ["-m", "rediacc_ci"]:
+            assert time.monotonic() < deadline, lp.proc_cmdline(real.pid)
+            time.sleep(0.02)
+        assert lp.land_holder_alive(real.pid)
+        assert not lp.land_holder_alive(spoof.pid)
+    finally:
+        for proc in (real, spoof):
+            proc.kill()
+            proc.wait()
+
+
 def _dead(_pid, _sig):
     raise ProcessLookupError
 
@@ -162,13 +208,15 @@ def test_e266e2b6_the_command_line_of_this_process_is_read_from_proc():
     assert words is None or words, "a live process has an argv wherever /proc is read"
 
 
-def test_e266e2b6_the_stop_hook_and_the_review_hook_read_the_holder_by_this_rule():
-    """`wl_checks.land_holder_alive` and `wl_review._land_holder_alive` call `land_holder_alive` here, through the canonical hop, and carry no word list of their own (a copy missed a running `worktree sync`); their behaviour is driven in .claude/rediacc_hooks/tests/test_wl_land_holder_shared.py."""
+def test_5de20999_the_hooks_read_the_lock_by_the_landing_tool_not_by_this_rule():
+    """The Stop hook and the review hook stand a check down while a land runs, so they must not read a lock the way a taker does (an unreadable argv held, a sync counted): both read it through `wl_review.land_lock_state` and `land_tool_live`, and neither calls `land_holder_alive` or keeps its own word list; their behaviour is driven in .claude/rediacc_hooks/tests/test_wl_land_holder_shared.py and .claude/hooks/stop/test-release-hold.py."""
     for name in ("wl_checks.py", "wl_review.py"):
         source = (paths.hooks_stop_dir() / name).read_text(encoding="utf-8")
         assert not re.search(r"^LAND_WORDS = ", source, re.MULTILINE), name
-        assert 'import_from_ci("rediacc_ci.dev.land_preflight")' in source, name
-        assert "preflight.land_holder_alive(pid, cmdline=cmdline)" in source, name
+        assert "land_holder_alive" not in source, name
+    checks = (paths.hooks_stop_dir() / "wl_checks.py").read_text(encoding="utf-8")
+    assert "wl_review.land_lock_state(" in checks
+    assert "wl_review.land_tool_live(" in checks
 
 
 def test_a_running_worktree_sync_holds_the_lock():
@@ -183,3 +231,20 @@ def test_control_a_word_sync_outside_the_worktree_verb_holds_nothing():
     assert not lp.land_holder_alive(
         4242, cmdline=lambda _pid: ["python3", "-m", "rediacc_ci", "worktree", "sync"], kill=_dead
     )
+
+
+def test_5de20999_a_process_that_only_carries_the_words_holds_nothing():
+    """The words had to appear anywhere in the argv, so a `-c` script or another program carrying them held the lock and every land queued behind it."""
+    for argv in (
+        ["python3", "-c", "import time; time.sleep(60)", "worktree", "land"],
+        ["python3", "-c", "pass", "-m", "rediacc_ci", "worktree", "land", "--all"],
+        ["bash", "-m", "rediacc_ci", "worktree", "land", "--all"],
+        ["python3", "-m", "rediacc_ci", "worktree", "leases", "land"],
+    ):
+        assert not lp.land_holder_alive(4242, cmdline=lambda _pid, argv=argv: argv, kill=_answers)
+
+
+def test_5de20999_a_running_worktree_lease_holds_the_lock():
+    """`worktree lease` takes the land lock for the gitlink commit (lease_gitlinks.heal); the word list missed it, so a land read its lock as stale and took it over mid-commit."""
+    argv = ["python3", "-m", "rediacc_ci", "worktree", "lease"]
+    assert lp.land_holder_alive(4242, cmdline=lambda _pid: argv, kill=_answers)

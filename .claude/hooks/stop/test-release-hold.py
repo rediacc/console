@@ -9,6 +9,7 @@ import importlib
 import os
 import sys
 import tempfile
+import time
 
 wl_checks = importlib.import_module("wl_checks")
 
@@ -20,12 +21,27 @@ def check(label, got, want):
         FAILURES.append("%s: got %r, want %r" % (label, got, want))
 
 
-def fake_proc(base, pid, argv, cwd):
+# The boot time every fake /proc reports: a day ago, so a process's age is planted through its start ticks.
+FAKE_UPTIME_S = 86400
+
+
+def fake_proc(base, pid, argv, cwd, exe="/usr/bin/python3", age_min=1):
+    """One process under the fake /proc `base`: its argv, cwd and exe links, and a `stat` whose start ticks put its start `age_min` minutes ago against the `btime` of `<base>/stat` (written once per base). `wl_review.land_tool_live` reads all four."""
+    tick = os.sysconf("SC_CLK_TCK")
+    os.makedirs(base, exist_ok=True)
+    boot = os.path.join(base, "stat")
+    if not os.path.exists(boot):
+        with open(boot, "w", encoding="utf-8") as f:
+            f.write("cpu 0 0 0 0\nbtime %d\n" % (int(time.time()) - FAKE_UPTIME_S))
     d = os.path.join(base, str(pid))
     os.makedirs(d)
     with open(os.path.join(d, "cmdline"), "wb") as f:
         f.write(b"\0".join(a.encode() for a in argv) + b"\0")
     os.symlink(cwd, os.path.join(d, "cwd"))
+    os.symlink(exe, os.path.join(d, "exe"))
+    start = int((FAKE_UPTIME_S - age_min * 60) * tick)
+    with open(os.path.join(d, "stat"), "w", encoding="utf-8") as f:
+        f.write("%d (python3) S %s %d 0 0\n" % (pid, " ".join(["0"] * 18), start))
 
 
 def stub(value):
@@ -129,8 +145,37 @@ def worktree_check_cases():
     land_lock_cases(drive)
 
 
+def land_tool(tmp, cwd):
+    """A live process that is the landing tool to every reader (`<python> -m rediacc_ci worktree land lease-x --all`, its cwd `cwd`): a throwaway `rediacc_ci` package whose `__main__` only sleeps, so nothing lands. Returned once its argv reads as the tool."""
+    import subprocess
+
+    pkg = os.path.join(tmp, "fake-land-tool", "rediacc_ci")
+    os.makedirs(pkg, exist_ok=True)
+    with open(os.path.join(pkg, "__init__.py"), "w", encoding="utf-8") as f:
+        f.write("")
+    with open(os.path.join(pkg, "__main__.py"), "w", encoding="utf-8") as f:
+        f.write("import time\ntime.sleep(60)\n")
+    child = subprocess.Popen(
+        [sys.executable, "-m", "rediacc_ci", "worktree", "land", "lease-x", "--all"],
+        cwd=cwd,
+        env=dict(os.environ, PYTHONPATH=os.path.dirname(pkg)),
+    )
+    deadline = time.monotonic() + 10
+    while time.monotonic() < deadline:
+        try:
+            with open("/proc/%d/cmdline" % child.pid, "rb") as fh:
+                if fh.read().split(b"\0")[1:3] == [b"-m", b"rediacc_ci"]:
+                    return child
+        except (OSError, IndexError):
+            pass
+        time.sleep(0.02)
+    child.kill()
+    child.wait()
+    raise AssertionError("the land-tool fixture never exec'd")
+
+
 def land_lock_cases(drive):
-    """The land lock file of the checkout (a REAL one in a temp git dir, `land_running` unmocked): a live holder pid keeps the unlanded-lease check silent, a dead pid or no lock and no land process blocks."""
+    """The land lock file of the checkout (a REAL one in a temp git dir, `land_running` unmocked): a lock naming the running landing tool of this checkout keeps the unlanded-lease check silent; a spoof holder, an unusable lock, a dead pid and no lock block (#5de20999: the lock was read by `land_preflight.land_holder_alive`, which counted any argv carrying `worktree` and `land`, and an unusable lock was held)."""
     import subprocess
     from unittest import mock
 
@@ -142,34 +187,62 @@ def land_lock_cases(drive):
         subprocess.run(["git", "init", "-q", repo], check=True)
         with mock.patch.dict(os.environ, {"CLAUDE_PROJECT_DIR": repo}):
             lock = os.path.join(repo, ".git", "rediacc-land.lock")
-            child = subprocess.Popen(["true"])
-            child.wait()
-            holder = subprocess.Popen(
-                [sys.executable, "-c", "import time; time.sleep(60)", "worktree", "land"]
+
+            def under(pid_argv_cwd, label, want_blocks):
+                """Run `worktree_check` with the lock naming a live child (`argv`, started in `cwd`), or the literal lock text when `argv` is a string."""
+                argv, cwd = pid_argv_cwd
+                if isinstance(argv, str):
+                    with open(lock, "w", encoding="utf-8") as f:
+                        f.write(argv)
+                    notes, blocks = drive(False, False, False, land=None, cwd=repo)
+                else:
+                    child = argv(cwd) if callable(argv) else subprocess.Popen(argv, cwd=cwd)
+                    try:
+                        with open(lock, "w", encoding="utf-8") as f:
+                            f.write("%d lease-x\n" % child.pid)
+                        notes, blocks = drive(False, False, False, land=None, cwd=repo)
+                    finally:
+                        child.kill()
+                        child.wait()
+                check(label, blocks, want_blocks)
+                return notes
+
+            notes = under(
+                (lambda cwd: land_tool(tmp, cwd), repo),
+                "a lock naming the landing tool of this checkout keeps the check silent",
+                [],
             )
-            try:
-                with open(lock, "w") as f:
-                    f.write("%d lease-x\n" % holder.pid)
-                notes, blocks = drive(False, False, False, land=None, cwd=repo)
-            finally:
-                holder.kill()
-                holder.wait()
-            check("a lock naming a live land keeps the check silent", blocks, [])
             check("...and reports the landing note", notes, [M.N_WORKTREE_LANDING % "lease1"])
-            # Not this process's own pid: the shared rule (land_preflight.land_holder_alive) always counts the caller as its own holder.
-            other = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
-            try:
-                with open(lock, "w") as f:
-                    f.write("%d lease-x\n" % other.pid)
-                notes, blocks = drive(False, False, False, land=None, cwd=repo)
-            finally:
-                other.kill()
-                other.wait()
-            check("a lock naming a live pid that is no land blocks", blocks, ["worktree-unlanded"])
-            with open(lock, "w") as f:
-                f.write("%d lease-x\n" % child.pid)
-            notes, blocks = drive(False, False, False, land=None, cwd=repo)
-            check("a lock naming a dead pid blocks", blocks, ["worktree-unlanded"])
+            under(
+                ((lambda cwd: land_tool(tmp, cwd)), tmp),
+                "a lock naming the landing tool of another checkout blocks",
+                ["worktree-unlanded"],
+            )
+            spoof = [sys.executable, "-c", "import time; time.sleep(60)", "worktree", "land"]
+            under(
+                (spoof, repo),
+                "spoof: a lock naming a pid that only carries the words blocks",
+                ["worktree-unlanded"],
+            )
+            other = [sys.executable, "-c", "import time; time.sleep(60)"]
+            under(
+                (other, repo),
+                "a lock naming a live pid that is no land blocks",
+                ["worktree-unlanded"],
+            )
+            for text, what in (("", "empty"), ("garbage\n", "non-numeric"), ("0 x\n", "pid 0")):
+                under(
+                    (text, repo),
+                    "an unusable lock (%s) relaxes nothing and blocks" % what,
+                    ["worktree-unlanded"],
+                )
+            dead = subprocess.Popen(["true"])
+            dead.wait()
+            under(
+                ("%d lease-x\n" % dead.pid, repo),
+                "a lock naming a dead pid blocks",
+                ["worktree-unlanded"],
+            )
             os.unlink(lock)
             notes, blocks = drive(False, False, False, land=None, cwd=repo)
             check("no lock and no land process blocks", blocks, ["worktree-unlanded"])
@@ -412,17 +485,36 @@ def land_running_cases(tmp):
     one = ["python3", "-m", "rediacc_ci", "worktree", "land", "agent-a1", "--all", "--me", "x"]
     dry = ["python3", "-m", "rediacc_ci", "worktree", "land", "agent-a1"]
     leases = ["python3", "-m", "rediacc_ci", "worktree", "leases", "--all"]
-    for n, (label, argv, cwd, want) in enumerate(
+    # #5de20999: a process that only carries the words is no landing (the review 62bba439.1 class): `argv_land` looked for `rediacc_ci` anywhere in argv, with no argv[0], exe or age check.
+    words_anywhere = ["python3", "-c", "pass", "rediacc_ci", "worktree", "land", "--all"]
+    not_python = ["bash", "-m", "rediacc_ci", "worktree", "land", "--all"]
+    for n, (label, argv, cwd, kw, want) in enumerate(
         (
-            ("a --batch-all landing of this checkout holds", batch, root, True),
-            ("a single --all landing of this checkout holds", one, root, True),
-            ("control: the dry reading does not hold", dry, root, False),
-            ("control: another worktree verb does not hold", leases, root, False),
-            ("control: another checkout's landing does not hold", batch, other, False),
+            ("a --batch-all landing of this checkout holds", batch, root, {}, True),
+            ("a single --all landing of this checkout holds", one, root, {}, True),
+            ("control: the dry reading does not hold", dry, root, {}, False),
+            ("control: another worktree verb does not hold", leases, root, {}, False),
+            ("control: another checkout's landing does not hold", batch, other, {}, False),
+            ("spoof: the words after a -c script do not hold", words_anywhere, root, {}, False),
+            ("spoof: a non-python argv[0] does not hold", not_python, root, {}, False),
+            (
+                "spoof: the tool's argv under a non-python exe does not hold",
+                batch,
+                root,
+                {"exe": "/usr/bin/bash"},
+                False,
+            ),
+            (
+                "spoof: a landing older than the age cap does not hold",
+                batch,
+                root,
+                {"age_min": 24 * 60},
+                False,
+            ),
         )
     ):
         proc = os.path.join(tmp, "proc-land-%d" % n)
-        fake_proc(proc, 200 + n, argv, cwd)
+        fake_proc(proc, 200 + n, argv, cwd, **kw)
         check(label, wl_checks.land_running(root, proc=proc), want)
     check(
         "an unreadable /proc does not hold a landing",

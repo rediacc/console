@@ -1,7 +1,7 @@
 """Preflight of a batch landing: one stop line per cause before any run, and the directory an accept command runs in.
 
     verdict = lock_verdict(index_lock_path, holders=live_git_pids)   # none | stale | live | unknown
-    alive = land_holder_alive(pid)                                    # False for a dead pid, a zombie, a pid that is no land
+    alive = land_holder_alive(pid)                                    # False for a dead pid, a zombie, a pid that is no holder verb
     note = clear_stale_lock(index_lock_path, verdict)                 # removes a stale lock once, returns the note
     lines = preflight_lines(status_paths, planned_paths, generator_inputs=..., dirty_submodules=...)
     r = resolve_cwd(command, root, changed_files)                     # r.cwd, r.line ("cwd: <dir>"), r.note
@@ -92,10 +92,9 @@ def clear_stale_lock(path, verdict):
     return "note: removed %s" % verdict.line
 
 
-# The argv words of a running land (`python3 -m rediacc_ci worktree land ...`), which the holder of the land lock carries.
-LAND_WORDS = ("worktree", "land")
-# The other holder: `worktree sync --to dev|landing` (branch_sync) takes the land lock for its copy.
-SYNC_WORDS = ("worktree", "sync")
+# The holders of the land lock are verbs of the repo's CLI, each exec'd by `./run.sh worktree <verb>` as `python3 -m rediacc_ci worktree <verb> ...`, so argv[1:4] is exactly TOOL_ARGV and argv[4] the verb: `land` (the landing), `sync` (`worktree sync --to dev|landing`, branch_sync, which takes the lock for its copy) and `lease` (`worktree lease`, whose lease_gitlinks.heal takes it for the gitlink commit). Words found anywhere else in an argv (`python3 -c "..." worktree land`) are no holder (#5de20999).
+TOOL_ARGV = ("-m", "rediacc_ci", "worktree")
+HOLDER_VERBS = ("land", "sync", "lease")
 
 
 def proc_cmdline(pid):
@@ -109,10 +108,20 @@ def proc_cmdline(pid):
     return [word.decode("utf-8", "replace") for word in raw.split(b"\0") if word]
 
 
-def land_holder_alive(pid, cmdline=proc_cmdline, kill=os.kill) -> bool:
-    """True while the pid a land lock names can still be the land that wrote it (finding #e266e2b6).
+def holder_argv(words) -> bool:
+    """True when `words` is the argv of a verb that takes the land lock: a python argv[0], argv[1:4] exactly TOOL_ARGV, argv[4] in HOLDER_VERBS."""
+    return (
+        len(words) > 4
+        and os.path.basename(words[0]).startswith("python")
+        and tuple(words[1:4]) == TOOL_ARGV
+        and words[4] in HOLDER_VERBS
+    )
 
-    A pid that fails `kill -0` is gone. One that answers is still not the holder when its command line is no land and no `worktree sync`: a killed land left unreaped answers `kill -0` as a zombie with an empty argv, and a pid the kernel handed to another program answers with that program's. This process is always its own holder, and a command line that cannot be read holds the lock."""
+
+def land_holder_alive(pid, cmdline=proc_cmdline, kill=os.kill) -> bool:
+    """True while the pid a land lock names can still be the verb that wrote it (finding #e266e2b6). The readers are the lock's takers, `worktree_land_run.take_land_lock` and `worktree_refresh`, which wait for a live holder and take a stale lock over.
+
+    A pid that fails `kill -0` is gone. One that answers is still not the holder when its argv is no holder verb (`holder_argv`): a killed land left unreaped answers `kill -0` as a zombie with an empty argv, a pid the kernel handed to another program answers with that program's, and a process that only carries the words is no holder either. This process is always its own holder, and a command line that cannot be read holds the lock: a taker that misreads a live holder as gone would take the lock from under it, while one that misreads a gone holder as live only waits. That reading suits a taker only. A reader that stands a check down while a land runs reads the lock with `wl_review.land_lock_state` instead, where an unreadable record relaxes nothing."""
     if pid == os.getpid():
         return True
     try:
@@ -122,7 +131,7 @@ def land_holder_alive(pid, cmdline=proc_cmdline, kill=os.kill) -> bool:
     except OSError:
         pass
     words = cmdline(pid)
-    return words is None or any(all(w in words for w in held) for held in (LAND_WORDS, SYNC_WORDS))
+    return words is None or holder_argv(words)
 
 
 def _under(path, prefix):

@@ -34,6 +34,7 @@ from rediacc_ci.dev import (
 )
 from rediacc_ci.dev import worktree_land_run as run
 from rediacc_ci.dev import worktree_lease as lease
+from rediacc_ci.tests.test_dev_land_preflight import holder_process
 
 REGION = "<!-- >>> gen-docs: x -->\n%s\n<!-- <<< gen-docs -->\n"
 REGEN = "regenerated"
@@ -1437,9 +1438,7 @@ def test_all_removes_the_land_lock_on_failure(repo):
 def test_all_refuses_while_another_live_land_holds_the_lock(repo, monkeypatch):
     monkeypatch.setattr(run, "LAND_WAIT", 0.0)
     sha = lease_commit(repo, {"code.txt": "b\n"}, boxed_message())
-    holder = subprocess.Popen(
-        [sys.executable, "-c", "import time; time.sleep(30)", "worktree", "land"]
-    )
+    holder = holder_process(30, "land")
     try:
         run.land_lock_path(repo).write_text("%d other-lease\n" % holder.pid)
         calls = Calls(repo)
@@ -3078,9 +3077,7 @@ def test_a_land_that_cannot_get_the_lock_in_time_is_refused(repo, monkeypatch):
     monkeypatch.setattr(run, "LAND_WAIT", 0.2)
     monkeypatch.setattr(run, "LAND_POLL", 0.05)
     sha = lease_commit(repo, {"code.txt": "b\n"}, boxed_message())
-    holder = subprocess.Popen(
-        [sys.executable, "-c", "import time; time.sleep(15)", "worktree", "land"]
-    )
+    holder = holder_process(15, "land")
     try:
         run.land_lock_path(repo).write_text("%d other-lease\n" % holder.pid)
         rc, lines = land_all(repo, [sha], Calls(repo), messages={sha: boxed_message()})

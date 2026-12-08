@@ -7,7 +7,6 @@ import contextlib
 import datetime
 import functools
 import hashlib
-import importlib.util
 import json
 import math
 import os
@@ -27,6 +26,7 @@ import wl_armed as WA
 import wl_away
 import wl_backlog
 import wl_bgsweep
+import wl_boxaudit
 import wl_boxready
 import wl_checklist
 import wl_ci
@@ -60,6 +60,7 @@ import wl_popup
 import wl_prscope
 import wl_reggate
 import wl_report
+import wl_review
 import wl_roster
 import wl_roundlog
 import wl_rules
@@ -3227,46 +3228,12 @@ def release_local_running(root, proc="/proc"):
 
 
 def argv_land(words):
-    """True for a `worktree land` run of the repo's CLI (`python3 -m rediacc_ci worktree land ...`, which `./run.sh worktree land` execs): the module, then `worktree`, then `land` as the next word. The dry reading (`land <id>` with no `--all`, `--batch` or `--batch-all`) changes nothing and does not count."""
-    try:
-        at = words.index("rediacc_ci")
-    except ValueError:
+    """True for the argv of the landing tool (`python3 -m rediacc_ci worktree land ...`, which `./run.sh worktree land` execs): a python argv[0], then argv[1:5] exactly `wl_boxaudit.LAND_TOOL_ARGV`, then `--all`, `--batch` or `--batch-all` (`wl_review.LAND_TOOL_FLAGS`). The dry reading (`land <id>` alone) changes nothing and does not count, and neither does a process that only carries the words somewhere in its argv (`python3 -c ... rediacc_ci worktree land --all`, #5de20999, the review 62bba439.1 class). The argv alone proves nothing about the exe, the cwd or the age: `land_running` and `githooks._live_land` add those."""
+    if len(words) < 6 or not os.path.basename(words[0]).startswith("python"):
         return False
-    rest = words[at + 1 :]
-    if rest[:2] != ["worktree", "land"]:
+    if tuple(words[1:5]) != wl_boxaudit.LAND_TOOL_ARGV:
         return False
-    return any(w in ("--all", "--batch", "--batch-all") for w in rest[2:])
-
-
-def _land_preflight():
-    """`rediacc_ci.dev.land_preflight`, the one rule for the holder of the land lock, through the canonical hop (`.claude/rediacc_hooks/syspath.py` `import_from_ci`); ImportError when it cannot load."""
-    helper = pathlib.Path(__file__).resolve().parents[2] / "rediacc_hooks" / "syspath.py"
-    spec = importlib.util.spec_from_file_location("_wl_checks_syspath", helper)
-    if spec is None or spec.loader is None:
-        raise ImportError("cannot load %s" % helper)
-    syspath = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(syspath)
-    return syspath.import_from_ci("rediacc_ci.dev.land_preflight")
-
-
-def land_holder_alive(pid, proc="/proc"):
-    """True while the pid a land lock names can still be its holder: `land_preflight.land_holder_alive`, the rule the land itself applies (a running `worktree land` or `worktree sync`; a pid `kill -0` reports gone, a zombie and a pid that is another program hold nothing; a command line that cannot be read holds the lock), read here over `proc`. A rule that cannot load holds the lock too, since its holder cannot be shown gone."""
-
-    def cmdline(p):
-        try:
-            raw = pathlib.Path(proc, str(p), "cmdline").read_bytes()
-        except FileNotFoundError:
-            return [] if os.path.isdir(os.path.join(proc, "self")) else None
-        except OSError:
-            return None
-        return [word.decode("utf-8", "replace") for word in raw.split(b"\0") if word]
-
-    try:
-        preflight = _land_preflight()
-    except ImportError as exc:
-        note_read_failure("land-holder", exc)
-        return True
-    return preflight.land_holder_alive(pid, cmdline=cmdline)
+    return any(w in wl_review.LAND_TOOL_FLAGS for w in words[5:])
 
 
 # ---- RED NOT ROUTED TO ITS WRITER (operator ruling #c5ade565 (c), ASKED 2026-12-05): a bug found after a writer finished goes back to THAT writer. A batch landing writes one repair brief per new red area under `<git-common-dir>/rediacc-land-briefs/`, and its `writers:` line names the `Writer-Agent` ids of the leases the red belongs to (rediacc_ci.dev.land_delta.brief). The block holds while a brief names a writer of this session and the lead's transcript shows no SendMessage to any of its writers since the brief was written; evidence as `resume-dead-agent` reads it (wl_roster_resume.parent_facts). A brief with no writer, a writer of another session and a brief already answered stay silent.
@@ -3575,28 +3542,23 @@ def red_unrouted_stop_rows(event, session_id, root):
     )
 
 
-def land_lock_held(root):
-    """True when `<git-common-dir>/rediacc-land.lock` of `root` is held: its first word names a pid that is still a running land (the file `worktree_land_run.take_land_lock` writes, live by the same `land_holder_alive` rule). A lock file that exists but cannot be read or decoded, or whose first word is no usable pid (empty, not ASCII digits, zero), is held too, since its holder cannot be shown gone; `wl_review._land_lock_live` reads it the same way. No file, a dead pid, a zombie and a pid that is no land read False."""
-    try:
-        got = C.git_run(root, ["rev-parse", "--git-common-dir"], timeout=10)
-        common = got[1].decode("utf-8", "replace").strip() if got and got[0] == 0 else ""
-        if not common:
-            return False
-        words = (
-            (pathlib.Path(root) / common / "rediacc-land.lock").read_text(encoding="utf-8").split()
-        )
-    except FileNotFoundError:
+def land_lock_held(root, proc="/proc"):
+    """True when `<git-common-dir>/rediacc-land.lock` of `root` names the live landing tool of this checkout: `wl_review.land_lock_state`, the review hook's reader (argv[1:5] `-m rediacc_ci worktree land` under a python argv[0] and exe, a landing flag, its cwd at or under `root`, under the age cap). No file, a dead pid, a zombie, a pid that is another program or only carries the words, a land of another checkout and a stale one read False. A lock that exists and cannot be read or decoded, or names no usable pid, reads False too, since an unreadable record relaxes nothing (#5de20999); its reason is recorded under `land-lock` in READ_FAILURES, so the stop names it."""
+    got = C.git_run(root, ["rev-parse", "--git-common-dir"], timeout=10)
+    common = got[1].decode("utf-8", "replace").strip() if got and got[0] == 0 else ""
+    if not common:
         return False
-    except (OSError, ValueError):
-        return True
-    if not words or not (words[0].isascii() and words[0].isdigit()) or int(words[0]) == 0:
-        return True
-    return land_holder_alive(int(words[0]))
+    lock = pathlib.Path(root) / common / "rediacc-land.lock"
+    live, problems = wl_review.land_lock_state(lock, root, proc=proc)
+    if problems:
+        text = "; ".join(problems)
+        READ_FAILURES["land-lock"] = text if len(text) <= 400 else text[:240] + "..." + text[-157:]
+    return live
 
 
 def land_running(root, proc="/proc"):
-    """True when a live process of THIS checkout lands leases (`argv_land`). The unlanded-lease block orders the very landing that is already running, and a second `land` beside it would race its cherry-picks (worklist #4dba6a8d): every unlanded lease of the checkout waits for the run, including leases it does not touch (review 6f45ac78.1: the hold is per checkout by design, and N_WORKTREE_LANDING says the run may land some or none of them), reported, not blocked. A process of another checkout, or an unreadable /proc, reads False."""
-    if land_lock_held(root):
+    """True when the landing tool of THIS checkout is running: the land lock names it (`land_lock_held`), or a process under `proc` has its argv (`argv_land`) and `wl_review.land_tool_live` confirms its exe, cwd and age. The unlanded-lease block orders the very landing that is already running, and a second `land` beside it would race its cherry-picks (worklist #4dba6a8d): every unlanded lease of the checkout waits for the run, including leases it does not touch (review 6f45ac78.1: the hold is per checkout by design, and N_WORKTREE_LANDING says the run may land some or none of them), reported, not blocked. A process of another checkout, a spoof that only carries the words, a stale one and an unreadable /proc read False. A process whose exe, cwd or start cannot be read (another user's) is not counted and not named: the block stays, which is the safe side, and the scan would otherwise name every such process on the machine."""
+    if land_lock_held(root, proc=proc):
         return True
     try:
         pids = [d.name for d in pathlib.Path(proc).iterdir() if d.name.isdigit()]
@@ -3611,7 +3573,7 @@ def land_running(root, proc="/proc"):
             ]
         except OSError:
             continue
-        if argv_land(words) and _same_checkout(int(pid), root, proc):
+        if argv_land(words) and wl_review.land_tool_live(int(pid), root, proc=proc)[0]:
             return True
     return False
 

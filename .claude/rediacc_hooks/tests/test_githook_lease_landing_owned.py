@@ -22,13 +22,16 @@ THE CONTROL. Each admission is also run against a copy of the hooks whose lease 
 
 from __future__ import annotations
 
+import atexit
 import importlib
 import json
+import os
 import pathlib
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
 
 import pytest
 
@@ -215,10 +218,16 @@ def _tiny_pick(t) -> str:
 def _continue_under(t, lock: str):
     """`cherry-pick --continue` as a child of a process with a land's argv; `lock` is the lock path it writes its pid to, or "-" for none."""
     t.marker.unlink(missing_ok=True)
-    return subprocess.run(
-        [sys.executable, "-c", LAND_WRAPPER, lock, str(t.repo), *_land_argv()],
-        cwd=t.repo,
+    command, env = tool_command(
+        _land_argv(),
         env=GD._env(GEN_DOCS_PRECOMMIT_VERBOSE="1"),
+        code=LAND_WRAPPER,
+        args=(lock, str(t.repo)),
+    )
+    return subprocess.run(
+        command,
+        cwd=t.repo,
+        env=env,
         capture_output=True,
         text=True,
         check=False,
@@ -327,9 +336,50 @@ STALE_REGION = "leaves a generated doc region stale"
 NO_HOOKS = ("-c", "core.hooksPath=/dev/null")
 
 
+# The landing tool, to every reader (`wl_checks.argv_land` wants a python argv[0] and argv[1:5] exactly `-m rediacc_ci worktree land`, #5de20999): a throwaway `rediacc_ci` package whose `__main__` sleeps, or runs the code in FAKE_LAND_CODE with FAKE_LAND_ARGS (newline-separated) as its sys.argv[1:]. It drops PYTHONPATH and its own variables first, so the git hooks it starts import the real `rediacc_ci`. /proc keeps the exec'd argv, so the process still reads as the tool.
+FAKE_TOOL_MAIN = """import os, sys, time
+code = os.environ.pop("FAKE_LAND_CODE", None)
+args = os.environ.pop("FAKE_LAND_ARGS", "")
+os.environ.pop("PYTHONPATH", None)
+if code is None:
+    time.sleep(900)
+else:
+    sys.argv = [sys.argv[0]] + args.split("\\n")
+    exec(compile(code, "<fake-land-tool>", "exec"))
+"""
+_FAKE_TOOL: list[str] = []
+
+
+def _fake_tool_path() -> str:
+    """The directory holding the throwaway `rediacc_ci` package, made once per process and removed at exit."""
+    if not _FAKE_TOOL:
+        base = tempfile.mkdtemp(prefix="fake-land-tool-")
+        atexit.register(shutil.rmtree, base, True)
+        pkg = pathlib.Path(base, "rediacc_ci")
+        pkg.mkdir()
+        (pkg / "__init__.py").write_text("", encoding="utf-8")
+        (pkg / "__main__.py").write_text(FAKE_TOOL_MAIN, encoding="utf-8")
+        _FAKE_TOOL.append(base)
+    return _FAKE_TOOL[0]
+
+
+def tool_command(argv, env=None, code=None, args=()):
+    """`(command, env)` for a process with `argv` as its words after the interpreter: an argv starting `rediacc_ci` runs as `<python> -m rediacc_ci ...` over the throwaway package (the code `code` with `args`, or a sleep), any other argv as a sleeping `<python> -c ...` that carries the words."""
+    env = dict(os.environ if env is None else env)
+    if argv and argv[0] == "rediacc_ci":
+        env["PYTHONPATH"] = _fake_tool_path()
+        if code is not None:
+            env["FAKE_LAND_CODE"] = code
+            env["FAKE_LAND_ARGS"] = "\n".join(args)
+        return [sys.executable, "-m", *argv], env
+    assert code is None, "code runs only under the fake landing tool"
+    return [sys.executable, "-c", "import time; time.sleep(900)", *argv], env
+
+
 def _spawn(cwd: pathlib.Path, *argv: str) -> subprocess.Popen:
-    """A sleeping process whose /proc cmdline carries `argv` after the interpreter's own words, running in `cwd`."""
-    return subprocess.Popen([sys.executable, "-c", "import time; time.sleep(900)", *argv], cwd=cwd)
+    """A sleeping process running in `cwd` whose /proc cmdline is `argv` after the interpreter (`tool_command`)."""
+    command, env = tool_command(argv)
+    return subprocess.Popen(command, cwd=cwd, env=env)
 
 
 def _land_argv() -> tuple[str, ...]:
@@ -396,10 +446,16 @@ class Pick:
             "sys.stderr.write(r.stderr)\n"
             "sys.exit(r.returncode)\n"
         )
-        proc = subprocess.run(
-            [sys.executable, "-c", code, str(self.lock), str(self.w.repo), *argv],
-            cwd=self.w.repo,
+        command, env = tool_command(
+            argv,
             env=GD._env(GEN_DOCS_PRECOMMIT_VERBOSE="1"),
+            code=code,
+            args=(str(self.lock), str(self.w.repo)),
+        )
+        proc = subprocess.run(
+            command,
+            cwd=self.w.repo,
+            env=env,
             capture_output=True,
             text=True,
             check=False,

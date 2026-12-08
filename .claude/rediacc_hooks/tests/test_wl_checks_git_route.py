@@ -40,7 +40,10 @@ def test_land_lock_held_goes_through_git_run(monkeypatch, tmp_path):
     (tmp_path / "common").mkdir()
     (tmp_path / "common" / "rediacc-land.lock").write_text("", encoding="utf-8")
     calls = plant(monkeypatch, (0, b"common\n"))
-    assert wl_checks.land_lock_held(tmp_path) is True  # an empty lock file is held
+    monkeypatch.setattr(wl_checks, "READ_FAILURES", {})
+    # An empty lock relaxes nothing (#5de20999): no landing is read, and the reason is named.
+    assert wl_checks.land_lock_held(tmp_path) is False
+    assert "no `<pid> <label>` line" in wl_checks.READ_FAILURES["land-lock"]
     assert calls == [(str(tmp_path), ["rev-parse", "--git-common-dir"], 10)]
 
 

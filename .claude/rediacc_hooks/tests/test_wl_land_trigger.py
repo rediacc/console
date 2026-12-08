@@ -120,13 +120,24 @@ def test_no_live_writer_orders_the_land(tmp_path, monkeypatch):
     assert LAND in blocked[0][2]
 
 
+def _land_tool(tmp_path, cwd):
+    """A live process that is the landing tool to `wl_review.land_tool_live` (`<python> -m rediacc_ci worktree land lease-x --all`, its cwd `cwd`): a throwaway `rediacc_ci` package whose `__main__` only sleeps, so nothing lands."""
+    pkg = tmp_path / "fake-land-tool" / "rediacc_ci"
+    pkg.mkdir(parents=True, exist_ok=True)
+    (pkg / "__init__.py").write_text("", encoding="utf-8")
+    (pkg / "__main__.py").write_text("import time\ntime.sleep(60)\n", encoding="utf-8")
+    return subprocess.Popen(
+        [sys.executable, "-m", "rediacc_ci", "worktree", "land", "lease-x", "--all"],
+        cwd=str(cwd),
+        env=dict(os.environ, PYTHONPATH=str(pkg.parent)),
+    )
+
+
 def test_a_running_land_stands_the_check_down(tmp_path, monkeypatch):
-    """A REAL land lock naming a live `worktree land` pid: no block and no landing order, even past every trigger."""
+    """A REAL land lock naming the live landing tool of this checkout: no block and no landing order, even past every trigger."""
     repo = _repo(tmp_path)
     rows = [_row("w%d" % n, 30 * 60) for n in range(1, 5)]
-    holder = subprocess.Popen(
-        [sys.executable, "-c", "import time; time.sleep(60)", "worktree", "land"]
-    )
+    holder = _land_tool(tmp_path, repo)
     try:
         (repo / ".git" / "rediacc-land.lock").write_text("%d lease-x\n" % holder.pid)
         assert CK.land_lock_held(str(repo)), "control: the lock reads as a running land"
@@ -139,6 +150,24 @@ def test_a_running_land_stands_the_check_down(tmp_path, monkeypatch):
     # Control: the same rows with the lock gone block at once.
     os.unlink(repo / ".git" / "rediacc-land.lock")
     queued, blocked = _drive(monkeypatch, repo, rows, held=[])
+    assert [b[0] for b in blocked] == ["worktree-unlanded"]
+
+
+def test_a_lock_naming_a_process_that_only_carries_the_words_orders_the_land(tmp_path, monkeypatch):
+    """#5de20999: a pid whose argv only carries `worktree land` (here after a `-c` script) stood the block down; it is no landing, so the block orders the land."""
+    repo = _repo(tmp_path)
+    rows = [_row("w%d" % n, 30 * 60) for n in range(1, 5)]
+    spoof = subprocess.Popen(
+        [sys.executable, "-c", "import time; time.sleep(60)", "worktree", "land", "--all"],
+        cwd=str(repo),
+    )
+    try:
+        (repo / ".git" / "rediacc-land.lock").write_text("%d lease-x\n" % spoof.pid)
+        assert not CK.land_lock_held(str(repo))
+        _queued, blocked = _drive(monkeypatch, repo, rows, held=[])
+    finally:
+        spoof.kill()
+        spoof.wait()
     assert [b[0] for b in blocked] == ["worktree-unlanded"]
 
 
