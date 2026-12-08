@@ -31959,6 +31959,7 @@
       ".ci/scripts/quality",
       "workers/proxy/src"
     ],
+    "pathsOrigin": "declared",
     "leaves": [
       ".ci/scripts/quality/check_proxy_runner_props.py"
     ],

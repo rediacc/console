@@ -30509,6 +30509,7 @@ export const GATES: readonly GateSpec[] = [
     // Hand-declared, not traced: the gate exits 2 (no verdict) until BR3 creates the files it scans (workers/proxy/src/ai-runner*.ts and runner-relay*.ts, GLOBS in the script), and a trace of an exit 2 is refused as a partial read set. A declared glob that matches no tracked file is refused, so those two globs are covered by the workers/proxy/src LISTING instead: a file created there changes what the gate sees. Hand-registered (outside the gen-gates region) because a header-declared entry cannot carry paths. Re-trace with path-trace.ts --gate check:ci-proxy-runner-props --write once BR3 lands and replace this set with the traced one.
     paths: ['.ci/scripts/quality/check_proxy_runner_props.py'],
     lists: ['.ci/scripts/quality', 'workers/proxy/src'],
+    pathsOrigin: 'declared',
     leaves: ['.ci/scripts/quality/check_proxy_runner_props.py'],
     ci: {
       kind: 'local-only',
