@@ -40,7 +40,8 @@
       "2026-12-08: block_long_sleep raised 370 -> 373 by hand. The guard grew through c578e7900e (a Monitor command is judged against the background-call rules); the land queue deferred every lease touching the guards on this red.",
       "2026-12-08: block_user_only_command_shell_write raised 499 -> 516 by hand. The guard grew through 847ee40b46 (an unreadable program counts as a model-invocation write only when something names one); the land queue deferred every lease touching the guards on this red.",
       "2026-12-08: block_writer_brief raised 534 -> 562 by hand. The guard grew through dda3a3bb5d (the writer-brief guard re-reads a writing lease before refusing); the land queue deferred every lease touching the guards on this red.",
-      "2026-12-08: block_worktree_add raised 2112 -> 2435 by hand. The guard grew through the review fixes queued in leases d778be9d-1143 and d778be9d-1145 (a6d0a620.1: escapes read as the character they spell, decoded JS phrases); the tip guard is 2060 lines, inside the slack of the new ceiling; the land queue deferred every lease touching the guards on this red."
+      "2026-12-08: block_worktree_add raised 2112 -> 2435 by hand. The guard grew through the review fixes queued in leases d778be9d-1143 and d778be9d-1145 (a6d0a620.1: escapes read as the character they spell, decoded JS phrases); the tip guard is 2060 lines, inside the slack of the new ceiling; the land queue deferred every lease touching the guards on this red.",
+      "Raised by hand on 2026-12-08 to the measured size, both guards having grown past their pin through landed fixes: block_gate_contract_shell_write 452 to 507 (import-reading and unreadable-module refusals, review e8851dda.2 and .5) and the long-wait guard 275 to 370 (landed growth that left the tip red)."
     ],
     "processesPerCall": {
       "slack": 0.25,
