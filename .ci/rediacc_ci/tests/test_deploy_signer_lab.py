@@ -428,7 +428,7 @@ def _protected_in(region: str):
 def test_a_protected_bench_signer_is_admitted_with_a_well_formed_operator_answer(
     signer, monkeypatch, tmp_path, capsys
 ):
-    """Operator ruling ASKED:2026-12-08T13:37Z: a protected bench signer may be stopped briefly when the caller names an operator answer `ASKED:<YYYY-MM-DDTHH:MM>Z`; the override is printed."""
+    """Operator ruling ASKED:2026-12-08T13:33Z: a protected bench signer may be stopped briefly when the caller names an operator answer `ASKED:<YYYY-MM-DDTHH:MM>Z`; the override is printed."""
     _plant_regions(monkeypatch, tmp_path, {"eu": True, "us": True, "asia": True})
     region = signer.rsplit("-", 1)[1]
     here = _protected_in(region)
