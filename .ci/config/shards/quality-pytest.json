@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-08T13:07:03.051Z",
+  "generatedAt": "2026-12-08T15:00:30.412Z",
   "legs": [
     {
       "index": 1,
@@ -252,6 +252,7 @@
         "pytest:.ci/rediacc_ci/tests/test_drills_converge_preflight.py",
         "pytest:.ci/rediacc_ci/tests/test_drills_lib.py",
         "pytest:.ci/rediacc_ci/tests/test_drills_upgrade_converge.py",
+        "pytest:.ci/rediacc_ci/tests/test_enterprise_admin_token.py",
         "pytest:.ci/rediacc_ci/tests/test_enterprise_proof.py",
         "pytest:.ci/rediacc_ci/tests/test_feedback_client.py",
         "pytest:.ci/rediacc_ci/tests/test_feedback_critical.py",
@@ -535,7 +536,8 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_scratch.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_stop_speed_gh.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_subagent_ticks_resume.py",
-        "pytest:.claude/rediacc_hooks/tests/test_writer_commit_verbs.py"
+        "pytest:.claude/rediacc_hooks/tests/test_writer_commit_verbs.py",
+        "pytest:.claude/rediacc_hooks/tests/test_writers_now_note_liveness.py"
       ]
     },
     {
@@ -573,6 +575,7 @@
         "pytest:.ci/rediacc_ci/tests/proof/test_vm_check_areas.py",
         "pytest:.ci/rediacc_ci/tests/test_bootstrap_agg.py",
         "pytest:.ci/rediacc_ci/tests/test_build_canonicalise_gpg_key.py",
+        "pytest:.ci/rediacc_ci/tests/test_bws_map_projects.py",
         "pytest:.ci/rediacc_ci/tests/test_cf_inventory.py",
         "pytest:.ci/rediacc_ci/tests/test_ci_assert_job_succeeded.py",
         "pytest:.ci/rediacc_ci/tests/test_ci_budget_report.py",
@@ -1149,6 +1152,7 @@
         "pytest:.ci/rediacc_ci/tests/test_ci_scope_reconcile_shadow.py",
         "pytest:.ci/rediacc_ci/tests/test_ci_trace_watch_verdict.py",
         "pytest:.ci/rediacc_ci/tests/test_core_awscli.py",
+        "pytest:.ci/rediacc_ci/tests/test_core_bws_env_account_names.py",
         "pytest:.ci/rediacc_ci/tests/test_core_host_slots.py",
         "pytest:.ci/rediacc_ci/tests/test_core_lease.py",
         "pytest:.ci/rediacc_ci/tests/test_core_local_common_renet_stamp.py",
