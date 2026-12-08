@@ -2,7 +2,7 @@
   "$schema": "../../../../../../agent/programs/run-animations/package/schema/command-animation.schema.json",
   "command": "repo pull",
   "family": "transfer",
-  "status": "verified",
+  "status": "implemented",
   "preview": "cross-machine",
   "cancel": "backend-abort",
   "retry": "whole-command",
@@ -12,35 +12,51 @@
       "titleKey": "console.animations.repoPull.steps.prepare.title",
       "detailKey": "console.animations.repoPull.steps.prepare.detail",
       "emits": [],
-      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify", "license"]
+      "internal": [
+        "config",
+        "ssh_connect",
+        "renet_provision",
+        "machine_verify",
+        "license"
+      ]
     },
     {
       "id": "preseed",
       "titleKey": "console.animations.repoPull.steps.preseed.title",
       "detailKey": "console.animations.repoPull.steps.preseed.detail",
-      "emits": ["preseed"],
+      "emits": [
+        "preseed"
+      ],
       "internal": []
     },
     {
       "id": "transfer",
       "titleKey": "console.animations.repoPull.steps.transfer.title",
       "detailKey": "console.animations.repoPull.steps.transfer.detail",
-      "emits": ["transfer"],
-      "internal": ["renet_run"],
+      "emits": [
+        "transfer"
+      ],
+      "internal": [
+        "renet_run"
+      ],
       "progress": "bytes"
     },
     {
       "id": "verify",
       "titleKey": "console.animations.repoPull.steps.verify.title",
       "detailKey": "console.animations.repoPull.steps.verify.detail",
-      "emits": ["verify"],
+      "emits": [
+        "verify"
+      ],
       "internal": []
     },
     {
       "id": "finalize",
       "titleKey": "console.animations.repoPull.steps.finalize.title",
       "detailKey": "console.animations.repoPull.steps.finalize.detail",
-      "emits": ["finalize"],
+      "emits": [
+        "finalize"
+      ],
       "internal": []
     }
   ],
@@ -84,8 +100,7 @@
     },
     "failed": {
       "summaryKey": "console.animations.repoPull.end.failed",
-      "leftBehind": "backend-check",
-      "cleanup": "repo delete {repo} -m {target}"
+      "leftBehind": "backend-check"
     },
     "cancelled": {
       "summaryKey": "console.animations.repoPull.end.cancelled",
@@ -93,22 +108,26 @@
     }
   },
   "backendGaps": [
-    "No byte progress during the transfer step: no step_progress event exists (executeTransfer, backup_pull.go:291), so the step stays indeterminate.",
-    "The transfer step on failure removes the staging file itself (backup_pull.go:292-296) but the failed step_done carries no detail failed; failure shows only through the exit code and error text.",
-    "With --up the deploy is the pullDeploy successor job (repo-backup.ts:440-460): its repository_up steps (luks_mount, docker_daemon, compose_up) belong to a second job and are not part of the pull run; a plan with --up needs the CLI fallback plan to add them.",
-    "No left_behind event: a pull that fails after finalize starts (backup_pull.go:327) can leave the repository image half renamed; the backend does not report it.",
-    "The size-limit refusal (enforcePulledSizeLimit, backup_pull.go:311) happens after verify with no step of its own, so it fails the run between verify and finalize with no step to blame."
+    "With --up the deploy is the pullDeploy successor job (repo-backup.ts:454): its repository_up steps (luks_mount, docker_daemon, compose_up) belong to a second job and are not part of the pull run; a plan with --up needs the CLI fallback plan to add them.",
+    "The repo, source and target names are command arguments and config, and no run_data event carries them, so the family draws generic Source and Target boxes until a run_data emitter names them.",
+    "The left_behind check (localLeftBehind, backup_pull.go:476) reports the staged image but never a cleanup command, so the overlay carries no cleanup template.",
+    "The size-limit refusal (enforcePulledSizeLimit) happens after verify with no step of its own, so it fails the run between verify and finalize with no step to blame.",
+    "Cancel is `job cancel` only and surfaces as a failed step with error_code, never as a cancelled step."
   ],
   "source": {
     "files": [
-      "private/renet/cmd/renet/backup_pull.go:276",
-      "private/renet/cmd/renet/backup_pull.go:291",
-      "private/renet/cmd/renet/backup_pull.go:301",
-      "private/renet/cmd/renet/backup_pull.go:327",
-      "private/renet/cmd/renet/backup_pull.go:157",
-      "private/renet/pkg/output/steps.go:62",
+      "private/renet/cmd/renet/backup_run_events.go:16",
+      "private/renet/cmd/renet/backup_pull.go:278",
+      "private/renet/cmd/renet/backup_pull.go:299",
+      "private/renet/cmd/renet/backup_pull.go:311",
+      "private/renet/cmd/renet/backup_pull.go:342",
+      "private/renet/cmd/renet/backup_pull.go:305",
+      "private/renet/cmd/renet/backup_pull.go:476",
+      "private/renet/cmd/renet/backup_pull.go:704",
+      "private/renet/cmd/renet/backup_run_events.go:108",
+      "private/renet/pkg/output/steps.go:75",
       "packages/cli/src/commands/repo-backup.ts:440",
-      "packages/cli/src/commands/repo-backup.ts:453",
+      "packages/cli/src/commands/repo-backup.ts:454",
       "packages/cli/src/services/executor/local-executor.ts:342",
       "packages/cli/src/services/executor/local-executor.ts:461",
       "packages/cli/src/services/executor/local-executor-provision.ts:64",

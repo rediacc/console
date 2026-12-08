@@ -2,7 +2,7 @@
   "$schema": "../../../../../../agent/programs/run-animations/package/schema/command-animation.schema.json",
   "command": "repo push",
   "family": "transfer",
-  "status": "verified",
+  "status": "implemented",
   "preview": "cross-machine",
   "cancel": "backend-abort",
   "retry": "whole-command",
@@ -12,28 +12,43 @@
       "titleKey": "console.animations.repoPush.steps.prepare.title",
       "detailKey": "console.animations.repoPush.steps.prepare.detail",
       "emits": [],
-      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify", "license"]
+      "internal": [
+        "config",
+        "ssh_connect",
+        "renet_provision",
+        "machine_verify",
+        "license"
+      ]
     },
     {
       "id": "checkpoint",
       "titleKey": "console.animations.repoPush.steps.checkpoint.title",
       "detailKey": "console.animations.repoPush.steps.checkpoint.detail",
-      "emits": ["checkpoint"],
+      "emits": [
+        "checkpoint"
+      ],
       "internal": []
     },
     {
       "id": "snapshot",
       "titleKey": "console.animations.repoPush.steps.snapshot.title",
       "detailKey": "console.animations.repoPush.steps.snapshot.detail",
-      "emits": ["snapshot"],
+      "emits": [
+        "snapshot"
+      ],
       "internal": []
     },
     {
       "id": "transfer",
       "titleKey": "console.animations.repoPush.steps.transfer.title",
       "detailKey": "console.animations.repoPush.steps.transfer.detail",
-      "emits": ["transfer"],
-      "internal": ["renet_run"],
+      "emits": [
+        "transfer"
+      ],
+      "internal": [
+        "renet_run",
+        "preseed"
+      ],
       "progress": "bytes"
     }
   ],
@@ -87,8 +102,7 @@
     },
     "failed": {
       "summaryKey": "console.animations.repoPush.end.failed",
-      "leftBehind": "backend-check",
-      "cleanup": "repo delete {repo} -m {target}"
+      "leftBehind": "backend-check"
     },
     "cancelled": {
       "summaryKey": "console.animations.repoPush.end.cancelled",
@@ -96,24 +110,29 @@
     }
   },
   "backendGaps": [
-    "No byte progress: `rsync -av --progress` output is read only after the push for push_result (backup_push_stats.go:58) and never emitted as a step_progress event, so the transfer step stays indeterminate until it ends; the `--progress` lines are not parsed in flight.",
-    "The disk-room check on the target has no step and no event: nothing in backup_push.go checks free space before the rsync, so the predicted `room` step is dropped and no `targetFree` data exists.",
-    "The push_result line (size, transferredBytes, transferMode, deltaBase, transferMs) is printed only when REDIACC_REPOSITORY is empty and the output format is not json, which returns the result as the command JSON instead (backup_push.go:366-385); it arrives as output text after the step events, not as a run_data event.",
-    "The `checkpoint` step exists only with --checkpoint and renet emits no run_planned, so the reducer cannot show it greyed out up front; the CLI fallback plan must come from the overlay.",
-    "No left_behind event: after a failed or cancelled push the partial temp image on the target (remoteTempPath, removed only by the next push at backup_push.go:495-497) and the source snapshot are not reported; the cleanup needs a backend check of the target.",
-    "Cancel is `job cancel` only (job-routes.ts:89-104); a cancelled push ends the rsync via ctx but emits no cancelled step and no left_behind, and a partial target image can stay behind.",
-    "The `snapshot` and `transfer` step_done events carry no error_code or resumable flag; a failed step is a step_done with detail failed only for compose_up (up_down_workflows.go:248), so a failed push shows as a non-zero exit and an error text, not a failed step.",
-    "The post-push successors (reportPushStats, recordPushBase, syncCommitMeta, steps.ts:116-215) run in the CLI as job steps and emit no step events; they cannot be drawn as steps."
+    "The disk-room check on the target has no step and no event: nothing in backup_push.go checks free space on the target before the rsync (the snapshot's ValidateSpace is local), so no `room` step and no `targetFree` data exist.",
+    "The push_result line (size, transferredBytes, transferMode, deltaBase, transferMs) is printed only when REDIACC_REPOSITORY is empty and the output format is not json (backup_push.go:396); it arrives as output text after the step events, not as a run_data event, so the finished run cannot show bytes sent from events.",
+    "The `checkpoint` step exists only with --checkpoint and renet emits no run_planned for a push, so the reducer cannot show it greyed out up front; the CLI fallback plan must come from the overlay.",
+    "The repo, source and target names are command arguments and config, and no run_data event carries them, so the family draws generic Source and Target boxes until a run_data emitter names them.",
+    "The left_behind check (remoteLeftBehind, backup_push.go:460) reports the temp image with its size and state but never a cleanup command, since the next push removes a stale temp itself (backup_push.go:560); the overlay therefore carries no cleanup template.",
+    "Cancel is `job cancel` only; a cancelled push ends the rsync through its context and surfaces as a failed transfer step (transfer_failed) with the left_behind check, never a cancelled step.",
+    "The post-push successors (reportPushStats, recordPushBase, syncCommitMeta) run in the CLI as job steps and emit no step events; they cannot be drawn as steps."
   ],
   "source": {
     "files": [
-      "private/renet/cmd/renet/backup_push.go:239",
-      "private/renet/cmd/renet/backup_push.go:250",
-      "private/renet/cmd/renet/backup_push.go:287",
-      "private/renet/cmd/renet/backup_push.go:591",
-      "private/renet/pkg/output/steps.go:62",
-      "packages/cli/src/commands/repo-backup.ts:274",
-      "packages/cli/src/commands/repo-backup.ts:303",
+      "private/renet/cmd/renet/literals.go:12",
+      "private/renet/cmd/renet/backup_push.go:248",
+      "private/renet/cmd/renet/ceph_root.go:19",
+      "private/renet/cmd/renet/backup_push.go:259",
+      "private/renet/cmd/renet/backup_push.go:297",
+      "private/renet/cmd/renet/backup_run_events.go:16",
+      "private/renet/cmd/renet/backup_run_events.go:108",
+      "private/renet/cmd/renet/backup_push.go:350",
+      "private/renet/cmd/renet/backup_push.go:359",
+      "private/renet/cmd/renet/backup_push.go:361",
+      "private/renet/cmd/renet/backup_push.go:460",
+      "private/renet/pkg/output/steps.go:75",
+      "packages/cli/src/commands/repo-backup.ts:301",
       "packages/cli/src/services/executor/local-executor.ts:342",
       "packages/cli/src/services/executor/local-executor.ts:461",
       "packages/cli/src/services/executor/local-executor-provision.ts:64",

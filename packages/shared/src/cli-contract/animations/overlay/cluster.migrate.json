@@ -1,7 +1,7 @@
 {
   "command": "cluster migrate",
   "family": "transfer",
-  "status": "gap",
+  "status": "implemented",
   "preview": "cross-machine",
   "cancel": "none",
   "retry": "whole-command",
@@ -90,14 +90,15 @@
   "source": {
     "files": [
       "packages/cli/src/services/cluster/cluster-fork.ts:512",
-      "packages/cli/src/services/cluster/cluster-fork.ts:574",
-      "packages/cli/src/services/cluster/cluster-fork.ts:584",
+      "packages/cli/src/services/cluster/cluster-fork.ts:575",
+      "packages/cli/src/services/cluster/cluster-fork.ts:589",
       "packages/cli/src/services/cluster/cluster-fork.ts:596",
       "packages/cli/src/services/cluster/cluster-fork.ts:606",
       "packages/cli/src/services/cluster/cluster-fork.ts:635",
       "packages/cli/src/services/cluster/cluster-fork.ts:650",
       "packages/cli/src/services/cluster/cluster-fork.ts:661",
-      "packages/cli/src/services/cluster/cluster-fork.ts:670"
+      "packages/cli/src/services/cluster/cluster-fork.ts:679",
+      "packages/cli/src/services/cluster/cluster-job.ts:103"
     ]
   }
 }
