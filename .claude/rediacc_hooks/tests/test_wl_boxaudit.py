@@ -851,9 +851,8 @@ def test_the_check_blocks_and_names_a_stale_run(monkeypatch):
 
 
 def _fake_batch(tmp_path, pid, argv, cwd, age_min, now=1_000_000.0):
-    _fake_proc(tmp_path, pid, argv)
+    _fake_proc(tmp_path, pid, argv, cwd=cwd)
     d = tmp_path / str(pid)
-    (d / "cwd").symlink_to(cwd)
     tick = os.sysconf("SC_CLK_TCK")
     start = int((100000 - age_min * 60) * tick)
     fields = ["S"] + ["0"] * 18 + [str(start)] + ["0"] * 5
