@@ -135,13 +135,15 @@ const GUARDS_DIR = join(REPO, '.claude/rediacc_hooks/guards');
 const GOLDENS_DIR = join(REPO, '.claude/rediacc_hooks/tests/goldens');
 const CI_DIR = join(REPO, '.ci');
 const REDIRECT = join(CI_DIR, 'rediacc_ci/quality/guard_mutant_site.py');
+/** Node's timer ceiling is 2^31-1 ms; an override past it would fire at once, so it falls back to the default. */
+const MAX_SUITE_TIMEOUT_S = 2_000_000;
 /**
  * One suite run's kill timer: 600 s, or `GUARD_MUTATIONS_SUITE_TIMEOUT_S` seconds when that is a positive integer. The override exists for path-trace: under strace with every core busy, two suites passed their 600 s timer on 2026-12-07 (the arm's wall went from 509 s to 894.8 s), so the gate exited 1 and the trace could only record a whole-tree verdict.
  */
 export function suiteTimeoutMs(env: NodeJS.ProcessEnv = process.env): number {
   const raw = env.GUARD_MUTATIONS_SUITE_TIMEOUT_S;
   const s = raw && /^\d+$/.test(raw) ? Number.parseInt(raw, 10) : 0;
-  return s > 0 ? s * 1000 : 600_000;
+  return s > 0 && s <= MAX_SUITE_TIMEOUT_S ? s * 1000 : 600_000;
 }
 const SUITE_TIMEOUT_MS = suiteTimeoutMs();
 
@@ -1590,7 +1592,9 @@ async function main(): Promise<number> {
           suiteTimeoutMs({}) === 600_000 &&
           suiteTimeoutMs({ GUARD_MUTATIONS_SUITE_TIMEOUT_S: '0' }) === 600_000 &&
           suiteTimeoutMs({ GUARD_MUTATIONS_SUITE_TIMEOUT_S: '-5' }) === 600_000 &&
-          suiteTimeoutMs({ GUARD_MUTATIONS_SUITE_TIMEOUT_S: '1e9' }) === 600_000,
+          suiteTimeoutMs({ GUARD_MUTATIONS_SUITE_TIMEOUT_S: '1e9' }) === 600_000 &&
+          suiteTimeoutMs({ GUARD_MUTATIONS_SUITE_TIMEOUT_S: '2000000' }) === 2_000_000_000 &&
+          suiteTimeoutMs({ GUARD_MUTATIONS_SUITE_TIMEOUT_S: '2000001' }) === 600_000,
       },
     ];
     if (printControls(armControls) > 0) return 1;
