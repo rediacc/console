@@ -76,13 +76,16 @@ def test_task_readers_are_silent_on_sound_files(capsys):
 def test_scan_transcript_names_an_unreadable_transcript(tmp_path, capsys):
     bad = tmp_path / "t.jsonl"
     bad.write_text('{"a":1}\n')
-    bad.chmod(0)
-    try:
-        if bad.open("rb"):  # root ignores the mode: the plant did not take, so the control is void
-            pytest.skip("file mode does not stop this user from reading")
-    except PermissionError:
-        pass
-    ent = ROSTER.scan_transcript(bad, {})
+    real = type(bad).open
+
+    def broken(self, *a, **k):
+        if self == bad:
+            raise PermissionError("EACCES planted")
+        return real(self, *a, **k)
+
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(type(bad), "open", broken)
+        ent = ROSTER.scan_transcript(bad, {})
     assert ent["edits"] == 0
     assert "wl_roster.scan_transcript" in capsys.readouterr().err
 

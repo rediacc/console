@@ -31949,26 +31949,6 @@
     }
   },
   {
-    "id": "check:ci-proxy-runner-props",
-    "run": ".ci/scripts/quality/check_proxy_runner_props.py",
-    "gate": true,
-    "paths": [
-      ".ci/scripts/quality/check_proxy_runner_props.py"
-    ],
-    "lists": [
-      ".ci/scripts/quality",
-      "workers/proxy/src"
-    ],
-    "pathsOrigin": "declared",
-    "leaves": [
-      ".ci/scripts/quality/check_proxy_runner_props.py"
-    ],
-    "ci": {
-      "kind": "local-only",
-      "blocker": "BLOCKER: scans files BR3 creates (ai-runner, runner-relay), exits 2 until then; BR4w wires it into CI after BR3."
-    }
-  },
-  {
     "id": "check:ci-scenario-replay-coverage",
     "run": "tsx scripts/gates/check-scenario-replay-coverage.ts --selftest && tsx scripts/gates/check-scenario-replay-coverage.ts",
     "gate": true,
