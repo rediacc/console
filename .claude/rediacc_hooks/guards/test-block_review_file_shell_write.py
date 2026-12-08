@@ -63,6 +63,24 @@ _SHA_RECORD = "agent/reviews/1127-1/" + "b" * 40 + ".md"
 )
 _GEN_RUN = "%s --rendered-only --update > /tmp/x/upd.out 2>&1" % _GEN_REL
 
+# #49595e90: a tsx program whose text names the review directory only as test data (a selftest fixture), rewritten in the same command from a source this hook cannot read, then run. Measured 2026-12-08: `cp run.ts /tmp/m/run_ok.ts; python3 - <<EOF (edits run.ts) ...; npx tsx run.ts --selftest; cp /tmp/m/run_ok.ts run.ts; npx tsx run.ts --selftest` was refused as a review-record write (rc 2) while nothing in it writes one.
+_TSX = pathlib.Path(tempfile.mkdtemp(prefix="test-review-tsx-"))
+atexit.register(shutil.rmtree, str(_TSX), True)
+_TSX_TOOL = _TSX / "run.ts"
+_TSX_TOOL.write_text(
+    "const fixture = ['agent/reviews/x.md'];\nconsole.log(fixture);\n", encoding="utf-8"
+)
+_TSX_WRITER = _TSX / "writer.ts"
+_TSX_WRITER.write_text(
+    "import { writeFileSync } from 'node:fs';\nwriteFileSync('agent/reviews/x/y.md', 'x');\n",
+    encoding="utf-8",
+)
+_TSX_EDIT = (
+    "python3 - <<'EOF'\np=%r; s=open(p).read(); open(p,'w').write(s.replace('x','y'))\nEOF"
+    % str(_TSX_TOOL)
+)
+_TSX_MEASURED = f"cp {_TSX_TOOL} {_TSX}/keep.ts; {_TSX_EDIT}\nnpx tsx {_TSX_TOOL} --selftest; cp {_TSX}/keep.ts {_TSX_TOOL}; npx tsx {_TSX_TOOL} --selftest"
+
 
 def _py(code):
     """`code` as a python3 heredoc, the shape the measured command took."""
@@ -1145,6 +1163,22 @@ OWN_CASES = [
         "python3 -c \"open('%s', 'w').write('x')\"" % _SHA_RECORD,
         True,
     ),
+    # #49595e90: an unreadable program is a review write only when the command or a source it may be made from names the review store; a readable program that mentions it as data does not make it one.
+    (
+        "an unreadable tsx program whose sibling run only mentions the directory",
+        _TSX_MEASURED,
+        False,
+    ),
+    (
+        "control: an unreadable tsx program, the command naming the directory",
+        _TSX_MEASURED + "; npx tsx %s --out agent/reviews/x/y.md" % _TSX_TOOL,
+        True,
+    ),
+    (
+        "control: an unreadable tsx program made from a source that writes the directory",
+        f"cp {_TSX_WRITER} {_TSX}/keep2.ts; cp {_TSX}/keep2.ts {_TSX}/made.ts; npx tsx {_TSX}/made.ts",
+        True,
+    ),
 ]
 
 MUTANTS = [
@@ -1160,6 +1194,20 @@ MUTANTS = [
         (
             "return [root, _WORST] if _SPELLS_REVIEWS.search(cmd) else [root]",
             "return [root]",
+        ),
+    ),
+    (
+        "an unreadable program refused although nothing names the review store (#49595e90)",
+        (
+            "if _unjudgeable_names_store(cmd, cwd, base):",
+            "if True:",
+        ),
+    ),
+    (
+        "an unreadable program allowed whatever names the review store (#49595e90)",
+        (
+            "if _unjudgeable_names_store(cmd, cwd, base):",
+            "if False:",
         ),
     ),
     (

@@ -700,9 +700,14 @@ def _offending(cmd, depth=0, cwd=None):
         if name.startswith(INTERPRETERS):
             # The program is `shellscan.interpreter_program`'s reading (#c4542b69): the `-c` value, the heredocs only when it reads its program from stdin (a `cat > x.py <<EOF` earlier in the line is a file being written, not code being run), or a script passed BY PATH, which was not read at all before (rc 0 against rc 2 for the same program as a heredoc).
             text, kind = shellscan.interpreter_program(run, cmd, cwd)
-            # A program this hook cannot read (review b922f15c.1, .4) is refused rather than run unread; the pre-filter already matched.
+            # A program this hook cannot read (review b922f15c.1, .4) is refused rather than run unread, when something names the review store (`_unjudgeable_names_store`).
             if kind == "unjudgeable":
-                return "%s code this hook cannot read (%s)" % (name, shellscan.UNJUDGEABLE_REASON)
+                if _unjudgeable_names_store(cmd, cwd, base):
+                    return "%s code this hook cannot read (%s)" % (
+                        name,
+                        shellscan.UNJUDGEABLE_REASON,
+                    )
+                continue
             code = " ".join(argv)
             if kind in ("stdin", "file"):
                 code += "\n" + text
@@ -722,6 +727,21 @@ def _offending(cmd, depth=0, cwd=None):
             if verdict:
                 return "%s code that writes into the review directory" % name
     return ""
+
+
+def _unjudgeable_names_store(cmd, cwd, base):
+    """Does anything name the review store, for a program this hook cannot read: the command's text, a glob, a listing it feeds or a link it reaches (the pre-filter's own questions bar the one about programs), the directory the program runs in, or a source it may be made from (`_sources_write_review`)?
+
+    A READABLE PROGRAM THAT ONLY MENTIONS THE DIRECTORY NAMES NOTHING (#49595e90). The pre-filter sends a command to this check when a program it runs by path has `reviews` in its text, and `scripts/ci-runner/run.ts` holds `agent/reviews/x.md` as selftest data, so `cp run.ts /tmp/m/ok.ts; python3 - <<EOF (edits run.ts) ...; npx tsx run.ts --selftest; cp /tmp/m/ok.ts run.ts; npx tsx run.ts --selftest` was refused as a review-record write (rc 2, 2026-12-08): the run after the restoring copy is unjudgeable, and nothing in the command, the program's sources or its directory names the store.
+    """
+    return bool(
+        "reviews" in cmd
+        or _lands_in_reviews(".", base)
+        or _globs_reviews(cmd, cwd)
+        or _feeds_listing(cmd)
+        or _reaches_reviews(cmd, cwd)
+        or _sources_write_review(list(shellscan.every_run(cmd)), cwd)
+    )
 
 
 def _code_writes_review(code, depth=0):
@@ -1049,8 +1069,11 @@ def _programs_name_reviews(cmd, cwd):
         ):
             return True
         unjudgeable = unjudgeable or kind == "unjudgeable"
-    if not unjudgeable:
-        return False
+    return unjudgeable and _sources_write_review(runs, cwd)
+
+
+def _sources_write_review(runs, cwd):
+    """Does a source an unjudgeable program of `runs` may be made from write into the review directory (`_programs_name_reviews`' reading): a URL a fetcher downloads, an extracted archive, or a file a word names that `_source_writes_review` reads as one?"""
     for run in runs:
         words = {*run.argv, *(run.xargv or ())}
         if run.name.rsplit("/", 1)[-1] in _FETCHERS and any("://" in w for w in words):
