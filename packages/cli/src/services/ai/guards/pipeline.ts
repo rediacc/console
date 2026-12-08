@@ -25,6 +25,7 @@ import type { PolicyDenied } from '../../serve/policy.js';
 import type { SessionPrincipal } from '../../serve/sessions.js';
 import type { ApprovalState } from '../approvals.js';
 import { UNGRANTABLE_HOLDS } from '../autonomy.js';
+import type { PlaceholderResolver } from '../secret-placeholders.js';
 import type { AiToolResult } from '../tools.js';
 import {
   CORE_GUARD_SLOTS,
@@ -103,6 +104,12 @@ export interface GuardCall extends AiGateCall {
   principal: SessionPrincipal;
   config: RdcConfig;
   facts: AiConversationFacts;
+  /** The gate the call runs under, for a slot that needs its own card (the placeholder slot, SC5). */
+  gate?: AiToolGate;
+  /** The session's reverse map of secret placeholders; absent on a host that holds none. */
+  placeholders?: PlaceholderResolver;
+  /** An approval grant for exactly this command was spent in this run, so the mode's hold is not asked again. */
+  grantSpent?: boolean;
 }
 
 /** A slot's answer that stops the call: refused outright, or held for an approval card. */

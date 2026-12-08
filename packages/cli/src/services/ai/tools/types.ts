@@ -10,6 +10,7 @@ import type { AgentGrantOverrides, authorize } from '../../serve/policy.js';
 import type { SessionPrincipal } from '../../serve/sessions.js';
 import type { AiToolGate } from '../guards/pipeline.js';
 import type { ResultScope } from '../result-store.js';
+import type { PlaceholderResolver } from '../secret-placeholders.js';
 import type { Fenced, FenceRedactor } from '../untrusted.js';
 
 /** One prepared command handed to the loop host's runner. */
@@ -59,6 +60,8 @@ export interface AiToolContext {
    * the stored copy pass it first. Required, like the gate, so a host that forgets it fails to compile.
    */
   redactor: FenceRedactor;
+  /** The session's reverse map of secret placeholders (secret-placeholders.ts); absent: a placeholder is refused. */
+  placeholders?: PlaceholderResolver;
 }
 
 /** The result a tool hands back to the model. */

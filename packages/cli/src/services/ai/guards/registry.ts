@@ -13,9 +13,9 @@ import { repeatGuard } from './ledger.js';
 import { mcpIrreversibleGuard } from './mcp-irreversible.js';
 import type { GuardModule } from './pipeline.js';
 import { provenanceGuard } from './provenance.js';
+import { secretsGuard } from './secrets.js';
 import { classHoldSlot } from './slots/class-hold.js';
 import { offsiteCopySlot } from './slots/offsite-copy.js';
-import { placeholderSlot } from './slots/placeholder.js';
 import { recoveryPointSlot } from './slots/recovery-point.js';
 import { resultEnvelopeSlot } from './slots/result-envelope.js';
 import { shellSlot } from './slots/shell.js';
@@ -74,7 +74,7 @@ export const GUARD_MODULES = Object.freeze({
   'recovery-point': recoveryPointSlot,
   'offsite-copy': offsiteCopySlot,
   shell: shellSlot,
-  placeholder: placeholderSlot,
+  placeholder: secretsGuard,
   'turn-budget': turnBudget,
   'state-digest': stateDigest,
   'result-envelope': resultEnvelopeSlot,

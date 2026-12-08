@@ -13,6 +13,7 @@ import { buildEnvelope, type ResultEnvelope } from '../guards/envelope.js';
 import {
   type AiToolGate,
   answerOf,
+  COMMAND_REJECTED,
   decideStep,
   GATE_MISSING,
   type GuardCall,
@@ -22,6 +23,7 @@ import {
   shapeGuardResult,
   usableGate,
 } from '../guards/pipeline.js';
+import { substitutedCommand } from '../guards/secrets.js';
 import { shapeOutput } from '../tool-results.js';
 import { callTargetRef, prepareCall, type requestOf, targetFrom } from './request.js';
 import { type AiToolContext, type AiToolResult, type AiToolSpec, NO_GRANT } from './types.js';
@@ -111,20 +113,25 @@ async function decideCall(
     principal: ctx.principal,
     config: ctx.config,
     facts: gate.facts ?? NO_CONVERSATION_FACTS,
+    gate,
+    ...(ctx.placeholders ? { placeholders: ctx.placeholders } : {}),
   };
   // A policy confirmation a grant satisfied: the mode's hold is not asked again for it.
   const policy: { confirmedByGrant: boolean } = { confirmedByGrant: false };
   const stop = await runGuardChecks(call, {
-    decide: () =>
-      decideStep(
+    decide: async () => {
+      const stop = await decideStep(
         gate,
         call,
         (granted) => policyAnswer(ctx, call.entry, target, machineName, granted),
         ctx.config && unknownRefProblem(entry, params, positionals, ctx.config),
         policy
-      ),
+      );
+      if (policy.confirmedByGrant) call.grantSpent = true;
+      return stop;
+    },
     'mode-hold': async () =>
-      policy.confirmedByGrant ? null : modeHold(gate, command, await gate.hold(call)),
+      call.grantSpent ? null : modeHold(gate, command, await gate.hold(call)),
   });
   return { answer: stop ? answerOf(stop, command, risk) : null, call };
 }
@@ -169,6 +176,11 @@ export async function runAiTool(
   const { prepared, request } = checked;
   const decided = await decideCall({ ...ctx, gate }, prepared, request, call.toolCallId);
   if (decided.answer) return decided.answer;
+  // The one place a placeholder becomes its value: the argv the dispatcher runs; the call itself keeps the placeholder.
+  const substituted = substitutedCommand(prepared, decided.call.command, ctx.placeholders);
+  if ('reason' in substituted) {
+    return { status: 'refused', code: COMMAND_REJECTED, reason: substituted.reason };
+  }
 
   let settleStored: (raw: string | undefined) => void = () => undefined;
   const stored = new Promise<string | undefined>((resolve) => {
@@ -176,7 +188,7 @@ export async function runAiTool(
   });
   try {
     const outcome = await ctx.run({
-      prepared,
+      prepared: substituted,
       background: request.background,
       onEvent: (event) => ctx.onEvent?.(call.toolCallId, event),
       ...(call.abortSignal ? { abortSignal: call.abortSignal } : {}),
