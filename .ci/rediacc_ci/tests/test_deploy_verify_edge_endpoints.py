@@ -939,3 +939,58 @@ def test_a_green_api_smoke_adds_no_output_to_the_edge_smoke(tmp_path: pathlib.Pa
     rc, out = port_only(tmp_path, "rediacc_ci.deploy.verify_edge_endpoints", "")
     assert rc == 0
     assert "API smoke" not in out
+
+
+# --------------------------------------------------------------------------- The version is a literal, not a pattern (port only: the twin interpolated it raw) ---------------------------------------------------------------------------
+
+
+def _port_only(tmp_path: pathlib.Path, footer_body: str, version: str) -> Run:
+    """Drive only the port: the retired twin handed the version to an ERE raw, so on a `+` version it is the side that is wrong."""
+    binary_dir = make_bin(tmp_path)
+    fixture_dir = tmp_path / "fx-port"
+    healthy_fixture(fixture_dir, version=version)
+    _put(fixture_dir, (EDGE_HOST + "/en/"), "body", footer_body)
+    log = tmp_path / "log-port"
+    log.write_text("", encoding="utf-8")
+    env = diff.env_for(
+        PATH="%s:%s" % (binary_dir, os.environ.get("PATH", "")),
+        FAKE_DIR=str(fixture_dir),
+        FAKE_LOG=str(log),
+        VERSION=version,
+        PYTHONPATH=SMOKE_PYTHONPATH,
+        PYTHONDONTWRITEBYTECODE="1",
+        **BUDGET,
+    )
+    rc, out, err = diff.bash_streams(
+        "python3 -m rediacc_ci.deploy.verify_edge_endpoints", env=env, timeout=60
+    )
+    return Run(rc, out, err, log.read_text(encoding="utf-8"))
+
+
+def test_a_branch_release_version_with_a_plus_matches_the_live_footer(
+    tmp_path: pathlib.Path,
+) -> None:
+    version = "4.0.1+1121-1.d1b604d8"
+    run = _port_only(tmp_path, '<p class="footer-version">v<!-- -->%s</p>\n' % version, version)
+    assert run.rc == 0, run.out
+    assert "  marketing (footer version): OK (v%s)" % version in run.out
+
+
+def test_a_plain_release_version_still_matches_the_footer(tmp_path: pathlib.Path) -> None:
+    run = _port_only(tmp_path, '<p class="footer-version">v<!-- -->4.0.1</p>\n', "4.0.1")
+    assert run.rc == 0, run.out
+
+
+def test_a_different_version_does_not_match_even_when_the_dot_would(
+    tmp_path: pathlib.Path,
+) -> None:
+    """Control: the escaped `.` is literal, so `4x0.1` cannot satisfy `4.0.1`, and a `+` version cannot be satisfied by its own quantifier reading."""
+    run = _port_only(tmp_path, '<p class="footer-version">v<!-- -->4x0x1</p>\n', "4.0.1")
+    assert run.rc == 1
+    (tmp_path / "b").mkdir()
+    run = _port_only(
+        tmp_path / "b",
+        '<p class="footer-version">v<!-- -->4.0.11-1.d1b604d8</p>\n',
+        "4.0.1+1121-1.d1b604d8",
+    )
+    assert run.rc == 1

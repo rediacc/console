@@ -285,9 +285,9 @@ def main(argv: list[str]) -> int:
 
     # -- Footer version ----------------------------------------------------
     # `sed 's/<!--[^>]*-->//g'` then `grep -qE "footer-version[^<]*>v${VERSION}<"`.
-    # VERSION IS INTERPOLATED RAW INTO AN ERE, exactly as the twin does it, so a version containing a `.` matches any character. Escaping it here would be a behaviour change, not a fix.
+    # The version is a literal: a branch-release version such as `4.0.1+1121-1.d1b604d8` carries a `+` that an unescaped pattern reads as a quantifier, so the footer never matched. The comment stripper above already removes the `<!-- -->` marker between `v` and the version.
     comment = re.compile(r"<!--[^>]*-->")
-    footer_re = re.compile("footer-version[^<]*>v%s<" % version)
+    footer_re = re.compile("footer-version[^<]*>v%s<" % re.escape(version))
     footer_diag = re.compile("footer-version[^<]*>[^<]*<[^>]*>[^<]*<")
 
     if workers_only != "true":
