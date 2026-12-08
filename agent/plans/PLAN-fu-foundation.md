@@ -79,10 +79,11 @@ For every writer box the failing test and its fix land in one commit, with the r
   Depends on: PLAN-fu-security-now.md#FS3.
   Owns: private/renet/pkg/repository/freeze.go, private/renet/pkg/proxy/freeze.go, private/renet/cmd/renet/repository_freeze.go, the overlay part of private/renet/pkg/router/routes.go. Tests first: the timer thaw fires with a journal open.
   Accept: `cd private/renet && go test ./pkg/repository/... ./pkg/router/...` rc 0
-- [ ] FD6 [writer] Scheduler, mailer and worker parking from renet state, for forks and for production during an apply.
+- [x] FD6 [writer] Scheduler, mailer and worker parking from renet state, for forks and for production during an apply.
   Depends on: PLAN-fu-security-now.md#FS7.
   Owns: private/renet/pkg/repository/parking.go (new), private/renet/pkg/repository/state.go, private/renet/pkg/reporuntime/{docker,env}.go. Tests first: a fork editing its own role file escapes parking.
   Accept: `cd private/renet && go test ./pkg/repository/... ./pkg/reporuntime/...` rc 0
+    (ticked) 2026-12-08T08:22:57Z by d778be9d: FD6 met: landed 932f4a0edd; go test ./pkg/repository/... ./pkg/reporuntime/... rc=0
 - [ ] FD7 [writer] S2b enforcement: the first recorded holder keeps the host, plus an admin move verb.
   Depends on: PLAN-fu-security-now.md#FS5.
   Owns: private/renet/pkg/router/claims.go, private/renet/cmd/renet/router_claim.go (new). Tests first: a second claimant wins today.
@@ -107,10 +108,11 @@ For every writer box the failing test and its fix land in one commit, with the r
   Depends on: FD11.
   Owns: private/renet/cmd/renet/checkpoint_commands.go, private/renet/pkg/dockergrant/grant.go, private/renet/cmd/renet/repository_fork.go. Tests first: a machine-made fork carries `.rediacc/checkpoint` today.
   Accept: `cd private/renet && go test ./pkg/dockergrant/... && go test ./cmd/renet/ -run 'Checkpoint'` rc 0
-- [ ] FD13 [writer] F36: per-repo secrets sealed to the machine key; re-injected at boot, after backups and prunes and during applies; revoke deletes.
+- [x] FD13 [writer] F36: per-repo secrets sealed to the machine key; re-injected at boot, after backups and prunes and during applies; revoke deletes.
   Depends on: PLAN-fu-security-now.md#FS7.
   Owns: private/renet/pkg/repository/sealedsecrets.go (new), private/renet/pkg/schedule/seal.go, private/renet/cmd/renet/repository_autostart.go, private/renet/cmd/renet/runtime_commands.go. Tests first: a sealed fixture still yields `needs-secrets`.
   Accept: `cd private/renet && go test ./pkg/repository/... && go test ./cmd/renet/ -run 'Autostart'` rc 0
+    (ticked) 2026-12-08T08:22:58Z by d778be9d: FD13 met: landed f482a6fbad; go test ./pkg/repository/... rc=0; go test ./cmd/renet/ -run Autostart rc=0
 - [ ] FD14 [writer] I5 and F6': signed org policy object (serial, expiry, admin signature) verified offline by renet; never lowers the serial; refuses unattended work when expired.
   Depends on: PLAN-post-quantum.md#PQ2.
   Owns: private/renet/pkg/orgpolicy/** (new), packages/shared/src/policy/signed-envelope.ts (new). Tests first: a lower serial is accepted.
