@@ -79,6 +79,8 @@ RESTORE = GIT + hookio.rx(r"restore([{S}]|$)")
 # Bare `git stash` (stashes everything) OR an explicitly mutating subcommand. `list` and `show` must NOT match, so the verb cannot be a bare wildcard: an earlier draft made it optional, which swallowed `git stash list` and the control harness caught it immediately.
 STASH_BARE = GIT + hookio.rx(r"stash[{S}]*($|[;&|])")
 STASH_VERB = GIT + hookio.rx(r"stash[{S}]+(push|save|pop|apply|drop|clear|branch)([{S}]|$)")
+# THE WALKED STASH CHECK (#7f75a48e, 2026-12-08: a lease writer's stash landed in the shared `refs/stash` although the writer read a refusal). The two patterns above miss every option of the implied push (`-u`, `-m`, `-k`, `--`, a redirect, a quoted verb, a subshell): git reads any first word that is not a subcommand as `push`. So each walked `git stash` is refused unless its first word is one of these four, which write neither the work tree, the index nor the stash list's top (see DELIBERATELY NOT BLOCKED).
+STASH_READ_ONLY = frozenset(("list", "show", "create", "store"))
 
 # `git clean` deletes UNTRACKED files, which in this repo includes entire packages (pkg/chunkstore is untracked in its entirety). Excluded when -n or --dry-run appears anywhere in the invocation.
 CLEAN = GIT + hookio.rx(r"clean([{S}]|$)")
@@ -737,6 +739,17 @@ def _submodule_refusal(sub, args, repo, root, depth):
     return None
 
 
+def _shares_stash(repo, root):
+    """Whether `repo` is a tree linked to `root`'s repository: the same `--git-common-dir`, so the same `refs/stash`."""
+    dirs = [
+        commit_policy.git(
+            ["rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=d, foreign=True
+        )
+        for d in (repo, root)
+    ]
+    return bool(dirs[0]) and os.path.realpath(dirs[0]) == os.path.realpath(dirs[1] or "")
+
+
 def _walked_refusal(cmd, root, base, depth=0):
     """`(label, note, wide)` for the last walked git command in `cmd` that discards uncommitted work in this checkout, else None.
 
@@ -756,6 +769,9 @@ def _walked_refusal(cmd, root, base, depth=0):
         repo = commit_policy.scoped_repo(run, base, root, created, trees=trees)
         # Either bound tree is this checkout (box LT11): the landing tree is shared with the landing session the same way.
         foreign = bool(repo) and not commit_policy.is_ours(repo, root, trees)
+        # A stash writes `refs/stash`, which every tree linked to this checkout shares (#7f75a48e), so a linked tree outside it (the proof tree) is not foreign for a stash.
+        if foreign and sub == "stash" and _shares_stash(repo, root):
+            foreign = False
         # A foreign `foreach` is still read, for a payload whose write is wide; nothing else of a foreign repository is this guard's business.
         if foreign and not wide and sub not in ("submodule", "submodule--helper"):
             continue
@@ -776,6 +792,8 @@ def _walked_refusal(cmd, root, base, depth=0):
             parsed = shellscan.git_args("switch", args)
             if parsed.on("force") or parsed.on("discard-changes"):
                 hit = ("git switch --discard-changes", {})
+        elif sub == "stash" and (not args or args[0] not in STASH_READ_ONLY):
+            hit = ("git stash", None)
         elif sub == "reset" and _reset_mode(args) in RESET_DISCARDS:
             hit = ("git reset --hard", {})
         elif sub in ("rm", "read-tree", "checkout-index", "mv"):

@@ -69,6 +69,33 @@ BLOCK = [
     "git stash pop",
     "git stash drop",
     "git stash clear",
+    # #7f75a48e (2026-12-08): a lease writer's `git stash` landed as stash@{0} in the shared refs/stash although the writer read a refusal. The text patterns knew only a bare `git stash` followed by an end or `;&|`, and the five verbs after it, so every option of the implied push answered rc 0: the measured audit below, each row seen rc 0 before the walked stash check.
+    "git stash -u",
+    "git stash --include-untracked",
+    "git stash -a",
+    "git stash --all",
+    "git stash -k",
+    "git stash --keep-index",
+    "git stash -m wip",
+    "git stash --message wip",
+    "git stash -p",
+    "git stash -q",
+    "git stash --staged",
+    "git stash -- file.txt",
+    "git stash push -u",
+    "git stash save wip",
+    "git stash 2>&1",
+    "git stash >/dev/null",
+    "git stash push --include-untracked -m 'wip: x'",
+    "(git stash)",
+    "$(git stash)",
+    "git 'stash'",
+    'git "stash"',
+    "/usr/bin/git stash",
+    "git -C . stash -u",
+    "git -c x.y=z stash -u",
+    "true && git stash -u",
+    "git -C .claude/worktrees/no-such-lease stash -u",
     "git clean -fd",
     "git clean -fdx packages/",
     "cd no-such-subdir && git checkout -- foo.txt",  # after a ;/&& chain
@@ -174,8 +201,14 @@ ALLOW = [
     "git submodule foreach -- git clean -fd",
     "git -C %s submodule update --force" % _FOREIGN_DIR,
     "git -C %s submodule foreach git clean -fd" % _FOREIGN_DIR,
+    # #7f75a48e's allow half: a scratch repository's own stash reaches nothing of this checkout.
+    "git -C %s stash -u" % _FOREIGN_DIR,
     "git stash list",
     "git stash show -p",
+    "git stash show",
+    "git stash list | head",
+    "git stash show -p stash@{0}",
+    "git -C private/renet stash list",
     "git stash create",  # writes a dangling commit only
     "git stash store 0123abc",  # records an existing commit in the reflog only
     "git clean -n",
@@ -300,6 +333,10 @@ def lease_failures() -> tuple[list[str], int]:
         ("git -C %s clean -f -- junk.txt" % plain, 2, "", "ADMITTED"),
         ("git -C %s clean -f -- junk.txt" % nested, 2, "", "ADMITTED"),
         ("git -C %s stash" % tree, 2, "", "ADMITTED"),
+        # #7f75a48e: every tree linked to this checkout shares its `refs/stash`, so a stash typed in a lease, by any spelling, lands in the main checkout's stash list.
+        ("git -C %s stash -u" % tree, 2, "", "ADMITTED"),
+        ("cd %s && git stash push -m wip" % tree, 2, "", "ADMITTED"),
+        ("git -C %s stash list" % tree, 0, "", "BLOCKED"),
         ("git -C %s clean -f && git -C %s clean -f" % (tree, main), 2, "", "ADMITTED"),
         ("GIT_WORK_TREE=%s git -C %s checkout -- ." % (main, tree), 2, "", "ADMITTED"),
         ("git -C %s -c core.worktree=%s clean -fd" % (tree, main), 2, "", "ADMITTED"),
@@ -340,13 +377,26 @@ def lease_failures() -> tuple[list[str], int]:
         holder.kill()
         holder.wait()
     judge(idle_cases, "idle")
+    # #7f75a48e: a tree linked to the project but OUTSIDE it (the proof tree's shape) shares the project's `refs/stash`, so a stash there is no foreign repository's business. The second fixture world's linked tree stands in as the project, and its main checkout is that outside sibling; its read-only listing stays open.
+    sib_project = str(lease_boundary._lease_world(pathlib.Path(RUN_TMP, "stash-world")))
+    sibling = os.path.join(os.path.realpath(RUN_TMP), "stash-world")
+    for cmd, want in (
+        ("git -C %s stash -u" % sibling, 2),
+        ("cd %s && git stash" % sibling, 2),
+        ("git -C %s stash list" % sibling, 0),
+    ):
+        rc, err = drive(cmd, project=sib_project)
+        if rc != want:
+            failures.append(
+                "linked sibling: expected rc %d, got %d: %r\n      %s" % (want, rc, cmd, err[:400])
+            )
     # The main checkout's refusal is byte for byte the one this very checkout gets today.
     if (
         drive("git -C %s clean -f -- junk.txt" % main, project=main)[1]
         != drive("git clean -fd", cwd=main, project=main)[1]
     ):
         failures.append("lease: the main checkout's refusal message changed")
-    return failures, len(held_cases) + len(idle_cases) + 1
+    return failures, len(held_cases) + len(idle_cases) + 4
 
 
 def main() -> int:
