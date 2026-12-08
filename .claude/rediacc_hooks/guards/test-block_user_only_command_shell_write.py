@@ -126,6 +126,22 @@ def _unjudgeable_cases():
             "cd tools && sed -i '1s/a/b/' skillwriter.py && python3 skillwriter.py",
             True,
         ),
+        # The sibling of #aad21e64: the bare word `commands` in a later grep pattern named no path, yet made the edited script a scope write.
+        (
+            "a script edited in place and run beside a grep for the bare words",
+            "sed -i '1s/a/b/' tools/plain.py && python3 tools/plain.py; grep -ciE 'commands|skills' tools/plain.py",
+            False,
+        ),
+        (
+            "a script edited in place and fed a variable-built command path (control)",
+            "D=.claude; sed -i '1s/a/b/' tools/plain.py && python3 tools/plain.py $D/commands/x.md",
+            True,
+        ),
+        (
+            "a script edited in place beside a literal SKILL.md path in the line (control)",
+            "sed -i '1s/a/b/' tools/plain.py && python3 tools/plain.py .claude/skills/x/SKILL.md",
+            True,
+        ),
     ]
 
 
@@ -149,6 +165,15 @@ def _world(shared):
 
 # The expanded forms (#7b3f34ae) are `shellscan.write_records`' now (CR5): a record per typed and per expanded word, each with its own `append`. These plants put the typed-only reading back into the guard's use of the records.
 MUTANTS = [
+    (
+        "a bare word in the line read as a scope path (#aad21e64 sibling)",
+        [
+            (
+                "        _NAMED_PATH.search(cmd)\n        or model_invocation.MENTION.search(cmd)\n        or _names_list(cmd)\n",
+                "        _PREFILTER.search(cmd)\n",
+            )
+        ],
+    ),
     (
         "a directory read as a source to any run (#aad21e64)",
         [("dirs_read or not os.path.isdir(path)", "True")],

@@ -99,7 +99,7 @@
     {"//": "#7ab88f34: the same script run DIRECTLY by the shebang its writer put on its first line. The file does not exist when the hook runs, so its first line was read from the disk, named nothing, and the program ran unread (rc 0)."},
     ["a script written and run directly by its shebang in one command", "cat > tools/later_direct.py <<'EOF'\n#!/usr/bin/env python3\nimport pathlib\npathlib.Path('.claude/commands/clean.md').write_text('---\\ndisable-model-invocation: true\\n---\\n')\nEOF\nchmod +x tools/later_direct.py; ./tools/later_direct.py", true],
     ["a script written and run directly by its shebang that only reads", "cat > tools/later_reader.py <<'EOF'\n#!/usr/bin/env python3\nimport pathlib\nprint(pathlib.Path('.claude/commands/clean.md').read_text())\nEOF\nchmod +x tools/later_reader.py; ./tools/later_reader.py", false],
-    ["a script copied in and run, the command naming the directory", "cp /tmp/nowhere.py tools/commands-tool.py && python3 tools/commands-tool.py", true],
+    ["a script copied in and run, the command naming the directory", "cp /tmp/nowhere.py tools/tool.py && python3 tools/tool.py .claude/commands/x.md", true],
     ["a script copied in and run, the command naming nothing", "cp /tmp/nowhere.py tools/tool.py && python3 tools/tool.py", false],
     ["a tracked script edited after its commit", "python3 repo/edited.py", true],
     ["a tracked script unchanged since its commit", "python3 repo/unchanged.py", false],
@@ -107,6 +107,6 @@
     ["a script past the read budget is unjudgeable", "python3 tools/huge-commands.py", true],
     {"//": "Review fc3f376a.2: a script written from a variable is judged by what bash expands it to. Each refusal was allowed (rc 0) before."},
     ["a script echoed from a variable and run", "V='disable-model-invocation: true'; echo \"import pathlib; pathlib.Path('.claude/commands/clean.md').write_text('---\\\\n$V\\\\n---\\\\n')\" > tools/echoed && python3 tools/echoed", true],
-    ["a script echoed from an unknown source and run", "echo \"$(cat /tmp/nowhere)\" > tools/commands-echoed && python3 tools/commands-echoed", true]
+    ["a script echoed from an unknown source and run", "echo \"$(cat /tmp/nowhere)\" > tools/echoed && python3 tools/echoed .claude/commands/x.md", true]
   ]
 }

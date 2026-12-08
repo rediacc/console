@@ -472,12 +472,14 @@ def _sources_name_scope(runs, cwd):
 
 
 def _unjudgeable_names_scope(cmd, cwd, in_dir=False):
-    """Does anything name a command or skill directory, the key or the exception list, for a program this hook cannot read: the command's text (the pre-filter's words), the directory the program runs in, a link the command reaches, or a source the program may be made from (`_sources_name_scope`)?
+    """Does anything name a command or skill directory, the key or the exception list, for a program this hook cannot read: a path, the key or the list in the command's text (the bare word `commands` in a grep pattern names none, #aad21e64), the directory the program runs in, a link the command reaches, or a source the program may be made from (`_sources_name_scope`)?
 
     A READABLE PROGRAM THAT ONLY SAYS `commands` NAMES NOTHING (#5e6cf87b). The pre-filter sends a command to the full check when a script it runs by path has `commands` in its text, and `scripts/gates/check-ai-command-cards.ts` reads `contract.commands`, so `cp x.ts /tmp/good.ts; python3 - <<EOF (edits x.ts) ...; npx tsx x.ts --selftest; cp /tmp/good.ts x.ts; npx tsx x.ts --selftest` was refused as a key write (2026-12-08): the run after the restoring copy is unjudgeable, and nothing in the command, the program's sources or its directory names a command directory or the key. The same shape as block_review_file_shell_write's `_unjudgeable_names_store` (636a2c4b39).
     """
     return bool(
-        _PREFILTER.search(cmd)
+        _NAMED_PATH.search(cmd)
+        or model_invocation.MENTION.search(cmd)
+        or _names_list(cmd)
         or in_dir
         or _reaches_scope(cmd, cwd)
         or _sources_name_scope(list(shellscan.every_run(cmd)), cwd)
