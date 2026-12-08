@@ -223,6 +223,46 @@ def test_control_a_candidate_whose_gate_stays_red_stays_deferred_naming_the_red(
     assert lq.failed_candidates(common) == set(), "a hand enqueue earns the lease a new try"
 
 
+def test_a_green_candidate_the_batch_defers_again_on_the_same_area_is_not_tried_again(
+    common, tmp_path, monkeypatch
+):
+    _open(common)
+    _lease(common, tmp_path, "fix-1", FIX)
+    _enqueue(common, ["fix-1"])
+    seen = []
+
+    def always_holds(entry, path):
+        seen.append(entry)
+        assert len(seen) < 6, "the lease is tried and queued again and again"
+        with open(path, "a", encoding="utf-8") as out:
+            out.writelines(_hold(lease_id) for lease_id in entry["ids"])
+        return 1
+
+    probe = Probe({GATE: "ok"})
+    _drain(common, always_holds, probe, monkeypatch)
+    assert [e["ids"] for e in seen] == [["fix-1"], ["fix-1"]], "one try, one repair batch"
+    assert probe.ran == [("fix-1", [GATE])]
+    assert lq.failed_candidates(common) == {("fix-1", AREA)}
+    _enqueue(common, ["fix-1"])
+    assert lq.failed_candidates(common) == set(), "a hand enqueue earns the lease a new try"
+
+
+def test_control_a_green_try_of_one_area_does_not_spend_a_fresh_area(common):
+    _open(common)
+    lq._append(common, {"event": "candidate", "n": 1, "id": "fix-1", "area": AREA, "ok": True})
+    assert lq.failed_candidates(common) == set(), "a green try not yet deferred again is not spent"
+    lq._append(
+        common,
+        {
+            "event": "deferred",
+            "n": 2,
+            "id": "fix-1",
+            "why": "touches the open area other-area (gate(s) g) x",
+        },
+    )
+    assert lq.failed_candidates(common) == set(), "a deferral on a fresh area is one try for it"
+
+
 def test_control_a_killed_or_unnamed_gate_run_is_no_green(common, tmp_path, monkeypatch):
     _open(common)
     _lease(common, tmp_path, "fix-1", FIX)

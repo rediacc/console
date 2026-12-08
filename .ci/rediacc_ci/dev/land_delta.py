@@ -873,7 +873,7 @@ def repair_candidates(holds, paths_of, targets_of, in_flight, tried, names_path)
 
 
 def candidate_verdict(gates, verdicts) -> tuple:
-    """`(green, the gates of `gates` that did not read ok, as "<gate> <status>")` of one candidate run: green only when every gate of the area reads `ok`; a gate the run does not name, or names `blocked`, reads as `no verdict`, never as green."""
+    """`(green, the gates of `gates` that did not read ok, as "<gate> <status>")` of one candidate run: green only when every gate of the area reads `ok`; a gate the run does not name reads as `<gate> no verdict`, and one that names any other status (`blocked` included) reads as `<gate> <status>`, never as green."""
     verdicts = verdicts or {}
     left = [
         "%s %s" % (g, verdicts.get(g) or "no verdict")
