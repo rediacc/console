@@ -86,6 +86,12 @@ export class CommandRejected extends Error {
 export interface PreparedCommand {
   entry: ContractCommand;
   argv: string[];
+  /**
+   * The secret channel: each secret placeholder token argv carries, mapped to its value. The value
+   * never sits on argv, so no argv reader (telemetry, the audit, a judge, an error that echoes the
+   * command) sees it; {@link resolveSecretsBeforeAction} hands it to the action after parsing.
+   */
+  secrets?: ReadonlyMap<string, string>;
 }
 
 export interface DispatchArgs {
@@ -225,7 +231,11 @@ function assertDispatchable(entry: ContractCommand): void {
  * builds a flag the contract did not declare. A mandatory option left out is
  * refused too, before Commander would.
  */
-function buildFlags(entry: ContractCommand, params: Record<string, unknown>): string[] {
+function buildFlags(
+  entry: ContractCommand,
+  params: Record<string, unknown>,
+  secrets?: ReadonlyMap<string, string>
+): string[] {
   const byLong = new Map<string, ContractOption>(entry.options.map((o) => [o.long, o]));
 
   const flags = Object.entries(params).flatMap(([key, value]) => {
@@ -237,7 +247,7 @@ function buildFlags(entry: ContractCommand, params: Record<string, unknown>): st
       );
     }
     if (value === undefined || value === null) return [];
-    return option.valueTaking ? valueFlag(option, value) : switchFlag(option, value);
+    return option.valueTaking ? valueFlag(option, value, secrets) : switchFlag(option, value);
   });
   const missing = missingMandatoryProblem(entry, params);
   if (missing !== undefined) throw new CommandRejected(missing);
@@ -256,7 +266,11 @@ function switchFlag(option: ContractOption, value: unknown): string[] {
  * A value-taking flag, repeated once per value when the option is variadic. Each value must be one
  * of the option's `choices` and fit its `format` (contract-values.ts), as the CLI would require.
  */
-function valueFlag(option: ContractOption, value: unknown): string[] {
+function valueFlag(
+  option: ContractOption,
+  value: unknown,
+  secrets?: ReadonlyMap<string, string>
+): string[] {
   const values = Array.isArray(value) ? value : [value];
   if (!option.variadic && values.length > 1) {
     throw new CommandRejected(`--${option.long} takes a single value.`);
@@ -266,8 +280,16 @@ function valueFlag(option: ContractOption, value: unknown): string[] {
       throw new CommandRejected(`--${option.long} takes a text value.`);
     }
     const text = String(item);
-    const problem = optionValueProblem(option, text);
-    if (problem !== undefined) throw new CommandRejected(problem);
+    // A secret token is checked by its value, and a refusal never quotes that value.
+    const secret = secrets?.get(text);
+    const problem = optionValueProblem(option, secret ?? text);
+    if (problem !== undefined) {
+      throw new CommandRejected(
+        secret === undefined
+          ? problem
+          : `--${option.long} does not take the secret value put into it.`
+      );
+    }
     return [`--${option.long}`, text];
   });
 }
@@ -329,7 +351,8 @@ export function buildPositionals(
 export function buildArgv(
   entry: ContractCommand,
   params: Record<string, unknown>,
-  positionals: Record<string, unknown> = {}
+  positionals: Record<string, unknown> = {},
+  secrets?: ReadonlyMap<string, string>
 ): string[] {
   return [
     '--output',
@@ -337,8 +360,45 @@ export function buildArgv(
     '--yes',
     ...entry.path,
     ...buildPositionals(entry, positionals),
-    ...buildFlags(entry, params),
+    ...buildFlags(entry, params, secrets),
   ];
+}
+
+/**
+ * Hand the action each secret's value in place of its token, after Commander parsed the argv that
+ * holds only the token. The swap runs as the last preAction hook, so the root hook's telemetry has
+ * already read the token; the action's options, its processed arguments and its raw `args` carry
+ * the value. Only a whole option value or a whole argument equal to a token is replaced.
+ */
+export function resolveSecretsBeforeAction(
+  program: Command,
+  secrets: ReadonlyMap<string, string>
+): void {
+  const swap = (value: unknown): unknown => {
+    if (typeof value === 'string') return secrets.get(value) ?? value;
+    if (Array.isArray(value)) return value.map(swap);
+    return value;
+  };
+  const changed = (before: unknown, after: unknown): boolean =>
+    JSON.stringify(before) !== JSON.stringify(after);
+  program.hook('preAction', (_hooked, action) => {
+    for (let command: Command | null = action; command; command = command.parent) {
+      for (const option of command.options) {
+        const key = option.attributeName();
+        const value = command.getOptionValue(key);
+        const swapped = swap(value);
+        if (changed(value, swapped)) {
+          command.setOptionValueWithSource(
+            key,
+            swapped,
+            command.getOptionValueSource(key) ?? 'cli'
+          );
+        }
+      }
+    }
+    action.processedArgs = action.processedArgs.map(swap);
+    action.args = action.args.map((arg) => secrets.get(arg) ?? arg);
+  });
 }
 
 /**
@@ -399,14 +459,16 @@ function inertResult(durationMs: number): ExecuteResult {
 export function prepareCommand(
   pathKey: string,
   params: Record<string, unknown>,
-  positionals: Record<string, unknown> = {}
+  positionals: Record<string, unknown> = {},
+  secrets?: ReadonlyMap<string, string>
 ): PreparedCommand {
   const entry = getCommand(pathKey);
   if (!entry) {
     throw new CommandRejected(`There is no "rdc ${pathKey}" command.`);
   }
   assertDispatchable(entry);
-  return { entry, argv: buildArgv(entry, params, positionals) };
+  const argv = buildArgv(entry, params, positionals, secrets);
+  return secrets && secrets.size > 0 ? { entry, argv, secrets } : { entry, argv };
 }
 
 /** The renet functions that make an image; their call params carry the new GUID (audit.ts MADE_GUID_PARAM). */
@@ -539,6 +601,7 @@ export async function dispatchCommand(args: DispatchArgs): Promise<DispatchOutco
   const parse = async () => {
     const program = createCli();
     harden(program, context.stderr);
+    if (args.prepared.secrets?.size) resolveSecretsBeforeAction(program, args.prepared.secrets);
     try {
       await program.parseAsync(argv, { from: 'user' });
       return { failed: false as const };

@@ -8,10 +8,15 @@
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { listProxyTools, type McpToolEntry } from '@rediacc/shared/mcp/registry';
 import type { PolicyDocument } from '@rediacc/shared/policy';
+import { Command } from 'commander';
 import { describe, expect, it } from 'vitest';
 import { createRedactor } from '../../redact/redactor.js';
 import { createSessionRedactor } from '../../serve/ai-redactor.js';
-import type { DispatchOutcome } from '../../serve/command-dispatch.js';
+import {
+  type DispatchOutcome,
+  prepareCommand,
+  resolveSecretsBeforeAction,
+} from '../../serve/command-dispatch.js';
 import type { SessionPrincipal } from '../../serve/sessions.js';
 import { type AiToolGate, TEST_GATE } from '../guards/pipeline.js';
 import {
@@ -181,7 +186,7 @@ describe('a placeholder in a contract-sensitive field', () => {
     expect(runs).toHaveLength(0);
   });
 
-  it('reaches the dispatcher as the real value after approval, and the call keeps the placeholder', async () => {
+  it('reaches the dispatcher on the secret channel after approval, never on argv, and the call keeps the placeholder', async () => {
     const { runs, run } = recorder();
     const held = (await runAiTool(
       contextOf(run, approvingGate([])),
@@ -199,8 +204,10 @@ describe('a placeholder in a contract-sensitive field', () => {
     );
     expect(result).toMatchObject({ status: 'ok' });
     expect(runs).toHaveLength(1);
-    expect(runs[0]?.prepared.argv).toContain(VALUE);
-    expect(runs[0]?.prepared.argv).not.toContain(PLACEHOLDER);
+    const prepared = runs[0]?.prepared;
+    expect(prepared?.argv.join(' ')).not.toContain(VALUE);
+    expect(prepared?.argv).toContain(PLACEHOLDER);
+    expect([...(prepared?.secrets ?? new Map<string, string>())]).toEqual([[PLACEHOLDER, VALUE]]);
     expect(input.cf_dns_token).toBe(PLACEHOLDER);
     expect(JSON.stringify(result)).not.toContain(VALUE);
   });
@@ -361,7 +368,10 @@ describe('a placeholder learned from a fenced result', () => {
       CALL
     );
     expect(done).toMatchObject({ status: 'ok' });
-    expect(runs[0]?.prepared.argv).toContain(TOKEN);
+    // The value rides the secret channel; the argv keeps the alias.
+    expect(runs[0]?.prepared.argv.join(' ')).not.toContain(TOKEN);
+    expect(runs[0]?.prepared.argv).toContain(placeholder);
+    expect(runs[0]?.prepared.secrets?.get(placeholder)).toBe(TOKEN);
     expect(JSON.stringify(modelOutputOf(done))).not.toContain(TOKEN);
     expect(input.cf_dns_token).toBe(placeholder);
   });
@@ -382,5 +392,40 @@ describe('a placeholder learned from a fenced result', () => {
     const redactor = createSessionRedactor({ config });
     expect(redactor.redact(`pw ${VALUE}`)).toContain(PLACEHOLDER);
     expect(redactor.placeholders.valueOf(LABEL)).toBe(VALUE);
+  });
+});
+
+describe('the dispatcher', () => {
+  it('hands the action the value while the parsed argv holds only the placeholder', async () => {
+    const seen: { argv: string[]; token?: string; code?: string; args?: string[] } = { argv: [] };
+    const program = new Command().exitOverride();
+    program
+      .command('set')
+      .argument('<code>')
+      .option('--token <token>')
+      .action((code: string, opts: { token?: string }, command: Command) => {
+        seen.code = code;
+        seen.token = opts.token;
+        seen.args = [...command.args];
+      });
+    resolveSecretsBeforeAction(program, new Map([[PLACEHOLDER, VALUE]]));
+    const argv = ['set', PLACEHOLDER, '--token', PLACEHOLDER];
+    seen.argv = argv;
+    await program.parseAsync(argv, { from: 'user' });
+    expect(seen.token).toBe(VALUE);
+    expect(seen.code).toBe(VALUE);
+    expect(seen.args).toEqual([VALUE]);
+    expect(seen.argv.join(' ')).not.toContain(VALUE);
+  });
+
+  it('prepares the argv with the placeholder in place of the value', () => {
+    const prepared = prepareCommand(
+      'machine infra set',
+      { 'cf-dns-token': PLACEHOLDER },
+      { machine: 'm1' },
+      new Map([[PLACEHOLDER, VALUE]])
+    );
+    expect(prepared.argv).toContain(PLACEHOLDER);
+    expect(prepared.argv.join(' ')).not.toContain(VALUE);
   });
 });

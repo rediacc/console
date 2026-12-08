@@ -176,7 +176,7 @@ export async function runAiTool(
   const { prepared, request } = checked;
   const decided = await decideCall({ ...ctx, gate }, prepared, request, call.toolCallId);
   if (decided.answer) return decided.answer;
-  // The one place a placeholder becomes its value: the argv the dispatcher runs; the call itself keeps the placeholder.
+  // The one place a placeholder meets its value: the prepared command's secret channel, never its argv; the call keeps the placeholder.
   const substituted = substitutedCommand(prepared, decided.call.command, ctx.placeholders);
   if ('reason' in substituted) {
     return { status: 'refused', code: COMMAND_REJECTED, reason: substituted.reason };

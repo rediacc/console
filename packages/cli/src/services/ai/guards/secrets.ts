@@ -7,8 +7,9 @@
  *
  * The card is built here from the resolver (the label, the field, the command and the target), so
  * nothing the model wrote around the call is in it. The call itself keeps the placeholder: the
- * card, the approval token and the history all carry it, and the value exists only in the argv
- * {@link substitutedCommand} builds for the dispatcher.
+ * card, the approval token, the history and the dispatched argv all carry it, and the value exists
+ * only on the prepared command's secret channel {@link substitutedCommand} fills, which the
+ * dispatcher hands to the action after parsing (`resolveSecretsBeforeAction`).
  */
 
 import { isSensitiveParam } from '@rediacc/shared/cli-contract/mask';
@@ -123,9 +124,9 @@ function fieldRefusal(field: PlaceholderField): string {
 }
 
 /**
- * The prepared command with every whole-value placeholder replaced by its value, for the
- * dispatcher after the guard let the call through; or the reason it cannot be built. A call that
- * carries no placeholder comes back as it is.
+ * The prepared command for the dispatcher after the guard let the call through, its argv keeping
+ * every whole-value placeholder and its secret channel mapping each to its value; or the reason it
+ * cannot be built. A call that carries no placeholder comes back as it is.
  */
 export function substitutedCommand(
   prepared: PreparedCommand,
@@ -134,26 +135,18 @@ export function substitutedCommand(
 ): PreparedCommand | { reason: string } {
   const fields = placeholderFields(command);
   if (fields.length === 0) return prepared;
-  let missing = false;
-  const swap = (bag: Record<string, unknown>): Record<string, unknown> =>
-    Object.fromEntries(
-      Object.entries(bag).map(([key, value]) => {
-        const label = wholeLabel(value);
-        if (label === undefined) return [key, value];
-        const known = resolver?.valueOf(label);
-        if (known === undefined) missing = true;
-        return [key, known ?? value];
-      })
-    );
+  const secrets = new Map<string, string>();
+  for (const field of fields) {
+    const label = wholeLabel(field.value);
+    if (label === undefined) continue;
+    const known = resolver?.valueOf(label);
+    if (known === undefined) {
+      return { reason: 'A secret placeholder expired before the call ran, so it was not run.' };
+    }
+    secrets.set(field.value as string, known);
+  }
   try {
-    const built = prepareCommand(
-      prepared.entry.pathKey,
-      swap(command.params),
-      swap(command.positionals)
-    );
-    return missing
-      ? { reason: 'A secret placeholder expired before the call ran, so it was not run.' }
-      : built;
+    return prepareCommand(prepared.entry.pathKey, command.params, command.positionals, secrets);
   } catch (error) {
     if (!(error instanceof CommandRejected)) throw error;
     return {
