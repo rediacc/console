@@ -78,20 +78,33 @@ def _agents(root):
         )
 
 
-def world(name, snapshot="fresh"):
-    """A fixture project root. `snapshot` is fresh, stale or missing."""
+def world(name, snapshot="fresh", modules=False):
+    """A fixture project root. `snapshot` is fresh, stale or missing; `modules` gives the root (the main checkout) a `node_modules`, so a lease tree without one reads as needing its seed."""
     root = BASE / name
     if root.exists():
         return root
     store = root / ".git" / RECORD_DIR
     store.mkdir(parents=True)
-    for lease in ("fx-writing", "fx-finished", "fx-held", "fx-never", *LAGGED):
+    if modules:
+        (root / "node_modules").mkdir(parents=True)
+    for lease in (
+        "fx-writing",
+        "fx-finished",
+        "fx-held",
+        "fx-never",
+        "fx-slim",
+        "fx-seeded",
+        *LAGGED,
+    ):
         tree = root / "leases" / lease
         tree.mkdir(parents=True)
-        _write(
-            store / (lease + ".json"),
-            json.dumps({"id": lease, "path": str(tree), "owner": "cafe0000"}),
-        )
+        record = {"id": lease, "path": str(tree), "owner": "cafe0000"}
+        if lease == "fx-slim":
+            # The mark `./run.sh worktree gc --slim --write` leaves (lease_slim.mark) before it deletes the seed.
+            record["slimmed"] = {"at": "2026-12-08T07:00:00Z", "bytes": 1, "dirs": ["node_modules"]}
+        if lease in ("fx-slim", "fx-seeded"):
+            (tree / "node_modules").mkdir()
+        _write(store / (lease + ".json"), json.dumps(record))
     _write(store / "fx-finished.finished", json.dumps({"agent": "a2", "finished_at": 1}))
     _write(
         store / "fx-held.hold", json.dumps({"item": "abcd1234", "reason": "wait for the docs pass"})
@@ -467,7 +480,31 @@ CASES = [
         lambda _r: spawn("Owns: a/w.py" + ACCEPT + "\nWorks-In-Lease: fx-writing"),
         0,
         [],
-        ["BLOCKED"],
+        ["BLOCKED", "--reseed"],
+    ),
+    (
+        "r18 Works-In-Lease on a slimmed lease refuses with the reseed command",
+        {},
+        lambda _r: spawn("Owns: s/s.py" + ACCEPT + "\nWorks-In-Lease: fx-slim"),
+        2,
+        ["fx-slim", "slimmed", "./run.sh worktree lease --reseed fx-slim"],
+        [],
+    ),
+    (
+        "r19 Works-In-Lease on a lease missing node_modules the main checkout has refuses",
+        {"modules": True},
+        lambda _r: spawn("Owns: a/w.py" + ACCEPT + "\nWorks-In-Lease: fx-writing"),
+        2,
+        ["fx-writing", "node_modules", "./run.sh worktree lease --reseed fx-writing"],
+        [],
+    ),
+    (
+        "c21 Works-In-Lease on a seeded lease beside a main node_modules admits, no reseed",
+        {"modules": True},
+        lambda _r: spawn("Owns: s/s.py" + ACCEPT + "\nWorks-In-Lease: fx-seeded"),
+        0,
+        [],
+        ["BLOCKED", "--reseed"],
     ),
     (
         "r13 Works-In-Lease on a finished lease refuses",
@@ -549,7 +586,45 @@ WORLD_NAMES = {"": "w-fresh", "missing": "w-missing", "stale": "w-stale"}
 
 
 def root_of(kw):
-    return world(WORLD_NAMES[kw.get("snapshot", "")], **kw)
+    name = WORLD_NAMES[kw.get("snapshot", "")] + ("-modules" if kw.get("modules") else "")
+    return world(name, **kw)
+
+
+def _record_bytes(root):
+    return {p.name: p.read_bytes() for p in sorted((root / ".git" / RECORD_DIR).glob("*.json"))}
+
+
+def check_reseed_untouched():
+    """The guard refuses and names the reseed; it re-seeds nothing itself: a slimmed lease keeps its record mark and gains no `node_modules`, and an unslimmed lease's record and tree are left as they were."""
+    root = world("w-untouched", modules=True)
+    shutil.rmtree(root / "leases" / "fx-slim" / "node_modules")
+    before = _record_bytes(root)
+    rc_slim, _o, err_slim = drive(
+        spawn("Owns: s/s.py" + ACCEPT + "\nWorks-In-Lease: fx-slim"), root
+    )
+    rc_seeded, _o, err_seeded = drive(
+        spawn("Owns: s/s.py" + ACCEPT + "\nWorks-In-Lease: fx-seeded"), root
+    )
+    ok = (
+        rc_slim == 2
+        and "--reseed fx-slim" in err_slim
+        and rc_seeded == 0
+        and "--reseed" not in err_seeded
+        and _record_bytes(root) == before
+        and not (root / "leases" / "fx-slim" / "node_modules").exists()
+        and (root / "leases" / "fx-seeded" / "node_modules").is_dir()
+    )
+    print(
+        "%-78s %s"
+        % (
+            "n4 the reseed refusal touches no record or tree, slimmed or not",
+            "ok"
+            if ok
+            else "*** FAIL *** rc %d/%d %s | %s"
+            % (rc_slim, rc_seeded, err_slim[:300], err_seeded[:300]),
+        )
+    )
+    return 0 if ok else 1
 
 
 def check_cases():
@@ -708,6 +783,7 @@ def main():
     fails += check_land_after_note()
     fails += check_stale_note_overridden()
     fails += check_claim_note()
+    fails += check_reseed_untouched()
     fails += check_defect()
     print("%d failure(s)" % fails)
     return 1 if fails else 0

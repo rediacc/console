@@ -7,7 +7,8 @@ THE DECISION, for an Agent or Task call:
   2. the brief is resolved from three places: the prompt, every `Follow <path>` file it names (and the ones those name, FOLLOW_DEPTH deep), and the `CL-<id>` row of a survey file the brief NAMES by path (a table row `| CL-<id> | ...` read by its header, or a `### CL-<id>` section), never the newest survey;
   3. it needs a file list (the prompt's `Owns:` line, else the row's Owns cell), one finishing command (an `Accept:` line, an accept command in backticks, else the row's accept cell) and commit tags (`PR-TASK:` with an epic id, plus `Plan-Box:` or `Fixes-Review:`, a row's plan and box sig counting as the Plan-Box); every missing one is listed in ONE refusal as a paste-ready template;
   4. the file list is matched (`wl_planconc.glob_regex`: `*` stays inside one segment, `**` spans them) against the changed and dirty paths of every lease in the snapshot `.ci/cache/leases-snapshot.json` (`.ci/rediacc_ci/dev/lease_snapshot.py`), minus the shared generated files of `.claude/config/shared-generated.json`. A lease still being written, or held, that shares a path REFUSES (a row the snapshot calls writing is first re-read from the live meta files, `lease_snapshot.recheck`, and refuses only when it still reads writing: the snapshot lags an agent's finished mark, #56adf601), naming lease and path; a finished or idle one ADMITS with `land-after: <lease>` on stderr, and the lease is recorded in the spawn claim `block_plan_concurrency` writes (`wl_planconc.note_depends`), so the brief's commits carry `Depends-On-Lease: <lease>`;
-  5. three exception lines the lead may type, each verified: `Owns: tbd -- <area>` (admitted with no file list; the lease's commit-msg hook then refuses a commit without `Owns-Reported:`, `lease_snapshot.owns_check`), `Supersedes-Lease: <id>` (admitted only for a lease held never-land: its hold reason starts `do not land`, or the hold has a `never` field; overlap with it is exempt), `Works-In-Lease: <id>` (admitted only for a lease with a record, a tree and no finished mark; no new lease is cut, its tags are inherited, and overlap with it is exempt).
+  5. three exception lines the lead may type, each verified: `Owns: tbd -- <area>` (admitted with no file list; the lease's commit-msg hook then refuses a commit without `Owns-Reported:`, `lease_snapshot.owns_check`), `Supersedes-Lease: <id>` (admitted only for a lease held never-land: its hold reason starts `do not land`, or the hold has a `never` field; overlap with it is exempt), `Works-In-Lease: <id>` (admitted only for a lease with a record, a tree and no finished mark; no new lease is cut, its tags are inherited, and overlap with it is exempt);
+  6. a `Works-In-Lease` lease whose seed is gone REFUSES with the ready `./run.sh worktree lease --reseed <id>`: its record carries `slimmed` (`./run.sh worktree gc --slim --write`), or its root `node_modules` is missing while the main checkout has one (the twin of `rediacc_ci.dev.lease_slim.needs_seed`). The guard refuses rather than re-seeds: the seed installs every package's dependencies with no bound on its run time, the whole pre-agent chain shares one hook timeout, a seed the harness kills half way leaves a tree that reads as seeded, and a guard that writes a lease tree would be the one writer of this chain. The lead runs the printed command and sends the same spawn again, which then admits.
 
 FAILS OPEN, LOUDLY, ONLY ON THE OVERLAP HALF. A snapshot that is missing, unreadable or older than SNAPSHOT_STALE_S admits with OVERLAP_UNCHECKED on stderr; nothing else is warn-only. The field checks are text and file reads, so they always run. A module that will not import admits with NOT_RUN.
 
@@ -50,6 +51,10 @@ SHARED_REL = ".claude/config/shared-generated.json"
 RECORD_DIR = "rediacc-worktrees"
 WRITING = "writing"
 NEVER_LAND_PREFIX = "do not land"
+# The record mark `lease_slim.mark` writes before a slim deletes a lease's seed, and the directory whose absence beside the main checkout's copy reads as a slimmed tree too.
+SLIMMED = "slimmed"
+MODULES = "node_modules"
+RESEED = "./run.sh worktree lease --reseed %s"
 # How many `Follow` hops are read, and how large a brief or survey file may be.
 FOLLOW_DEPTH = 3
 FILE_MAX_BYTES = 4 * 1024 * 1024
@@ -304,12 +309,29 @@ def exception_problems(root, core, supersedes, works_in):
             import json
 
             try:
-                path = str(json.loads(record.read_text(encoding="utf-8")).get("path") or "")
+                doc = json.loads(record.read_text(encoding="utf-8"))
+                path = str(doc.get("path") or "")
             except (OSError, ValueError, AttributeError):
-                path = ""
+                doc, path = {}, ""
             if not path or not pathlib.Path(path).is_dir():
                 out.append("`Works-In-Lease: %s` names a lease with no tree on disk" % works_in)
+            else:
+                unseeded = needs_seed(store.parent.parent, pathlib.Path(path), doc)
+                if unseeded:
+                    out.append(
+                        "`Works-In-Lease: %s` names a lease whose dependencies are gone (%s), so its tests would run without them; re-seed it, then send this spawn again: %s"
+                        % (works_in, unseeded, RESEED % works_in)
+                    )
     return out
+
+
+def needs_seed(main, tree, record):
+    """Why the lease tree needs its dependency seed again, or "": the record carries `slimmed`, or the tree has no root `node_modules` while the main checkout `main` has one. The twin of `rediacc_ci.dev.lease_slim.needs_seed`, read here without importing the CI package."""
+    if (record or {}).get(SLIMMED):
+        return "its record says it was slimmed"
+    if (main / MODULES).is_dir() and not (tree / MODULES).is_dir():
+        return "its root %s is missing while the main checkout has one" % MODULES
+    return ""
 
 
 def read_snapshot(root, now):
