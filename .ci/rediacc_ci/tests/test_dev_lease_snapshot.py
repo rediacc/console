@@ -417,8 +417,8 @@ def test_a_failed_snapshot_spawn_never_fails_the_verb(monkeypatch):
 MIN_OVERLAPPING_READS = 5
 
 
-def _add_loop_while(reader, tmp_path, rounds=100):
-    """Failures of `git add` in a scratch tree while `reader()` runs in a loop beside it."""
+def _add_loop_while(reader, tmp_path, rounds=100, min_reads=MIN_OVERLAPPING_READS):
+    """Failures of `git add` in a scratch tree while `reader()` runs in a loop beside it. At least `min_reads` reads must overlap the writes."""
 
     repo = tmp_path / "scratch"
     repo.mkdir()
@@ -430,16 +430,18 @@ def _add_loop_while(reader, tmp_path, rounds=100):
         repo, "commit", "-q", "--no-gpg-sign", "-m", "chore: seed", "--author=t <t@example.invalid>"
     )
     stop = threading.Event()
+    # Each read's monotonic finish time, so only the reads that finished before the write loop ended (and so also started before it) count as overlapping it; a read still running at `stop.set()` does not (review e059e407.1).
     reads = []
 
     def spin():
         while not stop.is_set():
             reader(repo)
-            reads.append(1)
+            reads.append(time.monotonic())
 
     pool = concurrent.futures.ThreadPoolExecutor(max_workers=1)
     spinner = pool.submit(spin)
     failures = []
+    writes_ended = None
     try:
         for n in range(rounds):
             # A fresh mtime makes the next status want an opportunistic index refresh.
@@ -454,11 +456,13 @@ def _add_loop_while(reader, tmp_path, rounds=100):
             )
             if done.returncode != 0 and "index.lock" in done.stderr:
                 failures.append(done.stderr)
+        writes_ended = time.monotonic()
     finally:
         stop.set()
         spinner.result()  # re-raises whatever killed the reader, so a dead reader cannot pass vacuously
         pool.shutdown()
-    assert len(reads) >= MIN_OVERLAPPING_READS, f"only {len(reads)} reads overlapped the writes"
+    overlapping = [r for r in reads if r <= writes_ended]
+    assert len(overlapping) >= min_reads, f"only {len(overlapping)} reads overlapped the writes"
     return failures
 
 
@@ -477,6 +481,16 @@ def test_control_a_plain_status_loop_still_collides_with_git_add(tmp_path):
         )
 
     assert _add_loop_while(plain, tmp_path)
+
+
+def test_control_a_read_that_finishes_after_the_writes_is_not_an_overlapping_read(tmp_path):
+    """Review e059e407.1: a read still running when the write loop ends finishes after `stop.set()`, and it overlapped no write that the count can vouch for. One write round beside one read that outlasts it must count zero overlapping reads, so `min_reads=1` fails."""
+
+    def outlasting(_repo):
+        time.sleep(2)
+
+    with pytest.raises(AssertionError, match="only 0 reads overlapped"):
+        _add_loop_while(outlasting, tmp_path, rounds=1, min_reads=1)
 
 
 def test_the_detached_build_inherits_no_optional_locks(monkeypatch):
