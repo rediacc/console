@@ -47,24 +47,42 @@ class SlimRow(NamedTuple):
     targets: list
 
 
+class ProcUnreadableError(OSError):
+    """The process table cannot be read, so no lease can be shown idle."""
+
+
 def proc_cmdlines(proc="/proc"):
-    """{pid: argv} of every readable process; an unreadable one is skipped, since a process of another user cannot run this repository's verbs."""
+    """{pid: argv} of every process. A process that exits between the listing and the read is skipped; any other failure raises ProcUnreadableError, since a table that cannot be read would show every lease as idle."""
     found = {}
     try:
         pids = [p for p in os.listdir(proc) if p.isdigit()]
-    except OSError:
-        return found
+    except OSError as err:
+        message = "cannot list %s: %s" % (proc, err)
+        raise ProcUnreadableError(message) from err
     for pid in pids:
         try:
             raw = pathlib.Path(proc, pid, "cmdline").read_bytes()
-        except OSError:
+        except (FileNotFoundError, ProcessLookupError):
             continue
+        except OSError as err:
+            message = "cannot read %s/%s/cmdline: %s" % (proc, pid, err)
+            raise ProcUnreadableError(message) from err
         found[int(pid)] = [w for w in raw.decode("utf-8", "replace").split("\0") if w]
     return found
 
 
+def _read_procs(reader):
+    """(cmdlines, "") or (None, reason): a failed reading is a reason every lease stays."""
+    try:
+        return reader(), ""
+    except OSError as err:
+        return None, "process table unreadable, so no lease can be shown idle (%s)" % err
+
+
 def _busy(root, lease_id, cmdlines):
     """Why a land or a refresh works on the lease now, or ""."""
+    if cmdlines is None:
+        return "process table unreadable, so no lease can be shown idle"
     common = root / ".git"
     checking = land_phase.lease_in_check(common, lease_id)
     if checking is not None:
@@ -256,7 +274,9 @@ def run_slim(root, *, write=False, only="", cmdlines=None, live=None):
         world = lease._read_world(root)
         live = live if live is not None else lease._read_live(root, named=bool(only))
         reader = cmdlines if cmdlines is not None else proc_cmdlines
-        procs = reader()
+        procs, unreadable = _read_procs(reader)
+        if unreadable:
+            lines.append("  " + unreadable)
         ids = sorted({*world.records, *lease._holder_entries(root)})
         if only and only not in ids:
             message = "no lease named %s" % only
@@ -278,12 +298,15 @@ def run_slim(root, *, write=False, only="", cmdlines=None, live=None):
             rels = [os.path.relpath(t.path, row.path) for t in row.targets]
             verdict = "SLIM"
             if write:
+                fresh_procs, fresh_why = _read_procs(reader)
                 fresh = judge(
                     world,
                     {**live, "cwds": lease._hook_module("wl_scratch").process_cwds()},
-                    reader(),
+                    fresh_procs,
                     lease_id,
                 )
+                if fresh_why:
+                    fresh.why.append(fresh_why)
                 if fresh.why:
                     kept += 1
                     lines.append("  %-6s  %-24s %s" % ("KEEP", lease_id, "; ".join(fresh.why)))

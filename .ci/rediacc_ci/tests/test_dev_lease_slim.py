@@ -257,3 +257,23 @@ def test_a_seeded_dir_with_a_tracked_file_loses_only_its_untracked_entries(tmp_p
     assert not (tree / "private" / "bin" / "tool").exists()
     assert (tree / "private" / "bin" / ".gitkeep").is_file()
     assert spike.must(tree, "status", "--porcelain") == ""
+
+
+def test_slim_fails_closed_when_the_process_table_cannot_be_read(slim_repo, tmp_path):
+    repo = slim_repo
+    tree = base.make_tree(repo, "idle")
+    gone = str(tmp_path / "no-such-proc")
+    with pytest.raises(lease_slim.ProcUnreadableError):
+        lease_slim.proc_cmdlines(gone)
+    code, lines = lease_slim.run_slim(
+        repo.root, write=True, cmdlines=lambda: lease_slim.proc_cmdlines(gone)
+    )
+    text = "\n".join(lines)
+    assert code == 0, text
+    assert "process table unreadable" in text
+    assert base.row_of(text, "idle").split()[0] == "KEEP", text
+    assert all(p.is_dir() for p in seeded(tree)), "an unreadable table slims nothing"
+    # Control: a readable proc root still slims an idle lease.
+    written = run_slim(repo.root, "--write")
+    assert base.row_of(written.stdout, "idle").split()[0] == "SLIM", written.stdout
+    assert not any(os.path.lexists(p) for p in seeded(tree))
