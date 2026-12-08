@@ -268,7 +268,7 @@ Scans: scripts/ci-runner/gates.lock.json, the committed projection of the manife
 | check:ci-plan-deps | quality-branch / Plan dependencies | yes | no |
 | check:ci-plan-feedback | quality-static / Plan feedback links | yes | no |
 | check:ci-plan-folders | quality-branch / Plan folders and retention | yes | yes |
-| check:ci-plan-groups | plan-groups / Plan groups | yes | no |
+| check:ci-plan-groups | plan-groups / Judge the plan groups | yes | no |
 | check:ci-plan-housekeeping | quality-i18n / Plan file housekeeping | yes | yes |
 | check:ci-plan-implementation | quality-branch / Plan implementation clock | yes | yes |
 | check:ci-plan-live-proof | quality-branch / Plan live proof | yes | yes |

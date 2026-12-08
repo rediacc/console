@@ -11840,6 +11840,11 @@ export const GATES: readonly GateSpec[] = [
   {
     // MERGE GROUPS (operator rulings 2026-12-05 #9ad8fc32, MG1 MG3). A plan group lit at the PR head with an open box, and touched by the PR, is refused; a dark half-group rides freely; a shipped group reopened is refused; a plan first seen on or after 2026-12-06 must have phases with one [wire] box or a `Wire: none` line each. Its own top-level ci.yml job (MG4), needed by ci-complete alone, so a red here never cancels or skips the rest of CI (R3).
     id: 'check:ci-plan-groups',
+    env: {
+      BASE_REF: '${{ github.base_ref }}',
+      PR_NUMBER: '${{ github.event.pull_request.number }}',
+      PLAN_GROUPS_DRAFT: '${{ github.event.pull_request.draft }}',
+    },
     run: 'npm run check:ci-plan-groups',
     gate: true,
     paths: [
@@ -11887,7 +11892,7 @@ export const GATES: readonly GateSpec[] = [
       kind: 'step',
       workflow: '.github/workflows/ci.yml',
       job: 'plan-groups',
-      step: 'Plan groups',
+      step: 'Judge the plan groups',
     },
   },
   {
