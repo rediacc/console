@@ -13,6 +13,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import tempfile
 import time
 import types
 
@@ -228,6 +229,10 @@ class World:
 def world(tmp_path, monkeypatch):
     w = World(tmp_path)
     monkeypatch.setenv("TMPDIR", str(w.tmpdir))
+    # tempfile caches the first directory it resolves for the life of the process, so on a reused xdist worker
+    # the hook's mkstemp landed in an earlier test's already-removed tmpdir; resetting the cache makes each test
+    # resolve its own TMPDIR.
+    monkeypatch.setattr(tempfile, "tempdir", None)
     monkeypatch.setenv("PATH", w.env["PATH"])
     return w
 
