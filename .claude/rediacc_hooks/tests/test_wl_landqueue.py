@@ -228,6 +228,7 @@ def _drive_stop(
         subprocess.run(["git", "init", "-q", str(repo)], check=True)
     rows = [dict(r, path="/x/%s" % r["id"], dirty=0, classes=[], finished_at=0) for r in rows]
     got = {"unlanded": rows, "held": [], "cache": {}, "orphans": [], "armed": []}
+    _drive_stop.last = got
     monkeypatch.setattr(CK.C, "project_start", lambda _event: str(repo))
     monkeypatch.setattr(CK.C, "project_root", lambda _start: str(repo))
     for name in ("vm_check_running",):
@@ -764,3 +765,27 @@ def test_control_a_lease_deferred_on_an_area_the_marker_no_longer_holds_is_not_n
     )
     assert _unlanded_blocks(monkeypatch, tmp_path, common, [_row("D-1")]) == []
     assert "no longer holds open" in LQ.covered([_row("D-1")], common)["D-1"]
+
+
+def _area_read_fails(*_a, **_k):
+    raise RuntimeError("the queue file is unreadable")
+
+
+def test_a_failed_open_area_read_keeps_the_lease_blocking_and_names_the_failure(
+    monkeypatch, tmp_path, common
+):
+    """Review ee37f1a8.2: an `area_deferred` that raised was dropped with no doubt, so an area-deferred lease fell through to the batch landing unannounced. The lease still blocks, and the failure is a named doubt."""
+    monkeypatch.setattr(LQ, "area_deferred", _area_read_fails)
+    got = _unlanded_blocks(monkeypatch, tmp_path, common, [_row("X-1")])
+    assert len(got) == 1
+    assert "X-1 (" in got[0][2]
+    doubts = _drive_stop.last["doubts"]
+    assert len(doubts) == 1, doubts
+    assert "area deferrals could not be read" in doubts[0]
+    assert "RuntimeError: the queue file is unreadable" in doubts[0]
+
+
+def test_control_a_normal_open_area_read_records_no_doubt(monkeypatch, tmp_path, common):
+    got = _unlanded_blocks(monkeypatch, tmp_path, common, [_row("X-1")])
+    assert len(got) == 1
+    assert _drive_stop.last.get("doubts", []) == []

@@ -448,6 +448,7 @@ REFUSED += [
     for name, (runner, _text) in PROSE_REFUSED.items()
 ]
 # #3a42fe36: an edited scripts/gen/gen-docs.ts gained a TypeScript generic arrow, the JS scanner gave up at its `<` and handed back the raw text, and a comment naming the tree beside the file's `Set.add` calls refused `npx tsx scripts/gen/gen-docs.ts --selftest` (measured 2026-12-07, rc 2). The text arm now needs a git invocation (`_runs_git_phrase`): `worktree` within GIT_WINDOW characters of a `git` word, followed by no subcommand this arm does not judge. GIT_SHAPES are allowed; each GIT_SHAPES_REFUSED twin runs the verb and stays refused, the generic arrow included.
+GIT_SHAPE_HEAD = 'import { execFileSync } from "child_process";\nexecFileSync("git", ["add", "-A"]);\nconst seen = new Set<number>();\n'
 GIT_SHAPES = {
     "gendocs_generic.ts": (
         "npx tsx",
@@ -552,6 +553,22 @@ GIT_SHAPES = {
             "for (const a of [['init', '-q'], ['add', '-A']]) spawnSync('git', a);\n"
             "traceCommand(`git init -q ${fx} && git -C ${fx} read-tree --empty && git -C ${fx} ls-files -s >/dev/null && git ls-files -z >/dev/null && cat conf/x.txt >/dev/null`);\n"
         ),
+    ),
+    # Review 273cb9be.1: one file per skip of `_runs_git_phrase`, so each plant below flips exactly its own row. A property key (`NAME_USE`, the `:` with a value), a member call (`NAME_USE`, the `.`) and a member read (`MEMBER_OF`) beside a git call and a `Set.add` are no git invocation.
+    "worktree_key.ts": (
+        "npx tsx",
+        GIT_SHAPE_HEAD
+        + "const snap = { worktree: 1 };\nseen.add(snap.worktree + 0);\n".replace(
+            "snap.worktree + 0", "1"
+        ),
+    ),
+    "worktree_member_call.ts": (
+        "npx tsx",
+        GIT_SHAPE_HEAD + "worktree.add(1);\n",
+    ),
+    "worktree_member_read.ts": (
+        "npx tsx",
+        GIT_SHAPE_HEAD + "seen.add(snap.worktree);\n",
     ),
 }
 GIT_SHAPES_REFUSED = {
@@ -1826,6 +1843,20 @@ REVERSE = [
             SPAWN_PLANT,
         ],
         _row(GIT_SHAPE_ROWS, "no git invocation: sentence_verb.ts"),
+    ),
+    # Review 273cb9be.1: each name-use skip taken out refuses its own file again, so the rows are allowed BY that skip.
+    (
+        "the git-invocation reading skips a worktree named as a key or a call",
+        ("            NAME_USE.match(bare, word.end())\n", "            False\n"),
+        _row(GIT_SHAPE_ROWS, "no git invocation: worktree_key.ts"),
+    ),
+    (
+        "the git-invocation reading skips a worktree that is a member read",
+        (
+            "            or MEMBER_OF.search(bare, max(0, word.start() - 2), word.start())\n",
+            "            or False\n",
+        ),
+        _row(GIT_SHAPE_ROWS, "no git invocation: worktree_member_read.ts"),
     ),
     # #90988086: with prose literals kept, the gen-docs shape and its Python twin are refused again, so each is allowed BY the prose drop.
     (
