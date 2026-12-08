@@ -4,6 +4,7 @@ Every read-only status or diff the Stop hooks, the precompact floor and the `.ci
 
 from __future__ import annotations
 
+import concurrent.futures
 import importlib.util
 import os
 import pathlib
@@ -205,6 +206,8 @@ def collisions(repo, reader, adds=100):
     stop = threading.Event()
     files = sorted(repo.glob("f*.txt"))
 
+    reads = []
+
     def read_loop():
         tick = 0
         while not stop.is_set():
@@ -212,9 +215,10 @@ def collisions(repo, reader, adds=100):
             for f in files:
                 os.utime(f, (tick, tick))
             reader(repo)
+            reads.append(1)
 
-    thread = threading.Thread(target=read_loop)
-    thread.start()
+    pool = concurrent.futures.ThreadPoolExecutor(max_workers=1)
+    looper = pool.submit(read_loop)
     failed = 0
     try:
         for i in range(adds):
@@ -229,7 +233,9 @@ def collisions(repo, reader, adds=100):
                 failed += 1
     finally:
         stop.set()
-        thread.join()
+        looper.result()  # re-raises whatever killed the reader, so a dead reader cannot pass vacuously
+        pool.shutdown()
+    assert len(reads) >= 5, f"only {len(reads)} reads overlapped the adds"
     return failed
 
 
