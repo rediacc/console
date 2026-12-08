@@ -576,7 +576,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-fu-detection.md` | approved | 105 | 14 | 3 | 14018 |
 | `agent/plans/PLAN-fu-docs-translation.md` | approved | 46 | 5 | 0 | 4196 |
 | `agent/plans/PLAN-fu-foundation-cluster.md` | approved | 71 | 4 | 3 | 6832 |
-| `agent/plans/PLAN-fu-foundation.md` | approved | 154 | 18 | 6 | 21303 |
+| `agent/plans/PLAN-fu-foundation.md` | approved | 155 | 17 | 7 | 21439 |
 | `agent/plans/PLAN-fu-legal.md` | approved | 52 | 6 | 0 | 5593 |
 | `agent/plans/PLAN-fu-rehearsal.md` | approved | 101 | 15 | 1 | 12744 |
 | `agent/plans/PLAN-fu-secrets.md` | approved | 75 | 9 | 3 | 9487 |
@@ -589,7 +589,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-git-history-media-rewrite.md` | compacted | 37 | 0 | 0 | 2958 |
 | `agent/plans/PLAN-git-ignore-aware-discover.md` | compacted | 57 | 0 | 10 | 4730 |
 | `agent/plans/PLAN-github-actions-workflow-run-trigger-fix.md` | compacted | 54 | 0 | 0 | 3927 |
-| `agent/plans/PLAN-gpu-device-grants.md` | approved | 88 | 1 | 13 | 31155 |
+| `agent/plans/PLAN-gpu-device-grants.md` | approved | 89 | 1 | 13 | 31420 |
 | `agent/plans/PLAN-greenlight-verify-at-read.md` | compacted | 44 | 0 | 0 | 3606 |
 | `agent/plans/PLAN-haiku-model-routing.md` | executing | 249 | 9 | 11 | 30400 |
 | `agent/plans/PLAN-health-checks-local.md` | approved | 716 | 14 | 67 | 133503 |
@@ -674,7 +674,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-rmcp-writeback.md` | approved | 102 | 3 | 14 | 22385 |
 | `agent/plans/PLAN-root-api-token.md` | approved | 323 | 2 | 13 | 44321 |
 | `agent/plans/PLAN-root-grants.md` | approved | 327 | 8 | 11 | 35091 |
-| `agent/plans/PLAN-run-animations.md` | approved | 219 | 15 | 20 | 50574 |
+| `agent/plans/PLAN-run-animations.md` | approved | 220 | 14 | 21 | 50750 |
 | `agent/plans/PLAN-run-result-store.md` | approved | 82 | 3 | 4 | 20176 |
 | `agent/plans/PLAN-runtime-caller-identity.md` | compacted | 39 | 0 | 0 | 2546 |
 | `agent/plans/PLAN-sandbox-tenant-separation.md` | approved | 123 | 1 | 7 | 25158 |
@@ -697,7 +697,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-sma-content-translation.md` | approved | 144 | 16 | 4 | 29712 |
 | `agent/plans/PLAN-sma-executor-cost.md` | approved | 161 | 18 | 6 | 36842 |
 | `agent/plans/PLAN-sma-foundation.md` | approved | 106 | 11 | 1 | 23355 |
-| `agent/plans/PLAN-sma-gpu-check.md` | approved | 112 | 13 | 0 | 25724 |
+| `agent/plans/PLAN-sma-gpu-check.md` | approved | 112 | 13 | 0 | 25738 |
 | `agent/plans/PLAN-sma-guardrails.md` | approved | 193 | 20 | 6 | 41766 |
 | `agent/plans/PLAN-sma-onprem-ai.md` | approved | 182 | 16 | 3 | 32205 |
 | `agent/plans/PLAN-sma-secrets.md` | approved | 108 | 10 | 1 | 20177 |

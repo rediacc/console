@@ -96,10 +96,11 @@ For every writer box the failing test and its fix land in one commit, with the r
   Depends on: PLAN-fu-security-now.md#FS2.
   Owns: private/renet/pkg/datastore/reserve.go (new), private/renet/cmd/renet/repository_maintain.go, private/renet/cmd/renet/thin_pool_maintain.go, the guard calls in private/renet/cmd/renet/repository_fork.go and repository_commit.go, private/renet/pkg/health/registry.go. Tests first: a fork below the floor succeeds today.
   Accept: `cd private/renet && go test ./pkg/datastore/... && go test ./cmd/renet/ -run 'Reserve'` rc 0
-- [ ] FD10 [writer] The single keep-until and skip-backup mark (I3); gc and the backup selector honour it; per-repo cap (private/renet/cmd/renet/backup_snapshot.go:285-312).
+- [x] FD10 [writer] The single keep-until and skip-backup mark (I3); gc and the backup selector honour it; per-repo cap (private/renet/cmd/renet/backup_snapshot.go:285-312).
   Depends on: FD6.
   Owns: private/renet/pkg/repository/state.go, private/renet/cmd/renet/repository_gc.go, private/renet/cmd/renet/backup_snapshot.go, private/renet/pkg/chunkstore/repos.go, private/renet/cmd/renet/repository_commit_meta.go. Tests first: a marked image is selected in the dry run today.
   Accept: `cd private/renet && go test ./cmd/renet/ -run 'Gc|SnapshotSelect'` rc 0
+    (ticked) 2026-12-08T10:06:18Z by d778be9d: box judge tick: landed commit:3829d941b258; 5/5 clause(s) met; accept: 1 command(s) rc 0
 - [ ] FD11 [writer] Bounded short-lived machine-job copies under the parent's licence (private/renet/cmd/renet/repository_fork.go:190-193, private/renet/cmd/renet/repository_commit.go:87-90).
   Depends on: FD9.
   Owns: private/renet/pkg/license/**, private/renet/cmd/renet/repository_fork.go, private/renet/cmd/renet/repository_commit.go, private/renet/cmd/renet/job_license_kinds.go. Tests first: a detached fork with no licence is refused today.

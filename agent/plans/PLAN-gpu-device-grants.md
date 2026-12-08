@@ -86,3 +86,4 @@ Grants already exist for bind roots and delegated networks: `Delegations` (priva
 - An exclusive grant is a reservation, not a scheduler: two containers of the one granted repository still share the card. The docs page says so.
 - No native-NVIDIA or AMD machine is available for acceptance; W1 covers WSL and T1 covers the grant mechanics with a fake node. Native NVIDIA (nvml mode, persistenced socket) and AMD (kfd) are covered by unit fixtures only until such a machine is added.
     (corrected 2026-12-08, operator in chat) The development host is native Linux with an NVIDIA RTX 3060, so native NVIDIA acceptance is available there; only AMD stays fixture-only.
+    (corrected 2026-12-08, operator in chat) The sentence above is superseded: a native NVIDIA machine is available (the development host, RTX 3060), so nvml mode and the persistenced socket get real acceptance there; only AMD (kfd) stays covered by unit fixtures.

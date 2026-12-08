@@ -125,8 +125,9 @@ D7. Gate `check:ci-run-animation-coverage` (.ci/rediacc_ci/quality/run_animation
     (ticked) 2026-12-06T20:07:12Z by d778be9d: commit:064da45ec9 read clause by clause on HEAD by a reader agent: private/account commit 2ee21269 (landed 064da45ec9): web/src/lib/contract-context.ts AnimationSpecTable, buildAnimationSpecTable (throws on orphan/duplicate overlay), loadAnimationSpecs (memoized dynamic import), animationSpecFor, animationPathKeyOf; src/lib/animation-spec-table.ts (eager import.meta.glob of overlay/*.json); src/hooks/useAnimationSpec.ts; src/components/console/animations/RunScene
 - [ ] RA13 [writer] English keys in en/console.json for the families, step states, step ids, data labels and end states. Accept: `npm run check:ci-i18n-completeness` rc 0 for the account-web English keys.
   Depends on: RA12, RA-TA, RA-TB, RA-TC, RA-TD, RA-TE, RA-TF.
-- [ ] RA14 [writer] The new keys translated into the 12 other locales per docs/i18n/CONVENTIONS.md by Sonnet writers. Accept: `npm run check:ci-i18n-completeness` rc 0 and `npm run check:ci-i18n-placeholders` rc 0.
+- [x] RA14 [writer] The new keys translated into the 12 other locales per docs/i18n/CONVENTIONS.md by Sonnet writers. Accept: `npm run check:ci-i18n-completeness` rc 0 and `npm run check:ci-i18n-placeholders` rc 0.
   Depends on: RA13.
+    (ticked) 2026-12-08T09:26:48Z by d778be9d: box judge tick: landed commit:2f90ba02be23 commit:98c267a62d29 commit:83e01f0510cb; 4/4 clause(s) met; accept: 2 command(s) rc 0
 - [ ] RA15 [writer] e2e 27-04 rewritten with routed NDJSON from a real captured stream: fork draws the cow-clone frame then a done StepList, push a progress bar with real bytes, a failed push the left-behind frame, a cancel the cancelled frame, and `reducedMotion: 'reduce'` a static frame. Accept: `./run.sh account test e2e --grep 27-04` rc 0.
   Depends on: RA12, RA13.
 
