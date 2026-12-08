@@ -284,13 +284,26 @@ export function dockerDriver(
           if (cmpVersion(m[1], cur[1]) <= 0) continue;
           // A development image is no release (ubuntu:27.04 in 2026-12): never a candidate.
           if (isUnreleasedDistroTag(repo, name, deps.nowMs())) continue;
+          // --major admits a series move; it never waives the release-age window (ca913d6b.1: traefik v3.8.1 moved a day inside its soak). A tag with no date fails closed.
+          const publishedMs = Number.isNaN(at) ? null : at;
+          const inWindow =
+            publishedMs === null ||
+            isWithinFreshnessWindow(publishedMs, deps.nowMs(), deps.windowMs());
+          const clearsAt =
+            publishedMs === null || !inWindow ? null : soakClearsAt(publishedMs, deps.windowMs());
           found.set(name, {
             version: `${image}:${name}`,
-            publishedMs: Number.isNaN(at) ? null : at,
-            verdict: {
-              eligible: true,
-              why: `a series move to ${image}:${name}: a judgment call, taken only with --major --reason`,
-            },
+            publishedMs,
+            verdict: inWindow
+              ? {
+                  eligible: false,
+                  why: `a series move to ${image}:${name}: ${publishedMs === null ? 'the tag has no date' : `pushed ${iso(publishedMs)}, inside the release-age window until ${clearsAt === null ? '?' : iso(clearsAt)}`}`,
+                  clearsAt,
+                }
+              : {
+                  eligible: true,
+                  why: `a series move to ${image}:${name}: a judgment call, taken only with --major --reason`,
+                },
           });
         }
         url = typeof j.next === 'string' ? j.next : null;

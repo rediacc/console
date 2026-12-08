@@ -1283,6 +1283,29 @@ async function dockerCases(
     ok: majorView.state === 'major-only',
     detail: JSON.stringify(majorView),
   });
+  // ca913d6b.1: a series move published inside the window is offered but never eligible, --major or not.
+  const freshSeries = await dockerDriver(
+    () =>
+      deps({
+        json: (u: string) =>
+          u.includes('/tags/26.13.0-slim')
+            ? { digest: dA, tag_last_pushed: iso(OLD) }
+            : {
+                results: [
+                  { name: '26.13.1-slim', last_updated: iso(FRESH) },
+                  { name: '26.13.0-slim', last_updated: iso(OLD) },
+                ],
+                next: null,
+              },
+      }).deps,
+    mutant
+  ).inspect(pn, ctxOf(patchTree));
+  const fv = freshSeries.releases.find((r) => r.version === 'node:26.13.1-slim')?.verdict;
+  out.push({
+    name: 'docker: a series move published inside the release-age window is not eligible and names when it clears',
+    ok: fv?.eligible === false && fv.clearsAt === soakClearsAt(FRESH, DAY),
+    detail: JSON.stringify(freshSeries.releases),
+  });
   return out;
 }
 
