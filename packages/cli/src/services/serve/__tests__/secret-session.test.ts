@@ -1,7 +1,15 @@
+import { inspect } from 'node:util';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { describe, expect, it, vi } from 'vitest';
+import { fenceUntrusted } from '../../ai/untrusted.js';
+import * as redactModule from '../../redact/redactor.js';
 import { secretSpellings } from '../../redact/spellings.js';
-import { createSessionRedactor, scrubSecrets, secretsOfConfig } from '../ai-redactor.js';
+import {
+  createSessionRedactor,
+  SESSION_REDACTION_FAILED,
+  scrubSecrets,
+  secretsOfConfig,
+} from '../ai-redactor.js';
 
 const REPO_SECRET = 'rq7-Vm2xK9pLw4tYc8NbD3sF';
 const WRITE_ONLY = 'zk4Tn8Bv2QmXc7LpW9sRd5Fg';
@@ -34,6 +42,44 @@ const CONFIG = {
   },
 } as unknown as RdcConfig;
 
+/** A wrapped redactor whose masking throws an error that names the text, value included. */
+class LeakyRedactor extends redactModule.SecretRedactor {
+  override redact(text: string): string {
+    throw new Error(`cannot mask ${text}`, { cause: text });
+  }
+
+  override redactWithSpans(text: string): redactModule.RedactedText {
+    throw new Error(`cannot mask ${text}`, { cause: text });
+  }
+}
+
+function leakyRedactor(input: redactModule.RedactorInput = {}): redactModule.SecretRedactor {
+  return new LeakyRedactor(input);
+}
+
+function thrownBy(run: () => unknown): unknown {
+  try {
+    run();
+  } catch (error) {
+    return error;
+  }
+  throw new Error('expected a throw');
+}
+
+function captureConsole<R>(run: () => R): { result: R; logs: string[] } {
+  const logs: string[] = [];
+  const spies = (['log', 'error', 'warn', 'info', 'debug'] as const).map((m) =>
+    vi.spyOn(console, m).mockImplementation((...args: unknown[]) => {
+      logs.push(args.map(String).join(' '));
+    })
+  );
+  try {
+    return { result: run(), logs };
+  } finally {
+    for (const spy of spies) spy.mockRestore();
+  }
+}
+
 function session() {
   return createSessionRedactor({ config: CONFIG });
 }
@@ -49,6 +95,35 @@ describe('the session redactor', () => {
       expect(out).not.toContain(secret);
     }
     expect(out).toContain('⟦secret:');
+  });
+
+  it('masks the same four values on the tool-result path: the fence the model reads', () => {
+    const s = session();
+    s.learn([{ value: FORM_VALUE, label: 'form/token' }]);
+    const toolOutput = [
+      `DB_PASSWORD is ${REPO_SECRET}`,
+      ...KEY_LINES,
+      `{"apiToken": "${CLOUD_TOKEN}"}`,
+      `echo ${FORM_VALUE}`,
+    ].join('\n');
+    const fenced = fenceUntrusted(toolOutput, s).text;
+    for (const secret of [REPO_SECRET, ...KEY_LINES, CLOUD_TOKEN, FORM_VALUE]) {
+      expect(fenced).not.toContain(secret);
+    }
+    expect(fenced).toContain('DB_PASSWORD is');
+  });
+
+  it('carries no value in its spans, its serialised form or its inspected form', () => {
+    const s = session();
+    s.learn([{ value: FORM_VALUE, label: 'form/token' }]);
+    const { text, spans } = s.redactWithSpans(`a ${REPO_SECRET} b ${FORM_VALUE}`);
+    expect(spans.length).toBe(2);
+    const surfaces = [text, JSON.stringify(spans), JSON.stringify(s), inspect(s, { depth: 8 })];
+    for (const surface of surfaces) {
+      for (const secret of [FORM_VALUE, REPO_SECRET, CLOUD_TOKEN, WRITE_ONLY, ...KEY_LINES]) {
+        expect(surface).not.toContain(secret);
+      }
+    }
   });
 
   it('masks a write-only secret whose name does not sound secret, env-style and JSON-style', () => {
@@ -115,5 +190,25 @@ describe('the session redactor', () => {
     for (const secret of [FORM_VALUE, REPO_SECRET, CLOUD_TOKEN, ...KEY_LINES]) {
       expect(text).not.toContain(secret);
     }
+  });
+
+  it('control: a failure deep in the wrapped redactor that names the value reaches neither the error nor the log', () => {
+    const create = vi.spyOn(redactModule, 'createRedactor').mockImplementation(leakyRedactor);
+    const { result: errors, logs } = captureConsole(() => {
+      const s = session();
+      return [
+        () => s.redact(`leak ${REPO_SECRET}`),
+        () => s.redactWithSpans(`leak ${REPO_SECRET}`),
+        () => s.scrub({ v: `leak ${REPO_SECRET}` }),
+      ].map(thrownBy);
+    });
+    create.mockRestore();
+    for (const error of errors) {
+      expect(error).toBeInstanceOf(Error);
+      expect((error as Error).message).toBe(SESSION_REDACTION_FAILED);
+      expect((error as Error).cause).toBeUndefined();
+      expect(`${(error as Error).stack}\n${inspect(error)}`).not.toContain(REPO_SECRET);
+    }
+    for (const line of logs) expect(line).not.toContain(REPO_SECRET);
   });
 });
