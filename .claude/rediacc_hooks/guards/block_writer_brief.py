@@ -6,7 +6,7 @@ THE DECISION, for an Agent or Task call:
   1. not a spawn, a read-only type (READ_ONLY_TYPES, plus every agent definition with no edit tool, `wl_roster.read_only_types`), or a brief carrying `Owns: none -- <reason>` -> ALLOW, silent;
   2. the brief is resolved from three places: the prompt, every `Follow <path>` file it names (and the ones those name, FOLLOW_DEPTH deep), and the `CL-<id>` row of a survey file the brief NAMES by path (a table row `| CL-<id> | ...` read by its header, or a `### CL-<id>` section), never the newest survey;
   3. it needs a file list (the prompt's `Owns:` line, else the row's Owns cell), one finishing command (an `Accept:` line, an accept command in backticks, else the row's accept cell) and commit tags (`PR-TASK:` with an epic id, plus `Plan-Box:` or `Fixes-Review:`, a row's plan and box sig counting as the Plan-Box); every missing one is listed in ONE refusal as a paste-ready template;
-  4. the file list is matched (`wl_planconc.glob_regex`: `*` stays inside one segment, `**` spans them) against the changed and dirty paths of every lease in the snapshot `.ci/cache/leases-snapshot.json` (`.ci/rediacc_ci/dev/lease_snapshot.py`), minus the shared generated files of `.claude/config/shared-generated.json`. A lease still being written, or held, that shares a path REFUSES, naming lease and path; a finished or idle one ADMITS with `land-after: <lease>` on stderr, and the lease is recorded in the spawn claim `block_plan_concurrency` writes (`wl_planconc.note_depends`), so the brief's commits carry `Depends-On-Lease: <lease>`;
+  4. the file list is matched (`wl_planconc.glob_regex`: `*` stays inside one segment, `**` spans them) against the changed and dirty paths of every lease in the snapshot `.ci/cache/leases-snapshot.json` (`.ci/rediacc_ci/dev/lease_snapshot.py`), minus the shared generated files of `.claude/config/shared-generated.json`. A lease still being written, or held, that shares a path REFUSES (a row the snapshot calls writing is first re-read from the live meta files, `lease_snapshot.recheck`, and refuses only when it still reads writing: the snapshot lags an agent's finished mark, #56adf601), naming lease and path; a finished or idle one ADMITS with `land-after: <lease>` on stderr, and the lease is recorded in the spawn claim `block_plan_concurrency` writes (`wl_planconc.note_depends`), so the brief's commits carry `Depends-On-Lease: <lease>`;
   5. three exception lines the lead may type, each verified: `Owns: tbd -- <area>` (admitted with no file list; the lease's commit-msg hook then refuses a commit without `Owns-Reported:`, `lease_snapshot.owns_check`), `Supersedes-Lease: <id>` (admitted only for a lease held never-land: its hold reason starts `do not land`, or the hold has a `never` field; overlap with it is exempt), `Works-In-Lease: <id>` (admitted only for a lease with a record, a tree and no finished mark; no new lease is cut, its tags are inherited, and overlap with it is exempt).
 
 FAILS OPEN, LOUDLY, ONLY ON THE OVERLAP HALF. A snapshot that is missing, unreadable or older than SNAPSHOT_STALE_S admits with OVERLAP_UNCHECKED on stderr; nothing else is warn-only. The field checks are text and file reads, so they always run. A module that will not import admits with NOT_RUN.
@@ -44,6 +44,7 @@ READ_ONLY_TYPES = frozenset(
 )
 
 SNAPSHOT_REL = ".ci/cache/leases-snapshot.json"
+SNAPSHOT_MOD = "rediacc_ci.dev.lease_snapshot"
 SNAPSHOT_STALE_S = 600
 SHARED_REL = ".claude/config/shared-generated.json"
 RECORD_DIR = "rediacc-worktrees"
@@ -353,11 +354,10 @@ def shared_globs(root):
         )
 
 
-def overlaps(planconc, globs, snapshot, shared, exempt, depends):
-    """(blocked lines, land-after [(lease, witness)]) for `globs` against every lease of `snapshot` not in `exempt`."""
+def overlaps(planconc, globs, snapshot, shared, exempt, depends, recheck=None):
+    """(blocked lines, land-after [(lease, witness)]) for `globs` against every lease of `snapshot` not in `exempt`. `recheck`, given the WRITING rows that share a path ({id: row}), answers {id: (status, why)} read fresh; a row it reads as no longer WRITING is a land-after, since the snapshot lags an agent's finished mark (#56adf601). A row it does not answer keeps the snapshot's word."""
     shared_res = [planconc.glob_regex(g) for g in shared]
-    blocked = []
-    after = []
+    hits_of = []
     for lease_id in sorted(snapshot.get("leases") or {}):
         if lease_id in exempt:
             continue
@@ -365,13 +365,21 @@ def overlaps(planconc, globs, snapshot, shared, exempt, depends):
         touched = [*(row.get("changed") or ()), *(row.get("dirty") or ())]
         touched = [p for p in dict.fromkeys(touched) if not any(r.match(p) for r in shared_res)]
         hits = planconc.materialise(globs, touched)
-        if not hits:
-            continue
+        if hits:
+            hits_of.append((lease_id, row, hits))
+    writing = {
+        lid: row for lid, row, _h in hits_of if not row.get("hold") and row.get("status") == WRITING
+    }
+    fresh = recheck(writing) if (recheck and writing) else {}
+    blocked = []
+    after = []
+    for lease_id, row, hits in hits_of:
         witness = ", ".join(hits[:WITNESSES]) + (
             " (+%d more)" % (len(hits) - WITNESSES) if len(hits) > WITNESSES else ""
         )
         owner = str(row.get("owner") or "unknown")
         hold = row.get("hold")
+        status, why = fresh.get(lease_id) or (row.get("status"), row.get("why"))
         if hold:
             blocked.append(
                 "lease %s (owner %s) is held%s: %r; it shares %s"
@@ -383,14 +391,32 @@ def overlaps(planconc, globs, snapshot, shared, exempt, depends):
                     witness,
                 )
             )
-        elif row.get("status") == WRITING:
+        elif status == WRITING:
             blocked.append(
                 "lease %s (owner %s) is still being written (%s); it shares %s"
-                % (lease_id, owner, str(row.get("why") or "no finished mark"), witness)
+                % (lease_id, owner, str(why or "no finished mark"), witness)
             )
         elif lease_id not in depends:
             after.append((lease_id, witness))
     return blocked, after
+
+
+def fresh_status(event, root, now):
+    """The `recheck` callable for `overlaps`: `lease_snapshot.recheck` on the live meta files, run only for rows that would refuse. Any failure answers nothing, so the snapshot's WRITING stands (fail closed)."""
+
+    def recheck(rows):
+        try:
+            snap = syspath.import_from_ci(SNAPSHOT_MOD)
+            got = snap.recheck(root, rows, now)
+            return got if isinstance(got, dict) else {}
+        except Exception as exc:
+            event.warn(
+                "writer-brief-check: the WRITING lease(s) %s were not re-read (%s: %s); the snapshot's word stands."
+                % (", ".join(sorted(rows)), type(exc).__name__, str(exc)[:160])
+            )
+            return {}
+
+    return recheck
 
 
 def _refuse(event, kind, missing, blocked, sources):
@@ -505,7 +531,9 @@ def run(event):
             if shared_why:
                 event.warn("writer-brief-check: %s" % shared_why)
             exempt = {x for x in (supersedes, works_in) if x}
-            hard, after = overlaps(X, globs, snapshot, shared, exempt, depends)
+            hard, after = overlaps(
+                X, globs, snapshot, shared, exempt, depends, fresh_status(event, root, now)
+            )
             blocked.extend(hard)
 
     if missing or blocked:

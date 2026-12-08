@@ -52,6 +52,32 @@ def _write(path, text):
     path.write_text(text, encoding="utf-8")
 
 
+# #56adf601: leases the snapshot calls writing, each with a writer transcript under the fixture config directory whose meta the guard re-reads before refusing. `fx-lagged`'s agent has finished since the snapshot was built, `fx-live`'s has not and its transcript moved just now, and `fx-badmeta`'s meta cannot be read.
+LAGGED = {"fx-lagged": "finished", "fx-live": "running", "fx-badmeta": "unreadable"}
+
+
+def _agents(root):
+    """One transcript per LAGGED lease whose brief names the lease path, under `<root>/config/projects/<munged root>/<SID>/subagents`, with its meta as LAGGED says."""
+    sub = root / "config" / "projects" / re.sub(r"[^A-Za-z0-9]", "-", str(root)) / SID / "subagents"
+    for n, (lease, state) in enumerate(sorted(LAGGED.items())):
+        aid = "a%d%s" % (n, lease.replace("-", ""))
+        brief = {
+            "type": "user",
+            "message": {
+                "role": "user",
+                "content": "Work ONLY in the lease tree %s" % (root / "leases" / lease),
+            },
+        }
+        _write(sub / ("agent-%s.jsonl" % aid), json.dumps(brief) + "\n")
+        meta = {"agentType": "general-purpose", "description": aid}
+        if state == "finished":
+            meta["finished"] = True
+        _write(
+            sub / ("agent-%s.meta.json" % aid),
+            "{not json" if state == "unreadable" else json.dumps(meta),
+        )
+
+
 def world(name, snapshot="fresh"):
     """A fixture project root. `snapshot` is fresh, stale or missing."""
     root = BASE / name
@@ -59,7 +85,7 @@ def world(name, snapshot="fresh"):
         return root
     store = root / ".git" / RECORD_DIR
     store.mkdir(parents=True)
-    for lease in ("fx-writing", "fx-finished", "fx-held", "fx-never"):
+    for lease in ("fx-writing", "fx-finished", "fx-held", "fx-never", *LAGGED):
         tree = root / "leases" / lease
         tree.mkdir(parents=True)
         _write(
@@ -113,6 +139,16 @@ def world(name, snapshot="fresh"):
             },
         },
     }
+    for lease in LAGGED:
+        leases[lease] = {
+            "owner": "cafe0000",
+            "status": "writing",
+            "why": "agent a0 has no finished mark",
+            "changed": ["l/%s.py" % lease],
+            "dirty": [],
+            "hold": None,
+        }
+    _agents(root)
     if snapshot != "missing":
         written = now - 3600 if snapshot == "stale" else now
         _write(
@@ -158,7 +194,12 @@ def spawn(prompt, kind="general-purpose", desc="fixture"):
 def env_for(root):
     tmp = BASE / "tmp"
     tmp.mkdir(parents=True, exist_ok=True)
-    return dict(os.environ, CLAUDE_PROJECT_DIR=str(root), TMPDIR=str(tmp))
+    return dict(
+        os.environ,
+        CLAUDE_PROJECT_DIR=str(root),
+        TMPDIR=str(tmp),
+        CLAUDE_CONFIG_DIR=str(root / "config"),
+    )
 
 
 def drive(payload, root):
@@ -287,6 +328,31 @@ CASES = [
         lambda _r: spawn("Owns: a/**" + WHOLE),
         2,
         ["fx-writing", "still being written", "a/w.py"],
+        ["land-after"],
+    ),
+    # ---- #56adf601: the snapshot lags the agent's finished mark, so a WRITING row is re-read before it refuses ----
+    (
+        "c20 a writing row whose agent has finished since is admitted with land-after",
+        {},
+        lambda _r: spawn("Owns: l/fx-lagged.py" + WHOLE),
+        0,
+        ["land-after: fx-lagged", "l/fx-lagged.py"],
+        ["BLOCKED", "still being written"],
+    ),
+    (
+        "r20 a writing row whose agent is unfinished and moved recently stays refused",
+        {},
+        lambda _r: spawn("Owns: l/fx-live.py" + WHOLE),
+        2,
+        ["fx-live", "still being written", "has no finished mark", "l/fx-live.py"],
+        ["land-after"],
+    ),
+    (
+        "r21 a writing row whose agent meta cannot be read stays refused",
+        {},
+        lambda _r: spawn("Owns: l/fx-badmeta.py" + WHOLE),
+        2,
+        ["fx-badmeta", "still being written", "l/fx-badmeta.py"],
         ["land-after"],
     ),
     (

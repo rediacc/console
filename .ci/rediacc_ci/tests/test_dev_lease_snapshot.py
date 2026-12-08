@@ -211,6 +211,64 @@ def test_a_finished_writers_lease_reads_finished(world):
     assert row["writer"] == "c1c1", row
 
 
+def _writing_row(path):
+    return {
+        "owner": OWNER,
+        "path": str(path),
+        "status": LS.WRITING,
+        "why": "agent old0 has no finished mark",
+    }
+
+
+def test_recheck_reads_a_writing_row_finished_once_its_agent_has_finished(world):
+    """#56adf601: the snapshot read lease 1125 as writing minutes after its writer's meta held finished; the second look reads the meta now."""
+    path = world.lease("fx-lag")
+    world.agent("d1d1", "Work ONLY in the lease tree %s" % path, [], finished=False)
+    row = LS.build(world.root)["leases"]["fx-lag"]
+    assert row["status"] == LS.WRITING, row
+    world.agent("d1d1", "Work ONLY in the lease tree %s" % path, [], finished=True)
+    assert LS.recheck(world.root, {"fx-lag": row}) == {
+        "fx-lag": (LS.FINISHED, "agent d1d1 finished")
+    }
+
+
+def test_recheck_keeps_writing_for_an_unfinished_agent_whose_transcript_moved(world):
+    path = world.lease("fx-run")
+    world.agent("e1e1", "Work ONLY in the lease tree %s" % path, [], finished=False)
+    got = LS.recheck(world.root, {"fx-run": _writing_row(path)})
+    assert got == {"fx-run": (LS.WRITING, "agent e1e1 has no finished mark")}, got
+
+
+def test_recheck_keeps_writing_when_the_agent_meta_cannot_be_read(world):
+    path = world.lease("fx-bad")
+    world.agent("f1f1", "Work ONLY in the lease tree %s" % path, [], finished=True)
+    meta = next(world.config.glob("projects/*/*/subagents/agent-f1f1.meta.json"))
+    meta.write_text("{not json", encoding="utf-8")
+    got = LS.recheck(world.root, {"fx-bad": _writing_row(path)})
+    assert got["fx-bad"][0] == LS.WRITING, got
+
+
+def test_recheck_keeps_the_rows_word_when_no_agent_names_the_lease(world):
+    path = world.lease("fx-none")
+    got = LS.recheck(world.root, {"fx-none": _writing_row(path)})
+    assert got == {"fx-none": (LS.WRITING, "agent old0 has no finished mark")}, got
+
+
+def test_recheck_reads_the_harness_finished_mark_and_a_row_with_no_path_from_its_record(world):
+    world.lease("fx-mark")
+    (world.store / "fx-mark.finished").write_text('{"agent": "x"}', encoding="utf-8")
+    path = world.lease("fx-rec")
+    world.agent("g1g1", "Work ONLY in the lease tree %s" % path, [], finished=True)
+    got = LS.recheck(
+        world.root,
+        {"fx-mark": {"status": LS.WRITING}, "fx-rec": {"status": LS.WRITING, "owner": OWNER}},
+    )
+    assert got == {
+        "fx-mark": (LS.FINISHED, "the harness's finished mark"),
+        "fx-rec": (LS.FINISHED, "agent g1g1 finished"),
+    }, got
+
+
 def test_owns_check_refuses_a_tbd_writer_commit_without_owns_reported(world):
     path = world.lease("fx-tbd")
     world.agent(

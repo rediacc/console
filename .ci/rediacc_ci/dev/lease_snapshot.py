@@ -10,6 +10,8 @@ WHAT A ROW SAYS. Per lease with a record and a tree: `changed` (the paths its un
 
 THE STATUS. `finished` when the harness's finished marker exists (`<common>/rediacc-worktrees/<id>.finished`) or every agent whose brief names the lease path has the harness's own finished mark; `writing` when an agent without that mark names the path in its brief and its transcript moved within WRITER_WINDOW_S, or when nothing names it and the lease is younger than START_GRACE_S (its writer may not be spawned yet); `idle` otherwise, a lease no writer is seen in. The guard treats `finished` and `idle` alike: waiting to land.
 
+THE SECOND LOOK. A snapshot row lags the agent's own finished mark by up to its window, so the guard re-derives each WRITING row it would refuse on (`recheck`) from the live meta files before refusing, and refuses only when it still reads WRITING (#56adf601).
+
 THE WRITER IS THE BRIEF'S. A lease's writer is the agent whose brief (the transcript's first user record, `wl_leasehelp.first_prompt`) names the lease path; a path met later in the transcript is not a claim. On 2026-12-06 a process listing in the tool output of the writer briefed for lease d778be9d-676 named the tree of d778be9d-677, cut a moment after it, and the spawn guard refused a brief because 677 read as still being written by that agent, while 677's own writer had finished (#a4d61223). A refused spawn writes no transcript, so it names no lease.
 
 `Owns: tbd`. A writer briefed `Owns: tbd -- <area>` starts with no file list, so its commits name what they touched: `owns_check` refuses a lease commit whose writer's first prompt carries that line and whose message has no `Owns-Reported:` line. The writer is found the same way as above. It answers 0 when no writer is found; the land is the backstop then.
@@ -233,6 +235,45 @@ def status_of(main, lease_id, record, seen, now):
     if made is not None and now - made < START_GRACE_S:
         return WRITING, "cut %ds ago, its writer may still be starting" % int(now - made)
     return IDLE, "no writer names it"
+
+
+def recheck(main, rows, now=None):
+    """{lease id: (status, why)} re-derived now for the snapshot `rows` ({id: row}) that read WRITING: the spawn guard's second look before it refuses. The snapshot is built only when a lease verb runs, so it lags an agent's finished mark; on 2026-12-08 the guard refused two spawns on lease d778be9d-1125 minutes after its writer's meta file held `"finished": true` (#56adf601). A row turns FINISHED only on positive evidence: the harness's finished mark, or every agent whose brief names the lease path carrying its own finished mark now. With no path, no agent found, or an agent whose meta cannot be read (it counts as unfinished, `_transcripts`), the row keeps WRITING. One transcript scan serves every row."""
+    now = time.time() if now is None else now
+    out = {}
+    pending = {}
+    for lease_id, raw in rows.items():
+        row = raw if isinstance(raw, dict) else {}
+        kept = (WRITING, str(row.get("why") or "no finished mark"))
+        if (_records_dir(main) / (lease_id + FINISHED_SUFFIX)).is_file():
+            out[lease_id] = (FINISHED, "the harness's finished mark")
+            continue
+        path = str(row.get("path") or "")
+        owner = str(row.get("owner") or "")
+        if not path:
+            try:
+                record = json.loads(
+                    (_records_dir(main) / (lease_id + ".json")).read_text(encoding="utf-8")
+                )
+                path = str(record.get("path") or "")
+                owner = owner or str(record.get("owner") or "")
+            except (OSError, ValueError, AttributeError):
+                path = ""
+        if not path:
+            out[lease_id] = kept
+            continue
+        pending[lease_id] = ({"path": path, "owner": owner}, kept)
+    seen = writers(main, {lid: rec for lid, (rec, _k) in pending.items()}, now) if pending else {}
+    for lease_id, (_record, kept) in pending.items():
+        got = seen.get(lease_id, [])
+        live = [aid for aid, finished, _ in got if not finished]
+        if live:
+            out[lease_id] = (WRITING, "agent %s has no finished mark" % live[0])
+        elif got:
+            out[lease_id] = (FINISHED, "agent %s finished" % got[0][0])
+        else:
+            out[lease_id] = kept
+    return out
 
 
 def build(root, now=None):
