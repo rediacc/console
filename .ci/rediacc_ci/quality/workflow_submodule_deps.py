@@ -11,6 +11,8 @@ The test-runner hop is the load-bearing one and the reason this is not a grep. T
 
 WHAT IT DOES NOT DO. It does not check that a submodule checkout is NEEDED -- an unnecessary one costs fetch time, not correctness, and pruning those is a performance question with a different owner.
 
+THE RESTRICTED RULE (PLAN-sma-foundation.md SF3). private/ai-lab holds the private scenario suite, so it is readable by as few jobs as possible: only the jobs named in `RESTRICTED` may hold an App token that names its repository, and every other job that inits submodules skips it explicitly. Both directions are findings: an ai-lab grant off the list (an App token with no `repositories:` grants every repository the App is installed on, so it counts), a listed job whose token lacks ai-lab (its checkout would fail with "Repository not found" on GitHub only), an unlisted submodule checkout that would clone it, a listed job that skips it, and an unlisted job that reads its source. `update = none` in `.gitmodules` was refused in the plan: leases and local tooling seed submodules the same way and would silently skip it, so the skip lives in the workflow checkout steps.
+
 ---- gate ----
 step: Workflow submodule deps
 needs: python-yaml
@@ -201,9 +203,20 @@ def config_test_files(
 GENERATED = re.compile(r"(^|/)(dist|build|out|coverage|node_modules|\.cache)(/|$)")
 
 
+# Memo of `_referenced` on the real repository, keyed by the text. Every job re-walks the same script bodies (constants.sh, the ci-runner, the gate scripts), and the regex scan of those bodies was most of the gate's wall time: `scan` over the real tree took 49.9 s without it and 9.8 s with it (2026-12-08). Only the default root is memoised; the controls pass their own temporary roots, whose files appear and vanish, and are always read fresh.
+_REFERENCED_MEMO: dict[str, list[tuple[str, pathlib.Path]]] = {}
+
+
 def _referenced(text: str, repo: pathlib.Path | None = None) -> list[tuple[str, pathlib.Path]]:
     """`(token as written, its location in the repo)` for every script path named in a command that exists on disk with its LOCATION inside the repository."""
-    root = repo or REPO
+    if repo is None:
+        if text not in _REFERENCED_MEMO:
+            _REFERENCED_MEMO[text] = _referenced_uncached(text, REPO)
+        return list(_REFERENCED_MEMO[text])
+    return _referenced_uncached(text, repo)
+
+
+def _referenced_uncached(text: str, root: pathlib.Path) -> list[tuple[str, pathlib.Path]]:
     out: list[tuple[str, pathlib.Path]] = []
     # The lookahead ends the extension at a word boundary: without it `epics.jsonl`, `record-paths.json` and `x.pyc` were read as `epics.js`, `record-paths.js` and `x.py`, and each phantom was stat'ed (the path trace read the agent/ ones as this gate citing records, 2026-11-29).
     for token in re.findall(r"[\w./-]+\.(?:sh|ts|tsx|js|mjs|cjs|py)(?![\w])", text):
@@ -508,6 +521,322 @@ def scan(workflow_files: list[pathlib.Path], subs: list[str], scripts: dict[str,
     return findings, jobs_scanned
 
 
+# ---- the restricted rule (PLAN-sma-foundation.md SF3) ----
+#
+# Submodule path -> {"<workflow file>:<job id>": reason}. "<workflow file>:*" admits every job of a workflow that exists for that submodule alone. Every entry carries the reason the job reads the submodule, and every run prints each entry with whether its job exists yet, so an entry cannot go quiet.
+RESTRICTED: dict[str, dict[str, str]] = {
+    "private/ai-lab": {
+        "ci-quality.yml:quality-submodule-branches": (
+            "check_submodule_branches.py reads every submodule's gitlink, history and PRs"
+        ),
+        "ci-quality.yml:quality-ai-lab": (
+            "runs ai-lab's own lint, format, typecheck and vitest (PLAN-sma-foundation SF4)"
+        ),
+        "ai-scenarios.yml:*": (
+            "the AI Scenarios verifier recomputes keys from the private scenario files "
+            "(PLAN-sma-gpu-check GC8)"
+        ),
+    },
+}
+
+TOKEN_ACTIONS = ("/app-token", "create-github-app-token")
+
+
+def skip_command(path: str) -> str:
+    """The step text that makes a later submodule checkout pass over `path`. actions/checkout copies the runner's global git config into its own HOME, which is also how the app-token action's global url rewrite reaches the submodule fetch, so a global `update = none` is read by its `git submodule update` and prints "Skipping submodule"."""
+    return f"git config --global submodule.{path}.update none"
+
+
+def gitmodules_entries(text: str) -> dict[str, str]:
+    """`{path: url}` for every `[submodule]` section of a .gitmodules text."""
+    out: dict[str, str] = {}
+    for block in re.split(r"^\s*\[submodule\b[^\]]*\]\s*$", text, flags=re.MULTILINE)[1:]:
+        path = re.search(r"^\s*path\s*=\s*(\S+)", block, re.MULTILINE)
+        url = re.search(r"^\s*url\s*=\s*(\S+)", block, re.MULTILINE)
+        if path and url:
+            out[path.group(1)] = url.group(1)
+    return out
+
+
+def restricted_repos(
+    gitmodules_text: str, restricted: dict[str, dict[str, str]]
+) -> tuple[dict[str, str], list[str]]:
+    """`({path: repository name}, [restricted paths .gitmodules does not register])`. The name is the url's last segment, which is what an App token's `repositories:` lists. A restricted path that is not registered is reported, never skipped: the rule would match nothing and pass forever."""
+    entries = gitmodules_entries(gitmodules_text)
+    repos: dict[str, str] = {}
+    missing: list[str] = []
+    for path in sorted(restricted):
+        url = entries.get(path)
+        if url is None:
+            missing.append(path)
+            continue
+        repos[path] = url.rstrip("/").rsplit("/", 1)[-1].removesuffix(".git")
+    return repos, missing
+
+
+def token_grants(job: dict) -> list[frozenset[str] | None]:
+    """One entry per App token the job mints: the repositories it is scoped to, or None when it names none (scoped to every repository the App is installed on) or names them through an expression this gate cannot evaluate. Unknown is judged as everything, never as nothing."""
+    out: list[frozenset[str] | None] = []
+    for step in job.get("steps") or []:
+        if not isinstance(step, dict):
+            continue
+        if not any(mark in str(step.get("uses") or "") for mark in TOKEN_ACTIONS):
+            continue
+        value = (step.get("with") or {}).get("repositories")
+        if value is None or "${{" in str(value):
+            out.append(None)
+        else:
+            out.append(frozenset(r.strip() for r in str(value).split(",") if r.strip()))
+    return out
+
+
+# A `git submodule update` line. Its positional words are the paths it clones; none means every registered submodule.
+SUBMODULE_UPDATE = re.compile(r"\bgit\b[^\n]*?\bsubmodule\s+update\b([^\n]*)")
+UPDATE_VALUE_FLAGS = {"--depth", "--jobs", "-j", "--reference", "--filter"}
+
+
+def _update_paths(rest: str) -> list[str]:
+    """The paths a `git submodule update` names, read from the text after `update` up to the first shell operator."""
+    words: list[str] = []
+    take_value = False
+    for word in rest.split():
+        if any(ch in word for ch in ";&|<>)"):
+            break
+        if take_value:
+            take_value = False
+            continue
+        if word.startswith("-"):
+            take_value = word in UPDATE_VALUE_FLAGS
+            continue
+        words.append(word.strip("'\""))
+    return words
+
+
+def submodule_access(job: dict, path: str) -> tuple[bool, bool]:
+    """`(inits, skips)` for one submodule in one job, read in step order. `skips` is an explicit skip anywhere in the job; `inits` is a checkout or update that would clone the submodule because no skip came before it."""
+    inits = skips = skipped = False
+    skip_flag = f"submodule.{path}.update=none"
+    for step in job.get("steps") or []:
+        if not isinstance(step, dict):
+            continue
+        text = str(step.get("run") or "")
+        if skip_command(path) in text:
+            skips = skipped = True
+        for match in SUBMODULE_UPDATE.finditer(text):
+            if skip_flag in match.group(0):
+                skips = True
+                continue
+            named = _update_paths(match.group(1))
+            if (not named and not skipped) or path in named:
+                inits = True
+        if "actions/checkout" in str(step.get("uses") or ""):
+            value = str((step.get("with") or {}).get("submodules", "")).strip().lower()
+            if value in {"true", "recursive"} and not skipped:
+                inits = True
+    return inits, skips
+
+
+def _allowed(wf_name: str, job_id: str, allow: dict[str, str]) -> str | None:
+    """The allow-list key admitting this job, or None."""
+    for key in (f"{wf_name}:{job_id}", f"{wf_name}:*"):
+        if key in allow:
+            return key
+    return None
+
+
+def restricted_scan(
+    workflow_files: list[pathlib.Path],
+    restricted: dict[str, dict[str, str]],
+    repos: dict[str, str],
+):
+    """`(findings, shape)` for the restricted rule. `shape` counts what was judged: jobs, listed jobs taking each submodule, unlisted jobs skipping it, and the allow-list keys present and absent."""
+    findings: list[tuple[str, str, str]] = []
+    shape: dict = {"jobs": 0, "taking": 0, "skipping": 0, "present": set(), "absent": []}
+    for wf in workflow_files:
+        try:
+            doc = yaml.safe_load(wf.read_text())
+        except yaml.YAMLError as exc:
+            findings.append((str(wf), "<unparseable>", f"cannot parse: {exc}"))
+            continue
+        if not isinstance(doc, dict):
+            continue
+        try:
+            where = str(wf.relative_to(REPO))
+        except ValueError:
+            where = str(wf)
+        for job_id, job in (doc.get("jobs") or {}).items():
+            if not isinstance(job, dict) or not job.get("steps"):
+                continue
+            shape["jobs"] += 1
+            grants = token_grants(job)
+            # Only the restricted paths are judged: `repos` may name other submodules, and those stay unrestricted.
+            for path, allow in sorted(restricted.items()):
+                repo = repos.get(path)
+                if repo is None:
+                    continue
+                key = _allowed(wf.name, job_id, allow)
+                granted = [g for g in grants if g is None or repo in g]
+                inits, skips = submodule_access(job, path)
+                if key is not None:
+                    shape["present"].add(key)
+                    wildcard = key.endswith(":*")
+                    if not granted and (not wildcard or grants or job_takes_submodules(job)):
+                        findings.append(
+                            (
+                                where,
+                                job_id,
+                                (
+                                    f"on the {path} allow-list ({key}) but its App token lacks {repo}: "
+                                    f"add {repo} to its repositories, or its checkout fails with "
+                                    "'Repository not found' on GitHub and nowhere else"
+                                ),
+                            )
+                        )
+                    if skips:
+                        findings.append(
+                            (
+                                where,
+                                job_id,
+                                (
+                                    f"on the {path} allow-list ({key}) but skips {path}: "
+                                    "remove the skip, or remove the allow-list entry"
+                                ),
+                            )
+                        )
+                    if granted and not skips:
+                        shape["taking"] += 1
+                    continue
+                if skips and not inits:
+                    shape["skipping"] += 1
+                if granted:
+                    why = (
+                        "no repositories: list scopes it to every repository the App is installed on"
+                        if any(g is None for g in granted)
+                        else "its repositories: names it"
+                    )
+                    findings.append(
+                        (
+                            where,
+                            job_id,
+                            (
+                                f"App token grants {repo} ({why}), but the job is not on the {path} "
+                                "allow-list (RESTRICTED in .ci/rediacc_ci/quality/workflow_submodule_deps.py): "
+                                f"name the repositories it needs, without {repo}"
+                            ),
+                        )
+                    )
+                if inits:
+                    findings.append(
+                        (
+                            where,
+                            job_id,
+                            (
+                                f"inits {path} but is not on its allow-list: add the step "
+                                f"`run: {skip_command(path)}` before the submodule checkout"
+                            ),
+                        )
+                    )
+    shape["absent"] = sorted(
+        key for allow in restricted.values() for key in allow if key not in shape["present"]
+    )
+    return findings, shape
+
+
+# `WORKFLOW_SUBMODULE_DEPS_LOCK` points the reader rule at another lock file, so a control can plant a reader in a copy of the real lock and drive the real invocation (the lock itself is generated and never hand-edited).
+LOCK = pathlib.Path(
+    os.environ.get("WORKFLOW_SUBMODULE_DEPS_LOCK")
+    or REPO / "scripts" / "ci-runner" / "gates.lock.json"
+)
+
+
+def lock_readers(
+    lock: list[dict], restricted: dict[str, dict[str, str]]
+) -> tuple[list[tuple[str, str, str]], int]:
+    """`(findings, gates judged)`: a gate whose TRACED `paths` names a restricted submodule reads it, so the CI job that runs it must be on that submodule's allow-list.
+
+    The lock and not a regex walk of the job, because the trace already answers "what does this gate read" (path-trace.ts records a read inside a submodule as the bare gitlink path), and walking every job's scripts here widened this gate's own inputs from 17 paths to 22.8% of the tree. `lists` hold names only (a listing of private/ is not a read of the suite), so only `paths` count. A gate run outside a CI step (local-only, or driven by a test) has no job to judge.
+    """
+    findings: list[tuple[str, str, str]] = []
+    judged = 0
+    for entry in lock:
+        ci = entry.get("ci") or {}
+        if ci.get("kind") != "step":
+            continue
+        judged += 1
+        wf_name = pathlib.PurePosixPath(str(ci.get("workflow", ""))).name
+        job_id = str(ci.get("job", ""))
+        for path, allow in sorted(restricted.items()):
+            reads = [p for p in entry.get("paths") or [] if p == path or p.startswith(path + "/")]
+            if reads and _allowed(wf_name, job_id, allow) is None:
+                findings.append(
+                    (
+                        str(ci.get("workflow", "")),
+                        job_id,
+                        (
+                            f"runs {entry.get('id')}, whose traced paths read {reads[0]}, but the job "
+                            f"is not on the {path} allow-list: add `{wf_name}:{job_id}` to RESTRICTED "
+                            "with that gate as its reason, and give the job's App token the repository"
+                        ),
+                    )
+                )
+    return findings, judged
+
+
+def restricted_controls() -> list[str]:
+    """The restricted rule fires on an unlisted grant and on a listed job without one, and stays quiet on the compliant shapes. Planted in fixture workflows against a fixture allow-list, so the controls do not depend on which jobs the real list names."""
+    failures: list[str] = []
+    path, repo = "private/ai-lab", "ai-lab"
+    allow = {path: {"c.yml:listed": "control"}}
+    repos = {path: repo}
+
+    def job(job_id: str, repositories: str, *steps: str) -> str:
+        return (
+            f"jobs:\n  {job_id}:\n    steps:\n"
+            "      - uses: ./.github/actions/app-token\n"
+            "        with:\n"
+            f"          repositories: {repositories}\n" + "".join(f"      {s}\n" for s in steps)
+        )
+
+    checkout = "- uses: actions/checkout@v7\n        with:\n          submodules: true"
+    cases = [
+        (
+            "an unlisted ai-lab grant",
+            job("other", f"console,{repo}", f"- run: {skip_command(path)}", checkout),
+            True,
+        ),
+        ("a listed job without ai-lab in its token", job("listed", "console", checkout), True),
+        ("an unlisted checkout without the skip", job("other", "console", checkout), True),
+        (
+            "a listed job with ai-lab in its token",
+            job("listed", f"console,{repo}", checkout),
+            False,
+        ),
+        (
+            "an unlisted checkout that skips first",
+            job("other", "console", f"- run: {skip_command(path)}", checkout),
+            False,
+        ),
+    ]
+    with tempfile.TemporaryDirectory() as tmp:
+        planted = pathlib.Path(tmp) / "c.yml"
+        for label, text, must_fire in cases:
+            planted.write_text(text)
+            found, _ = restricted_scan([planted], allow, repos)
+            if must_fire and not found:
+                failures.append(f"restricted rule: {label} was not flagged")
+            if not must_fire and found:
+                failures.append(f"restricted rule: {label} was flagged: {found}")
+    step = {"kind": "step", "workflow": ".github/workflows/c.yml"}
+    reader = {"id": "check:x", "paths": [f"{path}/README.md"], "ci": {**step, "job": "other"}}
+    if not lock_readers([reader], allow)[0]:
+        failures.append("restricted rule: a gate reading ai-lab in an unlisted job was not flagged")
+    listed = {**reader, "ci": {**step, "job": "listed"}}
+    lister = {"id": "check:y", "lists": ["private"], "ci": {**step, "job": "other"}}
+    if lock_readers([listed, lister], allow)[0]:
+        failures.append("restricted rule: a listed reader or a listing of private/ was flagged")
+    return failures
+
+
 def run_controls(subs: list[str], scripts: dict[str, str]) -> list[str]:
     """Prove the rule can FIRE and that it is not always firing.
 
@@ -694,6 +1023,7 @@ def run_controls(subs: list[str], scripts: dict[str, str]) -> list[str]:
         if found:
             failures.append("a job touching no submodule source was flagged")
 
+    failures.extend(restricted_controls())
     return failures
 
 
@@ -728,6 +1058,26 @@ def main() -> int:
         )
         return 1
 
+    repos, missing = restricted_repos((REPO / ".gitmodules").read_text(), RESTRICTED)
+    if missing:
+        for path in missing:
+            print(
+                f"{RED}x{NC} {path} is on RESTRICTED but .gitmodules does not register it, so its rule matches nothing"
+            )
+        return 1
+    restricted, shape = restricted_scan(workflow_files, RESTRICTED, repos)
+    try:
+        lock = json.loads(LOCK.read_text())
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"{RED}x{NC} {LOCK} cannot be read ({exc}), so no gate's reads can be judged")
+        return 1
+    lock_findings, gates_judged = lock_readers(lock, RESTRICTED)
+    if gates_judged == 0:
+        print(f"{RED}x{NC} the gate lock names no CI step, so the reader rule judged nothing")
+        return 1
+    restricted += lock_findings
+
+    rc = 0
     if findings:
         for wf, job, why in findings:
             print(f"{RED}x{NC} {wf}: job '{job}': {why}")
@@ -748,16 +1098,39 @@ def main() -> int:
         print("          client-id: ${{ env.BWS_APP_ID }}")
         print("          private-key: ${{ env.BWS_GITHUB_APP_PRIVATE_KEY }}")
         print("          repositories: console,renet,account,elite,homebrew-tap")
+        for path in sorted(repos):
+            print(f"      - name: Skip {path} (off its allow-list)")
+            print(f"        run: {skip_command(path)}")
         print("      - uses: actions/checkout@<pinned>")
         print("        with:")
         print("          submodules: true")
         print("          token: ${{ steps.app-token.outputs.token }}")
-        return 1
+        rc = 1
+    else:
+        print(
+            f"{GREEN}v{NC} {jobs_scanned} job(s) across {len(workflow_files)} workflow(s): every reader checks out its submodules"
+        )
 
+    for path, allow in sorted(RESTRICTED.items()):
+        print(f"  {path} allow-list:")
+        for key, reason in sorted(allow.items()):
+            state = "present" if key in shape["present"] else "absent, no such job yet"
+            print(f"    {key} [{state}]: {reason}")
+    if restricted:
+        for wf, job, why in restricted:
+            print(f"{RED}x{NC} {wf}: job '{job}': {why}")
+        print(
+            f"{RED}x{NC} {len(restricted)} restricted-submodule finding(s). Do not widen the allow-list to pass;"
+        )
+        print("  a job joins it only when a gate it runs reads the submodule, with that reason.")
+        return 1
     print(
-        f"{GREEN}v{NC} {jobs_scanned} job(s) across {len(workflow_files)} workflow(s): every reader checks out its submodules"
+        f"{GREEN}v{NC} {shape['jobs']} job(s): {shape['taking']} listed job(s) take "
+        f"{', '.join(sorted(repos))}, {shape['skipping']} skip {', '.join(sorted(repos))} explicitly, "
+        f"{len(shape['absent'])} allow-list entr{'y' if len(shape['absent']) == 1 else 'ies'} not yet present, "
+        f"{gates_judged} CI gate(s) judged for reads"
     )
-    return 0
+    return rc
 
 
 if __name__ == "__main__":

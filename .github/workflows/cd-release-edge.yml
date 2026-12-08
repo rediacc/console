@@ -117,6 +117,8 @@ jobs:
 
       # Re-checkout with submodules using app token (needed for submodule
       # branch check, and the credential the version tag push rides)
+      - name: Skip private/ai-lab (off its allow-list in workflow_submodule_deps.py)
+        run: git config --global submodule.private/ai-lab.update none
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0  # Full history needed for merge-base --is-ancestor in submodule divergence check
@@ -362,6 +364,8 @@ jobs:
           preset: cd
           repositories: console,renet,account,homebrew-tap,elite
 
+      - name: Skip private/ai-lab (off its allow-list in workflow_submodule_deps.py)
+        run: git config --global submodule.private/ai-lab.update none
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: needs.init.outputs.workers_only != 'true'
         with:
@@ -733,6 +737,8 @@ jobs:
           preset: cd
           repositories: console,renet,account,homebrew-tap,elite
 
+      - name: Skip private/ai-lab (off its allow-list in workflow_submodule_deps.py)
+        run: git config --global submodule.private/ai-lab.update none
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: steps.owed.outputs.owed == 'true'
         with:

@@ -319,6 +319,8 @@ jobs:
           client-id: ${{ env.BWS_APP_ID }}
           private-key: ${{ env.BWS_GITHUB_APP_PRIVATE_KEY }}
           preset: cd
+          # console only: mark_production writes the production tag and the latest release of GITHUB_REPOSITORY, and an unset list would scope this write token to every repository the App is installed on, private/ai-lab included.
+          repositories: console
 
       # AFTER verification, never before: the markers are a claim that this
       # version is live and serving, so they must not be written by a promotion

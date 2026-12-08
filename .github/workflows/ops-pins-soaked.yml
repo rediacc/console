@@ -56,6 +56,10 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # Written before the credential steps below, which the pins-soaked invariant (ci_workflow_invariants.py) holds back to back with nothing between them.
+      - name: Skip private/ai-lab (off its allow-list in workflow_submodule_deps.py)
+        run: git config --global submodule.private/ai-lab.update none
+
       # The private submodules hold sites the drivers read (private/renet/go.mod, the account
       # manifests, the renet image tags and cephpkg.go). Without them the 2026-10-22 run
       # refused npm, go-mod, toolchain:go and the renet images with "declared submodule(s) not

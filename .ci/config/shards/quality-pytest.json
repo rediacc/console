@@ -946,6 +946,7 @@
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_swallowed_failures.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_vacuity_floors.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_watchdog_binary_exec_guard.py",
+        "pytest:.ci/rediacc_ci/tests/gates/test_gate_workflow_submodule_deps.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_workflow_sudo_preserve_env.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_worklist_env_registry.py",
         "pytest:.ci/rediacc_ci/tests/test_action_scripts.py",

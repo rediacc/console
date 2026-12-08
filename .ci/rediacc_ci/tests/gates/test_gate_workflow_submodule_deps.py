@@ -1,0 +1,256 @@
+"""Both directions of the restricted-submodule rule in `.ci/rediacc_ci/quality/workflow_submodule_deps.py` (PLAN-sma-foundation.md SF3).
+
+THE RULE. private/ai-lab holds the private scenario suite, so only the jobs on `RESTRICTED["private/ai-lab"]` may read it: their App token names `ai-lab`, and every other job that inits submodules skips it explicitly (`git config --global submodule.private/ai-lab.update none` before the checkout, or `-c submodule.private/ai-lab.update=none` on a pathless `git submodule update`). An App token with no `repositories:` is scoped to every repository the App is installed on, so it grants ai-lab too.
+
+WHY BOTH DIRECTIONS. A rule that only refuses an unlisted grant passes a listed job whose token lacks ai-lab, and that job fails its checkout on GitHub with "Repository not found" while every local run is green. A rule that only checks listed jobs lets the suite leak into fifty jobs. Each refusal below has a sibling case the rule must admit, and the real workflow tree is judged with a planted grant so the green on the tree is a green that could have been red.
+"""
+
+import json
+import os
+import pathlib
+import subprocess
+import sys
+
+from rediacc_ci import paths
+from rediacc_ci.quality import workflow_submodule_deps as wsd
+from rediacc_ci.tests.gates import harness
+
+AI_LAB = "private/ai-lab"
+REPOS = {AI_LAB: "ai-lab", "private/renet": "renet"}
+ALLOW = {
+    AI_LAB: {
+        "fx.yml:listed": "fixture: a job that reads the suite",
+        "dedicated.yml:*": "fixture: a workflow that exists for the suite",
+    }
+}
+CHECKOUT = "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
+SKIP = f"git config --global submodule.{AI_LAB}.update none"
+
+
+def token(repos: str | None) -> str:
+    lines = ["      - uses: ./.github/actions/app-token", "        id: app-token", "        with:"]
+    lines.append("          client-id: x")
+    if repos is not None:
+        lines.append(f"          repositories: {repos}")
+    return "\n".join(lines)
+
+
+def checkout(submodules: str | None = "true") -> str:
+    lines = [f"      - uses: {CHECKOUT}"]
+    if submodules is not None:
+        lines += ["        with:", f"          submodules: {submodules}"]
+    return "\n".join(lines)
+
+
+def run(cmd: str) -> str:
+    return f"      - run: {cmd}"
+
+
+def workflow(job: str, *steps: str) -> str:
+    return f"jobs:\n  {job}:\n    runs-on: ubuntu-slim\n    steps:\n" + "\n".join(steps) + "\n"
+
+
+def judge(root: pathlib.Path, name: str, text: str):
+    path = root / name
+    path.write_text(text, encoding="utf-8")
+    findings, _shape = wsd.restricted_scan([path], ALLOW, REPOS)
+    return findings
+
+
+def joined(findings) -> str:
+    return "\n".join(f"{wf}: {job}: {why}" for wf, job, why in findings)
+
+
+def test_unlisted_job_with_ai_lab_token_is_refused(gate):
+    gate.log_test("an ai-lab grant in a job off the allow-list fails, naming the job")
+    with harness.temp_dir() as root:
+        found = judge(
+            root,
+            "fx.yml",
+            workflow("other", token("console,renet,ai-lab"), run(SKIP), checkout()),
+        )
+        gate.assert_eq(len(found), 1, "one finding for the unlisted grant")
+        gate.assert_contains(joined(found), "other", "names the job")
+        gate.assert_contains(joined(found), "grants ai-lab", "names the grant")
+    gate.log_pass("an unlisted job whose token names ai-lab is refused")
+
+
+def test_unlisted_job_with_unscoped_token_is_refused(gate):
+    gate.log_test("a token with no repositories: list grants every installed repo, ai-lab included")
+    with harness.temp_dir() as root:
+        found = judge(root, "fx.yml", workflow("other", token(None), run("echo hi")))
+        gate.assert_eq(len(found), 1, "one finding for the unscoped token")
+        gate.assert_contains(joined(found), "no repositories:", "says why the grant is implied")
+    gate.log_pass("an unscoped App token off the allow-list is refused")
+
+
+def test_listed_job_without_ai_lab_token_is_refused(gate):
+    gate.log_test("a listed job whose token lacks ai-lab fails: its checkout cannot read the suite")
+    with harness.temp_dir() as root:
+        found = judge(root, "fx.yml", workflow("listed", token("console,renet"), checkout()))
+        gate.assert_eq(len(found), 1, "one finding for the missing grant")
+        gate.assert_contains(joined(found), "lacks ai-lab", "names the missing grant")
+    gate.log_pass("a listed job whose token lacks ai-lab is refused")
+
+
+def test_listed_job_that_skips_ai_lab_is_refused(gate):
+    gate.log_test("a listed job that skips ai-lab contradicts its own allow-list entry")
+    with harness.temp_dir() as root:
+        found = judge(
+            root,
+            "fx.yml",
+            workflow("listed", token("console,ai-lab"), run(SKIP), checkout()),
+        )
+        gate.assert_eq(len(found), 1, "one finding for the contradiction")
+        gate.assert_contains(joined(found), "skips private/ai-lab", "names the skip")
+    gate.log_pass("a listed job that skips ai-lab is refused")
+
+
+def test_listed_job_with_ai_lab_token_is_admitted(gate):
+    gate.log_test("CONTROL: a listed job with ai-lab in its token and a full checkout passes")
+    with harness.temp_dir() as root:
+        found = judge(root, "fx.yml", workflow("listed", token("console,renet,ai-lab"), checkout()))
+        gate.assert_eq(joined(found), "", "a listed reader is admitted")
+        found = judge(
+            root, "dedicated.yml", workflow("anyjob", token("console,ai-lab"), checkout())
+        )
+        gate.assert_eq(joined(found), "", "a job of a whole-file entry is admitted")
+    gate.log_pass("listed jobs, a whole-file entry included, are admitted")
+
+
+def test_unlisted_checkout_must_skip_ai_lab(gate):
+    gate.log_test("an unlisted submodule checkout without the skip fails; with it, it passes")
+    with harness.temp_dir() as root:
+        found = judge(root, "fx.yml", workflow("other", token("console,renet"), checkout()))
+        gate.assert_eq(len(found), 1, "a checkout that would clone ai-lab is refused")
+        gate.assert_contains(joined(found), SKIP, "the finding carries the fix")
+        found = judge(
+            root, "fx.yml", workflow("other", token("console,renet"), checkout("recursive"))
+        )
+        gate.assert_eq(len(found), 1, "submodules: recursive is the same checkout")
+        found = judge(
+            root, "fx.yml", workflow("other", token("console,renet"), checkout(), run(SKIP))
+        )
+        gate.assert_eq(len(found), 1, "a skip AFTER the checkout skips nothing")
+        found = judge(
+            root, "fx.yml", workflow("other", token("console,renet"), run(SKIP), checkout())
+        )
+        gate.assert_eq(joined(found), "", "a skip before the checkout is admitted")
+        found = judge(root, "fx.yml", workflow("other", checkout(None), run("echo hi")))
+        gate.assert_eq(joined(found), "", "a job with no submodules and no token is admitted")
+    gate.log_pass("an unlisted checkout is refused until it skips ai-lab first")
+
+
+def test_pathless_submodule_update_must_skip_ai_lab(gate):
+    gate.log_test("a pathless git submodule update clones ai-lab unless told not to")
+    with harness.temp_dir() as root:
+        tok = token("console,renet")
+        found = judge(root, "fx.yml", workflow("other", tok, run("git submodule update --init")))
+        gate.assert_eq(len(found), 1, "a pathless update off the list is refused")
+        cmd = f"git -c submodule.{AI_LAB}.update=none submodule update --init --depth 1"
+        found = judge(root, "fx.yml", workflow("other", tok, run(cmd)))
+        gate.assert_eq(joined(found), "", "the -c skip on the same command is admitted")
+        cmd = "git submodule update --init --depth 1 private/renet"
+        found = judge(root, "fx.yml", workflow("other", tok, run(cmd)))
+        gate.assert_eq(joined(found), "", "a targeted update of another submodule is admitted")
+        cmd = f"git submodule update --init {AI_LAB}"
+        found = judge(root, "fx.yml", workflow("other", tok, run(cmd)))
+        gate.assert_eq(len(found), 1, "a targeted update of ai-lab off the list is refused")
+    gate.log_pass("pathless and targeted updates are judged by what they clone")
+
+
+def test_gate_reading_ai_lab_in_an_unlisted_job_is_refused(gate):
+    gate.log_test("a gate whose traced paths read private/ai-lab must run in a listed job")
+    step = {"kind": "step", "workflow": ".github/workflows/fx.yml"}
+    reader = {
+        "id": "check:reads-suite",
+        "paths": [f"{AI_LAB}/sim/run.ts"],
+        "ci": {**step, "job": "other"},
+    }
+    found, judged = wsd.lock_readers([reader], ALLOW)
+    gate.assert_eq(len(found), 1, "the unlisted reader is a finding")
+    gate.assert_eq(judged, 1, "the one CI gate was judged")
+    gate.assert_contains(joined(found), "check:reads-suite", "names the gate")
+    gate.assert_contains(joined(found), "fx.yml:other", "names the allow-list key to add")
+    listed = {**reader, "ci": {**step, "job": "listed"}}
+    whole = {
+        **reader,
+        "ci": {"kind": "step", "workflow": ".github/workflows/dedicated.yml", "job": "x"},
+    }
+    lister = {"id": "check:lists", "lists": ["private"], "ci": {**step, "job": "other"}}
+    renet = {"id": "check:renet", "paths": ["private/renet"], "ci": {**step, "job": "other"}}
+    local = {"id": "check:local", "paths": [AI_LAB], "ci": {"kind": "local"}}
+    found, judged = wsd.lock_readers([listed, whole, lister, renet, local], ALLOW)
+    gate.assert_eq(
+        joined(found), "", "listed readers, a listing, another submodule and a local gate pass"
+    )
+    gate.assert_eq(judged, 4, "the local-only gate is not judged")
+    gate.log_pass("a gate reading the suite outside the allow-list is refused")
+
+
+def test_real_lock_names_no_unlisted_reader(gate):
+    gate.log_test("the real gate lock: every gate that reads private/ai-lab runs in a listed job")
+    lock = json.loads(wsd.LOCK.read_text(encoding="utf-8"))
+    found, judged = wsd.lock_readers(lock, wsd.RESTRICTED)
+    gate.assert_eq(judged > 300, True, "hundreds of CI gates are judged")
+    gate.assert_eq(joined(found), "", "no unlisted job runs a gate that reads the suite")
+    gate.log_pass("the real lock carries no unlisted reader")
+
+
+def test_gitmodules_without_the_restricted_submodule_fails(gate):
+    gate.log_test("a restricted path missing from .gitmodules is a broken rule, never a pass")
+    text = '[submodule "private/renet"]\n\tpath = private/renet\n\turl = https://github.com/rediacc/renet.git\n'
+    repos, missing = wsd.restricted_repos(text, ALLOW)
+    gate.assert_eq(missing, [AI_LAB], "the missing restricted path is reported")
+    gate.assert_eq(repos, {}, "nothing is judged against a submodule that is not there")
+    text += '[submodule "private/ai-lab"]\n\tpath = private/ai-lab\n\turl = https://github.com/rediacc/ai-lab.git\n'
+    repos, missing = wsd.restricted_repos(text, ALLOW)
+    gate.assert_eq(repos, {AI_LAB: "ai-lab"}, "the repository name comes from the url")
+    gate.assert_eq(missing, [], "nothing is missing once it is registered")
+    gate.log_pass("the rule refuses to run against a .gitmodules that lost the submodule")
+
+
+def test_real_tree_is_clean_and_a_planted_grant_turns_it_red(gate):
+    gate.log_test("the real workflows pass, and one planted ai-lab grant in them fails")
+    workflows = sorted(wsd.WORKFLOWS.glob("*.yml"))
+    gate.assert_eq(len(workflows) > 20, True, "the real workflow tree is visible")
+    repos, missing = wsd.restricted_repos(
+        (paths.from_root(".gitmodules")).read_text(encoding="utf-8"), wsd.RESTRICTED
+    )
+    gate.assert_eq(missing, [], ".gitmodules registers every restricted submodule")
+    findings, shape = wsd.restricted_scan(workflows, wsd.RESTRICTED, repos)
+    gate.assert_eq(joined(findings), "", "the real tree carries no restricted finding")
+    gate.assert_eq(shape["skipping"] > 20, True, "dozens of jobs skip ai-lab explicitly")
+    gate.assert_eq(shape["taking"] >= 1, True, "at least one listed job takes ai-lab")
+
+    real = wsd.WORKFLOWS / "ci-quality.yml"
+    text = real.read_text(encoding="utf-8")
+    marker = "repositories: console,renet,account,elite,homebrew-tap\n"
+    gate.assert_contains(text, marker, "the plant has a site in ci-quality.yml")
+    with harness.temp_dir() as root:
+        planted = root / "ci-quality.yml"
+        planted.write_text(
+            text.replace(marker, "repositories: console,renet,account,elite,homebrew-tap,ai-lab\n"),
+            encoding="utf-8",
+        )
+        findings, _ = wsd.restricted_scan([planted], wsd.RESTRICTED, repos)
+        gate.assert_eq(len(findings) > 0, True, "the planted grant is caught on the real file")
+        gate.assert_contains(joined(findings), "grants ai-lab", "named as a grant")
+    gate.log_pass("the real tree is green and turns red on a planted grant")
+
+
+def test_real_gate_invocation_prints_its_shape(gate):
+    gate.log_test("the gate by its real command exits 0 and prints the counts it judged")
+    result = subprocess.run(
+        [sys.executable, "-m", "rediacc_ci.quality.workflow_submodule_deps"],
+        check=False,
+        cwd=paths.from_root("."),
+        env={**os.environ, "PYTHONPATH": str(paths.from_root(".ci"))},
+        capture_output=True,
+        text=True,
+        timeout=300,
+    )
+    gate.assert_exit(0, result, "the real gate is green on the real tree")
+    gate.assert_contains(result.stdout, "skip private/ai-lab explicitly", "the shape line prints")
+    gate.assert_contains(result.stdout, "allow-list", "the allow-list is printed every run")
+    gate.log_pass("the real gate is green and prints its shape")
