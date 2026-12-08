@@ -233,9 +233,10 @@ All steps run through `./rdc.sh --config eu-bench term connect mail@hostinger -c
 - [ ] H4 [live] ManageSieve (Design 5 step 5): `ENABLE_MANAGESIEVE=1` in the `mail-server` environment, applied with `renet compose -- up -d mail-server`.
   Owns: none. Accept: inside the repo `ss -ltn` shows port 4190 on the service's 127.x renet address only; `timeout 5 bash -c '</dev/tcp/mail.rediacc.io/4190'` from this machine fails; a ManageSieve `LISTSCRIPTS` for `alerts@rediacc.io` over the service name returns `"recipients" ACTIVE`; IMAP on 993 answers after the recreate.
   Needs: none
-- [ ] O1 [live] ops-health to the alerts list: set `OPS_ALERT_EMAILS` to `alerts@rediacc.io` in the store and redeploy with `python3 -m rediacc_ci.ops.deploy_ops_health`.
+- [x] O1 [live] ops-health to the alerts list: set `OPS_ALERT_EMAILS` to `alerts@rediacc.io` in the store and redeploy with `python3 -m rediacc_ci.ops.deploy_ops_health`.
   Owns: none. Accept: deploy rc 0 and the ops-health `mailer` probe green with 1 recipient.
   Needs: none
+    (ticked) 2026-12-08T12:38:10Z by d778be9d: deployed OPS_ALERT_EMAILS matches the store value; mailer probe rc=0 green with 1 recipient; evidence /tmp/writers-now/1121-1-20261208T1155Z-evidence-prod.md
 - [ ] P1 [live] Production: an edge Worker deploy through `npm run release:local -- --channel edge --workers-only` after X2 and H1-H3, with the rollback version recorded; then one real contact submission on eu from a `@rediacc.io` address.
   Owns: none. Accept: release rc 0 with the rollback id in the tick; the contact mail arrives in `contact@rediacc.com` and, through the list, in muhammed's `Rediacc-Contact` folder, Reply-To the submitter, subject `[Contact] ...`.
   Needs: bench-deploy

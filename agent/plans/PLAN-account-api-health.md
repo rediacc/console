@@ -81,8 +81,9 @@ Rulings 6 and 7 (ASKED:2026-11-28T10:49Z, the merge gate with its local fallback
 - [ ] L1 [live] Bench drill: deploy the bench account Worker with one forensics secret set (a half-config) through deploy_bench; `edge_region_smoke.py --origin` against it exits 1 and the emergency mail arrives (SES MessageId recorded, address never printed); after the secret is removed the smoke is green, and the ops-health recovery mail for the bench probe arrives.
   - Local-route: deploy-bench -- deploy_bench and edge_region_smoke.py run from this machine against the bench account Worker
   - Accept: both smoke runs recorded here with their rc (1, then 0) and both MessageIds read from the release-side record and the ops-health `/v1/status` mail_log.
-- [ ] L2 [live] Production read-only proof: D-smoke green on eu, us and asia after the redeploy that carries account 19e01bd2.
+- [x] L2 [live] Production read-only proof: D-smoke green on eu, us and asia after the redeploy that carries account 19e01bd2.
   - Accept: `PYTHONPATH=.ci python3 -m rediacc_ci.deploy.account_api_smoke --origin https://<domain>` rc 0 for each regions.json domain, outputs recorded here.
+    (ticked) 2026-12-08T12:38:07Z by d778be9d: production API smoke rc=0 on eu, us and asia against branch release d1b604d8 carrying the account code; evidence /tmp/writers-now/1121-1-20261208T1155Z-evidence-prod.md
 - [x] LP-bench [live] A fresh bench receipt after B1 and B2 land (the bench [vars] parity fix deployed with deploy_bench), recorded and ticked through `worklist.py --live-proof`.
   Accept: live-proof bench account-smoke
     (ticked) 2026-12-03T18:47:24Z by d778be9d: live-proof lp-6e53a1f16ddb VERIFIED bench account-smoke rc=0 at proof snapshot 9e076e2eb71e

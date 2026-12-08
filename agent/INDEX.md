@@ -464,7 +464,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 
 | Plan | Status | lines | open | ticked | bytes |
 |---|---|---|---|---|---|
-| `agent/plans/PLAN-account-api-health.md` | approved | 92 | 4 | 8 | 22016 |
+| `agent/plans/PLAN-account-api-health.md` | approved | 93 | 3 | 9 | 22232 |
 | `agent/plans/PLAN-account-notices.md` | approved | 160 | 1 | 16 | 44157 |
 | `agent/plans/PLAN-account-sidebar-redesign.md` | approved | 439 | 3 | 12 | 65125 |
 | `agent/plans/PLAN-add-chunkstore-backup-verb.md` | compacted | 64 | 0 | 0 | 5651 |
@@ -537,7 +537,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-console-run-timings.md` | approved | 46 | 1 | 5 | 12163 |
 | `agent/plans/PLAN-consolidation-pressure.md` | compacted | 60 | 0 | 10 | 5277 |
 | `agent/plans/PLAN-csi-staging-redesign.md` | proposed | 79 | 4 | 8 | 15130 |
-| `agent/plans/PLAN-d1-eu-jurisdiction.md` | approved | 96 | 17 | 5 | 21768 |
+| `agent/plans/PLAN-d1-eu-jurisdiction.md` | approved | 97 | 16 | 6 | 22105 |
 | `agent/plans/PLAN-d1-scaling.md` | approved | 220 | 11 | 20 | 46070 |
 | `agent/plans/PLAN-datastore-migrate-correctness.md` | proposed | 91 | 2 | 11 | 19867 |
 | `agent/plans/PLAN-detached-jobs.md` | approved | 1068 | 8 | 33 | 195366 |
@@ -547,7 +547,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-duplication-angle.md` | compacted | 37 | 0 | 0 | 2630 |
 | `agent/plans/PLAN-durable-reports-and-push-inbox.md` | compacted | 52 | 0 | 0 | 3692 |
 | `agent/plans/PLAN-elite-to-onprem-rename.md` | proposed | 94 | 18 | 1 | 29234 |
-| `agent/plans/PLAN-email-sender-separation.md` | approved | 267 | 6 | 12 | 48423 |
+| `agent/plans/PLAN-email-sender-separation.md` | approved | 268 | 5 | 13 | 48628 |
 | `agent/plans/PLAN-email-templates.md` | approved | 64 | 2 | 8 | 9714 |
 | `agent/plans/PLAN-enterprise-isolation.md` | executing | 221 | 6 | 28 | 42086 |
 | `agent/plans/PLAN-enterprise-tenants.md` | approved | 488 | 15 | 32 | 68440 |
@@ -585,7 +585,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-fu-surfaces.md` | approved | 75 | 14 | 0 | 9526 |
 | `agent/plans/PLAN-funnel-metrics.md` | approved | 73 | 3 | 6 | 12751 |
 | `agent/plans/PLAN-gh-swallow-gates-audit.md` | compacted | 49 | 0 | 6 | 4454 |
-| `agent/plans/PLAN-ghcr-registry-cleanup.md` | proposed | 56 | 5 | 2 | 13406 |
+| `agent/plans/PLAN-ghcr-registry-cleanup.md` | proposed | 59 | 2 | 5 | 14260 |
 | `agent/plans/PLAN-git-history-media-rewrite.md` | compacted | 37 | 0 | 0 | 2958 |
 | `agent/plans/PLAN-git-ignore-aware-discover.md` | compacted | 57 | 0 | 10 | 4730 |
 | `agent/plans/PLAN-github-actions-workflow-run-trigger-fix.md` | compacted | 54 | 0 | 0 | 3927 |
@@ -673,7 +673,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-rmcp-remote-worker.md` | approved | 162 | 9 | 18 | 40424 |
 | `agent/plans/PLAN-rmcp-writeback.md` | approved | 102 | 3 | 14 | 22385 |
 | `agent/plans/PLAN-root-api-token.md` | approved | 323 | 2 | 13 | 44321 |
-| `agent/plans/PLAN-root-grants.md` | approved | 327 | 8 | 11 | 35091 |
+| `agent/plans/PLAN-root-grants.md` | approved | 328 | 7 | 12 | 35316 |
 | `agent/plans/PLAN-run-animations.md` | approved | 220 | 14 | 21 | 50750 |
 | `agent/plans/PLAN-run-result-store.md` | approved | 82 | 3 | 4 | 20176 |
 | `agent/plans/PLAN-runtime-caller-identity.md` | compacted | 39 | 0 | 0 | 2546 |
@@ -696,7 +696,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-sma-command-knowledge.md` | approved | 149 | 17 | 5 | 36917 |
 | `agent/plans/PLAN-sma-content-translation.md` | approved | 144 | 16 | 4 | 29712 |
 | `agent/plans/PLAN-sma-executor-cost.md` | approved | 161 | 18 | 6 | 36842 |
-| `agent/plans/PLAN-sma-foundation.md` | approved | 107 | 10 | 2 | 23672 |
+| `agent/plans/PLAN-sma-foundation.md` | approved | 108 | 9 | 3 | 23965 |
 | `agent/plans/PLAN-sma-gpu-check.md` | approved | 112 | 13 | 0 | 25738 |
 | `agent/plans/PLAN-sma-guardrails.md` | approved | 193 | 20 | 6 | 41766 |
 | `agent/plans/PLAN-sma-onprem-ai.md` | approved | 182 | 16 | 3 | 32205 |
