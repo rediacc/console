@@ -1207,8 +1207,21 @@ LEASE_ROOT_TEXT = re.compile(r"\.claude/worktrees(?![\w-])(?:/[^\s'\"`]*)?")
 # A FLAG, A CONFIG KEY OR A LONGER WORD IS NOT THE SUBCOMMAND (#e1f04bb8). Measured 2026-12-08: running a lease's test-block_destructive_git_restore.py was refused as `git worktree add`, with no worktree verb in the file. Its strings `"git restore --staged --worktree ."`, `"... -c core.worktree=%s ..."` and `"rediacc-worktrees"` each held the substring, and that licensed `_filled_sequences` to fill the unknown `*argv` of its helper `["git", "-C", cwd, *argv]` with `worktree add`. So a mention is `worktree` standing as a word git can read as its subcommand: not after a word character or a `.` (`core.worktree`, `x_worktree`), not as a flag (`--worktree`, `-worktree`), not followed by a word character or `-` (`worktrees`, `worktree-x`). A bare `worktree` word, `"worktree"`, `alias.wt=worktree` and `GIT_CONFIG_VALUE_0=worktree` still are. A source escape (`\t`, `\x09`) is read as the break it spells first, so `"git\tworktree\tadd"` still names it.
 SUBCOMMAND_WORD = re.compile(r"(?<![\w.])(?<!--)(?<![\s'\"`]-)worktree(?![\w-])")
 SOURCE_ESCAPE = re.compile(
-    r"\\(?:x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4}|U[0-9a-fA-F]{8}|N\{[^}]*\}|[0-7]{1,3}|.)"
+    r"\\(?:x([0-9a-fA-F]{2})|u([0-9a-fA-F]{4})|U([0-9a-fA-F]{8})|u\{([0-9a-fA-F]{1,6})\}|N\{[^}]*\}|([0-7]{1,3})|(.))",
+    re.DOTALL,
 )
+# AN ESCAPE IS READ AS THE CHARACTER IT SPELLS (review a6d0a620.1). Read as a space, `"run.sh worktree \x61dd"` (JS and Python read `run.sh worktree add`) became `run.sh worktree  dd`, which OTHER_TOOL_SUBCOMMAND then dropped as a run.sh verb. A code escape (`\xNN`, `\uNNNN`, `\u{...}`, `\UNNNNNNNN`, octal) is its code point; a control-letter escape both JS and Python read as one (`\b`, `\f`, `\n`, `\r`, `\t`, `\v`) and `\N{...}` are a break; any other escaped character is itself (`\a` is `a` to JS, which is the reading that refuses), so `\worktree` still reads `worktree`.
+ESCAPE_BREAKS = "bfnrtv"
+
+
+def _decode_escape(m):
+    """The text one SOURCE_ESCAPE match spells: its code point, a space for a control escape, the character itself otherwise."""
+    code = next((g for g in m.groups()[:5] if g is not None), None)
+    if code is not None:
+        value = int(code, 8 if m.group(5) is not None else 16)
+        return " " if value < 32 or value > 0x10FFFF else chr(value)
+    other = m.group(6)
+    return " " if other is None or other in ESCAPE_BREAKS or other.isspace() else other
 
 
 # ANOTHER TOOL'S SUBCOMMAND IS NOT GIT'S (#3e6de535). Measured 2026-12-08: an edited scripts/ci-runner/path-trace.ts refused `npx tsx scripts/ci-runner/path-trace.ts --selftest` (rc 2) with no worktree verb in the file. Its message template "re-trace in a lease (./run.sh worktree lease)" was its only `worktree` outside a comment, and it licensed `_filled` to fill the `${fx}` holes of its traced command `git init -q ${fx} && git -C ${fx} ...` with `worktree add`. So a `worktree` that `run.sh` precedes and a plain lowercase word follows in the same text (`./run.sh worktree lease`, `run.sh worktree gc`), a word that is not a git worktree subcommand, names the run.sh verb group, not git's, and is dropped from the mention reading. Nothing else is: `"worktree"`, `"git worktree " + verb`, `worktree ${verb}`, `run.sh worktree ${verb}`, an alias or config value, and a `worktree` no `run.sh` precedes still license the fill, unless the comment or prose reading drops it first.
@@ -1231,7 +1244,7 @@ OTHER_TOOL_SUBCOMMAND = re.compile(
 
 def _mentions_worktree(text):
     """Does `text` name `worktree` as a word that can be git's subcommand (`SUBCOMMAND_WORD`), outside a lease path (`.claude/worktrees[/...]`) and outside another tool's subcommand (`OTHER_TOOL_SUBCOMMAND`)?"""
-    bare = " " + SOURCE_ESCAPE.sub(" ", LEASE_ROOT_TEXT.sub(" ", text))
+    bare = " " + SOURCE_ESCAPE.sub(_decode_escape, LEASE_ROOT_TEXT.sub(" ", text))
     bare = OTHER_TOOL_SUBCOMMAND.sub(" ", bare)
     return bool(SUBCOMMAND_WORD.search(bare))
 
@@ -1486,7 +1499,8 @@ PROSE_MARKS = frozenset("=$`{}();|&<>")
 
 def _prose_literal(content):
     """Does a string literal's content read as a sentence that mentions `worktree` and could not be a piece of a git command line? Such a literal is dropped from the script arm's phrase reading (`_code_text`)."""
-    bare = PHRASE_NOISE.sub("", content).lower()
+    # An escape is read as what it spells before the backslashes go (review a6d0a620.1): `\x61dd` is `add`, a judged verb, never the word `x61dd`.
+    bare = PHRASE_NOISE.sub("", SOURCE_ESCAPE.sub(_decode_escape, content)).lower()
     if "worktree" not in bare or PROSE_MARKS & set(bare):
         return False
     words = re.findall(r"[a-z0-9]+", bare)
@@ -1777,6 +1791,13 @@ def _file_verdict(family, text, depth):
     masked = _mask_file_names(text)
     if _spells_invocation(masked) or _runs_git_phrase(_code_text(family, masked)):
         return "script"
+    # A JS literal's escape spells its character (review a6d0a620.1): `execSync("git worktree \x61dd x")` runs the verb, so both readings are made again on the decoded text.
+    if family in SLASH_FAMILIES and SOURCE_ESCAPE.search(masked):
+        decoded = SOURCE_ESCAPE.sub(_decode_escape, _code_text(family, masked))
+        if _spells_invocation(SOURCE_ESCAPE.sub(_decode_escape, masked)) or _runs_git_phrase(
+            decoded
+        ):
+            return "script"
     if family == "shell":
         return shell_verdict(text, depth)
     return _code_verdict(family, text, depth)

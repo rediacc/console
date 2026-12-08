@@ -685,6 +685,47 @@ GIT_SHAPES_REFUSED = {
             "traceCommand(`git init -q ${fx} && git -C ${fx} read-tree --empty && git -C ${fx} ls-files -s >/dev/null && git ls-files -z >/dev/null && cat conf/x.txt >/dev/null`);\n"
         ),
     ),
+    # Review a6d0a620.1: an escape spells its character. `\x61dd` and `\u0061dd` read as a space made `run.sh worktree  dd`, which the run.sh narrowing dropped as another tool's verb; the bare template twin read `x61dd` as a word and was dropped as prose; a spawn literal's escape hid the verb from both phrase readings. Each was admitted before the decode (rc 0 against the guard at 7a28439045).
+    "run_sh_escaped_holes.ts": (
+        "npx tsx",
+        (
+            "import { spawnSync } from 'node:child_process';\n"
+            "const hint = `(./run.sh worktree \\x61dd)`;\n"
+            "const whole = (m: string) => m;\n"
+            "const shown = 'a', CARRY_EXEMPT_REL = 'b', fx = '/tmp/fx';\n"
+            "whole(`reads untracked files no manifest node builds (${shown}); no needs edge, paths or whole-tree hash covers an untracked file, so this verdict is not a fix. Local state a clean checkout never has: delete it, or re-trace in a lease (./run.sh worktree lease). Output CI has too: add the gate to ${CARRY_EXEMPT_REL} with kind cache`);\n"
+            "for (const a of [['init', '-q'], ['add', '-A']]) spawnSync('git', a);\n"
+            "traceCommand(`git init -q ${fx} && git -C ${fx} read-tree --empty && git -C ${fx} ls-files -s >/dev/null && git ls-files -z >/dev/null && cat conf/x.txt >/dev/null`);\n"
+        ),
+    ),
+    "run_sh_escaped_u_holes.ts": (
+        "npx tsx",
+        (
+            "import { spawnSync } from 'node:child_process';\n"
+            "const hint = `(./run.sh worktree \\u0061dd)`;\n"
+            "const whole = (m: string) => m;\n"
+            "const shown = 'a', CARRY_EXEMPT_REL = 'b', fx = '/tmp/fx';\n"
+            "whole(`reads untracked files no manifest node builds (${shown}); no needs edge, paths or whole-tree hash covers an untracked file, so this verdict is not a fix. Local state a clean checkout never has: delete it, or re-trace in a lease (./run.sh worktree lease). Output CI has too: add the gate to ${CARRY_EXEMPT_REL} with kind cache`);\n"
+            "for (const a of [['init', '-q'], ['add', '-A']]) spawnSync('git', a);\n"
+            "traceCommand(`git init -q ${fx} && git -C ${fx} read-tree --empty && git -C ${fx} ls-files -s >/dev/null && git ls-files -z >/dev/null && cat conf/x.txt >/dev/null`);\n"
+        ),
+    ),
+    "run_sh_escaped_prose_holes.ts": (
+        "npx tsx",
+        (
+            "import { spawnSync } from 'node:child_process';\n"
+            "const hint = `./run.sh worktree \\x61dd`;\n"
+            "const whole = (m: string) => m;\n"
+            "const shown = 'a', CARRY_EXEMPT_REL = 'b', fx = '/tmp/fx';\n"
+            "whole(`reads untracked files no manifest node builds (${shown}); no needs edge, paths or whole-tree hash covers an untracked file, so this verdict is not a fix. Local state a clean checkout never has: delete it, or re-trace in a lease (./run.sh worktree lease). Output CI has too: add the gate to ${CARRY_EXEMPT_REL} with kind cache`);\n"
+            "for (const a of [['init', '-q'], ['add', '-A']]) spawnSync('git', a);\n"
+            "traceCommand(`git init -q ${fx} && git -C ${fx} read-tree --empty && git -C ${fx} ls-files -s >/dev/null && git ls-files -z >/dev/null && cat conf/x.txt >/dev/null`);\n"
+        ),
+    ),
+    "spawn_escaped.ts": (
+        "npx tsx",
+        'import { execSync } from "node:child_process";\nexecSync("git worktree \\x61dd /tmp/x");\n',
+    ),
     "env_alias.sh": (
         "bash",
         "export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=alias.wt GIT_CONFIG_VALUE_0=worktree\ngit wt add /x\n",
@@ -1786,6 +1827,31 @@ for label, pair, rows in (
             _row(REFUSED, "a git invocation: spawn_name_arg.ts"),
             _row(REFUSED, "a git invocation: spawn_hole_arg.ts"),
         ],
+    ),
+    # Review a6d0a620.1: each escape reading put back admits its own rows, so they are refused BY the decode, not by another arm.
+    (
+        "the mention reading reads an escape as a space",
+        (
+            "SOURCE_ESCAPE.sub(_decode_escape, LEASE_ROOT_TEXT",
+            'SOURCE_ESCAPE.sub(" ", LEASE_ROOT_TEXT',
+        ),
+        [
+            _row(REFUSED, "a git invocation: run_sh_escaped_holes.ts"),
+            _row(REFUSED, "a git invocation: run_sh_escaped_u_holes.ts"),
+        ],
+    ),
+    (
+        "the prose reading drops an escape's backslash only",
+        (
+            'PHRASE_NOISE.sub("", SOURCE_ESCAPE.sub(_decode_escape, content))',
+            'PHRASE_NOISE.sub("", content)',
+        ),
+        [_row(REFUSED, "a git invocation: run_sh_escaped_prose_holes.ts")],
+    ),
+    (
+        "the JS phrase readings skip the decoded text",
+        ("    if family in SLASH_FAMILIES and SOURCE_ESCAPE.search(masked):\n", "    if False:\n"),
+        [_row(REFUSED, "a git invocation: spawn_escaped.ts")],
     ),
     (
         "the quote-blind perl strip",
