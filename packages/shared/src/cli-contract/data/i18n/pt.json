@@ -332,6 +332,7 @@
   "commands.backup.run.description": "Acionar uma cópia de segurança imediatamente numa máquina remota",
   "commands.backup.run.descriptionShort": "Executa um backup agora",
   "commands.backup.run.examples.basic": "Executa uma estratégia de cópia de segurança agora.",
+  "commands.backup.run.optionRepo": "Fazer backup apenas deste repositório (nome ou nome:tag)",
   "commands.backup.schedule.description": "Implementar o agendamento de cópias de segurança numa máquina remota (temporizadores systemd)",
   "commands.backup.schedule.descriptionShort": "Implanta o agendamento de backup em uma máquina remota (timers do systemd)",
   "commands.backup.schedule.optionAdoptOrigin": "Mover as unidades implementadas para o servidor de contas desta configuração (sem isto, um envio que mudaria o servidor a que as unidades estão ligadas é recusado)",

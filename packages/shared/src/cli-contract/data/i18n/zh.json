@@ -332,6 +332,7 @@
   "commands.backup.run.description": "在远程机器上立即触发备份",
   "commands.backup.run.descriptionShort": "立即运行备份",
   "commands.backup.run.examples.basic": "立即执行备份策略。",
+  "commands.backup.run.optionRepo": "仅备份此仓库(名称或名称:标签)",
   "commands.backup.schedule.description": "将备份计划部署到远程机器（systemd 定时器）",
   "commands.backup.schedule.descriptionShort": "将备份计划 (systemd 定时器) 部署到远程机器",
   "commands.backup.schedule.optionAdoptOrigin": "将已部署的单元迁移到此配置的账户服务器（不带此标志时，会更改单元所绑定服务器的推送将被拒绝）",

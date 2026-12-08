@@ -220,7 +220,8 @@
         "description": "Uzak makinede hemen bir yedekleme başlat",
         "examples": {
           "basic": "Bir yedekleme stratejisini şimdi çalıştır."
-        }
+        },
+        "optionRepo": "Yalnızca bu deponun yedeğini al (ad veya ad:etiket)"
       },
       "schedule": {
         "descriptionShort": "Yedekleme zamanlamasını uzak bir makineye dağıtır (systemd zamanlayıcıları)",

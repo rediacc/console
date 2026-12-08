@@ -332,6 +332,7 @@
   "commands.backup.run.description": "Avvia immediatamente un backup su una macchina remota",
   "commands.backup.run.descriptionShort": "Eseguire un backup adesso",
   "commands.backup.run.examples.basic": "Esegui subito una strategia di backup.",
+  "commands.backup.run.optionRepo": "Esegui il backup solo di questo repository (nome o nome:tag)",
   "commands.backup.schedule.description": "Distribuisci la programmazione dei backup su una macchina remota (timer systemd)",
   "commands.backup.schedule.descriptionShort": "Distribuisci la programmazione dei backup su una macchina remota (timer systemd)",
   "commands.backup.schedule.optionAdoptOrigin": "Sposta le unità distribuite sul server account di questa configurazione (senza, un invio che cambierebbe il server a cui sono legate le unità viene rifiutato)",

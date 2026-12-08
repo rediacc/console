@@ -16,10 +16,12 @@ import { bindStepHandler, planStep } from '../services/jobs/steps.js';
 import { str } from '../services/jobs/steps-support.js';
 import { machineConnections } from '../services/machine/machine-connection.js';
 import { acquireRemoteRenet, readSSHKey } from '../services/renet/renet-execution.js';
+import { parseRepoRef } from '../utils/config-schema.js';
 import { handleError } from '../utils/errors.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
 import {
   deployedStrategyUnits,
+  repoUnitOf,
   resolveStrategyNames,
   stageAdhocUnit,
   strategyUnitNames,
@@ -58,7 +60,8 @@ async function seedStrategyRetention(names: string[], machineName: string): Prom
 async function runBackupNow(
   machineName: string,
   strategyFilter?: string,
-  debug?: boolean
+  debug?: boolean,
+  repoRef?: string
 ): Promise<void> {
   const localConfig = await configService.getLocalConfig();
   const machine = localConfig.machines[machineName];
@@ -87,6 +90,14 @@ async function runBackupNow(
     strategies.push({ name: stratName, config });
   }
 
+  // `--repo` runs one repository: resolved before anything touches the machine, so an unknown name fails here.
+  const repo = repoRef === undefined ? undefined : await configService.getRepository(repoRef);
+  if (repoRef !== undefined && !repo) {
+    throw new Error(`Repository "${repoRef}" not found in config`);
+  }
+  const repoKey = repoRef === undefined ? undefined : parseRepoRef(repoRef);
+  const repoFullRef = repoKey === undefined ? undefined : `${repoKey.name}:${repoKey.tag}`;
+
   await seedStrategyRetention(toTrigger, machineName);
 
   const sshPrivateKey =
@@ -112,6 +123,24 @@ async function runBackupNow(
         name,
         await strategyUnitNames(machineName, name)
       );
+      if (repo && repoFullRef) {
+        const own = repoUnitOf(deployed, repoFullRef);
+        if (own) {
+          units.push(`${UNIT_PREFIX}${own}`);
+          continue;
+        }
+        const adhoc = await stageAdhocUnit(
+          sftp,
+          machineName,
+          name,
+          config,
+          remoteRenetPath,
+          debug,
+          repo.repositoryGuid
+        );
+        if (adhoc) units.push(adhoc);
+        continue;
+      }
       if (deployed.length > 0) {
         units.push(...deployed.map((unit) => `${UNIT_PREFIX}${unit}`));
         continue;
@@ -435,10 +464,11 @@ export function registerBackupOpsCommands(backup: Command): void {
     .summary(t('commands.backup.run.descriptionShort'))
     .description(t('commands.backup.run.description'))
     .requiredOption('-m, --machine <name>', t('options.machine'))
+    .option('--repo <name>', t('commands.backup.run.optionRepo'))
     .option('--debug', t('options.debug'))
     .action(async (strategy: string | undefined, options) => {
       try {
-        await runBackupNow(options.machine, strategy, options.debug);
+        await runBackupNow(options.machine, strategy, options.debug, options.repo);
       } catch (error) {
         handleError(error);
       }

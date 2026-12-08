@@ -220,7 +220,8 @@
         "description": "Käivitab varukoopia kohe kaugmasinal",
         "examples": {
           "basic": "Käivita varunduse strateegia kohe."
-        }
+        },
+        "optionRepo": "Varunda ainult seda hoidlat (nimi või nimi:silt)"
       },
       "schedule": {
         "descriptionShort": "Juuruta varukoopia ajakava kaugmasinasse (systemd taimerid)",

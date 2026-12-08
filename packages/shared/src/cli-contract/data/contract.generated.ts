@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = 'a6e11f96f3ca47d6';
+export const CLI_CONTRACT_VERSION = 'd0c294a268d882fc';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "a6e11f96f3ca47d6",
+  "version": "d0c294a268d882fc",
   "languages": [
     "ar",
     "de",
@@ -1958,6 +1958,20 @@ export const CLI_CONTRACT: CliContract = {
           "label": "Machine name"
         },
         {
+          "flags": "--repo <name>",
+          "long": "repo",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "kinds": [
+            "repo"
+          ],
+          "tier": "common",
+          "descriptionKey": "commands.backup.run.optionRepo",
+          "label": "Back up only this repository (name or name:tag)"
+        },
+        {
           "flags": "--debug",
           "long": "debug",
           "valueTaking": false,
@@ -2005,7 +2019,7 @@ export const CLI_CONTRACT: CliContract = {
       "proxyCapable": true,
       "detachable": true,
       "machineOption": "machine",
-      "repoOption": null,
+      "repoOption": "repo",
       "machinePositional": null,
       "repoPositional": null
     },

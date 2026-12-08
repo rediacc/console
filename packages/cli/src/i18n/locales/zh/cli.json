@@ -220,7 +220,8 @@
         "description": "在远程机器上立即触发备份",
         "examples": {
           "basic": "立即执行备份策略。"
-        }
+        },
+        "optionRepo": "仅备份此仓库(名称或名称:标签)"
       },
       "schedule": {
         "descriptionShort": "将备份计划 (systemd 定时器) 部署到远程机器",

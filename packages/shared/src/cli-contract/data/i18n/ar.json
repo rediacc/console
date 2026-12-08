@@ -332,6 +332,7 @@
   "commands.backup.run.description": "تشغيل نسخة احتياطية فورية على جهاز بعيد",
   "commands.backup.run.descriptionShort": "تشغيل نسخة احتياطية الآن",
   "commands.backup.run.examples.basic": "تشغيل إستراتيجية نسخ احتياطي الآن.",
+  "commands.backup.run.optionRepo": "نسخ هذا المستودع احتياطيًا فقط (الاسم أو الاسم:الوسم)",
   "commands.backup.schedule.description": "نشر جدول النسخ الاحتياطي إلى جهاز بعيد (مؤقتات systemd)",
   "commands.backup.schedule.descriptionShort": "نشر جدول النسخ الاحتياطي إلى جهاز بعيد (مؤقتات systemd)",
   "commands.backup.schedule.optionAdoptOrigin": "نقل الوحدات المنشورة إلى خادم الحساب الخاص بهذا الإعداد (بدونه يُرفض أي نشر سيغيّر الخادم الذي ترتبط به الوحدات)",

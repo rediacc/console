@@ -14,7 +14,7 @@ import { type PlannedStep, planStep } from '../services/jobs/steps.js';
 import { deployRepoKeyIfNeeded } from '../services/repo/repo-key-deployment.js';
 import { CMD, enforceResolvedTarget } from '../utils/command-policy.js';
 import { anyOf, excludes, oneOf, requires, rulesOn, shape } from '../utils/command-rules.js';
-import { assertResourceName, compositeKey } from '../utils/config-schema.js';
+import { assertResourceName, compositeKey, parseRepoRef } from '../utils/config-schema.js';
 import { handleError, ValidationError } from '../utils/errors.js';
 import { resolveRemoteName } from '../utils/remote-resolve.js';
 import { assertMachineExists } from './_validate.js';
@@ -229,7 +229,9 @@ function registerBackupRestore(backup: Command): void {
         const datastore = options.datastore ? namedDatastoreMount(options.datastore) : undefined;
 
         // Refuse a bad target name before allocateNetworkId persists anything.
-        assertResourceName(targetName);
+        // `--as name:tag` restores onto a fork tag; a bare name registers the grand (`latest`).
+        const { name: targetBare, tag: targetTag } = parseRepoRef(targetName);
+        assertResourceName(targetBare);
         // The snapshot is chosen BEFORE the target is registered: the stream probe and the index lookup are where a chunk restore is refused, and a refusal after the registration left a config entry with no image behind it (live 2026-11-05). The probe runs here; the index lookup runs per store inside restoreFromStores, before that store's attempt registers the target.
         const chunk = restoreAt
           ? {
@@ -249,9 +251,9 @@ function registerBackupRestore(backup: Command): void {
           const networkId = await configService.allocateNetworkId({
             floor: await targetFloor({ machine: targetMachine }),
           });
-          await configService.addRepository(compositeKey(targetName, 'latest'), {
-            ...restoredIdentity(lineage),
-            tag: 'latest',
+          await configService.addRepository(compositeKey(targetBare, targetTag), {
+            ...restoredIdentity(),
+            tag: targetTag,
             // The image bytes are the source's ciphertext, so the restored repo unlocks with the source's passphrase whatever GUID it lands under. Inherit, exactly as `repo fork` does; under a fresh GUID this is a NEW credential map entry (the map is keyed by GUID), not a second claim on the source's slot.
             credential: source.credential,
             networkId,
@@ -381,14 +383,16 @@ async function restorePathRoute(
  * source's own machine wrote over the live source image; renet refuses that
  * unless `--replace <guid>` names the target on purpose, which left every
  * same-machine `--as` restore refused. A fresh GUID is a fresh path, and the
- * lineage (the grand GUID the snapshot's object keys namespace on) is carried
- * as grandGuid, so the restored repo's own snapshots dedup in the same family.
+ * restored record is a new root: it carries NO grandGuid, because a grandGuid
+ * naming the source's lineage marks the record a fork of a grand that is not in
+ * this config, and `repo fork` on it then fails with "has no GUID". Its own
+ * snapshots therefore open their own lineage.
  *
  * The pull route addresses the source image by its own GUID (`backup_pull`'s
  * `src` parameter), separately from the destination name.
  */
-function restoredIdentity(lineage: string): { repositoryGuid: string; grandGuid?: string } {
-  return { repositoryGuid: randomUUID(), grandGuid: lineage };
+function restoredIdentity(): { repositoryGuid: string } {
+  return { repositoryGuid: randomUUID() };
 }
 
 /**

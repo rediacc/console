@@ -220,7 +220,8 @@
         "description": "Avvia immediatamente un backup su una macchina remota",
         "examples": {
           "basic": "Esegui subito una strategia di backup."
-        }
+        },
+        "optionRepo": "Esegui il backup solo di questo repository (nome o nome:tag)"
       },
       "schedule": {
         "descriptionShort": "Distribuisci la programmazione dei backup su una macchina remota (timer systemd)",

@@ -2153,7 +2153,8 @@
         "description": "Run a backup now.",
         "examples": {
           "basic": "Run a backup strategy now."
-        }
+        },
+        "optionRepo": "Back up only this repository (name or name:tag)"
       },
       "schedule": {
         "descriptionShort": "Deploy backup schedule to a remote machine (systemd timers)",

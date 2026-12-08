@@ -241,7 +241,7 @@ async function resolveUnitSpecs(
 
 /**
  * The commands one strategy runs on a machine, resolved the way `backup schedule` resolves them.
- * For an on-demand run of a strategy that has no deployed unit.
+ * For an on-demand run of a strategy that has no deployed unit. `onlyRepoGuid` narrows the run to one repository.
  */
 export async function buildStrategyCommandsForMachine(
   machineName: string,
@@ -249,9 +249,21 @@ export async function buildStrategyCommandsForMachine(
   strategy: ScheduledStrategy,
   remoteRenetPath: string,
   accountServer?: string,
-  renetHasStoreFlag = false
+  renetHasStoreFlag = false,
+  onlyRepoGuid?: string
 ): Promise<string[]> {
-  const specs = await resolveUnitSpecs(machineName, [{ name: strategyName, config: strategy }]);
+  const allSpecs = await resolveUnitSpecs(machineName, [{ name: strategyName, config: strategy }]);
+  // One repo on demand: keep the units whose scope reaches it and narrow each to it alone.
+  const specs =
+    onlyRepoGuid === undefined
+      ? allSpecs
+      : allSpecs
+          .filter((spec) =>
+            spec.scope.include
+              ? spec.scope.include.includes(onlyRepoGuid)
+              : !spec.scope.exclude.includes(onlyRepoGuid)
+          )
+          .map((spec) => ({ ...spec, scope: { include: [onlyRepoGuid], exclude: [] } }));
   const commands: string[] = [];
   for (const spec of specs) {
     const enabled = spec.strategy.destinations.filter((d) => d.enabled !== false);

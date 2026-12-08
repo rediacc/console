@@ -220,7 +220,8 @@
         "description": "Acionar uma cópia de segurança imediatamente numa máquina remota",
         "examples": {
           "basic": "Executa uma estratégia de cópia de segurança agora."
-        }
+        },
+        "optionRepo": "Fazer backup apenas deste repositório (nome ou nome:tag)"
       },
       "schedule": {
         "descriptionShort": "Implanta o agendamento de backup em uma máquina remota (timers do systemd)",

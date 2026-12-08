@@ -332,6 +332,7 @@
   "commands.backup.run.description": "Déclencher une sauvegarde immédiatement sur une machine distante",
   "commands.backup.run.descriptionShort": "Lancer une sauvegarde maintenant",
   "commands.backup.run.examples.basic": "Exécuter une stratégie de sauvegarde maintenant.",
+  "commands.backup.run.optionRepo": "Sauvegarder uniquement ce dépôt (nom ou nom:étiquette)",
   "commands.backup.schedule.description": "Déployer la planification de sauvegarde sur une machine distante (minuteries systemd)",
   "commands.backup.schedule.descriptionShort": "Déployer la planification de sauvegarde sur une machine distante (minuteries systemd)",
   "commands.backup.schedule.optionAdoptOrigin": "Déplacer les unités déployées vers le serveur de comptes de cette configuration (sans cela, un envoi qui changerait le serveur auquel les unités sont liées est refusé)",

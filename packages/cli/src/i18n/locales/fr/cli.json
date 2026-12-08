@@ -220,7 +220,8 @@
         "description": "Déclencher une sauvegarde immédiatement sur une machine distante",
         "examples": {
           "basic": "Exécuter une stratégie de sauvegarde maintenant."
-        }
+        },
+        "optionRepo": "Sauvegarder uniquement ce dépôt (nom ou nom:étiquette)"
       },
       "schedule": {
         "descriptionShort": "Déployer la planification de sauvegarde sur une machine distante (minuteries systemd)",

@@ -220,7 +220,8 @@
         "description": "Ejecutar un respaldo inmediatamente en una máquina remota",
         "examples": {
           "basic": "Ejecuta una estrategia de copia de seguridad ahora."
-        }
+        },
+        "optionRepo": "Respaldar solo este repositorio (nombre o nombre:etiqueta)"
       },
       "schedule": {
         "descriptionShort": "Desplegar la programación de respaldo en una máquina remota (temporizadores systemd)",

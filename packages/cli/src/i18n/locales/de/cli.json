@@ -220,7 +220,8 @@
         "description": "Backup sofort auf einem Remote-Rechner auslösen",
         "examples": {
           "basic": "Eine Backup-Strategie jetzt ausführen."
-        }
+        },
+        "optionRepo": "Nur dieses Repository sichern (Name oder Name:Tag)"
       },
       "schedule": {
         "descriptionShort": "Backup-Zeitplan auf einer Remote-Maschine deployen (systemd-Timer)",

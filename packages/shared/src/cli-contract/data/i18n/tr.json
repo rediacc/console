@@ -332,6 +332,7 @@
   "commands.backup.run.description": "Uzak makinede hemen bir yedekleme başlat",
   "commands.backup.run.descriptionShort": "Yedeklemeyi hemen çalıştırır",
   "commands.backup.run.examples.basic": "Bir yedekleme stratejisini şimdi çalıştır.",
+  "commands.backup.run.optionRepo": "Yalnızca bu deponun yedeğini al (ad veya ad:etiket)",
   "commands.backup.schedule.description": "Uzak makineye yedekleme zamanlaması dağıt (systemd zamanlayıcıları)",
   "commands.backup.schedule.descriptionShort": "Yedekleme zamanlamasını uzak bir makineye dağıtır (systemd zamanlayıcıları)",
   "commands.backup.schedule.optionAdoptOrigin": "Dağıtılmış birimleri bu yapılandırmanın hesap sunucusuna taşı (bu bayrak olmadan, birimlerin bağlı olduğu sunucuyu değiştirecek gönderim reddedilir)",

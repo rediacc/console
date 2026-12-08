@@ -332,6 +332,7 @@
   "commands.backup.run.description": "Käivitab varukoopia kohe kaugmasinal",
   "commands.backup.run.descriptionShort": "Käivita varundus kohe",
   "commands.backup.run.examples.basic": "Käivita varunduse strateegia kohe.",
+  "commands.backup.run.optionRepo": "Varunda ainult seda hoidlat (nimi või nimi:silt)",
   "commands.backup.schedule.description": "Juuruta varukoopia ajakava kaugmasinasse (systemd taimerid)",
   "commands.backup.schedule.descriptionShort": "Juuruta varukoopia ajakava kaugmasinasse (systemd taimerid)",
   "commands.backup.schedule.optionAdoptOrigin": "Viib juurutatud ühikud selle konfiguratsiooni kontoserverile (ilma selleta lükatakse tagasi lükkamine, mis muudaks serverit, millega ühikud on seotud)",

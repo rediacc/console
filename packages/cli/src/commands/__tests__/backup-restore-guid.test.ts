@@ -157,10 +157,11 @@ describe('backup restore --as --at mints a fresh GUID (E1)', () => {
     expect(registered().credential).toBe(SOURCE_CREDENTIAL);
   });
 
-  it('carries a grand source lineage as grandGuid and restores from it', async () => {
+  it('registers a new root: no grandGuid, so the restored repo is a grand `repo fork` can address', async () => {
     await run(SAME_MACHINE_RESTORE);
 
-    expect(registered().grandGuid).toBe(SOURCE_GUID);
+    // THE DEFECT: grandGuid named the source's lineage, so the record read as a fork of a grand absent from this config.
+    expect(registered().grandGuid).toBeUndefined();
     expect(restoreCall()?.params).toMatchObject({
       repository: 'copy',
       lineage: SOURCE_GUID,
@@ -168,12 +169,28 @@ describe('backup restore --as --at mints a fresh GUID (E1)', () => {
     });
   });
 
-  it("carries a fork source's grand GUID as the lineage, not the fork's GUID", async () => {
+  it("restores a fork source from the fork's grand lineage and still registers a root", async () => {
     mockSource.current = { ...mockSource.current, grandGuid: GRAND_GUID };
     await run(SAME_MACHINE_RESTORE);
 
-    expect(registered().grandGuid).toBe(GRAND_GUID);
+    expect(registered().grandGuid).toBeUndefined();
     expect(restoreCall()?.params.lineage).toBe(GRAND_GUID);
+  });
+
+  it('accepts --as name:tag and registers the record under that fork tag', async () => {
+    await run(['restore', 'm1:src', '--as', 'copy:lab', '-m', 'm1', '--at', SNAPSHOT]);
+
+    expect(mockAddRepository).toHaveBeenCalledTimes(1);
+    expect(mockAddRepository.mock.calls[0][0]).toBe('copy:lab');
+    expect(mockAddRepository.mock.calls[0][1]).toMatchObject({ tag: 'lab' });
+    expect(restoreCall()?.params).toMatchObject({ repository: 'copy:lab' });
+  });
+
+  it('a bare --as still registers under the latest tag', async () => {
+    await run(SAME_MACHINE_RESTORE);
+
+    expect(mockAddRepository.mock.calls[0][0]).toBe('copy:latest');
+    expect(mockAddRepository.mock.calls[0][1]).toMatchObject({ tag: 'latest' });
   });
 
   it('does not pass a --replace to renet (a restore never overwrites on purpose)', async () => {

@@ -42,6 +42,12 @@ vi.mock('../../services/config/config-resources.js', () => ({
         ssh: { privateKeyPath: '/k' },
       }),
     listBackupStrategies: () => Promise.resolve({ nightly: STRATEGY }),
+    getRepository: (ref: string) =>
+      Promise.resolve(
+        ref === 'gitlab' || ref === 'gitlab:latest'
+          ? { repositoryGuid: 'G1', placement: { machine: 'm1' } }
+          : undefined
+      ),
     listRepositories: () =>
       Promise.resolve([
         { name: 'gitlab:latest', config: { repositoryGuid: 'G1', placement: { machine: 'm1' } } },
@@ -361,6 +367,55 @@ describe('backup run on deployed units', () => {
   });
 });
 
+describe('backup run --repo (one repository on demand)', () => {
+  beforeEach(() => {
+    schedule.buildStrategyCommandsForMachine.mockResolvedValue(['/r/renet backup snapshot x']);
+  });
+
+  it("starts only the repository's own deployed unit, not the strategy's other units", async () => {
+    for (const unit of ['nightly', 'nightly.ds.fast', 'nightly.repo.gitlab.latest']) {
+      machine.deployed.add(unit);
+    }
+
+    await rdcBackup('run', 'nightly', '--repo', 'gitlab', '-m', 'm1');
+
+    expect(executed).toHaveLength(1);
+    expect(executed[0].commandKind?.args?.units).toEqual([
+      'rediacc-backup-nightly.repo.gitlab.latest',
+    ]);
+    expect(schedule.buildStrategyCommandsForMachine).not.toHaveBeenCalled();
+  });
+
+  it('stages an ad-hoc unit narrowed to the repository GUID when it rides a shared unit', async () => {
+    machine.deployed.add('nightly');
+
+    await rdcBackup('run', 'nightly', '--repo', 'gitlab:latest', '-m', 'm1');
+
+    expect(schedule.buildStrategyCommandsForMachine).toHaveBeenCalledWith(
+      'm1',
+      'nightly',
+      STRATEGY,
+      '/r/renet',
+      undefined,
+      false,
+      'G1'
+    );
+    expect(executed).toHaveLength(1);
+    expect(executed[0].commandKind?.args?.units).toEqual(['rediacc-backup-nightly-adhoc']);
+  });
+
+  it('refuses an unknown repository before any job or staged unit', async () => {
+    machine.deployed.add('nightly');
+
+    await expect(rdcBackup('run', 'nightly', '--repo', 'nope', '-m', 'm1')).rejects.toThrow(
+      /Repository "nope" not found/
+    );
+
+    expect(executed).toHaveLength(0);
+    expect(machine.commands.some((c) => c.command.startsWith('sudo tee'))).toBe(false);
+  });
+});
+
 describe('backup run ad hoc', () => {
   beforeEach(() => {
     schedule.buildStrategyCommandsForMachine.mockResolvedValue(['/r/renet backup snapshot x']);
@@ -377,7 +432,9 @@ describe('backup run ad hoc', () => {
       // The config names no account server, so the ad-hoc run carries no --expect-account-server.
       undefined,
       // The fake machine's renet probe prints no `--store` flag, so the run is told it lacks one.
-      false
+      false,
+      // A whole-strategy run is not narrowed to one repository.
+      undefined
     );
     const staged = machine.commands.find((c) => c.command.startsWith('sudo tee'));
     expect(staged?.command).toContain("'/etc/systemd/system/rediacc-backup-nightly-adhoc.service'");

@@ -96,6 +96,15 @@ export async function deployedStrategyUnits(
 }
 
 /**
+ * The deployed `.repo.` unit of one repository (the per-repo cadence unit `backup schedule` renders), or
+ * undefined when the repo rides a shared unit. `repoRef` is `name:tag`; the unit part writes the colon as a dot.
+ */
+export function repoUnitOf(deployed: string[], repoRef: string): string | undefined {
+  const part = repoRef.replaceAll(':', '.');
+  return deployed.find((unit) => unit.endsWith(`.repo.${part}`));
+}
+
+/**
  * Stage the ad-hoc service of a strategy with no deployed unit, so the backup-unit job can start it by name
  * (PLAN-detached-jobs section 21). Returns the unit name, or undefined when the strategy covers no repository here.
  */
@@ -105,7 +114,8 @@ export async function stageAdhocUnit(
   name: string,
   config: import('../types/index.js').BackupStrategyConfig,
   remoteRenetPath: string,
-  debug?: boolean
+  debug?: boolean,
+  onlyRepoGuid?: string
 ): Promise<string | undefined> {
   outputService.info(`No deployed unit for "${name}", running ad-hoc...`);
   const [
@@ -123,7 +133,8 @@ export async function stageAdhocUnit(
     config,
     remoteRenetPath,
     await accountServerForRenet(sftp, remoteRenetPath, expectedAccountServerOrigin()),
-    await storeFlagForRenet(sftp, remoteRenetPath)
+    await storeFlagForRenet(sftp, remoteRenetPath),
+    onlyRepoGuid
   );
   if (commands.length === 0) {
     outputService.warn(`Backup strategy "${name}" covers no repository on ${machineName}`);

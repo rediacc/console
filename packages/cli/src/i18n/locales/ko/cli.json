@@ -220,7 +220,8 @@
         "description": "원격 머신에서 즉시 백업을 실행합니다",
         "examples": {
           "basic": "백업 전략을 지금 실행합니다."
-        }
+        },
+        "optionRepo": "이 저장소만 백업합니다(이름 또는 이름:태그)"
       },
       "schedule": {
         "descriptionShort": "원격 머신에 백업 일정(systemd 타이머)을 배포합니다",

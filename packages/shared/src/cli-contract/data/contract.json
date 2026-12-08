@@ -1,5 +1,5 @@
 {
-  "version": "a6e11f96f3ca47d6",
+  "version": "d0c294a268d882fc",
   "languages": [
     "ar",
     "de",
@@ -1950,6 +1950,20 @@
           "label": "Machine name"
         },
         {
+          "flags": "--repo <name>",
+          "long": "repo",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "kinds": [
+            "repo"
+          ],
+          "tier": "common",
+          "descriptionKey": "commands.backup.run.optionRepo",
+          "label": "Back up only this repository (name or name:tag)"
+        },
+        {
           "flags": "--debug",
           "long": "debug",
           "valueTaking": false,
@@ -1997,7 +2011,7 @@
       "proxyCapable": true,
       "detachable": true,
       "machineOption": "machine",
-      "repoOption": null,
+      "repoOption": "repo",
       "machinePositional": null,
       "repoPositional": null
     },
