@@ -744,7 +744,7 @@ def bws_exec(
     Otherwise REPLACES this process with `python3 -m rediacc_ci.core.bws_env exec --profile PROFILE -- $CONSOLE_ROOT_DIR/run.sh RUN_SH_ARGS...`, exactly the twin's `exec`, so the profile's secrets reach the re-run through its ENVIRONMENT and never through a file.
     The re-run finds PROFILE in `REDIACC_BWS_PROFILES` and carries on; an absent token or store entry is `bws_env`'s refusal, with no fallback.
 
-    `also` names further profiles bound by the same exec. `rotation` takes `rotation-reads`, whose names come from the shared store while `rotation` itself reads the separate rotation-admin store with its own token file.
+    `also` names further profiles bound by the same exec. `rotation` takes `rotation-reads`, whose names come from the `release` store while `rotation` itself reads the `admin` store with the `admin` account's token file `bws-admin-token`.
 
     THE RE-RUN IS `./run.sh`, NOT THIS MODULE, because that is what the twin re-executes and the twin is what `run.sh` still dispatches to. Real-run verified through `rotation()`, never differentially: it reads the live store.
     """

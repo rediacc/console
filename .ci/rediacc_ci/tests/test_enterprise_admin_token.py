@@ -76,5 +76,5 @@ def test_the_enterprise_profiles_fetch_with_the_admin_token_file() -> None:
         )
     )
     consumers = supply["consumers"]
-    for name in ("enterprise", "enterprise-mint"):
+    for name in ("enterprise", "enterprise-mint", "rotation"):
         assert consumers[name].get("token_file") == bws_env.ADMIN_FILE_NAME, name

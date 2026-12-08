@@ -1,6 +1,6 @@
 """A profile with `token_file` fetches with that file's token and never with the default one.
 
-The rotation tool's admin credentials live in their own Bitwarden project, read through `bws-rotation-token`. `hydrate` must therefore (1) read the named file beside the default token file, (2) ignore `BWS_ACCESS_TOKEN` for that profile, and (3) refuse with a message naming the missing file. `bws` is a fake on `BWS_BIN` that answers by the token it was handed, so the test sees which token reached the store without any real credential.
+The rotation tool's admin credentials live in their own Bitwarden project, read through `bws-admin-token`. `hydrate` must therefore (1) read the named file beside the default token file, (2) ignore `BWS_ACCESS_TOKEN` for that profile, and (3) refuse with a message naming the missing file. `bws` is a fake on `BWS_BIN` that answers by the token it was handed, so the test sees which token reached the store without any real credential.
 """
 
 import json
@@ -27,7 +27,7 @@ print(json.dumps(rows))
 
 SPEC = {
     "consumers": {
-        "adm": {"why": "fixture", "required": ["ADMIN_ONE"], "token_file": "bws-rotation-token"},
+        "adm": {"why": "fixture", "required": ["ADMIN_ONE"], "token_file": "bws-admin-token"},
         "shared": {"why": "fixture", "required": ["SHARED_ONE"]},
     }
 }
@@ -40,7 +40,7 @@ def _tree(tmp_path, *, rotation_mode: int | None = 0o600, spec=None):
     (xdg / "rediacc").mkdir(parents=True)
     (xdg / "rediacc").chmod(0o700)
     if rotation_mode is not None:
-        f = xdg / "rediacc" / "bws-rotation-token"
+        f = xdg / "rediacc" / "bws-admin-token"
         f.write_text(ROTATION_TOKEN + "\n", encoding="utf-8")
         f.chmod(rotation_mode)
     fake = tmp_path / "bws"
@@ -81,15 +81,15 @@ def test_missing_token_file_is_refused_naming_the_file(tmp_path) -> None:
     with pytest.raises(bws_env.RefusalError) as exc:
         _hydrate(["adm"], env)
     text = "\n".join(exc.value.lines)
-    assert "bws-rotation-token" in text
-    assert "bws-rotation-token is missing or empty" in text
+    assert "bws-admin-token" in text
+    assert "bws-admin-token is missing or empty" in text
 
 
 def test_wide_mode_token_file_is_refused(tmp_path) -> None:
     env = _tree(tmp_path, rotation_mode=0o644)
     with pytest.raises(bws_env.RefusalError) as exc:
         _hydrate(["adm"], env)
-    assert "bws-rotation-token" in "\n".join(exc.value.lines)
+    assert "bws-admin-token" in "\n".join(exc.value.lines)
 
 
 def test_an_earlier_default_profile_does_not_take_a_name_from_a_token_file_profile(
@@ -126,7 +126,7 @@ def test_a_missing_token_file_with_only_optional_names_warns_and_binds_nothing(t
             "adm-opt": {
                 "why": "fixture",
                 "optional": ["ADMIN_ONE"],
-                "token_file": "bws-rotation-token",
+                "token_file": "bws-admin-token",
             }
         }
     }
@@ -137,7 +137,7 @@ def test_a_missing_token_file_with_only_optional_names_warns_and_binds_nothing(t
     assert "ADMIN_ONE" not in out
     assert done == ["adm-opt"]
     text = messages.read_text(encoding="utf-8")
-    assert "bws-rotation-token" in text
+    assert "bws-admin-token" in text
     assert "ADMIN_ONE" in text
 
 
@@ -152,14 +152,14 @@ def test_a_token_file_that_is_not_a_bare_name_is_malformed(bad) -> None:
     assert any(f.startswith("MALFORMED PROFILE p: `token_file`") for f in _supply_findings(bad))
 
 
-@pytest.mark.parametrize("good", ["", "bws-rotation-token"])
+@pytest.mark.parametrize("good", ["", "bws-admin-token"])
 def test_a_bare_token_file_name_is_accepted(good) -> None:
     assert not any("token_file" in f for f in _supply_findings(good))
 
 
 _OPTIONAL_SPEC = {
     "consumers": {
-        "adm-opt": {"why": "fixture", "optional": ["ADMIN_ONE"], "token_file": "bws-rotation-token"}
+        "adm-opt": {"why": "fixture", "optional": ["ADMIN_ONE"], "token_file": "bws-admin-token"}
     }
 }
 
@@ -167,7 +167,7 @@ _OPTIONAL_SPEC = {
 def test_an_empty_token_file_with_only_optional_names_refuses(tmp_path) -> None:
     """Review 87ced219.1: a present but empty file is a broken credential, not an absent one, so it refuses like the required path."""
     env = _tree(tmp_path, spec=_OPTIONAL_SPEC)
-    (tmp_path / "xdg" / "rediacc" / "bws-rotation-token").write_text("", encoding="utf-8")
+    (tmp_path / "xdg" / "rediacc" / "bws-admin-token").write_text("", encoding="utf-8")
     with pytest.raises(bws_env.RefusalError):
         _hydrate(["adm-opt"], env)
 
