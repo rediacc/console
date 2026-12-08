@@ -540,6 +540,19 @@ GIT_SHAPES = {
             "traceCommand(`git init -q ${fx} && git -C ${fx} read-tree --empty && git -C ${fx} ls-files -s >/dev/null && git ls-files -z >/dev/null && cat conf/x.txt >/dev/null`);\n"
         ),
     ),
+    # Reviews ba63d1dc.1 and .2: the bare `./run.sh worktree ${sub}` hint is a template piece the JS scanner reads as prose and drops, as it drops the gen-docs piece (#90988086), so the twin is allowed BY the prose drop (the REVERSE plant "the JS scanner keeps a prose literal, the run.sh hint" refuses it again); its parenthesized twin in GIT_SHAPES_REFUSED reaches the narrowing and stays refused.
+    "run_sh_hole_prose.ts": (
+        "npx tsx",
+        (
+            "import { spawnSync } from 'node:child_process';\n"
+            "const hint = `./run.sh worktree ${sub}`;\n"
+            "const whole = (m: string) => m;\n"
+            "const shown = 'a', CARRY_EXEMPT_REL = 'b', fx = '/tmp/fx';\n"
+            "whole(`reads untracked files no manifest node builds (${shown}); no needs edge, paths or whole-tree hash covers an untracked file, so this verdict is not a fix. Local state a clean checkout never has: delete it, or re-trace in a lease (./run.sh worktree lease). Output CI has too: add the gate to ${CARRY_EXEMPT_REL} with kind cache`);\n"
+            "for (const a of [['init', '-q'], ['add', '-A']]) spawnSync('git', a);\n"
+            "traceCommand(`git init -q ${fx} && git -C ${fx} read-tree --empty && git -C ${fx} ls-files -s >/dev/null && git ls-files -z >/dev/null && cat conf/x.txt >/dev/null`);\n"
+        ),
+    ),
 }
 GIT_SHAPES_REFUSED = {
     "generic_alias.ts": (
@@ -639,6 +652,32 @@ GIT_SHAPES_REFUSED = {
         (
             "import { spawnSync } from 'node:child_process';\n"
             "const hint = `(./run.sh worktree ${sub})`;\n"
+            "const whole = (m: string) => m;\n"
+            "const shown = 'a', CARRY_EXEMPT_REL = 'b', fx = '/tmp/fx';\n"
+            "whole(`reads untracked files no manifest node builds (${shown}); no needs edge, paths or whole-tree hash covers an untracked file, so this verdict is not a fix. Local state a clean checkout never has: delete it, or re-trace in a lease (./run.sh worktree lease). Output CI has too: add the gate to ${CARRY_EXEMPT_REL} with kind cache`);\n"
+            "for (const a of [['init', '-q'], ['add', '-A']]) spawnSync('git', a);\n"
+            "traceCommand(`git init -q ${fx} && git -C ${fx} read-tree --empty && git -C ${fx} ls-files -s >/dev/null && git ls-files -z >/dev/null && cat conf/x.txt >/dev/null`);\n"
+        ),
+    ),
+    # Review 387b773d.1: a `worktree` word a `git` word follows (no run.sh before it) still licenses the fill, the twin the run.sh narrowing replaced.
+    "word_then_git_holes.ts": (
+        "npx tsx",
+        (
+            "import { spawnSync } from 'node:child_process';\n"
+            "const env = 'GIT_CONFIG_VALUE_0=worktree git';\n"
+            "const whole = (m: string) => m;\n"
+            "const shown = 'a', CARRY_EXEMPT_REL = 'b', fx = '/tmp/fx';\n"
+            "whole(`reads untracked files no manifest node builds (${shown}); no needs edge, paths or whole-tree hash covers an untracked file, so this verdict is not a fix. Local state a clean checkout never has: delete it, or re-trace in a lease (./run.sh worktree lease). Output CI has too: add the gate to ${CARRY_EXEMPT_REL} with kind cache`);\n"
+            "for (const a of [['init', '-q'], ['add', '-A']]) spawnSync('git', a);\n"
+            "traceCommand(`git init -q ${fx} && git -C ${fx} read-tree --empty && git -C ${fx} ls-files -s >/dev/null && git ls-files -z >/dev/null && cat conf/x.txt >/dev/null`);\n"
+        ),
+    ),
+    # Review 387b773d.2: `./run.sh worktree git` is dropped from the mention reading by OTHER_TOOL_SUBCOMMAND, and the git-invocation reading (`_runs_git_phrase`: `worktree` beside a `git` word) still refuses it.
+    "run_sh_git_holes.ts": (
+        "npx tsx",
+        (
+            "import { spawnSync } from 'node:child_process';\n"
+            "const hint = `(./run.sh worktree git)`;\n"
             "const whole = (m: string) => m;\n"
             "const shown = 'a', CARRY_EXEMPT_REL = 'b', fx = '/tmp/fx';\n"
             "whole(`reads untracked files no manifest node builds (${shown}); no needs edge, paths or whole-tree hash covers an untracked file, so this verdict is not a fix. Local state a clean checkout never has: delete it, or re-trace in a lease (./run.sh worktree lease). Output CI has too: add the gate to ${CARRY_EXEMPT_REL} with kind cache`);\n"
@@ -1620,6 +1659,14 @@ REVERSE = [
         _row(GIT_SHAPE_ROWS, "no git invocation: spawn_paren_data.ts"),
     ),
     (
+        "the JS scanner keeps a prose literal, the run.sh hint",
+        [
+            ("    if _prose_literal(literal[head : len(literal) - tail]):\n", "    if False:\n"),
+            SPAWN_PLANT,
+        ],
+        _row(GIT_SHAPE_ROWS, "no git invocation: run_sh_hole_prose.ts"),
+    ),
+    (
         "the Python reading keeps a prose literal",
         (
             "'\"\"' if tok.type in PY_LITERAL_TOKENS and _prose_literal(tok.string) else tok.string",
@@ -1962,6 +2009,97 @@ for scope_label, scope_pair, scope_rows, scope_want in (
         )
     else:
         print("%s: all %d rows flipped" % (scope_label, len(scope_rows)))
+
+# #b3b88a0a: an edited test whose fixture runs `git worktree add` only in a repository it made under a temp dir is admitted (`_without_temp_repo_adds`); every other spelling keeps the script refused. Each fixture is an untracked `test-*.py` in FIXTURE_DIR, the shape of an edited .claude/hooks/stop/test-landclaim.py.
+_TEMP_HELPER = (
+    "import pathlib, subprocess, tempfile\n"
+    "TOP = pathlib.Path(tempfile.mkdtemp(prefix='fx-'))\n"
+    "%s"
+    "class Fx:\n"
+    "    def __init__(self, name):\n"
+    "        self.tmp = TOP / name\n"
+    "        self.root = self.tmp / 'console'\n"
+    "    def git(self, cwd, *args):\n"
+    "        return subprocess.run(['git', '-c', 'core.hooksPath=/dev/null', *map(str, args)], cwd=%s, check=False)\n"
+    "fx = Fx('a')\n"
+    "fx.git(%s, 'worktree', 'add', '-q', '--detach', fx.root / 'w', 'HEAD')\n"
+    "%s"
+)
+TEMP_REPO_ADMITTED = {
+    "test-temp_repo_helper.py": _TEMP_HELPER % ("", "cwd", "fx.root", ""),
+    "test-temp_repo_spawn.py": (
+        "import pathlib, subprocess, tempfile\n"
+        "root = pathlib.Path(tempfile.mkdtemp()) / 'r'\n"
+        "subprocess.run(['git', '-C', str(root), 'worktree', 'add', '/tmp/w'], check=False)\n"
+        "subprocess.run(['git', 'worktree', 'add', 'w2'], cwd=root, check=False)\n"
+    ),
+    "test-temp_repo_with.py": (
+        "import subprocess, tempfile\n"
+        "def test_x(tmp_path):\n"
+        "    subprocess.run(['git', 'worktree', 'add', 'w'], cwd=tmp_path / 'r', check=False)\n"
+        "with tempfile.TemporaryDirectory() as d:\n"
+        "    subprocess.run(['git', 'worktree', 'add', 'w'], cwd=d, check=False)\n"
+    ),
+}
+TEMP_REPO_REFUSED = {
+    "test-real_checkout.py": _TEMP_HELPER
+    % ("REPO = pathlib.Path(__file__).resolve().parents[2]\n", "cwd", "REPO", ""),
+    "test-helper_ignores_cwd.py": _TEMP_HELPER % ("", "'.'", "fx.root", ""),
+    "test-temp_and_real.py": _TEMP_HELPER
+    % ("", "cwd", "fx.root", "subprocess.run(['git', 'worktree', 'add', '/tmp/w'], check=False)\n"),
+    "test-temp_climbs.py": _TEMP_HELPER % ("", "cwd", "fx.root / '..' / '..'", ""),
+    "test-mkdtemp_dir.py": (
+        "import subprocess, tempfile\n"
+        "root = tempfile.mkdtemp(dir='.')\n"
+        "subprocess.run(['git', '-C', root, 'worktree', 'add', 'w'], check=False)\n"
+    ),
+    "test-tmpdir_first.py": (
+        "import os, subprocess, tempfile\n"
+        "os.environ['TMPDIR'] = '.'\n"
+        "root = tempfile.mkdtemp()\n"
+        "subprocess.run(['git', '-C', root, 'worktree', 'add', 'w'], check=False)\n"
+    ),
+    "test-git_dir_env.py": (
+        "import os, subprocess, tempfile\n"
+        "root = tempfile.mkdtemp()\n"
+        "subprocess.run(['git', 'worktree', 'add', 'w'], cwd=root, env=dict(os.environ, GIT_DIR='/x/.git'), check=False)\n"
+    ),
+    "temp_repo_not_a_test.py": _TEMP_HELPER % ("", "cwd", "fx.root", ""),
+}
+for temp_name, temp_text in {**TEMP_REPO_ADMITTED, **TEMP_REPO_REFUSED}.items():
+    pathlib.Path(FIXTURE_DIR, temp_name).write_text(temp_text, encoding="utf-8")
+TEMP_ROWS = [
+    (
+        "temp repo: %s" % n,
+        n in TEMP_REPO_REFUSED,
+        "python3 %s/%s" % (FIXTURE_DIR, n),
+    )
+    for n in (*TEMP_REPO_ADMITTED, *TEMP_REPO_REFUSED)
+]
+TEMP_ROWS.append(
+    (
+        "temp repo: the command sets TMPDIR",
+        True,
+        "TMPDIR=. python3 %s/test-temp_repo_helper.py" % FIXTURE_DIR,
+    )
+)
+print("== a test's own temp repo (%d rows)" % len(TEMP_ROWS))
+for (temp_label, temp_want, temp_cmd), temp_got in zip(
+    TEMP_ROWS, _par(lambda r: run_guard(r[2]), TEMP_ROWS), strict=True
+):
+    check(temp_label, temp_want, temp_cmd, temp_got)
+TEMP_PLANT = (
+    "                text = _without_temp_repo_adds(text, run_, cmd, cwd)\n",
+    "                pass\n",
+)
+for temp_name in TEMP_REPO_ADMITTED:
+    if run_guard("python3 %s/%s" % (FIXTURE_DIR, temp_name), defect=TEMP_PLANT)[0] != 2:
+        failures.append("temp repo plant: %s" % temp_name)
+        print(
+            "*** FAIL *** with the temp-repo admission planted out, %s was not refused" % temp_name
+        )
+    else:
+        print("temp-repo admission planted out: %s refused again" % temp_name)
 
 if failures:
     print("\n%d FAILED: %s" % (len(failures), ", ".join(failures[:25])))

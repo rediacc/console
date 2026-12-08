@@ -26,6 +26,7 @@ import os
 import re
 import shlex
 import stat
+import tempfile
 import tokenize
 import zipfile
 from typing import Any
@@ -876,7 +877,7 @@ def _joined(seq):
 #
 # NO QUESTION OF WHETHER THE FILE CAN RUN ANYTHING. An earlier reading allowed a file that mentioned the phrase when a deny list of exec primitives, dynamic reaches and code-running modules found no way for it to run a command. Every round of review found a stdlib road the list missed (`operator.methodcaller("system", ...)(os)`, `timeit.timeit`, `doctest`, `zipimport`, `functools.partial`), so the list could not be completed and the guard failed open on whatever it lacked. A test that cannot be completed is not a guard.
 #
-# THE COST, stated: a script that only lists the phrase as data (a guard's own test table) is refused while it is untracked or differs from HEAD. A tracked script unchanged from HEAD is reviewed code and is not read at all (`shellscan._tracked_unchanged`), so the repository's own test files still run; an edited one is read again, and the operator's `!` prefix runs it. OUT OF REACH: a script that spells neither word, building `worktree`, `add` or `create` from pieces at run time.
+# THE COST, stated: a script that only lists the phrase as data (a guard's own test table) is refused while it is untracked or differs from HEAD. A tracked script unchanged from HEAD is reviewed code and is not read at all (`shellscan._tracked_unchanged`), so the repository's own test files still run; an edited one is read again, and the operator's `!` prefix runs it. An edited Python test whose every worktree add runs in a temp repo it made is the one narrowing (#b3b88a0a, `_without_temp_repo_adds`). OUT OF REACH: a script that spells neither word, building `worktree`, `add` or `create` from pieces at run time.
 PHRASE_VERB = re.compile(r"(?<![a-z])(?:add|create)(?![a-z])")
 # Quotes and backslashes go before the search, so an adjacent-literal split (`'work''tree'`, `"a""dd"`, `work\tree`) reads as the word it spells.
 PHRASE_NOISE = re.compile(r"[\"'`\\]")
@@ -1838,6 +1839,357 @@ def _with_session_values(cmd, word):
     return word
 
 
+# A TEST'S OWN TEMP REPO IS NOT THE CHECKOUT (#b3b88a0a). An edited .claude/hooks/stop/test-landclaim.py and test-landing-wiring.py were refused as scripts spelling `worktree add` (measured 2026-12-08, rc 2), though each runs `git worktree add` only inside a repository its fixture built under a temp dir, so a writer could not run an edited test before committing it. A Python test script (`test-*.py`, `test_*.py`) read from disk has each such call blanked before it is judged, when the call's repository is a temp path the script itself made (`_TempFlow`): a helper call `git(<repo>, "worktree", "add", ...)` whose every in-file definition hands its first argument to a `subprocess` spawn as `cwd` and its `*args` to a literal `git` argv, or a spawn `subprocess.run(["git", "-C", <repo>, "worktree", "add", ...])` or one with `cwd=<repo>`. Every other spelling in the file is judged as before, comments included, so one call against the checkout keeps the script refused.
+# A temp path is a `tempfile.mkdtemp`/`TemporaryDirectory` result with no `dir`, its `.name`, a `with ... as` target of one, pytest's `tmp_path` in a `test_*` function, or `/`, `os.path.join`, `str`, `Path`, `realpath`, `.resolve()` of one; a name or attribute is one when every binding of it in the file is. Nothing is admitted when the file names a git redirect (TEMP_REDIRECT_WORDS) or a dynamic binding (TEMP_DYNAMIC), sets TMPDIR/TEMP/TMP to anything but a temp path, or when the command sets one or the hook's own temp dir sits inside the project.
+# OUT OF REACH, stated so a green is not read as more: a run-time path segment (`TOP / name`) that is absolute or climbs out with `..`, and an attribute of a same-named object built in another module.
+TEST_SCRIPT = re.compile(r"^test[-_][\w.-]*\.py$")
+TEMP_MAKERS = ("mkdtemp", "TemporaryDirectory")
+TEMP_WRAPPERS = frozenset(
+    ("str", "os.fspath", "pathlib.Path", "Path", "os.path.realpath", "os.path.abspath")
+)
+TEMP_SPAWNERS = frozenset(
+    "subprocess." + n for n in ("run", "check_output", "check_call", "call", "Popen")
+)
+TEMP_REDIRECT_WORDS = re.compile(
+    r"GIT_DIR|GIT_WORK_TREE|GIT_COMMON_DIR|--git-dir|--work-tree|core\.worktree|tempfile\.tempdir"
+)
+TEMP_DYNAMIC = re.compile(
+    r"(?<![\w.])(?:setattr|exec|eval|globals|locals|vars)\s*\(|__dict__|os\.(?:system|popen|spawn|exec|posix_spawn)"
+)
+TEMP_ENV = frozenset(("TMPDIR", "TEMP", "TMP"))
+COMMAND_TEMP_ENV = re.compile(r"(?<![\w$])(?:TMPDIR|TEMP|TMP)=")
+
+
+def _dotted(node):
+    if isinstance(node, ast.Name):
+        return node.id
+    if isinstance(node, ast.Attribute):
+        base = _dotted(node.value)
+        return base and base + "." + node.attr
+    return None
+
+
+class _TempFlow:
+    """Which expressions of a Python script are a temp path the script made (#b3b88a0a): bindings collected per name (`n:`) and per attribute name (`a:`), grown to a fixpoint where a key is temp when every binding of it is."""
+
+    def __init__(self, tree):
+        self.makers = {"tempfile." + m for m in TEMP_MAKERS}
+        self.classes = set()
+        self.binds: dict[str, list] = {}
+        for node in ast.walk(tree):
+            self._collect(node)
+        self.temp: set[str] = set()
+        grown = True
+        while grown:
+            grown = False
+            for key, values in self.binds.items():
+                if key not in self.temp and all(v == "TEMP" or self.is_temp(v) for v in values):
+                    self.temp.add(key)
+                    grown = True
+
+    def _bind(self, target, value):
+        if isinstance(target, ast.Name):
+            self.binds.setdefault("n:" + target.id, []).append(value)
+        elif isinstance(target, ast.Attribute):
+            self.binds.setdefault("a:" + target.attr, []).append(value)
+        elif isinstance(target, (ast.Tuple, ast.List)):
+            for elt in target.elts:
+                self._bind(elt, None)
+        elif isinstance(target, ast.Starred):
+            self._bind(target.value, None)
+
+    def _collect(self, node):
+        if isinstance(node, ast.Assign):
+            for target in node.targets:
+                self._bind(target, node.value)
+        elif isinstance(node, (ast.AnnAssign, ast.NamedExpr)) and node.value is not None:
+            self._bind(node.target, node.value)
+        elif isinstance(node, (ast.AugAssign, ast.For, ast.AsyncFor, ast.comprehension)):
+            self._bind(node.target, None)
+        elif isinstance(node, ast.withitem) and node.optional_vars is not None:
+            self._bind(node.optional_vars, ("with", node.context_expr))
+        elif isinstance(node, ast.ExceptHandler) and node.name:
+            self.binds.setdefault("n:" + node.name, []).append(None)
+        elif isinstance(node, (ast.Import, ast.ImportFrom)):
+            for alias in node.names:
+                name = (alias.asname or alias.name).split(".")[0]
+                self.binds.setdefault("n:" + name, []).append(None)
+                if (
+                    isinstance(node, ast.ImportFrom)
+                    and node.module == "tempfile"
+                    and alias.name in TEMP_MAKERS
+                ):
+                    self.makers.add(alias.asname or alias.name)
+        elif isinstance(node, ast.ClassDef):
+            self.classes.add(node.name)
+            self.binds.setdefault("n:" + node.name, []).append(None)
+        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
+            if not isinstance(node, ast.Lambda):
+                self.binds.setdefault("n:" + node.name, []).append(None)
+            test = not isinstance(node, ast.Lambda) and node.name.startswith("test_")
+            params = node.args
+            for arg in (*params.posonlyargs, *params.args, *params.kwonlyargs):
+                temp = test and arg.arg == "tmp_path"
+                self.binds.setdefault("n:" + arg.arg, []).append("TEMP" if temp else None)
+            for arg in (params.vararg, params.kwarg):
+                if arg is not None:
+                    self.binds.setdefault("n:" + arg.arg, []).append(None)
+
+    def _maker(self, node):
+        return (
+            isinstance(node, ast.Call)
+            and _dotted(node.func) in self.makers
+            and len(node.args) < 3
+            and all(k.arg not in ("dir", None) for k in node.keywords)
+        )
+
+    def _object(self, node):
+        """Is `node` `self`, or a name every binding of which builds a class this file defines?"""
+        if not isinstance(node, ast.Name):
+            return False
+        if node.id == "self":
+            return True
+        values = self.binds.get("n:" + node.id) or [None]
+        return all(isinstance(v, ast.Call) and _dotted(v.func) in self.classes for v in values)
+
+    def is_temp(self, node):
+        if isinstance(node, tuple):
+            return self._maker(node[1]) and _dotted(node[1].func).endswith("TemporaryDirectory")
+        if self._maker(node):
+            return True
+        if isinstance(node, ast.Call):
+            name = _dotted(node.func)
+            if name in TEMP_WRAPPERS and len(node.args) == 1 and not node.keywords:
+                return self.is_temp(node.args[0])
+            if name == "os.path.join" and node.args and not node.keywords:
+                return self.is_temp(node.args[0]) and all(map(_temp_segment, node.args[1:]))
+            if (
+                isinstance(node.func, ast.Attribute)
+                and node.func.attr in ("resolve", "absolute")
+                and not node.args
+            ):
+                return self.is_temp(node.func.value)
+            return False
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):
+            return self.is_temp(node.left) and _temp_segment(node.right)
+        if isinstance(node, ast.Attribute):
+            if node.attr == "name" and self.is_temp(node.value):
+                return True
+            return self._object(node.value) and "a:" + node.attr in self.temp
+        if isinstance(node, ast.Name):
+            return "n:" + node.id in self.temp
+        return False
+
+
+def _temp_segment(node):
+    """A path piece joined onto a temp path: a literal that is relative and never climbs, or a run-time value (OUT OF REACH above)."""
+    if isinstance(node, ast.JoinedStr) and node.values:
+        node = node.values[0]
+    if isinstance(node, ast.Constant):
+        return (
+            isinstance(node.value, str)
+            and not node.value.startswith(("/", "~"))
+            and ".." not in node.value.split("/")
+        )
+    return isinstance(node, (ast.Name, ast.Attribute, ast.Subscript, ast.FormattedValue))
+
+
+def _phrase_index(elts):
+    for i in range(len(elts) - 1):
+        a, b = elts[i], elts[i + 1]
+        if (
+            isinstance(a, ast.Constant)
+            and a.value == "worktree"
+            and isinstance(b, ast.Constant)
+            and b.value in INVOCATION_VERBS
+        ):
+            return i
+    return None
+
+
+def _git_argv(node, keep):
+    """Is `node` a literal argv list starting with `git` whose other elements are literal options or what `keep` admits?"""
+    if not isinstance(node, ast.List) or not node.elts:
+        return False
+    first = node.elts[0]
+    if not (isinstance(first, ast.Constant) and first.value == "git"):
+        return False
+    return all(
+        (isinstance(e, ast.Constant) and isinstance(e.value, str) and e.value != "-C") or keep(e)
+        for e in node.elts[1:]
+    )
+
+
+def _git_helper(fn):
+    """Does `fn` run git in its first argument, every spawn it makes a literal `git` argv with its `*args` and `cwd=` that argument, and no other process?"""
+    params = [*fn.args.posonlyargs, *fn.args.args]
+    static = any(_dotted(d) == "staticmethod" for d in fn.decorator_list)
+    if params and params[0].arg in ("self", "cls") and not static:
+        params = params[1:]
+    if not params or fn.args.vararg is None:
+        return False
+    repo, rest = params[0].arg, fn.args.vararg.arg
+
+    def is_rest(e):
+        if not isinstance(e, ast.Starred):
+            return False
+        v = e.value
+        if isinstance(v, ast.Call) and _dotted(v.func) == "map" and len(v.args) == 2:
+            v = v.args[1] if _dotted(v.args[0]) == "str" else None
+        return isinstance(v, ast.Name) and v.id == rest
+
+    def is_repo(v):
+        if isinstance(v, ast.Call) and _dotted(v.func) == "str" and len(v.args) == 1:
+            v = v.args[0]
+        return isinstance(v, ast.Name) and v.id == repo
+
+    spawns = 0
+    for node in ast.walk(fn):
+        if isinstance(node, (ast.Assign, ast.AugAssign, ast.AnnAssign, ast.NamedExpr)):
+            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+            if any(isinstance(t, ast.Name) and t.id == repo for t in targets):
+                return False
+        if isinstance(node, ast.Call) and (_dotted(node.func) or "").startswith("subprocess."):
+            cwd = [k.value for k in node.keywords if k.arg == "cwd"]
+            if not (
+                _dotted(node.func) in TEMP_SPAWNERS
+                and node.args
+                and _git_argv(node.args[0], is_rest)
+                and len(cwd) == 1
+                and is_repo(cwd[0])
+            ):
+                return False
+            spawns += 1
+    return spawns > 0
+
+
+def _temp_repo_call(node, flow, helpers):
+    """Is the call `node` a worktree add whose repository is a temp path the script made?"""
+    i = _phrase_index(node.args)
+    if i is not None:
+        func = node.func
+        if isinstance(func, ast.Attribute) and (
+            flow._object(func.value) or _dotted(func.value) in flow.classes
+        ):
+            name = func.attr
+        else:
+            name = func.id if isinstance(func, ast.Name) else None
+        defs = helpers.get(name)
+        return (
+            i >= 1
+            and bool(defs)
+            and all(map(_git_helper, defs))
+            and not any(isinstance(a, ast.Starred) for a in node.args[:i])
+            and flow.is_temp(node.args[0])
+        )
+    if _dotted(node.func) not in TEMP_SPAWNERS or not node.args:
+        return False
+    argv = node.args[0]
+    if not isinstance(argv, ast.List) or _phrase_index(argv.elts) is None:
+        return False
+    elts = argv.elts[: _phrase_index(argv.elts)]
+    flags = [j for j, e in enumerate(elts) if isinstance(e, ast.Constant) and e.value == "-C"]
+    if len(flags) > 1 or (flags and flags[0] + 1 >= len(elts)):
+        return False
+    repo = elts[flags[0] + 1] if flags else None
+    head = [e for j, e in enumerate(elts) if not flags or j not in (flags[0], flags[0] + 1)]
+    if not _git_argv(ast.List(elts=head), lambda _e: False):
+        return False
+    if repo is None:
+        cwd = [k.value for k in node.keywords if k.arg == "cwd"]
+        repo = cwd[0] if len(cwd) == 1 else None
+    return repo is not None and flow.is_temp(repo)
+
+
+def _temp_env_kept(tree, flow):
+    """Does every TMPDIR/TEMP/TMP the script sets in its own environment either hold a temp path or run after every temp dir is made? The second holds when each maker call sits in a module-level statement (none in a def or class body) above the first such set: a function can run only after its definition, so a set inside one runs after every maker above it."""
+    late = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Assign):
+            late.extend(
+                node.lineno
+                for t in node.targets
+                if isinstance(t, ast.Subscript)
+                and _dotted(t.value) == "os.environ"
+                and not (isinstance(t.slice, ast.Constant) and t.slice.value not in TEMP_ENV)
+                and not flow.is_temp(node.value)
+            )
+        elif isinstance(node, ast.Call) and _dotted(node.func) in (
+            "os.environ.update",
+            "os.environ.setdefault",
+            "os.putenv",
+        ):
+            args = node.args
+            if args and isinstance(args[0], ast.Dict):
+                pairs = list(zip(args[0].keys, args[0].values, strict=True))
+            elif len(args) == 2:
+                pairs = [(args[0], args[1])]
+            else:
+                pairs = [(None, a) for a in args]
+            pairs += [(k.arg and ast.Constant(k.arg), k.value) for k in node.keywords]
+            for key, value in pairs:
+                literal = isinstance(key, ast.Constant) and key.value not in TEMP_ENV
+                if not literal and not flow.is_temp(value):
+                    late.append(node.lineno)
+    if not late:
+        return True
+    makers = []
+    for stmt in tree.body:
+        for node in ast.walk(stmt):
+            if isinstance(node, ast.Call) and flow._maker(node):
+                if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                    return False
+                makers.append(stmt.end_lineno)
+    return max(makers, default=0) < min(late)
+
+
+def _without_temp_repo_adds(text, run_, cmd, cwd):
+    """`text` with each worktree add a Python test script runs in a temp repo it made replaced by `0` (#b3b88a0a), or `text` unchanged when the script is no such test or anything above withholds the admission."""
+    target = shellscan.script_target(run_, cwd, cmd)
+    if not target or not TEST_SCRIPT.match(os.path.basename(target)):
+        return text
+    if target in shellscan._written_scripts(cmd, run_, cwd) or COMMAND_TEMP_ENV.search(cmd):
+        return text
+    if TEMP_REDIRECT_WORDS.search(text) or TEMP_DYNAMIC.search(text):
+        return text
+    tmp = os.path.realpath(tempfile.gettempdir())
+    for root in (cwd, _session_value("CLAUDE_PROJECT_DIR")):
+        if root and (tmp + os.sep).startswith(os.path.realpath(root) + os.sep):
+            return text
+    try:
+        tree = ast.parse(text)
+    except (SyntaxError, ValueError, RecursionError, MemoryError):
+        return text
+    flow = _TempFlow(tree)
+    if not _temp_env_kept(tree, flow):
+        return text
+    helpers: dict[str, list] = {}
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            helpers.setdefault(node.name, []).append(node)
+    raw = text.encode("utf-8")
+    starts = [0]
+    for line in raw.splitlines(keepends=True):
+        starts.append(starts[-1] + len(line))
+    spans = [
+        (
+            starts[node.lineno - 1] + node.col_offset,
+            starts[node.end_lineno - 1] + node.end_col_offset,
+        )
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call) and _temp_repo_call(node, flow, helpers)
+    ]
+    kept, end = [], len(raw)
+    for start, stop in sorted(spans, reverse=True):
+        if stop > end:
+            continue
+        kept.append(raw[stop:end])
+        kept.append(b"0")
+        end = start
+    kept.append(raw[:end])
+    return b"".join(reversed(kept)).decode("utf-8", "replace")
+
+
 def _script_verdict(cmd, depth, cwd):
     if not (shellscan.PROGRAM_PREFILTER.search(cmd) or SHELL_SCRIPT_PREFILTER.search(cmd)):
         return None
@@ -1888,6 +2240,8 @@ def _script_verdict(cmd, depth, cwd):
             text, kind = _shell_script(run_, cmd, cwd)
             family = "shell"
         if kind == "file" and text:
+            if family == "python":
+                text = _without_temp_repo_adds(text, run_, cmd, cwd)
             verdict = _file_verdict(family, text, depth + 1)
             if verdict:
                 return verdict
