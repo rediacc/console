@@ -518,6 +518,16 @@ GIT_SHAPES = {
             "execSync('git status');\n"
         ),
     ),
+    # Review ba252d36.1 control: a `)` inside the spawn's literal is the literal's text, so the call's whole argument is read and the data string outside it stays data. A literal-blind count stops at that `)`, keeps the whole program in view and refuses this row (the reverse plant below).
+    "spawn_paren_data.ts": (
+        "npx tsx",
+        (
+            'import { execSync } from "node:child_process";\n'
+            "const note = 'git worktree add x';\n"
+            "console.log(note);\n"
+            'execSync("echo ) done");\n'
+        ),
+    ),
     # #3e6de535: an edited scripts/ci-runner/path-trace.ts was refused (rc 2) with no worktree verb in it. Its message template naming the run.sh verb group (`./run.sh worktree lease`) licensed the `${fx}` holes of its traced git command to be filled with the verb, and a spawn of a variable argv kept the whole program in view. The lines below are copied from the file.
     "run_sh_subcommand.ts": (
         "npx tsx",
@@ -595,6 +605,15 @@ GIT_SHAPES_REFUSED = {
         (
             'import { execSync } from "node:child_process";\n'
             "const w = 'worktree';\nexecSync(`git ${w} add x`);\n"
+        ),
+    ),
+    # Review ba252d36.1 control: a `${}` hole holding a `)` in a spawned template stays fail-closed; the hole builds the command from text the scoped reading cannot see, so the whole program stays in view.
+    "spawn_hole_paren.ts": (
+        "npx tsx",
+        (
+            'import { execSync } from "node:child_process";\n'
+            "const note = 'git worktree add x';\n"
+            'execSync(`echo ${")"} done`);\n'
         ),
     ),
     # Review 1e812a6a.3: the template-literal twin of prose_verb.ts, handed to a spawn.
@@ -1593,6 +1612,12 @@ REVERSE = [
         "the JS family reads its whole text",
         SPAWN_PLANT,
         _row(GIT_SHAPE_ROWS, "no git invocation: data_strings.ts"),
+    ),
+    # Review ba252d36.1: with the depth count blind to literals again, the `)` inside the spawned string closes the call early, the whole program stays in view, and the data string outside the spawn is refused; so the row is allowed BY the literal-aware scan.
+    (
+        "the spawn depth count reads literals as code (allowed twin)",
+        ('            if text[end] in "\'\\"`":\n', "            if False:\n"),
+        _row(GIT_SHAPE_ROWS, "no git invocation: spawn_paren_data.ts"),
     ),
     (
         "the Python reading keeps a prose literal",
