@@ -76,8 +76,16 @@ def blocker_of(why: str) -> str:
 
 def leases() -> tuple[list[dict], str]:
     rc, out = run(["./run.sh", "worktree", "leases"])
-    if rc != 0 and not out:
-        return [], "worktree leases could not be read (rc %d)" % rc
+    if rc != 0:
+        return [], "worktree leases could not be read (rc %d): %s" % (
+            rc,
+            cell(out.strip().splitlines()[-1] if out.strip() else "no output", 160),
+        )
+    return parse_leases(out), ""
+
+
+def parse_leases(out: str) -> list[dict]:
+    """The worktrees of `worktree leases` output that hold unlanded commits."""
     rows = []
     for line in out.splitlines():
         m = LEASE_ROW.match(line)
@@ -102,13 +110,21 @@ def leases() -> tuple[list[dict], str]:
                 "held": h.group("why").strip() if h else "",
             }
         )
-    return rows, ""
+    return rows
 
 
 def queue() -> tuple[dict, str]:
     rc, out = run(["./run.sh", "worktree", "land", "--queue", "--status"])
-    if rc != 0 and not out:
-        return {}, "land queue could not be read (rc %d)" % rc
+    if rc != 0:
+        return {}, "land queue could not be read (rc %d): %s" % (
+            rc,
+            cell(out.strip().splitlines()[-1] if out.strip() else "no output", 160),
+        )
+    return parse_queue(out), ""
+
+
+def parse_queue(out: str) -> dict:
+    """Each lease's queue state from `worktree land --queue --status` output: (label, deferral reason)."""
     state: dict[str, tuple[str, str]] = {}
     summary = ""
     for line in out.splitlines():
@@ -126,7 +142,39 @@ def queue() -> tuple[dict, str]:
         m = QUEUE_DEFERRED.match(line)
         if m and m.group("id") not in state:
             state[m.group("id")] = ("deferred", m.group("why"))
-    return {"state": state, "summary": summary}, ""
+    return {"state": state, "summary": summary}
+
+
+def short(lease_id: str, me: str) -> str:
+    """A lease id without the given session's own prefix, so a row of many leases stays readable."""
+    return lease_id[len(me) + 1 :] if me and lease_id.startswith(me + "-") else lease_id
+
+
+def open_boxes() -> tuple[dict[str, set[str]], str]:
+    """Each plan's open box signatures from .ci/config/plan-boxes.json, keyed by plan file name."""
+    path = ROOT / ".ci" / "config" / "plan-boxes.json"
+    try:
+        plans = json.loads(path.read_text(encoding="utf-8"))["plans"]
+    except (OSError, ValueError, KeyError) as exc:
+        return {}, "plan-boxes.json could not be read (%s): the projection counts no box" % exc
+    return {pathlib.PurePath(k).name: set(v.get("open_sigs") or ()) for k, v in plans.items()}, ""
+
+
+def project(lrows: list[dict], state: dict, open_sigs: dict[str, set[str]]) -> tuple[dict, dict]:
+    """The still-open boxes each plan would gain: (from worktrees already in the queue, from every unlanded worktree not held do-not-land)."""
+    queued: dict[str, set[str]] = collections.defaultdict(set)
+    served: dict[str, set[str]] = collections.defaultdict(set)
+    for r in lrows:
+        if r["held"]:
+            continue
+        in_queue = state.get(r["id"], ("", ""))[0].startswith(("pending", "running"))
+        for plan, sig in r["boxes"]:
+            if sig not in open_sigs.get(plan, set()):
+                continue
+            served[plan].add(sig)
+            if in_queue:
+                queued[plan].add(sig)
+    return queued, served
 
 
 def progress() -> tuple[list[dict], str]:
@@ -263,7 +311,7 @@ def main(argv: list[str] | None = None) -> int:
                 % (
                     cell(key, 60),
                     len(ids),
-                    cell(" ".join(i.replace("d778be9d-", "") for i in sorted(ids)), 80),
+                    cell(" ".join(short(i, a.me) for i in sorted(ids)), 80),
                 )
             )
     print()
@@ -274,20 +322,14 @@ def main(argv: list[str] | None = None) -> int:
     elif not prog:
         print("no queue:progress rows in agent/plans/QUEUE.md")
     else:
-        queued: dict[str, set[str]] = collections.defaultdict(set)
-        served: dict[str, set[str]] = collections.defaultdict(set)
-        for r in lrows:
-            if r["held"]:
-                continue
-            in_queue = state.get(r["id"], ("", ""))[0].startswith(("pending", "running"))
-            for p, s in r["boxes"]:
-                served[p].add(s)
-                if in_queue:
-                    queued[p].add(s)
+        open_sigs, oerr = open_boxes()
+        if oerr:
+            print(oerr)
+        queued, served = project(lrows, state, open_sigs)
         done_now = sum(int(r["done"]) for r in prog)
         total = sum(int(r["total"]) for r in prog)
         print(
-            "| Plan | Done now | After the queue lands | After every unlanded worktree lands | Open then | Boxes named |"
+            "| Plan | Done now | After the queue lands | After every unlanded worktree lands (do-not-land holds excluded) | Open then | Open boxes named |"
         )
         print("|---|---|---|---|---|---|")
         gain_q = gain_a = 0
@@ -332,7 +374,7 @@ def main(argv: list[str] | None = None) -> int:
             % (fin_q, len(prog), done_now + gain_q, total, pct(done_now + gain_q))
         )
         print(
-            "| After every unlanded worktree lands | %d of %d | %d of %d (%d%%) |"
+            "| After every unlanded worktree lands (do-not-land holds excluded) | %d of %d | %d of %d (%d%%) |"
             % (fin_a, len(prog), done_now + gain_a, total, pct(done_now + gain_a))
         )
         print(
