@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-08T04:05:45.831Z",
+  "generatedAt": "2026-12-08T05:58:57.827Z",
   "legs": [
     {
       "index": 1,
@@ -597,6 +597,7 @@
         "pytest:.ci/rediacc_ci/tests/test_deploy_set_preview_worker_secrets.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_signer.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_verify_stable_endpoints.py",
+        "pytest:.ci/rediacc_ci/tests/test_dev_brief_tasks.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_commit_overlap.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_phase.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_preflight.py",
