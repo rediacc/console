@@ -2448,3 +2448,115 @@ def test_control_a_released_lease_hold_with_no_landed_commit_still_orders_the_ta
     order = WN.staffing_order(cap)
     assert "close the hold:" in order
     assert "commit:<landed sha>" in _tick_line(order)
+
+
+RF_SESSION = "d778be9d-0000-0000-0000-000000000000"
+RF_SURVEY = """# s
+
+## 1. Plan tables
+
+| sig8 | box |
+|---|---|
+| a1a1a1a1 | x |
+
+## 4. CODE boxes clustered by shared files
+
+### Startable now
+
+| id | plan | boxes (sig8) | unlock | Owns (files) | accept |
+|---|---|---|---|---|---|
+| CL-RF1 | review findings (box none) | 17dbf8ad 17dbf8ad.1, 17e4b410 17e4b410.1, 1a700145 1a700145.1 | none | the files the findings name | one `--review-mark` per finding |
+"""
+RF_ADD = "(d778be9d) review cluster review findings %s (cross-OS procfs scope too wide), writer in lease d778be9d-1130"
+
+
+def _folded(add_text, closed=False):
+    """The record the store folds from an add with the ids in its text, then a lease to an agent and no later note (the shape of worklist item #8c0c3377 on 2026-12-08)."""
+    store = wlfix.import_wl("wl_store")
+    events = [
+        {
+            "ev": "add",
+            "id": "8c0c3377",
+            "s": " ",
+            "o": RF_SESSION,
+            "t": add_text,
+            "at": "2026-12-08T10:00:00Z",
+        },
+        {
+            "ev": "lease",
+            "id": "8c0c3377",
+            "w": "agent1",
+            "worker": "agent1",
+            "at": "2026-12-08T10:01:00Z",
+        },
+    ]
+    if closed:
+        events.append(
+            {"ev": "state", "id": "8c0c3377", "s": "x", "note": "", "at": "2026-12-08T10:02:00Z"}
+        )
+    records = store._fold_events(events)[0]
+    return list(records.values())
+
+
+def _rf_cluster():
+    clusters, _sigs = WN.parse_survey(RF_SURVEY)
+    assert [c["id"] for c in clusters] == ["CL-RF1"]
+    return clusters[0]
+
+
+def _rf_staffed(items):
+    cluster = _rf_cluster()
+    since = WN.C.parse_stamp("2026-12-08T12:00:00Z")
+    staffed = WN.review_staffed(items, RF_SESSION, since)
+    return WN.review_cluster_staffed(staffed, items, RF_SESSION, cluster, ["CL-RF1"])
+
+
+def test_an_in_flight_item_naming_every_finding_id_in_its_add_text_staffs_the_review_cluster() -> (
+    None
+):
+    items = _folded(RF_ADD % "17e4b410.1 17dbf8ad.1 1a700145.1")
+    assert items[0]["state"] == ">"
+    assert items[0]["lastnote"] == ""
+    assert _rf_staffed(items) is True
+
+
+def test_control_an_item_naming_only_some_of_the_finding_ids_does_not_staff_it() -> None:
+    assert _rf_staffed(_folded(RF_ADD % "17e4b410.1 17dbf8ad.1")) is False
+
+
+def test_control_a_closed_item_naming_every_finding_id_does_not_staff_it() -> None:
+    assert _rf_staffed(_folded(RF_ADD % "17e4b410.1 17dbf8ad.1 1a700145.1", closed=True)) is False
+
+
+def test_capacity_and_the_shared_decision_agree_on_the_same_items(tmp_path) -> None:
+    """The hook's `capacity` reads the cluster through the same function, so a staffed cluster is not in its free list."""
+    survey = tmp_path / "survey.md"
+    survey.write_text(RF_SURVEY, encoding="utf-8")
+    now = datetime.datetime(2026, 12, 8, 13, 0, tzinfo=datetime.UTC)
+    rows = [
+        {
+            "round": "feedf00d",
+            "session": RF_SESSION,
+            "at": "2026-12-08T12:58:00Z",
+            "survey": str(survey),
+        }
+    ]
+
+    def free(items):
+        facts = WN.capacity(
+            rows,
+            RF_SESSION,
+            str(tmp_path),
+            items,
+            2,
+            set,
+            now=now,
+            sig_now=lambda: None,
+            mem_gb=lambda: None,
+            agents=lambda: {"agent1"},
+            bound=set,
+        )
+        return [c["id"] for c in facts["free"]]
+
+    assert free(_folded(RF_ADD % "17e4b410.1 17dbf8ad.1 1a700145.1")) == []
+    assert free(_folded(RF_ADD % "17e4b410.1")) == ["CL-RF1"]

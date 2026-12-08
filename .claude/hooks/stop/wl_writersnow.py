@@ -672,6 +672,13 @@ def findings_staffed(items, session, findings) -> bool:
     return False
 
 
+def review_cluster_staffed(staffed, items, session, cluster, review_ids=()) -> bool:
+    """Whether the review cluster `cluster` (a `parse_survey` dict with `id` and `findings`) is staffed: an item written since the round began names its id (`staffed`, the texts `review_staffed` returns), or one in-flight item of this session names every one of its finding ids (`findings_staffed`). The one decision `capacity` and the survey compiler (`wl_survey.compile_survey`, which lists the review cluster as free) both make, so the verb and the hook cannot disagree on the same items."""
+    return _names_cluster(staffed, cluster["id"], review_ids) or findings_staffed(
+        items, session, cluster.get("findings")
+    )
+
+
 def _id_re(raw, extendable=False):
     """A pattern for the cluster id `raw` in any spelling (`CL-W-CI`, `CL W CI`, `cl_w_ci`): its alphanumeric tokens in order, any run of other characters between them, and no letter or digit on either side. Unless `extendable`, an id continued by a hyphen or underscore and one more token (`CL-W-CI` inside `CL-W-CI-PY-1`) is the start of a longer id and does not match."""
     tokens = re.findall(r"[A-Za-z0-9]+", str(raw or ""))
@@ -1750,9 +1757,7 @@ def capacity(
     review_ids = [c["id"] for c in clusters if c.get("review")]
     for cl in clusters:
         if cl.get("review"):
-            if not _names_cluster(staffed, cl["id"], review_ids) and not findings_staffed(
-                items, session, cl.get("findings")
-            ):
+            if not review_cluster_staffed(staffed, items, session, cl, review_ids):
                 facts["free"].append(cl)
             continue
         left = [s for s in cl["sigs"] if s not in gone]
