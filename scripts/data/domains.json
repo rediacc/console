@@ -134,6 +134,13 @@
       ]
     },
     {
+      "id": "devbox-bao-rotation",
+      "paths": ["scripts/dev/bao-rotate.py"],
+      "home": "scripts/dev",
+      "stays": true,
+      "why": "The OpenBao periodic-token renewal and re-mint procedure, the sibling of devbox-rotation's bws-rotate.py. A human runs it by hand, and .ci/rediacc_ci/tests/test_dev_bao_rotate.py runs the script at this path, so it stays beside bws-rotate.py rather than moving under scripts/ops."
+    },
+    {
       "id": "devbox-rotation",
       "paths": ["scripts/dev/bws-rotate.py"],
       "home": "scripts/dev",
