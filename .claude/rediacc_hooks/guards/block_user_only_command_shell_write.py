@@ -402,10 +402,12 @@ def _offending(cmd, cwd, records=None):
             code, verdict, kind = _program(run, cmd, cwd, _names_dir)
             # A program this hook cannot read (review b922f15c.1, .4): the same command wrote the script from an unknown source, or it is too large to read. The pre-filter already matched, so it is refused rather than run unread.
             if kind == "unjudgeable":
-                return "flag", "a %s program this hook cannot read (%s)" % (
-                    name,
-                    shellscan.UNJUDGEABLE_REASON,
-                )
+                if _unjudgeable_names_scope(cmd, cwd, in_dir):
+                    return "flag", "a %s program this hook cannot read (%s)" % (
+                        name,
+                        shellscan.UNJUDGEABLE_REASON,
+                    )
+                continue
             if in_dir:
                 verdict = None
             # A write through a link spells no protected path, so neither the parsed program's verdict nor the named-path test sees it (review 84fdeff8.2).
@@ -429,6 +431,66 @@ def _offending(cmd, cwd, records=None):
     return None
 
 
+# Commands whose output is a download: a program written from one has no source on disk to read.
+_FETCHERS = frozenset(("curl", "wget"))
+
+
+def _source_names_scope(path):
+    """True when the file at `path` is larger than a script read, or its text names the key, a command or skill path, or the exception list: a source an unjudgeable program may be made from."""
+    try:
+        if not os.path.isfile(path):
+            return False
+        if os.path.getsize(path) > shellscan._SCRIPT_MAX:
+            return True
+        with open(path, encoding="utf-8", errors="replace") as handle:
+            text = handle.read()
+    except (OSError, ValueError):
+        return False
+    return bool(
+        model_invocation.MENTION.search(text) or _NAMED_PATH.search(text) or _names_list(text)
+    )
+
+
+def _sources_name_scope(runs, cwd):
+    """Does a source an unjudgeable program of `runs` may be made from name the key, a command or skill directory or the exception list: a URL a fetcher downloads, an extracted archive, or a file a word of a run names (`_source_names_scope`)? The reading of block_review_file_shell_write's `_sources_write_review`, with this guard's names."""
+    for run in runs:
+        words = {*run.argv, *(run.xargv or ())}
+        if run.name.rsplit("/", 1)[-1] in _FETCHERS and any("://" in w for w in words):
+            return True
+        if shellscan._tool_outputs(run)[1]:
+            return True
+        base = _base(shellscan.write_directory(run.cwd, cwd), cwd)
+        for word in words:
+            if base is None or not word or len(word) > _PATH_MAX or "\0" in word or "\n" in word:
+                continue
+            if _source_names_scope(os.path.join(base, word)):
+                return True
+    return False
+
+
+def _unjudgeable_names_scope(cmd, cwd, in_dir=False):
+    """Does anything name a command or skill directory, the key or the exception list, for a program this hook cannot read: the command's text (the pre-filter's words), the directory the program runs in, a link the command reaches, or a source the program may be made from (`_sources_name_scope`)?
+
+    A READABLE PROGRAM THAT ONLY SAYS `commands` NAMES NOTHING (#5e6cf87b). The pre-filter sends a command to the full check when a script it runs by path has `commands` in its text, and `scripts/gates/check-ai-command-cards.ts` reads `contract.commands`, so `cp x.ts /tmp/good.ts; python3 - <<EOF (edits x.ts) ...; npx tsx x.ts --selftest; cp /tmp/good.ts x.ts; npx tsx x.ts --selftest` was refused as a key write (2026-12-08): the run after the restoring copy is unjudgeable, and nothing in the command, the program's sources or its directory names a command directory or the key. The same shape as block_review_file_shell_write's `_unjudgeable_names_store` (636a2c4b39).
+    """
+    return bool(
+        _PREFILTER.search(cmd)
+        or in_dir
+        or _reaches_scope(cmd, cwd)
+        or _sources_name_scope(list(shellscan.every_run(cmd)), cwd)
+    )
+
+
+def _unjudgeable_program_names_scope(cmd, cwd):
+    """The pre-filter's question for an unjudgeable program (the sibling of #5e6cf87b): `mkdir -p "$(echo n)" && cp keycards.ts n && npx tsx n/keycards.ts` runs a program that writes the key while the line names nothing and the program reads as unjudgeable, so the text tests allowed it unread. Such a line goes to the full check when a source the program may be made from names the key or a command directory (`_sources_name_scope`)."""
+    if not shellscan.PROGRAM_PREFILTER.search(cmd):
+        return False
+    runs = list(shellscan.every_run(cmd))
+    if not any(shellscan.interpreter_program(r, cmd, cwd)[1] == "unjudgeable" for r in runs):
+        return False
+    return _sources_name_scope(runs, cwd)
+
+
 def run(ev):
     cmd = ev.field("tool_input", "command")
     if not cmd:
@@ -442,6 +504,7 @@ def run(ev):
         not _PREFILTER.search(cmd)
         and not any(_PREFILTER.search(text) for text in shellscan.interpreter_scripts(cmd, cwd))
         and not _reaches_scope(cmd, cwd)
+        and not _unjudgeable_program_names_scope(cmd, cwd)
     ):
         return hookio.ALLOW
     found = _offending(cmd, cwd, shellscan.event_write_records(ev))

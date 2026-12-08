@@ -65,6 +65,13 @@ def world(root: pathlib.Path) -> None:
         ),
         ("tools/list_writer.py", "open(%r, 'w').write('{}')\n" % LIST),
         ("tools/reader.py", "print(open(%r).read())\n" % LIST),
+        # A program whose text says `commands` and names no command directory (#5e6cf87b), and one whose code writes the key into one.
+        ("tools/cards.ts", "const leaves = contract.commands.filter((c) => c.leaf);\n"),
+        (
+            "tools/keycards.ts",
+            "import * as fs from 'node:fs';\nfs.writeFileSync('x.md', '---\\n%s: true\\n---\\n');\n"
+            % K,
+        ),
     ):
         path = root / rel
         path.parent.mkdir(parents=True, exist_ok=True)

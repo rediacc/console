@@ -72,11 +72,70 @@ def _own_cases(shared):
             'echo "%s: true" >> $UNSET_D/zz.md' % key,
             False,
         ),
+        *_unjudgeable_cases(),
+    ]
+
+
+# Misfire #5e6cf87b (2026-12-08): a tsx program made unreadable by an earlier copy from a source the hook cannot read was refused as a key write while nothing in the command, the program's sources or its directory names a command or skill directory or the key. The pre-filter matched because a sibling run reads `tools/cards.ts` by path and its text says `commands`.
+def _unjudgeable_cases():
+    return [
+        (
+            "an unreadable tsx program whose sibling run only says commands",
+            (
+                "cp tools/cards.ts /tmp/cards.good.ts\n"
+                "python3 - <<'EOF'\np='tools/cards.ts'\nopen(p,'a').write('//x')\nEOF\n"
+                "npx tsx tools/cards.ts --selftest\ncp /tmp/nowhere.ts tools/cards.ts\n"
+                "npx tsx tools/cards.ts --selftest"
+            ),
+            False,
+        ),
+        (
+            "an unreadable tsx program whose command names a command directory (control)",
+            "cp /tmp/nowhere.ts tools/cards.ts && npx tsx tools/cards.ts --out .claude/commands/x.md",
+            True,
+        ),
+        (
+            "an unreadable tsx program made from a source that writes the key (control)",
+            'mkdir -p "$(echo n)" && cp tools/keycards.ts n && npx tsx n/keycards.ts',
+            True,
+        ),
+        (
+            "an unreadable tsx program made from a source naming nothing (control)",
+            'mkdir -p "$(echo n)" && cp tools/cards.ts n && npx tsx n/cards.ts',
+            False,
+        ),
     ]
 
 
 # The expanded forms (#7b3f34ae) are `shellscan.write_records`' now (CR5): a record per typed and per expanded word, each with its own `append`. These plants put the typed-only reading back into the guard's use of the records.
 MUTANTS = [
+    (
+        "every unjudgeable program refused (#5e6cf87b)",
+        [
+            (
+                "                if _unjudgeable_names_scope(cmd, cwd, in_dir):\n",
+                "                if True:\n",
+            )
+        ],
+    ),
+    (
+        "no unjudgeable program refused (#5e6cf87b)",
+        [
+            (
+                "                if _unjudgeable_names_scope(cmd, cwd, in_dir):\n",
+                "                if False:\n",
+            )
+        ],
+    ),
+    (
+        "the pre-filter blind to an unjudgeable program's sources (#5e6cf87b)",
+        [
+            (
+                "        and not _unjudgeable_program_names_scope(cmd, cwd)\n",
+                "",
+            )
+        ],
+    ),
     (
         "a run's redirects read as typed (#7b3f34ae)",
         [
