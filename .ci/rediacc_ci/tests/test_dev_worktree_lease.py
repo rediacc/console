@@ -3091,6 +3091,59 @@ def test_leases_listing_and_land_refusal_waive_a_staged_path_equal_to_the_branch
     assert json.loads(run_verb(repo.root, "leases", "--json").stdout)[0]["dirty"] == 0
 
 
+def _older_version_world(repo, name):
+    """A lease tree cut from a root whose `landed.txt` then moves v1 to v2 on the live branch; the tree is returned with the path still absent there."""
+    tree = make_tree(repo, name)
+    spike.write(repo.root / "landed.txt", "v1\n")
+    spike.commit_all(repo.root, "console: landed.txt v1")
+    spike.write(repo.root / "landed.txt", "v2\n")
+    spike.commit_all(repo.root, "console: landed.txt v2")
+    return tree
+
+
+def test_gc_keeps_a_tree_whose_dirty_path_equals_only_an_older_version(gc_repo):
+    """#0231fb7f: a dirty path equal to an older version of the path on the live branch is content the tip lacks, so gc keeps the tree by rule 3 instead of removing the edit."""
+    repo = gc_repo
+    tree = _older_version_world(repo, "older")
+    spike.write(tree / "landed.txt", "v1\n")
+    kept_by(run_gc(repo.root).stdout, "older", "rule 3")
+    written = run_gc(repo.root, "--write")
+    assert "deleted 0" in written.stdout, written.stdout
+    assert (tree / "landed.txt").read_text() == "v1\n"
+
+
+def test_control_gc_collects_a_tree_whose_dirty_path_equals_the_tip_over_an_older_version(gc_repo):
+    """Control: the same history with the dirty content equal to the tip's v2 is waived, and gc lists the tree for removal."""
+    repo = gc_repo
+    tree = _older_version_world(repo, "attip")
+    spike.write(tree / "landed.txt", "v2\n")
+    listing = run_gc(repo.root)
+    assert row_of(listing.stdout, "attip").split()[0] == "DELETE", listing.stdout
+
+
+def test_land_refusal_keeps_a_dirty_path_equal_only_to_an_older_version(gc_repo, capsys):
+    """#0231fb7f: the land's refusal keeps the same row, so a lease whose only edit restores an older version defers instead of landing without it."""
+    repo = gc_repo
+    _older_version_world(repo, "older2")
+    record = lease._record_of(repo.root, "older2")
+    spike.write(pathlib.Path(record["path"]) / "landed.txt", "v1\n")
+    rows = lease._lease_dirty(repo.root, record)
+    assert any("landed.txt" in row for row in rows), rows
+    assert "waived:" not in capsys.readouterr().out
+    assert json.loads(run_verb(repo.root, "leases", "--json").stdout)[0]["dirty"] == 1
+
+
+def test_control_land_refusal_waives_a_dirty_path_equal_to_the_tip_over_an_older_version(
+    gc_repo, capsys
+):
+    repo = gc_repo
+    _older_version_world(repo, "attip2")
+    record = lease._record_of(repo.root, "attip2")
+    spike.write(pathlib.Path(record["path"]) / "landed.txt", "v2\n")
+    assert lease._lease_dirty(repo.root, record) == []
+    assert "waived: attip2 landed.txt (content equals the live branch)" in capsys.readouterr().out
+
+
 def test_control_gc_keeps_a_dirty_path_whose_blob_the_live_branch_lacks(gc_repo):
     repo = gc_repo
     tree = make_tree(repo, "differs")

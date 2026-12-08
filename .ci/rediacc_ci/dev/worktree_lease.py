@@ -1682,7 +1682,7 @@ def _row_path(row):
 
 
 def _lease_dirty(root, record, emit=_say):
-    """The uncommitted rows of the lease's console tree and each submodule tree it holds; a tree already gone holds none. A row whose content the live branch already holds (`lease_dirty.unwaived`, the reading `leases` and gc use) is waived and named in one `waived:` line; a row whose content differs stays."""
+    """The uncommitted rows of the lease's console tree and each submodule tree it holds; a tree already gone holds none. A row whose content the live tip holds at its path (`lease_dirty.unwaived`, the reading `leases` and gc use) is waived and named in one `waived:` line; a row whose content differs from the tip's stays, one equal only to an older version of the path included, since landing without it loses the edit (#0231fb7f)."""
     rows = []
     base = pathlib.Path(record["path"])
     for key in [CONSOLE, *sorted(k for k in record.get("base", {}) if k != CONSOLE)]:
@@ -2361,7 +2361,7 @@ def _repo_facts(tree, key, tip, pin, base, replaced=()):
     problems = []
     rows = _dirty_rows(tree)
     if rows:
-        # A path whose content the live branch already holds keeps nothing a removal could lose (working-tree design 1); `_lease_dirty` applies the same reading to the land's refusal.
+        # A path whose content the live tip holds keeps nothing a removal could lose (working-tree design 1); one equal only to an older version of the path is an edit the tip lacks and keeps the tree (#0231fb7f). `_lease_dirty` applies the same reading to the land's refusal.
         rows = lease_dirty.unwaived(tree, rows, tip)
     dirty = len(rows or ())
     if rows is None:

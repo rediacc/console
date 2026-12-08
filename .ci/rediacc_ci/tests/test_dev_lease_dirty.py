@@ -1,4 +1,4 @@
-"""`lease_dirty.unwaived`: a finished lease's dirty path is waived when its content equals the live tip's or appears in that path's history on the live branch; anything else keeps the tree (working-tree design section 1)."""
+"""`lease_dirty.unwaived`: a finished lease's dirty path is waived when its content equals the live tip's (or, with `history=True`, appears in that path's history on the live branch); anything else keeps the tree (working-tree design section 1)."""
 
 from __future__ import annotations
 
@@ -66,10 +66,19 @@ def test_a_path_equal_to_the_live_tip_is_waived(tmp_path: pathlib.Path) -> None:
     assert lease_dirty.unwaived(lease, rows, _tip(main)) == []
 
 
-def test_a_path_from_the_live_history_is_waived(tmp_path: pathlib.Path) -> None:
+def test_a_path_equal_only_to_an_older_version_is_kept(tmp_path: pathlib.Path) -> None:
+    """#0231fb7f: v2 is in `f`'s history but the tip holds v3, so restoring v2 is an edit the tip lacks and keeps the row."""
     main, lease = _world(tmp_path)
     (lease / "f").write_text("v2\n")
-    assert lease_dirty.unwaived(lease, _rows(lease), _tip(main)) == []
+    rows = _rows(lease)
+    assert len(rows) == 1
+    assert lease_dirty.unwaived(lease, rows, _tip(main)) == rows
+
+
+def test_a_path_from_the_live_history_is_waived_with_history(tmp_path: pathlib.Path) -> None:
+    main, lease = _world(tmp_path)
+    (lease / "f").write_text("v2\n")
+    assert lease_dirty.unwaived(lease, _rows(lease), _tip(main), history=True) == []
 
 
 def test_a_differing_path_is_kept(tmp_path: pathlib.Path) -> None:
@@ -161,12 +170,12 @@ def test_no_live_tip_waives_nothing(tmp_path: pathlib.Path) -> None:
 
 
 def test_a_glob_character_path_borrows_no_other_path_history(tmp_path: pathlib.Path) -> None:
-    """`f*` is a literal name: `f`'s history (v1, v2, v3) is not this path's, so an untracked `f*` holding v2 is kept."""
+    """`f*` is a literal name: `f`'s history (v1, v2, v3) is not this path's, so an untracked `f*` holding v2 is kept even with `history=True`."""
     main, lease = _world(tmp_path)
     (lease / "f*").write_text("v2\n")
     rows = _rows(lease)
     assert rows == ["? f*"]
-    assert lease_dirty.unwaived(lease, rows, _tip(main)) == rows
+    assert lease_dirty.unwaived(lease, rows, _tip(main), history=True) == rows
 
 
 def test_a_tip_path_git_cannot_read_keeps_a_deleted_row(
