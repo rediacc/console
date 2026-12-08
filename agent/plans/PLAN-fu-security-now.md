@@ -46,9 +46,10 @@ Every line below was re-read in /home/developer/console on 2026-12-07.
   Depends on: none.
   Owns: private/renet/pkg/repomerge/merge.go, private/renet/pkg/repomerge/merge_test.go, private/renet/cmd/renet/repository_merge.go. Tests first: the private S1 fixture expects a refusal and fails today. Accept: `cd private/renet && go test ./pkg/repomerge/...` rc 0
     (ticked) 2026-12-07T17:40:11Z by d778be9d: present (survey judge, round ecf12aa9): landed df26ad2c2a, every clause found in the tree; private/renet/pkg/repomerge/merge.go:48
-- [ ] FS4 [writer] S4: the `PlanMerge` database guard (private/renet/pkg/repository/merge_plan.go:86-130) becomes a hard refusal with no override; file mode and owner are kept on every merged file.
+- [x] FS4 [writer] S4: the `PlanMerge` database guard (private/renet/pkg/repository/merge_plan.go:86-130) becomes a hard refusal with no override; file mode and owner are kept on every merged file.
   Depends on: FS1.
   Owns: private/renet/pkg/repository/merge_plan.go, private/renet/pkg/repository/merge_plan_test.go, private/renet/cmd/renet/repository_merge_threeway.go, then private/renet/pkg/repomerge/merge.go after FS1. Tests first: `--resolve` over a database-directory fixture succeeds today. Accept: `cd private/renet && go test ./pkg/repository/... ./pkg/repomerge/...` rc 0
+    (ticked) 2026-12-08T09:19:03Z by d778be9d: FS4 met: renet b7f7e5b2 landed via gitlink 1bd8213914 (PlanMerge has no force; --resolve goes through mergeTreesThreeWay and the guard; merged files keep mode and owner); go test ./pkg/repository/... ./cmd/renet/... rc=0, golangci-lint rc=0
 - [ ] FS2 [writer] S3: fork loopback bound to the repo's own range and resolver; a failed seed aborts the fork; a fork with no stored policy means `registry` (seed call at private/renet/cmd/renet/repository_fork.go:546).
   Depends on: FSL0.
   Owns: private/renet/pkg/egress/**, private/renet/cmd/renet/repository_egress.go, the seed call in private/renet/cmd/renet/repository_fork.go. Tests first: a root test for the loopback bound; a unit test for the default. Accept: `cd private/renet && sudo go test ./pkg/egress/... && go test ./cmd/renet/ -run 'Egress|ForkSeed'` rc 0

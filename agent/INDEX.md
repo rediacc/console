@@ -580,7 +580,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-fu-legal.md` | approved | 52 | 6 | 0 | 5593 |
 | `agent/plans/PLAN-fu-rehearsal.md` | approved | 101 | 15 | 1 | 12744 |
 | `agent/plans/PLAN-fu-secrets.md` | approved | 75 | 9 | 3 | 9487 |
-| `agent/plans/PLAN-fu-security-now.md` | approved | 96 | 12 | 4 | 12959 |
+| `agent/plans/PLAN-fu-security-now.md` | approved | 97 | 11 | 5 | 13247 |
 | `agent/plans/PLAN-fu-signed-updates.md` | approved | 57 | 6 | 1 | 5378 |
 | `agent/plans/PLAN-fu-surfaces.md` | approved | 75 | 14 | 0 | 9526 |
 | `agent/plans/PLAN-funnel-metrics.md` | approved | 73 | 3 | 6 | 12751 |
