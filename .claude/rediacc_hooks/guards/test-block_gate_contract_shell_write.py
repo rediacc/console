@@ -88,6 +88,8 @@ def _checkout():
         (TRACKED_SIBLING, HAND_TEXT),
         (IMPORTER_OK, "import kept_sibling\n"),
         (HAND, HAND_TEXT),
+        (READER, READER_TEXT),
+        (WRITER, WRITER_TEXT),
     ):
         (CHECKOUT / rel).parent.mkdir(parents=True, exist_ok=True)
         (CHECKOUT / rel).write_text(text, encoding="utf-8")
@@ -268,12 +270,43 @@ SCRIPTS = [
     ),
 ]
 
+# #2909ba0e: a path handed to a function or a script is an argument, not a write.
+READER = "scripts/m_reader.sh"
+READER_TEXT = 'wc -c "$1"\n'
+WRITER = "scripts/m_writer.sh"
+WRITER_TEXT = 'echo x > "$1"\n'
+LOCK = "scripts/ci-runner/" + "gates.lock.json"
+ARGUMENTS = [
+    (
+        "a shell function handed the lock path",
+        here('measure() { wc -c "$1"; }; measure ' + LOCK),
+        False,
+    ),
+    (
+        "a function handed the lock through a variable",
+        here('measure() { wc -c "$1"; }; p=' + LOCK + "; measure $p"),
+        False,
+    ),
+    ("a script that only reads its argument", here("bash %s %s" % (READER, LOCK)), False),
+    ("that script run by path", here("sh %s %s" % (READER, LOCK)), False),
+    ("a script that writes its argument (control)", here("bash %s %s" % (WRITER, LOCK)), True),
+    ("sed -i on the lock (control)", here("sed -i s/a/b/ " + LOCK), True),
+    (
+        "a python program writing the lock (control)",
+        here("python3 -c \"open('" + LOCK + "','w')\""),
+        True,
+    ),
+    ("an unreadable command handed the lock", here("zzz-unknown " + LOCK), True),
+]
+
 
 def main():
     _checkout()
     style = _edit_suite.Style(says="BLOCKED", width=58, rc=True)
     return _edit_suite.finish(
-        _edit_suite.judge("block_gate_contract_shell_write", EDIT_SUITE.SHELL + SCRIPTS, style)
+        _edit_suite.judge(
+            "block_gate_contract_shell_write", EDIT_SUITE.SHELL + SCRIPTS + ARGUMENTS, style
+        )
     )
 
 

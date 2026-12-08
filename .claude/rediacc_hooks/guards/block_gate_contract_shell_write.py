@@ -10,6 +10,8 @@ A LOADED SCRIPT IS A RUN. A Python program that loads a script by a literal path
 
 A TARGET BEHIND A VARIABLE MAY LAND (operator ruling 2026-12-07). `for f in manifest.ts gates.lock.json; do git show :scripts/ci-runner/$f > scripts/ci-runner/$f; done` was allowed, because the walk hands the redirect target as typed and `scripts/ci-runner/$f` is neither file; it overwrote the manifest and corrupted the lock. A target holding an expansion is read by `_write_rules.may_land`: a `for` variable is each word of its list, an assigned one its value, and an unknown one any text, which may name either file when `scripts/` is spelled at a component boundary of the target. `echo > /tmp/$f` passes.
 
+A PATH HANDED TO A FUNCTION OR A SCRIPT IS AN ARGUMENT (#2909ba0e). A command the tables do not list reads as "unread", every word of it a possible landing. A function the same command defines is judged by its body's own records, and a shell script whose text is readable is judged by what that text writes (a landing on either file, a write to a word holding an expansion, a program the walk cannot read); `measure scripts/ci-runner/gates.lock.json` and `bash m.sh <lock>` over a reader pass. An unreadable script, and any other unlisted command, still refuse.
+
 RESIDUE: a path assembled from parts in non-Python code, and a loader handed a computed path, are not read. check:ci-gate-contract and check:ci-gates-lock still judge the result.
 
 THIS GUARD HAS NO BASH TWIN (`OWN_SUITE = True`), so it is judged against `test-block_gate_contract_shell_write.py` beside it and against its own DEFECT, never against a golden.
@@ -391,12 +393,49 @@ def _plain(path):
     return bool(path) and len(path) <= shellscan.PATH_MAX and "\n" not in path and "\0" not in path
 
 
+def _defines_function(name, cmd):
+    """Does `cmd` define the shell function `name` (`name() {`, `function name`)? Its body is part of the command, so the walk already judged what it writes."""
+    word = re.escape(name)
+    return bool(
+        re.search(r"(?:\A|[;&|(){}\n]\s*)(?:function\s+%s\b|%s\s*\(\s*\))" % (word, word), cmd)
+    )
+
+
+def _argument_only(write, cwd, cmd):
+    """Is an "unread" landing only an argument (#2909ba0e)? The command is a function this command defines, or a shell script whose own text is readable and writes nothing a handed path could reach: no landing on either file, no write to a word holding an expansion (`$1`, `$@`), and no program the walk cannot read. A script this hook cannot read stays a write, as does any command the tables do not list."""
+    run = write.run
+    if run is None:
+        return False
+    base = run.name.rsplit("/", 1)[-1]
+    if "/" not in run.name and _defines_function(base, cmd):
+        return True
+    if not (base in shellscan.SHELL_NAMES or "/" in run.name):
+        return False
+    target = shellscan.script_target(run, cwd, cmd)
+    if not target or not os.path.isfile(target):
+        return False
+    try:
+        if os.path.getsize(target) > shellscan.PATH_MAX * 64:
+            return False
+        with open(target, encoding="utf-8") as handle:
+            text = handle.read()
+    except (OSError, UnicodeDecodeError):
+        return False
+    here = os.path.dirname(target)
+    records = shellscan.write_records(text, here)
+    if any(r.how == "unknown" or (r.how in _WRITES and "$" in (r.path or "")) for r in records):
+        return False
+    return not any(True for _ in _findings(text, here, records, _LOAD_DEPTH, False, False))
+
+
 def _findings(cmd, cwd, records, depth=0, suites=True, follow=True):
     """Every hand write in `cmd` as `(path, how)`. With `suites`, a tracked hook suite's run yields only the writes its edit adds."""
     suite_runs = set()
     for write in records:
         of_run = write.how == "interpreter" and write.run is not None and suites
         if of_run and _suite_head(shellscan.script_target(write.run, cwd, cmd)) is not None:
+            continue
+        if write.how == "unread" and _argument_only(write, cwd, cmd):
             continue
         if write.how in _WRITES and (
             _lands(write.path, cwd)
