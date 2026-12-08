@@ -508,6 +508,18 @@ CASES = [
         False,
         True,
     ),
+    (
+        "inert python heredoc beside a heredoc that parses as Python keeps the ruling",
+        "python3 - <<'A'\nx = 1\nA\ntee <<'B'\nx = \"" + S + ' 60"\nB',
+        False,
+        True,
+    ),
+    (
+        "inert python heredoc alone is admitted",
+        "python3 - <<'A'\nx = \"" + S + ' 60"\nA',
+        False,
+        False,
+    ),
     ("a real long pause beside an inert script", S + " 60; python3 %s /tmp" % BUILDS, False, True),
     # --- caps ---
     ("at the cap", S + " 20", False, False),

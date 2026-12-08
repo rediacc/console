@@ -291,15 +291,19 @@ def _unprinted(text):
     return "\n".join(kept)
 
 
-def _stdin_python_is_inert(cmd, cwd):
-    """True when every heredoc body of `cmd` is read as the program of a Python run (`python3 - <<EOF`) and `_inert_python` holds for it. Any heredoc that is not Python (a commit message, a doc, a shell) fails the parse of the joined text, so its body stays scanned under the 2026-08-25 ruling."""
+def _inert_stdin_bodies(cmd, cwd):
+    """The heredoc bodies that are the OWN stdin program of a Python run (`python3 - <<EOF`) and are inert Python (`_inert_python`), one entry per body. Every other heredoc (a commit message, a doc, a shell, one beside the Python run) is absent, so its body stays scanned under the 2026-08-25 ruling."""
     if not shellscan.PROGRAM_PREFILTER.search(cmd):
-        return False
+        return []
+    inert = []
     for run_ in shellscan.every_run(cmd):
         text, kind = shellscan.interpreter_program(run_, cmd, cwd)
-        if kind == "stdin" and text and _is_python(run_) and _inert_python(text, cmd):
-            return True
-    return False
+        if kind != "stdin" or not text or not _is_python(run_):
+            continue
+        own = [st.text for st in run_.feed_stages if st.kind == "data"]
+        if own and _inert_python("\n".join(own), cmd):
+            inert.extend(own)
+    return inert
 
 
 def _sleeps(cmd, cwd=None):
@@ -317,10 +321,13 @@ def _sleeps(cmd, cwd=None):
                 found.append(seconds)
         elif base in _ELSEWHERE:
             found.extend(_arith(m) for m in _TEXT_SLEEP.findall(" ".join(run_.argv)))
-    # The 2026-08-25 ruling: every heredoc body, nested in a payload or not, except one that is only data (`_data_bodies`) or the program of an inert stdin Python run (`_stdin_python_is_inert`).
+    # The 2026-08-25 ruling: every heredoc body, nested in a payload or not, except one that is only data (`_data_bodies`) or the program of an inert stdin Python run (`_inert_stdin_bodies`).
     bodies = shellscan.heredoc_bodies(cmd)
-    if bodies and _stdin_python_is_inert(cmd, cwd):
-        bodies = []
+    for own in _inert_stdin_bodies(cmd, cwd) if bodies else ():
+        for i, body in enumerate(bodies):
+            if body.strip() == own.strip():
+                del bodies[i]
+                break
     data = _data_bodies(cmd, cwd, runs)
     for body in bodies:
         if body not in data:
