@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-07T23:53:57.560Z",
+  "generatedAt": "2026-12-08T00:29:03.532Z",
   "legs": [
     {
       "index": 1,
@@ -333,6 +333,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_lkg_failures.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_named_reads_stack.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_planconc_narrow.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_planfile_owner.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_promote.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_prscope.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_queue_retire.py",
@@ -521,6 +522,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_plan_boxes.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_proofcheck_discharge.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_prreview_transcript_root.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_reggate_diff_tree.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_report_inbox.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_report_tick.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_review_check.py",
