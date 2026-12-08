@@ -15,7 +15,7 @@ THE CLASSES are `.ci/config/bws-pr-path.json`: every store name is `pr-safe` or 
         hold is a dead entry and refused the same way.
   (iii) `id-token: write` (or `write-all`) in the effective permissions of a job
         reachable on a pull request, caller jobs included.
-  (iv)  `secrets.BWS_RELEASE_ACCESS_TOKEN`, the release machine account's token (an
+  (iv)  `secrets.BWS_RELEASE_TOKEN`, the `release` machine account's token (an
         environment secret of the `release` environment, which admits only main), read
         by a job that does not name `environment: release`, in ANY workflow whether or
         not a pull request reaches it; a `uses:` job passing it and a workflow-level
@@ -66,7 +66,7 @@ FETCH_ACTION = "./.github/actions/bws-secrets"
 REUSABLE_PREFIX = "./.github/workflows/"
 
 # Rule (iv): the release machine account's token is an environment secret of the `release` environment, which admits only main.
-RELEASE_CRED_NAME = "BWS_RELEASE_ACCESS_TOKEN"
+RELEASE_CRED_NAME = "BWS_RELEASE_TOKEN"
 RELEASE_ENVIRONMENT = "release"
 
 PR_SAFE = "pr-safe"
@@ -1154,7 +1154,7 @@ jobs:
       - name: Fetch the production token
         uses: ./.github/actions/bws-secrets
         with:
-          access-token: ${{ secrets.BWS_RELEASE_ACCESS_TOKEN }}
+          access-token: ${{ secrets.BWS_RELEASE_TOKEN }}
           secrets: |
             PROD_API_TOKEN > BWS_PROD_API_TOKEN
       - run: deploy
@@ -1376,7 +1376,7 @@ def selftest() -> bool:
             plant(
                 FIXED_CI,
                 "      signing: ${{ github.event_name",
-                "      token: ${{ secrets.BWS_RELEASE_ACCESS_TOKEN }}\n      signing: ${{ github.event_name",
+                "      token: ${{ secrets.BWS_RELEASE_TOKEN }}\n      signing: ${{ github.event_name",
             ),
             FIXED_STAGE,
             FIXTURE_CONFIG,

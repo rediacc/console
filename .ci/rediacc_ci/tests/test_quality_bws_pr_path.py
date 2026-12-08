@@ -390,7 +390,11 @@ def test_the_inventory_token_is_same_repo_classed_on_the_real_tree() -> None:
     assert names["CLOUDFLARE_INVENTORY_TOKEN"]["class"] == gate.SAME_REPO
 
 
-RELEASE_TOKEN = "BWS_RELEASE_ACCESS_TOKEN"
+RELEASE_TOKEN = "BWS_RELEASE_TOKEN"
+
+
+def test_the_release_token_is_named_by_its_account() -> None:
+    assert gate.RELEASE_CRED_NAME == "BWS_RELEASE_TOKEN"
 
 
 def test_the_fixed_fixture_counts_its_release_token_reader(tmp_path: pathlib.Path) -> None:
