@@ -171,6 +171,7 @@ async function guarded(
     },
     request
   );
+  const redactor = createSessionRedactor({ config: handle.config });
   try {
     const answer = await runAiTool(
       {
@@ -179,7 +180,8 @@ async function guarded(
         agentGrant: handle.overrides,
         authorize: call.deps.authorize,
         gate: MCP_GATE,
-        redactor: createSessionRedactor({ config: handle.config }),
+        redactor,
+        placeholders: redactor.placeholders,
         run: async (run) => {
           captured = await dispatch(run);
           return captured;

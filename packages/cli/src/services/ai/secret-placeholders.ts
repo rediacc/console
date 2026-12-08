@@ -6,6 +6,7 @@
  * approval TTL after its last sighting has passed.
  */
 
+import { createHmac, randomBytes } from 'node:crypto';
 import type { KnownSecret, RedactionSpan } from '../redact/redactor.js';
 import { APPROVAL_TTL_MS } from './approvals.js';
 
@@ -23,17 +24,38 @@ export interface PlaceholderResolver {
 
 export class PlaceholderMap implements PlaceholderResolver {
   readonly #values = new Map<string, { value: string; expiresAtMs: number }>();
+  /** The key the aliases of shape-detected values are an HMAC under; per session, in RAM only. */
+  readonly #key: Buffer;
 
   constructor(
     private readonly now: () => number = Date.now,
-    private readonly ttlMs: number = APPROVAL_TTL_MS
-  ) {}
+    private readonly ttlMs: number = APPROVAL_TTL_MS,
+    key: Buffer = randomBytes(32)
+  ) {
+    this.#key = key;
+  }
 
-  /** Remember each value under its label; a value seen again lives a full TTL from now. */
+  /**
+   * The label a masked region carries: a config pointer (it has a `/`) stays as it is; a
+   * shape-detected value becomes `<kind>-<6 hex of an HMAC under the session key>`, so the same
+   * value reads as the same placeholder for the whole session and no value is guessable from it.
+   */
+  labelOf(label: string, value: string): string {
+    if (label.includes('/')) return label;
+    const tag = createHmac('sha256', this.#key).update(value).digest('hex').slice(0, 6);
+    return `${label}-${tag}`;
+  }
+
+  /**
+   * Remember each value under its label; a label seen again lives a full TTL from now and keeps
+   * the value it first had (a multi-line key labels its whole value and each line alike).
+   */
   learn(secrets: readonly KnownSecret[]): void {
     const expiresAtMs = this.now() + this.ttlMs;
     for (const { value, label } of secrets) {
-      if (value !== '' && label !== '') this.#values.set(label, { value, expiresAtMs });
+      if (value === '' || label === '') continue;
+      const held = this.valueOf(label);
+      this.#values.set(label, { value: held ?? value, expiresAtMs });
     }
   }
 

@@ -10,6 +10,7 @@ import { listProxyTools, type McpToolEntry } from '@rediacc/shared/mcp/registry'
 import type { PolicyDocument } from '@rediacc/shared/policy';
 import { describe, expect, it } from 'vitest';
 import { createRedactor } from '../../redact/redactor.js';
+import { createSessionRedactor } from '../../serve/ai-redactor.js';
 import type { DispatchOutcome } from '../../serve/command-dispatch.js';
 import type { SessionPrincipal } from '../../serve/sessions.js';
 import { type AiToolGate, TEST_GATE } from '../guards/pipeline.js';
@@ -19,6 +20,7 @@ import {
   PLACEHOLDER_WHOLE_VALUE,
 } from '../guards/secrets.js';
 import { PlaceholderMap, placeholderLabelsIn } from '../secret-placeholders.js';
+import { modelOutputOf } from '../tool-results.js';
 import { type AiToolContext, type AiToolRun, type AiToolSpec, runAiTool } from '../tools.js';
 
 const OWNER: SessionPrincipal = {
@@ -56,13 +58,13 @@ const CONFIG = {
   policy: ALLOW_ALL,
 } as RdcConfig;
 
-function recorder() {
+function recorder(stdout = 'done') {
   const runs: AiToolRun[] = [];
   const run = (request: AiToolRun): Promise<DispatchOutcome> => {
     runs.push(request);
     return Promise.resolve({
       result: { success: true, exitCode: 0, durationMs: 1 },
-      stdout: 'done',
+      stdout,
       stderr: '',
     });
   };
@@ -307,5 +309,78 @@ describe('a placeholder in any other field', () => {
       CALL
     );
     expect(result).not.toMatchObject({ code: PLACEHOLDER_FIELD });
+  });
+});
+
+describe('a placeholder learned from a fenced result', () => {
+  const TOKEN = 'ghp_aB3dE6gH9jK2mN5pQ8sT1vW4yZ7cF0hJ3kL6';
+
+  it('is an HMAC alias the model reads, and is substituted at dispatch end to end', async () => {
+    const redactor = createSessionRedactor({ config: CONFIG });
+    const ctxOf = (run: AiToolContext['run'], gate: AiToolGate): AiToolContext => ({
+      ...contextOf(run, gate, redactor.placeholders),
+      redactor,
+    });
+    // The first call prints a token no config holds; the fence masks it under a session alias.
+    const first = await runAiTool(
+      ctxOf(recorder(`token ${TOKEN} ok`).run, TEST_GATE),
+      spec('machine_list'),
+      {},
+      CALL
+    );
+    const seen = JSON.stringify(modelOutputOf(first));
+    const alias = /⟦secret:(github-token-[0-9a-f]{6})⟧/.exec(seen);
+    expect(alias).not.toBeNull();
+    expect(seen).not.toContain(TOKEN);
+    const placeholder = alias?.[0] ?? '';
+
+    // The same value reads as the same placeholder for the whole session.
+    const again = await runAiTool(
+      ctxOf(recorder(`again ${TOKEN}`).run, TEST_GATE),
+      spec('machine_list'),
+      {},
+      CALL
+    );
+    expect(JSON.stringify(modelOutputOf(again))).toContain(placeholder);
+
+    // The model puts it into a sensitive field: held, then run with the real token after approval.
+    const { runs, run } = recorder();
+    const input = { machine: 'm1', cf_dns_token: placeholder };
+    const held = (await runAiTool(
+      ctxOf(run, approvingGate([])),
+      spec('machine_infra_set'),
+      input,
+      CALL
+    )) as { status: string; command: unknown };
+    expect(held.status).toBe('approval_required');
+    expect(runs).toHaveLength(0);
+    const done = await runAiTool(
+      ctxOf(run, approvingGate([JSON.stringify(held.command)])),
+      spec('machine_infra_set'),
+      input,
+      CALL
+    );
+    expect(done).toMatchObject({ status: 'ok' });
+    expect(runs[0]?.prepared.argv).toContain(TOKEN);
+    expect(JSON.stringify(modelOutputOf(done))).not.toContain(TOKEN);
+    expect(input.cf_dns_token).toBe(placeholder);
+  });
+
+  it('control: a config value keeps its pointer label and substitutes its raw value', () => {
+    const config = {
+      ...CONFIG,
+      resources: {
+        ...CONFIG.resources,
+        repositories: {
+          shop: {
+            ...CONFIG.resources?.repositories?.shop,
+            tags: { main: { secrets: { DB_PASSWORD: { mode: 'env', value: VALUE } } } },
+          },
+        },
+      },
+    } as unknown as RdcConfig;
+    const redactor = createSessionRedactor({ config });
+    expect(redactor.redact(`pw ${VALUE}`)).toContain(PLACEHOLDER);
+    expect(redactor.placeholders.valueOf(LABEL)).toBe(VALUE);
   });
 });

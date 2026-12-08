@@ -11,10 +11,12 @@
  */
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { stripFingerprintSuffix } from '../../schema/fingerprint.js';
+import { PlaceholderMap } from '../ai/secret-placeholders.js';
 import {
   createRedactor,
   type KnownSecret,
   MIN_EXACT_LENGTH,
+  placeholderOf,
   type RedactedText,
   type SecretRedactor,
 } from '../redact/redactor.js';
@@ -83,6 +85,17 @@ export interface SessionRedactorInput {
   secretNames?: readonly string[];
 }
 
+/** `text` with each span (over `text`, ascending, disjoint) replaced by its placeholder. */
+function respanned(text: string, spans: readonly RedactedText['spans'][number][]): string {
+  let out = '';
+  let at = 0;
+  for (const span of spans) {
+    out += text.slice(at, span.start) + placeholderOf(span.label);
+    at = span.end;
+  }
+  return out + text.slice(at);
+}
+
 /**
  * A redaction stub's 8-hex suffix is a stable digest of the secret, so nothing a model reads carries it
  * (PLAN-fu-foundation FD4). Spans stay over the input text, so stripping the output text moves none.
@@ -93,10 +106,21 @@ function withoutSuffix(redacted: RedactedText): RedactedText {
 
 export class SessionRedactor {
   readonly #redactor: SecretRedactor;
+  /**
+   * The reverse map of the placeholders this session handed out (PLAN-sma-secrets SC5): config and
+   * runtime values under their labels, and each shape-detected region under its HMAC alias. Only
+   * the guard at dispatch reads it, and it forgets a value after the approval TTL.
+   */
+  readonly placeholders = new PlaceholderMap();
 
   constructor(input: SessionRedactorInput = {}) {
+    const known = [
+      ...(input.config ? secretsOfConfig(input.config) : []),
+      ...(input.secrets ?? []),
+    ];
+    this.placeholders.learn(known);
     this.#redactor = createRedactor({
-      secrets: [...(input.config ? secretsOfConfig(input.config) : []), ...(input.secrets ?? [])],
+      secrets: known,
       secretNames: [
         ...(input.config ? secretNamesOfConfig(input.config) : []),
         ...(input.secretNames ?? []),
@@ -107,17 +131,34 @@ export class SessionRedactor {
   /** Learn more values; a value once learned stays masked for the session's life. */
   learn(secrets: readonly KnownSecret[], secretNames: readonly string[] = []): void {
     this.#guard(() => {
+      this.placeholders.learn(secrets);
       this.#redactor.addSecrets(secrets);
       this.#redactor.addSecretNames(secretNames);
     });
   }
 
   redact(text: string): string {
-    return this.#guard(() => stripFingerprintSuffix(this.#redactor.redact(text)));
+    return this.redactWithSpans(text).text;
   }
 
+  /**
+   * The masked text and its spans. A shape-detected region is named by its HMAC alias and learned
+   * into the reverse map; a known value keeps its pointer label, whose value the map already holds.
+   */
   redactWithSpans(text: string): RedactedText {
-    return this.#guard(() => withoutSuffix(this.#redactor.redactWithSpans(text)));
+    return this.#guard(() => {
+      const found = this.#redactor.redactWithSpans(text);
+      const spans = found.spans.map((span) => ({
+        ...span,
+        label: this.placeholders.labelOf(span.label, text.slice(span.start, span.end)),
+      }));
+      this.placeholders.learn(
+        spans
+          .filter((span) => !span.label.includes('/'))
+          .map((span) => ({ value: text.slice(span.start, span.end), label: span.label }))
+      );
+      return withoutSuffix({ text: respanned(text, spans), spans });
+    });
   }
 
   /** `text` with only the session's known values masked, as the list stands now (provider.ts's second net). */
@@ -131,7 +172,7 @@ export class SessionRedactor {
   }
 
   #walk(inner: unknown, open: WeakSet<object>): unknown {
-    if (typeof inner === 'string') return stripFingerprintSuffix(this.#redactor.redact(inner));
+    if (typeof inner === 'string') return this.redactWithSpans(inner).text;
     if (inner === null || typeof inner !== 'object') return inner;
     if (open.has(inner)) throw new Error(SESSION_REDACTION_FAILED);
     open.add(inner);

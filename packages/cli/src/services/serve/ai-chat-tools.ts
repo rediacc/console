@@ -443,6 +443,7 @@ function unrunnable(host: ChatToolHost): AiToolContext {
     onEvent: (toolCallId, event) => host.forward({ kind: 'event', event, toolCallId }),
     gate: chatGateOf(host),
     redactor: learnedRedactorOf(host.session),
+    placeholders: host.session.redactor.placeholders,
   };
 }
 
