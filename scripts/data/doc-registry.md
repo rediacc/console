@@ -672,7 +672,7 @@ Scans: the `hooks` wiring in .claude/settings.json, closed transitively over the
 | .claude/rediacc_hooks/dispatch.py | (none) | via .claude/hooks/chain-head.sh | py |
 | .claude/rediacc_hooks/execcount.py | (none) | (nothing) | py |
 | .claude/rediacc_hooks/git/artifacts.py | (none) | via .claude/hooks/context/onboard.py | py |
-| .claude/rediacc_hooks/git/githooks.py | (none) | via .claude/hooks/stop/wl_hookreport.py | py |
+| .claude/rediacc_hooks/git/githooks.py | (none) | via .claude/hooks/stop/wl_checks.py | py |
 | .claude/rediacc_hooks/git/hotfix_push.py | (none) | via .claude/rediacc_hooks/git/githooks.py | py |
 | .claude/rediacc_hooks/git/release_run.py | (none) | via .claude/rediacc_hooks/git/githooks.py | py |
 | .claude/rediacc_hooks/guards/__init__.py | (none) | via .claude/hooks/context/stop-hook-edit-check.py | py |
