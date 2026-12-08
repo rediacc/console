@@ -1240,11 +1240,21 @@ def parse_md_items(md_bytes):
     return out
 
 
+def _stale_until(text, until):
+    """`text` with every `until:<stamp>Z` it quotes renamed `was-until=` when the item holds a structured lease `until`.
+
+    THE STRUCTURED LEASE WINS. `wl_core.lease_state` regexes the first `until:` token of the whole line, so a note that quoted an old one ("the hook shows until:...T10:29Z") sat ahead of the real, later token and kept a renewed item reported as an expired lease (2026-12-08, #5fd145bb)."""
+    if not until:
+        return text
+    return C.LEASE.sub(lambda m: m.group(0).replace("until:", "was-until=", 1), text)
+
+
 def _render_line(rec):
     """The legacy one-line shape, so every consumer that greps or regexes worklist lines (the battery, the suite's needles, the reggate token scan) keeps working against fold output byte-for-byte for md-origin items."""
     tag = "(%s) " % rec["owner"] if rec["owner"] else ""
-    line = "- [%s] %s%s" % (rec["state"], tag, rec["text"])
-    if rec.get("until") and "until:" not in rec["text"]:
+    text = _stale_until(rec["text"], rec.get("until"))
+    line = "- [%s] %s%s" % (rec["state"], tag, text)
+    if rec.get("until") and not C.LEASE.search(text):
         line += " until:%s" % rec["until"]
     if rec.get("worker") and "worker:" not in rec["text"]:
         line += " worker:%s" % rec["worker"]
@@ -1296,9 +1306,9 @@ def brief_text(rec, cap=None):
 def brief_line(rec):
     """brief_text in the one-line item shape, until:/worker: tail included so a displayed lease still names its worker and expiry."""
     tag = "(%s) " % rec["owner"] if rec["owner"] else ""
-    txt = brief_text(rec)
+    txt = _stale_until(brief_text(rec), rec.get("until"))
     line = "- [%s] %s%s" % (rec["state"], tag, txt)
-    if rec.get("until") and "until:" not in txt:
+    if rec.get("until") and not C.LEASE.search(txt):
         line += " until:%s" % rec["until"]
     if rec.get("worker") and "worker:" not in txt:
         line += " worker:%s" % rec["worker"]
