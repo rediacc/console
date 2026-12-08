@@ -4629,6 +4629,31 @@ def test_classify_e2e_reads_the_last_attempt_and_refuses_an_empty_or_setup_faile
     assert vm_check.classify_e2e(result(0, coloured))[0] == "ok"
 
 
+def test_classify_e2e_names_a_refused_reset_not_the_zero_skip_gate_it_passed() -> None:
+    """The 2026-12-08 ceph-workers-13-14 leg: the bridge setup's soft reset was refused by renet's disk check in about a second, the zero-skip gate then PASSED, and the detail blamed that gate and showed only its pass line."""
+    text = (
+        "Step 1: Performing VM soft reset...\n"
+        "[renet:err] cluster startup failed: Refusing to provision: VM disk directory /x has 63.3 GiB"
+        " free (short by 2.3 GiB).\n"
+        "Setup failed: Error: VM reset failed - cannot proceed with tests\n"
+        "[TextFileReporter] Summary: reports/bridge-ceph-workers-logs/summary.txt\n"
+        "[TextFileReporter] E2E_SKIPPED=0\n"
+    )
+    err = "Running E2E tests (workers: 1)...\nZero-skip gate: 0 skipped tests\nE2E tests failed\n"
+    outcome, detail, _ = vm_check.classify_e2e(vm_check.Result(1, text, err))
+    assert outcome == "not-verified"
+    assert "zero-skip" not in detail, detail
+    assert "stopped before its tests" in detail, detail
+    assert "Refusing to provision" in detail, detail
+    # The gate's own refusals still read as the gate.
+    for refusal in (
+        "Zero-skip gate: 2 test(s) were SKIPPED (must be 0).",
+        "Zero-skip gate ON but no E2E_SKIPPED sentinel found (TextFileReporter missing?).",
+    ):
+        outcome, detail, _ = vm_check.classify_e2e(vm_check.Result(1, "", refusal + "\n"))
+        assert "the zero-skip gate refused the run" in detail, detail
+
+
 def test_only_accepts_an_external_leg_and_still_refuses_an_unknown_name(capsys):
     assert "cli-migrate-23" in vm_check.only_leg_ids()
     assert vm_check.parse_args(["--only", "cli-migrate-23"], {}).only == {"cli-migrate-23"}
