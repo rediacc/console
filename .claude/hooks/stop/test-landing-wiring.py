@@ -1101,11 +1101,12 @@ def land_lease_cases(tmp):
         return wl.cli("--lease", wlfix.ME, item, "+30", worker)
 
     got = lease("worker:land:d778be9d-652")
-    T.check("lease: worker:land:<lease> is admitted", got.rc, 0)
+    T.check("lease: worker:land:<absent lease> is refused", got.rc != 0, True)
+    T.check("lease: the refusal names the lease", "d778be9d-652" in got.err, True)
     T.check(
-        "lease: the stored worker is land:<lease>",
+        "lease: the stored worker is absent",
         "land:d778be9d-652" in wl.wl_events(),
-        True,
+        False,
     )
     for label, worker in (
         ("an empty lease id", "worker:land:"),

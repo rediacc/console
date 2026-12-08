@@ -211,10 +211,23 @@ class Fx:
             for row in rows:
                 fh.write(json.dumps(row, sort_keys=True) + "\n")
 
-    def collected(self, lid):
-        with (self.records / "collected.jsonl").open("a", encoding="utf-8") as fh:
+    def collected(self, lid, old_path=False):
+        """A collector row; the real path is directly under the git common dir (COLLECTED_LEDGER), the old one beside the lease records."""
+        path = (
+            self.records / "collected.jsonl"
+            if old_path
+            else self.root / ".git" / "rediacc-lease-collected.jsonl"
+        )
+        with path.open("a", encoding="utf-8") as fh:
             fh.write(
-                json.dumps({"id": lid, "at": "2026-12-08T10:00:00Z", "why": "gc collected it"})
+                json.dumps(
+                    {
+                        "id": lid,
+                        "time": "2026-12-08T10:00:00Z",
+                        "why": "gc collected it",
+                        "landed": [],
+                    }
+                )
                 + "\n"
             )
 
@@ -667,9 +680,16 @@ def case_gone_without_trace():
         refused(done, "cafe0000-9", "ASKED:") or tail(done),
         True,
     )
+    fx.collected("cafe0000-9", old_path=True)
+    done = fx.tick(item, "it landed, see commit:%s rc=0" % head[:10])
+    check(
+        "R3: a row at the old collected.jsonl path is not a trace",
+        refused(done, "cafe0000-9", "ASKED:") or tail(done),
+        True,
+    )
     fx.collected("cafe0000-9")
     done = fx.tick(item, "it landed, see commit:%s rc=0" % head[:10])
-    check("R3: a collected.jsonl row is a trace", ticked(done) or tail(done), True)
+    check("R3: a rediacc-lease-collected.jsonl row is a trace", ticked(done) or tail(done), True)
 
 
 def case_gone_ledger_trace():

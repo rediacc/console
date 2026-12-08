@@ -6,7 +6,7 @@ THE RULINGS, and where each is enforced here:
 
     R1  Records decide. An item bound to a lease closes only when the landing records show every commit of that lease landed, whatever the note says. The bound leases are every `land:<id>` in the item's lease history (`lease_workers`, wl_store), so a release before the tick, or a re-lease to the lead, still binds. `count` reads them; `tick_refusal` refuses.
     R2  Never-land. A bound lease that will never land closes the item only with a `never-land:<lease>` token AND one of: a never hold whose `--by` names a lease that itself passes R1 (or an ASKED: the transcript verifies), a verified ASKED: in the evidence, a landed commit carrying `Supersedes-Lease: <lease>`, or superseded-ledger `dropped` rows covering every unlanded commit. A bare `--never` hold without `--by` admits nothing. `never_land`.
-    R3  Gone lease. A lease with no tree and no pin left closes its item only with a trace: a `Lease: <id>` trailer commit on the live tip of the console or a submodule, a superseded-ledger row naming the lease, or a gc `collected.jsonl` row (written beside the lease records by `worktree gc` from 2026-12-08). No trace refuses; a verified ASKED: is the exit. `trace`.
+    R3  Gone lease. A lease with no tree and no pin left closes its item only with a trace: a `Lease: <id>` trailer commit on the live tip of the console or a submodule, a superseded-ledger row naming the lease, or a gc `rediacc-lease-collected.jsonl` row (written under the git common dir by the lease collector from 2026-12-08). No trace refuses; a verified ASKED: is the exit. `trace`.
     R4  Scope. `--plan-tick` refuses a box IN-FLIGHT in a lease that holds unlanded commits unless that lease is held never-land (`plantick_refusal`, called from wl_planrec.plan_tick), and the Stop hook lists every ticked item of the session whose bound lease still holds unlanded commits (`audit`), so each gets a new open item.
 
 THE CLAIM CHECK (C). Evidence that claims "landed <lease>" must cite only commits OF that lease: a commit whose `Lease:` trailer is the id (the land run stamps every pick, submodule and migration picks included), one whose `(cherry picked from commit <sha>)` line names one of the lease's own commits (base..HEAD, the pin, the heads a refresh replaced), a superseded-ledger landed sha of that lease, or a console commit that moves a gitlink over such a commit. A pick line alone is never enough: three of the four incident shas were real picks of other leases.
@@ -31,8 +31,8 @@ STATE_UNKNOWN = "unknown"
 
 LEASE_TRAILER = "Lease"
 SUPERSEDES_TRAILER = "Supersedes-Lease"
-# gc's record of a lease it collected, one JSON row per lease (`id`, a time, `why`), beside the lease records; `.ci/rediacc_ci/dev/worktree_lease.py` writes it.
-COLLECTED_LOG = "collected.jsonl"
+# gc's record of a lease it collected, one JSON row per lease (`id`, `time`, `why`, `landed`), directly under the git common dir. Mirrors COLLECTED_LEDGER in `.ci/rediacc_ci/dev/worktree_lease.py`, which writes it.
+COLLECTED_LOG = "rediacc-lease-collected.jsonl"
 # The hold reason prefix that marks a lease never-land, the words wl_planconc.NEVER_LAND_PREFIX and wl_boxaudit.NEVER_LAND_REASON read.
 NEVER_LAND_REASON = "do not land"
 IN_FLIGHT = "IN-FLIGHT"
@@ -91,9 +91,7 @@ class Reader:
         dirs = C._git_dirs(self.root) if (self.root / ".git").exists() else None
         self.common = dirs[1] if dirs else None
         self.ledger = W.ledger_rows(self.root)
-        self.collected = (
-            _read_jsonl(self.common / W.RECORD_DIR / COLLECTED_LOG) if self.common else []
-        )
+        self.collected = _read_jsonl(self.common / COLLECTED_LOG) if self.common else []
         landing = C.landing_record(self.root)
         self.landing_branch = landing["branch"] if landing else ""
         self.checkouts = [(W.CONSOLE, self.root)]
@@ -345,7 +343,9 @@ class Reader:
         """(what traces the gone lease, "") or ("", "") for none, or ("", why) for a probe that failed (R3)."""
         for row in self.collected:
             if self._collected_id(row) == lease_id:
-                return "gc's collected.jsonl row (%s)" % (row.get("why") or "no reason given"), ""
+                return "gc's rediacc-lease-collected.jsonl row (%s)" % (
+                    row.get("why") or "no reason given"
+                ), ""
         for row in self.ledger:
             if str(row.get("lease") or "") == lease_id:
                 return "a superseded-ledger row for %s" % str(row.get("sha") or "")[:SHA_SHOWN], ""
@@ -493,7 +493,7 @@ def tick_refusal(root, rec, text, asked=lambda _t: False, me="<me>", reader=None
                 problems.append(
                     "lease %s is gone (no tree, no pin) and nothing traces its landing: no "
                     "`Lease: %s` commit on the live tip, no superseded-ledger row and no gc "
-                    "collected.jsonl row (R3). The exit is the operator's answer, an ASKED:<minute>Z "
+                    "rediacc-lease-collected.jsonl row (R3). The exit is the operator's answer, an ASKED:<minute>Z "
                     "the transcript verifies." % (lease_id, lease_id)
                 )
             continue
