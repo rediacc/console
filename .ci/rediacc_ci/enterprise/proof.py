@@ -381,6 +381,9 @@ def _start_and_settle(start: Callable[[], object], probe: Callable[[], Answer]) 
     return settle(asked, lambda a: a.ok)
 
 
+BENCH_SIGNER_PREFIX = "signer-bench-"
+
+
 def _restore(lab: Lab, p: Proof, signer: str, caller: str, *, region: str = "") -> bool:
     """Put bench signing back after a stop (or, with `region`, a cut): start, settle until `caller` is issued a licence (renewed, for a region), start once more if not, and claim the result, which is returned."""
     if region:
@@ -410,13 +413,16 @@ def _restore(lab: Lab, p: Proof, signer: str, caller: str, *, region: str = "") 
 
 
 def _may_stop(lab: Lab, p: Proof, *signers: str) -> bool:
-    """Ask before any of `signers` is stopped or cut: bench carries production licences once `.ci/config/bench-production.json` declares a subscription (`rediacc_ci.ops.bench_production`), and a stopped bench signer stops their renewals. Each refusal is a broken claim, and the caller then stops nothing; a lab error is a refusal too."""
+    """Ask before any of `signers` is stopped or cut. A bench signer (`signer-bench-*`) may be stopped briefly: bench carrying production-like data no longer refuses it (operator ruling ASKED:2026-12-08T11:36Z), so its stop is admitted without asking the lab. Any other signer is a production signer and is refused: the lab never stops one, and the lab's own `stop_refusal` reason is named when it gives one. Each refusal is a broken claim, and the caller then stops nothing; a lab error is a refusal too."""
     allowed = True
     for signer in signers:
-        try:
-            refusal = lab.stop_refusal(signer)
-        except LAB_ERRORS as exc:
-            refusal = f"{type(exc).__name__}: {exc}"
+        if signer.startswith(BENCH_SIGNER_PREFIX):
+            refusal = ""
+        else:
+            try:
+                refusal = lab.stop_refusal(signer) or f"{signer} is a production signer"
+            except LAB_ERRORS as exc:
+                refusal = f"{type(exc).__name__}: {exc}"
         allowed &= p.check(f"{signer} may be stopped", ok=not refusal, detail=refusal)
     return allowed
 
@@ -455,9 +461,12 @@ def _runs(running: str, target: str) -> bool:
 
 
 def verb_signer(lab: Lab, p: Proof, *, bench: bool) -> None:
-    """V1: the binding across Workers, props honoured, a licence issued and renewed per caller, scope refused (a company caller is asked `COMPANY_SCOPE_CODES`), no key on any account Worker, certificates through the signer, a stopped signer named (settled) while a current licence works, and signing restored. A company Worker whose company no longer exists is skipped by name (`GONE_SKIP`), one whose company has no control scope row is skipped by name (`UNSCOPED_SKIP`), and nothing is stopped while bench carries production data (`_may_stop`)."""
-    _no_key_on_account(lab, p, bench=bench)
+    """V1: the binding across Workers, props honoured, a licence issued and renewed per caller, scope refused (a company caller is asked `COMPANY_SCOPE_CODES`), no key on any account Worker, certificates through the signer, a stopped signer named (settled) while a current licence works, and signing restored. A company Worker whose company no longer exists is skipped by name (`GONE_SKIP`), one whose company has no control scope row is skipped by name (`UNSCOPED_SKIP`), and a production signer is never stopped (`_may_stop`, which runs first)."""
     callers = lab.callers(bench=bench)
+    # The stop guard runs first, before any other claim or lab call beyond the caller lookup, so a refused stop ends the verb in seconds rather than after the whole probe.
+    if callers and not _may_stop(lab, p, *dict.fromkeys(lab.signer_of(c) for c in callers)):
+        return
+    _no_key_on_account(lab, p, bench=bench)
     for gone in lab.gone_callers(bench=bench):
         p.skip(f"{gone}: signing", GONE_SKIP)
     for unscoped in lab.unscoped_callers(bench=bench):
@@ -481,7 +490,11 @@ def verb_signer(lab: Lab, p: Proof, *, bench: bool) -> None:
         return
     for caller in callers:
         want, seen = lab.expected_props(caller), lab.signer_props(caller)
-        p.check(f"{caller}: the signer sees its binding props", ok=seen == want, detail=f"{seen}")
+        p.check(
+            f"{caller}: the signer sees its binding props",
+            ok=seen == want,
+            detail=f"seen {seen}, expected {want}",
+        )
         p.admitted(f"{caller}: a legitimate licence is issued", lab.issue(caller, "licence"))
         p.admitted(f"{caller}: the licence is renewed", lab.renew(caller))
         codes = COMPANY_SCOPE_CODES if want.get("tier") == "enterprise" else SCOPE_CODES
@@ -495,8 +508,6 @@ def verb_signer(lab: Lab, p: Proof, *, bench: bool) -> None:
 
     caller = callers[0]
     signer = lab.signer_of(caller)
-    if not _may_stop(lab, p, signer):
-        return
     try:
         if not p.attempt(f"{signer} stops", lambda: lab.stop_signer(signer)):
             return
@@ -549,7 +560,7 @@ def _region_loss_bench(lab: Lab, p: Proof) -> None:
     4. With us still cut, the eu company issues and renews again. Sampled once, after step 3's settles, so the us cut has had at least that long to propagate (step 2's sample may precede it); skipped if eu did not come back, because a refusal then would be eu's, not us's.
     5. us is restored, read from its secret list (no bench caller binds it).
 
-    Nothing is cut while either bench signer is refused a stop (`_may_stop`: bench carries production data).
+    A bench signer may be stopped (`_may_stop`).
 
     NOT PROVEN HERE (BENCH_REGION_LOSS_GAPS): cross-region placement, a company placed in us surviving the loss of eu, because bench has no second deploy region."""
     region, other = BENCH_COMPANY_REGION, BENCH_OTHER_REGION
@@ -608,7 +619,7 @@ def _region_loss_bench_placed(lab: Lab, p: Proof, regions: Sequence[str]) -> Non
     1. Every region's company signs through its own region's bench signer (else a cut proves nothing about it), and renews before any cut.
     2. For each region R in order: signer-bench-R is cut; every other region's company issues and renews at once; R's company gets the named error (settled) and keeps its current licence; R is restored (settled renewal, started again once if needed). The restore sits in a `finally`, so a cut that raises still puts its signer back.
 
-    Nothing is cut while any region's bench signer is refused a stop (`_may_stop`: bench carries production data), which checks every signer before the first cut."""
+    `_may_stop` checks every signer before the first cut."""
     signers = {r: f"signer-bench-{r}" for r in regions}
     if not _may_stop(lab, p, *signers.values()):
         return
