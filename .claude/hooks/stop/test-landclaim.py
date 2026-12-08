@@ -37,7 +37,7 @@ def _by_file(name):
 
 
 controls = _by_file("controls")
-T = controls.Controls("landclaim", floor=FLOOR)
+T = controls.Controls("landclaim", floor=FLOOR, verbose=True)
 check = T.check
 
 _tmp_holder = tempfile.TemporaryDirectory(prefix="landclaim-")
@@ -709,6 +709,7 @@ def case_lease_validation():
         True,
     )
     fx.lease("cafe0000-5")
+    item = fx.seed("land something else")
     done = fx.wl("--lease", ME, item, "+30", "worker:land:cafe0000-5")
     check(
         "--lease worker:land: to a lease with no unlanded commit is refused",
@@ -717,6 +718,7 @@ def case_lease_validation():
     )
     tree = fx.lease("cafe0000-6")
     fx.commit(tree, "a.txt", "a\n", "feat: one")
+    item = fx.seed("land a third thing")
     done = fx.wl("--lease", ME, item, "+30", "worker:land:cafe0000-6")
     check(
         "--lease worker:land: to a lease holding an unlanded commit is leased",
@@ -965,7 +967,7 @@ def main():
     # The floor binds the whole file; a named run checks only what it ran.
     if only:
         T.floor = 0
-    code = T.finish()
+    code = 0 if T.report() else 1
     shutil.rmtree(TOP, ignore_errors=True)
     sys.exit(code)
 
