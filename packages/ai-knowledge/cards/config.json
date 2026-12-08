@@ -33,12 +33,12 @@
   "config clear": {
     "purpose": "Clears the defaults, either all of them or one named key.",
     "for": [
-      "reset my defaults",
+      "reset the defaults",
       "clear a default value"
     ],
     "notFor": [],
     "questions": [
-      "reset my defaults",
+      "reset the defaults",
       "clear a default value",
       "forget the default team",
       "remove all config defaults",
@@ -157,12 +157,12 @@
   "config prune": {
     "purpose": "Sweeps stale leftovers out of the local config file.",
     "for": [
-      "clean up my config",
+      "clean up the config",
       "remove stale config entries"
     ],
     "notFor": [],
     "questions": [
-      "clean up my config",
+      "clean up the config",
       "remove stale config entries",
       "prune the config file",
       "tidy leftovers in the config",
@@ -189,12 +189,12 @@
     "purpose": "Rebuilds runtime state from what the machines actually hold. Fixes stale attach and routing data.",
     "for": [
       "rebuild config state from the machines",
-      "reconcile my config with reality"
+      "reconcile the config with reality"
     ],
     "notFor": [],
     "questions": [
       "rebuild config state from the machines",
-      "reconcile my config with reality",
+      "reconcile the config with reality",
       "the config disagrees with the machine",
       "resync runtime state",
       "fix drift between config and machines"
@@ -250,16 +250,16 @@
   "config show": {
     "purpose": "Shows the details of the current config. Sensitive values are redacted.",
     "for": [
-      "show my config",
-      "what config am I using"
+      "show the config",
+      "what config is in use"
     ],
     "notFor": [],
     "questions": [
-      "show my config",
-      "what config am I using",
+      "show the config",
+      "what config is in use",
       "display the current settings",
       "print the configuration",
-      "what are my defaults"
+      "what are the defaults"
     ],
     "heldOut": [
       4

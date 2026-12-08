@@ -41,7 +41,7 @@
       "create a datastore",
       "make a new datastore",
       "add a named datastore to a machine",
-      "I need a datastore for shared data",
+      "a datastore for shared data is needed",
       "provision a datastore"
     ],
     "heldOut": [
@@ -73,7 +73,7 @@
       "destroy a datastore and its data",
       "remove the datastore for good",
       "wipe a datastore",
-      "I no longer need this datastore"
+      "this datastore is no longer needed"
     ],
     "heldOut": [
       4
@@ -157,14 +157,14 @@
   "datastore list": {
     "purpose": "Lists the named datastores.",
     "for": [
-      "what datastores do I have",
+      "what datastores exist",
       "list datastores"
     ],
     "notFor": [],
     "questions": [
-      "what datastores do I have",
+      "what datastores exist",
       "list datastores",
-      "show my datastores",
+      "show the datastores",
       "which datastores exist",
       "datastores on a machine"
     ],
@@ -288,7 +288,7 @@
     "questions": [
       "datastore status",
       "show one datastore",
-      "how is my datastore",
+      "how is the datastore",
       "is the datastore attached",
       "details of a datastore"
     ],

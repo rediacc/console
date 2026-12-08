@@ -40,8 +40,8 @@
     "questions": [
       "list providers",
       "which cloud providers are configured",
-      "show my providers",
-      "what providers do I have",
+      "show the providers",
+      "what providers exist",
       "configured cloud accounts"
     ],
     "heldOut": [

@@ -102,7 +102,7 @@
     "questions": [
       "add a machine",
       "register a server",
-      "add a server to my config",
+      "add a server to the config",
       "connect a new machine",
       "include a host in the config"
     ],
@@ -414,7 +414,7 @@
       "what certificates are cached",
       "TLS certificate status",
       "list cached TLS certs",
-      "are my certificates cached"
+      "are the certificates cached"
     ],
     "heldOut": [
       4
@@ -437,13 +437,13 @@
     "purpose": "Lists the machines in the config.",
     "for": [
       "list machines",
-      "what machines do I have"
+      "what machines exist"
     ],
     "notFor": [],
     "questions": [
       "list machines",
-      "what machines do I have",
-      "show my servers",
+      "what machines exist",
+      "show the servers",
       "which machines are configured",
       "list hosts"
     ],
@@ -530,12 +530,12 @@
     "purpose": "Removes a machine from the config.",
     "for": [
       "remove a machine",
-      "delete a server from my config"
+      "delete a server from the config"
     ],
     "notFor": [],
     "questions": [
       "remove a machine",
-      "delete a server from my config",
+      "delete a server from the config",
       "forget a machine",
       "unregister a host",
       "drop a machine"
@@ -685,12 +685,12 @@
     "purpose": "Shows the status of a machine.",
     "for": [
       "machine status",
-      "how is my machine"
+      "how is the machine"
     ],
     "notFor": [],
     "questions": [
       "machine status",
-      "how is my machine",
+      "how is the machine",
       "show server state",
       "is the machine up",
       "resources on a machine"

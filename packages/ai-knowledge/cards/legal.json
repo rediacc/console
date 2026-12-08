@@ -34,12 +34,12 @@
     "purpose": "Shows the legal documents, the Terms version and the acceptance on record.",
     "for": [
       "show the terms",
-      "which terms did I accept"
+      "which terms were accepted"
     ],
     "notFor": [],
     "questions": [
       "show the terms",
-      "which terms did I accept",
+      "which terms were accepted",
       "what is the terms version",
       "show legal documents",
       "terms of service acceptance"

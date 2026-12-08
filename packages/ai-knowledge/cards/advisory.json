@@ -2,16 +2,16 @@
   "advisory check": {
     "purpose": "Checks which repositories on a machine are affected by a curated advisory.",
     "for": [
-      "am I affected by this advisory",
-      "check my repos against an advisory"
+      "is this setup affected by this advisory",
+      "check the repos against an advisory"
     ],
     "notFor": [],
     "questions": [
-      "am I affected by this advisory",
-      "check my repos against an advisory",
+      "is this setup affected by this advisory",
+      "check the repos against an advisory",
       "is any repository vulnerable to this advisory",
       "scan repositories for an advisory",
-      "which of my repos does this advisory hit"
+      "which of the repos does this advisory hit"
     ],
     "heldOut": [
       4
@@ -64,12 +64,12 @@
   "advisory show": {
     "purpose": "Shows one curated advisory in full: what it covers and what to do.",
     "for": [
-      "show me this advisory",
+      "show this advisory",
       "what does advisory say"
     ],
     "notFor": [],
     "questions": [
-      "show me this advisory",
+      "show this advisory",
       "what does advisory say",
       "explain one advisory",
       "read the advisory details",

@@ -42,7 +42,7 @@
       "start a repo at boot",
       "make repos come back after reboot",
       "turn on autostart for all",
-      "autostart my repository"
+      "autostart the repository"
     ],
     "heldOut": [
       4
@@ -96,12 +96,12 @@
     "purpose": "Checks the config references against the objects on the machine.",
     "for": [
       "check config references",
-      "fsck my repos"
+      "fsck the repos"
     ],
     "notFor": [],
     "questions": [
       "check config references",
-      "fsck my repos",
+      "fsck the repos",
       "find dangling config refs",
       "does the config match the machine",
       "verify config against objects"
@@ -282,12 +282,12 @@
     "purpose": "Shows the managed canary sets.",
     "for": [
       "canary status",
-      "show my canaries"
+      "show the canaries"
     ],
     "notFor": [],
     "questions": [
       "canary status",
-      "show my canaries",
+      "show the canaries",
       "what canaries are running",
       "list canary sets",
       "how much traffic goes to the canary"
@@ -350,7 +350,7 @@
     "questions": [
       "read a file in a repo",
       "show a file from a repository",
-      "cat a file in my repo",
+      "cat a file in the repo",
       "print part of a file",
       "look at a file inside the repo"
     ],
@@ -406,12 +406,12 @@
     "purpose": "Freezes a working fork into a new immutable commit.",
     "for": [
       "commit a fork",
-      "freeze my changes as a commit"
+      "freeze the changes as a commit"
     ],
     "notFor": [],
     "questions": [
       "commit a fork",
-      "freeze my changes as a commit",
+      "freeze the changes as a commit",
       "save the working fork as a commit",
       "make an immutable commit",
       "record the fork state"
@@ -536,7 +536,7 @@
     "questions": [
       "stop a repository",
       "bring a repo down",
-      "shut down my app",
+      "shut down the app",
       "stop the containers",
       "turn the repo off"
     ],
@@ -561,12 +561,12 @@
     "purpose": "Runs a command inside a container of a repository.",
     "for": [
       "run a command in a container",
-      "exec in my repo"
+      "exec in the repo"
     ],
     "notFor": [],
     "questions": [
       "run a command in a container",
-      "exec in my repo",
+      "exec in the repo",
       "open a shell in the container",
       "execute something inside the app",
       "run a command in the repository"
@@ -654,12 +654,12 @@
     "purpose": "Forks a repository near instantly with copy on write, giving the fork a new identity.",
     "for": [
       "fork a repository",
-      "make a copy of my repo to test"
+      "make a copy of the repo to test"
     ],
     "notFor": [],
     "questions": [
       "fork a repository",
-      "make a copy of my repo to test",
+      "make a copy of the repo to test",
       "clone a repo quickly",
       "copy a repo with its data",
       "create a test fork"
@@ -808,12 +808,12 @@
   "repo health": {
     "purpose": "Runs the health checks of a repository and exits 0 for ok, 1 for warning or 2 for error.",
     "for": [
-      "is my repo healthy",
+      "is the repo healthy",
       "run repo health checks"
     ],
     "notFor": [],
     "questions": [
-      "is my repo healthy",
+      "is the repo healthy",
       "run repo health checks",
       "health of a repository",
       "check the app health",
@@ -840,13 +840,13 @@
     "purpose": "Lists the repositories on a machine.",
     "for": [
       "list repositories",
-      "what repos do I have"
+      "what repos exist"
     ],
     "notFor": [],
     "questions": [
       "list repositories",
-      "what repos do I have",
-      "show my repos",
+      "what repos exist",
+      "show the repos",
       "which repositories are on this machine",
       "list apps"
     ],
@@ -908,7 +908,7 @@
     "questions": [
       "show repo logs",
       "container logs",
-      "what is my app printing",
+      "what is the app printing",
       "why is the app failing, show logs",
       "tail the logs"
     ],
@@ -940,7 +940,7 @@
       "merge a fork",
       "merge a commit into a working fork",
       "combine two forks",
-      "bring changes into my fork",
+      "bring changes into the fork",
       "merge changes from a commit"
     ],
     "heldOut": [
@@ -970,7 +970,7 @@
     "questions": [
       "migrate a repo",
       "move a repository to another machine",
-      "live migrate my app",
+      "live migrate the app",
       "relocate a repo to a new server",
       "transfer a repo with no downtime"
     ],
@@ -1312,7 +1312,7 @@
       "repair a repo",
       "fix repository problems",
       "run the repair function",
-      "auto fix my app",
+      "auto fix the app",
       "health failed, repair the repo"
     ],
     "heldOut": [
@@ -1584,12 +1584,12 @@
     "purpose": "Shows the status of a repository: mount state, Docker daemon, container count and disk usage.",
     "for": [
       "repo status",
-      "is my repo running"
+      "is the repo running"
     ],
     "notFor": [],
     "questions": [
       "repo status",
-      "is my repo running",
+      "is the repo running",
       "show repository state",
       "how many containers are up",
       "how much disk does the repo use"
@@ -1677,15 +1677,15 @@
     "purpose": "Deploys or updates a repository and starts its services.",
     "for": [
       "start a repository",
-      "deploy my app"
+      "deploy the app"
     ],
     "notFor": [],
     "questions": [
       "start a repository",
-      "deploy my app",
+      "deploy the app",
       "bring a repo up",
       "update and restart the repo",
-      "run my application"
+      "run the application"
     ],
     "heldOut": [
       4

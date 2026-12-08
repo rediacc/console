@@ -42,7 +42,7 @@
       "forget a job locally",
       "give up on a lost job",
       "drop a ticket for a job that vanished",
-      "clear job tickets from my side"
+      "clear job tickets from the local side"
     ],
     "heldOut": [
       4
@@ -157,12 +157,12 @@
   "job status": {
     "purpose": "Shows the status of a detached job.",
     "for": [
-      "is my job done",
+      "is the job done",
       "job status"
     ],
     "notFor": [],
     "questions": [
-      "is my job done",
+      "is the job done",
       "job status",
       "show a job's state",
       "did the job finish",

@@ -3,12 +3,12 @@
     "purpose": "Provisions a cluster from its configuration.",
     "for": [
       "create a cluster",
-      "provision my cluster"
+      "provision the cluster"
     ],
     "notFor": [],
     "questions": [
       "create a cluster",
-      "provision my cluster",
+      "provision the cluster",
       "bring up a new cluster",
       "build a cluster from config",
       "set up a cluster"
@@ -34,15 +34,15 @@
     "purpose": "Destroys a cluster together with all of its members.",
     "for": [
       "delete a cluster",
-      "destroy my cluster"
+      "destroy the cluster"
     ],
     "notFor": [],
     "questions": [
       "delete a cluster",
-      "destroy my cluster",
+      "destroy the cluster",
       "tear down the whole cluster",
       "remove a cluster and its nodes",
-      "I do not need this cluster anymore"
+      "this cluster is no longer needed"
     ],
     "heldOut": [
       4
@@ -96,12 +96,12 @@
     "purpose": "Clones a whole cluster together with its data.",
     "for": [
       "clone a cluster",
-      "fork my cluster"
+      "fork the cluster"
     ],
     "notFor": [],
     "questions": [
       "clone a cluster",
-      "fork my cluster",
+      "fork the cluster",
       "copy a cluster with its data",
       "make a test copy of the cluster",
       "duplicate the whole cluster"
@@ -157,12 +157,12 @@
   "cluster migrate": {
     "purpose": "Moves a whole cluster to another place.",
     "for": [
-      "move my cluster",
+      "move the cluster",
       "migrate the cluster elsewhere"
     ],
     "notFor": [],
     "questions": [
-      "move my cluster",
+      "move the cluster",
       "migrate the cluster elsewhere",
       "relocate a cluster",
       "shift the cluster to new machines",
@@ -312,15 +312,15 @@
   "cluster status": {
     "purpose": "Shows the clusters and their pools.",
     "for": [
-      "show my clusters",
+      "show the clusters",
       "cluster status"
     ],
     "notFor": [],
     "questions": [
-      "show my clusters",
+      "show the clusters",
       "cluster status",
-      "what clusters do I have",
-      "how are my cluster pools",
+      "what clusters exist",
+      "how are the cluster pools",
       "list clusters and pools"
     ],
     "heldOut": [

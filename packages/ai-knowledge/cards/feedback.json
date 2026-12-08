@@ -2,13 +2,13 @@
   "feedback list": {
     "purpose": "Lists feedback reports and their status.",
     "for": [
-      "list my feedback reports",
-      "what feedback did I send"
+      "list the feedback reports",
+      "what feedback was sent"
     ],
     "notFor": [],
     "questions": [
-      "list my feedback reports",
-      "what feedback did I send",
+      "list the feedback reports",
+      "what feedback was sent",
       "show feedback status",
       "which reports are open",
       "feedback history"
@@ -71,7 +71,7 @@
     "questions": [
       "show a feedback report",
       "read one report",
-      "what did my report say",
+      "what did the report say",
       "open a feedback report",
       "details of a feedback report"
     ],

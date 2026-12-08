@@ -3,12 +3,12 @@
     "purpose": "Proposes stack labels from the running containers of a repository.",
     "for": [
       "propose stack labels",
-      "suggest labels for my containers"
+      "suggest labels for the containers"
     ],
     "notFor": [],
     "questions": [
       "propose stack labels",
-      "suggest labels for my containers",
+      "suggest labels for the containers",
       "label the stack",
       "what stack labels fit this repo",
       "generate stack labels"

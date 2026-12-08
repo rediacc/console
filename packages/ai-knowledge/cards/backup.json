@@ -2,12 +2,12 @@
   "backup browse": {
     "purpose": "Lists the files inside a repository or, with the at option, inside a stored backup snapshot.",
     "for": [
-      "what files are in my backup",
+      "what files are in the backup",
       "browse a backup snapshot"
     ],
     "notFor": [],
     "questions": [
-      "what files are in my backup",
+      "what files are in the backup",
       "browse a backup snapshot",
       "list files inside a snapshot",
       "look inside a stored backup",
@@ -34,15 +34,15 @@
     "purpose": "Cancels a backup that is currently running on a remote machine.",
     "for": [
       "stop the running backup",
-      "cancel my backup"
+      "cancel the backup"
     ],
     "notFor": [],
     "questions": [
       "stop the running backup",
-      "cancel my backup",
+      "cancel the backup",
       "abort a backup in progress",
       "kill the backup job on the machine",
-      "I started a backup by mistake, stop it"
+      "a backup was started by mistake, stop it"
     ],
     "heldOut": [
       4
@@ -64,16 +64,16 @@
   "backup check": {
     "purpose": "Proves a stored snapshot opens with the passphrase by restoring a single file from it.",
     "for": [
-      "can my backup be opened",
+      "can the backup be opened",
       "test that a snapshot is restorable"
     ],
     "notFor": [],
     "questions": [
-      "can my backup be opened",
+      "can the backup be opened",
       "test that a snapshot is restorable",
       "prove the backup passphrase works",
       "check a stored snapshot",
-      "verify I can restore from this backup"
+      "verify this backup can be restored"
     ],
     "heldOut": [
       4
@@ -103,7 +103,7 @@
       "how long before a backup delete takes effect",
       "show the immutability window",
       "what is the delayed delete period",
-      "is my backup protected from deletion",
+      "is the backup protected from deletion",
       "show backup deletion delay"
     ],
     "heldOut": [
@@ -126,16 +126,16 @@
   "backup list": {
     "purpose": "Lists the backup artifacts that exist on a machine.",
     "for": [
-      "what backups do I have",
+      "what backups exist",
       "list backups on a machine"
     ],
     "notFor": [],
     "questions": [
-      "what backups do I have",
+      "what backups exist",
       "list backups on a machine",
-      "show my backup artifacts",
+      "show the backup artifacts",
       "which backups exist",
-      "what can I restore from"
+      "what can be restored from"
     ],
     "heldOut": [
       4
@@ -189,12 +189,12 @@
     "purpose": "Resets a repository's stored bytes ledger to what the store actually holds. Never deletes a chunk.",
     "for": [
       "fix the backup storage numbers",
-      "my stored bytes ledger is wrong"
+      "the stored bytes ledger is wrong"
     ],
     "notFor": [],
     "questions": [
       "fix the backup storage numbers",
-      "my stored bytes ledger is wrong",
+      "the stored bytes ledger is wrong",
       "reconcile backup usage with the store",
       "backup usage does not match the store",
       "reset the stored bytes ledger"
@@ -219,12 +219,12 @@
   "backup repair": {
     "purpose": "Re-uploads chunks the store lost or holds wrong, using this machine's anchor.",
     "for": [
-      "my backup store lost chunks",
+      "the backup store lost chunks",
       "repair a damaged backup"
     ],
     "notFor": [],
     "questions": [
-      "my backup store lost chunks",
+      "the backup store lost chunks",
       "repair a damaged backup",
       "re-upload missing backup chunks",
       "fix corrupted chunks in the store",
@@ -250,12 +250,12 @@
   "backup restore": {
     "purpose": "Turns a backup artifact into a live repository, optionally under a new name or on another machine.",
     "for": [
-      "restore my backup",
+      "restore the backup",
       "bring a backup back as a repository"
     ],
     "notFor": [],
     "questions": [
-      "restore my backup",
+      "restore the backup",
       "bring a backup back as a repository",
       "recover a repo from a snapshot",
       "restore a backup onto another machine",
@@ -319,9 +319,9 @@
     "questions": [
       "back up now",
       "run a backup immediately",
-      "take a backup of my repo",
+      "take a backup of the repo",
       "start a backup right away",
-      "make a backup before I change something"
+      "make a backup before changing something"
     ],
     "heldOut": [
       4
@@ -405,12 +405,12 @@
   "backup status": {
     "purpose": "Shows the backup status and the timer state on a remote machine.",
     "for": [
-      "are my backups running",
+      "are the backups running",
       "show backup status"
     ],
     "notFor": [],
     "questions": [
-      "are my backups running",
+      "are the backups running",
       "show backup status",
       "did the scheduled backup run",
       "check the backup timers",
@@ -474,7 +474,7 @@
     "questions": [
       "what backup strategies exist",
       "list backup strategies",
-      "show my strategies",
+      "show the strategies",
       "which strategies are configured",
       "show all backup plans"
     ],
@@ -569,7 +569,7 @@
       "what does this strategy do",
       "display strategy details",
       "how is this strategy configured",
-      "read my backup plan"
+      "read the backup plan"
     ],
     "heldOut": [
       4
@@ -654,12 +654,12 @@
     "purpose": "Cancels a delayed snapshot delete before it takes effect.",
     "for": [
       "undo a snapshot delete",
-      "I deleted a snapshot by mistake"
+      "a snapshot was deleted by mistake"
     ],
     "notFor": [],
     "questions": [
       "undo a snapshot delete",
-      "I deleted a snapshot by mistake",
+      "a snapshot was deleted by mistake",
       "cancel a pending backup deletion",
       "recover a snapshot marked for deletion",
       "stop the delayed delete"
@@ -684,16 +684,16 @@
   "backup usage": {
     "purpose": "Shows backup storage quota, stored bytes and the usage of each repository.",
     "for": [
-      "how much backup space am I using",
-      "show my backup quota"
+      "how much backup space is in use",
+      "show the backup quota"
     ],
     "notFor": [],
     "questions": [
-      "how much backup space am I using",
-      "show my backup quota",
+      "how much backup space is in use",
+      "show the backup quota",
       "backup storage usage per repo",
-      "am I near my backup limit",
-      "how big are my backups"
+      "is the backup limit near",
+      "how big are the backups"
     ],
     "heldOut": [
       4
@@ -715,12 +715,12 @@
   "backup verify": {
     "purpose": "Verifies a repository's backup anchor against the chunk store.",
     "for": [
-      "verify my backups",
+      "verify the backups",
       "is the backup intact"
     ],
     "notFor": [],
     "questions": [
-      "verify my backups",
+      "verify the backups",
       "is the backup intact",
       "check the anchor against the store",
       "are all backup chunks present",

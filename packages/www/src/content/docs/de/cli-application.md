@@ -7,7 +7,7 @@ order: 2
 language: de
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/de/cli.json
-sourceHash: "e4f53ff693aa30ed"
+sourceHash: "7e5644943609f2eb"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -75,7 +75,7 @@ rdc config prune [options]
 
 **{{t:cli.docs.cardLabels.questions}}**
 
-- clean up my config
+- clean up the config
 - remove stale config entries
 - prune the config file
 - tidy leftovers in the config
@@ -83,7 +83,7 @@ rdc config prune [options]
 
 **{{t:cli.docs.cardLabels.for}}**
 
-- clean up my config
+- clean up the config
 - remove stale config entries
 
 
@@ -133,16 +133,16 @@ rdc config show [options]
 
 **{{t:cli.docs.cardLabels.questions}}**
 
-- show my config
-- what config am I using
+- show the config
+- what config is in use
 - display the current settings
 - print the configuration
-- what are my defaults
+- what are the defaults
 
 **{{t:cli.docs.cardLabels.for}}**
 
-- show my config
-- what config am I using
+- show the config
+- what config is in use
 
 
 <a id="cli-local-config-current"></a>
@@ -199,7 +199,7 @@ rdc config clear [key]
 
 **{{t:cli.docs.cardLabels.questions}}**
 
-- reset my defaults
+- reset the defaults
 - clear a default value
 - forget the default team
 - remove all config defaults
@@ -207,7 +207,7 @@ rdc config clear [key]
 
 **{{t:cli.docs.cardLabels.for}}**
 
-- reset my defaults
+- reset the defaults
 - clear a default value
 
 
@@ -467,7 +467,7 @@ rdc config reconcile [options]
 **{{t:cli.docs.cardLabels.questions}}**
 
 - rebuild config state from the machines
-- reconcile my config with reality
+- reconcile the config with reality
 - the config disagrees with the machine
 - resync runtime state
 - fix drift between config and machines
@@ -475,7 +475,7 @@ rdc config reconcile [options]
 **{{t:cli.docs.cardLabels.for}}**
 
 - rebuild config state from the machines
-- reconcile my config with reality
+- reconcile the config with reality
 
 
 <a id="cli-local-config-access"></a>
@@ -735,7 +735,7 @@ rdc datastore status <datastore> [options]
 
 - datastore status
 - show one datastore
-- how is my datastore
+- how is the datastore
 - is the datastore attached
 - details of a datastore
 
@@ -771,7 +771,7 @@ rdc datastore create <datastore> [options]
 - create a datastore
 - make a new datastore
 - add a named datastore to a machine
-- I need a datastore for shared data
+- a datastore for shared data is needed
 - provision a datastore
 
 **{{t:cli.docs.cardLabels.for}}**
@@ -792,15 +792,15 @@ rdc datastore list [place]
 
 **{{t:cli.docs.cardLabels.questions}}**
 
-- what datastores do I have
+- what datastores exist
 - list datastores
-- show my datastores
+- show the datastores
 - which datastores exist
 - datastores on a machine
 
 **{{t:cli.docs.cardLabels.for}}**
 
-- what datastores do I have
+- what datastores exist
 - list datastores
 
 
@@ -956,7 +956,7 @@ rdc datastore delete <datastore> [options]
 - destroy a datastore and its data
 - remove the datastore for good
 - wipe a datastore
-- I no longer need this datastore
+- this datastore is no longer needed
 
 **{{t:cli.docs.cardLabels.for}}**
 
@@ -991,15 +991,15 @@ rdc machine list [options]
 **{{t:cli.docs.cardLabels.questions}}**
 
 - list machines
-- what machines do I have
-- show my servers
+- what machines exist
+- show the servers
 - which machines are configured
 - list hosts
 
 **{{t:cli.docs.cardLabels.for}}**
 
 - list machines
-- what machines do I have
+- what machines exist
 
 
 <a id="cli-local-machine-health"></a>
@@ -1218,7 +1218,7 @@ rdc machine add <name> [options]
 
 - add a machine
 - register a server
-- add a server to my config
+- add a server to the config
 - connect a new machine
 - include a host in the config
 
@@ -1409,7 +1409,7 @@ rdc machine infra tls status
 - what certificates are cached
 - TLS certificate status
 - list cached TLS certs
-- are my certificates cached
+- are the certificates cached
 
 **{{t:cli.docs.cardLabels.for}}**
 
@@ -1437,7 +1437,7 @@ rdc machine remove <name> [options]
 **{{t:cli.docs.cardLabels.questions}}**
 
 - remove a machine
-- delete a server from my config
+- delete a server from the config
 - forget a machine
 - unregister a host
 - drop a machine
@@ -1445,7 +1445,7 @@ rdc machine remove <name> [options]
 **{{t:cli.docs.cardLabels.for}}**
 
 - remove a machine
-- delete a server from my config
+- delete a server from the config
 
 
 <a id="cli-local-machine-restart-services"></a>
@@ -1573,7 +1573,7 @@ rdc machine status [name] [options]
 **{{t:cli.docs.cardLabels.questions}}**
 
 - machine status
-- how is my machine
+- how is the machine
 - show server state
 - is the machine up
 - resources on a machine
@@ -1581,7 +1581,7 @@ rdc machine status [name] [options]
 **{{t:cli.docs.cardLabels.for}}**
 
 - machine status
-- how is my machine
+- how is the machine
 
 
 <a id="cli-local-machine-gpu"></a>
@@ -1764,7 +1764,7 @@ rdc cluster create <cluster> [options]
 **{{t:cli.docs.cardLabels.questions}}**
 
 - create a cluster
-- provision my cluster
+- provision the cluster
 - bring up a new cluster
 - build a cluster from config
 - set up a cluster
@@ -1772,7 +1772,7 @@ rdc cluster create <cluster> [options]
 **{{t:cli.docs.cardLabels.for}}**
 
 - create a cluster
-- provision my cluster
+- provision the cluster
 
 
 <a id="cli-local-cluster-status"></a>
@@ -1787,15 +1787,15 @@ rdc cluster status [cluster]
 
 **{{t:cli.docs.cardLabels.questions}}**
 
-- show my clusters
+- show the clusters
 - cluster status
-- what clusters do I have
-- how are my cluster pools
+- what clusters exist
+- how are the cluster pools
 - list clusters and pools
 
 **{{t:cli.docs.cardLabels.for}}**
 
-- show my clusters
+- show the clusters
 - cluster status
 
 
@@ -1849,15 +1849,15 @@ rdc cluster destroy <cluster> [options]
 **{{t:cli.docs.cardLabels.questions}}**
 
 - delete a cluster
-- destroy my cluster
+- destroy the cluster
 - tear down the whole cluster
 - remove a cluster and its nodes
-- I do not need this cluster anymore
+- this cluster is no longer needed
 
 **{{t:cli.docs.cardLabels.for}}**
 
 - delete a cluster
-- destroy my cluster
+- destroy the cluster
 
 
 <a id="cli-local-cluster-kubeconfig"></a>
@@ -1891,7 +1891,7 @@ rdc cluster fork <cluster> [options]
 **{{t:cli.docs.cardLabels.questions}}**
 
 - clone a cluster
-- fork my cluster
+- fork the cluster
 - copy a cluster with its data
 - make a test copy of the cluster
 - duplicate the whole cluster
@@ -1899,7 +1899,7 @@ rdc cluster fork <cluster> [options]
 **{{t:cli.docs.cardLabels.for}}**
 
 - clone a cluster
-- fork my cluster
+- fork the cluster
 
 
 <a id="cli-local-cluster-migrate"></a>
@@ -1920,7 +1920,7 @@ rdc cluster migrate <cluster> [options]
 
 **{{t:cli.docs.cardLabels.questions}}**
 
-- move my cluster
+- move the cluster
 - migrate the cluster elsewhere
 - relocate a cluster
 - shift the cluster to new machines
@@ -1928,7 +1928,7 @@ rdc cluster migrate <cluster> [options]
 
 **{{t:cli.docs.cardLabels.for}}**
 
-- move my cluster
+- move the cluster
 - migrate the cluster elsewhere
 
 
@@ -2146,15 +2146,15 @@ rdc repo up [ref] [options]
 **{{t:cli.docs.cardLabels.questions}}**
 
 - start a repository
-- deploy my app
+- deploy the app
 - bring a repo up
 - update and restart the repo
-- run my application
+- run the application
 
 **{{t:cli.docs.cardLabels.for}}**
 
 - start a repository
-- deploy my app
+- deploy the app
 
 
 <a id="cli-local-repo-down"></a>
@@ -2185,7 +2185,7 @@ rdc repo down [ref] [options]
 
 - stop a repository
 - bring a repo down
-- shut down my app
+- shut down the app
 - stop the containers
 - turn the repo off
 
@@ -2214,7 +2214,7 @@ rdc repo status <ref> [options]
 **{{t:cli.docs.cardLabels.questions}}**
 
 - repo status
-- is my repo running
+- is the repo running
 - show repository state
 - how many containers are up
 - how much disk does the repo use
@@ -2222,7 +2222,7 @@ rdc repo status <ref> [options]
 **{{t:cli.docs.cardLabels.for}}**
 
 - repo status
-- is my repo running
+- is the repo running
 
 
 <a id="cli-local-repo-health"></a>
@@ -2243,7 +2243,7 @@ rdc repo health <ref> [options]
 
 **{{t:cli.docs.cardLabels.questions}}**
 
-- is my repo healthy
+- is the repo healthy
 - run repo health checks
 - health of a repository
 - check the app health
@@ -2251,7 +2251,7 @@ rdc repo health <ref> [options]
 
 **{{t:cli.docs.cardLabels.for}}**
 
-- is my repo healthy
+- is the repo healthy
 - run repo health checks
 
 
@@ -2279,7 +2279,7 @@ rdc repo repair <ref> [options]
 - repair a repo
 - fix repository problems
 - run the repair function
-- auto fix my app
+- auto fix the app
 - health failed, repair the repo
 
 **{{t:cli.docs.cardLabels.for}}**
@@ -2315,7 +2315,7 @@ rdc repo cat <ref> [options]
 
 - read a file in a repo
 - show a file from a repository
-- cat a file in my repo
+- cat a file in the repo
 - print part of a file
 - look at a file inside the repo
 
@@ -2381,15 +2381,15 @@ rdc repo list [options]
 **{{t:cli.docs.cardLabels.questions}}**
 
 - list repositories
-- what repos do I have
-- show my repos
+- what repos exist
+- show the repos
 - which repositories are on this machine
 - list apps
 
 **{{t:cli.docs.cardLabels.for}}**
 
 - list repositories
-- what repos do I have
+- what repos exist
 
 
 <a id="cli-local-repo-create"></a>
@@ -2480,7 +2480,7 @@ rdc repo commit <ref> [options]
 **{{t:cli.docs.cardLabels.questions}}**
 
 - commit a fork
-- freeze my changes as a commit
+- freeze the changes as a commit
 - save the working fork as a commit
 - make an immutable commit
 - record the fork state
@@ -2488,7 +2488,7 @@ rdc repo commit <ref> [options]
 **{{t:cli.docs.cardLabels.for}}**
 
 - commit a fork
-- freeze my changes as a commit
+- freeze the changes as a commit
 
 
 <a id="cli-local-repo-branch"></a>
@@ -2590,7 +2590,7 @@ rdc repo merge <ref> [options]
 - merge a fork
 - merge a commit into a working fork
 - combine two forks
-- bring changes into my fork
+- bring changes into the fork
 - merge changes from a commit
 
 **{{t:cli.docs.cardLabels.for}}**
@@ -2656,7 +2656,7 @@ rdc repo fork <ref> [options]
 **{{t:cli.docs.cardLabels.questions}}**
 
 - fork a repository
-- make a copy of my repo to test
+- make a copy of the repo to test
 - clone a repo quickly
 - copy a repo with its data
 - create a test fork
@@ -2664,7 +2664,7 @@ rdc repo fork <ref> [options]
 **{{t:cli.docs.cardLabels.for}}**
 
 - fork a repository
-- make a copy of my repo to test
+- make a copy of the repo to test
 
 
 <a id="cli-local-repo-replicate"></a>
@@ -2788,7 +2788,7 @@ rdc repo canary status <ref>
 **{{t:cli.docs.cardLabels.questions}}**
 
 - canary status
-- show my canaries
+- show the canaries
 - what canaries are running
 - list canary sets
 - how much traffic goes to the canary
@@ -2796,7 +2796,7 @@ rdc repo canary status <ref>
 **{{t:cli.docs.cardLabels.for}}**
 
 - canary status
-- show my canaries
+- show the canaries
 
 
 <a id="cli-local-repo-canary-weight"></a>
@@ -3206,7 +3206,7 @@ rdc repo migrate <ref> [options]
 
 - migrate a repo
 - move a repository to another machine
-- live migrate my app
+- live migrate the app
 - relocate a repo to a new server
 - transfer a repo with no downtime
 
@@ -3519,7 +3519,7 @@ rdc repo admin fsck [options]
 **{{t:cli.docs.cardLabels.questions}}**
 
 - check config references
-- fsck my repos
+- fsck the repos
 - find dangling config refs
 - does the config match the machine
 - verify config against objects
@@ -3527,7 +3527,7 @@ rdc repo admin fsck [options]
 **{{t:cli.docs.cardLabels.for}}**
 
 - check config references
-- fsck my repos
+- fsck the repos
 
 
 <a id="cli-local-repo-admin-ownership"></a>
@@ -3590,7 +3590,7 @@ rdc repo admin autostart enable [ref] [options]
 - start a repo at boot
 - make repos come back after reboot
 - turn on autostart for all
-- autostart my repository
+- autostart the repository
 
 **{{t:cli.docs.cardLabels.for}}**
 
@@ -3759,7 +3759,7 @@ rdc repo logs <ref> [options]
 
 - show repo logs
 - container logs
-- what is my app printing
+- what is the app printing
 - why is the app failing, show logs
 - tail the logs
 
@@ -3790,7 +3790,7 @@ rdc repo exec <ref> <cmd...> [options]
 **{{t:cli.docs.cardLabels.questions}}**
 
 - run a command in a container
-- exec in my repo
+- exec in the repo
 - open a shell in the container
 - execute something inside the app
 - run a command in the repository
@@ -3798,7 +3798,7 @@ rdc repo exec <ref> <cmd...> [options]
 **{{t:cli.docs.cardLabels.for}}**
 
 - run a command in a container
-- exec in my repo
+- exec in the repo
 
 
 <a id="cli-local-repo-gpu"></a>
@@ -4201,7 +4201,7 @@ rdc job status <job-id> [options]
 
 **{{t:cli.docs.cardLabels.questions}}**
 
-- is my job done
+- is the job done
 - job status
 - show a job's state
 - did the job finish
@@ -4209,7 +4209,7 @@ rdc job status <job-id> [options]
 
 **{{t:cli.docs.cardLabels.for}}**
 
-- is my job done
+- is the job done
 - job status
 
 
@@ -4359,7 +4359,7 @@ rdc job dismiss [job-id...] [options]
 - forget a job locally
 - give up on a lost job
 - drop a ticket for a job that vanished
-- clear job tickets from my side
+- clear job tickets from the local side
 
 **{{t:cli.docs.cardLabels.for}}**
 
@@ -4519,7 +4519,7 @@ rdc backup browse <repo-ref> [options]
 
 **{{t:cli.docs.cardLabels.questions}}**
 
-- what files are in my backup
+- what files are in the backup
 - browse a backup snapshot
 - list files inside a snapshot
 - look inside a stored backup
@@ -4527,7 +4527,7 @@ rdc backup browse <repo-ref> [options]
 
 **{{t:cli.docs.cardLabels.for}}**
 
-- what files are in my backup
+- what files are in the backup
 - browse a backup snapshot
 
 
@@ -4550,15 +4550,15 @@ rdc backup cancel [strategy] [options]
 **{{t:cli.docs.cardLabels.questions}}**
 
 - stop the running backup
-- cancel my backup
+- cancel the backup
 - abort a backup in progress
 - kill the backup job on the machine
-- I started a backup by mistake, stop it
+- a backup was started by mistake, stop it
 
 **{{t:cli.docs.cardLabels.for}}**
 
 - stop the running backup
-- cancel my backup
+- cancel the backup
 
 
 <a id="cli-local-backup-list"></a>
@@ -4580,15 +4580,15 @@ rdc backup list [artifact-ref] [options]
 
 **{{t:cli.docs.cardLabels.questions}}**
 
-- what backups do I have
+- what backups exist
 - list backups on a machine
-- show my backup artifacts
+- show the backup artifacts
 - which backups exist
-- what can I restore from
+- what can be restored from
 
 **{{t:cli.docs.cardLabels.for}}**
 
-- what backups do I have
+- what backups exist
 - list backups on a machine
 
 
@@ -4655,7 +4655,7 @@ rdc backup restore <artifact-ref> [options]
 
 **{{t:cli.docs.cardLabels.questions}}**
 
-- restore my backup
+- restore the backup
 - bring a backup back as a repository
 - recover a repo from a snapshot
 - restore a backup onto another machine
@@ -4663,7 +4663,7 @@ rdc backup restore <artifact-ref> [options]
 
 **{{t:cli.docs.cardLabels.for}}**
 
-- restore my backup
+- restore the backup
 - bring a backup back as a repository
 
 
@@ -4755,9 +4755,9 @@ rdc backup run [strategy] [options]
 
 - back up now
 - run a backup immediately
-- take a backup of my repo
+- take a backup of the repo
 - start a backup right away
-- make a backup before I change something
+- make a backup before changing something
 
 **{{t:cli.docs.cardLabels.for}}**
 
@@ -4855,7 +4855,7 @@ rdc backup status [strategy] [options]
 
 **{{t:cli.docs.cardLabels.questions}}**
 
-- are my backups running
+- are the backups running
 - show backup status
 - did the scheduled backup run
 - check the backup timers
@@ -4863,7 +4863,7 @@ rdc backup status [strategy] [options]
 
 **{{t:cli.docs.cardLabels.for}}**
 
-- are my backups running
+- are the backups running
 - show backup status
 
 
@@ -5020,7 +5020,7 @@ rdc backup strategy list
 
 - what backup strategies exist
 - list backup strategies
-- show my strategies
+- show the strategies
 - which strategies are configured
 - show all backup plans
 
@@ -5046,7 +5046,7 @@ rdc backup strategy show [strategy]
 - what does this strategy do
 - display strategy details
 - how is this strategy configured
-- read my backup plan
+- read the backup plan
 
 **{{t:cli.docs.cardLabels.for}}**
 
@@ -5073,7 +5073,7 @@ rdc backup reconcile [repo-ref] [options]
 **{{t:cli.docs.cardLabels.questions}}**
 
 - fix the backup storage numbers
-- my stored bytes ledger is wrong
+- the stored bytes ledger is wrong
 - reconcile backup usage with the store
 - backup usage does not match the store
 - reset the stored bytes ledger
@@ -5081,7 +5081,7 @@ rdc backup reconcile [repo-ref] [options]
 **{{t:cli.docs.cardLabels.for}}**
 
 - fix the backup storage numbers
-- my stored bytes ledger is wrong
+- the stored bytes ledger is wrong
 
 
 <a id="cli-local-backup-usage"></a>
@@ -5096,16 +5096,16 @@ rdc backup usage
 
 **{{t:cli.docs.cardLabels.questions}}**
 
-- how much backup space am I using
-- show my backup quota
+- how much backup space is in use
+- show the backup quota
 - backup storage usage per repo
-- am I near my backup limit
-- how big are my backups
+- is the backup limit near
+- how big are the backups
 
 **{{t:cli.docs.cardLabels.for}}**
 
-- how much backup space am I using
-- show my backup quota
+- how much backup space is in use
+- show the backup quota
 
 
 <a id="cli-local-backup-verify"></a>
@@ -5129,7 +5129,7 @@ rdc backup verify <repo-ref> [options]
 
 **{{t:cli.docs.cardLabels.questions}}**
 
-- verify my backups
+- verify the backups
 - is the backup intact
 - check the anchor against the store
 - are all backup chunks present
@@ -5137,7 +5137,7 @@ rdc backup verify <repo-ref> [options]
 
 **{{t:cli.docs.cardLabels.for}}**
 
-- verify my backups
+- verify the backups
 - is the backup intact
 
 
@@ -5237,15 +5237,15 @@ rdc backup check <repo-ref> [options]
 
 **{{t:cli.docs.cardLabels.questions}}**
 
-- can my backup be opened
+- can the backup be opened
 - test that a snapshot is restorable
 - prove the backup passphrase works
 - check a stored snapshot
-- verify I can restore from this backup
+- verify this backup can be restored
 
 **{{t:cli.docs.cardLabels.for}}**
 
-- can my backup be opened
+- can the backup be opened
 - test that a snapshot is restorable
 
 
@@ -5267,7 +5267,7 @@ rdc backup repair <repo-ref> [options]
 
 **{{t:cli.docs.cardLabels.questions}}**
 
-- my backup store lost chunks
+- the backup store lost chunks
 - repair a damaged backup
 - re-upload missing backup chunks
 - fix corrupted chunks in the store
@@ -5275,7 +5275,7 @@ rdc backup repair <repo-ref> [options]
 
 **{{t:cli.docs.cardLabels.for}}**
 
-- my backup store lost chunks
+- the backup store lost chunks
 - repair a damaged backup
 
 
@@ -5350,7 +5350,7 @@ rdc backup immutability show
 - how long before a backup delete takes effect
 - show the immutability window
 - what is the delayed delete period
-- is my backup protected from deletion
+- is the backup protected from deletion
 - show backup deletion delay
 
 **{{t:cli.docs.cardLabels.for}}**
@@ -5381,7 +5381,7 @@ rdc backup undelete <snapshot-id>
 **{{t:cli.docs.cardLabels.questions}}**
 
 - undo a snapshot delete
-- I deleted a snapshot by mistake
+- a snapshot was deleted by mistake
 - cancel a pending backup deletion
 - recover a snapshot marked for deletion
 - stop the delayed delete
@@ -5389,7 +5389,7 @@ rdc backup undelete <snapshot-id>
 **{{t:cli.docs.cardLabels.for}}**
 
 - undo a snapshot delete
-- I deleted a snapshot by mistake
+- a snapshot was deleted by mistake
 
 
 ---
@@ -5742,16 +5742,16 @@ rdc plan status [options]
 
 **{{t:cli.docs.cardLabels.questions}}**
 
-- show my plan
-- what is my subscription
+- show the plan
+- what is the subscription
 - license state of a machine
-- am I licensed
+- is this machine licensed
 - plan and license status
 
 **{{t:cli.docs.cardLabels.for}}**
 
-- show my plan
-- what is my subscription
+- show the plan
+- what is the subscription
 
 
 <a id="cli-local-plan-refresh"></a>
@@ -5773,15 +5773,15 @@ rdc plan refresh [options]
 
 **{{t:cli.docs.cardLabels.questions}}**
 
-- refresh my license
+- refresh the license
 - update licenses
 - renew the plan licenses
 - sync licenses from the account
-- my license looks old
+- the license looks old
 
 **{{t:cli.docs.cardLabels.for}}**
 
-- refresh my license
+- refresh the license
 - update licenses
 
 
@@ -6010,8 +6010,8 @@ rdc provider list
 
 - list providers
 - which cloud providers are configured
-- show my providers
-- what providers do I have
+- show the providers
+- what providers exist
 - configured cloud accounts
 
 **{{t:cli.docs.cardLabels.for}}**
@@ -6293,7 +6293,7 @@ rdc legal terms [options]
 **{{t:cli.docs.cardLabels.questions}}**
 
 - show the terms
-- which terms did I accept
+- which terms were accepted
 - what is the terms version
 - show legal documents
 - terms of service acceptance
@@ -6301,7 +6301,7 @@ rdc legal terms [options]
 **{{t:cli.docs.cardLabels.for}}**
 
 - show the terms
-- which terms did I accept
+- which terms were accepted
 
 
 <a id="cli-local-legal-credits"></a>
@@ -6405,7 +6405,7 @@ rdc advisory show <advisory-id>
 
 **{{t:cli.docs.cardLabels.questions}}**
 
-- show me this advisory
+- show this advisory
 - what does advisory say
 - explain one advisory
 - read the advisory details
@@ -6413,7 +6413,7 @@ rdc advisory show <advisory-id>
 
 **{{t:cli.docs.cardLabels.for}}**
 
-- show me this advisory
+- show this advisory
 - what does advisory say
 
 
@@ -6429,16 +6429,16 @@ rdc advisory check <advisory-id> [repo-ref...]
 
 **{{t:cli.docs.cardLabels.questions}}**
 
-- am I affected by this advisory
-- check my repos against an advisory
+- is this setup affected by this advisory
+- check the repos against an advisory
 - is any repository vulnerable to this advisory
 - scan repositories for an advisory
-- which of my repos does this advisory hit
+- which of the repos does this advisory hit
 
 **{{t:cli.docs.cardLabels.for}}**
 
-- am I affected by this advisory
-- check my repos against an advisory
+- is this setup affected by this advisory
+- check the repos against an advisory
 
 
 <a id="cli-local-advisory-import"></a>
@@ -6470,7 +6470,7 @@ rdc stack propose <repo-ref>
 **{{t:cli.docs.cardLabels.questions}}**
 
 - propose stack labels
-- suggest labels for my containers
+- suggest labels for the containers
 - label the stack
 - what stack labels fit this repo
 - generate stack labels
@@ -6478,7 +6478,7 @@ rdc stack propose <repo-ref>
 **{{t:cli.docs.cardLabels.for}}**
 
 - propose stack labels
-- suggest labels for my containers
+- suggest labels for the containers
 
 
 ---
@@ -6505,16 +6505,16 @@ rdc feedback list [options]
 
 **{{t:cli.docs.cardLabels.questions}}**
 
-- list my feedback reports
-- what feedback did I send
+- list the feedback reports
+- what feedback was sent
 - show feedback status
 - which reports are open
 - feedback history
 
 **{{t:cli.docs.cardLabels.for}}**
 
-- list my feedback reports
-- what feedback did I send
+- list the feedback reports
+- what feedback was sent
 
 
 <a id="cli-local-feedback-report"></a>
@@ -6564,7 +6564,7 @@ rdc feedback show <id>
 
 - show a feedback report
 - read one report
-- what did my report say
+- what did the report say
 - open a feedback report
 - details of a feedback report
 
