@@ -28,10 +28,10 @@ Resolution: not-a-bug | reviewed commit ef0f2dca is not on this branch: not an a
 Anchor: in-diff
 Claim: The skip fires whenever _py_store_write returns False, so a program whose store write uses a call the AST walk does not model (e.g. one outside _py_targets) is let through if the shell record's word equals a literal inside a temp-rooted target; the new test row only covers open(), so this path is untested.
 Class: other
-Resolution: open
+Resolution: fixed 5e9d5fbfff54760b65fca5b39c2b2adb9c938832 | d778be9d 2026-12-08T22:54:09Z
 
 ### ef0f2dca.3 [low] .claude/rediacc_hooks/guards/block_agent_store_shell_write.py:411
 Anchor: in-diff
 Claim: The temp_words set collects every string constant inside a temp-rooted target, not only the path literal, so any shell-record word matching an unrelated constant in that call is skipped.
 Class: other
-Resolution: open
+Resolution: fixed 5e9d5fbfff54760b65fca5b39c2b2adb9c938832 | d778be9d 2026-12-08T22:54:42Z
