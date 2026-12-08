@@ -31,6 +31,10 @@ def _land_queue():
     return hop.import_from_ci("rediacc_ci.dev.land_queue")
 
 
+# `worktree_land_run.REPAIR_ALL`: a repair entry of every open area.
+_REPAIR_ALL = "all"
+
+
 def _has_commits(row):
     for key in ("commits", "unlanded"):
         value = row.get(key)
@@ -100,11 +104,29 @@ def land_waiting_at(root):
         return None
 
 
+def repair_entries(lq, common):
+    """`{area: (entry number, state, lease ids)}` of the first repair entry (its `repairs`: a `Land-Repair:` trailer or `--repair`) per area, `all` included, whose batch has not run or still runs: the entries `land_queue.queued_repairs` counts."""
+    out = {}
+    for n, entry in sorted(lq.fold(common).items()):
+        if entry.get("state") == "done" or "batch_rc" in entry:
+            continue
+        for area in entry.get("repairs") or ():
+            out.setdefault(area, (n, entry.get("state") or "pending", list(entry.get("ids") or ())))
+    return out
+
+
 def covered(rows, common):
-    """`{lease id: why}` of the `rows` the land queue already attends to, so no second landing is ordered beside it: an entry whose batch has not run or still runs while the drainer lives (`pending`/`running`), or a deferral recorded for a hold (`HELD_DEFERRAL`). A finished lease with no entry, a dead drainer, or any other deferral (an open area, a pick conflict, uncommitted work, a dependency) is not covered: nothing attends to it."""
+    """`{lease id: why}` of the `rows` the land queue already attends to, so no second landing or repair is ordered beside it: an entry whose batch has not run or still runs while the drainer lives (`pending`/`running`), a deferral recorded for a hold (`HELD_DEFERRAL`), a deferral behind an open area a repair entry is pending or running for (worklist #e56c7d4e: the stop ordered `--repair family:ci-i18n` beside `1000 pending d778be9d-1155 repairs family:ci-i18n`), and a deferral behind an area the green marker no longer holds open, which the drainer queues again after its next batch and whose `--repair` the enqueue refuses. A finished lease with no entry, a dead drainer, or any other deferral (an open area with no repair in flight, a pick conflict, uncommitted work, a dependency) is not covered: nothing attends to it."""
     lq = _land_queue()
     queued = lq.queued_ids(common) if lq._drainer_alive(common) else set()
     deferred = lq.deferred_leases(common)
+    held_on = {}
+    for row in rows:
+        hit = lq.AREA_HOLD_RE.match(str((deferred.get(row.get("id")) or {}).get("why") or ""))
+        if hit:
+            held_on[row["id"]] = hit.group(1)
+    repairs = repair_entries(lq, common) if held_on else {}
+    opened = lq.open_areas(common) if held_on else set()
     out = {}
     for row in rows:
         lease_id = row.get("id")
@@ -116,17 +138,36 @@ def covered(rows, common):
         why = str((deferred.get(lease_id) or {}).get("why") or "")
         if why.startswith(HELD_DEFERRAL):
             out[lease_id] = "held, never lands: %s" % why[:100]
+            continue
+        area = held_on.get(lease_id)
+        if area is None:
+            continue
+        repair = repairs.get(area) or repairs.get(_REPAIR_ALL)
+        if repair is not None:
+            out[lease_id] = "deferred behind %s; repair entry %d (%s) is %s for it" % (
+                area,
+                repair[0],
+                " ".join(repair[2]),
+                repair[1],
+            )
+        elif area not in opened:
+            out[lease_id] = (
+                "deferred behind %s, which the green marker no longer holds open; the drainer queues it again after its next batch"
+                % area
+            )
     return out
 
 
 def area_deferred(rows, common):
-    """`[(lease id, area)]` of the `rows` a batch deferred behind an open area's repair batch (`land_queue.AREA_HOLD_RE` on the reason), in row order."""
+    """`[(lease id, area)]` of the `rows` a batch deferred behind an open area's repair batch (`land_queue.AREA_HOLD_RE` on the reason) that the green marker still holds open and no repair entry is pending or running for (`covered` names those), in row order."""
     lq = _land_queue()
     deferred = lq.deferred_leases(common)
+    opened = lq.open_areas(common)
+    repairs = repair_entries(lq, common)
     out = []
     for row in rows:
         hit = lq.AREA_HOLD_RE.match(str((deferred.get(row.get("id")) or {}).get("why") or ""))
-        if hit:
+        if hit and hit.group(1) in opened and not ({hit.group(1), _REPAIR_ALL} & set(repairs)):
             out.append((str(row["id"]), hit.group(1)))
     return out
 

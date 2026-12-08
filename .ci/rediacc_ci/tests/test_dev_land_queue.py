@@ -746,7 +746,9 @@ def test_a_lease_held_again_after_its_requeue_stays_listed_and_the_drain_ends(co
 
     lq.enqueue(common, ["a-1"], "one", None, spawn=lambda _c: None, trailers=trailers_of({}))
     assert lq.drain(common, batch, FakeRuns().then) == 0
-    assert calls == [["a-1"], ["a-1"]], "the area is not open, so one retry, then it stays listed"
+    assert calls == [["a-1"]] * (1 + lq.MAX_AREA_RELEASES), (
+        "the area is not open, so a bounded number of retries (worklist #e56c7d4e), then it stays listed"
+    )
     assert set(lq.deferred_leases(common)) == {"a-1"}
 
 

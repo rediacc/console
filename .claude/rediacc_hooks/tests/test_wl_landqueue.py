@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import subprocess
 import types
 
@@ -27,7 +28,7 @@ def common(tmp_path, monkeypatch):
     monkeypatch.setattr(land_queue.paths, "repo_root", lambda: checkout)
     path = tmp_path / "git-common"
     (path / land_queue.RECORD_DIR).mkdir(parents=True)
-    for lease_id in ("Q-1", "D-1", "X-1", "H-1", "P-1", "A-1"):
+    for lease_id in ("Q-1", "D-1", "X-1", "H-1", "P-1", "A-1", "R-1"):
         (path / land_queue.RECORD_DIR / ("%s.json" % lease_id)).write_text("{}", encoding="utf-8")
     return path
 
@@ -201,6 +202,9 @@ def _drive_stop(monkeypatch, tmp_path, common, rows, needle="LAND QUEUE SET ASID
             deferred_leases=land_queue.deferred_leases,
             DIRT_RE=land_queue.DIRT_RE,
             AREA_HOLD_RE=land_queue.AREA_HOLD_RE,
+            queued_repairs=land_queue.queued_repairs,
+            open_areas=land_queue.open_areas,
+            fold=land_queue.fold,
             _drainer_alive=lambda _c: alive,
         ),
     )
@@ -309,9 +313,18 @@ def test_the_report_says_in_one_line_that_the_queue_attends_to_the_leases():
     assert "Q-1 (queued, the drainer is running)" in WT.report_lines(got)
 
 
+def _open(common, *areas):
+    """A green marker under `common` holding each of `areas` open, one gate each."""
+    (common / land_queue.worktree_land_run.GREEN_MARKER).write_text(
+        json.dumps({"sha": "", "known": {}, "open_delta": {"check:g-%s" % a: a for a in areas}}),
+        encoding="utf-8",
+    )
+
+
 def test_a_lease_deferred_behind_an_area_still_fires_naming_the_area_and_repair(
     monkeypatch, tmp_path, common
 ):
+    _open(common, "renet")
     _deferred_for(common, "D-1", AREA)
     got = _drive_stop(
         monkeypatch, tmp_path, common, [_row("D-1")], needle="deferred behind an open area"
@@ -348,3 +361,63 @@ def test_a_programming_fault_in_the_land_queue_reader_propagates(monkeypatch, tm
     monkeypatch.setattr(LQ, "land_waiting", faulty)
     with pytest.raises(TypeError):
         LQ.land_waiting_at(tmp_path)
+
+
+def test_a_lease_behind_an_area_with_a_pending_repair_entry_orders_no_second_repair(
+    monkeypatch, tmp_path, common
+):
+    """Worklist #e56c7d4e: the stop ordered `land --queue d778be9d-1142 --repair family:ci-i18n` while `land --queue --status` already listed `1000 pending d778be9d-1155 (d778be9d) repairs family:ci-i18n`."""
+    _open(common, "renet")
+    _deferred_for(common, "D-1", AREA)
+    n = land_queue.enqueue(common, ["R-1"], "me", None, spawn=lambda _c: None, repair="renet")
+    stop = (monkeypatch, tmp_path, common, [_row("D-1")])
+    assert _drive_stop(*stop, needle="deferred behind an open area") == []
+    assert _unlanded_blocks(*stop) == []
+    why = LQ.covered([_row("D-1")], common)["D-1"]
+    assert "repair entry %d" % n in why
+    assert "R-1" in why
+
+
+def test_a_lease_behind_an_area_with_a_running_repair_entry_orders_no_second_repair(
+    monkeypatch, tmp_path, common
+):
+    _open(common, "renet")
+    _deferred_for(common, "D-1", AREA)
+    n = land_queue.enqueue(common, ["R-1"], "me", None, spawn=lambda _c: None, repair="renet")
+    land_queue._append(common, {"event": "start", "n": n})
+    assert _drive_stop(monkeypatch, tmp_path, common, [_row("D-1")], needle="deferred behind") == []
+
+
+def test_control_a_repair_entry_for_another_area_still_orders_the_repair(
+    monkeypatch, tmp_path, common
+):
+    _open(common, "renet", "other")
+    _deferred_for(common, "D-1", AREA)
+    land_queue.enqueue(common, ["R-1"], "me", None, spawn=lambda _c: None, repair="other")
+    got = _drive_stop(monkeypatch, tmp_path, common, [_row("D-1")], needle="deferred behind")
+    assert len(got) == 1
+    assert "--repair renet" in got[0][2]
+
+
+def test_control_a_finished_repair_entry_no_longer_stands_the_check_down(
+    monkeypatch, tmp_path, common
+):
+    _open(common, "renet")
+    _deferred_for(common, "D-1", AREA)
+    n = land_queue.enqueue(common, ["R-1"], "me", None, spawn=lambda _c: None, repair="renet")
+    land_queue._append(common, {"event": "batch", "n": n, "rc": 1})
+    land_queue._append(common, {"event": "done", "n": n, "rc": 1})
+    assert (
+        len(_drive_stop(monkeypatch, tmp_path, common, [_row("D-1")], needle="deferred behind"))
+        == 1
+    )
+
+
+def test_a_lease_deferred_on_an_area_since_closed_orders_no_repair_of_it(
+    monkeypatch, tmp_path, common
+):
+    """Worklist #e56c7d4e: a `--repair` of an area the marker no longer holds open is refused by the enqueue, so the stop never orders one; the drainer queues such a lease again itself."""
+    _open(common, "other")
+    _deferred_for(common, "D-1", AREA)
+    assert _drive_stop(monkeypatch, tmp_path, common, [_row("D-1")], needle="deferred behind") == []
+    assert "renet" in LQ.covered([_row("D-1")], common)["D-1"]

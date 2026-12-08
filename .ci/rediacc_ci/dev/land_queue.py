@@ -26,7 +26,7 @@ A PICK CONFLICT IS REFRESHED AND RETRIED ONCE (operator ruling #8c525042 item 1)
 
 A HELD LEASE THAT NAMES THE AREA'S FILE IS TRIED AS ITS REPAIR (worklist #3908f2ee). On 2026-12-08 batch 778 deferred lease d778be9d-1016 behind family:ci-swallowed though its commit fixed the one swallowed handler that kept `check:ci-swallowed-failures` red, and lease d778be9d-997 behind plan:PLAN-run-animations.md, whose reds it fixed; each needed a hand `land --queue <id> --repair <area>`. After each batch, among the leases it held on the red limit, at most one per open area whose changed paths name a file the area's brief names (its `files:` line, or a path a finding key names) is refreshed onto the live tip and the area's open gates run in its tree (`_try_repair_candidates`). All green queues it as a new entry carrying `repair` of the area, which starts first and lands as the area's repair; anything else keeps it deferred with the gates still red named in its reason. No candidate is tried for an area a repair entry is queued or running for, and a lease whose try failed, or read green and was deferred again on that area, is not tried for that area again until it is queued again. Every try is a `candidate` event and a line of `<n>.candidate.log` and the drainer log.
 
-AN OPEN AREA THAT HOLDS LEASES IS READ AGAIN ON THE TIP (worklist #dbdd4bb). A batch whose every lease the red limit holds lands nothing and runs no gate, so an area whose gate turned green on the tip without a repair lease held its leases forever; and a lease requeued once when one area closed, then deferred on a second area, stayed listed after the second closed too, because the requeue guard skipped any lease whose last enqueue was a requeue (on 2026-12-08 leases 808, 951, 968 and agent-a4e219b0318b659a1 sat behind family:ci-swallowed with that gate green on the tip and the area gone from the marker). After each batch, every open area holding a deferred-listed lease with no repair entry queued or running has its open gates run in the entry's checkout, at most once per area per HEAD (`_recheck_held_areas`, a `recheck` event each); a gate that reads `ok` leaves the marker under the land lock, and the leases it released are queued again. The requeue guard now skips a lease only when the hold it is deferred on is one its last requeue released it from (`requeue_labels`).
+AN OPEN AREA THAT HOLDS LEASES IS READ AGAIN ON THE TIP (worklist #dbdd4bb). A batch whose every lease the red limit holds lands nothing and runs no gate, so an area whose gate turned green on the tip without a repair lease held its leases forever; and a lease requeued once when one area closed, then deferred on a second area, stayed listed after the second closed too, because the requeue guard skipped any lease whose last enqueue was a requeue (on 2026-12-08 leases 808, 951, 968 and agent-a4e219b0318b659a1 sat behind family:ci-swallowed with that gate green on the tip and the area gone from the marker). After each batch, every open area holding a deferred-listed lease with no repair entry queued or running has its open gates run in the entry's checkout, at most once per area per HEAD (`_recheck_held_areas`, a `recheck` event each); a gate that reads `ok` leaves the marker under the land lock, and the leases it released are queued again. The requeue guard now skips a lease only when the hold it is deferred on is one its last requeue released it from (`requeue_labels`), and for an area hold only once `MAX_AREA_RELEASES` requeues since its last hand enqueue released it from that area (worklist #e56c7d4e, `area_releases`). `--status` prints a hold on an area the marker no longer holds open as such, never as an open area.
 
 AN ENQUEUE WARNS ON SHARED PATHS AND REFUSES AN UNREVIEWED HAND RESOLUTION (operator ruling #8c525042 items 3 and 4). For each lease with a record, `land --queue` prints `warn: lease <id> shares <n> path(s) with commits landed since its base: ...`, the paths its own commits change that a commit landed on the development branch since its base also changed; it never refuses. A lease `refresh <id> --resolve` settled by hand carries `<git-common-dir>/rediacc-land-resolved/<id>.json`, the lease commits whose patch changed; the enqueue refuses it, naming each sha and its `worklist.py --review-run` command, until every changed commit holds a review record of the development branch (`wl_review.review_index`). The ruling's second condition, a green narrow record for the lease's head tree, has no record to read: a `--narrow` run in a lease writes no receipt.
 
@@ -76,6 +76,8 @@ STOP_LINE_RE = re.compile(r"^(?:refused|stop): .*$", re.MULTILINE)
 AREA_HOLD_RE = re.compile(r"^touches the open area (\S+) ")
 DIRT_CLEAN = "-dirt-"
 PREPICK_CLEAN = "-prepick-"
+# How many drainer requeues may release one lease from the same area since its last hand or candidate enqueue (worklist #e56c7d4e): a batch holds a lease only on an area its marker holds open, so a second hold on an area a requeue released is a real reopening, yet a flapping gate must not loop for ever.
+MAX_AREA_RELEASES = 3
 # The batch-level reason `batch_outcome` gives a lease the batch left unpicked, minus the refusals that name a cause of the lease itself or of the batch's own input: those stay deferred, since another batch would refuse them again.
 PREPICK_RE = re.compile(
     r"^the batch exited \d+ before picking it: refused: (?!lease |the lease |the batch names |the leases land )"
@@ -972,15 +974,34 @@ def requeue_labels(event, lease_id):
     return frozenset(out)
 
 
+def area_releases(events):
+    """`{lease id: {area: count}}` of the drainer requeues that released each lease from each area since its last enqueue that is no requeue (a hand or candidate enqueue resets the count), read from the `enqueue` events in order through `requeue_labels`; `DIRT_CLEAN` and `PREPICK_CLEAN` are not counted."""
+    out = {}
+    for ev in events:
+        if ev.get("event") != "enqueue":
+            continue
+        for lease_id in ev.get("ids") or ():
+            labels = requeue_labels(ev, lease_id)
+            if not labels:
+                out[lease_id] = {}
+                continue
+            counts = out.setdefault(lease_id, {})
+            for label in labels - {DIRT_CLEAN, PREPICK_CLEAN}:
+                counts[label] = counts.get(label, 0) + 1
+    return out
+
+
 def _requeue_released(common, n=None, batch_started_clean=False):
-    """Queue again every deferred-listed lease the red limit held whose area the marker no longer holds open, and every lease the checkout's uncommitted work deferred (`DIRT_RE`, a generator input another session was editing) once `git status` of the entry's checkout names none of its paths, and every lease an earlier batch (not batch `n`) deferred only for a refusal before any pick that names no cause of the lease (`PREPICK_RE`: staged changes in the main checkout, a pick or rebase in progress there) once batch `n` got past that stage (`batch_started_clean`: none of its own deferrals is such a refusal) and the entry's checkout holds no staged change now (`_index_clean`; a failed read is written to the drainer log and queues nothing), one new entry per session, checkout and env names of the entry it was deferred from; called holding the queue lock. Returns the new entry numbers. A lease whose last enqueue was itself such a requeue is left listed when the hold it is deferred on now is one that requeue already released it from (`requeue_labels`: the same area, uncommitted work again, a pre-pick refusal again), so a batch that holds it again on an area the marker does not hold open (the marker moved by hand, a stale log line) costs one retry, never an endless loop; a hold on a different area that has closed since releases it again (worklist #dbdd4bb: leases 808, 951, 968 and agent-a4e219b0318b659a1 were requeued when family:ci-guard closed, deferred on family:ci-swallowed, and stayed listed after that area closed too, because any requeued last enqueue used to block every later release). The new entry reads no `Land-Repair:` trailer (a git failure here would stop the drainer mid-queue), so a released lease that also repairs another area keeps FIFO order; its batch still reads the trailer."""
+    """Queue again every deferred-listed lease the red limit held whose area the marker no longer holds open, and every lease the checkout's uncommitted work deferred (`DIRT_RE`, a generator input another session was editing) once `git status` of the entry's checkout names none of its paths, and every lease an earlier batch (not batch `n`) deferred only for a refusal before any pick that names no cause of the lease (`PREPICK_RE`: staged changes in the main checkout, a pick or rebase in progress there) once batch `n` got past that stage (`batch_started_clean`: none of its own deferrals is such a refusal) and the entry's checkout holds no staged change now (`_index_clean`; a failed read is written to the drainer log and queues nothing), one new entry per session, checkout and env names of the entry it was deferred from; called holding the queue lock. Returns the new entry numbers. A lease whose last enqueue was itself such a requeue is left listed when the hold it is deferred on now is one that requeue already released it from (`requeue_labels`: the same area, uncommitted work again, a pre-pick refusal again), so a batch that holds it again on an area the marker does not hold open (the marker moved by hand, a stale log line) costs one retry, never an endless loop; a hold on an area releases it again until `MAX_AREA_RELEASES` requeues since its last hand or candidate enqueue released it from that area (`area_releases`; worklist #e56c7d4e: entry 990 released six leases from family:ci-fixture, batch 987 read a marker that held the area open again and deferred them on it, the area then closed for good, and a one-retry guard left them listed for good); a hold on a different area that has closed since releases it again (worklist #dbdd4bb: leases 808, 951, 968 and agent-a4e219b0318b659a1 were requeued when family:ci-guard closed, deferred on family:ci-swallowed, and stayed listed after that area closed too, because any requeued last enqueue used to block every later release). The new entry reads no `Land-Repair:` trailer (a git failure here would stop the drainer mid-queue), so a released lease that also repairs another area keeps FIFO order; its batch still reads the trailer."""
     opened = open_areas(common)
     entries = fold(common)
     released_last = {}
-    for ev in _events(common):
+    events = _events(common)
+    for ev in events:
         if ev.get("event") == "enqueue":
             for lease_id in ev.get("ids") or ():
                 released_last[lease_id] = requeue_labels(ev, lease_id)
+    released_count = area_releases(events)
     groups = {}
     clean_roots = {}
     for lease_id, d in deferred_leases(common).items():
@@ -998,7 +1019,11 @@ def _requeue_released(common, n=None, batch_started_clean=False):
                 _drainer_log(common, "pre-pick requeue of %s waits: %s" % (lease_id, why))
                 continue
             label = PREPICK_CLEAN
-        elif hold is not None and hold.group(1) not in opened and hold.group(1) not in spent:
+        elif (
+            hold is not None
+            and hold.group(1) not in opened
+            and released_count.get(lease_id, {}).get(hold.group(1), 0) < MAX_AREA_RELEASES
+        ):
             label = hold.group(1)
         elif (
             dirt is not None
@@ -1980,12 +2005,39 @@ def status_lines(common):
                 log_path(common, e["n"]),
             )
         )
+    opened = open_areas(common) if deferred else set()
+    released = area_releases(_events(common)) if deferred else {}
     for lease_id, d in sorted(deferred.items()):
         lines.append(
             "  %s deferred %s  (entry %s, log %s; `land --queue %s --me <me>` queues it again)"
-            % (lease_id, d["why"], d["n"], d["log"], lease_id)
+            % (
+                lease_id,
+                _status_why(d["why"], lease_id, opened, released),
+                d["n"],
+                d["log"],
+                lease_id,
+            )
         )
     return lines
+
+
+def _status_why(why, lease_id, opened, released):
+    """The reason `status_lines` prints for one deferral: the recorded one, except that a hold on an area the green marker no longer holds open says so instead of calling the area open (worklist #e56c7d4e), and whether the drainer queues the lease again after its next batch (`_requeue_released`) or its retries on that area are spent."""
+    hold = AREA_HOLD_RE.match(why)
+    if hold is None or hold.group(1) in opened:
+        return why
+    area = hold.group(1)
+    if released.get(lease_id, {}).get(area, 0) < MAX_AREA_RELEASES:
+        then = "the drainer queues it again after its next batch"
+    else:
+        then = "its %d retries on that area are spent, so only a hand enqueue queues it again" % (
+            MAX_AREA_RELEASES
+        )
+    return "behind %s, which the green marker no longer holds open; %s (held as: %s)" % (
+        area,
+        then,
+        why[hold.end() :],
+    )
 
 
 def common_dir(root):

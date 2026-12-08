@@ -146,23 +146,81 @@ def test_a_requeued_lease_held_again_on_another_area_is_released_when_that_area_
     assert lq.requeue_labels(lq._events(common)[-1], "a-1") == {AREA}
 
 
-def test_control_a_requeued_lease_held_again_on_the_area_it_was_released_from_stays_listed(
+def _released_again(common, checkout, times, area=AREA):
+    """Lease a-1 queued by hand, held on `area`, then `times` drainer requeues that each released it from `area` and each held again on it; returns the last entry."""
+    _record(common, "a-1")
+    n = _enqueue(common, ["a-1"], checkout)
+    _defer(common, n, "a-1", area)
+    for _ in range(times):
+        n = _enqueue(
+            common,
+            ["a-1"],
+            checkout,
+            requeued="the open area(s) %s closed" % area,
+            released={"a-1": area},
+        )
+        _defer(common, n, "a-1", area)
+    return n
+
+
+def test_a_requeued_lease_held_again_on_the_area_it_was_released_from_is_released_once_it_closes_again(
     common, checkout
 ):
-    _record(common, "a-1")
+    """Worklist #e56c7d4e: entry 990 queued leases 542, 595, 746, 909, 974 and 1137 again when family:ci-fixture closed, batch 987 read a marker that held the area open again and deferred them on it, then the area closed for good (3ca6495e5d made its gate green), and the guard left them listed for good because their last requeue had released them from that same area. A batch holds a lease only on an area its marker holds open, so a second hold on that area is a real reopening, not a stale line."""
     _marker(common, {})
-    n1 = _enqueue(common, ["a-1"], checkout)
-    _defer(common, n1, "a-1", AREA)
-    n2 = _enqueue(
-        common,
-        ["a-1"],
-        checkout,
-        requeued="the open area(s) %s closed" % AREA,
-        released={"a-1": AREA},
+    n = _released_again(common, checkout, 1)
+    made = lq._requeue_released(common, n)
+    assert len(made) == 1, "the area reopened and closed again, so the lease is queued again"
+    assert lq.fold(common)[made[0]]["ids"] == ["a-1"]
+    assert lq.deferred_leases(common) == {}
+
+
+def test_control_a_lease_released_from_one_area_as_often_as_the_cap_stays_listed(common, checkout):
+    _marker(common, {})
+    n = _released_again(common, checkout, lq.MAX_AREA_RELEASES)
+    assert lq._requeue_released(common, n) == [], (
+        "a bounded number of retries per area, never a loop"
     )
-    _defer(common, n2, "a-1", AREA)
-    assert lq._requeue_released(common, n2) == [], "one retry per stale hold, never a loop"
     assert set(lq.deferred_leases(common)) == {"a-1"}
+
+
+def test_a_hand_enqueue_earns_the_lease_its_area_retries_again(common, checkout):
+    _marker(common, {})
+    _released_again(common, checkout, lq.MAX_AREA_RELEASES)
+    n = _enqueue(common, ["a-1"], checkout)
+    _defer(common, n, "a-1", AREA)
+    assert len(lq._requeue_released(common, n)) == 1
+
+
+# ---------------------------------------------------------------- the status of a deferral whose area closed (worklist #e56c7d4e)
+
+
+def test_status_does_not_call_an_area_the_marker_closed_open(common, checkout):
+    """`land --queue --status` kept printing "touches the open area family:ci-fixture ... (no repair item recorded)" for leases whose area the marker had dropped."""
+    _marker(common, {GATE: OTHER})
+    n = _released_again(common, checkout, 0)
+    text = "\n".join(lq.status_lines(common))
+    assert "open area %s" % AREA not in text
+    assert "%s, which the green marker no longer holds open" % AREA in text
+    assert "queues it again after its next batch" in text
+    assert n
+
+
+def test_status_names_a_closed_area_whose_retries_are_spent(common, checkout):
+    _marker(common, {})
+    _released_again(common, checkout, lq.MAX_AREA_RELEASES)
+    text = "\n".join(lq.status_lines(common))
+    assert "open area %s" % AREA not in text
+    assert "no longer holds open" in text
+    assert "retries" in text
+
+
+def test_control_status_keeps_the_hold_of_an_area_still_open(common, checkout):
+    _marker(common, {GATE: AREA})
+    _released_again(common, checkout, 0)
+    text = "\n".join(lq.status_lines(common))
+    assert "touches the open area %s" % AREA in text
+    assert "no longer holds open" not in text
 
 
 def test_control_a_requeued_lease_held_on_an_area_still_open_stays_listed(common, checkout):

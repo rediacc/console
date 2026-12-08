@@ -77,7 +77,14 @@ def _status(common):
     return "\n".join(lq.status_lines(common))
 
 
+def _open(common, *areas):
+    """The green marker holding each area open under one gate: `--status` calls a hold an open area only while the marker holds it (worklist #e56c7d4e)."""
+    doc = {"sha": "", "known": {}, "open_delta": {"g:%s" % a: a for a in areas}}
+    (common / "rediacc-land-green.json").write_text(json.dumps(doc), encoding="utf-8")
+
+
 def test_a_conflict_deferral_stays_listed_with_its_reason(common):
+    _open(common, "family:ci-hook")
     _record(common, "L-1", "L-2", "L-3")
     _enqueue(common, ["L-1", "L-2", "L-3"])
     lq.drain(
@@ -476,6 +483,7 @@ def _journal(common, rows):
 
 def test_edc404a_merged_entries_closed_after_a_deferral_keep_their_leases_listed(common):
     """Worklist #edc404a: the three leases the Stop hook called gone at 12:4xZ were still listed deferred by the queue; their entries closing `done rc=1` (merged) drops none of them. Only a later `landed` event, a new enqueue, or a collected lease record takes one off."""
+    _open(common, "family:ci-hook", "family:ci-paths", "plan:PLAN-run-animations.md")
     _record(common, "d778be9d-1064", "d778be9d-1066", "d778be9d-1089", *EDC404A_HELD)
     _journal(common, EDC404A_JOURNAL)
     listed = lq.deferred_leases(common)
