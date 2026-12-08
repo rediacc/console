@@ -5,6 +5,7 @@ A real repository with real leases: a finished one with an unlanded commit, an i
 
 from __future__ import annotations
 
+import concurrent.futures
 import datetime
 import fcntl
 import json
@@ -355,6 +356,9 @@ def test_a_failed_snapshot_spawn_never_fails_the_verb(monkeypatch):
     assert worktree.main(["lease"]) == 0
 
 
+MIN_OVERLAPPING_READS = 5
+
+
 def _add_loop_while(reader, tmp_path, rounds=100):
     """Failures of `git add` in a scratch tree while `reader()` runs in a loop beside it."""
 
@@ -368,13 +372,15 @@ def _add_loop_while(reader, tmp_path, rounds=100):
         repo, "commit", "-q", "--no-gpg-sign", "-m", "chore: seed", "--author=t <t@example.invalid>"
     )
     stop = threading.Event()
+    reads = []
 
     def spin():
         while not stop.is_set():
             reader(repo)
+            reads.append(1)
 
-    thread = threading.Thread(target=spin)
-    thread.start()
+    pool = concurrent.futures.ThreadPoolExecutor(max_workers=1)
+    spinner = pool.submit(spin)
     failures = []
     try:
         for n in range(rounds):
@@ -392,7 +398,9 @@ def _add_loop_while(reader, tmp_path, rounds=100):
                 failures.append(done.stderr)
     finally:
         stop.set()
-        thread.join()
+        spinner.result()  # re-raises whatever killed the reader, so a dead reader cannot pass vacuously
+        pool.shutdown()
+    assert len(reads) >= MIN_OVERLAPPING_READS, f"only {len(reads)} reads overlapped the writes"
     return failures
 
 

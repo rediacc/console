@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import concurrent.futures
 import json
 import os
 import pathlib
@@ -1232,16 +1233,21 @@ def test_a_background_status_read_cannot_hold_the_lease_index_lock(tmp_path):
     tree = cut(repo)
     stop = threading.Event()
 
+    reads = []
+
     def hammer():
         while not stop.is_set():
             spike.git(tree, "status", "--porcelain")
+            reads.append(1)
 
-    reader = threading.Thread(target=hammer)
-    reader.start()
+    pool = concurrent.futures.ThreadPoolExecutor(max_workers=1)
+    reader = pool.submit(hammer)
     try:
         for n in range(100):
             spike.write(tree / "code.txt", "round %d\n" % n)
             spike.must(tree, "add", "--", "code.txt")
     finally:
         stop.set()
-        reader.join()
+        reader.result()  # re-raises whatever killed the reader, so a dead reader cannot pass vacuously
+        pool.shutdown()
+    assert len(reads) >= 5, f"only {len(reads)} status reads overlapped the 100 index writes"
