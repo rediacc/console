@@ -207,7 +207,7 @@ def _row_path(row):
 
 
 def _drop_waived(lease_id, key, tree, rows):
-    """Put each waived row's path back to the lease HEAD (an untracked or newly added path is removed), naming it in one `waived:` line. A waived path holds content the live branch has, in its tip or its history for that path, so the rebase onto the tip carries it and nothing outside the branch is lost; left in place, a modified or untracked path would stop the rebase."""
+    """Put each waived row's path back to the lease HEAD (an untracked or newly added path is removed), naming it in one `waived:` line. A waived path holds the content the live tip holds at that path (`lease_dirty.unwaived` with `history=False`), so the rebase onto the tip carries it and nothing is lost; content equal only to an older version of the path is kept and refuses the refresh, since the tip carries its own version and dropping the edit would lose it (`worktree refresh d778be9d-1148`, 2026-12-08); left in place, a modified or untracked path would stop the rebase."""
     for row in rows:
         rel = _row_path(row)
         shown = rel if key == lease.CONSOLE else "%s/%s" % (key, rel)
@@ -475,8 +475,10 @@ def refresh(root, lease_id, mode=""):
             if rows:
                 rows = [row for row in rows if _changed_path(row) not in stopped_keys]
             if rows:
-                # The live branch's own tip, the reading `leases`, gc and the land's refusal use (`lease_dirty.unwaived`).
-                kept = lease_dirty.unwaived(tree, rows, lease._repo_tip(root, record, key))
+                # The live branch's own tip, as `leases`, gc and the land's refusal read it (`lease_dirty.unwaived`), but the tip's content alone: `_drop_waived` puts the path back to HEAD and the rebase carries the tip's version, so a match with an older version of the path would discard the edit.
+                kept = lease_dirty.unwaived(
+                    tree, rows, lease._repo_tip(root, record, key), history=False
+                )
                 if kept != rows:
                     waived.append((key, tree, [row for row in rows if row not in kept]))
                 rows = kept

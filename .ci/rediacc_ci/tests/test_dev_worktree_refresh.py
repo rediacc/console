@@ -1333,3 +1333,36 @@ def test_control_refresh_still_refuses_a_lease_whose_submodule_tree_is_gone(tmp_
     assert result.returncode != 0
     assert "the lease holds no tree for %s" % SUB in result.stderr + result.stdout
     assert spike.must(tree, "rev-parse", "HEAD") == head
+
+
+def test_refresh_refuses_a_dirty_edit_equal_only_to_an_older_version_on_the_live_branch(tmp_path):
+    """A dirty edit that returns a file to an older version of the live branch is no content the tip holds: the rebase onto the tip carries the tip's version, so a waiver would discard the edit (`worktree refresh d778be9d-1148`, 2026-12-08: an edit reverting ci-mobile-android.yml to its pre-aab759b42b blob was waived and lost). The refresh refuses, names the path and leaves the edit."""
+    repo = make_repo(tmp_path.resolve())
+    land_on_live(repo, "rev.txt", "old\n")
+    land_on_live(repo, "rev.txt", "base\n")
+    tree = cut(repo)
+    land_on_live(repo, "rev.txt", "tip\n")
+    before = spike.must(tree, "rev-parse", "HEAD")
+    spike.write(tree / "rev.txt", "old\n")
+    result = run_refresh(repo.root, "r")
+    assert result.returncode == 1, result.stderr
+    assert "dirty" in result.stderr
+    assert "rev.txt" in result.stderr
+    assert "waived:" not in result.stderr
+    assert spike.must(tree, "rev-parse", "HEAD") == before
+    assert (tree / "rev.txt").read_text(encoding="utf-8") == "old\n"
+
+
+def test_control_refresh_waives_a_dirty_edit_equal_to_the_tip_over_an_older_version(tmp_path):
+    """Control: the same history with the dirty content equal to the tip's version is waived and the refresh moves the lease."""
+    repo = make_repo(tmp_path.resolve())
+    land_on_live(repo, "rev.txt", "old\n")
+    land_on_live(repo, "rev.txt", "base\n")
+    tree = cut(repo)
+    land_on_live(repo, "rev.txt", "tip\n")
+    spike.write(tree / "rev.txt", "tip\n")
+    result = run_refresh(repo.root, "r")
+    assert result.returncode == 0, result.stderr
+    assert "waived: r rev.txt (content equals the live branch)" in result.stderr
+    assert (tree / "rev.txt").read_text(encoding="utf-8") == "tip\n"
+    assert spike.must(tree, "status", "--porcelain") == ""

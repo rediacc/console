@@ -96,13 +96,13 @@ class _Known:
             self._history = found
         return self._history
 
-    def holds(self, state):
-        """True when `state` (`(mode, blob)`, or None: the path is absent) is one the live branch knows."""
+    def holds(self, state, history=True):
+        """True when `state` (`(mode, blob)`, or None: the path is absent) is one the live branch knows: the tip's, or with `history` one of the path's history below it."""
         if self.unknown:
             return False
         if state is None:
             return self.at_tip is None
-        return state == self.at_tip or state in self.history()
+        return state == self.at_tip or (history and state in self.history())
 
 
 def _states(tree, row):
@@ -133,8 +133,8 @@ def _states(tree, row):
     return rel, states
 
 
-def waived(tree, row, tip):
-    """True when `row` holds nothing the live branch at `tip` lacks."""
+def waived(tree, row, tip, history=True):
+    """True when `row` holds nothing the live branch at `tip` lacks. With `history` False only the tip's own content counts, the reading a caller that moves the tree onto `tip` and drops the path needs: a state equal to an older version of the path is no content the tip carries, and dropping it loses the edit."""
     # A tip git cannot resolve would read every path as absent there.
     if not tip or _git(tree, "rev-parse", "--verify", "-q", "%s^{commit}" % tip) is None:
         return False
@@ -145,9 +145,9 @@ def waived(tree, row, tip):
     if not states:
         return False
     known = _Known(tree, tip, rel)
-    return all(known.holds(state) for state in states)
+    return all(known.holds(state, history) for state in states)
 
 
-def unwaived(tree, rows, tip):
-    """The rows of `rows` that still keep `tree`, in their order."""
-    return [row for row in rows if not waived(tree, row, tip)]
+def unwaived(tree, rows, tip, history=True):
+    """The rows of `rows` that still keep `tree`, in their order (`history` as in `waived`)."""
+    return [row for row in rows if not waived(tree, row, tip, history)]
