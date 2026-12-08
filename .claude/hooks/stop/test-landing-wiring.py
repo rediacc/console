@@ -1113,7 +1113,8 @@ def _plant_lease(wl, lease_id):
         return done.stdout.strip()
 
     proj = wl.proj
-    if not (proj / ".git").exists():
+    # The fixture's `.git` is a plain directory (wlfix.Fixture.setup), so a repository is one with a HEAD, not one with a `.git`.
+    if not (proj / ".git" / "HEAD").is_file():
         git(proj, "init", "-q", "-b", "main")
         (proj / ".gitignore").write_text(".claude/\n.agent/\nagent/\n.ci/\n", encoding="utf-8")
         (proj / "README.md").write_text("console\n", encoding="utf-8")
