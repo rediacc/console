@@ -255,7 +255,10 @@ def _span_choices(span, word, run, cmd):
         value = state[name][0]
         if isinstance(value, str) and shellscan._UNRESOLVED not in value and kind == "var":
             return [value], True
-        source = _value_source(name, cmd, shellscan._CLOBBERED in str(value))
+        by_builtin = shellscan._CLOBBERED in str(value)
+        if not by_builtin and _temp_only(name, cmd):
+            return ["/tmp/_"], False
+        source = _value_source(name, cmd, by_builtin)
         if source is None:
             return [on_line], False
         return [_WORST if _names_reviews(source, _run_dir(run), (run, cmd)) else _OUTSIDE], False
@@ -309,6 +312,17 @@ def _assignment_values(name, cmd):
             i += 1
         out.append(cmd[m.end() : i])
     return out
+
+
+# A TEMP DIRECTORY CANNOT NAME THE STORE (#70289766). `D=$(mktemp -d); ...; shred -u "$D"/*` was refused (rc 2, 2026-12-08): `$D` read as one unknown segment and the glob as a second, `*/*`. A variable whose every `NAME=` value is `$(mktemp)` (flags only, or a slash-free template under `-t`/`--tmpdir`) or a literal under `/tmp` or `$TMPDIR` names the temp directory, unless the line itself spells `TMPDIR` as a name it may assign.
+_TEMP_VALUE = re.compile(
+    r"""(["']?)(\$\(mktemp(\s+-[dqu]+|\s+--(directory|quiet|dry-run))*((\s+-[dqu]*t|\s+--tmpdir)(\s+-[dqu]+)*(\s+[\w.-]+)?)?\s*\)|(/tmp|\$\{?TMPDIR\}?)(/(?!\.\.?(/|["']?\Z))[\w.@+-]*)*/?)\1\Z"""
+)
+
+
+def _temp_only(name, cmd):
+    texts = [] if re.search(r"(?<![\w{$])TMPDIR", cmd) else _assignment_values(name, cmd)
+    return bool(texts) and all(_TEMP_VALUE.match(t) for t in texts)
 
 
 @functools.lru_cache(maxsize=64)

@@ -243,6 +243,28 @@ OWN_CASES = [
         "T=$(mktemp); cat agent/reviews/x/a.md > $T",
         False,
     ),
+    # #70289766: a variable every assignment of which names the temp directory is no unknown segment. The first row was refused (rc 2, 2026-12-08), `"$D"/*` read as `*/*`.
+    ("a glob under a mktemp directory", 'D=$(mktemp -d); echo x > "$D"/a; shred -u "$D"/*', False),
+    ("a glob under a mktemp -t directory", 'D="$(mktemp -d -t wn.XXXX)"; shred -u "$D"/*', False),
+    ("a glob under a TMPDIR literal", "D=$TMPDIR/x; shred -u $D/*", False),
+    ("a glob under an assigned review directory", 'D=agent/reviews/x; shred -u "$D"/*', True),
+    ("a glob under an unknown command's value", 'D=$(foo); shred -u "$D"/*', True),
+    (
+        "a glob under mktemp, then the review directory",
+        'D=$(mktemp -d); D=agent/reviews/x; shred -u "$D"/*',
+        True,
+    ),
+    ("a glob under mktemp, then a read", 'D=$(mktemp -d); read D < f; shred -u "$D"/*', True),
+    (
+        "a glob under mktemp with TMPDIR assigned",
+        'TMPDIR=agent; D=$(mktemp -d); shred -u "$D"/*',
+        True,
+    ),
+    (
+        "a glob under a mktemp template outside -t",
+        'cd agent && D=$(mktemp -d x.XXX); shred -u "$D"/*',
+        True,
+    ),
     # #e85553f0: an absolute redirect target is opened where it names, not under the run's directory. The first three were refused (rc 2) at 62ba1d8d2 ("redirect into /dev/null"); the refusals were refused there too and stay refused.
     (
         "a stderr sink under cd into the review directory",
@@ -1280,6 +1302,14 @@ OWN_CASES = [
 
 MUTANTS = [
     (
+        "a temp-directory variable read as unknown (#70289766)",
+        ("if not by_builtin and _temp_only(name, cmd):", "if False:"),
+    ),
+    (
+        "every assigned value read as a temp directory (#70289766)",
+        ("all(_TEMP_VALUE.match(t) for t in texts)", "True"),
+    ),
+    (
         "an unknown command name clobbers every variable (#5170eeed)",
         ("if not texts and _only_unknown_names_clobber(name, cmd, runs):", "if False:"),
     ),
@@ -1412,7 +1442,7 @@ MUTANTS = [
     (
         "a variable's spelled source not read (#b53f586d)",
         (
-            "source = _value_source(name, cmd, shellscan._CLOBBERED in str(value))",
+            "source = _value_source(name, cmd, by_builtin)",
             "source = None",
         ),
     ),
