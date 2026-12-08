@@ -32,21 +32,30 @@ def main(argv: list[str]) -> int:
     version = _require("VERSION")
     github_repository = _require("GITHUB_REPOSITORY")
 
-    try:
-        subprocess.run(["git", "fetch", "--tags", "--quiet"], check=True)
-    except subprocess.CalledProcessError as exc:
-        # MIRROR THE TWIN, not `check=True`'s own traceback: under `set -euo pipefail`, a
-        # failing `git fetch` exits the script immediately with THAT command's own exit
-        # code, printing nothing this script adds -- git's own stderr already streamed
-        # through by the time it fails. `check=True` alone raises here instead, which
-        # trades that clean exit for a ten-line CalledProcessError traceback on stderr.
-        return exc.returncode or 1
+    fetch = subprocess.run(
+        ["git", "fetch", "--tags", "--quiet"], capture_output=True, text=True, check=False
+    )
+    if fetch.returncode != 0:
+        said = fetch.stderr.strip()
+        if not said:
+            # `--quiet` also hides the reason a fetched tag clashes with a local one, so the same fetch is repeated loudly once to learn it.
+            loud = subprocess.run(
+                ["git", "fetch", "--tags"], capture_output=True, text=True, check=False
+            )
+            said = (loud.stderr + loud.stdout).strip() or "git printed nothing"
+        print(
+            f"::error::git fetch --tags failed (exit {fetch.returncode}), so the duplicate-publish check did NOT run: {said}"
+        )
+        return fetch.returncode or 1
 
     tag = f"v{version}"
-    tags = subprocess.run(
-        ["git", "tag", "-l", tag], capture_output=True, text=True, check=True
-    ).stdout
-    if tags.strip():
+    listed = subprocess.run(["git", "tag", "-l", tag], capture_output=True, text=True, check=False)
+    if listed.returncode != 0:
+        print(
+            f"::error::git tag -l {tag} failed (exit {listed.returncode}), so the duplicate-publish check did NOT run: {listed.stderr.strip() or 'git printed nothing'}"
+        )
+        return listed.returncode or 1
+    if listed.stdout.strip():
         print(f"::error::Git tag {tag} already exists. Aborting to prevent duplicate publish.")
         return 1
 

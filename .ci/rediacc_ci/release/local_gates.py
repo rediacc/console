@@ -639,8 +639,12 @@ def live_existing(root: pathlib.Path, version: str) -> tuple[bool, str]:
         )
     except subprocess.TimeoutExpired:
         return False, "check_existing_release did not answer within %ds" % FETCH_TIMEOUT_S
+    except OSError as exc:
+        return False, "check_existing_release could not be started: %s" % exc
     # Its `git fetch --tags --quiet` exits non-zero with nothing printed when a fetched tag would clobber a local one, so an empty answer is named as such rather than shown as a bare code.
-    said = (proc.stdout + proc.stderr).strip() or "exit %d with no output" % proc.returncode
+    said = (
+        proc.stdout + proc.stderr
+    ).strip() or "exit %d and it printed nothing (neither stdout nor stderr)" % proc.returncode
     return proc.returncode == 0, said
 
 
