@@ -639,6 +639,22 @@ def prove_debt(root, scripts, rel, debt, dirty):
     return True, proof
 
 
+def _discharge_note(root, sig, rel):
+    """The tick line of a discharged debt's item: `discharge:<sig8> <artifact>` plus checkable records: the artifact as a `path:1` file reference, and its last commit (`commit:<sha>`) when it has one. The completion-evidence check refuses a tick line that names only a path."""
+    try:
+        sha = subprocess.run(
+            ["git", "-C", str(root), "log", "-1", "--format=%h", "--", rel],
+            capture_output=True,
+            text=True,
+            timeout=20,
+            check=False,
+        ).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        sha = ""
+    tail = "commit:%s" % sha if sha else "dirty-tree, not yet committed"
+    return "discharge:%s %s:1 %s" % (sig[:8], rel, tail)
+
+
 def discharge_scan(root, worklist, me8, items=None):
     """Discharge every unpaid debt whose named artifact (or an `artifact:<path>` on its item) proves it. -> [(sig, artifact)].
 
@@ -667,9 +683,7 @@ def discharge_scan(root, worklist, me8, items=None):
                     root=root,
                 )
                 if e["item"] and rec.get("state", " ") != "x":
-                    S.set_state(
-                        worklist, me8, e["item"], "x", "discharge:%s %s" % (e["sig"][:8], rel)
-                    )
+                    S.set_state(worklist, me8, e["item"], "x", _discharge_note(root, e["sig"], rel))
                 out.append((e["sig"], rel))
                 break
     return out

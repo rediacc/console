@@ -572,6 +572,15 @@ with tempfile.TemporaryDirectory() as td, scratch_store(td) as wl:
     proof = next((r.get("proof", "") for r in recs if r.get("kind") == "discharge"), "")
     check("...with a dirty-tree proof in the record", proof.startswith("dirty-tree:"), True)
     check("...and the debt is now paid", paid(root, "1111aaaa2222"), True)
+    # The hook's own tick line must pass the completion-evidence check: a bare path was refused as "COMPLETION WITHOUT EVIDENCE" (2026-12-08, item #320222db).
+    import wl_checks
+
+    note = R._discharge_note(root, "1111aaaa2222", "tests/test_case.py")
+    check(
+        "the discharge tick line carries checkable evidence",
+        bool(wl_checks.completion_evidence(str(root), note)),
+        True,
+    )
     check("a second scan writes nothing more", R.discharge_scan(root, wl, "abcd1234", items), [])
     # A path clean when the debt was written is judged against that commit's blob.
     (root / "tests" / "test_clean.py").write_text("def test(): assert 2\n")
