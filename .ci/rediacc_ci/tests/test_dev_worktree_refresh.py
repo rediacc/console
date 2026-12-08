@@ -7,6 +7,7 @@ import os
 import pathlib
 import subprocess
 import sys
+import threading
 
 import pytest
 
@@ -34,6 +35,8 @@ from rediacc_ci.tests.test_dev_worktree_lease import (
 def hermetic_git(tmp_path_factory):
     patch = pytest.MonkeyPatch()
     _hermetic(patch, tmp_path_factory)
+    # The detached snapshot build every lease verb starts reads the lease with `git status`, whose opportunistic index refresh takes index.lock; the build copies this environment.
+    patch.setenv("GIT_OPTIONAL_LOCKS", "0")
     yield
     patch.undo()
 
@@ -1221,3 +1224,24 @@ def test_refresh_resolve_a_record_that_cannot_be_written_puts_trees_and_pins_bac
     record = record_of(repo, "r")
     assert "refreshed_from" not in record
     assert "refresh_stopped" not in record
+
+
+def test_a_background_status_read_cannot_hold_the_lease_index_lock(tmp_path):
+    """Finding eb30bfc1: `worktree lease`, `commit` and `land` end by starting a detached snapshot build that reads every lease with `git status`, and a plain status takes `index.lock` for an opportunistic refresh. A test's next `git add` or `git commit` in the lease then died on "index.lock: File exists" whenever the build was still running (seen 5 times in 25 runs under load, `-n 12`). The module sets GIT_OPTIONAL_LOCKS=0, which the detached build inherits; a status that runs beside a hundred index writes must leave every one of them alone."""
+    repo = make_repo(tmp_path.resolve())
+    tree = cut(repo)
+    stop = threading.Event()
+
+    def hammer():
+        while not stop.is_set():
+            spike.git(tree, "status", "--porcelain")
+
+    reader = threading.Thread(target=hammer)
+    reader.start()
+    try:
+        for n in range(100):
+            spike.write(tree / "code.txt", "round %d\n" % n)
+            spike.must(tree, "add", "--", "code.txt")
+    finally:
+        stop.set()
+        reader.join()
