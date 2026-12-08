@@ -44,11 +44,12 @@ const { createHash } = require('node:crypto');
 // The eight VM/E2E legs share ONE closure. They check out with `submodules: true`, run the same setup-workspace + build-cli + build-renet chain, and differ only in env and playwright config that live inside ct-tests.yml and packages/e2e-tests, both of which are in the closure. scope-map.cjs:243-264 already treats them as a single surface for the same reason. Sharing the list also
 // makes the candidate walk cheap: one parent listing answers all eight keys, cached per ref.
 const VM_E2E_SUBMODULES = [
-  // `submodules: true` (ct-tests.yml:259 and the seven siblings) pulls every gitlink in .gitmodules, so all four are checked out and all four are pinned. private/elite and private/homebrew-tap are not READ by these suites; they are listed because a moved pointer changes the tree the job ran against, and the safe direction is to refuse.
+  // `submodules: true` (ct-tests.yml:259 and the seven siblings) pulls every gitlink in .gitmodules, so all five are checked out and all five are pinned. private/elite, private/homebrew-tap and private/ai-lab are not READ by these suites; they are listed because a moved pointer changes the tree the job ran against, and the safe direction is to refuse.
   'private/renet',
   'private/account',
   'private/elite',
   'private/homebrew-tap',
+  'private/ai-lab',
 ];
 
 const VM_E2E_PATHS = [

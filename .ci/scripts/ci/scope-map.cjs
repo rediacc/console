@@ -47,6 +47,7 @@ const KNOWN_MODULES = [
   'account', // private/account submodule
   'elite', // private/elite submodule
   'homebrew-tap', // private/homebrew-tap submodule
+  'ai-lab', // private/ai-lab submodule
 ];
 
 // Root files that shape every job's environment: the npm tree (lockfile is the setup-workspace cache key for EVERY job, VM/E2E legs included), the build
@@ -89,6 +90,7 @@ const SUBMODULES = {
   'private/account': 'account',
   'private/elite': 'elite',
   'private/homebrew-tap': 'homebrew-tap',
+  'private/ai-lab': 'ai-lab',
 };
 
 // ---------------------------------------------------------------------------

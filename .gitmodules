@@ -14,3 +14,7 @@
 	path = private/account
 	url = https://github.com/rediacc/account.git
 	branch = main
+[submodule "private/ai-lab"]
+	path = private/ai-lab
+	url = https://github.com/rediacc/ai-lab.git
+	branch = main
