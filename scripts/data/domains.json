@@ -123,6 +123,17 @@
       ]
     },
     {
+      "id": "devbox-unblock-facts",
+      "paths": ["scripts/dev/unblock_facts.py"],
+      "home": "scripts/dev",
+      "stays": true,
+      "why": "The fact gatherer behind the /unblock command, added at scripts/dev beside brief_facts.py and never given a rule, so the partition gate listed it as unclassified. The command file runs it by path and a pytest module loads it from there, so it stays.",
+      "breaksIfMoved": [
+        ".claude/commands/unblock.md runs scripts/dev/unblock_facts.py as its gather line and names it in allowed-tools.",
+        ".ci/rediacc_ci/tests/test_dev_unblock_facts.py loads the module from this path."
+      ]
+    },
+    {
       "id": "devbox-rotation",
       "paths": ["scripts/dev/bws-rotate.py"],
       "home": "scripts/dev",
@@ -205,13 +216,6 @@
         "scripts/gates/__tests__/*.test.ts holds the controls for one gate body each (check-builder-env-contract.test.ts copies scripts/gates/check-builder-env-contract.ts and scripts/gates/lib/gate-problems.ts into a temp tree), and each derives the repository root from its own location with three `..` segments, so it moves with the gate it tests or not at all.",
         "Every moved file sits one directory deeper, so its own root derivation gained one `..`; 259 lines across the 125 files were rewritten for that and for the relative import specifiers."
       ]
-    },
-    {
-      "id": "gate-tests",
-      "paths": ["scripts/gates/__tests__/**"],
-      "home": "scripts/gates/__tests__",
-      "stays": true,
-      "why": "Vitest controls that drive a gate in scripts/gates by name (check-builder-env-contract.test.ts is the first); they sit beside the gate they plant violations against and no relocation is declared for them."
     },
     {
       "id": "generators",
