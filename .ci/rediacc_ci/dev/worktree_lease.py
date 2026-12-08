@@ -3612,6 +3612,12 @@ HOLD_MAX_HOURS = 24
 HOLD_OPERATOR = "operator"
 HOLD_COMMIT_RE = re.compile(r"[0-9a-f]{10,40}")
 ASKED_ID_RE = re.compile(r"^ASKED:\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z$")
+# `--by commit:<sha>`: the landed commit that carries a superseder, read by the Stop hook's never-land admission (wl_landclaim) with the same rule.
+BY_COMMIT_RE = re.compile(r"^commit:([0-9a-fA-F]{10,40})$")
+# What marks a landed commit as a pick or a land batch: a cherry-pick record, a `Lease:` trailer or the batch subject.
+LANDED_MARK_RE = re.compile(
+    r"\(cherry picked from commit [0-9a-f]{7,40}\)|^Lease: |after lease batch", re.MULTILINE
+)
 SUPERSEDES_RE = re.compile(r"^Supersedes-Lease:\s*(\S+)\s*$", re.MULTILINE)
 
 
@@ -3624,6 +3630,46 @@ def _hold_file(root, lease_id):
 
 def _known_lease(root, world, lease_id):
     return bool(ID_RE.match(lease_id)) and lease_id in {*world.records, *_holder_entries(root)}
+
+
+def _collected_as_landed(root, lease_id):
+    """True when `COLLECTED_LEDGER` holds a row of gc for `lease_id` that records it landed."""
+    try:
+        text = (root / ".git" / COLLECTED_LEDGER).read_text(encoding="utf-8")
+    except OSError:
+        return False
+    for line in text.splitlines():
+        try:
+            row = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(row, dict) and row.get("id") == lease_id and row.get("why") == "landed":
+            return True
+    return False
+
+
+def _by_commit_problem(root, by):
+    """ "" when `by` (`commit:<sha>`) is an ancestor of the live HEAD and carries a pick record or a land batch mark, else the refusal."""
+    sha = BY_COMMIT_RE.match(by).group(1)
+    full = _git_out(root, "rev-parse", "--verify", "--quiet", sha + "^{commit}")
+    if not full:
+        return "--by %s names no commit of this checkout" % by
+    if _git_out(root, "merge-base", full, "HEAD") != full:
+        return "--by %s is not an ancestor of the live branch tip" % by
+    message = _git_out(root, "show", "-s", "--format=%B", full)
+    if not LANDED_MARK_RE.search(message):
+        return (
+            "--by %s carries no `cherry picked from` record, `Lease:` trailer or land-batch subject, so it is no landing"
+            % by
+        )
+    return ""
+
+
+def _git_out(root, *args):
+    done = subprocess.run(
+        ["git", "-C", str(root), *args], capture_output=True, text=True, check=False
+    )
+    return done.stdout.strip() if done.returncode == 0 else ""
 
 
 def _stamp(now=None):
@@ -3737,9 +3783,14 @@ def run_hold(root, lease_id, item, reason, *, until="", never=False, by="", answ
         message = "hold needs a non-empty --reason"
         raise LeaseRefusedError(message)
     by = (by or "").strip()
-    if by and not ASKED_ID_RE.match(by) and (not ID_RE.match(by) or by == lease_id):
+    if (
+        by
+        and not ASKED_ID_RE.match(by)
+        and not BY_COMMIT_RE.match(by)
+        and (not ID_RE.match(by) or by == lease_id)
+    ):
         message = (
-            "--by takes the superseding lease id or the ruling ASKED:<YYYY-MM-DDTHH:MM>Z, not %r"
+            "--by takes the superseding lease id, a landed commit:<sha> or the ruling ASKED:<YYYY-MM-DDTHH:MM>Z, not %r"
             % by
         )
         raise LeaseRefusedError(message)
@@ -3758,9 +3809,18 @@ def run_hold(root, lease_id, item, reason, *, until="", never=False, by="", answ
         if not _known_lease(root, world, lease_id):
             message = "no lease named %s" % lease_id
             raise LeaseRefusedError(message)
-        if by and not ASKED_ID_RE.match(by) and not _known_lease(root, world, by):
+        if by and BY_COMMIT_RE.match(by):
+            problem = _by_commit_problem(root, by)
+            if problem:
+                raise LeaseRefusedError(problem)
+        elif (
+            by
+            and not ASKED_ID_RE.match(by)
+            and not _known_lease(root, world, by)
+            and not _collected_as_landed(root, by)
+        ):
             message = (
-                "--by %s names no lease of this checkout; a superseder already collected is named by its ruling, --by ASKED:<YYYY-MM-DDTHH:MM>Z"
+                "--by %s names no lease of this checkout and no collected lease that landed; name the landed commit with --by commit:<sha> or the ruling with --by ASKED:<YYYY-MM-DDTHH:MM>Z"
                 % by
             )
             raise LeaseRefusedError(message)

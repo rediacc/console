@@ -43,6 +43,10 @@ NEVER_LAND_RE = re.compile(r"(?<![\w-])never-land:(" + ID_CHARS + ")")
 # The tick verb's own `commit:<sha>` form (wl_cli.COMMIT_REF_RE).
 COMMIT_REF_RE = re.compile(r"(?<![\w-])commit:([0-9a-fA-F]{7,40})(?![\w])")
 PICKED_RE = re.compile(r"\(cherry picked from commit ([0-9a-f]{40})\)")
+BY_COMMIT_RE = re.compile(r"^commit:([0-9a-fA-F]{10,40})$")
+LANDED_MARK_RE = re.compile(
+    r"\(cherry picked from commit [0-9a-f]{7,40}\)|^Lease: |after lease batch", re.MULTILINE
+)
 ASKED_RE = re.compile(r"\bASKED:\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?Z")
 # A claimed token is a lease when the tree knows it, the item is bound to it, or it has a lease id's shape: `<session8>-<n>` or `agent-<hex>`.
 LEASE_SHAPE = re.compile(r"^(?:[0-9a-f]{8}-\d+|agent-[0-9a-f]{6,})$")
@@ -370,6 +374,22 @@ class Reader:
             return False, "%s could not be read (%s)" % (lease_id, got["probe"])
         return False, "%s holds %d unlanded commit(s)" % (lease_id, got["n"])
 
+    def _by_commit_problem(self, by):
+        """ "" when `commit:<sha>` is an ancestor of the live tip and carries a pick record, a `Lease:` trailer or a land-batch subject (the rule of worktree_lease._by_commit_problem), else why not."""
+        sha = BY_COMMIT_RE.match(by).group(1)
+        tip = self.world["tips"].get(W.CONSOLE) or "HEAD"
+        full = (
+            W._git(self.root, "rev-parse", "--verify", "--quiet", sha + "^{commit}") or ""
+        ).strip()
+        if not full:
+            return "no such commit"
+        if (W._git(self.root, "merge-base", full, tip) or "").strip() != full:
+            return "it is not an ancestor of the live tip"
+        message = W._git(self.root, "show", "-s", "--format=%B", full) or ""
+        if not LANDED_MARK_RE.search(message):
+            return "it carries no pick record, `Lease:` trailer or land-batch subject"
+        return ""
+
     def never_land(self, lease_id, text, asked):
         """(admitted, why) for closing an item on a lease that never lands (R2). `asked(text)` is True when an ASKED: in `text` is verified against the lead's transcript."""
         tokens = [_clean(m.group(1)) for m in NEVER_LAND_RE.finditer(text or "")]
@@ -383,6 +403,11 @@ class Reader:
                 if asked(by):
                     return True, ""
                 why.append("its never hold names %s, which the transcript does not verify" % by)
+            elif BY_COMMIT_RE.match(by):
+                because = self._by_commit_problem(by)
+                if not because:
+                    return True, ""
+                why.append("its never hold names %s, but %s" % (by, because))
             else:
                 ok, because = self.passes_r1(by)
                 if ok:

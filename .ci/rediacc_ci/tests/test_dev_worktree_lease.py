@@ -5291,6 +5291,58 @@ def test_never_by_a_live_lease_is_recorded(unlanded_tree):
     assert hold_record(repo)["by"] == "other"
 
 
+def _collect_row(repo, lease_id, why):
+    path = repo.root / ".git" / lease.COLLECTED_LEDGER
+    with path.open("a", encoding="utf-8") as out:
+        out.write(json.dumps({"id": lease_id, "why": why, "landed": []}) + "\n")
+
+
+def test_never_by_a_collected_lease_that_landed_is_recorded(unlanded_tree):
+    """A superseder gc already collected is named by its id when the collection record shows it landed (item 4bd85487)."""
+    repo = unlanded_tree
+    _collect_row(repo, "d778be9d-922", "landed")
+    done = hold_until(repo, "--never", "--by", "d778be9d-922", "--reason", "superseded")
+    assert done.returncode == 0, done.stderr
+    assert hold_record(repo)["by"] == "d778be9d-922"
+
+
+@pytest.mark.parametrize("why", ["discarded", "dropped", "never-by"])
+def test_never_by_a_collected_lease_that_never_landed_is_refused(unlanded_tree, why):
+    repo = unlanded_tree
+    _collect_row(repo, "d778be9d-923", why)
+    done = hold_until(repo, "--never", "--by", "d778be9d-923", "--reason", "superseded")
+    assert done.returncode == 1, done.stdout
+    assert "names no lease" in done.stderr, done.stderr
+    assert not hold_file(repo, "parked").exists()
+
+
+def test_never_by_a_lease_that_never_landed_and_was_never_collected_is_refused(unlanded_tree):
+    done = hold_until(unlanded_tree, "--never", "--by", "d778be9d-924", "--reason", "superseded")
+    assert done.returncode == 1, done.stdout
+    assert not hold_file(unlanded_tree, "parked").exists()
+
+
+def test_never_by_a_landed_commit_is_recorded(unlanded_tree):
+    repo = unlanded_tree
+    spike.write(repo.root / "picked", "x\n")
+    spike.commit_all(repo.root, "fix: x\n\n(cherry picked from commit %s)" % ("a" * 40))
+    sha = spike.must(repo.root, "rev-parse", "HEAD")
+    done = hold_until(repo, "--never", "--by", "commit:" + sha[:12], "--reason", "superseded")
+    assert done.returncode == 0, done.stderr
+    assert hold_record(repo)["by"] == "commit:" + sha[:12]
+
+
+def test_never_by_a_commit_without_a_landing_record_or_off_the_tip_is_refused(unlanded_tree):
+    repo = unlanded_tree
+    plain = live_sha(repo, "plain")
+    done = hold_until(repo, "--never", "--by", "commit:" + plain[:12], "--reason", "superseded")
+    assert done.returncode == 1, done.stdout
+    assert "no landing" in done.stderr, done.stderr
+    done = hold_until(repo, "--never", "--by", "commit:" + "f" * 12, "--reason", "superseded")
+    assert done.returncode == 1, done.stdout
+    assert not hold_file(repo, "parked").exists()
+
+
 def test_hold_refuses_a_numeric_lease_chain_back_to_its_own_lease(gc_repo):
     """A bare-number lease clause two holds deep names its writer's lease too (review e65f3e2f.3)."""
     repo = gc_repo

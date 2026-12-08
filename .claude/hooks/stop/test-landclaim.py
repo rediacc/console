@@ -566,6 +566,32 @@ def case_never_land_by_unlanded():
     )
 
 
+def case_never_land_by_commit():
+    fx, _sha = _never_fx("never-by-commit")
+    _lease_sha, landed = landed_lease(fx, "cafe0000-2", name="z.txt")
+    fx.hold("cafe0000-1", never=True, by="commit:" + landed[:12])
+    item = fx.seed("land cafe0000-1", workers=["land:cafe0000-1"])
+    done = fx.tick(item, "superseded, exit 0 never-land:cafe0000-1 nocommit:no-tracked-change")
+    check(
+        "R2: a never hold whose --by commit:<sha> is a landed pick is admitted",
+        ticked(done) or tail(done),
+        True,
+    )
+
+
+def case_never_land_by_plain_commit():
+    fx, _sha = _never_fx("never-by-plain-commit")
+    plain = fx.commit(fx.root, "p.txt", "p\n", "fix: unrelated work")
+    fx.hold("cafe0000-1", never=True, by="commit:" + plain[:12])
+    item = fx.seed("land cafe0000-1", workers=["land:cafe0000-1"])
+    done = fx.tick(item, "superseded, exit 0 never-land:cafe0000-1 nocommit:no-tracked-change")
+    check(
+        "R2: a never hold whose --by commit:<sha> carries no pick record is refused",
+        refused(done, "cafe0000-1", "commit:") or tail(done),
+        True,
+    )
+
+
 def case_never_land_bare():
     fx, _sha = _never_fx("never-bare")
     fx.hold("cafe0000-1", never=True)
@@ -956,6 +982,8 @@ CASES = [
     case_squash,
     case_never_land_by_landed,
     case_never_land_by_unlanded,
+    case_never_land_by_commit,
+    case_never_land_by_plain_commit,
     case_never_land_bare,
     case_never_land_no_token,
     case_never_land_supersedes,
