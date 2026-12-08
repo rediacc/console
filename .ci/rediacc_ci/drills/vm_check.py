@@ -2660,7 +2660,7 @@ class VmCheck:
                 "vm:check: area legs run here: %s"
                 % (", ".join(sorted(wanted)) if wanted else "none beyond the phases")
             )
-        # A1 starts before P0 on a worker thread and runs beside P0-P3: the suites need no fleet, so their 97 s hide behind fleet setup. A red suite never stops the run: its rows are recorded at `a1_join`, after A2, and it makes the run FAILED while the renet phase and the external legs still run (KEEP GOING).
+        # A1 starts before P0 on a worker thread and runs beside the whole battery: the suites need no fleet, so their time hides behind fleet setup, A2 and the renet phase. A red suite never stops the run: its rows are recorded at `a1_join`, the battery's last step, and it makes the run FAILED while the external legs still run (KEEP GOING).
         if account:
             self.a1_start()
         self.p0_lock()
@@ -2676,33 +2676,40 @@ class VmCheck:
         if self.winclient:
             self.winclient.p3()
         self.p3_leftovers()
-        # A2 runs BEFORE the join, beside the A1 worker: the drills need P4, the gateway and the fleet, not the suites' results. The suites are in-memory vitest and `tsc --noEmit` (no port, no database file, no write to the worker), and the preparation lock orders any rebuild a drill's `./rdc.sh` needs behind them. A red A1 makes the run FAILED without ending it; its rows are recorded at the join, so they follow A2's.
+        # A2 and the renet phase run BEFORE the join, beside the A1 worker: neither needs the suites' results, so the fleet never idles while the sequential suites finish (780-1,340 s per full run before the join moved last). The suites are in-memory vitest and `tsc --noEmit` (no port, no database file, no write to the worker), and the preparation lock orders any rebuild a step's `./rdc.sh` needs behind them. A red A1 makes the run FAILED without ending it; its rows are recorded at the join, so they follow the renet phase's.
         # A2 before P5: the license drill deploys bin/renet and P5 re-uploads the same binary; neither rebuilds it.
         # KEEP GOING: a red or unjudged account step no longer ends the run. The A1 thread is always joined (its rows recorded) and the renet phase and the external legs still run, since none of them depends on an account step; the verdict stays FAILED or NOT_VERIFIED on the account finding.
         account_ok = True
         if account:
-            a2_ok = self._guarded("A2", self.a2_drills)
-            account_ok = self.a1_join() and a2_ok is not False
+            account_ok = self._guarded("A2", self.a2_drills) is not False
         if not account and area_a2:
             account_ok = self._guarded("A2", self.a2_drills, area_a2) is not False
         reused = bool(renet) and self.renet_reuse()
         if not account_ok:
-            # The notice names only what this run will still do: the renet phase when it runs here (not on an account-only run, not under renet reuse) and the external legs when the touched areas have any.
-            still = [
-                *(["the renet phase"] if renet and not reused else []),
-                *(["the external legs"] if external_legs(self.areas) else []),
-            ]
-            self.say(
-                "vm:check: the account phase has a finding; %s"
-                % (
-                    "%s still run%s, since none depends on it"
-                    % (" and ".join(still), "s" if len(still) == 1 else "")
-                    if still
-                    else "nothing else is planned on this run"
-                )
+            # A2's finding, said before the renet phase: the notice names the renet phase when it runs here (not on an account-only run, not under renet reuse) and the external legs when the touched areas have any.
+            self._say_account_finding(
+                [
+                    *(["the renet phase"] if renet and not reused else []),
+                    *(["the external legs"] if external_legs(self.areas) else []),
+                ]
             )
         if renet and not reused:
             self._renet_phase()
+        # Last, so the suites overlapped everything above. A red suite is said here, naming only the external legs still to run (the renet phase has run); an A2 finding already said it.
+        if account and not self.a1_join() and account_ok:
+            self._say_account_finding(["the external legs"] if external_legs(self.areas) else [])
+
+    def _say_account_finding(self, still: Sequence[str]) -> None:
+        """The KEEP GOING notice: the account phase has a finding, and `still` is what this run will still do."""
+        self.say(
+            "vm:check: the account phase has a finding; %s"
+            % (
+                "%s still run%s, since none depends on it"
+                % (" and ".join(still), "s" if len(still) == 1 else "")
+                if still
+                else "nothing else is planned on this run"
+            )
+        )
 
     def _renet_phase(self, wants: Callable[[str], bool] | None = None) -> None:
         """P5, the V-steps, U1 and the extra drills, each through `_guarded`: a step whose prerequisite failed is a skip row, every other step runs. `wants` (the `--only` filter) leaves out a step it refuses."""
@@ -3882,7 +3889,7 @@ class VmCheck:
         self.a1_thread.start()
 
     def a1_join(self) -> bool:
-        """Wait for the A1 thread and record its rows in ACCOUNT_SUITES order, with the ids and fields of the serial run; True when all four exited 0. A thread that crashed re-raises here."""
+        """Wait for the A1 thread and record its rows in ACCOUNT_SUITES order, with the ids and fields of the serial run; True when all four exited 0. A thread that crashed re-raises here. `_battery` calls it last, after the renet phase, so the suites overlap the whole battery."""
         thread, self.a1_thread = self.a1_thread, None
         if thread is None:
             return True
@@ -3894,7 +3901,7 @@ class VmCheck:
             )
         expected = len(ACCOUNT_SUITES) - len(self.a1_cover)
         if len(self.a1_results) != expected:
-            # The thread died on something CRASHES does not name, with suites still to run: recording the rows that exist would let A2 and P5 proceed with A1 incomplete.
+            # The thread died on something CRASHES does not name, with suites still to run: recording the rows that exist would judge the run on an incomplete A1.
             raise RuntimeError(
                 "the A1 suite thread ended after %d of %d suites without reporting an error"
                 % (len(self.a1_results), expected)

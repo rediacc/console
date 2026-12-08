@@ -1622,7 +1622,7 @@ def test_a_clean_run_is_verified_and_its_receipt_admits_the_tree(tmp_path: pathl
         assert receipt_mod.admit(world.root, TREE, DIGEST, sides).ok, sides
     ids = _ids(receipt)
     assert {"P0", "P1", "P2", "P3", "P4", *A_STEPS, *V_STEPS, "T"} <= set(ids)
-    # Run order: A0 after P1 and before P4; A2 runs beside the A1 worker and its rows come first; A1's rows are recorded at the join, after A2 and before P5 (the suites themselves run beside P0-P3 and A2).
+    # Run order: A0 after P1 and before P4; A2 and the renet phase run beside the A1 worker and their rows come first; A1's rows are recorded at the join, the battery's last step (the suites themselves run beside P0-P3, A2 and the renet phase).
     order = [
         ids.index(s)
         for s in (
@@ -1634,11 +1634,12 @@ def test_a_clean_run_is_verified_and_its_receipt_admits_the_tree(tmp_path: pathl
             "P3",
             "A2.1",
             "A2.3",
+            "P5",
+            "U1",
             "A1.1",
             "A1.2",
             "A1.3",
             "A1.4",
-            "P5",
         )
     ]
     assert order == sorted(order), ids
@@ -2580,7 +2581,7 @@ def test_a_red_suite_fails_the_run_and_the_renet_phase_still_runs(
     detail = receipt["reason"]["detail"]
     assert detail.startswith("A1.1: npm run check:ci-account-server (61 s)"), detail
     assert "rc=1: running 412 tests | FAIL src/licenses.test.ts | 3 failed" in detail, detail
-    # All four suites ran and are recorded in order; the fleet steps P0-P3 ran before the join; nothing after it ran.
+    # All four suites ran and are recorded in order, at the join after the renet phase.
     a1 = [r for r in receipt["steps"] if r["id"].startswith("A1")]
     assert [r["id"] for r in a1] == ["A1.1", "A1.2", "A1.3", "A1.4"]
     assert [r["verdict"] for r in a1] == ["FAIL", "ok", "ok", "ok"]
@@ -2591,7 +2592,9 @@ def test_a_red_suite_fails_the_run_and_the_renet_phase_still_runs(
     assert set(V_STEPS) <= set(ids), ids
     assert all(r["verdict"] == "ok" for r in receipt["steps"] if r["id"] in V_STEPS)
     assert receipt["phases"]["renet"]["ran"] is True
-    assert "the account phase has a finding; the renet phase still runs" in out, out
+    assert max(ids.index(s) for s in V_STEPS) < ids.index("A1.1"), ids
+    # The renet phase has already run when the join sees the red suite, so the notice names nothing still to run (this world has no external leg).
+    assert "the account phase has a finding; nothing else is planned on this run" in out, out
     assert "T" in ids
     assert world.forks_left() == []
     assert receipt["phases"]["account"]["ran"] is False
@@ -5670,17 +5673,17 @@ class DyingSuiteWorld(World):
 
 
 @pytest.mark.filterwarnings("ignore::pytest.PytestUnhandledThreadExceptionWarning")
-def test_an_a1_thread_that_dies_on_an_unlisted_exception_does_not_let_a2_and_p5_proceed(
+def test_an_a1_thread_that_dies_on_an_unlisted_exception_fails_the_join_and_records_no_a1_row(
     tmp_path: pathlib.Path,
 ) -> None:
-    """f28c7b8f.2: the join sees fewer results than suites and no recorded error, and fails instead of reporting only the rows that exist."""
+    """f28c7b8f.2: the join sees fewer results than suites and no recorded error, and fails instead of reporting only the rows that exist. The join ends the battery, so P5 has run beside the thread; the run is still not VERIFIED and carries no A1 row."""
     root = tmp_path / "repo"
     root.mkdir()
     world = DyingSuiteWorld(root)
     rc, out, receipt = run_check(tmp_path, world)
     assert rc != vm_check.EXIT_VERIFIED, out
     assert "the A1 suite thread ended after 0 of 4 suites" in out
-    assert "P5" not in _ids(receipt)
+    assert not [s for s in _ids(receipt) if s.startswith("A1.")], _ids(receipt)
 
 
 def test_only_a1_runs_just_the_named_suite_on_the_serial_path(tmp_path: pathlib.Path) -> None:
@@ -7244,3 +7247,44 @@ def test_the_v12_listing_row_fails_on_a_permission_denied_elsewhere(tmp_path: pa
     assert receipt["reason"]["detail"].startswith("V1.2: A cannot list B's mount"), receipt[
         "reason"
     ]
+
+
+class SuiteWaitsForForksWorld(World):
+    """A world whose A1.1 suite blocks until V1.1 has started (5 s at most) and records whether it saw it, so a battery that joins A1 before the renet phase leaves the suite waiting out its timeout."""
+
+    def __init__(self, root: pathlib.Path, **over: Any) -> None:
+        super().__init__(root, **over)
+        self.v1_1_started = threading.Event()
+        self.suite_saw_forks: list[bool] = []
+
+    def run_suite(self, argv, env=None, timeout=None) -> vm_check.Result:
+        if list(argv)[4:5] == ["check:ci-account-server"]:
+            self.suite_saw_forks.append(self.v1_1_started.wait(5))
+        return super().run_suite(argv, env, timeout)
+
+
+def test_a1_joins_at_the_end_of_the_battery_so_the_suites_overlap_the_renet_phase(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Rank 3 of the 2026-12-08 proof-cycle consultation: `a1_join` ran before `renet_reuse` and `_renet_phase`, so the fleet idled while the sequential account suites finished (780-1,340 s per full run). The join now ends `_battery`, so A1.1 is still running when V1.1 starts. CONTROL: with the join before the renet phase, the suite waits out its 5 s and records False. The rows and the verdict are the same as before, only their order moves."""
+    world = SuiteWaitsForForksWorld(tmp_path / "repo")
+    (tmp_path / "repo").mkdir(exist_ok=True)
+    real_v11 = vm_check.VmCheck.v1_1_forks
+    events: list[str] = []
+
+    def watched_v11(self: Any, *args: Any) -> Any:
+        events.append("v1.1:thread_unjoined=%s" % (self.a1_thread is not None))
+        world.v1_1_started.set()
+        return real_v11(self, *args)
+
+    monkeypatch.setattr(vm_check.VmCheck, "v1_1_forks", watched_v11)
+    rc, out, receipt = run_check(tmp_path, world)
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert world.suite_saw_forks == [True], world.suite_saw_forks
+    assert events == ["v1.1:thread_unjoined=True"], events
+    ids = _ids(receipt)
+    assert {"A1.1", "A1.2", "A1.3", "A1.4", "A2.1", "P5", "V1.1", "U1"} <= set(ids), ids
+    # The A1 rows now follow the renet phase's.
+    assert max(i for i, s in enumerate(ids) if s == "U1") < min(
+        i for i, s in enumerate(ids) if s.startswith("A1.")
+    ), ids
