@@ -837,7 +837,7 @@ def _paths_clean(root, paths):
         return False
     try:
         done = git_bounded.run(
-            ["git", "-C", str(root), "status", "--porcelain", "--", *paths],
+            ["git", "-C", str(root), "--no-optional-locks", "status", "--porcelain", "--", *paths],
             capture_output=True,
             text=True,
             timeout=60,

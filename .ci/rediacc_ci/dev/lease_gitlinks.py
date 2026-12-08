@@ -64,7 +64,12 @@ def _judge(root, sub, committed):
             head[:SHA_SHOWN],
         )
     status = land_run.git(
-        tree, "status", "--porcelain", "--untracked-files=all", "--ignore-submodules=none"
+        tree,
+        "--no-optional-locks",
+        "status",
+        "--porcelain",
+        "--untracked-files=all",
+        "--ignore-submodules=none",
     )
     if status.returncode != 0:
         return head, "%s status cannot be read" % sub

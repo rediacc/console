@@ -166,7 +166,7 @@ def dirty_submodules(root, submodule_paths):
         if not (d / ".git").exists():
             continue
         done = git_bounded.run(
-            ["git", "status", "--porcelain"],
+            ["git", "--no-optional-locks", "status", "--porcelain"],
             cwd=str(d),
             capture_output=True,
             text=True,

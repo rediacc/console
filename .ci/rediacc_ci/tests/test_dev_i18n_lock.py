@@ -21,6 +21,8 @@ class FakeGit:
 
     def __call__(self, cwd, *args):
         cwd = pathlib.Path(cwd)
+        if args[0] == "--no-optional-locks":
+            args = args[1:]
         self.calls.append((cwd, args))
         out = ""
         rc = 0

@@ -374,7 +374,9 @@ def land_pick(
     `renumber=False` is the control: a colliding number then fails the oracle."""
     repo = pathlib.Path(repo)
     sha = _git(repo, "rev-parse", "--verify", "%s^{commit}" % sha).stdout.strip()
-    if _git(repo, "status", "--porcelain", "--untracked-files=no").stdout.strip():
+    if _git(
+        repo, "--no-optional-locks", "status", "--porcelain", "--untracked-files=no"
+    ).stdout.strip():
         raise MigrationStopError(
             "the account checkout %s is not clean; commit or set aside its changes first" % repo
         )

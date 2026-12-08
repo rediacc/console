@@ -940,7 +940,7 @@ def picked_message(message, sha):
 
 def _dirty_paths(tree):
     """Every path `git status` names in `tree`, untracked ones included. Read unstripped: the first row's status column starts with a space, and a stripped row would lose the first letters of its path."""
-    done = _git(tree, "status", "--porcelain", "-z", "--untracked-files=all")
+    done = _git(tree, "--no-optional-locks", "status", "--porcelain", "-z", "--untracked-files=all")
     if done.returncode != 0:
         message = "git status failed in %s (rc %d), so a dirty path cannot be ruled out" % (
             tree,

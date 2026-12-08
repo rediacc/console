@@ -54,7 +54,7 @@ def _dirty(git, root, repo, rel):
     """True when `rel` (a console-relative path) shows in `git status` of `repo`, None when the status cannot be read."""
     inner = rel if repo == "." else rel[len(repo) + 1 :]
     where = pathlib.Path(root) / repo
-    done = git(where, "status", "--porcelain", "--", inner)
+    done = git(where, "--no-optional-locks", "status", "--porcelain", "--", inner)
     if done.returncode != 0:
         return None
     return bool(done.stdout.strip())

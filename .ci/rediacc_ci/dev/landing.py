@@ -146,7 +146,9 @@ def listed(root):
 
 def dirty(tree):
     """`git status --porcelain` of `tree`, submodules included; empty when clean."""
-    return spike.out(tree, "status", "--porcelain", "--ignore-submodules=none")
+    return spike.out(
+        tree, "--no-optional-locks", "status", "--porcelain", "--ignore-submodules=none"
+    )
 
 
 def _has_ref(cwd, ref):

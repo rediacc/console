@@ -271,7 +271,7 @@ def _bounded(argv: list[str], cwd: Path | str | None = None) -> git_bounded.GitR
 
 def _git(cwd: Path | str, *args: str) -> tuple[int, str]:
     """(rc, stdout) of a bounded git call; rc 124 when it passed `GIT_TIMEOUT`. `_git_read` is the form for a read whose empty answer must not stand for a failure."""
-    done = _bounded(["git", "-C", str(cwd), *args])
+    done = _bounded(["git", "-C", str(cwd), "--no-optional-locks", *args])
     return done.returncode, done.stdout
 
 
@@ -285,7 +285,8 @@ def _read(argv: list[str], cwd: Path | str | None = None) -> str:
 
 
 def _git_read(cwd: Path | str, *args: str) -> str:
-    return _read(["git", "-C", str(cwd), *args])
+    """Stdout of a read-only git verb. `--no-optional-locks` keeps a status from taking index.lock for its index refresh, which would fail a writer's `git add` in the same tree. A write verb does not belong here."""
+    return _read(["git", "-C", str(cwd), "--no-optional-locks", *args])
 
 
 def _git_ok(cwd: Path | str, *args: str) -> bool:
