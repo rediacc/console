@@ -22,7 +22,7 @@ Body-Sig: ec339d04c632f717
 Anchor: in-diff
 Claim: The live GUARD_GATES selection test was deleted and replaced by a live smoke that only asserts gates.own() returns no problem, so a regression that stops guard files from selecting the guard gates named in 3badcf51 would still pass.
 Class: missing-control-test
-Resolution: open
+Resolution: not-a-bug | .ci/rediacc_ci/tests/test_dev_worktree_land_run.py:6501 | d778be9d 2026-12-08T06:30:24Z
 
 ### 1abb9efa.2 [low] .ci/rediacc_ci/dev/land_delta.py:456
 Anchor: in-diff
