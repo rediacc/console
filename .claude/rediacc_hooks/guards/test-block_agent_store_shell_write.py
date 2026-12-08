@@ -222,6 +222,22 @@ WORLD_CASES = [
         "python3 -c \"import gzip; gzip.open('/tmp/x.gz', 'a')\"",
         False,
     ),
+    # `tee` starts a command on a new line of a runner string, and after a launcher's options (review 4c19d6ef.1).
+    (
+        "a two-line runner string tees into a ledger",
+        "python3 -c \"import os; os.system('echo x\\ntee agent/ledgers/effort-outcomes.jsonl')\"",
+        True,
+    ),
+    (
+        "a runner tees into a store behind sudo -u",
+        "python3 -c \"import os; os.system('echo x | sudo -u root tee -a agent/reggate/main.jsonl')\"",
+        True,
+    ),
+    (
+        "a tee word inside an echoed argument",
+        "python3 -c \"import os; os.system('echo use tee agent/reggate/main.jsonl')\"",
+        False,
+    ),
 ]
 
 SHELL_CASES = load_table(STEM, "SHELL_CASES")

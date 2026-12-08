@@ -170,9 +170,9 @@ _PY_PATH_BUILDERS = frozenset(
 )
 _PY_PATH_MODULES = frozenset(("os", "path", "pathlib"))
 _PY_PATH_KEYWORDS = frozenset(("file", "path", "src", "dst", "target"))
-# A shell redirect, `tee` or append in a string a command runner takes, aimed at a store (review e8851dda.4: a single `>` holds no WRITE_CODE token). `tee` counts only where a command starts, alone or behind a launcher, so the word in `grep tee <store>` is no write (review 9a1b346a.1).
+# A shell redirect, `tee` or append in a string a command runner takes, aimed at a store (review e8851dda.4: a single `>` holds no WRITE_CODE token). `tee` counts only where a command starts (the string's start, a new line, `|`, `;`, `&`, `(` or a backtick) or anywhere after a launcher word and its options (`sudo -u root tee`, review 4c19d6ef.1), so the word in `grep tee <store>` is no write (review 9a1b346a.1).
 _SHELL_STORE_WRITE = re.compile(
-    r"(?:>>?|>\||(?:^|[|;&(`]|\b(?:sudo|xargs|env|command|exec|nohup|time))\s*tee\b(?:\s+-\S+)*)"
+    r"(?:>>?|>\||(?:^|[\n|;&(`]|\b(?:sudo|xargs|env|command|exec|nohup|time)\b[^\n|;&]*?)\s*tee\b(?:\s+-\S+)*)"
     r"\s*['\"]?[^\s'\";|&]*(?<![\w.-])agent/(?:reggate|worklist|ledgers)(?:/|(?![\w.-]))"
 )
 _PY_RESOLVE_DEPTH = 4
