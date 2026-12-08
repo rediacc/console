@@ -121,24 +121,30 @@ def compare(
     }
 
 
-def read_map(root: pathlib.Path) -> tuple[str, dict[str, str], dict[str, str]]:
+def read_map(
+    root: pathlib.Path,
+) -> tuple[dict[str, str], dict[str, str], dict[str, str], dict[str, str]]:
+    """(projects {label: id}, map ids {name: id}, map labels {name: label}, exemptions {name: kind}). Raises CannotRunError, a placeholder project id included."""
     try:
         doc = json.loads((root / MAP_REL).read_text(encoding="utf-8"))
         unrequested = json.loads((root / UNREQUESTED_REL).read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
         raise CannotRunError("cannot read the map (%s)" % exc) from exc
-    project = str(doc.get("project") or "")
+    refresh = load_refresh(root)
+    try:
+        projects = refresh.map_projects(doc)
+    except refresh.MapError as exc:
+        raise CannotRunError(str(exc)) from exc
     secrets = doc.get("secrets") or {}
     map_ids = {str(k): str((v or {}).get("id") or "") for k, v in secrets.items()}
+    labels = {str(k): str((v or {}).get("project") or "") for k, v in secrets.items()}
     exemptions = {
         str(k): str((v or {}).get("kind") or "")
         for k, v in (unrequested.get("exemptions") or {}).items()
     }
-    if not project or not map_ids:
-        raise CannotRunError(
-            "%s has no project or no secrets; there is nothing to compare" % MAP_REL
-        )
-    return project, map_ids, exemptions
+    if not map_ids:
+        raise CannotRunError("%s has no secrets; there is nothing to compare" % MAP_REL)
+    return projects, map_ids, labels, exemptions
 
 
 def run(
@@ -147,7 +153,7 @@ def run(
     fallbacks: tuple[str, ...] = BWS_FALLBACKS,
 ) -> int:
     environ = dict(os.environ if env is None else env)
-    project, map_ids, exemptions = read_map(root)
+    projects, map_ids, labels, exemptions = read_map(root)
     bws = find_bws(environ, fallbacks)
     try:
         token = bws_env.read_token(environ)
@@ -169,32 +175,46 @@ def run(
         return CANNOT_RUN
     refresh = load_refresh(root)
     environ[bws_env.ACCESS_ENV] = token
-    try:
-        entries = refresh.list_live(bws, project, env=environ)
-    except refresh.ListingError as exc:
-        for line in exc.notice:
-            log.error(line)
-        log.error(
-            "bws map live: the live store could not be listed, so nothing was compared: %s"
-            % exc.message
+    by_label: dict[str, list[dict[str, str]]] = {}
+    archives: list[str] = []
+    for label, project in projects.items():
+        try:
+            entries = refresh.list_live(bws, project, env=environ)
+        except refresh.ListingError as exc:
+            for line in exc.notice:
+                log.error(line)
+            log.error(
+                "bws map live: project %s could not be listed, so nothing was compared: %s"
+                % (label, exc.message)
+            )
+            return 1
+        entries, clones = refresh.split_archives(entries)
+        archives += clones
+        problems = refresh.listing_problems(
+            entries, project, refresh.PROJECT_FLOORS.get(label, refresh.MIN_ENTRIES)
         )
-        return 1
+        if problems:
+            for p in problems:
+                log.error("bws map live: project %s: %s" % (label, p))
+            return 1
+        by_label[label] = entries
     del token, environ
-    entries, archives = refresh.split_archives(entries)
-    problems = refresh.listing_problems(entries, project)
+    live, problems = refresh.merge_projects(by_label)
     if problems:
         for p in problems:
             log.error("bws map live: %s" % p)
         return 1
+    entries = [{"key": k, "id": v["id"]} for k, v in live.items()]
+    misfiled = sorted(n for n in set(labels) & set(live) if labels[n] != live[n]["project"])
     live_ids = {e["key"]: e["id"] for e in entries}
     got = compare(map_ids, exemptions, live_ids)
     log.info(
-        "  %d mapped name(s), %d live in project %s, %d unrequested exemption(s) (%d not expected "
+        "  %d mapped name(s), %d live in project(s) %s, %d unrequested exemption(s) (%d not expected "
         "in the store); %d lingering, %d moved, %d exemption(s) lingering, %d store-only, %d archive clone(s)"
         % (
             len(map_ids),
             len(live_ids),
-            project,
+            ", ".join(sorted(projects)),
             len(exemptions),
             len(got["not_stored"]),
             len(got["lingering"]),
@@ -228,7 +248,14 @@ def run(
             "  EXEMPT %s is exempted in %s but is not in the live store: delete the exemption"
             % (name, UNREQUESTED_REL)
         )
-    refused = len(got["lingering"]) + len(got["moved"]) + len(got["exempt_lingering"])
+    for name in misfiled:
+        log.error(
+            "  MISFILED %s is mapped under project %s but is live in %s: run scripts/ops/bws-map-refresh.py"
+            % (name, labels[name], live[name]["project"])
+        )
+    refused = (
+        len(got["lingering"]) + len(got["moved"]) + len(got["exempt_lingering"]) + len(misfiled)
+    )
     if refused:
         log.error(
             "bws map live: %d name(s) in the maps that the live store does not back" % refused
@@ -249,7 +276,7 @@ def main(argv=None) -> int:
     if rc:
         return rc
     try:
-        return run(pathlib.Path(paths.repo_root()))
+        return run(pathlib.Path(bws_env.root()))
     except CannotRunError as exc:
         log.error("bws map live: CANNOT RUN: %s" % exc)
         return 2
@@ -293,6 +320,24 @@ def _fake_bws(directory: pathlib.Path, mode: str) -> str:
     )
     path.chmod(0o700)
     return str(path)
+
+
+FIXTURE_PR_SAFE = "11111111-2222-4333-8444-555555555555"
+
+
+def fixture_root(dest: pathlib.Path, root: pathlib.Path, *, fill: bool = True) -> pathlib.Path:
+    """A scratch tree holding copies of the map, the unrequested record and the refresh script, the map's `pr-safe` id filled with a fixture UUID unless `fill` is False. The real map holds the placeholder until the project exists, so a control that must reach the comparison runs here."""
+    doc = json.loads((root / MAP_REL).read_text(encoding="utf-8"))
+    if fill:
+        doc["projects"]["pr-safe"] = FIXTURE_PR_SAFE
+    for rel, text in (
+        (MAP_REL, json.dumps(doc)),
+        (UNREQUESTED_REL, (root / UNREQUESTED_REL).read_text(encoding="utf-8")),
+        (REFRESH_REL, (root / REFRESH_REL).read_text(encoding="utf-8")),
+    ):
+        (dest / rel).parent.mkdir(parents=True, exist_ok=True)
+        (dest / rel).write_text(text, encoding="utf-8")
+    return dest
 
 
 def selftest() -> bool:
@@ -384,11 +429,21 @@ def selftest() -> bool:
     )
 
     with tempfile.TemporaryDirectory(prefix="bws-map-live-") as tmp:
+        placeholder = fixture_root(pathlib.Path(tmp) / "unfilled", root, fill=False)
+        try:
+            read_map(placeholder)
+            refused = False
+        except CannotRunError:
+            refused = True
+        check("PLANT: a map whose `pr-safe` project id is the placeholder CANNOT RUN", refused)
+
+    with tempfile.TemporaryDirectory(prefix="bws-map-live-") as tmp:
         bare = {"HOME": tmp, "PATH": tmp}
+        filled = fixture_root(pathlib.Path(tmp) / "filled", root)
         buf = io.StringIO()
         log.reset(stream=buf, colour=False)
         try:
-            rc = run(root, bare, fallbacks=())
+            rc = run(filled, bare, fallbacks=())
         finally:
             log.reset()
         check(
@@ -403,7 +458,7 @@ def selftest() -> bool:
     return not check.ok
 
 
-__all__ = ["compare", "find_bws", "load_refresh", "main", "run", "selftest"]
+__all__ = ["compare", "find_bws", "fixture_root", "load_refresh", "main", "run", "selftest"]
 
 
 if __name__ == "__main__":

@@ -908,7 +908,7 @@ class Env:
         (account / "bws-write.ts").write_text("")
         (tmp / ".ci" / "config").mkdir(parents=True)
         (tmp / ".ci" / "config" / "bws-secret-map.json").write_text(
-            json.dumps({"project": PROJECT})
+            json.dumps({"projects": {"release": PROJECT}})
         )
         script = tmp / "writer.py"
         script.write_text(WRITER % (str(self.record), NEW_ID))

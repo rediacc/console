@@ -20,7 +20,7 @@ from rediacc_ci.tests import differential as diff
 
 VALUE = "SENTINEL-STORE-FROM-ENV-9d2b7e"
 ENTRY_ID = "c0ffee00-0000-4000-8000-000000000001"
-PROJECT = "proj-ci-shared-fixture"
+PROJECT = "c0ffee00-0000-4000-8000-0000000000aa"
 
 FAKE_BWS = r"""#!/usr/bin/env python3
 import json, os, sys
@@ -320,7 +320,7 @@ def _with_map(root, project: str | None) -> None:
     cfg.mkdir(parents=True, exist_ok=True)
     body: dict = {"secrets": {}}
     if project is not None:
-        body["project"] = project
+        body["projects"] = {"release": project}
     (cfg / "bws-secret-map.json").write_text(json.dumps(body), encoding="utf-8")
 
 
@@ -359,7 +359,7 @@ def test_create_without_a_map_project_is_refused_before_any_write(tmp_path) -> N
     _with_map(root, None)
     code, _out, err = _run_spec(root, "NEW_TOKEN > DEMO_KEY", create=True)
     assert code == 1
-    assert "names no `project`" in err
+    assert "no `projects` table" in err
     assert [s["prog"] for s in _spawns(root)] == ["bws"]
 
 
@@ -392,9 +392,9 @@ def test_create_with_an_unreadable_map_names_that_cause_not_a_missing_project(tm
     (cfg / "bws-secret-map.json").write_text("[1, 2]", encoding="utf-8")
     code, _out, err = _run_spec(root, "NEW_TOKEN > DEMO_KEY", create=True)
     assert code == 1
-    assert "names no `project`" in err
+    assert "no `projects` table" in err
     (cfg / "bws-secret-map.json").write_text("{not json", encoding="utf-8")
     code, _out, err = _run_spec(root, "NEW_TOKEN > DEMO_KEY", create=True)
     assert code == 1
     assert "cannot read" in err
-    assert "names no `project`" not in err
+    assert "no `projects` table" not in err

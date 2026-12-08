@@ -613,14 +613,13 @@ def run(root=None):
             "broken refresh, not an empty vault." % (MAP_REL, STORE_SHARD)
         )
 
-    pinned = spec.get("ci_shared_project")
-    if pinned and vault_doc.get("project") != pinned:
+    pinned = spec.get("release_project")
+    mapped = (vault_doc.get("projects") or {}).get("release")
+    if pinned and mapped != pinned:
         raise RefusalError(
-            "%s was generated against project %r and %s pins %r. The residue is derived "
+            "%s maps `release` to project %r and %s pins %r. The residue is derived "
             "by subtracting that map; a map for a DIFFERENT project reshapes it for a "
-            "reason that has nothing to do with the tree. If a second project now exists, "
-            "the map has to say which secret came from which before this gate can "
-            "subtract it." % (MAP_REL, vault_doc.get("project"), SPEC_REL, pinned)
+            "reason that has nothing to do with the tree." % (MAP_REL, mapped, SPEC_REL, pinned)
         )
 
     residue = derive_residue(shard, vault)
@@ -761,9 +760,12 @@ _MANIFEST = {
         "harness": ["FIX_PLAIN"],
     }
 }
-_MAP = {"project": "fixture-project", "secrets": {"FIX_HELD": {}, "FIX_ALIAS_SRC": {}}}
+_MAP = {
+    "projects": {"release": "fixture-project"},
+    "secrets": {"FIX_HELD": {}, "FIX_ALIAS_SRC": {}},
+}
 _SPEC: dict[str, Any] = {
-    "ci_shared_project": "fixture-project",
+    "release_project": "fixture-project",
     "bootstrap_names": ["FIX_UNSTATED"],
     "kinds": {
         "bootstrap-irreducible": "the one that cannot come from the store it opens",
@@ -1293,7 +1295,7 @@ def selftest() -> bool:
 
     with tempfile.TemporaryDirectory() as tmp:
         moved = copy.deepcopy(_MAP)
-        moved["project"] = "some-other-project"
+        moved["projects"] = {"release": "some-other-project"}
         check(
             "REFUSAL: a map generated against a different project is a refusal",
             _refuses(_fixture(tmp, vault_map=moved)),

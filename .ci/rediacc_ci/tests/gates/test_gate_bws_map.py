@@ -382,7 +382,9 @@ def test_the_refresher_drops_parked_names_and_leaves_archives_to_their_own_split
     assert module.PARKED_RE.pattern == PARKED_PATTERN
 
 
-def test_the_refresher_names_a_missing_access_token_before_it_runs_bws(monkeypatch, capsys):
+def test_the_refresher_names_a_missing_access_token_before_it_runs_bws(
+    monkeypatch, capsys, tmp_path
+):
     """With BWS_ACCESS_TOKEN unset the refresher exits 1 naming the variable, and never reaches the bws lookup or a listing."""
     src = paths.from_root("scripts", "ops", "bws-map-refresh.py")
     spec = importlib.util.spec_from_file_location("bws_map_refresh_token", src)
@@ -392,6 +394,21 @@ def test_the_refresher_names_a_missing_access_token_before_it_runs_bws(monkeypat
     spec.loader.exec_module(module)
     monkeypatch.delenv("BWS_ACCESS_TOKEN", raising=False)
     monkeypatch.setattr(module.sys, "argv", ["bws-map-refresh.py", "--dry-run"])
+    # The real map holds the `pr-safe` placeholder, which the refresher refuses first; this case is about the token, so it reads a map with both ids filled.
+    filled = tmp_path / "bws-secret-map.json"
+    filled.write_text(
+        json.dumps(
+            {
+                "projects": {
+                    "release": "11111111-2222-4333-8444-555555555555",
+                    "pr-safe": "11111111-2222-4333-8444-666666666666",
+                },
+                "secrets": {},
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(module, "MAP", filled)
 
     def reached(*_args, **_kwargs):
         raise AssertionError("the token guard must stop the run before bws is looked up")

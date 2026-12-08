@@ -321,14 +321,14 @@ USAGE = """bws_env -- the `bws-env.sh` fetch, without the shell mutation.
       For each `STORE > LOCAL` spec, write the environment's LOCAL value into
       the existing store entry STORE, then read it back with the same
       comparison `compare` makes. Prints the STORE entry's name and MATCH/MISMATCH only.
-      --create makes an absent STORE in the map's project instead of refusing;
+      --create makes an absent STORE in its map entry's project (`release` for a new name) instead of refusing;
       then run scripts/ops/bws-map-refresh.py to record its id.
 
   PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env put NAME --from-file PATH [--project ID] [--update]
       Create the store entry NAME with the value held in the file PATH (mode
       0600 or tighter, not a symlink), through the stdin-only writer
       `store-from-env` uses, so the value is on neither argv nor stdout. The
-      project is --project, else the map's `project`. An existing NAME is
+      project is --project, else the map entry's `project` label (`release` for a new name). An existing NAME is
       refused unless --update, which overwrites it keeping its note and,
       unless --project is given (which moves it), its project. Prints `NAME ID PROJECT` only, then refreshes
       .ci/config/bws-secret-map.json through scripts/ops/bws-map-refresh.py.
@@ -370,6 +370,43 @@ def root(env: dict | None = None) -> str:
 
 def map_path(env: dict | None = None) -> str:
     return os.path.join(root(env), ".ci", "config", "bws-secret-map.json")
+
+
+#: The id a `projects` label holds until the lead fills it in (`pr-safe` before the project exists). `scripts/ops/bws-map-refresh.py` and `scripts/dev/bws-rotate.py` spell it too, because neither can import this package; `test_bws_map_projects.py` pins the three equal.
+MAP_PROJECT_PLACEHOLDER = "PR_SAFE_PROJECT_ID_UNSET"
+#: The project a name the map does not hold yet is created in.
+MAP_DEFAULT_PROJECT = "release"
+_PROJECT_ID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+
+
+def map_project_id(doc: Mapping[str, Any], name: str) -> str:
+    """The id of the project `name` lives in, by its map entry's `project` label (`release` for a name the map lacks).
+
+    REFUSES while ANY label still holds a non-UUID (the placeholder above, or a map from before `projects` existed), so no write or listing reaches a project whose id nobody has filled in, and a half-filled map never routes some names correctly and others nowhere.
+    """
+    projects = doc.get("projects") if isinstance(doc, Mapping) else None
+    if not isinstance(projects, Mapping) or not projects:
+        raise RefusalError(
+            ["rediacc_ci.core.bws_env: the name map has no `projects` table (label -> project id)."]
+        )
+    unset = sorted(str(k) for k, v in projects.items() if not _PROJECT_ID.fullmatch(str(v)))
+    if unset:
+        raise RefusalError(
+            [
+                "rediacc_ci.core.bws_env: the name map's project(s) %s hold no project id yet; fill `projects` in .ci/config/bws-secret-map.json first."
+                % ", ".join(unset)
+            ]
+        )
+    entry = (doc.get("secrets") or {}).get(name) or {}
+    label = str(entry.get("project") or MAP_DEFAULT_PROJECT)
+    if label not in projects:
+        raise RefusalError(
+            [
+                "rediacc_ci.core.bws_env: %s names project %r, which `projects` does not hold."
+                % (name, label)
+            ]
+        )
+    return str(projects[label])
 
 
 def mapped_names(path: str) -> list[str]:
@@ -1378,7 +1415,7 @@ def write_secret(account_dir: str, request: dict, env: dict) -> str | None:
 def _store_verb(raw_specs: list[str], *, create: bool = False) -> int:
     """`store-from-env [--create] STORE > LOCAL ...`: overwrite store entries from the environment, then read back.
 
-    Without `--create` only EXISTING entries are edited and a store name that is not there is refused. With `--create` an absent name is created in the one project `.ci/config/bws-secret-map.json` records (`project`), which answers which project it belongs to; the map's `secrets` row for it is then added by `scripts/ops/bws-map-refresh.py`.
+    Without `--create` only EXISTING entries are edited and a store name that is not there is refused. With `--create` an absent name is created in the project its `.ci/config/bws-secret-map.json` entry names (`release` for a name the map does not hold yet, `map_project_id`); the map's `secrets` row for it is then added by `scripts/ops/bws-map-refresh.py`.
 
     THE VALUE NEVER REACHES ARGV. `bws secret edit --value <VALUE>` is the only edit bws 2.1.0 offers, and argv is world-readable through /proc/<pid>/cmdline. The write goes through `private/account/scripts/rotation/bws-write.ts` instead, which encrypts client-side and speaks the Secrets Manager REST API (its `lib/bws-api.ts`); the request, value included, travels on its STDIN, the token in its environment. The REST edit replaces key, note and project together, so the request carries the ones `bws secret list` reported for the entry. The child prints only the id; its stderr is relayed because bws-write's errors name the operation and HTTP status and never a value.
     """
@@ -1410,7 +1447,7 @@ def _store_verb(raw_specs: list[str], *, create: bool = False) -> int:
             file=sys.stderr,
         )
         return 1
-    project = ""
+    create_in: dict[str, str] = {}
     if absent:
         duplicated = sorted({n for n in absent if absent.count(n) > 1})
         if duplicated:
@@ -1431,13 +1468,11 @@ def _store_verb(raw_specs: list[str], *, create: bool = False) -> int:
                 file=sys.stderr,
             )
             return 1
-        project = str(loaded.get("project") or "") if isinstance(loaded, dict) else ""
-        if not project:
-            print(
-                "rediacc_ci.core.bws_env: store-from-env --create: %s names no `project`"
-                % map_path(environ),
-                file=sys.stderr,
-            )
+        try:
+            create_in = {n: map_project_id(loaded, n) for n in absent}
+        except RefusalError as refusal:
+            for line in refusal.lines:
+                print(line, file=sys.stderr)
             return 1
     by_key = {r.get("key"): r for r in rows}
     account = os.path.join(root(environ), *WRITER_DIR_PARTS)
@@ -1457,7 +1492,7 @@ def _store_verb(raw_specs: list[str], *, create: bool = False) -> int:
                     "key": name,
                     "value": os.environ[local],
                     "note": "created by bws_env store-from-env --create",
-                    "projectIds": [project],
+                    "projectIds": [create_in[name]],
                 },
                 environ,
             )
@@ -1631,7 +1666,12 @@ def _put_verb(argv: list[str]) -> int:
                 file=sys.stderr,
             )
             return 1
-        project = str(loaded.get("project") or "") if isinstance(loaded, dict) else ""
+        try:
+            project = map_project_id(loaded if isinstance(loaded, dict) else {}, name)
+        except RefusalError as refusal:
+            for line in refusal.lines:
+                print(tag + line, file=sys.stderr)
+            return 1
     if not _SECRET_ID.fullmatch(project):
         print(tag + "the project is not a UUID (pass --project)", file=sys.stderr)
         return 1

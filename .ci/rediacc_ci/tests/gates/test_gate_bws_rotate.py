@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import contextlib
 import importlib.util
+import json
 import os
 import pty as pty_module
 import re
@@ -53,6 +54,7 @@ FIXTURE_CLIENT = "fixture-client-one"
 FIXTURE_TOKEN = "0.%s.fixture-secret:fixture-key" % FIXTURE_CLIENT
 # The token "already installed", so check 3 has two different things to compare.
 INSTALLED_TOKEN = "0.fixture-client-zero.old-secret:old-key"
+RELEASE_PROJECT = "2b5e33f9-b5ae-4ecc-972d-b36f00b0f86a"
 
 
 def _load_module():
@@ -89,8 +91,8 @@ def seed(root: Path, rows: int = 44) -> None:
         'python3 -c "\n'
         "import json,sys\n"
         "n=int(sys.argv[1])\n"
-        "print(json.dumps([{'id':'i%%d'%%i,'key':'K%%d'%%i,'value':'v%%d'%%i} for i in range(n)]))\n"
-        '" "$n"\n' % (FIXTURE_TOKEN, rows, INSTALLED_TOKEN),
+        "print(json.dumps([{'id':'i%%d'%%i,'key':'K%%d'%%i,'value':'v%%d'%%i,'projectId':'%s'} for i in range(n)]))\n"
+        '" "$n"\n' % (FIXTURE_TOKEN, rows, INSTALLED_TOKEN, RELEASE_PROJECT),
         encoding="utf-8",
     )
     fake_bws.chmod(0o755)
@@ -152,9 +154,13 @@ def seed(root: Path, rows: int = 44) -> None:
         (GH_REPO + "\n" + ACCOUNT_REPO + "\n" + RENET_REPO + "\n"), encoding="utf-8"
     )
 
-    real_map = paths.from_root(".ci", "config", "bws-secret-map.json")
+    # The real map, with the `pr-safe` placeholder filled by a fixture id: the ceiling check refuses while it stands, and the fake bws rows are all in `release`.
+    real_map = json.loads(
+        paths.from_root(".ci", "config", "bws-secret-map.json").read_text(encoding="utf-8")
+    )
+    real_map["projects"]["pr-safe"] = "11111111-2222-4333-8444-555555555555"
     (root / ".ci" / "config" / "bws-secret-map.json").write_text(
-        real_map.read_text(encoding="utf-8"), encoding="utf-8"
+        json.dumps(real_map), encoding="utf-8"
     )
     token_dir = root / "xdg" / "rediacc"
     token_dir.mkdir(parents=True, mode=0o700)
@@ -542,8 +548,9 @@ def test_a_repository_that_gains_a_secret_is_written_on_the_next_run(tmp_path):
     assert ELITE_REPO in "\n".join(ln for ln in gh_log.splitlines() if ln.startswith("SET")), (
         "a repository that now HOLDS the secret was skipped, so the refresh set is hardcoded"
     )
-    assert ("SKIP     " + ELITE_REPO) not in out, (
-        "the same repository was both written and reported as absent"
+    # Each repository is judged per secret row (the `release` environment's BWS_RELEASE_TOKEN and the repository's BWS_ACCESS_TOKEN), so only the row it holds must not be reported absent.
+    assert ("SKIP     " + ELITE_REPO + " (carries no BWS_ACCESS_TOKEN;") not in out, (
+        "the same repository secret was both written and reported as absent"
     )
 
 
@@ -674,3 +681,25 @@ def test_a_child_stuck_on_its_pty_fails_the_case_instead_of_hanging():
             proc.kill()
             proc.wait()
         os.close(master_fd)
+
+
+def test_a_token_reading_a_foreign_project_is_refused_before_anything_is_written(tmp_path):
+    """The ceiling: a `release` token that can read a project outside `release` and `pr-safe` (the `admin` project, say) is refused, and nothing is written."""
+    root = tmp_path / "t"
+    root.mkdir()
+    seed(root)
+    fake = root / "bin" / "bws"
+    fake.write_text(
+        fake.read_text(encoding="utf-8").replace(
+            RELEASE_PROJECT, "99999999-0000-4000-8000-000000000000"
+        ),
+        encoding="utf-8",
+    )
+    before = token_path(root).read_text(encoding="utf-8")
+    rc, out = run_full(root, FIXTURE_TOKEN)
+    assert rc != 0, out
+    assert "must not reach" in out
+    assert token_path(root).read_text(encoding="utf-8") == before
+    assert not (root / "gh.log").exists() or "SET" not in (root / "gh.log").read_text(
+        encoding="utf-8"
+    )
