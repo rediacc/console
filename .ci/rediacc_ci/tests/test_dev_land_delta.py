@@ -10,6 +10,7 @@ import json
 import pytest
 
 from rediacc_ci.dev import land_delta as ld
+from rediacc_ci.dev import land_queue as lq
 
 # Which gates a path selects, the stand-in for the runner's touched list.
 SELECT = {
@@ -318,6 +319,27 @@ def test_a_later_lease_that_touches_an_open_area_waits_for_its_repair():
     assert "private/account/src/routes/b.ts" in held["s-7"]
     # CONTROL: with the area repaired, the same lease is not held.
     assert ld.blocked((server, CLI), {}, selects) == {}
+
+
+def test_a_lease_touching_two_open_areas_names_both_so_the_queue_waits_for_both():
+    """Worklist #a43284ad: the line named only the first area, so the queue released the lease when that one closed while the second still held it."""
+    lease = ld.Lease("s-6", ("docs/a.md",), (), ("PLAN-ui.md", "PLAN-run.md"))
+    open_delta = {"check:lint": "plan:PLAN-ui.md", "check:i18n": "plan:PLAN-run.md"}
+    line = ld.blocked((lease,), open_delta, selects)["s-6"]
+    assert line.startswith(
+        "deferred: lease s-6 touches the open area plan:PLAN-run.md (plan PLAN-run.md)"
+    ), line
+    assert (
+        "; it also touches the open area(s) plan:PLAN-ui.md (plan PLAN-ui.md); the trailer `Land-Repair: plan:PLAN-run.md`"
+        in line
+    ), line
+    assert lq.hold_areas(line[len("deferred: lease s-6 ") :]) == [
+        "plan:PLAN-run.md",
+        "plan:PLAN-ui.md",
+    ]
+    # CONTROL: one open area keeps the line as it was, with no `also` clause.
+    one = ld.blocked((lease,), {"check:lint": "plan:PLAN-ui.md"}, selects)["s-6"]
+    assert "also touches" not in one, one
 
 
 def test_a_package_area_does_not_hold_a_sibling_whose_name_it_prefixes():

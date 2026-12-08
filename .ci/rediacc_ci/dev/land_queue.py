@@ -91,6 +91,9 @@ PICKED_LINE_RE = re.compile(r"^step picks ([A-Za-z0-9._-]+) rc=0\b", re.MULTILIN
 STOP_LINE_RE = re.compile(r"^(?:refused|stop): .*$", re.MULTILINE)
 # The reason `land_delta.blocked` gives a lease the red limit holds, as `batch_outcome` records it.
 AREA_HOLD_RE = re.compile(r"^touches the open area (\S+) ")
+# The further areas `land_delta.blocked` names after the first, and each area name in that list (worklist #a43284ad).
+AREA_ALSO_RE = re.compile(r"; it also touches the open area\(s\) (.*?); the trailer `Land-Repair: ")
+AREA_ALSO_NAME_RE = re.compile(r"(?:^|\), )([^\s,()]+) \(")
 DIRT_CLEAN = "-dirt-"
 PREPICK_CLEAN = "-prepick-"
 # How many drainer requeues may release one lease from the same area since its last hand or candidate enqueue (worklist #e56c7d4e): a batch holds a lease only on an area its marker holds open, so a second hold on an area a requeue released is a real reopening, yet a flapping gate must not loop for ever.
@@ -232,6 +235,18 @@ def record_batch_deferrals(common, text):
             },
         )
     return sorted(reasons)
+
+
+def hold_areas(why):
+    """Every open area a red-limit deferral reason names (`land_delta.blocked`: the first one, then each of `; it also touches the open area(s) ...`), or None for a reason that is no red-limit hold."""
+    hold = AREA_HOLD_RE.match(why or "")
+    if hold is None:
+        return None
+    areas = [hold.group(1)]
+    also = AREA_ALSO_RE.search(why)
+    if also is not None:
+        areas.extend(AREA_ALSO_NAME_RE.findall(also.group(1)))
+    return areas
 
 
 def open_areas(common):
@@ -1784,7 +1799,7 @@ def _stage_waiting(common):
 
 
 def _requeue_released(common, n=None, batch_started_clean=False):
-    """Queue again every deferred-listed lease the red limit held whose area the marker no longer holds open, and every lease the checkout's uncommitted work deferred (`DIRT_RE`, a generator input another session was editing) once `git status` of the entry's checkout names none of its paths, and every lease an earlier batch (not batch `n`) deferred only for a refusal before any pick that names no cause of the lease (`PREPICK_RE`: staged changes in the main checkout, a pick or rebase in progress there) once batch `n` got past that stage (`batch_started_clean`: none of its own deferrals is such a refusal) and the entry's checkout holds no staged change now (`_index_clean`; a failed read is written to the drainer log and queues nothing), and on the same terms every lease an earlier batch left unpicked with no cause of its own (`BATCH_STOP_RE`: the batch exited with no `refused:` or `stop:` line, or stopped batch-wide on after-picks or its generate; item #5fdb441a), one new entry per session, checkout and env names of the entry it was deferred from; called holding the queue lock. Returns the new entry numbers. A lease whose last enqueue was itself such a requeue is left listed when the hold it is deferred on now is one that requeue already released it from (`requeue_labels`: the same area, uncommitted work again, a pre-pick refusal or a batch-wide stop again after a requeue for either, so each lease earns one such retry until a hand enqueue), so a batch that holds it again on an area the marker does not hold open (the marker moved by hand, a stale log line) costs one retry, never an endless loop; a hold on an area releases it again until `MAX_AREA_RELEASES` requeues since its last hand or candidate enqueue released it from that area (`area_releases`; worklist #e56c7d4e: entry 990 released six leases from family:ci-fixture, batch 987 read a marker that held the area open again and deferred them on it, the area then closed for good, and a one-retry guard left them listed for good); a hold on a different area that has closed since releases it again (worklist #dbdd4bb: leases 808, 951, 968 and agent-a4e219b0318b659a1 were requeued when family:ci-guard closed, deferred on family:ci-swallowed, and stayed listed after that area closed too, because any requeued last enqueue used to block every later release). A lease deferred for STAGED CHANGES (`STAGED_RE`, worklist a43284ad) waits for no later batch and is not held by that one-retry rule: it is queued again (`STAGE_CLEAN`) as soon as `stage_state` reads every index its refusal named, and the entry's own, as clean, after a batch or with the queue idle, up to `STAGE_REQUEUE_CAP` times in a row; an index git cannot read is written to the drainer log and queues nothing. The new entry reads no `Land-Repair:` trailer (a git failure here would stop the drainer mid-queue), so a released lease that also repairs another area keeps FIFO order; its batch still reads the trailer."""
+    """Queue again every deferred-listed lease the red limit held whose area the marker no longer holds open, and every lease the checkout's uncommitted work deferred (`DIRT_RE`, a generator input another session was editing) once `git status` of the entry's checkout names none of its paths, and every lease an earlier batch (not batch `n`) deferred only for a refusal before any pick that names no cause of the lease (`PREPICK_RE`: staged changes in the main checkout, a pick or rebase in progress there) once batch `n` got past that stage (`batch_started_clean`: none of its own deferrals is such a refusal) and the entry's checkout holds no staged change now (`_index_clean`; a failed read is written to the drainer log and queues nothing), and on the same terms every lease an earlier batch left unpicked with no cause of its own (`BATCH_STOP_RE`: the batch exited with no `refused:` or `stop:` line, or stopped batch-wide on after-picks or its generate; item #5fdb441a), one new entry per session, checkout and env names of the entry it was deferred from; called holding the queue lock. Returns the new entry numbers. A red-limit hold is released only when no area its reason names (`hold_areas`: the first and every `it also touches` one) is open (worklist #a43284ad: the line named only the first area, so a lease was queued again while its second area still held it). A lease whose last enqueue was itself such a requeue is left listed when the hold it is deferred on now is one that requeue already released it from (`requeue_labels`: the same area, uncommitted work again, a pre-pick refusal or a batch-wide stop again after a requeue for either, so each lease earns one such retry until a hand enqueue), so a batch that holds it again on an area the marker does not hold open (the marker moved by hand, a stale log line) costs one retry, never an endless loop; a hold on an area releases it again until `MAX_AREA_RELEASES` requeues since its last hand or candidate enqueue released it from that area (`area_releases`; worklist #e56c7d4e: entry 990 released six leases from family:ci-fixture, batch 987 read a marker that held the area open again and deferred them on it, the area then closed for good, and a one-retry guard left them listed for good); a hold on a different area that has closed since releases it again (worklist #dbdd4bb: leases 808, 951, 968 and agent-a4e219b0318b659a1 were requeued when family:ci-guard closed, deferred on family:ci-swallowed, and stayed listed after that area closed too, because any requeued last enqueue used to block every later release). A lease deferred for STAGED CHANGES (`STAGED_RE`, worklist a43284ad) waits for no later batch and is not held by that one-retry rule: it is queued again (`STAGE_CLEAN`) as soon as `stage_state` reads every index its refusal named, and the entry's own, as clean, after a batch or with the queue idle, up to `STAGE_REQUEUE_CAP` times in a row; an index git cannot read is written to the drainer log and queues nothing. The new entry reads no `Land-Repair:` trailer (a git failure here would stop the drainer mid-queue), so a released lease that also repairs another area keeps FIFO order; its batch still reads the trailer."""
     opened = open_areas(common)
     entries = fold(common)
     released_last = {}
@@ -1835,7 +1850,7 @@ def _requeue_released(common, n=None, batch_started_clean=False):
             label = batch_level
         elif (
             hold is not None
-            and hold.group(1) not in opened
+            and not set(hold_areas(d["why"])) & opened
             and released_count.get(lease_id, {}).get(hold.group(1), 0) < MAX_AREA_RELEASES
         ):
             label = hold.group(1)

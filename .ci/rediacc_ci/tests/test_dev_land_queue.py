@@ -3025,3 +3025,84 @@ def test_a_lease_the_floor_set_aside_can_be_queued_again_while_the_batch_runs(
     assert after, (
         "the re-queued enqueue (entry 3) was never read, so the loop above checked nothing"
     )
+
+
+# ---- worklist #a43284ad, 2026-12-08: a lease deferred behind an open area is re-queued only once every area it waits on closes ----
+
+
+def _hold_line(lease_id, area, *more):
+    """The line `land_delta.blocked` writes for a lease held on `area` and on each of `more`."""
+    also = (
+        "; it also touches the open area(s) %s"
+        % ", ".join("%s (gate(s) g:%s, h)" % (a, a) for a in more)
+        if more
+        else ""
+    )
+    return (
+        "deferred: lease %s touches the open area %s (gate(s) g:%s) and waits for that area's repair batch (no repair item recorded)%s; the trailer `Land-Repair: %s` admits a repair lease\n"
+        % (lease_id, area, area, also, area)
+    )
+
+
+def _area_batch(common, calls, holds, closes=()):
+    """A batch over the marker `open_area` planted: a lease of `holds` (`{id: [areas]}`) any of whose areas is open is deferred with the hold line, `c-1` always defers on a pick conflict, a repair `r-<area>` lands and closes its area, and every other lease lands."""
+
+    def batch(entry, path):
+        calls.append(list(entry["ids"]))
+        opened = lq.open_areas(common)
+        rc = 0
+        with open(path, "a", encoding="utf-8") as out:
+            for lease_id in entry["ids"]:
+                if lease_id.startswith("r-"):
+                    out.write("step picks %s rc=0\n" % lease_id)
+                    opened.discard(lease_id[2:])
+                elif lease_id == "c-1":
+                    out.write(
+                        "deferred: lease c-1 a.txt; its picks are taken back and the next lease goes on\n"
+                    )
+                    rc = 1
+                elif set(holds.get(lease_id, ())) & opened:
+                    areas = [a for a in holds[lease_id] if a in opened]
+                    out.write(_hold_line(lease_id, *areas))
+                    rc = 1
+                else:
+                    out.write("step picks %s rc=0\n" % lease_id)
+        open_area(common, *sorted(opened | set(closes.pop(0) if closes else ())))
+        return rc
+
+    return batch
+
+
+def _records(common, *ids):
+    records = common / "rediacc-worktrees"
+    records.mkdir(exist_ok=True)
+    for lease_id in ids:
+        (records / ("%s.json" % lease_id)).write_text("{}")
+
+
+def test_control_a_lease_held_behind_two_areas_stays_deferred_while_the_second_is_open(common):
+    open_area(common, "fam:a", "fam:b")
+    _records(common, "a-1")
+    calls = []
+    batch = _area_batch(common, calls, {"a-1": ["fam:a", "fam:b"]})
+    lq.enqueue(common, ["a-1"], "one", None, spawn=lambda _c: None, trailers=trailers_of({}))
+    lq.drain(common, batch, FakeRuns().then)
+    assert lq.hold_areas(lq.deferred_leases(common)["a-1"]["why"]) == ["fam:a", "fam:b"]
+    lq.enqueue(common, ["r-fam:a"], "two", None, spawn=lambda _c: None, repair="fam:a")
+    lq.drain(common, batch, FakeRuns().then)
+    assert calls == [["a-1"], ["r-fam:a"]], "fam:b is still open: no requeue"
+    assert set(lq.deferred_leases(common)) == {"a-1"}
+    lq.enqueue(common, ["r-fam:b"], "two", None, spawn=lambda _c: None, repair="fam:b")
+    lq.drain(common, batch, FakeRuns().then)
+    assert calls[2:] == [["r-fam:b"], ["a-1"]], "both closed: requeued once"
+    assert "fam:a closed" in lq.fold(common)[max(lq.fold(common))]["requeued"]
+
+
+def test_hold_areas_reads_every_area_of_a_hold_line_and_nothing_else():
+    line = _hold_line("x", "plan:PLAN-a.md", "family:b", "pkg:packages/c")[
+        len("deferred: lease x ") :
+    ]
+    assert lq.hold_areas(line) == ["plan:PLAN-a.md", "family:b", "pkg:packages/c"]
+    assert lq.hold_areas(_hold_line("x", "family:b")[len("deferred: lease x ") :]) == ["family:b"]
+    assert lq.hold_areas("a.txt; its picks are taken back and the next lease goes on") is None
+    assert lq.hold_areas("is held for #ab12cd34: metering waits") is None
