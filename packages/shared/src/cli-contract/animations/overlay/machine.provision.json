@@ -1,7 +1,7 @@
 {
   "command": "machine provision",
   "family": "machine-lifecycle",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -126,9 +126,9 @@
       "packages/cli/src/services/jobs/steps-conversions-machine.ts:71",
       "packages/cli/src/services/provision/infra-provision.ts:317",
       "packages/cli/src/services/executor/local-executor.ts:342",
-      "packages/cli/src/services/executor/local-executor-provision.ts:63",
-      "packages/cli/src/services/executor/local-executor-provision.ts:83",
-      "packages/cli/src/services/executor/local-executor-provision.ts:97",
+      "packages/cli/src/services/executor/local-executor-provision.ts:64",
+      "packages/cli/src/services/executor/local-executor-provision.ts:84",
+      "packages/cli/src/services/executor/local-executor-provision.ts:96",
       "packages/cli/src/services/jobs/run-job.ts:204",
       "private/renet/cmd/renet/setup_command.go:271"
     ]

@@ -1,7 +1,7 @@
 {
   "command": "cluster join",
   "family": "machine-lifecycle",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "backend-abort",
   "retry": "whole-command",

@@ -1,7 +1,7 @@
 {
   "command": "machine add",
   "family": "machine-lifecycle",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
