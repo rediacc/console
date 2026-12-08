@@ -539,14 +539,15 @@ REFUSED += [
 ]
 # The JS helper is also caught by the text reading (`_text_verdict` folds the concatenation), so only the shell rows depend on the script arm alone.
 SCRIPT_ARM_ROWS = [row for row in APART_ROWS if row[1].startswith("bash ")]
-# #e1f04bb8: a flag, a config key or a longer word holding `worktree` is not the subcommand, so it licenses no fill of a helper's unknown `*argv`. A lease's test-block_destructive_git_restore.py was refused as `git worktree add` on 2026-12-08 for these three strings beside its `_git(cwd, *argv)` helper. The controls keep the same strings and helper and pass the verb's argv literally, and each is still refused.
+# #e1f04bb8: a flag, a config key or a longer word holding `worktree` is not the subcommand, so it licenses no fill of an unknown argv element or `%` placeholder. A lease's test-block_destructive_git_restore.py was refused as `git worktree add` on 2026-12-08 for these three strings beside its `_git(cwd, *argv)` helper, a `%`-formatted git command and a call spreading an unknown argv before `"add"`. The controls keep the same strings and helper and pass the verb's argv literally, and each is still refused.
 NOT_SUBCOMMAND = (
     "import subprocess\nimport sys\n\n\n"
     "def _git(cwd, *argv):\n"
-    '    return subprocess.run(["git", "-C", cwd, *argv], check=False)\n\n\n'
-    'CASES = ["git restore --staged --worktree .", "git -C %s -c core.worktree=%s clean -fd"]\n'
+    '    return subprocess.run(["git", "-c", "user.name=Fixture", *argv], cwd=cwd, check=False)\n\n\n'
+    "d = sys.argv[1]\n"
+    'CASES = ["git restore --staged --worktree .", "git -C %s -c core.worktree=%s clean -fd" % (d, d)]\n'
     'ROOT = "rediacc-worktrees"\n'
-    '_git(sys.argv[1], "status")\n'
+    '_git(d, *sys.argv[3:], "add", "staged.txt")\n'
 )
 pathlib.Path(FIXTURE_DIR, "not_subcommand.py").write_text(NOT_SUBCOMMAND, encoding="utf-8")
 NOT_SUBCOMMAND_ROW = (
