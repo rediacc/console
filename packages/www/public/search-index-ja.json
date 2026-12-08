@@ -16146,7 +16146,7 @@
   {
     "id": "search-17504",
     "content": "スナップショットとリストア",
-    "body": "| コマンド | 説明 | |---------|-------------| | rdc backup snapshot <repo> | スナップショットをアップロードします。最初に完全なインベントリ、その後は変更されたデータ | | rdc backup snapshot <repo> --dry-run | アップロードされる内容を報告します | | rdc backup manifests <repo> | 保存されたスナップショットを一覧表示します | | rdc backup browse <repo> | リポジトリに含まれるファイルを一覧表示します | | rdc backup verify <repo> | バックアップを、チャンクストアに照らして検証します | | rdc backup usage | クォータに対する保存バイト数 | | rdc backup restore <repo> --as <name> --at <snapshot-id> -m <machine> --up | スナップショットを新しい名前でリストアして起動します | | rdc backup snapshots delete <repo> <snapshot-id> | 1つのスナップショットを削除します。次回のガベージコレクションで、そのデータが解放されます |",
+    "body": "| コマンド | 説明 | |---------|-------------| | rdc backup snapshot <repo> | スナップショットをアップロードします。最初に完全なインベントリ、その後は変更されたデータ | | rdc backup snapshot <repo> --dry-run | アップロードされる内容を報告します | | rdc backup manifests <repo> | 保存されたスナップショットを一覧表示します | | rdc backup browse <repo> | リポジトリに含まれるファイルを一覧表示します | | rdc backup verify <repo> | バックアップを、チャンクストアに照らして検証します | | rdc backup usage | クォータに対する保存バイト数 | | rdc backup restore <repo>@<machine> --as <name> --at <snapshot-id> -m <machine> --up | スナップショットを新しい名前でリストアして起動します | | rdc backup snapshots delete <repo> <snapshot-id> | 1つのスナップショットを削除します。次回のガベージコレクションで、そのデータが解放されます |",
     "excerpt": "| コマンド | 説明 | |---------|-------------| | rdc backup snapshot <repo> | スナップショットをアップロードします。最初に完全なインベントリ、その後は変更されたデータ | | rdc backup snapshot <repo> --d...",
     "category": "Documentation",
     "page": "/ja/docs/rdc-cheat-sheet-backup",

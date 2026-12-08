@@ -16146,7 +16146,7 @@
   {
     "id": "search-27614",
     "content": "快照与恢复",
-    "body": "| 命令 | 描述 | |---------|-------------| | rdc backup snapshot <repo> | 上传快照：先上传完整清单，再上传变化的数据 | | rdc backup snapshot <repo> --dry-run | 报告将会上传什么 | | rdc backup manifests <repo> | 列出已存储的快照 | | rdc backup browse <repo> | 列出仓库包含的文件 | | rdc backup verify <repo> | 对照数据块存储验证备份 | | rdc backup usage | 已存储字节数与配额的对比 | | rdc backup restore <repo> --as <name> --at <snapshot-id> -m <machine> --up | 把快照恢复为一个新名称并启动它 | | rdc backup snapshots delete <repo> <snapshot-id> | 删除一个快照；下一次垃圾回收会释放其数据 |",
+    "body": "| 命令 | 描述 | |---------|-------------| | rdc backup snapshot <repo> | 上传快照：先上传完整清单，再上传变化的数据 | | rdc backup snapshot <repo> --dry-run | 报告将会上传什么 | | rdc backup manifests <repo> | 列出已存储的快照 | | rdc backup browse <repo> | 列出仓库包含的文件 | | rdc backup verify <repo> | 对照数据块存储验证备份 | | rdc backup usage | 已存储字节数与配额的对比 | | rdc backup restore <repo>@<machine> --as <name> --at <snapshot-id> -m <machine> --up | 把快照恢复为一个新名称并启动它 | | rdc backup snapshots delete <repo> <snapshot-id> | 删除一个快照；下一次垃圾回收会释放其数据 |",
     "excerpt": "| 命令 | 描述 | |---------|-------------| | rdc backup snapshot <repo> | 上传快照：先上传完整清单，再上传变化的数据 | | rdc backup snapshot <repo> --dry-run | 报告将会上传什么 | | rdc...",
     "category": "Documentation",
     "page": "/zh/docs/rdc-cheat-sheet-backup",

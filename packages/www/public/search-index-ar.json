@@ -16146,7 +16146,7 @@
   {
     "id": "search-3350",
     "content": "اللقطات والاستعادة",
-    "body": "| الأمر | الوصف | |---------|-------------| | rdc backup snapshot <repo> | يرفع لقطة: الجرد الكامل أولاً ثم البيانات المتغيرة | | rdc backup snapshot <repo> --dry-run | يبلّغ بما سيُرفع | | rdc backup manifests <repo> | يسرد اللقطات المخزّنة | | rdc backup browse <repo> | يسرد الملفات التي يحتويها المستودع | | rdc backup verify <repo> | يتحقق من النسخة الاحتياطية مقابل مخزن الأجزاء | | rdc backup usage | البايتات المخزّنة مقابل الحصة | | rdc backup restore <repo> --as <name> --at <snapshot-id> -m <machine> --up | يستعيد لقطة باسم جديد ويشغّلها | | rdc backup snapshots delete <repo> <snapshot-id> | يحذف لقطة واحدة؛ ويحرّر جمع المهملات التالي بياناتها |",
+    "body": "| الأمر | الوصف | |---------|-------------| | rdc backup snapshot <repo> | يرفع لقطة: الجرد الكامل أولاً ثم البيانات المتغيرة | | rdc backup snapshot <repo> --dry-run | يبلّغ بما سيُرفع | | rdc backup manifests <repo> | يسرد اللقطات المخزّنة | | rdc backup browse <repo> | يسرد الملفات التي يحتويها المستودع | | rdc backup verify <repo> | يتحقق من النسخة الاحتياطية مقابل مخزن الأجزاء | | rdc backup usage | البايتات المخزّنة مقابل الحصة | | rdc backup restore <repo>@<machine> --as <name> --at <snapshot-id> -m <machine> --up | يستعيد لقطة باسم جديد ويشغّلها | | rdc backup snapshots delete <repo> <snapshot-id> | يحذف لقطة واحدة؛ ويحرّر جمع المهملات التالي بياناتها |",
     "excerpt": "| الأمر | الوصف | |---------|-------------| | rdc backup snapshot <repo> | يرفع لقطة: الجرد الكامل أولاً ثم البيانات المتغيرة | | rdc backup snapshot...",
     "category": "Documentation",
     "page": "/ar/docs/rdc-cheat-sheet-backup",
