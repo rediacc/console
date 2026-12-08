@@ -454,16 +454,19 @@ def _source_names_scope(path):
 def _sources_name_scope(runs, cwd):
     """Does a source an unjudgeable program of `runs` may be made from name the key, a command or skill directory or the exception list: a URL a fetcher downloads, an extracted archive, or a file a word of a run names (`_source_names_scope`)? The reading of block_review_file_shell_write's `_sources_write_review`, with this guard's names."""
     for run in runs:
-        words = {*run.argv, *(run.xargv or ())}
-        if run.name.rsplit("/", 1)[-1] in _FETCHERS and any("://" in w for w in words):
+        words, name = {*run.argv, *(run.xargv or ())}, run.name.rsplit("/", 1)[-1]
+        if name in _FETCHERS and any("://" in w for w in words):
             return True
         if shellscan._tool_outputs(run)[1]:
             return True
         base = _base(shellscan.write_directory(run.cwd, cwd), cwd)
+        # A directory is a source only to a copy or a program (847ee40b.1): `cd <tree> && sed -i ... t.py && python3 t.py` was refused (#aad21e64).
+        dirs_read = name in shellscan.COPIERS or name.startswith(INTERPRETERS)
         for word in words:
             if base is None or not word or len(word) > _PATH_MAX or "\0" in word or "\n" in word:
                 continue
-            if _source_names_scope(os.path.join(base, word)):
+            path = os.path.join(base, word)
+            if (dirs_read or not os.path.isdir(path)) and _source_names_scope(path):
                 return True
     return False
 

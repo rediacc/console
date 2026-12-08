@@ -110,6 +110,22 @@ def _unjudgeable_cases():
             'mkdir -p "$(echo n)" && cp tools/unread.ts n/cards.ts && npx tsx n/cards.ts',
             True,
         ),
+        # Misfire #aad21e64 (2026-12-08): a guard test edited by `sed -i` and run in the same command was refused as a key write, because the `cd` into the tree named a directory and a directory counted as an unreadable source.
+        (
+            "a script edited in place and run after a cd, naming nothing",
+            "cd tools && sed -i '1s/a/b/' plain.py && (python3 plain.py > /tmp/t2.out 2>&1; echo rc=$?)",
+            False,
+        ),
+        (
+            "a script edited in place and run whose text names a command path (control)",
+            "cd tools && sed -i '1s/a/b/' cmdpath.py && python3 cmdpath.py",
+            True,
+        ),
+        (
+            "a script edited in place and run whose text writes a SKILL.md (control)",
+            "cd tools && sed -i '1s/a/b/' skillwriter.py && python3 skillwriter.py",
+            True,
+        ),
     ]
 
 
@@ -120,12 +136,23 @@ def _world(shared):
     def world(root):
         plain(root)
         (root / "tools" / "unread.ts").mkdir(parents=True, exist_ok=True)
+        # Scripts a command edits in place and then runs (#aad21e64).
+        for name, text in (
+            ("plain.py", "a = 1\nprint(a)\n"),
+            ("cmdpath.py", "a = 1\nopen('.claude/commands/x.md', 'a').write('x')\n"),
+            ("skillwriter.py", "a = 1\nopen('.claude/skills/x/SKILL.md', 'w').write('x')\n"),
+        ):
+            (root / "tools" / name).write_text(text, encoding="utf-8")
 
     shared.world = world
 
 
 # The expanded forms (#7b3f34ae) are `shellscan.write_records`' now (CR5): a record per typed and per expanded word, each with its own `append`. These plants put the typed-only reading back into the guard's use of the records.
 MUTANTS = [
+    (
+        "a directory read as a source to any run (#aad21e64)",
+        [("dirs_read or not os.path.isdir(path)", "True")],
+    ),
     (
         "every unjudgeable program refused (#5e6cf87b)",
         [
