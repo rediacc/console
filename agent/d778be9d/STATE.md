@@ -1,23 +1,26 @@
-## SESSION d778be9d 2026-12-08T01:27:38Z
+## SESSION d778be9d 2026-12-08T04:23:40Z
 
-# STATE for d778be9d (operator away since 2026-12-07T18:53Z)
+# STATE d778be9d (2026-12-08 04:3xZ)
 
 ## Overnight
-Landed since the last STATE: pins soak rule and traefik back on v3.8.0 (b3e34b2d0d); six rulings and waiting-fix findings (169c5966ac); docs-shots specs; box audit fixes; guard budgets (98f7a64d89). Decided under rule 2: retrace lease 979 held, then its 11 contract findings resolved in-lease (trace tool record-path fix); keys box RA13 held until the RA14 translations land; four dirty leases collected after a writer verified them. No [?] parked.
+Away mode ran 2026-12-07T18:53Z to 04:12Z (operator back). Landed tonight: worktree and stash guard fixes (273cb9be, 8611c2f1, fc4d7e93, 40d38d18), unlanded-lease check stand-down (ee37f1a8), check-phase marker (c0628da2), lease snapshot and dev status reads without index.lock (92feaa99, 4dc8a291), repair-candidate try (539601b4), collision test hardening (e059e407, 98397102, 6731e0eb), type-check generate() types (c619d8db), search index refresh (15bad27e), CT20 ticked (7352ea44). Decisions under away mode: worktree 840 held never-land (superseded by 2ee5be6939), five area holds re-queued by hand each time an area went stale.
 
 ## Delegated
-- a6975f1d01c511114 (#e5a75aef): account tests must never reach production (advisory feed default); owns private/account tests and vitest config; accept: the account integration suite rc 0 with the no-production-hosts guard on every file.
-- a71a75884d3bb61f4 (#2e46f2f8): RunDock close race, set-password dialog in console e2e, stale run-panel-open specs; owns RunDock and private/account/e2e/tests/27-console (not 27-04); accept: RunDock vitest and e2e 27-03/05/06 rc 0.
-- a5d832a3061fcfb18 (#c7027eac): shell-scan temp path, mkdtemp under agent/, store guard prose misfire (repair lease d778be9d-985, entry 674); accept: guard suites and check:ci-guard-mention-anchoring rc 0.
+- Writers running: locale freshness FS10 (#46ac3843), repair-candidate findings 539601b4.1/.2 (#f3fdd90a).
+- Queued for landing (entries): batch gate own-selection 822 (#3badcf51), stash guard fail-closed 803, five guard/test findings 795, overlap counting + reader join 797 (lease 1030 commit ee5aa30520 may need a re-queue after 797), auto re-queue 764, live-writer lease 784, status reads 787, swallowed-error repair 789 with leases 508 532 593 849 994 (790-794).
+- Speed consultant agent a7fc3b09c59c0fb05 is idle: resume ONLY by SendMessage (never respawn) for iteration 5 after lease 980 (runner self-test 31 s to 13 s) lands and the narrow-run selection item #90ddbb41 is staffed; hand it the M0-M4 timing runs on a quiet host (#e2b7df2d).
 
 ## Owed ticks
-About 40 owed boxes in owned plans, mostly live-owed (bench, hostinger, VM) behind the quiet-host timing runs #53463464; tickable boxes are judged with --box-judge --landed --write as their leases land (RA13 after entry 680; CT20 judged 3/7).
+- PR plan box W3.3 (81e84eee): trace-gate control 1d18e72883 in agent-a4e219b0318b659a1, held behind family:ci-swallowed until entry 789 lands; then box-judge --landed --write.
+- FD6 88947d90 and FD13 4c68f124: leases landed (932f4a0edd, f482a6fbad) but the landing tick failed a citation check (#237e6eb5).
+- Mark review findings fixed with landed shas as 1029, 1030, 1032 land (items name them).
 
 ## Big pieces
-Speed task (#e2b7df2d, lead): runner selftest 31 s to 13 s queued (entry 649); next is the narrow run selecting 331 gates (#90ddbb41); then M0-M4 timing runs and the clean proof cycle for consultant iteration 5.
+- Open decision (#? to park): a red lease's commits stay on the tip by the 2026-12-04 big-batch design, so each new red opens an area that holds unrelated leases; the alternative is taking a red lease's commits back like a conflicting one. DEFAULT: keep the design; the own-selection fix (822) and the repair-candidate try (539601b4) shrink the blast radius.
+- Three leftover stash entries (stash@{0..2}) from lease writers: operator's to drop.
 
 ## Next action
-1. When entry 674 (guard-area repair) lands, check the leases it unblocks land: 808 (import-order, then mark a55a2a9d.1 fixed with its landed sha), 968, 972, 973, 976, 981, 988, agent-a4e219b0318b659a1; re-queue any left deferred.
-2. Mark each landed lease's review findings fixed with landed shas (items name them); box judge --landed --write after landings.
-3. After entries 680 (RA14) and 650/662-667 (run-animation tracks) land: tick RA13, re-run e2e 27-04 (entry 682).
-4. After 979 and 1002 land: drop the network carry-exempt row of check:ci-account-backup (#b29bcc03).
+1. Re-run the writer round (worklist.py --writers-now-survey d778be9d <path>) and staff its clusters.
+2. When 789 lands: re-check the five leases and the trace-gate control land; box-judge --landed --write.
+3. Re-queue lease d778be9d-1030 if entry 797 did not include ee5aa30520.
+4. Renew expiring land:<lease> items from the queue state (parse fields with python, not bash read: an empty tab field collapses).
