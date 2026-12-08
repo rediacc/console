@@ -554,7 +554,7 @@ GIT_SHAPES = {
             "traceCommand(`git init -q ${fx} && git -C ${fx} read-tree --empty && git -C ${fx} ls-files -s >/dev/null && git ls-files -z >/dev/null && cat conf/x.txt >/dev/null`);\n"
         ),
     ),
-    # Review 273cb9be.1: one file per skip of `_runs_git_phrase`, so each plant below flips exactly its own row. A property key (`NAME_USE`, the `:` with a value), a member call (`NAME_USE`, the `.`) and a member read (`MEMBER_OF`) beside a git call and a `Set.add` are no git invocation.
+    # Review 273cb9be.1: one file per skip of `_runs_git_phrase`, so each plant below flips exactly its own row. A property key (`NAME_USE`, the `:` with a value), a member call (`NAME_USE`, the `.`; `worktree.add(x)` itself is read as the phrase by `_spells_invocation`, so the row uses another member) and a member read (`MEMBER_OF`) beside a git call and a `Set.add` are no git invocation.
     "worktree_key.ts": (
         "npx tsx",
         GIT_SHAPE_HEAD
@@ -1844,18 +1844,26 @@ REVERSE = [
         ],
         _row(GIT_SHAPE_ROWS, "no git invocation: sentence_verb.ts"),
     ),
-    # Review 273cb9be.1: each name-use skip taken out refuses its own file again, so the rows are allowed BY that skip.
+    # Review 273cb9be.1: each name-use skip taken out refuses its own file again, so the rows are allowed BY that skip. The spawn narrowing (#5ab1e0bd) keeps these programs out of the reading, so each plant takes it out too, as the git-word plant above does.
     (
-        "the git-invocation reading skips a worktree named as a key or a call",
-        ("            NAME_USE.match(bare, word.end())\n", "            False\n"),
+        "the git-invocation reading skips a worktree named as a key",
+        [("            NAME_USE.match(bare, word.end())\n", "            False\n"), SPAWN_PLANT],
         _row(GIT_SHAPE_ROWS, "no git invocation: worktree_key.ts"),
     ),
     (
+        "the git-invocation reading skips a worktree member call",
+        [("            NAME_USE.match(bare, word.end())\n", "            False\n"), SPAWN_PLANT],
+        _row(GIT_SHAPE_ROWS, "no git invocation: worktree_member_call.ts"),
+    ),
+    (
         "the git-invocation reading skips a worktree that is a member read",
-        (
-            "            or MEMBER_OF.search(bare, max(0, word.start() - 2), word.start())\n",
-            "            or False\n",
-        ),
+        [
+            (
+                "            or MEMBER_OF.search(bare, max(0, word.start() - 2), word.start())\n",
+                "            or False\n",
+            ),
+            SPAWN_PLANT,
+        ],
         _row(GIT_SHAPE_ROWS, "no git invocation: worktree_member_read.ts"),
     ),
     # #90988086: with prose literals kept, the gen-docs shape and its Python twin are refused again, so each is allowed BY the prose drop.
