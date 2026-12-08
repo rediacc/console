@@ -1,6 +1,6 @@
 name: Fetch secrets from Bitwarden
 description: >
-  Fetches named secrets from Bitwarden Secrets Manager (project ci-shared) and
+  Fetches named secrets from Bitwarden Secrets Manager (projects release and pr-safe) and
   exports them as masked environment variables for the rest of the job.
   A name listed in .ci/config/bws-step-scoped.json (the production signing
   keys) must instead be STEP-SCOPED: fetched by its own call of this action

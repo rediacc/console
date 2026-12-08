@@ -47,7 +47,7 @@ def resolve(requested: str, secrets: dict) -> list[str]:
         if not uuid:
             raise ResolveError(
                 "secret '%s' is not in .ci/config/bws-secret-map.json. "
-                "Add it to ci-shared and regenerate the map." % name
+                "Add it to the release (or pr-safe) project and regenerate the map." % name
             )
         lines.append("%s > %s" % (uuid, env_name))
     if not lines:
