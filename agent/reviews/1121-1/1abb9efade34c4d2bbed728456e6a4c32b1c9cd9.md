@@ -28,4 +28,4 @@ Resolution: not-a-bug | .ci/rediacc_ci/tests/test_dev_worktree_land_run.py:6501 
 Anchor: in-diff
 Claim: The settle docstring says an unjudged gate is one 'its own paths select (`own`...)', but when own is None the code falls back to the full selects() reading, which the docstring does not mention.
 Class: doc-contradicts-code
-Resolution: open
+Resolution: fixed ddbdc390ae34db1c5746d5ba3835db6b43ee1da0 | d778be9d 2026-12-08T07:39:09Z
