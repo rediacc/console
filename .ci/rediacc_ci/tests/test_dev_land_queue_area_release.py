@@ -297,8 +297,13 @@ def test_an_open_area_is_not_read_while_the_checkout_holds_a_staged_change(commo
 def test_control_an_unstaged_edit_does_not_stop_the_read_as_the_land_run_tolerates_it(
     common, checkout
 ):
+    (checkout / "tracked.txt").write_text("committed\n")
+    _git(checkout, "add", "tracked.txt")
+    _git(checkout, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "track")
     _held_area(common, checkout)
-    (checkout / "x.txt").write_text("untracked\n")
+    (checkout / "tracked.txt").write_text("edited, not staged\n")
+    assert _git(checkout, "diff", "--name-only") == "tracked.txt", "the edit is an unstaged one"
+    assert _git(checkout, "diff", "--cached", "--name-only") == ""
     gates = Gates("ok")
     assert lq._recheck_held_areas(common, {"root": str(checkout)}, gates) == [AREA]
     assert len(gates.ran) == 1

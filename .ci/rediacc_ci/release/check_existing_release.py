@@ -42,11 +42,19 @@ def main(argv: list[str]) -> int:
             loud = subprocess.run(
                 ["git", "fetch", "--tags"], capture_output=True, text=True, check=False
             )
-            said = (loud.stderr + loud.stdout).strip() or "git printed nothing"
-        print(
-            f"::error::git fetch --tags failed (exit {fetch.returncode}), so the duplicate-publish check did NOT run: {said}"
-        )
-        return fetch.returncode or 1
+            if loud.returncode == 0:
+                # The first failure did not repeat, so the tags are fetched and the check goes on.
+                fetch = loud
+            else:
+                said = (loud.stderr + loud.stdout).strip() or "git printed nothing"
+        if fetch.returncode != 0:
+            print(
+                f"::error::git fetch --tags failed (exit {fetch.returncode}), so the duplicate-publish check did NOT run: {said}"
+            )
+            return fetch.returncode or 1
+    if fetch.stderr.strip():
+        # Capturing the fetch hides git's own stderr, so a successful fetch's notes are passed on to the job log.
+        print(fetch.stderr.strip(), file=sys.stderr)
 
     tag = f"v{version}"
     listed = subprocess.run(["git", "tag", "-l", tag], capture_output=True, text=True, check=False)

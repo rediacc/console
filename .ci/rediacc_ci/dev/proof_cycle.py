@@ -953,7 +953,7 @@ def _preflight(ctx, boxes, vm_asked):
 
 
 def _account_first(ctx, asked, missing, gate):
-    """None when no missing ladder needs the account side alone; else the Outcome of `vm_check --commit <sha> --changed --sides account`, run first so the ladders that need only that side open their gate (`gate.open_ladder`) before the renet battery. The full `--changed` run follows (a renet-narrowed record could not replace a VERIFIED same-tree account receipt, vm_tier.narrowed_replace_refusal)."""
+    """None when no missing ladder needs the account side alone; else the Outcome of `vm_check --commit <sha> --changed --sides account`, run first so the ladders that need only that side open their gate (`gate.open_ladder`) before the renet battery. `_vm_lane` returns on a red account run without the full run; on a green one it skips the full `--changed` run when vm is not in --targets and every waiting ladder is now admitted, and otherwise runs it (a renet-narrowed record could not replace a VERIFIED same-tree account receipt, vm_tier.narrowed_replace_refusal)."""
     early = [ladder for ladder in missing if ladder.phases == ACCOUNT_SIDE]
     if not early:
         return None

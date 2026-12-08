@@ -2256,6 +2256,10 @@ export function readSelftestPart(
     failures.push(`selftest part: the result file is unreadable: ${(err as Error).message}`);
     return { failures, assertions: 0 };
   }
+  if (doc === null || typeof doc !== 'object' || Array.isArray(doc)) {
+    failures.push('selftest part: the result file is not a JSON object');
+    return { failures, assertions: 0 };
+  }
   if (Array.isArray(doc.failures)) for (const f of doc.failures) failures.push(String(f));
   else failures.push('selftest part: the result file carries no failures list');
   let assertions = 0;
@@ -2268,15 +2272,17 @@ export function readSelftestPart(
   return { failures, assertions };
 }
 
-/** Spawns one child runner for `names` on a temp result file and resolves with its reading. A watchdog kills a child still running after 240 s, which reads as a failure by name. */
-function startSelftestPart(
-  names: readonly SelftestPartName[]
+/** Spawns one child runner for `names` on a temp result file and resolves with its reading. A watchdog kills a child still running after 240 s (`opts.timeoutMs` shortens it, `opts.command` and `opts.args` replace the child, both for the selftest's controls), which reads as a failure by name. */
+export function startSelftestPart(
+  names: readonly SelftestPartName[],
+  opts: { command?: string; args?: string[]; timeoutMs?: number } = {}
 ): Promise<{ failures: string[]; assertions: number }> {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ci-runner-part-'));
   const out = path.join(dir, 'result.json');
+  const timeoutMs = opts.timeoutMs ?? 240_000;
   const child = spawn(
-    process.execPath,
-    [
+    opts.command ?? process.execPath,
+    opts.args ?? [
       '--import',
       'tsx',
       path.join(REPO_ROOT, 'scripts/ci-runner/run.ts'),
@@ -2295,7 +2301,7 @@ function startSelftestPart(
     const dog = setTimeout(() => {
       killed = true;
       child.kill('SIGKILL');
-    }, 240_000);
+    }, timeoutMs);
     const finish = (code: number | null): void => {
       clearTimeout(dog);
       const text = fs.existsSync(out) ? fs.readFileSync(out, 'utf8') : undefined;
@@ -2303,7 +2309,7 @@ function startSelftestPart(
       const read = readSelftestPart(code, text, names);
       if (killed)
         read.failures.push(
-          `selftest part ${names.join(',')}: the child runner was still running after 240 s and was SIGKILLed`
+          `selftest part ${names.join(',')}: the child runner was still running after ${Math.round(timeoutMs / 1000)} s and was SIGKILLed`
         );
       resolve(read);
     };
@@ -5681,6 +5687,41 @@ async function selftest(): Promise<number> {
         SELFTEST_PARTS
       ).failures.some((f) => f.includes('quick-clone')),
       'a part that asserted nothing must be a failure by name'
+    );
+    require_(
+      readSelftestPart(0, 'null', SELFTEST_PARTS).failures.some((f) =>
+        f.includes('not a JSON object')
+      ),
+      'a result file holding JSON null must be a failure, not a crash'
+    );
+    // The watchdog and the spawn error path of startSelftestPart, driven on stand-in children.
+    const [hung, absent, quick] = await Promise.all([
+      startSelftestPart(['incremental'], {
+        command: process.execPath,
+        args: ['-e', 'setTimeout(() => {}, 60000)'],
+        timeoutMs: 400,
+      }),
+      startSelftestPart(['incremental'], {
+        command: path.join(os.tmpdir(), 'ci-runner-no-such-command'),
+        args: [],
+      }),
+      startSelftestPart(['incremental'], {
+        command: process.execPath,
+        args: ['-e', '0'],
+        timeoutMs: 20_000,
+      }),
+    ]);
+    require_(
+      hung.failures.some((f) => f.includes('SIGKILLed')),
+      'a child still running past the watchdog must be killed and read as a failure'
+    );
+    require_(
+      absent.failures.some((f) => f.includes('did not start')),
+      'a child that cannot be spawned must be a failure, not a hang'
+    );
+    require_(
+      !quick.failures.some((f) => f.includes('SIGKILLed') || f.includes('did not start')),
+      'CONTROL: a child that exits at once is neither killed nor a spawn failure'
     );
     // Every part runs in exactly one child: a part added to SELFTEST_PARTS and left out of every group would never run, and nothing else would notice.
     const byName = (a: string, b: string): number => a.localeCompare(b);

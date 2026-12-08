@@ -2408,7 +2408,7 @@
         },
         {
           "id": "check:ci-runner-selftest",
-          "reason": "Its only citation of this record is the literal '.ci/config/plan-boxes.json' in a recordPrefix assertion of the path-trace selftest (scripts/ci-runner/path-trace.ts), a string compared with itself; no file is opened."
+          "reason": "Its only citation of this record is the literal '.ci/config/plan-boxes.json' in a recordPrefix assertion of the path-trace selftest (scripts/ci-runner/path-trace.ts), a string compared with itself. Measured 2026-12-08 with `strace -f -e trace=openat npx tsx scripts/ci-runner/run.ts --selftest`: the run does open .ci/config/plan-boxes.json once, in the real-tree input hashing that reads every file under .ci/config/ (the manifest lists that directory), and the hashes it yields are only compared with one another, so no verdict of the selftest depends on the record's content."
         },
         {
           "id": "check:ci-pytest",

@@ -47,6 +47,24 @@ def test_a_silent_quiet_fetch_failure_is_retried_loudly_and_named(
     assert calls[1] == ["git", "fetch", "--tags"]
 
 
+def test_a_quiet_failure_that_passes_on_the_loud_retry_goes_on_to_the_checks(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _fake_run(monkeypatch, [_done(1), _done(0), _done(0, out="v4.0.2\n")])
+    assert check_existing_release.main([]) == 1
+    out = capsys.readouterr().out
+    assert "fetch --tags failed" not in out
+    assert "Git tag v4.0.2 already exists" in out
+
+
+def test_a_successful_fetch_passes_its_stderr_to_the_log(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _fake_run(monkeypatch, [_done(0, err="From origin: new tag"), _done(0, out="v4.0.2\n")])
+    assert check_existing_release.main([]) == 1
+    assert "From origin: new tag" in capsys.readouterr().err
+
+
 def test_a_fetch_failure_with_stderr_prints_it(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:

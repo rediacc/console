@@ -219,14 +219,48 @@ function maskedChunkByChunk(
   return chunks.map((chunk) => redactor.redact(chunk)).join('');
 }
 
+/**
+ * The secrets a first arrival (the text up to `cut`) still shows whole. The one exemption is an unterminated URL
+ * password that ends exactly at the cut: it cannot be recognised before its '@' arrives. A complete secret of any
+ * other shape that ends at the cut is not exempt.
+ */
+function exposedAtFirstArrival(whole: string, secrets: readonly string[], cut: number, intermediate: string): string[] {
+  return secrets.filter((secret) => {
+    const start = whole.indexOf(secret);
+    const endsAtCut = start + secret.length === cut;
+    const unterminatedUrlPassword = endsAtCut && /:\/\/[^\s/@:]+:$/.test(whole.slice(0, start));
+    return !unterminatedUrlPassword && intermediate.includes(secret);
+  });
+}
+
 describe('a secret split across chunks of a stream', () => {
+  const passthrough = { redact: (text: string) => text } as ReturnType<typeof sessionRedactor>;
+  const firstArrival = (stream: (typeof SPLIT_STREAMS)[number], cut: number, redactor: typeof passthrough) =>
+    maskedAfterEachArrival(redactor, [stream.whole.slice(0, cut), stream.whole.slice(cut)])[0]!;
+
   it('control: the first-arrival check fails for a consumer that masks nothing', () => {
     const stream = SPLIT_STREAMS[0]!;
-    const passthrough = { redact: (text: string) => text } as ReturnType<typeof sessionRedactor>;
     const secret = stream.secrets[0]!;
     const cut = stream.whole.indexOf(secret) + secret.length + 1;
-    const arrivals = maskedAfterEachArrival(passthrough, [stream.whole.slice(0, cut), stream.whole.slice(cut)]);
-    expect(arrivals[0]).toContain(secret);
+    const intermediate = firstArrival(stream, cut, passthrough);
+    expect(exposedAtFirstArrival(stream.whole, stream.secrets, cut, intermediate)).toEqual([secret]);
+  });
+
+  it('control: a complete non-URL secret that ends at the cut is not exempt', () => {
+    const stream = SPLIT_STREAMS[0]!;
+    const secret = stream.secrets[0]!;
+    const cut = stream.whole.indexOf(secret) + secret.length;
+    const intermediate = firstArrival(stream, cut, passthrough);
+    expect(exposedAtFirstArrival(stream.whole, stream.secrets, cut, intermediate)).toEqual([secret]);
+  });
+
+  it('control: an unterminated URL password at the cut is the one exemption', () => {
+    const stream = SPLIT_STREAMS.find((candidate) => candidate.name.startsWith('a URL password'))!;
+    const secret = stream.secrets[0]!;
+    const cut = stream.whole.indexOf(secret) + secret.length;
+    const intermediate = firstArrival(stream, cut, passthrough);
+    expect(intermediate).toContain(secret);
+    expect(exposedAtFirstArrival(stream.whole, stream.secrets, cut, intermediate)).toEqual([]);
   });
 
   for (const stream of SPLIT_STREAMS) {
@@ -240,13 +274,8 @@ describe('a secret split across chunks of a stream', () => {
         const arrivals = maskedAfterEachArrival(sessionRedactor(), chunks);
         const last = arrivals[arrivals.length - 1]!;
         expect(last, `cut ${cut}`).toBe(reference);
-        // The intermediate arrival never exposes a whole secret, except one that ends exactly at the cut: an
-        // unterminated URL password cannot be recognised before its '@' arrives.
-        const intermediate = arrivals[0]!;
-        for (const secret of stream.secrets) {
-          const endsAtCut = whole.indexOf(secret) + secret.length === cut;
-          if (!endsAtCut) expect(intermediate, `cut ${cut} first arrival`).not.toContain(secret);
-        }
+        // The intermediate arrival never exposes a whole secret, except an unterminated URL password at the cut.
+        expect(exposedAtFirstArrival(whole, stream.secrets, cut, arrivals[0]!), `cut ${cut} first arrival`).toEqual([]);
         // The final arrival leaks no fragment either.
         for (const secret of stream.secrets) expect(leaksFragment(last, secret), `cut ${cut}`).toBe(false);
         const naive = maskedChunkByChunk(sessionRedactor(), chunks);

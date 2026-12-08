@@ -55,16 +55,27 @@ def _may_skip(checked_out, env):
     return not checked_out and not env.get("GITHUB_ACTIONS")
 
 
+def _skip_unless_checked_out(checked_out, env):
+    return pytest.mark.skipif(
+        _may_skip(checked_out, env),
+        reason="private/account is not checked out, so there is no submodule listing to exercise",
+    )
+
+
 def test_a_missing_submodule_skips_locally_and_fails_in_ci():
     assert _may_skip(False, {}) is True
     assert _may_skip(False, {"GITHUB_ACTIONS": "true"}) is False
     assert _may_skip(True, {}) is False
 
 
-@pytest.mark.skipif(
-    _may_skip((ROOT / WEB / "en").is_dir(), os.environ),
-    reason="private/account is not checked out, so there is no submodule listing to exercise",
-)
+def test_the_decorator_built_for_the_listing_test_follows_the_same_rule():
+    """The mark the listing test carries is built by `_skip_unless_checked_out`, so a decorator that went back to a bare is-dir condition fails here."""
+    assert _skip_unless_checked_out(False, {}).args == (True,)
+    assert _skip_unless_checked_out(False, {"GITHUB_ACTIONS": "true"}).args == (False,)
+    assert _skip_unless_checked_out(True, {}).args == (False,)
+
+
+@_skip_unless_checked_out((ROOT / WEB / "en").is_dir(), os.environ)
 def test_the_registry_gate_lists_the_submodule_files_its_globs_name():
     tracked = gate.tracked_files(ROOT)
     assert WEB + "/.translation-hashes.json" in tracked

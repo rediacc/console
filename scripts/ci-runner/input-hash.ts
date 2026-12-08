@@ -277,17 +277,19 @@ export function gitResolveRef(root: string, ref: string): string | null {
   }
 }
 
+/** Runs a command and returns its trimmed stdout; every call spawns, so a stateful command (git) answers afresh. */
+function cmdOut(cmd: string, args: string[]): string {
+  return execFileSync(cmd, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+}
+
 /** A tool's answer to a version probe, memoised per process on the command, its arguments and the PATH that resolves it: the salt read `node --version` and `python3 --version` on every call, 154 spawns in one `--selftest` (8 s of its wall at load 40, worklist #59130058). A changed PATH probes again, so a tool swapped in front of the old one is seen; a failing probe is not stored and throws again. */
 const toolProbes = new Map<string, string>();
 
-export function cmdOut(cmd: string, args: string[]): string {
+export function toolVersion(cmd: string, args: string[]): string {
   const key = `${cmd}\0${args.join('\0')}\0${process.env.PATH ?? ''}`;
   const held = toolProbes.get(key);
   if (held !== undefined) return held;
-  const out = execFileSync(cmd, args, {
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'pipe'],
-  }).trim();
+  const out = cmdOut(cmd, args);
   toolProbes.set(key, out);
   return out;
 }
@@ -320,7 +322,7 @@ export function saltHash(root: string, tree: string, env: NodeJS.ProcessEnv = pr
     toolchain = '';
   }
   return sha(
-    `salt\n${cmdOut('node', ['--version'])}\n${cmdOut('python3', ['--version'])}\n${process.platform}\n${process.arch}\n${toolchain}\nimage:${imageTerm(env)}`
+    `salt\n${toolVersion('node', ['--version'])}\n${toolVersion('python3', ['--version'])}\n${process.platform}\n${process.arch}\n${toolchain}\nimage:${imageTerm(env)}`
   );
 }
 
@@ -1048,10 +1050,13 @@ export function inputHashSelftest(tmpDir: string): void {
       must(threw, `a pin that is not a digest reference must refuse: ${bad}`);
     }
 
-    // THE PROBE MEMO (cmdOut): a second probe on one PATH reuses the answer, and a tool put in front of the old one on a changed PATH is probed again and moves the salt. Without the PATH in the memo key the fake node below would never be seen.
-    {
+    // THE PROBE MEMO (toolVersion): a second probe on one PATH reuses the answer, and a tool put in front of the old one on a changed PATH is probed again and moves the salt. Without the PATH in the memo key the fake node below would never be seen.
+    // An extensionless `#!/bin/sh` file named node runs only where the OS honours a shebang, so on Windows the control is named as not run instead of failing or passing vacuously.
+    if (process.platform === 'win32') {
+      process.stdout.write('input-hash: skipped the fake-node probe-memo control on win32 (no shebang execution)\n');
+    } else {
       const realPath = process.env.PATH ?? '';
-      const realNode = cmdOut('node', ['--version']);
+      const realNode = toolVersion('node', ['--version']);
       const fakeBin = fs.mkdtempSync(path.join(tmpDir, 'input-hash-bin-'));
       fs.writeFileSync(path.join(fakeBin, 'node'), '#!/bin/sh\necho v0.0.0-fake\n', {
         mode: 0o755,
@@ -1061,7 +1066,7 @@ export function inputHashSelftest(tmpDir: string): void {
       let fakeSalt = '';
       try {
         process.env.PATH = `${fakeBin}${path.delimiter}${realPath}`;
-        fakeNode = cmdOut('node', ['--version']);
+        fakeNode = toolVersion('node', ['--version']);
         fakeSalt = saltHash(root, t3, {});
       } finally {
         process.env.PATH = realPath;
@@ -1072,7 +1077,7 @@ export function inputHashSelftest(tmpDir: string): void {
         `a node put first on a changed PATH must be probed again and move the salt, got ${fakeNode}`
       );
       must(
-        cmdOut('node', ['--version']) === realNode && saltHash(root, t3, {}) === realSalt,
+        toolVersion('node', ['--version']) === realNode && saltHash(root, t3, {}) === realSalt,
         'CONTROL: the restored PATH reads the real node again, and the same salt'
       );
     }

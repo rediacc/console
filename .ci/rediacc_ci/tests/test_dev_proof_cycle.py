@@ -529,7 +529,34 @@ def test_an_account_ladder_box_is_recorded_before_the_full_vm_run_ends(repo):
     calls = fake.calls
     assert ("vm", SHA, ("account",)) in calls
     assert calls.index(("vm", SHA, ("account",))) < calls.index(("vm", SHA))
+    assert calls.index(("record", "bench", "aaaa0001")) < calls.index(("vm-end",))
     assert calls.index(("record", "hostinger", "bbbb0002")) > calls.index(("vm-end",))
+
+
+def test_an_account_only_ladder_without_vm_in_targets_skips_the_full_vm_run(repo):
+    fake = Fake(
+        repo.parent / "console-proof",
+        boxes=(BENCH_BOX,),
+        phases={"aaaa0001": ACCOUNT},
+        admit_after=SIDE_ADMITS,
+    )
+    rc, out = cycle(repo, fake, targets=["bench"])
+    assert rc == 0, out
+    assert ("vm", SHA, ("account",)) in fake.calls
+    assert ("vm", SHA) not in fake.calls
+    assert ("record", "bench", "aaaa0001") in fake.calls
+
+
+def test_control_a_renet_ladder_without_vm_in_targets_still_runs_the_full_vm_run(repo):
+    fake = Fake(
+        repo.parent / "console-proof",
+        boxes=(BENCH_BOX, LADDER_BOX),
+        phases={"aaaa0001": ACCOUNT, "bbbb0002": RENET},
+        admit_after=SIDE_ADMITS,
+    )
+    rc, out = cycle(repo, fake, targets=["bench", "hostinger"])
+    assert rc == 0, out
+    assert ("vm", SHA) in fake.calls
 
 
 def test_a_red_full_vm_run_still_records_the_account_ladder_box(repo):
