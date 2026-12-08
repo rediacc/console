@@ -51,8 +51,9 @@ import { NO_CONVERSATION_FACTS } from '../ai/guards/pipeline.js';
 import { stateDigest } from '../ai/guards/state.js';
 import { judgeApproval, recordApproval, recordRefusal } from './ai-approval.js';
 import { formSubCallId } from './ai-chat-history-runs.js';
-import { filledCommandOf, scrubSecrets } from './ai-chat-resume.js';
-import { NO_GRANT_OVERRIDES } from './ai-chat-tools.js';
+import { filledCommandOf } from './ai-chat-resume.js';
+import { chatRedactorOf, NO_GRANT_OVERRIDES } from './ai-chat-tools.js';
+import type { SessionRedactor } from './ai-redactor.js';
 import { AI_FIELD_NOT_ATTESTED } from './ai-request-schemas.js';
 import type { AiRouteDeps, ApprovalRequest } from './ai-route-types.js';
 import { formSecretsOf } from './ai-sealed-relay.js';
@@ -255,6 +256,12 @@ interface SubmitContext {
   config: RdcConfig;
   body: FormRequest;
   secrets: readonly FormSecret[];
+  /**
+   * The session's one redactor (ai-redactor.ts, PLAN-sma-security-first SC3), built as a chat
+   * session builds it (ai-chat-tools.ts `chatRedactorOf`) and taught the submit's typed values:
+   * every refusal reason passes it, so a config secret and a form value are masked alike.
+   */
+  redactor: SessionRedactor;
 }
 
 const refused = (why: string): PlannedCommand => ({
@@ -332,7 +339,7 @@ async function approve(
     stepUpMethod,
   };
   const verdict = await sc.ai.approvals.submit({ ...answer, principal, ...judged });
-  if (!verdict.ok) return refused(verdict.message);
+  if (!verdict.ok) return refused(sc.redactor.redact(verdict.message));
   await recordApproval(sc.deps.audit, sc.ai.approvals, principal, answer, judged);
   const secrets = [...typed].map(([field, value]) => ({
     field,
@@ -360,21 +367,21 @@ async function planCommand(
 ): Promise<PlannedCommand> {
   const submitted = sc.body.commands[index] as FormRequest['commands'][number];
   const entry = getCommand(submitted.pathKey);
+  const refuse = (why: string) => refused(sc.redactor.redact(why));
   if (submitted.skipped) return notRun('skipped by the user');
-  if (!entry) return refused(`"rdc ${submitted.pathKey}" is not a command of the CLI`);
+  if (!entry) return refuse(`"rdc ${submitted.pathKey}" is not a command of the CLI`);
   const hidden = hiddenField(asked.commands[index], submitted);
-  if (hidden) return refused(`a form never sets --${hidden}`);
+  if (hidden) return refuse(`a form never sets --${hidden}`);
   const typed = new Map(
     sc.secrets.filter((s) => s.command === index).map((s) => [s.field, s.value] as const)
   );
   const stray = [...typed.keys()].find((field) => !isSecretField(entry, field));
-  if (stray) return refused(`${stray} is not a secret field of "rdc ${entry.pathKey}"`);
+  if (stray) return refuse(`${stray} is not a secret field of "rdc ${entry.pathKey}"`);
   const masked = maskedCommandOf(entry, submitted, typed);
   const missing = missingFields(entry, masked);
   if (missing.length > 0)
     return notRun(`needs ${missing.join(', ')} to run; the field was left empty`);
-  if (problems.length > 0) return refused(problems.join('; '));
-  const values = [...typed.values()];
+  if (problems.length > 0) return refuse(problems.join('; '));
   try {
     const judged = await judgeApproval(
       { ...approvalLike(sc.body, index, masked), command: filledCommandOf(masked, typed) },
@@ -387,11 +394,11 @@ async function planCommand(
         approvalLike(sc.body, index, masked),
         judged.refusal
       );
-      return refused(scrubSecrets(String(judged.refusal.error), values));
+      return refuse(String(judged.refusal.error));
     }
     return await approve(sc, index, masked, judged, typed);
   } catch (error) {
-    return refused(scrubSecrets(error instanceof Error ? error.message : String(error), values));
+    return refuse(error instanceof Error ? error.message : String(error));
   }
 }
 
@@ -523,7 +530,18 @@ export function registerFormRoute(app: Hono, ctx: FormRouteContext): void {
     const { asked, secrets } = opened;
     const cancelled = body.cancelled === true;
     const scoped = helpers.requestScopedConfig(config) ?? config;
-    const sc: SubmitContext = { deps, ai, forms, principal, config: scoped, body, secrets };
+    const redactor = chatRedactorOf(scoped);
+    redactor.learn(secrets.map((s) => ({ value: s.value, label: `form/${s.command}/${s.field}` })));
+    const sc: SubmitContext = {
+      deps,
+      ai,
+      forms,
+      principal,
+      config: scoped,
+      body,
+      secrets,
+      redactor,
+    };
     const plan = cancelled ? [] : await planForm(sc, asked);
     answers.put(principal, body.conversationId, body.toolCallId, {
       asked,

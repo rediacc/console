@@ -47,6 +47,19 @@ await vi.hoisted(async () => {
   process.env.REDIACC_TELEMETRY_DISABLED = '1';
 });
 
+/** A planted inner failure of the approval judgement, whose message is the given text (SC3). */
+const judgeFault = vi.hoisted(() => ({ message: undefined as string | undefined }));
+vi.mock('../ai-approval.js', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../ai-approval.js')>();
+  return {
+    ...real,
+    judgeApproval: (...args: Parameters<typeof real.judgeApproval>) =>
+      judgeFault.message === undefined
+        ? real.judgeApproval(...args)
+        : Promise.reject(new Error(judgeFault.message)),
+  };
+});
+
 import { AiApprovalLedger } from '../../ai/approvals.js';
 import { AiConversationStore } from '../../ai/autonomy.js';
 import { AiFormLedger } from '../../ai/form-ledger.js';
@@ -218,6 +231,7 @@ const states = (body: Record<string, unknown>) =>
   (body.commands as { state: string; why?: string }[]).map((c) => c.state);
 
 beforeEach(() => {
+  judgeFault.message = undefined;
   approvals = new AiApprovalLedger();
   forms = new AiFormLedger();
   audited = [];
@@ -459,6 +473,51 @@ describe('POST /v1/ai/form', () => {
       commands: [{ pathKey: 'repo delete', params: {}, positionals: { ref: 'shop:trial' } }],
     });
     expect(answer.status).toBe(422);
+  });
+});
+
+describe('the redactor of a form refusal (PLAN-sma-security-first SC3)', () => {
+  /** A fake config secret: a value the config holds that no form field carries. */
+  const CONFIG_SECRET = 'C0NFIG-dns-api-token-sentinel-value';
+  const portSet = {
+    pathKey: 'config field set',
+    params: { pointer: '/resources/machines/m1/port', new: MASKED },
+    positionals: {},
+  };
+  const portForm = () =>
+    asked({
+      title: 'Set the port',
+      commands: [
+        { pathKey: 'config field set', values: { pointer: '/resources/machines/m1/port' } },
+      ],
+    });
+
+  it("masks a config secret a refusal echoes, through the session's redactor", async () => {
+    const config = {
+      ...fleetConfig(),
+      credentials: { ssh: { privateKey: 'KEY' }, cfDnsApiToken: CONFIG_SECRET },
+    };
+    judgeFault.message = `judgement failed near ${CONFIG_SECRET}`;
+    const answer = await post(app(config), {
+      ...portForm(),
+      commands: [portSet],
+      secrets: [{ command: 0, field: 'new', value: SENTINEL }],
+    });
+    expect(states(answer.body)).toEqual(['refused']);
+    expect((answer.body.commands as { why: string }[])[0]?.why).toMatch(/judgement failed near/);
+    expect(answer.text).not.toContain(CONFIG_SECRET);
+  });
+
+  it('control: a form value a refusal echoes is still masked', async () => {
+    judgeFault.message = `judgement failed near ${SENTINEL}`;
+    const answer = await post(app(), {
+      ...portForm(),
+      commands: [portSet],
+      secrets: [{ command: 0, field: 'new', value: SENTINEL }],
+    });
+    expect(states(answer.body)).toEqual(['refused']);
+    expect((answer.body.commands as { why: string }[])[0]?.why).toMatch(/judgement failed near/);
+    expect(answer.text).not.toContain(SENTINEL);
   });
 });
 
