@@ -370,11 +370,11 @@ def _live_exporter(
 
 
 def _live_bws(error: type[Exception], env: Mapping[str, str]) -> tuple[Any, Any]:
-    """(list_rows, delete) over the bws binary, the delete taking only the entry's uuid."""
+    """(list_rows, delete) over the bws binary with the `admin` account's token (`bws-admin-token`), the delete taking only the entry's uuid."""
     try:
-        environ = bws_env.with_token(dict(env))
+        environ = bws_env.with_admin_token(dict(env))
     except bws_env.RefusalError:
-        raise error("no bws access token") from None
+        raise error("no admin bws token (%s)" % bws_env.ADMIN_FILE_NAME) from None
     binary = bws_env.binary(environ)
     if not binary:
         raise error("no bws binary")

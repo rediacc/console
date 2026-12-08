@@ -255,13 +255,13 @@ class BwsDeleter:
 
     @classmethod
     def from_env(cls, project_id: str, env: dict | None = None) -> BwsDeleter:
-        """The live deleter: `bws secret list` for the ids and `bws secret delete <id>`, output captured and dropped."""
+        """The live deleter: `bws secret list` for the ids and `bws secret delete <id>`, output captured and dropped, with the `admin` account's token (`bws-admin-token`)."""
         try:
-            environ = bws_env.with_token(env)
+            environ = bws_env.with_admin_token(env)
         except bws_env.RefusalError:
             environ = None
         if environ is None:
-            raise LifecycleError("no bws access token")
+            raise LifecycleError("no admin bws token (%s)" % bws_env.ADMIN_FILE_NAME)
         binary = bws_env.binary(environ)
         if not binary:
             raise LifecycleError("no bws binary")

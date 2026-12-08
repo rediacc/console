@@ -480,7 +480,7 @@ def test_bws_listing_refusal_names_the_first_line_of_the_reason(monkeypatch):
     def refuse(*_a, **_k):
         raise cli.bws_env.RefusalError(["first line", "second line"])
 
-    monkeypatch.setattr(cli.bws_env, "with_token", dict)
+    monkeypatch.setattr(cli.bws_env, "with_admin_token", dict)
     monkeypatch.setattr(cli.bws_env, "binary", lambda _env: "/bin/bws")
     monkeypatch.setattr(cli.bws_env, "listing", refuse)
     list_rows, _delete = cli._live_bws(RuntimeError, {})

@@ -815,13 +815,13 @@ class BwsStore:
 
     @classmethod
     def from_env(cls, project_id: str, env: dict | None = None) -> BwsStore:
-        """The live store: `bws secret list` for reads and bws-write.ts (value on stdin) for creates."""
+        """The live store: `bws secret list` for reads and bws-write.ts (value on stdin) for creates, both with the `admin` account's token (`bws-admin-token`), the only account that reads the `admin` project."""
         try:
-            environ = bws_env.with_token(env)
+            environ = bws_env.with_admin_token(env)
         except bws_env.RefusalError:
             environ = None
         if environ is None:
-            raise SecretsError("no bws access token")
+            raise SecretsError("no admin bws token (%s)" % bws_env.ADMIN_FILE_NAME)
         binary = bws_env.binary(environ)
         if not binary:
             raise SecretsError("no bws binary")
