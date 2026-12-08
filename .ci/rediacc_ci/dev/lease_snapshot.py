@@ -71,7 +71,10 @@ def _git(cwd, *args):
     """stdout of `git -C cwd args`, or None when git fails; a git that outlives its bound raises `GitTimeoutError`."""
     try:
         done = git_bounded.run(
-            ["git", "-C", str(cwd), *args], capture_output=True, text=True, timeout=60
+            ["git", "--no-optional-locks", "-C", str(cwd), *args],
+            capture_output=True,
+            text=True,
+            timeout=60,
         )
     except (OSError, subprocess.SubprocessError):
         return None
@@ -317,7 +320,7 @@ def write_coalesced(root, now=None):
 
 def spawn_write(root) -> subprocess.Popen:
     """Start `write_coalesced` for the repository `root` sits in as a detached process and return it at once: the one line a verb adds after it changes a lease, since a build reads every lease (30 to 70 s on the live tree, 2026-12-04) and no verb waits on it, and a burst of spawns runs one build at a time. The main checkout is passed by path, since the module's own checkout may be a lease or another tree. Its output goes nowhere; a failed build leaves the previous snapshot, which the guard reads as stale after its window."""
-    env = dict(os.environ, PYTHONPATH=str(paths.CI_DIR))
+    env = dict(os.environ, PYTHONPATH=str(paths.CI_DIR), GIT_OPTIONAL_LOCKS="0")
     main = main_root(root)
     return subprocess.Popen(
         [sys.executable, "-m", "rediacc_ci.dev.lease_snapshot", "write-coalesced", str(main)],

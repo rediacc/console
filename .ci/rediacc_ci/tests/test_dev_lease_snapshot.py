@@ -12,6 +12,7 @@ import os
 import re
 import subprocess
 import sys
+import threading
 import time
 
 import pytest
@@ -352,3 +353,76 @@ def test_a_failed_snapshot_spawn_never_fails_the_verb(monkeypatch):
     monkeypatch.setattr(LS, "spawn_write", boom)
     monkeypatch.setitem(worktree.COMMANDS, "lease", lambda _args: 0)
     assert worktree.main(["lease"]) == 0
+
+
+def _add_loop_while(reader, tmp_path, rounds=100):
+    """Failures of `git add` in a scratch tree while `reader()` runs in a loop beside it."""
+
+    repo = tmp_path / "scratch"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    for n in range(300):
+        (repo / f"f{n}.txt").write_text("x\n", encoding="utf-8")
+    _git(repo, "add", "-A")
+    _git(
+        repo, "commit", "-q", "--no-gpg-sign", "-m", "chore: seed", "--author=t <t@example.invalid>"
+    )
+    stop = threading.Event()
+
+    def spin():
+        while not stop.is_set():
+            reader(repo)
+
+    thread = threading.Thread(target=spin)
+    thread.start()
+    failures = []
+    try:
+        for n in range(rounds):
+            # A fresh mtime makes the next status want an opportunistic index refresh.
+            for k in range(0, 300, 3):
+                os.utime(repo / f"f{k}.txt", None)
+            (repo / "new.txt").write_text(f"{n}\n", encoding="utf-8")
+            done = subprocess.run(
+                ["git", "-C", str(repo), "add", "--", "new.txt"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            if done.returncode != 0 and "index.lock" in done.stderr:
+                failures.append(done.stderr)
+    finally:
+        stop.set()
+        thread.join()
+    return failures
+
+
+def test_the_snapshot_status_read_never_collides_with_a_writers_git_add(tmp_path):
+    failures = _add_loop_while(lambda repo: LS._dirty({".": repo}), tmp_path)
+    assert failures == []
+
+
+def test_control_a_plain_status_loop_still_collides_with_git_add(tmp_path):
+    def plain(repo):
+        subprocess.run(
+            ["git", "-C", str(repo), "status", "--porcelain=v1"],
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+
+    assert _add_loop_while(plain, tmp_path)
+
+
+def test_the_detached_build_inherits_no_optional_locks(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(
+        LS,
+        "subprocess",
+        type(
+            "S",
+            (),
+            {"Popen": staticmethod(lambda *_a, **k: seen.update(k) or object()), "DEVNULL": -3},
+        ),
+    )
+    LS.spawn_write(paths.CI_DIR.parent)
+    assert seen["env"]["GIT_OPTIONAL_LOCKS"] == "0"
