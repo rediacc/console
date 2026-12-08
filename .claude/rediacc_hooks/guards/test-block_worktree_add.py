@@ -539,7 +539,38 @@ REFUSED += [
 ]
 # The JS helper is also caught by the text reading (`_text_verdict` folds the concatenation), so only the shell rows depend on the script arm alone.
 SCRIPT_ARM_ROWS = [row for row in APART_ROWS if row[1].startswith("bash ")]
+# #e1f04bb8: a flag, a config key or a longer word holding `worktree` is not the subcommand, so it licenses no fill of a helper's unknown `*argv`. A lease's test-block_destructive_git_restore.py was refused as `git worktree add` on 2026-12-08 for these three strings beside its `_git(cwd, *argv)` helper. The controls keep the same strings and helper and pass the verb's argv literally, and each is still refused.
+NOT_SUBCOMMAND = (
+    "import subprocess\nimport sys\n\n\n"
+    "def _git(cwd, *argv):\n"
+    '    return subprocess.run(["git", "-C", cwd, *argv], check=False)\n\n\n'
+    'CASES = ["git restore --staged --worktree .", "git -C %s -c core.worktree=%s clean -fd"]\n'
+    'ROOT = "rediacc-worktrees"\n'
+    '_git(sys.argv[1], "status")\n'
+)
+pathlib.Path(FIXTURE_DIR, "not_subcommand.py").write_text(NOT_SUBCOMMAND, encoding="utf-8")
+NOT_SUBCOMMAND_ROW = (
+    "a --worktree flag, a core.worktree key and a worktrees path beside a git *argv helper",
+    "python3 %s/not_subcommand.py ." % FIXTURE_DIR,
+)
+for control_name, control_line in (
+    ("not_subcommand_helper.py", '_git(sys.argv[1], "worktree", "add", sys.argv[2])\n'),
+    (
+        "not_subcommand_argv.py",
+        'subprocess.run(["git", "worktree", "add", sys.argv[2]], check=False)\n',
+    ),
+):
+    pathlib.Path(FIXTURE_DIR, control_name).write_text(
+        NOT_SUBCOMMAND + control_line, encoding="utf-8"
+    )
+    REFUSED.append(
+        (
+            "the not-subcommand strings beside a literal worktree add: %s" % control_name,
+            "python3 %s/%s . /tmp/x" % (FIXTURE_DIR, control_name),
+        )
+    )
 FALSE_POSITIVES = [
+    NOT_SUBCOMMAND_ROW,
     (
         "a comment naming the tree beside git add",
         "python3 %s/selftest.py --selftest" % FIXTURE_DIR,
@@ -1246,6 +1277,12 @@ LETTERS_PLANT = (
 
 # THE REVERSE PLANTS (#a904d9f4): each puts back one piece of the old two-words-anywhere reading, and the false positive it caused must be refused again, so the allowed rows above cannot be green because the rows stopped reaching the arm.
 REVERSE = [
+    # #e1f04bb8: with the substring reading back, the flag, the config key and the longer word license the fill of `*argv` again.
+    (
+        "a flag, a config key or a longer word is a mention",
+        ("return bool(SUBCOMMAND_WORD.search(bare))", 'return "worktree" in bare'),
+        NOT_SUBCOMMAND_ROW,
+    ),
     (
         "the script arm reads two words anywhere",
         (
@@ -1257,7 +1294,7 @@ REVERSE = [
     (
         "a lease path licenses the argv fill",
         (
-            'return "worktree" in LEASE_ROOT_TEXT.sub(" ", text)',
+            "return bool(SUBCOMMAND_WORD.search(bare))",
             'return "worktree" in text',
         ),
         _row(FALSE_POSITIVES, "a lease path beside a built git command"),
@@ -1265,7 +1302,7 @@ REVERSE = [
     (
         "a lease path licenses the argv fill (argv shape)",
         (
-            'return "worktree" in LEASE_ROOT_TEXT.sub(" ", text)',
+            "return bool(SUBCOMMAND_WORD.search(bare))",
             'return "worktree" in text',
         ),
         _row(FALSE_POSITIVES, "a lease path beside an argv with a variable git operand"),

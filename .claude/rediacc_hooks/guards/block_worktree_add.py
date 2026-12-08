@@ -1203,9 +1203,17 @@ def _filled_sequences(sequences, mentions):
 LEASE_ROOT_TEXT = re.compile(r"\.claude/worktrees(?![\w-])(?:/[^\s'\"`]*)?")
 
 
+# A FLAG, A CONFIG KEY OR A LONGER WORD IS NOT THE SUBCOMMAND (#e1f04bb8). Measured 2026-12-08: running a lease's test-block_destructive_git_restore.py was refused as `git worktree add`, with no worktree verb in the file. Its strings `"git restore --staged --worktree ."`, `"... -c core.worktree=%s ..."` and `"rediacc-worktrees"` each held the substring, and that licensed `_filled_sequences` to fill the unknown `*argv` of its helper `["git", "-C", cwd, *argv]` with `worktree add`. So a mention is `worktree` standing as a word git can read as its subcommand: not after a word character or a `.` (`core.worktree`, `x_worktree`), not as a flag (`--worktree`, `-worktree`), not followed by a word character or `-` (`worktrees`, `worktree-x`). A bare `worktree` word, `"worktree"`, `alias.wt=worktree` and `GIT_CONFIG_VALUE_0=worktree` still are. A source escape (`\t`, `\x09`) is read as the break it spells first, so `"git\tworktree\tadd"` still names it.
+SUBCOMMAND_WORD = re.compile(r"(?<![\w.])(?<!--)(?<![\s'\"`]-)worktree(?![\w-])")
+SOURCE_ESCAPE = re.compile(
+    r"\\(?:x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4}|U[0-9a-fA-F]{8}|N\{[^}]*\}|[0-7]{1,3}|.)"
+)
+
+
 def _mentions_worktree(text):
-    """Does `text` name `worktree` outside a lease path (`.claude/worktrees[/...]`)?"""
-    return "worktree" in LEASE_ROOT_TEXT.sub(" ", text)
+    """Does `text` name `worktree` as a word that can be git's subcommand (`SUBCOMMAND_WORD`), outside a lease path (`.claude/worktrees[/...]`)?"""
+    bare = " " + SOURCE_ESCAPE.sub(" ", LEASE_ROOT_TEXT.sub(" ", text))
+    return bool(SUBCOMMAND_WORD.search(bare))
 
 
 ESCAPED_SPACE = re.compile(r"\\[nrt]")
