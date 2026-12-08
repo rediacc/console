@@ -1738,3 +1738,49 @@ def test_a_red_bench_deploy_names_its_last_line_and_prints_early(repo, fake, cap
         proof_cycle.LAST_DEPLOY_LINE.clear()
     assert "answered 403" in line_of(out, "bench")
     assert "step bench rc=1" in capsys.readouterr().err
+
+
+def test_the_red_bench_step_reaches_stderr_before_the_bench_stdout_step_line(repo, fake, capsys):
+    """Review 7b77c742.2: 'prints early' means the stderr line is already out when the cycle emits the bench stdout step line."""
+    fake.rcs["deploy_bench"] = 1
+    seen = []
+    err = []
+
+    def emit(line):
+        err.append(capsys.readouterr().err)
+        if line.startswith("step bench "):
+            seen.append("".join(err))
+
+    proof_cycle.run_cycle(
+        repo, me=ME, runners=fake.runners(), emit=emit, targets=["vm", "bench", "hostinger"]
+    )
+    assert seen
+    assert "step bench rc=1" in seen[0]
+
+
+def test_a_red_bench_preflight_never_stops_the_deploy(repo, fake):
+    """Review 7b77c742.1: a preflight that reports a non-zero rc leaves both deploys running."""
+    fake.bench_preflight = lambda _tree: fake.log("bench-preflight") or 1
+    cycle(repo, fake)
+    assert [c[0] for c in fake.calls if c[0] == "deploy"] == ["deploy", "deploy"]
+
+
+def test_run_bench_preflight_reports_a_nonzero_rc_and_an_oserror_without_raising(
+    monkeypatch, capsys
+):
+    monkeypatch.setattr(proof_cycle, "_module", lambda *_a, **_k: 3)
+    assert proof_cycle.run_bench_preflight("t") == 3
+    assert "bench preflight rc=3; deploying anyway" in capsys.readouterr().err
+
+    def boom(*_a, **_k):
+        raise OSError("no python")
+
+    monkeypatch.setattr(proof_cycle, "_module", boom)
+    assert proof_cycle.run_bench_preflight("t") == 1
+    assert "could not run (OSError: no python); deploying anyway" in capsys.readouterr().err
+
+
+def test_run_bench_preflight_is_silent_on_success(monkeypatch, capsys):
+    monkeypatch.setattr(proof_cycle, "_module", lambda *_a, **_k: 0)
+    assert proof_cycle.run_bench_preflight("t") == 0
+    assert capsys.readouterr().err == ""
