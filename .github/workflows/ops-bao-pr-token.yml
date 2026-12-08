@@ -13,12 +13,11 @@ name: Mint BAO_PR_TOKEN
 # role's max TTL was raised from 1 h to 2 h on the live store for this (lead decision
 # 2026-12-08); a role that clamps the TTL fails the run rather than storing a shorter token.
 #
-# MAIN ONLY. Triggered by schedule and workflow_dispatch, never by a pull request; the job's
+# MAIN ONLY. Triggered by workflow_dispatch (and the schedule once it returns), never by a pull request; the job's
 # if: refuses a dispatch from any other branch, and the OpenBao role `pr-minter` is bound to
 # ref main and to this workflow file.
 on:
-  schedule:
-    - cron: "7,37 * * * *"
+  # The 30-minute schedule (cron "7,37 * * * *") returns once the rediacc-ci-cd App has Secrets read and write (worklist [?] #c15040a7).
   workflow_dispatch:
 
 # Every job declares its own permissions.

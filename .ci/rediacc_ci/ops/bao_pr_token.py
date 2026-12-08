@@ -2,7 +2,7 @@
 
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_pr_token
 
-Run by `.github/workflows/ops-bao-pr-token.yml` on main every 30 minutes (agent/plans/PLAN-openbao-migration.md OB4). Pull-request jobs never get `id-token: write` (PLAN-pr-path-ephemeral-credentials.md D2), so they cannot log in to OpenBao themselves; this job logs in with its own GitHub OIDC token as the JWT role `pr-minter` on the `gha` mount, creates an orphan, non-renewable token on the token role `pr-safe` (policy: read `ci/data/pr-safe/*` only), writes it with `gh secret set BAO_PR_TOKEN`, and revokes its own login token.
+Run by `.github/workflows/ops-bao-pr-token.yml` on main, by dispatch until the rediacc-ci-cd App holds Secrets read and write and every 30 minutes after (worklist #c15040a7, agent/plans/PLAN-openbao-migration.md OB4). Pull-request jobs never get `id-token: write` (PLAN-pr-path-ephemeral-credentials.md D2), so they cannot log in to OpenBao themselves; this job logs in with its own GitHub OIDC token as the JWT role `pr-minter` on the `gha` mount, creates an orphan, non-renewable token on the token role `pr-safe` (policy: read `ci/data/pr-safe/*` only), writes it with `gh secret set BAO_PR_TOKEN`, and revokes its own login token.
 
 ENVIRONMENT (all set by the workflow step):
   ACTIONS_ID_TOKEN_REQUEST_URL / _TOKEN  set by the runner only under `permissions: id-token: write`.

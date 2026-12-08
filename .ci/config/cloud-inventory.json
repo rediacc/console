@@ -557,22 +557,6 @@
       }
     },
     {
-      "id": "cron:.github/workflows/ops-bao-pr-token.yml#7,37 * * * *",
-      "kind": "cron",
-      "ref": {
-        "workflow": ".github/workflows/ops-bao-pr-token.yml",
-        "cron": "7,37 * * * *"
-      },
-      "owner": ".ci/rediacc_ci/ops/bao_pr_token.py",
-      "purpose": "Mint the 2 h OpenBao pr-safe token and store it as the repository secret BAO_PR_TOKEN for pull-request jobs (PLAN-openbao-migration OB4)",
-      "capabilities": {
-        "stale-alarm": {
-          "stale_by": ".claude/hooks/stop/wl_schedred.py",
-          "max_age": "2h"
-        }
-      }
-    },
-    {
       "id": "cron:.github/workflows/ops-cf-usage-report.yml#23 6 * * 1",
       "kind": "cron",
       "ref": {
