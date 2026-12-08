@@ -469,6 +469,28 @@ def test_a_protected_bench_signer_is_admitted_with_a_proven_operator_answer(
     assert ASKED not in capsys.readouterr().err
 
 
+def test_the_operator_answer_line_is_printed_only_after_the_stop_held(
+    monkeypatch, tmp_path, capsys
+):
+    """Reviews 646208e7.2 and 646208e7.3: `stop_signer` prints the override line only after the missing-credential check, the delete and the read-back all held; a refused or failed stop prints none. CONTROL: a stop that holds prints it."""
+    _plant_regions(monkeypatch, tmp_path, {"eu": True, "us": True, "asia": True})
+    _operator_answered(monkeypatch, tmp_path, "2026-12-08T13:35:20.000Z")
+    here = _protected_in("eu")
+    missing = {k: v for k, v in KEYS.items() if k != "CLOUDFLARE_API_TOKEN"}
+    with pytest.raises(proof.LabError, match="is not stopped"):
+        ds.stop_signer("signer-bench-eu", asked=ASKED, run=FakeRun(), env=missing, protected=here)
+    with pytest.raises(proof.LabError, match="exited 1"):
+        ds.stop_signer("signer-bench-eu", asked=ASKED, run=FakeRun(rc=1), env=KEYS, protected=here)
+    still = FakeRun(json.dumps([{"name": ds.PRIVATE_KEY}]))
+    with pytest.raises(proof.LabError, match="still holds"):
+        ds.cut_region("eu", asked=ASKED, run=still, env=KEYS, protected=here)
+    assert ASKED not in capsys.readouterr().err
+    # control: a stop that holds prints the line
+    held = FakeRun(json.dumps([{"name": "ACCOUNT_ED25519_PUBLIC_KEY"}]))
+    ds.stop_signer("signer-bench-eu", asked=ASKED, run=held, env=KEYS, protected=here)
+    assert ASKED in capsys.readouterr().err
+
+
 @pytest.mark.parametrize("answered_at", [None, "2026-12-08T09:00:00.000Z"])
 def test_a_well_formed_minute_no_operator_answer_proves_does_not_admit(
     answered_at, monkeypatch, tmp_path

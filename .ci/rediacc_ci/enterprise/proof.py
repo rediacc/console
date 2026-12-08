@@ -293,6 +293,8 @@ class Proof:
 
     outcomes: list[Outcome] = dataclasses.field(default_factory=list)
     notes: list[str] = dataclasses.field(default_factory=list)
+    # The protected signers `_may_stop` admitted under `asked`; each gets its note once its stop held (`_stop`).
+    overridden: set[str] = dataclasses.field(default_factory=set)
     hidden: list[str] = dataclasses.field(default_factory=list)
     # The operator answer (`ASKED:<YYYY-MM-DDTHH:MM>Z`) that admits stopping a protected bench signer, or "" (`asked_refusal`).
     asked: str = ""
@@ -481,7 +483,7 @@ def _restore(lab: Lab, p: Proof, signer: str, caller: str, *, region: str = "") 
 
 
 def _may_stop(lab: Lab, p: Proof, *signers: str) -> bool:
-    """Ask before any of `signers` is stopped or cut. The lab's `stop_refusal` is asked for every signer, whatever its name, and a reason it gives refuses the stop: the name prefix never short-circuits that read (review 72da208f.1). A refused bench signer is admitted only when the run names an operator answer (`Proof.asked`, `--protected-stop-asked`) that `asked_refusal` accepts (well formed, and its minute an operator answer in this session's transcript) and the lab, asked again with it, lifts its refusal; the admission is printed as a note. With no reason given, a bench signer (`signer-bench-*`) may be stopped briefly (operator ruling ASKED:2026-12-08T11:36Z), and any other signer is a production signer and is refused, because the lab never stops one. Each refusal is a broken claim, and the caller then stops nothing; a lab error is a refusal too."""
+    """Ask before any of `signers` is stopped or cut. The lab's `stop_refusal` is asked for every signer, whatever its name, and a reason it gives refuses the stop: the name prefix never short-circuits that read (review 72da208f.1). A refused bench signer is admitted only when the run names an operator answer (`Proof.asked`, `--protected-stop-asked`) that `asked_refusal` accepts (well formed, and its minute an operator answer in this session's transcript) and the lab, asked again with it, lifts its refusal; the admission is printed as a note once that signer's stop or cut held (`_stop`, review 646208e7.3). With no reason given, a bench signer (`signer-bench-*`) may be stopped briefly (operator ruling ASKED:2026-12-08T11:36Z), and any other signer is a production signer and is refused, because the lab never stops one. Each refusal is a broken claim, and the caller then stops nothing; a lab error is a refusal too."""
     allowed = True
     for signer in signers:
         try:
@@ -493,15 +495,21 @@ def _may_stop(lab: Lab, p: Proof, *signers: str) -> bool:
                 else:
                     refusal = lab.stop_refusal(signer, asked=p.asked)
                     if not refusal:
-                        p.notes.append(
-                            f"{signer} is protected and is stopped under the operator answer {p.asked}"
-                        )
+                        p.overridden.add(signer)
         except LAB_ERRORS as exc:
             refusal = f"{type(exc).__name__}: {exc}"
         if not refusal and not signer.startswith(BENCH_SIGNER_PREFIX):
             refusal = f"{signer} is a production signer"
         allowed &= p.check(f"{signer} may be stopped", ok=not refusal, detail=refusal)
     return allowed
+
+
+def _stop(p: Proof, claim: str, signer: str, action: Callable[[], object]) -> bool:
+    """`p.attempt` for a stop or cut of `signer`; only once it held does a signer `_may_stop` admitted under the operator answer get its note (review 646208e7.3), so a failed stop never reads as a stopped signer."""
+    held = p.attempt(claim, action)
+    if held and signer in p.overridden:
+        p.notes.append(f"{signer} is protected and was stopped under the operator answer {p.asked}")
+    return held
 
 
 # -- the verbs --------------------------------------------------------------------
@@ -586,7 +594,7 @@ def verb_signer(lab: Lab, p: Proof, *, bench: bool) -> None:
     caller = callers[0]
     signer = lab.signer_of(caller)
     try:
-        if not p.attempt(f"{signer} stops", lambda: lab.stop_signer(signer, **_asked_kw(p))):
+        if not _stop(p, f"{signer} stops", signer, lambda: lab.stop_signer(signer, **_asked_kw(p))):
             return
         p.refused(
             f"{caller}: a stopped signer is named",
@@ -653,14 +661,22 @@ def _region_loss_bench(lab: Lab, p: Proof) -> None:
     p.admitted(f"{region} company renews before the cut", lab.renew(caller))
     # Every cut sits inside a try whose finally restores it, so a non-LAB error from `cut_region` itself still puts the signer back.
     try:
-        if not p.attempt(f"{other} signer is cut", lambda: lab.cut_region(other, **_asked_kw(p))):
+        if not _stop(
+            p,
+            f"{other} signer is cut",
+            f"signer-bench-{other}",
+            lambda: lab.cut_region(other, **_asked_kw(p)),
+        ):
             return
         p.admitted(f"{region} company issues with {other} cut", lab.issue(caller, "licence"))
         p.admitted(f"{region} company renews with {other} cut", lab.renew(caller))
         restored = False
         try:
-            if not p.attempt(
-                f"{region} signer is cut", lambda: lab.cut_region(region, **_asked_kw(p))
+            if not _stop(
+                p,
+                f"{region} signer is cut",
+                signer,
+                lambda: lab.cut_region(region, **_asked_kw(p)),
             ):
                 return
             p.refused(
@@ -719,8 +735,11 @@ def _region_loss_bench_placed(lab: Lab, p: Proof, regions: Sequence[str]) -> Non
         survivors = [r for r in regions if r != cut]
         # The cut sits inside a try whose finally restores it, so a non-LAB error from `cut_region` itself still puts the signer back. A failed cut (a lab error) may have half-applied, so it is restored too; restoring a signer that never stopped holds and adds no broken claim.
         try:
-            if not p.attempt(
-                f"{cut} signer is cut", functools.partial(lab.cut_region, cut, **_asked_kw(p))
+            if not _stop(
+                p,
+                f"{cut} signer is cut",
+                signers[cut],
+                functools.partial(lab.cut_region, cut, **_asked_kw(p)),
             ):
                 return
             for region in survivors:
@@ -766,7 +785,9 @@ def verb_region_loss(lab: Lab, p: Proof, *, bench: bool) -> None:
         return
     p.admitted("eu company renews before the cut", lab.renew(eu))
     try:
-        if not p.attempt("eu signer is cut", lambda: lab.cut_region("eu", **_asked_kw(p))):
+        if not _stop(
+            p, "eu signer is cut", eu_signer, lambda: lab.cut_region("eu", **_asked_kw(p))
+        ):
             return
         p.admitted("us company issues with eu cut", lab.issue(us, "licence"))
         p.admitted("us company renews with eu cut", lab.renew(us))

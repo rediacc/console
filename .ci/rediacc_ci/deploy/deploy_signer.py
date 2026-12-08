@@ -892,16 +892,12 @@ def stop_signer(
 
     The Worker is not deleted: a caller's `LICENSE_SIGNER` service binding does not reattach to a recreated Worker (account-bench answered SIGNER_UNAVAILABLE after the 2026-11-12 restart until a full deploy_bench). A signer without its private key refuses with SIGNER_KEY_UNSET, which its callers read as SIGNER_UNAVAILABLE. The secret list is read back after the delete, and a list still naming the key is a LabError.
 
-    A bench signer is admitted by `stop_refusal` (ASKED:2026-12-08T11:36Z) only when the declaration refuses nothing in its region, or when `asked` names an operator answer that lifts a declared-subscription refusal, which is printed to stderr; a production signer stays refused. Refused before the delete unless every name the redeploy refuses without (`deploy`'s check: CLOUDFLARE_API_TOKEN and both key names) is bound: on 2026-11-12 `proof signer --bench` without the deploy-signer profile stopped signer-bench-eu, failed the restart on the missing key and left bench signing down (SIGNER_UNAVAILABLE). A restart can still fail on Cloudflare's side; this refuses only what is knowable before the delete."""
+    A bench signer is admitted by `stop_refusal` (ASKED:2026-12-08T11:36Z) only when the declaration refuses nothing in its region, or when `asked` names an operator answer that lifts a declared-subscription refusal, which is printed to stderr once the stop held; a production signer stays refused. Refused before the delete unless every name the redeploy refuses without (`deploy`'s check: CLOUDFLARE_API_TOKEN and both key names) is bound: on 2026-11-12 `proof signer --bench` without the deploy-signer profile stopped signer-bench-eu, failed the restart on the missing key and left bench signing down (SIGNER_UNAVAILABLE). A restart can still fail on Cloudflare's side; this refuses only what is knowable before the delete."""
     _require_bench_signer(signer)
     refusal = stop_refusal(signer, protected=protected)
-    if refusal and asked:
+    overridden = bool(refusal and asked)
+    if overridden:
         refusal = stop_refusal(signer, asked=asked, protected=protected)
-        if not refusal:
-            print(
-                "%s is protected and is stopped under the operator answer %s" % (signer, asked),
-                file=sys.stderr,
-            )
     if refusal:
         raise proof.LabError(refusal)
     source = os.environ if env is None else env
@@ -921,6 +917,12 @@ def stop_signer(
     if PRIVATE_KEY in secret_names(signer, run=run):
         raise proof.LabError(
             "%s still holds %s after wrangler secret delete" % (signer, PRIVATE_KEY)
+        )
+    if overridden:
+        # Printed only once the stop held (review 646208e7.2): a refused or failed stop never reads as a stopped signer.
+        print(
+            "%s is protected and was stopped under the operator answer %s" % (signer, asked),
+            file=sys.stderr,
         )
 
 

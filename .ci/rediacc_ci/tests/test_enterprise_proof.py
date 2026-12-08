@@ -992,6 +992,24 @@ def test_a_protected_bench_signer_is_stopped_with_a_proven_operator_answer(
         assert not any(ASKED in line for line in lines)
 
 
+def test_the_operator_answer_note_is_printed_only_after_the_stop_held(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: pathlib.Path
+) -> None:
+    """Reviews 646208e7.2 and 646208e7.3: the note naming a protected signer stopped under the operator answer is printed only once the stop or cut held, so a failed stop never reads as a stopped signer. CONTROL: the same run whose stop holds prints it."""
+    operator_answered(monkeypatch, tmp_path, "2026-12-08T13:35:20.000Z")
+    for verb, driver in (("signer", "stop_signer"), ("region-loss", "cut_region")):
+        lab = FakeLab(stop_refusals={"signer-bench-eu": PRODUCTION}, raise_on=driver)
+        rc, lines = run_asked(verb, lab, ASKED)
+        assert rc == 1, (verb, lines)
+        assert driver in lab.calls, (verb, lab.calls)
+        assert not any(line.startswith("note") and ASKED in line for line in lines), (verb, lines)
+        # control: the stop holds, and the note is printed
+        lab = FakeLab(stop_refusals={"signer-bench-eu": PRODUCTION})
+        rc, lines = run_asked(verb, lab, ASKED)
+        assert rc == 0, (verb, lines)
+        assert any(line.startswith("note") and ASKED in line for line in lines), (verb, lines)
+
+
 @pytest.mark.parametrize("answered_at", [None, "2026-12-08T09:00:00.000Z"])
 def test_a_well_formed_minute_no_operator_answer_proves_admits_nothing(
     answered_at: str | None, monkeypatch: pytest.MonkeyPatch, tmp_path: pathlib.Path
