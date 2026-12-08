@@ -741,13 +741,19 @@ def _submodule_refusal(sub, args, repo, root, depth):
 
 def _shares_stash(repo, root):
     """Whether `repo` is a tree linked to `root`'s repository: the same `--git-common-dir`, so the same `refs/stash`."""
-    dirs = [
+    repo_dir, root_dir = (
         commit_policy.git(
             ["rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=d, foreign=True
         )
         for d in (repo, root)
-    ]
-    return bool(dirs[0]) and os.path.realpath(dirs[0]) == os.path.realpath(dirs[1] or "")
+    )
+    if not repo_dir:
+        return (
+            False  # not a git tree: a stash there fails on its own and touches no shared refs/stash
+        )
+    if not root_dir:
+        return True  # this checkout's own common dir is unreadable: refuse rather than guess the stash is not shared
+    return os.path.realpath(repo_dir) == os.path.realpath(root_dir)
 
 
 def _walked_refusal(cmd, root, base, depth=0):
