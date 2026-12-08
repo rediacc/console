@@ -220,10 +220,27 @@ def refresh(root, baseline_path):
             print("refresh: cannot read the secrets of %s" % gh_repo, file=sys.stderr)
             return 1
         own = set(repo_own.split())
+        # ENVIRONMENT SECRETS are invisible to repos/<r>/actions/secrets: the release workflows read BWS_RELEASE_ACCESS_TOKEN from the `release` and `release-stable` environments (operator ruling ASKED:2026-12-08T16:53Z), so the repo list alone recorded it as absent. Only a job naming the environment can read one; check:ci-secret-scope enforces that half.
+        env_names = gh(["api", f"repos/{gh_repo}/environments", "--jq", ".environments[]?.name"])
+        env_own = {}
+        for env in (env_names or "").split():
+            listed = gh(
+                ["api", f"repos/{gh_repo}/environments/{env}/secrets", "--jq", ".secrets[].name"]
+            )
+            if listed is None:
+                print(
+                    "refresh: cannot read the secrets of environment %s of %s" % (env, gh_repo),
+                    file=sys.stderr,
+                )
+                return 1
+            for secret in listed.split():
+                env_own.setdefault(secret, env)
         entry = {}
         for n in sorted(names):
             if n in own:
                 entry[n] = {"reachable": True, "via": "repo"}
+            elif n in env_own:
+                entry[n] = {"reachable": True, "via": f"environment:{env_own[n]}"}
             elif n in org:
                 vis = org[n]
                 if vis in ("all", "private"):
