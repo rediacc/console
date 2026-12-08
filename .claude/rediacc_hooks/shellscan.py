@@ -5769,14 +5769,25 @@ def python_bindings(tree):
     return bound
 
 
-# A WRITE UNDER A FRESH TEMPORARY DIRECTORY LANDS ON NO FILE A GUARD PROTECTS. `with tempfile.TemporaryDirectory() as d: open(os.path.join(d, 'agent/ledgers/x.jsonl'), 'a')` writes inside a directory the program itself just created, yet the literal reading (`_program_writes`) dropped `d` and placed the literal under the cwd, so every guard reading the walk saw a repo store write. `python_temp_rooted` is the one answer to "is this target rooted there", shared with block_agent_store_shell_write's own AST reading, and it admits only what it can prove: every binding of every name it follows is read (a parameter, a loop variable over unread values, an import, an `except`/`match` capture or a `global` makes the name unproven), every later part is literal text that cannot leave the directory (no absolute part, no `..`, no attribute, subscript or call other than str/int/len), and the whole program is withdrawn when it links out of a temporary directory, rebinds `tempfile.tempdir`, writes the environment, or reaches its own namespace (exec, eval, globals). A `dir=` argument, or TMPDIR, TEMP or TMP set on the command line, roots the directory wherever it names, so neither is temp-rooted.
+# A WRITE UNDER A FRESH TEMPORARY DIRECTORY LANDS ON NO FILE A GUARD PROTECTS. `with tempfile.TemporaryDirectory() as d: open(os.path.join(d, 'agent/ledgers/x.jsonl'), 'a')` writes inside a directory the program itself just created, yet the literal reading (`_program_writes`) dropped `d` and placed the literal under the cwd, so every guard reading the walk saw a repo store write. `python_temp_rooted` is the one answer to "is this target rooted there", shared with block_agent_store_shell_write's own AST reading, and it admits only what it can prove: every binding of every name it follows is read (a parameter, a loop variable over unread values, an import, an `except`/`match` capture or a `global` makes the name unproven), every later part is literal text that cannot leave the directory (no absolute part, no `..`, no attribute, subscript or call other than str/int/len), and the whole program is withdrawn when it links out of a temporary directory, rebinds `tempfile.tempdir`, writes the environment, imports a link function under any name, or reaches its own namespace (exec, eval, globals, getattr). A `dir=` argument, or TMPDIR, TEMP or TMP set on the command line, roots the directory wherever it names, so neither is temp-rooted.
 _PY_TEMP_MAKERS = frozenset(("mkdtemp", "TemporaryDirectory"))
 _PY_TEMP_BUILDERS = frozenset(
     ("Path", "PurePath", "PosixPath", "join", "joinpath", "str", "fspath", "abspath", "normpath")
 )
 _PY_TEMP_LINKS = frozenset(("symlink", "symlink_to", "hardlink_to", "link"))
 _PY_TEMP_TAINT_NAMES = frozenset(
-    ("exec", "eval", "compile", "globals", "locals", "vars", "setattr", "__import__", "putenv")
+    (
+        "exec",
+        "eval",
+        "compile",
+        "globals",
+        "locals",
+        "vars",
+        "setattr",
+        "getattr",
+        "__import__",
+        "putenv",
+    )
 )
 _PY_TEMP_TAINT_ATTRS = frozenset(("__dict__", "putenv", "tempdir", "setattr"))
 _PY_ENVIRON_READS = frozenset(("get", "copy", "keys", "values", "items"))
@@ -6004,6 +6015,9 @@ def python_temp_rooted(tree, env=None):
         if any(name in (env or {}) for name in _PY_TEMP_ENV):
             return True
         for node in ast.walk(tree):
+            # A link call reached under another name (`from os import symlink as s`, `getattr(os, 'symlink')`) is one this reading cannot check (review 692504d9.2).
+            if isinstance(node, ast.alias) and node.name.rsplit(".", 1)[-1] in _PY_TEMP_LINKS:
+                return True
             if isinstance(node, ast.Name) and node.id in _PY_TEMP_TAINT_NAMES:
                 return True
             if isinstance(node, ast.Attribute) and node.attr in _PY_TEMP_TAINT_ATTRS:

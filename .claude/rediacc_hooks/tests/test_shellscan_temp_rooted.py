@@ -137,6 +137,18 @@ PLACED = [
         "exec('d = 1')\nd = tempfile.mkdtemp()\nopen(os.path.join(d, 'agent/ledgers/x.jsonl'), 'a')",
     ),
     (
+        "a link function imported under another name",
+        "from os import symlink as s\nW = pathlib.Path(tempfile.mkdtemp())\ns('/home', W / 'l')\n(W / 'l' / 'agent/ledgers/x.jsonl').write_text('x')",
+    ),
+    (
+        "a link function reached through getattr",
+        "W = pathlib.Path(tempfile.mkdtemp())\ngetattr(os, 'symlink')('/home', W / 'l')\n(W / 'l' / 'agent/ledgers/x.jsonl').write_text('x')",
+    ),
+    (
+        "a later part read from argv",
+        "W = pathlib.Path(tempfile.mkdtemp())\n(W / sys.argv[1] / 'agent/ledgers/x.jsonl').write_text('x')",
+    ),
+    (
         "a temporary world beside a real store write",
         "with tempfile.TemporaryDirectory() as d:\n    open(os.path.join(d, 'a.txt'), 'a')\nopen('agent/ledgers/x.jsonl', 'a')",
     ),
