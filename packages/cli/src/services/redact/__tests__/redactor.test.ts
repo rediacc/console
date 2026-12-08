@@ -220,6 +220,15 @@ function maskedChunkByChunk(
 }
 
 describe('a secret split across chunks of a stream', () => {
+  it('control: the first-arrival check fails for a consumer that masks nothing', () => {
+    const stream = SPLIT_STREAMS[0]!;
+    const passthrough = { redact: (text: string) => text } as ReturnType<typeof sessionRedactor>;
+    const secret = stream.secrets[0]!;
+    const cut = stream.whole.indexOf(secret) + secret.length + 1;
+    const arrivals = maskedAfterEachArrival(passthrough, [stream.whole.slice(0, cut), stream.whole.slice(cut)]);
+    expect(arrivals[0]).toContain(secret);
+  });
+
   for (const stream of SPLIT_STREAMS) {
     it(`is masked whole at every split point: ${stream.name}`, () => {
       const whole = stream.whole;
@@ -231,7 +240,14 @@ describe('a secret split across chunks of a stream', () => {
         const arrivals = maskedAfterEachArrival(sessionRedactor(), chunks);
         const last = arrivals[arrivals.length - 1]!;
         expect(last, `cut ${cut}`).toBe(reference);
-        // Before the second chunk lands, the first arrival holds a fragment only; no whole secret is exposed by masking.
+        // The intermediate arrival never exposes a whole secret, except one that ends exactly at the cut: an
+        // unterminated URL password cannot be recognised before its '@' arrives.
+        const intermediate = arrivals[0]!;
+        for (const secret of stream.secrets) {
+          const endsAtCut = whole.indexOf(secret) + secret.length === cut;
+          if (!endsAtCut) expect(intermediate, `cut ${cut} first arrival`).not.toContain(secret);
+        }
+        // The final arrival leaks no fragment either.
         for (const secret of stream.secrets) expect(leaksFragment(last, secret), `cut ${cut}`).toBe(false);
         const naive = maskedChunkByChunk(sessionRedactor(), chunks);
         if (stream.secrets.some((secret) => leaksFragment(naive, secret))) leakedChunkByChunk = true;
