@@ -261,3 +261,5 @@
 {"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-fu-security-now.md","sig":"08d3c558","clause":"all","state":"landed","ref":"0205a6cdca463f35433e5c2aab29fa33aed2b69a","at":"2026-12-08T04:27:27Z"}
 {"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-fu-foundation.md","sig":"9e07ba39","clause":"all","state":"landed","ref":"25c100f9e347b48c12ec4108a1713a2adb7b9584","at":"2026-12-08T10:05:08Z"}
 {"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-fu-foundation.md","sig":"39d80499","clause":"all","state":"landed","ref":"3c1ba7cfe754d993ef3dae8d4df5ef8aed2122a1","at":"2026-12-08T10:05:08Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-sma-guardrails.md","sig":"95a77a59","clause":"all","state":"landed","ref":"a45cc11729d0d5f7495cd9a4fe57deeba3e76cbc","at":"2026-12-08T18:59:21Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-sma-secrets.md","sig":"dafa666c","clause":"all","state":"landed","ref":"d848c7765607d8c7d10c3c1fb3291466d4754f96","at":"2026-12-08T18:59:22Z"}
