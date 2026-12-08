@@ -6,6 +6,8 @@
     "agent/INDEX.md",
     ".ci/config/shards/*.json",
     ".ci/config/plan-boxes.json",
-    "**/.translation-hashes.json"
+    "**/.translation-hashes.json",
+    "scripts/data/doc-registry.md",
+    "docs/ci-overhaul/07-port-brief.md"
   ]
 }
