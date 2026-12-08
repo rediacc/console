@@ -5,6 +5,8 @@ A fix committed before its finding id was known never names the id (commits are 
 
 from __future__ import annotations
 
+import contextlib
+
 import pytest
 
 from rediacc_hooks.tests import test_review_fix_in_lease as base
@@ -42,6 +44,33 @@ def test_the_sha_is_the_leases_oldest_unlanded_commit(repo):
     first = _commit(tree, "fix(x): one")
     _commit(tree, "fix(x): two", text="a = 2\nb = 3\n")
     assert W.review_fixes(repo, [FID], items=[_item()])[FID]["sha"] == first
+
+
+def test_the_sha_is_the_oldest_unlanded_commit_touching_the_findings_file(repo):
+    tree = _lease(repo, "w1")
+    _commit(tree, "chore(x): elsewhere", rel="g.py", text="c = 1\n")
+    fix = _commit(tree, "fix(x): release the lock")
+    assert W.review_fixes(repo, [FID], items=[_item()])[FID]["sha"] == fix
+
+
+def test_control_a_lease_whose_unlanded_commits_touch_another_file(repo):
+    # Review bc5023f5.1: a land item naming the finding does not clear it when the lease's commits never touch the file the finding names.
+    tree = _lease(repo, "w1")
+    _commit(tree, "fix(x): something else", rel="g.py", text="c = 1\n")
+    failures: list[str] = []
+    assert W.review_fixes(repo, [FID], items=[_item()], failures=failures) == {}
+    assert failures == [], failures
+
+
+def test_a_finding_without_a_readable_review_record_names_its_failure(repo):
+    tree = _lease(repo, "w1")
+    _commit(tree, "fix(x): release the lock")
+    for path in R.branch_dir(repo, base.BRANCH).glob("*.md"):
+        path.unlink()
+    failures: list[str] = []
+    assert W.review_fixes(repo, [FID], items=[_item()], failures=failures) == {}
+    assert len(failures) == 1, failures
+    assert failures[0].startswith("finding %s: 0 review records" % FID), failures
 
 
 def test_control_the_item_names_another_finding(repo):
@@ -105,15 +134,41 @@ def test_control_the_stop_hook_ignores_a_peers_land_item(repo):
     assert "unlanded lease" not in note
 
 
-def test_the_stop_hook_records_an_unreadable_land_lease(repo, monkeypatch):
+@contextlib.contextmanager
+def _saved_read_failures():
+    """CK.READ_FAILURES emptied inside and put back as it was on the way out (review bc5023f5.2): it is a module global the later cases of the process read."""
+    saved = dict(CK.READ_FAILURES)
+    CK.READ_FAILURES.clear()
+    try:
+        yield CK.READ_FAILURES
+    finally:
+        CK.READ_FAILURES.clear()
+        CK.READ_FAILURES.update(saved)
+
+
+@pytest.fixture
+def read_failures():
+    with _saved_read_failures() as got:
+        yield got
+
+
+def test_the_stop_hook_records_an_unreadable_land_lease(repo, monkeypatch, read_failures):
     tree = _lease(repo, "w1")
     _commit(tree, "fix(x): release the lock")
     monkeypatch.setattr(W, "unlanded_commits", lambda *_a, **_k: None)
-    CK.READ_FAILURES.clear()
     block, _bad, _note = CK.commit_review_texts(repo, _state(repo), {}, [_item()], ME)
     assert FID in block, block
-    assert "lease w1" in CK.READ_FAILURES["commit-review-land-items"]
-    assert "commit-review-lease-fixes" not in CK.READ_FAILURES
+    assert "lease w1" in read_failures["commit-review-land-items"]
+    assert "commit-review-lease-fixes" not in read_failures
+
+
+def test_the_read_failures_seam_restores_the_global():
+    with _saved_read_failures():
+        CK.READ_FAILURES["outer"] = "kept"
+        with _saved_read_failures() as inner:
+            assert inner == {}
+            inner["planted"] = "x"
+        assert CK.READ_FAILURES == {"outer": "kept"}
 
 
 def test_control_without_items_the_finding_still_blocks(repo):

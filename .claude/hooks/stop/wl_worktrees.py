@@ -1275,7 +1275,7 @@ def review_fixes(root, finding_ids, items=(), failures=None):
 
     Every lease with a readable record is read, a peer's too: the fix is on its way either way, and the lease's own session is held to landing it (`worktree-unlanded`). A tree at the live tip costs no git call; a tree with commits costs one `git log`, and the landed reading (`unlanded_commits`) runs only for a lease whose message names a wanted finding. A lease git cannot read holds no fix, so its finding keeps blocking.
 
-    A finding no commit message names is still on its way when one of `items` (worklist records the caller already narrowed to its own session) is in flight (state `>`) with a `land:<lease id>` worker and names the finding as a whole token (`_names_finding`) in its text, last note or lease note, and that lease's record reads and it still holds an unlanded commit: a fix committed before its finding id was known is never amended, so the item waiting for its landing is what ties the two. The answer is the same row with `sha` the lease's oldest unlanded commit (the first repo in name order holding one). A lease with no record, a broken one or nothing unlanded does not count; one whose live tip or landed reading cannot be read does not count either, and its reason is appended to `failures` (a list, when the caller passes one) so the caller records it."""
+    A finding no commit message names is still on its way when one of `items` (worklist records the caller already narrowed to its own session) is in flight (state `>`) with a `land:<lease id>` worker and names the finding as a whole token (`_names_finding`) in its text, last note or lease note, and that lease's record reads and it still holds an unlanded commit that touches the file the finding names (its review record's repo and path, `_finding_paths`): a fix committed before its finding id was known is never amended, so the item waiting for its landing is what ties the two, and the touched file is what keeps an item naming the wrong lease from clearing it (review bc5023f5.1). The answer is the same row with `sha` the lease's oldest unlanded commit touching that file. A lease with no record, a broken one, nothing unlanded or no unlanded commit touching the file does not count; one whose live tip, landed reading or touched files cannot be read does not count either, nor does a finding whose review record cannot be read, and each reason is appended to `failures` (a list, when the caller passes one) so the caller records it."""
     wanted = [fid for fid in dict.fromkeys(finding_ids or ()) if fid]
     if not wanted:
         return {}
@@ -1325,11 +1325,13 @@ def review_fixes(root, finding_ids, items=(), failures=None):
                         "owner": str(record.get("owner") or "")[:8],
                         "path": str(record.get("path") or ""),
                     }
-    for fid in wanted:
-        if fid in out:
+    asked = {fid: _land_items_naming(items, fid) for fid in wanted if fid not in out}
+    paths = _finding_paths(root, [fid for fid, leases in asked.items() if leases], failures)
+    for fid, leases in asked.items():
+        if fid not in paths:
             continue
-        for lease_id in _land_items_naming(items, fid):
-            found = _oldest_unlanded(world, lease_id, landing_branch, failures)
+        for lease_id in leases:
+            found = _oldest_unlanded(world, lease_id, landing_branch, failures, paths[fid])
             if found:
                 record = world["records"][lease_id]
                 out[fid] = {
@@ -1356,8 +1358,59 @@ def _land_items_naming(items, finding_id):
     return sorted(leases)
 
 
-def _oldest_unlanded(world, lease_id, landing_branch, failures):
-    """(repo, sha) of lease `lease_id`'s oldest unlanded commit, the first repo in name order holding one, or None when it holds none, has no readable record, or cannot be read; an unreadable tip or landed reading appends its reason to `failures` (when a list)."""
+def _finding_paths(root, finding_ids, failures):
+    """{finding id: (lease repo key, repo-relative path)} of each of `finding_ids`, read from its review record on the checkout's branch (`agent/reviews/<branch>/<sha8>*.md`, the finding's `file` and the review's `Repo:`, `console` read as `CONSOLE`). A finding whose record is missing, unreadable, ambiguous or without that finding is left out and its reason appended to `failures` (when a list), so it keeps blocking."""
+    if not finding_ids:
+        return {}
+    import wl_review
+
+    def fail(fid, why):
+        if failures is not None:
+            failures.append("finding %s: %s" % (fid, why))
+
+    branch = wl_review.current_branch(root)
+    if not branch:
+        for fid in finding_ids:
+            fail(fid, "the checkout is on no branch, so its review record cannot be found")
+        return {}
+    folder = wl_review.branch_dir(root, branch)
+    out: dict[str, tuple[str, str]] = {}
+    for fid in finding_ids:
+        sha8 = fid.split(".", 1)[0]
+        hits = sorted(folder.glob("%s*.md" % sha8)) if re.fullmatch(r"[0-9a-f]{4,40}", sha8) else []
+        if len(hits) != 1:
+            fail(fid, "%d review records match %s under %s" % (len(hits), sha8, folder))
+            continue
+        review, err = wl_review.read_review(hits[0])
+        if review is None:
+            fail(fid, "review record %s: %s" % (hits[0].name, err))
+            continue
+        finding = next((f for f in review.findings if f.id == fid), None)
+        if finding is None or not finding.file:
+            fail(fid, "review record %s names no file for it" % hits[0].name)
+            continue
+        repo = CONSOLE if review.repo in ("", "console") else review.repo
+        out[fid] = (repo, finding.file)
+    return out
+
+
+def _touching(tree, shas, path):
+    """The members of `shas` (in their order) whose own change touches `path`, or None when git could not say."""
+    if not shas:
+        return []
+    text = _git(tree, "log", "--no-walk=unsorted", "--format=%x1e%H", "--name-only", *shas, "--")
+    if text is None:
+        return None
+    hit = set()
+    for entry in text.split("\x1e"):
+        lines = [ln.strip() for ln in entry.strip().splitlines() if ln.strip()]
+        if lines and path in lines[1:]:
+            hit.add(lines[0])
+    return [sha for sha in shas if sha in hit]
+
+
+def _oldest_unlanded(world, lease_id, landing_branch, failures, target):
+    """(repo, sha) of lease `lease_id`'s oldest unlanded commit that touches `target` (lease repo key, repo-relative path), or None when it holds none, has no readable record, does not hold that repo, or cannot be read; an unreadable tip, landed reading or touched-file reading appends its reason to `failures` (when a list)."""
     record = world["records"].get(lease_id)
     repos = world["leases"].get(lease_id)
     if not record or record.get("broken") or not repos:
@@ -1375,21 +1428,23 @@ def _oldest_unlanded(world, lease_id, landing_branch, failures):
             return None
     pins = world["pins"].get(lease_id) or {}
     base = record.get("base") or {}
-    for repo in sorted(repos):
-        row = repos[repo]
-        tip = tips.get(repo, "")
-        if not tip:
-            fail("no live tip for repo %s" % repo)
-            return None
-        left = unlanded_commits(
-            row["path"], row["head"], pins.get(repo, ""), tip, base.get(repo, "")
-        )
-        if left is None:
-            fail("git could not read the unlanded commits of repo %s" % repo)
-            return None
-        if left:
-            return repo, left[0]
-    return None
+    repo, path = target
+    row = repos.get(repo)
+    if not row:
+        return None
+    tip = tips.get(repo, "")
+    if not tip:
+        fail("no live tip for repo %s" % repo)
+        return None
+    left = unlanded_commits(row["path"], row["head"], pins.get(repo, ""), tip, base.get(repo, ""))
+    if left is None:
+        fail("git could not read the unlanded commits of repo %s" % repo)
+        return None
+    hits = _touching(row["path"], left, path)
+    if hits is None:
+        fail("git could not read the files the unlanded commits of repo %s touch" % repo)
+        return None
+    return (repo, hits[0]) if hits else None
 
 
 def finished_at(root, lease_id, record=None):
