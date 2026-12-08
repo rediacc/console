@@ -902,3 +902,51 @@ def test_a_partial_box_owed_to_a_live_run_is_not_code_start(tmp_path):
     root2, sigs2 = _own_plan(tmp_path / "solo", solo)
     bind2 = {(REL, sigs2["C5"]): {**bind[(REL, sigs["C5"])], "sig": sigs2["C5"]}}
     assert _own_row(root2, sigs2, "C5", bindings=bind2).cls == "CODE-START"
+
+
+# ---- the review cluster's staffing ---------------------------------------------
+
+RF_SEEDS = [
+    {"kind": "review", "ref": "17dbf8ad 17dbf8ad.1", "text": "medium a.py:1 one"},
+    {"kind": "review", "ref": "17e4b410 17e4b410.1", "text": "medium b.py:2 two"},
+    {"kind": "review", "ref": "1a700145 1a700145.1", "text": "medium c.py:3 three"},
+]
+RF_BEFORE_ROUND = "2026-12-04T05:00:00Z"
+
+
+def _rf_item(text):
+    """An in-flight item of this session first written before the round began (`NOW`)."""
+    return {
+        "id": "8c0c3377",
+        "state": ">",
+        "owner": ME,
+        "text": text,
+        "first": RF_BEFORE_ROUND,
+        "upd": RF_BEFORE_ROUND,
+    }
+
+
+def _rf_free(root, items):
+    model = _compile(root, seeds=RF_SEEDS, items=items, since=NOW)
+    assert [c.id for c in model.clusters if c.review] == [S.REVIEW_CLUSTER_ID]
+    return S.REVIEW_CLUSTER_ID in model.free
+
+
+def test_an_in_flight_item_naming_every_finding_id_staffs_the_review_cluster(root):
+    """The misfire of 2026-12-08: the survey listed the review cluster as free while an in-flight item named all its findings, though `capacity` read the item and stood down."""
+    named = _rf_item("review findings 17e4b410.1 17dbf8ad.1 1a700145.1, writer in a lease")
+    assert not _rf_free(root, [named])
+
+
+def test_control_an_item_naming_only_some_finding_ids_leaves_the_review_cluster_free(root):
+    some = _rf_item("review findings 17e4b410.1 17dbf8ad.1, writer in a lease")
+    assert _rf_free(root, [some])
+
+
+def test_control_no_item_leaves_the_review_cluster_free(root):
+    assert _rf_free(root, [])
+
+
+def test_control_a_closed_item_naming_every_finding_id_leaves_the_review_cluster_free(root):
+    done = _rf_item("review findings 17e4b410.1 17dbf8ad.1 1a700145.1")
+    assert _rf_free(root, [{**done, "state": "x"}])

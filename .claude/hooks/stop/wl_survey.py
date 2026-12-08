@@ -1121,6 +1121,13 @@ def classify_seeds(seeds, rows, judged) -> list[Seed]:
     return out
 
 
+def _round_since(root, session, now):
+    """The start of the round being compiled as `capacity` reads it: the instant of this session's latest recorded round, else the lookback window before `now` (`wl_writersnow.window_start`)."""
+    import wl_writersnow as W
+
+    return W.window_start(W.read_rounds(root), session, now)
+
+
 def gather_seeds(root, session, items, now) -> list[dict]:
     """The seeds of a round starting `now`, read the way `wl_writersnow.start_round` reads them (the window since this session's previous round, the review records and the captured reports)."""
     import wl_writersnow as W
@@ -1212,12 +1219,13 @@ def compile_survey(
     trees=None,
     graph=None,
     resolve=None,
+    since=None,
 ) -> Model:
     """The survey model of the checkout at `root`.
 
     `resolve` reads the `until:` clauses of the `runner-hold:` items (`wl_writersnow.runner_status`; None: the real `wl_writersnow.hold_resolver(root, items, session)`). A hold whose every clause holds gives its target the state `released`, which the `## Staffing` cell shows, which counts as unstaffed for `quiet`, and which moves the `state_sig`.
 
-    `plans` are the plan rels of the round (default: the `## Promoted` entries of QUEUE.md). `items` are the worklist records and `session` the session they are read for (the runner and hold tokens, the staffed clusters). `bindings` is `wl_boxaudit.bindings`'s answer ({(rel, sig): row}; None reads it), `ready` the (ready, skipped) pair of `wl_boxready.ready_boxes` (None reads it with `probe`), `probe` a `wl_boxready.NeedsProbe` (None: `default_probe(root)`), `trees` the lease trees the absence check reads (None: `default_trees(root)`), `seeds` the `collect_seeds` rows (None: no seed; `gather_seeds` reads them), `judgments` the ledger rows (None reads the ledger), `now` the instant the runner and hold tokens are aged against (None: `wl_core.utcnow()`), `live_ids` the live worker ids (of which only the agents, `wl_writersnow.live_agent_ids`, staff a cluster).
+    `plans` are the plan rels of the round (default: the `## Promoted` entries of QUEUE.md). `items` are the worklist records and `session` the session they are read for (the runner and hold tokens, the staffed clusters). `bindings` is `wl_boxaudit.bindings`'s answer ({(rel, sig): row}; None reads it), `ready` the (ready, skipped) pair of `wl_boxready.ready_boxes` (None reads it with `probe`), `probe` a `wl_boxready.NeedsProbe` (None: `default_probe(root)`), `trees` the lease trees the absence check reads (None: `default_trees(root)`), `seeds` the `collect_seeds` rows (None: no seed; `gather_seeds` reads them), `judgments` the ledger rows (None reads the ledger), `now` the instant the runner and hold tokens are aged against (None: `wl_core.utcnow()`), `live_ids` the live worker ids (of which only the agents, `wl_writersnow.live_agent_ids`, staff a cluster), `since` the round's start that an item must be first written at or after to staff the review cluster by naming its id (None: `wl_writersnow.window_start` over the recorded rounds).
     """
     import wl_boxready as B
     import wl_core as C
@@ -1283,11 +1291,22 @@ def compile_survey(
         W._staffing_read(staffing, "agents", lambda: W.live_agent_ids(root, session, live_ids)),
         W._staffing_read(staffing, "bound", lambda: W.in_flight_sigs(bindings)),
     )
-    free = tuple(
-        c.id
-        for c in clusters
-        if c.id not in on_hold and (c.review or (c.sigs and not any(s in named for s in c.sigs)))
+    # The review cluster is free unless `wl_writersnow.review_cluster_staffed` says it is staffed, the decision `capacity` makes on the same items: an item of this session first written since the round began names its id, or one in-flight item names every finding id its seeds carry.
+    review_staffed = W.review_staffed(
+        items,
+        session,
+        since if since is not None else _round_since(root, session, now or C.utcnow()),
     )
+    review_ids = [c.id for c in clusters if c.review]
+    review_refs = " ".join(_one_line(s.ref, 40) for s in seed_rows if s.kind == "review")
+
+    def _free(c) -> bool:
+        if c.review:
+            cluster = {"id": c.id, "findings": W.FINDING_ID_RE.findall(review_refs)}
+            return not W.review_cluster_staffed(review_staffed, items, session, cluster, review_ids)
+        return bool(c.sigs and not any(s in named for s in c.sigs))
+
+    free = tuple(c.id for c in clusters if c.id not in on_hold and _free(c))
     unstaffed = [
         t for t, v in targets.items() if v["startable"] and v["state"] in W.UNSTAFFED_STATES
     ]
