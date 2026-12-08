@@ -12,11 +12,10 @@ import pytest
 from rediacc_hooks.tests import wlfix
 
 CHECKS = wlfix.import_wl("wl_checks")
-REVIEW = wlfix.import_wl("wl_review")
 
+# wl_review left this shared rule in cfe23bf199: it judges a land record by land_tool_live (the landing tool's own argv, exe, cwd and start ticks), covered by test_wl_review_land_marker.py, so only the Stop hook reader is here.
 READERS = [
     pytest.param(CHECKS.land_holder_alive, id="wl_checks"),
-    pytest.param(REVIEW._land_holder_alive, id="wl_review"),
 ]
 
 
@@ -52,8 +51,10 @@ def test_control_a_zombie_holds_nothing(reader, tmp_path):
     assert not reader(pid, proc=str(tmp_path))
 
 
-@pytest.mark.parametrize("name", ["wl_checks.py", "wl_review.py"])
-def test_no_hook_keeps_its_own_copy_of_the_words(name):
+@pytest.mark.parametrize(
+    ("name", "reader"), [("wl_checks.py", "land_holder_alive"), ("wl_review.py", "land_tool_live")]
+)
+def test_no_hook_keeps_its_own_copy_of_the_words(name, reader):
     source = (wlfix.STOP_DIR / name).read_text(encoding="utf-8")
     assert "LAND_WORDS =" not in source, "%s carries its own words of a running land again" % name
-    assert "land_holder_alive" in source
+    assert reader in source
