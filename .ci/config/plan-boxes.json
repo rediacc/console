@@ -5938,18 +5938,18 @@
       "owner": "5646b51c",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 5,
-      "done": 5,
+      "open": 2,
+      "done": 8,
       "open_sigs": [
-        "02921dde",
-        "1a0f4f6a",
-        "6ec6e310",
         "84f5abfb",
         "8809e693"
       ],
       "done_sigs": [
+        "02921dde",
+        "1a0f4f6a",
         "1db7e36c",
         "2700e009",
+        "6ec6e310",
         "994005d1",
         "ae4041ec",
         "c68bef69"

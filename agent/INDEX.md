@@ -701,7 +701,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-sma-guardrails.md` | approved | 193 | 20 | 6 | 41766 |
 | `agent/plans/PLAN-sma-onprem-ai.md` | approved | 182 | 16 | 3 | 32205 |
 | `agent/plans/PLAN-sma-secrets.md` | approved | 108 | 10 | 1 | 20177 |
-| `agent/plans/PLAN-sma-security-first.md` | approved | 83 | 5 | 5 | 15730 |
+| `agent/plans/PLAN-sma-security-first.md` | approved | 86 | 2 | 8 | 16163 |
 | `agent/plans/PLAN-ssr-nav-locale.md` | compacted | 36 | 0 | 0 | 1976 |
 | `agent/plans/PLAN-staged-duplication-probe.md` | compacted | 52 | 0 | 8 | 3329 |
 | `agent/plans/PLAN-state-md-session-isolation.md` | compacted | 40 | 0 | 0 | 2556 |
