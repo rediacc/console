@@ -63,9 +63,10 @@ Live-Proof: bench -- the account router, the proxy egress and the CLI's containe
   Accept: `cd packages/cli && npx vitest run src/services/account/__tests__/account-client-executor-route.test.ts src/services/account/__tests__/license-executor-route.test.ts` rc 0 and `npm run ci -- --narrow` rc 0
   After: EA1
     (ticked) 2026-11-27T13:42:07Z by d778be9d: commit:cf523a9bfd; EA4 CLI container branch; cli vitest src/services/account + mcp-call-principal rc 0 landed, cli tsc rc 0
-- [ ] EA5 [writer] Inventory: re-read every `accountServerFetch` caller after EA2-EA4 land and record under `## Outcome` one row per caller with `file:line`, the served command and its table entry (or the reason it is not reachable), so no PL4 `FATAL-unrouted` or `degrades` row is left without an entry.
+- [x] EA5 [writer] Inventory: re-read every `accountServerFetch` caller after EA2-EA4 land and record under `## Outcome` one row per caller with `file:line`, the served command and its table entry (or the reason it is not reachable), so no PL4 `FATAL-unrouted` or `degrades` row is left without an entry.
   Accept: the table under `## Outcome`, and `grep -rln accountServerFetch packages/cli/src --include=*.ts | grep -v __tests__ | wc -l` matching its file count
   After: EA2, EA3, EA4
+    (ticked) 2026-12-08T13:58:40Z by d778be9d: EA5 met: the two PL4 rows left without an entry now have one (ec59a334f4, packages/shared/src/subscription/executor-account-routes.ts:145); Outcome corrected at f44e385731; caller grep 50 files rc=0
 - [ ] EA-L0 [live] Baseline on the eu bench as deployed, before LP-bench: `./rdc.sh --config eu-bench --proxy https://proxy.bench-eu.rediacc.cloud backup usage` and the same with `subscription status`, each expected to fail, with `wrangler tail` on the proxy showing `route-not-allowed POST /account/api/v1/tunnel` for each. This is the control EA-L1 is read against.
   Accept: both transcripts with their rc and the tail excerpt recorded under `## Outcome`
   Needs: none
@@ -99,6 +100,8 @@ Covered PL4 rows (served command, entry): `backup check` (GET backups/manifests,
 PL4 rows still without an entry, so EA5 stays open until they have one:
 - `packages/cli/src/services/approval/action-request-client.ts:37`, `:39` (`FATAL-unrouted`): POST action-requests and POST action-requests/:id/poll, reached by every served destructive command that asks approval (`packages/cli/src/utils/command-policy.ts:498`).
 - `packages/cli/src/services/account/machine-identity.ts:36` (`degrades`): POST configs/ssh/cli/identities/trusted from `machine provision`; the caller turns the failure into a `refused` outcome and a warning.
+
+(corrected 2026-12-08, at f44e385731) Both rows above now have an entry, added by ec59a334f4: POST action-requests (scope config:enroll) and POST action-requests/:uuid/poll (no scope) at `packages/shared/src/subscription/executor-account-routes.ts:145` and `:146`, and POST configs/ssh/cli/identities/trusted (scope config:enroll) at `packages/shared/src/subscription/executor-account-routes.ts:149`. The caller count is unchanged at 50 files (same grep). No PL4 `FATAL-unrouted` or `degrades` row is left without an entry, so EA5's clause is met.
 
 Skipped by design, no entry needed: `packages/cli/src/services/account/license-preflight.ts:58` (caught, pre-flight dropped), `packages/cli/src/services/telemetry/otlp-credentials.ts:82` (the container runs its own telemetry), `packages/cli/src/services/core/audit.ts:166` (`hasToken()` is false in a container dispatch).
 

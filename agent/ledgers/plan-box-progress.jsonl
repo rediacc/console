@@ -255,3 +255,9 @@
 {"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-ui-findings-docs-proof.md","sig":"7cdf3f27","clause":"all","state":"landed","ref":"d67f56a05129a7cc2bd00950b15a3958da43210a","at":"2026-12-07T23:49:39Z"}
 {"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-sma-content-translation.md","sig":"d5848442","clause":"all","state":"landed","ref":"511e37540bcda8a249f6d9898f6c939693304b74","at":"2026-12-07T23:49:41Z"}
 {"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-sma-content-translation.md","sig":"d5848442","clause":"all","state":"landed","ref":"849b10ecff03ca433010c73a7d0b7462189359d5","at":"2026-12-08T01:41:40Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-fu-security-now.md","sig":"08d3c558","clause":"all","state":"landed","ref":"2b3d69a017890dc109a1cc57a18d39aadd11dd88","at":"2026-12-08T02:22:11Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-fu-security-now.md","sig":"08d3c558","clause":"all","state":"landed","ref":"0205a6cdca463f35433e5c2aab29fa33aed2b69a","at":"2026-12-08T02:22:11Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-fu-security-now.md","sig":"08d3c558","clause":"all","state":"landed","ref":"2b3d69a017890dc109a1cc57a18d39aadd11dd88","at":"2026-12-08T04:27:27Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-fu-security-now.md","sig":"08d3c558","clause":"all","state":"landed","ref":"0205a6cdca463f35433e5c2aab29fa33aed2b69a","at":"2026-12-08T04:27:27Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-fu-foundation.md","sig":"9e07ba39","clause":"all","state":"landed","ref":"25c100f9e347b48c12ec4108a1713a2adb7b9584","at":"2026-12-08T10:05:08Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-fu-foundation.md","sig":"39d80499","clause":"all","state":"landed","ref":"3c1ba7cfe754d993ef3dae8d4df5ef8aed2122a1","at":"2026-12-08T10:05:08Z"}

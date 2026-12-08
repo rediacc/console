@@ -2353,15 +2353,15 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 3,
-      "done": 5,
+      "open": 2,
+      "done": 6,
       "open_sigs": [
-        "184fcf5b",
         "55b3ac8b",
         "d0439db6"
       ],
       "done_sigs": [
         "05b5240d",
+        "184fcf5b",
         "47eedb87",
         "4a23af14",
         "8700c81f",
