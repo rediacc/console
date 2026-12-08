@@ -15,6 +15,7 @@ import os
 import pathlib
 import shutil
 import stat
+import sys
 from typing import NamedTuple
 
 from rediacc_ci.dev import land_phase, land_preflight
@@ -266,8 +267,14 @@ def remove(target):
             pathlib.Path(full).unlink(missing_ok=True)
 
 
-def run_slim(root, *, write=False, only="", cmdlines=None, live=None):
-    """(rc, lines): one SLIM, KEEP or SKIP row per lease, then the total. `write` re-judges each lease right before it deletes, with a fresh process reading."""
+def _note(text):
+    """One progress line on stderr, so a slow run over many leases shows where it is."""
+    sys.stderr.write(text + "\n")
+    sys.stderr.flush()
+
+
+def run_slim(root, *, write=False, only="", cmdlines=None, live=None, size=False, progress=_note):
+    """(rc, lines): one SLIM, KEEP or SKIP row per lease, then the total. `write` re-judges each lease right before it deletes, with a fresh process reading. The walk that counts bytes (every entry of every seeded `node_modules`) runs only for `write`, which records the bytes, or for `size`; a plain listing names the directories and reads the process table once. `progress` gets one line per lease."""
     root = lease._main_checkout(root)
     lines, total, slim_ids, kept, skipped, stuck = [], {}, [], 0, 0, 0
     with lease._project_env(root):
@@ -281,9 +288,9 @@ def run_slim(root, *, write=False, only="", cmdlines=None, live=None):
         if only and only not in ids:
             message = "no lease named %s" % only
             raise lease.LeaseRefusedError(message)
-        for lease_id in ids:
-            if only and lease_id != only:
-                continue
+        todo = [i for i in ids if not only or i == only]
+        for number, lease_id in enumerate(todo, 1):
+            progress("[%d/%d] %s" % (number, len(todo), lease_id))
             row = judge(world, live, procs, lease_id)
             if row.why:
                 kept += 1
@@ -293,7 +300,8 @@ def run_slim(root, *, write=False, only="", cmdlines=None, live=None):
                 skipped += 1
                 lines.append("  %-6s  %-24s nothing seeded is left" % ("SKIP", lease_id))
                 continue
-            held, own = measure(row.targets)
+            counted = write or size
+            held, own = measure(row.targets) if counted else (0, {})
             alone = freed(own)
             rels = [os.path.relpath(t.path, row.path) for t in row.targets]
             verdict = "SLIM"
@@ -321,13 +329,17 @@ def run_slim(root, *, write=False, only="", cmdlines=None, live=None):
                     verdict = "FAILED"
             merge(total, own)
             slim_ids.append(lease_id)
+            sizes = (
+                "%s held, %s freed by this lease alone, " % (_gb(held), _gb(alone))
+                if counted
+                else ""
+            )
             lines.append(
-                "  %-6s  %-24s %s held, %s freed by this lease alone, %d dir(s): %s"
+                "  %-6s  %-24s %s%d dir(s): %s"
                 % (
                     verdict,
                     lease_id,
-                    _gb(held),
-                    _gb(alone),
+                    sizes,
                     len(rels),
                     ", ".join(rels[:4]) + (" ..." if len(rels) > 4 else ""),
                 )
@@ -338,9 +350,19 @@ def run_slim(root, *, write=False, only="", cmdlines=None, live=None):
         if write
         else "listing only, rerun with --write to delete"
     )
+    if write or size:
+        counts = (
+            "their seeded dirs hold %s and free %s (each inode once, freed only when every hard link is in the set)"
+            % (
+                _gb(held_total),
+                _gb(freed(total)),
+            )
+        )
+    else:
+        counts = "sizes not measured, add --size to walk them"
     lines.append(
-        "%d lease(s) to slim, %d kept, %d already slim; their seeded dirs hold %s and free %s (each inode once, freed only when every hard link is in the set); %s"
-        % (len(slim_ids), kept, skipped, _gb(held_total), _gb(freed(total)), tail)
+        "%d lease(s) to slim, %d kept, %d already slim; %s; %s"
+        % (len(slim_ids), kept, skipped, counts, tail)
     )
     return (1 if stuck else 0), lines
 

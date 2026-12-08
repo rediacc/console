@@ -277,3 +277,31 @@ def test_slim_fails_closed_when_the_process_table_cannot_be_read(slim_repo, tmp_
     written = run_slim(repo.root, "--write")
     assert base.row_of(written.stdout, "idle").split()[0] == "SLIM", written.stdout
     assert not any(os.path.lexists(p) for p in seeded(tree))
+
+
+def test_slim_listing_reads_proc_once_and_walks_no_seeded_tree(slim_repo, monkeypatch):
+    """A dry run over many leases costs no size walk and one process-table reading, and prints a progress line per lease."""
+    repo = slim_repo
+    names = ["many%d" % i for i in range(3)]
+    for name in names:
+        base.make_tree(repo, name)
+    walks, reads = [], []
+    real_walk, real_procs = lease_slim._walk, lease_slim.proc_cmdlines
+    monkeypatch.setattr(
+        lease_slim, "_walk", lambda target: walks.append(target) or real_walk(target)
+    )
+    monkeypatch.setattr(lease_slim, "proc_cmdlines", lambda *a: reads.append(1) or real_procs(*a))
+    for key, value in base.gc_env(repo.root).items():
+        monkeypatch.setenv(key, value)
+    seen = []
+    code, lines = lease_slim.run_slim(repo.root, progress=seen.append)
+    assert code == 0, lines
+    assert sum(1 for line in lines if line.split()[:1] == ["SLIM"]) == len(names), lines
+    assert walks == [], "a listing must not walk the seeded trees"
+    assert len(reads) == 1, "the process table is read once per run"
+    assert len(seen) >= len(names), seen
+    assert "sizes not measured" in lines[-1], lines
+    # --size and --write still count the bytes.
+    _code, sized = lease_slim.run_slim(repo.root, size=True, progress=lambda _t: None)
+    assert walks, "size=True walks"
+    assert "hold " in sized[-1], sized
