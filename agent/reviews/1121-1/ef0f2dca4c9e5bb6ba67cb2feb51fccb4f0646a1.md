@@ -22,7 +22,7 @@ Body-Sig: b32d2026a5d1a20d
 Anchor: in-diff
 Claim: The commit message says the guard's line budget is 'repinned to the measured 476 lines', but the pinned max is changed to 494, so the gate now allows 18 lines of growth beyond the stated measurement.
 Class: doc-contradicts-code
-Resolution: open
+Resolution: not-a-bug | reviewed commit ef0f2dca is not on this branch: not an ancestor of HEAD, and no commit of aa829a19dcce2534ae162593186c4cbee33c2fa1..HEAD carries its patch-id or a cherry-pick line naming it -- .ci/policy/hook-exec-baseline.json:61 now pins block_agent_store_shell_write at its measured 355 lines (commit 57d5423dfb repinned the three guard budgets); the earlier message-versus-pin gaps were in | d778be9d 2026-12-08T01:43:27Z
 
 ### ef0f2dca.2 [medium] .claude/rediacc_hooks/guards/block_agent_store_shell_write.py:440
 Anchor: in-diff
