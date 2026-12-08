@@ -2413,7 +2413,7 @@
   "commands.server.bws.differs": "{{key}} はすでに別の値で保存されています。置き換えるには --rotate を指定してください",
   "commands.server.bws.done": "キーを Bitwarden Secrets Manager にバックアップしました: 作成 {{created}}、変更なし {{unchanged}}、置き換え {{rotated}}",
   "commands.server.bws.listFailed": "bws secret list に失敗しました",
-  "commands.server.bws.noToken": "Bitwarden Secrets Manager のトークンがありません: BWS_ACCESS_TOKEN を設定するか、設定ディレクトリの bws-access-token ファイルに書き込んでください",
+  "commands.server.bws.noToken": "Bitwarden Secrets Manager のトークンがありません: BWS_ACCESS_TOKEN を設定するか、設定ディレクトリの bws-release-token ファイルに書き込んでください",
   "commands.server.bws.noWriter": "--bws-project には console のチェックアウトが必要です: 書き込みは private/account/scripts/rotation/bws-write.ts を経由し、値をコマンドラインに出さないようにします",
   "commands.server.bws.readFailed": "マシンからキーを読み取れませんでした",
   "commands.server.bws.skipped": "--bws-project なし: キーはマシン上にのみ保持されます",

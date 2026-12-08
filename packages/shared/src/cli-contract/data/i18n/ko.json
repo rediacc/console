@@ -2413,7 +2413,7 @@
   "commands.server.bws.differs": "{{key}} 은(는) 이미 다른 값으로 저장되어 있습니다. 교체하려면 --rotate를 지정하세요",
   "commands.server.bws.done": "키를 Bitwarden Secrets Manager에 백업했습니다: 생성 {{created}}, 변경 없음 {{unchanged}}, 교체 {{rotated}}",
   "commands.server.bws.listFailed": "bws secret list 실패",
-  "commands.server.bws.noToken": "Bitwarden Secrets Manager 토큰이 없습니다: BWS_ACCESS_TOKEN을 설정하거나 구성 디렉터리의 bws-access-token 파일에 기록하세요",
+  "commands.server.bws.noToken": "Bitwarden Secrets Manager 토큰이 없습니다: BWS_ACCESS_TOKEN을 설정하거나 구성 디렉터리의 bws-release-token 파일에 기록하세요",
   "commands.server.bws.noWriter": "--bws-project에는 console 체크아웃이 필요합니다: 쓰기는 값을 명령줄에 노출하지 않는 private/account/scripts/rotation/bws-write.ts를 거칩니다",
   "commands.server.bws.readFailed": "머신에서 키를 읽지 못했습니다",
   "commands.server.bws.skipped": "--bws-project 없음: 키는 머신에만 남습니다",

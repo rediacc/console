@@ -917,12 +917,12 @@ def test_the_rotation_check_hands_its_env_to_the_child(monkeypatch, tmp_path):
 
 
 def test_the_rotation_check_gets_the_token_from_the_file_when_not_exported(monkeypatch, tmp_path):
-    token_file = tmp_path / "bws-access-token"
+    token_file = tmp_path / "bws-release-token"
     token_file.write_text("0.client.secret:key\n", encoding="utf-8")
     token_file.chmod(0o600)
     tmp_path.chmod(0o700)
     monkeypatch.delenv("BWS_ACCESS_TOKEN", raising=False)
-    monkeypatch.setenv("BWS_ACCESS_TOKEN_FILE", str(token_file))
+    monkeypatch.setenv("BWS_RELEASE_TOKEN_FILE", str(token_file))
     assert deploy_bench._rotation_check_env()["BWS_ACCESS_TOKEN"] == "0.client.secret:key"
     monkeypatch.setenv("BWS_ACCESS_TOKEN", "exported")
     assert deploy_bench._rotation_check_env()["BWS_ACCESS_TOKEN"] == "exported"
@@ -987,12 +987,12 @@ def test_the_rotation_check_env_refuses_an_unreadable_token_file_as_a_deploy_err
     monkeypatch, tmp_path
 ):
     """Review 851b6d63.3: a token file group or other can read is a RefusalError in bws_env and a DeployError here; the child never starts."""
-    token_file = tmp_path / "bws-access-token"
+    token_file = tmp_path / "bws-release-token"
     token_file.write_text("0.client.secret:key\n", encoding="utf-8")
     token_file.chmod(0o644)
     tmp_path.chmod(0o700)
     monkeypatch.delenv("BWS_ACCESS_TOKEN", raising=False)
-    monkeypatch.setenv("BWS_ACCESS_TOKEN_FILE", str(token_file))
+    monkeypatch.setenv("BWS_RELEASE_TOKEN_FILE", str(token_file))
     with pytest.raises(deploy_bench.bws_env.RefusalError):
         deploy_bench.bws_env.read_token()
     with pytest.raises(deploy_bench.DeployError):

@@ -2413,7 +2413,7 @@
   "commands.server.bws.differs": "{{key}} 已用不同的值存储；传入 --rotate 以替换",
   "commands.server.bws.done": "密钥已备份到 Bitwarden Secrets Manager：新建 {{created}} 个，未变 {{unchanged}} 个，替换 {{rotated}} 个",
   "commands.server.bws.listFailed": "bws secret list 失败",
-  "commands.server.bws.noToken": "没有 Bitwarden Secrets Manager 令牌：请设置 BWS_ACCESS_TOKEN，或将其写入配置目录中的 bws-access-token 文件",
+  "commands.server.bws.noToken": "没有 Bitwarden Secrets Manager 令牌：请设置 BWS_ACCESS_TOKEN，或将其写入配置目录中的 bws-release-token 文件",
   "commands.server.bws.noWriter": "--bws-project 需要 console 检出：写入经由 private/account/scripts/rotation/bws-write.ts 完成，以避免值出现在命令行中",
   "commands.server.bws.readFailed": "从机器读取密钥失败",
   "commands.server.bws.skipped": "未指定 --bws-project：密钥仅保留在机器上",

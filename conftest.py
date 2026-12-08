@@ -718,7 +718,7 @@ def no_real_bws_store(request, monkeypatch, tmp_path_factory) -> None:
             [
                 "no_real_bws_store (conftest.py): a test reached the real Bitwarden store through %s (%s)."
                 % (what, target or "default path"),
-                "  Pin BWS_BIN / BWS_ACCESS_TOKEN_FILE / the account dir under tmp_path, monkeypatch the seam,",
+                "  Pin BWS_BIN / BWS_RELEASE_TOKEN_FILE / the account dir under tmp_path, monkeypatch the seam,",
                 "  or mark the test @pytest.mark.real_bws_store if it truly must read the store.",
             ]
         )
@@ -755,7 +755,7 @@ def no_real_bws_store(request, monkeypatch, tmp_path_factory) -> None:
     fake_dir = basetemp / "bws-guard"
     fake_dir.mkdir(mode=0o700, exist_ok=True)
     fake_dir.chmod(0o700)
-    fake_token = fake_dir / "bws-access-token"
+    fake_token = fake_dir / "bws-release-token"
     fake_token.write_text("not-a-real-bws-token\n", encoding="utf-8")
     fake_token.chmod(0o600)
     monkeypatch.setenv(bws_env.BOOTSTRAP_FILE_ENV, str(fake_token))

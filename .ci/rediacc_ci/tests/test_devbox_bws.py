@@ -1,6 +1,6 @@
 """How the devbox gets its Bitwarden Secrets Manager token, driven for real.
 
-Two halves. `.devcontainer/devbox-bws.sh` is the login-shell hook bound to `/etc/profile.d/zz-devbox-bws.sh`: it reads `BWS_ACCESS_TOKEN` from the token-only file `/home/vscode/.config/rediacc/bws-access-token` at shell start. `private/account/.env`, which it once fell back to, is retired (agent/plans/PLAN-account-env-to-bws.md T18), and a test below plants one to prove it is never read. `core.devbox` binds the hook (`devbox_script_binds`) and recreates a container created before the bind existed (`devbox_missing_binds`, read by `devbox_up`), because a bind only ever comes from `docker run`.
+Two halves. `.devcontainer/devbox-bws.sh` is the login-shell hook bound to `/etc/profile.d/zz-devbox-bws.sh`: it reads `BWS_ACCESS_TOKEN` from the token-only file `/home/vscode/.config/rediacc/bws-release-token` at shell start. `private/account/.env`, which it once fell back to, is retired (agent/plans/PLAN-account-env-to-bws.md T18), and a test below plants one to prove it is never read. `core.devbox` binds the hook (`devbox_script_binds`) and recreates a container created before the bind existed (`devbox_missing_binds`, read by `devbox_up`), because a bind only ever comes from `docker run`.
 
 The hook is run under BOTH dash and bash: /etc/profile is read by `sh -l` as well, and a bashism would break every such login. The token in every fixture is a fake; the assertions that matter are that the value reaches the environment and that no stream ever carries it, including an xtrace.
 
@@ -26,7 +26,7 @@ SHELLS = [s for s in ("dash", "bash") if shutil.which(s)]
 
 
 def token(tmp_path, content: str):
-    path = tmp_path / "bws-access-token"
+    path = tmp_path / "bws-release-token"
     path.write_text(content, encoding="utf-8")
     return path
 
@@ -132,14 +132,14 @@ def _box(
 
 def test_the_default_token_path_is_the_read_only_home_bind() -> None:
     hook = HOOK.read_text(encoding="utf-8")
-    assert "${DEVBOX_BWS_TOKEN_FILE:-/home/vscode/.config/rediacc/bws-access-token}" in hook
+    assert "${DEVBOX_BWS_TOKEN_FILE:-/home/vscode/.config/rediacc/bws-release-token}" in hook
     box, out = _box()
     assert box.invoke("devbox_home_binds") == 0
     lines = out.getvalue().decode().split()
     # The FILE is bound read-only, and AFTER the read-write directory bind it sits in, so the
     # rdc CLI's state stays writable while the root credential does not.
-    assert ".config/rediacc/bws-access-token:ro" in lines
-    assert lines.index(".config/rediacc:") < lines.index(".config/rediacc/bws-access-token:ro")
+    assert ".config/rediacc/bws-release-token:ro" in lines
+    assert lines.index(".config/rediacc:") < lines.index(".config/rediacc/bws-release-token:ro")
 
 
 def script_binds() -> list[tuple[str, ...]]:
@@ -205,11 +205,11 @@ def test_a_home_bind_counts_only_once_its_host_source_exists(tmp_path) -> None:
     home.mkdir()
     assert missing(tmp_path, every, home=home) == []
     (home / ".config" / "rediacc").mkdir(parents=True)
-    (home / ".config" / "rediacc" / "bws-access-token").write_text("x\n", encoding="utf-8")
+    (home / ".config" / "rediacc" / "bws-release-token").write_text("x\n", encoding="utf-8")
     assert missing(tmp_path, every, home=home) == [
         "/home/vscode/.config/rediacc",
-        "/home/vscode/.config/rediacc/bws-access-token",
+        "/home/vscode/.config/rediacc/bws-release-token",
     ]
-    bind_dest = "/home/vscode/.config/rediacc/bws-access-token"
+    bind_dest = "/home/vscode/.config/rediacc/bws-release-token"
     both = every + "\n/home/vscode/.config/rediacc\n" + bind_dest
     assert missing(tmp_path, both, home=home) == []

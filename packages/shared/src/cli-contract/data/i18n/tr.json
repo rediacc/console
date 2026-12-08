@@ -2413,7 +2413,7 @@
   "commands.server.bws.differs": "{{key}} zaten farklı bir değerle kayıtlı; değiştirmek için --rotate verin",
   "commands.server.bws.done": "Anahtarlar Bitwarden Secrets Manager'a yedeklendi: {{created}} oluşturuldu, {{unchanged}} değişmedi, {{rotated}} değiştirildi",
   "commands.server.bws.listFailed": "bws secret list başarısız oldu",
-  "commands.server.bws.noToken": "Bitwarden Secrets Manager belirteci yok: BWS_ACCESS_TOKEN ayarlayın veya yapılandırma dizinindeki bws-access-token dosyasına yazın",
+  "commands.server.bws.noToken": "Bitwarden Secrets Manager belirteci yok: BWS_ACCESS_TOKEN ayarlayın veya yapılandırma dizinindeki bws-release-token dosyasına yazın",
   "commands.server.bws.noWriter": "--bws-project bir console checkout'u gerektirir: yazma, değeri komut satırı dışında tutan private/account/scripts/rotation/bws-write.ts üzerinden yapılır",
   "commands.server.bws.readFailed": "Anahtarların makineden okunması başarısız oldu",
   "commands.server.bws.skipped": "--bws-project yok: anahtarlar yalnızca makinede kalır",

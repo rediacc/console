@@ -2920,7 +2920,7 @@
       "bws": {
         "skipped": "--bws-project なし: キーはマシン上にのみ保持されます",
         "done": "キーを Bitwarden Secrets Manager にバックアップしました: 作成 {{created}}、変更なし {{unchanged}}、置き換え {{rotated}}",
-        "noToken": "Bitwarden Secrets Manager のトークンがありません: BWS_ACCESS_TOKEN を設定するか、設定ディレクトリの bws-access-token ファイルに書き込んでください",
+        "noToken": "Bitwarden Secrets Manager のトークンがありません: BWS_ACCESS_TOKEN を設定するか、設定ディレクトリの bws-release-token ファイルに書き込んでください",
         "listFailed": "bws secret list に失敗しました",
         "noWriter": "--bws-project には console のチェックアウトが必要です: 書き込みは private/account/scripts/rotation/bws-write.ts を経由し、値をコマンドラインに出さないようにします",
         "writeFailed": "{{key}} を Bitwarden Secrets Manager に書き込めませんでした",

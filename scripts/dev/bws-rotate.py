@@ -45,7 +45,7 @@ TOKEN_FILE = Path(
     or os.path.join(
         os.environ.get("XDG_CONFIG_HOME") or os.path.join(os.path.expanduser("~"), ".config"),
         "rediacc",
-        "bws-access-token",
+        "bws-release-token",
     )
 )
 GITMODULES = Path(os.environ.get("BWS_ROTATE_GITMODULES", str(ROOT / ".gitmodules")))
@@ -129,14 +129,14 @@ def require_fingerprint_tool() -> None:
 def installed_fingerprint() -> str:
     """The client-id fingerprint of the credential installed NOW: the environment's, else the token file's.
 
-    Resolved by the fingerprint verb itself (`bws_env.read_token`: env, then BWS_ACCESS_TOKEN_FILE), pointed at THIS script's token file so a seam and the default agree. "" when neither holds one, which check 3 reports as "none".
+    Resolved by the fingerprint verb itself (`bws_env.read_token`: env, then BWS_RELEASE_TOKEN_FILE), pointed at THIS script's token file so a seam and the default agree. "" when neither holds one, which check 3 reports as "none".
     """
     try:
         proc = subprocess.run(
             [sys.executable, "-m", "rediacc_ci.core.bws_env", "fingerprint"],
             env={
                 **os.environ,
-                "BWS_ACCESS_TOKEN_FILE": str(TOKEN_FILE),
+                "BWS_RELEASE_TOKEN_FILE": str(TOKEN_FILE),
                 "PYTHONPATH": str(ROOT / ".ci"),
             },
             capture_output=True,

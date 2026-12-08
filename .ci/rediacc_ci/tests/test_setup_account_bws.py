@@ -39,7 +39,9 @@ def _root(tmp_path):
 
 
 def _env(root, tmp_path) -> dict[str, str]:
-    env = {k: v for k, v in os.environ.items() if k not in (BOOTSTRAP_ENV, "BWS_ACCESS_TOKEN_FILE")}
+    env = {
+        k: v for k, v in os.environ.items() if k not in (BOOTSTRAP_ENV, "BWS_RELEASE_TOKEN_FILE")
+    }
     env.update(
         {
             "XDG_CONFIG_HOME": str(tmp_path / "xdg"),
@@ -52,7 +54,7 @@ def _env(root, tmp_path) -> dict[str, str]:
 
 
 def _token(tmp_path, mode: int = 0o600) -> None:
-    target = tmp_path / "xdg" / "rediacc" / "bws-access-token"
+    target = tmp_path / "xdg" / "rediacc" / "bws-release-token"
     target.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
     target.write_text("fixture-token-not-a-credential\n", encoding="utf-8")
     target.chmod(mode)

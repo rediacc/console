@@ -2920,7 +2920,7 @@
       "bws": {
         "skipped": "Без --bws-project: ключи остаются только на машине",
         "done": "Ключи скопированы в Bitwarden Secrets Manager: создано {{created}}, без изменений {{unchanged}}, заменено {{rotated}}",
-        "noToken": "Нет токена Bitwarden Secrets Manager: задайте BWS_ACCESS_TOKEN или запишите его в файл bws-access-token в каталоге конфигурации",
+        "noToken": "Нет токена Bitwarden Secrets Manager: задайте BWS_ACCESS_TOKEN или запишите его в файл bws-release-token в каталоге конфигурации",
         "listFailed": "bws secret list завершилась ошибкой",
         "noWriter": "--bws-project требует рабочей копии console: запись идёт через private/account/scripts/rotation/bws-write.ts, который не выносит значение в командную строку",
         "writeFailed": "Не удалось записать {{key}} в Bitwarden Secrets Manager",

@@ -107,7 +107,7 @@ def test_no_token_cannot_run(tmp_path):
         "PATH": str(empty),
         "XDG_CONFIG_HOME": str(tmp_path / "xdg"),
         "BWS_ACCESS_TOKEN": "",
-        "BWS_ACCESS_TOKEN_FILE": "",
+        "BWS_RELEASE_TOKEN_FILE": "",
         "BWS_BIN": "",
     }
     result = _gate(env)

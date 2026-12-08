@@ -368,7 +368,10 @@ def selftest() -> bool:
         )
     with tempfile.TemporaryDirectory() as tmp:
         root = _fixture(tmp, {})
-        inside = {"HOME": "/x", "BWS_ACCESS_TOKEN_FILE": str(root / "private" / "bws-access-token")}
+        inside = {
+            "HOME": "/x",
+            "BWS_RELEASE_TOKEN_FILE": str(root / "private" / "bws-release-token"),
+        }
         check(
             "PLANT: a token path moved under the repository reds",
             any(f.startswith("TOKEN INSIDE") for f in _findings(root, inside)),

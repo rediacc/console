@@ -2413,7 +2413,7 @@
   "commands.server.bws.differs": "{{key}} ist bereits mit einem anderen Wert gespeichert; mit --rotate ersetzen",
   "commands.server.bws.done": "Schlüssel in Bitwarden Secrets Manager gesichert: {{created}} erstellt, {{unchanged}} unverändert, {{rotated}} ersetzt",
   "commands.server.bws.listFailed": "bws secret list fehlgeschlagen",
-  "commands.server.bws.noToken": "Kein Bitwarden-Secrets-Manager-Token: BWS_ACCESS_TOKEN setzen oder ihn in die Datei bws-access-token im Konfigurationsverzeichnis schreiben",
+  "commands.server.bws.noToken": "Kein Bitwarden-Secrets-Manager-Token: BWS_ACCESS_TOKEN setzen oder ihn in die Datei bws-release-token im Konfigurationsverzeichnis schreiben",
   "commands.server.bws.noWriter": "--bws-project benötigt einen Console-Checkout: Der Schreibvorgang läuft über private/account/scripts/rotation/bws-write.ts, das den Wert von der Kommandozeile fernhält",
   "commands.server.bws.readFailed": "Lesen der Schlüssel von der Maschine fehlgeschlagen",
   "commands.server.bws.skipped": "Kein --bws-project: Die Schlüssel bleiben nur auf der Maschine",

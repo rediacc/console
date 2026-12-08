@@ -3042,7 +3042,7 @@
       "bws": {
         "skipped": "No --bws-project: the keys stay on the machine only",
         "done": "Keys backed up to Bitwarden Secrets Manager: {{created}} created, {{unchanged}} unchanged, {{rotated}} replaced",
-        "noToken": "No Bitwarden Secrets Manager token: set BWS_ACCESS_TOKEN or write it to the bws-access-token file in the config directory",
+        "noToken": "No Bitwarden Secrets Manager token: set BWS_ACCESS_TOKEN or write it to the bws-release-token file in the config directory",
         "listFailed": "bws secret list failed",
         "noWriter": "--bws-project needs a console checkout: the write goes through private/account/scripts/rotation/bws-write.ts, which keeps the value off the command line",
         "writeFailed": "Writing {{key}} to Bitwarden Secrets Manager failed",

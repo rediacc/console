@@ -2413,7 +2413,7 @@
   "commands.server.bws.differs": "{{key}} مخزَّن أصلًا بقيمة مختلفة؛ مرّر --rotate لاستبداله",
   "commands.server.bws.done": "تم نسخ المفاتيح احتياطيًا إلى Bitwarden Secrets Manager: {{created}} أُنشئ، {{unchanged}} دون تغيير، {{rotated}} استُبدل",
   "commands.server.bws.listFailed": "فشل bws secret list",
-  "commands.server.bws.noToken": "لا يوجد رمز Bitwarden Secrets Manager: عيّن BWS_ACCESS_TOKEN أو اكتبه في الملف bws-access-token داخل مجلد الإعدادات",
+  "commands.server.bws.noToken": "لا يوجد رمز Bitwarden Secrets Manager: عيّن BWS_ACCESS_TOKEN أو اكتبه في الملف bws-release-token داخل مجلد الإعدادات",
   "commands.server.bws.noWriter": "يحتاج --bws-project إلى نسخة console: تمر الكتابة عبر private/account/scripts/rotation/bws-write.ts الذي يُبقي القيمة خارج سطر الأوامر",
   "commands.server.bws.readFailed": "فشلت قراءة المفاتيح من الجهاز",
   "commands.server.bws.skipped": "لا يوجد --bws-project: تبقى المفاتيح على الجهاز فقط",

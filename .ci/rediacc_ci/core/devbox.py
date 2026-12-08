@@ -208,7 +208,7 @@ DEVBOX_SLUG_LABEL_KEY = "com.rediacc.devbox.slug"
 DEVBOX_CONTAINER_HOME = "/home/vscode"
 
 # `devbox_script_binds`, `.ci/lib/devbox.sh:468-475`: the tracked scripts bound into every devbox, "<source under .devcontainer/>:<container path>". Data rather than inline `-v` flags so `devbox_up` and `devbox_missing_binds` read ONE list: a bind exists only from `docker run` on, so a container created before a line was added lacks it forever, and `devbox_missing_binds` is how `devbox_up` notices and recreates.
-# devbox-bws.sh is the login-shell hook that exports BWS_ACCESS_TOKEN from the host's token-only file ~/.config/rediacc/bws-access-token (the file bound read-only by devbox_home_binds, never copied), so `bws` works inside the devbox without the token entering the image, Config.Env, a label or a log.
+# devbox-bws.sh is the login-shell hook that exports BWS_ACCESS_TOKEN from the host's token-only file ~/.config/rediacc/bws-release-token (the file bound read-only by devbox_home_binds, never copied), so `bws` works inside the devbox without the token entering the image, Config.Env, a label or a log.
 SCRIPT_BINDS = (
     "devbox-entrypoint.sh:/usr/local/bin/devbox-entrypoint.sh",
     "devbox-autostart.sh:/usr/local/bin/devbox-autostart.sh",
@@ -219,7 +219,7 @@ SCRIPT_BINDS = (
 # `DEVBOX_CORE_LEASE_DEST`, `.ci/lib/devbox.sh` (commit c09452412): where the host's core lease pool is bound inside the container.
 DEVBOX_CORE_LEASE_DEST = "/run/rediacc-cores"
 # `devbox_home_binds`, `.ci/lib/devbox.sh:478-490`: host files bound by NAME into the container user's home, "<path relative to $HOME>:<mode>" (mode empty for read-write). Credentials and agent config are named rather than the whole $HOME: ~/.ssh and cloud credentials stay out of the container.
-# .config/rediacc/bws-access-token is the console's own bootstrap credential. Its directory is the rdc CLI's READ-WRITE state, so the FILE is bound read-only on top of that directory bind (listed after it): a CLI or E2E run in the container can neither delete nor rewrite it.
+# .config/rediacc/bws-release-token is the console's own bootstrap credential. Its directory is the rdc CLI's READ-WRITE state, so the FILE is bound read-only on top of that directory bind (listed after it): a CLI or E2E run in the container can neither delete nor rewrite it.
 HOME_BINDS = (
     ".gitconfig:ro",
     ".git-credentials:ro",
@@ -227,7 +227,7 @@ HOME_BINDS = (
     ".claude:",
     ".claude.json:",
     ".config/rediacc:",
-    ".config/rediacc/bws-access-token:ro",
+    ".config/rediacc/bws-release-token:ro",
 )
 
 # `devbox_status`'s four routes, `.ci/lib/devbox.sh:986-989`, already split the way `IFS=: read -r _ _label _suffix _hint` splits them: (label, suffix, hint). The driver's `status` scenario is what proves the split, because a mis-split hint would move the 502 row.
@@ -1513,7 +1513,7 @@ class Devbox:
     def missing_binds(self, *_argv: str) -> int:
         """`devbox_missing_binds`, `.ci/lib/devbox.sh:492-513`: each bind destination the existing container does NOT have mounted.
 
-        Every script bind, plus every home bind whose host source exists NOW (one created on the host after the container was, such as .config/rediacc/bws-access-token, is drift too). Empty when there is no container, or when docker cannot inspect it: an unanswerable probe must never be the reason a container is destroyed. Status 0 on every path the loops can take.
+        Every script bind, plus every home bind whose host source exists NOW (one created on the host after the container was, such as .config/rediacc/bws-release-token, is drift too). Empty when there is no container, or when docker cannot inspect it: an unanswerable probe must never be the reason a container is destroyed. Status 0 on every path the loops can take.
         """
         d = self.docker_words()
         status, cid = self.sub(self.container_id)

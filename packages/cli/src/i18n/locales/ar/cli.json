@@ -2920,7 +2920,7 @@
       "bws": {
         "skipped": "لا يوجد --bws-project: تبقى المفاتيح على الجهاز فقط",
         "done": "تم نسخ المفاتيح احتياطيًا إلى Bitwarden Secrets Manager: {{created}} أُنشئ، {{unchanged}} دون تغيير، {{rotated}} استُبدل",
-        "noToken": "لا يوجد رمز Bitwarden Secrets Manager: عيّن BWS_ACCESS_TOKEN أو اكتبه في الملف bws-access-token داخل مجلد الإعدادات",
+        "noToken": "لا يوجد رمز Bitwarden Secrets Manager: عيّن BWS_ACCESS_TOKEN أو اكتبه في الملف bws-release-token داخل مجلد الإعدادات",
         "listFailed": "فشل bws secret list",
         "noWriter": "يحتاج --bws-project إلى نسخة console: تمر الكتابة عبر private/account/scripts/rotation/bws-write.ts الذي يُبقي القيمة خارج سطر الأوامر",
         "writeFailed": "فشلت كتابة {{key}} في Bitwarden Secrets Manager",

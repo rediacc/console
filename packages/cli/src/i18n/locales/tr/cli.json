@@ -2920,7 +2920,7 @@
       "bws": {
         "skipped": "--bws-project yok: anahtarlar yalnızca makinede kalır",
         "done": "Anahtarlar Bitwarden Secrets Manager'a yedeklendi: {{created}} oluşturuldu, {{unchanged}} değişmedi, {{rotated}} değiştirildi",
-        "noToken": "Bitwarden Secrets Manager belirteci yok: BWS_ACCESS_TOKEN ayarlayın veya yapılandırma dizinindeki bws-access-token dosyasına yazın",
+        "noToken": "Bitwarden Secrets Manager belirteci yok: BWS_ACCESS_TOKEN ayarlayın veya yapılandırma dizinindeki bws-release-token dosyasına yazın",
         "listFailed": "bws secret list başarısız oldu",
         "noWriter": "--bws-project bir console checkout'u gerektirir: yazma, değeri komut satırı dışında tutan private/account/scripts/rotation/bws-write.ts üzerinden yapılır",
         "writeFailed": "{{key}} değerinin Bitwarden Secrets Manager'a yazılması başarısız oldu",

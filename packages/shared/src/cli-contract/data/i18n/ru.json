@@ -2413,7 +2413,7 @@
   "commands.server.bws.differs": "{{key}} уже сохранён с другим значением; укажите --rotate, чтобы заменить его",
   "commands.server.bws.done": "Ключи скопированы в Bitwarden Secrets Manager: создано {{created}}, без изменений {{unchanged}}, заменено {{rotated}}",
   "commands.server.bws.listFailed": "bws secret list завершилась ошибкой",
-  "commands.server.bws.noToken": "Нет токена Bitwarden Secrets Manager: задайте BWS_ACCESS_TOKEN или запишите его в файл bws-access-token в каталоге конфигурации",
+  "commands.server.bws.noToken": "Нет токена Bitwarden Secrets Manager: задайте BWS_ACCESS_TOKEN или запишите его в файл bws-release-token в каталоге конфигурации",
   "commands.server.bws.noWriter": "--bws-project требует рабочей копии console: запись идёт через private/account/scripts/rotation/bws-write.ts, который не выносит значение в командную строку",
   "commands.server.bws.readFailed": "Не удалось прочитать ключи с машины",
   "commands.server.bws.skipped": "Без --bws-project: ключи остаются только на машине",

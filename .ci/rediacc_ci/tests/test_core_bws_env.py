@@ -100,7 +100,7 @@ def env_for(root, with_token: bool = True) -> dict:
     overrides = {
         "PATH": "%s:/usr/local/bin:/usr/bin:/bin" % (root / "bin"),
         "BWS_ENV_ROOT": str(root),
-        # The token FILE resolves under the fixture, never the operator's real `~/.config/rediacc/bws-access-token`: without this the no-token cases would find the real credential and pass for the wrong reason.
+        # The token FILE resolves under the fixture, never the operator's real `~/.config/rediacc/bws-release-token`: without this the no-token cases would find the real credential and pass for the wrong reason.
         "XDG_CONFIG_HOME": str(root / "xdg"),
     }
     if with_token:
@@ -235,16 +235,16 @@ def test_no_access_token_is_the_third_deliberate_divergence(tmp_path) -> None:
     assert "private/account/.env" not in new[2], (
         "the port must not send a reader to the retired file"
     )
-    assert "rediacc/bws-access-token" in new[2]
+    assert "rediacc/bws-release-token" in new[2]
     assert new[2].splitlines() == bws_env.NO_TOKEN
 
 
 def test_the_token_file_is_read_when_the_variable_is_unset(tmp_path) -> None:
-    """T1: env, then BWS_ACCESS_TOKEN_FILE, then the XDG default. Both directions, and the mode refusal."""
+    """T1: env, then BWS_RELEASE_TOKEN_FILE, then the XDG default. Both directions, and the mode refusal."""
     root = fixture(tmp_path / "tokfile", BOTH)
     env = env_for(root, with_token=False)
     target = pathlib.Path(bws_env.token_path(env))
-    assert target == root / "xdg" / "rediacc" / "bws-access-token"
+    assert target == root / "xdg" / "rediacc" / "bws-release-token"
     assert bws_env.read_token(env) == "", "the control: no file, no token"
     target.parent.mkdir(parents=True, mode=0o700)
     target.write_text("from-the-file\n", encoding="utf-8")

@@ -2413,7 +2413,7 @@
   "commands.server.bws.differs": "{{key}} on juba salvestatud teise väärtusega; asendamiseks anna --rotate",
   "commands.server.bws.done": "Võtmed varundati Bitwarden Secrets Manageri: {{created}} loodud, {{unchanged}} muutmata, {{rotated}} asendatud",
   "commands.server.bws.listFailed": "bws secret list nurjus",
-  "commands.server.bws.noToken": "Bitwarden Secrets Manageri tunnust pole: sea BWS_ACCESS_TOKEN või kirjuta see seadistuskataloogi faili bws-access-token",
+  "commands.server.bws.noToken": "Bitwarden Secrets Manageri tunnust pole: sea BWS_ACCESS_TOKEN või kirjuta see seadistuskataloogi faili bws-release-token",
   "commands.server.bws.noWriter": "--bws-project vajab console'i checkout'i: kirjutamine käib läbi faili private/account/scripts/rotation/bws-write.ts, mis hoiab väärtuse käsureast väljas",
   "commands.server.bws.readFailed": "Võtmete lugemine masinast nurjus",
   "commands.server.bws.skipped": "Valikut --bws-project pole: võtmed jäävad ainult masinasse",

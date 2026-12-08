@@ -114,19 +114,30 @@ LIST_TIMEOUT_S = 60
 NO_TOKEN = [
     "rediacc_ci.core.bws_env: BWS_ACCESS_TOKEN is not set and no token file was found.",
     "  It is the one credential that cannot come from Bitwarden -- no bws verb",
-    "  mints or rotates a machine-account token. Put it in",
-    "  ${XDG_CONFIG_HOME:-~/.config}/rediacc/bws-access-token (mode 0600).",
+    "  mints or rotates a machine-account token. Put the `release` account's token in",
+    "  ${XDG_CONFIG_HOME:-~/.config}/rediacc/bws-release-token (mode 0600).",
 ]
 
 # --------------------------------------------------------------------------
 # WHERE THE BOOTSTRAP TOKEN LIVES (agent/plans/PLAN-account-env-to-bws.md T1)
 # --------------------------------------------------------------------------
-# Resolution order, held here and nowhere else: the environment wins, then the file named by BWS_ACCESS_TOKEN_FILE, then the default path below. `.devcontainer/devbox-bws.sh` reads the same default path because a profile.d hook cannot import Python.
+# Resolution order, held here and nowhere else: the environment wins, then the file named by BWS_RELEASE_TOKEN_FILE, then the default path below. `.devcontainer/devbox-bws.sh` reads the same default path because a profile.d hook cannot import Python.
 #
 # IN `~/.config/rediacc`, beside the rdc CLI's own state, so the path does not depend on this repository's name (operator ruling 2026-09-24). That directory is bound READ-WRITE into the devbox, so `.ci/lib/devbox.sh` binds THIS FILE read-only on top of it: a CLI or E2E run inside the container can neither delete nor rewrite it. The rdc CLI only ever touches `*.json` config files there by name. The only writer is `scripts/dev/bws-rotate.py` on the host.
-BOOTSTRAP_FILE_ENV = "BWS_ACCESS_TOKEN_FILE"
+BOOTSTRAP_FILE_ENV = "BWS_RELEASE_TOKEN_FILE"
 BOOTSTRAP_DIR_NAME = "rediacc"
-BOOTSTRAP_FILE_NAME = "bws-access-token"
+BOOTSTRAP_FILE_NAME = "bws-release-token"
+
+# ONE FILE PER BITWARDEN MACHINE ACCOUNT, named by the account (operator ruling 2026-12-08): `release` reads the `release` project (and `pr-safe`) and is the default token above; `admin` reads the `admin` project (enterprise company secrets and the rotation admin set) and is reached only through a profile's `token_file` or `with_admin_token`; `ci-pr` reads `pr-safe` only. The CI secrets carry the same account names (`BWS_RELEASE_TOKEN`, `BWS_CI_PR_TOKEN`); the admin token is never a CI secret.
+ADMIN_FILE_NAME = "bws-admin-token"
+CI_PR_FILE_NAME = "bws-ci-pr-token"
+
+# THE RETIRED NAMES ARE REFUSED, NEVER READ. A silent fallback would leave the old file in place forever and keep two spellings of one credential alive; the refusal is one line naming the rename, and it fires whenever the retired file sits in the default directory, even beside the new one, so the old copy cannot linger.
+RETIRED_TOKEN_FILES = {
+    "bws-access-token": BOOTSTRAP_FILE_NAME,
+    "bws-rotation-token": ADMIN_FILE_NAME,
+}
+RETIRED_FILE_ENV = "BWS_ACCESS_TOKEN_FILE"
 
 # A world- or group-readable credential file is refused rather than read. Reading it would work, which is exactly the problem: the widened mode would then persist unnoticed until the file was copied somewhere that mattered.
 BOOTSTRAP_MODE_MASK = 0o077
@@ -599,19 +610,15 @@ def client_fingerprint(token: str) -> str:
 
 
 def token_path(env: Mapping[str, str] | None = None) -> str:
-    """Where the bootstrap token file is: BWS_ACCESS_TOKEN_FILE, else the XDG default.
+    """Where the bootstrap (`release` account) token file is: BWS_RELEASE_TOKEN_FILE, else the XDG default.
 
-    The default is `${XDG_CONFIG_HOME:-$HOME/.config}/rediacc/bws-access-token`, computed from the mapping handed in rather than from `os.path.expanduser`, so a test that builds its own environment gets its own path and never the operator's real file.
+    The default is `${XDG_CONFIG_HOME:-$HOME/.config}/rediacc/bws-release-token`, computed from the mapping handed in rather than from `os.path.expanduser`, so a test that builds its own environment gets its own path and never the operator's real file.
     """
     environ = os.environ if env is None else env
     pinned = environ.get(BOOTSTRAP_FILE_ENV, "")
     if pinned:
         return pinned
-    base = environ.get("XDG_CONFIG_HOME", "")
-    if not base:
-        home = environ.get("HOME", "") or os.path.expanduser("~")
-        base = os.path.join(home, ".config")
-    return os.path.join(base, BOOTSTRAP_DIR_NAME, BOOTSTRAP_FILE_NAME)
+    return os.path.join(_default_dir(environ), BOOTSTRAP_FILE_NAME)
 
 
 def read_token(env: dict | None = None) -> str:
@@ -623,7 +630,42 @@ def read_token(env: dict | None = None) -> str:
     direct = environ.get(ACCESS_ENV, "")
     if direct:
         return direct
+    _refuse_retired(environ, BOOTSTRAP_FILE_NAME)
     return _read_token_file(token_path(environ))
+
+
+def _default_dir(environ: Mapping[str, str]) -> str:
+    base = environ.get("XDG_CONFIG_HOME", "")
+    if not base:
+        home = environ.get("HOME", "") or os.path.expanduser("~")
+        base = os.path.join(home, ".config")
+    return os.path.join(base, BOOTSTRAP_DIR_NAME)
+
+
+def _refuse_retired(environ: Mapping[str, str], new_name: str) -> None:
+    """Raise a one-line `RefusalError` naming the rename when a retired spelling of `new_name`'s file, or the retired variable, is present."""
+    if new_name == BOOTSTRAP_FILE_NAME and environ.get(RETIRED_FILE_ENV, ""):
+        raise RefusalError(
+            [
+                "rediacc_ci.core.bws_env: %s is retired; set %s instead (the `release` account's token file)."
+                % (RETIRED_FILE_ENV, BOOTSTRAP_FILE_ENV)
+            ]
+        )
+    # A pinned BWS_RELEASE_TOKEN_FILE is the caller's explicit choice of the release token, so no retired neighbour is looked for beside it; a profile file still lives beside the pinned one, so its retired spelling is looked for there.
+    if new_name == BOOTSTRAP_FILE_NAME and environ.get(BOOTSTRAP_FILE_ENV, ""):
+        return
+    directory = os.path.dirname(token_path(environ))
+    for old, new in RETIRED_TOKEN_FILES.items():
+        if new != new_name:
+            continue
+        old_path = os.path.join(directory, old)
+        if os.path.lexists(old_path):
+            raise RefusalError(
+                [
+                    "rediacc_ci.core.bws_env: %s is a retired name; rename it: mv %s %s (delete the old file if %s already exists)."
+                    % (old, old_path, os.path.join(directory, new), new)
+                ]
+            )
 
 
 def profile_token_path(file_name: str, env: Mapping[str, str] | None = None) -> str:
@@ -634,9 +676,11 @@ def profile_token_path(file_name: str, env: Mapping[str, str] | None = None) -> 
 def read_profile_token(file_name: str, env: dict | None = None) -> str:
     """The token a profile with `token_file` fetches with: that file only, "" when absent.
 
-    NEITHER `BWS_ACCESS_TOKEN` NOR `BWS_ACCESS_TOKEN_FILE` IS CONSULTED. Both name the shared ci-shared credential, and the point of a separate file is that this profile's store is never reached with it. The mode check covers the profile file itself and its directory, the same rule as the default file's.
+    NEITHER `BWS_ACCESS_TOKEN` NOR `BWS_RELEASE_TOKEN_FILE` IS CONSULTED. Both name the `release` account's credential, and the point of a separate file is that this profile's store is never reached with it. The mode check covers the profile file itself and its directory, the same rule as the default file's.
     """
-    return _read_token_file(profile_token_path(file_name, os.environ if env is None else env))
+    environ = os.environ if env is None else env
+    _refuse_retired(environ, file_name)
+    return _read_token_file(profile_token_path(file_name, environ))
 
 
 def _read_token_file(path: str) -> str:
@@ -676,6 +720,24 @@ def with_token(env: dict | None = None) -> dict:
     token = read_token(environ)
     if not token:
         raise RefusalError(NO_TOKEN)
+    environ[ACCESS_ENV] = token
+    return environ
+
+
+def with_admin_token(env: dict | None = None) -> dict:
+    """A copy of the environment carrying the `admin` account's token from `bws-admin-token`, for one `bws` child.
+
+    THE RELEASE TOKEN IS NEVER A FALLBACK. `BWS_ACCESS_TOKEN` in the environment is overwritten, not consulted: the enterprise company secrets and the rotation admin set live in the `admin` project, which the `release` account cannot read, so a fallback would only turn a missing file into a confusing empty listing.
+    """
+    environ = dict(os.environ if env is None else env)
+    token = read_profile_token(ADMIN_FILE_NAME, environ)
+    if not token:
+        raise RefusalError(
+            [
+                "rediacc_ci.core.bws_env: %s is missing or empty; the `admin` account's token belongs there (mode 0600)."
+                % profile_token_path(ADMIN_FILE_NAME, environ)
+            ]
+        )
     environ[ACCESS_ENV] = token
     return environ
 

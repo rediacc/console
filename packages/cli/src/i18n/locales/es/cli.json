@@ -2920,7 +2920,7 @@
       "bws": {
         "skipped": "Sin --bws-project: las claves permanecen solo en la máquina",
         "done": "Claves respaldadas en Bitwarden Secrets Manager: {{created}} creadas, {{unchanged}} sin cambios, {{rotated}} reemplazadas",
-        "noToken": "No hay token de Bitwarden Secrets Manager: defina BWS_ACCESS_TOKEN o escríbalo en el archivo bws-access-token del directorio de configuración",
+        "noToken": "No hay token de Bitwarden Secrets Manager: defina BWS_ACCESS_TOKEN o escríbalo en el archivo bws-release-token del directorio de configuración",
         "listFailed": "bws secret list falló",
         "noWriter": "--bws-project necesita una copia de trabajo de console: la escritura pasa por private/account/scripts/rotation/bws-write.ts, que mantiene el valor fuera de la línea de comandos",
         "writeFailed": "Falló la escritura de {{key}} en Bitwarden Secrets Manager",

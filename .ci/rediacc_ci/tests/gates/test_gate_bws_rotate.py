@@ -158,13 +158,13 @@ def seed(root: Path, rows: int = 44) -> None:
     )
     token_dir = root / "xdg" / "rediacc"
     token_dir.mkdir(parents=True, mode=0o700)
-    (token_dir / "bws-access-token").write_text(INSTALLED_TOKEN + "\n", encoding="utf-8")
-    (token_dir / "bws-access-token").chmod(0o600)
+    (token_dir / "bws-release-token").write_text(INSTALLED_TOKEN + "\n", encoding="utf-8")
+    (token_dir / "bws-release-token").chmod(0o600)
 
 
 def token_path(root: Path) -> Path:
     """The fixture's token-only file (PLAN-account-env-to-bws T3), never the operator's real one."""
-    return root / "xdg" / "rediacc" / "bws-access-token"
+    return root / "xdg" / "rediacc" / "bws-release-token"
 
 
 def _seams(root: Path) -> dict[str, str]:
