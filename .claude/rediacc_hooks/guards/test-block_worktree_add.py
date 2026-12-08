@@ -564,7 +564,7 @@ GIT_SHAPES = {
     ),
     "worktree_member_call.ts": (
         "npx tsx",
-        GIT_SHAPE_HEAD + "worktree.add(1);\n",
+        GIT_SHAPE_HEAD + "worktree.items.push(1);\n",
     ),
     "worktree_member_read.ts": (
         "npx tsx",
