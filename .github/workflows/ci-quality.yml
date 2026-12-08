@@ -3338,6 +3338,10 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npm run check:ci-org-gate-sites
 
+      - name: Theme styles and default tokens keep their contrast
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run check:ci-theme-contrast
+
       - name: Portal and CLI share one vocabulary
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npm run check:ci-vocabulary-parity

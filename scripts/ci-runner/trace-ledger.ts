@@ -3228,6 +3228,15 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     coveragePct: 1.6,
     seconds: 2,
   },
+  'check:ci-theme-contrast': {
+    tracedAt: '2026-12-08T16:07Z',
+    tree: '8c51329c615a869d0d1529453e76665ae00be2e9',
+    verdict: 'paths',
+    reads: 15,
+    listed: 7,
+    coveragePct: 0.1,
+    seconds: 1.2,
+  },
   'check:ci-timeout-headroom': {
     tracedAt: '2026-11-24T09:06Z',
     tree: 'dbafcae177477c6154df23d1be9cc8f7f49d6db6',
