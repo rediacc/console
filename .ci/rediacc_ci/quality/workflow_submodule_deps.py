@@ -263,6 +263,23 @@ def named_workspaces(commands: Iterable[str]) -> list[str]:
     )
 
 
+def entered_packages(cmd: str) -> list[str]:
+    """The packages a runner command starts in (`cd packages/X && npx vitest run`), sorted; [] unless EVERY runner line of `cmd` enters one.
+
+    A runner started inside a package reads that package's config only: packages/mobile is a standalone npm tree (no root workspace), so `(cd packages/mobile && npx vitest run)` is the only way to run its tests, and sweeping every package for it charged the Android build with packages/shared's private/renet reads. Read from the runner command itself, never from walked script bodies (a body that says `cd packages/cli` scopes nothing the job runs), and a runner line with no `cd packages/X &&` before it keeps the whole sweep.
+    """
+    entered: set[str] = set()
+    for line in cmd.splitlines():
+        runner = TEST_RUNNERS.search(line)
+        if not runner:
+            continue
+        found = re.findall(r"\bcd\s+packages/([\w-]+)/?\s*&&", line[: runner.start()])
+        if not found:
+            return []
+        entered.add(found[-1])
+    return sorted(entered)
+
+
 def reachable_text(commands: list[str], scripts: dict[str, str]) -> list[tuple[str, str, bool]]:
     """(label, text, scannable) for everything a job's commands can reach.
 
@@ -321,7 +338,7 @@ def reachable_text(commands: list[str], scripts: dict[str, str]) -> list[tuple[s
 
         # THE HOP THAT MATTERS. A test runner reaches files no step names. Only a command the job RUNS triggers the sweep. Letting a walked script body trigger it made every job that transitively mentions vitest sweep all 227 test files, which flagged eight jobs that never run a test.
         if scannable and not swept_whole and TEST_RUNNERS.search(cmd):
-            workspaces = named_workspaces(seen_cmds)
+            workspaces = entered_packages(cmd) or named_workspaces(seen_cmds)
             named = named_test_files(cmd, workspaces) or config_test_files(cmd, workspaces)
             if named:
                 # A command that names its files sweeps those, and ONLY those: a later whole-workspace runner command in the same job is still swept in full.
@@ -565,6 +582,23 @@ def run_controls(subs: list[str], scripts: dict[str, str]) -> list[str]:
     spelled = named_workspaces(["npm test -w @rediacc/shared", "npm test --workspace=@rediacc/cli"])
     if spelled != ["cli", "shared"]:
         failures.append(f"workspace flags were parsed as {spelled}, not ['cli', 'shared']")
+    # A runner started inside one package (`cd packages/mobile && npx vitest run`) sweeps that package only; a `cd` elsewhere names none.
+    entered = entered_packages(
+        "(cd packages/mobile && npx vitest run)\nnpm run mobile -- android test"
+    )
+    if entered != ["mobile"]:
+        failures.append(
+            f"a runner started inside a package was scoped to {entered}, not ['mobile']"
+        )
+    failures.extend(
+        f"a runner line that does not start inside a package was scoped: {unscoped!r}"
+        for unscoped in (
+            "cd scripts && npx vitest run",
+            "(cd packages/mobile && npx vitest run)\nnpx vitest run",
+            "npx vitest run && cd packages/mobile",
+        )
+        if entered_packages(unscoped)
+    )
 
     # A path OUTSIDE the repository is never a repo file, however it is spelled (2026-10-11: an absolute `/tmp/...sh` token that existed on disk crashed the gate). Planted outside a fake repo root that holds one real script, so the in-repo direction is asserted too.
     with tempfile.TemporaryDirectory() as tmp:
