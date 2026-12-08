@@ -1210,7 +1210,7 @@ SOURCE_ESCAPE = re.compile(
 )
 
 
-# ANOTHER TOOL'S SUBCOMMAND IS NOT GIT'S (#3e6de535). Measured 2026-12-08: an edited scripts/ci-runner/path-trace.ts refused `npx tsx scripts/ci-runner/path-trace.ts --selftest` (rc 2) with no worktree verb in the file. Its message template "re-trace in a lease (./run.sh worktree lease)" was its only `worktree` outside a comment, and it licensed `_filled` to fill the `${fx}` holes of its traced command `git init -q ${fx} && git -C ${fx} ...` with `worktree add`. A `worktree` that the same literal follows with a plain lowercase word other than a git worktree subcommand (`worktree lease`, `worktree gc`) names the run.sh verb group, not git's; it is dropped from the mention reading. `"worktree"`, `"git worktree " + verb`, `worktree ${verb}`, `worktree add`, `worktree list`, an alias or config value after `=` (`alias.wt=worktree wt`) and a `worktree` a `git` word follows (`GIT_CONFIG_VALUE_0=worktree git wt add`) still license the fill.
+# ANOTHER TOOL'S SUBCOMMAND IS NOT GIT'S (#3e6de535). Measured 2026-12-08: an edited scripts/ci-runner/path-trace.ts refused `npx tsx scripts/ci-runner/path-trace.ts --selftest` (rc 2) with no worktree verb in the file. Its message template "re-trace in a lease (./run.sh worktree lease)" was its only `worktree` outside a comment, and it licensed `_filled` to fill the `${fx}` holes of its traced command `git init -q ${fx} && git -C ${fx} ...` with `worktree add`. So a `worktree` that `run.sh` precedes and a plain lowercase word follows in the same text (`./run.sh worktree lease`, `run.sh worktree gc`), a word that is not a git worktree subcommand, names the run.sh verb group, not git's, and is dropped from the mention reading. Nothing else is: `"worktree"`, `"git worktree " + verb`, `worktree ${verb}`, `run.sh worktree ${verb}`, an alias or config value, and a `worktree` no `run.sh` precedes still license the fill, unless the comment or prose reading drops it first.
 GIT_WORKTREE_SUBCOMMANDS = (
     "add",
     "create",
@@ -1223,8 +1223,8 @@ GIT_WORKTREE_SUBCOMMANDS = (
     "unlock",
 )
 OTHER_TOOL_SUBCOMMAND = re.compile(
-    r"(?<![\w.=-])worktree[ \t]+(?!(?:%s)(?![\w-]))[a-z][a-z0-9-]*(?![\w$])"
-    % "|".join(("git", *GIT_WORKTREE_SUBCOMMANDS))
+    r"(?<![\w.-])run\.sh[ \t]+worktree[ \t]+(?!(?:%s)(?![\w-]))[a-z][a-z0-9-]*(?![\w$])"
+    % "|".join(GIT_WORKTREE_SUBCOMMANDS)
 )
 
 
