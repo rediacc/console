@@ -125,3 +125,10 @@ def test_the_account_is_rediacc_pr_preview_and_the_unset_subdomain_message_names
     monkeypatch.delenv(preview_host.ENV, raising=False)
     assert preview_host.main(["subdomain"]) == 1
     assert "preview-account.json" in capsys.readouterr().err
+
+
+def test_the_smoke_script_names_no_fixed_workers_dev_subdomain() -> None:
+    """smoke-test-preview.ts takes PREVIEW_URL from the job step (preview_host); the channel is the first host label whatever the subdomain."""
+    text = (REPO / ".ci" / "scripts" / "test" / "smoke-test-preview.ts").read_text()
+    assert LITERAL_HOST not in text
+    assert r"\.rediacc\." not in text, "extractChannel pins the host to the main subdomain"

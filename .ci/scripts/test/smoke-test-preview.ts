@@ -10,7 +10,7 @@
  * 6. Payload field validation
  *
  * Required env:
- *   PREVIEW_URL               https://pr-N.rediacc.workers.dev
+ *   PREVIEW_URL               https://<preview name>.<preview subdomain>.workers.dev (from rediacc_ci.deploy.preview_host)
  *   SMOKE_TEST_TOKEN           API token seeded into preview D1
  *   ACCOUNT_ED25519_PUBLIC_KEY Ed25519 public key (SPKI base64) for signature verification
  */
@@ -427,7 +427,7 @@ async function main(): Promise<void> {
 
 function extractChannel(url: string): string | null {
   const host = new URL(url).hostname;
-  const m = host.match(/^([^.]+)\.rediacc\./);
+  const m = host.match(/^([^.]+)\./);
   return m ? m[1] : null;
 }
 
