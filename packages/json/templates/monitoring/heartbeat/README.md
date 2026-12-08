@@ -96,7 +96,7 @@ rdc repo up heartbeat-app@source
 rdc repo push heartbeat-app@source --to target --checkpoint
 
 # Boot it on the target (this is where --up lives; `repo push` has no --up).
-rdc backup restore heartbeat-app --as heartbeat-app -m target --up
+rdc backup restore heartbeat-app@target --as heartbeat-app -m target --up
 
 # Verify counter continues (not restart from 1)
 rdc repo logs heartbeat-app@target -c heartbeat_app --lines 10

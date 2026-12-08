@@ -210,7 +210,7 @@ recovery)."
 
 ```bash
 ./rdc.sh --config <prod-config> repo push <repo> --to <fresh-machine>
-./rdc.sh --config <prod-config> backup restore <repo> --as <repo> -m <fresh-machine> --up
+./rdc.sh --config <prod-config> backup restore <repo>@<fresh-machine> --as <repo> -m <fresh-machine> --up
 ```
 
 The production ed25519 public key comes from Bitwarden (`.ci/config/bws-secret-map.json`) through `./rdc.sh`, which supplies `ACCOUNT_ED25519_PUBLIC_KEY` to the renet build. No paste and no `ACCOUNT_ED25519_PUBLIC_KEY=` prefix are needed, and a renet build without the key fails instead of baking a wrong one. GitHub secrets are write-only and the account API serves no public URL for the key, so the store is the only source. The key reaches `private/renet/pkg/license/keys.ProductionPublicKey` via ldflags; the key must match the account server that issued the licenses on the test machines, or prod-signed licenses fail validation as `invalid_signature`. `go version -m private/renet/bin/renet` shows `ProductionPublicKey=` when it is baked.

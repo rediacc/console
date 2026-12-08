@@ -48,7 +48,7 @@ CRIU (Checkpoint/Restore In Userspace) captures running process memory state. Th
 # Checkpoint labeled containers + push (captures process memory + disk state).
 # The checkpoint rides along with the artifact; `backup restore --up` boots from it.
 rdc repo push <repo> --to <target> --checkpoint
-rdc backup restore <repo> --as <repo> -m <target> --up
+rdc backup restore <repo>@<target> --as <repo> -m <target> --up
 
 # Or move the repo outright: two-phase rsync, brief cutover, placement follows.
 rdc repo migrate <repo> --to <target> --checkpoint
@@ -74,7 +74,7 @@ rdc repo up <parent>:<tag>
 # Fork with checkpoint, then push the fork to the target and deploy it there
 rdc repo fork <parent> --tag <tag> --checkpoint
 rdc repo push <parent>:<tag> --to <target>
-rdc backup restore <parent>:<tag> --as <parent> -m <target> --up
+rdc backup restore <parent>:<tag>@<target> --as <parent> -m <target> --up
 ```
 
 ### Save/restore cycle (stop and resume later)
@@ -145,7 +145,7 @@ rdc backup schedule -m <machine>
 rdc backup run daily -m <machine>         # run a strategy now
 rdc backup status daily -m <machine>
 rdc backup list <artifact-ref> -m <machine>
-rdc backup restore <artifact-ref> --as <new-name> -m <machine> --up
+rdc backup restore <repo>@<place> --as <new-name> -m <machine> --up
 ```
 
 ## File sync (rsync-based file transfer)
@@ -171,7 +171,7 @@ rdc repo fork <parent> --tag <tag>
 
 # 2. Push the fork to target and deploy it there
 rdc repo push <parent>:<tag> --to <target-machine>
-rdc backup restore <parent>:<tag> --as <parent> -m <target-machine> --up
+rdc backup restore <parent>:<tag>@<target-machine> --as <parent> -m <target-machine> --up
 ```
 
 **Note**: The CLI automatically resolves the parent repo's LUKS credential for forks. This is handled internally because forks inherit the parent's encryption key.
@@ -180,7 +180,7 @@ rdc backup restore <parent>:<tag> --as <parent> -m <target-machine> --up
 ```bash
 # Push and deploy on the target in one command
 rdc repo push <repo> --to <target-machine>
-rdc backup restore <repo> --as <repo> -m <target-machine> --up
+rdc backup restore <repo>@<target-machine> --as <repo> -m <target-machine> --up
 ```
 
 ## Delta transfer for repo push

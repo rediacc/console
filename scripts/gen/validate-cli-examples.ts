@@ -23,6 +23,8 @@ import { glob } from 'glob';
 import '../__tests__/positional-cli-detector.control.ts';
 // Same for the corrected-box skip: a superseded plan box is only skipped when the sanctioned sub-line exists
 import '../__tests__/corrected-box.control.ts';
+// Same for the English noun: `an rdc command` in a comment is prose, not a subcommand called command
+import '../__tests__/command-noun.control.ts';
 // Curated contract examples (also parsed and gated by the contract generator;
 // validated here too so this script stays the one place that proves every `rdc …` line in the repo against the command tree)
 import { COMMAND_EXAMPLES } from '../../packages/cli/src/config/command-docs.ts';
