@@ -1,7 +1,7 @@
 {
   "command": "stack propose",
   "family": "inspect",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -20,9 +20,21 @@
     }
   ],
   "data": {
-    "repo": { "from": "args", "path": "repo-ref", "required": true },
-    "proposals": { "from": "output", "path": "proposals", "required": true },
-    "unreadable": { "from": "output", "path": "unreadable", "required": false }
+    "repo": {
+      "from": "args",
+      "path": "repo-ref",
+      "required": true
+    },
+    "proposals": {
+      "from": "output",
+      "path": "proposals",
+      "required": true
+    },
+    "unreadable": {
+      "from": "output",
+      "path": "unreadable",
+      "required": false
+    }
   },
   "endStates": {
     "succeeded": {

@@ -1,7 +1,7 @@
 {
   "command": "repo admin autostart list",
   "family": "inspect",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -24,7 +24,7 @@
       "id": "render-table",
       "titleKey": "console.animations.cmd.repo-admin-autostart-list.steps.render-table.title",
       "detailKey": "console.animations.cmd.repo-admin-autostart-list.steps.render-table.detail",
-      "emits": ["renderAutostartList"],
+      "emits": [],
       "internal": []
     }
   ],
@@ -66,8 +66,8 @@
   ],
   "source": {
     "files": [
-      "packages/cli/src/commands/repo-autostart-list.ts:37",
-      "packages/cli/src/commands/repo-autostart-list.ts:57",
+      "packages/cli/src/commands/repo-autostart-list.ts:36",
+      "packages/cli/src/commands/repo-autostart-list.ts:55",
       "private/renet/cmd/renet/repository_autostart.go:903",
       "private/renet/cmd/renet/repository_autostart.go:930",
       "packages/cli/src/services/executor/local-executor.ts:342",

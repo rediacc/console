@@ -1,7 +1,7 @@
 {
   "command": "backup repair",
   "family": "health-check",
-  "status": "gap",
+  "status": "implemented",
   "preview": "destructive",
   "cancel": "none",
   "retry": "whole-command",
@@ -29,14 +29,41 @@
     }
   ],
   "data": {
-    "repo": { "from": "args", "path": "repo-ref", "required": true },
-    "dryRun": { "from": "args", "path": "--dry-run" },
-    "checked": { "from": "output", "path": "checked", "required": true },
-    "missing": { "from": "output", "path": "missing" },
-    "corrupt": { "from": "output", "path": "corrupt" },
-    "uploaded": { "from": "output", "path": "uploaded" },
-    "unrepairable": { "from": "output", "path": "unrepairable" },
-    "status": { "from": "output", "path": "status", "required": true }
+    "repo": {
+      "from": "args",
+      "path": "repo-ref",
+      "required": true
+    },
+    "dryRun": {
+      "from": "args",
+      "path": "--dry-run"
+    },
+    "checked": {
+      "from": "output",
+      "path": "checked",
+      "required": true
+    },
+    "missing": {
+      "from": "output",
+      "path": "missing"
+    },
+    "corrupt": {
+      "from": "output",
+      "path": "corrupt"
+    },
+    "uploaded": {
+      "from": "output",
+      "path": "uploaded"
+    },
+    "unrepairable": {
+      "from": "output",
+      "path": "unrepairable"
+    },
+    "status": {
+      "from": "output",
+      "path": "status",
+      "required": true
+    }
   },
   "endStates": {
     "succeeded": {

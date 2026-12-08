@@ -1,7 +1,7 @@
 {
   "command": "datastore snapshot list",
   "family": "inspect",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -17,7 +17,7 @@
       "id": "print-snapshots",
       "titleKey": "console.animations.cmd.datastore-snapshot-list.steps.print-snapshots.title",
       "detailKey": "console.animations.cmd.datastore-snapshot-list.steps.print-snapshots.detail",
-      "emits": ["printCapturedJson"],
+      "emits": [],
       "internal": []
     }
   ],
@@ -50,9 +50,9 @@
   ],
   "source": {
     "files": [
-      "packages/cli/src/commands/datastore.ts:769",
+      "packages/cli/src/commands/datastore.ts:766",
       "packages/cli/src/commands/datastore.ts:778",
-      "packages/cli/src/commands/datastore.ts:783",
+      "packages/cli/src/commands/datastore.ts:782",
       "packages/cli/src/services/jobs/steps-conversions-machine.ts:259",
       "packages/cli/src/services/executor/local-executor.ts:461",
       "packages/cli/src/services/executor/command-kind-session.ts:45"

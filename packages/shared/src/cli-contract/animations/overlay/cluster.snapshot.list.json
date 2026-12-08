@@ -1,7 +1,7 @@
 {
   "command": "cluster snapshot list",
   "family": "inspect",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -15,7 +15,7 @@
     {
       "id": "print",
       "titleKey": "console.animations.cmd.cluster-snapshot-list.steps.print.title",
-      "emits": ["printCapturedJson"],
+      "emits": [],
       "internal": []
     }
   ],

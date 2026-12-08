@@ -1,7 +1,7 @@
 {
   "command": "repo resize",
   "family": "storage",
-  "status": "gap",
+  "status": "implemented",
   "preview": "destructive",
   "cancel": "none",
   "retry": "whole-command",
@@ -28,10 +28,24 @@
     }
   ],
   "data": {
-    "ref": { "from": "args", "path": "ref", "required": true },
-    "size": { "from": "args", "path": "--size", "required": true },
-    "currentSize": { "from": "machine-state", "path": "backing file size" },
-    "status": { "from": "output", "path": "status" }
+    "ref": {
+      "from": "args",
+      "path": "ref",
+      "required": true
+    },
+    "size": {
+      "from": "args",
+      "path": "--size",
+      "required": true
+    },
+    "currentSize": {
+      "from": "machine-state",
+      "path": "backing file size"
+    },
+    "status": {
+      "from": "output",
+      "path": "status"
+    }
   },
   "endStates": {
     "succeeded": {
@@ -54,10 +68,10 @@
   "source": {
     "files": [
       "packages/cli/src/commands/repo-extended.ts:82",
-      "packages/cli/src/commands/repo-extended.ts:108",
+      "packages/cli/src/commands/repo-extended.ts:110",
       "private/renet/cmd/renet/repository_resize.go:116",
       "private/renet/pkg/orchestration/orchestrator.go:62",
-      "private/renet/pkg/orchestration/resize_workflows.go:54",
+      "private/renet/pkg/orchestration/resize_workflows.go:62",
       "private/renet/pkg/orchestration/resize_workflows.go:152",
       "private/renet/pkg/orchestration/resize_workflows.go:179",
       "packages/cli/src/utils/timeline.ts:35"

@@ -1,7 +1,7 @@
 {
   "command": "machine infra tls push",
   "family": "access",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -27,13 +27,20 @@
     }
   ],
   "data": {
-    "machine": { "from": "args", "path": "machine", "required": true },
+    "machine": {
+      "from": "args",
+      "path": "machine",
+      "required": true
+    },
     "baseDomain": {
       "from": "config",
       "path": "machines.<name>.infra.baseDomain",
       "required": true
     },
-    "certCount": { "from": "config", "path": "state.certCache.<baseDomain>.certCount" }
+    "certCount": {
+      "from": "config",
+      "path": "state.certCache.<baseDomain>.certCount"
+    }
   },
   "endStates": {
     "succeeded": {

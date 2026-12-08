@@ -1,7 +1,7 @@
 {
   "command": "feedback show",
   "family": "inspect",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -41,7 +41,7 @@
   ],
   "source": {
     "files": [
-      "packages/cli/src/commands/feedback.ts:200",
+      "packages/cli/src/commands/feedback.ts:198",
       "packages/cli/src/services/feedback/list.ts:44",
       "packages/cli/src/services/feedback/list.ts:66"
     ]

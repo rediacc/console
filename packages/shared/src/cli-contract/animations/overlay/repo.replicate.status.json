@@ -1,7 +1,7 @@
 {
   "command": "repo replicate status",
   "family": "inspect",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -21,8 +21,16 @@
     }
   ],
   "data": {
-    "ref": { "from": "args", "path": "ref", "required": true },
-    "replicaSet": { "from": "config", "path": "replicaSets.<repo>-replicas", "required": true }
+    "ref": {
+      "from": "args",
+      "path": "ref",
+      "required": true
+    },
+    "replicaSet": {
+      "from": "config",
+      "path": "replicaSets.<repo>-replicas",
+      "required": true
+    }
   },
   "endStates": {
     "succeeded": {
@@ -41,8 +49,8 @@
   "source": {
     "files": [
       "packages/cli/src/commands/repo-replicate.ts:110",
-      "packages/cli/src/commands/repo-replicate.ts:111",
-      "packages/cli/src/commands/repo-replicate.ts:117",
+      "packages/cli/src/commands/repo-replicate.ts:110",
+      "packages/cli/src/commands/repo-replicate.ts:116",
       "packages/cli/src/services/cluster/repo-replicate.ts:85"
     ]
   }

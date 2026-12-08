@@ -1,7 +1,7 @@
 {
   "command": "repo policy set",
   "family": "storage",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -27,8 +27,14 @@
     }
   ],
   "data": {
-    "ref": { "from": "args", "path": "ref" },
-    "machine": { "from": "args", "path": "--machine" },
+    "ref": {
+      "from": "args",
+      "path": "ref"
+    },
+    "machine": {
+      "from": "args",
+      "path": "--machine"
+    },
     "sizePolicy": {
       "from": "args",
       "path": "--auto-grow|--max-quota|--grow-threshold|--grow-step|--grow-when-free-bytes|--auto-trim|--trim-interval"
@@ -37,7 +43,10 @@
       "from": "args",
       "path": "--memory-max|--memory-high|--cpu-max|--io-max|--pids-max|--ram-volume"
     },
-    "policy": { "from": "output", "path": "repository_policy_set.stdout" }
+    "policy": {
+      "from": "output",
+      "path": "repository_policy_set.stdout"
+    }
   },
   "endStates": {
     "succeeded": {
@@ -56,9 +65,9 @@
   ],
   "source": {
     "files": [
-      "packages/cli/src/commands/repo-policy.ts:121",
-      "packages/cli/src/commands/repo-policy.ts:325",
-      "packages/cli/src/commands/repo-policy.ts:460",
+      "packages/cli/src/commands/repo-policy.ts:122",
+      "packages/cli/src/commands/repo-policy.ts:326",
+      "packages/cli/src/commands/repo-policy.ts:458",
       "private/renet/pkg/functions/commands/repository.go:1498",
       "private/renet/pkg/functions/commands/repository_limits.go:76"
     ]

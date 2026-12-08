@@ -1,7 +1,7 @@
 {
   "command": "datastore attach",
   "family": "storage",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -17,7 +17,7 @@
       "id": "record-state",
       "titleKey": "console.animations.cmd.datastore-attach.steps.record-state.title",
       "detailKey": "console.animations.cmd.datastore-attach.steps.record-state.detail",
-      "emits": ["setDatastoreState"],
+      "emits": [],
       "internal": []
     }
   ],
@@ -62,7 +62,7 @@
     "files": [
       "packages/cli/src/commands/datastore.ts:445",
       "packages/cli/src/commands/datastore.ts:535",
-      "packages/cli/src/commands/datastore.ts:548",
+      "packages/cli/src/commands/datastore.ts:546",
       "packages/cli/src/services/jobs/steps-conversions-machine.ts:202",
       "packages/cli/src/services/executor/local-executor.ts:461",
       "packages/cli/src/services/executor/command-kind-session.ts:45"

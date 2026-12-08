@@ -1,7 +1,7 @@
 {
   "command": "backup verify",
   "family": "health-check",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -23,22 +23,39 @@
     {
       "id": "report-verdict",
       "titleKey": "console.animations.cmd.backup-verify.steps.report-verdict.title",
-      "emits": ["reportVerifyVerdict"],
+      "emits": [],
       "internal": []
     },
     {
       "id": "record-verdict",
       "titleKey": "console.animations.cmd.backup-verify.steps.record-verdict.title",
-      "emits": ["recordVerifyVerdict", "recordVerifyVerdictFailed"],
+      "emits": [],
       "internal": []
     }
   ],
   "data": {
-    "repo": { "from": "args", "path": "repo-ref", "required": true },
-    "deep": { "from": "args", "path": "--deep" },
-    "store": { "from": "args", "path": "--store" },
-    "status": { "from": "output", "path": "status", "required": true },
-    "level": { "from": "output", "path": "level" }
+    "repo": {
+      "from": "args",
+      "path": "repo-ref",
+      "required": true
+    },
+    "deep": {
+      "from": "args",
+      "path": "--deep"
+    },
+    "store": {
+      "from": "args",
+      "path": "--store"
+    },
+    "status": {
+      "from": "output",
+      "path": "status",
+      "required": true
+    },
+    "level": {
+      "from": "output",
+      "path": "level"
+    }
   },
   "endStates": {
     "succeeded": {
@@ -62,11 +79,11 @@
       "packages/cli/src/commands/backup-storage.ts:465",
       "packages/cli/src/commands/backup-storage.ts:480",
       "packages/cli/src/commands/backup-storage.ts:482",
-      "packages/cli/src/commands/backup-storage.ts:483",
+      "packages/cli/src/commands/backup-storage.ts:484",
       "packages/cli/src/commands/backup-store-verify.ts:40",
-      "packages/cli/src/services/jobs/steps.ts:235",
-      "packages/cli/src/services/jobs/steps.ts:273",
-      "packages/cli/src/services/jobs/steps.ts:292"
+      "packages/cli/src/services/jobs/steps.ts:237",
+      "packages/cli/src/services/jobs/steps.ts:269",
+      "packages/cli/src/services/jobs/steps.ts:288"
     ]
   }
 }

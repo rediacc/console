@@ -1,7 +1,7 @@
 {
   "command": "backup strategy show",
   "family": "inspect",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -14,8 +14,15 @@
     }
   ],
   "data": {
-    "strategy": { "from": "args", "path": "strategy" },
-    "strategies": { "from": "config", "path": "backupStrategies", "required": true }
+    "strategy": {
+      "from": "args",
+      "path": "strategy"
+    },
+    "strategies": {
+      "from": "config",
+      "path": "backupStrategies",
+      "required": true
+    }
   },
   "endStates": {
     "succeeded": {

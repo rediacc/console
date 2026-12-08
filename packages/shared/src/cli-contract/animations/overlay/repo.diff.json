@@ -1,7 +1,7 @@
 {
   "command": "repo diff",
   "family": "inspect",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "backend-abort",
   "retry": "whole-command",
@@ -24,7 +24,7 @@
       "id": "render-diff",
       "titleKey": "console.animations.cmd.repo-diff.steps.render-diff.title",
       "detailKey": "console.animations.cmd.repo-diff.steps.render-diff.detail",
-      "emits": ["renderRepoDiff"],
+      "emits": [],
       "internal": []
     }
   ],
@@ -65,8 +65,8 @@
   "source": {
     "files": [
       "packages/cli/src/commands/repo-diff.ts:280",
-      "packages/cli/src/commands/repo-diff.ts:293",
-      "packages/cli/src/commands/repo-diff.ts:323",
+      "packages/cli/src/commands/repo-diff.ts:294",
+      "packages/cli/src/commands/repo-diff.ts:321",
       "packages/cli/src/services/executor/local-executor.ts:342",
       "packages/cli/src/services/executor/local-executor.ts:461",
       "packages/cli/src/services/executor/local-executor-provision.ts:64",

@@ -1,7 +1,7 @@
 {
   "command": "machine access remove",
   "family": "access",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -15,8 +15,16 @@
     }
   ],
   "data": {
-    "machine": { "from": "args", "path": "machine", "required": true },
-    "key": { "from": "args", "path": "key", "required": true }
+    "machine": {
+      "from": "args",
+      "path": "machine",
+      "required": true
+    },
+    "key": {
+      "from": "args",
+      "path": "key",
+      "required": true
+    }
   },
   "endStates": {
     "succeeded": {
@@ -36,7 +44,7 @@
   ],
   "source": {
     "files": [
-      "packages/cli/src/commands/machine/access.ts:58",
+      "packages/cli/src/commands/machine/access.ts:59",
       "packages/cli/src/commands/machine/access.ts:166",
       "packages/cli/src/services/config/config-access.ts:64"
     ]

@@ -1,7 +1,7 @@
 {
   "command": "forensics level",
   "family": "access",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -77,7 +77,7 @@
   "source": {
     "files": [
       "packages/cli/src/commands/forensics.ts:157",
-      "packages/cli/src/commands/forensics.ts:162",
+      "packages/cli/src/commands/forensics.ts:161",
       "packages/cli/src/utils/timeline.ts:9",
       "packages/cli/src/utils/timeline.ts:10",
       "packages/cli/src/utils/timeline.ts:11",

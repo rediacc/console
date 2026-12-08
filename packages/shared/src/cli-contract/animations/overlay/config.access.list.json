@@ -1,7 +1,7 @@
 {
   "command": "config access list",
   "family": "access",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -14,8 +14,16 @@
     }
   ],
   "data": {
-    "keys": { "from": "config", "path": "access.keys", "required": false },
-    "sourceRanges": { "from": "config", "path": "access.sourceRanges", "required": false }
+    "keys": {
+      "from": "config",
+      "path": "access.keys",
+      "required": false
+    },
+    "sourceRanges": {
+      "from": "config",
+      "path": "access.sourceRanges",
+      "required": false
+    }
   },
   "endStates": {
     "succeeded": {

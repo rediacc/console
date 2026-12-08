@@ -1,7 +1,7 @@
 {
   "command": "provider remove",
   "family": "access",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "none",

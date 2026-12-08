@@ -1,7 +1,7 @@
 {
   "command": "repo list",
   "family": "inspect",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -24,7 +24,7 @@
       "id": "resolve-names",
       "titleKey": "console.animations.cmd.repo-list.steps.resolve-names.title",
       "detailKey": "console.animations.cmd.repo-list.steps.resolve-names.detail",
-      "emits": ["renderRepoList"],
+      "emits": [],
       "internal": []
     }
   ],

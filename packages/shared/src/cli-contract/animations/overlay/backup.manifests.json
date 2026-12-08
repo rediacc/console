@@ -1,7 +1,7 @@
 {
   "command": "backup manifests",
   "family": "inspect",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -14,13 +14,35 @@
     }
   ],
   "data": {
-    "repo": { "from": "args", "path": "repo-ref" },
-    "limit": { "from": "args", "path": "--limit" },
-    "before": { "from": "args", "path": "--before" },
-    "includeDeleted": { "from": "args", "path": "--include-deleted" },
-    "manifests": { "from": "output", "path": "manifests", "required": true },
-    "nextBefore": { "from": "output", "path": "nextBefore" },
-    "total": { "from": "output", "path": "total" }
+    "repo": {
+      "from": "args",
+      "path": "repo-ref"
+    },
+    "limit": {
+      "from": "args",
+      "path": "--limit"
+    },
+    "before": {
+      "from": "args",
+      "path": "--before"
+    },
+    "includeDeleted": {
+      "from": "args",
+      "path": "--include-deleted"
+    },
+    "manifests": {
+      "from": "output",
+      "path": "manifests",
+      "required": true
+    },
+    "nextBefore": {
+      "from": "output",
+      "path": "nextBefore"
+    },
+    "total": {
+      "from": "output",
+      "path": "total"
+    }
   },
   "endStates": {
     "succeeded": {

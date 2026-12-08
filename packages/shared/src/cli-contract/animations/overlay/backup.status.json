@@ -1,7 +1,7 @@
 {
   "command": "backup status",
   "family": "inspect",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -16,14 +16,25 @@
     {
       "id": "render",
       "titleKey": "console.animations.cmd.backup-status.steps.render.title",
-      "emits": ["renderBackupStatus"],
+      "emits": [],
       "internal": []
     }
   ],
   "data": {
-    "machine": { "from": "args", "path": "--machine", "required": true },
-    "strategy": { "from": "args", "path": "strategy" },
-    "expected": { "from": "config", "path": "backupStrategies", "required": true },
+    "machine": {
+      "from": "args",
+      "path": "--machine",
+      "required": true
+    },
+    "strategy": {
+      "from": "args",
+      "path": "strategy"
+    },
+    "expected": {
+      "from": "config",
+      "path": "backupStrategies",
+      "required": true
+    },
     "units": {
       "from": "machine-state",
       "path": "systemd timer and service units",

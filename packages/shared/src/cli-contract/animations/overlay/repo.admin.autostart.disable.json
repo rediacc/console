@@ -1,7 +1,7 @@
 {
   "command": "repo admin autostart disable",
   "family": "access",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",

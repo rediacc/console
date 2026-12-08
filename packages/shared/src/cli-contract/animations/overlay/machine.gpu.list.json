@@ -1,7 +1,7 @@
 {
   "command": "machine gpu list",
   "family": "inspect",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -16,15 +16,29 @@
     {
       "id": "render-report",
       "titleKey": "console.animations.cmd.machine-gpu-list.steps.render-report.title",
-      "emits": ["renderGpuList"],
+      "emits": [],
       "internal": []
     }
   ],
   "data": {
-    "machine": { "from": "args", "path": "name", "required": true },
-    "gpus": { "from": "output", "path": "inventory.gpus", "required": true },
-    "devices": { "from": "output", "path": "inventory.specs" },
-    "grants": { "from": "output", "path": "grants" }
+    "machine": {
+      "from": "args",
+      "path": "name",
+      "required": true
+    },
+    "gpus": {
+      "from": "output",
+      "path": "inventory.gpus",
+      "required": true
+    },
+    "devices": {
+      "from": "output",
+      "path": "inventory.specs"
+    },
+    "grants": {
+      "from": "output",
+      "path": "grants"
+    }
   },
   "endStates": {
     "succeeded": {

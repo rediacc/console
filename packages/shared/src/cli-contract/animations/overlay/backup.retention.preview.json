@@ -1,7 +1,7 @@
 {
   "command": "backup retention preview",
   "family": "inspect",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -15,10 +15,24 @@
     }
   ],
   "data": {
-    "repo": { "from": "args", "path": "repo-ref", "required": true },
-    "deleted": { "from": "output", "path": "deleted", "required": true },
-    "keptSnapshots": { "from": "output", "path": "keptSnapshots" },
-    "freedBytes": { "from": "output", "path": "freedBytes" }
+    "repo": {
+      "from": "args",
+      "path": "repo-ref",
+      "required": true
+    },
+    "deleted": {
+      "from": "output",
+      "path": "deleted",
+      "required": true
+    },
+    "keptSnapshots": {
+      "from": "output",
+      "path": "keptSnapshots"
+    },
+    "freedBytes": {
+      "from": "output",
+      "path": "freedBytes"
+    }
   },
   "endStates": {
     "succeeded": {

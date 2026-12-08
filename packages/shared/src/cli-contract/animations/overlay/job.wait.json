@@ -1,7 +1,7 @@
 {
   "command": "job wait",
   "family": "inspect",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -65,9 +65,9 @@
   ],
   "source": {
     "files": [
-      "packages/cli/src/commands/job.ts:409",
-      "packages/cli/src/commands/job.ts:418",
-      "packages/cli/src/commands/job.ts:426",
+      "packages/cli/src/commands/job.ts:407",
+      "packages/cli/src/commands/job.ts:417",
+      "packages/cli/src/commands/job.ts:425",
       "packages/cli/src/services/jobs/job-wait.ts:128"
     ]
   }

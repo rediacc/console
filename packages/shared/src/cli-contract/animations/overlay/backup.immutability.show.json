@@ -1,7 +1,7 @@
 {
   "command": "backup immutability show",
   "family": "inspect",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -14,9 +14,19 @@
     }
   ],
   "data": {
-    "immutableDays": { "from": "output", "path": "immutableDays", "required": true },
-    "pendingDays": { "from": "output", "path": "pendingDays" },
-    "shortenAfter": { "from": "output", "path": "shortenAfter" }
+    "immutableDays": {
+      "from": "output",
+      "path": "immutableDays",
+      "required": true
+    },
+    "pendingDays": {
+      "from": "output",
+      "path": "pendingDays"
+    },
+    "shortenAfter": {
+      "from": "output",
+      "path": "shortenAfter"
+    }
   },
   "endStates": {
     "succeeded": {

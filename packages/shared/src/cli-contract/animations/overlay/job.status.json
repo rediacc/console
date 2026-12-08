@@ -1,7 +1,7 @@
 {
   "command": "job status",
   "family": "inspect",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -46,7 +46,7 @@
     "files": [
       "packages/cli/src/commands/job.ts:235",
       "packages/cli/src/services/executor/job-remote.ts:133",
-      "packages/cli/src/services/executor/job-remote.ts:169"
+      "packages/cli/src/services/executor/job-remote.ts:168"
     ]
   }
 }

@@ -1,7 +1,7 @@
 {
   "command": "backup list",
   "family": "inspect",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -21,14 +21,25 @@
     {
       "id": "render",
       "titleKey": "console.animations.cmd.backup-list.steps.render.title",
-      "emits": ["renderBackupList"],
+      "emits": [],
       "internal": []
     }
   ],
   "data": {
-    "machine": { "from": "args", "path": "--machine", "required": true },
-    "artifact": { "from": "args", "path": "artifact-ref" },
-    "entries": { "from": "output", "path": "entries", "required": true }
+    "machine": {
+      "from": "args",
+      "path": "--machine",
+      "required": true
+    },
+    "artifact": {
+      "from": "args",
+      "path": "artifact-ref"
+    },
+    "entries": {
+      "from": "output",
+      "path": "entries",
+      "required": true
+    }
   },
   "endStates": {
     "succeeded": {

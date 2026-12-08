@@ -1,7 +1,7 @@
 {
   "command": "repo admin autostart enable",
   "family": "access",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -66,8 +66,8 @@
     "files": [
       "packages/cli/src/commands/repo-extended.ts:252",
       "packages/cli/src/commands/repo-extended.ts:269",
-      "private/renet/cmd/renet/repository_autostart.go:478",
-      "private/renet/cmd/renet/repository_autostart.go:542",
+      "private/renet/cmd/renet/repository_autostart.go:477",
+      "private/renet/cmd/renet/repository_autostart.go:541",
       "packages/cli/src/services/executor/local-executor.ts:342",
       "packages/cli/src/services/executor/local-executor.ts:461",
       "packages/cli/src/services/executor/local-executor-provision.ts:64",

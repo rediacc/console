@@ -1,7 +1,7 @@
 {
   "command": "repo gpu grant",
   "family": "access",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -24,7 +24,7 @@
       "id": "mirror-grants",
       "titleKey": "console.animations.cmd.repo-gpu-grant.steps.mirror-grants.title",
       "detailKey": "console.animations.cmd.repo-gpu-grant.steps.mirror-grants.detail",
-      "emits": ["mirrorGpuGrants"],
+      "emits": [],
       "internal": []
     }
   ],
@@ -70,7 +70,7 @@
       "packages/cli/src/commands/repo-gpu.ts:50",
       "packages/cli/src/commands/repo-gpu.ts:60",
       "packages/cli/src/commands/repo-gpu.ts:78",
-      "private/renet/pkg/functions/commands/repository.go:1627",
+      "private/renet/pkg/functions/commands/repository.go:1629",
       "packages/cli/src/services/executor/local-executor.ts:342",
       "packages/cli/src/services/executor/local-executor.ts:461",
       "packages/cli/src/services/executor/local-executor-provision.ts:64",

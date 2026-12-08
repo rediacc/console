@@ -1,7 +1,7 @@
 {
   "command": "advisory list",
   "family": "inspect",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",

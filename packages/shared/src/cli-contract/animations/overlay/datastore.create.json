@@ -1,7 +1,7 @@
 {
   "command": "datastore create",
   "family": "storage",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -17,7 +17,7 @@
       "id": "record-config",
       "titleKey": "console.animations.cmd.datastore-create.steps.record-config.title",
       "detailKey": "console.animations.cmd.datastore-create.steps.record-config.detail",
-      "emits": ["recordDatastore"],
+      "emits": [],
       "internal": []
     }
   ],
@@ -63,7 +63,7 @@
     "files": [
       "packages/cli/src/commands/datastore.ts:283",
       "packages/cli/src/commands/datastore.ts:329",
-      "packages/cli/src/commands/datastore.ts:344",
+      "packages/cli/src/commands/datastore.ts:342",
       "packages/cli/src/services/jobs/steps-conversions-machine.ts:171",
       "packages/cli/src/services/executor/local-executor.ts:461",
       "packages/cli/src/services/executor/command-kind-session.ts:45"

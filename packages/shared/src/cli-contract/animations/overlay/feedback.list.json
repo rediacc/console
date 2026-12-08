@@ -1,7 +1,7 @@
 {
   "command": "feedback list",
   "family": "inspect",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -38,7 +38,7 @@
   "backendGaps": ["No step events: credential resolution and the account request are one await."],
   "source": {
     "files": [
-      "packages/cli/src/commands/feedback.ts:187",
+      "packages/cli/src/commands/feedback.ts:186",
       "packages/cli/src/services/feedback/list.ts:44",
       "packages/cli/src/services/feedback/send.ts:102"
     ]

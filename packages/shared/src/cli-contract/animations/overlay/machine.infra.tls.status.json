@@ -1,7 +1,7 @@
 {
   "command": "machine infra tls status",
   "family": "inspect",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -19,8 +19,14 @@
       "path": "state.certCache.<baseDomain>.baseDomain",
       "required": true
     },
-    "certs": { "from": "config", "path": "state.certCache.<baseDomain>.certs" },
-    "updatedAt": { "from": "config", "path": "state.certCache.<baseDomain>.updatedAt" }
+    "certs": {
+      "from": "config",
+      "path": "state.certCache.<baseDomain>.certs"
+    },
+    "updatedAt": {
+      "from": "config",
+      "path": "state.certCache.<baseDomain>.updatedAt"
+    }
   },
   "endStates": {
     "succeeded": {

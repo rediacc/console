@@ -1,7 +1,7 @@
 {
   "command": "cluster status",
   "family": "inspect",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "none",
@@ -42,7 +42,7 @@
     "files": [
       "packages/cli/src/commands/cluster/index.ts:135",
       "packages/cli/src/commands/cluster/index.ts:137",
-      "packages/cli/src/commands/cluster/index.ts:141"
+      "packages/cli/src/commands/cluster/index.ts:140"
     ]
   }
 }

@@ -1,7 +1,7 @@
 {
   "command": "datastore snapshot create",
   "family": "storage",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -48,7 +48,7 @@
   ],
   "source": {
     "files": [
-      "packages/cli/src/commands/datastore.ts:742",
+      "packages/cli/src/commands/datastore.ts:741",
       "packages/cli/src/commands/datastore.ts:753",
       "packages/cli/src/commands/datastore.ts:755",
       "packages/cli/src/services/executor/local-executor.ts:461",

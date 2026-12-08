@@ -1,7 +1,7 @@
 {
   "command": "machine list",
   "family": "inspect",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -14,9 +14,19 @@
     }
   ],
   "data": {
-    "machines": { "from": "output", "path": "name", "required": true },
-    "address": { "from": "output", "path": "ip" },
-    "datastore": { "from": "output", "path": "datastore" }
+    "machines": {
+      "from": "output",
+      "path": "name",
+      "required": true
+    },
+    "address": {
+      "from": "output",
+      "path": "ip"
+    },
+    "datastore": {
+      "from": "output",
+      "path": "datastore"
+    }
   },
   "endStates": {
     "succeeded": {

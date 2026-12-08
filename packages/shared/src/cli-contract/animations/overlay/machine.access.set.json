@@ -1,7 +1,7 @@
 {
   "command": "machine access set",
   "family": "access",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -15,9 +15,20 @@
     }
   ],
   "data": {
-    "machine": { "from": "args", "path": "machine", "required": true },
-    "key": { "from": "args", "path": "key", "required": true },
-    "sourceRanges": { "from": "args", "path": "ipv4" }
+    "machine": {
+      "from": "args",
+      "path": "machine",
+      "required": true
+    },
+    "key": {
+      "from": "args",
+      "path": "key",
+      "required": true
+    },
+    "sourceRanges": {
+      "from": "args",
+      "path": "ipv4"
+    }
   },
   "endStates": {
     "succeeded": {
@@ -37,8 +48,8 @@
   ],
   "source": {
     "files": [
-      "packages/cli/src/commands/machine/access.ts:32",
-      "packages/cli/src/commands/machine/access.ts:136",
+      "packages/cli/src/commands/machine/access.ts:33",
+      "packages/cli/src/commands/machine/access.ts:137",
       "packages/cli/src/commands/machine/access.ts:142",
       "packages/cli/src/services/config/config-access.ts:64"
     ]

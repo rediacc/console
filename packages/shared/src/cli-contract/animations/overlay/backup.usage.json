@@ -1,7 +1,7 @@
 {
   "command": "backup usage",
   "family": "inspect",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -14,11 +14,28 @@
     }
   ],
   "data": {
-    "usedBytes": { "from": "output", "path": "usedBytes", "required": true },
-    "quotaBytes": { "from": "output", "path": "quotaBytes", "required": true },
-    "liveBytes": { "from": "output", "path": "liveBytes" },
-    "waitingBytes": { "from": "output", "path": "waitingBytes" },
-    "overLimit": { "from": "output", "path": "overLimit" }
+    "usedBytes": {
+      "from": "output",
+      "path": "usedBytes",
+      "required": true
+    },
+    "quotaBytes": {
+      "from": "output",
+      "path": "quotaBytes",
+      "required": true
+    },
+    "liveBytes": {
+      "from": "output",
+      "path": "liveBytes"
+    },
+    "waitingBytes": {
+      "from": "output",
+      "path": "waitingBytes"
+    },
+    "overLimit": {
+      "from": "output",
+      "path": "overLimit"
+    }
   },
   "endStates": {
     "succeeded": {

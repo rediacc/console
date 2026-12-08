@@ -1,7 +1,7 @@
 {
   "command": "repo exec",
   "family": "inspect",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "backend-abort",
   "retry": "whole-command",
@@ -65,7 +65,7 @@
     "files": [
       "packages/cli/src/commands/repo-container.ts:253",
       "packages/cli/src/commands/repo-container.ts:271",
-      "packages/cli/src/commands/repo-container.ts:150",
+      "packages/cli/src/commands/repo-container.ts:151",
       "packages/cli/src/services/executor/local-executor.ts:342",
       "packages/cli/src/services/executor/local-executor.ts:461",
       "packages/cli/src/services/executor/local-executor-provision.ts:64",

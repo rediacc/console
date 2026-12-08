@@ -1,7 +1,7 @@
 {
   "command": "backup toc-key sync",
   "family": "access",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -27,12 +27,32 @@
     }
   ],
   "data": {
-    "repo": { "from": "args", "path": "repo-ref", "required": true },
-    "replace": { "from": "args", "path": "--replace" },
-    "dryRun": { "from": "args", "path": "--dry-run" },
-    "outcome": { "from": "output", "path": "results[].outcome", "required": true },
-    "machineKeyEqual": { "from": "output", "path": "results[].machineKeyEqual" },
-    "listingSource": { "from": "output", "path": "results[].listingSource" }
+    "repo": {
+      "from": "args",
+      "path": "repo-ref",
+      "required": true
+    },
+    "replace": {
+      "from": "args",
+      "path": "--replace"
+    },
+    "dryRun": {
+      "from": "args",
+      "path": "--dry-run"
+    },
+    "outcome": {
+      "from": "output",
+      "path": "results[].outcome",
+      "required": true
+    },
+    "machineKeyEqual": {
+      "from": "output",
+      "path": "results[].machineKeyEqual"
+    },
+    "listingSource": {
+      "from": "output",
+      "path": "results[].listingSource"
+    }
   },
   "endStates": {
     "succeeded": {

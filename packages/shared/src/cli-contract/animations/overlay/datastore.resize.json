@@ -1,7 +1,7 @@
 {
   "command": "datastore resize",
   "family": "storage",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -17,7 +17,7 @@
       "id": "record-size",
       "titleKey": "console.animations.cmd.datastore-resize.steps.record-size.title",
       "detailKey": "console.animations.cmd.datastore-resize.steps.record-size.detail",
-      "emits": ["setDatastoreSize"],
+      "emits": [],
       "internal": []
     }
   ],
@@ -57,8 +57,8 @@
   "source": {
     "files": [
       "packages/cli/src/commands/datastore.ts:796",
-      "packages/cli/src/commands/datastore.ts:805",
-      "packages/cli/src/commands/datastore.ts:810",
+      "packages/cli/src/commands/datastore.ts:804",
+      "packages/cli/src/commands/datastore.ts:809",
       "packages/cli/src/services/jobs/steps-conversions-machine.ts:185",
       "packages/cli/src/services/executor/local-executor.ts:461",
       "packages/cli/src/services/executor/command-kind-session.ts:45"

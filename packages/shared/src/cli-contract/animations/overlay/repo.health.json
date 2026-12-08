@@ -1,7 +1,7 @@
 {
   "command": "repo health",
   "family": "health-check",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -24,7 +24,7 @@
       "id": "print-verdict",
       "titleKey": "console.animations.cmd.repo-health.steps.print-verdict.title",
       "detailKey": "console.animations.cmd.repo-health.steps.print-verdict.detail",
-      "emits": ["printRepoHealth"],
+      "emits": [],
       "internal": []
     }
   ],

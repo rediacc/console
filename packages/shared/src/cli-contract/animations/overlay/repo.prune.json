@@ -1,7 +1,7 @@
 {
   "command": "repo prune",
   "family": "storage",
-  "status": "gap",
+  "status": "implemented",
   "preview": "destructive",
   "cancel": "none",
   "retry": "whole-command",
@@ -34,14 +34,39 @@
     }
   ],
   "data": {
-    "ref": { "from": "args", "path": "ref" },
-    "apply": { "from": "args", "path": "--apply" },
-    "offline": { "from": "args", "path": "--offline" },
-    "classes": { "from": "output", "path": "classes", "required": true },
-    "estimate": { "from": "output", "path": "estimate" },
-    "trimmedBytes": { "from": "output", "path": "trimmed_bytes" },
-    "downtimeSeconds": { "from": "output", "path": "downtime_seconds" },
-    "refused": { "from": "output", "path": "refused" }
+    "ref": {
+      "from": "args",
+      "path": "ref"
+    },
+    "apply": {
+      "from": "args",
+      "path": "--apply"
+    },
+    "offline": {
+      "from": "args",
+      "path": "--offline"
+    },
+    "classes": {
+      "from": "output",
+      "path": "classes",
+      "required": true
+    },
+    "estimate": {
+      "from": "output",
+      "path": "estimate"
+    },
+    "trimmedBytes": {
+      "from": "output",
+      "path": "trimmed_bytes"
+    },
+    "downtimeSeconds": {
+      "from": "output",
+      "path": "downtime_seconds"
+    },
+    "refused": {
+      "from": "output",
+      "path": "refused"
+    }
   },
   "endStates": {
     "succeeded": {
@@ -65,11 +90,11 @@
   ],
   "source": {
     "files": [
-      "packages/cli/src/commands/repo-prune.ts:167",
-      "packages/cli/src/commands/repo-prune.ts:220",
-      "packages/cli/src/commands/repo-prune.ts:232",
+      "packages/cli/src/commands/repo-prune.ts:165",
+      "packages/cli/src/commands/repo-prune.ts:219",
+      "packages/cli/src/commands/repo-prune.ts:233",
       "private/renet/pkg/functions/commands/repository.go:1766",
-      "private/renet/cmd/renet/repository_docker_prune.go:352",
+      "private/renet/cmd/renet/repository_docker_prune.go:351",
       "private/renet/cmd/renet/repository_docker_prune.go:401",
       "private/renet/cmd/renet/repository_docker_prune.go:495"
     ]

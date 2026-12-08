@@ -1,7 +1,7 @@
 {
   "command": "backup reconcile",
   "family": "storage",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -15,13 +15,35 @@
     }
   ],
   "data": {
-    "repo": { "from": "args", "path": "repo-ref" },
-    "dryRun": { "from": "args", "path": "--dry-run" },
-    "check": { "from": "args", "path": "--check" },
-    "lineages": { "from": "output", "path": "lineages", "required": true },
-    "ledgerBytes": { "from": "output", "path": "ledgerBytes" },
-    "bucketChunkBytes": { "from": "output", "path": "bucketChunkBytes" },
-    "driftBytes": { "from": "output", "path": "driftBytes" }
+    "repo": {
+      "from": "args",
+      "path": "repo-ref"
+    },
+    "dryRun": {
+      "from": "args",
+      "path": "--dry-run"
+    },
+    "check": {
+      "from": "args",
+      "path": "--check"
+    },
+    "lineages": {
+      "from": "output",
+      "path": "lineages",
+      "required": true
+    },
+    "ledgerBytes": {
+      "from": "output",
+      "path": "ledgerBytes"
+    },
+    "bucketChunkBytes": {
+      "from": "output",
+      "path": "bucketChunkBytes"
+    },
+    "driftBytes": {
+      "from": "output",
+      "path": "driftBytes"
+    }
   },
   "endStates": {
     "succeeded": {

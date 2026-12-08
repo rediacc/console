@@ -1,7 +1,7 @@
 {
   "command": "machine infra show",
   "family": "inspect",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -14,10 +14,23 @@
     }
   ],
   "data": {
-    "machine": { "from": "args", "path": "machine", "required": true },
-    "baseDomain": { "from": "config", "path": "machines.<name>.infra.baseDomain" },
-    "publicIPv4": { "from": "config", "path": "machines.<name>.infra.publicIPv4" },
-    "ports": { "from": "config", "path": "machines.<name>.infra.tcpPorts" }
+    "machine": {
+      "from": "args",
+      "path": "machine",
+      "required": true
+    },
+    "baseDomain": {
+      "from": "config",
+      "path": "machines.<name>.infra.baseDomain"
+    },
+    "publicIPv4": {
+      "from": "config",
+      "path": "machines.<name>.infra.publicIPv4"
+    },
+    "ports": {
+      "from": "config",
+      "path": "machines.<name>.infra.tcpPorts"
+    }
   },
   "endStates": {
     "succeeded": {
@@ -39,7 +52,7 @@
     "files": [
       "packages/cli/src/commands/machine/infra.ts:100",
       "packages/cli/src/commands/machine/infra.ts:101",
-      "packages/cli/src/commands/machine/infra.ts:103"
+      "packages/cli/src/commands/machine/infra.ts:102"
     ]
   }
 }

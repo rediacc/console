@@ -1,7 +1,7 @@
 {
   "command": "machine scan-keys",
   "family": "access",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -22,10 +22,22 @@
     }
   ],
   "data": {
-    "machine": { "from": "args", "path": "name" },
-    "dryRun": { "from": "args", "path": "dry-run" },
-    "fingerprint": { "from": "output", "path": "fingerprint" },
-    "keys": { "from": "output", "path": "keys" }
+    "machine": {
+      "from": "args",
+      "path": "name"
+    },
+    "dryRun": {
+      "from": "args",
+      "path": "dry-run"
+    },
+    "fingerprint": {
+      "from": "output",
+      "path": "fingerprint"
+    },
+    "keys": {
+      "from": "output",
+      "path": "keys"
+    }
   },
   "endStates": {
     "succeeded": {

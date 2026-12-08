@@ -1,7 +1,7 @@
 {
   "command": "datastore list",
   "family": "inspect",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "none",

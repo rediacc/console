@@ -1,7 +1,7 @@
 {
   "command": "job logs",
   "family": "inspect",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -73,10 +73,10 @@
   "source": {
     "files": [
       "packages/cli/src/commands/job.ts:256",
-      "packages/cli/src/commands/job.ts:332",
-      "packages/cli/src/commands/job.ts:357",
-      "packages/cli/src/services/executor/job-remote.ts:247",
-      "packages/cli/src/services/executor/job-remote.ts:432"
+      "packages/cli/src/commands/job.ts:337",
+      "packages/cli/src/commands/job.ts:355",
+      "packages/cli/src/services/executor/job-remote.ts:246",
+      "packages/cli/src/services/executor/job-remote.ts:429"
     ]
   }
 }

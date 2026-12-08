@@ -1,7 +1,7 @@
 {
   "command": "config reconcile",
   "family": "health-check",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -9,22 +9,42 @@
     {
       "id": "list-machines",
       "titleKey": "console.animations.cmd.config-reconcile.steps.list-machines.title",
-      "emits": ["recordMachineListing"],
+      "emits": [],
       "internal": ["config", "ssh_connect", "renet_provision", "renet_run"]
     },
     {
       "id": "reconcile-state",
       "titleKey": "console.animations.cmd.config-reconcile.steps.reconcile-state.title",
-      "emits": ["reconcileConfigState"],
+      "emits": [],
       "internal": []
     }
   ],
   "data": {
-    "machines": { "from": "args", "path": "machine", "required": false },
-    "dryRun": { "from": "args", "path": "dry-run", "required": false },
-    "report": { "from": "output", "path": "machinesSeen", "required": true },
-    "unreachable": { "from": "output", "path": "unreachable", "required": false },
-    "conflicts": { "from": "output", "path": "conflicts", "required": false }
+    "machines": {
+      "from": "args",
+      "path": "machine",
+      "required": false
+    },
+    "dryRun": {
+      "from": "args",
+      "path": "dry-run",
+      "required": false
+    },
+    "report": {
+      "from": "output",
+      "path": "machinesSeen",
+      "required": true
+    },
+    "unreachable": {
+      "from": "output",
+      "path": "unreachable",
+      "required": false
+    },
+    "conflicts": {
+      "from": "output",
+      "path": "conflicts",
+      "required": false
+    }
   },
   "endStates": {
     "succeeded": {

@@ -1,7 +1,7 @@
 {
   "command": "config show",
   "family": "inspect",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -14,8 +14,16 @@
     }
   ],
   "data": {
-    "reveal": { "from": "args", "path": "reveal", "required": false },
-    "config": { "from": "output", "path": "", "required": true }
+    "reveal": {
+      "from": "args",
+      "path": "reveal",
+      "required": false
+    },
+    "config": {
+      "from": "output",
+      "path": "",
+      "required": true
+    }
   },
   "endStates": {
     "succeeded": {
@@ -33,9 +41,9 @@
   ],
   "source": {
     "files": [
-      "packages/cli/src/commands/config.ts:396",
-      "packages/cli/src/commands/config.ts:402",
-      "packages/cli/src/commands/config.ts:417"
+      "packages/cli/src/commands/config.ts:391",
+      "packages/cli/src/commands/config.ts:401",
+      "packages/cli/src/commands/config.ts:418"
     ]
   }
 }

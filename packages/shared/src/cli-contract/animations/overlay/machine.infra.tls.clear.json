@@ -1,7 +1,7 @@
 {
   "command": "machine infra tls clear",
   "family": "access",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -15,7 +15,11 @@
     }
   ],
   "data": {
-    "cleared": { "from": "config", "path": "state.certCache", "required": true }
+    "cleared": {
+      "from": "config",
+      "path": "state.certCache",
+      "required": true
+    }
   },
   "endStates": {
     "succeeded": {
@@ -35,7 +39,7 @@
   ],
   "source": {
     "files": [
-      "packages/cli/src/commands/machine/infra.ts:259",
+      "packages/cli/src/commands/machine/infra.ts:258",
       "packages/cli/src/services/account/cert-cache.ts:750",
       "packages/cli/src/services/account/cert-cache.ts:758"
     ]

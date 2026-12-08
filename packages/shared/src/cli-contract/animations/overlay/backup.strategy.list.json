@@ -1,7 +1,7 @@
 {
   "command": "backup strategy list",
   "family": "inspect",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -14,8 +14,15 @@
     }
   ],
   "data": {
-    "strategies": { "from": "config", "path": "backupStrategies", "required": true },
-    "bindings": { "from": "config", "path": "machines.*.backupStrategies" }
+    "strategies": {
+      "from": "config",
+      "path": "backupStrategies",
+      "required": true
+    },
+    "bindings": {
+      "from": "config",
+      "path": "machines.*.backupStrategies"
+    }
   },
   "endStates": {
     "succeeded": {
@@ -30,6 +37,6 @@
   },
   "backendGaps": ["Reads the local config only; no backend call and no step events."],
   "source": {
-    "files": ["packages/cli/src/commands/backup-strategy.ts:497"]
+    "files": ["packages/cli/src/commands/backup-strategy.ts:493"]
   }
 }

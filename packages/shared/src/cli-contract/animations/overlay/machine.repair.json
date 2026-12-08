@@ -1,7 +1,7 @@
 {
   "command": "machine repair",
   "family": "health-check",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -34,11 +34,28 @@
     }
   ],
   "data": {
-    "machine": { "from": "args", "path": "name", "required": true },
-    "actions": { "from": "output", "path": "actions", "required": true },
-    "findings": { "from": "output", "path": "findings" },
-    "exitCode": { "from": "output", "path": "exitCode" },
-    "maintenanceWindow": { "from": "config", "path": "machines.<name>.maintenanceWindow" }
+    "machine": {
+      "from": "args",
+      "path": "name",
+      "required": true
+    },
+    "actions": {
+      "from": "output",
+      "path": "actions",
+      "required": true
+    },
+    "findings": {
+      "from": "output",
+      "path": "findings"
+    },
+    "exitCode": {
+      "from": "output",
+      "path": "exitCode"
+    },
+    "maintenanceWindow": {
+      "from": "config",
+      "path": "machines.<name>.maintenanceWindow"
+    }
   },
   "endStates": {
     "succeeded": {

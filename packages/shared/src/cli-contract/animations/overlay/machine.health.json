@@ -1,7 +1,7 @@
 {
   "command": "machine health",
   "family": "health-check",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -22,16 +22,34 @@
     {
       "id": "render-verdict",
       "titleKey": "console.animations.cmd.machine-health.steps.render-verdict.title",
-      "emits": ["renderMachineHealth"],
+      "emits": [],
       "internal": []
     }
   ],
   "data": {
-    "machine": { "from": "args", "path": "name", "required": true },
-    "exitCode": { "from": "output", "path": "exitCode", "required": true },
-    "findings": { "from": "output", "path": "findings", "required": true },
-    "issues": { "from": "output", "path": "issues" },
-    "repoHealth": { "from": "output", "path": "repo_health" }
+    "machine": {
+      "from": "args",
+      "path": "name",
+      "required": true
+    },
+    "exitCode": {
+      "from": "output",
+      "path": "exitCode",
+      "required": true
+    },
+    "findings": {
+      "from": "output",
+      "path": "findings",
+      "required": true
+    },
+    "issues": {
+      "from": "output",
+      "path": "issues"
+    },
+    "repoHealth": {
+      "from": "output",
+      "path": "repo_health"
+    }
   },
   "endStates": {
     "succeeded": {

@@ -1,7 +1,7 @@
 {
   "command": "repo gc",
   "family": "storage",
-  "status": "gap",
+  "status": "implemented",
   "preview": "destructive",
   "cancel": "backend-abort",
   "retry": "whole-command",
@@ -31,7 +31,7 @@
       "id": "report",
       "titleKey": "console.animations.cmd.repo-gc.steps.report.title",
       "detailKey": "console.animations.cmd.repo-gc.steps.report.detail",
-      "emits": ["reportRepoGc"],
+      "emits": [],
       "internal": []
     }
   ],

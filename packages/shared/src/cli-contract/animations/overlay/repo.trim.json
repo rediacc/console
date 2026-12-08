@@ -1,7 +1,7 @@
 {
   "command": "repo trim",
   "family": "storage",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -29,12 +29,31 @@
     }
   ],
   "data": {
-    "ref": { "from": "args", "path": "ref" },
-    "machine": { "from": "args", "path": "--machine" },
-    "docker": { "from": "args", "path": "--docker" },
-    "reportOnly": { "from": "args", "path": "--report-only" },
-    "repos": { "from": "output", "path": "repos", "required": true },
-    "totalTrimmedBytes": { "from": "output", "path": "total_trimmed_bytes" }
+    "ref": {
+      "from": "args",
+      "path": "ref"
+    },
+    "machine": {
+      "from": "args",
+      "path": "--machine"
+    },
+    "docker": {
+      "from": "args",
+      "path": "--docker"
+    },
+    "reportOnly": {
+      "from": "args",
+      "path": "--report-only"
+    },
+    "repos": {
+      "from": "output",
+      "path": "repos",
+      "required": true
+    },
+    "totalTrimmedBytes": {
+      "from": "output",
+      "path": "total_trimmed_bytes"
+    }
   },
   "endStates": {
     "succeeded": {

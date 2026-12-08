@@ -1,7 +1,7 @@
 {
   "command": "datastore detach",
   "family": "storage",
-  "status": "gap",
+  "status": "implemented",
   "preview": "destructive",
   "cancel": "none",
   "retry": "whole-command",
@@ -17,7 +17,7 @@
       "id": "record-state",
       "titleKey": "console.animations.cmd.datastore-detach.steps.record-state.title",
       "detailKey": "console.animations.cmd.datastore-detach.steps.record-state.detail",
-      "emits": ["setDatastoreState"],
+      "emits": [],
       "internal": []
     }
   ],
@@ -56,9 +56,9 @@
   "source": {
     "files": [
       "packages/cli/src/commands/datastore.ts:588",
-      "packages/cli/src/commands/datastore.ts:619",
-      "packages/cli/src/commands/datastore.ts:625",
-      "packages/cli/src/commands/datastore.ts:629",
+      "packages/cli/src/commands/datastore.ts:620",
+      "packages/cli/src/commands/datastore.ts:624",
+      "packages/cli/src/commands/datastore.ts:628",
       "packages/cli/src/services/jobs/steps-conversions-machine.ts:202",
       "packages/cli/src/services/jobs/steps-conversions-machine.ts:220",
       "packages/cli/src/services/executor/local-executor.ts:461",

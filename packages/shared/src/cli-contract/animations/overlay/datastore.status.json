@@ -1,7 +1,7 @@
 {
   "command": "datastore status",
   "family": "inspect",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -17,7 +17,7 @@
       "id": "render-status",
       "titleKey": "console.animations.cmd.datastore-status.steps.render-status.title",
       "detailKey": "console.animations.cmd.datastore-status.steps.render-status.detail",
-      "emits": ["renderDatastoreStatus"],
+      "emits": [],
       "internal": []
     }
   ],
@@ -55,7 +55,7 @@
   "source": {
     "files": [
       "packages/cli/src/commands/datastore.ts:407",
-      "packages/cli/src/commands/datastore.ts:427",
+      "packages/cli/src/commands/datastore.ts:428",
       "packages/cli/src/commands/datastore.ts:432",
       "packages/cli/src/services/jobs/steps-conversions-machine.ts:230",
       "packages/cli/src/services/executor/local-executor.ts:461",

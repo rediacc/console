@@ -1,7 +1,7 @@
 {
   "command": "repo cat",
   "family": "inspect",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -24,7 +24,7 @@
       "id": "write-bytes",
       "titleKey": "console.animations.cmd.repo-cat.steps.write-bytes.title",
       "detailKey": "console.animations.cmd.repo-cat.steps.write-bytes.detail",
-      "emits": ["printRepoCat"],
+      "emits": [],
       "internal": []
     }
   ],

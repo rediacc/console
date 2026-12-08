@@ -1,7 +1,7 @@
 {
   "command": "repo admin template apply",
   "family": "storage",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -69,7 +69,7 @@
   ],
   "source": {
     "files": [
-      "packages/cli/src/commands/repo-extended.ts:508",
+      "packages/cli/src/commands/repo-extended.ts:509",
       "private/renet/cmd/renet/repository_apply_template.go:66",
       "private/renet/cmd/renet/repository_apply_template.go:93",
       "private/renet/cmd/renet/repository_apply_template.go:101",

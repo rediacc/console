@@ -1,7 +1,7 @@
 {
   "command": "vscode serve status",
   "family": "inspect",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -14,10 +14,26 @@
     }
   ],
   "data": {
-    "repo": { "from": "args", "path": "target", "required": true },
-    "provider": { "from": "args", "path": "server-provider", "required": false },
-    "running": { "from": "machine-state", "path": "VSCODE_STATUS.running", "required": true },
-    "port": { "from": "machine-state", "path": "VSCODE_STATUS.port", "required": false }
+    "repo": {
+      "from": "args",
+      "path": "target",
+      "required": true
+    },
+    "provider": {
+      "from": "args",
+      "path": "server-provider",
+      "required": false
+    },
+    "running": {
+      "from": "machine-state",
+      "path": "VSCODE_STATUS.running",
+      "required": true
+    },
+    "port": {
+      "from": "machine-state",
+      "path": "VSCODE_STATUS.port",
+      "required": false
+    }
   },
   "endStates": {
     "succeeded": {

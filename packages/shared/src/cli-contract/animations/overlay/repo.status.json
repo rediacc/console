@@ -1,7 +1,7 @@
 {
   "command": "repo status",
   "family": "inspect",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -27,10 +27,24 @@
     }
   ],
   "data": {
-    "ref": { "from": "args", "path": "ref", "required": true },
-    "status": { "from": "output", "path": "stdout", "required": true },
-    "replicaSets": { "from": "config", "path": "replicaSets" },
-    "canaries": { "from": "config", "path": "canaries" }
+    "ref": {
+      "from": "args",
+      "path": "ref",
+      "required": true
+    },
+    "status": {
+      "from": "output",
+      "path": "stdout",
+      "required": true
+    },
+    "replicaSets": {
+      "from": "config",
+      "path": "replicaSets"
+    },
+    "canaries": {
+      "from": "config",
+      "path": "canaries"
+    }
   },
   "endStates": {
     "succeeded": {
@@ -48,11 +62,11 @@
   ],
   "source": {
     "files": [
-      "packages/cli/src/commands/repo.ts:339",
-      "packages/cli/src/commands/repo.ts:358",
-      "packages/cli/src/commands/repo.ts:369",
-      "packages/cli/src/commands/repo.ts:382",
-      "packages/cli/src/commands/repo.ts:394",
+      "packages/cli/src/commands/repo.ts:333",
+      "packages/cli/src/commands/repo.ts:357",
+      "packages/cli/src/commands/repo.ts:370",
+      "packages/cli/src/commands/repo.ts:383",
+      "packages/cli/src/commands/repo.ts:392",
       "private/renet/pkg/functions/commands/repository.go:1114"
     ]
   }

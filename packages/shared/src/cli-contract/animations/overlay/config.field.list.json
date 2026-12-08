@@ -1,7 +1,7 @@
 {
   "command": "config field list",
   "family": "inspect",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -14,8 +14,16 @@
     }
   ],
   "data": {
-    "sensitiveOnly": { "from": "args", "path": "sensitive", "required": false },
-    "fields": { "from": "output", "path": "[].pointer", "required": true }
+    "sensitiveOnly": {
+      "from": "args",
+      "path": "sensitive",
+      "required": false
+    },
+    "fields": {
+      "from": "output",
+      "path": "[].pointer",
+      "required": true
+    }
   },
   "endStates": {
     "succeeded": {

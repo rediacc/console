@@ -1,7 +1,7 @@
 {
   "command": "plan refresh",
   "family": "access",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -15,14 +15,26 @@
     {
       "id": "reissue-licenses",
       "titleKey": "console.animations.cmd.plan-refresh.steps.reissue-licenses.title",
-      "emits": ["renderSubscriptionRefresh"],
+      "emits": [],
       "internal": []
     }
   ],
   "data": {
-    "machine": { "from": "args", "path": "machine", "required": false },
-    "repo": { "from": "args", "path": "repo", "required": false },
-    "adoptOrigin": { "from": "args", "path": "adopt-origin", "required": false }
+    "machine": {
+      "from": "args",
+      "path": "machine",
+      "required": false
+    },
+    "repo": {
+      "from": "args",
+      "path": "repo",
+      "required": false
+    },
+    "adoptOrigin": {
+      "from": "args",
+      "path": "adopt-origin",
+      "required": false
+    }
   },
   "endStates": {
     "succeeded": {
@@ -44,12 +56,9 @@
   ],
   "source": {
     "files": [
-      "packages/cli/src/commands/subscription.ts:511",
-      "packages/cli/src/commands/subscription-actions.ts:468",
-      "packages/cli/src/commands/subscription-actions.ts:499",
-      "packages/cli/src/commands/subscription-actions.ts:510",
-      "packages/cli/src/commands/subscription-repo-refresh.ts:25",
-      "packages/cli/src/services/jobs/plans-machine.ts:326"
+      "packages/cli/src/commands/subscription.ts:98",
+      "packages/cli/src/commands/subscription-actions.ts:471",
+      "packages/cli/src/commands/subscription-actions.ts:481"
     ]
   }
 }

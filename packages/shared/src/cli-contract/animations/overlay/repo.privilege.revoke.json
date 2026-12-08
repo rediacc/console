@@ -1,7 +1,7 @@
 {
   "command": "repo privilege revoke",
   "family": "access",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -27,10 +27,24 @@
     }
   ],
   "data": {
-    "ref": { "from": "args", "path": "ref", "required": true },
-    "root": { "from": "args", "path": "--root" },
-    "path": { "from": "args", "path": "--path" },
-    "lifecycle": { "from": "output", "path": "lifecycle", "required": true }
+    "ref": {
+      "from": "args",
+      "path": "ref",
+      "required": true
+    },
+    "root": {
+      "from": "args",
+      "path": "--root"
+    },
+    "path": {
+      "from": "args",
+      "path": "--path"
+    },
+    "lifecycle": {
+      "from": "output",
+      "path": "lifecycle",
+      "required": true
+    }
   },
   "endStates": {
     "succeeded": {

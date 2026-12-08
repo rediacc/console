@@ -1,7 +1,7 @@
 {
   "command": "backup check",
   "family": "health-check",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -34,13 +34,37 @@
     }
   ],
   "data": {
-    "repo": { "from": "args", "path": "repo-ref", "required": true },
-    "path": { "from": "args", "path": "--path" },
-    "snapshotId": { "from": "output", "path": "snapshotId", "required": true },
-    "status": { "from": "output", "path": "status", "required": true },
-    "size": { "from": "output", "path": "size" },
-    "bytesWritten": { "from": "output", "path": "bytesWritten" },
-    "verificationState": { "from": "output", "path": "verificationState" }
+    "repo": {
+      "from": "args",
+      "path": "repo-ref",
+      "required": true
+    },
+    "path": {
+      "from": "args",
+      "path": "--path"
+    },
+    "snapshotId": {
+      "from": "output",
+      "path": "snapshotId",
+      "required": true
+    },
+    "status": {
+      "from": "output",
+      "path": "status",
+      "required": true
+    },
+    "size": {
+      "from": "output",
+      "path": "size"
+    },
+    "bytesWritten": {
+      "from": "output",
+      "path": "bytesWritten"
+    },
+    "verificationState": {
+      "from": "output",
+      "path": "verificationState"
+    }
   },
   "endStates": {
     "succeeded": {

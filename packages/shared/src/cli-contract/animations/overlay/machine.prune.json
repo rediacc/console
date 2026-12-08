@@ -1,7 +1,7 @@
 {
   "command": "machine prune",
   "family": "storage",
-  "status": "gap",
+  "status": "implemented",
   "preview": "destructive",
   "cancel": "backend-abort",
   "retry": "whole-command",
@@ -22,7 +22,7 @@
     {
       "id": "render-outcome",
       "titleKey": "console.animations.cmd.machine-prune.steps.render-outcome.title",
-      "emits": ["renderPruneOutcome"],
+      "emits": [],
       "internal": []
     },
     {
@@ -34,11 +34,27 @@
     }
   ],
   "data": {
-    "machine": { "from": "args", "path": "name", "required": true },
-    "dryRun": { "from": "args", "path": "dry-run" },
-    "datastore": { "from": "output", "path": "datastore" },
-    "units": { "from": "output", "path": "units" },
-    "orphanedRepos": { "from": "output", "path": "orphaned_repos" }
+    "machine": {
+      "from": "args",
+      "path": "name",
+      "required": true
+    },
+    "dryRun": {
+      "from": "args",
+      "path": "dry-run"
+    },
+    "datastore": {
+      "from": "output",
+      "path": "datastore"
+    },
+    "units": {
+      "from": "output",
+      "path": "units"
+    },
+    "orphanedRepos": {
+      "from": "output",
+      "path": "orphaned_repos"
+    }
   },
   "endStates": {
     "succeeded": {

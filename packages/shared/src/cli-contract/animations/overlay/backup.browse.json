@@ -1,7 +1,7 @@
 {
   "command": "backup browse",
   "family": "inspect",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -22,16 +22,33 @@
     {
       "id": "render",
       "titleKey": "console.animations.cmd.backup-browse.steps.render.title",
-      "emits": ["renderBackupBrowse"],
+      "emits": [],
       "internal": []
     }
   ],
   "data": {
-    "repo": { "from": "args", "path": "repo-ref", "required": true },
-    "at": { "from": "args", "path": "--at" },
-    "path": { "from": "args", "path": "--path" },
-    "entries": { "from": "output", "path": "entries", "required": true },
-    "truncated": { "from": "output", "path": "truncated" }
+    "repo": {
+      "from": "args",
+      "path": "repo-ref",
+      "required": true
+    },
+    "at": {
+      "from": "args",
+      "path": "--at"
+    },
+    "path": {
+      "from": "args",
+      "path": "--path"
+    },
+    "entries": {
+      "from": "output",
+      "path": "entries",
+      "required": true
+    },
+    "truncated": {
+      "from": "output",
+      "path": "truncated"
+    }
   },
   "endStates": {
     "succeeded": {

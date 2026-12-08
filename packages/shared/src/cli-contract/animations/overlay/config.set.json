@@ -1,7 +1,7 @@
 {
   "command": "config set",
   "family": "inspect",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -14,8 +14,16 @@
     }
   ],
   "data": {
-    "key": { "from": "args", "path": "key", "required": true },
-    "value": { "from": "args", "path": "value", "required": true }
+    "key": {
+      "from": "args",
+      "path": "key",
+      "required": true
+    },
+    "value": {
+      "from": "args",
+      "path": "value",
+      "required": true
+    }
   },
   "endStates": {
     "succeeded": {
@@ -33,7 +41,7 @@
   ],
   "source": {
     "files": [
-      "packages/cli/src/commands/config.ts:455",
+      "packages/cli/src/commands/config.ts:452",
       "packages/cli/src/commands/config.ts:462",
       "packages/cli/src/commands/config.ts:463"
     ]
