@@ -321,3 +321,30 @@ def test_a_lease_deferred_behind_an_area_still_fires_naming_the_area_and_repair(
     assert "land --queue D-1 --me abcd1234 --repair renet" in got[0][2]
     assert "--batch-all" not in got[0][2]
     assert _unlanded_blocks(monkeypatch, tmp_path, common, [_row("D-1")]) == []
+
+
+def test_an_unreadable_land_queue_is_reported_not_returned_as_empty(monkeypatch, capsys, tmp_path):
+    """land_waiting_at falls back to None when the queue cannot be read, and says why on stderr (the bare `except Exception: return None` it replaced hid every fault as an empty answer)."""
+
+    def broken(_common):
+        raise OSError("event log unreadable")
+
+    monkeypatch.setattr(LQ.wl_core, "git_run", lambda *_a, **_k: (0, str(tmp_path).encode()))
+    monkeypatch.setattr(LQ, "land_waiting", broken)
+    assert LQ.land_waiting_at(tmp_path) is None
+    err = capsys.readouterr().err
+    assert "cannot be read" in err
+    assert "OSError" in err
+    assert "event log unreadable" in err
+
+
+def test_a_programming_fault_in_the_land_queue_reader_propagates(monkeypatch, tmp_path):
+    """Control: only read errors fall back; a fault such as a TypeError surfaces instead of reading as an empty queue."""
+
+    def faulty(_common):
+        raise TypeError("bad record shape")
+
+    monkeypatch.setattr(LQ.wl_core, "git_run", lambda *_a, **_k: (0, str(tmp_path).encode()))
+    monkeypatch.setattr(LQ, "land_waiting", faulty)
+    with pytest.raises(TypeError):
+        LQ.land_waiting_at(tmp_path)
