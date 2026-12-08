@@ -399,6 +399,35 @@ def lease_failures() -> tuple[list[str], int]:
     return failures, len(held_cases) + len(idle_cases) + 4
 
 
+def stash_read_failures() -> tuple[list[str], int]:
+    """Review 40d38d18: `_shares_stash` fails closed when either common-dir read is empty; a readable foreign repository is still admitted."""
+    guard = importlib.import_module("rediacc_hooks.guards.block_destructive_git_restore")
+    real = guard.commit_policy.git
+    cmd = "git -C %s stash -u" % _FOREIGN_DIR
+
+    def judge(blank: str | None) -> object:
+        def fake(argv, cwd=None, **kw):
+            if blank is not None and os.path.realpath(cwd) == os.path.realpath(blank):
+                return ""
+            return real(argv, cwd=cwd, **kw)
+
+        guard.commit_policy.git = fake
+        try:
+            return guard._walked_refusal(cmd, _ROOT, _ROOT)
+        finally:
+            guard.commit_policy.git = real
+
+    failures = []
+    for label, blank, refused in (
+        ("target read unreadable", _FOREIGN_DIR, True),
+        ("checkout read unreadable", _ROOT, True),
+        ("both readable, separate repositories", None, False),
+    ):
+        if bool(judge(blank)) != refused:
+            failures.append("stash read (%s): expected refused=%s: %r" % (label, refused, cmd))
+    return failures, 3
+
+
 def main() -> int:
     # Both directions in one pass: a command that must be BLOCKED (exit 2) and one that must be ALLOWED (exit 0). Keeping them as comprehensions rather than append-loops is what ruff's PERF401 asks for, and it keeps the two halves of the control visibly symmetric.
     failures = [f"MUST BLOCK but did not: {cmd!r}" for cmd in BLOCK if run(cmd) != 2]
@@ -410,6 +439,9 @@ def main() -> int:
     ]
     lease_fail, lease_count = lease_failures()
     failures += lease_fail
+    stash_fail, stash_count = stash_read_failures()
+    failures += stash_fail
+    lease_count += stash_count
 
     if failures:
         print(f"✗ block-destructive-git-restore: {len(failures)} control failure(s)")
