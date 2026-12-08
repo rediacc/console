@@ -120,17 +120,22 @@ class Scope:
     """One declared home for platform-sensitive operations.
 
     `files` is a tuple of repo-relative paths, matched exactly. Not a glob: a glob widens itself as the tree grows, and the whole point of this declaration is that widening it is a decision somebody makes on purpose.
+
+    `seam_only` narrows the claim from whole files to the seam itself: the scope then claims only a finding that IS the default of `os.environ.get(<env>, ...)` (or `os.getenv`) for this scope's own override, so any other literal in the same files still reds.
     """
 
-    def __init__(self, name, files, classes, env, why):
+    def __init__(self, name, files, classes, env, why, seam_only=False):
         self.name = name
         self.files = tuple(files)
         self.classes = frozenset(classes)
         self.env = env
         self.why = why
+        self.seam_only = seam_only
 
     def claims(self, finding):
-        return finding.rel in self.files and finding.kind in self.classes
+        if finding.rel not in self.files or finding.kind not in self.classes:
+            return False
+        return not self.seam_only or finding.seam_env == self.env
 
 
 class Finding:
@@ -139,11 +144,13 @@ class Finding:
     The line number is carried for the message and is deliberately absent from `key`. A finding that moves because a paragraph was added above it is the same finding, and a set keyed on line numbers churns until somebody regenerates it wholesale, which is how a fresh finding gets absorbed.
     """
 
-    def __init__(self, rel, line, kind, detail):
+    def __init__(self, rel, line, kind, detail, seam_env=None):
         self.rel = rel
         self.line = line
         self.kind = kind
         self.detail = detail
+        # The override name when this literal is the default of `os.environ.get(<name>, <literal>)`, else None. Not part of `key`.
+        self.seam_env = seam_env
 
     @property
     def key(self):
@@ -265,14 +272,17 @@ SCOPES = (
         ),
         classes=("procfs",),
         env="REDIACC_REVIEW_LAND_TEST_PROCFS",
+        seam_only=True,
         why=(
             "A READ path in tests: each plants a record naming a real child process "
             "and reads that process's argv and start ticks through procfs, so the "
             "verdict under test is the one a real machine gives. The root is named "
             "once (PROCFS) from the environment, so a machine whose procfs is "
             "mounted elsewhere points the tests at it, and a machine with none fails "
-            "them loudly instead of passing on an empty table. Its own scope, so the "
-            "two files can go dead independently of the guards' seams."
+            "them loudly instead of passing on an empty table. Seam-only: it claims "
+            "just the default of that one environment read, so any other literal "
+            "/proc in either file reds. Its own scope, so the two files can go dead "
+            "independently of the guards' seams."
         ),
     ),
 )
@@ -303,18 +313,53 @@ def _subprocess_argv0(node):
     return None
 
 
+def _env_defaults(tree):
+    """{id(default literal): override name} for every `os.environ.get("<NAME>", "<literal>")` and `os.getenv("<NAME>", "<literal>")`.
+
+    This is the one line-level seam form a `seam_only` scope accepts: the literal is the fallback of a named environment read, so the root is named once and overridable.
+    """
+    out = {}
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call) or len(node.args) != 2:
+            continue
+        func = node.func
+        if not isinstance(func, ast.Attribute):
+            continue
+        base = func.value
+        is_environ_get = (
+            func.attr == "get"
+            and isinstance(base, ast.Attribute)
+            and base.attr == "environ"
+            and isinstance(base.value, ast.Name)
+            and base.value.id == "os"
+        )
+        is_getenv = func.attr == "getenv" and isinstance(base, ast.Name) and base.id == "os"
+        if not (is_environ_get or is_getenv):
+            continue
+        name, default = node.args
+        if (
+            isinstance(name, ast.Constant)
+            and isinstance(name.value, str)
+            and isinstance(default, ast.Constant)
+            and isinstance(default.value, str)
+        ):
+            out[id(default)] = name.value
+    return out
+
+
 def scan_source(rel, source):
     """Every platform-sensitive operation in one file's AST.
 
     A SyntaxError is raised, not swallowed. A file this cannot parse is a file it cannot judge, and a scanner that skips those quietly reports a clean tree the day somebody adds a construct it does not understand.
     """
     tree = ast.parse(source, filename=rel)
+    seam_defaults = _env_defaults(tree)
     out = []
     for node in ast.walk(tree):
         if isinstance(node, ast.Constant) and isinstance(node.value, str):
             value = node.value
             if value == "/proc" or value.startswith("/proc/"):
-                out.append(Finding(rel, node.lineno, "procfs", value))
+                out.append(Finding(rel, node.lineno, "procfs", value, seam_defaults.get(id(node))))
         elif isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
             pair = (node.value.id, node.attr)
             if pair in PLATFORM_ATTRS:
@@ -695,6 +740,45 @@ def selftest():
         "ANTI-SILENCER: a finding that MOVED keeps its key, so the set is line-stable",
         keys_a == keys_b and len(keys_a) >= 3,
     )
+
+    with tempfile.TemporaryDirectory() as tmp:
+        # SEAM-ONLY. A scope declared seam_only claims the default of its own environment read and nothing else in the same file.
+        seam_test = 'import os\n\nPROCFS = os.environ.get("REDIACC_FIXTURE_PROCFS", "/proc")\n'
+        root = _fixture(tmp)
+        rel = str(pathlib.Path(*SCAN_ROOT) / "tests" / "test_seam_only.py")
+        (root / rel).write_text(seam_test, encoding="utf-8")
+        narrow = (
+            *scopes,
+            Scope(
+                name="seam-only",
+                files=(rel,),
+                classes=("procfs",),
+                env="REDIACC_FIXTURE_PROCFS",
+                why="fixture",
+                seam_only=True,
+            ),
+        )
+        _, unclaimed, dead, seam_problems, _ = run(root, narrow)
+        check(
+            "CONTROL: a seam_only scope claims its own environment default",
+            unclaimed == [] and dead == [] and seam_problems == [],
+        )
+        (root / rel).write_text(
+            seam_test + 'STATUS = open("/proc/self/status")\n', encoding="utf-8"
+        )
+        _, unclaimed, _, _, _ = run(root, narrow)
+        check(
+            "PLANT: a second literal /proc in a seam_only file is unclaimed and reds",
+            [f.detail for f in unclaimed] == ["/proc/self/status"],
+        )
+        (root / rel).write_text(
+            seam_test + 'OTHER = os.environ.get("SOME_OTHER_ENV", "/proc")\n', encoding="utf-8"
+        )
+        _, unclaimed, _, _, _ = run(root, narrow)
+        check(
+            "PLANT: a /proc default of a DIFFERENT override is unclaimed and reds",
+            [f.detail for f in unclaimed] == ["/proc"],
+        )
 
     with tempfile.TemporaryDirectory() as tmp:
         root = pathlib.Path(tmp)

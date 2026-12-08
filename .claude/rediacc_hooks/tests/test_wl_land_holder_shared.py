@@ -5,6 +5,7 @@ Each hook carried its own copy of the words of a running land, `("worktree", "la
 
 from __future__ import annotations
 
+import ast
 import os
 
 import pytest
@@ -57,4 +58,38 @@ def test_control_a_zombie_holds_nothing(reader, tmp_path):
 def test_no_hook_keeps_its_own_copy_of_the_words(name, reader):
     source = (wlfix.STOP_DIR / name).read_text(encoding="utf-8")
     assert "LAND_WORDS =" not in source, "%s carries its own words of a running land again" % name
-    assert reader in source
+    assert _calls(source, reader), "%s never calls %s" % (name, reader)
+
+
+def _calls(source, name):
+    """True when `source` holds a call to `name`, bare (`name(...)`) or as an attribute (`mod.name(...)`). A comment, a docstring or a bare definition is no call."""
+    for node in ast.walk(ast.parse(source)):
+        if not isinstance(node, ast.Call):
+            continue
+        func = node.func
+        if (isinstance(func, ast.Name) and func.id == name) or (
+            isinstance(func, ast.Attribute) and func.attr == name
+        ):
+            return True
+    return False
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "# land_tool_live judges the record\nX = 1\n",
+        '"""land_tool_live is the reader."""\nX = "land_tool_live"\n',
+        "def land_tool_live(pid):\n    return pid\n",
+    ],
+    ids=["comment", "string", "definition-only"],
+)
+def test_control_a_mention_that_is_no_call_fails(source):
+    assert "land_tool_live" in source
+    assert not _calls(source, "land_tool_live")
+
+
+@pytest.mark.parametrize(
+    "source", ["live = land_tool_live(1)\n", "live = preflight.land_tool_live(1)\n"]
+)
+def test_control_a_call_passes(source):
+    assert _calls(source, "land_tool_live")
