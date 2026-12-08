@@ -26,6 +26,8 @@ A PICK CONFLICT IS REFRESHED AND RETRIED ONCE (operator ruling #8c525042 item 1)
 
 A HELD LEASE THAT NAMES THE AREA'S FILE IS TRIED AS ITS REPAIR (worklist #3908f2ee). On 2026-12-08 batch 778 deferred lease d778be9d-1016 behind family:ci-swallowed though its commit fixed the one swallowed handler that kept `check:ci-swallowed-failures` red, and lease d778be9d-997 behind plan:PLAN-run-animations.md, whose reds it fixed; each needed a hand `land --queue <id> --repair <area>`. After each batch, among the leases it held on the red limit, at most one per open area whose changed paths name a file the area's brief names (its `files:` line, or a path a finding key names) is refreshed onto the live tip and the area's open gates run in its tree (`_try_repair_candidates`). All green queues it as a new entry carrying `repair` of the area, which starts first and lands as the area's repair; anything else keeps it deferred with the gates still red named in its reason. No candidate is tried for an area a repair entry is queued or running for, and a lease whose try failed, or read green and was deferred again on that area, is not tried for that area again until it is queued again. Every try is a `candidate` event and a line of `<n>.candidate.log` and the drainer log.
 
+AN OPEN AREA THAT HOLDS LEASES IS READ AGAIN ON THE TIP (worklist #dbdd4bb). A batch whose every lease the red limit holds lands nothing and runs no gate, so an area whose gate turned green on the tip without a repair lease held its leases forever; and a lease requeued once when one area closed, then deferred on a second area, stayed listed after the second closed too, because the requeue guard skipped any lease whose last enqueue was a requeue (on 2026-12-08 leases 808, 951, 968 and agent-a4e219b0318b659a1 sat behind family:ci-swallowed with that gate green on the tip and the area gone from the marker). After each batch, every open area holding a deferred-listed lease with no repair entry queued or running has its open gates run in the entry's checkout, at most once per area per HEAD (`_recheck_held_areas`, a `recheck` event each); a gate that reads `ok` leaves the marker under the land lock, and the leases it released are queued again. The requeue guard now skips a lease only when the hold it is deferred on is one its last requeue released it from (`requeue_labels`).
+
 AN ENQUEUE WARNS ON SHARED PATHS AND REFUSES AN UNREVIEWED HAND RESOLUTION (operator ruling #8c525042 items 3 and 4). For each lease with a record, `land --queue` prints `warn: lease <id> shares <n> path(s) with commits landed since its base: ...`, the paths its own commits change that a commit landed on the development branch since its base also changed; it never refuses. A lease `refresh <id> --resolve` settled by hand carries `<git-common-dir>/rediacc-land-resolved/<id>.json`, the lease commits whose patch changed; the enqueue refuses it, naming each sha and its `worklist.py --review-run` command, until every changed commit holds a review record of the development branch (`wl_review.review_index`). The ruling's second condition, a green narrow record for the lease's head tree, has no record to read: a `--narrow` run in a lease writes no receipt.
 
 A GREEN MARKER STARTS THE FULL CHECK RUN AND THE PUSH (operator ruling #9f7d2560). When a batch leaves the green marker with a `sha` and nothing open, and that sha was not run before (`ci-quick-push.last.json`), the drainer writes it to the `ci-quick-push` pending slot (a pending run of an older marker is superseded, and the drainer log says so) and a worker runs `npm run ci:quick` in the entry's checkout, one at a time under its kind's flock, as a proof cycle runs. On exit 0 with a receipt the push guard admits for HEAD^{tree} (`block_unverified_push.read_receipt` and `receipt_refusal`), it runs `git push origin <sha>:refs/heads/<branch>` for the HEAD commit whose tree the receipt covers when exactly one open pull request heads that branch and it is a draft (`gh pr list`, retried on a transient fault); never `main`, never forced. Every outcome, a red receipt above all, is a line of `ci-quick-push.<n>.log` and of the drainer log, and nothing else is pushed.
@@ -902,34 +904,62 @@ def _index_clean(root):
     )
 
 
+REQUEUED_AREAS_RE = re.compile(r"the open area\(s\) (.+?) closed")
+
+
+def requeue_labels(event, lease_id):
+    """The holds an `enqueue` event released `lease_id` from, as `_requeue_released` labels them (an area name, `DIRT_CLEAN`, `PREPICK_CLEAN`); empty for an enqueue that is no requeue (a hand or candidate enqueue earns the lease every retry again). An event written before the per-lease `released` map is read from its `requeued` text, every label of it applying to each of its leases."""
+    if not event.get("requeued"):
+        return frozenset()
+    released = event.get("released")
+    if isinstance(released, dict):
+        label = released.get(lease_id)
+        return frozenset([label]) if isinstance(label, str) else frozenset()
+    text = event["requeued"]
+    out = set()
+    hit = REQUEUED_AREAS_RE.search(text)
+    if hit:
+        out.update(a.strip() for a in hit.group(1).split(",") if a.strip())
+    if "uncommitted paths are clean" in text:
+        out.add(DIRT_CLEAN)
+    if "refusal before any pick" in text:
+        out.add(PREPICK_CLEAN)
+    return frozenset(out)
+
+
 def _requeue_released(common, n=None, batch_started_clean=False):
-    """Queue again every deferred-listed lease the red limit held whose area the marker no longer holds open, and every lease the checkout's uncommitted work deferred (`DIRT_RE`, a generator input another session was editing) once `git status` of the entry's checkout names none of its paths, and every lease an earlier batch (not batch `n`) deferred only for a refusal before any pick that names no cause of the lease (`PREPICK_RE`: staged changes in the main checkout, a pick or rebase in progress there) once batch `n` got past that stage (`batch_started_clean`: none of its own deferrals is such a refusal) and the entry's checkout holds no staged change now (`_index_clean`; a failed read is written to the drainer log and queues nothing), one new entry per session, checkout and env names of the entry it was deferred from; called holding the queue lock. Returns the new entry numbers. A lease whose last enqueue was itself such a requeue is left listed, so a batch that holds it again on an area the marker does not hold open (the marker moved by hand, a stale log line) costs one retry, never an endless loop. The new entry reads no `Land-Repair:` trailer (a git failure here would stop the drainer mid-queue), so a released lease that also repairs another area keeps FIFO order; its batch still reads the trailer."""
+    """Queue again every deferred-listed lease the red limit held whose area the marker no longer holds open, and every lease the checkout's uncommitted work deferred (`DIRT_RE`, a generator input another session was editing) once `git status` of the entry's checkout names none of its paths, and every lease an earlier batch (not batch `n`) deferred only for a refusal before any pick that names no cause of the lease (`PREPICK_RE`: staged changes in the main checkout, a pick or rebase in progress there) once batch `n` got past that stage (`batch_started_clean`: none of its own deferrals is such a refusal) and the entry's checkout holds no staged change now (`_index_clean`; a failed read is written to the drainer log and queues nothing), one new entry per session, checkout and env names of the entry it was deferred from; called holding the queue lock. Returns the new entry numbers. A lease whose last enqueue was itself such a requeue is left listed when the hold it is deferred on now is one that requeue already released it from (`requeue_labels`: the same area, uncommitted work again, a pre-pick refusal again), so a batch that holds it again on an area the marker does not hold open (the marker moved by hand, a stale log line) costs one retry, never an endless loop; a hold on a different area that has closed since releases it again (worklist #dbdd4bb: leases 808, 951, 968 and agent-a4e219b0318b659a1 were requeued when family:ci-guard closed, deferred on family:ci-swallowed, and stayed listed after that area closed too, because any requeued last enqueue used to block every later release). The new entry reads no `Land-Repair:` trailer (a git failure here would stop the drainer mid-queue), so a released lease that also repairs another area keeps FIFO order; its batch still reads the trailer."""
     opened = open_areas(common)
     entries = fold(common)
-    retried = {}
+    released_last = {}
     for ev in _events(common):
         if ev.get("event") == "enqueue":
             for lease_id in ev.get("ids") or ():
-                retried[lease_id] = bool(ev.get("requeued"))
+                released_last[lease_id] = requeue_labels(ev, lease_id)
     groups = {}
     clean_roots = {}
     for lease_id, d in deferred_leases(common).items():
         hold = AREA_HOLD_RE.match(d["why"])
         dirt = DIRT_RE.match(d["why"])
         source = entries.get(d["n"])
-        if source is None or retried.get(lease_id):
+        if source is None:
             continue
+        spent = released_last.get(lease_id, frozenset())
         if d.get("prepick"):
-            if not batch_started_clean or d["n"] == n:
+            if not batch_started_clean or d["n"] == n or PREPICK_CLEAN in spent:
                 continue
             ok, why = clean_roots.setdefault(source["root"], _index_clean(source["root"]))
             if not ok:
                 _drainer_log(common, "pre-pick requeue of %s waits: %s" % (lease_id, why))
                 continue
             label = PREPICK_CLEAN
-        elif hold is not None and hold.group(1) not in opened:
+        elif hold is not None and hold.group(1) not in opened and hold.group(1) not in spent:
             label = hold.group(1)
-        elif dirt is not None and _paths_clean(source["root"], dirt.group(1).split()):
+        elif (
+            dirt is not None
+            and DIRT_CLEAN not in spent
+            and _paths_clean(source["root"], dirt.group(1).split())
+        ):
             label = DIRT_CLEAN
         else:
             continue
@@ -951,6 +981,7 @@ def _requeue_released(common, n=None, batch_started_clean=False):
             "env": list(env),
             "root": root,
             "enqueued_at": _now(),
+            "released": dict(released),
             "requeued": "; ".join(
                 ([("the open area(s) %s closed" % ", ".join(areas))] if areas else [])
                 + (["the checkout's uncommitted paths are clean"] if clean else [])
@@ -1312,6 +1343,141 @@ def _try_repair_candidates(common, n, entry, deferred, run_refresh, run_gates):
     return made
 
 
+# ---------------------------------------------------------------- an open area that holds leases is read again on the tip (worklist #dbdd4bb)
+
+
+def _head(root):
+    """The commit HEAD names in the checkout `root`, or "" when git cannot read it."""
+    try:
+        done = git_bounded.run(
+            ["git", "-C", str(root), "rev-parse", "--verify", "-q", "HEAD"],
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    return done.stdout.strip() if done.returncode == 0 else ""
+
+
+def last_rechecks(common):
+    """`{area: head}` of the newest `recheck` event per area: the tip its open gates were last read at."""
+    out = {}
+    for ev in _events(common):
+        if ev.get("event") == "recheck" and isinstance(ev.get("area"), str):
+            out[ev["area"]] = ev.get("head") or ""
+    return out
+
+
+def _close_rows(common, root, head, closing):
+    """Drop the `{gate: area}` rows of `closing` from the green marker under the land lock, while HEAD of `root` is still `head` and the marker still maps each gate to its area; returns `(closed rows, "")` or `({}, why)`."""
+    path, why = worktree_land_run.take_land_lock(root, "land-queue-recheck", 0.0)
+    if path is None:
+        return {}, why
+    try:
+        if _head(root) != head:
+            return {}, "HEAD of %s moved off %s while the gates ran" % (root, head[:12])
+        marker_file = pathlib.Path(common) / worktree_land_run.GREEN_MARKER
+        try:
+            text = marker_file.read_text(encoding="utf-8")
+        except FileNotFoundError:
+            text = ""
+        marker = land_delta.parse_marker(text)
+        gone = {g: a for g, a in closing.items() if marker.open_delta.get(g) == a}
+        if not gone:
+            return {}, ""
+        after = marker._replace(
+            open_delta={g: a for g, a in marker.open_delta.items() if g not in gone}
+        )
+        scratch = marker_file.with_name("%s.%d.tmp" % (marker_file.name, os.getpid()))
+        try:
+            scratch.write_text(land_delta.render_marker(after), encoding="utf-8")
+            os.replace(scratch, marker_file)
+        except OSError as exc:
+            scratch.unlink(missing_ok=True)
+            return {}, "the green marker %s could not be written (%s)" % (marker_file, exc)
+        return gone, ""
+    finally:
+        path.unlink(missing_ok=True)
+
+
+def _recheck_held_areas(common, entry, run_gates):
+    """READ AN OPEN AREA AGAIN ON THE TIP (worklist #dbdd4bb). A batch closes an area only when it reaches its gate run, and a batch whose every lease the red limit holds lands nothing and checks nothing, so an area whose gate turned green on the tip without a repair lease (a hand commit, a lease that landed without the trailer) held its leases until someone queued a repair by hand. After each batch, every open area that holds a deferred-listed lease (`AREA_HOLD_RE`) and has no repair entry queued or running (`queued_repairs`, `all` included) has its open gates (no `RECORD_STATE_GATES` gate) run in the entry's checkout at its HEAD, in one run, at most once per area per HEAD (`recheck` events, `last_rechecks`). A gate that reads `ok` leaves the marker (`_close_rows`, under the land lock, only while HEAD has not moved); a gate that reads anything else keeps its area open and its leases deferred. Every read is a `recheck` event and a drainer log line. Returns the areas whose every open gate closed."""
+    root = entry["root"]
+    open_delta = _marker_open_delta(common)
+    if not open_delta:
+        return []
+    with _flock(pathlib.Path(common) / QUEUE_LOCK):
+        in_flight = queued_repairs(common)
+        held = {
+            hit.group(1)
+            for d in deferred_leases(common).values()
+            for hit in [AREA_HOLD_RE.match(d["why"] or "")]
+            if hit
+        }
+        seen = last_rechecks(common)
+    if worktree_land_run.REPAIR_ALL in in_flight:
+        return []
+    gates_of = {}
+    for gate, area in open_delta.items():
+        if area in held and area not in in_flight and gate not in land_delta.RECORD_STATE_GATES:
+            gates_of.setdefault(area, []).append(gate)
+    if not gates_of:
+        return []
+    head = _head(root)
+    if not head:
+        _drainer_log(
+            common, "recheck: HEAD of %s cannot be read; no open area is read again" % root
+        )
+        return []
+    gates_of = {a: gs for a, gs in gates_of.items() if seen.get(a) != head}
+    if not gates_of:
+        return []
+    gates = sorted(g for gs in gates_of.values() for g in gs)
+    try:
+        run = run_gates(pathlib.Path(root), gates)
+        verdicts = (run.verdicts or {}) if run.finished else {}
+        why = "" if run.finished else (run.why or "did not finish")
+    except (OSError, subprocess.SubprocessError) as exc:
+        verdicts, why = {}, "could not start: %s" % exc
+    closing = {
+        g: area
+        for area, gs in gates_of.items()
+        for g in gs
+        if verdicts.get(g) == land_delta.GREEN_STATUS
+    }
+    gone, refused = _close_rows(common, root, head, closing) if closing else ({}, "")
+    closed = []
+    for area, gs in sorted(gates_of.items()):
+        ok = sorted(g for g in gs if g in gone)
+        red = sorted("%s %s" % (g, verdicts.get(g) or "no verdict") for g in gs if g not in gone)
+        if not red:
+            closed.append(area)
+        line = "recheck: the open area %s read again at %s: %s%s" % (
+            area,
+            head[:12],
+            "closed, its leases are released" if not red else "still open (%s)" % ", ".join(red),
+            "; the run %s" % why if why else "; %s" % refused if refused else "",
+        )
+        _drainer_log(common, line)
+        if refused or why:
+            continue  # nothing was judged at this HEAD, so the next round reads it again
+        with _flock(pathlib.Path(common) / QUEUE_LOCK):
+            _append(
+                common,
+                {
+                    "event": "recheck",
+                    "area": area,
+                    "head": head,
+                    "ok": ok,
+                    "red": red,
+                    "closed": not red,
+                    "at": _now(),
+                },
+            )
+    return closed
+
+
 # ---------------------------------------------------------------- the automatic full check run and push (operator ruling #9f7d2560)
 
 
@@ -1648,7 +1814,7 @@ def drain(
     ci_push=None,
     run_gates=None,
 ):
-    """Take the entries in order until the queue is empty; returns 0, or 1 when another drainer holds the lock. Between entries it re-executes itself when its code changed (`_RestartCheck`); `identity` and `reexec` are the seams for that. After each batch the pick conflicts are refreshed (`_retry_conflicts`, `run_refresh` default `default_refresh`), a lease held on an open area whose brief names a file it changes is tried as that area's repair (`_try_repair_candidates`, `run_gates` default `default_candidate_gates`), and a green marker with nothing open starts the full check run and push (`_dispatch_ci_push`, `ci_push` default a `CiQuickPush`)."""
+    """Take the entries in order until the queue is empty; returns 0, or 1 when another drainer holds the lock. Between entries it re-executes itself when its code changed (`_RestartCheck`); `identity` and `reexec` are the seams for that. After each batch the pick conflicts are refreshed (`_retry_conflicts`, `run_refresh` default `default_refresh`), an open area holding a deferred lease with no repair in flight is read again on the tip and its green gates close (`_recheck_held_areas`, whose closure requeues the leases it released), a lease held on an open area whose brief names a file it changes is tried as that area's repair (`_try_repair_candidates`, `run_gates` default `default_candidate_gates`), and a green marker with nothing open starts the full check run and push (`_dispatch_ci_push`, `ci_push` default a `CiQuickPush`)."""
     common = pathlib.Path(common)
     run_refresh = default_refresh if run_refresh is None else run_refresh
     run_gates = default_candidate_gates if run_gates is None else run_gates
@@ -1715,6 +1881,9 @@ def drain(
                     batch_started_clean=not any(PREPICK_RE.match(w) for w in deferred.values()),
                 )
             _retry_conflicts(common, n, batch_entry, deferred, run_refresh)
+            if _recheck_held_areas(common, batch_entry, run_gates):
+                with _flock(common / QUEUE_LOCK):
+                    _requeue_released(common, n)
             _try_repair_candidates(common, n, batch_entry, deferred, run_refresh, run_gates)
             if last is not None:
                 workers.append(_dispatch_then(common, last, rc, run_then))

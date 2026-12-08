@@ -1,0 +1,275 @@
+"""A lease the red limit holds is released once its area is no longer red on the tip (worklist #dbdd4bb).
+
+On 2026-12-08 leases agent-a4e219b0318b659a1, d778be9d-808, d778be9d-951 and d778be9d-968 stayed deferred behind family:ci-swallowed although `check:ci-swallowed-failures` passed on the tip and the marker no longer held the area open. Entry 785 had requeued them when family:ci-guard closed, the next batch deferred them on family:ci-swallowed, and the requeue guard skipped every lease whose last enqueue was a requeue, whatever area it had released. A second defect sat beside it: a batch whose every lease the red limit holds lands nothing and runs no gate, so an area turned green on the tip without a repair lease never closed. Lease ids, areas and gates here are synthetic."""
+
+from __future__ import annotations
+
+import json
+import subprocess
+
+import pytest
+
+from rediacc_ci.dev import land_queue as lq
+from rediacc_ci.dev import worktree_land_run
+
+AREA = "family:ci-x"
+OTHER = "family:ci-y"
+GATE = "check:ci-x-gate"
+
+
+@pytest.fixture(autouse=True)
+def _no_ambient_forwarded_names(monkeypatch):
+    for name in lq.forwarded_env_names():
+        monkeypatch.delenv(name)
+
+
+@pytest.fixture(autouse=True)
+def _no_real_refresh_or_push(monkeypatch):
+    def no_refresh(_entry, lease_id, _path):
+        raise AssertionError("no refresh here (%s)" % lease_id)
+
+    class NoPush:
+        def __getattr__(self, name):
+            raise AssertionError("no full check run here (%s)" % name)
+
+    monkeypatch.setattr(lq, "default_refresh", no_refresh)
+    monkeypatch.setattr(lq, "CiQuickPush", NoPush)
+
+
+def _git(cwd, *args):
+    return subprocess.run(
+        ["git", "-C", str(cwd), *args], check=True, capture_output=True, text=True
+    ).stdout.strip()
+
+
+@pytest.fixture
+def checkout(tmp_path, monkeypatch):
+    """A real main checkout with one commit; its `.git` is the queue's common dir, as in production."""
+    root = tmp_path / "checkout"
+    root.mkdir()
+    _git(root, "init", "-q")
+    _git(
+        root,
+        "-c",
+        "user.name=t",
+        "-c",
+        "user.email=t@t",
+        "commit",
+        "-q",
+        "--allow-empty",
+        "-m",
+        "base",
+    )
+    monkeypatch.setattr(lq.paths, "repo_root", lambda: root)
+    return root
+
+
+@pytest.fixture
+def common(checkout):
+    return checkout / ".git"
+
+
+def _marker(common, open_delta):
+    (common / worktree_land_run.GREEN_MARKER).write_text(
+        json.dumps({"sha": "", "known": {}, "open_delta": open_delta})
+    )
+
+
+def _record(common, *ids):
+    (common / lq.RECORD_DIR).mkdir(exist_ok=True)
+    for lease_id in ids:
+        (common / lq.RECORD_DIR / ("%s.json" % lease_id)).write_text("{}")
+
+
+def _hold(lease_id, area):
+    return (
+        "deferred: lease %s touches the open area %s (gate(s) %s) and waits for that area's repair batch (no repair item recorded); the trailer `Land-Repair: %s` admits a repair lease\n"
+        % (lease_id, area, GATE, area)
+    )
+
+
+def _held_why(area):
+    return _hold("x", area).split("lease x ", 1)[1].strip()
+
+
+def _enqueue(common, ids, root, **extra):
+    n = max(lq.fold(common), default=0) + 1
+    lq._append(
+        common,
+        dict(
+            {
+                "event": "enqueue",
+                "n": n,
+                "ids": ids,
+                "me": "me",
+                "then": None,
+                "env": [],
+                "root": str(root),
+            },
+            **extra,
+        ),
+    )
+    return n
+
+
+def _defer(common, n, lease_id, area):
+    lq._append(common, {"event": "deferred", "n": n, "id": lease_id, "why": _held_why(area)})
+    lq._append(common, {"event": "batch", "n": n, "rc": 1})
+    lq._append(common, {"event": "done", "n": n, "rc": 1, "why": ""})
+
+
+# ---------------------------------------------------------------- the requeue guard
+
+
+@pytest.mark.parametrize(
+    "requeue",
+    [
+        {"requeued": "the open area(s) %s closed" % OTHER, "released": {"a-1": OTHER}},
+        {"requeued": "the open area(s) %s closed" % OTHER},  # an event written before `released`
+    ],
+    ids=["released-map", "legacy-text"],
+)
+def test_a_requeued_lease_held_again_on_another_area_is_released_when_that_area_closes(
+    common, checkout, requeue
+):
+    _record(common, "a-1")
+    _marker(common, {})
+    n1 = _enqueue(common, ["a-1"], checkout)
+    _defer(common, n1, "a-1", OTHER)
+    n2 = _enqueue(common, ["a-1"], checkout, **requeue)
+    _defer(common, n2, "a-1", AREA)
+    made = lq._requeue_released(common, n2)
+    assert len(made) == 1, "the area it waits on now closed, so it is queued again"
+    entry = lq.fold(common)[made[0]]
+    assert entry["ids"] == ["a-1"]
+    assert "%s closed" % AREA in entry["requeued"]
+    assert lq.requeue_labels(lq._events(common)[-1], "a-1") == {AREA}
+
+
+def test_control_a_requeued_lease_held_again_on_the_area_it_was_released_from_stays_listed(
+    common, checkout
+):
+    _record(common, "a-1")
+    _marker(common, {})
+    n1 = _enqueue(common, ["a-1"], checkout)
+    _defer(common, n1, "a-1", AREA)
+    n2 = _enqueue(
+        common,
+        ["a-1"],
+        checkout,
+        requeued="the open area(s) %s closed" % AREA,
+        released={"a-1": AREA},
+    )
+    _defer(common, n2, "a-1", AREA)
+    assert lq._requeue_released(common, n2) == [], "one retry per stale hold, never a loop"
+    assert set(lq.deferred_leases(common)) == {"a-1"}
+
+
+def test_control_a_requeued_lease_held_on_an_area_still_open_stays_listed(common, checkout):
+    _record(common, "a-1")
+    _marker(common, {GATE: AREA})
+    n1 = _enqueue(common, ["a-1"], checkout)
+    _defer(common, n1, "a-1", OTHER)
+    n2 = _enqueue(
+        common,
+        ["a-1"],
+        checkout,
+        requeued="the open area(s) %s closed" % OTHER,
+        released={"a-1": OTHER},
+    )
+    _defer(common, n2, "a-1", AREA)
+    assert lq._requeue_released(common, n2) == []
+
+
+# ---------------------------------------------------------------- an open area read again on the tip
+
+
+class Batches:
+    """A batch that defers every lease on AREA while the marker holds it open, and lands it otherwise."""
+
+    def __init__(self, common):
+        self.common = common
+        self.seen = []
+
+    def __call__(self, entry, path):
+        self.seen.append(list(entry["ids"]))
+        rc = 0
+        with open(path, "a", encoding="utf-8") as out:
+            for lease_id in entry["ids"]:
+                if AREA in lq.open_areas(self.common):
+                    out.write(_hold(lease_id, AREA))
+                    rc = 1
+                else:
+                    out.write("step picks %s rc=0\n" % lease_id)
+        return rc
+
+
+class Gates:
+    def __init__(self, verdict):
+        self.verdict = verdict
+        self.ran = []
+
+    def __call__(self, tree, gates):
+        self.ran.append((str(tree), list(gates)))
+        return worktree_land_run.GateRun(dict.fromkeys(gates, self.verdict), {}, 0, True, "")
+
+
+def _queue(common, ids, **kw):
+    return lq.enqueue(
+        common,
+        ids,
+        "me",
+        None,
+        spawn=lambda _c: None,
+        trailers=lambda *_: set(),
+        shared=lambda *_: [],
+        resolved=lambda *_: "",
+        empty=lambda *_: [],
+        **kw,
+    )
+
+
+def test_an_open_area_whose_gate_is_green_on_the_tip_closes_and_its_lease_lands(common, checkout):
+    _record(common, "a-1")
+    _marker(common, {GATE: AREA})
+    _queue(common, ["a-1"])
+    batches, gates = Batches(common), Gates("ok")
+    assert lq.drain(common, batches, lambda _e, _p: 0, run_gates=gates) == 0
+    assert gates.ran == [(str(checkout), [GATE])], "the open gate is read once in the checkout"
+    assert lq.open_areas(common) == set(), "the green gate leaves the marker"
+    assert batches.seen == [["a-1"], ["a-1"]], "the released lease is queued again and lands"
+    assert lq.deferred_leases(common) == {}
+    rechecks = [ev for ev in lq._events(common) if ev.get("event") == "recheck"]
+    assert [(ev["area"], ev["closed"], ev["ok"]) for ev in rechecks] == [(AREA, True, [GATE])]
+    assert rechecks[0]["head"] == _git(checkout, "rev-parse", "HEAD")
+
+
+def test_control_an_open_area_whose_gate_stays_red_keeps_its_lease_deferred(common):
+    _record(common, "a-1")
+    _marker(common, {GATE: AREA})
+    _queue(common, ["a-1"])
+    batches, gates = Batches(common), Gates("fail")
+    assert lq.drain(common, batches, lambda _e, _p: 0, run_gates=gates) == 0
+    assert lq.open_areas(common) == {AREA}
+    assert batches.seen == [["a-1"]]
+    assert set(lq.deferred_leases(common)) == {"a-1"}
+    rechecks = [ev for ev in lq._events(common) if ev.get("event") == "recheck"]
+    assert [(ev["area"], ev["closed"], ev["red"]) for ev in rechecks] == [
+        (AREA, False, ["%s fail" % GATE])
+    ]
+    # Another batch at the same HEAD reads nothing again: one read per area per tip.
+    _record(common, "b-1")
+    _queue(common, ["b-1"])
+    lq.drain(common, batches, lambda _e, _p: 0, run_gates=gates)
+    assert len(gates.ran) == 1, gates.ran
+
+
+def test_control_an_area_with_a_repair_entry_in_flight_is_not_read_again(common, checkout):
+    _record(common, "a-1")
+    _marker(common, {GATE: AREA})
+    n = _enqueue(common, ["a-1"], checkout)
+    _defer(common, n, "a-1", AREA)
+    _enqueue(common, ["r-1"], checkout, repair=AREA, repairs=[AREA])
+    gates = Gates("ok")
+    assert lq._recheck_held_areas(common, {"root": str(checkout)}, gates) == []
+    assert gates.ran == [], "the repair entry closes the area itself"
