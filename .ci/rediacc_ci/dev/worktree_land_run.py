@@ -1427,7 +1427,7 @@ def land_lock_path(live) -> pathlib.Path:
 
 
 def _pid_alive(pid: int) -> bool:
-    """True while `pid` can still be the land that wrote the lock: it answers `kill -0` and its command line is a land's (`land_preflight.land_holder_alive`, finding #e266e2b6)."""
+    """True while `pid` can still be the land that wrote the lock: it answers `kill -0` and its command line is one of the verbs that take the land lock (land, sync or lease; `land_preflight.holder_argv`, via `land_preflight.land_holder_alive`, finding #e266e2b6)."""
     return land_preflight.land_holder_alive(pid)
 
 

@@ -202,7 +202,7 @@ def _settle_by_table(root, key, tree):
 
 
 def _live_pid(lock):
-    """True when `lock` names a pid that can still be the land that wrote it (`land_preflight.land_holder_alive`: it answers `kill -0` and its command line is a land's). A lock that cannot be read is held, since the holder cannot be shown gone."""
+    """True when `lock` names a pid that can still be the land that wrote it (`land_preflight.land_holder_alive`: it answers `kill -0` and its command line is one of the verbs that take the land lock: land, sync or lease). A lock that cannot be read is held, since the holder cannot be shown gone."""
     try:
         text = lock.read_text(encoding="utf-8").split()
     except (OSError, ValueError):
