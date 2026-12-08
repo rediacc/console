@@ -5857,6 +5857,20 @@ def _stop_roster(ns):
         merged=_loop is not None and _loop.kind in (wl_prscope.MERGED, wl_prscope.ON_MAIN),
         armed=armed_lease_cover(_armed["arms"], C.utcnow(), _armed["blocks"]),
     )
+    # TICKED WITH UNLANDED COMMITS (operator ruling R4 of 2026-12-08, worklist #634790e4): a ticked item of this session whose bound lease still holds unlanded commits claimed a landing the records do not show, so it blocks under the unlanded-lease key until an open item tracks that landing again. A reading that raises is recorded as a read failure, never a pass in silence.
+    try:
+        import wl_landclaim
+
+        _lc_rows = wl_landclaim.audit(root, fold.items, session_id)
+        if _lc_rows:
+            vadd(
+                "worktree-unlanded",
+                False,
+                wl_landclaim.audit_text(_lc_rows, me8),
+                subject=["ticked:%s:%s" % (r["item"], r["lease"]) for r in _lc_rows],
+            )
+    except Exception as exc:
+        note_read_failure("landclaim-audit", exc)
 
 
 def _stop_wake_timer(ns):

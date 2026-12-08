@@ -2653,6 +2653,15 @@ def _item_cli(argv, worklist):
                 )
             _log_tick_refusal(worklist, me, item_id, rest, "no-commit-ref")
             die(CLI_TICK_NO_COMMIT_REF % (item_id, detail, item_id, CLI_TICK_FORMS))
+        # THE LANDED-CLAIM GUARD (operator rulings R1-R3 of 2026-12-08, worklist #634790e4): after every shape gate, an item bound to a lease closes only on the landing records, and a "landed <lease>" claim cites only that lease's commits (wl_landclaim).
+        _claim = _landclaim_refusal(root, rec, rest, transcript, me)
+        if _claim:
+            _log_tick_refusal(worklist, me, item_id, rest, "landed-claim")
+            die(
+                "REFUSED: the tick of #%s is not admitted by the landing records.\n%s\n"
+                "    .claude/hooks/stop/worklist.py --tick <me> %s %s"
+                % (item_id, _claim, item_id, CLI_TICK_FORMS)
+            )
         rest = citable_tick_evidence(root, rest)
         S.set_state(worklist, me, item_id, "x", rest)
         print("ticked #%s (%s)" % (item_id, rest[:80]))
@@ -2804,6 +2813,12 @@ def _item_cli(argv, worklist):
                 "'.', '_' or '-'; or worker:land:<lease id> for an item waiting on a landing). "
                 "Two writers on one piece of work need one item each." % wm
             )
+        if _land:
+            # A LAND PLACEHOLDER NAMES A LANDING THAT WAITS (operator ruling of 2026-12-08, worklist #634790e4): a lease this checkout does not know, or one with no unlanded commit, has no landing for the item to wait on.
+            _lid = wm[len("worker:" + LH.LAND_WORKER_PREFIX) :]
+            _why = _landworker_refusal(root, _lid)
+            if _why:
+                die("REFUSED: #%s is not leased to worker:land:%s: %s" % (item_id, _lid, _why))
         _held_by: list[str] = []
         if wm == "worker:queue":
             # QUEUED BEHIND A LIVE PLAN (agent/plans/PLAN-plan-priority-concurrency.md section 5b, T9; agent/plans/PLAN-unlimited-writers.md): the spawn guard refuses this item's writer while a live exclusive plan runs, or a live plan owns the same files, and its refusal text says to queue the work here. That hold is the only thing a queue lease waits on: the note is stamped HELD_BY:<plan>, and queue-slot names the item once the holder finishes. With nothing holding it the work starts now, so the lease is refused.
@@ -2888,6 +2903,37 @@ def _item_cli(argv, worklist):
         print("leased #%s until %s on %s%s" % (item_id, until, wm, verified))
         return
     die("unknown item mode %s" % mode)
+
+
+def _landclaim_refusal(root, rec, text, transcript, me):
+    """`wl_landclaim.tick_refusal` for one tick, its ASKED: verified against the lead's transcript. A guard that raises refuses an item bound to a lease or evidence claiming one landed, naming the error; any other tick is not its to judge."""
+    try:
+        import wl_landclaim as LC
+
+        return LC.tick_refusal(
+            root, rec, text, asked=lambda t: CK._asked_in_transcript(t, transcript), me=me
+        )
+    except Exception as exc:
+        workers = [*(rec.get("lease_workers") or []), rec.get("worker") or ""]
+        if any(str(w).startswith("land:") for w in workers) or "landed" in (text or "").lower():
+            return (
+                "the landed-claim guard raised %s: %s, so the landing is unread and the tick is not admitted"
+                % (
+                    type(exc).__name__,
+                    exc,
+                )
+            )
+        return ""
+
+
+def _landworker_refusal(root, lease_id):
+    """`wl_landclaim.lease_worker_refusal`, or the error that stopped it: an unread lease is no landing that waits."""
+    try:
+        import wl_landclaim as LC
+
+        return LC.lease_worker_refusal(root, lease_id)
+    except Exception as exc:
+        return "the landed-claim guard raised %s: %s" % (type(exc).__name__, exc)
 
 
 def _live_holder_check(worklist, me, rec, wid, replace, die):

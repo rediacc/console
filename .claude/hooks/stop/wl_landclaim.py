@@ -1,0 +1,631 @@
+"""THE LANDED-CLAIM GUARD (operator rulings ASKED:2026-12-08T10:5xZ, R1-R4; worklist #634790e4).
+
+THE INCIDENT. Six worklist items leased `worker:land:<lease>` were hand-ticked "landed <lease> as commit:<sha>" with shas found by a text grep, while their leases still held 1, 13, 5 and 1 unlanded commits. The tick verb checked the evidence's SHAPE only, so a real sha that belonged to another lease, or to no lease, closed the item.
+
+THE RULINGS, and where each is enforced here:
+
+    R1  Records decide. An item bound to a lease closes only when the landing records show every commit of that lease landed, whatever the note says. The bound leases are every `land:<id>` in the item's lease history (`lease_workers`, wl_store), so a release before the tick, or a re-lease to the lead, still binds. `count` reads them; `tick_refusal` refuses.
+    R2  Never-land. A bound lease that will never land closes the item only with a `never-land:<lease>` token AND one of: a never hold whose `--by` names a lease that itself passes R1 (or an ASKED: the transcript verifies), a verified ASKED: in the evidence, a landed commit carrying `Supersedes-Lease: <lease>`, or superseded-ledger `dropped` rows covering every unlanded commit. A bare `--never` hold without `--by` admits nothing. `never_land`.
+    R3  Gone lease. A lease with no tree and no pin left closes its item only with a trace: a `Lease: <id>` trailer commit on the live tip of the console or a submodule, a superseded-ledger row naming the lease, or a gc `collected.jsonl` row (written beside the lease records by `worktree gc` from 2026-12-08). No trace refuses; a verified ASKED: is the exit. `trace`.
+    R4  Scope. `--plan-tick` refuses a box IN-FLIGHT in a lease that holds unlanded commits unless that lease is held never-land (`plantick_refusal`, called from wl_planrec.plan_tick), and the Stop hook lists every ticked item of the session whose bound lease still holds unlanded commits (`audit`), so each gets a new open item.
+
+THE CLAIM CHECK (C). Evidence that claims "landed <lease>" must cite only commits OF that lease: a commit whose `Lease:` trailer is the id (the land run stamps every pick, submodule and migration picks included), one whose `(cherry picked from commit <sha>)` line names one of the lease's own commits (base..HEAD, the pin, the heads a refresh replaced), a superseded-ledger landed sha of that lease, or a console commit that moves a gitlink over such a commit. A pick line alone is never enough: three of the four incident shas were real picks of other leases.
+
+THE COUNT (A). `wl_worktrees._unlanded_detail` with no pending waiver (a `pending:<lease>` row waives while the other lease lives, which is no landing of this one) and with `-x` lines read only on the live tip's own history, never on `--branches`: a pick on a side branch lands nothing. Four states: unlanded N, landed, gone, unknown. Unknown refuses and names the probe that failed, so a blind reading never closes an item.
+
+Pure apart from git and the record files it reads; it never writes. The verbs call it after their own gates, and a call that raises is a refusal there, never a pass.
+"""
+
+import json
+import pathlib
+import re
+
+import wl_core as C
+import wl_worktrees as W
+
+LAND_PREFIX = "land:"
+STATE_UNLANDED = "unlanded"
+STATE_LANDED = "landed"
+STATE_GONE = "gone"
+STATE_UNKNOWN = "unknown"
+
+LEASE_TRAILER = "Lease"
+SUPERSEDES_TRAILER = "Supersedes-Lease"
+# gc's record of a lease it collected, one JSON row per lease (`id`, a time, `why`), beside the lease records; `.ci/rediacc_ci/dev/worktree_lease.py` writes it.
+COLLECTED_LOG = "collected.jsonl"
+# The hold reason prefix that marks a lease never-land, the words wl_planconc.NEVER_LAND_PREFIX and wl_boxaudit.NEVER_LAND_REASON read.
+NEVER_LAND_REASON = "do not land"
+IN_FLIGHT = "IN-FLIGHT"
+
+ID_CHARS = r"[A-Za-z0-9][A-Za-z0-9._-]*"
+CLAIM_RE = re.compile(r"(?<![\w-])landed\s+(?:lease\s+)?(" + ID_CHARS + ")", re.IGNORECASE)
+NEVER_LAND_RE = re.compile(r"(?<![\w-])never-land:(" + ID_CHARS + ")")
+# The tick verb's own `commit:<sha>` form (wl_cli.COMMIT_REF_RE).
+COMMIT_REF_RE = re.compile(r"(?<![\w-])commit:([0-9a-fA-F]{7,40})(?![\w])")
+PICKED_RE = re.compile(r"\(cherry picked from commit ([0-9a-f]{40})\)")
+ASKED_RE = re.compile(r"\bASKED:\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?Z")
+# A claimed token is a lease when the tree knows it, the item is bound to it, or it has a lease id's shape: `<session8>-<n>` or `agent-<hex>`.
+LEASE_SHAPE = re.compile(r"^(?:[0-9a-f]{8}-\d+|agent-[0-9a-f]{6,})$")
+SHA_SHOWN = 12
+
+
+def bound_leases(rec):
+    """Every lease id an item was ever leased to as `land:<id>`, in first-lease order (R1): the lease history first, then the current worker."""
+    out = []
+    for worker in [*(rec.get("lease_workers") or []), rec.get("worker") or ""]:
+        w = str(worker or "")
+        w = w.removeprefix("worker:")
+        if w.startswith(LAND_PREFIX) and len(w) > len(LAND_PREFIX):
+            lease_id = w[len(LAND_PREFIX) :]
+            if lease_id not in out:
+                out.append(lease_id)
+    return out
+
+
+def _clean(token):
+    return token.rstrip(".,;:)")
+
+
+def _read_jsonl(path):
+    try:
+        text = pathlib.Path(path).read_text(encoding="utf-8")
+    except OSError:
+        return []
+    rows = []
+    for line in text.splitlines():
+        try:
+            row = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(row, dict):
+            rows.append(row)
+    return rows
+
+
+class Reader:
+    """One checkout's lease facts, read once: the world (`wl_worktrees.read_world`), the superseded ledger, gc's collected log, and the checkouts (console and each submodule) commits are probed in."""
+
+    def __init__(self, root, world=None):
+        self.root = pathlib.Path(root)
+        self.world = world if world is not None else W.read_world(self.root)
+        dirs = C._git_dirs(self.root) if (self.root / ".git").exists() else None
+        self.common = dirs[1] if dirs else None
+        self.ledger = W.ledger_rows(self.root)
+        self.collected = (
+            _read_jsonl(self.common / W.RECORD_DIR / COLLECTED_LOG) if self.common else []
+        )
+        landing = C.landing_record(self.root)
+        self.landing_branch = landing["branch"] if landing else ""
+        self.checkouts = [(W.CONSOLE, self.root)]
+        for rel, _branch in _submodules(self.root):
+            path = self.root / rel
+            if (path / ".git").exists():
+                self.checkouts.append((rel, path))
+        self._counts = {}
+        self._own = {}
+
+    # ------------------------------------------------------------ the count (A)
+
+    def known(self, lease_id):
+        """True when anything in the checkout names the lease: a record, a tree, a pin, a ledger row or a collected row."""
+        w = self.world
+        return bool(
+            lease_id in w["records"]
+            or lease_id in w["leases"]
+            or lease_id in w["pins"]
+            or any(str(r.get("lease") or "") == lease_id for r in self.ledger)
+            or any(self._collected_id(r) == lease_id for r in self.collected)
+        )
+
+    @staticmethod
+    def _collected_id(row):
+        return str(row.get("id") or row.get("lease") or "")
+
+    def _stores(self):
+        return dict(W.stores(self.common)) if self.common else {}
+
+    def count(self, lease_id):
+        """{"state", "n", "commits": {repo: [sha]}, "pending": [(sha, lease)], "probe"} for one lease (count A)."""
+        if lease_id not in self._counts:
+            self._counts[lease_id] = self._count(lease_id)
+        return self._counts[lease_id]
+
+    def _count(self, lease_id):
+        def unknown(why):
+            return {"state": STATE_UNKNOWN, "n": 0, "commits": {}, "pending": [], "probe": why}
+
+        w = self.world
+        record = w["records"].get(lease_id)
+        if isinstance(record, dict) and record.get("broken"):
+            return unknown("the lease record %s.json could not be read" % lease_id)
+        if self.common is None:
+            return unknown("%s is not a git checkout the lease store can be read from" % self.root)
+        repos = dict(w["leases"].get(lease_id) or {})
+        pins = w["pins"].get(lease_id) or {}
+        if not repos and not pins:
+            if w["doubts"]:
+                return unknown("; ".join(w["doubts"]))
+            return {"state": STATE_GONE, "n": 0, "commits": {}, "pending": [], "probe": ""}
+        if not repos:
+            # A pin with no tree: its commits are still readable from the store itself.
+            stores = self._stores()
+            for repo in pins:
+                if repo not in stores:
+                    return unknown(
+                        "the store of %s holding the pin of %s is gone" % (repo, lease_id)
+                    )
+                repos[repo] = {"path": str(stores[repo]), "head": ""}
+        base = (record or {}).get("base") or {}
+        tips = w["tips"]
+        if self.landing_branch and str((record or {}).get("cut_from") or "") == self.landing_branch:
+            tips, why = W.landing_tips(repos, self.landing_branch)
+            if why:
+                return unknown(why)
+        commits = {}
+        for repo in sorted(repos):
+            row = repos[repo]
+            tip = tips.get(repo, "")
+            if not tip:
+                return unknown("no live tip is known for %s, so its picks cannot be read" % repo)
+            got = W._unlanded_detail(
+                row["path"],
+                row["head"],
+                pins.get(repo, ""),
+                tip,
+                base.get(repo, ""),
+                frozenset(),
+                branches=False,
+            )
+            if got is None:
+                return unknown("git could not read the landing of %s in %s" % (lease_id, repo))
+            if got["left"]:
+                commits[repo] = list(got["left"])
+        flat = {sha for shas in commits.values() for sha in shas}
+        pending = [
+            (str(r.get("sha")), str(r.get("pending")))
+            for r in self.ledger
+            if r.get("pending") and not r.get("landed") and str(r.get("sha") or "") in flat
+        ]
+        n = len(flat)
+        return {
+            "state": STATE_UNLANDED if n else STATE_LANDED,
+            "n": n,
+            "commits": commits,
+            "pending": pending,
+            "probe": "",
+        }
+
+    # ------------------------------------------------------------ the claim check (C)
+
+    def own_commits(self, lease_id):
+        """{repo: set of full shas} the lease itself made (base..HEAD, base..pin and base..each head a refresh replaced), or {} when the lease has no tree or pin left. A repo with no recorded base contributes nothing: without it every commit of history would read as the lease's."""
+        if lease_id in self._own:
+            return self._own[lease_id]
+        w = self.world
+        record = w["records"].get(lease_id)
+        record = record if isinstance(record, dict) and not record.get("broken") else {}
+        base = record.get("base") or {}
+        replaced = record.get("refresh_replaced") or {}
+        repos = dict(w["leases"].get(lease_id) or {})
+        pins = w["pins"].get(lease_id) or {}
+        stores = self._stores()
+        out = {}
+        for repo in sorted(set(repos) | set(pins)):
+            path = (repos.get(repo) or {}).get("path") or str(stores.get(repo) or "")
+            if not path or not base.get(repo):
+                continue
+            refs = [
+                (repos.get(repo) or {}).get("head") or "",
+                pins.get(repo, ""),
+                *[str(s) for s in replaced.get(repo) or [] if s],
+            ]
+            shas = set()
+            for ref in dict.fromkeys(r for r in refs if r):
+                text = W._git(path, "rev-list", ref, "^" + base[repo])
+                if text:
+                    shas.update(text.split())
+            out[repo] = shas
+        self._own[lease_id] = out
+        return out
+
+    def resolve(self, sha):
+        """[(repo, path, full sha)] of every checkout that holds `sha` as a commit."""
+        hits = []
+        for repo, path in self.checkouts:
+            full = W._git(path, "rev-parse", "--verify", "--quiet", sha + "^{commit}")
+            if full and full.strip():
+                hits.append((repo, path, full.strip()))
+        return hits
+
+    def _trailers(self, path, sha, key):
+        text = W._git(path, "log", "-1", "--format=%%(trailers:key=%s,valueonly)" % key, sha)
+        return [ln.strip() for ln in (text or "").splitlines() if ln.strip()]
+
+    def _of_lease(self, repo, path, full, lease_id, own):
+        if lease_id in self._trailers(path, full, LEASE_TRAILER):
+            return True
+        if full in own.get(repo, set()):
+            return True
+        body = W._git(path, "log", "-1", "--format=%B", full) or ""
+        if any(m.group(1) in own.get(repo, set()) for m in PICKED_RE.finditer(body)):
+            return True
+        for row in self.ledger:
+            if str(row.get("lease") or "") != lease_id:
+                continue
+            for part in str(row.get("landed") or "").split("+"):
+                if part and (full.startswith(part) or part.startswith(full)):
+                    return True
+        return False
+
+    def _gitlinks(self, full):
+        """[(submodule path, old sha, new sha)] for every gitlink `full` moves against its first parent."""
+        text = W._git(self.root, "diff-tree", "-r", "--raw", "--no-commit-id", "--root", full)
+        out = []
+        for line in (text or "").splitlines():
+            meta, _tab, rel = line.partition("\t")
+            fields = meta.split()
+            if len(fields) >= 4 and "160000" in (fields[0].lstrip(":"), fields[1]):
+                out.append((rel, fields[2], fields[3]))
+        return out
+
+    def belongs(self, sha, lease_id):
+        """True when `sha` is a commit of `lease_id` by one of the claim check's routes."""
+        own = self.own_commits(lease_id)
+        for repo, path, full in self.resolve(sha):
+            if self._of_lease(repo, path, full, lease_id, own):
+                return True
+            if repo != W.CONSOLE:
+                continue
+            for rel, old, new in self._gitlinks(full):
+                sub = self.root / rel
+                if not (sub / ".git").exists():
+                    continue
+                span = [new] if set(old) == {"0"} else ["%s..%s" % (old, new)]
+                listed = W._git(sub, "rev-list", *span)
+                for inner in (listed or "").split():
+                    if self._of_lease(rel, sub, inner, lease_id, own):
+                        return True
+        return False
+
+    def claims(self, text, bound=()):
+        """The lease ids `text` claims landed: each `landed <id>` whose id the tree knows, the item is bound to, or that has a lease id's shape."""
+        out = []
+        for m in CLAIM_RE.finditer(text or ""):
+            token = _clean(m.group(1))
+            if (
+                token
+                and token not in out
+                and (token in bound or LEASE_SHAPE.match(token) or self.known(token))
+            ):
+                out.append(token)
+        return out
+
+    def claim_problem(self, text, bound=()):
+        """ "" when every `commit:<sha>` of a "landed <lease>" claim is a commit of a claimed lease, else the refusal line."""
+        leases = self.claims(text, bound)
+        shas = [m.group(1).lower() for m in COMMIT_REF_RE.finditer(text or "")]
+        if not leases or not shas:
+            return ""
+        for sha in shas:
+            if not any(self.belongs(sha, lease_id) for lease_id in leases):
+                return (
+                    "the evidence claims %s landed and cites commit:%s, which is no commit of %s: "
+                    "neither its `Lease:` trailer, nor a `(cherry picked from commit ...)` line naming "
+                    "one of the lease's own commits, nor a superseded-ledger landed sha of the lease, "
+                    "nor a gitlink move over such a commit. Cite the lease's own landed pick (the "
+                    "`land` run prints each as `step pick ... rc=0`), never a sha found by a text search."
+                    % (" and ".join(leases), sha, " or ".join(leases))
+                )
+        return ""
+
+    # ------------------------------------------------------------ traces (R3) and never-land (R2)
+
+    def _tip_commits(self, key, lease_id):
+        """[(repo, sha)] of commits on each checkout's live history whose `<key>:` trailer is `lease_id`, or (None, why) for a probe that failed."""
+        found = []
+        for repo, path in self.checkouts:
+            tip = self.world["tips"].get(repo) if repo == W.CONSOLE else ""
+            text = W._git(
+                path,
+                "log",
+                "-F",
+                "--grep=%s: %s" % (key, lease_id),
+                "--format=%H%x00%(trailers:key=" + key + ",valueonly)%x1e",
+                tip or "HEAD",
+            )
+            if text is None:
+                return None, "git log for a `%s: %s` trailer failed in %s" % (key, lease_id, repo)
+            for chunk in text.split("\x1e"):
+                sha, _nul, values = chunk.strip("\n").partition("\x00")
+                if sha.strip() and lease_id in [v.strip() for v in values.splitlines()]:
+                    found.append((repo, sha.strip()))
+        return found, ""
+
+    def trace(self, lease_id):
+        """(what traces the gone lease, "") or ("", "") for none, or ("", why) for a probe that failed (R3)."""
+        for row in self.collected:
+            if self._collected_id(row) == lease_id:
+                return "gc's collected.jsonl row (%s)" % (row.get("why") or "no reason given"), ""
+        for row in self.ledger:
+            if str(row.get("lease") or "") == lease_id:
+                return "a superseded-ledger row for %s" % str(row.get("sha") or "")[:SHA_SHOWN], ""
+        found, why = self._tip_commits(LEASE_TRAILER, lease_id)
+        if why:
+            return "", why
+        if found:
+            return "the stamped commit %s in %s" % (found[0][1][:SHA_SHOWN], found[0][0]), ""
+        return "", ""
+
+    def passes_r1(self, lease_id):
+        """(True, "") when the lease landed or is gone with a trace, else (False, why)."""
+        got = self.count(lease_id)
+        if got["state"] == STATE_LANDED:
+            return True, ""
+        if got["state"] == STATE_GONE:
+            desc, why = self.trace(lease_id)
+            if desc:
+                return True, ""
+            return False, why or "%s is gone with no trace of its landing" % lease_id
+        if got["state"] == STATE_UNKNOWN:
+            return False, "%s could not be read (%s)" % (lease_id, got["probe"])
+        return False, "%s holds %d unlanded commit(s)" % (lease_id, got["n"])
+
+    def never_land(self, lease_id, text, asked):
+        """(admitted, why) for closing an item on a lease that never lands (R2). `asked(text)` is True when an ASKED: in `text` is verified against the lead's transcript."""
+        tokens = [_clean(m.group(1)) for m in NEVER_LAND_RE.finditer(text or "")]
+        if lease_id not in tokens:
+            return False, ""
+        hold = self.world["holds"].get(lease_id) or {}
+        why = []
+        if hold.get("never") and hold.get("by"):
+            by = str(hold["by"])
+            if ASKED_RE.match(by):
+                if asked(by):
+                    return True, ""
+                why.append("its never hold names %s, which the transcript does not verify" % by)
+            else:
+                ok, because = self.passes_r1(by)
+                if ok:
+                    return True, ""
+                why.append("its never hold names the superseder %s, but %s" % (by, because))
+        elif hold.get("never"):
+            why.append(
+                "its never hold names no superseder: a bare --never admits nothing, so name it with "
+                "./run.sh worktree hold %s --never --by <lease|ASKED:...> --reason <why>" % lease_id
+            )
+        if ASKED_RE.search(text or "") and asked(text):
+            return True, ""
+        found, probe = self._tip_commits(SUPERSEDES_TRAILER, lease_id)
+        if probe:
+            why.append(probe)
+        elif found:
+            return True, ""
+        got = self.count(lease_id)
+        flat = {sha for shas in got["commits"].values() for sha in shas}
+        dropped = {
+            str(r.get("sha") or "")
+            for r in self.ledger
+            if r.get("dropped") and str(r.get("lease") or "") == lease_id
+        }
+        if flat and flat <= dropped:
+            return True, ""
+        if flat & dropped:
+            why.append(
+                "gc --drop rows cover %d of its unlanded commits and every one must be covered"
+                % len(flat & dropped)
+            )
+        return False, "; ".join(why) or (
+            "never-land:%s carries no admission: no never hold naming a landed superseder, no "
+            "verified ASKED:, no landed `Supersedes-Lease: %s` commit and no gc --drop rows"
+            % (lease_id, lease_id)
+        )
+
+
+def _submodules(root):
+    try:
+        import wl_git
+
+        return wl_git.submodules(str(root))
+    except Exception:
+        return []
+
+
+def _shas_line(commits):
+    parts = []
+    for repo in sorted(commits):
+        shas = commits[repo]
+        shown = ", ".join(s[:SHA_SHOWN] for s in shas[:5]) + (" ..." if len(shas) > 5 else "")
+        parts.append("%s: %s" % (repo, shown))
+    return "; ".join(parts)
+
+
+def unlanded_text(lease_id, got, me="<me>"):
+    """The refusal line for a lease holding unlanded commits: the lease, "N unlanded", the commits, any pending waiver's other lease, and the three exits."""
+    text = "lease %s holds %d unlanded commit(s) (%s)." % (
+        lease_id,
+        got["n"],
+        _shas_line(got["commits"]),
+    )
+    for sha, other in got["pending"]:
+        text += (
+            " %s is waived only as pending:%s, a waiver that lasts while %s lives and is no "
+            "landing of %s." % (sha[:SHA_SHOWN], other, other, lease_id)
+        )
+    text += (
+        " The landing records decide, whatever the note says (R1). Exits: land it "
+        "(./run.sh worktree land %s --all --me %s); record a squash or redo that already landed "
+        "(./run.sh worktree gc --id %s --superseded-by <lease sha>=<landed sha> --write); or close "
+        "it never-land with `never-land:%s` in the evidence beside a never hold naming a landed "
+        "superseder (./run.sh worktree hold %s --never --by <lease> --reason <why>), a verified "
+        "ASKED:, a landed `Supersedes-Lease: %s` commit, or gc --drop rows for every commit."
+        % (lease_id, me, lease_id, lease_id, lease_id, lease_id)
+    )
+    return text
+
+
+def tick_refusal(root, rec, text, asked=lambda _t: False, me="<me>", reader=None):
+    """ "" when a tick of `rec` with evidence `text` is admitted by R1-R3 and the claim check, else the refusal (one line per problem). Cheap for an item bound to no lease that claims none: nothing is read."""
+    bound = bound_leases(rec)
+    if not bound and not CLAIM_RE.search(text or ""):
+        return ""
+    r = reader if reader is not None else Reader(root)
+    problems = []
+    for lease_id in bound:
+        got = r.count(lease_id)
+        state = got["state"]
+        if state == STATE_LANDED:
+            continue
+        if state == STATE_UNKNOWN:
+            problems.append(
+                "lease %s could not be read (%s), so its landing is unknown and the tick is not "
+                "admitted." % (lease_id, got["probe"])
+            )
+            continue
+        if state == STATE_GONE:
+            desc, why = r.trace(lease_id)
+            if desc or (ASKED_RE.search(text or "") and asked(text)):
+                continue
+            if why:
+                problems.append(
+                    "lease %s is gone and its trace could not be read (%s)." % (lease_id, why)
+                )
+            else:
+                problems.append(
+                    "lease %s is gone (no tree, no pin) and nothing traces its landing: no "
+                    "`Lease: %s` commit on the live tip, no superseded-ledger row and no gc "
+                    "collected.jsonl row (R3). The exit is the operator's answer, an ASKED:<minute>Z "
+                    "the transcript verifies." % (lease_id, lease_id)
+                )
+            continue
+        ok, why = r.never_land(lease_id, text, asked)
+        if ok:
+            continue
+        line = unlanded_text(lease_id, got, me)
+        if why:
+            line += " never-land:%s is not admitted: %s." % (lease_id, why)
+        problems.append(line)
+    claim = r.claim_problem(text, bound)
+    if claim:
+        problems.append(claim)
+    return "\n".join(problems)
+
+
+def lease_worker_refusal(root, lease_id, reader=None):
+    """ "" when `worker:land:<lease_id>` names a lease holding unlanded commits, else why the lease is refused."""
+    r = reader if reader is not None else Reader(root)
+    got = r.count(lease_id)
+    if got["state"] == STATE_UNLANDED:
+        return ""
+    if got["state"] == STATE_UNKNOWN:
+        return "lease %s could not be read (%s), so nothing shows a landing waits on it" % (
+            lease_id,
+            got["probe"],
+        )
+    if got["state"] == STATE_GONE:
+        return (
+            "lease %s has no tree and no pin in this checkout (gone, or never cut), so no landing "
+            "can wait on it: tick the item with the landing's evidence instead" % lease_id
+        )
+    return (
+        "lease %s holds no unlanded commit, so no landing waits on it: tick the item with the "
+        "lease's landed pick as evidence instead" % lease_id
+    )
+
+
+def _never_hold(hold):
+    if not hold:
+        return False
+    if not isinstance(hold, dict):
+        return str(hold).strip().lower().startswith(NEVER_LAND_REASON)
+    return bool(hold.get("never")) or str(hold.get("reason") or "").strip().lower().startswith(
+        NEVER_LAND_REASON
+    )
+
+
+def plantick_refusal(root, rel, sig, rows=None, holds=None):
+    """ "" unless box `sig` of plan `rel` is IN-FLIGHT in a lease holding unlanded commits that is not held never-land (R4), else the refusal. `rows` is `wl_boxaudit.bindings(root)` and `holds` the lease holds (`wl_worktrees.read_world(root)["holds"]`), each read here when not given."""
+    if rows is None:
+        import wl_boxaudit
+
+        rows = wl_boxaudit.bindings(root)
+    name = str(rel).rsplit("/", 1)[-1]
+    row = next(
+        (v for (plan, s), v in rows.items() if s == sig and str(plan).rsplit("/", 1)[-1] == name),
+        None,
+    )
+    if not row or row.get("state") != IN_FLIGHT:
+        return ""
+    commits = row.get("commits")
+    n = sum(len(v) for v in commits.values()) if isinstance(commits, dict) else int(commits or 0)
+    if not n:
+        return ""
+    lease_id = str(row.get("lease") or "")
+    if holds is None:
+        holds = W.read_world(root)["holds"]
+    if _never_hold(row.get("hold")) or _never_hold(holds.get(lease_id)):
+        return ""
+    return (
+        "box %s of %s is IN-FLIGHT in lease %s, which holds %d unlanded commit(s) (R4): the box "
+        "closes when that lease lands (./run.sh worktree land %s --all --me <me>, whose ticks step "
+        "ticks it), or once the lease is held never-land (./run.sh worktree hold %s --never --by "
+        "<superseder> --reason 'do not land: <why>')." % (sig, rel, lease_id, n, lease_id, lease_id)
+    )
+
+
+OPEN_STATES = (" ", "?", ">")
+
+
+def audit(root, items, session_id, reader=None):
+    """[{"item", "lease", "n"}] for every ticked item of `session_id` bound to a lease that still holds unlanded commits, when no open item is bound to or names that lease (R4). Only leases with a tree or a pin are read: a gone lease holds nothing to count."""
+    candidates = []
+    for rec in items or ():
+        if rec.get("state") != "x" or not C.owned_by_me(rec.get("owner"), session_id):
+            continue
+        candidates.extend((rec, lease_id) for lease_id in bound_leases(rec))
+    if not candidates:
+        return []
+    r = reader if reader is not None else Reader(root)
+    reopened = set()
+    for rec in items or ():
+        if rec.get("state") in OPEN_STATES:
+            reopened.update(bound_leases(rec))
+            reopened.update(lid for _r, lid in candidates if lid in str(rec.get("text") or ""))
+    out = []
+    seen = set()
+    for rec, lease_id in candidates:
+        if lease_id in reopened or (rec["id"], lease_id) in seen:
+            continue
+        if lease_id not in r.world["leases"] and lease_id not in r.world["pins"]:
+            continue
+        got = r.count(lease_id)
+        if got["state"] == STATE_UNLANDED:
+            seen.add((rec["id"], lease_id))
+            out.append({"item": rec["id"], "lease": lease_id, "n": got["n"]})
+    return out
+
+
+def audit_text(rows, me):
+    """The Stop hook's block text for `audit`'s rows: each ticked item, its lease and count, and the two commands that track the landing again."""
+    lines = [
+        "TICKED WITH UNLANDED COMMITS (operator ruling R4 of 2026-12-08): %d ticked item(s) of this "
+        "session are bound to a lease that still holds unlanded commits, so the tick claimed a "
+        "landing the records do not show. Track each landing again:" % len(rows)
+    ]
+    lines.extend(
+        "  #%s: lease %s holds %d unlanded commit(s)\n"
+        "    .claude/hooks/stop/worklist.py --add %s land lease %s again: #%s was ticked with %d unlanded commit(s)\n"
+        "    .claude/hooks/stop/worklist.py --lease %s <new id> +60 worker:land:%s"
+        % (
+            row["item"],
+            row["lease"],
+            row["n"],
+            me,
+            row["lease"],
+            row["item"],
+            row["n"],
+            me,
+            row["lease"],
+        )
+        for row in rows
+    )
+    return "\n".join(lines)

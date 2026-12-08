@@ -3173,6 +3173,19 @@ def plan_tick(root, rel, selector, evidence, me, now=None, inv_row=None):
         raise RecordError("%s has no open boxes to tick (%d already ticked)." % (rel, len(done_t)))
     i, line, body, sig = select_box(boxes, selector)
 
+    # ---- NOT WHILE ITS WORK WAITS IN A LEASE (operator ruling R4 of 2026-12-08, worklist #634790e4). A box IN-FLIGHT in a lease holding unlanded commits closes when that lease lands, whose ticks step ticks it, or once the lease is held never-land. Before the investigation gates, so the refusal names the real cause. A reading that raises refuses too: an unread binding is no proof the work landed.
+    import wl_landclaim
+
+    try:
+        inflight = wl_landclaim.plantick_refusal(root, rel, sig)
+    except Exception as exc:
+        inflight = (
+            "the binding reader (wl_boxaudit.bindings) raised %s: %s, so whether box %s of %s "
+            "waits in an unlanded lease is unknown" % (type(exc).__name__, exc, sig, rel)
+        )
+    if inflight:
+        raise RecordError("REFUSED: %s" % inflight)
+
     # ---- PROOF OF INVESTIGATION, and it is strictly FORWARD-ONLY.
     #
     # Measured corpus-wide before this was written: 13 `    (ticked) ` evidence lines across all four plan folders, all of them in ONE file, against 589 done boxes. `--plan-tick` has been used on about 2% of the boxes it was written for and the rest were flipped with the Edit tool carrying no evidence of any kind. There is nothing to re-check on them and never will be, so this
