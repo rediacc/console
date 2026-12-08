@@ -275,6 +275,13 @@ SCRIPTS = [
         here("python3 -c \"import os; os.unlink('scripts/ci-runner/" + "gates.lock.json')\""),
         True,
     ),
+    (
+        "a python -c writing the lock from a subdirectory by a relative path that resolves onto it",
+        here(
+            "cd .ci && python3 -c \"import os; os.unlink('../scripts/ci-runner/gates.lock.json')\""
+        ),
+        True,
+    ),
     # Worklist #0003ec58: a path under a directory the checkout lacks is no registry.
     (
         "a redirect to the lock under a directory that is not there",
