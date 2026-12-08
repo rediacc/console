@@ -91,10 +91,28 @@ describe('the stable card labels are translated per locale on the committed page
       expect(any((c) => !!c.for?.length)).toBe(true);
       expect(body).toContain(`**${labels.questions}**`);
       expect(body).toContain(`**${labels.for}**`);
-      if (any((c) => !!c.notFor?.length)) {
-        expect(body).toContain(`**${labels.notFor}**`);
-        expect(body).toContain(`${labels.useInstead}: [`);
-      }
+      expect(body).not.toMatch(/\{\{t:cli\.docs\.cardLabels/);
+    });
+  }
+});
+
+describe('the not-for and use-instead labels render unconditionally, from a fixture card (4d1a63b3.1)', () => {
+  const keys = Object.keys(cards);
+  const fixture = {
+    [keys[0]]: { questions: ['q'], notFor: [{ use: keys[1], when: 'when the fixture says so' }] },
+  };
+  const doc = generate('en', en, { cards: fixture, rendered: new Set<string>() }) as string;
+  for (const lang of SITE_LOCALES) {
+    it(`${lang}: the fixture's notFor and useInstead placeholders resolve to the locale's labels`, () => {
+      const body = resolveDocBody(doc, lang, 'cli-application');
+      const labels = JSON.parse(
+        fs.readFileSync(
+          fileURLToPath(new URL(`../../../cli/src/i18n/locales/${lang}/cli.json`, import.meta.url)),
+          'utf-8'
+        )
+      ).docs.cardLabels;
+      expect(body).toContain(`**${labels.notFor}**`);
+      expect(body).toContain(`when the fixture says so ${labels.useInstead}: [`);
       expect(body).not.toMatch(/\{\{t:cli\.docs\.cardLabels/);
     });
   }
