@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import pathlib
 import subprocess
 import time
 
@@ -305,3 +306,71 @@ def test_a_marker_holding_a_full_uuid_session_id_is_valid(repo):
     rec, problem = MS.read_marker(main)
     assert rec is None
     assert "names no session id" in problem
+
+
+# ---------------------------------------------------------------- review findings d80ff3f8.1 to .4
+
+
+def test_a_store_read_failure_in_the_successor_proof_leaves_a_peer_a_peer(repo, monkeypatch):
+    """A peer whose transcript opens with a compact_boundary reaches the store's lineage read; a raising read must read as "not proven" (a peer, no block), never propagate into the crash handler. Control: the same world with a working read, and no lineage edge, is a peer too, so the verdict does not depend on the failure."""
+    main, projects = repo
+    MS.write_marker(main, "aaaaaaaa-0000", "verb")
+    transcript(projects, "aaaaaaaa-0000", age_hours=0.1)
+    boundary = {"type": "system", "subtype": "compact_boundary", "parentUuid": None, "uuid": "b9"}
+    tx = transcript(projects, "dddddddd-3333", first=boundary)
+    control = MS.decide("dddddddd-3333", str(main), transcript=str(tx))
+    assert control.role == MS.PEER, control
+
+    def boom(_start, _session):
+        raise OSError("store unreadable")
+
+    monkeypatch.setattr(MS, "_store_aliases", boom)
+    v = MS.decide("dddddddd-3333", str(main), transcript=str(tx))
+    assert v.role == MS.PEER, v
+
+
+def test_master_set_accepts_the_full_session_id_the_status_verb_prints(wl):
+    """`--master-status` prints and the marker stores the 36-character id; `--master-set` must take it back (it validated with the 32-character PREFIX_RE and printed the usage line). Control: a 65-character argument is still refused with the usage line."""
+    full = "deadbeef-1111-2222-3333-444444444444"
+    got = wl.cli("--master-set", full)
+    assert got.rc == 0, got.out + got.err
+    assert marker_of(wl)["session"].startswith(wlfix.ME)
+    too_long = wl.cli("--master-set", "a" * 65)
+    assert too_long.rc != 0
+    assert "usage: worklist.py --master-set" in too_long.out + too_long.err
+
+
+def test_a_failed_marker_write_leaves_no_temp_file_behind(repo, monkeypatch):
+    """write_text that dies after creating the temp file (a full disk) must not leave `rediacc-master.json.<pid>.tmp` in the git dir. Control: a successful write leaves none either."""
+    main, _projects = repo
+    gitdir = main / ".git"
+    MS.write_marker(main, "aaaaaaaa-0000", "verb")
+    assert not list(gitdir.glob("rediacc-master.json.*.tmp"))
+    real = pathlib.Path.write_text
+
+    def partial(self, text, *a, **kw):
+        if self.name.endswith(".tmp"):
+            real(self, text[:3], *a, **kw)
+            raise OSError(28, "No space left on device")
+        return real(self, text, *a, **kw)
+
+    monkeypatch.setattr(pathlib.Path, "write_text", partial)
+    with pytest.raises(OSError, match="No space left"):
+        MS.write_marker(main, "bbbbbbbb-1111", "verb")
+    monkeypatch.undo()
+    assert not list(gitdir.glob("rediacc-master.json.*.tmp")), list(gitdir.iterdir())
+
+
+def test_a_peer_whose_liveness_record_cannot_be_written_still_exits_with_the_note(wl):
+    """The OSError arm of `_peer_exit`: with a directory squatting on the peer's `.lastevent` path the write fails, and the stop is still allowed with the one advisory line, which says the record was not written. Control: test_a_peer_stop_exits_with_no_block... covers the writable path, whose line carries no such note."""
+    assert wl.cli("--master-set", wlfix.ME).rc == 0
+    wl.stem(".lastevent-%s.json" % PEER).mkdir()
+    peer = wl.run_as(PEER)
+    assert peer.rc == 0
+    assert peer.decision == "allow", peer.out[:1500]
+    lines = [ln for ln in peer.out.splitlines() if ln.strip()]
+    assert len(lines) == 1, peer.out
+    said = json.loads(lines[0])["systemMessage"]
+    assert "the liveness record" in said, said
+    assert "was not written" in said, said
+    assert "IsADirectoryError" in said, said

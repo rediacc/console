@@ -3780,7 +3780,7 @@ def _master_set_cli(argv):
     """
     import wl_master
 
-    if len(argv) != 2 or not C.PREFIX_RE.match(argv[1]):
+    if len(argv) != 2 or not wl_master.ME_RE.match(argv[1]):
         _die2(MASTER_SET_USAGE)
     me = argv[1]
     _identity_or_die(me, _die2)

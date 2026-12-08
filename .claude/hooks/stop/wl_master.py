@@ -40,6 +40,8 @@ import wl_core as C
 MARKER_NAME = "rediacc-master.json"
 # A full session id (a 36-character uuid) or a `<me>` prefix of at least wl_core.ME_MIN_LEN characters. Not wl_core.PREFIX_RE: that caps a `<me>` at 32 characters, so a marker holding the Stop event's full uuid read as defective on every stop (caught by test-landing-wiring.py's loop-next world).
 SESSION_RE = re.compile(r"\A[A-Za-z0-9][A-Za-z0-9._-]{7,63}\Z")
+# The `--master-set <me>` argument: any prefix up to a full id, so the id `--master-status` prints is accepted back (wl_core.PREFIX_RE stops at 32 characters, shorter than a 36-character session uuid).
+ME_RE = re.compile(r"\A[A-Za-z0-9][A-Za-z0-9._-]{0,63}\Z")
 MASTER_STALE_HOURS = 2.0
 HOWS = ("verb", "default", "lineage", "stale", "defect")
 
@@ -136,8 +138,8 @@ def write_marker(tree, session, how, prev="", exclusive=False):
         raise OSError("the git dirs of %s cannot be read, so the master marker has no home" % tree)
     rec = {"session": session, "at": C.stamp_now(), "how": how, "prev": prev or ""}
     tmp = where.with_name("%s.%d.tmp" % (MARKER_NAME, os.getpid()))
-    tmp.write_text(json.dumps(rec) + "\n", encoding="utf-8")
     try:
+        tmp.write_text(json.dumps(rec) + "\n", encoding="utf-8")
         if exclusive:
             try:
                 os.link(tmp, where)
@@ -176,14 +178,18 @@ def _store_aliases(start, session):
 
 
 def successor_of(session, named, start, transcript):
-    """(True, evidence) when `session` is a proven compaction successor of `named`, else (False, why). Only a transcript that opens with a compact_boundary can be one (wl_lineage.boundary_of), so every other session pays nothing beyond one bounded head read."""
+    """(True, evidence) when `session` is a proven compaction successor of `named`, else (False, why). A store read that raises counts as no recorded edge. Only a transcript that opens with a compact_boundary can be one (wl_lineage.boundary_of), so every other session pays nothing beyond one bounded head read."""
     import wl_lineage
 
     if not transcript or not os.path.isfile(transcript):
         return False, "no transcript to read compaction evidence from"
     if wl_lineage.boundary_of(transcript) is None:
         return False, "this transcript does not open with a compact_boundary"
-    aliases = _store_aliases(start, session)
+    try:
+        aliases = _store_aliases(start, session)
+    except Exception:
+        # An unreadable store proves no lineage edge, and a peer's stop must never block on it (operator ruling R61): fall through to the harness evidence below, which can still prove the successor.
+        aliases = []
     if any(C.same_session(a, named) for a in aliases):
         return True, "a recorded lineage edge (worklist.py --adopt)"
     resolved, ev = wl_lineage.resolve(
