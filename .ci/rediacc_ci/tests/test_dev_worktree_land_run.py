@@ -3931,6 +3931,67 @@ def test_batch_gates_touched_by_a_foreign_commit_during_the_run_go_to_the_next_b
     assert not any(line.startswith("red: lease") for line in lines), lines
 
 
+def _closing_hook(repo, tmp_path, open_delta, foreign=False):
+    """A shell hook that writes the green marker with `open_delta` while the batch's gate run is going, as the drainer's tip re-check or another land does with the land lock released; with `foreign`, a commit touching `foreign.txt` lands first."""
+    closed = tmp_path / "closed-marker.json"
+    closed.write_text(json.dumps({"sha": "", "known": {}, "open_delta": open_delta}))
+    hook = "cp %s %s" % (closed, run.marker_path(repo))
+    if foreign:
+        hook = (
+            "cd %s && echo x > foreign.txt && git add -- foreign.txt && "
+            "git commit -q -m 'chore: a commit of another land' -- foreign.txt && %s" % (repo, hook)
+        )
+    return hook
+
+
+def test_a3e47bf8_an_area_closed_during_the_run_stays_closed_after_the_batch_marker_write(
+    repo, tmp_path
+):
+    """Worklist #a3e47bf8: on 2026-12-08 the drainer's tip re-check closed an area while a batch ran, and the batch wrote the marker it had read at its start, so the area was held open again and the next batch deferred 11 leases on it. The batch's own read of the gate is UNJUDGED here (a commit of another land touched it), so nothing this batch saw may reopen it."""
+    rules = [("check:a", ["f1.txt"], False), ("check:x", ["x.txt", "foreign.txt"], False)]
+    hook = _closing_hook(repo, tmp_path, {}, foreign=True)
+    gates, _runs = fake_gates(tmp_path, rules=rules, per_path=False, hook=hook, hook_when="f1.txt")
+    plant_marker(repo, sha="", open_delta={"check:x": "family:x"})
+    one = batch_lease(repo, "l1", {"f1.txt": "x\n"})
+    rc, lines = land_batch([one[0]], gates=gates)
+    assert any(line.startswith("note: HEAD moved") and "check:x" in line for line in lines), lines
+    assert marker_of(repo)["open_delta"] == {}, (
+        "the close written after the batch read the marker survives its write",
+        lines,
+    )
+    assert rc == 0, lines
+
+
+def test_a3e47bf8_an_area_opened_by_another_land_during_the_run_stays_open(repo, tmp_path):
+    rules = [("check:a", ["f1.txt"], False)]
+    hook = _closing_hook(repo, tmp_path, {"check:y": "family:y"})
+    gates, _runs = fake_gates(tmp_path, rules=rules, per_path=False, hook=hook, hook_when="f1.txt")
+    plant_marker(repo, sha="")
+    one = batch_lease(repo, "l1", {"f1.txt": "x\n"})
+    rc, lines = land_batch([one[0]], gates=gates)
+    marker = marker_of(repo)
+    assert marker["open_delta"] == {"check:y": "family:y"}, (marker, lines)
+    assert marker["sha"] == "", "an area is open, so the green sha does not move"
+    assert rc == 0, lines
+
+
+def test_a3e47bf8_control_an_area_this_batch_read_red_stays_open_over_a_concurrent_close(
+    repo, tmp_path
+):
+    rules = [("check:a", ["f1.txt"], False), ("check:x", ["x.txt"], True)]
+    hook = _closing_hook(repo, tmp_path, {})
+    gates, _runs = fake_gates(tmp_path, rules=rules, per_path=False, hook=hook, hook_when="f1.txt")
+    plant_marker(repo, sha="", open_delta={"check:x": "family:x"})
+    one = batch_lease(repo, "l1", {"f1.txt": "x\n"})
+    rc, lines = land_batch([one[0]], gates=gates)
+    assert marker_of(repo)["open_delta"] == {"check:x": "family:x"}, (
+        "this batch re-ran the gate red, so its area stays open",
+        lines,
+    )
+    assert one[1].ran == FULL, lines
+    assert rc == 0, lines
+
+
 def test_batch_a_commit_during_the_base_run_drops_only_the_gates_its_diff_touches(repo, tmp_path):
     """Finding #c7e95c85: a commit landing in the checkout while the base ran (land-next3: 100 gates, land-next4: 27) dropped the WHOLE base, so every red after the picks, a red the base had read too, went UNJUDGED as if the run had been killed. Only the gates the foreign diff selects lose their base reading now."""
     rules = [("check:f", ["foreign.txt", "f1.txt"], True), ("check:k", ["f2.txt"], True)]

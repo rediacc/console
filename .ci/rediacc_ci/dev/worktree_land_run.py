@@ -3442,6 +3442,12 @@ def _write_briefs(live, areas, open_delta, emit, leases=()):
             )
 
 
+def _marker_now(live, start):
+    """The green marker as it reads now, under the land lock, for a read-modify-write (worklist #a3e47bf8); `start` while the file cannot be read, so a marker that vanished or turned unreadable closes no area by itself."""
+    text = _read(marker_path(live))
+    return start if text is None else land_delta.parse_marker(text)
+
+
 def _write_marker(live, marker, emit) -> bool:
     path = marker_path(live)
     scratch = path.with_name("%s.%d.tmp" % (path.name, os.getpid()))
@@ -4067,9 +4073,11 @@ def _land_batch_locked(leases, me, run, **kw):
         return 1
     # The base reading is written before any pick, so a batch that stops later (a failed generate, a select error) still leaves it to the next batch; step 7 writes it again with the rest of the marker.
     if read.reading is not None:
-        early = marker._replace(base_sha=read.reading[0], base_known=dict(read.reading[1]))
-        if early != marker and _write_marker(live, early, emit):
-            marker = early
+        # The base run released the land lock, so the marker is read again and only its base pair is replaced (worklist #a3e47bf8): an area another writer closed or opened meanwhile keeps its row.
+        now = _marker_now(live, marker)
+        early = now._replace(base_sha=read.reading[0], base_known=dict(read.reading[1]))
+        if early != now and _write_marker(live, early, emit):
+            marker = marker._replace(base_sha=early.base_sha, base_known=dict(early.base_known))
             emit(
                 "base: %d reading(s) kept at %s for the next batch"
                 % (len(early.base_known), early.base_sha[:12])
@@ -4248,8 +4256,10 @@ def _land_batch_locked(leases, me, run, **kw):
         reading = land_delta.judged_reading(
             reading, judged_head, moved_by_picks, settled, dropped=cut, never=read.never
         )
+    # A read-modify-write under the land lock (worklist #a3e47bf8): the marker is read again, since the drainer's tip re-check or another land may have written it while the lock was released for the cycle.
+    now = _marker_now(live, marker)
     after = land_delta.next_marker(
-        marker,
+        land_delta.rebase_marker(marker, now, settled),
         base,
         judged_head,
         settled,
@@ -4265,7 +4275,7 @@ def _land_batch_locked(leases, me, run, **kw):
             % ", ".join(new_outside)
         )
     _write_briefs(live, areas, after.open_delta, emit, delta)
-    if after != marker:
+    if after != now:
         _write_marker(live, after, emit)
     if after.sha == judged_head:
         state = "green marker at %s" % judged_head[:12]

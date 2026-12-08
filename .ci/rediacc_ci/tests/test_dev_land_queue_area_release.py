@@ -338,3 +338,42 @@ def test_control_a_green_read_closes_the_area_while_head_is_the_read_tip(common,
     assert gone == {GATE: AREA}
     assert why == ""
     assert lq.open_areas(common) == set()
+
+
+def test_a3e47bf8_a_close_queues_behind_a_land_holding_the_lock_instead_of_being_dropped(
+    common, checkout, monkeypatch
+):
+    """Worklist #a3e47bf8: at 2026-12-08T17:40:29Z the re-check read check:ci-fixture-event-timestamps ok, but another land (pid 3799881) held the land lock and the close was refused at once, so the area stayed open for the next batch. The close now queues for the lock as a land does."""
+    _marker(common, {GATE: AREA})
+    head = _git(checkout, "rev-parse", "HEAD")
+    lock = worktree_land_run.land_lock_path(checkout)
+    lock.write_text("3799881 another-land\n")
+    monkeypatch.setattr(worktree_land_run, "_pid_alive", lambda pid: pid == 3799881)
+    slept = []
+
+    def holder_lets_go(seconds):
+        slept.append(seconds)
+        lock.unlink(missing_ok=True)
+
+    monkeypatch.setattr(worktree_land_run, "LOCK_SLEEP", holder_lets_go)
+    gone, why = lq._close_rows(common, checkout, head, {GATE: AREA})
+    assert (gone, why) == ({GATE: AREA}, ""), why
+    assert slept, "the close waited for the lock"
+    assert lq.open_areas(common) == set()
+    assert not lock.exists(), "the close lets the lock go"
+
+
+def test_a3e47bf8_control_a_lock_still_held_after_the_wait_refuses_and_names_it(
+    common, checkout, monkeypatch
+):
+    _marker(common, {GATE: AREA})
+    head = _git(checkout, "rev-parse", "HEAD")
+    lock = worktree_land_run.land_lock_path(checkout)
+    lock.write_text("3799881 another-land\n")
+    monkeypatch.setattr(worktree_land_run, "_pid_alive", lambda pid: pid == 3799881)
+    monkeypatch.setattr(lq, "CLOSE_WAIT", 0.0)
+    gone, why = lq._close_rows(common, checkout, head, {GATE: AREA})
+    assert gone == {}
+    assert "3799881" in why, why
+    assert lq.open_areas(common) == {AREA}
+    assert lock.exists(), "another land's lock is never removed"

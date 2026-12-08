@@ -1401,9 +1401,15 @@ def last_rechecks(common):
     return out
 
 
+# How long a re-check's close queues for the land lock before it is refused (worklist #a3e47bf8): refused at once, a close read while another land held the lock was dropped and its area held the next batch's leases. A land's own queue time.
+CLOSE_WAIT = worktree_land_run.LAND_WAIT
+
+
 def _close_rows(common, root, head, closing):
-    """Drop the `{gate: area}` rows of `closing` from the green marker under the land lock, while HEAD of `root` is still `head` and the marker still maps each gate to its area; returns `(closed rows, "")` or `({}, why)`."""
-    path, why = worktree_land_run.take_land_lock(root, "land-queue-recheck", 0.0)
+    """Drop the `{gate: area}` rows of `closing` from the green marker under the land lock, while HEAD of `root` is still `head` and the marker still maps each gate to its area; returns `(closed rows, "")` or `({}, why)`. A lock another land holds is queued for up to `CLOSE_WAIT` seconds, as a land queues, rather than refused at once."""
+    path, why = worktree_land_run.take_land_lock(
+        root, "land-queue-recheck", CLOSE_WAIT, lambda line: _drainer_log(common, line)
+    )
     if path is None:
         return {}, why
     try:

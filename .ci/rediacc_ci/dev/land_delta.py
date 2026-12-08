@@ -669,6 +669,18 @@ def outside_areas(open_delta, outside) -> dict:
     return {area: sorted(gates) for area, gates in found.items()}
 
 
+def rebase_marker(start: Marker, now: Marker, verdicts) -> Marker:
+    """The marker a batch builds its own on: `now`, the file as it reads under the land lock right before the write, with the rows of `start` (the marker the batch read at its start) that another writer closed meanwhile put back only when this batch's own report reads that gate red. An area opened by another land since stays open, and its `sha`, `known` and base pair are the newer ones.
+
+    WHY (worklist #a3e47bf8). The batch releases the land lock for its gate run, and the drainer's tip re-check (`land_queue._close_rows`) or another land writes the marker meanwhile. Built from `start`, the batch's write held a closed area open again: on 2026-12-08 the re-check read check:ci-fixture-event-timestamps ok, the area was held open once more and a batch deferred 11 leases on it."""
+    verdicts = verdicts or {}
+    open_delta = dict(now.open_delta)
+    for gate, area in start.open_delta.items():
+        if gate not in open_delta and verdicts.get(gate) in RED_STATUSES:
+            open_delta[gate] = area
+    return now._replace(open_delta=open_delta)
+
+
 def next_marker(
     marker: Marker,
     base: Base,
