@@ -233,7 +233,10 @@ def judge(text: str, tracked_list: list[str], scripts: dict[str, dict], gate_ids
 
 def tracked_files(root: pathlib.Path) -> list[str]:
     proc = subprocess.run(
-        ["git", "-C", str(root), "ls-files", "-z"], capture_output=True, text=True, check=False
+        ["git", "-C", str(root), "ls-files", "-z", "--recurse-submodules"],
+        capture_output=True,
+        text=True,
+        check=False,
     )
     if proc.returncode != 0:
         msg = "`git ls-files` exited %d: %s" % (proc.returncode, proc.stderr.strip())

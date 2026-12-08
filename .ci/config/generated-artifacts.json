@@ -307,9 +307,14 @@
       "when": "pre-push",
       "outputs": [
         "packages/www/src/i18n/translations/.translation-hashes.json",
-        "packages/cli/src/i18n/locales/.translation-hashes.json"
+        "packages/cli/src/i18n/locales/.translation-hashes.json",
+        "private/account/web/src/i18n/locales/.translation-hashes.json"
       ],
-      "inputs": ["packages/www/src/i18n/translations/en.json", "packages/cli/src/i18n/locales/en/*.json"],
+      "inputs": [
+        "packages/www/src/i18n/translations/en.json",
+        "packages/cli/src/i18n/locales/en/*.json",
+        "private/account/web/src/i18n/locales/*/*.json"
+      ],
       "generator": "npm run i18n:generate-hashes",
       "gate": "check:ci-i18n-hashes",
       "deterministic": true,
