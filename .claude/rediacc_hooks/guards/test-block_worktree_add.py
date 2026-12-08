@@ -518,6 +518,18 @@ GIT_SHAPES = {
             "execSync('git status');\n"
         ),
     ),
+    # #3e6de535: an edited scripts/ci-runner/path-trace.ts was refused (rc 2) with no worktree verb in it. Its message template naming the run.sh verb group (`./run.sh worktree lease`) licensed the `${fx}` holes of its traced git command to be filled with the verb, and a spawn of a variable argv kept the whole program in view. The lines below are copied from the file.
+    "run_sh_subcommand.ts": (
+        "npx tsx",
+        (
+            "import { spawnSync } from 'node:child_process';\n"
+            "const whole = (m: string) => m;\n"
+            "const shown = 'a', CARRY_EXEMPT_REL = 'b', fx = '/tmp/fx';\n"
+            "whole(`reads untracked files no manifest node builds (${shown}); no needs edge, paths or whole-tree hash covers an untracked file, so this verdict is not a fix. Local state a clean checkout never has: delete it, or re-trace in a lease (./run.sh worktree lease). Output CI has too: add the gate to ${CARRY_EXEMPT_REL} with kind cache`);\n"
+            "for (const a of [['init', '-q'], ['add', '-A']]) spawnSync('git', a);\n"
+            "traceCommand(`git init -q ${fx} && git -C ${fx} read-tree --empty && git -C ${fx} ls-files -s >/dev/null && git ls-files -z >/dev/null && cat conf/x.txt >/dev/null`);\n"
+        ),
+    ),
 }
 GIT_SHAPES_REFUSED = {
     "generic_alias.ts": (
@@ -561,6 +573,31 @@ GIT_SHAPES_REFUSED = {
         'import { $ } from "bun";\nawait $`git worktree add x`;\n',
     ),
     "plain_shell.sh": ("bash", "git worktree add x\n"),
+    # #3e6de535 twins: a bare `worktree` word, or one a `git` word follows, still licenses the holes of the traced command to be filled with the verb.
+    "bare_word_holes.ts": (
+        "npx tsx",
+        (
+            "import { spawnSync } from 'node:child_process';\n"
+            "const sub = 'worktree';\n"
+            "const whole = (m: string) => m;\n"
+            "const shown = 'a', CARRY_EXEMPT_REL = 'b', fx = '/tmp/fx';\n"
+            "whole(`reads untracked files no manifest node builds (${shown}); no needs edge, paths or whole-tree hash covers an untracked file, so this verdict is not a fix. Local state a clean checkout never has: delete it, or re-trace in a lease (./run.sh worktree lease). Output CI has too: add the gate to ${CARRY_EXEMPT_REL} with kind cache`);\n"
+            "for (const a of [['init', '-q'], ['add', '-A']]) spawnSync('git', a);\n"
+            "traceCommand(`git init -q ${fx} && git -C ${fx} read-tree --empty && git -C ${fx} ls-files -s >/dev/null && git ls-files -z >/dev/null && cat conf/x.txt >/dev/null`);\n"
+        ),
+    ),
+    "word_then_git_holes.ts": (
+        "npx tsx",
+        (
+            "import { spawnSync } from 'node:child_process';\n"
+            "const env = 'GIT_CONFIG_VALUE_0=worktree git';\n"
+            "const whole = (m: string) => m;\n"
+            "const shown = 'a', CARRY_EXEMPT_REL = 'b', fx = '/tmp/fx';\n"
+            "whole(`reads untracked files no manifest node builds (${shown}); no needs edge, paths or whole-tree hash covers an untracked file, so this verdict is not a fix. Local state a clean checkout never has: delete it, or re-trace in a lease (./run.sh worktree lease). Output CI has too: add the gate to ${CARRY_EXEMPT_REL} with kind cache`);\n"
+            "for (const a of [['init', '-q'], ['add', '-A']]) spawnSync('git', a);\n"
+            "traceCommand(`git init -q ${fx} && git -C ${fx} read-tree --empty && git -C ${fx} ls-files -s >/dev/null && git ls-files -z >/dev/null && cat conf/x.txt >/dev/null`);\n"
+        ),
+    ),
     "env_alias.sh": (
         "bash",
         "export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=alias.wt GIT_CONFIG_VALUE_0=worktree\ngit wt add /x\n",
@@ -1327,6 +1364,12 @@ REVERSE = [
         ("return bool(SUBCOMMAND_WORD.search(bare))", 'return "worktree" in bare'),
         NOT_SUBCOMMAND_ROW,
     ),
+    # #3e6de535: with another tool's subcommand read as a mention again, the run.sh message template licenses the fill of the traced command's holes.
+    (
+        "another tool's subcommand is a mention",
+        ('    bare = OTHER_TOOL_SUBCOMMAND.sub(" ", bare)\n', ""),
+        _row(GIT_SHAPE_ROWS, "no git invocation: run_sh_subcommand.ts"),
+    ),
     (
         "the script arm reads two words anywhere",
         (
@@ -1499,7 +1542,10 @@ REVERSE = [
     (
         "the git-invocation reading needs no git word",
         [
-            ("            or not GIT_WORD.search(", "            or False and not GIT_WORD.search("),
+            (
+                "            or not GIT_WORD.search(",
+                "            or False and not GIT_WORD.search(",
+            ),
             SPAWN_PLANT,
         ],
         _row(GIT_SHAPE_ROWS, "no git invocation: sentence_verb.ts"),

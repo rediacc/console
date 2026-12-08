@@ -122,6 +122,14 @@ FRAGMENTS: dict[tuple[str, str], str] = {
         "BLOCKER: a lexer for a backslash escape (`\\x77`, `\\u0077`, `\\t`, octal) applied only to program text _mentions_worktree already holds, "
         "so the escape is read as what it spells before the word test; it matches a backslash and the one escape character or code that follows it, no word a sentence could name."
     ),
+    ("block_worktree_add.py", "SPAWN_TAG"): (
+        "BLOCKER: a `$` tagged template (`` $`...` ``) searched only in the comment-stripped text of a JS-family script run by path that _spawn_text already holds, "
+        "to collect what a spawn is handed; a dollar and a backquote with no word a sentence could name, and a match only widens the text judged, never refuses by itself."
+    ),
+    ("block_worktree_add.py", "SPAWN_LITERAL"): (
+        "BLOCKER: a quoted, double-quoted or backquoted literal lexed out of a spawn call's argument region that _spawn_text already located after an exec or spawn call word, "
+        "to see whether anything but literals remains; quote marks with no word a sentence could name, and a leftover only keeps the whole text in view."
+    ),
     ("block_bash_write_to_running_script.py", "NOT_ARROW"): (
         "BLOCKER: a one-character lookbehind stand-in `(^|[^->])` that only stops a quoted `->` arrow scoring as a redirect; "
         "it is concatenated into REDIR_TARGET and matches nothing a sentence could name."

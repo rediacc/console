@@ -1210,9 +1210,28 @@ SOURCE_ESCAPE = re.compile(
 )
 
 
+# ANOTHER TOOL'S SUBCOMMAND IS NOT GIT'S (#3e6de535). Measured 2026-12-08: an edited scripts/ci-runner/path-trace.ts refused `npx tsx scripts/ci-runner/path-trace.ts --selftest` (rc 2) with no worktree verb in the file. Its message template "re-trace in a lease (./run.sh worktree lease)" was its only `worktree` outside a comment, and it licensed `_filled` to fill the `${fx}` holes of its traced command `git init -q ${fx} && git -C ${fx} ...` with `worktree add`. A `worktree` that the same literal follows with a plain lowercase word other than a git worktree subcommand (`worktree lease`, `worktree gc`) names the run.sh verb group, not git's; it is dropped from the mention reading. `"worktree"`, `"git worktree " + verb`, `worktree ${verb}`, `worktree add`, `worktree list`, an alias or config value after `=` (`alias.wt=worktree wt`) and a `worktree` a `git` word follows (`GIT_CONFIG_VALUE_0=worktree git wt add`) still license the fill.
+GIT_WORKTREE_SUBCOMMANDS = (
+    "add",
+    "create",
+    "list",
+    "lock",
+    "move",
+    "prune",
+    "remove",
+    "repair",
+    "unlock",
+)
+OTHER_TOOL_SUBCOMMAND = re.compile(
+    r"(?<![\w.=-])worktree[ \t]+(?!(?:%s)(?![\w-]))[a-z][a-z0-9-]*(?![\w$])"
+    % "|".join(("git", *GIT_WORKTREE_SUBCOMMANDS))
+)
+
+
 def _mentions_worktree(text):
-    """Does `text` name `worktree` as a word that can be git's subcommand (`SUBCOMMAND_WORD`), outside a lease path (`.claude/worktrees[/...]`)?"""
+    """Does `text` name `worktree` as a word that can be git's subcommand (`SUBCOMMAND_WORD`), outside a lease path (`.claude/worktrees[/...]`) and outside another tool's subcommand (`OTHER_TOOL_SUBCOMMAND`)?"""
     bare = " " + SOURCE_ESCAPE.sub(" ", LEASE_ROOT_TEXT.sub(" ", text))
+    bare = OTHER_TOOL_SUBCOMMAND.sub(" ", bare)
     return bool(SUBCOMMAND_WORD.search(bare))
 
 
