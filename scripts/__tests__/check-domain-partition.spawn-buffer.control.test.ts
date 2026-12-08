@@ -21,6 +21,8 @@ const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 const GATE = path.join(REPO, 'scripts/gates/check-domain-partition.ts');
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'domain-partition-enobufs-'));
+// Cleanup on every exit path, process.exit included.
+process.on('exit', () => fs.rmSync(tmp, { recursive: true, force: true }));
 const realGit = spawnSync('which', ['git'], { encoding: 'utf8' }).stdout.trim();
 const bin = path.join(tmp, 'bin');
 fs.mkdirSync(bin);
@@ -45,10 +47,17 @@ exec ${realGit} "$@"
 // VACUOUS guard: the planted listing must really be oversized, else the run below proves nothing about the buffer.
 const MIN_PLANTED_LISTING_BYTES = 1024 * 1024;
 const probe = spawnSync('git', ['ls-files'], {
+  cwd: REPO,
   encoding: 'utf8',
   maxBuffer: 1 << 28,
   env: { ...process.env, PATH: `${bin}:${process.env.PATH ?? ''}` },
 });
+if (probe.error || probe.status !== 0) {
+  console.error(
+    `FAIL: the planted git probe did not run cleanly (status ${probe.status}, signal ${probe.signal ?? 'none'}): ${probe.error?.message ?? (probe.stderr ?? '').slice(0, 500)}`
+  );
+  process.exit(1);
+}
 if ((probe.stdout ?? '').length < MIN_PLANTED_LISTING_BYTES) {
   console.error(
     `FAIL: VACUOUS: the planted git listing is ${(probe.stdout ?? '').length} bytes, floor ${MIN_PLANTED_LISTING_BYTES}; the fake git is not first on PATH, so the buffer is untested`
@@ -62,7 +71,6 @@ const r = spawnSync('npx', ['tsx', GATE], {
   maxBuffer: 1 << 28,
   env: { ...process.env, PATH: `${bin}:${process.env.PATH ?? ''}` },
 });
-fs.rmSync(tmp, { recursive: true, force: true });
 
 type Run = { status: number | null; stdout: string; stderr: string; error?: Error };
 
