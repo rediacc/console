@@ -27,6 +27,8 @@ import tempfile
 import time
 from typing import NamedTuple
 
+from rediacc_ci.ci import gate_model
+
 # land_resolvers imports this module back for the gen-docs predicates; both read each other only at call time.
 from rediacc_ci.dev import (
     branch_sync,
@@ -2841,6 +2843,7 @@ class Gates:
         self.report = land_lock_path(live).with_name(REPORT_FILE % os.getpid())
         self._uncached = None
         self._receipted = None
+        self._own = None
 
     def receipted(self):
         """`(gate ids, receipt count, problem)`: the gates whose trace receipt matches their current lock entry and leaf closure, read once from the `receipts` command. `problem` names a command that failed or printed no document, and the ids are then None: the caller carries no cached status. A runner whose `receipts` is "" returns `(None, 0, "")`, every gate receipted (a test's stand-in), which the caller names."""
@@ -2875,6 +2878,40 @@ class Gates:
         if problem:
             return None, problem
         return land_delta.outside_state_gates(rows, kinds), ""
+
+    def own(self):
+        """`(selects, problem)`: `land_delta.own_selects` over `selects`, the checkout's `GLOBAL_INPUTS` (scripts/ci-runner/input-hash.ts, parsed by `gate_model.global_inputs`) and the declared `paths` and `leaves` of the lock rows, read once; the red limit and the blame use it so a global input holds and blames only behind the gates that declare it. `problem` names what could not be read, and `selects` is then the runner's own, every global input holding as before. A runner that names no gate lock (a test's stand-in, as in `_carry_rules`) declares no global input, so its `selects` is returned with no problem."""
+        if self._own is None and not self.commands.lock:
+            self._own = (self.selects, "")
+        if self._own is None:
+            rows, _kinds, problem = self._carry_rules()
+            globs = []
+            if not problem:
+                try:
+                    globs = gate_model.global_inputs(pathlib.Path(self.live))
+                except SystemExit as exc:
+                    problem = str(exc)
+            if problem or not globs:
+                self._own = (self.selects, problem or "no GLOBAL_INPUTS were read")
+            else:
+                declared = {
+                    row["id"]: tuple(row.get("paths") or ()) + tuple(row.get("leaves") or ())
+                    for row in rows
+                    if isinstance(row, dict) and isinstance(row.get("id"), str)
+                }
+
+                def is_global(path):
+                    return any(gate_model.match_glob(g, path) for g in globs)
+
+                def declares(path):
+                    return [
+                        gate
+                        for gate, globs_of in declared.items()
+                        if any(gate_model.match_glob(g, path) for g in globs_of)
+                    ]
+
+                self._own = (land_delta.own_selects(self.selects, is_global, declares), "")
+        return self._own
 
     def _carry_rules(self):
         """`(gate rows, {exempt id: kind}, problem)` of the checkout's `lock` and `exempt` files, read once; neither file named is a runner that declares no rule (a test's stand-in)."""
@@ -3970,12 +4007,18 @@ def _land_batch_locked(leases, me, run, **kw):
             "note: the batch carries a `Land-Repair:` lease for the open area %s, so the leases waiting on it land with it"
             % area
         )
+    own, own_problem = gates.own()
+    if own_problem:
+        emit(
+            "note: %s, so a global input (scripts/ci-runner/**, a root lockfile) holds and blames a lease behind every gate as before"
+            % own_problem
+        )
     try:
         held = (
             land_delta.blocked(
                 [delta_lease(item) for item in leases],
                 limiting,
-                gates.selects,
+                own,
                 _brief_items(live, limiting),
             )
             if limiting
@@ -4146,7 +4189,7 @@ def _land_batch_locked(leases, me, run, **kw):
         )
     )
     # 5. Who lands: no bisect, a new red belongs to the leases whose paths select its gate.
-    outcome = land_delta.settle(delta, cycle, gates.selects, accept_red, causes)
+    outcome = land_delta.settle(delta, cycle, gates.selects, accept_red, causes, own=own)
     unjudged = dict(outcome.unjudged)
     for name, detail in accept_blind.items():
         if name not in outcome.red:
@@ -4170,7 +4213,7 @@ def _land_batch_locked(leases, me, run, **kw):
         "%d withheld of %d" % (withheld, len(ids)) if withheld else "",
     )
     areas = land_delta.group_areas(
-        cycle.new_red, delta, gates.selects, findings, uncached=gates.uncached()[0] or ()
+        cycle.new_red, delta, gates.selects, findings, uncached=gates.uncached()[0] or (), own=own
     )
     # 6. The tail of every lease that is green, with one after-picks for the batch.
     dirty_before = _dirty_digests(live)

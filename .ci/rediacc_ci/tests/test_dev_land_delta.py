@@ -962,3 +962,77 @@ def test_a_reading_of_a_gate_with_no_receipt_is_still_persisted():
         "b1",
         ok("check:lint", "check:test-cli"),
     ), "only the uncached gates are never persisted; the receipt is checked when the pair is read"
+
+
+# ---------------------------------------------------------------- global inputs: own selection (worklist #3badcf51)
+
+# The runner's selection of a global input names every scoped gate (input-hash.ts GLOBAL_INPUTS); a lease registering its own gate edits `gates.lock.json` and so selected the open `check:ci-swallowed-failures` of another lease's red.
+LOCK = "scripts/ci-runner/gates.lock.json"
+SWALLOWED = "check:ci-swallowed-failures"
+HOOK = ".claude/hooks/stop/wl_checks.py"
+GLOBAL_SELECT = {
+    LOCK: {SWALLOWED, "check:ci-gate-contract", "check:lint"},
+    HOOK: {SWALLOWED},
+    "docs/a.md": {"check:docs-proof"},
+}
+# The lock rows' declared paths: only the gate-contract gate declares the lock itself.
+DECLARED = {"check:ci-gate-contract": (LOCK,), SWALLOWED: (".claude/hooks/**",)}
+
+
+def global_selects(paths):
+    out = set()
+    for path in paths:
+        out |= GLOBAL_SELECT.get(path, set())
+    return out
+
+
+def is_global(path):
+    return path.startswith("scripts/ci-runner/")
+
+
+def declares(path):
+    return [g for g, globs in DECLARED.items() if path in globs]
+
+
+OWN = ld.own_selects(global_selects, is_global, declares)
+
+
+def test_own_selection_keeps_a_global_input_only_for_the_gates_that_declare_it():
+    assert set(global_selects((LOCK,))) >= {SWALLOWED, "check:lint"}
+    assert set(OWN((LOCK,))) == {"check:ci-gate-contract"}
+    # CONTROL: a path that is no global input reaches the runner's selection unchanged.
+    assert set(OWN((HOOK, "docs/a.md"))) == {SWALLOWED, "check:docs-proof"}
+    assert set(OWN((LOCK, HOOK))) == {"check:ci-gate-contract", SWALLOWED}
+
+
+def test_a_lease_editing_only_a_global_input_waits_behind_no_area_its_gate_does_not_declare():
+    open_delta = {SWALLOWED: "family:ci-swallowed"}
+    register = ld.Lease("d-532", (LOCK, "docs/a.md"), ("aaa5320",), ())
+    # The defect: the runner's selection holds it behind a red no edit of it could end.
+    assert list(ld.blocked((register,), open_delta, global_selects)) == ["d-532"]
+    assert ld.blocked((register,), open_delta, OWN) == {}
+    # CONTROL: a lease whose own path selects the open gate still waits.
+    hook = ld.Lease("d-1010", (HOOK,), ("bbb1010",), ())
+    assert list(ld.blocked((register, hook), open_delta, OWN)) == ["d-1010"]
+    # CONTROL: an open gate that declares the global input itself still holds the lease editing it.
+    held = ld.blocked((register,), {"check:ci-gate-contract": "family:ci-gate"}, OWN)
+    assert list(held) == ["d-532"]
+
+
+def test_a_new_red_goes_to_the_lease_whose_own_path_selects_it_and_falls_back_to_the_global_one():
+    register = ld.Lease("d-532", (LOCK,), ("aaa5320",), ())
+    hook = ld.Lease("d-1010", (HOOK,), ("bbb1010",), ())
+    cycle = ld.Cycle(new_red=(SWALLOWED,))
+    outcome = ld.settle((register, hook), cycle, global_selects, own=OWN)
+    assert list(outcome.red) == ["d-1010"]
+    assert outcome.landed == ("d-532",)
+    areas = ld.group_areas(cycle.new_red, (register, hook), global_selects, own=OWN)
+    assert [(a.leases, a.files) for a in areas] == [(("d-1010",), (HOOK,))]
+    # CONTROL: with no lease whose own path selects the red, the lease reaching it through the global input owns it, so a red is never left unowned by the narrowing.
+    alone = ld.settle((register,), cycle, global_selects, own=OWN)
+    assert list(alone.red) == ["d-532"]
+    lone = ld.group_areas(cycle.new_red, (register,), global_selects, own=OWN)
+    assert [(a.leases, a.files) for a in lone] == [(("d-532",), (LOCK,))]
+    # CONTROL: with no `own`, the old blame (every selecting lease) stands.
+    both = ld.settle((register, hook), cycle, global_selects)
+    assert sorted(both.red) == ["d-1010", "d-532"]

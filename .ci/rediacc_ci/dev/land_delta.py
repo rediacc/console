@@ -404,12 +404,32 @@ def merge(first: Cycle, second: Cycle) -> Cycle:
 # ---------------------------------------------------------------- attribution without a bisect
 
 
-def attribute(gates, leases, selects):
-    """`({gate: lease ids}, unattributed gates)`. A gate belongs to every lease whose paths select it, in batch order; one no lease selects is unattributed, which withholds no lease but still opens an area and holds the marker."""
+def own_selects(selects, is_global, declares):
+    """The selection of a lease's OWN paths, for the red limit and the blame (`blocked`, `attribute`, `settle`). A path the runner hashes into every scoped gate (input-hash.ts `GLOBAL_INPUTS`: `scripts/ci-runner/**`, the root lockfiles, `pyproject.toml`, the toolchain pin, so `gates.lock.json` and `manifest.ts`) makes `selects` name every scoped gate, which is right for what a batch RUNS and wrong for whom it HOLDS or blames: on 2026-12-08 leases 532 and 994, whose only path the open gates select is `gates.lock.json`, `manifest.ts` or `trace-ledger.ts`, were deferred behind the open area of `check:ci-swallowed-failures` (a red of `.claude/hooks/stop/wl_checks.py` from another lease) and then behind each new area in turn, a hold no edit of theirs could end (worklist #3badcf51). Here a path `is_global(path)` matches counts only for the gates `declares(path)` names, the gates whose own declared paths or leaves match it, and every other path reaches the runner's `selects` as before. The cost: a lease that edits only a global input lands while an open gate that does not declare it stays open, so a red that edit adds to that gate reads as already open; the gate is read again every batch and its area closes only on an `ok`."""
+
+    def chosen(paths):
+        found = dict.fromkeys(selects([p for p in paths if not is_global(p)]) or ())
+        for path in paths:
+            if is_global(path):
+                found.update(dict.fromkeys(declares(path)))
+        return tuple(found)
+
+    return chosen
+
+
+def _owners(gate, leases, chosen, fallback):
+    """The leases a red `gate` belongs to: those whose own selection (`chosen`) names it, else those whose full selection (`fallback`) names it, so a red only a global input reaches still has an owner."""
+    ids = tuple(lease.id for lease in leases if gate in chosen[lease.id])
+    return ids or tuple(lease.id for lease in leases if gate in fallback[lease.id])
+
+
+def attribute(gates, leases, selects, own=None):
+    """`({gate: lease ids}, unattributed gates)`. A gate belongs to every lease whose own paths select it (`own`, `own_selects`; `selects` when None), in batch order, and only when no lease's own paths do, to every lease whose paths select it through a global input; one no lease selects is unattributed, which withholds no lease but still opens an area and holds the marker."""
     chosen = {lease.id: frozenset(selects(lease.paths)) for lease in leases}
+    mine = chosen if own is None else {lease.id: frozenset(own(lease.paths)) for lease in leases}
     by_gate, loose = {}, []
     for gate in sorted(set(gates)):
-        ids = tuple(lease.id for lease in leases if gate in chosen[lease.id])
+        ids = _owners(gate, leases, mine, chosen)
         if ids:
             by_gate[gate] = ids
         else:
@@ -432,17 +452,18 @@ def _unjudged_reason(blind, causes):
     )
 
 
-def settle(leases, cycle: Cycle, selects, accept_red=None, causes=None) -> Outcome:
-    """Where each lease of the batch ends. Red: its accept command was red (`accept_red` is `{lease id: detail}`), or a new red is attributed to it. Unjudged: neither, and a gate its paths select has no verdict; `causes` (`{gate: cause}`) names why a gate has none, a gate it does not name reading as killed or left with no report (finding #c7e95c85: a red with no base reading was reported as a killed run). Landed: the rest. A known red and a red already open withhold nobody."""
+def settle(leases, cycle: Cycle, selects, accept_red=None, causes=None, own=None) -> Outcome:
+    """Where each lease of the batch ends. Red: its accept command was red (`accept_red` is `{lease id: detail}`), or a new red is attributed to it (`attribute`, with `own` as there). Unjudged: neither, and a gate its paths select has no verdict; `causes` (`{gate: cause}`) names why a gate has none, a gate it does not name reading as killed or left with no report (finding #c7e95c85: a red with no base reading was reported as a killed run). Landed: the rest. A known red and a red already open withhold nobody."""
     accept_red = accept_red or {}
     causes = causes or {}
+    by_gate, _loose = attribute(cycle.new_red, leases, selects, own)
     landed, red, unjudged = [], {}, {}
     for lease in leases:
         chosen = frozenset(selects(lease.paths))
         reasons = []
         if lease.id in accept_red:
             reasons.append("accept red: %s" % accept_red[lease.id])
-        mine = [g for g in cycle.new_red if g in chosen]
+        mine = [g for g in cycle.new_red if lease.id in by_gate.get(g, ())]
         if mine:
             reasons.append("new red: %s" % ", ".join(mine))
         blind = [g for g in cycle.unjudged if g in chosen]
@@ -483,16 +504,25 @@ def area_of(gate, paths, plans) -> str:
 
 
 def group_areas(
-    new_red, leases, selects, findings=None, only_command=ONLY_COMMAND, cwd=ROOT_CWD, uncached=()
+    new_red,
+    leases,
+    selects,
+    findings=None,
+    only_command=ONLY_COMMAND,
+    cwd=ROOT_CWD,
+    uncached=(),
+    own=None,
 ):
-    """The new reds grouped into areas, sorted by name. `findings` is `{gate: finding keys}` as the runner's receipt names them. Each area's rerun command is `only_command` over its gates, run from `cwd` (the repository root, where the runner lives); an area's gates in `uncached` are its `outside`."""
+    """The new reds grouped into areas, sorted by name. `findings` is `{gate: finding keys}` as the runner's receipt names them. Each area's rerun command is `only_command` over its gates, run from `cwd` (the repository root, where the runner lives); an area's gates in `uncached` are its `outside`; `own` is as in `attribute`."""
     findings = findings or {}
-    by_gate, _loose = attribute(new_red, leases, selects)
+    by_gate, _loose = attribute(new_red, leases, selects, own)
     by_id = {lease.id: lease for lease in leases}
     grouped = {}
     for gate in sorted(set(new_red)):
         owners = [by_id[i] for i in by_gate.get(gate, ())]
-        files = sorted({p for lease in owners for p in lease.paths if gate in set(selects((p,)))})
+        files = sorted(
+            {p for lease in owners for p in lease.paths if gate in set((own or selects)((p,)))}
+        ) or sorted({p for lease in owners for p in lease.paths if gate in set(selects((p,)))})
         plans = [plan for lease in owners for plan in lease.plans]
         slot = grouped.setdefault(
             area_of(gate, files, plans), {"gates": [], "owners": [], "files": set()}
@@ -599,7 +629,7 @@ RECORD_STATE_GATES = frozenset({"check:ci-review-resolutions"})
 
 
 def blocked(leases, open_delta, selects, items=None) -> dict:
-    """`{lease id: line}` of the leases the red limit holds back. A lease touches an open area when a path of it sits under a `pkg:` area's directory, when a `Plan-Box:` trailer of it names a `plan:` area's file, or when its paths select a gate that is open, whatever the area's kind. A gate of `RECORD_STATE_GATES` holds nothing, and an area whose open gates are all such gates holds no lease by any of the three. `items` is `{area: repair item}`, named in the line."""
+    """`{lease id: line}` of the leases the red limit holds back. A lease touches an open area when a path of it sits under a `pkg:` area's directory, when a `Plan-Box:` trailer of it names a `plan:` area's file, or when its paths select a gate that is open, whatever the area's kind; the land passes `own_selects` as `selects`, so a global input such as `gates.lock.json` holds a lease only behind a gate that declares it. A gate of `RECORD_STATE_GATES` holds nothing, and an area whose open gates are all such gates holds no lease by any of the three. `items` is `{area: repair item}`, named in the line."""
     items = items or {}
     by_area = {}
     for gate, area in open_delta.items():

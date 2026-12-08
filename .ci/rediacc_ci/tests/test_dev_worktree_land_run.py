@@ -6464,3 +6464,78 @@ def test_8120eb6a_batch_marks_the_check_cycle_and_removes_the_marker(repo):
     rc, lines = land_batch([one[0], two[0]])
     assert rc == 0, lines
     assert _marker_files(repo) == []
+
+
+# ---- worklist #3badcf51: a guard pick selects its gates, and a global input holds only behind the gates that declare it ----
+#
+# 2026-12-08: 273cb9be, ee37f1a804 and fc4d7e93 each left a new red on the tip. Batch logs 723, 707 and 778 show the gate WAS run and the red named NEW and blamed on the right lease; the picks stay landed by design and the area opens. What then deferred unrelated leases (532 and 994) behind each new area was their edit of `scripts/ci-runner/gates.lock.json` or `manifest.ts`, global inputs the runner's selection fans out to every scoped gate.
+
+GUARD_GATES = {"check:ci-guard-mention-anchoring", "check:ci-git-op-conditionals"}
+
+
+def _live_gates():
+    return run.Gates(paths.repo_root(), run.GateCommands(), lambda _line: None)
+
+
+def test_a_guard_file_selects_the_guard_gates_and_a_docs_file_does_not():
+    """The real runner's touched set over the checkout: the selection the three batches ran with."""
+    gates = _live_gates()
+    guard = set(gates.selects([".claude/rediacc_hooks/guards/block_destructive_git_restore.py"]))
+    assert guard >= GUARD_GATES, sorted(guard)
+    stop = set(gates.selects([".claude/hooks/stop/wl_checks.py"]))
+    assert "check:ci-swallowed-failures" in stop, sorted(stop)
+    # CONTROL: a docs file selects none of them.
+    docs = set(gates.selects(["docs/agent-reference/TRAPS.md"]))
+    assert not docs & (GUARD_GATES | {"check:ci-swallowed-failures"}), sorted(docs)
+
+
+def test_the_live_own_selection_drops_a_global_input_from_gates_that_do_not_declare_it():
+    gates = _live_gates()
+    own, problem = gates.own()
+    assert problem == ""
+    lock = ["scripts/ci-runner/gates.lock.json"]
+    assert "check:ci-swallowed-failures" in set(gates.selects(lock))
+    assert "check:ci-swallowed-failures" not in set(own(lock))
+    # CONTROL: a guard path keeps every gate the runner names for it.
+    guard = [".claude/rediacc_hooks/guards/block_worktree_add.py"]
+    assert set(own(guard)) == set(gates.selects(guard))
+
+
+def _global_rules(repo, declared):
+    """Commit an input-hash.ts naming `scripts/ci-runner/**` a global input and a gate lock whose `check:sw` row declares `declared`."""
+    files = {
+        "scripts/ci-runner/input-hash.ts": "export const GLOBAL_INPUTS: readonly string[] = [\n  'scripts/ci-runner/**',\n];\n",
+        "scripts/ci-runner/gates.lock.json": json.dumps([{"id": "check:sw", "paths": declared}]),
+        ".ci/policy/carry-exempt.json": json.dumps({"schema": 1, "exempt": []}),
+    }
+    for name, text in files.items():
+        (repo / name).parent.mkdir(parents=True, exist_ok=True)
+        (repo / name).write_text(text)
+    sh(repo, "add", "--", *files)
+    live_commit(repo, files, "chore: the global inputs and the gate lock")
+
+
+@pytest.mark.parametrize(
+    ("declared", "path", "held"),
+    [
+        (["hooks/**"], "scripts/ci-runner/x.ts", False),
+        (["hooks/**"], "hooks/a.py", True),
+        (["hooks/**", "scripts/ci-runner/x.ts"], "scripts/ci-runner/x.ts", True),
+    ],
+    ids=["global-input-lands", "control-own-path-waits", "control-declared-global-waits"],
+)
+def test_batch_a_global_input_waits_only_behind_an_open_gate_that_declares_it(
+    repo, tmp_path, declared, path, held
+):
+    # The fake runner names `check:sw` for both prefixes, as the real one does for a global input.
+    fake, _runs = fake_gates(
+        tmp_path, rules=[("check:sw", ["scripts/ci-runner/", "hooks/"], True)], per_path=False
+    )
+    _global_rules(repo, declared)
+    plant_marker(repo, sha="", open_delta={"check:sw": "family:sw"})
+    two = batch_lease(repo, "l2", {path: "x\n"})
+    _rc, lines = land_batch([two[0]], gates=_carrying(fake))
+    deferred = [line for line in lines if line.startswith("deferred: lease l2")]
+    assert bool(deferred) is held, lines
+    assert (repo / path).exists() is not held, lines
+    assert not any("GLOBAL_INPUTS" in line for line in lines), lines
