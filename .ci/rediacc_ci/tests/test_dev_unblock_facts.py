@@ -1,0 +1,374 @@
+"""scripts/dev/unblock_facts.py: the parsers of the lease and queue listings, the blocker grouping, the projection (review 8eaf2676.6), and the blind-spot tables of `/unblock`: live targets, starving holds, held-cluster chain roots and staffed-but-stuck items."""
+
+from __future__ import annotations
+
+import datetime
+import importlib.util
+import pathlib
+
+ROOT = pathlib.Path(__file__).resolve().parents[3]
+_SPEC = importlib.util.spec_from_file_location(
+    "unblock_facts", ROOT / "scripts" / "dev" / "unblock_facts.py"
+)
+assert _SPEC is not None
+assert _SPEC.loader is not None
+BT = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(BT)
+
+LEASES = """\
+  d778be9d-1015            owner d778be9d   base 0e020ced8012 dirty 0  unlanded: . 1 (5c47b2edc168)
+  d778be9d-1020            owner d778be9d   base c0628da24abe dirty 0  unlanded: none
+  d778be9d-987             owner d778be9d   base cd1e0c62c266 dirty 0  unlanded: . 2 (e08dd41adb39 2b2325cadc76), private/account 2 (6d7f5f43dd92 b209abb48c5d)  boxes: PLAN-run-animations.md#c97460f3 PLAN-run-animations.md#8afa8089 (trailer)
+  d778be9d-840             owner d778be9d   base 83a048f6531c dirty 0  unlanded: . 1 (37bc9c17b7b4)  held for #32a25ca3: do not land -- superseded (never)  boxes: PLAN-sma-content-translation.md#5e4a6bec (trailer)
+"""
+
+QUEUE = """\
+land queue: 2 open, 2 deferred, drainer: running
+  837 running d778be9d-1015 (d778be9d) repairs family:ci-swallowed  log /x/837.log
+  842 pending d778be9d-987 (d778be9d)  log /x/842.log
+  d778be9d-840 deferred needs-hand-resolution: a.json b.ts; a writer runs `./run.sh worktree refresh`
+  d778be9d-555 deferred touches the open area family:ci-guard (gate(s) check:ci-guard-mention-anchoring) and waits
+"""
+
+
+def test_parse_leases_keeps_only_unlanded_and_reads_commits_boxes_and_holds() -> None:
+    rows = {r["id"]: r for r in BT.parse_leases(LEASES)}
+    assert set(rows) == {"d778be9d-1015", "d778be9d-987", "d778be9d-840"}, rows
+    assert rows["d778be9d-987"]["commits"] == 4
+    assert rows["d778be9d-987"]["boxes"] == [
+        ("PLAN-run-animations.md", "c97460f3"),
+        ("PLAN-run-animations.md", "8afa8089"),
+    ]
+    assert rows["d778be9d-840"]["held"].startswith("#32a25ca3: do not land")
+    assert rows["d778be9d-1015"]["held"] == ""
+
+
+def test_parse_queue_reads_entries_repairs_and_deferrals() -> None:
+    q = BT.parse_queue(QUEUE)
+    assert q["summary"].startswith("land queue: 2 open")
+    assert q["state"]["d778be9d-1015"] == ("running (entry 837), repairs family:ci-swallowed", "")
+    assert q["state"]["d778be9d-987"] == ("pending (entry 842)", "")
+    assert q["state"]["d778be9d-840"][0] == "deferred"
+
+
+def test_blocker_of_groups_each_deferral_kind() -> None:
+    assert (
+        BT.blocker_of("touches the open area family:ci-guard (gate(s) x)")
+        == "check area family:ci-guard"
+    )
+    assert (
+        BT.blocker_of("it depends on lease d778be9d-981 (`Depends-On-Lease`)")
+        == "waits for lease d778be9d-981"
+    )
+    assert BT.blocker_of("needs-hand-resolution: a.json") == "conflict needs a hand resolution"
+    assert BT.blocker_of("is held for #1: do not land -- x") == "held (do not land)"
+    assert BT.blocker_of("uncommitted work (1 M. N...)") == "uncommitted work in the checkout"
+
+
+def test_project_counts_only_open_boxes_and_skips_held_worktrees() -> None:
+    rows = BT.parse_leases(LEASES)
+    state = BT.parse_queue(QUEUE)["state"]
+    # c97460f3 is open; 8afa8089 is already done, so it is not a gain (review 8eaf2676.4).
+    open_sigs = {
+        "PLAN-run-animations.md": {"c97460f3"},
+        "PLAN-sma-content-translation.md": {"5e4a6bec"},
+    }
+    queued, served = BT.project(rows, state, open_sigs)
+    assert served["PLAN-run-animations.md"] == {"c97460f3"}
+    assert queued["PLAN-run-animations.md"] == {"c97460f3"}
+    # control: the do-not-land worktree's open box is not counted (review 8eaf2676.3 labels this).
+    assert "PLAN-sma-content-translation.md" not in served
+
+
+def test_short_strips_only_the_given_session_prefix() -> None:
+    assert BT.short("d778be9d-987", "d778be9d") == "987"
+    assert BT.short("d778be9d-987", "") == "d778be9d-987"
+    assert BT.short("agent-a4e219b0318b659a1", "d778be9d") == "agent-a4e219b0318b659a1"
+
+
+NOW = datetime.datetime(2026, 12, 8, 6, 0, tzinfo=datetime.UTC)
+
+
+def _stamp(minutes_ago: int) -> str:
+    return (NOW - datetime.timedelta(minutes=minutes_ago)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+SURVEY = """\
+# writers-now survey (compiled)
+
+## Staffing
+
+| target | startable | runner item or hold reason |
+|---|---|---|
+| bench | 175 of 225 (bench-deploy 36, none 139) | held: #h1: timing runs first (until item:aaaa0001 open) |
+| prod | 40 of 45 (none 40) | held: held by default: no production authorization |
+
+## 1. Boxes per plan (table order)
+
+### PLAN-a.md
+
+| sig8 | box | group | needs | evidence |
+|---|---|---|---|---|
+| aaaaaaa1 | C1 [writer] Build the thing... | CODE (HELD) | none | 7-held-blocker: waits on B1 (HELD) |
+| bbbbbbb1 | **B1** [writer] Build the base... | CODE (HELD) | none | 7-held-blocker: waits on L1 (LIVE-BENCH) |
+| ccccccc1 | L1 [live] Run it on bench... | LIVE-BENCH | none | 4-live-target: bench |
+| ddddddd1 | D1 [writer] Wire it... | CODE (HELD) | none | 7-held-blocker: waits on G0 (CODE-LEAD) |
+| eeeeeee1 | G0 [lead] Decide the shape... | CODE (CODE-LEAD) | none | 9-lead: the box is tagged [lead] |
+| fffffff1 | E1 [writer] Extend it... | CODE (HELD) | none | 7-held-blocker: waits on B1 (HELD) |
+| 99999991 | N1 [writer] Needs a vm check... | CODE (HELD) | none | 7-held-needs: needs verified-vmcheck: no VERIFIED vm:check |
+
+## Totals
+
+## CODE boxes clustered by shared files
+
+### Startable now
+
+| id | plan | boxes (sig8) | unlock | Owns (files) | accept |
+|---|---|---|---|---|---|
+
+### Blocked behind a landing or a live box (armed, not started)
+
+| cluster | boxes | blocker |
+|---|---|---|
+| CL-H-C1-aaaaaaa1 | PLAN-a.md C1 `aaaaaaa1` | BOX:agent/plans/PLAN-a.md#bbbbbbb1 (B1, HELD) |
+| CL-H-B1-bbbbbbb1 | PLAN-a.md B1 `bbbbbbb1` | BOX:agent/plans/PLAN-a.md#ccccccc1 (L1, LIVE-BENCH) |
+| CL-H-D1-ddddddd1 | PLAN-a.md D1 `ddddddd1`, N1 `99999991` | BOX:agent/plans/PLAN-a.md#eeeeeee1 (G0, CODE-LEAD) |
+| CL-H-E1-fffffff1 | PLAN-a.md E1 `fffffff1` | BOX:agent/plans/PLAN-a.md#bbbbbbb1 (B1, HELD) |
+
+### Held for another reason
+
+## LIVE run order per target
+"""
+
+
+def test_parse_survey_boxes_reads_label_class_and_evidence() -> None:
+    boxes = BT.parse_survey_boxes(SURVEY)
+    assert boxes[("PLAN-a.md", "bbbbbbb1")]["label"] == "B1"
+    assert boxes[("PLAN-a.md", "bbbbbbb1")]["cls"] == "HELD"
+    assert boxes[("PLAN-a.md", "ccccccc1")]["cls"] == "LIVE-BENCH"
+    assert boxes[("PLAN-a.md", "eeeeeee1")]["cls"] == "CODE-LEAD"
+
+
+def test_parse_held_clusters_reads_boxes_and_box_blockers() -> None:
+    clusters = {c["id"]: c for c in BT.parse_held_clusters(SURVEY)}
+    assert set(clusters) == {
+        "CL-H-C1-aaaaaaa1",
+        "CL-H-B1-bbbbbbb1",
+        "CL-H-D1-ddddddd1",
+        "CL-H-E1-fffffff1",
+    }
+    assert clusters["CL-H-D1-ddddddd1"]["boxes"] == [
+        ("PLAN-a.md", "ddddddd1", "D1"),
+        ("PLAN-a.md", "99999991", "N1"),
+    ]
+    assert clusters["CL-H-C1-aaaaaaa1"]["blockers"] == [("PLAN-a.md", "bbbbbbb1", "B1", "HELD")]
+
+
+def test_chain_roots_follow_two_box_hops_to_the_live_box() -> None:
+    roots = {r["label"]: r for r in BT.chain_roots(SURVEY)}
+    # C1 -> B1 (HELD) -> L1 (LIVE-BENCH): two hops, the root is the bench live box, not B1.
+    assert "B1" not in roots
+    bench = roots["L1"]
+    assert bench["kind"] == "live target bench"
+    assert set(bench["clusters"]) == {"CL-H-C1-aaaaaaa1", "CL-H-B1-bbbbbbb1", "CL-H-E1-fffffff1"}
+    assert bench["boxes"] == 3
+    # control: a cluster held directly by a lead box roots there, with its two boxes counted.
+    lead = roots["G0"]
+    assert lead["kind"] == "lead box"
+    assert lead["clusters"] == ["CL-H-D1-ddddddd1"]
+    assert lead["boxes"] == 2
+
+
+def test_chain_roots_fall_back_to_the_evidence_when_no_cluster_row_names_the_box() -> None:
+    # B1's own cluster row is gone: its blocker comes from the per-plan evidence "waits on L1 (LIVE-BENCH)".
+    text = SURVEY.replace(
+        "| CL-H-B1-bbbbbbb1 | PLAN-a.md B1 `bbbbbbb1` | BOX:agent/plans/PLAN-a.md#ccccccc1 (L1, LIVE-BENCH) |\n",
+        "",
+    )
+    roots = {r["label"]: r for r in BT.chain_roots(text)}
+    assert roots["L1"]["kind"] == "live target bench"
+    assert set(roots["L1"]["clusters"]) == {"CL-H-C1-aaaaaaa1", "CL-H-E1-fffffff1"}
+
+
+def test_chain_roots_stop_on_a_cycle() -> None:
+    text = SURVEY.replace(
+        "BOX:agent/plans/PLAN-a.md#ccccccc1 (L1, LIVE-BENCH)",
+        "BOX:agent/plans/PLAN-a.md#aaaaaaa1 (C1, HELD)",
+    )
+    roots = BT.chain_roots(text)
+    assert all(r["kind"] != "live target bench" for r in roots)
+    assert any(r["kind"] == "cycle" for r in roots), roots
+
+
+def _item(i: str, text: str, state: str = " ", first: int = 200, **kw) -> dict:
+    rec = {"id": i, "state": state, "owner": "d778be9d", "text": text, "basetext": text}
+    rec["first"] = rec["upd"] = _stamp(first)
+    rec.update(kw)
+    return rec
+
+
+def _never(*_clause: str) -> tuple[bool, str]:
+    return False, ""
+
+
+def test_hold_rows_flag_a_starving_hold_and_not_one_whose_item_has_a_live_worker() -> None:
+    items = [
+        _item("h1", "runner-hold:bench until:item:aaaa0001 -- timing runs first"),
+        _item("aaaa0001", "runner-hold:ciquick until:item:cccc0003 -- nobody runs these"),
+        _item("h2", "runner-hold:vm until:item:bbbb0002 -- the vm check runs first"),
+        _item(
+            "bbbb0002", "run the vm check", state=">", worker="a1b2c3", until="2026-12-08T07:00Z"
+        ),
+        _item("h3", "runner-hold:hostinger until:item:aaaa0001 -- fresh hold", first=10),
+        _item("h4", "runner-hold:CL-X-1 until:lease:d778be9d-5 -- lease 5 lands first"),
+        _item("h5", "runner-hold:CL-Y-1 until:lease:d778be9d-6 -- lease 6 lands first"),
+    ]
+    qstate = {"d778be9d-5": ("pending (entry 9)", ""), "d778be9d-6": ("deferred", "open area x")}
+    rows = {r["id"]: r for r in BT.hold_rows(items, "d778be9d", NOW, qstate, _never)}
+    assert rows["h1"]["flag"] == "STARVING", rows["h1"]
+    assert not rows["h1"]["moving"]
+    # control: the release item has a live worker, so the hold is moving.
+    assert rows["h2"]["moving"], rows["h2"]
+    assert rows["h2"]["flag"] != "STARVING", rows["h2"]
+    # control: a hold younger than 60 minutes is never starving yet.
+    assert rows["h3"]["flag"] != "STARVING"
+    # a lease clause moves while the lease waits in the queue, and starves while deferred.
+    assert rows["h4"]["moving"]
+    assert rows["h4"]["flag"] != "STARVING"
+    assert rows["h5"]["flag"] == "STARVING"
+
+
+def test_hold_rows_mark_a_met_condition_releasable_and_an_old_prose_hold_expired() -> None:
+    items = [
+        _item("h1", "runner-hold:bench until:item:aaaa0001 -- done already"),
+        _item("aaaa0001", "closed", state="x"),
+        _item("h2", "runner-hold:vm -- prose hold from long ago", first=600),
+        _item("t9", "an ordinary item"),
+    ]
+    rows = {
+        r["id"]: r
+        for r in BT.hold_rows(items, "d778be9d", NOW, {}, lambda *c: (c[1] == "aaaa0001", ""))
+    }
+    assert rows["h1"]["flag"] == "RELEASABLE"
+    assert rows["h2"]["flag"] == "EXPIRED"
+    assert "t9" not in rows
+
+
+def test_stuck_rows_report_a_landing_worker_whose_lease_is_deferred() -> None:
+    items = [
+        _item("s1", "writer CL-RA13-c97460f3 run-animations", state=">", worker="land:d778be9d-9"),
+        _item("s2", "writer CL-Z-1", state=">", worker="land:d778be9d-10"),
+        _item("s3", "writer CL-Q-1", state=">", worker="a77"),
+    ]
+    qstate = {
+        "d778be9d-9": ("deferred", "touches the open area family:ci-guard and waits"),
+        "d778be9d-10": ("pending (entry 4)", ""),
+    }
+    rows = BT.stuck_rows(items, "d778be9d", qstate)
+    assert [r["id"] for r in rows] == ["s1"], rows
+    assert rows[0]["clusters"] == ["CL-RA13-c97460f3"]
+    assert rows[0]["blocker"] == "check area family:ci-guard"
+
+
+def test_open_blindspots_skip_fixed_entries_and_bad_lines(tmp_path: pathlib.Path) -> None:
+    p = tmp_path / "unblock-blindspots.jsonl"
+    p.write_text(
+        '{"at":"2026-12-08T06:00Z","seen":"a","fix":"b"}\n'
+        "not json\n"
+        '{"at":"2026-12-08T06:01Z","seen":"c","fix":"d","fixed_by":"abc123"}\n',
+        encoding="utf-8",
+    )
+    rows, err = BT.open_blindspots(p)
+    assert err == ""
+    assert [r["seen"] for r in rows] == ["a"]
+    # control: a missing ledger is no error, just no rows.
+    assert BT.open_blindspots(tmp_path / "absent.jsonl") == ([], "")
+
+
+def test_failed_listings_print_rc_and_last_line_and_skip_their_tables(monkeypatch, capsys) -> None:
+    """Review ccac1bee.1: a failed `worktree leases` or `land --queue --status` prints its rc and last line, never an empty listing."""
+
+    def fake_run(cmd: list[str]) -> tuple[int, str]:
+        if cmd[:3] == ["./run.sh", "worktree", "leases"]:
+            return 2, "starting\nleases: the git common dir does not read\n"
+        if "--queue" in cmd:
+            return 3, "queue: the drainer record is corrupt\n"
+        return 0, ""
+
+    monkeypatch.setattr(BT, "run", fake_run)
+    rows, err = BT.leases()
+    assert rows == []
+    assert err == (
+        "worktree leases could not be read (rc 2): leases: the git common dir does not read"
+    )
+    q, qerr = BT.queue()
+    assert q == {}
+    assert qerr == "land queue could not be read (rc 3): queue: the drainer record is corrupt"
+    # A timeout reads as rc 124 with no output.
+    monkeypatch.setattr(BT, "run", lambda *_cmd: (124, ""))
+    assert BT.leases()[1] == "worktree leases could not be read (rc 124): no output"
+
+    monkeypatch.setattr(BT, "run", fake_run)
+    monkeypatch.setattr(BT, "SURVEY_OVERRIDE", None, raising=False)
+    BT.print_worktree_tables(me="d778be9d")
+    out = capsys.readouterr().out
+    assert "worktree leases could not be read (rc 2)" in out
+    # The worktree and blocker tables are skipped, not printed empty.
+    assert "| Worktree | Commits |" not in out
+    assert "| Blocker | Worktrees | Which |" not in out
+
+
+def test_open_boxes_reports_an_unreadable_file(tmp_path: pathlib.Path) -> None:
+    """Review ccac1bee.1: the read-failure branch names the error and counts no box."""
+    sigs, err = BT.open_boxes(tmp_path / "absent.json")
+    assert sigs == {}
+    assert err.startswith("plan-boxes.json could not be read (")
+    assert err.endswith("the projection counts no box")
+    bad = tmp_path / "bad.json"
+    bad.write_text("{not json", encoding="utf-8")
+    assert BT.open_boxes(bad)[1].startswith("plan-boxes.json could not be read (")
+
+
+def test_open_boxes_names_plans_with_no_open_sigs_key(tmp_path: pathlib.Path) -> None:
+    """Review ccac1bee.2: a plan entry with no `open_sigs` key is reported, never counted as zero silently."""
+    p = tmp_path / "plan-boxes.json"
+    p.write_text(
+        '{"plans": {"agent/plans/PLAN-a.md": {"open_sigs": ["aaaaaaa1"]},'
+        ' "agent/plans/PLAN-b.md": {"done": 3}, "agent/plans/PLAN-c.md": {"open_sigs": []}}}',
+        encoding="utf-8",
+    )
+    sigs, err = BT.open_boxes(p)
+    assert sigs == {"PLAN-a.md": {"aaaaaaa1"}, "PLAN-c.md": set()}
+    assert (
+        err
+        == "plan-boxes.json names no open_sigs for 1 plan(s), their gain is not counted: PLAN-b.md"
+    )
+
+
+def test_lease_hold_rows_keep_the_whole_reason_of_a_never_hold() -> None:
+    line = (
+        "  d778be9d-510             owner d778be9d   base 254e0841b7a5 dirty 0  unlanded: . 2 (515be57b781c b15a77426e2e)"
+        "  held for never (no superseder named): MG7 rule (v) would red the review gate; held until the backlog decision\n"
+    )
+    rows = BT.lease_hold_rows(
+        BT.parse_leases(LEASES + line), [_item("32a25ca3", "x", first=90)], NOW
+    )
+    by = {r["lease"]: r for r in rows}
+    assert by["d778be9d-510"]["why"].startswith("never (no superseder named): MG7 rule (v)")
+    assert by["d778be9d-840"]["id"] == "32a25ca3"
+    assert by["d778be9d-840"]["age"] == 90
+    assert by["d778be9d-840"]["why"].startswith("do not land -- superseded")
+
+
+def test_record_and_mark_fixed_fold_by_seen(tmp_path: pathlib.Path, monkeypatch) -> None:
+    p = tmp_path / "unblock-blindspots.jsonl"
+    monkeypatch.setattr(BT, "BLINDSPOTS", p)
+    assert BT.main(["--record", "holds on typo targets", "read any runner-hold target"]) == 0
+    assert BT.main(["--record", "second", "fix two"]) == 0
+    assert [r["seen"] for r in BT.open_blindspots(p)[0]] == ["holds on typo targets", "second"]
+    assert BT.main(["--mark-fixed", "holds on", "abc1234"]) == 0
+    assert [r["seen"] for r in BT.open_blindspots(p)[0]] == ["second"]
+    # control: a name no open entry matches is refused with rc 1 and writes nothing.
+    before = p.read_text(encoding="utf-8")
+    assert BT.main(["--mark-fixed", "nothing like it", "abc1234"]) == 1
+    assert p.read_text(encoding="utf-8") == before
