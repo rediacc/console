@@ -1,31 +1,27 @@
-## SESSION d778be9d 2026-12-08T09:39:27Z
+## SESSION d778be9d 2026-12-08T09:47:07Z
 
-# STATE d778be9d (2026-12-08 09:4xZ)
+# STATE d778be9d (2026-12-08 10:3xZ, before compaction)
 
 ## Operator rulings today
-- Every live target allowed (ASKED:2026-12-08T05:52Z). Bench allowlist expiry 3 days (b6dd1fb7ba).
-- Bitwarden, no upgrade (#d6b67df3): projects pr-safe / release (old ci-shared) / admin (old enterprise + 7 rotation keys); accounts ci-pr / release (old mc-migrate) / admin (old rotation-admin); token files bws-ci-pr-token, bws-release-token, bws-admin-token; CI secrets BWS_CI_PR_TOKEN, BWS_RELEASE_TOKEN (release also runs locally, GitLab later). Never move enterprise into release. Today mc-migrate (GitHub CI token) reads enterprise.
-- GPU: code prep yes, 15-min native GPU access check yes with a 25 GB datastore cap, no Gemma trial now; revisit the 20-min ai:check cap and the release check after the docs gain user "how" questions (#cf8efbcc). Host is native Linux + RTX 3060 (plans corrected f5637c1ca3).
-- SF1 done by the session with operator consent: rediacc-ci-cd app now covers rediacc/ai-lab; ai-lab main seeded (331be18298).
+- Every live target allowed (ASKED:2026-12-08T05:52Z). Bench allowlist expiry 3 days.
+- Bitwarden, no upgrade (#d6b67df3): projects pr-safe / release / admin; accounts ci-pr / release / admin; token files bws-ci-pr-token, bws-release-token, bws-admin-token; CI secrets BWS_CI_PR_TOKEN, BWS_RELEASE_TOKEN. Never move enterprise into release.
+- GPU: code prep and the native access check done; no Gemma trial; revisit the 20-min cap (#cf8efbcc). SF1 done (ai-lab seeded, CI app covers it).
 
 ## Delegated
-- a5e8e2171b659c74c #db46d873: repo side of the Bitwarden reorg; then the lead runs its vault steps in order. W8 held on it (#c4c61369).
-- acbdc8402c86241c5 #46d999bd: native GPU access check (W1) on this host, 25 GB datastore.
-- aab68a00b82ac9ce3 #07d43781: resolve lease 1051 (gc --slim) conflict and re-queue; then run `./run.sh worktree gc --slim --write` (frees ~109 GB; disk refilled to 57 GB and failed the ceph/k8s legs twice).
-- ae59b721858b459b9 #a233375a: i18n-hashes registry names account-web.
-- a52e3b9d9463475ec #f64d384c: CR4 tool-code reduction.
-- Background check btwog7n2m: `npm run ci -- --only check:ci-hook-cross-os` (the red area holding leases 988, 1049, 1050).
+- aab68a00b82ac9ce3 #07d43781: fix review 3ee145c3.1 in lease 1051 (gc --slim must fail closed when /proc is unreadable), re-queue (entry 899). Only then run `./run.sh worktree gc --slim --write`.
+- a0a0d9c38a39040c0 #10f5b691: /proc seams for check:ci-hook-cross-os (frees leases 988/1049/1050).
+- a52e3b9d9463475ec #fe024fdd: CR4 tool-code reduction.
 
 ## Owed ticks
-- After landings: SF2 gitlink by the lead (`git update-index --add --cacheinfo 160000,87d0545a0eddeb436babddcc2582b30b6855998c,private/ai-lab` then commit) once entry 895 lands; FS8 once entries 885+888 land; RA13 after 888; SF11 after 869; RS4 box correction (run-tail.ts keeps run args); EA5 Outcome correction (#8d020663); FD2 wiring (#f04e452e).
-- Box audit: `worklist.py --box-audit d778be9d` lists landed-but-unjudged boxes.
+- Entry 900 (Bitwarden repo side, lease 1067): RIGHT AFTER it lands run `mv ~/.config/rediacc/bws-access-token ~/.config/rediacc/bws-release-token` and `mv ~/.config/rediacc/bws-rotation-token ~/.config/rediacc/bws-admin-token`, or every bws tool refuses. Before vault moves, ASK the operator two things: (1) AWS_OPS_* and CF_GLOBAL_API_KEY/CF_EMAIL exist in both ci-shared and rotation-admin and CI/deploy profiles read them with the release token: keep both copies or move; (2) grant the admin account read on release (recommended). Vault steps and the plan correction lines (D6/OP2/W8 lines 47/76/77 of PLAN-pr-path-ephemeral-credentials.md: BWS_RELEASE_TOKEN, BWS_CI_PR_TOKEN) are in the writer report summary on item #db46d873.
+- SF2 gitlink after entry 895 lands: `git update-index --add --cacheinfo 160000,87d0545a0eddeb436babddcc2582b30b6855998c,private/ai-lab` then commit by path.
+- GPU check findings tracked: landlock ioctl and compose grant wipe (#a412f5f3), SECURITY passwordless sudoers from renet setup (#93481c53), setup side findings (#b88786c4); ask the operator keep-or-remove of renet setup on this workstation (#d037700d, removal commands in the GPU check report).
+- FS8 after 885+888; RA13 after 888; RS4 box correction; FD2 wiring (#f04e452e); EA5 Outcome correction (#8d020663); 9 UNSURE rows of /tmp/writers-now/1121-1-20261208T0943Z-unsure.jsonl.
 
 ## Big pieces
-- Disk: land 1051, then gc --slim --write; until then, trims (go cache >2 days, docker builder prune --filter until=24h) buy ~10-40 GB.
-- Proof cycles: last all-targets cycle (09:33Z, 133 min) verified nothing: ceph/k8s legs refused on disk; 3 bench signer failures and 4 settings-ui-gates misclassed boxes tracked (#66f788b2).
+- Disk: land 1051 (after the fail-closed fix) then gc --slim --write (~109 GB); live targets are held on lease 1051.
 
 ## Next action
-1. Read btwog7n2m (cross-OS hook check) and staff its fix so leases 988/1049/1050 land.
+1. Ask the operator the two Bitwarden questions and the workstation keep-or-remove question.
 2. When 1051 lands: gc --slim --write, then rerun the all-targets proof cycle.
-3. When the reorg writer reports: land it, then run its vault steps (browser, names only).
-4. Renew land-held items every 2 h by parsing the stop hook's saved output; writer round every 20 min.
+3. Renew land-held items every 2 h; writer round every 20 min.
