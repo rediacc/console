@@ -1565,6 +1565,12 @@ def report_lines(got):
         "  parked lease %s, held for #%s: %s" % (row["id"], row["item"], row["reason"])
         for row in got.get("parked", ())
     )
+    queued = got.get("queued") or ()
+    if queued:
+        lines.append(
+            "  land queue attends to %d finished lease(s), no batch landing is ordered for them: %s"
+            % (len(queued), "; ".join("%s (%s)" % (row["id"], row["why"]) for row in queued))
+        )
     lines.extend("  unreadable %s" % doubt for doubt in got["doubts"])
     lines.extend(
         "  lease %s: not judged, the roster cannot see its writer" % lease_id

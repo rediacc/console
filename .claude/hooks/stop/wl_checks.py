@@ -3690,6 +3690,35 @@ def worktree_check(
             armed=armed,
         )
         if got["unlanded"]:
+            # A lease the land queue already attends to (queued with a live drainer, deferred behind an open area, or held) is no unattended row: a `--batch-all` beside the drainer collides with it. It is reported, not ordered.
+            try:
+                import wl_landqueue
+
+                cover = wl_landqueue.covered(
+                    got["unlanded"], wl_landqueue._land_queue().common_dir(pathlib.Path(root))
+                )
+            except Exception as cover_exc:
+                cover = {}
+                got.setdefault("doubts", []).append(
+                    "the land queue cover could not be read: %s: %s"
+                    % (type(cover_exc).__name__, str(cover_exc)[:160])
+                )
+            try:
+                areas = wl_landqueue.area_deferred(
+                    [r for r in got["unlanded"] if r["id"] not in cover],
+                    wl_landqueue._land_queue().common_dir(pathlib.Path(root)),
+                )
+            except Exception:
+                areas = []
+            if areas:
+                got["areas"] = areas
+                got["unlanded"] = [r for r in got["unlanded"] if r["id"] not in dict(areas)]
+            if cover:
+                got["queued"] = [
+                    dict(r, why=cover[r["id"]]) for r in got["unlanded"] if r["id"] in cover
+                ]
+                got["unlanded"] = [r for r in got["unlanded"] if r["id"] not in cover]
+        if got["unlanded"]:
             # The boxes each waiting lease serves and a stranded writer's resume line (PLAN-box-lease-binding.md D5), from the binding reader; a reader that cannot run names nothing on the rows and says so among the doubts.
             try:
                 import wl_boxaudit
@@ -3764,6 +3793,13 @@ def worktree_check(
                     LAND_BATCH_WAIT_SECONDS // 60,
                 )
             )
+    if got.get("areas"):
+        vadd(
+            "worktree-unlanded",
+            False,
+            __import__("wl_landqueue").area_lines(got["areas"], session_id[:8]),
+            subject=["area:" + lease_id for lease_id, _a in got["areas"]],
+        )
     if held_by_arm:
         notes.append(M.N_WORKTREE_ARMED % held_by_arm)
     if report:

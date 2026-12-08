@@ -175,7 +175,7 @@ def test_control_a_lease_deferred_for_an_open_area_or_with_no_commits_stays_sile
     assert LQ.dirt_lines([], "deadbeef") == ""
 
 
-def _drive_stop(monkeypatch, tmp_path, common, rows):
+def _drive_stop(monkeypatch, tmp_path, common, rows, needle="LAND QUEUE SET ASIDE", alive=True):
     """`wl_checks.worktree_check` over `rows` with the real queue under `common`; returns the blocked checks."""
     repo = tmp_path / "repo"
     subprocess.run(["git", "init", "-q", str(repo)], check=True)
@@ -200,6 +200,8 @@ def _drive_stop(monkeypatch, tmp_path, common, rows):
             queued_ids=land_queue.queued_ids,
             deferred_leases=land_queue.deferred_leases,
             DIRT_RE=land_queue.DIRT_RE,
+            AREA_HOLD_RE=land_queue.AREA_HOLD_RE,
+            _drainer_alive=lambda _c: alive,
         ),
     )
     monkeypatch.setattr(CK, "outq_add", lambda *_a, **_k: None)
@@ -214,7 +216,7 @@ def _drive_stop(monkeypatch, tmp_path, common, rows):
         lambda *a, **_k: blocked.append(a),
         armed={},
     )
-    return [b for b in blocked if "LAND QUEUE SET ASIDE" in b[2]]
+    return [b for b in blocked if needle in b[2]]
 
 
 def test_the_stop_blocks_on_a_lease_set_aside_for_dirt(monkeypatch, tmp_path, common):
@@ -254,3 +256,68 @@ def test_a_stop_with_no_unlanded_lease_asks_no_common_dir_and_notes_nothing(monk
         armed={},
     )
     assert not [n for n in notes if "deferral check raised" in n], notes
+
+
+def _unlanded_blocks(monkeypatch, tmp_path, common, rows, alive=True):
+    """The `UNLANDED LEASE` blocks of one stop; the batch landing is due at once (no live writer)."""
+    return _drive_stop(monkeypatch, tmp_path, common, rows, needle="UNLANDED LEASE:", alive=alive)
+
+
+def test_a_lease_queued_with_a_live_drainer_orders_no_batch_landing(monkeypatch, tmp_path, common):
+    """2026-12-08: the hook ordered `land --batch-all` for leases already queued behind a running drainer, which collides with it."""
+    _deferred_for(common, "H-1", "is held for #505d7fac: do not land -- superseded")
+    land_queue.enqueue(common, ["Q-1"], "me", None, spawn=lambda _c: None)
+    assert _unlanded_blocks(monkeypatch, tmp_path, common, [_row("Q-1"), _row("H-1")]) == []
+
+
+def test_control_an_unqueued_finished_lease_still_orders_the_landing(monkeypatch, tmp_path, common):
+    land_queue.enqueue(common, ["Q-1"], "me", None, spawn=lambda _c: None)
+    got = _unlanded_blocks(monkeypatch, tmp_path, common, [_row("Q-1"), _row("X-1")])
+    assert len(got) == 1
+    assert "X-1 (" in got[0][2]
+    assert "Q-1 (" not in got[0][2]
+
+
+def test_control_a_queued_lease_with_a_dead_drainer_still_orders_the_landing(
+    monkeypatch, tmp_path, common
+):
+    land_queue.enqueue(common, ["Q-1"], "me", None, spawn=lambda _c: None)
+    assert len(_unlanded_blocks(monkeypatch, tmp_path, common, [_row("Q-1")], alive=False)) == 1
+
+
+def test_a_lease_held_never_land_in_the_queue_orders_no_landing(monkeypatch, tmp_path, common):
+    _deferred_for(common, "H-1", "is held for #505d7fac: do not land -- superseded")
+    assert _unlanded_blocks(monkeypatch, tmp_path, common, [_row("H-1")]) == []
+
+
+def test_control_a_lease_deferred_for_a_pick_conflict_still_orders_the_landing(
+    monkeypatch, tmp_path, common
+):
+    _deferred_for(common, "D-1", "needs-hand-resolution: a.py")
+    assert len(_unlanded_blocks(monkeypatch, tmp_path, common, [_row("D-1")])) == 1
+
+
+def test_the_report_says_in_one_line_that_the_queue_attends_to_the_leases():
+    got = {
+        "orphans": [],
+        "peers": [],
+        "doubts": [],
+        "unknown": [],
+        "queued": [dict(_row("Q-1"), why="queued, the drainer is running")],
+    }
+    assert "land queue attends to 1 finished lease(s)" in WT.report_lines(got)
+    assert "Q-1 (queued, the drainer is running)" in WT.report_lines(got)
+
+
+def test_a_lease_deferred_behind_an_area_still_fires_naming_the_area_and_repair(
+    monkeypatch, tmp_path, common
+):
+    _deferred_for(common, "D-1", AREA)
+    got = _drive_stop(
+        monkeypatch, tmp_path, common, [_row("D-1")], needle="deferred behind an open area"
+    )
+    assert len(got) == 1
+    assert "area renet" in got[0][2]
+    assert "land --queue D-1 --me abcd1234 --repair renet" in got[0][2]
+    assert "--batch-all" not in got[0][2]
+    assert _unlanded_blocks(monkeypatch, tmp_path, common, [_row("D-1")]) == []

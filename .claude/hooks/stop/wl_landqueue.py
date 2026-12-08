@@ -64,6 +64,56 @@ def check(got, common):
     return dropped(got.get("unlanded") or (), queued, deferred, held)
 
 
+# A deferral reason that is a hold (`worktree hold ... --never` or an item hold): the lease never lands on purpose.
+HELD_DEFERRAL = "is held for "
+
+
+def covered(rows, common):
+    """`{lease id: why}` of the `rows` the land queue already attends to, so no second landing is ordered beside it: an entry whose batch has not run or still runs while the drainer lives (`pending`/`running`), or a deferral recorded for a hold (`HELD_DEFERRAL`). A finished lease with no entry, a dead drainer, or any other deferral (an open area, a pick conflict, uncommitted work, a dependency) is not covered: nothing attends to it."""
+    lq = _land_queue()
+    queued = lq.queued_ids(common) if lq._drainer_alive(common) else set()
+    deferred = lq.deferred_leases(common)
+    out = {}
+    for row in rows:
+        lease_id = row.get("id")
+        if not lease_id:
+            continue
+        if lease_id in queued:
+            out[lease_id] = "queued, the drainer is running"
+            continue
+        why = str((deferred.get(lease_id) or {}).get("why") or "")
+        if why.startswith(HELD_DEFERRAL):
+            out[lease_id] = "held, never lands: %s" % why[:100]
+    return out
+
+
+def area_deferred(rows, common):
+    """`[(lease id, area)]` of the `rows` a batch deferred behind an open area's repair batch (`land_queue.AREA_HOLD_RE` on the reason), in row order."""
+    lq = _land_queue()
+    deferred = lq.deferred_leases(common)
+    out = []
+    for row in rows:
+        hit = lq.AREA_HOLD_RE.match(str((deferred.get(row.get("id")) or {}).get("why") or ""))
+        if hit:
+            out.append((str(row["id"]), hit.group(1)))
+    return out
+
+
+def area_lines(found, me):
+    """The note naming each lease deferred behind an open area with the repair command, in place of a batch landing, or "" when none."""
+    if not found:
+        return ""
+    rows = "\n".join(
+        "  %s: waits for area %s; repair it with ./run.sh worktree land --queue %s --me %s --repair %s"
+        % (lease_id, area, lease_id, me, area)
+        for lease_id, area in found
+    )
+    return (
+        "UNLANDED LEASE, deferred behind an open area (%d): a batch landing defers them again until that area's repair batch runs.\n%s"
+        % (len(found), rows)
+    )
+
+
 def dirt_deferred(rows, deferred, dirt_re=None):
     """`[(lease id, [dirty paths])]` of the `rows` with unlanded commits that a batch deferred for the checkout's uncommitted work (`land_queue.DIRT_RE` on the deferral's reason, whose group is the dirty paths), in row order. A lease deferred for any other reason (an open area, a pick conflict) is not named: those have their own cure."""
     out = []
