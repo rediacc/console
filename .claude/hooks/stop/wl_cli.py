@@ -421,7 +421,7 @@ def _planrec_cli(argv):
         why = flags[i + 1]
     for f in flags:
         if f.startswith("-") and f not in ("--write", "--park", "--why"):
-            die("unknown flag %r\n\n%s" % (f, M.CLI_PLANREC_USAGE))
+            die(_unknown_flag(f, M.CLI_PLANREC_USAGE))
 
     # Accept an absolute or a ./-prefixed path and normalise to the repo-relative form every consumer uses. The ledger is keyed on that spelling, so a path that differs only in prefix would silently find no `done_sigs` and every box would record `abandoned` -- a wrong record produced by a right command.
     rel = _plan_rel(root, rel)
@@ -742,6 +742,13 @@ def _plantick_dep_gate(planrec, root, rel, selector, evidence):
     _dep_refuse(root, deps, "a box of %s" % rel, "--plan-tick", bad)
 
 
+def _unknown_flag(flag, usage):
+    """The refusal for a `--flag` the verb does not take: the flag NAMED first, then only the synopsis (the usage up to its first blank line). The full usage ends with prose such as "Without --write nothing is written.", which read as the verb's verdict when the real fault was the flag (item #29f114ad)."""
+    synopsis = usage.split("\n\n", 1)[0]
+    hint = "; the evidence goes before --investigate" if flag == "--note" else ""
+    return "unknown flag %s%s\n\n%s" % (flag, hint, synopsis)
+
+
 def _plantick_cli(argv):
     """--plan-tick <me> <path> <box> <evidence...> [--write].
 
@@ -793,7 +800,7 @@ def _plantick_cli(argv):
         rest += [f for f in inv_tokens if f.startswith("--")]
     for f in rest:
         if f.startswith("--"):
-            die("unknown flag %r\n\n%s" % (f, M.CLI_PLANTICK_USAGE))
+            die(_unknown_flag(f, M.CLI_PLANTICK_USAGE))
     evidence = " ".join(rest)
     rel = _plan_rel(root, rel)
 
@@ -867,7 +874,7 @@ def _plannew_cli(argv):
     write = "--write" in argv[2:]
     for f in rest:
         if f.startswith("--"):
-            die("unknown flag %r\n\n%s" % (f, M.CLI_PLANNEW_USAGE))
+            die(_unknown_flag(f, M.CLI_PLANNEW_USAGE))
     if not rest:
         rows = R.plan_new_candidates(root)
         print(R.PLAN_NEW_LIST_HEADER)
@@ -1468,7 +1475,7 @@ def _boxjudge_cli(argv):
         rest = rest[:k] + rest[k + 2 :]
     for f in rest:
         if f.startswith("--") and f not in ("--landed", "--lease"):
-            die("unknown flag %r\n\n%s" % (f, M.CLI_BOXJUDGE_USAGE))
+            die(_unknown_flag(f, M.CLI_BOXJUDGE_USAGE))
     root = C.project_root(C.project_start())
     if not rest:
         try:
@@ -1567,7 +1574,7 @@ def _boxrow_cli(argv):
     write = "--write" in argv[2:]
     for f in rest:
         if f.startswith("--"):
-            die("unknown flag %r\n\n%s" % (f, usage))
+            die(_unknown_flag(f, usage))
     try:
         if kind == "define":
             if len(rest) < 3:
@@ -1859,7 +1866,7 @@ def _planpreflight_cli(argv):
     rest = [a for a in rest if a != "--write"]
     for f in rest:
         if f.startswith("--"):
-            die("unknown flag %r\n\n%s" % (f, M.CLI_PLANPREFLIGHT_USAGE))
+            die(_unknown_flag(f, M.CLI_PLANPREFLIGHT_USAGE))
     if len(rest) != 1:
         die(M.CLI_PLANPREFLIGHT_USAGE)
 
@@ -1977,7 +1984,7 @@ def _planinvestigate_cli(argv):
     pointer_tokens = head_args[3:]
     for f in pointer_tokens:
         if f.startswith("--"):
-            die("unknown flag %r\n\n%s" % (f, usage))
+            die(_unknown_flag(f, usage))
     rel = _plan_rel(root, rel)
 
     try:
