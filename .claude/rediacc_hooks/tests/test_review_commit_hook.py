@@ -23,6 +23,9 @@ from rediacc_hooks import lifecycle
 from rediacc_hooks.tests import wlfix
 from rediacc_hooks.wellknown import CLAUDE_HAIKU_MODEL
 
+# The tests read the real process table of the machine they run on; the root is named once and overridable.
+PROCFS = os.environ.get("REDIACC_REVIEW_LAND_TEST_PROCFS", "/proc")
+
 R = wlfix.import_wl("wl_review")
 
 HOOK = pathlib.Path(__file__).resolve().parents[2] / "hooks" / "post-bash" / "review_commit.py"
@@ -738,10 +741,7 @@ def _land_like(world):
     deadline = time.monotonic() + 10
     while time.monotonic() < deadline:
         try:
-            if (
-                pathlib.Path("/proc", str(proc.pid), "cmdline").read_bytes().split(b"\0")[1]
-                == b"-m"
-            ):
+            if pathlib.Path(PROCFS, str(proc.pid), "cmdline").read_bytes().split(b"\0")[1] == b"-m":
                 return proc
         except (OSError, IndexError):
             pass

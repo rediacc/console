@@ -14,6 +14,9 @@ import pytest
 
 from rediacc_hooks.tests import wlfix
 
+# The tests read the real process table of the machine they run on; the root is named once and overridable.
+PROCFS = os.environ.get("REDIACC_REVIEW_LAND_TEST_PROCFS", "/proc")
+
 R = wlfix.import_wl("wl_review")
 BA = wlfix.import_wl("wl_boxaudit")
 
@@ -36,7 +39,7 @@ def _spawn(argv, cwd, env=None):
     deadline = time.monotonic() + 10
     while time.monotonic() < deadline:
         try:
-            if BA._proc_argv("/proc", proc.pid)[1:2] == argv[1:2]:
+            if BA._proc_argv(PROCFS, proc.pid)[1:2] == argv[1:2]:
                 return proc
         except OSError:
             pass
@@ -191,13 +194,13 @@ def test_an_unusable_lock_holds_nothing_and_is_named(repo, raw):
 def test_a_marker_naming_a_live_unrelated_pid_at_its_ticks_holds_nothing(repo, unrelated):
     """Red before the fix: a marker counted any live pid at the start ticks it recorded."""
     other = unrelated(repo)
-    _marker(repo, other.pid, BA._start_ticks("/proc", other.pid))
+    _marker(repo, other.pid, BA._start_ticks(PROCFS, other.pid))
     assert R.pick_sequence_state(repo) == (False, [])
 
 
 def test_a_marker_naming_the_landing_tool_holds_the_note(repo, land_tool):
     tool = land_tool(repo)
-    marker = _marker(repo, tool.pid, BA._start_ticks("/proc", tool.pid), "batch:w1,w2")
+    marker = _marker(repo, tool.pid, BA._start_ticks(PROCFS, tool.pid), "batch:w1,w2")
     assert R.pick_sequence_state(repo) == (True, [])
     marker.unlink()
     assert R.pick_sequence_state(repo) == (False, [])
@@ -206,7 +209,7 @@ def test_a_marker_naming_the_landing_tool_holds_the_note(repo, land_tool):
 def test_a_marker_at_other_ticks_holds_nothing(repo, land_tool):
     """A reused pid: the landing tool runs under the pid, but not since the marker was written."""
     tool = land_tool(repo)
-    _marker(repo, tool.pid, BA._start_ticks("/proc", tool.pid) + 1)
+    _marker(repo, tool.pid, BA._start_ticks(PROCFS, tool.pid) + 1)
     assert R.pick_sequence_state(repo) == (False, [])
 
 

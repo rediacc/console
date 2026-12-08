@@ -257,6 +257,24 @@ SCOPES = (
             "two can go dead independently."
         ),
     ),
+    Scope(
+        name="review-land-test-procfs",
+        files=(
+            ".claude/rediacc_hooks/tests/test_review_commit_hook.py",
+            ".claude/rediacc_hooks/tests/test_wl_review_land_marker.py",
+        ),
+        classes=("procfs",),
+        env="REDIACC_REVIEW_LAND_TEST_PROCFS",
+        why=(
+            "A READ path in tests: each plants a record naming a real child process "
+            "and reads that process's argv and start ticks through procfs, so the "
+            "verdict under test is the one a real machine gives. The root is named "
+            "once (PROCFS) from the environment, so a machine whose procfs is "
+            "mounted elsewhere points the tests at it, and a machine with none fails "
+            "them loudly instead of passing on an empty table. Its own scope, so the "
+            "two files can go dead independently of the guards' seams."
+        ),
+    ),
 )
 
 
