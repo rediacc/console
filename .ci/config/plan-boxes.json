@@ -5798,8 +5798,8 @@
       "owner": "5646b51c",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 12,
-      "done": 0,
+      "open": 11,
+      "done": 1,
       "open_sigs": [
         "127c8a6d",
         "14eb66ca",
@@ -5811,10 +5811,11 @@
         "7568b044",
         "83acaa51",
         "a5a775b4",
-        "bd178c74",
-        "fe7e2b05"
+        "bd178c74"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "fe7e2b05"
+      ]
     },
     "agent/plans/PLAN-sma-gpu-check.md": {
       "status": "approved",
