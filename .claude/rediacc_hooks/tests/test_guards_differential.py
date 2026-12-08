@@ -1118,9 +1118,15 @@ def test_a_selectorless_flip_on_a_detached_head_is_refused(fixture_work):
     assert got["rc"] == "2", got
     assert "(no PR named and no current branch)" in got["err"], got
     # Controls: the same flip on a branch, and a named PR on the detached head, both reach gh and pass.
-    assert python_fields(stem, bare, {}, green, fixture_work)["rc"] == "0"
+    on_branch = fixture_path(fixture_work, "console-pr-checkout")
+    # The fixture is a bare checkout with no PR behind its branch, so the flip is judged on its own head receipt and refused there. What the control pins is that the selector RESOLVED to the fixture's branch (`#0923-1`) instead of the detached refusal, in a world independent of where pytest runs.
+    got = python_fields(stem, bare, {}, green, fixture_work, cwd=on_branch)
+    assert "(no PR named and no current branch)" not in got["err"], got
+    assert "PR #0923-1" in got["err"], got
     named = edge_payload(module, "gh pr ready 42")
-    assert python_fields(stem, named, {}, green, fixture_work, cwd=detached)["rc"] == "0"
+    got = python_fields(stem, named, {}, green, fixture_work, cwd=detached)
+    assert "(no PR named and no current branch)" not in got["err"], got
+    assert "PR #42" in got["err"], got
 
 
 @pytest.mark.parametrize("stem", SPREAD_STEMS)
