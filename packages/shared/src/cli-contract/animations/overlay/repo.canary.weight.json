@@ -1,7 +1,7 @@
 {
   "command": "repo canary weight",
   "family": "traffic",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "backend-abort",
   "retry": "whole-command",
@@ -71,6 +71,8 @@
   ],
   "source": {
     "files": [
+      "packages/cli/src/services/jobs/run-job.ts:196",
+      "packages/cli/src/services/executor/command-kind-session.ts:45",
       "packages/cli/src/services/serve/request-timing.ts:74",
       "packages/cli/src/services/serve/request-timing.ts:77",
       "packages/cli/src/services/serve/request-timing.ts:79",

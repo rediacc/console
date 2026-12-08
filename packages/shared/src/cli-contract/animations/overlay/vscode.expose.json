@@ -1,7 +1,7 @@
 {
   "command": "vscode expose",
   "family": "traffic",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -9,13 +9,13 @@
     {
       "id": "start-editor",
       "titleKey": "console.animations.cmd.vscode-expose.steps.start-editor.title",
-      "emits": [],
+      "emits": ["renet_run"],
       "internal": ["config", "ssh_connect", "renet_provision", "machine_verify"]
     },
     {
       "id": "print-url",
       "titleKey": "console.animations.cmd.vscode-expose.steps.print-url.title",
-      "emits": ["printVscodeExpose"],
+      "emits": [],
       "internal": []
     }
   ],
@@ -47,6 +47,7 @@
   ],
   "source": {
     "files": [
+      "packages/cli/src/services/executor/command-kind-session.ts:45",
       "packages/cli/src/commands/vscode-expose.ts:35",
       "packages/cli/src/commands/vscode-expose.ts:75",
       "packages/cli/src/commands/vscode-expose.ts:87",

@@ -1,7 +1,7 @@
 {
   "command": "repo up",
   "family": "lifecycle",
-  "status": "verified",
+  "status": "implemented",
   "preview": "none",
   "cancel": "backend-abort",
   "retry": "whole-command",
@@ -80,6 +80,8 @@
   ],
   "source": {
     "files": [
+      "private/renet/pkg/orchestration/up_down_workflows.go:257",
+      "packages/cli/src/services/jobs/run-job.ts:196",
       "packages/cli/src/services/serve/request-timing.ts:74",
       "packages/cli/src/services/serve/request-timing.ts:77",
       "packages/cli/src/services/serve/request-timing.ts:79",

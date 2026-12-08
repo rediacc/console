@@ -1,7 +1,7 @@
 {
   "command": "vscode unexpose",
   "family": "traffic",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -9,7 +9,7 @@
     {
       "id": "remove-editor",
       "titleKey": "console.animations.cmd.vscode-unexpose.steps.remove-editor.title",
-      "emits": [],
+      "emits": ["renet_run"],
       "internal": ["config", "ssh_connect", "renet_provision", "machine_verify"]
     }
   ],
@@ -35,6 +35,7 @@
   ],
   "source": {
     "files": [
+      "packages/cli/src/services/executor/command-kind-session.ts:45",
       "packages/cli/src/commands/vscode-expose.ts:75",
       "packages/cli/src/commands/vscode-expose.ts:87",
       "packages/cli/src/commands/vscode-expose.ts:93",
