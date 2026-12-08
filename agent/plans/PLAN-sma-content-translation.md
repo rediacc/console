@@ -84,12 +84,13 @@ Facts re-read on 2026-12-06 in /home/developer/console, branch 1121-1. A writer 
 
 ### Wave C: per-command pages and the llms sections
 
-- [ ] CT9 [writer] Publish the per-command pages (Design 7) as one static route, `packages/www/src/pages/[lang]/docs/cli/[...command].astro`, whose `getStaticPaths` reads the page data CK16 exports; no file is written under src/content. The new `docs.*` keys go to cli.json in English with the 12 locales naturalized in the same commit.
+- [x] CT9 [writer] Publish the per-command pages (Design 7) as one static route, `packages/www/src/pages/[lang]/docs/cli/[...command].astro`, whose `getStaticPaths` reads the page data CK16 exports; no file is written under src/content. The new `docs.*` keys go to cli.json in English with the 12 locales naturalized in the same commit.
   The commit body records build time and index size before and after. Fallback, taken when `build:www` passes 80% of its budget: one page per command group with anchors per command, same route file. Owns: packages/www/src/pages/[lang]/docs/cli/[...command].astro, packages/cli/src/i18n/locales/**, packages/www/public/search-index*.json.
   Control: a command removed from the fixture contract makes the route's build fail, and a page data row with a missing translation key fails check:i18n.
   Accept: `npm run build:www` rc 0 within its budget, `npm run check:ci-search-index` rc 0, `npm run check:i18n` rc 0
   Depends on: PLAN-sma-command-knowledge.md#7710a1ff. CK16 exports the page data.
     (corrected ASKED:2026-12-07T06:11Z) Superseded by ruling R60: no per-command pages and no per-command route ship. The existing single command reference page `/en/docs/cli-application` stays the one page, and CT20 carries the work. This box closes with CT20's landed commit.
+    (ticked) 2026-12-08T14:42:20Z by d778be9d: closed by ruling R60 (ASKED:2026-12-07T06:11Z, correction line under CT9): no per-command route ships; CT20 landed the single page in 2ee5be6939; lease d778be9d-805 held do-not-land; rc=0
 - [ ] CT10 [writer] The llms routes (Design 7): llms.txt links every per-command `.md` page, llms-full.txt gains the generated English commands section, and the `.md` route and the docs zip resolve `{{t:` keys for generated pages instead of serving raw keys. Owns: packages/www/src/pages/llms.txt.ts, packages/www/src/pages/llms-full.txt.ts, packages/www/src/pages/[lang]/docs/[slug].md.ts, packages/www/src/pages/docs-markdown.zip.ts.
   Red first: a route test fails while any served body holds `{{t:` or a leaf is missing from the commands section. Accept: `cd packages/www && npx vitest run src/pages/__tests__` rc 0
   Depends on: CT9, PLAN-sma-command-knowledge.md#f8eb6660. CK17 builds the commands section.
