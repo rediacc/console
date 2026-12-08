@@ -1,5 +1,5 @@
 {
-  "_comment": "The Cloudflare account that holds pull-request preview Workers (rediacc-pr-preview), read by rediacc_ci.deploy.preview_host and by the preview workflow steps. The account id is not a secret. workers_subdomain is the account's workers.dev subdomain: empty until the operator registers it, and every preview step fails with a clear message while it is empty. The environment variable CLOUDFLARE_PREVIEW_WORKERS_SUBDOMAIN overrides it (the test suite sets it).",
+  "_comment": "The Cloudflare account that holds pull-request preview Workers (rediacc-pr-preview), read by rediacc_ci.deploy.preview_host and by the preview workflow steps. The account id is not a secret. workers_subdomain is the account's workers.dev subdomain: empty until the operator registers it, and previews fall back to the main account and the rediacc subdomain, with one notice line, while it is empty. The environment variable CLOUDFLARE_PREVIEW_WORKERS_SUBDOMAIN overrides it (the test suite sets it).",
   "account_id": "99abe8fb2973d5f6415d99ba0f1baa34",
   "workers_subdomain": ""
 }

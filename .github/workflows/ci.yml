@@ -1644,6 +1644,7 @@ jobs:
             ACCOUNT_ED25519_PUBLIC_KEY > BWS_ACCOUNT_ED25519_PUBLIC_KEY
             GITHUB_APP_PRIVATE_KEY > BWS_GITHUB_APP_PRIVATE_KEY
             CLOUDFLARE_API_TOKEN_PREVIEW > BWS_CLOUDFLARE_API_TOKEN_PREVIEW
+            CLOUDFLARE_ACCOUNT_ID > BWS_CLOUDFLARE_ACCOUNT_ID
             GITHUB_APP_ID > BWS_APP_ID
             ROOT_EMAIL > BWS_ROOT_EMAIL
             PREVIEW_NAME_KEY > BWS_PREVIEW_NAME_KEY
@@ -1720,6 +1721,8 @@ jobs:
       # The preview account and its workers.dev subdomain come from .ci/config/preview-account.json through
       # rediacc_ci.deploy.preview_host, which fails here with a clear message while the subdomain is unset.
       - name: Select the preview account
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ env.BWS_CLOUDFLARE_ACCOUNT_ID }}
         run: |
           {
             echo "PREVIEW_CLOUDFLARE_ACCOUNT_ID=$(PYTHONPATH=.ci python3 -m rediacc_ci.deploy.preview_host account-id)"
@@ -1870,11 +1873,14 @@ jobs:
           secrets: |
             ACCOUNT_ED25519_PUBLIC_KEY > BWS_ACCOUNT_ED25519_PUBLIC_KEY
             CLOUDFLARE_API_TOKEN_PREVIEW > BWS_CLOUDFLARE_API_TOKEN_PREVIEW
+            CLOUDFLARE_ACCOUNT_ID > BWS_CLOUDFLARE_ACCOUNT_ID
             PREVIEW_NAME_KEY > BWS_PREVIEW_NAME_KEY
 
       # The preview account and its workers.dev subdomain come from .ci/config/preview-account.json through
       # rediacc_ci.deploy.preview_host, which fails here with a clear message while the subdomain is unset.
       - name: Select the preview account
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ env.BWS_CLOUDFLARE_ACCOUNT_ID }}
         run: |
           {
             echo "PREVIEW_CLOUDFLARE_ACCOUNT_ID=$(PYTHONPATH=.ci python3 -m rediacc_ci.deploy.preview_host account-id)"

@@ -24,6 +24,7 @@ MAIN_NAMES = (
     "CLOUDFLARE_API_TOKEN >",
 )
 LITERAL_HOST = "rediacc.workers.dev"
+SELECT_STEP = "Select the preview account"
 
 
 def _steps(path: pathlib.Path, jobs: tuple[str, ...] | None) -> list[tuple[str, dict]]:
@@ -52,6 +53,11 @@ def test_no_preview_step_names_the_main_account(path, jobs) -> None:
     assert steps, "no steps parsed: this test cannot fail"
     for job, step in steps:
         text = _text(step)
+        if step.get("name") == SELECT_STEP:
+            # the one step that may hand the main account id to preview_host, for its fallback
+            text = text.replace("CLOUDFLARE_ACCOUNT_ID: ${{ env.BWS_CLOUDFLARE_ACCOUNT_ID }}", "")
+        if str(step.get("uses", "")).endswith("bws-secrets"):
+            text = text.replace("CLOUDFLARE_ACCOUNT_ID > BWS_CLOUDFLARE_ACCOUNT_ID", "")
         for name in MAIN_NAMES:
             if name == "BWS_CLOUDFLARE_API_TOKEN\n":
                 assert "BWS_CLOUDFLARE_API_TOKEN}" not in text.replace(" ", ""), (
@@ -76,7 +82,7 @@ def test_every_account_id_is_the_preview_variable(path, jobs) -> None:
     seen = 0
     for job, step in _steps(path, jobs):
         env = step.get("env") or {}
-        if "CLOUDFLARE_ACCOUNT_ID" in env:
+        if "CLOUDFLARE_ACCOUNT_ID" in env and step.get("name") != SELECT_STEP:
             seen += 1
             assert env["CLOUDFLARE_ACCOUNT_ID"] == PREVIEW_ID, (job, step.get("name"))
     assert seen, "no step carries CLOUDFLARE_ACCOUNT_ID: this test cannot fail"
@@ -110,21 +116,34 @@ def test_the_python_preview_path_spells_no_literal_host() -> None:
                 pytest.fail("%s:%d spells %s" % (rel, node.lineno, LITERAL_HOST))
 
 
-def test_the_subdomain_is_read_from_one_place_and_unset_fails_clearly(monkeypatch) -> None:
-    monkeypatch.delenv(preview_host.ENV, raising=False)
-    with pytest.raises(preview_host.PreviewHostError, match=r"preview-account\.json"):
-        preview_host.host("pv-a-b-c")
+def test_the_subdomain_is_read_from_one_place(monkeypatch) -> None:
     monkeypatch.setenv(preview_host.ENV, "pr-sub")
     assert preview_host.host("pv-a-b-c") == "pv-a-b-c.pr-sub.workers.dev"
 
 
-def test_the_account_is_rediacc_pr_preview_and_the_unset_subdomain_message_names_the_file(
+def test_a_set_subdomain_selects_the_preview_account(monkeypatch, capsys) -> None:
+    monkeypatch.setenv("CLOUDFLARE_ACCOUNT_ID", "main-account")
+    assert preview_host.account_id() == "99abe8fb2973d5f6415d99ba0f1baa34"
+    assert "main account" not in capsys.readouterr().err
+
+
+def test_an_empty_subdomain_falls_back_to_the_main_account_with_one_notice(
     monkeypatch, capsys
 ) -> None:
-    assert preview_host.account_id() == "99abe8fb2973d5f6415d99ba0f1baa34"
     monkeypatch.delenv(preview_host.ENV, raising=False)
-    assert preview_host.main(["subdomain"]) == 1
-    assert "preview-account.json" in capsys.readouterr().err
+    monkeypatch.setenv("CLOUDFLARE_ACCOUNT_ID", "main-account")
+    assert preview_host.main(["account-id"]) == 0
+    out = capsys.readouterr()
+    assert out.out == "main-account\n"
+    assert out.err.count("previews still use the main account") == 1
+    assert preview_host.host("pv-a-b-c") == "pv-a-b-c.rediacc.workers.dev"
+
+
+def test_the_fallback_without_a_main_account_id_fails_clearly(monkeypatch) -> None:
+    monkeypatch.delenv(preview_host.ENV, raising=False)
+    monkeypatch.delenv("CLOUDFLARE_ACCOUNT_ID", raising=False)
+    with pytest.raises(preview_host.PreviewHostError, match="CLOUDFLARE_ACCOUNT_ID"):
+        preview_host.account_id()
 
 
 def test_the_smoke_script_names_no_fixed_workers_dev_subdomain() -> None:
