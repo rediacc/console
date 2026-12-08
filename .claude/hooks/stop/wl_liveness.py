@@ -743,6 +743,8 @@ def ladder(fold, session_id, event, state_doc, armed_blocks=True, shell_work=Non
         roster_ids = set()
         queue_w = "queue"
 
+    running = [b for b in (event.get("background_tasks") or []) if b.get("status") == "running"]
+    lead_live = bool(running) and wl_leasehelp.lead_covered(running, verify_background(running))
     subjects = []  # (key, label, age_min, stampkey, gone_worker)
     for rec in fold.items:
         if rec["state"] != ">" or not C.owned_by_me(rec["owner"], session_id):
@@ -763,6 +765,9 @@ def ladder(fold, session_id, event, state_doc, armed_blocks=True, shell_work=Non
         # GONE means DROPPED, not merely unconfirmable. A worker only counts as gone if the harness could see it when the lease was taken and cannot see it now. An Agent leased by NAME never appears in a background-task list at all, and reporting that as "finished or stopped" sent this session chasing a worker that was actively writing files. Unverifiable workers fall through to
         # the age ladder, which catches a real stall without inventing a death.
         gone = bool(wid) and wid not in now_bg and bool(rec.get("worker_verified"))
+        # worker:lead IS NO HARNESS TASK, so absence from the list proves nothing. It is live exactly while `wl_leasehelp.lead_covered` holds (a live background task or the wake timer will wake the lead), the one rule the classifier and the roster read; with nothing live it stays gone.
+        if wid == wl_leasehelp.LEAD_WORKER and gone and lead_live:
+            gone = False
         subjects.append(
             (
                 "item:" + rec["id"],

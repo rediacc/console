@@ -470,3 +470,23 @@ def test_sf10_control_a_readable_chain_reports_no_ancestor_error(store):
         )
         == ""
     )
+
+
+# ---- worker:lead is live exactly while a background task of the session runs ----------------
+
+
+@pytest.mark.parametrize(
+    ("tasks", "gone"),
+    [
+        ([{"id": "bgagent01", "type": "agent", "status": "running"}], False),
+        ([], True),
+    ],
+)
+def test_liveness_ladder_reads_worker_lead_by_the_lead_covered_rule(store, tasks, gone):
+    rid = S.add_item(store.wl, ME, "(%s) lead drives this inline" % ME, root=store.root)
+    until = WC.stamp_ahead(60)[:16] + "Z"
+    S.lease_item(store.wl, ME, rid, until, "lead", "x", worker_verified=True)
+    sid = ME + "-1111-2222-3333-444444444444"
+    event = {"background_tasks": tasks, "cwd": str(store.root), "session_id": sid}
+    gones = LV.ladder(items(store), sid, event, {})[3]
+    assert bool([g for g in gones if rid in g]) is gone, gones
