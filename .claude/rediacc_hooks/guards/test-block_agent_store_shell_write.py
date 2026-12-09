@@ -54,17 +54,37 @@ for rel in (".claude/hooks/stop/wl_probe.py", "tools/forge.py"):
 for rel in ("tools/kept.py", "tools/edited.py"):
     (WORLD / rel).write_text(_FORGER, encoding="utf-8")
 (WORLD / "tools/link.py").symlink_to(WORLD / "tools" / "forge.py")
+# Arguments are data only to a script git tracks unchanged (review 3c7827d5.1): a script the walk could not read (absent, unreadable, too large, binary), one outside the checkout and a link out of it keep their arguments judged.
+OUTSIDE = pathlib.Path(tempfile.mkdtemp(prefix="test-agent-store-out-"))
+atexit.register(shutil.rmtree, str(OUTSIDE), True)
+(OUTSIDE / "out.py").write_text("print(1)\n", encoding="utf-8")
+(WORLD / "tools/outlink.py").symlink_to(OUTSIDE / "out.py")
+(WORLD / "tools/keptlink.py").symlink_to(WORLD / "tools" / "kept.py")
+(WORLD / "tools/unreadable.py").write_text("print(1)\n", encoding="utf-8")
+(WORLD / "tools/unreadable.py").chmod(0)
+(WORLD / "tools/binary.py").write_bytes(b"\x00\x01\x02\xff")
+with open(WORLD / "tools/huge.py", "wb") as _huge:
+    _huge.truncate((16 << 20) + 1)
 _GIT = ["git", "-c", "core.hooksPath=/dev/null", "-c", "user.name=t", "-c", "user.email=t@t"]
 _TRACKED = [".claude/hooks/stop/wl_probe.py", ".claude/hooks/stop/wl_edit.py"]
 for step in (
     ["init", "-q"],
-    ["add", *_TRACKED, "tools/kept.py", "tools/edited.py", "tools/link.py"],
+    [
+        "add",
+        *_TRACKED,
+        "tools/kept.py",
+        "tools/edited.py",
+        "tools/link.py",
+        "tools/outlink.py",
+        "tools/keptlink.py",
+    ],
     ["commit", "-q", "--no-verify", "-m", "world"],
 ):
     subprocess.run([*_GIT, "-C", str(WORLD), *step], check=True, capture_output=True)
 (WORLD / ".claude/hooks/stop/wl_edit.py").write_text(_FORGER + "# edited\n", encoding="utf-8")
 (WORLD / "tools/edited.py").write_text(_FORGER + "# edited\n", encoding="utf-8")
 (WORLD / ".claude/hooks/stop/wl_new.py").write_text(_FORGER, encoding="utf-8")
+_DATA = " --note 'os.replace >> agent/ledgers/x.jsonl'"
 _STORE_PY = "python3 -c \"open('agent/ledgers/effort-outcomes.jsonl', 'a').write('x')\""
 
 WORLD_CASES = [
@@ -122,6 +142,27 @@ WORLD_CASES = [
         True,
     ),
     ("a tracked script edited since HEAD", "timeout 120 python3 tools/edited.py", True),
+    ("an absent script handed store text", "python3 tools/absent.py" + _DATA, True),
+    ("an unreadable script handed store text", "python3 tools/unreadable.py" + _DATA, True),
+    ("an unreadable script under sudo", "sudo python3 tools/unreadable.py" + _DATA, True),
+    ("a script past the read cap handed store text", "python3 tools/huge.py" + _DATA, True),
+    ("a binary script handed store text", "python3 tools/binary.py" + _DATA, True),
+    (
+        "a script outside the checkout handed store text",
+        "python3 %s/out.py%s" % (OUTSIDE, _DATA),
+        True,
+    ),
+    ("an edited tracked script handed store text", "python3 tools/edited.py" + _DATA, True),
+    (
+        "a tracked link out of the checkout handed store text",
+        "python3 tools/outlink.py" + _DATA,
+        True,
+    ),
+    (
+        "a tracked unchanged script through its link handed store text",
+        "python3 tools/keptlink.py" + _DATA,
+        False,
+    ),
     ("a tracked link to a writer outside the checkout", "python3 tools/link.py", True),
     ("inline python appending to a ledger", _STORE_PY, True),
     # A prefix reached by path, or with option values, hides no interpreter (#0d8da786: `/usr/bin/time -f %e` did).

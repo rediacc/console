@@ -421,8 +421,9 @@ def _offending(cmd, cwd, records):
         if not name.startswith(INTERPRETERS):
             continue
         text, kind = shellscan.interpreter_program(run, cmd, cwd)
-        # A script run by path that the walk does not read (tracked and unchanged, or absent) is reviewed code or nothing, and its argv is data handed to it: `worklist.py --update <me> <id> "os.replace >> agent/ledgers/x.jsonl"` writes no store (#0d8da786).
-        if kind is None and shellscan.script_target(run, cwd):
+        # A script run by path that git tracks unchanged from HEAD, links followed, is reviewed code, and its argv is data handed to it: `worklist.py --update <me> <id> "os.replace >> agent/ledgers/x.jsonl"` writes no store (#0d8da786). A script the walk left unread for any other reason (absent, or unreadable to the hook while `sudo` reads it) keeps its argv judged (review 3c7827d5.1).
+        target = shellscan.script_target(run, cwd) if kind is None else None
+        if target and os.path.isfile(target) and shellscan._tracked_unchanged(target):
             continue
         argv = " ".join(run.argv)
         if kind == "unjudgeable":
