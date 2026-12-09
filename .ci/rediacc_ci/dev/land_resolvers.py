@@ -832,6 +832,27 @@ def _tracked(root: pathlib.Path, repo: str) -> tuple[list[str] | None, str]:
     return [p for p in done.stdout.split("\0") if p], ""
 
 
+def _console_tracked(root: pathlib.Path) -> tuple[list[str] | None, str]:
+    """`_tracked` for the console, plus every file of each submodule under its console-relative path: a console rule may name a submodule's file (a registry output such as `private/account/web/...`), which the console's own index holds only as a gitlink."""
+    files, why = _tracked(root, CONSOLE)
+    if files is None:
+        return None, why
+    done = git_bounded.run(
+        ["git", "-C", str(root), "ls-files", "--stage", "-z"], capture_output=True, text=True
+    )
+    if done.returncode != 0:
+        return None, git_bounded.stderr_text(done) or "git ls-files --stage rc %d" % done.returncode
+    for entry in done.stdout.split("\0"):
+        meta, _, sub = entry.partition("\t")
+        if not meta.startswith("160000 "):
+            continue
+        inner, why = _tracked(root, sub)
+        if inner is None:
+            return None, "submodule %s: %s" % (sub, why)
+        files += ["%s/%s" % (sub, p) for p in inner]
+    return files, ""
+
+
 def _rule_findings(rule, tracked):
     findings = []
     for g in rule.globs:
@@ -858,7 +879,9 @@ def check(root) -> list[str]:
     findings, listings = [], {}
     for rule in table.rules:
         if rule.repo not in listings:
-            listings[rule.repo] = _tracked(root, rule.repo)
+            listings[rule.repo] = (
+                _console_tracked(root) if rule.repo == CONSOLE else _tracked(root, rule.repo)
+            )
         tracked, why = listings[rule.repo]
         if tracked is None:
             findings.append("%s: cannot list its tracked files: %s" % (rule.repo, why))

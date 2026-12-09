@@ -366,6 +366,36 @@ def test_check_refuses_an_unmatched_glob(tmp_path):
     assert any("matches no tracked file" in f for f in lr.check(root))
 
 
+def test_check_reads_a_console_glob_naming_a_submodule_file_through_that_submodules_index(tmp_path):
+    """A registry output such as `private/account/web/...` is tracked in the submodule, and the console index holds only the gitlink; the table check lists the submodule's files too."""
+    root = _check_tree(tmp_path, [LEDGER_RULE])
+    sub = root / "private/sub"
+    sub.mkdir(parents=True)
+    assert git(sub, "init", "-q").returncode == 0
+    write(sub, "web/h.json", "{}\n")
+    commit(sub, "sub")
+    assert git(root, "add", "private/sub").returncode == 0
+    commit(root, "gitlink")
+    hit = {"repo": ".", "glob": "private/sub/web/h.json", "resolver": "json-3way", "why": "w"}
+    miss = {
+        "repo": ".",
+        "glob": "private/sub/web/nowhere.json",
+        "resolver": "json-3way",
+        "why": "w",
+    }
+    assert lr.check(_rewrite_rules(root, [LEDGER_RULE, hit])) == []
+    findings = lr.check(_rewrite_rules(root, [LEDGER_RULE, miss]))
+    assert any(
+        "private/sub/web/nowhere.json" in f and "matches no tracked file" in f for f in findings
+    )
+
+
+def _rewrite_rules(root, rules):
+    (root / lr.CONFIG_REL).write_text(json.dumps({"schema": 1, "rules": rules}))
+    write(root, ".gitattributes", lr.render_block(lr.load_table(root)))
+    return root
+
+
 def test_check_refuses_an_unknown_registry_id(tmp_path):
     root = _check_tree(tmp_path, [LEDGER_RULE])
     bad = {"schema": 1, "rules": [LEDGER_RULE, {**CONTRACT_RULE, "from": "nope"}]}
