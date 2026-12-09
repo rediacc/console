@@ -164,7 +164,7 @@ def test_control_the_holder_fixture_holds_the_lock_and_a_c_script_does_not():
     )
     try:
         deadline = time.monotonic() + 10
-        while lp.proc_cmdline(real.pid)[1:3] != ["-m", "rediacc_ci"]:
+        while (lp.proc_cmdline(real.pid) or [])[1:3] != ["-m", "rediacc_ci"]:
             assert time.monotonic() < deadline, lp.proc_cmdline(real.pid)
             time.sleep(0.02)
         assert lp.land_holder_alive(real.pid)
