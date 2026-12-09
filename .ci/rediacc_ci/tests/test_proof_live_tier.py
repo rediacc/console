@@ -396,10 +396,12 @@ def test_each_row_defect_is_refused(
 
 
 def test_a_vm_phase_surface_needs_its_ladder_run() -> None:
+    """A bench account row is VM-free (agent/plans/PLAN-local-load-github-feed.md R4): a null ladder is valid, and so is the run id a row recorded before the proof order carries. CONTROL: a hostinger renet row with a null ladder is refused."""
     row = _account_row()
     assert LT.validate_row(row) == []
     _plant("ladder", {"vm": None})(row)
-    assert any("ladder.vm" in p for p in LT.validate_row(row))
+    assert LT.validate_row(row) == []
+    assert any("ladder.vm" in p for p in LT.validate_row(_renet_cli_only_row(None)))
 
 
 def _waived_account_row(waived: str) -> dict[str, Any]:
@@ -1191,3 +1193,34 @@ def test_a_tree_deploy_of_another_head_is_still_refused(world: World) -> None:
     row["deploy"]["inputs"] = "0" * 64
     _reid(row)
     assert "deploy.deployed_head is not the head" in LT.validate_row(row)
+
+
+# ------------------------------------------------------------------ the proof order (agent/plans/PLAN-local-load-github-feed.md R4, box LG6)
+
+
+def test_vm_free_is_bench_with_a_deploy_that_is_not_renet_hash():
+    checks = LT.registry()
+    smoke, renet = checks["account-smoke"], checks["renet-live"]
+    assert LT.vm_free("bench", smoke.deploy)
+    assert not LT.vm_free("hostinger", smoke.deploy)
+    assert not LT.vm_free("bench", LT.RENET_HASH)
+    assert not LT.vm_free("bench", "")  # an unknown deploy is never free
+    names = sorted(smoke.surfaces)
+    # Without a target the phases are the surfaces' own (the waived-row reading); a bench target charges none.
+    assert LT.ladder_phases(names, smoke) == frozenset({"account"})
+    assert LT.ladder_phases(names, smoke, "bench") == frozenset()
+    # A bench box whose check deploys renet-hash is still laddered.
+    on_bench = dataclasses.replace(renet, targets=("bench",))
+    assert LT.ladder_phases(["cli"], on_bench, "bench") == frozenset({"renet"})
+    assert LT.ladder_phases(["cli"], renet, "hostinger") == frozenset({"renet"})
+    # The ops-VM run is the VM proof itself: no ladder.
+    assert LT.ladder_phases(["cli"], renet, LT.VM_TARGET) == frozenset()
+
+
+def test_the_vm_target_is_registered_for_the_renet_check():
+    checks = LT.registry()
+    assert LT.VM_TARGET in checks["renet-live"].targets
+    runs = LT.expand(checks["renet-live"], LT.VM_TARGET)
+    assert runs, "the vm target expands"
+    assert all("--config" in r.argv and "dev" in r.argv for r in runs)
+    assert {r.machine for r in runs} == {"ops-worker"}

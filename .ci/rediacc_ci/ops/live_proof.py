@@ -1,6 +1,6 @@
-"""The live-proof recorder (agent/plans/PLAN-tested-on-bench.md Design item 4): run one registry check against bench or hostinger and, on a VERIFIED run, append its receipt row to the committed ledger.
+"""The live-proof recorder (agent/plans/PLAN-tested-on-bench.md Design item 4): run one registry check against bench, hostinger or the local ops VMs (`vm`) and, on a VERIFIED run, append its receipt row to the committed ledger.
 
-    PYTHONPATH=.ci python3 -m rediacc_ci.ops.live_proof record --plan <rel> --box <sig> --target bench|hostinger --check <id> [--region eu] [--machine <alias>] [--by <session>] [--vm-waived ASKED:<YYYY-MM-DDTHH:MM>Z] [--protected-stop-asked ASKED:<YYYY-MM-DDTHH:MM>Z] [--transcript <path>] [--write [--ledger-root <main checkout>]]
+    PYTHONPATH=.ci python3 -m rediacc_ci.ops.live_proof record --plan <rel> --box <sig> --target bench|hostinger|vm --check <id> [--region eu] [--machine <alias>] [--by <session>] [--vm-waived ASKED:<YYYY-MM-DDTHH:MM>Z] [--protected-stop-asked ASKED:<YYYY-MM-DDTHH:MM>Z] [--transcript <path>] [--write [--ledger-root <main checkout>]]
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.live_proof verify [--plan <rel>]
 
 RECORD. A dry run is the default; `--write` appends the row to `agent/ledgers/live-proof.jsonl`, and only a VERIFIED row. Every run, refused or not, keeps its full log at `.ci/cache/live-proof/<id>.log` (gitignored) and prints the id. There is no `--retro` (operator ruling 3): every receipt is a fresh run. Exit 0 VERIFIED, 1 FAILED or NOT_VERIFIED (nothing written), 2 a request the registry or the plan refuses (nothing run).
@@ -10,6 +10,8 @@ THE PROOF TREE (agent/plans/PLAN-proof-tree.md D5). `--ledger-root <main checkou
 What a request must name, all checked before anything runs: a live plan under `agent/plans/` whose `Live-Proof:` line declares the target; an open box of that plan (`--box`, its signature) whose `Accept: live-proof <target> <check-id> [args]` sub-line names this target, check and arguments; a registry check that runs on the target (`tiers.live.checks`, fixed argv, no passthrough); a machine alias from `tiers.live.targets.<target>.machines`, if any; and at least one surface the plan's Owns hit (`surfaces.owns_surfaces`) that the check covers and the target admits. Those surfaces are the row's.
 
 THE `_done/` DOOR (operator ruling #827dc647). A finished plan directly under `agent/plans/_done/` is admitted only when `check_plan_live_proof.py --owed <rel>` names the target (LP6 says this branch finished it without that receipt), the plan is not a stub, and the plan its `(moved <when> to <plan>) LP-<target>` note names (in the working text or at HEAD) no longer holds the box open. Only that plan is read: box signatures repeat across plans whose LP box text is templated. The plan never moves: its LP box comes back byte-identical and is recorded and ticked in place, and every check below applies unchanged. An `--owed` that cannot answer refuses the request. `_removed/` is never admitted.
+
+THE PROOF ORDER (agent/plans/PLAN-local-load-github-feed.md R4, `live_tier` PROOF ORDER). A VM-free box (target bench, a check whose deploy is not renet-hash) is charged no VM phase, so step 2 below asks it nothing: it runs whenever it is ready and counts when it passes. `--target vm` runs a machine check on the local ops VMs (`tiers.live.targets.vm`) for a box that accepts a machine target of the same check (`live-proof hostinger <check>`), declared by its plan; it too is charged no VM phase, and its VERIFIED row is written under target `vm`. A hostinger record then needs that row: after the ladder, `live_tier.vm_row_refusal` reads the ledger (the `--ledger-root` one when given) and refuses with the `--target vm` command when no `vm` row of the check sits at the head or at an ancestor with the same inputs; the row records the one it found as `ladder.vm_row`. `--vm-waived` lets such a run go on too, recorded as `ladder.vm_row_waived`.
 
 Then, in order, each a refusal that stops the run:
   1. identity: `receipt.identity` of those surfaces (a renet-hash check rebuilds `bin/renet` once through its registry `rebuild` argv), judged by `receipt.identity_refusal` (dirty-tree, checkout-mismatch, modified-checkout, build-mismatch, modified-build);
@@ -72,6 +74,7 @@ EXIT_VERIFIED = 0
 EXIT_REFUSED = 1
 EXIT_USAGE = 2
 CODE_LADDER = "ladder"
+CODE_VM_FIRST = "vm-first"
 CODE_FAILED = "check-failed"
 # A run a standing guard holds, not a defect of the head: the per-repo docker daemons still run a replaced renet (their cure interrupts every repo, so nobody runs it unasked), or the bench production guard refused a step's signer stop. NOT_VERIFIED, nothing written; the proof cycle prints it as held, not red.
 CODE_HELD = "held"
@@ -247,6 +250,10 @@ class World:
     now: Callable[[], str] = lambda: datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     environ: Mapping[str, str] = dataclasses.field(default_factory=lambda: dict(os.environ))
     asked: Callable[[str, str | None], bool] = asked_in_transcript
+    # The ledger rows a hostinger record reads for its `vm` row (`live_tier.vm_row_refusal`).
+    ledger_rows: Callable[[pathlib.Path], list[dict[str, Any]]] = lambda path: [
+        e.row for e in LT.read_ledger(path) if e.row is not None
+    ]
     transcript: str | None = dataclasses.field(
         default_factory=lambda: os.environ.get(TRANSCRIPT_ENV)
     )
@@ -367,9 +374,14 @@ def _read_plan(root: pathlib.Path, req: Request, check: LT.Check, world: World) 
                 f"{rel} is finished (Status: {header.status}); a receipt closes an open box"
             )
     proof = header.live_proof
-    if proof is None or req.target not in proof.targets:
-        declared = ", ".join(proof.targets) if proof is not None and proof.targets else "none"
-        raise RequestError(f"{rel} declares Live-Proof targets {declared}, not {req.target}")
+    declared_targets = tuple(proof.targets) if proof is not None else ()
+    # A `vm` run proves a machine box first, so its plan declares the machine target (module docstring, THE PROOF ORDER).
+    wants = LT.VM_FIRST_TARGETS if req.target == LT.VM_TARGET else (req.target,)
+    if not set(wants) & set(declared_targets):
+        declared = ", ".join(declared_targets) or "none"
+        raise RequestError(
+            f"{rel} declares Live-Proof targets {declared}, not {' or '.join(wants)}"
+        )
     owns = header.owns
     touched = S.owns_surfaces(owns.globs) if owns is not None else {}
     box = next((b for b in D.plan_boxes(text) if b.sig == req.box), None)
@@ -384,6 +396,14 @@ def _read_plan(root: pathlib.Path, req: Request, check: LT.Check, world: World) 
         raise RequestError(
             f"box {req.box} of {rel} carries no `Accept: live-proof <target> <check-id> [args]` line"
         )
+    if req.target == LT.VM_TARGET:
+        # The machine box's own Accept line, of the same check; its machine argument names a machine of that target, not an ops VM.
+        if accept.target not in LT.VM_FIRST_TARGETS or accept.check != check.id:
+            raise RequestError(
+                f"box {req.box} accepts `{_accept_text(accept)}`; a {LT.VM_TARGET} run proves a box that accepts "
+                f"`live-proof {'|'.join(LT.VM_FIRST_TARGETS)} {check.id}`"
+            )
+        return _Plan(rel, touched, accept)
     wanted = LT.Accept(req.target, check.id, tuple(LT.check_args(req.machine)))
     if accept != wanted:
         raise RequestError(
@@ -819,7 +839,8 @@ def record(
     refused = R.identity_refusal(ident, LT.judge_surfaces(names, check))
     if refused is not None:
         return _refuse(run, root, world, R.NOT_VERIFIED, refused.code, refused.message)
-    phases = LT.ladder_phases(names, check)
+    # A VM-free bench box and a `vm` run are charged no VM phase (live_tier PROOF ORDER).
+    phases = LT.ladder_phases(names, check, req.target)
     if phases:
         verdict = world.admit(
             root,
@@ -843,6 +864,24 @@ def record(
             run.ladder = {"vm": None, "waived": req.vm_waived, "head_tree": ident["tree"]}
         else:
             run.ladder = {"vm": (verdict.receipt or {}).get("runId")}
+    if req.target in LT.VM_FIRST_TARGETS:
+        ledger = LT.ledger_path(ledger_root if ledger_root is not None else root)
+        found, why = LT.vm_row_refusal(
+            root,
+            world.ledger_rows(ledger),
+            check,
+            names,
+            ident["head"],
+            ident["tree"],
+            LT.vm_row_command(req.plan, req.box, check.id),
+        )
+        if found is not None:
+            run.ladder["vm_row"] = found
+        elif req.vm_waived is None:
+            return _refuse(run, root, world, R.NOT_VERIFIED, CODE_VM_FIRST, str(why))
+        else:
+            log_.add(f"# vm row waived {req.vm_waived}: {why}")
+            run.ladder["vm_row_waived"] = req.vm_waived
     if cache is not None:
         deploy["source"] = check.deploy
         why = _cache_record(root, cache, run)

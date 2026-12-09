@@ -66,7 +66,7 @@ VM = "vm"
 BENCH = "bench"
 # The deploy a bench check's record comes from (`Check.deploy` of the live registry), and the module that writes it.
 BENCH_DEPLOYS = {"bench-cache": "deploy_bench", "bench-proxy-cache": "deploy_proxy"}
-# The `Needs:` values that do not wait on a VERIFIED vm:check: a ladder-charged box carrying one still runs when the vm lane is red (`bench-deploy` boxes of bench run only after the bench deploy is green, as every bench box does).
+# The `Needs:` values that do not wait on a VERIFIED vm:check: a ladder-charged box carrying one still runs when the vm lane is red (`bench-deploy` boxes of bench run only after the bench deploy is green, as every bench box does). A box VM-free by code (`live_tier.vm_free`: target bench, a deploy that is not renet-hash; agent/plans/PLAN-local-load-github-feed.md R4) is charged no ladder phase at all, so it never waits on the vm lane whatever its `Needs:` says.
 VM_FREE_NEEDS = frozenset({"none", "bench-deploy"})
 PLANS_GLOB = "agent/plans/PLAN-*.md"
 LOG_REL = pathlib.PurePath(".ci", "cache", "proof-cycle")
@@ -218,8 +218,8 @@ class Ladder:
 
 
 def live_targets():
-    """The live-proof recorder's targets (`tiers.live.targets` of the proof map), in map order."""
-    return list(S.MAP.live.get("targets") or {})
+    """The live-proof recorder's targets (`tiers.live.targets` of the proof map) the cycle runs a lane for, in map order. The ledger target `vm` (`live_tier.VM_TARGET`, a recorder run on the ops VMs that a hostinger record needs first) is no lane here: `vm` names the cycle's vm:check lane, and no plan accepts a `vm` box (the recorder takes a `vm` run for a box that accepts hostinger), so a hostinger box with no `vm` row is red with the recorder's own `--target vm` command."""
+    return [t for t in S.MAP.live.get("targets") or {} if t != LT.VM_TARGET]
 
 
 def known_targets():
@@ -274,7 +274,7 @@ def collect_boxes(tree, targets):
             phases: frozenset[str] = frozenset()
             if check is not None:
                 admitted = LT.row_surfaces(check.surfaces, check, accept.target)
-                phases = LT.ladder_phases(admitted, check)
+                phases = LT.ladder_phases(admitted, check, accept.target)
             need = ready.box_need(deps.box_block(text, box.line))
             found.append(
                 LiveBox(rel, box.sig, accept.target, accept.check, machine, deploy, phases, need)
@@ -379,7 +379,7 @@ def vm_full_command(tree, sha):
 
 
 def box_phases(tree, box):
-    """The VM phases the recorder's ladder charges for `box` (live_proof.record): `live_tier.ladder_phases` of the surfaces the plan's Owns hit, the check covers and the target admits. Empty when the row has no such surface (the recorder refuses that box itself) or no VM phase."""
+    """The VM phases the recorder's ladder charges for `box` (live_proof.record): `live_tier.ladder_phases` of the surfaces the plan's Owns hit, the check covers and the target admits, for the box's target. Empty when the row has no such surface (the recorder refuses that box itself), no VM phase, or the box is VM-free (`live_tier.vm_free`)."""
     deps = _hooks_module("wl_plandeps")
     check = LT.registry().get(box.check)
     if check is None:
@@ -387,7 +387,7 @@ def box_phases(tree, box):
     header = deps.parse_header((pathlib.Path(tree) / box.plan).read_text(encoding="utf-8"))
     touched = S.owns_surfaces(header.owns.globs) if header.owns is not None else {}
     names = LT.row_surfaces(touched, check, box.target)
-    return LT.ladder_phases(names, check) if names else frozenset()
+    return LT.ladder_phases(names, check, box.target) if names else frozenset()
 
 
 def head_tree_of(tree):
@@ -1095,10 +1095,9 @@ def _checked(ctx):
 
 
 def vm_red_split(charged):
-    """`(run, skipped)` of the ladder-charged boxes once the vm lane is red (consultant ruling 2026-12-07, worklist #e2b7df2d): a box whose `Needs:` does not name the VM (VM_FREE_NEEDS) still runs and the recorder judges its ladder itself; a `verified-vmcheck` box, and one whose need is unknown, is skipped."""
-    run = [b for b in charged if b.need in VM_FREE_NEEDS]
-    skipped = [b for b in charged if b.need not in VM_FREE_NEEDS]
-    return run, skipped
+    """`(run, skipped)` of the ladder-charged boxes once the vm lane is red (consultant ruling 2026-12-07, worklist #e2b7df2d): a box whose `Needs:` does not name the VM (VM_FREE_NEEDS) or that is VM-free by code (`live_tier.vm_free`) still runs and the recorder judges its ladder itself; a `verified-vmcheck` box, and one whose need is unknown, is skipped."""
+    free = [b for b in charged if b.need in VM_FREE_NEEDS or LT.vm_free(b.target, b.deploy)]
+    return free, [b for b in charged if b not in free]
 
 
 def _machines_of(box):

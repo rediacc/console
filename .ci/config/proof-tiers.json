@@ -15,7 +15,7 @@
         "private/renet/go.sum",
         "private/renet/embed-assets.lock.json"
       ],
-      "live": ["hostinger"],
+      "live": ["hostinger", "vm"],
       "local": ["vm-check", "hostinger", "e2e-local"],
       "renet_build": true
     },
@@ -24,13 +24,13 @@
         "packages/cli/src/remote/**",
         "packages/cli/src/services/repo/repo-key-deployment.ts"
       ],
-      "live": ["hostinger"],
+      "live": ["hostinger", "vm"],
       "local": ["vm-check", "hostinger", "e2e-local"],
       "renet_build": true
     },
     "cli": {
       "globs": ["packages/cli/src/**"],
-      "live": ["bench", "hostinger"],
+      "live": ["bench", "hostinger", "vm"],
       "local": ["bench-cli", "hostinger"],
       "renet_build": false
     },
@@ -494,7 +494,8 @@
       ],
       "targets": {
         "bench": {"origin_wk": "WK_BENCH_ORIGIN", "config": "eu-bench"},
-        "hostinger": {"config": "eu-bench", "machines": ["hostinger"]}
+        "hostinger": {"config": "eu-bench", "machines": ["hostinger"]},
+        "vm": {"config": "dev", "machines": ["ops-worker"]}
       },
       "checks": {
         "account-smoke": {
@@ -535,7 +536,7 @@
           ]
         },
         "renet-live": {
-          "targets": ["hostinger"],
+          "targets": ["hostinger", "vm"],
           "surfaces": ["renet", "cli-remote", "cli"],
           "deploy": "renet-hash",
           "per_machine": true,

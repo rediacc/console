@@ -10,6 +10,8 @@ RECORDED DEPLOYS ADMIT BY ANCESTRY PLUS DIGEST (agent/plans/PLAN-proof-tree.md D
 
 THE ROW (schema 1). `receipt.envelope` with `tier` `live`, plus `id`, `at`, `by`, `plan`, `box`, `target`, `region`, `deploy` (`surface`, `worker`, `version_id`, `source`, `deployed_head`, `confirmed_live`, and for a recorded deploy kind `inputs`, the record's digest of `DEPLOY_RECORD_SURFACES`), `check` (`id`, `args`, `argv` as one argv per step run, `rc`, `duration_s`, `log_sha256`, `tail`) and `ladder` (`vm`, the admitting VM run id, null only when `ladder_phases` is empty or when the row is WAIVED: `vm` null, `waived` the operator's `ASKED:<YYYY-MM-DDTHH:MM>Z` the recorder proved against the transcript, and `head_tree` the row's own tree, which `check:ci-plan-live-proof` reports as owed a VERIFIED `vm:check` until one covers that tree or a descendant). `id` is `receipt.row_id`. The full log stays in the gitignored `.ci/cache/live-proof/<id>.log`; `check.log_sha256` is its digest, and `validate_row` re-reads the log when it is present and refuses a mismatch (box V10).
 
+PROOF ORDER (agent/plans/PLAN-local-load-github-feed.md R4, box LG6). Defined by code, never by a box's prose: a box is VM-FREE when its target is `bench` and its check's `deploy` is not `renet-hash` (`vm_free`): it calls only the bench account server, so `ladder_phases(..., target)` charges it no VM phase, the recorder runs it whenever it is ready and the proof cycle never holds it on the vm lane. A box that needs a machine runs first on the local ops VMs under the ledger target `vm` (`VM_TARGET`, `tiers.live.targets.vm`: the dev config and the ops-VM alias), the same row shape as bench and hostinger, charged no VM phase either: that run is the VM proof the agent iterates on. A `hostinger` record (`VM_FIRST_TARGETS`) is refused unless the ledger holds a `vm` row of the same check at the same head or an ancestor whose inputs over the row's judge surfaces equal the head's (`vm_row_refusal`), and the hostinger row names it in `ladder.vm_row`; the full `vm:check` ladder still gates hostinger, and `--vm-waived` stays the one escape from both. A `vm` record is taken for a box that accepts a machine target (`live-proof hostinger <check>`) of the same check.
+
 JUDGE SURFACES. A row is judged by `receipt.identity_refusal` over its surfaces, plus `renet` for a `renet-hash` check: that deploy IS the renet binary, so its build and the renet checkout are judged even when the plan touched only the CLI. The same set decides the ladder (`ladder_phases`): a `renet-hash` check provisions that binary on a real machine, so its row needs the VM run that admitted the renet phase, and a null `ladder.vm` is refused even for a CLI-only plan; a `tree` check that provisions nothing keeps the phases of its own surfaces.
 """
 
@@ -67,6 +69,9 @@ LIVE_KEYS = ("id", "at", "by", "plan", "box", "target", "region", "deploy", "che
 # The checkout's regions, for a request (`live_proof --region`); a receipt row is checked against the regions of its own tree in `validate_row`.
 REGIONS = region_reader.Lazy(region_reader.region_ids)
 BENCH_TARGET = "bench"
+# The ledger target of a live run on the local ops VMs (module docstring, PROOF ORDER), and the targets whose record needs a `vm` row of the same check first.
+VM_TARGET = "vm"
+VM_FIRST_TARGETS = ("hostinger",)
 BENCH_REGIONS_REL = "regions.json"
 MACHINE = "machine"
 # A shell or a no-op as a step's program is a free command or a check that cannot fail.
@@ -541,9 +546,74 @@ def judge_surfaces(surfaces: Iterable[str], check: Check | None) -> frozenset[st
     return frozenset(out)
 
 
-def ladder_phases(surfaces: Iterable[str], check: Check | None) -> frozenset[str]:
-    """The VM phases whose run must admit a row's head before the live run: those of its judge surfaces, so a renet-hash deploy needs the renet phase even when the plan touched only the CLI."""
+def vm_free(target: str | None, deploy: str | None) -> bool:
+    """Whether a box of `target` whose check deploys `deploy` is VM-free (module docstring, PROOF ORDER): target `bench` and a known deploy that is not `renet-hash`."""
+    return target == BENCH_TARGET and deploy in DEPLOY_KINDS and deploy != RENET_HASH
+
+
+def ladder_phases(
+    surfaces: Iterable[str], check: Check | None, target: str | None = None
+) -> frozenset[str]:
+    """The VM phases whose run must admit a row's head before the live run: those of its judge surfaces, so a renet-hash deploy needs the renet phase even when the plan touched only the CLI. With `target`, a VM-free box (`vm_free`) and a `vm` run are charged none (module docstring, PROOF ORDER); without it the phases are the surfaces' own, the reading `check:ci-plan-live-proof` applies to a waived row."""
+    if target == VM_TARGET or (
+        target is not None and check is not None and vm_free(target, check.deploy)
+    ):
+        return frozenset()
     return S.phases_for(judge_surfaces(surfaces, check))
+
+
+def vm_row_command(plan: str, box: str, check: str) -> str:
+    """The recorder call that writes the `vm` row a hostinger record needs."""
+    return (
+        "PYTHONPATH=.ci python3 -m rediacc_ci.ops.live_proof record --plan %s --box %s --target %s --check %s --write"
+        % (plan, box, VM_TARGET, check)
+    )
+
+
+def vm_row_refusal(
+    root: pathlib.Path,
+    rows: Iterable[dict[str, Any]],
+    check: Check,
+    surfaces: Collection[str],
+    head: str,
+    tree: str,
+    command: str,
+) -> tuple[str | None, str | None]:
+    """(the id of the `vm` row that admits a hostinger record of `check` at `head`, None) or (None, why not). A row admits when its target is `vm`, its check is `check`, its status VERIFIED, and its head is `head`, or an ancestor of it whose inputs over the judge surfaces (`judge_surfaces`) at the row's tree equal those at `tree` (module docstring, PROOF ORDER). The refusal names the missing row and `command`."""
+    judged = sorted(judge_surfaces(surfaces, check))
+    at_head: str | None = None
+    seen: list[str] = []
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        if row.get("target") != VM_TARGET or (row.get("check") or {}).get("id") != check.id:
+            continue
+        if row.get("status") != R.VERIFIED:
+            continue
+        rid, cut, cut_tree = (
+            str(row.get("id")),
+            str(row.get("head") or ""),
+            str(row.get("tree") or ""),
+        )
+        seen.append(rid)
+        if cut == head:
+            return rid, None
+        if not cut or _is_ancestor(root, cut, head) is not True:
+            continue
+        if at_head is None:
+            at_head = S.inputs(root, tree, judged) or ""
+        if at_head and S.inputs(root, cut_tree, judged) == at_head:
+            return rid, None
+    where = (
+        "no `vm` row of check %s is in the ledger" % check.id
+        if not seen
+        else "none of the %d `vm` row(s) of check %s (%s) is at head %s or an ancestor with the same %s inputs"
+        % (len(seen), check.id, ", ".join(seen[:3]), head[:12], ", ".join(judged))
+    )
+    return None, (
+        "a hostinger run needs the same check passed on the local ops VMs first: %s; record it with `%s`"
+        % (where, command)
+    )
 
 
 def row_surfaces(touched: Iterable[str], check: Check, target: str) -> list[str]:
@@ -811,18 +881,36 @@ def _surface_problems(row: dict[str, Any], check: Check | None) -> list[str]:
     if not isinstance(ladder, dict) or "vm" not in ladder:
         out.append("ladder is not an object with vm")
     else:
-        out.extend(_ladder_problems(row, ladder, bool(ladder_phases(names, check))))
+        out.extend(
+            _ladder_problems(
+                row,
+                ladder,
+                bool(ladder_phases(names, check)),
+                bool(ladder_phases(names, check, str(target))),
+            )
+        )
     return out
 
 
-def _ladder_problems(row: dict[str, Any], ladder: dict[str, Any], phased: bool) -> list[str]:
-    """A phased row carries the admitting VM run id, or a waiver (`waived`, `head_tree`) and no run id; an unphased row carries no waiver."""
+def _ladder_problems(
+    row: dict[str, Any], ladder: dict[str, Any], phased: bool, required: bool | None = None
+) -> list[str]:
+    """A row whose ladder is `required` (its phases for its target; a VM-free bench row and a `vm` row have none) carries the admitting VM run id, or a waiver (`waived`, `head_tree`) and no run id; a row with no VM phase at all (`phased`, the surfaces' own) carries no waiver. A VM-free row recorded before the proof order may still carry a run id or a waiver of its surfaces' phases. `vm_row`, when present, is the id of the `vm` row a hostinger run named, and `vm_row_waived` the `--vm-waived` token a hostinger run with no such row went on under."""
+    required = phased if required is None else required
     vm_ok = isinstance(ladder["vm"], str) and bool(ladder["vm"])
-    if "waived" not in ladder:
-        if phased and not vm_ok:
-            return ["a surface or deploy with a VM phase needs ladder.vm, the admitting VM run id"]
-        return []
     out: list[str] = []
+    if "vm_row" in ladder and not (isinstance(ladder["vm_row"], str) and ladder["vm_row"]):
+        out.append("ladder.vm_row is not a row id")
+    if "vm_row_waived" in ladder and not (
+        isinstance(ladder["vm_row_waived"], str) and WAIVED_RE.fullmatch(ladder["vm_row_waived"])
+    ):
+        out.append("ladder.vm_row_waived is not ASKED:<YYYY-MM-DDTHH:MM>Z")
+    if "waived" not in ladder:
+        if required and not vm_ok:
+            out.append(
+                "a surface or deploy with a VM phase needs ladder.vm, the admitting VM run id"
+            )
+        return out
     if not phased:
         out.append("ladder.waived on a row with no VM phase to waive")
     if ladder["vm"] is not None:

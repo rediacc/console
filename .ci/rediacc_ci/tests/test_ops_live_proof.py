@@ -175,14 +175,29 @@ class Bed:
     def root(self) -> pathlib.Path:
         return self.world.root
 
-    def lp_world(self, admit: Callable[..., R.Verdict] = _admits) -> LP.World:
+    def lp_world(
+        self, admit: Callable[..., R.Verdict] = _admits, ledger_rows: Any = None
+    ) -> LP.World:
+        """The recorder's world over the fake. A hostinger record needs a `vm` row of its check first (live_tier PROOF ORDER); unless `ledger_rows` is given, the ledger it reads holds one at the current head, so the cases about everything else reach their own subject. The PROOF ORDER cases pass the real reader."""
         return LP.World(
             run=self.fake.run,
             read_build=self.fake.read_build,
             admit=admit,
             now=lambda: "2026-10-28T10:00:00Z",
             environ=dict(ENVIRON),
+            ledger_rows=ledger_rows or (lambda _path: [self.vm_row()]),
         )
+
+    def vm_row(self, check: str = "renet-live", head: str = "HEAD") -> dict[str, Any]:
+        """A VERIFIED `vm` row of `check` at `head` (the fields `live_tier.vm_row_refusal` reads)."""
+        return {
+            "id": "lp-vm-fixture",
+            "target": LT.VM_TARGET,
+            "status": R.VERIFIED,
+            "check": {"id": check},
+            "head": _git_out(self.root, "rev-parse", head),
+            "tree": _git_out(self.root, "rev-parse", head + "^{tree}"),
+        }
 
     def request(self, check: str, target: str = "bench", **over: Any) -> LP.Request:
         box = {
@@ -232,6 +247,12 @@ class Bed:
 
     def ledger(self) -> list[dict[str, Any]]:
         return [e.row for e in LT.read_ledger(LT.ledger_path(self.root)) if e.row is not None]
+
+
+def _git_out(root: pathlib.Path, *args: str) -> str:
+    return subprocess.run(
+        ["git", "-C", str(root), *args], capture_output=True, text=True, check=True, env=ENV
+    ).stdout.strip()
 
 
 @pytest.fixture
@@ -284,7 +305,7 @@ def test_an_account_run_reads_the_bench_record_and_confirms_it_through_wrangler(
     assert out.row is not None
     assert out.row["deploy"]["version_id"] == UUID
     assert out.row["deploy"]["source"] == "bench-cache"
-    assert out.row["ladder"] == {"vm": "vmc-fixture-1"}
+    assert out.row["ladder"] == {"vm": None}  # VM-free: a bench box whose deploy is not renet-hash
     assert bed.fake.ran("curl") == 2
     assert bed.fake.ran("wrangler") == 1
     env = bed.fake.envs[[bed.fake.key(c) for c in bed.fake.calls].index("wrangler")]
@@ -351,7 +372,7 @@ def test_the_real_ladder_admits_a_verified_vm_receipt_of_the_same_tree(bed: Bed)
     out = bed.record(bed.request("renet-live", target="hostinger"), admit=vm_tier.admit)
     assert out.status == R.VERIFIED, out.message
     assert out.row is not None
-    assert out.row["ladder"] == {"vm": "vmc-real-1"}
+    assert out.row["ladder"] == {"vm": "vmc-real-1", "vm_row": "lp-vm-fixture"}
 
 
 def _renet_receipt_then_account_commit(bed: Bed, *, inputs_by: bool) -> None:
@@ -393,7 +414,7 @@ def test_the_ladder_admits_a_renet_row_after_an_account_only_commit_by_its_phase
     out = bed.record(bed.request("renet-live", target="hostinger"), admit=vm_tier.admit)
     assert out.status == R.VERIFIED, out.message
     assert out.row is not None
-    assert out.row["ladder"] == {"vm": "vmc-phase-1"}
+    assert out.row["ladder"] == {"vm": "vmc-phase-1", "vm_row": "lp-vm-fixture"}
 
 
 def test_the_ladder_refuses_that_row_when_the_receipt_has_no_inputs_by(bed: Bed) -> None:
@@ -404,12 +425,14 @@ def test_the_ladder_refuses_that_row_when_the_receipt_has_no_inputs_by(bed: Bed)
     assert "other-inputs" in out.message
 
 
-def test_the_ladder_refuses_an_account_row_after_the_account_commit(bed: Bed) -> None:
+def test_an_account_row_after_the_account_commit_asks_no_vm_receipt(bed: Bed) -> None:
+    """The account commit leaves no VM receipt for the account phase, and a bench account box is VM-free (agent/plans/PLAN-local-load-github-feed.md R4): it records VERIFIED with no ladder. Before the proof order this run was refused `other-inputs`."""
     _renet_receipt_then_account_commit(bed, inputs_by=True)
     bed.bench_json()
     out = bed.record(bed.request("account-smoke", region="eu"), admit=vm_tier.admit)
-    assert (out.status, out.code) == (R.NOT_VERIFIED, LP.CODE_LADDER)
-    assert "other-inputs" in out.message
+    assert out.status == R.VERIFIED, out.message
+    assert out.row is not None
+    assert out.row["ladder"] == {"vm": None}
 
 
 def test_the_ladder_passes_the_head_trees_per_phase_digests(bed: Bed) -> None:
@@ -969,7 +992,7 @@ def test_a_renet_hash_run_on_a_cli_only_plan_records_the_renet_phase_vm_run(bed:
     assert out.row["surfaces"] == ["cli"], "the control: the plan touches the CLI alone"
     assert S.phases_for(out.row["surfaces"]) == frozenset(), "the CLI surface has no VM phase"
     assert admit.phases == [frozenset({"renet"})], "the renet-hash deploy asks for the renet phase"
-    assert out.row["ladder"] == {"vm": "vmc-fixture-1"}
+    assert out.row["ladder"] == {"vm": "vmc-fixture-1", "vm_row": "lp-vm-fixture"}
     code, lines = LP.verify(bed.root, PLAN_REL)
     assert code == 0, lines
 
@@ -1262,7 +1285,12 @@ def test_a_proven_waiver_lets_a_ladder_failing_run_record_a_waived_row(bed: Bed)
     out = bed.record(req, world=_waiver_world(bed, _Asked()), write=True)
     assert out.status == R.VERIFIED, out.message
     assert out.row is not None
-    assert out.row["ladder"] == {"vm": None, "waived": ASKED, "head_tree": out.row["tree"]}
+    assert out.row["ladder"] == {
+        "vm": None,
+        "waived": ASKED,
+        "head_tree": out.row["tree"],
+        "vm_row": "lp-vm-fixture",
+    }
     assert "waived" in out.message
     assert out.row["tree"][:12] in out.message
     assert [bed.fake.key(c) for c in bed.fake.calls] == ["status", "hash"], "the steps ran"
@@ -1279,7 +1307,9 @@ def test_a_waiver_on_a_run_the_ladder_admits_records_the_vm_run(bed: Bed) -> Non
     out = bed.record(req, world=_waiver_world(bed, _Asked(), admit=_admits))
     assert out.status == R.VERIFIED, out.message
     assert out.row is not None
-    assert out.row["ladder"] == {"vm": "vmc-fixture-1"}, "an admitted ladder needs no waiver"
+    assert out.row["ladder"] == {"vm": "vmc-fixture-1", "vm_row": "lp-vm-fixture"}, (
+        "an admitted ladder needs no waiver"
+    )
 
 
 def _set(key: str, value: Any) -> Callable[[dict[str, Any]], None]:
@@ -2099,3 +2129,92 @@ def test_the_command_line_takes_protected_stop_asked() -> None:
         ]
     )
     assert args.protected_stop_asked == STOP_ASKED
+
+
+# ------------------------------------------------------------------ the proof order (agent/plans/PLAN-local-load-github-feed.md R4, box LG6)
+
+
+def test_a_vm_free_bench_box_runs_with_no_verified_vm_check(bed: Bed) -> None:
+    """A bench box whose check does not deploy renet-hash only calls the bench account server: the recorder charges it no VM phase, so it records VERIFIED with no vm:check receipt at all. CONTROL: the same refusing admit still refuses a hostinger renet-hash box."""
+    bed.bench_json()
+    admit = _Recorder()
+    out = bed.record(bed.request("account-smoke"), admit=admit)
+    assert out.status == R.VERIFIED, out.message
+    assert admit.phases == [], "a VM-free box asks for no VM run"
+    assert out.row is not None
+    assert out.row["ladder"] == {"vm": None}
+    assert LT.validate_row(out.row) == []
+    refused = bed.record(bed.request("renet-live", target="hostinger"), admit=_refuses)
+    assert (refused.status, refused.code) == (R.NOT_VERIFIED, LP.CODE_LADDER)
+
+
+def test_a_hostinger_record_with_no_vm_row_is_refused_with_the_vm_command(bed: Bed) -> None:
+    world = bed.lp_world(ledger_rows=lambda _path: [])
+    out = bed.record(bed.request("renet-live", target="hostinger"), world=world, write=True)
+    assert (out.status, out.code) == (R.NOT_VERIFIED, LP.CODE_VM_FIRST)
+    assert "no `vm` row of check renet-live is in the ledger" in out.message, out.message
+    assert "--target vm --check renet-live --write" in out.message, out.message
+    assert bed.fake.calls == [], "nothing reaches hostinger before the same check passed on a VM"
+    assert bed.ledger() == []
+
+
+def test_a_vm_row_of_another_check_or_an_off_branch_head_does_not_admit(bed: Bed) -> None:
+    other = {**bed.vm_row(), "check": {"id": "cli-bench"}}
+    foreign = {**bed.vm_row(), "head": "f" * 40, "tree": "f" * 40}
+    world = bed.lp_world(ledger_rows=lambda _path: [other, foreign])
+    out = bed.record(bed.request("renet-live", target="hostinger"), world=world)
+    assert out.code == LP.CODE_VM_FIRST, out.message
+    assert "none of the 1 `vm` row(s) of check renet-live" in out.message, out.message
+
+
+def test_a_vm_row_at_an_ancestor_with_the_same_inputs_admits(bed: Bed) -> None:
+    """A later commit outside the renet-live surfaces keeps the vm row; the hostinger row names it."""
+    row = bed.vm_row()
+    _write(bed.root, "docs/note.md", "a doc outside every surface\n")
+    _commit(bed.root, "docs")
+    world = bed.lp_world(ledger_rows=lambda _path: [row])
+    out = bed.record(bed.request("renet-live", target="hostinger"), world=world)
+    assert out.status == R.VERIFIED, out.message
+    assert out.row is not None
+    assert out.row["ladder"] == {"vm": "vmc-fixture-1", "vm_row": "lp-vm-fixture"}
+    assert LT.validate_row(out.row) == []
+
+
+def test_the_vm_waiver_lets_a_hostinger_run_without_a_vm_row_go_on(bed: Bed) -> None:
+    world = dataclasses.replace(
+        bed.lp_world(ledger_rows=lambda _path: []), asked=lambda _t, _p: True, transcript="t"
+    )
+    req = dataclasses.replace(
+        bed.request("renet-live", target="hostinger"), vm_waived="ASKED:2026-12-09T10:04Z"
+    )
+    out = bed.record(req, world=world)
+    assert out.status == R.VERIFIED, out.message
+    assert out.row is not None
+    assert out.row["ladder"]["vm_row_waived"] == "ASKED:2026-12-09T10:04Z"
+    assert LT.validate_row(out.row) == []
+
+
+def test_target_vm_writes_a_vm_row_that_then_admits_hostinger(bed: Bed) -> None:
+    """`--target vm` proves the hostinger box's check on the ops VMs with no VM ladder and writes a `vm` row; the hostinger record then reads that very row from the real ledger."""
+    admit = _Recorder()
+    out = bed.record(bed.request("renet-live", target=LT.VM_TARGET), admit=admit, write=True)
+    assert out.status == R.VERIFIED, out.message
+    assert out.row is not None
+    assert out.row["target"] == "vm"
+    assert out.row["ladder"] == {"vm": None}
+    assert admit.phases == [], "the VM run is the proof; it waits on no vm:check"
+    assert any("--config dev" in " ".join(c) and "ops-worker" in c for c in bed.fake.calls)
+    assert [r["target"] for r in bed.ledger()] == ["vm"]
+    code, lines = LP.verify(bed.root, PLAN_REL)
+    assert code == 0, lines
+    world = bed.lp_world(ledger_rows=LP.World.ledger_rows)
+    host = bed.record(bed.request("renet-live", target="hostinger"), world=world)
+    assert host.status == R.VERIFIED, host.message
+    assert host.row is not None
+    assert host.row["ladder"]["vm_row"] == out.row["id"]
+
+
+def test_target_vm_needs_a_box_that_accepts_a_machine_target_of_the_same_check(bed: Bed) -> None:
+    req = dataclasses.replace(bed.request("cli-bench"), target=LT.VM_TARGET, check="renet-live")
+    with pytest.raises(LP.RequestError, match="a vm run proves a box that accepts"):
+        bed.record(req)
