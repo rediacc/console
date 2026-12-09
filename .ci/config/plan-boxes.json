@@ -2855,18 +2855,18 @@
       "owner": "164e0358",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 4,
-      "done": 3,
+      "open": 3,
+      "done": 4,
       "open_sigs": [
         "37b4ad99",
         "8b18e64a",
-        "a10f7fd1",
         "f255e09f"
       ],
       "done_sigs": [
         "0008c5c0",
         "1919d18b",
-        "7238f54e"
+        "7238f54e",
+        "a10f7fd1"
       ]
     },
     "agent/plans/PLAN-fu-foundation.md": {
@@ -2874,11 +2874,10 @@
       "owner": "164e0358",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 16,
-      "done": 8,
+      "open": 15,
+      "done": 9,
       "open_sigs": [
         "308ef8f8",
-        "39d80499",
         "3c5e5d07",
         "3f8684bf",
         "4da7580e",
@@ -2897,6 +2896,7 @@
       "done_sigs": [
         "2a8a26be",
         "380cd5ef",
+        "39d80499",
         "4c68f124",
         "7c118b60",
         "88947d90",

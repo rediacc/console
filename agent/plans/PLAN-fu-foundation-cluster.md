@@ -41,10 +41,11 @@ For every writer box the failing test and its fix land in one commit, with the r
   Owns: private/renet/pkg/inventory/kube.go (new). Tests first: a fixture pod list yields no inventory today.
   Accept: `cd private/renet && go test ./pkg/inventory/...` rc 0
     (ticked) 2026-12-07T17:57:24Z by d778be9d: box judge tick: landed commit:964b1acb4678 commit:549f3c657d07 commit:20e9c33610a6; 4/4 clause(s) met; accept: 1 command(s) rc 0
-- [ ] FC2 [writer] Fork role from renet state rather than the fork's own file (private/renet/cmd/renet/repository_fork_kube.go:151-161); CronJob suspension and worker scale-down in fork namespaces.
+- [x] FC2 [writer] Fork role from renet state rather than the fork's own file (private/renet/cmd/renet/repository_fork_kube.go:151-161); CronJob suspension and worker scale-down in fork namespaces.
   Depends on: PLAN-fu-security-now.md#FS6.
   Owns: private/renet/cmd/renet/repository_fork_kube.go, private/renet/pkg/kube/distro/prepfork.go. Tests first: a fork CronJob stays unsuspended today.
   Accept: `cd private/renet && go test ./cmd/renet/ -run 'ForkKube' && go test ./pkg/kube/...` rc 0
+    (ticked) 2026-12-09T22:09:34Z by d778be9d: landed in renet e7233404 inside console gitlink a7b50c7b6e; accept go test ./cmd/renet/ -run ForkKube and ./pkg/kube/... rc=0 commit:a7b50c7b6e
 - [x] FC3 [writer] Egress-deny NetworkPolicy for fork namespaces (private/renet/pkg/reporuntime/kube_templates.go:53-57).
   Depends on: PLAN-fu-security-now.md#FS6.
   Owns: private/renet/pkg/reporuntime/kube_templates.go. Tests first: the rendered templates lack the policy today.
