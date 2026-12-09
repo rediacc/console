@@ -63,3 +63,19 @@ export function correctedCommands(form: string): string[] {
   const candidates = spans.length > 0 ? spans : [form.trim()];
   return candidates.filter((c) => /^(?:\.\/)?rdc(?:\.sh)?\s/.test(c));
 }
+
+/** A signed plan box is a record: its text cannot be edited without changing its signature, so it is not held to the CLI example grammar. */
+export function isPlanRecordFile(relPath: string): boolean {
+  return /^agent\/plans\/PLAN-[^/]+\.md$/.test(relPath);
+}
+
+/** The text with every plan box (the box line plus its indented continuation, tick and correction lines) blanked line for line. Prose between boxes stays. */
+export function maskPlanBoxes(content: string): string {
+  const lines = content.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    if (!BOX_LINE.test(lines[i])) continue;
+    lines[i] = '';
+    while (i + 1 < lines.length && /^\s+\S/.test(lines[i + 1])) lines[++i] = '';
+  }
+  return lines.join('\n');
+}

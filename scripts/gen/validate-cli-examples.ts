@@ -25,6 +25,8 @@ import '../__tests__/positional-cli-detector.control.ts';
 import '../__tests__/corrected-box.control.ts';
 // Same for the English noun: `an rdc command` in a comment is prose, not a subcommand called command
 import '../__tests__/command-noun.control.ts';
+// Same for the scan scope: tracked files only, and signed plan boxes are records
+import '../__tests__/tracked-scope.control.ts';
 // Curated contract examples (also parsed and gated by the contract generator;
 // validated here too so this script stays the one place that proves every `rdc …` line in the repo against the command tree)
 import { COMMAND_EXAMPLES } from '../../packages/cli/src/config/command-docs.ts';
@@ -37,6 +39,8 @@ import {
 
 // Shared stale-command-path detector (commands that no longer exist)
 import { correctedCommands, findCorrectedBoxes, maskCorrectedBoxes } from '../lib/corrected-box.ts';
+import { isPlanRecordFile, maskPlanBoxes } from '../lib/corrected-box.ts';
+import { onlyTracked, trackedFiles } from '../lib/tracked-files.ts';
 import { scanShellText, scanSourceOptions, scanSourceText } from '../lib/command-path-checker.ts';
 // Shared positional-syntax detector (zero-positional commands)
 import { scanText as scanPositional } from '../lib/positional-cli-detector.ts';
@@ -668,7 +672,7 @@ async function scanForStaleCommandPaths(violations: Violation[]): Promise<void> 
   for (const pattern of COMMAND_PATH_GLOBS) {
     files.push(...(await glob(pattern, { cwd: ROOT, absolute: false })));
   }
-  const unique = [...new Set(files)]
+  const unique = onlyTracked([...new Set(files)], trackedFiles(ROOT))
     .filter((f) => !isExcluded(f) && !COMMAND_PATH_IGNORE.test(f))
     .sort((a, b) => Number(a > b) - Number(a < b));
 
@@ -744,7 +748,8 @@ async function main(): Promise<void> {
   }
 
   // Deduplicate, minus the evidence documents (see EXCLUDED_FILES)
-  const uniqueFiles = [...new Set(files)]
+  // Tracked files only: the verdict must not depend on scratch a session left on disk (an untracked note quoting a bad example turned the gate red).
+  const uniqueFiles = onlyTracked([...new Set(files)], trackedFiles(ROOT))
     .filter((f) => !isExcluded(f))
     .sort((a, b) => Number(a > b) - Number(a < b));
 
@@ -758,6 +763,9 @@ async function main(): Promise<void> {
     const ext = path.extname(relPath);
 
     // A plan box corrected by a sanctioned `(corrected ASKED:<minute>Z) <form>` sub-line is skipped, and the corrected form is validated in its place.
+    // A signed plan box is a record (its text cannot change without changing its signature), so plan boxes are blanked here and only the plan's prose is validated.
+    if (isPlanRecordFile(relPath)) content = maskPlanBoxes(content);
+
     if (ext === '.md') {
       const lines = content.split(/\r?\n/);
       for (const box of findCorrectedBoxes(lines))
