@@ -16,7 +16,8 @@ RULE T: WHERE THIS DELIBERATELY DIFFERS FROM THE BASH (each pinned by a test in 
   1. THE GATEWAY DOES NOT INHERIT THE SANDBOX. `universe.sh` exported its throwaway `XDG_CONFIG_HOME` before restarting the gateway, and the gateway's secret loader (`bws_env`) looks for the Bitwarden bootstrap token under `${XDG_CONFIG_HOME}/rediacc/`: it found none and the drill died with "The dev gateway exited during startup" on every run since secrets moved to Bitwarden (run live 2026-10-01; the bash passes only when `BWS_ACCESS_TOKEN` happens to be exported). The sandbox applies to the `rdc` commands under test (`Drill.cli_env`); the gateway is started with the environment the drill itself was started with (`Drill.gateway_env`).
   2. JSON EXPRESSIONS ARE PATHS, NOT EVALUATED CODE. `drill_json` ran the caller's expression through node's `new Function`, and every failure inside it (a parse error, a typo) collapsed to an empty string indistinguishable from an absent field. `json_get` takes a path (`data.name`, `errors[0].code`) and distinguishes "absent" (empty string, the bash's answer) from "unparseable input" (`<unparseable>`), which an assertion reports as such.
   3. THE TEARDOWN REPORTS WHAT IT COULD NOT STOP. The bash swallowed every failure (`|| true`) so a surviving gateway left no trace; each step now records its failure on stderr and the teardown still completes.
-  4. THE SWEEP NEVER KILLS A GATEWAY THE DRILL DID NOT START, AND A REPLACED GATEWAY LEAVES ONE RUNNING. `drill_gateway_stop` swept `lsof -ti:<port>` .. `<port>+2` with `kill -9` whenever `DRILL_GATEWAY_PORT` was set, and the `--no-restart` path sets it for a gateway the operator started: every `--no-restart` drill ended by SIGKILLing the gateway it had been told to reuse (or whatever else listened on those ports). The sweep now runs only after this run stopped a process group of its own. `restart_gateway` itself still stops a healthy gateway it finds (`stop_worktree_stack`) and starts the drill's own; when it did, the teardown detaches the drill's gateway instead of killing it, so a later consumer that skips a restart (vm:check's renet-only P4) still finds one running. The original process is not brought back.
+  4. THE SWEEP NEVER KILLS A GATEWAY THE DRILL DID NOT START, AND THE TEARDOWN STOPS EVERY GATEWAY THE DRILL DID. `drill_gateway_stop` swept `lsof -ti:<port>` .. `<port>+2` with `kill -9` whenever `DRILL_GATEWAY_PORT` was set, and the `--no-restart` path sets it for a gateway the operator started: every `--no-restart` drill ended by SIGKILLing the gateway it had been told to reuse (or whatever else listened on those ports). The sweep now runs only after this run stopped a process group of its own. `restart_gateway` itself still stops a healthy gateway it finds (`stop_worktree_stack`) and starts the drill's own; the teardown stops that one too, whether or not another gateway was running first (it used to detach it, which left a replacement nobody owned running after every drill, 2026-12-09). The original process is not brought back. A caller that wants its gateway to outlive the run says so with `detach_gateway` (vm:check's A0).
+  7. A STOPPING SIGNAL RUNS THE TEARDOWN. SIGTERM and SIGHUP end a Python process without running `finally`, so a drill stopped by the harness or a closed terminal left its gateway running. `exit_on_signals` turns them into `SystemExit(128 + signal)` for the drill's `main`, whose `finally` then stops what it started.
   5. STAYS OUT OF THE FAILURE REPORT. `drill_run env REDIACC_TOKEN=<token> REDIACC_MACHINE_SECRET=<secret> rdc ...` recorded the whole `env` line as the command, and every failed assertion printed it ("command : ...") to stderr, which in CI is a log: the account token and the machine secret landed there. `run_with` passes the variables through the child's environment and records only the command.
   6. `urllib`, NOT `curl` AND `node`. The API helpers, the port probe (`free_port`) and the offline shim (`Shim`, an in-process threaded TCP forwarder) no longer need curl, node or a generated `proxy.js`.
 """
@@ -51,8 +52,10 @@ from rediacc_ci.ops import totp
 
 if TYPE_CHECKING:
     import http.cookiejar
-    from collections.abc import Sequence
+    from collections.abc import Iterator, Sequence
 
+# The signals whose default action ends the process with no `finally` run; SIGINT already arrives as KeyboardInterrupt.
+STOP_SIGNALS = (signal.SIGTERM, signal.SIGHUP)
 GATEWAY_START_TIMEOUT = 300
 # Health polls after `account stop` before the stack counts as still running.
 STACK_STOP_POLLS = 10
@@ -287,7 +290,7 @@ class Drill:
         self.active_gateway_log: pathlib.Path | None = None
         self.gateway_proc: subprocess.Popen | None = None
         self.gateway_port_cached = ""
-        # True once `restart_gateway` found a healthy gateway this run had not started: the teardown then leaves the drill's own gateway running instead of killing it.
+        # True once `restart_gateway` found a healthy gateway this run had not started and stopped it for the drill's own; a record for the run's output, the teardown stops the drill's gateway either way.
         self.gateway_preexisted = False
         self.shim: Shim | None = None
         self.shim_port = 0
@@ -373,10 +376,9 @@ class Drill:
             self.fleet_lock = None
 
     def teardown(self) -> None:
-        """Best-effort cleanup, every step reported if it fails: shim, gateway, work directory, then the fleet lock."""
-        if self.gateway_preexisted:
-            # A gateway was running before restart_gateway stopped it: leave the drill's replacement running (as vm_check does) rather than kill it, so one still answers after the run.
-            self.detach_gateway()
+        """Best-effort cleanup, every step reported if it fails: shim, gateway, work directory, then the fleet lock.
+
+        The gateway stopped is the one this run started, also when `restart_gateway` replaced another (`gateway_preexisted`); a gateway handed over with `detach_gateway` is no longer this run's."""
         for label, action in (("shim", self.stop_shim), ("gateway", self.stop_gateway)):
             try:
                 action()
@@ -1039,6 +1041,30 @@ def json_obj(text: str) -> dict:
     except ValueError:
         return {}
     return value if isinstance(value, dict) else {}
+
+
+@contextlib.contextmanager
+def exit_on_signals() -> Iterator[None]:
+    """Turn SIGTERM and SIGHUP into `SystemExit(128 + signal)` while the block runs, so the `finally` blocks and `Drill.teardown` of a stopped drill run (Rule T 7).
+
+    A second signal during the unwinding is ignored: it must not cut the teardown short. The previous handlers are restored on exit. Off the main thread nothing is installed (Python allows handlers there only)."""
+    if threading.current_thread() is not threading.main_thread():
+        yield
+        return
+    seen: list[int] = []
+
+    def handler(signum: int, _frame: object) -> None:
+        if seen:
+            return
+        seen.append(signum)
+        raise SystemExit(128 + signum)
+
+    previous = {sig: signal.signal(sig, handler) for sig in STOP_SIGNALS}
+    try:
+        yield
+    finally:
+        for sig, old in previous.items():
+            signal.signal(sig, old)
 
 
 class GatewayError(RuntimeError):

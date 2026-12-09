@@ -3518,22 +3518,23 @@ def main(argv: list[str]) -> int:
         return 1
     drill = BackupDrill("backup", selftest=selftest, keep_work=keep_work)
     drill.commit = opts.commit
-    drill.init()
-    backup = Backup(drill, opts)
-    rc = 1
-    try:
-        rc = backup.run_all()
-    except SystemExit as exc:
-        rc = int(exc.code) if isinstance(exc.code, int) else 1
-        if rc != 0:
-            drill.abort("the drill stopped before its assertions finished (exit %d)" % rc)
-    except (lib.GatewayError, OSError) as exc:
-        log.error(str(exc))
-        rc = drill.abort("the drill stopped before its assertions finished: %s" % exc)
-    finally:
-        with contextlib.suppress(Exception):
-            backup.teardown_hook()
-        drill.teardown()
+    with lib.exit_on_signals():
+        drill.init()
+        backup = Backup(drill, opts)
+        rc = 1
+        try:
+            rc = backup.run_all()
+        except SystemExit as exc:
+            rc = int(exc.code) if isinstance(exc.code, int) else 1
+            if rc != 0:
+                drill.abort("the drill stopped before its assertions finished (exit %d)" % rc)
+        except (lib.GatewayError, OSError) as exc:
+            log.error(str(exc))
+            rc = drill.abort("the drill stopped before its assertions finished: %s" % exc)
+        finally:
+            with contextlib.suppress(Exception):
+                backup.teardown_hook()
+            drill.teardown()
     # The legs half of the backup receipt (box J4): the legs this run selected, VERIFIED only on a clean, non-empty pass.
     # A refused selection ran nothing and proved nothing, so it records nothing either (the receipt on file stays what it was).
     if not backup.refused:

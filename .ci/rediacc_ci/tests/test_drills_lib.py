@@ -16,6 +16,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import socket
 import stat
 import subprocess
@@ -1186,17 +1187,18 @@ def test_purge_refuses_anything_but_a_lowercase_guid(bad: str) -> None:
         lib.purge_license_state_script([PURGE_A, bad])
 
 
-def test_a_gateway_running_before_the_restart_is_left_running_after_teardown(
+def test_teardown_stops_the_drills_gateway_even_when_it_replaced_a_running_one(
     tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """2026-11-11: `drill backup` stopped a running dev gateway and killed its own at exit, so a later `vm:check --changed` found none."""
+    """2026-12-09: a healthy gateway found by `restart_gateway` made the teardown detach the drill's replacement, so every drill that restarted a running stack left a gateway on port 4900 for nobody."""
     drill, killed = _fake_gateway_drill(tmp_path, monkeypatch)
     monkeypatch.setattr(drill, "gateway_alive", lambda: True)
     monkeypatch.setattr(drill, "stop_worktree_stack", lambda: None)
     drill.restart_gateway()
     assert drill.gateway_preexisted
     drill.teardown()
-    assert killed == []
+    assert {pid for pid, _sig in killed} == {424242}
+    assert drill.gateway_proc is None
 
 
 def test_no_gateway_before_the_restart_means_teardown_kills_ours(
@@ -1346,3 +1348,83 @@ def test_raw_read_marker_names_one_command() -> None:
     assert lib.strip_raw_read(argv[2:]) == (False, argv[2:])
     with pytest.raises(ValueError, match="does not name"):
         lib.strip_raw_read([*lib.raw_read_argv("docker logs x"), "./rdc.sh", "-c", cmd])
+
+
+_SIGNALLED_DRILL = """
+import sys, time
+sys.path.insert(0, %(ci)r)
+from rediacc_ci.drills import backup_onprem
+
+
+def run_all(self):
+    drill = self.d
+    drill.wait_gateway_started = lambda *_a: None
+    drill.restart_gateway()
+    print("READY", flush=True)
+    time.sleep(15)
+    return 0
+
+
+backup_onprem.OnPrem.run_all = run_all
+backup_onprem.backup_check_trigger.record_drill = lambda *_a, **_k: None
+sys.exit(backup_onprem.main([]))
+"""
+
+
+@pytest.mark.parametrize("sig", [signal.SIGTERM, signal.SIGHUP])
+def test_a_signalled_drill_stops_the_gateway_it_started_and_exits_128_plus_signal(
+    tmp_path: pathlib.Path, sig: int
+) -> None:
+    """Python skips `finally` on SIGTERM and SIGHUP, so a stopped backup drill left its gateway running; `exit_on_signals` makes the signal a normal exit."""
+    pidfile = tmp_path / "gateway.pid"
+    root = _fake_root(tmp_path, '#!/bin/bash\necho $$ >"%s"\nexec sleep 15\n' % pidfile)
+    drill_py = tmp_path / "drill.py"
+    drill_py.write_text(_SIGNALLED_DRILL % {"ci": str(ROOT / ".ci")})
+    proc = subprocess.Popen(
+        [sys.executable, str(drill_py)],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        env={
+            "PATH": os.environ.get("PATH", ""),
+            "REDIACC_CI_ROOT": str(root),
+            "HOME": str(tmp_path),
+        },
+    )
+    try:
+        assert proc.stdout is not None
+        for line in proc.stdout:
+            if line.strip() == "READY":
+                break
+        else:
+            pytest.fail("the drill never started its gateway")
+        for _ in range(100):
+            if pidfile.exists() and pidfile.read_text().strip():
+                break
+            time.sleep(0.1)
+        gateway = int(pidfile.read_text())
+        os.kill(gateway, 0)
+        proc.send_signal(sig)
+        proc.communicate(timeout=30)
+        rc = proc.returncode
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+            proc.communicate()
+    assert rc == 128 + sig
+    time.sleep(0.5)
+    with pytest.raises(ProcessLookupError):
+        os.kill(gateway, 0)
+
+
+def test_exit_on_signals_restores_the_previous_handlers() -> None:
+    before = {sig: signal.getsignal(sig) for sig in lib.STOP_SIGNALS}
+    with lib.exit_on_signals():
+        caught: list[int] = []
+        try:
+            os.kill(os.getpid(), signal.SIGTERM)
+            time.sleep(1)
+        except SystemExit as exc:
+            caught.append(exc.code)
+        assert caught == [128 + signal.SIGTERM]
+    assert {sig: signal.getsignal(sig) for sig in lib.STOP_SIGNALS} == before

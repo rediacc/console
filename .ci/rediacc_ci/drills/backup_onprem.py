@@ -553,19 +553,20 @@ def main(argv: list[str]) -> int:
         return 2
     drill = lib.Drill("backup-onprem", selftest=selftest, keep_work=keep_work)
     drill.commit = commit
-    drill.init()
-    rc = 1
-    try:
-        rc = OnPrem(drill).run_all()
-    except SystemExit as exc:
-        rc = int(exc.code) if isinstance(exc.code, int) else 1
-        if rc != 0:
-            drill.abort("the drill stopped before its assertions finished (exit %d)" % rc)
-    except OSError as exc:
-        log.error(str(exc))
-        rc = drill.abort("the drill stopped before its assertions finished: %s" % exc)
-    finally:
-        drill.teardown()
+    with lib.exit_on_signals():
+        drill.init()
+        rc = 1
+        try:
+            rc = OnPrem(drill).run_all()
+        except SystemExit as exc:
+            rc = int(exc.code) if isinstance(exc.code, int) else 1
+            if rc != 0:
+                drill.abort("the drill stopped before its assertions finished (exit %d)" % rc)
+        except OSError as exc:
+            log.error(str(exc))
+            rc = drill.abort("the drill stopped before its assertions finished: %s" % exc)
+        finally:
+            drill.teardown()
     # The on-premise half of the backup receipt (box J4).
     backup_check_trigger.record_drill(drill, backup_check_trigger.ONPREM_HALF, rc)
     return rc
