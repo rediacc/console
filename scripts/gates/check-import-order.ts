@@ -67,7 +67,19 @@ export function misordered(report: Report): Verdict {
   return { files, checked };
 }
 
+/** A missing biome binary is a loud failure with the fix in the message, never a spawn stack trace. */
+export function biomeMissingMessage(biome: string, exists: boolean): string | null {
+  return exists
+    ? null
+    : `✗ biome is not installed at ${biome}; the gate cannot judge import order without it. Fix: npm install && npm run install:natives`;
+}
+
 function runBiome(cwd: string, args: string[]): Report {
+  const missing = biomeMissingMessage(BIOME, fs.existsSync(BIOME));
+  if (missing) {
+    console.error(missing);
+    process.exit(1);
+  }
   const res = spawnSync(
     BIOME,
     [
@@ -117,13 +129,17 @@ function selftest(): void {
     const clean = misordered(runBiome(tmp, ['ordered.ts']));
     if (clean.files.length !== 0) fail('an ordered import block was reported');
     console.log('  PASS  CONTROL: an ordered file alone is accepted');
+    if (biomeMissingMessage('/nonexistent/biome', false) === null)
+      fail('a missing biome binary produced no message');
+    if (biomeMissingMessage(BIOME, true) !== null) fail('a present biome binary produced a message');
+    console.log('  PASS  a missing biome binary is a loud failure, a present one is not');
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 }
 
 function main(): void {
-  if (dispatchSelftest('check-import-order', selftest, ' (2 controls)')) return;
+  if (dispatchSelftest('check-import-order', selftest, ' (3 controls)')) return;
   const { files, checked } = misordered(runBiome(ROOT, ['.']));
   if (checked < MIN_FILES) {
     console.error(
