@@ -48,6 +48,7 @@ PROOF_BINDING = re.compile(r"^<!-- proof: (.*?) -->\s*$")
 PROOF_MARKER_SIZE = 31
 PROOF_MARKERS = tuple(c * PROOF_MARKER_SIZE for c in "<|=>")
 MISSING = object()
+UNSETTLED = object()
 
 
 @dataclass(frozen=True)
@@ -176,8 +177,8 @@ def _short(value):
     return text if len(text) <= SHORT else text[: SHORT - 3] + "..."
 
 
-def _merge3(base, ours, theirs, where):
-    """Three-way merge of JSON values: the value, or MISSING when deleted. Raises _ConflictError on a real conflict."""
+def _merge3(base, ours, theirs, where, settle=None):
+    """Three-way merge of JSON values: the value, or MISSING when deleted. Raises _ConflictError on a real conflict. `settle(where, base, ours, theirs)` may settle a leaf both sides changed (a value, or UNSETTLED to leave it a conflict)."""
     if ours == theirs:
         return ours
     if base == ours:
@@ -195,11 +196,19 @@ def _merge3(base, ours, theirs, where):
         merged = {}
         for key in keys:
             value = _merge3(
-                b.get(key, MISSING), ours.get(key, MISSING), theirs.get(key, MISSING), [*where, key]
+                b.get(key, MISSING),
+                ours.get(key, MISSING),
+                theirs.get(key, MISSING),
+                [*where, key],
+                settle,
             )
             if value is not MISSING:
                 merged[key] = value
         return merged
+    if settle is not None:
+        settled = settle(where, base, ours, theirs)
+        if settled is not UNSETTLED:
+            return settled
     at = _pointer(where)
     if ours is MISSING or theirs is MISSING:
         message = "%s is deleted on one side and changed on the other" % at
@@ -238,7 +247,7 @@ def _dump_like(value, ours_bytes):
     return (out + ("\n" if text.endswith("\n") or not text else "")).encode("utf-8")
 
 
-def json_3way(base, ours, theirs, path):
+def json_3way(base, ours, theirs, path, settle=None):
     """Key-level three-way merge; any real conflict stops naming the JSON pointer."""
     try:
         b = _parse(base, "base", path)
@@ -246,7 +255,7 @@ def json_3way(base, ours, theirs, path):
         t = _parse(theirs, "pick", path)
         if o is MISSING or t is MISSING:
             return Stop("%s: deleted on one side, changed on the other" % path)
-        merged = _merge3(b, o, t, [])
+        merged = _merge3(b, o, t, [], settle)
     except _ConflictError as err:
         return Stop("%s: %s" % (path, err))
     return Resolved(_dump_like(merged, ours))
@@ -541,6 +550,143 @@ def docs_proofs(base, ours, theirs, path):
     return Resolved("".join(lines).encode("utf-8"))
 
 
+def _is_number(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def _appended_strings(where, base, ours, theirs):
+    """HEAD's list plus the pick's new strings, for a list of strings both sides only appended to; UNSETTLED otherwise."""
+    del where
+    lists = (ours, theirs)
+    if not all(isinstance(x, list) and all(isinstance(i, str) for i in x) for x in lists):
+        return UNSETTLED
+    b = [] if base is MISSING else base
+    if not isinstance(b, list) or ours[: len(b)] != b or theirs[: len(b)] != b:
+        return UNSETTLED
+    return [*ours, *(i for i in theirs[len(b) :] if i not in ours)]
+
+
+def _ceiling_or_reasons(where, base, ours, theirs):
+    """`budgets` ceilings both sides moved take the larger one (a larger ceiling is never a false red, and the gate then prints the repin of a SHRANK one); reason lines both sides appended are both kept."""
+    if "budgets" in where and _is_number(ours) and _is_number(theirs):
+        return max(ours, theirs)
+    return _appended_strings(where, base, ours, theirs)
+
+
+def baseline_ceilings(base, ours, theirs, path):
+    """A hand-reasoned baseline (`hook-exec-baseline.json`): disjoint keys merge, two raised `budgets` ceilings take the larger and the reason lines both sides appended are both kept; any other two-way edit (a `measured` count, a reason rewritten) stops."""
+    return json_3way(base, ours, theirs, path, _ceiling_or_reasons)
+
+
+def _head_measurement(where, base, ours, theirs):
+    """A measurement both sides re-took keeps HEAD's reading; a non-number conflict stays a conflict."""
+    del where, base
+    if _is_number(ours) and _is_number(theirs):
+        return ours
+    return UNSETTLED
+
+
+def measured_head(base, ours, theirs, path):
+    """A CI-measured baseline (`gate-costs.json`, refreshed only from CI artifacts): new rows from either side merge, a figure both sides re-took keeps HEAD's reading, any other conflict stops."""
+    return json_3way(base, ours, theirs, path, _head_measurement)
+
+
+def shard_manifest(base, ours, theirs, path):
+    """HEAD's shard manifest. The pick's new test files, and the ids of deleted ones, are placed and dropped by the shard placement step that runs after the picks (`npm run shard:place -- <lane>`), which never moves a placed id, so no ids need merging here."""
+    del base, theirs
+    if ours is None:
+        return Stop("%s: deleted on HEAD, so there is no manifest to keep" % path)
+    return Resolved(ours)
+
+
+def _diff3_hunks(base, ours, theirs):
+    """`(rc, text)` of `git merge-file --diff3`, or (rc, None) when git failed."""
+    with tempfile.TemporaryDirectory(prefix="land-resolvers-") as tmp:
+        names = []
+        for name, data in (("ours", ours), ("base", base), ("theirs", theirs)):
+            target = pathlib.Path(tmp) / name
+            target.write_bytes(data or b"")
+            names.append(str(target))
+        done = git_bounded.run(
+            [
+                "git",
+                "merge-file",
+                "-p",
+                "--diff3",
+                "-L",
+                "HEAD",
+                "-L",
+                "base",
+                "-L",
+                "pick",
+                *names,
+            ],
+            capture_output=True,
+        )
+    if done.timed_out:
+        return -1, None
+    return done.returncode, done.stdout
+
+
+ROW_KEY = re.compile(r"""(?:\bid:\s*|^)['"]([^'"]+)['"]""")
+
+
+def _first_row(rows):
+    """The first non-blank line of an insertion, reduced to its quoted `id:` or object key when it has one."""
+    line = next((x.strip() for x in rows if x.strip()), "")
+    found = ROW_KEY.search(line)
+    return found.group(1) if found else line
+
+
+def ts_insertions(base, ours, theirs, path):
+    """A text merge of a hand-kept source registry (`manifest.ts`, `trace-ledger.ts`) whose every conflict hunk is an insertion on both sides at one spot (the base lines between are empty): HEAD's rows then the pick's. A hunk where the base lines were edited, or both sides add the same first line, stops."""
+    if ours is None or theirs is None:
+        return Stop("%s: deleted on one side, changed on the other" % path)
+    rc, merged = _diff3_hunks(base, ours, theirs)
+    if merged is None or rc < 0 or rc > 127:
+        return Stop("%s: git merge-file failed (rc %d)" % (path, rc))
+    if rc == 0:
+        return Resolved(merged)
+    try:
+        text = merged.decode("utf-8")
+    except UnicodeDecodeError:
+        return Stop("%s: not UTF-8 text" % path)
+    out, state, head, mid, pick = [], "clean", [], [], []
+    for line in text.splitlines(keepends=True):
+        if state == "clean":
+            if line.startswith("<<<<<<< "):
+                state, head, mid, pick = "head", [], [], []
+            else:
+                out.append(line)
+        elif state == "head":
+            if line.startswith("||||||| "):
+                state = "base"
+            else:
+                head.append(line)
+        elif state == "base":
+            if line.rstrip("\r\n") == "=======":
+                state = "pick"
+            else:
+                mid.append(line)
+        elif line.startswith(">>>>>>> "):
+            if any(x.strip() for x in mid):
+                return Stop(
+                    "%s: a hunk edits existing lines on both sides, so it is not two insertions"
+                    % path
+                )
+            opening = _first_row(head)
+            if opening and opening == _first_row(pick):
+                return Stop("%s: both sides add a row opening with %r" % (path, opening))
+            out.extend(head)
+            out.extend(pick)
+            state = "clean"
+        else:
+            pick.append(line)
+    if state != "clean":
+        return Stop("%s: unterminated conflict hunk" % path)
+    return Resolved("".join(out).encode("utf-8"))
+
+
 RESOLVERS = {
     "identical": identical,
     "generated": generated,
@@ -550,6 +696,10 @@ RESOLVERS = {
     "union": union,
     "drizzle-journal": drizzle_journal,
     "docs-proofs": docs_proofs,
+    "baseline-ceilings": baseline_ceilings,
+    "measured-head": measured_head,
+    "shard-manifest": shard_manifest,
+    "ts-insertions": ts_insertions,
 }
 REGENERATES = frozenset({"generated", "gen-docs-region"})
 

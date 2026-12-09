@@ -911,3 +911,106 @@ def test_the_renet_hash_rule_is_scoped_to_renet():
     assert table.match(RENET, RENET_HASHES) is not None
     assert table.match(ACCOUNT, RENET_HASHES) is None
     assert table.match(".", RENET_HASHES) is None
+
+
+# ---------------------------------------------------------------- landing speed: generated and registry files (item #98a26e6f)
+
+MANIFEST = "scripts/ci-runner/manifest.ts"
+LEDGER_TS = "scripts/ci-runner/trace-ledger.ts"
+HOOK_BASELINE = ".ci/policy/hook-exec-baseline.json"
+GATE_COSTS = ".ci/config/gate-costs.json"
+SHARDS = ".ci/config/shards/quality-pytest.json"
+
+
+def _real(path, base, ours, theirs):
+    return lr.resolve(lr.load_table(ROOT), ".", path, base, ours, theirs)
+
+
+def _ts(*rows):
+    return (
+        "export const GATES = [\n  { id: 'a' },\n" + "".join(rows) + "  { id: 'z' },\n];\n"
+    ).encode()
+
+
+@pytest.mark.parametrize("path", [MANIFEST, LEDGER_TS])
+def test_ts_registry_both_sides_inserting_at_one_spot_keep_both_rows(path):
+    result = _real(path, _ts(), _ts("  { id: 'b' },\n"), _ts("  { id: 'c' },\n"))
+    assert isinstance(result, lr.Resolved)
+    assert result.content == _ts("  { id: 'b' },\n", "  { id: 'c' },\n")
+
+
+def test_ts_registry_the_same_row_added_twice_stops():
+    result = _real(MANIFEST, _ts(), _ts("  { id: 'b', x: 1 },\n"), _ts("  { id: 'b', x: 2 },\n"))
+    assert isinstance(result, lr.Stop)
+
+
+def test_ts_registry_an_entry_edited_on_both_sides_stops():
+    result = _real(MANIFEST, _ts(), _ts().replace(b"'a'", b"'a1'"), _ts().replace(b"'a'", b"'a2'"))
+    assert isinstance(result, lr.Stop)
+
+
+def _baseline(why, ceiling, measured=2):
+    return b(
+        {
+            "$why": why,
+            "budgets": {"guardLines": {"slack": 0.1, "max": {"guard_a": ceiling}}},
+            "measured": {"processes": measured},
+        }
+    )
+
+
+def test_hook_baseline_keeps_both_reason_lines_and_the_larger_ceiling():
+    base = _baseline(["r0"], 10)
+    result = _real(HOOK_BASELINE, base, _baseline(["r0", "r1"], 12), _baseline(["r0", "r2"], 15))
+    assert isinstance(result, lr.Resolved)
+    assert result.content == _baseline(["r0", "r1", "r2"], 15)
+
+
+def test_hook_baseline_a_measured_count_set_two_ways_stops():
+    base = _baseline(["r0"], 10)
+    result = _real(
+        HOOK_BASELINE, base, _baseline(["r0"], 10, measured=3), _baseline(["r0"], 10, measured=4)
+    )
+    assert isinstance(result, lr.Stop)
+    assert "/measured/processes" in result.reason
+
+
+def test_hook_baseline_a_reason_rewritten_on_both_sides_stops():
+    base = _baseline(["r0"], 10)
+    result = _real(HOOK_BASELINE, base, _baseline(["r1"], 10), _baseline(["r2"], 10))
+    assert isinstance(result, lr.Stop)
+
+
+def test_gate_costs_a_figure_both_sides_re_took_keeps_head():
+    def costs(a, b_):
+        return b({"gates": {"g1": {"cpu_s": a}, "g2": {"cpu_s": b_}}})
+
+    result = _real(GATE_COSTS, costs(1, 1), costs(2, 1), costs(3, 1))
+    assert result == lr.Resolved(costs(2, 1))
+
+
+def test_shard_manifest_keeps_head_and_regenerates_nothing():
+    ours = b({"lane": "quality-pytest", "legs": [{"index": 1, "ids": ["pytest:a", "pytest:b"]}]})
+    theirs = b({"lane": "quality-pytest", "legs": [{"index": 1, "ids": ["pytest:a", "pytest:c"]}]})
+    base = b({"lane": "quality-pytest", "legs": [{"index": 1, "ids": ["pytest:a"]}]})
+    result = _real(SHARDS, base, ours, theirs)
+    assert result == lr.Resolved(ours, "")
+
+
+def test_shard_manifest_deleted_on_head_stops():
+    assert isinstance(_real(SHARDS, b"x", None, b"y"), lr.Stop)
+
+
+def test_doc_registry_and_claude_md_regions_already_resolve_through_the_table():
+    ours, theirs, base = (_region(x).encode() for x in ("ours", "pick", "old"))
+    for path in ("scripts/data/doc-registry.md", "CLAUDE.md"):
+        result = _real(path, base, ours, theirs)
+        assert isinstance(result, lr.Resolved), path
+        assert result.regenerate == "doc-regions"
+
+
+def test_control_an_ordinary_code_file_still_stops_for_hand_resolution():
+    for path in (".claude/hooks/stop/wl_checks.py", "scripts/gates/check-source-rules.ts"):
+        result = _real(path, b"a\n", b"b\n", b"c\n")
+        assert isinstance(result, lr.Stop), path
+        assert "resolved by hand" in result.reason
