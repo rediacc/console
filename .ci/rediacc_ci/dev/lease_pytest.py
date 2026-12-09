@@ -14,7 +14,12 @@ import pathlib
 import subprocess
 import sys
 
-from rediacc_ci.dev import git_bounded
+try:
+    from rediacc_ci.dev import git_bounded
+except ImportError:
+    # Run by path, `.ci` is not on the path: put it there, as pane_scope.py does.
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
+    from rediacc_ci.dev import git_bounded
 
 PYTEST_REL = pathlib.PurePath(".ci", "cache", "toolchain", "uv-tools", "bin", "pytest")
 USAGE = "Usage: lease_pytest.py pytest [<pytest args>...]\n"
