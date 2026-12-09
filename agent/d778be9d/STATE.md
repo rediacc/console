@@ -1,27 +1,25 @@
-## SESSION d778be9d 2026-12-09T12:57:47Z
+## SESSION d778be9d 2026-12-09T13:15:50Z
 
-# STATE d778be9d (2026-12-09 12:5xZ, PAUSED)
-
-## Pause
-- Paused 2026-12-09T12:56Z: the operator logs out (or reboots) to apply the cpuset delegation. Effort off with a pause note; resume sets effort=on. No crons existed. The wake timer was stopped. Logs copied to .ci/cache/pause/d778be9d/ (land-1220, land-batch12, proof-cycle-0900, state-1200).
-- A logout kills the direct landing of lease 1220 (background bw54jj809, log .ci/cache/pause/d778be9d/land-1220.log, last step shard-coverage) and the land-queue drainer; the landing tool treats a killed check as an infra stop, so re-run it on return.
+# STATE d778be9d (2026-12-09 ~13:15Z, operator present)
 
 ## Big pieces
-- agent/plans/PLAN-local-load-github-feed.md: LG2 (4ac7b986b0) and LG4 (8b382635ad) landed; they take effect once cpuset is delegated (LG3). Queued: LG1 1080, LG5+LG6 1085, LG10 partly landed, PR-body hooks 1089, pins 1091. LG5s (QUEUE.md settings prose) after 1085 lands. LG8 measure ci:quick preflight after the delegation. LG9 push.
-- Push 1121-1 to draft PR #607: no push since 2026-11-29.
+- CPU split is LIVE on nuc12dcmi9 (operator applied the cpuset delegation and re-logged 2026-12-09 ~14:00 local): panes on CPUs 16-23 (pane_scope.py, tmux hooks in ~/.tmux.conf), heavy runs through lease_weight --heavy on 0-15, machine.slice AllowedCPUs=0-15. Guide: docs/workstation-oom-survival.md section 13, being renamed to docs/workstation-resources.md (lease 1235, entry 1097).
+- agent/plans/PLAN-local-load-github-feed.md: LG2, LG4, LG7 landed; LG3 host step done (tick it); LG1, LG5+LG6, LG10 parts, PR-body hooks, pins wait in the land queue. Owed by the lead: LG5s (QUEUE.md settings prose, after 1085 lands), LG8 (time ci:quick preflight under the split; this morning 60-90 min), LG9 push.
+- Push 1121-1 to draft PR #607: nothing pushed since 2026-11-29; needs a green ci:quick receipt.
+- agent/plans/PLAN-stop-hook-retro-20261209.md: nine boxes on stop-hook friction (judge time, re-ordered surveys, orphan relays, regate repeats).
 
 ## Owed ticks
-- `worklist.py --box-audit d778be9d`; DT8 b8c60921 needs the warm and cold typecheck measurement.
+- `worklist.py --box-audit d778be9d`; DT8 b8c60921 needs a warm and cold typecheck measurement.
 
 ## Open for the operator
-- LG3 part 2: after the re-login, run `python3 /home/developer/console/.ci/rediacc_ci/dev/pane_scope.py --all` and append `pane_scope.py --tmux-hooks` output to ~/.tmux.conf; verify `cpuset` in user@1000.service/cgroup.controllers.
+- Production live runs stay held by default until a production release command is authorized.
 
 ## Delegated
-- None running. Finished writers left queued leases: 1233 (entry 1096, guard findings 8be36133.1 c17b78d5.1), 1234 (entry 1092, never-land brief guard and b28cfbad.1), 1232 (1091 pins), 1229 (1090 shellscan), 1228 (1084), 1227 (1089), 1226 (1082), 1230 (1086), 1231 (1087), 1221 (1085), 1225, 1224 (1080), 1223 (1081), 974/909/1136 (1093-1095, hand-resolved, re-reviewed), 1170 (1088), 1220 (type-check fix, direct landing interrupted).
+- background bqbrttpa1: `./run.sh worktree land --batch-all --all --me d778be9d` (batch 13, log /tmp/wn-owed/land-batch13.log); 127 items and the preview item #82338b60 ride it; the land-queue drainer also runs (entries 1091-1097).
+- No writer agents are running.
 
 ## Next action
-1. `worklist.py --queue-set d778be9d effort=on`; verify cpuset delegation; run pane_scope --all if the operator has not.
-2. Re-run `./run.sh worktree land d778be9d-1220 --all --me d778be9d` (type-check fix) in the background; then `./run.sh worktree land --batch-all --all --me d778be9d`.
-3. When 1220 is in: release the vm, bench and hostinger holds (#0d54b578, #69fc6a78, #54aa5179) and run the proof cycle.
-4. LG8: time ci:quick preflight under the new CPU split; then LG9 push.
-5. After 909 lands: mark f445b5e0.1 and .2 fixed with the landed sha of c4da09ee3f.
+1. When bqbrttpa1 ends: read its log; tick what landed; after 909 lands mark f445b5e0.1 and .2 fixed with the landed sha of c4da09ee3f; after 1085 lands do LG5s (QUEUE.md settings prose, three old QUEUE.md scope-mirror findings).
+2. Release the bench, hostinger and VM holds (#984cf38b, #8cd8e54e, #d0bc16ca) and run `./run.sh worktree proof cycle --me d778be9d --targets bench,hostinger`, then the VM fleet.
+3. LG8: run ci:quick and record preflight and pytest wall times; if green, LG9 push to the draft PR.
+4. Staff the tracked follow-ups: #005a6989 (one git-program helper for 20 guard sites, after 1090 lands), #278f2162 (proof cycle records the vm ledger row), #9442cd77 (wrapper hides a script from the worktree guard), #80007cd2 (/brief gatherer under 120 s), #ea7b731a (drainer leaves plan ticks uncommitted).
