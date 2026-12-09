@@ -104,9 +104,15 @@ TIMED_OUT = 124
 # One after-accepts tail step (a worklist verb, a shard placement, a review commit) past this many seconds is stopped with its whole process group, rc 124 and a line naming the step (item #12c0af81; 0 disables the limit). It matches `git_bounded.GIT_HOOKED_TIMEOUT_S`, since a review commit runs the repo's commit hooks.
 STEP_TIMEOUT = _env_seconds("REDIACC_LAND_STEP_TIMEOUT", 1800.0)
 NARROW = "npm run ci -- --narrow"
+# `land_all`'s default `narrow_gates`: `GATES` as it stands at the call, so a test that plants its own is read.
+_RUNNER_GATES = object()
 JOURNAL_CHECK = "cd private/account && npx vitest run tests/integration/migration-journal.test.ts"
 # `--apply-ticks` labels each row `<plan>#<sig> <state> (agent <last 12 of the agent id>)`.
 REFUSED_ROW_RE = re.compile(r"^\s*REFUSED\s+.*?\(agent ([^)\s]+)\)", re.MULTILINE)
+# One refused row whole: its `<plan>#<sig> <state>` label, the agent and the reason.
+REFUSED_LINE_RE = re.compile(r"^\s*REFUSED\s+(\S+).*?\(agent ([^)\s]+)\):\s*(.*)$", re.MULTILINE)
+# A refusal that is a standing judgement, not a defect of the landing: the box's newest investigation records anything but `present` (`wl_planbox.investigation_hold`'s text, "... records partial, owed live; re-investigate before a writer's tick applies (row kept)"). The row waits on that investigation, whatever lease lands.
+STANDING_REFUSAL = "re-investigate before a writer's tick applies"
 PLAN_BOX_RE = re.compile(r"^Plan-Box:\s*(\S+?\.md)#([0-9a-f]{8})\b", re.MULTILINE)
 LAND_CHECK_RE = re.compile(r"^Land-Check:\s*(.+?)\s*$", re.MULTILINE)
 # Risk 4: only a backticked command followed by `rc 0` is taken from a box.
@@ -1238,10 +1244,10 @@ def _coverage(live, shard_check):
     return done.returncode, done.stdout + done.stderr
 
 
-def _apply_ticks(live, me, agent, run):
+def _apply_ticks(live, me, agent, run, refused=None):
     """`worklist.py --apply-ticks <me> --write`, its lines shown as they are, as one step.
 
-    The verb exits 1 when any queued row was refused, and the queue holds every finished writer's rows, so a row of another lease (one left waiting on a commit not landed yet, or refused for its own reasons) used to fail a landing whose every pick succeeded (2026-12-03). With `agent`, the lease's own writer (a batch passes the writers of its leases as a tuple), the step fails only on a REFUSED row one of them queued; refused rows of other leases are named in the step line and kept. Without `agent`, or when the verb failed without a REFUSED row (a usage or identity error), its exit code stands.
+    The verb exits 1 when any queued row was refused, and the queue holds every finished writer's rows, so a row of another lease (one left waiting on a commit not landed yet, or refused for its own reasons) used to fail a landing whose every pick succeeded (2026-12-03). `agent` names the landing's writers: a string is one lease's writer, a tuple the writers of a landing's leases, an empty tuple a landing none of whose leases names a writer. The step fails only on a REFUSED row one of them queued whose refusal is not a standing judgement (`STANDING_REFUSAL`, a box whose newest investigation records partial or owed live); every other refused row is kept in the queue and named once, in one `kept:` line. On 2026-12-09 lease d778be9d-1242, written by the lead (no writer, so an empty tuple), stopped at after-picks on a row of agent 81e48f0539d5 refused as `owed live` (/tmp/wn-owed/land-1242.log lines 32-39). With `refused` (a list, a batch's tail) a failing row does not fail the step: its writer's agent id is appended there, so the batch withholds that lease only. With `agent` "" or None (no landing, the standalone after-picks), or when the verb failed without a REFUSED row (a usage or identity error), its exit code stands.
     """
     script = pathlib.Path(live) / ".claude" / "hooks" / "stop" / "worklist.py"
     done = step_run(
@@ -1250,37 +1256,64 @@ def _apply_ticks(live, me, agent, run):
     output = (done.stdout or "") + (done.stderr or "")
     for line in output.splitlines():
         run.emit(line)
-    refused = REFUSED_ROW_RE.findall(done.stdout or "")
-    if not done.returncode or not agent or not refused:
+    rows = REFUSED_LINE_RE.findall(done.stdout or "")
+    landing = isinstance(agent, tuple) or bool(agent)
+    if not done.returncode or not landing or not rows:
         run.step("apply-ticks", done.returncode)
         return
     if done.returncode != 1 or not APPLY_TICKS_SUMMARY_RE.search(done.stdout or ""):
         # The verb's refusal exit is 1 and it prints its summary line last; anything else is a failure of its own, whatever rows were printed before it.
         run.step("apply-ticks", done.returncode)
         return
-    agents = (agent,) if isinstance(agent, str) else tuple(agent)
-    mine = [a for a in refused if a != "?" and any(a == own[-len(a) :] for own in agents)]
-    others = len(refused) - len(mine)
-    if mine:
-        run.step("apply-ticks", done.returncode, "%d refused row(s) of this lease" % len(mine))
+    agents = (agent,) if isinstance(agent, str) else tuple(a for a in agent if a)
+
+    def writer_of(row_agent):
+        if row_agent == "?":
+            return ""
+        return next((own for own in agents if own[-len(row_agent) :] == row_agent), "")
+
+    failing, kept = [], []
+    for label, row_agent, why in rows:
+        writer = writer_of(row_agent)
+        if writer and STANDING_REFUSAL not in why:
+            failing.append((label, row_agent, writer))
+        else:
+            kind = "a standing judgement" if STANDING_REFUSAL in why else "of no lease landed here"
+            kept.append("%s (agent %s, %s)" % (label, row_agent, kind))
+    if kept:
+        run.emit(
+            "kept: %d refused tick row(s) stay queued and fail no lease of this landing: %s"
+            % (len(kept), "; ".join(kept))
+        )
+    if failing and refused is None:
+        run.step("apply-ticks", done.returncode, "%d refused row(s) of this lease" % len(failing))
+        return
+    if failing:
+        refused.extend(dict.fromkeys(writer for _l, _a, writer in failing))
+        run.step(
+            "apply-ticks",
+            0,
+            "%d refused row(s) of writer(s) %s; their leases are withheld, the rest go on"
+            % (len(failing), " ".join(dict.fromkeys(a for _l, a, _w in failing))),
+        )
         return
     run.step(
         "apply-ticks",
         0,
-        "%d refused row(s) of other lease writers kept in the queue; none of agent %s"
-        % (others, " ".join(own[-12:] for own in agents)),
+        "%d refused row(s) of other lease writers or standing judgements kept in the queue; none fails agent(s) %s"
+        % (len(kept), " ".join(own[-12:] for own in agents) or "none"),
     )
 
 
-def after_picks(live, me, *, emit=print, shard_check=SHARD_CHECK, agent="") -> int:
+def after_picks(live, me, *, emit=print, shard_check=SHARD_CHECK, agent="", refused=None) -> int:
     """Place new tests on a shard when the coverage gate names a lane, then apply the queued ticks for `me`.
 
-    A lane the gate sends to another verb (a bucketed lane's `check-lane-budget.ts --rebalance`, quality-code's `gate-bind`) is a stop for the lead: it is named with the gate's own line. After a placement the gate runs again, so a red gate is never reported green because `shard:place` itself succeeded. `agent` is the landed lease's writer, or the writers of a batch's leases as a tuple, which `_apply_ticks` judges refused rows by.
+    A lane the gate sends to another verb (a bucketed lane's `check-lane-budget.ts --rebalance`, quality-code's `gate-bind`) is a stop for the lead: it is named with the gate's own line. After a placement the gate runs again, so a red gate is never reported green because `shard:place` itself succeeded. `agent` is the landed lease's writer, or the writers of a batch's leases as a tuple, which `_apply_ticks` judges refused rows by; `refused`, a list a batch passes, collects the writers whose own refused rows withhold their lease (`_apply_ticks`).
     """
     run = Runner(emit)
     place_shards(live, run, shard_check)
     if me:
-        _apply_ticks(live, me, agent, run)
+        _apply_ticks(live, me, agent, run, refused)
     return run.rc
 
 
@@ -1487,6 +1520,30 @@ def json_command(narrow, paths=None):
     if paths is not None:
         command += " --paths %s" % " ".join(shlex.quote(p) for p in paths)
     return command
+
+
+def landing_narrow(live, narrow, gates, emit):
+    """The narrow command a single-lease landing runs: `narrow`'s own set (`<narrow> --print --json`, its `ids`) less the network and clock gates a landing never runs (`Gates.landing`, the filter the batch's `Gates.selects` applies), as `<gates.only> --only <ids>`; None when nothing is left, which the caller reads as nothing to run. `gates` None returns `narrow` unchanged (a test's stand-in). A set that cannot be read is named and `narrow` runs whole, so a selection failure runs more gates, never fewer."""
+    if gates is None:
+        return narrow
+    done = _bash(live, "%s --print --json" % narrow, timeout=SELECT_TIMEOUT)
+    ids = _select_ids(done.stdout) if done.returncode == 0 else None
+    if ids is None:
+        tail = (done.stderr or done.stdout).strip()[-TAIL:]
+        emit(
+            "note: `%s --print --json` exited %d and named no set, so the narrow run is not cut to the landing gates: %s"
+            % (narrow, done.returncode, tail)
+        )
+        return narrow
+    kept = Gates(live, gates, emit).landing(ids)
+    dropped = [gate for gate in ids if gate not in kept]
+    emit(
+        "check: the narrow set names %d gate(s); a landing skips %d network or clock gate(s): %s"
+        % (len(ids), len(dropped), _names(dropped))
+    )
+    if not kept:
+        return None
+    return "%s --only %s" % (gates.only, ",".join(kept))
 
 
 def gate_verdicts(text):
@@ -1963,8 +2020,8 @@ def killed_by(rc):
     return "infra: killed by signal %d (rc %d), not a test failure" % (sig, rc)
 
 
-def _check(run, ctx, box_text, narrow, messages, lock, base=None):
-    """Run the check commands in the main checkout with the land lock released (`unlocked_check`), stopping at the first red one. True when every one exited 0. With no commit landed there is nothing to check. The narrow run carries `--json` and is judged against `base`, the pre-pick verdict `base_verdict` read."""
+def _check(run, ctx, box_text, narrow, messages, lock, base=None, narrow_gates=None):
+    """Run the check commands in the main checkout with the land lock released (`unlocked_check`), stopping at the first red one. True when every one exited 0. With no commit landed there is nothing to check. The narrow run is cut to the landing gates (`landing_narrow` with `narrow_gates`; a set left empty runs nothing and reads rc 0), carries `--json` and is judged against `base`, the pre-pick verdict `base_verdict` read."""
     if not messages:
         run.emit("note: no commit landed, so the check step runs nothing")
         return True
@@ -1972,8 +2029,19 @@ def _check(run, ctx, box_text, narrow, messages, lock, base=None):
     if ctx.migrations:
         commands.append(JOURNAL_CHECK)
     for command in commands:
-        if command == narrow and base is not None:
-            done = unlocked_check(lock, run, json_command(narrow), base)
+        if command == narrow:
+            cut = landing_narrow(lock.live, narrow, narrow_gates, run.emit)
+            if cut is None:
+                run.emit(
+                    "check: the narrow set is empty after the landing skips, so it runs nothing"
+                )
+                _record_accept(run, messages, command, 0)
+                run.step("check %s" % command, 0)
+                continue
+            if base is not None:
+                done = unlocked_check(lock, run, json_command(cut), base)
+            else:
+                done = unlocked_check(lock, run, cut)
         else:
             done = unlocked_check(lock, run, command)
         tail = (done.stderr or done.stdout).strip()[-TAIL:] if done.returncode else ""
@@ -2083,6 +2151,7 @@ def land_all(
     lease_dirty=(),
     gen_cmd=GEN_DOCS,
     narrow=NARROW,
+    narrow_gates=_RUNNER_GATES,
     shard_check=None,
     after=None,
     table=None,
@@ -2093,6 +2162,8 @@ def land_all(
     hold_of=None,
 ) -> int:
     """`./run.sh worktree land <id> --all --me <me>`: picks with resolvers, generate, check, ticks, after-picks, review-commit, gc, one `step <name> rc=<n>` line each, stopping at the first red. Returns 0 when every step passed.
+
+    The narrow fallback of the check runs `narrow`'s set less the network and clock gates a landing never runs (`landing_narrow` with `narrow_gates`, `GATES` read at call time by default, None for no cut), as the batch's runs do.
 
     Refused before anything runs: a lease with an open hold (or a hold state that cannot be read), a dirty lease (`lease_dirty`, the status rows the caller read; a row that is only the lease's own staged gitlink at its own submodule tip is exempt, `_own_gitlink`), a pick, sequencer, merge or rebase in progress, a staged change, and another live land still holding the land lock after `LAND_WAIT` seconds in the queue. The lock holds this pid for the picks and generate, is released for the check, and is taken again for ticks, after-picks, review-commit and gc; it is removed on success and on failure. Tick writes are not committed: the one combined commit is printed.
     """
@@ -2137,6 +2208,7 @@ def land_all(
             agent=agent,
             gen_cmd=gen_cmd,
             narrow=narrow,
+            narrow_gates=GATES if narrow_gates is _RUNNER_GATES else narrow_gates,
             shard_check=shard_check,
             after=after,
             table=table,
@@ -2172,10 +2244,14 @@ def _land_all_locked(plan, me, steps, run, **kw):
     base = None
     planned = _lease_messages(plan)
     if any(planned) and not check_commands(planned, steps.box_text, _quiet):
-        base, why = base_verdict(lock, run, json_command(kw["narrow"]))
-        if why:
-            emit("refused: %s; nothing was picked" % why)
-            return 1
+        cut = landing_narrow(plan.live, kw["narrow"], kw["narrow_gates"], emit)
+        if cut is None:
+            emit("base: the narrow set before the picks is empty after the landing skips")
+        else:
+            base, why = base_verdict(lock, run, json_command(cut))
+            if why:
+                emit("refused: %s; nothing was picked" % why)
+                return 1
     ctx = Context(plan.live)
     before = git(plan.live, "rev-parse", "HEAD").stdout.strip()
     rc = execute(
@@ -2207,7 +2283,9 @@ def _land_all_locked(plan, me, steps, run, **kw):
         return 1
     if run.step(
         "check",
-        0 if _check(run, ctx, steps.box_text, kw["narrow"], messages, lock, base) else 1,
+        0
+        if _check(run, ctx, steps.box_text, kw["narrow"], messages, lock, base, kw["narrow_gates"])
+        else 1,
     ):
         return 1
     if _retake(lock, run, "lease %s is landed and checked green" % plan.lease_id):
@@ -2220,9 +2298,9 @@ def _land_all_locked(plan, me, steps, run, **kw):
         return 1
     after = kw["after"] or after_picks
     shard = kw["shard_check"] or SHARD_CHECK
-    if run.step(
-        "after-picks", after(plan.live, me, emit=emit, shard_check=shard, agent=kw["agent"])
-    ):
+    # A tuple: this lease's writer, or none for a lease the lead wrote, so a refused row of another writer never fails it (`_apply_ticks`).
+    writers = (kw["agent"],) if kw["agent"] else ()
+    if run.step("after-picks", after(plan.live, me, emit=emit, shard_check=shard, agent=writers)):
         return 1
     written = [
         p for p, digest in _dirty_digests(plan.live).items() if dirty_before.get(p) != digest
@@ -2995,6 +3073,7 @@ class Gates:
         self.cycle_runs = 0
         self.report = land_lock_path(live).with_name(REPORT_FILE % os.getpid())
         self._uncached = None
+        self._keep = frozenset()
         self._receipted = None
         self._own = None
 
@@ -3094,6 +3173,7 @@ class Gates:
             kinds = {e["id"]: e.get("kind") for e in doc["exempt"]}
             if not isinstance(rows, list) or not all(isinstance(i, str) for i in kinds):
                 raise ValueError("not a list of gate rows and exempt ids")
+            keep = land_delta.landing_kept(doc["exempt"])
         except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
             return (
                 [],
@@ -3101,16 +3181,22 @@ class Gates:
                 "the carry rules (%s, %s) could not be read: %s"
                 % (self.commands.lock, self.commands.exempt, exc),
             )
+        self._keep = keep
         return rows, kinds, ""
 
+    def landing(self, ids):
+        """`ids` in their order less the network and clock gates a landing never runs (`land_delta.landing_gates` over the checkout's carry rules; a row carrying `"landing": "keep"` stays). Carry rules that cannot be read drop nothing."""
+        kinds = self._carry_rules()[1]
+        return land_delta.landing_gates(ids, kinds, self._keep)
+
     def selects(self, paths):
-        """The gate ids the runner's touched set names for `paths`, in the runner's order, less the network and clock gates a landing never runs (`land_delta.landing_gates`)."""
+        """The gate ids the runner's touched set names for `paths`, in the runner's order, less the gates a landing never runs (`landing`)."""
         key = tuple(sorted({p for p in paths if p}))
         if key not in self.cache:
             found: dict = {}
             for start in range(0, len(key), SELECT_CHUNK):
                 found.update(dict.fromkeys(self._select(key[start : start + SELECT_CHUNK])))
-            self.cache[key] = land_delta.landing_gates(found, self._carry_rules()[1])
+            self.cache[key] = self.landing(found)
         return self.cache[key]
 
     def _select(self, chunk):
@@ -4200,12 +4286,21 @@ def _batch_tail(landed, outcome, me, run, kw):
     if not ready:
         return [], [e.item.plan.lease_id for e in failed] + gone
     agents = tuple(e.item.agent for e in ready if e.item.agent)
+    refused: list = []
     run.begin("after-picks")
-    if run.step("after-picks", after(live, me, emit=emit, shard_check=shard, agent=agents)):
+    rc = after(live, me, emit=emit, shard_check=shard, agent=agents, refused=refused)
+    if run.step("after-picks", rc):
         emit(
             "stop: after-picks failed, so no lease of the batch is review-committed or collected; its line above names why"
         )
         return [], [e.item.plan.lease_id for e in [*failed, *ready]] + gone
+    for entry in [e for e in ready if e.item.agent and e.item.agent in refused]:
+        ready.remove(entry)
+        failed.append(entry)
+        emit(
+            "withheld: lease %s: a tick row its writer %s queued was refused (named above); it is not review-committed or collected, and the other leases go on"
+            % (entry.item.plan.lease_id, entry.item.agent[-12:])
+        )
     ticked = []
     names = [e.item.plan.lease_id for e in failed]
     for entry in ready:
@@ -4615,7 +4710,7 @@ def _land_batch_locked(leases, me, run, **kw):
     )
     # 5. Who lands: no bisect, a new red belongs to the leases whose paths select its gate.
     outcome = land_delta.settle(delta, cycle, gates.selects, accept_red, causes, own=own)
-    outcome, own = land_confirm.confirm(
+    outcome, own, blame_selects = land_confirm.confirm(
         gates, lock, before, landed, delta, cycle, outcome, own, accept_red, causes, findings
     )
     unjudged = dict(outcome.unjudged)
@@ -4641,7 +4736,7 @@ def _land_batch_locked(leases, me, run, **kw):
         "%d withheld of %d" % (withheld, len(ids)) if withheld else "",
     )
     areas = land_delta.group_areas(
-        cycle.new_red, delta, gates.selects, findings, uncached=gates.uncached()[0] or (), own=own
+        cycle.new_red, delta, blame_selects, findings, uncached=gates.uncached()[0] or (), own=own
     )
     # 6. The tail of every lease that is green, with one after-picks for the batch.
     dirty_before = _dirty_digests(live)

@@ -500,11 +500,11 @@ def tie_keys(verdict: Verdict, leases, selects) -> dict:
 def confirm(
     gates, lock, base, landed, delta, cycle, outcome, own, accept_red, causes, findings, runner=None
 ):
-    """The batch's call, right after `land_delta.settle`: `(outcome, own)` once the contested new reds of `cycle` are confirmed, or the given pair unchanged when no new red is blamed on two or more leases (nothing runs then). `gates` is the batch's `Gates` (its `live`, `emit`, `selects` and `commands.only`), `lock` its land lock, held on entry and on return, `base` the pre-pick HEAD, `landed` its `_Landed` entries, `delta` the `land_delta.Lease` rows `settle` read, `findings` the run's `{gate: finding keys}`, to which the keys of `tie_keys` are added in place so the repair brief names the confirmed leases. `runner(live, base, jobs, only)` returns `{(gate, lease): Solo}` (default `run_capped`). The land lock is released while the solo runs go; when it cannot be taken back every lease reads UNJUDGED, so no tail runs without it."""
+    """The batch's call, right after `land_delta.settle`: `(outcome, own, selects)` once the contested new reds of `cycle` are confirmed, or the given `outcome` and `own` with `gates.selects` when no new red is blamed on two or more leases (nothing runs then). With a cleared lease, `own` and `selects` both leave its cleared gates out of its selection (`own_without`), and the batch hands both on to `land_delta.group_areas`. `gates` is the batch's `Gates` (its `live`, `emit`, `selects` and `commands.only`), `lock` its land lock, held on entry and on return, `base` the pre-pick HEAD, `landed` its `_Landed` entries, `delta` the `land_delta.Lease` rows `settle` read, `findings` the run's `{gate: finding keys}`, to which the keys of `tie_keys` are added in place so the repair brief names the confirmed leases. `runner(live, base, jobs, only)` returns `{(gate, lease): Solo}` (default `run_capped`). The land lock is released while the solo runs go; when it cannot be taken back every lease reads UNJUDGED, so no tail runs without it."""
     emit, selects = gates.emit, gates.selects
     blamed = contested(cycle.new_red, delta, selects, own)
     if not blamed:
-        return outcome, own
+        return outcome, own, selects
     picks = {entry.item.plan.lease_id: solo_picks(entry) for entry in landed}
     jobs = [Job(gate, lease, picks.get(lease, ())) for gate, ids in blamed.items() for lease in ids]
     emit(
@@ -526,7 +526,8 @@ def confirm(
             "stop: the land lock could not be taken back after the blame confirmation (%s); every lease reads UNJUDGED and its ticks, after-picks and gc are withheld"
             % why
         )
-        return land_delta.Outcome((), {}, {lease.id: "UNJUDGED: %s" % why for lease in delta}), own
+        unjudged = {lease.id: "UNJUDGED: %s" % why for lease in delta}
+        return land_delta.Outcome((), {}, unjudged), own, selects
     verdict = judge(blamed, solos)
     for line in lines(verdict, blamed):
         emit(line)
@@ -538,9 +539,11 @@ def confirm(
     for gate, keys in tie_keys(verdict, delta, selects).items():
         findings[gate] = tuple(dict.fromkeys([*findings.get(gate, ()), *keys]))
     if not verdict.cleared:
-        return outcome, own
+        return outcome, own, selects
+    # Both selections drop the cleared gates: `attribute` falls back to the full `selects` when no lease's own paths select a gate (a red reached only through a global input), so a lease cleared of such a gate kept its blame through the fallback and its ticks, after-picks and gc stayed withheld (hole 1 of worklist #5fdb441a part 4).
     mine = own_without(own or selects, delta, verdict.cleared)
-    return land_delta.settle(delta, cycle, selects, accept_red, causes, own=mine), mine
+    full = own_without(selects, delta, verdict.cleared)
+    return land_delta.settle(delta, cycle, full, accept_red, causes, own=mine), mine, full
 
 
 def main(argv) -> int:

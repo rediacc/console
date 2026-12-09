@@ -27,7 +27,8 @@ def _kinds():
 
 
 def _skipped():
-    return {gate for gate, kind in _kinds().items() if kind in ld.LANDING_SKIP_KINDS}
+    kept = ld.landing_kept(json.loads(EXEMPT.read_text("utf-8"))["exempt"])
+    return {g for g, kind in _kinds().items() if kind in ld.LANDING_SKIP_KINDS and g not in kept}
 
 
 def _gates():
@@ -38,7 +39,8 @@ def test_the_skip_set_is_the_network_and_clock_rows_and_never_history():
     kinds = _kinds()
     skipped = _skipped()
     assert {"network", "clock"} == ld.LANDING_SKIP_KINDS
-    assert len(skipped) == sum(1 for k in kinds.values() if k in ("network", "clock"))
+    network_or_clock = sum(1 for k in kinds.values() if k in ("network", "clock"))
+    assert len(skipped) == network_or_clock - len(KEPT)
     assert {"check:deps", "check:ci-lockfile", "check:ci-pin-freshness"} <= skipped
     history = {gate for gate, kind in kinds.items() if kind == "history"}
     assert history, "carry-exempt.json names history gates"
@@ -119,3 +121,51 @@ def test_control_the_ci_quick_lane_still_lists_the_skipped_gates():
     fast = {gate for gate in skipped if not rows[gate].get("slow")}
     assert fast, "some skipped gate is fast"
     assert fast <= listed, sorted(fast - listed)
+
+
+# Part 4.1 (worklist #5fdb441a): `check:ci-renet` and `check:ci-account-portal` keep their `network` kind for every other reader and carry `"landing": "keep"`, so a landing still runs them; the code a lease writes is their verdict.
+KEPT = ("check:ci-renet", "check:ci-account-portal")
+
+
+def test_the_kept_rows_keep_their_network_kind_and_carry_the_landing_field():
+    rows = {row["id"]: row for row in json.loads(EXEMPT.read_text("utf-8"))["exempt"]}
+    for gate in KEPT:
+        assert rows[gate]["kind"] == "network", gate
+        assert rows[gate].get(ld.LANDING_FIELD) == ld.LANDING_KEEP, gate
+    assert ld.landing_kept(rows.values()) == frozenset(KEPT)
+
+
+def test_gates_selects_keeps_the_kept_gates_and_drops_the_other_network_gate(tmp_path):
+    """RED before part 4.1: all three are `network` rows, so `selects` dropped them all. CONTROL: `check:ci-pin-freshness` carries no `landing` field and is still dropped."""
+    exempt = [
+        {"id": "check:ci-renet", "kind": "network", "landing": "keep"},
+        {"id": "check:ci-account-portal", "kind": "network", "landing": "keep"},
+        {"id": "check:ci-pin-freshness", "kind": "network"},
+    ]
+    (tmp_path / "lock.json").write_text(json.dumps([{"id": row["id"]} for row in exempt]))
+    (tmp_path / "ex.json").write_text(json.dumps({"schema": 1, "exempt": exempt}))
+    named = ["check:ci-renet", "check:ci-pin-freshness", "check:ci-account-portal"]
+    select = "echo '%s' #" % json.dumps({"ids": named})
+    gates = run.Gates(
+        tmp_path, run.GateCommands(select, "o", "lock.json", "ex.json", ""), lambda _l: None
+    )
+    assert gates.selects(["f.txt"]) == ("check:ci-renet", "check:ci-account-portal")
+
+
+def test_a_landing_field_of_another_value_is_refused_never_read_as_absent(tmp_path):
+    with pytest.raises(ValueError, match="landing"):
+        ld.landing_kept([{"id": "g", "kind": "network", "landing": "kep"}])
+    exempt = [{"id": "check:n", "kind": "network", "landing": "yes"}]
+    (tmp_path / "lock.json").write_text(json.dumps([{"id": "check:n"}]))
+    (tmp_path / "ex.json").write_text(json.dumps({"schema": 1, "exempt": exempt}))
+    gates = run.Gates(
+        tmp_path, run.GateCommands("s", "o", "lock.json", "ex.json", ""), lambda _l: None
+    )
+    _rows, kinds, problem = gates._carry_rules()
+    assert "landing" in problem, problem
+    assert not kinds, kinds
+
+
+def test_control_the_real_runner_still_selects_renet_for_a_renet_path():
+    selected = _gates().selects(["private/renet"])
+    assert "check:ci-renet" in selected, selected

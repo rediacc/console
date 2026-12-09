@@ -1446,6 +1446,7 @@ def outq_add(
 # THE ONE STOP'S TIMING FACTS (agent/plans/PLAN-stop-hook-retro-20261202.md R20261202.8): run_stop records where the stop writes, `blocklog` marks it blocked with its lead key, and the judge path records the judge call's facts (wl_judge.last_call, R20261202.9). worklist.py's `__main__` guard writes them once per stop through `stoptime_flush`, passing and blocked alike, because a passing stop left no per-check row and 11.19 h of 17.9 h of measured stop time could not be split.
 _STOPTIME: dict = {
     "worklist": None,
+    "root": None,
     "me8": "",
     "blocked": False,
     "lead_key": "",
@@ -1453,14 +1454,17 @@ _STOPTIME: dict = {
 }
 
 
-def stoptime_begin(worklist, me8):
-    """Arm this stop's timing row: where it is written, nothing blocked yet."""
-    _STOPTIME.update(worklist=worklist, me8=me8, blocked=False, lead_key="", judge_call=None)
+def stoptime_begin(worklist, me8, root=None):
+    """Arm this stop's timing row: where it is written, nothing blocked yet. `root`, the stop's project root, is where the chain-ledger row goes (`stoptime_chain_row`); None writes none."""
+    _STOPTIME.update(
+        worklist=worklist, root=root, me8=me8, blocked=False, lead_key="", judge_call=None
+    )
 
 
-def stoptime(worklist, me8, blocked, lead_key, judge_call=None):
-    """Append one row per stop to `.stoptime-<me8>.jsonl` in the ledger directory, beside the blocklog: `{at, blocked, lead_key, ms}` (and `judge`, the judge call's facts, when the judge ran). One O_APPEND line; a log that cannot be written changes nothing."""
-    row = {"at": C.stamp_now(), "blocked": bool(blocked), "lead_key": lead_key, "ms": R.durations()}
+def stoptime(worklist, me8, blocked, lead_key, judge_call=None, ms=None):
+    """Append one row per stop to `.stoptime-<me8>.jsonl` in the ledger directory, beside the blocklog: `{at, blocked, lead_key, ms}` (and `judge`, the judge call's facts, when the judge ran); `ms` is the per-check durations (`R.durations()` when None). One O_APPEND line; a log that cannot be written changes nothing."""
+    ms = R.durations() if ms is None else ms
+    row = {"at": C.stamp_now(), "blocked": bool(blocked), "lead_key": lead_key, "ms": ms}
     if judge_call:
         row["judge"] = judge_call
     with contextlib.suppress(OSError):
@@ -1473,14 +1477,51 @@ def stoptime(worklist, me8, blocked, lead_key, judge_call=None):
             os.close(fd)
 
 
+def _dispatch():
+    """`rediacc_hooks.dispatch`, through the canonical sys.path hop loaded by file (this module lives outside that package), as `wl_core._commit_policy` loads commit_policy."""
+    helper = pathlib.Path(__file__).resolve().parents[2] / "rediacc_hooks" / "syspath.py"
+    spec = importlib.util.spec_from_file_location("_wl_checks_dispatch_syspath", helper)
+    if spec is None or spec.loader is None:
+        raise ImportError("cannot load %s" % helper)
+    syspath = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(syspath)
+    syspath.on_sys_path(syspath.CLAUDE_DIR)
+    from rediacc_hooks import dispatch
+
+    return dispatch
+
+
+def stoptime_chain_row(st, ms):
+    """The stop's one row in the chain ledger (`dispatch.record_stop`, fable brief 1, hole 8): the per-check milliseconds `ms`, blocked and its lead key, under `<root>/<dispatch.LEDGER_REL>` of the stop's project root, the ledger the hook report reads. True once written; a stop armed with no root writes none (False), and a dispatch that cannot load is named on stderr (False), so the stop's decision never depends on it."""
+    if not st.get("root"):
+        return False
+    try:
+        dispatch = _dispatch()
+    except (ImportError, OSError) as exc:
+        _sys.stderr.write(
+            "stop timing: rediacc_hooks.dispatch could not load (%s: %s); the stop wrote no chain-ledger row\n"
+            % (type(exc).__name__, exc)
+        )
+        return False
+    return dispatch.record_stop(
+        st["me8"] or None,
+        ms,
+        blocked=st["blocked"],
+        lead_key=st["lead_key"],
+        ledger=pathlib.Path(st["root"]).joinpath(*dispatch.LEDGER_REL),
+    )
+
+
 def stoptime_flush():
-    """Write the armed stop's timing row once (worklist.py's SystemExit handler calls it on every stop exit), then disarm. A stop that never armed (another mode, or a crash before run_stop) writes nothing, and a failure is swallowed: timing never changes a decision."""
+    """Write the armed stop's timing row once (worklist.py's SystemExit handler calls it on every stop exit), and its chain-ledger row (`stoptime_chain_row`), then disarm. A stop that never armed (another mode, or a crash before run_stop) writes nothing, and a failure is swallowed: timing never changes a decision."""
     st = dict(_STOPTIME)
     _STOPTIME["worklist"] = None
     if st["worklist"] is None:
         return
+    ms = R.durations()
     with contextlib.suppress(Exception):
-        stoptime(st["worklist"], st["me8"], st["blocked"], st["lead_key"], st["judge_call"])
+        stoptime(st["worklist"], st["me8"], st["blocked"], st["lead_key"], st["judge_call"], ms)
+    stoptime_chain_row(st, ms)
 
 
 def blocklog(worklist, me8, key, named=(), judge=None):
@@ -3845,6 +3886,20 @@ def worktree_check(
             if areas:
                 got["areas"] = areas
                 got["unlanded"] = [r for r in got["unlanded"] if r["id"] not in dict(areas)]
+            # A lease the drainer's refresh left in a rebase conflict (`needs-hand-resolution:`) is not landed by queueing it again, which the --batch-all/queue order would say: it gets the `refresh --resolve` order a writer runs (wl_landqueue.hand_lines, fable brief 1, hole 4).
+            try:
+                hand = wl_landqueue.check_hand(
+                    got, wl_landqueue._land_queue().common_dir(pathlib.Path(root))
+                )
+            except Exception as hand_exc:
+                hand = []
+                got.setdefault("doubts", []).append(
+                    "the land queue hand-resolution deferrals could not be read: %s: %s"
+                    % (type(hand_exc).__name__, str(hand_exc)[:160])
+                )
+            if hand:
+                got["hand"] = hand
+                got["unlanded"] = [r for r in got["unlanded"] if r["id"] not in dict(hand)]
             if cover:
                 got["queued"] = [
                     dict(r, why=cover[r["id"]]) for r in got["unlanded"] if r["id"] in cover
@@ -3932,6 +3987,13 @@ def worktree_check(
             __import__("wl_landqueue").area_lines(got["areas"], session_id[:8]),
             subject=["area:" + lease_id for lease_id, _a in got["areas"]],
         )
+    if got.get("hand"):
+        vadd(
+            "worktree-unlanded",
+            False,
+            __import__("wl_landqueue").hand_lines(got["hand"], session_id[:8]),
+            subject=["hand:" + lease_id for lease_id, _p in got["hand"]],
+        )
     if held_by_arm:
         notes.append(M.N_WORKTREE_ARMED % held_by_arm)
     if report:
@@ -3952,11 +4014,12 @@ def worktree_check(
         import wl_landqueue
 
         # No unlanded row, no queue to read: `common_dir` raises where `.git` does not resolve, and asking it first queued a "deferral check raised" advisory on every such stop (test_wl_core_blocking.py::test_09, 2026-12-07).
-        dirt = (
-            wl_landqueue.check_dirt(got, wl_landqueue._land_queue().common_dir(pathlib.Path(root)))
+        common = (
+            wl_landqueue._land_queue().common_dir(pathlib.Path(root))
             if got.get("unlanded")
-            else []
+            else None
         )
+        dirt = wl_landqueue.check_dirt(got, common) if common else []
         if dirt:
             vadd(
                 "worktree-unlanded",
@@ -3964,6 +4027,10 @@ def worktree_check(
                 wl_landqueue.dirt_lines(dirt, session_id[:8]),
                 subject=["dirt:" + lease_id for lease_id, _paths in dirt],
             )
+        # A hold younger than DIRT_HOLD_SECONDS blocks nothing yet and is named as advice, with its age and the command (`check_dirt` returns none of them).
+        young = wl_landqueue.check_dirt_advice(got, common) if common else []
+        if young:
+            notes.append(wl_landqueue.dirt_advice_lines(young, session_id[:8]))
     except Exception as exc:
         notes.append(
             "land queue: the uncommitted-work deferral check raised %s: %s"
@@ -10202,7 +10269,11 @@ def run_stop(event, event_ok, worklist, hook_file):
     """The full stop battery. Gathers EVERY static violation, then emits ONE block (five independent blocking checks would cost five turns to clear, which is the "stuck in a loop" the old MAX_BLOCKS existed to paper over), then consults the judge on stops where work remains, then allows with a report."""
     # THE STOP REGISTRY'S CLOCK (wl_stopregistry, agent/plans/PLAN-tooling-speed.md D4): every segment of this battery is timed, and a blocked stop's blocklog row carries the durations.
     R.start("setup")
-    stoptime_begin(worklist, (event.get("session_id", "") or "unknown")[:8])
+    stoptime_begin(
+        worklist,
+        (event.get("session_id", "") or "unknown")[:8],
+        C.project_root(C.project_start(event)),
+    )
     ns = {"event": event, "event_ok": event_ok, "worklist": worklist, "hook_file": hook_file}
     _stop_setup(ns)
     R.begin("reggate-detect")

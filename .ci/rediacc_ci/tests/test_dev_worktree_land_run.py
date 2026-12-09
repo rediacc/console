@@ -1193,6 +1193,8 @@ def land_all(repo, shas, calls, *, messages=None, box_text=None, **kw):
     plan = run.LandPlan(repo, "lease1", [], shas, messages or {})
     kw.setdefault("shard_check", NOOP_GATE)
     kw.setdefault("after", lambda _live, _me, **_kw: 0)
+    # The narrow stand-ins of these tests are run whole; the landing cut has its own cases (test_dev_land_part4.py).
+    kw.setdefault("narrow_gates", None)
     rc = run.land_all(plan, "d778", calls.steps(box_text), emit=lines.append, **kw)
     return rc, lines
 

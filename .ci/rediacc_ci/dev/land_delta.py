@@ -214,7 +214,7 @@ def _with_dependents(rows, seed) -> frozenset:
 # The carry-exempt kinds whose verdict hangs on state no lease holds (a live service, the calendar, git history and branch state), so their red opens no area. `cache` is left out: a gate exempt for an untracked cache (`check:ci-pytest`, `check:ci-gen-gates`) turns red on code a lease wrote and keeps holding the leases that select it.
 OUTSIDE_KINDS = frozenset({"network", "clock", "history"})
 # Gates that read outside state only incidentally and turn red on code a lease wrote, so they keep holding whatever their kind or `env` entry says.
-#   network: `check:ci-account-portal` (npm ci, tsc and vite build of private/account), `check:ci-renet` (Go may fetch a toolchain or a module, the lint and tests are the verdict), `check:ci-lockfile` (the registry resolves the tracked lockfile, which a lease edits). A landing no longer selects them (`landing_gates`), so they hold only through an open row a marker written before that carries.
+#   network: `check:ci-account-portal` (npm ci, tsc and vite build of private/account), `check:ci-renet` (Go may fetch a toolchain or a module, the lint and tests are the verdict), `check:ci-lockfile` (the registry resolves the tracked lockfile, which a lease edits). A landing no longer selects `check:ci-lockfile` (`landing_gates`), so it holds only through an open row a marker written before that carries; the other two carry `"landing": "keep"` and stay selected.
 #   env: `build:www` (its GITHUB_TOKEN only lifts an API rate limit for the Astro build).
 #   history: `check:ci-runner-selftest` (the runner's own selftest over scripts/ci-runner, which a lease edits), `check:ci-guard-mutations` and `check:ci-guard-mention-anchoring` (they run the hook guards a lease edits), `check:ci-paths-origin` (every gate glob against the tracked files: a lease adding, deleting or moving a file or a glob turns it red), `check:ci-renet-types` (the generated types against private/renet code a lease edits; only the `git describe` stamp reads history), `check:ci-commit-citations` (a code or test file a lease writes cites a sha origin/main does not carry), `check:ci-gate-paths-honest` (re-traces the gates whose scripts a lease's diff changed).
 # The history gates left out read only `agent/**`, commit trailers or branch records, which no lease writes: check:ci-plan-deps, check:ci-plan-boxes, check:ci-plan-implementation, check:ci-plan-citations, check:ci-plan-record, check:ci-plan-live-proof, check:ci-decision-ids, check:ci-reggate-debt, check:ci-review-resolutions, check:ci-pr-task-trailers, check:ci-release-note-trailers, and check:ci-docker-image-freshness (Docker Hub tags and submodule history).
@@ -237,12 +237,30 @@ CODE_VERDICT_GATES = frozenset(
 
 # The carry-exempt kinds a landing never runs (operator ruling ASKED:2026-12-09T14:13Z, worklist #daf0f6d6): a gate whose verdict is a live service or the calendar (check:deps, check:ci-lockfile, check:ci-pin-freshness, ...) is judged where its verdict acts, the ci:quick run before a push (scripts/ci-runner/rank.ts puts it first), GitHub pull-request CI and release:local, never in a batch's base or post-pick run, whatever file a lease changes. `history` is not here: a history gate stays selected when its inputs change.
 LANDING_SKIP_KINDS = frozenset({"network", "clock"})
+# The `landing` field of a carry-exempt.json row and its one value: a gate of a `LANDING_SKIP_KINDS` kind whose verdict is still the code a lease wrote (`check:ci-renet` runs the Go lint and tests, `check:ci-account-portal` the portal's tsc and build) keeps its kind for every other reader (scripts/ci-runner/rank.ts orders the network gates first) and stays selected in a landing (expert design, worklist #5fdb441a part 4).
+LANDING_FIELD = "landing"
+LANDING_KEEP = "keep"
 
 
-def landing_gates(ids, kinds) -> tuple:
-    """`ids` in their order without the gates a landing never runs: those `kinds` (`{gate id: kind}` from .ci/policy/carry-exempt.json) names with a kind of `LANDING_SKIP_KINDS`. Empty `kinds` (carry rules that could not be read, which the batch names in its `uncached` and `outside` notes) drops nothing, so every selected gate runs as before."""
+def landing_kept(exempt_rows) -> frozenset:
+    """The ids of the carry-exempt.json `exempt_rows` that carry `"landing": "keep"`. Any other value of the field raises ValueError naming the row, never read as no field, so a typo cannot drop a gate from a landing unseen."""
+    kept = set()
+    for row in exempt_rows:
+        if LANDING_FIELD not in row:
+            continue
+        if row[LANDING_FIELD] != LANDING_KEEP:
+            raise ValueError(
+                "%s has %s %r; the one value is %r"
+                % (row.get("id"), LANDING_FIELD, row[LANDING_FIELD], LANDING_KEEP)
+            )
+        kept.add(row["id"])
+    return frozenset(kept)
+
+
+def landing_gates(ids, kinds, keep=frozenset()) -> tuple:
+    """`ids` in their order without the gates a landing never runs: those `kinds` (`{gate id: kind}` from .ci/policy/carry-exempt.json) names with a kind of `LANDING_SKIP_KINDS`, unless `keep` (`landing_kept`) names them. Empty `kinds` (carry rules that could not be read, which the batch names in its `uncached` and `outside` notes) drops nothing, so every selected gate runs as before."""
     kinds = kinds or {}
-    return tuple(gate for gate in ids if kinds.get(gate) not in LANDING_SKIP_KINDS)
+    return tuple(gate for gate in ids if gate in keep or kinds.get(gate) not in LANDING_SKIP_KINDS)
 
 
 def outside_state_gates(rows, kinds) -> frozenset:

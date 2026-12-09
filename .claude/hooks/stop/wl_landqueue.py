@@ -287,14 +287,26 @@ def dirt_lines(found, me, now=None):
     if not found:
         return ""
     ids = " ".join(lease_id for lease_id, _paths in found)
+    now = now or _utcnow()
+    # `dirt_split` blocks on a hold past the limit or on one whose stamp cannot be read; the line says which, so an unreadable stamp is never reported as an age over the limit.
+    ages = [_held_seconds(h, now) for h in found]
+    unread = sum(1 for a in ages if a is None)
+    reasons = []
+    if any(a is not None and a > DIRT_HOLD_SECONDS for a in ages):
+        reasons.append("over the %d min limit" % (DIRT_HOLD_SECONDS // 60))
+    if unread:
+        reasons.append(
+            "%d hold(s) with no readable deferral stamp, whose age nobody can read" % unread
+        )
+    why = "; ".join(reasons) or "under the %d min limit" % (DIRT_HOLD_SECONDS // 60)
     return (
-        "LAND QUEUE SET ASIDE %d lease(s) for uncommitted work in the checkout; each waits until its owner commits or reverts the paths named, and none lands before then (%d lease(s) held, oldest held %s, over the %d min limit):\n%s\n"
+        "LAND QUEUE SET ASIDE %d lease(s) for uncommitted work in the checkout; each waits until its owner commits or reverts the paths named, and none lands before then (%d lease(s) held, oldest held %s, %s):\n%s\n"
         "  once the paths are committed or put back to HEAD by their owner, queue again: ./run.sh worktree land --queue %s --me %s"
         % (
             len(found),
             len(found),
-            _oldest(found, now or _utcnow()),
-            DIRT_HOLD_SECONDS // 60,
+            _oldest(found, now),
+            why,
             _dirt_rows(found),
             ids,
             me,

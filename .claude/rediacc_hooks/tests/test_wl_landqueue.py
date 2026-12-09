@@ -307,8 +307,14 @@ def test_a_lease_held_never_land_in_the_queue_orders_no_landing(monkeypatch, tmp
 def test_control_a_lease_deferred_for_a_pick_conflict_still_orders_the_landing(
     monkeypatch, tmp_path, common
 ):
-    _deferred_for(common, "D-1", "needs-hand-resolution: a.py")
+    _deferred_for(common, "D-1", "a.py; its picks are taken back")
     assert len(_unlanded_blocks(monkeypatch, tmp_path, common, [_row("D-1")])) == 1
+
+
+def test_a_lease_needing_a_hand_resolution_orders_no_landing(monkeypatch, tmp_path, common):
+    """Its refresh met a rebase conflict, which queueing it again cannot settle: it gets the `refresh --resolve` order instead (test_wl_part4_wiring.py)."""
+    _deferred_for(common, "D-1", "needs-hand-resolution: a.py")
+    assert _unlanded_blocks(monkeypatch, tmp_path, common, [_row("D-1")]) == []
 
 
 def test_the_report_says_in_one_line_that_the_queue_attends_to_the_leases():
