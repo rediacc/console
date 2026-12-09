@@ -3375,11 +3375,6 @@ def pick_sequence_state(root, proc="/proc", now=None):
     return phase_live, problems + more
 
 
-def pick_sequence_active(root, proc="/proc", now=None):
-    """`pick_sequence_state` without its problems."""
-    return pick_sequence_state(root, proc=proc, now=now)[0]
-
-
 # --------------------------------------------------------------------------- the verbs (sections 5 and 6)
 
 

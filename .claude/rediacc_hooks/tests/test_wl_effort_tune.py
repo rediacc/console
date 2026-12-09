@@ -799,9 +799,6 @@ def test_a_demotion_turns_an_on_row_off_and_a_promotion_turns_a_none_row_on():
     assert (T.demote(on), T.promote(none)) == (none, on)
     # Each is a no-op where there is nothing left to move.
     assert (T.demote(none), T.promote(on)) == (none, on)
-    assert T._stricter(none, on)
-    assert not T._stricter(on, none)
-    assert not T._stricter(on, on)
     # A FLOOR row is not tunable, whatever its shape.
     table = {"checks": {"ci-red": {"block": "floor"}, "plan-drift": on, "odd": {"block": "high"}}}
     assert [T.tunable(k, table) for k in ("ci-red", "plan-drift", "odd", "absent")] == [

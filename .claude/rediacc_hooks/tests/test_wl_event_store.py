@@ -606,6 +606,8 @@ DEADCODE_CONSUMERS = (
     # `wl_worktrees.resolve_open_item` is called from the lease verb, and `wl_planqueue.number_notes` from the plan-folders gate.
     wlfix.STOP_DIR.parents[2] / ".ci" / "rediacc_ci" / "dev" / "worktree_lease.py",
     wlfix.STOP_DIR.parents[2] / ".ci" / "rediacc_ci" / "quality" / "plan_folders.py",
+    # `wl_boxready.wire_tagged` is called from the plan-groups gate, which finds each group's switch-on box with it (merge groups D2).
+    wlfix.STOP_DIR.parents[2] / ".ci" / "rediacc_ci" / "quality" / "plan_groups.py",
 )
 
 

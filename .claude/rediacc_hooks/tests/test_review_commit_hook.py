@@ -720,7 +720,7 @@ def test_a_cherry_pick_head_holds_the_commit_note(world):
     """D5 (PLAN-landing-all.md RV1): a pick in progress commits the records itself, so the note is held while the findings still surface."""
     sha = _fresh_review(world)
     _git_path(world, "CHERRY_PICK_HEAD").write_text(sha + "\n", encoding="utf-8")
-    assert R.pick_sequence_active(world.repo)
+    assert R.pick_sequence_state(world.repo)[0]
     _assert_held(world, sha)
 
 
@@ -729,12 +729,12 @@ def test_a_sequencer_directory_holds_the_commit_note(world):
     seq = _git_path(world, "sequencer")
     seq.mkdir(parents=True)
     (seq / "todo").write_text("pick %s x\n" % sha, encoding="utf-8")
-    assert R.pick_sequence_active(world.repo)
+    assert R.pick_sequence_state(world.repo)[0]
     _assert_held(world, sha)
 
 
 def _land_like(world):
-    """A live process that is the landing tool to every reader (`python -m rediacc_ci worktree land <id> --all`, in the checkout): a throwaway `rediacc_ci` package whose `__main__` only sleeps, so nothing lands. A process that only carries the words in its argv holds nothing for `pick_sequence_active` (review 62bba439.1; `test_wl_review_land_marker.py`)."""
+    """A live process that is the landing tool to every reader (`python -m rediacc_ci worktree land <id> --all`, in the checkout): a throwaway `rediacc_ci` package whose `__main__` only sleeps, so nothing lands. A process that only carries the words in its argv holds nothing for `pick_sequence_state` (review 62bba439.1; `test_wl_review_land_marker.py`)."""
     pkg = world.tmp / "fake-land-tool" / "rediacc_ci"
     pkg.mkdir(parents=True, exist_ok=True)
     (pkg / "__init__.py").write_text("", encoding="utf-8")
@@ -766,7 +766,7 @@ def test_a_land_lock_naming_a_live_pid_holds_the_commit_note(world):
     holder = _land_like(world)
     try:
         _land_lock(world).write_text("%d\n" % holder.pid, encoding="utf-8")
-        assert R.pick_sequence_active(world.repo)
+        assert R.pick_sequence_state(world.repo)[0]
         _assert_held(world, sha)
     finally:
         holder.kill()
@@ -779,7 +779,7 @@ def test_e266e2b6_a_land_lock_naming_a_live_pid_that_is_no_land_prints_the_note(
     other = _no_land()
     try:
         _land_lock(world).write_text("%d\n" % other.pid, encoding="utf-8")
-        assert not R.pick_sequence_active(world.repo)
+        assert not R.pick_sequence_state(world.repo)[0]
     finally:
         other.kill()
         other.wait()
@@ -841,7 +841,7 @@ def test_no_lock_file_is_held_by_neither_reader(world):
 def test_a_land_lock_naming_a_dead_pid_prints_the_note_as_today(world):
     sha = _fresh_review(world)
     _land_lock(world).write_text("%d\n" % _dead_pid(), encoding="utf-8")
-    assert not R.pick_sequence_active(world.repo)
+    assert not R.pick_sequence_state(world.repo)[0]
     _assert_noted(world, sha)
 
 
@@ -858,11 +858,11 @@ def test_a_landing_in_its_check_phase_holds_the_commit_note(world):
     holder = _land_like(world)
     try:
         marker = _check_marker(world, holder.pid, land_phase.start_ticks(holder.pid))
-        assert R.pick_sequence_active(world.repo)
+        assert R.pick_sequence_state(world.repo)[0]
         _assert_held(world, sha)
         # Control: with the marker gone the repository is quiet again.
         marker.unlink()
-        assert not R.pick_sequence_active(world.repo)
+        assert not R.pick_sequence_state(world.repo)[0]
     finally:
         holder.kill()
         holder.wait()
@@ -871,26 +871,26 @@ def test_a_landing_in_its_check_phase_holds_the_commit_note(world):
 def test_a_check_marker_naming_a_dead_pid_prints_the_note_as_today(world):
     sha = _fresh_review(world)
     _check_marker(world, _dead_pid())
-    assert not R.pick_sequence_active(world.repo)
+    assert not R.pick_sequence_state(world.repo)[0]
     _assert_noted(world, sha)
 
 
 def test_the_review_hook_reads_the_marker_the_landing_writes(world):
-    """One file format, two readers: the marker `land_phase.enter_check` writes for a running landing tool is active to `pick_sequence_active`, a reused pid (another start time) is not (review a6f4520a.6), and an unparsable marker is no landing and is named (review 62bba439.1)."""
+    """One file format, two readers: the marker `land_phase.enter_check` writes for a running landing tool is active to `pick_sequence_state`, a reused pid (another start time) is not (review a6f4520a.6), and an unparsable marker is no landing and is named (review 62bba439.1)."""
     holder = _land_like(world)
     try:
         marker = land_phase.enter_check(world.repo, "batch:w1,w2", pid=holder.pid)
-        assert R.pick_sequence_active(world.repo)
+        assert R.pick_sequence_state(world.repo)[0]
         pid, start, label = marker.read_text(encoding="utf-8").split(None, 2)
         # The reused-pid arm: the marker names another start time than the live pid's.
         marker.write_text("%s %d %s" % (pid, int(start) + 1, label), encoding="utf-8")
-        assert not R.pick_sequence_active(world.repo)
+        assert not R.pick_sequence_state(world.repo)[0]
         marker.write_text("garbage\n", encoding="utf-8")
         active, problems = R.pick_sequence_state(world.repo)
         assert not active
         assert len(problems) == 1, problems
         land_phase.leave_check(marker)
-        assert not R.pick_sequence_active(world.repo)
+        assert not R.pick_sequence_state(world.repo)[0]
     finally:
         holder.kill()
         holder.wait()
@@ -899,7 +899,7 @@ def test_the_review_hook_reads_the_marker_the_landing_writes(world):
 def test_a_quiet_repository_prints_the_note_as_today(world):
     """Control: with no pick, no sequencer and no lock the note is printed, so the held cases above can fail."""
     sha = _fresh_review(world)
-    assert not R.pick_sequence_active(world.repo)
+    assert not R.pick_sequence_state(world.repo)[0]
     _assert_noted(world, sha)
 
 

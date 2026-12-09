@@ -131,11 +131,6 @@ def _mark(entry):
     return entry.get("block") if isinstance(entry, dict) else None
 
 
-def _stricter(old, new):
-    """True when `new` is on where `old` was off."""
-    return _mark(old) == wl_effort.NONE_MARK and _mark(new) == wl_effort.ON_MARK
-
-
 def tunable(key, table):
     """True for a key the tuner may touch: a table row that is `on` or `none`, never a FLOOR key and never the tuner's own report key."""
     entry = ((table or {}).get("checks") or {}).get(key)

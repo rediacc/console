@@ -75,9 +75,9 @@ def test_tag_grammar():
 def test_wire_tag_marks_the_switch_on_box_and_never_makes_it_non_writer():
     # merge groups D2: `wire` sits beside writer/lead and only says "this box lights the group".
     assert B.WIRE == "wire"
-    assert B.wire_tagged("MG3 [writer, wire] register the gate") is True
     assert B.startable("MG3 [writer, wire] register the gate") is True
     assert B.writer_tagged("MG3 [writer, wire] register the gate") is True
+    assert B.wire_tagged("MG3 [writer, wire] register the gate") is True
     assert B.wire_tagged("MG17 [lead, wire] flip the mode") is True
     assert B.startable("MG17 [lead, wire] flip the mode") is False
     assert B.non_writer("MG17 [lead, wire] flip the mode") is True
