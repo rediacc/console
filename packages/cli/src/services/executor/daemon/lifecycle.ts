@@ -184,7 +184,8 @@ export interface SpawnedDaemon {
 /** Fire-and-forget a detached daemon that outlives this invocation. */
 export function spawnDaemon(): SpawnedDaemon {
   const { command, args } = daemonSpawnArgv();
-  const child = spawn(command, args, { detached: true, stdio: 'ignore' });
+  // cwd is the home directory: the daemon outlives the invocation, and inheriting the caller's directory would pin a checkout (and block moving that tree) for as long as it idles.
+  const child = spawn(command, args, { detached: true, stdio: 'ignore', cwd: os.homedir() });
   // Neither listener holds this process open: unref() detaches the child from the event loop, and the listeners only let a waiting client stop early instead of polling a socket a dead daemon will never open. The 'error' listener also keeps a failed spawn (ENOENT) from surfacing as an uncaught exception.
   const exited = new Promise<string>((resolve) => {
     child.once('exit', (code, signal) =>

@@ -5,6 +5,7 @@
  */
 
 import { EventEmitter } from 'node:events';
+import * as os from 'node:os';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const spawnMock = vi.hoisted(() => vi.fn());
@@ -32,6 +33,16 @@ describe('spawnDaemon', () => {
     expect(child.unref).toHaveBeenCalled();
     child.emit('exit', 1, null);
     await expect(exited).resolves.toBe('exit code 1');
+  });
+
+  it('starts the daemon in the home directory, not the caller cwd, and keeps the other options', () => {
+    spawnMock.mockReturnValue(fakeChild());
+    spawnDaemon();
+    const [command, args, options] = spawnMock.mock.calls[0];
+    expect(options.cwd).toBe(os.homedir());
+    expect(options).toEqual({ detached: true, stdio: 'ignore', cwd: os.homedir() });
+    expect(command).toBe(process.execPath);
+    expect(args.slice(-4)).toEqual(['--config', expect.any(String), 'executor-daemon', 'run']);
   });
 
   it('names the signal when the child was killed', async () => {
