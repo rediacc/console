@@ -2097,6 +2097,29 @@ def _word_value(word):
     return "".join(p.value for p in word.parts)
 
 
+# A PROGRAM NAME BUILT AT RUN TIME IS STILL A RUN (#2f71a5d3). A name word holding a command substitution was dropped whenever its source text held a space, so `$(echo git) worktree add x` and `$D/$(echo git) worktree add x` yielded only the inner `echo git` run, and every guard walking the runs saw no git at all (rc 0 through block_worktree_add, measured 2026-12-09). The outer command runs whatever the substitution prints, so it is kept as a run whose name marks each substitution `$(...)`: a name holding `$` is the unknown program every guard already judges conservatively (`_repo_scope.unknown_word`), and the marker holds no `/` or space, so a basename read (`name.rsplit("/", 1)[-1]`) cannot land inside the substitution's own text (`$(echo /usr/bin/git)` would leave `git)`). A `${...}` that holds a space or a `/` is marked `${...}` the same way. A quoted literal name with a space (`"/tmp/a b/git"`) is the program bash runs, and is kept as typed.
+_NAME_SUBST = ("subst", "bq", "procsub")
+
+
+def _name_value(word):
+    """The command-name word as `_word_value` reads it, with each substitution replaced by an opaque `$(...)` marker (see the comment above)."""
+
+    def walk(parts):
+        out: list[str] = []
+        for p in parts:
+            if p.kind in _NAME_SUBST:
+                out.append("$(...)")
+            elif p.kind == "dq":
+                out.append(walk(p.parts))
+            elif p.kind == "param" and any(ch in p.value for ch in " \t\n/"):
+                out.append("${...}")
+            else:
+                out.append(p.value)
+        return "".join(out)
+
+    return walk(word.parts)
+
+
 def _word_render(word):
     """The word as the prose-stripped view shows it: unquoted text and unquoted substitutions kept as written, every quoted span dropped. Matching the view is what lets `_visible` recognise a command the view already shows."""
     return "".join(p.raw for p in word.parts if p.kind not in ("sq", "dq", "ansi"))
@@ -4032,8 +4055,8 @@ class _Walker:
             for w in prefix_words[: len(prefix_words) - len(words)]
             if _prefix_key(_word_value(w)) is not None
         )
-        name = _word_value(words[0])
-        if name == "" or any(ch in name for ch in " \t\n"):
+        name = _name_value(words[0])
+        if name == "":
             return
         argv = [_word_value(w) for w in words[1:]]
         expanded, mixed, keep = _launch_words(words[1:], before)
