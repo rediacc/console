@@ -208,7 +208,11 @@ def gather(window: str) -> list[tuple[str, str]]:
     sections = [
         ("UTC now", datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%MZ")),
         ("Branch (this tree)", branch),
-        ("Branch (landing tree)", _run(["./run.sh", "worktree", "landing", "--status"], 10)),
+        (
+            "Trees (development, landing, proof, leases)",
+            _run(["./run.sh", "worktree", "landing", "--status"], 10),
+        ),
+        ("Land queue", _run(["./run.sh", "worktree", "land", "--queue", "--status"], 25)),
         (f"Commits on this branch since {window}", _run(["git", *log], 60)),
     ]
     # A submodule with no checkout is an empty directory, and `git -C` there walks up to this repository's own log.
