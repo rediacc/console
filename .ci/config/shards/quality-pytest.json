@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-09T16:07:32.997Z",
+  "generatedAt": "2026-12-09T17:04:23.794Z",
   "legs": [
     {
       "index": 1,
@@ -69,6 +69,7 @@
         "pytest:.ci/rediacc_ci/tests/test_dev_capped_scope.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_git_bounded.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_migrations.py",
+        "pytest:.ci/rediacc_ci/tests/test_dev_land_part4.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_queue.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_queue_candidates.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_promote_remote.py",
@@ -717,6 +718,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_identity.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_judge_fixset_scope.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_judge_log_upgrade.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_kept_ticks.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_land_trigger.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_lessons_weekly.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_loop_next.py",
@@ -912,6 +914,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_message_catalogue.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_messaging_removed.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_named_reads_cli.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_part4_wiring.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_plandeps_box_edges.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_planfile_match.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_planqueue_progress_detail.py",
