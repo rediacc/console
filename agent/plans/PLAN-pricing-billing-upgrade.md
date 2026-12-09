@@ -55,8 +55,9 @@ Live-Proof: bench -- every route, the reminder kinds and the revert job run on t
 - [x] BU6 [writer] R2 on drop per Design 5 with tests: writes refused after the drop, reads and restores served until delete_after, deletion after, an extension honoured.
   Accept: `cd private/account && npx vitest run tests/integration/billing-upgrade.test.ts` rc 0
     (ticked) 2026-12-03T03:50:18Z by d778be9d: writer TICK done: landed private/account@8e2f6adc; commit:d5eb0c87e962 private/account/drizzle/0174_billing_upgrade.sql:1
-- [ ] LP-bench [live] Deploy the branch's account worker to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) after BU1-BU4 and BU6 land.
+- [x] LP-bench [live] Deploy the branch's account worker to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) after BU1-BU4 and BU6 land.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-09T20:42:33Z by d778be9d: live-proof lp-6b8f945c79d0 VERIFIED bench account-smoke rc=0 at proof snapshot f465bf956e54. DEPS-WAIVED: this box ran its own live proof VERIFIED; the open prerequisite boxes are operator and live steps it does not read
 - [ ] BU-L1 [live] eu bench: a test org saves a profile with Rediacc's VAT number (VIES valid, consultation id stored), upgrades to Professional with 2 licences and is on it immediately, the invoice PDF shows the lines, a root API token marks it paid; a second org left unpaid with a back-dated due date reverts to the floor on the next cron pass.
   Accept: the transcripts and the two invoice numbers recorded under `## Outcome`
 

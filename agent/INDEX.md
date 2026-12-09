@@ -473,8 +473,8 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-agent-hints-in-stop-hook.md` | compacted | 51 | 0 | 0 | 3640 |
 | `agent/plans/PLAN-agent-tree-lifecycle.md` | mostly-done | 74 | 1 | 6 | 12129 |
 | `agent/plans/PLAN-ai-ask-form.md` | approved | 139 | 0 | 9 | 31064 |
-| `agent/plans/PLAN-ai-composer.md` | approved | 40 | 1 | 6 | 7731 |
-| `agent/plans/PLAN-ai-context-feedback.md` | approved | 80 | 1 | 12 | 23019 |
+| `agent/plans/PLAN-ai-composer.md` | approved | 41 | 0 | 7 | 7999 |
+| `agent/plans/PLAN-ai-context-feedback.md` | approved | 81 | 0 | 13 | 23287 |
 | `agent/plans/PLAN-ai-security-fixes-mobile.md` | approved | 375 | 6 | 55 | 89672 |
 | `agent/plans/PLAN-app-chrome.md` | approved | 91 | 2 | 7 | 25342 |
 | `agent/plans/PLAN-ask-flow-preemptive-settled-check.md` | compacted | 38 | 0 | 0 | 2358 |
@@ -519,7 +519,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-config-modes.md` | approved | 277 | 8 | 26 | 50230 |
 | `agent/plans/PLAN-config-sealed-local.md` | approved | 209 | 1 | 9 | 26333 |
 | `agent/plans/PLAN-config-unlock-security.md` | approved | 473 | 9 | 61 | 76603 |
-| `agent/plans/PLAN-console-ai-assistant.md` | approved | 166 | 1 | 16 | 34927 |
+| `agent/plans/PLAN-console-ai-assistant.md` | approved | 167 | 0 | 17 | 35195 |
 | `agent/plans/PLAN-console-ai-credits.md` | approved | 141 | 3 | 12 | 26756 |
 | `agent/plans/PLAN-console-ai-feedback.md` | approved | 103 | 0 | 9 | 17964 |
 | `agent/plans/PLAN-console-ai-in-pages.md` | approved | 105 | 0 | 10 | 17774 |
@@ -627,13 +627,13 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-pr-path-ephemeral-credentials.md` | proposed | 90 | 6 | 7 | 22709 |
 | `agent/plans/PLAN-preprod-simulation.md` | approved | 96 | 3 | 8 | 19493 |
 | `agent/plans/PLAN-preview-signer.md` | approved | 359 | 8 | 29 | 76950 |
-| `agent/plans/PLAN-pricing-billing-upgrade.md` | approved | 63 | 2 | 6 | 10988 |
-| `agent/plans/PLAN-pricing-coupons.md` | approved | 55 | 2 | 3 | 7945 |
+| `agent/plans/PLAN-pricing-billing-upgrade.md` | approved | 64 | 1 | 7 | 11256 |
+| `agent/plans/PLAN-pricing-coupons.md` | approved | 56 | 1 | 4 | 8213 |
 | `agent/plans/PLAN-pricing-cpu-ceiling.md` | approved | 59 | 2 | 5 | 9349 |
-| `agent/plans/PLAN-pricing-free-professional.md` | approved | 56 | 2 | 3 | 8323 |
+| `agent/plans/PLAN-pricing-free-professional.md` | approved | 57 | 1 | 4 | 8591 |
 | `agent/plans/PLAN-pricing-partner-directory.md` | approved | 53 | 1 | 4 | 7017 |
 | `agent/plans/PLAN-pricing-plan-model.md` | approved | 63 | 0 | 4 | 9811 |
-| `agent/plans/PLAN-pricing-public-calculator.md` | approved | 65 | 2 | 5 | 10790 |
+| `agent/plans/PLAN-pricing-public-calculator.md` | approved | 66 | 1 | 6 | 11058 |
 | `agent/plans/PLAN-pricing-seat-repo-caps.md` | approved | 50 | 1 | 4 | 6522 |
 | `agent/plans/PLAN-printf-echo-pipefail-sweep.md` | compacted | 103 | 0 | 33 | 10281 |
 | `agent/plans/PLAN-product-domain-rename.md` | executing | 231 | 2 | 26 | 48541 |
@@ -672,7 +672,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-rmcp-local-mcp.md` | approved | 84 | 2 | 11 | 20762 |
 | `agent/plans/PLAN-rmcp-orphan-recovery.md` | approved | 57 | 3 | 5 | 10058 |
 | `agent/plans/PLAN-rmcp-policy-record.md` | approved | 167 | 6 | 20 | 40284 |
-| `agent/plans/PLAN-rmcp-remote-worker.md` | approved | 162 | 9 | 18 | 40424 |
+| `agent/plans/PLAN-rmcp-remote-worker.md` | approved | 163 | 8 | 19 | 40692 |
 | `agent/plans/PLAN-rmcp-writeback.md` | approved | 102 | 3 | 14 | 22385 |
 | `agent/plans/PLAN-root-api-token.md` | approved | 323 | 2 | 13 | 44321 |
 | `agent/plans/PLAN-root-grants.md` | approved | 329 | 6 | 13 | 35467 |
@@ -730,7 +730,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-tutorial-recorder-licence.md` | approved | 89 | 4 | 13 | 17940 |
 | `agent/plans/PLAN-tutorial-rerecord.md` | proposed | 62 | 7 | 0 | 11289 |
 | `agent/plans/PLAN-two-track-merge-dev.md` | approved | 368 | 3 | 41 | 77976 |
-| `agent/plans/PLAN-ui-defect-classes.md` | approved | 91 | 2 | 15 | 15775 |
+| `agent/plans/PLAN-ui-defect-classes.md` | approved | 92 | 1 | 16 | 16043 |
 | `agent/plans/PLAN-ui-findings-docs-proof.md` | approved | 425 | 7 | 37 | 92149 |
 | `agent/plans/PLAN-ui-themes.md` | approved | 83 | 1 | 5 | 19903 |
 | `agent/plans/PLAN-unify-trap-corpus.md` | compacted | 39 | 0 | 0 | 2772 |

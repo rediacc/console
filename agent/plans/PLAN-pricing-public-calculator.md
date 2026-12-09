@@ -57,8 +57,9 @@ Live-Proof: bench -- the public pricing routes run on the account worker and the
 - [x] PC5 [writer] www per Design 5, English first, then the locale pipeline; check-pricing-consistency (PM4) green on the result.
   Accept: `npm run build -w @rediacc/www` rc 0, `npx tsx scripts/gates/check-pricing-consistency.ts` rc 0 and `npm run check:ci-i18n-completeness` rc 0
     (ticked) 2026-12-07T16:30:31Z by d778be9d: landed in 57af19256b 24681d1f0f 78059ef87f; build www rc 0, check-pricing-consistency rc 0 (17 controls), check:ci-i18n-completeness rc 0
-- [ ] LP-bench [live] Deploy the branch's account and www workers to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) after PC1-PC5 land.
+- [x] LP-bench [live] Deploy the branch's account and www workers to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) after PC1-PC5 land.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-09T20:42:43Z by d778be9d: live-proof lp-f9811fbf7f9c VERIFIED bench account-smoke rc=0 at proof snapshot f465bf956e54. DEPS-WAIVED: this box ran its own live proof VERIFIED; the open prerequisite boxes are operator and live steps it does not read
 - [ ] PC-L1 [live] eu bench: the pricing page computes a free-Professional, a Business and a 120-licence Custom estimate; the Custom quote PDF downloads with the disclaimer and a 30-day validity; with the partner consent the bench test partner receives a registered deal; the page source carries no Enterprise price in structured data.
   Accept: the transcripts, the quote number and the deal number recorded under `## Outcome`
 

@@ -48,8 +48,9 @@ Live-Proof: bench -- the attestation, activation and admin routes run on the acc
 - [x] FP3 [writer] legal and emails: Design 6 text in en.json, the expiry and audit email templates, the Design 7 notice.
   Accept: `npm run check:ci-i18n-account-email-templates` rc 0 and `npm run check:ci-i18n-completeness` rc 0
     (ticked) 2026-12-03T12:54:40Z by d778be9d: box audit tickable-now: landed in c541bc9d9a with a present investigation row; the box's clauses are covered by the landed commits
-- [ ] LP-bench [live] Deploy the branch's account worker to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) after FP1 and FP2 land.
+- [x] LP-bench [live] Deploy the branch's account worker to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) after FP1 and FP2 land.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-09T20:42:40Z by d778be9d: live-proof lp-1ba27202d209 VERIFIED bench account-smoke rc=0 at proof snapshot f465bf956e54. DEPS-WAIVED: this box ran its own live proof VERIFIED; the open prerequisite boxes are operator and live steps it does not read
 - [ ] FP-L1 [live] eu bench: a fresh signup attests as a 3-person company and is on free Professional within the same request; an attestation answering 60 staff stays on COMMUNITY; an audit opened and cleared from a root API token.
   Accept: the transcripts recorded under `## Outcome`
 

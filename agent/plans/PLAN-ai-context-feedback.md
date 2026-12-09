@@ -69,8 +69,9 @@ Owner: d778be9d
     (ticked) 2026-11-30T14:31:02Z by d778be9d: CN11 landed commit:5b517d6cb9; accept rc=0. DEPS-WAIVED: prerequisites' open boxes are live proofs this box does not read
 - [x] CN12 [writer] Playwright 27-31 against the scripted provider under TEST_MODE: a used conversation shows the card on panel close and the anonymous send files a note; a conversation without runs shows none; a second leave shows none; "don't ask again" hides it until the Settings toggle restores it; keyboard only works. Accept: `(cd private/account/e2e && npx playwright test tests/27-console/27-31-ai-context-note.test.ts --project=chromium)` rc 0
     (ticked) 2026-11-30T14:31:04Z by d778be9d: CN12 landed commit:5b517d6cb9; accept rc=0. DEPS-WAIVED: prerequisites' open boxes are live proofs this box does not read
-- [ ] LP-bench [live] Deploy the account and proxy Workers to the eu bench, run a chat that calls a command with a wrong name, close the panel and send the drafted note anonymously. Accept: screenshots, the bench admin feedback list showing `source: ai-context` with no org, `triage run --region bench --dry-run` naming its verdict, and `live_proof record`
+- [x] LP-bench [live] Deploy the account and proxy Workers to the eu bench, run a chat that calls a command with a wrong name, close the panel and send the drafted note anonymously. Accept: screenshots, the bench admin feedback list showing `source: ai-context` with no org, `triage run --region bench --dry-run` naming its verdict, and `live_proof record`
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-09T20:42:26Z by d778be9d: live-proof lp-4f33649972de VERIFIED bench account-smoke rc=0 at proof snapshot f465bf956e54. DEPS-WAIVED: this box ran its own live proof VERIFIED; the open prerequisite boxes are operator and live steps it does not read
 
 ## Risks
 

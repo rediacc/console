@@ -47,8 +47,9 @@ Live-Proof: bench -- redemption, the resolver boost and the root routes run on t
 - [x] CP3 [writer] portal, signup and CLI entry points per Design 5, the admin page, the privacy-policy line, English first then the locale pipeline.
   Accept: `cd private/account/web && npx tsc --noEmit && npx vitest run` rc 0, `npx tsc --noEmit --project packages/cli/tsconfig.json` rc 0 and `npm run check:ci-i18n-completeness` rc 0
     (ticked) 2026-12-03T04:05:50Z by d778be9d: commit:d5eb0c87e9
-- [ ] LP-bench [live] Deploy the branch's account worker to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) after CP1 and CP2 land.
+- [x] LP-bench [live] Deploy the branch's account worker to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) after CP1 and CP2 land.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-09T20:42:36Z by d778be9d: live-proof lp-de7eab249edb VERIFIED bench account-smoke rc=0 at proof snapshot f465bf956e54. DEPS-WAIVED: this box ran its own live proof VERIFIED; the open prerequisite boxes are operator and live steps it does not read
 - [ ] CP-L1 [live] eu bench: a root API token creates a campaign (+50 GiB hosted storage for 30 days, +10 repositories permanently), a test org redeems it from the portal and a second from the CLI, a second redemption from the same org is refused, and the effective limits show both boosts.
   Accept: the transcripts recorded under `## Outcome`
 

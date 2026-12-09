@@ -165,14 +165,13 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 1,
-      "done": 6,
-      "open_sigs": [
-        "47ed2510"
-      ],
+      "open": 0,
+      "done": 7,
+      "open_sigs": [],
       "done_sigs": [
         "1bf3cd9a",
         "416a0a83",
+        "47ed2510",
         "552eb3b8",
         "8cd7b8ad",
         "c7ef16af",
@@ -184,11 +183,9 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 1,
-      "done": 12,
-      "open_sigs": [
-        "b890cc02"
-      ],
+      "open": 0,
+      "done": 13,
+      "open_sigs": [],
       "done_sigs": [
         "0758309a",
         "0dc0b7d1",
@@ -201,6 +198,7 @@
         "864d1694",
         "9284d859",
         "a89f953b",
+        "b890cc02",
         "e91893b9"
       ]
     },
@@ -1495,17 +1493,16 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 1,
-      "done": 16,
-      "open_sigs": [
-        "4a23af14"
-      ],
+      "open": 0,
+      "done": 17,
+      "open_sigs": [],
       "done_sigs": [
         "141ac6df",
         "2e003f58",
         "2f931b8c",
         "3e3d0041",
         "436b5f1b",
+        "4a23af14",
         "62309d70",
         "6ea5827d",
         "aa4f5836",
@@ -4167,11 +4164,10 @@
       "owner": "e08d0be9",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 2,
-      "done": 6,
+      "open": 1,
+      "done": 7,
       "open_sigs": [
-        "bb1f62d5",
-        "c0384c17"
+        "bb1f62d5"
       ],
       "done_sigs": [
         "17da013b",
@@ -4179,7 +4175,8 @@
         "3d390030",
         "4a1fce65",
         "769c5aca",
-        "79ddd1a6"
+        "79ddd1a6",
+        "c0384c17"
       ]
     },
     "agent/plans/PLAN-pricing-coupons.md": {
@@ -4187,16 +4184,16 @@
       "owner": "e08d0be9",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 2,
-      "done": 3,
+      "open": 1,
+      "done": 4,
       "open_sigs": [
-        "180b82dd",
-        "c0384c17"
+        "180b82dd"
       ],
       "done_sigs": [
         "4b99a5ee",
         "8861fbd1",
-        "bf8f40e8"
+        "bf8f40e8",
+        "c0384c17"
       ]
     },
     "agent/plans/PLAN-pricing-cpu-ceiling.md": {
@@ -4223,15 +4220,15 @@
       "owner": "e08d0be9",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 2,
-      "done": 3,
+      "open": 1,
+      "done": 4,
       "open_sigs": [
-        "c0384c17",
         "db021ff3"
       ],
       "done_sigs": [
         "0aaaa4f7",
         "4d3c6df5",
+        "c0384c17",
         "ffb3cc77"
       ]
     },
@@ -4272,14 +4269,14 @@
       "owner": "e08d0be9",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 2,
-      "done": 5,
+      "open": 1,
+      "done": 6,
       "open_sigs": [
-        "599f49df",
-        "5a96d024"
+        "599f49df"
       ],
       "done_sigs": [
         "50c3ce6f",
+        "5a96d024",
         "aedd531c",
         "b2b07f78",
         "d122d0d4",
@@ -5235,8 +5232,8 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 9,
-      "done": 18,
+      "open": 8,
+      "done": 19,
       "open_sigs": [
         "4056d10b",
         "74cc1be5",
@@ -5245,8 +5242,7 @@
         "911ad25b",
         "a56beb4c",
         "d07a6d4d",
-        "d16411f2",
-        "e772f5b7"
+        "d16411f2"
       ],
       "done_sigs": [
         "06d21c3a",
@@ -5265,6 +5261,7 @@
         "bc51238f",
         "becb4a6e",
         "cf0e7c25",
+        "e772f5b7",
         "e7c4e207",
         "f8d74808"
       ]
@@ -6487,13 +6484,13 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 2,
-      "done": 15,
+      "open": 1,
+      "done": 16,
       "open_sigs": [
-        "002c7f42",
         "91d0fc23"
       ],
       "done_sigs": [
+        "002c7f42",
         "0c69c648",
         "19e6edab",
         "1c7010fa",

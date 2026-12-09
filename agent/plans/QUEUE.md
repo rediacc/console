@@ -47,10 +47,10 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - epic 29d3123a, plan agent/plans/PLAN-tooling-speed.md, outside the set, 1327 commit(s) on the branch, 0 open item(s): Tooling speed: Stop hook, profiler, lifecycle, watchdog, wrangler lane
   - epic dfaac428, plan agent/plans/PLAN-tooling-code-reduction.md, outside the set, 5 commit(s) on the branch, 0 open item(s): Tooling code reduction: scaffolding, gate generator, env registry, gate tables, hook tables, fire ledger
   - epic dcc5af7a, plan agent/plans/PLAN-console-contract-semantics.md, outside the set, 29 commit(s) on the branch, 0 open item(s): Console rework program: plans and decisions (agent/programs/console-rework)
-  - epic a43284ad, no plan, 1036 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
+  - epic a43284ad, no plan, 1038 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
   - epic 7d163780, no plan, 6 commit(s) on the branch, 0 open item(s): fork-upgrades program: plans and program folder for fork-based upgrades and fixes (detection, rehearsal, apply, approvals, secrets, security now)
-- Writers: 1 live (session d778be9d): worker:a20f3cf88061c69b6.
-- Leased items: 42: #04927d5f (worker:lead, d778be9d), #08ed9a48 (worker:bli02ermp, d778be9d), #0e22a493 (worker:land:d778be9d-990, d778be9d), #12a74e2b (worker:land:d778be9d-848, d778be9d), #12e39d56 (worker:land:d778be9d-1243, d778be9d), #1ba590fe (worker:land:d778be9d-897, d778be9d), #1c2f50cb (worker:land:d778be9d-992, d778be9d), #1e324fd4 (worker:land:d778be9d-990, d778be9d), #208190cb (worker:land:d778be9d-848, d778be9d), #35d66452 (worker:land:d778be9d-808, d778be9d), #3804ab34 (worker:land:d778be9d-1205, d778be9d), #443de24b (worker:land:d778be9d-990, d778be9d), and 30 more.
+- Writers: 1 live (session d778be9d): worker:a27184c2644c61948.
+- Leased items: 41: #04927d5f (worker:lead, d778be9d), #0c4d89f8 (worker:a27184c2644c61948, d778be9d), #0e22a493 (worker:land:d778be9d-990, d778be9d), #12a74e2b (worker:land:d778be9d-848, d778be9d), #12e39d56 (worker:land:d778be9d-1243, d778be9d), #1ba590fe (worker:land:d778be9d-897, d778be9d), #1c2f50cb (worker:land:d778be9d-992, d778be9d), #1e324fd4 (worker:land:d778be9d-990, d778be9d), #208190cb (worker:land:d778be9d-848, d778be9d), #35d66452 (worker:land:d778be9d-808, d778be9d), #3804ab34 (worker:land:d778be9d-1205, d778be9d), #443de24b (worker:land:d778be9d-990, d778be9d), and 29 more.
 - Next plan: agent/plans/PLAN-backup-program.md, Promoted entry 2; starts on the next branch after PR #607 merges.
 - Promoted readings (runtime, from the judgment and progress ledgers and the box ledger history):
   - Open boxes wait on: code 396, live run 350, done but not ticked 2, time 19, operator 31, GitHub 41, unsure 7.
@@ -60,10 +60,10 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - 10-day pace of the Promoted plans, to the newest tick (2026-12-09T20:11Z): 89 ticked/day, 102 added/day, net -13/day.
   - Estimated completion: no net date, the queue is growing (adding 102 boxes/day, ticking 89/day).
   - Estimated completion at the ticking pace alone: 2026-12-19 (846 open boxes at 89 ticked/day).
-  - Leases open: 77 (2 with a live writer, 1 made after the gc reading; gc reading as of 2026-12-09T20:15Z, 7m old).
+  - Leases open: 77 (2 with a live writer, 1 made after the gc reading; gc reading as of 2026-12-09T20:15Z, 18m old).
   - Leases finished and waiting to land (not queued, deferred or held): 6.
-  - Leases in the landing queue: 30 (30 pending, 0 running).
-  - Leases deferred by a landing batch: 30 (other 7, needs hand resolution 6, waits on another lease 6, open area 5, held 4, uncommitted work 2).
+  - Leases in the landing queue: 37 (37 pending, 0 running).
+  - Leases deferred by a landing batch: 24 (needs hand resolution 6, waits on another lease 6, open area 5, held 4, uncommitted work 2, other 1).
   - Leases held, do not land: 9.
   - Leases collectable by gc: 0.
   - Oldest finished lease waiting to land: d778be9d-661, 3d 14h since its writer finished.
@@ -257,9 +257,9 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
-- Plans done: 15 of 199.
-- Boxes done: 2474 of 3320 (74%).
-- Boxes open: 846.
+- Plans done: 18 of 199.
+- Boxes done: 2483 of 3320 (74%).
+- Boxes open: 837.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -330,14 +330,14 @@ Promoted, from the plan files:
 | 65 | PLAN-rmcp-executor-hardening.md | 19/21 | 2 open |
 | 66 | PLAN-rmcp-agent-grants.md | 16/19 | 3 open |
 | 67 | PLAN-console-ai-providers.md | 14/15 | 1 open |
-| 68 | PLAN-console-ai-assistant.md | 16/17 | 1 open |
+| 68 | PLAN-console-ai-assistant.md | 17/17 | done |
 | 69 | PLAN-console-ai-credits.md | 12/15 | 3 open |
 | 70 | PLAN-console-ai-feedback.md | 9/9 | done |
 | 71 | PLAN-console-ai-in-pages.md | 10/10 | done |
 | 72 | PLAN-rmcp-config-edit-removal.md | 8/9 | 1 open |
 | 73 | PLAN-rmcp-local-mcp.md | 11/13 | 2 open |
 | 74 | PLAN-rmcp-orphan-recovery.md | 5/8 | 3 open |
-| 75 | PLAN-rmcp-remote-worker.md | 18/27 | 9 open |
+| 75 | PLAN-rmcp-remote-worker.md | 19/27 | 8 open |
 | 76 | PLAN-rmcp-docs.md | 15/20 | 5 open |
 | 77 | PLAN-stripe-disable.md | 7/8 | 1 open |
 | 78 | PLAN-forensics-capture.md | 12/13 | 1 open |
@@ -372,20 +372,20 @@ Promoted, from the plan files:
 | 107 | PLAN-pricing-partner-directory.md | 4/5 | 1 open |
 | 108 | PLAN-pricing-seat-repo-caps.md | 4/5 | 1 open |
 | 109 | PLAN-pricing-cpu-ceiling.md | 5/7 | 2 open |
-| 110 | PLAN-pricing-free-professional.md | 3/5 | 2 open |
-| 111 | PLAN-pricing-billing-upgrade.md | 6/8 | 2 open |
-| 112 | PLAN-pricing-coupons.md | 3/5 | 2 open |
-| 113 | PLAN-pricing-public-calculator.md | 5/7 | 2 open |
+| 110 | PLAN-pricing-free-professional.md | 4/5 | 1 open |
+| 111 | PLAN-pricing-billing-upgrade.md | 7/8 | 1 open |
+| 112 | PLAN-pricing-coupons.md | 4/5 | 1 open |
+| 113 | PLAN-pricing-public-calculator.md | 6/7 | 1 open |
 | 114 | PLAN-account-api-health.md | 9/12 | 3 open |
 | 115 | PLAN-cloud-inventory.md | 18/30 | 12 open |
 | 116 | PLAN-preprod-simulation.md | 8/11 | 3 open |
 | 117 | PLAN-ciquick-gate-contract.md | 17/18 | 1 open |
 | 118 | PLAN-netaudit-cost.md | 7/11 | 4 open |
-| 119 | PLAN-ui-defect-classes.md | 15/17 | 2 open |
+| 119 | PLAN-ui-defect-classes.md | 16/17 | 1 open |
 | 120 | PLAN-cli-vocabulary.md | 16/17 | 1 open |
-| 121 | PLAN-ai-composer.md | 6/7 | 1 open |
+| 121 | PLAN-ai-composer.md | 7/7 | done |
 | 122 | PLAN-page-docs.md | 18/19 | 1 open |
-| 123 | PLAN-ai-context-feedback.md | 12/13 | 1 open |
+| 123 | PLAN-ai-context-feedback.md | 13/13 | done |
 | 124 | PLAN-console-dock-prompt.md | 12/12 | done |
 | 125 | PLAN-console-form-layout.md | 6/6 | done |
 | 126 | PLAN-console-run-timings.md | 6/6 | done |
@@ -667,10 +667,10 @@ Promoted, from the plan files:
 ## Generated
 
 <!-- queue:generated:begin -->
-1. agent/plans/PLAN-haiku-model-routing.md -- P1, executing, in progress (11 of 20 boxes ticked)
-2. agent/plans/PLAN-post-quantum.md -- P1, approved, in progress (1 of 28 boxes ticked)
-3. agent/plans/PLAN-release-channel-consistency.md -- P1, approved, in progress (1 of 23 boxes ticked)
-4. agent/plans/PLAN-cli-approval-tap.md -- P1, approved, in progress (5 of 19 boxes ticked), dep-blocked
+1. agent/plans/PLAN-cli-approval-tap.md -- P1, approved, in progress (5 of 19 boxes ticked), dep-blocked
+2. agent/plans/PLAN-haiku-model-routing.md -- P1, executing, in progress (11 of 20 boxes ticked)
+3. agent/plans/PLAN-post-quantum.md -- P1, approved, in progress (1 of 28 boxes ticked)
+4. agent/plans/PLAN-release-channel-consistency.md -- P1, approved, in progress (1 of 23 boxes ticked)
 5. agent/plans/PLAN-elite-to-onprem-rename.md -- P3, proposed, in progress (2 of 19 boxes ticked), dep-blocked
 6. agent/plans/PLAN-stripe-removal.md -- P3, active, in progress (1 of 3 boxes ticked), dep-blocked
 7. agent/plans/PLAN-console-private.md -- P1, proposed, not started
