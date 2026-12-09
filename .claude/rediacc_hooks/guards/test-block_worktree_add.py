@@ -1173,6 +1173,25 @@ SPLIT_DIRECTORY_CONTROLS = [
     ("a quoted directory, the last part outside", '"$D"/x worktree add y'),
     ("a single-quoted literal directory", "'$D'/x worktree add y"),
 ]
+# #2f71a5d3: a program name that IS a command substitution. shellscan dropped the outer run whenever the name's source text held a space, so only the inner `echo git` was walked; each ran with rc 0 before the scanner kept it as an unknown program.
+SUBST_NAME_ROWS = [
+    ("the program a bare substitution", "$(echo git) worktree add x"),
+    ("the program a substitution after a path", "$D/$(echo git) worktree add x"),
+    ("the program a backquoted substitution", "`echo git` worktree add x"),
+    ("the program a quoted substitution", '"$(echo git)" worktree add x'),
+    ("the program a substitution printing a path", "$(echo /usr/bin/git) worktree add x"),
+    ("the program a default holding a substitution", "${G:-$(echo git)} worktree add x"),
+    ("the program a quoted path with a space", '"/tmp/a b/git" worktree add x'),
+    ("run.sh under a substitution", "$(git rev-parse --show-toplevel)/run.sh worktree create x"),
+]
+REFUSED += SUBST_NAME_ROWS
+# The harmless shapes the kept run must not turn into refusals.
+SUBST_NAME_CONTROLS = [
+    ("a substitution as an argument", "echo $(date)"),
+    ("an assignment-only substitution", "x=$(git rev-parse HEAD)"),
+    ("a substitution program reading a version", "$(command -v git) --version"),
+    ("a substitution program, another git verb", "$(echo git) status"),
+]
 # #91fcb384 controls: the word reading leaves a script the hook cannot read refused when the command spells the phrase, and a file name joined by `_` stays evidence for an unread write.
 UNREAD_ROWS = [
     ("an unread script, the phrase typed", "python3 <(printf 'git worktree add x')"),
@@ -1239,6 +1258,7 @@ ALLOWED = [
     *WORD_ROWS,
     *ROUTER_ROWS,
     *SPLIT_DIRECTORY_CONTROLS,
+    *SUBST_NAME_CONTROLS,
     # A variable script path with none of the words is out of reach, and must stay allowed: every session runs these.
     ("a variable script path, no words", "python3 $G/unrelated.py"),
     # A bare name aimed at another checkout says nothing about this checkout's trees.
