@@ -45,8 +45,8 @@ def _arith(value):
 
 _UNIT = {"": 1, "s": 1, "m": 60, "h": 3600, "d": 86400}
 _OPERAND = re.compile(r"^([0-9]+(?:\.[0-9]*)?|\.[0-9]+)([smhd]?)$")
-# The text match kept for heredoc bodies and remote operands: a literal SPACE, as the original `grep -oE 'sleep +[0-9]+'` had it.
-_TEXT_SLEEP = re.compile(r"sleep +([0-9]+)")
+# The text match kept for heredoc bodies and remote operands: a literal SPACE, as the original `grep -oE 'sleep +[0-9]+'` had it. The word itself, not the tail of an identifier: `block_long_sleep 413` in a commit message names the guard, not a pause (2026-12-09 misfire).
+_TEXT_SLEEP = re.compile(r"(?<![\w-])sleep +([0-9]+)")
 # Commands that run their operands somewhere the walk does not follow (a remote shell, a container, a repeated `sh -c`).
 _ELSEWHERE = frozenset(("ssh", "docker", "podman", "kubectl", "watch"))
 

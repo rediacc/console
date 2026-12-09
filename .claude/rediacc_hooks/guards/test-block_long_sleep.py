@@ -521,6 +521,25 @@ CASES = [
         False,
     ),
     ("a real long pause beside an inert script", S + " 60; python3 %s /tmp" % BUILDS, False, True),
+    # --- 2026-12-09 misfire: an identifier ending in the word is not a pause ---
+    (
+        "a commit message naming block_long_" + S + " and a number is admitted",
+        "git commit -F - <<'EOF'\nraise block_long_" + S + " 413 -> 421\nEOF",
+        False,
+        False,
+    ),
+    (
+        "a heredoc running /bin/" + S + " 900 is refused",
+        "bash <<'EOF'\n/bin/" + S + " 900\nEOF",
+        False,
+        True,
+    ),
+    (
+        "a heredoc running a pause after ; is refused",
+        "bash <<'EOF'\ntrue;" + S + " 900\nEOF",
+        False,
+        True,
+    ),
     # --- review f445b5e0.3: an inert program that writes a pause, beside a run of what it wrote ---
     (
         "python heredoc writing a pause, then bash of the file, is refused",
