@@ -254,8 +254,27 @@ def dirt_deferred(rows, deferred, dirt_re=None):
             continue
         hit = pattern.match(str(entry.get("why") or ""))
         if hit:
-            out.append(DirtHold(str(row["id"]), hit.group(1).split(), str(entry.get("at") or "")))
+            out.append(
+                DirtHold(str(row["id"]), dirt_paths(hit.group(1)), str(entry.get("at") or ""))
+            )
     return out
+
+
+def _stop_prose_words():
+    """The words of the prose that `land_preflight.preflight_lines` writes before the paths of each dirty-state `stop:` line (`dirty overlap between the checkout and the planned picks:`, `dirty generator input:`, `dirty submodule checkout:`), read from the writer by rendering each line over a sentinel path, so a reworded line needs no edit here. Raises when `land_preflight` cannot load."""
+    lp = _syspath_ci("rediacc_ci.dev.land_preflight")
+    mark = "\0"
+    lines = lp.preflight_lines([mark], [mark], generator_inputs=(mark,), dirty_submodules=(mark,))
+    words = set()
+    for line in lines:
+        words.update(line.split(": ", 1)[-1].replace(mark, " ").split())
+    return frozenset(words)
+
+
+def dirt_paths(group):
+    """The dirty paths of a dirt deferral's parenthesised group (`land_queue.DIRT_RE` group 1). `worktree_land_run._preflight` splits each `stop:` line at its first `: `, so a deferral it wrote carries the line's prose words beside the paths (lease d778be9d-1169, 2026-12-09: `.ci/config/cloud-inventory.json and between checkout dirty overlap picks: planned the`, #d32b3f67); those words (`_stop_prose_words`) are dropped and the paths kept in order. The queue log is append-only, so a deferral already written that way reads right too."""
+    prose = _stop_prose_words()
+    return [w for w in dict.fromkeys(str(group or "").split()) if w not in prose]
 
 
 def dirt_split(found, now=None, limit=DIRT_HOLD_SECONDS):

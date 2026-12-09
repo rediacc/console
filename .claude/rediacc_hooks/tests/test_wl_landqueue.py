@@ -178,6 +178,30 @@ def test_a_lease_deferred_for_uncommitted_work_is_named_with_its_paths_and_the_c
     assert "./run.sh worktree land --queue D-1 --me deadbeef" in text
 
 
+def test_a_dirt_deferral_carrying_stop_line_prose_names_only_its_path(common):
+    """#d32b3f67: lease d778be9d-1169's deferral (2026-12-09T17:13:14Z, entry 1106) carried the overlap line's prose words beside its one path, and the alarm named them all as dirty paths."""
+    real = (
+        "%s (.ci/config/cloud-inventory.json and between checkout dirty overlap picks: planned the); nothing of it was picked"
+        % land_queue.land_preflight.DIRT_REASON
+    )
+    _deferred_for(common, "D-1", real)
+    found = LQ.check_dirt({"unlanded": [_row("D-1")]}, common, now=_after(common, "D-1", 31))
+    assert [tuple(hold) for hold in found] == [("D-1", [".ci/config/cloud-inventory.json"])]
+    text = LQ.dirt_lines(found, "deadbeef", now=_after(common, "D-1", 31))
+    assert "D-1: .ci/config/cloud-inventory.json\n" in text
+
+
+def test_control_a_dirt_deferral_with_two_real_paths_names_both(common):
+    """Control: the generator-input and submodule lines' prose goes too, and two real paths stay, in order."""
+    real = (
+        "%s (scripts/gen/a.ts dirty generator input: private/renet submodule checkout:); nothing of it was picked"
+        % land_queue.land_preflight.DIRT_REASON
+    )
+    _deferred_for(common, "D-1", real)
+    found = LQ.check_dirt({"unlanded": [_row("D-1")]}, common, now=_after(common, "D-1", 31))
+    assert [tuple(hold) for hold in found] == [("D-1", ["scripts/gen/a.ts", "private/renet"])]
+
+
 def test_control_a_lease_deferred_for_an_open_area_or_with_no_commits_stays_silent(common):
     _deferred_for(common, "D-1", AREA)
     _deferred_for(common, "X-1", DIRT)
