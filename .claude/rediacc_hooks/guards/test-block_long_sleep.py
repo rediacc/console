@@ -521,6 +521,31 @@ CASES = [
         False,
     ),
     ("a real long pause beside an inert script", S + " 60; python3 %s /tmp" % BUILDS, False, True),
+    # --- review f445b5e0.3: an inert program that writes a pause, beside a run of what it wrote ---
+    (
+        "python heredoc writing a pause, then bash of the file, is refused",
+        "python3 - <<'EOF'\nopen('/tmp/w.sh','w').write('" + S + " 900')\nEOF\nbash /tmp/w.sh",
+        False,
+        True,
+    ),
+    (
+        "python heredoc writing a pause, then the file by path, is refused",
+        "python3 - <<'EOF'\nopen('w.sh','w').write('" + S + " 900')\nEOF\n./w.sh",
+        False,
+        True,
+    ),
+    (
+        "script writing a pause, then bash of the file, is refused",
+        "python3 %s && bash u.sh" % WRITES,
+        False,
+        True,
+    ),
+    (
+        "python heredoc writing a pause and nothing run after is admitted",
+        "python3 - <<'EOF'\nopen('/tmp/w.sh','w').write('" + S + " 900')\nEOF",
+        False,
+        False,
+    ),
     # --- caps ---
     ("at the cap", S + " 20", False, False),
     ("short", S + " 10", False, False),

@@ -75,12 +75,14 @@ def _program_texts(cmd, cwd, runs):
     if not shellscan.PROGRAM_PREFILTER.search(cmd):
         return []
     out = []
+    # Beside a run that can execute text this command wrote (`bash f`, `./f`), a pause the script only writes may be the one that runs, so its whole text stays read (review f445b5e0.3).
+    runs_text = _runs_text(cmd, cwd, runs)
     for run_ in runs:
         text, kind = shellscan.interpreter_program(run_, cmd, cwd)
         if kind not in ("inline", "file") or not text:
             continue
         if _is_python(run_):
-            if kind == "file":
+            if kind == "file" and not runs_text:
                 text = _executed(text)
             elif not _stdout_escapes(cmd):
                 text = _unprinted(text)
@@ -323,7 +325,8 @@ def _sleeps(cmd, cwd=None):
             found.extend(_arith(m) for m in _TEXT_SLEEP.findall(" ".join(run_.argv)))
     # The 2026-08-25 ruling: every heredoc body, nested in a payload or not, except one that is only data (`_data_bodies`) or the program of an inert stdin Python run (`_inert_stdin_bodies`).
     bodies = shellscan.heredoc_bodies(cmd)
-    for own in _inert_stdin_bodies(cmd, cwd) if bodies else ():
+    # Beside a run that can execute text this command wrote (`bash f`, `./f`, `source f`), an inert program may have written the pause it runs, so its body stays read (review f445b5e0.3).
+    for own in _inert_stdin_bodies(cmd, cwd) if bodies and not _runs_text(cmd, cwd, runs) else ():
         for i, body in enumerate(bodies):
             if body.strip() == own.strip():
                 del bodies[i]
@@ -342,13 +345,18 @@ def _sleeps(cmd, cwd=None):
 _RUNS_TEXT = {*shellscan.SHELL_NAMES, *shellscan.SOURCE_WORDS, "eval", "xargs", *_ELSEWHERE}
 
 
+def _runs_text(cmd, cwd, runs):
+    """Whether any run could execute text this command wrote or fed: a shell, `source`, `eval`, `xargs`, a remote runner, or a script run by its shell (`bash x.sh`, `./x.sh`)."""
+    return any(
+        r.name.rsplit("/", 1)[-1] in _RUNS_TEXT or shellscan.shell_script_operand(r, cmd, cwd)
+        for r in runs
+    )
+
+
 def _data_bodies(cmd, cwd, runs):
     """The heredoc bodies that are DATA, not a pause of this shell (#02299eba): a compose file written with `cat > f <<EOF` and a `worklist.py --add-many <<EOF` naming a 600-second pause were refused on 2026-12-08.
     A body is data when exactly one run reads it and that run is `cat`/`tee` writing it to a file or a script an interpreter runs BY PATH (`_reads_as_data`). Nothing is data when any run could execute text: a shell, `source`, `eval`, `xargs`, a remote runner, or a script run by its shell (`bash x.sh`, `./x.sh`), so `cat > x.sh <<EOF` followed by `bash x.sh` is still read."""
-    if any(
-        r.name.rsplit("/", 1)[-1] in _RUNS_TEXT or shellscan.shell_script_operand(r, cmd, cwd)
-        for r in runs
-    ):
+    if _runs_text(cmd, cwd, runs):
         return set()
     readers = {}
     for r in runs:
