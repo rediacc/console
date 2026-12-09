@@ -26,7 +26,7 @@ The levels, each a superset of the one before:
 No writer limit (operator ruling #3ca908ee, PLAN-unlimited-writers.md): no guard, Stop-hook check or lease-tool count caps live writers at any effort level; the harness concurrent-subagent ceiling is the only bound, and file ownership (`block_plan_concurrency`) still decides who edits what.
 
 ```stop-hook
-effort: on -- operator back from the Claude Code update 2026-12-09
+effort: off -- pause: operator logs out to apply the cpuset delegation 2026-12-09T12:56Z
 ```
 
 ## In flight
@@ -34,7 +34,7 @@ effort: on -- operator back from the Claude Code update 2026-12-09
 What the loop is working on now, rendered between the markers by `.claude/hooks/stop/wl_planqueue.py` (`refresh_inflight`) on every stop and on every `worklist.py --queue-set` or `--phase`. It is runtime state: rewritten only when it changes, never compared by `npm run check:ci-plan-record`, and a committed copy is a snapshot from its commit.
 
 <!-- queue:inflight:begin -->
-- Mode: effort on; judge full; cadence on; agent_hint on; agent_pushback on.
+- Mode: effort off; judge off; cadence on; agent_hint off; agent_pushback off.
 - Branch: 1121-1, PR #607 open.
 - Landing tree: branch 1104-1, PR #605 merged.
 - Development tree: branch 1121-1, draft PR #607 open.
@@ -49,26 +49,26 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - epic 29d3123a, plan agent/plans/PLAN-tooling-speed.md, outside the set, 1312 commit(s) on the branch, 0 open item(s): Tooling speed: Stop hook, profiler, lifecycle, watchdog, wrangler lane
   - epic dfaac428, plan agent/plans/PLAN-tooling-code-reduction.md, outside the set, 5 commit(s) on the branch, 0 open item(s): Tooling code reduction: scaffolding, gate generator, env registry, gate tables, hook tables, fire ledger
   - epic dcc5af7a, plan agent/plans/PLAN-console-contract-semantics.md, outside the set, 29 commit(s) on the branch, 0 open item(s): Console rework program: plans and decisions (agent/programs/console-rework)
-  - epic a43284ad, no plan, 911 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
+  - epic a43284ad, no plan, 920 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
   - epic 7d163780, no plan, 6 commit(s) on the branch, 0 open item(s): fork-upgrades program: plans and program folder for fork-based upgrades and fixes (detection, rehearsal, apply, approvals, secrets, security now)
-- Writers: 2 live (session d778be9d): worker:ad5549a85ad206911, worker:aa6754fab0c743031.
-- Leased items: 143: #0862b613 (worker:bw54jj809, d778be9d), #0ad44fb3 (worker:bw54jj809, d778be9d), #0e22a493 (worker:bw54jj809, d778be9d), #0e936e1b (worker:bw54jj809, d778be9d), #10f5b691 (worker:bw54jj809, d778be9d), #1251ed28 (worker:bw54jj809, d778be9d), #12a74e2b (worker:bw54jj809, d778be9d), #12e39d56 (worker:bw54jj809, d778be9d), #130aa529 (worker:bw54jj809, d778be9d), #1429671d (worker:bw54jj809, d778be9d), #1680a84f (worker:bw54jj809, d778be9d), #171467c4 (worker:land:d778be9d-1228, d778be9d), and 131 more.
+- Writers: 0 live (session d778be9d).
+- Leased items: 144: #0862b613 (worker:bw54jj809, d778be9d), #0ad44fb3 (worker:bw54jj809, d778be9d), #0e22a493 (worker:bw54jj809, d778be9d), #0e936e1b (worker:bw54jj809, d778be9d), #10f5b691 (worker:bw54jj809, d778be9d), #1251ed28 (worker:bw54jj809, d778be9d), #12a74e2b (worker:bw54jj809, d778be9d), #12e39d56 (worker:bw54jj809, d778be9d), #130aa529 (worker:bw54jj809, d778be9d), #1429671d (worker:bw54jj809, d778be9d), #1680a84f (worker:bw54jj809, d778be9d), #171467c4 (worker:land:d778be9d-1228, d778be9d), and 132 more.
 - Next plan: agent/plans/PLAN-backup-program.md, Promoted entry 2; starts on the next branch after PR #607 merges.
 - Promoted readings (runtime, from the judgment and progress ledgers and the box ledger history):
   - Open boxes wait on: code 401, live run 428, done but not ticked 2, time 19, operator 31, GitHub 41, unsure 7.
   - Partly done: 7 open boxes with landed parts (7 parts landed), 0 of them waiting only on a live run (0 parts owed).
-  - Pace, last 24 hours to the newest tick (2026-12-09T11:39Z): 35 ticked, 22 added.
-  - Pace, last 7 days to the newest tick (2026-12-09T11:39Z): 582 ticked, 808 added.
+  - Pace, last 24 hours to the newest tick (2026-12-09T11:39Z): 35 ticked, 31 added.
+  - Pace, last 7 days to the newest tick (2026-12-09T11:39Z): 582 ticked, 817 added.
   - 10-day pace of the Promoted plans, to the newest tick (2026-12-09T11:39Z): 81 ticked/day, 102 added/day, net -20/day.
   - Estimated completion: no net date, the queue is growing (adding 102 boxes/day, ticking 81/day).
   - Estimated completion at the ticking pace alone: 2026-12-21 (929 open boxes at 81 ticked/day).
-  - Leases open: 121 (0 with a live writer, 1 made after the gc reading; gc reading as of 2026-12-09T12:03Z, 13m old).
+  - Leases open: 118 (1 with a live writer; gc reading as of 2026-12-09T12:46Z, 9m old).
   - Leases finished and waiting to land (not queued, deferred or held): 1.
-  - Leases in the landing queue: 7 (0 pending, 7 running).
-  - Leases deferred by a landing batch: 81 (needs hand resolution 28, batch refused before picking 25, open area 9, waits on another lease 6, uncommitted work 6, other 5, held 2).
+  - Leases in the landing queue: 13 (6 pending, 7 running).
+  - Leases deferred by a landing batch: 77 (needs hand resolution 25, batch refused before picking 25, open area 8, waits on another lease 6, uncommitted work 6, other 5, held 2).
   - Leases held, do not land: 10.
-  - Leases collectable by gc: 5.
-  - Oldest finished lease waiting to land: d778be9d-661, 3d 6h since its writer finished.
+  - Leases collectable by gc: 0.
+  - Oldest finished lease waiting to land: d778be9d-661, 3d 7h since its writer finished.
   - PLAN-ciquick-cpu.md: code 2, live run 5; est. done 2027-02-17 at 0.1 ticked/day.
   - PLAN-backup-program.md: code 1, GitHub 1; no recent ticks.
   - PLAN-sandbox-tenant-separation.md: operator 1; no recent ticks.
