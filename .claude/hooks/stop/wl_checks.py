@@ -4374,7 +4374,11 @@ def worktree_check(
             if got.get("unlanded")
             else None
         )
-        dirt = wl_landqueue.check_dirt(got, common) if common else []
+        dirt = (
+            wl_landqueue.check_dirt(got, common, items=fold.items, session_id=session_id)
+            if common
+            else []
+        )
         if dirt:
             vadd(
                 "worktree-unlanded",
@@ -4382,10 +4386,20 @@ def worktree_check(
                 wl_landqueue.dirt_lines(dirt, session_id[:8]),
                 subject=["dirt:" + lease_id for lease_id, _paths in dirt],
             )
-        # A hold younger than DIRT_HOLD_SECONDS blocks nothing yet and is named as advice, with its age and the command (`check_dirt` returns none of them).
-        young = wl_landqueue.check_dirt_advice(got, common) if common else []
+        # A hold younger than DIRT_HOLD_SECONDS, or one an open `[?]` deferral of this session names (the operator is being asked), blocks nothing and is named as advice, with its age and the command (`check_dirt` returns none of them).
+        young = (
+            wl_landqueue.check_dirt_advice(got, common, items=fold.items, session_id=session_id)
+            if common
+            else []
+        )
         if young:
-            notes.append(wl_landqueue.dirt_advice_lines(young, session_id[:8]))
+            notes.append(
+                wl_landqueue.dirt_advice_lines(
+                    young,
+                    session_id[:8],
+                    asked=bool(wl_landqueue.asked_about(young, fold.items, session_id)),
+                )
+            )
     except Exception as exc:
         notes.append(
             "land queue: the uncommitted-work deferral check raised %s: %s"

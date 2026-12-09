@@ -106,6 +106,7 @@ def _drive(monkeypatch, tmp_path, common, rows):
             queued_ids=land_queue.queued_ids,
             deferred_leases=land_queue.deferred_leases,
             DIRT_RE=land_queue.DIRT_RE,
+            dirt_paths=land_queue.dirt_paths,
             AREA_HOLD_RE=land_queue.AREA_HOLD_RE,
             queued_repairs=land_queue.queued_repairs,
             open_areas=land_queue.open_areas,

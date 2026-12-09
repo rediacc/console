@@ -366,7 +366,7 @@ def _oldest(found, now):
 
 
 def dirt_deferred(rows, deferred, dirt_re=None):
-    """`[DirtHold(lease id, [dirty paths], at)]` of the `rows` with unlanded commits that a batch deferred for the checkout's uncommitted work (`land_queue.DIRT_RE` on the deferral's reason, whose group is the dirty paths), in row order. A lease deferred for any other reason (an open area, a pick conflict) is not named: those have their own cure."""
+    """`[DirtHold(lease id, [dirty paths], at)]` of the `rows` with unlanded commits that a batch deferred for the checkout's uncommitted work (`land_queue.DIRT_RE` on the deferral's reason, whose group `land_queue.dirt_paths` reduces to its path-shaped words), in row order. A lease deferred for any other reason (an open area, a pick conflict) is not named: those have their own cure."""
     out: list[Any] = []
     if not deferred:
         return out
@@ -400,6 +400,29 @@ def dirt_paths(group):
     return [w for w in dict.fromkeys(str(group or "").split()) if w not in prose]
 
 
+def asked_about(found, items, session_id, window_min=None, age_min=None):
+    """The subset of `found` (`dirt_deferred`) that an open deferral of this session (`items`, the worklist records; state `?`, owned by `session_id`) answers while its DEFAULT window is open: one whose text names every lease id of `found` as a whole word, or names every dirty path of `found`, stands the whole set down, because the operator has been asked about exactly this. A deferral past `window_min` minutes (its `upd` stamp, `age_min` reading it) answers nothing: its DEFAULT is due. Returns `[]` when no deferral answers."""
+    if not found:
+        return []
+    if window_min is None:
+        import wl_store
+
+        window_min = wl_store.DEFER_WINDOW_MIN
+    age_min = age_min or wl_core.stamp_age_min
+    ids = {h.lease_id for h in found}
+    paths = {p for h in found for p in h.paths}
+    for rec in items or ():
+        if rec.get("state") != "?" or not wl_core.owned_by_me(rec.get("owner"), session_id):
+            continue
+        if (age_min(rec.get("upd", "")) or 0) >= window_min:
+            continue
+        text = " ".join(str(rec.get(k) or "") for k in ("text", "lastnote"))
+        words = set(re.findall(r"[\w./@-]+", text))
+        if ids <= words or (paths and paths <= words):
+            return list(found)
+    return []
+
+
 def dirt_split(found, now=None, limit=DIRT_HOLD_SECONDS):
     """`(block, advise)` over `found` (`dirt_deferred`): every hold goes to `block` once any one of them has held its lease over `limit` seconds or carries no readable stamp (an age nobody can read is not a young one), and to `advise` otherwise. One of the two is always empty."""
     now = now or _utcnow()
@@ -409,16 +432,22 @@ def dirt_split(found, now=None, limit=DIRT_HOLD_SECONDS):
     return [], list(found)
 
 
-def check_dirt(got, common, now=None):
-    """The holds of `dirt_deferred` over a stop's survey `got` (its `unlanded` rows, which leave out the leases a live writer holds, the parked ones and the armed ones: the session's own finished leases) that block the stop: all of them once one has held its lease over DIRT_HOLD_SECONDS, else none (`check_dirt_advice` names those)."""
+def check_dirt(got, common, now=None, items=(), session_id=""):
+    """The holds of `dirt_deferred` over a stop's survey `got` (its `unlanded` rows, which leave out the leases a live writer holds, the parked ones and the armed ones: the session's own finished leases) that block the stop: all of them once one has held its lease over DIRT_HOLD_SECONDS, else none (`check_dirt_advice` names those). None of them block while an open deferral of `session_id` in `items` answers them (`asked_about`); `check_dirt_advice` carries them then."""
     _queued, deferred = queue_view(common)
-    return dirt_split(dirt_deferred(got.get("unlanded") or (), deferred), now or _utcnow())[0]
+    found = dirt_deferred(got.get("unlanded") or (), deferred)
+    if asked_about(found, items, session_id):
+        return []
+    return dirt_split(found, now or _utcnow())[0]
 
 
-def check_dirt_advice(got, common, now=None):
-    """The holds of `dirt_deferred` over `got` that are advice: all of them while none has held its lease over DIRT_HOLD_SECONDS, else none (`check_dirt` blocks on those)."""
+def check_dirt_advice(got, common, now=None, items=(), session_id=""):
+    """The holds of `dirt_deferred` over `got` that are advice: all of them while none has held its lease over DIRT_HOLD_SECONDS or while an open deferral of `session_id` in `items` answers them (`asked_about`), else none (`check_dirt` blocks on those)."""
     _queued, deferred = queue_view(common)
-    return dirt_split(dirt_deferred(got.get("unlanded") or (), deferred), now or _utcnow())[1]
+    found = dirt_deferred(got.get("unlanded") or (), deferred)
+    if asked_about(found, items, session_id):
+        return found
+    return dirt_split(found, now or _utcnow())[1]
 
 
 def _dirt_rows(found):
@@ -459,18 +488,23 @@ def dirt_lines(found, me, now=None):
     )
 
 
-def dirt_advice_lines(found, me, now=None):
-    """The advisory note for holds younger than DIRT_HOLD_SECONDS, with the same rows and command as `dirt_lines`, or "" when none."""
+def dirt_advice_lines(found, me, now=None, asked=False):
+    """The advisory note for holds younger than DIRT_HOLD_SECONDS, or held back by an open deferral that asks the operator (`asked`, from `asked_about`), with the same rows and command as `dirt_lines`, or "" when none."""
     if not found:
         return ""
     ids = " ".join(lease_id for lease_id, _paths in found)
+    when = (
+        "an open deferral of this session asks the operator about it, so this does not block until its DEFAULT window closes"
+        if asked
+        else "this blocks the stop at %d min" % (DIRT_HOLD_SECONDS // 60)
+    )
     return (
-        "land queue: %d lease(s) held by uncommitted work in the checkout, oldest held %s; this blocks the stop at %d min:\n%s\n"
+        "land queue: %d lease(s) held by uncommitted work in the checkout, oldest held %s; %s:\n%s\n"
         "  once the paths are committed or put back to HEAD by their owner, queue again: ./run.sh worktree land --queue %s --me %s"
         % (
             len(found),
             _oldest(found, now or _utcnow()),
-            DIRT_HOLD_SECONDS // 60,
+            when,
             _dirt_rows(found),
             ids,
             me,

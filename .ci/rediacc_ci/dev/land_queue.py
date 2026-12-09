@@ -128,6 +128,14 @@ STAGE_REQUEUED = "the staged changes that refused a batch before any pick are go
 WAIT = object()
 # The reason `worktree_land_run._dirt_line` writes for a lease the checkout's uncommitted work blocked; the group is the dirty paths.
 DIRT_RE = re.compile(r"^%s \(([^)]*)\)" % re.escape(land_preflight.DIRT_REASON))
+
+
+def dirt_paths(why):
+    """The dirty paths of a `DIRT_RE` reason (`land_preflight.path_tokens` of its group), or [] when the reason is no such deferral. Rows written before the reason named only paths carried prose words in the group, which are dropped."""
+    hit = DIRT_RE.match(why or "")
+    return land_preflight.path_tokens(hit.group(1)) if hit else []
+
+
 # The reason `worktree_land_run._deferred_line` gives a lease whose pick conflicted, as `batch_outcome` records it: its conflicted paths, space-separated, before this tail.
 PICK_CONFLICT_RE = re.compile(
     r"^(?!no conflicted path)(\S.*?); its picks are taken back and the next lease goes on"
@@ -1771,7 +1779,7 @@ def _requeue_released(common, n=None, batch_started_clean=False):
         elif (
             dirt is not None
             and DIRT_CLEAN not in spent
-            and _paths_clean(source["root"], dirt.group(1).split())
+            and _paths_clean(source["root"], dirt_paths(d["why"]))
         ):
             label = DIRT_CLEAN
         else:

@@ -221,7 +221,14 @@ def test_control_a_lease_deferred_for_an_open_area_or_with_no_commits_stays_sile
 
 
 def _drive_stop(
-    monkeypatch, tmp_path, common, rows, needle="LAND QUEUE SET ASIDE", alive=True, repo=None
+    monkeypatch,
+    tmp_path,
+    common,
+    rows,
+    needle="LAND QUEUE SET ASIDE",
+    alive=True,
+    repo=None,
+    items=(),
 ):
     """`wl_checks.worktree_check` over `rows` with the real queue under `common` (in `repo`, a fresh git checkout by default); returns the blocked checks whose text carries `needle`."""
     if repo is None:
@@ -249,6 +256,7 @@ def _drive_stop(
             queued_ids=land_queue.queued_ids,
             deferred_leases=land_queue.deferred_leases,
             DIRT_RE=land_queue.DIRT_RE,
+            dirt_paths=land_queue.dirt_paths,
             AREA_HOLD_RE=land_queue.AREA_HOLD_RE,
             queued_repairs=land_queue.queued_repairs,
             lease_repair_trailers=land_queue.lease_repair_trailers,
@@ -267,7 +275,7 @@ def _drive_stop(
         {},
         "abcd1234-session",
         {},
-        types.SimpleNamespace(items=[]),
+        types.SimpleNamespace(items=list(items)),
         [],
         {"cwd": str(repo)},
         lambda *a, **_k: blocked.append(a),
@@ -814,3 +822,74 @@ def test_land_waiting_and_queued_alive_read_a_path_enqueued_lease_by_its_id(comm
     assert "Q-1" in LQ.land_waiting(common)
     assert "Q-1" in LQ.queued_alive(common)
     assert not any("/" in i for i in LQ.land_waiting(common) | LQ.queued_alive(common))
+
+
+# ---- the set-aside check read prose as paths and ignored an open question (worklist a43284ad)
+
+PROSE_DIRT = (
+    "%s (and between checkout dirty overlap picks: planned private/renet/go.sum the); "
+    "nothing of it was picked" % land_queue.land_preflight.DIRT_REASON
+)
+
+
+def test_an_old_reason_that_carried_the_stop_line_words_parses_to_the_path_alone(common):
+    _deferred_for(common, "D-1", PROSE_DIRT)
+    found = LQ.check_dirt({"unlanded": [_row("D-1")]}, common, now=_after(common, "D-1", 31))
+    assert [tuple(hold) for hold in found] == [("D-1", ["private/renet/go.sum"])]
+    assert "D-1: private/renet/go.sum\n" in LQ.dirt_lines(found, "deadbeef")
+
+
+def test_the_writer_names_only_the_dirty_paths_of_every_preflight_line():
+    pre = land_queue.land_preflight
+    lines = pre.preflight_lines(
+        ["private/renet/go.sum", "scripts/gen/a.ts"], ["private/renet/go.sum"]
+    ) + pre.preflight_lines([], [], dirty_submodules=["private/x (git status failed: boom)"])
+    got = sorted({p for line in lines for p in pre.line_paths(line)})
+    assert got == ["private/renet/go.sum", "private/x", "scripts/gen/a.ts"]
+    reason = land_queue.worktree_land_run._dirt_line("D-1", got)
+    assert land_queue.dirt_paths(reason.split(": ", 2)[2]) == got
+
+
+def _ask(text, owner="abcd1234", state="?", upd=None):
+    stamp = upd or datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return {"id": "q1", "state": state, "owner": owner, "text": text, "upd": stamp}
+
+
+def _stop_with(monkeypatch, tmp_path, common, items):
+    _deferred_for(common, "D-1", DIRT)
+    monkeypatch.setattr(LQ, "_utcnow", lambda: _after(common, "D-1", 31))
+    monkeypatch.setattr(CK, "outq_add", lambda *_a, **_k: None)
+    return _drive_stop(monkeypatch, tmp_path, common, [_row("D-1")], items=items)
+
+
+def test_an_open_deferral_naming_the_lease_stands_the_block_down(monkeypatch, tmp_path, common):
+    ask = _ask("[?] lease D-1 waits on QUEUE.md dirt. DEFAULT: wait")
+    assert _stop_with(monkeypatch, tmp_path, common, [ask]) == []
+
+
+def test_an_open_deferral_naming_the_dirty_path_stands_the_block_down(
+    monkeypatch, tmp_path, common
+):
+    ask = _ask("[?] who owns agent/plans/QUEUE.md and CLAUDE.md? DEFAULT: wait")
+    assert _stop_with(monkeypatch, tmp_path, common, [ask]) == []
+
+
+def test_control_a_deferral_naming_another_lease_still_blocks(monkeypatch, tmp_path, common):
+    ask = _ask("[?] lease D-10 waits on something else. DEFAULT: wait")
+    assert len(_stop_with(monkeypatch, tmp_path, common, [ask])) == 1
+
+
+def test_control_a_deferral_past_its_window_still_blocks(monkeypatch, tmp_path, common):
+    old = (datetime.datetime.now(datetime.UTC) - datetime.timedelta(hours=3)).strftime(
+        "%Y-%m-%dT%H:%M:%SZ"
+    )
+    ask = _ask("[?] lease D-1 waits. DEFAULT: wait", upd=old)
+    assert len(_stop_with(monkeypatch, tmp_path, common, [ask])) == 1
+
+
+def test_control_a_peers_or_a_closed_item_does_not_stand_the_block_down(
+    monkeypatch, tmp_path, common
+):
+    peer = _ask("[?] lease D-1 waits. DEFAULT: wait", owner="ffffffff")
+    done = _ask("lease D-1 waits. DEFAULT: wait", state="x")
+    assert len(_stop_with(monkeypatch, tmp_path, common, [peer, done])) == 1

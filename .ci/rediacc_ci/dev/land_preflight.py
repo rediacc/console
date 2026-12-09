@@ -29,6 +29,10 @@ GENERATOR_INPUTS = ("scripts/gen/",)
 DIRT_REASON = "the checkout holds uncommitted work its landing would meet"
 KILLED_RCS = (137, 247)
 _PATH_ARG = re.compile(r"^[\w@./-]+$")
+# The three stop lines of `preflight_lines`, each followed by the dirty paths and nothing else.
+OVERLAP_PREFIX = "stop: dirty overlap between the checkout and the planned picks: "
+GENERATOR_PREFIX = "stop: dirty generator input: "
+SUBMODULE_PREFIX = "stop: dirty submodule checkout: "
 
 
 @dataclasses.dataclass(frozen=True)
@@ -179,6 +183,23 @@ def preflight_lines(
     if dirty_submodules:
         lines.append(SUBMODULE_PREFIX + " ".join(dirty_submodules))
     return lines
+
+
+def line_paths(line):
+    """The dirty paths a `preflight_lines` line names: what follows its prefix, with a submodule's ` (git status failed: ...)` note dropped. A line of no known prefix names none."""
+    for prefix in (OVERLAP_PREFIX, GENERATOR_PREFIX, SUBMODULE_PREFIX):
+        if line.startswith(prefix):
+            return re.sub(r" \([^)]*\)", "", line[len(prefix) :]).split()
+    return []
+
+
+def path_tokens(text):
+    """The path-shaped words of `text`, in order: a word with a `/`, `.`, `_` or `-`, or a capital first letter (`Makefile`), made of path characters only. A reason written before `line_paths` existed carried the whole stop line, prose included (`and between checkout dirty overlap picks: planned private/renet/go.sum the`), and this keeps only `private/renet/go.sum` of it."""
+    return [
+        w
+        for w in text.split()
+        if _PATH_ARG.match(w) and (w[0].isupper() or any(c in w for c in "/._-"))
+    ]
 
 
 def dirty_submodules(root, submodule_paths):
