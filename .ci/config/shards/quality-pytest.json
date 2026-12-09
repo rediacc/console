@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-09T11:39:01.827Z",
+  "generatedAt": "2026-12-09T13:40:38.059Z",
   "legs": [
     {
       "index": 1,
@@ -916,7 +916,8 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_soakedpins.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_stop_speed_git.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_store_brief.py",
-        "pytest:.claude/rediacc_hooks/tests/test_wl_writersnow.py"
+        "pytest:.claude/rediacc_hooks/tests/test_wl_writersnow.py",
+        "pytest:.claude/rediacc_hooks/tests/test_write_rules.py"
       ]
     },
     {
