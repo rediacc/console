@@ -1,20 +1,21 @@
-## SESSION d778be9d 2026-12-09T19:45:37Z
+## SESSION d778be9d 2026-12-09T20:32:54Z
 
-Operator AFK since 18:35Z (/afk). No questions parked.
+Operator AFK since 20:32Z (/afk). Ruling 20:3xZ: branch renet may be published to hostinger without asking (memory feedback_hostinger_always_available).
+
+## Overnight
+- Committed: f465bf956e (26 bench live boxes and AU4 audit-bucket expiry ticked), 142af716aa (reviews).
+- Decided: private/renet/go.sum stray lines thrown away (operator answer, #8b68f235); six leases re-queued as entry 1158.
+- Queued fixes: FD16 machine-report ingest (1155), set-aside check misfire (1157), leases 1186/1205 hand-resolved (1153, 1156), refresh review-escape (1149).
+- No [?] parked.
 
 ## Big pieces
-- Live proof cycle bench, hostinger, vm since 19:45Z (log /tmp/wn-owed/proof-cycle-1945.log); the 17:26Z failure was a flaky test (fix in entry 1150).
-- Drainer landing entries 1135-1151.
+- Runner a27184c2644c61948 (#5a65386f bench, #c0c12446 hostinger): update hostinger renet, find bench signer-step red (3 boxes), judge settings-ui-gates "touches no surface" (4 boxes), rerun; log /tmp/wn-owed/proof-cycle-rerun.log. VM boxes held (#7dd0df63) until it ends.
+- Drainer landing entries 1135-1158.
 
 ## Owed ticks
-- `worklist.py --box-audit d778be9d`; AP4 d6743a28, B6 b7f42c74, P3 48b3ad4b after their leases land; f445b5e0.1/.2 fixed with lease 909's landed sha (#55d0c8eb).
-
-## Delegated
-- shell bli02ermp, items #08ed9a48 #c1dafed1 #addea222: proof cycle; check: log ends rc=0 with --plan-tick lines.
-- drainer: entries 1135-1151; check: `land --queue --status`.
-- agent a98160ab034653db0, #b90606ee: patches /tmp/agent-a98160-patches/fix1.diff fix2.diff (6a70ec75.1, dbc22c24.1); apply by SendMessage after entries 1137 and 1139 land.
+- `worklist.py --box-audit d778be9d`; P3 48b3ad4b after lease agent-a8a5588d30ea5caf7 lands; f445b5e0.1/.2 fixed when lease 909 lands (#55d0c8eb).
 
 ## Next action
-1. Proof cycle ends: run its --plan-tick lines, commit ticks in one batch.
-2. Entries land: tick items with landed shas; keep the guard shrink of 1151 over the raise of 1147 (#8a45a8c8).
-3. Tracked: #b2120689 (Fable design first), #7cb66724, #d8a71783, #9e536303.
+1. Runner reports: run its --plan-tick lines, regenerate plan records, commit ticks by literal path with a shape_cluster_diff proof line when over 20 files.
+2. Then a full proof cycle including vm (release #7dd0df63).
+3. Tick items as entries land; #92bfa26f announced-question misfire, #a04d658e renet repo-name refusal, #7cb66724 prose reds.
