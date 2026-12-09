@@ -572,6 +572,79 @@ def test_merged_entries_run_their_then_step_once(common):
     assert {e["state"] for e in entries.values()} == {"done"}
 
 
+# ---- a batch carries at most BATCH_LEASE_CAP leases (operator ruling ASKED:2026-12-09T13:53Z, item #98a26e6f)
+
+
+def test_twenty_queued_leases_land_in_two_batches_of_at_most_twelve(common):
+    """Batches of ten leases and more cost about 25 minutes and 30 gate runs per landed lease; a 69-lease batch took 50-106 minutes."""
+    ids = ["l-%02d" % i for i in range(20)]
+    for lease_id in ids:
+        lq.enqueue(common, [lease_id], "me", None, spawn=lambda _c: None)
+    runs = FakeRuns()
+    assert lq.drain(common, runs.batch, runs.then) == 0
+    assert runs.calls == [ids[:12], ids[12:]], "two batches, FIFO kept"
+    assert lq.BATCH_LEASE_CAP == 12
+    entries = lq.fold(common)
+    assert {e["state"] for e in entries.values()} == {"done"}
+    assert "merged into entry 13" in entries[20]["why"]
+
+
+def test_one_entry_of_twenty_leases_is_split_and_its_then_step_runs_after_the_last_part(common):
+    ids = ["l-%02d" % i for i in range(20)]
+    lq.enqueue(common, ids, "me", "proof-cycle:vm", spawn=lambda _c: None)
+    lq.enqueue(common, ["later-1"], "me", None, spawn=lambda _c: None)
+    runs = FakeRuns()
+    assert lq.drain(common, runs.batch, runs.then) == 0
+    assert runs.calls == [ids[:12], [*ids[12:], "later-1"]], (
+        "the split remainder keeps its place ahead of later entries"
+    )
+    assert runs.thens == [(ids[12:], "proof-cycle:vm")], (
+        "the then-step runs once, after the last part"
+    )
+    entries = lq.fold(common)
+    assert entries[1]["ids"] == ids[:12]
+    split = [e for e in entries.values() if e.get("split_from") == 1]
+    assert [e["ids"] for e in split] == [ids[12:]]
+    assert {e["state"] for e in entries.values()} == {"done"}
+
+
+def test_a_split_remainder_stays_queued_so_its_ids_are_refused_again(common):
+    ids = ["l-%02d" % i for i in range(14)]
+    lq.enqueue(common, ids, "me", None, spawn=lambda _c: None)
+    seen = []
+
+    def batch(entry, _path):
+        seen.append(list(entry["ids"]))
+        if len(seen) == 1:
+            with pytest.raises(lq.QueueRefusedError, match="l-13 is already queued"):
+                lq.enqueue(common, ["l-13"], "me", None, spawn=no_spawn)
+            assert lq.queued_ids(common) >= {"l-12", "l-13"}
+        return 0
+
+    lq.drain(common, batch, FakeRuns().then)
+    assert seen == [ids[:12], ids[12:]]
+
+
+def test_repairs_still_lead_a_capped_batch(common):
+    open_area(common, "pkg:x")
+    reader = trailers_of({"r-1": "pkg:x"})
+    ids = ["l-%02d" % i for i in range(15)]
+    for lease_id in [*ids, "r-1"]:
+        lq.enqueue(common, [lease_id], "me", None, spawn=lambda _c: None, trailers=reader)
+    runs = FakeRuns()
+    lq.drain(common, runs.batch, runs.then)
+    assert runs.calls == [["r-1", *ids[:11]], ids[11:]]
+
+
+def test_control_eleven_queued_leases_still_land_in_one_batch(common):
+    ids = ["l-%02d" % i for i in range(11)]
+    for lease_id in ids:
+        lq.enqueue(common, [lease_id], "me", None, spawn=lambda _c: None)
+    runs = FakeRuns()
+    lq.drain(common, runs.batch, runs.then)
+    assert runs.calls == [ids]
+
+
 # ---- repairs go first (item #f8fda186)
 
 

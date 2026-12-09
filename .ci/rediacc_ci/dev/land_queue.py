@@ -9,6 +9,8 @@ A chain script waited on the previous script's log, ran `land --batch <ids> --al
 
 A lease id whose batch is queued or running is refused by name; once its batch has finished (landed, deferred or red) the id can be queued again while the entry's then-step still runs, because the duplicate check reads the entry's `batch` event and not its state. A drainer that died mid-batch leaves a `start` with no `done`; the next drainer closes it as "drainer died" instead of showing it running forever. PENDING ENTRIES MERGE INTO ONE BATCH (item #801a0628). Each `land --batch` run pays a full base and gate run, so thirteen single-entry batches took hours. When the drainer starts a batch it takes every pending entry of the same session (`--me`), checkout and forwarded env names with it, in enqueue order, and runs ONE `land --batch` over all their lease ids (each entry's order kept). Every merged entry is closed with the batch's rc; the first entry's log holds the batch, and each other entry's log names it and ends in the same `batch rc=<n>` line. A lease the batch defers or turns red keeps today's rule (the batch exits 1 and names it). A merged entry's then-step runs once: the last merged entry that asked for one runs it, and the earlier ones are closed as "then merged into entry <n>". An entry of another session stays pending for the next batch.
 
+A BATCH CARRIES AT MOST `BATCH_LEASE_CAP` (12) LEASES (operator ruling ASKED:2026-12-09T13:53Z, item #98a26e6f). A batch of ten leases or more took about 25 minutes and about 30 gate runs per landed lease, and a 69-lease batch 50 to 106 minutes. The merge stops at the first pending entry that would carry the batch past the cap, and that entry and every one after it wait for the next batch, repairs still first. An entry that alone holds more than the cap is split as it starts (`_split_head`): it keeps its first 12 ids and a new pending entry, `split_from` the source, carries the rest in the source's place in the order, with its then-step and task, so the then-step runs after the last part.
+
 THE THEN-STEP RUNS BESIDE THE DRAIN, NOT IN IT (item #98622ce1). A proof cycle takes hours, and it used to run before the next entry's batch started, so later landings waited behind a live proof run. The drainer now hands the then-step to a worker thread (the proof cycle itself is started in its own process group) and goes on draining; at most one then-step of a kind runs at a time (a flock per kind, held across drainers), and a then-step that arrives while another of its kind runs is written to the kind's pending slot, replacing a pending one, whose entry is closed as "superseded by entry <n>" without ever running. The entry stays `running` until its then-step ends (or is superseded); the next drainer does not close it as "drainer died" while its then-step is live. The drainer joins its workers before it exits.
 
 The then-step runs after a red batch too (a batch that defers a lease exits 1 and the proof cycle still has the landed leases to prove), the then log's first line names the batch rc, and the then-step's rc is recorded in the entry's done event. An enqueue whose drainer cannot be started marks its own entry done ("drainer could not start") and is refused, so its ids are not left queued behind nothing.
@@ -79,6 +81,8 @@ DIRT_CLEAN = "-dirt-"
 PREPICK_CLEAN = "-prepick-"
 # How many drainer requeues may release one lease from the same area since its last hand or candidate enqueue (worklist #e56c7d4e): a batch holds a lease only on an area its marker holds open, so a second hold on an area a requeue released is a real reopening, yet a flapping gate must not loop for ever.
 MAX_AREA_RELEASES = 3
+# The most leases one drainer batch carries (operator ruling ASKED:2026-12-09T13:53Z, item #98a26e6f). Over 101 timed landings a batch of ten leases or more took about 25 minutes and cost about 30 gate runs per landed lease, and a 69-lease batch selected 364 of about 430 gates and took 50 to 106 minutes: a big batch touches nearly every gate, so it reruns the whole estate while one red in it holds every other lease. Twelve keeps the merge's saving (one base and one gate run for many leases) and bounds the run; the leases past it wait, in their place, for the next batch.
+BATCH_LEASE_CAP = 12
 # The batch-level reason `batch_outcome` gives a lease the batch left unpicked, minus the refusals that name a cause of the lease itself or of the batch's own input: those stay deferred, since another batch would refuse them again.
 PREPICK_RE = re.compile(
     r"^the batch exited \d+ before picking it: refused: (?!lease |the lease |the batch names |the leases land )"
@@ -383,8 +387,10 @@ def _live_repair(entry, opened):
 
 
 def _start_order(entries, opened):
-    """The pending entries of `entries` in the order the drainer starts them: live repairs first, then the conflict retries (`retry`), then the rest, each group in enqueue order."""
-    pending = [e for e in entries if e["state"] == "pending"]
+    """The pending entries of `entries` in the order the drainer starts them: live repairs first, then the conflict retries (`retry`), then the rest, each group in enqueue order. The remainder of a split entry (`_split_head`) keeps the place of the entry it came from (`order`), ahead of entries queued after that one."""
+    pending = sorted(
+        (e for e in entries if e["state"] == "pending"), key=lambda e: e.get("order", e["n"])
+    )
     repairs = [e for e in pending if _live_repair(e, opened)]
     retries = [e for e in pending if e not in repairs and e.get("retry")]
     return repairs + retries + [e for e in pending if e not in repairs and e not in retries]
@@ -415,6 +421,10 @@ def fold(common):
         kind, n = ev.get("event"), ev.get("n")
         if kind == "enqueue":
             entries[n] = dict(ev, state="pending")
+        elif kind == "split" and n in entries:
+            # `_split_head`: the entry keeps its first `BATCH_LEASE_CAP` ids, and its then-step and task move to the remainder entry.
+            entries[n].update(ids=list(ev.get("ids") or ()), then=ev.get("then"))
+            entries[n].pop("task", None)
         elif kind == "start" and n in entries:
             entries[n]["state"] = "running"
         elif kind == "batch" and n in entries:
@@ -892,7 +902,8 @@ def _next_entry(common, on_empty=None):
                         % ("then-step" if "batch_rc" in entry else "batch"),
                     },
                 )
-        for entry in _start_order(fold(common).values(), open_areas(common))[:1]:
+        for first in _start_order(fold(common).values(), open_areas(common))[:1]:
+            entry = _split_head(common, first)
             _append(common, {"event": "start", "n": entry["n"], "at": _now()})
             return entry
         if on_empty is not None:
@@ -900,15 +911,56 @@ def _next_entry(common, on_empty=None):
         return None
 
 
-def _merge_pending(common, entry):
-    """The other pending entries that join `entry`'s batch (same session, checkout and forwarded env names), marked running, in start order (`_start_order`)."""
+# The fields of a fold entry that are not its enqueue event's (`fold`), dropped when a split copies the event.
+_FOLD_ONLY = ("state", "batch_rc", "rc", "why")
+
+
+def _split_head(common, entry, cap=None):
+    """`entry` itself when it holds at most `cap` (default `BATCH_LEASE_CAP`) lease ids; else, called holding the queue lock, a `split` event keeps its first `cap` ids and a new pending entry carries the rest, with the session, checkout, env names, repair marks and requeue labels of its source, its then-step and task (they belong after the last part), `split_from` naming the source and `order` its place (`_start_order`). Returns the trimmed entry."""
+    cap = BATCH_LEASE_CAP if cap is None else cap
+    ids = list(entry["ids"])
+    if len(ids) <= cap:
+        return entry
+    head, rest = ids[:cap], ids[cap:]
+    n_new = max(fold(common), default=0) + 1
+    event = {k: v for k, v in entry.items() if k not in _FOLD_ONLY}
+    if isinstance(event.get("released"), dict):
+        event["released"] = {i: a for i, a in event["released"].items() if i in rest}
+    event.update(
+        event="enqueue",
+        n=n_new,
+        ids=rest,
+        split_from=entry["n"],
+        order=entry.get("order", entry["n"]),
+        enqueued_at=_now(),
+    )
+    _append(common, {"event": "split", "n": entry["n"], "ids": head, "then": None, "at": _now()})
+    _append(common, event)
+    _drainer_log(
+        common,
+        "entry %d holds %d leases, over the batch cap of %d: its batch takes %s, entry %d queues %s"
+        % (entry["n"], len(ids), cap, " ".join(head), n_new, " ".join(rest)),
+    )
+    trimmed = dict(entry, ids=head, then=None)
+    trimmed.pop("task", None)
+    return trimmed
+
+
+def _merge_pending(common, entry, cap=None):
+    """The other pending entries that join `entry`'s batch (same session, checkout and forwarded env names), marked running, in start order (`_start_order`), while the batch stays within `cap` (default `BATCH_LEASE_CAP`) lease ids: the first entry that would carry it past the cap ends the merge, and it and every entry after it wait for the next batch."""
+    cap = BATCH_LEASE_CAP if cap is None else cap
     key = (entry["me"], entry["root"], tuple(entry.get("env") or ()))
     with _flock(pathlib.Path(common) / QUEUE_LOCK):
-        joined = [
-            e
-            for e in _start_order(fold(common).values(), open_areas(common))
-            if (e["me"], e["root"], tuple(e.get("env") or ())) == key
-        ]
+        batch_ids = set(entry["ids"])
+        joined = []
+        for e in _start_order(fold(common).values(), open_areas(common)):
+            if (e["me"], e["root"], tuple(e.get("env") or ())) != key:
+                continue
+            grown = batch_ids | set(e["ids"])
+            if len(grown) > cap:
+                break
+            batch_ids = grown
+            joined.append(e)
         for e in joined:
             _append(common, {"event": "start", "n": e["n"], "at": _now()})
     return joined
