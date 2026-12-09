@@ -6,6 +6,9 @@
 
 import { execFileSync } from 'node:child_process';
 
+/** Floor on the tracked listing: below it the gate is not seeing a repository. */
+export const MIN_TRACKED_FILES = 1;
+
 export function trackedFiles(root: string): Set<string> {
   const out = execFileSync('git', ['ls-files', '-z'], {
     cwd: root,
@@ -13,8 +16,8 @@ export function trackedFiles(root: string): Set<string> {
     maxBuffer: 256 * 1024 * 1024,
   });
   const set = new Set(out.split('\0').filter(Boolean));
-  if (set.size === 0) {
-    throw new Error(`git ls-files returned no files under ${root}; the gate is not seeing the tree`);
+  if (set.size < MIN_TRACKED_FILES) {
+    throw new Error(`VACUOUS: git ls-files returned ${set.size} file(s) under ${root}, floor ${MIN_TRACKED_FILES}; the gate is not seeing the tree`);
   }
   return set;
 }

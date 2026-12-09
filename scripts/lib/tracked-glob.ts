@@ -8,6 +8,9 @@ import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { type GlobOptions, globSync } from 'glob';
 
+/** Floor on the tracked listing: below it the gate is not seeing a repository. */
+export const MIN_TRACKED_FILES = 1;
+
 const cache = new Map<string, Set<string>>();
 
 /** Tracked paths under root, submodules included, relative to root with forward slashes. Zero is a failure. */
@@ -21,8 +24,8 @@ export function trackedUnder(root: string): Set<string> {
     maxBuffer: 256 * 1024 * 1024,
   });
   const set = new Set(out.split('\0').filter(Boolean));
-  if (set.size === 0) {
-    throw new Error(`git ls-files returned no files under ${key}; the gate is not seeing the tree`);
+  if (set.size < MIN_TRACKED_FILES) {
+    throw new Error(`VACUOUS: git ls-files returned ${set.size} file(s) under ${key}, floor ${MIN_TRACKED_FILES}; the gate is not seeing the tree`);
   }
   cache.set(key, set);
   return set;
