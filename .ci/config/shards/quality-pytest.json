@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-09T07:45:58.294Z",
+  "generatedAt": "2026-12-09T11:39:01.827Z",
   "legs": [
     {
       "index": 1,
@@ -610,6 +610,7 @@
         "pytest:.ci/rediacc_ci/tests/test_dev_commit_overlap.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_phase.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_preflight.py",
+        "pytest:.ci/rediacc_ci/tests/test_dev_pane_scope.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_unblock_facts.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_worktree_refresh.py",
         "pytest:.ci/rediacc_ci/tests/test_diagnostics_collect_drill_diagnostics.py",
