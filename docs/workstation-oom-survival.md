@@ -306,6 +306,91 @@ Deliberately unchanged: swappiness stays 60 (lower would evict the page cache th
 
 Two code changes follow from the same incident. Heavy build and test entry points run in a user scope with memory limits and capped worker counts, so a runaway build is stopped inside its own scope instead of triggering a global OOM that takes a VM or the editor. The fleet's domain XML carries `<memballoon model='virtio' freePageReporting='on'>`, so a guest hands free pages back to the host; it takes effect only after a full power-off and start of each VM (a guest reboot is not enough), and only free blocks of about 2 MB are returned.
 
+### 13. CPU load on the right cores, `vm_legs` and the live proof order
+
+Memory is not the only shared resource. A ci:quick run needs about 23,000 CPU-seconds, and on a hybrid CPU the Claude panes compete with it for the same cores, which makes hook latency and pane responsiveness depend on build load. The plan is agent/plans/PLAN-local-load-github-feed.md (rulings R2, R3, R4 and R6). Every box below is marked built or planned with its id.
+
+**Core split on a hybrid CPU (R2).** On nuc12dcmi9 (i9-12900) CPUs 0-15 are the 8 performance cores with two threads each (5.0 GHz) and CPUs 16-23 are the 8 efficient cores (3.8 GHz). The ruling is a split into two pools:
+
+- Pane pool, CPUs 16-23: Claude panes and everything they start (planned, LG4).
+- Heavy pool, CPUs 0-15: the CI run, lease writers, proof builds and the local KVM VMs, with the ci:quick run at a high `CPUWeight` (for example 1000) over the lease weight of 20 (planned, LG2; the VMs are covered by `machine.slice` below).
+
+The core types of any machine are listed by the kernel. The files are absent on a CPU that is not hybrid, and then no split is needed.
+
+```bash
+cat /sys/devices/cpu_core/cpus   # performance cores, e.g. 0-15
+cat /sys/devices/cpu_atom/cpus   # efficient cores, e.g. 16-23
+lscpu -e                         # per-CPU core id and max MHz as a cross-check
+```
+
+The ranges `0-15` and `16-23` in this section are the values of this host and are replaced by the two files above on another machine.
+
+The evidence for the pool sizes is CPU-seconds: ci:quick needs about 23,000, so the 8 efficient cores alone put a floor near 47 minutes on it. That is why the heavy work goes to the performance threads and the panes, which are light, to the efficient cores. LG8 measures the preflight wall time, the pytest gate and the hook latency before and after the split.
+
+**cpuset delegation (R6).** `AllowedCPUs` on a user scope has no effect until the user manager delegates the `cpuset` controller. By default it delegates only `cpu memory pids`. Check:
+
+```bash
+cat /sys/fs/cgroup/user.slice/user-$(id -u).slice/user@$(id -u).service/cgroup.controllers
+cat /sys/fs/cgroup/user.slice/user-$(id -u).slice/user@$(id -u).service/cgroup.subtree_control
+```
+
+Both read `cpu memory pids` before the change. The drop-in, as root:
+
+```bash
+sudo mkdir -p /etc/systemd/system/user@.service.d
+sudo tee /etc/systemd/system/user@.service.d/delegate-cpuset.conf >/dev/null <<'UNIT'
+[Service]
+Delegate=cpu cpuset io memory pids
+UNIT
+sudo systemctl daemon-reload
+```
+
+The new delegation reaches the running user manager only after it restarts (`sudo systemctl restart user@$(id -u).service`) or after a fresh login. The restart kills every tmux pane and every agent in them, so the session is paused first (effort off, running sub-agents finished and recorded, a resume point written) and the tmux layout is restored afterwards (section 4). Verify: the first file above lists `cpuset`.
+
+**`machine.slice` for the KVM VMs (R6).** The libvirt VMs live in `machine.slice` and belong to the heavy pool:
+
+```bash
+sudo systemctl set-property machine.slice AllowedCPUs=0-15
+systemctl show machine.slice -p AllowedCPUs   # reads AllowedCPUs=0-15
+```
+
+`set-property` writes a drop-in under `/etc/systemd/system.control/machine.slice.d/`, like the memory caps of section 5. Undo with `sudo rm /etc/systemd/system.control/machine.slice.d/50-AllowedCPUs.conf && sudo systemctl daemon-reload`.
+
+**Slices and scopes (planned, LG2 and LG4).** `.ci/rediacc_ci/dev/lease_weight.py` already starts one `systemd-run --user --scope` per heavy or lease run with `MemoryMax`, `MemorySwapMax` and an oomd policy. LG2 adds `AllowedCPUs=0-15` to those scopes and LG4 sets `AllowedCPUs=16-23` on the tmux scope or slice that panes start in (the pane scope is `tmux-spawn-<uuid>.scope` under `app.slice`, see section 3). Both apply the property only when `cpuset` is delegated. Otherwise the run keeps its scope and one stderr line says cpuset is not delegated and names this document. To check a pool on another machine:
+
+```bash
+cat /proc/self/cgroup                                    # which scope a shell is in
+systemctl --user show <scope> -p AllowedCPUs             # the property on the scope
+cat /sys/fs/cgroup/<path from /proc/self/cgroup>/cpuset.cpus.effective   # the CPUs actually in force
+taskset -cp $$                                           # the affinity a process sees
+```
+
+**`vm_legs` (R3, planned, LG5).** A setting in agent/plans/QUEUE.md `## Settings` beside `effort`, with values `local`, `compare` and `github`, default `github`:
+
+```bash
+python3 .claude/hooks/stop/worklist.py --queue-set <me> vm_legs=<local|compare|github>
+```
+
+- `github`: a green GitHub e2e job for the same head stands in for the matching external local VM leg at the ready flip. The mapping is `ci_jobs` in .ci/config/proof-tiers.json. For each skipped leg the local run prints the command that reproduces it:
+
+  ```bash
+  npm run vm:check -- --commit <sha> --only <leg>
+  ```
+
+  LG5 makes `--only` run cold for a leg recorded as skipped under `vm_legs`; until then `--only` is refused without a FAILED receipt for the tree.
+- `local`: every external leg runs locally.
+- `compare`: both run and a disagreement is reported.
+
+The GitHub e2e jobs do not run on every head, because change selection skips the VM jobs. When the mapped jobs did not run for the head, the ready flip names the local leg and its command instead of waiting for a job that never starts.
+
+**Live proof order (R4, planned, LG6).**
+
+1. A bench box that only calls the bench account server bench-eu.rediacc.cloud runs whenever it is ready and counts when it passes. By code, such a box has target `bench` and a registry check whose `deploy` is not `renet-hash`.
+2. A box that needs a machine runs first on the local ops VMs (`./rdc.sh --dev`), where iteration is free. That run is the proof and is recorded in agent/ledgers/live-proof.jsonl under the target `vm`.
+3. Hostinger serves only a box that truly needs the real server, and only after the same check passed on a VM. A hostinger record without a `vm` row for the check is refused; `--vm-waived` stays the escape.
+
+The full local `vm:check` stops gating bench boxes and still gates the ready flip.
+
 ## What this does and doesn't guarantee
 
 - When memory really runs out, something still gets killed. These settings choose what: browser tabs, IDE renderers and VMs go before tmux, GNOME Shell and agents.
