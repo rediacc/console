@@ -1017,6 +1017,82 @@ UNKNOWN_PROGRAM_ROWS = [
     ),
 ]
 REFUSED += UNKNOWN_PROGRAM_ROWS
+# #e262d96e: a program name whose last path part the walk cannot know stays a possible git, through a variable, a substitution, a glob or a brace; these reach `_may_be_git`'s last line, so they join the plant below that takes it out.
+UNKNOWN_LAST_PART_ROWS = [
+    ("the last path part a variable", 'D=/usr/bin; "$D/$G" worktree add x'),
+    ("the last path part a glob", "$D/gi? worktree add x"),
+    ("the last path part a brace", "$D/{git,x} worktree add x"),
+    ("the last path part a substitution", "$D/$(echo git) worktree add x"),
+]
+UNKNOWN_PROGRAM_ROWS = [*UNKNOWN_PROGRAM_ROWS, *UNKNOWN_LAST_PART_ROWS]
+REFUSED += UNKNOWN_LAST_PART_ROWS
+REFUSED += [
+    ("the last path part git, a variable directory", '"$D/git" worktree add x'),
+    ("the last path part git, an assigned name", 'B=git; "$D/$B" worktree add x'),
+    ("the last path part git, env and -C", "GIT_DIR=x $D/git -C . worktree add x"),
+]
+
+# #e262d96e: with run.sh edited, every `./run.sh` call was refused as "git" (measured 2026-12-09 in lease d778be9d-1222, `./run.sh worktree leases` and `./run.sh worktree commit` rc 2). An edited router is read as a shell script, its `exec "$ROOT_DIR/.ci/media/media-entry.sh" "$@"` was judged a git run with a verb it cannot know, and the file "could spell" the phrase from a `worktree` in one comment and a `move` in another. ROUTER_DIR holds an untracked router of that shape and an untracked copy of the real run.sh, so both are read the way an edited run.sh is. The controls below keep a script whose forwarded program may be git refused.
+ROUTER_DIR = tempfile.mkdtemp(prefix="guard-router-")
+atexit.register(shutil.rmtree, ROUTER_DIR, ignore_errors=True)
+ROUTER_TEXT = (
+    "#!/bin/bash\n"
+    "# the dispatcher served service, account, worktree and devbox verbs\n"
+    "set -euo pipefail\n"
+    'ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"\n'
+    'main() {\n    case "${1:-}" in\n'
+    '        www) exec "$ROOT_DIR/.ci/media/media-entry.sh" "$@" ;;\n'
+    '        *) PYTHONPATH="$ROOT_DIR/.ci" exec python3 -m rediacc_ci "$@" ;;\n'
+    "    esac\n}\n"
+    "# splitting it was the only maintainability move left\n"
+    'main "$@"\n'
+)
+os.makedirs(os.path.join(ROUTER_DIR, "shape"))
+os.makedirs(os.path.join(ROUTER_DIR, "real"))
+pathlib.Path(ROUTER_DIR, "shape", "run.sh").write_text(ROUTER_TEXT, encoding="utf-8")
+pathlib.Path(ROUTER_DIR, "real", "run.sh").write_text(
+    (REPO_ROOT / "run.sh").read_text(encoding="utf-8") + "# edited\n", encoding="utf-8"
+)
+for _router in ("shape", "real"):
+    os.chmod(os.path.join(ROUTER_DIR, _router, "run.sh"), 0o700)
+for _name, _text in (
+    ("forward_var.sh", ROUTER_TEXT.replace(".ci/media/media-entry.sh", "$TOOL")),
+    ("forward_git.sh", ROUTER_TEXT.replace(".ci/media/media-entry.sh", "bin/git")),
+    ("forward_glob.sh", ROUTER_TEXT.replace(".ci/media/media-entry.sh", "bin/gi?")),
+):
+    pathlib.Path(ROUTER_DIR, _name).write_text(_text, encoding="utf-8")
+ROUTER_ROWS = [
+    (
+        "an edited router: %s %s" % (which, verb),
+        "%s/%s/run.sh %s" % (ROUTER_DIR, which, verb),
+    )
+    for which in ("shape", "real")
+    for verb in ("worktree commit --msg - -- a.py", "worktree leases", "ci --narrow")
+]
+ROUTER_ROWS += [
+    (
+        "an edited router, run by bash",
+        "bash %s/real/run.sh worktree commit --msg - -- a.py" % ROUTER_DIR,
+    ),
+    (
+        "an edited router beside a python -c naming worktree and proof",
+        "%s/real/run.sh worktree leases 2>&1 | tail -3; PYTHONPATH=.ci python3 -c "
+        '"from rediacc_ci.dev import lease_weight as lw; '
+        "print(lw.plan(['run.sh', 'worktree', 'proof', 'cycle'], None))\"" % ROUTER_DIR,
+    ),
+    (
+        "a python -c naming worktree and proof",
+        (
+            'PYTHONPATH=.ci python3 -c "from rediacc_ci.dev import lease_weight as lw; '
+            "print(lw.plan(['run.sh', 'worktree', 'proof', 'cycle'], None))\""
+        ),
+    ),
+]
+REFUSED += [
+    ("a forwarding script, the program a variable", "bash %s/forward_var.sh www x" % ROUTER_DIR),
+    ("a forwarding script, the program git by path", "bash %s/forward_git.sh www x" % ROUTER_DIR),
+    ("a forwarding script, the program a glob", "bash %s/forward_glob.sh www x" % ROUTER_DIR),
+]
 # #91fcb384 controls: the word reading leaves a script the hook cannot read refused when the command spells the phrase, and a file name joined by `_` stays evidence for an unread write.
 UNREAD_ROWS = [
     ("an unread script, the phrase typed", "python3 <(printf 'git worktree add x')"),
@@ -1081,6 +1157,7 @@ ALLOWED = [
     *DATA_ROWS,
     *DOLLAR_FALSE_POSITIVES,
     *WORD_ROWS,
+    *ROUTER_ROWS,
     # A variable script path with none of the words is out of reach, and must stay allowed: every session runs these.
     ("a variable script path, no words", "python3 $G/unrelated.py"),
     # A bare name aimed at another checkout says nothing about this checkout's trees.
@@ -1766,7 +1843,7 @@ for label, pair, rows in (
     (
         "the walks read only a named git",
         (
-            "    return _repo_scope.unknown_word(_with_assigned_values(run_, run_.name))\n",
+            "    return _repo_scope.unknown_word(name)\n",
             "    return False\n",
         ),
         UNKNOWN_PROGRAM_ROWS,
@@ -1914,6 +1991,30 @@ if len(admitted) != len(NAME_PREFIX_ROWS):
     )
 else:
     print("a lease-name prefix exempts the verb slot: all %d admitted" % len(NAME_PREFIX_ROWS))
+
+# #e262d96e: judging a literal last path part as unknown again refuses every edited-router row, so they are admitted BY that branch of `_may_be_git`, not by another arm. The python -c row alone never reached it and stays out.
+LAST_PART_PLANT = (
+    '        return last == "git"\n',
+    "        return _repo_scope.unknown_word(name)\n",
+)
+LAST_PART_ROWS = [r for r in ROUTER_ROWS if "run.sh " in r[1]]
+refused_again = [
+    n
+    for (n, _c), (rc, _e) in zip(
+        LAST_PART_ROWS,
+        _par(lambda r: run_guard(r[1], defect=LAST_PART_PLANT), LAST_PART_ROWS),
+        strict=True,
+    )
+    if rc == 2
+]
+if len(refused_again) != len(LAST_PART_ROWS):
+    failures.append("plant: a literal last path part is unknown")
+    print(
+        "*** FAIL *** with a literal last path part unknown, only %d of %d refused"
+        % (len(refused_again), len(LAST_PART_ROWS))
+    )
+else:
+    print("a literal last path part unknown: all %d refused" % len(LAST_PART_ROWS))
 
 # #29754962: with every string dropped from `_code_mentions`, the built-string control is admitted, so it is refused BY its bare `"worktree"` literal licensing the fill (it holds no `add`, so the phrase arm cannot decide it).
 STRING_PLANT = ("and not _prose_mention(tok)", "and tok.type not in PY_LITERAL_TOKENS")

@@ -186,11 +186,19 @@ def _in_this_checkout(here):
     return os.path.normpath(here) == root or os.path.normpath(here).startswith(root + os.sep)
 
 
+# A PROGRAM WHOSE FILE NAME IS LITERAL IS NOT GIT (#e262d96e). Measured 2026-12-09: with run.sh edited, every `./run.sh` call was refused as "git", `./run.sh worktree commit` included. The hook reads an edited run.sh as a shell script, and its `exec "$ROOT_DIR/.ci/media/media-entry.sh" "$@"` was judged as git, since the name holds `$ROOT_DIR`; `"$@"` is a verb the walk cannot know, and the whole file "could spell" the phrase from the `worktree` in one comment and the `move` in another, 50 lines apart. A name whose last `/` part holds no expansion runs that file whatever the directory expands to, the same file a literal path runs, and a literal `/x/media-entry.sh` was never judged as git. A last part holding `$`, a backquote, a glob or brace mark (`$D/$G`, `$D/gi?`, `$D/{git,x}`) is still unknown, and one that is `git` is git.
+NAME_PART_UNKNOWN = ("$", "`", "\0", "*", "?", "[", "{")
+
+
 def _may_be_git(run_):
-    """Is `run_` a git run, or one whose program name the walk cannot know? `W=$(echo git); $W worktree add x` and `"$G" worktree add x` ran with rc 0 while only a literal or resolved `git` was walked (#91fcb384), so a name holding an unresolved expansion is judged as git by every walk that reads git runs."""
+    """Is `run_` a git run, or one whose program name the walk cannot know? `W=$(echo git); $W worktree add x` and `"$G" worktree add x` ran with rc 0 while only a literal or resolved `git` was walked (#91fcb384), so a name holding an unresolved expansion is judged as git by every walk that reads git runs, unless its last path part is literal and not `git` (#e262d96e)."""
     if run_.name.rsplit("/", 1)[-1] == "git":
         return True
-    return _repo_scope.unknown_word(_with_assigned_values(run_, run_.name))
+    name = _with_assigned_values(run_, run_.name)
+    _head, slash, last = name.rpartition("/")
+    if slash and last and not any(mark in last for mark in NAME_PART_UNKNOWN):
+        return last == "git"
+    return _repo_scope.unknown_word(name)
 
 
 def runs_lease_verb(cmd):
