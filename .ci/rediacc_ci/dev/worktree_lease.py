@@ -32,7 +32,6 @@ from rediacc_ci import log, paths
 from rediacc_ci.core import host_slots
 from rediacc_ci.dev import (
     git_bounded,
-    land_queue,
     lease_dirty,
     lease_gitlinks,
     lease_slim,
@@ -1911,6 +1910,8 @@ def _cmd_batch(ids, me, bench_unapplied):
                 log.error("refused: --batch-all found no finished lease of %s to land" % me)
                 return 1
             # A hand batch beside the land-queue drainer voids its readings (operator ruling ASKED:2026-12-09T13:53Z).
+            # land_queue imports worktree_land_run, which reaches this module through branch_sync and landing_promote, so it is read at call time.
+            land_queue = importlib.import_module("rediacc_ci.dev.land_queue")
             refusal = land_queue.batch_all_refusal(root, ids, me)
             if refusal:
                 log.error("refused: %s" % refusal)
@@ -1983,6 +1984,7 @@ def cmd_land(args):
             return 1
     if "--queue" in args:
         try:
+            land_queue = importlib.import_module("rediacc_ci.dev.land_queue")
             return land_queue.cmd_queue(args, me, land_queue.common_dir(paths.repo_root()))
         except (OSError, RuntimeError) as exc:
             log.error("refused: land --queue: %s" % exc)

@@ -8,6 +8,7 @@ import json
 import os
 import pathlib
 import subprocess
+import sys
 import threading
 
 import pytest
@@ -2335,3 +2336,20 @@ def test_control_a_drainer_beside_a_live_one_still_leaves(common, monkeypatch):
         runs = FakeRuns()
         assert lq.drain(common, runs.batch, runs.then) == 1
     assert runs.calls == []
+
+
+def test_the_drainer_module_runs_as_a_script_without_an_import_cycle():
+    """`python -m rediacc_ci.dev.land_queue --drain` imports land_queue first; a module it reaches that imports land_queue back at load (worktree_lease did, through worktree_land_run, branch_sync and landing_promote) leaves it partly initialised and the drainer dies on its restart."""
+    root = rc_paths.repo_root()
+    done = subprocess.run(
+        [sys.executable, "-m", "rediacc_ci.dev.land_queue", "--help"],
+        cwd=root,
+        env={**os.environ, "PYTHONPATH": str(root / ".ci")},
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    # The module runs as __main__, so a module importing land_queue back at load loads a second copy that finds worktree_land_run half-built.
+    assert "Traceback" not in done.stderr, done.stderr
+    assert "usage:" in done.stdout + done.stderr
