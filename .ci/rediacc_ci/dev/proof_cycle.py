@@ -31,6 +31,7 @@ Exit 0 when every step is green, else 1; 2 for a usage error.
 from __future__ import annotations
 
 import concurrent.futures
+import contextlib
 import dataclasses
 import datetime
 import importlib
@@ -261,9 +262,11 @@ def collect_boxes(tree, targets):
 
 
 def _env(tree):
+    """The child environment of every module and drill the cycle runs in the proof tree: its own `.ci` and root, and `vm_check.PROOF_CYCLE_ENV`, so the dev gateway vm:check's A0 starts stays up for the cycle's next vm:check run; the cycle stops it with everything else it started there (`stop_started`)."""
     env = dict(os.environ)
     env["PYTHONPATH"] = str(pathlib.Path(tree) / ".ci")
     env[paths.ROOT_ENV] = str(tree)
+    env[vm_check.PROOF_CYCLE_ENV] = "1"
     return env
 
 
@@ -1198,6 +1201,38 @@ def _stop_after_failure(ctx, before, emit):
         )
 
 
+# The signals whose default action ends the cycle with no `finally` run: the harness's stop of a background task, a closed terminal. SIGINT already arrives as KeyboardInterrupt.
+CYCLE_SIGNALS = (signal.SIGTERM, signal.SIGHUP)
+
+
+class CycleSignalledError(BaseException):
+    """A `CYCLE_SIGNALS` signal ended the cycle after its handler stopped what the cycle started; `code` is the conventional 128 + signal number."""
+
+    def __init__(self, signum):
+        super().__init__("signal %d" % signum)
+        self.code = 128 + signum
+
+
+@contextlib.contextmanager
+def _stop_on_signal(ctx, before, emit):
+    """While the lanes run, SIGTERM and SIGHUP stop every process the cycle started in the proof tree (`_stop_after_failure`), then end the cycle with `CycleSignalledError`. The default action of both ends Python with no `finally`, which left `./run.sh account dev`, started detached by vm:check's A0, running in the proof tree for a day (worklist #3439da4f). The handler stops the processes itself before raising, because the lane pool waits for its lanes on the way out and a lane may be blocked on the very vm:check the stop ends. Signal handlers are the main thread's alone; a cycle started from another thread is refused here rather than run untrapped."""
+    if threading.current_thread() is not threading.main_thread():
+        message = "a proof cycle runs on the main thread only: SIGTERM and SIGHUP must stop what it starts"
+        raise CycleRefusedError(message)
+
+    def handler(signum, _frame):
+        emit("signal %d: stopping what the cycle started in %s" % (signum, ctx.tree))
+        _stop_after_failure(ctx, before, emit)
+        raise CycleSignalledError(signum)
+
+    previous = {sig: signal.signal(sig, handler) for sig in CYCLE_SIGNALS}
+    try:
+        yield
+    finally:
+        for sig, old in previous.items():
+            signal.signal(sig, old)
+
+
 def _run_locked(ctx, at, targets, task, emit, live):
     live_names = [t for t in targets if t != VM]
     if at == GREEN:
@@ -1208,7 +1243,11 @@ def _run_locked(ctx, at, targets, task, emit, live):
         return _lines_after_freeze(ctx, outcome, boxes, targets, task, emit, live, live_names)
     before = set(_rows_in(ctx.tree, ctx.runners))
     try:
-        rc = _lines_after_freeze(ctx, outcome, boxes, targets, task, emit, live, live_names)
+        with _stop_on_signal(ctx, before, emit):
+            rc = _lines_after_freeze(ctx, outcome, boxes, targets, task, emit, live, live_names)
+    except CycleSignalledError:
+        # The handler already stopped the cycle's processes.
+        raise
     except BaseException:
         _stop_after_failure(ctx, before, emit)
         raise
@@ -1297,3 +1336,6 @@ def cmd_cycle(args, runners=None):
     except (CycleRefusedError, worktree_proof.ProofRefusedError) as exc:
         log.error("refused: %s" % exc)
         return 1
+    except CycleSignalledError as exc:
+        log.error("proof cycle ended by %s" % exc)
+        return exc.code

@@ -20,7 +20,7 @@ PHASES. There are two sides, the trigger's `renet` and `account` (`rediacc_ci.pr
   PREFLIGHT  before P0 and before any VM, gateway or suite work: (1) `--only` needs the FAILED receipt archived for this tree (`_only_refusal`), since its rows only ever merge into that receipt and a named leg's e2e setup runs `ops up --force`; with none the run is NOT_VERIFIED, naming why. (2) The external legs the run reaches must fit the VM disk directory (`REDIACC_VM_DISK_DIR`, default /var/lib/libvirt/images/rediacc-vms): the fleet's need is renet's own estimate (`plan_disk_need`, from private/renet/pkg/infra/vm/kvm/diskdir.go `plannedDiskBytes`), and free space plus the disks `ops up --force` replaces must cover it, else NOT_VERIFIED with renet's numbers and the cleanup hint (`disk_preflight`).
   P0  an exclusive flock on `rediacc-vm-check.lock` in the per-user runtime directory, waited for up to `--wait` seconds (`fleet-busy`). A run that gives up there judged nothing while a holder may still be running, so it writes neither `receipt.json` nor the tree archive: its record goes to `runs/<run id>/receipt.json` (`vm_tier.write_run_record`), and the summary prints where.
   P1  `go version -m private/renet/bin/renet` must carry the submodule HEAD as `vcs.revision` and `vcs.modified=false`; one `./rdc.sh --version` rebuild is tried before `renet-build-mismatch`.
-  A0  account only. The dev gateway does not hot-reload, so it is reused only when it is healthy, the `started=` and `gateway_port=` of `.account-state` equal the record `.ci/cache/vm-check/gateway.json` this runner wrote when it last started one, and that record's `account` equals `rediacc_ci.proof.surfaces.account_worktree_digest`. Otherwise `lib.Drill.restart_gateway` starts it with its log at `.ci/cache/vm-check/gateway.log`, the record is rewritten (mode `started`, or `restarted` when a gateway was already answering), and `detach_gateway` leaves it running after the run for the next one to reuse. A restart rotates every dev password and may move the port, and the run says so. A start that fails, or a gateway still unhealthy after it, is `account-gateway` with the log tail.
+  A0  account only. The dev gateway does not hot-reload, so it is reused only when it is healthy, the `started=` and `gateway_port=` of `.account-state` equal the record `.ci/cache/vm-check/gateway.json` this runner wrote when it last started one, and that record's `account` equals `rediacc_ci.proof.surfaces.account_worktree_digest`. Otherwise `lib.Drill.restart_gateway` starts it with its log at `.ci/cache/vm-check/gateway.log`, the record is rewritten (mode `started`, or `restarted` when a gateway was already answering), and `detach_gateway` leaves it running after the run for the next one to reuse (in a proof tree only under the proof cycle, `gateway_outlives_run`, since the cycle stops it when it ends). A restart rotates every dev password and may move the port, and the run says so. A start that fails, or a gateway still unhealthy after it, is `account-gateway` with the log tail.
   P4  chooses the config every later CLI call runs under. The stored token is used when `plan status` accepts it; that verb exits non-zero when the config holds no token at all (before 2026-10-15 it exited 0 printing "Not logged in", so P4 read an absent token as a valid one and `repo create` then refused with "Subscription token required"). Otherwise a token is minted on the running dev gateway for the dedicated login ACCOUNT_LOGIN, with a password generated per run and held in memory (`account-unavailable`). The token reaches `rdc` only as REDIACC_TOKEN in the child environment, beside REDIACC_ACCOUNT_SERVER naming the gateway that minted it: never on argv, never in the config, never printed, never in the receipt, never in a suite's or a drill's environment. A minted token also puts every later CLI call under the dev config (RDC_DEV=1, which makes `./rdc.sh` seed ~/.config/rediacc/dev.json with the gateway's address and E2E key and select it), since the default config carries the production server's E2E key and a dev-gateway response then fails "Decryption failed" (2026-10-15T05:4xZ). The operator's default config is never written on that path; a valid stored token keeps it. The minted token names the gateway at this host's address on the VM network (`wire.bridge_host`, 192.168.111.254), never localhost: the CLI sends every licence request there and the account stamps each licence's renewalUrl from that request, so a localhost token left every fork's and the grand's blob unrenewable from the worker (2026-10-20). With no interface on that network yet (a cold fleet) the token is minted on localhost for the fleet steps and re-minted on the bridge address right after P2, before anything issues a licence. The subscription of ACCOUNT_LOGIN is kept across runs (`subscription_reuse_refusal` names when it is recreated instead), since `/test/ensure-subscription` deletes it and with it every licence an earlier run issued.
   P2  `/dev/kvm` and `virsh` (`no-kvm`); `rdc ops status -o json`: the bridge (.1) and the worker (.11) both running is REUSE, neither is COLD (`ops up --basic`), anything else is `fleet-unavailable`. The worker's machine name comes from `machine list` (`worker-not-in-config`). Under the dev config a worker absent from it is registered as OPS_WORKER_NAME (`machine add`), and a `--machine` name absent from it is `worker-not-in-config` naming the command; a dev config that cannot be listed ("Decryption failed") is `account-unavailable`.
   P3  `machine scan-keys <worker>` before any other ssh, then the worker's /etc/os-release, which under `--os` must match a reused fleet (`fleet-os-mismatch`). A config with no SSH key (`config ssh show` says `embedded: no`) gets the key the ops VMs authorize (`config ssh set --key`, the license drill's step), since the CLI would otherwise offer ~/.ssh/id_rsa or id_ed25519, which the VMs reject; a config holding another key is never overwritten, and a failing `config ssh show` leaves the config alone and lets P5 judge. P3's own os-release probe uses the drill's key, not the CLI's, so its failure stays `fleet-unavailable`; the CLI's key is first used by the leftover check's `repo list`, where an ssh authentication refusal is `worker-ssh-key`.
@@ -31,7 +31,7 @@ PHASES. There are two sides, the trigger's `renet` and `account` (`rediacc_ci.pr
   REUSE  renet only, after A2 and before P5 (agent/plans/PLAN-proof-tree.md D8, `renet_reuse`): the renet leg is keyed on the sha256 of the `bin/renet` P1 proved and the cli-remote digest with the renet phase's instrument (`vm_tier.renet_leg_key`). When a VERIFIED receipt (the main checkout's on a pinned run) ran the renet phase at an equal key (`vm_tier.renet_leg_source`), P5, V1.1-V1.7, U1 and the extra drills do not run: each records one ok row naming that receipt's run id and tree, and the receipt records `legs.renet = {source: reused, receipt: {runId, tree}, key}`. Otherwise they run and `legs.renet = {source: ran, run, key}`. An account-only commit moves neither half of the key, so such a run skips the fleet legs; a rebuilt renet, a cli-remote edit or an instrument edit runs them. A `--windows-client` run always runs them.
   X   the external legs and XR, described under AREAS; they run after the base battery ends with the A1 join (after V1.7, U1 and the extra steps, or after A2 when the renet side is not required), and they run even when the battery has a finding (KEEP GOING).
 KEEP GOING. A finding in a phase step ends neither the phase nor the run: each phase step runs through `_guarded`, and a step that failed or could not judge is BROKEN; a later step whose `_ONLY_DEPS` prerequisites name a broken step is recorded as a skip row (`skipped: needs <id>, which failed`, `which could not judge (<class>: ...)` or `which was skipped (needs <id>)`, a failed prerequisite named before a skipped one) and does not run, and is broken in turn, so a chain of prerequisites skips to its end; every other step runs. So a failed V1.1 skips V1.2-V1.7 and the extra drills that need its forks, a P5 that cannot judge skips every step that needs the parent, and U1 and the steps that need neither still run. The verdict is unchanged in kind: any failed row makes the run FAILED, and its reason names the first failed row and counts the others by id; with no failed row the first could-not-judge class is the reason, and later classes are appended to its detail. P0-P4 and A0 are the run's preconditions, so a NotVerifiedError there, an interrupt or a crash still ends the run.
-  T   in `finally`, also after SIGINT and SIGTERM (a handler raises `RunInterruptedError`): `vscode cleanup`, `repo delete` of this run's forks (unless X already tore them down), a `repo list` proving neither tag remains, the purge of the deleted forks' licence state (`lib.purge_license_state_script` through `term connect <worker> -c`, which first proves renet no longer lists the guid: renet keeps a deleted repo's blobs and `license renew` retries every one), `ops down` only for a fleet this run started, then the lock. The P5 sweep purges the licence state of the stale forks it deletes the same way. Leftovers turn a VERIFIED run into NOT_VERIFIED `teardown-failed`; a FAILED run stays FAILED and its detail lists them. A gateway A0 started is detached and stays up.
+  T   in `finally`, also after SIGINT and SIGTERM (a handler raises `RunInterruptedError`): `vscode cleanup`, `repo delete` of this run's forks (unless X already tore them down), a `repo list` proving neither tag remains, the purge of the deleted forks' licence state (`lib.purge_license_state_script` through `term connect <worker> -c`, which first proves renet no longer lists the guid: renet keeps a deleted repo's blobs and `license renew` retries every one), `ops down` only for a fleet this run started, then the lock. The P5 sweep purges the licence state of the stale forks it deletes the same way. Leftovers turn a VERIFIED run into NOT_VERIFIED `teardown-failed`; a FAILED run stays FAILED and its detail lists them. A gateway A0 started is detached and stays up, except in a proof tree outside the proof cycle, where the drill's teardown stops its process group (`gateway_outlives_run`).
 
 THE RULES. Every VM action goes through `./rdc.sh`. Nothing here sets or clears REDIACC_AGENT, CLAUDECODE or REDIACC_ALLOW_*: a verb the CLI's agent guard refuses makes the run NOT_VERIFIED `agent-policy-refused` with the refusal's first line (inside a phase step the run goes on with the steps that do not need that one, KEEP GOING). The guard variables set are REDIACC_DRILL_RAW_READ, only on the child of a row whose raw read is its point (V1.3 `docker ps` and `renet compose -- ps`, I1.4, K2), naming that one command by its sha256 (`lib.raw_read_env`) so the CLI's dedicated-wrapper guard lets it through, and REDIACC_SKIP_FILE_WRITE_GUARD=1, only on the child of a V1.3 write row: the CLI's file-write guard (packages/cli/src/utils/repo-context-guard.ts) refuses `echo x > f` through `term connect` in an agent session with "File write detected", and that variable is its documented usability override (docs/environment-variables.md), not a security boundary. The raw `ssh` probes and the `sftp -b` leg are built from the constants below, the leg under `-F` with a config built from the alias block `vscode connect` wrote. Nothing is uploaded with scp. Suites and drills run under this process's environment with DRILL_ENV_SCRUB removed, never under `child_env()`, so a declared keyring skip (DRILL_EXPECT_NO_KEYRING) cannot turn into a pass and the minted token never reaches a drill.
 
@@ -871,6 +871,20 @@ GATEWAY_RESTARTED = "restarted"
 # What `_narrowed_outcome` decided for a `--sides` run an archive refuses: its record to runs/ only, or one paired receipt with the archived run (`vm_tier.pair`).
 NARROWED_KEEP = "keep"
 NARROWED_PAIR = "pair"
+# Set to "1" by the proof cycle for the vm:check runs it starts (`proof_cycle._env`). In a proof tree a run without it stops the gateway A0 started (`gateway_outlives_run`): only a cycle stops what is left running in that tree, and a gateway left there by a run outside one blocks the next cycle's freeze (worklist #3439da4f).
+PROOF_CYCLE_ENV = "VM_CHECK_IN_PROOF_CYCLE"
+
+
+def is_proof_tree_at(root: pathlib.Path) -> bool:
+    """`worktree_proof.is_proof_tree`, imported when asked: `rediacc_ci.dev` imports this module."""
+    return bool(importlib.import_module("rediacc_ci.dev.worktree_proof").is_proof_tree(root))
+
+
+def gateway_outlives_run(root: pathlib.Path, environ: Mapping[str, str]) -> bool:
+    """Whether the gateway A0 starts stays up after the run for the next one to reuse: everywhere but a proof tree, and there only under the proof cycle (`PROOF_CYCLE_ENV`), which stops every process it started in that tree when it ends, on every exit path."""
+    if environ.get(PROOF_CYCLE_ENV) == "1":
+        return True
+    return not is_proof_tree_at(root)
 
 
 # --------------------------------------------------------------------------- outcomes
@@ -1395,7 +1409,7 @@ def subscription_reuse_refusal(body: Any, now: float) -> str:
 
 
 class DrillAccount:
-    """The dev gateway through `lib.Drill`'s helpers. Only A0 starts or restarts it (`restart`), since every start re-randomizes the dev passwords, and a gateway it started is detached so that it outlives the run."""
+    """The dev gateway through `lib.Drill`'s helpers. Only A0 starts or restarts it (`restart`), since every start re-randomizes the dev passwords, and a gateway it started is detached so that it outlives the run (`detach`), or, in a proof tree outside the proof cycle, left to the drill's teardown (`own`)."""
 
     def __init__(self, drill: lib.Drill) -> None:
         self.drill = drill
@@ -1422,6 +1436,10 @@ class DrillAccount:
 
     def detach(self) -> None:
         self.drill.detach_gateway()
+
+    def own(self) -> None:
+        """The drill's teardown stops the gateway this run started (`lib.Drill.stop_gateway`, its whole process group), also when the start replaced a gateway already running, which the teardown would otherwise leave up (`gateway_preexisted`)."""
+        self.drill.gateway_preexisted = False
 
     def mint(self, password: str) -> str:
         """A token for ACCOUNT_LOGIN on the subscription it already holds, recreated only when `subscription_reuse_refusal` says so (`subscription_note` names which). The session calls go over loopback; the token's first use, and with it its IP binding, is the CLI's."""
@@ -4088,7 +4106,12 @@ class VmCheck:
                 "        dev gateway %s on port %s (was %s): every dev password rotated, and configs pinned to the old port lose their writes"
                 % (mode, state.get("port") or "?", state.get("port_before") or "none")
             )
-            desc = "dev gateway %s on port %%s (started=%%s), recorded and left running" % mode
+            kept = (
+                "left running"
+                if gateway_outlives_run(self.root, self.environ)
+                else "stopped with the run"
+            )
+            desc = "dev gateway %s on port %%s (started=%%s), recorded and %s" % (mode, kept)
         self.account_info["gateway"] = {
             "mode": mode,
             "port": _as_int(state.get("port")),
@@ -4097,17 +4120,28 @@ class VmCheck:
         self.record("A0", desc % (state.get("port") or "?", state.get("started") or "?"), True)
 
     def _start_gateway(self, log_path: pathlib.Path, before: Mapping[str, Any]) -> dict[str, Any]:
-        """Start the gateway, detach it, and return its new state; `account-gateway` with the log tail when it does not come up healthy."""
+        """Start the gateway, detach it (`gateway_outlives_run`; else the teardown stops it, a failed start included), and return its new state; `account-gateway` with the log tail when it does not come up healthy."""
+        outlives = gateway_outlives_run(self.root, self.environ)
         try:
             self.account.restart(log_path)
         except (lib.GatewayError, OSError, RuntimeError, subprocess.SubprocessError) as exc:
+            if not outlives:
+                self.account.own()
             raise NotVerifiedError(
                 "account-gateway",
                 "./run.sh account dev did not bring a healthy gateway up: %s; log tail: %s"
                 % (exc, self._log_tail(log_path)),
             ) from None
-        # Detached before anything else can fail, so the next run reuses it rather than this run's teardown killing it.
-        self.account.detach()
+        if outlives:
+            # Detached before anything else can fail, so the next run reuses it rather than this run's teardown killing it.
+            self.account.detach()
+        else:
+            # A proof tree outside the proof cycle: the drill's teardown stops the gateway's process group on every exit path, also one that replaced a running gateway (`gateway_outlives_run`).
+            self.account.own()
+            self.say(
+                "        dev gateway: %s is a proof tree and this run is not the proof cycle's, so the gateway stops with the run"
+                % self.root
+            )
         state = dict(self.account.gateway_state())
         if not state.get("healthy") or not state.get("port") or not state.get("started"):
             raise NotVerifiedError(

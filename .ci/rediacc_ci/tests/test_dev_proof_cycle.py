@@ -1603,6 +1603,57 @@ def test_a_process_a_lane_started_in_the_tree_is_stopped_after_the_cycle(repo, f
         _reap(*started)
 
 
+class _TestSignalled(BaseException):
+    """What this test's own SIGTERM handler raises: reaching it means the cycle trapped nothing."""
+
+
+def test_a_sigterm_after_the_stack_started_stops_it_and_ends_the_cycle(repo, fake):
+    """Worklist #3439da4f: SIGTERM's default action ends Python with no `finally`, so a cycle stopped that way left the dev stack it started running in the proof tree. The cycle traps SIGTERM, stops what it started, and ends with CycleSignalledError (128 + 15); its own handler is restored afterwards. The test's handler stands in for the default action, so the test process survives a cycle that traps nothing."""
+    started = []
+
+    def deploy(_tree, _kind):
+        started.append(_child(fake.tree))
+        os.kill(os.getpid(), signal.SIGTERM)
+        time.sleep(0.5)
+        return 0
+
+    def outer(_signum, _frame):
+        raise _TestSignalled
+
+    fake.deploy = deploy
+    previous = signal.signal(signal.SIGTERM, outer)
+    out = []
+    try:
+        with pytest.raises(proof_cycle.CycleSignalledError) as caught:
+            proof_cycle.run_cycle(
+                repo,
+                me=ME,
+                runners=fake.runners(),
+                emit=out.append,
+                targets=["vm", "bench", "hostinger"],
+            )
+        assert caught.value.code == 128 + signal.SIGTERM
+        assert signal.getsignal(signal.SIGTERM) is outer
+        assert started[0].wait(timeout=10) == -signal.SIGTERM
+        assert any(line.startswith("stopped: %d " % started[0].pid) for line in out), out
+    finally:
+        signal.signal(signal.SIGTERM, previous)
+        _reap(*started)
+
+
+def test_the_cycle_command_answers_a_signal_with_its_exit_code(monkeypatch):
+    def signalled(*_a, **_k):
+        raise proof_cycle.CycleSignalledError(signal.SIGHUP)
+
+    monkeypatch.setattr(proof_cycle, "run_cycle", signalled)
+    assert proof_cycle.cmd_cycle(["--me", ME]) == 128 + signal.SIGHUP
+
+
+def test_every_child_of_the_cycle_carries_the_proof_cycle_marker(tmp_path):
+    """vm:check keeps A0's gateway up for the cycle's next run only under this marker (vm_check.gateway_outlives_run)."""
+    assert proof_cycle._env(tmp_path)[vm_check.PROOF_CYCLE_ENV] == "1"
+
+
 def test_control_a_process_already_in_the_tree_is_left_alone(repo, fake):
     old = _child(fake.tree)
     try:

@@ -992,6 +992,8 @@ class FakeAccount:
         self.healthy_after_restart = healthy_after_restart
         self.restarts: list[pathlib.Path] = []
         self.detached = 0
+        # How often the run left the gateway to the drill's teardown (`own`), in a proof tree outside the proof cycle.
+        self.owned = 0
 
     def gateway_healthy(self) -> bool:
         return self.healthy
@@ -1011,6 +1013,9 @@ class FakeAccount:
 
     def detach(self) -> None:
         self.detached += 1
+
+    def own(self) -> None:
+        self.owned += 1
 
     def mint(self, password: str) -> str:
         assert len(password) >= 24
@@ -2851,6 +2856,47 @@ def test_with_no_record_the_gateway_is_started_recorded_and_left_running(
     assert read_gateway_record(world.root)["account"] == ADIGEST
     assert "no healthy dev gateway answers; starting it" in out, out
     assert "dev gateway: started on port %s, left running" % GATEWAY_PORT in out, out
+
+
+def test_in_a_proof_tree_outside_the_proof_cycle_the_started_gateway_stops_with_the_run(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Worklist #3439da4f: a gateway A0 started and detached in the proof tree outlived the run by a day and made the next proof cycle refuse its freeze. Outside the proof cycle a proof-tree run leaves it to the drill's teardown, which stops its process group. CONTROL: under the proof cycle (`PROOF_CYCLE_ENV`), which stops it when the cycle ends, it is detached for the cycle's next run."""
+    monkeypatch.setattr(vm_check, "is_proof_tree_at", lambda _root: True)
+    world = make_world(tmp_path)
+    account = FakeAccount(healthy=False)
+    rc, out, _receipt = run_check(tmp_path, world, account=account)
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert (account.detached, account.owned) == (0, 1)
+    assert "is not the proof cycle's, so the gateway stops with the run" in out, out
+    assert "recorded and stopped with the run" in out, out
+    world = make_world(tmp_path)
+    account = FakeAccount(healthy=False)
+    rc, out, _receipt = run_check(
+        tmp_path, world, account=account, env={vm_check.PROOF_CYCLE_ENV: "1"}
+    )
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert (account.detached, account.owned) == (1, 0)
+
+
+def test_a_failed_gateway_start_in_a_proof_tree_is_left_to_the_teardown(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(vm_check, "is_proof_tree_at", lambda _root: True)
+    world = make_world(tmp_path)
+    account = FakeAccount(healthy=False, restart_error="exit 1")
+    rc, out, receipt = run_check(tmp_path, world, account=account)
+    assert rc == vm_check.EXIT_NOT_VERIFIED, out
+    assert receipt["reason"]["class"] == "account-gateway"
+    assert (account.detached, account.owned) == (0, 1)
+
+
+def test_the_drill_account_own_makes_the_teardown_stop_a_replacing_gateway() -> None:
+    """`own` clears `gateway_preexisted`, which would make `lib.Drill.teardown` detach the replacement instead of stopping it."""
+    drill = vm_check.lib.Drill("vmcheck", stdout=io.StringIO())
+    drill.gateway_preexisted = True
+    vm_check.DrillAccount(drill).own()
+    assert drill.gateway_preexisted is False
 
 
 def test_a_matching_record_reuses_the_gateway(tmp_path: pathlib.Path) -> None:
