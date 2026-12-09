@@ -230,6 +230,14 @@ ENV_ASSIGN = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
 LAUNCHER_FLAGS = frozenset({"-y", "--yes", "--no", "--no-install", "--", "exec"})
 
 
+def _short_takes_next(word, letters):
+    """True when a short-option word takes its value from the next word, read as getopt bundles it: `-vo` is `-v -o`, and `o` takes a value, so the value is the next word (`-vo /tmp/t`); `-ofile` or `-vofile` carry the value inside the word (review finding 756be94d.1)."""
+    for i, ch in enumerate(word[1:], start=1):
+        if ch in letters:
+            return i == len(word) - 1
+    return False
+
+
 def unwrap(name, argv):
     """The (name, argv) a wrapper prefix runs: `/usr/bin/time -f %e npx tsx x.ts` gives `tsx x.ts`, `ionice -c 3 vitest` gives `vitest`, `env A=1 pytest` gives `pytest`, `timeout 60 tsc` gives `tsc`; a launcher (`npx`, `npm exec`) is opened the same way. The input unchanged when `name` is neither, and None when a wrapper runs nothing."""
     for _ in range(8):
@@ -246,7 +254,7 @@ def unwrap(name, argv):
                 if word.startswith("--"):
                     k += 2 if word in WRAPPER_LONG_VALUES else 1
                 else:
-                    k += 2 if word[-1] in letters and len(word) == 2 else 1
+                    k += 2 if _short_takes_next(word, letters) else 1
             while base == "env" and k < len(args) and ENV_ASSIGN.match(args[k]):
                 k += 1
             if operand:

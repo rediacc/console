@@ -405,3 +405,22 @@ def test_a_heavy_command_run_through_the_wrapper_lands_in_a_memory_capped_scope(
             break
     assert limit is not None, f"no memory cap above {path}: {out.stderr}"
     assert limit.isdigit(), limit
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ["/usr/bin/time", "-vo", "/tmp/t", "pytest", "-q"],
+        ["/usr/bin/time", "-vf", "%e", "pytest", "-q"],
+        ["/usr/bin/time", "-o/tmp/t", "pytest", "-q"],
+        ["/usr/bin/time", "-vo/tmp/t", "pytest", "-q"],
+    ],
+)
+def test_bundled_short_options_of_a_wrapper_still_find_the_heavy_command(argv):
+    """`-vo /tmp/t` is getopt's `-v -o /tmp/t`: the value of the last bundled letter is the next word, so the command after it is judged, not the value (review finding 756be94d.1)."""
+    assert lw.heavy_reason(argv[0], argv[1:]) is not None, argv
+
+
+def test_a_bundled_flag_set_without_a_value_letter_skips_one_word():
+    assert lw.heavy_reason("/usr/bin/time", ["-vp", "pytest", "-q"]) is not None
+    assert lw.heavy_reason("/usr/bin/time", ["-vp", "echo", "hi"]) is None
