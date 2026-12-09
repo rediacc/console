@@ -136,7 +136,7 @@ UNIT_PREFIX = "account-server:"
 # path-trace.ts COLD_CACHE_ENV exports this as "0" for every traced command: a warm carry store would run only the moved units, so the trace would record a fraction of the suite's read set and trace-honest would vouch for paths it never saw read.
 CARRY_OFF_ENV = "CI_UNIT_CARRY"
 # The vitest JSON report of a carried run, relative to the console root: a red run records the files it marks passed (`account-unit-carry.ts record --report`), so one red file does not send every file that passed beside it into the next run (item 37731e01).
-REPORT_PATH = (".ci", "cache", "account-units", "vitest-report.json")
+REPORT_PATH = ".ci/cache/account-units/vitest-report.json"
 
 
 def _carry_plan(root: pathlib.Path) -> dict | None:
@@ -189,7 +189,7 @@ def _run_tests(root: pathlib.Path) -> int:
             "All %d account test files carried (nothing they depend on changed)." % plan["total"]
         )
         return 0
-    report = root.joinpath(*REPORT_PATH)
+    report = root / REPORT_PATH
     reporter = []
     if plan is not None:
         report.parent.mkdir(parents=True, exist_ok=True)

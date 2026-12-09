@@ -353,7 +353,8 @@ interface Store {
   passed: Record<string, string>;
 }
 
-const cacheDir = (root: string): string => path.join(root, '.ci', 'cache', 'account-units');
+const CACHE_REL = '.ci/cache/account-units';
+const cacheDir = (root: string): string => path.join(root, CACHE_REL);
 
 function readStore(root: string): Store | null {
   try {
@@ -429,7 +430,7 @@ export function record(repoRoot: string, only?: readonly string[]): number {
   const ran = new Set(pending.run);
   for (const id of only ?? pending.run) if (ran.has(id)) passed[id] = pending.hashes[id] as string;
   fs.writeFileSync(
-    path.join(cacheDir(repoRoot), 'passed.json'),
+    path.join(repoRoot, '.ci/cache/account-units/passed.json'),
     JSON.stringify({ salt: pending.salt, passed })
   );
   return Object.keys(passed).length;
@@ -575,10 +576,10 @@ export function accountUnitCarryCounted(): {
   // A red run records the files its report marks passed, and only those of the run (item 37731e01).
   {
     // The store directory exists before the plan, as .ci/cache does in a checkout: the fixture lock lists `.ci`, so creating it after would move the wide unit.
-    fs.mkdirSync(cacheDir(root), { recursive: true });
+    fs.mkdirSync(path.join(root, CACHE_REL), { recursive: true });
     const pend = planFrom(hashUnits(root, units), null);
-    fs.writeFileSync(path.join(cacheDir(root), 'pending.json'), JSON.stringify(pend));
-    fs.rmSync(path.join(cacheDir(root), 'passed.json'), { force: true });
+    fs.writeFileSync(path.join(root, CACHE_REL, 'pending.json'), JSON.stringify(pend));
+    fs.rmSync(path.join(root, CACHE_REL, 'passed.json'), { force: true });
     const report = path.join(root, 'report.json');
     const abs = (rel: string): string => path.join(root, ACCOUNT, rel);
     fs.writeFileSync(
@@ -769,21 +770,32 @@ if (
         `${JSON.stringify({ run: p.run, carried: p.carried.length, total: p.run.length + p.carried.length })}\n`
       );
     });
-  } else if (cmd === 'record' && process.argv.length === 3)
-    process.stdout.write(`recorded ${record(root)} unit(s)\n`);
-  else if (cmd === 'record' && process.argv[3] === '--report' && process.argv.length === 5) {
-    const pending = JSON.parse(
-      fs.readFileSync(path.join(cacheDir(root), 'pending.json'), 'utf-8')
-    ) as Plan;
-    const passedIds = passedInReport(root, path.resolve(process.argv[4] as string), pending.run);
-    if (passedIds === null) {
-      process.stderr.write(
-        `account-unit-carry: no readable vitest JSON report at ${process.argv[4]}, so nothing of the red run is recorded\n`
-      );
-      process.exit(1);
+  } else if (
+    cmd === 'record' &&
+    (process.argv.length === 3 || (process.argv[3] === '--report' && process.argv.length === 5))
+  ) {
+    // ONE call of `record` with the real root: the tree-write scanner keeps a parameter's repo-relative path only while a single call passes the tree, and `.ci/cache/` is what makes the write scratch (check:ci-gate-tree-writes).
+    let passedIds: string[] | undefined;
+    let ranCount = 0;
+    if (process.argv.length === 5) {
+      const pending = JSON.parse(
+        fs.readFileSync(path.join(cacheDir(root), 'pending.json'), 'utf-8')
+      ) as Plan;
+      ranCount = pending.run.length;
+      const fromReport = passedInReport(root, path.resolve(process.argv[4] as string), pending.run);
+      if (fromReport === null) {
+        process.stderr.write(
+          `account-unit-carry: no readable vitest JSON report at ${process.argv[4]}, so nothing of the red run is recorded\n`
+        );
+        process.exit(1);
+      }
+      passedIds = fromReport;
     }
+    const stored = record(root, passedIds);
     process.stdout.write(
-      `recorded ${passedIds.length} of ${pending.run.length} run file(s) the report marks passed; store holds ${record(root, passedIds)} unit(s)\n`
+      passedIds === undefined
+        ? `recorded ${stored} unit(s)\n`
+        : `recorded ${passedIds.length} of ${ranCount} run file(s) the report marks passed; store holds ${stored} unit(s)\n`
     );
   } else {
     process.stderr.write(

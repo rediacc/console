@@ -581,7 +581,7 @@ def test_a_green_run_records_every_file_it_ran(tmp_path, monkeypatch):
 
 def test_a_stale_report_is_never_read_as_this_runs(tmp_path, monkeypatch):
     """A report left by an earlier run must not vouch for this one: it is removed before the suite starts, so a run that writes none records nothing."""
-    report = tmp_path.joinpath(*run_account.REPORT_PATH)
+    report = tmp_path / run_account.REPORT_PATH
     report.parent.mkdir(parents=True)
     report.write_text('{"testResults": []}')
     rc, _npm_calls, tool_calls = _drive_run_tests(tmp_path, monkeypatch, PLAN, 1, False)
