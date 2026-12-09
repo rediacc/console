@@ -49,6 +49,8 @@ GEN_DOCS = ("npx", "tsx", "scripts/gen/gen-docs.ts", "--write")
 # gen-docs' entry: the commit-policy hook (`gen_docs_pre_commit`) judges a commit only in a checkout that holds it, and the generated-outputs commits run gen-docs only there too.
 GEN_ENTRY_REL = "scripts/gen/gen-docs.ts"
 SHARD_CHECK = ("npx", "tsx", "scripts/gates/check-shard-manifest-coverage.ts")
+# The registry artifact whose generator (`npm run shard:place`) takes a lane, so the generate step cannot run it; `place_shards` places the lanes the coverage gate names.
+LANE_GENERATED = ("shard-manifests",)
 SHARD_PLACE_RE = re.compile(r"npm run shard:place -- ([A-Za-z0-9._-]+)")
 # A lane `shard:place` refuses (scripts/ci-runner/shard-place.ts PLACE_REFUSED) gets another verb in the gate's line, which only the lead can run: a bucketed lane is rebalanced, quality-code is generated.
 UNPLACEABLE_RE = re.compile(
@@ -1855,6 +1857,12 @@ def _generate(plan, run, ctx, before, messages):
             run.emit(
                 "note: %s is hand-edited or hand-reviewed, so landing does not regenerate it (%s)"
                 % (artifact["id"], ", ".join(hit[:3]))
+            )
+            continue
+        if artifact["id"] in LANE_GENERATED:
+            run.emit(
+                "note: %s needs a lane, so the generate step skips it; place_shards places the lanes the coverage gate names"
+                % artifact["id"]
             )
             continue
         chosen.append(artifact)
