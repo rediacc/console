@@ -401,8 +401,9 @@ Selectors that are not test IDs: `settingsLink` and `clickLink('Settings')` open
 - [ ] X2 [live] Run the automated bench walk-through on the deployed tree: B1's apply on bench eu (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.root_grants --target bench-eu --apply`, then the dry run shows no drift), then `npm run login:bench -- --region eu` and the B2 spec through `bws_env exec --profile bench-login-eu`. No manual walk.
   Owns: none. Accept: the root-grants dry run on bench-eu rc 0 with zero actions, and the B2 run rc 0 with its JSON summary recorded in the tick: every step passed, scan hits 0 per page and locale (en and de), and the screenshot paths for light and dark, expanded, icon rail and 390 px mobile in all three modes.
   Needs: bench-deploy
-- [ ] LP-bench [live] A fresh bench receipt after X2, recorded and ticked through `worklist.py --live-proof`.
+- [x] LP-bench [live] A fresh bench receipt after X2, recorded and ticked through `worklist.py --live-proof`.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-09T17:13:02Z by d778be9d: tick-proven: live-proof lp-2b3974e55698 bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
 
 ## Concurrency
 - **Wave 0:** S1 (P2, ships first) and F1. Disjoint files.

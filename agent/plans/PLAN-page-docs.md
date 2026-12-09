@@ -126,5 +126,6 @@ Measured 2026-11-30 against private/account/web/src/router.tsx (createBrowserRou
 - [x] E1 [writer] Extend the PLAN-ui-defect-classes C1 crawler (`e2e/src/utils/ui-crawl.ts`): every visited page holds exactly one `page-docs-link` whose href matches PAGE_DOCS for the matched route and the page locale; one planted control page without the link must be reported. Accept: `cd private/account/e2e && npx playwright test tests/30-crawl --project=chromium`
     (ticked) 2026-11-30T13:59:40Z by d778be9d: E1 landed account e186cef3; controls project rc=0 (8) commit:36095cd626. DEPS-WAIVED: prerequisites' open boxes are live proofs this box does not read
 - [ ] LP1 [live] After the account web deploy to bench-eu and a www release carrying the new docs: for each role (customer, partner, root) every route in PAGE_DOCS shows the pill in en and de, and each link answers 200 on www with its anchor present in the served HTML. Accept: the JSON summary (route, role, locale, href, status, anchor found) in the round log with zero failures.
-- [ ] LP-bench [live] Deploy the branch's account Worker to the eu bench and record the account smoke receipt for the page-docs bundle.
+- [x] LP-bench [live] Deploy the branch's account Worker to the eu bench and record the account smoke receipt for the page-docs bundle.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-09T17:12:53Z by d778be9d: tick-proven: live-proof lp-ff4392d6eade bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d

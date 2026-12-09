@@ -436,8 +436,9 @@ In private/elite/BACKUP.md, add a pointer to the renet-repo install.
   - Accept: `airgap check --vm 192.168.111.12` rc 0; `server status` rc 0 reporting the new image digest and `template: <built-in VERSION>`; `./rdc.sh --config onprem-lab repo list -m lab-airgap` shows the fork rollback point; the health curl from CL4 rc 0.
   (corrected 2026-11-12T13:15Z) (operator ruling 2026-11-12, single install path) `./rdc.sh server upgrade --bundle` as written; the template re-apply refuses on local edits unless --force (operator ASKED:2026-11-12T13:00Z).
 
-- [ ] LP-bench [live] Fresh bench receipt through worklist.py --live-proof, after this plan's bench-deployable boxes land.
+- [x] LP-bench [live] Fresh bench receipt through worklist.py --live-proof, after this plan's bench-deployable boxes land.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-09T17:12:54Z by d778be9d: tick-proven: live-proof lp-f71fe962b9b0 bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
 - [x] LP-hostinger [live] Fresh hostinger receipt through worklist.py --live-proof, after HO1 lands the Elite repo.
   Accept: live-proof hostinger renet-live machine=hostinger
     (ticked) 2026-11-24T00:03:01Z by ace763dd: live-proof lp-298e4fb21f01 VERIFIED rc=0 on hostinger at head commit d5c8422010, vm:check vmc-11232310-742652 VERIFIED (278 assertions, renet phase); PLAN-enterprise-tenants.md box 4d22e145 proven live on hostinger

@@ -87,8 +87,9 @@ D7. **Coverage gate.** `step_phase_coverage.py` lists every step id the non-test
   Accept: `(cd private/account/e2e && npx playwright test tests/27-console/27-04-run-animations.test.ts)` rc 0.
     (ticked) 2026-11-24T20:30:09Z by d778be9d: landed in account gitlink 878815856b: run animations box, vitest run-phases animations runs 42 passed rc 0
     (corrected 2026-11-27T04:16Z by CL-W-AGENT-2) the 42 vitest run-phases tests do not cover this Accept: the Playwright run of 27-04-run-animations.test.ts needs the dev stack and was not re-run here, so it stays owed to a live runner (review 464d935d.1)
-- [ ] LP-bench [live] Deploy the branch's account Worker to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) so AN-L1 drives the bundle this branch builds.
+- [x] LP-bench [live] Deploy the branch's account Worker to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) so AN-L1 drives the bundle this branch builds.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-09T17:12:46Z by d778be9d: tick-proven: live-proof lp-896cdcc7dc94 bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
 - [ ] AN-L1 [live] eu bench: from the console, `repo fork` of a bench repo shows the clone scene then the start scene in its run block, `repo down` of the fork shows the stop scene, and a dialog opens with the tw-animate-css fade. Local-route: deploy-bench -- the branch account Worker serves the eu bench portal and the browser is driven from this machine.
   Depends on: LP-bench.
   Accept: a screen recording or three screenshots per scene and the requestIds recorded in this plan.

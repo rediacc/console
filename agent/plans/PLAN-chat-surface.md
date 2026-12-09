@@ -107,10 +107,11 @@ Web accept commands run as `cd private/account/web && npx vitest run <path>`; CL
 
 ### P4: live proof
 
-- [ ] CSL1 [live] The branch account Worker and CLI executor deployed to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`); before and after screenshots, in Light and in one dark style, of the hostinger-style repos conversation on a bench machine (the Result tab table, no self-correction in the prose), a reload (the Result tab still draws), a failed run (opens on Steps), a running run (the animation in Result), the Breakdown dialog, the settings submenus, a mutating command's approval in the chat with Always here, the approvals chip menu with Revoke and Stop all, and "Runs in this chat"; saved to agent/programs/ui-refresh/state/screenshots/chat/ and recorded with `live_proof record`. Owns (1): agent/programs/ui-refresh/state/screenshots/chat/**.
+- [x] CSL1 [live] The branch account Worker and CLI executor deployed to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`); before and after screenshots, in Light and in one dark style, of the hostinger-style repos conversation on a bench machine (the Result tab table, no self-correction in the prose), a reload (the Result tab still draws), a failed run (opens on Steps), a running run (the animation in Result), the Breakdown dialog, the settings submenus, a mutating command's approval in the chat with Always here, the approvals chip menu with Revoke and Stop all, and "Runs in this chat"; saved to agent/programs/ui-refresh/state/screenshots/chat/ and recorded with `live_proof record`. Owns (1): agent/programs/ui-refresh/state/screenshots/chat/**.
   Accept: live-proof bench account-smoke
   Depends on: CS1, CS2, CS3, CS4, CS6, CS7, CS8, CS9, CS11, PLAN-run-result-store.md#RS4.
   Brief: package/reference/screenshots/chat/*.png and *.jpg (the before and target set); package/docs/04-chat-run-card.md "States" (every state to show); package/docs/07-agent-workflow.md section 4 (bench proof in Light and in one dark style).
+    (ticked) 2026-12-09T17:11:44Z by d778be9d: tick-proven: live-proof lp-b73ff89eb42f bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
 
 ## Risks
 

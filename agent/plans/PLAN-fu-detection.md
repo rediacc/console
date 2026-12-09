@@ -94,9 +94,10 @@ For every writer box the failing test and its fix land in one commit, with the r
 - [ ] LP-hostinger [live] The built renet runs on hostinger.
   Depends on: DTV1.
   Accept: live-proof hostinger renet-live
-- [ ] LP-bench [live] The bench account Worker serves the branch: the change-case schema and the on-prem /vulndb/ route.
+- [x] LP-bench [live] The bench account Worker serves the branch: the change-case schema and the on-prem /vulndb/ route.
   Depends on: DTV1.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-09T17:11:55Z by d778be9d: tick-proven: live-proof lp-2f7687d89c59 bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
 
 ## Risks
 

@@ -62,9 +62,10 @@ Every line below was re-read in /home/developer/console on 2026-12-07.
 - [ ] UXL1 [live] Bench crawl of the board, the cards and the popups for every role; a two-admin loosening held, then approved by the second admin.
   Depends on: UXV1.
   Owns: none. Accept: the crawl's per-role results and the held-then-approved loosening recorded in the tick evidence
-- [ ] LP-bench [live] The bench account Worker serves the branch with the board and the maintenance-policy route.
+- [x] LP-bench [live] The bench account Worker serves the branch with the board and the maintenance-policy route.
   Depends on: UXV1.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-09T17:11:57Z by d778be9d: tick-proven: live-proof lp-d6be61cccf1c bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
 - [ ] LP-hostinger [live] The built renet runs on hostinger with the exposure check present.
   Depends on: UXV1.
   Accept: live-proof hostinger renet-live

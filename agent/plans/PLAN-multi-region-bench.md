@@ -323,8 +323,9 @@ Cost per run: the heavy month's metered lines prorated to a one-day run, (112.08
 - [x] L4 [live] `us-bench` and `asia-bench` configs logged in headless with their own bws entries. Accept: `npm run login:bench -- --region us` and `-- --region asia` rc 0, then `./rdc.sh --config us-bench subscription status -o json` rc 0
     (ticked) 2026-11-15T21:31:54Z by d778be9d: commit:35b07f51cc live, last run 2026-11-15T21:31Z: npm run login:bench -- --region us rc=0 and -- --region asia rc=0 (each set up its config store and logged in with its own bws entries, the 35b07f51cc fix), then ./rdc.sh --config us-bench and --config asia-bench subscription status -o json rc=0 success=true
 - [ ] L5 [live] Renewal hosts per region: a bench test machine licensed through `us-bench` shows renewalUrl `https://bench-us.rediacc.cloud`, renews, and a `bench.rediacc.cloud` renewal sent to `signer-bench-us` is `SIGNER_WRONG_HOST`; hostinger's licences on eu are unchanged. Accept: `machine status <machine> --licenses -o json` names bench-us and `sudo renet license renew --force --output json` reports renewed
-- [ ] LP-bench [live] Fresh bench receipt after the us and asia bring-up (L1-L5), recorded once per region with `--region us` and `--region asia`.
+- [x] LP-bench [live] Fresh bench receipt after the us and asia bring-up (L1-L5), recorded once per region with `--region us` and `--region asia`.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-09T17:12:18Z by d778be9d: tick-proven: live-proof lp-0281f577b826 bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
 
 ### Phase 3: rehearsal
 - [ ] R1 [live] Region-loss across regions: companies placed on bench-us and bench-asia, then the four cuts of *Rehearsal use* on us with asia and eu as observers; record detect and restore times and every unnamed error. Accept: `./run.sh enterprise proof region-loss --bench` rc 0 with the two-region form and no `cross-region placement` gap note

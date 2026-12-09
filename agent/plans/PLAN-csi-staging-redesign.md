@@ -66,8 +66,9 @@ The test first asserts all four exist while the pod runs, so the "gone" assertio
 - [ ] V1 [live] Suite 15 with S1 on a free K8S worker. Accept: `PYTHONPATH=.ci python3 -m rediacc_ci.testrun.e2e --workers 1 --test tests/kube/15-k8s-repo.test.ts` rc 0 against an e2e env created with the k8s toggle (`K8S_MODE=1` in its .env), the suite not skipped, and the reclaim assertion's log lines quoted
 - [ ] V2 [live] Suite 17 with W5 on two free workers and a Ceph set that is not the live cluster on 21-23. Accept: `PYTHONPATH=.ci python3 -m rediacc_ci.testrun.e2e --workers 1 --test tests/kube/17-multinode-cluster.test.ts` rc 0 against a k8s and Ceph e2e env, the suite not skipped
 - [ ] V3 [live] VM tier before the live receipts. Accept: `npm run vm:check -- --changed` rc 0 with a VERIFIED receipt
-- [ ] LP-bench [live] Fresh bench receipt for the regenerated renet contract under packages/shared.
+- [x] LP-bench [live] Fresh bench receipt for the regenerated renet contract under packages/shared.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-09T17:12:16Z by d778be9d: tick-proven: live-proof lp-265d03e019cb bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
 - [x] LP-hostinger [live] Fresh hostinger receipt after V3 on the same tree.
   Accept: live-proof hostinger renet-live
     (ticked) 2026-11-24T00:02:58Z by ace763dd: live-proof lp-fc8441cde8f7 VERIFIED rc=0 on hostinger at head commit d5c8422010, vm:check vmc-11232310-742652 VERIFIED (278 assertions, renet phase); PLAN-csi-staging-redesign.md box f01e742a proven live on hostinger

@@ -115,8 +115,9 @@ D10. **Strings.** Code boxes add English keys only; CF9 translates the delta int
   Depends on: CF5, CF6.
   Accept: with `./run.sh account dev` up, `(cd private/account/e2e && npx playwright test tests/27-console/27-01-console.test.ts)` rc 0.
     (ticked) 2026-11-24T05:03:29Z by ace763dd: commit:d014aadd4f present: 27-01-console.test.ts carries the CF10 clauses; dev gateway e2e run 40 passed, 0 failed (rc=0)
-- [ ] LP-bench [live] Deploy the branch's account Worker to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) and drive the bench console: an unelevated destructive run refused, a passkey step-up then the typed-name run, a grand target popup, an owner reveal with its `console.stepup` and `console.reveal` events present; the account web vitest suite runs as additional verification.
+- [x] LP-bench [live] Deploy the branch's account Worker to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) and drive the bench console: an unelevated destructive run refused, a passkey step-up then the typed-name run, a grand target popup, an owner reveal with its `console.stepup` and `console.reveal` events present; the account web vitest suite runs as additional verification.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-09T17:12:43Z by d778be9d: tick-proven: live-proof lp-0298bdb8d704 bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
 
 ## Risks
 

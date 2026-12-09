@@ -78,10 +78,11 @@ Accept commands that name `npx vitest run` run as `cd private/account/web && npx
 
 ### P3: live proof
 
-- [ ] ACL1 [live] The branch account Worker deployed to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`); before and after screenshots, in Light and in one dark style, of: the sidebar at its 288px default and after a resize and a reload; both triggers with one chevron; the user menu with Theme (keyboard path: ArrowRight, arrows, Enter, ArrowLeft) and, in Chromium with the install prompt captured, Install app; the chip locked and unlocked with its popover, Lock now and Unlock config. Saved to agent/programs/ui-refresh/state/screenshots/chrome/. Owns (1): agent/programs/ui-refresh/state/screenshots/chrome/**.
+- [x] ACL1 [live] The branch account Worker deployed to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`); before and after screenshots, in Light and in one dark style, of: the sidebar at its 288px default and after a resize and a reload; both triggers with one chevron; the user menu with Theme (keyboard path: ArrowRight, arrows, Enter, ArrowLeft) and, in Chromium with the install prompt captured, Install app; the chip locked and unlocked with its popover, Lock now and Unlock config. Saved to agent/programs/ui-refresh/state/screenshots/chrome/. Owns (1): agent/programs/ui-refresh/state/screenshots/chrome/**.
   Accept: live-proof bench account-smoke
   Depends on: AC1, AC2, AC3, AC5, AC6, AC8, PLAN-ui-themes.md#TH1.
   Brief: package/docs/05-app-chrome.md "The user menu after all changes"; package/reference/screenshots/chat/06-user-menu-theme-submenu.png and 07-user-menu-install-app.jpg (the targets); package/docs/07-agent-workflow.md section 4 (bench proof in Light and in one dark style).
+    (ticked) 2026-12-09T17:11:46Z by d778be9d: tick-proven: live-proof lp-e865d615968e bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
 
 ## Risks
 

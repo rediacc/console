@@ -174,10 +174,11 @@ Two resume paths keep the invariant "every exists answer the commit relies on wa
 - [ ] LR1 [live] renet release carrying R1: edge release, then hostinger takes it through a mutating verb, and the resume re-ask is recorded from a killed-and-resumed backup there.
   Depends on: R1.
   Accept: live-proof hostinger renet-live
-- [ ] LB1 [live] Bench deploy of waves 1-2 (`npm run release:local -- --channel edge --workers-only --regions bench`): a backup run, a GC run with a live session skipping the lineage, a replicator batch, the nightly sweeps (counts logged), AE points visible through the SQL API, a 429 from a looping config pull. Then one more release with no pin reads or writes on bench before P3.
+- [x] LB1 [live] Bench deploy of waves 1-2 (`npm run release:local -- --channel edge --workers-only --regions bench`): a backup run, a GC run with a live session skipping the lineage, a replicator batch, the nightly sweeps (counts logged), AE points visible through the SQL API, a 429 from a looping config pull. Then one more release with no pin reads or writes on bench before P3.
   Depends on: LR1, P1, P2, W1, W2.
   Accept: live-proof bench account-smoke
   (corrected 2026-11-11, R2) Local-route: deploy-bench, bench-cli -- the box is already the bench deploy: release:local to bench from the branch, then drive the runs through eu-bench.
+    (ticked) 2026-12-09T17:12:59Z by d778be9d: tick-proven: live-proof lp-60e907d29389 bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
 - [ ] LE1 [live] Production deploy eu, us, asia. Before each region, record the D1 Time Travel bookmark of the database the region's config binds (`npx wrangler d1 time-travel info <db> --remote`, the bookmark quoted on this box; eu is required, us and asia recorded too). Then `npm run release:local -- --channel edge --workers-only --regions eu,us,asia`. After the deploy: `backup_exists_pins` gets no new rows (`select max(created_at)` stays put), and the sweep counts appear in the event log after the first nightly run.
   Depends on: LB1.
   Accept: `python3 .ci/scripts/quality/check_region_consistency.py --live` rc 0, with the three bookmarks recorded here.
@@ -195,9 +196,10 @@ Two resume paths keep the invariant "every exists answer the commit relies on wa
 - [ ] LC1 [live] Envelope backfill drained.
   Depends on: LE1.
   Accept: `npx wrangler d1 execute <db> --remote --command "select count(*) from config_versions where envelope_json is not null"` returns 0 in bench and each region.
-- [ ] H4 [live] Bench two-shard proof: create `account-bench-s1`, bind it as shard 1, move one test subscription with H2, then run account-smoke against it, a backup, and a config pull.
+- [x] H4 [live] Bench two-shard proof: create `account-bench-s1`, bind it as shard 1, move one test subscription with H2, then run account-smoke against it, a backup, and a config pull.
   Depends on: H2, H3, LB1.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-09T17:13:00Z by d778be9d: tick-proven: live-proof lp-7a947c8d3758 bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
 - [ ] H5 [live] Production cutover of a region to N shards. Gated: only after the size report alerts for that region (tenants ≥ 25,000 or file ≥ 5 GB). It records a bookmark, creates the shard databases, binds them, and moves subscriptions in batches with H2.
   Depends on: Z1, H4.
   Accept: `PYTHONPATH=.ci python3 -m rediacc_ci.ops.d1_size_report --region <r>` rc 0 after the move, with the shard split recorded here.

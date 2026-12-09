@@ -48,8 +48,9 @@ Live-Proof: bench, hostinger -- bench runs the account worker's ceiling, grace a
 - [x] CC4 [writer] CLI and portal: the activate-repo body field, the Design 5 messages, English first and the other locales through the i18n pipeline.
   Accept: `npx tsc --noEmit --project packages/cli/tsconfig.json` rc 0, `cd private/account/web && npx tsc --noEmit` rc 0 and `npm run check:ci-i18n-completeness` rc 0
     (ticked) 2026-12-02T14:13:44Z by d778be9d: writer TICK done: landed private/account@4dabfbc4 3886893f96cb; commit:9592a515d23e private/account/web/src/api/endpoints.ts:1 commit:3886893f96cb packages/cli/src/i18n/locales/.translation-hashes.json:1 gate:check:ci-i18n-completeness
-- [ ] LP-bench [live] Deploy the branch's account worker to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) after CC2 and CC3 land.
+- [x] LP-bench [live] Deploy the branch's account worker to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) after CC2 and CC3 land.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-09T17:12:27Z by d778be9d: tick-proven: live-proof lp-3b6ff489cdae bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
 - [ ] LP-hostinger [live] Install the branch's renet on hostinger and run the live renet check after CC1 lands.
   Accept: live-proof hostinger renet-live machine=hostinger
 - [ ] CC-L1 [live] eu bench with hostinger: a test subscription with a ceiling temporarily set below hostinger's count issues with the warning, its `first_over_at` back-dated 31 days refuses a new create while `up` and a backup of an existing repo succeed, and one pass covering the gap restores issuance.

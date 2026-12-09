@@ -129,8 +129,9 @@ D12. **Customer view**: an AI credits page (balance, lots with expiry, usage by 
 - [ ] AC-L1 [live] On the eu bench with a bench org set to ENTERPRISE: grant a small lot, run a standard-tier chat and a premium-tier chat and see the balance fall by the committed amounts, exhaust the lot and see the next call refused before any gateway request, see the org switch and then the global switch refuse the Rediacc tier while a customer-key profile still answers, and run the reconcile for the day with drift under the threshold.
   Depends on: AC5, AC6, AC7, AC10, AC12, AC13, LP-bench.
   Accept: the evidence records each balance read, the refusal codes, the gateway log count for the day and the reconcile drift figure.
-- [ ] LP-bench [live] Deploy the branch's account and proxy Workers to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu` and `PYTHONPATH=.ci python3 -m rediacc_ci.deploy.deploy_proxy --target bench`), with proxy-ready run as additional verification.
+- [x] LP-bench [live] Deploy the branch's account and proxy Workers to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu` and `PYTHONPATH=.ci python3 -m rediacc_ci.deploy.deploy_proxy --target bench`), with proxy-ready run as additional verification.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-09T17:12:50Z by d778be9d: tick-proven: live-proof lp-29ae68302a2a bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
 
 ## Risks
 

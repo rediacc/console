@@ -274,8 +274,9 @@ A fork preview never gets a signer. `deploy-preview` gains `github.event.pull_re
   Owns: none (runs only).
   Depends on: S1, D1.
   Accept: `PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env exec --profile deploy-signer -- python3 -m rediacc_ci.deploy.deploy_signer --target bench-eu --record .ci/cache/live-deploys/signer-bench-eu.json` rc 0 and `PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench` rc 0, then `./run.sh enterprise proof signer --bench` rc 0 (existing tiers unharmed).
-- [ ] LP-bench [live] A fresh bench receipt after X1, recorded and ticked through `worklist.py --live-proof`.
+- [x] LP-bench [live] A fresh bench receipt after X1, recorded and ticked through `worklist.py --live-proof`.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-09T17:12:14Z by d778be9d: tick-proven: live-proof lp-2ffd126eb6a9 bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
 - [ ] LP1 [lead] A real preview of this plan's PR under its word name: every smoke step passes, the three licence checks included, with the licence's `publicKeyId` the delegated key's fingerprint and not the master key id; `https://pr-<n>.rediacc.workers.dev` and `cli/pr-<n>/manifest.json` answer nothing.
   (corrected 2026-11-22) GitHub-only: preview -- a per-PR preview exists only through the deploy-preview job on a pushed PR; no local deploy reproduces its D1, host and binding set
   Owns: none.

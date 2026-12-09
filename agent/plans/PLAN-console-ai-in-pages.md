@@ -94,8 +94,9 @@ D6. **Strings** live in an `aiPages` namespace in all 13 locales.
   Depends on: AX2, AX6, AX7.
   Accept: `(cd private/account/e2e && npx playwright test tests/27-console/27-40-ai-pages.test.ts --project=chromium)` rc 0.
     (ticked) 2026-11-30T09:16:10Z by d778be9d: AX9 spec in 27-40 (:139,:180,:232) and 27-41 (:113), passing in the CHT-1 lease commit:25984f0e44
-- [ ] LP-bench [live] Deploy the branch's account and proxy Workers to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`), break one bench backup strategy so its next run fails, see the suggestion on the machine page, run Diagnose as a background task on the BWS Anthropic key (C41), close the tab, and find the result card on return; proxy-ready runs as additional verification.
+- [x] LP-bench [live] Deploy the branch's account and proxy Workers to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`), break one bench backup strategy so its next run fails, see the suggestion on the machine page, run Diagnose as a background task on the BWS Anthropic key (C41), close the tab, and find the result card on return; proxy-ready runs as additional verification.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-09T17:12:47Z by d778be9d: tick-proven: live-proof lp-8ab09870342f bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
 
 ## Risks
 

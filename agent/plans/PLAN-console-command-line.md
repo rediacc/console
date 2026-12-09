@@ -128,8 +128,9 @@ Shared files edited after their earlier owner lands: CommandForm.tsx (PLAN-conso
   Depends on: CL6, CL7, CL8.
   Accept: `(cd private/account/e2e && npx playwright test tests/27-console/27-05-command-line-keyboard.test.ts tests/27-console/27-06-command-line-ime.test.ts --project=chromium)` rc 0.
     (ticked) 2026-11-24T21:44:08Z by d778be9d: landed in 2f4a1cec99: console command line cluster, web vitest console and pages 953 passed, web tsc rc 0, keyboard and IME e2e passed in the lease
-- [ ] LP-bench [live] Deploy the branch's account Worker to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) so CL-L1 drives the bundle this branch builds; cli-bench runs as additional verification for `rdc completion`.
+- [x] LP-bench [live] Deploy the branch's account Worker to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) so CL-L1 drives the bundle this branch builds; cli-bench runs as additional verification for `rdc completion`.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-09T17:12:44Z by d778be9d: tick-proven: live-proof lp-63d978c70045 bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
 - [ ] CL-L1 [live] eu bench: type `rdc repo fork <repo> --tag t1` in the panel prompt with Tab completion of the repo name, run it, then run a two-step recipe holding one destructive step (step-up asked once), and source `./rdc.sh --config eu-bench completion bash` in a bash shell to complete a bench repo name. Local-route: deploy-bench, bench-cli -- the branch account Worker serves the eu bench portal and the CLI from this tree reads the eu-bench config.
   Depends on: LP-bench.
   Accept: the transcript, the panel's two run rows and the completion output recorded in this plan.

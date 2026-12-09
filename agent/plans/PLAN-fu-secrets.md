@@ -65,9 +65,10 @@ Every line below was re-read in /home/developer/console on 2026-12-07.
 - [ ] FKL1 [live] Bench: set and rotate a repo secret through the executor; the audit row shows the key and the counter only. No live check id exists for this.
   Depends on: FKV1.
   Accept: the evidence recorded under the box
-- [ ] LP-bench [live] The bench account Worker serves the branch.
+- [x] LP-bench [live] The bench account Worker serves the branch.
   Depends on: FKV1.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-09T17:11:56Z by d778be9d: tick-proven: live-proof lp-e5f4c7b7e804 bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
 
 ## Risks
 

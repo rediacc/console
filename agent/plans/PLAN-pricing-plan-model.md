@@ -52,8 +52,9 @@ Live-Proof: bench -- the account worker reads every new dimension; the receipt i
 - [x] PM4 [writer] gate and docs: check-pricing-consistency per Design 5 with a planted control per new rule; the English docs table in subscription-licensing.md updated to R1-R8.
   Accept: `npx tsx scripts/gates/check-pricing-consistency.ts` rc 0 on the tree and rc 1 on each planted control
     (ticked) 2026-11-27T13:42:03Z by d778be9d: commit:a44c0b7e7b; PM4 pricing gate+doc; check-pricing-consistency rc 0 landed (11 planted controls fire), tsc scripts rc 0
-- [ ] LP-bench [live] Deploy the branch's account worker to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) after PM1 and PM2 land.
+- [x] LP-bench [live] Deploy the branch's account worker to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) after PM1 and PM2 land.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-09T17:12:55Z by d778be9d: tick-proven: live-proof lp-9dca0861cfc2 bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
 
 ## Risks
 

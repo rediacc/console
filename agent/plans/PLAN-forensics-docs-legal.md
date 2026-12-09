@@ -112,8 +112,9 @@ D6. **Translations.** Docs and blog posts are rewritten per locale from the new 
   Depends on: FL5, FL6, FL7.
   Accept: `(cd packages/www && npx vitest run scripts/__tests__/validate-content-accuracy-claims.test.ts)` rc 0, its control fixtures (one per phrase arm) each failing the rule; `npm run check:ci-i18n-www-content-accuracy` rc 0 on the tree.
     (ticked) 2026-11-25T20:37:27Z by d778be9d: FL12 landed ae11c7c7aa; merged tree claims test 8 passed, validate-content-accuracy --strict rc 0. DEPS-WAIVED: FL5-FL7 landed
-- [ ] LP-bench [live] Deploy the branch's account Worker to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) and open the ms6 study module to read the rewritten claims; build www (`cd packages/www && npm run build`) and read the three new docs and the corrected legal pages in English and one right-to-left locale as additional verification.
+- [x] LP-bench [live] Deploy the branch's account Worker to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) and open the ms6 study module to read the rewritten claims; build www (`cd packages/www && npm run build`) and read the three new docs and the corrected legal pages in English and one right-to-left locale as additional verification.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-09T17:12:39Z by d778be9d: tick-proven: live-proof lp-78dd320daffb bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
 
 ## Risks
 

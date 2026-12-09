@@ -42,9 +42,10 @@ Every line below was re-read in /home/developer/console on 2026-12-07.
 - [ ] FL4 [operator] Publish the new Terms as a material change with 30 days' notice; the publish date is the general-availability gate PLAN-fu-approvals AK7 reads.
   Depends on: FL3.
   Owns: none. Accept: the publish date recorded under the box
-- [ ] LP-bench [live] The bench account built from this branch serves the new Terms version to the consent flow, and the www-local page shows the new text. Local-route: www-local -- the www site built and served from this tree, one fetch of the Terms page in English and one other locale.
+- [x] LP-bench [live] The bench account built from this branch serves the new Terms version to the consent flow, and the www-local page shows the new text. Local-route: www-local -- the www site built and served from this tree, one fetch of the Terms page in English and one other locale.
   Depends on: FL3.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-09T17:11:58Z by d778be9d: tick-proven: live-proof lp-8c2181501711 bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
 
 ## Risks
 

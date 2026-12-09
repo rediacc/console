@@ -91,8 +91,9 @@ D6. **Collision test, not a gate.** private/account/web/src/lib/__tests__/nav-la
 - [ ] IA9 [lead] Plan-record refresh after the plan file is committed: `npm run check:ci-plan-boxes -- --update` and `npm run check:ci-plan-record -- --update`.
   Depends on: none.
   Accept: both checks rc 0 after the regeneration and `npm run check:ci-prose-style` rc 0 on this file.
-- [ ] LP-bench [live] Deploy the branch's account Worker to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) and run the console smoke; additional verification: on the bench portal the sidebar shows the five new labels, All commands shows three sections, and a terminal-only command page has Run disabled.
+- [x] LP-bench [live] Deploy the branch's account Worker to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) and run the console smoke; additional verification: on the bench portal the sidebar shows the five new labels, All commands shows three sections, and a terminal-only command page has Run disabled.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-09T17:12:42Z by d778be9d: tick-proven: live-proof lp-e5a1dc6b8ee7 bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
 
 ## Risks
 

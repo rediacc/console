@@ -451,8 +451,9 @@ The console's claim panel ships only once slices are live (H5 after E8 and E12),
   Accept: `./rdc.sh --config eu-bench term hostinger -- true` rc 0 on a pass, rc non-zero after cut-off, with the renet log lines
 - [ ] LV5 [live] One bench company end to end through the rings: run `rings_run` for the release carrying phases 1-4 and stop at the bench ring. Confirm one fake bench company's `account-<c>` applied M1 and M2 to its own D1 and `proxy-<c>` serves a certified offer, run T5 against the company host, then run the enterprise-bench proofs.
   Accept: `LIVE_CONSOLE_ORIGIN=https://<bench company host> npx playwright test --config playwright.live.config.ts tests/20-config-storage/20-93-live-company.test.ts` rc 0, SV1 on that company D1, and both `enterprise-bench` runner commands rc 0
-- [ ] LP-bench [live] Deploy the account and proxy Workers to the eu bench and record the receipt after LV1-LV3 and LV5.
+- [x] LP-bench [live] Deploy the account and proxy Workers to the eu bench and record the receipt after LV1-LV3 and LV5.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-09T17:12:30Z by d778be9d: tick-proven: live-proof lp-ec1060579c33 bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
 - [ ] LP-hostinger [live] Deploy renet to hostinger and record the receipt after LV4.
   Accept: live-proof hostinger renet-live machine=hostinger
 

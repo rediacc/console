@@ -71,9 +71,10 @@ This plan moves every cert source onto one validator and one apply service, adds
 - [ ] L1 [live] hostinger acme.rediacc.io, through `./rdc.sh --config eu-bench`: `server upgrade` migrates any leftover `DELEGATION_CERT_BASE64`; `server licence` with the current cert answers already-current; a control with an older cert is rejected `not-newer` and the live cert is unchanged; after a revoke and reissue, `server licence` is applied and the `certId` is confirmed. Then a forced bad live file: the server stays up on the free tier, `server status` shows REFUSED, and `server licence` repairs it.
   Owns: none (runs only)
   Accept: each step's CLI output and `GET /onprem/cert-status` read back on the box (`certId`, `bootRejected`), the audit row and the owner mail for each applied and rejected cert, and the final state back on the original licence with no leftover quarantine file.
-- [ ] LP-bench [live] A fresh bench receipt for the account surface the shared delegationCertId and CLI contract strings touch.
+- [x] LP-bench [live] A fresh bench receipt for the account surface the shared delegationCertId and CLI contract strings touch.
   Owns: none (runs only)
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-09T17:12:58Z by d778be9d: tick-proven: live-proof lp-2e434f789264 bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
 - [x] LP-hostinger [live] The live-proof record for the Live-Proof header.
   Owns: none (runs only)
   Accept: live-proof hostinger renet-live machine=hostinger

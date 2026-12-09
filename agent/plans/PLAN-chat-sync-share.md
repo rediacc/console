@@ -47,8 +47,9 @@ Owner: d778be9d
     (ticked) 2026-12-01T19:48:36Z by d778be9d: PRESENT commit:2af9f7e68d private/account/web/src/pages/console/AiChat.tsx:622, accept tests rc=0 in lease d778be9d-195 DEPS-WAIVED: chat sync landed independently of the plan's listed prerequisites
 - [x] SS6 [writer] Translate the new aiChat keys into the 12 other locales, naturalized per docs/i18n/CONVENTIONS.md, then `npm run i18n:generate-hashes -- --surface account-web`. Accept: `npm run check:i18n` rc 0
     (ticked) 2026-12-01T19:48:37Z by d778be9d: PRESENT commit:2af9f7e68d private/account/web/src/pages/console/AiChat.tsx:1, accept tests rc=0 in lease d778be9d-195 DEPS-WAIVED: chat sync landed independently of the plan's listed prerequisites
-- [ ] LP-bench [live] Deploy the account Worker and the executor to the eu bench; owner and a team member in two browsers: the owner shares read+reply, the conversation appears in the member's Recents with the marker, a reply from the member shows in the owner's open chat within 30 s without a reload, a rename in a second tab of the owner shows in the first at once, and a revoke removes it from the member's Recents. Accept: screenshots of each step, the two audit events in the console audit list, and `live_proof record`
+- [x] LP-bench [live] Deploy the account Worker and the executor to the eu bench; owner and a team member in two browsers: the owner shares read+reply, the conversation appears in the member's Recents with the marker, a reply from the member shows in the owner's open chat within 30 s without a reload, a rename in a second tab of the owner shows in the first at once, and a revoke removes it from the member's Recents. Accept: screenshots of each step, the two audit events in the console audit list, and `live_proof record`
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-09T17:12:11Z by d778be9d: tick-proven: live-proof lp-cc185245e623 bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
 
 ## Risks
 

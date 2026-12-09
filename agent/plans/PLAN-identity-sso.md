@@ -323,8 +323,9 @@ Identity rows are deleted on user erasure, keeping only `sha256(issuer|subject)`
 - [ ] LB4 [live] A local on-premise container (private/account/Dockerfile, the on-premise entry) beside the Keycloak fixture: a SAML sign-in and an LDAP sign-in each bind a session to the instance's org, and the shared-region bundle built from the same tree carries neither library. Accept: the sign-in bodies, the bundle grep output and the container logs recorded in the box tick.
   Depends on: H4.
   Needs: none
-- [ ] LP-bench [live] Deploy the branch to bench eu (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) once LB0-LB3 hold, and record the account smoke on that tree. Accept: `live_proof record` VERIFIED.
+- [x] LP-bench [live] Deploy the branch to bench eu (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) once LB0-LB3 hold, and record the account smoke on that tree. Accept: `live_proof record` VERIFIED.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-09T17:11:49Z by d778be9d: tick-proven: live-proof lp-a32e85da8b75 bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
 
 ## Operator steps
 

@@ -92,8 +92,9 @@ D7. **Source.** `feedbackReportSchema` gains `source: 'cli' | 'console'` with de
   Depends on: AF3, AF4, AF5.
   Accept: `(cd private/account/e2e && npx playwright test tests/27-console/27-30-ai-feedback.test.ts --project=chromium)` rc 0.
     (ticked) 2026-11-26T12:26:14Z by d778be9d: AF8 spec 27-30-ai-feedback passes 5/5 live against a local TEST_MODE account server (chromium rc 0) after the FeedbackPreviewCard is mounted from feedback_offer timeline items (AF5's claimed mount was missing); web ai vitest 80 passed, tsc rc 0 commit:3f2966f5be plan:agent/plans/PLAN-console-ai-feedback.md
-- [ ] LP-bench [live] Deploy the branch's account and proxy Workers to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`), provoke one Rediacc-origin failure in an AI chat on the BWS Anthropic key (C41), send the drafted report, and find it in the bench admin feedback list with `source: console` and a `console.feedback.sent` audit object; proxy-ready runs as additional verification.
+- [x] LP-bench [live] Deploy the branch's account and proxy Workers to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`), provoke one Rediacc-origin failure in an AI chat on the BWS Anthropic key (C41), send the drafted report, and find it in the bench admin feedback list with `source: console` and a `console.feedback.sent` audit object; proxy-ready runs as additional verification.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-09T17:12:48Z by d778be9d: tick-proven: live-proof lp-8bea8e841b94 bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
 
 ## Risks
 

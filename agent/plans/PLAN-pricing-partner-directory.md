@@ -44,8 +44,9 @@ Live-Proof: bench -- the public directory route runs on the account worker and t
 - [x] PD3 [writer] www: the directory page and the /partners copy per Design 3-4, English first then the locale pipeline.
   Accept: `npm run build -w @rediacc/www` rc 0 and `npm run check:ci-i18n-completeness` rc 0
     (ticked) 2026-11-27T13:42:05Z by d778be9d: commit:791d0c45d5; PD3 www directory page; www build rc 0 (writer), i18n completeness rc 0 landed
-- [ ] LP-bench [live] Deploy the branch's account and www workers to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) after PD1-PD3 land.
+- [x] LP-bench [live] Deploy the branch's account and www workers to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) after PD1-PD3 land.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-09T17:12:56Z by d778be9d: tick-proven: live-proof lp-a49211f1ea66 bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
 - [ ] PD-L1 [live] eu bench: a test partner opts in, an admin approves, the directory page lists it under its country filter, and the route response carries no discount or deal field.
   Accept: the transcript and the response body recorded under `## Outcome`
 

@@ -70,8 +70,9 @@ Worklist: #14adbaec, PR-TASK 5eb69cff
   (corrected ASKED:2026-11-15T18:23Z) The slug is `cf-r2-backup-bench-eu` (renamed by PLAN-multi-region-bench R1, 9be3963c), scoped to `backups-bench-eu`; the `CLOUDFLARE_R2_*` bench scope moves to `configs-bench-eu`.
 - [ ] B5 [live] Repoint wrangler.bench.toml (`database_name`, `database_id`, `jurisdiction = "eu"` on both buckets; the "No EU jurisdiction lock" comments at :8 and :81-82 deleted with their reasoning), then `deploy_bench` and the bench signers. Accept: `PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench` rc 0
 - [ ] B6 [live] Bench smoke and rollback drill: `region_smoke --region bench`; fence the new database, `reverse`, repoint back, redeploy, smoke; forward again; record the timings. Accept: `PYTHONPATH=.ci python3 -m rediacc_ci.ops.region_smoke --region bench` rc 0 after the second forward cutover, and `npm run check:ci-region-consistency` rc 0
-- [ ] LP-bench [live] Fresh bench receipt after B6.
+- [x] LP-bench [live] Fresh bench receipt after B6.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-09T17:11:50Z by d778be9d: tick-proven: live-proof lp-d16178e58c16 bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
 
 ### Wave 3: production eu (after B6; no fixed window per the operator ruling)
 - [x] P0 [live] Read-only `d1_relocate plan` for account-eu, sized against B6; the R2 jurisdiction audit of production eu buckets (with and without `--jurisdiction eu`); the API rename probe. Accept: `d1_relocate plan --from account-eu --to account-eu-j --jurisdiction eu` rc 0, plus `r2_bucket_copy --inventory --jurisdiction eu` rc 0 and `r2_bucket_copy --inventory` rc 0

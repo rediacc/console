@@ -227,5 +227,6 @@ Order: S1; then A1 and C1 in parallel; A2-A4 after A1, C2-C4 after C1; P1-P2 aft
 - [ ] L2 [live] edge: `npm run release:local -- --channel edge --workers-only` ships the account Worker and migration 0089 to eu, us and asia, then the CLI edge release through `npm run release:local -- --channel edge`; one real report filed with the edge CLI against eu and listed by `rdc feedback list`
     Needs: pushed-head
     Accept: both release commands rc 0 with the deploy records and rollback lines written; the edge CLI's `rdc feedback report --yes` and `rdc feedback list -o json` rc 0 against eu, the id recorded in the tick evidence.
-- [ ] LP-bench [live] Fresh bench receipt after L1.
+- [x] LP-bench [live] Fresh bench receipt after L1.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-09T17:13:01Z by d778be9d: tick-proven: live-proof lp-aedae297ef5e bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d

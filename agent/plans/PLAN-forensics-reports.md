@@ -116,8 +116,9 @@ D8. **Strings.** Report labels live in a server namespace `forensicsReport` (13 
   Depends on: FR8.
   Accept: `(cd private/account/e2e && npx playwright test tests/27-console/27-60-forensics-reports.test.ts --project=chromium)` rc 0.
     (ticked) 2026-11-26T11:56:53Z by d778be9d: FR13 spec 27-60-forensics-reports passes live against a local TEST_MODE account server (chromium, 1 passed rc 0), report generation signing with the TEST_MODE report keys; web vitest 112 passed, check:i18n rc 0 commit:cb4565c16e plan:agent/plans/PLAN-forensics-reports.md
-- [ ] LP-bench [live] Deploy the branch's account Worker to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`), declare an incident on a bench repo with captured flows, generate the early-warning and notification stages, scan the PDF's QR to the bench verify route, and verify the JSON with `./rdc.sh --config eu-bench forensics verify --report <file>`; cli-bench runs as additional verification.
+- [x] LP-bench [live] Deploy the branch's account Worker to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`), declare an incident on a bench repo with captured flows, generate the early-warning and notification stages, scan the PDF's QR to the bench verify route, and verify the JSON with `./rdc.sh --config eu-bench forensics verify --report <file>`; cli-bench runs as additional verification.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-09T17:12:37Z by d778be9d: tick-proven: live-proof lp-22d1410ea10f bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
 
 ## Risks
 

@@ -86,8 +86,9 @@ The www marketing copy that the 17 questions used to cite is PLAN-www-funnel-tru
     (ticked) 2026-12-02T18:16:20Z by d778be9d: writer TICK done: landed private/account@fc3274e8; commit:c8a205f82113 private/account/web/src/api/types.ts:1
 - [x] G2 [writer] The three sales SVGs and their diagram blocks in ms7, ms3 and ms5. Accept: G1 test rc=0 with the new assets and `cd private/account && npm run typecheck:web` rc=0.
     (ticked) 2026-12-03T05:17:25Z by d778be9d: writer TICK done: landed private/account@50a158c2; commit:fecdc70d4cc7 private/account/web/src/data/study-content/diagrams/SPEC.md:1
-- [ ] LP-bench [live] Fresh bench receipt after H4 and R2 are deployed with `rediacc_ci.ops.deploy_bench` (migration applied).
+- [x] LP-bench [live] Fresh bench receipt after H4 and R2 are deployed with `rediacc_ci.ops.deploy_bench` (migration applied).
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-09T17:12:12Z by d778be9d: tick-proven: live-proof lp-77b1d0989971 bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
 
 ## Risks
 

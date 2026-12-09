@@ -99,8 +99,9 @@ Worklist: #ad4d5f4e, PR-TASK 79b7e92e
 - [ ] C8 [live] Retire eu-remote and eu-edge for hostinger (Design 7). Accept: `machine list -o json` in both lacks hostinger, and hostinger's `systemctl list-timers 'rediacc-backup-*'` is identical before and after
 - [x] D1 [writer] PLAN-product-domain-rename: L10 closes as superseded by this plan; L11 gains a dependency on C7 and its Accept moves to `--config eu-bench`; b38b0881 deactivation waits on C7. docs/agent-reference/bench-login.md gains "bench carries hostinger production data: reset guard, pins, escrow". Accept: `npm run check:ci-plan-record` rc 0
     (ticked) 2026-12-03T13:21:04Z by d778be9d: present-sweep 2026-12-03: landed in dd93ea3459;  docs/agent-reference/bench-login.md:76 section; 4a74120c40 plan corrections
-- [ ] LP-bench [live] Fresh bench receipt after the bench guard and pin boxes (W1, W2, L5) and the hostinger re-licence land on bench.
+- [x] LP-bench [live] Fresh bench receipt after the bench guard and pin boxes (W1, W2, L5) and the hostinger re-licence land on bench.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-09T17:12:15Z by d778be9d: tick-proven: live-proof lp-90de4217f308 bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
 - [x] LP-hostinger [live] Fresh hostinger receipt after the re-licence and the first scheduled run through eu-bench (C7).
   Accept: live-proof hostinger renet-live machine=hostinger
     (ticked) 2026-11-24T00:02:59Z by ace763dd: live-proof lp-1c120cbc779f VERIFIED rc=0 on hostinger at head commit d5c8422010, vm:check vmc-11232310-742652 VERIFIED (278 assertions, renet phase); PLAN-hostinger-to-bench.md box d3e497f3 proven live on hostinger

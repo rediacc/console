@@ -150,9 +150,10 @@ Lock-out hazards: the sshd ML-KEM-only drop-in must not reach any host before th
 - [ ] PQ23 [operator] Ask Cloudflare (D15) for a visitor key-exchange-group field in `request.cf` or a zone setting refusing non-PQ visitors; grant the Bitwarden Cloudflare token R2 read; offer the PR #1471 test upstream and drop packages/ssh2-pq once merged. Accept: the request reference and the token change are recorded in the plan.
 - [ ] PQ24 [writer] Final audit gate `scripts/gates/check-pq-final.ts` with gate contract: no X25519/Ed25519/RSA/ECDSA use outside an exception register (SSH CA, mesh key, CSI if kept, external ecosystems in the docs list), no `spawn('ssh'`/scp/ssh-keyscan/`rsync -e ssh` in packages/cli, no 0x01 seal parser, no `@noble/post-quantum`, every ssh.ClientConfig ML-KEM-only, nginx TLS 1.3 PQ-only; planted-defect controls with mutants; the gate lands first in report mode (prints findings, exits 0) and turns red-on-finding in PQ13. Accept: `npx tsx scripts/gates/check-pq-final.ts --selftest` rc 0.
   Depends on: PQ0.
-- [ ] LP-bench [live] on bench after R2, the account Worker and signer serve on the R2 build with ML-DSA key ids (account-smoke proves the deployed build answers; the share, licence and seal flows are proved by PQ3/PQ4/PQ8 tests and the bench migration-status read at zero) (the CLI's ML-KEM negotiation is proved on VMs in PQ10; the docs page by PQ22's build).
+- [x] LP-bench [live] on bench after R2, the account Worker and signer serve on the R2 build with ML-DSA key ids (account-smoke proves the deployed build answers; the share, licence and seal flows are proved by PQ3/PQ4/PQ8 tests and the bench migration-status read at zero) (the CLI's ML-KEM negotiation is proved on VMs in PQ10; the docs page by PQ22's build).
   Accept: live-proof bench account-smoke
   Depends on: PQ13b.
+    (ticked) 2026-12-09T17:12:07Z by d778be9d: tick-proven: live-proof lp-dac5962acdbb bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
 - [ ] LP-hostinger [live] an R2 renet on a Hostinger 26.04 machine with an ML-DSA licence, ML-KEM-only sshd, v2 TOCs and rotated repo credentials (renet-live proves the deployed binary matches the R2 build; ML-KEM, licence and TOC state are read by the migration-status script on that machine).
   Accept: live-proof hostinger renet-live
   Depends on: PQ13b.

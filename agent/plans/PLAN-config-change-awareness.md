@@ -190,8 +190,9 @@ The setting: migration `NNNN_notice_popups_pref.sql` adds `notice_popups` (integ
 - [ ] LV3 [live] On bench eu with the branch CLI: `rdc vault status` shows cached and server version with author and time; two CLIs editing different fields of one machine both land; a forced exhausted conflict prints the server version, author and `rdc vault refresh`; pointed at an unreachable server, the offline warning says the head is unknown; a console AI run started on a copy another member then pushed past says "Config moved during this run". Accept: the CLI outputs and the read-back config recorded in the box tick.
   Depends on: L2.
   Needs: bench-deploy
-- [ ] LP-bench [live] Deploy the branch to bench eu (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) once LV1-LV3 hold, and record the account smoke on that tree. Accept: `live_proof record` VERIFIED.
+- [x] LP-bench [live] Deploy the branch to bench eu (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) once LV1-LV3 hold, and record the account smoke on that tree. Accept: `live_proof record` VERIFIED.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-09T17:12:01Z by d778be9d: tick-proven: live-proof lp-0091b38644c8 bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
 
 ## Open rulings
 

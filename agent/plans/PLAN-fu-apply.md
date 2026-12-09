@@ -66,9 +66,10 @@ Every line below was re-read in /home/developer/console on 2026-12-07.
 - [ ] LP-hostinger [live] The built renet runs on hostinger with the apply verb present.
   Depends on: FAV1.
   Accept: live-proof hostinger renet-live
-- [ ] LP-bench [live] The bench account Worker serves the branch: "Fix with AI" opens a fix turn with the case context.
+- [x] LP-bench [live] The bench account Worker serves the branch: "Fix with AI" opens a fix turn with the case context.
   Depends on: FAV1.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-09T17:12:00Z by d778be9d: tick-proven: live-proof lp-97878bdfa9bd bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
 
 ## Risks
 

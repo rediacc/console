@@ -35,9 +35,10 @@ Owner: d778be9d
     (ticked) 2026-12-01T08:06:00Z by d778be9d: landed, gitlink commit:fb0db95dd0; shared build, account 18 and web 789 tests rc=0
 - [x] RT5 [writer] Translate the new console.json keys into the 12 other locales, naturalized per docs/i18n/CONVENTIONS.md, then `npm run i18n:generate-hashes -- --surface account-web`. Accept: `npm run check:i18n` rc 0
     (ticked) 2026-12-01T08:06:02Z by d778be9d: landed, gitlink commit:fb0db95dd0; shared build, account 18 and web 789 tests rc=0
-- [ ] LP-bench [live] Deploy the account and proxy Workers to the eu bench, run a chat command that reports steps (`repo status` on a bench machine), hover and tap its panel bar, reload the page and open the Jobs list. Accept: screenshots of the bar and card before and after the reload and of the Jobs Steps column, the run row's `steps` read through `GET /console/runs/<id>`, and `live_proof record`
+- [x] LP-bench [live] Deploy the account and proxy Workers to the eu bench, run a chat command that reports steps (`repo status` on a bench machine), hover and tap its panel bar, reload the page and open the Jobs list. Accept: screenshots of the bar and card before and after the reload and of the Jobs Steps column, the run row's `steps` read through `GET /console/runs/<id>`, and `live_proof record`
   Accept: live-proof bench account-smoke
   (corrected 2026-12-06, ASKED:2026-12-06T09:27Z) The panel bar goes with the side panel (PLAN-chat-surface.md CS8); the timings are proved through the run card's Breakdown button (the Step timings dialog) before and after the reload, with the Jobs Steps column and the `steps` read as stated.
+    (ticked) 2026-12-09T17:12:04Z by d778be9d: tick-proven: live-proof lp-915265bd608d bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
 
 ## Risks
 

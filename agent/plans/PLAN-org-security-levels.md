@@ -395,8 +395,9 @@ A one-time, idempotent stamp in the scheduled handler: for each org with `postur
 - [ ] LV10 [live] On bench eu with the branch deployed over a D1 copy holding orgs at today's defaults and orgs with tightened knobs: one scheduled run stamps every org, a dump of every registered column matches the pre-deploy dump, and no drift alert fires. Accept: the before and after dump digests, the stamped-level counts and the event count recorded in the box tick.
   Depends on: Z1.
   Needs: bench-deploy
-- [ ] LP-bench [live] Deploy the branch to bench eu (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) once LV1-LV10 hold, and record the account smoke on that tree. Accept: `live_proof record` VERIFIED.
+- [x] LP-bench [live] Deploy the branch to bench eu (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) once LV1-LV10 hold, and record the account smoke on that tree. Accept: `live_proof record` VERIFIED.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-09T17:12:05Z by d778be9d: tick-proven: live-proof lp-7bf84924487d bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
 
 ## Done elsewhere (prerequisites, not boxed)
 

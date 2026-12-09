@@ -259,8 +259,9 @@ Checked: the PRF salt is per user credential and global, not per store (Context 
 - [ ] LV3 [live] On bench eu with the branch deployed, an org with two teams and a member in each: the owner turns isolation on with a passkey (an admin cannot), each member unlocks only their team's store, member A's request for team B's blob and slot answers 403, a CLI pointer re-points through `config_moved`, a revoked agent grant is refused, one tap opens every store for the owner, then the reverse ceremony returns both teams to the org store with every version restorable. Accept: the CLI outputs, the 403 bodies, screenshots and the `config.isolation.*` event rows recorded in the box tick.
   Depends on: I13.
   Needs: bench-deploy
-- [ ] LP-bench [live] Deploy the branch to bench eu (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) once LV0-LV3 hold, and record the account smoke on that tree. Accept: `live_proof record` VERIFIED.
+- [x] LP-bench [live] Deploy the branch to bench eu (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) once LV0-LV3 hold, and record the account smoke on that tree. Accept: `live_proof record` VERIFIED.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-09T17:12:02Z by d778be9d: tick-proven: live-proof lp-cabc331bd8f6 bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
 
 ## Open rulings
 

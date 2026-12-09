@@ -144,9 +144,10 @@ For every writer box the failing test and its fix land in one commit, with the r
 - [ ] LP-hostinger [live] The built renet runs on hostinger.
   Depends on: FDV1.
   Accept: live-proof hostinger renet-live
-- [ ] LP-bench [live] The bench account Worker serves the machine report ingest route.
+- [x] LP-bench [live] The bench account Worker serves the machine report ingest route.
   Depends on: FDV1.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-09T17:11:51Z by d778be9d: tick-proven: live-proof lp-242f93fa863f bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
 
 ## Risks
 
