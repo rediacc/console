@@ -1289,6 +1289,25 @@ def test_all_a_red_check_stops_with_the_lease_kept(repo):
     assert top_steps(lines) == ["picks", "generate", "check"]
 
 
+def test_all_a_killed_check_is_an_infra_stop_not_a_red_check(repo):
+    """Exit 137 (SIGKILL, the scope's memory limit or systemd-oomd) is reported as `infra: killed by ...`, never as a red check to chase (item 3f4382a0)."""
+    message = boxed_message("Land-Check: exit 137\n")
+    sha = lease_commit(repo, {"code.txt": "b\n"}, message)
+    calls = Calls(repo)
+    rc, lines = land_all(repo, [sha], calls, messages={sha: message})
+    assert rc == 1
+    assert any(line.startswith("infra: killed by SIGKILL") for line in lines), lines
+    assert any(line.startswith("stop: check") and "lease is kept" in line for line in lines), lines
+
+
+def test_all_an_ordinary_red_check_carries_no_infra_line(repo):
+    message = boxed_message("Land-Check: exit 3\n")
+    sha = lease_commit(repo, {"code.txt": "b\n"}, message)
+    rc, lines = land_all(repo, [sha], Calls(repo), messages={sha: message})
+    assert rc == 1
+    assert not any(line.startswith("infra:") for line in lines), lines
+
+
 def test_all_a_box_accept_with_a_placeholder_is_skipped_not_run(repo):
     text = "X. Accept: `./run.sh worktree land <id> --all` rc 0 and `touch ok.ran` rc 0."
     sha = lease_commit(repo, {"code.txt": "b\n"}, boxed_message())

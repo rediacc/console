@@ -1929,6 +1929,19 @@ def check_commands(messages, box_text, emit):
     return found
 
 
+def killed_by(rc):
+    """`infra: killed by <what>` for an exit that is a kill, not a verdict: 128 + a signal (137 is SIGKILL, from the lease scope's `MemoryMax` or systemd-oomd), else None. Such an exit says nothing about the tests."""
+    if not 129 <= rc <= 128 + 64:
+        return None
+    sig = rc - 128
+    if sig == 9:
+        return (
+            "infra: killed by SIGKILL (rc %d): the scope's MemoryMax or systemd-oomd, not a test failure; "
+            "`journalctl --user -g oom` names which, and the check can be re-run" % rc
+        )
+    return "infra: killed by signal %d (rc %d), not a test failure" % (sig, rc)
+
+
 def _check(run, ctx, box_text, narrow, messages, lock, base=None):
     """Run the check commands in the main checkout with the land lock released (`unlocked_check`), stopping at the first red one. True when every one exited 0. With no commit landed there is nothing to check. The narrow run carries `--json` and is judged against `base`, the pre-pick verdict `base_verdict` read."""
     if not messages:
@@ -1947,6 +1960,9 @@ def _check(run, ctx, box_text, narrow, messages, lock, base=None):
         if run.step("check %s" % command, done.returncode, tail):
             if _timed_out(done):
                 run.emit("stop: check `%s` %s" % (command, tail))
+            infra = killed_by(done.returncode)
+            if infra:
+                run.emit(infra)
             run.emit(
                 "stop: check `%s` exited %d; the picks stay landed and the lease is kept"
                 % (command, done.returncode)

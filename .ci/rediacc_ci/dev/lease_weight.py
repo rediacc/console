@@ -7,7 +7,7 @@ WHY. Writers in leases, gates and a fleet `vm:check` share the same CPUs and the
 
 WHAT IT DOES. Every scope this module makes is `systemd-run --user --scope` with `MemoryHigh`, `MemoryMax` and `MemorySwapMax`, so a runaway run is throttled at the high mark and OOM-killed inside its own scope at the max, and nothing outside it is touched. A command started from a lease root (`.claude/worktrees/<id>`, any child but `landing`) also gets `CPUWeight=20` and `VITEST_MAX_WORKERS=4`, so a fleet run keeps its share; `vm:check` from a lease keeps full weight. `--heavy` (the `ci` and `ci:quick` npm entries) wraps from any root. The main checkout, the proof tree and the landing tree run plain commands unwrapped.
 
-LIMITS. Derived from MemTotal unless set: `MemoryHigh` = 30%, `MemoryMax` = 37.5%, `MemorySwapMax` = 6.25% (18.3 / 22.9 / 3.8 GiB on a 61 GiB host). The measurement behind them: libvirt's `machine.slice` is capped at 28 GiB (about 46% of that host), the largest single gate peak in `.ci/cache/gate-durations.json` is 8.4 GiB (`check:ci-account-backup` at 24 workers; `check:test-cli` 7.3 GiB at 13), and the 24 largest gate peaks sum to 76 GiB, which is why an uncapped full run can overrun the host. The ci runner reads the scope's limit back (`scripts/lib/host-memory.mjs`) and admits gates only into 75% of the headroom left under it. `REDIACC_SCOPE_MEMORY_HIGH`, `REDIACC_SCOPE_MEMORY_MAX` and `REDIACC_SCOPE_MEMORY_SWAP_MAX` override one each, in systemd's syntax (`20G`, `512M`, a byte count, or `infinity`).
+LIMITS. Derived from MemTotal unless set: `MemoryHigh` = 36%, `MemoryMax` = 40%, `MemorySwapMax` = 6.25% (22.0 / 24.4 / 3.8 GiB on a 61 GiB host); the scope also carries `ManagedOOMPreference=avoid`, so systemd-oomd picks any other cgroup first. Measured 2026-12-09 (journal scope records): `npm run ci -- --narrow` scopes peaked at 18.3 GiB, exactly the old `MemoryHigh`, with swap at its 3.8 GiB cap, and the 2 that failed (20.4 and 20.9 GiB peak) were killed by systemd-oomd (`Failed with result 'oom-kill'`) on the throttling pressure the high mark causes, never by `MemoryMax`. The measurement behind them: libvirt's `machine.slice` is capped at 28 GiB (about 46% of that host), the largest single gate peak in `.ci/cache/gate-durations.json` is 8.4 GiB (`check:ci-account-backup` at 24 workers; `check:test-cli` 7.3 GiB at 13), and the 24 largest gate peaks sum to 76 GiB, which is why an uncapped full run can overrun the host. The ci runner reads the scope's limit back (`scripts/lib/host-memory.mjs`) and admits gates only into 75% of the headroom left under it. `REDIACC_SCOPE_MEMORY_HIGH`, `REDIACC_SCOPE_MEMORY_MAX` and `REDIACC_SCOPE_MEMORY_SWAP_MAX` override one each, in systemd's syntax (`20G`, `512M`, a byte count, or `infinity`).
 
 FALLBACK. When MemTotal is unreadable and no override is set, no memory cap can be derived: a lease keeps its CPU-weight scope, a `--heavy` run goes unscoped, and one stderr line says so. When `systemd-run` is missing, the user manager does not delegate the controllers the scope needs, or there is no user session bus (CI runners, containers), the command runs unwrapped, still with the worker cap of a lease, and one line on stderr says why.
 """
@@ -28,14 +28,15 @@ UNWEIGHTED_VERBS = ("vm:check", "vm")
 NOT_LEASES = ("landing",)
 
 # Fractions of MemTotal; the module docstring gives the measurement behind each.
-HIGH_FRACTION = 0.30
-MAX_FRACTION = 0.375
+HIGH_FRACTION = 0.36
+MAX_FRACTION = 0.40
 SWAP_FRACTION = 0.0625
 LIMIT_ENV = (
     ("MemoryHigh", "REDIACC_SCOPE_MEMORY_HIGH", HIGH_FRACTION),
     ("MemoryMax", "REDIACC_SCOPE_MEMORY_MAX", MAX_FRACTION),
     ("MemorySwapMax", "REDIACC_SCOPE_MEMORY_SWAP_MAX", SWAP_FRACTION),
 )
+OOM_PREFERENCE = "ManagedOOMPreference=avoid"
 SIZE = re.compile(r"^(?:\d+[KMGT]?|infinity)$")
 
 
@@ -157,7 +158,7 @@ def plan(
         )
     if not (has_bus(env) if bus is None else bus):
         return list(argv), env, "lease_weight: no user session bus" + tail
-    props = ([WEIGHT] if lease else []) + memory
+    props = ([WEIGHT] if lease else []) + memory + ([OOM_PREFERENCE] if memory else [])
     flags = [x for p in props for x in ("-p", p)]
     return [runner, "--user", "--scope", "--quiet", *flags, *argv], env, uncapped
 

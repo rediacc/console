@@ -19,9 +19,9 @@ LEASE = pathlib.Path("/repo/.claude/worktrees/d778be9d-260")
 CMD = ["/repo/.claude/worktrees/d778be9d-260/run.sh", "worktree", "leases"]
 ALL = frozenset({"cpu", "memory", "pids"})
 GIB = 1024**3
-# A fake 64 GiB host: 30% / 37.5% / 6.25% of 65536 MiB.
+# A fake 64 GiB host: 36% / 40% / 6.25% of 65536 MiB.
 FAKE_TOTAL = 64 * GIB
-FAKE_LIMITS = ["MemoryHigh=19660M", "MemoryMax=24576M", "MemorySwapMax=4096M"]
+FAKE_LIMITS = ["MemoryHigh=23592M", "MemoryMax=26214M", "MemorySwapMax=4096M", lw.OOM_PREFERENCE]
 
 
 def _which(found):
@@ -62,7 +62,12 @@ def test_lease_root_is_wrapped_in_one_low_weight_memory_capped_scope():
 def test_limits_scale_with_memtotal():
     """The limits follow MemTotal, not a constant: a 16 GiB host gets a quarter of the 64 GiB figures."""
     argv, _, _ = _plan(total=16 * GIB)
-    assert _props(argv)[1:] == ["MemoryHigh=4915M", "MemoryMax=6144M", "MemorySwapMax=1024M"]
+    assert _props(argv)[1:] == [
+        "MemoryHigh=5898M",
+        "MemoryMax=6553M",
+        "MemorySwapMax=1024M",
+        lw.OOM_PREFERENCE,
+    ]
 
 
 def test_heavy_run_from_the_main_checkout_gets_memory_limits_only():
@@ -86,7 +91,12 @@ def test_control_the_same_run_without_heavy_is_unchanged():
 def test_overrides_replace_the_derived_limits_one_by_one():
     env = {"REDIACC_SCOPE_MEMORY_MAX": "20G", "REDIACC_SCOPE_MEMORY_SWAP_MAX": "infinity"}
     argv, _, _ = _plan(env=env)
-    assert _props(argv)[1:] == ["MemoryHigh=19660M", "MemoryMax=20G", "MemorySwapMax=infinity"]
+    assert _props(argv)[1:] == [
+        "MemoryHigh=23592M",
+        "MemoryMax=20G",
+        "MemorySwapMax=infinity",
+        lw.OOM_PREFERENCE,
+    ]
 
 
 def test_a_malformed_override_is_refused():
@@ -116,7 +126,7 @@ def test_unknown_memtotal_runs_a_heavy_run_unscoped_and_says_so():
 def test_unknown_memtotal_with_an_override_is_silent():
     """Silent control: one override is a known limit, so the scope carries it and no line is printed."""
     argv, _, note = _plan(total=None, env={"REDIACC_SCOPE_MEMORY_MAX": "20G"})
-    assert _props(argv) == ["CPUWeight=20", "MemoryMax=20G"]
+    assert _props(argv) == ["CPUWeight=20", "MemoryMax=20G", lw.OOM_PREFERENCE]
     assert note is None
 
 
@@ -312,3 +322,11 @@ def test_main_maps_a_killed_child_to_137(monkeypatch, capsys):
     monkeypatch.setattr(lw.subprocess, "run", lambda *a, **_k: subprocess.CompletedProcess(a, -9))
     assert lw.main(["lw", "/tmp/x", "true"]) == 137
     assert "137" in capsys.readouterr().err
+
+
+def test_a_memory_capped_scope_asks_systemd_oomd_to_pick_another_cgroup_first():
+    """2026-12-09: two narrow runs at 20.4 and 20.9 GiB peak were killed by systemd-oomd, not MemoryMax."""
+    argv, _, _ = _plan()
+    assert "ManagedOOMPreference=avoid" in _props(argv)
+    argv, _, _ = _plan(total=None, env={})
+    assert "ManagedOOMPreference=avoid" not in _props(argv)
