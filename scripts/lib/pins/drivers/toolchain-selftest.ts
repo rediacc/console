@@ -13,6 +13,7 @@ import '../driver.js';
 import { spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import http from 'node:http';
 import path from 'node:path';
 import process from 'node:process';
 import {
@@ -34,6 +35,7 @@ import {
   removeRoots,
   stubUpstream,
 } from './toolchain-fixture.js';
+import { hashOnce } from './toolchain-upstream.js';
 
 const GH = WK_GH_API_BASE;
 const ENV = '.devcontainer/toolchain.env';
@@ -641,6 +643,45 @@ async function build(mutant: ToolchainMutant | null): Promise<ControlCase[]> {
       why.startsWith('BLOCKER:'),
       why
     );
+  }
+  {
+    // An asset download that answers 5xx is an outage, not a definite answer: it is asked again and reads as unreachable;
+    // a 404 is definite (asked once, not an outage). A 200 hashes the body.
+    const server = http.createServer((req, res) => {
+      const code = Number(req.url?.slice(1)) || 200;
+      res.writeHead(code);
+      res.end(code === 200 ? 'abc' : 'x');
+    });
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+    try {
+      const f = async (code: number) =>
+        (await hashOnce(`${base}/${code}`, 'asset')) as Record<string, unknown>;
+      const [s503, s504, s429, s404, ok] = [
+        await f(503),
+        await f(504),
+        await f(429),
+        await f(404),
+        await f(200),
+      ];
+      add(
+        'asset download: a 5xx or 429 is retried and reads as an outage, not a definite answer',
+        [s503, s504, s429].every((x) => x.retry === true && x.unreachable === true),
+        JSON.stringify([s503, s504, s429])
+      );
+      add(
+        'asset download: a 404 is a definite answer (not retried, not an outage)',
+        s404.retry === false && s404.unreachable === false,
+        JSON.stringify(s404)
+      );
+      add(
+        'asset download: a 200 is hashed',
+        ok.value === crypto.createHash('sha256').update('abc').digest('hex'),
+        JSON.stringify(ok)
+      );
+    } finally {
+      server.close();
+    }
   }
   return cases;
 }

@@ -21,12 +21,14 @@
  * SOURCES: `github-release` with a `tagPrefix` (`browser-v` for the extension, none for
  * vaultwarden); only a published full release with a dotted version after the prefix counts.
  */
+
+import { RELEASES_PER_PAGE } from '../../upstream.js';
 import type { Inspection, PinDriver, PinPlan, Release } from '../driver.js';
 import { leafCurrent } from '../driver.js';
 import { cmpVersion, type Deps, leafKey, realDeps, requireSource } from './shared.js';
 
 const VERSION = /^\d+\.\d+\.\d+$/;
-const PAGES = 5;
+const PAGES = 20;
 
 interface GhRelease {
   tag_name?: unknown;
@@ -48,7 +50,7 @@ export function realProviderDriver(depsFor: (root: string) => Deps = realDeps): 
       const found = new Map<string, Release>();
       for (let page = 1; page <= PAGES; page++) {
         const j = (await deps.github(
-          `/repos/${repo}/releases?per_page=100&page=${page}`,
+          `/repos/${repo}/releases?per_page=${RELEASES_PER_PAGE}&page=${page}`,
           repo
         )) as GhRelease[];
         if (!Array.isArray(j)) throw new Error(`${repo}: the releases list is not an array`);
@@ -61,7 +63,7 @@ export function realProviderDriver(depsFor: (root: string) => Deps = realDeps): 
           const at = typeof r.published_at === 'string' ? Date.parse(r.published_at) : Number.NaN;
           found.set(version, { version, publishedMs: Number.isNaN(at) ? null : at });
         }
-        if (j.length < 100 || (current !== null && found.has(current))) break;
+        if (j.length < RELEASES_PER_PAGE || (current !== null && found.has(current))) break;
       }
       if (found.size === 0)
         throw new Error(`${repo}: no published ${tagPrefix ?? ''}<x.y.z> release found`);

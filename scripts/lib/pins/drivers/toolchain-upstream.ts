@@ -15,7 +15,6 @@
 import crypto from 'node:crypto';
 import { WK_GH_API_BASE } from '../../../../packages/shared/src/config/well-known.generated.js';
 import { githubApiHeaders } from '../../github-token.js';
-import { type FirstSeenLedger, indexedAtMs } from '../first-seen.js';
 import {
   askUpstream,
   type Failure,
@@ -23,6 +22,7 @@ import {
   retryUpstream,
   UnreadableListing,
 } from '../../upstream.js';
+import { type FirstSeenLedger, indexedAtMs } from '../first-seen.js';
 
 const USER_AGENT = 'rediacc-pins';
 
@@ -43,21 +43,27 @@ export interface Upstream {
 /** A whole installer is tens of megabytes, so its download gets far more than the 15 s listing budget. */
 const ASSET_TIMEOUT_MS = 300_000;
 
-/** One GET of a binary asset, hashed as it arrives; a non-2xx or a dropped connection is a failed attempt. */
-async function hashOnce(url: string, who: string): Promise<{ value: string } | Failure> {
+/**
+ * One GET of a binary asset, hashed as it arrives; a non-2xx or a dropped connection is a failed attempt. A 5xx, a 408 and a 429
+ * are an outage (`unreachable`: asked again, and a red that names the host), the same class as a listing's: only a definite
+ * answer (404, 401, a refused token) is not.
+ */
+export async function hashOnce(url: string, who: string): Promise<{ value: string } | Failure> {
   try {
     const res = await fetch(url, {
       headers: headersFor(url),
       signal: AbortSignal.timeout(ASSET_TIMEOUT_MS),
     });
-    if (!res.ok || res.body === null)
+    if (!res.ok || res.body === null) {
+      const transient = res.status === 408 || res.status === 429 || res.status >= 500;
       return {
         what: `HTTP ${res.status} for ${who}`,
-        retry: res.status >= 500 || res.status === 429,
+        retry: transient,
         status: res.status,
         retryAfterS: null,
-        unreachable: false,
+        unreachable: transient,
       };
+    }
     const hash = crypto.createHash('sha256');
     for await (const chunk of res.body) hash.update(chunk);
     return { value: hash.digest('hex') };

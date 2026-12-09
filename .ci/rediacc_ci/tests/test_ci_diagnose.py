@@ -645,6 +645,29 @@ def test_a_pin_gate_that_could_not_reach_upstream_is_infra_and_named(what):
     assert "not a finding in the tree" in D.signature_label("upstream-unreachable")
 
 
+@pytest.mark.parametrize(
+    ("what", "unreachable"),
+    [
+        ("HTTP 404", False),
+        ("HTTP 401", False),
+        ("HTTP 403 (the token was refused)", False),
+        ("HTTP 410", False),
+        ("HTTP 408", True),
+        ("HTTP 429 (rate limit)", True),
+        ("HTTP 403 (rate limit, resets 2026-10-14T04:00:00.000Z)", True),
+        ("HTTP 502", True),
+    ],
+)
+def test_a_definite_answer_detail_line_is_not_an_unreachable_upstream(what, unreachable):
+    """A pin gate's finding line that ends on a definite answer (a 404 the upstream gave in one attempt) is the host answering, not an outage: alone it must not read as `upstream-unreachable` (#d245e52c), while a transient status or a rate limit still does."""
+    line = (
+        "2026-10-14T03:10:07.0000000Z   cli-tool:opentofu: GET api.github.com/repos/opentofu/opentofu/releases -> %s, after 1 attempt(s)"
+        % what
+    )
+    got = D.classify([line])
+    assert (got == ("infra-likely", "upstream-unreachable")) is unreachable
+
+
 def test_a_retry_that_cleared_before_a_stale_pin_is_not_an_infra_verdict():
     """Control for the retry-note exclusion: the retry succeeded, and the red is the stale pin. Without the exclusion the note's `Bitwarden ... 503` reads as `bitwarden-5xx` and outranks the finding."""
     lines = [

@@ -113,23 +113,43 @@ export function emptyReleaseList(repo: string, attempts = 1): NotCompared {
 }
 
 /**
- * A repository's GitHub release list, asking again on an EMPTY answer with the same numbers as a transient failure
- * (MAX_ATTEMPTS, BACKOFF_MS). The two budgets NEST: each attempt here is one `ask`, which retries its own transient
- * failures, so the worst case is MAX_ATTEMPTS x MAX_ATTEMPTS requests for one repository. Measured 2026-10-22 after the incident: 3 of 10 identical calls for go-delve/delve answered
+ * THE PAGE SIZE OF A RELEASE LIST, and why it is not 100. GitHub answers 502 or 504 when it cannot build a page in about
+ * 10 s, and a release page costs what its assets cost: MEASURED 2026-12-09, opentofu/opentofu answers per_page=100 with
+ * HTTP 504 on every try, per_page=25 with 200 on each of pages 1 to 4 (PLAN-local-load-github-feed.md LG10). No retry
+ * clears a request the server can never answer in time, so a list is read in pages of RELEASES_PER_PAGE up to
+ * RELEASES_DEPTH releases, the depth the single per_page=100 read had.
+ */
+export const RELEASES_PER_PAGE = 25;
+export const RELEASES_DEPTH = 100;
+
+/**
+ * A repository's GitHub release list, read in pages of RELEASES_PER_PAGE up to RELEASES_DEPTH releases (stopping at the
+ * first short page), asking again on an EMPTY first page with the same numbers as a transient failure (MAX_ATTEMPTS,
+ * BACKOFF_MS). The two budgets NEST: each attempt here is one `ask`, which retries its own transient
+ * failures, so the worst case is MAX_ATTEMPTS x MAX_ATTEMPTS requests for one page. Measured 2026-10-22 after the incident: 3 of 10 identical calls for go-delve/delve answered
  * 200 with an empty list and 7 with all 44 releases, so one empty answer is noise and only an empty answer on every
- * attempt is reported (emptyReleaseList). A non-array answer is returned as is, for the caller's UnreadableListing check.
+ * attempt is reported (emptyReleaseList). A later empty page is the end of the list. A non-array answer is returned as is, for the caller's UnreadableListing check.
  */
 export async function askReleaseList(
   ask: (apiPath: string, who: string) => Promise<unknown>,
   repo: string,
   who: string
 ): Promise<unknown> {
-  for (let attempt = 1; ; attempt++) {
-    const listing = await ask(`/repos/${repo}/releases?per_page=100`, who);
-    if (!Array.isArray(listing) || listing.length > 0) return listing;
-    if (attempt >= MAX_ATTEMPTS) throw emptyReleaseList(repo, attempt);
-    await sleep(BACKOFF_MS[attempt - 1] ?? 0);
+  const all: unknown[] = [];
+  for (let page = 1; all.length < RELEASES_DEPTH; page++) {
+    const query = `per_page=${RELEASES_PER_PAGE}${page > 1 ? `&page=${page}` : ''}`;
+    let listing: unknown;
+    for (let attempt = 1; ; attempt++) {
+      listing = await ask(`/repos/${repo}/releases?${query}`, who);
+      if (!Array.isArray(listing) || listing.length > 0 || page > 1) break;
+      if (attempt >= MAX_ATTEMPTS) throw emptyReleaseList(repo, attempt);
+      await sleep(BACKOFF_MS[attempt - 1] ?? 0);
+    }
+    if (!Array.isArray(listing)) return listing;
+    all.push(...listing);
+    if (listing.length < RELEASES_PER_PAGE) break;
   }
+  return all;
 }
 
 /** One failed attempt: what answered, whether asking again within the budget can help, and whether it was an answer at all. */

@@ -141,13 +141,14 @@ SIGNATURES = (
         "a provider refused on billing or quota (the account needs the operator)",
         0,
     ),
-    # An external gate that could not ask its upstream (scripts/lib/upstream.ts `reportUnreachable`, and its Python copy `rediacc_ci.core.upstream`). Every external gate is hard on the nightly since the operator rulings of 2026-10-13 and 2026-10-14 ("Extend to all seven"), so this red reaches main's scheduled run, and it must read as the upstream's failure rather than as an unknown or as a defect in the tree. FIRST, because its finding lines name a pin, a link or a record beside a status: `Bitwarden CLI (pinned 2026.9.0): GET api.github.com/... -> HTTP 503, after 3 attempt(s)` would otherwise read as the Bitwarden secrets row below, and one that ends on ECONNREFUSED as the generic network row.
+    # An external gate that could not ask its upstream (scripts/lib/upstream.ts `reportUnreachable`, and its Python copy `rediacc_ci.core.upstream`). A detail line that ends on a DEFINITE answer (a 4xx other than 408, 429 and a 403 rate limit: 404, 401, a refused token) is the upstream answering, so only its header or its outage sentence read as unreachable (#d245e52c). Every external gate is hard on the nightly since the operator rulings of 2026-10-13 and 2026-10-14 ("Extend to all seven"), so this red reaches main's scheduled run, and it must read as the upstream's failure rather than as an unknown or as a defect in the tree. FIRST, because its finding lines name a pin, a link or a record beside a status: `Bitwarden CLI (pinned 2026.9.0): GET api.github.com/... -> HTTP 503, after 3 attempt(s)` would otherwise read as the Bitwarden secrets row below, and one that ends on ECONNREFUSED as the generic network row.
     (
         "upstream-unreachable",
         "infra",
         re.compile(
             r"\(s\) were NOT compared with upstream|UPSTREAM REACHABILITY FAILURE"
-            r"|: (?:GET|HEAD|POST|TXT|MX|go list) \S.* -> .*, after \d+ attempt\(s\)"
+            r"|: (?:GET|HEAD|POST|TXT|MX|go list) \S.* -> (?!HTTP 4(?!08\b|29\b|03 \(rate)\d\d)"
+            r".*, after \d+ attempt\(s\)"
         ),
         "an external gate could not reach its upstream (not a finding in the tree; re-run the job)",
         0,

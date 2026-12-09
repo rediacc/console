@@ -20,9 +20,16 @@ import { runControls } from '../../controls.js';
 import { isEntryPoint } from '../../entry-point.js';
 import { policyPath } from '../../policy-paths.js';
 import { REPO_ROOT } from '../../repo-root.js';
+import { askReleaseList, RELEASES_PER_PAGE } from '../../upstream.js';
 // driver.js first: the driver modules use its exports only inside functions, but a driver as
 // the entry point would evaluate the table before the drivers finish (see ./index.ts).
-import { type DriverContext, driverFor, type PinPlan, PlanRefused, registerDrivers } from '../driver.js';
+import {
+  type DriverContext,
+  driverFor,
+  type PinPlan,
+  PlanRefused,
+  registerDrivers,
+} from '../driver.js';
 import { lineOf } from '../lines.js';
 import { loadRegistry, type PinEntry, type PinRegistry } from '../registry.js';
 import { soakClearsAt, iso as soakIso } from '../soak.js';
@@ -770,6 +777,48 @@ async function realProviderCases(): Promise<Array<{ name: string; ok: boolean; d
       plan.changes[0].includes('NEEDS LIVE VERIFICATION'),
     detail: JSON.stringify(plan),
   });
+  // A release list is never asked at per_page=100 (opentofu answers 504 at that size, #d245e52c): the driver pages at
+  // RELEASES_PER_PAGE, reads on past a full page, and stops at the short one.
+  {
+    const asked: string[] = [];
+    const full = (n: number, from: number) =>
+      Array.from({ length: n }, (_, i) => rel(`browser-v2026.${from + i}.0`));
+    const paged = realProviderDriver(
+      () =>
+        deps({
+          github: (p) => {
+            asked.push(p);
+            return p.endsWith('&page=1') ? full(RELEASES_PER_PAGE, 100) : full(3, 200);
+          },
+        }).deps
+    );
+    const pi = await paged.inspect(e, ctx);
+    out.push({
+      name: 'real-provider: the release list is read in pages of 25, never per_page=100, and past a full page',
+      ok:
+        asked.length === 2 &&
+        asked.every((p) => p.includes(`per_page=${RELEASES_PER_PAGE}&`)) &&
+        pi.releases.some((r) => r.version === '2026.200.0'),
+      detail: JSON.stringify(asked),
+    });
+    const askedList: string[] = [];
+    const list = (await askReleaseList(
+      async (p) => {
+        askedList.push(p);
+        return p.includes('&page=') ? [{ tag_name: 'v0' }] : full(RELEASES_PER_PAGE, 1);
+      },
+      'o/r',
+      'o/r'
+    )) as unknown[];
+    out.push({
+      name: 'askReleaseList: pages of 25 up to the short page, joined; never per_page=100',
+      ok:
+        askedList.length === 2 &&
+        askedList.every((p) => p.includes(`per_page=${RELEASES_PER_PAGE}`)) &&
+        list.length === RELEASES_PER_PAGE + 1,
+      detail: JSON.stringify({ askedList, n: list.length }),
+    });
+  }
   return out;
 }
 
