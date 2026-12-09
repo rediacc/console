@@ -1017,7 +1017,7 @@ UNKNOWN_PROGRAM_ROWS = [
     ),
 ]
 REFUSED += UNKNOWN_PROGRAM_ROWS
-# #e262d96e: a program name whose last path part the walk cannot know stays a possible git, through a variable, a glob or a brace; these reach `_may_be_git`'s last line, so they join the plant below that takes it out. OUT OF REACH, measured 2026-12-09 on this guard before and after the #e262d96e change: a command substitution in the program position (`$(echo git) worktree add x`, `$D/$(echo git) ...`) is allowed, since `shellscan.every_run` yields only the inner `echo git` run and drops the outer one; that walk is shellscan's, tracked as its own finding.
+# #e262d96e: a program name whose last path part the walk cannot know stays a possible git, through a variable, a glob or a brace; these reach `_may_be_git`'s last line, so they join the plant below that takes it out. A command substitution in the program position (`$(echo git) worktree add x`, `$D/$(echo git) worktree add x`) is the same unknown program and must be refused: SUBST_PROGRAM_ROWS. Measured 2026-12-09 on this guard: both ran with rc 0, because `shellscan.every_run` dropped the outer run whenever its name word's source held a space and yielded only the inner `echo git` (#2f71a5d3; review c17b78d5.1 found the row deleted rather than the scanner fixed). The scanner fix is 8c8eb25da4 in lease d778be9d-1229. On a scanner that keeps the outer run the rows are strict REFUSED rows and join the plant; on one that drops it they are reported as expected-refused at the end of the run, so the gap stays visible until that lease lands.
 UNKNOWN_LAST_PART_ROWS = [
     ("the last path part a variable", 'D=/usr/bin; "$D/$G" worktree add x'),
     ("the last path part a glob", "$D/gi? worktree add x"),
@@ -1025,6 +1025,16 @@ UNKNOWN_LAST_PART_ROWS = [
 ]
 UNKNOWN_PROGRAM_ROWS = [*UNKNOWN_PROGRAM_ROWS, *UNKNOWN_LAST_PART_ROWS]
 REFUSED += UNKNOWN_LAST_PART_ROWS
+SUBST_PROGRAM_ROWS = [
+    ("the program a substitution", "$(echo git) worktree add x"),
+    ("the last path part a substitution", "$D/$(echo git) worktree add x"),
+]
+# Does the scanner keep a run whose program name is a command substitution (#2f71a5d3)? Without the fix `$(echo git) status` walks only the inner `echo git`.
+SCANNER_KEEPS_SUBST_NAME = len(guard.shellscan.every_run("$(echo git) status")) == 2
+EXPECTED_REFUSED = [] if SCANNER_KEEPS_SUBST_NAME else list(SUBST_PROGRAM_ROWS)
+if SCANNER_KEEPS_SUBST_NAME:
+    UNKNOWN_PROGRAM_ROWS = [*UNKNOWN_PROGRAM_ROWS, *SUBST_PROGRAM_ROWS]
+    REFUSED += SUBST_PROGRAM_ROWS
 REFUSED += [
     ("the last path part git, a variable directory", '"$D/git" worktree add x'),
     ("the last path part git, an assigned name", 'B=git; "$D/$B" worktree add x'),
@@ -1115,7 +1125,6 @@ REFUSED += SPLIT_DIRECTORY_ROWS
 SPLIT_DIRECTORY_CONTROLS = [
     ("a quoted directory variable", '"$D/x" worktree add y'),
     ("a quoted directory, the last part outside", '"$D"/x worktree add y'),
-    ("a quoted directory substitution", '"$(cat d)"/x worktree add y'),
     ("a single-quoted literal directory", "'$D'/x worktree add y"),
 ]
 # #91fcb384 controls: the word reading leaves a script the hook cannot read refused when the command spells the phrase, and a file name joined by `_` stays evidence for an unread write.
@@ -2334,6 +2343,19 @@ for temp_name in TEMP_REPO_ADMITTED:
         )
     else:
         print("temp-repo admission planted out: %s refused again" % temp_name)
+
+# c17b78d5.1: the substitution rows the scanner cannot reach yet (#2f71a5d3), reported on every run until the scanner keeps the outer run and they move into REFUSED above.
+for exp_name, exp_cmd in EXPECTED_REFUSED:
+    exp_rc = run_guard(exp_cmd)[0]
+    print(
+        "EXPECTED-REFUSED %s: %s, rc %d (%s)"
+        % (
+            "held" if exp_rc == 2 else "still allowed",
+            exp_name,
+            exp_rc,
+            "the scanner drops the outer run, #2f71a5d3, lease d778be9d-1229",
+        )
+    )
 
 if failures:
     print("\n%d FAILED: %s" % (len(failures), ", ".join(failures[:25])))
