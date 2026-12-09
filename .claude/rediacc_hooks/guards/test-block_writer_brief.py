@@ -438,12 +438,12 @@ CASES = [
         ["BLOCKED"],
     ),
     (
-        "r10 the same overlap without the line refuses",
+        "c15 an overlap with only a never-land lease is admitted without the line (#9428761d)",
         {},
         lambda _r: spawn("Owns: n/n.py" + WHOLE),
-        2,
-        ["fx-never", "never-land"],
+        0,
         [],
+        ["BLOCKED", "fx-never"],
     ),
     (
         "r11 Supersedes-Lease on a lease not held never-land refuses",

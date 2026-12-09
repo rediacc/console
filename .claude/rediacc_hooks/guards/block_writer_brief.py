@@ -379,6 +379,9 @@ def overlaps(planconc, globs, snapshot, shared, exempt, depends, recheck=None):
         )
         owner = str(row.get("owner") or "unknown")
         hold = row.get("hold")
+        if hold and _never_land(hold):
+            # A lease held never-land never lands its edits, so it cannot conflict at landing.
+            continue
         status, why = fresh.get(lease_id) or (row.get("status"), row.get("why"))
         if hold:
             blocked.append(
@@ -386,7 +389,7 @@ def overlaps(planconc, globs, snapshot, shared, exempt, depends, recheck=None):
                 % (
                     lease_id,
                     owner,
-                    " never-land" if _never_land(hold) else "",
+                    "",
                     str(hold.get("reason") or ""),
                     witness,
                 )
