@@ -287,6 +287,7 @@ def _run(tree, *args, env=None):
         capture_output=True,
         text=True,
         check=False,
+        cwd=tree,
         env={**base, **(env or {})},
     )
     assert proc.returncode == 0, proc.stderr

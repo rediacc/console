@@ -41,6 +41,7 @@ from rediacc_ci.dev import (
     land_migrations,
     land_phase,
     land_preflight,
+    land_wait,
 )
 from rediacc_ci.dev import land_resolvers as lr
 
@@ -87,15 +88,11 @@ LAND_LOCK = "rediacc-land.lock"
 LAND_SEQ = "rediacc-land.seq"
 
 
-def _env_seconds(name, default):
-    try:
-        return max(0.0, float(os.environ.get(name, "")))
-    except ValueError:
-        return default
+_env_seconds = land_wait.env_seconds
 
 
-# A land that finds the lock held queues for it this long before it is refused; the tail of a landing whose check already ran waits longer, since refusing it would throw the check away.
-LAND_WAIT = _env_seconds("REDIACC_LAND_LOCK_WAIT", 900.0)
+# A land that finds the lock held queues for it this long before it is refused (`land_wait.LAND_WAIT`, a leaf so `land_queue` can read it without a cycle); the tail of a landing whose check already ran waits longer, since refusing it would throw the check away.
+LAND_WAIT = land_wait.LAND_WAIT
 LAND_TAIL_WAIT = _env_seconds("REDIACC_LAND_TAIL_WAIT", 3600.0)
 LAND_POLL = 2.0
 # One check command past this many seconds is stopped with rc 124 and named as no verdict (0 disables the limit).

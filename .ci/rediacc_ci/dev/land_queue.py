@@ -56,7 +56,7 @@ import threading
 
 from rediacc_ci import log, paths, proc
 from rediacc_ci.core import gh_retry
-from rediacc_ci.dev import git_bounded, land_delta, land_preflight, worktree_land_run
+from rediacc_ci.dev import git_bounded, land_delta, land_preflight, land_wait, worktree_land_run
 
 QUEUE = "rediacc-land-queue.jsonl"
 QUEUE_LOCK = "rediacc-land-queue.lock"
@@ -1402,7 +1402,7 @@ def last_rechecks(common):
 
 
 # How long a re-check's close queues for the land lock before it is refused (worklist #a3e47bf8): refused at once, a close read while another land held the lock was dropped and its area held the next batch's leases. A land's own queue time.
-CLOSE_WAIT = worktree_land_run.LAND_WAIT
+CLOSE_WAIT = land_wait.LAND_WAIT
 
 
 def _close_rows(common, root, head, closing):
