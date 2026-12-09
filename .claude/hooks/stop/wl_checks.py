@@ -3326,6 +3326,132 @@ def red_unrouted_text(rows):
     return "\n".join(lines)
 
 
+# ---- AN OPEN RED AREA WITH NO OWNER (operator ruling ASKED:2026-12-09T14:23Z, worklist item #04927d5f): over the landing logs of 2026-12-09, 49 of 50 repair briefs named no writer tied to a finding, 74 brief blocks read "writers: none", and areas stayed open 20 to 42 hours holding a median of 8 leases each, because nothing ordered a writer onto an area whose brief named nobody. Every area of the green marker's `open_delta` with no owner orders one: an owner is an open, deferred or leased item of any session naming the area or its `REPAIR-<area>` cluster id, or a queued or running land entry marked as its repair (`wl_writersnow.repair_carried`, the same rule the writers-now refill staffs `REPAIR-` clusters by). The order is a ready lease-writer brief built from the area's repair brief, naming the confirmed blamed lease (`land_confirm.brief_lines`) and the writer to resume when the brief names one. It rides the `red-unrouted` key, the same family: a red waiting on no one.
+RED_MARKER = "rediacc-land-green.json"
+RED_CONFIRM_LEDGER = "rediacc-land-confirm.json"
+RED_BRIEF_FIELDS = ("gates", "leases", "files", "writers", "cwd", "rerun")
+
+
+def _red_brief_fields(text):
+    """`{field: value}` of a repair brief's `<field>: <value>` lines for RED_BRIEF_FIELDS, the first of each."""
+    out = {}
+    for line in (text or "").splitlines():
+        field, sep, value = line.partition(": ")
+        if sep and field in RED_BRIEF_FIELDS and field not in out:
+            out[field] = value.strip()
+    return out
+
+
+def _red_ids(value):
+    """The agent or lease ids of a brief's comma-separated line; an untied or empty line (`none ...`) names none."""
+    ids = [v.strip() for v in (value or "").split(",")]
+    return [v for v in ids if RED_AGENT_ID_RE.match(v) and v != "none"]
+
+
+def red_unowned_rows(common, items, repairs=None, confirm_lines=None):
+    """`[row]`, one per open area of the green marker under `common` that no item and no queued repair carries, sorted by area. A row is `{"area", "cluster", "gates", "brief", "fields", "confirmed"}`. `repairs` is a callable returning the areas a queued or running land entry repairs (None: `land_queue.queued_repairs`); `confirm_lines(rows, gates, leases)` is `land_confirm.brief_lines` (None loads it). A marker with nothing open reads no further and loads nothing."""
+    import wl_writersnow
+
+    try:
+        doc = json.loads((pathlib.Path(common) / RED_MARKER).read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return []
+    open_delta = doc.get("open_delta") if isinstance(doc, dict) else None
+    if not isinstance(open_delta, dict) or not open_delta:
+        return []
+    by_area: dict = {}
+    for gate, area in open_delta.items():
+        if isinstance(gate, str) and isinstance(area, str):
+            by_area.setdefault(area, []).append(gate)
+    if repairs is None:
+        import wl_landqueue
+
+        lq = wl_landqueue._land_queue()
+        carried = set(lq.queued_repairs(pathlib.Path(common)))
+    else:
+        carried = set(repairs())
+    if confirm_lines is None:
+        import wl_landqueue
+
+        confirm_lines = wl_landqueue._syspath_ci("rediacc_ci.dev.land_confirm").brief_lines
+    try:
+        ledger = json.loads((pathlib.Path(common) / RED_CONFIRM_LEDGER).read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        ledger = {}
+    rows = []
+    for area in sorted(by_area):
+        if wl_writersnow.repair_carried(items, area, carried):
+            continue
+        slug = re.sub(r"[^A-Za-z0-9._-]+", "-", area).strip("-") or "area"
+        brief = pathlib.Path(common) / RED_BRIEFS_DIR / ("%s.md" % slug)
+        try:
+            fields = _red_brief_fields(brief.read_text(encoding="utf-8", errors="replace"))
+        except FileNotFoundError:
+            brief, fields = None, {}
+        gates = sorted(by_area[area])
+        rows.append(
+            {
+                "area": area,
+                "cluster": wl_writersnow.repair_cluster_id(area),
+                "gates": gates,
+                "brief": str(brief) if brief else "",
+                "fields": fields,
+                "confirmed": confirm_lines(ledger, gates, _red_ids(fields.get("leases"))),
+            }
+        )
+    return rows
+
+
+def red_unowned_text(rows, me8):
+    """The block text: per area, the `--add` line that gives it an owner and a ready lease-writer brief from its repair brief."""
+    lines = [
+        "OPEN RED AREA WITH NO OWNER: %d area(s) of the green marker are open with no item naming "
+        "them, no queued repair entry and no leased writer, so every lease touching them waits at the "
+        "land. Give each one an owner now: resume the named writer, or start a lease writer with the "
+        "brief below (a repair commit carries the `Land-Repair:` trailer):" % len(rows)
+    ]
+    for row in rows:
+        fields, area = row["fields"], row["area"]
+        lines.append("    area %s (gate(s) %s)" % (area, ", ".join(row["gates"])))
+        lines.append(
+            '      TRACK: python3 .claude/hooks/stop/worklist.py --add %s "(%s) %s: repair the open red area %s"'
+            % (me8, me8, row["cluster"], area)
+        )
+        writers = _red_ids(fields.get("writers"))
+        lines.extend(
+            "      RESUME: SendMessage to=%s '%s'"
+            % (writer, RED_RESUME_MESSAGE % (row["brief"] or "of area %s" % area))
+            for writer in writers
+        )
+        lines.append("      BRIEF%s:" % (" (when no writer above takes it)" if writers else ""))
+        lines.append("        Goal: turn gate(s) %s green again." % ", ".join(row["gates"]))
+        lines.append("        Repair brief: %s" % (row["brief"] or "none written"))
+        lines.extend("        %s" % line for line in row["confirmed"])
+        if fields.get("leases"):
+            lines.append("        Blamed leases: %s" % fields["leases"])
+        lines.append("        Owns: %s" % (fields.get("files") or "the files the gate's red names"))
+        lines.append(
+            "        Accept: %s (from %s) rc 0"
+            % (
+                fields.get("rerun") or "npm run ci -- --only %s" % ",".join(row["gates"]),
+                fields.get("cwd") or ".",
+            )
+        )
+        lines.append(
+            "        Commit trailer: Land-Repair: %s; queue: ./run.sh worktree land --queue <lease-id> --me %s --repair %s"
+            % (area, me8, area)
+        )
+    return "\n".join(lines)
+
+
+def red_unowned_stop_rows(root, items):
+    """`red_unowned_rows` for one Stop event, under wl_core's process-free read of the common dir."""
+    dirs = C._repo_git_dirs(root)
+    if dirs is None:
+        return []
+    return red_unowned_rows(dirs[1], items)
+
+
 BRANCH_SYNC_STATES = ("S-CONFLICT", "S-PENDING", "S-NEEDED")
 BRANCH_SYNC_CACHE_NAME = "rediacc-branchsync-stop.json"
 # The answer also expires with the clock, so a state a write outside the key's files changed is read again within this many seconds.
@@ -5781,15 +5907,31 @@ def _stop_roster(ns):
     # A RED NOT ROUTED TO ITS WRITER (operator ruling #c5ade565 (c)): a repair brief names writers of this session and none of them got a SendMessage since it was written.
     try:
         _red_unrouted = red_unrouted_stop_rows(event, session_id, root)
-        if _red_unrouted:
-            vadd(
-                "red-unrouted",
-                False,
-                red_unrouted_text(_red_unrouted),
-                subject=[path for path, _w in _red_unrouted],
-            )
     except Exception as exc:
+        _red_unrouted = []
         note_read_failure("red-unrouted", exc)
+    # AN OPEN RED AREA WITH NO OWNER (item #04927d5f): the same key orders a writer onto it.
+    try:
+        _red_unowned = red_unowned_stop_rows(root, getattr(fold, "items", None) or ())
+    except Exception as exc:
+        _red_unowned = []
+        note_read_failure("red-unrouted", exc)
+    if _red_unrouted or _red_unowned:
+        vadd(
+            "red-unrouted",
+            False,
+            "\n\n".join(
+                filter(
+                    None,
+                    (
+                        _red_unrouted and red_unrouted_text(_red_unrouted),
+                        _red_unowned and red_unowned_text(_red_unowned, me8),
+                    ),
+                )
+            ),
+            subject=[path for path, _w in _red_unrouted]
+            + ["area:%s" % row["area"] for row in _red_unowned],
+        )
 
     # THE TWO BRANCHES OUT OF STEP (operator rulings ASKED 2026-12-05): a landing commit the development branch lacks or cannot take, or a red landing gate a development commit fixed. A FLOOR key, read in both trees; the trial behind it is cached per tip triple, so an unchanged stop reads one file.
     try:
