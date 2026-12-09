@@ -199,9 +199,10 @@ D15. The stable fix for the Windows host keys (operator decision a). The 3.0.1 b
     (corrected 2026-11-27) The handoff of 2026-11-27 answers all three. Findings lesson 6 explains the winget failure, P1 replaces MSYS2 with `rdc tools install rsync`, and the handbook attachment's header keeps the bake inputs out of the tree because of the password. The lead records those lines on #3ccfd0ec and ticks.
 - [ ] LP-hostinger [live] A fresh hostinger receipt after WL3 and WL9: record and tick through `worklist.py --live-proof`.
   Accept: live-proof hostinger renet-live
-- [ ] LP-bench [live] A fresh bench receipt after WL4: deploy the branch to bench with deploy_bench so the regenerated CLI contract is served, then record and tick through `worklist.py --live-proof`.
+- [x] LP-bench [live] A fresh bench receipt after WL4: deploy the branch to bench with deploy_bench so the regenerated CLI contract is served, then record and tick through `worklist.py --live-proof`.
   Accept: live-proof bench account-smoke
   (corrected 2026-11-27) Also after WL17, whose `packages/shared/src/config/network.ts` change rides the same bench deploy.
+    (ticked) 2026-12-09T20:11:40Z by d778be9d: tick-proven: live-proof lp-9a5ec004f29b bench account-smoke rc=0 v=6b037e6c-eec3-4bfc-a4a0-b974b7fcd00b
 - [x] WL16 [writer] Hyper-V NAT subnet per D11 (O6): the hyperv backend defaults `VMNetBase` to 192.168.113 when `VM_NET_BASE` is unset, refuses 192.168.111 and 192.168.112 naming 192.168.113, and reports an existing `Get-NetNat` with another prefix; the KVM default stays 192.168.111.
     Owns: private/renet/pkg/infra/opsconfig/hyperv_net.go, private/renet/pkg/infra/opsconfig/hyperv_net_test.go, private/renet/pkg/infra/opsconfig/config.go (one call), private/renet/pkg/infra/vm/hyperv/netnat.go, private/renet/pkg/infra/vm/hyperv/netnat_test.go, private/renet/pkg/infra/vm/hyperv/driver.go (one call), private/renet/pkg/i18n/locales/**
     Needs: none

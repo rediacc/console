@@ -107,8 +107,9 @@ Facts read 2026-11-16 on 1104-1:
 - [ ] X1 [lead] Bench: a VERIFIED `npm run vm:check -- --changed` on the head tree, then `PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench` (applies 0089), then one non-US and one US portal acceptance by two throwaway users, read back from the bench D1 and deleted afterwards.
   Local-route: vm-check, deploy-bench, d1-migrations -- the branch tree is proved on the fleet and deployed to bench from this checkout, and both acceptances are sent and read from this machine or a hostinger vantage
   Owns: none (runs only). Accept: `wrangler d1 execute account-bench --remote` selecting `consent_variant, resolved_country, country_source, privacy_version` for the two users shows one row `DEFAULT`, the lead's country, `geo`, and one row `US` with source `geo` (country `US`) or `fallback`, both with the privacy version in force, and `GET /portal/terms` answered the matching `consentVariant` before each accept; the evidence names each vantage and its `cdn-cgi/trace` `loc` (O5).
-- [ ] LP-bench [live] Fresh bench receipt after X1, recorded and ticked through `worklist.py --live-proof`.
+- [x] LP-bench [live] Fresh bench receipt after X1, recorded and ticked through `worklist.py --live-proof`.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-09T20:11:38Z by d778be9d: tick-proven: live-proof lp-a8b0df6767f1 bench account-smoke rc=0 v=6b037e6c-eec3-4bfc-a4a0-b974b7fcd00b
 
 ## Concurrency
 - **L** (www catalogs): L1 and L2 share no file; both land with G1, because check 5 and the generated module need every locale.

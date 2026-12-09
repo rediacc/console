@@ -60,8 +60,9 @@ Today `rdc vscode connect --browser` serves code-server from inside the repo san
 - [x] LP-hostinger [live] Fresh hostinger receipt after V1-V3 land.
   Accept: live-proof hostinger renet-live
     (ticked) 2026-11-24T00:03:03Z by ace763dd: live-proof lp-79199c7af404 VERIFIED rc=0 on hostinger at head commit d5c8422010, vm:check vmc-11232310-742652 VERIFIED (278 assertions, renet phase); PLAN-vscode-browser-exposure.md box de4e368a proven live on hostinger
-- [ ] LP-bench [live] Fresh bench receipt after V4 lands.
+- [x] LP-bench [live] Fresh bench receipt after V4 lands.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-09T20:11:39Z by d778be9d: tick-proven: live-proof lp-859d0ac351b4 bench account-smoke rc=0 v=6b037e6c-eec3-4bfc-a4a0-b974b7fcd00b
 
 ## Risks
 

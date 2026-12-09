@@ -383,9 +383,10 @@ Activity lists (Settings latest activity, Vault recent activity) show a sentence
 
 - [ ] L1 [live] On the eu bench with the branch deployed (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`): the Terminal pill opens the input and the popup keeps one height while typing, a run lands in Runs, a failed `machine status` on an unpinned machine shows the sentence, "Run fix" and the feedback card once, its details page shows the lock wall until unlock and opens with the dock closed, "Run again" prefills and "Run now" reruns the author's own `machine status`, a teammate's run opens and another team's run gives the neutral page, the Settings groups, Account tabs and Notifications title hold, the Inventory credits tile matches the org's provider state, and the Settings "Active sessions" count is broken down by kind (browser vs CLI login) with the result written back to Context 23. Accept: screenshots, the network log of the details page and the session breakdown recorded in the box tick.
   Needs: bench-deploy
-- [ ] LP-bench [live] Deploy the branch's account Worker to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) once L1 holds, and record the account smoke on that tree. Accept: `live_proof record` VERIFIED.
+- [x] LP-bench [live] Deploy the branch's account Worker to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) once L1 holds, and record the account smoke on that tree. Accept: `live_proof record` VERIFIED.
   Accept: live-proof bench account-smoke
   Needs: bench-deploy
+    (ticked) 2026-12-09T20:11:35Z by d778be9d: tick-proven: live-proof lp-2d4fb3f93e5d bench account-smoke rc=0 v=6b037e6c-eec3-4bfc-a4a0-b974b7fcd00b
 
 ## Not in scope, already fixed, or closed by a ruling
 

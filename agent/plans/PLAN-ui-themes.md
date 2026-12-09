@@ -70,10 +70,11 @@ Accept commands that name `npx vitest run` run as `cd private/account/web && npx
 
 ### P3: live proof
 
-- [ ] THL1 [live] The branch account Worker deployed to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`); each of the 12 Theme entries (System, Light, Dark and the nine styles) applied from the user menu to one chat with a finished and a failed run card; screenshots saved to agent/programs/ui-refresh/state/screenshots/themes/ beside the brief's set; the done marks are green and the failed marks use the moved danger hue in Watcher · Red and Warmth. Owns (1): agent/programs/ui-refresh/state/screenshots/themes/**.
+- [x] THL1 [live] The branch account Worker deployed to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`); each of the 12 Theme entries (System, Light, Dark and the nine styles) applied from the user menu to one chat with a finished and a failed run card; screenshots saved to agent/programs/ui-refresh/state/screenshots/themes/ beside the brief's set; the done marks are green and the failed marks use the moved danger hue in Watcher · Red and Warmth. Owns (1): agent/programs/ui-refresh/state/screenshots/themes/**.
   Accept: live-proof bench account-smoke
   Depends on: TH1, TH2, TH3, TH6, TH7, PLAN-app-chrome.md#AC5.
   Brief: package/reference/screenshots/themes/*.jpg (the before and target set); package/docs/07-agent-workflow.md section 4 (bench live proof in Light and in one dark style); package/reference/preview/README.md (the preview scripts are a visual reference only and are never ported or run for this proof).
+    (ticked) 2026-12-09T20:11:26Z by d778be9d: tick-proven: live-proof lp-61c9f3cff8fa bench account-smoke rc=0 v=6b037e6c-eec3-4bfc-a4a0-b974b7fcd00b
 
 ## Risks
 

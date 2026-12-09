@@ -74,10 +74,11 @@ D10. **Strings.** Code boxes add English keys only; AU12 translates through the 
   Depends on: PLAN-tooling-code-reduction.md#CR2.
   Accept: `npm run check:ci-region-consistency` rc 0 on the tree, and its selftest fails the control fixture with no AUDIT_BUCKET; the region-consistency gate tests under .ci/rediacc_ci/tests/gates pass under `npm run check:ci-pytest` rc 0.
     (ticked) 2026-11-25T21:40:26Z by d778be9d: AU3 landed 3e6cdfcded; check:ci-region-consistency rc 0 (80 controls), account tsc rc 0, cron and dispatch tests pass. DEPS-WAIVED: prerequisites landed
-- [ ] AU4 [lead] Create the audit buckets of the four targets with a 730-day expiry rule (`npx wrangler r2 bucket create <name>` with `--jurisdiction eu` for eu, then `npx wrangler r2 bucket lifecycle add`), bench first, production before the first production deploy carrying AU3.
+- [x] AU4 [lead] Create the audit buckets of the four targets with a 730-day expiry rule (`npx wrangler r2 bucket create <name>` with `--jurisdiction eu` for eu, then `npx wrangler r2 bucket lifecycle add`), bench first, production before the first production deploy carrying AU3.
   Owns: none -- Cloudflare resources only, no tracked file
   Depends on: none.
   Accept: `npx wrangler r2 bucket lifecycle list <name>` shows the 730-day rule for each of the four buckets, quoted in the tick.
+    (ticked) 2026-12-09T20:06:31Z by d778be9d: all six audit buckets list rule audit-expire-730d (Expire objects after 730 days, all prefixes), rc=0, npx wrangler r2 bucket lifecycle list via bws profile deploy-workers, 20:08Z; bucket names at workers/account/wrangler.eu.toml:81 commit:3e6cdfcded
 - [x] AU5 [writer] Account emitters per D4 and Context 3: `/console/exec` mints and forwards `requestId` and writes `console.command.run`; `/audit-events` writes `console.command.result` for an event with `requestId`; `config.push` and `config.version.restore` carry `orgId` and write `console.config.saved`.
   Owns: private/account/src/routes/console.ts, private/account/src/routes/license.ts, private/account/src/services/config.service.ts, private/account/tests/integration/console-audit-emit.test.ts
   Depends on: AU2, PLAN-console-confirm-stepup.md#CF3.

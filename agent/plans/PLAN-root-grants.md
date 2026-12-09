@@ -301,8 +301,9 @@ Order:
 
 ### Live: bench first
 
-- [ ] LP-bench [live] Fresh bench receipt after S1 reached the eu bench through `deploy_bench --region eu`. Local-route: deploy-bench -- deploy_bench pushes the branch's account Worker to the eu bench from this machine.
+- [x] LP-bench [live] Fresh bench receipt after S1 reached the eu bench through `deploy_bench --region eu`. Local-route: deploy-bench -- deploy_bench pushes the branch's account Worker to the eu bench from this machine.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-09T20:11:31Z by d778be9d: tick-proven: live-proof lp-8659081cc63a bench account-smoke rc=0 v=6b037e6c-eec3-4bfc-a4a0-b974b7fcd00b
 - [x] LB-eu [live] Apply on bench eu after `npm run login:bench -- --region eu`, then the dry-run shows no drift. Local-route: deploy-bench -- the route reaches the eu bench by deploy_bench and the tool runs from this machine. Accept: `PYTHONPATH=.ci python3 -m rediacc_ci.ops.root_grants --target bench-eu --apply` rc 0 printing `BOOKMARK account-bench`, then `PYTHONPATH=.ci python3 -m rediacc_ci.ops.root_grants --target bench-eu` rc 0.
     (ticked) 2026-11-23T09:15:56Z by ace763dd: LB-eu bench-eu root_grants --apply rc 0 then dry-run rc 0, actions=0 (no BOOKMARK printed at zero actions by design), /tmp/bench-live4/rg-eu-*.log
 - [x] LB-us [live] The same on bench us after `deploy_bench --region us` and `npm run login:bench -- --region us`. Local-route: deploy-bench -- the route reaches the us bench by deploy_bench and the tool runs from this machine. Accept: `PYTHONPATH=.ci python3 -m rediacc_ci.ops.root_grants --target bench-us --apply` rc 0, then `PYTHONPATH=.ci python3 -m rediacc_ci.ops.root_grants --target bench-us` rc 0.

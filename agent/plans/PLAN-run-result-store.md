@@ -70,10 +70,11 @@ Web accept commands run as `cd private/account/web && npx vitest run <path>`, ac
 
 ### P2: live proof
 
-- [ ] RSL1 [live] The branch account and proxy Workers and the CLI executor deployed to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.deploy.deploy_proxy --target bench` and `PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`); from the chat, `rdc machine status <machine> --repositories` runs to the end; after a reload the run card's Result tab draws the same rows as live and Output offers "Copy" (or "Copy (partial)" for a cut result); `GET /console/runs/<id>` shows no tail and a pointer; the object exists under `run/<orgId>/<runId>/<attempt>`; a teammate on a second device opens the same result. Recorded with `live_proof record`.
+- [x] RSL1 [live] The branch account and proxy Workers and the CLI executor deployed to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.deploy.deploy_proxy --target bench` and `PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`); from the chat, `rdc machine status <machine> --repositories` runs to the end; after a reload the run card's Result tab draws the same rows as live and Output offers "Copy" (or "Copy (partial)" for a cut result); `GET /console/runs/<id>` shows no tail and a pointer; the object exists under `run/<orgId>/<runId>/<attempt>`; a teammate on a second device opens the same result. Recorded with `live_proof record`.
   Accept: live-proof bench account-smoke
   Depends on: RS3, RS4, RS5, PLAN-chat-surface.md#CS2.
   Brief: package/docs/06-findings.md F2 (the reload that lost the table); package/reference/screenshots/chat/01-after-result-tab.jpg and 03-output-tab-copy-partial.png (what the card shows after the reload); package/docs/07-agent-workflow.md section 4 (bench live proof).
+    (ticked) 2026-12-09T20:11:27Z by d778be9d: tick-proven: live-proof lp-1ba17ef4bdfe bench account-smoke rc=0 v=6b037e6c-eec3-4bfc-a4a0-b974b7fcd00b
 
 ## Risks
 

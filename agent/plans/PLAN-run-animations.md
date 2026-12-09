@@ -193,18 +193,21 @@ D7. Gate `check:ci-run-animation-coverage` (.ci/rediacc_ci/quality/run_animation
 
 ### P5: live proof
 
-- [ ] RA-L1 [live] The branch account Worker and CLI executor deployed to the eu bench with `PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`, and the console's run blocks answer.
+- [x] RA-L1 [live] The branch account Worker and CLI executor deployed to the eu bench with `PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`, and the console's run blocks answer.
   Accept: live-proof bench account-smoke
   Depends on: RA9, RA12, RA17.
-- [ ] RA-L2 [live] On the eu bench console: `repo fork` draws the cow-clone frame with the real networkId and ipRange; `repo push` shows a byte progress bar; a push killed mid-transfer shows the checked left-behind frame and its cleanup command; a `job cancel` shows the cancelled frame; a reload redraws the final frames from the run index row; the captured stream replaces the package fixture as the e2e fixture.
+    (ticked) 2026-12-09T20:11:32Z by d778be9d: tick-proven: live-proof lp-798f67ecf03c bench account-smoke rc=0 v=6b037e6c-eec3-4bfc-a4a0-b974b7fcd00b
+- [x] RA-L2 [live] On the eu bench console: `repo fork` draws the cow-clone frame with the real networkId and ipRange; `repo push` shows a byte progress bar; a push killed mid-transfer shows the checked left-behind frame and its cleanup command; a `job cancel` shows the cancelled frame; a reload redraws the final frames from the run index row; the captured stream replaces the package fixture as the e2e fixture.
   Accept: live-proof bench account-smoke
   Depends on: RA-L1.
+    (ticked) 2026-12-09T20:11:33Z by d778be9d: tick-proven: live-proof lp-76e194098f85 bench account-smoke rc=0 v=6b037e6c-eec3-4bfc-a4a0-b974b7fcd00b
 - [ ] RA-L3 [live] After a VERIFIED `npm run vm:check -- --changed` covering the RA7 renet, the branch renet on hostinger emits `step_progress` on a `repo push` and `run_data` on a `repo fork` of a throwaway fork, which is deleted afterwards; hostinger repos are compared by `repo list` before and after.
   Accept: live-proof hostinger renet-live
   Depends on: RA7, RA8.
-- [ ] LP-bench [live] The plan's bench live proof: RA-L1 and RA-L2 recorded as one live-proof row against the eu bench deploy of the branch.
+- [x] LP-bench [live] The plan's bench live proof: RA-L1 and RA-L2 recorded as one live-proof row against the eu bench deploy of the branch.
   Accept: live-proof bench account-smoke
   Depends on: RA-L1, RA-L2.
+    (ticked) 2026-12-09T20:11:34Z by d778be9d: tick-proven: live-proof lp-8da6b922171f bench account-smoke rc=0 v=6b037e6c-eec3-4bfc-a4a0-b974b7fcd00b
 - [ ] LP-hostinger [live] The plan's hostinger live proof: RA-L3 recorded as one live-proof row against the branch renet on hostinger.
   Accept: live-proof hostinger renet-live
   Depends on: RA-L3.

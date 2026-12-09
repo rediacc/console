@@ -130,10 +130,11 @@ Facts re-read on 2026-12-06 in /home/developer/console, branch 1121-1. A writer 
 
 - [ ] CK18 [lead] Coordinate with the owners of the plans this one meets, one worklist item each: PLAN-sma-chat-loop adds the system-prompt sentence that replaces `ATTACH_WINDOW_NOTE` in the CK9 landing and builds its search index from command-cards.generated.json; PLAN-detached-jobs records that `ATTACH_WINDOW_NOTE` leaves the descriptions (its open boxes are live only); PLAN-ui-findings-docs-proof records that per-command pages are additive to its R1. Accept: the three item ids named in the tick evidence
   Depends on: none.
-- [ ] LP-bench [live] Deploy the branch's account Worker to the eu bench after the CK19 vm:check and record the account smoke receipt for the registry join, the contract rules and the restore target.
+- [x] LP-bench [live] Deploy the branch's account Worker to the eu bench after the CK19 vm:check and record the account smoke receipt for the registry join, the contract rules and the restore target.
   Accept: live-proof bench account-smoke
   Needs: bench-deploy
   Depends on: CK19.
+    (ticked) 2026-12-09T20:11:25Z by d778be9d: tick-proven: live-proof lp-54e7b37b9505 bench account-smoke rc=0 v=6b037e6c-eec3-4bfc-a4a0-b974b7fcd00b
 - [ ] LP-hostinger [live] Through `./rdc.sh --config eu-bench`, record the renet-live receipt on hostinger for the CLI rule validator and the renamed MCP keys.
   Accept: live-proof hostinger renet-live machine=hostinger
   Needs: verified-vmcheck

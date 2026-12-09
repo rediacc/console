@@ -175,10 +175,11 @@ A box that fixes a finding with a private-record id lands its failing test and i
 - [ ] GR23 [writer] Translations of the human-facing keys this plan adds (the `repo recovery` help in cli.json, the aiGuards namespace) into the 12 other locales per docs/i18n/CONVENTIONS.md, so nothing merges half-translated (R2, L1b); these strings are not tuning text (R7).
   Depends on: GR13, GR10, GR20.
   Accept: `npm run check:i18n && npm run check:ci-cli-contract-coverage` rc 0
-- [ ] LP-bench [live] Deploy the branch's account Worker and executor to the eu bench, then in the bench chat in Skip mode, on a disposable original repo created for the run and removed after (never on a bench repo another check reads): ask to delete it and see the recovery-point refusal, the model's commit, the run without a card and the way back; ask to deprovision a machine and see the off-machine copy check and the typed confirmation; propose a `permit` command and run it after one tap; read a file through exec and see the refusal naming `repo cat`.
+- [x] LP-bench [live] Deploy the branch's account Worker and executor to the eu bench, then in the bench chat in Skip mode, on a disposable original repo created for the run and removed after (never on a bench repo another check reads): ask to delete it and see the recovery-point refusal, the model's commit, the run without a card and the way back; ask to deprovision a machine and see the off-machine copy check and the typed confirmation; propose a `permit` command and run it after one tap; read a file through exec and see the refusal naming `repo cat`.
   Depends on: GR9, GR12, GR16, GR19, GR20, GR26.
   Accept: live-proof bench account-smoke
   Needs: bench-deploy
+    (ticked) 2026-12-09T20:11:29Z by d778be9d: tick-proven: live-proof lp-9f1e4f8cf9d7 bench account-smoke rc=0 v=6b037e6c-eec3-4bfc-a4a0-b974b7fcd00b
 - [ ] LP-hostinger [live] Through `./rdc.sh --config eu-bench` on hostinger, on a disposable test repo: make a recovery point, run `rdc repo recovery list` and `prune` and see each removed point printed, and see `repo gc --apply` refuse while a live point exists.
   Depends on: GR12, GR13.
   Accept: live-proof hostinger renet-live

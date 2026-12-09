@@ -119,11 +119,12 @@ Every line below was re-read in /home/developer/console on 2026-12-06. Discovery
   Depends on: CL3, CL4, CL5, CL7, CL8, CL10, CL13.
   Local-route: vm-check, deploy-bench -- the branch tree is proved on the fleet and deployed to bench from this checkout
     (ticked) 2026-12-07T03:37:01Z by d778be9d: tick-proven: live-proof lp-e8d8383228d2 bench cli-bench rc=0 v=cli:f2d22e346b9f825e76b0b1607c325601aa3193f0
-- [ ] CL-L1 [live] The account receipt for the web side on the same bench deploy: the ProfileForm context field saves, and the mode picker switches a conversation to Auto and back, with Skip absent under a policy that disables it.
+- [x] CL-L1 [live] The account receipt for the web side on the same bench deploy: the ProfileForm context field saves, and the mode picker switches a conversation to Auto and back, with Skip absent under a policy that disables it.
   Accept: live-proof bench account-smoke
   Needs: bench-deploy
   Depends on: CL11, CL16, PLAN-chat-surface.md#206b82c9. CS7 carries the picker row.
   Local-route: deploy-bench -- the account Worker is deployed to bench from this checkout
+    (ticked) 2026-12-09T20:11:36Z by d778be9d: tick-proven: live-proof lp-e26d326385c0 bench account-smoke rc=0 v=6b037e6c-eec3-4bfc-a4a0-b974b7fcd00b
 
 ## Risks
 

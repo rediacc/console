@@ -96,10 +96,11 @@ A box that fixes a finding with a private-record id lands its failing test and i
 - [ ] SC15 [lead] Read the AI Gateway log retention for each regional gateway and delete or expire stored payload logs older than the SC9 deploy, recording the gateway ids and the action in the tick evidence; operator-only if the API token lacks the scope (door:operator-only).
   Depends on: SC9.
   Accept: the tick evidence names each of the three gateway ids with the API answer of the delete or expiry call
-- [ ] LP-bench [live] Deploy the branch's account Worker, executor and proxy Worker to the eu bench; on a bench org on the Rediacc tier, on a disposable repo made for the run, run a turn that reads a canary secret: the page shows the value behind a "hidden from AI" chip, the reply names only the placeholder, and the gateway log entry for the request carries metadata and no payload.
+- [x] LP-bench [live] Deploy the branch's account Worker, executor and proxy Worker to the eu bench; on a bench org on the Rediacc tier, on a disposable repo made for the run, run a turn that reads a canary secret: the page shows the value behind a "hidden from AI" chip, the reply names only the placeholder, and the gateway log entry for the request carries metadata and no payload.
   Depends on: SC5, SC6, SC7, SC8, SC9.
   Accept: live-proof bench account-smoke
   Needs: bench-deploy
+    (ticked) 2026-12-09T20:11:28Z by d778be9d: tick-proven: live-proof lp-8c45b6dc07ba bench account-smoke rc=0 v=6b037e6c-eec3-4bfc-a4a0-b974b7fcd00b
 
 ## Risks
 
