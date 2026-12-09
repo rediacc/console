@@ -1037,6 +1037,176 @@ def test_start_round_records_the_queue_signature(tmp_path):
     assert row["open_sig"] is None
 
 
+# ---- the round skip (agent/plans/PLAN-stop-hook-retro-20261209.md R20261209.5) ----
+#
+# 171 turns re-ordered a round over an exhausted survey because any tick moved the queue signature. `start_round` now writes the round's sets beside the survey (`<survey stem>.sigs`: the open sigs, the open finding ids at or above the block threshold, the standing hold ids), and `capacity` calls the queue moved only on an added sig, an added threshold finding or a released hold. Ticks alone do not count; an unreadable sidecar does. Each case has a control.
+
+
+def _sidecar(tmp_path, sigs=("aaaaaaaa", "bbbbbbbb"), findings=(), holds=()):
+    path = tmp_path / "s.sigs"
+    path.write_text(
+        json.dumps({"sigs": list(sigs), "findings": list(findings), "holds": list(holds)}),
+        encoding="utf-8",
+    )
+    return path
+
+
+def _skip(tmp_path, now_sigs, now_findings=(), holds=(), extra_items=(), sidecar=True):
+    """`assess` over the exhausted world whose round names a sidecar (`_sidecar` with `holds`), the queue now `now_sigs` and `now_findings`. The legacy signature reads as moved on every call, so only the sets decide."""
+    tmp_path.mkdir(parents=True, exist_ok=True)
+    path = _sidecar(tmp_path, holds=holds) if sidecar else tmp_path / "s.sigs"
+    rows, items, now = _exhausted_world(tmp_path, open_sig="old", sets=str(path))
+    cap = WN.capacity(
+        rows,
+        "deadbeef",
+        tmp_path,
+        items + list(extra_items),
+        2,
+        set,
+        now,
+        sig_now=lambda: "new",
+        mem_gb=lambda: None,
+        agents=lambda: {"a-live"},
+        bound=set,
+        red=dict,
+        overlap=lambda _clusters: {},
+        sets_now=lambda: {"sigs": list(now_sigs), "findings": list(now_findings)},
+    )
+    assert cap["read"]
+    assert cap["free"] == []
+    return WN.assess(False, OPEN, cap), cap
+
+
+def test_ticks_alone_do_not_order_a_round(tmp_path):
+    (got, cap) = _skip(tmp_path, ["aaaaaaaa"])
+    assert got == ("", "")
+    assert cap["moved"] is False
+
+
+def test_an_added_sig_orders_a_round(tmp_path):
+    (got, cap) = _skip(tmp_path, ["aaaaaaaa", "cccccccc"])
+    assert got == ("due", WN.WHY_EXHAUSTED % "r1")
+    assert "cccccccc" in cap["moved_why"]
+
+
+def test_an_added_threshold_finding_orders_a_round(tmp_path):
+    assert _skip(tmp_path, ["aaaaaaaa", "bbbbbbbb"], ["7d8f46bb.2"])[0][0] == "due"
+
+
+def test_a_released_hold_orders_a_round_and_a_standing_one_does_not(tmp_path):
+    first = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    hold = {
+        "id": "h1",
+        "state": " ",
+        "owner": "deadbeef",
+        "text": "runner-hold:CL-Z -- its files are in lease 1",
+        "first": first,
+        "upd": first,
+    }
+    standing = _skip(tmp_path / "a", OPEN_SIGS, holds=["CL-Z"], extra_items=[hold])
+    assert standing[0] == ("", "")
+    released = _skip(tmp_path / "b", OPEN_SIGS, holds=["CL-Z"])
+    assert released[0][0] == "due"
+    assert "CL-Z" in released[1]["moved_why"]
+
+
+def test_an_unreadable_sidecar_counts_as_moved(tmp_path):
+    assert _skip(tmp_path / "missing", OPEN_SIGS, sidecar=False)[0][0] == "due"
+    (tmp_path / "bad").mkdir()
+    (tmp_path / "bad" / "s.sigs").write_text("{not json", encoding="utf-8")
+    rows, items, now = _exhausted_world(tmp_path / "bad", sets=str(tmp_path / "bad" / "s.sigs"))
+    cap = WN.capacity(
+        rows,
+        "deadbeef",
+        tmp_path / "bad",
+        items,
+        2,
+        set,
+        now,
+        mem_gb=lambda: None,
+        agents=lambda: {"a-live"},
+        bound=set,
+        red=dict,
+        overlap=lambda _clusters: {},
+        sets_now=lambda: {"sigs": list(OPEN_SIGS), "findings": []},
+    )
+    assert cap["moved"] is True
+
+
+def test_start_round_writes_the_sets_beside_the_survey(tmp_path):
+    items, reviews, reports = fixture_world()
+    items = [
+        *items,
+        {
+            "id": "h1",
+            "state": " ",
+            "owner": ME8,
+            "text": "runner-hold:CL-Z -- waits",
+            "first": "2026-11-23T17:50:00Z",
+            "upd": "2026-11-23T17:50:00Z",
+        },
+    ]
+    survey = tmp_path / "wn" / "1121-1-20261209T1400Z.md"
+    row, _text = WN.start_round(
+        tmp_path,
+        ME8,
+        str(survey),
+        NOW,
+        items,
+        reviews,
+        lambda _s: reports,
+        sig_now=lambda: "s" * 64,
+        sets_now=lambda: {"sigs": ["bbbbbbbb", "aaaaaaaa"], "findings": ["F9.1"]},
+    )
+    sidecar = tmp_path / "wn" / "1121-1-20261209T1400Z.sigs"
+    assert row["sets"] == str(sidecar)
+    assert json.loads(sidecar.read_text(encoding="utf-8")) == {
+        "sigs": ["aaaaaaaa", "bbbbbbbb"],
+        "findings": ["F9.1"],
+        "holds": ["CL-Z"],
+    }
+
+    # A sets read that raises writes no sidecar (and removes a stale one), so the round reads as moved.
+    def boom():
+        raise RuntimeError("no queue")
+
+    row, _text = WN.start_round(
+        tmp_path, ME8, str(survey), NOW, items, reviews, lambda _s: reports, sets_now=boom
+    )
+    assert not sidecar.exists()
+    assert "no queue" in row["sets_error"]
+
+
+def test_the_threshold_findings_are_the_blocking_open_ones():
+    def finding(fid, severity, klass="bug", resolution="open"):
+        return RV.Finding(
+            id=fid,
+            severity=severity,
+            file="x.py",
+            line=1,
+            anchor="x",
+            claim="c",
+            resolution=resolution,
+            klass=klass,
+        )
+
+    rec = (
+        pathlib.Path("r.md"),
+        RV.Review(
+            sha="ab" * 20,
+            reviewed_at=IN_WINDOW,
+            findings=[
+                finding("a.1", "high"),
+                finding("a.2", "medium"),
+                finding("a.3", "low", klass="security"),
+                finding("a.4", "critical", resolution="fixed | abc1234 | x"),
+            ],
+        ),
+    )
+    assert WN.blocking_finding_ids([rec], {"block_at": "high"}) == ["a.1", "a.3"]
+    assert WN.blocking_finding_ids([rec], {"block_at": "medium"}) == ["a.1", "a.2", "a.3"]
+
+
 # ---- wl_writersnow: the REFILL demand reads host memory (hint 4ae3cc79) ----
 #
 # On 2026-12-03 a 9-agent wave in one 31 GB pane made systemd-oomd kill the desktop app, while the CAPACITY_FLOOR of 12 live writers still asked for more. The REFILL asks for at most (available GB - MEM_SPARE_GB) // WRITER_MEM_GB more writers (docs/workstation-resources.md section 9). Each case has a control that keeps the old demand.

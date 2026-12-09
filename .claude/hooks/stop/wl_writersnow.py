@@ -10,7 +10,9 @@ THE LIVE STAFFING (operator order 2026-11-27). Rounds r77 to r81 each ended "no 
 
 THE MECHANICAL READY VERDICT (operator order 2026-12-02). A survey's held clusters are its agent's reading, and on 2026-12-02 six rounds held or dropped eleven pricing `[writer]` boxes that `wl_boxready.ready_boxes` named ready. `start_round` writes that verdict beside the survey (`<survey stem>-ready.md`) for the survey agent, and `capacity` adds every ready box the survey left out of its startable clusters to the free work, one `READY-<plan>` cluster per plan (`missed_ready`). A box the survey's section 1 routed to a non-writer group (PRESENT, LIVE-*, GITHUB, TIME, OPERATOR) stays with that group, and a plan the survey names nowhere is outside a filtered round's scope (review 7d8f46bb.2, .4).
 
-THE MOVEMENT TEST (agent/plans/PLAN-stop-hook-retro-20261202.md R20261202.2). An exhausted survey, or one REFRESH_TICKS of whose boxes read ticked, asks for a new round only once something moved since its round started: a change in the queue signature `start_round` records as `open_sig` (a sha256 over the sorted open Promoted sigs and the sorted ids of the open review findings), which every tick since the start changes. A landing that ticks nothing and brings no finding is not movement; HEAD time no longer counts, since 11 rounds of 2026-11-26 re-sorted 347 unchanged boxes while HEAD moved on every one; and a tick the survey's tables still list is no movement by itself, since a box ticked before the round started (a working-tree tick the survey read as IN-LEASE) ordered four re-surveys of an unchanged queue on 2026-12-03.
+THE MOVEMENT TEST (agent/plans/PLAN-stop-hook-retro-20261202.md R20261202.2). An exhausted survey, or one REFRESH_TICKS of whose boxes read ticked, asks for a new round only once something moved since its round started: a change in the queue signature `start_round` records as `open_sig` (a sha256 over the sorted open Promoted sigs and the sorted ids of the open review findings), which every tick since the start changes. A landing that ticks nothing and brings no finding is not movement; HEAD time no longer counts, since 11 rounds of 2026-11-26 re-sorted 347 unchanged boxes while HEAD moved on every one; and a tick the survey's tables still list is no movement by itself, since a box ticked before the round started (a working-tree tick the survey read as IN-LEASE) ordered four re-surveys of an unchanged queue on 2026-12-03. The signature still moved on every tick and every finding, and 171 turns re-ordered a round over an exhausted survey in the window of agent/plans/PLAN-stop-hook-retro-20261209.md, so a round now also writes its sets beside its survey (`<survey stem>.sigs`: open sigs, threshold findings, standing holds) and `capacity` reads movement from them alone (`sets_moved`): an added sig, an added threshold finding or a released hold; the signature test remains for a row with no sidecar.
+
+THE STEERING (operator ruling ASKED:2026-12-09T13:53Z, item #98a26e6f). A free cluster the land's red limit would hold back (`steer_red`, an open area of the green marker) or whose files an unlanded lease already changed (`steer_overlap`, the lease snapshot the spawn guard reads) is not offered, and an open area whose repair nothing carries is offered as a `REPAIR-<area>` cluster. The refill floor and the writer cap are unchanged.
 
 THE MEMORY CAP (hint 4ae3cc79, 2026-12-03: a 9-agent wave in one 31 GB pane made systemd-oomd kill the desktop app). The floor of CAPACITY_FLOOR live writers is a trigger sized for slots, not for RAM, so the REFILL demand also reads MemAvailable: it asks for at most (available GB - MEM_SPARE_GB) / WRITER_MEM_GB more writers, and for none below that (docs/workstation-resources.md section 9).
 
@@ -429,6 +431,7 @@ def due(rows, session, now, open_boxes, loop=None, root=None, live=None) -> tupl
 OPEN_COUNT_FILE = "promoted-open"
 BOX_SIGS_FILE = "promoted-box-sigs"
 REVIEW_IDS_FILE = "review-open-ids"
+BLOCKING_IDS_FILE = "review-blocking-ids"
 PERSISTED_KEEP = 8
 
 
@@ -1637,6 +1640,24 @@ def current_queue_sig(root, records=None) -> str | None:
 
 def open_review_ids(root) -> list[str]:
     """`open_finding_ids` of `gather_reviews(root)`, kept under the sha256 of the branch and every entry of its review directory (name, size, mtime) and `wl_boxready.code_stamp`: a directory nothing was written to is not parsed again (3648 review files, 1.3 s, on 2026-12-07)."""
+    return _kept_review_ids(root, REVIEW_IDS_FILE, "", open_finding_ids)
+
+
+def open_blocking_review_ids(root) -> list[str]:
+    """`blocking_finding_ids` of `gather_reviews(root)` at the review config's `block_at`, kept the way `open_review_ids` is, the threshold part of the key."""
+    import wl_review
+
+    cfg = wl_review.load_config(root)
+    return _kept_review_ids(
+        root,
+        BLOCKING_IDS_FILE,
+        str(cfg.get("block_at")),
+        lambda records: blocking_finding_ids(records, cfg),
+    )
+
+
+def _kept_review_ids(root, name, extra, pick) -> list[str]:
+    """`pick(gather_reviews(root))`, kept in the verdict store `name` under the sha256 of the branch, every entry of its review directory (name, size, mtime), `extra` and `wl_boxready.code_stamp`."""
     import wl_boxready as BR
     import wl_review
 
@@ -1648,15 +1669,93 @@ def open_review_ids(root) -> list[str]:
             os.path.realpath(str(root)),
             branch,
             BR.stat_rows(folder) if folder is not None else [],
+            extra,
             BR.code_stamp(),
         ]
     )
-    kept = BR.verdict_get(REVIEW_IDS_FILE, root, key)
+    kept = BR.verdict_get(name, root, key)
     if isinstance(kept, list):
         return [str(i) for i in kept]
-    ids = open_finding_ids(gather_reviews(root))
-    BR.verdict_put(REVIEW_IDS_FILE, root, key, ids, keep=PERSISTED_KEEP)
+    ids = list(pick(gather_reviews(root)))
+    BR.verdict_put(name, root, key, ids, keep=PERSISTED_KEEP)
     return ids
+
+
+def blocking_finding_ids(records, cfg) -> list[str]:
+    """The sorted ids of the open findings of `records` (`wl_review.dir_records` pairs) that block at `cfg["block_at"]` (`wl_review.finding_blocks`: at or above that severity, or of class `security` at any)."""
+    import wl_review
+
+    rank = wl_review.SEV_RANK.get(str(cfg.get("block_at")), wl_review.SEV_RANK["high"])
+    out = set()
+    for _path, review in records or ():
+        for f in getattr(review, "findings", None) or ():
+            if getattr(f, "resolution", OPEN_FINDING) != OPEN_FINDING:
+                continue
+            if f.severity in wl_review.SEV_RANK and wl_review.finding_blocks(f, rank):
+                out.add(str(f.id))
+    return sorted(out)
+
+
+# ---- the round skip (agent/plans/PLAN-stop-hook-retro-20261209.md R20261209.5) ----------------
+# The queue signature moves on every tick and every finding, and an exhausted survey re-ordered a round on it 171 times in one window while nothing new could start. A round now keeps its sets beside its survey, and only what can add startable work counts as movement: an added sig, an added threshold finding, a released hold.
+
+
+def sets_path_for(survey) -> pathlib.Path:
+    """`<survey stem>.sigs` beside the survey: the round's open sigs, threshold findings and standing holds."""
+    p = pathlib.Path(survey)
+    return p.with_name(p.stem + ".sigs")
+
+
+def queue_sets(root, records=None) -> dict[str, list[str]]:
+    """{"sigs": the sorted open Promoted sigs, "findings": the sorted open finding ids at or above the block threshold} as they stand (`records` the review records, read through the kept `open_blocking_review_ids` when None). Raises when either cannot be read."""
+    import wl_review
+
+    sigs = sorted(promoted_open_sigs(root))
+    if records is None:
+        findings = open_blocking_review_ids(root)
+    else:
+        findings = blocking_finding_ids(records, wl_review.load_config(root))
+    return {"sigs": sigs, "findings": sorted(findings)}
+
+
+def standing_holds(status) -> list[str]:
+    """The sorted names a `runner_status` reading holds (state `held`): live targets, cluster ids and other named holds."""
+    return sorted(n for n, (state, _note) in (status or {}).items() if state == "held")
+
+
+def sets_moved(root, rel, status, sets_now) -> tuple[bool, str]:
+    """(moved, why) of a round whose sidecar is `rel` (a path `survey_file` resolves), against the queue as `sets_now()` reads it and the holds of `status` (`runner_status`). Moved on a sig or a threshold finding the sidecar does not hold, or on a hold it held that now reads neither held nor staffed (released, expired or closed). A removed sig or finding is no movement. A sidecar that cannot be read, or a current read that raises, counts as moved."""
+    path = survey_file(root, rel)
+    try:
+        then = json.loads(path.read_text(encoding="utf-8"))
+        then_sigs, then_findings, then_holds = (
+            set(map(str, then[k])) for k in ("sigs", "findings", "holds")
+        )
+    except (OSError, ValueError, TypeError, KeyError) as exc:
+        return True, "the round's sidecar %s cannot be read (%s)" % (path, type(exc).__name__)
+    try:
+        now = sets_now() or {}
+        now_sigs = set(map(str, now["sigs"]))
+        now_findings = set(map(str, now["findings"]))
+    except Exception as exc:
+        return True, _say_read_failure(
+            "the round skip's queue read", exc, "the queue counts as moved"
+        )
+    added = sorted(now_sigs - then_sigs)
+    found = sorted(now_findings - then_findings)
+    released = sorted(
+        h for h in then_holds if (status or {}).get(h, ("",))[0] not in ("held", "staffed")
+    )
+    parts = [
+        "%s %s" % (what, ", ".join(ids))
+        for what, ids in (
+            ("added sig(s)", added),
+            ("added threshold finding(s)", found),
+            ("released hold(s)", released),
+        )
+        if ids
+    ]
+    return bool(parts), "; ".join(parts) or "no added sig, threshold finding or released hold"
 
 
 def producing(cap, rows, live) -> bool:
@@ -1687,6 +1786,7 @@ def capacity(
     settled=None,
     red=None,
     overlap=None,
+    sets_now=None,
 ) -> dict:
     """The refill facts of this session's newest round.
 
@@ -1703,6 +1803,8 @@ def capacity(
     The red-area half (operator ruling ASKED:2026-12-09T13:53Z, item #98a26e6f): `red` is a callable returning the land's open red areas in the `red_areas` shape (None: `red_areas(root)`, the land queue's own readers). `steer_red` takes every free cluster the red limit would hold at the land out of `free`, lists each under `red_steered` with its area, and adds one `REPAIR-<area>` cluster per such area that no open item names and no queued repair entry covers. A read that raises steers nothing and is named in `steer_error`, so a blind reader offers every cluster as before.
 
     The overlap half (the same ruling): `overlap` is a callable taking the free clusters and returning {cluster id: the leases and paths it shares} (None: `lease_overlaps(root, clusters)`, the spawn guard's own reading of the lease snapshot). `steer_overlap` takes every cluster it names out of `free` and lists it under `overlap_steered`; a `REPAIR-` cluster is never steered, since a repair edits what the held leases changed. A read that raises steers nothing and is named in `steer_error`.
+
+    The round skip (agent/plans/PLAN-stop-hook-retro-20261209.md R20261209.5): a round whose row names a sidecar (`sets`, written by `start_round`) reads `moved` from it alone (`sets_moved`): an added sig, an added threshold finding or a released hold, so a tick alone orders no new round. `sets_now` is a callable returning the current sets (None: `queue_sets(root)`); `moved_why` names what moved. A row without `sets` (a round recorded before the sidecar) keeps the signature test.
 
     The memory half: `mem_gb` is a callable returning MemAvailable in GB (None reads `mem_available_gb()`); `mem_gb` and `mem_room` (`mem_room`, None when unknown) land in the facts, and `short` and `refill_fields` cap the REFILL demand by `mem_room`. A probe that raises reads as unknown and is named in `mem_error`, and a signature read that raises is named in `sig_error`; both go to stderr as well (`_say_read_failure`).
     """
@@ -1826,7 +1928,11 @@ def capacity(
     facts["held_out"] = [cl for cl in facts["free"] if str(cl.get("id")) in facts["held_clusters"]]
     facts["free"] = [cl for cl in facts["free"] if str(cl.get("id")) not in facts["held_clusters"]]
     # Movement since the round started (R20261202.2): a queue signature other than the one the round recorded, which a tick since the start changes. A landing that ticks nothing and brings no new finding is not movement, and neither is `ticked`: the survey's tables can still list a box ticked before the round (a working-tree tick the survey agent read as IN-LEASE), which ordered four re-surveys of an unchanged queue on 2026-12-03 (rounds 2526d22e to 2e2a8ece). Read only when `assess` would read it: no free cluster, or REFRESH_TICKS table sigs ticked.
-    if not facts["free"] or facts["ticked"] >= REFRESH_TICKS:
+    if (not facts["free"] or facts["ticked"] >= REFRESH_TICKS) and last.get("sets"):
+        facts["moved"], facts["moved_why"] = sets_moved(
+            root, last["sets"], status, sets_now or (lambda: queue_sets(root))
+        )
+    elif not facts["free"] or facts["ticked"] >= REFRESH_TICKS:
         then = last.get("open_sig")
         try:
             now_sig = (sig_now or (lambda: current_queue_sig(root)))()
@@ -2556,11 +2662,13 @@ def start_round(
     sig_now=None,
     compiled=None,
     seeds_since=None,
+    sets_now=None,
 ) -> tuple[dict, str]:
     """WN1 + WN3: build the seeds since this session's previous round, write the seeds file beside the survey, write the mechanical ready verdict beside it (`<survey stem>-ready.md`, from `verdict()` or `promoted_ready(root, items)`, both returning the (ready, held) pair, unlike `capacity`'s `ready`, which returns the ready list alone: review 7d8f46bb.3), append the round row.
     `reports_since(since)` returns the [(index entry, body)] pairs (gather_reports in the verb).
     `seeds_since`, a (seeds, since) pair, replaces that read: the survey verb passes the seeds its survey was compiled from, so the seeds file and the row's `seed_count` are the survey's own on a rerun onto the same path, whose window starts before the first run (review dd8ff8db.3).
     The row records `open_sig`, the queue signature `capacity` compares (R20261202.2; `sig_now()` or `current_queue_sig(root, review_records)`, None when the queue cannot be read; a read that raises is named on stderr and recorded in the row as `sig_error`). A verdict read that raises still records the round: the ready file names the error and the row carries `ready_error` (review 7d8f46bb.1), the same tolerance `capacity` gives it.
+    The row also names the round's sidecar as `sets` (`sets_path_for`, `<survey stem>.sigs`): the open sigs and the threshold findings (`sets_now()`, None: `queue_sets(root, review_records)`) and the standing holds of `items` (`standing_holds`), the sets `capacity` reads `moved` from (R20261209.5). A read that raises writes no sidecar and removes one a rerun left there, so the round reads as moved, and the row carries `sets_error`.
     `compiled` is the compiler's `round_fields` dict (`compiled`, `skip`, `state_sig`, `same_as`), recorded on the row; a compiled round's survey may hold the previous round's bytes, so the copy refusal applies only without it. Returns (row, seeds text)."""
     compiled = dict(compiled or {})
     is_compiled_round = compiled.get("compiled") is True
@@ -2617,6 +2725,32 @@ def start_round(
     extra = {"ready_error": ready_error} if ready_error else {}
     if sig_error:
         extra["sig_error"] = sig_error
+    sets_file = sets_path_for(survey)
+    try:
+        got = (sets_now or (lambda: queue_sets(root, review_records)))() or {}
+        holds = standing_holds(
+            runner_status(items, session, now, resolve=hold_resolver(root, items, session))
+        )
+        sets_file.write_text(
+            json.dumps(
+                {
+                    "sigs": sorted(map(str, got["sigs"])),
+                    "findings": sorted(map(str, got["findings"])),
+                    "holds": holds,
+                },
+                sort_keys=True,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+    except Exception as exc:
+        # No sidecar is a sidecar `capacity` cannot read, which counts as moved: a blind round never skips the next one.
+        sets_file.unlink(missing_ok=True)
+        extra["sets_error"] = _say_read_failure(
+            "the round's set read",
+            exc,
+            "no sidecar is written, so the next refresh reads the queue as moved",
+        )
     if is_compiled_round:
         extra.update(
             compiled=True,
@@ -2637,6 +2771,7 @@ def start_round(
         started=now.timestamp(),
         prev_survey_digest=prev_digest,
         open_sig=open_sig,
+        sets=str(sets_file),
         **extra,
     )
     return row, text
