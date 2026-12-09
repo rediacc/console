@@ -102,6 +102,7 @@ import {
   WHOLE_TREE_GLOB,
 } from './input-hash';
 import {
+  type BaselineCost,
   baselineCostsOf,
   HEAVY_RSS_MB,
   heavyOf,
@@ -884,6 +885,54 @@ function ciStepP90(): Map<string, number> {
   } catch {
     /* priced from the local cache alone */
     return new Map();
+  }
+}
+
+/**
+ * THE START-ORDER ESTIMATES (worklist #514f8f11): the wall each gate is scheduled by, so the order the pool starts the selected gates in (longest first under either rule, pool.ts planAdmission, every `needs` edge kept) and the wall the learned ranking simulates. This machine's ewma first, else the CI step p90 (lane-durations.json), else the baseline wall of the nightly serial capture (gate-costs.json). A selected gate with none of the three takes its declared `budgetS`, and one with no budget either the median of the measured gates in `graph`, so it starts in the middle; before this, all of them fell to the pool's flat 5 s and started after every measured gate however long they ran. Pure. `guessed` names the gates priced by a budget or the median, in graph order.
+ */
+export function scheduleEstimates(
+  graph: readonly Pick<GateSpec, 'id' | 'budgetS'>[],
+  sources: {
+    local: ReadonlyMap<string, number>;
+    ciP90: ReadonlyMap<string, number>;
+    baseline: Readonly<Record<string, BaselineCost>>;
+  }
+): { estimates: Map<string, number>; guessed: string[] } {
+  const estimates = new Map<string, number>(
+    Object.entries(sources.baseline).map(([id, cost]) => [id, cost.wallMs])
+  );
+  for (const [id, ms] of sources.ciP90) estimates.set(id, ms);
+  for (const [id, ms] of sources.local) estimates.set(id, ms);
+  const measured = graph
+    .map((spec) => estimates.get(spec.id))
+    .filter((ms): ms is number => ms !== undefined)
+    .sort((a, b) => a - b);
+  const mid = measured.length;
+  const median =
+    mid === 0
+      ? undefined
+      : mid % 2 === 1
+        ? measured[(mid - 1) / 2]
+        : (measured[mid / 2 - 1] + measured[mid / 2]) / 2;
+  const guessed: string[] = [];
+  for (const spec of graph) {
+    if (estimates.has(spec.id)) continue;
+    const figure = spec.budgetS !== undefined ? spec.budgetS * 1000 : median;
+    if (figure === undefined) continue;
+    estimates.set(spec.id, figure);
+    guessed.push(spec.id);
+  }
+  return { estimates, guessed };
+}
+
+/** gate-costs.json's baseline for the start order; {} with one line naming why when the file cannot be read, so a broken baseline costs the order its third source and never the run. */
+function startOrderBaseline(out: (text: string) => void): Record<string, BaselineCost> {
+  try {
+    return readBaselineCosts(REPO_ROOT);
+  } catch (err) {
+    out(`ci-runner: start order without the gate-costs.json baseline: ${(err as Error).message}\n`);
+    return {};
   }
 }
 
@@ -2799,6 +2848,125 @@ function laneCostSelftest(): string[] {
 }
 
 /**
+ * THE START ORDER (worklist #514f8f11, scheduleEstimates): five 10 s gates and one 600 s gate listed last, measured only by the gate-costs.json baseline, on 2 slots with each gate really running its true wall (scaled 1:10000). Under today's estimates (local over CI p90, the formula before the baseline joined) the long gate is unpriced, sorts as a 5 s gate and starts after every 10 s gate; under scheduleEstimates it starts in the first wave. The order is asserted, not the wall: timer jitter on a loaded host would make a wall comparison flap. Controls: a `needs` edge still holds the long gate behind its prerequisite, a measured wall outranks a declared budget, and the precedence and the fallbacks of the pure function. Returns the failures.
+ */
+async function startOrderSelftest(): Promise<string[]> {
+  const failures: string[] = [];
+  const fast = ['fx:a', 'fx:b', 'fx:c', 'fx:d', 'fx:e'];
+  const truthMs = new Map<string, number>([
+    ...fast.map((id) => [id, 10_000] as const),
+    ['fx:long', 600_000],
+  ]);
+  const local = new Map(fast.map((id) => [id, 10_000]));
+  const baseline = baselineCostsOf({ gates: { 'fx:long': { cpu_s: 600, wall_s: 600 } } });
+  const launchOrder = async (
+    specs: GateSpec[],
+    durations: Map<string, number>,
+    sched: Sched
+  ): Promise<string[]> => {
+    const order: string[] = [];
+    await runPool(specs, {
+      jobs: 2,
+      heavyLimit: 2,
+      failFast: false,
+      durations,
+      sched,
+      exec: async (spec) => {
+        order.push(spec.id);
+        await new Promise((r) => setTimeout(r, (truthMs.get(spec.id) ?? 1_000) / 10_000));
+        return { code: 0, stdout: '', stderr: '', ms: 1 };
+      },
+    });
+    return order;
+  };
+  const specs = [...fast, 'fx:long'].map((id) => syntheticSpec(id, 'true'));
+  // Today's formula, `new Map([...ciP90, ...durations])`, with no CI p90 for a fixture id.
+  const today = new Map(local);
+  const { estimates, guessed } = scheduleEstimates(specs, { local, ciP90: new Map(), baseline });
+  for (const sched of ['slots', 'cores'] as const) {
+    const before = await launchOrder(specs, today, sched);
+    const after = await launchOrder(specs, estimates, sched);
+    if (before.indexOf('fx:long') !== specs.length - 1)
+      failures.push(
+        `start order (${sched}): RED CONTROL: unpriced, the 600 s gate listed last must start last under today's estimates, got ${before.join(' ')}`
+      );
+    if (after.indexOf('fx:long') > 1)
+      failures.push(
+        `start order (${sched}): priced by its baseline, the 600 s gate must start in the first wave of 2, got ${after.join(' ')}`
+      );
+  }
+  if (guessed.length !== 0)
+    failures.push(
+      `start order: a baseline-priced gate is measured, not guessed, got ${guessed.join(', ')}`
+    );
+  // CONTROL: the dependency order the runner enforces is untouched: the long gate behind fx:prep starts only after it.
+  const withNeeds = [
+    ...fast.map((id) => syntheticSpec(id, 'true')),
+    syntheticSpec('fx:prep', 'true'),
+    syntheticSpec('fx:long', 'true', ['fx:prep']),
+  ];
+  const needs = scheduleEstimates(withNeeds, { local, ciP90: new Map(), baseline });
+  // Under `cores`, the default rule, a gate's priority is its bottom level over `needs`.
+  const chained = await launchOrder(withNeeds, needs.estimates, 'cores');
+  if (!(chained.indexOf('fx:prep') < chained.indexOf('fx:long')))
+    failures.push(
+      `start order: CONTROL: a gate must still start after the gate it needs, got ${chained.join(' ')}`
+    );
+  if (chained.indexOf('fx:prep') > 1)
+    failures.push(
+      `start order: the prerequisite of the 600 s gate inherits its priority and starts in the first wave, got ${chained.join(' ')}`
+    );
+  // The pure precedence: local over CI p90 over the baseline; a declared budget, else the measured median, for a gate with none; a measured wall outranks a budget.
+  const pure = scheduleEstimates(
+    [
+      { id: 'p:local' },
+      { id: 'p:ci' },
+      { id: 'p:base' },
+      { id: 'p:budget', budgetS: 90 },
+      { id: 'p:none' },
+      { id: 'p:measured-budget', budgetS: 900 },
+    ],
+    {
+      local: new Map([
+        ['p:local', 1_000],
+        ['p:measured-budget', 2_000],
+      ]),
+      ciP90: new Map([
+        ['p:local', 9_000],
+        ['p:ci', 3_000],
+      ]),
+      baseline: baselineCostsOf({
+        gates: { 'p:ci': { cpu_s: 7, wall_s: 7 }, 'p:base': { cpu_s: 5, wall_s: 5 } },
+      }),
+    }
+  );
+  const want: Record<string, number> = {
+    'p:local': 1_000,
+    'p:ci': 3_000,
+    'p:base': 5_000,
+    'p:budget': 90_000,
+    // The median of the four measured walls (1, 2, 3, 5 s).
+    'p:none': 2_500,
+    'p:measured-budget': 2_000,
+  };
+  for (const [id, ms] of Object.entries(want))
+    if (pure.estimates.get(id) !== ms)
+      failures.push(`start order: ${id} must be priced ${ms} ms, got ${pure.estimates.get(id)}`);
+  if (pure.guessed.join(',') !== 'p:budget,p:none')
+    failures.push(`start order: guessed must name p:budget,p:none, got ${pure.guessed.join(',')}`);
+  const empty = scheduleEstimates([{ id: 'e:x' }], {
+    local: new Map(),
+    ciP90: new Map(),
+    baseline: {},
+  });
+  if (empty.estimates.has('e:x') || empty.guessed.length !== 0)
+    failures.push(
+      'start order: with nothing measured the pool keeps its own fallback, so no price is invented'
+    );
+  return failures;
+}
+
+/**
  * W13: a runPool or planAdmission call that names no rule runs `cores`. Three gates each measured at half a core (1 cpu-s over 2 s wall) on `jobs` 2: the core budget fits all three at once (1.5 <= 2), the slots rule only two. Returns the failures.
  */
 async function defaultSchedSelftest(): Promise<string[]> {
@@ -4340,6 +4508,9 @@ async function selftest(): Promise<number> {
   // W14 (PLAN-ciquick-cpu, carrying PLAN-ci-quick-cpu-scheduling P4): lanes balance on the baseline cost, and `heavy` is the measurement wherever gate-costs.json has one, on fixtures and on the real lock.
   const lanesCost = laneCostSelftest();
   require_(lanesCost.length === 0, lanesCost.join('\n'));
+  // Worklist #514f8f11: a selected gate with no measured wall here is priced by the baseline, its budget or the median, so a long one starts first.
+  const startOrder = await startOrderSelftest();
+  require_(startOrder.length === 0, startOrder.join('\n'));
 
   // THE INCREMENTAL RECEIPT (input-hash.ts and the carry in this file): INCREMENTAL-PROOF-1..3 and their controls, run in a child runner started at the top (SELFTEST_PARTS).
 
@@ -7026,9 +7197,13 @@ async function runGraph(
   const cachePath =
     process.env.CI_RUNNER_CACHE ?? (opts.manifest === undefined ? DEFAULT_CACHE : undefined);
   const durations = loadDurations(cachePath);
-  // Scheduling estimates: this machine's timings, else the committed CI step p90, so a long gate never timed here (a fresh clone's pytest) still starts in the first wave. The cache keeps learning from `durations` alone.
+  // Scheduling estimates (scheduleEstimates): this machine's timings, else the committed CI step p90, else the gate-costs.json baseline, so a long gate never timed here (a fresh clone's pytest) still starts in the first wave; a gate with none takes its budget or the graph's median. The cache keeps learning from `durations` alone.
   const ciP90 = opts.manifest === undefined ? ciStepP90() : new Map<string, number>();
-  const estimates = new Map([...ciP90, ...durations]);
+  const { estimates, guessed } = scheduleEstimates(graph, {
+    local: durations,
+    ciP90,
+    baseline: opts.manifest === undefined ? startOrderBaseline(humanOut) : {},
+  });
   // THE KILL TIMERS (gate-timeout.ts), one per gate, from the slowest thing measured of it: the CI step p90, this machine's ewma, its largest recent passing wall.
   const records = loadDurationRecords(cachePath);
   const limits = new Map(
@@ -7076,6 +7251,10 @@ async function runGraph(
     );
   }
   if (lease !== undefined) humanOut(`ci-runner: ${lease.note}\n`);
+  if (guessed.length > 0)
+    humanOut(
+      `ci-runner: start order: ${guessed.length} gate(s) with no measured wall are placed by their budget or the median: ${guessed.join(', ')}\n`
+    );
   const costs =
     sched === 'cores'
       ? costsFrom(loadDurationRecords(cachePath), loadFailCosts(cachePath))
