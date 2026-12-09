@@ -6,6 +6,7 @@ Nothing here touches a real checkout: every repository is built under a tmp dire
 from __future__ import annotations
 
 import ast
+import importlib
 import json
 import os
 import pathlib
@@ -3800,6 +3801,50 @@ def test_batch_a_queue_repair_mark_admits_its_lease_into_the_open_area(repo, tmp
     assert any(line.startswith("step picks l2 rc=0") for line in lines), lines
     assert any("lease l2 is the repair of family:area" in line for line in lines), lines
     assert (repo / "f2.txt").exists(), "the marked lease is picked, as with the trailer"
+
+
+def _queue_repair(repo, lease_id, area):
+    land_queue = importlib.import_module("rediacc_ci.dev.land_queue")
+    common = repo / ".git"
+    land_queue.enqueue(
+        common,
+        [lease_id],
+        "me",
+        None,
+        spawn=lambda _c: None,
+        repair=area,
+        trailers=lambda _c, _i: set(),
+        resolved=lambda *_a: "",
+        shared=lambda *_a: [],
+        empty=lambda *_a: [],
+    )
+
+
+def test_batch_by_hand_admits_a_lease_whose_queue_entry_carries_repair(repo, tmp_path):
+    rules = [("check:area", ["f2.txt"], True)]
+    gates, _runs = fake_gates(tmp_path, rules=rules, per_path=False)
+    plant_marker(repo, sha="", open_delta={"check:area": "family:area"})
+    _queue_repair(repo, "l2", "family:area")
+    one = batch_lease(repo, "l1", {"f1.txt": "x\n"})
+    two = batch_lease(repo, "l2", {"f2.txt": "x\n"})
+    _rc, lines = land_batch([one[0], two[0]], gates=gates)
+    assert not any(line.startswith("deferred:") for line in lines), lines
+    assert any("lease l2 is the repair of family:area" in line for line in lines), lines
+    assert (repo / "f2.txt").exists()
+
+
+def test_control_batch_by_hand_defers_a_plain_lease_in_the_open_area_beside_a_repair_entry(
+    repo, tmp_path
+):
+    rules = [("check:area", ["f2.txt", "f3.txt"], True)]
+    gates, _runs = fake_gates(tmp_path, rules=rules, per_path=False)
+    plant_marker(repo, sha="", open_delta={"check:area": "family:area"})
+    _queue_repair(repo, "l2", "family:area")
+    three = batch_lease(repo, "l3", {"f3.txt": "x\n"})
+    _rc, lines = land_batch([three[0]], gates=gates)
+    held = [line for line in lines if line.startswith("deferred: lease l3")]
+    assert held, lines
+    assert "touches the open area family:area" in held[0], held
 
 
 def test_batch_a_mangled_queue_repair_mark_refuses_before_any_pick(repo, monkeypatch):

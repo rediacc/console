@@ -4108,6 +4108,21 @@ def _land_batch_locked(leases, me, run, **kw):
     except ValueError as exc:
         emit("refused: %s; nothing was picked" % exc)
         return 1
+    # A batch started by hand reads the `--repair` marks of the live queue entries too (worklist #91b1213e).
+    try:
+        # land_queue imports this module at load, so it is read at call time.
+        land_queue = importlib.import_module("rediacc_ci.dev.land_queue")
+        common = git(live, "rev-parse", "--path-format=absolute", "--git-common-dir").stdout.strip()
+        queued = land_queue.queued_flagged_repairs(
+            pathlib.Path(common), [item.plan.lease_id for item in leases]
+        )
+    except (OSError, RuntimeError, ValueError) as exc:
+        queued = {}
+        emit(
+            "note: the queue's --repair marks cannot be read (%s); only the trailers and the env count"
+            % exc
+        )
+    flagged = {**queued, **flagged}
     repaired = {
         area
         for item in leases

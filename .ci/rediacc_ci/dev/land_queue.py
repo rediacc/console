@@ -421,6 +421,19 @@ def fold(common):
     return entries
 
 
+def queued_flagged_repairs(common, ids):
+    """`{lease id: area}` for the leases `ids` that a live queue entry (pending or running, its batch not over) carries `--repair <area>` for. A batch started by hand (`land --batch-all`) reads it like the `REDIACC_LAND_REPAIR` mark the drainer hands its own batches, so a repair queued with `--repair` never waits on the area it repairs (worklist #91b1213e: entry 1042 repair family:ci-account, deferred by batch-all 7)."""
+    wanted = set(ids)
+    found = {}
+    for entry in fold(common).values():
+        if entry["state"] == "done" or "batch_rc" in entry or not entry.get("repair"):
+            continue
+        for lease_id in entry["ids"]:
+            if lease_id in wanted:
+                found[lease_id] = entry["repair"]
+    return found
+
+
 def batch_outcome(text, ids, rc):
     """`(landed ids, {id: reason})` of one batch over `ids` from its log `text` and exit code `rc`.
 
