@@ -345,6 +345,19 @@ def test_a_deferred_listing_that_does_not_read_is_named(tmp_path) -> None:
     assert "has no land queue entry" not in got["text"]
 
 
+def test_a_world_built_without_a_deferred_listing_reads_it_as_unread() -> None:
+    """Review 9731130d.3: `World`'s `deferred` default is None, the unread listing, so a caller that hands none gets the "does not read" wording and never "no land queue entry"; a read empty listing (the control) keeps that wording."""
+    unread = S.World([], [], set(), {}, "cafe0000")
+    assert unread.deferred is None
+    moving, why = unread.moving("lease", "d778be9d-1")
+    assert not moving
+    assert "whether the land queue lists it as deferred does not read" in why
+    read = S.World([], [], set(), {}, "cafe0000", deferred={})
+    moving, why = read.moving("lease", "d778be9d-1")
+    assert not moving
+    assert why == "lease d778be9d-1 has no land queue entry and no live writer"
+
+
 def test_the_deferred_reader_returns_none_when_the_listing_fails(monkeypatch) -> None:
     """`deferred_leases` hands an unread listing on as None, never as an empty listing that reads as "no lease is deferred"."""
 

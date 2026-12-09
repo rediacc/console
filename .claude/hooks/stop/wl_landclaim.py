@@ -7,7 +7,7 @@ THE RULINGS, and where each is enforced here:
     R1  Records decide. An item bound to a lease closes only when the landing records show every commit of that lease landed, whatever the note says. The bound leases are every `land:<id>` in the item's lease history (`lease_workers`, wl_store), so a release before the tick, or a re-lease to the lead, still binds. `count` reads them; `tick_refusal` refuses.
     R2  Never-land. A bound lease that will never land closes the item only with a `never-land:<lease>` token AND one of: a never hold whose `--by` names a lease that itself passes R1 (or an ASKED: the transcript verifies), a verified ASKED: in the evidence, a landed commit carrying `Supersedes-Lease: <lease>`, or superseded-ledger `dropped` rows covering every unlanded commit. A bare `--never` hold without `--by` admits nothing. `never_land`.
     R3  Gone lease. A lease with no tree and no pin left closes its item only with a trace: a `Lease: <id>` trailer commit on the live tip of the console or a submodule, a superseded-ledger row naming the lease, or a gc `rediacc-lease-collected.jsonl` row (written under the git common dir by the lease collector from 2026-12-08). No trace refuses; a verified ASKED: is the exit. `trace`.
-    R4  Scope. `--plan-tick` refuses a box IN-FLIGHT in a lease that holds unlanded commits unless that lease is held never-land with a superseder named (`--never --by`; a bare `--never` or a `do not land` reason alone admits nothing, as in R2) (`plantick_refusal`, called from wl_planrec.plan_tick), and the Stop hook lists every ticked item of the session whose bound lease still holds unlanded commits (`audit`), so each gets a new open item.
+    R4  Scope. `--plan-tick` refuses a box IN-FLIGHT in a lease that holds unlanded commits unless that lease is held never-land with a superseder R2 admits (`--never --by` naming a lease that passes R1, a landed `commit:<sha>` or an `ASKED:` ruling; a bare `--never`, an unlanded superseder or a `do not land` reason alone admits nothing) (`plantick_refusal`, called from wl_planrec.plan_tick), and the Stop hook lists every ticked item of the session whose bound lease still holds unlanded commits (`audit`), so each gets a new open item.
 
 THE CLAIM CHECK (C). Evidence that claims "landed <lease>" must cite only commits OF that lease: a commit whose `Lease:` trailer is the id (the land run stamps every pick, submodule and migration picks included), one whose `(cherry picked from commit <sha>)` line names one of the lease's own commits (base..HEAD, the pin, the heads a refresh replaced), a superseded-ledger landed sha of that lease, or a console commit that moves a gitlink over such a commit. A pick line alone is never enough: three of the four incident shas were real picks of other leases.
 
@@ -379,6 +379,14 @@ class Reader:
             return False, "%s could not be read (%s)" % (lease_id, got["probe"])
         return False, "%s holds %d unlanded commit(s)" % (lease_id, got["n"])
 
+    def superseder_problem(self, by):
+        """ "" when a never hold's `--by` is a superseder R2 admits without a transcript: a lease that passes R1, or a landed `commit:<sha>`; an `ASKED:` ruling stands as the hold verb recorded it (R2 verifies it against the transcript at the item tick). Else why not."""
+        if ASKED_RE.match(by):
+            return ""
+        if BY_COMMIT_RE.match(by):
+            return self._by_commit_problem(by)
+        return self.passes_r1(by)[1] or ""
+
     def _by_commit_problem(self, by):
         """ "" when `commit:<sha>` is an ancestor of the live tip and carries a pick record, a `Lease:` trailer or a land-batch subject (the rule of worktree_lease._by_commit_problem), else why not."""
         sha = BY_COMMIT_RE.match(by).group(1)
@@ -576,8 +584,8 @@ def _never_hold(hold):
     return isinstance(hold, dict) and bool(hold.get("never")) and bool(str(hold.get("by") or ""))
 
 
-def plantick_refusal(root, rel, sig, rows=None, holds=None):
-    """ "" unless box `sig` of plan `rel` is IN-FLIGHT in a lease holding unlanded commits that is not held never-land with a superseder (`_never_hold`, R4), else the refusal. `rows` is `wl_boxaudit.bindings(root)` and `holds` the lease holds (`wl_worktrees.read_world(root)["holds"]`, which carry the `never` and `by` fields; a row's own `hold` carries only an item and a reason and admits nothing), each read here when not given."""
+def plantick_refusal(root, rel, sig, rows=None, holds=None, reader=None):
+    """ "" unless box `sig` of plan `rel` is IN-FLIGHT in a lease holding unlanded commits that is not held never-land with a superseder R2 admits (`_never_hold`, then `Reader.superseder_problem`, R4), else the refusal. `rows` is `wl_boxaudit.bindings(root)` and `holds` the lease holds (`wl_worktrees.read_world(root)["holds"]`, which carry the `never` and `by` fields; a row's own `hold` carries only an item and a reason and admits nothing), each read here when not given."""
     if rows is None:
         import wl_boxaudit
 
@@ -596,13 +604,20 @@ def plantick_refusal(root, rel, sig, rows=None, holds=None):
     lease_id = str(row.get("lease") or "")
     if holds is None:
         holds = W.read_world(root)["holds"]
-    if _never_hold(holds.get(lease_id)):
-        return ""
+    hold = holds.get(lease_id)
+    because = ""
+    if _never_hold(hold):
+        r = reader if reader is not None else Reader(root)
+        because = r.superseder_problem(str(hold["by"]))
+        if not because:
+            return ""
+        because = "; its never hold names %s, but %s" % (hold["by"], because)
     return (
-        "box %s of %s is IN-FLIGHT in lease %s, which holds %d unlanded commit(s) (R4): the box "
+        "box %s of %s is IN-FLIGHT in lease %s, which holds %d unlanded commit(s)%s (R4): the box "
         "closes when that lease lands (./run.sh worktree land %s --all --me <me>, whose ticks step "
         "ticks it), or once the lease is held never-land (./run.sh worktree hold %s --never --by "
-        "<superseder> --reason 'do not land: <why>')." % (sig, rel, lease_id, n, lease_id, lease_id)
+        "<superseder> --reason 'do not land: <why>')."
+        % (sig, rel, lease_id, n, because, lease_id, lease_id)
     )
 
 

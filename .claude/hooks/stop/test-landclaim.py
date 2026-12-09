@@ -24,7 +24,7 @@ STOP = _REAL.parent
 _CI = _REAL.parents[3] / ".ci" / "rediacc_ci"
 ME = "cafe0000"
 SID = ME + "-0000-4000-8000-000000000000"
-FLOOR = 71
+FLOOR = 74
 
 
 def _by_file(name):
@@ -907,7 +907,14 @@ def case_plantick_inflight():
     fx.hold("cafe0000-1", never=True, by="cafe0000-2", reason="do not land: redone elsewhere")
     got = _plantick(fx, sig)
     check(
-        "R4: a box IN-FLIGHT in a never-land lease is not refused by the guard",
+        "R4: a never-land hold whose superseder never landed still refuses (review 9731130d.1)",
+        ("IN-FLIGHT" in got and "cafe0000-2" in got) or got[-400:],
+        True,
+    )
+    landed_lease(fx, "cafe0000-2", name="superseder.txt")
+    got = _plantick(fx, sig)
+    check(
+        "R4: a box IN-FLIGHT in a never-land lease whose superseder landed is not refused",
         "IN-FLIGHT" in got,
         False,
     )
@@ -950,16 +957,52 @@ def case_plantick_rows():
         mod.plantick_refusal("/nonexistent", rel, "abcd1234", rows=awaiting, holds={}),
         "",
     )
+
+    class _Sup:
+        """A reader stub: lease x-2 landed, x-3 holds unlanded commits."""
+
+        def superseder_problem(self, by):
+            return (
+                ""
+                if by in ("x-2", "ASKED:2026-12-08T10:51Z")
+                else "%s holds 1 unlanded commit(s)" % by
+            )
+
+    never = {"x-1": {"never": True, "by": "x-2", "reason": "do not land: redone"}}
     check(
-        "R4 rows: a never hold naming a superseder admits",
+        "R4 rows: a never hold naming a landed superseder admits",
         mod.plantick_refusal(
+            "/nonexistent", rel, "abcd1234", rows=rows, holds=never, reader=_Sup()
+        ),
+        "",
+    )
+    check(
+        "R4 rows: a never hold naming an unlanded superseder admits nothing (R2, review 9731130d.1)",
+        "x-3 holds 1 unlanded"
+        in mod.plantick_refusal(
             "/nonexistent",
             rel,
             "abcd1234",
             rows=rows,
-            holds={"x-1": {"never": True, "by": "x-2", "reason": "do not land: redone"}},
+            holds={"x-1": dict(never["x-1"], by="x-3")},
+            reader=_Sup(),
         ),
-        "",
+        True,
+    )
+
+    class _Unlanded:
+        """Every lease fails R1."""
+
+        def passes_r1(self, lease_id):
+            return False, "%s unlanded" % lease_id
+
+    check(
+        "R4 rows: superseder_problem reads an ASKED: ruling as admitted and a lease by R1",
+        (
+            mod.Reader.superseder_problem(_Unlanded(), "ASKED:2026-12-08T10:51Z"),
+            mod.Reader.superseder_problem(_Unlanded(), "x-3"),
+        ),
+        ("", "x-3 unlanded"),
     )
     check(
         "R4 rows: a bare never hold with no superseder admits nothing (R2)",
