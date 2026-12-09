@@ -336,10 +336,13 @@ def _config_at(root: str, ref: str, absent_ok: bool) -> tuple[dict | None, str]:
 
     if not commit_policy.git(["rev-parse", "--verify", "--quiet", "%s^{commit}" % ref], cwd=root):
         return None, "%s is not a commit" % ref
-    # `cat-file -t` and not `-e`: `-e` prints nothing on success, which commit_policy.git returns as a falsy "".
-    if not commit_policy.git(
-        ["cat-file", "-t", "%s:%s" % (ref, GROUPS_CONFIG_REL)], cwd=root, lazy=True
-    ):
+    # `ls-tree`, not `cat-file`: it answers "" for an absent path and None for a git error, which `cat-file` folds into one falsy value.
+    listed = commit_policy.git(
+        ["ls-tree", "--name-only", ref, "--", GROUPS_CONFIG_REL], cwd=root, lazy=True
+    )
+    if listed is None:
+        return None, "git could not list %s at %s" % (GROUPS_CONFIG_REL, ref)
+    if not listed:
         return None, ("" if absent_ok else "%s is absent at %s" % (GROUPS_CONFIG_REL, ref))
     text = commit_policy.git(["show", "%s:%s" % (ref, GROUPS_CONFIG_REL)], cwd=root, lazy=True)
     try:

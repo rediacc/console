@@ -1070,3 +1070,31 @@ def test_an_unexpected_verdict_error_refuses_in_block_mode_and_only_prints_in_ad
         else:
             assert got == "", got
             assert "planted verdict crash" in capsys.readouterr().err
+
+
+def test_a_git_error_reading_the_base_mode_fails_closed(tmp_path):
+    root, head = _lighting(tmp_path, "block")
+    base = _group_git(root, "rev-parse", "refs/remotes/origin/main")
+    tree = _group_git(root, "rev-parse", "%s^{tree}" % base)
+    (pathlib.Path(root) / ".git" / "objects" / tree[:2] / tree[2:]).unlink()
+    got = plan_gate.plan_merge_refusal(root, None, rev=head)
+    assert "mode cannot be read" in got, got
+    assert "git could not list" in got, got
+
+
+def test_a_cannot_run_verdict_refuses_only_in_block_mode(tmp_path, monkeypatch, capsys):
+    groups = _groups_module()
+
+    def cannot(*_a, **_k):
+        raise groups.CannotRunError("planted cannot-run")
+
+    for mode in ("block", "advisory"):
+        root, head = _lighting(tmp_path / mode, mode)
+        monkeypatch.setattr(groups, "verdict", cannot)
+        got = plan_gate.plan_merge_refusal(root, None, rev=head)
+        monkeypatch.undo()
+        if mode == "block":
+            assert "the plan groups cannot be judged: planted cannot-run" in got, got
+        else:
+            assert got == "", got
+            assert "the plan groups cannot be judged: planted cannot-run" in capsys.readouterr().err
