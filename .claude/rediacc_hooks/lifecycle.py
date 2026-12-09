@@ -156,17 +156,17 @@ PATTERNS = {
             "python3 " + _P % "hooks/post-bash/cancel_old_ci.py",
             "python3 " + _P % "hooks/post-bash/refresh_pr_body.py",
             # PLAN-ci-verdict box G: a push of the live branch arms one detached ci-trace watcher per head, so the verdict reaches the session with the Stop hook disabled. Spawns and returns; never exits 2.
-            {"command": "python3 " + _P % "hooks/post-bash/arm_ci_watch.py", "timeout": 30},
+            {"command": "python3 " + _P % "hooks/post-bash/arm_ci_watch.py", "timeout": 90},
             # agent/plans/PLAN-per-commit-review.md section 3.1: a commit starts a DETACHED haiku reviewer per uncovered commit (the child holds none of this runner's pipes), and every Bash call reports reviews that finished since the session last heard. A few git reads and a fork; never exits 2.
-            {"command": "python3 " + _P % "hooks/post-bash/review_commit.py", "timeout": 30},
+            {"command": "python3 " + _P % "hooks/post-bash/review_commit.py", "timeout": 90},
             # GitHub's own service status, beside the CI command it qualifies (operator ruling 2026-10-05: PostToolUse is the primary channel). Reads the machine-wide cache only and starts a detached refresh when it is old, so it never waits on githubstatus.com; silent unless GitHub is degraded, and never exits non-zero.
-            {"command": "python3 " + _P % "hooks/post-bash/github_status_note.py", "timeout": 30},
+            {"command": "python3 " + _P % "hooks/post-bash/github_status_note.py", "timeout": 90},
             # agent/plans/PLAN-fast-loop.md Parts 3 and 4: one note when a pre-push receipt is built before a push is due, one when a `git push` lands while the cached PR run is in progress and not red. Informational; reads the cached CI state only, never the network; never exits non-zero.
-            {"command": "python3 " + _P % "hooks/post-bash/loop_speed_note.py", "timeout": 30},
+            {"command": "python3 " + _P % "hooks/post-bash/loop_speed_note.py", "timeout": 90},
             # A due /writers-now round named inside a long turn (operator report 2026-11-25: rounds ran 63 to 107 min apart because `writers-now-due` fires only at a stop). Effort high only, once per 10 min per session.
-            {"command": "python3 " + _P % "hooks/post-bash/writers_now_note.py", "timeout": 30},
+            {"command": "python3 " + _P % "hooks/post-bash/writers_now_note.py", "timeout": 90},
             # A bench 403 is the bench IP allowlist, never a rate limit (2026-11-10: a session read it as one and idled bench work for hours). Names `bench_access add-current`, or `npm run login:bench` for the IP-changed login refusal, on every output that shows one from a bench command. Substring prefilter first; never exits non-zero.
-            {"command": "python3 " + _P % "hooks/stop/wl_benchblock.py", "timeout": 30},
+            {"command": "python3 " + _P % "hooks/stop/wl_benchblock.py", "timeout": 90},
             "python3 " + _P % "hooks/trapguard/dispatch.py" + " --posttool",
         ),
     },
@@ -178,14 +178,14 @@ PATTERNS = {
         # IN-PROCESS, same reasons as post-bash: five advisors. stop-hook-edit-check's import smoke of an edited module already runs in its own subprocess, so no half-written module is imported into this runner.
         "inprocess": True,
         "members": _members(
-            {"command": "python3 " + _P % "hooks/context/band-notice.py", "timeout": 30},
+            {"command": "python3 " + _P % "hooks/context/band-notice.py", "timeout": 90},
             "python3 " + _P % "hooks/context/onboard.py",
             # PLAN-stop-hook-continuity P2.6: an edit to a Stop-hook module is linted and import-smoked in the writer's own turn. It warns and never exits 2, so nothing behind it is stopped. Two 8-second steps plus interpreter start fit in 20.
-            {"command": "python3 " + _P % "hooks/context/stop-hook-edit-check.py", "timeout": 30},
+            {"command": "python3 " + _P % "hooks/context/stop-hook-edit-check.py", "timeout": 90},
             # agent/plans/PLAN-fast-loop.md Part 2: after an edit tool, a throttled reminder to commit the verified unit when this session holds uncommitted edits and no commit landed for `commit_remind_min` minutes. Advisory (additionalContext), exits 0, and leaves every other tool name before any import.
-            {"command": "python3 " + _P % "hooks/post-tool/commit_remind.py", "timeout": 30},
+            {"command": "python3 " + _P % "hooks/post-tool/commit_remind.py", "timeout": 90},
             # Bookkeeping rails, rail 1: an Agent or Task spawn is added and leased to its agent id, and a SendMessage to a tracked agent renews that lease (`wl_spawntrack`). One store load and one append; leaves every other tool name before any import. Exits 1 with a named stderr line when a spawn payload carries no agentId.
-            {"command": "python3 " + _P % "hooks/post-tool/agent_spawn.py", "timeout": 30},
+            {"command": "python3 " + _P % "hooks/post-tool/agent_spawn.py", "timeout": 90},
         ),
     },
     "pre-compact": {
@@ -194,7 +194,7 @@ PATTERNS = {
         "head": False,
         "collapsed": False,
         "members": _members(
-            {"command": "python3 " + _P % "hooks/context/precompact-floor.py", "timeout": 45},
+            {"command": "python3 " + _P % "hooks/context/precompact-floor.py", "timeout": 120},
         ),
     },
     "teammate-idle": {
@@ -247,9 +247,15 @@ PATTERNS = {
         "head": False,
         "collapsed": True,
         "members": _members(
-            "python3 " + _P % "hooks/stop/worklist.py" + " --post-compact",
-            "python3 " + _P % "hooks/stop/wl_report.py" + " --post-compact",
-            {"command": "python3 " + _P % "hooks/context/epoch-reset.py", "timeout": 30},
+            {
+                "command": "python3 " + _P % "hooks/stop/worklist.py" + " --post-compact",
+                "timeout": 180,
+            },
+            {
+                "command": "python3 " + _P % "hooks/stop/wl_report.py" + " --post-compact",
+                "timeout": 180,
+            },
+            {"command": "python3 " + _P % "hooks/context/epoch-reset.py", "timeout": 90},
             "python3 " + _P % "hooks/context/onboard.py" + " --arm",
         ),
     },
@@ -259,15 +265,21 @@ PATTERNS = {
         "head": False,
         "collapsed": True,
         "members": _members(
-            "python3 " + _P % "hooks/stop/worklist.py" + " --session-start",
-            "python3 " + _P % "hooks/stop/wl_report.py" + " --session-start",
+            {
+                "command": "python3 " + _P % "hooks/stop/worklist.py" + " --session-start",
+                "timeout": 180,
+            },
+            {
+                "command": "python3 " + _P % "hooks/stop/wl_report.py" + " --session-start",
+                "timeout": 180,
+            },
             "python3 " + _P % "hooks/context/onboard.py" + " --arm",
             # The same GitHub status note at session start, cache-only like its post-bash twin: a session opening while GitHub is degraded learns it before its first CI read.
             {
                 "command": "python3 "
                 + _P % "hooks/post-bash/github_status_note.py"
                 + " --session-start",
-                "timeout": 30,
+                "timeout": 90,
             },
         ),
     },
