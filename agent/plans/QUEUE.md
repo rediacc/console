@@ -49,26 +49,26 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - epic 29d3123a, plan agent/plans/PLAN-tooling-speed.md, outside the set, 1312 commit(s) on the branch, 0 open item(s): Tooling speed: Stop hook, profiler, lifecycle, watchdog, wrangler lane
   - epic dfaac428, plan agent/plans/PLAN-tooling-code-reduction.md, outside the set, 5 commit(s) on the branch, 0 open item(s): Tooling code reduction: scaffolding, gate generator, env registry, gate tables, hook tables, fire ledger
   - epic dcc5af7a, plan agent/plans/PLAN-console-contract-semantics.md, outside the set, 29 commit(s) on the branch, 0 open item(s): Console rework program: plans and decisions (agent/programs/console-rework)
-  - epic a43284ad, no plan, 894 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
+  - epic a43284ad, no plan, 911 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
   - epic 7d163780, no plan, 6 commit(s) on the branch, 0 open item(s): fork-upgrades program: plans and program folder for fork-based upgrades and fixes (detection, rehearsal, apply, approvals, secrets, security now)
-- Writers: 1 live (session d778be9d): worker:a59e287a43554d108.
-- Leased items: 140: #0862b613 (worker:bzgr93mj6, d778be9d), #08c1d0ad (worker:land:d778be9d-1212, d778be9d), #0ad44fb3 (worker:bzgr93mj6, d778be9d), #0e22a493 (worker:bzgr93mj6, d778be9d), #0e936e1b (worker:bzgr93mj6, d778be9d), #10f5b691 (worker:bzgr93mj6, d778be9d), #1251ed28 (worker:bzgr93mj6, d778be9d), #12a74e2b (worker:bzgr93mj6, d778be9d), #12e39d56 (worker:bzgr93mj6, d778be9d), #130aa529 (worker:bzgr93mj6, d778be9d), #1429671d (worker:bzgr93mj6, d778be9d), #1680a84f (worker:bzgr93mj6, d778be9d), and 128 more.
+- Writers: 2 live (session d778be9d): worker:ad5549a85ad206911, worker:aa6754fab0c743031.
+- Leased items: 143: #0862b613 (worker:bw54jj809, d778be9d), #0ad44fb3 (worker:bw54jj809, d778be9d), #0e22a493 (worker:bw54jj809, d778be9d), #0e936e1b (worker:bw54jj809, d778be9d), #10f5b691 (worker:bw54jj809, d778be9d), #1251ed28 (worker:bw54jj809, d778be9d), #12a74e2b (worker:bw54jj809, d778be9d), #12e39d56 (worker:bw54jj809, d778be9d), #130aa529 (worker:bw54jj809, d778be9d), #1429671d (worker:bw54jj809, d778be9d), #1680a84f (worker:bw54jj809, d778be9d), #171467c4 (worker:land:d778be9d-1228, d778be9d), and 131 more.
 - Next plan: agent/plans/PLAN-backup-program.md, Promoted entry 2; starts on the next branch after PR #607 merges.
 - Promoted readings (runtime, from the judgment and progress ledgers and the box ledger history):
-  - Open boxes wait on: code 401, live run 427, done but not ticked 2, time 19, operator 31, GitHub 41, unsure 9.
+  - Open boxes wait on: code 401, live run 428, done but not ticked 2, time 19, operator 31, GitHub 41, unsure 7.
   - Partly done: 7 open boxes with landed parts (7 parts landed), 0 of them waiting only on a live run (0 parts owed).
-  - Pace, last 24 hours to the newest tick (2026-12-09T04:51Z): 46 ticked, 20 added.
-  - Pace, last 7 days to the newest tick (2026-12-09T04:51Z): 579 ticked, 819 added.
-  - 10-day pace of the Promoted plans, to the newest tick (2026-12-09T04:51Z): 81 ticked/day, 102 added/day, net -22/day.
+  - Pace, last 24 hours to the newest tick (2026-12-09T11:39Z): 35 ticked, 22 added.
+  - Pace, last 7 days to the newest tick (2026-12-09T11:39Z): 582 ticked, 808 added.
+  - 10-day pace of the Promoted plans, to the newest tick (2026-12-09T11:39Z): 81 ticked/day, 102 added/day, net -20/day.
   - Estimated completion: no net date, the queue is growing (adding 102 boxes/day, ticking 81/day).
-  - Estimated completion at the ticking pace alone: 2026-12-21 (930 open boxes at 81 ticked/day).
-  - Leases open: 117 (0 with a live writer; gc reading as of 2026-12-09T10:16Z, 2m old).
+  - Estimated completion at the ticking pace alone: 2026-12-21 (929 open boxes at 81 ticked/day).
+  - Leases open: 121 (0 with a live writer, 1 made after the gc reading; gc reading as of 2026-12-09T12:03Z, 13m old).
   - Leases finished and waiting to land (not queued, deferred or held): 1.
-  - Leases in the landing queue: 13 (2 pending, 11 running).
-  - Leases deferred by a landing batch: 77 (batch refused before picking 27, needs hand resolution 23, open area 8, waits on another lease 6, uncommitted work 6, other 5, held 2).
+  - Leases in the landing queue: 7 (0 pending, 7 running).
+  - Leases deferred by a landing batch: 81 (needs hand resolution 28, batch refused before picking 25, open area 9, waits on another lease 6, uncommitted work 6, other 5, held 2).
   - Leases held, do not land: 10.
   - Leases collectable by gc: 5.
-  - Oldest finished lease waiting to land: d778be9d-661, 3d 4h since its writer finished.
+  - Oldest finished lease waiting to land: d778be9d-661, 3d 6h since its writer finished.
   - PLAN-ciquick-cpu.md: code 2, live run 5; est. done 2027-02-17 at 0.1 ticked/day.
   - PLAN-backup-program.md: code 1, GitHub 1; no recent ticks.
   - PLAN-sandbox-tenant-separation.md: operator 1; no recent ticks.
@@ -265,7 +265,7 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - PLAN-fu-cluster-apply.md: code 2, live run 3; no recent ticks.
   - PLAN-fu-docs-translation.md: code 4, live run 1; no recent ticks.
   - PLAN-openbao-migration.md: code 6, live run 1, operator 1; est. done 2027-01-18 at 0.2 ticked/day.
-  - PLAN-local-load-github-feed.md: code 7, GitHub 1, unsure 2; no recent ticks.
+  - PLAN-local-load-github-feed.md: code 7, live run 1, GitHub 1; est. done 2027-01-08 at 0.3 ticked/day.
 <!-- queue:inflight:end -->
 
 ## Promoted
@@ -273,8 +273,8 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
 - Plans done: 2 of 199.
-- Boxes done: 2388 of 3320 (71%).
-- Boxes open: 932.
+- Boxes done: 2391 of 3320 (72%).
+- Boxes open: 929.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -476,7 +476,7 @@ Promoted, from the plan files:
 | 196 | PLAN-fu-cluster-apply.md | 0/5 | 5 open |
 | 197 | PLAN-fu-docs-translation.md | 0/5 | 5 open |
 | 198 | PLAN-openbao-migration.md | 2/10 | 8 open |
-| 199 | PLAN-local-load-github-feed.md | 0/12 | 12 open |
+| 199 | PLAN-local-load-github-feed.md | 3/12 | 9 open |
 <!-- queue:progress:end -->
 
 1. agent/plans/PLAN-ciquick-cpu.md -- operator ruling ASKED:2026-11-16T11:35Z (fixes A+B+C) and operator 2026-11-17 ("we should prioritze the plan we haven't started to make the ci quick faster"): sound gate reuse, pytest by impact locally, faster slow tests; first in the queue
@@ -688,7 +688,8 @@ Promoted, from the plan files:
 4. agent/plans/PLAN-console-private.md -- P1, proposed, not started
 5. agent/plans/PLAN-post-quantum.md -- P1, approved, not started
 6. agent/plans/PLAN-release-channel-consistency.md -- P1, approved, not started
-7. agent/plans/PLAN-release-path-protection-2027.md -- P3, approved, not started
-8. agent/plans/PLAN-stripe-removal.md -- P3, active, not started, dep-blocked
-9. agent/plans/PLAN-tutorial-rerecord.md -- P3, proposed, not started, dep-blocked
+7. agent/plans/PLAN-stop-hook-retro-20261209.md -- P2, ready, not started
+8. agent/plans/PLAN-release-path-protection-2027.md -- P3, approved, not started
+9. agent/plans/PLAN-stripe-removal.md -- P3, active, not started, dep-blocked
+10. agent/plans/PLAN-tutorial-rerecord.md -- P3, proposed, not started, dep-blocked
 <!-- queue:generated:end -->
