@@ -17,6 +17,9 @@ BODY_READS = re.compile(
     r"|gh pr view[^\n]*body|--json[ =]body|\.body // "
 )
 
+# Every code suffix a registered leaf can carry; a leaf of another suffix (a JSON fixture, a Markdown brief) holds no runnable read.
+CODE_SUFFIXES = (".py", ".ts", ".tsx", ".js", ".jsx", ".cjs", ".mjs", ".sh", ".bash")
+
 
 def body_readers(root):
     """(gates seen, leaves read, [(gate id, leaf, matched text)])."""
@@ -26,7 +29,7 @@ def body_readers(root):
         gates += 1
         for leaf in gate.get("leaves") or []:
             path = root / leaf
-            if not path.is_file() or path.suffix not in (".py", ".ts", ".sh", ".cjs", ".mjs"):
+            if not path.is_file() or path.suffix not in CODE_SUFFIXES:
                 continue
             leaves += 1
             match = BODY_READS.search(path.read_text(encoding="utf-8", errors="replace"))
@@ -47,11 +50,13 @@ def test_the_scan_fires_on_a_planted_body_read(tmp_path):
     (tmp_path / "scripts/ci-runner").mkdir(parents=True)
     (tmp_path / "bad.py").write_text("x = 'gh pr view 7 --json body'\n", encoding="utf-8")
     (tmp_path / "good.py").write_text("print('no body here')\n", encoding="utf-8")
+    (tmp_path / "bad.js").write_text("const b = event.pull_request.body;\n", encoding="utf-8")
     lock = [
         {"id": "check:ci-bad", "leaves": ["bad.py"]},
         {"id": "check:ci-good", "leaves": ["good.py"]},
+        {"id": "check:ci-bad-js", "leaves": ["bad.js"]},
     ]
     (tmp_path / "scripts/ci-runner/gates.lock.json").write_text(json.dumps(lock), encoding="utf-8")
     gates, leaves, found = body_readers(tmp_path)
-    assert (gates, leaves) == (2, 2)
-    assert [f[0] for f in found] == ["check:ci-bad"]
+    assert (gates, leaves) == (3, 3)
+    assert [f[0] for f in found] == ["check:ci-bad", "check:ci-bad-js"]
