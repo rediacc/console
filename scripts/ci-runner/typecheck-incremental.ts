@@ -39,6 +39,7 @@ const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..
 
 const WORKERS_CLAUSE = 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.typecheck_workers';
 const MOBILE_INSTALL_CLAUSE = 'npm ci --prefix packages/mobile';
+const PKG_FX = 'packages';
 const WWW_CLAUSE = 'npm run typecheck --workspace packages/www';
 const WWW_EXPECTED = 'astro sync && tsc --noEmit';
 const WORKERS_INSTALL = 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.typecheck_workers --install';
@@ -624,7 +625,7 @@ async function selftest(): Promise<number> {
   );
   check(
     refuses(() =>
-      planFrom('npm ci --prefix packages/other && tsc --noEmit -p a/tsconfig.json', undefined, [])
+      planFrom(`npm ci --prefix ${PKG_FX}/other && tsc --noEmit -p a/tsconfig.json`, undefined, [])
     ),
     'an install clause for another prefix must still be refused'
   );

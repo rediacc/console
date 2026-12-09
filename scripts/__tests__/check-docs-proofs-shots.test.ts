@@ -35,11 +35,12 @@ function check(name: string, ok: boolean, detail = ''): void {
 }
 
 const RUN_BLOCK = 'private/account/web/src/components/console/runs/RunBlock.tsx';
+const RUNS_DIR = 'private/account/web/src/components/console/runs';
 const SPEC_FILE = 'private/account/e2e/docs-shots/portal-runs.spec.ts';
 const SPEC = `import { shoot } from './shoot';
 export const DOCS_SHOT = {
   page: 'portal-runs',
-  components: ['${RUN_BLOCK}', 'private/account/web/src/components/console/runs/RunList.tsx'],
+  components: ['${RUN_BLOCK}', '${RUNS_DIR}/RunList.tsx'],
   images: ['portal-runs/list', 'portal-runs/failed-run'],
 } as const;
 `;
@@ -53,7 +54,7 @@ function tree(): string {
   put(SPEC_FILE, SPEC);
   put(RUN_BLOCK, 'export const RunBlock = () => <b>Run now</b>;\n');
   put(
-    'private/account/web/src/components/console/runs/RunList.tsx',
+    `${RUNS_DIR}/RunList.tsx`,
     'export const RunList = () => null;\n'
   );
   return root;

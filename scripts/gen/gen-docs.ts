@@ -93,6 +93,7 @@ import {
 import { findRegions, OPEN_RE, rewriteRegions } from '../lib/doc-regions.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
+const WWW_FX = 'packages/www/src';
 /** The resolve hook the commit hook loads (scripts/lib/node-ts-resolve.mjs): a child run of this script under plain node needs it to read a shared source file whose imports spell `.js`. */
 const RESOLVE_FLAGS = ['--import', path.join(ROOT, 'scripts/lib/node-ts-resolve.mjs')];
 
@@ -1494,7 +1495,7 @@ function selftest(): number {
   const plantHit = (path_: string, why: string, providers: string[]): (typeof wwwHits)[number] =>
     ({ path: path_, why, providers }) as (typeof wwwHits)[number];
   const wwwPlant = splitWwwHits([
-    plantHit('packages/www/src/lib/other.ts', 'input', ['json-inventory']),
+    plantHit(`${WWW_FX}/lib/other.ts`, 'input', ['json-inventory']),
     plantHit('packages/www/src/plugins/translation-keys.mjs', 'input', ['json-inventory', 'gates']),
     plantHit('packages/www/src/plugins/translation-keys.mjs', 'machinery', ['json-inventory']),
     plantHit('packages/www/src/plugins/translation-keys.mjs', 'input', ['json-inventory']),
@@ -1563,7 +1564,7 @@ function selftest(): number {
     fs.rmSync(untracked, { force: true });
   }
   // Reggate debt 890ef66d3353: an untracked markdown page under the www tree is named by the could-affect answer as a target, so a writer owning it is told, and the answer comes from the working tree, not the tracked set alone.
-  const wwwProbe = path.join(ROOT, 'packages/www/src/.selftest-untracked-www-probe.md');
+  const wwwProbe = path.join(ROOT, `${WWW_FX}/.selftest-untracked-www-probe.md`);
   fs.writeFileSync(
     wwwProbe,
     '<!-- >>> gen-docs: selftest-probe -->\n<!-- <<< gen-docs: selftest-probe -->\n'
@@ -1576,14 +1577,14 @@ function selftest(): number {
           ...RESOLVE_FLAGS,
           path.join(ROOT, 'scripts/gen/gen-docs.ts'),
           '--could-affect',
-          'packages/www/src/.selftest-untracked-www-prob?.md',
+          `${WWW_FX}/.selftest-untracked-www-prob?.md`,
         ],
         { cwd: ROOT }
       ).toString('utf-8')
     ) as { paths: number; targets: string[] };
     ck(
       'the could-affect answer names an untracked www markdown page as a target',
-      wp.paths === 1 && wp.targets.includes('packages/www/src/.selftest-untracked-www-probe.md'),
+      wp.paths === 1 && wp.targets.includes(`${WWW_FX}/.selftest-untracked-www-probe.md`),
       wp
     );
   } finally {
