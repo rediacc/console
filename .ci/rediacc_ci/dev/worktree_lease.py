@@ -1898,6 +1898,15 @@ def batch_all_ids(root, me):
         return worktree_land_run.select_batch(lease_rows(root), me, unfinished)
 
 
+def _record_deferrals(root, lines):
+    """Write what this batch deferred into the land queue's event log (`land_queue.record_batch_deferrals`), so the Stop hook reads a hand-started batch's deferrals (an open area, a pick conflict) as it reads a queue entry's. A queue that cannot be written is named on stderr and never changes the batch's result."""
+    try:
+        land_queue = importlib.import_module("rediacc_ci.dev.land_queue")
+        land_queue.record_batch_deferrals(land_queue.common_dir(root), "\n".join(lines))
+    except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as exc:
+        log.error("the batch's deferrals could not be recorded in the land queue: %s" % exc)
+
+
 def _cmd_batch(ids, me, bench_unapplied):
     """`land --batch <id>... --all --me <me>` and `land --batch-all --all --me <me>` (finding #401d5201): `worktree_land_run.land_batch` over the leases in order. Every lease's plan is read before anything lands; a lease whose commits are refused is deferred alone with the refusal text."""
     try:
@@ -1918,13 +1927,22 @@ def _cmd_batch(ids, me, bench_unapplied):
                 return 1
             _say("batch: %d lease(s) of %s: %s" % (len(ids), me, " ".join(ids)))
         items = [_batch_item_or_refused(root, lease_id, me) for lease_id in ids]
-        return worktree_land_run.land_batch(
-            items,
-            me,
-            emit=_say,
-            bench_unapplied=bench_unapplied,
-            holds=lambda landed, emit: _release_holds_in(root, me, emit, landed),
-        )
+        seen = []
+
+        def say(line):
+            seen.append(str(line))
+            _say(line)
+
+        try:
+            return worktree_land_run.land_batch(
+                items,
+                me,
+                emit=say,
+                bench_unapplied=bench_unapplied,
+                holds=lambda landed, emit: _release_holds_in(root, me, emit, landed),
+            )
+        finally:
+            _record_deferrals(root, seen)
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as exc:
         log.error("refused: %s" % exc)
         return 1

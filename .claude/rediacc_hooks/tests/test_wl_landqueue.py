@@ -165,7 +165,15 @@ DIRT = (
     "%s (agent/plans/QUEUE.md CLAUDE.md); nothing of it was picked"
     % land_queue.land_preflight.DIRT_REASON
 )
-AREA = "touches the open area renet (the marker holds it open)"
+AREA = "touches the open area renet (gate(s) check:renet-x) and waits for that area's repair batch"
+
+
+def _hold_open(common, area="renet"):
+    """The green marker holds `area` open, as a batch's red limit leaves it."""
+    (common / "rediacc-land-green.json").write_text(
+        json.dumps({"sha": "a", "known": {}, "open_delta": {"check:renet-x": area}}),
+        encoding="utf-8",
+    )
 
 
 def test_a_lease_deferred_for_uncommitted_work_is_named_with_its_paths_and_the_command(common):
@@ -373,11 +381,12 @@ def test_a_lease_deferred_behind_an_area_still_fires_naming_the_area_and_repair(
 ):
     _open(common, "renet")
     _deferred_for(common, "D-1", AREA)
+    _hold_open(common)
     got = _drive_stop(
         monkeypatch, tmp_path, common, [_row("D-1")], needle="deferred behind an open area"
     )
     assert len(got) == 1
-    assert "area renet" in got[0][2]
+    assert "waits on area renet (gate check:renet-x): repair that area" in got[0][2]
     assert "land --queue D-1 --me abcd1234 --repair renet" in got[0][2]
     assert "--batch-all" not in got[0][2]
     assert _unlanded_blocks(monkeypatch, tmp_path, common, [_row("D-1")]) == []
@@ -618,3 +627,55 @@ def test_a43284ad_control_a_stage_already_cleared_raises_nothing(monkeypatch, tm
         )
         == []
     )
+
+
+HAND_LOG = (
+    "step picks Q-1 rc=0 1s\n"
+    "deferred: lease D-1 touches the open area renet (gate(s) check:renet-x) and waits for that area's repair batch (no repair item recorded)\n"
+    "batch: 1 lease(s) landed, 1 deferred (D-1)\n"
+)
+
+
+def test_a_batch_started_by_hand_that_deferred_a_lease_on_an_open_area_orders_no_second_batch(
+    monkeypatch, tmp_path, common
+):
+    """2026-12-09 (worklist #3804ab34): `land --batch-all` deferred leases 532, 849 and 994 on open areas, and the stop ordered the same batch again because only a queue entry's batch left a record."""
+    assert land_queue.record_batch_deferrals(common, HAND_LOG) == ["D-1"]
+    _hold_open(common)
+    assert _unlanded_blocks(monkeypatch, tmp_path, common, [_row("D-1")]) == []
+    got = _drive_stop(
+        monkeypatch, tmp_path, common, [_row("D-1")], needle="deferred behind an open area"
+    )
+    assert len(got) == 1
+    assert "D-1: waits on area renet (gate check:renet-x): repair that area" in got[0][2]
+    assert "--batch-all" not in got[0][2]
+
+
+def test_control_without_the_hand_batch_record_the_lease_is_ordered(monkeypatch, tmp_path, common):
+    """A finished lease no batch saw (unseen by the newest batch) is still due, whatever the marker holds."""
+    _hold_open(common)
+    assert len(_unlanded_blocks(monkeypatch, tmp_path, common, [_row("D-1")])) == 1
+
+
+def test_control_a_hand_deferral_for_another_reason_stays_due(monkeypatch, tmp_path, common):
+    land_queue.record_batch_deferrals(
+        common, "deferred: lease D-1: a.py; its picks are taken back\n"
+    )
+    _hold_open(common)
+    assert len(_unlanded_blocks(monkeypatch, tmp_path, common, [_row("D-1")])) == 1
+
+
+def test_control_a_lease_deferred_on_an_area_the_marker_no_longer_holds_is_not_named_as_waiting(
+    monkeypatch, tmp_path, common
+):
+    """The area closed since the batch: no `waits on area` line is shown, and `covered` says the drainer queues it again, so no second batch is ordered either."""
+    land_queue.record_batch_deferrals(common, HAND_LOG)
+    _hold_open(common, area="other")
+    assert (
+        _drive_stop(
+            monkeypatch, tmp_path, common, [_row("D-1")], needle="deferred behind an open area"
+        )
+        == []
+    )
+    assert _unlanded_blocks(monkeypatch, tmp_path, common, [_row("D-1")]) == []
+    assert "no longer holds open" in LQ.covered([_row("D-1")], common)["D-1"]

@@ -190,6 +190,26 @@ def _append(common, event):
         out.write(json.dumps(event, sort_keys=True) + "\n")
 
 
+def record_batch_deferrals(common, text):
+    """One `deferred` event (no entry number) per `deferred: lease <id>` line of `text`, the output of a batch started by hand (`land --batch-all`), so the reader of the queue sees what the newest batch deferred and why (an open area reads as `AREA_HOLD_RE`); the last line of an id wins. A queue entry's own batch records the same lease again, with its entry number, after it ends, and that later event stands. Returns the ids recorded."""
+    reasons = {}
+    for lease_id, why in DEFERRED_LINE_RE.findall(text):
+        reasons[lease_id] = why.strip()
+    for lease_id, why in reasons.items():
+        _append(
+            common,
+            {
+                "event": "deferred",
+                "n": None,
+                "id": lease_id,
+                "why": why,
+                "prepick": False,
+                "at": _now(),
+            },
+        )
+    return sorted(reasons)
+
+
 def open_areas(common):
     """The areas the green marker of this checkout holds open (the values of its `open_delta`), read through `land_delta.parse_marker` as the batch reads it."""
     path = pathlib.Path(common) / worktree_land_run.GREEN_MARKER

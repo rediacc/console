@@ -21,6 +21,7 @@ import hashlib
 import importlib.util
 import json
 import pathlib
+import re
 import sys
 
 import wl_core
@@ -175,28 +176,33 @@ def covered(rows, common):
     return out
 
 
+AREA_GATES_RE = re.compile(r"\(gate\(s\) ([^)]*)\)")
+
+
 def area_deferred(rows, common):
-    """`[(lease id, area)]` of the `rows` a batch deferred behind an open area's repair batch (`land_queue.AREA_HOLD_RE` on the reason) that the green marker still holds open and no repair entry is pending or running for (`covered` names those), in row order."""
+    """`[(lease id, area, gates)]` of the `rows` the newest batch that saw them deferred behind an open area's repair batch (`land_queue.AREA_HOLD_RE` on the reason; `gates` is the text after "gate(s)" in it, or ""), in row order, and only while the green marker still holds that area open (`land_queue.open_areas`) and no repair entry is pending or running for it (`covered` names those): a lease whose area has closed since is not named here, and `covered` says the drainer queues it again. Both a queue entry's batch and a batch started by hand record their deferrals in the queue's event log."""
     lq = _land_queue()
     deferred = lq.deferred_leases(common)
     opened = lq.open_areas(common)
     repairs = repair_entries(lq, common)
     out = []
     for row in rows:
-        hit = lq.AREA_HOLD_RE.match(str((deferred.get(row.get("id")) or {}).get("why") or ""))
+        why = str((deferred.get(row.get("id")) or {}).get("why") or "")
+        hit = lq.AREA_HOLD_RE.match(why)
         if hit and hit.group(1) in opened and not ({hit.group(1), _REPAIR_ALL} & set(repairs)):
-            out.append((str(row["id"]), hit.group(1)))
+            gates = AREA_GATES_RE.search(why)
+            out.append((str(row["id"]), hit.group(1), gates.group(1) if gates else ""))
     return out
 
 
 def area_lines(found, me):
-    """The note naming each lease deferred behind an open area with the repair command, in place of a batch landing, or "" when none."""
+    """The note naming each lease deferred behind an open area with its gate and the repair command, in place of a batch landing, or "" when none."""
     if not found:
         return ""
     rows = "\n".join(
-        "  %s: waits for area %s; repair it with ./run.sh worktree land --queue %s --me %s --repair %s"
-        % (lease_id, area, lease_id, me, area)
-        for lease_id, area in found
+        "  %s: waits on area %s%s: repair that area with ./run.sh worktree land --queue %s --me %s --repair %s"
+        % (lease_id, area, " (gate %s)" % gates if gates else "", lease_id, me, area)
+        for lease_id, area, gates in found
     )
     return (
         "UNLANDED LEASE, deferred behind an open area (%d): a batch landing defers them again until that area's repair batch runs.\n%s"

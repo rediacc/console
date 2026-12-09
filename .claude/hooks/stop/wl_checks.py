@@ -3848,7 +3848,9 @@ def worktree_check(
                 )
             if areas:
                 got["areas"] = areas
-                got["unlanded"] = [r for r in got["unlanded"] if r["id"] not in dict(areas)]
+                got["unlanded"] = [
+                    r for r in got["unlanded"] if r["id"] not in {a[0] for a in areas}
+                ]
             # A lease the drainer's refresh left in a rebase conflict (`needs-hand-resolution:`) is not landed by queueing it again, which the --batch-all/queue order would say: it gets the `refresh --resolve` order a writer runs (wl_landqueue.hand_lines, fable brief 1, hole 4).
             try:
                 hand = wl_landqueue.check_hand(
@@ -3948,7 +3950,7 @@ def worktree_check(
             "worktree-unlanded",
             False,
             __import__("wl_landqueue").area_lines(got["areas"], session_id[:8]),
-            subject=["area:" + lease_id for lease_id, _a in got["areas"]],
+            subject=["area:" + lease_id for lease_id, _a, _g in got["areas"]],
         )
     if got.get("hand"):
         vadd(

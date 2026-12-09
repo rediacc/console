@@ -23,6 +23,7 @@ from typing import Any, NamedTuple
 import pytest
 
 from rediacc_ci import paths
+from rediacc_ci.dev import land_queue
 from rediacc_ci.dev import worktree_lease as lease
 from rediacc_ci.dev import worktree_spike as spike
 
@@ -5384,3 +5385,18 @@ def test_gc_reflog_head_whose_rewrite_changed_a_line_stays_unlanded(gc_repo):
     land(repo, second)
     row = row_of(run_gc(repo.root).stdout, "tc")
     assert row.split()[0] == "KEEP", row
+
+
+def test_record_deferrals_writes_the_hand_batch_deferrals_to_the_land_queue(tmp_path, monkeypatch):
+    """Worklist #3804ab34: a `land --batch-all` started by hand left no record of what it deferred, so the Stop hook ordered it again."""
+    monkeypatch.setattr(land_queue, "common_dir", lambda _root: tmp_path)
+    lease._record_deferrals(
+        tmp_path,
+        [
+            "step picks A rc=0 1s",
+            "deferred: lease B: touches the open area x (gate(s) g) and waits for that area's repair batch",
+        ],
+    )
+    events = [json.loads(line) for line in (tmp_path / land_queue.QUEUE).read_text().splitlines()]
+    assert [(e["event"], e["id"]) for e in events] == [("deferred", "B")]
+    assert land_queue.AREA_HOLD_RE.match(events[0]["why"])
