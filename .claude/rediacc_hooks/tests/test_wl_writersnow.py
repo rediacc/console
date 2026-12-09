@@ -1110,6 +1110,50 @@ def test_a_released_hold_orders_a_round_and_a_standing_one_does_not(tmp_path):
     assert "CL-Z" in released[1]["moved_why"]
 
 
+def _review_hold(cluster="CL-RF1"):
+    first = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return {
+        "id": "h2",
+        "state": " ",
+        "owner": "deadbeef",
+        "text": "runner-hold:%s -- review findings 3654f637.1 are fixed in lease 508" % cluster,
+        "first": first,
+        "upd": first,
+    }
+
+
+def test_an_added_finding_joining_a_held_review_cluster_orders_no_round(tmp_path):
+    # #4153c185: rounds 1aab7ffe and a460d9a4 (2026-12-09) were ordered over an unchanged queue because a per-commit review had just filed a [high] finding (d88036e1.1, 16f71443.1), which the next compiled survey files under the held CL-RF1 again.
+    got, cap = _skip(
+        tmp_path, OPEN_SIGS, ["16f71443.1"], holds=["CL-RF1"], extra_items=[_review_hold()]
+    )
+    assert got == ("", "")
+    assert cap["moved"] is False
+    assert "16f71443.1 join held review cluster CL-RF1" in cap["moved_why"]
+
+
+def test_an_added_finding_with_the_review_cluster_free_still_orders_a_round(tmp_path):
+    # Control: with CL-RF1 unheld (or another cluster held) the finding is new startable work.
+    got, cap = _skip(
+        tmp_path, OPEN_SIGS, ["16f71443.1"], holds=["CL-Z"], extra_items=[_review_hold("CL-Z")]
+    )
+    assert got == ("due", WN.WHY_EXHAUSTED % "r1")
+    assert "added threshold finding(s) 16f71443.1" in cap["moved_why"]
+
+
+def test_an_added_sig_orders_a_round_while_the_review_cluster_is_held(tmp_path):
+    # Control: the held review cluster absorbs findings only, never an added box.
+    got, cap = _skip(
+        tmp_path,
+        [*OPEN_SIGS, "cccccccc"],
+        ["16f71443.1"],
+        holds=["CL-RF1"],
+        extra_items=[_review_hold()],
+    )
+    assert got == ("due", WN.WHY_EXHAUSTED % "r1")
+    assert "added sig(s) cccccccc" in cap["moved_why"]
+
+
 def test_an_unreadable_sidecar_counts_as_moved(tmp_path):
     assert _skip(tmp_path / "missing", OPEN_SIGS, sidecar=False)[0][0] == "due"
     (tmp_path / "bad").mkdir()

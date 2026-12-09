@@ -10,7 +10,7 @@ THE LIVE STAFFING (operator order 2026-11-27). Rounds r77 to r81 each ended "no 
 
 THE MECHANICAL READY VERDICT (operator order 2026-12-02). A survey's held clusters are its agent's reading, and on 2026-12-02 six rounds held or dropped eleven pricing `[writer]` boxes that `wl_boxready.ready_boxes` named ready. `start_round` writes that verdict beside the survey (`<survey stem>-ready.md`) for the survey agent, and `capacity` adds every ready box the survey left out of its startable clusters to the free work, one `READY-<plan>` cluster per plan (`missed_ready`). A box the survey's section 1 routed to a non-writer group (PRESENT, LIVE-*, GITHUB, TIME, OPERATOR) stays with that group, and a plan the survey names nowhere is outside a filtered round's scope (review 7d8f46bb.2, .4).
 
-THE MOVEMENT TEST (agent/plans/PLAN-stop-hook-retro-20261202.md R20261202.2). An exhausted survey, or one REFRESH_TICKS of whose boxes read ticked, asks for a new round only once something moved since its round started: a change in the queue signature `start_round` records as `open_sig` (a sha256 over the sorted open Promoted sigs and the sorted ids of the open review findings), which every tick since the start changes. A landing that ticks nothing and brings no finding is not movement; HEAD time no longer counts, since 11 rounds of 2026-11-26 re-sorted 347 unchanged boxes while HEAD moved on every one; and a tick the survey's tables still list is no movement by itself, since a box ticked before the round started (a working-tree tick the survey read as IN-LEASE) ordered four re-surveys of an unchanged queue on 2026-12-03. The signature still moved on every tick and every finding, and 171 turns re-ordered a round over an exhausted survey in the window of agent/plans/PLAN-stop-hook-retro-20261209.md, so a round now also writes its sets beside its survey (`<survey stem>.sigs`: open sigs, threshold findings, standing holds) and `capacity` reads movement from them alone (`sets_moved`): an added sig, an added threshold finding or a released hold; the signature test remains for a row with no sidecar.
+THE MOVEMENT TEST (agent/plans/PLAN-stop-hook-retro-20261202.md R20261202.2). An exhausted survey, or one REFRESH_TICKS of whose boxes read ticked, asks for a new round only once something moved since its round started: a change in the queue signature `start_round` records as `open_sig` (a sha256 over the sorted open Promoted sigs and the sorted ids of the open review findings), which every tick since the start changes. A landing that ticks nothing and brings no finding is not movement; HEAD time no longer counts, since 11 rounds of 2026-11-26 re-sorted 347 unchanged boxes while HEAD moved on every one; and a tick the survey's tables still list is no movement by itself, since a box ticked before the round started (a working-tree tick the survey read as IN-LEASE) ordered four re-surveys of an unchanged queue on 2026-12-03. The signature still moved on every tick and every finding, and 171 turns re-ordered a round over an exhausted survey in the window of agent/plans/PLAN-stop-hook-retro-20261209.md, so a round now also writes its sets beside its survey (`<survey stem>.sigs`: open sigs, threshold findings, standing holds) and `capacity` reads movement from them alone (`sets_moved`): an added sig, an added threshold finding or a released hold; the signature test remains for a row with no sidecar. An added finding is no movement while the review cluster it joins (CL-RF1) stands held or staffed (`review_cluster_held`, #4153c185).
 
 THE STEERING (operator ruling ASKED:2026-12-09T13:53Z, item #98a26e6f). A free cluster the land's red limit would hold back (`steer_red`, an open area of the green marker) or whose files an unlanded lease already changed (`steer_overlap`, the lease snapshot the spawn guard reads), or that `block_plan_concurrency` would refuse on a live plan's Owns or mutex (`steer_plans`, its own `wl_planconc.spawn_verdict` over its own live-plan reading; worklist item #5fdb441a), is not offered, and an open area whose repair nothing carries is offered as a `REPAIR-<area>` cluster. The refill floor and the writer cap are unchanged.
 
@@ -1727,8 +1727,16 @@ def standing_holds(status) -> list[str]:
     return sorted(n for n, (state, _note) in (status or {}).items() if state == "held")
 
 
+def review_cluster_held(status) -> str | None:
+    """The review cluster id (`wl_survey.REVIEW_CLUSTER_ID`, the one cluster every compiled survey files the open findings under) when `status` (`runner_status`) reads it held or staffed, else None. A new threshold finding joins that cluster in the next survey, so while it stands held or staffed the finding adds no startable work a new round could offer."""
+    import wl_survey
+
+    rid = wl_survey.REVIEW_CLUSTER_ID
+    return rid if (status or {}).get(rid, ("",))[0] in ("held", "staffed") else None
+
+
 def sets_moved(root, rel, status, sets_now) -> tuple[bool, str]:
-    """(moved, why) of a round whose sidecar is `rel` (a path `survey_file` resolves), against the queue as `sets_now()` reads it and the holds of `status` (`runner_status`). Moved on a sig or a threshold finding the sidecar does not hold, or on a hold it held that now reads neither held nor staffed (released, expired or closed). A removed sig or finding is no movement. A sidecar that cannot be read, or a current read that raises, counts as moved."""
+    """(moved, why) of a round whose sidecar is `rel` (a path `survey_file` resolves), against the queue as `sets_now()` reads it and the holds of `status` (`runner_status`). Moved on a sig or a threshold finding the sidecar does not hold, or on a hold it held that now reads neither held nor staffed (released, expired or closed). A removed sig or finding is no movement, and neither is an added finding while the review cluster it joins stands held or staffed (`review_cluster_held`): two per-commit reviews landing a [high] finding into a held CL-RF1 ordered rounds 1aab7ffe and a460d9a4 over an unchanged queue on 2026-12-09 (#4153c185); `why` still names such findings. A sidecar that cannot be read, or a current read that raises, counts as moved."""
     path = survey_file(root, rel)
     try:
         then = json.loads(path.read_text(encoding="utf-8"))
@@ -1750,16 +1758,23 @@ def sets_moved(root, rel, status, sets_now) -> tuple[bool, str]:
     released = sorted(
         h for h in then_holds if (status or {}).get(h, ("",))[0] not in ("held", "staffed")
     )
+    held_review = review_cluster_held(status) if found else None
     parts = [
         "%s %s" % (what, ", ".join(ids))
         for what, ids in (
             ("added sig(s)", added),
-            ("added threshold finding(s)", found),
+            ("added threshold finding(s)", [] if held_review else found),
             ("released hold(s)", released),
         )
         if ids
     ]
-    return bool(parts), "; ".join(parts) or "no added sig, threshold finding or released hold"
+    why = "; ".join(parts) or "no added sig, threshold finding or released hold"
+    if held_review:
+        why += "; added threshold finding(s) %s join held review cluster %s" % (
+            ", ".join(found),
+            held_review,
+        )
+    return bool(parts), why
 
 
 def producing(cap, rows, live) -> bool:
