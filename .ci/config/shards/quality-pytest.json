@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-09T15:46:55.546Z",
+  "generatedAt": "2026-12-09T16:07:32.997Z",
   "legs": [
     {
       "index": 1,
@@ -246,6 +246,7 @@
         "pytest:.ci/rediacc_ci/tests/test_dev_backup_ref.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_branch_sync.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_git_bounded_sweep.py",
+        "pytest:.ci/rediacc_ci/tests/test_dev_land_confirm.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_delta.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_pick_resolve.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_worktree.py",
@@ -1107,6 +1108,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_plan_deps.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_planrec_prompt_stdin.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_regression_gate.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_repair_order.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_reviewclass.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_silent_a.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_silent_waivers.py",
