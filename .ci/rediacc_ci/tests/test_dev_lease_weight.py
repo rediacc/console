@@ -19,9 +19,14 @@ LEASE = pathlib.Path("/repo/.claude/worktrees/d778be9d-260")
 CMD = ["/repo/.claude/worktrees/d778be9d-260/run.sh", "worktree", "leases"]
 ALL = frozenset({"cpu", "memory", "pids"})
 GIB = 1024**3
-# A fake 64 GiB host: 36% / 40% / 6.25% of 65536 MiB.
+# A fake 64 GiB host: 40% / 6.25% of 65536 MiB, then the scope's own oomd policy.
 FAKE_TOTAL = 64 * GIB
-FAKE_LIMITS = ["MemoryHigh=23592M", "MemoryMax=26214M", "MemorySwapMax=4096M"]
+OOMD = [
+    "ManagedOOMMemoryPressure=kill",
+    "ManagedOOMMemoryPressureLimit=20%",
+    "ManagedOOMMemoryPressureDurationSec=10s",
+]
+FAKE_LIMITS = ["MemoryMax=26214M", "MemorySwapMax=4096M", *OOMD]
 
 
 def _which(found):
@@ -62,11 +67,7 @@ def test_lease_root_is_wrapped_in_one_low_weight_memory_capped_scope():
 def test_limits_scale_with_memtotal():
     """The limits follow MemTotal, not a constant: a 16 GiB host gets a quarter of the 64 GiB figures."""
     argv, _, _ = _plan(total=16 * GIB)
-    assert _props(argv)[1:] == [
-        "MemoryHigh=5898M",
-        "MemoryMax=6553M",
-        "MemorySwapMax=1024M",
-    ]
+    assert _props(argv)[1:] == ["MemoryMax=6553M", "MemorySwapMax=1024M", *OOMD]
 
 
 def test_heavy_run_from_the_main_checkout_gets_memory_limits_only():
@@ -90,16 +91,12 @@ def test_control_the_same_run_without_heavy_is_unchanged():
 def test_overrides_replace_the_derived_limits_one_by_one():
     env = {"REDIACC_SCOPE_MEMORY_MAX": "20G", "REDIACC_SCOPE_MEMORY_SWAP_MAX": "infinity"}
     argv, _, _ = _plan(env=env)
-    assert _props(argv)[1:] == [
-        "MemoryHigh=23592M",
-        "MemoryMax=20G",
-        "MemorySwapMax=infinity",
-    ]
+    assert _props(argv)[1:] == ["MemoryMax=20G", "MemorySwapMax=infinity", *OOMD]
 
 
 def test_a_malformed_override_is_refused():
-    with pytest.raises(ValueError, match="REDIACC_SCOPE_MEMORY_HIGH"):
-        _plan(env={"REDIACC_SCOPE_MEMORY_HIGH": "20 GB"})
+    with pytest.raises(ValueError, match="REDIACC_SCOPE_MEMORY_MAX"):
+        _plan(env={"REDIACC_SCOPE_MEMORY_MAX": "20 GB"})
 
 
 def test_unknown_memtotal_keeps_a_lease_scope_without_memory_limits_and_says_so():
@@ -124,7 +121,7 @@ def test_unknown_memtotal_runs_a_heavy_run_unscoped_and_says_so():
 def test_unknown_memtotal_with_an_override_is_silent():
     """Silent control: one override is a known limit, so the scope carries it and no line is printed."""
     argv, _, note = _plan(total=None, env={"REDIACC_SCOPE_MEMORY_MAX": "20G"})
-    assert _props(argv) == ["CPUWeight=20", "MemoryMax=20G"]
+    assert _props(argv) == ["CPUWeight=20", "MemoryMax=20G", *OOMD]
     assert note is None
 
 
@@ -329,3 +326,30 @@ def test_a_memory_capped_scope_never_asks_systemd_oomd_to_spare_it():
     assert not any(p.startswith("ManagedOOMPreference") for p in _props(argv))
     argv, _, _ = _plan(total=None, env={})
     assert not any(p.startswith("ManagedOOMPreference") for p in _props(argv))
+
+
+def test_no_scope_carries_a_memory_high_mark():
+    """2026-12-09: a scope pinned at its MemoryHigh is throttled, the throttling counts as memory pressure for user@1000.service (77-90% some against oomd's 50% for 20 s), and oomd killed firefox, chromium, the desktop app and the session bus instead of the run. A runaway now meets MemoryMax and a cgroup-local OOM kill at once, with no long throttle."""
+    for argv, _, _ in (
+        _plan(),
+        _plan(["sh", "-c", "x"], pathlib.Path("/repo"), {}, heavy=True),
+        _plan(env={"REDIACC_SCOPE_MEMORY_HIGH": "20G"}),
+    ):
+        assert not any(p.startswith("MemoryHigh") for p in _props(argv)), argv
+    assert all(name != "MemoryHigh" for name, _var, _f in lw.LIMIT_ENV)
+
+
+def test_a_memory_capped_scope_is_the_first_thing_oomd_kills_under_pressure():
+    """The scope carries its own pressure policy, tighter than the user service's 50% for 20 s (Ubuntu's systemd-oomd default on user@.service), so oomd kills the run before the pressure it causes reaches the desktop's threshold. Measured on this host (systemd 259): systemd-run --user --scope accepts the three properties, and a scope throttled to 48% pressure was killed by oomd on its own limit after 5 s."""
+    for argv, _, _ in (_plan(), _plan(["sh", "-c", "x"], pathlib.Path("/repo"), {}, heavy=True)):
+        props = _props(argv)
+        assert props[-3:] == OOMD, props
+    limit = int(lw.OOMD_PRESSURE_LIMIT.rstrip("%"))
+    assert 0 < limit < 50
+    assert int(lw.OOMD_PRESSURE_DURATION.rstrip("s")) < 20
+
+
+def test_a_scope_without_a_memory_cap_carries_no_oomd_policy():
+    """Control: a lease with MemTotal unreadable keeps its CPU-weight scope only; the pressure policy rides the memory cap."""
+    argv, _, _ = _plan(total=None, env={})
+    assert _props(argv) == ["CPUWeight=20"]

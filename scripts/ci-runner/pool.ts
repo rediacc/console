@@ -61,6 +61,7 @@
  * See agent/plans/PLAN-npm-ci-parallel-parity.md sections 3 and 4.2.
  */
 
+import { WORKER_MB } from '../lib/host-memory.mjs';
 import type { ExecOutcome, Grant } from './exec';
 import type { GateSpec } from './manifest';
 
@@ -588,6 +589,11 @@ function fairWall(g: Candidate, share: number): number {
 }
 
 /**
+ * Planning memory of one granted worker of an elastic gate, MB: host-memory.mjs's measured vitest slope (check:test-cli about 520 MB a worker, check:ci-account-backup 8.4 GB at 24). An elastic gate's recorded rssMb is its peak at whatever width it last ran, so without this a gate measured narrow could be granted every core and overrun the scope's MemoryMax (2026-12-09: a `ci --narrow` scope pinned at its 24 GiB cap).
+ */
+export const ELASTIC_WORKER_MB = WORKER_MB;
+
+/**
  * The grant an elastic candidate takes now: the area rule clamped to [min, min(max, free)], or undefined when fewer than `min` cores are free (the caller holds it and reserves its start). `free` is already the smaller of the core budget's room and the lease's.
  */
 function elasticGrant(
@@ -733,7 +739,15 @@ export function fitToLease(
 function sizedAt(g: Candidate, k: number): Candidate {
   const el = g.elastic;
   if (el === undefined) return g;
-  return { ...g, cores: k, slots: k, estMs: elasticWall(el, g.estMs, k), grant: k };
+  // Budgeted at its width: the recorded peak, or ELASTIC_WORKER_MB per granted worker when that is more.
+  return {
+    ...g,
+    cores: k,
+    slots: k,
+    estMs: elasticWall(el, g.estMs, k),
+    grant: k,
+    memMb: Math.max(g.memMb, k * ELASTIC_WORKER_MB),
+  };
 }
 
 /**
@@ -902,11 +916,17 @@ export function admit(
         const other = otherCpu(g0);
         const need = needOf(g0);
         // What the run's own budget and share allow. With no neighbour on the lease, its tokens are this run's own budget too (see `neighbour`).
-        const budgetRoom = Math.min(cap - cores, share);
+        // The workers the memory left under M pays for at ELASTIC_WORKER_MB each, so a wide grant never plans past the scope's MemoryMax.
+        const memRoom = Math.floor(Math.max(0, b.memMb - mem) / ELASTIC_WORKER_MB);
+        const budgetRoom = Math.min(cap - cores, share, memRoom);
         const ownRoom = neighbour ? budgetRoom : Math.min(budgetRoom, leaseLeft);
-        // Named for what binds: the lease (its free tokens, or its total under the budget's epsilon) or the core budget itself.
+        // Named for what binds: memory, the lease (its free tokens, or its total under the budget's epsilon) or the core budget itself.
         const short: HoldReason =
-          ownRoom + FIT_TOLERANCE < Math.min(budgetCap - cores, share) ? 'lease' : 'cpu';
+          memRoom < el.min && memRoom < Math.min(cap - cores, share)
+            ? 'mem'
+            : ownRoom + FIT_TOLERANCE < Math.min(budgetCap - cores, share)
+              ? 'lease'
+              : 'cpu';
         const own = elasticGrant(g0, c, other, ownRoom, need);
         if (own === undefined) {
           held.push([g0.id, short]);
@@ -972,7 +992,10 @@ export function admit(
       }
       if (spare !== undefined && now + g.estMs > spare.at) {
         // Runs past the reserved start, so it must fit inside what the reserved gate leaves spare there. An elastic gate first narrows to what is spare, when that still meets its `min`.
-        const narrow = Math.floor(spare.cores + FIT_TOLERANCE);
+        const narrow = Math.min(
+          Math.floor(spare.cores + FIT_TOLERANCE),
+          Math.floor(Math.max(0, spare.mem) / ELASTIC_WORKER_MB)
+        );
         if (
           g0.elastic !== undefined &&
           g.cores > spare.cores + FIT_TOLERANCE &&

@@ -18,6 +18,7 @@ import {
   type BorrowSpan,
   type Candidate,
   type CoreBudget,
+  ELASTIC_WORKER_MB,
   fitToLease,
   type GateCost,
   type IdleReader,
@@ -1527,6 +1528,51 @@ export function schedulerSelftest(): { failures: string[]; assertions: number; t
   check(
     (shortElastic.starts.get('long') ?? Number.POSITIVE_INFINITY) <= 10_000,
     `CONTROL: a short elastic gate in the same spot must start at once rather than wait for width, started ${shortElastic.starts.get('long')} ms at ${shortElastic.grants.get('long')}`
+  );
+
+  // 25. AN ELASTIC GRANT FITS THE MEMORY LEFT, NOT ONLY THE CORES (2026-12-09: a `ci --narrow` scope pinned at its 24 GiB cap; check:ci-account-backup measured 8.4 GB at 24 workers). Its workers cost ELASTIC_WORKER_MB each, so on M 9,000 MB with a 12-worker gate holding 6,144 MB a second vitest-shaped gate, which the area rule would give 9 of the 12 free cores, gets at most the 5 workers 2,856 MB pays for and is budgeted at that width; the control with M unbounded keeps the area rule's width.
+  const memBudget = { cores: 24, epsilon: 0, maxProcs: 48, memMb: 9_000 };
+  const wideHolder = {
+    gate: cand('wide', { cores: 12, grant: 12, memMb: 12 * ELASTIC_WORKER_MB }),
+    endsAt: 1_000_000,
+  };
+  const vitestShaped = (): Candidate =>
+    cand('suite', {
+      memMb: 2_000,
+      estMs: 600_000,
+      cpuMs: 7_200_000,
+      elastic: {
+        min: 1,
+        max: Number.POSITIVE_INFINITY,
+        workMs: 7_200_000,
+        perCore: 1,
+        measured: true,
+      },
+    });
+  const memLaunch = (budget: CoreBudget): Candidate | undefined =>
+    admit(
+      [vitestShaped()],
+      [wideHolder],
+      { sched: 'cores', jobs: 24, heavyLimit: 5, budget: { ...budget, floor: false } },
+      0
+    ).launch[0];
+  const memFit = Math.floor((memBudget.memMb - 12 * ELASTIC_WORKER_MB) / ELASTIC_WORKER_MB);
+  const bounded = memLaunch(memBudget);
+  const memFree = memLaunch({ ...memBudget, memMb: Number.POSITIVE_INFINITY });
+  table.push(
+    `elastic grant beside a 12-worker gate: M 9,000 MB -> ${bounded?.grant} workers (${bounded?.memMb} MB); M unbounded -> ${memFree?.grant}`
+  );
+  check(
+    bounded !== undefined &&
+      (bounded.grant ?? 0) >= 1 &&
+      (bounded.grant ?? 0) <= memFit &&
+      bounded.memMb >= (bounded.grant ?? 0) * ELASTIC_WORKER_MB &&
+      bounded.memMb <= memBudget.memMb - 12 * ELASTIC_WORKER_MB,
+    `an elastic grant must fit the memory left (${memFit} workers at ${ELASTIC_WORKER_MB} MB) and be budgeted at its width: ${JSON.stringify(bounded)}`
+  );
+  check(
+    (memFree?.grant ?? 0) > memFit,
+    `CONTROL: with M unbounded the same gate must keep a grant past ${memFit}, or the bound above proves nothing: ${JSON.stringify(memFree)}`
   );
 
   return { failures, assertions, table };

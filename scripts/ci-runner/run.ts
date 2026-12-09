@@ -1342,7 +1342,7 @@ function saveFailCosts(cachePath: string | undefined, results: readonly GateResu
 }
 
 /**
- * C = --jobs when given, else the grant this run was itself launched with (CI_RUNNER_CORES, a runner nested inside a gate), else the broker lease's token total, else availableParallelism() - 1; epsilon 10%, K = 2C, M = 0.75 x the memory budget now: MemAvailable, or the headroom under the memory-capped scope `npm run ci` runs in (scripts/lib/host-memory.mjs) when that is smaller, so the pool never plans past the scope's MemoryHigh. The lease total wins over the core count less one because the lease, not a reserved core, is what keeps the machine responsive now: B11 measured a lone run using 23 of 24 tokens.
+ * C = --jobs when given, else the grant this run was itself launched with (CI_RUNNER_CORES, a runner nested inside a gate), else the broker lease's token total, else availableParallelism() - 1; epsilon 10%, K = 2C, M = 0.75 x the memory budget now: MemAvailable, or the headroom under the memory-capped scope `npm run ci` runs in (scripts/lib/host-memory.mjs) when that is smaller, so the pool never plans past the scope's MemoryMax; an elastic gate is granted only the workers the memory left pays for (pool.ts ELASTIC_WORKER_MB). The lease total wins over the core count less one because the lease, not a reserved core, is what keeps the machine responsive now: B11 measured a lone run using 23 of 24 tokens.
  */
 function coreBudget(jobs: number | undefined, leaseTotal: number | undefined): CoreBudget {
   const cores = jobs ?? grantFromEnv() ?? leaseTotal ?? Math.max(1, os.availableParallelism() - 1);

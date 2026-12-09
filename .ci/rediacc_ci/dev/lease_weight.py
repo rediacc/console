@@ -5,9 +5,9 @@
 
 WHY. Writers in leases, gates and a fleet `vm:check` share the same CPUs and the same RAM. Writers beside a fleet run made load 70-90 and false timeouts, and on 2026-12-03 one agent pane's vitest, tsc, esbuild and pytest workers reached 31 GB and set off a global OOM that took a VM and the desktop app (docs/workstation-oom-survival.md, the third incident). Peak memory is workers x per-worker size, so the cure is a cap the kernel enforces on the whole tree of a run, not a hope that each tool sizes itself.
 
-WHAT IT DOES. Every scope this module makes is `systemd-run --user --scope` with `MemoryHigh`, `MemoryMax` and `MemorySwapMax`, so a runaway run is throttled at the high mark and OOM-killed inside its own scope at the max, and nothing outside it is touched. A command started from a lease root (`.claude/worktrees/<id>`, any child but `landing`) also gets `CPUWeight=20` and `VITEST_MAX_WORKERS=4`, so a fleet run keeps its share; `vm:check` from a lease keeps full weight. `--heavy` (the `ci` and `ci:quick` npm entries) wraps from any root. The main checkout, the proof tree and the landing tree run plain commands unwrapped.
+WHAT IT DOES. Every scope this module makes is `systemd-run --user --scope` with `MemoryMax` and `MemorySwapMax`, so a runaway run is OOM-killed inside its own scope at the max, and with its own systemd-oomd pressure policy (`ManagedOOMMemoryPressure=kill`, a limit of 20% for 10 s), so oomd acts on the run before the pressure it causes reaches the user service's threshold. The scope carries no `MemoryHigh`: on 2026-12-09 a `npm run ci -- --narrow` scope sat pinned at its high mark from 05:44 to 06:05Z (24 GiB plus 3.8 GiB swap), the throttling counted as memory pressure for user@1000.service (77-90% some against Ubuntu's oomd limit of 50% for 20 s), and oomd killed firefox, chromium, the Claude desktop app and the session bus, never the run; the journal holds 34 oomd kills since 2026-12-04, mostly CI scopes at 21-24 GiB. A command started from a lease root (`.claude/worktrees/<id>`, any child but `landing`) also gets `CPUWeight=20` and `VITEST_MAX_WORKERS=4`, so a fleet run keeps its share; `vm:check` from a lease keeps full weight. `--heavy` (the `ci` and `ci:quick` npm entries) wraps from any root. The main checkout, the proof tree and the landing tree run plain commands unwrapped.
 
-LIMITS. Derived from MemTotal unless set: `MemoryHigh` = 36%, `MemoryMax` = 40%, `MemorySwapMax` = 6.25% (22.0 / 24.4 / 3.8 GiB on a 61 GiB host); the scope carries no ManagedOOMPreference: on 2026-12-09 `avoid` made systemd-oomd kill the operator's desktop app and the session bus instead of the landing check, so the check stays an ordinary oomd candidate. Measured 2026-12-09 (journal scope records): `npm run ci -- --narrow` scopes peaked at 18.3 GiB, exactly the old `MemoryHigh`, with swap at its 3.8 GiB cap, and the 2 that failed (20.4 and 20.9 GiB peak) were killed by systemd-oomd (`Failed with result 'oom-kill'`) on the throttling pressure the high mark causes, never by `MemoryMax`. The measurement behind them: libvirt's `machine.slice` is capped at 28 GiB (about 46% of that host), the largest single gate peak in `.ci/cache/gate-durations.json` is 8.4 GiB (`check:ci-account-backup` at 24 workers; `check:test-cli` 7.3 GiB at 13), and the 24 largest gate peaks sum to 76 GiB, which is why an uncapped full run can overrun the host. The ci runner reads the scope's limit back (`scripts/lib/host-memory.mjs`) and admits gates only into 75% of the headroom left under it. `REDIACC_SCOPE_MEMORY_HIGH`, `REDIACC_SCOPE_MEMORY_MAX` and `REDIACC_SCOPE_MEMORY_SWAP_MAX` override one each, in systemd's syntax (`20G`, `512M`, a byte count, or `infinity`).
+LIMITS. Derived from MemTotal unless set: `MemoryMax` = 40%, `MemorySwapMax` = 6.25% (24.4 / 3.8 GiB on a 61 GiB host); the scope carries no ManagedOOMPreference: on 2026-12-09 `avoid` made systemd-oomd kill the operator's desktop app and the session bus instead of the landing check. The oomd policy rides the memory cap and is measured on systemd 259: `systemd-run --user --scope` accepts all three properties, `oomctl` lists the scope as monitored, and a test scope throttled to 48% pressure was killed by oomd on its own 20% limit after its 5 s duration (journal: `Killed .../run-p2277167-i203480381.scope due to memory pressure for ... being 48.81% > 20.00% for > 5s`); a leaf scope is its own kill candidate. The measurement behind the caps: libvirt's `machine.slice` is capped at 28 GiB (about 46% of that host), the largest single gate peak in `.ci/cache/gate-durations.json` is 8.4 GiB (`check:ci-account-backup` at 24 workers; `check:test-cli` 7.3 GiB at 13), and the 24 largest gate peaks sum to 76 GiB, which is why an uncapped full run can overrun the host. The ci runner reads the scope's limit back (`scripts/lib/host-memory.mjs`), admits gates only into 75% of the headroom left under it, and sizes an elastic gate's worker grant by memory as well as cores (`scripts/ci-runner/pool.ts`, `WORKER_MB` per granted worker). `REDIACC_SCOPE_MEMORY_MAX` and `REDIACC_SCOPE_MEMORY_SWAP_MAX` override one each, in systemd's syntax (`20G`, `512M`, a byte count, or `infinity`).
 
 FALLBACK. When MemTotal is unreadable and no override is set, no memory cap can be derived: a lease keeps its CPU-weight scope, a `--heavy` run goes unscoped, and one stderr line says so. When `systemd-run` is missing, the user manager does not delegate the controllers the scope needs, or there is no user session bus (CI runners, containers), the command runs unwrapped, still with the worker cap of a lease, and one line on stderr says why.
 """
@@ -27,12 +27,18 @@ MARK = "REDIACC_LEASE_WEIGHTED"
 UNWEIGHTED_VERBS = ("vm:check", "vm")
 NOT_LEASES = ("landing",)
 
-# Fractions of MemTotal; the module docstring gives the measurement behind each.
-HIGH_FRACTION = 0.36
+# Fractions of MemTotal; the module docstring gives the measurement behind each. No MemoryHigh: its throttling is the pressure that made oomd kill the desktop.
 MAX_FRACTION = 0.40
 SWAP_FRACTION = 0.0625
+# The scope's own systemd-oomd policy, below the 50% for 20 s Ubuntu sets on user@.service, so oomd kills the run first.
+OOMD_PRESSURE_LIMIT = "20%"
+OOMD_PRESSURE_DURATION = "10s"
+OOMD = (
+    "ManagedOOMMemoryPressure=kill",
+    "ManagedOOMMemoryPressureLimit=" + OOMD_PRESSURE_LIMIT,
+    "ManagedOOMMemoryPressureDurationSec=" + OOMD_PRESSURE_DURATION,
+)
 LIMIT_ENV = (
-    ("MemoryHigh", "REDIACC_SCOPE_MEMORY_HIGH", HIGH_FRACTION),
     ("MemoryMax", "REDIACC_SCOPE_MEMORY_MAX", MAX_FRACTION),
     ("MemorySwapMax", "REDIACC_SCOPE_MEMORY_SWAP_MAX", SWAP_FRACTION),
 )
@@ -84,7 +90,7 @@ def mem_total_bytes(path="/proc/meminfo"):
 
 
 def memory_limits(env, mem_total):
-    """The `-p Name=value` memory properties: each from its override in `env`, else its fraction of `mem_total` in whole MiB. Raises ValueError on an override systemd would not parse. Empty when neither an override nor MemTotal is known."""
+    """The `-p Name=value` memory properties: each limit from its override in `env`, else its fraction of `mem_total` in whole MiB, then the scope's oomd pressure policy. Raises ValueError on an override systemd would not parse. Empty when neither an override nor MemTotal is known."""
     props = []
     for name, var, fraction in LIMIT_ENV:
         value = env.get(var, "").strip()
@@ -99,7 +105,7 @@ def memory_limits(env, mem_total):
         else:
             continue
         props.append("%s=%s" % (name, value))
-    return props
+    return props + list(OOMD) if props else props
 
 
 def has_bus(env):
