@@ -2169,6 +2169,27 @@ TEMP_ROWS.append(
         "TMPDIR=. python3 %s/test-temp_repo_helper.py" % FIXTURE_DIR,
     )
 )
+# Review 2b3fb942.1, swept here: a default assignment (`${TMPDIR:=x}`, `${TMPDIR=x}`) and a `read` rebind TMPDIR without a `TMPDIR=` word, and an `export TMPDIR` after either hands the script that directory. Admitted (rc 0) at b50ae8f0a8.
+TEMP_ROWS.extend(
+    (
+        "temp repo: the command %s TMPDIR" % how,
+        True,
+        "%s; export TMPDIR; python3 %s/test-temp_repo_helper.py" % (rebind, FIXTURE_DIR),
+    )
+    for how, rebind in (
+        ("default-assigns", ': "${TMPDIR:=.}"'),
+        ("unset-assigns", ": ${TMPDIR=.}"),
+        ("read-assigns", "read TMPDIR <<< ."),
+    )
+)
+# Control: a command that only READS TMPDIR still admits the script's own temp repo.
+TEMP_ROWS.append(
+    (
+        "temp repo: the command reads TMPDIR",
+        False,
+        'echo "$TMPDIR"; python3 %s/test-temp_repo_helper.py' % FIXTURE_DIR,
+    )
+)
 print("== a test's own temp repo (%d rows)" % len(TEMP_ROWS))
 for (temp_label, temp_want, temp_cmd), temp_got in zip(
     TEMP_ROWS, _par(lambda r: run_guard(r[2]), TEMP_ROWS), strict=True

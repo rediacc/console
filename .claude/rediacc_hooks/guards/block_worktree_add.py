@@ -1878,7 +1878,8 @@ TEMP_DYNAMIC = re.compile(
     r"(?<![\w.])(?:setattr|exec|eval|globals|locals|vars)\s*\(|__dict__|os\.(?:system|popen|spawn|exec|posix_spawn)"
 )
 TEMP_ENV = frozenset(("TMPDIR", "TEMP", "TMP"))
-COMMAND_TEMP_ENV = re.compile(r"(?<![\w$])(?:TMPDIR|TEMP|TMP)=")
+# Any spelling of TMPDIR, TEMP or TMP as a name the command may bind (`X=`, `export X`, `read X`, `local X=`) or a default assignment (`${X:=v}`, `${X=v}`, review 2b3fb942.1); a read (`$X`, `${X}`, `${X:-v}`) is none.
+COMMAND_TEMP_ENV = re.compile(r"(?<![\w${])(?:TMPDIR|TEMP|TMP)\b|\$\{(?:TMPDIR|TEMP|TMP):?=")
 
 
 def _dotted(node):

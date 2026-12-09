@@ -51,6 +51,8 @@ WRITERS = ("echo", "printf", "cat")
 WRITE_CODE = re.compile(
     r"open\([^)]*,\s*(mode\s*=\s*)?['\"][^'\"]*[wax+]|write_text|write_bytes|\.write\(|writeFileSync"
     r"|appendFileSync|os\.replace|os\.rename|shutil\.(copy|move)"
+    # `fileinput` in place rewrites each file it reads with what the program prints (item #0462d302).
+    r"|\binplace\s*=\s*(?!False\b|0\b|None\b)"
 )
 # A program that RUNS text it was handed (review 13505e0b.2): for one of these the stdin is program text as well as data.
 # THE RULE (648366c8.1): stdin is program text unless the source can be classified as not evaluating it. In Python, Perl and Ruby an evaluator is ordinarily reached by a NAME, so a source naming none of `_RUNS_TEXT` is classified. That is a reading of the plain spelling, not a proof: a name assembled at run time (`getattr(__builtins__, 'ex' + 'ec')`) is not seen, and such a program's stdin is read as data. JavaScript has plain spellings that name nothing a list can hold (a bare `Function(...)` call, `import('data:...')`, `x.constructor.constructor(...)`), beside the ones the list does hold (`new Function`), so no JavaScript program is classified and every one of `_UNCLASSIFIED` that is fed anything is read as running it.

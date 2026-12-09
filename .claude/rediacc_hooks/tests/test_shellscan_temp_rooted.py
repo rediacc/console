@@ -236,3 +236,78 @@ def test_absolute_temp_literal_keeps_its_record(tmp_path):
     # An absolute literal was never placed under the cwd; it keeps its own record, since the directory it names is not fresh.
     cmd = _py("open('/tmp/w/agent/ledgers/x.jsonl', 'a')")
     assert ("/tmp/w/agent/ledgers/x.jsonl", "interpreter") in shellscan.writes(cmd, str(tmp_path))
+
+
+# A PATH THE COMMAND LINE HANDS THE PROGRAM (item #0462d302, `python_handed_words`): a write target reaching argv takes the run's words, one reaching the environment every word of the command; a read, a temporary-rooted target and an inline program's own code hand nothing.
+def _pyv(words, body, prefix=""):
+    return "%spython3 - %s <<'EOF'\nimport os, sys, pathlib, tempfile, argparse\n%s\nEOF" % (
+        prefix,
+        words,
+        body,
+    )
+
+
+HANDED = [
+    ("argv into Path", _pyv(STORE, "pathlib.Path(sys.argv[1]).write_text('x')")),
+    ("argv through a name", _pyv(STORE, "p = sys.argv[1]\nopen(p, 'a').write('x')")),
+    (
+        "argv as an option value",
+        _pyv("--out=" + STORE, "a = sys.argv[1]\nopen(a.split('=')[1], 'w')"),
+    ),
+    (
+        "argparse",
+        _pyv(
+            "--out " + STORE,
+            "ap = argparse.ArgumentParser()\nap.add_argument('--out')\nopen(ap.parse_args().out, 'w')",
+        ),
+    ),
+    (
+        "fileinput in place",
+        _pyv(STORE, "import fileinput\nfor l in fileinput.input(inplace=True):\n    print(l)"),
+    ),
+    ("environ", _pyv("", "open(os.environ['P'], 'w')", prefix="P=%s " % STORE)),
+    ("getenv exported", _pyv("", "open(os.getenv('P'), 'w')", prefix="export P=%s; " % STORE)),
+    (
+        "argv under a temporary root",
+        _pyv(STORE, "(pathlib.Path(tempfile.mkdtemp()) / sys.argv[1]).write_text('x')"),
+    ),
+]
+NOT_HANDED = [
+    ("argv read", _pyv(STORE, "print(open(sys.argv[1]).read())")),
+    (
+        "argv read, a literal written",
+        _pyv(STORE, "d = open(sys.argv[1]).read()\nopen('/tmp/o', 'w').write(d)"),
+    ),
+    ("environ read", _pyv("", "print(open(os.environ['P']).read())", prefix="P=%s " % STORE)),
+    (
+        "fileinput reading",
+        _pyv(STORE, "import fileinput\nfor l in fileinput.input(inplace=False):\n    print(l)"),
+    ),
+    (
+        "a literal under a temporary root beside argv",
+        _pyv(
+            STORE, "print(sys.argv)\n(pathlib.Path(tempfile.mkdtemp()) / 'a.txt').write_text('x')"
+        ),
+    ),
+]
+
+
+@pytest.mark.parametrize(("label", "cmd"), HANDED, ids=[c[0] for c in HANDED])
+def test_handed_path_is_placed(tmp_path, label, cmd):
+    assert _placed(cmd, tmp_path), label
+
+
+@pytest.mark.parametrize(("label", "cmd"), NOT_HANDED, ids=[c[0] for c in NOT_HANDED])
+def test_unhanded_path_is_not_placed(tmp_path, label, cmd):
+    assert not _placed(cmd, tmp_path), label
+
+
+def test_inline_code_is_no_handed_word():
+    # `python3 -c <code> <path>`: the path is handed, the code is not a word the program writes.
+    code = "import sys; open(sys.argv[1], 'w'); print('" + STORE + "')"
+    run = next(
+        r for r in shellscan.every_run('python3 -c "%s" /tmp/o' % code) if r.name == "python3"
+    )
+    words = shellscan.python_program_handed_words(code, run, "")
+    assert "/tmp/o" in words
+    assert code not in words

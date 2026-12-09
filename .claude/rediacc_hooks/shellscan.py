@@ -5729,6 +5729,17 @@ def python_keyword(node, name):
     return next((k.value for k in node.keywords if k.arg == name), None)
 
 
+_PY_FILEINPUT = frozenset(("fileinput.input", "fileinput.FileInput"))
+
+
+def _py_fileinput_in_place(node):
+    """Does a `fileinput` call rewrite its files: an `inplace` that is no literal false value?"""
+    flag = python_keyword(node, "inplace")
+    if flag is None and len(node.args) > 1:
+        flag = node.args[1]
+    return flag is not None and not (isinstance(flag, ast.Constant) and not flag.value)
+
+
 def python_write_targets(tree, imports=None):
     """The target expressions of every write call in a Python tree.
 
@@ -5789,6 +5800,11 @@ def python_write_targets(tree, imports=None):
             yield node.args[1]
         if module and attr in _PY_REMOVE_CALLS and node.args:
             yield node.args[0]
+        # `fileinput.input(inplace=True)` rewrites each file it reads: its `files` argument, else the program's argv (item #0462d302), which `python_handed_words` reads off the command line.
+        if qualified in _PY_FILEINPUT and _py_fileinput_in_place(node):
+            yield (node.args[0] if node.args else python_keyword(node, "files")) or ast.Attribute(
+                value=ast.Name(id="sys", ctx=ast.Load()), attr="argv", ctx=ast.Load()
+            )
 
 
 _PY_CONTAINER_ADDS = frozenset(
@@ -6244,14 +6260,130 @@ def python_matching_names(bound, holds):
     return names
 
 
-def python_writes_to(program, holds):
-    """True or False for a Python program that parses: does a write target hold a string `holds` accepts? None when it does not parse, so the caller's text reading answers instead."""
+# A PATH THE COMMAND LINE HANDS THE PROGRAM IS THE COMMAND LINE'S TO NAME (item #0462d302, the rule block_agent_store_shell_write learned in 5ad23098d1 for review 692504d9.1, lifted here so every guard reading Python writes shares it). `python3 - <path> <<'PY'` with `pathlib.Path(sys.argv[1]).write_text(...)` writes `<path>`, and no reading of the code can say so: the path is in no literal of it. A write target that reaches the program's argv (`sys.argv`, argparse's `parse_args`, `fileinput`) is read as a write to every word of the run's own command line, and one that reaches its environment (`os.environ`, `getenv`) as a write to every word of every run of the command and every value its environment holds, each word on its own and the part after a first `=` too (`--out=<path>`, `export P=<path>`). Over-reading in this direction costs a refusal of a program that writes where its own command line names a protected path; a target rooted at a fresh temporary directory (`python_temp_rooted`) keeps its reading, and a read of a handed path writes nothing.
+_PY_ARGV_READ = re.compile(r"\bargv\b|\bparse_(?:known_)?(?:intermixed_)?args\b|\bfileinput\b")
+_PY_ENV_READ = re.compile(r"\benvironb?\b|\bgetenvb?\b")
+
+
+def _python_reach(expr, bound, seen):
+    """The source of `expr` and, transitively, of every value bound to a name it reads."""
+    out = [ast.unparse(expr)]
+    for node in ast.walk(expr):
+        if isinstance(node, ast.Name) and node.id not in seen:
+            seen.add(node.id)
+            for value in bound.get(node.id, ()):
+                out.extend(_python_reach(value, bound, seen))
+    return out
+
+
+def _handed_split(words):
+    out: list[str] = []
+    for word in words:
+        out.append(word)
+        if "=" in word:
+            out.append(word.split("=", 1)[1])
+    return out
+
+
+def python_handed_words(tree, run, cmd, temp=None):
+    """The words a write target of the Python `tree`, run as `run` in `cmd`, may be handed as its path (the comment above): the run's own words when a target reaches its argv, every word and environment value of the command when one reaches its environment, else none. `temp` is the temporary-root predicate (`python_temp_rooted`), computed here when not given."""
+    bound = python_bindings(tree)
+    temp = python_temp_rooted(tree, getattr(run, "env", None)) if temp is None else temp
+    argv = env = False
+    for target in python_write_targets(tree):
+        if temp(target):
+            continue
+        reach = "\n".join(_python_reach(target, bound, set()))
+        argv = argv or _PY_ARGV_READ.search(reach) is not None
+        env = env or _PY_ENV_READ.search(reach) is not None
+    words: list[str] = []
+    if argv:
+        kind, value = program_parse(run.name.rsplit("/", 1)[-1], list(run.argv))
+        for held in (run.argv, getattr(run, "xargv", None) or ()):
+            # An inline program is the code, not a word handed to it.
+            words.extend(w for w in held if not (kind == "inline" and w == value))
+    if env:
+        for other in every_run(cmd) if cmd else (run,):
+            words.extend(other.argv)
+            words.extend(getattr(other, "xargv", None) or ())
+            words.extend((getattr(other, "env", None) or {}).values())
+    return [w for w in dict.fromkeys(_handed_split(words)) if w and _UNRESOLVED not in w]
+
+
+# AN ARCHIVE EXTRACTED WRITES WHATEVER IT HOLDS INTO ITS DESTINATION (item #0a9a1a3d): `tarfile.open(a).extractall(d)`, `ZipFile(a).extract(m, d)`, `shutil.unpack_archive(a, d)` and `python3 -m zipfile|tarfile -e <archive> [<dir>]` write under `d`, the cwd when none is named. The readers below answer where; a guard asks its own question of each directory.
+_PY_EXTRACT_DESTS = {
+    "extractall": (0, "path"),
+    "extract": (1, "path"),
+    "unpack_archive": (1, "extract_dir"),
+}
+_PY_EXTRACT_MODULES = frozenset(("zipfile", "tarfile"))
+_PY_EXTRACT_TEXT = re.compile(r"\.extractall\(|\.extract\(|unpack_archive\(")
+
+
+def python_extract_destinations(program):
+    """Each directory the Python `program` extracts an archive into: a literal or a name bound once to one, "." when the call names none, and "/" (anywhere) when the destination is no string this reading can spell, or the program does not parse and spells an extraction. [] when it extracts nothing."""
+    try:
+        tree = ast.parse(program)
+    except (SyntaxError, ValueError, RecursionError, MemoryError):
+        return ["/"] if _PY_EXTRACT_TEXT.search(program) else []
+    once = {
+        name: values[0].value
+        for name, values in python_bindings(tree).items()
+        if len(values) == 1
+        and isinstance(values[0], ast.Constant)
+        and isinstance(values[0].value, str)
+    }
+    out = []
+    for node in ast.walk(tree):
+        name = getattr(
+            getattr(node, "func", None), "attr", getattr(getattr(node, "func", None), "id", "")
+        )
+        if not isinstance(node, ast.Call) or name not in _PY_EXTRACT_DESTS:
+            continue
+        at, keyword = _PY_EXTRACT_DESTS[name]
+        dest = node.args[at] if len(node.args) > at else python_keyword(node, keyword)
+        if dest is None:
+            out.append(".")
+        elif isinstance(dest, ast.Constant) and isinstance(dest.value, str):
+            out.append(dest.value)
+        else:
+            out.append(once.get(getattr(dest, "id", None), "/"))
+    return out
+
+
+def module_extract_destinations(run):
+    """The directory `python3 -m zipfile|tarfile -e <archive> [<dir>]` extracts into ("." for none), or []."""
+    argv = list(run.argv)
+    at = argv.index("-m") + 1 if "-m" in argv else len(argv)
+    if at >= len(argv) or argv[at] not in _PY_EXTRACT_MODULES:
+        return []
+    rest = argv[at + 1 :]
+    flag = next((f for f in ("-e", "--extract") if f in rest), None)
+    if flag is None:
+        return []
+    operands = rest[rest.index(flag) + 1 :]
+    return [operands[1] if len(operands) > 1 else "."]
+
+
+def python_program_handed_words(program, run, cmd):
+    """`python_handed_words` for a program TEXT: [] when it does not parse. A guard with its own reading of a program's targets asks its path question of each word."""
+    try:
+        tree = ast.parse(program)
+    except (SyntaxError, ValueError, RecursionError, MemoryError):
+        return []
+    return python_handed_words(tree, run, cmd)
+
+
+def python_writes_to(program, holds, run=None, cmd=""):
+    """True or False for a Python program that parses: does a write target hold a string `holds` accepts? None when it does not parse, so the caller's text reading answers instead. With the `run` that executes it (and the whole `cmd`), a word the command line hands a target (`python_handed_words`) that `holds` accepts is a write to it too."""
     try:
         tree = ast.parse(program)
     except (SyntaxError, ValueError, RecursionError, MemoryError):
         return None
     names = python_matching_names(python_bindings(tree), holds)
-    return any(python_holds(t, holds, names) for t in python_write_targets(tree))
+    if any(python_holds(t, holds, names) for t in python_write_targets(tree)):
+        return True
+    return run is not None and any(holds(w) for w in python_handed_words(tree, run, cmd))
 
 
 def ssh_remote_commands(cmd, depth=0):
@@ -9867,6 +9999,8 @@ def _program_writes(run, cmd, cwd):
         # A target rooted under a directory the program creates fresh lands on no existing file, so its literals are not placed under the cwd (`python_temp_rooted`).
         if not temp(target):
             strings(target, set())
+    # A path the command line hands the program is the command line's words (`python_handed_words`, item #0462d302).
+    found.extend(python_handed_words(tree, run, cmd, temp))
     return list(dict.fromkeys(found)), False
 
 

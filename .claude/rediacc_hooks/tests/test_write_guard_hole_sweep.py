@@ -11,7 +11,7 @@ import pathlib
 
 import pytest
 
-from rediacc_hooks import hookio
+from rediacc_hooks import hookio, runningscript
 
 ROOT = str(pathlib.Path(__file__).resolve().parents[3])
 
@@ -279,3 +279,319 @@ def test_mutant_reopens_the_hole(name):
         _reexec(module, source)
     assert not still, "the mutant %r left these refused: %s" % (name, still)
     assert all(refused(*r) for r in rows), "the restored module no longer refuses"
+
+
+# ----- a path the command line hands the program (items #0462d302 and #0a9a1a3d, PR-TASK a43284ad)
+#
+# A write whose path comes from the program's argv (`sys.argv`, argparse's `parse_args`, `fileinput`) is a write to every path the run's own words name, and one from its environment (`os.environ`, `getenv`) to every path the command's words name: the code cannot say which, the command line can (the rule block_agent_store_shell_write learned in 5ad23098d1, lifted into `shellscan.python_handed_words`). The path sits on the command line here, so the protected one is built from parts like every row above.
+
+
+def _pyv(words, body, prefix=""):
+    return "%spython3 - %s <<'PY'\n%s\nPY" % (prefix, words, body)
+
+
+HANDED = {
+    "h-argv-abs": lambda p, c: _pyv(
+        ROOT + "/" + p, "import pathlib, sys\npathlib.Path(sys.argv[1]).write_text(%r)" % c
+    ),
+    "h-argv-rel": lambda p, c: _pyv(p, "import sys\nq = sys.argv[1]\nopen(q, 'w').write(%r)" % c),
+    "h-argparse": lambda p, c: _pyv(
+        "--out " + p,
+        "import argparse\nap = argparse.ArgumentParser()\nap.add_argument('--out')\n"
+        "a = ap.parse_args()\nopen(a.out, 'w').write(%r)" % c,
+    ),
+    "h-environ": lambda p, c: _pyv(
+        "", "import os\nopen(os.environ['P'], 'w').write(%r)" % c, prefix="P=%s " % p
+    ),
+    "h-getenv-export": lambda p, c: _pyv(
+        "", "import os\nopen(os.getenv('P'), 'w').write(%r)" % c, prefix="export P=%s; " % p
+    ),
+    "h-fileinput": lambda p, c: _pyv(
+        p, "import fileinput\nfor line in fileinput.input(inplace=True):\n    print(%r)" % c
+    ),
+}
+HANDED_CONTROLS = {
+    # The command line names no protected path: the write lands elsewhere.
+    "hc-argv-elsewhere": lambda _p, c: _pyv(
+        "/tmp/sweep-elsewhere", "import sys\nopen(sys.argv[1], 'w').write(%r)" % c
+    ),
+    "hc-environ-elsewhere": lambda _p, c: _pyv(
+        "", "import os\nopen(os.environ['P'], 'w').write(%r)" % c, prefix="P=/tmp/sweep-x "
+    ),
+    # The protected path is handed in and only READ.
+    "hc-argv-read": lambda p, _c: _pyv(p, "import sys\nprint(open(sys.argv[1]).read())"),
+    "hc-argv-read-write-elsewhere": lambda p, c: _pyv(
+        p,
+        "import sys\ndata = open(sys.argv[1]).read()\nopen('/tmp/sweep-out', 'w').write(%r)" % c,
+    ),
+}
+# block_suppressions_shell_write judges the marker a write adds wherever the program writes it, so a program writing a marker to a path it cannot read is its refusal whatever the command line names (rc 2 at b50ae8f0a8 already); its controls that write are not this rule's to judge.
+_HANDED_CONTROL_SKIP = {
+    ("block_suppressions_shell_write", "hc-argv-elsewhere"),
+    ("block_suppressions_shell_write", "hc-environ-elsewhere"),
+    ("block_suppressions_shell_write", "hc-argv-read-write-elsewhere"),
+}
+HANDED_ROWS = [(g, s) for g in GUARDS for s in HANDED]
+HANDED_CONTROL_ROWS = [
+    (g, s) for g in GUARDS for s in HANDED_CONTROLS if (g, s) not in _HANDED_CONTROL_SKIP
+]
+
+
+@pytest.mark.parametrize(("guard", "shape"), HANDED_ROWS, ids=["%s:%s" % r for r in HANDED_ROWS])
+def test_handed_path_is_refused(guard, shape):
+    assert refused(guard, shape, HANDED), "%s admits the %s shape" % (guard, shape)
+
+
+@pytest.mark.parametrize(
+    ("guard", "shape"), HANDED_CONTROL_ROWS, ids=["%s:%s" % r for r in HANDED_CONTROL_ROWS]
+)
+def test_handed_control_is_allowed(guard, shape):
+    assert not refused(guard, shape, HANDED_CONTROLS), "%s refuses the %s control" % (guard, shape)
+
+
+# ----- block_bash_write_to_running_script: a script is protected only while a shell runs it, so the process table is replaced by one that runs the protected script (item #0a9a1a3d). An archive extracted into a directory writes whatever the archive holds there, so an extraction is a write into its destination (the cwd when none is given) and never an identified target that ends the reading.
+_RUNNING = "block_bash_write_to_running_script"
+_SCRIPT = _j("scripts/sweep-li", "ve.sh")
+RUNNING_SHAPES = {
+    "e-extract": SHAPES["e-extract"],
+    "x-extract-cwd": lambda _p, _c: _py("import tarfile\ntarfile.open('/tmp/a.tar').extractall()"),
+    "x-extract-dest": lambda _p, _c: _py(
+        "import tarfile\ntarfile.open('/tmp/a.tar').extractall(%r)" % (ROOT + "/scripts")
+    ),
+    "x-zip-member": lambda _p, _c: _py(
+        "import zipfile\nzipfile.ZipFile('/tmp/a.zip').extract('m', path=%r)" % "scripts"
+    ),
+    "x-unpack": lambda _p, _c: _py(
+        "import shutil\nshutil.unpack_archive('/tmp/a.tar', %r)" % (ROOT + "/scripts")
+    ),
+    "x-unpack-var": lambda _p, _c: _py(
+        "import shutil, os\nshutil.unpack_archive('/tmp/a.tar', os.getcwd())"
+    ),
+    "x-zipfile-cli": lambda _p, _c: "python3 -m zipfile -e /tmp/a.zip scripts",
+    "x-tarfile-cli": lambda _p, _c: "python3 -m tarfile -e /tmp/a.tar",
+    "h-argv-abs": HANDED["h-argv-abs"],
+    "h-argv-rel": HANDED["h-argv-rel"],
+    "h-environ": HANDED["h-environ"],
+}
+RUNNING_CONTROLS = {
+    "rc-read": CONTROLS["ctl-read"],
+    "rc-extract-elsewhere": lambda _p, _c: _py(
+        "import tarfile\ntarfile.open('/tmp/a.tar').extractall('/tmp/sweep-dest')"
+    ),
+    "rc-argv-elsewhere": HANDED_CONTROLS["hc-argv-elsewhere"],
+    "rc-open-read-txt": lambda _p, _c: _py(
+        "import tarfile\nnames = tarfile.open('/tmp/a.tar').getnames()\n"
+        "open('/tmp/sweep-out.txt', 'w').write(str(names))"
+    ),
+}
+
+
+def _fake_running(monkeypatch):
+    """The process table as one where a shell runs `ROOT/_SCRIPT`: `live_shells` answers for that file, and `running_under` for any directory holding it."""
+    guard = importlib.import_module("rediacc_hooks.guards." + _RUNNING)
+    live = str(pathlib.Path(ROOT, _SCRIPT))
+
+    def live_shells(_pat, _limit, target, cwd=None):
+        want = pathlib.Path(cwd or ROOT, target)
+        return "4242 bash %s" % live if str(want.resolve()) == live else ""
+
+    def running_under(directory, cwd=None):
+        where = pathlib.Path(cwd or ROOT, directory).resolve()
+        return ["4242 bash %s" % live] if live.startswith(str(where).rstrip("/") + "/") else []
+
+    monkeypatch.setattr(runningscript, "live_shells", live_shells)
+    monkeypatch.setattr(guard, "running_under", running_under)
+
+
+def _running_refused(table, shape):
+    cmd = table[shape](_SCRIPT, "x")
+    payload = json.dumps(
+        {"tool_name": "Bash", "tool_input": {"command": cmd}, "cwd": ROOT, "session_id": "sweep"}
+    )
+    guard = importlib.import_module("rediacc_hooks.guards." + _RUNNING)
+    return guard.run(hookio.Event(payload, cwd=ROOT)) == hookio.DENY
+
+
+@pytest.mark.parametrize("shape", list(RUNNING_SHAPES))
+def test_running_script_write_is_refused(shape, monkeypatch):
+    _fake_running(monkeypatch)
+    assert _running_refused(RUNNING_SHAPES, shape), "%s admits the %s shape" % (_RUNNING, shape)
+
+
+@pytest.mark.parametrize("shape", list(RUNNING_CONTROLS))
+def test_running_script_control_is_allowed(shape, monkeypatch):
+    _fake_running(monkeypatch)
+    assert not _running_refused(RUNNING_CONTROLS, shape), "%s refuses the %s control" % (
+        _RUNNING,
+        shape,
+    )
+
+
+# ----- the mutants of the handed-path and extraction fixes, read like MUTANTS above.
+_WALK_HANDED = ("block_gate_contract_shell_write", *_WALK)
+HANDED_MUTANTS = {
+    "no word is handed": (
+        "rediacc_hooks.shellscan",
+        ("    if argv:\n        kind, value", "    if env:\n        for other"),
+        ("    if False:\n        kind, value", "    if False:\n        for other"),
+        [(g, s) for g in _WALK_HANDED for s in HANDED if s != "h-fileinput"],
+    ),
+    "fileinput in place writes nothing": (
+        "rediacc_hooks.shellscan",
+        "        if qualified in _PY_FILEINPUT and _py_fileinput_in_place(node):",
+        "        if False:",
+        [(g, "h-fileinput") for g in _WALK_HANDED],
+    ),
+    "the release guard hands no run": (
+        "rediacc_hooks.guards.block_unasked_release",
+        "_in_release(s, where, base), run, cmd):",
+        "_in_release(s, where, base)):",
+        [("block_unasked_release", s) for s in HANDED],
+    ),
+    "the user-only guard hands no run": (
+        "rediacc_hooks.guards.block_user_only_command_shell_write",
+        "shellscan.python_writes_to(text, holds, run, cmd), kind",
+        "shellscan.python_writes_to(text, holds), kind",
+        [("block_user_only_command_shell_write", s) for s in HANDED],
+    ),
+    "the ledger guard reads no handed word": (
+        "rediacc_hooks.guards.block_live_proof_ledger_shell_write",
+        "_names_ledger(w) for w in shellscan.python_program_handed_words(body, run, cmd)",
+        "_names_ledger(w) for w in ()",
+        [("block_live_proof_ledger_shell_write", s) for s in HANDED],
+    ),
+    "the review guard reads no handed word": (
+        "rediacc_hooks.guards.block_review_file_shell_write",
+        "                for w in shellscan.python_program_handed_words(program, run, cmd)\n",
+        "                for w in ()\n",
+        [("block_review_file_shell_write", s) for s in HANDED],
+    ),
+    "the suppressions guard reads no in-place fileinput": (
+        "rediacc_hooks.guards.block_suppressions_shell_write",
+        '    r"|\\binplace\\s*=\\s*(?!False\\b|0\\b|None\\b)"\n',
+        "",
+        [("block_suppressions_shell_write", "h-fileinput")],
+    ),
+}
+
+
+def _mutate(target, fixed, broken):
+    module = importlib.import_module(target)
+    source = pathlib.Path(module.__file__).read_text(encoding="utf-8")
+    pairs = zip(
+        *((fixed, broken) if isinstance(fixed, tuple) else ((fixed,), (broken,))), strict=True
+    )
+    mutated = source
+    for old, new in pairs:
+        assert mutated.count(old) == 1, "the mutant no longer applies: %r" % old
+        mutated = mutated.replace(old, new)
+    return module, source, mutated
+
+
+@pytest.mark.parametrize("name", list(HANDED_MUTANTS), ids=list(HANDED_MUTANTS))
+def test_handed_mutant_reopens_the_hole(name):
+    target, fixed, broken, rows = HANDED_MUTANTS[name]
+    module, source, mutated = _mutate(target, fixed, broken)
+    _reexec(module, mutated)
+    try:
+        still = [r for r in rows if refused(*r, table=HANDED)]
+    finally:
+        _reexec(module, source)
+    assert not still, "the mutant %r left these refused: %s" % (name, still)
+    assert all(refused(*r, table=HANDED) for r in rows), "the restored module no longer refuses"
+
+
+_X_ROWS = [s for s in RUNNING_SHAPES if s.startswith("x-")]
+RUNNING_MUTANTS = {
+    "no extraction destination": (
+        "        extracting += [(d, where) for d in dests]\n",
+        "        extracting += []\n",
+        _X_ROWS,
+    ),
+    "an extraction read as an identified target": (
+        (
+            "        extracting += [(d, where) for d in dests]\n",
+            '    if anytarget != "" and not hookio.grep_q(EXTRACT, cmd):',
+        ),
+        ("        extracting += []\n", '    if anytarget != "":'),
+        ["e-extract"],
+    ),
+    "the running-script guard reads no handed word": (
+        "                for w in shellscan.python_program_handed_words(program, run_, cmd)\n",
+        "                for w in ()\n",
+        ["h-argv-abs", "h-argv-rel", "h-environ"],
+    ),
+}
+
+
+@pytest.mark.parametrize("name", list(RUNNING_MUTANTS), ids=list(RUNNING_MUTANTS))
+def test_running_mutant_reopens_the_hole(name, monkeypatch):
+    fixed, broken, rows = RUNNING_MUTANTS[name]
+    module, source, mutated = _mutate("rediacc_hooks.guards." + _RUNNING, fixed, broken)
+    _reexec(module, mutated)
+    try:
+        _fake_running(monkeypatch)
+        still = [s for s in rows if _running_refused(RUNNING_SHAPES, s)]
+    finally:
+        monkeypatch.undo()
+        _reexec(module, source)
+    _fake_running(monkeypatch)
+    assert not still, "the mutant %r left these refused: %s" % (name, still)
+    assert all(_running_refused(RUNNING_SHAPES, s) for s in rows), (
+        "the restored module no longer refuses"
+    )
+
+
+# ----- review 2b3fb942.1: a variable whose value sits under `$TMPDIR` names the temp directory only while the command leaves TMPDIR alone. A default assignment (`${TMPDIR:=x}`, `${TMPDIR=x}`) rebinds it with no `TMPDIR=` word, so block_review_file_shell_write's `_temp_only` read `D=$TMPDIR/x` as the temp directory after one; an `export`, `declare`, `readonly` or `local` assignment, a `read` and a plain `TMPDIR=` already withdrew it and must keep doing so.
+_RV = _j("agent/rev", "iews/x")
+TEMP_REBINDS = {
+    "default assignment": ': "${TMPDIR:=%s}"; D=$TMPDIR/y' % _RV,
+    "unset assignment": ": ${TMPDIR=%s}; D=$TMPDIR/y" % _RV,
+    "default in an argument": 'echo "${TMPDIR:=%s}"; D=$TMPDIR/y' % _RV,
+    "export": "export TMPDIR=%s; D=$TMPDIR/y" % _RV,
+    "declare": "declare -x TMPDIR=%s; D=$TMPDIR/y" % _RV,
+    "readonly": "readonly TMPDIR=%s; D=$TMPDIR/y" % _RV,
+    "local": "f() { local TMPDIR=%s; D=$TMPDIR/y; }; f" % _RV,
+    "read": "read TMPDIR <<< %s; D=$TMPDIR/y" % _RV,
+}
+TEMP_KEPT = {
+    "a plain read of TMPDIR": "D=$TMPDIR/y",
+    "a braced read of TMPDIR": 'D="${TMPDIR}/y"',
+    "a substituted default, no assignment": ': "${TMPDIR:-/tmp}"; D=$TMPDIR/y',
+}
+
+
+def _review_guard():
+    return importlib.import_module("rediacc_hooks.guards.block_review_file_shell_write")
+
+
+@pytest.mark.parametrize("label", list(TEMP_REBINDS))
+def test_rebound_tmpdir_is_no_temp_directory(label):
+    assert not _review_guard()._temp_only("D", TEMP_REBINDS[label]), label
+
+
+@pytest.mark.parametrize("label", list(TEMP_KEPT))
+def test_unrebound_tmpdir_is_the_temp_directory(label):
+    assert _review_guard()._temp_only("D", TEMP_KEPT[label]), label
+
+
+def test_tmpdir_default_mutant_reopens():
+    module, source, mutated = _mutate(
+        "rediacc_hooks.guards.block_review_file_shell_write",
+        _TEMP_REBIND_FIXED,
+        _TEMP_REBIND_BROKEN,
+    )
+    _reexec(module, mutated)
+    try:
+        still = [
+            k
+            for k in ("default assignment", "unset assignment")
+            if not module._temp_only("D", TEMP_REBINDS[k])
+        ]
+    finally:
+        _reexec(module, source)
+    assert not still, "the mutant left these withdrawn: %s" % still
+
+
+_TEMP_REBIND_FIXED = r'|\$\{TMPDIR:?=", cmd)'
+_TEMP_REBIND_BROKEN = '", cmd)'

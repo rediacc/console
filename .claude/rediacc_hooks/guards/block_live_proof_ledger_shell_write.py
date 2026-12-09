@@ -794,6 +794,15 @@ def _offending(cmd, cwd, records=None):
             what = _code_writes_ledger(code, body if python else None)
             if what:
                 return "%s %s" % (name, what)
+            # A path the command line hands the program is the command line's words (`shellscan.python_handed_words`, item #0462d302).
+            if (
+                python
+                and body
+                and any(
+                    _names_ledger(w) for w in shellscan.python_program_handed_words(body, run, cmd)
+                )
+            ):
+                return "%s code writing the ledger its command line hands it" % name
     return ""
 
 

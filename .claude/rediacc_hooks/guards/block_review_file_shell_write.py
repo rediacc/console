@@ -321,7 +321,9 @@ _TEMP_VALUE = re.compile(
 
 
 def _temp_only(name, cmd):
-    texts = [] if re.search(r"(?<![\w{$])TMPDIR", cmd) else _assignment_values(name, cmd)
+    # A default assignment (`${TMPDIR:=x}`, `${TMPDIR=x}`) rebinds TMPDIR with no name word (review 2b3fb942.1).
+    rebound = re.search(r"(?<![\w{$])TMPDIR|\$\{TMPDIR:?=", cmd)
+    texts = [] if rebound else _assignment_values(name, cmd)
     return bool(texts) and all(_TEMP_VALUE.match(t) for t in texts)
 
 
@@ -755,6 +757,12 @@ def _offending(cmd, depth=0, cwd=None):
             if _code_writes_through_disk(code, base, program):
                 return "%s code that writes through a link into the review directory" % name
             verdict = _python_writes_review(program, depth) if program is not None else None
+            # A path the command line hands the program is the command line's words (`shellscan.python_handed_words`, item #0462d302).
+            if program is not None and any(
+                _is_review_string(w)
+                for w in shellscan.python_program_handed_words(program, run, cmd)
+            ):
+                return "%s code writing a review path its command line hands it" % name
             # An edited tracked script is judged by what its edit adds (r92 seed S8).
             if verdict and kind == "file":
                 added = _dirty_edit_adds_review_write(run, cwd, program, depth)

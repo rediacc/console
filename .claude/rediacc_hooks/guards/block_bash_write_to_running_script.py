@@ -25,7 +25,10 @@ PORT NOTE ON `sort -u`. Under `LC_ALL=C` sort orders by BYTE, so the key below
 is the UTF-8 encoding rather than Python's default codepoint comparison. The two agree on every ASCII path and can differ on anything else, and the order is observable: it decides which of several targets is reported first.
 """
 
-from rediacc_hooks import hookio, runningscript, shellscan
+import os
+import re
+
+from rediacc_hooks import hookio, proc, runningscript, shellscan
 from rediacc_hooks.guards import block_worktree_add as WT
 from rediacc_hooks.guards import tables
 
@@ -165,6 +168,10 @@ REDIR_TARGET = NOT_ARROW + r">>?[" + _S + r']*"?[^|&;<' + _S + r'"]+\.[A-Za-z0-9
 
 ANY_TAIL = r"[A-Za-z0-9_.$/-]+\.[A-Za-z0-9]+$"
 
+# AN ARCHIVE EXTRACTED IS A WRITE INTO ITS DESTINATION, NEVER AN IDENTIFIED TARGET (item #0a9a1a3d). `tarfile.open('/tmp/a.tar').extractall(d)` READS `/tmp/a.tar`, and ASSIGN_TARGET took that read for the program's target, so the broad scan was skipped and the extraction, which writes whatever the archive holds under `d` (a running script among it, or a link the next write follows out of `d`), was admitted. A program that extracts keeps the broad scan, and each destination it extracts into (the cwd when it names none) is refused while a shell runs a script under it.
+EXTRACT = r"\.extractall\(|\.extract\(|unpack_archive\("
+
+
 MESSAGE = """BLOCKED: '%(base)s' is being executed right now, and this command writes to it.
 
   %(running)s
@@ -218,7 +225,7 @@ def _targets(cmd):
         )
     )
     precise = "\n".join(_sort_u(hookio.grep_lines(r"\.sh$", hookio._printf_line(anytarget))))
-    if anytarget != "":
+    if anytarget != "" and not hookio.grep_q(EXTRACT, cmd):
         # Targets were identifiable. If none is a shell script, this command writes none, however many it happens to NAME in its payload.
         if precise != "":
             targets = "\n".join(_sort_u(("%s\n%s" % (targets, precise)).split("\n")))
@@ -259,6 +266,42 @@ def _verb_targets(run_, cwd):
     return [t for t in found if t.endswith(".sh")]
 
 
+def running_under(directory, cwd=None):
+    """`<pid> <argv>` of every shell running a script that sits under `directory` (joined to `cwd`), the process table read as `runningscript.live_shells` reads it: a shell, its script among its first four words, no hook-chain sibling. A word whose directory cannot be resolved counts, the direction this guard fails safe in."""
+    root = os.path.realpath(os.path.join(cwd or os.getcwd(), os.path.expanduser(directory)))
+    prefix = root.rstrip("/") + "/"
+    found = []
+    try:
+        pids = proc.pgrep_full(r"\.sh( |$)")
+    except (proc.ProcError, re.error):
+        pids = []
+    for pid in pids:
+        if not proc.is_shell(pid):
+            continue
+        rargs = proc.cmdline_tr(pid) or ""
+        if hookio.grep_q(runningscript.HOOK_CHAIN, rargs):
+            continue
+        for word in rargs.split(" ")[:4]:
+            if not word.endswith(".sh"):
+                continue
+            expanded = os.path.expanduser(word)
+            base = "/" if os.path.isabs(expanded) else proc.cwd(pid)
+            if base is None or os.path.realpath(os.path.join(base, expanded)).startswith(prefix):
+                found.append("%d %s" % (pid, rargs[:80]))
+                break
+    return found
+
+
+def _python_runs(cmd, cwd):
+    """`(run, program, directory)` for every Python run of `cmd` whose program this walk reads: `directory` is where it runs."""
+    for run_ in shellscan.every_run(cmd):
+        if not re.match(r"^python[0-9.]*$", run_.name.rsplit("/", 1)[-1]):
+            continue
+        text, kind = shellscan.interpreter_program(run_, cmd, cwd)
+        where = shellscan.run_base(shellscan.write_directory(run_.cwd, cwd), cwd) or cwd
+        yield run_, (text if kind in ("inline", "stdin", "file") else None), where
+
+
 def run(ev):
     cmd = ev.raw("tool_input", "command")
     if cmd == "":
@@ -272,6 +315,25 @@ def run(ev):
     for _family, code in WT.interpreter_programs(cmd):
         if hookio.grep_q(WRITE_INTENT, code):
             cands += _targets(code).split()
+    extracting = []
+    for run_, program, where in _python_runs(cmd, cwd):
+        # A path the command line hands the program is the command line's words (`shellscan.python_handed_words`, item #0462d302).
+        if program:
+            cands += [
+                w
+                for w in shellscan.python_program_handed_words(program, run_, cmd)
+                if w.endswith(".sh")
+            ]
+        dests = shellscan.module_extract_destinations(run_) + (
+            shellscan.python_extract_destinations(program) if program else []
+        )
+        extracting += [(d, where) for d in dests]
+    for dest, where in extracting:
+        running = running_under(dest, where)
+        if running:
+            body = "\n".join("    " + line for line in running[:2])
+            ev.warn_raw(MESSAGE % {"base": "an archive extracted into " + dest, "running": body})
+            return hookio.DENY
     for cand in dict.fromkeys(cands):
         if hookio.case_glob(cand, "*$*"):
             continue

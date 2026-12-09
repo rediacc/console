@@ -309,7 +309,8 @@ def _program(run, cmd, cwd, holds):
         r"^python[0-9.]*$", run.name.rsplit("/", 1)[-1]
     ):
         return code, None, kind
-    return code, shellscan.python_writes_to(text, holds), kind
+    # A path the command line hands the program is read off the command line (`shellscan.python_handed_words`, item #0462d302).
+    return code, shellscan.python_writes_to(text, holds, run, cmd), kind
 
 
 def _offending(cmd, cwd, records=None):
