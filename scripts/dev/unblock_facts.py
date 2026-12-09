@@ -10,16 +10,18 @@ Each table comes from a source that already exists; nothing is written unless `-
 3. Holds this session placed: every open `runner-hold:` or `held:` item and every do-not-land lease hold, with its age and whether its release condition is moving. A hold older than STARVING_MIN minutes whose condition is not moving is STARVING; one whose condition already holds is RELEASABLE; a prose hold past its window is EXPIRED (it holds nothing but stays open).
 4. Held code clusters by chain root: the survey's "Blocked behind" clusters, each followed through its `BOX:` blockers (then the per-plan `waits on` evidence) to the first box that no other box holds, grouped by that root and its class.
 5. Staffed but stuck: `[>]` items whose worker is `land:<lease>` while that lease is deferred in the land queue, with the clusters they name.
-6. Proof cycle timings: the newest land-queue proof-cycle log's `step <name> rc=<n>` lines (with a one-line notice when they carry no wall time) and the last cycles' totals from the box log stamps under `.ci/cache/proof-cycle`, for the proof-speed consultation.
+5b. Land leases that expired: `[>]` items leased to `land:<lease>` whose `until` has passed, each with the ready `--lease` line that renews it.
+6. Proof cycle timings: the `step <name> rc=<n>` lines of the newest saved cycle (the dated `steps-*.log` under `.ci/cache/proof-cycle`, or a land-queue proof-cycle log, whichever is newer; the table names the file it read, with a one-line notice when they carry no wall time) and the last cycles' totals from the box log stamps in that folder, for the proof-speed consultation. The Staff rows table before it quotes the exact `Plan-Box:` line `worklist.py --plan-boxes` prints per held cluster.
 7. The worktree, blocker, projection and in-flight tables: worktrees holding unlanded code (`./run.sh worktree leases`) with their land-queue place (`./run.sh worktree land --queue --status`), the blockers grouped, the Promoted projection from `agent/plans/QUEUE.md`, and this session's `[>]` items.
 
-A source that cannot be read prints a line saying so and its table is skipped; the other tables still print.
+A source that cannot be read prints a line saying so and its table is skipped; the other tables still print. `--holds-json` prints every hold with its item id and exits. Each section prints a `timing <section>: <s>s` line, and the run stays under the command expansion's 120 s limit: the slow listings run on background threads and `worktree leases` is cut off at LEASES_TIMEOUT_S.
 """
 
 from __future__ import annotations
 
 import argparse
 import collections
+import concurrent.futures
 import datetime
 import importlib
 import json
@@ -27,10 +29,15 @@ import pathlib
 import re
 import subprocess
 import sys
+import time
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 HOOKS = ROOT / ".claude" / "hooks" / "stop"
 TIMEOUT_S = 240
+# `/unblock` expands this script's output inside a command expansion that gives up after 120 s (the 2026-12-09 run printed no table at all), so every listing the run waits on is bounded: `worktree leases` (102 s measured with 100+ leases, run beside the other sections) stops here and its table says so instead of taking the whole run with it.
+LEASES_TIMEOUT_S = 70
+# Parallel `worklist.py --plan-boxes` calls (about 0.6 s each, one per plan of the survey's held clusters).
+PLAN_BOX_WORKERS = 8
 # A hold older than this whose release condition nothing is moving starves the work behind it.
 STARVING_MIN = 60
 # A prose hold (no `until:`) counts for this long after its creation, a clause hold for at most a day (wl_writersnow.HOLD_MAX_MIN, HOLD_UNTIL_MAX_MIN).
@@ -70,13 +77,14 @@ PROGRESS_ROW = re.compile(
 )
 
 
-def run(cmd: list[str]) -> tuple[int, str]:
+def run(cmd: list[str], timeout: float | None = None) -> tuple[int, str]:
+    limit = timeout or TIMEOUT_S
     try:
         done = subprocess.run(
-            cmd, cwd=ROOT, capture_output=True, text=True, timeout=TIMEOUT_S, check=False
+            cmd, cwd=ROOT, capture_output=True, text=True, timeout=limit, check=False
         )
     except subprocess.TimeoutExpired:
-        return 124, ""
+        return 124, "timed out after %d s" % limit
     except OSError as exc:
         return 127, str(exc)
     return done.returncode, done.stdout + done.stderr
@@ -100,7 +108,7 @@ def blocker_of(why: str) -> str:
 
 
 def leases() -> tuple[list[dict], str]:
-    rc, out = run(["./run.sh", "worktree", "leases"])
+    rc, out = run(["./run.sh", "worktree", "leases"], LEASES_TIMEOUT_S)
     if rc != 0:
         return [], "worktree leases could not be read (rc %d): %s" % (
             rc,
@@ -622,6 +630,32 @@ def stuck_rows(items, me: str, qstate: dict) -> list[dict]:
     return sorted(out, key=lambda r: (r["lease"], r["id"]))
 
 
+def expired_land_rows(items, me: str, now) -> list[dict]:
+    """`[>]` items of `me` leased to `land:<lease>` whose lease `until` has passed: the hook reads them as unstaffed again, and each row carries the ready `--lease` line that renews it (`ready`)."""
+    stamp = now.strftime("%Y-%m-%dT%H:%MZ")
+    out = []
+    for rec in items or ():
+        if str(rec.get("owner") or "")[:8] != me[:8] or rec.get("state") != ">":
+            continue
+        w = str(rec.get("worker") or "")
+        until = str(rec.get("until") or "")
+        if not w.startswith("land:") or not until or until >= stamp:
+            continue
+        i = str(rec.get("id"))
+        text = str(rec.get("basetext") or rec.get("text") or "")
+        out.append(
+            {
+                "id": i,
+                "lease": w[5:],
+                "until": until,
+                "text": re.sub(r"^\(\w+\)\s*", "", text),
+                "ready": "python3 .claude/hooks/stop/worklist.py --lease %s %s +60 worker:%s"
+                % (me[:8], i, w),
+            }
+        )
+    return sorted(out, key=lambda r: (r["lease"], r["id"]))
+
+
 def open_blindspots(path: pathlib.Path | None = None) -> tuple[list[dict], str]:
     """The blind-spot ledger's open entries, oldest first. Rows fold by their `seen` text, the later row winning, so a `--mark-fixed` row closes the entry it names; an entry is open while its latest row carries no `fixed_by`. A missing ledger is no error (the first run creates it); an unparseable line is skipped."""
     path = path or BLINDSPOTS
@@ -797,13 +831,17 @@ def proof_log_dirs(main: pathlib.Path) -> tuple[pathlib.Path, pathlib.Path]:
 
 
 def newest_step_log(main: pathlib.Path | None = None) -> tuple[str, str]:
-    """(path, text) of the newest land-queue `--then proof-cycle` log that holds step lines; ("", "") when none does."""
-    folder = (main or ROOT) / ".git" / "rediacc-land-queue"
-    try:
-        logs = sorted(folder.glob("*.then.log"), key=lambda p: p.stat().st_mtime, reverse=True)
-    except OSError:
-        return "", ""
-    for p in logs:
+    """(path, text) of the newest file that holds `step <name> rc=<n>` lines; ("", "") when none does. The candidates are the dated `steps-<UTC stamp>.log` files `proof_cycle` writes under the proof-cycle cache folder of the main checkout and of its proof tree, and the land queue's `--then proof-cycle` logs, newest modification first, so a cycle run by hand is read as well as one the queue ran."""
+    base = main or ROOT
+    folders = [*proof_log_dirs(base), base / ".git" / "rediacc-land-queue"]
+    found: list[tuple[float, pathlib.Path]] = []
+    for folder in folders:
+        for pattern in ("steps-*.log", "*.then.log"):
+            try:
+                found += [(p.stat().st_mtime, p) for p in folder.glob(pattern)]
+            except OSError:
+                continue
+    for _mtime, p in sorted(found, key=lambda x: x[0], reverse=True):
         try:
             text = p.read_text(encoding="utf-8", errors="replace")
         except OSError:
@@ -1158,11 +1196,11 @@ def _utc(epoch: float) -> str:
 
 
 def stale_step_notice(log_mtime: float, cycles: list[dict]) -> str:
-    """The one-line warning when the saved step lines are older than the newest cycle in the box logs: `proof_cycle` prints its step lines to stdout only, so a cycle run by hand leaves no dated step file and the newest saved lines belong to an earlier cycle. "" when the log is not older than the newest cycle."""
+    """The one-line warning when the saved step lines are older than the newest cycle in the box logs: a cycle that left no `steps-*.log` (one that predates the dated step file, or died before its first step line) leaves the newest saved lines to an earlier cycle. "" when the log is not older than the newest cycle."""
     if not cycles or cycles[0]["start"] <= log_mtime:
         return ""
     return (
-        "STALE: these step lines were saved at %s, before the newest cycle started at %s; that cycle's step lines were not saved (proof_cycle prints them to its stdout only and writes no dated step file), so read its wall from the cycle table below."
+        "STALE: these step lines were saved at %s, before the newest cycle started at %s; that cycle's step lines were not saved (no steps-*.log of it exists: it predates the dated step file or died before its first step line), so read its wall from the cycle table below."
         % (_utc(log_mtime), _utc(cycles[0]["start"]))
     )
 
@@ -1175,7 +1213,7 @@ def print_proof_timings() -> None:
     cycles = proof_cycles(dirs)
     if path:
         steps = parse_step_lines(text)
-        print("Newest cycle's step lines (%s):" % path)
+        print("Step lines of the newest saved cycle, read from %s:" % path)
         print()
         print("| Step | rc | Wall | Detail |")
         print("|---|---|---|---|")
@@ -1203,7 +1241,7 @@ def print_proof_timings() -> None:
             print()
     else:
         print(
-            "no land-queue proof-cycle log holds step lines (a cycle run by hand prints them to its terminal only)."
+            "no steps-*.log under the proof-cycle cache folders and no land-queue proof-cycle log holds step lines."
         )
         print()
     if not cycles:
@@ -1254,9 +1292,14 @@ def parse_plan_box_lines(out: str) -> dict[str, str]:
 def staff_rows(text: str, printed_for=None) -> list[dict]:
     """One row per held cluster of the survey: {cluster, lines [Plan-Box line per box], unverified [plan files whose verb did not answer]}. `printed_for(plan)` returns that plan's `parse_plan_box_lines` map, or None when the verb failed (None for `printed_for` reads the verb); a line of an unverified plan is built here and may be refused by the spawn guard."""
     reader = printed_for or plan_box_printed
+    clusters = parse_held_clusters(text)
+    plans = list(dict.fromkeys(p for c in clusters for p, _s, _l in c["boxes"]))
+    # One verb call per plan (not per cluster), run side by side: about 140 plans at 0.6 s each took 80 s one after the other.
+    with concurrent.futures.ThreadPoolExecutor(PLAN_BOX_WORKERS) as pool:
+        printed = dict(zip(plans, pool.map(reader, plans), strict=True))
     rows = []
-    for c in parse_held_clusters(text):
-        maps = {p: reader(p) for p in dict.fromkeys(p for p, _s, _l in c["boxes"])}
+    for c in clusters:
+        maps = {p: printed[p] for p in dict.fromkeys(p for p, _s, _l in c["boxes"])}
         rows.append(
             {
                 "cluster": c["id"],
@@ -1364,6 +1407,54 @@ def print_stuck(me: str, items, state: dict) -> None:
     print()
 
 
+def print_expired_land(me: str, items, now) -> None:
+    print("## Land leases that expired")
+    rows = expired_land_rows(items, me, now)
+    if not rows:
+        print("none: every `[>]` item leased to a land worktree holds a live lease.")
+        print()
+        return
+    print("| Item | Lease | Expired | What | Renew with |")
+    print("|---|---|---|---|---|")
+    for r in rows:
+        print(
+            "| %s | %s | %s | %s | `%s` |"
+            % (r["id"], short(r["lease"], me), r["until"], cell(r["text"], 50), r["ready"])
+        )
+    print()
+    print(
+        "%d item(s) lost their land lease (renewing a lease whose worktree already landed is refused: tick that item with the landed sha instead)."
+        % len(rows)
+    )
+    print()
+
+
+# One `timing <section>: <s>s` line per section, so a run that nears the command expansion's 120 s limit shows which section took the time.
+TIMINGS: list[tuple[str, float]] = []
+
+
+def note_timing(name: str, secs: float) -> None:
+    TIMINGS.append((name, secs))
+    print("timing %s: %.1fs" % (name, secs))
+    print()
+
+
+def timed(name: str, fn, *args):
+    """Run one section and print its timing line right after it."""
+    t0 = time.monotonic()
+    try:
+        return fn(*args)
+    finally:
+        note_timing(name, time.monotonic() - t0)
+
+
+def clocked(fn):
+    """`(result, seconds)` of `fn()`, for a listing read on a background thread."""
+    t0 = time.monotonic()
+    got = fn()
+    return got, time.monotonic() - t0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument(
@@ -1438,7 +1529,13 @@ def main(argv: list[str] | None = None) -> int:
         print(holds_json(hold_rows(items, me, now, q.get("state", {}) if q else {}, resolve)))
         return 0
 
-    print_blindspots()
+    t_start = time.monotonic()
+    TIMINGS.clear()
+    # The two slow listings run on background threads while the other sections read; each is awaited where its table needs it.
+    pool = concurrent.futures.ThreadPoolExecutor(2)
+    f_leases = pool.submit(clocked, leases)
+    f_queue = pool.submit(clocked, queue)
+    timed("blind spots", print_blindspots)
     print_away()
     if me:
         run_row = last_run(me)
@@ -1447,24 +1544,32 @@ def main(argv: list[str] | None = None) -> int:
             % (me, run_row["at"] if run_row else "none recorded")
         )
         print()
-    lrows, lerr = leases()
-    q, qerr = queue()
-    state = q.get("state", {}) if q else {}
     survey_path, text = latest_survey()
+    t0 = time.monotonic()
     items, ierr = load_items()
+    note_timing("worklist read", time.monotonic() - t0)
+    (q, qerr), qsecs = f_queue.result()
+    note_timing("land queue (background)", qsecs)
+    state = q.get("state", {}) if q else {}
     if me:
         if ierr:
             print(ierr)
             print()
         else:
-            print_live_targets(me, survey_path, text, items, now)
-            print_holds(me, items, now, state, lrows)
-            print_stuck(me, items, state)
-    print_roots(survey_path, text)
+            timed("live targets", print_live_targets, me, survey_path, text, items, now)
+            timed("stuck", print_stuck, me, items, state)
+            timed("expired land leases", print_expired_land, me, items, now)
+    timed("chain roots", print_roots, survey_path, text)
     if survey_path:
-        print_staff_rows(text)
-    print_proof_timings()
-    print_worktree_tables(me, (lrows, lerr, q, qerr))
+        timed("staff rows", print_staff_rows, text)
+    timed("proof timings", print_proof_timings)
+    (lrows, lerr), lsecs = f_leases.result()
+    note_timing("worktree leases (background)", lsecs)
+    if me and not ierr:
+        timed("holds", print_holds, me, items, now, state, lrows)
+    timed("worktree tables", print_worktree_tables, me, (lrows, lerr, q, qerr))
+    pool.shutdown(wait=False)
+    print("timing total: %.1fs" % (time.monotonic() - t_start))
     return 0
 
 

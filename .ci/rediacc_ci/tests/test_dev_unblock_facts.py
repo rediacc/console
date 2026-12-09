@@ -6,6 +6,9 @@ import datetime
 import importlib.util
 import os
 import pathlib
+import subprocess
+import threading
+import time
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 _SPEC = importlib.util.spec_from_file_location(
@@ -289,7 +292,7 @@ def test_open_blindspots_skip_fixed_entries_and_bad_lines(tmp_path: pathlib.Path
 def test_failed_listings_print_rc_and_last_line_and_skip_their_tables(monkeypatch, capsys) -> None:
     """Review ccac1bee.1: a failed `worktree leases` or `land --queue --status` prints its rc and last line, never an empty listing."""
 
-    def fake_run(cmd: list[str]) -> tuple[int, str]:
+    def fake_run(cmd: list[str], _timeout: float | None = None) -> tuple[int, str]:
         if cmd[:3] == ["./run.sh", "worktree", "leases"]:
             return 2, "starting\nleases: the git common dir does not read\n"
         if "--queue" in cmd:
@@ -306,8 +309,8 @@ def test_failed_listings_print_rc_and_last_line_and_skip_their_tables(monkeypatc
     assert q == {}
     assert qerr == "land queue could not be read (rc 3): queue: the drainer record is corrupt"
     # A timeout reads as rc 124 with no output.
-    monkeypatch.setattr(BT, "run", lambda *_cmd: (124, ""))
-    assert BT.leases()[1] == "worktree leases could not be read (rc 124): no output"
+    monkeypatch.setattr(BT, "run", lambda *_cmd: (124, "timed out after 70 s"))
+    assert BT.leases()[1] == "worktree leases could not be read (rc 124): timed out after 70 s"
 
     monkeypatch.setattr(BT, "run", fake_run)
     monkeypatch.setattr(BT, "SURVEY_OVERRIDE", None, raising=False)
@@ -608,3 +611,187 @@ def test_main_prints_staff_rows_only_with_a_survey(monkeypatch, capsys) -> None:
     assert BT.main([]) == 0
     assert calls == ["S"]
     capsys.readouterr()
+
+
+STEPS = "step freeze rc=0 snapshot abc\nstep live:bench rc=1 3 box(es) red\n"
+
+
+def test_newest_step_log_reads_the_dated_steps_file_and_names_it(tmp_path: pathlib.Path) -> None:
+    """Blind spot 2026-12-08T07:51Z: the timings read an old land-queue log as the newest cycle; a newer dated steps-*.log wins, and the path is returned so the table names it."""
+    queue_dir = tmp_path / ".git" / "rediacc-land-queue"
+    queue_dir.mkdir(parents=True)
+    old = queue_dir / "1.then.log"
+    old.write_text("step freeze rc=0 old cycle\n", encoding="utf-8")
+    os.utime(old, (1_000_000, 1_000_000))
+    # control: with only the land-queue log, that log is the answer.
+    assert BT.newest_step_log(tmp_path)[0] == str(old)
+    folder = tmp_path / ".ci" / "cache" / "proof-cycle"
+    folder.mkdir(parents=True)
+    dated = folder / "steps-20261208T070100Z.log"
+    dated.write_text(STEPS, encoding="utf-8")
+    os.utime(dated, (2_000_000, 2_000_000))
+    path, text = BT.newest_step_log(tmp_path)
+    assert path == str(dated)
+    assert "live:bench rc=1" in text
+    # A newer land-queue log still beats an older dated file.
+    os.utime(old, (3_000_000, 3_000_000))
+    assert BT.newest_step_log(tmp_path)[0] == str(old)
+    # A dated file with no step line is skipped.
+    empty = folder / "steps-20261209T000000Z.log"
+    empty.write_text("noise\n", encoding="utf-8")
+    os.utime(empty, (4_000_000, 4_000_000))
+    assert BT.newest_step_log(tmp_path)[0] == str(old)
+
+
+def test_proof_timings_print_the_file_they_read(monkeypatch, tmp_path, capsys) -> None:
+    log = tmp_path / "steps-20261208T070100Z.log"
+    log.write_text(STEPS, encoding="utf-8")
+    monkeypatch.setattr(BT, "main_checkout", lambda: tmp_path)
+    monkeypatch.setattr(BT, "proof_log_dirs", lambda _m: (tmp_path, tmp_path))
+    monkeypatch.setattr(BT, "proof_cycles", lambda _d: [])
+    monkeypatch.setattr(BT, "newest_step_log", lambda _m=None: (str(log), STEPS))
+    BT.print_proof_timings()
+    out = capsys.readouterr().out
+    assert "read from %s" % log in out
+    assert "| live:bench | 1 |" in out
+
+
+def test_expired_land_rows_carry_the_ready_lease_line() -> None:
+    """Blind spot 2026-12-08T11:35Z: `[>]` items whose land lease expired were invisible; each row names the lease and the exact renewing command."""
+    now = datetime.datetime(2026, 12, 9, 8, 0, tzinfo=datetime.UTC)
+    items = [
+        _item(
+            "aaaa1111",
+            "(d778be9d) land the sma content",
+            ">",
+            worker="land:d778be9d-840",
+            until="2026-12-09T07:00Z",
+        ),
+        _item(
+            "bbbb2222",
+            "(d778be9d) still leased",
+            ">",
+            worker="land:d778be9d-841",
+            until="2026-12-09T09:00Z",
+        ),
+        _item(
+            "cccc3333",
+            "(d778be9d) an agent worker",
+            ">",
+            worker="agent-x",
+            until="2026-12-09T07:00Z",
+        ),
+        _item("dddd4444", "(d778be9d) no until", ">", worker="land:d778be9d-842"),
+        _item(
+            "eeee5555",
+            "(d778be9d) open",
+            " ",
+            worker="land:d778be9d-843",
+            until="2026-12-09T07:00Z",
+        ),
+        _item(
+            "ffff6666",
+            "other owner",
+            ">",
+            owner="11111111",
+            worker="land:d778be9d-844",
+            until="2026-12-09T07:00Z",
+        ),
+    ]
+    rows = BT.expired_land_rows(items, "d778be9d", now)
+    assert [r["id"] for r in rows] == ["aaaa1111"]
+    assert rows[0]["ready"] == (
+        "python3 .claude/hooks/stop/worklist.py --lease d778be9d aaaa1111 +60 worker:land:d778be9d-840"
+    )
+    assert rows[0]["lease"] == "d778be9d-840"
+
+
+def test_print_expired_land_table_and_empty_line(capsys) -> None:
+    now = datetime.datetime(2026, 12, 9, 8, 0, tzinfo=datetime.UTC)
+    BT.print_expired_land("d778be9d", [], now)
+    assert "none:" in capsys.readouterr().out
+    items = [
+        _item(
+            "aaaa1111", "(d778be9d) x", ">", worker="land:d778be9d-840", until="2026-12-09T07:00Z"
+        )
+    ]
+    BT.print_expired_land("d778be9d", items, now)
+    out = capsys.readouterr().out
+    assert "| aaaa1111 | 840 |" in out
+    assert "--lease d778be9d aaaa1111 +60 worker:land:d778be9d-840" in out
+
+
+def test_staff_rows_read_each_plan_once() -> None:
+    """Blind spot 2026-12-09: one `--plan-boxes` call per cluster box ran one after the other (80 s); one call per plan, side by side."""
+    plans = {p for c in BT.parse_held_clusters(SURVEY) for p, _s, _l in c["boxes"]}
+    calls: list[str] = []
+    lock = threading.Lock()
+
+    def reader(plan: str):
+        with lock:
+            calls.append(plan)
+        time.sleep(0.05)
+        return {}
+
+    BT.staff_rows(SURVEY, reader)
+    assert sorted(calls) == sorted(plans)
+
+
+def test_leases_listing_is_bounded_and_a_timeout_is_named(monkeypatch) -> None:
+    seen = {}
+
+    def fake_run(_cmd, timeout=None):
+        seen["timeout"] = timeout
+        return 124, "timed out after 70 s"
+
+    monkeypatch.setattr(BT, "run", fake_run)
+    assert BT.leases()[1].startswith("worktree leases could not be read (rc 124): timed out")
+    assert seen["timeout"] == BT.LEASES_TIMEOUT_S
+    assert BT.LEASES_TIMEOUT_S < 120
+
+
+def test_run_reports_a_timeout_with_its_limit(monkeypatch) -> None:
+    def boom(*_a, **kw):
+        raise subprocess.TimeoutExpired("x", kw["timeout"])
+
+    monkeypatch.setattr(BT.subprocess, "run", boom)
+    assert BT.run(["x"], timeout=3) == (124, "timed out after 3 s")
+
+
+def test_main_prints_one_timing_line_per_section_and_a_total(monkeypatch, capsys) -> None:
+    monkeypatch.setattr(BT, "print_blindspots", lambda: None)
+    monkeypatch.setattr(BT, "print_away", lambda: None)
+    monkeypatch.setattr(BT, "last_run", lambda _me: None)
+    monkeypatch.setattr(BT, "leases", lambda: ([], ""))
+    monkeypatch.setattr(BT, "queue", lambda: ({}, ""))
+    monkeypatch.setattr(BT, "load_items", lambda: ([], ""))
+    monkeypatch.setattr(BT, "latest_survey", lambda: ("survey.md", "S"))
+    for name in (
+        "print_live_targets",
+        "print_stuck",
+        "print_expired_land",
+        "print_roots",
+        "print_staff_rows",
+        "print_proof_timings",
+        "print_holds",
+        "print_worktree_tables",
+    ):
+        monkeypatch.setattr(BT, name, lambda *_a: None)
+    assert BT.main(["--me", "d778be9d"]) == 0
+    out = capsys.readouterr().out
+    names = [ln.split(":")[0] for ln in out.splitlines() if ln.startswith("timing ")]
+    assert names == [
+        "timing blind spots",
+        "timing worklist read",
+        "timing land queue (background)",
+        "timing live targets",
+        "timing stuck",
+        "timing expired land leases",
+        "timing chain roots",
+        "timing staff rows",
+        "timing proof timings",
+        "timing worktree leases (background)",
+        "timing holds",
+        "timing worktree tables",
+        "timing total",
+    ]
