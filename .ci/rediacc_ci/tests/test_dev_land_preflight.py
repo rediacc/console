@@ -12,6 +12,8 @@ import sys
 import tempfile
 import time
 
+import pytest
+
 from rediacc_ci import paths
 from rediacc_ci.dev import land_preflight as lp
 
@@ -248,3 +250,25 @@ def test_5de20999_a_running_worktree_lease_holds_the_lock():
     """`worktree lease` takes the land lock for the gitlink commit (lease_gitlinks.heal); the word list missed it, so a land read its lock as stale and took it over mid-commit."""
     argv = ["python3", "-m", "rediacc_ci", "worktree", "lease"]
     assert lp.land_holder_alive(4242, cmdline=lambda _pid: argv, kill=_answers)
+
+def test_line_paths_reads_only_the_paths_after_the_lines_own_prefix():
+    # The real overlap line holds ": " twice in its prefix text; the paths are what follows the prefix, never the prose.
+    (overlap,) = lp.overlap_lines(["a/x.py", "dir/sub/z"], ["a/x.py", "dir/"])
+    assert lp.line_paths(overlap) == ["a/x.py", "dir/sub/z"]
+    gen = lp.preflight_lines(
+        ["scripts/gen/a.ts", "scripts/gen/b.ts"], [], generator_inputs=("scripts/gen/",)
+    )
+    assert [lp.line_paths(line) for line in gen] == [["scripts/gen/a.ts", "scripts/gen/b.ts"]]
+    assert lp.line_paths("stop: dirty submodule checkout: private/account private/renet") == [
+        "private/account",
+        "private/renet",
+    ]
+
+
+def test_line_paths_refuses_a_shape_it_does_not_know():
+    with pytest.raises(ValueError, match=r"not a dirty-state stop line|names no path"):
+        lp.line_paths("stop: something else: a b")
+    with pytest.raises(ValueError, match=r"not a dirty-state stop line|names no path"):
+        lp.line_paths(
+            "stop: dirty submodule checkout: private/account (git status failed: bad: tree)"
+        )

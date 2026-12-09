@@ -3517,7 +3517,7 @@ def _preflight(leases, paths_of, run):
         for line in found:
             emit("%s (lease %s)" % (line, name))
         emit(
-            _dirt_line(name, sorted({p for line in found for p in line.split(": ", 1)[1].split()}))
+            _dirt_line(name, sorted({p for line in found for p in land_preflight.line_paths(line)}))
         )
     return kept, deferred, False
 

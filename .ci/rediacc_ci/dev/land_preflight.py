@@ -138,6 +138,22 @@ def _under(path, prefix):
     return path == prefix or path.startswith(prefix if prefix.endswith("/") else prefix + "/")
 
 
+OVERLAP_PREFIX = "stop: dirty overlap between the checkout and the planned picks: "
+GENERATOR_PREFIX = "stop: dirty generator input: "
+SUBMODULE_PREFIX = "stop: dirty submodule checkout: "
+
+
+def line_paths(line):
+    """The paths a stop line of `preflight_lines` names: what follows the line's own prefix, split on spaces. A line of another shape raises ValueError, and so does a submodule line carrying a `(git status failed: ...)` reason, which is prose, not a path."""
+    for prefix in (OVERLAP_PREFIX, GENERATOR_PREFIX, SUBMODULE_PREFIX):
+        if line.startswith(prefix):
+            rest = line[len(prefix) :]
+            if prefix == SUBMODULE_PREFIX and "(git status failed:" in rest:
+                raise ValueError("a submodule line with a failed status names no path: %r" % line)
+            return rest.split()
+    raise ValueError("not a dirty-state stop line: %r" % line)
+
+
 def overlap_lines(status_paths, planned_paths):
     """One stop line naming every dirty path in the checkout that a planned pick also touches (a planned path ending in `/` is a directory)."""
     hit = sorted(
@@ -147,11 +163,7 @@ def overlap_lines(status_paths, planned_paths):
             if any(_under(s, p.rstrip("/") + "/" if p.endswith("/") else p) for p in planned_paths)
         }
     )
-    return (
-        ["stop: dirty overlap between the checkout and the planned picks: " + " ".join(hit)]
-        if hit
-        else []
-    )
+    return [OVERLAP_PREFIX + " ".join(hit)] if hit else []
 
 
 def preflight_lines(
@@ -161,9 +173,9 @@ def preflight_lines(
     lines = overlap_lines(status_paths, planned_paths)
     gen = sorted({s for s in status_paths if any(_under(s, g) for g in generator_inputs)})
     if gen:
-        lines.append("stop: dirty generator input: " + " ".join(gen))
+        lines.append(GENERATOR_PREFIX + " ".join(gen))
     if dirty_submodules:
-        lines.append("stop: dirty submodule checkout: " + " ".join(dirty_submodules))
+        lines.append(SUBMODULE_PREFIX + " ".join(dirty_submodules))
     return lines
 
 
