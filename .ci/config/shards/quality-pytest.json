@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-09T13:40:38.059Z",
+  "generatedAt": "2026-12-09T14:48:57.169Z",
   "legs": [
     {
       "index": 1,
@@ -334,6 +334,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_first_touch.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_hints.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_hookreport.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_hookreport_stop.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_judge_local_batch.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_land_holder_shared.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_lkg_failures.py",
@@ -372,6 +373,7 @@
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_form_validation.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_gate_lanes.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_go_deps_probe_failure.py",
+        "pytest:.ci/rediacc_ci/tests/gates/test_gate_guard_mutations_arms.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_media_bridge.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_media_helpers.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_plan_deps.py",
@@ -383,6 +385,7 @@
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_renet_pipefail_grep_q.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_scenario_replay_coverage.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_suppression_liveness.py",
+        "pytest:.ci/rediacc_ci/tests/gates/test_gate_theme_contrast.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_untagged_commit_branch.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_unverified_downloads.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_verdict_placement.py",
@@ -1270,6 +1273,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_boxaudit.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_cadence.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_checks_duty_reach.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_checks_land.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_effort_tune.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_epic_plan.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_handover.py",
