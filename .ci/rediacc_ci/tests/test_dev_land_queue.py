@@ -2076,3 +2076,34 @@ def test_a_submodule_commit_review_record_counts_as_reviewed(tmp_path):
     reviews.mkdir(parents=True)
     (reviews / ("%s.md" % ("d" * 40))).write_text("Patch-Id: x\n", encoding="utf-8")
     assert lq.reviewed_shas(main, ["d" * 40]) == {"d" * 40}
+
+
+def test_a_starting_drainer_outwaits_a_probe_holding_its_lock_for_an_instant(common):
+    """`_drainer_alive` reads the drainer lock by taking it for an instant (the Stop hook, `--status`, an enqueue and `--batch-all`'s refusal all probe it); a drainer starting in that instant left as if another drainer ran, and the queue sat until the next enqueue."""
+    lq.enqueue(common, ["a-1"], "me", None, spawn=lambda _c: None)
+    taken, release = threading.Event(), threading.Event()
+
+    def probe():
+        with lq._flock(common / lq.DRAINER_LOCK, blocking=False) as held:
+            assert held is not None
+            taken.set()
+            release.wait(5)
+
+    holder = threading.Thread(target=probe)
+    holder.start()
+    assert taken.wait(5)
+    threading.Timer(0.2, release.set).start()
+    runs = FakeRuns()
+    assert lq.drain(common, runs.batch, runs.then) == 0
+    holder.join(5)
+    assert runs.calls == [["a-1"]]
+
+
+def test_control_a_drainer_beside_a_live_one_still_leaves(common, monkeypatch):
+    monkeypatch.setattr(lq, "DRAINER_LOCK_PATIENCE", 0.2)
+    lq.enqueue(common, ["a-1"], "me", None, spawn=lambda _c: None)
+    with lq._flock(common / lq.DRAINER_LOCK, blocking=False) as held:
+        assert held is not None
+        runs = FakeRuns()
+        assert lq.drain(common, runs.batch, runs.then) == 1
+    assert runs.calls == []

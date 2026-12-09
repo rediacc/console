@@ -6890,3 +6890,67 @@ def test_submodule_paths_name_every_declared_submodule_so_the_stage_step_skips_t
     bare = tmp_path / "bare"
     subprocess.run(["git", "init", "-q", str(bare)], check=True)
     assert run._submodule_paths(str(bare)) == []
+
+
+# ---- a hand `--batch-all` beside a live land-queue drainer (operator ruling ASKED:2026-12-09T13:53Z, item #98a26e6f)
+
+
+def _batch_all_world(tmp_path, monkeypatch):
+    """A main checkout and git common dir under tmp for `lease._cmd_batch(None, ...)`, with the selection and the landing itself recorded instead of run."""
+    root = tmp_path / "checkout"
+    (root / ".git").mkdir(parents=True)
+    common = root / ".git"
+    landed = []
+    monkeypatch.setattr(lease.paths, "repo_root", lambda: root)
+    monkeypatch.setattr(lease, "_main_checkout", pathlib.Path)
+    monkeypatch.setattr(lease, "batch_all_ids", lambda _root, _me: (["l-1", "l-2"], []))
+    monkeypatch.setattr(lease, "_batch_item_or_refused", lambda _root, i, _me: i)
+    monkeypatch.setattr(land_queue, "common_dir", lambda _root: common)
+    monkeypatch.setattr(run, "land_batch", lambda items, _me, **_kw: landed.append(items) or 0)
+    return common, landed
+
+
+def test_batch_all_is_refused_while_the_drainer_runs_and_names_the_queue_command(
+    tmp_path, monkeypatch, capsys
+):
+    """995.log: a hand batch beside the drainer moved the checkout under it, and 141 gates lost their base reading."""
+    common, landed = _batch_all_world(tmp_path, monkeypatch)
+    with land_queue._flock(common / land_queue.DRAINER_LOCK) as held:
+        assert held is not None
+        rc = lease.cmd_land(["--batch-all", "--all", "--me", "feedface"])
+    err = capsys.readouterr().err
+    assert rc == 1
+    assert landed == [], "nothing landed beside the drainer"
+    assert "land-queue drainer" in err, err
+    assert str(common / land_queue.DRAINER_LOCK) in err, err
+    assert "./run.sh worktree land --queue l-1 l-2 --me feedface" in err, err
+    assert "./run.sh worktree land --queue --status" in err, err
+
+
+def test_control_batch_all_runs_when_no_drainer_runs(tmp_path, monkeypatch):
+    _common, landed = _batch_all_world(tmp_path, monkeypatch)
+    assert lease.cmd_land(["--batch-all", "--all", "--me", "feedface"]) == 0
+    assert landed == [["l-1", "l-2"]]
+
+
+def test_control_a_named_batch_is_not_refused_beside_the_drainer(tmp_path, monkeypatch):
+    """The drainer's own batches are `land --batch <ids>`; only the hand `--batch-all` is refused."""
+    common, landed = _batch_all_world(tmp_path, monkeypatch)
+    with land_queue._flock(common / land_queue.DRAINER_LOCK) as held:
+        assert held is not None
+        assert lease.cmd_land(["--batch", "l-1", "--all", "--me", "feedface"]) == 0
+    assert landed == [["l-1"]]
+
+
+def test_an_unreadable_queue_refuses_batch_all_rather_than_landing_blind(
+    tmp_path, monkeypatch, capsys
+):
+    _common, landed = _batch_all_world(tmp_path, monkeypatch)
+
+    def broken(_root):
+        raise RuntimeError("git rev-parse --git-common-dir failed in x: boom")
+
+    monkeypatch.setattr(land_queue, "common_dir", broken)
+    assert lease.cmd_land(["--batch-all", "--all", "--me", "feedface"]) == 1
+    assert landed == []
+    assert "boom" in capsys.readouterr().err

@@ -1910,6 +1910,11 @@ def _cmd_batch(ids, me, bench_unapplied):
             if not ids:
                 log.error("refused: --batch-all found no finished lease of %s to land" % me)
                 return 1
+            # A hand batch beside the land-queue drainer voids its readings (operator ruling ASKED:2026-12-09T13:53Z).
+            refusal = land_queue.batch_all_refusal(root, ids, me)
+            if refusal:
+                log.error("refused: %s" % refusal)
+                return 1
             _say("batch: %d lease(s) of %s: %s" % (len(ids), me, " ".join(ids)))
         items = [_batch_item_or_refused(root, lease_id, me) for lease_id in ids]
         return worktree_land_run.land_batch(

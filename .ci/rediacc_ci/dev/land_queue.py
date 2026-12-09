@@ -55,6 +55,7 @@ import re
 import subprocess
 import sys
 import threading
+import time
 
 from rediacc_ci import log, paths, proc
 from rediacc_ci.ci import gate_model
@@ -64,6 +65,8 @@ from rediacc_ci.dev import git_bounded, land_delta, land_preflight, land_wait, w
 QUEUE = "rediacc-land-queue.jsonl"
 QUEUE_LOCK = "rediacc-land-queue.lock"
 DRAINER_LOCK = "rediacc-land-queue.drainer"
+# How long a starting drainer retries a taken drainer lock before it leaves the queue to the holder. `_drainer_alive` reads the lock by taking it for an instant (the Stop hook, `--status`, an enqueue and `--batch-all`'s refusal all probe it), and a drainer that met such a probe left as if another drainer ran, so its entry sat until the next enqueue. A real drainer holds the lock for its life, so a second one still leaves, one second later.
+DRAINER_LOCK_PATIENCE = 1.0
 THEN_LOCK = "rediacc-land-queue.then-%s.lock"
 LOG_DIR = "rediacc-land-queue"
 DRAINER_LOG = "drainer.log"
@@ -124,14 +127,19 @@ def log_path(common, n):
 
 
 @contextlib.contextmanager
-def _flock(path, blocking=True):
-    """The lock at `path`, or None when `blocking` is False and another holder has it."""
+def _flock(path, blocking=True, patience=0.0):
+    """The lock at `path`, or None when `blocking` is False and another holder still has it after `patience` seconds of retries."""
+    deadline = time.monotonic() + patience
     with open(path, "a+") as handle:
-        try:
-            fcntl.flock(handle, fcntl.LOCK_EX | (0 if blocking else fcntl.LOCK_NB))
-        except BlockingIOError:
-            yield None
-            return
+        while True:
+            try:
+                fcntl.flock(handle, fcntl.LOCK_EX | (0 if blocking else fcntl.LOCK_NB))
+                break
+            except BlockingIOError:
+                if time.monotonic() >= deadline:
+                    yield None
+                    return
+                time.sleep(0.05)
         yield handle
 
 
@@ -578,6 +586,35 @@ def drainer_note(common):
 def _drainer_alive(common):
     with _flock(pathlib.Path(common) / DRAINER_LOCK, blocking=False) as held:
         return held is None
+
+
+def batch_all_refusal(root, ids, me):
+    """The refusal text for a hand `land --batch-all` while the drainer of `root`'s git common dir runs, else "" (operator ruling ASKED:2026-12-09T13:53Z, item #98a26e6f). Two landers in one checkout void each other's readings: a hand batch moved the checkout under a drainer batch and 141 of its gates lost their base reading (queue log 995). The text names the drainer's lock and log and the ready `--queue` line for `ids`. With no drainer running `--batch-all` stays the way to clear a backlog. The drainer's own batches are `land --batch <ids>` (`default_batch`) and never come here. Raises RuntimeError when the common dir cannot be read, so a blind reading never lands."""
+    try:
+        common = common_dir(root)
+    except RuntimeError as exc:
+        raise RuntimeError(
+            "--batch-all cannot tell whether the land-queue drainer runs, so nothing landed: %s"
+            % exc
+        ) from None
+    if not _drainer_alive(common):
+        return ""
+    return (
+        "--batch-all lands nothing while the land-queue drainer runs (lock %s, log %s): two landers "
+        "in one checkout void each other's gate readings (land-queue log 995: a hand batch moved the "
+        "checkout under a drainer batch and 141 gates lost their base reading). Queue the leases "
+        "instead, and the drainer lands them in batches of at most %d:\n"
+        "  ./run.sh worktree land --queue %s --me %s\n"
+        "  ./run.sh worktree land --queue --status   shows what the drainer runs\n"
+        "--batch-all runs again once no drainer runs."
+        % (
+            common / DRAINER_LOCK,
+            common / LOG_DIR / DRAINER_LOG,
+            BATCH_LEASE_CAP,
+            " ".join(ids),
+            me,
+        )
+    )
 
 
 def queue_root(common):
@@ -1983,7 +2020,7 @@ def drain(
     ci_push = CiQuickPush() if ci_push is None else ci_push
     _log_dir(common).mkdir(parents=True, exist_ok=True)
     workers = []
-    with _flock(common / DRAINER_LOCK, blocking=False) as held:
+    with _flock(common / DRAINER_LOCK, blocking=False, patience=DRAINER_LOCK_PATIENCE) as held:
         if held is None:
             log.info("land queue: another drainer is running; this one leaves the queue to it")
             return 1
