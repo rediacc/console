@@ -7437,7 +7437,7 @@
   {
     "id": "search-14710",
     "content": "10.7 run",
-    "body": "Avvia immediatamente un backup su una macchina remota rdc backup run [strategy] [options] | Flag | Descrizione | Obbligatorio | Predefinito | |------|-------------|----------|---------| | -m, --machine <name> | Nome della macchina | Sì | - | | --debug | Abilita l'output di debug | No | - | <a id=\"cli-local-backup-run-card\"></a> Domande a cui risponde questo comando back up now run a backup immediately take a backup of the repo start a backup right away make a backup before changing something Serve per back up now run a backup immediately <a id=\"cli-local-backup-schedule\"></a>",
+    "body": "Avvia immediatamente un backup su una macchina remota rdc backup run [strategy] [options] | Flag | Descrizione | Obbligatorio | Predefinito | |------|-------------|----------|---------| | -m, --machine <name> | Nome della macchina | Sì | - | | --repo <name> | Esegui il backup solo di questo repository (nome o nome:tag) | No | - | | --debug | Abilita l'output di debug | No | - | <a id=\"cli-local-backup-run-card\"></a> Domande a cui risponde questo comando back up now run a backup immediately take a backup of the repo start a backup right away make a backup before changing something Serve per back up now run a backup immediately <a id=\"cli-local-backup-schedule\"></a>",
     "excerpt": "Avvia immediatamente un backup su una macchina remota rdc backup run [strategy] [options] | Flag | Descrizione | Obbligatorio | Predefinito | |------|...",
     "category": "Documentation",
     "page": "/it/docs/cli-application",

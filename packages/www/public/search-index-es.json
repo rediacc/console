@@ -7437,7 +7437,7 @@
   {
     "id": "search-8644",
     "content": "10.7 run",
-    "body": "Ejecutar un respaldo inmediatamente en una máquina remota rdc backup run [strategy] [options] | Opción | Descripción | Obligatorio | Predeterminado | |------|-------------|----------|---------| | -m, --machine <name> | Nombre de máquina | Sí | - | | --debug | Habilitar salida de depuración (modo local) | No | - | <a id=\"cli-local-backup-run-card\"></a> Preguntas que responde este comando back up now run a backup immediately take a backup of the repo start a backup right away make a backup before changing something Sirve para back up now run a backup immediately <a id=\"cli-local-backup-schedule\"></a>",
+    "body": "Ejecutar un respaldo inmediatamente en una máquina remota rdc backup run [strategy] [options] | Opción | Descripción | Obligatorio | Predeterminado | |------|-------------|----------|---------| | -m, --machine <name> | Nombre de máquina | Sí | - | | --repo <name> | Respaldar solo este repositorio (nombre o nombre:etiqueta) | No | - | | --debug | Habilitar salida de depuración (modo local) | No | - | <a id=\"cli-local-backup-run-card\"></a> Preguntas que responde este comando back up now run a backup immediately take a backup of the repo start a backup right away make a backup before changing something Sirve para back up now run a backup immediately <a id=\"cli-local-backup-schedule\"></a>",
     "excerpt": "Ejecutar un respaldo inmediatamente en una máquina remota rdc backup run [strategy] [options] | Opción | Descripción | Obligatorio | Predeterminado |...",
     "category": "Documentation",
     "page": "/es/docs/cli-application",

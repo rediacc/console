@@ -7437,7 +7437,7 @@
   {
     "id": "search-12688",
     "content": "10.7 run",
-    "body": "Déclencher une sauvegarde immédiatement sur une machine distante rdc backup run [strategy] [options] | Option | Libellé | Requis | Défaut | |------|-------------|----------|---------| | -m, --machine <name> | Nom de la machine | Oui | - | | --debug | Activer la sortie de débogage (mode local) | Non | - | <a id=\"cli-local-backup-run-card\"></a> Questions auxquelles cette commande répond back up now run a backup immediately take a backup of the repo start a backup right away make a backup before changing something Sert à back up now run a backup immediately <a id=\"cli-local-backup-schedule\"></a>",
+    "body": "Déclencher une sauvegarde immédiatement sur une machine distante rdc backup run [strategy] [options] | Option | Libellé | Requis | Défaut | |------|-------------|----------|---------| | -m, --machine <name> | Nom de la machine | Oui | - | | --repo <name> | Sauvegarder uniquement ce dépôt (nom ou nom:étiquette) | Non | - | | --debug | Activer la sortie de débogage (mode local) | Non | - | <a id=\"cli-local-backup-run-card\"></a> Questions auxquelles cette commande répond back up now run a backup immediately take a backup of the repo start a backup right away make a backup before changing something Sert à back up now run a backup immediately <a id=\"cli-local-backup-schedule\"></a>",
     "excerpt": "Déclencher une sauvegarde immédiatement sur une machine distante rdc backup run [strategy] [options] | Option | Libellé | Requis | Défaut | |------|--...",
     "category": "Documentation",
     "page": "/fr/docs/cli-application",

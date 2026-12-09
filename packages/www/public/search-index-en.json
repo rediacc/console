@@ -7437,7 +7437,7 @@
   {
     "id": "search-6622",
     "content": "10.7 run",
-    "body": "Run a backup now. rdc backup run [strategy] [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | -m, --machine <name> | Machine name | Yes | - | | --debug | Enable debug output | No | - | <a id=\"cli-local-backup-run-card\"></a> Questions this command answers back up now run a backup immediately take a backup of the repo start a backup right away make a backup before changing something Use it to back up now run a backup immediately <a id=\"cli-local-backup-schedule\"></a>",
+    "body": "Run a backup now. rdc backup run [strategy] [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | -m, --machine <name> | Machine name | Yes | - | | --repo <name> | Back up only this repository (name or name:tag) | No | - | | --debug | Enable debug output | No | - | <a id=\"cli-local-backup-run-card\"></a> Questions this command answers back up now run a backup immediately take a backup of the repo start a backup right away make a backup before changing something Use it to back up now run a backup immediately <a id=\"cli-local-backup-schedule\"></a>",
     "excerpt": "Run a backup now. rdc backup run [strategy] [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | -m, --...",
     "category": "Documentation",
     "page": "/en/docs/cli-application",

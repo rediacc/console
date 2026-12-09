@@ -7437,7 +7437,7 @@
   {
     "id": "search-24820",
     "content": "10.7 run",
-    "body": "Uzak makinede hemen bir yedekleme başlat rdc backup run [strategy] [options] | Bayrak | Açıklama | Gerekli | Varsayılan | |------|-------------|----------|---------| | -m, --machine <name> | Makine adı | Evet | - | | --debug | Hata ayıklama çıkışını etkinleştir (yerel mod) | Hayır | - | <a id=\"cli-local-backup-run-card\"></a> Bu komutun yanıtladığı sorular back up now run a backup immediately take a backup of the repo start a backup right away make a backup before changing something Şunun için kullanılır back up now run a backup immediately <a id=\"cli-local-backup-schedule\"></a>",
+    "body": "Uzak makinede hemen bir yedekleme başlat rdc backup run [strategy] [options] | Bayrak | Açıklama | Gerekli | Varsayılan | |------|-------------|----------|---------| | -m, --machine <name> | Makine adı | Evet | - | | --repo <name> | Yalnızca bu deponun yedeğini al (ad veya ad:etiket) | Hayır | - | | --debug | Hata ayıklama çıkışını etkinleştir (yerel mod) | Hayır | - | <a id=\"cli-local-backup-run-card\"></a> Bu komutun yanıtladığı sorular back up now run a backup immediately take a backup of the repo start a backup right away make a backup before changing something Şunun için kullanılır back up now run a backup immediately <a id=\"cli-local-backup-schedule\"></a>",
     "excerpt": "Uzak makinede hemen bir yedekleme başlat rdc backup run [strategy] [options] | Bayrak | Açıklama | Gerekli | Varsayılan | |------|-------------|------...",
     "category": "Documentation",
     "page": "/tr/docs/cli-application",

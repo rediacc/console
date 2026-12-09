@@ -7437,7 +7437,7 @@
   {
     "id": "search-2578",
     "content": "10.7 run",
-    "body": "تشغيل نسخة احتياطية فورية على جهاز بعيد rdc backup run [strategy] [options] | العلامة | الوصف | مطلوب | افتراضي | |------|-------------|----------|---------| | -m, --machine <name> | اسم الآلة | نعم | - | | --debug | تفعيل مخرجات التصحيح (الوضع المحلي) | لا | - | <a id=\"cli-local-backup-run-card\"></a> أسئلة يجيب عنها هذا الأمر back up now run a backup immediately take a backup of the repo start a backup right away make a backup before changing something استخدمه من أجل back up now run a backup immediately <a id=\"cli-local-backup-schedule\"></a>",
+    "body": "تشغيل نسخة احتياطية فورية على جهاز بعيد rdc backup run [strategy] [options] | العلامة | الوصف | مطلوب | افتراضي | |------|-------------|----------|---------| | -m, --machine <name> | اسم الآلة | نعم | - | | --repo <name> | نسخ هذا المستودع احتياطيًا فقط (الاسم أو الاسم:الوسم) | لا | - | | --debug | تفعيل مخرجات التصحيح (الوضع المحلي) | لا | - | <a id=\"cli-local-backup-run-card\"></a> أسئلة يجيب عنها هذا الأمر back up now run a backup immediately take a backup of the repo start a backup right away make a backup before changing something استخدمه من أجل back up now run a backup immediately <a id=\"cli-local-backup-schedule\"></a>",
     "excerpt": "تشغيل نسخة احتياطية فورية على جهاز بعيد rdc backup run [strategy] [options] | العلامة | الوصف | مطلوب | افتراضي | |------|-------------|----------|---...",
     "category": "Documentation",
     "page": "/ar/docs/cli-application",

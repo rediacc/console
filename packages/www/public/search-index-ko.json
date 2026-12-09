@@ -7437,7 +7437,7 @@
   {
     "id": "search-18754",
     "content": "10.7 run",
-    "body": "원격 머신에서 즉시 백업을 실행합니다 rdc backup run [strategy] [options] | 플래그 | 설명 | 필수 | 기본값 | |------|-------------|----------|---------| | -m, --machine <name> | 머신 이름 | 예 | - | | --debug | 디버그 출력 활성화 | 아니오 | - | <a id=\"cli-local-backup-run-card\"></a> 이 명령이 답하는 질문 back up now run a backup immediately take a backup of the repo start a backup right away make a backup before changing something 용도 back up now run a backup immediately <a id=\"cli-local-backup-schedule\"></a>",
+    "body": "원격 머신에서 즉시 백업을 실행합니다 rdc backup run [strategy] [options] | 플래그 | 설명 | 필수 | 기본값 | |------|-------------|----------|---------| | -m, --machine <name> | 머신 이름 | 예 | - | | --repo <name> | 이 저장소만 백업합니다(이름 또는 이름:태그) | 아니오 | - | | --debug | 디버그 출력 활성화 | 아니오 | - | <a id=\"cli-local-backup-run-card\"></a> 이 명령이 답하는 질문 back up now run a backup immediately take a backup of the repo start a backup right away make a backup before changing something 용도 back up now run a backup immediately <a id=\"cli-local-backup-schedule\"></a>",
     "excerpt": "원격 머신에서 즉시 백업을 실행합니다 rdc backup run [strategy] [options] | 플래그 | 설명 | 필수 | 기본값 | |------|-------------|----------|---------| | -m, --machine <name> |...",
     "category": "Documentation",
     "page": "/ko/docs/cli-application",

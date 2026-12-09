@@ -7437,7 +7437,7 @@
   {
     "id": "search-10666",
     "content": "10.7 run",
-    "body": "Käivitab varukoopia kohe kaugmasinal rdc backup run [strategy] [options] | Lipuke | Kirjeldus | Kohustuslik | Vaikimisi | |------|-------------|----------|---------| | -m, --machine <name> | Masina nimi | Jah | - | | --debug | Luba silumisväljund | Ei | - | <a id=\"cli-local-backup-run-card\"></a> Küsimused, millele see käsk vastab back up now run a backup immediately take a backup of the repo start a backup right away make a backup before changing something Sobib selleks, et back up now run a backup immediately <a id=\"cli-local-backup-schedule\"></a>",
+    "body": "Käivitab varukoopia kohe kaugmasinal rdc backup run [strategy] [options] | Lipuke | Kirjeldus | Kohustuslik | Vaikimisi | |------|-------------|----------|---------| | -m, --machine <name> | Masina nimi | Jah | - | | --repo <name> | Varunda ainult seda hoidlat (nimi või nimi:silt) | Ei | - | | --debug | Luba silumisväljund | Ei | - | <a id=\"cli-local-backup-run-card\"></a> Küsimused, millele see käsk vastab back up now run a backup immediately take a backup of the repo start a backup right away make a backup before changing something Sobib selleks, et back up now run a backup immediately <a id=\"cli-local-backup-schedule\"></a>",
     "excerpt": "Käivitab varukoopia kohe kaugmasinal rdc backup run [strategy] [options] | Lipuke | Kirjeldus | Kohustuslik | Vaikimisi | |------|-------------|------...",
     "category": "Documentation",
     "page": "/et/docs/cli-application",

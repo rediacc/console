@@ -7437,7 +7437,7 @@
   {
     "id": "search-22798",
     "content": "10.7 run",
-    "body": "Немедленно запустить резервное копирование на удалённой машине rdc backup run [strategy] [options] | Флаг | Описание | Обязательно | По умолчанию | |------|-------------|----------|---------| | -m, --machine <name> | Имя машины | Да | - | | --debug | Включить отладочный вывод (локальный режим) | Нет | - | <a id=\"cli-local-backup-run-card\"></a> Вопросы, на которые отвечает эта команда back up now run a backup immediately take a backup of the repo start a backup right away make a backup before changing something Подходит для back up now run a backup immediately <a id=\"cli-local-backup-schedule\"></a>",
+    "body": "Немедленно запустить резервное копирование на удалённой машине rdc backup run [strategy] [options] | Флаг | Описание | Обязательно | По умолчанию | |------|-------------|----------|---------| | -m, --machine <name> | Имя машины | Да | - | | --repo <name> | Резервировать только этот репозиторий (имя или имя:тег) | Нет | - | | --debug | Включить отладочный вывод (локальный режим) | Нет | - | <a id=\"cli-local-backup-run-card\"></a> Вопросы, на которые отвечает эта команда back up now run a backup immediately take a backup of the repo start a backup right away make a backup before changing something Подходит для back up now run a backup immediately <a id=\"cli-local-backup-schedule\"></a>",
     "excerpt": "Немедленно запустить резервное копирование на удалённой машине rdc backup run [strategy] [options] | Флаг | Описание | Обязательно | По умолчанию | |-...",
     "category": "Documentation",
     "page": "/ru/docs/cli-application",

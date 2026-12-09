@@ -7437,7 +7437,7 @@
   {
     "id": "search-26842",
     "content": "10.7 run",
-    "body": "在远程机器上立即触发备份 rdc backup run [strategy] [options] | 标志 | 描述 | 必填 | 默认值 | |------|-------------|----------|---------| | -m, --machine <name> | 机器名称 | 是 | - | | --debug | 启用调试输出（本地模式） | 否 | - | <a id=\"cli-local-backup-run-card\"></a> 此命令回答的问题 back up now run a backup immediately take a backup of the repo start a backup right away make a backup before changing something 适用于 back up now run a backup immediately <a id=\"cli-local-backup-schedule\"></a>",
+    "body": "在远程机器上立即触发备份 rdc backup run [strategy] [options] | 标志 | 描述 | 必填 | 默认值 | |------|-------------|----------|---------| | -m, --machine <name> | 机器名称 | 是 | - | | --repo <name> | 仅备份此仓库(名称或名称:标签) | 否 | - | | --debug | 启用调试输出（本地模式） | 否 | - | <a id=\"cli-local-backup-run-card\"></a> 此命令回答的问题 back up now run a backup immediately take a backup of the repo start a backup right away make a backup before changing something 适用于 back up now run a backup immediately <a id=\"cli-local-backup-schedule\"></a>",
     "excerpt": "在远程机器上立即触发备份 rdc backup run [strategy] [options] | 标志 | 描述 | 必填 | 默认值 | |------|-------------|----------|---------| | -m, --machine <name> | 机器名称 | 是...",
     "category": "Documentation",
     "page": "/zh/docs/cli-application",

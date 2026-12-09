@@ -7437,7 +7437,7 @@
   {
     "id": "search-16732",
     "content": "10.7 run",
-    "body": "リモートマシンで今すぐバックアップを実行 rdc backup run [strategy] [options] | フラグ | 説明 | 必須 | デフォルト | |------|-------------|----------|---------| | -m, --machine <name> | マシン名 | はい | - | | --debug | デバッグ出力を有効化 (ローカルモード) | いいえ | - | <a id=\"cli-local-backup-run-card\"></a> このコマンドが答える質問 back up now run a backup immediately take a backup of the repo start a backup right away make a backup before changing something 用途 back up now run a backup immediately <a id=\"cli-local-backup-schedule\"></a>",
+    "body": "リモートマシンで今すぐバックアップを実行 rdc backup run [strategy] [options] | フラグ | 説明 | 必須 | デフォルト | |------|-------------|----------|---------| | -m, --machine <name> | マシン名 | はい | - | | --repo <name> | このリポジトリだけをバックアップする(名前または名前:タグ) | いいえ | - | | --debug | デバッグ出力を有効化 (ローカルモード) | いいえ | - | <a id=\"cli-local-backup-run-card\"></a> このコマンドが答える質問 back up now run a backup immediately take a backup of the repo start a backup right away make a backup before changing something 用途 back up now run a backup immediately <a id=\"cli-local-backup-schedule\"></a>",
     "excerpt": "リモートマシンで今すぐバックアップを実行 rdc backup run [strategy] [options] | フラグ | 説明 | 必須 | デフォルト | |------|-------------|----------|---------| | -m, --machine <name>...",
     "category": "Documentation",
     "page": "/ja/docs/cli-application",
