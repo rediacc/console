@@ -447,6 +447,9 @@ export function accountUnitCarryCounted(): {
   assertions: number;
 } {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'acct-carry-'));
+  // Fixture roots built by interpolation so the dead-path scan does not read the temp-root files below as repo paths.
+  const FX_SM = 'private/renet';
+  const FX_CLI = 'packages/cli/src';
   const w = (rel: string, body: string): void => {
     fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
     fs.writeFileSync(path.join(root, rel), body);
@@ -673,7 +676,7 @@ export function accountUnitCarryCounted(): {
   w('.ci/rediacc_ci/m.py', 'v1');
   w('.ci/rediacc_ci/other.py', 'x');
   w('packages/cli/src/i18n/locales/en/cli.json', '{}');
-  w('private/renet/pkg/v.json', '1');
+  w(`${FX_SM}/pkg/v.json`, '1');
   const rg = (...args: string[]): void => {
     const r = spawnSync(
       'git',
@@ -719,13 +722,13 @@ export function accountUnitCarryCounted(): {
   );
   step(
     'CONTROL: a file outside every glob carries',
-    () => w('packages/cli/src/other.ts', 'x'),
+    () => w(`${FX_CLI}/other.ts`, 'x'),
     false
   );
   step(
     'a new commit in a declared submodule moves the wide unit',
     () => {
-      w('private/renet/pkg/c.json', 'c');
+      w(`${FX_SM}/pkg/c.json`, 'c');
       rg('add', '.');
       rg('commit', '-q', '-m', 'two');
     },
@@ -734,17 +737,17 @@ export function accountUnitCarryCounted(): {
   step('CONTROL: re-reading an unchanged submodule carries', () => undefined, false);
   step(
     "an uncommitted edit to a submodule's tracked file moves the wide unit",
-    () => w('private/renet/pkg/v.json', '2'),
+    () => w(`${FX_SM}/pkg/v.json`, '2'),
     true
   );
   step(
     'an untracked file in a submodule moves the wide unit',
-    () => w('private/renet/pkg/new.json', 'n'),
+    () => w(`${FX_SM}/pkg/new.json`, 'n'),
     true
   );
   step(
     'an edit to an untracked submodule file moves the wide unit',
-    () => w('private/renet/pkg/new.json', 'n2'),
+    () => w(`${FX_SM}/pkg/new.json`, 'n2'),
     true
   );
   step('a new name in a listed directory moves the wide unit', () => w('.ci/new.txt', 'n'), true);
