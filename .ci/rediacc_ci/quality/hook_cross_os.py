@@ -265,6 +265,22 @@ SCOPES = (
         ),
     ),
     Scope(
+        name="githook-procfs",
+        files=(".claude/rediacc_hooks/git/githooks.py",),
+        classes=("procfs",),
+        env="REDIACC_GITHOOK_PROCFS",
+        seam_only=True,
+        why=(
+            "A READ path: the git hooks' timing row takes the hook process's start "
+            "time from procfs (`process_ms`). The root is named once (PROCFS_ROOT) "
+            "from the environment, and a host with no procfs there records "
+            "process_ms as null instead of failing the commit. Seam-only: it claims "
+            "just the default of that one environment read, so any other literal "
+            "/proc in the file reds. Its own scope, so it can go dead independently "
+            "of the release-run admission's."
+        ),
+    ),
+    Scope(
         name="review-land-test-procfs",
         files=(
             ".claude/rediacc_hooks/tests/test_review_commit_hook.py",

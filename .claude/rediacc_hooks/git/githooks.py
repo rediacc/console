@@ -2430,11 +2430,15 @@ def hook_place() -> tuple[bool, str]:
     return own, reason if reason in LOCK_KINDS else "other"
 
 
+# THE PROCFS SEAM (scope githook-procfs in .ci/rediacc_ci/quality/hook_cross_os.py): the root is named once, from the environment, and `process_ms` builds both reads from it. macOS has no procfs, so there the reads raise OSError and `process_ms` answers None, which the row records as null; the commit is never refused for it.
+PROCFS_ROOT = os.environ.get("REDIACC_GITHOOK_PROCFS", "/proc").rstrip("/")
+
+
 def process_ms() -> float | None:
-    """Milliseconds since the kernel started this hook process: interpreter start-up and the loading of this module and the three beside it, which `ms` (the hook's own work) leaves out. Read from `/proc/self/stat` (start time in clock ticks after boot) and `/proc/uptime`, so the resolution is a clock tick (10 ms); None where either file cannot be read or parsed."""
+    """Milliseconds since the kernel started this hook process: interpreter start-up and the loading of this module and the three beside it, which `ms` (the hook's own work) leaves out. Read from `<PROCFS_ROOT>/self/stat` (start time in clock ticks after boot) and `<PROCFS_ROOT>/uptime`, so the resolution is a clock tick (10 ms); None where either file cannot be read or parsed (a host with no procfs)."""
     try:
-        stat = pathlib.Path("/proc/self/stat").read_text(encoding="ascii")
-        uptime = float(pathlib.Path("/proc/uptime").read_text(encoding="ascii").split()[0])
+        stat = pathlib.Path(PROCFS_ROOT + "/self/stat").read_text(encoding="ascii")
+        uptime = float(pathlib.Path(PROCFS_ROOT + "/uptime").read_text(encoding="ascii").split()[0])
         # Field 22 of proc(5), counted after the parenthesized command name, which may hold spaces.
         ticks = int(stat.rsplit(")", 1)[1].split()[19])
         hertz = os.sysconf("SC_CLK_TCK")

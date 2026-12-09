@@ -204,6 +204,33 @@ def test_process_ms_reads_this_process():
     assert got > 0
 
 
+def test_process_ms_is_null_when_procfs_is_absent(monkeypatch, tmp_path):
+    monkeypatch.setattr(GH, "PROCFS_ROOT", str(tmp_path / "no-procfs"))
+    assert GH.process_ms() is None
+
+
+def test_process_ms_is_null_when_procfs_is_unparseable(monkeypatch, tmp_path):
+    (tmp_path / "self").mkdir()
+    (tmp_path / "self" / "stat").write_text("garbage", encoding="ascii")
+    (tmp_path / "uptime").write_text("100.0 50.0\n", encoding="ascii")
+    monkeypatch.setattr(GH, "PROCFS_ROOT", str(tmp_path))
+    assert GH.process_ms() is None
+
+
+def test_process_ms_reads_the_named_procfs_root(monkeypatch, tmp_path):
+    fields = (
+        ["S"] + ["0"] * 18 + ["1000"]
+    )  # field 22 (starttime) is the 20th after the command name
+    (tmp_path / "self").mkdir()
+    (tmp_path / "self" / "stat").write_text(
+        "1 (a b) " + " ".join(fields) + " 0\n", encoding="ascii"
+    )
+    (tmp_path / "uptime").write_text("100.0 50.0\n", encoding="ascii")
+    monkeypatch.setattr(GH, "PROCFS_ROOT", str(tmp_path))
+    hertz = os.sysconf("SC_CLK_TCK")
+    assert GH.process_ms() == round((100.0 - 1000 / hertz) * 1000, 1)
+
+
 def test_git_hook_rows_stay_out_of_the_guard_budgets():
     path = pathlib.Path(__file__).resolve().parents[2] / "hooks" / "stop" / "wl_hookreport.py"
     spec = importlib.util.spec_from_file_location("wl_hookreport_git_rows", path)
