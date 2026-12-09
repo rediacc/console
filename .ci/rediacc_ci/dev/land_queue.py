@@ -23,6 +23,7 @@ REPAIRS GO FIRST (item #f8fda186). A red landing opens an area in the green mark
   * `--repair <area>|all` marks the entry's leases as the repair of that area without a commit (a repair that has nothing honest to commit, such as locale pages whose hashes already match). It is refused, naming the open areas, unless the marker holds the area open (`all`: unless any area is open), so a typo never queues a lease that would only defer again. The batch receives `{lease id: area}` in `REDIACC_LAND_REPAIR` (`worktree_land_run.LAND_REPAIR_ENV`) and reads it exactly like the trailer.
   * After every batch, a deferred-listed lease held by the red limit ("touches the open area <area>") whose area the marker no longer holds open is queued again by the drainer itself, as a new entry of the session, checkout and env names of the entry it was deferred from, so the repair landing releases the leases that waited on it without a hand requeue.
   * A lease an earlier batch left unpicked only because the whole batch was refused before any pick (`refused: staged changes in <checkout>`, a pick or rebase in progress there; item #28de83df, entries 325 and 360 on 2026-12-06 sat two hours) is queued again, once, by the first later batch that gets past that stage while the entry's checkout holds no staged change, with a drainer log line naming the leases. A refusal naming the lease (`refused: lease ...`) or the batch's own input, and any `deferred: lease` reason (conflict, Plan-Box, hold), stays deferred.
+  * On the same terms a lease the batch left unpicked with no cause of its own is queued again, once: its log named no `refused:` or `stop:` line, or the batch stopped batch-wide after the picks (`stop: after-picks failed`, `stop: the batch's generate failed`; item #5fdb441a, 26 of 70 deferred leases sat a median 10.4 hours on "the batch exited 1 before picking it"). The first later batch that reaches its picks queues it while the checkout holds no staged change; a lease requeued once for either batch-level cause stays listed after the next one, until a hand enqueue.
 
 A PICK CONFLICT IS REFRESHED AND RETRIED ONCE (operator ruling #8c525042 item 1). After each batch, every lease it deferred on a pick conflict (the `deferred:` reason `worktree_land_run._deferred_line` writes, with its paths) is refreshed onto the live tip with `./run.sh worktree refresh <id>`, the plain form, which puts every tree back on a conflict. A rebase that finishes is queued again as a new entry of the batch's session, checkout and env names, marked `retry`, and starts after the live repairs and ahead of every other pending entry. A rebase that conflicts is recorded deferred as `needs-hand-resolution: <paths>`, naming `./run.sh worktree refresh <id> --resolve` for a writer; the drainer never resolves code itself. A refresh refused for another reason keeps the conflict deferral and says why. A lease whose last enqueue was such a retry is not refreshed again when it conflicts again: it stays listed with its reason. The hand-off writes `<n>.retry.log` and each line goes to the drainer log too.
 
@@ -32,7 +33,7 @@ AN OPEN AREA THAT HOLDS LEASES IS READ AGAIN ON THE TIP (worklist #dbdd4bb). A b
 
 AN ENQUEUE WARNS ON SHARED PATHS AND REFUSES AN UNREVIEWED HAND RESOLUTION (operator ruling #8c525042 items 3 and 4). For each lease with a record, `land --queue` prints `warn: lease <id> shares <n> path(s) with commits landed since its base: ...`, the paths its own commits change that a commit landed on the development branch since its base also changed; it never refuses. A lease `refresh <id> --resolve` settled by hand carries `<git-common-dir>/rediacc-land-resolved/<id>.json`, the lease commits whose patch changed; the enqueue refuses it, naming each sha and its `worklist.py --review-run` command, until every changed commit holds a review record of the development branch (`wl_review.review_index`). The ruling's second condition, a green narrow record for the lease's head tree, has no record to read: a `--narrow` run in a lease writes no receipt.
 
-A GREEN MARKER STARTS THE FULL CHECK RUN AND THE PUSH (operator ruling #9f7d2560). When a batch leaves the green marker with a `sha` and nothing open, and that sha was not run before (`ci-quick-push.last.json`), the drainer writes it to the `ci-quick-push` pending slot (a pending run of an older marker is superseded, and the drainer log says so) and a worker runs `npm run ci:quick` in the entry's checkout, one at a time under its kind's flock, as a proof cycle runs. On exit 0 with a receipt the push guard admits for HEAD^{tree} (`block_unverified_push.read_receipt` and `receipt_refusal`), it runs `git push origin <sha>:refs/heads/<branch>` for the HEAD commit whose tree the receipt covers when exactly one open pull request heads that branch and it is a draft (`gh pr list`, retried on a transient fault); never `main`, never forced. Every outcome, a red receipt above all, is a line of `ci-quick-push.<n>.log` and of the drainer log, and nothing else is pushed.
+A GREEN MARKER STARTS THE FULL CHECK RUN AND THE PUSH (operator ruling #9f7d2560). When a batch leaves the green marker with a `sha` and nothing open, and that sha was not run before (`ci-quick-push.last.json`), the drainer writes it to the `ci-quick-push` pending slot (a pending run of an older marker is superseded, and the drainer log says so) and a worker runs `npm run ci:quick` in the entry's checkout, one at a time under its kind's flock, as a proof cycle runs. On exit 0 with a receipt the push guard admits for HEAD^{tree} (`block_unverified_push.read_receipt` and `receipt_refusal`), it runs `git push origin <sha>:refs/heads/<branch>` for the HEAD commit whose tree the receipt covers when exactly one open pull request heads that branch and it is a draft (`gh pr list`, retried on a transient fault); never `main`, never forced. Every outcome, a red receipt above all, is a line of `ci-quick-push.<n>.log` and of the drainer log, and nothing else is pushed. After every batch one drainer log line, `push step after batch <n>: ...`, says whether the run started and, when not, why: no marker, a marker with no `sha`, the open areas it holds, or a marker already run (item #5fdb441a).
 
 `--task <id>` (only with `--then`) is stored in the entry and handed to the proof cycle as `--task <id>`.
 
@@ -90,6 +91,14 @@ BATCH_LEASE_CAP = 12
 PREPICK_RE = re.compile(
     r"^the batch exited \d+ before picking it: refused: (?!lease |the lease |the batch names |the leases land )"
 )
+# The tail `batch_outcome` gives a lease the batch left unpicked when its log holds no `refused:` or `stop:` line.
+NO_STOP_LINE = " (no refused: or stop: line in its log)"
+# The batch-level reason `batch_outcome` gives a lease the batch left unpicked when nothing names its cause, or when a batch-wide stop after the picks names it (`worktree_land_run`: after-picks failed, the batch's generate failed): no cause of the lease itself, so a later batch that reaches its picks may try it again (item #5fdb441a: 26 of 70 deferred leases read "the batch exited 1 before picking it", median 10.4 hours listed).
+BATCH_STOP_RE = re.compile(
+    r"^the batch exited \d+ before picking it(?:%s$|: stop: after-picks failed|: stop: the batch's generate failed)"
+    % re.escape(NO_STOP_LINE)
+)
+BATCH_STOP_CLEAN = "-batch-stop-"
 # The reason `worktree_land_run._dirt_line` writes for a lease the checkout's uncommitted work blocked; the group is the dirty paths.
 DIRT_RE = re.compile(r"^%s \(([^)]*)\)" % re.escape(land_preflight.DIRT_REASON))
 # The reason `worktree_land_run._deferred_line` gives a lease whose pick conflicted, as `batch_outcome` records it: its conflicted paths, space-separated, before this tail.
@@ -472,7 +481,7 @@ def batch_outcome(text, ids, rc):
     stop = STOP_LINE_RE.search(text)
     why = "the batch exited %d before picking it%s" % (
         rc,
-        ": %s" % stop.group(0) if stop else " (no refused: or stop: line in its log)",
+        ": %s" % stop.group(0) if stop else NO_STOP_LINE,
     )
     for lease_id in ids:
         if lease_id not in picked and lease_id not in deferred:
@@ -1045,7 +1054,7 @@ REQUEUED_AREAS_RE = re.compile(r"the open area\(s\) (.+?) closed")
 
 
 def requeue_labels(event, lease_id):
-    """The holds an `enqueue` event released `lease_id` from, as `_requeue_released` labels them (an area name, `DIRT_CLEAN`, `PREPICK_CLEAN`); empty for an enqueue that is no requeue (a hand or candidate enqueue earns the lease every retry again). An event written before the per-lease `released` map is read from its `requeued` text, every label of it applying to each of its leases."""
+    """The holds an `enqueue` event released `lease_id` from, as `_requeue_released` labels them (an area name, `DIRT_CLEAN`, `PREPICK_CLEAN`, `BATCH_STOP_CLEAN`); empty for an enqueue that is no requeue (a hand or candidate enqueue earns the lease every retry again). An event written before the per-lease `released` map is read from its `requeued` text, every label of it applying to each of its leases."""
     if not event.get("requeued"):
         return frozenset()
     released = event.get("released")
@@ -1065,7 +1074,7 @@ def requeue_labels(event, lease_id):
 
 
 def area_releases(events):
-    """`{lease id: {area: count}}` of the drainer requeues that released each lease from each area since its last enqueue that is no requeue (a hand or candidate enqueue resets the count), read from the `enqueue` events in order through `requeue_labels`; `DIRT_CLEAN` and `PREPICK_CLEAN` are not counted."""
+    """`{lease id: {area: count}}` of the drainer requeues that released each lease from each area since its last enqueue that is no requeue (a hand or candidate enqueue resets the count), read from the `enqueue` events in order through `requeue_labels`; `DIRT_CLEAN`, `PREPICK_CLEAN` and `BATCH_STOP_CLEAN` are not counted."""
     out = {}
     for ev in events:
         if ev.get("event") != "enqueue":
@@ -1076,13 +1085,18 @@ def area_releases(events):
                 out[lease_id] = {}
                 continue
             counts = out.setdefault(lease_id, {})
-            for label in labels - {DIRT_CLEAN, PREPICK_CLEAN}:
+            for label in labels - {DIRT_CLEAN, PREPICK_CLEAN, BATCH_STOP_CLEAN}:
                 counts[label] = counts.get(label, 0) + 1
     return out
 
 
+def _reached_picks(deferred):
+    """True when a batch whose `{id: reason}` deferrals are `deferred` got past the stage before its picks: none of them is a refusal before any pick (`PREPICK_RE`) or a stop its log names no line for, which may have come before the picks as well."""
+    return not any(PREPICK_RE.match(w) or w.endswith(NO_STOP_LINE) for w in deferred.values())
+
+
 def _requeue_released(common, n=None, batch_started_clean=False):
-    """Queue again every deferred-listed lease the red limit held whose area the marker no longer holds open, and every lease the checkout's uncommitted work deferred (`DIRT_RE`, a generator input another session was editing) once `git status` of the entry's checkout names none of its paths, and every lease an earlier batch (not batch `n`) deferred only for a refusal before any pick that names no cause of the lease (`PREPICK_RE`: staged changes in the main checkout, a pick or rebase in progress there) once batch `n` got past that stage (`batch_started_clean`: none of its own deferrals is such a refusal) and the entry's checkout holds no staged change now (`_index_clean`; a failed read is written to the drainer log and queues nothing), one new entry per session, checkout and env names of the entry it was deferred from; called holding the queue lock. Returns the new entry numbers. A lease whose last enqueue was itself such a requeue is left listed when the hold it is deferred on now is one that requeue already released it from (`requeue_labels`: the same area, uncommitted work again, a pre-pick refusal again), so a batch that holds it again on an area the marker does not hold open (the marker moved by hand, a stale log line) costs one retry, never an endless loop; a hold on an area releases it again until `MAX_AREA_RELEASES` requeues since its last hand or candidate enqueue released it from that area (`area_releases`; worklist #e56c7d4e: entry 990 released six leases from family:ci-fixture, batch 987 read a marker that held the area open again and deferred them on it, the area then closed for good, and a one-retry guard left them listed for good); a hold on a different area that has closed since releases it again (worklist #dbdd4bb: leases 808, 951, 968 and agent-a4e219b0318b659a1 were requeued when family:ci-guard closed, deferred on family:ci-swallowed, and stayed listed after that area closed too, because any requeued last enqueue used to block every later release). The new entry reads no `Land-Repair:` trailer (a git failure here would stop the drainer mid-queue), so a released lease that also repairs another area keeps FIFO order; its batch still reads the trailer."""
+    """Queue again every deferred-listed lease the red limit held whose area the marker no longer holds open, and every lease the checkout's uncommitted work deferred (`DIRT_RE`, a generator input another session was editing) once `git status` of the entry's checkout names none of its paths, and every lease an earlier batch (not batch `n`) deferred only for a refusal before any pick that names no cause of the lease (`PREPICK_RE`: staged changes in the main checkout, a pick or rebase in progress there) once batch `n` got past that stage (`batch_started_clean`: none of its own deferrals is such a refusal) and the entry's checkout holds no staged change now (`_index_clean`; a failed read is written to the drainer log and queues nothing), and on the same terms every lease an earlier batch left unpicked with no cause of its own (`BATCH_STOP_RE`: the batch exited with no `refused:` or `stop:` line, or stopped batch-wide on after-picks or its generate; item #5fdb441a), one new entry per session, checkout and env names of the entry it was deferred from; called holding the queue lock. Returns the new entry numbers. A lease whose last enqueue was itself such a requeue is left listed when the hold it is deferred on now is one that requeue already released it from (`requeue_labels`: the same area, uncommitted work again, a pre-pick refusal or a batch-wide stop again after a requeue for either, so each lease earns one such retry until a hand enqueue), so a batch that holds it again on an area the marker does not hold open (the marker moved by hand, a stale log line) costs one retry, never an endless loop; a hold on an area releases it again until `MAX_AREA_RELEASES` requeues since its last hand or candidate enqueue released it from that area (`area_releases`; worklist #e56c7d4e: entry 990 released six leases from family:ci-fixture, batch 987 read a marker that held the area open again and deferred them on it, the area then closed for good, and a one-retry guard left them listed for good); a hold on a different area that has closed since releases it again (worklist #dbdd4bb: leases 808, 951, 968 and agent-a4e219b0318b659a1 were requeued when family:ci-guard closed, deferred on family:ci-swallowed, and stayed listed after that area closed too, because any requeued last enqueue used to block every later release). The new entry reads no `Land-Repair:` trailer (a git failure here would stop the drainer mid-queue), so a released lease that also repairs another area keeps FIFO order; its batch still reads the trailer."""
     opened = open_areas(common)
     entries = fold(common)
     released_last = {}
@@ -1101,14 +1115,23 @@ def _requeue_released(common, n=None, batch_started_clean=False):
         if source is None:
             continue
         spent = released_last.get(lease_id, frozenset())
+        batch_level = None
         if d.get("prepick"):
-            if not batch_started_clean or d["n"] == n or PREPICK_CLEAN in spent:
+            batch_level = PREPICK_CLEAN
+        elif BATCH_STOP_RE.match(d["why"]):
+            batch_level = BATCH_STOP_CLEAN
+        if batch_level is not None:
+            if not batch_started_clean or d["n"] == n or spent & {PREPICK_CLEAN, BATCH_STOP_CLEAN}:
                 continue
             ok, why = clean_roots.setdefault(source["root"], _index_clean(source["root"]))
             if not ok:
-                _drainer_log(common, "pre-pick requeue of %s waits: %s" % (lease_id, why))
+                _drainer_log(
+                    common,
+                    "%s requeue of %s waits: %s"
+                    % ("pre-pick" if batch_level == PREPICK_CLEAN else "batch-stop", lease_id, why),
+                )
                 continue
-            label = PREPICK_CLEAN
+            label = batch_level
         elif (
             hold is not None
             and hold.group(1) not in opened
@@ -1128,9 +1151,12 @@ def _requeue_released(common, n=None, batch_started_clean=False):
     made = []
     for (me, root, env), released in groups.items():
         ids = [lease_id for lease_id, _area in released]
-        areas = sorted({a for _i, a in released if a not in (DIRT_CLEAN, PREPICK_CLEAN)})
+        areas = sorted(
+            {a for _i, a in released if a not in (DIRT_CLEAN, PREPICK_CLEAN, BATCH_STOP_CLEAN)}
+        )
         clean = any(a == DIRT_CLEAN for _i, a in released)
         prepick = [i for i, a in released if a == PREPICK_CLEAN]
+        stopped = [i for i, a in released if a == BATCH_STOP_CLEAN]
         n_new = max(fold(common), default=0) + 1
         event = {
             "event": "enqueue",
@@ -1150,6 +1176,11 @@ def _requeue_released(common, n=None, batch_started_clean=False):
                     if prepick
                     else []
                 )
+                + (
+                    ["a later batch reached its picks after a batch-wide stop left them unpicked"]
+                    if stopped
+                    else []
+                )
             ),
         }
         if prepick:
@@ -1157,6 +1188,12 @@ def _requeue_released(common, n=None, batch_started_clean=False):
                 common,
                 "pre-pick requeue: entry %d queues %s again (deferred only for a refusal before any pick; the checkout holds no staged change)"
                 % (n_new, " ".join(prepick)),
+            )
+        if stopped:
+            _drainer_log(
+                common,
+                "batch-stop requeue: entry %d queues %s again (an earlier batch exited before picking them with no cause of their own; batch %s reached its picks and the checkout holds no staged change)"
+                % (n_new, " ".join(stopped), n),
             )
         _append(common, event)
         made.append(n_new)
@@ -1680,15 +1717,26 @@ def _recheck_held_areas(common, entry, run_gates):
 # ---------------------------------------------------------------- the automatic full check run and push (operator ruling #9f7d2560)
 
 
-def green_marker_sha(common):
-    """The `sha` of the green marker when it holds no open area, else "": the state a batch leaves for the full check run. A marker with no `sha` (none written, unreadable, mis-shaped) is no green state."""
+def green_marker_state(common):
+    """`(sha, why)`: the `sha` of the green marker and "" when it holds no open area, else "" and why it is no state for the full check run (no marker written, one with no `sha`, the open areas it holds)."""
     path = pathlib.Path(common) / worktree_land_run.GREEN_MARKER
     try:
         text = path.read_text(encoding="utf-8")
     except FileNotFoundError:
-        return ""
+        return "", "no green marker is written"
     marker = land_delta.parse_marker(text)
-    return "" if marker.open_delta or not marker.sha else marker.sha
+    if not marker.sha:
+        return "", "the green marker names no sha"
+    if marker.open_delta:
+        return "", "the green marker holds open area(s) %s" % ", ".join(
+            sorted(set(marker.open_delta.values()))
+        )
+    return marker.sha, ""
+
+
+def green_marker_sha(common):
+    """The `sha` of the green marker when it holds no open area, else "": the state a batch leaves for the full check run. A marker with no `sha` (none written, unreadable, mis-shaped) is no green state."""
+    return green_marker_state(common)[0]
 
 
 def _rev_parse(root, spec):
@@ -1867,17 +1915,24 @@ def _ci_push_worker(common, steps):
 
 
 def _dispatch_ci_push(common, n, entry, steps):
-    """After batch `n`: when the green marker holds nothing open and its sha was not run before, write it to the `ci-quick-push` pending slot (a pending run of an older marker is superseded) and start a worker; returns the thread or None."""
-    marker = green_marker_sha(common)
+    """After batch `n`: when the green marker holds nothing open and its sha was not run before, write it to the `ci-quick-push` pending slot (a pending run of an older marker is superseded) and start a worker; returns the thread or None. Either way one drainer log line says whether the push step started and, when not, why (item #5fdb441a: 3,951 commits sat unpushed with no line naming what held the run); the line observes and the rule is unchanged."""
+    marker, why = green_marker_state(common)
     if not marker:
+        _drainer_log(common, "push step after batch %d: not started: %s" % (n, why))
         return None
     last_path = _log_dir(common) / ("%s.last.json" % CI_PUSH)
     with _flock(pathlib.Path(common) / QUEUE_LOCK):
         try:
-            last = json.loads(last_path.read_text(encoding="utf-8")).get("marker")
-        except (OSError, ValueError, AttributeError):
-            last = None
+            last_doc = json.loads(last_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            last_doc = None
+        last = last_doc.get("marker") if isinstance(last_doc, dict) else None
         if last == marker:
+            _drainer_log(
+                common,
+                "push step after batch %d: not started: green marker %s was already run (entry %s)"
+                % (n, marker[:12], last_doc.get("n")),
+            )
             return None
         old = _read_pending(common, CI_PUSH)
         if old is not None:
@@ -1895,6 +1950,7 @@ def _dispatch_ci_push(common, n, entry, steps):
         }
         _pending_path(common, CI_PUSH).write_text(json.dumps(job), encoding="utf-8")
         last_path.write_text(json.dumps({"marker": marker, "n": n}), encoding="utf-8")
+    _drainer_log(common, "push step after batch %d: started for green marker %s" % (n, marker[:12]))
     thread = threading.Thread(target=_ci_push_worker, args=(common, steps))
     thread.start()
     return thread
@@ -2077,7 +2133,7 @@ def drain(
                 _requeue_released(
                     common,
                     n,
-                    batch_started_clean=not any(PREPICK_RE.match(w) for w in deferred.values()),
+                    batch_started_clean=_reached_picks(deferred),
                 )
             _retry_conflicts(common, n, batch_entry, deferred, run_refresh)
             if _recheck_held_areas(common, batch_entry, run_gates):

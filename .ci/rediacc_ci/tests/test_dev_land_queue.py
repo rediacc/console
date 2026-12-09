@@ -898,7 +898,10 @@ def test_control_unchanged_code_never_reexecutes(common, monkeypatch):
 
     assert lq.drain(common, runs.batch, runs.then, identity=lambda: "old", reexec=reexec) == 0
     assert runs.calls == [["x-0"], ["x-1"], ["x-2"]]
-    assert not (common / "rediacc-land-queue" / "drainer.log").exists()
+    # Each batch writes its push step line (item #5fdb441a), so the log exists; it names no restart.
+    text = (common / "rediacc-land-queue" / "drainer.log").read_text()
+    assert "drainer: code changed" not in text
+    assert "restarting" not in text
 
 
 def test_a_raising_exec_is_named_and_the_drain_goes_on(common, monkeypatch):
@@ -1871,6 +1874,144 @@ def test_28de83df_a_prepick_lease_is_queued_again_only_once(common, tmp_path, mo
     lq.drain(common, batch, FakeRuns().then)
     assert calls == [["a-1"], ["b-1"], ["a-1"]], "one requeue, then it stays listed"
     assert set(lq.deferred_leases(common)) == {"a-1"}
+
+
+# ---- item #5fdb441a hole 3: a lease the batch exited before picking, for a batch-wide stop, is queued again once ----
+
+
+BATCH_STOPS = (
+    "",
+    "stop: after-picks failed, so no lease of the batch is review-committed or collected; its line above names why",
+    "stop: the batch's generate failed; every lease is landed and none is checked or ticked",
+)
+
+
+@pytest.mark.parametrize("stop", BATCH_STOPS)
+def test_5fdb441a_a_lease_the_batch_exited_before_picking_is_queued_again_once(
+    common, tmp_path, monkeypatch, stop
+):
+    _prepick_setup(common, tmp_path, monkeypatch)
+    calls = []
+
+    def batch(entry, path):
+        calls.append(list(entry["ids"]))
+        with open(path, "a", encoding="utf-8") as out:
+            if "a-1" in entry["ids"]:
+                # A merged batch picked another lease, then stopped batch-wide; a-1 has neither a pick nor a deferred line.
+                out.write("step picks z-1 rc=0\n")
+                if stop:
+                    out.write(stop + "\n")
+                return 1
+            out.write("step picks b-1 rc=0\n")
+        return 0
+
+    lq.enqueue(common, ["a-1"], "one", None, spawn=lambda _c: None, trailers=trailers_of({}))
+    lq.drain(common, batch, FakeRuns().then)
+    why = lq.deferred_leases(common)["a-1"]["why"]
+    assert why.startswith("the batch exited 1 before picking it"), why
+    lq.enqueue(common, ["b-1"], "one", None, spawn=lambda _c: None, trailers=trailers_of({}))
+    lq.drain(common, batch, FakeRuns().then)
+    assert calls == [["a-1"], ["b-1"], ["a-1"]], calls
+    requeue = lq.fold(common)[3]
+    assert requeue["ids"] == ["a-1"], requeue
+    assert requeue["requeued"], requeue
+    assert requeue["released"] == {"a-1": lq.BATCH_STOP_CLEAN}, requeue
+    drainer_log = (common / "rediacc-land-queue" / "drainer.log").read_text()
+    assert "batch-stop requeue: entry 3 queues a-1 again" in drainer_log
+    # The control: the requeued batch stops the same way, and a later clean batch leaves a-1 listed.
+    assert set(lq.deferred_leases(common)) == {"a-1"}
+    lq.enqueue(common, ["c-1"], "one", None, spawn=lambda _c: None, trailers=trailers_of({}))
+    (common / "rediacc-worktrees" / "c-1.json").write_text("{}")
+    lq.drain(common, batch, FakeRuns().then)
+    assert calls == [["a-1"], ["b-1"], ["a-1"], ["c-1"]], "one requeue, then it stays listed"
+    assert set(lq.deferred_leases(common)) == {"a-1"}
+
+
+def test_5fdb441a_control_a_batch_stop_lease_is_not_queued_again_by_its_own_batch(
+    common, tmp_path, monkeypatch
+):
+    _prepick_setup(common, tmp_path, monkeypatch)
+    calls = []
+
+    def batch(entry, path):
+        calls.append(list(entry["ids"]))
+        with open(path, "a", encoding="utf-8") as out:
+            out.write("step picks z-1 rc=0\n%s\n" % BATCH_STOPS[1])
+        return 1
+
+    lq.enqueue(common, ["a-1"], "one", None, spawn=lambda _c: None, trailers=trailers_of({}))
+    lq.drain(common, batch, FakeRuns().then)
+    assert calls == [["a-1"]]
+    assert set(lq.deferred_leases(common)) == {"a-1"}
+
+
+def test_5fdb441a_control_a_batch_stop_lease_waits_out_a_later_staged_refusal(
+    common, tmp_path, monkeypatch
+):
+    _prepick_setup(common, tmp_path, monkeypatch)
+    calls = []
+
+    def batch(entry, path):
+        calls.append(list(entry["ids"]))
+        with open(path, "a", encoding="utf-8") as out:
+            if entry["ids"] == ["a-1"]:
+                out.write("step picks z-1 rc=0\n%s\n" % BATCH_STOPS[2])
+                return 1
+            out.write("refused: staged changes in /co\n")
+        return 1
+
+    lq.enqueue(common, ["a-1"], "one", None, spawn=lambda _c: None, trailers=trailers_of({}))
+    lq.drain(common, batch, FakeRuns().then)
+    lq.enqueue(common, ["b-1"], "one", None, spawn=lambda _c: None, trailers=trailers_of({}))
+    lq.drain(common, batch, FakeRuns().then)
+    assert calls == [["a-1"], ["b-1"]], "a batch refused before its picks requeues nothing"
+    assert set(lq.deferred_leases(common)) == {"a-1", "b-1"}
+
+
+# ---- item #5fdb441a hole 7: after each batch the drainer log says whether the full check run started ----
+
+
+def _drainer_lines(common, needle):
+    text = (common / "rediacc-land-queue" / "drainer.log").read_text(encoding="utf-8")
+    return [line for line in text.splitlines() if needle in line]
+
+
+def test_5fdb441a_the_drainer_log_says_the_push_step_started(common):
+    lq.enqueue(common, ["a-1"], "me", None, spawn=lambda _c: None)
+    lq.drain(common, _marking(["m1"]), FakeRuns().then, ci_push=FakeCiPush())
+    lines = _drainer_lines(common, "push step after batch 1:")
+    assert len(lines) == 1, lines
+    assert "started for green marker m1" in lines[0], lines
+
+
+def test_5fdb441a_the_drainer_log_says_open_areas_kept_the_push_step(common):
+    lq.enqueue(common, ["a-1"], "me", None, spawn=lambda _c: None)
+    ci = FakeCiPush()
+    lq.drain(common, _marking([("m1", "family:x", "family:y")]), FakeRuns().then, ci_push=ci)
+    assert ci.runs == []
+    lines = _drainer_lines(common, "push step after batch 1:")
+    assert len(lines) == 1, lines
+    assert "not started: the green marker holds open area(s) family:x, family:y" in lines[0]
+
+
+def test_5fdb441a_the_drainer_log_says_an_already_run_marker_kept_the_push_step(common):
+    lq.enqueue(common, ["a-1"], "me", None, spawn=lambda _c: None)
+    ci = FakeCiPush()
+    lq.drain(common, _marking(["m1"]), FakeRuns().then, ci_push=ci)
+    lq.enqueue(common, ["b-1"], "me", None, spawn=lambda _c: None)
+    lq.drain(common, _marking(["m1"]), FakeRuns().then, ci_push=ci)
+    assert ci.runs == ["m1"]
+    lines = _drainer_lines(common, "push step after batch 2:")
+    assert len(lines) == 1, lines
+    assert "not started: green marker m1 was already run (entry 1)" in lines[0], lines
+
+
+def test_5fdb441a_the_drainer_log_says_no_marker_kept_the_push_step(common):
+    lq.enqueue(common, ["a-1"], "me", None, spawn=lambda _c: None)
+    lq.drain(common, FakeRuns().batch, FakeRuns().then, ci_push=FakeCiPush())
+    lines = _drainer_lines(common, "push step after batch 1:")
+    assert len(lines) == 1, lines
+    assert "not started: no green marker" in lines[0], lines
 
 
 # ---- item #4f12b868: `land --queue` typed in a lease enqueues and drains in the main checkout ----
