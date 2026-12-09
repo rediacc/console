@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-09T17:04:23.794Z",
+  "generatedAt": "2026-12-09T18:02:36.813Z",
   "legs": [
     {
       "index": 1,
@@ -326,6 +326,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_githook_lease_message_paths.py",
         "pytest:.claude/rediacc_hooks/tests/test_githook_release_note.py",
         "pytest:.claude/rediacc_hooks/tests/test_githook_release_run.py",
+        "pytest:.claude/rediacc_hooks/tests/test_githook_timing.py",
         "pytest:.claude/rediacc_hooks/tests/test_hooks_delegates.py",
         "pytest:.claude/rediacc_hooks/tests/test_hooks_fixtures.py",
         "pytest:.claude/rediacc_hooks/tests/test_pr_body_guards_repo_scope.py",
@@ -380,6 +381,7 @@
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_media_bridge.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_media_helpers.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_plan_deps.py",
+        "pytest:.ci/rediacc_ci/tests/gates/test_gate_plan_groups.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_plan_record_promoted_deps.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_policy_path.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_profiler_report.py",
@@ -1241,6 +1243,7 @@
         "pytest:.ci/rediacc_ci/tests/test_quality_label_inventory.py",
         "pytest:.ci/rediacc_ci/tests/test_quality_literal_sources_entity.py",
         "pytest:.ci/rediacc_ci/tests/test_quality_peer_deps.py",
+        "pytest:.ci/rediacc_ci/tests/test_quality_plan_groups.py",
         "pytest:.ci/rediacc_ci/tests/test_quality_python_gate_deps.py",
         "pytest:.ci/rediacc_ci/tests/test_quality_shell_size.py",
         "pytest:.ci/rediacc_ci/tests/test_quality_subscription_schema.py",
