@@ -37,3 +37,9 @@ def test_control_effort_on_reads_as_not_off(tmp_path):
 def test_control_a_missing_queue_reads_as_not_off(tmp_path):
     subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
     assert _load()._effort_off(tmp_path) is False
+
+
+def test_control_a_non_utf8_queue_reads_as_not_off(tmp_path):
+    repo = _repo(tmp_path, "effort: off")
+    (repo / "agent" / "plans" / "QUEUE.md").write_bytes(b"effort: off \xff\xfe\n")
+    assert _load()._effort_off(repo) is False

@@ -319,7 +319,7 @@ def _local_worklist_path(start):
 
 
 def _effort_off(start):
-    """True when the repository's agent/plans/QUEUE.md sets `effort: off`, read without any sibling module so the off switch works even when one is broken. A missing or unreadable QUEUE.md reads as not off: the hook then runs its checks."""
+    """True when the repository's agent/plans/QUEUE.md sets `effort: off`, read without any sibling module so the off switch works even when one is broken. A missing, unreadable or non-UTF-8 QUEUE.md (OSError, or ValueError from a bad byte) reads as not off: the hook then runs its checks."""
     p = pathlib.Path(start).resolve()
     for candidate in [p, *p.parents]:
         if (candidate / ".git").exists():
@@ -328,7 +328,7 @@ def _effort_off(start):
             queue = pathlib.Path(root) / "agent" / "plans" / "QUEUE.md"
             try:
                 text = queue.read_text(encoding="utf-8")
-            except OSError:
+            except (OSError, ValueError):
                 return False
             return re.search(r"(?m)^effort:\s*off\b", text) is not None
     return False
