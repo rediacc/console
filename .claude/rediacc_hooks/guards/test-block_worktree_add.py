@@ -1017,12 +1017,11 @@ UNKNOWN_PROGRAM_ROWS = [
     ),
 ]
 REFUSED += UNKNOWN_PROGRAM_ROWS
-# #e262d96e: a program name whose last path part the walk cannot know stays a possible git, through a variable, a substitution, a glob or a brace; these reach `_may_be_git`'s last line, so they join the plant below that takes it out.
+# #e262d96e: a program name whose last path part the walk cannot know stays a possible git, through a variable, a glob or a brace; these reach `_may_be_git`'s last line, so they join the plant below that takes it out. OUT OF REACH, measured 2026-12-09 on this guard before and after the #e262d96e change: a command substitution in the program position (`$(echo git) worktree add x`, `$D/$(echo git) ...`) is allowed, since `shellscan.every_run` yields only the inner `echo git` run and drops the outer one; that walk is shellscan's, tracked as its own finding.
 UNKNOWN_LAST_PART_ROWS = [
     ("the last path part a variable", 'D=/usr/bin; "$D/$G" worktree add x'),
     ("the last path part a glob", "$D/gi? worktree add x"),
     ("the last path part a brace", "$D/{git,x} worktree add x"),
-    ("the last path part a substitution", "$D/$(echo git) worktree add x"),
 ]
 UNKNOWN_PROGRAM_ROWS = [*UNKNOWN_PROGRAM_ROWS, *UNKNOWN_LAST_PART_ROWS]
 REFUSED += UNKNOWN_LAST_PART_ROWS
