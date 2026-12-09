@@ -1092,6 +1092,32 @@ REFUSED += [
     ("a forwarding script, the program git by path", "bash %s/forward_git.sh www x" % ROUTER_DIR),
     ("a forwarding script, the program a glob", "bash %s/forward_glob.sh www x" % ROUTER_DIR),
 ]
+# 8be36133.1: a literal last path part runs that file only when the directory in front of it cannot split into several words. Unquoted, `$D/x worktree add y` with D holding `git -C .` runs `git -C ./x worktree add y`, and a brace can put `git` last (`{,a/}git` is `git a/git`). Each was allowed by the literal-last-part branch before; a quoted directory stays admitted (the controls in ALLOWED, and the router rows above).
+SPLIT_DIRECTORY_ROWS = [
+    ("an unquoted directory variable", "$D/x worktree add y"),
+    ("an unquoted braced directory variable", "${D}/x worktree add y"),
+    ("an unquoted directory substitution", "$(pwd)/x worktree add y"),
+    ("a brace that puts git last", "{,a/}git worktree add x"),
+    ("a brace in the directory", "/usr/{bin,x}/x worktree add y"),
+    ("a glob in the directory", "/usr/b*/x worktree add y"),
+    (
+        "a forwarding script, the directory unquoted",
+        "bash %s/forward_unquoted.sh www x" % ROUTER_DIR,
+    ),
+]
+pathlib.Path(ROUTER_DIR, "forward_unquoted.sh").write_text(
+    ROUTER_TEXT.replace(
+        'exec "$ROOT_DIR/.ci/media/media-entry.sh"', "exec $ROOT_DIR/.ci/media/media-entry.sh"
+    ),
+    encoding="utf-8",
+)
+REFUSED += SPLIT_DIRECTORY_ROWS
+SPLIT_DIRECTORY_CONTROLS = [
+    ("a quoted directory variable", '"$D/x" worktree add y'),
+    ("a quoted directory, the last part outside", '"$D"/x worktree add y'),
+    ("a quoted directory substitution", '"$(cat d)"/x worktree add y'),
+    ("a single-quoted literal directory", "'$D'/x worktree add y"),
+]
 # #91fcb384 controls: the word reading leaves a script the hook cannot read refused when the command spells the phrase, and a file name joined by `_` stays evidence for an unread write.
 UNREAD_ROWS = [
     ("an unread script, the phrase typed", "python3 <(printf 'git worktree add x')"),
@@ -1157,6 +1183,7 @@ ALLOWED = [
     *DOLLAR_FALSE_POSITIVES,
     *WORD_ROWS,
     *ROUTER_ROWS,
+    *SPLIT_DIRECTORY_CONTROLS,
     # A variable script path with none of the words is out of reach, and must stay allowed: every session runs these.
     ("a variable script path, no words", "python3 $G/unrelated.py"),
     # A bare name aimed at another checkout says nothing about this checkout's trees.

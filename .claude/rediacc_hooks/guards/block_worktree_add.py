@@ -186,17 +186,55 @@ def _in_this_checkout(here):
     return os.path.normpath(here) == root or os.path.normpath(here).startswith(root + os.sep)
 
 
-# A PROGRAM WHOSE FILE NAME IS LITERAL IS NOT GIT (#e262d96e). Measured 2026-12-09: with run.sh edited, every `./run.sh` call was refused as "git", `./run.sh worktree commit` included. The hook reads an edited run.sh as a shell script, and its `exec "$ROOT_DIR/.ci/media/media-entry.sh" "$@"` was judged as git, since the name holds `$ROOT_DIR`; `"$@"` is a verb the walk cannot know, and the whole file "could spell" the phrase from the `worktree` in one comment and the `move` in another, 50 lines apart. A name whose last `/` part holds no expansion runs that file whatever the directory expands to, the same file a literal path runs, and a literal `/x/media-entry.sh` was never judged as git. A last part holding `$`, a backquote, a glob or brace mark (`$D/$G`, `$D/gi?`, `$D/{git,x}`) is still unknown, and one that is `git` is git.
+# A PROGRAM WHOSE FILE NAME IS LITERAL IS NOT GIT (#e262d96e). Measured 2026-12-09: with run.sh edited, every `./run.sh` call was refused as "git", `./run.sh worktree commit` included. The hook reads an edited run.sh as a shell script, and its `exec "$ROOT_DIR/.ci/media/media-entry.sh" "$@"` was judged as git, since the name holds `$ROOT_DIR`; `"$@"` is a verb the walk cannot know, and the whole file "could spell" the phrase from the `worktree` in one comment and the `move` in another, 50 lines apart. A name whose last `/` part holds no expansion, in front of a directory that stays one word, runs that file whatever the directory expands to, the same file a literal path runs, and a literal `/x/media-entry.sh` was never judged as git. A last part holding `$`, a backquote, a glob or brace mark (`$D/$G`, `$D/gi?`, `$D/{git,x}`) is still unknown, and one that is `git` is git.
 NAME_PART_UNKNOWN = ("$", "`", "\0", "*", "?", "[", "{")
+# THE DIRECTORY MUST NOT SPLIT EITHER (review 8be36133.1). The literal last part names the file run only when the directory in front of it stays one word: unquoted, `$D/x worktree add y` with D holding `git -C .` runs `git -C ./x worktree add y`, `$(cat d)/x` splits the same way, and a brace or glob can make several words of it (`{,a/}git` is `git a/git`). So the rule holds only when every unquoted piece of the directory, as typed, is plain text; a quoted one (`"$ROOT_DIR/.ci/x.sh"`, `"$D"/x`) cannot split and keeps it. The typed word is found by lexing the command line the run was walked from, a quoted payload (`bash -c '...'`) included; a name typed once with an unquoted expansion is read as splitting, and one typed nowhere (the walk resolved it from a known value) keeps the plain reading.
+DIRECTORY_SPLITS = ("$", "`", "*", "?", "[", "{", "}")
+
+
+def _name_words(src, name, depth=0):
+    """Every word of the shell text `src` whose quote-removed text is `name`, inside a substitution or a quoted payload (`bash -c '...'`, 4 levels down) too. The name's own word is not lexed again: `"$D/x"` alone would read as unquoted."""
+    found, stack = [], list(shellscan._Lexer(src).tokens())
+    while stack:
+        item = stack.pop()
+        if isinstance(item, shellscan._Word):
+            if shellscan._word_value(item) == name:
+                found.append(item)
+                continue
+            stack.extend(item.parts)
+        elif isinstance(item, shellscan._Part):
+            stack.extend((item.sub if isinstance(item.sub, list) else []) + item.parts)
+            if item.kind in ("sq", "dq") and depth < 4 and name in item.value:
+                found.extend(_name_words(item.value, name, depth + 1))
+    return found
+
+
+def _directory_may_split(word):
+    """Could the typed `word`'s text in front of its last `/` split or glob? Only an unquoted piece can: an expansion, or a mark in plain text."""
+    cut, at = shellscan._word_value(word).rfind("/"), 0
+    for part in word.parts:
+        if at >= cut:
+            break
+        if part.kind not in ("lit", "sq", "dq", "esc", "ansi") or (
+            part.kind == "lit" and any(m in part.raw[: cut - at] for m in DIRECTORY_SPLITS)
+        ):
+            return True
+        at += len(part.value)
+    return False
 
 
 def _may_be_git(run_):
-    """Is `run_` a git run, or one whose program name the walk cannot know? `W=$(echo git); $W worktree add x` and `"$G" worktree add x` ran with rc 0 while only a literal or resolved `git` was walked (#91fcb384), so a name holding an unresolved expansion is judged as git by every walk that reads git runs, unless its last path part is literal and not `git` (#e262d96e)."""
+    """Is `run_` a git run, or one whose program name the walk cannot know? `W=$(echo git); $W worktree add x` and `"$G" worktree add x` ran with rc 0 while only a literal or resolved `git` was walked (#91fcb384), so a name holding an unresolved expansion is judged as git by every walk that reads git runs, unless its last path part is literal and not `git` and its directory cannot split (#e262d96e, review 8be36133.1). A name typed nowhere on the line (the walk resolved it from a known value) keeps the plain reading."""
     if run_.name.rsplit("/", 1)[-1] == "git":
         return True
     name = _with_assigned_values(run_, run_.name)
     _head, slash, last = name.rpartition("/")
     if slash and last and not any(mark in last for mark in NAME_PART_UNKNOWN):
+        words = _name_words(run_.command, run_.name) if run_.command else []
+        if not words:
+            return last == "git" or _repo_scope.unknown_word(name)
+        if any(_directory_may_split(w) for w in words):
+            return True
         return last == "git"
     return _repo_scope.unknown_word(name)
 
