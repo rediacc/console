@@ -94,7 +94,7 @@ def ordered(text: str) -> list[str]:
 # ------------------------------------------------------------ the settings block
 # `## Settings` above `## Promoted` holds ONE fenced block, info string `stop-hook`, of `key: value` lines with an optional ` -- <note>`. It is the single switchboard for the Stop hook; a reader that doubts anything falls back to the fail-safe value.
 #
-# agent/plans/PLAN-simple-two-tree-loop.md B5 (ruling 11): the block takes ONE key, `effort`, and refuses every other line by name with the line to delete. The level's bundle in .claude/config/effort.json (`wl_effort.bundle`) decides judge, cadence, agent_hint and agent_pushback, and nothing in the fence overrides them. commit_remind_min (wl_checks.COMMIT_REMIND_MIN) is fixed in code, and there is no writer limit to set (agent/plans/PLAN-unlimited-writers.md). A missing or bad `effort:` line is `on` (wl_effort.FAILSAFE): every check. `effort: off` is the pause level and keeps only the FLOOR (wl_floor); `--queue-set` writes it only with a `pause: <why>` note. A stored level of the retired three-level dial reads as `on` (wl_effort.stored).
+# agent/plans/PLAN-simple-two-tree-loop.md B5 (ruling 11): the block takes ONE key, `effort`, and refuses every other line by name with the line to delete. The level's bundle in .claude/config/effort.json (`wl_effort.bundle`) decides judge, cadence, agent_hint and agent_pushback, and nothing in the fence overrides them. commit_remind_min (wl_checks.COMMIT_REMIND_MIN) is fixed in code, and there is no writer limit to set (agent/plans/PLAN-unlimited-writers.md). A missing or bad `effort:` line is `on` (wl_effort.FAILSAFE): every check. `effort: off` is the pause level and keeps only the FLOOR (wl_floor); `--queue-set` writes it only with a `pause: <why>` note. Any other word, a name of the retired dial included, is refused with a message naming `off|on`.
 
 SETTINGS_HEADING = "## Settings"
 SETTINGS_FENCE = "stop-hook"
@@ -264,11 +264,7 @@ def _parse(text: str) -> tuple[Settings, list[str], set[str]]:
             problems.append("%s: set %d times; the default is used" % (key, len(rows)))
         else:
             try:
-                # A level the dial retired on 2026-12-04 reads as `on`, and `quiet` under a pause note as `off` (wl_effort.stored): the stored line is no problem, and the writer still refuses a retired word.
-                raw = rows[0][0].strip()
-                if key == EFFORT_KEY:
-                    raw = wl_effort.stored(raw, rows[0][1]) or raw
-                values[key] = _value(key, raw)
+                values[key] = _value(key, rows[0][0])
             except ValueError as exc:
                 problems.append(str(exc))
                 continue
@@ -1813,7 +1809,7 @@ def _onoff(value: bool) -> str:
 
 
 def mode_line(settings: Settings) -> str:
-    """`- Mode: effort smart; judge core; cadence on; ...`, every key of `KNOWN_KEYS` in order, as resolved."""
+    """`- Mode: effort on; judge full; cadence on; ...`, every key of `KNOWN_KEYS` in order, as resolved."""
     parts = []
     for key in KNOWN_KEYS:
         value = getattr(settings, key)

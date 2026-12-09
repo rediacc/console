@@ -13,7 +13,7 @@ A promoted tree is quiet by construction: promotion rewrites the record to the b
 
 The landing tip is the LOCAL branch, which every tree of the repository shares. A development branch rebased onto a landing commit that is not pushed yet is no hazard for the landing push: block_landing_one_way admits a pushed commit the landing branch's reflog shows was made there.
 
-`stack_block` and `stack_report` never raise, and a reader failure never blocks, because a git blip must not block a stop. It is not silent either: a failed read (a git command, gh, a defective landing record) raises StackReadError inside `stack_state`, and `stack_verdict` and `stack_report` answer it as a `landing-stack` advisory naming the failure, since an unread state is unknown, not "none". The merged block is the `landing-stack` key (blocks from effort smart, advises at quiet); the behind report is advisory (`landing-behind`).
+`stack_block` and `stack_report` never raise, and a reader failure never blocks, because a git blip must not block a stop. It is not silent either: a failed read (a git command, gh, a defective landing record) raises StackReadError inside `stack_state`, and `stack_verdict` and `stack_report` answer it as a `landing-stack` advisory naming the failure, since an unread state is unknown, not "none". The merged block is the `landing-stack` key (blocks at `on`, and is off at `off`, where the hook exits at once); the behind report is advisory (`landing-behind`).
 
 THE BLOCK ASKS WHETHER PROMOTE WOULD PROCEED (agent/plans/PLAN-stop-hook-retro-20261123.md friction 1, D1 and D2). Blocking a stop on a promotion that refuses for a reason the session cannot act on cost 70 stop turns in one window. `stack_verdict` returns `(block, advisory)`, at most one non-empty, while the merged branch's release is green:
 
@@ -285,7 +285,7 @@ def _merged_text(st: StackState) -> str:
             % REMOTE
         )
     return (
-        "LANDING MERGED (blocks from effort smart; an advisory at quiet): the landing branch %s is on %s/main (%s), "
+        "LANDING MERGED (blocks at effort on; at off the hook exits at once): the landing branch %s is on %s/main (%s), "
         "and this tree's development branch %s %s. Promotion runs here before anything else:\n"
         "  %s\n"
         "A development branch built on a merged landing branch would carry the merged PR's commits a second time.\n"

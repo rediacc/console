@@ -375,7 +375,7 @@ def loopnext_cases(tmp, tag, mutate=None):
 
 
 # ---- LT19: the landing stack -------------------------------------------------
-STACK_MERGED = "LANDING MERGED (blocks from effort smart; an advisory at quiet)"
+STACK_MERGED = "LANDING MERGED (blocks at effort on; at off the hook exits at once)"
 STACK_BEHIND = "LANDING AHEAD"
 STACK_PENDING = "LANDING MERGED, RELEASE PENDING"
 # B7: the handover verdicts' first words (wl_handover).

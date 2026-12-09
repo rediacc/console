@@ -2,7 +2,7 @@
 
 `.github/workflows/ops-pins-soaked.yml` runs `npm run pins -- apply-soaked --json --out pins-soaked/` daily and uploads the directory as the `pins-soaked` artifact. A session that downloads it (`gh run download -n pins-soaked -D .ci/cache/pins-soaked`) or runs the verb itself with `--out .ci/cache/pins-soaked` leaves a `report.json` there. The advisory half reads that file and nothing else: no network call, no subprocess, no git. The daily route (`run_daily`, PLAN-ciquick-gate-contract K6) is the one exception: it claims the UTC day and starts the verb as a detached subprocess (`_spawn`), whose runner (`run_verb`) records the result in the stamp. A missing, unreadable, empty or stale report is silence, because the advisory describes work that could be done and "not measured" must never become a refusal to stop.
 
-The advisory is report-only. Its effort row (`soaked-pins` in .claude/config/effort.json) puts it at the smart level and above, and the check never blocks at any level.
+The advisory is report-only. Its effort row (`soaked-pins` in .claude/config/effort.json) puts it at `on`, where the advisory is shown, and the check never blocks.
 """
 
 import contextlib

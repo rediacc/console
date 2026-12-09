@@ -388,6 +388,8 @@ def test_the_live_queue_has_a_clean_block():
 
 
 def plant(wl, body: str) -> pathlib.Path:
+    # `--queue-set effort=off` leaves its marker under `git rev-parse --git-common-dir`, so the fixture project must be a real repository.
+    wl.git("init", "-q")
     path = wl.proj / PQ.QUEUE_REL
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(body, encoding="utf-8")
@@ -438,7 +440,7 @@ def test_queue_set_writes_atomically_prints_git_add_and_never_commits(wl):
         ["effort=off", "--note", "operator said so"],
         ["effort=off", "--", "pause:"],
         ["effort=off", "--"],
-        # A level of the retired three-level dial is refused by the writer.
+        # A level of the retired dial is refused by the writer.
         ["effort=quiet", "--note", "pause: x"],
         ["effort=high"],
     ],
@@ -729,6 +731,7 @@ def test_inflight_block_is_never_compared_by_the_queue_gate(tmp_path):
 
 
 def test_queue_set_refreshes_the_inflight_block(wl):
+    wl.git("init", "-q")  # the off marker needs a real repository
     path = wl.proj / PQ.QUEUE_REL
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(block("effort: on"), encoding="utf-8")
@@ -759,21 +762,25 @@ def test_the_levels_are_off_and_on_and_the_writer_refuses_a_retired_one():
 
 
 @pytest.mark.parametrize("retired", ["smart", "high", "low", "quiet"])
-def test_a_stored_retired_level_reads_as_on_with_no_problem(retired):
-    """A QUEUE.md written before the two-level dial keeps working: its level reads as `on`, every check, and is no settings problem."""
+def test_a_stored_retired_level_is_refused_by_a_message_naming_on_and_off(retired):
+    """The dial has two levels and no alias for the old names: a stored one is a settings problem naming `off|on`, and the hook falls back to `on`, every check."""
     got, problems = PQ.settings(block("effort: %s -- an old reason" % retired))
-    assert problems == []
+    assert problems == ["%s: effort: expected off|on, got %r" % (PQ.QUEUE_REL, retired)]
     assert got.effort == "on"
-    assert got == PQ.settings(block("effort: on -- an old reason"))[0]
+    # CONTROL: the same line with a current level has no problem.
+    assert PQ.settings(block("effort: on -- an old reason"))[1] == []
 
 
-def test_a_stored_quiet_under_a_pause_note_reads_as_off():
-    """The one exception: `quiet` written by a /pause, which carries a `pause:` note, is a pause and reads as `off`."""
+def test_a_retired_level_under_a_pause_note_is_refused_and_does_not_pause():
+    """`quiet` under a `pause:` note was a pause once; it is a refused word now, so the hook is `on` and not paused."""
     got, problems = PQ.settings(block("effort: quiet -- pause: operator restart"))
-    assert (got.effort, got.judge, problems) == ("off", "off", [])
+    assert problems == ["%s: effort: expected off|on, got 'quiet'" % PQ.QUEUE_REL]
+    assert got.effort == "on"
+    assert not E.paused(got.effort, got.notes.get("effort"))
+    # CONTROLS: the current `off` under the same note is a pause, and a word the dial never had is refused too.
+    got, problems = PQ.settings(block("effort: off -- pause: operator restart"))
+    assert (got.effort, problems) == ("off", [])
     assert E.paused(got.effort, got.notes.get("effort"))
-    # CONTROLS: the same note does not turn another retired level off, and a word the dial never had is still a problem.
-    assert PQ.settings(block("effort: high -- pause: operator restart"))[0].effort == "on"
     got, problems = PQ.settings(block("effort: ultra"))
     assert got.effort == "on"
     assert problems == ["%s: effort: expected off|on, got 'ultra'" % PQ.QUEUE_REL]

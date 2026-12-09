@@ -299,13 +299,13 @@ def queue_with(wl, block: str):
 
 
 def test_l6_the_queue_switch_turns_the_stop_path_off_and_only_it(wl):
-    """agent/plans/PLAN-stop-hook-effort.md, replacing the 2026-10-04 `stop_hook: off` switch: `effort: quiet` keeps only the FLOOR, so an open item no longer holds the stop; verbs keep working; `stop_hook: off` is an unknown key that quiets nothing; a malformed `effort:` line is the fail-safe `high`; a stray `.ci/config/stop-hook.json` disables nothing."""
+    """agent/plans/PLAN-stop-hook-effort.md, replacing the 2026-10-04 `stop_hook: off` switch: `effort: off` (written by the verb) makes the hook exit at once, so an open item no longer holds the stop; verbs keep working; `stop_hook: off` is an unknown key that quiets nothing; a malformed `effort:` line, or a name of the retired dial, is the fail-safe `on`; a stray `.ci/config/stop-hook.json` disables nothing."""
     ready(wl)
     add(wl, "(deadbeef) open work that would block")
     wl.say("working\n\n## Remaining\n- the item")
     assert (
         "OPEN worklist item" in wl.run().out
-    )  # CONTROL: the fixture's level (high), the hook blocks
+    )  # CONTROL: the fixture's level (on), the hook blocks
     # The retired switch: a file at the old path, even one saying enabled:false, is not read.
     cfg = wl.proj / ".ci" / "config" / "stop-hook.json"
     cfg.parent.mkdir(parents=True, exist_ok=True)
@@ -319,7 +319,7 @@ def test_l6_the_queue_switch_turns_the_stop_path_off_and_only_it(wl):
         "effort: of",
         "effort: off\neffort: off",
         "effort: ultra",
-        "effort: high",
+        "effort: high",  # a retired name is refused, so the level is the fail-safe `on`
     ):
         queue_with(wl, bad)
         wl.newturn()
@@ -342,11 +342,11 @@ def test_l6_the_queue_switch_turns_the_stop_path_off_and_only_it(wl):
     got = wl.run()
     state = json.loads(wl.wl.with_suffix(".state-%s.json" % wlfix.ME).read_text(encoding="utf-8"))
     texts = [e.get("text") or "" for e in (state.get("outq") or {}).get("items", [])]
-    # At high `open-items` still blocks, so the advisory waits in the queue behind the block: this pins the QUEUED path alone (review b4ce975b.2; at low it is delivered on the allowed stop instead and the queue stays empty).
+    # At `on` `open-items` still blocks, so the advisory waits in the queue behind the block: this pins the QUEUED path alone (review b4ce975b.2).
     assert got.rc == 0, (got.rc, got.err[:300])
     assert '"decision": "block"' in got.out, got.out[
         :300
-    ]  # open-items blocks at high, so the advisory queued
+    ]  # open-items blocks at on, so the advisory queued
     assert any("SETTINGS PROBLEM" in t and "'turbo' is not a setting" in t for t in texts), texts
 
 

@@ -141,7 +141,7 @@ def _planqueue():
 
 
 def settings_at(root: str, rev: str = ""):
-    """(Settings, problems) of agent/plans/QUEUE.md's `## Settings` block at `rev` ("" = the working tree), parsed by `wl_planqueue.settings`, so the hook, the guards and CI read one switchboard through one parser. A file that does not exist is all defaults; one that exists but cannot be read is all defaults and a problem; a rev that cannot be read is all defaults and a problem; a parser that will not import is all defaults and a problem. Every default is the fail-safe one: effort high."""
+    """(Settings, problems) of agent/plans/QUEUE.md's `## Settings` block at `rev` ("" = the working tree), parsed by `wl_planqueue.settings`, so the hook, the guards and CI read one switchboard through one parser. A file that does not exist is all defaults; one that exists but cannot be read is all defaults and a problem; a rev that cannot be read is all defaults and a problem; a parser that will not import is all defaults and a problem. Every default is the fail-safe one: effort `on`."""
     try:
         pq = _planqueue()
     except ImportError as exc:
@@ -162,7 +162,7 @@ def _default_settings():
     import types
 
     return types.SimpleNamespace(
-        effort="high",
+        effort="on",
         cadence=True,
         agent_hint=True,
         agent_pushback=True,

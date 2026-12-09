@@ -670,7 +670,7 @@ def test_an_unresolvable_dependency_is_a_problem_naming_its_path(tmp_path):
 
 # ---------------------------------------------------------------- the plan fixtures (shared with test_plan_gate_ceiling and test_wl_boxready)
 
-SETTINGS = "```stop-hook\neffort: high\n```\n"
+SETTINGS = "```stop-hook\neffort: on\n```\n"
 
 
 def _xplan(opened=1, done=0, depends="", status="approved", conc="parallel", owns=""):
@@ -717,9 +717,7 @@ def test_settings_at_reads_the_working_tree_and_defaults_without_a_file(tmp_path
 def test_settings_at_a_non_utf8_queue_falls_back_to_defaults(tmp_path):
     """A QUEUE.md that is not valid UTF-8 falls back to defaults and is reported as a problem; it once raised UnicodeDecodeError through every caller, and then read as silently absent."""
     (tmp_path / "agent" / "plans").mkdir(parents=True)
-    (tmp_path / "agent" / "plans" / "QUEUE.md").write_bytes(
-        b"## Settings\n\xff\xfe effort: quiet\n"
-    )
+    (tmp_path / "agent" / "plans" / "QUEUE.md").write_bytes(b"## Settings\n\xff\xfe effort: on\n")
     got, problems = plan_gate.settings_at(str(tmp_path))
     assert got.effort == plan_gate._planqueue().Settings().effort
     assert any("unreadable" in p for p in problems), problems
@@ -874,7 +872,7 @@ def test_merged_plan_prs_does_not_retry_a_client_error(tmp_path, monkeypatch):
 def test_the_fail_safe_settings_carry_no_batch_keys():
     """The stand-in for an unimportable wl_planqueue carries only the keys something still reads; the batch loop's keys went with it (agent/plans/PLAN-simple-two-tree-loop.md B4), and commit_remind_min left the settings for a constant in code (B5), as the writer limit later left the code entirely (agent/plans/PLAN-unlimited-writers.md)."""
     got = vars(plan_gate._default_settings())
-    assert got["effort"] == "high"
+    assert got["effort"] == "on"
     assert set(got) == {
         "effort",
         "cadence",

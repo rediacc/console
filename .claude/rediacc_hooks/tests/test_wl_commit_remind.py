@@ -223,7 +223,7 @@ def test_threshold_is_the_fixed_constant_and_a_queue_line_does_not_move_it(tmp_p
     queue = root / wl_planqueue.QUEUE_REL
     queue.parent.mkdir(parents=True)
     queue.write_text(
-        "# Plan queue\n\n## Settings\n\n```stop-hook\neffort: high\ncommit_remind_min: 45\n```\n\n"
+        "# Plan queue\n\n## Settings\n\n```stop-hook\neffort: on\ncommit_remind_min: 45\n```\n\n"
         "## Promoted\n",
         encoding="utf-8",
     )

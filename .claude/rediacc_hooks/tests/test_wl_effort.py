@@ -57,20 +57,10 @@ def test_the_dial_has_two_levels_and_on_is_the_fail_safe():
 
 
 @pytest.mark.parametrize("retired", ["smart", "high", "low", "quiet"])
-def test_a_stored_retired_level_reads_as_on(retired):
+def test_a_retired_name_is_no_level_and_nothing_reads_it_as_one(retired):
     assert retired in E.RETIRED
-    assert E.stored(retired) == "on"
-    assert E.stored(retired, "an old reason") == "on"
-
-
-def test_stored_quiet_under_a_pause_note_reads_as_off_and_nothing_else_does():
-    assert E.stored("quiet", PAUSE) == "off"
-    # CONTROLS: a pause note with no reason is no pause note; the note turns no other retired level off; the current levels are themselves; a word the dial never had is unknown.
-    assert E.stored("quiet", "pause:") == "on"
-    assert E.stored("high", PAUSE) == "on"
-    assert (E.stored("on"), E.stored("off"), E.stored("off", PAUSE)) == ("on", "off", "off")
-    assert E.stored("ultra") is None
-    assert E.stored("") is None
+    assert retired not in E.LEVELS
+    assert not hasattr(E, "stored")
 
 
 def test_paused_needs_the_off_level_and_a_pause_note_with_a_reason():
@@ -334,8 +324,8 @@ def test_e3_one_world_through_both_levels(world):
     assert not set(watched) & queued, queued
 
 
-def test_e3_a_stored_retired_level_blocks_like_on(world):
-    """A QUEUE.md still naming `smart`, `high` or `low` is every check: the hook is never quieted by a word the dial dropped."""
+def test_e3_a_retired_level_is_refused_and_blocks_like_on(world):
+    """A QUEUE.md still naming `smart`, `high` or `low` is refused (test_wl_queue_settings pins the message) and runs every check: the hook is never quieted by a word the dial dropped."""
     path = world.proj / "agent" / "plans" / "QUEUE.md"
     for retired in ("smart", "high", "low"):
         world.setup()
@@ -347,7 +337,6 @@ def test_e3_a_stored_retired_level_blocks_like_on(world):
         got = world.run()
         assert got.decision == "block", (retired, got.out[:300])
         assert "open-items" in blocked_keys(world), retired
-        assert "SETTINGS PROBLEM" not in got.out, retired
 
 
 @pytest.mark.parametrize(

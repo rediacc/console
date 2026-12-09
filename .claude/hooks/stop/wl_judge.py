@@ -57,7 +57,7 @@ def disabled(settings) -> bool:
 
 
 def riders(settings) -> bool:
-    """True when the judge call carries its riders: the regression fix-set with its class sweep and proof obligation, the deferral audit, defer-settle, the admission check and the brave-default question. Only `judge: full` (effort high and ultra) does; `core` (effort smart) asks the judge its own question alone (agent/plans/PLAN-stop-hook-effort.md)."""
+    """True when the judge call carries its riders: the regression fix-set with its class sweep and proof obligation, the deferral audit, defer-settle, the admission check and the brave-default question. Only `judge: full` (effort `on`) does; `core` asks the judge its own question alone (agent/plans/PLAN-stop-hook-effort.md)."""
     return not disabled(settings) and settings.judge == "full"
 
 
@@ -1789,7 +1789,7 @@ def settle_finished_reraise(out, facts):
     return out
 
 
-# ---- THE JUDGE OBEYS THE EFFORT TABLE (operator ruling 2026-10-14T09:27Z, agent/plans/PLAN-stop-hook-effort-tuning.md). At effort smart .claude/config/effort.json made `no-remaining` and `out-of-sync` advise-only, and the judge still blocked on exactly those demands ("the message omits open items by id", "no loop schedule"): a second door to a block the table
+# ---- THE JUDGE OBEYS THE EFFORT TABLE (operator ruling 2026-10-14T09:27Z, agent/plans/PLAN-stop-hook-effort-tuning.md). A past table made `no-remaining` and `out-of-sync` advise-only at one level, and the judge still blocked on exactly those demands ("the message omits open items by id", "no loop schedule"): a second door to a block the table
 # had closed. The judge now names what its `continue` rests on, and a continue resting only on a report key that does not block at this level is read as stop, its order queued under that key's own threshold (wl_checks hands `effort_advised` to outq_add, which drops it where the key is off). A continue resting on `work`, a rule's order, or a level where the key blocks stands.
 # `out-of-sync` left the bases with the missing-ids fact (agent/plans/PLAN-stop-hook-store-status.md J1): the store is the status channel, and a continue that demands the list is read as stop by settle_status_demand at every level.
 REPORT_BASES = ("no-remaining",)

@@ -694,8 +694,7 @@ def write_solo_queue(fix, *rels: str, solo: str = "") -> None:
         for i, r in enumerate(rels)
     )
     text = (
-        "# Plan queue\n\n## Settings\n\n```stop-hook\neffort: high\n```\n\n## Promoted\n\n"
-        + entries
+        "# Plan queue\n\n## Settings\n\n```stop-hook\neffort: on\n```\n\n## Promoted\n\n" + entries
     )
     (fix.proj / "agent" / "plans" / "QUEUE.md").write_text(text, encoding="utf-8")
 

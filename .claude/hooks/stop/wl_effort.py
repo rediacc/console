@@ -2,7 +2,7 @@
 
 THE ASK (operator 2026-10-14): one `effort` instead of a hook switch, a focus verb, turbo and four more booleans, with "a modifiable list, to move some of the checks/tasks between the options instead of that complex switchings". agent/plans/QUEUE.md `## Settings` names the level; `.claude/config/effort.json` is the modifiable list.
 
-THE LEVELS (operator ruling ASKED:2026-12-04, item #57610e77): `on` (every check blocks, as `high` did) and `off` (the FLOOR only: start nothing; written only by /pause, with a `pause: <why>` note). `quiet`, `smart`, `high`, `low` and the advise tier are retired: a check blocks or it does not, and no level turns a block into an advisory. A stored retired level reads as `on` (`stored`), except `quiet` carrying a `pause:` note, which reads as `off`.
+THE LEVELS (operator ruling ASKED:2026-12-04, item #57610e77): `on` (every check of the table blocks) and `off` (set only by /pause through `worklist.py --queue-set <me> effort=off -- pause: <why>`, which writes a marker; the Stop hook then exits at once). A check blocks or it does not, and no level turns a block into an advisory. Any other word in the `effort:` line is refused by `wl_planqueue.settings` with a message naming `off|on`, and the hook runs as `on`.
 
 ONE VERDICT PER KEY AND LEVEL, `verdict(key, level)`: `block` or `off`. Each table row is `{"block": "on"}` (blocks at `on`, off at `off`), `{"block": "none"}` (never shown: the emission is recorded in the outcome ledger and nothing else, which is where the tuner demotes a key to) or `{"block": "floor"}` (a FLOOR key, `wl_floor`: blocks at every level, and the set is read from wl_floor, never from the table). For an advisory-only key (an `outq_add`) the same field says where the advisory is shown. An unreadable table, or a key the table does not list, BLOCKS: the dial can only quiet the hook on purpose, and the effort-table rule of `npm run check:ci-plan-record` keeps the table complete so the second case does not ship.
 
@@ -23,9 +23,8 @@ LEVELS = ("off", "on")
 # The level a missing or unparseable `effort:` line resolves to: every check. A broken line must never be what quiets the hook.
 FAILSAFE = "on"
 OFF_LEVEL = "off"
-# The level names the dial had before 2026-12-04. `stored` reads one as `on`, or as `off` for `quiet` under a pause note.
+# Words that name no level: the effort-table rule of `npm run check:ci-plan-record` asserts none is a level and none stays in the table. No code reads one as a level.
 RETIRED = ("quiet", "smart", "high", "low")
-RETIRED_PAUSE = "quiet"
 # The note `--queue-set effort=off` must carry, and the one that stands `ready-unstaffed` down: a pause starts nothing on purpose.
 PAUSE_NOTE = "pause:"
 # The three values of a row's `block` field.
@@ -60,16 +59,6 @@ def pause_note(note) -> bool:
     """True when a Settings note is a pause note (`pause: <why>`, with a reason)."""
     text = str(note or "").strip()
     return text.startswith(PAUSE_NOTE) and bool(text[len(PAUSE_NOTE) :].strip())
-
-
-def stored(raw, note=None):
-    """The level a stored `effort:` value reads as, None for a word the dial never had. A current level is itself; a retired one is `on`, except `quiet` under a pause note, which a /pause from before the two-level dial wrote and which reads as `off`."""
-    raw = str(raw or "").strip()
-    if raw in LEVELS:
-        return raw
-    if raw == RETIRED_PAUSE and pause_note(note):
-        return OFF_LEVEL
-    return FAILSAFE if raw in RETIRED else None
 
 
 def paused(level, note) -> bool:
