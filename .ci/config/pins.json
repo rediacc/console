@@ -13,6 +13,10 @@
       {
         "path": "private/elite",
         "reason": "BLOCKER: CI checkouts do not init private/elite and no build or gate reads a version from it, so a pin there would bind nothing the registry could bump"
+      },
+      {
+        "path": "private/ai-lab",
+        "reason": "BLOCKER: private/ai-lab holds only a README and scenario files today, with no pinned third-party version in any file the registry could rewrite; it was registered as the fifth submodule on 2026-12-08 and moves to submodules.scanned when its first pin lands"
       }
     ]
   },
