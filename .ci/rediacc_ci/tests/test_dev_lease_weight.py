@@ -21,7 +21,7 @@ ALL = frozenset({"cpu", "memory", "pids"})
 GIB = 1024**3
 # A fake 64 GiB host: 36% / 40% / 6.25% of 65536 MiB.
 FAKE_TOTAL = 64 * GIB
-FAKE_LIMITS = ["MemoryHigh=23592M", "MemoryMax=26214M", "MemorySwapMax=4096M", lw.OOM_PREFERENCE]
+FAKE_LIMITS = ["MemoryHigh=23592M", "MemoryMax=26214M", "MemorySwapMax=4096M"]
 
 
 def _which(found):
@@ -66,7 +66,6 @@ def test_limits_scale_with_memtotal():
         "MemoryHigh=5898M",
         "MemoryMax=6553M",
         "MemorySwapMax=1024M",
-        lw.OOM_PREFERENCE,
     ]
 
 
@@ -95,7 +94,6 @@ def test_overrides_replace_the_derived_limits_one_by_one():
         "MemoryHigh=23592M",
         "MemoryMax=20G",
         "MemorySwapMax=infinity",
-        lw.OOM_PREFERENCE,
     ]
 
 
@@ -126,7 +124,7 @@ def test_unknown_memtotal_runs_a_heavy_run_unscoped_and_says_so():
 def test_unknown_memtotal_with_an_override_is_silent():
     """Silent control: one override is a known limit, so the scope carries it and no line is printed."""
     argv, _, note = _plan(total=None, env={"REDIACC_SCOPE_MEMORY_MAX": "20G"})
-    assert _props(argv) == ["CPUWeight=20", "MemoryMax=20G", lw.OOM_PREFERENCE]
+    assert _props(argv) == ["CPUWeight=20", "MemoryMax=20G"]
     assert note is None
 
 
@@ -325,9 +323,9 @@ def test_main_maps_a_killed_child_to_137(monkeypatch, capsys):
     assert "137" in capsys.readouterr().err
 
 
-def test_a_memory_capped_scope_asks_systemd_oomd_to_pick_another_cgroup_first():
-    """2026-12-09: two narrow runs at 20.4 and 20.9 GiB peak were killed by systemd-oomd, not MemoryMax."""
+def test_a_memory_capped_scope_never_asks_systemd_oomd_to_spare_it():
+    """2026-12-09: with ManagedOOMPreference=avoid on the landing scope, systemd-oomd killed the operator's desktop app and the session bus instead; the check must stay an ordinary oomd candidate."""
     argv, _, _ = _plan()
-    assert "ManagedOOMPreference=avoid" in _props(argv)
+    assert not any(p.startswith("ManagedOOMPreference") for p in _props(argv))
     argv, _, _ = _plan(total=None, env={})
-    assert "ManagedOOMPreference=avoid" not in _props(argv)
+    assert not any(p.startswith("ManagedOOMPreference") for p in _props(argv))
