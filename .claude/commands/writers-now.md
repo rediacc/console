@@ -344,7 +344,7 @@ A round often stalls on boxes no writer or runner can move without a wider permi
 3. **Ask in batches of up to four** with `AskUserQuestion`, the riskier permit first and labelled with its consequence, the conservative option beside it, and a free-text answer always possible. More than four reasons go in the next batch after the first is answered.
 4. **Record each answer before acting on it**: one round-log DECISIONS line with the operator's words and `ASKED:<minute>Z`, and one worklist item per permit granted naming the boxes it moves. Then the runs the permits unlock join the runners' lists.
 
-Without the word `ask`, steps 3 and 4 do not run, and the report names the top stuck reasons in one line each, ending with "run `/writers-now ask` to be asked for the permits". With `ask` in away mode (`/awk`) the questions are refused, so step 3 parks each permit as a `[?]` whose DEFAULT is the conservative option instead of asking.
+Without the word `ask`, steps 3 and 4 do not run, and the report names the top stuck reasons in one line each, ending with "run `/writers-now ask` to be asked for the permits". With `ask` in away mode (`/afk`) the questions are refused, so step 3 parks each permit as a `[?]` whose DEFAULT is the conservative option instead of asking.
 
 ### 10. Report: numbers first
 
