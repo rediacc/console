@@ -28,6 +28,7 @@ import typing
 import pytest
 
 from rediacc_ci import paths
+from rediacc_ci.core import terms_notice
 from rediacc_ci.drills import lib, wire
 from rediacc_ci.tests import differential as diff
 from rediacc_ci.well_known import ACCOUNT_DEV_PORT
@@ -791,7 +792,11 @@ class _Account(http.server.BaseHTTPRequestHandler):
                 self._reply({"satisfied": True})
             else:
                 self._reply(
-                    {"satisfied": False, "current": {"version": "2026-01-01", "sha256": "a" * 64}}
+                    {
+                        "satisfied": False,
+                        "current": {"version": "2026-01-01", "sha256": "a" * 64},
+                        "consentVariant": "US",
+                    }
                 )
         elif self.path.endswith("/portal/subscription"):
             if not self.terms_accepted:
@@ -832,6 +837,9 @@ def account(
         "gateway_port=%d\nstarted=1\n" % server.server_address[1]
     )
     monkeypatch.setenv("REDIACC_CI_ROOT", str(tmp_path))
+    consent = tmp_path.joinpath(*terms_notice.CONSENT_REL)
+    consent.parent.mkdir(parents=True)
+    shutil.copy(ROOT.joinpath(*terms_notice.CONSENT_REL), consent)
     drill = lib.Drill("t")
     jar = http.cookiejar.MozillaCookieJar(str(tmp_path / "jar.txt"))
     yield drill, jar
@@ -917,7 +925,13 @@ def test_a_session_with_unaccepted_terms_accepts_once_then_reads_the_subscriptio
     _Account.terms_accepted = False
     assert drill.account_session("a@b.c", "pw", jar)
     assert [json.loads(b) for b in _accept_calls()] == [
-        {"version": "2026-01-01", "sha256": "a" * 64, "locale": "en", "method": "web-checkbox"}
+        {
+            "version": "2026-01-01",
+            "sha256": "a" * 64,
+            "locale": "en",
+            "method": "web-checkbox",
+            "shownNoticeSha256": terms_notice.shown_notice_sha256("US", "en", ROOT),
+        }
     ]
     assert drill.account_subscription_id(jar) == "sub-1"
 
