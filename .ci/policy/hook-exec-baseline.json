@@ -61,7 +61,8 @@
       "2026-12-09: block_worktree_add raised 2444 -> 2451 by hand for reviews 8611c2f1.1/.2 and cce0ec10.1-.3 (PR-TASK a43284ad): `_decode_escape` reads `\\N{name}` as the character it names through unicodedata, a break for an unknown name or a control character, and the two blank lines before `_mentions_worktree` are restored.",
       "2026-12-09: block_agent_store_shell_write raised 463 -> 628 by hand, the measured size after the fix of reviews 692504d9.1 and 692504d9.2: a write whose path reaches the program's argv or environment is judged by what the command line hands it, every call is read by the name it stands for (import aliases, assigned names, literal getattr), and a link or moved entry brought into a temporary directory withdraws the temporary reading. Review 2796c99e.1: commit 2796c99e claimed a repin of this guard to 344 its diff did not carry; this line is the repin.",
       "2026-12-09: block_writer_brief raised 562 -> 580 by hand. The guard is 580 lines on the live tip (61737b451a) and the check was already red there before this lease; the lease touches no line of it.",
-      "2026-12-10: block_agent_store_shell_write raised 628 -> 639 by hand for review ff72dc20.1 (PR-TASK a43284ad): a name bound to a bound method, an alias of it, a literal getattr or functools.partial keeps its receiver and bound arguments when called (`w = p.write_text; w('x')` is a write of p), and partial(f)(...) and methodcaller('n')(o) are read as the calls they make."
+      "2026-12-10: block_agent_store_shell_write raised 628 -> 639 by hand for review ff72dc20.1 (PR-TASK a43284ad): a name bound to a bound method, an alias of it, a literal getattr or functools.partial keeps its receiver and bound arguments when called (`w = p.write_text; w('x')` is a write of p), and partial(f)(...) and methodcaller('n')(o) are read as the calls they make.",
+      "2026-12-09: block_long_sleep raised 373 -> 413 by hand for item #8b22a059 (PR-TASK a43284ad). The refresh of lease d778be9d-909 onto 936119bec1 joins its inert-Python reading (`_inert_python`, `_inert_stdin_bodies`, the `executors` parameter of `_reaches_a_process`) with the data-heredoc reading afdcd8610f landed meanwhile (`_data_bodies`, `_reads_as_data`); each fit the budget alone and together they measure 413."
     ],
     "processesPerCall": {
       "slack": 0.25,
@@ -124,7 +125,7 @@
         "block_landing_one_way": 334,
         "block_lease_boundary": 167,
         "block_live_proof_ledger_shell_write": 882,
-        "block_long_sleep": 373,
+        "block_long_sleep": 413,
         "block_merge_with_unpushed": 197,
         "block_missing_npm_script": 239,
         "block_no_review_ineligible": 83,
