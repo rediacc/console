@@ -186,6 +186,12 @@ def _sequencing(cwd) -> bool:
     return bool(rel) and (pathlib.Path(cwd) / rel).is_dir()
 
 
+def _submodule_paths(cwd):
+    """The submodule paths `.gitmodules` declares in `cwd`, or none when it has no such file."""
+    done = git(cwd, "config", "-f", ".gitmodules", "--get-regexp", r"^submodule\..*\.path$")
+    return [line.split(None, 1)[1] for line in (done.stdout or "").splitlines() if " " in line]
+
+
 def retry_lock(cwd, *args, env=None):
     """Run a git step, and while it fails on a held lock wait and run it again, up to `len(LOCK_WAITS)` times. Returns the last result.
 
@@ -610,13 +616,22 @@ def resolve_pick(cwd, key, run, ctx, emit):
             )
             return False
         adds += [p for p in after if p not in before and p not in adds]
+    subs = _submodule_paths(cwd)
+    # A generator's output glob inside a submodule is that submodule's to stage: `git add` from the parent refuses it with rc 128.
     outputs = [
-        ":(glob)%s" % g for again in regen if again not in GEN_DOCS_KEYS for g in ctx.outputs(again)
+        ":(glob)%s" % g
+        for again in regen
+        if again not in GEN_DOCS_KEYS
+        for g in ctx.outputs(again)
+        if not any(g == m or g.startswith(m + "/") for m in subs)
     ]
-    rc = retry_lock(cwd, "add", "--", *adds).returncode if adds else 0
+    proc = retry_lock(cwd, "add", "--", *adds) if adds else None
+    rc = proc.returncode if proc else 0
     if not rc and outputs:
-        rc = retry_lock(cwd, "add", "-u", "--", *outputs).returncode
-    if run.step("add resolved", rc):
+        proc = retry_lock(cwd, "add", "-u", "--", *outputs)
+        rc = proc.returncode
+    err = ((proc.stderr or "") if proc and rc else "").strip()
+    if run.step("add resolved", rc, err[:400]):
         emit(
             "stop: add resolved failed for %s; the cherry-pick is left in progress"
             % " ".join(paths)

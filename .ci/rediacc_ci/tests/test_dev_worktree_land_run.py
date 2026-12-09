@@ -6877,3 +6877,16 @@ def test_a_tail_step_blocked_on_its_child_ends_at_its_bound_named(tmp_path, monk
     if step != "plan-tick":
         assert "timed out" in text, text
     assert _gone(int(pidfile.read_text())), "the step's grandchild outlived its bound"
+
+
+def test_submodule_paths_name_every_declared_submodule_so_the_stage_step_skips_them(tmp_path):
+    """A regenerated output inside a submodule (private/account/web's translation hashes) made `git add -u` from the parent exit 128 and stopped every refresh that regenerated i18n hashes (lease d778be9d-1073, 2026-12-09)."""
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    (tmp_path / ".gitmodules").write_text(
+        '[submodule "private/account"]\n\tpath = private/account\n\turl = ../account.git\n'
+        '[submodule "private/renet"]\n\tpath = private/renet\n\turl = ../renet.git\n'
+    )
+    assert sorted(run._submodule_paths(str(tmp_path))) == ["private/account", "private/renet"]
+    bare = tmp_path / "bare"
+    subprocess.run(["git", "init", "-q", str(bare)], check=True)
+    assert run._submodule_paths(str(bare)) == []
