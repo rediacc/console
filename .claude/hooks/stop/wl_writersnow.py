@@ -876,8 +876,10 @@ STAFFING_HEAD_RE = re.compile(r"^## Staffing\b[^\n]*$", re.MULTILINE)
 NEXT_H2_RE = re.compile(r"^## ", re.MULTILINE)
 # The worklist tokens (writers-now.md, "An empty round"). `runner:<target>` on an open or leased item of this session staffs the target while its worker is live or the item moved in the last RUNNER_RECENT_MIN minutes; `runner-hold:<target> -- <reason>` on an open, deferred or leased item holds it for HOLD_MAX_MIN minutes after the item's creation, so a hold expires and never parks a target for good.
 # A token followed by an item id (`runner:vm #b201a49d`) names another item's runner, as a note citing it does, and staffs nothing (measured on r81: a ci:quick item's note "the VERIFIED vm:check comes from runner:vm #b201a49d" read as a vm runner). The fold keeps an item's text and only its LAST note, so the claim belongs in the `--add` text, where a later note or an auto-lease cannot overwrite it.
+# A token counts only when it opens the text, after an optional `(prefix)` session tag: a token quoted mid-sentence by a report (item #b70b434e) is prose, not a runner or a hold.
+TEXT_OPEN_RE = r"\A\s*(?:\([^)\n]*\)\s*)?"
 RUNNER_TOKEN_RE = re.compile(
-    r"(?<![\w-])runner:(bench|hostinger|vm|prod)(?![\w-])(?!\s+#[0-9a-f]{6,})"
+    TEXT_OPEN_RE + r"runner:(bench|hostinger|vm|prod)(?![\w-])(?!\s+#[0-9a-f]{6,})"
 )
 # A cluster the survey or `capacity` names (`CL-<id>`, `READY-<plan>`) takes the same hold when it cannot start (another lease owns its files, or its box is not doable in a lease): the `ready-unstaffed` check then leaves it out of `free` while the hold stands (`held_cluster_ids`), where an open note no longer staffs it.
 HOLD_CLUSTER_RE = r"(?:CL|READY)-[A-Za-z0-9_.-]+"
@@ -885,7 +887,8 @@ HOLD_CLUSTER_RE = r"(?:CL|READY)-[A-Za-z0-9_.-]+"
 HOLD_NAME_RE = r"[A-Za-z0-9](?:[A-Za-z0-9_.-]*[A-Za-z0-9])?"
 # THE HOLD GRAMMAR (operator rulings ASKED:2026-12-04, item #57610e77). `runner-hold:<target> until:<clause>[,<clause>] -- <reason>`, the target a live target, a cluster id (HOLD_CLUSTER_RE) or any other name (HOLD_NAME_RE), the clauses `lease:<id>` (the lease landed), `commit:<sha7-40>` (on the branch, as an ancestor of HEAD or through a `cherry picked from commit <sha>` line), `item:<id>` (the worklist item closed) and `box:<plan>#<sig8>` (the box ticked). A hold was prose before: its age was the only release, and a note re-stamped that age, so a stale hold could park a target for good. The groups are (target, the `until:` spec or "", reason).
 HOLD_TOKEN_RE = re.compile(
-    r"(?<![\w-])runner-hold:(%s)(?:\s+until:(\S+))?\s+--\s+(\S[^\n]*?)(?=\s+runner(?:-hold)?:|$)"
+    TEXT_OPEN_RE
+    + r"runner-hold:(%s)(?:\s+until:(\S+))?\s+--\s+(\S[^\n]*?)(?=\s+runner(?:-hold)?:|$)"
     % HOLD_NAME_RE,
     re.MULTILINE,
 )

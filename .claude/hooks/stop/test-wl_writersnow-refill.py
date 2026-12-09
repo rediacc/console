@@ -696,7 +696,7 @@ LEASED_LA = {"id": "10", "state": ">", "owner": ME, "text": "CL-A writer a1a1a1a
 
 
 def runner(target, rid, minutes_ago, state=">", worker="", hold=""):
-    text = "runner-hold:%s -- %s" % (target, hold) if hold else "live runner runner:%s" % target
+    text = "runner-hold:%s -- %s" % (target, hold) if hold else "runner:%s live runner" % target
     return {
         "id": rid,
         "state": state,
@@ -821,13 +821,54 @@ def staffing_cases(tmp):
         staff_order(live_cap(tmp, items=cites)),
         True,
     )
+    quoted = (
+        {
+            **runner("bench", "11", 1),
+            "text": "hook misfire report: the survey read runner:bench|hostinger|vm all-targets proof cycle as a runner",
+        },
+    )
+    check(
+        "control: a token quoted mid-sentence staffs nothing",
+        by_target(live_cap(tmp, items=quoted))["bench"][1] != "staffed",
+        True,
+    )
+    check(
+        "a token opening the text still staffs, after a session tag too",
+        [
+            by_target(live_cap(tmp, items=(r,)))["bench"]
+            for r in (
+                {**runner("bench", "11", 1), "text": "runner:bench all-targets proof cycle"},
+                {
+                    **runner("bench", "11", 1),
+                    "text": "(d778be9d) runner:bench all-targets proof cycle",
+                },
+            )
+        ],
+        [(1, "staffed")] * 2,
+    )
+    quoted_hold = (
+        {
+            **runner("vm", "13", 10, state=" "),
+            "text": "report: it wrote runner-hold:vm -- load above nproc",
+        },
+    )
+    check(
+        "control: a hold token quoted mid-sentence holds nothing",
+        W.hold_tokens(quoted_hold[0]["text"]),
+        [],
+    )
+    check(
+        "a hold token opening the text still holds",
+        [t for t, _c, _r in W.hold_tokens("(d778be9d) runner-hold:vm -- load above nproc")],
+        ["vm"],
+    )
     note = ({**runner("vm", "11", 1), "text": "fleet", "lastnote": "runner:vm agent a1"},)
     check(
         "a token in the last note staffs the target",
         by_target(live_cap(tmp, items=note))["vm"],
         (2, "staffed"),
     )
-    ranked = (note[0], {**runner("vm", "16", 1), "text": "the fleet runner:vm"})
+    ranked = (note[0], {**runner("vm", "16", 1), "text": "runner:vm the fleet"})
     check(
         "an item carrying the token in its own text is named first",
         [t["note"] for t in live_cap(tmp, items=ranked)["targets"] if t["target"] == "vm"],

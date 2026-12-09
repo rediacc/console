@@ -1863,7 +1863,7 @@ def test_a_clause_no_reader_knows_keeps_the_hold_as_unreadable() -> None:
 
 
 def test_a_live_runner_wins_over_a_released_hold() -> None:
-    items = [hold("h1", LEASE_HOLD, 30), hold("r1", "the bench runner:bench", 5)]
+    items = [hold("h1", LEASE_HOLD, 30), hold("r1", "runner:bench the bench", 5)]
     got = WN.runner_status(items, ME8, NOW, resolve=answers({("lease", "320"): True}))
     assert got["bench"] == ("staffed", "#r1")
 
@@ -1999,7 +1999,7 @@ def test_capacity_passes_the_real_resolver_and_names_the_session(hold_repo) -> N
     WN.append_round(root, ME8, str(survey), NOW - datetime.timedelta(minutes=10))
     closed = item("ab12cd34", "x", "the blocker")
     held = hold("h6", "runner-hold:bench until:item:ab12cd34 -- waits for the blocker", 30)
-    runner = hold("r2", "the fleet runner:vm", 5)
+    runner = hold("r2", "runner:vm the fleet", 5)
 
     def cap(items):
         return WN.capacity(
@@ -2169,7 +2169,7 @@ def test_staffing_order_names_each_cluster_each_target_and_the_two_exits() -> No
 
 def test_staffing_order_is_empty_once_everything_is_staffed_or_held() -> None:
     items = [
-        hold("r1", "the bench runner:bench", 5),
+        hold("r1", "runner:bench the bench", 5),
         hold("h7", "runner-hold:vm until:lease:320 -- waits", 5),
     ]
     cap = order_cap(items, answers({("lease", "320"): False}))
