@@ -633,8 +633,18 @@ def _names_lease(text, lease_id):
     )
 
 
+def _never_exit(r, lease_id, text):
+    """True when the lease will never land by an exit the tick gate admits (R2): its never hold names a superseder `superseder_problem` admits, or the tick's `text` carries `never-land:<lease>` and `never_land` admits it (landed `Supersedes-Lease:` commit, gc --drop rows, never hold). An `ASKED:` is not verified here, since the audit has no transcript: a hold that names one stands as the hold verb recorded it."""
+    hold = r.world["holds"].get(lease_id) or {}
+    if hold.get("never") and hold.get("by") and not r.superseder_problem(str(hold["by"])):
+        return True
+    if lease_id in [_clean(m.group(1)) for m in NEVER_LAND_RE.finditer(text or "")]:
+        return r.never_land(lease_id, text, lambda _t: False)[0]
+    return False
+
+
 def audit(root, items, session_id, reader=None):
-    """[{"item", "lease", "n"}] for every ticked item of `session_id` bound to a lease that still holds unlanded commits, when no open item is bound to or names that lease (R4). Only leases with a tree or a pin are read: a gone lease holds nothing to count."""
+    """[{"item", "lease", "n"}] for every ticked item of `session_id` bound to a lease that still holds unlanded commits, when no open item is bound to or names that lease (R4). A lease held never-land with a superseder R2 admits, or named by the item's own `never-land:<lease>` evidence that R2 admits, is not listed (`_never_exit`). Only leases with a tree or a pin are read: a gone lease holds nothing to count."""
     candidates = []
     for rec in items or ():
         if rec.get("state") != "x" or not C.owned_by_me(rec.get("owner"), session_id):
@@ -657,7 +667,9 @@ def audit(root, items, session_id, reader=None):
         if lease_id not in r.world["leases"] and lease_id not in r.world["pins"]:
             continue
         got = r.count(lease_id)
-        if got["state"] == STATE_UNLANDED:
+        if got["state"] == STATE_UNLANDED and not _never_exit(
+            r, lease_id, str(rec.get("text") or "")
+        ):
             seen.add((rec["id"], lease_id))
             out.append({"item": rec["id"], "lease": lease_id, "n": got["n"]})
     return out

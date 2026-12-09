@@ -24,7 +24,7 @@ STOP = _REAL.parent
 _CI = _REAL.parents[3] / ".ci" / "rediacc_ci"
 ME = "cafe0000"
 SID = ME + "-0000-4000-8000-000000000000"
-FLOOR = 74
+FLOOR = 79
 
 
 def _by_file(name):
@@ -1114,6 +1114,66 @@ def case_audit():
     )
 
 
+def case_audit_never():
+    """A lease held never-land is not a ticked-unlanded misfire; a hold without a landed superseder still is (item fbb7c7af)."""
+    fx = Fx("audit-never")
+    mod = lc()
+    if isinstance(mod, Exception):
+        check("wl_landclaim imports (audit never)", str(mod), True)
+        return
+    for lid in ("cafe0000-1", "cafe0000-3", "cafe0000-4"):
+        fx.commit(fx.lease(lid), "a.txt", "a\n", "feat: superseded work")
+    landed_lease(fx, "cafe0000-2", name="z.txt")
+    other = fx.lease("cafe0000-5")
+    fx.commit(other, "y.txt", "y\n", "feat: the redo")
+
+    def bound(item, lid, text="land (cafe0000)"):
+        return {
+            "id": item,
+            "state": "x",
+            "owner": ME,
+            "text": text,
+            "lease_workers": ["land:%s" % lid],
+            "worker": "",
+        }
+
+    def listed(rows):
+        return [r["item"] for r in rows]
+
+    fx.hold("cafe0000-1", never=True, by="cafe0000-2")
+    check(
+        "audit never: a never hold naming a landed superseder is not reported",
+        listed(mod.audit(fx.root, [bound("aa11", "cafe0000-1")], SID)),
+        [],
+    )
+    check(
+        "audit never: the tick's never-land token beside that hold is not reported",
+        listed(
+            mod.audit(fx.root, [bound("aa12", "cafe0000-1", "done never-land:cafe0000-1")], SID)
+        ),
+        [],
+    )
+    check(
+        "audit never: a lease with no hold is still reported",
+        listed(mod.audit(fx.root, [bound("aa33", "cafe0000-3")], SID)),
+        ["aa33"],
+    )
+    fx.hold("cafe0000-4", never=True, by="cafe0000-5")
+    check(
+        "audit never: a never hold naming an unlanded superseder is still reported",
+        listed(mod.audit(fx.root, [bound("aa44", "cafe0000-4")], SID)),
+        ["aa44"],
+    )
+    check(
+        "audit never: a bare never hold with no superseder is still reported",
+        (
+            fx.hold("cafe0000-3", never=True),
+            listed(mod.audit(fx.root, [bound("aa33", "cafe0000-3")], SID)),
+        )[1],
+        ["aa33"],
+    )
+
+
 def case_audit_wired():
     """The audit is called from the stop path that follows leases, under the `worktree-unlanded` key."""
     text = (STOP / "wl_checks.py").read_text(encoding="utf-8")
@@ -1193,6 +1253,7 @@ CASES = [
     case_plantick_inflight,
     case_plantick_rows,
     case_audit,
+    case_audit_never,
     case_audit_wired,
 ]
 
