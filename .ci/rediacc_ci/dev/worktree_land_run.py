@@ -2844,17 +2844,23 @@ class GateCommands(NamedTuple):
     """The runner commands of a batch and the two files its carry rules live in.
     `select` prints the touched set of the `--paths` appended to it as one JSON document (`ids`) and runs nothing; `only` runs the gates named after `--only`, with `--json` and an incremental `--report-file`.
     `lock` and `exempt` are the gate lock and carry-exempt.json, relative to the checkout, read by `Gates.uncached`; both "" is a runner that declares no gate uncarriable (a test's stand-in).
-    `receipts` prints, as one JSON document, the gates whose trace receipt matches their lock entry and leaf closure (`valid`, scripts/ci-runner/trace-receipt.ts), read by `Gates.receipted`; "" is a runner that names no receipt command, under which every gate counts as receipted and the batch says so (a test's stand-in)."""
+    `receipts` prints, as one JSON document, the gates whose trace receipt matches their lock entry and leaf closure (`valid`, scripts/ci-runner/trace-receipt.ts), read by `Gates.receipted`; "" is a runner that names no receipt command, under which every gate counts as receipted and the batch says so (a test's stand-in).
+    `pinned` runs the `only` form in a private copy pinned at a commit: `<pinned> <sha> -- --only ...` (scripts/ci-runner/quick-clone.ts `--land-base`), so the base run reads that commit whatever another land does to the checkout meanwhile; it exits `PINNED_UNAVAILABLE` with no report when the copy cannot be set up. "" is a runner that names no pinned form (a test's stand-in, and the default), under which the base runs in the checkout as before."""
 
     select: str = "npx tsx scripts/ci-runner/run.ts --narrow --touched --print --json"
     only: str = "npm run ci --"
     lock: str = "scripts/ci-runner/gates.lock.json"
     exempt: str = ".ci/policy/carry-exempt.json"
     receipts: str = "npx tsx scripts/ci-runner/trace-receipt.ts --valid --json"
+    pinned: str = ""
 
 
+# scripts/ci-runner/quick-clone.ts LAND_BASE_UNAVAILABLE_EXIT: the pinned copy could not be set up and nothing ran.
+PINNED_UNAVAILABLE = 75
 # Read at call time, so a test of a caller (`worktree_lease`) plants its own.
-GATES = GateCommands()
+GATES = GateCommands(
+    pinned="python3 .ci/rediacc_ci/dev/lease_weight.py --heavy . npx tsx scripts/ci-runner/quick-clone.ts --land-base"
+)
 GREEN_MARKER = "rediacc-land-green.json"
 BRIEFS_DIR = "rediacc-land-briefs"
 REPORT_FILE = "rediacc-land-report.%d.jsonl"
@@ -2906,6 +2912,7 @@ class GateRun(NamedTuple):
     finished: bool
     why: str = ""
     timed_out: bool = False
+    pinned: str = ""
 
 
 def marker_path(live) -> pathlib.Path:
@@ -3117,11 +3124,22 @@ class Gates:
             )
         return ids
 
-    def run_only(self, ids) -> GateRun:
-        """One run of `ids`, read from its report file (the `--json` report on stdout when the file is not there)."""
+    def run_only(self, ids, at="") -> GateRun:
+        """One run of `ids`, read from its report file (the `--json` report on stdout when the file is not there). With `at` (a commit) and a runner that names a `pinned` form, the run reads a private copy pinned at that commit and the result's `pinned` names it; a copy that cannot be set up (`PINNED_UNAVAILABLE` and no report) is named in one `base:` line and the run goes to the checkout instead, `pinned` empty."""
+        if at and self.commands.pinned:
+            done = self._run_only(ids, "%s %s --" % (self.commands.pinned, shlex.quote(at)))
+            if not (done.rc == PINNED_UNAVAILABLE and done.verdicts is None):
+                return done._replace(pinned=at)
+            self.emit(
+                "base: the copy pinned at %s could not be set up, so these %d gate(s) run in the checkout: %s"
+                % (at[:12], len(ids), done.why)
+            )
+        return self._run_only(ids, self.commands.only)
+
+    def _run_only(self, ids, prefix) -> GateRun:
         self.report.unlink(missing_ok=True)
         command = "%s --only %s --json --report-file %s" % (
-            self.commands.only,
+            prefix,
             ",".join(ids),
             shlex.quote(str(self.report)),
         )
@@ -3140,7 +3158,8 @@ class Gates:
         elif was_killed:
             why = "was killed (rc %d)" % rc
         elif verdicts is None:
-            why = "left no report that can be read (rc %d)" % rc
+            tail = (done.stderr or "").strip()[-TAIL:]
+            why = "left no report that can be read (rc %d)%s" % (rc, ": %s" % tail if tail else "")
         elif not ended:
             why = "left a report without its end row (rc %d)" % rc
         else:
@@ -3826,8 +3845,79 @@ class BaseRead(NamedTuple):
     trusted: bool = False
 
 
+def _moved_gates(gates, live, old, new, ids, emit):
+    """The gates of `ids` the diff `old..new` selects; every one of them, with one `base:` line naming why, when the diff cannot be mapped to gates."""
+    try:
+        return {g for g in gates.selects(_diff_paths(live, old, new)) if g in ids}
+    except SelectError as exc:
+        emit("base: %s; the whole base reading is dropped" % exc)
+        return set(ids)
+
+
+def _dirty_gates(gates, live, ids, emit):
+    """The gates of `ids` an uncommitted path of the checkout selects (`git status`: tracked changes, untracked files, a submodule off its gitlink); every one of them, with one `base:` line naming why, when the status or its select cannot be read."""
+    done = git(live, "status", "--porcelain=v1", "-z", "-uall", "--ignore-submodules=none")
+    if done.returncode != 0:
+        emit(
+            "base: `git status` of the checkout exited %d (%s); every base gate runs in the checkout"
+            % (done.returncode, (done.stderr or "").strip()[-TAIL:])
+        )
+        return set(ids)
+    fields = done.stdout.split("\0")
+    found, i = [], 0
+    while i < len(fields):
+        entry = fields[i]
+        i += 1
+        if len(entry) < 4:
+            continue
+        found.append(entry[3:])
+        # A rename or copy names its source in the next field.
+        if entry[0] in "RC":
+            found.append(fields[i])
+            i += 1
+    if not found:
+        return set()
+    try:
+        return {g for g in gates.selects(found) if g in ids}
+    except SelectError as exc:
+        emit("base: %s; every base gate runs in the checkout" % exc)
+        return set(ids)
+
+
+def _base_run(gates, ids, stay, at):
+    """One base run of `ids`: the ones not in `stay` in a copy pinned at `at`, the ones in it in the checkout. Returns `(GateRun, pinned ids)`, the run merged from its parts and the ids a pinned copy really read (none when the copy could not be set up and those gates ran in the checkout instead)."""
+    parts, pinned = [], set()
+    copy_ids = [g for g in ids if g not in stay]
+    live_ids = [g for g in ids if g in stay]
+    if copy_ids:
+        done = gates.run_only(copy_ids, at=at)
+        parts.append(done)
+        if done.pinned:
+            pinned = set(copy_ids)
+    if live_ids:
+        parts.append(gates.run_only(live_ids))
+    if len(parts) == 1:
+        return parts[0], pinned
+    verdicts, findings = None, {}
+    for part in parts:
+        if part.verdicts is not None:
+            verdicts = {**(verdicts or {}), **part.verdicts}
+        findings.update(part.findings)
+    return (
+        GateRun(
+            verdicts,
+            findings,
+            max(part.rc for part in parts),
+            all(part.finished for part in parts),
+            "; ".join(part.why for part in parts if part.why),
+            any(part.timed_out for part in parts),
+        ),
+        pinned,
+    )
+
+
 def _batch_base(gates, lock, run, marker, touched, live) -> BaseRead:
-    """The base the cycle is judged against: the green marker's statuses still valid at HEAD (its newer pair, `land_delta.valid_base`) for the gates whose trace receipt matches (`Gates.receipted`, `land_delta.unreceipted`), plus one run (with the land lock released) of the touched gates it holds none for, so a touched gate with no matching receipt runs on the base as before. The reading persisted for the next batch is taken at the HEAD the walk started from and keeps no status of a killed or cut-short run, a moved gate, a blind gate or an uncached gate; while the carry rules cannot be read it keeps none at all."""
+    """The base the cycle is judged against: the green marker's statuses still valid at HEAD (its newer pair, `land_delta.valid_base`) for the gates whose trace receipt matches (`Gates.receipted`, `land_delta.unreceipted`), plus one run (with the land lock released) of the touched gates it holds none for, so a touched gate with no matching receipt runs on the base as before. That run reads a private copy pinned at HEAD when the runner names a pinned form (`GateCommands.pinned`, worklist #514f8f11), and a gate the diff of a land that moved the checkout meanwhile selects is read once more in a copy pinned at the moved HEAD, so its reading holds where the picks land; with no pinned form, or a copy that cannot be set up, the run reads the checkout and such a gate loses its reading. The reading persisted for the next batch is taken at the HEAD the walk started from and keeps no status of a killed or cut-short run, a moved gate, a blind gate or an uncached gate; while the carry rules cannot be read it keeps none at all."""
     emit = run.emit
     head = git(live, "rev-parse", "HEAD").stdout.strip()
 
@@ -3893,8 +3983,15 @@ def _batch_base(gates, lock, run, marker, touched, live) -> BaseRead:
     if not ids:
         emit("base: every touched gate has a cached status, so no base run is made")
         return BaseRead(base, set(), "", keep(base), uncached, trusted)
+    # Worklist #514f8f11: the base reads a private copy pinned at `head` when the runner names one, so a land moving the checkout meanwhile cannot mix two trees into the reading. The copy holds only committed trees and the check after the picks reads the checkout, so a gate an uncommitted path of the checkout selects keeps reading the checkout here too, or its two readings would judge different trees.
+    stay = _dirty_gates(gates, live, ids, emit) if gates.commands.pinned else set()
+    if stay:
+        emit(
+            "base: %d gate(s) an uncommitted path of the checkout selects run in the checkout, where the check after the picks reads them (%s); the other %d run in a copy pinned at %s"
+            % (len(stay), _names(sorted(stay)), len(ids) - len(stay), head[:12])
+        )
     lock.release()
-    first = gates.run_only(ids)
+    first, pinned = _base_run(gates, ids, stay, head)
     gates.base_runs += 1
     verdicts, finished, why = dict(first.verdicts or {}), first.finished, first.why
     # A reading of a run that did not finish is used to judge this batch and never persisted.
@@ -3902,24 +3999,50 @@ def _batch_base(gates, lock, run, marker, touched, live) -> BaseRead:
     rest = [g for g in ids if g not in verdicts]
     if not finished and rest and not first.timed_out:
         emit("base: the base run %s; the %d gate(s) it left run once more" % (first.why, len(rest)))
-        second = gates.run_only(rest)
+        second, pinned_rest = _base_run(gates, rest, stay, head)
         gates.base_runs += 1
         verdicts.update(second.verdicts or {})
         finished, why = second.finished, second.why
+        pinned = (pinned - set(rest)) | pinned_rest
         cut = (cut - set(rest)) | (set() if second.finished else set(rest))
     # Finding #c7e95c85: a commit landing while the base ran (the lead's ticks, another land) took the whole reading with it, so every red after the picks read UNJUDGED. Only the gates its diff selects lose their reading; the select runs before the lock is taken back.
     seen = git(live, "rev-parse", "HEAD").stdout.strip()
-    moved = set()
-    if seen != head:
-        try:
-            moved = {g for g in gates.selects(_diff_paths(live, head, seen)) if g in ids}
-        except SelectError as exc:
-            emit("base: %s; the whole base reading is dropped" % exc)
-            moved = set(ids)
+    moved = _moved_gates(gates, live, head, seen, ids, emit) if seen != head else set()
+    # The span the moved gates were selected over, for the line that names them.
+    frm, to = head, seen
+    # A pinned reading of `head` is whole, and a pinned gate the foreign diff selects is read once more in a copy pinned at `seen`, the tree the picks land on, so its reading holds there too. Those readings are of `seen`, not `head`, so none of them is persisted under `head`.
+    reread = set()
+    again_ids = sorted(moved & pinned)
+    if again_ids:
+        again = gates.run_only(again_ids, at=seen)
+        gates.base_runs += 1
+        got = again.verdicts or {}
+        if again.pinned and again.finished and set(again_ids) <= set(got):
+            emit(
+                "base: another land moved the checkout from %s to %s while the base ran; the %d pinned gate(s) its diff touches were read again in a copy pinned at %s (%s), so their base readings hold"
+                % (head[:12], seen[:12], len(again_ids), seen[:12], _names(again_ids))
+            )
+            verdicts.update({g: got[g] for g in again_ids})
+            reread = set(again_ids)
+            moved -= reread
+            later = git(live, "rev-parse", "HEAD").stdout.strip()
+            if later != seen:
+                moved |= _moved_gates(gates, live, seen, later, ids, emit)
+                frm, to, seen = seen, later, later
+        else:
+            emit(
+                "base: the second read of the %d moved gate(s) at %s %s, so they keep no base reading"
+                % (
+                    len(again_ids),
+                    seen[:12],
+                    again.why if again.pinned else "ran in the checkout, not in a pinned copy",
+                )
+            )
     refusal = lock.take(LAND_WAIT)
     if refusal:
         return BaseRead(base, set(), refusal)
-    if git(live, "rev-parse", "HEAD").stdout.strip() != seen:
+    now = git(live, "rev-parse", "HEAD").stdout.strip()
+    if now != seen and not pinned:
         emit(
             "base: another land moved the checkout while the lock was taken back, so the base reading is dropped and a red of those %d gate(s) after the picks reads UNJUDGED"
             % len(ids)
@@ -3928,13 +4051,23 @@ def _batch_base(gates, lock, run, marker, touched, live) -> BaseRead:
     if moved:
         emit(
             "base: another land moved the checkout from %s to %s while the base ran; the %d gate(s) its diff touches lose their base reading (%s) and a red of theirs after the picks reads UNJUDGED; the other %d keep theirs"
-            % (head[:12], seen[:12], len(moved), _names(sorted(moved)), len(ids) - len(moved))
+            % (frm[:12], to[:12], len(moved), _names(sorted(moved)), len(ids) - len(moved))
         )
-    elif seen != head:
+    elif seen != head and not reread:
         emit(
             "base: another land moved the checkout from %s to %s while the base ran; its diff touches none of the %d gate(s), so every base reading stands"
             % (head[:12], seen[:12], len(ids))
         )
+    if now != seen:
+        # The pinned readings are whole, so of them only the gates the late diff selects lose theirs; a gate read in the checkout loses its reading as before. The select runs under the lock here, since the move happened while it was being taken.
+        late = (
+            (_moved_gates(gates, live, seen, now, ids, emit) & pinned) | (set(ids) - pinned)
+        ) - moved
+        emit(
+            "base: another land moved the checkout from %s to %s while the lock was taken back; %d gate(s) lose their base reading (%s): the pinned ones its diff touches and every one read in the checkout"
+            % (seen[:12], now[:12], len(late), _names(sorted(late)))
+        )
+        moved |= late
     verdicts = {g: v for g, v in verdicts.items() if g not in moved}
     base = land_delta.with_base_run(base, verdicts)
     blind = set(moved) | (set() if finished else {g for g in ids if g not in base.known})
@@ -3947,7 +4080,7 @@ def _batch_base(gates, lock, run, marker, touched, live) -> BaseRead:
             "; %s, %d gate(s) have no base reading" % (why, len(blind)) if blind else "",
         )
     )
-    reading = keep(base, blind | moved | cut)
+    reading = keep(base, blind | moved | cut | reread)
     if cut:
         emit(
             "base: %d gate(s) were read by a run that did not finish, so their base reading is not kept for the next batch"

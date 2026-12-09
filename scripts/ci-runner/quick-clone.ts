@@ -1471,6 +1471,75 @@ function realSeams(): QuickSeams {
   };
 }
 
+/** `--land-base <sha> -- <run.ts args>`: the batch landing's base run (`.ci/rediacc_ci/dev/worktree_land_run.py` `_batch_base`, `GateCommands.pinned`). */
+export const LAND_BASE_FLAG = '--land-base';
+/** The land base could not use its pinned copy and ran nothing; the landing then runs the base in the checkout (worktree_land_run.py PINNED_UNAVAILABLE). */
+export const LAND_BASE_UNAVAILABLE_EXIT = 75;
+
+/** The land base's own kept clone, beside ci:quick's and never shared with it, so a base run neither waits behind a whole lane nor moves the clone a ci:quick run judges. */
+export function landBaseCloneDir(live: string, env: NodeJS.ProcessEnv): string {
+  return `${cloneDirFor(live, env)}-land-base`;
+}
+
+/**
+ * THE LAND BASE (worklist #514f8f11). A batch landing reads its base (the touched gates over the pre-pick tree) with the land lock released, so other lands pick meanwhile; in the shared checkout a land that moved HEAD under the run cost every gate its diff touched its reading (23 of 101 timed batches lost 852 readings). Here the run reads a kept clone pinned at `<sha>`, an ancestor of the live HEAD, so whatever lands meanwhile, the reading is of `<sha>` alone.
+ *
+ * The runner gets exactly what `npm run ci --` gives it: `--selftest`, then the arguments after `--`, with stdout and stderr passed through, so the caller reads its `--json` report and `--report-file` as before; this wrapper's own lines go to stderr. Anything that keeps the copy from being used (a sha that is not an ancestor of HEAD, another base run holding the clone, a clone that cannot be set up) exits LAND_BASE_UNAVAILABLE_EXIT with the reason on stderr and runs nothing.
+ */
+export async function landBaseMain(args: readonly string[], seams: QuickSeams): Promise<number> {
+  const sha = args[1];
+  if (args[0] !== LAND_BASE_FLAG || sha === undefined || sha.startsWith('-') || args[2] !== '--') {
+    seams.log(`land-base: usage: quick-clone.ts ${LAND_BASE_FLAG} <sha> -- <run.ts args>\n`);
+    return 2;
+  }
+  const unavailable = (why: string): number => {
+    seams.log(`land-base: UNAVAILABLE, nothing ran: ${why}\n`);
+    return LAND_BASE_UNAVAILABLE_EXIT;
+  };
+  const pin = pinnedCommit(seams.live, sha);
+  if ('why' in pin) return unavailable(pin.why);
+  const clone = landBaseCloneDir(seams.live, seams.env);
+  const lockPath = `${clone}.lock`;
+  // Asked once, never waited on: a second base run is another batch, and the checkout serves it as before.
+  if (!(await seams.acquire(lockPath, 0)))
+    return unavailable(`another land base run holds ${lockPath}`);
+  try {
+    let prepared: Prepared;
+    try {
+      prepared = seams.prepare({ live: seams.live, clone, commit: pin.sha });
+    } catch (err) {
+      return unavailable(
+        `the copy at ${pin.sha.slice(0, 12)} could not be set up: ${(err as Error).message}`
+      );
+    }
+    seams.log(
+      `land-base: judging ${prepared.head.slice(0, 12)} tree ${prepared.tree.slice(0, 12)} in the pinned copy ${prepared.clone}\n`
+    );
+    for (const note of prepared.notes) seams.log(`land-base: ${note}\n`);
+    return await selftestThenLane(
+      seams,
+      prepared.clone,
+      args.slice(3),
+      cloneEnv(seams.env, seams.live, prepared.clone, prepared.fresh)
+    );
+  } finally {
+    fs.rmSync(lockPath, { force: true });
+  }
+}
+
+/** The real seams of a land base: every line of its own on stderr, since the caller reads the runner's stdout. */
+function landBaseSeams(): QuickSeams {
+  const seams = realSeams();
+  return {
+    ...seams,
+    log: (text) => {
+      process.stderr.write(text);
+    },
+    // acquireLock's own holder line speaks of ci:quick waiting, which a land base never does; landBaseMain names the held lock itself.
+    acquire: (lockPath, waitMs) => acquireLock(lockPath, () => undefined, waitMs),
+  };
+}
+
 /** Real git over scratch repositories, with the live tree's `git status` compared byte for byte. Every case names what reverting its code would do. */
 export async function quickCloneSelftest(
   tmpDir: string
@@ -2913,6 +2982,134 @@ export async function quickCloneSelftest(
       ) === undefined,
       'CONTROL: a tree at the right position from another repository is no lease of it'
     );
+    // THE LAND BASE (worklist #514f8f11), over real git and the real prepareClone: a land that moves the live checkout while the base runs changes nothing the run reads, the runner gets `--selftest` then exactly the arguments after `--`, and every way the copy cannot be used exits LAND_BASE_UNAVAILABLE_EXIT with nothing run.
+    {
+      const live = path.join(root, 'land-base-live');
+      git(root, 'init', '-q', '-b', 'main', live);
+      write(path.join(live, 'a.txt'), 'base\n');
+      git(live, 'add', '-A');
+      git(live, 'commit', '-q', '-m', 'base');
+      const baseSha = git(live, 'rev-parse', 'HEAD');
+      write(path.join(live, 'a.txt'), 'next\n');
+      git(live, 'add', '-A');
+      git(live, 'commit', '-q', '-m', 'next');
+      const env = { HOME: root, CI_QUICK_CLONE_DIR: path.join(root, 'land-base-kept', 'clone') };
+      const landBase = async (
+        args: string[],
+        over: { acquire?: boolean; prepare?: (input: PrepareInput) => Prepared } = {}
+      ): Promise<{
+        exit: number;
+        calls: { cwd: string; args: string[] }[];
+        read: string[];
+        log: string;
+      }> => {
+        const calls: { cwd: string; args: string[] }[] = [];
+        const read: string[] = [];
+        let log = '';
+        const exit = await landBaseMain(args, {
+          live,
+          env,
+          log: (text) => {
+            log += text;
+          },
+          prepare: over.prepare ?? prepareClone,
+          runner: (cwd, runArgs) => {
+            calls.push({ cwd, args: runArgs });
+            if (runArgs[0] === '--selftest') return Promise.resolve(0);
+            // Another land moves the live checkout while the base runs.
+            write(path.join(live, 'a.txt'), `moved ${calls.length}\n`);
+            git(live, 'add', '-A');
+            git(live, 'commit', '-q', '-m', `moved ${calls.length}`);
+            read.push(
+              fs.readFileSync(path.join(cwd, 'a.txt'), 'utf8'),
+              fs.readFileSync(path.join(live, 'a.txt'), 'utf8')
+            );
+            return Promise.resolve(0);
+          },
+          acquire: () => Promise.resolve(over.acquire ?? true),
+          now: () => Date.now(),
+        });
+        return { exit, calls, read, log };
+      };
+      const ran = await landBase([
+        LAND_BASE_FLAG,
+        baseSha.slice(0, 10),
+        '--',
+        '--only',
+        'g:a',
+        '--json',
+      ]);
+      const kept = landBaseCloneDir(live, env);
+      check(
+        ran.exit === 0 &&
+          ran.calls.length === 2 &&
+          ran.calls[0].args.join(' ') === '--selftest' &&
+          ran.calls[1].args.join(' ') === '--only g:a --json' &&
+          ran.calls.every((c) => c.cwd === kept),
+        `the land base must run --selftest, then the arguments after --, both in ${kept}; got exit ${ran.exit}, ${JSON.stringify(ran.calls)}: ${ran.log}`
+      );
+      check(
+        ran.read[0] === 'base\n',
+        `the run must read the pinned commit while the live checkout moves, got ${JSON.stringify(ran.read[0])}`
+      );
+      check(
+        ran.read[1] === 'moved 2\n',
+        `CONTROL: the live checkout must really have moved during the run, got ${JSON.stringify(ran.read[1])}`
+      );
+      check(
+        kept !== cloneDirFor(live, env),
+        'the land base must keep its own clone, never the one ci:quick judges in'
+      );
+      check(
+        !fs.existsSync(`${kept}.lock`),
+        'the land base must release its lock when the run ends'
+      );
+      const busy = await landBase([LAND_BASE_FLAG, baseSha, '--', '--only', 'g:a'], {
+        acquire: false,
+      });
+      check(
+        busy.exit === LAND_BASE_UNAVAILABLE_EXIT &&
+          busy.calls.length === 0 &&
+          busy.log.includes('holds'),
+        `a held clone must exit ${LAND_BASE_UNAVAILABLE_EXIT} with nothing run, got ${busy.exit}, ${busy.calls.length} call(s): ${busy.log}`
+      );
+      const stranger = path.join(root, 'land-base-stranger');
+      git(root, 'init', '-q', '-b', 'main', stranger);
+      write(path.join(stranger, 's.txt'), 's\n');
+      git(stranger, 'add', '-A');
+      git(stranger, 'commit', '-q', '-m', 's');
+      git(live, 'fetch', '-q', stranger, 'main');
+      const notAncestor = await landBase([
+        LAND_BASE_FLAG,
+        git(live, 'rev-parse', 'FETCH_HEAD'),
+        '--',
+        '--only',
+        'g:a',
+      ]);
+      check(
+        notAncestor.exit === LAND_BASE_UNAVAILABLE_EXIT &&
+          notAncestor.calls.length === 0 &&
+          notAncestor.log.includes('not an ancestor'),
+        `a sha that is not an ancestor of HEAD must exit ${LAND_BASE_UNAVAILABLE_EXIT} with nothing run, got ${notAncestor.exit}: ${notAncestor.log}`
+      );
+      const broken = await landBase([LAND_BASE_FLAG, baseSha, '--', '--only', 'g:a'], {
+        prepare: () => {
+          throw new Error('PLANTED setup failure');
+        },
+      });
+      check(
+        broken.exit === LAND_BASE_UNAVAILABLE_EXIT &&
+          broken.calls.length === 0 &&
+          broken.log.includes('PLANTED setup failure') &&
+          !fs.existsSync(`${kept}.lock`),
+        `a copy that cannot be set up must exit ${LAND_BASE_UNAVAILABLE_EXIT} with the reason, nothing run and the lock released, got ${broken.exit}: ${broken.log}`
+      );
+      const usage = await landBase([LAND_BASE_FLAG, baseSha, '--only', 'g:a']);
+      check(
+        usage.exit === 2 && usage.calls.length === 0,
+        `a land base without -- must be a usage error, got ${usage.exit}`
+      );
+    }
   } catch (err) {
     failures.push(`threw: ${(err as Error).stack ?? String(err)}`);
   } finally {
@@ -2922,12 +3119,15 @@ export async function quickCloneSelftest(
 }
 
 if (isEntryPoint(import.meta.filename)) {
-  quickMain(process.argv.slice(2), realSeams())
+  const argv = process.argv.slice(2);
+  (argv[0] === LAND_BASE_FLAG ? landBaseMain(argv, landBaseSeams()) : quickMain(argv, realSeams()))
     .then((code) => {
       process.exitCode = code;
     })
     .catch((err: unknown) => {
-      process.stderr.write(`ci:quick: ${err instanceof Error ? err.message : String(err)}\n`);
+      process.stderr.write(
+        `${argv[0] === LAND_BASE_FLAG ? 'land-base' : 'ci:quick'}: ${err instanceof Error ? err.message : String(err)}\n`
+      );
       process.exitCode = 1;
     });
 }
