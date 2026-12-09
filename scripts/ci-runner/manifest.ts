@@ -8628,8 +8628,20 @@ export const GATES: readonly GateSpec[] = [
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.python_types',
     slow: true, // 34.8s measured COLD, 1.8s warm. CI is always cold: `.ci/cache/mypy` is gitignored and nothing restores it, so the number that matters here is the first one.
     budgetS: 120,
-    // NO `paths`, DELIBERATELY. mypy follows imports, so a change to any .py can move a finding in another one, and the pins file decides which mypy reaches the verdict at all. An entry without `paths` is ALWAYS selected, which is the safe half of that trade; a half-populated table here would make `--changed` drop the gate silently.
     gate: true,
+    // DECLARED, not traced, and EVERY .py rather than quality/**. mypy follows imports, so a change to any .py can move a finding in another one; the corpus is `git ls-files -- '*.py' ':!:private/**'` (python_lint.enumerate_py), which `*.py` (the root conftest.py) plus `**/*.py` cover, the baseline is the verdict's other half, and the pin and pyproject.toml decide which mypy judges under which config (both also GLOBAL_INPUTS).
+    // WHY NOT path-less any more: a path-less entry is whole-tree, and `--narrow` turns rule 4's fail-open OFF (quick-select.ts `failOpen`), so a .py edit outside the leaf closure never selected this gate there; 304 findings piled up unseen 2026-12-03..08 (worklist #2bd450e3). A dry `path-trace.ts --gate check:ci-python-types` on 2026-12-09 read exactly these: 2782 .py files, the baseline and the pin.
+    // `names: ['**']` because enumerate_py runs `git ls-files --cached --others`: the tracked name set is read, and `--others` lists every directory for untracked .py, which trace-honest covers only by a glob reaching a new child of each (trace-judge.ts `listingDeclared`). Names hash no content, so a non-.py content edit still carries the gate.
+    // WHY NOT TRACED: path-trace writes a whole-tree verdict for any red run, and this gate stays red until the 304 drain; re-trace with `--write --replace-declared` once it is green.
+    paths: [
+      '*.py',
+      '**/*.py',
+      '.ci/config/python-types-baseline.json',
+      '.devcontainer/toolchain.env',
+      'pyproject.toml',
+    ],
+    names: ['**'],
+    pathsOrigin: 'declared',
     leaves: ['.ci/rediacc_ci/quality/python_types.py'],
     ci: {
       kind: 'step',

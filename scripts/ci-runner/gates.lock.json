@@ -8963,6 +8963,17 @@
     "slow": true,
     "budgetS": 120,
     "gate": true,
+    "paths": [
+      "*.py",
+      "**/*.py",
+      ".ci/config/python-types-baseline.json",
+      ".devcontainer/toolchain.env",
+      "pyproject.toml"
+    ],
+    "names": [
+      "**"
+    ],
+    "pathsOrigin": "declared",
     "leaves": [
       ".ci/rediacc_ci/quality/python_types.py"
     ],

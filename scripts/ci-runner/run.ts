@@ -3660,6 +3660,47 @@ async function selftest(): Promise<number> {
     );
   }
   {
+    // THE REAL check:ci-python-types ROW (worklist #2bd450e3). Path-less, `--narrow` never selected it for a .py edit outside its leaf closure (rule 4 is off there), and 304 mypy findings piled up unseen 2026-12-03..08. Judged on the live manifest spec through narrowCandidate, the projection narrowPlan itself uses, and on the live lock row whose `paths` the input hash matches.
+    const id = 'check:ci-python-types';
+    const spec = GATES.find((s) => s.id === id);
+    const row = readLock().find((e) => e.id === id);
+    require_(spec !== undefined && row !== undefined, `${id} must be in the manifest and the lock`);
+    const narrowPicks = (file: string): boolean =>
+      spec !== undefined &&
+      touchedSlow([narrowCandidate(spec)], {
+        root: REPO_ROOT,
+        changed: [file],
+        matches: matchesAny,
+        scriptsNow: {},
+        scriptsBase: {},
+        failOpen: NARROW_FAIL_OPEN,
+        ownGlobal: { globs: RUNNER_OWN_GLOBS, mechanism: RUNNER_MECHANISM_GATES, lockRows: [] },
+      }).length === 1;
+    for (const file of [
+      '.claude/hooks/stop/worklist.py',
+      'conftest.py',
+      '.devcontainer/toolchain.env',
+    ])
+      require_(
+        narrowPicks(file),
+        `CONTROL: --narrow must select ${id} when ${file} changes (mypy follows imports from any .py; the pin picks the mypy)`
+      );
+    require_(
+      !narrowPicks('packages/cli/src/index.ts'),
+      `--narrow must not select ${id} for a .ts change: its paths are the Python corpus, not the tree`
+    );
+    // input-hash.ts's own matcher, not the selector's: this half is a claim about what the hash reads.
+    const hashed = (file: string): boolean => (row?.paths ?? []).some((g) => matchGlob(g, file));
+    require_(
+      hashed('.claude/hooks/stop/worklist.py') && hashed('conftest.py'),
+      `CONTROL: the lock row of ${id} must hash every .py, root included, so a .py edit moves its input hash and the receipt cannot carry it`
+    );
+    require_(
+      !hashed('packages/cli/src/index.ts'),
+      `the lock row of ${id} must not hash a .ts file's content: a content-only .ts edit carries it`
+    );
+  }
+  {
     // `--touched` IS T u A: a planted fail and its cluster stay out, and without the flag the same parts give all four.
     const parts = { F: ['g:f'], C: ['g:f', 'g:c'], T: ['g:t'], A: ['g:a', 'g:t'] };
     require_(
@@ -8315,6 +8356,11 @@ async function selftestCached(
   return code;
 }
 
+/** A gate as `--narrow`'s rules 1-3 see it: an absent `paths` becomes an empty one, which rule 1 never matches and rule 4 never sees; `lists` and `names` are not carried, so a narrow selection reads `paths` and leaves only. */
+function narrowCandidate(s: GateSpec): SlowCandidate {
+  return { id: s.id, run: s.run, paths: s.paths ?? [], leaves: s.leaves, ciOnly: s.ciOnly };
+}
+
 /**
  * THE NARROW SET (agent/plans/PLAN-gate-scheduling-learned.md section 5): F, the last receipt's fails carried-reds.json does not cover; C, the learned clusters holding any of them; T, the gates whose inputs the fix touched, quick-select.ts rules 1-3 against receipt.head..working tree (rule 4, "no paths means touched", is excluded on purpose: it would select every path-less gate on any edit); A, the gates the changed classes are associated with. Pure over its inputs except the git and file reads it names.
  */
@@ -8400,25 +8446,15 @@ function narrowPlan(
       );
       lockNote = narrowLockNote(lockRows, true, head);
     }
-    const touches = touchedSlow(
-      // Rules 1-3 only: an absent `paths` becomes an empty one, which rule 1 never matches and rule 4 never sees.
-      gates.map((s) => ({
-        id: s.id,
-        run: s.run,
-        paths: s.paths ?? [],
-        leaves: s.leaves,
-        ciOnly: s.ciOnly,
-      })),
-      {
-        root: REPO_ROOT,
-        changed,
-        matches: matchesAny,
-        scriptsNow: realQuickDiffDeps(opts).scriptsNow(),
-        scriptsBase,
-        failOpen: NARROW_FAIL_OPEN,
-        ownGlobal: { globs: RUNNER_OWN_GLOBS, mechanism: RUNNER_MECHANISM_GATES, lockRows },
-      }
-    );
+    const touches = touchedSlow(gates.map(narrowCandidate), {
+      root: REPO_ROOT,
+      changed,
+      matches: matchesAny,
+      scriptsNow: realQuickDiffDeps(opts).scriptsNow(),
+      scriptsBase,
+      failOpen: NARROW_FAIL_OPEN,
+      ownGlobal: { globs: RUNNER_OWN_GLOBS, mechanism: RUNNER_MECHANISM_GATES, lockRows },
+    });
     T = touches.map((t) => t.id);
     for (const t of touches) why[t.id] = t.why;
     if ('model' in model)
