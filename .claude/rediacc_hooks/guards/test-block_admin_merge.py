@@ -132,6 +132,18 @@ BLOCK_OPEN = _make_checkout("block")
 # Block mode with every plan ticked: nothing to refuse.
 BLOCK_DONE = _make_checkout("block", {k: v for k, v in PLANS.items() if k != PLAN_OPEN})
 
+
+def _with_worktree_mode(root, mode):
+    """`root` with the mode file rewritten in the working tree only: the judged revisions keep their committed mode, which is the one the gate must read (review d88036e1.1)."""
+    (root / GROUPS_CONFIG).write_text(groups_config(mode), encoding="utf-8")
+    return root
+
+
+# Block committed at both judged refs, advisory only in the working tree: still refused.
+BLOCK_OPEN_WT_ADVISORY = _with_worktree_mode(_make_checkout("block"), "advisory")
+# Advisory committed at both judged refs, block only in the working tree: the lit open group is not refused.
+ADVISORY_WT_BLOCK = _with_worktree_mode(_make_checkout("advisory"), "block")
+
 GH_STUB = r"""#!/usr/bin/env python3
 import json, os, sys
 a = sys.argv[1:]
@@ -198,6 +210,21 @@ CASES = [
     # Control: block mode with every group complete admits.
     ("block: every box ticked", MERGE, "Plan: %s" % PLAN_DONE, "past", BLOCK_DONE),
     ("block: every box ticked, no Plan line", MERGE, "Prose only.", "past", BLOCK_DONE),
+    # The mode is the judged revisions', never the working tree's: each pair differs only in the working-tree file, and each verdict follows the commits.
+    (
+        "mode: committed block, working-tree advisory",
+        MERGE,
+        "Plan: %s" % PLAN_OPEN,
+        "plan",
+        BLOCK_OPEN_WT_ADVISORY,
+    ),
+    (
+        "mode: committed advisory, working-tree block",
+        MERGE,
+        "Plan: %s" % PLAN_OPEN,
+        "past",
+        ADVISORY_WT_BLOCK,
+    ),
     # A submodule PR is not plan-gated, even in block mode.
     (
         "a submodule PR is not plan-gated",
