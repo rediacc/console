@@ -36,6 +36,7 @@ from rediacc_ci.dev import (
     branch_sync,
     git_bounded,
     land_blame,
+    land_confirm,
     land_delta,
     land_followups,
     land_migrations,
@@ -4614,6 +4615,9 @@ def _land_batch_locked(leases, me, run, **kw):
     )
     # 5. Who lands: no bisect, a new red belongs to the leases whose paths select its gate.
     outcome = land_delta.settle(delta, cycle, gates.selects, accept_red, causes, own=own)
+    outcome, own = land_confirm.confirm(
+        gates, lock, before, landed, delta, cycle, outcome, own, accept_red, causes, findings
+    )
     unjudged = dict(outcome.unjudged)
     for name, detail in accept_blind.items():
         if name not in outcome.red:
