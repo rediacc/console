@@ -145,11 +145,69 @@ def _run(cmd: list[str], limit: int) -> str:
     return "\n".join(lines[:limit]) or "(none)"
 
 
+SURVEY_DIR = pathlib.Path("/tmp/writers-now")
+QUEUE = ROOT / "agent" / "plans" / "QUEUE.md"
+
+
+def _md_section(text: str, title: str) -> str:
+    """The lines of one `## <title>` section of a markdown document, without its heading."""
+    out: list[str] = []
+    inside = False
+    for line in text.splitlines():
+        if line.startswith("## "):
+            if inside:
+                break
+            inside = line[3:].strip() == title
+            continue
+        if inside and line.strip():
+            out.append(line)
+    return "\n".join(out)
+
+
+def box_status(
+    branch: str, survey_dir: pathlib.Path = SURVEY_DIR, queue: pathlib.Path = QUEUE
+) -> str:
+    """The open Promoted boxes by group, from the newest writers-now survey of this branch, with the overall progress lines of QUEUE.md.
+
+    A survey lives under /tmp, which a reboot empties; its absence is said plainly rather than printed as an empty table.
+    """
+    lines: list[str] = []
+    try:
+        lines += [
+            x
+            for x in queue.read_text().splitlines()
+            if x.startswith(("- Plans done:", "- Boxes done:", "- Boxes open:"))
+        ][:3]
+    except OSError as exc:
+        lines.append(f"(QUEUE.md unreadable: {exc})")
+    surveys = (
+        sorted(survey_dir.glob(f"{branch}-*Z.md"), key=lambda q: q.stat().st_mtime)
+        if survey_dir.is_dir()
+        else []
+    )
+    if not surveys:
+        lines.append(
+            f"(no writers-now survey of {branch} under {survey_dir}: run /writers-now to compile one)"
+        )
+        return "\n".join(lines)
+    newest = surveys[-1]
+    age = int((datetime.datetime.now(datetime.UTC).timestamp() - newest.stat().st_mtime) // 60)
+    text = newest.read_text()
+    totals = _md_section(text, "Totals")
+    lines.append(f"Survey: {newest} ({age} min old)")
+    lines.append("Totals by group:\n" + (totals or "(the survey has no Totals table)"))
+    staffing = _md_section(text, "Staffing")
+    if staffing:
+        lines.append("Live targets (startable of open, and who holds them):\n" + staffing)
+    return "\n".join(lines)
+
+
 def gather(window: str) -> list[tuple[str, str]]:
     log = ["log", f"--since={window}", "--no-merges", LOG_FORMAT]
+    branch = _run(["git", "branch", "--show-current"], 2).strip()
     sections = [
         ("UTC now", datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%MZ")),
-        ("Branch (this tree)", _run(["git", "branch", "--show-current"], 2)),
+        ("Branch (this tree)", branch),
         ("Branch (landing tree)", _run(["./run.sh", "worktree", "landing", "--status"], 10)),
         (f"Commits on this branch since {window}", _run(["git", *log], 60)),
     ]
@@ -169,6 +227,7 @@ def gather(window: str) -> list[tuple[str, str]]:
             _run(["python3", ".claude/hooks/stop/worklist.py", "--list", "--open"], 60),
         ),
         ("Status table", _run(["python3", ".claude/hooks/stop/worklist.py", "--status"], 40)),
+        ("Box status (open Promoted boxes by group)", box_status(branch)),
         ("Leases", _run(["./run.sh", "worktree", "leases"], 30)),
         ("Session STATE.md files", _state_files()),
     ]

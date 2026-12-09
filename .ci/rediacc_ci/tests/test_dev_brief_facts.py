@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import os
 import re
 import shlex
 import string
@@ -232,3 +233,38 @@ def test_a_state_listing_keeps_its_paths(monkeypatch) -> None:
 
     monkeypatch.setattr(subprocess, "run", fake)
     assert dict(mod.gather("24 hours ago"))["Session STATE.md files"] == "agent/a/STATE.md"
+
+
+def test_box_status_reads_the_newest_survey_of_the_branch_and_the_queue_progress(tmp_path):
+    mod = _load()
+    queue = tmp_path / "QUEUE.md"
+    queue.write_text(
+        "x\n- Plans done: 2 of 198.\n- Boxes done: 2388 of 3308 (72%).\n- Boxes open: 920.\n"
+    )
+    sdir = tmp_path / "surveys"
+    sdir.mkdir()
+    old = sdir / "1121-1-20261209T0700Z.md"
+    old.write_text("## Totals\n\n| group | boxes |\n|---|---|\n| LIVE-BENCH | 1 |\n")
+    new = sdir / "1121-1-20261209T0830Z.md"
+    new.write_text(
+        "## Staffing\n\n| target | startable |\n|---|---|\n| bench | 177 of 226 |\n\n"
+        "## Totals\n\n| group | boxes |\n|---|---|\n| LIVE-BENCH | 226 |\n| total | 920 |\n\n## Next\nx\n"
+    )
+    (sdir / "1121-1-20261209T0830Z-ready.md").write_text("## Totals\n| decoy | 0 |\n")
+    os.utime(old, (1, 1))
+    out = mod.box_status("1121-1", survey_dir=sdir, queue=queue)
+    assert "- Boxes done: 2388 of 3308 (72%)." in out
+    assert "| LIVE-BENCH | 226 |" in out
+    assert "| LIVE-BENCH | 1 |" not in out
+    assert "| bench | 177 of 226 |" in out
+    assert "decoy" not in out
+    assert "## Next" not in out
+
+
+def test_box_status_says_when_no_survey_exists(tmp_path):
+    mod = _load()
+    queue = tmp_path / "QUEUE.md"
+    queue.write_text("- Boxes done: 1 of 2 (50%).\n")
+    out = mod.box_status("1121-1", survey_dir=tmp_path / "missing", queue=queue)
+    assert "- Boxes done: 1 of 2 (50%)." in out
+    assert "no writers-now survey of 1121-1" in out

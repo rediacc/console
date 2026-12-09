@@ -1,5 +1,5 @@
 ---
-description: Plain-language status for the operator coming back after a while. Says what shipped (grouped by product feature, from git log on the branch and its submodules), what is waiting and why (finished but not landed, held live runs), what needs the operator's decision (open `[?]` items with their DEFAULT) and what runs right now, on one screen. Reads only; changes nothing. Free text after the command is a time window (`since 14:00`, `last 6 hours`) or a topic filter.
+description: Plain-language status for the operator coming back after a while. Says what shipped (grouped by product feature, from git log on the branch and its submodules), what is waiting and why (finished but not landed, held live runs), what needs the operator's decision (open `[?]` items with their DEFAULT) and what runs right now, on one screen, then a table of the open Promoted boxes by group with what each group waits for. Reads only; changes nothing. Free text after the command is a time window (`since 14:00`, `last 6 hours`) or a topic filter.
 argument-hint: "[window or topic: 'since yesterday', 'last 6 hours', 'backup'; omit for since the last /brief]"
 allowed-tools: Bash(python3 scripts/dev/brief_facts.py:*)
 ---
@@ -18,11 +18,12 @@ Output, in this order, nothing else:
 2. **Waiting, and why**: work that is finished but not landed, and live runs that are held, each with the reason in plain words.
 3. **Needs a decision**: each open `[?]` item as a plain question with its DEFAULT and when that default executes. Omit the section when there are none.
 4. **Running now**: background work in flight, what it does and roughly when it reports.
+5. **Box status**: one table built from the "Box status" facts, always present. Columns: group in plain words, open boxes, what the group waits for, who moves it (the session, a writer, the landing tool, the proof cycle, a push or the PR, the clock, the operator). Rows in this order: code present and only owing a tick, code landed but unticked, code in a worktree, code ready to write, the session's own steps, code behind other boxes, one row per live target (bench, VM fleet, hostinger, production) with its startable count from the live-targets table, GitHub, time, the operator's decisions, then a total row carrying the done and total counts from the progress lines. Say under the table which group is the biggest lever and what starts it. When the facts say no survey exists, print the progress lines alone and say the table needs a `/writers-now` round first.
 
 Rules:
 
 - Name every piece of work by what it does, in plain words. An internal code (box id, lease number, item id, commit sha) appears only in parentheses, and only when the operator needs it to act (to answer a `[?]`, to land a lease).
 - No writer letters (W3, R7 and the like), no plan or box jargon, no gate names unless a gate is the news.
-- At most one screen: about 25 lines. Drop the least important line before exceeding it.
-- No questions, except the decisions listed in section 3. End after section 4, with no offer of further help.
+- Sections 1 to 4 take at most one screen, about 25 lines; drop the least important line before exceeding it. The box status table of section 5 comes on top of that budget.
+- No questions, except the decisions listed in section 3. End after section 5, with no offer of further help.
 - Read-only: the one allowed command is `python3 scripts/dev/brief_facts.py`, already run above, and its `--since` rerun for a time window. Never tick, lease, commit, land or edit anything.
