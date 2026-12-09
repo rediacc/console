@@ -21,6 +21,7 @@ NO ENVIRONMENT READ; `wl_core` resolves the root from the payload as it does for
 ITS EVIDENCE. `OWN_SUITE = True`: `test-block_writer_brief.py` beside it drives it through the dispatcher against fixture roots and snapshots, both directions, and plants DEFECT.
 """
 
+import json
 import pathlib
 import re
 import time
@@ -51,10 +52,8 @@ SHARED_REL = ".claude/config/shared-generated.json"
 RECORD_DIR = "rediacc-worktrees"
 WRITING = "writing"
 NEVER_LAND_PREFIX = "do not land"
-# The record mark `lease_slim.mark` writes before a slim deletes a lease's seed, and the directory whose absence beside the main checkout's copy reads as a slimmed tree too.
-SLIMMED = "slimmed"
-MODULES = "node_modules"
-RESEED = "./run.sh worktree lease --reseed %s"
+# The record mark `lease_slim.mark` writes before a slim deletes a lease's seed, and the directory whose absence beside the main checkout's copy reads as a slimmed tree too: the `Works-In-Lease` check is the twin of `rediacc_ci.dev.lease_slim.needs_seed`, read without importing the CI package, with the record store's grandparent as the main checkout.
+SLIMMED, MODULES = "slimmed", "node_modules"
 # How many `Follow` hops are read, and how large a brief or survey file may be.
 FOLLOW_DEPTH = 3
 FILE_MAX_BYTES = 4 * 1024 * 1024
@@ -239,11 +238,8 @@ def cell_globs(cell):
 
 def _accept_of(texts):
     for body in texts:
-        for m in ACCEPT_LINE_RE.finditer(body):
-            value = m.group(1).strip()
-            if value and not PLACEHOLDER_RE.match(value):
-                return value
-        for m in ACCEPT_INLINE_RE.finditer(body):
+        # An `Accept:` line wins over an inline accept command of the same text.
+        for m in [*ACCEPT_LINE_RE.finditer(body), *ACCEPT_INLINE_RE.finditer(body)]:
             value = m.group(1).strip()
             if value and not PLACEHOLDER_RE.match(value):
                 return value
@@ -261,8 +257,6 @@ def _record_store(root, core):
 
 
 def _hold(store, lease_id):
-    import json
-
     try:
         raw = json.loads((store / (lease_id + ".hold")).read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -306,8 +300,6 @@ def exception_problems(root, core, supersedes, works_in):
                 % works_in
             )
         else:
-            import json
-
             try:
                 doc = json.loads(record.read_text(encoding="utf-8"))
                 path = str(doc.get("path") or "")
@@ -315,29 +307,19 @@ def exception_problems(root, core, supersedes, works_in):
                 doc, path = {}, ""
             if not path or not pathlib.Path(path).is_dir():
                 out.append("`Works-In-Lease: %s` names a lease with no tree on disk" % works_in)
-            else:
-                unseeded = needs_seed(store.parent.parent, pathlib.Path(path), doc)
-                if unseeded:
-                    out.append(
-                        "`Works-In-Lease: %s` names a lease whose dependencies are gone (%s), so its tests would run without them; re-seed it, then send this spawn again: %s"
-                        % (works_in, unseeded, RESEED % works_in)
-                    )
+            elif doc.get(SLIMMED) or (
+                (store.parent.parent / MODULES).is_dir()
+                and not (pathlib.Path(path) / MODULES).is_dir()
+            ):
+                out.append(
+                    "`Works-In-Lease: %s` names a lease whose dependencies are gone (its record says slimmed, or its root %s is missing beside the main checkout's), so its tests would run without them; re-seed it, then send this spawn again: ./run.sh worktree lease --reseed %s"
+                    % (works_in, MODULES, works_in)
+                )
     return out
-
-
-def needs_seed(main, tree, record):
-    """Why the lease tree needs its dependency seed again, or "": the record carries `slimmed`, or the tree has no root `node_modules` while the main checkout `main` has one. The twin of `rediacc_ci.dev.lease_slim.needs_seed`, read here without importing the CI package."""
-    if (record or {}).get(SLIMMED):
-        return "its record says it was slimmed"
-    if (main / MODULES).is_dir() and not (tree / MODULES).is_dir():
-        return "its root %s is missing while the main checkout has one" % MODULES
-    return ""
 
 
 def read_snapshot(root, now):
     """(document, "") or (None, why it cannot be used)."""
-    import json
-
     path = pathlib.Path(root) / SNAPSHOT_REL
     try:
         doc = json.loads(path.read_text(encoding="utf-8"))
@@ -363,8 +345,6 @@ def read_snapshot(root, now):
 
 def shared_globs(root):
     """([globs], "") from `.claude/config/shared-generated.json`, or ([], why)."""
-    import json
-
     path = pathlib.Path(root) / SHARED_REL
     try:
         doc = json.loads(path.read_text(encoding="utf-8"))
