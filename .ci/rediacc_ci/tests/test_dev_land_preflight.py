@@ -251,6 +251,7 @@ def test_5de20999_a_running_worktree_lease_holds_the_lock():
     argv = ["python3", "-m", "rediacc_ci", "worktree", "lease"]
     assert lp.land_holder_alive(4242, cmdline=lambda _pid: argv, kill=_answers)
 
+
 def test_line_paths_reads_only_the_paths_after_the_lines_own_prefix():
     # The real overlap line holds ": " twice in its prefix text; the paths are what follows the prefix, never the prose.
     (overlap,) = lp.overlap_lines(["a/x.py", "dir/sub/z"], ["a/x.py", "dir/"])
