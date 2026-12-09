@@ -312,8 +312,8 @@ Memory is not the only shared resource. A ci:quick run needs about 23,000 CPU-se
 
 **Core split on a hybrid CPU (R2).** On nuc12dcmi9 (i9-12900) CPUs 0-15 are the 8 performance cores with two threads each (5.0 GHz) and CPUs 16-23 are the 8 efficient cores (3.8 GHz). The ruling is a split into two pools:
 
-- Pane pool, CPUs 16-23: Claude panes and everything they start (pane_scope.py, landed).
-- Heavy pool, CPUs 0-15: the CI run, lease writers, proof builds and the local KVM VMs, with the ci:quick run at a high `CPUWeight` (for example 1000) over the lease weight of 20 (lease_weight.py, landed; the VMs are covered by `machine.slice` below).
+- Pane pool, `$PANE_CPUS`: Claude panes and everything they start (pane_scope.py, landed).
+- Heavy pool, `$HEAVY_CPUS`: the CI run, lease writers, proof builds and the local KVM VMs, with the ci:quick run at a high `CPUWeight` (for example 1000) over the lease weight of 20 (lease_weight.py, landed; the VMs are covered by `machine.slice` below).
 
 The core types of any machine are listed by the kernel. The files are absent on a CPU that is not hybrid, and then no split is needed.
 
@@ -323,7 +323,12 @@ cat /sys/devices/cpu_atom/cpus   # efficient cores, e.g. 16-23
 lscpu -e                         # per-CPU core id and max MHz as a cross-check
 ```
 
-The ranges `0-15` and `16-23` in this section are the values of this host and are replaced by the two files above on another machine.
+The commands below name the two core sets by variable, read from the kernel, so they run unchanged on any hybrid machine:
+
+```bash
+HEAVY_CPUS=$(cat /sys/devices/cpu_core/cpus)   # performance cores: heavy work and VMs
+PANE_CPUS=$(cat /sys/devices/cpu_atom/cpus)    # efficient cores: panes, desktop, services
+```
 
 The evidence for the pool sizes is CPU-seconds: ci:quick needs about 23,000, so the 8 efficient cores alone put a floor near 47 minutes on it. That is why the heavy work goes to the performance threads and the panes, which are light, to the efficient cores. LG8 measures the preflight wall time, the pytest gate and the hook latency before and after the split.
 
@@ -350,11 +355,32 @@ The new delegation reaches the running user manager only after it restarts (`sud
 **`machine.slice` for the KVM VMs (R6).** The libvirt VMs live in `machine.slice` and belong to the heavy pool:
 
 ```bash
-sudo systemctl set-property machine.slice AllowedCPUs=0-15
-systemctl show machine.slice -p AllowedCPUs   # reads AllowedCPUs=0-15
+sudo systemctl set-property machine.slice AllowedCPUs=$HEAVY_CPUS
+systemctl show machine.slice -p AllowedCPUs   # reads the HEAVY_CPUS value
 ```
 
 `set-property` writes a drop-in under `/etc/systemd/system.control/machine.slice.d/`, like the memory caps of section 5. Undo with `sudo rm /etc/systemd/system.control/machine.slice.d/50-AllowedCPUs.conf && sudo systemctl daemon-reload`.
+
+**Everything else on the efficient cores.** With the two pools in place, the rest of the host still competed for the performance cores: system services (docker, containerd and other daemons in `system.slice`), PID 1 (`init.scope`), and the desktop applications of the user session (browsers, the Claude desktop app, in the user manager's `app.slice` and `session.slice`). They move to the efficient cores, so the performance cores serve only the heavy pool and the VMs:
+
+```bash
+sudo systemctl set-property system.slice AllowedCPUs=$PANE_CPUS     # persists under /etc/systemd/system.control/
+sudo systemctl set-property init.scope AllowedCPUs=$PANE_CPUS       # runtime only: PID 1 itself, reapplied after a reboot
+systemctl --user set-property app.slice AllowedCPUs=$PANE_CPUS      # persists under ~/.config/systemd/user.control/
+systemctl --user set-property session.slice AllowedCPUs=$PANE_CPUS
+```
+
+The heavy runs are not under `app.slice`: `lease_weight.py` starts them in the user manager's `rediacc.slice/rediacc-heavy.slice`, which none of these lines touch. Docker containers live under `system.slice`, so they move to the efficient cores too; an image build or container test there runs slower. Kernel threads and interrupts keep every core; confining them needs the `isolcpus` boot parameter, which is meant for real-time hosts and is not used here. Check:
+
+```bash
+for s in system.slice init.scope; do systemctl show $s -p AllowedCPUs; done
+for s in app.slice session.slice; do systemctl --user show $s -p AllowedCPUs; done
+grep Cpus_allowed_list /proc/$(pgrep -x dockerd)/status     # the PANE_CPUS value
+```
+
+Undo: `sudo rm -r /etc/systemd/system.control/system.slice.d/50-AllowedCPUs.conf`, `rm ~/.config/systemd/user.control/{app,session}.slice.d/50-AllowedCPUs.conf`, then `sudo systemctl daemon-reload` and `systemctl --user daemon-reload`. Applied on nuc12dcmi9 on 2026-12-09.
+
+**Package power limit.** The cores share one power budget whatever the split: on nuc12dcmi9 the long-term limit (PL1) is 65 W and the short-term limit (PL2) 221 W, and under a sustained heavy run the package sits at PL1, so the performance cores run at the clock 65 W allows. Read it with `sudo cat /sys/class/powercap/intel-rapl:0/constraint_{0,1}_power_limit_uw`.
 
 **Slices and scopes (landed: 4ac7b986b0, 8b382635ad).** `.ci/rediacc_ci/dev/lease_weight.py` starts one `systemd-run --user --scope` per heavy or lease run with `MemoryMax`, `MemorySwapMax`, an oomd policy and `AllowedCPUs` of the performance cores, inside `rediacc-heavy.slice`. `.ci/rediacc_ci/dev/pane_scope.py` sets `AllowedCPUs` of the efficient cores on the tmux scope a pane starts in (`tmux-spawn-<uuid>.scope` under `app.slice`, see section 3). Both read the core sets from `/sys/devices/cpu_core/cpus` and `/sys/devices/cpu_atom/cpus`, so a machine with other core numbers needs no edit. Without `cpuset` delegated, nothing fails: the run keeps its memory scope on every CPU and one stderr line says cpuset is not delegated and names this document. A machine without hybrid cores keeps the old scopes and prints nothing.
 
