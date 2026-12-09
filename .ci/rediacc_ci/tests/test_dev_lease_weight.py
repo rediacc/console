@@ -356,3 +356,13 @@ def test_a_scope_without_a_memory_cap_carries_no_oomd_policy():
     """Control: a lease with MemTotal unreadable keeps its CPU-weight scope only; the pressure policy rides the memory cap."""
     argv, _, _ = _plan(total=None, env={})
     assert _props(argv) == ["CPUWeight=20"]
+
+
+def test_run_sh_reexecs_a_proof_run_once_from_any_root(tmp_path):
+    """A `worktree proof` run (the proof cycle's builds) joins the heavy pool through the wrapper, since the pane it starts from runs on the efficient cores (agent/plans/PLAN-local-load-github-feed.md R2)."""
+    main = _tree(tmp_path / "main")
+    out = _run(main, "worktree", "proof", "cycle")
+    assert out == "WEIGHTED %s %s worktree proof cycle" % (main, main / "run.sh"), out
+    placed = {lw.POOL_MARK: "1"}
+    assert _run(main, "worktree", "proof", "cycle", env=placed) == "ROUTED worktree proof cycle"
+    assert _run(main, "worktree", "proofs") == "ROUTED worktree proofs"
