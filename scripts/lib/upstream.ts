@@ -322,19 +322,31 @@ export function reportUnreachable(
   opts: { notA?: string; hint?: readonly string[] } = {}
 ): void {
   if (items.length === 0) return;
+  const [head, ...rest] = unreachableLines(subject, items, opts);
+  console.error('');
+  console.error(`${RED}${head}${NC}`);
+  errorLines(...rest);
+}
+
+/** reportUnreachable's lines, uncoloured and unprinted, for a gate that collects its report before printing it (check-pin-freshness.ts): the header, one line per thing, then the outage sentence. Empty for no items. Pure. */
+export function unreachableLines(
+  subject: string,
+  items: ReadonlyArray<{ who: string; err: NotCompared }>,
+  opts: { notA?: string; hint?: readonly string[] } = {}
+): string[] {
+  if (items.length === 0) return [];
   const notA = opts.notA ?? 'a stale pin';
   const hint = opts.hint ?? GITHUB_HINT;
   const hosts = [...new Set(items.map((f) => f.err.host))].join(', ');
-  console.error('');
-  console.error(`${RED}✗ ${items.length} ${subject} were NOT compared with upstream:${NC}`);
-  for (const f of items) console.error(`  ${f.who}: ${f.err.message}`);
-  errorLines(
+  return [
+    `✗ ${items.length} ${subject} were NOT compared with upstream:`,
+    ...items.map((f) => `  ${f.who}: ${f.err.message}`),
     `  UPSTREAM REACHABILITY FAILURE (${hosts}), not ${notA} and not a defect in the tree.`,
     '  The comparison did not happen, so this run says nothing about whether these',
     '  are current, and it fails closed instead of passing unchecked. Nothing in the tree',
     '  needs a change for this finding: run the gate again once the host answers',
-    ...hint
-  );
+    ...hint,
+  ];
 }
 
 /** askUpstream, with the body parsed. A 2xx that is not JSON throws UnreadableListing: the host answered, and not with a listing. */

@@ -25,6 +25,22 @@
  *                 failure line is `npm run pins -- bump <id>` (scripts/lib/pins/remedy.ts).
  *   not-compared  red. The upstream did not answer, answered unusably, or no driver serves
  *                 the leaf. Unknown is unchecked, never fine (operator answer: fail closed).
+ *                 Two classes, told apart by the error the driver threw (`NotCompared.unreachable`,
+ *                 scripts/lib/upstream.ts), never by its words. An OUTAGE (no response, a timeout,
+ *                 408, 429, a 5xx, a rate limit) is asked MAX_ATTEMPTS times with backoff first, and
+ *                 an exhausted retry prints the UPSTREAM REACHABILITY FAILURE verdict
+ *                 (`unreachableLines`) that ci_diagnose.py reads as an outage. Anything else (a
+ *                 404, an unusable answer, no driver) is a definite answer about the pin's source,
+ *                 printed as one, never as an outage: re-running does not fix a moved repository.
+ *
+ * FINDING KEYS. Every red finding prints one `::finding::pin-freshness:<class>:<pin id>` line
+ * (classes outage, not-compared, stale, major, hold, lines, setup). The runner's RED line and
+ * the ci:quick event log name a red by its first finding key, else by the first stderr line that
+ * looks like an error (scripts/ci-runner/report.ts firstError). Before the keys that line was the
+ * retry note `? OpenTofu: attempt 1 of 3 failed (HTTP 502)` of a request that went on to
+ * succeed, so 8 preflight stops whose reds were stale pins were read as HTTP 502s
+ * (PLAN-local-load-github-feed.md LG10; the 2026-12-06 run's red was 6 stale pins after a 502
+ * that the third attempt cleared).
  *   deferred      reported. The newest release is inside the window, or the driver's own
  *                 rule holds it; `pins when <id>`
  *                 names the instant.
@@ -85,6 +101,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
+import http from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { emitFinding } from '../ci-runner/findings.js';
 import { type ControlCase, summarizeControls } from '../lib/controls.js';
 import { createHubReader, hubReader } from '../lib/docker-hub.js';
 import { isEntryPoint } from '../lib/entry-point.js';
@@ -92,7 +111,7 @@ import { driverFor, type PinDriver, registerDrivers } from '../lib/pins/driver.j
 import { hubDeps } from '../lib/pins/drivers/docker.js';
 import { realDrivers } from '../lib/pins/drivers/table.js';
 import { stubUpstream } from '../lib/pins/drivers/toolchain-fixture.js';
-import { msys2Versions } from '../lib/pins/drivers/toolchain-upstream.js';
+import { gh, githubReleases, msys2Versions } from '../lib/pins/drivers/toolchain-upstream.js';
 import { FAMILY_GATES } from '../lib/pins/family-gates.js';
 import { fileLedger, indexedAtMs } from '../lib/pins/first-seen.js';
 import { lineSubject } from '../lib/pins/lines.js';
@@ -119,6 +138,7 @@ import { OUTSIDE_ENV, SCOPE_ENV } from '../lib/pins/txn.js';
 import { policyPath } from '../lib/policy-paths.js';
 import { getMinReleaseAgeMs, isWithinFreshnessWindow } from '../lib/release-age.js';
 import { REPO_ROOT } from '../lib/repo-root.js';
+import { askUpstream, MAX_ATTEMPTS, NotCompared, unreachableLines } from '../lib/upstream.js';
 
 interface Selection {
   judged: PinEntry[];
@@ -154,6 +174,8 @@ interface LeafView {
   /** The line of the pinned version (status.ts currentLineOf). */
   currentLine?: string | null;
   hold?: Hold | null;
+  /** Set on a not-compared leaf whose driver threw a NotCompared of the unreachable class: an outage, not a definite answer. */
+  outage?: NotCompared;
 }
 
 /**
@@ -161,6 +183,7 @@ interface LeafView {
  * relies on it goes red:
  *   no-compare          every leaf reads as current (the comparison is off)
  *   unknown-is-fine     a leaf that was not compared passes
+ *   outage-unnamed      an unreachable upstream prints as a definite answer, without the outage verdict
  *   empty-passes        a run that judged no leaf passes
  *   majors-never-red    the grace rule is off: an aged or undatable major only prints
  *   no-major-age        the age is not read: every newer major is red at once
@@ -180,6 +203,7 @@ interface LeafView {
 const MUTANTS = [
   'no-compare',
   'unknown-is-fine',
+  'outage-unnamed',
   'empty-passes',
   'majors-never-red',
   'no-major-age',
@@ -201,6 +225,8 @@ interface Report {
   rc: number;
   out: string[];
   err: string[];
+  /** One `pin-freshness:<class>:<pin id>` per red finding, printed as `::finding::` lines (FINDING KEYS above); empty on a green. */
+  keys: string[];
   /** Under a transaction's scope, the findings about pins outside it: printed, never red. */
   outside?: string[];
 }
@@ -294,6 +320,14 @@ interface Judging {
   scope?: ReadonlySet<string> | null;
 }
 
+/** Every character outside the finding-key alphabet (scripts/ci-runner/findings.ts KEY_RE). */
+const KEY_UNSAFE = /[^A-Za-z0-9._:/@#-]+/g;
+
+/** The finding key of one red: `pin-freshness:<class>:<subject>`, the subject cut to the key alphabet. Never a version, a count or a date, so the same finding keeps its key from run to run. Pure. */
+export function findingKey(cls: string, subject: string): string {
+  return `pin-freshness:${cls}:${subject.replace(KEY_UNSAFE, '-')}`.slice(0, 200);
+}
+
 /** The verdict over every judged leaf's view. Pure. */
 function verdict(sel: Selection, views: LeafView[], majors: Judging, mutant?: Mutant): Report {
   const out: string[] = [];
@@ -375,13 +409,28 @@ function verdict(sel: Selection, views: LeafView[], majors: Judging, mutant?: Mu
     err.push(
       '✗ no registry leaf was selected: the gate is not seeing .ci/config/pins.json, so its green would mean nothing'
     );
-    return { rc: 1, out, err };
+    return { rc: 1, out, err, keys: [findingKey('setup', 'no-leaf-selected')] };
   }
-  if (blind.length > 0) {
+  const keys: string[] = [];
+  // An exhausted retry against an upstream that never answered is an OUTAGE verdict; a definite answer is not (module docstring, not-compared).
+  const down = mutant === 'outage-unnamed' ? [] : blind.filter((v) => v.outage !== undefined);
+  const definite = blind.filter((v) => !down.includes(v));
+  err.push(
+    ...unreachableLines(
+      'pin(s)',
+      down.map((v) => ({
+        who: `${v.id} (pinned ${v.current ?? '?'})`,
+        err: v.outage as NotCompared,
+      }))
+    )
+  );
+  keys.push(...down.map((v) => findingKey('outage', v.id)));
+  if (definite.length > 0) {
     err.push(
-      `✗ ${blind.length} pin(s) were NOT compared with upstream; unknown is unchecked, not fine:`
+      `✗ ${definite.length} pin(s) could not be compared: the source gave a definite answer that is no release list, or no driver serves the pin; unknown is unchecked, not fine, and a re-run does not change a definite answer:`
     );
-    for (const v of blind) err.push(`  ${v.id} (pinned ${v.current ?? '?'}): ${v.detail}`);
+    for (const v of definite) err.push(`  ${v.id} (pinned ${v.current ?? '?'}): ${v.detail}`);
+    keys.push(...definite.map((v) => findingKey('not-compared', v.id)));
   }
   if (stale.length > 0) {
     err.push(`✗ ${stale.length} pin(s) are behind a release past the release-age window:`);
@@ -389,6 +438,7 @@ function verdict(sel: Selection, views: LeafView[], majors: Judging, mutant?: Mu
       err.push(`  ${v.id}: ${v.detail}`);
       err.push(bumpRemedy(v.id));
     }
+    keys.push(...stale.map((v) => findingKey('stale', v.id)));
   }
   const majorRed = mutant === 'majors-never-red' ? [] : overdue;
   if (majorRed.length > 0) {
@@ -411,9 +461,20 @@ function verdict(sel: Selection, views: LeafView[], majors: Judging, mutant?: Mu
         `  or hold it: npm run pins -- hold ${v.id} --reason "<why>" --expires YYYY-MM-DD${h && !h.expired ? ` (after deleting line ${h.line} of ${h.file})` : ''}`
       );
     }
+    keys.push(...majorRed.map(({ v }) => findingKey('major', v.id)));
   }
   const holdAll = mutant === 'no-hold-liveness' ? [] : majors.holdProblems;
-  const holdRed = holdAll.filter((p) => scope === null || p.ids.some(inScope)).map((p) => p.text);
+  const holdHit = holdAll.filter((p) => scope === null || p.ids.some(inScope));
+  const holdRed = holdHit.map((p) => p.text);
+  // A hold line no leaf answers to names no pin, so its key is its file and held key (the text before the line number's colon would move with the line).
+  keys.push(
+    ...holdHit.map((p) =>
+      findingKey(
+        'hold',
+        p.ids.length > 0 ? p.ids.join('+') : p.text.replace(/:\d+: holds (\S+),.*$/, ':$1')
+      )
+    )
+  );
   for (const p of holdAll.filter((x) => scope !== null && !x.ids.some(inScope)))
     outside.push(`hold file: ${p.text}`);
   if (holdRed.length > 0) {
@@ -436,6 +497,7 @@ function verdict(sel: Selection, views: LeafView[], majors: Judging, mutant?: Mu
       `✗ ${lineRed.length} docker leaf(s) have no version-line row, so their newer lines cannot be aged at the right depth:`
     );
     for (const p of lineRed) err.push(`  ${p}`);
+    keys.push(...lineRed.map((p) => findingKey('lines', lineOf(p))));
   }
   if (
     mutant !== 'scope-hides-all' || scope === null
@@ -446,13 +508,42 @@ function verdict(sel: Selection, views: LeafView[], majors: Judging, mutant?: Mu
         lineRed.length > 0
       : false
   )
-    return { rc: 1, out, err, outside };
+    return { rc: 1, out, err, outside, keys: [...new Set(keys)] };
   const newer = seen.reduce((n, v) => n + (v.majors?.length ?? 0), 0);
   const sameLine = of('major-only').filter((v) => (v.majors?.length ?? 0) === 0).length;
   out.push(
     `✓ ${seen.length} of ${sel.judged.length} leaf(s) compared with upstream: ${of('current').length} current, ${of('deferred').length} deferred, ${of('major-only').length} major only (${sameLine} on their own line, never aged), ${of('held').length} held; ${newer} newer version line(s), none past the ${graceDays}-day grace unexcused${scope === null ? '' : ` among the ${scope.size} pin(s) of the transaction; ${outside.length} red finding(s) outside it printed above and not judged here`}`
   );
-  return { rc: 0, out, err, outside };
+  return { rc: 0, out, err, outside, keys: [] };
+}
+
+/**
+ * The NotCompared each driver threw during the run in hand, by pin id. viewOf (status.ts) keeps only a driver's message, and
+ * the outage verdict must be read from the error's class (`NotCompared.unreachable`), never from its words, so every driver
+ * this gate registers goes through `recording` first. `check` clears it before it asks and reads it after.
+ */
+const THROWN = new Map<string, NotCompared>();
+
+/** `table` with every driver's `inspect` recording the NotCompared it throws into THROWN; nothing else changes. */
+export function recording(
+  table: Parameters<typeof registerDrivers>[0]
+): Parameters<typeof registerDrivers>[0] {
+  const out: Parameters<typeof registerDrivers>[0] = {};
+  for (const [name, d] of Object.entries(table) as [keyof typeof table, PinDriver][]) {
+    out[name] = {
+      name: d.name,
+      inspect: (entry, ctx) =>
+        Promise.resolve()
+          .then(() => d.inspect(entry, ctx))
+          .catch((err: unknown) => {
+            if (err instanceof NotCompared) THROWN.set(entry.id, err);
+            throw err;
+          }),
+      plan: (entry, to, ctx, also) => d.plan(entry, to, ctx, also),
+      holdKey: (entry) => d.holdKey(entry),
+    };
+  }
+  return out;
 }
 
 /**
@@ -553,6 +644,7 @@ async function check(
       err: [
         `✗ PINS_TXN_SCOPE names ${unknown.join(', ')}, which .ci/config/pins.json does not hold; a scope with a wrong id would judge nothing`,
       ],
+      keys: [findingKey('setup', 'scope-names-an-unknown-pin')],
     };
   let graceMs: number;
   try {
@@ -564,6 +656,7 @@ async function check(
       err: [
         `✗ the grace on newer majors is unreadable: ${(err as Error).message}; without it every newer major would pass unjudged`,
       ],
+      keys: [findingKey('setup', 'major-grace-unreadable')],
     };
   }
   const world: StatusWorld = {
@@ -576,7 +669,13 @@ async function check(
     ...(mutant === 'first-number-only' || mutant === 'zero-is-major' ? { lineMutant: mutant } : {}),
   };
   const sel = selectLeaves(reg);
-  const views = await viewsOf(world, sel.judged);
+  THROWN.clear();
+  const views = (await viewsOf(world, sel.judged)).map((v) => {
+    const thrown = THROWN.get(v.id);
+    return v.state === 'not-compared' && thrown?.unreachable === true
+      ? { ...v, outage: thrown }
+      : v;
+  });
   return verdict(
     sel,
     views,
@@ -617,6 +716,10 @@ const LINE_AGED = 'image:cloud-switch-python';
 const LINE_YOUNG = 'image:cli-alpine';
 const SAME_LINE = 'image:node-alpine';
 const ZERO = 'toolchain:actionlint';
+/** The planted-5xx controls (PLAN-local-load-github-feed.md LG10), asked through the real askUpstream against a local HTTP stub: a 502 that clears on the last attempt, a 502 on every attempt, and a 404. */
+const FLAKY = 'toolchain:cosign';
+const OUT = 'toolchain:nfpm';
+const GONE = 'toolchain:agg';
 const HOLDS = policyPath('.pins-upgrade-blocklist', '.');
 /** The key the toolchain driver writes for a leaf: its id after the colon, as registry.ts names it. */
 const holdKeyOf = (id: string): string => id.slice(id.indexOf(':') + 1);
@@ -672,7 +775,7 @@ const UNDER = GRACE_DAYS - 1;
 const PAST = GRACE_DAYS + 1;
 
 /**
- * One stub driver for the fixture's toolchain leaves: an aged release, a fresh one, an outage,
+ * One stub driver for the fixture's toolchain leaves: an aged release, a fresh one, an outage (a NotCompared of the unreachable class, as askUpstream throws it),
  * and, for the grace controls, a 2.0.0 major whose line began a day under or past the grace, or carries no date.
  */
 function stubDriver(): PinDriver {
@@ -692,8 +795,12 @@ function stubDriver(): PinDriver {
     inspect(entry) {
       if (entry.id === DOWN)
         return Promise.reject(
-          new Error(
-            'GET api.github.com/repos/astral-sh/uv/releases -> network error ECONNREFUSED, after 3 attempt(s)'
+          new NotCompared(
+            'network error ECONNREFUSED',
+            'api.github.com',
+            'GET api.github.com/repos/astral-sh/uv/releases',
+            3,
+            null
           )
         );
       if (entry.id === YOUNG) return major(NOW - UNDER * DAY_MS);
@@ -781,7 +888,7 @@ const NO_HOLDS: Judging = {
 async function selftest(): Promise<number> {
   const cases: ControlCase[] = [];
   const add = (name: string, ok: boolean, detail?: string) => cases.push({ name, ok, detail });
-  registerDrivers({ toolchain: stubDriver() });
+  registerDrivers(recording({ toolchain: stubDriver() }));
   const root = fixtureRoot([STALE, DEFERRED, DOWN, FAMILY, NO_SOURCE]);
   const holdLines = [
     `${holdKeyOf(HELD)}  # BLOCKER: the 2.x line drops the plugin API the suite loads (expires 2026-12-01)`,
@@ -839,6 +946,129 @@ async function selftest(): Promise<number> {
       !base.err.includes(`  fix: npm run pins -- bump ${DOWN}`),
       base.all
     );
+    add(
+      'OUTAGE: an unreachable upstream prints the outage verdict ci_diagnose.py reads, keyed as an outage',
+      base.err.some((l) =>
+        l.startsWith('  UPSTREAM REACHABILITY FAILURE (api.github.com), not a stale pin')
+      ) &&
+        base.keys.includes(findingKey('outage', DOWN)) &&
+        !base.keys.includes(findingKey('not-compared', DOWN)),
+      base.all
+    );
+    add(
+      'KEYS: every red of the fixture run is keyed by class and pin, and nothing else is',
+      base.keys.join(',') === [findingKey('outage', DOWN), findingKey('stale', STALE)].join(','),
+      base.keys.join(',')
+    );
+
+    // ---- a planted 5xx through the REAL retry loop (scripts/lib/upstream.ts askUpstream), against a local HTTP stub ----
+    // The stub counts the requests per route, so the retry itself is observed, not inferred from the message.
+    const hits: Record<string, number> = {};
+    const server = http.createServer((req, res) => {
+      const route = req.url ?? '';
+      hits[route] = (hits[route] ?? 0) + 1;
+      const status =
+        route === '/gone' ? 404 : route === '/down' || hits[route] < MAX_ATTEMPTS ? 502 : 200;
+      res.writeHead(status, { 'content-type': 'application/json' });
+      res.end(status === 200 ? '{}' : '');
+    });
+    await new Promise<void>((ok) => server.listen(0, '127.0.0.1', ok));
+    const stubAt = `127.0.0.1:${(server.address() as AddressInfo).port}`;
+    const routeOf: Record<string, string> = { [FLAKY]: '/flaky', [OUT]: '/down', [GONE]: '/gone' };
+    registerDrivers(
+      recording({
+        toolchain: {
+          ...stubDriver(),
+          inspect: async (e) => {
+            await askUpstream({ url: `http://${stubAt}${routeOf[e.id]}`, headers: {}, who: e.id });
+            return { current: '1.0.0', releases: [] };
+          },
+        },
+      })
+    );
+    const netRoot = fixtureRoot([FLAKY, OUT, GONE]);
+    roots.push(netRoot);
+    let net: Awaited<ReturnType<typeof run>>;
+    try {
+      net = await run(undefined, netRoot);
+    } finally {
+      server.close();
+      registerDrivers(recording({ toolchain: stubDriver() }));
+    }
+    add(
+      `502 RETRIED: a 502 is asked again, and one that clears on attempt ${MAX_ATTEMPTS} compares the pin (no finding)`,
+      hits['/flaky'] === MAX_ATTEMPTS &&
+        !net.keys.some((k) => k.endsWith(`:${FLAKY}`)) &&
+        !net.err.some((l) => l.includes(FLAKY)),
+      `${JSON.stringify(hits)}\n${net.all}`
+    );
+    add(
+      `502 EXHAUSTED: a 502 on all ${MAX_ATTEMPTS} attempts is an OUTAGE verdict naming the host and the status, never a stale pin`,
+      hits['/down'] === MAX_ATTEMPTS &&
+        net.keys.includes(findingKey('outage', OUT)) &&
+        net.err.some(
+          (l) =>
+            l.startsWith(`  ${OUT} (pinned `) &&
+            l.endsWith(`-> HTTP 502, after ${MAX_ATTEMPTS} attempt(s)`)
+        ) &&
+        net.err.some((l) => l.startsWith(`  UPSTREAM REACHABILITY FAILURE (${stubAt})`)) &&
+        !net.keys.includes(findingKey('stale', OUT)) &&
+        !net.err.some((l) => l.includes(`bump ${OUT}`)),
+      `${JSON.stringify(hits)}\n${net.all}`
+    );
+    add(
+      '404 DEFINITE (control): a 404 is asked once and is red as a definite answer, without the outage verdict',
+      hits['/gone'] === 1 &&
+        net.keys.includes(findingKey('not-compared', GONE)) &&
+        !net.keys.includes(findingKey('outage', GONE)) &&
+        net.err.some((l) => l.startsWith('✗ 1 pin(s) could not be compared')) &&
+        !net.err.some((l) => l.includes('UPSTREAM REACHABILITY') && l.includes(GONE)),
+      `${JSON.stringify(hits)}\n${net.all}`
+    );
+    add('the planted-5xx run is red (the exhausted 502 and the 404)', net.rc === 1, net.all);
+
+    // ---- a release list too heavy for one page (toolchain-upstream.ts RELEASES_PER_PAGE) ----
+    // opentofu/opentofu answers per_page=100 with a 504 on every try; the stub holds no per_page=100 page, which is what that
+    // 504 amounts to, so a read that still asks for it reads NOT COMPARED here. 30 releases: a full page and a short one.
+    const heavy = 'opentofu/opentofu';
+    const rel = (i: number) => ({
+      tag_name: `v1.${30 - i}.0`,
+      published_at: new Date(NOW - (i + 1) * DAY_MS).toISOString(),
+      assets: [],
+    });
+    const pageOf = (from: number, to: number) =>
+      Array.from({ length: to - from }, (_, k) => rel(from + k));
+    const heavyUp = stubUpstream({
+      [gh(`/repos/${heavy}/releases?per_page=25`)]: pageOf(0, 25),
+      [gh(`/repos/${heavy}/releases?per_page=25&page=2`)]: pageOf(25, 30),
+    });
+    const paged = await githubReleases(heavyUp, heavy, 'v', heavy, '1.0.0').then(
+      (r) => r.map((x) => x.version),
+      (e: Error) => [`threw: ${e.message}`]
+    );
+    add(
+      'PAGED: a heavy release list is read in pages of 25 and never as one page of 100, and every release of both pages is seen',
+      paged.length === 30 &&
+        paged[0] === '1.30.0' &&
+        paged[29] === '1.1.0' &&
+        !heavyUp.asked.some((u) => u.includes('per_page=100')),
+      `${paged.slice(0, 3).join(',')}... (${paged.length}); asked ${heavyUp.asked.join(' ')}`
+    );
+    // The depth the single per_page=100 read had: four full pages, then no fifth request.
+    const deepUp = stubUpstream(
+      Object.fromEntries(
+        [1, 2, 3, 4, 5].map((n) => [
+          gh(`/repos/${heavy}/releases?per_page=25${n > 1 ? `&page=${n}` : ''}`),
+          pageOf(0, 25),
+        ])
+      )
+    );
+    await githubReleases(deepUp, heavy, 'v', heavy, '1.0.0').catch(() => []);
+    add(
+      'PAGED (control): the depth stays 100 releases, four pages, so a repository with more costs no fifth request',
+      deepUp.asked.length === 4,
+      deepUp.asked.join(' ')
+    );
 
     // The green control: the same fixture with the two red leaves bumped out of the picture by a driver that answers current.
     registerDrivers({
@@ -853,7 +1083,7 @@ async function selftest(): Promise<number> {
       green.rc === 0 && green.out.some((l) => l.startsWith('✓ 3 of 3')),
       green.all
     );
-    registerDrivers({ toolchain: stubDriver() });
+    registerDrivers(recording({ toolchain: stubDriver() }));
 
     // ---- the grace on newer majors, end to end through viewOf, holdOf and the hold file ----
     const mj = await run(undefined, majorsRoot);
@@ -922,7 +1152,7 @@ async function selftest(): Promise<number> {
       mjGreen.rc === 0 && mjGreen.out.some((l) => l.includes('2 newer version line(s)')),
       mjGreen.all
     );
-    registerDrivers({ toolchain: stubDriver() });
+    registerDrivers(recording({ toolchain: stubDriver() }));
 
     // An expired hold excuses nothing, and is named.
     const expired = fixtureRoot([HELD], {
@@ -1288,6 +1518,8 @@ async function selftest(): Promise<number> {
         (await run('no-compare')).err.some((l) => l.includes(`bump ${STALE}`)),
       'unknown-is-fine': async () =>
         (await run('unknown-is-fine')).err.some((l) => l.startsWith(`  ${DOWN} `)),
+      'outage-unnamed': async () =>
+        (await run('outage-unnamed')).keys.includes(findingKey('outage', DOWN)),
       'empty-passes': async () =>
         verdict({ judged: [], byFamily: [], noSource: [] }, [], NO_HOLDS, 'empty-passes').rc === 1,
       'majors-never-red': async () =>
@@ -1499,7 +1731,7 @@ function scopeOf(env: NodeJS.ProcessEnv): ReadonlySet<string> | null {
 
 async function main(): Promise<number> {
   if (process.argv.includes('--selftest')) return selftest();
-  registerDrivers(realDrivers());
+  registerDrivers(recording(realDrivers()));
   const r = await check(REPO_ROOT, undefined, gateNowMs(), scopeOf(process.env));
   for (const l of r.out) console.log(l);
   const outsideFile = process.env[OUTSIDE_ENV];
@@ -1515,6 +1747,7 @@ async function main(): Promise<number> {
   const note = hubReader().credentialNote();
   if (note) console.log(`  ! ${note}`);
   for (const l of r.err) console.error(l);
+  for (const key of r.keys) emitFinding(key);
   return r.rc;
 }
 

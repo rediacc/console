@@ -327,7 +327,7 @@ async function build(mutant: ToolchainMutant | null): Promise<ControlCase[]> {
       [`uv-aarch64-apple-darwin.tar.gz`]: hex('4'),
     };
     const u = await plan('toolchain:uv', uvn, {
-      [`${GH}/repos/astral-sh/uv/releases?per_page=100`]: [
+      [`${GH}/repos/astral-sh/uv/releases?per_page=25`]: [
         release(uvn, '2026-10-01T00:00:00Z', sums),
       ],
     });
@@ -347,7 +347,7 @@ async function build(mutant: ToolchainMutant | null): Promise<ControlCase[]> {
     const aw = envVal(env, 'AWSCLI_VERSION');
     const awn = patchOf(aw);
     const awsAnswers = (withDarwin: boolean): Record<string, string | object> => ({
-      [`${GH}/repos/aws/aws-cli/releases?per_page=100`]: [],
+      [`${GH}/repos/aws/aws-cli/releases?per_page=25`]: [],
       [`${GH}/repos/aws/aws-cli/tags?per_page=100`]: [{ name: awn }, { name: aw }],
       [`${GH}/repos/aws/aws-cli/commits/${awn}`]: {
         commit: { committer: { date: '2026-10-01T00:00:00Z' } },
@@ -384,7 +384,7 @@ async function build(mutant: ToolchainMutant | null): Promise<ControlCase[]> {
       [`shfmt_v${n}_darwin_arm64`]: hex('9'),
     });
     const s = await plan('toolchain:shfmt', sfn, {
-      [`${GH}/repos/mvdan/sh/releases?per_page=100`]: [
+      [`${GH}/repos/mvdan/sh/releases?per_page=25`]: [
         release(`v${sfn}`, '2026-10-01T00:00:00Z', shfmt(sfn, '5')),
       ],
     });
@@ -398,7 +398,7 @@ async function build(mutant: ToolchainMutant | null): Promise<ControlCase[]> {
     );
     const sc = envVal(env, 'SHELLCHECK_VERSION');
     const sk = await plan('toolchain:shellcheck', patchOf(sc), {
-      [`${GH}/repos/koalaman/shellcheck/releases?per_page=100`]: [
+      [`${GH}/repos/koalaman/shellcheck/releases?per_page=25`]: [
         release(`v${patchOf(sc)}`, '2026-10-01T00:00:00Z'),
       ],
     });

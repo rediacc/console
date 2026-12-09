@@ -381,12 +381,12 @@ async function build(mutant: EmbedMutant | null): Promise<ControlCase[]> {
       draft: false,
     });
     const up = stubUpstream({
-      [`${GH}/repos/${SNAP}/releases?per_page=100`]: [
+      [`${GH}/repos/${SNAP}/releases?per_page=25`]: [
         rel(`v${next}`, '2026-10-13T14:06:03Z'),
         rel(`client/v${next}`, '2026-10-13T14:10:18Z'),
         rel(`v${cur}`, '2026-05-28T13:43:22Z'),
       ],
-      [`${GH}/repos/checkpoint-restore/criu/releases?per_page=100`]: [],
+      [`${GH}/repos/checkpoint-restore/criu/releases?per_page=25`]: [],
       [`${GH}/repos/checkpoint-restore/criu/tags?per_page=100`]: [
         { name: 'v99.1.0' },
         { name: 'v4.0.0' },

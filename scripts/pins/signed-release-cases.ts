@@ -54,7 +54,7 @@ async function driverCases(): Promise<ControlCase[]> {
     const version = leafCurrent(entry, ctx) ?? '';
     const url = `${spec.base.replaceAll('{version}', version)}/${spec.sums.replaceAll('{version}', version)}`;
     const up = stubUpstream({
-      [gh('/repos/opentofu/opentofu/releases?per_page=100')]: [
+      [gh('/repos/opentofu/opentofu/releases?per_page=25')]: [
         { tag_name: `v${version}`, published_at: '2026-01-01T00:00:00Z', assets: [] },
       ],
       [url]: f.sums,

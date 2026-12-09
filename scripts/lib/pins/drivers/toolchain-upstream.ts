@@ -202,6 +202,20 @@ interface RawRelease {
  * tags are read instead, each dated by its commit; only the `current`-newer ones are dated, so
  * the fallback costs a request per candidate rather than per tag.
  */
+/**
+ * THE PAGE SIZE OF A RELEASE LIST, and why it is not 100. GitHub answers 502 or 504 when it cannot build a page in about
+ * 10 s, and a release page costs what its assets cost. MEASURED 2026-12-09: opentofu/opentofu answered per_page=100 with
+ * HTTP 504 on every try (11.2 s, 11.4 s; ci:quick logged it as 502, 504 and a dropped socket on most runs since
+ * 2026-11-29), per_page=30 with 200 (10.3 MB, 4.9 s), and per_page=25 with 200 on each of pages 1 to 4 (8.2 to 8.6 MB,
+ * 4.2 to 4.8 s). The retry in scripts/lib/upstream.ts cannot clear a request the server can never answer in time, so
+ * check:ci-pin-freshness reported cli-tool:opentofu as an upstream outage on most runs (PLAN-local-load-github-feed.md
+ * LG10). The list is read in pages of RELEASES_PER_PAGE up to RELEASES_DEPTH releases, the depth the single per_page=100
+ * read had, stopping at the first short page; no early stop at the pinned release, since a newer major created before a
+ * backport of the pinned line sits on a later page and its line would go undated.
+ */
+const RELEASES_PER_PAGE = 25;
+const RELEASES_DEPTH = 100;
+
 export async function githubReleases(
   up: Upstream,
   repo: string,
@@ -209,8 +223,14 @@ export async function githubReleases(
   who: string,
   current: string | null
 ): Promise<GhRelease[]> {
-  const raw = await up.json(gh(`/repos/${repo}/releases?per_page=100`), who);
-  if (!Array.isArray(raw)) throw new UnreadableListing('the response is not a release list');
+  const raw: unknown[] = [];
+  for (let page = 1; raw.length < RELEASES_DEPTH; page++) {
+    const query = `per_page=${RELEASES_PER_PAGE}${page > 1 ? `&page=${page}` : ''}`;
+    const got = await up.json(gh(`/repos/${repo}/releases?${query}`), who);
+    if (!Array.isArray(got)) throw new UnreadableListing('the response is not a release list');
+    raw.push(...got);
+    if (got.length < RELEASES_PER_PAGE) break;
+  }
   const out: GhRelease[] = [];
   for (const r of raw as Array<RawRelease | null>) {
     if (!r?.tag_name || r.draft || r.prerelease || !r.tag_name.startsWith(prefix)) continue;
