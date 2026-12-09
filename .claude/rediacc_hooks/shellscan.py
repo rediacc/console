@@ -725,7 +725,21 @@ _PREFIX_COMMANDS = {
     "command": ("", {}, False),
     "builtin": ("", {}, False),
     "exec": ("a", {}, False),
-    "time": ("", {}, False),
+    # GNU time 1.9's options (`/usr/bin/time -f %e cmd`, `-o FILE`, `--format=FMT`); the bash keyword `time` takes only `-p` and is read apart (`_strip_prefixes`).
+    "time": (
+        "fo",
+        {
+            "format": "r",
+            "output": "r",
+            "append": "n",
+            "portability": "n",
+            "verbose": "n",
+            "quiet": "n",
+            "help": "n",
+            "version": "n",
+        },
+        True,
+    ),
     "nohup": ("", {"help": "n", "version": "n"}, True),
     "setsid": ("", {"ctty": "n", "fork": "n", "wait": "n", "help": "n", "version": "n"}, True),
     "env": (
@@ -783,6 +797,21 @@ _PREFIX_COMMANDS = {
         True,
     ),
     "nice": ("n", {"adjustment": "r", "help": "n", "version": "n"}, True),
+    # util-linux 2.41 `ionice`: with `-p`/`-P`/`-u` the operands are ids, not a command, and reading an id as a command names nothing.
+    "ionice": (
+        "cnpPu",
+        {
+            "class": "r",
+            "classdata": "r",
+            "pid": "r",
+            "pgid": "r",
+            "uid": "r",
+            "ignore": "n",
+            "help": "n",
+            "version": "n",
+        },
+        True,
+    ),
     "timeout": (
         "sk",
         {
@@ -828,6 +857,21 @@ _PREFIX_COMMANDS = {
     # `sshpass` (#ec63ff8c): the password, its file, its descriptor and the prompt take the next word; `-e` reads SSHPASS and takes none, so it must not swallow the `ssh` after it. Stripped like `sudo`, because no guard judges an `sshpass` run by that name and both ssh guards need the `ssh` behind it.
     "sshpass": ("pfdP", {}, False),
 }
+
+
+# A PREFIX REACHED BY PATH IS THE SAME PREFIX (#0d8da786, 2026-12-09). `/usr/bin/time -f %e python3 -c "<store write>"` walked as one run named `/usr/bin/time`, so block_agent_store_shell_write never read the Python behind it (rc 0). The prefixes that are programs on disk are opened by their basename too; the shell builtins (`command`, `builtin`, `exec`) are not, since a path to one is some other program.
+_PREFIX_PROGRAMS = frozenset(_PREFIX_COMMANDS) - {"command", "builtin", "exec"}
+
+
+def _prefix_key(value):
+    """The `_PREFIX_COMMANDS` key the command word `value` runs as: the word itself, the basename of a path to a prefix program (`/usr/bin/time`), or None when it is no prefix."""
+    if value in _PREFIX_COMMANDS:
+        return value
+    if "/" in value:
+        base = value.rsplit("/", 1)[-1]
+        if base in _PREFIX_PROGRAMS:
+            return base
+    return None
 
 
 # The prefix options that move the command (`env -C dir rm x` removes `dir/x`) or ARE the command (`env -S "rm x"` runs `rm x`).
@@ -2929,7 +2973,8 @@ def _strip_prefixes(words, found=None):
         name = _word_value(words[k])
         if name in _NOT_A_COMMAND:
             return [], prefixed
-        if name not in _PREFIX_COMMANDS:
+        name = _prefix_key(name)
+        if name is None:
             break
         if name == "command" and any(_word_value(w) in ("-v", "-V") for w in words[k + 1 : k + 3]):
             return [], prefixed
@@ -3128,8 +3173,8 @@ def _call_env(words, shell=None):
         k += 1
     if k == len(vals):
         return k > start, ops
-    while k < len(vals) and vals[k] in _PREFIX_COMMANDS:
-        name = vals[k]
+    while k < len(vals) and _prefix_key(vals[k]) is not None:
+        name = _prefix_key(vals[k])
         k += 1
         while k < len(vals):
             arg = vals[k]
@@ -3985,7 +4030,7 @@ class _Walker:
         via = tuple(
             _base(_word_value(w))
             for w in prefix_words[: len(prefix_words) - len(words)]
-            if _base(_word_value(w)) in _PREFIX_COMMANDS
+            if _prefix_key(_word_value(w)) is not None
         )
         name = _word_value(words[0])
         if name == "" or any(ch in name for ch in " \t\n"):
@@ -5902,12 +5947,15 @@ def _python_every_binding(tree):
                 put(leaf, None)
 
     def elements(expr):
-        """The literal elements `expr` iterates over (a list, tuple or set display, or a name bound once to one), else None."""
+        """The literal elements `expr` iterates over (a list, tuple or set display, the keys of a dict display with no `**`, or a name bound once to one), else None."""
         if isinstance(expr, ast.Name):
             values = list(bound_once.get(expr.id, ()))
             expr = values[0] if len(values) == 1 else None
         if isinstance(expr, (ast.List, ast.Tuple, ast.Set)):
             return list(expr.elts)
+        # Iterating a dict yields its keys (#0d8da786: `all((W / rel).exists() for rel in FILES)` left `rel` unread, which withdrew the temp-rooted reading of `for rel, body in FILES.items(): (W / rel).write_text(body)` and refused this guard's own suite).
+        if isinstance(expr, ast.Dict) and None not in expr.keys:
+            return list(expr.keys)
         return None
 
     # A name holds its literal elements only while nothing else touches it (review c57154f8.2): every occurrence other than its one plain assignment is a loop's iterable (`for x in L`, `for k, v in D.items()`). A subscript store, an augmented assignment, a method call (`L.append(...)`), a pass to a function or a second binding of any kind leaves it unread.
@@ -8181,7 +8229,10 @@ _TRACKED_CACHE: dict = {}
 
 
 def _tracked_unchanged(target):
-    """True only when a checkout tracks `target` AND its working copy matches HEAD (review b922f15c.3): `git status --porcelain --ignored` prints nothing for exactly that file, and prints `??`, `!!`, ` M` or `M ` for an untracked, ignored, edited or staged one. Outside any checkout git fails, which is False."""
+    """True only when a checkout tracks `target` AND its working copy matches HEAD (review b922f15c.3): `git status --porcelain --ignored` prints nothing for exactly that file, and prints `??`, `!!`, ` M` or `M ` for an untracked, ignored, edited or staged one. Outside any checkout git fails, which is False.
+
+    The file asked about is the one a run EXECUTES, links followed (#0d8da786): a tracked, unchanged symlink to an untracked script outside the checkout reported clean, so that script's store write ran unread (rc 0, 2026-12-09)."""
+    target = os.path.realpath(target)
     stat = os.stat(target)
     key = (target, stat.st_mtime_ns, stat.st_size)
     if key not in _TRACKED_CACHE:

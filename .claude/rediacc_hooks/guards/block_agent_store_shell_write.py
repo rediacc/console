@@ -2,7 +2,7 @@
 
 WHY (review finding 896a95d5.3). These stores are event logs their readers fold without asking who wrote a line. `wl_reggate.retire()` checks a `retire` line's `ASKED:` minute against the transcript before it appends, but `paid_sigs` cannot when it reads, so a hand-typed `retire` with a well-formed stamp pays a debt; a hand-typed worklist event ticks an item no verb checked. This is the pre-bash half of the agent store row of `_write_rules.ROWS`; `block_guarded_path_edit` refuses the Edit/Write half from the same row.
 
-THE SANCTIONED WRITERS ARE PROCESSES, so most pass without an exception list: `worklist.py --tick ...`, `python3 -m rediacc_ci.ops.dmarc_reports --log` and the Stop hook write through Python whose command words name no store path, and no reading below takes an interpreter's argv as a write. The one admission is for a hook script run BY PATH (`python3 .claude/hooks/stop/worklist.py`, or the script itself through its shebang): the script a run executes is `shellscan.script_target`'s answer (every prefix command and literal `cd` already applied), and the worklist verbs' own source writes these stores, so a run whose script lives under `.claude/hooks/` is not judged by its program text, but only when that script is tracked by git and identical to HEAD (`_write_rules.pristine`, failing closed on any git error): a new or edited script there is read like any other. A `mv` whose SOURCE is a store (`_write_rules.moved_store`) is refused too, since moving a log away empties it; `cp` of a store is a read. A redirect, `tee` or copy added to that same command is still refused, because those records are judged whatever the run is.
+THE SANCTIONED WRITERS ARE PROCESSES, so most pass without an exception list: `worklist.py --tick ...`, `python3 -m rediacc_ci.ops.dmarc_reports --log` and the Stop hook write through Python whose command words name no store path, and no reading below takes an interpreter's argv as a write. A script run BY PATH (`python3 .claude/hooks/stop/worklist.py`, `timeout 120 python3 scripts/dev/unblock_facts.py --mark-run`, or a script through its shebang) is read by the walk's one rule (`shellscan.interpreter_program`): a script git tracks whose working copy matches HEAD, links followed, is reviewed code and is not read at all, wherever it lives, so the verbs whose own source writes these stores run; a new, edited, staged or ignored script, or a tracked link to a file outside the checkout, is read like any other (#0d8da786: this guard once kept a second admission of its own for `.claude/hooks/` only, which the walk's rule already covered). A `mv` whose SOURCE is a store (`_write_rules.moved_store`) is refused too, since moving a log away empties it; `cp` of a store is a read. A redirect, `tee` or copy added to that same command is still refused, because those records are judged whatever the run is. Every prefix the walk strips is stripped by path too (`/usr/bin/time -f %e`, `/usr/bin/timeout 60`), so a wrapper hides no interpreter.
 
 WHAT COUNTS AS A WRITE, read by the lexer and never by a regex over the raw text, so `cat`, `jq`, `grep`, `wc`, `git diff`, `git add` and `git commit -- <store>` all pass:
   - every record of the chain's one walk (`shellscan.event_write_records`): an output redirect, `tee`, an in-place `sed`/`perl`, a copier (`cp`, `mv`, `install`, `rsync`, `ln`) placed where the tool places it, an output option, an unlisted command's word (`touch`), `truncate`, `rm`, and a string target of a Python program's write call; each judged where it LANDS, symlinks followed and a glob expanded, so `cd agent/reggate && echo x >> main.jsonl` and a link to a store are both the store. A pathspec of a restoring git verb is the restore guards' to judge, not this one's;
@@ -41,8 +41,6 @@ MESSAGE = RULE.message[1]
 # A store directory named in text (an unexpanded word, a line of code). Looser than STORE_PATH on purpose: the text is not a path yet, so its boundary is any non-path character.
 # The store directory names end at `/` or a non-name character, so a sibling such as agent/reggate-old is no store (review 9a1b346a.1).
 STORE_TEXT = re.compile(r"(?<![\w.-])agent/(?:reggate|worklist|ledgers)(?:/|(?![\w.-]))")
-# A hook script run by path: the worklist verbs and the hook processes, whose own source writes the stores.
-SANCTIONED_SCRIPT = re.compile(r"(\A|/)\.claude/hooks/[^\0]+\.py\Z")
 INTERPRETERS = shellscan.INTERPRETER_NAMES
 _PATH_MAX = shellscan.PATH_MAX
 _GLOB, _UNEXPANDED = frozenset("*?["), frozenset("$`")
@@ -100,18 +98,12 @@ def _unexpanded_store(word):
     return bool(STORE_TEXT.search(word))
 
 
-def _sanctioned(run, cwd):
-    """Is the script `run` executes (`shellscan.script_target`, links followed) a hook script under `.claude/hooks/` that git tracks and that is identical to HEAD?"""
-    target = shellscan.script_target(run, cwd)
-    return bool(target) and _write_rules.pristine(os.path.realpath(target), SANCTIONED_SCRIPT)
-
-
 def _code_writes_store(code):
     return any(STORE_TEXT.search(line) and WRITE_CODE.search(line) for line in code.splitlines())
 
 
 # PYTHON IS JUDGED BY THE PATH IT OPENS, NOT BY THE LINE (#a43284ad, operator ruling 2026-12-07). The line reading refused a heredoc editing tests/fixtures/guards/block_live_proof_ledger_shell_write.json because one line held a fixture row naming a ledger path beside `json.dump(d, open(p, "w"))`, where `p` is the fixture.
-# Python that parses is read by its write calls instead: the path expression each one writes (an `open` with a writing mode, a Path's `.open`/`.write_text`/`.unlink`/`.rename`, `os.replace`, `shutil.copy`/`move`, `os.open`, `os.remove`), every name in it resolved through the assignments, loop targets and `with` bindings the program makes, and judged by STORE_TEXT. A store path in a literal the program only writes AS DATA is no store write. A literal handed to a command runner (`os.system`, `subprocess.*`, `os.popen`) is a shell command: it is refused when it holds write code beside a store path (`_code_writes_store`) or redirects, tees or appends into a store (`_SHELL_STORE_WRITE`).
+# Python that parses is read by its write calls instead: the path expression each one writes (an `open` with a writing mode, a Path's `.open`/`.write_text`/`.unlink`/`.rename`, `os.replace`, `shutil.copy`/`move`, `os.open`, `os.remove`), every name in it resolved through the assignments, loop targets and `with` bindings the program makes, and judged by STORE_TEXT. A store path in a literal the program only writes AS DATA is no store write. A literal handed to a command runner (`os.system`, `subprocess.*`, `os.popen`) is a shell command: it is refused when it holds write code beside a store path (`_code_writes_store`) or writes one by the walk's own reading of it as a command (`_shell_writes_store`).
 # The mode letters that write, and every letter a mode may hold, read as characters of a parsed mode string, never as a pattern over text.
 _PY_WRITE_MODE = frozenset("wax+")
 _PY_MODE_CHARS = frozenset("rwaxbtU+")
@@ -169,11 +161,6 @@ _PY_PATH_BUILDERS = frozenset(
 )
 _PY_PATH_MODULES = frozenset(("os", "path", "pathlib"))
 _PY_PATH_KEYWORDS = frozenset(("file", "path", "src", "dst", "target"))
-# A shell redirect, `tee` or append in a string a command runner takes, aimed at a store (review e8851dda.4: a single `>` holds no WRITE_CODE token). `tee` counts only where a command starts (the string's start, a new line, `|`, `;`, `&`, `(` or a backtick) or anywhere after a launcher word and its options (`sudo -u root tee`, review 4c19d6ef.1), so the word in `grep tee <store>` is no write (review 9a1b346a.1).
-_SHELL_STORE_WRITE = re.compile(
-    r"(?:>>?|>\||(?:^|[\n|;&(`]|\b(?:sudo|xargs|env|command|exec|nohup|time)\b[^\n|;&]*?)\s*tee\b(?:\s+-\S+)*)"
-    r"\s*['\"]?[^\s'\";|&]*(?<![\w.-])agent/(?:reggate|worklist|ledgers)(?:/|(?![\w.-]))"
-)
 _PY_RESOLVE_DEPTH = 4
 
 
@@ -296,8 +283,18 @@ def _py_bindings(tree):
     return bound
 
 
-def _py_store_write(code, env=None):
-    """Does Python `code` write a store, judged by the paths its write calls open? None when it does not parse, which leaves the line reading to judge it. `env` is the run's command-line environment (`shellscan.python_temp_rooted` reads its TMPDIR, TEMP and TMP)."""
+def _shell_writes_store(text, cwd):
+    """Does `text`, a string a Python command runner takes, write a store when run as a shell command from `cwd`? Read by the walk's own records (`shellscan.write_records`), so a redirect, `tee` behind any prefix (`sudo -u root tee`, `timeout 5 tee`, `stdbuf -oL tee`) and a copy into a store write one, and `grep tee <store>` or `timeout 5 grep tee <store>` reads (#0d8da786: a regex with a hand list of seven launchers missed `timeout` and `stdbuf`, and read the second `tee` as a write)."""
+    if not STORE_TEXT.search(text):
+        return False
+    return any(
+        w.how in _HOW and not _opens_no_file(w) and _lands_on_store(w.path)
+        for w in shellscan.write_records(text, cwd)
+    )
+
+
+def _py_store_write(code, env=None, cwd="."):
+    """Does Python `code` write a store, judged by the paths its write calls open? None when it does not parse, which leaves the line reading to judge it. `env` is the run's command-line environment (`shellscan.python_temp_rooted` reads its TMPDIR, TEMP and TMP); `cwd` is where a command-runner string it hands to a shell starts."""
     try:
         tree = ast.parse(code)
     except (SyntaxError, ValueError, RecursionError, MemoryError):
@@ -397,7 +394,7 @@ def _py_store_write(code, env=None):
         if name in _PY_RUNNERS:
             for arg in [*node.args, *(k.value for k in node.keywords)]:
                 if any(
-                    _code_writes_store(t) or _SHELL_STORE_WRITE.search(t)
+                    _code_writes_store(t) or _shell_writes_store(t, cwd)
                     for t in texts(arg, 0, set())
                 ):
                     return True
@@ -407,8 +404,6 @@ def _py_store_write(code, env=None):
 def _offending(cmd, cwd, records):
     """A short description of the first hand write to a store in `cmd`, or ""."""
     for write in records:
-        if write.how == "interpreter" and _sanctioned(write.run, cwd):
-            continue
         name = write.run.name.rsplit("/", 1)[-1] if write.run is not None else "a command"
         if write.how in _HOW and not _opens_no_file(write) and _lands_on_store(write.path):
             return _HOW[write.how] % {"path": write.path, "name": name}
@@ -423,9 +418,12 @@ def _offending(cmd, cwd, records):
         shebang = shellscan.shebang_interpreter(run, cwd)
         if shebang and shebang.startswith(INTERPRETERS) and not name.startswith(INTERPRETERS):
             name = shebang
-        if not name.startswith(INTERPRETERS) or _sanctioned(run, cwd):
+        if not name.startswith(INTERPRETERS):
             continue
         text, kind = shellscan.interpreter_program(run, cmd, cwd)
+        # A script run by path that the walk does not read (tracked and unchanged, or absent) is reviewed code or nothing, and its argv is data handed to it: `worklist.py --update <me> <id> "os.replace >> agent/ledgers/x.jsonl"` writes no store (#0d8da786).
+        if kind is None and shellscan.script_target(run, cwd):
+            continue
         argv = " ".join(run.argv)
         if kind == "unjudgeable":
             if STORE_TEXT.search(argv) or STORE_TEXT.search(cmd):
@@ -436,7 +434,7 @@ def _offending(cmd, cwd, records):
         if kind == "inline" and text:
             code = text
         if name.startswith("python") and text and kind in ("stdin", "file", "inline"):
-            verdict = _py_store_write(text, run.env)
+            verdict = _py_store_write(text, run.env, cwd)
             if verdict is not None:
                 if verdict or (kind != "inline" and _code_writes_store(argv)):
                     return "%s code writing a store" % name

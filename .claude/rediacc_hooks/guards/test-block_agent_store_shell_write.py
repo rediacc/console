@@ -50,15 +50,22 @@ for rel in (".claude/hooks/stop/wl_probe.py", "tools/forge.py"):
 
 # The admission is for a script git tracks and has not changed: the world is a repository holding wl_probe.py as committed, wl_edit.py committed and then edited, and wl_new.py never added.
 (WORLD / ".claude/hooks/stop/wl_edit.py").write_text(_FORGER, encoding="utf-8")
+# Outside `.claude/hooks/` the rule is the same (#0d8da786, `scripts/dev/unblock_facts.py --mark-run`): tools/kept.py committed and unchanged, tools/edited.py committed and then edited, and tools/link.py a committed link to the never-added tools/forge.py, which git reports clean while the file it runs is unreviewed.
+for rel in ("tools/kept.py", "tools/edited.py"):
+    (WORLD / rel).write_text(_FORGER, encoding="utf-8")
+(WORLD / "tools/link.py").symlink_to(WORLD / "tools" / "forge.py")
 _GIT = ["git", "-c", "core.hooksPath=/dev/null", "-c", "user.name=t", "-c", "user.email=t@t"]
+_TRACKED = [".claude/hooks/stop/wl_probe.py", ".claude/hooks/stop/wl_edit.py"]
 for step in (
     ["init", "-q"],
-    ["add", ".claude/hooks/stop/wl_probe.py", ".claude/hooks/stop/wl_edit.py"],
+    ["add", *_TRACKED, "tools/kept.py", "tools/edited.py", "tools/link.py"],
     ["commit", "-q", "--no-verify", "-m", "world"],
 ):
     subprocess.run([*_GIT, "-C", str(WORLD), *step], check=True, capture_output=True)
 (WORLD / ".claude/hooks/stop/wl_edit.py").write_text(_FORGER + "# edited\n", encoding="utf-8")
+(WORLD / "tools/edited.py").write_text(_FORGER + "# edited\n", encoding="utf-8")
 (WORLD / ".claude/hooks/stop/wl_new.py").write_text(_FORGER, encoding="utf-8")
+_STORE_PY = "python3 -c \"open('agent/ledgers/effort-outcomes.jsonl', 'a').write('x')\""
 
 WORLD_CASES = [
     ("an untracked new script under .claude/hooks", "python3 .claude/hooks/stop/wl_new.py", True),
@@ -98,6 +105,66 @@ WORLD_CASES = [
         False,
     ),
     ("read through a link to the reggate directory", "cat rg/main.jsonl", False),
+    # A tracked script unchanged from HEAD runs wherever it lives; an edited one, an untracked one and a tracked link out of the checkout are read (#0d8da786).
+    (
+        "a tracked unchanged script outside .claude/hooks behind timeout",
+        "timeout 120 python3 tools/kept.py > /tmp/x 2>/tmp/y",
+        False,
+    ),
+    (
+        "a tracked unchanged script handed store text as data",
+        "python3 tools/kept.py --mark-fixed 'os.replace >> agent/ledgers/x.jsonl' abc",
+        False,
+    ),
+    (
+        "an untracked script handed the same text",
+        "python3 tools/forge.py --mark-fixed 'os.replace >> agent/ledgers/x.jsonl' abc",
+        True,
+    ),
+    ("a tracked script edited since HEAD", "timeout 120 python3 tools/edited.py", True),
+    ("a tracked link to a writer outside the checkout", "python3 tools/link.py", True),
+    ("inline python appending to a ledger", _STORE_PY, True),
+    # A prefix reached by path, or with option values, hides no interpreter (#0d8da786: `/usr/bin/time -f %e` did).
+    ("inline python behind /usr/bin/time -f", "/usr/bin/time -f %e " + _STORE_PY, True),
+    (
+        "an untracked writer behind /usr/bin/time -f and timeout",
+        "/usr/bin/time -f %e timeout 120 python3 tools/forge.py",
+        True,
+    ),
+    ("inline python behind time -o FILE -a", "X=1 time -o /tmp/t -a " + _STORE_PY, True),
+    ("inline python behind time --format=", "/usr/bin/time --format=%e -p " + _STORE_PY, True),
+    (
+        "inline python behind stacked wrappers by path",
+        "/usr/bin/nice -n 5 /usr/bin/ionice -c 3 /usr/bin/stdbuf -oL /usr/bin/timeout -s KILL 60 "
+        + _STORE_PY,
+        True,
+    ),
+    (
+        "a harmless program behind /usr/bin/time -f",
+        "/usr/bin/time -f %e python3 -c 'print(1)'",
+        False,
+    ),
+    (
+        "a tracked unchanged script behind /usr/bin/time -f and timeout",
+        "/usr/bin/time -f %e timeout 120 python3 tools/kept.py",
+        False,
+    ),
+    # A runner string is read as the shell command it is: a `tee` behind any prefix writes, a `tee` operand of grep reads.
+    (
+        "a runner tees into a store behind timeout",
+        "python3 -c \"import os; os.system('echo x | timeout 5 tee agent/reggate/main.jsonl')\"",
+        True,
+    ),
+    (
+        "a runner tees into a store behind stdbuf",
+        "python3 -c \"import os; os.system('echo x | stdbuf -oL tee -a agent/reggate/main.jsonl')\"",
+        True,
+    ),
+    (
+        "a runner greps a store for tee behind timeout",
+        "python3 -c \"import os; os.system('timeout 5 grep tee agent/reggate/main.jsonl')\"",
+        False,
+    ),
     # A module's `open(path, mode)` writes its first argument, not the module (review 2ee20b8c.1).
     (
         "gzip appends to a store",
