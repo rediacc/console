@@ -200,3 +200,134 @@ def test_systemd_run_does_not_expand_the_wrapped_command():
     )
     assert "--expand-environment=no" in argv[: argv.index("sh")]
     assert argv[-3:] == ["sh", "-c", "echo ${HOME}"]
+
+
+# --- the core split (agent/plans/PLAN-local-load-github-feed.md R2, box LG2): heavy runs on the performance threads, panes on the efficient cores ---
+
+POOLS = lw.Pools(heavy="0-15", pane="16-23")
+CPUSET = ALL | {"cpuset"}
+QUICK = ["tsx", "scripts/ci-runner/quick-clone.ts"]
+PROOF = ["/repo/run.sh", "worktree", "proof", "cycle", "--me", "d778be9d"]
+LEASE_ROOT = pathlib.Path("/repo/.claude/worktrees/d778be9d-1")
+
+
+def _pool_plan(argv, root=pathlib.Path("/repo"), controllers=CPUSET, pools=POOLS, **kw):
+    kw.setdefault("bus", True)
+    return lw.plan(argv, root, {}, _which(True), controllers, 64 * GIB, pools=pools, **kw)
+
+
+def _scope_props(argv):
+    return [argv[i + 1] for i, a in enumerate(argv) if a == "-p"]
+
+
+def test_a_heavy_run_lands_in_the_heavy_pool_when_cpuset_is_delegated():
+    argv, _env, note = _pool_plan(["vitest", "run"], heavy=True)
+    assert argv[0] == "/usr/bin/systemd-run"
+    assert "--slice=%s" % lw.HEAVY_SLICE in argv[: argv.index("vitest")]
+    assert "AllowedCPUs=0-15" in _scope_props(argv)
+    assert note is None
+
+
+def test_without_cpuset_a_heavy_run_keeps_todays_scope_and_says_so_once():
+    argv, _env, note = _pool_plan(["vitest", "run"], controllers=ALL, heavy=True)
+    today, _e, _n = lw.plan(
+        ["vitest", "run"],
+        pathlib.Path("/repo"),
+        {},
+        _which(True),
+        ALL,
+        64 * GIB,
+        heavy=True,
+        bus=True,
+    )
+    assert argv == today
+    assert not any(p.startswith("AllowedCPUs=") for p in _scope_props(argv))
+    assert not any(a.startswith("--slice=") for a in argv)
+    assert note is not None
+    assert "\n" not in note
+    assert "cpuset" in note
+    assert "docs/workstation-oom-survival.md" in note
+
+
+def test_a_lease_run_keeps_its_low_weight_inside_the_heavy_pool():
+    argv, _env, note = _pool_plan(["./run.sh", "x"], root=LEASE_ROOT)
+    props = _scope_props(argv)
+    assert "CPUWeight=20" in props
+    assert "AllowedCPUs=0-15" in props
+    assert note is None
+
+
+def test_a_ci_quick_run_outweighs_the_leases_in_the_heavy_pool():
+    argv, _env, _note = _pool_plan(QUICK, heavy=True)
+    props = _scope_props(argv)
+    assert "CPUWeight=%d" % lw.QUICK_WEIGHT in props
+    assert lw.QUICK_WEIGHT > 20
+    assert "AllowedCPUs=0-15" in props
+
+
+def test_without_cpuset_a_ci_quick_run_keeps_todays_weight():
+    argv, _env, note = _pool_plan(QUICK, controllers=ALL, heavy=True)
+    assert not any(p.startswith("CPUWeight=") for p in _scope_props(argv))
+    assert "cpuset" in note
+
+
+def test_a_proof_run_lands_in_the_heavy_pool_uncapped():
+    argv, env, note = _pool_plan(PROOF)
+    assert argv[0] == "/usr/bin/systemd-run"
+    assert argv[-len(PROOF) :] == PROOF
+    props = _scope_props(argv)
+    assert props == ["AllowedCPUs=0-15"]
+    assert "--slice=%s" % lw.HEAVY_SLICE in argv
+    assert lw.MARK not in env
+    assert env.get(lw.POOL_MARK) == "1"
+    assert note is None
+
+
+def test_without_cpuset_a_proof_run_stays_plain_and_says_so_once():
+    argv, env, note = _pool_plan(PROOF, controllers=ALL)
+    assert argv == PROOF
+    assert lw.MARK not in env
+    assert env.get(lw.POOL_MARK) == "1"
+    assert "cpuset" in note
+    assert "\n" not in note
+
+
+def test_a_host_with_no_core_split_keeps_todays_scope_silently():
+    argv, _env, note = _pool_plan(["vitest", "run"], pools=None, heavy=True)
+    assert not any(p.startswith("AllowedCPUs=") for p in _scope_props(argv))
+    assert not any(a.startswith("--slice=") for a in argv)
+    assert note is None
+    argv, _env, note = _pool_plan(PROOF, pools=None)
+    assert argv == PROOF
+    assert note is None
+
+
+def _sysfs(tmp_path, core=None, atom=None):
+    for name, cpus in (("cpu_core", core), ("cpu_atom", atom)):
+        if cpus is not None:
+            (tmp_path / name).mkdir()
+            (tmp_path / name / "cpus").write_text(cpus + "\n")
+    return tmp_path
+
+
+def test_core_pools_read_the_hybrid_split(tmp_path):
+    assert lw.core_pools({}, _sysfs(tmp_path, "0-15", "16-23")) == POOLS
+
+
+def test_core_pools_are_none_on_a_host_without_the_split(tmp_path):
+    assert lw.core_pools({}, _sysfs(tmp_path)) is None
+
+
+def test_core_pools_are_none_with_only_one_core_type(tmp_path):
+    assert lw.core_pools({}, _sysfs(tmp_path, core="0-7")) is None
+
+
+def test_core_pools_take_the_overrides(tmp_path):
+    env = {"REDIACC_HEAVY_CPUS": "0-7", "REDIACC_PANE_CPUS": "8-11"}
+    assert lw.core_pools(env, _sysfs(tmp_path)) == lw.Pools(heavy="0-7", pane="8-11")
+    with pytest.raises(ValueError, match="REDIACC_HEAVY_CPUS"):
+        lw.core_pools({"REDIACC_HEAVY_CPUS": "all"}, _sysfs(tmp_path, "0-15", "16-23"))
+
+
+def test_the_live_core_pools_read_without_error():
+    assert lw.core_pools({}) is None or isinstance(lw.core_pools({}), lw.Pools)

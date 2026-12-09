@@ -9,6 +9,8 @@ WHAT IT DOES. Every scope this module makes is `systemd-run --user --scope` with
 
 LIMITS. Derived from MemTotal unless set: `MemoryMax` = 40%, `MemorySwapMax` = 6.25% (24.4 / 3.8 GiB on a 61 GiB host); the scope carries no ManagedOOMPreference: on 2026-12-09 `avoid` made systemd-oomd kill the operator's desktop app and the session bus instead of the landing check. The oomd policy rides the memory cap and is measured on systemd 259: `systemd-run --user --scope` accepts all three properties, `oomctl` lists the scope as monitored, and a test scope throttled to 48% pressure was killed by oomd on its own 20% limit after its 5 s duration (journal: `Killed .../run-p2277167-i203480381.scope due to memory pressure for ... being 48.81% > 20.00% for > 5s`); a leaf scope is its own kill candidate. The measurement behind the caps: libvirt's `machine.slice` is capped at 28 GiB (about 46% of that host), the largest single gate peak in `.ci/cache/gate-durations.json` is 8.4 GiB (`check:ci-account-backup` at 24 workers; `check:test-cli` 7.3 GiB at 13), and the 24 largest gate peaks sum to 76 GiB, which is why an uncapped full run can overrun the host. The ci runner reads the scope's limit back (`scripts/lib/host-memory.mjs`), admits gates only into 75% of the headroom left under it, and sizes an elastic gate's worker grant by memory as well as cores (`scripts/ci-runner/pool.ts`, `WORKER_MB` per granted worker). `REDIACC_SCOPE_MEMORY_MAX` and `REDIACC_SCOPE_MEMORY_SWAP_MAX` override one each, in systemd's syntax (`20G`, `512M`, a byte count, or `infinity`).
 
+CORE SPLIT. On a hybrid CPU the runs are split by core type (agent/plans/PLAN-local-load-github-feed.md R2): every scope this module makes lands in the heavy pool, `rediacc-heavy.slice` (systemd nests it under `rediacc.slice`) with `AllowedCPUs` on the performance threads (`/sys/devices/cpu_core/cpus`, 0-15 on the i9-12900), and the agent panes belong on the efficient cores (`/sys/devices/cpu_atom/cpus`, 16-23; box LG4 of that plan confines them). The scopes of the heavy pool are siblings in one slice, so their `CPUWeight` decides the share: a lease run keeps 20, a `--heavy` run the default 100, and a ci:quick run (`scripts/ci-runner/quick-clone.ts`) gets 1000. A `./run.sh worktree proof` run, which builds and drives the proof tree, lands in the heavy pool too, with no memory cap and no weight change. `REDIACC_HEAVY_CPUS` and `REDIACC_PANE_CPUS` override the two sets in cpuset list syntax (`0-7`, `0-3,8`). `AllowedCPUs` takes effect only once the user manager delegates the cpuset controller (a root drop-in, docs/workstation-oom-survival.md); until `cpuset` appears in its `cgroup.controllers`, every run keeps the scope it had before the split, and one stderr line says cpuset is not delegated. A host with no core split keeps that scope silently.
+
 FALLBACK. When MemTotal is unreadable and no override is set, no memory cap can be derived: a lease keeps its CPU-weight scope, a `--heavy` run goes unscoped, and one stderr line says so. When `systemd-run` is missing, the user manager does not delegate the controllers the scope needs, or there is no user session bus (CI runners, containers), the command runs unwrapped, still with the worker cap of a lease, and one line on stderr says why.
 
 NESTING AND THE GUARD. A run already inside a memory-capped `run-*.scope` (read from `/proc/self/cgroup` and that scope's `memory.max`, `in_capped_scope`) or carrying `REDIACC_LEASE_WEIGHTED` runs as it is, so a wrapped command that starts another wrapped command makes one scope, not two. Agent shells run in the terminal pane's own scope, which carries no cap, so a bare `npx vitest` there runs uncapped: the pre-bash guard `block_uncapped_heavy_run` refuses each heavy run (`heavy_reason`: vitest, pytest, tsc, esbuild, `astro build`, a gate, test, build or lint npm script, `tsx scripts/gates/...`) whenever this module could cap it (`cap_blocker` is None) and the agent's shell is not already capped, and names the wrapped form `python3 <root>/.ci/rediacc_ci/dev/lease_weight.py --heavy <root> <command>` (`capped_form`). `npm run ci` and `npm run ci:quick` wrap themselves in package.json; `vm` and `vm:check` are never heavy.
@@ -23,12 +25,27 @@ import shlex
 import shutil
 import subprocess
 import sys
+from typing import NamedTuple
 
 WEIGHT = "CPUWeight=20"
 WORKERS = "4"
 MARK = "REDIACC_LEASE_WEIGHTED"
 UNWEIGHTED_VERBS = ("vm:check", "vm")
 NOT_LEASES = ("landing",)
+
+# The core split (module docstring, CORE SPLIT): the slice every scope of the heavy pool joins through `systemd-run --slice`.
+HEAVY_SLICE = "rediacc-heavy.slice"
+QUICK_WEIGHT = 1000
+QUICK_ENTRY = "scripts/ci-runner/quick-clone.ts"
+PROOF_VERB = ("worktree", "proof")
+# Set on a proof run once it is placed (or found unplaceable), so run.sh's re-exec of that run happens once.
+POOL_MARK = "REDIACC_HEAVY_POOL"
+POOL_ENV = (("heavy", "REDIACC_HEAVY_CPUS", "cpu_core"), ("pane", "REDIACC_PANE_CPUS", "cpu_atom"))
+CPU_LIST = re.compile(r"^\d+(?:-\d+)?(?:,\d+(?:-\d+)?)*$")
+CPUSET_NOTE = (
+    "lease_weight: cpuset not delegated to the user manager; the run keeps every CPU instead of the heavy pool %s"
+    " (docs/workstation-oom-survival.md names the drop-in)"
+)
 
 # Fractions of MemTotal; the module docstring gives the measurement behind each. No MemoryHigh: its throttling is the pressure that made oomd kill the desktop.
 MAX_FRACTION = 0.40
@@ -79,6 +96,32 @@ def delegated_controllers(path=None):
 def cpu_delegated(path=None):
     """True when the user manager's cgroup lists the cpu controller."""
     return "cpu" in delegated_controllers(path)
+
+
+class Pools(NamedTuple):
+    """The two CPU sets of the core split, each in cpuset list syntax."""
+
+    heavy: str
+    pane: str
+
+
+def core_pools(env, sysfs="/sys/devices"):
+    """The `Pools` of this host: each set from its override in `env`, else from the kernel's hybrid core list (`cpu_core/cpus`, `cpu_atom/cpus` under `sysfs`). None when either set is unknown, as on a host with one core type. Raises ValueError on an override that is no CPU list."""
+    sets = {}
+    for name, var, pmu in POOL_ENV:
+        value = env.get(var, "").strip()
+        if value:
+            if not CPU_LIST.match(value):
+                raise ValueError("%s=%r is not a CPU list (e.g. 0-15, 0-3,8)" % (var, value))
+        else:
+            try:
+                value = pathlib.Path(sysfs, pmu, "cpus").read_text(encoding="utf-8").strip()
+            except OSError:
+                value = ""
+        if not CPU_LIST.match(value):
+            return None
+        sets[name] = value
+    return Pools(**sets)
 
 
 def mem_total_bytes(path="/proc/meminfo"):
@@ -221,13 +264,16 @@ def plan(
     is_lease=is_lease_root,
     bus=None,
     scoped=False,
+    pools=None,
 ):
-    """The (argv, env, note) to run. A lease root (unless the verb is `vm:check`) or a `heavy` run is wrapped in one user scope carrying the memory limits, plus the low CPU weight for a lease; anything else, or a run already inside such a scope, is unchanged. `note` is the one stderr line of a fallback, else None; it is also set when no memory limit is known (MemTotal unreadable, no override), where a heavy run goes unscoped and a lease keeps its CPU-weight scope without a memory cap."""
+    """The (argv, env, note) to run. A lease root (unless the verb is `vm:check`) or a `heavy` run is wrapped in one user scope carrying the memory limits, plus the low CPU weight for a lease; anything else, or a run already inside such a scope, is unchanged. With `pools` and a delegated cpuset controller that scope lands in the heavy pool (`pool_placement`), and a proof run gets a scope carrying only that placement. `note` is the stderr text of a fallback, else None; it is also set when no memory limit is known (MemTotal unreadable, no override), where a heavy run goes unscoped and a lease keeps its CPU-weight scope without a memory cap, and when the cpuset controller is not delegated."""
     env = dict(env)
     if env.get(MARK) or scoped:
         return list(argv), env, None
     lease = is_lease(root) and not any(a in UNWEIGHTED_VERBS for a in argv[1:2])
     if not (lease or heavy):
+        if tuple(argv[1:3]) == PROOF_VERB and not env.get(POOL_MARK):
+            return proof_plan(argv, env, which, controllers, pools, bus)
         return list(argv), env, None
     env[MARK] = "1"
     if lease:
@@ -260,14 +306,51 @@ def plan(
         )
     if not (has_bus(env) if bus is None else bus):
         return list(argv), env, "lease_weight: no user session bus" + tail
-    props = ([WEIGHT] if lease else []) + memory
+    pool_slice, cpus, pool_note = pool_placement(controllers, pools)
+    weight = [WEIGHT] if lease else []
+    if cpus and heavy and any(a.endswith(QUICK_ENTRY) for a in argv):
+        weight = ["CPUWeight=%d" % QUICK_WEIGHT]
+    notes = [n for n in (uncapped, pool_note) if n]
+    return _scope(runner, pool_slice, weight + cpus + memory, argv), env, "\n".join(notes) or None
+
+
+def pool_placement(controllers, pools):
+    """(slice flags, properties, note) placing a scope in the heavy pool: `["--slice=rediacc-heavy.slice"]` and `["AllowedCPUs=<heavy>"]` when `pools` is known and the cpuset controller is delegated, nothing and the cpuset note when it is not delegated, nothing at all on a host with no core split."""
+    if pools is None:
+        return [], [], None
+    if "cpuset" not in controllers:
+        return [], [], CPUSET_NOTE % pools.heavy
+    return ["--slice=" + HEAVY_SLICE], ["AllowedCPUs=" + pools.heavy], None
+
+
+def proof_plan(argv, env, which, controllers, pools, bus):
+    """A `./run.sh worktree proof` run: a scope in the heavy pool carrying nothing else, or the run unchanged with the fallback's note. `POOL_MARK` is set either way, so the run.sh this re-runs does not re-exec into the wrapper again; `MARK` is not, so a `--heavy` run inside it still gets its memory cap."""
+    env[POOL_MARK] = "1"
+    pool_slice, cpus, note = pool_placement(controllers, pools)
+    if not cpus:
+        return list(argv), env, note
+    runner = which("systemd-run")
+    if not runner:
+        return list(argv), env, "lease_weight: systemd-run not found; the proof run keeps every CPU"
+    if not (has_bus(env) if bus is None else bus):
+        return list(argv), env, "lease_weight: no user session bus; the proof run keeps every CPU"
+    return _scope(runner, pool_slice, cpus, argv), env, None
+
+
+def _scope(runner, options, props, argv):
+    """The `systemd-run --user --scope` argv starting `argv` with `options` and one `-p` per property of `props`."""
     flags = [x for p in props for x in ("-p", p)]
     # `--expand-environment=no`: systemd-run otherwise expands `${...}` in the command (systemd 254+), corrupting a wrapped `sh -c` script.
-    return (
-        [runner, "--user", "--scope", "--quiet", "--expand-environment=no", *flags, *argv],
-        env,
-        uncapped,
-    )
+    return [
+        runner,
+        "--user",
+        "--scope",
+        "--quiet",
+        "--expand-environment=no",
+        *options,
+        *flags,
+        *argv,
+    ]
 
 
 def finish(rc, cmd):
@@ -298,6 +381,7 @@ def main(argv):
             mem_total_bytes(),
             heavy=heavy,
             scoped=in_capped_scope(),
+            pools=core_pools(os.environ),
         )
     except ValueError as exc:
         sys.stderr.write("lease_weight: %s\n" % exc)
