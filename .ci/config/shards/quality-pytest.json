@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-08T22:57:39.638Z",
+  "generatedAt": "2026-12-09T00:37:38.703Z",
   "legs": [
     {
       "index": 1,
@@ -1102,7 +1102,8 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_silent_waivers.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_stop_speed_metas.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_tick_evidence_shapes.py",
-        "pytest:.claude/rediacc_hooks/tests/test_wl_unlanded_line.py"
+        "pytest:.claude/rediacc_hooks/tests/test_wl_unlanded_line.py",
+        "pytest:.claude/rediacc_hooks/tests/test_write_guard_hole_sweep.py"
       ]
     },
     {
