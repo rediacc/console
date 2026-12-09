@@ -312,8 +312,8 @@ Memory is not the only shared resource. A ci:quick run needs about 23,000 CPU-se
 
 **Core split on a hybrid CPU (R2).** On nuc12dcmi9 (i9-12900) CPUs 0-15 are the 8 performance cores with two threads each (5.0 GHz) and CPUs 16-23 are the 8 efficient cores (3.8 GHz). The ruling is a split into two pools:
 
-- Pane pool, CPUs 16-23: Claude panes and everything they start (planned, LG4).
-- Heavy pool, CPUs 0-15: the CI run, lease writers, proof builds and the local KVM VMs, with the ci:quick run at a high `CPUWeight` (for example 1000) over the lease weight of 20 (planned, LG2; the VMs are covered by `machine.slice` below).
+- Pane pool, CPUs 16-23: Claude panes and everything they start (pane_scope.py, landed).
+- Heavy pool, CPUs 0-15: the CI run, lease writers, proof builds and the local KVM VMs, with the ci:quick run at a high `CPUWeight` (for example 1000) over the lease weight of 20 (lease_weight.py, landed; the VMs are covered by `machine.slice` below).
 
 The core types of any machine are listed by the kernel. The files are absent on a CPU that is not hybrid, and then no split is needed.
 
@@ -356,7 +356,19 @@ systemctl show machine.slice -p AllowedCPUs   # reads AllowedCPUs=0-15
 
 `set-property` writes a drop-in under `/etc/systemd/system.control/machine.slice.d/`, like the memory caps of section 5. Undo with `sudo rm /etc/systemd/system.control/machine.slice.d/50-AllowedCPUs.conf && sudo systemctl daemon-reload`.
 
-**Slices and scopes (planned, LG2 and LG4).** `.ci/rediacc_ci/dev/lease_weight.py` already starts one `systemd-run --user --scope` per heavy or lease run with `MemoryMax`, `MemorySwapMax` and an oomd policy. LG2 adds `AllowedCPUs=0-15` to those scopes and LG4 sets `AllowedCPUs=16-23` on the tmux scope or slice that panes start in (the pane scope is `tmux-spawn-<uuid>.scope` under `app.slice`, see section 3). Both apply the property only when `cpuset` is delegated. Otherwise the run keeps its scope and one stderr line says cpuset is not delegated and names this document. To check a pool on another machine:
+**Slices and scopes (landed: 4ac7b986b0, 8b382635ad).** `.ci/rediacc_ci/dev/lease_weight.py` starts one `systemd-run --user --scope` per heavy or lease run with `MemoryMax`, `MemorySwapMax`, an oomd policy and `AllowedCPUs` of the performance cores, inside `rediacc-heavy.slice`. `.ci/rediacc_ci/dev/pane_scope.py` sets `AllowedCPUs` of the efficient cores on the tmux scope a pane starts in (`tmux-spawn-<uuid>.scope` under `app.slice`, see section 3). Both read the core sets from `/sys/devices/cpu_core/cpus` and `/sys/devices/cpu_atom/cpus`, so a machine with other core numbers needs no edit. Without `cpuset` delegated, nothing fails: the run keeps its memory scope on every CPU and one stderr line says cpuset is not delegated and names this document. A machine without hybrid cores keeps the old scopes and prints nothing.
+
+**After the re-login, once per machine.** The panes that already exist are not moved by the delegation, and tmux needs hooks for new ones:
+
+```bash
+python3 <checkout>/.ci/rediacc_ci/dev/pane_scope.py --all                       # move the existing panes
+python3 <checkout>/.ci/rediacc_ci/dev/pane_scope.py --tmux-hooks >> ~/.tmux.conf  # new panes, windows and sessions
+cat /sys/fs/cgroup/user.slice/user-$(id -u).slice/user@$(id -u).service/cgroup.controllers   # lists cpuset
+grep Cpus_allowed_list /proc/self/status                                         # in a pane: the efficient cores
+python3 <checkout>/.ci/rediacc_ci/dev/lease_weight.py --heavy <checkout> grep Cpus_allowed_list /proc/self/status   # the performance cores
+```
+
+On nuc12dcmi9 (i9-12900) on 2026-12-09 these read `cpuset cpu io memory pids`, `16-23` and `0-15`. To check a pool on another machine:
 
 ```bash
 cat /proc/self/cgroup                                    # which scope a shell is in
