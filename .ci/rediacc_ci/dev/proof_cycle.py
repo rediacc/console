@@ -10,7 +10,7 @@ THE STEPS, one `step <name> rc=<n> [detail]` stdout line each. The work runs as 
   2. `preflight`, before any build or deploy: a box whose check has deploy `unrecorded` (`www-smoke`) is HELD and named, never run; for every other box the VM phases its ladder charges are read the way the recorder reads them and each distinct phase set is judged once with `vm_tier.admit` over the snapshot tree (a proof tree whose receipts refuse reads the main checkout's). A phase set no receipt admits ADDS the vm lane, whether or not `vm` is a target.
   3. `prepare`, once and shared by every lane: the shared package, CLI and renet builds in the proof tree (`rediacc_ci.core.local_common prepare-cli`).
   4. The lanes, all at once:
-     - `vm`, when `vm` is a target or the preflight added it: the receipt-first backup drills when no backup receipt admits the snapshot tree (`drills`), the kept clone of the PROOF TREE seated at the snapshot (`prepareClone` of scripts/ci-runner/quick-clone.ts, no gate lane), then one pinned `vm_check --commit <snapshot> --changed` in the proof tree. A phase set still unadmitted after a green vm prints a red `ladder` line (the phases, the refusal, the waiting boxes and the full `vm_check --commit` command).
+     - `vm`, when `vm` is a target or the preflight added it: the receipt-first backup drills when no backup receipt admits the snapshot tree (`drills`), the kept clone of the PROOF TREE seated at the snapshot (`prepareClone` of scripts/ci-runner/quick-clone.ts, no gate lane), then one pinned `vm_check --commit <snapshot> --changed` in the proof tree. When a waiting ladder needs the account side alone, that run is split: `--sides account` first, so those boxes start early, then `--sides renet`, whose receipt pairs with the account one into one full proof of the snapshot (vm_tier, A NARROWED PAIR); the full run follows only when the snapshot still holds no full proof of its sha. A phase set still unadmitted after a green vm prints a red `ladder` line (the phases, the refusal, the waiting boxes and the full `vm_check --commit` command).
      - `bench` then `live:bench`: `deploy_bench` (for a `bench-cache` check) and `deploy_proxy --target bench` (for a `bench-proxy-cache` check) from the proof tree when a collected bench box needs one, then the bench boxes. A red deploy reds the bench boxes only.
      - `live:<target>`, one lane per other live target of `--targets`: the target's boxes recorded one by one with `live_proof record --write --ledger-root <main checkout>` from the proof tree.
      In every target lane a box with no ladder phase starts at once; a ladder-charged box starts once the vm lane is green, and a red vm reds only the ladder-charged boxes whose `Needs:` waits on the VM (`verified-vmcheck`, or a need unknown or malformed): a ladder-charged `none` or `bench-deploy` box still runs and the recorder judges its ladder itself (consultant ruling 2026-12-07; with no `vm` target every box starts at once). A red box does not stop its target's other boxes, and a red lane stops no other lane.
@@ -303,6 +303,8 @@ BACKUP_DRILLS = ("backup", "backup-onprem")
 
 # The phase set of a ladder that needs only the account side.
 ACCOUNT_SIDE = frozenset({"account"})
+# The side the vm lane runs alone after a green account run, so the two narrowed receipts pair into one full proof (vm_tier, A NARROWED PAIR).
+RENET_SIDE = frozenset({"renet"})
 
 
 def backup_receipt(tree, tree_id):
@@ -376,6 +378,15 @@ def head_tree_of(tree):
     if done.timed_out:
         raise CycleRefusedError(git_bounded.stderr_text(done))
     return done.stdout.strip() if done.returncode == 0 else ""
+
+
+def full_receipt(tree, sha):
+    """`(ok, why)`: whether the proof tree's archive of its HEAD tree is one full VERIFIED proof of `sha` (`vm_tier.full_proof`): a full run, or the account and renet runs of this snapshot paired into one."""
+    root = pathlib.Path(tree)
+    head_tree = head_tree_of(root)
+    if not head_tree:
+        return False, "%s has no HEAD tree" % root
+    return vm_tier.full_proof(vm_tier.read_archive(root, head_tree), sha)
 
 
 def ladder_admit(tree, main, phases):
@@ -538,6 +549,8 @@ class Runners:
     seat: Callable[[Any, str], int] = run_seat
     phases: Callable[[Any, LiveBox], Collection[str]] = box_phases
     admit: Callable[[Any, Any, Collection[str]], tuple[bool, str]] = ladder_admit
+    # `full(tree, sha)` answers `(ok, why)`: the snapshot holds one full VERIFIED proof of `sha`.
+    full: Callable[[Any, str], tuple[bool, str]] = full_receipt
     rows: Callable[[Any], list[dict]] = ledger_rows
     snapshot: Callable[[Any], dict | None] = worktree_proof.read_snapshot
     lock: Callable[[str], Any] = worktree_proof.proof_lock
@@ -715,7 +728,7 @@ def _vm_lane(ctx, targets, gate, missing):
                 out.append((VM, early))
                 green = True
                 return out
-            result = _vm_step(ctx, asked, missing)
+            result = _renet_after(ctx, asked, missing, early)
             out.append((VM, result))
             if result.rc != 0:
                 return out
@@ -964,7 +977,7 @@ def _preflight(ctx, boxes, vm_asked):
 
 
 def _account_first(ctx, asked, missing, gate):
-    """None when no missing ladder needs the account side alone; else the Outcome of `vm_check --commit <sha> --changed --sides account`, run first so the ladders that need only that side open their gate (`gate.open_ladder`) before the renet battery. `_vm_lane` returns on a red account run without the full run; on a green one it skips the full `--changed` run when vm is not in --targets and every waiting ladder is now admitted, and otherwise runs it (a renet-narrowed record could not replace a VERIFIED same-tree account receipt, vm_tier.narrowed_replace_refusal)."""
+    """None when no missing ladder needs the account side alone; else the Outcome of `vm_check --commit <sha> --changed --sides account`, run first so the ladders that need only that side open their gate (`gate.open_ladder`) before the renet battery. `_vm_lane` returns on a red account run with nothing more; on a green one it stops there when vm is not in --targets and every waiting ladder is now admitted, and otherwise runs the renet side alone (`_renet_after`)."""
     early = [ladder for ladder in missing if ladder.phases == ACCOUNT_SIDE]
     if not early:
         return None
@@ -975,6 +988,23 @@ def _account_first(ctx, asked, missing, gate):
     for ladder in early:
         gate.open_ladder(ladder.phases, ladder.ok)
     return result
+
+
+def _renet_after(ctx, asked, missing, early):
+    """The vm step's Outcome after the account run `early` (None: no account run, so the full `--changed` run as before). After a green account run, `vm_check --commit <sha> --changed --sides renet`: its VERIFIED receipt pairs with the account run's into one full proof of the snapshot (operator ruling ASKED:2026-12-09T08:20Z, vm_tier A NARROWED PAIR), so the account legs run once. When the snapshot then holds no full proof of the sha (`Runners.full`: the pair was refused, as for two runs of different commits), the full run follows, as it did before the pair."""
+    if early is None:
+        return _vm_step(ctx, asked, missing)
+    renet = _vm_step(ctx, asked, missing, sides=RENET_SIDE)
+    detail = "%s, then %s" % (early.detail, renet.detail)
+    if renet.rc != 0:
+        return Outcome(renet.rc, detail)
+    whole, why = ctx.runners.full(ctx.tree, ctx.sha)
+    if whole:
+        return Outcome(0, "%s; %s" % (detail, why))
+    full = _vm_step(ctx, asked, missing)
+    return Outcome(
+        full.rc, "%s; no full proof of the pair (%s), so %s" % (detail, why, full.detail)
+    )
 
 
 def _vm_step(ctx, asked, missing, sides=None):

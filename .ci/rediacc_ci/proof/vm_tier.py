@@ -30,6 +30,8 @@ THE VERIFIED CHAIN (V2). `vm:check --changed` diffs against the newest commit on
 
 A NARROWED RECEIPT (`vm:check --sides <side>[,<side>]`). A run may narrow its required phases to the named sides; it records `trigger.narrowed` (`sides` named, `dropped` the required sides it did not run, `areas` the touched areas it left unjudged, all of them when renet is not named), while `trigger.sides` keeps naming every side the change touched. Admission needs no trust in the narrowing: a dropped side did not run, so the receipt is `phase-missing` for it, and THE VERIFIED CHAIN refuses to leave a dropped side to the receipt's base (`chain-touched` when the side changed since that base, `chain-narrowed` otherwise), so `verified_base_admits` never takes such a commit as a diff base for that side either. A narrowed run never replaces a same-tree VERIFIED archive that ran a side it did not (`narrowed_replace_refusal`): vm_check keeps its record at `runs/<runId>/receipt.json` instead.
 
+A NARROWED PAIR (operator ruling ASKED:2026-12-09T08:20Z, worklist #a618a72d). Two VERIFIED `--sides` runs of the SAME commit, one per side, are one full proof: the proof cycle runs the account side alone first, so its account-ladder boxes start early, then the renet side alone, instead of a full run that repeats the account legs. When the second run is VERIFIED and the archive its `narrowed_replace_refusal` keeps is the first, `pair_refusal` admits the pair only on the same `head` (the frozen snapshot's sha), the same tree, inputs, `inputsBy`, submodules and renet build, the same `trigger.sides` and `trigger.verifiedBase`, clean on both, neither an `--only`, merged or paired receipt, the ran sides disjoint and together covering every side the change touched. `pair` then builds one receipt (both runs' rows, the union of the phases, surfaces, areas and legs, no `trigger.narrowed`) that records both runs in `paired`, and vm_check writes it as the tree's archive and `receipt.json`, where every reader of a VERIFIED receipt (`admit`, the push guards, the stop hooks, the recorder) reads it as it reads a full run's. `validate` holds `paired` to the receipt it sits in (two runs, each with the receipt's head, tree and inputs, disjoint sides whose union is the phases that ran), so a pair of two commits reads as no receipt at all. Any other second run keeps its record under `runs/` as before, and the proof cycle then takes the full run.
+
 PER-PHASE ADMISSION (agent/plans/PLAN-proof-tree.md D2). A receipt may record `inputsBy` (`surfaces.inputs_by`: one digest per VM phase over that phase's surfaces and its own instrument) beside the whole-tier `inputs`. `admit(..., inputs_by=...)` takes the judged tree's per-phase digests, and a receipt then also matches when every CHARGED side (`sides`, at least one) has an equal `inputsBy` digest (`receipt.phase_inputs_match`), so an account-only commit no longer voids a receipt for a renet-only push, box or live row. A receipt without `inputsBy`, a judge that passes none, or an empty `sides` is judged on the tree and the whole-tier `inputs` alone, as before. A receipt that matches on its charged phases but did not run one of them reads as `phase-missing`, so THE VERIFIED CHAIN rescues it exactly as it rescues a same-tree receipt: a would-be `other-inputs` reaches the chain only when every charged phase matches. `Chain.digest_by` carries the per-phase digests of each base tree down the chain.
 """
 
@@ -76,6 +78,8 @@ BUILD_KEYS = ("built", "modified", "sha256")
 CHAIN_MAX = 8
 # The trigger key a `vm:check --sides` run records its narrowing under (module docstring, A NARROWED RECEIPT).
 NARROWED = "narrowed"
+# The receipt key a narrowed pair records its two runs under (module docstring, A NARROWED PAIR).
+PAIRED = "paired"
 _RUN_ID = re.compile(r"[A-Za-z0-9_-][A-Za-z0-9_.-]*")
 _BODY = (
     "reason",
@@ -194,6 +198,7 @@ def validate(receipt: object) -> list[str]:
     errors.extend(_verified_base_errors(receipt.get("trigger")))
     errors.extend(_narrowed_errors(receipt.get("trigger")))
     errors.extend(_merged_errors(receipt))
+    errors.extend(_paired_errors(receipt))
     errors.extend(R.inputs_by_errors(receipt))
     errors.extend(_legs_errors(receipt))
     return errors
@@ -261,6 +266,150 @@ def narrowed_replace_refusal(existing: dict[str, Any] | None, new: dict[str, Any
             " and ".join(more),
         )
     )
+
+
+# The fields both runs of a narrowed pair must share: the commit, its tree and every input the guard keys a receipt on.
+PAIR_SAME = ("head", "tree", "inputs", R.INPUTS_BY, "submodules")
+
+
+def pair_refusal(first: dict[str, Any], second: dict[str, Any]) -> str | None:
+    """Why the VERIFIED narrowed runs `first` and `second` are not one full proof, or None when they are (module docstring, A NARROWED PAIR). PURE."""
+    for name, run in (("the archived run", first), ("this run", second)):
+        if run.get("status") != VERIFIED:
+            return "%s %s is %s, not VERIFIED" % (name, run.get("runId"), run.get("status"))
+        if not isinstance((run.get("trigger") or {}).get(NARROWED), dict):
+            return "%s %s is not a --sides run" % (name, run.get("runId"))
+        extra = [k for k in ("only", "merged", PAIRED) if k in run]
+        if extra:
+            return "%s %s carries %s" % (name, run.get("runId"), ", ".join(extra))
+        if run.get("dirty") is not False:
+            return "%s %s was not taken on a clean tree" % (name, run.get("runId"))
+    if first.get("head") != second.get("head"):
+        return (
+            "the runs proved different commits (%s and %s); a pair counts only on one snapshot"
+            % (
+                str(first.get("head"))[:12],
+                str(second.get("head"))[:12],
+            )
+        )
+    for key in PAIR_SAME:
+        if first.get(key) != second.get(key):
+            return "the runs differ in %s" % key
+    if build_of(first) != build_of(second):
+        return "the runs differ in the renet build"
+    one, two = first.get("trigger") or {}, second.get("trigger") or {}
+    for key in ("sides", "verifiedBase"):
+        if one.get(key) != two.get(key):
+            return "the runs differ in trigger.%s" % key
+    ran_one, ran_two = _ran_sides(first), _ran_sides(second)
+    if ran_one & ran_two:
+        return "both runs ran the %s phase" % " and ".join(sorted(ran_one & ran_two))
+    short = sorted(frozenset(s for s in one.get("sides") or () if s in SIDES) - ran_one - ran_two)
+    if short:
+        return "neither run ran the %s phase the change touched" % " and ".join(short)
+    legs_one, legs_two = first.get("legs") or {}, second.get("legs") or {}
+    clash = sorted(k for k in set(legs_one) & set(legs_two) if legs_one[k] != legs_two[k])
+    if clash:
+        return "the runs record different %s legs" % ", ".join(clash)
+    return None
+
+
+def _pair_entry(run: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "runId": run.get("runId"),
+        "head": run.get("head"),
+        "tree": run.get("tree"),
+        "inputs": run.get("inputs"),
+        "sides": sorted(_ran_sides(run)),
+        "startedAt": run.get("startedAt"),
+        "finishedAt": run.get("finishedAt"),
+    }
+
+
+def pair(first: dict[str, Any], second: dict[str, Any]) -> dict[str, Any]:
+    """The one VERIFIED receipt the narrowed runs `first` (archived) and `second` (this run) make together, carrying both in `paired` (module docstring, A NARROWED PAIR). Raises ValueError when `pair_refusal` refuses them or the result fails `validate`. PURE."""
+    refusal = pair_refusal(first, second)
+    if refusal is not None:
+        raise ValueError("not a narrowed pair: %s" % refusal)
+    trigger = {k: v for k, v in (second.get("trigger") or {}).items() if k != NARROWED}
+    trigger["areas"] = sorted(
+        set((first.get("trigger") or {}).get("areas") or ())
+        | set((second.get("trigger") or {}).get("areas") or ())
+    )
+    phases = {}
+    for side in SIDES:
+        a = (first.get("phases") or {}).get(side) or {}
+        b = (second.get("phases") or {}).get(side) or {}
+        phases[side] = {
+            "required": bool(a.get("required") or b.get("required")),
+            "ran": bool(a.get("ran") or b.get("ran")),
+        }
+    gateway_run = first if "account" in _ran_sides(first) else second
+    teardowns = [r.get("teardown") or {} for r in (first, second)]
+    merged = {
+        **second,
+        "status": VERIFIED,
+        "reason": None,
+        "surfaces": sorted(set(first.get("surfaces") or ()) | set(second.get("surfaces") or ())),
+        "trigger": trigger,
+        "phases": phases,
+        "areas": {**(first.get("areas") or {}), **(second.get("areas") or {})},
+        "gateway": gateway_run.get("gateway"),
+        "forks": list(first.get("forks") or []) + list(second.get("forks") or []),
+        "steps": list(first.get("steps") or []) + list(second.get("steps") or []),
+        "teardown": {
+            "ok": all(t.get("ok") for t in teardowns),
+            "leftovers": [x for t in teardowns for x in t.get("leftovers") or []],
+        },
+        "startedAt": first.get("startedAt"),
+        "wallMs": int(first.get("wallMs") or 0) + int(second.get("wallMs") or 0),
+        PAIRED: [_pair_entry(first), _pair_entry(second)],
+    }
+    legs = {**(first.get("legs") or {}), **(second.get("legs") or {})}
+    if legs:
+        merged["legs"] = legs
+    errors = validate(merged)
+    if errors:
+        raise ValueError("the narrowed pair is not a valid receipt: " + "; ".join(errors))
+    return merged
+
+
+def _paired_errors(receipt: dict[str, Any]) -> list[str]:
+    """`paired` held to the receipt it sits in (module docstring, A NARROWED PAIR): exactly two runs, each of the receipt's head, tree and inputs, with disjoint sides whose union is the phases the receipt ran."""
+    if PAIRED not in receipt:
+        return []
+    entries = receipt[PAIRED]
+    if not (isinstance(entries, list) and len(entries) == 2):
+        return ["paired is not a list of two runs"]
+    errors: list[str] = []
+    if receipt.get("status") not in (VERIFIED, NOT_VERIFIED):
+        errors.append(f"a {receipt.get('status')} receipt carries no pair")
+    if isinstance((receipt.get("trigger") or {}).get(NARROWED), dict):
+        errors.append("a paired receipt carries no trigger.narrowed")
+    errors.extend(f"a paired receipt carries no {k}" for k in ("only", "merged") if k in receipt)
+    seen: set[str] = set()
+    for n, entry in enumerate(entries):
+        where = f"paired[{n}]"
+        if not isinstance(entry, dict):
+            errors.append(f"{where} is not an object")
+            continue
+        if not isinstance(entry.get("runId"), str) or not entry["runId"]:
+            errors.append(f"{where} names no runId")
+        errors.extend(
+            f"{where}.{key} is not the receipt's {key}"
+            for key in ("head", "tree", "inputs")
+            if entry.get(key) != receipt.get(key)
+        )
+        sides = entry.get("sides")
+        if not (isinstance(sides, list) and sides and all(s in SIDES for s in sides)):
+            errors.append(f"{where}.sides is not a non-empty list of {', '.join(SIDES)}")
+            continue
+        if seen & set(sides):
+            errors.append(f"{where}.sides repeats a side the other run ran")
+        seen |= set(sides)
+    if receipt.get("status") == VERIFIED and seen != set(_ran_sides(receipt)):
+        errors.append("paired sides are not the phases the receipt ran")
+    return errors
 
 
 def build_of(receipt: dict[str, Any]) -> dict[str, Any] | None:
@@ -699,9 +848,37 @@ def _judge(
     )
 
 
+def full_proof(receipt: dict[str, Any] | None, head: str) -> tuple[bool, str]:
+    """`(ok, why)`: whether `receipt` is one full VERIFIED proof of commit `head`: VERIFIED, of that head, and dropping no side the change touched (a full run, a narrowed pair, or a `--sides` run that named every touched side). The proof cycle asks it after the renet run that should have paired with the account run. PURE."""
+    if receipt is None:
+        return False, "no receipt is archived for the snapshot tree"
+    run_id = receipt.get("runId")
+    if receipt.get("status") != VERIFIED:
+        return False, "receipt %s is %s" % (run_id, receipt.get("status"))
+    if receipt.get("head") != head:
+        return False, "receipt %s proved %s, not %s" % (
+            run_id,
+            str(receipt.get("head"))[:12],
+            head[:12],
+        )
+    dropped = narrowed_dropped(receipt)
+    if dropped:
+        return False, "receipt %s dropped the %s phase with --sides" % (
+            run_id,
+            " and ".join(sorted(dropped)),
+        )
+    how = "a narrowed pair" if PAIRED in receipt else "one run"
+    return True, "receipt %s proves %s whole (%s)" % (run_id, head[:12], how)
+
+
 def _ran_sides(receipt: dict[str, Any]) -> frozenset[str]:
     phases = receipt.get("phases") or {}
     return frozenset(s for s in SIDES if (phases.get(s) or {}).get("ran"))
+
+
+def ran_sides(receipt: dict[str, Any]) -> frozenset[str]:
+    """The sides whose phase `receipt` ran."""
+    return _ran_sides(receipt)
 
 
 def _chained(

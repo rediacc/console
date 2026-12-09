@@ -119,6 +119,8 @@ class Fake:
         self.vm_saw = None
         # The sha the snapshot file names; a test swaps it to fake a re-freeze mid-cycle.
         self.snap_sha = SHA
+        # True fakes a renet run whose receipt does not pair with the account run's (vm_tier.pair_refusal), so the snapshot holds no full proof.
+        self.pair_refused = False
 
     def log(self, *call):
         with self.lock:
@@ -146,6 +148,13 @@ class Fake:
         return self.rcs.get("prepare", 0)
 
     def vm(self, _tree, sha, sides=None):
+        if sides and tuple(sorted(sides)) == ("renet",):
+            # The renet run is the long one after an account run: it ends the battery, and its receipt pairs into a full proof unless `pair_refused`.
+            self.log("vm", sha, ("renet",))
+            if self.vm_hook:
+                self.vm_hook()
+            self.log("vm-renet-unpaired" if self.pair_refused else "vm-end")
+            return self.rcs.get("vm-renet", 0)
         if sides:
             self.log("vm", sha, tuple(sorted(sides)))
             self.log("vm-sides-end")
@@ -193,6 +202,14 @@ class Fake:
             ok = self.admits.pop(0) if len(self.admits) > 1 else self.admits[0]
         return ok, "ok" if ok else LADDER_WHY
 
+    def full(self, _tree, sha):
+        self.log("full", sha)
+        with self.lock:
+            whole = ("vm-end",) in self.calls
+        return whole, "receipt run-x proves %s whole" % sha[
+            :12
+        ] if whole else "receipt run-x dropped the renet phase with --sides"
+
     def record(self, _tree, _main, box, _me):
         self.log("record", box.target, box.sig)
         rc = self.rcs.get(box.sig, 0)
@@ -227,6 +244,7 @@ class Fake:
             seat=self.seat,
             phases=self.box_phases,
             admit=self.admit,
+            full=self.full,
             rows=lambda _m: list(self.ledger),
             snapshot=lambda _t: {"sha": self.snap_sha, "behind": 0},
         )
@@ -528,9 +546,37 @@ def test_an_account_ladder_box_is_recorded_before_the_full_vm_run_ends(repo):
     assert fake.vm_saw
     calls = fake.calls
     assert ("vm", SHA, ("account",)) in calls
-    assert calls.index(("vm", SHA, ("account",))) < calls.index(("vm", SHA))
+    # Operator ruling ASKED:2026-12-09T08:20Z: the account side once, then renet alone; the two receipts pair into one full proof, so no full run repeats the account legs.
+    assert calls.index(("vm", SHA, ("account",))) < calls.index(("vm", SHA, ("renet",)))
+    assert ("vm", SHA) not in calls
     assert calls.index(("record", "bench", "aaaa0001")) < calls.index(("vm-end",))
     assert calls.index(("record", "hostinger", "bbbb0002")) > calls.index(("vm-end",))
+    assert step_of(out, "vm") == ["vm", "rc=0"]
+    assert "--sides account" in line_of(out, "vm")
+    assert "--sides renet" in line_of(out, "vm")
+
+
+def test_a_renet_run_that_does_not_pair_falls_back_to_the_full_run(repo):
+    """The renet receipt does not pair with the account one (two runs of different commits, vm_tier.pair_refusal), so the snapshot holds no full proof: the full run follows, as before the pair."""
+    fake = sided_fake(repo)
+    fake.pair_refused = True
+    rc, out = cycle(repo, fake)
+    assert rc == 0, out
+    calls = fake.calls
+    assert calls.index(("vm", SHA, ("account",))) < calls.index(("vm", SHA, ("renet",)))
+    assert calls.index(("vm", SHA, ("renet",))) < calls.index(("vm", SHA))
+    assert "no full proof of the pair" in line_of(out, "vm")
+    assert ("record", "hostinger", "bbbb0002") in calls
+
+
+def test_a_red_renet_run_after_the_account_run_stops_without_the_full_run(repo):
+    fake = sided_fake(repo, rcs={"vm-renet": 1})
+    rc, out = cycle(repo, fake)
+    assert rc == 1, out
+    assert ("vm", SHA, ("renet",)) in fake.calls
+    assert ("vm", SHA) not in fake.calls
+    assert step_of(out, "vm") == ["vm", "rc=1"]
+    assert ("record", "hostinger", "bbbb0002") not in fake.calls
 
 
 def test_an_account_only_ladder_without_vm_in_targets_skips_the_full_vm_run(repo):
@@ -547,7 +593,7 @@ def test_an_account_only_ladder_without_vm_in_targets_skips_the_full_vm_run(repo
     assert ("record", "bench", "aaaa0001") in fake.calls
 
 
-def test_control_a_renet_ladder_without_vm_in_targets_still_runs_the_full_vm_run(repo):
+def test_control_a_renet_ladder_without_vm_in_targets_still_runs_the_renet_side(repo):
     fake = Fake(
         repo.parent / "console-proof",
         boxes=(BENCH_BOX, LADDER_BOX),
@@ -556,13 +602,25 @@ def test_control_a_renet_ladder_without_vm_in_targets_still_runs_the_full_vm_run
     )
     rc, out = cycle(repo, fake, targets=["bench", "hostinger"])
     assert rc == 0, out
-    assert ("vm", SHA) in fake.calls
+    assert ("vm", SHA, ("renet",)) in fake.calls
+    assert ("record", "hostinger", "bbbb0002") in fake.calls
 
 
-def test_a_red_full_vm_run_still_records_the_account_ladder_box(repo):
-    fake = sided_fake(repo, rcs={"vm": 1})
+def test_a_red_renet_run_still_records_the_account_ladder_box(repo):
+    fake = sided_fake(repo, rcs={"vm-renet": 1})
     rc, _out = cycle(repo, fake)
     assert rc == 1
+    assert ("record", "bench", "aaaa0001") in fake.calls
+    assert ("record", "hostinger", "bbbb0002") not in fake.calls
+
+
+def test_a_red_full_run_after_an_unpaired_renet_run_still_records_the_account_ladder_box(repo):
+    fake = sided_fake(repo, rcs={"vm": 1})
+    fake.pair_refused = True
+    rc, out = cycle(repo, fake)
+    assert rc == 1
+    assert ("vm", SHA) in fake.calls
+    assert step_of(out, "vm") == ["vm", "rc=1"]
     assert ("record", "bench", "aaaa0001") in fake.calls
     assert ("record", "hostinger", "bbbb0002") not in fake.calls
 

@@ -7441,3 +7441,48 @@ def test_a_sides_run_never_replaces_a_same_tree_verified_archive_that_ran_more_s
     records = list((folder / receipt_mod.RUNS_DIR).glob("*/receipt.json"))
     narrowed = [json.loads(p.read_text()) for p in records]
     assert [r["trigger"].get("narrowed", {}).get("sides") for r in narrowed] == [["account"]]
+
+
+def test_an_account_run_then_a_renet_run_of_one_commit_pair_into_one_full_receipt(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Operator ruling ASKED:2026-12-09T08:20Z (worklist #a618a72d): `--sides account`, then `--sides renet` on the same commit, write one paired receipt that admits both sides, as a full run does. CONTROL: the account run alone is phase-missing for renet."""
+    world = make_world(tmp_path)
+    rc, out, first = run_sides(tmp_path, monkeypatch, world, set(), "--sides", "account")
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert receipt_mod.admit(world.root, TREE, DIGEST, {"renet"}).code == "phase-missing"
+    world = make_world(tmp_path)
+    rc, out, latest = run_sides(tmp_path, monkeypatch, world, set(), "--sides", "renet")
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert "are one full proof" in out, out
+    assert [e["runId"] for e in latest["paired"]] == [first["runId"], latest["paired"][1]["runId"]]
+    assert "narrowed" not in latest["trigger"]
+    assert latest["phases"]["account"]["ran"]
+    assert latest["phases"]["renet"]["ran"]
+    archive = json.loads((world.root / receipt_mod.CACHE_DIR / ("%s.json" % TREE)).read_text())
+    assert archive == latest
+    assert receipt_mod.admit(world.root, TREE, DIGEST, {"account", "renet"}).ok
+    assert receipt_mod.full_proof(latest, latest["head"])[0]
+
+
+def test_a_renet_run_of_another_commit_does_not_pair_with_the_account_archive(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The archived account run proved another commit of the same tree: no pair, the renet record goes to runs/ only, and the archive stays."""
+    world = make_world(tmp_path)
+    rc, out, first = run_sides(tmp_path, monkeypatch, world, set(), "--sides", "account")
+    assert rc == vm_check.EXIT_VERIFIED, out
+    folder = world.root / receipt_mod.CACHE_DIR
+    archive = folder / ("%s.json" % TREE)
+    moved = {**first, "head": "7" * 40}
+    archive.write_text(json.dumps(moved), encoding="utf-8")
+    (folder / receipt_mod.LATEST).write_text(json.dumps(moved), encoding="utf-8")
+    before = archive.read_bytes()
+    world = make_world(tmp_path)
+    rc, out, latest = run_sides(tmp_path, monkeypatch, world, set(), "--sides", "renet")
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert "different commits" in out, out
+    assert "runs/ only" in out, out
+    assert archive.read_bytes() == before
+    assert "paired" not in latest
+    assert receipt_mod.admit(world.root, TREE, DIGEST, {"renet"}).code == "phase-missing"

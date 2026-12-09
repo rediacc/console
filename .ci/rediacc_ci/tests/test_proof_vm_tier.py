@@ -1754,3 +1754,170 @@ def test_a_narrowed_run_never_replaces_a_same_tree_verified_archive_that_ran_mor
     plain = copy.deepcopy(narrowed)
     del plain["trigger"]["narrowed"]
     assert rc.narrowed_replace_refusal(full, plain) is None
+
+
+# --------------------------------------------------------------------------- the narrowed pair (operator ruling ASKED:2026-12-09T08:20Z)
+
+
+def pair_account(**over: object) -> dict[str, Any]:
+    """The `--sides account` run of commit `e`*40: the change touched both sides, renet dropped."""
+    trigger = {
+        "base": "origin/main",
+        "via": "@{push}",
+        "hits": ["x"],
+        "sides": ["account", "renet"],
+        "areas": [],
+        "narrowed": {"sides": ["account"], "dropped": ["renet"], "areas": ["ceph"]},
+    }
+    fields: dict[str, Any] = {
+        "runId": "run-account",
+        "surfaces": ["account"],
+        "trigger": trigger,
+        "phases": {
+            "renet": {"required": False, "ran": False},
+            "account": {"required": True, "ran": True},
+        },
+        "steps": [
+            {"id": "A0", "desc": "gateway", "rc": 0, "verdict": "ok", "ms": 1, "evidence": "ok"}
+        ],
+        "legs": {"A1": {"source": "ran", "run": "run-account"}},
+        "startedAt": "2026-12-09T08:00:00Z",
+        "finishedAt": "2026-12-09T08:30:00Z",
+        "wallMs": 1800000,
+    }
+    fields.update(over)
+    return make(**fields)
+
+
+def pair_renet(**over: object) -> dict[str, Any]:
+    """The `--sides renet` run of the same commit, account dropped."""
+    trigger = {
+        "base": "origin/main",
+        "via": "@{push}",
+        "hits": ["x"],
+        "sides": ["account", "renet"],
+        "areas": ["ceph"],
+        "narrowed": {"sides": ["renet"], "dropped": ["account"], "areas": []},
+    }
+    fields: dict[str, Any] = {
+        "runId": "run-renet",
+        "trigger": trigger,
+        "phases": {
+            "renet": {"required": True, "ran": True},
+            "account": {"required": False, "ran": False},
+        },
+        "startedAt": "2026-12-09T08:31:00Z",
+        "finishedAt": "2026-12-09T09:00:00Z",
+        "wallMs": 1740000,
+    }
+    fields.update(over)
+    return make(**fields)
+
+
+def test_two_narrowed_runs_of_one_commit_pair_into_one_full_proof(tmp_path: pathlib.Path) -> None:
+    first, second = pair_account(), pair_renet()
+    assert rc.validate(first) == []
+    assert rc.validate(second) == []
+    assert rc.narrowed_replace_refusal(first, second) is not None
+    assert rc.pair_refusal(first, second) is None
+    paired = rc.pair(first, second)
+    assert rc.validate(paired) == []
+    assert "narrowed" not in paired["trigger"]
+    assert paired["phases"] == {
+        "renet": {"required": True, "ran": True},
+        "account": {"required": True, "ran": True},
+    }
+    assert [e["sides"] for e in paired["paired"]] == [["account"], ["renet"]]
+    assert [s["id"] for s in paired["steps"]] == ["A0", "V1.2"]
+    assert paired["legs"] == {"A1": {"source": "ran", "run": "run-account"}}
+    assert paired["surfaces"] == ["account", "cli-remote", "renet"]
+    assert paired["wallMs"] == 1800000 + 1740000
+    assert rc.full_proof(paired, "e" * 40) == (
+        True,
+        "receipt run-renet proves eeeeeeeeeeee whole (a narrowed pair)",
+    )
+    # Every reader of a VERIFIED receipt goes through `admit`: the pair admits both sides, as a full run does.
+    rc.write(tmp_path, paired)
+    assert rc.admit(tmp_path, TREE, DIGEST, BOTH).ok
+    # CONTROL: the account run alone is phase-missing for renet and no full proof.
+    rc.write(tmp_path, first)
+    assert rc.admit(tmp_path, TREE, DIGEST, BOTH).code == "phase-missing"
+    ok, why = rc.full_proof(first, "e" * 40)
+    assert not ok
+    assert "dropped the renet phase" in why
+
+
+def test_two_narrowed_runs_of_different_commits_are_not_one_full_proof(
+    tmp_path: pathlib.Path,
+) -> None:
+    """The same tree reached by two commits: the ruling counts a pair only on one frozen snapshot."""
+    first, second = pair_account(), pair_renet(head="7" * 40)
+    why = rc.pair_refusal(first, second)
+    assert why is not None
+    assert "different commits" in why, why
+    with pytest.raises(ValueError, match="different commits"):
+        rc.pair(first, second)
+    # A hand-made receipt that claims such a pair reads as no receipt at all.
+    forged = rc.pair(pair_account(), pair_renet())
+    forged["paired"][1]["head"] = "7" * 40
+    assert "paired[1].head is not the receipt's head" in rc.validate(forged)
+    receipt_dir = rc.receipt_dir(tmp_path)
+    receipt_dir.mkdir(parents=True)
+    (receipt_dir / ("%s.json" % TREE)).write_text(json.dumps(forged), encoding="utf-8")
+    assert rc.read_archive(tmp_path, TREE) is None
+    assert rc.admit(tmp_path, TREE, DIGEST, BOTH).code == "no-receipt"
+    # And the full proof is judged against the snapshot's own sha.
+    ok, why = rc.full_proof(rc.pair(pair_account(), pair_renet()), "7" * 40)
+    assert not ok
+    assert "not 777777777777" in why
+
+
+@pytest.mark.parametrize(
+    ("first", "second", "needle"),
+    [
+        (
+            pair_account(status=rc.FAILED, reason={"class": "step-failed", "detail": "A1.1"}),
+            pair_renet(),
+            "not VERIFIED",
+        ),
+        (pair_account(), pair_renet(dirty=True), "clean tree"),
+        (pair_account(inputs="8" * 64), pair_renet(), "differ in inputs"),
+        (pair_account(tree=OTHER_TREE), pair_renet(), "differ in tree"),
+        (
+            pair_account(),
+            pair_renet(
+                renet={"built": PTR, "modified": False, "sha256": "0" * 64, "deployed": PTR}
+            ),
+            "renet build",
+        ),
+        (pair_account(), pair_account(runId="run-account-2"), "both runs ran the account phase"),
+        (
+            pair_account(),
+            pair_renet(
+                phases={
+                    "renet": {"required": True, "ran": False},
+                    "account": {"required": False, "ran": False},
+                }
+            ),
+            "neither run ran the renet phase",
+        ),
+        (make(runId="run-full"), pair_renet(), "not a --sides run"),
+    ],
+    ids=[
+        "failed",
+        "dirty",
+        "inputs",
+        "tree",
+        "build",
+        "same-side",
+        "renet-not-ran",
+        "full-archive",
+    ],
+)
+def test_a_pair_is_refused_on_any_mismatch(
+    first: dict[str, Any], second: dict[str, Any], needle: str | None
+) -> None:
+    why = rc.pair_refusal(first, second)
+    assert why is not None
+    if needle is not None:
+        assert needle in why, why

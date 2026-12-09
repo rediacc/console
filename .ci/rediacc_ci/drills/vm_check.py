@@ -41,7 +41,7 @@ EVIDENCE. Each A1 suite's and A2 drill's full stdout and stderr is kept in `.ci/
 
 `--changed` evaluates `rediacc_ci.proof.surfaces` in worktree mode against the newest commit on the branch whose own receipt the push guard admits, recorded as `trigger.verifiedBase`, or against the push base when there is none (`with_verified_base`, agent/plans/PLAN-vmcheck-incremental.md V2); `--base <ref>` replaces that base with the named ref (recorded as `trigger.base`, `via` `--base`; an unknown ref exits with a message and runs nothing), which is how a run on `main` diffs against a tag; with no hit it prints the no-op line, writes no receipt and exits 0. The receipt is schema 3 (`rediacc_ci.proof.vm_tier`): the shared envelope (`tier`, `tree`, `head`, `dirty`, `inputs`, `surfaces`, `submodules`, `renet`) plus `phases`, `gateway` and `trigger.sides`. Receipts of an earlier schema no longer count, and a run that finds some says so once.
 
-`--sides <side>[,<side>]` (`renet`, `account`) narrows the required phases to the named sides after the trigger has chosen them (`_narrow_sides`): a side the change requires and `--sides` does not name is dropped, and when renet is not named the touched areas are dropped too, so no external leg, disk preflight, receipt leg (the backup check) or area step runs. The receipt records `trigger.narrowed` (`sides`, `dropped`, `areas`) while `trigger.sides` keeps every side the change touched; the push guard reads such a receipt as `phase-missing` for a dropped side and never leaves that side to its VERIFIED base (`vm_tier`, A NARROWED RECEIPT). A narrowed run never replaces a same-tree VERIFIED archive that ran a side it did not: its record goes to `runs/<run id>/receipt.json` (`vm_tier.narrowed_replace_refusal`). Naming no side the change requires verifies nothing, writes no receipt and exits 0, as the no-op line does. It does not combine with `--only`, `--failed` or `--dry-run`, and `--windows-client` needs renet named.
+`--sides <side>[,<side>]` (`renet`, `account`) narrows the required phases to the named sides after the trigger has chosen them (`_narrow_sides`): a side the change requires and `--sides` does not name is dropped, and when renet is not named the touched areas are dropped too, so no external leg, disk preflight, receipt leg (the backup check) or area step runs. The receipt records `trigger.narrowed` (`sides`, `dropped`, `areas`) while `trigger.sides` keeps every side the change touched; the push guard reads such a receipt as `phase-missing` for a dropped side and never leaves that side to its VERIFIED base (`vm_tier`, A NARROWED RECEIPT). A narrowed run never replaces a same-tree VERIFIED archive that ran a side it did not: its record goes to `runs/<run id>/receipt.json` (`vm_tier.narrowed_replace_refusal`), unless that archive is the VERIFIED `--sides` run of the other side at the same commit, when the two are one full proof and one paired receipt replaces the archive (`vm_tier.pair`, A NARROWED PAIR; operator ruling ASKED:2026-12-09T08:20Z). Naming no side the change requires verifies nothing, writes no receipt and exits 0, as the no-op line does. It does not combine with `--only`, `--failed` or `--dry-run`, and `--windows-client` needs renet named.
 
 The whole flow runs through `Host` and `Account`, so the tests drive it with a fake host and a fake account and never reach a VM, a gateway or a suite.
 """
@@ -868,6 +868,9 @@ GATEWAY_LOG = "gateway.log"
 GATEWAY_REUSED = "reused"
 GATEWAY_STARTED = "started"
 GATEWAY_RESTARTED = "restarted"
+# What `_narrowed_outcome` decided for a `--sides` run an archive refuses: its record to runs/ only, or one paired receipt with the archived run (`vm_tier.pair`).
+NARROWED_KEEP = "keep"
+NARROWED_PAIR = "pair"
 
 
 # --------------------------------------------------------------------------- outcomes
@@ -4880,6 +4883,9 @@ class VmCheck:
             )
         path: pathlib.Path | None = None
         record: dict[str, Any] | None = None
+        narrowed: tuple[str, dict[str, Any]] | None = None
+        if self.tree and self.inputs and not (self.lock_lost or self.opts.only):
+            narrowed = self._narrowed_outcome(status, reason)
         if self.tree and self.inputs and (self.lock_lost or self.opts.only):
             # A lock loser's or an `--only` run's record is for the record only: the holder's receipt.json and tree archive stay as they are. An `--only` run that held the lock may then merge into the FAILED receipt of its tree (`_merge_into_failed`), under the rules of `vm_tier.merge_refusal`.
             fresh = not self.run_dir().is_dir()
@@ -4888,12 +4894,13 @@ class VmCheck:
                 self._prune_runs()
             record = self._receipt(status, reason)
             path = receipt_mod.write_run_record(self.root, record)
-        elif self.tree and self.inputs and (kept := self._narrowed_keeps(status, reason)):
+        elif narrowed is not None and narrowed[0] == NARROWED_KEEP:
             # A `--sides` run never replaces a same-tree VERIFIED archive that ran a side it did not: its record goes to runs/ only, and the fuller receipt stays where the guard reads it.
-            record = kept
+            record = narrowed[1]
             path = receipt_mod.write_run_record(self.root, record)
         elif self.tree and self.inputs:
-            written = self._receipt(status, reason)
+            # A narrowed pair (`vm_tier.pair`) is written, filed and downgraded exactly as a full run's receipt is.
+            written = narrowed[1] if narrowed is not None else self._receipt(status, reason)
             path = receipt_mod.write(self.root, written)
             if not self._publish_pinned():
                 status, reason = self._unfiled(status, reason)
@@ -4921,25 +4928,47 @@ class VmCheck:
         self._summary(status, reason, path)
         return EXIT_CODES[status]
 
-    def _narrowed_keeps(self, status: str, reason: dict[str, str] | None) -> dict[str, Any] | None:
-        """This run's record when it is a `--sides` run whose receipt may not replace the archive of its tree (here, or in the main checkout on a pinned run), after saying why; None otherwise (`vm_tier.narrowed_replace_refusal`)."""
+    def _narrowed_outcome(
+        self, status: str, reason: dict[str, str] | None
+    ) -> tuple[str, dict[str, Any]] | None:
+        """For a `--sides` run whose receipt may not replace the archive of its tree (here, or in the main checkout on a pinned run; `vm_tier.narrowed_replace_refusal`): `(NARROWED_PAIR, receipt)` when every archive that refuses is the same VERIFIED narrowed run of the other side at the same commit, so the two are one full proof (`vm_tier.pair`, A NARROWED PAIR), else `(NARROWED_KEEP, this run's record)` for runs/ only, after saying why. None when nothing refuses, so the run writes its own receipt."""
         if not self.opts.sides:
             return None
         record = self._receipt(status, reason)
+        kept: list[tuple[str, dict[str, Any]]] = []
         for root in (self.root, self.publish_root):
             if root is None:
                 continue
-            why = receipt_mod.narrowed_replace_refusal(
-                receipt_mod.read_archive(root, self.tree), record
+            existing = receipt_mod.read_archive(root, self.tree)
+            why = receipt_mod.narrowed_replace_refusal(existing, record)
+            if why and existing is not None:
+                kept.append((why, existing))
+        if not kept:
+            return None
+        why, partner = kept[0]
+        refusal = receipt_mod.pair_refusal(partner, record)
+        if refusal is None and any(e.get("runId") != partner.get("runId") for _w, e in kept[1:]):
+            refusal = "the archives here and in the main checkout are different runs"
+        if refusal is None:
+            self.say(
+                "vm:check: run %s and this run are one full proof of %s (the %s phase there, the %s phase here); one paired receipt replaces the archive"
+                % (
+                    partner.get("runId"),
+                    str(self.head)[:12],
+                    " and ".join(sorted(receipt_mod.ran_sides(partner))),
+                    " and ".join(sorted(receipt_mod.ran_sides(record))),
+                )
             )
-            if why:
-                self.say("vm:check: %s; this run's record goes to runs/ only" % why)
-                fresh = not self.run_dir().is_dir()
-                self.run_dir().mkdir(parents=True, exist_ok=True)
-                if fresh:
-                    self._prune_runs()
-                return record
-        return None
+            return NARROWED_PAIR, receipt_mod.pair(partner, record)
+        self.say(
+            "vm:check: %s; it does not pair with this run (%s), so this run's record goes to runs/ only"
+            % (why, refusal)
+        )
+        fresh = not self.run_dir().is_dir()
+        self.run_dir().mkdir(parents=True, exist_ok=True)
+        if fresh:
+            self._prune_runs()
+        return NARROWED_KEEP, record
 
     def _merge_into_failed(self, run: dict[str, Any]) -> str | None:
         """V1 of agent/plans/PLAN-vmcheck-incremental.md: merge this `--only` run's record into the FAILED receipt archived for the same tree, then judge the merged ledger with the verdict, phases and area legs a full run uses. Writes the merged receipt and returns its status when it is VERIFIED or still FAILED; returns None, writing nothing, when `vm_tier.merge_refusal` refuses or the merged ledger would be NOT_VERIFIED (a step the FAILED run never reached, an area leg it never ran)."""
