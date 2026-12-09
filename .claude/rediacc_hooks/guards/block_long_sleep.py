@@ -70,7 +70,7 @@ def _duration(argv):
 
 def _program_texts(cmd, cwd, runs):
     """The program text of every interpreter run that the heredoc scan does not already cover: an inline `-c`/`-e` program and a script run BY PATH, as `shellscan.interpreter_program` reads them (#78afdc0b). A program read from stdin is a heredoc body, scanned below whatever reads it.
-    A Python script run by path is reduced to what it executes (`_executed`), so a pause named in a string it only writes to a file is not read as one (2026-12-08). An inline program keeps every literal, as the rows pinned in the test file require.
+    A Python script run by path is reduced to what it executes (`_executed`), so a pause named in a string it only writes to a file is not read as one (2026-12-08), unless the same command also runs text it wrote (`_runs_text`: `bash f`, `./f`), where the script is read whole (review f445b5e0.3). An inline program keeps every literal, as the rows pinned in the test file require.
     An "unjudgeable" script is not refused here, unlike the shell-write guards: this guard bounds a pause's COST, and a script the walk cannot read is no more likely to hold one than any other command."""
     if not shellscan.PROGRAM_PREFILTER.search(cmd):
         return []
@@ -323,7 +323,7 @@ def _sleeps(cmd, cwd=None):
                 found.append(seconds)
         elif base in _ELSEWHERE:
             found.extend(_arith(m) for m in _TEXT_SLEEP.findall(" ".join(run_.argv)))
-    # The 2026-08-25 ruling: every heredoc body, nested in a payload or not, except one that is only data (`_data_bodies`) or the program of an inert stdin Python run (`_inert_stdin_bodies`).
+    # The 2026-08-25 ruling: every heredoc body, nested in a payload or not, except one that is only data (`_data_bodies`) or the program of an inert stdin Python run (`_inert_stdin_bodies`) in a command that runs no text it wrote (`_runs_text`).
     bodies = shellscan.heredoc_bodies(cmd)
     # Beside a run that can execute text this command wrote (`bash f`, `./f`, `source f`), an inert program may have written the pause it runs, so its body stays read (review f445b5e0.3).
     for own in _inert_stdin_bodies(cmd, cwd) if bodies and not _runs_text(cmd, cwd, runs) else ():
