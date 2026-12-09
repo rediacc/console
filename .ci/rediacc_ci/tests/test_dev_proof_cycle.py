@@ -1877,3 +1877,59 @@ def test_run_bench_preflight_is_silent_on_success(monkeypatch, capsys):
     monkeypatch.setattr(proof_cycle, "_module", lambda *_a, **_k: 0)
     assert proof_cycle.run_bench_preflight("t") == 0
     assert capsys.readouterr().err == ""
+
+
+NOT_LIVE_WHY = "NOT_VERIFIED not-live: the remote renet hash is not the local one"
+
+
+def same_check_boxes(machine="eu-remote"):
+    return tuple(
+        proof_cycle.LiveBox(
+            PLAN_B, "cccc000%d" % n, "hostinger", "renet-live", machine, "renet-hash"
+        )
+        for n in (1, 2, 3)
+    )
+
+
+def hostinger_records(repo, boxes, rcs, why):
+    fake = Fake(repo.parent / "console-proof", boxes=boxes, rcs=rcs, why=why)
+    rc, out = cycle(repo, fake, targets=["hostinger"])
+    return fake, rc, out
+
+
+def test_a_not_live_verdict_is_carried_to_the_later_boxes_of_the_same_check(repo):
+    boxes = same_check_boxes()
+    fake, rc, out = hostinger_records(repo, boxes, {"cccc0001": 1}, {"cccc0001": NOT_LIVE_WHY})
+    assert rc == 1
+    assert [c for c in fake.calls if c[0] == "record"] == [("record", "hostinger", "cccc0001")]
+    line = next(line for line in out if line.startswith("red live:hostinger"))
+    assert "3 box(es)" not in line  # the first box keeps its own reason line
+    text = "\n".join(out)
+    assert "verdict carried from box cccc0001, not run" in text
+    assert "cccc0002" in text
+    assert "cccc0003" in text
+    assert not any(row["id"].startswith("lp-cccc") for row in fake.ledger)
+
+
+def test_control_a_different_failure_still_runs_every_box(repo):
+    boxes = same_check_boxes()
+    why = {"cccc0001": "FAILED failed: a step exited 1"}
+    fake, rc, out = hostinger_records(repo, boxes, {"cccc0001": 1}, why)
+    assert rc == 1
+    assert len([c for c in fake.calls if c[0] == "record"]) == 3
+    assert "carried" not in "\n".join(out)
+
+
+def test_control_a_pass_runs_every_box(repo):
+    fake, rc, _out = hostinger_records(repo, same_check_boxes(), {}, {})
+    assert rc == 0
+    assert len([c for c in fake.calls if c[0] == "record"]) == 3
+
+
+def test_a_not_live_verdict_is_not_carried_to_another_machine(repo):
+    other = proof_cycle.LiveBox(
+        PLAN_B, "cccc0004", "hostinger", "renet-live", "eu-bench", "renet-hash"
+    )
+    boxes = (*same_check_boxes()[:2], other)
+    fake, _rc, _out = hostinger_records(repo, boxes, {"cccc0001": 1}, {"cccc0001": NOT_LIVE_WHY})
+    assert [c[2] for c in fake.calls if c[0] == "record"] == ["cccc0001", "cccc0004"]

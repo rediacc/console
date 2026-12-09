@@ -71,6 +71,7 @@ PREFIX_RE = re.compile(r"^[0-9a-f]{4,16}$")
 # The recorder ends a refusal line with where its log went; the reason is what stands before it.
 REASON_TAIL_RE = re.compile(r"; nothing written; log \S+$")
 REFUSAL_MARK = "\u2717"
+NOT_LIVE_RE = re.compile(r"%s %s:" % (R.NOT_VERIFIED, R.NOT_LIVE))
 SEAT_SHA_ENV = "PROOF_CYCLE_SEAT_SHA"
 SEAT_MODULE_ENV = "PROOF_CYCLE_SEAT_MODULE"
 QUICK_CLONE_REL = pathlib.PurePath("scripts", "ci-runner", "quick-clone.ts")
@@ -617,13 +618,14 @@ def vm_red_split(charged):
 
 
 def run_target(target, boxes, ctx, gate=None):
-    """Every box of one target, in order, the ladder-charged ones after the vm lane is green (`gate`, default green); on a red vm only `vm_red_split`'s run list (needs `none` or `bench-deploy`) still runs and the rest are skipped; a red box does not stop the next. The bound and the pin are re-checked first, and the pin again before every box: once the snapshot moved, no further box of the target runs."""
+    """Every box of one target, in order, the ladder-charged ones after the vm lane is green (`gate`, default green); on a red vm only `vm_red_split`'s run list (needs `none` or `bench-deploy`) still runs and the rest are skipped; a red box does not stop the next, except that once a box answers `not-live` (the deploy is not the head) the later boxes of the same check and machine are marked red with that reason, not run, and the carried verdict named (a red box writes nothing to the ledger). The bound and the pin are re-checked first, and the pin again before every box: once the snapshot moved, no further box of the target runs."""
     try:
         _checked(ctx)
     except worktree_proof.ProofRefusedError as exc:
         return Outcome(1, "snapshot refused: %s" % exc)
     mine = [b for b in boxes if b.target == target]
     moved, unrun, red = [], [], []
+    not_live = {}
 
     def record(box):
         why = moved[0] if moved else pin_refusal(ctx)
@@ -631,10 +633,19 @@ def run_target(target, boxes, ctx, gate=None):
             moved[:] = [why]
             unrun.append(box.sig)
             return
+        key = (box.check, box.machine)
+        if key in not_live:
+            first, first_reason = not_live[key]
+            red.append(
+                (box.sig, "%s (verdict carried from box %s, not run)" % (first_reason, first))
+            )
+            return
         answer = ctx.runners.record(ctx.tree, ctx.main, box, ctx.me)
         rc, reason = answer if isinstance(answer, tuple) else (answer, "")
         if rc != 0:
             red.append((box.sig, reason or "rc=%d, no refusal line in its log" % rc))
+            if NOT_LIVE_RE.match(reason or ""):
+                not_live[key] = (box.sig, reason)
 
     for box in mine:
         if not box.phases:
