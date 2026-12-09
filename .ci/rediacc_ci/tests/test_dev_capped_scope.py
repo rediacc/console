@@ -360,24 +360,22 @@ def test_the_live_core_pools_read_without_error():
 def test_a_heavy_command_run_through_the_wrapper_lands_in_a_memory_capped_scope():
     """Live: the wrapper actually starts the command under a cgroup whose memory.max is a number, not `max` (the cap the guard and the plan promise).
 
-    Inside a capped scope already (a landing check) the wrapper does not wrap again and the command inherits that cap; outside one it must make a scope, so the test skips where no systemd user manager answers (CI runners, containers).
+    Inside a capped scope already (a landing check) the wrapper does not wrap again, so the test skips there rather than pass on the inherited cap (review finding 22b2efd6.1); outside one it must make a scope, and the test skips where no systemd user manager answers (CI runners, containers).
     """
 
     root = pathlib.Path(__file__).resolve().parents[3]
-    if not lw.in_capped_scope():
-        # Outside a capped scope the wrapper must make one, which needs a reachable systemd user manager.
-        if shutil.which("systemd-run") is None or not os.environ.get("XDG_RUNTIME_DIR"):
-            pytest.skip("no systemd user manager on this host")
-        probe = subprocess.run(
-            ["systemd-run", "--user", "--scope", "--quiet", "true"],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        if probe.returncode != 0:
-            pytest.skip(
-                f"systemd-run --user --scope is not usable here: {probe.stderr.strip()[:120]}"
-            )
+    if lw.in_capped_scope():
+        pytest.skip("already inside a capped scope: the wrapper is not exercised here")
+    if shutil.which("systemd-run") is None or not os.environ.get("XDG_RUNTIME_DIR"):
+        pytest.skip("no systemd user manager on this host")
+    probe = subprocess.run(
+        ["systemd-run", "--user", "--scope", "--quiet", "true"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if probe.returncode != 0:
+        pytest.skip(f"systemd-run --user --scope is not usable here: {probe.stderr.strip()[:120]}")
     out = subprocess.run(
         [
             sys.executable,
