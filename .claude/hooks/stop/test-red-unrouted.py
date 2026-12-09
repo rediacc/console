@@ -185,6 +185,46 @@ def test_the_stop_reader_finds_the_briefs_under_the_common_dir():
         _check(len(rows) == 1 and rows[0][1] == [WRITER], rows)
 
 
+def _note(agent, when):
+    """The lease event the PostToolUse hook writes on a resume (wl_spawntrack.resend_events)."""
+    return {
+        "ev": "lease",
+        "id": "12e39d56",
+        "at": _stamp(when)[:19] + "Z",
+        "worker": agent,
+        "note": "spawn-track: resumed agent %s" % agent,
+    }
+
+
+def _rows_with_notes(tmp, notes, own=(WRITER,)):
+    folder = tmp / "briefs"
+    _brief(folder, "pkg-packages-cli.md", "writers: %s" % WRITER)
+    transcript = _transcript(tmp / "lead.jsonl", [])  # a post-compaction transcript: no sends
+    return wl_checks.red_unrouted_rows(
+        folder, transcript, set(own), wl_checks.red_resume_notes(notes)
+    )
+
+
+def test_a_resume_note_after_the_brief_survives_a_compaction():
+    with tempfile.TemporaryDirectory() as tmp:
+        rows = _rows_with_notes(pathlib.Path(tmp), [_note(WRITER, BRIEF_AT + 2400)])
+        _check(rows == [], rows)
+
+
+def test_control_no_resume_note_still_blocks():
+    with tempfile.TemporaryDirectory() as tmp:
+        rows = _rows_with_notes(pathlib.Path(tmp), [])
+        _check(len(rows) == 1, rows)
+        rows = _rows_with_notes(pathlib.Path(tmp), [_note(OTHER, BRIEF_AT + 60)])
+        _check(len(rows) == 1, rows)
+
+
+def test_control_a_resume_note_before_the_brief_still_blocks():
+    with tempfile.TemporaryDirectory() as tmp:
+        rows = _rows_with_notes(pathlib.Path(tmp), [_note(WRITER, BRIEF_AT - 600)])
+        _check(len(rows) == 1, rows)
+
+
 if __name__ == "__main__":
     failed = 0
     for name, fn in sorted(globals().items()):

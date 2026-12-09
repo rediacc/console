@@ -3237,7 +3237,7 @@ def argv_land(words):
     return any(w in wl_review.LAND_TOOL_FLAGS for w in words[5:])
 
 
-# ---- RED NOT ROUTED TO ITS WRITER (operator ruling #c5ade565 (c), ASKED 2026-12-05): a bug found after a writer finished goes back to THAT writer. A batch landing writes one repair brief per new red area under `<git-common-dir>/rediacc-land-briefs/`, and its `writers:` line names the `Writer-Agent` ids of the leases the red belongs to (rediacc_ci.dev.land_delta.brief). The block holds while a brief names a writer of this session and the lead's transcript shows no SendMessage to any of its writers since the brief was written; evidence as `resume-dead-agent` reads it (wl_roster_resume.parent_facts). A brief with no writer, a writer of another session and a brief already answered stay silent.
+# ---- RED NOT ROUTED TO ITS WRITER (operator ruling #c5ade565 (c), ASKED 2026-12-05): a bug found after a writer finished goes back to THAT writer. A batch landing writes one repair brief per new red area under `<git-common-dir>/rediacc-land-briefs/`, and its `writers:` line names the `Writer-Agent` ids of the leases the red belongs to (rediacc_ci.dev.land_delta.brief). The block holds while a brief names a writer of this session and neither the lead's transcript (wl_roster_resume.parent_facts, as `resume-dead-agent` reads it) nor a `spawn-track: resumed agent` lease note in the worklist event log (`red_resume_notes`, which survives a compaction) shows a SendMessage to any of its writers since the brief was written. A brief with no writer, a writer of another session and a brief already answered stay silent.
 RED_BRIEFS_DIR = "rediacc-land-briefs"
 RED_WRITERS_RE = re.compile(r"^writers:[ \t]*(.*?)[ \t]*$", re.MULTILINE)
 RED_AGENT_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*$")
@@ -3278,8 +3278,31 @@ def _red_brief_ties(text):
     )
 
 
-def red_unrouted_rows(briefs_dir, transcript, own_agents):
-    """`[(brief path, [writer ids owed a SendMessage])]`, one row per brief under `briefs_dir` whose `writers:` line names an agent in `own_agents` and whose writers got no SendMessage in `transcript` at or after the brief's mtime. A missing folder is no row."""
+RED_RESUME_NOTE_RE = re.compile(r"^spawn-track: resumed agent (\S+)")
+
+
+def red_resume_notes(events):
+    """`{agent id: [epoch]}` of the resumes the PostToolUse hook (post-tool/agent_spawn.py) recorded as lease events on a worklist item, note `spawn-track: resumed agent <id>`. The event log is committed and survives a compaction, which the lead's transcript tail may not."""
+    import calendar
+    import time
+
+    out = {}
+    for ev in events or []:
+        if not isinstance(ev, dict) or ev.get("ev") != "lease":
+            continue
+        match = RED_RESUME_NOTE_RE.match(str(ev.get("note") or ""))
+        if not match:
+            continue
+        try:
+            when = calendar.timegm(time.strptime(str(ev.get("at")), "%Y-%m-%dT%H:%M:%SZ"))
+        except ValueError:
+            continue
+        out.setdefault(match.group(1), []).append(float(when))
+    return out
+
+
+def red_unrouted_rows(briefs_dir, transcript, own_agents, resumes=None):
+    """`[(brief path, [writer ids owed a SendMessage])]`, one row per brief under `briefs_dir` whose `writers:` line names an agent in `own_agents` and whose writers got no SendMessage at or after the brief's mtime, in `transcript` or in `resumes` (`{agent id: [epoch]}`, `red_resume_notes`: the record that outlives a compaction). A missing folder is no row."""
     import wl_roster_resume
 
     try:
@@ -3289,6 +3312,8 @@ def red_unrouted_rows(briefs_dir, transcript, own_agents):
     if not briefs:
         return []
     _failed, sends = wl_roster_resume.parent_facts(transcript)
+    for to, times in (resumes or {}).items():
+        sends.setdefault(to, []).extend(times)
     rows = []
     for path in briefs:
         try:
@@ -3538,8 +3563,12 @@ def red_unrouted_stop_rows(event, session_id, root):
     metas = wl_roster.load_metas(
         wl_roster.session_subagents_dir(event.get("cwd") or str(root), session_id)
     )
+    resumes = red_resume_notes(S._read_events(C.worklist_for(C.project_start(event)), root))
     return red_unrouted_rows(
-        pathlib.Path(common) / RED_BRIEFS_DIR, event.get("transcript_path") or "", set(metas)
+        pathlib.Path(common) / RED_BRIEFS_DIR,
+        event.get("transcript_path") or "",
+        set(metas),
+        resumes,
     )
 
 
