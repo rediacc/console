@@ -1555,7 +1555,7 @@ def attach_bindings(got, bound):
 
 
 def unlanded_lines(got, me):
-    """The waiting leases (one row each: dirty paths, unlanded commit count and shas, predicted resolver classes, the boxes it serves, and a `stranded` line with the resume order when its writer finished with a dirty tree), then ONE ready `./run.sh worktree land --batch-all --all --me <me>` that lands them all in one cycle (big-batch landing, operator ruling 2026-12-04). `me` is the stop's session prefix."""
+    """The waiting leases (one row each: dirty paths, unlanded commit count and shas, predicted resolver classes, the boxes it serves, and a `stranded` line with the resume order when its writer finished with a dirty tree), then ONE ready `./run.sh worktree land --queue <id>... --me <me>` that hands them all to the land-queue drainer, which lands them in batches of at most 12 (operator rulings 2026-12-04 and ASKED:2026-12-09T13:53Z: a hand `--batch-all` of every row made batches of 10 to 69 leases and collided with the drainer). `me` is the stop's session prefix."""
     if not got["unlanded"]:
         return ""
     lines = []
@@ -1583,7 +1583,15 @@ def unlanded_lines(got, me):
                 "resume it with SendMessage to %s so it commits, or land the edits by hand"
                 % (row["stranded"], row["dirty"], row["stranded"])
             )
-    lines.append("      ./run.sh worktree land --batch-all --all --me %s" % me)
+    # The queue refuses a whole enqueue that names a lease with no commit beyond the live branch, so a dirty-only lease stays off the line until it commits.
+    ready = [row["id"] for row in got["unlanded"] if any(row["commits"].values())]
+    if ready:
+        lines.append("      ./run.sh worktree land --queue %s --me %s" % (" ".join(ready), me))
+    else:
+        lines.append(
+            "      no lease here holds a commit yet: commit in the lease, then queue it with "
+            "./run.sh worktree land --queue <id> --me %s" % me
+        )
     return "\n".join(lines)
 
 

@@ -3660,8 +3660,8 @@ def land_batch_due(rows, now, live_writers):
 
 
 def _lease_rows_only(lines):
-    """`wl_worktrees.unlanded_lines` without its landing command: the note of a running land lists the leases and orders nothing."""
-    return "\n".join(line for line in lines.splitlines() if "worktree land --batch-all" not in line)
+    """`wl_worktrees.unlanded_lines` without its landing command (the `land --queue` line): the note of a running land lists the leases and orders nothing."""
+    return "\n".join(line for line in lines.splitlines() if "worktree land --queue" not in line)
 
 
 def worktree_check(
@@ -3692,7 +3692,7 @@ def worktree_check(
             armed=armed,
         )
         if got["unlanded"]:
-            # A lease the land queue already attends to (queued with a live drainer, deferred behind an open area, or held) is no unattended row: a `--batch-all` beside the drainer collides with it. It is reported, not ordered.
+            # A lease the land queue already attends to (queued with a live drainer, deferred behind an open area, or held) is no unattended row: queueing it again is refused by name. It is reported, not ordered.
             try:
                 import wl_landqueue
 
@@ -3775,7 +3775,7 @@ def worktree_check(
         # A passing ci:quick receipt for HEAD's tree (read through its advances), not yet pushed: landing now changes that tree and voids the receipt the push needs, another full run. The lease waits for the push: reported, not blocked.
         notes.append(M.N_WORKTREE_RECEIPT % wl_worktrees.unlanded_lines(got, session_id[:8]))
     elif got["unlanded"]:
-        # The big-batch trigger (operator ruling #f1b9a29d): a live writer holds its lease (`held`), so the held count is the session's live writers. Below the trigger one advisory line; at it ONE batch landing for every row.
+        # The big-batch trigger (operator ruling #f1b9a29d): a live writer holds its lease (`held`), so the held count is the session's live writers. Below the trigger one advisory line; at it ONE `land --queue` line for every row, which the drainer lands in batches of at most 12 (operator ruling ASKED:2026-12-09T13:53Z: a hand `--batch-all` of every row ran batches of 10 to 69 leases at 25 to 106 minutes each, and beside a live drainer voided its readings).
         due, why = land_batch_due(got["unlanded"], time.time(), len(got.get("held") or ()))
         if due:
             vadd(

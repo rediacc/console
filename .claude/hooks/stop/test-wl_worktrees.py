@@ -608,8 +608,8 @@ def control_owner_blocks(tmp):
     check("the block counts no dirty path", got["unlanded"][0]["dirty"], 0)
     check("the block names the lease", "clean (" in got["lines"], True)
     check(
-        "the block names `land --batch-all`",
-        "./run.sh worktree land --batch-all --all --me" in got["lines"],
+        "the block names `land --queue`",
+        "./run.sh worktree land --queue clean --me" in got["lines"],
         True,
     )
     check("the owner's figures ran git status", got["statuses"] > 0, True)
@@ -1373,7 +1373,7 @@ def control_real_hook(tmp):
     got = hook_stop(fix, env)
     check("the hook blocks an owner's finished lease", got.decision, "block")
     check("the block is this check's", needle in got.out, True)
-    check("the block names land", "./run.sh worktree land --batch-all" in got.out, True)
+    check("the block names land", "./run.sh worktree land --queue w1" in got.out, True)
     check("the block lists the lease", "w1 (" in got.out, True)
     cached = hook_state(fix).get("worktrees", {}).get("w1", {})
     check("the state doc keeps the figures for the next stop", bool(cached.get("sig")), True)
@@ -1730,7 +1730,7 @@ print(json.dumps({
 
 
 def control_batch(tmp):
-    """G6a (big-batch landing): N waiting leases print ONE `land --batch-all` line plus the list."""
+    """G6a (big-batch landing): N waiting leases print ONE `land --queue` line naming them all, plus the list."""
     rows = [
         {
             "id": "agent-%04d" % n,
@@ -1751,8 +1751,8 @@ def control_batch(tmp):
     got = drive()
     text = got["lines"]
     check(
-        "batch: one batch-all line",
-        text.count("./run.sh worktree land --batch-all --all --me cafe0000"),
+        "batch: one queue line",
+        text.count("./run.sh worktree land --queue agent-0000 agent-0001 agent-0002 --me cafe0000"),
         1,
     )
     check("batch: no per-lease land line", "worktree land agent-" in text, False)

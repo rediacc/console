@@ -1,4 +1,4 @@
-"""The UNLANDED LEASE block and its rows print the ready `land <id> --all --me <me>` line (PLAN-landing-all.md D5 and D2, box MS1).
+"""The UNLANDED LEASE block and its rows print the ready `land --queue <id>... --me <me>` line (PLAN-landing-all.md D5 and D2, box MS1; the queue since operator ruling ASKED:2026-12-09T13:53Z).
 
 Each blocking row names its commit count, the resolver classes `land --all` is predicted to use for the paths its commits touch (read from .ci/config/land-resolvers.json through land_resolvers' own table), and the one command that lands it. The held variants (vm:check, release, drill, staged index, unpushed receipt) render the same rows. `CLI_PLANTICK_WROTE` names one combined commit, agent/plans/QUEUE.md included.
 """
@@ -42,7 +42,10 @@ def test_two_unlanded_leases_render_both_ready_lines_with_the_session_prefix():
         _row("agent-bbbb2222", {"private/account": ["c" * 40]}),
     )
     text = W.unlanded_lines(got, ME)
-    assert text.count("./run.sh worktree land --batch-all --all --me deadbeef") == 1, text
+    assert (
+        text.count("./run.sh worktree land --queue agent-aaaa1111 agent-bbbb2222 --me deadbeef")
+        == 1
+    ), text
     assert "agent-aaaa1111 (" in text, text
     assert "agent-bbbb2222 (" in text, text
     assert "worktree land agent-" not in text, "one line per lease is retired"
@@ -55,8 +58,8 @@ def test_the_block_names_the_all_routine_and_the_dry_reading():
     got = _got(_row("agent-aaaa1111", {".": ["a" * 40]}))
     block = M.V_WORKTREE_UNLANDED % (1, W.unlanded_lines(got, ME))
     assert "UNLANDED LEASE: 1 finished lease tree(s)" in block
-    assert "./run.sh worktree land --batch-all --all --me deadbeef" in block
-    assert "--all --me <me>" in block
+    assert "./run.sh worktree land --queue agent-aaaa1111 --me deadbeef" in block
+    assert "land --queue <id>... --me <me>" in block
     assert "dry reading" in block
     assert "through the lines `land` prints" not in block, "the print-and-pick routine is retired"
 
@@ -88,14 +91,14 @@ def test_the_held_and_receipt_variants_still_render_the_ready_line(template):
     got = _got(_row("agent-aaaa1111", {".": ["a" * 40]}))
     text = getattr(M, template) % W.unlanded_lines(got, ME)
     assert text.startswith("UNLANDED LEASE, held"), text
-    assert "./run.sh worktree land --batch-all --all --me deadbeef" in text, text
+    assert "./run.sh worktree land --queue agent-aaaa1111 --me deadbeef" in text, text
     assert "agent-aaaa1111 (" in text, text
 
 
 def test_the_staged_hold_still_renders_the_ready_line():
     got = _got(_row("agent-aaaa1111", {".": ["a" * 40]}))
     text = M.N_WORKTREE_STAGED % (1, "a.txt", W.unlanded_lines(got, ME))
-    assert "./run.sh worktree land --batch-all --all --me deadbeef" in text, text
+    assert "./run.sh worktree land --queue agent-aaaa1111 --me deadbeef" in text, text
     assert "agent-aaaa1111 (" in text, text
 
 
@@ -104,7 +107,10 @@ def test_a_dirty_only_lease_still_names_its_ready_line():
     text = W.unlanded_lines(got, ME)
     assert "2 dirty path(s); 0 unlanded commit(s)" in text, text
     assert "resolver classes: none" in text, text
-    assert "./run.sh worktree land --batch-all --all --me deadbeef" in text, text
+    assert "worktree land --queue agent-cccc3333" not in text, (
+        "the queue refuses a lease with no commit"
+    )
+    assert "commit in the lease, then queue it" in text, text
     assert "agent-cccc3333 (" in text, text
 
 

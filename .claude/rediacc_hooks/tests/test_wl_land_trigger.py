@@ -70,7 +70,7 @@ def _repo(tmp_path):
     return repo
 
 
-LAND = "./run.sh worktree land --batch-all --all --me %s" % ME
+LAND = "./run.sh worktree land --queue"
 
 
 def test_below_the_trigger_one_advisory_line_and_no_block(tmp_path, monkeypatch):
@@ -87,7 +87,7 @@ def test_four_finished_leases_order_one_batch_land(tmp_path, monkeypatch):
     _queued, blocked = _drive(monkeypatch, _repo(tmp_path), rows, held=["w9"])
     assert [b[0] for b in blocked] == ["worktree-unlanded"]
     text = blocked[0][2]
-    assert text.count("worktree land") == 1, text
+    assert text.count("worktree land --queue w") == 1, text
     assert LAND in text
     assert "4 finished" in text
 
@@ -103,7 +103,7 @@ def test_three_fresh_leases_with_a_live_writer_wait(tmp_path, monkeypatch):
 def test_the_oldest_waiting_twenty_minutes_orders_the_land(tmp_path, monkeypatch):
     _queued, blocked = _drive(monkeypatch, _repo(tmp_path), [_row("w1", 21 * 60)], held=["w9"])
     assert [b[0] for b in blocked] == ["worktree-unlanded"]
-    assert blocked[0][2].count("worktree land") == 1
+    assert blocked[0][2].count("worktree land --queue w") == 1
     assert LAND in blocked[0][2]
 
 
@@ -116,7 +116,7 @@ def test_nineteen_minutes_still_waits(tmp_path, monkeypatch):
 def test_no_live_writer_orders_the_land(tmp_path, monkeypatch):
     _queued, blocked = _drive(monkeypatch, _repo(tmp_path), [_row("w1")], held=[])
     assert [b[0] for b in blocked] == ["worktree-unlanded"]
-    assert blocked[0][2].count("worktree land") == 1
+    assert blocked[0][2].count("worktree land --queue w") == 1
     assert LAND in blocked[0][2]
 
 
