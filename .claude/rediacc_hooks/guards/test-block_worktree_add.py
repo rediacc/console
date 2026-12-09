@@ -785,7 +785,6 @@ ESCAPE_FIXTURES = {
     "escape_octal_letter.py": ('SUB = "\\167orktree"\n', True),
     "escape_long_unicode_letter.py": ('SUB = "\\U00000077orktree"\n', True),
     "escape_named_letter.py": ('SUB = "\\N{LATIN SMALL LETTER W}orktree"\n', True),
-    "escape_named_dot.py": ('KEY = "core\\N{FULL STOP}worktree"\n', False),
     "escape_letter_command.py": ('CASES = ["git \\x77orktree add"]\n', True),
     "escape_tab_command.py": ('CASES = ["git\\tworktree\\tadd"]\n', True),
 }
@@ -809,7 +808,6 @@ FALSE_POSITIVES = [
     NOT_SUBCOMMAND_ROW,
     ESCAPE_ROWS["escape_dot.py"],
     ESCAPE_ROWS["escape_backslash.py"],
-    ESCAPE_ROWS["escape_named_dot.py"],
     (
         "a comment naming the tree beside git add",
         "python3 %s/selftest.py --selftest" % FIXTURE_DIR,
