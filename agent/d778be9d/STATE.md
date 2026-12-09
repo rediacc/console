@@ -1,27 +1,27 @@
-## SESSION d778be9d 2026-12-09T13:58:45Z
+## SESSION d778be9d 2026-12-09T18:36:20Z
 
-# STATE d778be9d (2026-12-09 ~14:0xZ, operator present)
+# STATE d778be9d (2026-12-09 ~18:35Z, operator AFK since 18:35Z)
+
+## Overnight
+- Landed since 17:00Z: Stop hook back on (8c9dc34bb1, the eight pipeline fixes and kept-tick alarm 5d6f53dd73 done); ticks TH6 and SF4 (6ea2986962), CK6 (aaf7087a9f); store-write guard skip narrowed (b36f33d668); git-hook timing rows and the author guard per-commit --author with a budget (fc1ec5fa17, operator approved ASKED 2026-12-09 #4f511fa0); enterprise lab inventory rows committed (d96fe50bf4); review records committed.
+- Decided: lease d778be9d-867 held never (superseded by 922 landed as 964b1acb46); two review findings closed not-a-bug per operator rulings (038090fd.1 landings skip dependency checks; b5eb947e.3 agents may pause, confirmed by operator).
+- Tick audit: 2456 is correct; about 11 done-but-unticked boxes, 6 of them in unlanded leases; AP4 (d6743a28) and B6 (b7f42c74) tick when their leases land; AP12 needs a console-side pointer; L0 (c71522b8) needs its diagnosis written.
+- Parked [?]: none.
 
 ## Big pieces
-- Landing speed, operator ruling ASKED:2026-12-09T13:53Z (#98a26e6f), built without a plan file at the operator's request: keep writer pace, cut landing waste. Three writers in leases: writers-now red-area and file-overlap steering plus round skip (agent a1d4e9ad050f87894, Owns wl_writersnow.py and writers-now.md); regenerate-on-conflict resolver classes (agent a8d75d2df625b292e, Owns land_resolvers.py); drainer-only batches capped at 12 and the Stop-hook trigger naming the drainer (agent a842e539221f08210, Owns land_queue.py, worktree_land_run.py, wl_checks.py). Ordering and refresh stay as they are.
-- CPU split LIVE: panes, desktop, docker and system.slice on the efficient cores, heavy runs and VMs on the performance cores; guide docs/workstation-oom-survival.md section 13 (f0a386b57f), rename to docs/workstation-resources.md queued (entry 1097). init.scope pin is runtime only.
-- agent/plans/PLAN-local-load-github-feed.md: LG8 (time ci:quick preflight under the split) and LG9 (push the draft PR) remain; no push since 2026-11-29.
+- Live proofs held (bench #bf9addfc, hostinger #686cf919, vm #86a1e482) until item #9890972d: entry 1114 lands the flaky backup-report-reason test fix (private/account d5fe1391); the 17:26Z cycle proved nothing (vm:check A1.1 red). After it lands: tick #9890972d, run `./run.sh worktree proof cycle --me d778be9d --targets bench,hostinger,vm --task a43284ad`.
+- Fable consult agent a8af178a31c6fc4b5 (read-only Plan) reviews pipeline changes.
 
 ## Owed ticks
-- `worklist.py --box-audit d778be9d`; DT8 b8c60921 needs a warm and cold typecheck measurement.
-
-## Open for the operator
-- Production live runs held by default until a production release is authorized.
+- `worklist.py --box-audit d778be9d`; AP4 and B6 after their leases land; P3 48b3ad4b after entry 1111 lands.
 
 ## Delegated
-- a1d4e9ad050f87894 #98a26e6f: writers-now steering and round skip; accept test-wl_writersnow-refill.py and test_wl_writersnow.py rc 0.
-- a8d75d2df625b292e #98a26e6f: generated-file resolver classes; accept test_dev_land_resolvers.py rc 0.
-- a842e539221f08210 #e31649b5: drainer cap 12 and batch-all refusal; accept the touched land tests rc 0.
-- background bqbrttpa1: batch landing 13 (69 leases, log /tmp/wn-owed/land-batch13.log); 127 items ride it.
+- a27689f54400b5f86 #3b842b60: resolve guard and hook-baseline leases 1029 1053 1048 1090 1233 909.
+- a44db5b1395ccfd70 #7f859de3: resolve stop-hook and unblock leases 1112 595 617 746 930 1119 1056.
+- a400287352468e37d #176faf46: resolve CI config and docs leases 1015 1084 1224 929 593 1004.
+- a7aacd4b18cdc6407 #702a4b24: review finding d88036e1.1 (plan_gate mode read breaks admin-merge tests).
 
 ## Next action
-1. When bqbrttpa1 ends: read its log, tick what landed, release the bench, hostinger and VM holds (#984cf38b, #8cd8e54e, #d0bc16ca) and run the proof cycle.
-2. Land the three landing-speed writers' leases as they report (drainer queue).
-3. LG8: time ci:quick under the CPU split; if green, LG9 push.
-4. Read the Fable report on pipelined parallel batch landing (#514f8f11, agent a8af178a31c6fc4b5; SendMessage to it if the report is not in context), bring its scored options and one question to the operator, implement in leases on approval.
-5. Staff #5b836e04 (landing idle windows: slow-gate-first order), #005a6989, #278f2162, #9442cd77, #80007cd2, #ea7b731a.
+1. As each writer reports: commit review records, check queue entries.
+2. When entry 1114 lands: release the proof holds and run the proof cycle.
+3. Tracked fixes: #b2120689 refresh uses land resolvers (send design to Fable first); #d32b3f67 dirt-alarm path parse; #721614dd heavy-run guard submodule path; #9e536303 lease-msg dir; #ad33dcdd unreadable script body; #78ce0e72 pins test comment.
