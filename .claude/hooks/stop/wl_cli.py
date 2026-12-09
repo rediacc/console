@@ -4085,7 +4085,7 @@ def hold_problems(text, resolve):
 
 
 def _queue_set_cli(argv):
-    """`--queue-set <me> [key=value ...] [--note "<text>" | -- <note...>]`: the one writer of `agent/plans/QUEUE.md` `## Settings` (`effort` alone, agent/plans/PLAN-simple-two-tree-loop.md B5). `effort=off` is the pause level and is refused without a `pause: <why>` note, which is stored on the line (operator ruling ASKED:2026-12-04, item #57610e77).
+    """`--queue-set <me> [key=value ...] [--note "<text>" | -- <note...>]`: the one writer of `agent/plans/QUEUE.md` `## Settings`: `effort` (agent/plans/PLAN-simple-two-tree-loop.md B5) and `vm_legs` (`local|compare|github`, ruling R3 of agent/plans/PLAN-local-load-github-feed.md). `effort=off` is the pause level and is refused without a `pause: <why>` note, which is stored on the line (operator ruling ASKED:2026-12-04, item #57610e77).
 
     Every pair is validated BEFORE the file is touched, so one bad pair refuses the whole call and leaves the bytes as they were; the write is atomic; the verb never commits and ends by printing the `git add` line. With no pair it prints the effective settings, where each value came from, and the problems found.
     """
