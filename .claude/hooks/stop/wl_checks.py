@@ -6873,8 +6873,19 @@ def _stop_plan_set(ns):
             )
 
         _pe_gate = wl_planenforce.gating_deferral(fold.items, session_id, C.owned_by_me, _pe_holds)
+        # A box whose commits sit in a queued lease with a live drainer is in flight, though its `worker:land:<lease>` is never a live background task.
+        _pe_inflight = wl_planenforce.landing_in_flight(
+            fold.items,
+            session_id,
+            C.owned_by_me,
+            __import__("wl_landqueue").queued_alive_at(root) if _loop_plans else (),
+        )
         _pe_state, _pe_text, _pe_detail = wl_planenforce.evaluate(
-            root, _loop_plans, session_id, live=bool(live_bg) or bool(_pe_gate)
+            root,
+            _loop_plans,
+            session_id,
+            live=bool(live_bg) or bool(_pe_gate),
+            in_flight=_pe_inflight,
         )
         if _pe_gate and _pe_text:
             _pe_text = (

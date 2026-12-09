@@ -17,6 +17,7 @@ import pathlib
 import re
 
 import wl_common
+import wl_planfile
 import wl_planorder as PO
 import wl_planrec as R
 
@@ -134,8 +135,8 @@ def plan_held(text):
     return found is not None and found.group(1).lower() in OFF_THE_CLOCK
 
 
-def plan_rows(root, scope, reader=None, problems=None):
-    """[(rel, open_count, first_box)] for each plan in `scope`, in scope order, keeping only plans with an open box that can be worked before the merge (`after_merge` boxes are left out of both the count and the choice). `first_box` is (sig, body) or None when the parser resolves none in the plan's own text."""
+def plan_rows(root, scope, reader=None, problems=None, in_flight=None):
+    """[(rel, open_count, first_box)] for each plan in `scope`, in scope order, keeping only plans with an open box that can be worked before the merge (`after_merge` boxes are left out of both the count and the choice). `in_flight(rel, sig, body)`, when given, also leaves out a box whose work is already committed and queued to land (`landing_in_flight`). `first_box` is (sig, body) or None when the parser resolves none in the plan's own text."""
     out = []
     for rel in scope or ():
         text = (reader or _read_text)(root, rel)
@@ -147,7 +148,11 @@ def plan_rows(root, scope, reader=None, problems=None):
             if problems is not None:
                 problems.append("%s: %s: %s" % (rel, type(exc).__name__, exc))
             boxes = []
-        workable = [b for b in boxes if not after_merge(b[2])]
+        workable = [
+            b
+            for b in boxes
+            if not after_merge(b[2]) and not (in_flight and in_flight(rel, b[3], b[2]))
+        ]
         if workable:
             _i, _line, body, sig = workable[0]
             out.append((rel, len(workable), (sig, body)))
@@ -223,6 +228,38 @@ def render(rows, scope, session_id, named=None):
     return "\n".join(lines)
 
 
+LAND_WORKER_PREFIX = "land:"
+
+
+def landing_in_flight(items, session_id, owned_by_me, queued_alive):
+    """A predicate `(rel, sig, body) -> bool`: True for a box whose work is committed in a lease that waits in the land queue. It holds when an open item of this session (state ' ' or '>') names the box, by its plan file name and its 8-hex signature, or by the box id its text opens with, and that item is leased to `worker:land:<lease>` where `<lease>` is in `queued_alive`, the ids of the queue's pending or running entries while a drainer lives (`wl_landqueue.queued_alive_at`). A deferred lease is not queued, so its box stays open; with no drainer `queued_alive` is empty, so the same holds."""
+    alive = set(queued_alive or ())
+    pairs = []
+    for r in items or ():
+        if r.get("state") not in (" ", ">") or not owned_by_me(r.get("owner"), session_id):
+            continue
+        worker = str(r.get("worker") or "").removeprefix("worker:")
+        if not worker.startswith(LAND_WORKER_PREFIX):
+            continue
+        if worker[len(LAND_WORKER_PREFIX) :] not in alive:
+            continue
+        pairs.append(" ".join(str(r.get(k) or "") for k in ("line", "text", "lastnote")))
+    if not pairs:
+        return lambda _rel, _sig, _body: False
+    named_ids = [wl_planfile.box_ids(t) for t in pairs]
+
+    def in_flight(rel, sig, body):
+        name = rel.rsplit("/", 1)[-1]
+        for text, ids in zip(pairs, named_ids, strict=True):
+            if sig in text and name in text:
+                return True
+            if ids & wl_planfile.box_ids((body or "").split(None, 1)[0] if body else ""):
+                return True
+        return False
+
+    return in_flight
+
+
 # A deferral that holds the whole plan set. When every open box of the PR's set waits on one operator decision (a run the harness reserved for the operator, a purchase), the block re-fired every stop with nothing to act on (2026-11-08, ten stops on #1b86eb2f). A `[?]` of this session whose question carries this tag turns the block into an advisory naming it, but only while `deferral_holds` admits it: a DEFAULT and a recorded WHY, inside its window. Past the window the hook orders the DEFAULT executed, and the block returns.
 GATE_TAG = "GATES: pr-plan-set"
 
@@ -250,10 +287,10 @@ def gating_deferral(items, session_id, owned_by_me, holds):
     return ""
 
 
-def evaluate(root, scope, session_id, live=False, read_text=None):
+def evaluate(root, scope, session_id, live=False, read_text=None, in_flight=None):
     """(state, text, detail) for one stop: `block` while a plan of `scope` has an open box and `live` is False, `advisory` for the same with a background task of this session running, `silent` otherwise.
 
-    `scope` is the PR's plan set, prerequisites first (`LoopState.plans`); () is silent. A plan whose text resolves no open box is skipped, so the named box is the first one the parser can see. A plan that fails to read is skipped and named, never the cause of a block: when none of the set parses the answer is ADVISORY with the unparsed text (and `detail['reason']`), when some do the text rides at the end of the readable plans' own answer, and SILENT is only ever returned when nothing failed.
+    `scope` is the PR's plan set, prerequisites first (`LoopState.plans`); () is silent. `in_flight(rel, sig, body)` names a box that is not open work any more because its commits wait in the land queue (`landing_in_flight`): it counts for neither the block nor the named box. A plan whose text resolves no open box is skipped, so the named box is the first one the parser can see. A plan that fails to read is skipped and named, never the cause of a block: when none of the set parses the answer is ADVISORY with the unparsed text (and `detail['reason']`), when some do the text rides at the end of the readable plans' own answer, and SILENT is only ever returned when nothing failed.
     """
     scope = tuple(scope or ())
     detail: dict = {"reason": "", "rows": []}
@@ -261,7 +298,7 @@ def evaluate(root, scope, session_id, live=False, read_text=None):
         detail["reason"] = "no PR plan set in scope"
         return SILENT, "", detail
     problems: list[str] = []
-    rows = plan_rows(root, scope, read_text, problems)
+    rows = plan_rows(root, scope, read_text, problems, in_flight)
     detail["rows"] = [(rel, n) for rel, n, _f in rows]
     unparsed = (
         "PLAN ENFORCE: the open boxes of %d plan(s) could not be parsed, so they are skipped and "

@@ -779,6 +779,67 @@ def scope_controls():
         )
 
 
+def landing_controls():
+    """LQ1-LQ4: a box whose work sits in a queued lease with a live drainer is in flight (the item is leased `worker:land:<lease>`); the same box blocks with no drainer, with a deferred lease, or with no item naming it."""
+    print("7b. a box queued to land is in flight")
+    with tempfile.TemporaryDirectory() as tmp:
+        root = pathlib.Path(tmp)
+        (root / "agent" / "plans").mkdir(parents=True)
+        rel = "agent/plans/PLAN-lqfix.md"
+        (root / rel).write_text(
+            "# PLAN: lqfix\n\nStatus: approved\nOwner: %s\n\n## Tasks\n\n"
+            "- [ ] T0 build the lqfix part of it\n" % ME,
+            encoding="utf-8",
+        )
+        sig = E.first_box(root, rel)[0]
+
+        def item(worker="land:lease-1", text=None, state=">"):
+            return {
+                "id": "abc12345",
+                "state": state,
+                "owner": ME,
+                "worker": worker,
+                "line": text if text is not None else "land PLAN-lqfix.md#%s" % sig,
+            }
+
+        def verdict(items, alive):
+            pred = E.landing_in_flight(items, ME, _same_owner, alive)
+            return E.evaluate(root, (rel,), ME, in_flight=pred)[0]
+
+        control("LQ0: no queue help at all blocks", E.evaluate(root, (rel,), ME)[0], E.BLOCK)
+        control(
+            "LQ1: a queued lease with a live drainer does not block",
+            verdict([item()], {"lease-1"}),
+            E.SILENT,
+        )
+        control(
+            "LQ2: no live drainer (empty queue view) still blocks",
+            verdict([item()], set()),
+            E.BLOCK,
+        )
+        control(
+            "LQ2: a deferred lease (not in the queued set) still blocks",
+            verdict([item()], {"lease-2"}),
+            E.BLOCK,
+        )
+        control("LQ3: no item naming the box still blocks", verdict([], {"lease-1"}), E.BLOCK)
+        control(
+            "LQ3: an item naming another box still blocks",
+            verdict([item(text="land PLAN-lqfix.md#deadbeef")], {"lease-1"}),
+            E.BLOCK,
+        )
+        control(
+            "LQ4: an item not leased to a land worker still blocks",
+            verdict([item(worker="bg-1")], {"lease-1"}),
+            E.BLOCK,
+        )
+        control(
+            "LQ4: a closed item does not count",
+            verdict([item(state="x")], {"lease-1"}),
+            E.BLOCK,
+        )
+
+
 # --------------------------------------------------------------------------- 5. CLAUSE 3, WARN-FIRST (agent/plans/PLAN-plan-preflight.md PF5, Design 3b). The stale-plan check warns and lets every tick through; each warning case is paired with a silent one.
 
 
@@ -995,6 +1056,7 @@ def main():
     neighbour_controls()
     wiring_controls()
     scope_controls()
+    landing_controls()
     gate_controls()
     preflight_warn_controls()
     print("\n%d control(s) ran, %d failed" % (Tally.count, Tally.fails))

@@ -100,6 +100,34 @@ def land_waiting(common):
     return out
 
 
+def queued_alive(common):
+    """The lease ids of the land queue's pending or running entries under `common` while a drainer lives, else the empty set. Deferrals are not queued and never count (unlike `land_waiting`)."""
+    lq = _land_queue()
+    return set(lq.queued_ids(common)) if lq._drainer_alive(common) else set()
+
+
+def queued_alive_at(root):
+    """`queued_alive` for the project at `root`, or the empty set when the queue cannot be read (the caller then treats no box as in flight)."""
+    try:
+        answer = wl_core.git_run(
+            root, ["rev-parse", "--path-format=absolute", "--git-common-dir"], timeout=20
+        )
+        if answer is None:
+            return set()
+        code, out = answer
+        text = out.decode("utf-8", "surrogateescape").strip()
+        if code != 0 or not text:
+            return set()
+        return queued_alive(pathlib.Path(text))
+    except (OSError, ValueError, RuntimeError, ImportError) as exc:
+        print(
+            "wl_landqueue: the land queue under %s cannot be read (%s: %s); no box counts as landing"
+            % (root, type(exc).__name__, exc),
+            file=sys.stderr,
+        )
+        return set()
+
+
 def land_waiting_at(root):
     """`land_waiting` for the project at `root`, or None when the queue cannot be read (no git common dir, git cannot run, an unreadable event log): the caller then falls back to the lease's `until` stamp."""
     try:
