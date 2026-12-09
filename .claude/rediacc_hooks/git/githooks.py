@@ -170,7 +170,8 @@ def fixture_ident_refusal(root: pathlib.Path = CONSOLE_ROOT) -> int:
 
 
 def commit_msg(argv: list[str]) -> int:
-    code = fixture_ident_refusal()
+    with _step("ident"):
+        code = fixture_ident_refusal()
     if code != 0:
         return code
     if not argv:
@@ -223,7 +224,7 @@ def commit_msg(argv: list[str]) -> int:
         or lease_owns_reported_refusal(msg, repo)
         or lease_message_paths_refusal(msg, repo, paths)
         or release_note_refusal(msg, repo, paths)
-        or pr_freeze_refusal(msg, repo, branch, paths)
+        or _timed("pr_freeze", pr_freeze_refusal, msg, repo, branch, paths)
     )
 
 
@@ -1314,7 +1315,8 @@ def pre_push(argv: list[str], stdin: str) -> int:
     if is_backup_push(lines):
         return backup_push(repo, argv[1] if len(argv) > 1 else "", lines)
     # FIRST of the rest (the mirror push, a release run): none of them makes a session link fit to publish.
-    leaks, unchecked = outgoing_session_leaks(repo, lines)
+    with _step("session_scan"):
+        leaks, unchecked = outgoing_session_leaks(repo, lines)
     if unchecked:
         return _refuse(
             "UNCHECKED: the outgoing commit messages could not be read for Claude session links (%s).\n"
@@ -1644,19 +1646,18 @@ def lease_commit_refusal() -> int:
 
 def pre_commit(_argv: list[str]) -> int:
     """The lease boundary, a running land's stopped pick, the staged Python's lint, then both generated-file checks, cheapest refusal first: the doc regions, then the registry's artifacts."""
-    code = lease_commit_refusal()
-    if code != 0:
-        return code
-    code = land_pick_commit_refusal()
-    if code != 0:
-        return code
-    code = python_lint_pre_commit()
-    if code != 0:
-        return code
-    code = gen_docs_pre_commit()
-    if code != 0:
-        return code
-    return artifacts_pre_commit()
+    for name, check in (
+        ("lease", lease_commit_refusal),
+        ("land_pick", land_pick_commit_refusal),
+        ("lint", python_lint_pre_commit),
+        ("doc_regions", gen_docs_pre_commit),
+        ("artifacts", artifacts_pre_commit),
+    ):
+        with _step(name):
+            code = check()
+        if code != 0:
+            return code
+    return 0
 
 
 # ONE CORE OF THE MACHINE-WIDE POOL FOR THE HEAVY PART OF A COMMIT HOOK (PR-TASK 79b7e92e, operator 2026-11-24: load 134 on 24 cores). A gen-docs verify (a full checkout-index of the commit's tree plus a node run) and an enrolled artifact's checker are the only parts of a commit that cost seconds of CPU, and ten lease writers committing at once ran them with nothing asking the pool `core_lease` keeps. The cheap selection that decides whether either runs takes no slot, so a commit that stages no provider input never waits on a busy machine. A pool that cannot be imported (a missing module, a half-edited one that raises SyntaxError, an unreadable file) or opened runs the block unthrottled and says so, `host_slot` itself covering a pool that opens and then fails: this is a throttle, never a verdict. An error of any other kind from the import is a bug and propagates.
@@ -2300,7 +2301,7 @@ def post_rewrite_or_merge() -> int:
     """`post-rewrite` and `post-merge`: the backup trigger, outside a lease tree. Refuses nothing."""
     tree = os.getcwd()
     if not cp.lease_root(tree):
-        spawn_backup(tree)
+        _timed("backup", spawn_backup, tree)
     return 0
 
 
@@ -2308,13 +2309,14 @@ def post_commit() -> int:
     """Move the lease pin for the tree the commit landed in, or, outside a lease, start the backup trigger (above). Git runs this hook from the top of that tree. Outside a holder path `lease_root` starts no subprocess. The commit already exists, so a failure here is a warning and the exit stays 0."""
     tree = os.getcwd()
     if not cp.lease_root(tree):
-        spawn_backup(tree)
+        _timed("backup", spawn_backup, tree)
         return 0
     inherited = os.environ.get("PYTHONPATH", "")
     code = str(CONSOLE_ROOT / ".ci")
     env = {**os.environ, "PYTHONPATH": "%s:%s" % (code, inherited) if inherited else code}
     try:
-        done = _run([sys.executable, "-m", "rediacc_ci.dev.worktree_lease", "pin"], tree, env)
+        with _step("pin"):
+            done = _run([sys.executable, "-m", "rediacc_ci.dev.worktree_lease", "pin"], tree, env)
     except (OSError, subprocess.SubprocessError) as exc:
         sys.stderr.write("commit-policy: pin not moved in %s: %s\n" % (tree, exc))
         return 0
@@ -2322,6 +2324,176 @@ def post_commit() -> int:
     if done.returncode != 0:
         sys.stderr.write("commit-policy: pin not moved in %s: exit %d\n" % (tree, done.returncode))
     return 0
+
+
+# --------------------------------------------------------------------------- the hook ledger ---------------------------------------------------------------------------
+#
+# EVERY GIT HOOK RUN IS TIMED (2026-12-09: the operator asked whether a commit pays its tests twice, and nothing could say what a commit's hooks cost). The Claude tool-hook chains had a ledger since CR7 (`dispatch.run_chain` appends one row per chain to `.ci/cache/hook-ledger/chains.jsonl`); the git hooks had none. `shim` now appends one row per run of a recorded hook with dispatch's writer (`append_ledger`, one O_APPEND line, spelled here: importing dispatch costs every hook 25 ms), in dispatch's row shape:
+#
+#     {"chain": "git:<hook>", "refused_by": null, "rc", "ms", "process_ms", "steps": {step: ms}, "tree": "lease"|"landing"|"proof"|"main"|"other", "slow": [], "crashed": [exception name], "timed_out": [], "session": null, "ts"}
+#
+# `ms` is the hook's own work from `shim`'s first line; `process_ms` is the whole process from its exec (`process_ms()`), which on 2026-12-09 was most of a commit's cost: three recorded hooks did about 40 ms of work together, while a `git commit` in a fixture took 640 to 730 ms with the hooks and under 15 ms without. `refused_by` stays null, so a git hook's refusal never reads as a guard's fire; `steps` holds the timed parts (`_step`): pre-commit's `lease`, `land_pick`, `lint`, `doc_regions` and `artifacts`, commit-msg's `ident` and `pr_freeze`, pre-push's `session_scan`, and the post hooks' `pin` or `backup`. `tree` is the kind the tree's lock reason names (the landing verb and the proof tree lock with `landing` and `proof`, a lease with `lease:<id>`), read with the same `rev-parse` that answers whether the repository is this checkout's own (`hook_place`) and a file read, rather than `commit_policy.tree_role`, which forks six to eight git children (measured 12 to 21 ms) on every hook.
+#
+# ONLY THIS CHECKOUT'S OWN REPOSITORIES WRITE TO THE LEDGER (`_own_store`), so the hook suites' fixture commits stay out of it. A fixture names its own ledger with the git config key `LEDGER_CONFIG_KEY`; a repository with neither records nothing. `reference-transaction` is not recorded: git runs it two or three times for every ref update of every command, and it acts only in the `prepared` state.
+#
+# A FAILED WRITE NEVER CHANGES THE HOOK'S EXIT CODE: it is one stderr line, the same contract dispatch's own rows keep.
+RECORDED_HOOKS = (
+    "pre-commit",
+    "commit-msg",
+    "post-commit",
+    "post-rewrite",
+    "post-merge",
+    "pre-push",
+)
+LEDGER_CONFIG_KEY = "rediacc.hookLedger"
+# dispatch.LEDGER_REL, spelled here (as wl_hookreport spells it) because importing dispatch pulls hookio and shellscan into every hook: measured 25 ms a hook, three hooks a commit. test_githook_timing.py asserts the two agree and that a row written here reads back as dispatch's writer writes it.
+LEDGER_REL = (".ci", "cache", "hook-ledger", "chains.jsonl")
+LEASE_LOCK_PREFIX = "lease:"
+LOCK_KINDS = ("landing", "proof")
+_STEPS: dict[str, float] = {}
+
+
+@contextlib.contextmanager
+def _step(name: str):
+    """Add the block's milliseconds to `_STEPS[name]` for this hook's ledger row, however the block ends."""
+    started = time.perf_counter()
+    try:
+        yield
+    finally:
+        _STEPS[name] = round(_STEPS.get(name, 0.0) + (time.perf_counter() - started) * 1000, 2)
+
+
+def _timed(name: str, fn, *args):
+    """`fn(*args)` under `_step(name)`."""
+    with _step(name):
+        return fn(*args)
+
+
+def _exit_code(exc: BaseException) -> int:
+    """The exit status the interpreter gives an exception that leaves the hook: SystemExit's own code (0 for None, 1 for a message), 1 for anything else."""
+    if not isinstance(exc, SystemExit):
+        return 1
+    if exc.code is None:
+        return 0
+    return exc.code if isinstance(exc.code, int) else 1
+
+
+def _lock_reason(git_dir: str) -> str | None:
+    """The lock reason of the linked tree whose git directory is `git_dir`, None when it is not locked."""
+    try:
+        return pathlib.Path(git_dir, "locked").read_text(encoding="utf-8").strip()
+    except FileNotFoundError:
+        return None
+
+
+def _console_store() -> str:
+    """The realpath of this checkout's common git directory: `<CONSOLE_ROOT>/.git` when it is a directory (the main checkout), else git's answer; "" when git cannot say."""
+    dot = CONSOLE_ROOT / ".git"
+    if dot.is_dir():
+        return os.path.realpath(dot)
+    store = cp.git(
+        ["rev-parse", "--path-format=absolute", "--git-common-dir"],
+        cwd=str(CONSOLE_ROOT),
+        foreign=True,
+    )
+    return os.path.realpath(store) if store else ""
+
+
+def hook_place() -> tuple[bool, str]:
+    """`(own, kind)` for the repository git runs this hook for, from ONE `rev-parse`: `own` is `_own_store`'s predicate (its common git directory is this checkout's or below it), `kind` the tree kind (the section above; a submodule tree answers its superproject's, one more `rev-parse`). `(False, "")` when git cannot name the repository."""
+    out = _git(
+        [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir",
+            "--absolute-git-dir",
+            "--show-superproject-working-tree",
+        ]
+    )
+    lines = out.split("\n") if out else []
+    if len(lines) < 2:
+        return False, ""
+    store, common = _console_store(), os.path.realpath(lines[0])
+    own = bool(store) and (common == store or common.startswith(store + os.sep))
+    if cp.lease_root(os.getcwd()):
+        return own, "lease"
+    git_dir = lines[1]
+    if len(lines) > 2 and lines[2]:
+        git_dir = cp.git(["rev-parse", "--absolute-git-dir"], cwd=lines[2], foreign=True) or ""
+        if not git_dir:
+            return own, ""
+    reason = _lock_reason(git_dir)
+    if reason is None:
+        return own, "main" if os.path.basename(os.path.dirname(git_dir)) != "worktrees" else "other"
+    if reason.startswith(LEASE_LOCK_PREFIX):
+        return own, "lease"
+    return own, reason if reason in LOCK_KINDS else "other"
+
+
+def process_ms() -> float | None:
+    """Milliseconds since the kernel started this hook process: interpreter start-up and the loading of this module and the three beside it, which `ms` (the hook's own work) leaves out. Read from `/proc/self/stat` (start time in clock ticks after boot) and `/proc/uptime`, so the resolution is a clock tick (10 ms); None where either file cannot be read or parsed."""
+    try:
+        stat = pathlib.Path("/proc/self/stat").read_text(encoding="ascii")
+        uptime = float(pathlib.Path("/proc/uptime").read_text(encoding="ascii").split()[0])
+        # Field 22 of proc(5), counted after the parenthesized command name, which may hold spaces.
+        ticks = int(stat.rsplit(")", 1)[1].split()[19])
+        hertz = os.sysconf("SC_CLK_TCK")
+    except (OSError, ValueError, IndexError):
+        return None
+    return round((uptime - ticks / hertz) * 1000, 1)
+
+
+def append_ledger(path: pathlib.Path, record: dict) -> None:
+    """dispatch.append_ledger, spelled here: ONE `os.write` of ONE sorted, compact JSON line on an O_APPEND handle, the parent made on first use. Raises OSError."""
+    line = (json.dumps(record, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
+    flags = os.O_WRONLY | os.O_CREAT | os.O_APPEND | getattr(os, "O_BINARY", 0)
+    try:
+        fd = os.open(str(path), flags, 0o644)
+    except FileNotFoundError:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        fd = os.open(str(path), flags, 0o644)
+    try:
+        os.write(fd, line)
+    finally:
+        os.close(fd)
+
+
+def record_hook_run(hook: str, rc: int, started: float, crashed: list[str]) -> bool:
+    """Append this hook run's ledger row (the section above). True once written; a failed write or an unreadable place is one stderr line and False, never a different exit code."""
+    if hook not in RECORDED_HOOKS:
+        return False
+    ms = round((time.perf_counter() - started) * 1000, 2)
+    try:
+        own, kind = hook_place()
+        if own:
+            path = CONSOLE_ROOT.joinpath(*LEDGER_REL)
+        else:
+            named = _git(["config", "--get", LEDGER_CONFIG_KEY])
+            if not named:
+                return False
+            path = pathlib.Path(named)
+        record = {
+            "chain": "git:%s" % hook,
+            "refused_by": None,
+            "rc": rc,
+            "ms": ms,
+            "process_ms": process_ms(),
+            "steps": dict(_STEPS),
+            "tree": kind,
+            "slow": [],
+            "crashed": list(crashed),
+            "timed_out": [],
+            "session": None,
+            "ts": datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        }
+        append_ledger(path, record)
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        sys.stderr.write(
+            "commit-policy: hook ledger row for %s not written (%s: %s); the hook's answer is unchanged\n"
+            % (hook, type(exc).__name__, exc)
+        )
+        return False
+    return True
 
 
 def main(hook: str, argv: list[str]) -> int:
@@ -2346,10 +2518,21 @@ def main(hook: str, argv: list[str]) -> int:
 
 
 def shim(path: str) -> None:
-    """The entry every hook file calls: its own basename names the hook."""
+    """The entry every hook file calls: its own basename names the hook. The run is timed into the hook ledger (`record_hook_run`), a crash included, before the exit."""
+    hook = pathlib.Path(path).name
+    started = time.perf_counter()
+    code = 1
+    crashed: list[str] = []
     try:
-        code = main(pathlib.Path(path).name, sys.argv[1:])
+        code = main(hook, sys.argv[1:])
     except subprocess.SubprocessError as exc:
         sys.stderr.write("commit-policy: hook failed to run git (%s); allowing\n" % exc)
         code = 0
+    except BaseException as exc:
+        if not isinstance(exc, SystemExit):
+            crashed = [type(exc).__name__]
+        code = _exit_code(exc)
+        raise
+    finally:
+        record_hook_run(hook, code, started, crashed)
     sys.exit(code)

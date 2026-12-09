@@ -226,6 +226,15 @@ def _replays(cmd, base):
     return out
 
 
+def _author_email(record):
+    """The email of one `--author=<value>` record ("" when it names none): the `<...>` of an ident, else a bare `x@y` after the `=` or a space."""
+    m = IDENT_EMAIL.fullmatch(record)
+    if m:
+        return m.group(1)
+    m = re.fullmatch(r".*[= ]+([^ \"'<]+@[^ \"'>]+)$", record)
+    return m.group(1) if m else ""
+
+
 def _allowed(email, identity):
     """The jq filter, spelled out.
 
@@ -334,14 +343,6 @@ def run(ev):
         ev.warn("check it against a linked address. Spell the value out on the command line,")
         ev.warn("or pin both sides: -c author.email=<linked> -c committer.email=<linked>.")
         return hookio.DENY
-    pairs = [
-        [
-            _resolve("GIT_AUTHOR_IDENT", target, cflags, env_overrides, replay),
-            _resolve("GIT_COMMITTER_IDENT", target, cflags, env_overrides, replay),
-        ]
-        for replay in replays
-    ]
-
     # --author= wins for the author field, and getting at it took two corrections.
     #
     # It must be read from the RAW command, not the scan: git's form is
@@ -358,32 +359,23 @@ def run(ev):
     deauthored = hookio.sed_sub(r'(-m|--message)[= ]+"[^"]*"', r"\1 MSG", deauthored)
     deauthored = hookio.sed_sub(r"(-m|--message)[= ]+'[^']*'", r"\1 MSG", deauthored)
     deauthored = hookio.sed_sub(hookio.rx(r"(-F|--file)[= ]+[^{S}]+"), r"\1 FILE", deauthored)
-    override = ""
     # Each walked commit's own `--author`, read by git's parse-options (`shellscan.git_commit_args`, #e8be3092): `--auth=<ident>` is `--author` by unique prefix (git 2.53.0 committed with it), and a `-m` value is never an option, so the prose case above needs no stripping here. The text match stays for a command whose walk places no commit.
+    # ONE OVERRIDE PER COMMIT (2026-12-09). The first commit's `--author` used to stand in for every commit's author, so `git commit --author=<linked> -m a && git -C <repo> -c committer.email=<linked> commit -m b` admitted b's unlinked author from <repo>'s configuration. `_replays` yields one entry per walked commit, in the order `git_runs` walks them, so the two lists pair up by position. A commit carrying its own `--author` asks git for its committer only: the author answer would be discarded unread.
     commits = commit_policy.git_runs(cmd, "commit")
-    # Spelled `--author=<value>`, the shape the reading below was written for.
-    authors = [
-        "--author=" + a
-        for r in commits
-        for a in [shellscan.git_commit_args(commit_policy.git_split(r.argv)[2]).last("author")]
-        if a
-    ]
-    first = authors[:1] if commits else hookio.grep_o(AUTHOR_FLAG, deauthored)[:1]
-    if first:
-        printed = []
-        for record in first:
-            line = record
-            m = IDENT_EMAIL.fullmatch(line)
-            if m:
-                printed.append(m.group(1))
-                line = m.group(1)
-            m2 = re.fullmatch(r".*[= ]+([^ \"'<]+@[^ \"'>]+)$", line)
-            if m2:
-                printed.append(m2.group(1))
-        override = printed[0] if printed else ""
-    if override:
-        for pair in pairs:
-            pair[0] = override
+    if commits:
+        args = [shellscan.git_commit_args(commit_policy.git_split(r.argv)[2]) for r in commits]
+        overrides = [_author_email("--author=%s" % (a.last("author") or "")) for a in args]
+    else:
+        # No walked commit: `replays` is `[None]`, one text-read commit.
+        overrides = [_author_email(r) for r in hookio.grep_o(AUTHOR_FLAG, deauthored)[:1]] or [""]
+    pairs = []
+    for replay, override in zip(replays, overrides, strict=True):
+        committer = _resolve("GIT_COMMITTER_IDENT", target, cflags, env_overrides, replay)
+        if override:
+            pairs.append([override, committer, True])
+            continue
+        author = _resolve("GIT_AUTHOR_IDENT", target, cflags, env_overrides, replay)
+        pairs.append([author, committer, False])
 
     if any(pair[0] == "" for pair in pairs):
         ev.warn("BLOCKED: git cannot resolve an author identity for this commit.")
@@ -431,7 +423,7 @@ def run(ev):
             ev.warn("    -c on your command line: %s" % " ".join("-c %s" % kv for kv in cflags))
         if env_overrides:
             ev.warn("    environment: %s" % " ".join(env_overrides))
-        if override:
+        if any(pair[2] for pair in pairs):
             ev.warn("    --author= on your command line")
         ev.warn("")
         ev.warn("Allowed (from %s):" % identity_file)

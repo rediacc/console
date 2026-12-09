@@ -253,8 +253,12 @@ def window(rows):
 
 
 def guard_rows(rows):
-    """The rows of guard chain runs: every row but the Stop hook's own (`STOP_CHAIN`), which carries no guard and would read as a chain of its own in the latencies, the snapshot and the chainLatencyP50Ms budget."""
-    return [r for r in rows if r.get("chain") != STOP_CHAIN]
+    """The rows of guard chain runs: every row but the Stop hook's own (`STOP_CHAIN`) and the git-level hook rows (`git:<hook>`, written by githooks.shim), which carries no guard and would read as a chain of its own in the latencies, the snapshot and the chainLatencyP50Ms budget."""
+    return [
+        r
+        for r in rows
+        if r.get("chain") != STOP_CHAIN and not str(r.get("chain") or "").startswith("git:")
+    ]
 
 
 def stop_chain_section(rows):

@@ -122,6 +122,19 @@ def rows_hold(base):
             2,
         ),
         ("--author", 'git commit --author="S <%s>" -m x' % bad, 2),
+        # EACH COMMIT'S OWN `--author` (2026-12-09): the first commit's linked `--author` used to stand in for every commit's author, so a second commit into `side` with only its committer pinned went past with side's unlinked author (measured rc 0 before the fix).
+        (
+            "a linked --author on one commit does not vouch for the next",
+            'git commit --author="F <%s>" -m a && git -C side -c committer.email=%s commit -m b'
+            % (LINKED, LINKED),
+            2,
+        ),
+        (
+            "CONTROL: each commit's own linked --author",
+            'git commit --author="F <%s>" -m a && git -C side -c committer.email=%s commit --author="F <%s>" -m b'
+            % (LINKED, LINKED, LINKED),
+            0,
+        ),
         ("a -C chain into side", "git -C / -C %s/side commit -m x" % project, 2),
         (
             "--git-dir= and --work-tree= into side",
@@ -274,11 +287,94 @@ def rows_hold(base):
     return 0
 
 
+# THE TIME BUDGET (2026-12-09: the guard was seen at 150% CPU during a commit on a loaded host). Measured on that day: the guard's own `run` takes a median 5.4 ms warm and about 12 ms cold, four git children for a plain `git commit -F <msg> -- <path>` (common dir, toplevel, `git var` twice), while the whole standalone dispatcher process takes 90 to 200 ms, of which about 60 ms is importing hookio, shellscan and traceback. The budget holds the guard's own share: its `run` median over BUDGET_RUNS in-process runs, and the git children one run spawns, counted beneath the chain's memo so a memo hit is not a spawn. A commit carrying its own `--author` asks git for its committer only.
+BUDGET_RUNS = 7
+BUDGET_MS = 300.0
+BUDGET_SPAWNS = (
+    ("git commit -F msg.txt -- a.py", 4),
+    ('git commit --author="F <%s>" -F msg.txt -- a.py' % LINKED, 3),
+)
+BUDGET_CHILD = """
+import importlib.util, json, statistics, subprocess, sys, time
+spec = importlib.util.spec_from_file_location("budget_dispatch", sys.argv[1])
+dispatch = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(dispatch)
+real = subprocess.run
+spawned = []
+def counted(*args, **kwargs):
+    spawned.append(args[0] if args else kwargs.get("args"))
+    return real(*args, **kwargs)
+subprocess.run = counted
+payload = json.dumps({"tool_name": "Bash", "cwd": sys.argv[3], "tool_input": {"command": sys.argv[4]}})
+times, rcs, spawns = [], [], []
+for _ in range(int(sys.argv[5])):
+    del spawned[:]
+    started = time.perf_counter()
+    rc, _out, _err = dispatch.run_one(sys.argv[2], payload)
+    times.append((time.perf_counter() - started) * 1000)
+    rcs.append(rc)
+    spawns.append(len(spawned))
+print(json.dumps({"median_ms": statistics.median(times), "rcs": rcs, "spawns": max(spawns)}))
+"""
+
+
+def budget_holds(base):
+    """Each BUDGET_SPAWNS command, run BUDGET_RUNS times in one process: admitted, its `run` median under BUDGET_MS and its git children at most the pinned count."""
+    project, _outside = build(base)
+    failures = 0
+    for cmd, most in BUDGET_SPAWNS:
+        proc = subprocess.run(
+            [
+                sys.executable,
+                "-c",
+                BUDGET_CHILD,
+                DISPATCH,
+                STEM,
+                str(project),
+                cmd,
+                str(BUDGET_RUNS),
+            ],
+            capture_output=True,
+            text=True,
+            cwd=str(project),
+            env=_env(base, project),
+            check=False,
+            timeout=120,
+        )
+        if proc.returncode != 0:
+            print(
+                "FAIL  budget child for %r exited %d\n    %s"
+                % (cmd, proc.returncode, proc.stderr.strip()[-400:])
+            )
+            failures += 1
+            continue
+        got = json.loads(proc.stdout.strip().splitlines()[-1])
+        ok = got["median_ms"] < BUDGET_MS and got["spawns"] <= most and set(got["rcs"]) == {0}
+        failures += not ok
+        print(
+            "%s  budget %-46s median %.1f ms (< %.0f), %d git children (<= %d), rcs %s"
+            % (
+                "ok  " if ok else "FAIL",
+                cmd[:46],
+                got["median_ms"],
+                BUDGET_MS,
+                got["spawns"],
+                most,
+                got["rcs"],
+            )
+        )
+    return failures
+
+
 def main():
     # Under the TMPDIR the suite is given, and removed whatever the rows answer: check:ci-guard-mutations refuses a pristine run that leaves an entry there.
     base = pathlib.Path(tempfile.mkdtemp(prefix="guard-unlinked-author-")).resolve()
     try:
         rc = rows_hold(base)
+        budget = base / "budget"
+        budget.mkdir()
+        if budget_holds(budget):
+            rc = 1
     finally:
         shutil.rmtree(base, ignore_errors=True)
     if base.exists():
