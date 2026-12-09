@@ -12,14 +12,15 @@ THE STEPS, one `step <name> rc=<n> [detail]` stdout line each. The work runs as 
   4. The lanes, all at once:
      - `vm`, when `vm` is a target or the preflight added it: the receipt-first backup drills when no backup receipt admits the snapshot tree (`drills`), the kept clone of the PROOF TREE seated at the snapshot (`prepareClone` of scripts/ci-runner/quick-clone.ts, no gate lane), then one pinned `vm_check --commit <snapshot> --changed` in the proof tree. When a waiting ladder needs the account side alone, that run is split: `--sides account` first, so those boxes start early, then `--sides renet`, whose receipt pairs with the account one into one full proof of the snapshot (vm_tier, A NARROWED PAIR); the full run follows only when the snapshot still holds no full proof of its sha. A phase set still unadmitted after a green vm prints a red `ladder` line (the phases, the refusal, the waiting boxes and the full `vm_check --commit` command).
      - `bench` then `live:bench`: `deploy_bench` (for a `bench-cache` check) and `deploy_proxy --target bench` (for a `bench-proxy-cache` check) from the proof tree when a collected bench box needs one, then the bench boxes. A red deploy reds the bench boxes only.
-     - `live:<target>`, one lane per other live target of `--targets`: the target's boxes recorded one by one with `live_proof record --write --ledger-root <main checkout>` from the proof tree.
+     - `live:<target>`, one lane per other live target of `--targets`: the target's boxes recorded one by one with `live_proof record --write --ledger-root <main checkout>` from the proof tree. When a renet-hash box of the target is collected the lane prints `provision:<target>` first: before the first renet-hash box of each machine starts, the remote renet hash is read and, when it is not the proof tree's, `machine setup <machine> --no-converge` runs from the proof tree (`run_provision`; never `restart-services --include-docker`).
+     A box the recorder answers `held` (a standing guard: the bench production guard refused a signer stop, or only per-repo docker daemons still run a replaced renet) is printed on a `held live:<target>` line with its reason and does not red the target; it is carried to the later boxes of the same check and machine, as a `not-live` verdict is.
      In every target lane a box with no ladder phase starts at once; a ladder-charged box starts once the vm lane is green, and a red vm reds only the ladder-charged boxes whose `Needs:` waits on the VM (`verified-vmcheck`, or a need unknown or malformed): a ladder-charged `none` or `bench-deploy` box still runs and the recorder judges its ladder itself (consultant ruling 2026-12-07; with no `vm` target every box starts at once). A red box does not stop its target's other boxes, and a red lane stops no other lane.
 
 The cycle holds the `proof-tree` lock (`worktree_proof.proof_lock`) from before the freeze to its last line, so no other make, move or cycle moves the tree under a running lane; a lock another process holds refuses the cycle before any step.
 
 A red `freeze` or `prepare` stops the cycle there. After the prepare, the snapshot's bound is re-checked (`worktree_proof.assert_fresh`) and the snapshot PINNED: the sha in the snapshot file must still be the one the freeze read (`pin_refusal`), since `assert_fresh` only compares HEAD with that file and a re-freeze moves both. A snapshot past the bound or off the pin is re-synced and prepared again once (`step resync rc=<n>`), and one still stale stops the cycle. Each target lane re-checks the bound and the pin as it starts, and the pin again before every box, so a snapshot swapped mid-cycle reds the rest of that target.
 
-THEN the VERIFIED rows the live step appended to the main checkout's ledger yield one ready `worklist.py --plan-tick` line each, and the one combined commit line for the tick batch (the ledger, `.ci/config/plan-boxes.json` and every ticked plan). The cycle NEVER COMMITS: the lead runs the tick lines and the commit line.
+THEN the VERIFIED rows the live step appended to the main checkout's ledger yield one ready `worklist.py --plan-tick` line each (a row of a plan whose `Depends-On:` prerequisites are unfinished carries `DEPS-WAIVED: the box ran its own live proof VERIFIED`, which `--plan-tick` otherwise refuses it without), and the one combined commit line for the tick batch (the ledger, `.ci/config/plan-boxes.json` and every ticked plan). The cycle NEVER COMMITS: the lead runs the tick lines and the commit line.
 
 `--at green` freezes at the `sha` of `<git-common-dir>/rediacc-land-green.json`, the last green batch landing; a missing marker is refused naming the land that writes it.
 
@@ -73,6 +74,9 @@ PREFIX_RE = re.compile(r"^[0-9a-f]{4,16}$")
 REASON_TAIL_RE = re.compile(r"; nothing written; log \S+$")
 REFUSAL_MARK = "\u2717"
 NOT_LIVE_RE = re.compile(r"%s %s:" % (R.NOT_VERIFIED, R.NOT_LIVE))
+# The recorder's held refusal (`live_proof.CODE_HELD`): a standing guard held the run, so the box is HELD, not red.
+CODE_HELD = "held"
+HELD_RE = re.compile(r"%s %s:" % (R.NOT_VERIFIED, CODE_HELD))
 SEAT_SHA_ENV = "PROOF_CYCLE_SEAT_SHA"
 SEAT_MODULE_ENV = "PROOF_CYCLE_SEAT_MODULE"
 QUICK_CLONE_REL = pathlib.PurePath("scripts", "ci-runner", "quick-clone.ts")
@@ -120,12 +124,16 @@ then three kinds of lane at once:
                  it, then live:bench, the bench boxes
   live:<target>  each other live target's boxes, recorded with
                  --ledger-root <main checkout>; one `red live:<target> <n> box(es):
-                 <reason> [<sigs>]` line per reason
+                 <reason> [<sigs>]` line per reason, and a `held` line for a box a
+                 standing guard held (not red); `provision:<target>` first makes
+                 each machine's renet the proof tree's (machine setup --no-converge)
+                 before its first renet-hash box
 A box with no ladder phase starts at once; a ladder-charged box waits for a green
 vm; a red vm skips those whose Needs: waits on it (verified-vmcheck) or is
 unknown or malformed, and a ladder-charged `none` or `bench-deploy` box still runs. A red freeze or prepare stops the cycle; a red
 lane stops no other lane. Then one ready `worklist.py --plan-tick` line per
-VERIFIED row and the one combined commit line. Nothing is committed.
+VERIFIED row (DEPS-WAIVED when the plan's prerequisites are unfinished) and the
+one combined commit line. Nothing is committed.
 
 --targets  the targets the cycle proves (default every one: vm and each live target)
 --task     the PR-TASK id the printed commit line carries
@@ -521,6 +529,145 @@ def ledger_rows(main):
     return rows
 
 
+# THE RENET PROVISION (2026-12-09). A dev build never replaces the remote renet: `machine status` only reports the difference ("renet on hostinger differs from this CLI ... run 'rdc machine setup hostinger'"), so every renet-hash box went not-live while the remote kept the last released binary. Before the first renet-hash box of a machine the cycle reads the remote hash with the registry's own hash step, and when it is not the proof tree's `private/renet/bin/renet` it runs PROVISION_ARGV from the proof tree (operator: publishing renet to hostinger needs no ask). Never `restart-services --include-docker`: that interrupts every repo's containers, and the recorder reports the daemons it leaves as held.
+PROVISION_ARGV = (
+    "./rdc.sh",
+    "--config",
+    "{config}",
+    "machine",
+    "setup",
+    "{machine}",
+    "--no-converge",
+)
+PROVISION_TIMEOUT_S = 1800
+SHA256_LINE_RE = re.compile(r"^[0-9a-f]{64}$")
+
+
+def _hash_run(target, machine):
+    """The registry's remote renet hash step (expect `renet-hash`) of the first renet-hash check of `target`, expanded for `machine`; None when the registry has none."""
+    for check in LT.registry().values():
+        if check.deploy != LT.RENET_HASH or target not in check.targets:
+            continue
+        for run in LT.expand(check, target, machine):
+            if run.step.expect == LT.EXPECT_RENET_HASH:
+                return run
+    return None
+
+
+def _logged(tree, argv, timeout, sink):
+    """`(rc, output)` of `argv` run from the proof tree, both streams appended to `sink`; 124 on a timeout."""
+    sink.write("$ %s\n" % shlex.join(argv))
+    sink.flush()
+    try:
+        done = subprocess.run(
+            list(argv),
+            cwd=tree,
+            env=_env(tree),
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            errors="replace",
+            timeout=timeout,
+            check=False,
+        )
+        rc, out = done.returncode, done.stdout or ""
+    except subprocess.TimeoutExpired as exc:
+        raw = exc.output or ""
+        rc, out = 124, raw.decode("utf-8", "replace") if isinstance(raw, bytes) else raw
+    except OSError as exc:
+        rc, out = 1, str(exc)
+    sink.write(out if out.endswith("\n") or not out else out + "\n")
+    sink.write("# rc=%d\n" % rc)
+    return rc, out
+
+
+def remote_hash_of(text):
+    """The last 64-hex line of a hash step's output, or ""."""
+    found = [ln.strip() for ln in text.splitlines() if SHA256_LINE_RE.match(ln.strip())]
+    return found[-1] if found else ""
+
+
+def run_provision(tree, main, target, machine):
+    """`(rc, detail)`: the renet on `machine` made the proof tree's. Reads the remote hash (the registry's hash step); equal to the proof tree's `private/renet/bin/renet` sha256 runs nothing more; else PROVISION_ARGV, then the hash again, green only when it now matches. The log lands beside the recorder logs under the main checkout."""
+    local = S.sha256_file(pathlib.Path(tree) / S.RENET_SUBMODULE / S.RENET_BIN)
+    if not local:
+        return 1, "no renet binary at %s/%s/%s after the prepare" % (
+            tree,
+            S.RENET_SUBMODULE,
+            S.RENET_BIN,
+        )
+    try:
+        run = _hash_run(target, machine)
+        config = LT.target_entry(target).get("config")
+    except ValueError as exc:
+        return 1, "the registry cannot name the hash step: %s" % exc
+    if run is None or not isinstance(config, str):
+        return 1, "the registry names no renet-hash step or config for %s" % target
+    stamp = datetime.datetime.now(datetime.UTC).strftime("%Y%m%dT%H%M%SZ")
+    log_path = pathlib.Path(main) / LOG_REL / ("%s-provision-%s-%s.log" % (stamp, target, machine))
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    setup = [a.replace("{config}", config).replace("{machine}", machine) for a in PROVISION_ARGV]
+    with open(log_path, "w", encoding="utf-8") as sink:
+        rc, out = _logged(tree, run.argv, run.step.timeout_s, sink)
+        remote = remote_hash_of(out)
+        if rc != 0 or not remote:
+            return rc or 1, "the renet hash of %s could not be read (rc=%d); log %s" % (
+                machine,
+                rc,
+                log_path,
+            )
+        if remote == local:
+            return 0, "renet on %s is the proof tree's %s" % (machine, local[:12])
+        rc, _out = _logged(tree, setup, PROVISION_TIMEOUT_S, sink)
+        if rc != 0:
+            return rc, "renet on %s is %s, the proof tree's %s; `%s` exited %d; log %s" % (
+                machine,
+                remote[:12],
+                local[:12],
+                shlex.join(setup),
+                rc,
+                log_path,
+            )
+        rc, out = _logged(tree, run.argv, run.step.timeout_s, sink)
+        now = remote_hash_of(out)
+    if now != local:
+        return 1, "renet on %s is still %s after `%s`, not the proof tree's %s; log %s" % (
+            machine,
+            now[:12] or "<none>",
+            shlex.join(setup),
+            local[:12],
+            log_path,
+        )
+    return 0, "renet on %s was %s, now the proof tree's %s (`%s`)" % (
+        machine,
+        remote[:12],
+        local[:12],
+        shlex.join(setup),
+    )
+
+
+# The waiver a tick line of a dependency-blocked plan carries (`wl_plandeps.waiver`: `DEPS-WAIVED: <reason>`, read to the end of the evidence, so it goes last). No apostrophe: the evidence is single-quoted.
+DEPS_WAIVER = "DEPS-WAIVED: the box ran its own live proof VERIFIED"
+# What reading the plan graph raises: the graph then answers every plan (`plans_with_open_deps`).
+GRAPH_ERRORS = (OSError, ValueError, RuntimeError, ImportError, AttributeError, KeyError, TypeError)
+
+
+def plans_with_open_deps(main, plans):
+    """The plans of `plans` whose `Depends-On:` chain still has an unfinished root in the main checkout's plan graph (`wl_plandeps.Graph.roots`), the condition under which `--plan-tick` asks for a waiver. A graph that cannot be read answers every plan: the waiver is harmless on a plan with no open prerequisite (the gate returns before it reads one)."""
+    plans = list(plans)
+    if not plans:
+        return set()
+    try:
+        graph = _hooks_module("wl_plandeps").Graph.load(pathlib.Path(main))
+        return {rel for rel in plans if rel in graph.plans and graph.roots(rel)}
+    except GRAPH_ERRORS as exc:
+        log.error(
+            "proof cycle: the plan graph cannot be read (%s: %s); every tick line carries the waiver"
+            % (type(exc).__name__, exc)
+        )
+        return set(plans)
+
+
 def default_freeze(main, at, pr_head=None):
     return worktree_proof.make_proof(
         main,
@@ -559,6 +706,10 @@ class Runners:
     lock: Callable[[str], Any] = worktree_proof.proof_lock
     # `procs` answers `[(pid, cwd)]` of the live processes: the cycle stops what started under the proof tree during it.
     procs: Callable[[], list] = worktree_proof.live_processes
+    # `deps_open(main, plans)` answers the plans whose tick lines need DEPS_WAIVER.
+    deps_open: Callable[[Any, Sequence[str]], Collection[str]] = plans_with_open_deps
+    # `provision(tree, main, target, machine)` answers `(rc, detail)`: the machine's renet made the proof tree's before its first renet-hash box.
+    provision: Callable[[Any, Any, str, str], tuple[int, str]] = run_provision
 
 
 @dataclasses.dataclass
@@ -633,15 +784,40 @@ def vm_red_split(charged):
     return run, skipped
 
 
-def run_target(target, boxes, ctx, gate=None):
-    """Every box of one target, in order, the ladder-charged ones after the vm lane is green (`gate`, default green); on a red vm only `vm_red_split`'s run list (needs `none` or `bench-deploy`) still runs and the rest are skipped; a red box does not stop the next, except that once a box answers `not-live` (the deploy is not the head) the later boxes of the same check and machine are marked red with that reason, not run, and the carried verdict named (a red box writes nothing to the ledger). The bound and the pin are re-checked first, and the pin again before every box: once the snapshot moved, no further box of the target runs."""
+def _machines_of(box):
+    """The machine aliases a box's run covers: its own, or every alias of its target the registry names; () when the registry cannot say (the recorder refuses that box itself)."""
+    if box.machine:
+        return (box.machine,)
+    try:
+        check = LT.registry().get(box.check)
+        return tuple(m for m in LT.machines_for(check, box.target, None) if m) if check else ()
+    except ValueError:
+        return ()
+
+
+def run_target(target, boxes, ctx, gate=None, provisions=None):
+    """Every box of one target, in order, the ladder-charged ones after the vm lane is green (`gate`, default green); on a red vm only `vm_red_split`'s run list (needs `none` or `bench-deploy`) still runs and the rest are skipped; a red box does not stop the next, except that once a box answers `not-live` (the deploy is not the head) or `held` (a standing guard) the later boxes of the same check and machine get that verdict, not run, and the carried verdict named (a red or held box writes nothing to the ledger). A `held` box (`live_proof.CODE_HELD`) is printed on its own `held live:<target>` line and does not red the target. With `provisions` (a list), the first renet-hash box of each machine first runs `Runners.provision` for it, once, and each `(machine, rc, detail)` is appended there. The bound and the pin are re-checked first, and the pin again before every box: once the snapshot moved, no further box of the target runs."""
     try:
         _checked(ctx)
     except worktree_proof.ProofRefusedError as exc:
         return Outcome(1, "snapshot refused: %s" % exc)
     mine = [b for b in boxes if b.target == target]
-    moved, unrun, red = [], [], []
-    not_live = {}
+    moved: list[str] = []
+    unrun: list[str] = []
+    red: list[tuple[str, str]] = []
+    held: list[tuple[str, str]] = []
+    carried: dict[tuple[str, str | None], tuple[str, str]] = {}
+    provisioned: set[str] = set()
+
+    def provision(box):
+        if provisions is None or box.deploy != LT.RENET_HASH:
+            return
+        for machine in _machines_of(box):
+            if machine in provisioned:
+                continue
+            provisioned.add(machine)
+            rc, detail = ctx.runners.provision(ctx.tree, ctx.main, target, machine)
+            provisions.append((machine, rc, detail))
 
     def record(box):
         why = moved[0] if moved else pin_refusal(ctx)
@@ -650,18 +826,24 @@ def run_target(target, boxes, ctx, gate=None):
             unrun.append(box.sig)
             return
         key = (box.check, box.machine)
-        if key in not_live:
-            first, first_reason = not_live[key]
-            red.append(
+        if key in carried:
+            first, first_reason = carried[key]
+            into = held if HELD_RE.match(first_reason) else red
+            into.append(
                 (box.sig, "%s (verdict carried from box %s, not run)" % (first_reason, first))
             )
             return
+        provision(box)
         answer = ctx.runners.record(ctx.tree, ctx.main, box, ctx.me)
         rc, reason = answer if isinstance(answer, tuple) else (answer, "")
         if rc != 0:
+            if HELD_RE.match(reason or ""):
+                held.append((box.sig, reason))
+                carried[key] = (box.sig, reason)
+                return
             red.append((box.sig, reason or "rc=%d, no refusal line in its log" % rc))
             if NOT_LIVE_RE.match(reason or ""):
-                not_live[key] = (box.sig, reason)
+                carried[key] = (box.sig, reason)
 
     for box in mine:
         if not box.phases:
@@ -676,22 +858,32 @@ def run_target(target, boxes, ctx, gate=None):
         else:
             blocked.append(box.sig)
     detail = "%d box(es), %d red" % (len(mine), len(red) + len(blocked) + len(unrun))
+    if held:
+        detail += ", %d held" % len(held)
     if blocked:
         detail += "; vm red, not run: %s" % " ".join(blocked)
     if moved:
         detail += "; %s, not run: %s" % (moved[0], " ".join(unrun))
-    return Outcome(
-        1 if red or blocked or moved else 0, detail, reason_lines("live:%s" % target, red)
-    )
+    name = "live:%s" % target
+    lines = reason_lines(name, red) + reason_lines(name, held, kind="held")
+    return Outcome(1 if red or blocked or moved else 0, detail, lines)
 
 
-def reason_lines(name, red):
-    """One `red <name> <n> box(es): <reason> [<sigs>]` line per distinct reason of `red` (`(sig, reason)` pairs), in first-seen order."""
+def provision_outcome(provisions):
+    """The `provision:<target>` step of the renet provisions a target ran (`(machine, rc, detail)`, run_target): red when any is red."""
+    if not provisions:
+        return Outcome(0, "not run: no renet-hash box of the target started")
+    rc = next((rc for _m, rc, _d in provisions if rc != 0), 0)
+    return Outcome(rc, "; ".join(detail for _m, _rc, detail in provisions))
+
+
+def reason_lines(name, red, kind="red"):
+    """One `<kind> <name> <n> box(es): <reason> [<sigs>]` line per distinct reason of `red` (`(sig, reason)` pairs), in first-seen order; `kind` is `red` or `held`."""
     by_reason = {}
     for sig, why in red:
         by_reason.setdefault(why, []).append(sig)
     return [
-        "red %s %d box(es): %s [%s]" % (name, len(sigs), why, " ".join(sigs))
+        "%s %s %d box(es): %s [%s]" % (kind, name, len(sigs), why, " ".join(sigs))
         for why, sigs in by_reason.items()
     ]
 
@@ -802,9 +994,23 @@ def lanes_of(targets, boxes, ctx, missing=()):
     for target in live_names:
         if target == BENCH:
             continue
-        name = "live:%s" % target
-        lanes.append(Lane([name], lambda t=target, n=name: [(n, run_target(t, boxes, ctx, gate))]))
+        lanes.append(_target_lane(target, boxes, ctx, gate))
     return lanes
+
+
+def _target_lane(target, boxes, ctx, gate):
+    """The lane of one live target other than bench: `provision:<target>` first when a renet-hash box of it is collected (the renet provisions run_target ran before that machine's first such box), then `live:<target>`."""
+    name = "live:%s" % target
+    renet = any(b.target == target and b.deploy == LT.RENET_HASH for b in boxes)
+    names = (["provision:%s" % target] if renet else []) + [name]
+
+    def body():
+        provisions = [] if renet else None
+        result = run_target(target, boxes, ctx, gate, provisions)
+        out = [("provision:%s" % target, provision_outcome(provisions))] if renet else []
+        return [*out, (name, result)]
+
+    return Lane(names, body)
 
 
 # What a lane's runners raise (a subprocess that cannot start, a broken ledger line, a refused snapshot): reported as that lane's red, so a crashed lane never stops the tick lines of the others.
@@ -829,8 +1035,8 @@ def run_parallel(lanes):
 # --------------------------------------------------------------------------- the printed lines
 
 
-def tick_lines(rows, me, sha):
-    """`(lines, plans)`: one ready `--plan-tick` line per VERIFIED row, and the plans they tick in first-seen order."""
+def tick_lines(rows, me, sha, waived=()):
+    """`(lines, plans)`: one ready `--plan-tick` line per VERIFIED row, and the plans they tick in first-seen order. A row of a plan in `waived` (its `Depends-On:` prerequisites unfinished, `plans_with_open_deps`) carries DEPS_WAIVER at the end of its evidence, since `--plan-tick` refuses a box of such a plan without one and the box ran its own live proof."""
     lines, plans = [], []
     for row in rows:
         check = row.get("check")
@@ -842,6 +1048,8 @@ def tick_lines(rows, me, sha):
             sha[:12],
         )
         plan = str(row.get("plan"))
+        if plan in waived:
+            evidence += " " + DEPS_WAIVER
         lines.append(
             "%s --plan-tick %s %s %s %s --write"
             % (WORKLIST, me, shlex.quote(plan), row.get("box"), shlex.quote(evidence))
@@ -1293,7 +1501,8 @@ def _lines_after_freeze(ctx, outcome, boxes, targets, task, emit, live, live_nam
         and row.get("status") == "VERIFIED"
         and (row.get("plan"), row.get("box"), row.get("target")) in ran
     ]
-    lines, plans = tick_lines(verified, me, ctx.sha)
+    waived = runners.deps_open(ctx.main, sorted({str(row.get("plan")) for row in verified}))
+    lines, plans = tick_lines(verified, me, ctx.sha, waived)
     for line in lines:
         emit(line)
     emit(

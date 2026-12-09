@@ -691,7 +691,14 @@ def test_an_enveloped_stale_binary_list_names_its_count_and_units(bed: Bed) -> N
         0, _envelope({"machine": "hostinger", "stale_binary": stale}), ""
     )
     out = bed.record(bed.request("renet-live", target="hostinger"))
-    assert (out.status, out.code) == (R.NOT_VERIFIED, R.NOT_LIVE)
+    # Only per-repo docker daemons run the replaced renet: held, since their cure interrupts every repo (2026-12-09 cycle: 24 of them after a renet update).
+    assert (out.status, out.code) == (R.NOT_VERIFIED, LP.CODE_HELD)
+    assert (
+        "docker daemons run the replaced renet; restart-services --include-docker needed"
+        in out.message
+    )
+    assert "rdc machine restart-services hostinger --include-docker" in out.message
+    assert bed.ledger() == []
     assert "2 process(es)" in out.message
     assert "rediacc-docker-10176.service" in out.message
     assert "rediacc-docker-10240.service" in out.message
@@ -1896,3 +1903,53 @@ def test_the_command_line_takes_ledger_root() -> None:
     assert str(args.ledger_root) == "/m"
     plain = LP._parser().parse_args(base)
     assert plain.ledger_root is None
+
+
+def test_control_a_stale_list_naming_a_non_docker_unit_stays_not_live(bed: Bed) -> None:
+    stale = [
+        {"pid": 1, "unit": "rediacc-docker-10176.service"},
+        {"pid": 2, "unit": "renet-router.service"},
+    ]
+    bed.fake.answers["status"] = LP.Result(
+        0, _envelope({"machine": "hostinger", "stale_binary": stale}), ""
+    )
+    out = bed.record(bed.request("renet-live", target="hostinger"))
+    assert (out.status, out.code) == (R.NOT_VERIFIED, R.NOT_LIVE)
+    assert "restart-services" not in out.message
+
+
+GUARD_BROKEN = (
+    "BROKEN  signer-bench-eu may be stopped: bench carries production data "
+    "(.ci/config/bench-production.json): subscription 63284afd-1ede-5011-afc9-1c47f201c6b3 "
+    "(region eu, machine hostinger: backups); signer-bench-eu is not stopped or cut, because a "
+    "declared subscription's licences renew through the bench signers, and removing the entry is a reviewed commit"
+)
+SIGNER_STEP = LT.Step(
+    "signer", ("python3", "-m", "rediacc_ci.enterprise.proof", "signer", "--bench")
+)
+
+
+def test_a_step_the_bench_production_guard_refused_is_held_and_names_the_guard() -> None:
+    """2026-12-09 (lp-35956295e5e5): `step signer exited 1` was FAILED while its only broken claim was the guard refusing the signer-bench-eu stop."""
+    out = f"{GUARD_BROKEN}\nok      signer-bench-us may be stopped\nproof signer: 3 claim(s), 1 broken"
+    got = LP._step_refusal(None, SIGNER_STEP, None, LP.Result(1, out, "bws: 14 names bound\n"))
+    assert got is not None
+    status, code, message = got
+    assert (status, code) == (R.NOT_VERIFIED, LP.CODE_HELD)
+    assert message.startswith(
+        "step signer exited 1: held by the bench production guard (.ci/config/bench-production.json): "
+    )
+    assert "signer-bench-eu may be stopped" in message
+
+
+@pytest.mark.parametrize(
+    "out",
+    [
+        "BROKEN  signer-bench-us: bench signing is restored: still refused after two starts\n",
+        GUARD_BROKEN + "\nBROKEN  signer-bench-us: bench signing is restored: still refused\n",
+        "Traceback (most recent call last):\n",
+    ],
+)
+def test_control_a_signer_step_failing_for_another_reason_stays_failed(out: str) -> None:
+    got = LP._step_refusal(None, SIGNER_STEP, None, LP.Result(1, out, ""))
+    assert got == (R.FAILED, LP.CODE_FAILED, "step signer exited 1")

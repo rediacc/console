@@ -21,7 +21,9 @@ import json
 import os
 import pathlib
 import re
+import shlex
 import shutil
+import signal
 import subprocess
 import sys
 import time
@@ -64,7 +66,9 @@ commits back (.ci/config/proof-tiers.json, default 20). A proof step started in
 the tree later holds the same number against the commits that touch a proof
 surface, so commits touching none never make the snapshot stale. Refused: a run from a
 lease, a sha past that bound or off the development line, a proof tree holding a
-branch, a dirty proof tree, and one a process still runs in.
+branch, a dirty proof tree, and one a process still runs in. A tree whose only
+processes are its own CLI executor daemons (`executor-daemon run`, which any rdc
+call started there leaves behind) has them stopped and is moved.
 
 --pr-head <n>  the merge-time handover re-proof: <sha> (default the PR head) must
                be the head of open PR <n> (gh pr view), and is then admitted at
@@ -403,12 +407,100 @@ def _create(main, path, sha, seed):
         raise ProofRefusedError(message) from exc
 
 
+# THE CLI'S EXECUTOR DAEMON. Every `rdc` call starts `executor-daemon run` detached on first use (packages/cli/src/services/executor/daemon/lifecycle.ts `spawnDaemon`), and it inherits the caller's cwd, so one `./rdc.sh --config eu-bench ...` from the proof tree leaves a daemon there that idles out only after five minutes. A move that met nothing else in the tree refused on it (2026-12-09). It is a warm-connection cache, not a run: a move stops it and goes on.
+CLI_BUNDLE_REL = pathlib.PurePath("packages", "cli", "dist", "cli-bundle.cjs")
+DAEMON_RUN = ("executor-daemon", "run")
+DAEMON_STOP_TIMEOUT_S = 30
+DAEMON_GRACE_S = 5.0
+
+
+def proc_argv(pid):
+    """The argv of `pid` read from `/proc/<pid>/cmdline`; empty when it cannot be read."""
+    try:
+        raw = pathlib.Path("/proc/%d/cmdline" % pid).read_bytes()
+    except OSError:
+        return []
+    return [part.decode("utf-8", "replace") for part in raw.split(b"\0") if part]
+
+
+def tree_daemons(path, rows, argv_of=None):
+    """`(pid, argv)` of each row of `rows` that is the tree's OWN CLI bundle running `executor-daemon run`: an argv ending in DAEMON_RUN with `<path>/packages/cli/dist/cli-bundle.cjs` among its arguments. A daemon of another tree's bundle, or any other process, is not one."""
+    argv_of = argv_of or proc_argv
+    bundle = os.path.join(os.path.realpath(path), str(CLI_BUNDLE_REL))
+    found = []
+    for pid, _cwd in rows:
+        argv = argv_of(pid)
+        if tuple(argv[-2:]) == DAEMON_RUN and bundle in argv:
+            found.append((pid, argv))
+    return found
+
+
+def daemon_stop_cli(argv):
+    """`executor-daemon stop` through the daemon's own node and bundle and its own `--config` (its argv with `run` turned to `stop`), run outside the tree so the call leaves nothing there. Never raises: a stop that cannot run leaves the signal to `stop_daemons`."""
+    stop = [*argv[:-1], "stop"]
+    try:
+        subprocess.run(
+            stop,
+            cwd=os.path.expanduser("~"),
+            stdout=sys.stderr,
+            stderr=sys.stderr,
+            timeout=DAEMON_STOP_TIMEOUT_S,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        log.error("proof tree: %s: %s" % (shlex.join(stop), exc))
+
+
+def _alive(pid):
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return pathlib.Path("/proc/%d" % pid).exists() and not _zombie(pid)
+
+
+def _zombie(pid):
+    try:
+        stat = pathlib.Path("/proc/%d/stat" % pid).read_text()
+    except OSError:
+        return False
+    return stat.rsplit(")", 1)[-1].split()[:1] == ["Z"]
+
+
+def stop_daemons(path, daemons, stop_cli=None, grace=DAEMON_GRACE_S):
+    """Stop each `(pid, argv)` of `tree_daemons`: first `executor-daemon stop` with the daemon's own config (`daemon_stop_cli`), then SIGTERM to a daemon still alive (its socket scope also hashes the environment it was spawned under, so a stop from another environment can miss it), SIGKILL after `grace`. One stderr line per daemon. The caller reads the process table again and refuses whatever still runs."""
+    stop_cli = stop_cli or daemon_stop_cli
+    for pid, argv in daemons:
+        sys.stderr.write(
+            "proof tree %s: stopping the CLI executor daemon %d (%s)\n"
+            % (path, pid, shlex.join(argv))
+        )
+        stop_cli(argv)
+    for sig in (signal.SIGTERM, signal.SIGKILL):
+        left = [pid for pid, _argv in daemons if _alive(pid)]
+        if not left:
+            return
+        for pid in left:
+            with contextlib.suppress(ProcessLookupError, PermissionError):
+                os.kill(pid, sig)
+        deadline = time.monotonic() + grace
+        while time.monotonic() < deadline and any(_alive(pid) for pid in left):
+            time.sleep(0.05)
+
+
 def _move(main, path, sha, seed, procs):
     _refuse_branch(path)
     if landing.dirty(path):
         message = "the proof tree %s is dirty: commit or discard its changes first" % path
         raise ProofRefusedError(message)
     running = runs_in(path, procs)
+    daemons = tree_daemons(path, running)
+    if running and len(daemons) == len(running):
+        # Only the tree's own CLI executor daemons run there: stopped, then the table is read again. Beside any other process nothing is stopped and the move refuses.
+        stop_daemons(path, daemons)
+        running = runs_in(path, procs)
     if running:
         message = (
             "a process runs in the proof tree %s (%s): let it finish, or stop a dev gateway "

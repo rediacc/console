@@ -10,6 +10,7 @@ import json
 import os
 import pathlib
 import shutil
+import signal
 import subprocess
 import sys
 import time
@@ -833,3 +834,123 @@ def test_control_a_shared_node_modules_fails_the_isolation_case(npm_repo):
     # The control: without the hard-link seed the proof tree reads the main checkout's node_modules, and a rebuild there changes it.
     path = make(npm_repo, seed=symlinked_seed)
     assert not isolated(npm_repo, path)
+
+
+# --------------------------------------------------------------------------- the CLI executor daemon (2026-12-09)
+
+
+def _sleeper(tree, *extra):
+    """A process with its cwd in `tree` whose argv ends in `extra`: `python3 -c <sleep> <extra...>`."""
+    return subprocess.Popen(
+        [sys.executable, "-c", "import time; time.sleep(120)", *extra],
+        cwd=tree,
+        start_new_session=True,
+    )
+
+
+def _daemon(tree):
+    bundle = str(pathlib.Path(os.path.realpath(tree)) / worktree_proof.CLI_BUNDLE_REL)
+    return _sleeper(tree, bundle, "--config", "eu-bench", "executor-daemon", "run")
+
+
+def _wait_seen(proc, tree):
+    deadline = time.monotonic() + 10
+    while time.monotonic() < deadline:
+        rows = worktree_proof.runs_in(tree, worktree_proof.live_processes)
+        if any(pid == proc.pid for pid, _ in rows):
+            return
+        time.sleep(0.05)
+    raise AssertionError("pid %d never showed in %s" % (proc.pid, tree))
+
+
+def _reap(*procs):
+    for proc in procs:
+        if proc.poll() is None:
+            proc.kill()
+        proc.wait()
+
+
+def test_a_move_stops_the_trees_own_cli_daemon_and_moves(repo, monkeypatch):
+    """2026-12-09: an `rdc --config eu-bench` call from the proof tree left `executor-daemon run` there, and the next cycle's freeze refused `a process runs in the proof tree`."""
+    path = make(repo)
+    tip = commit(repo, "c.txt")
+    stops: list[list[str]] = []
+    monkeypatch.setattr(worktree_proof, "daemon_stop_cli", stops.append)
+    daemon = _daemon(path)
+    try:
+        _wait_seen(daemon, path)
+        make(repo, procs=worktree_proof.live_processes)
+        assert head(path) == tip
+        assert daemon.wait(timeout=10) == -signal.SIGTERM
+        assert len(stops) == 1
+        assert stops[0][-4:] == ["--config", "eu-bench", "executor-daemon", "run"]
+    finally:
+        _reap(daemon)
+
+
+def test_daemon_stop_cli_turns_run_into_stop_and_runs_outside_the_tree(monkeypatch):
+    seen = {}
+
+    def fake_run(argv, **kw):
+        seen["argv"], seen["cwd"] = argv, kw.get("cwd")
+        return subprocess.CompletedProcess(argv, 0)
+
+    monkeypatch.setattr(worktree_proof.subprocess, "run", fake_run)
+    worktree_proof.daemon_stop_cli(
+        [
+            "node",
+            "/t/packages/cli/dist/cli-bundle.cjs",
+            "--config",
+            "eu-bench",
+            "executor-daemon",
+            "run",
+        ]
+    )
+    assert seen["argv"] == [
+        "node",
+        "/t/packages/cli/dist/cli-bundle.cjs",
+        "--config",
+        "eu-bench",
+        "executor-daemon",
+        "stop",
+    ]
+    assert seen["cwd"] == os.path.expanduser("~")
+
+
+def test_control_an_unrelated_process_in_the_tree_still_refuses_and_is_left_alone(
+    repo, monkeypatch
+):
+    path = make(repo)
+    commit(repo, "c.txt")
+    monkeypatch.setattr(worktree_proof, "daemon_stop_cli", lambda _argv: pytest.fail("stopped"))
+    other = _sleeper(path)
+    try:
+        _wait_seen(other, path)
+        with pytest.raises(worktree_proof.ProofRefusedError, match="pid %d" % other.pid):
+            make(repo, procs=worktree_proof.live_processes)
+        assert other.poll() is None
+    finally:
+        _reap(other)
+
+
+def test_control_a_daemon_beside_another_process_is_not_stopped(repo, monkeypatch):
+    path = make(repo)
+    commit(repo, "c.txt")
+    monkeypatch.setattr(worktree_proof, "daemon_stop_cli", lambda _argv: pytest.fail("stopped"))
+    daemon, other = _daemon(path), _sleeper(path)
+    try:
+        _wait_seen(daemon, path)
+        _wait_seen(other, path)
+        with pytest.raises(worktree_proof.ProofRefusedError, match="a process runs"):
+            make(repo, procs=worktree_proof.live_processes)
+        assert daemon.poll() is None
+        assert other.poll() is None
+    finally:
+        _reap(daemon, other)
+
+
+def test_control_another_trees_daemon_is_no_daemon_of_this_tree(tmp_path):
+    other = tmp_path / "elsewhere"
+    rows = [(1, str(tmp_path / "proof"))]
+    argv = ["node", str(other / worktree_proof.CLI_BUNDLE_REL), "executor-daemon", "run"]
+    assert worktree_proof.tree_daemons(tmp_path / "proof", rows, argv_of=lambda _p: argv) == []

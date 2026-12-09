@@ -540,7 +540,7 @@
           "deploy": "renet-hash",
           "per_machine": true,
           "rebuild": ["./rdc.sh", "--version"],
-          "what": "per machine alias: bin/renet is the renet pointer unmodified (rebuilt once), machine status provisions it and reports stale_binary empty, and the remote renet hash equals the local sha256",
+          "what": "per machine alias: bin/renet is the renet pointer unmodified (rebuilt once), machine status reports stale_binary empty, and the remote renet hash equals the local sha256. machine status provisions nothing: the proof cycle runs `machine setup <alias> --no-converge` from the proof tree first when the remote hash differs (proof_cycle.run_provision), and a stale_binary of per-repo docker daemons alone is held, since their restart interrupts every repo",
           "steps": [
             {"id": "status", "expect": "stale-binary-empty", "argv": ["./rdc.sh", "--config", "{config}", "machine", "status", "{machine}", "-o", "json"], "timeout_s": 900},
             {"id": "hash", "expect": "renet-hash", "argv": ["./rdc.sh", "--config", "{config}", "term", "connect", "{machine}", "-c", "/usr/lib/rediacc/renet/current/renet hash"]}

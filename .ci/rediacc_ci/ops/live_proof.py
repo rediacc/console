@@ -15,7 +15,7 @@ Then, in order, each a refusal that stops the run:
   1. identity: `receipt.identity` of those surfaces (a renet-hash check rebuilds `bin/renet` once through its registry `rebuild` argv), judged by `receipt.identity_refusal` (dirty-tree, checkout-mismatch, modified-checkout, build-mismatch, modified-build);
   2. the ladder: a VM phase of `live_tier.ladder_phases` (a row surface's, or the renet phase of a renet-hash deploy, which provisions renet on a real machine even for a CLI-only plan) needs `vm_tier.admit` to admit the head tree (no live run before the ops VMs pass it), charged with those phases and the head tree's per-phase digests (`surfaces.inputs_by`), so a receipt whose `inputsBy` matches on every charged phase admits after a commit that moved only an uncharged phase (agent/plans/PLAN-proof-tree.md D2); the row records the VM run id. `--vm-waived ASKED:<minute>Z` (operator ruling 2026-11-10: a full vm:check takes hours and restarts on any commit) lets a run the ladder refuses go on: the token must have the minute shape and match an AskUserQuestion answer in the lead transcript (`wl_checks._asked_in_transcript`, the proof `block_vm_unverified_push` and `release.local_gates --force-asked` use; the transcript is `--transcript` or `$REDIACC_TRANSCRIPT_PATH`, and none proves nothing), both checked before anything runs. The row then records `ladder: {"vm": null, "waived": "<token>", "head_tree": <tree>}`, a waived receipt forever, and `check:ci-plan-live-proof` names it owed until a VERIFIED vm:check receipt covers that tree or a descendant.
   3. the deploy record (bench-cache: `.ci/cache/live-deploys/bench-eu.json`, which deploy_bench writes; bench-proxy-cache: `.ci/cache/live-deploys/proxy-bench-eu.json`, which `deploy_proxy --target bench` writes after its smoke passes) must exist and be admitted by `live_tier.admit_deploy_record` (agent/plans/PLAN-proof-tree.md D3), the rule the readiness probe `wl_boxready.bench_at_branch` applies too: it keeps the identity rules itself over the surfaces its deploy script records, and is cut from the head or from an ancestor whose `inputs` digest of those surfaces equals the head's; the row's `deploy` carries the record's head and that digest;
-  4. the steps, in registry order; a non-zero exit is FAILED. `stale-binary-empty` needs `stale_binary == []` in the JSON answer, `renet-hash` needs the remote hash to equal the local sha256 (else `not-live`);
+  4. the steps, in registry order; a non-zero exit is FAILED. `stale-binary-empty` needs `stale_binary == []` in the JSON answer, `renet-hash` needs the remote hash to equal the local sha256 (else `not-live`). Two refusals are `held` (NOT_VERIFIED, nothing written), a standing guard rather than a defect: a failed step whose only `BROKEN` claim is the bench production guard's refusal (.ci/config/bench-production.json; the message names the guard, and nothing here bypasses it), and a stale_binary list of per-repo docker daemons alone (`rediacc-docker-<n>.service`: the cure, `rdc machine restart-services <m> --include-docker`, interrupts every repo's containers and is never run here);
   5. live confirmation: bench-cache and bench-proxy-cache ask wrangler for the version serving 100% (account-bench through `workers/account`, proxy-bench through `workers/proxy`) and refuse `not-live` when it is not the recorded one or cannot be read; renet-hash is confirmed by step 4; a `tree` or `tooling` check runs from the clean head tree, so its version is that head (`cli:<head>`, `tooling:<head>`) and its passing steps are the confirmation; an `unrecorded` check can confirm nothing and is NOT_VERIFIED;
   6. secrets: the log is scrubbed of every secret-named environment value (`core.secrets.redact_env`), a secret shape in the row refuses, and `deploy_record.refuse_secret_values` runs over the row.
 
@@ -73,6 +73,14 @@ EXIT_REFUSED = 1
 EXIT_USAGE = 2
 CODE_LADDER = "ladder"
 CODE_FAILED = "check-failed"
+# A run a standing guard holds, not a defect of the head: the per-repo docker daemons still run a replaced renet (their cure interrupts every repo, so nobody runs it unasked), or the bench production guard refused a step's signer stop. NOT_VERIFIED, nothing written; the proof cycle prints it as held, not red.
+CODE_HELD = "held"
+# The per-repo docker daemon units `machine status` lists in stale_binary after a renet update.
+DOCKER_UNIT_RE = re.compile(r"^rediacc-docker-\d+\.service$")
+# A proof's broken claim (`rediacc_ci.enterprise.proof`: `BROKEN  <claim>: <detail>`).
+BROKEN_RE = re.compile(r"^BROKEN\s+(.*)$")
+# What every refusal of the bench production guard names (`ops.bench_production.signer_stop_refusal`).
+BENCH_GUARD_MARK = "(%s)" % ".ci/config/bench-production.json"
 CODE_LEAK = "secret-shape"
 # The env var `release.local_gates` reads the lead transcript from, for the same ASKED proof.
 TRANSCRIPT_ENV = "REDIACC_TRANSCRIPT_PATH"
@@ -560,23 +568,61 @@ def _stale_text(stale: Any) -> str:
     return f"stale_binary lists {len(stale)} process(es) still running a replaced renet, not []: {', '.join(units) or json.dumps(stale)}"
 
 
+def _docker_daemons_only(stale: Any) -> bool:
+    """Whether a non-empty stale_binary list names per-repo docker daemon units alone (DOCKER_UNIT_RE)."""
+    return (
+        isinstance(stale, list)
+        and bool(stale)
+        and all(
+            isinstance(e, dict) and DOCKER_UNIT_RE.match(str(e.get("unit") or "")) for e in stale
+        )
+    )
+
+
+def _guard_refusal(result: Result) -> str:
+    """The bench production guard's refusal when it is the only broken claim of a failed step's output (every `BROKEN` line names BENCH_GUARD_MARK), else "". A step with any other broken claim, or none, failed on its own."""
+    broken = []
+    for line in f"{result.stdout}\n{result.stderr}".splitlines():
+        m = BROKEN_RE.match(line.strip())
+        if m:
+            broken.append(m.group(1).strip())
+    if broken and all(BENCH_GUARD_MARK in b for b in broken):
+        return "; ".join(broken)
+    return ""
+
+
 def _step_refusal(
     run: _Run, step: LT.Step, machine: str | None, result: Result
-) -> tuple[str, str] | None:
-    """(status, message) when a step's answer refuses the run, else None."""
+) -> tuple[str, str, str] | None:
+    """(status, code, message) when a step's answer refuses the run, else None. Two refusals are HELD (CODE_HELD), not FAILED or not-live: a failed step whose only broken claim is the bench production guard's refusal (the step line names the guard), and a stale_binary list of per-repo docker daemons alone (their cure, `restart-services --include-docker`, interrupts every repo's containers and is never run unasked)."""
     where = f"step {step.id}" + (f" on {machine}" if machine else "")
     if result.rc != 0:
-        return R.FAILED, f"{where} exited {result.rc}"
+        guard = _guard_refusal(result)
+        if guard:
+            return (
+                R.NOT_VERIFIED,
+                CODE_HELD,
+                f"{where} exited {result.rc}: held by the bench production guard {BENCH_GUARD_MARK}: {guard}",
+            )
+        return R.FAILED, CODE_FAILED, f"{where} exited {result.rc}"
     if step.expect == LT.EXPECT_STALE_BINARY_EMPTY:
         stale = _stale_binary(_json_object(result.stdout))
+        if _docker_daemons_only(stale):
+            cure = f"rdc machine restart-services {machine or '<machine>'} --include-docker"
+            message = (
+                f"{where}: docker daemons run the replaced renet; restart-services --include-docker needed "
+                f"(`{cure}` interrupts every repo's containers, so it is not run here): {_stale_text(stale)}"
+            )
+            return R.NOT_VERIFIED, CODE_HELD, message
         if stale != []:
-            return R.NOT_VERIFIED, f"{where}: {_stale_text(stale)}"
+            return R.NOT_VERIFIED, R.NOT_LIVE, f"{where}: {_stale_text(stale)}"
     elif step.expect == LT.EXPECT_RENET_HASH:
         local = (run.ident.get("renet") or {}).get("sha256") or ""
         remote = _remote_hash(result.stdout)
         if not local or remote != local:
             return (
                 R.NOT_VERIFIED,
+                R.NOT_LIVE,
                 f"{where}: the remote renet hash {remote[:12] or '<none>'} is not the local {local[:12] or '<none>'}",
             )
     return None
@@ -761,13 +807,12 @@ def record(
         run.rc = result.rc
         stop = _step_refusal(run, item.step, item.machine, result)
         if stop is not None:
-            code = CODE_FAILED if stop[0] == R.FAILED else R.NOT_LIVE
-            message = stop[1]
+            status, code, message = stop
             if _bench_login_needed(item.argv, result):
                 where = login_bench.config_region(item.argv) or login_bench.DEFAULT_REGION
                 text, _ = login_bench.remedy_for(where)
                 message += f"; the {where}-bench login still needs `{text}` (an agent's own step, never the operator's)"
-            return _refuse(run, root, world, stop[0], code, message)
+            return _refuse(run, root, world, status, code, message)
     why = _confirm(root, run, world)
     if why is not None:
         return _refuse(run, root, world, R.NOT_VERIFIED, R.NOT_LIVE, why)

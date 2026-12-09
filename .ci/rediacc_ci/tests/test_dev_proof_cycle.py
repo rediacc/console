@@ -6,8 +6,11 @@ A throwaway console on a development branch stands in for the main checkout; the
 from __future__ import annotations
 
 import dataclasses
+import hashlib
+import importlib
 import os
 import pathlib
+import shlex
 import signal
 import subprocess
 import sys
@@ -20,6 +23,7 @@ from rediacc_ci import paths
 from rediacc_ci.dev import proof_cycle, worktree, worktree_proof
 from rediacc_ci.dev import worktree_spike as spike
 from rediacc_ci.drills import vm_check
+from rediacc_ci.ops import live_proof
 
 DEV = "0101-1"
 ME = "d778be9d"
@@ -121,6 +125,10 @@ class Fake:
         self.snap_sha = SHA
         # True fakes a renet run whose receipt does not pair with the account run's (vm_tier.pair_refusal), so the snapshot holds no full proof.
         self.pair_refused = False
+        # The plans whose `Depends-On:` prerequisites are unfinished (`Runners.deps_open`).
+        self.blocked_plans = set()
+        # `provision` answers by machine: `(rc, detail)`; a machine not named matches.
+        self.provisions = {}
 
     def log(self, *call):
         with self.lock:
@@ -228,6 +236,14 @@ class Fake:
             return rc, self.why[box.sig]
         return rc
 
+    def deps_open(self, _main, plans):
+        self.log("deps-open", tuple(plans))
+        return {p for p in plans if p in self.blocked_plans}
+
+    def provision(self, _tree, _main, target, machine):
+        self.log("provision", target, machine)
+        return self.provisions.get(machine, (0, "renet on %s is the proof tree's" % machine))
+
     def runners(self):
         return proof_cycle.Runners(
             freeze=self.freeze,
@@ -247,6 +263,8 @@ class Fake:
             full=self.full,
             rows=lambda _m: list(self.ledger),
             snapshot=lambda _t: {"sha": self.snap_sha, "behind": 0},
+            deps_open=self.deps_open,
+            provision=self.provision,
         )
 
     def kinds(self):
@@ -294,6 +312,7 @@ def test_one_step_line_per_step_in_order(repo, fake):
         ["vm", "rc=0"],
         ["bench", "rc=0"],
         ["live:bench", "rc=0"],
+        ["provision:hostinger", "rc=0"],
         ["live:hostinger", "rc=0"],
     ]
     assert ("vm", SHA) in fake.calls
@@ -464,6 +483,7 @@ def test_a_red_bench_deploy_reds_only_the_bench_boxes(repo, fake):
         "vm": "rc=0",
         "bench": "rc=1",
         "live:bench": "rc=1",
+        "provision:hostinger": "rc=0",
         "live:hostinger": "rc=0",
     }
     assert not any(c[0] == "record" and c[1] == "bench" for c in fake.calls)
@@ -831,6 +851,7 @@ def test_targets_narrow_the_live_step(repo, fake):
         ["prepare", "rc=0"],
         ["vm", "rc=0"],
         ["bench", "rc=0"],
+        ["provision:hostinger", "rc=0"],
         ["live:hostinger", "rc=0"],
     ]
     assert ("collect", ("hostinger",)) in fake.calls
@@ -856,7 +877,11 @@ def test_the_default_targets_are_vm_and_every_live_target(repo, fake):
         "prepare",
         "vm",
         "bench",
-        *("live:%s" % t for t in proof_cycle.live_targets()),
+        *(
+            name
+            for t in proof_cycle.live_targets()
+            for name in ((["provision:%s" % t] if t == "hostinger" else []) + ["live:%s" % t])
+        ),
     ]
 
 
@@ -1044,6 +1069,7 @@ def test_the_preflight_adds_vm_when_a_requested_box_needs_its_receipt(repo):
         "vm",
         "bench",
         "live:bench",
+        "provision:hostinger",
         "live:hostinger",
     ]
     kinds = fake.kinds()
@@ -1244,6 +1270,7 @@ def test_a_snapshot_stale_after_the_prepare_is_re_synced_once_before_the_lanes(r
         "resync",
         "vm",
         "bench",
+        "provision:hostinger",
         "live:hostinger",
     ]
     assert fake.kinds().count("freeze") == 2
@@ -2042,3 +2069,214 @@ def test_a_not_live_verdict_is_not_carried_to_another_machine(repo):
     boxes = (*same_check_boxes()[:2], other)
     fake, _rc, _out = hostinger_records(repo, boxes, {"cccc0001": 1}, {"cccc0001": NOT_LIVE_WHY})
     assert [c[2] for c in fake.calls if c[0] == "record"] == ["cccc0001", "cccc0004"]
+
+
+# --------------------------------------------------------------------------- the 2026-12-09 cycle defects
+
+
+def _tick_for(out, plan):
+    return next(line for line in out if "--plan-tick" in line and plan in line)
+
+
+def test_a_dependency_blocked_plans_tick_line_carries_the_deps_waiver(repo, fake):
+    """2026-12-09 rerun: all 9 tick lines were refused by `--plan-tick` (PLAN-ai-composer.md 47ed2510), whose plans wait on unfinished `Depends-On:` prerequisites."""
+    fake.blocked_plans = {PLAN_B}
+    _rc, out = cycle(repo, fake)
+    line = _tick_for(out, PLAN_B)
+    argv = shlex.split(line)
+    assert argv[-1] == "--write"
+    evidence = argv[-2]
+    assert evidence.endswith(proof_cycle.DEPS_WAIVER), line
+    assert "'" not in proof_cycle.DEPS_WAIVER
+    # The waiver is one `--plan-tick` accepts: wl_plandeps.waiver reads a reason and no error.
+    paths.on_sys_path(paths.hooks_stop_dir(paths.CI_DIR.parent))
+    reason, error = importlib.import_module("wl_plandeps").waiver(evidence)
+    assert reason, error
+    assert not error, error
+    assert ("deps-open", tuple(sorted({PLAN_A, PLAN_B}))) in fake.calls
+
+
+def test_control_a_plan_with_finished_prerequisites_keeps_its_tick_line(repo, fake):
+    fake.blocked_plans = {PLAN_B}
+    _rc, out = cycle(repo, fake)
+    line = _tick_for(out, PLAN_A)
+    assert "DEPS-WAIVED" not in line
+    assert line.endswith("at proof snapshot %s' --write" % SHA[:12]), line
+
+
+def _plan(root, name, depends, box="- [ ] T1 [live] a box"):
+    path = root / "agent" / "plans" / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        "# PLAN: %s\n\nStatus: approved\nDepends-On: %s\nPriority: P2 -- fixture\n\n## Tasks\n\n%s\n"
+        % (name, depends, box),
+        encoding="utf-8",
+    )
+    return "agent/plans/%s" % name
+
+
+def test_plans_with_open_deps_names_only_the_plan_waiting_on_an_unfinished_one(tmp_path):
+    root = tmp_path / "graph"
+    y = _plan(root, "PLAN-y.md", "no-dep -- a fixture plan that stands alone here")
+    x = _plan(root, "PLAN-x.md", "PLAN-y.md -- the fixture waits on y")
+    assert proof_cycle.plans_with_open_deps(root, [x, y]) == {x}
+    assert proof_cycle.plans_with_open_deps(root, []) == set()
+
+
+HELD_SIGNER_WHY = (
+    "NOT_VERIFIED held: step signer exited 1: held by the bench production guard "
+    "(.ci/config/bench-production.json): signer-bench-eu may be stopped: bench carries production data"
+)
+
+
+def test_a_box_the_bench_production_guard_held_is_held_not_red(repo, fake):
+    """2026-12-09: three enterprise boxes went red `step signer exited 1` while the bench production guard had refused the signer-bench-eu stop."""
+    fake.rcs["aaaa0001"] = 1
+    fake.why["aaaa0001"] = HELD_SIGNER_WHY
+    rc, out = cycle(repo, fake)
+    assert rc == 0, out
+    line = line_of(out, "live:bench")
+    assert line.startswith("step live:bench rc=0 "), line
+    assert "0 red, 1 held" in line, line
+    held = [ln for ln in out if ln.startswith("held live:bench")]
+    assert held == ["held live:bench 1 box(es): %s [aaaa0001]" % HELD_SIGNER_WHY]
+    assert "bench production guard" in held[0]
+    assert not any(ln.startswith("red live:bench") for ln in out)
+    assert proof_cycle.CODE_HELD == live_proof.CODE_HELD
+
+
+def test_control_a_signer_box_failing_for_another_reason_stays_red(repo, fake):
+    fake.rcs["aaaa0001"] = 1
+    fake.why["aaaa0001"] = "FAILED check-failed: step signer exited 1"
+    rc, out = cycle(repo, fake)
+    assert rc == 1
+    assert any(ln.startswith("red live:bench 1 box(es): FAILED") for ln in out)
+    assert not any(ln.startswith("held ") for ln in out)
+    assert "held" not in line_of(out, "live:bench")
+
+
+HELD_DOCKER_WHY = (
+    "NOT_VERIFIED held: step status on hostinger: docker daemons run the replaced renet; "
+    "restart-services --include-docker needed"
+)
+
+
+def test_a_held_verdict_is_carried_to_the_later_boxes_of_the_same_check(repo):
+    boxes = same_check_boxes()
+    fake, rc, out = hostinger_records(repo, boxes, {"cccc0001": 1}, {"cccc0001": HELD_DOCKER_WHY})
+    assert rc == 0, out
+    assert [c for c in fake.calls if c[0] == "record"] == [("record", "hostinger", "cccc0001")]
+    held = [ln for ln in out if ln.startswith("held live:hostinger")]
+    assert held[0] == "held live:hostinger 1 box(es): %s [cccc0001]" % HELD_DOCKER_WHY
+    assert "verdict carried from box cccc0001, not run" in held[1]
+    assert "3 held" in line_of(out, "live:hostinger")
+
+
+def test_a_renet_hash_box_provisions_its_machine_first_and_once(repo):
+    second = dataclasses.replace(HOST_BOX, sig="bbbb0003", check="renet-other")
+    fake = Fake(repo.parent / "console-proof", boxes=(HOST_BOX, second))
+    rc, out = cycle(repo, fake, targets=["hostinger"])
+    assert rc == 0, out
+    calls = [c for c in fake.calls if c[0] in ("provision", "record")]
+    assert calls == [
+        ("provision", "hostinger", "eu-remote"),
+        ("record", "hostinger", "bbbb0001"),
+        ("record", "hostinger", "bbbb0003"),
+    ]
+    assert line_of(out, "provision:hostinger").startswith("step provision:hostinger rc=0 ")
+    assert [s[0] for s in steps(out)].index("provision:hostinger") < [
+        s[0] for s in steps(out)
+    ].index("live:hostinger")
+
+
+def test_a_red_provision_reds_its_step_and_the_recorder_still_judges(repo):
+    fake = Fake(repo.parent / "console-proof", boxes=(HOST_BOX,))
+    fake.provisions["eu-remote"] = (1, "renet on eu-remote is aaaa; `machine setup` exited 1")
+    rc, out = cycle(repo, fake, targets=["hostinger"])
+    assert rc == 1
+    assert step_of(out, "provision:hostinger") == ["provision:hostinger", "rc=1"]
+    assert ("record", "hostinger", "bbbb0001") in fake.calls
+
+
+def test_control_a_target_without_a_renet_hash_box_has_no_provision_step(repo):
+    plain = dataclasses.replace(HOST_BOX, deploy="tree")
+    fake = Fake(repo.parent / "console-proof", boxes=(plain,))
+    rc, out = cycle(repo, fake, targets=["hostinger"])
+    assert rc == 0
+    assert "provision" not in fake.kinds()
+    assert "provision:hostinger" not in [s[0] for s in steps(out)]
+
+
+def test_a_ladder_box_skipped_on_a_red_vm_provisions_nothing(repo):
+    fake = Fake(
+        repo.parent / "console-proof",
+        boxes=(dataclasses.replace(LADDER_BOX, need="verified-vmcheck"),),
+        rcs={"vm": 1},
+        phases={"bbbb0002": RENET},
+        admits=[False],
+    )
+    rc, out = cycle(repo, fake, targets=["vm", "hostinger"])
+    assert rc == 1
+    assert "provision" not in fake.kinds()
+    assert "not run" in line_of(out, "provision:hostinger")
+
+
+class ProvisionWorld:
+    """`proof_cycle._logged` faked: the hash step answers `hashes` in order, and every argv is logged."""
+
+    def __init__(self, hashes, setup_rc=0):
+        self.hashes = list(hashes)
+        self.setup_rc = setup_rc
+        self.argvs = []
+
+    def __call__(self, _tree, argv, _timeout, sink):
+        argv = list(argv)
+        self.argvs.append(argv)
+        sink.write("$ %s\n" % " ".join(argv))
+        if "setup" in argv:
+            return self.setup_rc, "setup\n"
+        return 0, "noise\n%s\n" % self.hashes.pop(0)
+
+
+def _proof_renet(tmp_path, data=b"renet-bytes"):
+    tree = tmp_path / "console-proof"
+    binary = tree / "private" / "renet" / "bin" / "renet"
+    binary.parent.mkdir(parents=True)
+    binary.write_bytes(data)
+    return tree, hashlib.sha256(data).hexdigest()
+
+
+def test_run_provision_runs_machine_setup_when_the_remote_hash_differs(tmp_path, monkeypatch):
+    """2026-12-09: `renet on hostinger differs from this CLI`; the dev build never reached the machine, so every renet-live box stayed not-live."""
+    tree, local = _proof_renet(tmp_path)
+    world = ProvisionWorld(["0" * 64, local])
+    monkeypatch.setattr(proof_cycle, "_logged", world)
+    rc, detail = proof_cycle.run_provision(tree, tmp_path / "main", "hostinger", "hostinger")
+    assert rc == 0, detail
+    setup = [a for a in world.argvs if "setup" in a]
+    assert setup == [
+        ["./rdc.sh", "--config", "eu-bench", "machine", "setup", "hostinger", "--no-converge"]
+    ]
+    assert "now the proof tree's %s" % local[:12] in detail
+    assert not any("restart-services" in " ".join(a) for a in world.argvs)
+    assert any("renet hash" in " ".join(a) for a in world.argvs)
+
+
+def test_control_run_provision_with_a_matching_hash_runs_no_setup(tmp_path, monkeypatch):
+    tree, local = _proof_renet(tmp_path)
+    world = ProvisionWorld([local])
+    monkeypatch.setattr(proof_cycle, "_logged", world)
+    rc, detail = proof_cycle.run_provision(tree, tmp_path / "main", "hostinger", "hostinger")
+    assert rc == 0
+    assert len(world.argvs) == 1
+    assert "setup" not in world.argvs[0]
+    assert "is the proof tree's" in detail
+
+
+def test_run_provision_is_red_when_the_hash_still_differs_after_setup(tmp_path, monkeypatch):
+    tree, _local = _proof_renet(tmp_path)
+    world = ProvisionWorld(["0" * 64, "1" * 64])
+    monkeypatch.setattr(proof_cycle, "_logged", world)
+    rc, detail = proof_cycle.run_provision(tree, tmp_path / "main", "hostinger", "hostinger")
+    assert rc == 1
+    assert "still 111111111111" in detail
