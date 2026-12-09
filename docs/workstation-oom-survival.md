@@ -41,6 +41,17 @@ journalctl -k --since "-6h" | grep -A200 "invoked oom-killer" | less   # kernel 
 cd /sys/fs/cgroup && for d in machine.slice user.slice/user-$(id -u).slice/user@$(id -u).service/app.slice/*; do echo "$(( $(cat $d/memory.current)/1048576 ))M $d"; done | sort -rn | head
 ```
 
+## The fourth incident (2026-12-09, nuc12dcmi9)
+
+At 06:00 to 06:01 local time systemd-oomd killed Firefox, Chromium, Resources, the Claude desktop app and the user session `dbus.service`, with 21.9 GB still available on the host and no kernel OOM.
+
+1. **The pressure came from a landing check.** A `run-*.scope` holding `tsx scripts/ci-runner/run.ts ... ci --narrow` (05:44 to 06:05) peaked at 24 GB plus 3.8 GB of swap. It sat at the caps `lease_weight` gives every landing scope (`MemoryHigh`, `MemoryMax`, `MemorySwapMax`), and the throttling at the high mark counted as memory pressure for `user@1000.service`, which read 77 to 90% "some" against the 50% for 20 s limit of Ubuntu's `10-oomd-user-service-defaults.conf`.
+2. **systemd-oomd shot bystanders.** Commit 6776fcd9ba had given that scope `ManagedOOMPreference=avoid`, so systemd-oomd passed over the cgroup that held the pressure and killed apps whose own pressure was zero, the session bus among them (it restarted at 06:01:17). Since 2026-12-04 the journal holds 34 systemd-oomd kills, most of them landing scopes at 21 to 24 GB.
+3. **The repo side.** Commit 3aee16c5db removed the `avoid` preference from `lease_weight` scopes. A follow-up drops `MemoryHigh`, so a runaway check gets a fast OOM kill inside its own scope, adds a per-scope `ManagedOOMMemoryPressure=kill` limit so systemd-oomd acts on the landing scope first, and sizes the narrow run's test workers by memory instead of cores.
+4. **The host side, applied with the operator's agreement as user drop-ins under `~/.config/systemd/user/`:** `dbus.service.d/oomd.conf` sets `ManagedOOMPreference=omit`. Prefix drop-ins for `tmux.service`, `tmux-spawn-.scope`, `ptyxis-spawn-.scope` and `vte-spawn-.scope` set `ManagedOOMPreference=avoid`, and the same marks went onto the running scopes with `--runtime` (the `user.oomd_omit` and `user.oomd_avoid` xattrs were checked). `gnome-shell` already carried `avoid`, and an SSH `session-N.scope` sits outside `user@1000.service`, so systemd-oomd never considers it. To undo, delete those `oomd.conf` files and run `systemctl --user daemon-reload`.
+
+The lesson: an `avoid` mark on a heavy scope is never safe, because systemd-oomd then picks the lightest bystanders. Landing scopes stay plain candidates and carry their own pressure limit, and the marks go only on the cgroups the operator works in.
+
 ## Machine changes
 
 Apply these on every workstation that runs long-lived agent sessions. Replace `$USER` where a command needs it.
