@@ -173,7 +173,7 @@ readonly DEVBOX_OFFSET_TERM=5
 # base-path configuration. Chrome resolves *.localhost to 127.0.0.1 itself, so a
 # single forwarded port covers every worktree -- which is the whole point on
 # ChromeOS, where each published port otherwise needs its own manual forward.
-readonly DEVBOX_PROXY_IMAGE="traefik:v3.8.0" # same tag the product proxy pins
+readonly DEVBOX_PROXY_IMAGE="traefik:v3.8.1" # same tag the product proxy pins
 readonly DEVBOX_PROXY_NAME="rediacc-devbox-proxy"
 readonly DEVBOX_PROXY_PORT=8090
 readonly DEVBOX_NETWORK="rediacc-devbox"
@@ -306,7 +306,7 @@ readonly SHFMT_SHA256_DARWIN_ARM64="f47c095e05b61181986ae2043ff5025b6b7232ac194a
 
 # wrangler is installed globally in jobs that carry the production Cloudflare
 # API token, so it is pinned rather than floating on @latest.
-readonly WRANGLER_VERSION="4.171.0"
+readonly WRANGLER_VERSION="4.171.1"
 
 # Homebrew tap configuration
 readonly HOMEBREW_FORMULA_PATH="Formula/rediacc-cli.rb"

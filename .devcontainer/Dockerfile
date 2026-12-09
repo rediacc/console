@@ -10,7 +10,7 @@
 FROM mcr.microsoft.com/devcontainers/base:ubuntu-24.04
 
 ARG NODE_VERSION=24
-ARG GO_VERSION=1.27.4
+ARG GO_VERSION=1.27.5
 
 # EVERY NETWORK FETCH RETRIES, because one upstream hiccup must not kill a ten-minute
 # multi-arch build that gates every PR.
@@ -259,8 +259,8 @@ ARG TARGETARCH
 
 # Checksums from go.dev's own index: curl -s 'https://go.dev/dl/?mode=json&include=all'
 # | jq '.[]|select(.version=="go<V>")|.files[]|select(.os=="linux" and .kind=="archive")'
-ARG GO_SHA256_AMD64=7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840
-ARG GO_SHA256_ARM64=3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92
+ARG GO_SHA256_AMD64=174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91
+ARG GO_SHA256_ARM64=6646f0fca41f88090aef3ebbfc2b93a80b33c329f16f8a140302809eea0ebbdb
 # Downloaded to a file rather than streamed into tar: a stream cannot be verified
 # before it is extracted, which is the whole point of having a checksum.
 RUN case "$TARGETARCH" in \
@@ -485,7 +485,7 @@ USER root
 # Bumping is a one-line edit per tool; there is deliberately no freshness gate on
 # these two, because a CLI whose version nothing depends on is not worth a red build.
 ARG CODEX_VERSION=0.174.0
-ARG GEMINI_CLI_VERSION=0.72.0
+ARG GEMINI_CLI_VERSION=0.72.1
 #
 # NPM_BEFORE is the release-age cutoff (`PYTHONPATH=.ci python3 -m rediacc_ci.core.release_age
 # npm-before`, passed by every build site as a build-arg). A global install resolves its whole
