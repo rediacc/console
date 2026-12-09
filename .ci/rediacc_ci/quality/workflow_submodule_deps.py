@@ -631,7 +631,8 @@ def submodule_access(job: dict, path: str) -> tuple[bool, bool]:
                 inits = True
         if "actions/checkout" in str(step.get("uses") or ""):
             value = str((step.get("with") or {}).get("submodules", "")).strip().lower()
-            if value in {"true", "recursive"} and not skipped:
+            # An expression cannot be evaluated here, so it may init submodules: unknown is judged as initing, like token_grants judges an expression `repositories:`.
+            if (value in {"true", "recursive"} or "${{" in value) and not skipped:
                 inits = True
     return inits, skips
 

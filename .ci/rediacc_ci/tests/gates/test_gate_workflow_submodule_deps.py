@@ -254,3 +254,26 @@ def test_real_gate_invocation_prints_its_shape(gate):
     gate.assert_contains(result.stdout, "skip private/ai-lab explicitly", "the shape line prints")
     gate.assert_contains(result.stdout, "allow-list", "the allow-list is printed every run")
     gate.log_pass("the real gate is green and prints its shape")
+
+
+def test_expression_submodules_value_fails_closed(gate):
+    gate.log_test(
+        "a `${{ }}` submodules value may init submodules, so an unlisted job with one is refused"
+    )
+    with harness.temp_dir() as root:
+        for value in ("${{ inputs.subs }}", "${{ matrix.subs }}", "'${{ inputs.subs }}'"):
+            found = judge(
+                root, "fx.yml", workflow("other", token("console,renet"), checkout(value))
+            )
+            gate.assert_eq(len(found), 1, f"{value} is read as possibly initing ai-lab")
+            gate.assert_contains(joined(found), SKIP, "the finding carries the fix")
+        found = judge(
+            root,
+            "fx.yml",
+            workflow("other", token("console,renet"), run(SKIP), checkout("${{ inputs.subs }}")),
+        )
+        gate.assert_eq(joined(found), "", "an expression value after the skip is admitted")
+        for value in ("false", "none"):
+            found = judge(root, "fx.yml", workflow("other", checkout(value), run("echo hi")))
+            gate.assert_eq(joined(found), "", f"submodules: {value} still counts as none")
+    gate.log_pass("an expression submodules value fails closed; false and none stay none")
