@@ -22,9 +22,17 @@ if TYPE_CHECKING:
 
 ROOT = paths.repo_root()
 CI_YML = ROOT / ".github" / "workflows" / "ci.yml"
-# The deploy-preview fetch block, a job reachable on every same-repo pull request.
-PREVIEW_FETCH_LINE = "            ROOT_EMAIL > BWS_ROOT_EMAIL\n"
+# The plant site: review-gate's fetch block, a job reachable on every pull request. (deploy-preview was the site until
+# worklist #860a0c06 paused it on pull requests; it is unreachable there now, so a plant in it would prove nothing.)
+PLANT_JOB = "  review-gate:\n"
+PLANT_FETCH_LINE = "            GITHUB_APP_ID > BWS_APP_ID\n"
 PLANTED_NAME = "STRIPE_SECRET_KEY"
+# The jobs #860a0c06 took off the pull-request path, and the gating that does it.
+PREVIEW_JOBS = ("deploy-preview", "smoke-test-preview")
+PREVIEW_PUSH_GATE = (
+    "      github.event_name == 'push' &&\n      github.ref != 'refs/heads/main' &&\n"
+)
+PREVIEW_PR_GATE = "      github.event_name == 'pull_request' &&\n"
 
 
 def _cli(*args: str) -> subprocess.CompletedProcess:
@@ -44,6 +52,18 @@ def _real_copy(tmp: pathlib.Path) -> pathlib.Path:
     """A scratch root holding a copy of the real workflows, so chain labels and baseline ids match the tree's."""
     shutil.copytree(ROOT / ".github" / "workflows", tmp / ".github" / "workflows")
     return tmp
+
+
+def _plant_in_job(text: str, job_anchor: str, line: str, extra: str) -> str:
+    """`extra` inserted after the first `line` of the job that starts at `job_anchor`, so the plant lands in that job alone."""
+    assert text.count(job_anchor) == 1, (
+        "the job %r moved or was renamed; re-point the plant" % job_anchor
+    )
+    head, tail = text.split(job_anchor, 1)
+    assert line in tail.split("\n  # ====", 1)[0], (
+        "the plant line left %r; re-point it" % job_anchor
+    )
+    return head + job_anchor + tail.replace(line, line + extra, 1)
 
 
 def _evaluate_copy(tmp: pathlib.Path, config: pathlib.Path | None = None) -> gate.Outcome:
@@ -85,17 +105,18 @@ def test_cli_selftest_flag_is_green() -> None:
     assert r.returncode == 0, r.stdout + r.stderr
 
 
-def test_a_release_fetch_planted_into_the_real_preview_job_is_red(tmp_path: pathlib.Path) -> None:
+def test_a_release_fetch_planted_into_a_real_pr_job_is_red(tmp_path: pathlib.Path) -> None:
     root = _real_copy(tmp_path)
     clean = _evaluate_copy(root)
     assert clean.rc == 0, clean.stderr
     ci = root / ".github" / "workflows" / "ci.yml"
     text = ci.read_text(encoding="utf-8")
-    assert text.count(PREVIEW_FETCH_LINE) == 1, "the plant site moved; re-point PREVIEW_FETCH_LINE"
     ci.write_text(
-        text.replace(
-            PREVIEW_FETCH_LINE,
-            PREVIEW_FETCH_LINE + "            %s > BWS_%s\n" % (PLANTED_NAME, PLANTED_NAME),
+        _plant_in_job(
+            text,
+            PLANT_JOB,
+            PLANT_FETCH_LINE,
+            "            %s > BWS_%s\n" % (PLANTED_NAME, PLANTED_NAME),
         ),
         encoding="utf-8",
     )
@@ -103,14 +124,93 @@ def test_a_release_fetch_planted_into_the_real_preview_job_is_red(tmp_path: path
     assert res.rc == 1
     assert gate.fired_rules(res.stderr) == {"i"}, res.stderr
     assert PLANTED_NAME in "\n".join(res.stderr)
-    assert "ci.yml:deploy-preview" in "\n".join(res.stderr)
+    assert "ci.yml:review-gate" in "\n".join(res.stderr)
 
 
-def test_an_id_token_grant_planted_into_the_real_preview_job_is_red(tmp_path: pathlib.Path) -> None:
+def _real_scan() -> gate.Scan:
+    return gate.reach(ROOT / gate.WORKFLOWS_REL, ROOT)
+
+
+def test_the_preview_jobs_are_off_the_pull_request_path() -> None:
+    """#860a0c06: deploy-preview and smoke-test-preview read the release-only CLOUDFLARE_API_TOKEN_PREVIEW, so no pull-request run reaches them until PLAN-openbao-migration.md OB6."""
+    scan = _real_scan()
+    assert len(scan.jobs) >= gate.MIN_PR_JOBS, "the walk lost its subject"
+    for job in PREVIEW_JOBS:
+        assert not [c for c in scan.jobs if c.endswith("ci.yml:" + job)], (
+            "%s is reachable on a pull request again" % job
+        )
+    text = CI_YML.read_text(encoding="utf-8")
+    for job in PREVIEW_JOBS:
+        body = text.split("\n  %s:\n" % job, 1)[1].split("\n  # ====", 1)[0]
+        assert PREVIEW_PUSH_GATE in body, "%s lost its push-only gating" % job
+        assert "PLAN-openbao-migration.md OB6" in body, "%s lost the comment naming OB6" % job
+
+
+def test_plan_groups_runs_on_a_pull_request_and_fetches_no_release_name() -> None:
+    """#860a0c06: the plan-group judge stays on the pull-request path (ci-complete holds it hard there) on the PR-scoped GITHUB_TOKEN, with no Bitwarden fetch."""
+    scan = _real_scan()
+    assert [c for c in scan.jobs if c.endswith("ci.yml:plan-groups")], (
+        "plan-groups no longer runs on a pull request; ci-complete would read its skip as a failure"
+    )
+    assert not [f for f in scan.fetches if f.chain.endswith("ci.yml:plan-groups")], [
+        (f.name, f.line) for f in scan.fetches if f.chain.endswith("ci.yml:plan-groups")
+    ]
+
+
+def test_restoring_the_pull_request_event_on_the_preview_jobs_is_red(
+    tmp_path: pathlib.Path,
+) -> None:
     root = _real_copy(tmp_path)
     ci = root / ".github" / "workflows" / "ci.yml"
     text = ci.read_text(encoding="utf-8")
-    anchor = "  deploy-preview:\n"
+    assert text.count(PREVIEW_PUSH_GATE) == len(PREVIEW_JOBS), (
+        "the preview gating moved; re-point PREVIEW_PUSH_GATE"
+    )
+    ci.write_text(text.replace(PREVIEW_PUSH_GATE, PREVIEW_PR_GATE), encoding="utf-8")
+    res = _evaluate_copy(root)
+    assert res.rc == 1
+    err = "\n".join(res.stderr)
+    assert gate.fired_rules(res.stderr) == {"i"}, err
+    for job in PREVIEW_JOBS:
+        assert (
+            "ci.yml:%s: the step 'Fetch secrets from Bitwarden' fetches CLOUDFLARE_API_TOKEN_PREVIEW"
+            % job
+            in err
+        ), err
+
+
+def test_a_release_key_fetch_back_in_plan_groups_is_red(tmp_path: pathlib.Path) -> None:
+    root = _real_copy(tmp_path)
+    ci = root / ".github" / "workflows" / "ci.yml"
+    text = ci.read_text(encoding="utf-8")
+    checkout = "          fetch-depth: 0\n\n      - name: Judge the plan groups\n"
+    fetch = (
+        "          fetch-depth: 0\n\n"
+        "      - name: Fetch secrets from Bitwarden\n"
+        "        uses: ./.github/actions/bws-secrets\n"
+        "        with:\n"
+        "          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}\n"
+        "          secrets: |\n"
+        "            GITHUB_APP_PRIVATE_KEY > BWS_GITHUB_APP_PRIVATE_KEY\n\n"
+        "      - name: Judge the plan groups\n"
+    )
+    assert text.count(checkout) == 1, "the plan-groups steps moved; re-point the anchor"
+    ci.write_text(text.replace(checkout, fetch), encoding="utf-8")
+    res = _evaluate_copy(root)
+    assert res.rc == 1
+    err = "\n".join(res.stderr)
+    assert gate.fired_rules(res.stderr) == {"i"}, err
+    assert (
+        "ci.yml:plan-groups: the step 'Fetch secrets from Bitwarden' fetches GITHUB_APP_PRIVATE_KEY"
+        in err
+    ), err
+
+
+def test_an_id_token_grant_planted_into_a_real_pr_job_is_red(tmp_path: pathlib.Path) -> None:
+    root = _real_copy(tmp_path)
+    ci = root / ".github" / "workflows" / "ci.yml"
+    text = ci.read_text(encoding="utf-8")
+    anchor = "  plan-groups:\n"
     head, tail = text.split(anchor, 1)
     tail = tail.replace(
         "    permissions:\n      contents: read\n",
@@ -158,9 +258,11 @@ def test_write_baseline_refuses_while_a_new_finding_exists(tmp_path: pathlib.Pat
     before = cfg.read_text(encoding="utf-8")
     ci = root / ".github" / "workflows" / "ci.yml"
     ci.write_text(
-        ci.read_text(encoding="utf-8").replace(
-            PREVIEW_FETCH_LINE,
-            PREVIEW_FETCH_LINE + "            %s > BWS_%s\n" % (PLANTED_NAME, PLANTED_NAME),
+        _plant_in_job(
+            ci.read_text(encoding="utf-8"),
+            PLANT_JOB,
+            PLANT_FETCH_LINE,
+            "            %s > BWS_%s\n" % (PLANTED_NAME, PLANTED_NAME),
         ),
         encoding="utf-8",
     )

@@ -666,33 +666,18 @@ jobs:
     if: ${{ !cancelled() }}
     permissions:
       contents: read
+    # NO BITWARDEN FETCH AND NO APP TOKEN, on purpose (worklist #860a0c06, check:ci-bws-pr-path rule (i)). The judge
+    # runs only on a pull_request, where the job executes PR-controlled code, and minting the readonly App token for
+    # the private submodules needs GITHUB_APP_PRIVATE_KEY, which is release-only. The checkout is the PR-scoped
+    # GITHUB_TOKEN and leaves the private submodules unfetched; plan_groups reads an unreadable gitlink as UNKNOWN,
+    # never dark: the group is judged lit and touched and a FINDING row names each private wiring file and submodule
+    # diff it could not read. Measured 2026-12-09 with Tree.sub forced to raise: the same refused, carried and shape
+    # rows as the submodule checkout, plus those FINDING rows. The pull-request credential path that could read the
+    # private submodules again is PLAN-openbao-migration.md OB4 and OB6.
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-
-      - name: Fetch secrets from Bitwarden
-        uses: ./.github/actions/bws-secrets
-        with:
-          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
-          secrets: |
-            GITHUB_APP_PRIVATE_KEY > BWS_GITHUB_APP_PRIVATE_KEY
-            GITHUB_APP_ID > BWS_APP_ID
-
-      - uses: ./.github/actions/app-token
-        id: app-token
-        with:
-          client-id: ${{ env.BWS_APP_ID }}
-          private-key: ${{ env.BWS_GITHUB_APP_PRIVATE_KEY }}
-          preset: readonly
-          repositories: console,renet,account,elite,homebrew-tap
-      - name: Skip private/ai-lab (off its allow-list in workflow_submodule_deps.py)
-        run: git config --global submodule.private/ai-lab.update none
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          submodules: true
-          token: ${{ steps.app-token.outputs.token }}
 
       - name: Judge the plan groups
         # A push, a schedule and a dispatch have no base to judge against: the check is a pull_request one and
@@ -1589,12 +1574,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # A fork head never gets a preview signer (PLAN-preview-signer D14), and it holds no secret to deploy
-    # with anyway: the same-repository condition skips it here instead of failing at the Bitwarden step.
-    # preview_signer refuses a fork head on its own as well.
+    # with anyway; preview_signer refuses a fork head on its own as well.
+    #
+    # PAUSED ON PULL REQUESTS until PLAN-openbao-migration.md OB6 (worklist #860a0c06, check:ci-bws-pr-path rule (i)).
+    # The deploy reads CLOUDFLARE_API_TOKEN_PREVIEW, which is release-only: Cloudflare cannot scope Workers or D1 to a
+    # name prefix, so the token can write production Workers and D1, and a pull_request run executes PR-controlled
+    # code. The job is admitted only on a push of a branch other than main. ci.yml's `push` trigger names main alone
+    # and `stage-artifacts` runs only on a pull_request, so today NO event reaches this job: previews are off, not
+    # moved. OB6 brings them back on the pull-request token (BAO_PR_TOKEN, OB4) by restoring the pull_request event
+    # and the same-repository clause (github.event.pull_request.head.repo.full_name == github.repository, null on a
+    # push) here, and the pull_request event in smoke-test-preview. The main-account fallback of
+    # rediacc_ci.deploy.preview_host stays in the steps.
     if: >-
       always() &&
-      github.event_name == 'pull_request' &&
-      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event_name == 'push' &&
+      github.ref != 'refs/heads/main' &&
       needs.initialize.result == 'success' &&
       needs.stage-artifacts.result == 'success'
     # NO `environment:` BLOCK, and its absence is the point.
@@ -1837,9 +1831,12 @@ jobs:
     needs: [initialize, deploy-preview]
     runs-on: ubuntu-latest
     timeout-minutes: 14
+    # Paused on pull requests with deploy-preview until PLAN-openbao-migration.md OB6: it reads the release-only
+    # CLOUDFLARE_API_TOKEN_PREVIEW too (worklist #860a0c06). See deploy-preview's `if:` for why no event reaches it today.
     if: >-
       always() &&
-      github.event_name == 'pull_request' &&
+      github.event_name == 'push' &&
+      github.ref != 'refs/heads/main' &&
       needs.deploy-preview.result == 'success'
     env:
       PR_NUMBER: ${{ github.event.pull_request.number }}
