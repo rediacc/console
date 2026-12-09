@@ -24,7 +24,7 @@ THE FIRE AND COST LEDGER (agent/plans/PLAN-tooling-code-reduction.md CR7). Befor
 
     {"chain", "refused_by", "rc", "ms", "slow": [[stem, ms], ...], "crashed": [stem, ...], "timed_out": [[stem, ms, "closed"|"open"], ...], "session", "ts"}
 
-`refused_by` is the refusing guard's stem or null; `slow` lists the guards over SLOW_MS; `timed_out` lists the guards cut off at their budget (GUARD_BUDGET_S, #1198cd5a). Only `main` hands a path (LEDGER_REL under the checkout holding this file), so the differential and every in-process test record nothing. The append is one O_APPEND `os.write` of one line, atomic below PIPE_BUF without a lock, and a failed append is named on stderr without changing the chain's answer: a cache directory that cannot be written must never refuse a tool call.
+`refused_by` is the refusing guard's stem or null; `slow` lists the guards over SLOW_MS; `timed_out` lists the guards cut off at their budget (GUARD_BUDGET_S, #1198cd5a). The Stop hook appends its own row per stop through `record_stop`, under `"chain": "stop"`, with `checks` (per-check milliseconds) and `lead_key` (the blocking check) in place of guard fields; `wl_hookreport` keeps those rows out of every guard question. Only `main` hands a path (LEDGER_REL under the checkout holding this file), so the differential and every in-process test record nothing. The append is one O_APPEND `os.write` of one line, atomic below PIPE_BUF without a lock, and a failed append is named on stderr without changing the chain's answer: a cache directory that cannot be written must never refuse a tool call.
 """
 
 import datetime
@@ -207,6 +207,42 @@ def _record(chain, payload, rc, refused_by, timings, crashed, started, ledger, e
             "hook ledger: append to %s failed (%s); the chain's answer is unchanged\n"
             % (ledger, exc)
         )
+
+
+# The `chain` of the Stop hook's own row (fable brief 1, hole 8): no guard runs under it, so `refused_by` stays null and the blocking check's key goes under `lead_key`.
+STOP_CHAIN = "stop"
+
+
+def record_stop(session, checks, blocked=False, lead_key="", ms=None, ledger=None):
+    """Append the Stop hook's one row for one stop to the chain ledger: `{"chain": "stop", "refused_by": null, "lead_key", "rc", "ms", "checks": {check: ms}, "slow", "crashed", "timed_out", "session", "ts"}`.
+
+    `checks` is the stop's per-check milliseconds (the Stop hook's segment durations), `ms` its whole time (the sum of `checks` when None), `rc` 2 for a blocked stop and 0 otherwise. `ledger` None appends to `ledger_path()`. Returns True once the line is written; a failed append is named on stderr and answers False, so the stop's decision never depends on it.
+    """
+    per = {
+        str(k): v
+        for k, v in (checks or {}).items()
+        if isinstance(v, (int, float)) and not isinstance(v, bool)
+    }
+    record = {
+        "chain": STOP_CHAIN,
+        "refused_by": None,
+        "lead_key": lead_key or None,
+        "rc": hookio.DENY if blocked else 0,
+        "ms": round(float(sum(per.values()) if ms is None else ms), 2),
+        "checks": per,
+        "slow": [],
+        "crashed": [],
+        "timed_out": [],
+        "session": session if isinstance(session, str) and session else None,
+        "ts": datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+    }
+    path = ledger_path() if ledger is None else ledger
+    try:
+        append_ledger(path, record)
+    except OSError as exc:
+        sys.stderr.write("hook ledger: the stop row was not appended to %s (%s)\n" % (path, exc))
+        return False
+    return True
 
 
 def run_chain(chain, payload, cwd=None, env=None, ledger=None, budget=None, chain_budget=None):

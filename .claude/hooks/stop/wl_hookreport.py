@@ -26,6 +26,8 @@ agent/plans/PLAN-tooling-code-reduction.md CR8, design D6 second half. CR7 made 
 
 STOP-CHECK TIMING (agent/plans/PLAN-stop-hook-retro-20261202.md R20261202.8). Every stop writes one `.stoptime-<me8>.jsonl` row (`{at, blocked, lead_key, ms}`, wl_checks.stoptime) beside its `.blocklog-<me8>.jsonl`, in the stop-hook ledger directory (wl_store.ledger_dir). The Stop-check section reads both over the last STOP_WINDOW_DAYS days: per run_stop segment the total seconds, p50, p90 and max, then the passing and blocked totals and `stopP50Ms`, the p50 of the whole-stop time. A blocklog row is paired with the blocked timing row that closes the same stop (written seconds after it, within STOP_PAIR_SECONDS) and counts only when it has none (the older history), so no blocked stop is counted twice. No row at all prints "no stop rows in the window", never a zero.
 
+STOP ROWS IN THE CHAIN LEDGER (fable brief 1, hole 8). `dispatch.record_stop` appends one `"chain": "stop"` row per stop with its whole time (`ms`), its per-check milliseconds (`checks`) and its blocking check (`lead_key`). `guard_rows` keeps them out of every guard question (fires, overlaps, slow guards, chain latency, the snapshot and so the chainLatencyP50Ms budget), and `stop_chain_section` folds them into the report's last section: runs, blocked, the whole stop's p50 and p90, and per check the total, p50, p90 and max.
+
 THE SNAPSHOT. The ledger is gitignored local state, so CI cannot read it. `--snapshot` folds it into `.ci/config/hook-ledger.json` (per-chain run counts and latency percentiles, per-guard fire counts and slow counts over the whole inventory, the overlap pairs), with no session id in it: the repository is public. The freshness registry (.ci/config/freshness.json) runs `--check-snapshot` nightly, which refuses a snapshot older than SNAPSHOT_MAX_DAYS, an empty
 window, or an inventory that drifted from the guards on disk.
 
@@ -74,6 +76,9 @@ TEST_FLOOR_MS = 1000
 STOP_WINDOW_DAYS = 14
 STOP_SEGMENTS_SHOWN = 20
 NO_STOP_ROWS = "no stop rows in the window"
+# dispatch.STOP_CHAIN: the Stop hook's own rows in the chain ledger (dispatch.record_stop); test_wl_hookreport_stop.py asserts the two agree.
+STOP_CHAIN = "stop"
+NO_STOP_CHAIN_ROWS = "no stop rows in the chain ledger"
 
 CHAIN_RE = re.compile(r"^CHAIN\s*=\s*[\"']([a-z-]+)[\"']", re.MULTILINE)
 # Units of lane-durations.json shared by every guard rather than owned by one; budgeted by unit id.
@@ -247,6 +252,31 @@ def window(rows):
     return first, last, (last - first).total_seconds() / 86400.0
 
 
+def guard_rows(rows):
+    """The rows of guard chain runs: every row but the Stop hook's own (`STOP_CHAIN`), which carries no guard and would read as a chain of its own in the latencies, the snapshot and the chainLatencyP50Ms budget."""
+    return [r for r in rows if r.get("chain") != STOP_CHAIN]
+
+
+def stop_chain_section(rows):
+    """The report's lines over the Stop hook's rows in the chain ledger: runs, blocked count, the p50 and p90 of the whole stop, then per check the total, p50, p90 and max (`stop_summary`'s fold), costliest first. No such row prints NO_STOP_CHAIN_ROWS, never a zero."""
+    stops = [r for r in rows if r.get("chain") == STOP_CHAIN and isinstance(r.get("checks"), dict)]
+    head = "\nStop runs in the chain ledger (dispatch.record_stop, per-check ms):"
+    if not stops:
+        return [head, "  " + NO_STOP_CHAIN_ROWS]
+    whole = [float(r["ms"]) for r in stops if isinstance(r.get("ms"), (int, float))]
+    got = stop_summary([(bool(r.get("rc")), r["checks"]) for r in stops])
+    lines = [
+        head,
+        "  %d stop run(s), %d blocked; whole stop p50 %s ms, p90 %s ms"
+        % (len(stops), got["blocked"][0], _pct(whole, 0.5), _pct(whole, 0.9)),
+    ]
+    lines += [
+        "  %-24s total %8.1f s  p50 %7d ms  p90 %7d ms  max %7d ms  (%d rows)" % row
+        for row in got["segments"][:STOP_SEGMENTS_SHOWN]
+    ]
+    return lines
+
+
 def fires_by_guard(rows):
     """Counter {stem: refusals}."""
     return Counter(str(r["refused_by"]) for r in rows if r.get("refused_by"))
@@ -369,7 +399,8 @@ def report(root=CHECKOUT, rows=None, trap_base=None, receipts=None, now=None, st
     """The report text over the ledger, the trapguard ledgers and the receipts at `root`, and the stop ledgers under `stop_dir` (None reads `stop_ledger_dir(root)`)."""
     root = pathlib.Path(root)
     ledger = root.joinpath(*LEDGER_REL)
-    rows = read_ledger(root) if rows is None else rows
+    every_row = read_ledger(root) if rows is None else rows
+    rows = guard_rows(every_row)
     inv = inventory(root)
     trap_base = trap_base or wl_trapfires.state_dir()
     skipped: list[str] = []
@@ -449,6 +480,7 @@ def report(root=CHECKOUT, rows=None, trap_base=None, receipts=None, now=None, st
             # One section's locator must not cost the guard and gate sections above it, so the reason is printed in the section and the report still builds.
             stop_error = str(exc)
     out += stop_section(stop_dir, now=now, error=stop_error)
+    out += stop_chain_section(every_row)
     return "\n".join(out)
 
 
@@ -575,7 +607,8 @@ def retro_section(root=CHECKOUT):
 
 
 def snapshot(rows, inv, now=None):
-    """The committed aggregate of the ledger: no session id, every guard in the inventory."""
+    """The committed aggregate of the ledger's guard chain runs (`guard_rows`): no session id, every guard in the inventory."""
+    rows = guard_rows(rows)
     first, last, span = window(rows)
     if first is None:
         raise ReportError(

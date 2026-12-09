@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime
 import json
 import subprocess
 import types
@@ -150,6 +151,14 @@ def _deferred_for(common, lease_id, reason):
     land_queue.drain(common, run_batch=run, run_then=lambda *_a: 0)
 
 
+def _after(common, lease_id, minutes):
+    """The instant `minutes` after the deferral of `lease_id` was recorded, as the queue stamped it."""
+    at = land_queue.deferred_leases(common)[lease_id]["at"]
+    return datetime.datetime.strptime(at, "%Y-%m-%dT%H:%M:%SZ").replace(
+        tzinfo=datetime.UTC
+    ) + datetime.timedelta(minutes=minutes)
+
+
 DIRT = (
     "%s (agent/plans/QUEUE.md CLAUDE.md); nothing of it was picked"
     % land_queue.land_preflight.DIRT_REASON
@@ -160,9 +169,9 @@ AREA = "touches the open area renet (the marker holds it open)"
 def test_a_lease_deferred_for_uncommitted_work_is_named_with_its_paths_and_the_command(common):
     """Worklist #b3428729: lease d778be9d-847 sat deferred about 2 hours on a regenerated agent/plans/QUEUE.md and nothing told the lead."""
     _deferred_for(common, "D-1", DIRT)
-    found = LQ.check_dirt({"unlanded": [_row("D-1")]}, common)
-    assert found == [("D-1", ["agent/plans/QUEUE.md", "CLAUDE.md"])]
-    text = LQ.dirt_lines(found, "deadbeef")
+    found = LQ.check_dirt({"unlanded": [_row("D-1")]}, common, now=_after(common, "D-1", 31))
+    assert [tuple(hold) for hold in found] == [("D-1", ["agent/plans/QUEUE.md", "CLAUDE.md"])]
+    text = LQ.dirt_lines(found, "deadbeef", now=_after(common, "D-1", 31))
     assert "D-1: agent/plans/QUEUE.md, CLAUDE.md" in text
     assert "./run.sh worktree land --queue D-1 --me deadbeef" in text
 
@@ -225,6 +234,7 @@ def _drive_stop(monkeypatch, tmp_path, common, rows, needle="LAND QUEUE SET ASID
 
 def test_the_stop_blocks_on_a_lease_set_aside_for_dirt(monkeypatch, tmp_path, common):
     _deferred_for(common, "D-1", DIRT)
+    monkeypatch.setattr(LQ, "_utcnow", lambda: _after(common, "D-1", 31))
     got = _drive_stop(monkeypatch, tmp_path, common, [_row("D-1")])
     assert len(got) == 1
     assert got[0][0] == "worktree-unlanded"
@@ -421,3 +431,75 @@ def test_a_lease_deferred_on_an_area_since_closed_orders_no_repair_of_it(
     _deferred_for(common, "D-1", AREA)
     assert _drive_stop(monkeypatch, tmp_path, common, [_row("D-1")], needle="deferred behind") == []
     assert "renet" in LQ.covered([_row("D-1")], common)["D-1"]
+
+
+# ---- uncommitted work that holds a lease: a block past DIRT_HOLD_SECONDS, advice before it (fable brief 1, hole 2)
+
+
+def test_a_dirty_path_holding_a_lease_31_minutes_blocks_with_the_count_and_the_oldest_age(
+    monkeypatch, tmp_path, common
+):
+    """69 "stop: dirty" lines and 11 leases waiting a median 24.9 h: the hold was named but its age never was, so nothing said how long a dirty path had kept a lease out."""
+    _deferred_for(common, "D-1", DIRT)
+    now = _after(common, "D-1", 31)
+    found = LQ.check_dirt({"unlanded": [_row("D-1")]}, common, now=now)
+    assert [lease_id for lease_id, _paths in found] == ["D-1"]
+    text = LQ.dirt_lines(found, "deadbeef", now=now)
+    assert "1 lease(s) held" in text
+    assert "oldest held 31 min" in text
+    monkeypatch.setattr(LQ, "_utcnow", lambda: now)
+    assert len(_drive_stop(monkeypatch, tmp_path, common, [_row("D-1")])) == 1
+
+
+def test_control_a_dirty_path_holding_a_lease_5_minutes_advises_and_does_not_block(
+    monkeypatch, tmp_path, common
+):
+    _deferred_for(common, "D-1", DIRT)
+    now = _after(common, "D-1", 5)
+    assert LQ.check_dirt({"unlanded": [_row("D-1")]}, common, now=now) == []
+    young = LQ.check_dirt_advice({"unlanded": [_row("D-1")]}, common, now=now)
+    assert [lease_id for lease_id, _paths in young] == ["D-1"]
+    text = LQ.dirt_advice_lines(young, "deadbeef", now=now)
+    assert "D-1: agent/plans/QUEUE.md, CLAUDE.md" in text
+    assert "oldest held 5 min" in text
+    assert "blocks the stop at 30 min" in text
+    monkeypatch.setattr(LQ, "_utcnow", lambda: now)
+    assert _drive_stop(monkeypatch, tmp_path, common, [_row("D-1")]) == []
+
+
+def test_one_old_dirt_hold_blocks_naming_every_lease_the_dirt_holds(common):
+    _deferred_for(common, "D-1", DIRT)
+    _deferred_for(common, "X-1", DIRT)
+    now = _after(common, "X-1", 31)
+    found = LQ.check_dirt({"unlanded": [_row("D-1"), _row("X-1")]}, common, now=now)
+    assert sorted(lease_id for lease_id, _paths in found) == ["D-1", "X-1"]
+    assert LQ.check_dirt_advice({"unlanded": [_row("D-1"), _row("X-1")]}, common, now=now) == []
+    assert "2 lease(s) held" in LQ.dirt_lines(found, "deadbeef", now=now)
+
+
+# ---- a pick conflict the refresh could not settle: one order line for a writer (fable brief 1, hole 4)
+
+HAND = "needs-hand-resolution: a.py b/c.py; %s" % land_queue._hand_tail("R-1")
+
+
+def test_a_needs_hand_resolution_deferral_yields_exactly_one_order_line(common):
+    """25 leases deferred `needs-hand-resolution:`, median 22.9 h, none with a writer: the reason named the command, and no stop carried it to the lead."""
+    _deferred_for(common, "R-1", HAND)
+    found = LQ.check_hand({"unlanded": [_row("R-1")]}, common)
+    assert found == [("R-1", ["a.py", "b/c.py"])]
+    text = LQ.hand_lines(found, "deadbeef")
+    orders = [ln for ln in text.splitlines() if "worktree refresh" in ln]
+    assert len(orders) == 1
+    assert "R-1" in orders[0]
+    assert "a.py, b/c.py" in orders[0]
+    assert "./run.sh worktree refresh R-1 --resolve" in orders[0]
+    assert "writer" in orders[0]
+
+
+def test_control_a_dirt_or_pick_conflict_deferral_or_no_commits_yields_no_hand_order(common):
+    _deferred_for(common, "D-1", DIRT)
+    _deferred_for(common, "X-1", "a.py; its picks are taken back")
+    _deferred_for(common, "R-1", HAND)
+    got = {"unlanded": [_row("D-1"), _row("X-1"), _row("R-1", commits=False)]}
+    assert LQ.check_hand(got, common) == []
+    assert LQ.hand_lines([], "deadbeef") == ""

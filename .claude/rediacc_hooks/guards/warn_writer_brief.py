@@ -7,18 +7,22 @@ THE DECISION, for an Agent or Task call, in the order the branches are taken:
     not a spawn                                      silent
     a read-only type (Plan, Explore, ...)            silent
     no `Owns:` line, a malformed one, `Owns: none`   silent
-    only universal globs (`**`)                      silent
-    no class reaches MIN_FIXED and gen-docs is quiet silent
-    otherwise                                        the lines, delivered per DELIVERY
+    only universal globs (`**`)                      the allowed-forms line alone
+    no class reaches MIN_FIXED and gen-docs is quiet the allowed-forms line alone
+    otherwise                                        the lines, then the allowed-forms line
     anything raises or the deadline passes           silent, one stderr note
+
+Every line goes out per DELIVERY. The gen-docs question failing alone costs only its own line (one stderr note); the rest still go out.
+
+THE ALLOWED-FORMS LINE (fable brief 1, hole 6). 1,924 of 23,060 shell calls were refused in two days, 873 by four guards: block_worktree_add (420), block_unlinked_commit_author (197), block_lease_boundary (129) and block_origin_clone (127). Each refusal names the allowed form only after the call is spent, so every writer spawn with a declared Owns carries `ALLOWED_FORMS_LINE`, one sentence per guard in the words of its own refusal.
 
 P1: `wl_reviewclass.brief_lines` (`.claude/hooks/stop/wl_reviewclass.py`) over the review index of the PROJECT ROOT (`wl_core`'s resolution, which is how a test pins a fixture): one line per class with at least three fixed high or medium findings on the Owns paths, at most three.
 
-P4: the Owns globs are materialised against `git ls-files` of THIS GUARD'S OWN CHECKOUT, plus each literal path (a file the writer may create), and handed to `node --import tsx scripts/gen/gen-docs.ts --could-affect` (bare `node` cannot resolve the generator's `.js`-named imports of `.ts` files) in that same checkout. The generator judges its own tree, so the guard asks the generator that ships beside it; in a session the two are one checkout, because settings.json runs every hook from `$CLAUDE_PROJECT_DIR/.claude`. A hit adds the step to run `npx tsx scripts/gen/gen-docs.ts --write` in the lease.
+P4: the Owns globs are materialised against `git ls-files` of THIS GUARD'S OWN CHECKOUT, plus each literal path (a file the writer may create), and handed to `node --import tsx scripts/gen/gen-docs.ts --could-affect` (bare `node` cannot resolve the generator's `.js`-named imports of `.ts` files) in that same checkout. The generator judges its own tree, so the guard asks the generator that ships beside it; in a session the two are one checkout, because settings.json runs every hook from `$CLAUDE_PROJECT_DIR/.claude`. A hit adds a line naming the regions and saying the landing regenerates them (`npx tsx scripts/gen/gen-docs.ts --write` after the picks), so the lease commits no generated output.
 
 DELIVERY, AND WHY IT IS ONE CONSTANT. Whether a PreToolUse hook's `updatedInput` reaches an Agent spawn is unproven here; the plan's box E0 settles it live. Until then `DELIVERY` is `ADDITIONAL_CONTEXT`: the prompt goes out unchanged and the lead is handed the lines to paste or to send with SendMessage. `UPDATED_INPUT` appends the same block to the spawn's prompt and still tells the lead, in `additionalContext`, what was appended. Flipping the constant is the whole switch; the suite tests both encodings.
 
-IT NEVER REFUSES. A brief line is advice, the review history is a heuristic, and the commit hook still owns the gen-docs refusal. `run` returns ALLOW on every path, including every failure.
+IT NEVER REFUSES. A brief line is advice, the review history is a heuristic, and the commit hook still owns the gen-docs refusal outside a lease (in a lease it notes that the landing owns the regions, `githooks.gen_docs_pre_commit`). `run` returns ALLOW on every path, including every failure.
 
 STDOUT IS EXCLUSIVE ON THIS CHAIN, the same arrangement `warn_staged_shape_duplication` documents for pre-bash: no other pre-agent guard writes to stdout (block_plan_concurrency speaks on stderr only), so the chain's concatenated stdout is this guard's one JSON document or nothing. A second stdout speaker on this chain would make both unparseable; the suite runs the whole chain and parses its stdout to catch that.
 
@@ -46,7 +50,7 @@ CHAIN = "pre-agent"
 OWN_SUITE = True
 ORDER = 5
 
-# The planted defect: with the lines dropped the guard is silent on every spawn, and the suite's firing cases must turn red.
+# The planted defect: with the review and gen-docs lines dropped only the allowed-forms line goes out, and the suite's firing cases must turn red.
 DEFECT = ("lines = p1 + p4", "lines = []")
 
 ADDITIONAL_CONTEXT = "additionalContext"
@@ -63,19 +67,33 @@ DEADLINE_S = 2.5
 # gen-docs is not asked once less than this remains.
 MIN_GEN_DOCS_S = 0.3
 
+# The landing runs `npx tsx scripts/gen/gen-docs.ts --write` after the picks and commits what it rewrites (worktree_land_run.GEN_DOCS), so a lease that commits generated output only adds a conflict to the landing (fable brief 1, the 1103 gap).
 GEN_DOCS_LINE = (
-    "These Owns can move generated doc regions (%s): run `npx tsx scripts/gen/gen-docs.ts --write` "
-    "in the lease and commit what it rewrites with the change."
+    "These Owns can move generated doc regions (%s): the landing runs "
+    "`npx tsx scripts/gen/gen-docs.ts --write` after the picks and commits what it rewrites, so "
+    "the lease commits no generated output."
+)
+# Hole 6 of fable brief 1: 1,924 of 23,060 shell calls were refused in two days, 873 of them by four guards (worktree add 420, commit author 197, lease boundary 129, origin clone 127). Each sentence is the allowed form the refusing guard's own message names.
+ALLOWED_FORMS_LINE = (
+    "A second tree is a lease from `./run.sh worktree lease`, never `git worktree add` "
+    "(block_worktree_add). A commit keeps git's configured author identity, with no `--author=`, "
+    "`-c user.email=` or `GIT_AUTHOR_EMAIL` override (block_unlinked_commit_author). In a lease, "
+    "commit on the detached HEAD through `./run.sh worktree commit --msg <file> -- <paths>` and "
+    "stop there: no push, switch, branch checkout, cherry-pick, rebase, gitlink or `agent/**` "
+    "commit (block_lease_boundary). No clone of this origin or a submodule's, in /tmp or anywhere: "
+    "work in the checkout or the lease (block_origin_clone)."
 )
 CONTEXT_HEAD = {
     ADDITIONAL_CONTEXT: (
-        "writer-brief: %d line(s) from prior reviews and the doc generator apply to this %r "
-        "writer's Owns. The spawn went out unchanged; paste them into the brief or send them with "
-        "SendMessage:"
+        "writer-brief: %d line(s) from prior reviews, the doc generator and the most-refused "
+        "commands apply to this %r writer's Owns. The spawn went out unchanged; paste them into "
+        "the brief or send them with SendMessage:"
     ),
     UPDATED_INPUT: "writer-brief: appended %d line(s) to this %r writer's prompt:",
 }
-PROMPT_HEAD = "From prior reviews and the doc generator (warn_writer_brief):"
+PROMPT_HEAD = (
+    "From prior reviews, the doc generator and the most-refused commands (warn_writer_brief):"
+)
 
 
 NOT_RUN = "writer-brief: did not run (%s), so this %r spawn carries no brief lines.\n"
@@ -189,23 +207,24 @@ def run(event):
         globs = [
             g for g in planconc.normalize_owns(list(declared))[0] if not planconc.is_universal(g)
         ]
-        if not globs:
-            return hookio.ALLOW
-        notes: list[str] = []
-        p1 = wl_reviewclass.brief_lines(wl_reviewclass.index(root, notes=notes), globs)
-        for note in notes:
-            event.warn("writer-brief: %s" % note)
-        try:
-            line = _gen_docs_line(globs, planconc, left)
-        except Exception as exc:
-            event.warn_raw(
-                GEN_DOCS_NOT_RUN % ("%s: %s" % (type(exc).__name__, str(exc)[:200]), kind)
-            )
-            line = ""
-        p4 = [line] if line else []
+        p1: list[str] = []
+        p4: list[str] = []
+        # Only universal globs: no review class or doc region can be judged, and the allowed-forms line still goes out below.
+        if globs:
+            notes: list[str] = []
+            p1 = wl_reviewclass.brief_lines(wl_reviewclass.index(root, notes=notes), globs)
+            for note in notes:
+                event.warn("writer-brief: %s" % note)
+            try:
+                line = _gen_docs_line(globs, planconc, left)
+            except Exception as exc:
+                event.warn_raw(
+                    GEN_DOCS_NOT_RUN % ("%s: %s" % (type(exc).__name__, str(exc)[:200]), kind)
+                )
+                line = ""
+            p4 = [line] if line else []
         lines = p1 + p4
-        if not lines:
-            return hookio.ALLOW
+        lines.append(ALLOWED_FORMS_LINE)
         event.say(render(lines, kind, tool_input))
         event.warn("writer-brief: %d line(s) handed to the lead (%s)" % (len(lines), DELIVERY))
     except Exception as exc:

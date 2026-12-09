@@ -4,13 +4,17 @@ WHY. A `land --batch` that defers a lease (a pick conflict, an open area, a held
 
 The rows are the stop's own lease survey (`wl_worktrees.survey`): its `unlanded` rows already leave out the leases a live writer holds, the parked ones and the armed ones. A row in the `./run.sh worktree leases --json` shape (`unlanded` as `{repo: [sha]}` and a `hold`) is read too, so the same check runs over that listing by hand.
 
-A second note (worklist #b3428729) covers the lease a batch deferred for the checkout's uncommitted work (`land_queue.DIRT_RE`): `dirt_deferred` names it with the dirty paths the deferral recorded and the command that queues it again, and `wl_checks.worktree_check` raises it under `worktree-unlanded`, in the Stop hook's own survey, so only the session that owns the lease reads it. A lease deferred for an open area or a pick conflict is not named.
+A second note (worklist #b3428729) covers the lease a batch deferred for the checkout's uncommitted work (`land_queue.DIRT_RE`): `dirt_deferred` names it with the dirty paths the deferral recorded and the command that queues it again, and `wl_checks.worktree_check` raises it under `worktree-unlanded`, in the Stop hook's own survey, so only the session that owns the lease reads it. A lease deferred for an open area or a pick conflict is not named. The block comes once one such hold is older than DIRT_HOLD_SECONDS (30 minutes) and names the count held and the oldest age; a younger hold is advice (`check_dirt_advice`, `dirt_advice_lines`).
+
+A third note (fable brief 1, hole 4) covers the lease the drainer's refresh left in a rebase conflict, deferred `needs-hand-resolution: <paths>; ...` (`land_queue.py`, the hand-off after a batch): `check_hand` names it and `hand_lines` gives one order line per lease, naming its paths and the `./run.sh worktree refresh <id> --resolve` a writer runs.
 
     python3 .claude/hooks/stop/wl_landqueue.py <leases.json|->   # names the dropped leases, exit 1 when any
 """
 
 from __future__ import annotations
 
+import dataclasses
+import datetime
 import importlib.util
 import json
 import pathlib
@@ -197,8 +201,46 @@ def area_lines(found, me):
     )
 
 
+# A dirty path that has held a lease this long blocks the stop; a younger hold is advice (fable brief 1, hole 2: 69 "stop: dirty" lines, 11 leases waiting a median 24.9 h, and no stop said how long).
+DIRT_HOLD_SECONDS = 30 * 60
+
+
+@dataclasses.dataclass
+class DirtHold:
+    """One lease the checkout's uncommitted work holds: its id, the dirty paths and `at`, the deferral's stamp as the queue wrote it ("" when none). It unpacks as the `(lease id, paths)` pair every caller reads (`wl_checks.worktree_check`)."""
+
+    lease_id: str
+    paths: list[str]
+    at: str = ""
+
+    def __iter__(self):
+        return iter((self.lease_id, self.paths))
+
+
+def _utcnow():
+    return datetime.datetime.now(datetime.UTC)
+
+
+def _held_seconds(hold, now):
+    """Seconds since the deferral of `hold`, or None when its stamp is absent or does not parse."""
+    try:
+        at = datetime.datetime.strptime(str(getattr(hold, "at", "")), "%Y-%m-%dT%H:%M:%S%z")
+    except ValueError:
+        return None
+    return (now - at).total_seconds()
+
+
+def _oldest(found, now):
+    """The oldest hold's age as text ("31 min", "2 h 5 min"), or "an unknown time" when no hold carries a readable stamp."""
+    ages = [s for s in (_held_seconds(h, now) for h in found) if s is not None]
+    if not ages:
+        return "an unknown time"
+    minutes = int(max(ages) // 60)
+    return "%d h %d min" % divmod(minutes, 60) if minutes >= 60 else "%d min" % minutes
+
+
 def dirt_deferred(rows, deferred, dirt_re=None):
-    """`[(lease id, [dirty paths])]` of the `rows` with unlanded commits that a batch deferred for the checkout's uncommitted work (`land_queue.DIRT_RE` on the deferral's reason, whose group is the dirty paths), in row order. A lease deferred for any other reason (an open area, a pick conflict) is not named: those have their own cure."""
+    """`[DirtHold(lease id, [dirty paths], at)]` of the `rows` with unlanded commits that a batch deferred for the checkout's uncommitted work (`land_queue.DIRT_RE` on the deferral's reason, whose group is the dirty paths), in row order. A lease deferred for any other reason (an open area, a pick conflict) is not named: those have their own cure."""
     out = []
     if not deferred:
         return out
@@ -209,28 +251,111 @@ def dirt_deferred(rows, deferred, dirt_re=None):
             continue
         hit = pattern.match(str(entry.get("why") or ""))
         if hit:
-            out.append((str(row["id"]), hit.group(1).split()))
+            out.append(DirtHold(str(row["id"]), hit.group(1).split(), str(entry.get("at") or "")))
     return out
 
 
-def check_dirt(got, common):
-    """`dirt_deferred` over a stop's survey `got` (its `unlanded` rows, which leave out the leases a live writer holds, the parked ones and the armed ones: the session's own finished leases)."""
+def dirt_split(found, now=None, limit=DIRT_HOLD_SECONDS):
+    """`(block, advise)` over `found` (`dirt_deferred`): every hold goes to `block` once any one of them has held its lease over `limit` seconds or carries no readable stamp (an age nobody can read is not a young one), and to `advise` otherwise. One of the two is always empty."""
+    now = now or _utcnow()
+    ages = [_held_seconds(h, now) for h in found]
+    if any(a is None or a > limit for a in ages):
+        return list(found), []
+    return [], list(found)
+
+
+def check_dirt(got, common, now=None):
+    """The holds of `dirt_deferred` over a stop's survey `got` (its `unlanded` rows, which leave out the leases a live writer holds, the parked ones and the armed ones: the session's own finished leases) that block the stop: all of them once one has held its lease over DIRT_HOLD_SECONDS, else none (`check_dirt_advice` names those)."""
     _queued, deferred = queue_view(common)
-    return dirt_deferred(got.get("unlanded") or (), deferred)
+    return dirt_split(dirt_deferred(got.get("unlanded") or (), deferred), now or _utcnow())[0]
 
 
-def dirt_lines(found, me):
-    """The note naming each lease deferred for uncommitted work with its dirty paths and the command that queues it again, or "" when none."""
+def check_dirt_advice(got, common, now=None):
+    """The holds of `dirt_deferred` over `got` that are advice: all of them while none has held its lease over DIRT_HOLD_SECONDS, else none (`check_dirt` blocks on those)."""
+    _queued, deferred = queue_view(common)
+    return dirt_split(dirt_deferred(got.get("unlanded") or (), deferred), now or _utcnow())[1]
+
+
+def _dirt_rows(found):
+    return "\n".join(
+        "  %s: %s" % (lease_id, ", ".join(paths) or "(no path named)") for lease_id, paths in found
+    )
+
+
+def dirt_lines(found, me, now=None):
+    """The block naming each lease deferred for uncommitted work with its dirty paths, the count held and the oldest hold's age, and the command that queues them again, or "" when none."""
+    if not found:
+        return ""
+    ids = " ".join(lease_id for lease_id, _paths in found)
+    return (
+        "LAND QUEUE SET ASIDE %d lease(s) for uncommitted work in the checkout; each waits until its owner commits or reverts the paths named, and none lands before then (%d lease(s) held, oldest held %s, over the %d min limit):\n%s\n"
+        "  once the paths are committed or put back to HEAD by their owner, queue again: ./run.sh worktree land --queue %s --me %s"
+        % (
+            len(found),
+            len(found),
+            _oldest(found, now or _utcnow()),
+            DIRT_HOLD_SECONDS // 60,
+            _dirt_rows(found),
+            ids,
+            me,
+        )
+    )
+
+
+def dirt_advice_lines(found, me, now=None):
+    """The advisory note for holds younger than DIRT_HOLD_SECONDS, with the same rows and command as `dirt_lines`, or "" when none."""
+    if not found:
+        return ""
+    ids = " ".join(lease_id for lease_id, _paths in found)
+    return (
+        "land queue: %d lease(s) held by uncommitted work in the checkout, oldest held %s; this blocks the stop at %d min:\n%s\n"
+        "  once the paths are committed or put back to HEAD by their owner, queue again: ./run.sh worktree land --queue %s --me %s"
+        % (
+            len(found),
+            _oldest(found, now or _utcnow()),
+            DIRT_HOLD_SECONDS // 60,
+            _dirt_rows(found),
+            ids,
+            me,
+        )
+    )
+
+
+# The reason `land_queue` records for a refresh whose rebase conflicted (`needs-hand-resolution: <paths>; <tail>`): the drainer never resolves code, so a writer must.
+HAND_PREFIX = "needs-hand-resolution:"
+
+
+def hand_deferred(rows, deferred):
+    """`[(lease id, [conflicted paths])]` of the `rows` with unlanded commits whose deferral reason starts HAND_PREFIX, in row order; the paths are the words between the prefix and the first `;`."""
+    out = []
+    for row in rows:
+        entry = (deferred or {}).get(row.get("id")) if row.get("id") else None
+        if entry is None or not _has_commits(row):
+            continue
+        why = str(entry.get("why") or "")
+        if why.startswith(HAND_PREFIX):
+            out.append((str(row["id"]), why[len(HAND_PREFIX) :].split(";", 1)[0].split()))
+    return out
+
+
+def check_hand(got, common):
+    """`hand_deferred` over a stop's survey `got` (its `unlanded` rows)."""
+    _queued, deferred = queue_view(common)
+    return hand_deferred(got.get("unlanded") or (), deferred)
+
+
+def hand_lines(found, me):
+    """One order line per lease a refresh left in a pick conflict: the lease, its paths, and the `refresh --resolve` a writer runs; or "" when none."""
     if not found:
         return ""
     rows = "\n".join(
-        "  %s: %s" % (lease_id, ", ".join(paths) or "(no path named)") for lease_id, paths in found
+        "  %s (%s): start a writer in the lease to run `./run.sh worktree refresh %s --resolve`, settle those paths in the lease tree, run it again, then queue it with ./run.sh worktree land --queue %s --me %s"
+        % (lease_id, ", ".join(paths) or "no path named", lease_id, lease_id, me)
+        for lease_id, paths in found
     )
-    ids = " ".join(lease_id for lease_id, _paths in found)
     return (
-        "LAND QUEUE SET ASIDE %d lease(s) for uncommitted work in the checkout; each waits until its owner commits or reverts the paths named, and none lands before then:\n%s\n"
-        "  once the paths are committed or put back to HEAD by their owner, queue again: ./run.sh worktree land --queue %s --me %s"
-        % (len(found), rows, ids, me)
+        "LAND QUEUE NEEDS A HAND RESOLUTION for %d lease(s): the drainer's refresh met a rebase conflict and never resolves code itself.\n%s"
+        % (len(found), rows)
     )
 
 
