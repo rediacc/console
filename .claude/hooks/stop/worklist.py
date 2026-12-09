@@ -318,6 +318,22 @@ def _local_worklist_path(start):
     return d / (slug + ".md")
 
 
+def _effort_off(start):
+    """True when the repository's agent/plans/QUEUE.md sets `effort: off`, read without any sibling module so the off switch works even when one is broken. A missing or unreadable QUEUE.md reads as not off: the hook then runs its checks."""
+    p = pathlib.Path(start).resolve()
+    for candidate in [p, *p.parents]:
+        if (candidate / ".git").exists():
+            root = _local_lease_main(candidate) or candidate
+            root = _local_landing_main(root) or root
+            queue = pathlib.Path(root) / "agent" / "plans" / "QUEUE.md"
+            try:
+                text = queue.read_text(encoding="utf-8")
+            except OSError:
+                return False
+            return re.search(r"(?m)^effort:\s*off\b", text) is not None
+    return False
+
+
 def _emit(obj):
     print(json.dumps(obj))
     sys.exit(0)
@@ -552,6 +568,12 @@ def main():
     event, event_ok = _read_event()
     # _local_project_start, NOT C.project_start: this line runs BEFORE the _BROKEN fail-closed emit below, so touching a sibling here would raise out of _BrokenModule and crash the hook with nothing on stdout -- which the harness reads as ALLOW. Same reason _local_worklist_path exists.
     worklist = _local_worklist_path(_local_project_start(event))
+    if _effort_off(_local_project_start(event)):
+        # OPERATOR ORDER 2026-12-09 (#5fdb441a): `effort: off` in agent/plans/QUEUE.md means the Stop hook is off, so it exits at once with one line and runs no check, the FLOOR included. Only `/pause` or an operator order sets it; `effort=on` turns every check back on.
+        _emit(
+            {"systemMessage": "Stop hook off (effort: off in agent/plans/QUEUE.md); no check ran."}
+        )
+        sys.exit(0)
     if _BROKEN:
         # THE SNAPSHOT FIRST: the same stop, judged by the last module set that ran clean. Only when it cannot answer does the crash block below fire.
         _lkg = (
