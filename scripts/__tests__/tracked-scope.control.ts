@@ -12,7 +12,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { isPlanRecordFile, maskPlanBoxes } from '../lib/corrected-box';
 import { onlyTracked, trackedFiles } from '../lib/tracked-files';
-import { resetTrackedCache, trackedGlob } from '../lib/tracked-glob';
+import { resetTrackedCache, staticPrefix, trackedGlob } from '../lib/tracked-glob';
 
 let failed = 0;
 function check(label: string, ok: boolean): void {
@@ -94,6 +94,68 @@ try {
   } finally {
     fs.rmSync(repo, { recursive: true, force: true });
   }
+}
+
+// A glob opens only the submodules it can reach: a gate globbing src/ must not read a
+// restricted submodule (private/ai-lab), or every CI job running it needs that checkout.
+{
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tracked-sub-'));
+  try {
+    const run = (cwd: string, ...a: string[]) =>
+      execFileSync(
+        'git',
+        ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'protocol.file.allow=always', ...a],
+        { cwd, stdio: 'pipe' }
+      );
+    const lib = path.join(tmp, 'lib');
+    fs.mkdirSync(lib);
+    run(lib, 'init', '-q');
+    fs.writeFileSync(path.join(lib, 'inner.ts'), 'export const c = 3;\n');
+    run(lib, 'add', 'inner.ts');
+    run(lib, 'commit', '-qm', 'lib');
+    const repo = path.join(tmp, 'repo');
+    fs.mkdirSync(path.join(repo, 'src'), { recursive: true });
+    run(repo, 'init', '-q');
+    fs.writeFileSync(path.join(repo, 'src', 'kept.ts'), 'export const a = 1;\n');
+    run(repo, 'add', 'src/kept.ts');
+    run(repo, 'submodule', 'add', '-q', lib, 'mods/open');
+    run(repo, 'submodule', 'add', '-q', lib, 'mods/locked');
+    resetTrackedCache();
+    check(
+      'CONTROL: a glob that reaches a submodule still lists its files',
+      trackedGlob('mods/open/**/*.ts', { root: repo, cwd: repo }).join(',') ===
+        'mods/open/inner.ts'
+    );
+    // Break one submodule: any read of it now fails, so a read that should not happen shows.
+    fs.writeFileSync(path.join(repo, 'mods', 'locked', '.git'), 'gitdir: /nonexistent/gitdir\n');
+    resetTrackedCache();
+    let outOfScope = '';
+    try {
+      outOfScope = trackedGlob('src/**/*.ts', { root: repo, cwd: repo }).join(',');
+    } catch (e) {
+      outOfScope = `threw: ${(e as Error).message.split('\n')[0]}`;
+    }
+    check(
+      `a glob under src/ does not open a submodule it cannot reach (got ${outOfScope})`,
+      outOfScope === 'src/kept.ts'
+    );
+    resetTrackedCache();
+    let reached = false;
+    try {
+      trackedGlob('mods/**/*.ts', { root: repo, cwd: repo });
+    } catch {
+      reached = true;
+    }
+    check('CONTROL: a glob over mods/ does open the broken submodule', reached);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+  check('staticPrefix stops at the first magic segment', staticPrefix('a/b/**/*.ts', '/r', '/r') === 'a/b');
+  check('staticPrefix of a root-wide glob is empty', staticPrefix('**/*.ts', '/r', '/r') === '');
+  check('staticPrefix resolves a cwd below the root', staticPrefix('*.ts', '/r', '/r/x/y') === 'x/y');
+  check('staticPrefix of an absolute pattern', staticPrefix('/r/p/{a,b}/*.ts', '/r', '/r/q') === 'p');
+  check('staticPrefix of a literal file is the file', staticPrefix('p/a.ts', '/r', '/r') === 'p/a.ts');
+  check('staticPrefix outside the root reaches everything', staticPrefix('/elsewhere/*.ts', '/r', '/r') === '');
 }
 
 const plan = [
