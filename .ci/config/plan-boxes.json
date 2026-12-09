@@ -3617,23 +3617,24 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 12,
-      "done": 0,
+      "open": 9,
+      "done": 3,
       "open_sigs": [
         "211e1b9b",
         "214adf04",
         "2dde7114",
-        "31817638",
         "441d34c4",
-        "720c6b19",
         "83d449c6",
         "90dddc59",
         "b7a8f03a",
-        "cc716b58",
         "d2a54f84",
         "dd7b66f3"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "31817638",
+        "720c6b19",
+        "cc716b58"
+      ]
     },
     "agent/plans/PLAN-localize-cheat-sheet-rendering.md": {
       "status": "compacted",
