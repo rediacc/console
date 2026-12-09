@@ -1424,30 +1424,32 @@ def _stamp(moment):
 
 
 def _step_file_emit(main, clock=_utc_now):
-    """The default `emit`: each line to stdout, and each `step ...` line also to `steps-<UTC stamp>.log` under the main checkout's proof-cycle cache folder, so a reader finds the newest cycle's steps without the terminal. A saved `step <name> rc=<n>` line carries ` wall=<n>s start=<UTC> end=<UTC>`: its end is the moment the line is emitted and its start the previous step line's end (this emitter's creation for the first), so lanes that run side by side show the gap between reports, not an exact own time. Stdout keeps the plain line."""
+    """The default `emit`: each line to stdout, and each `step ...` line also to `steps-<UTC stamp>.log` under the main checkout's proof-cycle cache folder, so a reader finds the newest cycle's steps without the terminal. A saved `step <name> rc=<n>` line carries ` gap=<n>s start=<UTC> end=<UTC>`: its end is the moment the line is emitted and its start the previous step line's end (this emitter's creation for the first). It is the time between two reports, never a step's own wall: the live lanes run side by side and their step lines are emitted together once every lane is back, so the first of them carries the whole parallel stretch and the rest about none (review cb73f577.1). Stdout keeps the plain line, and a lock keeps the stamps whole if a lane ever emits from its worker (review cb73f577.2)."""
     begun = clock()
     path = main / LOG_REL / ("steps-%s.log" % begun.strftime("%Y%m%dT%H%M%SZ"))
     state = {"last": begun}
+    guard = threading.Lock()
 
     def emit(line):
         _print(line)
         if line.startswith("step "):
-            text = line
-            if STEP_STAMPED.match(line):
-                end = clock()
-                start, state["last"] = state["last"], end
-                text = "%s wall=%ds start=%s end=%s" % (
-                    line,
-                    max(0, round((end - start).total_seconds())),
-                    _stamp(start),
-                    _stamp(end),
-                )
-            try:
-                path.parent.mkdir(parents=True, exist_ok=True)
-                with open(path, "a", encoding="utf-8") as sink:
-                    sink.write(text + "\n")
-            except OSError as exc:
-                log.error("proof cycle step file %s: %s" % (path, exc))
+            with guard:
+                text = line
+                if STEP_STAMPED.match(line):
+                    end = clock()
+                    start, state["last"] = state["last"], end
+                    text = "%s gap=%ds start=%s end=%s" % (
+                        line,
+                        max(0, round((end - start).total_seconds())),
+                        _stamp(start),
+                        _stamp(end),
+                    )
+                try:
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    with open(path, "a", encoding="utf-8") as sink:
+                        sink.write(text + "\n")
+                except OSError as exc:
+                    log.error("proof cycle step file %s: %s" % (path, exc))
 
     return emit
 

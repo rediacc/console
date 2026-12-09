@@ -675,7 +675,7 @@ def test_the_default_emit_writes_the_step_lines_to_a_dated_file(repo, capsys):
     files = sorted((repo / ".ci" / "cache" / "proof-cycle").glob("steps-*.log"))
     assert len(files) == 1
     saved = files[0].read_text(encoding="utf-8").splitlines()
-    assert [re.sub(r" wall=\d+s start=\S+ end=\S+$", "", x) for x in saved] == shown
+    assert [re.sub(r" gap=\d+s start=\S+ end=\S+$", "", x) for x in saved] == shown
     assert shown[0].startswith("step freeze rc=0")
 
 
@@ -2560,9 +2560,9 @@ def test_the_saved_step_lines_carry_per_step_stamps_and_stdout_stays_plain(repo,
     lines = saved[0].read_text(encoding="utf-8").splitlines()
     assert lines
     for line in lines:
-        assert re.search(r" wall=\d+s start=\S+Z end=\S+Z$", line), line
+        assert re.search(r" gap=\d+s start=\S+Z end=\S+Z$", line), line
     # stdout stays the plain lines: the stamps are saved, not printed.
-    assert not any("wall=" in line and "start=" in line for line in shown)
+    assert not any("gap=" in line and "start=" in line for line in shown)
 
 
 def test_step_file_stamps_each_step_from_the_previous_end_and_survives_a_bad_path(tmp_path, capsys):
@@ -2580,8 +2580,8 @@ def test_step_file_stamps_each_step_from_the_previous_end_and_survives_a_bad_pat
     saved = sorted((tmp_path / ".ci" / "cache" / "proof-cycle").glob("steps-*.log"))
     assert [p.name for p in saved] == ["steps-20261208T070000Z.log"]
     assert saved[0].read_text(encoding="utf-8").splitlines() == [
-        "step freeze rc=0 snapshot wall=30s start=2026-12-08T07:00:00Z end=2026-12-08T07:00:30Z",
-        "step prepare rc=0 wall=70s start=2026-12-08T07:00:30Z end=2026-12-08T07:01:40Z",
+        "step freeze rc=0 snapshot gap=30s start=2026-12-08T07:00:00Z end=2026-12-08T07:00:30Z",
+        "step prepare rc=0 gap=70s start=2026-12-08T07:00:30Z end=2026-12-08T07:01:40Z",
     ]
     # control: a folder that cannot be written never fails the cycle.
     blocked = tmp_path / "file"

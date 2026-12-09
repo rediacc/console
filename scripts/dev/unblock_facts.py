@@ -61,7 +61,8 @@ PROOF_CYCLES_SHOWN = 6
 BOX_LOG = re.compile(r"^(\d{8}T\d{6}Z)-([a-z]+)-([0-9a-f]{8})\.log$")
 STEP_LINE = re.compile(r"^step (\S+) rc=(-?\d+)(?:\s+(.*))?$")
 STEP_WALL = re.compile(r"\bwall=(\d+(?:\.\d+)?)s\b")
-STEP_STAMPS = re.compile(r"\bwall=\S+ start=(\S+) end=(\S+)")
+# The report stamps `proof_cycle` saves on each step line: the gap since the previous report, never the step's own wall.
+STEP_STAMPS = re.compile(r"\bgap=\S+ start=(\S+) end=(\S+)")
 # Operator ruling ASKED:2026-12-08T05:52Z: every live target is allowed, production included (no real customers yet).
 LIVE_RULING = "ASKED:2026-12-08T05:52Z"
 ROOT_ROWS = 25

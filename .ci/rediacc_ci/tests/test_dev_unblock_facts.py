@@ -1251,7 +1251,7 @@ def test_stale_note_rows_list_old_notes_whose_unblocker_moved() -> None:
     assert rows[0]["age"] >= BT.STALE_NOTE_MIN
 
 
-def test_newest_step_log_reads_the_stamped_steps_file_and_its_wall(
+def def test_newest_step_log_reads_the_stamped_steps_file_and_its_report_stamps(
     tmp_path: pathlib.Path,
 ) -> None:
     main = tmp_path / "console"
@@ -1261,8 +1261,8 @@ def test_newest_step_log_reads_the_stamped_steps_file_and_its_wall(
     saved = main / ".ci" / "cache" / "proof-cycle"
     saved.mkdir(parents=True)
     (saved / "steps-20261208T070100Z.log").write_text(
-        "step freeze rc=0 snap wall=30s start=2026-12-08T07:01:00Z end=2026-12-08T07:01:30Z\n"
-        "step live:bench rc=1 3 boxes red wall=700s start=2026-12-08T07:01:30Z end=2026-12-08T07:13:10Z\n",
+        "step freeze rc=0 snap gap=30s start=2026-12-08T07:01:00Z end=2026-12-08T07:01:30Z\n"
+        "step live:bench rc=1 3 boxes red gap=700s start=2026-12-08T07:01:30Z end=2026-12-08T07:13:10Z\n",
         encoding="utf-8",
     )
     # the land-queue log is older, so the stamped steps file is the newest.
@@ -1270,10 +1270,12 @@ def test_newest_step_log_reads_the_stamped_steps_file_and_its_wall(
     path, text = BT.newest_step_log(main)
     assert path.endswith("steps-20261208T070100Z.log")
     steps = BT.parse_step_lines(text)
-    assert [(s["name"], s["wall"]) for s in steps] == [("freeze", 30), ("live:bench", 700)]
+    # The saved stamps are report gaps, never a step's own wall (review cb73f577.1): the wall stays unknown and the notice says so.
+    assert [(s["name"], s["wall"]) for s in steps] == [("freeze", None), ("live:bench", None)]
     assert steps[1]["detail"] == "3 boxes red"
     assert steps[1]["start"] == "2026-12-08T07:01:30Z"
-    assert BT.step_time_notice(steps) == ""
+    assert steps[1]["end"] == "2026-12-08T07:13:10Z"
+    assert BT.step_time_notice(steps) != ""
     # control: with no saved steps file the land-queue log is still read.
     for f in saved.iterdir():
         f.unlink()
