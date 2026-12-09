@@ -414,7 +414,9 @@ def test_control_a_naming_call_nested_away_from_the_verdict_is_not_the_sibling()
 
 
 def test_the_ready_ticks_filter_counts_closed_rows_and_the_comment_says_so():
-    assert re.search(r'readiness\(root, r\)\[0\] in \("ready", "closed"\)', SOURCE)
+    assert re.search(
+        r'_ready = \[r for r, v in _tick_verdicts if v\[0\] in \("ready", "closed"\)\]', SOURCE
+    )
     comment = re.search(r"# TICKS A WRITER REPORTED[^\n]*", SOURCE)
     assert comment
     assert "`closed`" in comment.group(0)

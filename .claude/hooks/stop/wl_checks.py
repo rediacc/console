@@ -5894,6 +5894,7 @@ def _stop_roster(ns):
     """Segment "roster" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
     _loop = ns["_loop"]
     _roster = ns["_roster"]
+    display_latch = ns["display_latch"]
     event = ns["event"]
     fold = ns["fold"]
     me8 = ns["me8"]
@@ -6009,18 +6010,48 @@ def _stop_roster(ns):
         note_read_failure("branch-sync", exc)
 
     # TICKS A WRITER REPORTED, READY TO APPLY (wl_planbox's pending-tick queue, filled at SubagentStop): every lease commit landed, or none named (`ready`), or the box was ticked by hand since (`closed`). A closed row stays queued and counted until `--apply-ticks --write` retires it (wl_cli.py marks it applied as `closed`), so the block holds until then by design and only a retired row stops it.
+    _tick_verdicts = None
     try:
         import wl_planbox
 
-        _ready = [
-            r
-            for r in wl_planbox.pending_rows(root, me8)
-            if wl_planbox.readiness(root, r)[0] in ("ready", "closed")
+        _tick_verdicts = [
+            (r, wl_planbox.readiness(root, r)) for r in wl_planbox.pending_rows(root, me8)
         ]
+        _ready = [r for r, v in _tick_verdicts if v[0] in ("ready", "closed")]
         if _ready:
             vadd("ready-ticks", False, M.V_READY_TICKS % (len(_ready), me8))
     except Exception as exc:
         note_read_failure("ready-ticks", exc)
+
+    # TICKS A LANDING KEPT (worklist #a43284ad): since commit 4060fe175c a landing keeps a refused pending-tick row (an investigation owed, or a row of no writer of that landing) and names it only in its log's `kept:` line. Each such row is named here once per context, and again when its refusal changes; the latch is spent at display time (`display_latch`), so a stop that rotated the block away names it on the next one. Not read when the queue itself could not be read: that failure is recorded above.
+    if _tick_verdicts is not None:
+        try:
+            import wl_landqueue
+            import wl_retro
+
+            _kept = wl_landqueue.kept_ticks(_tick_verdicts)
+            _kept_seen = state_doc.get("ticks_kept")
+            _kept_epoch = int(wl_retro.ctx().load_state(session_id).get("epoch") or 0)
+            _kept_new = wl_landqueue.kept_unnamed(_kept, _kept_seen, _kept_epoch)
+            if not _kept:
+                state_doc.pop("ticks_kept", None)
+            if _kept_new:
+                vadd(
+                    "ticks-kept",
+                    False,
+                    M.V_TICKS_KEPT
+                    % {
+                        "count": len(_kept_new),
+                        "rows": wl_landqueue.kept_rows(_kept_new),
+                        "me": me8,
+                    },
+                )
+                _kept_latch = wl_landqueue.kept_latch(_kept, _kept_new, _kept_seen, _kept_epoch)
+                display_latch["ticks-kept"] = lambda: state_doc.__setitem__(
+                    "ticks_kept", _kept_latch
+                )
+        except Exception as exc:
+            note_read_failure("ticks-kept", exc)
 
     # STUCK SHELL-WAITERS (agent/plans/PLAN-writers-now-cadence.md WN4, wl_stuckshell): an agent waiting on a shell whose final report is captured, or whose shell outlived STUCK_SHELL_MIN, is not live; name it with its shell and both moves. Computed in every roster state, a roster that could not be built included.
     import wl_stuckshell

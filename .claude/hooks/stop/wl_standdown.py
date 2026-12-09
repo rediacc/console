@@ -160,6 +160,8 @@ _BUILD_ONLY = frozenset(
         "plan-box-owed",
         # Box ticks finished writers reported, their commits landed (wl_planbox's pending-tick queue): the same tick duty as plan-box-owed, applied with `worklist.py --apply-ticks`.
         "ready-ticks",
+        # Box ticks a landing kept in that queue, refused by `--apply-ticks` (an investigation owed, a plan or commit not found; worklist #a43284ad): the same tick duty, settled by re-investigating the box or ticking it by hand.
+        "ticks-kept",
         _QUEUE_SLOT,
     }
 )

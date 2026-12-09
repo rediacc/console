@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import dataclasses
 import datetime
+import hashlib
 import importlib.util
 import json
 import pathlib
@@ -368,6 +369,81 @@ def hand_lines(found, me):
     return (
         "LAND QUEUE NEEDS A HAND RESOLUTION for %d lease(s): the drainer's refresh met a rebase conflict and never resolves code itself.\n%s"
         % (len(found), rows)
+    )
+
+
+# ---- THE PENDING-TICK ROWS A LANDING KEPT (worklist #a43284ad). Since commit 4060fe175c a landing's after-picks step (`worktree_land_run._apply_ticks`) keeps a refused row in the queue instead of failing (a row of no writer of the landing, or a standing refusal: an investigation owed), and names it once in the landing log's `kept:` line. The lead reads that log only when a landing fails, so the Stop hook names each such row under `ticks-kept`. A row is "kept" when `wl_planbox.readiness` gives it the verdict `--apply-ticks --write` refuses: `owed` or `refused`.
+KEPT_VERDICTS = ("refused", "owed")
+
+
+@dataclasses.dataclass
+class KeptTick:
+    """One pending-tick row the queue keeps: its queue key, `<plan>#<sig> <state>` label, the reporting writer (the last 12 of its agent id), the readiness verdict and its reason, the queue stamp, and `sig`, the row's identity for the once-per-context latch (the key with the verdict and reason, so a changed refusal is named again)."""
+
+    key: str
+    label: str
+    agent: str
+    verdict: str
+    why: str
+    at: str
+    sig: str
+
+
+def kept_ticks(verdicts):
+    """The kept rows of `verdicts`, `[(row, (verdict, detail, picks))]` as `wl_planbox.pending_rows` and `readiness` give them, oldest first."""
+    out = []
+    for row, (verdict, detail, _picks) in verdicts:
+        if verdict not in KEPT_VERDICTS:
+            continue
+        key = str(row.get("key") or "")
+        out.append(
+            KeptTick(
+                key=key,
+                label="%s#%s %s" % (row.get("plan"), row.get("sig"), row.get("state")),
+                agent=str(row.get("agent") or "?")[-12:],
+                verdict=verdict,
+                why=str(detail or ""),
+                at=str(row.get("at") or ""),
+                sig=hashlib.sha1(
+                    "\x00".join((key, verdict, str(detail or ""))).encode("utf-8")
+                ).hexdigest()[:16],
+            )
+        )
+    return out
+
+
+def kept_unnamed(kept, seen, epoch):
+    """The rows of `kept` this context has not named yet: `seen` is the latch the caller keeps (`{"epoch": <context epoch>, "sigs": [sig...]}`, or None), and a latch of another epoch names every row again."""
+    if not isinstance(seen, dict) or seen.get("epoch") != epoch:
+        return list(kept)
+    named = set(seen.get("sigs") or ())
+    return [k for k in kept if k.sig not in named]
+
+
+def kept_latch(kept, shown, seen, epoch):
+    """The latch after a stop showed `shown` (rows of `kept`): this epoch's named sigs that are still kept, plus the shown ones. A row ticked, retired or changed leaves the latch, so a changed row is named again."""
+    live = {k.sig for k in kept}
+    prior = (
+        set(seen.get("sigs") or ())
+        if isinstance(seen, dict) and seen.get("epoch") == epoch
+        else set()
+    )
+    return {"epoch": epoch, "sigs": sorted((prior & live) | {k.sig for k in shown})}
+
+
+def _age(stamp):
+    minutes = wl_core.stamp_age_min(stamp)
+    if minutes is None:
+        return "at an unreadable time %r" % stamp
+    minutes = int(minutes)
+    return ("%d h %d min ago" % divmod(minutes, 60)) if minutes >= 60 else "%d min ago" % minutes
+
+
+def kept_rows(kept):
+    """One line per kept row: label, writer, age in the queue, verdict and the refusal reason."""
+    return "\n".join(
+        "  %s (agent %s, queued %s, %s): %s" % (k.label, k.agent, _age(k.at), k.verdict, k.why)
+        for k in kept
     )
 
 

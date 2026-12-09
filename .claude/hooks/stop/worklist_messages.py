@@ -3438,6 +3438,20 @@ V_READY_TICKS = (
     "    .claude/hooks/stop/worklist.py --apply-ticks %s --write"
 )
 
+# Queued TICK rows a landing kept (commit 4060fe175c, worklist_land_run._apply_ticks' `kept:` line): `--apply-ticks` refuses each (an investigation owed, or a plan or commit it cannot find) and the landing no longer fails on it, so this block is where the lead hears of it. Named once per row per context, again when its refusal changes (wl_landqueue.kept_ticks).
+V_TICKS_KEPT = (
+    "KEPT TICKS: %(count)d box tick(s) finished writers reported stay queued, refused by "
+    "--apply-ticks; a landing keeps them and fails on none, so nothing else names them:\n"
+    "%(rows)s\n"
+    "  owed (the newest investigation is not `present`): re-investigate the box, then let the "
+    "tick apply:\n"
+    "    .claude/hooks/stop/worklist.py --plan-investigate %(me)s <plan> <box> present "
+    "<kind>:<token>... -- <note> --write\n"
+    "    .claude/hooks/stop/worklist.py --apply-ticks %(me)s --write\n"
+    "  refused (a plan or commit not found): no verb drops a queued row; tick the box by hand "
+    "(--plan-tick) and the next --apply-ticks %(me)s --write retires the row as closed"
+)
+
 # A queued item no live plan holds any more is named here to start (agent/plans/PLAN-unlimited-writers.md: a queue lease exists only for work block_plan_concurrency refuses). R20260925.5: an item waiting on an open BLOCKED_BY blocker is skipped, and the last line names that token as the remedy.
 V_QUEUE_SLOT = (
     "QUEUED WORK NOTHING HOLDS: %(startable)d of %(queued)d queued item(s) are held by no live "

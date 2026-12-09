@@ -118,6 +118,8 @@ HYGIENE_KEYS = frozenset(
         "writers-now-due",
         # Writer TICK rows whose commits landed, queued at SubagentStop for `worklist.py --apply-ticks` (operator 2026-11-24). Record-keeping the lead runs in one command; it blocks only at `high` (effort.json), so asked-for work outranks it.
         "ready-ticks",
+        # Writer TICK rows a landing kept because `--apply-ticks` refuses them (an investigation owed, a plan or commit not found; worklist #a43284ad). The same record-keeping as ready-ticks, named once per row per context with a display-time latch, so a rotation miss names it on the next stop.
+        "ticks-kept",
     }
 )
 
