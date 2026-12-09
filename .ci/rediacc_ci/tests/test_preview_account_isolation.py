@@ -127,10 +127,23 @@ def test_a_set_subdomain_selects_the_preview_account(monkeypatch, capsys) -> Non
     assert "main account" not in capsys.readouterr().err
 
 
+def test_the_committed_config_resolves_to_the_preview_account_without_a_notice(
+    monkeypatch, capsys
+) -> None:
+    monkeypatch.delenv(preview_host.ENV, raising=False)
+    monkeypatch.setenv("CLOUDFLARE_ACCOUNT_ID", "main-account")
+    assert preview_host.main(["account-id"]) == 0
+    out = capsys.readouterr()
+    assert out.out == "99abe8fb2973d5f6415d99ba0f1baa34\n"
+    assert out.err == ""
+    assert preview_host.host("pv-a-b-c") == "pv-a-b-c.rediacc-pr-preview.workers.dev"
+
+
 def test_an_empty_subdomain_falls_back_to_the_main_account_with_one_notice(
     monkeypatch, capsys
 ) -> None:
     monkeypatch.delenv(preview_host.ENV, raising=False)
+    monkeypatch.setattr(preview_host, "_config", lambda: {"workers_subdomain": ""})
     monkeypatch.setenv("CLOUDFLARE_ACCOUNT_ID", "main-account")
     assert preview_host.main(["account-id"]) == 0
     out = capsys.readouterr()
@@ -141,6 +154,7 @@ def test_an_empty_subdomain_falls_back_to_the_main_account_with_one_notice(
 
 def test_the_fallback_without_a_main_account_id_fails_clearly(monkeypatch) -> None:
     monkeypatch.delenv(preview_host.ENV, raising=False)
+    monkeypatch.setattr(preview_host, "_config", lambda: {"workers_subdomain": ""})
     monkeypatch.delenv("CLOUDFLARE_ACCOUNT_ID", raising=False)
     with pytest.raises(preview_host.PreviewHostError, match="CLOUDFLARE_ACCOUNT_ID"):
         preview_host.account_id()
