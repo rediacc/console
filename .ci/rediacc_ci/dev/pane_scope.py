@@ -9,7 +9,7 @@ WHY. The core split of agent/plans/PLAN-local-load-github-feed.md R2: the agent 
 
 HOW PANES START. tmux 3.x built with systemd support moves each new pane's first process into its own transient scope, `tmux-spawn-<uuid>.scope`, in the slice of the tmux server (`app.slice` here, read from `/proc/self/cgroup` on 2026-12-09); no tmux option and no run.sh entry makes it. So the pane pool is set per scope, `systemctl --user set-property --runtime tmux-spawn-<uuid>.scope AllowedCPUs=<pane>`, which writes no unit file and ends with the pane. Every process the pane starts inherits it; a `systemd-run --user --scope` run (lease_weight.py) leaves the pane's cgroup for the heavy pool. New panes are confined by the tmux hooks `--tmux-hooks` prints (one `run-shell -b` per new pane), which belong in the operator's tmux.conf with the host steps of box LG3; `--all` confines the panes that exist.
 
-FALLBACK. `AllowedCPUs` takes effect only once the user manager delegates the cpuset controller (box LG3, docs/workstation-oom-survival.md). Until `cpuset` appears in its `cgroup.controllers`, nothing is changed and one stderr line says cpuset is not delegated, exit 0. A host with no core split (`lease_weight.core_pools` is None) and a process outside any tmux pane get one line each too, exit 0. A `systemctl` that fails is named with its exit code, and the run exits 1.
+FALLBACK. `AllowedCPUs` takes effect only once the user manager delegates the cpuset controller (box LG3, docs/workstation-resources.md). Until `cpuset` appears in its `cgroup.controllers`, nothing is changed and one stderr line says cpuset is not delegated, exit 0. A host with no core split (`lease_weight.core_pools` is None) and a process outside any tmux pane get one line each too, exit 0. A `systemctl` that fails is named with its exit code, and the run exits 1.
 """
 
 from __future__ import annotations
@@ -32,7 +32,7 @@ PANE_SCOPE = re.compile(r"^tmux-spawn-[0-9a-f-]+\.scope$")
 TMUX_EVENTS = ("after-new-session", "after-new-window", "after-split-window")
 NO_CPUSET = (
     "pane_scope: cpuset not delegated to the user manager; the panes keep every CPU instead of the pane pool %s"
-    " (docs/workstation-oom-survival.md names the drop-in)"
+    " (docs/workstation-resources.md names the drop-in)"
 )
 
 

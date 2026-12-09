@@ -1,6 +1,6 @@
-# Workstation OOM survival: keeping tmux and Claude sessions alive
+# Workstation resources: memory and CPU, keeping tmux and Claude sessions alive
 
-How to set up a Linux dev workstation (Ubuntu with GNOME and systemd) so that running out of memory doesn't take down the long-running tmux sessions that hold Claude Code agents, and how to recover if it happens anyway.
+Formerly "Workstation OOM survival". How to set up a Linux dev workstation (Ubuntu with GNOME and systemd) so that running out of memory doesn't take down the long-running tmux sessions that hold Claude Code agents, and how to recover if it happens anyway.
 
 ## The incident (2026-11-27, nuc12dcmi9)
 

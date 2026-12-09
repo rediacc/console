@@ -12,7 +12,7 @@ THE MECHANICAL READY VERDICT (operator order 2026-12-02). A survey's held cluste
 
 THE MOVEMENT TEST (agent/plans/PLAN-stop-hook-retro-20261202.md R20261202.2). An exhausted survey, or one REFRESH_TICKS of whose boxes read ticked, asks for a new round only once something moved since its round started: a change in the queue signature `start_round` records as `open_sig` (a sha256 over the sorted open Promoted sigs and the sorted ids of the open review findings), which every tick since the start changes. A landing that ticks nothing and brings no finding is not movement; HEAD time no longer counts, since 11 rounds of 2026-11-26 re-sorted 347 unchanged boxes while HEAD moved on every one; and a tick the survey's tables still list is no movement by itself, since a box ticked before the round started (a working-tree tick the survey read as IN-LEASE) ordered four re-surveys of an unchanged queue on 2026-12-03.
 
-THE MEMORY CAP (hint 4ae3cc79, 2026-12-03: a 9-agent wave in one 31 GB pane made systemd-oomd kill the desktop app). The floor of CAPACITY_FLOOR live writers is a trigger sized for slots, not for RAM, so the REFILL demand also reads MemAvailable: it asks for at most (available GB - MEM_SPARE_GB) / WRITER_MEM_GB more writers, and for none below that (docs/workstation-oom-survival.md section 9).
+THE MEMORY CAP (hint 4ae3cc79, 2026-12-03: a 9-agent wave in one 31 GB pane made systemd-oomd kill the desktop app). The floor of CAPACITY_FLOOR live writers is a trigger sized for slots, not for RAM, so the REFILL demand also reads MemAvailable: it asks for at most (available GB - MEM_SPARE_GB) / WRITER_MEM_GB more writers, and for none below that (docs/workstation-resources.md section 9).
 
 THE COMPILED ROUND AND THE SKIP (operator ruling ASKED:2026-12-04T05:47Z). The survey compiler writes its survey with no agent, and a round whose compiled state is unchanged is recorded as a skip: the row reads `compiled: true, skip: true, state_sig, same_as, open_sig`, and its survey holds the previous round's bytes by construction. A compiled row is therefore judged by what it embeds, not by the copy tests: `judge_round` counts it when its survey file embeds the row's `state_sig` (`state_sig_line`, `embedded_state_sig`), and a skip row also needs `current_queue_sig(root)` to equal its `open_sig` and at most SKIP_CAP consecutive skip rows up to and including it, so the round after SKIP_CAP skips is a judged one (the UNSURE set is re-judged, about every 3 hours). `round_fields` gives the compiler the row fields of its next round, and `start_round(compiled=...)` records them; the copy tests of `judge_round` and the copy refusal of `start_round` stand for every row without `compiled`.
 
@@ -522,7 +522,7 @@ REFRESH_TICKS = 5
 REFRESH_GAP_MIN = 5
 # How many free clusters one message lists before it says how many more the survey holds.
 REFILL_LIST_MAX = 16
-# The memory cap on a REFILL (hint 4ae3cc79): a writer sub-agent with its test runner costs about 3 GB, and the host keeps 6 GB spare, so the demand is at most (MemAvailable in GB - MEM_SPARE_GB) // WRITER_MEM_GB more writers (docs/workstation-oom-survival.md section 9). MemAvailable already holds back what the live writers use, so the room is for NEW writers.
+# The memory cap on a REFILL (hint 4ae3cc79): a writer sub-agent with its test runner costs about 3 GB, and the host keeps 6 GB spare, so the demand is at most (MemAvailable in GB - MEM_SPARE_GB) // WRITER_MEM_GB more writers (docs/workstation-resources.md section 9). MemAvailable already holds back what the live writers use, so the room is for NEW writers.
 WRITER_MEM_GB = 3
 MEM_SPARE_GB = 6
 MEMINFO_PATH = "/proc/meminfo"
@@ -2054,7 +2054,7 @@ def refill_fields(cap, me8) -> dict:
         slots = min(slots, room)
         rows.append(
             "  - host memory: %.1f GB available covers %d more writer(s) at %d GB each with %d GB "
-            "spare, so start %d now and the rest as writers finish (docs/workstation-oom-survival.md "
+            "spare, so start %d now and the rest as writers finish (docs/workstation-resources.md "
             "section 9)" % (cap.get("mem_gb") or 0.0, room, WRITER_MEM_GB, MEM_SPARE_GB, room)
         )
     return {

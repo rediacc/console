@@ -270,7 +270,7 @@ def test_without_cpuset_a_heavy_run_keeps_todays_scope_and_says_so_once():
     assert note is not None
     assert "\n" not in note
     assert "cpuset" in note
-    assert "docs/workstation-oom-survival.md" in note
+    assert "docs/workstation-resources.md" in note
 
 
 def test_a_lease_run_keeps_its_low_weight_inside_the_heavy_pool():

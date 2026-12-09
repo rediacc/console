@@ -55,7 +55,7 @@ def test_without_cpuset_a_pane_is_left_alone_and_one_line_says_so():
     assert note is not None
     assert "\n" not in note
     assert "cpuset" in note
-    assert "docs/workstation-oom-survival.md" in note
+    assert "docs/workstation-resources.md" in note
 
 
 def test_a_host_with_no_core_split_leaves_the_panes_alone():

@@ -28,7 +28,7 @@ Read the state file's top-level `owed` list for the pages and findings a previou
 
 ### 2. Group and staff
 
-Group the scoped pages by topic into file-disjoint groups of 5 to 10 pages (a page and the `<slug>-<topic>.md` children it may grow stay in one group). Before the wave, size it to memory: about 3 GB per writer plus 6 GB spare (docs/workstation-oom-survival.md section 9). Start every group in ONE message as an `Agent` call with `subagent_type: www-site`, `model: sonnet`, `isolation: worktree`, `run_in_background: true`, each brief opening with the docs brief below and naming its pages as `Owns`. Track each with `worklist.py --add` and `--lease <id> +120 worker:<agent id>` once the id is back.
+Group the scoped pages by topic into file-disjoint groups of 5 to 10 pages (a page and the `<slug>-<topic>.md` children it may grow stay in one group). Before the wave, size it to memory: about 3 GB per writer plus 6 GB spare (docs/workstation-resources.md section 9). Start every group in ONE message as an `Agent` call with `subagent_type: www-site`, `model: sonnet`, `isolation: worktree`, `run_in_background: true`, each brief opening with the docs brief below and naming its pages as `Owns`. Track each with `worklist.py --add` and `--lease <id> +120 worker:<agent id>` once the id is back.
 
 **The docs brief** (paste verbatim into each writer's prompt, then the group's page list):
 

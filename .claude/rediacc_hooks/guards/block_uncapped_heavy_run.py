@@ -1,6 +1,6 @@
 """Refuse a heavy run (vitest, pytest, tsc, esbuild, `astro build`, a gate or test npm script, `tsx scripts/gates/...`) that would run outside a memory-capped scope, and name the wrapped form.
 
-WHY (2026-12-09, PR-TASK a43284ad). Agent shells run inside the terminal pane's own scope (`tmux-spawn-*.scope`), which carries no memory cap and, since the oomd cascade of that morning, `ManagedOOMPreference=avoid`. The orchestrating session's pane peaked at 50.9 GiB and two others at 26.3 and 10.9 GiB, because `npx vitest`, `pytest`, `npx tsc` and `npm run <gate>` started by writers and the lead ran there, uncapped, from the main checkout, the proof tree and leases alike (docs/workstation-oom-survival.md). `lease_weight.py --heavy` puts a run inside a `run-*.scope` with `MemoryMax`, `MemorySwapMax` and its own systemd-oomd pressure policy, so a runaway dies inside its own scope instead of taking the desktop with it.
+WHY (2026-12-09, PR-TASK a43284ad). Agent shells run inside the terminal pane's own scope (`tmux-spawn-*.scope`), which carries no memory cap and, since the oomd cascade of that morning, `ManagedOOMPreference=avoid`. The orchestrating session's pane peaked at 50.9 GiB and two others at 26.3 and 10.9 GiB, because `npx vitest`, `pytest`, `npx tsc` and `npm run <gate>` started by writers and the lead ran there, uncapped, from the main checkout, the proof tree and leases alike (docs/workstation-resources.md). `lease_weight.py --heavy` puts a run inside a `run-*.scope` with `MemoryMax`, `MemorySwapMax` and its own systemd-oomd pressure policy, so a runaway dies inside its own scope instead of taking the desktop with it.
 
 WHAT IS READ. Every command bash would run (`shellscan.every_run`: behind prefixes such as `timeout`, `env`, `nice`, `sudo`, inside `bash -c`, `eval` and a substitution, and the command `npx` or `npm exec` starts) is asked `lease_weight.heavy_reason`, the predicate the wrapper shares. A heavy run is refused when this shell is not already inside a capped `run-*.scope` (`lease_weight.in_capped_scope`, from `/proc/self/cgroup`) and the wrapper could cap it here (`lease_weight.cap_blocker` is None: systemd-run, a delegated memory controller, a user bus and a known MemTotal). Where no cap can be made (CI, a container, a host without a user manager) the guard allows, since the wrapper would run the command unscoped anyway.
 
@@ -35,7 +35,7 @@ MESSAGE = (
     "BLOCKED: `%s` is a heavy run (%s), and this shell is not inside a memory-capped scope.\n"
     "\n"
     "Agent shells run in the terminal pane's scope, which has no memory cap; on 2026-12-09 heavy\n"
-    "runs there pushed one pane to 50.9 GiB (docs/workstation-oom-survival.md). Run it inside its own\n"
+    "runs there pushed one pane to 50.9 GiB (docs/workstation-resources.md). Run it inside its own\n"
     "capped scope instead (MemoryMax, MemorySwapMax and its own systemd-oomd policy):\n"
     "\n"
     "  %s\n"

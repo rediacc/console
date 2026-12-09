@@ -1039,7 +1039,7 @@ def test_start_round_records_the_queue_signature(tmp_path):
 
 # ---- wl_writersnow: the REFILL demand reads host memory (hint 4ae3cc79) ----
 #
-# On 2026-12-03 a 9-agent wave in one 31 GB pane made systemd-oomd kill the desktop app, while the CAPACITY_FLOOR of 12 live writers still asked for more. The REFILL asks for at most (available GB - MEM_SPARE_GB) // WRITER_MEM_GB more writers (docs/workstation-oom-survival.md section 9). Each case has a control that keeps the old demand.
+# On 2026-12-03 a 9-agent wave in one 31 GB pane made systemd-oomd kill the desktop app, while the CAPACITY_FLOOR of 12 live writers still asked for more. The REFILL asks for at most (available GB - MEM_SPARE_GB) // WRITER_MEM_GB more writers (docs/workstation-resources.md section 9). Each case has a control that keeps the old demand.
 
 MEM_NOW = datetime.datetime(2026, 12, 3, 11, 0, tzinfo=datetime.UTC)
 MEM_OPEN = {"why": "", "open": 40}
