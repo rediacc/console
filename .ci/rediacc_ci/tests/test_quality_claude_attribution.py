@@ -278,11 +278,13 @@ def test_commits_already_in_the_compare_payload_cause_no_extra_gh_reads(
     """Reggate debt 5fbcbc0a4a34: the gate once made three `commits/{sha}` calls per commit for data the compare payload already carried."""
     code, calls = _drive_main(monkeypatch, 40, capsys)
     assert code == 0
-    assert len(calls) == 3, [c[1] for c in calls]
+    # Two reads: the PR metadata and the compare payload. The PR body read is retired (R1).
+    assert len(calls) == 2, [c[1] for c in calls]
+    assert not any(".body" in " ".join(c[1]) for c in calls), [c[1] for c in calls]
     assert not any("/commits/" in c[1] for c in calls), [c[1] for c in calls]
 
 
 def test_control_the_call_count_does_not_scale_with_the_commit_count(monkeypatch, capsys) -> None:
     few = _drive_main(monkeypatch, 2, capsys)[1]
     many = _drive_main(monkeypatch, 60, capsys)[1]
-    assert len(few) == len(many) == 3
+    assert len(few) == len(many) == 2

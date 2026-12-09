@@ -2250,16 +2250,6 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     coveragePct: 0.4,
     seconds: 10.2,
   },
-  'check:ci-pr-epic-block': {
-    tracedAt: '2026-11-24T08:54Z',
-    tree: 'dbafcae177477c6154df23d1be9cc8f7f49d6db6',
-    verdict: 'whole-tree',
-    reason: 'reads git history no named ref pins (git branch --show-current)',
-    reads: 5,
-    listed: 2,
-    coveragePct: 100,
-    seconds: 10.6,
-  },
   'check:ci-pr-head-ref-completeness': {
     tracedAt: '2026-12-06T08:42Z',
     tree: 'becbf7a261c747dc9a0add53fd4571452b038937',

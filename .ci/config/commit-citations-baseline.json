@@ -157,10 +157,6 @@
       "path": ".ci/rediacc_ci/tests/gates/test_gate_policy_path.py",
       "sha": "b80552370"
     },
-    "6606510ee4aefae9": {
-      "path": ".ci/rediacc_ci/quality/pr_description.py",
-      "sha": "96355d3b5"
-    },
     "6665f22a05c7438e": {
       "path": ".claude/rediacc_hooks/tests/test_githook_gen_docs.py",
       "sha": "84cfe4e55"

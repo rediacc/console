@@ -200,68 +200,7 @@ def load_plan_gate():
     return plan_gate, ""
 
 
-def pr_event_body(event_path=None):
-    """The pull request body from the Actions event payload, or None outside a pull_request run.
-
-    The payload is the event that started THIS run, so a `synchronize` run reads the body as it stood at the push. A body edited later reaches the gate with the next push.
-    """
-    path = event_path if event_path is not None else os.environ.get("GITHUB_EVENT_PATH", "")
-    if not path:
-        return None
-    try:
-        with open(path, encoding="utf-8") as fh:
-            event = json.load(fh)
-    except (OSError, ValueError):
-        return None
-    pr = event.get("pull_request") if isinstance(event, dict) else None
-    body = pr.get("body") if isinstance(pr, dict) else None
-    return body if isinstance(body, str) else None
-
-
-LOCAL_BODY_TIMEOUT_S = 20
-
-
-def pr_body(environ=None, runner=None, branch=None):
-    """(body, note): the body this run judges P-A1 against, and one line saying so when none could be read.
-
-    CI keeps the event payload as the ONLY source: under GITHUB_ACTIONS, or whenever GITHUB_EVENT_PATH is set, the lookup below is never attempted. A local run (`npm run ci:quick`) has no payload, so before this it never saw the open PR's `Plan:` line and judged P-A1 against the queue head where CI judged the PR's own plans (PR-TASK 8ed364fe: 1008-1 local red, the same gate fed PR #600's body rc=0). Outside CI the open PR of the current branch is read through `gh_retry.gh` (bounded timeout, transient retry). No gh, no open PR or a failed read leaves the body None, today's verdict, and a note saying the verdict was judged without one.
-    """
-    env = os.environ if environ is None else environ
-    if env.get("GITHUB_ACTIONS") or env.get("GITHUB_EVENT_PATH"):
-        return pr_event_body(env.get("GITHUB_EVENT_PATH", "")), ""
-    note = "local verdict judged without a PR body (%s)"
-    try:
-        from rediacc_ci.core import gh_retry
-
-        name = branch
-        if name is None:
-            name = subprocess.run(
-                ["git", "-C", REPO_ROOT, "branch", "--show-current"],
-                capture_output=True,
-                text=True,
-                check=False,
-                timeout=LOCAL_BODY_TIMEOUT_S,
-            ).stdout.strip()
-        if not name:
-            return None, note % "no current branch"
-        result = gh_retry.gh(
-            ["pr", "view", name, "--json", "body", "--jq", ".body // empty"],
-            timeout=LOCAL_BODY_TIMEOUT_S,
-            attempts=2,
-            runner=runner,
-        )
-        if result.returncode != 0:
-            return None, note % "no open PR for %s, or gh failed" % name
-        return result.stdout.rstrip("\n"), ""
-    except (OSError, ImportError, subprocess.SubprocessError) as exc:
-        return None, note % ("gh unavailable: %s" % exc)
-
-
-def pr_body_for(offenders, reader=None):
-    """(body, note) from `pr_body`, read only when `offenders` (the open-box plans) exist: the body decides nothing else, and a run with every box ticked must not pay a `gh` round trip or print a note about a body it never needed."""
-    if not offenders:
-        return None, ""
-    return (reader or pr_body)()
+# R1 (operator ruling ASKED:2026-12-09T09:41Z, agent/plans/PLAN-local-load-github-feed.md LG1): this gate reads NO pull-request body, neither from the Actions payload nor through the gh CLI. A PR is a CI/CD vehicle and an empty body is allowed, so the plan scope is the queue head with its closure and no `Operational-Reason:` line admits open boxes here. The hooks that still read those lines (merge guards, Stop hook) are LG1q's.
 
 
 #: The two contexts P-A1 is judged in (agent/plans/PLAN-ciquick-green-then-batch.md G1). See `run_context`.
@@ -2187,12 +2126,7 @@ def main(argv=None) -> int:
     n_plans, n_open = in_scope(head_plans, planfile.FINISHED_STATES)
     gate, gate_problem = load_plan_gate()
     all_offenders = open_offenders(head_plans, planfile.FINISHED_STATES)
-    run_body, body_note = pr_body_for(all_offenders)
-    if body_note:
-        print("  INFO: " + body_note)
-    scope, scope_notes, scope_problem = clock_scope(
-        gate, REPO_ROOT, base_plans, head_plans, run_body
-    )
+    scope, scope_notes, scope_problem = clock_scope(gate, REPO_ROOT, base_plans, head_plans, None)
     scope_problem = gate_problem or scope_problem
     on_clock, off_clock = split_by_scope(all_offenders, scope)
     context, context_why = run_context(argv)

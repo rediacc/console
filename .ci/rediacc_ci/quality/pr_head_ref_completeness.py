@@ -119,10 +119,12 @@ TS_PREFERENCE = re.compile(r"process\.env\.PR_HEAD_REF")
 LOUD_FAILURE = re.compile(r"PR_HEAD_REF[^\n]{0,80}(unset|refus|is required)", re.IGNORECASE)
 
 # Vacuity floors. Both corpora are enumerated, and an enumerator that finds nothing prints a tick indistinguishable from a clean tree.
-MIN_READERS = 2
+# 2026-12-09 (R1, PLAN-local-load-github-feed.md LG1): check-pr-epic-block.ts was retired with the PR-body gates, so the live reader count fell from two to one and the floor with it. Zero stays a red: an enumerator that finds nothing is broken.
+MIN_READERS = 1
 # FOUR setter steps exist today (2026-10-02), all in ci-quality.yml: "Check whether the branch is behind its base", "Validate submodule branches", "PR epic block matches the published worklist" and "Every commit names its epic". The floor sits ONE below, not AT, the live count: a floor equal to the corpus turns every legitimate retirement into a red, which is how a floor stops being a vacuity guard and starts
 # being a freeze. Retirements so far: `ci-quality.yml:2200` when its key was deleted as dead, then ci.yml's "Check unreplied review reports" and `claude-review-reusable.yml:139` when the PR-level Claude review was retired on 2026-10-02 (six became four, the floor five became three).
-MIN_SETTER_STEPS = 3
+# 2026-12-09: "PR epic block matches the published worklist" is retired (R1), so THREE setter steps remain and the floor sits one below them.
+MIN_SETTER_STEPS = 2
 
 SETTER_VARS = ("PR_HEAD_REF", "GITHUB_HEAD_REF")
 

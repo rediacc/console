@@ -4697,10 +4697,6 @@
           "evidence": "scripts/ci-runner/gates.lock.json:5359 (declared) names **"
         },
         {
-          "id": "check:ci-pr-epic-block",
-          "evidence": "scripts/gates/check-pr-epic-block.ts:245 (cite) agent"
-        },
-        {
           "id": "check:ci-pr-task-trailers",
           "evidence": "scripts/gates/check-pr-task-trailers.ts:518 (cite) agent"
         },

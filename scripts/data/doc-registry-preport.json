@@ -176,7 +176,6 @@
         "check:ci-plan-housekeeping",
         "check:ci-player-css-scope",
         "check:ci-pool-writer-safety",
-        "check:ci-pr-epic-block",
         "check:ci-pr-head-ref-completeness",
         "check:ci-pr-task-trailers",
         "check:ci-pricing-consistency",

@@ -81,7 +81,7 @@ Scans: every tracked file in the policy directory, against `POLICY_FILES` in bot
 | `.actions-upgrade-blocklist` | name per line | 0 | 0 | both |
 | `.audit-allowlist` | name per line | 0 | 1 | both |
 | `.audit-prod-allowlist` | name per line | 1 | 2 | both |
-| `.ci-parity-exempt` | name per line | 8 | 9 | both |
+| `.ci-parity-exempt` | name per line | 7 | 8 | both |
 | `.cli-i18n-orphan-allowlist` | name per line | 8 | 9 | both |
 | `.dead-bash-allowlist` | name per line | 4 | 5 | both |
 | `.deps-upgrade-blocklist` | name per line | 3 | 4 | both |
@@ -101,7 +101,7 @@ Scans: every tracked file in the policy directory, against `POLICY_FILES` in bot
 | `deploy-inventory-baseline.json` | JSON table | - | 1 | both |
 | `deps-major-exceptions.json` | JSON table | - | 0 | both |
 | `fixed-widths.json` | JSON table | - | 0 | both |
-| `gate-contract-baseline.json` | JSON table | - | 84 | both |
+| `gate-contract-baseline.json` | JSON table | - | 83 | both |
 | `hook-exec-baseline.json` | JSON table | - | 1 | both |
 | `pytest-impact.json` | JSON table | - | 0 | both |
 | `pytest-slow-allow.json` | JSON table | - | 0 | both |

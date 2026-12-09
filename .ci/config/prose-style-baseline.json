@@ -4595,11 +4595,6 @@
     "ebfdc5cc037d8dfe"
    ]
   },
-  "scripts/gates/check-pr-epic-block.ts": {
-   "R7": [
-    "d92bae906c9beb0d"
-   ]
-  },
   "scripts/gates/check-pr-task-trailers.ts": {
    "R7": [
     "2e9ff0ddb0d691ae",

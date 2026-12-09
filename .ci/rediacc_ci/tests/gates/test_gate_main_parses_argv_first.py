@@ -17,7 +17,6 @@ MODULES = [
     "claude_attribution",
     "commit_identity",
     "no_otlp_creds",
-    "pr_description",
     "python_lint",
     "release_state",
     "resolved_threads",

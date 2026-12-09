@@ -18,7 +18,6 @@ import wl_planrec
 
 from rediacc_ci import log
 from rediacc_ci.ci import gate_ledger
-from rediacc_ci.core import ghx
 
 FINISHED = frozenset({"done"})
 HEAD = "agent/plans/PLAN-head.md"
@@ -118,62 +117,17 @@ def test_the_orphan_controls_run_when_the_gate_is_loaded_by_file(gate) -> None:
     assert ancestor_ok is True, "an ancestor must resolve"
 
 
-# ---- the PR body a LOCAL run judges P-A1 against (PR-TASK 8ed364fe). Before the fix only GITHUB_EVENT_PATH was read, so `npm run ci:quick` judged the queue head where CI judged the PR's own `Plan:` line.
+# A body carrying the retired admission line, which no verdict may read as one.
 REASON_BODY = "Plan: agent/plans/PLAN-x.md\nOperational-Reason: the last box is the merge\n"
 
 
-def _gh_runner(calls, stdout="", returncode=0):
-    def run(args, **kwargs):
-        calls.append((list(args), kwargs))
-        return ghx.GhResult(["gh", *args], returncode, stdout, "no pull requests found")
-
-    return run
-
-
-def test_local_run_reads_the_open_prs_body(gate):
-    calls: list = []
-    body, note = gate.pr_body({}, runner=_gh_runner(calls, REASON_BODY + "\n"), branch="1008-1")
-    assert calls, "no gh lookup was attempted outside CI"
-    assert calls[0][0][:3] == ["pr", "view", "1008-1"]
-    assert body == REASON_BODY.rstrip("\n")
-    assert note == ""
-
-
-def test_local_run_without_a_readable_pr_says_so(gate):
-    calls: list = []
-    body, note = gate.pr_body({}, runner=_gh_runner(calls, "", returncode=1), branch="1008-1")
-    assert calls
-    assert body is None
-    assert "judged without a PR body" in note
-
-
-def test_the_body_is_read_only_when_a_plan_has_open_boxes(gate):
-    reads: list = []
-
-    def reader():
-        reads.append(1)
-        return REASON_BODY, ""
-
-    assert gate.pr_body_for([], reader) == (None, "")
-    assert reads == [], "a run with every box ticked made the PR body lookup"
-    assert gate.pr_body_for([("agent/plans/PLAN-x.md", 2)], reader) == (REASON_BODY, "")
-    assert reads == [1]
-
-
-def test_github_actions_never_attempts_the_local_lookup(gate, tmp_path):
-    calls: list = []
-    event = tmp_path / "event.json"
-    event.write_text('{"pull_request": {"body": "from the event"}}', encoding="utf-8")
-    env = {"GITHUB_ACTIONS": "true", "GITHUB_EVENT_PATH": str(event)}
-    body, note = gate.pr_body(env, runner=_gh_runner(calls, REASON_BODY), branch="b")
-    assert calls == []
-    assert body == "from the event"
-    assert note == ""
-    # No payload under Actions (a push or cron run) stays None and silent: the event file is the only source there.
-    body, note = gate.pr_body({"GITHUB_ACTIONS": "true"}, runner=_gh_runner(calls, REASON_BODY))
-    assert calls == []
-    assert body is None
-    assert note == ""
+# R1 (LG1): the gate reads no PR body. This control fails while any body reader returns.
+def test_the_gate_reads_no_pr_body(gate):
+    for name in ("pr_body", "pr_body_for", "pr_event_body", "pr_admits_open_boxes"):
+        assert not hasattr(gate, name), name + " reads a PR body"
+    assert "gh_retry" not in inspect.getsource(gate).replace("gh_retry.py", ""), (
+        "a gh lookup came back"
+    )
 
 
 # ---- PUSH VERSUS MERGE (agent/plans/PLAN-ciquick-green-then-batch.md G1). Open boxes are backlog at push and a finding at the merge; a ticked box whose evidence does not resolve is red at push all the same. Every case runs the functions main() runs: clock_scope, split_by_scope, run_context, clock_verdict, tick_findings, key_of.
@@ -301,7 +255,6 @@ def _drive_main(gate, monkeypatch, capsys, argv):
     monkeypatch.setattr(gate, "prefetch_partial_clone", lambda _root: "")
     monkeypatch.setattr(gate, "open_offenders", lambda _plans, _fin: [(HEAD, 2)])
     monkeypatch.setattr(gate, "load_plan_gate", lambda: (_plan_gate(HEAD), ""))
-    monkeypatch.setattr(gate, "pr_body_for", lambda _o, _r=None: (None, ""))
     monkeypatch.setattr(gate, "clock_scope", lambda *_a, **_k: ({HEAD: "queue head"}, [], ""))
     # NO MERGE-BASE, SO THE FORWARD-ONLY PROOF IS NOT RUN (PLAN-ciquick-cpu W9). With the real base every box this branch ticked is judged through `done_commit` over the whole ledger history: a quadratic walk that took 862 s for these two `main()` calls (CPU-bound, stack-sampled in `wl_planrec._fingerprint`). This test asserts the P-A1 context and findings only, and the scope that decides them is the stand-in above, so the proof's inputs were never read by an assertion here. The proof runs on the real tree in `check:ci-plan-implementation` itself and under its own cases (`test_a_ticked_box_whose_evidence_does_not_resolve_still_refuses_at_push`).
     real_load_modules = gate.load_modules

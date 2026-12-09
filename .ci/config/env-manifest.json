@@ -2969,11 +2969,6 @@
         "POOL_SAFETY_LOCK",
         "POOL_SAFETY_PORTS_DIR"
       ],
-      ".ci/rediacc_ci/quality/pr_description.py": [
-        "*name",
-        "GITHUB_REPOSITORY",
-        "PR_NUMBER"
-      ],
       ".ci/rediacc_ci/quality/profiler_coverage.py": [
         "*k",
         "CI",

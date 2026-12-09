@@ -551,14 +551,6 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
 
-      - name: Check PR description freshness
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && github.event_name == 'pull_request' }}
-        run: .ci/scripts/quality/check_pr_description.py
-        env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-
   quality-branch:
     name: Branch
     # Off ubuntu-slim: the plan gates outgrew its one core and 15-minute cap, reaching 13 minutes and then the 12-minute timeout on run 41478109601.
@@ -1063,27 +1055,27 @@ jobs:
         run: npm run check:actions
       - name: AI command cards cover every proxy-capable command
         id: gate_check_ci_ai_command_cards
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 1) }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 4) }}
         run: npx tsx scripts/gates/check-ai-command-cards.ts --selftest && npx tsx scripts/gates/check-ai-command-cards.ts
       - name: App admin permission
         id: gate_check_ci_app_admin_perm
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 4) }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 2) }}
         run: PYTHONPATH=.ci python3 -m rediacc_ci.quality.no_app_admin_perm
       - name: AWS credential bridge
         id: gate_check_ci_aws_credential_bridge
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 4) }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 3) }}
         run: npx tsx scripts/gates/check-aws-credential-bridge.ts
       - name: Backup bucket conformance
         id: gate_check_ci_backup_bucket_conformance
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 3) }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 2) }}
         run: npm run check:ci-backup-bucket-conformance
       - name: Backup manifest shape parity
         id: gate_check_ci_backup_manifest_shape_parity
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 2) }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 1) }}
         run: npx tsx scripts/gates/check-backup-manifest-shape-parity.ts
       - name: Backup protocol conformance
         id: gate_check_ci_backup_protocol_conformance
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 4) }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 3) }}
         run: npm run check:ci-backup-protocol-conformance
       - name: Bootstrap paths install through the dependency stamp
         id: gate_check_ci_bootstrap_idempotency
@@ -1091,11 +1083,11 @@ jobs:
         run: npm run check:ci-bootstrap-idempotency
       - name: Builder env contract
         id: gate_check_ci_builder_env_contract
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 2) }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 1) }}
         run: npx tsx scripts/gates/check-builder-env-contract.ts --selftest && npx tsx scripts/gates/check-builder-env-contract.ts
       - name: Ceph image pin freshness
         id: gate_check_ci_ceph_image_pin
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 2) }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 1) }}
         run: npm run check:ci-ceph-image-pin
       - name: Changed-file selection contract
         id: gate_check_ci_changed_selection
@@ -1103,19 +1095,19 @@ jobs:
         run: npm run check:ci-changed-selection
       - name: Check run animation overlays against the contract, renet and the console keys
         id: gate_check_ci_run_animation_coverage
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 3) }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 2) }}
         run: PYTHONPATH=.ci python3 -m rediacc_ci.quality.run_animation_coverage
       - name: CI fetch integrity
         id: gate_check_ci_fetch_integrity
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 3) }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 2) }}
         run: npx tsx scripts/gates/check-ci-fetch-integrity.ts
       - name: CI job aggregation
         id: gate_check_ci_job_aggregation
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 1) }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 4) }}
         run: PYTHONPATH=.ci python3 -m rediacc_ci.quality.ci_job_aggregation
       - name: CLI docs stay in sync with their scripts' real flags
         id: gate_check_ci_cli_doc_coverage
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 3) }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 2) }}
         run: PYTHONPATH=.ci python3 -m rediacc_ci.quality.cli_doc_coverage
       - name: CLI examples
         id: gate_check_cli_examples
@@ -1131,7 +1123,7 @@ jobs:
         run: npm run check:ci-control-in-string
       - name: Design tree
         id: gate_check_ci_design_tree
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 3) }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 2) }}
         run: npx tsx scripts/gates/check-design-tree.ts
       - name: Dockerfile npm pins
         id: gate_check_ci_docker_npm_pins
@@ -1139,7 +1131,7 @@ jobs:
         run: PYTHONPATH=.ci python3 -m rediacc_ci.quality.docker_npm_pins
       - name: Enumeration vacuity
         id: gate_check_ci_enumeration_vacuity
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 1) }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 4) }}
         run: npx tsx scripts/gates/check-enumeration-vacuity.ts
       - name: Every source file reaches a linter
         id: gate_check_ci_lint_scope_coverage
@@ -1151,7 +1143,7 @@ jobs:
         run: PYTHONPATH=.ci python3 -m rediacc_ci.quality.fetch_retry
       - name: Fixture event timestamps
         id: gate_check_ci_fixture_event_timestamps
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 1) }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 4) }}
         run: npm run check:ci-fixture-event-timestamps
       - name: Format command covers its config's scope
         id: gate_check_ci_format_scope
@@ -1159,15 +1151,15 @@ jobs:
         run: PYTHONPATH=.ci python3 -m rediacc_ci.quality.format_scope
       - name: Gate contract
         id: gate_check_ci_gate_contract
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 3) }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 2) }}
         run: npm run check:ci-gate-contract
       - name: Gate cwd independence
         id: gate_check_ci_gate_cwd_independence
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 4) }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 3) }}
         run: npm run check:ci-gate-cwd-independence
       - name: Gate declarations agree
         id: gate_check_ci_gen_gates
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 3) }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 2) }}
         run: npx tsx scripts/gen/gen-manifest.ts --gates --check
       - name: Gate mutations
         id: gate_check_ci_gate_mutations
@@ -1187,11 +1179,11 @@ jobs:
         run: PYTHONPATH=.ci python3 -m rediacc_ci.quality.generated_artifacts
       - name: Greenlight closure paths
         id: gate_check_ci_greenlight_closures
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 1) }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 4) }}
         run: PYTHONPATH=.ci python3 -m rediacc_ci.quality.greenlight_closures
       - name: Import order
         id: gate_check_ci_import_order
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 2) }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 1) }}
         run: npx tsx scripts/gates/check-import-order.ts --selftest && npx tsx scripts/gates/check-import-order.ts
       - name: Inline suppression markers
         id: gate_check_ci_inline_suppressions
@@ -1207,7 +1199,7 @@ jobs:
         run: npm run check:ci-merge-method-prose
       - name: jq boolean defaults
         id: gate_check_ci_jq_boolean_default
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 3) }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 4) }}
         run: npx tsx scripts/gates/check-jq-boolean-default.ts
       - name: Judged rule wiring
         id: gate_check_ci_judged_rule_wiring
@@ -1227,11 +1219,11 @@ jobs:
         run: PYTHONPATH=.ci python3 -m rediacc_ci.quality.lockfile
       - name: Mediated git tool stays lease-only and dry-run by default
         id: gate_check_ci_git_tool_safety
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 2) }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 1) }}
         run: npm run check:ci-git-tool-safety
       - name: Model-invocable commands
         id: gate_check_ci_model_invocable_commands
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 3) }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 2) }}
         run: PYTHONPATH=.ci python3 -m rediacc_ci.quality.model_invocable_commands
       - name: Native modules rebuilt after every root install
         id: gate_check_ci_native_rebuild
@@ -1239,11 +1231,11 @@ jobs:
         run: npm run check:ci-native-rebuild
       - name: Naturalization model policy
         id: gate_check_ci_naturalization_model_policy
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 3) }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 2) }}
         run: npx tsx scripts/gates/check-naturalization-model-policy.ts
       - name: No client-side key composition
         id: gate_check_ci_no_client_key_composition
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 1) }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 4) }}
         run: npx tsx scripts/gates/check-no-client-key-composition.ts
       - name: No source file exceeds the line-count budget
         id: gate_check_ci_max_lines
@@ -1251,7 +1243,7 @@ jobs:
         run: npm run check:ci-max-lines
       - name: Package key budget
         id: gate_check_ci_package_key_budget
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 4) }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 3) }}
         run: npx tsx scripts/gates/check-package-key-budget.ts
       - name: Paths-origin provenance
         id: gate_check_ci_paths_origin
@@ -1269,23 +1261,23 @@ jobs:
         run: npm run check:ci-pin-freshness
       - name: Removed env vars stay removed
         id: gate_check_ci_removed_env_vars
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 4) }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 3) }}
         run: .ci/scripts/quality/check_removed_env_vars.py
       - name: Retention knob parity
         id: gate_check_ci_retention_knob_parity
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 1) }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 2) }}
         run: npx tsx scripts/gates/check-retention-knob-parity.ts
       - name: Rubric calibration
         id: gate_check_ci_rubric_calibration
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 4) }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 3) }}
         run: PYTHONPATH=.ci python3 -m rediacc_ci.quality.rubric_calibration
       - name: Runtime imports are dependencies
         id: gate_check_ci_runtime_imports_are_deps
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 2) }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 1) }}
         run: npm run check:ci-runtime-imports-are-deps
       - name: Schema coverage
         id: gate_check_ci_schema_coverage
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 4) }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 3) }}
         run: npm run check:ci-schema-coverage
       - name: scripts/ domain partition
         id: gate_check_ci_domain_partition
@@ -1297,7 +1289,7 @@ jobs:
         run: npm run check:ci-selftest-reachability
       - name: Settings page titles equal their menu labels
         id: gate_check_ci_page_title_labels
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 2) }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 1) }}
         run: npm run check:ci-page-title-labels
       - name: Shape duplication
         id: gate_check_ci_shape_duplication
@@ -1305,7 +1297,7 @@ jobs:
         run: npm run check:ci-shape-duplication
       - name: Shared constant duplication
         id: gate_check_ci_shared_constant_duplication
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 1) }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 4) }}
         run: npx tsx scripts/gates/check-shared-constant-duplication.ts
       - name: Source-authored lint rules, host-run
         id: gate_check_ci_source_rules
@@ -1321,19 +1313,19 @@ jobs:
         run: PYTHONPATH=.ci python3 -m rediacc_ci.quality.swallowed_failures
       - name: syncpack source coverage
         id: gate_check_ci_syncpack_sources
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 1) }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 4) }}
         run: PYTHONPATH=.ci python3 -m rediacc_ci.quality.syncpack_sources
       - name: Test skip constructs need an operator ruling
         id: gate_check_ci_skip_constructs
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 2) }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 1) }}
         run: PYTHONPATH=.ci python3 -m rediacc_ci.quality.skip_constructs
       - name: Test suites are CI-reachable
         id: gate_check_ci_test_scripts_reachable
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 2) }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 1) }}
         run: npx tsx scripts/gates/check-test-scripts-reachable.ts
       - name: Tmpfs health
         id: gate_check_ci_tmpfs_health
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 4) }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 2) }}
         run: PYTHONPATH=.ci python3 -m rediacc_ci.quality.tmpfs_health
       - name: Typecheck scope coverage
         id: gate_check_ci_typecheck_scope_coverage
@@ -1345,7 +1337,7 @@ jobs:
         run: npm run lint:unused
       - name: Verify no peer dependency conflicts
         id: gate_check_ci_peer_deps
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 4) }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 3) }}
         run: PYTHONPATH=.ci python3 -m rediacc_ci.quality.peer_deps
       - name: Versions
         id: gate_check_version
@@ -1353,15 +1345,15 @@ jobs:
         run: npm run check:version
       - name: Wait loops can exit
         id: gate_check_ci_unsatisfiable_pid_wait
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 4) }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 3) }}
         run: PYTHONPATH=.ci python3 -m rediacc_ci.quality.unsatisfiable_pid_wait
       - name: Worker secret names
         id: gate_check_ci_worker_secret_names
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 1) }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 4) }}
         run: npx tsx scripts/gates/check-worker-secret-names.ts
       - name: Workflow banned patterns
         id: gate_check_ci_workflows
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 4) }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 3) }}
         run: PYTHONPATH=.ci python3 -m rediacc_ci.quality.workflows
       - name: Workflow lint (actionlint)
         id: gate_check_ci_actionlint
@@ -1376,15 +1368,15 @@ jobs:
           PYTHONPATH=.ci python3 -m rediacc_ci.quality.workflow_submodule_deps
       - name: Worklist event builders
         id: gate_check_ci_worklist_event_builders
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 3) }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 2) }}
         run: npm run check:ci-worklist-event-builders
       - name: Worklist path resolution
         id: gate_check_ci_worklist_path_resolution
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 2) }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 1) }}
         run: npm run check:ci-worklist-path-resolution
       - name: www build token
         id: gate_check_ci_www_build_token
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 4) }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 2) }}
         run: PYTHONPATH=.ci python3 -m rediacc_ci.quality.www_build_token
       - name: Write shard receipt
         if: always()
@@ -1407,34 +1399,6 @@ jobs:
           if-no-files-found: error
       # <<< gate-bind
 
-
-      # `!cancelled()` on this step and the next since 2026-10-21: without it a
-      # failed external step earlier in the job (Pin upstream freshness) SKIPPED
-      # both on nightly 39551246836, and the soak waiver reads skipped as passed.
-      - name: PR epic block matches the published worklist
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: npm run check:ci-pr-epic-block
-        env:
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # Sibling of the same gap: the script itself already prefers
-          # PR_HEAD_REF (scripts/gates/check-pr-epic-block.ts:114), but nothing set
-          # it, so on this workflow_call chain's detached checkout it fell all
-          # the way to `git branch --show-current` (empty) and the check
-          # silently reported "skipped: on an unknown branch" instead of
-          # actually validating the epic block.
-          #
-          # `|| github.ref_name` is the second half, and it is the same
-          # one-clause remedy as f1ce6911f. This lane's caller (ci.yml) also
-          # runs on push, schedule and the nightly workflow_dispatch, and
-          # neither job `if:` narrows by event -- so on those three the first
-          # clause is EMPTY and the check degraded to the same
-          # indistinguishable-from-broken skip. On them ci.yml runs against
-          # main, so the fallback resolves to `main` and the reader takes its
-          # explicit `skipped: on main; the epic block is a PR artefact` path.
-          # On pull_request the first clause wins, so ref_name's `<n>/merge`
-          # can never shadow it.
-          PR_HEAD_REF: ${{ github.event.pull_request.head.ref || github.ref_name }}
 
       # The local hook cannot read a -F message, so this is where the trailer
       # rule is actually enforced, against the commits that really landed.

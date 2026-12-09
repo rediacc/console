@@ -1346,14 +1346,6 @@
       "peak_rss_mb": 53,
       "rank": 186
     },
-    "check:ci-pr-epic-block": {
-      "cpu_s": 0.43,
-      "wall_s": 0.388,
-      "eff_cores": 1.11,
-      "capped": false,
-      "peak_rss_mb": 53,
-      "rank": 133
-    },
     "check:ci-pr-head-ref-completeness": {
       "cpu_s": 1.923,
       "wall_s": 1.916,
