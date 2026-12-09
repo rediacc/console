@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-09T14:56:45.251Z",
+  "generatedAt": "2026-12-09T15:46:55.546Z",
   "legs": [
     {
       "index": 1,
@@ -427,6 +427,7 @@
         "pytest:.ci/rediacc_ci/tests/test_dev_lease_snapshot.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_proof_cycle.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_worktree_land_run.py",
+        "pytest:.ci/rediacc_ci/tests/test_dev_worktree_land_run_base_clone.py",
         "pytest:.ci/rediacc_ci/tests/test_doc_providers_test_path.py",
         "pytest:.ci/rediacc_ci/tests/test_docker_run_in_image.py",
         "pytest:.ci/rediacc_ci/tests/test_emergency_mail.py",
@@ -611,6 +612,7 @@
         "pytest:.ci/rediacc_ci/tests/test_deploy_signer.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_verify_stable_endpoints.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_commit_overlap.py",
+        "pytest:.ci/rediacc_ci/tests/test_dev_land_delta_exempt.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_phase.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_preflight.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_pane_scope.py",
@@ -813,6 +815,7 @@
         "pytest:.ci/rediacc_ci/tests/test_dev_land_blame.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_followups.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_resolvers.py",
+        "pytest:.ci/rediacc_ci/tests/test_dev_land_shard_step.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_lease_pytest.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_lease_slim.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_worktree_lease.py",
@@ -1263,6 +1266,7 @@
         "pytest:.ci/rediacc_ci/tests/test_workflows.py",
         "pytest:.claude/rediacc_hooks/tests/test_docs_sync_status.py",
         "pytest:.claude/rediacc_hooks/tests/test_githook_core_slot.py",
+        "pytest:.claude/rediacc_hooks/tests/test_githook_lease_generated.py",
         "pytest:.claude/rediacc_hooks/tests/test_guard_chained_state.py",
         "pytest:.claude/rediacc_hooks/tests/test_guards_differential.py",
         "pytest:.claude/rediacc_hooks/tests/test_landing.py",
