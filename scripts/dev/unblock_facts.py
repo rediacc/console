@@ -2,19 +2,22 @@
 """Read-only facts for `/unblock`: what holds the open work back, who placed each hold, and how far the queue moves once it lands.
 
     python3 scripts/dev/unblock_facts.py [--me <session prefix>]
+    python3 scripts/dev/unblock_facts.py --record-answers <file or -> | --check-bank
+    python3 scripts/dev/unblock_facts.py --mark-run --me <prefix> [--top-fix <text>]
 
-Each table comes from a source that already exists; nothing is written unless `--record SEEN FIX`, `--mark-fixed SEEN SHA` or `--mark-run` asks for one ledger row:
+Each table comes from a source that already exists. Nothing is written unless asked: `--mark-run` appends one row to `agent/ledgers/unblock-runs.jsonl` (with the slice numbers and the run's top fix), `--mark-fixed SEEN SHA` closes one blind-spot entry, and `--record-answers` advances each question's history in the question bank `.claude/config/unblock-questions.json`. `--check-bank` checks the bank's guards (at least 20 active questions, a reason and 10 runs without a finding for each retirement, no question dropped without retiring it, at most five edits against the bank committed at HEAD):
 
-1. Blind spots not yet covered: the entries of `agent/ledgers/unblock-blindspots.jsonl` with no `fixed_by`, which the command turns into gatherer extensions first.
+1. Blind-spot history: the entries of `agent/ledgers/unblock-blindspots.jsonl` with no `fixed_by`, read-only; the question bank replaced new records.
 2. Live targets: the startable boxes per target from the newest writers-now survey's `## Staffing` table (its path is the last row of `agent/ledgers/writers-now-rounds.jsonl`), with the staffing or hold state the hook derives from the worklist (`wl_writersnow.live_targets`); production is not held by default, since ruling ASKED:2026-12-08T05:52Z allows every live target. A line before it names this session's last run from `agent/ledgers/unblock-runs.jsonl`.
 3. Holds this session placed: every open `runner-hold:` or `held:` item and every do-not-land lease hold, with its age and whether its release condition is moving. A hold older than STARVING_MIN minutes whose condition is not moving is STARVING; one whose condition already holds is RELEASABLE; a prose hold past its window is EXPIRED (it holds nothing but stays open).
 4. Held code clusters by chain root: the survey's "Blocked behind" clusters, each followed through its `BOX:` blockers (then the per-plan `waits on` evidence) to the first box that no other box holds, grouped by that root and its class.
 5. Staffed but stuck: `[>]` items whose worker is `land:<lease>` while that lease is deferred in the land queue, with the clusters they name.
 5b. Land leases that expired: `[>]` items leased to `land:<lease>` whose `until` has passed, each with the ready `--lease` line that renews it.
-6. Proof cycle timings: the `step <name> rc=<n>` lines of the newest saved cycle (the dated `steps-*.log` under `.ci/cache/proof-cycle`, or a land-queue proof-cycle log, whichever is newer; the table names the file it read, with a one-line notice when they carry no wall time) and the last cycles' totals from the box log stamps in that folder, for the proof-speed consultation. The Staff rows table before it quotes the exact `Plan-Box:` line `worklist.py --plan-boxes` prints per held cluster.
+6. Proof cycle timings: the `step <name> rc=<n>` lines of the newest saved cycle (the dated `steps-*.log` under `.ci/cache/proof-cycle`, or a land-queue proof-cycle log, whichever is newer; the table names the file it read, with a one-line notice when they carry no wall time) and the last cycles' totals from the box log stamps in that folder. The Staff rows table before it quotes the exact `Plan-Box:` line `worklist.py --plan-boxes` prints per held cluster.
 7. The worktree, blocker, projection and in-flight tables: worktrees holding unlanded code (`./run.sh worktree leases`) with their land-queue place (`./run.sh worktree land --queue --status`), the blockers grouped, the Promoted projection from `agent/plans/QUEUE.md`, and this session's `[>]` items.
+8. Raw slices for the question pass, each uninterpreted and under its own time limit (`slice_specs`): land-queue events, landing-log outcome lines, hook refusals by guard, receipts, ci:quick runs, unpushed commits, writers-now rounds against landings, every ledger's size and age, the command's cited paths, the question bank, and the change of every slice number since the last marked run.
 
-A source that cannot be read prints a line saying so and its table is skipped; the other tables still print. `--holds-json` prints every hold with its item id and exits. Each section prints a `timing <section>: <s>s` line, and the run stays under the command expansion's 120 s limit: the slow listings run on background threads and `worktree leases` is cut off at LEASES_TIMEOUT_S.
+A source that cannot be read prints a line saying so and its table is skipped; the other tables still print. `--holds-json` prints every hold with its item id and exits. Each section prints a `timing <section>: <s>s` line, and the run stays under the command expansion's 120 s limit: the slow listings run on background threads, `worktree leases` is cut off at LEASES_TIMEOUT_S, and each raw slice prints what it had and a CUT line when it hits its own limit.
 """
 
 from __future__ import annotations
@@ -29,6 +32,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import threading
 import time
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -682,7 +686,7 @@ def open_blindspots(path: pathlib.Path | None = None) -> tuple[list[dict], str]:
 
 
 def append_blindspot(row: dict, path: pathlib.Path | None = None) -> None:
-    """Append one row to the blind-spot ledger (the only write this script makes, and only when asked with --record or --mark-fixed)."""
+    """Append one row to the blind-spot ledger (only `--mark-fixed` writes it now: the question bank replaced new blind-spot records, and the ledger stays readable for history)."""
     path = path or BLINDSPOTS
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a", encoding="utf-8") as fh:
@@ -707,7 +711,7 @@ def mark_fixed(seen: str, sha: str, path: pathlib.Path | None = None) -> str:
 
 
 def last_run(me: str, path: pathlib.Path | None = None) -> dict | None:
-    """This session's newest row of the /unblock run ledger (a row's `me` and `me` match on their common 8-character prefix), or None when it has none."""
+    """This session's newest row of the /unblock run ledger (a row's `me` and `me` match on their common 8-character prefix; an empty `me` matches every row), or None when it has none."""
     path = path or RUNS
     try:
         lines = path.read_text(encoding="utf-8").splitlines()
@@ -719,15 +723,24 @@ def last_run(me: str, path: pathlib.Path | None = None) -> dict | None:
             e = json.loads(raw)
         except ValueError:
             continue
-        if isinstance(e, dict) and str(e.get("me") or "")[:8] == me[:8] and e.get("at"):
+        if isinstance(e, dict) and (not me or str(e.get("me") or "")[:8] == me[:8]) and e.get("at"):
             found = e
     return found
 
 
-def mark_run(me: str, path: pathlib.Path | None = None) -> dict:
-    """Append this run's marker `{"at": <UTC second>, "me": <me>}` to the run ledger and return it."""
+def mark_run(
+    me: str,
+    path: pathlib.Path | None = None,
+    numbers: dict | None = None,
+    top_fix: str = "",
+) -> dict:
+    """Append this run's marker `{"at": <UTC second>, "me": <me>, "numbers": {...}, "top_fix": <text>}` to the run ledger and return it. `numbers` are the slices' numbers at marking time and `top_fix` names the run's top fix, so the next run's `change` slice measures both (wl_starve reads only `at` and `me` and ignores the rest)."""
     path = path or RUNS
-    row = {"at": datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"), "me": me}
+    row: dict = {"at": datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"), "me": me}
+    if numbers:
+        row["numbers"] = numbers
+    if top_fix:
+        row["top_fix"] = top_fix
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a", encoding="utf-8") as fh:
         fh.write(json.dumps(row, sort_keys=True) + "\n")
@@ -1048,31 +1061,6 @@ def print_worktree_tables(me: str = "", got: tuple | None = None) -> None:
                 "%d items with a live worker, %d waiting on a worktree to land."
                 % (len(live), len(landing))
             )
-
-
-def print_blindspots() -> None:
-    print("## Blind spots not yet covered (agent/ledgers/unblock-blindspots.jsonl)")
-    rows, err = open_blindspots()
-    if err:
-        print(err)
-    elif not rows:
-        print(
-            "none open: every recorded blind spot names its fixed_by commit, or none is recorded yet."
-        )
-    else:
-        print("| At | Seen | Fix |")
-        print("|---|---|---|")
-        for r in rows:
-            print(
-                "| %s | %s | %s |"
-                % (cell(r.get("at", ""), 20), cell(r["seen"], 90), cell(r.get("fix", ""), 90))
-            )
-        print()
-        print(
-            "%d open blind spot(s): extend this gatherer for each in a lease writer, then record fixed_by."
-            % len(rows)
-        )
-    print()
 
 
 def print_away() -> None:
@@ -1467,6 +1455,789 @@ def clocked(fn):
     return got, time.monotonic() - t0
 
 
+# ---- raw slices and the question bank (operator ruling ASKED:2026-12-09T15:17Z) ----
+#
+# A slice is one raw, uninterpreted view of a source, printed for the question pass of /unblock. Each runs on its own daemon thread from the start of the run with its own time limit, beside the lease listing, so the whole stays under the 120 s expansion limit. A slice writes rows into its Sink as it reads; one past its limit is cut (cooperatively at `Sink.check`, or by the backstop join) and prints what it had with a CUT line naming the cut. A slice that raises prints its rows and an ERROR line.
+
+BANK = ROOT / ".claude" / "config" / "unblock-questions.json"
+COMMAND = ROOT / ".claude" / "commands" / "unblock.md"
+LEDGERS = ROOT / "agent" / "ledgers"
+HOOK_LEDGER_REL = pathlib.PurePath(".ci", "cache", "hook-ledger")
+RECEIPT_REL = pathlib.PurePath(".ci", "cache", "prepush-receipt.json")
+CIQ_EVENTS_REL = pathlib.PurePath(".ci", "cache", "ci-quick-events")
+# The source names a bank question may cite: the gatherer's tables and slices, each with the heading it prints under.
+SOURCES = {
+    "live-targets": "Live targets",
+    "holds": "Holds this session placed",
+    "stuck": "Staffed but stuck",
+    "expired-land-leases": "Land leases that expired",
+    "chain-roots": "Held code clusters by chain root",
+    "staff-rows": "Staff rows",
+    "proof-timings": "Proof cycle timings",
+    "worktrees": "Worktrees holding unlanded code / What holds them",
+    "projection": "Projection: Promoted plans after landing",
+    "tasks-in-flight": "Tasks in flight",
+    "blind-spot-history": "Blind-spot history",
+    "land-queue-events": "Slice land-queue-events",
+    "landing-logs": "Slice landing-logs",
+    "hook-refusals": "Slice hook-refusals",
+    "receipts": "Slice receipts",
+    "ci-quick-runs": "Slice ci-quick-runs",
+    "unpushed": "Slice unpushed",
+    "rounds-vs-landings": "Slice rounds-vs-landings",
+    "ledgers": "Slice ledgers",
+    "command-text": "Slice command-text",
+    "question-bank": "Slice question-bank",
+    "change": "Slice change",
+}
+VERDICTS = ("finding", "nothing", "unanswerable")
+DAY_S = 86400
+# Seconds the backstop waits past a slice's limit for it to notice its own cut before printing what it has.
+CUT_GRACE_S = 0.5
+OUTCOME_LINE = re.compile(r"^(batch|landed|deferred|unjudged|red|red-delta|apply-ticks)\b")
+LANDING_LOG = re.compile(r"^\d+(?:\.[a-z]+)?\.log$")
+CITED_PATH = re.compile(
+    r"`((?:\.claude|\.ci|\.github|agent|docs|scripts|packages)/[\w./-]*[\w-])(?:[ `:]|$)"
+)
+
+
+class SliceCutError(Exception):
+    """Raised by `Sink.check` once a slice passes its limit: the cooperative stop, not a failure."""
+
+
+class Sink:
+    """The rows and numbers one slice has gathered so far, and its deadline."""
+
+    def __init__(self, limit_s: float) -> None:
+        self.limit = limit_s
+        self.deadline = time.monotonic() + limit_s
+        self.lines: list[str] = []
+        self.numbers: dict = {}
+
+    def out(self, line: str) -> None:
+        self.lines.append(line)
+
+    def left(self) -> float:
+        return max(self.deadline - time.monotonic(), 0.1)
+
+    def check(self) -> None:
+        if time.monotonic() > self.deadline:
+            raise SliceCutError
+
+
+def start_slice(name: str, fn, limit_s: float) -> dict:
+    """Start `fn(sink)` on a daemon thread (a cut slice never holds the process open) and return its handle."""
+    sink = Sink(limit_s)
+    h = {"name": name, "sink": sink, "state": "running", "error": "", "t0": time.monotonic()}
+
+    def body() -> None:
+        try:
+            fn(sink)
+            h["state"] = "done"
+        except SliceCutError:
+            h["state"] = "cut"
+        except (OSError, ValueError, KeyError, TypeError, IndexError, AttributeError) as exc:
+            h["state"], h["error"] = "error", "%s: %s" % (type(exc).__name__, exc)
+        h["secs"] = time.monotonic() - h["t0"]
+
+    h["thread"] = threading.Thread(target=body, name="slice-" + name, daemon=True)
+    h["thread"].start()
+    return h
+
+
+def collect(h: dict) -> dict:
+    """Wait for a slice up to its limit (plus CUT_GRACE_S) and return {name, state, lines, numbers, limit, secs, error}; a slice still running then is reported `cut` with the rows it had."""
+    sink = h["sink"]
+    h["thread"].join(max(sink.deadline - time.monotonic(), 0) + CUT_GRACE_S)
+    state = h["state"]
+    if state == "running":
+        state = "cut" if h["thread"].is_alive() else "error"
+    return {
+        "name": h["name"],
+        "state": state,
+        "lines": list(sink.lines),
+        "numbers": dict(sink.numbers),
+        "limit": sink.limit,
+        "secs": h.get("secs", time.monotonic() - h["t0"]),
+        "error": h["error"] or ("" if state != "error" else "the slice ended with no result"),
+    }
+
+
+def slice_text(got: dict) -> list[str]:
+    """The printed form of a collected slice: its heading, its rows, and a CUT or ERROR line when it did not finish."""
+    out = ["## Slice %s (limit %g s, took %.1f s)" % (got["name"], got["limit"], got["secs"])]
+    out += got["lines"]
+    if got["state"] == "cut":
+        out.append(
+            "CUT: slice %s hit its %g s limit after %d line(s); the rows above are partial."
+            % (got["name"], got["limit"], len(got["lines"]))
+        )
+    elif got["state"] == "error":
+        out.append("ERROR: slice %s failed: %s" % (got["name"], got["error"]))
+    return out
+
+
+def _iso(stamp: str) -> datetime.datetime | None:
+    try:
+        t = datetime.datetime.fromisoformat(str(stamp))
+    except ValueError:
+        return None
+    return t if t.tzinfo else t.replace(tzinfo=datetime.UTC)
+
+
+def _cut_iso(now: datetime.datetime, days: float) -> str:
+    return (now - datetime.timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _event_at(e: dict) -> str:
+    """The stamp of a land-queue event: `at`, or `enqueued_at` on an `enqueue` event, which carries no `at`."""
+    return str(e.get("at") or e.get("enqueued_at") or "")
+
+
+def _read_jsonl(sink: Sink, path: pathlib.Path) -> tuple[list[dict], int]:
+    """(rows, unparseable count) of a JSONL file, checking the slice's limit every 2000 lines."""
+    rows, bad = [], 0
+    with path.open(encoding="utf-8", errors="replace") as fh:
+        for n, raw in enumerate(fh):
+            if n % 2000 == 0:
+                sink.check()
+            try:
+                e = json.loads(raw)
+            except ValueError:
+                bad += 1
+                continue
+            if isinstance(e, dict):
+                rows.append(e)
+    return rows, bad
+
+
+def slice_land_queue_events(
+    sink: Sink, path: pathlib.Path, now: datetime.datetime, tail: int = 30
+) -> None:
+    """Event counts per kind of the land queue's event log over 24 h, 7 d and all time, then its last `tail` lines raw."""
+    try:
+        rows, bad = _read_jsonl(sink, path)
+    except OSError as exc:
+        sink.out("%s does not read: %s" % (path, exc))
+        return
+    day, week = _cut_iso(now, 1), _cut_iso(now, 7)
+    count: dict[str, list[int]] = collections.defaultdict(lambda: [0, 0, 0])
+    for e in rows:
+        c = count[str(e.get("event"))]
+        at = _event_at(e)
+        c[0] += at >= day
+        c[1] += at >= week
+        c[2] += 1
+    sink.out("Events of %s (%d rows, %d unparseable):" % (path, len(rows), bad))
+    sink.out("| Event | 24 h | 7 d | All |")
+    sink.out("|---|---|---|---|")
+    for ev, (a, b, c) in sorted(count.items(), key=lambda kv: -kv[1][2]):
+        sink.out("| %s | %d | %d | %d |" % (ev, a, b, c))
+        if ev in ("landed", "deferred", "batch", "enqueue"):
+            sink.numbers["%s_24h" % ev] = a
+    sink.out("")
+    sink.out("raw tail (last %d lines):" % tail)
+    for e in rows[-tail:]:
+        sink.out("    " + cell(json.dumps(e, sort_keys=True), 240))
+
+
+def slice_landing_logs(
+    sink: Sink, folder: pathlib.Path, newest: int = 6, per_file: int = 25
+) -> None:
+    """The outcome lines (batch, landed, deferred, unjudged, red, red-delta, apply-ticks) of the newest `newest` numbered land-queue logs, each prefixed with its file name."""
+    try:
+        logs = sorted(
+            (p for p in folder.iterdir() if LANDING_LOG.match(p.name)),
+            key=lambda p: p.stat().st_mtime,
+            reverse=True,
+        )[:newest]
+    except OSError as exc:
+        sink.out("%s does not read: %s" % (folder, exc))
+        return
+    if not logs:
+        sink.out("no numbered landing log under %s" % folder)
+        return
+    unjudged = red = 0
+    for p in logs:
+        sink.check()
+        try:
+            lines = p.read_text(encoding="utf-8", errors="replace").splitlines()
+        except OSError as exc:
+            sink.out("%s: does not read: %s" % (p.name, exc))
+            continue
+        hits = [ln for ln in lines if OUTCOME_LINE.match(ln)]
+        unjudged += sum(ln.startswith("unjudged") for ln in hits)
+        red += sum(ln.startswith("red") for ln in hits)
+        sink.out("%s (%s, %d outcome lines):" % (p.name, _utc(p.stat().st_mtime), len(hits)))
+        for ln in hits[:per_file]:
+            sink.out("    %s: %s" % (p.name, cell(ln, 220)))
+        if len(hits) > per_file:
+            sink.out("    %s: +%d more outcome lines" % (p.name, len(hits) - per_file))
+    sink.numbers["unjudged_lines"] = unjudged
+    sink.numbers["red_lines"] = red
+
+
+def slice_hook_refusals(sink: Sink, folder: pathlib.Path, now: datetime.datetime) -> None:
+    """Refusals per guard of the hook chain ledger (`dispatch.py` LEDGER_REL and its rotated `chains-*.jsonl` files written in the last 7 days) over 24 h and 7 d, with the guards cut off at their budget and the ones that crashed. The Stop hook's own `stop` rows are skipped."""
+    day, week = _cut_iso(now, 1), _cut_iso(now, 7)
+    try:
+        files = sorted(
+            (
+                p
+                for p in folder.glob("chains*.jsonl")
+                if p.stat().st_mtime >= now.timestamp() - 7 * DAY_S
+            ),
+            key=lambda p: p.stat().st_mtime,
+            reverse=True,
+        )
+    except OSError as exc:
+        sink.out("%s does not read: %s" % (folder, exc))
+        return
+    if not files:
+        sink.out("no chain ledger under %s written in the last 7 days" % folder)
+        return
+    ref: dict[tuple[str, str], list] = {}
+    other: dict[tuple[str, str], list[int]] = collections.defaultdict(lambda: [0, 0])
+    oldest, rows_read = "", 0
+    for p in files:
+        rows, _bad = _read_jsonl(sink, p)
+        for e in rows:
+            ts = str(e.get("ts") or "")
+            if e.get("chain") == "stop" or ts < week:
+                continue
+            rows_read += 1
+            oldest = min(oldest or ts, ts)
+            if e.get("refused_by"):
+                r = ref.setdefault((str(e["refused_by"]), str(e.get("chain"))), [0, 0, ""])
+                r[0] += ts >= day
+                r[1] += 1
+                r[2] = max(r[2], ts)
+            for t in e.get("timed_out") or ():
+                other[("timed out", str(t[0] if isinstance(t, list) else t))][ts < day] += 1
+            for c in e.get("crashed") or ():
+                other[("crashed", str(c))][ts < day] += 1
+    sink.out(
+        "%d chain rows since %s across %s:"
+        % (rows_read, oldest or "?", ", ".join(p.name for p in files))
+    )
+    sink.out("| Guard | Chain | Refusals 24 h | Refusals 7 d | Last |")
+    sink.out("|---|---|---|---|---|")
+    for (g, ch), (a, b, last) in sorted(ref.items(), key=lambda kv: -kv[1][1])[:30]:
+        sink.out("| %s | %s | %d | %d | %s |" % (g, ch, a, b, last))
+    if other:
+        sink.out("")
+        sink.out("| Kind | Guard | 24 h | Older, within 7 d |")
+        sink.out("|---|---|---|---|")
+        for (kind, g), (a, b) in sorted(other.items(), key=lambda kv: -sum(kv[1])):
+            sink.out("| %s | %s | %d | %d |" % (kind, g, a, b))
+    sink.numbers["refusals_24h"] = sum(v[0] for v in ref.values())
+    sink.numbers["guard_timeouts_24h"] = sum(
+        v[0] for (k, _g), v in other.items() if k == "timed out"
+    )
+
+
+def _age_min(then: datetime.datetime | None, now: datetime.datetime) -> int | None:
+    return None if then is None else int((now - then).total_seconds() // 60)
+
+
+def slice_receipts(sink: Sink, trees, now: datetime.datetime) -> None:
+    """Age, branch, head, exit code and failed-gate count of each tree's ci:quick push receipt (`.ci/cache/prepush-receipt.json`)."""
+    sink.out("| Tree | Age | Branch | Head | Exit | Failed | Advances |")
+    sink.out("|---|---|---|---|---|---|---|")
+    first = True
+    for tree in trees:
+        sink.check()
+        p = pathlib.Path(tree) / RECEIPT_REL
+        try:
+            r = json.loads(p.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            sink.out("| %s | no receipt | | | | | |" % tree)
+            continue
+        except (OSError, ValueError) as exc:
+            sink.out("| %s | does not read: %s | | | | | |" % (tree, cell(str(exc), 60)))
+            continue
+        age = _age_min(_iso(r.get("finishedAt") or ""), now)
+        sink.out(
+            "| %s | %s | %s | %s | %s | %d | %d |"
+            % (
+                tree,
+                "?" if age is None else fmt_age(age),
+                r.get("branch", "?"),
+                str(r.get("head") or "?")[:12],
+                r.get("exitCode", "?"),
+                len(r.get("failed") or ()),
+                len(r.get("advances") or ()),
+            )
+        )
+        if first and age is not None:
+            sink.numbers["receipt_age_min"] = age
+        first = False
+
+
+def slice_ci_quick_runs(sink: Sink, trees, now: datetime.datetime, newest: int = 5) -> None:
+    """The newest `newest` ci:quick event streams per tree (`.ci/cache/ci-quick-events/*.jsonl`): run id, age, and the run-end line's exit, receipt, red count and reason, or the last event when no run-end was written."""
+    sink.out("| Tree | Run | Age | Exit | Receipt | Reds | Why |")
+    sink.out("|---|---|---|---|---|---|---|")
+    first = True
+    for tree in trees:
+        folder = pathlib.Path(tree) / CIQ_EVENTS_REL
+        try:
+            runs = sorted(folder.glob("*.jsonl"), key=lambda p: p.stat().st_mtime, reverse=True)
+        except OSError as exc:
+            sink.out("| %s | does not read: %s | | | | | |" % (tree, cell(str(exc), 60)))
+            continue
+        for p in runs[:newest]:
+            sink.check()
+            rows, _bad = _read_jsonl(sink, p)
+            end = next((e for e in reversed(rows) if e.get("ev") == "run-end"), None)
+            age = fmt_age((now.timestamp() - p.stat().st_mtime) / 60.0)
+            if end is None:
+                last = rows[-1].get("ev", "?") if rows else "none"
+                sink.out(
+                    "| %s | %s | %s | | | | no run-end (killed or still running), last event %s |"
+                    % (tree, p.stem, age, last)
+                )
+                continue
+            sink.out(
+                "| %s | %s | %s | %s | %s | %d | %s |"
+                % (
+                    tree,
+                    p.stem,
+                    age,
+                    "?" if end.get("exit") is None else end["exit"],
+                    end.get("receipt") or "?",
+                    len(end.get("reds") or ()),
+                    cell(end.get("why") or "", 80),
+                )
+            )
+            if first:
+                sink.numbers["ci_quick_last_exit"] = end.get("exit")
+                first = False
+
+
+def slice_unpushed(sink: Sink, root: pathlib.Path, now: datetime.datetime, runner=None) -> None:
+    """Commits ahead of and behind the local `origin/<branch>` ref (as last fetched; nothing is fetched here) for the console and each submodule, with the age of that ref's tip."""
+    runner = runner or run
+    repos = ["."]
+    rc, out = runner(
+        ["git", "-C", str(root), "config", "-f", ".gitmodules", "--get-regexp", r"\.path$"],
+        timeout=sink.left(),
+    )
+    if rc == 0:
+        repos += [ln.split()[1] for ln in out.splitlines() if len(ln.split()) == 2]
+    sink.out(
+        "Read against the local origin/<branch> refs as last fetched; nothing is fetched here."
+    )
+    sink.out("| Repo | Branch | Unpushed | Behind origin | Pushed tip age |")
+    sink.out("|---|---|---|---|---|")
+    for repo in repos:
+        sink.check()
+        path = str(root / repo)
+        rc, branch = runner(["git", "-C", path, "branch", "--show-current"], timeout=sink.left())
+        branch = branch.strip()
+        if rc != 0 or not branch:
+            sink.out("| %s | (no branch) | | | |" % repo)
+            continue
+        rc, counts = runner(
+            ["git", "-C", path, "rev-list", "--left-right", "--count", "origin/%s...HEAD" % branch],
+            timeout=sink.left(),
+        )
+        if rc != 0:
+            sink.out(
+                "| %s | %s | origin/%s does not read: %s | | |"
+                % (repo, branch, branch, cell(counts, 80))
+            )
+            continue
+        behind, ahead = (int(x) for x in counts.split()[:2])
+        rc, tip = runner(
+            ["git", "-C", path, "log", "-1", "--format=%cI", "origin/%s" % branch],
+            timeout=sink.left(),
+        )
+        age = _age_min(_iso(tip.strip()), now) if rc == 0 else None
+        sink.out(
+            "| %s | %s | %d | %d | %s |"
+            % (repo, branch, ahead, behind, "?" if age is None else fmt_age(age))
+        )
+        if repo == ".":
+            sink.numbers["unpushed_commits"] = ahead
+
+
+def slice_rounds_vs_landings(
+    sink: Sink,
+    rounds: pathlib.Path,
+    queue_log: pathlib.Path,
+    now: datetime.datetime,
+    days: int = 7,
+) -> None:
+    """Per UTC day: writers-now rounds (agent/ledgers/writers-now-rounds.jsonl) beside the land queue's enqueue, batch, landed and deferred events."""
+    per: dict[str, list[int]] = collections.defaultdict(lambda: [0, 0, 0, 0, 0])
+    col = {"enqueue": 1, "batch": 2, "landed": 3, "deferred": 4}
+    for path, kind in ((rounds, "rounds"), (queue_log, "queue")):
+        try:
+            rows, _bad = _read_jsonl(sink, path)
+        except OSError as exc:
+            sink.out("%s does not read: %s" % (path, exc))
+            continue
+        for e in rows:
+            d = _event_at(e)[:10]
+            if kind == "rounds":
+                per[d][0] += 1
+            elif e.get("event") in col:
+                per[d][col[e["event"]]] += 1
+    sink.out("| Day (UTC) | Rounds | Enqueued | Batches | Landed | Deferred |")
+    sink.out("|---|---|---|---|---|---|")
+    for i in range(days):
+        d = (now - datetime.timedelta(days=i)).strftime("%Y-%m-%d")
+        sink.out("| %s | %s |" % (d, " | ".join(str(x) for x in per[d])))
+    today = per[now.strftime("%Y-%m-%d")]
+    sink.numbers["rounds_today"] = today[0]
+    sink.numbers["landed_today"] = today[3]
+
+
+def _line_count(path: pathlib.Path) -> int:
+    n = 0
+    with path.open("rb") as fh:
+        while chunk := fh.read(1 << 20):
+            n += chunk.count(b"\n")
+    return n
+
+
+def slice_ledgers(sink: Sink, folder: pathlib.Path, now: datetime.datetime) -> None:
+    """Size, line count and last-write age of every file under agent/ledgers/, the quietest first."""
+    try:
+        files = [p for p in folder.iterdir() if p.is_file()]
+    except OSError as exc:
+        sink.out("%s does not read: %s" % (folder, exc))
+        return
+    rows = []
+    for p in files:
+        sink.check()
+        st = p.stat()
+        rows.append((st.st_mtime, p.name, st.st_size, _line_count(p)))
+    sink.out("| Ledger | Bytes | Lines | Last write |")
+    sink.out("|---|---|---|---|")
+    for mtime, name, size, lines in sorted(rows):
+        sink.out(
+            "| %s | %d | %d | %s |" % (name, size, lines, fmt_age((now.timestamp() - mtime) / 60.0))
+        )
+    sink.numbers["ledgers_quiet_24h"] = sum(now.timestamp() - r[0] > DAY_S for r in rows)
+
+
+def slice_command_text(
+    sink: Sink, path: pathlib.Path, root: pathlib.Path, now: datetime.datetime, runner=None
+) -> None:
+    """The command file's last commit age and line count, and every repo path it cites in backticks that does not exist."""
+    runner = runner or run
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError as exc:
+        sink.out("%s does not read: %s" % (path, exc))
+        return
+    rc, out = runner(
+        ["git", "-C", str(root), "log", "-1", "--format=%cI", "--", str(path)],
+        timeout=sink.left(),
+    )
+    age = _age_min(_iso(out.strip()), now) if rc == 0 and out.strip() else None
+    cited = sorted(set(CITED_PATH.findall(text)))
+    missing = [c for c in cited if not (root / c).exists() and not any(root.glob(c))]
+    sink.out(
+        "%s: %d lines, last committed %s ago, %d repo paths cited, %d missing."
+        % (
+            path,
+            len(text.splitlines()),
+            "?" if age is None else fmt_age(age),
+            len(cited),
+            len(missing),
+        )
+    )
+    for c in missing:
+        sink.out("    MISSING: %s" % c)
+
+
+def load_bank(path: pathlib.Path | None = None) -> tuple[dict, str]:
+    path = path or BANK
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        return {}, "%s does not read: %s" % (path, exc)
+    if not isinstance(doc, dict) or not isinstance(doc.get("questions"), list):
+        return {}, "%s holds no questions list" % path
+    return doc, ""
+
+
+def _qkey(q: dict) -> tuple:
+    return (q.get("text"), q.get("group"), tuple(q.get("sources") or ()))
+
+
+def bank_edits(base: dict, doc: dict) -> list[str]:
+    """The edits of `doc` against `base`: a question added, retired, removed or changed (text, group or sources). A history change is no edit."""
+    old = {q.get("id"): q for q in base.get("questions", ())}
+    new = {q.get("id"): q for q in doc.get("questions", ())}
+    retired = {q.get("id") for q in doc.get("retired", ())} - {
+        q.get("id") for q in base.get("retired", ())
+    }
+    out = ["added %s" % i for i in new if i not in old]
+    out += ["retired %s" % i for i in old if i not in new and i in retired]
+    out += ["removed %s without retiring it" % i for i in old if i not in new and i not in retired]
+    out += ["changed %s" % i for i in new if i in old and _qkey(new[i]) != _qkey(old[i])]
+    return out
+
+
+def bank_problems(doc: dict, base: dict | None = None) -> list[str]:
+    """Every guard the bank breaks: fewer active questions than `guards.min_active`, a duplicate id, a question missing a field, a retirement with no reason or before `retire_after_runs_without_finding` runs without a finding, and (against `base`, the committed bank) more edits than `guards.max_edits_per_run` or a question removed without being retired."""
+    g = doc.get("guards") or {}
+    lo, cap = int(g.get("min_active", 20)), int(g.get("max_edits_per_run", 5))
+    after = int(g.get("retire_after_runs_without_finding", 10))
+    qs, retired = doc.get("questions") or [], doc.get("retired") or []
+    out = []
+    if len(qs) < lo:
+        out.append("%d active questions, fewer than %d" % (len(qs), lo))
+    ids = [q.get("id") for q in qs] + [q.get("id") for q in retired]
+    dup = sorted({str(i) for i in ids if ids.count(i) > 1})
+    if dup:
+        out.append("duplicate id(s): %s" % " ".join(dup))
+    for q in qs:
+        miss = [k for k in ("id", "text", "group", "sources", "added") if not q.get(k)]
+        if not isinstance(q.get("history"), dict):
+            miss.append("history")
+        if miss:
+            out.append("%s lacks %s" % (q.get("id", "?"), ", ".join(miss)))
+    base_retired = {q.get("id") for q in (base or {}).get("retired", ())}
+    for q in retired:
+        if not str(q.get("reason") or "").strip():
+            out.append("retired %s has no reason" % q.get("id", "?"))
+        since = int((q.get("history") or {}).get("since_finding", 0))
+        if q.get("id") not in base_retired and since < after:
+            out.append(
+                "retired %s at since_finding %d, before %d runs without a finding"
+                % (q.get("id", "?"), since, after)
+            )
+    if base is not None:
+        edits = bank_edits(base, doc)
+        if len(edits) > cap:
+            out.append(
+                "%d edits in one run, more than %d: %s" % (len(edits), cap, "; ".join(edits))
+            )
+        out += [e for e in edits if e.startswith("removed")]
+    return out
+
+
+def record_answers(doc: dict, answers: dict, today: str) -> tuple[dict, list[str]]:
+    """The bank with each active question's history advanced by its verdict (`finding` resets `since_finding`, `nothing` and `unanswerable` add one to it), or the problems when an active question has no answer, an answer names no active question, or a verdict is unknown."""
+    ids = [q.get("id") for q in doc.get("questions", ())]
+    probs = ["no answer for %s" % i for i in ids if i not in answers]
+    probs += [
+        "%s: unknown verdict %r (one of %s)" % (i, v, ", ".join(VERDICTS))
+        for i, v in answers.items()
+        if v not in VERDICTS
+    ]
+    probs += ["%s is no active question" % i for i in answers if i not in ids]
+    probs += [
+        "%s holds a history that is no object" % q.get("id")
+        for q in doc.get("questions", ())
+        if not isinstance(q.get("history", {}), dict)
+    ]
+    if probs:
+        return doc, probs
+    out = json.loads(json.dumps(doc))
+    for q in out["questions"]:
+        h = q.setdefault("history", {})
+        h["asked"] = int(h.get("asked", 0)) + 1
+        h["findings"] = int(h.get("findings", 0))
+        if answers[q["id"]] == "finding":
+            h["findings"] += 1
+            h["since_finding"] = 0
+        else:
+            h["since_finding"] = int(h.get("since_finding", 0)) + 1
+        h["last_asked"] = today
+    return out, []
+
+
+def committed_bank(ref: str = "HEAD") -> tuple[dict | None, str]:
+    """The bank as committed at `ref`; (None, "") when that commit does not hold the file yet."""
+    rel = BANK.relative_to(ROOT).as_posix()
+    rc, out = run(["git", "show", "%s:%s" % (ref, rel)])
+    if rc != 0:
+        absent = "does not exist" in out or "exists on disk" in out
+        return None, "" if absent else "git show %s:%s failed: %s" % (ref, rel, cell(out, 160))
+    try:
+        return json.loads(out), ""
+    except ValueError as exc:
+        return None, "%s:%s does not parse: %s" % (ref, rel, exc)
+
+
+def slice_question_bank(sink: Sink, path: pathlib.Path) -> None:
+    """Every active question with its group, sources and history, the retired ones with their reasons, and the bank's guard problems."""
+    doc, err = load_bank(path)
+    if err:
+        sink.out(err)
+        return
+    sink.out("| Id | Group | Question | Sources | Asked | Findings | Runs since a finding |")
+    sink.out("|---|---|---|---|---|---|---|")
+    for q in doc["questions"]:
+        h = q.get("history") or {}
+        sink.out(
+            "| %s | %s | %s | %s | %s | %s | %s |"
+            % (
+                q.get("id"),
+                q.get("group"),
+                cell(q.get("text", ""), 120),
+                " ".join(q.get("sources") or ()),
+                h.get("asked", 0),
+                h.get("findings", 0),
+                h.get("since_finding", 0),
+            )
+        )
+    unknown = sorted(
+        {s for q in doc["questions"] for s in q.get("sources") or () if s not in SOURCES}
+    )
+    if unknown:
+        sink.out("Sources no table or slice gathers yet: %s" % " ".join(unknown))
+    for q in doc.get("retired") or ():
+        sink.out(
+            "Retired %s (%s): %s"
+            % (q.get("id"), q.get("retired", "?"), cell(q.get("reason", ""), 160))
+        )
+    for p in bank_problems(doc):
+        sink.out("BANK PROBLEM: %s" % p)
+    sink.numbers["active_questions"] = len(doc["questions"])
+
+
+def change_lines(prev: dict | None, numbers: dict) -> list[str]:
+    """Each slice number now beside the last /unblock run's (from its `--mark-run` row), and the top fix that run named."""
+    if not prev or not isinstance(prev.get("numbers"), dict):
+        head = "no earlier run recorded numbers (a run marked with --mark-run stores them); every number below is new:"
+        return [head] + ["| %s | - | %s | new |" % (k, v) for k, v in sorted(numbers.items())]
+    old = prev["numbers"]
+    out = [
+        "Last run %s by %s, its top fix: %s"
+        % (prev.get("at"), prev.get("me"), prev.get("top_fix") or "none named"),
+        "| Number | Last run | Now | Delta |",
+        "|---|---|---|---|",
+    ]
+    for k in sorted(set(old) | set(numbers)):
+        a, b = old.get(k), numbers.get(k)
+        if a is None:
+            delta = "new"
+        elif b is None:
+            delta = "not read now"
+        elif isinstance(a, int | float) and isinstance(b, int | float):
+            delta = "%+d" % (b - a) if b != a else "0"
+        else:
+            delta = "changed" if a != b else "0"
+        out.append(
+            "| %s | %s | %s | %s |" % (k, "-" if a is None else a, "-" if b is None else b, delta)
+        )
+    return out
+
+
+def slice_specs(main: pathlib.Path, now: datetime.datetime) -> list[tuple[str, object, float]]:
+    """(name, fn(sink), limit seconds) of every raw slice, reading the main checkout `main` and its sibling trees."""
+    common = main / ".git"
+    trees = [main, main.parent / (main.name + "-landing"), main.parent / (main.name + "-proof")]
+    qlog = common / "rediacc-land-queue.jsonl"
+    return [
+        ("land-queue-events", lambda s: slice_land_queue_events(s, qlog, now), 10.0),
+        ("landing-logs", lambda s: slice_landing_logs(s, common / "rediacc-land-queue"), 10.0),
+        ("hook-refusals", lambda s: slice_hook_refusals(s, main / HOOK_LEDGER_REL, now), 25.0),
+        ("receipts", lambda s: slice_receipts(s, trees, now), 10.0),
+        ("ci-quick-runs", lambda s: slice_ci_quick_runs(s, trees, now), 10.0),
+        ("unpushed", lambda s: slice_unpushed(s, main, now), 20.0),
+        ("rounds-vs-landings", lambda s: slice_rounds_vs_landings(s, ROUNDS, qlog, now), 10.0),
+        ("ledgers", lambda s: slice_ledgers(s, LEDGERS, now), 10.0),
+        ("command-text", lambda s: slice_command_text(s, COMMAND, ROOT, now), 10.0),
+        ("question-bank", lambda s: slice_question_bank(s, BANK), 5.0),
+    ]
+
+
+def gather_numbers() -> dict:
+    """The numbers of every raw slice, read now, for `--mark-run` to store."""
+    now = datetime.datetime.now(datetime.UTC)
+    handles = [start_slice(n, f, lim) for n, f, lim in slice_specs(main_checkout(), now)]
+    numbers: dict = {}
+    for h in handles:
+        numbers.update(collect(h)["numbers"])
+    return numbers
+
+
+def print_blindspot_history() -> None:
+    print("## Blind-spot history (agent/ledgers/unblock-blindspots.jsonl, read-only)")
+    rows, err = open_blindspots()
+    if err:
+        print(err)
+    elif not rows:
+        print("none open: every recorded blind spot names its fixed_by commit.")
+    else:
+        print("| At | Seen | Fix |")
+        print("|---|---|---|")
+        for r in rows:
+            print(
+                "| %s | %s | %s |"
+                % (cell(r.get("at", ""), 20), cell(r["seen"], 90), cell(r.get("fix", ""), 90))
+            )
+        print()
+        print(
+            "%d entry(ies) still open from before the question bank; close one with --mark-fixed '<seen prefix>' <sha> once a slice or fix covers it."
+            % len(rows)
+        )
+    print()
+
+
+def print_slices(handles: list[dict], me: str) -> None:
+    """Every raw slice as collected (a slice cut at its limit prints what it had and names the cut), then the change slice: every slice number beside the last marked run's."""
+    numbers: dict = {}
+    for h in handles:
+        got = collect(h)
+        numbers.update(got["numbers"])
+        print("\n".join(slice_text(got)))
+        print()
+    print("## Slice change (the slice numbers now against the last run marked with --mark-run)")
+    print("\n".join(change_lines(last_run(me), numbers)))
+    print()
+
+
+def bank_main(answers_src: str) -> int:
+    """`--check-bank` (empty `answers_src`) and `--record-answers <file or ->`: the per-run history update, then the bank's guards against the bank committed at HEAD."""
+    doc, err = load_bank()
+    if err:
+        print(err, file=sys.stderr)
+        return 1
+    if answers_src:
+        try:
+            raw = (
+                sys.stdin.read()
+                if answers_src == "-"
+                else pathlib.Path(answers_src).read_text(encoding="utf-8")
+            )
+            answers = json.loads(raw)
+        except (OSError, ValueError) as exc:
+            print("the answers do not read: %s" % exc, file=sys.stderr)
+            return 1
+        if not isinstance(answers, dict):
+            print('the answers are no {"<id>": "<verdict>"} object', file=sys.stderr)
+            return 1
+        today = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%d")
+        doc, probs = record_answers(doc, answers, today)
+        if probs:
+            print("\n".join(probs), file=sys.stderr)
+            return 1
+        BANK.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+        print("recorded %d answers in %s" % (len(answers), BANK.relative_to(ROOT)))
+    base, berr = committed_bank()
+    if berr:
+        print(berr, file=sys.stderr)
+        return 1
+    probs = bank_problems(doc, base)
+    edits = bank_edits(base, doc) if base else ["the bank is not committed yet"]
+    print(
+        "bank: %d active, %d retired; edits against HEAD: %s"
+        % (len(doc["questions"]), len(doc.get("retired") or ()), "; ".join(edits) or "none")
+    )
+    for p in probs:
+        print("BANK PROBLEM: %s" % p, file=sys.stderr)
+    return 1 if probs else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument(
@@ -1483,10 +2254,20 @@ def main(argv: list[str] | None = None) -> int:
         help="print every hold of --me (EXPIRED included) as JSON with its item id, flag and condition, and exit",
     )
     ap.add_argument(
-        "--record",
-        nargs=2,
-        metavar=("SEEN", "FIX"),
-        help="append one blind spot to agent/ledgers/unblock-blindspots.jsonl and exit",
+        "--top-fix",
+        default="",
+        help="with --mark-run: the run's top fix, which the next run's change slice quotes",
+    )
+    ap.add_argument(
+        "--check-bank",
+        action="store_true",
+        help="check the question bank's guards against the bank committed at HEAD and exit",
+    )
+    ap.add_argument(
+        "--record-answers",
+        metavar="FILE",
+        default="",
+        help='advance each question\'s history from {"<id>": "finding|nothing|unanswerable"} in FILE (- reads stdin), then check the bank, and exit',
     )
     ap.add_argument(
         "--mark-fixed",
@@ -1499,18 +2280,14 @@ def main(argv: list[str] | None = None) -> int:
         if not a.me:
             print("--mark-run needs --me <session id or prefix>", file=sys.stderr)
             return 2
-        row = mark_run(a.me)
-        print("marked /unblock run at %s for %s" % (row["at"], row["me"]))
+        row = mark_run(a.me, numbers=gather_numbers(), top_fix=" ".join(a.top_fix.split()))
+        print(
+            "marked /unblock run at %s for %s with %d numbers"
+            % (row["at"], row["me"], len(row.get("numbers") or ()))
+        )
         return 0
-    if a.record:
-        seen, fix = (" ".join(x.split()) for x in a.record)
-        if not seen or not fix:
-            print("--record needs a non-empty SEEN and FIX", file=sys.stderr)
-            return 2
-        stamp = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%MZ")
-        append_blindspot({"at": stamp, "seen": seen, "fix": fix})
-        print("recorded blind spot at %s: %s" % (stamp, seen))
-        return 0
+    if a.check_bank or a.record_answers:
+        return bank_main(a.record_answers)
     if a.mark_fixed:
         why = mark_fixed(a.mark_fixed[0], a.mark_fixed[1])
         if why:
@@ -1543,11 +2320,12 @@ def main(argv: list[str] | None = None) -> int:
 
     t_start = time.monotonic()
     TIMINGS.clear()
-    # The two slow listings run on background threads while the other sections read; each is awaited where its table needs it.
+    # The two slow listings run on background threads while the other sections read; each is awaited where its table needs it. The raw slices start beside them, each on its own daemon thread under its own limit.
     pool = concurrent.futures.ThreadPoolExecutor(2)
     f_leases = pool.submit(clocked, leases)
     f_queue = pool.submit(clocked, queue)
-    timed("blind spots", print_blindspots)
+    slices = [start_slice(n, f, lim) for n, f, lim in slice_specs(main_checkout(), now)]
+    timed("blind-spot history", print_blindspot_history)
     print_away()
     if me:
         run_row = last_run(me)
@@ -1580,6 +2358,7 @@ def main(argv: list[str] | None = None) -> int:
     if me and not ierr:
         timed("holds", print_holds, me, items, now, state, lrows)
     timed("worktree tables", print_worktree_tables, me, (lrows, lerr, q, qerr))
+    timed("raw slices", print_slices, slices, me)
     pool.shutdown(wait=False)
     print("timing total: %.1fs" % (time.monotonic() - t_start))
     return 0

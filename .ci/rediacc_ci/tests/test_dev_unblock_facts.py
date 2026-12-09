@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import datetime
 import importlib.util
+import json
 import os
 import pathlib
 import subprocess
@@ -377,8 +378,8 @@ def test_lease_hold_rows_keep_the_whole_reason_of_a_never_hold() -> None:
 def test_record_and_mark_fixed_fold_by_seen(tmp_path: pathlib.Path, monkeypatch) -> None:
     p = tmp_path / "unblock-blindspots.jsonl"
     monkeypatch.setattr(BT, "BLINDSPOTS", p)
-    assert BT.main(["--record", "holds on typo targets", "read any runner-hold target"]) == 0
-    assert BT.main(["--record", "second", "fix two"]) == 0
+    BT.append_blindspot({"at": "2026-12-08T06:00Z", "seen": "holds on typo targets", "fix": "a"}, p)
+    BT.append_blindspot({"at": "2026-12-08T06:01Z", "seen": "second", "fix": "fix two"}, p)
     assert [r["seen"] for r in BT.open_blindspots(p)[0]] == ["holds on typo targets", "second"]
     assert BT.main(["--mark-fixed", "holds on", "abc1234"]) == 0
     assert [r["seen"] for r in BT.open_blindspots(p)[0]] == ["second"]
@@ -393,8 +394,11 @@ def test_mark_run_appends_a_row_and_last_run_reads_this_sessions_newest(
 ) -> None:
     p = tmp_path / "unblock-runs.jsonl"
     monkeypatch.setattr(BT, "RUNS", p)
+    monkeypatch.setattr(BT, "gather_numbers", lambda: {"unpushed_commits": 3})
     assert BT.last_run("d778be9d", p) is None
-    assert BT.main(["--mark-run", "--me", "d778be9d"]) == 0
+    assert BT.main(["--mark-run", "--me", "d778be9d", "--top-fix", "land X"]) == 0
+    assert BT.last_run("d778be9d", p)["numbers"] == {"unpushed_commits": 3}
+    assert BT.last_run("d778be9d", p)["top_fix"] == "land X"
     p.write_text(
         p.read_text(encoding="utf-8") + '{"at": "2026-12-08T09:00:00Z", "me": "aaaabbbb"}\nbad\n',
         encoding="utf-8",
@@ -605,7 +609,8 @@ def test_proof_timings_stat_failure_prints_no_stale_notice(monkeypatch, tmp_path
 def test_main_prints_staff_rows_only_with_a_survey(monkeypatch, capsys) -> None:
     """Review 951eba6a.3: `main` wires print_staff_rows under `if survey_path:`."""
     calls: list[str] = []
-    monkeypatch.setattr(BT, "print_blindspots", lambda: None)
+    monkeypatch.setattr(BT, "print_blindspot_history", lambda: None)
+    monkeypatch.setattr(BT, "slice_specs", lambda *_a: [])
     monkeypatch.setattr(BT, "print_away", lambda: None)
     monkeypatch.setattr(BT, "leases", lambda: ([], ""))
     monkeypatch.setattr(BT, "queue", lambda: ({}, ""))
@@ -769,7 +774,8 @@ def test_run_reports_a_timeout_with_its_limit(monkeypatch) -> None:
 
 
 def test_main_prints_one_timing_line_per_section_and_a_total(monkeypatch, capsys) -> None:
-    monkeypatch.setattr(BT, "print_blindspots", lambda: None)
+    monkeypatch.setattr(BT, "print_blindspot_history", lambda: None)
+    monkeypatch.setattr(BT, "slice_specs", lambda *_a: [])
     monkeypatch.setattr(BT, "print_away", lambda: None)
     monkeypatch.setattr(BT, "last_run", lambda _me: None)
     monkeypatch.setattr(BT, "leases", lambda: ([], ""))
@@ -791,7 +797,7 @@ def test_main_prints_one_timing_line_per_section_and_a_total(monkeypatch, capsys
     out = capsys.readouterr().out
     names = [ln.split(":")[0] for ln in out.splitlines() if ln.startswith("timing ")]
     assert names == [
-        "timing blind spots",
+        "timing blind-spot history",
         "timing worklist read",
         "timing land queue (background)",
         "timing live targets",
@@ -803,5 +809,392 @@ def test_main_prints_one_timing_line_per_section_and_a_total(monkeypatch, capsys
         "timing worktree leases (background)",
         "timing holds",
         "timing worktree tables",
+        "timing raw slices",
         "timing total",
     ]
+
+
+# ---- the raw slices and the question bank (operator ruling ASKED:2026-12-09T15:17Z) ----
+
+SLICE_NOW = datetime.datetime(2026, 12, 9, 15, 0, tzinfo=datetime.UTC)
+
+
+def _jsonl(path: pathlib.Path, rows: list[dict]) -> pathlib.Path:
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    return path
+
+
+def _sink(limit: float = 30.0):
+    return BT.Sink(limit)
+
+
+def test_a_slice_that_checks_its_limit_prints_what_it_had_and_names_the_cut() -> None:
+    def slow(sink) -> None:
+        sink.out("first row")
+        while True:
+            time.sleep(0.01)
+            sink.check()
+
+    got = BT.collect(BT.start_slice("slow", slow, 0.2))
+    assert got["state"] == "cut"
+    text = "\n".join(BT.slice_text(got))
+    assert "first row" in text
+    assert "CUT: slice slow hit its 0.2 s limit after 1 line(s)" in text
+
+
+def test_a_slice_that_blocks_past_its_limit_is_cut_by_the_backstop() -> None:
+    def stuck(sink) -> None:
+        sink.out("before the block")
+        time.sleep(5)
+
+    t0 = time.monotonic()
+    got = BT.collect(BT.start_slice("stuck", stuck, 0.2))
+    assert time.monotonic() - t0 < 2
+    assert got["state"] == "cut"
+    assert got["lines"] == ["before the block"]
+    assert "CUT: slice stuck" in "\n".join(BT.slice_text(got))
+
+
+def test_a_slice_that_raises_prints_the_error_not_nothing() -> None:
+    def bad(sink) -> None:
+        sink.out("row")
+        msg = "the source is corrupt"
+        raise ValueError(msg)
+
+    got = BT.collect(BT.start_slice("bad", bad, 5))
+    assert got["state"] == "error"
+    text = "\n".join(BT.slice_text(got))
+    assert "row" in text
+    assert "ERROR: slice bad failed: ValueError: the source is corrupt" in text
+
+
+def test_land_queue_events_count_kinds_per_window_and_print_the_raw_tail(tmp_path) -> None:
+    p = _jsonl(
+        tmp_path / "q.jsonl",
+        [
+            {"at": "2026-12-01T10:00:00Z", "event": "landed", "id": "x-1", "n": 1},
+            {"at": "2026-12-09T10:00:00Z", "event": "landed", "id": "x-2", "n": 2},
+            {"at": "2026-12-09T10:00:01Z", "event": "deferred", "id": "x-3", "n": 2},
+            {"at": "2026-12-09T10:00:02Z", "event": "batch", "n": 2, "rc": 1},
+            {"enqueued_at": "2026-12-09T09:00:00Z", "event": "enqueue", "n": 3},
+        ],
+    )
+    s = _sink()
+    BT.slice_land_queue_events(s, p, SLICE_NOW, tail=2)
+    text = "\n".join(s.lines)
+    assert "| landed | 1 | 1 | 2 |" in text
+    assert "| deferred | 1 | 1 | 1 |" in text
+    assert '"event": "batch"' in text
+    assert '"id": "x-2"' not in text.split("raw tail")[1]
+    assert s.numbers["landed_24h"] == 1
+    # an enqueue event is stamped `enqueued_at`, not `at`.
+    assert "| enqueue | 1 | 1 | 1 |" in text
+    assert s.numbers["enqueue_24h"] == 1
+    # control: a missing log says so and records nothing.
+    s2 = _sink()
+    BT.slice_land_queue_events(s2, tmp_path / "absent.jsonl", SLICE_NOW)
+    assert "does not read" in s2.lines[0]
+    assert s2.numbers == {}
+
+
+def test_landing_logs_keep_only_the_outcome_lines_of_the_newest_logs(tmp_path) -> None:
+    old = tmp_path / "7.log"
+    old.write_text("batch: 0 lease(s) landed\n", encoding="utf-8")
+    os.utime(old, (1, 1))
+    (tmp_path / "8.log").write_text(
+        "step phase lock rc=0\n"
+        "deferred: lease a-1 touches the open area x\n"
+        "unjudged: lease a-2: UNJUDGED: no verdict\n"
+        "red: lease a-3 check:y\n"
+        "apply-ticks: 2 ticked\n"
+        "batch: 1 lease(s) landed, 1 deferred\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "drainer.log").write_text("batch: drainer noise\n", encoding="utf-8")
+    s = _sink()
+    BT.slice_landing_logs(s, tmp_path, newest=1)
+    text = "\n".join(s.lines)
+    assert "8.log: deferred: lease a-1" in text
+    assert "8.log: unjudged: lease a-2" in text
+    assert "8.log: red: lease a-3" in text
+    assert "8.log: apply-ticks: 2 ticked" in text
+    assert "step phase lock" not in text
+    assert "7.log" not in text
+    assert "drainer" not in text
+    assert s.numbers["unjudged_lines"] == 1
+
+
+def test_hook_refusals_count_by_guard_per_window_and_skip_stop_rows(tmp_path) -> None:
+    _jsonl(
+        tmp_path / "chains.jsonl",
+        [
+            {"chain": "pre-bash", "refused_by": "block_a", "ts": "2026-12-09T14:00:00Z"},
+            {"chain": "pre-bash", "refused_by": "block_a", "ts": "2026-12-05T14:00:00Z"},
+            {"chain": "pre-edit", "refused_by": "block_b", "ts": "2026-12-09T14:30:00Z"},
+            {"chain": "pre-bash", "refused_by": None, "ts": "2026-12-09T14:31:00Z"},
+            {"chain": "stop", "refused_by": "block_c", "ts": "2026-12-09T14:32:00Z"},
+            {
+                "chain": "pre-bash",
+                "refused_by": None,
+                "timed_out": [["block_d", 20000, "open"]],
+                "ts": "2026-12-09T14:33:00Z",
+            },
+        ],
+    )
+    s = _sink()
+    BT.slice_hook_refusals(s, tmp_path, SLICE_NOW)
+    text = "\n".join(s.lines)
+    assert "| block_a | pre-bash | 1 | 2 | 2026-12-09T14:00:00Z |" in text
+    assert "| block_b | pre-edit | 1 | 1 |" in text
+    assert "block_c" not in text
+    assert "block_d" in text
+    assert s.numbers["refusals_24h"] == 2
+
+
+def test_receipts_and_ci_quick_runs_print_ages_and_outcomes(tmp_path) -> None:
+    cache = tmp_path / ".ci" / "cache"
+    (cache / "ci-quick-events").mkdir(parents=True)
+    (cache / "prepush-receipt.json").write_text(
+        json.dumps(
+            {
+                "finishedAt": "2026-12-09T13:00:00.000Z",
+                "branch": "1121-1",
+                "head": "abcdef1234567890",
+                "exitCode": 1,
+                "failed": ["check:a", "check:b"],
+                "advances": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    _jsonl(
+        cache / "ci-quick-events" / "20261209-120000-1.jsonl",
+        [
+            {"ev": "run-start", "run": "r1"},
+            {
+                "ev": "run-end",
+                "run": "r1",
+                "exit": 3,
+                "receipt": "none",
+                "why": "stop",
+                "reds": ["x"],
+            },
+        ],
+    )
+    _jsonl(cache / "ci-quick-events" / "20261209-130000-2.jsonl", [{"ev": "gate-red", "t_ms": 5}])
+    old_run = _jsonl(
+        cache / "ci-quick-events" / "20261209-110000-0.jsonl",
+        [{"ev": "run-end", "exit": None, "receipt": "none", "why": "signal"}],
+    )
+    os.utime(old_run, (1, 1))
+    s = _sink()
+    BT.slice_receipts(s, [tmp_path, tmp_path / "absent"], SLICE_NOW)
+    text = "\n".join(s.lines)
+    assert "| 2.0h | 1121-1 | abcdef123456 | 1 | 2 |" in text
+    assert "no receipt" in text
+    assert s.numbers["receipt_age_min"] == 120
+    s2 = _sink()
+    BT.slice_ci_quick_runs(s2, [tmp_path], SLICE_NOW)
+    text2 = "\n".join(s2.lines)
+    assert "| 20261209-120000-1 |" in text2
+    assert "| 3 | none | 1 | stop |" in text2
+    assert "no run-end (killed or still running), last event gate-red" in text2
+    assert "| 20261209-110000-0 | " in text2
+    assert "| ? | none | 0 | signal |" in text2
+    assert "None" not in text2
+
+
+def test_unpushed_reads_ahead_and_behind_per_repository(tmp_path) -> None:
+    calls = []
+
+    def fake(cmd, timeout=None):
+        calls.append((cmd, timeout))
+        if cmd[-1] == "--show-current":
+            return 0, "1121-1\n"
+        if "rev-list" in cmd:
+            return 0, "2\t7\n"
+        if "log" in cmd:
+            return 0, "2026-12-09T12:00:00+00:00\n"
+        if "--get-regexp" in cmd:
+            return 1, ""
+        return 1, "unexpected"
+
+    s = _sink()
+    BT.slice_unpushed(s, tmp_path, SLICE_NOW, runner=fake)
+    text = "\n".join(s.lines)
+    assert "| . | 1121-1 | 7 | 2 | 3.0h |" in text
+    assert s.numbers["unpushed_commits"] == 7
+    assert all(t is not None for _c, t in calls)
+
+
+def test_rounds_vs_landings_count_per_utc_day(tmp_path) -> None:
+    rounds = _jsonl(
+        tmp_path / "rounds.jsonl",
+        [
+            {"at": "2026-12-09T01:00:00Z"},
+            {"at": "2026-12-09T02:00:00Z"},
+            {"at": "2026-12-08T02:00:00Z"},
+        ],
+    )
+    q = _jsonl(
+        tmp_path / "q.jsonl",
+        [
+            {"at": "2026-12-09T03:00:00Z", "event": "landed"},
+            {"at": "2026-12-08T03:00:00Z", "event": "deferred"},
+            {"enqueued_at": "2026-12-08T03:00:00Z", "event": "enqueue"},
+        ],
+    )
+    s = _sink()
+    BT.slice_rounds_vs_landings(s, rounds, q, SLICE_NOW, days=2)
+    text = "\n".join(s.lines)
+    assert "| 2026-12-09 | 2 | 0 | 0 | 1 | 0 |" in text
+    assert "| 2026-12-08 | 1 | 1 | 0 | 0 | 1 |" in text
+    assert s.numbers["rounds_today"] == 2
+
+
+def test_ledgers_print_size_lines_and_age_oldest_first(tmp_path) -> None:
+    a = tmp_path / "a.jsonl"
+    a.write_text("1\n2\n", encoding="utf-8")
+    b = tmp_path / "b.json"
+    b.write_text("{}", encoding="utf-8")
+    old = SLICE_NOW.timestamp() - 3 * 86400
+    os.utime(a, (old, old))
+    os.utime(b, (SLICE_NOW.timestamp(), SLICE_NOW.timestamp()))
+    s = _sink()
+    BT.slice_ledgers(s, tmp_path, SLICE_NOW)
+    text = "\n".join(s.lines)
+    assert text.index("a.jsonl") < text.index("b.json")
+    assert "| a.jsonl | 4 | 2 | 72.0h |" in text
+    assert s.numbers["ledgers_quiet_24h"] == 1
+
+
+def _bank(n: int = 20) -> dict:
+    return {
+        "schema": 1,
+        "guards": {
+            "min_active": 20,
+            "max_edits_per_run": 5,
+            "retire_after_runs_without_finding": 10,
+        },
+        "questions": [
+            {
+                "id": "q%d" % i,
+                "text": "Question %d?" % i,
+                "group": "waiting",
+                "sources": ["holds"],
+                "added": "2026-12-09",
+                "history": {"asked": 0, "findings": 0, "since_finding": 0, "last_asked": None},
+            }
+            for i in range(1, n + 1)
+        ],
+        "retired": [],
+    }
+
+
+def test_the_real_bank_holds_24_questions_in_seven_groups_and_passes_its_guards() -> None:
+    doc, err = BT.load_bank()
+    assert err == ""
+    assert len(doc["questions"]) == 24
+    assert len({q["group"] for q in doc["questions"]}) == 7
+    assert BT.bank_problems(doc) == []
+    unknown = {s for q in doc["questions"] for s in q["sources"]} - set(BT.SOURCES)
+    assert unknown == set()
+
+
+def test_bank_guards_refuse_too_few_questions_a_bare_retirement_and_six_edits() -> None:
+    base = _bank(24)
+    doc = _bank(24)
+    assert BT.bank_problems(doc, base) == []
+    # control: below the floor.
+    assert any("fewer than 20" in p for p in BT.bank_problems(_bank(19)))
+    # a retirement with no reason, and one before ten runs without a finding.
+    doc = _bank(24)
+    q = doc["questions"].pop()
+    doc["retired"].append({**q, "retired": "2026-12-09", "reason": ""})
+    probs = BT.bank_problems(doc, base)
+    assert any("no reason" in p for p in probs)
+    assert any("since_finding 0" in p for p in probs)
+    # six edits against the base.
+    doc = _bank(24)
+    for q in doc["questions"][:6]:
+        q["text"] += " Sharper."
+    assert any("6 edits" in p for p in BT.bank_problems(doc, base))
+    doc["questions"][0]["text"] = base["questions"][0]["text"]
+    assert BT.bank_problems(doc, base) == []
+    # a history change is no edit.
+    doc = _bank(24)
+    doc["questions"][0]["history"]["asked"] = 9
+    assert BT.bank_edits(base, doc) == []
+
+
+def test_record_answers_updates_history_and_needs_every_active_question() -> None:
+    doc = _bank(20)
+    doc["questions"][1]["history"]["since_finding"] = 4
+    answers = {"q%d" % i: "nothing" for i in range(1, 21)}
+    answers["q2"] = "finding"
+    answers["q3"] = "unanswerable"
+    got, probs = BT.record_answers(doc, answers, "2026-12-09")
+    assert probs == []
+    h1, h2 = got["questions"][0]["history"], got["questions"][1]["history"]
+    assert h1 == {"asked": 1, "findings": 0, "since_finding": 1, "last_asked": "2026-12-09"}
+    assert h2["findings"] == 1
+    assert h2["since_finding"] == 0
+    # control: a missing answer and an unknown verdict are refused.
+    del answers["q5"]
+    answers["q6"] = "maybe"
+    _got, probs = BT.record_answers(doc, answers, "2026-12-09")
+    assert any("q5" in p for p in probs)
+    assert any("q6" in p for p in probs)
+
+
+def test_question_bank_slice_prints_each_question_with_its_history(tmp_path) -> None:
+    p = tmp_path / "bank.json"
+    p.write_text(json.dumps(_bank(20)), encoding="utf-8")
+    s = _sink()
+    BT.slice_question_bank(s, p)
+    text = "\n".join(s.lines)
+    assert "| q1 | waiting | Question 1? | holds | 0 | 0 | 0 |" in text
+    assert s.numbers["active_questions"] == 20
+    s2 = _sink()
+    BT.slice_question_bank(s2, tmp_path / "absent.json")
+    assert "does not read" in s2.lines[0]
+
+
+def test_command_text_names_cited_paths_that_do_not_exist(tmp_path) -> None:
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "scripts" / "real.py").write_text("", encoding="utf-8")
+    cmd = tmp_path / "unblock.md"
+    cmd.write_text("Run `scripts/real.py` then `scripts/gone.py`.\n", encoding="utf-8")
+    s = _sink()
+    BT.slice_command_text(
+        s, cmd, tmp_path, SLICE_NOW, runner=lambda *_a, **_k: (0, "2026-12-08T15:00:00+00:00\n")
+    )
+    text = "\n".join(s.lines)
+    assert "scripts/gone.py" in text
+    assert "MISSING" in text
+    assert "scripts/real.py" not in text.split("MISSING", 1)[1]
+    assert "24.0h" in text
+
+
+def test_change_compares_the_last_runs_numbers_and_quotes_its_top_fix() -> None:
+    prev = {
+        "at": "2026-12-09T13:00:00Z",
+        "me": "d778be9d",
+        "numbers": {"a": 3, "b": 5},
+        "top_fix": "land repair X",
+    }
+    lines = BT.change_lines(prev, {"a": 4, "b": 5, "c": 1})
+    text = "\n".join(lines)
+    assert "| a | 3 | 4 | +1 |" in text
+    assert "| b | 5 | 5 | 0 |" in text
+    assert "| c | - | 1 | new |" in text
+    assert "land repair X" in text
+    assert "no earlier run" in "\n".join(BT.change_lines(None, {"a": 1}))
+
+
+def test_mark_run_stores_numbers_and_top_fix(tmp_path) -> None:
+    p = tmp_path / "runs.jsonl"
+    row = BT.mark_run("d778be9d", p, numbers={"a": 1}, top_fix="fix Y")
+    assert row["numbers"] == {"a": 1}
+    assert row["top_fix"] == "fix Y"
+    assert BT.last_run("d778be9d", p)["top_fix"] == "fix Y"
