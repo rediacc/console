@@ -14,7 +14,7 @@ import time
 import pytest
 
 from rediacc_ci import paths
-from rediacc_ci.dev import land_phase
+from rediacc_ci.dev import land_phase, land_queue
 from rediacc_ci.dev import worktree_lease as lease
 from rediacc_ci.dev import worktree_refresh as refresh_mod
 from rediacc_ci.dev import worktree_spike as spike
@@ -964,10 +964,12 @@ def test_the_resolved_record_goes_under_the_git_common_dir_not_dot_git(tmp_path)
     common.mkdir()
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(refresh_mod.land_phase, "common_dir", lambda _root: common)
-        refresh_mod._record_resolved(root, "L-9", [{"old": "a", "new": "b"}])
+        refresh_mod._record_resolved(root, "L-9", [{"old": "a", "new": "b"}], {})
         assert (common / refresh_mod.RESOLVED_DIR / "L-9.json").is_file()
-        refresh_mod._record_resolved(root, "L-9", [])
-        assert not (common / refresh_mod.RESOLVED_DIR / "L-9.json").exists()
+        refresh_mod._record_resolved(root, "L-9", [], {})
+        assert (common / refresh_mod.RESOLVED_DIR / "L-9.json").is_file(), (
+            "only a review retires it"
+        )
 
 
 def test_refresh_resolve_by_hand_records_the_changed_commit_pairs(tmp_path):
@@ -999,19 +1001,86 @@ def test_refresh_clean_rebase_records_nothing(tmp_path):
     assert not resolved_file(repo).exists(), "a clean replay keeps its patch-id"
 
 
-def test_refresh_clean_rebase_removes_a_stale_record(tmp_path):
+def test_refresh_clean_rebase_keeps_an_existing_record(tmp_path):
+    """Worklist #d02994f7 hole 2: only a review, never a clean refresh, retires a hand-resolution record; a row naming no commit of this lease is kept as it is."""
     repo = make_repo(tmp_path.resolve())
     tree = cut(repo)
     commit_in(tree, "mine.txt", "mine\n")
     advance_live(repo)
-    stale = resolved_file(repo)
-    stale.parent.mkdir(parents=True, exist_ok=True)
-    stale.write_text(
-        '{"lease": "r", "at": "2020-01-01T00:00:00Z", "changed": []}\n', encoding="utf-8"
-    )
+    earlier = resolved_file(repo)
+    earlier.parent.mkdir(parents=True, exist_ok=True)
+    text = '{"lease": "r", "at": "2020-01-01T00:00:00Z", "changed": [{"old": "a", "new": "b"}]}\n'
+    earlier.write_text(text, encoding="utf-8")
     result = run_refresh(repo.root, "r")
     assert result.returncode == 0, result.stderr
-    assert not stale.exists()
+    assert earlier.read_text(encoding="utf-8") == text
+
+
+def commit_settled(tree, subject):
+    """Commit the settled paths of a stopped rebase by hand under a new subject, as a writer did on leases 1015 and 929."""
+    spike.must(tree, "commit", "--no-gpg-sign", "-m", "%s\n\n%s" % (subject, TRAILERS))
+
+
+def test_refresh_resolve_a_subject_rewritten_by_hand_is_recorded_changed(tmp_path):
+    """Worklist #d02994f7 hole 1: the hand resolution rewrote the commit's subject, so author time and subject no longer pair it with the commit it replaced; it was recorded `"new": null`, read as dropped, and the queue asked for no review."""
+    repo, tree, before, _tip, _sub_tip = stopped_lease(tmp_path)
+    assert run_refresh(repo.root, "r", "--resolve").returncode == 1
+    settle(tree)
+    commit_settled(tree, "lease: code settled by hand")
+    done = run_refresh(repo.root, "r", "--resolve")
+    assert done.returncode == 0, done.stderr
+    head = spike.must(tree, "rev-parse", "HEAD")
+    assert spike.must(tree, "log", "-1", "--format=%s", head) == "lease: code settled by hand"
+    body = json.loads(resolved_file(repo).read_text(encoding="utf-8"))
+    assert body["changed"] == [{"old": before["."], "new": head}]
+    assert land_queue.resolved_shas(repo.root / ".git", "r") == [head]
+
+
+def test_control_refresh_resolve_a_pick_settled_to_nothing_records_it_dropped(tmp_path):
+    """The settlement equals the live side, so the rebase drops the commit as empty: the record keeps `"new": null` and the queue has no commit to ask a review for."""
+    repo, tree, before, _tip, _sub_tip = stopped_lease(tmp_path)
+    assert run_refresh(repo.root, "r", "--resolve").returncode == 1
+    settle(tree, "live side\n")
+    done = run_refresh(repo.root, "r", "--resolve")
+    assert done.returncode == 0, done.stderr
+    body = json.loads(resolved_file(repo).read_text(encoding="utf-8"))
+    assert body["changed"] == [{"old": before["."], "new": None}]
+    assert land_queue.resolved_shas(repo.root / ".git", "r") == []
+
+
+def test_refresh_resolve_run_again_after_it_finished_keeps_the_record(tmp_path):
+    """Worklist #d02994f7 hole 2: a second `--resolve` on a refresh that already finished replays nothing by hand, and it deleted the record, so the review demand vanished."""
+    repo, tree, _before, _tip, _sub_tip = stopped_lease(tmp_path)
+    assert run_refresh(repo.root, "r", "--resolve").returncode == 1
+    settle(tree)
+    assert run_refresh(repo.root, "r", "--resolve").returncode == 0
+    text = resolved_file(repo).read_text(encoding="utf-8")
+    head = spike.must(tree, "rev-parse", "HEAD")
+    again = run_refresh(repo.root, "r", "--resolve")
+    assert again.returncode == 0, again.stderr
+    assert resolved_file(repo).read_text(encoding="utf-8") == text
+    assert land_queue.resolved_shas(repo.root / ".git", "r") == [head]
+    refused = land_queue.resolved_review_refusal(
+        repo.root / ".git", ["r"], "me", repo.root, reviewed=lambda _root, _shas: set()
+    )
+    assert head[:12] in refused
+
+
+def test_a_later_refresh_moves_the_record_onto_the_replayed_commit(tmp_path):
+    """The live branch moves after the hand resolution, and a plain refresh replays the hand-resolved commit again: the record now names the replay, the commit that will land, and keeps its `old`."""
+    repo, tree, before, _tip, _sub_tip = stopped_lease(tmp_path)
+    assert run_refresh(repo.root, "r", "--resolve").returncode == 1
+    settle(tree)
+    assert run_refresh(repo.root, "r", "--resolve").returncode == 0
+    first = spike.must(tree, "rev-parse", "HEAD")
+    spike.write(repo.root / "later.txt", "later\n")
+    spike.commit_all(repo.root, "console: later")
+    again = run_refresh(repo.root, "r")
+    assert again.returncode == 0, again.stderr
+    head = spike.must(tree, "rev-parse", "HEAD")
+    assert head != first
+    body = json.loads(resolved_file(repo).read_text(encoding="utf-8"))
+    assert body["changed"] == [{"old": before["."], "new": head}]
 
 
 # ---- a plain refresh settles the paths the land resolver table covers ----

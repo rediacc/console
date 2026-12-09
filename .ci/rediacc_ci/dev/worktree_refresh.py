@@ -2,7 +2,7 @@
 
 A lease with no commits moves to the tip, each submodule tree to its new gitlink. A lease with commits is rebased onto it, submodules first, and a conflict aborts every tree back to the head it had, naming the paths. The pin moves by compare-and-swap and the record keeps `refreshed_from`, with the heads each refresh replaced listed under `refresh_replaced`, which gc reads to tell them from any other commit the tree's reflog holds.
 
-`--resolve` is the form for a lease a batch land deferred: a conflict leaves the rebase stopped inside the lease tree instead of aborting it, and the record keeps `refresh_stopped` (the heads every tree had and the tips the refresh was moving to). The paths are settled and staged in that tree (a staged edit to a companion file joins the continued commit and is named by a `settles:` line; an unstaged or untracked path is refused), and the same command run again continues the rebase (a lease writer may not run `git rebase` itself) and finishes the refresh onto the recorded tips. A refresh that replayed a commit with another patch-id than it had (settled by hand) writes `<git-common-dir>/rediacc-land-resolved/<lease>.json` with the old and new shas, and a refresh that replayed every commit cleanly removes a stale file of that lease. `--abort` drops a stopped refresh and puts every tree back. A plain refresh of a stopped lease is refused and names both.
+`--resolve` is the form for a lease a batch land deferred: a conflict leaves the rebase stopped inside the lease tree instead of aborting it, and the record keeps `refresh_stopped` (the heads every tree had and the tips the refresh was moving to). The paths are settled and staged in that tree (a staged edit to a companion file joins the continued commit and is named by a `settles:` line; an unstaged or untracked path is refused), and the same command run again continues the rebase (a lease writer may not run `git rebase` itself) and finishes the refresh onto the recorded tips. A `--resolve` refresh that replayed a commit with another patch-id or subject than it had (settled by hand) writes `<git-common-dir>/rediacc-land-resolved/<lease>.json` with the old and new shas; a new commit nothing pairs with is recorded too, and only a commit the rebase dropped as empty records `new` null. No refresh removes that file: a later one moves each recorded sha it replays again onto its replay and otherwise leaves it as it is, and only a review, read by `land --queue`, retires the demand (worklist #d02994f7). `--abort` drops a stopped refresh and puts every tree back. A plain refresh of a stopped lease is refused and names both.
 """
 
 from __future__ import annotations
@@ -86,47 +86,92 @@ def _patch_id(tree, sha):
     return run.stdout.split()[0] if run.stdout.strip() else ""
 
 
-def _identity(tree, sha):
-    """The author time and subject a rebase keeps, which pair a commit with its replay."""
-    return spike.must(tree, "log", "-1", "--format=%at %s", sha)
+def _identity(tree, sha, subject=True):
+    """The author time and email a rebase keeps, with the subject when `subject`, which pair a commit with its replay."""
+    form = "%at %ae %s" if subject else "%at %ae"
+    return spike.must(tree, "log", "-1", "--format=" + form, sha)
 
 
-def _changed_commits(targets, heads):
-    """`[{"old": sha, "new": sha|None}]` for each commit a rebase replayed with another patch-id than it had: one resolved by hand. A commit the rebase dropped (settled to nothing) has `new` None. A git that cannot list the commits raises `RuntimeError`: an empty answer read as "nothing changed" would delete the record of a hand resolution."""
-    changed = []
+def _pair(tree, olds, news):
+    """Pair each commit of `olds` with its replay among `news`, both in rebase order. Returns `([(old, new|None, kept)], unpaired news)`, `kept` True when author time, email and subject are unchanged. A subject rewritten by hand still keeps the author time and email, and the commits neither pass pairs are paired in the order the rebase replayed them; an old commit left over was dropped, and a new one left over has no old commit to name."""
+    pairs = {}
+    left = list(news)
+    for subject in (True, False):
+        fresh = {}
+        for sha in left:
+            fresh.setdefault(_identity(tree, sha, subject), []).append(sha)
+        for sha in olds:
+            if sha in pairs:
+                continue
+            candidates = fresh.get(_identity(tree, sha, subject))
+            if candidates:
+                replayed = candidates.pop(0)
+                pairs[sha] = (replayed, subject)
+                left.remove(replayed)
+    rest = [sha for sha in olds if sha not in pairs]
+    for sha, replayed in zip(rest, list(left), strict=False):
+        pairs[sha] = (replayed, False)
+        left.remove(replayed)
+    return [(sha, *pairs.get(sha, (None, False))) for sha in olds], left
+
+
+def _replays(targets, heads):
+    """`(pairs, unpaired)` of the trees the rebase replayed: `pairs` is `[{"old", "new", "changed"}]` for every commit a tree had, `new` None for one the rebase dropped (settled to nothing), `changed` True unless it was replayed with its author time, email, subject and patch-id; `unpaired` lists the new commits no old commit pairs with. A git that cannot list the commits raises `RuntimeError`: an empty answer read as "nothing changed" would lose the record of a hand resolution."""
+    pairs = []
+    unpaired = []
     for key, tree, _store, old, new in targets:
         before = heads.get(key)
         if not before:
             continue
         olds = spike.must(tree, "rev-list", "--reverse", "%s..%s" % (old, before)).split()
         news = spike.must(tree, "rev-list", "--reverse", "%s..HEAD" % new).split()
-        fresh = {}
-        for sha in news:
-            fresh.setdefault(_identity(tree, sha), []).append(sha)
-        for sha in olds:
-            candidates = fresh.get(_identity(tree, sha)) or []
-            replayed = candidates.pop(0) if candidates else None
-            if replayed is None or _patch_id(tree, sha) != _patch_id(tree, replayed):
-                changed.append({"old": sha, "new": replayed})
-    return changed
+        found, extra = _pair(tree, olds, news)
+        for sha, replayed, kept in found:
+            changed = (
+                replayed is None or not kept or _patch_id(tree, sha) != _patch_id(tree, replayed)
+            )
+            pairs.append({"old": sha, "new": replayed, "changed": changed})
+        unpaired += extra
+    return pairs, unpaired
 
 
-def _hand_resolved(targets, heads, by_hand, by_rule):
-    """The changed pairs of a `--resolve` run that went on after a stop; a commit a resolver rule settled is no hand edit, and a refresh with no stop has none."""
+def _changed_commits(pairs, unpaired):
+    """`[{"old": sha, "new": sha|None}]` for each commit a rebase replayed with another patch-id or subject than it had (one resolved by hand), `new` None for one it dropped. A new commit no old one pairs with is changed too (fail closed): its row names it as both `old` and `new` and carries `"unpaired": true`, so the land queue still asks for its review."""
+    rows = [{"old": p["old"], "new": p["new"]} for p in pairs if p["changed"]]
+    return rows + [{"old": sha, "new": sha, "unpaired": True} for sha in unpaired]
+
+
+def _hand_resolved(pairs, unpaired, by_hand, by_rule):
+    """The changed rows of a `--resolve` run that went on after a stop; a commit a resolver rule settled is no hand edit, and a refresh with no stop has none."""
     if not by_hand:
         return []
-    return [pair for pair in _changed_commits(targets, heads) if pair["old"] not in by_rule]
+    return [row for row in _changed_commits(pairs, unpaired) if row["old"] not in by_rule]
 
 
-def _record_resolved(root, lease_id, changed):
-    """Write `<git-common-dir>/rediacc-land-resolved/<lease>.json` for a refresh that changed commits by hand, and remove a stale one after a clean refresh."""
-    path = land_phase.common_dir(root) / RESOLVED_DIR / ("%s.json" % lease_id)
-    if not changed:
-        path.unlink(missing_ok=True)
+def _resolved_file(root, lease_id):
+    return land_phase.common_dir(root) / RESOLVED_DIR / ("%s.json" % lease_id)
+
+
+def _record_resolved(root, lease_id, changed, replayed):
+    """Write `<git-common-dir>/rediacc-land-resolved/<lease>.json` for a refresh that changed commits by hand. An existing record is never removed here: only a review, read by the land queue, retires its demand. Each of its rows whose `new` commit this refresh replayed again (`replayed`, old sha to new sha or None) names the replay, the commit that will land, and the rows of `changed` it does not hold yet join it. A record left as it was is not rewritten. A record that cannot be read raises `ValueError`, so it is never overwritten with fewer rows."""
+    path = _resolved_file(root, lease_id)
+    rows = []
+    if path.is_file():
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        rows = doc.get("changed") if isinstance(doc, dict) else None
+        if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
+            message = "%s holds no `changed` list of rows" % path
+            raise ValueError(message)
+    kept = [
+        dict(row, new=replayed[row["new"]]) if row.get("new") in replayed else row for row in rows
+    ]
+    held = {row["new"] for row in kept if row.get("new")}
+    kept += [row for row in changed if not row["new"] or row["new"] not in held]
+    if kept == rows:
         return
     path.parent.mkdir(parents=True, exist_ok=True)
     stamp = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
-    body = {"lease": lease_id, "at": stamp, "changed": changed}
+    body = {"lease": lease_id, "at": stamp, "changed": kept}
     path.write_text(json.dumps(body, indent=2) + "\n", encoding="utf-8")
 
 
@@ -569,8 +614,15 @@ def refresh(root, lease_id, mode=""):
             lease._write_record(root, record)
         raise
     record.pop(STOPPED, None)
+    by_hand = resumed and mode == RESOLVE
     try:
-        changed = _hand_resolved(targets, heads, resumed and mode == RESOLVE, by_rule)
+        # The replays are read when a hand resolution may have changed a commit, or when a record names commits this rebase may have replayed again.
+        pairs, unpaired = (
+            _replays(targets, heads)
+            if by_hand or _resolved_file(root, lease_id).is_file()
+            else ([], [])
+        )
+        changed = _hand_resolved(pairs, unpaired, by_hand, by_rule)
     except RuntimeError as exc:
         _restore(targets, heads)
         lease._write_record(root, record)
@@ -606,8 +658,8 @@ def refresh(root, lease_id, mode=""):
         raise lease.LeaseRefusedError(message) from exc
     # Written once the pins moved, so a refresh a pin failure rolled back leaves no record of commits it did not keep.
     try:
-        _record_resolved(root, lease_id, changed)
-    except OSError as exc:
+        _record_resolved(root, lease_id, changed, {p["old"]: p["new"] for p in pairs})
+    except (OSError, ValueError) as exc:
         stuck = _unmove_pins(lease_id, moved)
         _restore(targets, heads)
         lease._write_record(root, record)
