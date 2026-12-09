@@ -12,7 +12,7 @@ THE MECHANICAL READY VERDICT (operator order 2026-12-02). A survey's held cluste
 
 THE MOVEMENT TEST (agent/plans/PLAN-stop-hook-retro-20261202.md R20261202.2). An exhausted survey, or one REFRESH_TICKS of whose boxes read ticked, asks for a new round only once something moved since its round started: a change in the queue signature `start_round` records as `open_sig` (a sha256 over the sorted open Promoted sigs and the sorted ids of the open review findings), which every tick since the start changes. A landing that ticks nothing and brings no finding is not movement; HEAD time no longer counts, since 11 rounds of 2026-11-26 re-sorted 347 unchanged boxes while HEAD moved on every one; and a tick the survey's tables still list is no movement by itself, since a box ticked before the round started (a working-tree tick the survey read as IN-LEASE) ordered four re-surveys of an unchanged queue on 2026-12-03. The signature still moved on every tick and every finding, and 171 turns re-ordered a round over an exhausted survey in the window of agent/plans/PLAN-stop-hook-retro-20261209.md, so a round now also writes its sets beside its survey (`<survey stem>.sigs`: open sigs, threshold findings, standing holds) and `capacity` reads movement from them alone (`sets_moved`): an added sig, an added threshold finding or a released hold; the signature test remains for a row with no sidecar.
 
-THE STEERING (operator ruling ASKED:2026-12-09T13:53Z, item #98a26e6f). A free cluster the land's red limit would hold back (`steer_red`, an open area of the green marker) or whose files an unlanded lease already changed (`steer_overlap`, the lease snapshot the spawn guard reads) is not offered, and an open area whose repair nothing carries is offered as a `REPAIR-<area>` cluster. The refill floor and the writer cap are unchanged.
+THE STEERING (operator ruling ASKED:2026-12-09T13:53Z, item #98a26e6f). A free cluster the land's red limit would hold back (`steer_red`, an open area of the green marker) or whose files an unlanded lease already changed (`steer_overlap`, the lease snapshot the spawn guard reads), or that `block_plan_concurrency` would refuse on a live plan's Owns or mutex (`steer_plans`, its own `wl_planconc.spawn_verdict` over its own live-plan reading; worklist item #5fdb441a), is not offered, and an open area whose repair nothing carries is offered as a `REPAIR-<area>` cluster. The refill floor and the writer cap are unchanged.
 
 THE MEMORY CAP (hint 4ae3cc79, 2026-12-03: a 9-agent wave in one 31 GB pane made systemd-oomd kill the desktop app). The floor of CAPACITY_FLOOR live writers is a trigger sized for slots, not for RAM, so the REFILL demand also reads MemAvailable: it asks for at most (available GB - MEM_SPARE_GB) / WRITER_MEM_GB more writers, and for none below that (docs/workstation-resources.md section 9).
 
@@ -1787,6 +1787,7 @@ def capacity(
     red=None,
     overlap=None,
     sets_now=None,
+    plans_live=None,
 ) -> dict:
     """The refill facts of this session's newest round.
 
@@ -1803,6 +1804,8 @@ def capacity(
     The red-area half (operator ruling ASKED:2026-12-09T13:53Z, item #98a26e6f): `red` is a callable returning the land's open red areas in the `red_areas` shape (None: `red_areas(root)`, the land queue's own readers). `steer_red` takes every free cluster the red limit would hold at the land out of `free`, lists each under `red_steered` with its area, and adds one `REPAIR-<area>` cluster per such area that no open item names and no queued repair entry covers. A read that raises steers nothing and is named in `steer_error`, so a blind reader offers every cluster as before.
 
     The overlap half (the same ruling): `overlap` is a callable taking the free clusters and returning {cluster id: the leases and paths it shares} (None: `lease_overlaps(root, clusters)`, the spawn guard's own reading of the lease snapshot). `steer_overlap` takes every cluster it names out of `free` and lists it under `overlap_steered`; a `REPAIR-` cluster is never steered, since a repair edits what the held leases changed. A read that raises steers nothing and is named in `steer_error`.
+
+    The plan-concurrency half (worklist item #5fdb441a): `plans_live` is a callable returning the live plan map `block_plan_concurrency` judges a spawn against (None: `live_plan_map(root, session, items)`, its own readers: live writers' plans and declared Owns, fresh plan-linked leases of every session, unconsumed spawn claims). `steer_plans` takes every free cluster that guard would refuse on files (a live exclusive plan, an exclusive plan beside live ones, an Owns overlap; `plan_conflicts`, which calls the guard's `wl_planconc.spawn_verdict`) out of `free` and lists it under `plan_steered`. A read that raises steers nothing and is named in `steer_error`. The three steerings run through `steer_free`.
 
     The round skip (agent/plans/PLAN-stop-hook-retro-20261209.md R20261209.5): a round whose row names a sidecar (`sets`, written by `start_round`) reads `moved` from it alone (`sets_moved`): an added sig, an added threshold finding or a released hold, so a tick alone orders no new round. `sets_now` is a callable returning the current sets (None: `queue_sets(root)`); `moved_why` names what moved. A row without `sets` (a round recorded before the sidecar) keeps the signature test.
 
@@ -1914,13 +1917,16 @@ def capacity(
     )
     facts["free"].extend(missed)
     facts["missed"] = sum(len(cl["sigs"]) for cl in missed)
-    # THE RED-AREA STEERING: a cluster whose files or plan touch an area the land holds open red is no free work, and the area's repair joins the free work in its place until an item or a queued entry carries it.
-    facts["free"] = steer_red(
-        facts, facts["free"], red or (lambda: red_areas(root)), items, survey_classes(text)
-    )
-    # THE FILE-OVERLAP STEERING: a cluster whose files an unlanded lease already changed would conflict at that lease's landing, so it waits for the landing and the other clusters are offered.
-    facts["free"] = steer_overlap(
-        facts, facts["free"], overlap or (lambda clusters: lease_overlaps(root, clusters))
+    facts["free"] = steer_free(
+        facts,
+        facts["free"],
+        root,
+        session,
+        items,
+        survey_classes(text),
+        red=red,
+        overlap=overlap,
+        plans_live=plans_live,
     )
     # A cluster that cannot start carries a `runner-hold:<cluster-id>` item; while the hold stands the cluster is no free work, and a released or expired hold puts it back.
     facts["held_clusters"] = held_cluster_ids(status)
@@ -2148,6 +2154,79 @@ def steer_overlap(facts, free, overlap) -> list[dict]:
         {"id": cl["id"], "leases": hit[cl["id"]]} for cl in free if cl["id"] in hit
     ]
     return [cl for cl in free if cl["id"] not in hit]
+
+
+# The `wl_planconc.spawn_verdict` kinds `block_plan_concurrency` refuses on files: a live exclusive plan's mutex, an exclusive plan that cannot start beside live ones, and an Owns overlap with a live plan. A plan header refusal (`no-owns`, `owns-none`) is not steered: the spawn guard names it at the start, and it wants a header fix, not a wait.
+PLAN_STEER_KINDS = ("mutex", "mutex-own", "overlap")
+
+
+def live_plan_map(root, session, items, now=None):
+    """The live plans `block_plan_concurrency` judges a spawn against, read as it reads them: `wl_planconc.live_plans` over this session's live writers (one `wl_roster.pinned_estimate`) and every session's fresh plan-linked leases, plus the unexpired spawn claims of the worklist's `.spawnclaims` file whose agent has not appeared (`unconsumed`, `with_claims`). Raises RuntimeError when no live writer can be counted and no claim is visible, the case the guard fails open on."""
+    import time
+    import types
+
+    import wl_planconc as X
+    import wl_roster
+
+    root = str(root)
+    fold = types.SimpleNamespace(items=list(items or ()))
+    with wl_roster.pinned_estimate(root, session) as (_rows, metas):
+        live = X.live_plans(root, session, fold)
+    path = C.worklist_for(C.project_start({"cwd": root})).with_suffix(X.CLAIMS_SUFFIX)
+    pending = X.unconsumed(X.read_claims(path, time.time() if now is None else now), metas, session)
+    if live is None and not pending:
+        raise RuntimeError("no live writer could be counted and no spawn claim is visible")
+    return X.with_claims(live, pending)
+
+
+def plan_conflicts(root, clusters, classes, live) -> dict[str, str]:
+    """{cluster id: the refusal's facts} of the `clusters` `block_plan_concurrency` would refuse on files (PLAN_STEER_KINDS), judged by its own `wl_planconc.spawn_verdict`: each cluster read as a spawn serving its plans (`cluster_plans`) and declaring its files (`cluster_paths`, None when it names none), against `live()` (a `live_plan_map` value) with the plan headers of `root` (`plan_x`). A `REPAIR-` cluster is not judged. `live()` raising is the caller's to name."""
+    import wl_planconc as X
+
+    judged = [
+        cl for cl in clusters if not str(cl.get("id") or "").startswith(REPAIR_CLUSTER_PREFIX)
+    ]
+    if not judged:
+        return {}
+    plans = live()
+    out: dict[str, str] = {}
+    for cl in judged:
+        verdict = X.spawn_verdict(
+            set(cluster_plans(cl, classes)),
+            plans,
+            lambda base: X.plan_x(root, base),
+            cluster_paths(cl) or None,
+            root=root,
+        )
+        if not verdict.allow and verdict.kind in PLAN_STEER_KINDS:
+            out[str(cl["id"])] = "%s: %s" % (verdict.kind, "; ".join(verdict.lines))
+    return out
+
+
+def steer_plans(facts, free, conflicts) -> list[dict]:
+    """`free` without the clusters `conflicts(free)` names, each listed in `facts["plan_steered"]` as {"id", "plans"}; a `REPAIR-` cluster is kept whatever it names. A read that raises keeps `free` as it is and is named in `facts["steer_error"]`."""
+    try:
+        got = conflicts(free) or {}
+    except Exception as exc:
+        err = "plans: %s: %s" % (type(exc).__name__, str(exc)[:160])
+        facts["steer_error"] = "; ".join(filter(None, (facts.get("steer_error"), err)))
+        return free
+    hit = {k: v for k, v in got.items() if not str(k).startswith(REPAIR_CLUSTER_PREFIX) and v}
+    facts["plan_steered"] = [
+        {"id": cl["id"], "plans": hit[cl["id"]]} for cl in free if cl["id"] in hit
+    ]
+    return [cl for cl in free if cl["id"] not in hit]
+
+
+def steer_free(facts, free, root, session, items, classes, red=None, overlap=None, plans_live=None):
+    """`free` after the three steerings, in order, each recording what it took in `facts` (`red_steered`, `overlap_steered`, `plan_steered`, `steer_error`): `capacity`'s and any other reader's one path, so a staffing order built outside `capacity` cannot offer what the hook would not. `red`, `overlap` and `plans_live` are `capacity`'s injected readers (None: the real ones of `root`)."""
+    # THE RED-AREA STEERING: a cluster whose files or plan touch an area the land holds open red is no free work, and the area's repair joins the free work in its place until an item or a queued entry carries it.
+    free = steer_red(facts, free, red or (lambda: red_areas(root)), items, classes)
+    # THE FILE-OVERLAP STEERING: a cluster whose files an unlanded lease already changed would conflict at that lease's landing, so it waits for the landing and the other clusters are offered.
+    free = steer_overlap(facts, free, overlap or (lambda clusters: lease_overlaps(root, clusters)))
+    # THE PLAN-CONCURRENCY STEERING: a cluster the spawn guard would refuse on a live plan's Owns or mutex is refused here, in the survey, instead of at the start.
+    live = plans_live or (lambda: live_plan_map(root, session, items))
+    return steer_plans(facts, free, lambda clusters: plan_conflicts(root, clusters, classes, live))
 
 
 def held_cluster_ids(status) -> dict[str, str]:

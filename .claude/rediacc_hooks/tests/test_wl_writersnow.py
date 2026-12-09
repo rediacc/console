@@ -2769,3 +2769,52 @@ def test_capacity_and_the_shared_decision_agree_on_the_same_items(tmp_path) -> N
 
     assert free(_folded(RF_ADD % "17e4b410.1 17dbf8ad.1 1a700145.1")) == []
     assert free(_folded(RF_ADD % "17e4b410.1")) == ["CL-RF1"]
+
+
+def _plan_header(root, name, owns, concurrency="parallel -- disjoint writers"):
+    path = pathlib.Path(root) / "agent" / "plans" / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        "# PLAN: %s\n\nStatus: approved\nConcurrency: %s\nOwns: %s\n\n## Boxes\n"
+        % (name, concurrency, owns),
+        encoding="utf-8",
+    )
+
+
+PLAN_STEER_CLUSTERS = [
+    {"id": "CL-OVER", "sigs": ["61616161"], "head": "plan-o O1", "files": "packages/cli/src/x.ts"},
+    {"id": "CL-FREE", "sigs": ["62626262"], "head": "plan-f F1", "files": "packages/www/src/y.ts"},
+]
+
+
+def _plan_steered(tmp_path, live):
+    planconc = wlfix.import_wl("wl_planconc")
+    _plan_header(tmp_path, "PLAN-live.md", "packages/cli/**")
+    facts: dict = {}
+    got = WN.steer_free(
+        facts,
+        list(PLAN_STEER_CLUSTERS),
+        tmp_path,
+        wlfix.ME,
+        [],
+        {},
+        red=dict,
+        overlap=lambda _clusters: {},
+        plans_live=lambda: planconc.LivePlans(live),
+    )
+    return [c["id"] for c in got], facts
+
+
+def test_a_cluster_a_live_plan_owns_is_dropped_and_the_free_one_listed(tmp_path):
+    """Worklist item #5fdb441a: the survey drops the cluster `block_plan_concurrency` would refuse on a live plan's Owns, so the refusal happens before the start."""
+    ids, facts = _plan_steered(tmp_path, {"PLAN-live.md": ["writer a1 (general-purpose)"]})
+    assert ids == ["CL-FREE"], facts
+    assert [row["id"] for row in facts["plan_steered"]] == ["CL-OVER"]
+    assert "packages/cli/**" in facts["plan_steered"][0]["plans"]
+
+
+def test_with_no_live_plan_both_clusters_are_listed(tmp_path):
+    """Control of the test above: the same clusters with no live plan are both offered."""
+    ids, facts = _plan_steered(tmp_path, {})
+    assert ids == ["CL-OVER", "CL-FREE"], facts
+    assert facts.get("plan_steered") == []

@@ -1574,11 +1574,68 @@ def overlap_cases(tmp):
     check("an injected overlap verdict steers its cluster", free_ids(facts), ["CL-P", "CL-G"])
 
 
+def plan_file(root, name, owns, concurrency="parallel -- disjoint writers"):
+    """A plan header under `root/agent/plans` with the two fields `wl_planconc.plan_x` reads."""
+    path = pathlib.Path(root) / "agent" / "plans" / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        "# PLAN: %s\n\nStatus: approved\nConcurrency: %s\nOwns: %s\n\n## Boxes\n"
+        % (name, concurrency, owns),
+        encoding="utf-8",
+    )
+
+
+def plan_cases(tmp):
+    """Plan-concurrency steering (worklist item #5fdb441a): a cluster `block_plan_concurrency` would refuse on a live plan's Owns or mutex is not offered."""
+    import wl_planconc as X
+
+    plan_file(tmp, "PLAN-live.md", "packages/cli/**")
+    plan_file(tmp, "PLAN-mutex.md", "scripts/gen/**", "exclusive -- one generator writer")
+
+    def live(**plans):
+        return lambda: X.LivePlans({k.replace("_", "-") + ".md": v for k, v in plans.items()})
+
+    facts = steered(tmp, red({}), plans_live=live(PLAN_live=["writer a1 (general-purpose)"]))
+    check(
+        "a cluster overlapping a live plan's Owns is not offered", free_ids(facts), ["CL-Q", "CL-G"]
+    )
+    check(
+        "the steered cluster names the refusal",
+        [
+            (row["id"], row["plans"].startswith("overlap:"))
+            for row in facts.get("plan_steered") or ()
+        ],
+        [("CL-P", True)],
+    )
+    check(
+        "a live exclusive plan steers the cluster under its Owns",
+        free_ids(steered(tmp, red({}), plans_live=live(PLAN_mutex=["lease #ab12cd34 worker:w"]))),
+        ["CL-P", "CL-Q"],
+    )
+    # Control: no live plan, every cluster is offered.
+    check(
+        "no live plan offers every cluster",
+        free_ids(steered(tmp, red({}), plans_live=live())),
+        ["CL-P", "CL-Q", "CL-G"],
+    )
+
+    def boom():
+        raise RuntimeError("roster blind")
+
+    facts = steered(tmp, red({}), plans_live=boom)
+    check(
+        "a live-plan read that raises steers nothing and is named",
+        (free_ids(facts), "plans: RuntimeError: roster blind" in (facts.get("steer_error") or "")),
+        (["CL-P", "CL-Q", "CL-G"], True),
+    )
+
+
 def main():
     parse_cases()
     for group in (
         red_area_cases,
         overlap_cases,
+        plan_cases,
         settled_ready_cases,
         staffing_source_cases,
         staffing_cases,
