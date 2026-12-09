@@ -3789,6 +3789,64 @@ def test_batch_a_lease_in_an_open_area_is_deferred_with_its_area_line(repo, tmp_
     assert marker["sha"] == "", "a held lease and an open area keep the marker where it was"
 
 
+# ---- worklist #e56c7d4e: an open area whose gate is green on the tip is closed before the batch defers on it ----
+#
+# Batch 8 of 2026-12-09 deferred 22 leases on family:ci-account (check:ci-account-backup) although that gate exited 0 on the tip: its repair lease landed directly with `land <id> --all`, which never reads the marker, and only a batch repair run used to close an area.
+
+
+def test_batch_an_open_area_green_on_the_tip_is_closed_before_it_defers(repo, tmp_path):
+    rules = [("check:area", ["f2.txt"], ["f2.txt", "bad"])]
+    gates, runs = fake_gates(tmp_path, rules=rules, per_path=False)
+    plant_marker(repo, sha="", open_delta={"check:area": "family:area"})
+    head = sh(repo, "rev-parse", "HEAD")
+    two = batch_lease(repo, "l2", {"f2.txt": "good\n"})
+    rc, lines = land_batch([two[0]], gates=gates)
+    assert not any(line.startswith("deferred:") for line in lines), lines
+    assert (
+        "recheck: the open area family:area read again at %s: check:area ok (run rc=0); closed, its leases land"
+        % head[:12]
+        in lines
+    ), lines
+    assert runs()[0] == ["check:area"], "the recheck is the first gate run, before any pick"
+    assert any(line.startswith("step picks l2 rc=0") for line in lines), lines
+    assert (repo / "f2.txt").exists(), "the lease the area held is picked"
+    assert rc == 0, lines
+    assert marker_of(repo)["open_delta"] == {}, "the area is closed in the marker"
+
+
+def test_control_an_open_area_still_red_on_the_tip_stays_open_and_defers(repo, tmp_path):
+    _write(repo, "f2.txt", "bad\n")
+    sh(repo, "add", "--", "f2.txt")
+    sh(repo, "commit", "-q", "-m", "feat: the red state", "--", "f2.txt")
+    rules = [("check:area", ["f2.txt", "f3.txt"], ["f2.txt", "bad"])]
+    gates, _runs = fake_gates(tmp_path, rules=rules, per_path=False)
+    plant_marker(repo, sha="", open_delta={"check:area": "family:area"})
+    three = batch_lease(repo, "l3", {"f3.txt": "x\n"})
+    rc, lines = land_batch([three[0]], gates=gates)
+    assert rc == 1, lines
+    assert any(
+        line.startswith("recheck: the open area family:area read again at")
+        and "check:area red" in line
+        and "still open" in line
+        for line in lines
+    ), lines
+    held = [line for line in lines if line.startswith("deferred: lease l3")]
+    assert held, lines
+    assert "touches the open area family:area" in held[0], lines
+    assert not (repo / "f3.txt").exists()
+    assert marker_of(repo)["open_delta"] == {"check:area": "family:area"}, "still red, still open"
+
+
+def test_control_an_open_area_holding_no_lease_is_not_read_again(repo, tmp_path):
+    rules = [("check:area", ["f2.txt"], ["f2.txt", "bad"])]
+    gates, runs = fake_gates(tmp_path, rules=rules, per_path=False)
+    plant_marker(repo, sha="", open_delta={"check:area": "family:area"})
+    one = batch_lease(repo, "l1", {"f1.txt": "x\n"})
+    _rc, lines = land_batch([one[0]], gates=gates)
+    assert not any(line.startswith("recheck:") for line in lines), lines
+    assert runs() == [["check:area"]], "only the batch's own gate run after the picks reads it"
+
+
 def test_batch_a_queue_repair_mark_admits_its_lease_into_the_open_area(repo, tmp_path, monkeypatch):
     rules = [("check:area", ["f2.txt"], True)]
     gates, _runs = fake_gates(tmp_path, rules=rules, per_path=False)

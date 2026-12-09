@@ -3671,6 +3671,87 @@ def _batch_accepts(landed, run, judged):
     return red, blind
 
 
+def _recheck_open_areas(live, gates, lock, marker, limiting, leases, selects, emit):
+    """READ AN OPEN AREA AGAIN ON THE TIP BEFORE IT HOLDS A LEASE (worklist #e56c7d4e). Only a batch's gate run after its picks used to close an area, so a repair landed outside a batch (`land <id> --all`, a main-checkout commit with a `Land-Repair:` trailer, a hand fix) left its area open, and a batch whose leases that area holds landed nothing and read nothing: batch 8 of 2026-12-09 deferred 22 leases on family:ci-account while check:ci-account-backup exited 0 on the tip. Every area of `limiting` that would hold one of `leases` (`land_delta.blocked`) has its open gates (no `RECORD_STATE_GATES` gate, none the marker's base pair already reads red at this HEAD) run once with the land lock released, by the same runner as the batch's gate run (`Gates.run_only`, bounded by its timeout). A gate that reads `ok` in a run that finished, with HEAD where it was, leaves the marker under the land lock (read again first, `_marker_now`, so a row another land changed meanwhile is kept); any other verdict keeps its area open and its leases deferred. One `recheck:` line per area names each gate, its verdict and the run's rc. Returns `({gate: area} closed, refusal)`."""
+    holding = {
+        area
+        for area in sorted(set(limiting.values()))
+        if land_delta.blocked(leases, {g: a for g, a in limiting.items() if a == area}, selects)
+    }
+    head = git(live, "rev-parse", "HEAD").stdout.strip()
+    known_red = (
+        {g for g, s in marker.base_known.items() if s in land_delta.RED_STATUSES}
+        if marker.base_sha and marker.base_sha == head
+        else set()
+    )
+    want = {
+        g: a
+        for g, a in limiting.items()
+        if a in holding and g not in land_delta.RECORD_STATE_GATES and g not in known_red
+    }
+    for area in sorted(holding):
+        already = sorted(g for g, a in limiting.items() if a == area and g in known_red)
+        if already:
+            emit(
+                "recheck: the open area %s: %s already read red at %s, so not run again"
+                % (area, ", ".join(already), head[:12])
+            )
+    if not want:
+        return {}, ""
+    lock.release()
+    done = gates.run_only(sorted(want))
+    refusal = lock.take(LAND_WAIT)
+    if refusal:
+        return {}, refusal
+    seen = git(live, "rev-parse", "HEAD").stdout.strip()
+    verdicts = done.verdicts or {}
+    why = ""
+    if not done.finished:
+        why = "the run %s, so nothing is closed" % done.why
+    elif seen != head:
+        why = "another land moved the checkout from %s to %s meanwhile, so nothing is closed" % (
+            head[:12],
+            seen[:12],
+        )
+    closing = (
+        {g: a for g, a in want.items() if verdicts.get(g) == land_delta.GREEN_STATUS}
+        if not why
+        else {}
+    )
+    gone = {}
+    if closing:
+        now = _marker_now(live, marker)
+        gone = {g: a for g, a in closing.items() if now.open_delta.get(g) == a}
+        after = now._replace(open_delta={g: a for g, a in now.open_delta.items() if g not in gone})
+        if gone and not _write_marker(live, after, emit):
+            gone, why = {}, "the green marker could not be written, so nothing is closed"
+    for area in sorted(set(want.values())):
+        rows = sorted(g for g, a in want.items() if a == area)
+        read = ", ".join(
+            "%s %s"
+            % (
+                g,
+                "red"
+                if verdicts.get(g) in land_delta.RED_STATUSES
+                else verdicts.get(g) or "no verdict",
+            )
+            for g in rows
+        )
+        still = [g for g, a in limiting.items() if a == area and g not in gone]
+        emit(
+            "recheck: the open area %s read again at %s: %s (run rc=%d); %s%s"
+            % (
+                area,
+                head[:12],
+                read,
+                done.rc,
+                "closed, its leases land" if not still else "still open",
+                "; %s" % why if why else "",
+            )
+        )
+    return gone, ""
+
+
 def _gate_cycle(gates, touched, base, open_delta, emit):
     """One run of `touched`, judged; a run that did not finish is followed by ONE run of the gates it left unjudged. Returns `(cycle, verdicts, findings, cut)`: `cut` are the gates whose verdict came from a run that did not finish, which judge this batch and are never persisted."""
     if not touched:
@@ -4166,6 +4247,26 @@ def _land_batch_locked(leases, me, run, **kw):
             % own_problem
         )
     try:
+        # An open area whose gates read green on the tip is closed before it holds a lease (worklist #e56c7d4e).
+        if limiting:
+            closed, refusal = _recheck_open_areas(
+                live,
+                gates,
+                lock,
+                marker,
+                limiting,
+                [delta_lease(item) for item in leases],
+                own,
+                emit,
+            )
+            if refusal:
+                emit("refused: %s; nothing was picked" % refusal)
+                return 1
+            if closed:
+                marker = marker._replace(
+                    open_delta={g: a for g, a in marker.open_delta.items() if g not in closed}
+                )
+                limiting = {g: a for g, a in limiting.items() if g not in closed}
         held = (
             land_delta.blocked(
                 [delta_lease(item) for item in leases],
