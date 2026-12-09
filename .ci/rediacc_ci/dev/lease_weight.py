@@ -10,6 +10,8 @@ WHAT IT DOES. Every scope this module makes is `systemd-run --user --scope` with
 LIMITS. Derived from MemTotal unless set: `MemoryMax` = 40%, `MemorySwapMax` = 6.25% (24.4 / 3.8 GiB on a 61 GiB host); the scope carries no ManagedOOMPreference: on 2026-12-09 `avoid` made systemd-oomd kill the operator's desktop app and the session bus instead of the landing check. The oomd policy rides the memory cap and is measured on systemd 259: `systemd-run --user --scope` accepts all three properties, `oomctl` lists the scope as monitored, and a test scope throttled to 48% pressure was killed by oomd on its own 20% limit after its 5 s duration (journal: `Killed .../run-p2277167-i203480381.scope due to memory pressure for ... being 48.81% > 20.00% for > 5s`); a leaf scope is its own kill candidate. The measurement behind the caps: libvirt's `machine.slice` is capped at 28 GiB (about 46% of that host), the largest single gate peak in `.ci/cache/gate-durations.json` is 8.4 GiB (`check:ci-account-backup` at 24 workers; `check:test-cli` 7.3 GiB at 13), and the 24 largest gate peaks sum to 76 GiB, which is why an uncapped full run can overrun the host. The ci runner reads the scope's limit back (`scripts/lib/host-memory.mjs`), admits gates only into 75% of the headroom left under it, and sizes an elastic gate's worker grant by memory as well as cores (`scripts/ci-runner/pool.ts`, `WORKER_MB` per granted worker). `REDIACC_SCOPE_MEMORY_MAX` and `REDIACC_SCOPE_MEMORY_SWAP_MAX` override one each, in systemd's syntax (`20G`, `512M`, a byte count, or `infinity`).
 
 FALLBACK. When MemTotal is unreadable and no override is set, no memory cap can be derived: a lease keeps its CPU-weight scope, a `--heavy` run goes unscoped, and one stderr line says so. When `systemd-run` is missing, the user manager does not delegate the controllers the scope needs, or there is no user session bus (CI runners, containers), the command runs unwrapped, still with the worker cap of a lease, and one line on stderr says why.
+
+NESTING AND THE GUARD. A run already inside a memory-capped `run-*.scope` (read from `/proc/self/cgroup` and that scope's `memory.max`, `in_capped_scope`) or carrying `REDIACC_LEASE_WEIGHTED` runs as it is, so a wrapped command that starts another wrapped command makes one scope, not two. Agent shells run in the terminal pane's own scope, which carries no cap, so a bare `npx vitest` there runs uncapped: the pre-bash guard `block_uncapped_heavy_run` refuses each heavy run (`heavy_reason`: vitest, pytest, tsc, esbuild, `astro build`, a gate, test, build or lint npm script, `tsx scripts/gates/...`) whenever this module could cap it (`cap_blocker` is None) and the agent's shell is not already capped, and names the wrapped form `python3 <root>/.ci/rediacc_ci/dev/lease_weight.py --heavy <root> <command>` (`capped_form`). `npm run ci` and `npm run ci:quick` wrap themselves in package.json; `vm` and `vm:check` are never heavy.
 """
 
 from __future__ import annotations
@@ -17,6 +19,7 @@ from __future__ import annotations
 import os
 import pathlib
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -114,6 +117,99 @@ def has_bus(env):
     return bool(run) and (pathlib.Path(run) / "bus").is_socket()
 
 
+# --- the one predicate the wrapper and block_uncapped_heavy_run share: what is heavy, and what is already capped ---
+
+SCOPE_NAME = re.compile(r"^run-[A-Za-z0-9_.-]+\.scope$")
+HEAVY_TOOLS = ("vitest", "pytest", "tsc", "esbuild")
+# Build-like subcommands of a site or bundle tool; `astro dev` and `vite preview` are servers, not runs to cap.
+HEAVY_SUBCOMMANDS = {"astro": ("build", "check"), "vite": ("build",)}
+# An npm script by name: the gate, test, build and typecheck families. `vm` and `vm:*` stay unwrapped (UNWEIGHTED_VERBS's reason).
+HEAVY_SCRIPT = re.compile(r"^(?:check|test|build|typecheck|lint|ci)(?::.*)?$")
+# Scripts whose package.json body already runs through `lease_weight.py --heavy`.
+SELF_CAPPED_SCRIPTS = ("ci", "ci:quick")
+HEAVY_SCRIPT_PATHS = ("scripts/gates/", "scripts/ci-runner/run.ts")
+LIGHT_FLAGS = frozenset({"--version", "-v", "-V", "--help", "-h"})
+# npm options that take a value, so the word after them is not the subcommand.
+NPM_VALUE_OPTIONS = frozenset({"--prefix", "-C", "--workspace", "-w", "--loglevel", "--cache"})
+
+
+def in_capped_scope(proc_cgroup="/proc/self/cgroup", cgroup_root="/sys/fs/cgroup"):
+    """True when this process sits inside a `run-*.scope` (what `systemd-run --scope` makes) whose cgroup carries a memory limit (`memory.max` other than `max`), at its own level or in a parent scope; False when the cgroup is unreadable."""
+    try:
+        line = pathlib.Path(proc_cgroup).read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return False
+    path = next((ln.split(":", 2)[2] for ln in line if ln.startswith("0::")), "")
+    parts = [p for p in path.split("/") if p]
+    for depth in range(len(parts), 0, -1):
+        if not SCOPE_NAME.match(parts[depth - 1]):
+            continue
+        try:
+            limit = (pathlib.Path(cgroup_root, *parts[:depth]) / "memory.max").read_text().strip()
+        except OSError:
+            continue
+        if limit and limit != "max":
+            return True
+    return False
+
+
+def cap_blocker(env, which, controllers, mem_total, bus=None):
+    """None when a `--heavy` run would get a memory-capped scope here, else the reason it would run unscoped: the same conditions `plan` falls back on, so the guard never demands a wrap the wrapper cannot make."""
+    try:
+        if not memory_limits(env, mem_total):
+            return "no memory limit is known (MemTotal unreadable, no override)"
+    except ValueError as exc:
+        return str(exc)
+    if not which("systemd-run"):
+        return "systemd-run not found"
+    if "memory" not in controllers:
+        return "memory controller not delegated to the user manager"
+    if not (has_bus(env) if bus is None else bus):
+        return "no user session bus"
+    return None
+
+
+def heavy_reason(name, argv):
+    """What makes one run heavy (`vitest`, `pytest`, `tsc`, `esbuild`, `astro build`, `npm run check:x`, `tsx scripts/gates/x.ts`), or None for a light one. `name` is the run's command word as typed (a path keeps its basename), `argv` the words after it; launchers (`npx`, `npm exec`) are not judged here, the command they start is. A run asking only for a version or help is light."""
+    base = name.rsplit("/", 1)[-1]
+    args = list(argv)
+    if args and set(args) <= LIGHT_FLAGS:
+        return None
+    if base in HEAVY_TOOLS:
+        return base
+    if base in HEAVY_SUBCOMMANDS:
+        sub = next((a for a in args if not a.startswith("-")), "")
+        return "%s %s" % (base, sub) if sub in HEAVY_SUBCOMMANDS[base] else None
+    if re.match(r"^python[0-9.]*$", base) and args[:2] == ["-m", "pytest"]:
+        return "pytest"
+    if base == "uv" and args[:1] == ["run"] and "pytest" in args[1:3]:
+        return "pytest"
+    if base in ("tsx", "node"):
+        script = next((a for a in args if not a.startswith("-")), "")
+        return "%s %s" % (base, script) if script.startswith(HEAVY_SCRIPT_PATHS) else None
+    if base != "npm":
+        return None
+    k = 0
+    while k < len(args) and args[k].startswith("-"):
+        k += 2 if args[k] in NPM_VALUE_OPTIONS else 1
+    if k >= len(args):
+        return None
+    verb = args[k]
+    if verb in ("test", "t", "tst"):
+        return "npm test"
+    if verb in ("run", "run-script", "rum", "urn"):
+        script = next((a for a in args[k + 1 :] if not a.startswith("-")), "")
+        heavy = HEAVY_SCRIPT.match(script) and script not in SELF_CAPPED_SCRIPTS
+        return "npm run %s" % script if heavy else None
+    return None
+
+
+def capped_form(root, words):
+    """The wrapped spelling of one run, ready to paste: `python3 <root>/.ci/rediacc_ci/dev/lease_weight.py --heavy <root> <words>`."""
+    script = str(pathlib.Path(root, ".ci/rediacc_ci/dev/lease_weight.py"))
+    return shlex.join(["python3", script, "--heavy", str(root), *words])
+
+
 def plan(
     argv,
     root,
@@ -124,10 +220,11 @@ def plan(
     heavy=False,
     is_lease=is_lease_root,
     bus=None,
+    scoped=False,
 ):
     """The (argv, env, note) to run. A lease root (unless the verb is `vm:check`) or a `heavy` run is wrapped in one user scope carrying the memory limits, plus the low CPU weight for a lease; anything else, or a run already inside such a scope, is unchanged. `note` is the one stderr line of a fallback, else None; it is also set when no memory limit is known (MemTotal unreadable, no override), where a heavy run goes unscoped and a lease keeps its CPU-weight scope without a memory cap."""
     env = dict(env)
-    if env.get(MARK):
+    if env.get(MARK) or scoped:
         return list(argv), env, None
     lease = is_lease(root) and not any(a in UNWEIGHTED_VERBS for a in argv[1:2])
     if not (lease or heavy):
@@ -165,7 +262,12 @@ def plan(
         return list(argv), env, "lease_weight: no user session bus" + tail
     props = ([WEIGHT] if lease else []) + memory
     flags = [x for p in props for x in ("-p", p)]
-    return [runner, "--user", "--scope", "--quiet", *flags, *argv], env, uncapped
+    # `--expand-environment=no`: systemd-run otherwise expands `${...}` in the command (systemd 254+), corrupting a wrapped `sh -c` script.
+    return (
+        [runner, "--user", "--scope", "--quiet", "--expand-environment=no", *flags, *argv],
+        env,
+        uncapped,
+    )
 
 
 def finish(rc, cmd):
@@ -195,6 +297,7 @@ def main(argv):
             delegated_controllers(),
             mem_total_bytes(),
             heavy=heavy,
+            scoped=in_capped_scope(),
         )
     except ValueError as exc:
         sys.stderr.write("lease_weight: %s\n" % exc)

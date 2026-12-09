@@ -244,6 +244,8 @@ def test_main_runs_the_fallback_unscoped_and_returns_the_exit_code(tmp_path, cap
     """The real entry with no systemd-run on PATH: the command runs, its exit code comes back, and stderr holds exactly the one fallback line."""
     monkeypatch.setattr(lw.shutil, "which", lambda _n: None)
     monkeypatch.delenv(lw.MARK, raising=False)
+    # The suite itself may run inside a capped scope (a landing check, a wrapped pytest), where main() never wraps.
+    monkeypatch.setattr(lw, "in_capped_scope", lambda: False)
     rc = lw.main(["lease_weight.py", "--heavy", str(tmp_path), "sh", "-c", "exit 7"])
     assert rc == 7
     err = capfd.readouterr().err
@@ -253,6 +255,7 @@ def test_main_runs_the_fallback_unscoped_and_returns_the_exit_code(tmp_path, cap
 def test_main_refuses_a_malformed_override(tmp_path, capfd, monkeypatch):
     monkeypatch.setenv("REDIACC_SCOPE_MEMORY_MAX", "lots")
     monkeypatch.delenv(lw.MARK, raising=False)
+    monkeypatch.setattr(lw, "in_capped_scope", lambda: False)
     assert lw.main(["lease_weight.py", "--heavy", str(tmp_path), "true"]) == 2
     assert "REDIACC_SCOPE_MEMORY_MAX" in capfd.readouterr().err
 

@@ -1,0 +1,261 @@
+#!/usr/bin/env python3
+"""Control harness for block_uncapped_heavy_run, driven through the live dispatcher in a scratch project.
+
+Rows are (name, command, expect_blocked[, stderr text a refusal must carry]) judged from a shell in an uncapped pane scope on a host where a cap can be made (the `uncapped` probe). Two more probes answer every heavy row the other way: a shell already inside a capped `run-*.scope`, and a host where no cap can be made (CI, a container). The guard's DEFECT is planted in a COPY the dispatcher-less runner execs (never over the guard file), must turn at least one row, and the rows must answer both ways, so a guard that stopped running cannot leave this green.
+"""
+
+import importlib
+import json
+import os
+import pathlib
+import shutil
+import sys
+import tempfile
+
+import _hookpath
+
+from rediacc_hooks.guards import _harness
+
+HERE = pathlib.Path(__file__).resolve().parent
+DISPATCH = str(HERE.parent / "dispatch.py")
+GUARD = HERE / "block_uncapped_heavy_run.py"
+_ = _hookpath
+
+WRAP = "lease_weight.py --heavy /ROOT"
+
+ROWS = [
+    # Heavy shapes, each seen allowed before the guard (2026-12-09: all ran in the pane scope).
+    (
+        "npx vitest from a package dir",
+        "cd packages/cli && npx vitest run src/x.test.ts",
+        True,
+        WRAP + " npx vitest run src/x.test.ts",
+    ),
+    (
+        "npx --yes tsc behind timeout",
+        "timeout 600 npx --yes tsc --noEmit -p packages/cli/tsconfig.json",
+        True,
+        "(tsc)",
+    ),
+    ("bare vitest", "vitest run", True),
+    ("node_modules vitest", "./node_modules/.bin/vitest run", True),
+    ("npm exec vitest", "npm exec -- vitest run", True),
+    (
+        "pytest by the toolchain path",
+        ".ci/cache/toolchain/uv-tools/bin/pytest -q .ci/rediacc_ci/tests/test_x.py | tail -3",
+        True,
+        "(pytest)",
+    ),
+    ("python3 -m pytest", "python3 -m pytest -q x.py", True),
+    ("sudo pytest", "sudo -E pytest -q x.py", True),
+    ("uv run pytest", "uv run pytest -q", True),
+    ("npm gate script", "npm run check:ci-workflows", True, "(npm run check:ci-workflows)"),
+    ("npm test in a package", "npm --prefix packages/cli test", True),
+    ("npm run build in www", "cd packages/www && npm run build", True),
+    ("npm run typecheck", "npm run typecheck", True),
+    (
+        "npx tsx gate script",
+        "npx tsx scripts/gates/check-x.ts",
+        True,
+        "(tsx scripts/gates/check-x.ts)",
+    ),
+    ("tsx ci runner", "npx tsx scripts/ci-runner/run.ts --only check:x", True),
+    ("npx esbuild", "npx esbuild src/a.ts --bundle", True),
+    ("npx astro build", "npx astro build", True, "(astro build)"),
+    ("heavy inside bash -c", "bash -c 'npx vitest run'", True),
+    ("heavy after a light command", "git status && npx tsc --noEmit", True),
+    ("heavy in a substitution", "echo $(npx vitest run 2>&1 | tail -1)", True),
+    ("background heavy run", "nohup npx vitest run > /tmp/v.log 2>&1 &", True),
+    # Light commands and the forms that already run capped.
+    ("git status", "git status --short", False),
+    ("grep for vitest", "grep -rn vitest packages/cli/package.json", False),
+    ("worklist tool", "python3 .claude/hooks/stop/worklist.py --list --open d778be9d", False),
+    ("land queue", "./run.sh worktree land --queue d-1 --me d", False),
+    ("short python script", "python3 -c 'print(1)'", False),
+    ("npm run ci wraps itself", "npm run ci -- --narrow", False),
+    ("npm run ci:quick wraps itself", "npm run ci:quick", False),
+    ("vm:check is exempt", "npm run vm:check -- --changed", False),
+    ("vm is exempt", "npm run vm -- status", False),
+    (
+        "the wrapped form",
+        "python3 .ci/rediacc_ci/dev/lease_weight.py --heavy . npx vitest run",
+        False,
+    ),
+    (
+        "the wrapped form after a cd",
+        "cd packages/cli && python3 /ROOT/.ci/rediacc_ci/dev/lease_weight.py --heavy /ROOT pytest -q",
+        False,
+    ),
+    ("tsc --version", "npx tsc --version", False),
+    ("vitest --help", "npx vitest --help", False),
+    ("gen-docs", "npx tsx scripts/gen/gen-docs.ts --write", False),
+    ("npm install", "npm install", False),
+    ("biome on a file", "npx biome check a.ts", False),
+    ("vitest named in an echo", "echo 'run npx vitest later'", False),
+]
+
+# Every heavy row under the other two probes: allowed.
+OTHER_PROBES = ("capped", "nocap")
+
+PANE = "user.slice/user-1000.slice/user@1000.service/app.slice/tmux-spawn-1.scope"
+RUN_SCOPE = "user.slice/user-1000.slice/user@1000.service/app.slice/run-p1-i2.scope"
+
+
+def _probe(root, name, path, limit, available):
+    d = root / name
+    (d / "sys-fs-cgroup" / path).mkdir(parents=True)
+    (d / "sys-fs-cgroup" / path / "memory.max").write_text(limit + "\n")
+    (d / "proc-self-cgroup").write_text("0::/%s\n" % path)
+    if available:
+        (d / "available").write_text("")
+
+
+def world():
+    root = pathlib.Path(tempfile.mkdtemp(prefix="uncapped-heavy-"))
+    (root / ".git").mkdir()
+    (root / "packages" / "cli").mkdir(parents=True)
+    (root / "packages" / "www").mkdir(parents=True)
+    _probe(root, "uncapped", PANE, "max", True)
+    _probe(root, "capped", RUN_SCOPE, "26214400000", True)
+    _probe(root, "nocap", PANE, "max", False)
+    return root
+
+
+def run(command, root, probe="uncapped"):
+    env = dict(os.environ, CLAUDE_PROJECT_DIR=str(root), REDIACC_CAP_PROBE_ROOT=str(root / probe))
+    payload = {
+        "tool_name": "Bash",
+        "cwd": str(root),
+        "tool_input": {"command": command.replace("/ROOT", str(root))},
+    }
+    proc = _harness.run(
+        [sys.executable, DISPATCH, "block_uncapped_heavy_run"],
+        input=json.dumps(payload),
+        capture_output=True,
+        text=True,
+        check=False,
+        env=env,
+        cwd=str(root),
+    )
+    return proc.returncode != 0, proc.stderr
+
+
+# The planted copy: the guard's source with DEFECT applied, exec'd in a process of its own, so neither the guard file nor the module the mutation gate redirects is involved.
+BROKEN_RUNNER = (
+    "import sys; sys.path.insert(0, %r)\n"
+    "from rediacc_hooks import hookio\n"
+    "src = open(%r, encoding='utf-8').read()\n"
+    "old, new = %r\n"
+    "head, sep, tail = src.rpartition(old)\n"
+    "assert sep, 'DEFECT no longer applies'\n"
+    "ns = {'__name__': 'broken', '__file__': %r}\n"
+    "exec(compile(head + new + tail, 'broken', 'exec'), ns)\n"
+    "ev = hookio.Event(sys.stdin.read())\n"
+    "rc = ns['run'](ev)\n"
+    "sys.stderr.write(ev.result(rc)[2])\n"
+    "sys.exit(rc)\n"
+)
+
+
+def run_broken(command, root, defect, probe="uncapped"):
+    env = dict(os.environ, CLAUDE_PROJECT_DIR=str(root), REDIACC_CAP_PROBE_ROOT=str(root / probe))
+    payload = {
+        "tool_name": "Bash",
+        "cwd": str(root),
+        "tool_input": {"command": command.replace("/ROOT", str(root))},
+    }
+    code = BROKEN_RUNNER % (str(HERE.parents[1]), str(GUARD), defect, str(GUARD))
+    proc = _harness.run(
+        [sys.executable, "-c", code],
+        input=json.dumps(payload),
+        capture_output=True,
+        text=True,
+        check=False,
+        env=env,
+        cwd=str(root),
+    )
+    if proc.returncode not in (0, 2):
+        raise SystemExit("broken-copy runner crashed: %s" % proc.stderr[-800:])
+    return proc.returncode != 0, proc.stderr
+
+
+def judge(root, runner=None, defect=None):
+    fails = blocked = 0
+    for name, command, want, *needle in ROWS:
+        got, err = run(command, root) if runner is None else runner(command, root, defect)
+        blocked += got
+        ok = got == want and (
+            runner is not None
+            or not want
+            or all(n.replace("/ROOT", str(root)) in err for n in needle)
+        )
+        fails += not ok
+        print(
+            "%-44s want=%-9s got=%-9s %s"
+            % (
+                name,
+                "BLOCKED" if want else "allowed",
+                "BLOCKED" if got else "allowed",
+                "ok" if ok else "*** FAIL ***",
+            )
+        )
+        if not ok and err:
+            print("    stderr: %s" % err.strip().splitlines()[:3])
+    return fails, blocked
+
+
+def main():
+    root = world()
+    try:
+        fails, blocked = judge(root)
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+    if blocked == 0 or blocked == len(ROWS):
+        print(
+            "*** FAIL *** %d of %d rows blocked: the guard answered the same way on every input"
+            % (blocked, len(ROWS)),
+            file=sys.stderr,
+        )
+        fails += 1
+    root = world()
+    try:
+        for probe in OTHER_PROBES:
+            for name, command, want, *_n in ROWS:
+                if not want:
+                    continue
+                got, _err = run(command, root, probe)
+                print(
+                    "%-44s probe=%-8s want=allowed got=%-9s %s"
+                    % (
+                        name,
+                        probe,
+                        "BLOCKED" if got else "allowed",
+                        "*** FAIL ***" if got else "ok",
+                    )
+                )
+                fails += got
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+    defect = importlib.import_module("rediacc_hooks.guards.block_uncapped_heavy_run").DEFECT
+    old = defect[0]
+    source = GUARD.read_text()
+    if source.count(old) != 2:
+        print(
+            "*** FAIL *** the DEFECT text must be in the guard twice, once as the declaration and once as the code",
+            file=sys.stderr,
+        )
+        return 1
+    root = world()
+    try:
+        planted_fails, _ = judge(root, run_broken, defect)
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+    if planted_fails == 0:
+        print("*** FAIL *** the planted DEFECT turned no row", file=sys.stderr)
+        fails += 1
+    print("FAILURES: %d" % fails)
+    return 1 if fails else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
