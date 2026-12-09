@@ -95,20 +95,25 @@ def ordered(text: str) -> list[str]:
 # ------------------------------------------------------------ the settings block
 # `## Settings` above `## Promoted` holds ONE fenced block, info string `stop-hook`, of `key: value` lines with an optional ` -- <note>`. It is the single switchboard for the Stop hook; a reader that doubts anything falls back to the fail-safe value.
 #
-# agent/plans/PLAN-simple-two-tree-loop.md B5 (ruling 11): the block takes ONE key, `effort`, and refuses every other line by name with the line to delete. The level's bundle in .claude/config/effort.json (`wl_effort.bundle`) decides judge, cadence, agent_hint and agent_pushback, and nothing in the fence overrides them. commit_remind_min (wl_checks.COMMIT_REMIND_MIN) is fixed in code, and there is no writer limit to set (agent/plans/PLAN-unlimited-writers.md). A missing or bad `effort:` line is `on` (wl_effort.FAILSAFE): every check. `effort: off` is the pause level and keeps only the FLOOR (wl_floor); `--queue-set` writes it only with a `pause: <why>` note. Any other word, a name of the retired dial included, is refused with a message naming `off|on`.
+# agent/plans/PLAN-simple-two-tree-loop.md B5 (ruling 11) gave the block ONE key, `effort`; ruling R3 of agent/plans/PLAN-local-load-github-feed.md (ASKED:2026-12-09T10:04Z) adds `vm_legs` beside it. Every other line is refused by name with the line to delete. The level's bundle in .claude/config/effort.json (`wl_effort.bundle`) decides judge, cadence, agent_hint and agent_pushback, and nothing in the fence overrides them. commit_remind_min (wl_checks.COMMIT_REMIND_MIN) is fixed in code, and there is no writer limit to set (agent/plans/PLAN-unlimited-writers.md). A missing or bad `effort:` line is `on` (wl_effort.FAILSAFE): every check. `effort: off` is the pause level and keeps only the FLOOR (wl_floor); `--queue-set` writes it only with a `pause: <why>` note. Any other word, a name of the retired dial included, is refused with a message naming `off|on`.
 
 SETTINGS_HEADING = "## Settings"
 SETTINGS_FENCE = "stop-hook"
 EFFORT_KEY = "effort"
 # The bundle switches typed as on|off when a bundle value is checked (`resolve`). Never fence keys.
 BOOL_KEYS = ("cadence", "agent_hint", "agent_pushback")
-# Keys whose value is one word from a fixed set: the effort levels, and the judge modes a bundle may name.
+# Where vm:check proves an external leg (an e2e suite on a fleet of its own), ruling R3 of agent/plans/PLAN-local-load-github-feed.md: `local` runs every leg on the ops VMs; `github` skips it and lets the green GitHub e2e job of the same head, mapped through `ci_jobs` in .ci/config/proof-tiers.json, stand in for it at the ready flip; `compare` runs it locally and reports where GitHub disagrees.
+VM_LEGS_KEY = "vm_legs"
+VM_LEGS = ("local", "compare", "github")
+VM_LEGS_DEFAULT = "github"
+# Keys whose value is one word from a fixed set: the effort levels, the vm_legs modes, and the judge modes a bundle may name.
 CHOICE_KEYS = {
     EFFORT_KEY: wl_effort.LEVELS,
+    VM_LEGS_KEY: VM_LEGS,
     "judge": wl_effort.JUDGE_MODES,
 }
 # The fence keys. A literal tuple: check:ci-scope-mirrors reads it as the oracle of CLAUDE.md's `pr.queue-switches` list.
-SETTINGS_KEYS = ("effort",)
+SETTINGS_KEYS = ("effort", "vm_legs")
 # The switches the level resolves and the fence never names, in the render order of the in-flight mode line after `effort`.
 BUNDLE_KEYS = ("judge", "cadence", "agent_hint", "agent_pushback")
 KNOWN_KEYS = SETTINGS_KEYS + BUNDLE_KEYS
@@ -119,9 +124,10 @@ _SOLO = re.compile(r"[ \t]--[ \t]+solo[ \t]*$")
 
 @dataclasses.dataclass(frozen=True)
 class Settings:
-    """The effective switches, resolved from the effort level and its bundle. `notes` maps `effort` to the note after ` -- ` on its line. The field defaults are the `on` bundle, the fail-safe level."""
+    """The effective switches: `effort` and `vm_legs` as the fence sets them, the rest resolved from the effort level and its bundle. `notes` maps a fence key to the note after ` -- ` on its line. The field defaults are the `on` bundle, the fail-safe level, and `vm_legs` at `github`."""
 
     effort: str = wl_effort.FAILSAFE
+    vm_legs: str = VM_LEGS_DEFAULT
     # `off`, `core` (the judge without riders: no regression sweep, deferral audit, settle or admission sections) or `full`.
     judge: str = "full"
     cadence: bool = True
@@ -133,9 +139,17 @@ class Settings:
 _DEFAULTS = Settings()
 
 
+def _only_ones() -> str:
+    return " and ".join(SETTINGS_KEYS)
+
+
 def refusal(key: str, line: str) -> str:
-    """The refusal of a fence line naming anything but `effort`: the key by name and the line to delete."""
-    return "%r is not a setting (effort is the only one); delete the line `%s`" % (key, line)
+    """The refusal of a fence line naming a key outside `SETTINGS_KEYS`: the key by name and the line to delete."""
+    return "%r is not a setting (the only ones are %s); delete the line `%s`" % (
+        key,
+        _only_ones(),
+        line,
+    )
 
 
 def _value(key: str, raw: str):
@@ -243,7 +257,7 @@ def _scan(text: str):
 
 
 def _parse(text: str) -> tuple[Settings, list[str], set[str]]:
-    """(settings, problems, the keys the block set validly). A line naming any key but `effort` is a problem naming the key and the line to delete, and changes nothing."""
+    """(settings, problems, the keys the block set validly). A line naming a key outside `SETTINGS_KEYS` is a problem naming the key and the line to delete, and changes nothing."""
     block, problems = _scan(text)
     problems = list(problems)
     found: dict[str, list[tuple[str, str | None]]] = {}
@@ -273,11 +287,12 @@ def _parse(text: str) -> tuple[Settings, list[str], set[str]]:
                 notes[key] = rows[0][1]
     level = values.get(EFFORT_KEY, wl_effort.FAILSAFE)
     got, resolved = resolve(level)
-    return dataclasses.replace(got, notes=notes), problems + resolved, set(values)
+    fence = {k: v for k, v in values.items() if k != EFFORT_KEY}
+    return dataclasses.replace(got, notes=notes, **fence), problems + resolved, set(values)
 
 
 def settings(text: str) -> tuple[Settings, list[str]]:
-    """The effective settings of a QUEUE.md text and the problems found. A missing section is all defaults and no problem; a bad `effort:` value is `on`, and a line naming any other key is refused by name."""
+    """The effective settings of a QUEUE.md text and the problems found. A missing section is all defaults and no problem; a bad `effort:` value is `on`, a bad `vm_legs:` value is `github`, and a line naming any other key is refused by name."""
     got, problems, _set = _parse(text)
     return got, ["%s: %s" % (QUEUE_REL, p) for p in problems]
 
@@ -328,12 +343,12 @@ def _line(key: str, value, note: str | None) -> str:
 
 
 def set_settings(text: str, updates: dict[str, str], note: str | None = None) -> str:
-    """`text` with `updates` ({key: raw value}) written into the settings fence. `effort` is the only key. Only the fence's lines change: the `effort` line is replaced (later duplicates of it dropped) or appended, every other byte stays. An EMPTY value removes the line, so the fail-safe level `on` decides. An absent section is created above `## Promoted` with the `effort` line.
+    """`text` with `updates` ({key: raw value}) written into the settings fence. The keys are `SETTINGS_KEYS` (`effort`, `vm_legs`). Only the fence's lines change: each updated key's line is replaced (later duplicates of it dropped) or appended, every other byte stays. An EMPTY value removes the line, so the default decides (`on` for `effort`, `github` for `vm_legs`). An absent section is created above `## Promoted` with an `effort` line and the updated keys' lines.
 
-    `note` is attached to the updated line. Without it, the line keeps its note when its value is unchanged and loses it when the value changes (a stale reason is worse than none). ValueError, nothing written, for any key but `effort` (refused by name), a bad value, a multi-line note, or a structurally broken block (section below Promoted, a second or unclosed fence)."""
+    `note` is attached to each updated line. Without it, a line keeps its note when its value is unchanged and loses it when the value changes (a stale reason is worse than none). ValueError, nothing written, for a key outside `SETTINGS_KEYS` (refused by name), a bad value, a multi-line note, or a structurally broken block (section below Promoted, a second or unclosed fence)."""
     for key in updates:
         if key not in SETTINGS_KEYS:
-            raise ValueError("%r is not a setting (effort is the only one)" % key)
+            raise ValueError("%r is not a setting (the only ones are %s)" % (key, _only_ones()))
     drop = {k for k, v in updates.items() if not str(v).strip()}
     typed = {k: _value(k, v) for k, v in updates.items() if k not in drop}
     if note is not None:

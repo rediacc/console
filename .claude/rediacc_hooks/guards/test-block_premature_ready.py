@@ -6,6 +6,8 @@ WHY A SUITE BESIDE THE GOLDEN. The differential corpus runs this guard under the
 BOTH DIRECTIONS. A CLI-touched head with no receipt is refused with the VM message, and the same head with a VERIFIED receipt is admitted; a docs-only head needs no receipt and is admitted; a head sha missing from the answer is refused (fails closed); a red CI keeps the CI message; `--undo` stays allowed.
 
 THE CONTROL. The arm's reader call is planted away (its `if` reads `if False:`) in a copy of the guard, and the no-receipt refusal must flip to allowed.
+
+THE DEFERRED LEGS (agent/plans/PLAN-local-load-github-feed.md R3, box LG5). A VERIFIED receipt that left an external leg to GitHub under `vm_legs=github` is admitted only when the leg's mapped GitHub job is green on the head: the stub answers `gh api .../check-runs` from FX_RUNS. A red or unfinished job refuses; a job that did not run on the head refuses by naming the local leg's `--only` command (the no-deadlock fallback); unreadable check runs refuse. THE STAND-IN CONTROL drops the `stand_in` from `_vm_receipt._StoodIn.admit`, and the red-job refusal must flip to allowed.
 """
 
 import importlib.util
@@ -18,6 +20,7 @@ import tempfile
 
 import _hookpath
 
+from rediacc_hooks import syspath
 from rediacc_hooks.guards import _harness
 from rediacc_hooks.guards import block_vm_unverified_push as G
 from rediacc_hooks.wellknown import GH_REPO
@@ -43,6 +46,15 @@ MOVED_MARK = "head moved"
 GH_STUB = r"""#!/usr/bin/env python3
 import json, os, sys
 a = sys.argv[1:]
+if a[:1] == ["api"] and any("/check-runs" in x for x in a):
+    # The PR head's check runs, one JSON object per line as the guard's `--jq` asks; FX_RUNS is a JSON list, or `fail`.
+    runs = os.environ.get("FX_RUNS", "[]")
+    if runs == "fail":
+        sys.stderr.write("HTTP 404: Not Found\n")
+        sys.exit(1)
+    for run in json.loads(runs):
+        print(json.dumps(run))
+    sys.exit(0)
 if a[:2] == ["pr", "view"]:
     pr = {
         "number": 7,
@@ -71,9 +83,48 @@ def world(name, cli, receipt):
     return root
 
 
+LEG_MARK = "--only multi-machine-11"
+
+
+def defer_leg(root):
+    """Rewrite the planted receipt as one that left the multi-vm external leg to GitHub under vm_legs=github, through the receipt module's own `write`."""
+    receipt_mod = syspath.import_from_ci(G.RECEIPT_MOD)
+    receipt = receipt_mod.read_latest(root)
+    if receipt is None:
+        raise SystemExit("the planted receipt did not read back")
+    receipt["vmLegs"] = {
+        "mode": "github",
+        "deferred": [
+            {
+                "area": "multi-vm",
+                "leg": "multi-machine-11",
+                "ciJobs": ["e2e_workers"],
+                "command": receipt_mod.only_command(receipt["head"], "multi-machine-11"),
+            }
+        ],
+        "compared": [],
+    }
+    receipt_mod.write(root, receipt)
+    return root
+
+
+def runs(conclusion, status="completed"):
+    return json.dumps(
+        [
+            {
+                "id": 1,
+                "name": "Tests + Infra / E2E Workers (ubuntu-24.04)",
+                "status": status,
+                "conclusion": conclusion,
+            }
+        ]
+    )
+
+
 CLI_NONE = world("cli-none", cli=True, receipt=False)
 CLI_VERIFIED = world("cli-verified", cli=True, receipt=True)
 DOCS_NONE = world("docs-none", cli=False, receipt=False)
+CLI_DEFERRED = defer_leg(world("cli-deferred", cli=True, receipt=True))
 READY = "gh pr ready 7 --repo %s" % GH_REPO
 
 CASES = [
@@ -133,12 +184,13 @@ READER_AWAY = (
 )
 
 
-def run(command, root, ci, oid_known, argv=None, ci_oid=""):
+def run(command, root, ci, oid_known, argv=None, ci_oid="", fx_runs="[]"):
     env = dict(
         os.environ,
         PATH="%s:%s" % (STUB_DIR, os.environ["PATH"]),
         CLAUDE_PROJECT_DIR=str(root),
         FX_CI=ci,
+        FX_RUNS=fx_runs,
         TMPDIR=tempfile.mkdtemp(prefix="tmp-", dir=RUN_TMP),
     )
     env.pop("FX_HEAD_OID", None)
@@ -202,6 +254,68 @@ if same:
     print("*** FAIL *** unmoved head refused: %s" % same_err.strip().splitlines()[:3])
     fails += 1
 
+# The deferred legs: (name, FX_RUNS, want blocked, needle).
+DEFERRED_CASES = [
+    ("deferred leg, its mapped job green", runs("success"), False, ""),
+    ("deferred leg, its mapped job red", runs("failure"), True, "ran red on this head"),
+    ("deferred leg, red: the local command named", runs("failure"), True, LEG_MARK),
+    (
+        "deferred leg, its mapped job unfinished",
+        runs(None, status="in_progress"),
+        True,
+        "have not finished on this head",
+    ),
+    (
+        "deferred leg, the job skipped: local leg demanded",
+        runs("skipped"),
+        True,
+        "the local leg is its proof: run `npm run vm:check -- --commit",
+    ),
+    ("deferred leg, no check run at all: local leg", "[]", True, LEG_MARK),
+    ("deferred leg, check runs unreadable", "fail", True, "could not be read"),
+]
+for name, fx_runs, want, needle in DEFERRED_CASES:
+    got, err = run(READY, CLI_DEFERRED, "SUCCESS", True, fx_runs=fx_runs)
+    seen.add(got)
+    ok = got == want and (not needle or needle in err)
+    fails += not ok
+    print(
+        "%-48s want=%-8s got=%-8s %s"
+        % (
+            name,
+            "BLOCKED" if want else "allowed",
+            "BLOCKED" if got else "allowed",
+            "ok" if ok else "*** FAIL ***",
+        )
+    )
+    if not ok:
+        print("    needle %r; stderr: %s" % (needle, err.strip().splitlines()[:6]))
+
+STAND_IN_AWAY = (
+    "import sys; sys.path.insert(0, %r)\n"
+    "from rediacc_hooks import hookio\n"
+    "from rediacc_hooks.guards import _vm_receipt\n"
+    "_vm_receipt._StoodIn.admit = lambda self, *a, **k: self._mod.admit(*a, **k)\n"
+    "from rediacc_hooks.guards import block_premature_ready\n"
+    "ev = hookio.Event(sys.stdin.read())\n"
+    "rc = block_premature_ready.run(ev)\n"
+    "sys.stderr.write(ev.result(rc)[2])\n"
+    "sys.exit(rc)\n"
+) % str(HERE.parents[2])
+red_away, _err = run(
+    READY,
+    CLI_DEFERRED,
+    "SUCCESS",
+    True,
+    argv=[sys.executable, "-c", STAND_IN_AWAY],
+    fx_runs=runs("failure"),
+)
+if red_away:
+    print("*** FAIL *** STAND_IN_AWAY control: with no stand_in the red-job flip stayed refused")
+    fails += 1
+else:
+    print("STAND_IN_AWAY control: no stand_in given; the red-job flip turned allowed")
+
 broken = [
     sys.executable,
     "-c",
@@ -220,6 +334,6 @@ else:
 if len(seen) < 2:
     print("*** FAIL *** every case got %s: the suite compared the guard against a constant" % seen)
     fails += 1
-print("%d case(s)" % len(CASES))
+print("%d case(s)" % (len(CASES) + len(DEFERRED_CASES)))
 print("FAILURES: %d" % fails)
 sys.exit(1 if fails else 0)

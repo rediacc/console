@@ -32,6 +32,8 @@ A NARROWED RECEIPT (`vm:check --sides <side>[,<side>]`). A run may narrow its re
 
 A NARROWED PAIR (operator ruling ASKED:2026-12-09T08:20Z, worklist #a618a72d). Two VERIFIED `--sides` runs of the SAME commit, one per side, are one full proof: the proof cycle runs the account side alone first, so its account-ladder boxes start early, then the renet side alone, instead of a full run that repeats the account legs. When the second run is VERIFIED and the archive its `narrowed_replace_refusal` keeps is the first, `pair_refusal` admits the pair only on the same `head` (the frozen snapshot's sha), the same tree, inputs, `inputsBy`, submodules and renet build, the same `trigger.sides` and `trigger.verifiedBase`, clean on both, neither an `--only`, merged or paired receipt, the ran sides disjoint and together covering every side the change touched. `pair` then builds one receipt (both runs' rows, the union of the phases, surfaces, areas and legs, no `trigger.narrowed`) that records both runs in `paired`, and vm_check writes it as the tree's archive and `receipt.json`, where every reader of a VERIFIED receipt (`admit`, the push guards, the stop hooks, the recorder) reads it as it reads a full run's. `validate` holds `paired` to the receipt it sits in (two runs, each with the receipt's head, tree and inputs, disjoint sides whose union is the phases that ran), so a pair of two commits reads as no receipt at all. Any other second run keeps its record under `runs/` as before, and the proof cycle then takes the full run.
 
+THE `vm_legs` SETTING (agent/plans/PLAN-local-load-github-feed.md R3, box LG5). agent/plans/QUEUE.md `## Settings` holds `vm_legs: local|compare|github` (default `github`, `wl_planqueue.VM_LEGS`), and a receipt may record what the run did with its external legs as `vmLegs` (`VM_LEGS`): `{mode, deferred: [{area, leg, ciJobs, command}], compared: [{area, leg, ciJobs}]}`. Under `github` vm:check skips each external leg (`X.<leg>`, `EXTERNAL_ROW`) of a touched area and records it as deferred, with the GitHub e2e jobs its area maps to (`ci_jobs` in .ci/config/proof-tiers.json) and the local reproduction command `npm run vm:check -- --commit <sha> --only <leg>`; such a leg does not keep the run from VERIFIED. Under `compare` the legs run locally and are listed in `compared`; under `local` both lists are empty. `admit(..., stand_in=...)` is how the ready flip and the merge read a deferred leg: `stand_in(receipt)` names why the deferred legs are not stood in for ("" admits), and an otherwise admitting receipt then refuses `legs-deferred`. `stand_in_refusal` is that judgement over the head's GitHub job states (`job_states`): every mapped job green stands in; a red or unfinished job refuses; a mapped job that did not run on the head (change selection skipped it) refuses by naming the local leg and its command, so the flip falls back to the local run instead of waiting on a job that will never run. The push guard passes no `stand_in`: GitHub CI runs only after a push, so a deferred leg is judged at the ready flip and the merge, never at the push. A deferred leg is repaired by its own `--only` run: `merge_refusal` admits a run naming only deferred legs into the VERIFIED (or FAILED) receipt of its tree, and the merged receipt no longer defers them.
+
 PER-PHASE ADMISSION (agent/plans/PLAN-proof-tree.md D2). A receipt may record `inputsBy` (`surfaces.inputs_by`: one digest per VM phase over that phase's surfaces and its own instrument) beside the whole-tier `inputs`. `admit(..., inputs_by=...)` takes the judged tree's per-phase digests, and a receipt then also matches when every CHARGED side (`sides`, at least one) has an equal `inputsBy` digest (`receipt.phase_inputs_match`), so an account-only commit no longer voids a receipt for a renet-only push, box or live row. A receipt without `inputsBy`, a judge that passes none, or an empty `sides` is judged on the tree and the whole-tier `inputs` alone, as before. A receipt that matches on its charged phases but did not run one of them reads as `phase-missing`, so THE VERIFIED CHAIN rescues it exactly as it rescues a same-tree receipt: a would-be `other-inputs` reaches the chain only when every charged phase matches. `Chain.digest_by` carries the per-phase digests of each base tree down the chain.
 """
 
@@ -80,6 +82,14 @@ CHAIN_MAX = 8
 NARROWED = "narrowed"
 # The receipt key a narrowed pair records its two runs under (module docstring, A NARROWED PAIR).
 PAIRED = "paired"
+# An `external` leg's ledger row is `X.<leg id>` (vm_check.EXTERNAL_ROW reads this one).
+EXTERNAL_ROW = "X."
+# The receipt key of the `vm_legs` record (module docstring, THE `vm_legs` SETTING) and its modes, the values of `wl_planqueue.VM_LEGS`.
+VM_LEGS = "vmLegs"
+VM_LEGS_LOCAL = "local"
+VM_LEGS_COMPARE = "compare"
+VM_LEGS_GITHUB = "github"
+VM_LEGS_MODES = (VM_LEGS_LOCAL, VM_LEGS_COMPARE, VM_LEGS_GITHUB)
 _RUN_ID = re.compile(r"[A-Za-z0-9_-][A-Za-z0-9_.-]*")
 _BODY = (
     "reason",
@@ -201,7 +211,178 @@ def validate(receipt: object) -> list[str]:
     errors.extend(_paired_errors(receipt))
     errors.extend(R.inputs_by_errors(receipt))
     errors.extend(_legs_errors(receipt))
+    errors.extend(_vm_legs_errors(receipt))
     return errors
+
+
+def _vm_legs_errors(receipt: dict[str, Any]) -> list[str]:
+    """`vmLegs`, when present, held to its shape (module docstring, THE `vm_legs` SETTING): a known mode, `deferred` only under `github`, each entry naming its area, leg and mapped jobs, and a deferred entry its local command."""
+    if VM_LEGS not in receipt:
+        return []
+    rec = receipt[VM_LEGS]
+    if not isinstance(rec, dict):
+        return ["%s is not an object" % VM_LEGS]
+    errors: list[str] = []
+    mode = rec.get("mode")
+    if mode not in VM_LEGS_MODES:
+        errors.append("%s.mode is %r, not one of %s" % (VM_LEGS, mode, "|".join(VM_LEGS_MODES)))
+    for key, needs in (("deferred", ("area", "leg", "command")), ("compared", ("area", "leg"))):
+        entries = rec.get(key, [])
+        if not isinstance(entries, list):
+            errors.append("%s.%s is not a list" % (VM_LEGS, key))
+            continue
+        for n, entry in enumerate(entries):
+            where = "%s.%s[%d]" % (VM_LEGS, key, n)
+            if not isinstance(entry, dict):
+                errors.append("%s is not an object" % where)
+                continue
+            errors.extend(
+                "%s.%s is not a non-empty string" % (where, k)
+                for k in needs
+                if not (isinstance(entry.get(k), str) and entry[k])
+            )
+            jobs = entry.get("ciJobs")
+            if not (
+                isinstance(jobs, list) and jobs and all(isinstance(j, str) and j for j in jobs)
+            ):
+                errors.append("%s.ciJobs is not a non-empty list of job keys" % where)
+    if rec.get("deferred") and mode != VM_LEGS_GITHUB:
+        errors.append(
+            "%s.deferred is not empty under mode %r; only github defers a leg" % (VM_LEGS, mode)
+        )
+    if rec.get("compared") and mode != VM_LEGS_COMPARE:
+        errors.append(
+            "%s.compared is not empty under mode %r; only compare lists one" % (VM_LEGS, mode)
+        )
+    return errors
+
+
+def deferred_legs(receipt: dict[str, Any]) -> list[dict[str, Any]]:
+    """The external legs `receipt` left to GitHub under `vm_legs=github`, as recorded; empty when it deferred none."""
+    rec = receipt.get(VM_LEGS)
+    if not isinstance(rec, dict):
+        return []
+    return [e for e in rec.get("deferred") or [] if isinstance(e, dict) and e.get("leg")]
+
+
+def deferred_leg_ids(receipt: dict[str, Any]) -> frozenset[str]:
+    return frozenset(str(e["leg"]) for e in deferred_legs(receipt))
+
+
+def compared_legs(receipt: dict[str, Any]) -> list[dict[str, Any]]:
+    """The external legs a `vm_legs=compare` run ran locally, each with the GitHub jobs its area maps to."""
+    rec = receipt.get(VM_LEGS)
+    if not isinstance(rec, dict):
+        return []
+    return [e for e in rec.get("compared") or [] if isinstance(e, dict) and e.get("leg")]
+
+
+def only_command(sha: str, leg: str) -> str:
+    """The local reproduction of one external leg at commit `sha`, the spelling ruling R3 names."""
+    return "npm run vm:check -- --commit %s --only %s" % (sha, leg)
+
+
+# The display names of each `ci_jobs` key in GitHub's check runs. A copy of the e2e rows of `EXPECTED_JOB_NAMES` in .ci/scripts/ci/skip-plan-reconcile.cjs, which test_proof_vm_tier.py holds equal to that table: a renamed job there must be renamed here, or its leg reads as not run.
+CI_JOB_NAMES = {
+    "e2e_workers": ("Tests + Infra / E2E Workers", "Tests + Infra / E2E Full Integration"),
+    "e2e_ceph": ("Tests + Infra / E2E Ceph",),
+    "e2e_ceph_workers": ("Tests + Infra / E2E Ceph Workers",),
+    "e2e_k8s": ("Tests + Infra / E2E K8s",),
+    "e2e_k8s_ceph": ("Tests + Infra / E2E K8s Ceph",),
+    "e2e_k8s_multinode": ("Tests + Infra / E2E K8s Multinode",),
+    "e2e_migrate": ("Tests + Infra / E2E Migrate",),
+    "e2e_backup_browse_at": ("Tests + Infra / E2E Backup Browse-At",),
+    "fork_isolation": ("Tests + Infra / Concurrent Fork Isolation",),
+}
+JOB_SUCCESS = "success"
+JOB_RED = "red"
+JOB_PENDING = "pending"
+JOB_ABSENT = "absent"
+# Check-run conclusions that say the job did not run (change selection skipped it), so it proves nothing either way.
+_NOT_RUN_CONCLUSIONS = ("skipped", "neutral")
+
+
+def _names_match(name: str, expected: str) -> bool:
+    """The reconciler's own matching rule: equal, or the expected name followed by ` (` (a matrix leg)."""
+    return name == expected or name.startswith(expected + " (")
+
+
+def job_states(check_runs: Sequence[Mapping[str, Any]]) -> dict[str, str]:
+    """`{ci_jobs key: state}` from the check runs of one commit (`name`, `status`, `conclusion`, `id`), the newest run of each name counted. A key is `red` when any of its runs failed, `pending` when any has not completed, `success` when at least one succeeded and the rest were skipped, and `absent` when none ran. PURE."""
+    newest: dict[str, Mapping[str, Any]] = {}
+    for run in check_runs:
+        name = str(run.get("name") or "")
+        held = newest.get(name)
+        if held is None or int(run.get("id") or 0) > int(held.get("id") or 0):
+            newest[name] = run
+    out: dict[str, str] = {}
+    for key, expected in CI_JOB_NAMES.items():
+        mine = [r for n, r in newest.items() if any(_names_match(n, e) for e in expected)]
+        states = set()
+        for run in mine:
+            if run.get("status") != "completed":
+                states.add(JOB_PENDING)
+            elif run.get("conclusion") == "success":
+                states.add(JOB_SUCCESS)
+            elif run.get("conclusion") in _NOT_RUN_CONCLUSIONS:
+                states.add(JOB_ABSENT)
+            else:
+                states.add(JOB_RED)
+        for state in (JOB_RED, JOB_PENDING, JOB_SUCCESS):
+            if state in states:
+                out[key] = state
+                break
+        else:
+            out[key] = JOB_ABSENT
+    return out
+
+
+def stand_in_refusal(receipt: dict[str, Any], states: Mapping[str, str]) -> str:
+    """Why the GitHub jobs in `states` do not stand in for every leg `receipt` deferred, "" when they do (module docstring, THE `vm_legs` SETTING). A leg is stood in only when every job its area maps to is green; a red or unfinished job refuses; a job that did not run on the head refuses by naming the local leg and its command, the fallback that never waits on a job change selection skipped. A key `states` does not know reads as not run. PURE."""
+    reasons: list[str] = []
+    for entry in deferred_legs(receipt):
+        jobs = [str(j) for j in entry.get("ciJobs") or []]
+        got = {j: states.get(j, JOB_ABSENT) for j in jobs}
+        where = "%s/%s" % (entry.get("area"), entry["leg"])
+        command = entry.get("command") or ""
+        red = sorted(j for j, st in got.items() if st == JOB_RED)
+        pending = sorted(j for j, st in got.items() if st == JOB_PENDING)
+        absent = sorted(j for j, st in got.items() if st == JOB_ABSENT)
+        if red:
+            reasons.append(
+                "leg %s: its GitHub job(s) %s ran red on this head; fix the red, or prove the leg locally: `%s`"
+                % (where, ", ".join(red), command)
+            )
+        elif pending:
+            reasons.append(
+                "leg %s: its GitHub job(s) %s have not finished on this head; wait for them, or prove the leg locally: `%s`"
+                % (where, ", ".join(pending), command)
+            )
+        elif absent or not jobs:
+            reasons.append(
+                "leg %s: its GitHub job(s) %s did not run on this head (change selection skipped them), so the local leg is its proof: run `%s`"
+                % (where, ", ".join(absent) or "(none mapped)", command)
+            )
+    if not reasons:
+        return ""
+    return "vm_legs=github deferred %d external leg(s) to GitHub, and %d are not stood in: %s" % (
+        len(deferred_legs(receipt)),
+        len(reasons),
+        "; ".join(reasons),
+    )
+
+
+def compare_disagreements(receipt: dict[str, Any], states: Mapping[str, str]) -> list[str]:
+    """The legs a `vm_legs=compare` receipt ran locally where GitHub disagrees, one line each: a mapped job red on the head while the local leg passed. A job that did not run or has not finished is no disagreement. PURE."""
+    out: list[str] = []
+    for entry in compared_legs(receipt):
+        red = sorted(str(j) for j in entry.get("ciJobs") or [] if states.get(str(j)) == JOB_RED)
+        if red:
+            out.append(
+                "leg %s/%s passed on the local VMs, and its GitHub job(s) %s ran red on this head"
+                % (entry.get("area"), entry["leg"], ", ".join(red))
+            )
+    return out
 
 
 def _verified_base_errors(trigger: object) -> list[str]:
@@ -574,14 +755,36 @@ def base_refusal(base: dict[str, Any]) -> str | None:
     return _base_refusal(base)
 
 
+def deferred_rows(receipt: dict[str, Any]) -> list[str]:
+    """The `X.<leg>` row ids of the legs `receipt` deferred under `vm_legs=github`: rows an `--only` run of those legs may add."""
+    return sorted(EXTERNAL_ROW + leg for leg in deferred_leg_ids(receipt))
+
+
+def only_base_refusal(base: dict[str, Any], named: Collection[str]) -> str | None:
+    """Why the receipt `base` takes no `--only` run naming the row ids `named`, or None: a VERIFIED receipt takes a run that names only legs it deferred under `vm_legs=github`, any other receipt follows `base_refusal`. PURE."""
+    rows = set(deferred_rows(base))
+    if base.get("status") == VERIFIED and named and set(named) <= rows:
+        if (base.get("teardown") or {}).get("ok") is not True:
+            return "the VERIFIED receipt's teardown left resources behind; run the whole check"
+        return None
+    refused = _base_refusal(base)
+    if refused is not None and base.get("status") == VERIFIED and rows:
+        return "%s, or a VERIFIED one for the legs it deferred under vm_legs (%s)" % (
+            refused,
+            ", ".join(sorted(rows)),
+        )
+    return refused
+
+
 def repairable_step_ids(receipt: dict[str, Any]) -> list[str]:
-    """The ids of the rows `receipt` FAILED or SKIPPED (a step a failed prerequisite kept from running), in ledger order, each once: the steps a `--only` merge may replace. The mandatory chain, T and the stop row are never among them."""
+    """The ids of the rows `receipt` FAILED or SKIPPED (a step a failed prerequisite kept from running), in ledger order, each once, then the `X.<leg>` rows of the legs it deferred under `vm_legs=github`: the steps a `--only` merge may replace or add. The mandatory chain, T and the stop row are never among them."""
     out = list(failed_step_ids(receipt))
     for row in receipt.get("steps") or []:
         if isinstance(row, dict) and row.get("verdict") == "skip":
             sid = str(row.get("id"))
             if sid not in out and sid not in UNMERGEABLE_ROWS:
                 out.append(sid)
+    out.extend(r for r in deferred_rows(receipt) if r not in out)
     return out
 
 
@@ -636,12 +839,13 @@ def _identity_mismatch(base: dict[str, Any], run: dict[str, Any]) -> str | None:
 
 def merge_refusal(base: dict[str, Any], run: dict[str, Any]) -> str | None:
     """Why the `--only` run record `run` may not merge into the receipt `base`, or None when it may (module docstring, THE `--only` MERGE). PURE."""
-    refused = _base_refusal(base)
-    if refused is not None:
-        return refused
     named = run.get("only")
     if not (isinstance(named, list) and named and all(isinstance(s, str) for s in named)):
-        return "the run record names no --only steps, so it is not a --only run"
+        refused = _base_refusal(base)
+        return refused or "the run record names no --only steps, so it is not a --only run"
+    refused = only_base_refusal(base, named)
+    if refused is not None:
+        return refused
     if run.get("runId") == base.get("runId") or any(
         isinstance(e, dict) and e.get("runId") == run.get("runId") for e in base.get("merged") or []
     ):
@@ -654,7 +858,7 @@ def merge_steps(
     run_steps: Sequence[dict[str, Any]],
     named: Collection[str],
 ) -> list[dict[str, Any]]:
-    """`base_steps` with every row of a `named` step replaced by the run's rows of that step, in place of the first base row of it."""
+    """`base_steps` with every row of a `named` step replaced by the run's rows of that step, in place of the first base row of it; a named step the base has no row of (a leg it deferred under `vm_legs`) is appended, in the run's order."""
     out: list[dict[str, Any]] = []
     placed: set[str] = set()
     for row in base_steps:
@@ -665,6 +869,7 @@ def merge_steps(
         if sid not in placed:
             placed.add(sid)
             out.extend(dict(r) for r in run_steps if r.get("id") == sid)
+    out.extend(dict(r) for r in run_steps if r.get("id") in named and r.get("id") not in placed)
     return out
 
 
@@ -888,8 +1093,9 @@ def _chained(
     sides: Collection[str],
     chain: Chain,
     depth: int,
+    stand_in: Callable[[dict[str, Any]], str] | None = None,
 ) -> Verdict | None:
-    """The verdict of a VERIFIED `receipt` for `tree` that did not run every side in `sides`, read through its `trigger.verifiedBase`; None when it names no base, so its `phase-missing` stands."""
+    """The verdict of a VERIFIED `receipt` for `tree` that did not run every side in `sides`, read through its `trigger.verifiedBase`; None when it names no base, so its `phase-missing` stands. `stand_in` judges the base link too (`admit`)."""
     base = (receipt.get("trigger") or {}).get("verifiedBase")
     if not isinstance(base, dict):
         return None
@@ -955,6 +1161,7 @@ def _chained(
         ),
         depth + 1,
         inputs_by=chain.digest_by(base_tree) if chain.digest_by is not None else None,
+        stand_in=stand_in,
     )
     if not under.ok:
         return Verdict(
@@ -982,17 +1189,22 @@ def admit(
     _depth: int = 0,
     *,
     inputs_by: Mapping[str, str | None] | None = None,
+    stand_in: Callable[[dict[str, Any]], str] | None = None,
 ) -> Verdict:
     """The guard's verdict for pushing `tree` whose trigger digest is `inputs_digest` and whose trigger hits fall on `sides`.
 
     `inputs_by` is the tree's per-phase digests (`surfaces.inputs_by`); with it a receipt whose `inputsBy` equals them on every charged side matches as a tree match does (module docstring, PER-PHASE ADMISSION). Without it, every receipt is judged whole-tier.
+
+    `stand_in`, given by the ready flip and the merge, judges the legs an admitting receipt deferred under `vm_legs=github` (module docstring, THE `vm_legs` SETTING): a non-empty answer turns that receipt's admission into `legs-deferred`, on every link of a VERIFIED chain. Without it a deferred leg is no refusal.
 
     Any candidate that admits wins. With a `chain`, a VERIFIED candidate that is `phase-missing` is judged again through its `trigger.verifiedBase` (module docstring, THE VERIFIED CHAIN), and that verdict replaces its own. Otherwise the refusal comes from the first candidate: the tree's own archive, then the latest receipt, then the newest other archives.
     """
     candidates = _candidates(root, tree)
     if not candidates:
         return Verdict(False, "no-receipt", f"no vm:check receipt exists for tree {tree[:12]}")
-    verdicts = [_judge(c, tree, inputs_digest, sides, inputs_by) for c in candidates]
+    verdicts = [
+        _stood_in(_judge(c, tree, inputs_digest, sides, inputs_by), stand_in) for c in candidates
+    ]
     for verdict in verdicts:
         if verdict.ok:
             return verdict
@@ -1000,13 +1212,34 @@ def admit(
         for n, (receipt, verdict) in enumerate(zip(candidates, verdicts, strict=True)):
             if verdict.code != "phase-missing":
                 continue
-            chained = _chained(root, receipt, tree, sides, chain, _depth)
+            chained = _stood_in(
+                _chained(root, receipt, tree, sides, chain, _depth, stand_in), stand_in
+            )
             if chained is None:
                 continue
             if chained.ok:
                 return chained
             verdicts[n] = chained
     return verdicts[0]
+
+
+def _stood_in(
+    verdict: Verdict | None, stand_in: Callable[[dict[str, Any]], str] | None
+) -> Verdict | None:
+    """`verdict`, or `legs-deferred` when it admits a receipt whose deferred legs `stand_in` does not stand in for."""
+    if verdict is None or not verdict.ok or stand_in is None or verdict.receipt is None:
+        return verdict
+    if not deferred_legs(verdict.receipt):
+        return verdict
+    why = stand_in(verdict.receipt)
+    if not why:
+        return verdict
+    return Verdict(
+        False,
+        "legs-deferred",
+        "receipt %s admits tree, but %s" % (verdict.receipt.get("runId"), why),
+        verdict.receipt,
+    )
 
 
 # --------------------------------------------------------------------------- the A1 leg

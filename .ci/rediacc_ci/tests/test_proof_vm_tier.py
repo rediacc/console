@@ -9,6 +9,7 @@ import copy
 import dataclasses
 import json
 import os
+import re
 import subprocess
 from typing import TYPE_CHECKING, Any
 
@@ -1927,3 +1928,171 @@ def test_a_pair_is_refused_on_any_mismatch(
     assert why is not None
     if needle is not None:
         assert needle in why, why
+# ------------------------------------------------------------------ vm_legs (agent/plans/PLAN-local-load-github-feed.md R3, box LG5)
+
+SHA = "5" * 40
+LEG_CMD = "npm run vm:check -- --commit %s --only multi-machine-11" % SHA
+
+
+def deferred(**over: object) -> dict[str, Any]:
+    """A VERIFIED receipt that left the multi-vm area's external leg to GitHub under vm_legs=github."""
+    entry = {
+        "area": "multi-vm",
+        "leg": "multi-machine-11",
+        "ciJobs": ["e2e_workers"],
+        "command": LEG_CMD,
+    }
+    receipt = make(vmLegs={"mode": "github", "deferred": [entry], "compared": []})
+    receipt.update(over)
+    return receipt
+
+
+def check_run(
+    name: str, conclusion: str | None, status: str = "completed", n: int = 1
+) -> dict[str, Any]:
+    return {"name": name, "status": status, "conclusion": conclusion, "id": n}
+
+
+def test_the_reproduction_command_is_the_spelling_the_ruling_names() -> None:
+    assert rc.only_command(SHA, "multi-machine-11") == LEG_CMD
+
+
+def test_a_vm_legs_record_validates_and_a_malformed_one_is_refused() -> None:
+    assert rc.validate(deferred()) == []
+    assert rc.validate(make(vmLegs={"mode": "local", "deferred": [], "compared": []})) == []
+    bad = {
+        "mode": ({"mode": "remote", "deferred": []}, "vmLegs.mode"),
+        "not-object": ("github", "vmLegs is not an object"),
+        "deferred-under-local": (
+            {"mode": "local", "deferred": deferred()["vmLegs"]["deferred"]},
+            "only github defers a leg",
+        ),
+        "no-command": (
+            {"mode": "github", "deferred": [{"area": "a", "leg": "l", "ciJobs": ["e2e_workers"]}]},
+            "command is not a non-empty string",
+        ),
+        "no-jobs": (
+            {
+                "mode": "github",
+                "deferred": [{"area": "a", "leg": "l", "ciJobs": [], "command": "x"}],
+            },
+            "ciJobs is not a non-empty list",
+        ),
+    }
+    for name, (value, needle) in bad.items():
+        errors = rc.validate(make(vmLegs=value))
+        assert any(needle in e for e in errors), (name, errors)
+
+
+def test_the_job_name_table_is_the_reconcilers_own() -> None:
+    """CI_JOB_NAMES copies the e2e rows of skip-plan-reconcile.cjs's EXPECTED_JOB_NAMES, and every `ci_jobs` key proof-tiers.json maps an area to has a row."""
+    root = rc.paths.repo_root()
+    text = (root / ".ci/scripts/ci/skip-plan-reconcile.cjs").read_text(encoding="utf-8")
+    table = text.split("const EXPECTED_JOB_NAMES = {", 1)[1].split("\n};", 1)[0]
+    for key, names in rc.CI_JOB_NAMES.items():
+        m = re.search(r"\n  %s: \[([^\]]*)\]" % re.escape(key), table)
+        assert m, key
+        assert tuple(re.findall(r"'([^']*)'", m.group(1))) == names, key
+    mapped = {j for area in rc.S.MAP.areas.values() for j in area.ci_jobs}
+    assert mapped <= set(rc.CI_JOB_NAMES), sorted(mapped - set(rc.CI_JOB_NAMES))
+
+
+def test_job_states_read_each_key_from_its_newest_check_runs() -> None:
+    states = rc.job_states(
+        [
+            check_run("Tests + Infra / E2E Workers (ubuntu-24.04)", "failure", n=1),
+            check_run("Tests + Infra / E2E Workers (ubuntu-24.04)", "success", n=2),  # the re-run
+            check_run("Tests + Infra / E2E Full Integration", "skipped"),
+            check_run("Tests + Infra / E2E Ceph", None, status="in_progress"),
+            check_run("Tests + Infra / E2E Ceph Workers", "failure"),
+            check_run("Tests + Infra / E2E K8s", "skipped"),
+        ]
+    )
+    assert states["e2e_workers"] == rc.JOB_SUCCESS
+    assert states["e2e_ceph"] == rc.JOB_PENDING  # `E2E Ceph` never swallows `E2E Ceph Workers`
+    assert states["e2e_ceph_workers"] == rc.JOB_RED
+    assert states["e2e_k8s"] == rc.JOB_ABSENT  # skipped by change selection
+    assert states["e2e_migrate"] == rc.JOB_ABSENT  # no check run at all
+
+
+def test_a_green_mapped_job_stands_in_for_the_deferred_leg() -> None:
+    assert rc.stand_in_refusal(deferred(), {"e2e_workers": rc.JOB_SUCCESS}) == ""
+    # CONTROL: a receipt that deferred nothing needs no job at all.
+    assert rc.stand_in_refusal(make(), {}) == ""
+
+
+@pytest.mark.parametrize(
+    ("state", "needle"),
+    [
+        (rc.JOB_RED, "ran red on this head"),
+        (rc.JOB_PENDING, "have not finished on this head"),
+    ],
+)
+def test_a_red_or_pending_mapped_job_refuses(state: str, needle: str) -> None:
+    why = rc.stand_in_refusal(deferred(), {"e2e_workers": state})
+    assert needle in why, why
+    assert "multi-vm/multi-machine-11" in why
+    assert LEG_CMD in why
+
+
+def test_a_mapped_job_that_did_not_run_demands_the_local_leg_by_name() -> None:
+    """No deadlock: change selection skipped the job, so the flip names the local leg and its command instead of waiting on a job that will never turn green."""
+    for states in ({"e2e_workers": rc.JOB_ABSENT}, {}):
+        why = rc.stand_in_refusal(deferred(), states)
+        assert "did not run on this head" in why, why
+        assert "the local leg is its proof: run `%s`" % LEG_CMD in why, why
+
+
+def test_admit_judges_a_deferred_leg_only_when_a_stand_in_is_given(tmp_path: pathlib.Path) -> None:
+    rc.write(tmp_path, deferred())
+    # The push guard passes no stand_in: a deferred leg is judged at the ready flip, never at the push.
+    assert rc.admit(tmp_path, TREE, DIGEST, RENET).ok
+    refused = rc.admit(tmp_path, TREE, DIGEST, RENET, stand_in=lambda _r: "the job is red")
+    assert (refused.ok, refused.code) == (False, "legs-deferred")
+    assert "the job is red" in refused.message
+    assert rc.admit(tmp_path, TREE, DIGEST, RENET, stand_in=lambda _r: "").ok
+    # CONTROL: a receipt that deferred nothing never asks the stand-in.
+    other = tmp_path / "other"
+    rc.write(other, make())
+
+    def never(_r: dict[str, Any]) -> str:
+        raise AssertionError("asked about a receipt with no deferred leg")
+
+    assert rc.admit(other, TREE, DIGEST, RENET, stand_in=never).ok
+
+
+def test_compare_reports_a_red_github_job_against_a_local_pass() -> None:
+    entry = {"area": "multi-vm", "leg": "multi-machine-11", "ciJobs": ["e2e_workers"]}
+    receipt = make(vmLegs={"mode": "compare", "deferred": [], "compared": [entry]})
+    assert rc.validate(receipt) == []
+    said = rc.compare_disagreements(receipt, {"e2e_workers": rc.JOB_RED})
+    assert said == [
+        "leg multi-vm/multi-machine-11 passed on the local VMs, and its GitHub job(s) e2e_workers ran red on this head"
+    ]
+    assert rc.compare_disagreements(receipt, {"e2e_workers": rc.JOB_SUCCESS}) == []
+    assert rc.compare_disagreements(receipt, {}) == []
+
+
+def leg_run(**over: object) -> dict[str, Any]:
+    """A passing `--only multi-machine-11` run record at the tree and build of `deferred()`."""
+    return only_run(("X.multi-machine-11",), **over)
+
+
+def test_a_verified_receipt_takes_an_only_run_of_a_leg_it_deferred() -> None:
+    assert rc.merge_refusal(deferred(), leg_run()) is None
+    assert rc.repairable_step_ids(deferred()) == ["X.multi-machine-11"]
+    # CONTROL: the same run against a VERIFIED receipt that deferred nothing is refused.
+    refused = rc.merge_refusal(make(), leg_run())
+    assert refused is not None
+    assert "only a FAILED receipt" in refused, refused
+    # A run naming a step beside the deferred leg is no deferred-leg repair.
+    mixed = rc.merge_refusal(deferred(), only_run(("X.multi-machine-11", "V1.2")))
+    assert mixed is not None
+    assert "or a VERIFIED one for the legs it deferred" in mixed, mixed
+
+
+def test_merge_steps_appends_a_deferred_leg_the_base_has_no_row_of() -> None:
+    base = deferred()["steps"]
+    run = [row("P0"), row("X.multi-machine-11"), row("T")]
+    merged = rc.merge_steps(base, run, {"X.multi-machine-11"})
+    assert [r["id"] for r in merged] == ["V1.2", "X.multi-machine-11"]

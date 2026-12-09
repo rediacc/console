@@ -1612,7 +1612,26 @@ def _vm_step(ctx, asked, missing, sides=None):
     detail = "vm:check --commit %s --changed%s%s" % (sha, narrowed, tail)
     if rc != 0 and waits:
         detail += "; %d live box(es) wait on its receipt" % waits
+    if rc == 0:
+        detail += vm_deferred_note(ctx.tree)
     return Outcome(rc, detail)
+
+
+def vm_deferred_note(tree):
+    """The vm step's clause for the external legs the snapshot's receipt left to GitHub under `vm_legs=github` (agent/plans/PLAN-local-load-github-feed.md R3): the legs, each with its local `--only` command, since the ladder does not wait on them and the ready flip judges them against the PR head's e2e jobs. "" when the receipt deferred none."""
+    root = pathlib.Path(tree)
+    try:
+        head = head_tree_of(root)
+    except CycleRefusedError as exc:
+        return "; the receipt's deferred legs could not be read: %s" % exc
+    receipt = vm_tier.read_archive(root, head) if head else None
+    legs = vm_tier.deferred_legs(receipt) if receipt else []
+    if not legs:
+        return ""
+    return "; vm_legs=github left %d external leg(s) to GitHub, judged at the ready flip: %s" % (
+        len(legs),
+        ", ".join("%s (`%s`)" % (e["leg"], e.get("command")) for e in legs),
+    )
 
 
 def _drills_step(ctx):

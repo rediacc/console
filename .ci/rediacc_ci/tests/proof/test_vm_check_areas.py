@@ -19,6 +19,9 @@ from rediacc_ci.proof import surfaces as S
 from rediacc_ci.proof import vm_tier as receipt_mod
 from rediacc_ci.tests import test_drills_vm_check as base
 
+# The cases drive external legs on the fake fleet, so they run under `vm_legs=local`, as the base suite's autouse fixture sets it (the fixture roots carry no QUEUE.md, whose default `github` would defer every leg).
+_vm_legs_local = base._vm_legs_local
+
 if TYPE_CHECKING:
     import pathlib
 

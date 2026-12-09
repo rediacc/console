@@ -28,6 +28,7 @@ from rediacc_ci.dev import worktree_spike as spike
 from rediacc_ci.drills import vm_check
 from rediacc_ci.enterprise import proof
 from rediacc_ci.ops import live_proof
+from rediacc_ci.tests.test_proof_vm_tier import make as vm_receipt
 
 DEV = "0101-1"
 ME = "d778be9d"
@@ -2789,3 +2790,38 @@ def test_stdout_only_keeps_stderr_in_the_log_and_on_a_timeout(tmp_path):
     assert rc == 124
     assert "late-tip" in out
     assert "late-tip" in (tmp_path / "log2").read_text(encoding="utf-8")
+
+
+# --------------------------------------------------------------------------- vm_legs (agent/plans/PLAN-local-load-github-feed.md R3, box LG5)
+
+
+def test_the_vm_step_names_the_legs_its_receipt_left_to_github(repo, fake, monkeypatch):
+    """A green vm step whose receipt deferred external legs under `vm_legs=github` says so on its line, each leg with its local command; with none deferred the line is unchanged."""
+    note = "; vm_legs=github left 1 external leg(s) to GitHub, judged at the ready flip: x (`cmd`)"
+    monkeypatch.setattr(proof_cycle, "vm_deferred_note", lambda _tree: note)
+    rc, out = cycle(repo, fake)
+    assert rc == 0
+    assert line_of(out, "vm").endswith(note), line_of(out, "vm")
+    monkeypatch.setattr(proof_cycle, "vm_deferred_note", lambda _tree: "")
+    _rc, plain = cycle(repo, fake)
+    assert "vm_legs" not in line_of(plain, "vm")
+
+
+def test_vm_deferred_note_reads_the_snapshot_trees_receipt(repo):
+    vt = proof_cycle.vm_tier
+    head = git(repo, "rev-parse", "HEAD^{tree}").strip()
+    assert proof_cycle.vm_deferred_note(repo) == ""  # no receipt at all
+    vt.write(repo, vm_receipt(tree=head))
+    assert proof_cycle.vm_deferred_note(repo) == ""  # a receipt that deferred nothing
+    entry = {
+        "area": "multi-vm",
+        "leg": "multi-machine-11",
+        "ciJobs": ["e2e_workers"],
+        "command": vt.only_command("5" * 40, "multi-machine-11"),
+    }
+    vt.write(
+        repo, vm_receipt(tree=head, vmLegs={"mode": "github", "deferred": [entry], "compared": []})
+    )
+    note = proof_cycle.vm_deferred_note(repo)
+    assert note.startswith("; vm_legs=github left 1 external leg(s) to GitHub"), note
+    assert "multi-machine-11 (`%s`)" % entry["command"] in note, note

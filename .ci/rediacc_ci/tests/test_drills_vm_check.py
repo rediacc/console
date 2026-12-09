@@ -1062,6 +1062,16 @@ def _tmp_workdirs(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> No
     monkeypatch.delenv("DRILL_KEEP_WORK", raising=False)
 
 
+# The real settings reader, kept before the fixture below replaces it in every case.
+REAL_VM_LEGS_MODE = vm_check.vm_legs_mode
+
+
+@pytest.fixture(autouse=True)
+def _vm_legs_local(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Every case drives `main` under `vm_legs=local`, so an external leg of a touched area runs on the fake fleet: these cases test the legs themselves. The fixture roots carry no agent/plans/QUEUE.md, so the real reader would answer the default `github` and defer every leg. The `vm_legs` cases below set their own mode, and `test_vm_legs_mode_reads_the_queue_settings` drives the real reader."""
+    monkeypatch.setattr(vm_check, "vm_legs_mode", lambda _root: (receipt_mod.VM_LEGS_LOCAL, []))
+
+
 def run_check(
     tmp_path: pathlib.Path,
     world: World,
@@ -7988,3 +7998,130 @@ def test_leg_merge_refusal_holds_the_run_and_identity_rules() -> None:
     assert "rows are not all ok" in (red or ""), red
     again = vm_check.leg_merge_refusal(base, {**run, "runId": "vmc-base"})
     assert "already part of this receipt" in (again or ""), again
+
+
+# ----------------------------------------------------------------------------- vm_legs (agent/plans/PLAN-local-load-github-feed.md R3, box LG5)
+
+GITHUB_CMD = "npm run vm:check -- --commit %s --only multi-machine-11"
+
+
+def _mode(monkeypatch: pytest.MonkeyPatch, mode: str) -> None:
+    monkeypatch.setattr(vm_check, "vm_legs_mode", lambda _root: (mode, []))
+
+
+def test_vm_legs_mode_reads_the_queue_settings(tmp_path: pathlib.Path) -> None:
+    """The real reader: no QUEUE.md is the default `github`; a fence line is read; a bad value is `github` and a problem."""
+    assert REAL_VM_LEGS_MODE(tmp_path) == (receipt_mod.VM_LEGS_GITHUB, [])
+    queue = tmp_path / "agent" / "plans" / "QUEUE.md"
+    queue.parent.mkdir(parents=True)
+    queue.write_text(
+        "# Plan queue\n\n## Settings\n\n```stop-hook\neffort: on\nvm_legs: local\n```\n\n## Promoted\n",
+        encoding="utf-8",
+    )
+    assert REAL_VM_LEGS_MODE(tmp_path) == (receipt_mod.VM_LEGS_LOCAL, [])
+    queue.write_text(queue.read_text(encoding="utf-8").replace("local", "remote"), encoding="utf-8")
+    mode, problems = REAL_VM_LEGS_MODE(tmp_path)
+    assert mode == receipt_mod.VM_LEGS_GITHUB
+    assert any("expected local|compare|github" in p for p in problems), problems
+
+
+def test_vm_legs_local_skips_no_external_leg(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """`local` keeps every external leg of the touched areas: each runs here and records its `X.<leg>` row, and nothing is deferred."""
+    _mode(monkeypatch, receipt_mod.VM_LEGS_LOCAL)
+    world = make_world(tmp_path)
+    rc, out, receipt = run_areas(tmp_path, monkeypatch, world, {"multi-vm"})
+    assert rc == vm_check.EXIT_VERIFIED, out
+    legs = vm_check.external_legs({"multi-vm"})
+    assert legs
+    for _area, leg in legs:
+        assert _rows(receipt, vm_check.external_row(leg)), leg.id
+    assert receipt["vmLegs"] == {"mode": "local", "deferred": [], "compared": []}
+    assert "left to GitHub" not in out
+    assert world.bash_cmds, "no leg command ran"
+
+
+def test_vm_legs_github_defers_the_external_leg_and_prints_its_command(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """`github` runs no external leg: the run is VERIFIED on its battery, the leg is recorded as deferred with its area's GitHub jobs and the local command, and the command is printed. CONTROL: the same world under `local` ran the leg (the case above)."""
+    _mode(monkeypatch, receipt_mod.VM_LEGS_GITHUB)
+    world = make_world(tmp_path)
+    rc, out, receipt = run_areas(tmp_path, monkeypatch, world, {"multi-vm"})
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert world.bash_cmds == []
+    assert not _rows(receipt, "X.multi-machine-11")
+    command = GITHUB_CMD % receipt["head"]
+    assert receipt["vmLegs"] == {
+        "mode": "github",
+        "deferred": [
+            {
+                "area": "multi-vm",
+                "leg": "multi-machine-11",
+                "ciJobs": list(vm_check.trigger.MAP.areas["multi-vm"].ci_jobs),
+                "command": command,
+            }
+        ],
+        "compared": [],
+    }
+    leg = _leg(receipt, "multi-vm", "multi-machine-11")
+    assert leg["status"] == vm_check.LEG_DEFERRED, leg
+    assert command in leg["detail"]
+    assert "run it here with: %s" % command in out, out
+    # The push guard's reader admits it; the ready flip's stand-in judges the deferred leg.
+    assert receipt_mod.admit(world.root, TREE, DIGEST, {"renet"}).ok
+    refused = receipt_mod.admit(
+        world.root,
+        TREE,
+        DIGEST,
+        {"renet"},
+        stand_in=lambda r: receipt_mod.stand_in_refusal(r, {}),
+    )
+    assert refused.code == "legs-deferred", refused
+    assert command in refused.message, refused
+
+
+def test_the_printed_only_command_runs_cold_and_ends_the_deferral(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The `--only <leg>` a `github` run printed is admitted with no FAILED receipt (`_only_refusal`), runs the leg, and merges into the VERIFIED receipt, which then defers nothing. CONTROL: `--only` of a step the receipt did not defer is still refused."""
+    _mode(monkeypatch, receipt_mod.VM_LEGS_GITHUB)
+    world = make_world(tmp_path)
+    rc, out, _receipt = run_areas(tmp_path, monkeypatch, world, {"multi-vm"})
+    assert rc == vm_check.EXIT_VERIFIED, out
+    before = archived(world)
+    assert receipt_mod.deferred_leg_ids(before) == {"multi-machine-11"}
+    refused_rc, refused = run_merge(tmp_path, world, "--only", "V1.2")
+    assert refused_rc == vm_check.EXIT_NOT_VERIFIED, refused
+    assert "or a VERIFIED one for the legs it deferred under vm_legs (multi-machine-11)" in refused
+    assert archived(world) == before
+    rc, out = run_merge(tmp_path, world, "--only", "multi-machine-11")
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert "--only refused" not in out, out
+    assert "merged into the VERIFIED receipt" in out, out
+    after = archived(world)
+    assert after["status"] == receipt_mod.VERIFIED
+    assert receipt_mod.deferred_legs(after) == []
+    assert [r["verdict"] for r in _rows(after, "X.multi-machine-11")] == ["ok"]
+    assert _leg(after, "multi-vm", "multi-machine-11")["status"] == "ok"
+    assert receipt_mod.validate(after) == []
+    assert receipt_mod.admit(
+        world.root, TREE, DIGEST, {"renet"}, stand_in=lambda _r: "never asked"
+    ).ok
+
+
+def test_vm_legs_compare_runs_the_leg_and_lists_it_for_the_ready_flip(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _mode(monkeypatch, receipt_mod.VM_LEGS_COMPARE)
+    world = make_world(tmp_path)
+    rc, out, receipt = run_areas(tmp_path, monkeypatch, world, {"multi-vm"})
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert _rows(receipt, "X.multi-machine-11")[0]["verdict"] == "ok"
+    assert receipt["vmLegs"]["mode"] == "compare"
+    assert receipt["vmLegs"]["deferred"] == []
+    assert [e["leg"] for e in receipt["vmLegs"]["compared"]] == ["multi-machine-11"]
+    said = receipt_mod.compare_disagreements(receipt, {"e2e_workers": receipt_mod.JOB_RED})
+    assert said, said
+    assert "passed on the local VMs" in said[0]

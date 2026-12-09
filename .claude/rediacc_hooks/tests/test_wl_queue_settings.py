@@ -1,4 +1,4 @@
-"""The QUEUE.md settings block: reader, writer, solo marker, the `--queue-set` verb and the RQ-SETTINGS finding, the effort level that resolves into it (agent/plans/PLAN-stop-hook-effort.md box E2), and its shrink to `effort` alone (agent/plans/PLAN-simple-two-tree-loop.md B5).
+"""The QUEUE.md settings block: reader, writer, solo marker, the `--queue-set` verb and the RQ-SETTINGS finding, the effort level that resolves into it (agent/plans/PLAN-stop-hook-effort.md box E2), its shrink to `effort` alone (agent/plans/PLAN-simple-two-tree-loop.md B5), and the `vm_legs` key ruling R3 of agent/plans/PLAN-local-load-github-feed.md adds beside it (box LG5).
 
 The parser tests drive `wl_planqueue` directly; the verb tests drive the real CLI through `wlfix`; the gate test runs `check_plan_record.py` against a fixture root. Every FIRE has an inverse that differs by one planted fact.
 """
@@ -39,7 +39,8 @@ def block(body: str) -> str:
     return HEAD + "## Settings\n\nProse.\n\n```stop-hook\n%s\n```\n\n" % body + TAIL
 
 
-ALL_KEYS = ("effort", "judge", "cadence", "agent_hint", "agent_pushback")
+ALL_KEYS = ("effort", "vm_legs", "judge", "cadence", "agent_hint", "agent_pushback")
+ONLY_ONES = "the only ones are effort and vm_legs"
 # The knobs agent/plans/PLAN-simple-two-tree-loop.md ruling 11 deleted or fixed in code, and the bundle switches the level alone decides: each is refused as a fence line.
 RETIRED = (
     "turbo: on",
@@ -113,8 +114,8 @@ def test_any_key_but_effort_is_refused_by_name_with_the_line_to_delete(line):
     key = line.split(":")[0]
     got, problems = PQ.settings(block("effort: off\n%s -- operator note" % line))
     assert problems == [
-        "%s: %r is not a setting (effort is the only one); delete the line `%s -- operator note`"
-        % (PQ.QUEUE_REL, key, line)
+        "%s: %r is not a setting (%s); delete the line `%s -- operator note`"
+        % (PQ.QUEUE_REL, key, ONLY_ONES, line)
     ], problems
     assert got == PQ.settings(block("effort: off"))[0]
     assert not hasattr(got, "turbo")
@@ -142,11 +143,76 @@ def test_the_dataclass_is_frozen_with_the_contract_fields():
     names = [f.name for f in dataclasses.fields(PQ.Settings)]
     assert names == [*ALL_KEYS, "notes"]
     assert tuple(ALL_KEYS) == PQ.KNOWN_KEYS
-    assert PQ.SETTINGS_KEYS == ("effort",)
+    assert PQ.SETTINGS_KEYS == ("effort", "vm_legs")
     assert set(PQ.BUNDLE_KEYS) == set(E.BUNDLE_TYPES)
     settings: Any = PQ.Settings()
     with pytest.raises(dataclasses.FrozenInstanceError):
         settings.effort = "off"
+
+
+# ---- vm_legs (agent/plans/PLAN-local-load-github-feed.md R3, box LG5) ------------------------------
+
+
+def test_vm_legs_defaults_to_github_with_no_line_and_no_section():
+    assert PQ.VM_LEGS == ("local", "compare", "github")
+    assert PQ.Settings().vm_legs == "github"
+    assert PQ.settings(HEAD + TAIL)[0].vm_legs == "github"
+    assert PQ.settings(block("effort: on"))[0].vm_legs == "github"
+    assert PQ.sources(block("effort: on"))["vm_legs"] == "default"
+
+
+@pytest.mark.parametrize("mode", ["local", "compare", "github"])
+def test_vm_legs_parses_each_mode_and_keeps_its_note(mode):
+    got, problems = PQ.settings(block("effort: off\nvm_legs: %s -- operator pick" % mode))
+    assert problems == []
+    assert (got.vm_legs, got.effort) == (mode, "off")
+    assert got.notes == {"vm_legs": "operator pick"}
+    assert PQ.sources(block("vm_legs: %s" % mode))["vm_legs"] == "QUEUE.md"
+    # The effort level still decides the bundle: a vm_legs line changes no other switch.
+    assert (
+        dataclasses.replace(got, vm_legs="github", notes={}) == PQ.settings(block("effort: off"))[0]
+    )
+
+
+def test_a_bad_vm_legs_value_is_a_problem_and_reads_as_github():
+    got, problems = PQ.settings(block("effort: on\nvm_legs: remote"))
+    assert problems == ["%s: vm_legs: expected local|compare|github, got 'remote'" % PQ.QUEUE_REL]
+    assert got.vm_legs == "github"
+    with pytest.raises(ValueError, match=r"expected local\|compare\|github"):
+        PQ.set_settings(block("effort: on"), {"vm_legs": "remote"})
+
+
+def test_set_settings_writes_a_vm_legs_line_beside_effort_and_touches_nothing_else():
+    text = block("effort: off -- pause: a break")
+    new = PQ.set_settings(text, {"vm_legs": "local"})
+    lo, hi = fence_span(text)
+    nlo, nhi = fence_span(new)
+    assert (text[:lo], text[hi:]) == (new[:nlo], new[nhi:])
+    assert new[nlo:nhi] == "effort: off -- pause: a break\nvm_legs: local\n"
+    got, problems = PQ.settings(new)
+    assert (got.effort, got.vm_legs, problems) == ("off", "local", [])
+    # An empty value removes the line, so the default `github` decides again.
+    back = PQ.set_settings(new, {"vm_legs": ""})
+    assert "vm_legs" not in back
+    assert PQ.settings(back)[0].vm_legs == "github"
+    # A new section written for vm_legs alone carries the fail-safe effort line too.
+    fresh = PQ.set_settings(HEAD + TAIL, {"vm_legs": "compare"})
+    flo, fhi = fence_span(fresh)
+    assert fresh[flo:fhi] == "effort: on\nvm_legs: compare\n"
+
+
+def test_queue_set_writes_vm_legs(wl):
+    queue = plant(wl, block("effort: on"))
+    got = wl.cli("--queue-set", wlfix.ME, "vm_legs=github")
+    assert got.rc == 0, got.err
+    assert "vm_legs: github (QUEUE.md)" in got.out, got.out
+    assert PQ.settings(queue.read_text(encoding="utf-8")) == (
+        dataclasses.replace(PQ.settings(block("effort: on"))[0], vm_legs="github"),
+        [],
+    )
+    bad = wl.cli("--queue-set", wlfix.ME, "vm_legs=remote")
+    assert bad.rc == 2, bad.err
+    assert "expected local|compare|github" in bad.err, bad.err
 
 
 def test_cadence_comes_from_the_level_and_the_env_seam_alone(monkeypatch):
@@ -349,6 +415,7 @@ def test_sources_name_where_each_value_comes_from():
     got = PQ.sources(block("effort: off\nplan_concurrency: 9"))
     assert got == {
         "effort": "QUEUE.md",
+        "vm_legs": "default",
         "judge": "effort off",
         "cadence": "effort off",
         "agent_hint": "effort off",
@@ -379,7 +446,9 @@ def test_the_live_queue_has_a_clean_block():
     assert problems == [], problems
     src = PQ.sources(text)
     assert src["effort"] == "QUEUE.md", src  # the live block names its level
-    assert set(src.values()) <= {"QUEUE.md", "effort %s" % got.effort}, src
+    # `vm_legs` reads `default` until the lead's `--queue-set` writes its line (box LG5s); no bundle sets it.
+    assert set(src.values()) <= {"QUEUE.md", "effort %s" % got.effort, "default"}, src
+    assert {k for k, v in src.items() if v == "default"} <= {"vm_legs"}, src
     # No pin on which live entry is solo: PLAN-ci-consolidation's `-- solo` entry was retired with the plan (worklist #7b9fe4f1), and the solo parse is pinned on a fixture in test_wl_queue_progress.
     # NO PIN ON A SWITCH'S VALUE. The level is the operator's to turn, so asserting one here would turn check:ci-pytest red on an operator decision. The block parsing clean, with the level named in the file, is what this test owns.
     assert got.effort in E.LEVELS
@@ -541,8 +610,7 @@ def test_rq_settings_is_a_finding_for_a_malformed_block_and_silent_for_a_good_on
     assert finding not in gate_output(tmp_path / "ok", good)
     bad = gate_output(tmp_path / "bad", good.replace("effort: off", "effort: off\nturbo: on"))
     assert (
-        finding + ": 'turbo' is not a setting (effort is the only one); delete the line `turbo: on`"
-        in bad
+        finding + ": 'turbo' is not a setting (%s); delete the line `turbo: on`" % ONLY_ONES in bad
     ), bad[-600:]
 
 
@@ -599,7 +667,10 @@ def test_inflight_names_the_level_its_switches_and_the_live_writers_with_no_limi
     text = rendered(inf)
     assert_mode_matches(text, settings)
     body = PQ.inflight_text(text)
-    assert "- Mode: effort off; judge off; cadence on; agent_hint off; agent_pushback off." in body
+    assert (
+        "- Mode: effort off; vm_legs github; judge off; cadence on; agent_hint off; agent_pushback off."
+        in body
+    )
     assert "- Writers: 1 live (session d778be9d): worker:a1e6524bd31efbbcd." in body
 
 
