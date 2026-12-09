@@ -13,10 +13,12 @@ import contextlib
 import os
 import pathlib
 
-from rediacc_ci.dev import git_bounded
+from rediacc_ci.dev import git_bounded, land_preflight
 
 CHECK_PREFIX = "rediacc-land.check."
 BATCH_PREFIX = "batch:"
+# `worktree_land_run.LAND_LOCK`: the file a land holds for its picks, holding `<pid> <label>`.
+LOCK_NAME = "rediacc-land.lock"
 # Fields of /proc/<pid>/stat after the `(comm)` field: state is index 0, so starttime (field 22) is index 19.
 STAT_STARTTIME = 19
 
@@ -95,6 +97,22 @@ def lease_in_check(common, lease_id) -> tuple[int, str] | None:
         if pid == 0 or lease_id in lease_ids(label):
             return pid, label
     return None
+
+
+def running_leases(common) -> dict[str, int]:
+    """`{lease id: pid}` of every lease a live landing covers right now: a batch (or single) land holding `rediacc-land.lock` for its picks (a pid that is a land, `land_preflight.land_holder_alive`), and every landing in its check phase (`checks_live`). A batch's lease deferred in an earlier batch reads as still moving here, since the running batch lists it and may yet land it (worklist #ce1c3987: a hand-run `land --batch-all` was read as not moving for a lease an older queue entry had deferred). An unreadable lock or marker names no lease."""
+    found: dict[str, int] = {}
+    try:
+        words = (pathlib.Path(common) / LOCK_NAME).read_text(encoding="utf-8").split(None, 1)
+    except OSError:
+        words = []
+    if len(words) == 2 and words[0].isdigit() and land_preflight.land_holder_alive(int(words[0])):
+        for lease_id in lease_ids(words[1].strip()):
+            found[lease_id] = int(words[0])
+    for pid, label in checks_live(common):
+        for lease_id in lease_ids(label):
+            found.setdefault(lease_id, pid)
+    return found
 
 
 def enter_check(live, label, pid=None) -> pathlib.Path:

@@ -11,6 +11,8 @@ import os
 import pathlib
 import types
 
+from rediacc_ci.dev import land_phase as phase
+
 from rediacc_hooks.tests import wlfix
 
 S = wlfix.import_wl("wl_starve")
@@ -90,8 +92,11 @@ def cap_dict(bench=120, vm=0, cluster_sigs=("h1h1h1h1",)):
     }
 
 
-def readers(root, items, holds=None, records=None, heads=None, queued=(), deferred=None):
+def readers(
+    root, items, holds=None, records=None, heads=None, queued=(), deferred=None, running=None
+):
     return {
+        "running": lambda: (dict(running or {}), ""),
         "lease_world": lambda _root: (holds or {}, records or {}, heads or {}, ""),
         "queued": lambda: (set(queued), ""),
         "deferred": lambda: (dict(deferred or {}), ""),
@@ -279,6 +284,49 @@ def test_a_lease_hold_on_a_deferred_lease_names_the_deferral_not_a_missing_entry
     assert "has no land queue entry" not in got["text"]
 
 
+def _deferred_lease_world(tmp_path, running):
+    holds = {"d778be9d-5": lease_hold("lease:d778be9d-1170")}
+    records = {"d778be9d-5": {"agent": "", "boxes": [{"sig": "abababab"}]}}
+    why = "the batch exited 1 before picking it"
+    rd = readers(
+        tmp_path,
+        [],
+        holds=holds,
+        records=records,
+        deferred={"d778be9d-1170": {"n": 1010, "why": why}},
+        running=running,
+    )
+    rd["resolve"] = lambda _kind, _ref: (False, "")
+    return S.assess(tmp_path, [], ME, NOW, set(), cap_dict(), "", readers=rd)
+
+
+def test_a_deferred_lease_listed_by_a_running_batch_is_moving(tmp_path) -> None:
+    """Worklist #ce1c3987: at 08:2xZ on 2026-12-09 a hand-run `land --batch-all` listed d778be9d-1170 while a live process ran it, and this check still read the lease's older deferral (entry 1010) as nothing moving."""
+    got = _deferred_lease_world(tmp_path, {"d778be9d-1170": 4242})
+    assert got["starved"] == []
+
+
+def test_control_a_deferred_lease_with_no_running_batch_stays_not_moving(tmp_path) -> None:
+    got = _deferred_lease_world(tmp_path, {"d778be9d-9999": 4242})
+    assert [h["id"] for h in got["starved"]] == ["d778be9d-5"]
+    assert "lease d778be9d-1170 is deferred in the land queue (entry 1010)" in got["text"]
+
+
+def test_running_leases_reads_the_lock_and_the_check_markers(tmp_path, monkeypatch) -> None:
+    """The reader behind the check: a lock held by a live land names its batch's leases, a check-phase marker names its own, a dead pid's lock names none."""
+    pid = os.getpid()
+    (tmp_path / "rediacc-land.lock").write_text("%d batch:a-1,a-2\n" % pid, encoding="utf-8")
+    monkeypatch.setattr(
+        "rediacc_ci.dev.land_preflight.land_holder_alive", lambda p: p == pid, raising=True
+    )
+    (tmp_path / ("rediacc-land.check.%d" % pid)).write_text(
+        "%d %d batch:a-3\n" % (pid, phase.start_ticks(pid)), encoding="utf-8"
+    )
+    assert phase.running_leases(tmp_path) == {"a-1": pid, "a-2": pid, "a-3": pid}
+    (tmp_path / "rediacc-land.lock").write_text("999999 batch:a-1\n", encoding="utf-8")
+    assert "a-1" not in phase.running_leases(tmp_path)
+
+
 def test_a_deferred_listing_that_does_not_read_is_named(tmp_path) -> None:
     holds = {"d778be9d-5": lease_hold("lease:d778be9d-4")}
     records = {"d778be9d-5": {"agent": "", "boxes": [{"sig": "abababab"}]}}
@@ -440,6 +488,7 @@ class Patched:
         self._set(S, "lease_world", lambda _root: ({}, {}, {}, ""))
         self._set(S, "queued_leases", lambda: (set(), ""))
         self._set(S, "deferred_leases", lambda: ({}, ""))
+        self._set(S, "running_leases", lambda: ({}, ""))
         self._set(W.C, "utcnow", lambda: NOW)
         self._set(CHECKS.C, "utcnow", lambda: NOW)
         return self

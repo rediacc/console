@@ -31,6 +31,16 @@ def _land_queue():
     return hop.import_from_ci("rediacc_ci.dev.land_queue")
 
 
+def _syspath_ci(module):
+    """`module` (a `rediacc_ci.*` name) through the same scoped `.ci` loader as `_land_queue`."""
+    spec = importlib.util.spec_from_file_location("_wl_landqueue_syspath", _SYSPATH_HOP)
+    if spec is None or spec.loader is None:
+        raise ImportError("no loadable %s" % _SYSPATH_HOP)
+    hop = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(hop)
+    return hop.import_from_ci(module)
+
+
 # `worktree_land_run.REPAIR_ALL`: a repair entry of every open area.
 _REPAIR_ALL = "all"
 

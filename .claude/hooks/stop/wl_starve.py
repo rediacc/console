@@ -102,12 +102,14 @@ def _item(items, ref):
 class World:
     """What a clause's movement is read from: the folded items, the live worker ids, the land queue's pending or running lease ids and the lease records (each `{"agent", "boxes"}`). `queued` None means the land queue did not read; `records` None means the lease records did not read."""
 
-    def __init__(self, items, live_ids, queued, records, session, deferred=None):
+    def __init__(self, items, live_ids, queued, records, session, deferred=None, running=None):
         self.items = list(items or ())
         self.live = set(live_ids or ())
         self.queued = queued
         # `{lease id: {"n", "why"}}` of the leases the land queue lists as deferred (`land_queue.deferred_leases`), so a lease clause names the deferral instead of calling the lease gone.
         self.deferred = deferred or {}
+        # `{lease id: pid}` of the leases a live landing (a batch holding the land lock, or in its check phase) covers (`land_phase.running_leases`): a deferral entry of an earlier batch does not mean the lease is idle while a running batch lists it.
+        self.running = running or {}
         self.records = records
         self.session8 = str(session or "")[:8]
 
@@ -137,6 +139,11 @@ class World:
                 return False, "lease %s: the land queue does not read" % lease_id
             if lease_id in self.queued:
                 return True, "lease %s has a land queue entry" % lease_id
+            if lease_id in self.running:
+                return True, "lease %s is in the running land batch of pid %s" % (
+                    lease_id,
+                    self.running[lease_id],
+                )
             agent = ((self.records or {}).get(lease_id) or {}).get("agent")
             if agent and agent in self.live:
                 return True, "lease %s has live writer %s" % (lease_id, agent)
@@ -452,8 +459,22 @@ def deferred_leases() -> tuple[dict, str]:
         )
 
 
+def running_leases() -> tuple[dict, str]:
+    """({lease id: pid} of the leases a live landing covers, "") or ({}, problem)."""
+    import wl_landqueue
+
+    try:
+        phase = wl_landqueue._syspath_ci("rediacc_ci.dev.land_phase")
+        return phase.running_leases(wl_landqueue._common_dir()), ""
+    except Exception as exc:
+        return {}, "the running land batch does not read (%s: %s)" % (
+            type(exc).__name__,
+            str(exc)[:120],
+        )
+
+
 def assess(root, items, session, now, live_ids, cap, cap_problem="", readers=None) -> dict:
-    """{"starved": [...], "text": str, "stood": str, "problems": [str]} for one stop. `readers` overrides `lease_world`, `queued_leases`, `deferred_leases` and the clause resolver for tests (keys `lease_world`, `queued`, `deferred`, `resolve`). `stood` names a stand-down (a recent /unblock run), and `text` is "" when nothing starves or the check stands down."""
+    """{"starved": [...], "text": str, "stood": str, "problems": [str]} for one stop. `readers` overrides `lease_world`, `queued_leases`, `deferred_leases`, `running_leases` and the clause resolver for tests (keys `lease_world`, `queued`, `deferred`, `running`, `resolve`). `stood` names a stand-down (a recent /unblock run), and `text` is "" when nothing starves or the check stands down."""
     import wl_writersnow as W
 
     readers = readers or {}
@@ -467,7 +488,10 @@ def assess(root, items, session, now, live_ids, cap, cap_problem="", readers=Non
     deferred, dp = (readers.get("deferred") or deferred_leases)()
     if dp:
         problems.append(dp)
-    world = World(items, live_ids, queued, records, session, deferred)
+    running, rp = (readers.get("running") or running_leases)()
+    if rp:
+        problems.append(rp)
+    world = World(items, live_ids, queued, records, session, deferred, running)
     resolve = readers.get("resolve") or W.hold_resolver(root, items, session)
     holds = runner_holds(items, session, now, resolve, world)
     if holds_raw:
