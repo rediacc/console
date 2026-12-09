@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import subprocess
 import sys
 from typing import TYPE_CHECKING
 
@@ -108,6 +109,19 @@ class Fixture:
             path.write_text("change %d\n" % self.n, encoding="utf-8")
         _git(self.repo, "add", "--", rel)
         _git(self.repo, "commit", "-q", "-m", message or "change %d" % self.n, date=date)
+
+    def side_commit(self, subject: str) -> str:
+        """The sha of a real commit the branch does not hold (an unlanded lease commit): made on a side branch, then left."""
+        _git(self.repo, "checkout", "-q", "-b", "side-%d" % self.n)
+        self.commit("side/%d.py" % self.n, message=subject)
+        sha = subprocess.run(
+            ["git", "-C", str(self.repo), "rev-parse", "HEAD"],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+        _git(self.repo, "checkout", "-q", BRANCH)
+        return sha
 
     def plant(
         self, findings: list[tuple[str, ...]], sha: str = "c" * 40, **record_kw: str
@@ -358,12 +372,25 @@ LEASE_SHA = "9" * 40
 def test_a_record_of_a_commit_not_on_the_branch_is_listed_not_judged(gate, fx):
     """PLAN-local-load-github-feed.md LG10: an unlanded lease commit's open high finding is about code the branch does not hold. It is printed, counted, and does not refuse."""
     fx.plant([("low", FIXED)])
-    fx.plant([("high", "open")], sha=LEASE_SHA, subject="fix(z): only in a lease")
+    sha = fx.side_commit("fix(z): only in a lease")
+    fx.plant([("high", "open")], sha=sha, subject="fix(z): only in a lease")
     result = fx.run()
     gate.assert_exit(0, result, "a record of a commit the branch does not hold is not judged")
     gate.assert_contains(result.out, "NOT ON THIS BRANCH", "it is printed, every run")
     gate.assert_contains(result.out, "1 open finding(s), 1 blocking", "with its findings counted")
     gate.log_pass("an unlanded lease commit's open high is listed, not refused")
+
+
+def test_an_edited_commit_line_or_title_is_judged_not_set_aside(gate, fx):
+    """b28cfbad.1: the record file is not a witness. A Commit: line edited to no commit object, or a title edited away from the sha's own subject, fails closed into judgment."""
+    fx.plant([("low", FIXED)])
+    real = fx.side_commit("fix(z): only in a lease")
+    fx.plant([("high", "open")], sha="8" * 40, subject="fix(z): only in a lease")
+    gate.assert_exit(1, fx.run(), "a Commit: line naming no commit object is judged")
+    (fx.repo / "agent" / "reviews" / BRANCH / ("%s.md" % ("8" * 40))).unlink()
+    fx.plant([("high", "open")], sha=real, subject="fix(q): a title edited in the record")
+    gate.assert_exit(1, fx.run(), "a title the sha's own subject does not carry is judged")
+    gate.log_pass("an edited Commit: line or title is judged, not set aside")
 
 
 def test_control_the_same_finding_on_a_branch_commit_refuses(gate, fx):
@@ -412,7 +439,7 @@ def test_selftest_exits_zero_and_counts_its_controls(gate):
     result = harness.run([sys.executable, str(SHIM), "--selftest"])
     gate.assert_exit(0, result, "the selftest")
     count = int(result.out.strip().splitlines()[-1].split(" control(s)")[0])
-    gate.assert_eq(count >= 41, True, "the selftest ran at least its floor of controls")
+    gate.assert_eq(count >= 54, True, "the selftest ran at least its floor of controls")
     gate.log_pass("the selftest passes %d controls" % count)
 
 

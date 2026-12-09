@@ -65,7 +65,7 @@ from rediacc_ci.review import review_table
 from rediacc_ci.review.pr_labels import branch_slug
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Mapping
+    from collections.abc import Callable, Iterable, Mapping
 
 CONFIG_REL = ".ci/config/commit-review.json"
 REVIEWS_REL = review_table.REVIEWS_REL
@@ -276,6 +276,8 @@ class History:
     shas: set[str]
     picked: set[str]
     subjects: list[str]
+    # The commit object's own subject for a sha, None when it is no commit object. git is the witness, never the record file.
+    subject_of: Callable[[str], str | None] | None = None
 
 
 def parse_history(out: str) -> History:
@@ -301,18 +303,29 @@ def branch_history(root: pathlib.Path, base: str) -> History | None:
     rc, out = _git(
         root, "log", "--no-merges", "--format=%H%x1f%s%x1f%b%x1e", "%s..HEAD" % mb.strip()
     )
-    return parse_history(out) if rc == 0 else None
+    if rc != 0:
+        return None
+    hist = parse_history(out)
+
+    def subject_of(sha: str) -> str | None:
+        rc2, got = _git(root, "log", "-1", "--format=%s", "%s^{commit}" % sha, "--")
+        return got.strip("\n") if rc2 == 0 and re.fullmatch(r"[0-9a-f]{40}", sha) else None
+
+    hist.subject_of = subject_of
+    return hist
 
 
 def on_branch(rec: review_table.Record, hist: History | None) -> bool:
     """Whether `rec` describes a commit the branch holds, or cannot be shown not to (module docstring, NOT ON THE BRANCH). Pure."""
     if hist is None or rec.repo != "console" or not rec.subject:
         return True
-    return (
-        rec.sha in hist.shas
-        or rec.sha in hist.picked
-        or any(s.startswith(rec.subject) for s in hist.subjects)
-    )
+    if rec.sha in hist.shas or rec.sha in hist.picked:
+        return True
+    # Off the range: set aside only when git confirms the sha is a commit whose own subject carries the record's title, so an edited Commit: line or title is judged (fail closed).
+    own = hist.subject_of(rec.sha) if hist.subject_of else None
+    if own is None or not own.startswith(rec.subject):
+        return True
+    return any(s.startswith(rec.subject) for s in hist.subjects)
 
 
 def elsewhere_lines(rel: str, recs: list[review_table.Record], block_at: str) -> list[str]:
@@ -706,6 +719,7 @@ def selftest() -> int:
         shas={"a" * 40},
         picked={"d" * 40},
         subjects=["fix(x): on the branch", long_subject],
+        subject_of={"c" * 40: "fix(z): only in a lease"}.get,
     )
 
     def rec(sha: str, subject: str, repo: str = "console") -> review_table.Record:
@@ -737,6 +751,20 @@ def selftest() -> int:
         on_branch(rec(lease, "fix(z): only in a lease"), None),
     )
     ctl.truthy("a record with no subject is judged", on_branch(rec(lease, ""), hist))
+    ctl.truthy(
+        "an edited Commit: line (no such commit object) is judged, not set aside",
+        on_branch(rec("9" * 40, "fix(z): only in a lease"), hist),
+    )
+    ctl.truthy(
+        "an edited title (the sha's own subject differs) is judged, not set aside",
+        on_branch(rec(lease, "fix(q): a title edited in the record"), hist),
+    )
+    ctl.truthy(
+        "no git witness at all is judged",
+        on_branch(
+            rec(lease, "fix(z): only in a lease"), dataclasses.replace(hist, subject_of=None)
+        ),
+    )
     parsed = parse_history(
         "%s\x1ffix(z): landed\x1fbody\n\n(cherry picked from commit %s)\n\x1e\n" % ("e" * 40, lease)
     )
