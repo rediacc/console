@@ -5845,8 +5845,8 @@
       "owner": "5646b51c",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 9,
-      "done": 3,
+      "open": 8,
+      "done": 4,
       "open_sigs": [
         "14eb66ca",
         "21276730",
@@ -5855,12 +5855,12 @@
         "56d8363a",
         "60106c2b",
         "7568b044",
-        "a5a775b4",
-        "bd178c74"
+        "a5a775b4"
       ],
       "done_sigs": [
         "127c8a6d",
         "83acaa51",
+        "bd178c74",
         "fe7e2b05"
       ]
     },
@@ -6579,17 +6579,17 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 3,
-      "done": 3,
+      "open": 2,
+      "done": 4,
       "open_sigs": [
         "1ed83d80",
-        "f72bf4c8",
-        "f8e14c10"
+        "f72bf4c8"
       ],
       "done_sigs": [
         "2f5fbd64",
         "5f843189",
-        "d59a1d90"
+        "d59a1d90",
+        "f8e14c10"
       ]
     },
     "agent/plans/PLAN-unify-trap-corpus.md": {
