@@ -12,9 +12,32 @@ allowed-tools: Bash(python3 scripts/dev/unblock_facts.py:*), Bash(.claude/hooks/
 
 On the night of 2026-12-07 about 313 startable live boxes on bench, hostinger and the VM fleet sat frozen behind three holds this session placed ("wait for the consultant's M0-M4 timing runs") that nothing worked on, production's 40 sat held by default with no hold item behind them, 191 of 196 code clusters were held behind box chains rooted in those live boxes, and the few startable clusters counted as staffed because an item pointed at a worktree stuck in the land queue. Every check was satisfied while plan progress barely moved (2342 to 2345 of 3298 boxes). The operator's ruling of 2026-12-08T05:52Z allows every live target (bench, hostinger, the VM fleet, production); there are no real customers yet. The command analyzes, unblocks, and repairs its own blind spots each time it runs.
 
+## How the machine and the pipeline work
+
+This is the standing setup (operator rulings of 2026-12-09, agent/plans/PLAN-local-load-github-feed.md). Step 0 checks each line against the host and the tree, and whatever does not hold yet is the open box of that plan named in brackets.
+
+- **Cores.** The host is an i9-12900: performance threads 0-15 (`/sys/devices/cpu_core/cpus`) and efficient cores 16-23 (`/sys/devices/cpu_atom/cpus`). Claude panes and everything they start run on 16-23 (`.ci/rediacc_ci/dev/pane_scope.py`, LG4). Heavy work (gates, tests, builds, landing checks, proof builds) runs in `rediacc-heavy.slice` on 0-15 through `.ci/rediacc_ci/dev/lease_weight.py --heavy` (LG2), a `ci:quick` run there at `CPUWeight=1000` over a lease writer's 20, and the KVM guests in `machine.slice` on 0-15. The user manager delegates `cpuset` (LG3, the operator's root drop-in, documented in docs/workstation-oom-survival.md).
+- **Memory.** Every heavy command runs in a capped `run-*.scope` (`MemoryMax` 40%, a scope-own oomd kill at 20% pressure for 10 s, no `MemoryHigh`); `block_uncapped_heavy_run` refuses a bare one. The oomd victim under pressure is the capped run, never the desktop.
+- **Live proof order.** Bench boxes that only call the bench account server `bench-eu.rediacc.cloud` run whenever ready and count when they pass. Boxes that need a machine prove on the local `./rdc.sh ops` VMs first (ledger target `vm`), where the AI fails, fixes and reruns freely. Hostinger runs only boxes that truly need the real server, and only after the same check passed on a VM (LG6). The full local `vm:check` gates only the ready flip of the draft PR.
+- **VM legs.** `vm_legs` in agent/plans/QUEUE.md `## Settings` is `github`: green GitHub e2e jobs for the same head stand in for the long local VM legs, and each skipped leg prints its local reproduction command, which runs cold (LG5). The ready flip falls back to the local leg by name when the mapped GitHub job did not run.
+- **GitHub feed.** The development branch pushes to its draft PR every 2 hours of committed work on a ci:quick receipt; the clock and network gates that stopped every preflight in December (pin freshness on upstream 502s, review resolutions, budget freshness under load) fail only on a real defect (LG10); the gates that read live PR bodies are gone (LG1). `promote_draft` stays off. The landing tree works main's release while the development tree builds.
+- **Landing.** The land queue lands in batches; a held lease that changes a failing gate's own inputs is tried as that gate's repair; a lease a running batch lists counts as moving. When a repair still sits behind the area it repairs, it lands directly (`./run.sh worktree land <id> --all --me <me>`).
+- **Proof tree.** Nothing runs in /home/developer/console-proof between cycles; a cycle stops its dev stack on every exit path.
+
 ## What to do
 
 Filter: `$ARGUMENTS`. When non-empty, keep only rows whose target, plan, box, cluster, worktree or blocker matches it, and say how many rows each table hid.
+
+### 0. Check the setup, then make it true
+
+Before anything else, check each line of *How the machine and the pipeline work* and act on the gap in this turn:
+
+1. `cat /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/cgroup.controllers` lists `cpuset`. When it does not, the operator's root step (LG3) is still open: print its exact commands from docs/workstation-oom-survival.md once, with the note that `/pause` comes first because the restart closes every pane, and carry on. When it does, `grep Cpus_allowed_list /proc/self/status` from a pane reads `16-23`; otherwise run `python3 .ci/rediacc_ci/dev/pane_scope.py --all`.
+2. `grep -n vm_legs agent/plans/QUEUE.md` shows the setting; a missing one means LG5 or LG5s is open.
+3. `git log -1 --format='%cr %h' origin/$(git branch --show-current)` names the last push. Older than 2 hours with a ci:quick receipt for the tree means the push is owed now, through the push guards; with no receipt, the receipt run is the top blocker of step 2 and its red gates are named.
+4. `./run.sh worktree land --queue --status` and the "Staffed but stuck" table: a repair deferred behind its own area lands directly; a batch that deferred most leases behind one area means that area's repair goes first.
+5. `pgrep -af /home/developer/console-proof/` lists nothing older than an hour between cycles; anything that old is an orphan and is stopped before the next cycle.
+6. `python3 .claude/hooks/stop/worklist.py --plan-boxes agent/plans/PLAN-local-load-github-feed.md`: every open box has a writer, a runner, a landing queue entry, or a hold with a moving clause; an unstaffed one is staffed in this turn.
 
 ### 1. Repair last run's blind spots first
 
