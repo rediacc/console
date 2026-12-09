@@ -212,9 +212,66 @@ def cap_blocker(env, which, controllers, mem_total, bus=None):
     return None
 
 
+# Prefix commands that run the next command word: per wrapper, the short options that take a value and whether the first operand is a value too (`timeout 60 cmd`). The shell scan does not open `time` reached by path or with flags, nor `ionice` (`/usr/bin/time -f %e npx tsx scripts/gates/x.ts` was read as one `/usr/bin/time` run and allowed uncapped, 2026-12-09, #2ab5e019), so `heavy_reason` opens every one itself.
+WRAPPERS = {
+    "time": ("fo", False),
+    "env": ("uCSaf", False),
+    "nice": ("n", False),
+    "ionice": ("cnp", False),
+    "timeout": ("sk", True),
+    "stdbuf": ("ioe", False),
+    "nohup": ("", False),
+}
+# Long wrapper options that take their value as the next word (`--format fmt`); `--opt=value` is one word.
+WRAPPER_LONG_VALUES = frozenset(
+    {"--format", "--output", "--adjustment", "--class", "--classdata", "--signal", "--kill-after"}
+)
+ENV_ASSIGN = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
+LAUNCHER_FLAGS = frozenset({"-y", "--yes", "--no", "--no-install", "--", "exec"})
+
+
+def unwrap(name, argv):
+    """The (name, argv) a wrapper prefix runs: `/usr/bin/time -f %e npx tsx x.ts` gives `tsx x.ts`, `ionice -c 3 vitest` gives `vitest`, `env A=1 pytest` gives `pytest`, `timeout 60 tsc` gives `tsc`; a launcher (`npx`, `npm exec`) is opened the same way. The input unchanged when `name` is neither, and None when a wrapper runs nothing."""
+    for _ in range(8):
+        base = name.rsplit("/", 1)[-1]
+        args = list(argv)
+        if base in WRAPPERS:
+            letters, operand = WRAPPERS[base]
+            k = 0
+            while k < len(args) and args[k].startswith("-") and args[k] != "-":
+                word = args[k]
+                if word == "--":
+                    k += 1
+                    break
+                if word.startswith("--"):
+                    k += 2 if word in WRAPPER_LONG_VALUES else 1
+                else:
+                    k += 2 if word[-1] in letters and len(word) == 2 else 1
+            while base == "env" and k < len(args) and ENV_ASSIGN.match(args[k]):
+                k += 1
+            if operand:
+                k += 1
+            if k >= len(args):
+                return None
+            name, argv = args[k], args[k + 1 :]
+        elif base == "npx" or (base == "npm" and args[:1] == ["exec"]):
+            k = 0
+            while k < len(args) and args[k] in LAUNCHER_FLAGS:
+                k += 1
+            if k >= len(args):
+                return None
+            name, argv = args[k], args[k + 1 :]
+        else:
+            break
+    return name, list(argv)
+
+
 def heavy_reason(name, argv):
     """What makes one run heavy (`vitest`, `pytest`, `tsc`, `esbuild`, `astro build`, `npm run check:x`, `tsx scripts/gates/x.ts`), or None for a light one. `name` is the run's command word as typed (a path keeps its basename), `argv` the words after it; launchers (`npx`, `npm exec`) are not judged here, the command they start is. A run asking only for a version or help is light."""
     base = name.rsplit("/", 1)[-1]
+    if base in WRAPPERS:
+        inner = unwrap(name, argv)
+        return heavy_reason(*inner) if inner else None
     args = list(argv)
     if args and set(args) <= LIGHT_FLAGS:
         return None

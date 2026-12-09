@@ -42,6 +42,20 @@ def _which(found):
         ("npm", ["run", "typecheck"], "npm run typecheck"),
         ("npm", ["run", "lint:fix"], "npm run lint:fix"),
         ("npm", ["run-script", "check:x"], "npm run check:x"),
+        # Wrapper prefixes are opened (#2ab5e019).
+        (
+            "/usr/bin/time",
+            ["-f", "%e", "npx", "tsx", "scripts/gates/x.ts"],
+            "tsx scripts/gates/x.ts",
+        ),
+        ("/usr/bin/time", ["-v", "-o", "/tmp/t", "pytest", "-q"], "pytest"),
+        ("time", ["-p", "npx", "vitest", "run"], "vitest"),
+        ("env", ["A=1", "B=2", "tsc", "--noEmit"], "tsc"),
+        ("nice", ["-n", "5", "esbuild", "a.ts"], "esbuild"),
+        ("ionice", ["-c", "3", "-n", "7", "npx", "vitest"], "vitest"),
+        ("timeout", ["-k", "5", "600", "npm", "test"], "npm test"),
+        ("stdbuf", ["-oL", "pytest"], "pytest"),
+        ("nohup", ["/usr/bin/time", "ionice", "-c3", "tsc"], "tsc"),
     ],
 )
 def test_heavy_runs(name, argv, want):
@@ -73,6 +87,12 @@ def test_heavy_runs(name, argv, want):
         ("biome", ["check", "a.ts"]),
         ("ruff", ["check", "a.py"]),
         ("npx", ["vitest", "run"]),
+        ("/usr/bin/time", ["-f", "%e", "git", "status"]),
+        ("ionice", ["-c", "3", "grep", "-rn", "x", "."]),
+        ("env", ["A=1", "python3", "-c", "print(1)"]),
+        ("timeout", ["60", "npx", "vitest", "--version"]),
+        ("nice", []),
+        ("/usr/bin/time", ["-f", "%e"]),
     ],
 )
 def test_light_runs(name, argv):

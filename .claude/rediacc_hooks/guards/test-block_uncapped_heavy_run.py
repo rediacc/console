@@ -66,6 +66,30 @@ ROWS = [
     ("heavy after a light command", "git status && npx tsc --noEmit", True),
     ("heavy in a substitution", "echo $(npx vitest run 2>&1 | tail -1)", True),
     ("background heavy run", "nohup npx vitest run > /tmp/v.log 2>&1 &", True),
+    # Wrapper prefixes hid a heavy run (#2ab5e019): each is refused like the bare command.
+    (
+        "/usr/bin/time with -f format",
+        "/usr/bin/time -f %e npx tsx scripts/gates/check-x.ts",
+        True,
+        "(tsx scripts/gates/check-x.ts)",
+    ),
+    ("time -v -o file", "/usr/bin/time -v -o /tmp/t pytest -q x.py", True, "(pytest)"),
+    ("time -p", "time -p npx vitest run", True),
+    ("env VAR=value pairs", "env A=1 B=2 npx tsx scripts/gates/check-x.ts", True),
+    ("nice -n", "nice -n 5 npx tsc --noEmit", True),
+    ("ionice -c", "ionice -c 3 npx vitest run", True),
+    ("timeout with a duration", "timeout 600 npx tsx scripts/gates/check-x.ts", True),
+    ("stdbuf -oL", "stdbuf -oL npx vitest run", True),
+    ("stacked wrappers", "nohup /usr/bin/time -f %e ionice -c3 nice -n 5 pytest -q x.py", True),
+    # A wrapper over a light command stays allowed.
+    ("time over git", "/usr/bin/time -f %e git status", False),
+    ("ionice over grep", "ionice -c 3 grep -rn x packages/cli", False),
+    ("env over a light script", "env A=1 python3 -c 'print(1)'", False),
+    (
+        "timeout over the wrapped form",
+        "timeout 60 python3 .ci/rediacc_ci/dev/lease_weight.py --heavy . npx vitest run",
+        False,
+    ),
     # Light commands and the forms that already run capped.
     ("git status", "git status --short", False),
     ("grep for vitest", "grep -rn vitest packages/cli/package.json", False),
