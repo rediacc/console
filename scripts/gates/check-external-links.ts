@@ -48,7 +48,6 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { globSync } from 'glob';
 import {
   WK_BENCH_ORIGIN,
   WK_GH_API_BASE,
@@ -59,6 +58,7 @@ import {
 } from '../../packages/shared/src/config/well-known.generated.js';
 import { emitFinding } from '../ci-runner/findings.js';
 import { githubToken } from '../lib/github-token.js';
+import { trackedGlob } from '../lib/tracked-glob.js';
 import { askUpstream, NotCompared, reportUnreachable } from '../lib/upstream.js';
 
 // Every markdown tree whose external links are load-bearing. Each root is guarded independently below: a root that matches zero files is a moved or renamed path, never a legitimate state, and it fails the run rather than silently shrinking the corpus (root pattern 1 in `.ci/rediacc_ci/tests/gates/test_gate_gate_anti_vacuity.py`).
@@ -720,9 +720,20 @@ function collectFiles(): { files: string[]; perRoot: Map<string, number> } | nul
   const empty: string[] = [];
 
   for (const root of SCAN_ROOTS) {
-    const found = globSync(`${root}/**/*.md`, {
-      ignore: ['**/node_modules/**', '**/dist/**'],
-    });
+    const base = FIXTURE_ROOT ?? process.cwd();
+    // A cwd that is no git tree holds zero tracked files: the empty-root refusal below then names it, instead of a bare git error.
+    let found: string[] = [];
+    try {
+      found = trackedGlob(`${root}/**/*.md`, {
+        root: base,
+        cwd: base,
+        // The gate test's seam scans a tree it builds, which is not a repository.
+        fixture: FIXTURE_ROOT !== undefined,
+        ignore: ['**/node_modules/**', '**/dist/**'],
+      });
+    } catch {
+      found = [];
+    }
     perRoot.set(root, found.length);
     if (found.length === 0) empty.push(root);
     files.push(...found);

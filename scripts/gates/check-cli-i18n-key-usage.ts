@@ -57,9 +57,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { globSync } from 'glob';
 import { parseBlockeredList, verifyAllBlockers } from '../lib/blocker-validator.js';
 import { policyPath } from '../lib/policy-paths.js';
+import { trackedGlob } from '../lib/tracked-glob.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.join(__dirname, '..', '..');
@@ -97,7 +97,11 @@ function getNestedValue(obj: Record<string, JsonValue>, dotPath: string): JsonVa
 function collectWwwCliRefs(): Set<string> {
   const refs = new Set<string>();
   if (!fs.existsSync(WWW_SRC)) return refs;
-  const files = globSync('**/*.{md,mdx,astro,ts,tsx,json}', { cwd: WWW_SRC, absolute: true });
+  const files = trackedGlob('**/*.{md,mdx,astro,ts,tsx,json}', {
+    root: REPO_ROOT,
+    cwd: WWW_SRC,
+    absolute: true,
+  });
   const re = /\{\{t:cli\.([a-zA-Z0-9_.]+)\}\}/g;
   for (const file of files) {
     const content = fs.readFileSync(file, 'utf-8');
@@ -285,7 +289,8 @@ function main(): void {
 
   const enJson = JSON.parse(fs.readFileSync(EN_CLI_JSON, 'utf-8')) as Record<string, JsonValue>;
 
-  const files = globSync('**/*.ts', {
+  const files = trackedGlob('**/*.ts', {
+    root: REPO_ROOT,
     cwd: CLI_SRC,
     absolute: true,
     ignore: ['**/__tests__/**', 'i18n/locales/**'],

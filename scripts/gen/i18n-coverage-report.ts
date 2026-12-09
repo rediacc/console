@@ -16,10 +16,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { globSync } from 'glob';
+import { trackedGlob } from '../lib/tracked-glob.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+const REPO_ROOT = path.join(__dirname, '../..');
 const LOCALES_DIR = path.join(__dirname, '../../packages/cli/src/i18n/locales/en');
 const WEB_SRC_DIR = path.join(__dirname, '../../packages/cli/src');
 const SHARED_SRC_DIR = path.join(__dirname, '../../packages/shared/src');
@@ -78,7 +79,7 @@ function getLocaleKeysByNamespace(): Map<string, string[]> {
     return namespaceKeys;
   }
 
-  const jsonFiles = globSync(`${LOCALES_DIR}/*.json`);
+  const jsonFiles = trackedGlob(`${LOCALES_DIR}/*.json`, { root: REPO_ROOT });
   // VACUITY FLOOR: a coverage report over zero locale files reports full coverage of nothing, which is the most convincing shape a broken glob can take.
   const MIN_LOCALE_FILES = 1;
   if (jsonFiles.length < MIN_LOCALE_FILES) {
@@ -110,8 +111,8 @@ function extractWebKeys(): Set<string> {
   const keys = new Set<string>();
 
   const sourceFiles = [
-    ...globSync(`${WEB_SRC_DIR}/**/*.{ts,tsx}`),
-    ...globSync(`${SHARED_SRC_DIR}/**/*.{ts,tsx}`),
+    ...trackedGlob(`${WEB_SRC_DIR}/**/*.{ts,tsx}`, { root: REPO_ROOT }),
+    ...trackedGlob(`${SHARED_SRC_DIR}/**/*.{ts,tsx}`, { root: REPO_ROOT }),
   ];
 
   const useTranslationPattern = /useTranslation\(\s*['"]([a-zA-Z]+)['"]/g;
@@ -182,7 +183,7 @@ function extractDocsKeys(): Set<string> {
     return keys;
   }
 
-  const mdFiles = globSync(`${DOCS_DIR}/**/*.{md,mdx}`);
+  const mdFiles = trackedGlob(`${DOCS_DIR}/**/*.{md,mdx}`, { root: REPO_ROOT });
   const pattern = /\{\{t:([a-zA-Z]+)\.([a-zA-Z0-9_.]+)\}\}/g;
 
   for (const file of mdFiles) {

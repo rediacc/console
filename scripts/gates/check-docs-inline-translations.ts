@@ -33,13 +33,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE_LOCALES } from '@rediacc/locales';
-import { globSync } from 'glob';
 import { printTruncated } from '../lib/findings-report.js';
+import { trackedGlob } from '../lib/tracked-glob.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // Configuration
 const DOCS_DIR = path.join(__dirname, '../../packages/www/src/content/docs');
+const REPO_ROOT = path.join(__dirname, '../..');
 const CLI_LOCALES = path.join(__dirname, '../../packages/cli/src/i18n/locales');
 const LANGUAGES = SITE_LOCALES;
 const KEY_PATTERN = /\{\{t:([a-zA-Z]+)\.([a-zA-Z0-9_.]+)\}\}/g;
@@ -280,7 +281,7 @@ function validateCrossMdConsistency(errors: string[]): void {
     const langDir = path.join(DOCS_DIR, lang);
     if (!fs.existsSync(langDir)) continue;
 
-    const files = globSync(`${langDir}/**/*.{md,mdx}`);
+    const files = trackedGlob(`${langDir}/**/*.{md,mdx}`, { root: REPO_ROOT });
 
     for (const file of files) {
       const relativePath = getBaseSlug(file, langDir);
@@ -407,7 +408,7 @@ function main(): void {
   // CHECK 1: Validate all keys exist in web locales
   console.log('Checking inline translation keys in documentation...\n');
 
-  const mdFiles = globSync(`${DOCS_DIR}/**/*.{md,mdx}`);
+  const mdFiles = trackedGlob(`${DOCS_DIR}/**/*.{md,mdx}`, { root: REPO_ROOT });
 
   for (const file of mdFiles) {
     const content = fs.readFileSync(file, 'utf-8');

@@ -38,14 +38,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { globSync } from 'glob';
 import { errorLines } from '../lib/console.js';
 import { isEntryPoint } from '../lib/entry-point.js';
+import { trackedGlob } from '../lib/tracked-glob.js';
 import { foldedControl } from './lib/run-control.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // THE SEAM, for the control only: KEY_USAGE_WWW_SRC points the scan at a mirror of the www source (an `i18n/translations/en.json` plus the probe), so the control never plants a file in the real tree. check-docs-render-parity.ts's DOCS_RENDER_PARITY_ROOT is the same shape.
 const WWW_SRC = process.env.KEY_USAGE_WWW_SRC ?? path.join(__dirname, '../../packages/www/src');
+const REPO_ROOT = path.join(__dirname, '../..');
 const EN_JSON = path.join(WWW_SRC, 'i18n/translations/en.json');
 
 type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
@@ -361,7 +362,10 @@ function main(): void {
   // Scan .astro, .tsx and .ts source. Plain .ts used to be outside the scan, so a helper
   // such as components/pricing-plans.ts could ask for any key unchecked. Tests are not
   // source: they plant deliberately missing keys to prove the translator refuses them.
-  const files = globSync('**/*.{astro,tsx,ts}', {
+  const files = trackedGlob('**/*.{astro,tsx,ts}', {
+    root: REPO_ROOT,
+    // KEY_USAGE_WWW_SRC points at a mirror the control builds, not a repository.
+    fixture: process.env.KEY_USAGE_WWW_SRC !== undefined,
     cwd: WWW_SRC,
     absolute: true,
     ignore: ['**/__tests__/**', '**/*.test.ts', '**/*.test.tsx', '**/*.d.ts'],

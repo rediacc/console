@@ -71,12 +71,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { globSync } from 'glob';
 import { minimatch } from 'minimatch';
 import { parseSync } from 'oxc-parser';
 import { GREEN, NC, RED } from '../lib/console.js';
 import { exitWithMainIfEntryPoint } from '../lib/entry-point.js';
 import { reportFindings } from '../lib/findings-report.js';
+import { trackedGlob } from '../lib/tracked-glob.js';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -227,7 +227,8 @@ export function scanScope(): string[] {
     // `.ci/cache/**` into `cache/**` while scanning the `.ci` root, which is
     // exactly the bug this comment is here to stop from coming back.
     const pattern = `${root}/**/*.{${EXTENSIONS.join(',')}}`;
-    for (const f of globSync(pattern, {
+    for (const f of trackedGlob(pattern, {
+      root: REPO_ROOT,
       cwd: REPO_ROOT,
       ignore: GLOBAL_IGNORE,
       nodir: true,

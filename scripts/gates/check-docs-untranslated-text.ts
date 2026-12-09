@@ -47,7 +47,6 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { NON_ENGLISH_LOCALES } from '@rediacc/locales';
-import { globSync } from 'glob';
 import { printTruncated, truncatedLines } from '../lib/findings-report.js';
 import {
   contentWords,
@@ -57,11 +56,13 @@ import {
   norm,
   stripNonLanguage,
 } from '../lib/language-detect.js';
+import { trackedGlob } from '../lib/tracked-glob.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // Configuration
 const DOCS_DIR = path.join(__dirname, '../../packages/www/src/content/docs');
+const REPO_ROOT = path.join(__dirname, '../..');
 
 // Languages to check (excluding English)
 const NON_ENGLISH_LANGS = NON_ENGLISH_LOCALES;
@@ -904,7 +905,7 @@ function main(): void {
       continue;
     }
 
-    const mdFiles = globSync(`${langDir}/**/*.{md,mdx}`);
+    const mdFiles = trackedGlob(`${langDir}/**/*.{md,mdx}`, { root: REPO_ROOT });
     let langPatternIssues = 0;
     filesScanned += mdFiles.length;
 

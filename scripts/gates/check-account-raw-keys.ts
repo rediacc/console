@@ -55,7 +55,6 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
-import { globSync } from 'glob';
 import { type BlockerValidationFailure, validateBlockerQuality } from '../lib/blocker-validator.js';
 import { GREEN, NC, RED, YELLOW } from '../lib/console.js';
 import { type ControlCase, requireControls } from '../lib/controls.js';
@@ -63,6 +62,7 @@ import { isEntryPoint } from '../lib/entry-point.js';
 import { refuseFindings } from '../lib/findings-report.js';
 import { REPO_ROOT } from '../lib/repo-root.js';
 import { requireSubmodule, submodulePath } from '../lib/submodule-presence.js';
+import { trackedGlob } from '../lib/tracked-glob.js';
 import { catalogsFrom } from './check-account-i18n-key-usage.js';
 import { stripComments } from './check-translation-key-usage.js';
 import { foldedControl } from './lib/run-control.js';
@@ -550,7 +550,10 @@ async function main(): Promise<void> {
     process.exit(0);
 
   const locales = loadLocales(localesDir);
-  const files = globSync('**/*.{ts,tsx}', {
+  const files = trackedGlob('**/*.{ts,tsx}', {
+    root: submodulePath('private/account'),
+    // SUBMODULE_PRESENCE_ROOT points at a mirror a control builds, not a repository.
+    fixture: process.env.SUBMODULE_PRESENCE_ROOT !== undefined,
     cwd: webSrc,
     absolute: true,
     ignore: ['**/__tests__/**', '**/*.test.ts', '**/*.test.tsx', '**/*.d.ts', 'test/**'],

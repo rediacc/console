@@ -31,8 +31,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { globSync } from 'glob';
 import { printTruncated } from '../lib/findings-report.js';
+import { trackedGlob } from '../lib/tracked-glob.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const strict = process.argv.includes('--strict');
@@ -40,6 +40,7 @@ const strict = process.argv.includes('--strict');
 // ─── Configuration ───────────────────────────────────────────────────────────
 
 const WWW_SRC = path.join(__dirname, '../../packages/www/src');
+const REPO_ROOT = path.join(__dirname, '../..');
 
 // Minimum word count for flagging a string (single words are often intentional)
 const MIN_WORDS = 2;
@@ -384,8 +385,8 @@ function main(): void {
   console.log('Component Hardcoded String Detection');
   console.log('============================================================\n');
 
-  const astroFiles = globSync(`${WWW_SRC}/**/*.astro`);
-  const tsxFiles = globSync(`${WWW_SRC}/**/*.tsx`);
+  const astroFiles = trackedGlob(`${WWW_SRC}/**/*.astro`, { root: REPO_ROOT });
+  const tsxFiles = trackedGlob(`${WWW_SRC}/**/*.tsx`, { root: REPO_ROOT });
 
   console.log(`Scanning ${astroFiles.length} .astro and ${tsxFiles.length} .tsx files...\n`);
 

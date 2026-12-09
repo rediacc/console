@@ -21,6 +21,10 @@ import path from 'node:path';
 import { globSync } from 'glob';
 // Shared with the ESLint rule; see eslint-rules/seo-no-trailing-slash-internal-link.js.
 import { EXEMPT_PREFIXES as SEO_EXEMPT_PREFIXES } from '../../eslint-rules/seo-no-trailing-slash-internal-link.js';
+import { trackedGlob } from '../lib/tracked-glob.js';
+
+/** Source files only: a path git does not track is scratch, and the SEO verdict must not depend on it. The gate runs from the repo root, which is the cwd the relative patterns resolve against. */
+const srcGlob = (pattern: string): string[] => trackedGlob(pattern, { root: process.cwd() });
 
 const WWW_SRC = 'packages/www/src';
 const WWW_ROOT = 'packages/www';
@@ -75,7 +79,7 @@ function warn(file: string, message: string) {
 // ────────────────────────────────────────────────────────────────────────────── 1. Astro.redirect() must specify 301 status ──────────────────────────────────────────────────────────────────────────────
 function checkRedirects() {
   console.log('Checking Astro.redirect() calls for 301 status...');
-  const files = globSync(`${WWW_SRC}/**/*.astro`);
+  const files = srcGlob(`${WWW_SRC}/**/*.astro`);
 
   for (const file of files) {
     const content = fs.readFileSync(file, 'utf-8');
@@ -113,9 +117,9 @@ function checkRedirects() {
 function checkMetaRefresh() {
   console.log('Checking for meta refresh tags...');
   const files = [
-    ...globSync(`${WWW_SRC}/**/*.astro`),
-    ...globSync(`${WWW_SRC}/**/*.tsx`),
-    ...globSync(`${WWW_SRC}/**/*.jsx`),
+    ...srcGlob(`${WWW_SRC}/**/*.astro`),
+    ...srcGlob(`${WWW_SRC}/**/*.tsx`),
+    ...srcGlob(`${WWW_SRC}/**/*.jsx`),
   ];
 
   for (const file of files) {
@@ -313,7 +317,7 @@ function checkH1Presence() {
   const sources = new Map<string, string | undefined>();
   const files = new Map<string, string>();
   for (const comp of h1Components) {
-    const [file] = globSync(`${WWW_SRC}/**/${comp}.astro`);
+    const [file] = srcGlob(`${WWW_SRC}/**/${comp}.astro`);
     sources.set(comp, file ? fs.readFileSync(file, 'utf-8') : undefined);
     if (file) files.set(comp, file);
   }
@@ -321,7 +325,7 @@ function checkH1Presence() {
     error(files.get(problem.split(' ')[0]) ?? WWW_SRC, problem);
   }
 
-  const pageFiles = globSync(`${PAGES_DIR}/\\[lang\\]/**/*.astro`);
+  const pageFiles = srcGlob(`${PAGES_DIR}/\\[lang\\]/**/*.astro`);
 
   for (const file of pageFiles) {
     const content = fs.readFileSync(file, 'utf-8');
@@ -346,11 +350,11 @@ function checkTrailingSlashLinks() {
   console.log('Checking source files for trailing-slash internal links...');
 
   const files = [
-    ...globSync(`${WWW_SRC}/**/*.astro`),
+    ...srcGlob(`${WWW_SRC}/**/*.astro`),
     // .ts/.tsx are also covered by ESLint, but redoing them here as a safety
     // net adds <100ms and catches any patterns ESLint's AST may miss
     // (e.g. dynamically constructed strings inside .astro frontmatter).
-    ...globSync(`${WWW_SRC}/**/*.{ts,tsx,js,jsx}`),
+    ...srcGlob(`${WWW_SRC}/**/*.{ts,tsx,js,jsx}`),
   ];
 
   // Match either:

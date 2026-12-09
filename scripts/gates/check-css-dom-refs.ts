@@ -34,14 +34,13 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
-import { globSync } from 'glob';
-
 import {
   baselineAdditions,
   renderRefusal,
   sharedSelftestCases,
   writeBaselineVerdict,
 } from '../lib/shrink-only-baseline.js';
+import { trackedGlob } from '../lib/tracked-glob.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const WWW = path.join(ROOT, 'packages/www');
@@ -95,9 +94,9 @@ export function styledClasses(css: string): Set<string> {
 function collect(): { used: Map<string, string>; styled: Set<string> } {
   const used = new Map<string, string>();
   const markup = [
-    ...globSync(`${WWW}/src/**/*.astro`),
-    ...globSync(`${WWW}/src/**/*.tsx`),
-    ...globSync(`${WWW}/public/**/*.html`),
+    ...trackedGlob(`${WWW}/src/**/*.astro`, { root: ROOT }),
+    ...trackedGlob(`${WWW}/src/**/*.tsx`, { root: ROOT }),
+    ...trackedGlob(`${WWW}/public/**/*.html`, { root: ROOT }),
   ];
   for (const file of markup) {
     const rel = path.relative(ROOT, file);
@@ -107,9 +106,9 @@ function collect(): { used: Map<string, string>; styled: Set<string> } {
   }
   const styled = new Set<string>();
   const sheets = [
-    ...globSync(`${WWW}/public/styles/**/*.css`),
-    ...globSync(`${WWW}/src/styles/**/*.css`),
-    ...globSync(`${WWW}/src/**/*.astro`), // scoped <style> blocks live inline
+    ...trackedGlob(`${WWW}/public/styles/**/*.css`, { root: ROOT }),
+    ...trackedGlob(`${WWW}/src/styles/**/*.css`, { root: ROOT }),
+    ...trackedGlob(`${WWW}/src/**/*.astro`, { root: ROOT }), // scoped <style> blocks live inline
   ];
   for (const file of sheets) {
     for (const name of styledClasses(readFileSync(file, 'utf8'))) styled.add(name);

@@ -59,9 +59,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { globSync } from 'glob';
 import { parseBlockeredList, verifyAllBlockers } from '../lib/blocker-validator.js';
 import { policyPath } from '../lib/policy-paths.js';
+import { trackedGlob } from '../lib/tracked-glob.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.join(__dirname, '..', '..');
@@ -191,7 +191,12 @@ function selfCheckRegistry(): void {
   const configFlagRe = /--config\s+(playwright[.\w-]*\.config\.ts)/g;
 
   const workflowFiles = fs.existsSync(WORKFLOWS_DIR)
-    ? globSync('*.yml', { cwd: WORKFLOWS_DIR, absolute: true })
+    ? trackedGlob('*.yml', {
+        root: REPO_ROOT,
+        cwd: WORKFLOWS_DIR,
+        absolute: true,
+        fixture: process.env.E2E_COV_WORKFLOWS_DIR !== undefined,
+      })
     : [];
   for (const wf of workflowFiles) {
     const content = fs.readFileSync(wf, 'utf-8');
@@ -322,7 +327,10 @@ async function expandConfig(configFile: string): Promise<string[]> {
     // glob applies testIgnore via its own `ignore` option (minimatch semantics,
     // matched against the path relative to cwd=testDir — the same base playwright
     // resolves testIgnore against), so `**/ceph/**` drops the ceph subtree.
-    const candidates = globSync(match.globs, {
+    const candidates = trackedGlob(match.globs, {
+      root: REPO_ROOT,
+      // E2E_COV_E2E_DIR points at a fixture tree the gate test builds, not a repository.
+      fixture: process.env.E2E_COV_E2E_DIR !== undefined,
       cwd: testDirAbs,
       absolute: true,
       nodir: true,
@@ -353,7 +361,12 @@ function parseHelperMethodNames(text: string): string[] {
 /** methodName → dispatched verb, parsed from src/utils/renet-functions/methods/*.ts. */
 function buildMethodMap(): Map<string, string> {
   const map = new Map<string, string>();
-  const files = globSync('*.ts', { cwd: METHODS_DIR, absolute: true });
+  const files = trackedGlob('*.ts', {
+    root: REPO_ROOT,
+    cwd: METHODS_DIR,
+    absolute: true,
+    fixture: process.env.E2E_COV_E2E_DIR !== undefined,
+  });
   for (const file of files) {
     const lines = fs.readFileSync(file, 'utf-8').split('\n');
     let currentMethod: string | null = null;
@@ -755,16 +768,24 @@ async function main(): Promise<void> {
   // Dark suites: every test file under tests/ must be live or named with a BLOCKER.
   const testsDir = path.join(E2E_DIR, 'tests');
   const allTests = fs.existsSync(testsDir)
-    ? globSync(DEFAULT_TEST_MATCH, { cwd: testsDir, absolute: true, nodir: true }).sort((a, b) =>
-        a.localeCompare(b)
-      )
+    ? trackedGlob(DEFAULT_TEST_MATCH, {
+        root: REPO_ROOT,
+        cwd: testsDir,
+        absolute: true,
+        nodir: true,
+        fixture: process.env.E2E_COV_E2E_DIR !== undefined,
+      }).sort((a, b) => a.localeCompare(b))
     : [];
   if (allTests.length === 0) {
     fail(
       `Discovered ZERO test files under ${rel(testsDir)}; the dark-suite check is not seeing the tree, so its green would mean nothing`
     );
   }
-  const darkConfigs = (globSync('playwright*.config.ts', { cwd: E2E_DIR }) as string[])
+  const darkConfigs = trackedGlob('playwright*.config.ts', {
+    root: REPO_ROOT,
+    cwd: E2E_DIR,
+    fixture: process.env.E2E_COV_E2E_DIR !== undefined,
+  })
     .filter((c) => !LIVE_CONFIG_REGISTRY.some((r) => r.file === c))
     .sort((a, b) => a.localeCompare(b));
   const darkSuites = darkSuiteFindings(allTests, liveTestFiles, loadDarkSuites(), E2E_DIR);
@@ -814,7 +835,12 @@ async function main(): Promise<void> {
   // Method map + helper-indirection (one hop).
   const methodMap = buildMethodMap();
   const helperFiles = fs.existsSync(HELPERS_DIR)
-    ? globSync('*.ts', { cwd: HELPERS_DIR, absolute: true })
+    ? trackedGlob('*.ts', {
+        root: REPO_ROOT,
+        cwd: HELPERS_DIR,
+        absolute: true,
+        fixture: process.env.E2E_COV_E2E_DIR !== undefined,
+      })
     : [];
 
   // A helper file confers coverage ONLY when a live test actually reaches it — i.e. a live test calls one of the helper's own methods (`.helperMethod(`). This is the single level of indirection the tree needs: suite 17 drives `runner.repositoryCommit(...)`, a RepositoryHelpers method that shells out `renet repository commit` (a space-form dispatch, not a `function:` literal), so

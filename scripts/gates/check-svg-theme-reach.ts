@@ -28,9 +28,9 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
-import { globSync } from 'glob';
 import { GREEN, NC, RED } from '../lib/console.js';
 import { type ControlCase, runControls, summarizeControls } from '../lib/controls.js';
+import { trackedGlob } from '../lib/tracked-glob.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const WWW = path.join(ROOT, 'packages/www');
@@ -101,7 +101,10 @@ function main(): void {
 
   const findings: string[] = [];
   let scanned = 0;
-  const files = [...globSync(`${WWW}/src/**/*.astro`), ...globSync(`${WWW}/src/**/*.tsx`)];
+  const files = [
+    ...trackedGlob(`${WWW}/src/**/*.astro`, { root: ROOT }),
+    ...trackedGlob(`${WWW}/src/**/*.tsx`, { root: ROOT }),
+  ];
   for (const file of files) {
     const src = readFileSync(file, 'utf8');
     for (const ref of externalSvgRefs(src)) {

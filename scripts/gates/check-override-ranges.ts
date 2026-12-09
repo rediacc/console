@@ -55,11 +55,11 @@ import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
-import { globSync } from 'glob';
 import { validateBlockerQuality } from '../lib/blocker-validator.js';
 import { parseRange, parseVersion, rangeAdmits } from '../lib/deps/shared.js';
 import { isEntryPoint } from '../lib/entry-point.js';
 import { parseRegistry } from '../lib/pins/registry.js';
+import { trackedGlob } from '../lib/tracked-glob.js';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const REGISTRY_REL = '.ci/config/pins.json';
@@ -281,9 +281,13 @@ export function projects(root: string): { projects: Project[]; absentRepos: stri
         continue;
       }
       for (const pat of sc.files)
-        for (const f of globSync(pat, { cwd: base, posix: true }).sort(
-          (a, b) => Number(a > b) - Number(a < b)
-        )) {
+        for (const f of trackedGlob(pat, {
+          root,
+          cwd: base,
+          posix: true,
+          // --root and the selftest judge a fixture tree that is not a repository.
+          fixture: path.resolve(root) !== path.resolve(import.meta.dirname, '..', '..'),
+        }).sort((a, b) => Number(a > b) - Number(a < b))) {
           const abs = path.join(base, path.posix.dirname(f));
           out.push({ dir: path.relative(root, abs).split(path.sep).join('/') || '.', abs });
         }

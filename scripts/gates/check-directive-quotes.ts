@@ -53,9 +53,9 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE_LOCALES } from '@rediacc/locales';
-import { globSync } from 'glob';
 import { parseBlockeredList, verifyAllBlockers } from '../lib/blocker-validator.ts';
 import { NIS2_SNAPSHOT_LANGS, type Nis2SnapshotLang } from '../lib/nis2-langs.js';
+import { trackedGlob } from '../lib/tracked-glob.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -545,7 +545,7 @@ function main() {
 
   const seenFiles = collectScan(
     SCAN_GLOBS,
-    (g) => globSync(g, { cwd: repoRoot, nodir: true, absolute: true }),
+    (g) => trackedGlob(g, { root: repoRoot, cwd: repoRoot, nodir: true, absolute: true }),
     repoRoot,
     (message) => {
       console.error(message);
