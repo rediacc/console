@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ADVISORY_CASE_KINDS,
   ADVISORY_CASE_STATES,
   advisoryCaseConversationResponseSchema,
   advisoryCaseDetailResponseSchema,
@@ -13,6 +14,7 @@ const row = {
   id: 'c1',
   advisoryId: 'RDC-2026-0001',
   advisoryRevision: 1,
+  kind: 'security_fix',
   title: 'OpenSSH',
   severity: 'critical',
   kev: true,
@@ -88,5 +90,13 @@ describe('advisory case contract', () => {
         .success
     ).toBe(false);
     expect(ADVISORY_CASE_STATES).toContain('awaiting_approval');
+  });
+
+  it('carries a case kind, defaults a row without one to a security fix, and refuses an unknown kind', () => {
+    expect(ADVISORY_CASE_KINDS).toEqual(['security_fix', 'upgrade', 'maintenance']);
+    expect(advisoryCaseRowSchema.parse({ ...row, kind: 'upgrade' }).kind).toBe('upgrade');
+    const { kind: _kind, ...legacy } = row;
+    expect(advisoryCaseRowSchema.parse(legacy).kind).toBe('security_fix');
+    expect(advisoryCaseRowSchema.safeParse({ ...row, kind: 'rollback' }).success).toBe(false);
   });
 });

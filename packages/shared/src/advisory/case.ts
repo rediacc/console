@@ -26,6 +26,13 @@ export const ADVISORY_CASE_STATES = [
 ] as const;
 export type AdvisoryCaseState = (typeof ADVISORY_CASE_STATES)[number];
 
+/**
+ * What a case is for (PLAN-fu-detection DT10): a security fix (every case before kinds existed), an upgrade or
+ * maintenance. A row without a kind reads as a security fix.
+ */
+export const ADVISORY_CASE_KINDS = ['security_fix', 'upgrade', 'maintenance'] as const;
+export type AdvisoryCaseKind = (typeof ADVISORY_CASE_KINDS)[number];
+
 export const ADVISORY_CASE_VERDICTS = [
   'exposed',
   'vulnerable-unreachable',
@@ -60,6 +67,8 @@ export const advisoryCaseRowSchema = lazySchema(() =>
     id: z.string(),
     advisoryId: z.string(),
     advisoryRevision: z.number().int(),
+    /** What the case is for; a row without a kind is a security fix. */
+    kind: z.enum(ADVISORY_CASE_KINDS).default('security_fix'),
     /** The advisory's title; empty when the advisory row is gone. */
     title: z.string(),
     /** The advisory's severity; null when the advisory row is gone, never a guessed level. */
