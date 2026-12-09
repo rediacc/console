@@ -1499,15 +1499,86 @@ def red_area_cases(tmp):
     )
     check(
         "the land's own marker and brief readers steer the cluster and name the repair",
-        (free_ids(facts), facts["free"][-1]["files"], facts.get("steer_error")),
-        (["CL-Q", "CL-G", "REPAIR-pkg-packages-cli"], "packages/cli/src/x.ts", None),
+        (free_ids(facts), facts["free"][-1]["files"], "red:" in (facts.get("steer_error") or "")),
+        (["CL-Q", "CL-G", "REPAIR-pkg-packages-cli"], "packages/cli/src/x.ts", False),
     )
+
+
+def snapshot(tmp, leases, age_s=0):
+    """A lease snapshot under `tmp`, written as `lease_snapshot.write` writes it: `{lease id: row}` with `changed`, `dirty`, `status` and `hold`."""
+    import json
+    import time
+
+    path = pathlib.Path(tmp) / ".ci" / "cache" / "leases-snapshot.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    rows = {
+        lid: {
+            "changed": list(changed),
+            "dirty": [],
+            "status": status,
+            "hold": None,
+            "owner": "d778be9d",
+        }
+        for lid, (changed, status) in leases.items()
+    }
+    path.write_text(json.dumps({"version": 1, "written_at": time.time() - age_s, "leases": rows}))
+
+
+def overlap_cases(tmp):
+    """File-overlap steering (operator ruling ASKED:2026-12-09T13:53Z, item #98a26e6f): a cluster whose files an unlanded lease already changed is not offered."""
+    root = pathlib.Path(tmp) / "ov"
+    root.mkdir()
+    snapshot(
+        root,
+        {
+            "d778be9d-1": (["packages/cli/src/x.ts"], "idle"),
+            "d778be9d-2": (["other/z.py"], "writing"),
+        },
+    )
+    facts = steered(root, red({}), overlap=None)
+    check("a cluster an unlanded lease changed is not offered", free_ids(facts), ["CL-Q", "CL-G"])
+    check(
+        "the steered cluster names the lease and the shared path",
+        [
+            (row["id"], "d778be9d-1" in row["leases"], "packages/cli/src/x.ts" in row["leases"])
+            for row in facts.get("overlap_steered") or ()
+        ],
+        [("CL-P", True, True)],
+    )
+    # A lease still being written that shares a path steers it too.
+    snapshot(root, {"d778be9d-3": (["scripts/gen/foo.ts"], "writing")})
+    check(
+        "a lease still being written steers the cluster",
+        free_ids(steered(root, red({}), overlap=None)),
+        ["CL-P", "CL-Q"],
+    )
+    # Control: no unlanded overlap, every cluster is offered.
+    snapshot(root, {"d778be9d-4": (["unrelated/a.py"], "idle")})
+    check(
+        "no unlanded overlap offers every cluster",
+        free_ids(steered(root, red({}), overlap=None)),
+        ["CL-P", "CL-Q", "CL-G"],
+    )
+    # A stale or missing snapshot steers nothing and is named.
+    snapshot(root, {"d778be9d-1": (["packages/cli/src/x.ts"], "idle")}, age_s=3600)
+    facts = steered(root, red({}), overlap=None)
+    check(
+        "a stale snapshot steers nothing and is named",
+        (free_ids(facts), "overlap:" in (facts.get("steer_error") or "")),
+        (["CL-P", "CL-Q", "CL-G"], True),
+    )
+    # Injected: the overlap reader's verdict is applied as given.
+    facts = steered(
+        tmp, red({}), overlap=lambda _clusters: {"CL-Q": "lease x shares packages/www/src/y.ts"}
+    )
+    check("an injected overlap verdict steers its cluster", free_ids(facts), ["CL-P", "CL-G"])
 
 
 def main():
     parse_cases()
     for group in (
         red_area_cases,
+        overlap_cases,
         settled_ready_cases,
         staffing_source_cases,
         staffing_cases,

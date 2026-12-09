@@ -1686,6 +1686,7 @@ def capacity(
     bound=None,
     settled=None,
     red=None,
+    overlap=None,
 ) -> dict:
     """The refill facts of this session's newest round.
 
@@ -1700,6 +1701,8 @@ def capacity(
     The staffing half: `agents` is a callable returning the live agent ids (None: `live_agent_ids(root, session, live_ids)`, the members of `live_ids` with a subagent meta) and `bound` one returning the bound sigs (None: `bound_sigs(root, items)`). A read that raises staffs nothing through that source and names the error in `staffing_error`, so a cluster it would have staffed is offered as free, never hidden. `settled` is a callable returning the sigs a lease binding settles without a writer (`settled_sigs`: LANDED-AWAITING-TICK, and JUDGED-PARTIAL owing no code; None: `settled_bound_sigs(root, items)`): they leave every cluster's unticked sigs like a ticked sig, so a cluster whose only unticked sig is settled is not free (agent/plans/PLAN-box-lease-binding.md D3). A read that raises settles nothing and is named in `staffing_error` the same way.
 
     The red-area half (operator ruling ASKED:2026-12-09T13:53Z, item #98a26e6f): `red` is a callable returning the land's open red areas in the `red_areas` shape (None: `red_areas(root)`, the land queue's own readers). `steer_red` takes every free cluster the red limit would hold at the land out of `free`, lists each under `red_steered` with its area, and adds one `REPAIR-<area>` cluster per such area that no open item names and no queued repair entry covers. A read that raises steers nothing and is named in `steer_error`, so a blind reader offers every cluster as before.
+
+    The overlap half (the same ruling): `overlap` is a callable taking the free clusters and returning {cluster id: the leases and paths it shares} (None: `lease_overlaps(root, clusters)`, the spawn guard's own reading of the lease snapshot). `steer_overlap` takes every cluster it names out of `free` and lists it under `overlap_steered`; a `REPAIR-` cluster is never steered, since a repair edits what the held leases changed. A read that raises steers nothing and is named in `steer_error`.
 
     The memory half: `mem_gb` is a callable returning MemAvailable in GB (None reads `mem_available_gb()`); `mem_gb` and `mem_room` (`mem_room`, None when unknown) land in the facts, and `short` and `refill_fields` cap the REFILL demand by `mem_room`. A probe that raises reads as unknown and is named in `mem_error`, and a signature read that raises is named in `sig_error`; both go to stderr as well (`_say_read_failure`).
     """
@@ -1812,6 +1815,10 @@ def capacity(
     # THE RED-AREA STEERING: a cluster whose files or plan touch an area the land holds open red is no free work, and the area's repair joins the free work in its place until an item or a queued entry carries it.
     facts["free"] = steer_red(
         facts, facts["free"], red or (lambda: red_areas(root)), items, survey_classes(text)
+    )
+    # THE FILE-OVERLAP STEERING: a cluster whose files an unlanded lease already changed would conflict at that lease's landing, so it waits for the landing and the other clusters are offered.
+    facts["free"] = steer_overlap(
+        facts, facts["free"], overlap or (lambda clusters: lease_overlaps(root, clusters))
     )
     # A cluster that cannot start carries a `runner-hold:<cluster-id>` item; while the hold stands the cluster is no free work, and a released or expired hold puts it back.
     facts["held_clusters"] = held_cluster_ids(status)
@@ -1994,6 +2001,47 @@ def steer_red(facts, free, red, items, classes) -> list[dict]:
     areas = dict.fromkeys(held[cl["id"]] for cl in free if cl["id"] in held)
     out.extend(repair_cluster(a, got) for a in areas if not repair_carried(items, a, repairs))
     return out
+
+
+def lease_overlaps(root, clusters, now=None) -> dict[str, str]:
+    """{cluster id: "<lease> shares <paths>; ..."} of the `clusters` whose files (`cluster_paths`) an unlanded lease changed or holds dirty, read as the spawn guard reads them: `block_writer_brief.read_snapshot` (the lease snapshot `.ci/cache/leases-snapshot.json`, refused when missing or older than its window), `shared_globs` (the shared generated files no overlap counts) and `overlaps`, both its refusing rows (a lease still being written, or held) and its land-after rows (a finished or idle lease). A `REPAIR-` cluster and a cluster that names no file are not judged. Raises RuntimeError naming why the snapshot cannot be used."""
+    import time
+
+    _claude_on_path()
+    import wl_planconc as X
+    from rediacc_hooks.guards import block_writer_brief as WB
+
+    snap, why = WB.read_snapshot(root, time.time() if now is None else now)
+    if snap is None:
+        raise RuntimeError(why)
+    shared, _why = WB.shared_globs(root)
+    out: dict[str, str] = {}
+    for cl in clusters:
+        if str(cl.get("id") or "").startswith(REPAIR_CLUSTER_PREFIX):
+            continue
+        globs = cluster_paths(cl)
+        if not globs:
+            continue
+        hard, after = WB.overlaps(X, globs, snap, shared, set(), set())
+        lines = hard + ["lease %s (unlanded) shares %s" % (lid, seen) for lid, seen in after]
+        if lines:
+            out[str(cl["id"])] = "; ".join(lines)
+    return out
+
+
+def steer_overlap(facts, free, overlap) -> list[dict]:
+    """`free` without the clusters `overlap(free)` names, each listed in `facts["overlap_steered"]` as {"id", "leases"}; a `REPAIR-` cluster is kept whatever it names. A read that raises keeps `free` as it is and is named in `facts["steer_error"]`."""
+    try:
+        got = overlap(free) or {}
+    except Exception as exc:
+        err = "overlap: %s: %s" % (type(exc).__name__, str(exc)[:160])
+        facts["steer_error"] = "; ".join(filter(None, (facts.get("steer_error"), err)))
+        return free
+    hit = {k: v for k, v in got.items() if not str(k).startswith(REPAIR_CLUSTER_PREFIX) and v}
+    facts["overlap_steered"] = [
+        {"id": cl["id"], "leases": hit[cl["id"]]} for cl in free if cl["id"] in hit
+    ]
+    return [cl for cl in free if cl["id"] not in hit]
 
 
 def held_cluster_ids(status) -> dict[str, str]:
