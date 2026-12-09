@@ -462,4 +462,9 @@ def _observe(
         st["seen"] = dict(list(st["seen"].items())[-SEEN_CAP:])
     if rows:
         append_rows(ledger_path(root), rows)
+    # THE AUTOMATIC TUNER PASS, every wl_effort_tune.TUNE_EVERY_STOPS stops of this session, after this stop's rows are in the ledger. Imported here because wl_effort_tune imports this module. The pass records its own failure as a report line, and `request_due` delivers its lines on this same stop.
+    import wl_effort_tune
+
+    if stop % wl_effort_tune.TUNE_EVERY_STOPS == 0:
+        wl_effort_tune.auto_pass(root, me8, "stop %d" % stop)
     return rows

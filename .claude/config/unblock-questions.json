@@ -209,6 +209,22 @@
       }
     },
     {
+      "id": "q25",
+      "text": "Which checks fire most without leading to work, and did the tuner demote them? If not, why not?",
+      "group": "wasted-effort",
+      "sources": [
+        "effort-tuning",
+        "ledgers"
+      ],
+      "added": "2026-12-09",
+      "history": {
+        "asked": 0,
+        "findings": 0,
+        "since_finding": 0,
+        "last_asked": null
+      }
+    },
+    {
       "id": "q13",
       "text": "What is refused most?",
       "group": "refusals",

@@ -1,6 +1,6 @@
 """The effort tuner (agent/plans/PLAN-stop-hook-effort-tuning.md T2-T6).
 
-T2 the `--effort-propose` verb refuses evidence that cites no outcome row and appends one that does. T3 on a fixture ledger the core proposes the planted demotion and promotion, flags the planted dead key, and the replay names the emissions that change. T4 the near-compaction request fires once per context through the real Stop hook, and a fixture run writes the patch and evidence. T5 a promotion applies with a report line, a demotion waits for one /ask whose answer is recorded and not asked again, the FLOOR is never tuned, and a demoted key quiet before a miss is promoted back. T6 three re-raised finished items yield one proposed judge rule whose test passes.
+T2 the `--effort-propose` verb refuses evidence that cites no outcome row and appends one that does. T3 on a fixture ledger the core proposes the planted demotion and promotion, flags the planted dead key, and the replay names the emissions that change. T4 the near-compaction request fires once per context through the real Stop hook, and a fixture run writes the patch and evidence. T5 the tuner decides alone (operator ruling ASKED:2026-12-09T15:40Z): promotions and demotions apply with a report line, the automatic pass runs every TUNE_EVERY_STOPS stops and near compaction and its lines reach the stop report, the FLOOR is never tuned, a demoted key quiet before a miss is promoted back, and a promoted key is held until its review. T6 three re-raised finished items yield one proposed judge rule whose test passes.
 
 Every write goes to a scratch project holding a copy of the real effort.json with the planted keys pinned to the levels their rows assume; the real table is only read.
 """
@@ -11,6 +11,7 @@ import datetime
 import json
 import subprocess
 import sys
+import types
 
 import pytest
 
@@ -24,7 +25,7 @@ REPO = wlfix.STOP_DIR.parents[2]
 NOW = datetime.datetime(2026, 10, 14, 12, 0, tzinfo=datetime.UTC)
 ME = wlfix.ME
 
-DEMOTE_KEY = "plan-drift"  # an `on` row: planted to block 10 times with 1 led to work
+DEMOTE_KEY = "plan-drift"  # an `on` row: planted to block 20 times (MIN_ROWS) with 2 led to work
 PROMOTE_KEY = "no-remaining"  # a `none` row: planted as recorded 8 times while off, 6 led to work
 DEAD_KEY = "plan-unimplemented"  # planted with no row at all
 
@@ -58,9 +59,9 @@ def row(n, key, verdict, level, outcome, **extra):
 def fixture_ledger():
     rows = []
     n = 0
-    for i in range(10):
+    for i in range(20):
         n += 1
-        rows.append(row(n, DEMOTE_KEY, "block", "on", "work" if i == 0 else "paperwork"))
+        rows.append(row(n, DEMOTE_KEY, "block", "on", "work" if i < 2 else "paperwork"))
     for i in range(8):
         n += 1
         rows.append(row(n, PROMOTE_KEY, "off", "on", "work" if i < 6 else "expired"))
@@ -155,12 +156,12 @@ def test_t3_the_replay_names_the_emissions_that_change(proj):
     by_key: dict[str, set] = {}
     for r in moved:
         by_key.setdefault(r[3], set()).add((r[4], r[5], r[6]))
-    # Every planted row was recorded at `on`: the demotion turns its ten blocks off, and the promotion turns its eight off rows into blocks.
+    # Every planted row was recorded at `on`: the demotion turns its twenty blocks off, and the promotion turns its eight off rows into blocks.
     assert by_key == {
         DEMOTE_KEY: {("on", "block", "off")},
         PROMOTE_KEY: {("on", "off", "block")},
     }
-    assert len(moved) == 18
+    assert len(moved) == 28
 
 
 def test_t3_the_window_drops_old_rows():
@@ -205,7 +206,7 @@ def test_t4_a_fixture_run_writes_the_patch_and_the_evidence(proj):
         (PROMOTE_KEY, "promote"),
     }
     evidence = (out / "evidence.md").read_text(encoding="utf-8")
-    assert "| %s | 10 (w1 p9 o0 e0) 0.10 |" % DEMOTE_KEY in evidence
+    assert "| %s | 20 (w2 p18 o0 e0) 0.10 |" % DEMOTE_KEY in evidence
     assert "demote %s" % DEMOTE_KEY in evidence
     assert "- %s" % DEAD_KEY in evidence
     assert doc["gate"] == [], doc["gate"]
@@ -333,92 +334,176 @@ def test_t4_a_blocked_stop_still_delivers_the_request(wl):
 # ---- T5: trust ----------------------------------------------------------------------------------
 
 
-def test_t5_promotions_apply_with_a_report_and_demotions_wait_for_one_ask(proj):
+def test_t5_apply_writes_promotions_and_demotions_with_a_report_line_each(proj):
     T.run(proj, ME, 1, now=NOW)
     out = T.run_dir(proj, ME, 1)
-    report, payload = T.apply(proj, ME, out, now=NOW)
+    report = T.apply(proj, ME, out, now=NOW)
     table = table_of(proj)
     assert table["checks"][PROMOTE_KEY] == {"block": "on"}
-    assert table["checks"][DEMOTE_KEY] == {"block": "on"}, "not without the operator"
+    assert table["checks"][DEMOTE_KEY] == {"block": "none"}, "no operator answer is waited for"
     tuned = table["tuned"][PROMOTE_KEY]
     assert (tuned["direction"], tuned["tuned_at"], tuned["review_after"]) == (
         "promote",
         "2026-10-14T12:00:00Z",
         "2026-10-28T12:00:00Z",
     )
-    assert any(line.startswith("effort-tune: promoted %s" % PROMOTE_KEY) for line in report)
-    [question] = payload["questions"]
-    assert question["options"][0]["label"] == "Demote %s" % DEMOTE_KEY
-    assert '+      "block": "none"' in question["options"][0]["preview"]
-    assert json.loads((out / "ask.json").read_text(encoding="utf-8")) == payload
-    assert T.tuned_problems(table) == []
-
-
-def test_t5_demotions_past_the_one_ask_are_reported_as_unasked_not_as_waiting(proj):
-    """The one /ask holds ASK_QUESTIONS x ASK_OPTIONS options; the report may not claim more wait than the payload carries (fb45d045.2)."""
-    T.run(proj, ME, 1, now=NOW)
-    out = T.run_dir(proj, ME, 1)
-    run_file = out / "run.json"
-    doc = json.loads(run_file.read_text(encoding="utf-8"))
-    base = next(c for c in doc["changes"] if c["direction"] == "demote")
-    capacity = T.ASK_OPTIONS * T.ASK_QUESTIONS
-    table = table_of(proj)
-    keys = [
-        k
-        for k in sorted(table["checks"])
-        if T.tunable(k, table) and k not in {DEMOTE_KEY, PROMOTE_KEY}
-    ][: capacity + 2]
-    assert len(keys) == capacity + 2, "the real table must hold enough tunable rows for the plant"
-    doc["changes"] = [base] + [{**base, "key": k, "ids": ["eo-x"]} for k in keys]
-    run_file.write_text(json.dumps(doc), encoding="utf-8")
-    report, payload = T.apply(proj, ME, out, now=NOW)
-    asked = sum(len(q["options"]) for q in payload["questions"])
-    assert asked == capacity
-    waiting = next(line for line in report if "wait for the operator" in line)
-    assert "%d demotion(s) wait" % capacity in waiting, waiting
-    over = len(doc["changes"]) - capacity
-    assert any("%d more demotion(s) did not fit" % over in line for line in report), report
-    pending = [r for r in T.proposal_rows(proj) if r.get("kind") == "demotion-pending"]
-    assert len(pending) == capacity
-
-
-def test_t5_an_accepted_answer_applies_and_is_never_asked_again(proj):
-    T.run(proj, ME, 1, now=NOW)
-    out = T.run_dir(proj, ME, 1)
-    T.apply(proj, ME, out, now=NOW)
-    line = T.answer(proj, ME, DEMOTE_KEY, "accept", "operator said yes", now=NOW)
-    assert "accept of the demotion of %s" % DEMOTE_KEY in line
-    table = table_of(proj)
-    assert table["checks"][DEMOTE_KEY] == {"block": "none"}
     assert table["tuned"][DEMOTE_KEY]["direction"] == "demote"
-    # A demoted row is recorded and never shown, at either level.
-    E._CACHE.clear()
-    assert [E.verdict(DEMOTE_KEY, lv, table) for lv in E.LEVELS] == ["off", "off"]
-    # The same evidence a second time asks nothing.
-    E._CACHE.clear()
-    T.run(proj, ME, 2, now=NOW)
-    report, payload = T.apply(proj, ME, T.run_dir(proj, ME, 2), now=NOW)
-    assert payload is None
-    assert not any("demotion" in line and "wait" in line for line in report), report
+    assert "effort-tune: demoted %s: 2 of 20 led to work" % DEMOTE_KEY in report, report
+    assert any(line.startswith("effort-tune: promoted %s" % PROMOTE_KEY) for line in report)
+    assert not (out / "ask.json").exists()
+    applied = [(r["key"], r["direction"]) for r in T.proposal_rows(proj) if r["kind"] == "applied"]
+    assert sorted(applied) == [(PROMOTE_KEY, "promote"), (DEMOTE_KEY, "demote")]
+    assert T.tuned_problems(table) == []
+    # A second apply of the same run finds every row already moved and writes nothing.
+    assert T.apply(proj, ME, out, now=NOW) == ["effort-tune: nothing to apply"]
 
 
-def test_t5_a_recorded_rejection_suppresses_the_repeat_question(proj):
-    T.run(proj, ME, 1, now=NOW)
-    T.apply(proj, ME, T.run_dir(proj, ME, 1), now=NOW)
-    T.answer(proj, ME, DEMOTE_KEY, "reject", now=NOW)
-    assert table_of(proj)["checks"][DEMOTE_KEY] == {"block": "on"}
-    T.run(proj, ME, 2, now=NOW)
-    report, payload = T.apply(proj, ME, T.run_dir(proj, ME, 2), now=NOW)
-    assert payload is None
-    assert "effort-tune: demotion of %s already answered; not asked again" % DEMOTE_KEY in report
-    with pytest.raises(ValueError, match="already answered"):
-        T.answer(proj, ME, DEMOTE_KEY, "accept", now=NOW)
+SPARSE = "plan-drift"  # an `on` row the share fixtures plant against
+
+
+def share_rows(key, work, rows, verdict="advise", start=1):
+    """`rows` shown emissions of `key`, the first `work` of them led to work."""
+    return [
+        row(start + i, key, verdict, "on", "work" if i < work else "expired") for i in range(rows)
+    ]
+
+
+def test_the_automatic_pass_demotes_a_key_that_rarely_led_to_work(proj):
+    """RED before 2026-12-09: the core read only the `block` verdict, so an advisory key (shown as `advise` at `on`) at 2 of 251 was never a candidate, and a blocking one waited for an /ask that was never answered. CONTROLS: a FLOOR key at 0%, a key at 40% and a key with 3 firings are untouched."""
+    floor_key = "ci-red"
+    fair, thin = "open-items", "bigpieces"
+    rows = (
+        share_rows(SPARSE, 2, 251)
+        + share_rows(floor_key, 0, 30, verdict="block", start=1000)
+        + share_rows(fair, 4, 10, verdict="block", start=2000)
+        + share_rows(thin, 0, 3, verdict="block", start=3000)
+    )
+    table = table_of(proj)
+    for key in (SPARSE, fair, thin):
+        assert table["checks"][key] == {"block": "on"}, key
+    lines = T.auto_pass(proj, ME, "test", now=NOW, rows=rows)
+    assert lines == ["effort-tune: demoted %s: 2 of 251 led to work" % SPARSE], lines
+    after = table_of(proj)
+    assert after["checks"][SPARSE] == {"block": "none"}
+    assert after["tuned"][SPARSE]["direction"] == "demote"
+    assert after["checks"][floor_key] == {"block": "floor"}
+    assert after["checks"][fair] == {"block": "on"}, "40% is above the bar"
+    assert after["checks"][thin] == {"block": "on"}, "3 firings are below MIN_ROWS"
+    [ap] = [r for r in T.proposal_rows(proj) if r["kind"] == "auto-pass"]
+    assert (ap["trigger"], ap["changes"], ap["error"]) == (
+        "test",
+        [{"key": SPARSE, "direction": "demote"}],
+        None,
+    )
+    # The same rows a second time move nothing: the demoted key's shown rows predate its tune.
+    assert T.auto_pass(proj, ME, "again", now=NOW, rows=rows) == []
+
+
+def test_the_tuners_own_report_key_is_never_tuned(proj):
+    rows = share_rows("effort-tune", 0, 40)
+    assert T.auto_pass(proj, ME, "test", now=NOW, rows=rows) == []
+    assert table_of(proj)["checks"]["effort-tune"] == {"block": "on"}
+
+
+def test_a_failed_pass_writes_no_table_and_reports_the_failure(proj):
+    (proj / E.TABLE_REL).write_text("{not json", encoding="utf-8")
+    [line] = T.auto_pass(proj, ME, "stop 50", now=NOW, rows=share_rows(SPARSE, 2, 251))
+    assert line.startswith("effort-tune: the automatic pass (stop 50) failed: "), line
+    assert (proj / E.TABLE_REL).read_text(encoding="utf-8") == "{not json"
+    [ap] = [r for r in T.proposal_rows(proj) if r["kind"] == "auto-pass"]
+    assert ap["error"].startswith("ValueError"), ap
+
+
+def test_the_pass_runs_every_fiftieth_stop_and_its_line_reaches_the_report(proj, band):
+    """RED before 2026-12-09: the tuner ran only near compaction, so 50 stops in a context below the band ran nothing. Now wl_outcomes.observe runs the pass on every TUNE_EVERY_STOPS-th stop, request_due hands its lines to the stop report, and mark_requested records the delivery once."""
+    assert T.TUNE_EVERY_STOPS == 50
+    band(1, 100_000)  # far below the near-compaction band
+    now = datetime.datetime.now(datetime.UTC)
+    recent = [
+        dict(r, at=(now - datetime.timedelta(hours=2)).strftime("%Y-%m-%dT%H:%M:%SZ"), decided=None)
+        for r in share_rows(SPARSE, 2, 251)
+    ]
+    ledger = OUT.ledger_path(proj)
+    ledger.write_text("", encoding="utf-8")
+    OUT.append_rows(ledger, recent)
+    doc: dict = {}
+    worklist = proj / "wl.md"
+    empty = types.SimpleNamespace(items=[], by_id={})
+
+    def passes():
+        return [r for r in T.proposal_rows(proj) if r.get("kind") == "auto-pass"]
+
+    for _ in range(49):
+        OUT.observe(proj, worklist, wlfix.SID, doc, "on", [], empty, "")
+    assert passes() == [], "49 stops run nothing"
+    assert T.request_due(proj, wlfix.SID) is None
+    OUT.observe(proj, worklist, wlfix.SID, doc, "on", [], empty, "")
+    [ap] = passes()
+    assert ap["trigger"] == "stop 50"
+    assert table_of(proj)["checks"][SPARSE] == {"block": "none"}
+    text, epoch, _frac = T.request_due(proj, wlfix.SID)
+    assert epoch is None, "no near-compaction request is due"
+    assert text == "effort-tune: demoted %s: 2 of 251 led to work" % SPARSE
+    T.mark_requested(proj, wlfix.SID, epoch, _frac)
+    assert T.request_due(proj, wlfix.SID) is None, "delivered once"
+    assert not [r for r in T.proposal_rows(proj) if r.get("kind") == "tuner-request"]
+
+
+def test_the_near_compaction_request_runs_the_pass_and_carries_its_lines(proj, band):
+    band(1, 870_000)
+    now = datetime.datetime.now(datetime.UTC)
+    ledger = OUT.ledger_path(proj)
+    ledger.write_text("", encoding="utf-8")
+    OUT.append_rows(
+        ledger,
+        [
+            dict(
+                r,
+                at=(now - datetime.timedelta(hours=2)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                decided=None,
+            )
+            for r in share_rows(SPARSE, 0, 20)
+        ],
+    )
+    text, epoch, frac = T.request_due(proj, wlfix.SID)
+    assert epoch == 1
+    assert text.startswith("EFFORT TUNER DUE"), text
+    assert "effort-tune: demoted %s: 0 of 20 led to work" % SPARSE in text.splitlines()
+    T.mark_requested(proj, wlfix.SID, epoch, frac)
+    assert T.request_due(proj, wlfix.SID) is None
+
+
+def test_the_stop_hook_delivers_the_fiftieth_stops_demotion(wl):
+    """End to end through the real Stop hook: the stop that brings the session's count to 50 demotes the planted key and its report carries the line."""
+    now = datetime.datetime.now(datetime.UTC)
+    (wl.proj / ".claude" / "config").mkdir(parents=True, exist_ok=True)
+    (wl.proj / E.TABLE_REL).write_text(T.render(planted_table()), encoding="utf-8")
+    OUT.append_rows(
+        OUT.ledger_path(wl.proj),
+        [
+            dict(
+                r,
+                at=(now - datetime.timedelta(hours=2)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                decided=None,
+            )
+            for r in share_rows(SPARSE, 2, 251)
+        ],
+    )
+    state = wl.stem(".state-%s.json" % ME)
+    doc = json.loads(state.read_text(encoding="utf-8")) if state.is_file() else {}
+    doc[OUT.STATE_KEY] = {"stop": T.TUNE_EVERY_STOPS - 1, "pending": [], "seen": {}}
+    state.write_text(json.dumps(doc), encoding="utf-8")
+    wl.settings(effort="on")
+    wl.say("working")
+    got = wl.run()
+    assert "effort-tune: demoted %s: 2 of 251 led to work" % SPARSE in got.out, got.out[-2000:]
+    assert json.loads((wl.proj / E.TABLE_REL).read_text(encoding="utf-8"))["checks"][SPARSE] == {
+        "block": "none"
+    }
 
 
 def test_t5_the_floor_is_never_tuned(proj):
     floor_key = min(FLOOR.FLOOR)
-    with pytest.raises(ValueError, match="FLOOR"):
-        T.answer(proj, ME, floor_key, "accept")
     with pytest.raises(ValueError, match="FLOOR"):
         T.apply_changes(
             table_of(proj),
@@ -518,6 +603,69 @@ def test_t5_a_demoted_key_quiet_before_a_miss_is_promoted_back(proj):
     assert T.review_due(table, datetime.datetime(2026, 10, 16, tzinfo=datetime.UTC)) == [DEMOTE_KEY]
 
 
+def demoted_table(proj, tuned_at="2026-10-14T06:00:00Z", review_after="2026-10-28T06:00:00Z"):
+    table = table_of(proj)
+    table["checks"][DEMOTE_KEY] = {"block": "none"}
+    table["tuned"] = {
+        DEMOTE_KEY: {
+            "direction": "demote",
+            "from": {"block": "on"},
+            "tuned_at": tuned_at,
+            "review_after": review_after,
+        }
+    }
+    return table
+
+
+def test_only_a_hidden_emission_after_the_demotion_counts_as_quiet_before_a_miss(proj):
+    """RED before 2026-12-09: any non-block row with a miss counted, so a row hidden by an old level before the demotion, or a shown advisory, re-promoted the key at once."""
+    table = demoted_table(
+        proj
+    )  # tuned at stamp(360); the fixture rows' `decided` is stamp(590 - n)
+    early = row(1, DEMOTE_KEY, "off", "on", "expired", miss=True)  # decided before the tune
+    shown = row(400, DEMOTE_KEY, "advise", "on", "expired", miss=True)  # decided after, but shown
+    assert T.candidates(table, T.stats([early, shown], NOW, table=table), NOW) == []
+    # CONTROL: a hidden emission decided after the tune that a miss followed re-promotes.
+    late = row(400, DEMOTE_KEY, "off", "on", "expired", miss=True)
+    [ch] = T.candidates(table, T.stats([late], NOW, table=table), NOW)
+    assert (ch["direction"], ch["to"], ch["ids"]) == ("promote", {"block": "on"}, [late["id"]])
+
+
+def test_a_demotion_and_its_re_promotion_run_end_to_end_through_the_pass(proj):
+    rows = share_rows(SPARSE, 1, 20)
+    assert T.auto_pass(proj, ME, "first", now=NOW, rows=rows) == [
+        "effort-tune: demoted %s: 1 of 20 led to work" % SPARSE
+    ]
+    later = NOW + datetime.timedelta(hours=1)
+    miss = row(500, SPARSE, "off", "on", "expired", miss=True)
+    miss["decided"] = (later - datetime.timedelta(minutes=5)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    [line] = T.auto_pass(proj, ME, "second", now=later, rows=[*rows, miss])
+    assert line.startswith("effort-tune: promoted %s" % SPARSE), line
+    assert "re-promotion" in line
+    table = table_of(proj)
+    assert table["checks"][SPARSE] == {"block": "on"}
+    assert table["tuned"][SPARSE]["direction"] == "promote"
+
+
+def test_a_promoted_key_is_held_until_its_review_and_then_examined_again(proj):
+    """A re-promoted key whose share stays low would be demoted by the next pass and flap; it is held until `review_after`, then the ordinary rule applies to the rows shown since."""
+    table = table_of(proj)
+    table["tuned"] = {
+        SPARSE: {
+            "direction": "promote",
+            "from": {"block": "none"},
+            "tuned_at": "2026-10-10T00:00:00Z",
+            "review_after": "2026-10-24T00:00:00Z",
+        }
+    }
+    rows = share_rows(SPARSE, 0, 20)  # decided after the promotion, all shown, none led to work
+    assert T.candidates(table, T.stats(rows, NOW, table=table), NOW) == [], "held before review"
+    review = datetime.datetime(2026, 10, 25, tzinfo=datetime.UTC)
+    assert T.review_due(table, review) == [SPARSE]
+    [ch] = T.candidates(table, T.stats(rows, review, table=table), review)
+    assert (ch["key"], ch["direction"]) == (SPARSE, "demote")
+
+
 # ---- T2: proposals ------------------------------------------------------------------------------
 
 
@@ -529,10 +677,10 @@ def test_t2_a_proposal_without_row_citations_is_refused_and_one_with_them_append
     uncounted = wl.cli("--effort-propose", ME, DEMOTE_KEY, "off", "rows", "eo-00000002")
     assert uncounted.rc == 1
     assert "gives no count" in uncounted.err
-    foreign = wl.cli("--effort-propose", ME, DEMOTE_KEY, "off", "1/10", "eo-00000011")
+    foreign = wl.cli("--effort-propose", ME, DEMOTE_KEY, "off", "2/20", "eo-00000015")
     assert foreign.rc == 1
     assert "are not outcome rows of %s" % DEMOTE_KEY in foreign.err
-    floor = wl.cli("--effort-propose", ME, "ci-red", "off", "0/6", "eo-00000017")
+    floor = wl.cli("--effort-propose", ME, "ci-red", "off", "0/6", "eo-00000021")
     assert floor.rc == 1
     assert "FLOOR" in floor.err
     assert not OUT.proposals_path(wl.proj).exists(), "a refusal writes nothing"
@@ -754,3 +902,76 @@ def test_a_level_less_row_before_the_tune_stays_evidence(proj):
         bare.append(r)
     retired = [row(n, key, "block", "smart", "work") for n in range(4, 6)]
     assert T.stats(bare + retired, NOW, table=tuned)[key]["block"]["rows"] == 3
+
+
+def test_the_answer_verb_lists_and_refuses_an_answer(proj, capsys):
+    """No demotion waits for the operator any more, so `--effort-answer` with a key is refused by name; its listing mode stays."""
+    T.auto_pass(proj, ME, "test", now=NOW, rows=share_rows(SPARSE, 2, 251))
+    seen = []
+
+    def identity(me, die):
+        seen.append(me)
+        assert callable(die)
+
+    assert T.cli(["--effort-answer", ME], proj, identity) == 0
+    assert "1 demotion(s) applied, 1 automatic pass(es)" in capsys.readouterr().out
+    with pytest.raises(SystemExit) as got:
+        T.cli(["--effort-answer", ME, SPARSE, "accept"], proj, identity)
+    assert got.value.code == 1
+    assert seen == [ME, ME], "the identity check runs before either answer"
+    assert "applies demotions on its own" in capsys.readouterr().err
+
+
+# ---- the 2026-12-09 review: exempt keys, the 20-row floor, the per-pass cap ----
+
+
+def test_an_exempt_key_is_never_demoted(proj):
+    """Operator-promoted keys and keys resolved without a commit or tick (which the work measure cannot see) are exempt from demotion. CONTROL: a tunable key at the same 0/100 is demoted."""
+    assert {
+        "stuck-shell",
+        "roster-unleased",
+        "red-unrouted",
+        "plain-words",
+        "completion",
+        "pending-ask",
+        "ask-refusals",
+    } == T.DEMOTE_EXEMPT
+    table = table_of(proj)
+    for n, key in enumerate(sorted(T.DEMOTE_EXEMPT)):
+        assert table["checks"][key] == {"block": "on"}, key
+        rows = share_rows(key, 0, 100, start=1 + 1000 * n)
+        assert T.candidates(table, T.stats(rows, NOW, table=table), NOW) == [], key
+    [ch] = T.candidates(table, T.stats(share_rows(SPARSE, 0, 100), NOW, table=table), NOW)
+    assert (ch["key"], ch["direction"]) == (SPARSE, "demote")
+
+
+def test_the_demotion_floor_is_twenty_rows(proj):
+    """The one recorded rejection (2026-11-06) was "6 rows is too small a sample"."""
+    assert T.MIN_ROWS == 20
+    table = table_of(proj)
+    assert T.candidates(table, T.stats(share_rows(SPARSE, 0, 19), NOW, table=table), NOW) == []
+    [ch] = T.candidates(table, T.stats(share_rows(SPARSE, 0, 20), NOW, table=table), NOW)
+    assert (ch["key"], ch["direction"]) == (SPARSE, "demote")
+
+
+def test_a_pass_demotes_at_most_five_lowest_share_then_most_firings(proj):
+    assert T.DEMOTE_CAP == 5
+    table = table_of(proj)
+    keys = [
+        k
+        for k in sorted(table["checks"])
+        if T.tunable(k, table)
+        and k not in T.DEMOTE_EXEMPT
+        and table["checks"][k] == {"block": "on"}
+    ][:8]
+    assert len(keys) == 8
+    plant = [(0, 40), (0, 20), (1, 40), (1, 30), (2, 40), (1, 20), (3, 40), (3, 30)]
+    rows = []
+    for n, (key, (work, total)) in enumerate(zip(keys, plant, strict=True)):
+        rows += share_rows(key, work, total, start=1 + 1000 * n)
+    got = [c["key"] for c in T.candidates(table, T.stats(rows, NOW, table=table), NOW)]
+    # 0/40 before 0/20 (same share, more firings), then 1/40, 1/30, and 2/40 before 1/20 (both 5%, more firings).
+    assert got == keys[:5], (got, keys)
+    lines = T.auto_pass(proj, ME, "test", now=NOW, rows=rows)
+    assert len(lines) == 5, lines
+    assert sum(table_of(proj)["checks"][k] == {"block": "none"} for k in keys) == 5
