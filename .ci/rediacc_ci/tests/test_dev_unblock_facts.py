@@ -274,6 +274,16 @@ def test_stuck_rows_report_a_landing_worker_whose_lease_is_deferred() -> None:
     assert rows[0]["blocker"] == "check area family:ci-guard"
 
 
+def test_stuck_rows_skip_a_deferred_lease_a_live_landing_covers() -> None:
+    """A hand-run batch that lists a lease deferred by an older queue entry is landing it, so its item is not stuck (worklist #ce1c3987 sibling)."""
+    items = [_item("s1", "writer CL-Z-1", state=">", worker="land:d778be9d-9")]
+    qstate = {"d778be9d-9": ("deferred", "touches the open area family:ci-guard and waits")}
+    assert BT.stuck_rows(items, "d778be9d", qstate, {"d778be9d-9": 4242}) == []
+    assert [r["id"] for r in BT.stuck_rows(items, "d778be9d", qstate, {"d778be9d-8": 4242})] == [
+        "s1"
+    ]
+
+
 def test_open_blindspots_skip_fixed_entries_and_bad_lines(tmp_path: pathlib.Path) -> None:
     p = tmp_path / "unblock-blindspots.jsonl"
     p.write_text(

@@ -604,8 +604,12 @@ def lease_hold_rows(lrows: list[dict], items, now) -> list[dict]:
     return out
 
 
-def stuck_rows(items, me: str, qstate: dict) -> list[dict]:
-    """`[>]` items of `me` whose worker is `land:<lease>` while that lease is deferred in the land queue: the work counts as staffed, yet nothing moves it."""
+def stuck_rows(items, me: str, qstate: dict, running=None) -> list[dict]:
+    """`[>]` items of `me` whose worker is `land:<lease>` while that lease is deferred in the land queue: the work counts as staffed, yet nothing moves it.
+
+    A lease in `running` (the leases a live landing covers, `land_phase.running_leases`) is not stuck: a hand-run batch lists it and may land it, whatever an older queue entry says (the same reading as the Stop hook's starving-hold check, worklist #ce1c3987).
+    """
+    running = running or {}
     out = []
     for rec in items or ():
         if str(rec.get("owner") or "")[:8] != me[:8] or rec.get("state") != ">":
@@ -615,7 +619,7 @@ def stuck_rows(items, me: str, qstate: dict) -> list[dict]:
             continue
         lid = w[5:]
         st, why = qstate.get(lid, ("not queued", ""))
-        if st != "deferred":
+        if st != "deferred" or lid in running:
             continue
         text = str(rec.get("basetext") or rec.get("text") or "")
         out.append(
@@ -1381,7 +1385,15 @@ def print_roots(survey_path: str, text: str) -> None:
 
 def print_stuck(me: str, items, state: dict) -> None:
     print("## Staffed but stuck")
-    rows = stuck_rows(items, me, state)
+    try:
+        running, problem = _hook("wl_starve").running_leases()
+    except HOOK_ERRORS as exc:
+        running, problem = {}, f"{type(exc).__name__}: {exc}"
+    if problem:
+        print(
+            f"(running landings could not be read, so a lease a live batch covers may show as stuck: {problem})"
+        )
+    rows = stuck_rows(items, me, state, running)
     if not rows:
         print("none: no in-flight item waits on a deferred lease.")
         print()
