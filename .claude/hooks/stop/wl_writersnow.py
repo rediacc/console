@@ -881,8 +881,8 @@ TEXT_OPEN_RE = r"\A\s*(?:\([^)\n]*\)\s*)?"
 RUNNER_TOKEN_RE = re.compile(
     TEXT_OPEN_RE + r"runner:(bench|hostinger|vm|prod)(?![\w-])(?!\s+#[0-9a-f]{6,})"
 )
-# A cluster the survey or `capacity` names (`CL-<id>`, `READY-<plan>`) takes the same hold when it cannot start (another lease owns its files, or its box is not doable in a lease): the `ready-unstaffed` check then leaves it out of `free` while the hold stands (`held_cluster_ids`), where an open note no longer staffs it.
-HOLD_CLUSTER_RE = r"(?:CL|READY)-[A-Za-z0-9_.-]+"
+# A cluster the survey or `capacity` names (`CL-<id>`, `READY-<plan>`, `REPAIR-<area>`) takes the same hold when it cannot start (another lease owns its files, or its box is not doable in a lease): the `ready-unstaffed` check then leaves it out of `free` while the hold stands (`held_cluster_ids`), where an open note no longer staffs it.
+HOLD_CLUSTER_RE = r"(?:CL|READY|REPAIR)-[A-Za-z0-9_.-]+"
 # Any other name holds only itself (item #4eac7404: `runner-hold:ciquick-measurements until:item:8f3901c5 -- ...`, item #53463464, never parsed): `runner_status` keys it by its name, which no live target and no cluster id equals, so it never staffs or holds a target it does not name. A name starts and ends with a letter or digit, so `CL-` is none.
 HOLD_NAME_RE = r"[A-Za-z0-9](?:[A-Za-z0-9_.-]*[A-Za-z0-9])?"
 # THE HOLD GRAMMAR (operator rulings ASKED:2026-12-04, item #57610e77). `runner-hold:<target> until:<clause>[,<clause>] -- <reason>`, the target a live target, a cluster id (HOLD_CLUSTER_RE) or any other name (HOLD_NAME_RE), the clauses `lease:<id>` (the lease landed), `commit:<sha7-40>` (on the branch, as an ancestor of HEAD or through a `cherry picked from commit <sha>` line), `item:<id>` (the worklist item closed) and `box:<plan>#<sig8>` (the box ticked). A hold was prose before: its age was the only release, and a note re-stamped that age, so a stale hold could park a target for good. The groups are (target, the `until:` spec or "", reason).
@@ -1685,6 +1685,7 @@ def capacity(
     agents=None,
     bound=None,
     settled=None,
+    red=None,
 ) -> dict:
     """The refill facts of this session's newest round.
 
@@ -1697,6 +1698,8 @@ def capacity(
     The mechanical half: `ready` is a callable returning the `wl_boxready.ReadyBox` list of the Promoted plans (None reads it through `promoted_ready(root, items)`), and every ready box the survey left out of its startable clusters joins `free` as one `READY-<plan>` cluster per plan (`missed_ready`), counted in `missed`. A read that raises leaves the survey's verdict standing and names the error in `ready_error`. A section 4 that does not parse no longer hides the machine's verdict: `layout` names it, and the missed boxes alone make the facts `read`. A plan the survey text names nowhere (neither `PLAN-<stem>.md` nor `<stem>`) is outside the round's filter and adds no missed box (review 7d8f46bb.2), unless the survey names none of the ready plans at all.
 
     The staffing half: `agents` is a callable returning the live agent ids (None: `live_agent_ids(root, session, live_ids)`, the members of `live_ids` with a subagent meta) and `bound` one returning the bound sigs (None: `bound_sigs(root, items)`). A read that raises staffs nothing through that source and names the error in `staffing_error`, so a cluster it would have staffed is offered as free, never hidden. `settled` is a callable returning the sigs a lease binding settles without a writer (`settled_sigs`: LANDED-AWAITING-TICK, and JUDGED-PARTIAL owing no code; None: `settled_bound_sigs(root, items)`): they leave every cluster's unticked sigs like a ticked sig, so a cluster whose only unticked sig is settled is not free (agent/plans/PLAN-box-lease-binding.md D3). A read that raises settles nothing and is named in `staffing_error` the same way.
+
+    The red-area half (operator ruling ASKED:2026-12-09T13:53Z, item #98a26e6f): `red` is a callable returning the land's open red areas in the `red_areas` shape (None: `red_areas(root)`, the land queue's own readers). `steer_red` takes every free cluster the red limit would hold at the land out of `free`, lists each under `red_steered` with its area, and adds one `REPAIR-<area>` cluster per such area that no open item names and no queued repair entry covers. A read that raises steers nothing and is named in `steer_error`, so a blind reader offers every cluster as before.
 
     The memory half: `mem_gb` is a callable returning MemAvailable in GB (None reads `mem_available_gb()`); `mem_gb` and `mem_room` (`mem_room`, None when unknown) land in the facts, and `short` and `refill_fields` cap the REFILL demand by `mem_room`. A probe that raises reads as unknown and is named in `mem_error`, and a signature read that raises is named in `sig_error`; both go to stderr as well (`_say_read_failure`).
     """
@@ -1806,6 +1809,10 @@ def capacity(
     )
     facts["free"].extend(missed)
     facts["missed"] = sum(len(cl["sigs"]) for cl in missed)
+    # THE RED-AREA STEERING: a cluster whose files or plan touch an area the land holds open red is no free work, and the area's repair joins the free work in its place until an item or a queued entry carries it.
+    facts["free"] = steer_red(
+        facts, facts["free"], red or (lambda: red_areas(root)), items, survey_classes(text)
+    )
     # A cluster that cannot start carries a `runner-hold:<cluster-id>` item; while the hold stands the cluster is no free work, and a released or expired hold puts it back.
     facts["held_clusters"] = held_cluster_ids(status)
     # The free clusters a standing hold sets aside, kept so `wl_starve` can name a starving hold's boxes and put them back.
@@ -1824,6 +1831,169 @@ def capacity(
             )
         facts["moved"] = not then or not now_sig or then != now_sig
     return facts
+
+
+# ---- the steering (operator ruling ASKED:2026-12-09T13:53Z, item #98a26e6f) ---------------
+# Keep writer pace, cut landing waste: a writer started on files the land will hold back, or on files an unlanded lease already changed, writes a lease that waits or conflicts at the land. Such a cluster leaves `free` (a median 38 ready clusters a round leaves others to offer), and an open red area gets its repair offered in its place.
+
+# The cluster a red area's repair is staffed as: `REPAIR-` and the area's alphanumeric tokens (`pkg:packages/cli` is `REPAIR-pkg-packages-cli`).
+REPAIR_CLUSTER_PREFIX = "REPAIR-"
+# The item states that carry an area's repair: open, deferred to the operator, or leased.
+REPAIR_ITEM_STATES = (" ", "?", ">")
+PLAN_FILE_RE = re.compile(r"(?<![\w-])PLAN-[A-Za-z0-9._-]+?\.md(?![\w.-])")
+
+
+def _claude_on_path():
+    """Put `.claude` on sys.path through the canonical hop loaded by file, so `rediacc_hooks` imports (`wl_core._commit_policy` does the same)."""
+    import importlib.util
+
+    helper = pathlib.Path(__file__).resolve().parents[2] / "rediacc_hooks" / "syspath.py"
+    spec = importlib.util.spec_from_file_location("_wl_writersnow_syspath", helper)
+    if spec is None or spec.loader is None:
+        raise ImportError("cannot load %s" % helper)
+    hop = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(hop)
+    hop.on_sys_path(hop.CLAUDE_DIR)
+
+
+def _land_delta():
+    """`rediacc_ci.dev.land_delta`, the module whose `blocked` holds a lease back at the land, through `wl_landqueue`'s scoped loader."""
+    import wl_landqueue
+
+    return wl_landqueue._land_queue().land_delta
+
+
+def red_areas(root) -> dict:
+    """The open red areas the land reads, through `land_queue`'s own readers: `open_delta` ({gate: area} of the green marker under the git common dir, `_marker_open_delta`), `repairs` (the areas a queued or running repair entry covers, `all` included, `queued_repairs`), `inputs` ({gate: predicate} true for a path the gate's lock row declares as an input, `_gate_input_predicates`) and `briefs` ({area: {"path", "files"}} of each area's repair brief, `land_delta.brief_targets`; an absent brief leaves both empty). Nothing past the marker is read while it holds nothing open. Raises when the git common dir or the land modules cannot be read."""
+    import wl_landqueue
+
+    lq = wl_landqueue._land_queue()
+    common = lq.common_dir(pathlib.Path(root))
+    open_delta = dict(lq._marker_open_delta(common))
+    out: dict[str, Any] = {"open_delta": open_delta, "repairs": set(), "inputs": {}, "briefs": {}}
+    if not open_delta:
+        return out
+    out["repairs"] = set(lq.queued_repairs(common))
+    out["inputs"] = lq._gate_input_predicates(root, {g: [g] for g in open_delta})
+    folder = common / lq.worktree_land_run.BRIEFS_DIR
+    for area in sorted(set(open_delta.values())):
+        path = folder / ("%s.md" % lq.worktree_land_run._slug(area))
+        try:
+            files = list(lq.land_delta.brief_targets(path.read_text(encoding="utf-8"))[0])
+        except OSError:
+            out["briefs"][area] = {"path": "", "files": []}
+            continue
+        out["briefs"][area] = {"path": str(path), "files": files}
+    return out
+
+
+def cluster_paths(cl) -> list[str]:
+    """The repo paths and globs a cluster's `files` text names, read as the spawn guard reads a survey Owns cell (`block_writer_brief.cell_globs`, then `wl_planconc.normalize_owns`); [] when it names none."""
+    _claude_on_path()
+    import wl_planconc as X
+    from rediacc_hooks.guards import block_writer_brief as WB
+
+    globs, _problems = X.normalize_owns(WB.cell_globs(cl.get("files") or ""), None)
+    return globs
+
+
+def cluster_plans(cl, classes) -> list[str]:
+    """The plan file names a cluster works: the plan each of its sigs sits under in the survey's section 1 (`classes`, `survey_classes`), every `PLAN-<x>.md` its head names, and for a `READY-<stem>` cluster `PLAN-<stem>.md`."""
+    sigs = set(cl.get("sigs") or ())
+    out = {plan for plan, sig in classes or () if plan and sig in sigs}
+    out.update(PLAN_FILE_RE.findall(str(cl.get("head") or "")))
+    cid = str(cl.get("id") or "")
+    if cid.startswith(READY_CLUSTER_PREFIX):
+        out.add("PLAN-%s.md" % cid[len(READY_CLUSTER_PREFIX) :])
+    return sorted(out)
+
+
+def repair_cluster_id(area) -> str:
+    """`REPAIR-` and the area's alphanumeric tokens joined by hyphens."""
+    return REPAIR_CLUSTER_PREFIX + "-".join(re.findall(r"[A-Za-z0-9]+", str(area)))
+
+
+def repair_carried(items, area, repairs) -> bool:
+    """Whether an area's repair is already carried: a queued or running repair entry covers it (`repairs`, `all` included), or an open, deferred or leased item of any session names the area or its `REPAIR-` cluster id."""
+    if area in repairs or "all" in repairs:
+        return True
+    cid = _id_re(repair_cluster_id(area))
+    for rec in items or ():
+        if rec.get("state") not in REPAIR_ITEM_STATES:
+            continue
+        text = " ".join(str(rec.get(k) or "") for k in ("text", "lastnote", "lease_note"))
+        if area in text or cid.search(text):
+            return True
+    return False
+
+
+def red_held(clusters, facts_red, classes) -> dict[str, str]:
+    """{cluster id: area} of the `clusters` the land's red limit would hold back, judged by `land_delta.blocked` itself, one area at a time as the land judges a repair: each cluster read as a lease whose paths are its files (`cluster_paths`) and whose plans are its plans (`cluster_plans`), a gate selected when its declared inputs (`facts_red["inputs"]`) name one of those paths. A `REPAIR-` cluster is never held."""
+    open_delta = dict(facts_red.get("open_delta") or {})
+    if not open_delta:
+        return {}
+    ld = _land_delta()
+    inputs = dict(facts_red.get("inputs") or {})
+
+    def selects(paths):
+        return [g for g, hit in inputs.items() if any(hit(p) for p in paths)]
+
+    leases = [
+        ld.Lease(
+            id=str(cl["id"]),
+            paths=tuple(cluster_paths(cl)),
+            plans=tuple(cluster_plans(cl, classes)),
+        )
+        for cl in clusters
+        if not str(cl.get("id") or "").startswith(REPAIR_CLUSTER_PREFIX)
+    ]
+    out: dict[str, str] = {}
+    for area in sorted(set(open_delta.values())):
+        rows = {g: a for g, a in open_delta.items() if a == area}
+        for cid in ld.blocked([x for x in leases if x.id not in out], rows, selects):
+            out[cid] = area
+    return out
+
+
+def repair_cluster(area, facts_red) -> dict:
+    """The free cluster that staffs an open area's repair: its id (`repair_cluster_id`), no sigs, the brief's files, and a head naming the area's open gates, the `Land-Repair:` trailer its commits carry and the brief."""
+    gates = sorted(g for g, a in (facts_red.get("open_delta") or {}).items() if a == area)
+    brief = (facts_red.get("briefs") or {}).get(area) or {}
+    head = (
+        "repair the open red area %s (gate(s) %s); its commits carry `Land-Repair: %s`; brief %s"
+        % (
+            area,
+            ", ".join(gates) or "none named",
+            area,
+            brief.get("path") or "none written",
+        )
+    )
+    return {
+        "id": repair_cluster_id(area),
+        "sigs": [],
+        "head": _clip_to(head, FILES_MAX),
+        "files": _clip_to(", ".join(brief.get("files") or ()), FILES_MAX),
+        "repair": area,
+    }
+
+
+def steer_red(facts, free, red, items, classes) -> list[dict]:
+    """`free` without the clusters an open red area holds (`red_held`), each listed in `facts["red_steered"]` as {"id", "area"}, plus one `repair_cluster` per area that held one and whose repair nothing carries (`repair_carried`). `red()` returns the `red_areas` facts; a read that raises keeps `free` as it is and is named in `facts["steer_error"]`."""
+    try:
+        got = red() or {}
+        held = red_held(free, got, classes)
+    except Exception as exc:
+        err = "red: %s: %s" % (type(exc).__name__, str(exc)[:120])
+        facts["steer_error"] = "; ".join(filter(None, (facts.get("steer_error"), err)))
+        return free
+    facts["red_steered"] = [
+        {"id": cl["id"], "area": held[cl["id"]]} for cl in free if cl["id"] in held
+    ]
+    out = [cl for cl in free if cl["id"] not in held]
+    repairs = set(got.get("repairs") or ())
+    areas = dict.fromkeys(held[cl["id"]] for cl in free if cl["id"] in held)
+    out.extend(repair_cluster(a, got) for a in areas if not repair_carried(items, a, repairs))
+    return out
 
 
 def held_cluster_ids(status) -> dict[str, str]:

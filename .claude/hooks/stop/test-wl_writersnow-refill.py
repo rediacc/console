@@ -9,6 +9,7 @@ import importlib.util
 import os
 import pathlib
 import shutil
+import subprocess
 import sys
 import tempfile
 import types
@@ -1329,9 +1330,184 @@ def settled_ready_cases(tmp):
     )
 
 
+# Red-area steering (operator ruling ASKED:2026-12-09T13:53Z, item #98a26e6f): three free clusters, one under a package, one under a gate's input, one outside both.
+STEER_SURVEY = """# survey
+
+## 1. Plan tables
+
+| sig8 | box | group | needs | evidence |
+|---|---|---|---|---|
+| 51515151 | P1 [writer] cli | CODE | none | x |
+| 52525252 | Q1 [writer] www | CODE | none | x |
+| 53535353 | G1 [writer] gate input | CODE | none | x |
+
+## 4. CODE boxes clustered by shared files
+
+### Startable now
+
+- **CL-P (sonnet)**: plan-p P1 51515151. Files: packages/cli/src/x.ts.
+- **CL-Q (sonnet)**: plan-q Q1 52525252. Files: packages/www/src/y.ts.
+- **CL-G (sonnet)**: plan-g G1 53535353. Files: scripts/gen/foo.ts.
+"""
+
+
+def red(open_delta, repairs=(), inputs=None, briefs=None):
+    """The `red` facts `capacity` reads: the green marker's open rows, the queued repairs, the gate input predicates and the repair briefs."""
+    return lambda: {
+        "open_delta": dict(open_delta),
+        "repairs": set(repairs),
+        "inputs": dict(inputs or {}),
+        "briefs": dict(briefs or {}),
+    }
+
+
+def steered(tmp, red_facts, items=(), **kw):
+    return W.capacity(
+        plant(tmp, text=STEER_SURVEY),
+        ME,
+        tmp,
+        list(items),
+        2,
+        set,
+        now=NOW,
+        sig_now=lambda: None,
+        mem_gb=lambda: None,
+        agents=set,
+        bound=set,
+        ready=list,
+        red=red_facts,
+        **kw,
+    )
+
+
+def red_area_cases(tmp):
+    cli = {"check:cli-unit": "pkg:packages/cli"}
+    brief = {
+        "pkg:packages/cli": {
+            "path": "/c/rediacc-land-briefs/pkg-packages-cli.md",
+            "files": ["packages/cli/src/x.ts"],
+        }
+    }
+    facts = steered(tmp, red(cli, briefs=brief))
+    check(
+        "a cluster under an open red package is not offered; the others are, and the area's repair joins them",
+        free_ids(facts),
+        ["CL-Q", "CL-G", "REPAIR-pkg-packages-cli"],
+    )
+    check(
+        "the steered cluster names its area",
+        facts.get("red_steered"),
+        [{"id": "CL-P", "area": "pkg:packages/cli"}],
+    )
+    repair = facts["free"][-1]
+    check(
+        "the repair cluster names its area, its gate and its brief",
+        (repair.get("repair"), repair["sigs"], repair["files"]),
+        ("pkg:packages/cli", [], "packages/cli/src/x.ts"),
+    )
+    check(
+        "its head names the trailer and the brief",
+        (
+            "Land-Repair: pkg:packages/cli" in repair["head"],
+            "pkg-packages-cli.md" in repair["head"],
+        ),
+        (True, True),
+    )
+    order = W.staffing_order(facts, "d778be9d")
+    check("the staffing order names the repair cluster", "REPAIR-pkg-packages-cli" in order, True)
+    # Control: no open area steers nothing and adds no repair.
+    check(
+        "a green marker steers nothing", free_ids(steered(tmp, red({}))), ["CL-P", "CL-Q", "CL-G"]
+    )
+    # A gate input: the area's family name is no path, the gate's declared inputs are.
+    gate = {"check:ci-foo": "family:ci-foo"}
+    facts = steered(tmp, red(gate, inputs={"check:ci-foo": lambda p: p.startswith("scripts/gen/")}))
+    check(
+        "a cluster changing an input of an open gate is not offered",
+        free_ids(facts),
+        ["CL-P", "CL-Q", "REPAIR-family-ci-foo"],
+    )
+    # A queued repair, or an item naming the area, staffs the repair: no second one is ordered, and the cluster stays steered.
+    check(
+        "a queued repair entry orders no repair cluster",
+        free_ids(steered(tmp, red(cli, repairs=("pkg:packages/cli",)))),
+        ["CL-Q", "CL-G"],
+    )
+    check(
+        "a queued `all` repair orders none either",
+        free_ids(steered(tmp, red(cli, repairs=("all",)))),
+        ["CL-Q", "CL-G"],
+    )
+    item = {
+        "id": "9",
+        "state": " ",
+        "owner": "ffffffff-peer",
+        "text": "repair pkg:packages/cli after lease 1200",
+    }
+    check(
+        "an open item naming the area orders no repair cluster",
+        free_ids(steered(tmp, red(cli), items=[item])),
+        ["CL-Q", "CL-G"],
+    )
+    closed = {**item, "state": "x"}
+    check(
+        "a closed item naming the area does not staff it",
+        free_ids(steered(tmp, red(cli), items=[closed]))[-1],
+        "REPAIR-pkg-packages-cli",
+    )
+    # A record-state gate holds no lease at the land, so it steers no cluster either.
+    record = {"check:ci-review-resolutions": "pkg:packages/cli"}
+    check(
+        "a record-state gate steers nothing",
+        free_ids(steered(tmp, red(record))),
+        ["CL-P", "CL-Q", "CL-G"],
+    )
+
+    def boom():
+        raise RuntimeError("no git common dir")
+
+    facts = steered(tmp, boom)
+    check(
+        "a red read that raises steers nothing and is named",
+        (free_ids(facts), "red: RuntimeError" in (facts.get("steer_error") or "")),
+        (["CL-P", "CL-Q", "CL-G"], True),
+    )
+    # The real reader (`red=None`): a green marker and a repair brief under a git common dir, written as the land writes them.
+    repo = pathlib.Path(tmp) / "repo"
+    subprocess.run(["git", "init", "-q", str(repo)], check=True)
+    ld = W._land_delta()
+    marker = ld.Marker(open_delta={"check:cli-unit": "pkg:packages/cli"})
+    (repo / ".git" / "rediacc-land-green.json").write_text(ld.render_marker(marker))
+    briefs = repo / ".git" / "rediacc-land-briefs"
+    briefs.mkdir()
+    (briefs / "pkg-packages-cli.md").write_text(
+        "repair brief: area pkg:packages/cli\nfiles: packages/cli/src/x.ts\n"
+    )
+    facts = W.capacity(
+        plant(tmp, text=STEER_SURVEY),
+        ME,
+        repo,
+        [],
+        2,
+        set,
+        now=NOW,
+        sig_now=lambda: None,
+        mem_gb=lambda: None,
+        agents=set,
+        bound=set,
+        ready=list,
+    )
+    check(
+        "the land's own marker and brief readers steer the cluster and name the repair",
+        (free_ids(facts), facts["free"][-1]["files"], facts.get("steer_error")),
+        (["CL-Q", "CL-G", "REPAIR-pkg-packages-cli"], "packages/cli/src/x.ts", None),
+    )
+
+
 def main():
     parse_cases()
     for group in (
+        red_area_cases,
         settled_ready_cases,
         staffing_source_cases,
         staffing_cases,
