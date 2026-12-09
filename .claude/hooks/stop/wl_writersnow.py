@@ -927,7 +927,8 @@ HOLD_TOKEN_RE = re.compile(
     re.MULTILINE,
 )
 UNTIL_REF_RES = {
-    "lease": re.compile(r"(?:[0-9a-f]{8}-)?\d+"),
+    # A lease is `<session8>-<n>`, a bare `<n>`, or an agent-named lease `agent-<hex>` (the harness names an isolated writer's tree that way).
+    "lease": re.compile(r"(?:[0-9a-f]{8}-)?\d+|agent-[0-9a-f]{12,20}"),
     "commit": re.compile(r"[0-9a-f]{7,40}"),
     "item": re.compile(r"#?[0-9a-f]{6,16}"),
     "box": re.compile(r"[^\s#,]+#[0-9a-f]{8}"),

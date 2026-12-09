@@ -2862,3 +2862,14 @@ def test_with_no_live_plan_both_clusters_are_listed(tmp_path):
     ids, facts = _plan_steered(tmp_path, {})
     assert ids == ["CL-OVER", "CL-FREE"], facts
     assert facts.get("plan_steered") == []
+
+
+def test_an_agent_named_lease_parses_as_a_lease_clause() -> None:
+    """A writer's lease named by the harness (`agent-<hex>`) is a lease clause, not an unknown one: refusing it left a cluster whose first part sat in such a lease with no checkable hold (2026-12-09)."""
+    hold = (
+        "runner-hold:CL-P until:lease:agent-a8a5588d30ea5caf7 -- the first part lands in that lease"
+    )
+    assert WN.hold_tokens(hold) == [
+        ("CL-P", [("lease", "agent-a8a5588d30ea5caf7")], "the first part lands in that lease")
+    ]
+    assert WN.parse_until("lease:agent-zz") == [(WN.UNTIL_UNKNOWN, "lease:agent-zz")]
