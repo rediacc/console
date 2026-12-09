@@ -3096,13 +3096,13 @@ class Gates:
         return rows, kinds, ""
 
     def selects(self, paths):
-        """The gate ids the runner's touched set names for `paths`, in the runner's order."""
+        """The gate ids the runner's touched set names for `paths`, in the runner's order, less the network and clock gates a landing never runs (`land_delta.landing_gates`)."""
         key = tuple(sorted({p for p in paths if p}))
         if key not in self.cache:
             found: dict = {}
             for start in range(0, len(key), SELECT_CHUNK):
                 found.update(dict.fromkeys(self._select(key[start : start + SELECT_CHUNK])))
-            self.cache[key] = tuple(found)
+            self.cache[key] = land_delta.landing_gates(found, self._carry_rules()[1])
         return self.cache[key]
 
     def _select(self, chunk):

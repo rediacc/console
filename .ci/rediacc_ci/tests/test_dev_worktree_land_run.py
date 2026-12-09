@@ -5882,8 +5882,6 @@ def test_batch_an_open_area_of_an_env_gate_holds_no_lease(repo, tmp_path):
     ("gate", "kind"),
     [
         ("check:state", "cache"),
-        ("check:ci-renet", "network"),
-        ("check:ci-lockfile", "network"),
         ("check:ci-runner-selftest", "history"),
         ("check:ci-guard-mutations", "history"),
         ("check:ci-guard-mention-anchoring", "history"),
@@ -5896,7 +5894,7 @@ def test_batch_an_open_area_of_an_env_gate_holds_no_lease(repo, tmp_path):
 def test_control_an_open_area_of_a_cache_kind_or_code_verdict_gate_still_defers_the_lease(
     repo, tmp_path, gate, kind
 ):
-    """A carry-exempt gate of kind `cache` (`check:ci-pytest`) and a `CODE_VERDICT_GATES` gate turn red on code a lease wrote, so they hold the leases that select them as before."""
+    """A carry-exempt gate of kind `cache` (`check:ci-pytest`) and a `CODE_VERDICT_GATES` gate of kind `history` turn red on code a lease wrote, so they hold the leases that select them as before. The network ones a landing no longer selects (`land_delta.landing_gates`, test_dev_land_delta_exempt.py)."""
     fake, _runs = fake_gates(tmp_path, rules=[(gate, ["f2.txt"], True)], per_path=False)
     _carry_rules(repo, exempt=[gate], kind=kind)
     open_delta = {gate: "family:held"}
