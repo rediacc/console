@@ -1093,10 +1093,13 @@ def _bank(n: int = 20) -> dict:
     }
 
 
-def test_the_real_bank_holds_24_questions_in_seven_groups_and_passes_its_guards() -> None:
+def test_the_real_bank_holds_its_floor_of_questions_in_seven_groups_and_passes_its_guards() -> None:
     doc, err = BT.load_bank()
     assert err == ""
-    assert len(doc["questions"]) == 24
+    # The self-tuner adds questions, so the test pins the bank's own floor, never an exact count.
+    assert len(doc["questions"]) >= 20
+    for q in doc["questions"]:
+        assert {"id", "text", "group", "sources", "added", "history"} <= set(q), q.get("id")
     assert len({q["group"] for q in doc["questions"]}) == 7
     assert BT.bank_problems(doc) == []
     unknown = {s for q in doc["questions"] for s in q["sources"]} - set(BT.SOURCES)
