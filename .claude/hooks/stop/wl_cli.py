@@ -8,6 +8,7 @@ BOUND, NOT IMPORTED. The siblings are probed by worklist.py (a broken one become
 import contextlib
 import datetime
 import fcntl
+import hashlib
 import json
 import os
 import pathlib
@@ -3932,11 +3933,67 @@ def _queue_set_cli(argv):
     except ValueError as exc:
         sys.stderr.write(M.CLI_QUEUE_SET_REFUSED % exc)
         sys.exit(2)
+    # Found before QUEUE.md is touched, so a checkout whose common dir git cannot name refuses the call with the bytes as they were.
+    marker = _stop_off_marker_path(root)
     if new != text:
         R.write_atomic(path, new)
         _refresh_inflight(C.resolve_session_id() or me)
+    _stop_off_marker_sync(marker, new, me)
     _print_resolved(PQ, root, new)
     print("git add %s" % PQ.QUEUE_REL)
+
+
+# The off line exactly as the Stop hook's `_effort_off` (worklist.py) reads it; the two must hash the same text.
+_STOP_OFF_LINE = re.compile(r"(?m)^effort:\s*off\b[^\r\n]*")
+STOP_OFF_MARKER = "rediacc-stop-off.json"
+
+
+def _stop_off_marker_path(root):
+    """`<git-common-dir>/rediacc-stop-off.json` for the checkout at `root`; exits 2 when git cannot name the common dir."""
+    try:
+        done = subprocess.run(
+            ["git", "-C", str(root), "rev-parse", "--path-format=absolute", "--git-common-dir"],
+            capture_output=True,
+            text=True,
+            timeout=20,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        sys.stderr.write(
+            M.CLI_QUEUE_SET_REFUSED % ("git rev-parse --git-common-dir did not run: %s" % exc)
+        )
+        sys.exit(2)
+    common = done.stdout.strip()
+    if done.returncode != 0 or not common:
+        sys.stderr.write(
+            M.CLI_QUEUE_SET_REFUSED
+            % ("git rev-parse --git-common-dir failed in %s: %s" % (root, done.stderr.strip()))
+        )
+        sys.exit(2)
+    return pathlib.Path(common) / STOP_OFF_MARKER
+
+
+def _stop_off_marker_sync(marker, text, me):
+    """Make the Stop hook's off marker agree with the QUEUE.md `text` this verb just wrote (operator ruling 2026-12-09 on review finding 631de287.1): an off line gets a marker holding its sha256, the UTC time and the writing session's prefix; any other level removes the marker. The hook's `_effort_off` honours an off line only when the marker matches it, so a line typed by hand runs every check. A marker that cannot be written or removed exits 1 with the reason, since QUEUE.md and the hook would then disagree."""
+    line = _STOP_OFF_LINE.search(text)
+    try:
+        if line is None:
+            marker.unlink(missing_ok=True)
+            return
+        body = {
+            "line_sha256": hashlib.sha256(line.group(0).encode("utf-8")).hexdigest(),
+            "written": datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "session": me,
+        }
+        tmp = marker.with_name(".%s.%d.tmp" % (marker.name, os.getpid()))
+        tmp.write_text(json.dumps(body, sort_keys=True) + "\n", encoding="utf-8")
+        os.replace(tmp, marker)
+    except OSError as exc:
+        sys.stderr.write(
+            "worklist.py --queue-set: QUEUE.md is written but the Stop hook's off marker %s "
+            "could not be updated (%s); run the same --queue-set again.\n" % (marker, exc)
+        )
+        sys.exit(1)
 
 
 def _writers_now_start_cli(argv):

@@ -93,6 +93,8 @@
         "block_deploy_target_without_row_shell": 197,
         "block_destructive_git_restore": 1096,
         "block_edit_of_running_script": 119,
+        "block_effort_line_edit": 93,
+        "block_effort_line_shell_write": 94,
         "block_gate_contract_edit": 165,
         "block_gate_contract_shell_write": 564,
         "block_git_amend": 136,

@@ -1,10 +1,18 @@
-"""The Stop hook's off switch: `effort: off` in agent/plans/QUEUE.md makes it exit at once with one line (operator order 2026-12-09, #5fdb441a); any other level runs the checks."""
+"""The Stop hook's off switch: `effort: off` in agent/plans/QUEUE.md makes it exit at once with one line (operator order 2026-12-09, #5fdb441a), but only when the `--queue-set` verb wrote that line (operator ruling 2026-12-09 on review finding 631de287.1): the verb leaves a marker under the git common dir holding the off line's sha256, and a line the marker does not match runs every check."""
 
+import hashlib
+import importlib
 import importlib.util
+import json
+import os
 import pathlib
 import subprocess
 
-HOOK = pathlib.Path(__file__).resolve().parents[2] / "hooks" / "stop" / "worklist.py"
+import pytest
+
+STOP = pathlib.Path(__file__).resolve().parents[2] / "hooks" / "stop"
+HOOK = STOP / "worklist.py"
+MARKER = "rediacc-stop-off.json"
 
 
 def _load():
@@ -19,18 +27,98 @@ def _repo(tmp_path, effort_line):
     plans = tmp_path / "agent" / "plans"
     plans.mkdir(parents=True)
     (plans / "QUEUE.md").write_text(
-        "# Queue\n\n## Settings\n\n%s\n" % effort_line, encoding="utf-8"
+        "# Queue\n\n## Settings\n\n```stop-hook\n%s\n```\n" % effort_line, encoding="utf-8"
     )
     return tmp_path
 
 
-def test_effort_off_reads_as_off(tmp_path):
-    repo = _repo(tmp_path, "effort: off -- pause: test")
+def _stamp(repo, line):
+    """A marker as the verb writes it, for `line`."""
+    (repo / ".git" / MARKER).write_text(
+        json.dumps({"line_sha256": hashlib.sha256(line.encode("utf-8")).hexdigest()}),
+        encoding="utf-8",
+    )
+
+
+@pytest.fixture
+def cli(tmp_path, monkeypatch):
+    """wl_cli with the project at a fresh repo, its identity check and in-flight refresh stubbed: the verb's own write path, end to end."""
+    repo = _repo(tmp_path, "effort: on")
+    monkeypatch.syspath_prepend(str(STOP))
+    monkeypatch.setenv("CLAUDE_PROJECT_DIR", str(repo))
+    monkeypatch.chdir(repo)
+    importlib.import_module("worklist")  # binds wl_cli's host names (C and the siblings)
+    mod = importlib.import_module("wl_cli")
+    monkeypatch.setattr(mod, "_identity_or_die", lambda *_a: None)
+    monkeypatch.setattr(mod, "_refresh_inflight", lambda *_a: None)
+    return mod, repo.resolve()
+
+
+def test_the_verb_writing_off_reads_as_off(cli):
+    mod, repo = cli
+    mod._queue_set_cli(["--queue-set", "abcdef12", "effort=off", "--", "pause:", "test"])
+    assert (repo / ".git" / MARKER).is_file()
     assert _load()._effort_off(repo / "agent") is True
+
+
+def test_the_verb_writing_on_removes_the_marker(cli):
+    mod, repo = cli
+    mod._queue_set_cli(["--queue-set", "abcdef12", "effort=off", "--", "pause:", "test"])
+    mod._queue_set_cli(["--queue-set", "abcdef12", "effort=on"])
+    assert not (repo / ".git" / MARKER).exists()
+    assert _load()._effort_off(repo) is False
+
+
+def test_re_running_the_verb_on_an_unchanged_off_line_writes_the_marker(cli):
+    mod, repo = cli
+    mod._queue_set_cli(["--queue-set", "abcdef12", "effort=off", "--", "pause:", "test"])
+    (repo / ".git" / MARKER).unlink()
+    assert _load()._effort_off(repo) is False
+    mod._queue_set_cli(["--queue-set", "abcdef12", "effort=off", "--", "pause:", "test"])
+    assert _load()._effort_off(repo) is True
+
+
+def test_an_off_line_with_a_matching_marker_reads_as_off(tmp_path):
+    repo = _repo(tmp_path, "effort: off -- pause: test")
+    _stamp(repo, "effort: off -- pause: test")
+    assert _load()._effort_off(repo / "agent") is True
+
+
+def test_a_hand_written_off_line_with_no_marker_reads_as_not_off(tmp_path):
+    repo = _repo(tmp_path, "effort: off -- pause: test")
+    assert _load()._effort_off(repo / "agent") is False
+
+
+def test_a_hand_changed_off_line_with_a_stale_marker_reads_as_not_off(tmp_path):
+    repo = _repo(tmp_path, "effort: off -- pause: other")
+    _stamp(repo, "effort: off -- pause: test")
+    assert _load()._effort_off(repo) is False
+
+
+def test_an_unreadable_marker_reads_as_not_off(tmp_path):
+    repo = _repo(tmp_path, "effort: off -- pause: test")
+    (repo / ".git" / MARKER).write_text("{not json", encoding="utf-8")
+    assert _load()._effort_off(repo) is False
+
+
+def test_a_worktree_checkout_reads_the_common_dir_marker(tmp_path):
+    repo = _repo(tmp_path / "main", "effort: off -- pause: test")
+    subprocess.run(["git", "-C", str(repo), "add", "-A"], check=True)
+    subprocess.run(
+        ["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "x"],
+        check=True,
+    )
+    other = tmp_path / "other"
+    subprocess.run(["git", "-C", str(repo), "worktree", "add", "-q", str(other)], check=True)
+    _stamp(repo, "effort: off -- pause: test")
+    assert _load()._effort_off(other) is True
+    os.unlink(repo / ".git" / MARKER)
+    assert _load()._effort_off(other) is False
 
 
 def test_control_effort_on_reads_as_not_off(tmp_path):
     repo = _repo(tmp_path, "effort: on -- test")
+    _stamp(repo, "effort: on -- test")
     assert _load()._effort_off(repo) is False
 
 
@@ -41,5 +129,6 @@ def test_control_a_missing_queue_reads_as_not_off(tmp_path):
 
 def test_control_a_non_utf8_queue_reads_as_not_off(tmp_path):
     repo = _repo(tmp_path, "effort: off")
+    _stamp(repo, "effort: off")
     (repo / "agent" / "plans" / "QUEUE.md").write_bytes(b"effort: off \xff\xfe\n")
     assert _load()._effort_off(repo) is False

@@ -58,6 +58,7 @@ What still allows a stop:
 """
 
 import contextlib
+import hashlib
 import json
 import os
 import pathlib
@@ -319,18 +320,43 @@ def _local_worklist_path(start):
 
 
 def _effort_off(start):
-    """True when the repository's agent/plans/QUEUE.md sets `effort: off`, read without any sibling module so the off switch works even when one is broken. A missing, unreadable or non-UTF-8 QUEUE.md (OSError, or ValueError from a bad byte) reads as not off: the hook then runs its checks."""
+    """True when the repository's agent/plans/QUEUE.md sets `effort: off` AND the `--queue-set` verb wrote that line, read without any sibling module so the off switch works even when one is broken.
+
+    WHO WROTE THE LINE (operator ruling 2026-12-09 on review finding 631de287.1). An off line silences every check, the FLOOR included, so a line typed into the file by hand must not count. `wl_cli._queue_set_cli` leaves `<git-common-dir>/rediacc-stop-off.json` when it writes `effort=off`, holding the sha256 of the exact off line, and removes it for any other level; the off line counts only when its sha256 equals the marker's. `block_effort_line_edit` and `block_effort_line_shell_write` refuse a hand edit of the line and any write of the marker.
+
+    A missing, unreadable or non-UTF-8 QUEUE.md (OSError, or ValueError from a bad byte), and a missing, unreadable or mismatching marker, read as not off: the hook then runs its checks.
+    """
     p = pathlib.Path(start).resolve()
     for candidate in [p, *p.parents]:
-        if (candidate / ".git").exists():
-            root = _local_lease_main(candidate) or candidate
-            root = _local_landing_main(root) or root
-            queue = pathlib.Path(root) / "agent" / "plans" / "QUEUE.md"
-            try:
-                text = queue.read_text(encoding="utf-8")
-            except (OSError, ValueError):
-                return False
-            return re.search(r"(?m)^effort:\s*off\b", text) is not None
+        dotgit = candidate / ".git"
+        if not dotgit.exists():
+            continue
+        root = _local_lease_main(candidate) or candidate
+        root = pathlib.Path(_local_landing_main(root) or root)
+        queue = root / "agent" / "plans" / "QUEUE.md"
+        try:
+            text = queue.read_text(encoding="utf-8")
+        except (OSError, ValueError):
+            return False
+        line = re.search(r"(?m)^effort:\s*off\b[^\r\n]*", text)
+        if line is None:
+            return False
+        # The common dir as git finds it: a `.git` directory is its own; a `.git` file names a gitdir whose `commondir` file, when present, names the shared one relative to it.
+        common = root / ".git"
+        try:
+            if common.is_file():
+                gitdir = common.read_text(encoding="utf-8").strip()
+                if not gitdir.startswith("gitdir:"):
+                    return False
+                common = (root / gitdir[len("gitdir:") :].strip()).resolve()
+                shared = common / "commondir"
+                if shared.is_file():
+                    common = (common / shared.read_text(encoding="utf-8").strip()).resolve()
+            marker = json.loads((common / "rediacc-stop-off.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return False
+        want = marker.get("line_sha256") if isinstance(marker, dict) else None
+        return want == hashlib.sha256(line.group(0).encode("utf-8")).hexdigest()
     return False
 
 
