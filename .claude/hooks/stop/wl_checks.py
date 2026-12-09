@@ -7,6 +7,7 @@ import contextlib
 import datetime
 import functools
 import hashlib
+import importlib.util
 import json
 import math
 import os
@@ -6365,8 +6366,8 @@ def _stop_pending_ask(ns):
     #
     # WRAPPED, because a stall detector that crashes a stop is worse than one that is absent. On any exception the rest of the battery still stands.
     try:
-        _pa_tools, _ = wl_admit.turn_tools(event.get("transcript_path", ""))
-        _pa_deferred = wl_admit.defer_created(state_doc, fold, session_id)
+        _pa_tools, _, _pa_op_at = wl_admit.turn_scan(event.get("transcript_path", ""))
+        _pa_deferred = wl_admit.defer_created(state_doc, fold, session_id, _pa_op_at)
         _pa_fired, _pa_line = wl_admit.pending_ask(last_msg, _pa_tools, _pa_deferred)
     except Exception as exc:
         note_read_failure("pending-ask", exc)

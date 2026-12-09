@@ -1255,7 +1255,7 @@ def tail_records(path, max_bytes):
     return list(recs)
 
 
-# wl_admit.turn_text and wl_deflect read the tail through wl_common.tail_records; rebinding the shared name here serves them from the same memo without a second copy of the reader. Same contract, same return value. A reader that opens the transcript itself (wl_admit.turn_tools, wl_uncommitted.scan_transcript) is served only once it calls tail_bytes, and test_wl_stop_speed_reads.py names each one that still opens it.
+# wl_admit.turn_text and wl_deflect read the tail through wl_common.tail_records; rebinding the shared name here serves them from the same memo without a second copy of the reader. Same contract, same return value. A reader that opens the transcript itself (wl_admit.turn_scan, wl_uncommitted.scan_transcript) is served only once it calls tail_bytes, and test_wl_stop_speed_reads.py names each one that still opens it.
 wl_common.tail_records = tail_records
 
 

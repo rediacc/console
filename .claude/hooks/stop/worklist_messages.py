@@ -98,7 +98,7 @@ V_PENDING_ASK = (
     "YOU ANNOUNCED A QUESTION AND THEN STOPPED WITHOUT ASKING IT. Your closing "
     "span says:\n    %s\n"
     "but AskUserQuestion was not called since the operator last spoke, and no "
-    "[?] deferral of yours appeared this turn. So this stop hands the operator "
+    "[?] deferral of yours appeared this turn or is open from since the operator last spoke. So this stop hands the operator "
     "a turn whose ONLY content is 'go ahead and ask' -- and the question then "
     "still has to survive .claude/rediacc_hooks/guards/block_settled_questions.py, "
     "which refuses whatever CLAUDE.md already answers. Announcing costs the "
