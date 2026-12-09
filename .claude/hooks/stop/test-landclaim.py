@@ -966,7 +966,42 @@ def case_audit_wired():
     )
 
 
+def case_text_match_commit_keeps_item_open():
+    """A commit whose message names the item id and its lease, but whose diff touches only b.txt, never closes an item whose subject is a.txt while the lease holds an unlanded commit (reggate:185b8bf9, items closed in error on a commit-message text match)."""
+    fx = Fx("text-match")
+    tree = fx.lease("cafe0000-1")
+    fx.commit(tree, "a.txt", "a\n", "feat: a.txt of cafe0000-1")
+    item = fx.seed("rework a.txt of cafe0000-1", workers=["land:cafe0000-1"])
+    named = fx.commit(
+        fx.root,
+        "b.txt",
+        "b\n",
+        "fix: b.txt\n\nCloses #%s, the a.txt rework of lease cafe0000-1." % item,
+    )
+    done = fx.tick(item, "fixed in commit:%s rc=0" % named[:10])
+    check(
+        "text match: a commit naming the item and its lease, touching only b.txt, is refused",
+        refused(done, "cafe0000-1", "1 unlanded") or tail(done),
+        True,
+    )
+    listed = fx.wl("--list", "--open", ME)
+    check("text match: the item is still open", item in listed.stdout, True)
+
+
+def case_text_match_twin_touching_subject_closes():
+    """The passing twin: the lease's own stamped pick, whose diff touches a.txt, closes the same kind of item."""
+    fx = Fx("text-match-twin")
+    _sha, landed = landed_lease(fx, "cafe0000-1", name="a.txt")
+    item = fx.seed("rework a.txt of cafe0000-1", workers=["land:cafe0000-1"])
+    done = fx.tick(item, "landed cafe0000-1 as commit:%s rc=0" % landed[:10])
+    check(
+        "text match twin: the pick touching a.txt closes the item", ticked(done) or tail(done), True
+    )
+
+
 CASES = [
+    case_text_match_commit_keeps_item_open,
+    case_text_match_twin_touching_subject_closes,
     case_incident_unrelated_sha,
     case_incident_other_lease_pick,
     case_incident_unlanded,
