@@ -85,6 +85,17 @@ const DATA: Record<(typeof CONSOLE_AUDIT_TYPES)[number], Record<string, unknown>
     mode: 'env',
     change: 3,
   },
+  'console.machine.report': {
+    version: 1,
+    kind: 'apply',
+    runtime: 'docker',
+    repo_guid: '3f2b9c1e-7a4d-4e8b-9c11-0a5d6e7f8091',
+    machine_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90',
+    started_at: 1_765_000_000,
+    ended_at: 1_765_000_042,
+    outcome: 'ok',
+    steps: [{ code: 'swap', outcome: 'ok' }],
+  },
 };
 
 function event(type: string, data: Record<string, unknown>): unknown {

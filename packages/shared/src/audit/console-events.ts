@@ -11,6 +11,7 @@
  */
 
 import { z } from 'zod';
+import { changeResultSchema } from '../advisory/change-result.js';
 import { STEP_UP_METHODS } from '../auth/step-up.js';
 import type { ContractCommand } from '../cli-contract/types.js';
 import { type CommandRequest, MAX_RUN_ID_CHARS } from '../cli-contract/wire.js';
@@ -38,6 +39,8 @@ export const CONSOLE_AUDIT_TYPES = [
   'console.incident.closed',
   // One change of one repo secret key (PLAN-fu-secrets FK3, ruling F11).
   'console.secret.changed',
+  // One machine-made change result, codes and hashes only (PLAN-fu-foundation FD16).
+  'console.machine.report',
 ] as const;
 
 export const consoleAuditTypeEnum = z.enum(CONSOLE_AUDIT_TYPES);
@@ -336,6 +339,15 @@ const secretChanged = z.strictObject({
   data: consoleSecretChangedData,
 });
 
+/** One machine change result: the wire shape of `changeResultSchema`, strict, codes and hashes only. */
+export const consoleMachineReportData = changeResultSchema;
+
+const machineReport = z.strictObject({
+  ...envelope,
+  type: z.literal('console.machine.report'),
+  data: consoleMachineReportData,
+});
+
 export const ConsoleAuditEventSchema = z.discriminatedUnion('type', [
   commandRun,
   commandResult,
@@ -354,6 +366,7 @@ export const ConsoleAuditEventSchema = z.discriminatedUnion('type', [
   incidentContained,
   incidentClosed,
   secretChanged,
+  machineReport,
 ]);
 type ConsoleAuditEvent = z.infer<typeof ConsoleAuditEventSchema>;
 
