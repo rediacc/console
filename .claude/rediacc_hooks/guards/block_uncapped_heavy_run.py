@@ -1,4 +1,4 @@
-"""Refuse a heavy run (vitest, pytest, tsc, esbuild, `astro build`, a gate or test npm script, `tsx scripts/gates/...`) that would run outside a memory-capped scope, and name the wrapped form.
+"""Refuse a heavy run (vitest, pytest, tsc, esbuild, `astro build`, `go test`, a gate or test npm script, `tsx scripts/gates/...`) that would run outside a memory-capped scope, and name the wrapped form.
 
 WHY (2026-12-09, PR-TASK a43284ad). Agent shells run inside the terminal pane's own scope (`tmux-spawn-*.scope`), which carries no memory cap and, since the oomd cascade of that morning, `ManagedOOMPreference=avoid`. The orchestrating session's pane peaked at 50.9 GiB and two others at 26.3 and 10.9 GiB, because `npx vitest`, `pytest`, `npx tsc` and `npm run <gate>` started by writers and the lead ran there, uncapped, from the main checkout, the proof tree and leases alike (docs/workstation-resources.md). `lease_weight.py --heavy` puts a run inside a `run-*.scope` with `MemoryMax`, `MemorySwapMax` and its own systemd-oomd pressure policy, so a runaway dies inside its own scope instead of taking the desktop with it.
 
@@ -6,7 +6,9 @@ WHAT IS READ. Every command bash would run (`shellscan.every_run`: behind prefix
 
 WHAT PASSES. Light commands (git, grep, the worklist and land tools, a short python script, `--version` and `--help` asks), `npm run ci` and `npm run ci:quick` (their package.json body wraps itself), `vm` and `vm:check`, and any command already handed to the wrapper: `python3 <root>/.ci/rediacc_ci/dev/lease_weight.py --heavy <root> <command>` starts the heavy command as its own argv, which the walk does not open.
 
-RESIDUE: a heavy tool reached through a script file, a Makefile or an npm script with an unrelated name is not read; `go test` is not counted heavy.
+THE PROBE IS NEVER READ FROM THE ENVIRONMENT (51ecdb82.1). The test suites judge the guard in a fake cgroup world: a directory holding `proc-self-cgroup`, a `sys-fs-cgroup` tree, and an `available` file when a cap can be made. They name it in the event's own top-level `rediacc_cap_probe` key, which the Claude Code harness writes and a Bash call cannot: the command reaches the event only inside `tool_input`, and a key there is ignored. An environment variable was the seam before, and any process environment that set it pointed the live guard at a world that allowed every heavy run.
+
+SCRIPTS AND NPM BODIES (#5fc80549). A heavy tool reached through a shell script file (`bash scripts/x.sh`, `./x.sh`) or through an npm script outside the check, test, build, typecheck, lint and ci name families (`npm run foo` whose package.json body runs vitest) is found by `heavy_reason(name, argv, cwd)`: the file or the nearest package.json from the command's cwd is read (at most 64 KiB and 3 levels), each statement of the body is judged as a command word, and the reason names the tool. A file that is missing, oversized or not text is light, as is anything else the guard cannot know. A Makefile is not read. `go test`, `go build` and `go vet` are counted heavy.
 
 THIS GUARD HAS NO BASH TWIN (`OWN_SUITE = True`); `test-block_uncapped_heavy_run.py` beside it is its suite, and its DEFECT is planted there.
 """
@@ -14,7 +16,6 @@ THIS GUARD HAS NO BASH TWIN (`OWN_SUITE = True`); `test-block_uncapped_heavy_run
 import os
 import shlex
 import shutil
-import sys
 
 from rediacc_hooks import hookio, shellscan, syspath
 from rediacc_hooks.guards import tables
@@ -31,10 +32,8 @@ DEFECT = (
     "        reason = None",
 )
 
-# A test world names a probe directory instead of the live cgroup and host: `proc-self-cgroup`, a `sys-fs-cgroup` tree, and an `available` file when a cap can be made. Honoured only outside the live chain (`_live_chain`): an env var pointed at a crafted "capped" directory must not admit every heavy run (review 51ecdb82.1).
-PROBE_ENV = "REDIACC_CAP_PROBE_ROOT"
-# The one argv the hook wiring starts the dispatcher with (`lifecycle.PATTERNS`: `dispatch.py --chain <chain>`, as its own process or through `runpy` in the runner).
-LIVE_ENTRY = "--chain"
+# The event's top-level key a test world names its probe directory in, instead of the live cgroup and host (the module docstring's THE PROBE paragraph). Never an environment variable, never `tool_input`.
+PROBE_FIELD = "rediacc_cap_probe"
 LAUNCHERS = ("npx", "npm")
 
 MESSAGE = (
@@ -51,14 +50,8 @@ MESSAGE = (
 )
 
 
-def _live_chain():
-    """True inside the live hook: the dispatcher started as `dispatch.py --chain`. The guard's suite and the golden differential call it as one guard (`dispatch.py <stem>`, `dispatch.run_one`), never through the chain."""
-    return sys.argv[1:2] == [LIVE_ENTRY]
-
-
-def _probe(lw):
-    """(capped, blocker): is this shell already inside a capped scope, and why no cap could be made (None when one can). The live chain always reads the real cgroup and host."""
-    root = None if _live_chain() else os.environ.get(PROBE_ENV)
+def _probe(lw, root=""):
+    """(capped, blocker): is this shell already inside a capped scope, and why no cap could be made (None when one can). `root` is a test world's probe directory from the event (`PROBE_FIELD`); empty reads the live cgroup and host."""
     if root:
         capped = lw.in_capped_scope(
             os.path.join(root, "proc-self-cgroup"), os.path.join(root, "sys-fs-cgroup")
@@ -107,7 +100,7 @@ def run(ev):
         if not reason:
             continue
         if probed is None:
-            probed = _probe(lw)
+            probed = _probe(lw, ev.field(PROBE_FIELD))
         capped, blocker = probed
         if capped or blocker:
             return hookio.ALLOW

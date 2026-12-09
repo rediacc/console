@@ -176,8 +176,9 @@ def test_main_checkout_and_proof_tree_are_unchanged():
 def test_vm_check_and_an_already_scoped_run_are_unchanged():
     argv, _, _ = _plan(["run.sh", "vm:check"])
     assert argv == ["run.sh", "vm:check"]
-    argv, _, _ = _plan(env={**BUS, lw.MARK: "1"})
+    argv, env, _ = _plan(env={**BUS, lw.MARK: "1"})
     assert argv == CMD
+    assert env["VITEST_MAX_WORKERS"] == "4", "a lease run inside a scope keeps the lease worker cap"
     argv, _, _ = _plan(env={lw.MARK: "1"}, heavy=True)
     assert argv == CMD, "a heavy entry inside a scope does not nest a second one"
 
@@ -270,7 +271,7 @@ def test_main_runs_the_fallback_unscoped_and_returns_the_exit_code(tmp_path, cap
     monkeypatch.setattr(lw.shutil, "which", lambda _n: None)
     monkeypatch.delenv(lw.MARK, raising=False)
     # The suite itself may run inside a capped scope (a landing check, a wrapped pytest), where main() never wraps.
-    monkeypatch.setattr(lw, "in_capped_scope", lambda: False)
+    monkeypatch.setattr(lw, "capped_scope", lambda: None)
     rc = lw.main(["lease_weight.py", "--heavy", str(tmp_path), "sh", "-c", "exit 7"])
     assert rc == 7
     err = capfd.readouterr().err
@@ -280,7 +281,7 @@ def test_main_runs_the_fallback_unscoped_and_returns_the_exit_code(tmp_path, cap
 def test_main_refuses_a_malformed_override(tmp_path, capfd, monkeypatch):
     monkeypatch.setenv("REDIACC_SCOPE_MEMORY_MAX", "lots")
     monkeypatch.delenv(lw.MARK, raising=False)
-    monkeypatch.setattr(lw, "in_capped_scope", lambda: False)
+    monkeypatch.setattr(lw, "capped_scope", lambda: None)
     assert lw.main(["lease_weight.py", "--heavy", str(tmp_path), "true"]) == 2
     assert "REDIACC_SCOPE_MEMORY_MAX" in capfd.readouterr().err
 
@@ -481,3 +482,18 @@ def test_an_oddly_named_npm_script_is_heavy_by_its_body(tmp_path):
 
 def test_the_name_families_stay_heavy_without_a_package_json(tmp_path):
     assert lw.heavy_reason("npm", ["run", "check:x"], str(tmp_path)) == "npm run check:x"
+
+
+def test_quoted_text_in_a_script_is_not_a_command(tmp_path):
+    """`.ci/bootstrap.sh doctor` only reports: its `report_row pytest "... (pytest of unknown version ...)"` lines were read as a pytest run when a parenthesis ended a statement inside quotes."""
+    body = 'report_row lease "-" "${Y}ABSENT (pytest ${v:-unknown} found)"\necho "a; pytest -q"\n'
+    _script(tmp_path, "r.sh", body)
+    assert lw.heavy_reason("bash", ["r.sh"], str(tmp_path)) is None
+    _script(tmp_path, "s.sh", 'echo "(x)" && pytest -q\n')
+    assert "pytest" in lw.heavy_reason("bash", ["s.sh"], str(tmp_path))
+
+
+def test_the_bootstrap_doctor_report_is_light():
+    root = pathlib.Path(__file__).resolve().parents[3]
+    assert lw.heavy_reason(".ci/bootstrap.sh", ["doctor"], str(root)) is None
+    assert lw.heavy_reason("bash", [".ci/bootstrap.sh", "doctor"], str(root)) is None

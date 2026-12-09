@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Control harness for block_uncapped_heavy_run, driven through the live dispatcher in a scratch project.
 
-Rows are (name, command, expect_blocked[, stderr text a refusal must carry]) judged from a shell in an uncapped pane scope on a host where a cap can be made (the `uncapped` probe). Two more probes answer every heavy row the other way: a shell already inside a capped `run-*.scope`, and a host where no cap can be made (CI, a container). The live entry (`dispatch.py --chain pre-bash`) is driven last with each probe set, and must answer as the real host does, since the probe is a test seam the live hook never reads. The guard's DEFECT is planted in a COPY the dispatcher-less runner execs (never over the guard file), must turn at least one row, and the rows must answer both ways, so a guard that stopped running cannot leave this green.
+Rows are (name, command, expect_blocked[, stderr text a refusal must carry]) judged from a shell in an uncapped pane scope on a host where a cap can be made (the `uncapped` probe). Two more probes answer every heavy row the other way: a shell already inside a capped `run-*.scope`, and a host where no cap can be made (CI, a container). Each probe is named in the event's top-level `rediacc_cap_probe` key, the one place the guard reads it; the SEAM rows point the old `REDIACC_CAP_PROBE_ROOT` variable and a `tool_input` key at the allowing worlds and require the refusal to stand (51ecdb82.1). The guard's DEFECT is planted in a COPY the dispatcher-less runner execs (never over the guard file), must turn at least one row, and the rows must answer both ways, so a guard that stopped running cannot leave this green. The live entry (`dispatch.py --chain pre-bash`) is driven last with each probe set in the old variable, and must answer as the real host does.
 """
 
 import importlib
@@ -68,6 +68,18 @@ ROWS: list[Any] = [
         "(tsx scripts/gates/check-x.ts)",
     ),
     ("tsx ci runner", "npx tsx scripts/ci-runner/run.ts --only check:x", True),
+    # 51ecdb82.2: an option's value is not the script or module.
+    (
+        "tsx with --tsconfig before the gate",
+        "npx tsx --tsconfig tsconfig.json scripts/gates/x.ts",
+        True,
+        "(tsx scripts/gates/x.ts)",
+    ),
+    ("python3 -W ignore -m pytest", "python3 -W ignore -m pytest -q", True, "(pytest)"),
+    ("uv run --with x pytest", "uv run --with x pytest -q", True, "(pytest)"),
+    # #5fc80549.
+    ("go test", "cd private/renet && go test ./...", True, "(go test)"),
+    ("npm run type-check", "npm --prefix packages/e2e-tests run type-check", True),
     ("npx esbuild", "npx esbuild src/a.ts --bundle", True),
     ("npx astro build", "npx astro build", True, "(astro build)"),
     ("heavy inside bash -c", "bash -c 'npx vitest run'", True),
@@ -122,6 +134,13 @@ ROWS: list[Any] = [
     ("vitest --help", "npx vitest --help", False),
     ("gen-docs", "npx tsx scripts/gen/gen-docs.ts --write", False),
     ("npm install", "npm install", False),
+    ("go build", "go build ./...", True, "(go build)"),
+    ("go version", "go version", False),
+    (
+        "tsx gen with a gates tsconfig",
+        "npx tsx --tsconfig scripts/gates/tsconfig.json scripts/gen/gen-docs.ts",
+        False,
+    ),
     ("biome on a file", "npx biome check a.ts", False),
     ("vitest named in an echo", "echo 'run npx vitest later'", False),
 ]
@@ -151,19 +170,34 @@ def world():
     (root / "private" / "account" / ".git").write_text("gitdir: ../../.git/modules/account\n")
     (root / "packages" / "cli").mkdir(parents=True)
     (root / "packages" / "www").mkdir(parents=True)
+    (root / "private" / "renet").mkdir(parents=True)
     _probe(root, "uncapped", PANE, "max", True)
     _probe(root, "capped", RUN_SCOPE, "26214400000", True)
     _probe(root, "nocap", PANE, "max", False)
     return root
 
 
-def run(command, root, probe="uncapped"):
-    env = dict(os.environ, CLAUDE_PROJECT_DIR=str(root), REDIACC_CAP_PROBE_ROOT=str(root / probe))
-    payload = {
-        "tool_name": "Bash",
-        "cwd": str(root),
-        "tool_input": {"command": command.replace("/ROOT", str(root))},
-    }
+PROBE_FIELD = "rediacc_cap_probe"
+# The variable the guard read before 51ecdb82.1; the SEAM rows set it to prove it is read no more.
+OLD_PROBE_ENV = "REDIACC_CAP_PROBE_ROOT"
+
+
+def payload_and_env(command, root, probe, env_probe=None, input_probe=None):
+    """The event (the probe in its top-level key, and `input_probe` inside `tool_input` when given) and the environment (`env_probe` in the old variable when given, else the variable removed)."""
+    env = dict(os.environ, CLAUDE_PROJECT_DIR=str(root))
+    env.pop(OLD_PROBE_ENV, None)
+    if env_probe:
+        env[OLD_PROBE_ENV] = str(root / env_probe)
+    tool_input = {"command": command.replace("/ROOT", str(root))}
+    if input_probe:
+        tool_input[PROBE_FIELD] = str(root / input_probe)
+    payload = {"tool_name": "Bash", "cwd": str(root), "tool_input": tool_input}
+    payload[PROBE_FIELD] = str(root / probe)
+    return payload, env
+
+
+def run(command, root, probe="uncapped", env_probe=None, input_probe=None):
+    payload, env = payload_and_env(command, root, probe, env_probe, input_probe)
     proc = _harness.run(
         [sys.executable, DISPATCH, "block_uncapped_heavy_run"],
         input=json.dumps(payload),
@@ -276,12 +310,7 @@ BROKEN_RUNNER = (
 
 
 def run_broken(command, root, defect, probe="uncapped"):
-    env = dict(os.environ, CLAUDE_PROJECT_DIR=str(root), REDIACC_CAP_PROBE_ROOT=str(root / probe))
-    payload = {
-        "tool_name": "Bash",
-        "cwd": str(root),
-        "tool_input": {"command": command.replace("/ROOT", str(root))},
-    }
+    payload, env = payload_and_env(command, root, probe)
     code = BROKEN_RUNNER % (str(HERE.parents[1]), str(GUARD), defect, str(GUARD))
     proc = _harness.run(
         [sys.executable, "-c", code],
@@ -352,6 +381,24 @@ def main():
                     )
                 )
                 fails += got
+        # SEAM: neither the environment nor a key the command controls can point the guard at an allowing world.
+        for label, kwargs in (
+            ("env capped", {"env_probe": "capped"}),
+            ("env nocap", {"env_probe": "nocap"}),
+            ("tool_input capped", {"input_probe": "capped"}),
+            ("tool_input nocap", {"input_probe": "nocap"}),
+        ):
+            got, _err = run("npx vitest run", root, "uncapped", **kwargs)
+            print(
+                "%-44s seam=%-17s want=BLOCKED got=%-9s %s"
+                % (
+                    "npx vitest",
+                    label,
+                    "BLOCKED" if got else "allowed",
+                    "ok" if got else "*** FAIL ***",
+                )
+            )
+            fails += not got
     finally:
         shutil.rmtree(root, ignore_errors=True)
     root = world()

@@ -13,7 +13,7 @@ CORE SPLIT. On a hybrid CPU the runs are split by core type (agent/plans/PLAN-lo
 
 FALLBACK. When MemTotal is unreadable and no override is set, no memory cap can be derived: a lease keeps its CPU-weight scope, a `--heavy` run goes unscoped, and one stderr line says so. When `systemd-run` is missing, the user manager does not delegate the controllers the scope needs, or there is no user session bus (CI runners, containers), the command runs unwrapped, still with the worker cap of a lease, and one line on stderr says why.
 
-NESTING AND THE GUARD. A run already inside a memory-capped `run-*.scope` (read from `/proc/self/cgroup` and that scope's `memory.max`, `in_capped_scope`) or carrying `REDIACC_LEASE_WEIGHTED` runs as it is, so a wrapped command that starts another wrapped command makes one scope, not two. Agent shells run in the terminal pane's own scope, which carries no cap, so a bare `npx vitest` there runs uncapped: the pre-bash guard `block_uncapped_heavy_run` refuses each heavy run (`heavy_reason`: vitest, pytest, tsc, esbuild, `astro build`, a gate, test, build or lint npm script, `tsx scripts/gates/...`) whenever this module could cap it (`cap_blocker` is None) and the agent's shell is not already capped, and names the wrapped form `python3 <root>/.ci/rediacc_ci/dev/lease_weight.py --heavy <root> <command>` (`capped_form`). `npm run ci` and `npm run ci:quick` wrap themselves in package.json; `vm` and `vm:check` are never heavy.
+NESTING AND THE GUARD. A run already inside a memory-capped `run-*.scope` (read from `/proc/self/cgroup` and that scope's `memory.max`, `capped_scope`) or carrying `REDIACC_LEASE_WEIGHTED` is not wrapped again, so a wrapped command that starts another wrapped command makes one scope, not two: a second `systemd-run --scope` would move the run out of the enclosing cap into a cap of its own, doubling the budget. A lease run there still gets the lease limits (51ecdb82.3): `VITEST_MAX_WORKERS=4` in its environment, and `CPUWeight=20` set on the enclosing user scope with `systemctl --user set-property --runtime` (`nested_weight`), the one cgroup it can have without leaving that cap. Agent shells run in the terminal pane's own scope, which carries no cap, so a bare `npx vitest` there runs uncapped: the pre-bash guard `block_uncapped_heavy_run` refuses each heavy run (`heavy_reason`: vitest, pytest, tsc, esbuild, `astro build`, `go test`, an npm script with a check, test, build, typecheck or lint name segment, `tsx scripts/gates/...`, each read past its tool's value-taking options) whenever this module could cap it (`cap_blocker` is None) and the agent's shell is not already capped, and names the wrapped form `python3 <root>/.ci/rediacc_ci/dev/lease_weight.py --heavy <root> <command>` (`capped_form`). `npm run ci` and `npm run ci:quick` wrap themselves in package.json; `vm` and `vm:check` are never heavy.
 """
 
 from __future__ import annotations
@@ -177,31 +177,85 @@ def has_bus(env):
 
 SCOPE_NAME = re.compile(r"^run-[A-Za-z0-9_.-]+\.scope$")
 HEAVY_TOOLS = ("vitest", "pytest", "tsc", "esbuild")
-# Build-like subcommands of a site or bundle tool; `astro dev` and `vite preview` are servers, not runs to cap.
-HEAVY_SUBCOMMANDS = {"astro": ("build", "check"), "vite": ("build",)}
-# An npm script by name: the gate, test, build and typecheck families. `vm` and `vm:*` stay unwrapped (UNWEIGHTED_VERBS's reason).
-HEAVY_SCRIPT = re.compile(r"^(?:check|test|build|typecheck|lint|ci)(?::.*)?$")
+# `go` subcommands that compile or run test binaries (`go version`, `go env`, `go mod` are light).
+GO_HEAVY = ("test", "build", "vet")
+# Build-like subcommands of a site, bundle or Go tool; `astro dev` and `vite preview` are servers, not runs to cap, and `go test` builds and runs every package's tests.
+HEAVY_SUBCOMMANDS = {"astro": ("build", "check"), "vite": ("build",), "go": GO_HEAVY}
+# Options that take the next word as their value, per tool, so that word is never read as the subcommand, script or module (51ecdb82.2: `tsx --tsconfig tsconfig.json scripts/gates/x.ts` was read as the script `tsconfig.json`). An `--opt=value` spelling is one word and needs no entry.
+VALUE_OPTIONS = {
+    "astro": frozenset({"--root", "--config", "--site", "--base", "--mode"}),
+    "vite": frozenset({"-c", "--config", "-m", "--mode", "--base", "-l", "--logLevel"}),
+    "go": frozenset({"-C"}),
+    "node": frozenset(
+        {
+            "-r",
+            "--require",
+            "--import",
+            "--loader",
+            "--experimental-loader",
+            "-C",
+            "--conditions",
+            "--env-file",
+            "--input-type",
+            "--title",
+            "--tsconfig",
+        }
+    ),
+    "python": frozenset({"-W", "-X", "--check-hash-based-pycs"}),
+    "uv": frozenset(
+        {
+            "--with",
+            "-w",
+            "--with-editable",
+            "--with-requirements",
+            "--python",
+            "-p",
+            "--project",
+            "--directory",
+            "--package",
+            "--extra",
+            "--group",
+            "--only-group",
+            "--no-group",
+            "--env-file",
+            "--index",
+            "--default-index",
+            "--index-url",
+            "--extra-index-url",
+            "--find-links",
+            "-f",
+            "--from",
+        }
+    ),
+}
+# Options after which no script follows: the code is inline.
+INLINE_CODE = {"node": frozenset({"-e", "--eval", "-p", "--print"}), "python": frozenset({"-c"})}
+# An npm script by name: a `:`-separated segment in the gate, test, build, typecheck, lint or ci family, alone or before `:` or `-` (`check:x`, `type-check`, `i18n:check-hashes`). `vm` and `vm:check` stay unwrapped (UNWEIGHTED_VERBS's reason).
+HEAVY_SCRIPT = re.compile(
+    r"^(?:[^:]+:)*(?:check|test|build|typecheck|type-check|lint|ci)(?:[:-].*)?$"
+)
 # Scripts whose package.json body already runs through `lease_weight.py --heavy`.
 SELF_CAPPED_SCRIPTS = ("ci", "ci:quick")
 HEAVY_SCRIPT_PATHS = ("scripts/gates/", "scripts/ci-runner/run.ts")
-# `go` subcommands that compile or run test binaries (`go version`, `go env`, `go mod` are light).
-GO_HEAVY = ("test", "build", "vet")
 SHELLS = frozenset({"bash", "sh", "zsh", "dash"})
 # A script or package.json is read only up to this size and this nesting; unreadable, oversized or binary means "not heavy" (the guard's rule for anything it cannot know: allow).
 READ_LIMIT = 65536
 READ_DEPTH = 3
-STATEMENT_SPLIT = re.compile(r"&&|\|\||[;&|()\n]")
 LIGHT_FLAGS = frozenset({"--version", "-v", "-V", "--help", "-h"})
+# A help ask after a heavy subcommand (`go test -h`) runs nothing.
+HELP_FLAGS = frozenset({"--help", "-h"})
+# `uv run -m <module>` starts a module the way `python -m` does.
+UV_MODULE = frozenset({"-m", "--module"})
 # npm options that take a value, so the word after them is not the subcommand.
 NPM_VALUE_OPTIONS = frozenset({"--prefix", "-C", "--workspace", "-w", "--loglevel", "--cache"})
 
 
-def in_capped_scope(proc_cgroup="/proc/self/cgroup", cgroup_root="/sys/fs/cgroup"):
-    """True when this process sits inside a `run-*.scope` (what `systemd-run --scope` makes) whose cgroup carries a memory limit (`memory.max` other than `max`), at its own level or in a parent scope; False when the cgroup is unreadable."""
+def capped_scope(proc_cgroup="/proc/self/cgroup", cgroup_root="/sys/fs/cgroup"):
+    """The cgroup path (`/user.slice/.../run-p1-i2.scope`) of the `run-*.scope` (what `systemd-run --scope` makes) this process sits inside whose cgroup carries a memory limit (`memory.max` other than `max`), at its own level or in a parent scope; None when there is none or the cgroup is unreadable."""
     try:
         line = pathlib.Path(proc_cgroup).read_text(encoding="utf-8").splitlines()
     except OSError:
-        return False
+        return None
     path = next((ln.split(":", 2)[2] for ln in line if ln.startswith("0::")), "")
     parts = [p for p in path.split("/") if p]
     for depth in range(len(parts), 0, -1):
@@ -212,8 +266,13 @@ def in_capped_scope(proc_cgroup="/proc/self/cgroup", cgroup_root="/sys/fs/cgroup
         except OSError:
             continue
         if limit and limit != "max":
-            return True
-    return False
+            return "/" + "/".join(parts[:depth])
+    return None
+
+
+def in_capped_scope(proc_cgroup="/proc/self/cgroup", cgroup_root="/sys/fs/cgroup"):
+    """True when `capped_scope` finds a memory-capped `run-*.scope` around this process."""
+    return capped_scope(proc_cgroup, cgroup_root) is not None
 
 
 def cap_blocker(env, which, controllers, mem_total, bus=None):
@@ -304,14 +363,31 @@ def _read_text(path):
         return None
 
 
+def _statements(line):
+    """The statements of one shell line as word lists: quoted text stays one word (so `report_row x "(pytest here)"` runs nothing named pytest), comments are dropped, and `;`, `&&`, `||`, `|`, `&` and parentheses end a statement. An unterminated quote yields nothing."""
+    lexer = shlex.shlex(line, posix=True, punctuation_chars=True)
+    lexer.whitespace_split = True
+    lexer.commenters = "#"
+    try:
+        words = list(lexer)
+    except ValueError:
+        return
+    current = []
+    for word in words:
+        if set(word) <= set(";&|()<>"):
+            if current:
+                yield current
+            current = []
+        else:
+            current.append(word)
+    if current:
+        yield current
+
+
 def _body_reason(text, cwd, depth):
-    """The heavy tool a shell body runs as the first word of any statement (comments dropped, `a && b | c` split), or None. Each statement is judged by `heavy_reason`, so wrappers, `npx`, `go test` and `npm run` inside the body count."""
+    """The heavy tool a shell body runs as the first word of any statement, or None. Each statement is judged by `heavy_reason`, so wrappers, `npx`, `go test` and `npm run` inside the body count."""
     for line in text.splitlines():
-        for statement in STATEMENT_SPLIT.split(line):
-            try:
-                words = shlex.split(statement, comments=True)
-            except ValueError:
-                continue
+        for words in _statements(line):
             while words and ENV_ASSIGN.match(words[0]):
                 words.pop(0)
             if not words:
@@ -356,6 +432,36 @@ def _package_script_reason(script, cwd, depth):
     return None
 
 
+def first_word(args, takes_value=frozenset(), inline=frozenset()):
+    """The index in `args` of the first word that is neither an option nor an option's value, or None. An option in `takes_value` consumes the word after it, `--` ends the options, and an option in `inline` (inline code, `-c`, `-e`) means no such word follows."""
+    k = 0
+    while k < len(args):
+        word = args[k]
+        if word == "--":
+            return k + 1 if k + 1 < len(args) else None
+        if word in inline:
+            return None
+        if not word.startswith("-") or word == "-":
+            return k
+        k += 2 if word in takes_value else 1
+    return None
+
+
+def _python_module(args):
+    """The module a `python -m <module>` run starts (`-mpytest` included), else None; inline code (`-c`) and a script file start none."""
+    k = 0
+    while k < len(args):
+        word = args[k]
+        if word == "-m":
+            return args[k + 1] if k + 1 < len(args) else None
+        if word.startswith("-m") and len(word) > 2:
+            return word[2:]
+        if word in INLINE_CODE["python"] or not word.startswith("-"):
+            return None
+        k += 2 if word in VALUE_OPTIONS["python"] else 1
+    return None
+
+
 def heavy_reason(name, argv, cwd=None, depth=0):
     """What makes one run heavy (`vitest`, `pytest`, `tsc`, `esbuild`, `astro build`, `go test`, `npm run check:x`, `tsx scripts/gates/x.ts`), or None for a light one. `name` is the run's command word as typed (a path keeps its basename), `argv` the words after it; launchers (`npx`, `npm exec`) are not judged here, the command they start is. A run asking only for a version or help is light. With `cwd`, a shell script file (`bash x.sh`, `./x.sh`) and an `npm run` script outside the name families are opened (at most READ_DEPTH levels, READ_LIMIT bytes each) and judged by what their body runs; the reason names the tool found."""
     if depth > READ_DEPTH:
@@ -369,34 +475,40 @@ def heavy_reason(name, argv, cwd=None, depth=0):
         return None
     if base in HEAVY_TOOLS:
         return base
-    if base == "go":
-        sub = next((a for a in args if not a.startswith("-")), "")
-        return "go %s" % sub if sub in GO_HEAVY else None
     if base in SHELLS or ("/" in name and name.endswith(".sh")):
         return _script_reason(base, name, args, cwd, depth)
     if base in HEAVY_SUBCOMMANDS:
-        sub = next((a for a in args if not a.startswith("-")), "")
-        return "%s %s" % (base, sub) if sub in HEAVY_SUBCOMMANDS[base] else None
-    if re.match(r"^python[0-9.]*$", base) and args[:2] == ["-m", "pytest"]:
-        return "pytest"
-    if base == "uv" and args[:1] == ["run"] and "pytest" in args[1:3]:
-        return "pytest"
+        k = first_word(args, VALUE_OPTIONS.get(base, frozenset()))
+        sub = args[k] if k is not None else ""
+        if sub not in HEAVY_SUBCOMMANDS[base] or HELP_FLAGS & set(args[k + 1 :]):
+            return None
+        return "%s %s" % (base, sub)
+    if re.match(r"^python[0-9.]*$", base):
+        return "pytest" if _python_module(args) == "pytest" else None
+    if base == "uv" and args[:1] == ["run"]:
+        rest = args[1:]
+        k = first_word(rest, VALUE_OPTIONS["uv"] | UV_MODULE)
+        options = rest[: len(rest) if k is None else k]
+        for i, word in enumerate(options):
+            if word in UV_MODULE:
+                return "pytest" if options[i + 1 : i + 2] == ["pytest"] else None
+        return heavy_reason(rest[k], rest[k + 1 :], cwd, depth + 1) if k is not None else None
     if base in ("tsx", "node"):
-        script = next((a for a in args if not a.startswith("-")), "")
+        k = first_word(args, VALUE_OPTIONS["node"], INLINE_CODE["node"])
+        script = args[k] if k is not None else ""
         return "%s %s" % (base, script) if script.startswith(HEAVY_SCRIPT_PATHS) else None
     if base != "npm":
         return None
-    k = 0
-    while k < len(args) and args[k].startswith("-"):
-        k += 2 if args[k] in NPM_VALUE_OPTIONS else 1
-    if k >= len(args):
+    k = first_word(args, NPM_VALUE_OPTIONS)
+    if k is None:
         return None
     verb = args[k]
     if verb in ("test", "t", "tst"):
         return "npm test"
     if verb in ("run", "run-script", "rum", "urn"):
-        script = next((a for a in args[k + 1 :] if not a.startswith("-")), "")
-        if script in SELF_CAPPED_SCRIPTS:
+        j = first_word(args[k + 1 :], NPM_VALUE_OPTIONS)
+        script = args[k + 1 + j] if j is not None else ""
+        if script in SELF_CAPPED_SCRIPTS or script in UNWEIGHTED_VERBS:
             return None
         if HEAVY_SCRIPT.match(script):
             return "npm run %s" % script
@@ -408,6 +520,23 @@ def capped_form(root, words):
     """The wrapped spelling of one run, ready to paste: `python3 <root>/.ci/rediacc_ci/dev/lease_weight.py --heavy <root> <words>`."""
     script = str(pathlib.Path(root, ".ci/rediacc_ci/dev/lease_weight.py"))
     return shlex.join(["python3", script, "--heavy", str(root), *words])
+
+
+def lease_run(argv, root, is_lease=is_lease_root):
+    """True when `argv` from `root` gets the lease limits: a lease root, and a verb other than `vm:check` or `vm`."""
+    return is_lease(root) and not any(a in UNWEIGHTED_VERBS for a in argv[1:2])
+
+
+def nested_weight(argv, root, scope, which, is_lease=is_lease_root):
+    """The `systemctl --user set-property --runtime <scope> CPUWeight=20` argv that gives a lease run inside the memory-capped `scope` (a cgroup path from `capped_scope`) the lease CPU weight, or None: not a lease run, no scope, a scope outside this user's manager (`systemctl --user` cannot reach it), or no systemctl. The weight lands on the enclosing scope, the one cgroup the run can have without leaving that scope's cap; a transient `run-*.scope` lives as long as the run that made it, and a lower CPU weight never costs memory."""
+    if not (scope and lease_run(argv, root, is_lease)):
+        return None
+    if "/user@%d.service/" % os.getuid() not in str(scope):
+        return None
+    systemctl = which("systemctl")
+    if not systemctl:
+        return None
+    return [systemctl, "--user", "set-property", "--runtime", str(scope).rsplit("/", 1)[-1], WEIGHT]
 
 
 def plan(
@@ -423,18 +552,19 @@ def plan(
     scoped=False,
     pools=None,
 ):
-    """The (argv, env, note) to run. A lease root (unless the verb is `vm:check`) or a `heavy` run is wrapped in one user scope carrying the memory limits, plus the low CPU weight for a lease; anything else, or a run already inside such a scope, is unchanged. With `pools` and a delegated cpuset controller that scope lands in the heavy pool (`pool_placement`), and a proof run gets a scope carrying only that placement. `note` is the stderr text of a fallback, else None; it is also set when no memory limit is known (MemTotal unreadable, no override), where a heavy run goes unscoped and a lease keeps its CPU-weight scope without a memory cap, and when the cpuset controller is not delegated."""
+    """The (argv, env, note) to run. A lease root (unless the verb is `vm:check`) or a `heavy` run is wrapped in one user scope carrying the memory limits, plus the low CPU weight for a lease; anything else is unchanged. With `pools` and a delegated cpuset controller the scope lands in the heavy pool (`pool_placement`), and a proof run gets a scope carrying only that placement. A run already inside such a scope (`scoped`, the enclosing scope's cgroup path or True, or `MARK` in `env`) is not wrapped again, since a second `systemd-run --scope` would leave the enclosing cap for a cap of its own; a lease run there still gets `VITEST_MAX_WORKERS`, and `nested_weight` names the call that lowers the enclosing scope's CPU weight. `note` is the one stderr line of a fallback, else None; it is also set when no memory limit is known (MemTotal unreadable, no override), where a heavy run goes unscoped and a lease keeps its CPU-weight scope without a memory cap, and when the cpuset controller is not delegated."""
     env = dict(env)
+    lease = lease_run(argv, root, is_lease)
+    if lease:
+        env.setdefault("VITEST_MAX_WORKERS", WORKERS)
     if env.get(MARK) or scoped:
         return list(argv), env, None
-    lease = is_lease(root) and not any(a in UNWEIGHTED_VERBS for a in argv[1:2])
     if not (lease or heavy):
         if tuple(argv[1:3]) == PROOF_VERB and not env.get(POOL_MARK):
             return proof_plan(argv, env, which, controllers, pools, bus)
         return list(argv), env, None
     env[MARK] = "1"
     if lease:
-        env.setdefault("VITEST_MAX_WORKERS", WORKERS)
         tail = (
             "; running unscoped at full CPU weight, VITEST_MAX_WORKERS=%s still applies"
             % env["VITEST_MAX_WORKERS"]
@@ -531,16 +661,18 @@ def main(argv):
     if len(args) < 2:
         sys.stderr.write("Usage: lease_weight.py [--heavy] <root> <command> [<args>...]\n")
         return 2
+    root = pathlib.Path(args[0]).resolve()
+    scope = capped_scope()
     try:
         cmd, env, note = plan(
             args[1:],
-            pathlib.Path(args[0]).resolve(),
+            root,
             dict(os.environ),
             shutil.which,
             delegated_controllers(),
             mem_total_bytes(),
             heavy=heavy,
-            scoped=in_capped_scope(),
+            scoped=scope,
             pools=core_pools(os.environ),
         )
     except ValueError as exc:
@@ -548,6 +680,17 @@ def main(argv):
         return 2
     if note:
         sys.stderr.write(note + "\n")
+    weigh = nested_weight(args[1:], root, scope, shutil.which)
+    if weigh:
+        try:
+            lowered = subprocess.run(weigh, env=env, check=False).returncode == 0
+        except OSError:
+            lowered = False
+        if not lowered:
+            sys.stderr.write(
+                "lease_weight: could not lower %s to %s; running at its weight\n"
+                % (weigh[4], WEIGHT)
+            )
     try:
         return finish(subprocess.run(cmd, env=env, check=False).returncode, cmd)
     except OSError as exc:

@@ -60,6 +60,30 @@ def _which(found):
         ("timeout", ["-k", "5", "600", "npm", "test"], "npm test"),
         ("stdbuf", ["-oL", "pytest"], "pytest"),
         ("nohup", ["/usr/bin/time", "ionice", "-c3", "tsc"], "tsc"),
+        # 51ecdb82.2: an option that takes the next word as its value is not the script or module.
+        ("tsx", ["--tsconfig", "tsconfig.json", "scripts/gates/x.ts"], "tsx scripts/gates/x.ts"),
+        ("node", ["--import", "tsx", "scripts/gates/x.ts"], "node scripts/gates/x.ts"),
+        (
+            "node",
+            ["-r", "ts-node/register", "--", "scripts/ci-runner/run.ts"],
+            "node scripts/ci-runner/run.ts",
+        ),
+        ("python3", ["-W", "ignore", "-m", "pytest", "-q"], "pytest"),
+        ("python3", ["-X", "dev", "-B", "-m", "pytest"], "pytest"),
+        ("python3", ["-mpytest"], "pytest"),
+        ("uv", ["run", "--with", "x", "pytest"], "pytest"),
+        ("uv", ["run", "--python", "3.12", "--", "pytest", "-q"], "pytest"),
+        ("uv", ["run", "python", "-m", "pytest"], "pytest"),
+        ("uv", ["run", "-m", "pytest"], "pytest"),
+        ("uv", ["run", "vitest", "run"], "vitest"),
+        ("npm", ["run", "--workspace", "packages/cli", "test:unit"], "npm run test:unit"),
+        # #5fc80549: a family name after a namespace, or spelled with a dash (packages/e2e-tests `type-check` runs tsc).
+        ("npm", ["run", "type-check"], "npm run type-check"),
+        ("npm", ["run", "i18n:check-hashes"], "npm run i18n:check-hashes"),
+        ("npm", ["run", "version:check"], "npm run version:check"),
+        # #5fc80549: `go test` builds and runs every package's tests.
+        ("go", ["test", "./..."], "go test"),
+        ("go", ["-C", "private/renet", "test", "-race", "./pkg/..."], "go test"),
     ],
 )
 def test_heavy_runs(name, argv, want):
@@ -97,6 +121,16 @@ def test_heavy_runs(name, argv, want):
         ("timeout", ["60", "npx", "vitest", "--version"]),
         ("nice", []),
         ("/usr/bin/time", ["-f", "%e"]),
+        # 51ecdb82.2's other side: an option's value that looks like a heavy path is not the script, and inline code runs no script.
+        ("tsx", ["--tsconfig", "scripts/gates/tsconfig.json", "scripts/gen/gen-docs.ts"]),
+        ("node", ["--import", "tsx", "-e", "1"]),
+        ("python3", ["-W", "ignore", "-c", "import pytest"]),
+        ("python3", ["-W", "ignore", "scripts/x.py"]),
+        ("uv", ["run", "--with", "pytest", "python", "x.py"]),
+        ("npm", ["run", "i18n:naturalize-status"]),
+        ("npm", ["run", "checkout"]),
+        ("go", ["version"]),
+        ("go", ["test", "-h"]),
     ],
 )
 def test_light_runs(name, argv):
@@ -196,12 +230,100 @@ def test_a_run_already_inside_a_capped_scope_is_not_wrapped_again():
     assert note is None
 
 
-def test_a_lease_run_inside_a_capped_scope_is_not_wrapped_again():
-    lease = pathlib.Path("/repo/.claude/worktrees/d778be9d-1")
-    argv, _env, _note = lw.plan(
-        ["./run.sh", "x"], lease, {}, _which(True), ALL, 64 * GIB, bus=True, scoped=True
+LEASE = pathlib.Path("/repo/.claude/worktrees/d778be9d-1")
+SCOPE = USER + "/run-p1-i2.scope"
+
+
+def test_a_lease_run_inside_a_capped_scope_is_not_wrapped_again_but_keeps_the_lease_limits():
+    """51ecdb82.3: no second scope (it would leave the enclosing cap for a cap of its own), and still the worker cap and the low CPU weight a lease run gets."""
+    argv, env, note = lw.plan(
+        ["./run.sh", "x"], LEASE, {}, _which(True), ALL, 64 * GIB, bus=True, scoped=SCOPE
     )
     assert argv == ["./run.sh", "x"]
+    assert env["VITEST_MAX_WORKERS"] == "4"
+    assert note is None
+    assert lw.nested_weight(["./run.sh", "x"], LEASE, SCOPE, _systemctl(True)) == [
+        "/usr/bin/systemctl",
+        "--user",
+        "set-property",
+        "--runtime",
+        "run-p1-i2.scope",
+        "CPUWeight=20",
+    ]
+
+
+def _systemctl(found):
+    return lambda name: "/usr/bin/%s" % name if found else None
+
+
+def test_control_a_heavy_run_inside_a_capped_scope_gets_no_lease_limits():
+    argv, env, _note = lw.plan(
+        ["vitest", "run"],
+        pathlib.Path("/repo"),
+        {},
+        _which(True),
+        ALL,
+        64 * GIB,
+        heavy=True,
+        bus=True,
+        scoped=SCOPE,
+    )
+    assert argv == ["vitest", "run"]
+    assert "VITEST_MAX_WORKERS" not in env
+    assert (
+        lw.nested_weight(["vitest", "run"], pathlib.Path("/repo"), SCOPE, _systemctl(True)) is None
+    )
+
+
+@pytest.mark.parametrize(
+    ("argv", "scope", "found"),
+    [
+        (["./run.sh", "vm:check"], SCOPE, True),
+        (["./run.sh", "x"], None, True),
+        (["./run.sh", "x"], "/system.slice/run-p1-i2.scope", True),
+        (["./run.sh", "x"], SCOPE, False),
+    ],
+)
+def test_nested_weight_lowers_only_a_user_scope_around_a_lease_run(argv, scope, found):
+    assert lw.nested_weight(argv, LEASE, scope, _systemctl(found)) is None
+
+
+def test_capped_scope_names_the_scope_and_in_capped_scope_agrees(tmp_path):
+    assert lw.capped_scope(*_cgroups(tmp_path, SCOPE + "/inner", {SCOPE: "1000"})) == SCOPE
+    uncapped = tmp_path / "u"
+    uncapped.mkdir()
+    assert lw.capped_scope(*_cgroups(uncapped, SCOPE, {SCOPE: "max"})) is None
+
+
+def test_main_applies_the_lease_limits_inside_a_capped_scope(monkeypatch):
+    """The whole path: `main` lowers the enclosing scope, then runs the command unwrapped with the worker cap."""
+    calls = []
+
+    class Done:
+        returncode = 0
+
+    def fake_run(cmd, env=None, **_kw):
+        calls.append((list(cmd), dict(env or {})))
+        return Done()
+
+    monkeypatch.setattr(lw, "capped_scope", lambda: SCOPE)
+    monkeypatch.setattr(lw.shutil, "which", lambda name: "/usr/bin/%s" % name)
+    monkeypatch.setattr(lw.subprocess, "run", fake_run)
+    monkeypatch.delenv(lw.MARK, raising=False)
+    monkeypatch.delenv("VITEST_MAX_WORKERS", raising=False)
+    assert lw.main(["lease_weight.py", str(LEASE), "./run.sh", "x"]) == 0
+    assert [c for c, _e in calls] == [
+        [
+            "/usr/bin/systemctl",
+            "--user",
+            "set-property",
+            "--runtime",
+            "run-p1-i2.scope",
+            "CPUWeight=20",
+        ],
+        ["./run.sh", "x"],
+    ]
+    assert calls[1][1]["VITEST_MAX_WORKERS"] == "4"
 
 
 def test_capped_form_is_the_package_json_spelling_with_absolute_paths():
