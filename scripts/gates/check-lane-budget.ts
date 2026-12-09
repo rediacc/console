@@ -308,6 +308,18 @@ export const JOB_P90_SEEDS: readonly JobP90Seed[] = [
     derivation:
       'box #a2ae6f1c (PLAN-two-track-merge-dev R3; the signer split of review f1c7c026, worklist #064f9dfc) moved the attest and upload of the CI receipt out of quality-content into quality-content-receipt, which checks out nothing and runs three action steps on one small file. Each priced at the worst measured duration of the same action on ubuntu-latest in ci.yml push runs 45038672967 and 45046811704 (Actions jobs API steps): Set up job 3 s (Stage Artifacts job 137288685117; 1 to 3 s across Quality / Go, Initialize, Stage Artifacts), download-artifact of a small file 3 s (Stage Artifacts "Download www build" 3 s; "Download CLI npm tarball" and "Download json build" 0 to 1 s), attest-build-provenance 12 s (Stage Artifacts "Attest staging release artifact", 11 s and 12 s over a whole dist tree; 2 s for "Attest staging repos artifact"), upload-artifact of a small file 2 s ("Upload CLI manifest for the CD artifact-version assertion" 1 to 2 s; the Tests + Infra / Renet (go) uploads 1 to 2 s), Complete job 0 s: 20 s = 0.34m, rounded up to 0.4',
   },
+  {
+    label: 'Plan Groups',
+    minutes: 2.9,
+    derivation:
+      'worklist #75c784a6 (plan-groups, ci.yml, added by c9bc332a42 on 2026-12-07): the job has never run in a sampled run (ci-trace.py --history "Plan Groups" over 13 Console CI runs found none that carries it). Its first four steps (checkout, bws-secrets, app-token, submodule checkout) are the prefix of quality-submodule-branches, measured 0.8m (job_p90_minutes "Quality / Submodule Branches"); it adds fetch-depth 0 on both checkouts and one python module run (rediacc_ci.quality.plan_groups) that no run has timed. The unmeasured remainder is priced at the ceiling of the measured jobs that fetch full history and run a script, "Initialize" at 2.9m, so the seed is an upper bound and not a measurement, under timeout-minutes 10. Replace it with the p90 of the first refresh that samples a run holding the job.',
+  },
+  {
+    label: 'Windows / Windows lane',
+    minutes: 6.2,
+    derivation:
+      'worklist #75c784a6 (windows-lane, ci.yml calling ci-windows.yml, added 2026-12-07): the job has never run in a sampled run (ci-trace.py --history "Windows / Windows lane" over 5 Console CI runs found none that carries it). It runs on windows-latest, restores the workspace, builds the CLI (npm run build:cli) and runs one vitest config and five short CLI invocations. The measured windows jobs are "Build (CLI) / CLI (win-arm64)" 6.2m (the slowest, and it builds the CLI), "OPS Tests / OPS Check (windows-amd64)" 3.4m and "Build (Renet) / Procwalk (windows-latest)" 1.5m, all in job_p90_minutes. The seed takes the 6.2m ceiling of the CLI-building windows job, an upper bound and not a measurement, under timeout-minutes 15. Replace it with the p90 of the first refresh that samples a run holding the job.',
+  },
 ];
 
 /** The samples check 2 judges one call site by: its measured display names, or, when it has none, the seeds its pattern matches. */
