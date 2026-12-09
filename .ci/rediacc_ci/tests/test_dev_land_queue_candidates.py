@@ -183,7 +183,11 @@ def test_a_held_lease_changing_the_briefs_file_whose_gates_read_green_lands_as_t
     assert lq.open_areas(common) == set(), "the repair batch closed the area"
     assert lq.deferred_leases(common) == {}
     log = (common / lq.LOG_DIR / "1.candidate.log").read_text(encoding="utf-8")
-    assert "lease fix-1 changes %s, which the brief of the open area %s names" % (FIX, AREA) in log
+    assert (
+        "lease fix-1 changes %s, which the brief or the gates of the open area %s name"
+        % (FIX, AREA)
+        in log
+    )
     assert "queued as that area's repair" in log
 
 
@@ -326,6 +330,44 @@ def test_at_most_one_candidate_is_tried_per_area_per_batch(common, tmp_path, mon
     assert "tried as the repair" not in lq.deferred_leases(common)["fix-2"]["why"]
 
 
+def _lock(row):
+    """The gate lock of the entry's checkout (`paths.repo_root`, the fixture's `checkout`) with one row."""
+    path = lq.paths.repo_root() / "scripts/ci-runner/gates.lock.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps([row]), encoding="utf-8")
+
+
+GATE_ROW = {"id": GATE, "paths": ["scripts/**"], "leaves": ["scripts/gates/check-x.ts"]}
+
+
+def test_a_lease_changing_the_failing_gates_own_input_is_tried_as_the_repair(
+    common, tmp_path, monkeypatch
+):
+    """Worklist #db435d69: the brief names only tools/fix.py, the lease edits the gate's script."""
+    _open(common)
+    _lock(GATE_ROW)
+    _lease(common, tmp_path, "gate-1", "scripts/gates/check-x.ts")
+    _enqueue(common, ["gate-1"])
+    probe = Probe({GATE: "ok"})
+    batches = Batches(common)
+    _drain(common, batches, probe, monkeypatch)
+    assert probe.ran == [("gate-1", [GATE])]
+    assert batches.seen[1]["flagged_repairs"] == {"gate-1": AREA}
+
+
+def test_control_a_lease_changing_no_input_of_the_gate_stays_deferred(
+    common, tmp_path, monkeypatch
+):
+    _open(common)
+    _lock(GATE_ROW)
+    _lease(common, tmp_path, "other-1", "docs/unrelated.md")
+    _enqueue(common, ["other-1"])
+    probe = Probe({GATE: "ok"})
+    _drain(common, Batches(common, closes=False), probe, monkeypatch)
+    assert (probe.refreshed, probe.ran) == ([], [])
+    assert "touches the open area" in lq.deferred_leases(common)["other-1"]["why"]
+
+
 # ---- the pure parts
 
 
@@ -358,3 +400,20 @@ def test_candidate_verdict_is_green_only_when_every_gate_reads_ok():
     )
     assert land_delta.candidate_verdict(["g"], {}) == (False, ("g no verdict",))
     assert land_delta.candidate_verdict([], {}) == (False, ())
+
+
+def test_repair_candidates_prefer_the_brief_then_fall_back_to_the_gate_inputs():
+    holds = {"l-1": "A", "l-2": "A", "l-3": "B"}
+    paths = {"l-1": ["in/gate.ts"], "l-2": ["x.py"], "l-3": ["docs/a.md"]}
+    targets = {"A": (("x.py",), ()), "B": (("y.py",), ())}
+    inputs = {"A": lambda p: p.startswith("in/"), "B": lambda p: p.startswith("in/")}
+    names = worktree_land_run.key_names_path
+    assert land_delta.repair_candidates(holds, paths, targets, set(), set(), names, inputs) == {
+        "A": ("l-2", ("x.py",))
+    }
+    assert land_delta.repair_candidates(holds, paths, targets, set(), set(), names) == {
+        "A": ("l-2", ("x.py",))
+    }
+    assert land_delta.repair_candidates(
+        holds, paths, targets, set(), {("l-2", "A")}, names, inputs
+    ) == {"A": ("l-1", ("in/gate.ts",))}

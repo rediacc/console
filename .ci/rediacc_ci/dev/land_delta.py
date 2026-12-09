@@ -866,9 +866,12 @@ def candidate_paths(paths, targets, names_path) -> tuple:
     return tuple(p for p in paths if p in listed or any(names_path(k, p) for k in keys))
 
 
-def repair_candidates(holds, paths_of, targets_of, in_flight, tried, names_path) -> dict:
-    """`{area: (lease id, matched paths)}`, at most one lease per area: the first lease of `holds` (`{lease id: the area the red limit held it on}`, in the batch's order) whose paths (`paths_of`) name a file the area's brief names (`targets_of`: `{area: brief_targets}`). An area in `in_flight` (a repair entry is queued or running for it, or `all` is) gets none, a `(lease id, area)` pair in `tried` (a try already failed and the lease was not queued again since) is skipped, and an area with no brief, or a brief naming nothing, gets none."""
+def repair_candidates(
+    holds, paths_of, targets_of, in_flight, tried, names_path, inputs_of=None
+) -> dict:
+    """`{area: (lease id, matched paths)}`, at most one lease per area, chosen in two passes. First the lease of `holds` (`{lease id: the area the red limit held it on}`, in the batch's order) whose paths (`paths_of`) name a file the area's brief names (`targets_of`: `{area: brief_targets}`); then, for an area still without one, the first lease with a path `inputs_of[area](path)` accepts, the predicate of the area's open gates' own inputs (their script and declared paths), so a lease that edits what the failing gate reads is tried as its repair although the brief's `files:` line (read from the report) does not list it (worklist #db435d69: lease d778be9d-1202 fixed check:ci-enumeration-vacuity and sat behind its area). An area in `in_flight` (a repair entry is queued or running for it, or `all` is) gets none, a `(lease id, area)` pair in `tried` (a try already failed and the lease was not queued again since) is skipped, and an area with no brief gets none."""
     in_flight = frozenset(in_flight)
+    inputs_of = inputs_of or {}
     found: dict = {}
     if "all" in in_flight:
         return found
@@ -879,6 +882,15 @@ def repair_candidates(holds, paths_of, targets_of, in_flight, tried, names_path)
         if not targets or not (targets[0] or targets[1]):
             continue
         hit = candidate_paths(paths_of.get(lease_id, ()), targets, names_path)
+        if hit:
+            found[area] = (lease_id, hit)
+    for lease_id, area in holds.items():
+        accepts = inputs_of.get(area)
+        if accepts is None or area in found or area in in_flight or (lease_id, area) in tried:
+            continue
+        if area not in targets_of:
+            continue
+        hit = tuple(p for p in paths_of.get(lease_id, ()) if accepts(p))
         if hit:
             found[area] = (lease_id, hit)
     return found

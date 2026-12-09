@@ -24,7 +24,7 @@ REPAIRS GO FIRST (item #f8fda186). A red landing opens an area in the green mark
 
 A PICK CONFLICT IS REFRESHED AND RETRIED ONCE (operator ruling #8c525042 item 1). After each batch, every lease it deferred on a pick conflict (the `deferred:` reason `worktree_land_run._deferred_line` writes, with its paths) is refreshed onto the live tip with `./run.sh worktree refresh <id>`, the plain form, which puts every tree back on a conflict. A rebase that finishes is queued again as a new entry of the batch's session, checkout and env names, marked `retry`, and starts after the live repairs and ahead of every other pending entry. A rebase that conflicts is recorded deferred as `needs-hand-resolution: <paths>`, naming `./run.sh worktree refresh <id> --resolve` for a writer; the drainer never resolves code itself. A refresh refused for another reason keeps the conflict deferral and says why. A lease whose last enqueue was such a retry is not refreshed again when it conflicts again: it stays listed with its reason. The hand-off writes `<n>.retry.log` and each line goes to the drainer log too.
 
-A HELD LEASE THAT NAMES THE AREA'S FILE IS TRIED AS ITS REPAIR (worklist #3908f2ee). On 2026-12-08 batch 778 deferred lease d778be9d-1016 behind family:ci-swallowed though its commit fixed the one swallowed handler that kept `check:ci-swallowed-failures` red, and lease d778be9d-997 behind plan:PLAN-run-animations.md, whose reds it fixed; each needed a hand `land --queue <id> --repair <area>`. After each batch, among the leases it held on the red limit, at most one per open area whose changed paths name a file the area's brief names (its `files:` line, or a path a finding key names) is refreshed onto the live tip and the area's open gates run in its tree (`_try_repair_candidates`). All green queues it as a new entry carrying `repair` of the area, which starts first and lands as the area's repair; anything else keeps it deferred with the gates still red named in its reason. No candidate is tried for an area a repair entry is queued or running for, and a lease whose try failed, or read green and was deferred again on that area, is not tried for that area again until it is queued again. Every try is a `candidate` event and a line of `<n>.candidate.log` and the drainer log.
+A HELD LEASE THAT NAMES THE AREA'S FILE IS TRIED AS ITS REPAIR (worklist #3908f2ee). On 2026-12-08 batch 778 deferred lease d778be9d-1016 behind family:ci-swallowed though its commit fixed the one swallowed handler that kept `check:ci-swallowed-failures` red, and lease d778be9d-997 behind plan:PLAN-run-animations.md, whose reds it fixed; each needed a hand `land --queue <id> --repair <area>`. After each batch, among the leases it held on the red limit, at most one per open area whose changed paths name a file the area's brief names (its `files:` line, or a path a finding key names), or else an input of one of the area's open gates (a glob of the gate's lock row `paths` or `leaves`, its own script among them; worklist #db435d69: lease d778be9d-1202 fixed `check:ci-enumeration-vacuity` through files the brief did not list and 54 of 68 leases waited behind that area), is refreshed onto the live tip and the area's open gates run in its tree (`_try_repair_candidates`). All green queues it as a new entry carrying `repair` of the area, which starts first and lands as the area's repair; anything else keeps it deferred with the gates still red named in its reason. No candidate is tried for an area a repair entry is queued or running for, and a lease whose try failed, or read green and was deferred again on that area, is not tried for that area again until it is queued again. Every try is a `candidate` event and a line of `<n>.candidate.log` and the drainer log.
 
 AN OPEN AREA THAT HOLDS LEASES IS READ AGAIN ON THE TIP (worklist #dbdd4bb). A batch whose every lease the red limit holds lands nothing and runs no gate, so an area whose gate turned green on the tip without a repair lease held its leases forever; and a lease requeued once when one area closed, then deferred on a second area, stayed listed after the second closed too, because the requeue guard skipped any lease whose last enqueue was a requeue (on 2026-12-08 leases 808, 951, 968 and agent-a4e219b0318b659a1 sat behind family:ci-swallowed with that gate green on the tip and the area gone from the marker). After each batch, every open area holding a deferred-listed lease with no repair entry queued or running has its open gates run in the entry's checkout, at most once per area per HEAD (`_recheck_held_areas`, a `recheck` event each); a gate that reads `ok` leaves the marker under the land lock, and the leases it released are queued again. The requeue guard now skips a lease only when the hold it is deferred on is one its last requeue released it from (`requeue_labels`), and for an area hold only once `MAX_AREA_RELEASES` requeues since its last hand enqueue released it from that area (worklist #e56c7d4e, `area_releases`). `--status` prints a hold on an area the marker no longer holds open as such, never as an open area.
 
@@ -55,6 +55,7 @@ import sys
 import threading
 
 from rediacc_ci import log, paths, proc
+from rediacc_ci.ci import gate_model
 from rediacc_ci.core import gh_retry
 from rediacc_ci.dev import git_bounded, land_delta, land_preflight, land_wait, worktree_land_run
 
@@ -1302,8 +1303,31 @@ def _try_candidate(common, entry, lease_id, gates, path, run_refresh, run_gates)
     )
 
 
+def _gate_input_predicates(root, gates_of):
+    """`{area: predicate}`: the predicate is true for a path that one of the area's open gates declares as an input, a glob of its lock row's `paths` or `leaves` (the gate's own script is a leaf), read from the checkout's `scripts/ci-runner/gates.lock.json`. A lock that cannot be read, or a gate without a row, gives no predicate, so the area is tried by its brief alone."""
+    try:
+        rows = json.loads(
+            (pathlib.Path(root) / "scripts/ci-runner/gates.lock.json").read_text(encoding="utf-8")
+        )
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(rows, list):
+        return {}
+    declared = {
+        row["id"]: tuple(row.get("paths") or ()) + tuple(row.get("leaves") or ())
+        for row in rows
+        if isinstance(row, dict) and isinstance(row.get("id"), str)
+    }
+    out = {}
+    for area, gates in gates_of.items():
+        globs = tuple(g for gate in gates for g in declared.get(gate, ()))
+        if globs:
+            out[area] = lambda path, globs=globs: any(gate_model.match_glob(g, path) for g in globs)
+    return out
+
+
 def _try_repair_candidates(common, n, entry, deferred, run_refresh, run_gates):
-    """TRY THE HELD LEASE THAT NAMES THE AREA'S FILE AS ITS REPAIR (worklist #3908f2ee). Among the leases batch `n` deferred on the red limit (`AREA_HOLD_RE`, the first area of the line), `land_delta.repair_candidates` picks at most one per area still open whose brief (`<git-common-dir>/rediacc-land-briefs/<area>.md`) names a path the lease changes (`files:` or a finding key); none for an area a repair entry is queued or running for (`queued_repairs`, `all` included), nor for a lease whose earlier try for that area failed or read green and was deferred again on that area (`failed_candidates`). Each candidate is refreshed onto the live tip and the area's open gates run in its tree (`_try_candidate`), outside the queue lock. Green: the lease is queued as one new entry carrying `repair` and `repairs` of the area, so `_start_order` starts it first and its batch reads it like a `Land-Repair:` trailer, re-reads the open gates and closes the area. Red: a `deferred` event keeps it listed with its hold reason and the gates still red. Every try writes a `candidate` event and a line of `<n>.candidate.log` and the drainer log. Returns the new entry numbers."""
+    """TRY THE HELD LEASE THAT NAMES THE AREA'S FILE AS ITS REPAIR (worklist #3908f2ee). Among the leases batch `n` deferred on the red limit (`AREA_HOLD_RE`, the first area of the line), `land_delta.repair_candidates` picks at most one per area still open whose brief (`<git-common-dir>/rediacc-land-briefs/<area>.md`) names a path the lease changes (`files:` or a finding key), else one that changes an input of the area's open gates (`_gate_input_predicates`); none for an area a repair entry is queued or running for (`queued_repairs`, `all` included), nor for a lease whose earlier try for that area failed or read green and was deferred again on that area (`failed_candidates`). Each candidate is refreshed onto the live tip and the area's open gates run in its tree (`_try_candidate`), outside the queue lock. Green: the lease is queued as one new entry carrying `repair` and `repairs` of the area, so `_start_order` starts it first and its batch reads it like a `Land-Repair:` trailer, re-reads the open gates and closes the area. Red: a `deferred` event keeps it listed with its hold reason and the gates still red. Every try writes a `candidate` event and a line of `<n>.candidate.log` and the drainer log. Returns the new entry numbers."""
     holds = {}
     for lease_id, why in deferred.items():
         hit = AREA_HOLD_RE.match(why or "")
@@ -1344,7 +1368,13 @@ def _try_repair_candidates(common, n, entry, deferred, run_refresh, run_gates):
         if found:
             paths_of[lease_id] = found
     chosen = land_delta.repair_candidates(
-        holds, paths_of, targets_of, in_flight, tried, worktree_land_run.key_names_path
+        holds,
+        paths_of,
+        targets_of,
+        in_flight,
+        tried,
+        worktree_land_run.key_names_path,
+        _gate_input_predicates(entry["root"], gates_of),
     )
     path = _log_dir(common) / ("%d.candidate.log" % n)
     made = []
@@ -1352,7 +1382,7 @@ def _try_repair_candidates(common, n, entry, deferred, run_refresh, run_gates):
         gates = sorted(gates_of[area])
         green, detail = _try_candidate(common, entry, lease_id, gates, path, run_refresh, run_gates)
         line = (
-            "repair-candidate: lease %s changes %s, which the brief of the open area %s names; %s; %s"
+            "repair-candidate: lease %s changes %s, which the brief or the gates of the open area %s name; %s; %s"
             % (
                 lease_id,
                 ", ".join(hit),
