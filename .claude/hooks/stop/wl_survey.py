@@ -9,7 +9,7 @@ THE RULE ORDER, first match wins, and the rule's name is in each row's evidence:
 1. `1-correction-retires`: a `(corrected ...)` line under the box opens with Superseded, Retired, Withdrawn or Closed by (or says so of the box's own id) -> CLOSED-BY-RULING.
 2. `2-github-only`: a valid `GitHub-only:` tag (`wl_plandeps.box_github_wait`) -> GITHUB, or TIME for `soak`.
 3. `3-operator`: an `[operator]` tag word -> OPERATOR.
-4. `4-lp-box`, `4-local-route`, `4-target-tag`, `4-live-keyword`: an `LP-<target>` box, a valid `Local-route:` correction, a target tag word, or a `[live]` box whose text names exactly one target -> LIVE-<target>. A `[live]` box naming none or several is UNSURE (`4-live-target`). A binding only annotates "code landed" or "code in lease"; it never changes the group.
+4. `4-lp-box`, `4-local-route`, `4-target-tag`, `4-live-keyword`: an `LP-<target>` box, a valid `Local-route:` correction, a target tag word, or a `[live]` box whose text names exactly one target -> LIVE-<target>. A `[live]` box naming none or several is UNSURE (`4-live-target`). A binding only annotates "code landed" or "code in lease"; it never changes the group. THE ACCEPT ROUTE below then reads the box's Accept lines.
 5. `5-binding`: a `[writer]` box with an IN-FLIGHT binding -> IN-LEASE; LANDED-AWAITING-TICK -> LANDED-UNTICKED, `local` or `live` read from its accept (`wl_boxaudit.bindings`), so LANDED-UNTICKED is exactly the set `worklist.py --box-judge <me> --landed` judges. A JUDGED-PARTIAL box is never LANDED-UNTICKED (a judge already found clauses unmet; worklist #377d3dc9): a code remainder goes on to rules 6-8, where rule 8 makes a READY one CODE-START (`8-partial`) whatever files exist; an operator remainder -> OPERATOR, ci or post-push -> GITHUB, live -> UNSURE with the live candidates (`5-partial-*`).
 6. `6-conditional`: the block says CONTINGENCY, Conditional, Only if, optional, or "After <an open live box>" -> UNSURE, candidate HELD.
 7. `7-held-*`: the ready file holds the box (`wl_boxready.ready_boxes`) -> HELD, each blocker re-resolved against the class map: every blocker LANDED-UNTICKED, PRESENT or CLOSED-BY-RULING releases the box to rule 8 with "the lead ticks or closes X" as its unlock (closes for a blocker CLOSED-BY-RULING); a blocker IN-LEASE arms it behind that landing; a ref that names no box is UNSURE (the parser hold of check 4).
@@ -19,7 +19,9 @@ THE RULE ORDER, first match wins, and the rule's name is in each row's evidence:
 
 Boxes are keyed on (plan, sig): the `LP-<target> [live]` receipts share one sig across plans.
 
-THE NINE-GROUP CELL. `wl_writersnow.survey_rows` reads a section 1 row by the first token of its group cell, and only the nine survey groups are tokens. A class outside them is therefore written behind its group, `CODE (CODE-START)`, `CODE (HELD)`, `PRESENT (IN-LEASE)`, `PRESENT (LANDED-UNTICKED local)`: a held box reads as CODE (what `held_clusters` needs to call it a cluster's own box), and a leased or landed box reads as PRESENT, the lead's group, so `missed_ready` never offers written work to a new writer. An unjudged UNSURE row names no group.
+THE ACCEPT ROUTE (worklist #e1ff7b2e). A runner is staffed for a LIVE target only to have the proof cycle record its boxes, and the cycle's collector (`proof_cycle.collect_boxes`) takes only an `Accept: live-proof <target> <check>` line; `vm` is the lane that writes the vm:check receipt, not a recorder target. So every row a rule or a judge classes LIVE-<target> is routed by its Accept lines (`accept_route`, first match wins): a `live-proof <target> <check>` accept moves it to that target, and an `enterprise proof ... --bench` accept to LIVE-BENCH. A LIVE-VM row with neither becomes VMCHECK-SUITE when an accept runs `npm run vm:check` or its `Local-route:` names the `vm-check` runner: it is owed to the VERIFIED receipt the cycle's vm lane writes, the receipt the `verified-vmcheck` need reads, and the lead ticks it from that receipt. Any other LIVE-VM row (an `rdc` command on an ops VM, an e2e suite, a drill, no accept at all) becomes HAND-DRILL, which the lead runs by hand. Neither class has a target, so neither enters a target's queue or raises a runner demand. A LIVE row of another target with no live-proof or enterprise-bench accept keeps its class. The row's rule is unchanged and its evidence ends with the route. Both classes are still owed a live run, so an open box of either is an "open live box" for rules 5 and 6 (LIVE_RUN_CLASSES).
+
+THE ELEVEN-GROUP CELL. `wl_writersnow.survey_rows` reads a section 1 row by the first token of its group cell, and only the eleven survey groups (`wl_writersnow.SURVEY_GROUPS`: the nine of /writers-now plus VMCHECK-SUITE and HAND-DRILL) are tokens. A class outside them is therefore written behind its group, `CODE (CODE-START)`, `CODE (HELD)`, `PRESENT (IN-LEASE)`, `PRESENT (LANDED-UNTICKED local)`: a held box reads as CODE (what `held_clusters` needs to call it a cluster's own box), and a leased or landed box reads as PRESENT, the lead's group, so `missed_ready` never offers written work to a new writer. An unjudged UNSURE row names no group.
 
 THE JUDGMENT LEDGER. `agent/ledgers/survey-judgments.jsonl`, one JSON row per answer: `plan` (basename), `sig`, `block` (sha256 of the box block, 16 hex), `binding` (the binding state, "" for none), `class`, `evidence`, `by`, `at`. The key is the first four; the last row of a key wins; a row whose class is not a judged class is ignored. A box whose block or binding state moved has a new key, so it is UNSURE again. A seed's key is (`seed`, seed id, text hash, "").
 
@@ -55,6 +57,24 @@ LIVE_PREFIX = "LIVE-"
 # The live targets in the order `wl_writersnow.LIVE_TARGETS` lists them, restated so the module's constants need no import; `test_wl_survey` holds RUNNER_TARGET equal to the runner ids.
 TARGETS = ("bench", "hostinger", "vm", "prod")
 LIVE_CLASSES = tuple(LIVE_PREFIX + t.upper() for t in TARGETS)
+LIVE_VM = LIVE_PREFIX + "VM"
+# The two classes a would-be LIVE-VM box takes when the proof cycle cannot collect it (module docstring, THE ACCEPT ROUTE): owed to the vm:check receipt, or run by the lead by hand. Neither is a runner target.
+VMCHECK_SUITE = "VMCHECK-SUITE"
+HAND_DRILL = "HAND-DRILL"
+OFF_RUNNER_CLASSES = (VMCHECK_SUITE, HAND_DRILL)
+# Every class whose box is still owed a live run: what a box that comes after one, or takes a value from one's output, waits on.
+LIVE_RUN_CLASSES = (*LIVE_CLASSES, *OFF_RUNNER_CLASSES)
+# The line under each one's `## LIVE run order per target` section.
+OFF_RUNNER_NOTE = {
+    VMCHECK_SUITE: (
+        "Owed to the VERIFIED vm:check receipt the proof cycle's vm lane writes; "
+        "no runner is staffed, and the lead ticks each box from that receipt."
+    ),
+    HAND_DRILL: (
+        "Run by the lead by hand: no `Accept: live-proof vm <check>` line, so the proof "
+        "cycle collects none of them and no runner is staffed."
+    ),
+}
 CLASSES = (
     CODE_START,
     CODE_LEAD,
@@ -64,6 +84,7 @@ CLASSES = (
     CLOSED_BY_RULING,
     PRESENT,
     *LIVE_CLASSES,
+    *OFF_RUNNER_CLASSES,
     GITHUB,
     TIME,
     OPERATOR,
@@ -71,7 +92,7 @@ CLASSES = (
 )
 # What a judge may answer: every class but UNSURE.
 JUDGED_CLASSES = tuple(c for c in CLASSES if c != UNSURE)
-# The survey group `wl_writersnow.survey_rows` reads for each class (module docstring, THE NINE-GROUP CELL).
+# The survey group `wl_writersnow.survey_rows` reads for each class (module docstring, THE ELEVEN-GROUP CELL).
 GROUP_OF = {
     CODE_START: "CODE",
     CODE_LEAD: "CODE",
@@ -85,6 +106,7 @@ GROUP_OF = {
     OPERATOR: OPERATOR,
     UNSURE: "",
     **{c: c for c in LIVE_CLASSES},
+    **{c: c for c in OFF_RUNNER_CLASSES},
 }
 # A blocker in one of these classes holds nothing: its code is on the branch (the lead ticks it) or a ruling retired it.
 RELEASING = (LANDED_UNTICKED, PRESENT, CLOSED_BY_RULING)
@@ -152,6 +174,12 @@ PATH_RE = re.compile(
     r"(?<![\w./<>*{}@:-])((?:[\w.@-]+/)+[\w.@-]+\.[A-Za-z][A-Za-z0-9]{0,7})(?![\w/*<>{}-])"
 )
 ACCEPT_RE = re.compile(r"\bAccept:\s*([^\n]*)")
+# The accept forms THE ACCEPT ROUTE reads (module docstring): the recorder form the proof cycle collects (`live_tier.accept_of`), the enterprise proof run against bench, and a vm:check run.
+LIVE_PROOF_ACCEPT_RE = re.compile(r"(?<![\w-])live-proof\s+([A-Za-z][\w-]*)\s+\S")
+ENTERPRISE_BENCH_RE = re.compile(r"(?<![\w-])enterprise\s+proof\b.*?(?<![\w-])--bench(?![\w-])")
+VMCHECK_ACCEPT_RE = re.compile(r"(?<![\w-])npm\s+run\s+vm:check(?![\w-])")
+# The `Local-route:` runner id whose run is the vm:check receipt.
+VMCHECK_RUNNER = "vm-check"
 LIVE_ACCEPT_WORDS = re.compile(
     r"\blive[- ]proof\b|(?<![\w-])rdc(?:\.sh)?(?![\w-])|--config\b", re.IGNORECASE
 )
@@ -194,7 +222,7 @@ class Blocker:
 
 @dataclasses.dataclass(frozen=True)
 class Row:
-    """One open box. `cls` is its class and `rule` the rule that classed it (`judged:<rule>` when the ledger answered); `group` is the nine-group token; `binding`, `lease`, `commits` and `landed` restate its binding row; `accept` is `local` or `live` for a landed box; `candidates` and `check` are set while the row is UNSURE (kept after a judgment, as the record of what was asked)."""
+    """One open box. `cls` is its class and `rule` the rule that classed it (`judged:<rule>` when the ledger answered); `group` is the survey-group token; `binding`, `lease`, `commits` and `landed` restate its binding row; `accept` is `local` or `live` for a landed box; `candidates` and `check` are set while the row is UNSURE (kept after a judgment, as the record of what was asked)."""
 
     plan: str
     sig: str
@@ -364,6 +392,25 @@ def accept_kind(block: str) -> str:
     if accepts and (LIVE_ACCEPT_WORDS.search(accepts) or targets_named(accepts)):
         return "live"
     return "local"
+
+
+def accept_route(block: str, route=()) -> tuple[str, str]:
+    """(class, why) the box's Accept lines route it to (module docstring, THE ACCEPT ROUTE), ("", "") when they name no route. First match wins: a `live-proof <target> <check>` accept -> that target's LIVE class; an `enterprise proof ... --bench` accept -> LIVE-BENCH; an `npm run vm:check` accept, or the `vm-check` runner in `route` (the box's `Local-route:` ids) -> VMCHECK-SUITE."""
+    accepts = [a.strip() for a in ACCEPT_RE.findall(_plain(block))]
+    for acc in accepts:
+        m = LIVE_PROOF_ACCEPT_RE.search(acc)
+        target = ALIAS_TARGET.get(m.group(1).lower()) if m else None
+        if target:
+            return live_class(target), "the accept is live-proof %s" % m.group(1)
+    for acc in accepts:
+        if ENTERPRISE_BENCH_RE.search(acc):
+            return live_class("bench"), "the accept is an enterprise proof run against bench"
+    for acc in accepts:
+        if VMCHECK_ACCEPT_RE.search(acc):
+            return VMCHECK_SUITE, "the accept is npm run vm:check, owed to its receipt"
+    if VMCHECK_RUNNER in route:
+        return VMCHECK_SUITE, "Local-route: vm-check, owed to the vm:check receipt"
+    return "", ""
 
 
 def default_trees(root) -> list[str]:
@@ -597,9 +644,17 @@ class _Compiler:
                     row.check or evidence,
                 )
                 row = dataclasses.replace(row, cls=cls, rule="judged:" + rule, judged=True)
+        if cls in LIVE_CLASSES:
+            routed, why = self.route_live(box, cls)
+            if routed != cls:
+                cls = routed
+                evidence = "%s; %s -> %s" % (evidence, why, routed)
+                row = dataclasses.replace(row, cls=cls)
         target = row.target
         if cls in LIVE_CLASSES:
             target = cls[len(LIVE_PREFIX) :].lower()
+        elif cls in OFF_RUNNER_CLASSES:
+            target = ""
         if target:
             met = self.W.startable_for(target, row.needs, self.vm_verified)
         elif row.needs == "none":
@@ -621,6 +676,18 @@ class _Compiler:
             needs_met=bool(met),
             evidence=_one_line("%s: %s%s" % (row.rule, evidence, note)),
         )
+
+    def route_live(self, box, cls) -> tuple[str, str]:
+        """(class, why) of a box a rule or a judge classed `cls`, one of the LIVE classes, after THE ACCEPT ROUTE (module docstring): a live-proof or enterprise-bench accept moves it to the target it names; a LIVE-VM box with none becomes VMCHECK-SUITE or HAND-DRILL; any other box keeps `cls`."""
+        route = self.D.box_github_wait(box.block, (), tuple(RUNNER_TARGET)).route
+        routed, why = accept_route(box.block, route)
+        if routed in LIVE_CLASSES:
+            return routed, why
+        if cls != LIVE_VM:
+            return cls, ""
+        if routed == VMCHECK_SUITE:
+            return routed, why
+        return HAND_DRILL, "no live-proof vm accept, so the proof cycle collects nothing"
 
     def unsure(self, box, rule, check, candidates, **extra) -> Row:
         bind = str(self.bind(box).get("state") or "")
@@ -690,7 +757,7 @@ class _Compiler:
         return self.unsure(box, "5-partial-live", why, LIVE_CLASSES)
 
     def partial_live_run(self, box, bind) -> Row | None:
-        """A judged-partial box whose judge named the remainder `code` but whose text takes a value from a live run's output ("the release tag the run used") while the same plan holds an open live box: the remainder is owed to that run, so the box is UNSURE with the live classes of the plan's open live boxes (`5-partial-live-run`), never CODE-START (PLAN-cncf-conformance.md C5 waits on C3). Any other partial returns None for rules 6-8."""
+        """A judged-partial box whose judge named the remainder `code` but whose text takes a value from a live run's output ("the release tag the run used") while the same plan holds an open live box: the remainder is owed to that run, so the box is UNSURE with the classes of the plan's open live boxes (LIVE_RUN_CLASSES, `5-partial-live-run`), never CODE-START (PLAN-cncf-conformance.md C5 waits on C3). Any other partial returns None for rules 6-8."""
         if not RUN_OUTPUT_RE.search(_plain(box.block)):
             return None
         cands: list[str] = []
@@ -698,7 +765,7 @@ class _Compiler:
             if other.rel != box.rel or other is box or LIVE_TAG not in other.tags:
                 continue
             got = self.resolve((other.rel, other.sig))
-            if got.cls in LIVE_CLASSES and got.cls not in cands:
+            if got.cls in LIVE_RUN_CLASSES and got.cls not in cands:
                 cands.append(got.cls)
         if not cands:
             return None
@@ -815,7 +882,7 @@ class _Compiler:
             other = next((b for b in self.boxes if b.rel == box.rel and b.id == ref), None)
             if other is not None and other is not box:
                 got = self.resolve((other.rel, other.sig))
-                if got.cls in LIVE_CLASSES:
+                if got.cls in LIVE_RUN_CLASSES:
                     return self.unsure(
                         box,
                         "6-conditional",
@@ -1362,7 +1429,7 @@ def staffing_order(model: Model, round_id=None, survey=None, me8=None, mem_gb=No
 
 
 def group_cell(row: Row) -> str:
-    """The section 1 group cell: the nine-group token first, the class behind it when it says more."""
+    """The section 1 group cell: the survey-group token first, the class behind it when it says more."""
     if row.cls == UNSURE:
         return "UNSURE (%s)" % " or ".join(row.candidates)
     cls = row.cls
@@ -1396,7 +1463,7 @@ def render(model: Model, armed_dir: str | None = None) -> str:
     add("")
     add(
         "Compiled by `.claude/hooks/stop/wl_survey.py`: every row carries the rule that classed it. "
-        "A class outside the nine groups is written behind its group, so the hook's readers see every box."
+        "A class outside the eleven groups is written behind its group, so the hook's readers see every box."
     )
     add("")
     add("## Staffing")
@@ -1602,6 +1669,15 @@ def _render_live(model: Model, add) -> None:
                 % (step, name, len(rows), "; ".join(_label(r.plan, r.sig, r.id) for r in rows))
             )
         add("")
+    for cls in OFF_RUNNER_CLASSES:
+        rows = model.by_class(cls)
+        add("### %s (%d boxes)" % (cls, len(rows)))
+        add("")
+        add(OFF_RUNNER_NOTE[cls])
+        add("")
+        for r in rows:
+            add("- %s: %s" % (_label(r.plan, r.sig, r.id), r.evidence))
+        add("")
 
 
 _SIG_RE = re.compile(r"(?<![#0-9A-Za-z])([0-9a-f]{8})(?![0-9A-Za-z])")
@@ -1632,6 +1708,7 @@ WAIT_OF = {
     OPERATOR: "operator",
     UNSURE: "unsure",
     **dict.fromkeys(LIVE_CLASSES, "live"),
+    **dict.fromkeys(OFF_RUNNER_CLASSES, "live"),
 }
 CLASS_CACHE_NAME = "planqueue-classes-%s.json"
 # The modules whose rules decide a class: a change to any of them retires every cached answer.

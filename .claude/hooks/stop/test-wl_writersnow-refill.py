@@ -673,6 +673,8 @@ LIVE_SURVEY = """# survey
 | f1f1f1f1 | V1 [live] vm | LIVE-VM | none | x |
 | f2f2f2f2 | V2 [live] vm after vm:check | LIVE-VM | verified-vmcheck | x |
 | f7f7f7f7 | V3 [live] vm after push | LIVE-VM | pushed-head | x |
+| f9f9f9f9 | V4 [vm] the changed suites, owed to the vm:check receipt | VMCHECK-SUITE | none | x |
+| fafafafa | V5 [ops] machine setup on an ops VM by hand | HAND-DRILL | none | x |
 | f3f3f3f3 | B1 [live] bench | LIVE-BENCH | bench-deploy | x |
 | f4f4f4f4 | H1 [live] hostinger | LIVE-HOSTINGER | verified-vmcheck | x |
 | f5f5f5f5 | H2 [live] hostinger after push | LIVE-HOSTINGER | pushed-head | x |
@@ -766,6 +768,17 @@ def staffing_cases(tmp):
             "vm": (2, "unstaffed"),
             "prod": (1, "held"),
         },
+    )
+    rows = W.survey_rows(LIVE_SURVEY)
+    check(
+        "a VMCHECK-SUITE and a HAND-DRILL row are read, and neither is writer work",
+        [(rows[s][0], rows[s][0] in W.NOT_WRITER_GROUPS) for s in ("f9f9f9f9", "fafafafa")],
+        [("VMCHECK-SUITE", True), ("HAND-DRILL", True)],
+    )
+    check(
+        "a VMCHECK-SUITE or HAND-DRILL row raises no runner demand",
+        W.target_counts({s: rows[s] for s in ("f9f9f9f9", "fafafafa")}, set()),
+        {t: {} for t in W.LIVE_TARGETS},
     )
     check(
         "a VERIFIED vm:check receipt starts hostinger's verified-vmcheck box",

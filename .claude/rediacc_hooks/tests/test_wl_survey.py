@@ -47,6 +47,7 @@ BOXES = {
     "L3": "- [ ] L3 [live] the suite passes on the branch\n"
     "  (corrected 2026-12-03) Local-route: vm-check -- the fleet proves it through the changed suites\n",
     "L4": "- [ ] L4 [live] read the answer and record it\n",
+    "L5": "- [ ] L5 [fleet] the drill passes on the fleet\n  - Accept: `live-proof vm fleet-drill`\n",
     "W1": "- [ ] W1 [writer] the parser in `docs/fx/w1.py`\n",
     "W2": "- [ ] W2 [writer] the store in `docs/fx/w2.py`\n"
     "  - Accept: `pytest docs/fx/test_w2.py` rc 0\n",
@@ -145,7 +146,8 @@ RULES = [
     ("O1", "OPERATOR", "3-"),
     ("LP", "LIVE-BENCH", "4-"),
     ("L2", "LIVE-HOSTINGER", "4-"),
-    ("L3", "LIVE-VM", "4-"),
+    ("L3", "VMCHECK-SUITE", "4-"),
+    ("L5", "LIVE-VM", "4-"),
     ("W1", "IN-LEASE", "5-"),
     ("W2", "LANDED-UNTICKED", "5-"),
     ("W3", "UNSURE", "6-"),
@@ -196,6 +198,95 @@ def test_a_landed_box_reads_local_or_live_from_its_accept(root):
     )
     sigs = _rewrite(root, boxes)
     assert _row(_compile(root), "W2", sigs).accept == "live"
+
+
+# ---- the accept route: a VM box is LIVE-VM only when the proof cycle can collect it ---------
+
+VM_BOXES = {
+    "V1": "- [ ] V1 [fleet] the second drill passes on the fleet\n  - Accept: `live-proof vm fleet-drill`\n",
+    "V2": "- [ ] V2 [vm] the changed suites pass on the fleet\n"
+    "  - Accept: `npm run vm:check -- --changed` rc 0 with a VERIFIED receipt\n",
+    "V3": "- [ ] V3 [live] the fleet renet build answers the tenant probe\n"
+    "  - Accept: `./run.sh enterprise proof renet --bench` rc 0.\n",
+    "V4": "- [ ] V4 [ops] the setup upgrades renet on an ops VM\n"
+    "  - Accept: on an ops VM, `./rdc.sh machine setup <vm>` rc 0\n",
+    "V5": "- [ ] V5 [bench] the account answers on bench\n"
+    "  - Accept: `live-proof bench account-health` reads VERIFIED\n",
+}
+
+
+def _vm_model(root, **kw):
+    sigs = _rewrite(root, {**BOXES, **VM_BOXES})
+    return _compile(root, **kw), sigs
+
+
+def test_a_vmcheck_accept_is_owed_to_the_receipt_and_raises_no_runner_demand(root):
+    """The proof cycle collects only `Accept: live-proof <target> <check>` lines, and `vm` is the lane that writes the vm:check receipt, not a recorder target: a box whose accept is `npm run vm:check` is owed to that receipt, never to a VM runner (worklist #e1ff7b2e)."""
+    model, sigs = _vm_model(root)
+    row = _row(model, "V2", sigs)
+    assert row.cls == "VMCHECK-SUITE", row
+    assert row.target == ""
+    queued = {s for _o, _p, s in model.targets["vm"]["queue"]}
+    assert sigs["V2"] not in queued
+    rows = WN.survey_rows(S.render(model))
+    assert rows[sigs["V2"]][0] == "VMCHECK-SUITE"
+    assert rows[sigs["V2"]][0] in WN.NOT_WRITER_GROUPS
+    counts = WN.target_counts({sigs["V2"]: rows[sigs["V2"]]}, set())
+    assert counts == {t: {} for t in WN.LIVE_TARGETS}
+
+
+def test_a_live_proof_vm_accept_stays_live_vm(root):
+    model, sigs = _vm_model(root)
+    row = _row(model, "V1", sigs)
+    assert (row.cls, row.target) == ("LIVE-VM", "vm")
+    assert sigs["V1"] in {s for _o, _p, s in model.targets["vm"]["queue"]}
+
+
+def test_a_bench_accept_goes_to_bench(root):
+    model, sigs = _vm_model(root)
+    assert _row(model, "V5", sigs).cls == "LIVE-BENCH"
+    v3 = _row(model, "V3", sigs)
+    assert (v3.cls, v3.target) == ("LIVE-BENCH", "bench"), v3
+
+
+def test_a_hand_run_ops_vm_command_is_a_hand_drill_with_no_runner(root):
+    model, sigs = _vm_model(root)
+    row = _row(model, "V4", sigs)
+    assert (row.cls, row.target) == ("HAND-DRILL", ""), row
+    text = S.render(model)
+    assert WN.survey_rows(text)[sigs["V4"]][0] == "HAND-DRILL"
+    assert "### HAND-DRILL (1 boxes)" in text
+    assert "### VMCHECK-SUITE (2 boxes)" in text
+
+
+def test_a_box_after_a_hand_drill_or_vmcheck_box_still_waits_on_that_run(root):
+    """Routing a box off LIVE-VM does not close its run: a box after it is still conditional (rule 6), never CODE-START."""
+    boxes = {
+        **BOXES,
+        **VM_BOXES,
+        "W10": "- [ ] W10 [writer] After V4, the summary in `docs/fx/w10.py`\n",
+        "W11": "- [ ] W11 [writer] After V2, the report in `docs/fx/w11.py`\n",
+    }
+    sigs = _rewrite(root, boxes)
+    model = _compile(root)
+    for box_id in ("W10", "W11"):
+        row = _row(model, box_id, sigs)
+        assert (row.cls, row.rule) == ("UNSURE", "6-conditional"), row
+
+
+def test_a_judged_live_vm_answer_takes_the_accept_route(root):
+    """A judge's LIVE-VM answer on a box whose accept is vm:check reads as VMCHECK-SUITE: the route reads the accept, whatever classed the box."""
+    boxes = {
+        **BOXES,
+        "V6": "- [ ] V6 [live] read the fleet and the bench answers\n"
+        "  - Accept: `npm run vm:check` rc 0\n",
+    }
+    sigs = _rewrite(root, boxes)
+    first = _row(_compile(root), "V6", sigs)
+    assert first.cls == "UNSURE", first
+    answer = S.judgment_row(first, "LIVE-VM", "the fleet", "t", "2026-12-04T05:00:00Z")
+    row = _row(_compile(root, judgments=[answer]), "V6", sigs)
+    assert (row.cls, row.judged) == ("VMCHECK-SUITE", True), row
 
 
 def test_a_ready_box_with_a_binding_is_never_code_start(root):
@@ -334,7 +425,8 @@ def test_survey_rows_reads_the_groups_and_the_staffing_counts(root):
     rows = WN.survey_rows(text)
     assert rows[SIG["LP"]][0] == "LIVE-BENCH"
     assert rows[SIG["L2"]][0] == "LIVE-HOSTINGER"
-    assert rows[SIG["L3"]] == ("LIVE-VM", "verified-vmcheck")
+    assert rows[SIG["L3"]] == ("VMCHECK-SUITE", "verified-vmcheck")
+    assert rows[SIG["L5"]] == ("LIVE-VM", "none")
     assert rows[SIG["G1"]][0] == "GITHUB"
     assert rows[SIG["T1"]][0] == "TIME"
     assert rows[SIG["O1"]][0] == "OPERATOR"
@@ -689,7 +781,7 @@ def test_a_quiet_model_has_no_staffing_order(root, monkeypatch):
             "id": "r-%s" % t,
             "state": " ",
             "owner": "d778be9d",
-            "text": "the runner runner:%s" % t,
+            "text": "runner:%s the runner" % t,
             "first": "2026-12-04T05:50:00Z",
             "upd": "2026-12-04T05:50:00Z",
         }

@@ -849,6 +849,8 @@ TARGET_GROUP = {
     "prod": "LIVE-PROD",
 }
 GROUP_TARGET = {g: t for t, g in TARGET_GROUP.items()}
+# The two groups a box the VM fleet proves takes when no runner can collect it (`wl_survey`, THE ACCEPT ROUTE, worklist #e1ff7b2e): VMCHECK-SUITE is owed to the vm:check receipt the proof cycle's vm lane writes, HAND-DRILL is run by the lead by hand. Neither is in GROUP_TARGET, so neither raises a runner demand.
+OFF_RUNNER_GROUPS = ("VMCHECK-SUITE", "HAND-DRILL")
 # The other spellings a `## Staffing` table's first cell may use.
 TARGET_ALIASES = {
     "bench": "bench",
@@ -866,6 +868,7 @@ SURVEY_GROUPS = (
     "LIVE-VM",
     "LIVE-HOSTINGER",
     "LIVE-PROD",
+    *OFF_RUNNER_GROUPS,
     "GITHUB",
     "TIME",
     "OPERATOR",
@@ -1445,7 +1448,7 @@ def unblocked(held, done, open_sigs, named) -> list[dict]:
 # WHY (operator order 2026-12-02: fix the writers-now analyzer and find why it missed the rest of the ready work). Six rounds that day (surveys 1148Z to 1414Z) never staffed the code boxes of PLAN-pricing-free-professional (FP1-FP3), PLAN-pricing-billing-upgrade (BU1-BU6) and PLAN-pricing-public-calculator (PC3, PC5), although `wl_boxready.ready_boxes` named all eleven ready. The survey agent held them by its own reading (a plan edge whose prerequisite had only `[live]` and `[lead]` boxes left, a `[lead]` box, a shared schema.ts or migration number, a tick still owed), the 1414Z survey dropped the clusters altogether, and `capacity` read only the clusters the survey called startable. The IDLE CAPACITY block, which does run `ready_boxes`, reads only the open PR's plan set, so no check compared the survey's verdict with the machine's. So the verdict is mechanical twice: `start_round` writes it beside the survey for the survey agent (`<survey stem>-ready.md`), and `capacity` adds every ready box the survey left out of its startable clusters to the free work, one cluster per plan (`missed_ready`).
 
 READY_CLUSTER_PREFIX = "READY-"
-# The survey groups that leave a machine-ready box with someone other than a writer: the lead's tick batch, a runner, the PR, the operator.
+# The survey groups that leave a machine-ready box with someone other than a writer: the lead's tick batch, a runner, the vm:check receipt, the lead's hand drill, the PR, the operator.
 NOT_WRITER_GROUPS = frozenset(
     {
         "PRESENT",
@@ -1453,6 +1456,7 @@ NOT_WRITER_GROUPS = frozenset(
         "LIVE-VM",
         "LIVE-HOSTINGER",
         "LIVE-PROD",
+        *OFF_RUNNER_GROUPS,
         "GITHUB",
         "TIME",
         "OPERATOR",
