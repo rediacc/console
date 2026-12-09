@@ -1,24 +1,31 @@
-## SESSION d778be9d 2026-12-09T05:26:43Z
+## SESSION d778be9d 2026-12-09T08:04:34Z
 
-# STATE d778be9d (2026-12-09 ~05:3xZ, operator present)
+# STATE d778be9d (2026-12-09 08:0xZ, PAUSED)
+
+## Pause
+- Paused 2026-12-09T08:03Z: the operator updates and restarts Claude Code. Effort set off with a pause note; resume sets effort=on. No crons existed. The wake timer and the ai-lab gate writer were stopped so the restart could run.
+- Logs copied from /tmp to .ci/cache/pause/d778be9d/ (land-1208, land-batch10, land-batch11, four-gates, wsd).
 
 ## Big pieces
-- OOM safety first: at 05:01Z systemd-oomd killed the operator desktop (Claude Desktop, browsers, user dbus) while a landing check sat at its memory cap. 3aee16c5db removed ManagedOOMPreference=avoid; acd00af87f (lease 1208, landing as background b2vretj8y, log /tmp/wn-owed/land-1208.log) drops MemoryHigh, adds a scope-own oomd kill at 20%/10s and memory-sized workers. Landings and heavy local work stay paused until it and the wrap-all fix land. Peer session uds:/run/user/1000/cc-socks/2248661.sock applied host drop-ins; report back to it when both land. Doc: docs/workstation-oom-survival.md, fourth incident.
-- Push 1121-1 (#855d2a0c): after landings resume, land the queue (batch-all), then ci:quick and vm:check --changed, then push the draft PR.
-- OpenBao (agent/plans/PLAN-openbao-migration.md): preview account done; subdomain rediacc-pr-preview, account token in OpenBao ci/release/CLOUDFLARE_API_TOKEN_PREVIEW verified active, lease 1170 records the subdomain (754d79e286). Previews stay off until OB6 (ruling ASKED:2026-12-09T04:12Z); the bws copy of that token is still the main-account one.
+- Push 1121-1 as the draft PR backup (#855d2a0c) once the land queue drains and ci:quick is green.
+- OpenBao migration (agent/plans/PLAN-openbao-migration.md): previews stay off until OB6; the GitHub App secrets permission still needs the operator's accept.
 
 ## Owed ticks
-- Landed boxes owing a live or accept proof are listed by `worklist.py --box-audit d778be9d`; DT8 b8c60921 needs a warm and cold typecheck measurement after the memory fix lands.
+- Landed boxes owing a live or accept proof: `worklist.py --box-audit d778be9d`; DT8 b8c60921 needs the warm and cold typecheck measurement.
 
-## Open for the operator
-- GitHub App rediacc-ci-cd still reads secrets=none (04:13Z): accept the pending permission request, then restore the minter schedule (#223428ba).
+## Done this stretch
+- Memory policy landed 9246419858 (no MemoryHigh, scope-own oomd kill 20%/10s, memory-sized workers); systemd-oomd killed the narrow check's own scope at 05:42Z and the desktop survived. Peer session told.
+- Landing tool: submodule outputs left out of the stage step, git stderr shown (4465a244d9). Batch 11 landed 8 leases including the enumeration repair 1202.
+- Writers finished and queued: deadlock fix 1816ba14b3 (lease 1211, entry 1065), account-web translations private/account 2e27b597 (lease 1212, entry 1069 repair family:ci-i18n), console-run reaper private/account fd9335ea (lease 1213, entry 1068 repair family:ci-account), capping fix b018b3e7f5 (lease 1209, entry 1059), land-queue misfire 1167 (entry 1061), lease 1073 (entry 1060).
 
-## Delegated
-- a6b59a1c0b2e60ead #7f53f656: wrap every heavy command in a capped run-*.scope plus a backstop pre-bash guard; owns lease_weight.py, the run.sh entry, a shim dir and the new guard; accept: tests rc 0 and a demo that vitest, pytest, npm run and tsc land in a run-*.scope.
-- a4b3ce791f02db554 #2a0cbcc1: runner tokens count only at the start of an item text; owns wl_writersnow.py and its test; accept: python3 .claude/hooks/stop/test-wl_writersnow.py rc 0.
-- background b2vretj8y: direct landing of lease 1208 (memory policy).
+## Waiting
+- Open land areas: check:ci-account-live-state-leases, check:ci-account-portal (passed alone, likely stale), check:ci-i18n-completeness, check:ci-i18n-hashes, check:ci-workflow-submodule-deps.
+- Lease d778be9d-1214 holds the stopped writer's UNCOMMITTED edits (scripts/lib/tracked-glob.ts, scripts/__tests__/tracked-scope.control.ts) for #c67fdc33: i18n key-usage and docs-inline gates trace into restricted private/ai-lab.
+- 60 leases deferred in the land queue; review records uncommitted (review-commit waits on a ci:quick receipt).
 
 ## Next action
-1. When b2vretj8y ends: read /tmp/wn-owed/land-1208.log, tick #cded4cae with the landed sha, message the peer session, unhold leases 849 and 994.
-2. When the wrap-all fix lands: run `./run.sh worktree land --batch-all --all --me d778be9d` in the background, then the pre-push ci:quick.
-3. Release the bench hold #8344e569 once #7f53f656 closes.
+1. `worklist.py --queue-set d778be9d effort=on`, then `docker version` and check memory headroom.
+2. Resume or restart the ai-lab gate writer in lease 1214 (#c67fdc33), queue it as the repair of its area.
+3. `./run.sh worktree land --batch-all --all --me d778be9d` in the background; read its log; relay the items leased to the old batch worker.
+4. Then ci:quick, `worklist.py --review-commit d778be9d`, vm:check --changed, push the draft PR backup (#855d2a0c).
+5. Open findings: oversized narrow check (#26ae95fc), dead preview fallback (#14b288ac), writer briefs must name the capped form (#9322ec73).
