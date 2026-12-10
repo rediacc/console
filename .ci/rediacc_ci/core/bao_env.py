@@ -7,7 +7,7 @@
 
 ONE CLIENT. The HTTP calls go through `.github/actions/bao-secrets/bao_client.py`, loaded by path, which is the client the CI action runs; a second client here would be a second answer to "how is OpenBao read" (the defect class the bws map gate exists for).
 
-THE SAME PROFILES. `exec` reads the `consumers` profiles of `.ci/config/secret-supply.json` through `bws_env.profiles`/`profile_specs`, so one table says what each consumer binds whichever store serves it. A STORE name resolves to its KV path through `.ci/config/bao-secret-map.json`; a profile whose `token_file` is `bws-admin-token` reads with the admin token and an unmapped name of it lives at `admin/<NAME>`. The shell wins: a name already non-empty in the environment is neither fetched nor replaced.
+THE SAME PROFILES. `exec` reads the `consumers` profiles of `.ci/config/secret-supply.json` through `bws_env.profiles`/`profile_specs`, so one table says what each consumer binds whichever store serves it. A STORE name resolves to its KV path through `.ci/config/bao-secret-map.json`, which holds every name OpenBao serves, the admin set included; a name the map does not hold (a name pending decision) is refused. A profile whose `token_file` is ADMIN_PROFILE_FILE reads every name with the admin token, any other profile with the release token; the map's `local_tokens`, `scopes` and `grants` say what each token's policy reads, and `rediacc_ci.quality.bao_map` proves each profile's token reads all its names. The shell wins: a name already non-empty in the environment is neither fetched nor replaced.
 
 TOKENS COME FROM FILES. `${XDG_CONFIG_HOME:-~/.config}/rediacc/bao-{release,admin,pr}-token`, mode 0600 in a 0700 directory, first line only. There is no token flag and no token variable: argv is world-readable through /proc/<pid>/cmdline, and every argument is screened before anything runs, refusing a token-shaped argument, a `--token`/`--value` flag, and (for `store-from-env`) an argument equal to a value being stored, without echoing the argument.
 
@@ -37,8 +37,8 @@ TAG = "rediacc_ci.core.bao_env: "
 MAP_REL = os.path.join(".ci", "config", "bao-secret-map.json")
 ACTION_REL = os.path.join(".github", "actions", "bao-secrets")
 TOKEN_FILES = {"release": "bao-release-token", "admin": "bao-admin-token", "pr": "bao-pr-token"}
-# The secret-supply `token_file` that means "read with the admin token": the bws spelling, kept as the profile key while both stores exist.
-ADMIN_TOKEN_FILE_KEYS = ("bws-admin-token", "bao-admin-token")
+# The secret-supply `token_file` value that means "read with the admin token". It is the Bitwarden admin account's file name, which `bws_env.read_profile_token` opens literally, so the profiles keep it until Bitwarden retires (agent/plans/PLAN-openbao-migration.md OB10); here it only selects the token KIND, and the OpenBao token itself comes from TOKEN_FILES["admin"].
+ADMIN_PROFILE_FILE = "bws-admin-token"
 MODE_MASK = 0o077
 # An OpenBao service, batch or recovery token, or the legacy `s.` form.
 TOKEN_RE = re.compile(r"(?:hv[sbr]|[sbr])\.[A-Za-z0-9_-]{20,}")
@@ -156,8 +156,29 @@ def addr(doc: dict) -> str:
     return os.environ.get("BAO_ADDR", "") or str(doc.get("addr") or client().DEFAULT_ADDR)
 
 
-def default_kind(path: str) -> str:
-    return "release" if path.startswith("ci/") else "admin"
+def policies_reading(doc: dict, path: str) -> set[str]:
+    """Every policy the map's `scopes` (by prefix) and `grants` (by exact path) let read `path`. The one answer `bao_map`'s gate and `default_kind` share."""
+    out: set[str] = set()
+    for prefix, body in (doc.get("scopes") or {}).items():
+        if path.startswith(prefix):
+            out.update(body.get("read") or [])
+    for grant in doc.get("grants") or []:
+        if grant.get("path") == path:
+            out.update(grant.get("read") or [])
+    return out
+
+
+def default_kind(doc: dict, path: str) -> str:
+    """The token kind `get` and `store-from-env` use without `--as`: release when its policy reads `path`, else admin when admin's does. Raises RefusalError when neither local token reads it."""
+    readers = policies_reading(doc, path)
+    tokens = doc.get("local_tokens") or {}
+    for kind in ("release", "admin"):
+        if str((tokens.get(kind) or {}).get("policy") or "") in readers:
+            return kind
+    raise RefusalError(
+        "no local token's policy reads %s (readers: %s); see `scopes` in %s"
+        % (path, ", ".join(sorted(readers)) or "none", MAP_REL)
+    )
 
 
 def read_value(doc: dict, token: str, path: str) -> str | None:
@@ -196,7 +217,7 @@ def hydrate(names: list[str]) -> dict[str, str]:
     admin_names = {
         spec
         for pname in names
-        if str(table[pname].get("token_file") or "") in ADMIN_TOKEN_FILE_KEYS
+        if str(table[pname].get("token_file") or "") == ADMIN_PROFILE_FILE
         for half in bws_env.profile_specs(table, [pname])
         for spec in half
     }
@@ -209,7 +230,7 @@ def hydrate(names: list[str]) -> dict[str, str]:
             if environ.get(local):
                 continue
             admin = (store, local) in admin_names
-            path = mapped.get(store) or ("admin/%s" % store if admin else "")
+            path = mapped.get(store) or ""
             if not path:
                 if half_required:
                     unmapped.append(store)
@@ -219,9 +240,7 @@ def hydrate(names: list[str]) -> dict[str, str]:
                         file=sys.stderr,
                     )
                 continue
-            plan.append(
-                (store, local, path, "admin" if admin else default_kind(path), half_required)
-            )
+            plan.append((store, local, path, "admin" if admin else "release", half_required))
     if unmapped:
         raise RefusalError("required name(s) not in %s: %s" % (MAP_REL, " ".join(unmapped)))
     tokens: dict[str, str] = {}
@@ -323,7 +342,7 @@ def _get_verb(argv: list[str]) -> int:
     path = doc["secrets"].get(name)
     if not path:
         raise RefusalError("%s is not in %s" % (name, MAP_REL))
-    value = read_value(doc, read_token(kind or default_kind(path)), path)
+    value = read_value(doc, read_token(kind or default_kind(doc, path)), path)
     if not value:
         print("%s %s absent" % (name, path))
         return 1
@@ -393,7 +412,7 @@ def _store_verb(argv: list[str], stdin_value: str | None) -> int:
     tokens: dict[str, str] = {}
     ok = True
     for name, path, value in writes:
-        k = kind or default_kind(path)
+        k = kind or default_kind(doc, path)
         if k not in tokens:
             tokens[k] = read_token(k)
         write_value(doc, tokens[k], path, value)

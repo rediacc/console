@@ -132,6 +132,22 @@ def bao():
     fake.close()
 
 
+# The access blocks bao_env reads to choose a token kind: the release token reads ci/main/ and one exact admin path, the admin token reads admin/.
+ACCESS = {
+    "scopes": {
+        "ci/pr-safe/": {"read": ["pr-safe", "local-release", "local-admin"]},
+        "ci/main/": {"read": ["main", "local-release"]},
+        "admin/": {"read": ["local-admin"]},
+    },
+    "grants": [{"path": "admin/SHARED_ADMIN", "read": ["local-release"]}],
+    "local_tokens": {
+        "release": {"file": "bao-release-token", "policy": "local-release"},
+        "admin": {"file": "bao-admin-token", "policy": "local-admin"},
+        "pr": {"file": "bao-pr-token", "policy": "pr-safe"},
+    },
+}
+
+
 def _map(tmp: Path, secrets: dict[str, str]) -> Path:
     path = tmp / "bao-secret-map.json"
     path.write_text(
@@ -140,6 +156,7 @@ def _map(tmp: Path, secrets: dict[str, str]) -> Path:
                 "addr": "https://bao.rediacc.io",
                 "field": "value",
                 "mounts": ["ci", "admin", "enterprise"],
+                **ACCESS,
                 "secrets": secrets,
             }
         ),
@@ -162,9 +179,9 @@ def _run_action(
             _map(
                 tmp,
                 {
-                    "A_NAME": "ci/release/A_NAME",
-                    "MULTI": "ci/release/MULTI",
-                    "GONE": "ci/release/GONE",
+                    "A_NAME": "ci/main/A_NAME",
+                    "MULTI": "ci/main/MULTI",
+                    "GONE": "ci/main/GONE",
                     "PR_NAME": "ci/pr-safe/PR_NAME",
                 },
             )
@@ -197,8 +214,8 @@ def _leaks(text: str, secret: str) -> list[str]:
 
 
 def test_action_token_reads_masks_and_exports(tmp_path, bao):
-    bao.store["ci/release/A_NAME"] = VALUE
-    bao.store["ci/release/MULTI"] = MULTI
+    bao.store["ci/main/A_NAME"] = VALUE
+    bao.store["ci/main/MULTI"] = MULTI
     proc, genv, gout = _run_action(
         tmp_path, bao, "A_NAME > OUT_A\nMULTI  # comment\n", BAO_INPUT_TOKEN=TOKEN
     )
@@ -216,7 +233,7 @@ def test_action_token_reads_masks_and_exports(tmp_path, bao):
     assert MULTI in genv
     assert "class=clean" in gout
     reads = [e for e in bao.log if e["method"] == "GET"]
-    assert {e["path"] for e in reads} == {"/v1/ci/data/release/A_NAME", "/v1/ci/data/release/MULTI"}
+    assert {e["path"] for e in reads} == {"/v1/ci/data/main/A_NAME", "/v1/ci/data/main/MULTI"}
     assert all(TOKEN not in e["path"] for e in bao.log)
 
 
@@ -230,17 +247,17 @@ def test_action_unmapped_name_fails_before_any_call(tmp_path, bao):
 
 
 def test_action_absent_value_names_the_name_and_path(tmp_path, bao):
-    bao.store["ci/release/A_NAME"] = VALUE
+    bao.store["ci/main/A_NAME"] = VALUE
     proc, genv, gout = _run_action(tmp_path, bao, "A_NAME\nGONE\n", BAO_INPUT_TOKEN=TOKEN)
     assert proc.returncode == 1
     assert "GONE" in proc.stdout
-    assert "ci/release/GONE" in proc.stdout
+    assert "ci/main/GONE" in proc.stdout
     assert "class=absent" in gout
     assert genv == "", "a partial export would hand later steps half a job's secrets"
 
 
 def test_action_transient_is_retried_then_classed(tmp_path, bao):
-    bao.store["ci/release/A_NAME"] = VALUE
+    bao.store["ci/main/A_NAME"] = VALUE
     bao.fail_next = 2
     proc, genv, _ = _run_action(tmp_path, bao, "A_NAME\n", BAO_INPUT_TOKEN=TOKEN)
     assert proc.returncode == 0, proc.stdout
@@ -270,7 +287,7 @@ def test_action_credential_failure_is_classed(tmp_path, bao):
 
 
 def test_action_role_logs_in_with_the_audience(tmp_path, bao):
-    bao.store["ci/release/A_NAME"] = VALUE
+    bao.store["ci/main/A_NAME"] = VALUE
     proc, genv, _ = _run_action(
         tmp_path,
         bao,
@@ -326,7 +343,7 @@ def test_action_yml_contract():
 def test_client_refuses_plain_http_to_a_remote_host():
     bao_client = bao_env.client()
     with pytest.raises(bao_client.BaoError) as err:
-        bao_client.kv_read("http://bao.example.com", TOKEN, "ci/release/X")
+        bao_client.kv_read("http://bao.example.com", TOKEN, "ci/main/X")
     assert err.value.kind == "wiring"
     with pytest.raises(bao_client.BaoError):
         bao_client.split_path("ci/../admin/X")
@@ -345,9 +362,12 @@ def _env_root(tmp: Path) -> tuple[Path, Path]:
     _map(
         root / ".ci" / "config",
         {
-            "A_NAME": "ci/release/A_NAME",
-            "B_NAME": "ci/release/B_NAME",
-            "OPT_NAME": "ci/release/OPT_NAME",
+            "A_NAME": "ci/main/A_NAME",
+            "B_NAME": "ci/main/B_NAME",
+            "OPT_NAME": "ci/main/OPT_NAME",
+            "ADMIN_ONLY": "admin/ADMIN_ONLY",
+            "SHARED_ADMIN": "admin/SHARED_ADMIN",
+            "OFF_LIMITS": "enterprise/acme/OFF_LIMITS",
         },
     )
     supply = {
@@ -357,6 +377,12 @@ def _env_root(tmp: Path) -> tuple[Path, Path]:
                 "why": "fixture",
                 "token_file": "bws-admin-token",
                 "required": ["ADMIN_ONLY"],
+                "optional": [],
+            },
+            "admin-unmapped": {
+                "why": "fixture",
+                "token_file": "bws-admin-token",
+                "required": ["NOT_IN_MAP"],
                 "optional": [],
             },
         }
@@ -424,7 +450,7 @@ def test_env_refuses_a_value_on_argv(tmp_path, bao):
 
 
 def test_env_exec_binds_profile_values_into_the_child_only(tmp_path, bao):
-    bao.store["ci/release/A_NAME"] = VALUE
+    bao.store["ci/main/A_NAME"] = VALUE
     out = tmp_path / "child.json"
     script = "import json,os,sys; json.dump({k: os.environ.get(k) for k in ('LOCAL_A','OPT_NAME')}, open(sys.argv[1],'w'))"
     proc = _bao_env(
@@ -458,7 +484,7 @@ def test_env_exec_shell_wins_and_missing_required_refuses(tmp_path, bao):
     proc = _bao_env(tmp_path, bao, "exec", "--profile", "demo", "--", "true")
     assert proc.returncode == 1
     assert "A_NAME" in proc.stderr
-    assert "ci/release/A_NAME" in proc.stderr
+    assert "ci/main/A_NAME" in proc.stderr
 
 
 def test_env_admin_profile_reads_admin_paths_with_the_admin_token(tmp_path, bao):
@@ -489,10 +515,10 @@ def test_env_token_file_mode_is_enforced(tmp_path, bao):
 
 
 def test_env_get_reports_presence_and_writes_a_0600_file(tmp_path, bao):
-    bao.store["ci/release/A_NAME"] = VALUE
+    bao.store["ci/main/A_NAME"] = VALUE
     proc = _bao_env(tmp_path, bao, "get", "A_NAME")
     assert proc.returncode == 0, proc.stderr
-    assert proc.stdout.strip() == "A_NAME ci/release/A_NAME present"
+    assert proc.stdout.strip() == "A_NAME ci/main/A_NAME present"
     target = tmp_path / "out" / "a.txt"
     target.parent.mkdir()
     proc = _bao_env(tmp_path, bao, "get", "A_NAME", "--to-file", str(target))
@@ -502,7 +528,7 @@ def test_env_get_reports_presence_and_writes_a_0600_file(tmp_path, bao):
     assert VALUE not in proc.stdout + proc.stderr
     proc = _bao_env(tmp_path, bao, "get", "B_NAME")
     assert proc.returncode == 1
-    assert "B_NAME ci/release/B_NAME absent" in proc.stdout
+    assert "B_NAME ci/main/B_NAME absent" in proc.stdout
     proc = _bao_env(tmp_path, bao, "get", "NOT_MAPPED")
     assert proc.returncode == 1
     assert "NOT_MAPPED" in proc.stderr
@@ -511,8 +537,8 @@ def test_env_get_reports_presence_and_writes_a_0600_file(tmp_path, bao):
 def test_env_store_from_env_writes_and_reads_back(tmp_path, bao):
     proc = _bao_env(tmp_path, bao, "store-from-env", "A_NAME > LOCAL_A", LOCAL_A=VALUE)
     assert proc.returncode == 0, proc.stderr
-    assert proc.stdout.strip() == "A_NAME ci/release/A_NAME match"
-    assert bao.store["ci/release/A_NAME"] == VALUE
+    assert proc.stdout.strip() == "A_NAME ci/main/A_NAME match"
+    assert bao.store["ci/main/A_NAME"] == VALUE
     post = next(e for e in bao.log if e["method"] == "POST")
     assert post["body"] == {"data": {"value": VALUE}}
     assert VALUE not in proc.stdout + proc.stderr
@@ -524,7 +550,7 @@ def test_env_store_from_env_writes_and_reads_back(tmp_path, bao):
 def test_env_store_from_env_stdin_writes_to_a_path(tmp_path, bao):
     proc = _bao_env(tmp_path, bao, "store-from-env", "--stdin", "B_NAME", stdin=VALUE + "\n")
     assert proc.returncode == 0, proc.stderr
-    assert bao.store["ci/release/B_NAME"] == VALUE
+    assert bao.store["ci/main/B_NAME"] == VALUE
     proc = _bao_env(
         tmp_path,
         bao,
@@ -532,11 +558,63 @@ def test_env_store_from_env_stdin_writes_to_a_path(tmp_path, bao):
         "--stdin",
         "NEW_NAME",
         "--path",
-        "ci/release/NEW_NAME",
+        "ci/main/NEW_NAME",
         stdin=VALUE,
     )
     assert proc.returncode == 0, proc.stderr
-    assert bao.store["ci/release/NEW_NAME"] == VALUE
+    assert bao.store["ci/main/NEW_NAME"] == VALUE
     proc = _bao_env(tmp_path, bao, "store-from-env", "--stdin", "B_NAME", stdin="")
     assert proc.returncode == 1
     assert "empty" in proc.stderr
+
+
+ADMIN_TOKEN = "hvs.ADMINTOKENabcdefghijklmnopqrstu"
+
+
+def _distinct_admin_token(tmp_path: Path, bao: FakeBao) -> None:
+    _env_root(tmp_path)
+    (tmp_path / "xdg" / "rediacc" / "bao-admin-token").write_text(ADMIN_TOKEN + "\n")
+    bao.tokens.add(ADMIN_TOKEN)
+
+
+def test_env_admin_profile_name_missing_from_the_map_is_refused(tmp_path, bao):
+    """No `admin/<NAME>` guess any more: the map holds the admin set, so a name it lacks is refused before any read."""
+    _distinct_admin_token(tmp_path, bao)
+    bao.store["admin/NOT_IN_MAP"] = VALUE
+    proc = _bao_env(tmp_path, bao, "exec", "--profile", "admin-unmapped", "--", "true")
+    assert proc.returncode == 1
+    assert "NOT_IN_MAP" in proc.stderr
+    assert not [e for e in bao.log if e["method"] == "GET"]
+
+
+def test_env_get_reads_a_granted_admin_path_with_the_release_token(tmp_path, bao):
+    _distinct_admin_token(tmp_path, bao)
+    bao.store["admin/SHARED_ADMIN"] = VALUE
+    bao.store["admin/ADMIN_ONLY"] = VALUE
+    assert _bao_env(tmp_path, bao, "get", "SHARED_ADMIN").returncode == 0
+    assert _bao_env(tmp_path, bao, "get", "ADMIN_ONLY").returncode == 0
+    used = {e["path"]: e["headers"]["X-Vault-Token"] for e in bao.log if e["method"] == "GET"}
+    assert used["/v1/admin/data/SHARED_ADMIN"] == TOKEN, (
+        "the release token's policy reads this exact path"
+    )
+    assert used["/v1/admin/data/ADMIN_ONLY"] == ADMIN_TOKEN, (
+        "only the admin token's policy reads the rest of admin/"
+    )
+
+
+def test_env_get_refuses_a_path_no_local_token_reads(tmp_path, bao):
+    _env_root(tmp_path)
+    proc = _bao_env(tmp_path, bao, "get", "OFF_LIMITS")
+    assert proc.returncode == 1
+    assert "no local token's policy reads enterprise/acme/OFF_LIMITS" in proc.stderr
+    assert bao.log == []
+
+
+def test_policies_reading_matches_prefixes_and_exact_grants():
+    assert bao_env.policies_reading(ACCESS, "ci/main/X") == {"main", "local-release"}
+    assert bao_env.policies_reading(ACCESS, "admin/SHARED_ADMIN") == {
+        "local-admin",
+        "local-release",
+    }
+    assert bao_env.policies_reading(ACCESS, "admin/OTHER") == {"local-admin"}
+    assert bao_env.policies_reading(ACCESS, "ci/deploy/X") == set()

@@ -1,6 +1,6 @@
 """`rediacc_ci.quality.bao_map` driven through its real entry point, in both directions.
 
-The module's own selftest proves the rule functions on in-memory text. This file proves the CLI: the `BAO_MAP_ROOT` seam reaches the same scan over a fixture tree, each planted defect (an unmapped requested name, a path whose class disagrees with its pr-path class, a stale map, a pull-request token step asking for a release name) turns the exit code red and names its subject, the clean fixture and the real tree stay green, and `--write` regenerates exactly what the gate demands.
+The module's own selftest proves the rule functions on in-memory text. This file proves the CLI: the `BAO_MAP_ROOT` seam reaches the same scan over a fixture tree (Bitwarden records, consumer profiles, workflows, the committed map and its rendered policies), each planted defect turns the exit code red and names its subject, the clean fixture and the real tree stay green, `--write` regenerates exactly what the gate demands, and a line moved between class lists moves the name's path.
 """
 
 from __future__ import annotations
@@ -18,36 +18,65 @@ from rediacc_ci import paths
 from rediacc_ci.quality import bao_map as gate
 
 ROOT = paths.repo_root()
+MAIN_NAMES = ["MAIN_%02d" % i for i in range(10)]
+LOCAL_NAMES = ["LOC_%02d" % i for i in range(20)]
+NAMES = [
+    *MAIN_NAMES,
+    *LOCAL_NAMES,
+    "DEP_ONE",
+    "PR_ONE",
+    "ENTERPRISE_PEPPER",
+    "UNUSED_ONE",
+    "OLD_ONE",
+]
 
-BWS = {
-    "secrets": {
-        **{"REL_%02d" % i: {"id": "x", "project": "release"} for i in range(30)},
-        "PR_ONE": {"id": "x", "project": "release"},
-        "ENTERPRISE_PEPPER": {"id": "x", "project": "release"},
+BWS = {"secrets": {n: {"id": "x", "project": "release"} for n in NAMES}}
+PR_PATH = {"names": {n: {"class": "pr-safe" if n == "PR_ONE" else "release-only"} for n in NAMES}}
+SUPPLY = {
+    "consumers": {
+        "dev": {"why": "fixture", "required": LOCAL_NAMES[:10], "optional": []},
+        "e2e": {"why": "fixture", "required": [], "optional": LOCAL_NAMES[10:]},
+        "adm": {
+            "why": "fixture",
+            "token_file": "bws-admin-token",
+            "required": ["ROT_TOKEN"],
+            "optional": [],
+        },
     }
 }
-PR_PATH = {
-    "names": {
-        **{"REL_%02d" % i: {"class": "release-only", "reason": "BLOCKER: x"} for i in range(30)},
-        "PR_ONE": {"class": "pr-safe"},
-        "ENTERPRISE_PEPPER": {"class": "release-only", "reason": "BLOCKER: x"},
-    }
-}
+CLASSES = {"admin": ["ROT_TOKEN"], "archive": [], "bin": [], "local": []}
 
-WORKFLOW_OK = """\
+WORKFLOW_OK = (
+    """\
 name: demo
 on: push
 jobs:
-  release:
+  ops:
     runs-on: ubuntu-latest
+    steps:
+      - uses: ./.github/actions/bws-secrets
+        with:
+          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          secrets: |
+"""
+    + "".join("            %s\n" % n for n in MAIN_NAMES)
+    + """\
+      - uses: ./.github/actions/bao-secrets
+        with:
+          role: main
+          secrets: |
+            MAIN_01 > OUT_ONE
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: release
     steps:
       - uses: ./.github/actions/bao-secrets
         with:
           role: release
           secrets: |
-            REL_01 > OUT_ONE
+            DEP_ONE
             PR_ONE
-      - run: echo done
   pr:
     runs-on: ubuntu-latest
     steps:
@@ -58,6 +87,12 @@ jobs:
           secrets: |
             PR_ONE  # pr-safe only
 """
+)
+
+
+def _put(path: Path, doc: object) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
 
 
 @pytest.fixture
@@ -65,11 +100,13 @@ def tree():
     with tempfile.TemporaryDirectory(prefix="bao-map-") as raw:
         root = Path(raw)
         cfg = root / ".ci" / "config"
-        cfg.mkdir(parents=True)
-        (root / ".github" / "workflows").mkdir(parents=True)
-        (cfg / "bws-secret-map.json").write_text(json.dumps(BWS), encoding="utf-8")
-        (cfg / "bws-pr-path.json").write_text(json.dumps(PR_PATH), encoding="utf-8")
-        (root / ".github" / "workflows" / "demo.yml").write_text(WORKFLOW_OK, encoding="utf-8")
+        _put(cfg / "bws-secret-map.json", BWS)
+        _put(cfg / "bws-pr-path.json", PR_PATH)
+        _put(cfg / "secret-supply.json", SUPPLY)
+        _put(cfg / "bao-secret-map.json", {"classes": CLASSES, "secrets": {}})
+        wf = root / ".github" / "workflows" / "demo.yml"
+        wf.parent.mkdir(parents=True)
+        wf.write_text(WORKFLOW_OK, encoding="utf-8")
         yield root
 
 
@@ -93,14 +130,22 @@ def _write(root: Path) -> None:
     assert proc.returncode == 0, proc.stderr
 
 
-def test_generate_classes():
-    doc = gate.generate(BWS, PR_PATH)
-    assert doc["secrets"]["REL_01"] == "ci/release/REL_01"
-    assert doc["secrets"]["PR_ONE"] == "ci/pr-safe/PR_ONE"
-    assert doc["secrets"]["ENTERPRISE_PEPPER"] == "enterprise/_shared/ENTERPRISE_PEPPER"
-    assert "$why" in doc
-    assert doc["addr"] == "https://bao.rediacc.io"
-    assert list(doc["secrets"]) == sorted(doc["secrets"])
+def _map(root: Path) -> dict:
+    return json.loads((root / gate.MAP_REL).read_text())
+
+
+def _edit_map(root: Path, edit) -> None:
+    doc = _map(root)
+    edit(doc)
+    _put(root / gate.MAP_REL, doc)
+
+
+def _red(root: Path, *needles: str) -> str:
+    proc = _run(root)
+    assert proc.returncode == 1, proc.stdout + proc.stderr
+    for needle in needles:
+        assert needle in proc.stderr, (needle, proc.stderr)
+    return proc.stderr
 
 
 def test_selftest_passes():
@@ -108,79 +153,179 @@ def test_selftest_passes():
     assert proc.returncode == 0, proc.stdout + proc.stderr
 
 
-def test_clean_fixture_is_green(tree):
+def test_write_places_every_name_by_its_reader(tree):
+    _write(tree)
+    doc = _map(tree)
+    s = doc["secrets"]
+    assert s["MAIN_03"] == "ci/main/MAIN_03"
+    assert s["DEP_ONE"] == "ci/deploy/DEP_ONE"
+    assert s["PR_ONE"] == "ci/pr-safe/PR_ONE"
+    assert s["LOC_04"] == "ci/local/LOC_04"
+    assert s["ENTERPRISE_PEPPER"] == "enterprise/_shared/ENTERPRISE_PEPPER"
+    assert s["ROT_TOKEN"] == "admin/ROT_TOKEN"
+    assert doc["pending"] == ["OLD_ONE", "UNUSED_ONE"]
+    assert doc["classes"] == CLASSES
+    assert list(s) == sorted(s)
+    assert (tree / gate.POLICY_DIR_REL / "policies" / "main.hcl").is_file()
+    assert (tree / gate.POLICY_DIR_REL / "roles" / "release.json").is_file()
+
+
+def test_clean_fixture_is_green_and_prints_pending(tree):
     _write(tree)
     proc = _run(tree)
     assert proc.returncode == 0, proc.stdout + proc.stderr
-    assert "3 requested name(s)" in proc.stdout
+    assert "4 bao-secrets name request(s)" in proc.stdout
+    assert "PENDING DECISION, 2 name(s)" in proc.stdout
+    assert "    UNUSED_ONE" in proc.stdout
 
 
 def test_missing_map_is_red(tree):
-    proc = _run(tree)
-    assert proc.returncode == 1
-    assert "bao-secret-map.json" in proc.stderr
+    (tree / gate.MAP_REL).unlink()
+    _red(tree, "bao-secret-map.json")
 
 
 def test_unmapped_requested_name_is_red(tree):
     _write(tree)
     wf = tree / ".github" / "workflows" / "demo.yml"
     wf.write_text(
-        WORKFLOW_OK.replace("PR_ONE\n      - run", "PR_ONE\n            NOT_A_SECRET\n      - run"),
+        WORKFLOW_OK.replace("            PR_ONE  #", "            NOT_A_SECRET  #"),
         encoding="utf-8",
     )
-    proc = _run(tree)
-    assert proc.returncode == 1
-    assert "NOT_A_SECRET" in proc.stderr
-    assert "demo.yml:" in proc.stderr
+    _red(tree, "NOT_A_SECRET", "demo.yml:")
+
+
+def test_pending_requested_name_names_the_decision(tree):
+    _write(tree)
+    wf = tree / ".github" / "workflows" / "demo.yml"
+    wf.write_text(WORKFLOW_OK.replace("PR_ONE  # pr-safe only", "UNUSED_ONE"), encoding="utf-8")
+    # The request itself moves UNUSED_ONE out of pending (a job with no environment requests it), so the map is stale, and the committed map still has no path for it.
+    _red(tree, "UNUSED_ONE leaves pending", "UNUSED_ONE is not in", "it is pending decision")
 
 
 def test_class_mismatch_is_red(tree):
     _write(tree)
-    path = tree / ".ci" / "config" / "bao-secret-map.json"
-    doc = json.loads(path.read_text())
-    doc["secrets"]["REL_02"] = "ci/pr-safe/REL_02"
-    path.write_text(json.dumps(doc))
-    proc = _run(tree)
-    assert proc.returncode == 1
-    assert "REL_02" in proc.stderr
-    assert "release-only" in proc.stderr
+    _edit_map(tree, lambda d: d["secrets"].update(MAIN_02="ci/pr-safe/MAIN_02"))
+    _red(tree, "MAIN_02", "must live at")
 
 
-def test_stale_map_is_red(tree):
+def test_new_name_lands_in_pending_and_write_clears_the_red(tree):
     _write(tree)
     bws = json.loads(json.dumps(BWS))
     bws["secrets"]["BRAND_NEW"] = {"id": "x", "project": "release"}
-    (tree / ".ci" / "config" / "bws-secret-map.json").write_text(json.dumps(bws))
-    pr = json.loads(json.dumps(PR_PATH))
-    pr["names"]["BRAND_NEW"] = {"class": "release-only", "reason": "BLOCKER: x"}
-    (tree / ".ci" / "config" / "bws-pr-path.json").write_text(json.dumps(pr))
-    proc = _run(tree)
-    assert proc.returncode == 1
-    assert "BRAND_NEW" in proc.stderr
-    assert "--write" in proc.stderr
+    _put(tree / ".ci" / "config" / "bws-secret-map.json", bws)
+    _red(tree, "BRAND_NEW -> pending", "--write")
     _write(tree)
+    assert _run(tree).returncode == 0
+    assert "BRAND_NEW" in _map(tree)["pending"]
+
+
+def test_pr_token_step_asking_for_a_main_name_is_red(tree):
+    _write(tree)
+    wf = tree / ".github" / "workflows" / "demo.yml"
+    wf.write_text(WORKFLOW_OK.replace("PR_ONE  # pr-safe only", "MAIN_03"), encoding="utf-8")
+    _red(tree, "MAIN_03 is read with BAO_PR_TOKEN", "ci/main/MAIN_03")
+
+
+def test_role_bound_to_another_environment_is_red(tree):
+    _write(tree)
+    wf = tree / ".github" / "workflows" / "demo.yml"
+    wf.write_text(WORKFLOW_OK.replace("role: release", "role: main"), encoding="utf-8")
+    _red(tree, "role main binds environment '(none)' but job deploy runs under 'release'")
+
+
+def test_profile_whose_token_cannot_read_is_red(tree):
+    _write(tree)
+    supply = json.loads(json.dumps(SUPPLY))
+    supply["consumers"]["dev"]["optional"].append("ROT_TOKEN")
+    _put(tree / ".ci" / "config" / "secret-supply.json", supply)
+    _red(tree, "profile dev reads with the local release token", "ROT_TOKEN at admin/ROT_TOKEN")
+
+
+def test_edited_and_extra_policy_files_are_red(tree):
+    _write(tree)
+    hcl = tree / gate.POLICY_DIR_REL / "policies" / "main.hcl"
+    hcl.write_text(hcl.read_text().replace("ci/data/main/*", "ci/data/*"))
+    (tree / gate.POLICY_DIR_REL / "policies" / "root.hcl").write_text('path "*" {}\n')
+    _red(tree, "policies/main.hcl differs", "policies/root.hcl is rendered from nothing")
+    _write(tree)
+    assert not (tree / gate.POLICY_DIR_REL / "policies" / "root.hcl").exists()
     assert _run(tree).returncode == 0
 
 
-def test_pr_token_step_asking_for_a_release_name_is_red(tree):
+def test_moving_a_line_between_class_lists_moves_the_path(tree):
     _write(tree)
-    wf = tree / ".github" / "workflows" / "demo.yml"
-    wf.write_text(WORKFLOW_OK.replace("PR_ONE  # pr-safe only", "REL_03"), encoding="utf-8")
-    proc = _run(tree)
-    assert proc.returncode == 1
-    assert "REL_03" in proc.stderr
-    assert "BAO_PR_TOKEN" in proc.stderr
+    _edit_map(tree, lambda d: d["classes"]["archive"].append("OLD_ONE"))
+    _red(tree, "OLD_ONE leaves pending")
+    _write(tree)
+    assert _map(tree)["secrets"]["OLD_ONE"] == "admin/archive/OLD_ONE"
+    assert _run(tree).returncode == 0
+    _edit_map(
+        tree,
+        lambda d: (
+            d["classes"]["archive"].remove("OLD_ONE"),
+            d["classes"]["local"].append("OLD_ONE"),
+        ),
+    )
+    _write(tree)
+    assert _map(tree)["secrets"]["OLD_ONE"] == "ci/local/OLD_ONE"
+    _edit_map(
+        tree,
+        lambda d: (d["classes"]["local"].remove("OLD_ONE"), d["classes"]["bin"].append("OLD_ONE")),
+    )
+    _write(tree)
+    assert _map(tree)["secrets"]["OLD_ONE"] == "admin/bin/OLD_ONE"
+    assert "OLD_ONE" not in _map(tree)["pending"]
+    assert _run(tree).returncode == 0
+
+
+@pytest.mark.parametrize("cls", ["archive", "bin"])
+def test_a_sealed_name_opened_to_another_reader_is_red(tree, cls):
+    _edit_map(tree, lambda d: d["classes"][cls].append("OLD_ONE"))
+    _write(tree)
+    _edit_map(
+        tree,
+        lambda d: d["grants"].append(
+            {"path": "admin/%s/OLD_ONE" % cls, "read": ["main"], "why": "x"}
+        ),
+    )
+    _red(tree, "sealed OLD_ONE at admin/%s/OLD_ONE is readable by local-admin, main" % cls)
+
+
+def test_a_workflow_requesting_a_binned_name_is_red(tree):
+    _edit_map(tree, lambda d: d["classes"]["bin"].append("DEP_ONE"))
+    _write(tree)
+    _red(tree, "DEP_ONE is read with role release", "admin/bin/DEP_ONE")
+
+
+def test_a_name_in_two_class_lists_is_red(tree):
+    _edit_map(
+        tree,
+        lambda d: (
+            d["classes"]["archive"].append("OLD_ONE"),
+            d["classes"]["bin"].append("OLD_ONE"),
+        ),
+    )
+    _write(tree)
+    _red(tree, "OLD_ONE is in both the archive and the bin class lists")
 
 
 def test_vacuous_map_is_red(tree):
-    (tree / ".ci" / "config" / "bao-secret-map.json").write_text(json.dumps({"secrets": {}}))
-    proc = _run(tree)
-    assert proc.returncode == 1
+    _put(tree / gate.MAP_REL, {"secrets": {}})
+    _red(tree, "fewer than the floor")
 
 
-def test_real_tree_is_green():
+def test_a_generator_that_sees_no_workflow_is_red(tree):
+    _write(tree)
+    (tree / ".github" / "workflows" / "demo.yml").unlink()
+    _red(tree, "not seeing the tree")
+
+
+def test_real_tree_is_green_and_accounts_for_every_name():
     proc = _run(None)
     assert proc.returncode == 0, proc.stdout + proc.stderr
-    committed = json.loads((ROOT / ".ci" / "config" / "bao-secret-map.json").read_text())
-    bws = json.loads((ROOT / ".ci" / "config" / "bws-secret-map.json").read_text())
-    assert set(committed["secrets"]) == set(bws["secrets"])
+    committed = json.loads((ROOT / gate.MAP_REL).read_text())
+    bws = json.loads((ROOT / gate.BWS_MAP_REL).read_text())
+    listed = {n for names in committed["classes"].values() for n in names}
+    placed = set(committed["secrets"]) | set(committed["pending"])
+    assert set(bws["secrets"]) | listed == placed
+    assert not any(p.startswith("ci/release/") for p in committed["secrets"].values())
