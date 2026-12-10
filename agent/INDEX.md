@@ -531,7 +531,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-console-contract-semantics.md` | approved | 139 | 2 | 13 | 27876 |
 | `agent/plans/PLAN-console-dock-prompt.md` | approved | 83 | 0 | 12 | 21789 |
 | `agent/plans/PLAN-console-form-layout.md` | approved | 57 | 0 | 6 | 10612 |
-| `agent/plans/PLAN-console-ia.md` | approved | 102 | 1 | 9 | 18879 |
+| `agent/plans/PLAN-console-ia.md` | approved | 103 | 0 | 10 | 19116 |
 | `agent/plans/PLAN-console-private.md` | proposed | 335 | 32 | 0 | 57212 |
 | `agent/plans/PLAN-console-run-index.md` | approved | 139 | 1 | 14 | 27975 |
 | `agent/plans/PLAN-console-run-timings.md` | approved | 47 | 0 | 6 | 12314 |
