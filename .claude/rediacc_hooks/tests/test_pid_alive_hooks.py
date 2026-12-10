@@ -41,9 +41,8 @@ def test_watcher_and_reviewer_probes_reject_non_positive(pid):
 
 
 def test_check_phase_marker_with_pid_zero_is_stale(tmp_path):
-    # The check phase reads /proc/<pid> (wl_review.land_tool_live) and never kill(0, 0); /proc/0 does not exist, so a
-    # pid-0 marker is stale and names no problem. The live control (the landing tool at its ticks holds the note) is
-    # test_wl_review_land_marker.py::test_a_marker_naming_the_landing_tool_holds_the_note.
+    # The check phase reads /proc/<pid> (wl_review.land_tool_live) and never kill(0, 0); /proc/0 does not exist, so a pid-0 marker is stale and names no problem.
+    # The live control (the landing tool at its ticks holds the note) is test_wl_review_land_marker.py::test_a_marker_naming_the_landing_tool_holds_the_note.
     marker = tmp_path / (wl_review.LAND_CHECK_PREFIX + "x")
     marker.write_text("0 5\n", encoding="utf-8")
     assert wl_review.check_phase_state(tmp_path, tmp_path) == (False, [])

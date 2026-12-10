@@ -28,8 +28,7 @@ const fail = (m: string): never => {
   process.exit(1);
 };
 // Every assertion's condition runs through probe, so the ok line can state how many held.
-// The mutant pass through violations() is rewound out of the count below: those are the
-// assertions it must trip, not controls that held.
+// The mutant pass through violations() is rewound out of the count below: those are the assertions it must trip, not controls that held.
 let checks = 0;
 const probe = (bad: unknown): boolean => {
   checks += 1;
