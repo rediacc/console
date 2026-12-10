@@ -3132,7 +3132,9 @@ jobs:
       # THE EXTERNAL GATES ARE HARD ON EVERY CADENCE (operator rulings
       # 2026-10-13, "Everything fails closed, nightly included", and
       # 2026-10-14, "Extend to all seven"). The Go dependency gate above and
-      # the three pin freshness gates below ask upstream, and each one fails
+      # the embed pin freshness gate below ask upstream (the devcontainer and
+      # real-provider pins are check:ci-pin-freshness's, announced in its own
+      # lane, since PLAN-tooling-code-reduction.md CR4c), and each one fails
       # closed: an upstream answer not obtained after three tries is a red
       # finding that names the thing asked and the host
       # (scripts/lib/upstream.ts). Nothing wraps them to soften an exit
@@ -3147,7 +3149,7 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         env:
           GATE_SKIP_MODE: ${{ inputs.external_quality == 'skip' && 'skip' || 'hard' }}
-        run: PYTHONPATH=.ci python3 -m rediacc_ci.quality.announce_gate_skips no-external-quality check:ci-go-deps check:ci-ops-health check:ci-embed-asset-freshness check:ci-devcontainer-pins check:ci-real-provider-pins
+        run: PYTHONPATH=.ci python3 -m rediacc_ci.quality.announce_gate_skips no-external-quality check:ci-go-deps check:ci-ops-health check:ci-embed-asset-freshness
 
       # Freshness of the embedded-binary version pins vs upstream
       # (api.github.com and download.samba.org). GITHUB_TOKEN raises the API
@@ -3160,27 +3162,6 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: npm run check:ci-embed-asset-freshness
-
-      # The same question for .devcontainer/Dockerfile, which until this gate had
-      # NOTHING watching it: check-deps sees npm, check-go-deps sees go.mod, and
-      # the embed gate above is hardcoded to private/renet/Dockerfile. Same soak,
-      # same fail-closed network handling, hard on every cadence.
-      - name: Check devcontainer pin upstream freshness
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && inputs.external_quality != 'skip' }}
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: npm run check:ci-devcontainer-pins
-
-      # And for private/account/e2e/real-provider.lock.json: the Bitwarden
-      # browser extension and the Vaultwarden server the account E2E suite runs
-      # config-storage setup against. A stable upstream release newer than the
-      # pin and past the release-age window fails here; the message names the
-      # bump command. Hard on every cadence, like the two steps above.
-      - name: Check real-provider pin upstream freshness
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && inputs.external_quality != 'skip' }}
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: npm run check:ci-real-provider-pins
 
       # Kept inline (3 logic lines, under check-workflows.sh's limit) rather than
       # extracted: a check-*.sh path would make check-ci-parity's R2 demand a

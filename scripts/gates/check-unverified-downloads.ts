@@ -11,7 +11,7 @@
  *
  * Nothing prevented the sixth unverified download. Every existing Dockerfile gate is
  * blind to this by construction: they assert the build SUCCEEDS, and a build succeeds
- * perfectly well when it installs a substituted artifact. `check:ci-devcontainer-pins`
+ * perfectly well when it installs a substituted artifact. `check:ci-pin-freshness`
  * is the closest neighbour and it watches VERSION freshness, not integrity -- a pin can
  * be current and unverified at the same time.
  *

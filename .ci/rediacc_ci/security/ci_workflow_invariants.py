@@ -66,7 +66,7 @@ THE CD-PREFLIGHT PINS (PLAN-cd-errors-in-ci W4) ride the same phase and read a f
     a preflight step precedes every `cleanup_versions` step in its job, and
     neither carries an `if:` that would run the cleanup past a red preflight.
 
-THE EXTERNAL-GATE PINS (operator rulings 2026-10-13, "Everything fails closed, nightly included", and 2026-10-14, "Extend to all seven") ride the same phase and read a fifth file, `ci-quality.yml` (`QUALITY_WORKFLOW_FILE` overrides it). Every gate that asks a host outside the repository (`UPSTREAM_GATES`: the four pin freshness gates, actions, external links, DKIM, Go dependencies and npm dependencies) is hard on a pull request, on the nightly and on a dispatch.
+THE EXTERNAL-GATE PINS (operator rulings 2026-10-13, "Everything fails closed, nightly included", and 2026-10-14, "Extend to all seven") ride the same phase and read a fifth file, `ci-quality.yml` (`QUALITY_WORKFLOW_FILE` overrides it). Every gate that asks a host outside the repository (`UPSTREAM_GATES`: the two pin freshness gates (embed assets, and check:ci-pin-freshness, which took over the devcontainer and real-provider pins in PLAN-tooling-code-reduction.md CR4c), actions, external links, DKIM, Go dependencies and npm dependencies) is hard on a pull request, on the nightly and on a dispatch.
 `analyse_upstream_gates` refuses: a gate with no step; an `if:` other than the lane guard plus the label hold (a gate-bind shard conjunct `matrix.shard == N` is allowed, since it cannot tell one cadence from another); a job whose announcer does not name the gate under `no-external-quality`; and a ci.yml whose `external_quality` can resolve to `skip` off a pull request.
 
 THE WORKFLOW-ESTATE PINS (2026-10-23) ride the same phase and read EVERY workflow and composite action (`estate_files`, the set `check:ci-workflows` walks): `pipe-no-pipefail` refuses a `run:` that pipes with no pipefail in force (commit 2f3035966), and `dispatch-write-off-default-branch` refuses a write-capable job in a `workflow_dispatch` workflow without `DEFAULT_BRANCH_GUARD` as a top-level `&&` conjunct of its `if:` (commit b0bf0b164). Zero files or zero run steps is red. The comment block above `PIPEFAIL_KINDS` carries the rules.
@@ -1146,8 +1146,6 @@ UPSTREAM_GATE_KINDS = (
 # Every gate that asks a host outside the repository. "Everything fails closed, nightly included" and "Extend to all seven": each one is hard on a pull request, on the nightly and on a dispatch, and the no-external-quality label is the one way a step does not run. check:deps asks the npm registry and was always hard on the nightly; it joined the label hold on 2026-10-14, when the doc that listed it as label-held turned out to describe a step that was not.
 UPSTREAM_GATES = (
     "check:ci-embed-asset-freshness",
-    "check:ci-devcontainer-pins",
-    "check:ci-real-provider-pins",
     "check:actions",
     "check:ci-pin-freshness",
     "check:ci-external-links",

@@ -5,8 +5,6 @@
  */
 export const FAMILY_GATES: Record<string, string> = {
   'check:ci-embed-asset-freshness': 'the embedded binaries of private/renet',
-  'check:ci-devcontainer-pins': 'the devcontainer CLIs it lists',
-  'check:ci-real-provider-pins': 'the real-provider lock',
   'check:ci-ceph-image-pin':
     'the Ceph image and host pins (review date and same-host-version rule)',
   'check:ci-breakpoint-drift':

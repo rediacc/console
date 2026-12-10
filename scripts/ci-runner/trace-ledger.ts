@@ -841,15 +841,6 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     coveragePct: 0.1,
     seconds: 0.6,
   },
-  'check:ci-devcontainer-pins': {
-    tracedAt: '2026-11-24T09:11Z',
-    tree: 'dbafcae177477c6154df23d1be9cc8f7f49d6db6',
-    verdict: 'paths',
-    reads: 30,
-    listed: 10,
-    coveragePct: 0.2,
-    seconds: 16.5,
-  },
   'check:ci-devcontainer-scripts': {
     tracedAt: '2026-11-24T18:33Z',
     tree: '04f5ed160c160aad282092bd54fd156e88db8ea2',
@@ -2550,15 +2541,6 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     listed: 5,
     coveragePct: 0,
     seconds: 0.5,
-  },
-  'check:ci-real-provider-pins': {
-    tracedAt: '2026-11-24T09:11Z',
-    tree: 'dbafcae177477c6154df23d1be9cc8f7f49d6db6',
-    verdict: 'paths',
-    reads: 17,
-    listed: 6,
-    coveragePct: 0.1,
-    seconds: 7.3,
   },
   'check:ci-record-paths': {
     tracedAt: '2026-11-24T08:56Z',

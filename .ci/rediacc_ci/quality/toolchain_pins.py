@@ -31,7 +31,7 @@ COMMENTS ARE NOT DEFINITIONS. An earlier draft of A1 flagged this gate's own mea
 restating it.
 
 A2 COVERS ONLY THE TOOLS A GATE DEPENDS ON. Editor tooling (gopls, dlv, staticcheck, golangci-lint, goimports) stays out of THIS assertion, but the reason changed on 2026-09-06 and the old one is worth not re-deriving: it used to be "nothing gates on its output, so pinning would buy churn". Those five are now pinned as ARG <NAME>_VERSION lines in .devcontainer/Dockerfile, and three
-of them are watched by check-devcontainer-pin-freshness. They remain outside A2 because A2 asks a different question: does a SHELL SCRIPT acquire a gate tool without a version. A Dockerfile ARG is not that shape, and the freshness gate already owns it. The control therefore still earns its place: it proves this regex does not reach past the gate tools, using a synthetic fixture
+of them are watched by check:ci-pin-freshness (the devcontainer driver). They remain outside A2 because A2 asks a different question: does a SHELL SCRIPT acquire a gate tool without a version. A Dockerfile ARG is not that shape, and the freshness gate already owns it. The control therefore still earns its place: it proves this regex does not reach past the gate tools, using a synthetic fixture
 rather than the real Dockerfile, which no longer contains a version-less install to sample.
 
 A8 CATCHES UNPINNED USE, where A2 catches unpinned ACQUISITION. A workflow step that runs `shfmt -d .` itself, instead of running the gate script that resolves the tool at the pin, would silently lint with whatever the runner image happens to ship. Nothing does that today; this exists so nothing starts. NOTE ON SHAPE, because it is the opposite of what it may look like: a workflow

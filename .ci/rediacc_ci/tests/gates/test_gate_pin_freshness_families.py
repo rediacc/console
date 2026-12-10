@@ -1,6 +1,6 @@
-"""`scripts/gates/check-pin-freshness.ts` over the devcontainer and real-provider pins, the cases of the two family gates it takes over (PLAN-tooling-code-reduction.md CR4b).
+"""`scripts/gates/check-pin-freshness.ts` over the devcontainer and real-provider pins, the cases of the two family gates it took over (PLAN-tooling-code-reduction.md CR4b, retired in CR4c).
 
-check:ci-devcontainer-pins and check:ci-real-provider-pins judged these pins with their own code; the pins drivers (`scripts/lib/pins/drivers/devcontainer.ts`, `realprovider.ts`) already judge both families, and check:ci-pin-freshness skips their leaves only because the leaves name a family gate (`scripts/lib/pins/family-gates.ts`). Every case here drives check:ci-pin-freshness over a FIXTURE REGISTRY whose devcontainer and real-provider leaves name no family gate, through its three test seams:
+Two family gates judged these pins with their own code; the pins drivers (`scripts/lib/pins/drivers/devcontainer.ts`, `realprovider.ts`) judge both families, and since CR4c no devcontainer or real-provider leaf names a family gate (`scripts/lib/pins/family-gates.ts`), so check:ci-pin-freshness judges every one of them on the real tree. Every fixture tree below is built from the LIVE registry entries, and building one fails when a picked entry names a gate of FAMILY_GATES, because check:ci-pin-freshness would leave that leaf unjudged. Every case drives check:ci-pin-freshness over that FIXTURE REGISTRY through its three test seams:
 
   PIN_FRESHNESS_ROOT      the fixture tree, judged instead of the console
   PIN_FRESHNESS_FIXTURE   an upstream fixture (scripts/lib/upstream.ts UpstreamFixture): release and tag lists per
@@ -27,7 +27,9 @@ import datetime
 import json
 import os
 import pathlib
+import re
 import shutil
+from collections.abc import Mapping
 
 from rediacc_ci import paths
 from rediacc_ci.tests.gates import harness
@@ -49,7 +51,7 @@ REAL_LOCK = paths.from_root("private", "account", "e2e", "real-provider.lock.jso
 COPIED = (".ci/config/release-age.json", ".ci/config/pin-major-grace.json")
 DC_HOLDS = ".ci/policy/.devcontainer-upgrade-blocklist"
 LOCK_REL = "private/account/e2e/real-provider.lock.json"
-FAMILY_GATES = ("check:ci-devcontainer-pins", "check:ci-real-provider-pins")
+FAMILY_GATES_FILE = paths.from_root("scripts", "lib", "pins", "family-gates.ts")
 
 LONG_AGO = "2020-01-01T00:00:00Z"
 GOPLS = "devcontainer:gopls"
@@ -62,7 +64,7 @@ RP_VW = "real-provider:vaultwarden"
 PIN_BW = "2026.9.3"
 PIN_VW = "1.37.4"
 
-# The old devcontainer gate's source list, read by importing it (`DEVCONTAINER_PIN_SOURCES`), as its test did: the fixture registry carries exactly the leaves that gate judged, and an empty read fails the first case.
+# The devcontainer source list, read by importing it (`DEVCONTAINER_PIN_SOURCES`, selected by driver and source shape), as the old gate's test did: the fixture registry carries exactly those leaves, and an empty read fails the first case.
 PROBE = (
     "import { DEVCONTAINER_PIN_SOURCES } from './scripts/lib/devcontainer-pin-sources.ts';\n"
     "process.stdout.write(JSON.stringify(DEVCONTAINER_PIN_SOURCES.map((s) => s.id)));"
@@ -81,7 +83,7 @@ def registry() -> dict:
 
 
 def devcontainer_ids(gate) -> list[str]:
-    """The ids of the devcontainer leaves the old gate watched, read out of its source list."""
+    """The ids of the release-listed devcontainer leaves, read out of the source list."""
     if "value" in _IDS:
         return _IDS["value"]
     npx = harness.require_tool("npx", "install node; the source list is read through tsx")
@@ -98,6 +100,19 @@ def devcontainer_ids(gate) -> list[str]:
             "would be empty" % (probe.rc, probe.out, probe.err)
         )
     _IDS["value"] = found
+    return found
+
+
+def family_gates(gate) -> list[str]:
+    """The ids of `scripts/lib/pins/family-gates.ts` FAMILY_GATES, read from the table's keys; an empty read is a failure."""
+    text = FAMILY_GATES_FILE.read_text(encoding="utf-8") if FAMILY_GATES_FILE.is_file() else ""
+    body = text.split("FAMILY_GATES", 1)[-1].split("};", 1)[0]
+    found = re.findall(r"^\s*'(check:[a-z0-9:-]+)':", body, re.MULTILINE)
+    if not found:
+        gate.log_fail(
+            "read ZERO family gate id(s) from %s, so the no-family-gate check below would pass on anything"
+            % paths.relative_to_root(FAMILY_GATES_FILE)
+        )
     return found
 
 
@@ -125,10 +140,17 @@ def build_root(gate, directory: pathlib.Path, family: str, go: str = "1.26.5") -
     ids = devcontainer_ids(gate) if family == "dc" else real_provider_ids()
     if not ids:
         gate.log_fail("the registry holds no %s leaf to judge" % family)
+    families = set(family_gates(gate))
     picked = []
     for entry in entries_of(ids):
         e = dict(entry)
-        e["gates"] = [g for g in e["gates"] if g not in FAMILY_GATES]
+        owned = sorted(set(e["gates"]) & families)
+        if owned:
+            gate.log_fail(
+                "%s names the family gate(s) %s in .ci/config/pins.json, so check:ci-pin-freshness leaves it unjudged "
+                "on the real tree; drop the id from its `gates` (CR4c)"
+                % (e["id"], ", ".join(owned))
+            )
         if family == "dc":
             e["sites"] = [s for s in e["sites"] if s["repo"] == "."]
         picked.append(e)
@@ -316,7 +338,7 @@ def fix_line(entry_id: str) -> str:
 
 
 def test_dc_fixture_keys_are_corpus_derived(gate, tmp_path):
-    """Anti-vacuity: the fixture registry carries every leaf the old gate watched, read from its own list, `devcontainer:bw` among them, and none of them names a family gate there."""
+    """Anti-vacuity: the fixture registry carries every leaf of the devcontainer source list, `devcontainer:bw` among them, and none of them names a family gate there."""
     ids = devcontainer_ids(gate)
     if "devcontainer:bw" not in ids:
         gate.log_fail(
@@ -330,7 +352,7 @@ def test_dc_fixture_keys_are_corpus_derived(gate, tmp_path):
         "the fixture holds exactly those leaves",
     )
     gate.assert_eq(
-        [e["id"] for e in reg["entries"] if set(e["gates"]) & set(FAMILY_GATES)],
+        [e["id"] for e in reg["entries"] if set(e["gates"]) & set(family_gates(gate))],
         [],
         "no fixture leaf names a family gate, so check:ci-pin-freshness judges every one",
     )
@@ -781,7 +803,7 @@ def test_dc_a_go_mod_that_was_not_obtained_is_red(gate, tmp_path):
 # ======================================================================================== real-provider (21)
 
 
-def rp_served(listing: dict[str, object], **answers: list[tuple]) -> dict[str, list[tuple]]:
+def rp_served(listing: Mapping[str, object], **answers: list[tuple]) -> dict[str, list[tuple]]:
     """A stub script: each repository answering its listing, then the `bitwarden=` / `vaultwarden=` overrides."""
     script = {route(repo): [ok(rels)] for repo, rels in listing.items()}
     repos = {"bitwarden": BITWARDEN, "vaultwarden": VAULTWARDEN}
@@ -1050,7 +1072,7 @@ def test_rp_a_listing_absent_from_the_fixture_is_red(gate, tmp_path):
 
 def test_rp_a_listing_that_is_not_a_release_list_is_red(gate, tmp_path):
     root = build_root(gate, tmp_path, "rp")
-    listing = rp_listing()
+    listing: dict[str, object] = dict(rp_listing())
     listing[BITWARDEN] = {"message": "Moved Permanently"}
     result = run_fixture(gate, root, listing)
     gate.assert_exit(1, result, "an answer that is not a release list is not a network failure")

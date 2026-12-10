@@ -24,7 +24,7 @@
   "recorded_at_commit": "ac817a647322c219763e22d93c970d96beec886f",
   "providers": {
     "gates": {
-      "rows": 408,
+      "rows": 405,
       "keys": [
         "build:packages",
         "build:www",
@@ -81,7 +81,6 @@
         "check:ci-dead-translation-keys",
         "check:ci-design-tree",
         "check:ci-devbox-exec",
-        "check:ci-devcontainer-pins",
         "check:ci-devcontainer-scripts",
         "check:ci-dkim-notify",
         "check:ci-docker-image-freshness",
@@ -151,10 +150,10 @@
         "check:ci-lint-rule-liveness",
         "check:ci-lint-scope-coverage",
         "check:ci-locale-config-divergence",
-        "check:ci-locale-values",
         "check:ci-locale-de-contamination",
         "check:ci-locale-sources",
         "check:ci-locale-tutorial-assets",
+        "check:ci-locale-values",
         "check:ci-lockfile",
         "check:ci-merge-method-prose",
         "check:ci-mutate-check",

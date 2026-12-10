@@ -1072,8 +1072,6 @@ REAL_QUALITY = ROOT / ".github/workflows/ci-quality.yml"
 # The job each gate's real step sits in, read off the live workflow by the real-file plants below.
 REAL_JOB = {
     "check:ci-embed-asset-freshness": "quality-go",
-    "check:ci-devcontainer-pins": "quality-go",
-    "check:ci-real-provider-pins": "quality-go",
     "check:ci-go-deps": "quality-go",
     "check:ci-ops-health": "quality-go",
     "check:actions": "quality-code",
@@ -1199,7 +1197,7 @@ def test_a_longer_script_name_is_not_the_gate() -> None:
 @pytest.mark.parametrize(
     "mutate",
     [
-        lambda a: a.__setitem__("run", a["run"].replace(" check:ci-real-provider-pins", "")),
+        lambda a: a.__setitem__("run", a["run"].replace(" check:ci-embed-asset-freshness", "")),
         lambda a: a.__setitem__("run", a["run"].replace("no-external-quality", "no-media-quality")),
         lambda a: a.__setitem__("if", UPSTREAM_IF),
         lambda a: a["env"].__setitem__("GATE_SKIP_MODE", "${{ inputs.external_quality }}"),
@@ -1253,13 +1251,13 @@ def test_the_real_workflow_holds_every_external_gate_hard(tmp_path: pathlib.Path
     ("before", "after", "gate"),
     [
         (
-            " no-external-quality check:ci-go-deps check:ci-ops-health check:ci-embed-asset-freshness check:ci-devcontainer-pins check:ci-real-provider-pins\n",
-            " no-external-quality check:ci-go-deps check:ci-ops-health check:ci-embed-asset-freshness check:ci-devcontainer-pins\n",
-            "check:ci-real-provider-pins",
+            " no-external-quality check:ci-go-deps check:ci-ops-health check:ci-embed-asset-freshness\n",
+            " no-external-quality check:ci-go-deps check:ci-ops-health\n",
+            "check:ci-embed-asset-freshness",
         ),
         (
-            " no-external-quality check:ci-go-deps check:ci-ops-health check:ci-embed-asset-freshness check:ci-devcontainer-pins check:ci-real-provider-pins\n",
-            " no-external-quality check:ci-go-deps check:ci-embed-asset-freshness check:ci-devcontainer-pins check:ci-real-provider-pins\n",
+            " no-external-quality check:ci-go-deps check:ci-ops-health check:ci-embed-asset-freshness\n",
+            " no-external-quality check:ci-go-deps check:ci-embed-asset-freshness\n",
             "check:ci-ops-health",
         ),
         (

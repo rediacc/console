@@ -11,7 +11,7 @@
  * step, `npm run real-provider:bump -- --<pin> <version>` in private/account/e2e, which may
  * write the lock file and nothing else.
  *
- * IT CANNOT BE VERIFIED BY THE GATES. check:ci-real-provider-pins compares the lock with
+ * IT CANNOT BE VERIFIED BY THE GATES. check:ci-pin-freshness compares the lock with
  * upstream; whether the new extension still behaves (PRF answers, the walks) is only
  * observed by the spec against live providers. The plan's change line says so, and the
  * message draft carries it: run `npm run test:real-provider` in private/account/e2e before

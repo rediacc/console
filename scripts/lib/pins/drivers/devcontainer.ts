@@ -5,7 +5,7 @@
  * registry entries place (the web image's agent-browser ARG, renet's lint.sh golangci-lint,
  * start-vscode.sh's default) (agent/plans/PLAN-pins-command.md T7).
  *
- * It replaces `check:ci-devcontainer-pins --upgrade`'s rewrite, with the same rule kept
+ * It replaces the retired devcontainer freshness gate's `--upgrade` rewrite, with the same rule kept
  * and widened: a tool that carries sha256 pins moves only when the release publishes a digest
  * for EVERY hashed asset, because a new version beside a stale hash is an image that fails
  * `sha256sum -c -` at build. The digests are the release API's own `digest` field (GitHub

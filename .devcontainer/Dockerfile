@@ -348,9 +348,9 @@ USER vscode
 # installs". Only ONE lane installs these -- this image -- and no gate reads
 # them, so they do not meet it. `ARG <NAME>_VERSION=` is also the only shape
 # scripts/lib/dockerfile-versions.ts parses, which is what lets
-# scripts/gates/check-devcontainer-pin-freshness.ts tell us when one goes stale;
-# see scripts/lib/devcontainer-pin-sources.ts for which of the five it watches
-# and, for the two it cannot, why.
+# check:ci-pin-freshness (the devcontainer driver) tell us when one goes stale;
+# each one is a devcontainer:<base> entry of .ci/config/pins.json, which names
+# its upstream source.
 #
 # NOTE THE MISSING UNDERSCORE in GOLANGCILINT_VERSION. That parser's regex is
 # /^ARG\s+([A-Z0-9]+)_VERSION=/ -- the base carries no underscore, so a
@@ -591,8 +591,8 @@ RUN ARCH=$(dpkg --print-architecture) \
 # is published as `bw-bit-linux-`. Re-read both with, for version V:
 #   curl -s https://api.github.com/repos/bitwarden/clients/releases/tags/cli-v$V \
 #     | jq -r '.assets[]|select(.name|test("bw-bit-linux(-arm64)?-"))|"\(.name) \(.digest)"'
-# scripts/gates/check-devcontainer-pin-freshness.ts watches this pin and rewrites all
-# three ARGs together; the CLI lives in a MONOREPO, so that gate filters tags by
+# check:ci-pin-freshness watches this pin and `npm run pins -- bump devcontainer:bw` rewrites
+# all three ARGs together; the CLI lives in a MONOREPO, so the driver filters tags by
 # the `cli-v` prefix rather than trusting /releases/latest.
 ARG BW_VERSION=2026.11.1
 ARG BW_SHA256_AMD64=4c074b8d7a4365075d6628a224f65f29e6797d806b0896850973997464346622

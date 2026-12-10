@@ -1,7 +1,7 @@
 /**
  * Asking an upstream, for every gate whose verdict depends on a host outside
- * this repository: the three pin freshness gates
- * (check-real-provider-pin-freshness.ts, check-devcontainer-pin-freshness.ts,
+ * this repository: the two pin freshness gates
+ * (check-pin-freshness.ts, through the pins drivers, and
  * check-embed-asset-freshness.ts), the actions pins (check-actions.ts), the
  * external links (check-external-links.ts) and the DKIM DNS records
  * (check-dkim-notify.ts). The Go dependency gate is Python and carries the same

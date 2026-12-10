@@ -233,8 +233,7 @@ In CI the spec is one unit of the `test-account-e2e` lane (`.ci/config/shards/te
 The runner then reads Playwright's report and fails the leg unless the `@real-provider` test ran with status `expected`: a skip, a failure and a pass on retry all count against it.
 
 The lock file also records whether the pinned extension returns PRF (`bitwarden.providesPrf`). The spec compares that with what the extension answers and runs the matching walk; when the two differ it fails with the steps to take, first of them flipping the field.
-`check:ci-real-provider-pins` fails a pull request when either pin is behind a stable upstream release that is past the release-age window, and names the bump command (`npm run real-provider:bump` in `private/account/e2e`).
-What that means, the bump procedure, the launch flags and the `agent-browser --extension` form for probing by hand are in [private/account/e2e/README.md](../../private/account/e2e/README.md), section *Real provider*.
+`check:ci-pin-freshness` fails a pull request when either pin (`real-provider:bitwarden`, `real-provider:vaultwarden`) is behind a stable upstream release that is past the release-age window, and names the bump command (`npm run real-provider:bump` in `private/account/e2e`). What that means, the bump procedure, the launch flags and the `agent-browser --extension` form for probing by hand are in [private/account/e2e/README.md](../../private/account/e2e/README.md), section *Real provider*.
 
 ## Run Functions (escape hatch, debugging only)
 

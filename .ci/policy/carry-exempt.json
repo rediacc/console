@@ -99,11 +99,6 @@
       "kind": "network"
     },
     {
-      "id": "check:ci-devcontainer-pins",
-      "reason": "Asks api.github.com for the releases of each devcontainer pin source (check-devcontainer-pin-freshness.ts:61), so a new upstream release turns it red at an identical tree.",
-      "kind": "network"
-    },
-    {
       "id": "check:ci-bws-map-live",
       "reason": "Lists the live Bitwarden store through the bws CLI (bws_map_live.py:142,164) and compares names with bws-secret-map.json, so a secret deleted upstream flips it with no tracked input changed.",
       "kind": "network"
@@ -206,11 +201,6 @@
     {
       "id": "check:ci-pin-freshness",
       "reason": "Compares every registry leaf with its upstream source (check-pin-freshness.ts; traced 2026-11-24 connecting to 48 registry and release hosts), and an upstream that moved or did not answer turns it red, so the verdict moves with nothing in the tree moving.",
-      "kind": "network"
-    },
-    {
-      "id": "check:ci-real-provider-pins",
-      "reason": "Asks api.github.com for each pinned provider's releases (check-real-provider-pin-freshness.ts; traced 2026-11-24 connecting to 140.82.121.6:443), so a new upstream release flips it at an identical tree.",
       "kind": "network"
     },
     {

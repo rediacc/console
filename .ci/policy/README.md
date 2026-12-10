@@ -40,7 +40,7 @@ not as a description of the code today.
 | `.cli-i18n-orphan-allowlist` | `scripts/gates/check-cli-i18n-key-usage.ts` `ORPHAN_ALLOWLIST` | root join |
 | `.dead-bash-allowlist` | `scripts/gates/check-dead-bash.ts` `ALLOWLIST` | env seam (`DEAD_BASH_ROOT`) over root join |
 | `.deps-upgrade-blocklist` | `scripts/gates/check-deps.ts` `BLOCKLIST_FILE`; the audit gate's `deps_blocklist_has()` | root join; **and a bare relative name** in `deps_blocklist_has` |
-| `.devcontainer-upgrade-blocklist` | `scripts/gates/check-devcontainer-pin-freshness.ts` `DEVCONTAINER_BLOCKLIST_FILE` | env seam over root join |
+| `.devcontainer-upgrade-blocklist` | `scripts/lib/pins/status.ts` `holdOf`, through each devcontainer leaf's `holds` in `.ci/config/pins.json` (check:ci-pin-freshness, since PLAN-tooling-code-reduction.md CR4c); written by `scripts/pins/pins.ts` `cmdHold` | the registry's repo-relative path, joined to the root (`PIN_FRESHNESS_ROOT` in a seamed test run) |
 | `.e2e-coverage-allowlist` | `scripts/gates/check-e2e-coverage.ts` `E2E_COV_ALLOWLIST` | env seam over root join |
 | `.embed-assets-upgrade-blocklist` | `scripts/gates/check-embed-asset-freshness.ts` `EMBED_BLOCKLIST_FILE` | env seam over root join |
 | `.go-deps-upgrade-blocklist` | `.ci/rediacc_ci/quality/go_deps.py` `BLOCKLIST_REL` | `policy_rel`, over what was a root join in the deleted `check-go-deps.sh` |

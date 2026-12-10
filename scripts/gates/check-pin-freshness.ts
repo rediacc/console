@@ -6,7 +6,7 @@
  *
  * WHY. Before this gate the toolchain pins (Go, npm, ruff, mypy, uv, shfmt, shellcheck,
  * actionlint, nfpm, wrangler, the Python test tools) and the devcontainer ARGs outside
- * check:ci-devcontainer-pins' list (staticcheck, goimports, codex, gemini-cli, bottom,
+ * the old devcontainer freshness gate's list (staticcheck, goimports, codex, gemini-cli, bottom,
  * agent-browser, openvscode-server) had agreement gates and nothing else: every copy of a
  * pin could agree with every other copy for a year while upstream moved on. The last Go
  * patch move surfaced only through govulncheck reds, and its sha256 lines were copied by hand.
@@ -16,7 +16,10 @@
  * WHICH LEAVES. A leaf of .ci/config/pins.json whose `source` is not `none` and whose
  * `gates` name none of FAMILY_GATES below. Those gates compare their own pins with upstream
  * (or, for breakpoint, own the vendored copy the pins live in), so judging their leaves here
- * too would be two verdicts for one pin. A leaf with `source: none` carries a BLOCKER reason
+ * too would be two verdicts for one pin. The devcontainer and real-provider leaves had such
+ * gates until PLAN-tooling-code-reduction.md CR4c retired both into this one; their drivers'
+ * own rules (the devcontainer go.mod judgement, the real-provider "no hold list") ride the
+ * drivers. A leaf with `source: none` carries a BLOCKER reason
  * in the registry, and check:ci-pin-registry validates it; it is counted here, by name.
  *
  * THE VERDICT, per leaf, is `npm run pins -- status <id>`'s (scripts/lib/pins/status.ts viewOf,
@@ -740,7 +743,9 @@ async function check(
 const STALE = 'toolchain:ruff';
 const DEFERRED = 'toolchain:mypy';
 const DOWN = 'toolchain:uv';
-const FAMILY = 'devcontainer:bw';
+const FAMILY = 'breakpoint:cloudflared';
+/** The family gate FAMILY's registry entry names (scripts/lib/pins/family-gates.ts). */
+const FAMILY_GATE = 'check:ci-breakpoint-drift';
 const NO_SOURCE = 'toolchain:node';
 /** The grace controls: a major line one day under and one day past the grace, a held one, an undatable one, and an undated hold. */
 const YOUNG = 'toolchain:pyyaml';
@@ -956,7 +961,7 @@ async function selftest(): Promise<number> {
     );
     add(
       'selection: a leaf whose gates name a freshness gate is left to it (control)',
-      sel.byFamily.some((f) => f.id === FAMILY && f.gate === 'check:ci-devcontainer-pins')
+      sel.byFamily.some((f) => f.id === FAMILY && f.gate === FAMILY_GATE)
     );
     add(
       'selection: a leaf with source none is counted, not judged',
@@ -1842,7 +1847,7 @@ function scopeOf(env: NodeJS.ProcessEnv): ReadonlySet<string> | null {
 
 /**
  * THE TEST SEAMS (PLAN-tooling-code-reduction.md CR4b). The devcontainer and real-provider pins were judged by
- * check:ci-devcontainer-pins and check:ci-real-provider-pins, each driven offline by its own seams; these three let
+ * two family gates of their own (retired in CR4c), each driven offline by its own seams; these three let
  * `.ci/rediacc_ci/tests/gates/test_gate_pin_freshness_families.py` drive this gate over the same cases:
  *   PIN_FRESHNESS_ROOT      a fixture tree judged INSTEAD of the console (its .ci/config/pins.json, the files its sites
  *                           read, its hold files, release-age.json and the major grace)
