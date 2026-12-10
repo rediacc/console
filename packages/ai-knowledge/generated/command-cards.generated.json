@@ -4766,9 +4766,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-08",
-        "sourceHash": "0d65f823162b85dbca18539d3523b22c8fb00b60aa740505582799063990c5aa"
+        "sourceHash": "c2fc7a88891ac59db4e846e58aa90956edf2c2dd1d428e1fe74127838775cfa3"
       },
-      "sourcesHash": "ac85e6f9ae20002eb0d13c530717eb89ea5b68c30da6410b664b5721ffe6641b"
+      "sourcesHash": "2f018ab3204b214b819593adc4dea60d7417d06f94af4e0526f9971d97a9a950"
     },
     "repo secret list": {
       "purpose": "Lists the secret keys of a repository and their modes.",
@@ -4798,9 +4798,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-08",
-        "sourceHash": "0d65f823162b85dbca18539d3523b22c8fb00b60aa740505582799063990c5aa"
+        "sourceHash": "c2fc7a88891ac59db4e846e58aa90956edf2c2dd1d428e1fe74127838775cfa3"
       },
-      "sourcesHash": "2bb02aef6d47211d1c2b4a99e5a4535d4bd609df5678356f07f604ea24666a4a"
+      "sourcesHash": "775de942db0e945b7c632d8f11d6d4e45b722919aca3620019c73a4f1a11082f"
     },
     "repo status": {
       "purpose": "Shows the status of a repository: mount state, Docker daemon, container count and disk usage.",
