@@ -28,4 +28,4 @@ Resolution: fixed dbcef3227b56971896217334226a5a91dbd3dd1f | d778be9d 2026-12-06
 Anchor: in-diff
 Claim: If the lock file was removed by release() between the arm's earlier read and the flock, `read_lock(me) or holder` falls back to the stale holder and line 113 recreates the lock with the exited timer's pid and the new until; nothing in the diff takes the guard in release(), so the race is not closed.
 Class: other
-Resolution: fixed dbcef3227b56971896217334226a5a91dbd3dd1f | d778be9d 2026-12-06T23:35:15Z
+Resolution: fixed 06b604d7ffce7513e22dc61809e2c53259b92ee0 | d778be9d 2026-12-10T02:06:35Z
