@@ -36,7 +36,6 @@ import { canonicalJson } from '@rediacc/shared/config-schema';
 import { type Command, Option } from 'commander';
 import { t } from '../i18n/index.js';
 import { shortFingerprint } from '../schema/fingerprint.js';
-import { isAgentEnvironment } from '../utils/agent-guard.js';
 import { configService } from '../services/config/config-resources.js';
 import { type AuditEventDraft, auditLog, readAuditLog } from '../services/core/audit-log.js';
 import {
@@ -53,6 +52,7 @@ import {
 } from '../services/repo/repo-secrets-store.js';
 import type { NextAction } from '../types/errors.js';
 import type { SecretMode } from '../types/index.js';
+import { isAgentEnvironment } from '../utils/agent-guard.js';
 import { excludes, rulesOn } from '../utils/command-rules.js';
 import {
   getOutputFormat,

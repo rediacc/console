@@ -98,11 +98,11 @@
  *   npx tsx scripts/gates/check-pin-freshness.ts --selftest  # fixture controls and mutants, offline
  */
 import fs from 'node:fs';
+import http from 'node:http';
+import type { AddressInfo } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
-import http from 'node:http';
-import type { AddressInfo } from 'node:net';
 import { emitFinding } from '../ci-runner/findings.js';
 import { parseBlockeredList, verifyAllBlockers } from '../lib/blocker-validator.js';
 import { type ControlCase, summarizeControls } from '../lib/controls.js';

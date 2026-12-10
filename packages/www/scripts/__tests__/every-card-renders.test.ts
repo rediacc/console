@@ -5,8 +5,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE_LOCALES } from '@rediacc/locales';
 import { describe, expect, it } from 'vitest';
-import { generate, loadGeneratedCards } from '../generate-cli-docs.js';
 import { resolveDocBody } from '../../src/utils/resolve-doc-body.js';
+import { generate, loadGeneratedCards } from '../generate-cli-docs.js';
 import { toAnchorId } from '../lib/cli-reference-catalog.js';
 
 const en = JSON.parse(
@@ -34,7 +34,9 @@ describe('every generated command card renders as an anchored section (R60, CT20
       for (const q of card.questions ?? []) expect(doc, `${key} question`).toContain(`- ${q}`);
       for (const f of card.for ?? []) expect(doc, `${key} for`).toContain(`- ${f}`);
       for (const n of card.notFor ?? []) {
-        expect(doc, `${key} notFor`).toContain(`[\`rdc ${n.use}\`](#${toAnchorId('local', n.use)})`);
+        expect(doc, `${key} notFor`).toContain(
+          `[\`rdc ${n.use}\`](#${toAnchorId('local', n.use)})`
+        );
       }
     }
   });
@@ -51,7 +53,9 @@ describe('every generated command card renders as an anchored section (R60, CT20
     const script = fileURLToPath(new URL('../generate-cli-docs.js', import.meta.url));
     const run = (c: object) => {
       fs.writeFileSync(file, JSON.stringify({ schema: 1, cards: c }));
-      return spawnSync(process.execPath, [script, '--check', '--cards', file], { encoding: 'utf-8' });
+      return spawnSync(process.execPath, [script, '--check', '--cards', file], {
+        encoding: 'utf-8',
+      });
     };
     try {
       const bad = run(orphan);
@@ -60,10 +64,14 @@ describe('every generated command card renders as an anchored section (R60, CT20
       expect(run({}).status).toBe(0);
 
       // 849b10ec.1: a `--cards` with no path never falls back to the committed cards.
-      const lone = spawnSync(process.execPath, [script, '--check', '--cards'], { encoding: 'utf-8' });
+      const lone = spawnSync(process.execPath, [script, '--check', '--cards'], {
+        encoding: 'utf-8',
+      });
       expect(lone.status).toBe(2);
       expect(lone.stderr).toContain('--cards needs a card file path');
-      const swallowed = spawnSync(process.execPath, [script, '--cards', '--check'], { encoding: 'utf-8' });
+      const swallowed = spawnSync(process.execPath, [script, '--cards', '--check'], {
+        encoding: 'utf-8',
+      });
       expect(swallowed.status).toBe(2);
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });

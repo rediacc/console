@@ -38,11 +38,16 @@ import {
 } from '../../packages/www/scripts/lib/cli-reference-catalog.js';
 import { scanShellText, scanSourceOptions, scanSourceText } from '../lib/command-path-checker.ts';
 // Shared stale-command-path detector (commands that no longer exist)
-import { correctedCommands, findCorrectedBoxes, maskCorrectedBoxes } from '../lib/corrected-box.ts';
-import { isPlanRecordFile, maskPlanBoxes } from '../lib/corrected-box.ts';
-import { onlyTracked, trackedFiles } from '../lib/tracked-files.ts';
+import {
+  correctedCommands,
+  findCorrectedBoxes,
+  isPlanRecordFile,
+  maskCorrectedBoxes,
+  maskPlanBoxes,
+} from '../lib/corrected-box.ts';
 // Shared positional-syntax detector (zero-positional commands)
 import { scanText as scanPositional } from '../lib/positional-cli-detector.ts';
+import { onlyTracked, trackedFiles } from '../lib/tracked-files.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..', '..');

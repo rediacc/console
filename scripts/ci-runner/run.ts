@@ -118,9 +118,9 @@ import {
 import { learnedSelftest } from './learned-selftest';
 import {
   grantFromEnv,
+  type LeaseRecord,
   leaseClientSelftest,
   leaseRecord,
-  type LeaseRecord,
   openLease,
   type RunnerLease,
 } from './lease-client';
