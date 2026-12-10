@@ -568,9 +568,28 @@ def _changed_since_debt(root, rel, debt):
     return C._git(root, "hash-object", "--", rel) != then
 
 
+def _gitlink_split(root, rel):
+    """(repo, path inside it) for `rel`: the submodule checkout and the path relative to it when `rel` lies under a gitlink (mode 160000) of `root`, else (root, rel).
+
+    A root `git log -- private/account/tests/x.ts` prints nothing, because the root history records only the gitlink, so a debt whose case was committed in a submodule could never discharge (debt triage #6ccdfc87).
+    """
+    for line in (C._git(root, "ls-files", "--stage") or "").splitlines():
+        meta, _tab, path = line.partition("\t")
+        if meta.startswith("160000 ") and rel.startswith(path.rstrip("/") + "/"):
+            sub = pathlib.Path(root) / path
+            return sub, rel[len(path.rstrip("/")) + 1 :]
+    return pathlib.Path(root), rel
+
+
+def _last_commit(root, rel, fmt):
+    """`git log -1 --format=<fmt> -- <rel>`, asked of the submodule that owns `rel` when it lies under a gitlink."""
+    repo, inner = _gitlink_split(root, rel)
+    return (C._git(repo, "log", "-1", "--format=" + fmt, "--", inner) or "").strip()
+
+
 def _committed_after(root, rel, at):
-    """The committer date of the last commit touching `rel` when it is later than `at`, else ""."""
-    out = (C._git(root, "log", "-1", "--format=%cI", "--", rel) or "").strip()
+    """The committer date of the last commit touching `rel` (in its submodule when it lies under a gitlink) when it is later than `at`, else ""."""
+    out = _last_commit(root, rel, "%cI")
     if not out:
         return ""
     try:
@@ -584,7 +603,7 @@ def _artifact_reachable(root, scripts, rel):
     """True unless `rel` is a check script (CHECK_SCRIPT_GLOBS) that nothing `npm run ci` runs. A unit test, an E2E case or an ops step is not a gate and needs no key; a gate that is defined but never run proves nothing."""
     if not any(fnmatch.fnmatch(rel, pat) for pat in CHECK_SCRIPT_GLOBS):
         return True
-    key = _gate_key(scripts, rel)
+    key = _gate_key(scripts, rel, root)
     if key and gate_reachable(scripts, key, root):
         return True
     if PYTEST_GATE_KEY in scripts and pytest_collects(rel, root):
@@ -641,16 +660,7 @@ def prove_debt(root, scripts, rel, debt, dirty):
 
 def _discharge_note(root, sig, rel):
     """The tick line of a discharged debt's item: `discharge:<sig8> <artifact>` plus checkable records: the artifact as a `path:1` file reference, and its last commit (`commit:<sha>`) when it has one. The completion-evidence check refuses a tick line that names only a path."""
-    try:
-        sha = subprocess.run(
-            ["git", "-C", str(root), "log", "-1", "--format=%h", "--", rel],
-            capture_output=True,
-            text=True,
-            timeout=20,
-            check=False,
-        ).stdout.strip()
-    except (OSError, subprocess.SubprocessError):
-        sha = ""
+    sha = _last_commit(root, rel, "%h")
     tail = "commit:%s" % sha if sha else "dirty-tree, not yet committed"
     return "discharge:%s %s:1 %s" % (sig[:8], rel, tail)
 
@@ -1327,8 +1337,39 @@ def _record_verdict(root, rel, digest, code, output=""):
     path.write_text(json.dumps(rows, indent=1, sort_keys=True), encoding="utf-8")
 
 
-def _gate_key(scripts, rel):
-    return next((k for k in sorted(scripts) if k.startswith("check:") and rel in scripts[k]), "")
+def _run_line_names(run, rel):
+    """Whether a manifest `run:` line runs `rel`: the path itself, or for a `.ci/rediacc_ci/**.py` module its `-m rediacc_ci.<dotted>` spelling."""
+    if rel in run:
+        return True
+    if rel.startswith(".ci/") and rel.endswith(".py"):
+        mod = rel[len(".ci/") : -len(".py")].replace("/", ".")
+        return re.search(r"-m\s+%s(?:\s|$)" % re.escape(mod), run) is not None
+    return False
+
+
+def _gate_key(scripts, rel, root=None):
+    """The gate that runs `rel`: a `check:*` package.json key whose command names it, else the id of a `gate: true` manifest entry whose `run:` line runs it. Since the CR2 refactors (7d74e8a7a2 and siblings) many gates run their command straight from the manifest with no npm key, and a key-only lookup could not reach them (debt triage #6ccdfc87)."""
+    key = next((k for k in sorted(scripts) if k.startswith("check:") and rel in scripts[k]), "")
+    if key or root is None:
+        return key
+    return next(
+        (
+            g["id"]
+            for g in sorted(_manifest_entries(root), key=lambda g: g["id"])
+            if g.get("gate") is True
+            and isinstance(g.get("run"), str)
+            and _run_line_names(g["run"], rel)
+        ),
+        "",
+    )
+
+
+def _gate_command(scripts, key, root):
+    """(argv, label) that runs gate `key`: `npm run --silent <key>` for a package.json key, else the manifest `run:` line under `sh -c` with node_modules/.bin on PATH (what npm would add)."""
+    if key in scripts:
+        return ["npm", "run", "--silent", key], "npm run %s" % key
+    run = next((g.get("run") for g in _manifest_entries(root) if g["id"] == key), "") or ""
+    return ["sh", "-c", 'PATH="$PWD/node_modules/.bin:$PATH"; ' + run], run
 
 
 def prove_cli(root):
@@ -1343,16 +1384,17 @@ def prove_cli(root):
                 continue
             if not (_is_dirty(rel, root) or _new_since_head(rel, root, "HEAD")):
                 continue
-            key = _gate_key(scripts, rel)
+            key = _gate_key(scripts, rel, root)
             if not key or not gate_reachable(scripts, key, root):
-                out.append("%s: skipped (no reachable check:* key runs it)" % rel)
+                out.append(
+                    "%s: skipped (no reachable check:* key or manifest run line runs it)" % rel
+                )
                 continue
-            res = wl_proc.run(
-                ["npm", "run", "--silent", key], cwd=str(root), timeout=REGGATE_TIMEOUT_S
-            )
+            argv, label = _gate_command(scripts, key, root)
+            res = wl_proc.run(argv, cwd=str(root), timeout=REGGATE_TIMEOUT_S)
             code = res.returncode
             _record_verdict(root, rel, digest, code, (res.stdout or "") + (res.stderr or ""))
-            out.append("%s via `npm run %s`: exit %d (recorded)" % (rel, key, code))
+            out.append("%s via `%s`: exit %d (recorded)" % (rel, label, code))
     return out or ["nothing to prove: no new or changed check script lacks a verdict"]
 
 
@@ -1393,7 +1435,7 @@ def prove_new_gate(root, scripts, state):
                 )
                 proven = True
                 continue
-            key = _gate_key(scripts, rel)
+            key = _gate_key(scripts, rel, root)
             if not key and PYTEST_GATE_KEY in scripts and pytest_collects(rel, root):
                 # Collected through pyproject.toml testpaths. The whole suite exceeds REGGATE_TIMEOUT_S, so like the other suites it is accepted on change once the key is shown reachable from `npm run ci`.
                 if not gate_reachable(scripts, PYTEST_GATE_KEY, root):
@@ -1422,15 +1464,16 @@ def prove_new_gate(root, scripts, state):
                 )
                 continue
             # The Stop hook never starts npm: it reads the verdict `wl_reggate.py --prove` recorded for this content hash. A gate with no recorded verdict is left unsettled (not written to gate_runs, so the next stop looks again) and the note names the command.
+            label = _gate_command(scripts, key, root)[1]
             code = recorded_verdict(root, rel, digest)
             if code is None:
                 notes.append(
-                    "%s: no recorded verdict for `npm run %s`; run `python3 .claude/hooks/stop/wl_reggate.py --prove`"
-                    % (rel, key)
+                    "%s: no recorded verdict for `%s`; run `python3 .claude/hooks/stop/wl_reggate.py --prove`"
+                    % (rel, label)
                 )
                 continue
             state["gate_runs"][rel] = {"hash": digest, "exit": code, "at": stamp}
-            notes.append("%s via `npm run %s`: exit %d (recorded verdict)" % (rel, key, code))
+            notes.append("%s via `%s`: exit %d (recorded verdict)" % (rel, label, code))
             if code == 0:
                 proven = True
     if not notes:

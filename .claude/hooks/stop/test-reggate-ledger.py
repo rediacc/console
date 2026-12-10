@@ -733,6 +733,143 @@ with tempfile.TemporaryDirectory() as td, scratch_store(td) as wl:
     check("...while the shell script still does not", "5656efef0101" in got, False)
 
 
+# --- 10. submodule history (debt triage #6ccdfc87): a case committed inside a submodule after the debt discharges it
+# A root `git log -- private/<sm>/<path>` prints nothing, because the root history records only the gitlink; nine debts whose covering test was committed in private/account or private/renet could never discharge.
+with tempfile.TemporaryDirectory() as td, scratch_store(td) as wl:
+    root = pathlib.Path(td)
+    git(root, "init", "-q")
+    sub = root / "private" / "sm"
+    sub.mkdir(parents=True)
+    git(sub, "init", "-q")
+    (sub / "tests").mkdir()
+    (sub / "tests" / "old.test.ts").write_text("// old case\n")
+    before = stamp(120)
+    git(sub, "add", "tests/old.test.ts")
+    git(
+        sub,
+        "commit",
+        "-q",
+        "-m",
+        "old case",
+        env={"GIT_COMMITTER_DATE": before, "GIT_AUTHOR_DATE": before},
+    )
+    _sub_head = subprocess.run(
+        ["git", "-C", str(sub), "rev-parse", "HEAD"], capture_output=True, text=True, check=True
+    ).stdout.strip()
+    git(root, "update-index", "--add", "--cacheinfo", "160000,%s,private/sm" % _sub_head)
+    git(root, "commit", "-q", "-m", "gitlink")
+    debt(
+        "0914-1",
+        "7777dddd8888",
+        "a submodule case committed after the debt",
+        60,
+        root,
+        artifact="private/sm/tests/new.test.ts",
+    )
+    debt(
+        "0914-1",
+        "9999eeee0000",
+        "a submodule case committed before the debt",
+        60,
+        root,
+        artifact="private/sm/tests/old.test.ts",
+    )
+    (sub / "tests" / "new.test.ts").write_text("// new case\n")
+    git(sub, "add", "tests/new.test.ts")
+    git(sub, "commit", "-q", "-m", "new case")
+    got = dict(R.discharge_scan(root, wl, "abcd1234", []))
+    check(
+        "a case committed in a submodule after the debt discharges it",
+        got.get("7777dddd8888"),
+        "private/sm/tests/new.test.ts",
+    )
+    check(
+        "CONTROL: a submodule case committed before the debt does not discharge",
+        "9999eeee0000" in got,
+        False,
+    )
+    _note = R._discharge_note(root, "7777dddd8888", "private/sm/tests/new.test.ts")
+    check(
+        "...and the tick line names the submodule commit",
+        re.search(r"commit:[0-9a-f]{4,}", _note) is not None,
+        True,
+    )
+
+
+# --- 11. key-less gates (debt triage #6ccdfc87): a gate the manifest runs with no package.json key is still reached
+# Since the CR2 refactors (7d74e8a7a2) many gates run their command straight from scripts/ci-runner/gates.lock.json; a lookup by npm key alone could not reach scripts/gates/check-gate-manifest.ts and its kin.
+with tempfile.TemporaryDirectory() as td, scratch_store(td) as wl:
+    root = pathlib.Path(td)
+    git(root, "init", "-q")
+    (root / "package.json").write_text(
+        json.dumps({"scripts": {"ci": "tsx scripts/ci-runner/run.ts"}})
+    )
+    (root / "scripts" / "ci-runner").mkdir(parents=True)
+    (root / "scripts" / "ci-runner" / "gates.lock.json").write_text(
+        json.dumps(
+            [
+                {"id": "check:ci-z", "run": "tsx scripts/gates/check-z.ts", "gate": True},
+                {
+                    "id": "check:ci-mod",
+                    "run": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.mod_probe",
+                    "gate": True,
+                },
+                {"id": "check:ci-off", "run": "tsx scripts/gates/check-off.ts", "gate": False},
+            ]
+        )
+    )
+    git(root, "add", "package.json", "scripts/ci-runner/gates.lock.json")
+    git(root, "commit", "-q", "-m", "seed")
+    debt(
+        "0914-1",
+        "abab1212cdcd",
+        "a key-less gate reached through its run line",
+        60,
+        root,
+        artifact="scripts/gates/check-z.ts",
+    )
+    debt(
+        "0914-1",
+        "cdcd3434efef",
+        "a gate whose manifest entry is not a gate",
+        60,
+        root,
+        artifact="scripts/gates/check-off.ts",
+    )
+    (root / "scripts" / "gates").mkdir(parents=True)
+    (root / "scripts" / "gates" / "check-z.ts").write_text("// gate\n")
+    (root / "scripts" / "gates" / "check-off.ts").write_text("// not a gate\n")
+    git(root, "add", "scripts/gates/check-z.ts", "scripts/gates/check-off.ts")
+    git(root, "commit", "-q", "-m", "gates")
+    got = dict(R.discharge_scan(root, wl, "abcd1234", []))
+    check(
+        "a key-less gate reached through its manifest run line discharges its debt",
+        got.get("abab1212cdcd"),
+        "scripts/gates/check-z.ts",
+    )
+    check(
+        "CONTROL: a run line on a `gate: false` entry does not discharge",
+        "cdcd3434efef" in got,
+        False,
+    )
+    _scripts = R.package_scripts(root)
+    check(
+        "a .ci module gate is found by its `-m rediacc_ci.<dotted>` run line",
+        R._gate_key(_scripts, ".ci/rediacc_ci/quality/mod_probe.py", root),
+        "check:ci-mod",
+    )
+    check(
+        "CONTROL: a module whose name only prefixes the run line's is not",
+        R._gate_key(_scripts, ".ci/rediacc_ci/quality/mod.py", root),
+        "",
+    )
+    check(
+        "the key-less gate runs its manifest command, not `npm run <id>`",
+        R._gate_command(_scripts, "check:ci-z", root)[1],
+        "tsx scripts/gates/check-z.ts",
+    )
+
+
 # R8's import count (agent/plans/PLAN-reggate-debt-collection.md R8, survey r93). The live tree read 138 materialized sigs against 69 open `reggate-debt:` items, which looked like double counting. Folding that tree said otherwise: 148 debts across the ledgers, 148 distinct sigs, 138 `materialize` records for 138 distinct sigs, each naming its own item (all 138 in the
 # store, one owner), and 69 of those debts since DISCHARGED, which ticks their items. The materialize side counts every debt ever materialized; `--list --open` counts only the unpaid ones. This fixture pins both halves: each debt is materialized and counted exactly once across several ledgers and a dotted side file, and the open items equal the materialized sigs minus the paid ones.
 def ledger_records_all():
