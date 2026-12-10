@@ -32510,6 +32510,34 @@
     }
   },
   {
+    "id": "check:ci-import-order",
+    "run": "tsx scripts/gates/check-import-order.ts --selftest && tsx scripts/gates/check-import-order.ts",
+    "gate": true,
+    "paths": [
+      ".ci/**",
+      ".github/actions/**",
+      ".gitignore",
+      "biome.json",
+      "eslint-rules/**",
+      "package.json",
+      "packages/**",
+      "private/account",
+      "scripts/**",
+      "vitest.config.mjs",
+      "workers/**"
+    ],
+    "pathsOrigin": "declared",
+    "leaves": [
+      "scripts/gates/check-import-order.ts"
+    ],
+    "ci": {
+      "kind": "step",
+      "workflow": ".github/workflows/ci-quality.yml",
+      "job": "quality-code",
+      "step": "Import order"
+    }
+  },
+  {
     "id": "check:ci-detect-wasm",
     "run": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.detect_wasm",
     "gate": true,
@@ -32535,20 +32563,6 @@
       "workflow": ".github/workflows/ci-quality.yml",
       "job": "quality-code",
       "step": "Gate declarations agree"
-    }
-  },
-  {
-    "id": "check:ci-import-order",
-    "run": "tsx scripts/gates/check-import-order.ts --selftest && tsx scripts/gates/check-import-order.ts",
-    "gate": true,
-    "leaves": [
-      "scripts/gates/check-import-order.ts"
-    ],
-    "ci": {
-      "kind": "step",
-      "workflow": ".github/workflows/ci-quality.yml",
-      "job": "quality-code",
-      "step": "Import order"
     }
   },
   {

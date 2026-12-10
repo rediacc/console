@@ -1167,7 +1167,7 @@ jobs:
         run: npm run check:ci-gate-cwd-independence
       - name: Gate declarations agree
         id: gate_check_ci_gen_gates
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 2) }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 3) }}
         run: npx tsx scripts/gen/gen-manifest.ts --gates --check
       - name: Gate mutations
         id: gate_check_ci_gate_mutations
@@ -1191,7 +1191,7 @@ jobs:
         run: PYTHONPATH=.ci python3 -m rediacc_ci.quality.greenlight_closures
       - name: Import order
         id: gate_check_ci_import_order
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 3) }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 2) }}
         run: npx tsx scripts/gates/check-import-order.ts --selftest && npx tsx scripts/gates/check-import-order.ts
       - name: Inline suppression markers
         id: gate_check_ci_inline_suppressions

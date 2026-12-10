@@ -1642,15 +1642,15 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     seconds: 2.3,
   },
   'check:ci-import-order': {
-    tracedAt: '2026-12-07T01:34Z',
-    tree: 'e5c5701187d9fe0f35000f87833d74e89637525d',
+    tracedAt: '2026-12-10T06:10Z',
+    tree: '7e2ba7e82de00d00a75248ed5d83c937c0d6580c',
     verdict: 'whole-tree',
     reason:
-      'exited 1 under the trace, so the read set may be partial; fix the gate or its environment and re-trace',
-    reads: 19216,
-    listed: 1035,
+      'reads untracked cache state (.ci/cache), so its verdict can move with no tracked input moving; a carry-exempt.json candidate',
+    reads: 19977,
+    listed: 1043,
     coveragePct: 100,
-    seconds: 25.8,
+    seconds: 20.7,
   },
   'check:ci-inline-suppressions': {
     tracedAt: '2026-11-24T09:06Z',

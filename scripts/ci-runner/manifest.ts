@@ -31031,6 +31031,33 @@ export const GATES: readonly GateSpec[] = [
       step: 'AI command cards cover every proxy-capable command',
     },
   },
+  // check:ci-import-order is a hand entry because `paths` is hand-only: a trace cannot narrow a biome walk (it reads about every tracked entry and walks the untracked .ci/cache tree), so the inputs are the globs biome.json includes, plus biome.json and the ignore file biome honours.
+  {
+    id: 'check:ci-import-order',
+    run: 'tsx scripts/gates/check-import-order.ts --selftest && tsx scripts/gates/check-import-order.ts',
+    gate: true,
+    paths: [
+      '.ci/**',
+      '.github/actions/**',
+      '.gitignore',
+      'biome.json',
+      'eslint-rules/**',
+      'package.json',
+      'packages/**',
+      'private/account',
+      'scripts/**',
+      'vitest.config.mjs',
+      'workers/**',
+    ],
+    pathsOrigin: 'declared',
+    leaves: ['scripts/gates/check-import-order.ts'],
+    ci: {
+      kind: 'step',
+      workflow: '.github/workflows/ci-quality.yml',
+      job: 'quality-code',
+      step: 'Import order',
+    },
+  },
   // >>> gen-gates: header-declared gates (npm run gen:gates -- --write; do not edit)
   {
     id: 'check:ci-detect-wasm',
@@ -31054,18 +31081,6 @@ export const GATES: readonly GateSpec[] = [
       workflow: '.github/workflows/ci-quality.yml',
       job: 'quality-code',
       step: 'Gate declarations agree',
-    },
-  },
-  {
-    id: 'check:ci-import-order',
-    run: 'tsx scripts/gates/check-import-order.ts --selftest && tsx scripts/gates/check-import-order.ts',
-    gate: true,
-    leaves: ['scripts/gates/check-import-order.ts'],
-    ci: {
-      kind: 'step',
-      workflow: '.github/workflows/ci-quality.yml',
-      job: 'quality-code',
-      step: 'Import order',
     },
   },
   {

@@ -1,7 +1,7 @@
 {
   "lane": "quality-code",
   "of": 4,
-  "generatedAt": "2026-12-09T23:48:20.085Z",
+  "generatedAt": "2026-12-10T06:15:14.495Z",
   "legs": [
     {
       "index": 1,
@@ -65,7 +65,7 @@
         "check:ci-paths-origin",
         "check:ci-docker-npm-pins",
         "check:ci-page-title-labels",
-        "check:ci-gen-gates"
+        "check:ci-import-order"
       ]
     },
     {
@@ -98,7 +98,7 @@
         "check:ci-max-lines",
         "check:ci-gate-contract",
         "check:ci-run-animation-coverage",
-        "check:ci-import-order"
+        "check:ci-gen-gates"
       ]
     },
     {
