@@ -129,3 +129,16 @@ def test_a_common_dir_that_is_not_dot_git_raises(monkeypatch, trees):
     )
     with pytest.raises(onboarding.OnboardingError, match=r"not a `\.git`"):
         onboarding.inventory_registry(linked)
+
+
+def test_the_git_call_runs_in_the_c_locale_so_the_not_a_repo_text_is_english(monkeypatch, tmp_path):
+    """The fallback matches git's English stderr; the call pins LC_ALL=C so a localized git cannot flip a plain non-git ROOT into a raise."""
+    seen: dict = {}
+
+    def fake(*_a, **kw):
+        seen.update(kw)
+        return subprocess.CompletedProcess([], 128, "", "fatal: not a git repository")
+
+    monkeypatch.setattr(onboarding.subprocess, "run", fake)
+    assert onboarding.inventory_registry(tmp_path) == tmp_path / REL
+    assert (seen.get("env") or {}).get("LC_ALL") == "C"

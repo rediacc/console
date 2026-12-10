@@ -766,6 +766,7 @@ def inventory_registry(root: pathlib.Path | None = None) -> pathlib.Path:
             text=True,
             check=False,
             timeout=30,
+            env={**os.environ, "LC_ALL": "C"},  # the fallback below reads git's English stderr
         )
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise OnboardingError(

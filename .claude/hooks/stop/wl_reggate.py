@@ -1339,11 +1339,12 @@ def _record_verdict(root, rel, digest, code, output=""):
 
 
 def _run_line_paths(run):
-    """The whole path tokens of a `run:` line: shlex words, else a whitespace split, each also with a leading `./` removed. A token only equals `rel` when it is that exact path, so `private/account/<rel>` never stands for `<rel>`."""
+    """The whole path tokens of a `run:` line: shlex words, else a whitespace split, plus the pieces of a word split on whitespace and `=` (a `sh -c "tsx <rel>"` body, a `--file=<rel>` value), each also with a leading `./` removed. A token only equals `rel` when it is that exact path, so `private/account/<rel>` never stands for `<rel>`."""
     try:
         words = shlex.split(run)
     except ValueError:
         words = run.split()
+    words = words + [part for w in words for part in re.split(r"[\s=]+", w) if part and part != w]
     return set(words) | {w[2:] for w in words if w.startswith("./")}
 
 
@@ -1383,7 +1384,7 @@ def _gate_command(scripts, key, root):
 
 
 def prove_cli(root):
-    """`wl_reggate.py --prove`: run each gate (`npm run <key>`, or for a gate with no key its manifest `run:` line through `sh -c`, see `_gate_command`) for every check script that is new or dirty relative to HEAD and has no recorded verdict at its content hash (a script changed in an earlier commit is skipped), and record each exit. The Stop hook only READS these verdicts (prove_new_gate), so a gate's minutes-long run never sits on the stop path (agent/plans/PLAN-tooling-speed.md D3). Returns the printed lines."""
+    """`wl_reggate.py --prove`: run each gate (`npm run <key>`, or for a gate that has no package.json key its manifest `run:` line through `sh -c`, see `_gate_command`; `_gate_key` returns a manifest gate id with no npm key) for every check script that is new or dirty relative to HEAD and has no recorded verdict at its content hash (a script changed in an earlier commit is skipped), and record each exit. The Stop hook only READS these verdicts (prove_new_gate), so a gate's minutes-long run never sits on the stop path (agent/plans/PLAN-tooling-speed.md D3). Returns the printed lines."""
     scripts = package_scripts(root)
     out = []
     for pat in CHECK_SCRIPT_GLOBS:

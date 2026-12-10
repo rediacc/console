@@ -65,3 +65,9 @@ def test_bare_ruff_command_is_a_need():
     found = CGP.scan_workflow(wf, "fixture")
     assert len(found) == 1
     assert "needs ruff" in found[0]
+
+
+def test_a_quoted_ampersand_before_the_package_still_provides_ruff():
+    assert _ruff_found('pip install --index-url "https://x?a=1&b=2" ruff') == []
+    assert _ruff_found("pip install --index-url 'https://x?a=1&b=2' ruff") == []
+    assert any("step 'ruff check .'" in f for f in _ruff_found('pip install "a&b" requests'))

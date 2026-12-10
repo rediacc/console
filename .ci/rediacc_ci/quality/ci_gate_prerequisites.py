@@ -164,7 +164,7 @@ def _step_provides_agent_browser(step: dict) -> bool:
 # --- ruff -------------------------------------------------------------------- Pip-installed per job by an "Install ruff" step; not preinstalled on a runner. Command-position anchored like agent-browser: `echo ruff` is prose.
 _RUFF_NEEDS_RE = re.compile(r"(^|[\n;&|(])\s*ruff(\s|$)")
 _RUFF_PROVIDE_RE = re.compile(
-    r"(pip3?|python3?\s+-m\s+pip|uv\s+tool|uv\s+pip)\s+install\b[^\n;&|]*[\"']?ruff(?![\w-])"
+    r"(pip3?|python3?\s+-m\s+pip|uv\s+tool|uv\s+pip)\s+install\b(?:\"[^\"\n]*\"|'[^'\n]*'|[^\n;&|\"'])*[\"']?ruff(?![\w-])"
 )
 
 

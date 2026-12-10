@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -56,11 +56,18 @@ describe('inquirer prompt types used by the CLI wrappers', () => {
   it('scans a new wrapper and every quote style in a fixture tree', async () => {
     const registered = await registeredTypes();
     const dir = mkdtempSync(join(tmpdir(), 'prompt-types-'));
-    mkdirSync(join(dir, 'deep'));
-    writeFileSync(join(dir, 'deep', 'new-wrapper.ts'), 'import inquirer from "inquirer";\nask({ type: "list" });\nask({ type: `rawlist` });\nask({ type: \'input\' });\n');
-    writeFileSync(join(dir, 'unrelated.ts'), "const x = { type: 'nope' };\n");
-    const found = typeLiterals(dir).map((t) => t.type);
-    expect(found).toEqual(['list', 'rawlist', 'input']);
-    expect(found.filter((t) => !registered.includes(t))).toEqual(expect.arrayContaining(['list']));
+    try {
+      mkdirSync(join(dir, 'deep'));
+      writeFileSync(
+        join(dir, 'deep', 'new-wrapper.ts'),
+        'import inquirer from "inquirer";\nask({ type: "zz-unregistered" });\nask({ type: `rawlist` });\nask({ type: \'input\' });\n'
+      );
+      writeFileSync(join(dir, 'unrelated.ts'), "const x = { type: 'nope' };\n");
+      const found = typeLiterals(dir).map((t) => t.type);
+      expect(found).toEqual(['zz-unregistered', 'rawlist', 'input']);
+      expect(found.filter((t) => !registered.includes(t))).toEqual(expect.arrayContaining(['zz-unregistered']));
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
