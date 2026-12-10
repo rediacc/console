@@ -1251,7 +1251,7 @@ def test_stale_note_rows_list_old_notes_whose_unblocker_moved() -> None:
     assert rows[0]["age"] >= BT.STALE_NOTE_MIN
 
 
-def def test_newest_step_log_reads_the_stamped_steps_file_and_its_report_stamps(
+def test_newest_step_log_reads_the_stamped_steps_file_and_its_report_stamps(
     tmp_path: pathlib.Path,
 ) -> None:
     main = tmp_path / "console"
