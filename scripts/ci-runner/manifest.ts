@@ -12801,9 +12801,9 @@ export const GATES: readonly GateSpec[] = [
     },
   },
   {
-    // THE STORE APP BUILDER, registered for the reason pins is: a hand-written package.json key counts against check:ci-package-key-budget. gate:false because it BUILDS the Android and iOS store app; the scheduler never runs it.
+    // THE STORE APP BUILDER, registered by its path because 214d96a0a0 retired its package.json key (check:ci-package-key-budget). gate:false because it BUILDS the Android and iOS store app; the scheduler never runs it.
     id: 'mobile',
-    run: 'npm run mobile',
+    run: 'tsx packages/mobile/scripts/mobile.ts',
     gate: false,
     leaves: ['packages/mobile/scripts/mobile.ts'],
     ci: {
@@ -12813,9 +12813,9 @@ export const GATES: readonly GateSpec[] = [
     },
   },
   {
-    // THE DOCS-PROOF TRIAGE COMMAND, registered for the reason pins is: a hand-written package.json key counts against check:ci-package-key-budget. gate:false because --triage calls a model and writes approval rows; the gate it wraps is check:ci-docs-proofs.
+    // THE DOCS-PROOF TRIAGE COMMAND, registered by its path because 214d96a0a0 retired its package.json key (check:ci-package-key-budget). gate:false because --triage calls a model and writes approval rows; the gate it wraps is check:ci-docs-proofs.
     id: 'docs:proof',
-    run: 'npm run docs:proof',
+    run: 'tsx scripts/docs-proof/cli.ts',
     gate: false,
     leaves: ['scripts/docs-proof/cli.ts'],
     ci: {

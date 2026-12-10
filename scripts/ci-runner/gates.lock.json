@@ -13235,7 +13235,7 @@
   },
   {
     "id": "mobile",
-    "run": "npm run mobile",
+    "run": "tsx packages/mobile/scripts/mobile.ts",
     "gate": false,
     "leaves": [
       "packages/mobile/scripts/mobile.ts"
@@ -13247,7 +13247,7 @@
   },
   {
     "id": "docs:proof",
-    "run": "npm run docs:proof",
+    "run": "tsx scripts/docs-proof/cli.ts",
     "gate": false,
     "leaves": [
       "scripts/docs-proof/cli.ts"
