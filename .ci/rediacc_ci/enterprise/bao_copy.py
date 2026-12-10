@@ -198,15 +198,18 @@ def copy_paths(
         raise CopyError("no bws project id")
     result = PathResult()
     picked: dict[str, str] = {}
+    seen: set[str] = set()
+    owner_of_path: dict[str, str] = {}
     for row in rows:
         if row.get("projectId") != project_id:
             continue
         key = str(row.get("key") or "")
-        if key in picked or key in result.paths:
+        if key in seen:
             raise CopyError(
                 "the project lists %s more than once; resolve the duplicate in Bitwarden first"
                 % key
             )
+        seen.add(key)
         if key.startswith(bws_env.PARKED_PREFIX):
             result.parked.append(key)
             continue
@@ -218,6 +221,12 @@ def copy_paths(
         if not value:
             result.empty.append(key)
             continue
+        if path in owner_of_path:
+            raise CopyError(
+                "%s and %s map to the same path %s; nothing was written"
+                % (owner_of_path[path], key, path)
+            )
+        owner_of_path[path] = key
         result.paths[key] = path
         picked[key] = value
     to_write: list[str] = []

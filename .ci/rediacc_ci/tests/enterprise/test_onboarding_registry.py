@@ -87,3 +87,45 @@ def test_every_claim_of_a_run_from_a_linked_tree_names_the_main_registry(monkeyp
         actions["deploy"](ctx)
     assert {k for k, _p in seen} == {"d1", "bucket", "queue", "script", "container"}
     assert {p for _k, p in seen} == {main / REL}
+
+
+def test_a_git_that_will_not_run_raises_instead_of_falling_back(monkeypatch, trees):
+    _main, linked = trees
+
+    def boom(*_a, **_k):
+        raise OSError("no git")
+
+    monkeypatch.setattr(onboarding.subprocess, "run", boom)
+    with pytest.raises(onboarding.OnboardingError, match="git did not run"):
+        onboarding.inventory_registry(linked)
+    monkeypatch.setattr(
+        onboarding.subprocess,
+        "run",
+        lambda *_a, **_k: (_ for _ in ()).throw(subprocess.TimeoutExpired("git", 30)),
+    )
+    with pytest.raises(onboarding.OnboardingError, match="TimeoutExpired"):
+        onboarding.inventory_registry(linked)
+
+
+def test_a_git_refusal_raises_instead_of_falling_back(monkeypatch, trees):
+    _main, linked = trees
+    monkeypatch.setattr(
+        onboarding.subprocess,
+        "run",
+        lambda *_a, **_k: subprocess.CompletedProcess(
+            [], 128, "", "fatal: detected dubious ownership"
+        ),
+    )
+    with pytest.raises(onboarding.OnboardingError, match="dubious ownership"):
+        onboarding.inventory_registry(linked)
+
+
+def test_a_common_dir_that_is_not_dot_git_raises(monkeypatch, trees):
+    _main, linked = trees
+    monkeypatch.setattr(
+        onboarding.subprocess,
+        "run",
+        lambda *_a, **_k: subprocess.CompletedProcess([], 0, "/x/.git/modules/sub\n", ""),
+    )
+    with pytest.raises(onboarding.OnboardingError, match=r"not a `\.git`"):
+        onboarding.inventory_registry(linked)

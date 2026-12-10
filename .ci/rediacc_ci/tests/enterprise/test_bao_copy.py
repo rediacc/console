@@ -238,3 +238,61 @@ def test_main_map_target_lists_under_the_admin_token(capsys: pytest.CaptureFixtu
     assert asked == [True]
     assert "3 mapped name(s), 1 unmapped, 1 parked" in out
     assert SENTINEL not in out + err
+
+
+def test_copy_paths_refuses_two_names_on_one_path_before_any_write() -> None:
+    kv = FakeKv()
+    rows = [row("ONE", SENTINEL + "1"), row("TWO", SENTINEL + "2")]
+    with pytest.raises(bao_copy.CopyError) as got:
+        bao_copy.copy_paths(
+            rows,
+            PROJECT,
+            lambda _name: "ci/release/SAME",
+            kv.read,
+            put_into(kv),
+            write=True,
+        )
+    assert "ONE and TWO map to the same path ci/release/SAME" in str(got.value)
+    assert kv.writes == []
+    assert SENTINEL not in str(got.value)
+
+
+@pytest.mark.parametrize(
+    "dup",
+    [
+        row("__PARKED", SENTINEL + "q"),
+        row("NOT_IN_MAP", SENTINEL + "q"),
+        row("EMPTY_ONE", ""),
+    ],
+)
+def test_copy_paths_refuses_a_duplicate_in_every_branch(dup: dict) -> None:
+    kv = FakeKv()
+    rows = [*RELEASE_ROWS, row("EMPTY_ONE", ""), dup]
+    with pytest.raises(bao_copy.CopyError, match="more than once"):
+        bao_copy.copy_paths(
+            rows, PROJECT, bao_copy.map_path_of(MAP), kv.read, put_into(kv), write=True
+        )
+    assert kv.writes == []
+
+
+def test_main_admin_target_lists_under_the_admin_token_and_writes_admin_paths(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    kv = FakeKv()
+    asked: list[bool] = []
+
+    def rows(admin: bool) -> list[dict]:
+        asked.append(admin)
+        return [row("CF_ROTATION_TOKEN", SENTINEL + "a1")]
+
+    rc = bao_copy.main(
+        ["--project", PROJECT, "--target", "admin", "--write"],
+        rows=rows,
+        bao=lambda: ({}, kv.read, put_into(kv)),
+    )
+    out, err = capsys.readouterr()
+    assert rc == 0
+    assert asked == [True]
+    assert kv.rows == {"admin/CF_ROTATION_TOKEN": SENTINEL + "a1"}
+    assert "admin/: 1" in out
+    assert SENTINEL not in out + err

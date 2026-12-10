@@ -756,7 +756,7 @@ def _cause(done: Any, label: str) -> str:
 def inventory_registry(root: pathlib.Path | None = None) -> pathlib.Path:
     """The cloud registry a live run writes: the main checkout's, found through ROOT's git common dir (ROOT defaults to the tree this code is in).
 
-    A live run starts from the proof tree or a lease, and a write into that tree's tracked `.ci/config/cloud-inventory.json` leaves it dirty: on 2026-12-10 an acme reapply from the proof tree renewed three `created_at` stamps there and the proof cycle's freeze step refused the dirty tree (#334e33f9). The main checkout is where registry rows are committed. A ROOT that is not a git tree keeps its own registry.
+    A live run starts from the proof tree or a lease, and a write into that tree's tracked `.ci/config/cloud-inventory.json` leaves it dirty: on 2026-12-10 an acme reapply from the proof tree renewed three `created_at` stamps there and the proof cycle's freeze step refused the dirty tree (#334e33f9). The main checkout is where registry rows are committed. A ROOT that is not a git tree keeps its own registry; any other git failure (a safe.directory refusal, a timeout, a common dir that is not `.git`) raises, because a silent fallback would write the dirty tree this function exists to prevent.
     """
     tree = root if root is not None else cf_inventory.CODE_ROOT
     try:
@@ -767,11 +767,24 @@ def inventory_registry(root: pathlib.Path | None = None) -> pathlib.Path:
             check=False,
             timeout=30,
         )
-    except (OSError, subprocess.TimeoutExpired):
-        return cf_inventory.inventory_path(tree)
-    common = pathlib.Path(got.stdout.strip()) if got.returncode == 0 else None
-    if common is None or common.name != ".git":
-        return cf_inventory.inventory_path(tree)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise OnboardingError(
+            "cannot find the main checkout's cloud registry from %s: git did not run (%s)"
+            % (tree, type(exc).__name__)
+        ) from None
+    if got.returncode != 0:
+        if "not a git repository" in (got.stderr or ""):
+            return cf_inventory.inventory_path(tree)
+        raise OnboardingError(
+            "cannot find the main checkout's cloud registry from %s: git rev-parse exited %d: %s"
+            % (tree, got.returncode, " ".join((got.stderr or "").strip().splitlines()[:1]))
+        )
+    common = pathlib.Path(got.stdout.strip())
+    if common.name != ".git":
+        raise OnboardingError(
+            "cannot find the main checkout's cloud registry from %s: the git common dir %s is not a `.git`"
+            % (tree, common)
+        )
     return cf_inventory.inventory_path(common.parent)
 
 
