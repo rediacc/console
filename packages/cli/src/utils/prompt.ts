@@ -74,6 +74,6 @@ export async function askChoice<V extends string>(
 ): Promise<V> {
   requireInteractive('Selection');
   const prompt = await getPrompt({ output: process.stderr });
-  const { answer } = await prompt([{ type: 'list', name: 'answer', message, choices }]);
+  const { answer } = await prompt([{ type: 'select', name: 'answer', message, choices }]);
   return answer as V;
 }
