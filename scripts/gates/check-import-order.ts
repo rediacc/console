@@ -57,11 +57,27 @@ function diagnosticPath(d: Diagnostic): string {
   return p?.file ?? '(unknown file)';
 }
 
-/** The files a biome JSON report names for a misordered import block. */
-export function misordered(report: Report): Verdict {
+interface BiomeOverride {
+  includes?: string[];
+  assist?: { actions?: { source?: { organizeImports?: { level?: string } } } };
+}
+
+/** The exact paths a biome config turns organizeImports off for: `--only=source/organizeImports` forces the action on every file and ignores those overrides, so the gate must honour them itself (persist-unification.test.ts keeps its config-redirect import first on purpose; review 6b2e53f5.1). */
+export function organizeImportsOff(config: { overrides?: BiomeOverride[] }): Set<string> {
+  const off = new Set<string>();
+  for (const o of config.overrides ?? []) {
+    if (o.assist?.actions?.source?.organizeImports?.level !== 'off') continue;
+    for (const inc of o.includes ?? []) off.add(inc);
+  }
+  return off;
+}
+
+/** The files a biome JSON report names for a misordered import block, leaving out the paths in `off`. */
+export function misordered(report: Report, off: Set<string> = new Set()): Verdict {
   const files = (report.diagnostics ?? [])
     .filter((d) => d.category === CATEGORY)
     .map(diagnosticPath)
+    .filter((f) => !off.has(f))
     .sort((a, b) => Number(a > b) - Number(a < b));
   const checked = (report.summary?.unchanged ?? 0) + (report.summary?.errors ?? 0);
   return { files, checked };
@@ -129,9 +145,23 @@ function selftest(): void {
     const clean = misordered(runBiome(tmp, ['ordered.ts']));
     if (clean.files.length !== 0) fail('an ordered import block was reported');
     console.log('  PASS  CONTROL: an ordered file alone is accepted');
+    const off = organizeImportsOff({
+      overrides: [
+        {
+          includes: ['planted.ts'],
+          assist: { actions: { source: { organizeImports: { level: 'off' } } } },
+        },
+      ],
+    });
+    if (misordered(runBiome(tmp, ['.']), off).files.length !== 0)
+      fail('a file whose override turns organizeImports off was reported');
+    if (misordered(runBiome(tmp, ['.']), organizeImportsOff({})).files.join() !== 'planted.ts')
+      fail('with no override the planted file was not reported');
+    console.log('  PASS  a file whose biome override turns organizeImports off is left alone');
     if (biomeMissingMessage('/nonexistent/biome', false) === null)
       fail('a missing biome binary produced no message');
-    if (biomeMissingMessage(BIOME, true) !== null) fail('a present biome binary produced a message');
+    if (biomeMissingMessage(BIOME, true) !== null)
+      fail('a present biome binary produced a message');
     console.log('  PASS  a missing biome binary is a loud failure, a present one is not');
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
@@ -139,8 +169,11 @@ function selftest(): void {
 }
 
 function main(): void {
-  if (dispatchSelftest('check-import-order', selftest, ' (3 controls)')) return;
-  const { files, checked } = misordered(runBiome(ROOT, ['.']));
+  if (dispatchSelftest('check-import-order', selftest, ' (4 controls)')) return;
+  const off = organizeImportsOff(
+    JSON.parse(fs.readFileSync(path.join(ROOT, 'biome.json'), 'utf8'))
+  );
+  const { files, checked } = misordered(runBiome(ROOT, ['.']), off);
   if (checked < MIN_FILES) {
     console.error(
       `✗ VACUOUS: biome checked ${checked} file(s), below the floor of ${MIN_FILES}; the include set in biome.json moved or collapsed.`
