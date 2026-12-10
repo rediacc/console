@@ -1549,6 +1549,12 @@ function readProcGroups():
 function startBusySampler(elasticIds: ReadonlySet<string>): {
   stop: () => void;
   busyCores: (id: string, fromMs: number, toMs: number) => number | undefined;
+  /** The span of the sampler's own readings that `busyCores` answers a window from (its newest tick at or before each end), so a judge can measure the truth over the span the sampler actually saw. */
+  coveredSpan: (
+    id: string,
+    fromMs: number,
+    toMs: number
+  ) => { from: number; to: number } | undefined;
 } {
   let clkTck = 100;
   try {
@@ -1595,29 +1601,40 @@ function startBusySampler(elasticIds: ReadonlySet<string>): {
       series.set(g.id, s);
     }
   };
+  // The span of samples a window is read from, and the busy-ms per ms rate over that span. The newest reading at or before each end; a window whose start predates the series, or whose end is more than one tick and a half stale, is not covered. A window inside one tick reads the rate of the tick span that holds it.
+  const cover = (
+    id: string,
+    fromMs: number,
+    toMs: number
+  ): { from: number; to: number; rate: number } | undefined => {
+    const s = series.get(id);
+    if (s === undefined) return undefined;
+    const before = (at: number): { t: number; ms: number } | undefined => {
+      let hit: { t: number; ms: number } | undefined;
+      for (const p of s) if (p.t <= at) hit = p;
+      return hit;
+    };
+    const a = before(fromMs);
+    const b = before(toMs);
+    if (a === undefined || b === undefined || toMs - b.t > 1500) return undefined;
+    if (b.t <= a.t) {
+      const next = s.find((p) => p.t > a.t);
+      if (next === undefined) return undefined;
+      return { from: a.t, to: next.t, rate: (next.ms - a.ms) / (next.t - a.t) };
+    }
+    return { from: a.t, to: b.t, rate: (b.ms - a.ms) / (b.t - a.t) };
+  };
   const timer = setInterval(take, 1000);
   timer.unref();
   return {
     stop: () => clearInterval(timer),
     busyCores: (id, fromMs, toMs) => {
-      const s = series.get(id);
-      if (s === undefined) return undefined;
-      // The newest reading at or before each end; a window whose start predates the series, or whose end is more than one tick and a half stale, is not covered.
-      const before = (at: number): { t: number; ms: number } | undefined => {
-        let hit: { t: number; ms: number } | undefined;
-        for (const p of s) if (p.t <= at) hit = p;
-        return hit;
-      };
-      const a = before(fromMs);
-      const b = before(toMs);
-      if (a === undefined || b === undefined || toMs - b.t > 1500) return undefined;
-      // A window inside one tick reads the rate of the tick span that holds it.
-      if (b.t <= a.t) {
-        const next = s.find((p) => p.t > a.t);
-        if (next === undefined) return undefined;
-        return ((next.ms - a.ms) / (next.t - a.t)) * (toMs - fromMs);
-      }
-      return ((b.ms - a.ms) / (b.t - a.t)) * (toMs - fromMs);
+      const c = cover(id, fromMs, toMs);
+      return c === undefined ? undefined : c.rate * (toMs - fromMs);
+    },
+    coveredSpan: (id, fromMs, toMs) => {
+      const c = cover(id, fromMs, toMs);
+      return c === undefined ? undefined : { from: c.from, to: c.to };
     },
   };
 }
@@ -1713,8 +1730,22 @@ async function fileAppears(file: string, ms: number): Promise<boolean> {
   return false;
 }
 
-/** A gate normally dies within well under a second of its runner being SIGKILLed; a host at load 15 has been seen to miss a fixed 3 s. The bound is generous on purpose: the control still fails when the gate truly survives, only later. */
+/** A gate normally dies within well under a second of its runner being SIGKILLed; a host at load 15 has been seen to miss a fixed 3 s. The bound is generous on purpose: the control still fails when the gate truly survives, only later. It is a base: `loadScaledMs` stretches it with the host's load. */
 const RUNNER_DEATH_BOUND_MS = 20_000;
+
+/** The base of the watchdog on a spawned runner, and of the waits for its gate to come up. */
+const RUNNER_WATCHDOG_MS = 30_000;
+
+/** Ceiling on the load stretch, so a runaway load average cannot turn a hung runner into an hour-long wait. */
+const LOAD_SCALE_MAX = 10;
+
+/**
+ * A wall-clock bound stretched by how oversubscribed the host is: `baseMs` on an idle machine, `baseMs * load1 / cores` when the one-minute load average exceeds the core count, capped at `LOAD_SCALE_MAX` times. A child runner is `node --import tsx` and its startup alone queues behind every runnable process, so at load 47 on 8 cores a fixed 30 s watchdog killed a healthy runner (2026-12-10: "still running after 30 s and was SIGKILLed", then "must exit 143, got null"). The controls keep their meaning: a runner that truly hangs still hits the stretched bound, only later. Pure so the selftest can drive it.
+ */
+export function loadScaledMs(baseMs: number, load1: number, cores: number): number {
+  const ratio = cores > 0 && Number.isFinite(load1) ? load1 / cores : 1;
+  return Math.round(baseMs * Math.min(LOAD_SCALE_MAX, Math.max(1, ratio)));
+}
 
 /** Poll until `pid` is gone; the elapsed ms when it went, or null when it was still alive at `boundMs`. */
 export async function waitGone(
@@ -1778,6 +1809,18 @@ async function runnerProcessSelftest(): Promise<{ assertions: number; failures: 
     if (!cond) failures.push(message);
   };
   if (process.platform === 'win32') return { assertions, failures };
+  // Read once at the top, while the host is as loaded as it is about to make the runners.
+  const scaled = (baseMs: number): number =>
+    loadScaledMs(baseMs, os.loadavg()[0] ?? 0, os.availableParallelism());
+  const watchdogMs = scaled(RUNNER_WATCHDOG_MS);
+  const deathBoundMs = scaled(RUNNER_DEATH_BOUND_MS);
+  require_(
+    loadScaledMs(30_000, 3, 8) === 30_000 &&
+      loadScaledMs(30_000, 47, 8) === 176_250 &&
+      loadScaledMs(30_000, 4_000, 8) === 30_000 * LOAD_SCALE_MAX &&
+      loadScaledMs(30_000, Number.NaN, 8) === 30_000,
+    'CONTROL loadScaledMs: an idle host keeps the base, load 47 on 8 cores stretches it 5.875x, a runaway load stops at the cap, and an unreadable load keeps the base'
+  );
   // A DEAD GATE THAT STILL ANSWERS kill(pid, 0). An exited child stays a zombie until its parent waits, and an orphaned gate's parent is whatever subreaper sits above the runner (the pins transaction's agent harness waits about once a second). Here node is that parent: the child exits, the event loop is held until the child has exited (polled through /proc on Linux, a fixed 300 ms pause elsewhere) so nothing reaps it, and the control line proves the plain probe would have called it alive. Red before processAlive: the timed-out gate check failed with "must be dead" under a lazy reaper while passing under an init that reaps at once.
   const zombie = spawn('true', [], { stdio: 'ignore' });
   const zPid = zombie.pid ?? Number.NaN;
@@ -1920,13 +1963,15 @@ async function runnerProcessSelftest(): Promise<{ assertions: number; failures: 
     const err: string[] = [];
     child.stdout?.on('data', (c: Buffer) => out.push(c.toString()));
     child.stderr?.on('data', (c: Buffer) => err.push(c.toString()));
-    // A WATCHDOG ON THE CHECK ITSELF: with the timer or the handler broken, this runner would wait on its hung gate forever and the selftest with it. 30 s is far past both cases' few seconds; on expiry the runner and the planted gate are SIGKILLed and the case fails by name.
+    // A WATCHDOG ON THE CHECK ITSELF: with the timer or the handler broken, this runner would wait on its hung gate forever and the selftest with it. 30 s, stretched by host load (`loadScaledMs`), is far past both cases' few seconds; on expiry the runner and the planted gate are SIGKILLed and the case fails by name.
     const done = new Promise<{ code: number | null; out: string; err: string }>((resolve) => {
       const dog = setTimeout(() => {
-        failures.push(`${name}: the runner was still running after 30 s and was SIGKILLed`);
+        failures.push(
+          `${name}: the runner was still running after ${Math.round(watchdogMs / 1000)} s and was SIGKILLed`
+        );
         child.kill('SIGKILL');
         killPidFile(pidFile);
-      }, 30_000);
+      }, watchdogMs);
       child.on('close', (code) => {
         clearTimeout(dog);
         resolve({ code, out: out.join(''), err: err.join('') });
@@ -1974,7 +2019,7 @@ async function runnerProcessSelftest(): Promise<{ assertions: number; failures: 
       ['--json', '--report-file', kReport],
       kPid
     );
-    const up = await fileAppears(sPid, 30_000);
+    const up = await fileAppears(sPid, watchdogMs);
     const sigGate = up ? Number(fs.readFileSync(sPid, 'utf8').trim()) : Number.NaN;
     require_(
       up && pidAlive(sigGate),
@@ -1982,7 +2027,7 @@ async function runnerProcessSelftest(): Promise<{ assertions: number; failures: 
     );
     signalled.child.kill('SIGTERM');
 
-    const kUp = await fileAppears(kPid, 30_000);
+    const kUp = await fileAppears(kPid, watchdogMs);
     const kGate = kUp ? Number(fs.readFileSync(kPid, 'utf8').trim()) : Number.NaN;
     require_(
       kUp && pidAlive(kGate),
@@ -2011,10 +2056,10 @@ async function runnerProcessSelftest(): Promise<{ assertions: number; failures: 
         'the gate still running at the kill has no row and the run has no end row: unfinished reads UNJUDGED, never red'
       );
     }
-    const goneAfter = await waitGone(kGate, RUNNER_DEATH_BOUND_MS, pidAlive);
+    const goneAfter = await waitGone(kGate, deathBoundMs, pidAlive);
     require_(
       Number.isInteger(kGate) && goneAfter !== null,
-      `a gate must die within ${RUNNER_DEATH_BOUND_MS / 1000} s of its runner being SIGKILLed (it normally takes well under 1 s; the bound only absorbs host load), pid ${kGate} was still alive after ${RUNNER_DEATH_BOUND_MS} ms`
+      `a gate must die within ${deathBoundMs / 1000} s of its runner being SIGKILLed (it normally takes well under 1 s; the bound only absorbs host load), pid ${kGate} was still alive after ${deathBoundMs} ms`
     );
     // THE PLANT: a gate that survives its runner (here a process in its own session, outside the watcher's group) must make waitGone report null, or the control above could never go red. Short bound; the plant is killed at once.
     const survivor = spawn('tail', ['-f', '/dev/null'], { stdio: 'ignore', detached: true });
@@ -2484,6 +2529,45 @@ async function coreReleaseSelftest(): Promise<string[]> {
   return failures;
 }
 
+/** How long the busy-sampler probe's workers run, and the window asked of the sampler inside that run (opens 2.5 s in, lasts 2 s). */
+const PROBE_RUN_MS = 5_200;
+const PROBE_WINDOW_FROM_MS = 2_500;
+const PROBE_WINDOW_MS = 2_000;
+
+/** One reading of the probe's workers: the epoch ms it was taken and their summed utime+stime ticks. */
+export interface ProbeSample {
+  ms: number;
+  ticks: number;
+}
+
+/**
+ * The cores the probe's workers averaged between two instants, by linear interpolation of their own sample series: the truth over the span the sampler actually read. Undefined when the span is under half a second (a rate over a sliver is noise), runs past the last sample (the probe did not see it), or the series is empty. A span that opens before the first sample reads that sample's ticks: the workers had only just started.
+ */
+export function probeAverage(
+  samples: readonly ProbeSample[],
+  fromMs: number,
+  toMs: number,
+  clkTck: number
+): number | undefined {
+  const first = samples[0];
+  const last = samples.at(-1);
+  if (first === undefined || last === undefined || toMs - fromMs < 500 || toMs > last.ms)
+    return undefined;
+  const at = (t: number): number => {
+    if (t <= first.ms) return first.ticks;
+    for (let i = 1; i < samples.length; i++) {
+      const lo = samples[i - 1] as ProbeSample;
+      const hi = samples[i] as ProbeSample;
+      if (t <= hi.ms)
+        return hi.ms === lo.ms
+          ? hi.ticks
+          : lo.ticks + ((hi.ticks - lo.ticks) * (t - lo.ms)) / (hi.ms - lo.ms);
+    }
+    return last.ticks;
+  };
+  return ((at(toMs) - at(fromMs)) * 1000) / clkTck / (toMs - fromMs);
+}
+
 /**
  * The comparison behind the busy sampler's selftest, pure so its negative controls can drive it. `avg` is the cores the probe's workers averaged in the window, measured in that window; `read` is what the sampler said for the same window. Returns the failure text, or undefined when the read fits. The read must sit within half to one and a half of the window's own average (plus 0.2), so contention that starves the workers shifts both sides; a window averaging under 0.05 cores cannot tell a reader from a dead one and fails loudly instead of passing.
  */
@@ -2530,16 +2614,18 @@ async function busySamplerSelftest(): Promise<string[]> {
   const SETSID = 'selftest:busy-setsid';
   const sampler = startBusySampler(new Set([BUSY, IDLE, SETSID]));
   const opts = { cwd: REPO_ROOT, mergeOutput: false };
-  // The window opens 2.5 s after the workers start and lasts 2 s, so the one-second sampler has a reading at or before each end even when its ticks slip under a loaded ci:quick (2026-11-27 ci:quick 20: a 1.3 s lead and a 1 s window read `no window` at load 30 and passed alone).
-  // The expectation is measured INSIDE the window the sampler is asked about: the probe script reads its own two workers' utime+stime from /proc/<pid>/stat (a direct read, not the sampler's group walk) at both ends of a two-second window and prints `startMs ticks endMs ticks`. A busy host starves the workers in that window and in the sampler's read of it alike, so contention moves both sides (2026-11-27: whole-life times said 0.69 cores while the window's last second held 0.33, and the old comparison failed a healthy reader).
+  // The window the sampler is asked about opens 2.5 s after the workers start and lasts 2 s, so the one-second sampler has a reading at or before each end even when its ticks slip under a loaded ci:quick (2026-11-27 ci:quick 20: a 1.3 s lead and a 1 s window read `no window` at load 30 and passed alone).
+  // The expectation is measured over the span the SAMPLER actually read, not over the window it was asked about. The probe script samples its own two workers' utime+stime from /proc/<pid>/stat (a direct read, not the sampler's group walk, in shell builtins only so a loaded host cannot stall a fork per sample) every 0.1 s and prints `S <epoch ms> <ticks>` lines; the judge interpolates that series over `coveredSpan`, the ticks the sampler's answer was computed between. Under load the sampler's ticks slip by seconds and workers run in bursts, so an expectation over the asked window and a reading over the slipped span disagree about the same machine (2026-12-10, load 47 on 8 cores: read 0.46 against 1.07). Both sides now cover one span.
   const probe = (prefix: string): string =>
-    `${prefix}yes >/dev/null & a=$!; ${prefix}yes >/dev/null & b=$!; sleep 2.5; ` +
-    `s1=$(date +%s%3N); x1=$(awk '{sub(/.*\\) /,""); t+=$12+$13} END {print t+0}' /proc/$a/stat /proc/$b/stat); sleep 2.0; ` +
-    `s2=$(date +%s%3N); x2=$(awk '{sub(/.*\\) /,""); t+=$12+$13} END {print t+0}' /proc/$a/stat /proc/$b/stat); ` +
-    `kill $a $b; wait 2>/dev/null; echo "PROBE $s1 $x1 $s2 $x2"`;
+    `${prefix}yes >/dev/null & a=$!; ${prefix}yes >/dev/null & b=$!; ` +
+    'rd() { st=$(<"/proc/$1/stat"); st=${st##*) }; set -- $st; r=$((${12}+${13})); }; ' +
+    'ms() { n=${EPOCHREALTIME/./}; n=$((n/1000)); }; ' +
+    `ms; t0=$n; echo "T0 $t0"; ` +
+    `while :; do ms; rd $a; x=$r; rd $b; echo "S $n $((x+r))"; [ $n -ge $((t0+${PROBE_RUN_MS})) ] && break; sleep 0.1; done; ` +
+    'kill $a $b; wait 2>/dev/null';
   const [busyRun, , detachedRun] = await Promise.all([
     execGate(syntheticSpec(BUSY, probe('')), opts),
-    execGate(syntheticSpec(IDLE, 'sleep 5.0'), opts),
+    execGate(syntheticSpec(IDLE, `sleep ${(PROBE_RUN_MS + 800) / 1000}`), opts),
     // The same two workers, each moved into its own session: their CPU leaves the gate's process group but not its parent chain.
     execGate(syntheticSpec(SETSID, probe('setsid ')), opts),
   ]);
@@ -2567,47 +2653,110 @@ async function busySamplerSelftest(): Promise<string[]> {
       'busy sampler: getconf CLK_TCK gave no tick rate, so the in-window average cannot be computed',
     ];
   }
-  // The window the script measured, and the cores its workers averaged in it. undefined when the script did not report (it died, or /proc was unreadable).
-  const measured = (out: string): { from: number; to: number; avg: number } | undefined => {
-    const m = /PROBE (\d+) (\d+) (\d+) (\d+)/.exec(out);
-    if (m === null) return undefined;
-    const [from, x1, to, x2] = [Number(m[1]), Number(m[2]), Number(m[3]), Number(m[4])];
-    if (to <= from) return undefined;
-    return { from, to, avg: ((x2 - x1) * 1000) / clkTck / (to - from) };
+  // The probe's own series and the T0 it printed; undefined when the script did not report (it died, or /proc was unreadable).
+  const parsed = (out: string): { t0: number; samples: ProbeSample[] } | undefined => {
+    const t0 = /^T0 (\d+)$/m.exec(out);
+    const samples: ProbeSample[] = [...out.matchAll(/^S (\d+) (\d+)$/gm)].map((m) => ({
+      ms: Number(m[1]),
+      ticks: Number(m[2]),
+    }));
+    return t0 === null || samples.length < 5 ? undefined : { t0: Number(t0[1]), samples };
   };
-  const rate = (id: string, w: { from: number; to: number }): number | undefined => {
-    const cores = sampler.busyCores(id, w.from, w.to);
-    return cores === undefined ? undefined : cores / (w.to - w.from);
+  // One verdict per probe: ask the sampler for the window, find the span it read from, and judge its answer against the workers' own average over that same span.
+  const judge = (
+    id: string,
+    out: string,
+    what: string
+  ): { read: number | undefined; avg: number; window: { from: number; to: number } } | string => {
+    const run = parsed(out);
+    if (run === undefined)
+      return `busy sampler: the ${what} probe printed no usable T0/S lines (stdout ${JSON.stringify(out.slice(0, 120))})`;
+    const from = run.t0 + PROBE_WINDOW_FROM_MS;
+    const to = from + PROBE_WINDOW_MS;
+    const span = sampler.coveredSpan(id, from, to);
+    if (span === undefined)
+      return `busy sampler: a gate running ${what} read no window for ${from}..${to}`;
+    const avg = probeAverage(run.samples, span.from, span.to, clkTck);
+    if (avg === undefined)
+      return `busy sampler: the ${what} probe cannot give an average over the sampler's span ${span.from}..${span.to} (${span.to - span.from} ms; probe ran ${run.samples[0]?.ms}..${run.samples.at(-1)?.ms})`;
+    // Read over the span the sampler used, so both sides cover the same instants.
+    const cores = sampler.busyCores(id, span.from, span.to);
+    return {
+      read: cores === undefined ? undefined : cores / (span.to - span.from),
+      avg,
+      window: span,
+    };
   };
   const failures: string[] = [];
-  const busyWin = measured(busyRun.stdout);
-  if (busyWin === undefined)
-    failures.push(
-      `busy sampler: the probe gate printed no PROBE line (stdout ${JSON.stringify(busyRun.stdout.slice(0, 120))}, stderr ${JSON.stringify(busyRun.stderr.slice(0, 120))})`
-    );
+  const busyJudged = judge(BUSY, busyRun.stdout, 'two yes workers');
+  if (typeof busyJudged === 'string') failures.push(busyJudged);
   else {
-    const verdict = busyReadVerdict(busyWin.avg, rate(BUSY, busyWin), 'two yes workers');
+    const verdict = busyReadVerdict(busyJudged.avg, busyJudged.read, 'two yes workers');
     if (verdict !== undefined) failures.push(verdict);
-  }
-  // Idle: read over the busy probe's window, and judged against that window's average as well, so a loaded host cannot make `sleep` look busy by a relative standard either.
-  if (busyWin !== undefined) {
-    const idleRead = rate(IDLE, busyWin);
-    if (idleRead === undefined || idleRead > Math.min(0.3, busyWin.avg / 3))
+    // Idle: read over the busy probe's span, and judged against that span's average as well, so a loaded host cannot make `sleep` look busy by a relative standard either.
+    const idleCores = sampler.busyCores(IDLE, busyJudged.window.from, busyJudged.window.to);
+    const idleRead =
+      idleCores === undefined
+        ? undefined
+        : idleCores / (busyJudged.window.to - busyJudged.window.from);
+    if (idleRead === undefined || idleRead > Math.min(0.3, busyJudged.avg / 3))
       failures.push(
         `CONTROL busy sampler: a gate running sleep must read about 0 busy cores, read ${idleRead === undefined ? 'no window' : idleRead.toFixed(2)}`
       );
   }
   // Review c428c052.1: workers that called setsid still count for their gate, or their cores would read idle and be released while they run.
-  const detachedWin = measured(detachedRun.stdout);
-  if (detachedWin === undefined)
-    failures.push('busy sampler: the setsid probe printed no PROBE line, so it measured nothing');
+  const detachedJudged = judge(SETSID, detachedRun.stdout, 'two setsid yes workers');
+  if (typeof detachedJudged === 'string') failures.push(detachedJudged);
   else {
     const verdict = busyReadVerdict(
-      detachedWin.avg,
-      rate(SETSID, detachedWin),
+      detachedJudged.avg,
+      detachedJudged.read,
       'two setsid yes workers'
     );
     if (verdict !== undefined) failures.push(verdict);
+  }
+  // The span judge itself, both directions: one core reads 1, a series that stops short of the span is refused, a span under half a second is refused, and a burst is read on its own span.
+  const line = [0, 1000, 2000, 3000].map((ms) => ({ ms: 1_000 + ms, ticks: ms / 10 }));
+  if (probeAverage(line, 1_500, 3_500, 100)?.toFixed(3) !== '1.000')
+    failures.push(
+      'CONTROL probeAverage: a series of one core must average 1.000 over an inner span'
+    );
+  if (probeAverage(line, 2_000, 5_000, 100) !== undefined)
+    failures.push('CONTROL probeAverage: a span running past the last sample must be refused');
+  if (probeAverage(line, 2_000, 2_300, 100) !== undefined)
+    failures.push('CONTROL probeAverage: a span under half a second must be refused');
+  const burst = [
+    { ms: 0, ticks: 0 },
+    { ms: 1_000, ticks: 0 },
+    { ms: 2_000, ticks: 200 },
+  ];
+  if (probeAverage(burst, 0, 1_000, 100) !== 0 || probeAverage(burst, 1_000, 2_000, 100) !== 2)
+    failures.push(
+      'CONTROL probeAverage: a starved span must read 0 and a bursting span 2, each on its own span'
+    );
+  // THE LOAD CASE ITSELF (2026-12-10, read 0.46 against 1.07): workers starved until 3 s then running two cores, a sampler whose ticks slipped to 1.0 s and 4.0 s. It reads 0.667 cores, which is exactly what the workers did over THAT span. Judged against the asked window 2.5..4.5 s (1.5 cores) a faithful reader fails; judged against its own span it passes; and a dead reader still fails against the span.
+  {
+    const slipped = Array.from({ length: 11 }, (_, i) => ({
+      ms: i * 500,
+      ticks: Math.max(0, i - 6) * 100,
+    }));
+    const wide = probeAverage(slipped, 2_500, 4_500, 100);
+    const own = probeAverage(slipped, 1_000, 4_000, 100);
+    if (
+      wide === undefined ||
+      own === undefined ||
+      busyReadVerdict(wide, own, 'control') === undefined
+    )
+      failures.push(
+        'CONTROL busy sampler: the asked-window expectation must reject a faithful read over a slipped span, or this case no longer reproduces the load failure'
+      );
+    else if (
+      busyReadVerdict(own, own, 'control') !== undefined ||
+      busyReadVerdict(own, 0, 'control') === undefined
+    )
+      failures.push(
+        'CONTROL busy sampler: against its own span a faithful read must pass and a dead read must fail'
+      );
   }
   // Negative control: the verdict must still fire for a sampler that reads zero, none, or far too much, and must not fire for a faithful read at any load. Without this the load-relative comparison could pass a dead reader.
   if (busyReadVerdict(0.69, 0, 'control') === undefined)
