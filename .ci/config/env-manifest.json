@@ -2650,9 +2650,6 @@
       ".ci/rediacc_ci/ops/rebind_code.py": [
         "REDIACC_BWS_PROFILES"
       ],
-      ".ci/rediacc_ci/ops/rebind_login.py": [
-        "REDIACC_BWS_PROFILES"
-      ],
       ".ci/rediacc_ci/ops/region_smoke.py": [
         "REDIACC_BWS_PROFILES"
       ],
@@ -3917,9 +3914,6 @@
       ".ci/rediacc_ci/tests/test_ops_mirror_config_store.py": [
         "*names[0]",
         "*names[1]",
-        "PATH"
-      ],
-      ".ci/rediacc_ci/tests/test_ops_rebind_login.py": [
         "PATH"
       ],
       ".ci/rediacc_ci/tests/test_path_trace_honest.py": [

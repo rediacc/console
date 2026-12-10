@@ -1236,7 +1236,6 @@
         "pytest:.ci/rediacc_ci/tests/test_ops_mirror_config_store.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_portal_captcha.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_probe_receipt_stability.py",
-        "pytest:.ci/rediacc_ci/tests/test_ops_rebind_login.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_repair_org_customer_ids.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_root_grants.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_service_bindings_audit.py",

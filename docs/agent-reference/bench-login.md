@@ -13,8 +13,6 @@ Four places carry this so a session does not have to remember it:
 - `block_settled_questions` refuses an AskUserQuestion asking the operator for an `eu-bench` authenticator code or login.
 - A bench token refused for a changed IP (TOKEN_IP_MISMATCH) rebinds itself: `./rdc.sh` exports `REDIACC_IP_REBIND_CODE_COMMAND` for `eu-bench`, `us-bench`, `asia-bench` and `bench`, and the CLI runs `.ci/rediacc_ci/ops/rebind_code.py` (executable, spawned by path) for the code, which it derives from the region's bench root TOTP seed in the vault, then retries the refused request.
 
-The same holds for a production config (`eu-remote`, `eu-edge`) whose token answers TOKEN_IP_MISMATCH: `PYTHONPATH=.ci python3 -m rediacc_ci.ops.rebind_login -- <rdc argv...>` derives the root account's code from `ROOT_TOTP_SEED` (the `root-login` profile) and runs `./rdc.sh <argv>` with it in `REDIACC_IP_REBIND_CODE`, which the CLI POSTs once when no terminal is attached. The code never reaches argv or output, and a refused code is a named CLI failure with no retry.
-
 The operator's door is narrower: a value still holding `PLACEHOLDER-operator-fills`, or a dead `bws` machine token (see `.ci/config/bws-rotation-notice.txt`).
 
 ## All three regions at once

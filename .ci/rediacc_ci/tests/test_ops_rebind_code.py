@@ -61,7 +61,7 @@ def test_waits_for_the_next_step_near_its_end(monkeypatch, capsys):
     assert capsys.readouterr().out == totp.code(SEED, at=CLOCK + 30.5) + "\n"
 
 
-@pytest.mark.parametrize("args", [[], ["eu-remote"], ["rediacc"], ["eu-bench", "extra"]])
+@pytest.mark.parametrize("args", [[], ["rediacc"], ["eu-bench", "extra"]])
 def test_refuses_an_unmapped_config_before_any_vault_read(capsys, args):
     rc = rebind_code.main(args, run=_never_run)
 

@@ -454,7 +454,7 @@ CASES = [
     inject(
         ("check_inject silent", ""),
         inject_json(
-            "./rdc.sh --config eu-remote machine status hostinger",
+            "./rdc.sh --config rediacc machine status hostinger",
             "this device's login is tied to another network address. Your IP address changed",
         ),
         "trapguard CONTROL: another config keeps human login and says nothing",

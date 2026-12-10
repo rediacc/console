@@ -1,6 +1,6 @@
 """The bench refusal hint (`.claude/hooks/stop/wl_benchblock.py`), a member of the post-bash pattern.
 
-EVERY FIRE CASE HAS A CONTROL that must stay silent: the same 403 from eu-remote, from GitHub, a bench command printing an unrelated 403, a document that quotes the block page, and output that already names the fix. The hosts come from `rediacc_hooks.wellknown`, never typed here, and the fix texts are pinned equal to their owners in `.ci`.
+EVERY FIRE CASE HAS A CONTROL that must stay silent: the same 403 from rediacc, from GitHub, a bench command printing an unrelated 403, a document that quotes the block page, and output that already names the fix. The hosts come from `rediacc_hooks.wellknown`, never typed here, and the fix texts are pinned equal to their owners in `.ci`.
 """
 
 from __future__ import annotations
@@ -131,7 +131,7 @@ def test_is_bench_command_both_directions():
     ):
         assert B.is_bench_command(cmd, hosts, configs), cmd
     for cmd in (
-        "./rdc.sh --config eu-remote machine list",
+        "./rdc.sh --config rediacc machine list",
         "./rdc.sh --config eu-bench-old machine list",
         "./rdc.sh --config bench2 machine list",
         "gh api repos/o/r --jq .bench",
@@ -224,7 +224,7 @@ def test_the_note_is_said_once_per_output():
     ("command", "stdout"),
     [
         # the same envelope from another config
-        ("./rdc.sh --config eu-remote machine list", CLI_STDOUT),
+        ("./rdc.sh --config rediacc machine list", CLI_STDOUT),
         # GitHub's own 403
         (
             "gh api repos/o/r/actions/secrets",
@@ -243,7 +243,7 @@ def test_the_note_is_said_once_per_output():
         ("./rdc.sh --config eu-bench machine list", CLI_STDOUT + B.sources().preflight),
     ],
     ids=[
-        "eu-remote",
+        "rediacc",
         "github",
         "plain-403",
         "success",
@@ -298,11 +298,11 @@ def test_the_eu_bench_ip_changed_refusal_names_login_bench():
 @pytest.mark.parametrize(
     ("command", "stdout"),
     [
-        ("./rdc.sh --config eu-remote machine status m1", LOGIN_REFUSAL),  # human login there
+        ("./rdc.sh --config rediacc machine status m1", LOGIN_REFUSAL),  # human login there
         ("npm run login:bench", LOGIN_REFUSAL + "\nrun npm run login:bench"),  # already told
         ("./rdc.sh --config eu-bench machine status m1", "Your IP is 192.0.2.1"),  # no marker
     ],
-    ids=["eu-remote", "already-told", "no-marker"],
+    ids=["rediacc", "already-told", "no-marker"],
 )
 def test_control_no_login_note(command, stdout):
     assert context(payload(command, stdout)) == ""

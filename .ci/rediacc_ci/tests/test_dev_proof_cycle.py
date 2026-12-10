@@ -35,14 +35,14 @@ PROXY_BOX = proof_cycle.LiveBox(
     PLAN_A, "aaaa0002", "bench", "proxy-ready", None, "bench-proxy-cache"
 )
 HOST_BOX = proof_cycle.LiveBox(
-    PLAN_B, "bbbb0001", "hostinger", "renet-live", "eu-remote", "renet-hash"
+    PLAN_B, "bbbb0001", "hostinger", "renet-live", "eu-bench", "renet-hash"
 )
 WWW_BOX = proof_cycle.LiveBox(PLAN_A, "aaaa0003", "bench", "www-smoke", None, "unrecorded")
 RENET = frozenset({"renet"})
 LADDER_WHY = "no-receipt: no vm:check receipt exists for tree cccccccccccc"
 # A ladder-charged box: its row needs the renet VM phase green first (`Fake(phases={"bbbb0002": RENET})`).
 LADDER_BOX = proof_cycle.LiveBox(
-    PLAN_B, "bbbb0002", "hostinger", "renet-ladder", "eu-remote", "renet-hash"
+    PLAN_B, "bbbb0002", "hostinger", "renet-ladder", "eu-bench", "renet-hash"
 )
 
 
@@ -380,12 +380,12 @@ VM_NEED_BOX = proof_cycle.LiveBox(
     "bbbb0003",
     "hostinger",
     "renet-ladder",
-    "eu-remote",
+    "eu-bench",
     "renet-hash",
     need="verified-vmcheck",
 )
 FREE_BOX = proof_cycle.LiveBox(
-    PLAN_B, "bbbb0004", "hostinger", "renet-ladder", "eu-remote", "renet-hash", need="none"
+    PLAN_B, "bbbb0004", "hostinger", "renet-ladder", "eu-bench", "renet-hash", need="none"
 )
 DEPLOY_NEED_BOX = proof_cycle.LiveBox(
     PLAN_A, "aaaa0004", "bench", "account-smoke", None, "bench-cache", need="bench-deploy"
@@ -1400,7 +1400,7 @@ Live-Proof: bench, hostinger -- the account worker on the eu bench and the renet
 - [ ] L1 [live] bench smoke
   Accept: live-proof bench account-smoke
 - [ ] L2 [live] hostinger renet
-  Accept: live-proof hostinger renet-live machine=eu-remote
+  Accept: live-proof hostinger renet-live machine=eu-bench
 - [ ] L3 [live, post-merge] after the merge
   Accept: live-proof bench account-smoke
 - [x] L4 [live] already done
@@ -1421,8 +1421,8 @@ def test_collect_boxes_reads_the_open_live_boxes(tmp_path):
     mine = [(b.plan, b.target, b.check, b.machine) for b in found]
     assert mine == [
         ("agent/plans/PLAN-fixture.md", "bench", "account-smoke", None),
-        ("agent/plans/PLAN-fixture.md", "hostinger", "renet-live", "eu-remote"),
-        ("agent/plans/PLAN-undeclared.md", "hostinger", "renet-live", "eu-remote"),
+        ("agent/plans/PLAN-fixture.md", "hostinger", "renet-live", "eu-bench"),
+        ("agent/plans/PLAN-undeclared.md", "hostinger", "renet-live", "eu-bench"),
     ]
     assert found[0].deploy == "bench-cache"
     # The ladder phases come from the live registry: account-smoke on bench waits for the account
@@ -1438,7 +1438,7 @@ def test_collect_boxes_reads_each_boxs_need(tmp_path):
     plans = tmp_path / "agent" / "plans"
     plans.mkdir(parents=True)
     text = PLAN_TEXT.replace(
-        "machine=eu-remote\n", "machine=eu-remote\n    Needs: verified-vmcheck\n", 1
+        "machine=eu-bench\n", "machine=eu-bench\n    Needs: verified-vmcheck\n", 1
     )
     (plans / "PLAN-fixture.md").write_text(text, encoding="utf-8")
     found = proof_cycle.collect_boxes(tmp_path, ["bench", "hostinger"])
@@ -2018,7 +2018,7 @@ def test_run_bench_preflight_is_silent_on_success(monkeypatch, capsys):
 NOT_LIVE_WHY = "NOT_VERIFIED not-live: the remote renet hash is not the local one"
 
 
-def same_check_boxes(machine="eu-remote"):
+def same_check_boxes(machine="hostinger-a"):
     return tuple(
         proof_cycle.LiveBox(
             PLAN_B, "cccc000%d" % n, "hostinger", "renet-live", machine, "renet-hash"
@@ -2064,7 +2064,7 @@ def test_control_a_pass_runs_every_box(repo):
 
 def test_a_not_live_verdict_is_not_carried_to_another_machine(repo):
     other = proof_cycle.LiveBox(
-        PLAN_B, "cccc0004", "hostinger", "renet-live", "eu-bench", "renet-hash"
+        PLAN_B, "cccc0004", "hostinger", "renet-live", "hostinger-b", "renet-hash"
     )
     boxes = (*same_check_boxes()[:2], other)
     fake, _rc, _out = hostinger_records(repo, boxes, {"cccc0001": 1}, {"cccc0001": NOT_LIVE_WHY})
@@ -2179,7 +2179,7 @@ def test_a_renet_hash_box_provisions_its_machine_first_and_once(repo):
     assert rc == 0, out
     calls = [c for c in fake.calls if c[0] in ("provision", "record")]
     assert calls == [
-        ("provision", "hostinger", "eu-remote"),
+        ("provision", "hostinger", "eu-bench"),
         ("record", "hostinger", "bbbb0001"),
         ("record", "hostinger", "bbbb0003"),
     ]
@@ -2191,7 +2191,7 @@ def test_a_renet_hash_box_provisions_its_machine_first_and_once(repo):
 
 def test_a_red_provision_reds_its_step_and_the_recorder_still_judges(repo):
     fake = Fake(repo.parent / "console-proof", boxes=(HOST_BOX,))
-    fake.provisions["eu-remote"] = (1, "renet on eu-remote is aaaa; `machine setup` exited 1")
+    fake.provisions["eu-bench"] = (1, "renet on eu-bench is aaaa; `machine setup` exited 1")
     rc, out = cycle(repo, fake, targets=["hostinger"])
     assert rc == 1
     assert step_of(out, "provision:hostinger") == ["provision:hostinger", "rc=1"]

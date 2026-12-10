@@ -3,7 +3,7 @@
  *
  * The local file of a remote-enabled config is a cache of server version `remote.cachedVersion`.
  * A pull used to replace it outright, so an edit made to the file by hand (three dead repo entries
- * removed from eu-remote.json, 2026-11-06) was undone by the next command with no word said.
+ * removed from a remote config file, 2026-11-06) was undone by the next command with no word said.
  *
  * Every successful pull now passes through `reconcileLocalEdits` before the cache is rewritten:
  *

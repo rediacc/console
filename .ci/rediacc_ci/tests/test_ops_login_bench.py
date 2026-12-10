@@ -724,7 +724,7 @@ def test_relogin_once_runs_the_regional_remedy_once_and_reports_its_rc(rc):
     [
         (["./rdc.sh", "--config", "eu-bench", "machine", "status", "hostinger"], True),
         (["./rdc.sh", "--config=eu-bench", "auth", "status"], True),
-        (["./rdc.sh", "--config", "eu-remote", "machine", "status", "hostinger"], False),
+        (["./rdc.sh", "--config", "rediacc", "machine", "status", "hostinger"], False),
         (["./rdc.sh", "machine", "status", "eu-bench"], False),
         (["./rdc.sh", "--config"], False),
     ],
@@ -1222,7 +1222,7 @@ def test_targets_config_reads_each_regional_selection(config, region):
     for argv in (["./rdc.sh", "--config", config, "x"], ["./rdc.sh", f"--config={config}"]):
         assert login_bench.targets_config(argv) is True
         assert login_bench.config_region(argv) == region
-    assert login_bench.config_region(["./rdc.sh", "--config", "eu-remote"]) is None
+    assert login_bench.config_region(["./rdc.sh", "--config", "rediacc"]) is None
 
 
 def test_the_remedy_names_the_region_it_logs_in():

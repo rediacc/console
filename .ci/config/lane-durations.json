@@ -1262,7 +1262,6 @@
     "pytest:.ci/rediacc_ci/tests/test_local_gates_red_waiver.py": 2015.4,
     "pytest:.ci/rediacc_ci/tests/test_input_hash_names_parity.py": 2735.4,
     "pytest:.ci/rediacc_ci/tests/test_ops_mail_events_ledger.py": 960.0,
-    "pytest:.ci/rediacc_ci/tests/test_ops_rebind_login.py": 52.5,
     "pytest:.ci/rediacc_ci/tests/test_ops_root_grants.py": 3512.3,
     "pytest:.ci/rediacc_ci/tests/test_ops_server_reports.py": 1382.6,
     "pytest:.ci/rediacc_ci/tests/test_path_trace.py": 11616.8,

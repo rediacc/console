@@ -207,19 +207,10 @@ BENCH_LOGIN_ASK = (
 )
 # Addressed to the operator, or asking leave: without it "Is the bench TOTP derivation RFC 6238?" is a fact question and "Should the bench login flow support us-bench?" a design one, and both pass.
 BENCH_ASK_SHAPE = r"(^|[^a-z])(you|your|please|operator|(should|shall|may|can) (i|we))([^a-z]|$)"
-# The vault is the operator's genuine door; `login_bench` (the module, not the npm script) is a design discussion about the tool. A sentence naming eu-remote opens this door only when it is not aimed at bench (BENCH_LOGIN_AIMED below): it is then about the config only the operator's authenticator opens, and `login:bench` is no answer to it (a 2026-11-04 question about eu-remote reads was refused here).
+# The vault is the operator's genuine door; `login_bench` (the module, not the npm script) is a design discussion about the tool.
 BENCH_OPERATOR_DOOR = (
     r"placeholder|seed|bitwarden|(^|[^a-z])bws([^a-z]|$)|vault|machine token|rotate|login_bench"
 )
-EU_REMOTE_DOOR = r"(^|[^a-z0-9_-])eu-remote([^a-z0-9_-]|$)"
-# An eu-remote sentence that still aims the login or code at bench is the bench ask with eu-remote only as a comparison (a log-into-eu-bench ask ending "same as eu-remote", review bcee4974.1), so the eu-remote door does not open for it.
-BENCH_LOGIN_AIMED = (
-    r"(re-?)?(log|sign)(ging|ged|ing|ed)?[ -]?((it|me|us|back) +)*in(to| to)? (the )?((?:eu|us|asia)-bench|bench)([^a-z0-9_-]|$)"
-    r"|re-?auth[a-z]* (the )?((?:eu|us|asia)-bench|bench)([^a-z0-9_-]|$)"
-    r"|(^|[^a-z0-9_-])((?:eu|us|asia)-bench|bench)('s)? (login|totp|authenticator|2fa|otp|verification code|code)"
-    r"|(totp|authenticator|2fa|otp|code) (code )?(for|of|from) (the )?((?:eu|us|asia)-bench|bench)([^a-z0-9_-]|$)"
-)
-
 _ASCII_LOWER = str.maketrans("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz")
 
 NO_JQ = (
@@ -445,15 +436,8 @@ def _bench_login(text):
     if not re.search(BENCH_NAMED, text) or not re.search(BENCH_ASK_SHAPE, text):
         return None
     sentences = re.split(r"(?<=[.?!])\s+", text)
-    # The config named is eu-remote and no sentence aims a login or code at bench: bench is only the other config, and the authenticator sentence may not repeat the config's name (worklist eca3243c, a production eu-remote question refused for naming the IP-rebind authenticator).
-    if re.search(EU_REMOTE_DOOR, text) and not any(
-        re.search(BENCH_LOGIN_AIMED, sentence) for sentence in sentences
-    ):
-        return None
     for sentence in sentences:
         if re.search(BENCH_OPERATOR_DOOR, sentence):
-            continue
-        if re.search(EU_REMOTE_DOOR, sentence) and not re.search(BENCH_LOGIN_AIMED, sentence):
             continue
         ask = re.search(BENCH_LOGIN_ASK, sentence)
         if ask:

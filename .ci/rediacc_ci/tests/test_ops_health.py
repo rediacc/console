@@ -1390,7 +1390,7 @@ def test_every_bench_config_gets_the_hint(config):
 @pytest.mark.parametrize(
     ("config", "stdout"),
     [
-        ("eu-remote", ERR_ENVELOPE),  # a 403 from another config is not the bench allowlist
+        ("rediacc", ERR_ENVELOPE),  # a 403 from another config is not the bench allowlist
         (None, ERR_ENVELOPE),  # the default config is not bench
         ("eu-bench", FOREIGN_FAILURE),  # a bench failure that is not a 403
         ("eu-bench-old", ERR_ENVELOPE),  # another config whose name merely contains bench
@@ -1413,7 +1413,7 @@ def test_bench_hint_helper_both_directions():
     assert oh.bench_hint("eu-bench", "HTTP/2 403") == oh.BENCH_403_MAYBE_HINT
     assert oh.bench_hint("bench", "GENERAL_ERROR: HTTP 403") == oh.BENCH_403_MAYBE_HINT
     assert oh.bench_hint("eu-bench", "processed 403 items") == ""
-    assert oh.bench_hint("eu-remote", "GENERAL_ERROR: HTTP 403") == ""
+    assert oh.bench_hint("rediacc", "GENERAL_ERROR: HTTP 403") == ""
     assert oh.bench_hint(None, "GENERAL_ERROR: HTTP 403") == ""
 
 

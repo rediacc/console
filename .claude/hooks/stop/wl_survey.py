@@ -147,7 +147,7 @@ TARGET_WORDS = {
         re.IGNORECASE,
     ),
     "prod": re.compile(
-        r"release:local|(?<![\w-])(?:production|prod|eu-remote)(?![\w-])"
+        r"release:local|(?<![\w-])(?:production|prod)(?![\w-])"
         r"|--channel[ =](?:edge|stable)",
         re.IGNORECASE,
     ),
