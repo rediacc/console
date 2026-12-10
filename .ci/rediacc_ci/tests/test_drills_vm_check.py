@@ -5390,7 +5390,7 @@ def test_a_verified_receipt_takes_no_merge(tmp_path: pathlib.Path) -> None:
     rc, out = run_merge(tmp_path, world, "--only", "V1.2")
     assert rc == vm_check.EXIT_NOT_VERIFIED, out
     assert "--only refused before touching any fleet" in out, out
-    assert "only a FAILED receipt takes an --only run" in out, out
+    assert "is VERIFIED, and only a FAILED receipt, or a NOT_VERIFIED one" in out, out
     assert archived(world) == before
 
 
@@ -7694,3 +7694,230 @@ def test_a_gateway_teardown_revives_in_a_proof_tree_stops_with_the_run(
     assert rc == vm_check.EXIT_VERIFIED, out
     assert len(account.restarts) == 2, account.restarts
     assert (account.detached, account.owned) == (2, 0)
+
+
+# ----------------------------------------------------------------------------- a leg left unproven by infrastructure (PR-TASK a43284ad)
+
+
+def _not_verified_receipt(rows: list[dict[str, Any]], **over: Any) -> dict[str, Any]:
+    """A NOT_VERIFIED receipt as a full run leaves it when every leg but one external leg was proven: `area-not-verified`, a clean teardown, the renet phase run."""
+    return {
+        "status": receipt_mod.NOT_VERIFIED,
+        "tree": TREE,
+        "runId": "vmc-base",
+        "reason": {"class": "area-not-verified", "detail": "1 area leg(s) not proven"},
+        "teardown": {"ok": True, "leftovers": []},
+        "phases": {
+            "renet": {"required": True, "ran": True},
+            "account": {"required": False, "ran": False},
+        },
+        "steps": rows,
+        "areas": {
+            "multi-vm": {
+                "legs": [
+                    {
+                        "id": "multi-machine-11",
+                        "kind": "external",
+                        "status": "not-verified",
+                        "detail": "x",
+                    }
+                ]
+            }
+        },
+        **over,
+    }
+
+
+_NV_LEG = {
+    "id": "X.multi-machine-11",
+    "verdict": "FAIL",
+    "outcome": "not-verified",
+    "desc": "multi-vm/multi-machine-11 on fleet two-workers: the fleet could not be brought up",
+}
+_OK_ROWS = [{"id": s, "verdict": "ok", "desc": s} for s in ("P0", "P1", "V1.1", "U1")]
+
+
+def test_a_not_verified_receipt_whose_only_shortfall_is_an_infra_leg_is_rerun_and_merges_to_verified(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """vm:check vmc-12100154-955c6c: every leg proven but one, whose two-workers fleet refused to start ("Refusing to start VMs: the 21504 MB they need ..."), so the receipt is NOT_VERIFIED `area-not-verified`. `--failed` reruns exactly that leg (no battery step, no fork) and the merge makes the receipt VERIFIED, one the push guard admits."""
+    rc, out, receipt = run_areas(
+        tmp_path, monkeypatch, make_world(tmp_path, ops_up_rc=1), {"multi-vm"}
+    )
+    assert rc == vm_check.EXIT_NOT_VERIFIED, out
+    assert receipt["reason"]["class"] == "area-not-verified", receipt["reason"]
+    assert _rows(receipt, "X.multi-machine-11")[0]["outcome"] == "not-verified"
+    # The guard reads it as no admission, so the push stays blocked.
+    assert not receipt_mod.admit(tmp_path / "repo", TREE, DIGEST, {"renet"}).ok
+    world = make_world(tmp_path, running=TWO_WORKERS)
+    rc, out, _record = run_check(tmp_path, world, "--failed")
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert "--failed reruns multi-machine-11 from receipt %s" % receipt["runId"] in out, out
+    assert "merged into the NOT_VERIFIED receipt of tree" in out, out
+    assert not [c for c in world.rdc_calls() if c[:2] == ["repo", "fork"]], "no battery step reran"
+    assert len(world.bash_cmds) == 2, world.bash_cmds
+    merged = archived(world)
+    assert merged["status"] == receipt_mod.VERIFIED, merged["reason"]
+    assert merged["reason"] is None
+    assert merged["merged"][-1]["steps"] == ["X.multi-machine-11"], merged["merged"]
+    assert _leg(merged, "multi-vm", "multi-machine-11")["status"] == "ok"
+    # The merged receipt is one the push guard reads with no new field: it validates and admits.
+    assert receipt_mod.validate(merged) == [], receipt_mod.validate(merged)
+    assert set(merged) - set(receipt) == {"merged"}, set(merged) - set(receipt)
+    assert receipt_mod.admit(world.root, TREE, DIGEST, {"renet"}).ok
+
+
+def test_only_names_just_the_legs_a_not_verified_receipt_left_unproven(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """`--only` on that NOT_VERIFIED receipt takes the unproven leg and nothing else: a battery step is refused before any fleet work. CONTROL: the leg itself starts."""
+    run_areas(tmp_path, monkeypatch, make_world(tmp_path, ops_up_rc=1), {"multi-vm"})
+    world = make_world(tmp_path, running=TWO_WORKERS)
+    rc, out = run_merge(tmp_path, world, "--only", "V1.2")
+    assert rc == vm_check.EXIT_NOT_VERIFIED, out
+    assert "--only refused before touching any fleet" in out, out
+    assert (
+        "takes only a rerun of the external legs it left not-verified (multi-machine-11), not V1.2"
+        in out
+    ), out
+    assert world.rdc_calls() == []
+    world = make_world(tmp_path, running=TWO_WORKERS)
+    rc, out = run_merge(tmp_path, world, "--only", "multi-machine-11")
+    assert "refused before touching any fleet" not in out, out
+    assert rc == vm_check.EXIT_VERIFIED, out
+
+
+def test_a_not_verified_receipt_for_a_non_leg_reason_stays_refused_before_any_fleet_work(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The same receipt with another NOT_VERIFIED class (an agent-guard refusal) is not a leg shortfall: `--failed` and `--only` refuse it by name and touch nothing."""
+    _rc, _out, receipt = run_areas(
+        tmp_path, monkeypatch, make_world(tmp_path, ops_up_rc=1), {"multi-vm"}
+    )
+    receipt["reason"] = {"class": "agent-policy-refused", "detail": "refused: grand repo"}
+    receipt_mod.write(tmp_path / "repo", receipt)
+    for argv in (("--failed",), ("--only", "multi-machine-11")):
+        world = make_world(tmp_path, running=TWO_WORKERS)
+        rc, out = run_merge(tmp_path, world, *argv)
+        assert rc == vm_check.EXIT_NOT_VERIFIED, out
+        assert "refused before touching any fleet" in out, out
+        assert "NOT_VERIFIED agent-policy-refused" in out, out
+        assert world.rdc_calls() == [], world.rdc_calls()
+
+
+@pytest.mark.parametrize(
+    ("receipt", "want"),
+    [
+        (
+            _not_verified_receipt([*_OK_ROWS, _NV_LEG], reason={"class": "teardown-failed"}),
+            "NOT_VERIFIED teardown-failed",
+        ),
+        (
+            _not_verified_receipt([*_OK_ROWS, _NV_LEG], reason={"class": "phase-not-run"}),
+            "NOT_VERIFIED phase-not-run",
+        ),
+        (
+            _not_verified_receipt(
+                [*_OK_ROWS, _NV_LEG], teardown={"ok": False, "leftovers": ["fork x"]}
+            ),
+            "left resources behind",
+        ),
+        (
+            _not_verified_receipt(
+                [*_OK_ROWS, _NV_LEG, {"id": "--", "verdict": "FAIL", "desc": "stopped"}]
+            ),
+            "stopped part-way",
+        ),
+        (
+            _not_verified_receipt(
+                [*_OK_ROWS, _NV_LEG],
+                phases={"renet": {"required": True, "ran": False}, "account": {}},
+            ),
+            "did not run the required renet phase",
+        ),
+        (
+            _not_verified_receipt(
+                [*_OK_ROWS, {"id": "V1.2", "verdict": "skip", "desc": "skipped"}, _NV_LEG]
+            ),
+            "has V1.2, which is not an external leg left not-verified",
+        ),
+        (
+            _not_verified_receipt([*_OK_ROWS, {**_NV_LEG, "outcome": None}]),
+            "has X.multi-machine-11, which is not an external leg left not-verified",
+        ),
+        (_not_verified_receipt(list(_OK_ROWS)), "names no external leg left not-verified"),
+        (
+            _not_verified_receipt(
+                [*_OK_ROWS, _NV_LEG],
+                areas={
+                    "backup": {
+                        "legs": [
+                            {
+                                "id": "backup-drills",
+                                "kind": "receipt",
+                                "status": "not-verified",
+                                "detail": "x",
+                            }
+                        ]
+                    }
+                },
+            ),
+            "backup/backup-drills (receipt not-verified)",
+        ),
+    ],
+)
+def test_leg_rerun_refusal_keeps_every_refusal_that_guards_correctness(
+    receipt: dict[str, Any], want: str
+) -> None:
+    why = vm_check.leg_rerun_refusal(receipt)
+    assert why is not None, receipt
+    assert want in why, why
+    ids, said = vm_check.failed_rerun_ids(receipt, TREE)
+    assert ids == frozenset()
+    assert want in said, said
+
+
+def test_leg_rerun_refusal_admits_one_infra_leg_and_failed_rerun_ids_names_it() -> None:
+    """CONTROL of the refusals above: the same receipt with nothing but the not-verified leg is admitted, and `--failed` names that leg alone."""
+    receipt = _not_verified_receipt([*_OK_ROWS, _NV_LEG, {"id": "T", "verdict": "ok"}])
+    assert vm_check.leg_rerun_refusal(receipt) is None
+    assert vm_check.failed_rerun_ids(receipt, TREE) == (frozenset({"multi-machine-11"}), "")
+
+
+def test_a_failed_receipt_with_a_not_verified_leg_keeps_the_failed_rules() -> None:
+    """A real failed assertion mixed with a leg left not-verified makes the receipt FAILED: `--failed` takes it under the FAILED rules (every FAIL and skip row, the leg included), never the leg-only path, and the merge is `vm_tier.merge_refusal`'s."""
+    receipt = _receipt_with(
+        [("P0", "ok"), ("V1.2", "FAIL"), ("X.multi-machine-11", "FAIL"), ("T", "ok")]
+    )
+    receipt["steps"][2]["outcome"] = "not-verified"
+    assert vm_check.failed_rerun_ids(receipt, TREE) == (
+        frozenset({"V1.2", "multi-machine-11"}),
+        "",
+    )
+    assert "is FAILED, not NOT_VERIFIED" in (vm_check.leg_rerun_refusal(receipt) or "")
+    assert "is FAILED, not NOT_VERIFIED" in (vm_check.leg_merge_refusal(receipt, {}) or "")
+
+
+def test_leg_merge_refusal_holds_the_run_and_identity_rules() -> None:
+    """The run side of a leg merge: a named row the base did not leave not-verified, a run whose leg row is not ok, and a run on another renet build are each refused by name."""
+    base = _not_verified_receipt([*_OK_ROWS, _NV_LEG], inputs=DIGEST, dirty=False, submodules={})
+    run = {
+        "runId": "vmc-run",
+        "tree": TREE,
+        "inputs": DIGEST,
+        "dirty": False,
+        "submodules": {},
+        "status": receipt_mod.NOT_VERIFIED,
+        "reason": {"class": "only-partial"},
+        "teardown": {"ok": True, "leftovers": []},
+        "only": ["X.multi-machine-11"],
+        "steps": [{"id": "X.multi-machine-11", "verdict": "ok"}],
+    }
+    extra = vm_check.leg_merge_refusal(base, {**run, "only": ["V1.2"]})
+    assert "names V1.2, which the NOT_VERIFIED receipt did not leave not-verified" in (extra or "")
+    red = vm_check.leg_merge_refusal(
+        base, {**run, "steps": [{"id": "X.multi-machine-11", "verdict": "skip"}]}
+    )
+    assert "rows are not all ok" in (red or ""), red
+    again = vm_check.leg_merge_refusal(base, {**run, "runId": "vmc-base"})
+    assert "already part of this receipt" in (again or ""), again

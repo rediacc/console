@@ -17,7 +17,7 @@ Design 2 of agent/plans/PLAN-vm-check.md and Design 3 of agent/plans/PLAN-accoun
 PHASES. There are two sides, the trigger's `renet` and `account` (`rediacc_ci.proof.surfaces.SIDES`, the VM phases of `.ci/config/proof-tiers.json`). With `--changed` the sides of `Changed.sides` are required; with no `--changed`, or a push base that cannot be resolved, both are. The renet phase is P5 and V1.1-V1.7; the account phase is A1.1-A1.4, A0 and A2.1-A2.3. P0-P4 and T run on every run, P1 included, because the license drill deploys renet too and the receipt check needs `renet.built == renet.pointer` even on an account-only receipt. `phases.<side>.ran` is true only when every step of that phase recorded a row and every such row is ok. The steps, in run order:
 
   A1  account only. A worker thread starts the suites before P0 and they run beside P0-P3, which need no suite result; A2 and the renet phase run beside the thread (neither needs a suite result) and the thread is joined at the end of the base battery, after the renet phase and before the external legs, and the main thread then records the rows in the order below (so they follow the renet phase's rows), so a red suite never stops the run: it makes the run FAILED, the external legs still run (KEEP GOING), and T tears down what the run made. SIGINT and SIGTERM kill the suites' process group. A1.1 `npm run check:ci-account-server`, A1.2 `npm run check:ci-test-account-web`, A1.3 `npm --prefix private/account run typecheck`, A1.4 `npm --prefix private/account run typecheck:web`. Each is one assertion row with its rc and ms; a non-zero rc is a failed row carrying the last three output lines. Any failure makes the run FAILED. A1.1 and A1.2 are ci:quick gates, so they are first judged as a receipt leg (agent/plans/PLAN-proof-tree.md D1, `a1_judge`, `vm_tier.a1_leg`, the steps and gates of `tiers.vm.a1_gates`): each step is judged on its own, and a step whose gate a ci:quick receipt judged ok at this tree or at byte-equal gate inputs (a red at this very tree is never outvoted) is CARRIED: its suite does not run and its row is an ok row naming the receipt. Every other suite runs with VITEST_MAX_WORKERS from the core lease (`suite_env`, never bare). The receipt records `legs.A1 = {source: ci-quick, receipt: {step: tree}}` when both were carried, else `legs.A1 = {source: ran, run: <runId>}` with `carried: {step: tree}` naming any carried step. A1.3 and A1.4 always run.
-  PREFLIGHT  before P0 and before any VM, gateway or suite work: (1) `--only` needs the FAILED receipt archived for this tree (`_only_refusal`), since its rows only ever merge into that receipt and a named leg's e2e setup runs `ops up --force`; with none the run is NOT_VERIFIED, naming why. (2) The external legs the run reaches must fit the VM disk directory (`REDIACC_VM_DISK_DIR`, default /var/lib/libvirt/images/rediacc-vms): the fleet's need is renet's own estimate (`plan_disk_need`, from private/renet/pkg/infra/vm/kvm/diskdir.go `plannedDiskBytes`), and free space plus the disks `ops up --force` replaces must cover it, else NOT_VERIFIED with renet's numbers and the cleanup hint (`disk_preflight`).
+  PREFLIGHT  before P0 and before any VM, gateway or suite work: (1) `--only` needs the FAILED receipt archived for this tree (`_only_refusal`), since its rows only ever merge into that receipt and a named leg's e2e setup runs `ops up --force`; with none the run is NOT_VERIFIED, naming why. A NOT_VERIFIED receipt takes the same rerun of the external legs it left not-verified, and of nothing else, when that is its one shortfall (`leg_rerun_refusal`: class `area-not-verified`, no stop row, a clean teardown, every required phase run, and every row and area leg that is not ok an external leg whose outcome is not-verified, such as a fleet that refused to start for want of memory); the merge then makes it VERIFIED only when every row is proven. A real failed assertion keeps the FAILED rules, and any other NOT_VERIFIED class is refused. (2) The external legs the run reaches must fit the VM disk directory (`REDIACC_VM_DISK_DIR`, default /var/lib/libvirt/images/rediacc-vms): the fleet's need is renet's own estimate (`plan_disk_need`, from private/renet/pkg/infra/vm/kvm/diskdir.go `plannedDiskBytes`), and free space plus the disks `ops up --force` replaces must cover it, else NOT_VERIFIED with renet's numbers and the cleanup hint (`disk_preflight`).
   P0  an exclusive flock on `rediacc-vm-check.lock` in the per-user runtime directory, waited for up to `--wait` seconds (`fleet-busy`). A run that gives up there judged nothing while a holder may still be running, so it writes neither `receipt.json` nor the tree archive: its record goes to `runs/<run id>/receipt.json` (`vm_tier.write_run_record`), and the summary prints where.
   P1  `go version -m private/renet/bin/renet` must carry the submodule HEAD as `vcs.revision` and `vcs.modified=false`; one `./rdc.sh --version` rebuild is tried before `renet-build-mismatch`.
   A0  account only. The dev gateway does not hot-reload, so it is reused only when it is healthy, the `started=` and `gateway_port=` of `.account-state` equal the record `.ci/cache/vm-check/gateway.json` this runner wrote when it last started one, and that record's `account` equals `rediacc_ci.proof.surfaces.account_worktree_digest`. Otherwise `lib.Drill.restart_gateway` starts it with its log at `.ci/cache/vm-check/gateway.log`, the record is rewritten (mode `started`, or `restarted` when a gateway was already answering), and `detach_gateway` leaves it running after the run for the next one to reuse (in a proof tree only under the proof cycle, `gateway_outlives_run`, since the cycle stops it when it ends). A restart rotates every dev password and may move the port, and the run says so. A start that fails, or a gateway still unhealthy after it, is `account-gateway` with the log tail.
@@ -1872,7 +1872,7 @@ class Options:
     # `--windows-client <ip>` (Tier B, PLAN-windows-lane D14) routes the `vm_check_winclient.ROWS` calls through that Windows VM; `--rdc-exe <path>` stages that rdc.exe there instead of the bundle.
     windows_client: str = ""
     rdc_exe: str = ""
-    # `--failed` reads the current receipt (`receipt.json`) and, when it is the FAILED receipt of this very tree, reruns exactly its failed and skipped steps and its failed and skipped external legs through the `--only` path (`failed_rerun_ids`), so the merge can repair the receipt; any other receipt is refused by name before any fleet work.
+    # `--failed` reads the current receipt (`receipt.json`) and, when it is the FAILED receipt of this very tree, reruns exactly its failed and skipped steps and its failed and skipped external legs through the `--only` path (`failed_rerun_ids`), so the merge can repair the receipt; when it is a NOT_VERIFIED receipt of this tree whose one shortfall is external legs left not-verified (`leg_rerun_refusal`), it reruns exactly those legs; any other receipt is refused by name before any fleet work.
     failed: bool = False
     # `--sides <side>[,...]` narrows the required phases to the named sides (`_narrow_sides`); empty is no narrowing.
     sides: frozenset[str] = frozenset()
@@ -2008,8 +2008,120 @@ def parse_args(argv: Sequence[str], environ: Mapping[str, str] | None = None) ->
     )
 
 
+# The one NOT_VERIFIED class a `--failed` or `--only` run may repair: the battery, every required phase and the teardown were proven, and only an external leg could not be judged.
+LEG_RERUN_CLASS = "area-not-verified"
+
+
+def unproven_leg_ids(receipt: Mapping[str, Any]) -> list[str]:
+    """The leg ids of the external leg rows of `receipt` that did not pass and whose `outcome` is not-verified (`OUTCOME_NOT_VERIFIED`: the fleet would not come up, a setup command failed, or the suite ran no test), in ledger order, each once. PURE."""
+    out: list[str] = []
+    for row in receipt.get("steps") or []:
+        if not isinstance(row, dict) or row.get("verdict") == "ok":
+            continue
+        sid = str(row.get("id"))
+        leg = sid[len(EXTERNAL_ROW) :]
+        if (
+            sid.startswith(EXTERNAL_ROW)
+            and row.get("outcome") == OUTCOME_NOT_VERIFIED
+            and leg not in out
+        ):
+            out.append(leg)
+    return out
+
+
+def leg_rerun_refusal(receipt: Mapping[str, Any]) -> str | None:
+    """Why the NOT_VERIFIED `receipt` takes no `--failed` or `--only` rerun, or None when it does: it ended `area-not-verified` (LEG_RERUN_CLASS) with no stop row, a clean teardown and every required phase run, and every row that is not ok is an external leg row whose outcome is not-verified and whose leg `--only` can name, and every area leg not ok is such an external leg. A real failed assertion makes a receipt FAILED, which keeps the FAILED rules; any other NOT_VERIFIED class (an agent-guard refusal, a teardown that was not clean, a required phase that did not run, a receipt leg such as the backup check) is refused, since no leg rerun can repair it. PURE."""
+    tree = str(receipt.get("tree"))[:12]
+    if receipt.get("status") != receipt_mod.NOT_VERIFIED:
+        return "the receipt of tree %s is %s, not NOT_VERIFIED" % (tree, receipt.get("status"))
+    cls = (receipt.get("reason") or {}).get("class")
+    if cls != LEG_RERUN_CLASS:
+        return (
+            "the receipt of tree %s is NOT_VERIFIED %s, and only an %s receipt (every leg but an external one proven) takes a leg rerun; run the whole check"
+            % (tree, cls, LEG_RERUN_CLASS)
+        )
+    rows = [r for r in receipt.get("steps") or [] if isinstance(r, dict)]
+    if any(r.get("id") == "--" for r in rows):
+        return "the receipt of tree %s stopped part-way (a `--` row); run the whole check" % tree
+    if (receipt.get("teardown") or {}).get("ok") is not True:
+        return (
+            "the receipt of tree %s left resources behind at teardown; run the whole check" % tree
+        )
+    phases = receipt.get("phases") or {}
+    unrun = sorted(
+        side
+        for side, phase in phases.items()
+        if isinstance(phase, dict) and phase.get("required") and not phase.get("ran")
+    )
+    if unrun:
+        return "the receipt of tree %s did not run the required %s phase; run the whole check" % (
+            tree,
+            " and ".join(unrun),
+        )
+    legs = unproven_leg_ids(receipt)
+    nameable = only_leg_ids()
+    other = [
+        str(r.get("id"))
+        for r in rows
+        if r.get("verdict") != "ok"
+        and not (
+            str(r.get("id")).startswith(EXTERNAL_ROW)
+            and r.get("outcome") == OUTCOME_NOT_VERIFIED
+            and str(r.get("id"))[len(EXTERNAL_ROW) :] in nameable
+        )
+    ]
+    if other:
+        return (
+            "the receipt of tree %s has %s, which is not an external leg left not-verified; run the whole check"
+            % (tree, ", ".join(dict.fromkeys(other)))
+        )
+    if not legs:
+        return "the receipt of tree %s names no external leg left not-verified" % tree
+    stray = [
+        "%s/%s (%s %s)" % (area, leg.get("id"), leg.get("kind"), leg.get("status"))
+        for area, entry in (receipt.get("areas") or {}).items()
+        for leg in (entry or {}).get("legs") or []
+        if leg.get("status") != LEG_OK
+        and not (
+            leg.get("kind") == trigger.LEG_EXTERNAL
+            and leg.get("status") == LEG_NOT_VERIFIED
+            and leg.get("id") in legs
+        )
+    ]
+    if stray:
+        return (
+            "the receipt of tree %s has area legs no leg rerun repairs: %s; run the whole check"
+            % (tree, "; ".join(stray))
+        )
+    return None
+
+
+def leg_merge_refusal(base: dict[str, Any], run: dict[str, Any]) -> str | None:
+    """Why the `--only` run record `run` may not merge into the NOT_VERIFIED receipt `base`, or None: `leg_rerun_refusal` admits the base, the run names only legs the base left not-verified (by row id `X.<leg>`), and the run and identity rules of `vm_tier.merge_refusal` hold unchanged (each named row ok, no failed or stop row, a clean teardown, a narrowed-pass reason, and the same tree, inputs, submodules and renet build). PURE."""
+    refused = leg_rerun_refusal(base)
+    if refused is not None:
+        return refused
+    named = run.get("only")
+    if not (isinstance(named, list) and named and all(isinstance(s, str) for s in named)):
+        return "the run record names no --only steps, so it is not a --only run"
+    if run.get("runId") == base.get("runId") or any(
+        isinstance(e, dict) and e.get("runId") == run.get("runId") for e in base.get("merged") or []
+    ):
+        return "run %s is already part of this receipt" % run.get("runId")
+    repairable = [EXTERNAL_ROW + leg for leg in unproven_leg_ids(base)]
+    extra = [s for s in named if s not in repairable]
+    if extra:
+        return (
+            "the --only run names %s, which the NOT_VERIFIED receipt did not leave not-verified (it left %s)"
+            % (", ".join(extra), ", ".join(repairable))
+        )
+    return receipt_mod._run_refusal(run, named, repairable) or receipt_mod._identity_mismatch(
+        base, run
+    )
+
+
 def failed_rerun_ids(receipt: Mapping[str, Any] | None, tree: str) -> tuple[frozenset[str], str]:
-    """`--failed`: (the `--only` ids to rerun, "") from the current receipt, or (empty, why) when it names nothing this run may rerun. The receipt must be the FAILED receipt of `tree` that a `--only` merge takes (`vm_tier.base_refusal`); every FAIL or skip row becomes its `--only` id (an external leg row `X.<leg>` its leg id), and a row `--only` cannot name refuses the whole rerun by name. PURE."""
+    """`--failed`: (the `--only` ids to rerun, "") from the current receipt, or (empty, why) when it names nothing this run may rerun. The receipt must be one of `tree` that a `--only` merge takes: a FAILED receipt (`vm_tier.base_refusal`), where every FAIL or skip row becomes its `--only` id (an external leg row `X.<leg>` its leg id) and a row `--only` cannot name refuses the whole rerun by name; or a NOT_VERIFIED receipt whose only unproven rows are external legs left not-verified by infrastructure (`leg_rerun_refusal`), where exactly those legs are rerun. PURE."""
     if receipt is None:
         return frozenset(), "no current vm:check receipt (%s/%s); run the whole check" % (
             receipt_mod.CACHE_DIR,
@@ -2020,9 +2132,14 @@ def failed_rerun_ids(receipt: Mapping[str, Any] | None, tree: str) -> tuple[froz
             "the current receipt (run %s) is for tree %s, not this tree %s; run the whole check"
             % (receipt.get("runId"), str(receipt.get("tree"))[:12], tree[:12])
         )
+    if receipt.get("status") == receipt_mod.NOT_VERIFIED:
+        refused = leg_rerun_refusal(receipt)
+        if refused is not None:
+            return frozenset(), "the current receipt (run %s): %s" % (receipt.get("runId"), refused)
+        return frozenset(unproven_leg_ids(receipt)), ""
     if receipt.get("status") != receipt_mod.FAILED:
         return frozenset(), (
-            "the current receipt of tree %s (run %s) is %s, and only a FAILED receipt names steps to rerun"
+            "the current receipt of tree %s (run %s) is %s, and only a FAILED receipt, or a NOT_VERIFIED one whose only unproven rows are external legs left not-verified, names steps to rerun"
             % (tree[:12], receipt.get("runId"), receipt.get("status"))
         )
     refused = receipt_mod.base_refusal(dict(receipt))
@@ -2539,16 +2656,28 @@ class VmCheck:
         return result
 
     def _only_refusal(self) -> str:
-        """Why an `--only` run may not start, or "". An `--only` run writes no receipt.json, and its rows go anywhere only through the merge into the FAILED receipt of its tree (`_merge_into_failed`); with no such receipt it would recreate fleets (a named leg's e2e setup runs `ops up --force`) for a result nothing keeps, and an interrupted one leaves the VMs bare (2026-11-18, run 7). There is no iteration flag: the run must be a whole one first."""
+        """Why an `--only` run may not start, or "". An `--only` run writes no receipt.json, and its rows go anywhere only through the merge into the receipt of its tree (`_merge_into_failed`): a FAILED one, or a NOT_VERIFIED one whose only unproven rows are external legs left not-verified (`leg_rerun_refusal`), and then only those legs may be named. With no such receipt it would recreate fleets (a named leg's e2e setup runs `ops up --force`) for a result nothing keeps, and an interrupted one leaves the VMs bare (2026-11-18, run 7). There is no iteration flag: the run must be a whole one first."""
         base = receipt_mod.read_archive(self.root, self.tree)
         if base is None:
             return (
                 "no receipt is archived for tree %s, so there is nothing to merge this run into; run the whole check first"
                 % self.tree[:12]
             )
+        if base.get("status") == receipt_mod.NOT_VERIFIED:
+            refused = leg_rerun_refusal(base)
+            if refused is not None:
+                return refused
+            legs = unproven_leg_ids(base)
+            extra = sorted(s for s in self.opts.only if s not in legs)
+            if extra:
+                return (
+                    "the NOT_VERIFIED receipt of tree %s takes only a rerun of the external legs it left not-verified (%s), not %s"
+                    % (self.tree[:12], ", ".join(legs), ", ".join(extra))
+                )
+            return ""
         if base.get("status") != receipt_mod.FAILED:
             return (
-                "the receipt of tree %s is %s, and only a FAILED receipt takes an --only run; run the whole check"
+                "the receipt of tree %s is %s, and only a FAILED receipt, or a NOT_VERIFIED one whose only unproven rows are external legs left not-verified, takes an --only run; run the whole check"
                 % (self.tree[:12], base.get("status"))
             )
         return ""
@@ -5141,7 +5270,7 @@ class VmCheck:
         return NARROWED_KEEP, record
 
     def _merge_into_failed(self, run: dict[str, Any]) -> str | None:
-        """V1 of agent/plans/PLAN-vmcheck-incremental.md: merge this `--only` run's record into the FAILED receipt archived for the same tree, then judge the merged ledger with the verdict, phases and area legs a full run uses. Writes the merged receipt and returns its status when it is VERIFIED or still FAILED; returns None, writing nothing, when `vm_tier.merge_refusal` refuses or the merged ledger would be NOT_VERIFIED (a step the FAILED run never reached, an area leg it never ran)."""
+        """V1 of agent/plans/PLAN-vmcheck-incremental.md: merge this `--only` run's record into the FAILED receipt archived for the same tree (or the NOT_VERIFIED one whose only shortfall is external legs left not-verified by infrastructure, `leg_merge_refusal`), then judge the merged ledger with the verdict, phases and area legs a full run uses. Writes the merged receipt and returns its status when it is VERIFIED or still FAILED; returns None, writing nothing, when `vm_tier.merge_refusal` (or `leg_merge_refusal`) refuses or the merged ledger would be NOT_VERIFIED (a step the FAILED run never reached, an area leg it never ran)."""
         base = receipt_mod.read_archive(self.root, self.tree)
         if base is None:
             self.say(
@@ -5149,7 +5278,11 @@ class VmCheck:
                 % self.tree[:12]
             )
             return None
-        refusal = receipt_mod.merge_refusal(base, run)
+        # A NOT_VERIFIED base is taken only when its one shortfall is external legs left not-verified by infrastructure (`leg_merge_refusal`); a FAILED base keeps `vm_tier.merge_refusal`.
+        if base.get("status") == receipt_mod.NOT_VERIFIED:
+            refusal = leg_merge_refusal(base, run)
+        else:
+            refusal = receipt_mod.merge_refusal(base, run)
         if refusal is not None:
             self.say("  --only merge refused: %s" % refusal)
             return None
@@ -5157,8 +5290,8 @@ class VmCheck:
         unknown = [a for a in areas if a not in trigger.AREAS]
         if unknown:
             self.say(
-                "  --only merge refused: the FAILED receipt names areas this map does not know (%s); run the whole check"
-                % ", ".join(map(str, unknown))
+                "  --only merge refused: the %s receipt names areas this map does not know (%s); run the whole check"
+                % (base.get("status"), ", ".join(map(str, unknown)))
             )
             return None
         steps = receipt_mod.merge_steps(base["steps"], run["steps"], frozenset(run["only"]))
@@ -5194,10 +5327,11 @@ class VmCheck:
             )
         if status == receipt_mod.NOT_VERIFIED:
             self.say(
-                "  --only merge not written: the merged ledger would be NOT_VERIFIED (%s: %s); the FAILED receipt of tree %s stays, so run the whole check"
+                "  --only merge not written: the merged ledger would be NOT_VERIFIED (%s: %s); the %s receipt of tree %s stays, so run the whole check"
                 % (
                     reason["class"] if reason else "?",
                     reason["detail"] if reason else "",
+                    base.get("status"),
                     self.tree[:12],
                 )
             )
@@ -5222,9 +5356,10 @@ class VmCheck:
                 # A NOT_VERIFIED receipt carries no merged steps, so the FAILED receipt this run started from is restored: the disk never reads VERIFIED for a run that exits NOT_VERIFIED (review ef59d037.3).
                 path = receipt_mod.write(self.root, base)
         self.say(
-            "  --only %s merged into the FAILED receipt of tree %s (run %s): now %s%s"
+            "  --only %s merged into the %s receipt of tree %s (run %s): now %s%s"
             % (
                 ", ".join(sorted(run["only"])),
+                base.get("status"),
                 self.tree[:12],
                 base.get("runId"),
                 status,
