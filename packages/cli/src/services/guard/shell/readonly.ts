@@ -26,10 +26,9 @@
 
 import { type ProgramSpec } from './readonly-specs.js';
 import { READ_ONLY_PROGRAMS } from './readonly-table.js';
+import { type ShellToken, tokenize, type WordToken } from './tokenize.js';
 
 export { READ_ONLY_PROGRAMS };
-
-import { type ShellToken, tokenize, type WordToken } from './tokenize.js';
 
 export type ReadOnlyVerdict =
   | { readOnly: true; programs: string[] }

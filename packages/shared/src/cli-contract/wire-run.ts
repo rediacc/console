@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { allowRunData } from './wire.js';
 
 /**
  * The longest run id: a `/v1/command` request id (the regex below) and an AI chat tool call's
@@ -60,9 +59,10 @@ function cutString(max: number) {
  * Both are optional: a row recorded before they were kept has neither.
  *
  * A failed step may carry its error code, a step that was retried its retry count, and a transfer
- * step the bytes it moved (PLAN-run-animations D4). These three are cut to their bounds, never
- * refused: a code past {@link MAX_RUN_ERROR_CODE_CHARS} is cut, a count past {@link MAX_RUN_STEP_RETRIES}
- * is stored as the bound.
+ * step the bytes it moved (PLAN-run-animations D4). The code and the count are cut to their bounds,
+ * never refused: a code past {@link MAX_RUN_ERROR_CODE_CHARS} is cut, a count past
+ * {@link MAX_RUN_STEP_RETRIES} is stored as the bound. The byte total has no upper bound and must
+ * already be a non-negative integer (`boundRunSteps` rounds it before the schema sees it).
  */
 export const RunStepSchema = z.strictObject({
   name: z.string().min(1).max(MAX_RUN_STEP_NAME_CHARS),
@@ -106,7 +106,7 @@ export const RunDataKeySchema = z
  * cut to {@link MAX_RUN_DATA_VALUE_CHARS}. Over-cap input is cut, never refused: later keys are
  * dropped, a number or boolean is stored as its text, and an entry whose key is not a name or
  * whose value is neither text, number nor boolean is dropped. The keys reaching it were already
- * filtered by the overlay allowlist and masked ({@link allowRunData}).
+ * filtered by the overlay allowlist and masked (`allowRunData` in wire.ts).
  */
 export const RunDataSchema = z.preprocess(
   (v) => {
