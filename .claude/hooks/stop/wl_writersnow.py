@@ -1182,6 +1182,34 @@ def _landed(root, lease_id) -> tuple[bool, str]:
     return True, ("commit:%s" % sha) if sha else LANDED_SHA_UNKNOWN
 
 
+def landing_entry(root, lease_id) -> int | None:
+    """The number of the land-queue entry whose batch over `lease_id` runs now (`land_queue.fold` state running with no `batch` event, and `entry_phase` running or starting, so a live drainer holds it), else None. A root with no git common dir holds no queue, so nothing lands there (None); a queue file that does not read raises, which the resolver turns into an unreadable clause."""
+    import wl_landqueue
+
+    lq = wl_landqueue._land_queue()
+    try:
+        common = lq.common_dir(root)
+    except RuntimeError:
+        return None
+    for n, entry in lq.fold(common).items():
+        if entry.get("state") != "running" or "batch_rc" in entry:
+            continue
+        if lease_id in (entry.get("ids") or ()) and lq.entry_phase(common, entry) in (
+            "running",
+            "starting",
+        ):
+            return n
+    return None
+
+
+def _not_while_landing(root, lease_id, landed) -> tuple[bool | None, str]:
+    """`landed` unless a land-queue entry over `lease_id` still runs (`landing_entry`): its picks reach HEAD minutes before the batch's gates, accept commands and gc end, and `lease_landed` reads "holds nothing to land" from the first pick on (Stop-hook misfire #4e3efd3b: lease d778be9d-849's picks landed at 12:31:32Z, entry 1254 ran until 12:34:33Z, and at 12:32:49Z the IDLE CAPACITY block and the survey read three `until:lease:d778be9d-849` holds as released)."""
+    n = landing_entry(root, lease_id)
+    if n is not None:
+        return False, "lease %s is landing (land-queue entry %d runs)" % (lease_id, n)
+    return landed
+
+
 def _read_lease(root, session, ref) -> tuple[bool | None, str]:
     import wl_handover
 
@@ -1190,13 +1218,13 @@ def _read_lease(root, session, ref) -> tuple[bool | None, str]:
     if got is None:
         why = wl_handover.UNREADABLE.get(lease_id)
         if not why and _lease_collected(root, lease_id):
-            return _landed(root, lease_id)
+            return _not_while_landing(root, lease_id, _landed(root, lease_id))
         why = why or "no such lease is known, or its state does not read"
         return None, "lease %s: %s" % (lease_id, why)
     # `lease_landed` answers "holds nothing to land", which a lease cut a minute ago also does.
     if got and _lease_untouched(root, lease_id):
         return False, "lease %s has no commit yet" % lease_id
-    return _landed(root, lease_id) if got else (got, "")
+    return _not_while_landing(root, lease_id, _landed(root, lease_id)) if got else (got, "")
 
 
 def _read_commit(root, ref) -> tuple[bool | None, str]:

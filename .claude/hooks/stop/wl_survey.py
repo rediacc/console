@@ -1862,10 +1862,8 @@ def tracked_view(root) -> TrackedView:
     return TrackedView()
 
 
-def classify_boxes(
-    root, rels, *, judgments=None, graph=None, bindings=None
-) -> dict[tuple[str, str], str]:
-    """{(plan rel, sig): class} of every open box of `rels`, by the compiler's rules over the plan files and the judgment ledger alone (the section comment above). `judgments` are the ledger rows (None reads the ledger). `bindings` (`wl_boxaudit.bindings`' answer; None: none) lets rule 5 and the judgment key read each box's binding state, so a judge's answer to a JUDGED-PARTIAL box applies; the IDLE CAPACITY block passes them (`wl_boxready.survey_holds`), the queue block does not."""
+def classify_boxes(root, rels, *, judgments=None, graph=None, bindings=None, clusters=False):
+    """{(plan rel, sig): class} of every open box of `rels`, by the compiler's rules over the plan files and the judgment ledger alone (the section comment above). `judgments` are the ledger rows (None reads the ledger). `bindings` (`wl_boxaudit.bindings`' answer; None: none) lets rule 5 and the judgment key read each box's binding state, so a judge's answer to a JUDGED-PARTIAL box applies; the IDLE CAPACITY block passes them (`wl_boxready.survey_holds`), the queue block does not. With `clusters` the answer is the pair (classes, [the sigs of each `code_clusters` cluster of the same rows]), the file-disjoint clusters a survey compiled now would write."""
     import wl_boxready as B
     import wl_plandeps as D
 
@@ -1882,7 +1880,12 @@ def classify_boxes(
     comp = _Compiler(
         root, boxes, dict(bindings or {}), ready, skipped, judged, probe, (), graph, static=True
     )
-    return {(r.plan, r.sig): r.cls for r in comp.run()}
+    rows = comp.run()
+    classes = {(r.plan, r.sig): r.cls for r in rows}
+    if not clusters:
+        return classes
+    plan_owns = {b.rel: b.plan_owns for b in boxes}
+    return classes, [tuple(c.sigs) for c in code_clusters(rows, plan_owns)]
 
 
 def _class_key(root, rels) -> str:
@@ -1911,6 +1914,15 @@ def _class_cache_path(root, bound=False) -> pathlib.Path:
 
 def box_classes(root, rels, bindings=None) -> dict[tuple[str, str], str]:
     """`classify_boxes`, cached by input hash (the section comment above). A cache that cannot be read or written is ignored: the answer is computed. With `bindings` the rows enter the key and the answer is kept in a file of its own, so the queue block's reading (no bindings) and the IDLE CAPACITY block's do not evict each other."""
+    return _box_reading(root, rels, bindings)[0]
+
+
+def box_clusters(root, rels, bindings=None) -> list[tuple[str, ...]]:
+    """The sigs of each CODE-START cluster `classify_boxes(..., clusters=True)` compiles from the same rows as `box_classes`, read from the same cache entry. `wl_boxready.survey_holds` reads it so a `runner-hold:<cluster-id>` holds every box a survey compiled now would put beside the sig the id carries, not only the boxes the newest round's survey listed (Stop-hook misfire #4e3efd3b: CK1 17420246 joined CL-DO19-41ac618b after the 12:10Z round and the block named it while the hold stood)."""
+    return _box_reading(root, rels, bindings)[1]
+
+
+def _box_reading(root, rels, bindings=None):
     root = str(root)
     rels = list(dict.fromkeys(rels))
     key = _class_key(root, rels)
@@ -1923,13 +1935,23 @@ def box_classes(root, rels, bindings=None) -> dict[tuple[str, str], str]:
     cache = _class_cache_path(root, bound=bindings is not None)
     try:
         doc = json.loads(cache.read_text(encoding="utf-8"))
-        if doc.get("key") == key:
-            return {(p, s): c for p, s, c in doc.get("classes") or []}
+        if doc.get("key") == key and isinstance(doc.get("clusters"), list):
+            return (
+                {(p, s): c for p, s, c in doc.get("classes") or []},
+                [tuple(c) for c in doc["clusters"]],
+            )
     except (OSError, ValueError, AttributeError, TypeError):
         pass
-    got = classify_boxes(root, rels, bindings=bindings)
-    _write_cache(cache, {"key": key, "classes": sorted([p, s, c] for (p, s), c in got.items())})
-    return got
+    got, clusters = classify_boxes(root, rels, bindings=bindings, clusters=True)
+    _write_cache(
+        cache,
+        {
+            "key": key,
+            "classes": sorted([p, s, c] for (p, s), c in got.items()),
+            "clusters": [list(c) for c in clusters],
+        },
+    )
+    return got, clusters
 
 
 def _write_cache(path: pathlib.Path, doc: dict) -> None:

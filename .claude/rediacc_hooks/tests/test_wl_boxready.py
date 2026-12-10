@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import ast
 import datetime
+import fcntl
 import importlib
 import json
 import os
@@ -892,3 +893,143 @@ def test_a_box_whose_after_box_is_ticked_is_named(tmp_path, monkeypatch):
     root = _root(tmp_path, {"a": plan}, ["a"])
     k6 = _sig(plan.replace("{name}", "a"), "K6")
     assert "PLAN-a.md#%s" % k6 in _text(root)
+
+
+# ---------------------------------------------------------------- a hold on a lease whose landing still runs
+# Stop-hook misfire #4e3efd3b (2026-12-10): three `runner-hold:<cluster> until:lease:d778be9d-849` items stood while land-queue entry 1254 landed that lease. Its picks reached HEAD at 12:31:32Z and the entry ran until 12:34:33Z; at 12:32:49Z `wl_handover.lease_landed` read "holds nothing to land", the clause read as met, and the IDLE CAPACITY block named 10 boxes of the three held clusters, CK1 17420246 among them, a box that joined CL-DO19-41ac618b after the 12:10Z round.
+
+LEASE = "d778be9d-849"
+
+
+def _git_root(root):
+    subprocess.run(["git", "init", "-q", root], check=True)
+    out = subprocess.run(
+        ["git", "-C", root, "rev-parse", "--path-format=absolute", "--git-common-dir"],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    return pathlib.Path(out.stdout.strip())
+
+
+def _queue_running(common, n, lease_id):
+    """A land-queue entry `n` over `lease_id`, started, its log written and no batch event yet: the shape `land_queue.entry_phase` reads as running while a drainer holds the lock."""
+    events = [
+        {"event": "enqueue", "n": n, "ids": [lease_id], "me": "d778be9d", "then": None},
+        {"event": "start", "n": n, "at": "2026-12-10T11:55:33Z"},
+    ]
+    (common / "rediacc-land-queue.jsonl").write_text(
+        "".join(json.dumps(e) + "\n" for e in events), encoding="utf-8"
+    )
+    (common / "rediacc-land-queue").mkdir(exist_ok=True)
+    (common / "rediacc-land-queue" / ("%d.log" % n)).write_text("step picks\n", encoding="utf-8")
+
+
+def _survey_row(tmp_path, root, cluster, sigs, table_sigs):
+    survey = tmp_path / "survey.md"
+    rows = "".join("| %s | box | CODE (CODE-START) | none | r |\n" % s for s in table_sigs)
+    survey.write_text(
+        "# writers-now survey\n\n## 1. Boxes per plan\n### PLAN-h.md\n\n"
+        "| sig8 | box | group | needs | evidence |\n|---|---|---|---|---|\n%s\n"
+        "## 4. CODE boxes clustered by shared files\n\n### Startable now\n\n"
+        "| id | plans | boxes | needs | files | accept |\n|---|---|---|---|---|---|\n"
+        "| %s | PLAN-h.md | %s | none | docs/h/x1.py | rc 0 |\n"
+        % (rows, cluster, ", ".join("X `%s`" % s for s in sigs)),
+        encoding="utf-8",
+    )
+    ledger = W.ledger_path(root)
+    ledger.parent.mkdir(parents=True, exist_ok=True)
+    ledger.write_text(
+        json.dumps({"session": "d778be9d", "at": "2026-12-10T12:10:07Z", "survey": str(survey)})
+        + "\n",
+        encoding="utf-8",
+    )
+
+
+def _landed_lease(monkeypatch):
+    """The lease reads as holding nothing to land and as touched: its picks are in HEAD."""
+    handover = importlib.import_module("wl_handover")
+    monkeypatch.setattr(handover, "lease_landed", lambda _root, _lid: True)
+    monkeypatch.setattr(W, "_lease_untouched", lambda _root, _lid: False)
+
+
+THREE_PLAN = _plan(
+    "- [ ] X1 [writer] the first box\n  Owns: docs/{name}/x1.py\n"
+    "- [ ] X2 [writer] the second box\n  Owns: docs/{name}/x2.py\n"
+    "- [ ] X3 [writer] an unrelated box\n  Owns: docs/{name}/x3.py\n"
+)
+
+
+def test_a_hold_on_a_lease_whose_landing_runs_holds_its_cluster(tmp_path, monkeypatch):
+    """The control red on the code before the fix: the hold's id carries X1's sig only, X2 sits in that cluster's survey row only, and its `until:lease:` names a lease whose land-queue entry still runs."""
+    monkeypatch.setenv("TMPDIR", str(tmp_path / "tmp"))
+    root = _root(tmp_path, {"h": THREE_PLAN}, ["h"])
+    text = THREE_PLAN.replace("{name}", "h")
+    x1, x2, x3 = (_sig(text, b) for b in ("X1", "X2", "X3"))
+    common = _git_root(root)
+    _queue_running(common, 1254, LEASE)
+    cluster = "CL-X1-%s" % x1
+    _survey_row(tmp_path, root, cluster, [x1, x2], [x1, x2, x3])
+    _landed_lease(monkeypatch)
+    items = _hold_item(cluster, until="lease:%s" % LEASE)[:1]
+    with open(common / "rediacc-land-queue.drainer", "a+") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        got = _text(root, items=items)
+        verdict, why = W.hold_resolver(root, items, "d778be9d")("lease", LEASE)
+        fcntl.flock(lock, fcntl.LOCK_UN)
+    assert "PLAN-h.md#%s" % x1 not in got, got
+    assert "PLAN-h.md#%s" % x2 not in got, got
+    # CONTROL: X3, which no hold covers, is still named.
+    assert "PLAN-h.md#%s" % x3 in got, got
+    assert "IDLE CAPACITY: 1 ready" in got, got
+    assert verdict is False, (verdict, why)
+    assert "entry 1254" in why, why
+
+
+def test_control_the_hold_releases_once_the_landing_entry_ends(tmp_path, monkeypatch):
+    """The same lease with its entry's batch over (a `batch` event) has landed: the hold releases and both boxes are named again."""
+    monkeypatch.setenv("TMPDIR", str(tmp_path / "tmp"))
+    root = _root(tmp_path, {"h": THREE_PLAN}, ["h"])
+    text = THREE_PLAN.replace("{name}", "h")
+    x1, x2 = _sig(text, "X1"), _sig(text, "X2")
+    common = _git_root(root)
+    _queue_running(common, 1254, LEASE)
+    with open(common / "rediacc-land-queue.jsonl", "a", encoding="utf-8") as out:
+        out.write(json.dumps({"event": "batch", "n": 1254, "rc": 0}) + "\n")
+        out.write(json.dumps({"event": "done", "n": 1254, "rc": 0}) + "\n")
+    cluster = "CL-X1-%s" % x1
+    _survey_row(tmp_path, root, cluster, [x1, x2], [x1, x2])
+    _landed_lease(monkeypatch)
+    items = _hold_item(cluster, until="lease:%s" % LEASE)[:1]
+    assert W.landing_entry(root, LEASE) is None
+    got = _text(root, items=items)
+    assert "PLAN-h.md#%s" % x1 in got, got
+    assert "PLAN-h.md#%s" % x2 in got, got
+
+
+def test_control_an_entry_no_drainer_runs_is_no_landing(tmp_path):
+    """An entry marked running while no drainer holds the lock is orphaned (`entry_phase`): nothing lands it, so it holds nothing."""
+    root = _root(tmp_path, {"h": THREE_PLAN}, ["h"])
+    common = _git_root(root)
+    _queue_running(common, 1254, LEASE)
+    assert W.landing_entry(root, LEASE) is None
+
+
+def test_a_hold_covers_a_box_that_joined_its_cluster_after_the_round(tmp_path, monkeypatch):
+    """CK1 17420246 joined CL-DO19-41ac618b after the 12:10Z round: the newest survey row lists X1 only, while Y1 of another plan now names X1's file. A survey compiled now puts Y1 in the cluster X1's sig sits in, so the hold covers it; X2 and X3, in no held cluster, are still named."""
+    monkeypatch.setenv("TMPDIR", str(tmp_path / "tmp"))
+    other = _plan("- [ ] Y1 [writer] edit docs/h/x1.py for the second plan\n")
+    root = _root(tmp_path, {"h": THREE_PLAN, "g": other}, ["h", "g"])
+    text = THREE_PLAN.replace("{name}", "h")
+    x1, x2, x3 = (_sig(text, b) for b in ("X1", "X2", "X3"))
+    y1 = _sig(other.replace("{name}", "g"), "Y1")
+    cluster = "CL-X1-%s" % x1
+    _survey_row(tmp_path, root, cluster, [x1], [x1, x2, x3])
+    assert B.survey_cluster_sigs(root, "d778be9d").get(cluster) == {x1}
+    # CONTROL: with no hold, Y1 is named.
+    assert "PLAN-g.md#%s" % y1 in _text(root), _text(root)
+    got = _text(root, items=_hold_item(cluster))
+    assert "PLAN-h.md#%s" % x1 not in got, got
+    assert "PLAN-g.md#%s" % y1 not in got, got
+    assert "PLAN-h.md#%s" % x2 in got, got
+    assert "PLAN-h.md#%s" % x3 in got, got

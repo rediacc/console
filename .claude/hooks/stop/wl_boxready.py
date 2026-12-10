@@ -899,7 +899,7 @@ def survey_holds(root, ready, items=(), session="", now=None, live_ids=(), bindi
 
     Two readings of the survey's own rules:
     - the class `wl_survey.box_classes` gives the box (the compiler's rules over the plan files, the judgment ledger and `bindings`, cached by input hash) is not CODE-START: a box the ledger judged HELD or PRESENT, a box written "After <id>" of an open live box (rule 6), any UNSURE row;
-    - a standing `runner-hold:<cluster-id>` item holds a cluster whose id carries the box's sig (`wl_writersnow.runner_status` read through `held_cluster_ids`, the reading `capacity` and `compile_survey` take), a released or expired hold holding nothing."""
+    - a standing `runner-hold:<cluster-id>` item holds a cluster whose id carries the box's sig (`wl_writersnow.runner_status` read through `held_cluster_ids`, the reading `capacity` and `compile_survey` take), a released or expired hold holding nothing. The hold covers the boxes the newest round's survey listed in that cluster's row (`survey_cluster_sigs`) and the boxes of the cluster a survey compiled now puts the id's sig in (`wl_survey.box_clusters`), since a box can join the cluster after the round (misfire #4e3efd3b: CK1 17420246 joined CL-DO19-41ac618b after the 12:10Z round). An `until:lease:` clause holds while the lease's land-queue entry still runs (`wl_writersnow.landing_entry`)."""
     import wl_core as C
     import wl_survey as S
     import wl_writersnow as W
@@ -925,12 +925,22 @@ def survey_holds(root, ready, items=(), session="", now=None, live_ids=(), bindi
     )
     held = W.held_cluster_ids(status)
     members = survey_cluster_sigs(root, session) if held else {}
+    live = S.box_clusters(root, rels, bindings=bindings) if held else []
     for cluster, note in held.items():
-        sigs = members.get(cluster, set())
+        sigs = set(members.get(cluster, set()))
+        carried = CLUSTER_SIG_RE.search(cluster)
+        if carried:
+            for group in live:
+                if carried.group(1) in group:
+                    sigs.update(group)
         for b in ready:
             if b.sig in cluster or b.sig in sigs:
                 out.setdefault((b.rel, b.sig), "held by %s (%s)" % (cluster, note))
     return out
+
+
+# The sig a cluster id carries: `CL-DO19-41ac618b` carries 41ac618b, the sig of its first box (`wl_survey._cluster_id`).
+CLUSTER_SIG_RE = re.compile(r"-([0-9a-f]{8})$")
 
 
 def survey_cluster_sigs(root, session) -> dict[str, set[str]]:
