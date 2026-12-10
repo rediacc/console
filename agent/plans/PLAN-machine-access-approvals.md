@@ -1,6 +1,6 @@
 # PLAN: Machine access and approvals -- one renet verifier for three per-command proofs (turn token, standing allowance, passkey receipt), browser-born device and console keys with one-step admin signing, passes split by class and source range, a single header warning bar, work-window approvals with pending answers for connectors, the app pending dialog with QR, signed-webhook doorbells, consent on pushing a stored SSH key, and a portal-first onboarding with three chat starters, live provider catalogs and OpenTofu schema checks
 
-Status: proposed -- rulings ASKED:2026-12-10 recorded on worklist #97503b91 and in private/account/docs/security/machine-access-and-approvals.md; the plan itself awaits the operator's review before promotion (the operator called this round a discovery)
+Status: approved -- ASKED:2026-12-10T20:03Z (operator: "approved! prompte it!"; rulings recorded on worklist #97503b91 and in private/account/docs/security/machine-access-and-approvals.md)
 Owner: d778be9d
 First-Seen: 2026-12-10
 Updated: 2026-12-10
