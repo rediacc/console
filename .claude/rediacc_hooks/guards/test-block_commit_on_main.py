@@ -394,6 +394,14 @@ AGENT_CASES = [
         "general-purpose",
         True,
     ),
+    # Review 54d05483.1: a link to the config made earlier in the same command, then written through.
+    (
+        "a writer links the config, writes through it, then commits",
+        "ln -s .git/config x; echo foo > x; git commit -m x -- a",
+        FEATURE,
+        "general-purpose",
+        True,
+    ),
     (
         "a writer commits outside the checkout",
         'git -C %s commit -m "feat: x" -- a' % OUTSIDE,

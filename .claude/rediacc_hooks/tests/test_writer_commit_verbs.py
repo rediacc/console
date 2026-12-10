@@ -289,6 +289,8 @@ ALIAS_COMMANDS = [
     ("redirect into the home gitconfig", "echo x >> ~/.gitconfig && git archive HEAD"),
     ("redirect into an unread name", "echo x > /tmp/$NAME && git archive HEAD"),
     ("config alias then that alias", "git config alias.zp '!rm -rf x' && git zp HEAD"),
+    # Review 54d05483.1: a link to the config made earlier in the same command, then written through.
+    ("link to the config, then an alias", "ln -s .git/config x; echo foo > x; git lg -x 0123abc"),
 ]
 # Review fab28346.4: a git run reached only through a wrapper is a writer run like any other.
 WRAPPED_COMMANDS = [
@@ -556,3 +558,58 @@ def test_a_redefinition_of_git_still_fails_a_verb_outside_the_known_ones_closed(
     root, _lease = world
     refused, _err = _verdict(command, root, "general-purpose")
     assert refused, "%s: admitted" % row
+
+
+@pytest.mark.parametrize("where", ["checkout", "tmp"])
+def test_a_redirect_through_an_existing_link_to_the_config_fails_closed(world, where):
+    """Review 54d05483.1: a target anywhere is judged by the path it resolves to, so a link in the checkout (or /tmp) to `.git/config` stays unreadable for a later alias."""
+    root, _lease = world
+    home = root if where == "checkout" else pathlib.Path("/tmp")
+    link = home / ("wn-cfg-link2-%d" % os.getpid())
+    if link.is_symlink() or link.exists():
+        link.unlink()
+    link.symlink_to(root / ".git" / "config")
+    target = link.name if where == "checkout" else str(link)
+    try:
+        refused, err = _verdict(
+            "echo x > %s && git lg -x 0123abc" % target, root, "general-purpose"
+        )
+    finally:
+        link.unlink()
+    assert refused, "a redirect through a link into .git/config was admitted"
+    assert "can redefine" in err, err
+
+
+def test_an_unreadable_git_exec_path_clears_no_redirect(world, monkeypatch):
+    """Review 54d05483.3: with `git --exec-path` failing, the exec-path directory is unknown, so a redirect that is admitted with it readable fails the later alias closed."""
+    root, _lease = world
+    module = guards.load(STEM)
+    command = "echo x > /tmp/wn-exec.txt && git lg -x 0123abc"
+    module._git_exec_path.cache_clear()
+    admitted, err = _verdict(command, root, "general-purpose", module)
+    assert not admitted, "CONTROL: with the exec path readable the redirect is admitted: %s" % err
+    real_run = subprocess.run
+
+    def failing(argv, *a, **k):
+        if list(argv[:2]) == ["git", "--exec-path"]:
+            raise OSError("exec-path unreadable")
+        return real_run(argv, *a, **k)
+
+    monkeypatch.setattr(module.subprocess, "run", failing)
+    module._git_exec_path.cache_clear()
+    try:
+        refused, err = _verdict(command, root, "general-purpose", module)
+    finally:
+        module._git_exec_path.cache_clear()
+    assert refused, "a redirect was cleared while git's exec path was unreadable"
+    assert "can redefine" in err, err
+
+
+def test_a_commit_after_a_write_through_a_fresh_link_to_the_config_is_refused(world):
+    """Review 54d05483.1: `ln -s .git/config x; echo foo > x; git commit` from a writer in the main checkout is refused (the alias-reading twin is an ALIAS_COMMANDS row)."""
+    root, _lease = world
+    refused, err = _verdict(
+        "ln -s .git/config x; echo foo > x; git commit -m x -- a", root, "general-purpose"
+    )
+    assert refused, err
+    assert NEEDLE in err, err

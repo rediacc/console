@@ -374,18 +374,18 @@ def _run_cwd(run, base):
 
 @functools.lru_cache(maxsize=1)
 def _git_exec_path():
-    """git's exec path (`git --exec-path`), "" when git cannot answer: a `git-<name>` written there is a command git runs."""
+    """git's exec path (`git --exec-path`), None when git cannot answer (review 54d05483.3): a `git-<name>` written there is a command git runs, so an unknown exec path clears no file."""
     try:
         proc = subprocess.run(
             ["git", "--exec-path"], capture_output=True, text=True, check=False, timeout=30
         )
     except (OSError, subprocess.TimeoutExpired):
-        return ""
-    return proc.stdout.strip() if proc.returncode == 0 else ""
+        return None
+    return proc.stdout.strip() or None if proc.returncode == 0 else None
 
 
 def _harmless_target(target, run, base):
-    """Whether a file `run` writes at `target` cannot redefine a later git verb: a /dev sink, or a file whose resolved path has no `.git` component, no `config` in its name, and no directory on PATH or git's exec path as its parent (A PLAIN REDIRECT IS NO REDEFINITION EITHER)."""
+    """Whether a file `run` writes at `target` cannot redefine a later git verb: a /dev sink, or a file whose resolved path (links followed, review 54d05483.1) has no `.git` component, no `config` in its name, and no directory on PATH or git's exec path as its parent (A PLAIN REDIRECT IS NO REDEFINITION EITHER). A link made earlier in the same command is no hook-time link, and its maker (`ln`, `cp -s`) is a writer of its own (`_file_writer`)."""
     if target in DEV_SINKS or target.startswith("/dev/fd/"):
         return True
     if target.startswith("~/"):
@@ -401,10 +401,11 @@ def _harmless_target(target, run, base):
         return False
     real = os.path.realpath(os.path.join(here, target))
     parts = real.split("/")
-    if ".git" in parts or "config" in parts[-1].lower():
+    exec_path = _git_exec_path()
+    if exec_path is None or ".git" in parts or "config" in parts[-1].lower():
         return False
-    dirs = [d for d in os.environ.get("PATH", "").split(":") if d] + [_git_exec_path()]
-    on_path = {os.path.realpath(d) for d in dirs if d}
+    dirs = [d for d in os.environ.get("PATH", "").split(":") if d] + [exec_path]
+    on_path = {os.path.realpath(d) for d in dirs}
     return os.path.dirname(real) not in on_path and real not in on_path
 
 
