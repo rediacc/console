@@ -890,14 +890,6 @@
       "peak_rss_mb": 54,
       "rank": 164
     },
-    "check:ci-i18n-sync": {
-      "cpu_s": 0.668,
-      "wall_s": 0.627,
-      "eff_cores": 1.07,
-      "capped": false,
-      "peak_rss_mb": 201,
-      "rank": 100
-    },
     "check:ci-i18n-value-types": {
       "cpu_s": 0.371,
       "wall_s": 0.364,

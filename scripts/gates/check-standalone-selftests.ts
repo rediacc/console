@@ -145,6 +145,21 @@ export const SELFTESTS: Readonly<Record<string, Standalone>> = {
   },
   // check-domain-partition's tracked-file listing reads a 2 MB git ls-files whole instead of failing with ENOBUFS (0667277af8).
   'scripts/__tests__/check-domain-partition.spawn-buffer.control.test.ts': { args: [] },
+  // i18n:sync (scripts/gen/sync-translations.ts): idempotence and delta-only insertion, with the pre-fix sort-and-rewrite as the mutant.
+  'scripts/__tests__/sync-translations.control.ts': {
+    args: [],
+    controls: /^sync-translations control ok: (\d+) controls?;/,
+  },
+  // i18n:generate-hashes (scripts/gen/generate-translation-hashes.ts): no restamp without a source change, --surface scoping, with an always-restamp writer as the mutant.
+  'scripts/__tests__/generate-translation-hashes.control.ts': {
+    args: [],
+    controls: /^OK: (\d+) controls?; unchanged manifests stay byte-identical/,
+  },
+  // the naturalized-ledger stamper (scripts/gen/i18n-stamp-keys.ts): prefix scope, append-only, refusals and --restamp/--since, with the pre-dot matcher as the mutant.
+  'scripts/__tests__/i18n-stamp-keys.control.ts': {
+    args: [],
+    controls: /^OK: (\d+) controls?; prefix-scoped append-only stamps/,
+  },
 };
 
 /** Where the table and the tree disagree over the pins selftests. */

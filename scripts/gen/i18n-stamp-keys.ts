@@ -334,7 +334,7 @@ export function run(
   if (args.write) {
     applyStamps(ledger, plans);
     const next = serializeLedger(ledger);
-    // tree-write: safe the target is the caller's ledger; check:ci-i18n-sync enters this module through i18n-stamp-keys.control.ts, which points it at a file under mkdtemp (os.tmpdir()), never the repo ledger
+    // tree-write: safe the target is the caller's ledger; check:ci-standalone-selftests enters this module through i18n-stamp-keys.control.ts, which points it at a file under mkdtemp (os.tmpdir()), never the repo ledger
     if (next !== ledgerRaw) fs.writeFileSync(ledgerPath, next);
   } else {
     process.stdout.write('dry run: nothing written (pass --write to stamp)\n');

@@ -32,6 +32,12 @@ import { flattenAndHash } from '../lib/crc32.ts';
 const fail = (m: string): never => {
   throw new Error(m);
 };
+// Every assertion's condition runs through probe, so the OK line can state how many held.
+let checks = 0;
+const probe = (bad: unknown): boolean => {
+  checks += 1;
+  return Boolean(bad);
+};
 
 const en = {
   legal: { consent: { a: 'Agree to the {{doc}}', b: 'Decline' } },
@@ -95,9 +101,9 @@ try {
   unmute();
 
   // (4) dry run writes nothing; (3) empty / absent prefix refused before any read
-  if (dry !== 0) fail(`dry run rc ${dry}, want 0`);
-  if (afterDry !== before) fail('a dry run wrote the ledger');
-  if (emptyRc !== 2 || noneRc !== 2) fail(`empty prefix rc ${emptyRc}/${noneRc}, want 2`);
+  if (probe(dry !== 0)) fail(`dry run rc ${dry}, want 0`);
+  if (probe(afterDry !== before)) fail('a dry run wrote the ledger');
+  if (probe(emptyRc !== 2 || noneRc !== 2)) fail(`empty prefix rc ${emptyRc}/${noneRc}, want 2`);
 
   const after = JSON.parse(readLedger()) as Ledger;
   const de = after.languages?.de ?? {};
@@ -110,27 +116,31 @@ try {
     'pages.tos.sections.s1.id',
     'constructor',
   ];
-  if (JSON.stringify(deKeys) !== JSON.stringify(want)) {
+  if (probe(JSON.stringify(deKeys) !== JSON.stringify(want))) {
     fail(`de keys ${JSON.stringify(deKeys)}, want ${JSON.stringify(want)}`);
   }
-  if (de['old.d'] !== 'deadbeef') fail('an existing entry outside the prefix was rewritten');
-  if (de['legal.consent.a'] !== '0badc0de') fail('a stale entry under the prefix was restamped');
-  if ('legalNotes.c' in de) fail('a sibling key sharing the prefix text was stamped');
-  if (Object.keys(after.languages?.fr ?? {}).length !== 2) fail('an unnamed locale was stamped');
+  if (probe(de['old.d'] !== 'deadbeef')) fail('an existing entry outside the prefix was rewritten');
+  if (probe(de['legal.consent.a'] !== '0badc0de'))
+    fail('a stale entry under the prefix was restamped');
+  if (probe('legalNotes.c' in de)) fail('a sibling key sharing the prefix text was stamped');
+  if (probe(Object.keys(after.languages?.fr ?? {}).length !== 2))
+    fail('an unnamed locale was stamped');
   // (2) the gate's own fingerprint
-  if (de['legal.consent.b'] !== hashes['legal.consent.b']) fail('fingerprint differs from gate');
+  if (probe(de['legal.consent.b'] !== hashes['legal.consent.b']))
+    fail('fingerprint differs from gate');
   // (5) refusals: it lacks legal.consent.b; de's "1. Definitions" is English-identical
-  if (writeRc !== 1) fail(`missing locale value rc ${writeRc}, want 1`);
-  if ('legal.consent.b' in (after.languages?.it ?? {})) fail('a missing locale value was stamped');
-  if (tosRc !== 1) fail(`identical title rc ${tosRc}, want 1`);
-  if ('pages.tos.sections.s1.title' in de) fail('an English-identical title was stamped');
+  if (probe(writeRc !== 1)) fail(`missing locale value rc ${writeRc}, want 1`);
+  if (probe('legal.consent.b' in (after.languages?.it ?? {})))
+    fail('a missing locale value was stamped');
+  if (probe(tosRc !== 1)) fail(`identical title rc ${tosRc}, want 1`);
+  if (probe('pages.tos.sections.s1.title' in de)) fail('an English-identical title was stamped');
   // (7) placeholder mismatch refused; (8) `constructor` is a real key, stamped
-  if (phRc !== 1) fail(`placeholder mismatch rc ${phRc}, want 1`);
-  if ('ph.a' in de) fail('a value with a different placeholder set was stamped');
-  if (ctorRc !== 0 || !Object.hasOwn(de, 'constructor'))
+  if (probe(phRc !== 1)) fail(`placeholder mismatch rc ${phRc}, want 1`);
+  if (probe('ph.a' in de)) fail('a value with a different placeholder set was stamped');
+  if (probe(ctorRc !== 0 || !Object.hasOwn(de, 'constructor')))
     fail('a key named constructor was not stamped');
-  if (!readLedger().includes('é kept unescaped')) fail('non-ASCII was escaped on write');
-  if (before === readLedger()) fail('a --write run changed nothing');
+  if (probe(!readLedger().includes('é kept unescaped'))) fail('non-ASCII was escaped on write');
+  if (probe(before === readLedger())) fail('a --write run changed nothing');
 
   // (10) identical-to-English: a translatable key is refused, a `.methodologyHref` path is
   // allowed; the first assertion fails if the refusal were removed.
@@ -142,9 +152,9 @@ try {
     prefixes: ['p'],
     langs: ['de'],
   }).de;
-  if (idPlan.refused.map((r) => r.key).join() !== 'p.value')
+  if (probe(idPlan.refused.map((r) => r.key).join() !== 'p.value'))
     fail(`identical refusal ${JSON.stringify(idPlan.refused)}`);
-  if (idPlan.stamp.map(([k]) => k).join() !== 'p.methodologyHref')
+  if (probe(idPlan.stamp.map(([k]) => k).join() !== 'p.methodologyHref'))
     fail('an identical methodologyHref was not stamped');
   // f0fa40f0.1: an English sentence under a methodologyHref key is prose and is refused.
   const proseHref = planStamps({
@@ -155,7 +165,7 @@ try {
     prefixes: ['p'],
     langs: ['de'],
   }).de;
-  if (proseHref.refused.map((r) => r.key).join() !== 'p.methodologyHref')
+  if (probe(proseHref.refused.map((r) => r.key).join() !== 'p.methodologyHref'))
     fail('an English sentence under methodologyHref was stamped');
   // 7626d411.2: a capitalised English word after a slash is prose, not a path; a real slug still passes.
   const wordHref = planStamps({
@@ -168,9 +178,9 @@ try {
     prefixes: ['p'],
     langs: ['de'],
   }).de;
-  if (wordHref.refused.map((r) => r.key).join() !== 'p.methodologyHref')
+  if (probe(wordHref.refused.map((r) => r.key).join() !== 'p.methodologyHref'))
     fail('a slash-prefixed English word under methodologyHref was stamped');
-  if (wordHref.stamp.map(([k]) => k).join() !== 'p.other.methodologyHref')
+  if (probe(wordHref.stamp.map(([k]) => k).join() !== 'p.other.methodologyHref'))
     fail('a lowercase slug path under methodologyHref was refused');
 
   // (6) control: the scope assertion must reject the pre-dot matcher `k.startsWith(p)`,
@@ -187,11 +197,12 @@ try {
     langs: ['de'],
   });
   const real = plans.de.stamp.map(([k]) => k);
-  if (JSON.stringify(real) !== '["legal.consent.a"]' || !scopedTo(real, 'legal')) {
+  if (probe(JSON.stringify(real) !== '["legal.consent.a"]' || !scopedTo(real, 'legal'))) {
     fail(`planner scope ${JSON.stringify(real)}`);
   }
   const mutant = Object.keys(enHashes).filter((k) => k.startsWith('legal'));
-  if (scopedTo(mutant, 'legal')) fail('control: the scope assertion passes an unscoped stamp');
+  if (probe(scopedTo(mutant, 'legal')))
+    fail('control: the scope assertion passes an unscoped stamp');
 
   // (9) --restamp: re-translated stale key restamped in place, unchanged stale key listed only, placeholder mismatch refused; HEAD is injected because the fixture is no repository.
   const enR = { r: { a: 'New A', b: 'New B', c: 'Hello {{x}}' } };
@@ -220,15 +231,16 @@ try {
     const reRc = run(['--prefix', 'r', '--lang', 'de', '--restamp', '--write'], root2, head);
     const afterRe = read2();
     unmute();
-    if (plainRc !== 0 || JSON.stringify(afterPlain) !== JSON.stringify(stale)) {
+    if (probe(plainRc !== 0 || JSON.stringify(afterPlain) !== JSON.stringify(stale))) {
       fail('without --restamp a stale entry was rewritten');
     }
-    if (afterRe['r.a'] !== hR['r.a']) fail('a re-translated stale key was not restamped');
-    if (afterRe['r.b'] !== 'deadbeef') fail('an unchanged stale key was restamped');
-    if (afterRe['r.c'] !== 'deadbeef' || reRc !== 1) {
+    if (probe(afterRe['r.a'] !== hR['r.a'])) fail('a re-translated stale key was not restamped');
+    if (probe(afterRe['r.b'] !== 'deadbeef')) fail('an unchanged stale key was restamped');
+    if (probe(afterRe['r.c'] !== 'deadbeef' || reRc !== 1)) {
       fail(`a placeholder mismatch was not refused under --restamp (rc ${reRc})`);
     }
-    if (JSON.stringify(Object.keys(afterRe)) !== '["r.a","r.b","r.c"]') fail('restamp reordered');
+    if (probe(JSON.stringify(Object.keys(afterRe)) !== '["r.a","r.b","r.c"]'))
+      fail('restamp reordered');
     const listed = planStamps({
       enValues: { 'r.b': 'New B' },
       enHashes: { 'r.b': hR['r.b'] },
@@ -238,7 +250,7 @@ try {
       langs: ['de'],
       headValues: { de: { 'r.b': 'Neu B' } },
     }).de;
-    if (listed.unchanged.join() !== 'r.b' || listed.restamp.length)
+    if (probe(listed.unchanged.join() !== 'r.b' || listed.restamp.length))
       fail('unchanged key not listed');
 
     // (10) --since: a value committed after <rev> is restamped against <rev> and stays "unchanged" against HEAD; r.b is still stale from above.
@@ -259,13 +271,13 @@ try {
     const afterSince = read2();
     const badRc = run(['--prefix', 'r', '--since', 'OLD'], root2, revReader);
     unmute();
-    if (headRc !== 0 || afterHead['r.b'] !== 'deadbeef') {
+    if (probe(headRc !== 0 || afterHead['r.b'] !== 'deadbeef')) {
       fail('without --since a value committed after the base was restamped');
     }
-    if (sinceRc !== 0 || afterSince['r.b'] !== hR['r.b']) {
+    if (probe(sinceRc !== 0 || afterSince['r.b'] !== hR['r.b'])) {
       fail('--since did not restamp a value changed after <rev>');
     }
-    if (badRc !== 2) fail(`--since without --restamp was not rejected (rc ${badRc})`);
+    if (probe(badRc !== 2)) fail(`--since without --restamp was not rejected (rc ${badRc})`);
     mute();
     const badHeadRc = run(['--prefix', 'r', '--since', 'HEAD'], root2, revReader);
     // Without --since r.b is listed as unchanged on stdout; capture it through a dry run.
@@ -279,8 +291,9 @@ try {
     run(['--prefix', 'r.b', '--lang', 'de', '--restamp'], root2, revReader);
     process.stdout.write = realWrite;
     unmute();
-    if (badHeadRc !== 2) fail(`--since HEAD without --restamp was not rejected (rc ${badHeadRc})`);
-    if (!captured.join('').includes('= r.b: stale, locale value unchanged since HEAD')) {
+    if (probe(badHeadRc !== 2))
+      fail(`--since HEAD without --restamp was not rejected (rc ${badHeadRc})`);
+    if (probe(!captured.join('').includes('= r.b: stale, locale value unchanged since HEAD'))) {
       fail('an unchanged stale key was not listed as unchanged without --since');
     }
 
@@ -297,10 +310,10 @@ try {
       fs.writeFileSync(path.join(repo, 'fr.json'), '{not json\n');
       sh('add', '--', 'de.json', 'fr.json');
       sh('commit', '-q', '-m', 'seed');
-      if (JSON.stringify(gitHeadValues(repo, 'de')) !== '{"r.a":"Eins"}') {
+      if (probe(JSON.stringify(gitHeadValues(repo, 'de')) !== '{"r.a":"Eins"}')) {
         fail('the real reader did not return the committed values');
       }
-      if (Object.keys(gitHeadValues(repo, 'it')).length !== 0) {
+      if (probe(Object.keys(gitHeadValues(repo, 'it')).length !== 0)) {
         fail('a locale file absent from HEAD was not read as {}');
       }
       let badRev = '';
@@ -309,14 +322,16 @@ try {
       } catch (e) {
         badRev = (e as Error).message;
       }
-      if (!badRev.includes('cannot resolve revision NOSUCHREV')) fail('a bad rev was not named');
+      if (probe(!badRev.includes('cannot resolve revision NOSUCHREV')))
+        fail('a bad rev was not named');
       let corrupt = '';
       try {
         gitHeadValues(repo, 'fr');
       } catch (e) {
         corrupt = (e as Error).message;
       }
-      if (!corrupt.includes('not readable JSON')) fail(`a corrupt file lost its cause: ${corrupt}`);
+      if (probe(!corrupt.includes('not readable JSON')))
+        fail(`a corrupt file lost its cause: ${corrupt}`);
       // CONTROL: a blob the tree names but the object store lost is an error, not {}.
       const blob = execFileSync('git', ['rev-parse', 'HEAD:de.json'], {
         cwd: repo,
@@ -331,7 +346,7 @@ try {
       } catch (e) {
         lost = (e as Error).message;
       }
-      if (!lost.includes('git show'))
+      if (probe(!lost.includes('git show')))
         fail(`a lost blob was read as absent: ${JSON.stringify(lost)}`);
     } finally {
       fs.rmSync(repo, { recursive: true, force: true });
@@ -348,4 +363,6 @@ try {
   fs.rmSync(root, { recursive: true, force: true });
 }
 if (!process.exitCode)
-  console.log('OK: prefix-scoped append-only stamps with the gate fingerprint; refusals hold');
+  console.log(
+    `OK: ${checks} controls; prefix-scoped append-only stamps with the gate fingerprint; refusals hold`
+  );

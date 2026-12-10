@@ -27,6 +27,14 @@ const fail = (m: string): never => {
   cleanup();
   process.exit(1);
 };
+// Every assertion's condition runs through probe, so the ok line can state how many held.
+// The mutant pass through violations() is rewound out of the count below: those are the
+// assertions it must trip, not controls that held.
+let checks = 0;
+const probe = (bad: unknown): boolean => {
+  checks += 1;
+  return Boolean(bad);
+};
 
 // A prettier-style file: an inline array that JSON.stringify would expand, own (unsorted) key order.
 const unsortedText = (greeting: string) =>
@@ -133,7 +141,8 @@ function violations(run: Sync): string[] {
   const a = build();
   run(a.root);
   for (const [rel, text] of current(a))
-    if (text !== a.files.get(rel)) bad.push(`idempotence: ${rel} changed with no English delta`);
+    if (probe(text !== a.files.get(rel)))
+      bad.push(`idempotence: ${rel} changed with no English delta`);
 
   // 2. Delta-only: English gains keys; one locale already has them.
   const b = build();
@@ -156,7 +165,7 @@ function violations(run: Sync): string[] {
   run(b.root);
 
   const after = current(b);
-  if (after.get(keepRel) !== keepText)
+  if (probe(after.get(keepRel) !== keepText))
     bad.push(`delta: ${keepRel} already complete but was rewritten`);
 
   const flatDe = after.get('flat/de.json') ?? '';
@@ -166,12 +175,12 @@ function violations(run: Sync): string[] {
     .split('\n')
     .filter((l) => !l.includes('"tags"'));
   const got = flatDe.split('\n');
-  if (!flatDe.includes('"tags": ["a", "b", "c"]'))
+  if (probe(!flatDe.includes('"tags": ["a", "b", "c"]')))
     bad.push('delta: inline array was not extended inline');
   let at = 0;
   for (const line of orig) {
     const found = got.indexOf(line, at);
-    if (found === -1) {
+    if (probe(found === -1)) {
       bad.push(
         `delta: original line not preserved byte-identical in flat/de.json: ${JSON.stringify(line)}`
       );
@@ -186,11 +195,13 @@ function violations(run: Sync): string[] {
       return {};
     }
   })();
-  if (parsed.alpha?.mid !== 'MID' || parsed.newTop !== 'NEW' || parsed.alpha.tags?.[2] !== 'c')
+  if (
+    probe(parsed.alpha?.mid !== 'MID' || parsed.newTop !== 'NEW' || parsed.alpha.tags?.[2] !== 'c')
+  )
     bad.push('delta: flat/de.json lacks the added keys or the appended array item');
   // Unsorted file: newTop follows its English predecessor `alpha`, before `greeting`.
   const order = Object.keys(parsed as object);
-  if (order.join() !== 'zeta,alpha,newTop,greeting')
+  if (probe(order.join() !== 'zeta,alpha,newTop,greeting'))
     bad.push(`delta: unsorted file key order is ${order.join()}, want zeta,alpha,newTop,greeting`);
 
   // Sorted file: new keys land at their sorted positions.
@@ -201,11 +212,11 @@ function violations(run: Sync): string[] {
   } catch {
     bad.push('delta: dir/ru/sorted.json is not valid JSON');
   }
-  if (sortedKeys.join() !== 'apple,banana,melon,pear,zebra')
+  if (probe(sortedKeys.join() !== 'apple,banana,melon,pear,zebra'))
     bad.push(
       `delta: sorted file key order is ${sortedKeys.join()}, want apple,banana,melon,pear,zebra`
     );
-  if (!sortedRu.includes('"apple": "a-ru"'))
+  if (probe(!sortedRu.includes('"apple": "a-ru"')))
     bad.push('delta: existing sorted values were rewritten');
 
   return bad;
@@ -214,8 +225,10 @@ function violations(run: Sync): string[] {
 const real = violations(realSync);
 if (real.length > 0) fail(`the fixed sync broke its contract:\n  ${real.join('\n  ')}`);
 
+const held = checks;
 const mutant = violations(legacySync);
-if (mutant.length === 0)
+checks = held;
+if (probe(mutant.length === 0))
   fail(
     'CONTROL VACUOUS: the pre-fix algorithm passed every assertion, so they cannot see the defect'
   );
@@ -235,7 +248,8 @@ try {
 } finally {
   console.log = quietLog;
 }
-if (!vacuousError.includes('VACUOUS')) fail('an English tree with no namespace files was synced');
+if (probe(!vacuousError.includes('VACUOUS')))
+  fail('an English tree with no namespace files was synced');
 
 // 5. The one documented rewrite: a locale leaf whose English counterpart became a container
 // follows English's shape; every other existing value stays.
@@ -249,10 +263,11 @@ const shaped = JSON.parse(fs.readFileSync(path.join(shape.root, 'flat/de.json'),
   zeta?: { nested?: string };
   greeting?: string;
 };
-if (shaped.zeta?.nested !== 'N') fail('a leaf that became a container in English was not reshaped');
-if (shaped.greeting !== 'hi-de') fail('an unrelated existing translation was rewritten');
+if (probe(shaped.zeta?.nested !== 'N'))
+  fail('a leaf that became a container in English was not reshaped');
+if (probe(shaped.greeting !== 'hi-de')) fail('an unrelated existing translation was rewritten');
 cleanup();
 
 console.log(
-  `sync-translations control ok: fixed sync clean; pre-fix algorithm tripped ${mutant.length} violation(s)`
+  `sync-translations control ok: ${checks} controls; fixed sync clean; pre-fix algorithm tripped ${mutant.length} violation(s)`
 );

@@ -2502,7 +2502,6 @@
     "check:ci-proxy-image-smoke": 39.2,
     "check:ci-renet-test-map": 97.3,
     "check:ci-account-backup": 90.1,
-    "check:ci-i18n-sync": 1.0,
     "check:ci-plan-bindings": 7.0,
     "check:ci-docs-frontmatter": 5.0,
     "check:ci-ops-health": 9.3,

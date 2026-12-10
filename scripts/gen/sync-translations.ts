@@ -71,7 +71,7 @@ function assertLocaleSet(name: string, found: string[]): void {
  * with a mkdtemp fixture.
  */
 function writeLocaleFile(file: string, text: string): void {
-  // tree-write: safe the target is the caller's locale file: the repo locales only when syncLocaleDir is given a repo config, as main() does; the check:ci-i18n-sync control gives it a mkdtemp fixture
+  // tree-write: safe the target is the caller's locale file: the repo locales only when syncLocaleDir is given a repo config, as main() does; the sync-translations.control.ts control run by check:ci-standalone-selftests gives it a mkdtemp fixture
   fs.mkdirSync(path.dirname(file), { recursive: true });
   // tree-write: safe same target as the mkdir above: the caller's locale file, a mkdtemp fixture under the control
   fs.writeFileSync(file, text);

@@ -22,6 +22,12 @@ import {
 const fail = (m: string): never => {
   throw new Error(m);
 };
+// Every assertion's condition runs through probe, so the OK line can state how many held.
+let checks = 0;
+const probe = (bad: unknown): boolean => {
+  checks += 1;
+  return Boolean(bad);
+};
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hashes-control-'));
 const put = (rel: string, text: string) => {
@@ -59,17 +65,17 @@ console.log = () => undefined;
 try {
   run(writeHashManifest);
   const first = snapshot();
-  if (!first[0].includes('commit-1')) fail('first run did not stamp a sourceCommit');
+  if (probe(!first[0].includes('commit-1'))) fail('first run did not stamp a sourceCommit');
 
   run(writeHashManifest);
-  if (!same(first, snapshot())) fail('second run with no source change altered a manifest');
+  if (probe(!same(first, snapshot()))) fail('second run with no source change altered a manifest');
 
   put('www/en.json', '{"a":"one","b":"changed"}\n');
   run(writeHashManifest);
   const third = snapshot();
-  if (first[0] === third[0]) fail('changed www string did not update the www manifest');
-  if (!third[0].includes('commit-')) fail('www manifest lost its sourceCommit');
-  if (first[1] !== third[1]) fail('changing a www string altered the cli manifest');
+  if (probe(first[0] === third[0])) fail('changed www string did not update the www manifest');
+  if (probe(!third[0].includes('commit-'))) fail('www manifest lost its sourceCommit');
+  if (probe(first[1] !== third[1])) fail('changing a www string altered the cli manifest');
 
   // Control: the pre-fix writer (always restamp) must trip the idempotence assertion.
   const preFix: typeof writeHashManifest = (dir, hashes, _n, _c, resolve) => {
@@ -81,7 +87,8 @@ try {
   run(preFix);
   const before = snapshot();
   run(preFix);
-  if (same(before, snapshot())) fail('control did not detect restamping: the test cannot fail');
+  if (probe(same(before, snapshot())))
+    fail('control did not detect restamping: the test cannot fail');
 
   // --surface cli: only the cli manifest changes; account-web and www stay untouched.
   put('www/en.json', '{"a":"one","b":"again"}\n');
@@ -91,9 +98,9 @@ try {
   const baseline = snapshot();
   generate(configs, parseSurfaces(['--surface', 'cli'], names), nextCommit);
   const after = snapshot();
-  if (after[1] === baseline[1]) fail('--surface cli did not rewrite the cli manifest');
-  if (after[0] !== baseline[0]) fail('--surface cli rewrote the www manifest');
-  if (after[2] !== baseline[2]) fail('--surface cli rewrote the account-web manifest');
+  if (probe(after[1] === baseline[1])) fail('--surface cli did not rewrite the cli manifest');
+  if (probe(after[0] !== baseline[0])) fail('--surface cli rewrote the www manifest');
+  if (probe(after[2] !== baseline[2])) fail('--surface cli rewrote the account-web manifest');
   // A requested surface whose English source is missing is an error, not a silent pass.
   {
     let message: string | null = null;
@@ -106,23 +113,28 @@ try {
     } catch (e) {
       message = e instanceof Error ? e.message : String(e);
     }
-    if (message === null) fail('--surface with no English source exited clean');
-    else if (!message.includes('wrote no manifest')) {
-      fail(`--surface with no English source threw an unrelated error: ${message}`);
+    // One control, two ways to fail it: no throw at all, or a throw for another reason.
+    if (probe(message === null || !message.includes('wrote no manifest'))) {
+      fail(
+        message === null
+          ? '--surface with no English source exited clean'
+          : `--surface with no English source threw an unrelated error: ${message}`
+      );
     }
   }
   // No surface: every stale manifest is rewritten.
   generate(configs, parseSurfaces([], names), nextCommit);
   const all = snapshot();
-  if (all[0] === after[0] || all[2] === after[2]) {
+  if (probe(all[0] === after[0] || all[2] === after[2])) {
     fail('the no-argument form did not rewrite every changed surface');
   }
   // Success forms: the `=` spelling and a repeated flag both pick exactly the named surfaces.
   const eq = parseSurfaces(['--surface=cli'], names);
-  if (eq?.join(',') !== 'cli') fail(`--surface=cli parsed as ${JSON.stringify(eq)}`);
+  if (probe(eq?.join(',') !== 'cli')) fail(`--surface=cli parsed as ${JSON.stringify(eq)}`);
   const twice = parseSurfaces(['--surface', 'cli', '--surface=www'], names);
-  if (twice?.join(',') !== 'cli,www') fail(`repeated --surface parsed as ${JSON.stringify(twice)}`);
-  if (parseSurfaces([], names) !== null) fail('no --surface did not select every surface');
+  if (probe(twice?.join(',') !== 'cli,www'))
+    fail(`repeated --surface parsed as ${JSON.stringify(twice)}`);
+  if (probe(parseSurfaces([], names) !== null)) fail('no --surface did not select every surface');
   // Unknown surface and malformed flags are hard errors.
   for (const bad of [['--surface', 'nope'], ['--surface'], ['--bogus']]) {
     let threw = false;
@@ -131,7 +143,7 @@ try {
     } catch {
       threw = true;
     }
-    if (!threw) fail(`parseSurfaces accepted ${bad.join(' ')}`);
+    if (probe(!threw)) fail(`parseSurfaces accepted ${bad.join(' ')}`);
   }
 } catch (e) {
   console.log = quiet;
@@ -142,4 +154,6 @@ try {
   fs.rmSync(root, { recursive: true, force: true });
 }
 if (!process.exitCode)
-  console.log('OK: unchanged manifests stay byte-identical; control detects the pre-fix restamp');
+  console.log(
+    `OK: ${checks} controls; unchanged manifests stay byte-identical; control detects the pre-fix restamp`
+  );
