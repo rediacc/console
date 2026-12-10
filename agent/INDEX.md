@@ -531,7 +531,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-console-contract-semantics.md` | approved | 139 | 2 | 13 | 27876 |
 | `agent/plans/PLAN-console-dock-prompt.md` | approved | 83 | 0 | 12 | 21789 |
 | `agent/plans/PLAN-console-form-layout.md` | approved | 57 | 0 | 6 | 10612 |
-| `agent/plans/PLAN-console-ia.md` | approved | 103 | 0 | 10 | 19116 |
+| `agent/plans/PLAN-console-ia.md` | approved | 104 | 0 | 10 | 19301 |
 | `agent/plans/PLAN-console-private.md` | proposed | 335 | 32 | 0 | 57212 |
 | `agent/plans/PLAN-console-run-index.md` | approved | 139 | 1 | 14 | 27975 |
 | `agent/plans/PLAN-console-run-timings.md` | approved | 47 | 0 | 6 | 12314 |
@@ -725,7 +725,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-tested-on-bench.md` | approved | 336 | 4 | 16 | 48532 |
 | `agent/plans/PLAN-testing-surface-audit.md` | compacted | 38 | 0 | 0 | 3684 |
 | `agent/plans/PLAN-tick-tracking.md` | approved | 269 | 2 | 13 | 37957 |
-| `agent/plans/PLAN-tooling-code-reduction.md` | approved | 133 | 3 | 12 | 37589 |
+| `agent/plans/PLAN-tooling-code-reduction.md` | approved | 134 | 3 | 12 | 38013 |
 | `agent/plans/PLAN-tooling-speed.md` | approved | 99 | 1 | 7 | 18544 |
 | `agent/plans/PLAN-tutorial-recorder-licence.md` | approved | 89 | 4 | 13 | 17940 |
 | `agent/plans/PLAN-tutorial-rerecord.md` | proposed | 62 | 7 | 0 | 11289 |
