@@ -95,6 +95,7 @@
       "packages/cli/src/services/executor/local-executor-provision.ts:84",
       "private/renet/pkg/orchestration/sessions.go:44",
       "private/renet/pkg/orchestration/up_down_workflows.go:410",
+      "private/renet/pkg/orchestration/up_down_workflows.go:422",
       "private/renet/pkg/orchestration/workflows.go:539",
       "private/renet/pkg/orchestration/workflows.go:518",
       "private/renet/pkg/orchestration/up_down_workflows.go:333",

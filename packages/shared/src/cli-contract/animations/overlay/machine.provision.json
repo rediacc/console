@@ -49,8 +49,8 @@
       "id": "infra",
       "titleKey": "console.animations.machine.provision.steps.infra.title",
       "detailKey": "console.animations.machine.provision.steps.infra.detail",
-      "emits": ["setMachineInfra", "pushProvisionedInfra"],
-      "internal": ["step_claim"],
+      "emits": [],
+      "internal": ["step_claim", "setMachineInfra", "pushProvisionedInfra"],
       "progress": "none"
     }
   ],

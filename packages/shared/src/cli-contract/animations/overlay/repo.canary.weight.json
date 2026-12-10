@@ -15,8 +15,8 @@
     {
       "id": "snapshot",
       "titleKey": "console.animations.steps.canarySnapshot.title",
-      "emits": ["renet_run"],
-      "internal": ["datastore_snapshot_create"]
+      "emits": [],
+      "internal": ["datastore_snapshot_create", "renet_run"]
     },
     {
       "id": "apply",

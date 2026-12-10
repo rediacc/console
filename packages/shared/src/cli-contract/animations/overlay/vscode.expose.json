@@ -16,7 +16,7 @@
       "id": "print-url",
       "titleKey": "console.animations.cmd.vscode-expose.steps.print-url.title",
       "emits": [],
-      "internal": []
+      "internal": ["printVscodeExpose"]
     }
   ],
   "data": {

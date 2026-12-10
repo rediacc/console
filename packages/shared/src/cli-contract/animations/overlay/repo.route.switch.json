@@ -15,8 +15,8 @@
     {
       "id": "switch",
       "titleKey": "console.animations.steps.routeSwitch.title",
-      "emits": ["renet_run"],
-      "internal": ["plan-switch", "record-switch", "refresh-router", "verify-routes"]
+      "emits": [],
+      "internal": ["plan-switch", "record-switch", "refresh-router", "verify-routes", "renet_run"]
     },
     {
       "id": "report",

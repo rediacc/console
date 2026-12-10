@@ -15,8 +15,8 @@
     {
       "id": "restart",
       "titleKey": "console.animations.steps.restartServices.title",
-      "emits": ["renet_run"],
-      "internal": ["restart-unit", "wait-unit-healthy", "restart-docker-supervisor"]
+      "emits": [],
+      "internal": ["restart-unit", "wait-unit-healthy", "restart-docker-supervisor", "renet_run"]
     },
     {
       "id": "report",

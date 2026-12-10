@@ -15,8 +15,8 @@
     {
       "id": "delete",
       "titleKey": "console.animations.steps.canaryDelete.title",
-      "emits": ["renet_run"],
-      "internal": ["kube_delete"]
+      "emits": [],
+      "internal": ["kube_delete", "renet_run"]
     },
     {
       "id": "forget",

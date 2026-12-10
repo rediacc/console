@@ -16,14 +16,14 @@
     {
       "id": "record-membership",
       "titleKey": "console.animations.cmd.cluster-join.steps.record-membership.title",
-      "emits": ["updateMachineCluster"],
-      "internal": []
+      "emits": [],
+      "internal": ["updateMachineCluster"]
     },
     {
       "id": "record-audit",
       "titleKey": "console.animations.cmd.cluster-join.steps.record-audit.title",
-      "emits": ["recordClusterAudit"],
-      "internal": []
+      "emits": [],
+      "internal": ["recordClusterAudit"]
     }
   ],
   "data": {

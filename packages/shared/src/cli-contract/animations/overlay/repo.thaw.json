@@ -15,8 +15,8 @@
     {
       "id": "thaw",
       "titleKey": "console.animations.steps.thaw.title",
-      "emits": ["renet_run"],
-      "internal": ["resume-containers", "restore-routes", "disarm-self-thaw"]
+      "emits": [],
+      "internal": ["resume-containers", "restore-routes", "disarm-self-thaw", "renet_run"]
     },
     {
       "id": "report",

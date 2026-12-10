@@ -110,6 +110,7 @@
       "private/renet/pkg/orchestration/workflows.go:605",
       "private/renet/pkg/orchestration/workflows.go:627",
       "private/renet/pkg/orchestration/workflows.go:659",
+      "packages/cli/src/services/jobs/run-job.ts:196",
       "packages/cli/src/services/jobs/run-job.ts:207",
       "packages/cli/src/commands/repo-create-delete.ts:70",
       "packages/cli/src/services/renet/renet-license-contract.ts:138"

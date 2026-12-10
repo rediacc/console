@@ -15,8 +15,8 @@
     {
       "id": "reset",
       "titleKey": "console.animations.steps.routeReset.title",
-      "emits": ["renet_run"],
-      "internal": ["clear-switch", "refresh-router", "verify-routes"]
+      "emits": [],
+      "internal": ["clear-switch", "refresh-router", "verify-routes", "renet_run"]
     },
     {
       "id": "report",

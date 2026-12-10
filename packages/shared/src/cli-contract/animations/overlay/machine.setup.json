@@ -26,16 +26,16 @@
       "id": "tasks",
       "titleKey": "console.animations.machine.setup.steps.tasks.title",
       "detailKey": "console.animations.machine.setup.steps.tasks.detail",
-      "emits": ["postSetupMachineTasks"],
-      "internal": ["step_claim"],
+      "emits": [],
+      "internal": ["step_claim", "postSetupMachineTasks"],
       "progress": "none"
     },
     {
       "id": "converge",
       "titleKey": "console.animations.machine.setup.steps.converge.title",
       "detailKey": "console.animations.machine.setup.steps.converge.detail",
-      "emits": ["convergeAfterSetup"],
-      "internal": ["step_claim"],
+      "emits": [],
+      "internal": ["step_claim", "convergeAfterSetup"],
       "progress": "none"
     }
   ],

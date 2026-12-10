@@ -23,7 +23,7 @@
       "id": "resize",
       "titleKey": "console.animations.cmd.repo-resize.steps.resize.title",
       "detailKey": "console.animations.cmd.repo-resize.steps.resize.detail",
-      "emits": ["repo_resize"],
+      "emits": ["repo_resize", "resize"],
       "internal": []
     }
   ],
@@ -70,6 +70,8 @@
       "packages/cli/src/commands/repo-extended.ts:82",
       "packages/cli/src/commands/repo-extended.ts:110",
       "private/renet/cmd/renet/repository_resize.go:116",
+      "private/renet/cmd/renet/repository_resize.go:65",
+      "private/renet/cmd/renet/repository_resize.go:132",
       "private/renet/pkg/orchestration/orchestrator.go:62",
       "private/renet/pkg/orchestration/resize_workflows.go:62",
       "private/renet/pkg/orchestration/resize_workflows.go:152",

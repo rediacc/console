@@ -15,13 +15,14 @@
     {
       "id": "converge",
       "titleKey": "console.animations.steps.converge.title",
-      "emits": ["renet_run"],
+      "emits": [],
       "internal": [
         "plan-repos",
         "down-before-restart",
         "restart-docker-unit",
         "start-repo",
-        "wait-healthy"
+        "wait-healthy",
+        "renet_run"
       ]
     },
     {

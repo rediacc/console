@@ -15,8 +15,8 @@
     {
       "id": "freeze",
       "titleKey": "console.animations.steps.freeze.title",
-      "emits": ["renet_run"],
-      "internal": ["route-overlay", "save-record", "pause-writers", "arm-self-thaw"]
+      "emits": [],
+      "internal": ["route-overlay", "save-record", "pause-writers", "arm-self-thaw", "renet_run"]
     },
     {
       "id": "report",

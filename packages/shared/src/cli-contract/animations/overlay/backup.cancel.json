@@ -15,8 +15,8 @@
     {
       "id": "cancel-units",
       "titleKey": "console.animations.steps.backupCancel.title",
-      "emits": ["renet_run"],
-      "internal": ["stop-backup-units"]
+      "emits": [],
+      "internal": ["stop-backup-units", "renet_run"]
     }
   ],
   "data": {

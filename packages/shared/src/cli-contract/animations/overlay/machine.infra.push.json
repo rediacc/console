@@ -26,8 +26,8 @@
       "id": "dns",
       "titleKey": "console.animations.machine.infra.push.steps.dns.title",
       "detailKey": "console.animations.machine.infra.push.steps.dns.detail",
-      "emits": ["ensureMachineDns"],
-      "internal": ["step_claim"],
+      "emits": [],
+      "internal": ["step_claim", "ensureMachineDns"],
       "progress": "none"
     }
   ],
