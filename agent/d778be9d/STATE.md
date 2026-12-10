@@ -1,21 +1,23 @@
-## SESSION d778be9d 2026-12-10T03:50:09Z
+## SESSION d778be9d 2026-12-10T09:23:10Z
 
-Operator AFK since 20:32Z. Hostinger renet publishing allowed without asking.
+Operator active today. Rulings: bench signer may be stopped, break allowed, fix the break (ASKED:2026-12-10T07:39Z); keep the gate-families fold narrow; keep the rebase guard budget raise; retire all 27 regression-test debts (ASKED:2026-12-10T08:51Z, done in d20c8ae043); take the 10 npm majors with the 46 small updates.
 
 ## Big pieces
-- vm:check rerun pid 4046097 (log /tmp/wn-owed/dualgroup-rerun.log, ends about 04:30Z; #f83a7928 leased to it): its receipt releases the hostinger and bench holds (#35f9eae8, #f7a17c13). Then run the bench,hostinger proof cycle and commit its ticks.
-- Drainer landing entries up to 1207. Bench signer DEFAULT (keep protection) fires 08:00Z (#6e1eee8f).
+- vm:check receipt: its last two runs FAILED only on the account suites (A1.1, A1.2); fixed in entry 1236 (account c1802a11). Once 1236 lands, rerun `cd /home/developer/console-proof && PYTHONPATH=.ci python3 -m rediacc_ci.drills.vm_check --commit <new snapshot> --changed` after a fresh proof freeze (`./run.sh worktree proof cycle --me d778be9d --targets bench,hostinger --task a43284ad`), then commit the cycle's ticks (25 hostinger + ladder boxes).
+- Bench signer proof is parked on [?] #5603d14b: company API keys are still in Bitwarden, not OpenBao; standing rule forbids moving enterprise secrets. Recipe drift tracked #743c2781.
+- 72 regression debts: 36 artifact notes written (clear on stop), 27 retired, W1 entry 1233, W2 entry 1234.
 
 ## Owed ticks
-- T6 3114959b after entry 1206; LG10 after 1173 and 1181; W3.3 81e84eee after entry 1203; BR7 77c3dafb owes the vm:check receipt.
+- CR4a 16b2f9e6 (#82ea7ce1): correct its accept to name check:ci-test-file-orphans, prove red with a SELFTESTS row removed, tick.
+- CR4c 034a3974 after entry 1232 lands; CR4d then starts (hold #eceb9410).
 
 ## Delegated
-- a654843650e42ab20 (#39a32143): CR4a i18n-sync controls into SELFTESTS.
-- a9b97716634f390f7 (#9dc0ba79): CR4b pin-freshness learns the family controls.
-- a5a55e1b73db11a98 (#66d24a39): run-animation coverage gate tests (3 failing in lease 1280).
-- ad65e7e91355a771c (#52220f88): RA13 English console keys.
-- a81290e8c09f7cc15 (#8bfe5d07): four high review findings (long-sleep guard, staged report, preview delete).
+- a363d0ae9e91d1e3e (#f68051ad): npm 10 majors + 46 small updates in lease 1301, incl. OTel stable packages to ^3.1.2; accept check:deps, check:ci-lockfile, check:types.
+- a940c0a8e8898a21c (#c0e4146d): idle-capacity check honours holds and blocker boxes; accept a new test.
+- a344f4085b068db01 (#e45ea9ad): review findings 54d05483.2 66875fa4.1 .2 d20c8ae0.1 .2; accept wl_review.py --check.
+- a07388a684940fd6a (#7583c906): review findings 3a0a362c.1 d06d3f4c.1, waits on lease 849 landing.
 
 ## Next action
-1. Land and spot-check each writer report as it arrives; tick boxes with landed shas.
-2. vm:check exits: read X.dual-group-18 and the receipt; proof cycle; tick.
+1. As entries 1228-1237 land, tick their items and boxes with landed shas; mark review findings fixed via their Fixes-Review commits.
+2. After 1236 lands: proof cycle for bench,hostinger (receipt), commit its tick lines.
+3. Track and staff #fea43fd3 (store-write guard misfire) and #743c2781 (enterprise proof recipe uses the BWS project, needs ENTERPRISE_PROOF_BAO_PATH=enterprise).
