@@ -73,13 +73,29 @@ def kinds(prev, events: list[dict]) -> list[tuple[str, str]]:
 
 
 def fresh(
-    events: list[dict], prev="same", live=(), verdicts=None, roster_live=(), queued=(), covered=()
+    events: list[dict],
+    prev="same",
+    live=(),
+    verdicts=None,
+    roster_live=(),
+    queued=(),
+    covered=(),
+    land_queued=(),
 ):
     f = fold(events)
     if prev == "same":
         prev = SS.snapshot(f, SID, NOW)
     rows = SS.freshness(
-        f, SID, prev, set(live), dict(verdicts or {}), set(roster_live), set(queued), covered, NOW
+        f,
+        SID,
+        prev,
+        set(live),
+        dict(verdicts or {}),
+        set(roster_live),
+        set(queued),
+        covered,
+        NOW,
+        land_queued=set(land_queued),
     )
     return {r["id"]: r for r in rows}
 
@@ -250,6 +266,21 @@ def test_class_queued():
     events = [add("a1", 300)]
     assert fresh(events, queued={"a1"})["a1"]["cls"] == "queued"
     assert fresh(events)["a1"]["cls"] == "stale"
+
+
+def _land_item():
+    return [add("a1", 300), ev("lease", "a1", 200, until=at(-60), worker="land:L-1")]
+
+
+def test_land_item_on_a_queued_lease_is_waiting_not_orphaned():
+    row = fresh(_land_item(), land_queued={"L-1"})["a1"]
+    assert (row["cls"], row["blocks"]) == ("waiting", False)
+
+
+def test_land_item_controls_stay_orphaned():
+    # Deferred (not in the pending/running set) and absent from the queue read as before.
+    assert fresh(_land_item(), land_queued=set())["a1"]["cls"] == "orphaned"
+    assert fresh(_land_item(), land_queued={"L-2"})["a1"]["cls"] == "orphaned"
 
 
 def test_class_deferred():

@@ -263,10 +263,11 @@ def freshness(
     now,
     graph=None,
     unverified=(),
+    land_queued=(),
 ):
     """One row per owned open, in-flight or deferred item: `{"id", "state", "worker", "wstate", "age", "cls", "why", "note", "covered", "blocks"}`.
 
-    Arguments: `live` the live worker ids (wl_liveness.live_worker_ids); `verdicts` {worker: verdict} from verify_background, where a value of "waiting" marks an agent waiting on a shell it armed; `roster_live` the agent ids the roster verifies LIVE; `queued_ids` the ids classify_items put in `queued`; `covered` the ids another check names this stop, as {id: key} or a set; `graph` the optional plan graph `waiting_on` reads; `unverified` the workers no oracle can judge without a Stop event (the `--status` verb's shells), shown as W_UNVERIFIED and never orphaned.
+    Arguments: `live` the live worker ids (wl_liveness.live_worker_ids); `verdicts` {worker: verdict} from verify_background, where a value of "waiting" marks an agent waiting on a shell it armed; `roster_live` the agent ids the roster verifies LIVE; `queued_ids` the ids classify_items put in `queued`; `covered` the ids another check names this stop, as {id: key} or a set; `graph` the optional plan graph `waiting_on` reads; `unverified` the workers no oracle can judge without a Stop event (the `--status` verb's shells), shown as W_UNVERIFIED and never orphaned; `land_queued` the lease ids the land queue lists as pending or running while its drainer lives (wl_landqueue.queued_alive_at), so a `land:<lease>` item on one of them is `waiting` whatever its worker reads (a deferred lease is not in it and is judged as before).
 
     First match wins in CLASSES order. With no snapshot every item is judged by age alone, so the first stop of a fresh session id can still name a stale item. A blocking row (`stale`, `orphaned`) that `covered` names keeps its class, carries the covering key, and has `blocks` False: no double block."""
     t_now = _epoch(now)
@@ -291,6 +292,10 @@ def freshness(
         elif (
             LH.waiting_on(rec, by_id, graph)
             or wstate == W_QUEUE
+            or (
+                LH.is_land_worker(worker)
+                and worker[len(LH.LAND_WORKER_PREFIX) :] in (land_queued or ())
+            )
             or (worker and (verdicts or {}).get(worker) == "waiting")
         ):
             cls = "waiting"
