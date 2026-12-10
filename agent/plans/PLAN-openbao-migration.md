@@ -16,6 +16,10 @@ Updated: 2026-12-08
 - R2 (operator, 2026-12-08 ~18:0xZ): the `openbao` repo is 4 GB and joins the nightly backup list and an every-5-hours list (mail already has a 5-minute target).
 - R3 (operator, same answer as R1): pull-request previews have their own Cloudflare account `rediacc-pr-preview` (99abe8fb2973d5f6415d99ba0f1baa34); the dashboard on 2026-12-08 showed it holds no Workers or Pages project yet, so previews still deploy into the main account.
 - R4 (operator, ~18:1xZ): implement now, without waiting on a plan; this file records the remaining work (operator, ~19:3xZ).
+- R5 (ASKED:2026-12-10T09:39Z): full migration, copy every Bitwarden secret; the operator deletes the Bitwarden side; downtime is fine.
+- R6 (ASKED:2026-12-10T10:31Z): layout split by reader, not by Bitwarden project: `ci/pr-safe`, `ci/main` (new `main` JWT role), `ci/deploy`, `ci/local` (no JWT role), `admin` (the 4 release/admin duplicates live only here), `enterprise/_shared`, `enterprise/<id>`. Access rules are kept as files and gated against the map.
+- R7 (ASKED:2026-12-10T10:31Z): the release names no workflow or tool config references are not copied; they stay in Bitwarden only and go when it is deleted.
+- R8 (ASKED:2026-12-10T10:35Z): per-company isolation stays on a shared Cloudflare account for now: remove the unused all-company `enterprise` JWT role, revoke the root token, add a per-company policy template at onboarding (attached to nothing), split the Cloudflare deploy token, then trial one Cloudflare account per company on a bench company before the first real customer. Per-company OpenBao roles wait until a CI job reads `enterprise/<id>/`.
 - Inherited: enterprise secrets are sensitive; production data on hostinger is never wiped; secret values ride stdin or files, never argv; clean break with no dual-read path; pull-request jobs never get `id-token: write` (PLAN-pr-path-ephemeral-credentials.md D2), so they read through a short-lived `BAO_PR_TOKEN` minted by a main-only workflow.
 
 ## Decisions taken while the operator was away
