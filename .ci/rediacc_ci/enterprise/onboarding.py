@@ -753,6 +753,28 @@ def _cause(done: Any, label: str) -> str:
     return ": " + tail if tail else ""
 
 
+def inventory_registry(root: pathlib.Path | None = None) -> pathlib.Path:
+    """The cloud registry a live run writes: the main checkout's, found through ROOT's git common dir (ROOT defaults to the tree this code is in).
+
+    A live run starts from the proof tree or a lease, and a write into that tree's tracked `.ci/config/cloud-inventory.json` leaves it dirty: on 2026-12-10 an acme reapply from the proof tree renewed three `created_at` stamps there and the proof cycle's freeze step refused the dirty tree (#334e33f9). The main checkout is where registry rows are committed. A ROOT that is not a git tree keeps its own registry.
+    """
+    tree = root if root is not None else cf_inventory.CODE_ROOT
+    try:
+        got = subprocess.run(
+            ["git", "-C", str(tree), "rev-parse", "--path-format=absolute", "--git-common-dir"],
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=30,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return cf_inventory.inventory_path(tree)
+    common = pathlib.Path(got.stdout.strip()) if got.returncode == 0 else None
+    if common is None or common.name != ".git":
+        return cf_inventory.inventory_path(tree)
+    return cf_inventory.inventory_path(common.parent)
+
+
 def live_actions(
     *,
     runner: Callable[..., Any] | None = None,
@@ -848,7 +870,10 @@ def live_actions(
         # Claimed here, before `ensure_database` creates it (which then registers nothing more).
         try:
             cf_inventory.claim_for(
-                "d1", name, claim(ctx.plan, "Enterprise lab company account database")
+                "d1",
+                name,
+                claim(ctx.plan, "Enterprise lab company account database"),
+                path=inventory_registry(root),
             )
         except cf_inventory.InventoryError as exc:
             raise OnboardingError(
@@ -952,6 +977,7 @@ def live_actions(
                     claim(plan, "Enterprise lab company %s" % what),
                     run=lambda argv: run_cmd(argv, cwd=cwd),
                     extra=extra,
+                    path=inventory_registry(root),
                 )
             except cf_inventory.InventoryError as exc:
                 raise OnboardingError(
@@ -1014,7 +1040,12 @@ def live_actions(
             ("container", names.proxy_container_app(plan.name)),
         ):
             try:
-                cf_inventory.claim_for(kind, made, claim(plan, "Enterprise lab company %s" % kind))
+                cf_inventory.claim_for(
+                    kind,
+                    made,
+                    claim(plan, "Enterprise lab company %s" % kind),
+                    path=inventory_registry(root),
+                )
             except cf_inventory.InventoryError as exc:
                 raise OnboardingError(
                     "company %s: the %s cannot be registered: %s"
