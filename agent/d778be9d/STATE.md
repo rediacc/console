@@ -1,23 +1,29 @@
-## SESSION d778be9d 2026-12-10T09:23:10Z
+## SESSION d778be9d 2026-12-10T09:54:34Z
 
-Operator active today. Rulings: bench signer may be stopped, break allowed, fix the break (ASKED:2026-12-10T07:39Z); keep the gate-families fold narrow; keep the rebase guard budget raise; retire all 27 regression-test debts (ASKED:2026-12-10T08:51Z, done in d20c8ae043); take the 10 npm majors with the 46 small updates.
+Epoch 58, 2026-12-10T10:0xZ, branch 1121-1 (dev tree). PR #607. Landing tree idle.
+
+## Rulings today
+- Bench signer stop allowed, break and fix (ASKED:2026-12-10T07:39Z).
+- Full OpenBao migration of ALL enterprise company secrets; operator deletes Bitwarden side; downtime fine (ASKED:2026-12-10T09:39Z, #62f52443).
+- Stable-release check rides the next asked stable release (#82602b13).
+
+## Running
+- OpenBao writer a702973e473da2398 (#62f52443 #743c2781): copy secrets (counts only), recipe to ENTERPRISE_PROOF_BAO_PATH=enterprise, rerun signer proof, queue lease.
+- npm bump writer a363d0ae9e91d1e3e (#f68051ad, lease 1301): majors+33 updates, deps/lockfile/types rc=0, narrow suite running.
+- Land queue: 1233-1238 running (1236 account suites = lease 1302; 1237 family:ci-hook repair = lease 1303), 1239 review findings, 1240 idle-capacity fix.
 
 ## Big pieces
-- vm:check receipt: its last two runs FAILED only on the account suites (A1.1, A1.2); fixed in entry 1236 (account c1802a11). Once 1236 lands, rerun `cd /home/developer/console-proof && PYTHONPATH=.ci python3 -m rediacc_ci.drills.vm_check --commit <new snapshot> --changed` after a fresh proof freeze (`./run.sh worktree proof cycle --me d778be9d --targets bench,hostinger --task a43284ad`), then commit the cycle's ticks (25 hostinger + ladder boxes).
-- Bench signer proof is parked on [?] #5603d14b: company API keys are still in Bitwarden, not OpenBao; standing rule forbids moving enterprise secrets. Recipe drift tracked #743c2781.
-- 72 regression debts: 36 artifact notes written (clear on stop), 27 retired, W1 entry 1233, W2 entry 1234.
+- Idle-capacity misfire (#c0e4146d) until entry 1240 lands.
+- Holds: lease 1303 frees #7e7d5760 #d846b600 #5076225a #fddf7f8e; lease 1293 frees #c5da684b; lease 1302 frees bench/hostinger runners #d5185921 #3492975b.
+- #7583c906 two findings need lease 849 landed, then a ~30-line writer.
+- Stale survey judgments (#b0fd42c8) need a writer.
 
 ## Owed ticks
-- CR4a 16b2f9e6 (#82ea7ce1): correct its accept to name check:ci-test-file-orphans, prove red with a SELFTESTS row removed, tick.
-- CR4c 034a3974 after entry 1232 lands; CR4d then starts (hold #eceb9410).
-
-## Delegated
-- a363d0ae9e91d1e3e (#f68051ad): npm 10 majors + 46 small updates in lease 1301, incl. OTel stable packages to ^3.1.2; accept check:deps, check:ci-lockfile, check:types.
-- a940c0a8e8898a21c (#c0e4146d): idle-capacity check honours holds and blocker boxes; accept a new test.
-- a344f4085b068db01 (#e45ea9ad): review findings 54d05483.2 66875fa4.1 .2 d20c8ae0.1 .2; accept wl_review.py --check.
-- a07388a684940fd6a (#7583c906): review findings 3a0a362c.1 d06d3f4c.1, waits on lease 849 landing.
+Live-owed boxes the box audit names (proved by runs still to come, not tickable yet):
+tooling-code-reduction c288a491 16b2f9e6; run-animations 8afa8089 6e382632 f5badd87 455c78fe f2c77f44; ui-defect-classes 91d0fc23; vscode-browser-exposure 991eacb0; sma-executor-cost 1b41043d; ui-findings-docs-proof 7cdf3f27; sma-command-knowledge 17420246 cf6c3bef 0c6bab51; enterprise-tenants 5f5ca7ff; rmcp-agent-grants 05121adc 6a8d35a0; cli-approval-tap d6743a28 eb8d4771; csi-staging-redesign 5dba6edc; preview-signer b312ee25; fu-detection 45f783c6; ai-security-fixes-mobile 29184be1 e20fd178; identity-sso 51aa0a83; sma-foundation a5a775b4 7568b044; local-load-github-feed 441d34c4; openbao-migration ff609af5; sma-security-first 84f5abfb; sma-content-translation 8b5fd124; sma-byo-relay 77c3dafb; sma-onprem-ai 63d8d2c6 dc6c218c; canary-on-clusters 179cb8b9; cloud-inventory fa0e72fd; rmcp-docs c9790d6c 41ac618b; plan-verbs 050ca424; cf-token-hardening 68c3e4cb; rmcp-decide 795eb35a; rmcp-local-mcp 6beaba55; pr-path-ephemeral-credentials 174b1ea1; ciquick-cpu c71522b8; cncf-conformance d35de403; tooling-speed 89a8fc86; health-checks-local 85f55665; silent-failure-sweep e498feca; drain-throughput b8c60921.
 
 ## Next action
-1. As entries 1228-1237 land, tick their items and boxes with landed shas; mark review findings fixed via their Fixes-Review commits.
-2. After 1236 lands: proof cycle for bench,hostinger (receipt), commit its tick lines.
-3. Track and staff #fea43fd3 (store-write guard misfire) and #743c2781 (enterprise proof recipe uses the BWS project, needs ENTERPRISE_PROOF_BAO_PATH=enterprise).
+1. Read the land queue now; spot-check and tick each landed entry (1233-1240) with its landed sha, mark review findings.
+2. When 1237 lands re-queue leases 849 and 1293 if deferred; when 1302 lands start the bench+hostinger proof cycle from the proof tree.
+3. On the OpenBao writer report: relay counts, tick signer boxes if green.
+4. On the npm writer report: spot-check, tick #f68051ad after landing.
