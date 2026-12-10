@@ -613,3 +613,14 @@ def test_a_commit_after_a_write_through_a_fresh_link_to_the_config_is_refused(wo
     )
     assert refused, err
     assert NEEDLE in err, err
+
+
+def test_a_home_relative_redirect_is_judged_by_the_file_under_home(monkeypatch, tmp_path):
+    """Review 54d05483.2: `~/out.txt` is expanded from HOME and admitted when harmless, a `~/.gitconfig` target fails closed, and an unset HOME fails closed."""
+    module = guards.load(STEM)
+    run = types.SimpleNamespace(cwd=None)
+    monkeypatch.setenv("HOME", str(tmp_path))
+    assert module._harmless_target("~/out.txt", run, str(tmp_path))
+    assert not module._harmless_target("~/.gitconfig", run, str(tmp_path))
+    monkeypatch.delenv("HOME")
+    assert not module._harmless_target("~/out.txt", run, str(tmp_path))
