@@ -1,25 +1,19 @@
-## SESSION d778be9d 2026-12-10T02:19:56Z
+## SESSION d778be9d 2026-12-10T02:44:08Z
 
-Operator AFK since 20:32Z (/afk). Ruling 20:3xZ: branch renet may be published to hostinger without asking.
-
-## Overnight
-- Decided: stray renet go.sum lines thrown away (operator answer). Hostinger docker restart DEFAULT executing since 02:00Z (#39f70693). Bench signer DEFAULT (keep protection) fires 08:00Z (#6e1eee8f).
-- Landed tonight (sample): drainer import-cycle fix de56ff0d12, twin-review rules 9b23024fc2 and 4cfe0ce4d6, proof cycle fixes 4f5d8f4b7e, survey accept routing d3a52e4849 and 1269, hold grammar ebaf1c532d, many hook misfire fixes.
-- Ticked: 26+9 bench live boxes, AU4, FD2, FC2, P3, KR1, RH2.
+Operator AFK since 20:32Z. Hostinger renet publishing allowed without asking.
 
 ## Big pieces
-- vm:check rerun pid 4046097 (log /tmp/wn-owed/dualgroup-rerun.log, about 2.5 h from 02:00Z): leg migrate/dual-group-18 failed once at fleet bring-up (transient); its receipt releases 25 hostinger boxes and 25 ladder boxes (#f83a7928).
-- Hostinger restart background blu1jkv0j, log /tmp/wn-owed/restart-hostinger.log, repo lists before/after in /tmp/wn-owed/hostinger-repos-*-restart.json.
-- Drainer landing entries up to 1195.
+- vm:check rerun pid 4046097 (log /tmp/wn-owed/dualgroup-rerun.log, ends about 04:30Z): its receipt releases 25 hostinger and 25 ladder boxes (#f83a7928). Then run the bench,hostinger proof cycle and commit its ticks.
+- Drainer landing entries up to 1199. Hostinger restart done (20 repos intact). Bench signer DEFAULT (keep protection) fires 08:00Z (#6e1eee8f).
 
 ## Owed ticks
-- `worklist.py --box-audit d778be9d`; RA13 once entry 1195 (machine report label in 12 locales) lands, then RA15 hold #2f3ed503 releases; T6 3114959b once entry 1182 (prose) lands; LG10 441d34c4 once 1173 and 1181 land; BR7 77c3dafb owes the vm:check receipt.
+- RS4 df6cabc5: verified present; add a corrected line under the box (line 61 of agent/plans/PLAN-run-result-store.md: run-tail.ts stays as the run-args seal, so the grep control prints module-path hits only), then tick (#8cbabec5).
+- RA13 after entry 1195; T6 3114959b after 1182; LG10 after 1173 and 1181; BR7 owes the vm:check receipt.
 
 ## Delegated
-- none live: every writer finished; their leases ride the land queue (entries 1173-1195), items leased worker:land:<lease>.
+- none live. CR4 writer folded nothing: its Owns misses package.json, the real pin and secret gate files, scripts/i18n; fix CR4's plan Owns, then restaff; its parity fix aaf9e9f322 is entry 1199.
 
 ## Next action
-1. When vm:check 4046097 exits: read X.dual-group-18 and the receipt; then run `./run.sh worktree proof cycle --me d778be9d --targets bench,hostinger --task a43284ad` and commit its --plan-tick lines (add DEPS-WAIVED if refused).
-2. When the restart finishes: compare repo lists, tick #39f70693 with the log.
-3. As entries land: tick items with landed shas; mark 4380f31c.1, 6b2e53f5.1 fixed with the landed shas of leases 1056 and 808.
-4. Run /writers-now each 20 min; staff unstaffed clusters.
+1. Check `git status` for uncommitted docs/ci-overhaul/07-port-brief.md and scripts/data/doc-registry.md; regenerate with gen-docs and commit if drifted.
+2. RS4 correction line and tick (record-path commit in the main checkout).
+3. vm:check exits: read X.dual-group-18 and the receipt; proof cycle.
