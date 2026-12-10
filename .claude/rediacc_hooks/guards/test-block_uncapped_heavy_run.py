@@ -31,6 +31,13 @@ ROWS = [
         True,
         WRAP + " npx vitest run src/x.test.ts",
     ),
+    # 2026-12-10: from inside a submodule the paste-ready line named the submodule root, whose `.ci` wrapper does not exist.
+    (
+        "npx vitest from inside a submodule",
+        "cd private/account/web && npx vitest run src/x.test.ts",
+        True,
+        WRAP + " npx vitest run src/x.test.ts",
+    ),
     (
         "npx --yes tsc behind timeout",
         "timeout 600 npx --yes tsc --noEmit -p packages/cli/tsconfig.json",
@@ -137,6 +144,10 @@ def _probe(root, name, path, limit, available):
 def world():
     root = pathlib.Path(tempfile.mkdtemp(prefix="uncapped-heavy-"))
     (root / ".git").mkdir()
+    (root / ".ci" / "rediacc_ci" / "dev").mkdir(parents=True)
+    (root / ".ci" / "rediacc_ci" / "dev" / "lease_weight.py").write_text("")
+    (root / "private" / "account" / "web").mkdir(parents=True)
+    (root / "private" / "account" / ".git").write_text("gitdir: ../../.git/modules/account\n")
     (root / "packages" / "cli").mkdir(parents=True)
     (root / "packages" / "www").mkdir(parents=True)
     _probe(root, "uncapped", PANE, "max", True)

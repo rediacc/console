@@ -68,15 +68,24 @@ def _probe(lw):
     return lw.in_capped_scope(), blocker
 
 
+WRAPPER = os.path.join(".ci", "rediacc_ci", "dev", "lease_weight.py")
+
+
 def _tree_root(directory, fallback):
-    """The checkout holding `directory` (the nearest parent with a `.git`), else `fallback`."""
+    """The checkout holding `directory` whose wrapper exists (the nearest parent with WRAPPER), else the nearest parent with a `.git`, else `fallback`.
+
+    A submodule's root holds a `.git` but no `.ci`, so stopping at the first `.git` pasted a wrapper path that does not exist (2026-12-10, from private/account/web).
+    """
     here = os.path.abspath(directory)
+    first_git = None
     while True:
-        if os.path.exists(os.path.join(here, ".git")):
+        if os.path.exists(os.path.join(here, WRAPPER)):
             return here
+        if first_git is None and os.path.exists(os.path.join(here, ".git")):
+            first_git = here
         parent = os.path.dirname(here)
         if parent == here:
-            return fallback
+            return first_git or fallback
         here = parent
 
 
