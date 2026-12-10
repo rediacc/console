@@ -124,6 +124,11 @@ WORKER_SUBDIR = ("workers", "www")
 PRODUCTION_CONFIG = "wrangler.toml"
 PREVIEW_CONFIG = "wrangler.preview.toml"
 
+# `--target bench`: the bench www Worker (`www-bench` at www.bench-eu.rediacc.cloud), deployed from its own committed config and recorded under the `www-bench` target. The default (no `--target`) is the production lane, byte for byte unchanged.
+BENCH_TARGET = "bench"
+BENCH_CONFIG = "wrangler.bench-eu.toml"
+BENCH_RECORD_TARGET = "www-bench"
+
 # `PR_NUM="${ARG_NAME#pr-}"` and `DB_NAME="account-db-pr-${PR_NUM}"`
 # (twin :64-65; the port names it `account-pr-<n>` since 2026-11-08). The prefix strip is a `#` expansion, so it removes `pr-` only when the name actually starts with it (fact 3 in the module docstring).
 NAME_PREFIX = "pr-"
@@ -463,8 +468,10 @@ def preview_deploy_argv() -> list[str]:
     return [*wrangler.ARGV, "deploy", "--config", PREVIEW_CONFIG]
 
 
-def production_deploy_argv() -> list[str]:
-    """`npx wrangler deploy` (twin :146). No config flag at all."""
+def production_deploy_argv(config: str | None = None) -> list[str]:
+    """`npx wrangler deploy` (twin :146). No config flag at all, unless a bench `config` is named."""
+    if config:
+        return [*wrangler.ARGV, "deploy", "--config", config]
     return [*wrangler.ARGV, "deploy"]
 
 
@@ -582,9 +589,10 @@ def www_sitekey_refusal(worker_dir: pathlib.Path, env: typing.Mapping[str, str])
     )
 
 
-def pepper_put_argv() -> list[str]:
-    """`npx wrangler secret put ENTERPRISE_LOOKUP_PEPPER`: the value arrives on stdin, never on argv."""
-    return [*wrangler.ARGV, "secret", "put", PEPPER_ENV]
+def pepper_put_argv(config: str | None = None) -> list[str]:
+    """`npx wrangler secret put ENTERPRISE_LOOKUP_PEPPER`: the value arrives on stdin, never on argv. A bench `config` names the bench Worker's file."""
+    argv = [*wrangler.ARGV, "secret", "put", PEPPER_ENV]
+    return [*argv, "--config", config] if config else argv
 
 
 def secret_put_argv(name: str) -> list[str]:
@@ -613,7 +621,7 @@ def _push_preview_secrets() -> int:
     return 0
 
 
-def _push_pepper() -> int:
+def _push_pepper(config: str | None = None) -> int:
     """Push the enterprise-lookup HMAC pepper as a Worker secret, when the run carries one.
 
     The www Worker's enterprise-lookup route keys its KV records with this pepper (`workers/www/src/enterprise-lookup.ts`), and `rediacc_ci.ops.enterprise_lookup` holds the same value, so a Worker without it answers every lookup as unconfigured. The `deploy-workers` profile in `.ci/config/secret-supply.json` lists the name as required, so a release run that reaches this point always has it; a run without it (the twin's differential, a hand deploy) skips the push and says nothing, which keeps the twin's streams unchanged.
@@ -624,14 +632,16 @@ def _push_pepper() -> int:
     log.step("Pushing the %s Worker secret" % PEPPER_ENV)
     sys.stdout.flush()
     sys.stderr.flush()
-    return subprocess.run(pepper_put_argv(), input=pepper.encode("utf-8"), check=False).returncode
+    return subprocess.run(
+        pepper_put_argv(config), input=pepper.encode("utf-8"), check=False
+    ).returncode
 
 
-def _deploy_production() -> int:
-    status = _run(production_deploy_argv())
+def _deploy_production(config: str | None = None) -> int:
+    status = _run(production_deploy_argv(config))
     if status != 0:
         return status
-    return _push_pepper()
+    return _push_pepper(config)
 
 
 def _run(argv: list[str]) -> int:
@@ -753,7 +763,7 @@ def _preview(worker_name: str, worker_dir: pathlib.Path, args: dict | None = Non
 
 
 # Every `ARG_*` key `main` reads; any other flag is refused before a side effect.
-ACCEPTED_ARGS = frozenset({"ARG_NAME", "ARG_MANIFEST", "ARG_RENET_DIFF"})
+ACCEPTED_ARGS = frozenset({"ARG_NAME", "ARG_MANIFEST", "ARG_RENET_DIFF", "ARG_TARGET"})
 
 
 def main(argv: list[str]) -> int:
@@ -766,7 +776,18 @@ def main(argv: list[str]) -> int:
 
     worker_dir = common.repo_root().joinpath(*WORKER_SUBDIR)
 
-    if not (worker_dir / PRODUCTION_CONFIG).is_file():
+    target = args.get("ARG_TARGET", "")
+    if target and target != BENCH_TARGET:
+        log.error(
+            "%s: --target %s is not supported (only --target %s)" % (SELF, target, BENCH_TARGET)
+        )
+        return 2
+    if target and args.get("ARG_NAME", ""):
+        log.error("%s: --target and --name are different lanes; pass one" % SELF)
+        return 2
+    config = BENCH_CONFIG if target == BENCH_TARGET else PRODUCTION_CONFIG
+
+    if not (worker_dir / config).is_file():
         log.error("www worker not found at %s" % worker_dir)
         return 1
 
@@ -815,6 +836,11 @@ def main(argv: list[str]) -> int:
         log.error(refusal)
         return 1
 
+    if target == BENCH_TARGET:
+        log.step("Deploying www bench worker...")
+        return deploy_record.record_www_deploy(
+            worker_dir, config, BENCH_RECORD_TARGET, lambda: _deploy_production(config)
+        )
     log.step("Deploying www production worker...")
     return deploy_record.record_www_deploy(
         worker_dir, PRODUCTION_CONFIG, "www-stable", _deploy_production

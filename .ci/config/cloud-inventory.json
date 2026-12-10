@@ -450,6 +450,15 @@
       "purpose": "the ops-health probe and ingest Worker"
     },
     {
+      "id": "global-service:workers/www/wrangler.bench-eu.toml",
+      "kind": "global-service",
+      "ref": {
+        "config": "workers/www/wrangler.bench-eu.toml"
+      },
+      "owner": ".ci/rediacc_ci/deploy/deploy_www.py",
+      "purpose": "the bench marketing and docs site Worker (www-bench), deployed by deploy_www --target bench"
+    },
+    {
       "id": "global-service:workers/www/wrangler.toml",
       "kind": "global-service",
       "ref": {

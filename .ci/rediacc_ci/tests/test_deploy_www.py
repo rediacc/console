@@ -1,0 +1,106 @@
+"""The bench target of `rediacc_ci.deploy.deploy_www`: the bench www Worker's own config, argv and record target.
+
+The production lane (no `--target`) is pinned by `test_deploy_deploy_www.py`; these cases pin only what `--target bench` adds.
+"""
+
+from __future__ import annotations
+
+import tomllib
+import typing
+
+import pytest
+
+from rediacc_ci import paths
+from rediacc_ci.deploy import deploy_www as port
+
+if typing.TYPE_CHECKING:
+    import pathlib
+
+ROOT = paths.repo_root()
+BENCH_TOML = ROOT / "workers" / "www" / "wrangler.bench-eu.toml"
+
+
+def test_bench_config_names_its_own_worker_and_host() -> None:
+    cfg = tomllib.loads(BENCH_TOML.read_text(encoding="utf-8"))
+    prod = tomllib.loads((ROOT / "workers" / "www" / "wrangler.toml").read_text(encoding="utf-8"))
+    assert cfg["name"] == "www-bench" != prod["name"]
+    assert cfg["routes"] == [{"pattern": "www.bench-eu.rediacc.cloud", "custom_domain": True}]
+    assert cfg["assets"] == prod["assets"]
+    assert cfg["main"] == prod["main"]
+    assert cfg["services"] == [{"binding": "ACCOUNT", "service": "account-bench"}]
+    # Never the production lookup namespace or its rate-limit namespace.
+    assert "id" not in cfg["kv_namespaces"][0]
+    assert cfg["ratelimits"][0]["namespace_id"] != prod["ratelimits"][0]["namespace_id"]
+
+
+def test_bench_host_collides_with_no_other_bench_route() -> None:
+    mine = tomllib.loads(BENCH_TOML.read_text(encoding="utf-8"))["routes"][0]["pattern"]
+    for other in ("account", "proxy", "mcp"):
+        cfg = tomllib.loads(
+            (ROOT / "workers" / other / "wrangler.bench-eu.toml").read_text(encoding="utf-8")
+        )
+        assert mine not in [r["pattern"] for r in cfg["routes"]]
+
+
+def test_deploy_and_pepper_argv_carry_the_bench_config_only_when_asked() -> None:
+    assert port.production_deploy_argv() == [*port.wrangler.ARGV, "deploy"]
+    assert port.production_deploy_argv(port.BENCH_CONFIG)[-2:] == [
+        "--config",
+        "wrangler.bench-eu.toml",
+    ]
+    assert "--config" not in port.pepper_put_argv()
+    assert port.pepper_put_argv(port.BENCH_CONFIG)[-2:] == ["--config", "wrangler.bench-eu.toml"]
+
+
+def _fixture(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, calls: list) -> None:
+    worker = tmp_path / "workers" / "www"
+    (worker / "node_modules").mkdir(parents=True)
+    (worker / "wrangler.toml").write_text('name = "www"\n', encoding="utf-8")
+    (worker / "wrangler.bench-eu.toml").write_text('name = "www-bench"\n', encoding="utf-8")
+    monkeypatch.setattr(port.common, "repo_root", lambda: tmp_path)
+    monkeypatch.setattr(port.common, "require_cmd", lambda _name: None)
+    monkeypatch.setattr(port, "www_sitekey_refusal", lambda *_: None)
+    monkeypatch.setattr(port, "_run", lambda argv: calls.append(("run", argv)) or 0)
+    monkeypatch.setattr(
+        port, "_push_pepper", lambda config=None: calls.append(("pepper", config)) or 0
+    )
+
+    def record(_cwd, config, target, fn):
+        calls.append(("record", config, target))
+        return fn()
+
+    monkeypatch.setattr(port.deploy_record, "record_www_deploy", record)
+    monkeypatch.setenv("CLOUDFLARE_API_TOKEN", "tok-fixture")
+    monkeypatch.setenv("CLOUDFLARE_ACCOUNT_ID", "acct-fixture")
+    monkeypatch.chdir(tmp_path)
+
+
+def test_target_bench_deploys_the_bench_config_and_records_www_bench(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls: list = []
+    _fixture(tmp_path, monkeypatch, calls)
+    assert port.main(["--target", "bench"]) == 0
+    assert calls[0] == ("record", "wrangler.bench-eu.toml", "www-bench")
+    assert ("run", port.production_deploy_argv("wrangler.bench-eu.toml")) in calls
+    assert ("pepper", "wrangler.bench-eu.toml") in calls
+
+
+def test_no_target_still_deploys_production_with_no_config_flag(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls: list = []
+    _fixture(tmp_path, monkeypatch, calls)
+    assert port.main([]) == 0
+    assert calls[0] == ("record", "wrangler.toml", "www-stable")
+    assert ("run", [*port.wrangler.ARGV, "deploy"]) in calls
+
+
+@pytest.mark.parametrize("args", [["--target", "stable"], ["--target", "bench", "--name", "pr-1"]])
+def test_other_targets_and_target_with_name_are_refused_before_any_deploy(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, args: list[str]
+) -> None:
+    calls: list = []
+    _fixture(tmp_path, monkeypatch, calls)
+    assert port.main(args) == 2
+    assert calls == []
