@@ -24,7 +24,7 @@ The levels:
 No writer limit (operator ruling #3ca908ee, PLAN-unlimited-writers.md): no guard, Stop-hook check or lease-tool count caps live writers at any effort level; the harness concurrent-subagent ceiling is the only bound, and file ownership (`block_plan_concurrency`) still decides who edits what.
 
 ```stop-hook
-effort: on -- operator 2026-12-09: the eight landing-pipeline fixes and the kept-tick alarm are in (5d6f53dd73); Stop hook back on
+effort: off -- pause: operator /pause at 2026-12-10T14:24Z
 ```
 
 ## In flight
@@ -32,11 +32,11 @@ effort: on -- operator 2026-12-09: the eight landing-pipeline fixes and the kept
 What the loop is working on now, rendered between the markers by `.claude/hooks/stop/wl_planqueue.py` (`refresh_inflight`) on every stop and on every `worklist.py --queue-set` or `--phase`. It is runtime state: rewritten only when it changes, never compared by `npm run check:ci-plan-record`, and a committed copy is a snapshot from its commit.
 
 <!-- queue:inflight:begin -->
-- Mode: effort on; judge full; cadence on; agent_hint on; agent_pushback on.
+- Mode: effort off; judge off; cadence on; agent_hint off; agent_pushback off.
 - Branch: 1121-1, PR #607 open.
 - Landing tree: branch 1104-1, PR #605 merged.
 - Development tree: branch 1121-1, draft PR #607 open.
-- Live plans (179):
+- Live plans (178):
   - agent/plans/PLAN-ciquick-cpu.md -- 31 of 38 boxes ticked, the PR body's `Plan:` line
   - agent/plans/PLAN-backup-program.md -- 190 of 192 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
   - agent/plans/PLAN-sandbox-tenant-separation.md -- 7 of 8 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
@@ -93,7 +93,6 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - agent/plans/PLAN-console-contract-semantics.md -- 13 of 15 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
   - agent/plans/PLAN-console-run-index.md -- 14 of 15 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
   - agent/plans/PLAN-console-command-line.md -- 15 of 16 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
-  - agent/plans/PLAN-console-ia.md -- 9 of 10 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
   - agent/plans/PLAN-console-animations.md -- 8 of 9 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
   - agent/plans/PLAN-rmcp-policy-record.md -- 20 of 26 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
   - agent/plans/PLAN-rmcp-decide.md -- 8 of 9 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
@@ -220,22 +219,22 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - epic 9f92c43e, plan agent/plans/PLAN-stop-hook-rulings-campaign.md, outside the set, 1 commit(s) on the branch, 0 open item(s): agent tooling: ci-trace follows any workflow, /wisdom questions the session own conduct
   - epic 79b7e92e, no plan, 4436 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
   - epic 422370f4, no plan, 1 commit(s) on the branch, 0 open item(s): Java4Shell CVE-2026-114938 triage (hostinger + templates)
-  - epic a43284ad, no plan, 1282 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
+  - epic a43284ad, no plan, 1283 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
   - epic 7d163780, no plan, 6 commit(s) on the branch, 0 open item(s): fork-upgrades program: plans and program folder for fork-based upgrades and fixes (detection, rehearsal, apply, approvals, secrets, security now)
-- Writers: 1 live (session d778be9d): worker:a949404b59ec5f9c5.
+- Writers: 0 live (session d778be9d).
 - Leased items: 46: #059d2290 (worker:land:d778be9d-1322, d778be9d), #084ccabc (worker:land:d778be9d-1328, d778be9d), #0f932c74 (worker:land:d778be9d-1277, d778be9d), #12a74e2b (worker:land:d778be9d-848, d778be9d), #1ea22a7a (worker:land:d778be9d-1324, d778be9d), #208190cb (worker:land:d778be9d-848, d778be9d), #2194069c (worker:land:d778be9d-1296, d778be9d), #29f97d5f (worker:land:d778be9d-1324, d778be9d), #310dc029 (worker:land:d778be9d-1329, d778be9d), #311e140d (worker:land:d778be9d-1288, d778be9d), #321dc026 (worker:land:d778be9d-1056, d778be9d), #3534db1a (worker:land:d778be9d-1326, d778be9d), and 34 more.
 - Next plan: agent/plans/PLAN-cli-approval-tap.md, Generated entry 1 (every Promoted plan is live work already); starts once it is promoted into ## Promoted, beside the live plans.
 - Promoted readings (runtime, from the judgment and progress ledgers and the box ledger history):
-  - Open boxes wait on: code 377, live run 339, done but not ticked 2, time 19, operator 31, GitHub 41, unsure 7.
+  - Open boxes wait on: code 376, live run 339, done but not ticked 2, time 19, operator 31, GitHub 41, unsure 7.
   - Partly done: 9 open boxes with landed parts (9 parts landed), 0 of them waiting only on a live run (0 parts owed).
-  - Pace, last 24 hours to the newest tick (2026-12-10T14:12Z): 121 ticked, 4 added.
-  - Pace, last 7 days to the newest tick (2026-12-10T14:12Z): 416 ticked, 567 added.
-  - 10-day pace of the Promoted plans, to the newest tick (2026-12-10T14:12Z): 86 ticked/day, 95 added/day, net -9.0/day.
+  - Pace, last 24 hours to the newest tick (2026-12-10T14:22Z): 122 ticked, 4 added.
+  - Pace, last 7 days to the newest tick (2026-12-10T14:22Z): 417 ticked, 567 added.
+  - 10-day pace of the Promoted plans, to the newest tick (2026-12-10T14:22Z): 86 ticked/day, 95 added/day, net -9.1/day.
   - Estimated completion: no net date, the queue is growing (adding 95 boxes/day, ticking 86/day).
-  - Estimated completion at the ticking pace alone: 2026-12-20 (816 open boxes at 86 ticked/day).
-  - Leases open: 70 (0 with a live writer, 1 made after the gc reading; gc reading as of 2026-12-10T14:04Z, 11m old).
+  - Estimated completion at the ticking pace alone: 2026-12-20 (815 open boxes at 86 ticked/day).
+  - Leases open: 70 (1 with a live writer; gc reading as of 2026-12-10T14:15Z, 9m old).
   - Leases finished and waiting to land (not queued, deferred or held): 9.
-  - Leases in the landing queue: 15 (9 pending, 6 running).
+  - Leases in the landing queue: 16 (10 pending, 6 running).
   - Leases deferred by a landing batch: 34 (needs hand resolution 13, waits on another lease 7, batch refused before picking 7, held 4, uncommitted work 2, other 1).
   - Leases held, do not land: 9.
   - Leases collectable by gc: 3.
@@ -296,7 +295,6 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - PLAN-console-contract-semantics.md: code 2; est. done 2026-12-20 at 0.2 ticked/day.
   - PLAN-console-run-index.md: live run 1; est. done 2026-12-20 at 0.1 ticked/day.
   - PLAN-console-command-line.md: live run 1; est. done 2026-12-20 at 0.1 ticked/day.
-  - PLAN-console-ia.md: code 1; est. done 2026-12-20 at 0.1 ticked/day.
   - PLAN-console-animations.md: live run 1; est. done 2026-12-20 at 0.1 ticked/day.
   - PLAN-rmcp-policy-record.md: live run 3, operator 3; est. done 2026-12-30 at 0.3 ticked/day.
   - PLAN-rmcp-decide.md: live run 1; est. done 2026-12-15 at 0.2 ticked/day.

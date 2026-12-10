@@ -1,29 +1,46 @@
-## SESSION d778be9d 2026-12-10T14:07:46Z
+## SESSION d778be9d 2026-12-10T14:25:52Z
 
-Updated 2026-12-10T14:20Z. Development tree, branch 1121-1, PR #607 open. The landing tree is idle on main.
+PAUSED at 2026-12-10T14:24Z by the operator's /pause, with no reason given. The effort level is off; resume sets it to on. No crons were scheduled. The wake timer is stopped and no sub-agent is running. The land queue drainer is a background process and keeps landing.
+
+## Waiting to land
+Land queue (`./run.sh worktree land --queue --status`), with logs at .git/rediacc-land-queue/<n>.log:
+- 1260-1265: leases 990, 991, 1320, 1321, 1324, 1322
+- 1266: 1325, bench www part 1
+- 1267: 1326
+- 1268: 1327, the renet memory-budget fix
+- 1269: 1328
+- 1270: 1315, OpenBao gate wiring
+- 1271-1272: 1317, 1318
+- 1273: a4e219b0, the W3.3 gate-paths check (#602348de)
+- 1274: 1329, the copy-tool fix cbcc616b5a (#93bb0714, #310dc029)
+- 1275: 1330, review fixes 208d4d2f95 (#8f4a5fb8)
 
 ## Big pieces
-- **OpenBao migration** (PLAN-openbao-migration). Operator rulings: copy every Bitwarden secret; layout split by reader (ci/pr-safe, ci/main, ci/deploy, ci/local, admin, admin/archive with 16 names, admin/bin with 26); the root token stays until OB10, the last box. The copy (#0e10c012) waits on the gate wiring lease d778be9d-1315, now land entry 1270. After it lands: bao_copy dry run, then --write. Ask before overwriting ci/release/CLOUDFLARE_API_TOKEN_PREVIEW. Never print values.
-- **Archive/bin listing tool** (#5760ed23). Its writer stopped after 90 minutes because 1257 was deferred. Restart a sonnet writer from the brief in the item once entry 1270 lands.
-- **Bench**. Held (#bc646244) on misrouted settings-ui-gates boxes (#397134b4) and on the signer ruling missing from the proof cycle (#f371ced6). The console command-line bench box (#abb2136d) waits behind it.
-- **Hostinger and VM fleet**. Held on the renet memory-budget fix (land entry 1268, #af880f03). Then vm:check --changed, then the proof cycle `./run.sh worktree proof cycle --me d778be9d --targets bench,hostinger`, run in the background.
-- **Bench www Worker**. Part 2 (#c88a8c60) starts after entry 1266 lands.
+- **OpenBao copy** (#0e10c012) after 1270: dry run, then --write. Ask before overwriting ci/release/CLOUDFLARE_API_TOKEN_PREVIEW. Never print values. The root token stays until OB10. The listing writer (#5760ed23) restarts after 1270.
+- **Bench** is held (#bc646244) on #397134b4 and #f371ced6.
+- **Hostinger and VM fleet** wait on 1268, then vm:check, then a proof cycle (#af880f03).
+- **Bench www part 2** (#c88a8c60) starts after 1266.
 
-## In flight
-- Land queue entries 1260-1274. 1270-1272 were re-queued after a transient dirty-checkout deferral. 1273 is the gate-paths check, W3.3 PLAN-ciquick-cpu 81e84eee, item #602348de. 1274 is the copy-tool keyless-row fix cbcc616b5a (#93bb0714, #310dc029; mark review ef32e6ec.1 fixed when it lands).
-- The wake timer is armed.
+## Owed ticks
+`worklist.py --box-audit d778be9d` lists 34 owed boxes. The ones tied to the queue:
+- PLAN-ciquick-cpu#81e84eee after 1273
+- PLAN-run-animations#8afa8089 and #f5badd87 after 990/991
+- PLAN-run-animations#c8518be3 and #455c78fe in lease 993
+- PLAN-tooling-code-reduction#c288a491 behind CR2, and #16b2f9e6
+- PLAN-openbao-migration#ff609af5 and #f73dfd6b after the copy
+- PLAN-plan-verbs#050ca424, landed in 50c55640ff
+- PLAN-drain-throughput#b8c60921, present
+- PLAN-app-chrome#44fab1ab in lease 854
+- PLAN-cf-token-hardening#b7f42c74, in a lease
 
-## Owed ticks when entries land
-- RA-TA 8afa8089 (#87ae463e) and RA-TD f5badd87 (#287d1752) when leases 990/991 land.
-- The CR4 umbrella c288a491 after CR4d (entry 1265).
-- W3.3 81e84eee after 1273.
-
-## Tracked defects to staff
-- #178f5dad: a land deferral names no overwritten path.
-- #4fef71b5: a false defer on a dependency with nothing unlanded.
-- Also #397134b4, #f371ced6, #25e1d541, #022c7a14, #08e7567c, #191535d7, #9e4132e6, #b0bfbbb5.
+The rest are in the audit output.
 
 ## Next action
-1. Run `./run.sh worktree land --queue --status`. Tick every item whose entry landed, using the landed sha, and mark its review findings fixed.
-2. Run a /writers-now round. Staff the defects above as lease writers, grouped by disjoint files.
-3. After 1270, start the OpenBao copy and restart the listing writer.
+1. Set `--queue-set d778be9d effort=on`, then check `docker version` and `./rdc.sh --config dev ops status`.
+2. Tick the landed boxes with their landed shas, starting with 050ca424 (50c55640ff). Mark review findings ef32e6ec.1, 0f8d6d73.2, f9c1f1de.1 and f9c1f1de.2 fixed once 1274 and 1275 land.
+3. Verify by hand and fix the new defects:
+   - #c23cde17: narrow CI exits 0 when red
+   - #8192e353: chain-head refuses a temp path ending in gates.lock.json
+   - #178f5dad: an unnamed overwrite deferral
+   - #4fef71b5: a false defer
+4. Run a /writers-now round.
