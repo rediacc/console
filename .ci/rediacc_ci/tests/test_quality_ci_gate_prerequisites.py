@@ -38,6 +38,30 @@ def test_ruff_after_its_install_step_is_clean():
 
 def test_ruff_install_after_the_gate_still_fires_and_prose_is_not_a_need():
     late = "jobs:\n  a:\n    steps:\n      - run: ruff check .\n" + _RUFF_INSTALL
-    assert CGP.scan_workflow(yaml.safe_load(late), "fixture")
+    found = CGP.scan_workflow(yaml.safe_load(late), "fixture")
+    assert len(found) == 1
+    assert "needs ruff" in found[0]
     prose = "jobs:\n  a:\n    steps:\n      - run: echo ruff is great\n"
     assert CGP.scan_workflow(yaml.safe_load(prose), "fixture") == []
+
+
+def _ruff_found(install_run: str) -> list:
+    wf = {"jobs": {"a": {"steps": [{"run": install_run}, {"run": "ruff check ."}]}}}
+    return CGP.scan_workflow(wf, "fixture")
+
+
+def test_ruff_after_a_shell_separator_is_not_provided():
+    for run in ("pip install requests && ruff check .", "pip install requests; ruff check ."):
+        assert any("step 'ruff check .'" in f for f in _ruff_found(run))
+
+
+def test_ruff_prefixed_package_does_not_provide_ruff():
+    assert len(_ruff_found("pip install ruff-lsp")) == 1
+    assert _ruff_found("pip install -q ruff==0.1 && true") == []
+
+
+def test_bare_ruff_command_is_a_need():
+    wf = {"jobs": {"a": {"steps": [{"run": "ruff"}]}}}
+    found = CGP.scan_workflow(wf, "fixture")
+    assert len(found) == 1
+    assert "needs ruff" in found[0]
