@@ -41,7 +41,12 @@ describe('authority notice', () => {
       appliedSerial: 1,
     });
     expect(payload.authorities).toEqual([formatPublicKeyLine(next.publicKey)]);
-    expect(payload.principals).toEqual(['rediacc-member', 'rediacc-job', 'rediacc-agent']);
+    expect(payload.principals).toEqual([
+      'rediacc-member',
+      'rediacc-job',
+      'rediacc-agent',
+      'rediacc-console',
+    ]);
     expect(payload.from).toEqual(['10.0.0.0/8']);
   });
 
@@ -120,10 +125,10 @@ describe('authority notice', () => {
     expect(
       authorityLine(key, { from: ['10.0.0.0/8', '192.168.0.0/16'], comment: 'rediacc-sshca:o:3' })
     ).toBe(
-      `cert-authority,principals="rediacc-member,rediacc-job,rediacc-agent",from="10.0.0.0/8,192.168.0.0/16" ${key} rediacc-sshca:o:3`
+      `cert-authority,principals="rediacc-member,rediacc-job,rediacc-agent,rediacc-console",from="10.0.0.0/8,192.168.0.0/16" ${key} rediacc-sshca:o:3`
     );
     expect(authorityLine(key)).toBe(
-      `cert-authority,principals="rediacc-member,rediacc-job,rediacc-agent" ${key}`
+      `cert-authority,principals="rediacc-member,rediacc-job,rediacc-agent,rediacc-console" ${key}`
     );
   });
 });

@@ -8,4 +8,5 @@ export * from './certificate.js';
 export * from './keys.js';
 export * from './notice.js';
 export * from './passes.js';
+export * from './ranges.js';
 export { WireFormatError } from './wire.js';

@@ -14,6 +14,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   AUTHORITY_LINE_PRINCIPALS,
   authorityLine,
+  DEVICE_FORCE_COMMAND,
   ed25519PublicBlob,
   fingerprintSha256,
   formatPublicKeyLine,
@@ -260,7 +261,7 @@ describe.skipIf(process.platform === 'win32')('a real sshd and the cert-authorit
     sshd?.kill();
   });
 
-  async function login(principals: string[], forceCommand?: string) {
+  async function login(principals: string[], forceCommand?: string, sshArgs: string[] = []) {
     const now = Date.now();
     const line = await signCertificate({
       authorityPrivateKey: ca.privateKey,
@@ -298,6 +299,7 @@ describe.skipIf(process.platform === 'win32')('a real sshd and the cert-authorit
         'UserKnownHostsFile=/dev/null',
         '-o',
         'LogLevel=ERROR',
+        ...sshArgs,
         `${user}@127.0.0.1`,
         'echo ran-requested',
       ],
@@ -322,7 +324,33 @@ describe.skipIf(process.platform === 'win32')('a real sshd and the cert-authorit
     expect(r.stdout.trim()).toBe('ran-forced');
   });
 
+  it('a console pass runs only its forced command and gets no terminal', async () => {
+    const principals = ['console:u-1', 'rediacc-console'];
+    const r = await login(principals, 'echo ran-console-entry');
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stdout.trim()).toBe('ran-console-entry');
+    // A forced terminal is refused: the pass carries no permit-pty.
+    const tty = await login(principals, 'echo ran-console-entry', ['-tt']);
+    expect(tty.stderr).toMatch(/PTY allocation request failed/);
+    expect(tty.stdout).not.toContain('ran-requested');
+    // Control: a member pass gets the same forced terminal.
+    const member = await login(['member:u-1', 'rediacc-member'], undefined, ['-tt']);
+    expect(member.status, member.stderr).toBe(0);
+    expect(member.stderr).not.toMatch(/PTY allocation request failed/);
+  });
+
+  it('a device certificate opens no session: its class is not on the line', async () => {
+    const r = await login(['device:u-1', 'rediacc-device'], DEVICE_FORCE_COMMAND);
+    expect(r.status).not.toBe(0);
+    expect(r.stdout).toBe('');
+  });
+
   it('lists every pass class in the line', () => {
-    expect(AUTHORITY_LINE_PRINCIPALS).toEqual(['rediacc-member', 'rediacc-job', 'rediacc-agent']);
+    expect(AUTHORITY_LINE_PRINCIPALS).toEqual([
+      'rediacc-member',
+      'rediacc-job',
+      'rediacc-agent',
+      'rediacc-console',
+    ]);
   });
 });

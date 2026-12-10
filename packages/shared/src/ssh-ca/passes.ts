@@ -13,12 +13,15 @@ import { cekHandoffDecrypt, cekHandoffEncrypt } from '../config-crypto/handoff.j
 import { importMemberPublicKey } from '../config-crypto/member-key.js';
 import type { CekHandoffBlob } from '../config-crypto/types.js';
 import {
+  CONSOLE_FORCE_COMMAND,
+  DEVICE_FORCE_COMMAND,
   MEMBER_PASS_EXTENSIONS,
   PASS_CLASS_PRINCIPALS,
   type PassKind,
   signCertificate,
 } from './certificate.js';
 import { exportEd25519Seed, importEd25519Seed, parsePublicKeyLine } from './keys.js';
+import { passSourceRanges } from './ranges.js';
 
 export const PASS_LIFETIME_MS = 8 * 60 * 60 * 1000;
 export const PASS_EARLY_START_MS = 5 * 60 * 1000;
@@ -61,10 +64,35 @@ export function passWindows(now: Date, horizonDays: number): PassWindow[] {
 export interface PassKeyToSign {
   passKeyId: string;
   kind: PassKind;
-  /** `member:<userId>`, `job:<id>` or `agent:<id>`. */
+  /** `member:<userId>`, `console:<userId>`, `device:<userId>`, `job:<id>` or `agent:<id>`. */
   principal: string;
   publicKey: string;
   forceCommand?: string | null;
+  /** The ranges of the key's class as the pass server lists them; overrides the input's. */
+  sourceRanges?: readonly string[] | null;
+}
+
+/**
+ * The forced command a pass of `kind` carries: none for a member, the key's own for a job or agent
+ * (required), the renet entry for a console pass and `false` for a device certificate.
+ */
+export function passForceCommand(kind: PassKind, keyCommand?: string | null): string | undefined {
+  switch (kind) {
+    case 'member':
+      return undefined;
+    case 'console':
+      return CONSOLE_FORCE_COMMAND;
+    case 'device':
+      return DEVICE_FORCE_COMMAND;
+    default:
+      if (!keyCommand) throw new Error(`a ${kind} pass needs a forced command`);
+      return keyCommand;
+  }
+}
+
+/** The extensions a pass of `kind` grants: a terminal and port forwarding for a member, none otherwise. */
+export function passExtensions(kind: PassKind): readonly string[] {
+  return kind === 'member' ? MEMBER_PASS_EXTENSIONS : [];
 }
 
 export interface PresignedPass {
@@ -79,7 +107,10 @@ export interface PresignedPass {
 export interface PresignInput {
   authorityPrivateKey: CryptoKey;
   authorityPublicKey: Uint8Array;
+  /** The organization's ranges (member, job and agent passes). */
   sourceRanges?: readonly string[] | null;
+  /** The hosted executor's ranges (console passes). */
+  consoleSourceRanges?: readonly string[] | null;
   keys: readonly PassKeyToSign[];
   windows: readonly PassWindow[];
 }
@@ -98,9 +129,11 @@ async function presignForKey(input: PresignInput, key: PassKeyToSign): Promise<P
     );
   }
   const subject = parsePublicKeyLine(key.publicKey);
-  const isMember = key.kind === 'member';
-  const forced = isMember ? undefined : (key.forceCommand ?? undefined);
-  if (!isMember && !forced) throw new Error(`a ${key.kind} pass needs a forced command`);
+  const forced = passForceCommand(key.kind, key.forceCommand);
+  const ranges = key.sourceRanges ? [...key.sourceRanges] : passSourceRanges(key.kind, input);
+  if (key.kind === 'console' && ranges.length === 0) {
+    throw new Error('a console pass needs the executor source ranges');
+  }
   const out: PresignedPass[] = [];
   for (const w of input.windows) {
     const serial = randomSerial();
@@ -114,9 +147,9 @@ async function presignForKey(input: PresignInput, key: PassKeyToSign): Promise<P
       principals: [key.principal, PASS_CLASS_PRINCIPALS[key.kind]],
       validAfter: w.validAfter,
       validBefore: w.validBefore,
-      sourceAddress: input.sourceRanges ?? undefined,
+      sourceAddress: ranges,
       forceCommand: forced,
-      extensions: isMember ? MEMBER_PASS_EXTENSIONS : [],
+      extensions: passExtensions(key.kind),
     });
     out.push({
       passKeyId: key.passKeyId,
@@ -131,9 +164,10 @@ async function presignForKey(input: PresignInput, key: PassKeyToSign): Promise<P
 }
 
 /**
- * Sign one pass per key per window. Member passes may open a terminal and forward ports; job and
- * agent passes carry `force-command` and no extension. A job or agent key without a forced command
- * is refused.
+ * Sign one pass per key per window. Member passes may open a terminal and forward ports; job,
+ * agent and console passes carry `force-command` and no extension; a device certificate carries
+ * `force-command false`, no extension and no range. Each pass carries the ranges of its class. A
+ * job or agent key without a forced command, and a console key with no executor range, are refused.
  */
 export async function presignPasses(input: PresignInput): Promise<PresignedPass[]> {
   const out: PresignedPass[] = [];

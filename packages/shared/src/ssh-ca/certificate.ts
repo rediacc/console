@@ -8,7 +8,8 @@
  * string(signature blob), the signature covering every byte before it.
  *
  * Passes name two principals: `<kind>:<id>` for the audit trail and the class principal
- * (`rediacc-member`, `rediacc-job`, `rediacc-agent`) the machines' `cert-authority` line lists.
+ * (`rediacc-member`, `rediacc-job`, `rediacc-agent`, `rediacc-console`) the machines'
+ * `cert-authority` line lists.
  * sshd matches an authorized_keys `principals=` list exactly, with no wildcards, so the class
  * principal is what admits the pass.
  */
@@ -35,23 +36,40 @@ import {
 export const SSH_ED25519_CERT = 'ssh-ed25519-cert-v01@openssh.com';
 const SSH_CERT_TYPE_USER = 1;
 
-/** The kinds a pass is issued for and the class principal each one carries. */
+/**
+ * The kinds a pass is issued for and the class principal each one carries. A `console` pass belongs
+ * to one member's browser and is used by the hosted executor: it runs only the renet entry and is
+ * valid only from the executor's ranges. A `device` certificate names a browser for the per-command
+ * proofs and grants no login: its class principal is never on a machine's line.
+ */
 export const PASS_CLASS_PRINCIPALS = {
   member: 'rediacc-member',
   job: 'rediacc-job',
   agent: 'rediacc-agent',
+  console: 'rediacc-console',
+  device: 'rediacc-device',
 } as const;
 export type PassKind = keyof typeof PASS_CLASS_PRINCIPALS;
 
-/** The principals the machines' `cert-authority` line admits, in line order. */
+/** The principals the machines' `cert-authority` line admits, in line order; never `rediacc-device`. */
 export const AUTHORITY_LINE_PRINCIPALS: readonly string[] = [
   PASS_CLASS_PRINCIPALS.member,
   PASS_CLASS_PRINCIPALS.job,
   PASS_CLASS_PRINCIPALS.agent,
+  PASS_CLASS_PRINCIPALS.console,
 ];
 
 /** A member pass may open a terminal and forward ports; it never forwards an agent or X11. */
 export const MEMBER_PASS_EXTENSIONS = ['permit-port-forwarding', 'permit-pty'] as const;
+
+/**
+ * The one command a console pass runs: the renet entry, which reads the requested command from
+ * `SSH_ORIGINAL_COMMAND` and checks its proof before running it.
+ */
+export const CONSOLE_FORCE_COMMAND = 'renet console-entry';
+
+/** A device certificate is no login; should a line ever admit it, the session runs `false`. */
+export const DEVICE_FORCE_COMMAND = 'false';
 
 /** Raised for a certificate that does not parse, or whose signature does not verify. */
 export class SshCertificateError extends Error {
