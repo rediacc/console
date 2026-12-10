@@ -385,13 +385,29 @@ def _stored_targets(root, record, lease_id):
         raise lease.LeaseRefusedError(message) from exc
 
 
-def _restore(targets, heads):
-    """Every tree back at the head `heads` names: a rebase left in progress is aborted, then a tree whose HEAD still differs is reset to it. A git failure raises RuntimeError naming the step."""
+def _restore(targets, heads, record=None):
+    """Every tree back at the head `heads` names: a rebase left in progress is aborted, then a tree whose HEAD still differs is reset to it. A git failure raises RuntimeError naming the step.
+
+    A finished rebase that a later step rolled back leaves its new tip in the reflog. With `record`, that tip is entered under `REFRESH_REPLACED` (and counted in `REFRESH_SEEN`) before the reset, the way a refresh that kept going enters the head it replaced, so gc reads it as a head the refresh dropped and not as an unlanded commit (defect #5e9b218a: leases 990 and 991 were kept for a rolled-back tip 488eace0 whose change had landed under another sha). The caller writes the record."""
     for key, tree, *_ in targets:
         if _rebasing(tree):
             spike.must(tree, "rebase", "--abort")
-        if spike.must(tree, "rev-parse", "HEAD") != heads[key]:
+        head = spike.must(tree, "rev-parse", "HEAD")
+        if head != heads[key]:
             spike.must(tree, "reset", "-q", "--hard", heads[key])
+            if record is not None:
+                _note_replaced(record, key, tree, head)
+
+
+def _note_replaced(record, key, tree, sha):
+    """Enter `sha` as a head the refresh replaced in repo `key`, with how often the reflog names it now (`lease.refresh_replaced` reads both)."""
+    replaced = record.setdefault(lease.REFRESH_REPLACED, {})
+    seen = record.setdefault(lease.REFRESH_SEEN, {})
+    if sha not in replaced.get(key, []):
+        replaced[key] = [*replaced.get(key, []), sha]
+    logged = spike.out(tree, "log", "-g", "--format=%H", "HEAD")
+    if logged is not None:
+        seen.setdefault(key, {})[sha] = logged.split().count(sha)
 
 
 def _how_to_go_on(lease_id, tree):
@@ -456,7 +472,7 @@ def _abort(root, record, lease_id):
                     )
                 )
                 raise lease.LeaseRefusedError(message)
-    _restore(targets, heads)
+    _restore(targets, heads, record)
     del record[STOPPED]
     lease._write_record(root, record)
     return [
@@ -609,9 +625,9 @@ def refresh(root, lease_id, mode=""):
     except (lease.LeaseRefusedError, RuntimeError):
         # spike.must raises RuntimeError on any git failure (a checkout that cannot run), and an earlier
         # tree may already have moved, so every git failure rolls every tree back, not only a refusal.
-        _restore(targets, heads)
-        if record.pop(STOPPED, None) is not None:
-            lease._write_record(root, record)
+        _restore(targets, heads, record)
+        record.pop(STOPPED, None)
+        lease._write_record(root, record)
         raise
     record.pop(STOPPED, None)
     by_hand = resumed and mode == RESOLVE
@@ -624,7 +640,7 @@ def refresh(root, lease_id, mode=""):
         )
         changed = _hand_resolved(pairs, unpaired, by_hand, by_rule)
     except RuntimeError as exc:
-        _restore(targets, heads)
+        _restore(targets, heads, record)
         lease._write_record(root, record)
         message = (
             "the refresh of lease %s could not read its hand-resolved commits (%s); every tree is back at its head"
@@ -643,7 +659,7 @@ def refresh(root, lease_id, mode=""):
     except (lease.LeaseRefusedError, RuntimeError) as exc:
         # An earlier tree's pin already points at its new head; put each one back, then every tree, so the pins, the trees and the record's base agree again.
         stuck = _unmove_pins(lease_id, moved)
-        _restore(targets, heads)
+        _restore(targets, heads, record)
         lease._write_record(root, record)
         message = (
             "moving the pin of lease %s failed (%s); every tree is back at its head and %s"
@@ -661,7 +677,7 @@ def refresh(root, lease_id, mode=""):
         _record_resolved(root, lease_id, changed, {p["old"]: p["new"] for p in pairs})
     except (OSError, ValueError) as exc:
         stuck = _unmove_pins(lease_id, moved)
-        _restore(targets, heads)
+        _restore(targets, heads, record)
         lease._write_record(root, record)
         message = (
             "the refresh of lease %s could not record its hand-resolved commits (%s); every tree is back at its head and %s"

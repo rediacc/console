@@ -936,6 +936,53 @@ def test_a_pin_failure_after_the_first_pin_moved_puts_pins_and_trees_back(tmp_pa
     assert "refreshed_from" not in record
 
 
+def rolled_back_by_a_pin_failure(tmp_path, monkeypatch):
+    """A lease whose refresh rebased both trees and was then rolled back by a failing pin: the rebased tips live only in the reflogs."""
+    repo, tree, heads = pinned_lease(tmp_path)
+    real = refresh_mod._move_pin
+    calls = []
+
+    def move_pin(store, lease_id, new, old):
+        calls.append(new)
+        if len(calls) == 2:
+            message = "git update-ref failed: planted compare-and-swap"
+            raise RuntimeError(message)
+        return real(store, lease_id, new, old)
+
+    monkeypatch.setattr(refresh_mod, "_move_pin", move_pin)
+    monkeypatch.setenv("REDIACC_LAND_LOCK_WAIT", "0")
+    with pytest.raises(lease.LeaseRefusedError, match="moving the pin of lease r failed"):
+        refresh_mod.refresh(repo.root, "r")
+    assert heads_of(tree) == heads
+    plant_session(repo.root)
+    age_record(repo.root, "r")
+    return repo, tree, heads
+
+
+def test_gc_collects_a_lease_whose_rolled_back_refresh_left_rebased_tips_in_the_reflog(
+    tmp_path, monkeypatch
+):
+    """Defect 5e9b218a: a refresh rolled back after its rebases finished left each rebased tip in the reflog under no record, and gc kept the lease for them after its own commits had landed (leases 990 and 991 of batch 1260)."""
+    repo, _tree, heads = rolled_back_by_a_pin_failure(tmp_path, monkeypatch)
+    replaced = record_of(repo, "r")[lease.REFRESH_REPLACED]
+    assert set(replaced) == {".", SUB}
+    land(repo, heads[SUB], SUB)
+    land(repo, heads["."])
+    listing = run_gc(repo.root)
+    assert row_of(listing.stdout, "r").split()[:1] == ["DELETE"], listing.stdout
+
+
+def test_gc_control_a_rolled_back_refresh_still_keeps_a_lease_with_an_unlanded_commit(
+    tmp_path, monkeypatch
+):
+    """Control: the rolled-back tips are named replaced, yet the lease's own unlanded commit keeps the tree."""
+    repo, _tree, heads = rolled_back_by_a_pin_failure(tmp_path, monkeypatch)
+    land(repo, heads[SUB], SUB)
+    row = row_of(run_gc(repo.root).stdout, "r")
+    assert row.split()[0] == "KEEP", row
+    assert heads["."][:12] in row
+
+
 def test_a_refresh_whose_pins_move_cleanly_moves_every_pin(tmp_path):
     """Silent control: no pin fails, so both pins follow the rebased heads and the record is rewritten."""
     repo, tree, heads = pinned_lease(tmp_path)
