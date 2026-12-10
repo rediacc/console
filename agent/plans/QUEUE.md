@@ -47,10 +47,10 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - epic 29d3123a, plan agent/plans/PLAN-tooling-speed.md, outside the set, 1344 commit(s) on the branch, 0 open item(s): Tooling speed: Stop hook, profiler, lifecycle, watchdog, wrangler lane
   - epic dfaac428, plan agent/plans/PLAN-tooling-code-reduction.md, outside the set, 5 commit(s) on the branch, 0 open item(s): Tooling code reduction: scaffolding, gate generator, env registry, gate tables, hook tables, fire ledger
   - epic dcc5af7a, plan agent/plans/PLAN-console-contract-semantics.md, outside the set, 29 commit(s) on the branch, 0 open item(s): Console rework program: plans and decisions (agent/programs/console-rework)
-  - epic a43284ad, no plan, 1190 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
+  - epic a43284ad, no plan, 1191 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
   - epic 7d163780, no plan, 6 commit(s) on the branch, 0 open item(s): fork-upgrades program: plans and program folder for fork-based upgrades and fixes (detection, rehearsal, apply, approvals, secrets, security now)
-- Writers: 1 live (session d778be9d): worker:a463fcc1afc84b3a6.
-- Leased items: 45: #01901f91 (worker:land:agent-add18e0e5b3282417, d778be9d), #04927d5f (worker:lead, d778be9d), #0f932c74 (worker:land:d778be9d-1277, d778be9d), #12a74e2b (worker:land:d778be9d-848, d778be9d), #178a69a5 (worker:land:d778be9d-1262, d778be9d), #208190cb (worker:land:d778be9d-848, d778be9d), #2de45abd (worker:byb5tjr8b, d778be9d), #311e140d (worker:land:d778be9d-1288, d778be9d), #321dc026 (worker:land:d778be9d-1056, d778be9d), #35d66452 (worker:land:d778be9d-808, d778be9d), #37e52402 (worker:land:d778be9d-1286, d778be9d), #39a32143 (worker:land:d778be9d-1278, d778be9d), and 33 more.
+- Writers: 3 live (session d778be9d): worker:a463fcc1afc84b3a6, worker:a2e95249f3f5931ad, worker:a981c780e3ef06064.
+- Leased items: 35: #01901f91 (worker:land:agent-add18e0e5b3282417, d778be9d), #04927d5f (worker:lead, d778be9d), #0f932c74 (worker:land:d778be9d-1277, d778be9d), #12a74e2b (worker:land:d778be9d-848, d778be9d), #178a69a5 (worker:land:d778be9d-1262, d778be9d), #208190cb (worker:land:d778be9d-848, d778be9d), #2de45abd (worker:byb5tjr8b, d778be9d), #2fdff1f1 (worker:a2e95249f3f5931ad, d778be9d), #311e140d (worker:land:d778be9d-1288, d778be9d), #321dc026 (worker:land:d778be9d-1056, d778be9d), #37e52402 (worker:land:d778be9d-1286, d778be9d), #47598d9b (worker:byb5tjr8b, d778be9d), and 23 more.
 - Next plan: agent/plans/PLAN-backup-program.md, Promoted entry 2; starts on the next branch after PR #607 merges.
 - Promoted readings (runtime, from the judgment and progress ledgers and the box ledger history):
   - Open boxes wait on: code 389, live run 341, done but not ticked 2, time 19, operator 31, GitHub 41, unsure 7.
@@ -60,8 +60,8 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - 10-day pace of the Promoted plans, to the newest tick (2026-12-10T06:11Z): 91 ticked/day, 102 added/day, net -11/day.
   - Estimated completion: no net date, the queue is growing (adding 102 boxes/day, ticking 91/day).
   - Estimated completion at the ticking pace alone: 2026-12-20 (830 open boxes at 91 ticked/day).
-  - Leases open: 64 (1 with a live writer; gc reading as of 2026-12-10T07:01Z, 11m old).
-  - Leases finished and waiting to land (not queued, deferred or held): 10.
+  - Leases open: 66 (1 with a live writer; gc reading as of 2026-12-10T07:30Z, 4m old).
+  - Leases finished and waiting to land (not queued, deferred or held): 9.
   - Leases in the landing queue: 14 (6 pending, 8 running).
   - Leases deferred by a landing batch: 29 (needs hand resolution 8, batch refused before picking 7, waits on another lease 6, held 4, uncommitted work 2, open area 1, other 1).
   - Leases held, do not land: 9.
@@ -254,8 +254,8 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
 - Plans done: 19 of 199.
-- Boxes done: 2494 of 3324 (75%).
-- Boxes open: 830.
+- Boxes done: 2495 of 3324 (75%).
+- Boxes open: 829.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -415,7 +415,7 @@ Promoted, from the plan files:
 | 154 | PLAN-funnel-metrics.md | 7/9 | 2 open |
 | 155 | PLAN-ai-ask-form.md | 9/9 | done |
 | 156 | PLAN-config-modes.md | 26/34 | 8 open |
-| 157 | PLAN-org-security-levels.md | 33/51 | 18 open |
+| 157 | PLAN-org-security-levels.md | 34/51 | 17 open |
 | 158 | PLAN-config-change-awareness.md | 16/20 | 4 open |
 | 159 | PLAN-identity-sso.md | 33/50 | 17 open |
 | 160 | PLAN-ui-findings-docs-proof.md | 37/44 | 7 open |
