@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-10T13:52:20.331Z",
+  "generatedAt": "2026-12-10T17:20:30.203Z",
   "legs": [
     {
       "index": 1,
@@ -822,6 +822,7 @@
         "pytest:.ci/rediacc_ci/tests/test_deploy_sync_media_to_r2.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_upload_repos_to_r2.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_wait_for_preview_worker.py",
+        "pytest:.ci/rediacc_ci/tests/test_deploy_www.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_bao_rotate.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_brief_facts.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_blame.py",
