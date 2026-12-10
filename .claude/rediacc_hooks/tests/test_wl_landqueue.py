@@ -254,6 +254,8 @@ def _drive_stop(
             _drainer_alive=lambda _c: alive,
             staged_dirs=land_queue.staged_dirs,
             worktree_land_run=land_queue.worktree_land_run,
+            _stage_streaks=land_queue._stage_streaks,
+            STAGE_REQUEUE_CAP=land_queue.STAGE_REQUEUE_CAP,
         ),
     )
     monkeypatch.setattr(CK, "outq_add", lambda *_a, **_k: None)
@@ -615,18 +617,101 @@ def test_a43284ad_control_a_staged_non_record_path_names_an_unknown_stager(
     assert "check:ci-plan-record" not in got[0][2]
 
 
-def test_a43284ad_control_a_stage_already_cleared_raises_nothing(monkeypatch, tmp_path, common):
+def _cleared_stage(tmp_path, common):
     repo = _staged_repo(tmp_path, "agent/plans/PLAN-x.md")
     _refused_for_stage(common, "D-1", repo)
     subprocess.run(
         ["git", "-C", str(repo), "rm", "-q", "--cached", "agent/plans/PLAN-x.md"], check=True
     )
+    return repo
+
+
+def test_a43284ad_control_a_stage_already_cleared_with_a_live_drainer_raises_nothing(
+    monkeypatch, tmp_path, common
+):
+    repo = _cleared_stage(tmp_path, common)
     assert (
         _drive_stop(
             monkeypatch, tmp_path, common, [_row("D-1")], repo=repo, needle="LAND QUEUE DEFERRED"
         )
         == []
     )
+
+
+def test_6a70ec75_a_cleared_stage_with_no_drainer_names_itself_and_the_queue_command(
+    monkeypatch, tmp_path, common
+):
+    """Review 6a70ec75.1: the stage was committed after the drainer left, so nothing queues the deferred lease again; the stop used to go silent."""
+    repo = _cleared_stage(tmp_path, common)
+    got = _drive_stop(
+        monkeypatch,
+        tmp_path,
+        common,
+        [_row("D-1")],
+        repo=repo,
+        needle="LAND QUEUE DEFERRED",
+        alive=False,
+    )
+    assert len(got) == 1
+    assert got[0][0] == "worktree-unlanded"
+    text = got[0][2]
+    assert (
+        "stage is now empty, and nothing queues them again: D-1 (no land-queue drainer runs)"
+        in text
+    )
+    assert "./run.sh worktree land --queue D-1 --me abcd1234" in text
+
+
+def test_6a70ec75_a_cleared_stage_whose_requeues_are_spent_names_the_cap(
+    monkeypatch, tmp_path, common
+):
+    repo = _cleared_stage(tmp_path, common)
+    cap = land_queue.STAGE_REQUEUE_CAP
+    monkeypatch.setattr(land_queue, "_stage_streaks", lambda _c: {"D-1": cap})
+    got = _drive_stop(
+        monkeypatch, tmp_path, common, [_row("D-1")], repo=repo, needle="LAND QUEUE DEFERRED"
+    )
+    assert len(got) == 1
+    assert "stage requeues in a row are spent for D-1" in got[0][2]
+
+
+def test_6a70ec75_an_unreadable_drainer_state_names_itself(monkeypatch):
+    def broken():
+        raise ImportError("no loadable hop")
+
+    monkeypatch.setattr(LQ, "_land_queue", broken)
+    assert LQ._requeue_blocker(["D-1"], "/x").startswith(
+        "the drainer state cannot be read (ImportError: no loadable hop)"
+    )
+
+
+def test_6a70ec75_a_standing_stage_says_who_requeues_once_it_clears(monkeypatch, tmp_path, common):
+    """Review 6a70ec75.2: the note promised a requeue by itself even with no drainer running."""
+    repo = _staged_repo(tmp_path, "agent/plans/PLAN-x.md")
+    _refused_for_stage(common, "D-1", repo)
+    dead = _drive_stop(
+        monkeypatch,
+        tmp_path,
+        common,
+        [_row("D-1")],
+        repo=repo,
+        needle="LAND QUEUE DEFERRED",
+        alive=False,
+    )
+    assert "nothing queues them again by itself (no land-queue drainer runs)" in dead[0][2]
+    live = _drive_stop(
+        monkeypatch, tmp_path, common, [_row("D-1")], repo=repo, needle="LAND QUEUE DEFERRED"
+    )
+    assert "the running drainer queues them again by itself" in live[0][2]
+
+
+def test_6a70ec75_a_staged_path_with_a_space_is_quoted_in_the_commit_command(tmp_path):
+    """Review 6a70ec75.4: the ready command split a path holding a space into two pathspecs."""
+    repo = _staged_repo(tmp_path, "agent/plans/PLAN x.md")
+    text = LQ.staged_report(
+        [("D-1", [str(repo)])], str(repo), "me", lambda *_a: True, lambda *_a: ""
+    )
+    assert "-- 'agent/plans/PLAN x.md'" in text
 
 
 HAND_LOG = (

@@ -8,7 +8,7 @@ A second note (worklist #b3428729) covers the lease a batch deferred for the che
 
 A third note (fable brief 1, hole 4) covers the lease the drainer's refresh left in a rebase conflict, deferred `needs-hand-resolution: <paths>; ...` (`land_queue.py`, the hand-off after a batch): `check_hand` names it and `hand_lines` gives one order line per lease, naming its paths and the `./run.sh worktree refresh <id> --resolve` a writer runs.
 
-A third check (worklist a43284ad) covers the lease a batch refused before any pick for STAGED CHANGES (`land_queue.STAGED_RE`). On 2026-12-07 28 leases deferred for hours on plan records this session's own `worklist.py --plan-tick ... --write` had staged, and the only sign was the deferral reason in the queue log: the unlanded-lease block was held as "reported, not blocked" while the index was staged. `staged_report` reads each named checkout's stage now, says who staged it as far as the paths tell (every path a record of .ci/policy/record-paths.json: a record verb), and gives the ready commit command, with the render recipe of `.ci/config/generated-artifacts.json` when QUEUE.md or INDEX.md is among them (the plan-record hook refuses a stale render). `wl_checks.worktree_check` blocks on it under `worktree-unlanded`. A stage that is already gone raises nothing: the drainer queues the lease again by itself.
+A third check (worklist a43284ad) covers the lease a batch refused before any pick for STAGED CHANGES (`land_queue.STAGED_RE`). On 2026-12-07 28 leases deferred for hours on plan records this session's own `worklist.py --plan-tick ... --write` had staged, and the only sign was the deferral reason in the queue log: the unlanded-lease block was held as "reported, not blocked" while the index was staged. `staged_report` reads each named checkout's stage now, says who staged it as far as the paths tell (every path a record of .ci/policy/record-paths.json: a record verb), and gives the ready commit command, with the render recipe of `.ci/config/generated-artifacts.json` when QUEUE.md or INDEX.md is among them (the plan-record hook refuses a stale render). `wl_checks.worktree_check` blocks on it under `worktree-unlanded`. A stage that is already gone raises nothing only while the drainer will queue the lease again by itself; with no drainer running, its stage requeues spent or its state unreadable, the stop names why and the queue command (review 6a70ec75.1).
 
     python3 .claude/hooks/stop/wl_landqueue.py <leases.json|->   # names the dropped leases, exit 1 when any
 """
@@ -22,6 +22,7 @@ import importlib.util
 import json
 import pathlib
 import re
+import shlex
 import sys
 
 import wl_core
@@ -552,11 +553,33 @@ def _render_recipe(root, paths):
     return out
 
 
-def staged_report(found, root, me, record_only=None):
-    """The blocking note for the leases `found` (`staged_deferred`): every checkout's staged paths now, who staged them as far as the paths tell, the ready commit command and the render recipe when a generated plan render is staged; "" when every named stage is already empty (the drainer then queues the leases again itself). A stage git cannot read is named as unreadable."""
+def _requeue_blocker(ids, root):
+    """Why nothing will queue the leases `ids` again by itself once their stage is empty, or "" when the drainer will (review 6a70ec75.1): the drainer requeues a staged deferral only while it runs and only `STAGE_REQUEUE_CAP` times in a row. A drainer state that cannot be read is named as such."""
+    try:
+        lq = _land_queue()
+        common = lq.common_dir(pathlib.Path(root))
+        if not lq._drainer_alive(common):
+            return "no land-queue drainer runs"
+        streak = lq._stage_streaks(common)
+        spent = [i for i in ids if streak.get(i, 0) >= lq.STAGE_REQUEUE_CAP]
+    except Exception as exc:  # swallowed-failure-ok: the failure is returned as the blocker text, so the stop names it instead of going silent.
+        return "the drainer state cannot be read (%s: %s)" % (type(exc).__name__, exc)
+    if spent:
+        return "the drainer's %d stage requeues in a row are spent for %s" % (
+            lq.STAGE_REQUEUE_CAP,
+            ", ".join(spent),
+        )
+    return ""
+
+
+def staged_report(found, root, me, record_only=None, blocker=None):
+    """The blocking note for the leases `found` (`staged_deferred`): every checkout's staged paths now, who staged them as far as the paths tell, the ready commit command and the render recipe when a generated plan render is staged. When every named stage is already empty the note is "" only while the drainer will queue the leases again itself (`_requeue_blocker`, seam `blocker`); with no drainer running, its requeue cap spent or its state unreadable, the note names why and the queue command (review 6a70ec75.1). A stage git cannot read is named as unreadable."""
     if not found:
         return ""
     is_records = record_only or _land_queue().worktree_land_run.record_paths_only
+    ids = [lease_id for lease_id, _dirs in found]
+    why_not = (blocker or _requeue_blocker)(ids, root)
+    queue = "./run.sh worktree land --queue %s --me %s" % (" ".join(ids), me)
     checkouts = []
     for _lease_id, dirs in found:
         for d in dirs or [str(root)]:
@@ -570,7 +593,7 @@ def staged_report(found, root, me, record_only=None):
             continue
         if not names:
             continue
-        quoted = " ".join(names)
+        quoted = " ".join(shlex.quote(n) for n in names)
         records = is_records(d, names)
         who = (
             "a record verb of this repo (`worklist.py --plan-tick ... --write`, the proof cycle's tick-proven): every path is a record of .ci/policy/record-paths.json, so the session that ran it commits them"
@@ -581,21 +604,35 @@ def staged_report(found, root, me, record_only=None):
             "  %s: %d staged path(s): %s" % (d, len(names), quoted),
             "    staged by: %s" % who,
             "    commit them: git -C %s commit -F <msg> -- %s   (<msg>: a Conventional Commits subject, a PR-TASK: trailer and Plan-Box: none -- <reason>)"
-            % (d, quoted),
+            % (shlex.quote(d), quoted),
         ]
         for generator, outputs in _render_recipe(d, names):
             text.append(
                 "    if the plan-record hook refuses it, render first: %s, then git -C %s add -- %s and commit again with the same pathspec"
-                % (generator, d, " ".join(outputs))
+                % (generator, shlex.quote(d), " ".join(shlex.quote(o) for o in outputs))
             )
         blocks.append("\n".join(text))
     if not blocks:
-        return ""
-    ids = [lease_id for lease_id, _dirs in found]
+        if not why_not:
+            return ""
+        return (
+            "LAND QUEUE DEFERRED %d lease(s) for staged changes whose stage is now empty, and nothing queues them again: %s (%s)\n"
+            "  queue them: %s" % (len(ids), ", ".join(ids), why_not, queue)
+        )
+    after = (
+        "once the stage is empty nothing queues them again by itself (%s): %s" % (why_not, queue)
+        if why_not
+        else "once the stage is empty the running drainer queues them again by itself; if it has stopped by then: %s"
+        % queue
+    )
     return (
-        "LAND QUEUE DEFERRED %d lease(s) for staged changes and none lands while the stage stands: %s\n%s\n"
-        "  once the stage is empty the drainer queues them again by itself; with no drainer running: ./run.sh worktree land --queue %s --me %s"
-        % (len(ids), ", ".join(ids), "\n".join(blocks), " ".join(ids), me)
+        "LAND QUEUE DEFERRED %d lease(s) for staged changes and none lands while the stage stands: %s\n%s\n  %s"
+        % (
+            len(ids),
+            ", ".join(ids),
+            "\n".join(blocks),
+            after,
+        )
     )
 
 
