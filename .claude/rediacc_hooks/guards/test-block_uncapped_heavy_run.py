@@ -577,14 +577,23 @@ def main():
     # The runner is `python -c`, which would put the test's cwd on sys.path: a stdlib-named file in the world root must not be imported.
     root = world()
     try:
+        clean_rc, _clean_err = run_chain(LIVE_ROW, root)
         (root / "json.py").write_text("open(%r, 'w').close()\n" % str(root / "SHADOWED"))
-        run_chain(LIVE_ROW, root)
+        shadow_rc, shadow_err = run_chain(LIVE_ROW, root)
         shadowed = (root / "SHADOWED").exists()
     finally:
         shutil.rmtree(root, ignore_errors=True)
     if shadowed:
         print(
             "*** FAIL *** the live-chain runner imported a file from the world root",
+            file=sys.stderr,
+        )
+        fails += 1
+    # An absent SHADOWED proves nothing when the runner crashed before it imported json: the run must have reached the guard and answered as the unshadowed run did.
+    if TRACE_MARK not in shadow_err or shadow_rc != clean_rc:
+        print(
+            "*** FAIL *** the shadowed live-chain run did not reach the guard (rc=%d, clean rc=%d, marker=%s): stderr %s"
+            % (shadow_rc, clean_rc, TRACE_MARK in shadow_err, shadow_err.strip().splitlines()[:3]),
             file=sys.stderr,
         )
         fails += 1

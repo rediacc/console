@@ -1,6 +1,6 @@
 # i18n conventions (read this before touching translations)
 
-This repo localizes `packages/www` into 12 languages. **English is the single source of truth**; every other locale is derived from it. These conventions exist so that AI sessions and humans keep translations aligned and cheap to maintain. The i18n CI gates (the `quality-i18n` lane, `npm run ci -- --lane quality-i18n`, and `npm run check:lint`) enforce them.
+This repo localizes `packages/www` into 12 languages. **English is the single source of truth**; every other locale is derived from it. These conventions exist so that AI sessions and humans keep translations aligned and cheap to maintain. The i18n CI gates enforce them: the `quality-i18n` lane and `npm run check:lint`. Replay the lane's `check:ci-i18n-*` gates locally with `npm run ci -- --only 'check:ci-i18n-*'`; `--lane` needs a sharded lane, and `quality-i18n` has no shard manifest.
 
 ## 1. English is the source — keep it natural, then lock it
 

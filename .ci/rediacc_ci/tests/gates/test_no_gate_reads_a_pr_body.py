@@ -64,15 +64,16 @@ def test_no_registered_gate_reads_a_pr_body():
 
 def test_every_leaf_suffix_is_classified():
     lock = json.loads((ROOT / "scripts/ci-runner/gates.lock.json").read_text(encoding="utf-8"))
-    unknown = sorted(
-        {
-            pathlib.Path(leaf).suffix
-            for gate in lock
-            for leaf in gate.get("leaves") or []
-            if (ROOT / leaf).is_file()
-            and pathlib.Path(leaf).suffix not in CODE_SUFFIXES + NON_CODE_SUFFIXES
-        }
+    suffixes = {
+        pathlib.Path(leaf).suffix
+        for gate in lock
+        for leaf in gate.get("leaves") or []
+        if (ROOT / leaf).is_file()
+    }
+    assert len(suffixes) >= 3, "only %d leaf suffixes seen: the classification scan is blind" % len(
+        suffixes
     )
+    unknown = sorted(suffixes - set(CODE_SUFFIXES + NON_CODE_SUFFIXES))
     assert not unknown, "leaf suffixes the body scan neither reads nor excludes: %r" % unknown
 
 
