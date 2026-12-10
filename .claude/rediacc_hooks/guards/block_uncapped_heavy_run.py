@@ -14,6 +14,7 @@ THIS GUARD HAS NO BASH TWIN (`OWN_SUITE = True`); `test-block_uncapped_heavy_run
 import os
 import shlex
 import shutil
+import sys
 
 from rediacc_hooks import hookio, shellscan, syspath
 from rediacc_hooks.guards import tables
@@ -27,8 +28,10 @@ ORDER = 78
 # The heavy question is the whole guard: with it gone no run is refused.
 DEFECT = ("        reason = lw.heavy_reason(one.name, list(one.argv))", "        reason = None")
 
-# A test world names a probe directory instead of the live cgroup and host: `proc-self-cgroup`, a `sys-fs-cgroup` tree, and an `available` file when a cap can be made.
+# A test world names a probe directory instead of the live cgroup and host: `proc-self-cgroup`, a `sys-fs-cgroup` tree, and an `available` file when a cap can be made. Honoured only outside the live chain (`_live_chain`): an env var pointed at a crafted "capped" directory must not admit every heavy run (review 51ecdb82.1).
 PROBE_ENV = "REDIACC_CAP_PROBE_ROOT"
+# The one argv the hook wiring starts the dispatcher with (`lifecycle.PATTERNS`: `dispatch.py --chain <chain>`, as its own process or through `runpy` in the runner).
+LIVE_ENTRY = "--chain"
 LAUNCHERS = ("npx", "npm")
 
 MESSAGE = (
@@ -45,9 +48,14 @@ MESSAGE = (
 )
 
 
+def _live_chain():
+    """True inside the live hook: the dispatcher started as `dispatch.py --chain`. The guard's suite and the golden differential call it as one guard (`dispatch.py <stem>`, `dispatch.run_one`), never through the chain."""
+    return sys.argv[1:2] == [LIVE_ENTRY]
+
+
 def _probe(lw):
-    """(capped, blocker): is this shell already inside a capped scope, and why no cap could be made (None when one can)."""
-    root = os.environ.get(PROBE_ENV)
+    """(capped, blocker): is this shell already inside a capped scope, and why no cap could be made (None when one can). The live chain always reads the real cgroup and host."""
+    root = None if _live_chain() else os.environ.get(PROBE_ENV)
     if root:
         capped = lw.in_capped_scope(
             os.path.join(root, "proc-self-cgroup"), os.path.join(root, "sys-fs-cgroup")

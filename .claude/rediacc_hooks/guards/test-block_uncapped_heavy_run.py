@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Control harness for block_uncapped_heavy_run, driven through the live dispatcher in a scratch project.
 
-Rows are (name, command, expect_blocked[, stderr text a refusal must carry]) judged from a shell in an uncapped pane scope on a host where a cap can be made (the `uncapped` probe). Two more probes answer every heavy row the other way: a shell already inside a capped `run-*.scope`, and a host where no cap can be made (CI, a container). The guard's DEFECT is planted in a COPY the dispatcher-less runner execs (never over the guard file), must turn at least one row, and the rows must answer both ways, so a guard that stopped running cannot leave this green.
+Rows are (name, command, expect_blocked[, stderr text a refusal must carry]) judged from a shell in an uncapped pane scope on a host where a cap can be made (the `uncapped` probe). Two more probes answer every heavy row the other way: a shell already inside a capped `run-*.scope`, and a host where no cap can be made (CI, a container). The live entry (`dispatch.py --chain pre-bash`) is driven last with each probe set, and must answer as the real host does, since the probe is a test seam the live hook never reads. The guard's DEFECT is planted in a COPY the dispatcher-less runner execs (never over the guard file), must turn at least one row, and the rows must answer both ways, so a guard that stopped running cannot leave this green.
 """
 
 import importlib
@@ -164,6 +164,60 @@ def run(command, root, probe="uncapped"):
     return proc.returncode != 0, proc.stderr
 
 
+# Review 51ecdb82.1: the live entry (`dispatch.py --chain pre-bash`, the command the hook wiring runs) must not read the probe env. A heavy row behind each probe, and with none, must get the one answer the real host gives; before the fix the crafted `capped` directory admitted it and the crafted `uncapped` one refused it on any host.
+LIVE_ROW = "vitest run"
+
+
+def run_chain(command, root, probe=None):
+    env = dict(os.environ, CLAUDE_PROJECT_DIR=str(root))
+    env.pop("REDIACC_CAP_PROBE_ROOT", None)
+    if probe:
+        env["REDIACC_CAP_PROBE_ROOT"] = str(root / probe)
+    payload = {"tool_name": "Bash", "cwd": str(root), "tool_input": {"command": command}}
+    proc = _harness.run(
+        [sys.executable, DISPATCH, "--chain", "pre-bash"],
+        input=json.dumps(payload),
+        capture_output=True,
+        text=True,
+        check=False,
+        env=env,
+        cwd=str(root),
+    )
+    return proc.returncode, proc.stderr
+
+
+def live_chain_fails(root):
+    """Failures of the live-entry control: every probe answers like the real host, and the chain reached this guard."""
+    fails = 0
+    want_rc, want_err = run_chain(LIVE_ROW, root)
+    reached = want_rc == 0 or (want_rc == 2 and "is a heavy run" in want_err)
+    print(
+        "%-44s live chain, no probe: rc=%d %s"
+        % (
+            LIVE_ROW,
+            want_rc,
+            "ok" if reached else "*** FAIL *** (the chain never reached the guard)",
+        )
+    )
+    if not reached:
+        print("    stderr: %s" % want_err.strip().splitlines()[:3])
+    fails += not reached
+    for probe in ("capped", "uncapped", *OTHER_PROBES[1:]):
+        rc, _err = run_chain(LIVE_ROW, root, probe)
+        ok = rc == want_rc
+        print(
+            "%-44s live chain, probe=%-8s rc=%d %s"
+            % (
+                LIVE_ROW,
+                probe,
+                rc,
+                "ok" if ok else "*** FAIL *** (the live hook read the probe env)",
+            )
+        )
+        fails += not ok
+    return fails
+
+
 # The planted copy: the guard's source with DEFECT applied, exec'd in a process of its own, so neither the guard file nor the module the mutation gate redirects is involved.
 BROKEN_RUNNER = (
     "import sys; sys.path.insert(0, %r)\n"
@@ -258,6 +312,11 @@ def main():
                     )
                 )
                 fails += got
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+    root = world()
+    try:
+        fails += live_chain_fails(root)
     finally:
         shutil.rmtree(root, ignore_errors=True)
     defect = importlib.import_module("rediacc_hooks.guards.block_uncapped_heavy_run").DEFECT
