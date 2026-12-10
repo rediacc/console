@@ -5358,16 +5358,14 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 7,
-      "done": 28,
+      "open": 5,
+      "done": 30,
       "open_sigs": [
         "455c78fe",
-        "8afa8089",
         "9580e9af",
         "b1ca8313",
         "c8518be3",
-        "f16a6148",
-        "f5badd87"
+        "f16a6148"
       ],
       "done_sigs": [
         "012cdb04",
@@ -5384,6 +5382,7 @@
         "7caaab8d",
         "7cf51c41",
         "88e33110",
+        "8afa8089",
         "970738d8",
         "b61e36fb",
         "b6202748",
@@ -5396,6 +5395,7 @@
         "df85a63e",
         "ece1add2",
         "f2c77f44",
+        "f5badd87",
         "f6b9a06b",
         "fb8ce82b"
       ]

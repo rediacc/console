@@ -676,7 +676,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-rmcp-writeback.md` | approved | 102 | 3 | 14 | 22385 |
 | `agent/plans/PLAN-root-api-token.md` | approved | 323 | 2 | 13 | 44321 |
 | `agent/plans/PLAN-root-grants.md` | approved | 330 | 6 | 13 | 35670 |
-| `agent/plans/PLAN-run-animations.md` | approved | 227 | 7 | 28 | 51886 |
+| `agent/plans/PLAN-run-animations.md` | approved | 229 | 5 | 30 | 52426 |
 | `agent/plans/PLAN-run-result-store.md` | approved | 86 | 0 | 7 | 21185 |
 | `agent/plans/PLAN-runtime-caller-identity.md` | compacted | 39 | 0 | 0 | 2546 |
 | `agent/plans/PLAN-sandbox-tenant-separation.md` | approved | 123 | 1 | 7 | 25158 |
