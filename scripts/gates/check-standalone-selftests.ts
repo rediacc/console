@@ -114,6 +114,8 @@ export const SELFTESTS: Readonly<Record<string, Standalone>> = {
   'scripts/lib/entry-point-selftest.ts': { args: [] },
   // foldedControl (scripts/gates/lib/run-control.ts): the rejected-import rc 1, the harness name in it, and a late-settling harness not cut off.
   'scripts/__tests__/run-control.control.ts': { args: [] },
+  // verdictRc (scripts/lib/controls.ts): rc 1 with the failure line on stderr for failed above zero, rc 0 with the ok line on stdout otherwise.
+  'scripts/__tests__/verdict-rc.control.ts': { args: [] },
   // retryUpstream (scripts/lib/upstream.ts) keeps its retry note on stderr, so a --json stdout stays parseable.
   'scripts/__tests__/upstream-retry-note.control.ts': { args: [] },
   // loadScripts (scripts/gates/check-ci-parity.ts) reads a tracked listing past Node's 1 MiB spawn default whole (08861a0c34).
