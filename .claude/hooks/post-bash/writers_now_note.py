@@ -127,16 +127,19 @@ def _note(doc, session, me8):
         _touch_quiet(me8)
         return ""
     # A survey or roster read that fails leaves the clock's verdict standing (the Stop segment does the same).
+    items, live_ids = (), ()
     try:
         roster = _live_rows(doc, session)
+        items = _items(doc)
+        live_ids = _worker_ids(doc, session, roster)
         cap = wl_writersnow.capacity(
             rows,
             session,
             root,
-            _items(doc),
+            items,
             _live_writers(roster),
             lambda: wl_writersnow.promoted_done_sigs(root),
-            live_ids=_worker_ids(doc, session, roster),
+            live_ids=live_ids,
             open_sigs=lambda: wl_writersnow.promoted_open_sigs(root),
             vm_verified=lambda: wl_boxready.vmcheck_admits(root),
         )
@@ -148,8 +151,14 @@ def _note(doc, session, me8):
         f = wl_writersnow.staff_fields(cap, me8)
         return (
             "WRITERS-NOW STAFF (%d live target(s) unstaffed, effort on): start the runner(s) now "
-            "from round %s's survey %s, no new survey, then record each with `runner:<target>`:\n%s"
-            % (f["n"], f["round"], f["survey"], f["rows"])
+            "from round %s's survey %s, no new survey, then record each with `runner:<target>`:\n%s%s"
+            % (
+                f["n"],
+                f["round"],
+                f["survey"],
+                f["rows"],
+                _stale_runner_lines(wl_writersnow, cap, items, session, live_ids, me8),
+            )
         )
     if kind == "due" and why == wl_writersnow.WHY_CLOCK:
         _touch(me8)
@@ -190,6 +199,32 @@ def _note(doc, session, me8):
         )
     _touch_quiet(me8)
     return ""
+
+
+def _stale_runner_lines(wn, cap, items, session, live_ids, me8):
+    """One line per `[>]` runner item of this session that names an unstaffed target while its worker is not among `live_ids`, else "".
+
+    WHY (worklist #c90d1d75, 2026-12-10T05:4xZ): the STAFF note ordered bench and hostinger runners started while the lead's proof cycle (shell byb5tjr8b) was running them. The runner items #2de45abd and #47598d9b were still leased to be93t0up0, the vm:check rerun shell that exited at 04:54Z before the cycle started, so by the store the targets were unstaffed and the note was right; but "start the runner(s)" invites a duplicate cycle. Naming the stale lease and its dead worker turns the order into the move that fits either case: re-lease the item to the runner that is really live, or start one."""
+    import wl_core as C
+
+    targets = {t["target"] for t in wn.unstaffed(cap)}
+    live = set(live_ids or ())
+    out = []
+    for rec in items or ():
+        if rec.get("state") != ">" or not C.owned_by_me(rec.get("owner"), session):
+            continue
+        worker = str(rec.get("worker") or "")
+        if not worker or worker in live:
+            continue
+        text = str(rec.get("basetext") or rec.get("text") or "")
+        named = sorted(set(wn.RUNNER_TOKEN_RE.findall(text)) & targets)
+        if named:
+            out.append(
+                "  - #%s (%s) is leased to %s, which is not live: if a runner is already running, "
+                "re-lease it with `.claude/hooks/stop/worklist.py --lease %s %s <+min> worker:<live id>`"
+                % (rec.get("id"), ", ".join(named), worker, me8, rec.get("id"))
+            )
+    return "".join("\n" + line for line in out)
 
 
 def _cluster_list(wn, cap):

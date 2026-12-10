@@ -131,3 +131,38 @@ def test_a_blind_process_table_falls_back_to_the_last_stop_events_running_shells
         event={"background_tasks": shells},
     )
     assert ("bench" in _staff_targets(text)) is not listed, text
+
+
+# The Stop event's entry for a background Bash task, verbatim in shape from the lead's last Stop event of 2026-12-10T05:46:35Z (`wl_roster.lastevent_path`): the task id is the bare `id`, the same token a `worker:<id>` lease stores.
+REAL_SHELL_ENTRY = {
+    "id": "byb5tjr8b",
+    "type": "shell",
+    "status": "running",
+    "description": "Re-run the bench and hostinger proof cycle",
+    "command": "./run.sh worktree proof cycle --me d778be9d --targets bench,hostinger --task a43284ad",
+}
+
+
+@pytest.mark.parametrize(("worker", "staffed"), [("byb5tjr8b", True), ("be93t0up0", False)])
+def test_stop_path_matches_a_runner_lease_to_the_real_shell_entry(tmp_path, worker, staffed):
+    """Worklist #c90d1d75: the Stop hook's live ids (`wl_liveness.live_worker_ids` over the event's running tasks) carry the shell's bare id, so a runner leased to that shell is staffed, and one leased to a shell that has exited (be93t0up0, the vm:check rerun) is not."""
+    liveness = importlib.import_module("wl_liveness")
+    event = {"background_tasks": [REAL_SHELL_ENTRY], "transcript_path": None}
+    ids = liveness.live_worker_ids(event, R._running(event), str(tmp_path), SESSION, problems=[])
+    status = WN.runner_status([_runner("r1", "bench", worker)], SESSION, NOW, ids)
+    assert (status.get("bench", ("",))[0] == "staffed") is staffed, (ids, status)
+
+
+def test_a_runner_leased_to_a_dead_worker_is_named_with_its_re_lease(tmp_path, monkeypatch):
+    """Worklist #c90d1d75 (2026-12-10): the runner items stayed leased to an exited vm:check shell while the proof cycle ran in a new shell, and the STAFF note ordered runners started with no word of the stale lease. The target stays unstaffed (the store names a dead worker), and the note now names the item, its dead worker and the re-lease command."""
+    text = _run(tmp_path, monkeypatch, [_runner("r1", "bench", DEAD)], {SHELL: [4242]})
+    assert "bench" in _staff_targets(text), text
+    assert "#r1 (bench) is leased to %s, which is not live" % DEAD in text, text
+    assert "--lease %s r1" % SESSION[:8] in text, text
+
+
+def test_control_a_runner_on_a_live_shell_gets_no_stale_line(tmp_path, monkeypatch):
+    items = [_runner("r1", "bench", SHELL), _runner("r2", "vm", DEAD)]
+    text = _run(tmp_path, monkeypatch, items, {SHELL: [4242]})
+    assert "#r1" not in text, text
+    assert "#r2 (vm) is leased to %s" % DEAD in text, text

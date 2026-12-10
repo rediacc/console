@@ -202,7 +202,7 @@ BENCH_RUNNER = {
     "id": "3",
     "state": ">",
     "owner": SESSION,
-    "text": "live runner runner:bench",
+    "text": "runner:bench live runner",
     "worker": "w1",
     "first": "2026-11-25T17:55:00Z",
     "upd": "2026-11-25T17:55:00Z",
