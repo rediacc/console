@@ -443,3 +443,55 @@ def _dead(note):
 def test_control_a_short_note_is_unchanged():
     text = "box judge partial on commit:abc: nothing odd here"
     assert CLI.cap_note(REPO_ROOT, text, 560) == CLI.plain_note(REPO_ROOT, text)
+
+
+def porcelain(wl):
+    return wl.git("status", "--porcelain", "--untracked-files=all").stdout.splitlines()
+
+
+def plan_paths(rows):
+    """The porcelain rows naming a plan file or agent/INDEX.md."""
+    return [r for r in rows if r[3:].startswith("agent/plans/") or r[3:] == PR.INDEX_REL]
+
+
+def test_a_tick_lands_committed_with_its_renders_and_sweeps_in_nothing_else(wl):
+    """Worklist #37e52402: on 2026-12-10 the judge ticked PLAN-fu-foundation.md and PLAN-fu-cluster-apply.md in the main checkout and left each modified, so the lead's next plan commit was refused by `plan-renders` (agent/INDEX.md disagreed with the uncommitted tick). A tick now commits the plan and the outputs it moved by path, as `--tick-proven --write` does; a dirty path of someone else's stays out of the commit."""
+    sig = seed(wl)
+    land(wl, sig)
+    (wl.proj / "src" / "other.py").write_text("x = 1\n", encoding="utf-8")
+    head = wl.git("rev-parse", "HEAD").stdout.strip()
+    got = wl.cli("--box-judge", ME, REL, sig, "--write")
+    assert got.rc == 0, (got.out, got.err)
+    assert not is_open(wl), got.out
+    left = porcelain(wl)
+    assert not plan_paths(left), (left, got.out)
+    assert "?? src/other.py" in left, left
+    log = wl.git("log", "--format=%H", "%s..HEAD" % head).stdout.split()
+    assert len(log) == 1, (log, got.out)
+    files = wl.git("show", "--name-only", "--format=", "HEAD").stdout.split()
+    assert REL in files, files
+    assert "src/other.py" not in files, files
+    msg = wl.git("log", "-1", "--format=%B").stdout
+    assert "PLAN-fx.md#%s" % sig in msg, msg
+    assert "Release-Note:" in msg, msg
+
+
+def test_landed_write_commits_its_ticks_too(wl):
+    sig = seed(wl)
+    land(wl, sig)
+    got = wl.cli("--box-judge", ME, "--landed", "--write")
+    assert got.rc == 0, (got.out, got.err)
+    assert not is_open(wl), got.out
+    left = porcelain(wl)
+    assert not plan_paths(left), (left, got.out)
+
+
+def test_a_dry_run_commits_nothing(wl):
+    sig = seed(wl)
+    land(wl, sig)
+    head = wl.git("rev-parse", "HEAD").stdout.strip()
+    dry = wl.cli("--box-judge", ME, REL, sig)
+    assert dry.rc == 0, (dry.out, dry.err)
+    assert wl.git("rev-parse", "HEAD").stdout.strip() == head
+    assert is_open(wl)
+    assert porcelain(wl) == [], porcelain(wl)

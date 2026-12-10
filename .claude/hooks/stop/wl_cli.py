@@ -1446,7 +1446,9 @@ def _read_accepts(path):
 def _boxjudge_cli(argv):
     """--box-judge <me> [<plan> <sig> | --landed | --lease <id>] [--accepts <file>] [--write] (agent/plans/PLAN-box-lease-binding.md D4).
 
-    Judges each landed box with `wl_boxjudge` (Sonnet, the landed diff limited to the box's Owns, the Accept results) and writes the verdict through the existing verbs (`judgement_commands`). With only `<me>` it lists the LANDED-AWAITING-TICK boxes and calls no model. A dry run judges (a cached answer costs nothing) and runs each record verb without `--write`. `unjudged` writes nothing and exits 0. Exits 1 when a verb refused a write. NEVER COMMITS.
+    Judges each landed box with `wl_boxjudge` (Sonnet, the landed diff limited to the box's Owns, the Accept results) and writes the verdict through the existing verbs (`judgement_commands`). With only `<me>` it lists the LANDED-AWAITING-TICK boxes and calls no model. A dry run judges (a cached answer costs nothing) and runs each record verb without `--write`. `unjudged` writes nothing and exits 0. Exits 1 when a verb refused a write or the tick commit failed.
+
+    With `--write`, every tick lands committed (`commit_judge_ticks`): the ticked plans and the renders and ledgers the run moved, in one commit by path, as `--tick-proven --write` commits its own. An uncommitted tick made the census disagree with the committed renders, so the next plan commit was refused by `plan-renders` (worklist #37e52402, twice on 2026-12-10).
     """
     import wl_boxaudit as BA
     import wl_boxjudge as J
@@ -1502,6 +1504,9 @@ def _boxjudge_cli(argv):
         die("box-judge refused: %s\n\n%s" % (exc, M.CLI_BOXJUDGE_USAGE))
     print("box-judge: %d box(es)%s" % (len(targets), "" if write else " (dry run)"))
     tally = {"tick": 0, "partial": 0, "not-done": 0, "unjudged": 0, "refused": 0}
+    candidates = judge_commit_candidates(rel for rel, _sig, _picks in targets)
+    before = _snapshot_paths(root, candidates) if write else {}
+    ticked = []
     for rel, sig, picks in targets:
         j = judge_box(root, rel, sig, picks, given=given)
         if j is None:
@@ -1514,11 +1519,75 @@ def _boxjudge_cli(argv):
             continue
         if apply_judgement(root, me, rel, j, console_cites(root, picks), write):
             tally["refused"] += 1
+        elif write and j.outcome == "tick":
+            ticked.append("%s#%s" % (rel.rsplit("/", 1)[-1], sig))
     print(
         M.CLI_BOXJUDGE_SUMMARY % dict(tally, write="" if write else " (dry run: nothing written)")
     )
-    if tally["refused"]:
+    commit_failed = False
+    if ticked:
+        sha, error, paths = commit_judge_ticks(root, candidates, before, ticked)
+        if error:
+            commit_failed = True
+            print(
+                "box-judge: ticks NOT COMMITTED (%s); written: %s" % (error, " ".join(paths)),
+                file=sys.stderr,
+            )
+        elif sha:
+            print("box-judge: committed %s (%s)" % (sha[:12], " ".join(paths)))
+    if tally["refused"] or commit_failed:
         sys.exit(1)
+
+
+def judge_commit_candidates(rels):
+    """The paths a box-judge tick may move: each judged plan, and the same fixed renders and ledgers `wl_tickproven.tick_proven` commits (plan-boxes.json, the investigation ledger, agent/INDEX.md, QUEUE.md, the hint resolutions). Only the ones the run actually changed are committed."""
+    import wl_planbox as PB
+    import wl_planrec as R
+    import wl_tickproven as TP
+
+    return sorted(
+        {rel if "/" in rel else PB.plan_rel_of(rel) for rel in rels}
+        | {
+            R.LEDGER_REL,
+            "/".join(R.INVESTIGATION_REL),
+            R.INDEX_REL,
+            TP.QUEUE_REL,
+            TP.HINT_RESOLUTIONS_REL,
+        }
+    )
+
+
+def _snapshot_paths(root, rels):
+    import wl_tickproven as TP
+
+    return TP._snapshot(root, rels)
+
+
+def commit_judge_ticks(root, candidates, before, ticked):
+    """Refresh agent/INDEX.md once, then commit every one of `candidates` whose bytes moved since `before`, by path (`git commit -F <msg> -- <paths>`), with the newest `PR-TASK:` on HEAD. Nothing outside `candidates` is staged, so another session's dirty path stays out. Returns `(sha, error, paths)`."""
+    import wl_checks as CK
+    import wl_planrec as R
+    import wl_tickproven as TP
+
+    R.refresh_index(root, CK.plan_records, CK.plan_box_census)
+    after = TP._snapshot(root, candidates)
+    paths = [rel for rel in candidates if after.get(rel) != before.get(rel)]
+    if not paths:
+        return "", "", []
+    task = TP._pr_task(root)
+    lines = [
+        "docs(plans): tick %d box(es) with the box judge" % len(ticked),
+        "",
+        "Each box below was judged against its landed diff by `worklist.py --box-judge --write`, which wrote the tick through --plan-tick ... --investigate present and commits it with the renders and ledgers it moved.",
+        "",
+        *("- %s" % label for label in ticked),
+        "",
+        TP.RELEASE_NOTE,
+    ]
+    if task:
+        lines.append("PR-TASK: %s" % task)
+    sha, error = TP._commit(root, paths, "\n".join(lines) + "\n")
+    return sha, error, paths
 
 
 def _lessons_resolve(root, me, lessons):

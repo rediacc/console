@@ -3198,8 +3198,10 @@ CLI_BOXJUDGE_USAGE = (
     "  write it through the existing verbs: tick = --plan-tick ... --investigate\n"
     "  present; partial = --box-progress rows and --plan-investigate ... partial;\n"
     "  not-done = --plan-investigate ... absent and one --add item. unjudged writes\n"
-    "  nothing and exits 0. Without --write the record verbs run dry. Exits 1 when a\n"
-    "  write was refused. Never commits.\n"
+    "  nothing and exits 0. Without --write the record verbs run dry. With --write the\n"
+    "  ticks are committed by path in one commit: each ticked plan and the renders and\n"
+    "  ledgers the run moved, as --tick-proven --write does. Exits 1 when a write was\n"
+    "  refused or the commit failed.\n"
 )
 CLI_BOXJUDGE_LIST = "box-judge: %(n)d box(es) landed and awaiting a tick"
 CLI_BOXJUDGE_NEXT = "  judge them: worklist.py --box-judge %(me)s --landed --write"
