@@ -258,7 +258,7 @@ def _py_targets_name(node):
     return node.func.attr if isinstance(node.func, ast.Attribute) else getattr(node.func, "id", "")
 
 
-# A CALL IS READ BY THE NAME IT STANDS FOR, NOT THE NAME IT IS SPELLED WITH (review 692504d9.2). Every reading below matches a call by its name, so `from os import replace as r`, `o = open`, `import os as o; o.replace(...)` and `getattr(os, 'replace')(...)` each wrote a store unread. `_py_canonical` rewrites the program's calls before anything reads it: a called name bound by an import alias or a plain assignment of a name, an attribute or a literal `getattr` becomes the name it stands for, and an attribute call's receiver bound to a module the readings know becomes that module. Only names a reading knows are rewritten, so an unrelated alias changes nothing.
+# A CALL IS READ BY THE NAME IT STANDS FOR, NOT THE NAME IT IS SPELLED WITH (review 692504d9.2). Every reading below matches a call by its name, so `from os import replace as r`, `o = open`, `import os as o; o.replace(...)` and `getattr(os, 'replace')(...)` each wrote a store unread. `_py_canonical` rewrites the program's calls before anything reads it: a called name bound by an import alias or a plain assignment of a name, an attribute, a literal `getattr` or a `partial`, through any chain of such names, becomes the call it stands for with the receiver and the bound arguments kept (`w = p.write_text; w('x')` is `p.write_text('x')`, review ff72dc20.1), `partial(f, *a)(*b)` and `methodcaller('n', *a)(o)` become `f(*a, *b)` and `o.n(*a)`, and an attribute call's receiver bound to a module the readings know becomes that module. Only names a reading knows are rewritten, so an unrelated alias changes nothing.
 _PY_LINKS = frozenset(("symlink", "symlink_to", "hardlink_to", "link"))
 # Calls that bring an entry made elsewhere (a link among them) under a directory: moved, extracted, or copied as a link.
 _PY_MOVERS = frozenset(("rename", "renames", "replace", "move"))
@@ -290,70 +290,82 @@ def _py_known_names():
     )
 
 
-def _py_literal_getattr(expr):
-    """`(receiver, name)` for `getattr(receiver, 'name')`, else None."""
-    if (
-        isinstance(expr, ast.Call)
-        and isinstance(expr.func, ast.Name)
-        and expr.func.id == "getattr"
-        and len(expr.args) >= 2
-        and isinstance(expr.args[1], ast.Constant)
-        and isinstance(expr.args[1].value, str)
-    ):
-        return expr.args[0], expr.args[1].value
+def _py_bound(expr):
+    """`(name, receiver, args, keywords)` the bound expression `expr` calls: a name, an attribute or a literal `getattr(receiver, 'name')` keeps its receiver, and `partial(f, *args, **keywords)` adds its bound arguments to what `f` calls (review ff72dc20.1). None for anything else."""
+    match expr:
+        case ast.Name(id=name):
+            return name, None, [], []
+        case ast.Attribute(value=receiver, attr=name):
+            return name, receiver, [], []
+        case ast.Call(
+            func=ast.Name(id="getattr"), args=[receiver, ast.Constant(value=str(name)), *_]
+        ):
+            return name, receiver, [], []
+        case ast.Call(args=[first, *args], keywords=keywords) if (
+            _py_targets_name(expr) == "partial"
+        ):
+            inner = _py_bound(first)
+            return inner and (*inner[:2], inner[2] + args, inner[3] + keywords)
     return None
 
 
 def _py_canonical(tree):
-    """Rewrite, in place, each call of `tree` reached under another name to the name it stands for (the comment above)."""
+    """Rewrite, in place, each call of `tree` reached under another name to the call it stands for (the comment above)."""
     known = _py_known_names()
-    stands: dict[str, set] = {}
+    stands: dict[str, list] = {}
     for node in ast.walk(tree):
-        if isinstance(node, (ast.Import, ast.ImportFrom)):
-            for alias in node.names:
-                if alias.asname:
-                    stands.setdefault(alias.asname, set()).add(alias.name.rsplit(".", 1)[-1])
-        elif (
-            isinstance(node, ast.Assign)
-            and len(node.targets) == 1
-            and isinstance(node.targets[0], ast.Name)
-        ):
-            value, name = node.value, None
-            if isinstance(value, ast.Name):
-                name = value.id
-            elif isinstance(value, ast.Attribute):
-                name = value.attr
-            elif _py_literal_getattr(value):
-                name = _py_literal_getattr(value)[1]
-            if name and name != node.targets[0].id:
-                stands.setdefault(node.targets[0].id, set()).add(name)
+        match node:
+            case ast.Import(names=names) | ast.ImportFrom(names=names):
+                for alias in (a for a in names if a.asname):
+                    bound = (alias.name.rsplit(".", 1)[-1], None, [], [])
+                    stands.setdefault(alias.asname, []).append(bound)
+            case ast.Assign(targets=[ast.Name(id=target)], value=value):
+                bound = _py_bound(value)
+                if bound and bound[0] != target:
+                    stands.setdefault(target, []).append(bound)
 
     def resolve(name, wanted):
-        seen, todo = {name}, [name]
+        """The bound call `name` stands for through aliases of aliases, with the arguments bound on the way."""
+        seen, todo = {name}, [(name, [], [])]
         while todo:
-            for other in stands.get(todo.pop(), ()):
+            name, args, keywords = todo.pop()
+            for other, receiver, more, named in stands.get(name, ()):
                 if other in wanted:
-                    return other
+                    return other, receiver, more + args, named + keywords
                 if other not in seen and len(seen) < 32:
                     seen.add(other)
-                    todo.append(other)
+                    todo.append((other, more + args, named + keywords))
         return None
+
+    def call(node, bound):
+        name, receiver, args, keywords = bound
+        node.args, node.keywords = args + node.args, keywords + node.keywords
+        func = ast.Attribute(receiver, name, ast.Load()) if receiver else ast.Name(name, ast.Load())
+        node.func = ast.copy_location(func, node.func)
 
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call):
             continue
-        reached = _py_literal_getattr(node.func)
-        if reached:
-            node.func = ast.copy_location(
-                ast.Attribute(value=reached[0], attr=reached[1], ctx=ast.Load()), node.func
-            )
+        # `partial(f, *a)(*b)` is `f(*a, *b)`, `methodcaller('n', *a)(o)` is `o.n(*a)`, and `w = p.write_text` makes `w(x)` `p.write_text(x)`.
+        match node.func:
+            case ast.Call(args=[ast.Constant(value=str(name)), *args], keywords=keywords) if (
+                _py_targets_name(node.func) == "methodcaller" and node.args
+            ):
+                call(node, (name, node.args.pop(0), args, keywords))
+            case ast.Call() if _py_bound(node.func):
+                call(node, _py_bound(node.func))
         func = node.func
-        if isinstance(func, ast.Name) and func.id not in known:
-            func.id = resolve(func.id, known) or func.id
-        elif isinstance(func, ast.Attribute) and isinstance(func.value, ast.Name):
-            receiver = func.value
-            if receiver.id not in _PY_KNOWN_MODULES:
-                receiver.id = resolve(receiver.id, _PY_KNOWN_MODULES) or receiver.id
+        if (
+            isinstance(func, ast.Name)
+            and func.id not in known
+            and (found := resolve(func.id, known))
+        ):
+            call(node, found)
+        # A receiver bound to a module the readings know (`import os as o`) becomes that module.
+        receiver = getattr(node.func, "value", None)
+        if isinstance(receiver, ast.Name) and receiver.id not in _PY_KNOWN_MODULES:
+            found = resolve(receiver.id, _PY_KNOWN_MODULES)
+            receiver.id = found[0] if found else receiver.id
 
 
 def _py_temp_escapes(tree, temp):

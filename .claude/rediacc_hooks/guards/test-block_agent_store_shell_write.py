@@ -538,7 +538,85 @@ WORLD_CASES += [
         _PY + "import os as o\no.replace('/tmp/x', '" + _S + "')\nEOF",
         True,
     ),
+    # Review ff72dc20.1: a name bound to a bound method (`w = p.write_text`), an alias of that name, `getattr` and `functools.partial` keep the receiver and the bound arguments, so the call writes the receiver's path.
+    (
+        "a bound write_text reached through an assigned name",
+        _PY + "import pathlib\np = pathlib.Path('" + _S + "')\nw = p.write_text\nw('x')\nEOF",
+        True,
+    ),
+    (
+        "a bound write_text reached through an alias of an alias",
+        _PY
+        + "import pathlib\np = pathlib.Path('"
+        + _S
+        + "')\nw = p.write_text\nv = w\nv('x')\nEOF",
+        True,
+    ),
+    (
+        "a bound write_text reached through getattr",
+        _PY
+        + "import pathlib\np = pathlib.Path('"
+        + _S
+        + "')\nw = getattr(p, 'write_text')\nw('x')\nEOF",
+        True,
+    ),
+    (
+        "a bound write_text handed to partial",
+        _PY + "import functools, pathlib\np = pathlib.Path('" + _S + "')\n"
+        "w = functools.partial(p.write_text, 'x')\nw()\nEOF",
+        True,
+    ),
+    (
+        "a bound write_text handed to partial and called at once",
+        _PY
+        + "import functools, pathlib\nfunctools.partial(pathlib.Path('"
+        + _S
+        + "').write_text)('x')\nEOF",
+        True,
+    ),
+    (
+        "open with its path bound by partial",
+        _PY + "import functools\no = functools.partial(open, '" + _S + "')\no('a').write('x')\nEOF",
+        True,
+    ),
+    (
+        "an aliased bound write_text handed to partial",
+        _PY + "import functools, pathlib\np = pathlib.Path('" + _S + "')\nw = p.write_text\n"
+        "functools.partial(w, 'x')()\nEOF",
+        True,
+    ),
+    (
+        "write_text named by a string to methodcaller",
+        _PY
+        + "import operator, pathlib\noperator.methodcaller('write_text', 'x')(pathlib.Path('"
+        + _S
+        + "'))\nEOF",
+        True,
+    ),
+    (
+        "an appending file's write bound to a name",
+        _PY + "w = open('" + _S + "', 'a').write\nw('x')\nEOF",
+        True,
+    ),
+    (
+        "os.replace bound to a name through a module alias",
+        _PY + "import os as o\nr = o.replace\nr('/tmp/x', '" + _S + "')\nEOF",
+        True,
+    ),
     # Controls: a truly temporary world stays allowed, and argv or the environment that names no store writes none.
+    (
+        "a bound write_text on a path naming no store",
+        _PY
+        + "import functools, pathlib\np = pathlib.Path('out.txt')\nw = p.write_text\nv = w\nv('x')\n"
+        "functools.partial(p.write_text, 'x')()\nEOF",
+        False,
+    ),
+    (
+        "a bound read_text of a store",
+        _PY + "import pathlib\np = pathlib.Path('" + _S + "')\nr = p.read_text\nv = r\nprint(v())\n"
+        "import operator\nprint(operator.methodcaller('read_text')(p))\nEOF",
+        False,
+    ),
     (
         "a temporary world renamed inside itself",
         _PY + _TMPW + "(W / 'a').write_text('x')\n(W / 'agent/reggate').mkdir(parents=True)\n"
