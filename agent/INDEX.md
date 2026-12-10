@@ -615,7 +615,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-nightly-retry-and-watchdog-noise.md` | compacted | 39 | 0 | 0 | 2744 |
 | `agent/plans/PLAN-npm-ci-parallel-parity.md` | compacted | 40 | 0 | 0 | 3252 |
 | `agent/plans/PLAN-onprem-relicence-inbox.md` | approved | 81 | 1 | 12 | 14093 |
-| `agent/plans/PLAN-openbao-migration.md` | approved | 64 | 8 | 2 | 12549 |
+| `agent/plans/PLAN-openbao-migration.md` | approved | 65 | 8 | 2 | 12683 |
 | `agent/plans/PLAN-org-security-levels.md` | approved | 428 | 17 | 34 | 69345 |
 | `agent/plans/PLAN-page-docs.md` | approved | 131 | 1 | 18 | 21549 |
 | `agent/plans/PLAN-partner-sales-track.md` | proposed | 98 | 0 | 13 | 20126 |
