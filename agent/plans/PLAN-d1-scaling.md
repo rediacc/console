@@ -155,10 +155,11 @@ Two resume paths keep the invariant "every exists answer the commit relies on wa
 
 ### Wave 3 (code that follows a live step)
 
-- [ ] P3 [writer] Drop pins. A migration with `DROP TABLE backup_exists_pins`, a header naming LD1 as its precondition, and an operator note: "ships only in a release after the one whose Worker no longer reads or writes pins; the deploy applies migrations before the Worker". It also removes the schema entry, the scope-registry entry, the lineage and tenant purge entries (private/account/src/services/backup-gc.service.ts:5068, :6137), `sweptPins` and its report field, and the corresponding test expectations.
+- [x] P3 [writer] Drop pins. A migration with `DROP TABLE backup_exists_pins`, a header naming LD1 as its precondition, and an operator note: "ships only in a release after the one whose Worker no longer reads or writes pins; the deploy applies migrations before the Worker". It also removes the schema entry, the scope-registry entry, the lineage and tenant purge entries (private/account/src/services/backup-gc.service.ts:5068, :6137), `sweptPins` and its report field, and the corresponding test expectations.
   Depends on: LB1.
   Owns: private/account/src/services/backup-gc.service.ts, private/account/src/db/schema.ts, private/account/src/db/scope-registry.ts, private/account/drizzle/** (its migration only), private/account/tests/**/backup-gc*.test.ts.
   Accept: `cd private/account && npx vitest run backup-gc` rc 0 and `grep -rn "backupExistsPins\|backup_exists_pins" private/account/src` returns nothing outside the drop migration (rc 1).
+    (ticked) 2026-12-10T00:37:31Z by d778be9d: all clauses on the tip (account 06c60c5b in gitlink f8158787c5): vitest backup-gc 24 passed rc=0; grep backupExistsPins/backup_exists_pins in private/account/src rc=1; check:ci-destructive-migrations rc=0 commit:f8158787c5
 - [x] A3 [writer] Stop D1 writes for telemetry types (Z3 step 3). The type-class purge stays and drains the old rows within 90 days. Test: a `cli.*` event writes no D1 row.
   Depends on: LA1.
   Owns: private/account/src/services/event-log.service.ts, private/account/tests/integration/telemetry-sink.test.ts.

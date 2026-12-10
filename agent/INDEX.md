@@ -538,7 +538,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-consolidation-pressure.md` | compacted | 60 | 0 | 10 | 5277 |
 | `agent/plans/PLAN-csi-staging-redesign.md` | proposed | 80 | 3 | 9 | 15281 |
 | `agent/plans/PLAN-d1-eu-jurisdiction.md` | approved | 98 | 15 | 7 | 22256 |
-| `agent/plans/PLAN-d1-scaling.md` | approved | 222 | 9 | 22 | 46372 |
+| `agent/plans/PLAN-d1-scaling.md` | approved | 223 | 8 | 23 | 46642 |
 | `agent/plans/PLAN-datastore-migrate-correctness.md` | proposed | 91 | 2 | 11 | 19867 |
 | `agent/plans/PLAN-detached-jobs.md` | approved | 1068 | 8 | 33 | 195366 |
 | `agent/plans/PLAN-devbox-uid-derived-image.md` | compacted | 36 | 0 | 0 | 2750 |
