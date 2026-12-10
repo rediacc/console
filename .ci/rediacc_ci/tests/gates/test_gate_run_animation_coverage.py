@@ -4,7 +4,7 @@ The gate holds every proxy-capable leaf to a verified run-animation overlay and 
 
 BOTH DIRECTIONS, ON THE REAL SHAPE. The selftest proves the rules against a small fixture. That proves the rules, not that the gate reads this tree as it is written, so the plants here start from a COPY OF THE REAL inputs (renet's Go sources, contract.json, the generated statics, animation-spec.ts, timeline.ts, the English console.json and the committed baseline) under a root override and change exactly one thing each. The unplanted copy is the control: it must be green, or every red below could be red for a reason unrelated to its plant.
 
-THE DRAIN CONTROL is the one the baseline lives by: a real verified overlay for `repo push`, citing the real renet line that emits `transfer`, makes `R1 repo push` and `R3 transfer` stale, `--write-baseline` removes exactly those two and adds nothing, and the gate is green again.
+THE DRAIN CONTROL is the one the baseline lives by: a real verified overlay for a baseline `R1 <command>`, citing the real renet line that emits a baseline `R3 <id>`, makes both stale, `--write-baseline` removes exactly those two and adds nothing, and the gate is green again. Both entries are read from the committed baseline, so draining it never strands the control.
 
 ZERO INPUTS IS 77. An empty root, and a filter that selects no leaf, must say they cannot run, never report a clean set.
 
@@ -68,7 +68,33 @@ def _copy_root(tmp_path: pathlib.Path) -> pathlib.Path:
         dst = root / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(paths.from_root(*rel.split("/")), dst)
+    # The baseline is the debt of the committed overlays, so a copy without them is red by construction.
+    overlays = paths.from_root(*rac.OVERLAY_DIR_REL.split("/"))
+    if overlays.is_dir():
+        shutil.copytree(overlays, root / rac.OVERLAY_DIR_REL)
+        # R4 reads every file an overlay cites; copy each one that is not already there.
+        for ov_file in overlays.glob("*.json"):
+            cited = (
+                json.loads(ov_file.read_text(encoding="utf-8")).get("source", {}).get("files", [])
+            )
+            for entry in cited:
+                rel = entry.rsplit(":", 1)[0]
+                src, dst = paths.from_root(*rel.split("/")), root / rel
+                if src.is_file() and not dst.exists():
+                    dst.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy(src, dst)
     return root
+
+
+def _baseline_drain(gate, root: pathlib.Path) -> tuple[str, str, str]:
+    """A baseline `R1 <command>` and an `R3 <id>` that renet still emits (with its source line), so a plant can drain both."""
+    gaps = json.loads((root / rac.BASELINE_REL).read_text(encoding="utf-8"))["gaps"]
+    emitted = spc.emitted_ids(str(REAL_RENET))["ids"]
+    r1 = sorted(g for g in gaps if g.startswith("R1 "))
+    r3 = sorted(g for g in gaps if g.startswith("R3 ") and emitted.get(g[3:]))
+    if not r1 or not r3:
+        gate.log_fail("the committed baseline holds no R1 entry and emitted R3 entry to drain")
+    return r1[0], r3[0], emitted[r3[0][3:]][0]
 
 
 def _write_overlay(root: pathlib.Path, overlay: dict) -> pathlib.Path:
@@ -220,33 +246,25 @@ def test_baseline_entry_no_longer_a_gap_fails_then_drains(gate, tmp_path):
     )
     _require_subject(gate)
     root = _copy_root(tmp_path)
-    where = spc.emitted_ids(str(REAL_RENET))["ids"].get("transfer")
-    if not where:
-        gate.log_fail(
-            "renet no longer emits `transfer`; pick another real id for this drain control"
-        )
-    ov = _gap_overlay("repo push", status="verified")
-    ov["steps"][0]["emits"] = ["transfer"]
-    ov["source"] = {"files": [where[0]]}
+    r1_entry, r3_entry, where = _baseline_drain(gate, root)
+    step_id = r3_entry[3:]
+    ov = _gap_overlay(r1_entry[3:], status="verified")
+    ov["steps"][0]["emits"] = [step_id]
+    ov["source"] = {"files": [where]}
     _write_overlay(root, ov)
     baseline_path = root / rac.BASELINE_REL
     before = json.loads(baseline_path.read_text(encoding="utf-8"))["gaps"]
-    for entry in ("R1 repo push", "R3 transfer"):
-        if entry not in before:
-            gate.log_fail(
-                "`%s` is not in the committed baseline any more; pick another drain" % entry
-            )
     result = _run(root=root)
     gate.assert_exit(1, result, "a baseline entry that is no longer a gap must fail")
     gate.assert_contains(result.combined, "STALE baseline", "named as stale")
-    gate.assert_contains(result.combined, "R1 repo push", "the covered command is stale")
-    gate.assert_contains(result.combined, "R3 transfer", "the claimed id is stale")
+    gate.assert_contains(result.combined, r1_entry, "the covered command is stale")
+    gate.assert_contains(result.combined, r3_entry, "the claimed id is stale")
     result = _run("--write-baseline", root=root)
     gate.assert_exit(0, result, "the drain writes")
     after = json.loads(baseline_path.read_text(encoding="utf-8"))["gaps"]
     added = sorted(set(after) - set(before))
     removed = sorted(set(before) - set(after))
-    if added or removed != ["R1 repo push", "R3 transfer"]:
+    if added or removed != sorted([r1_entry, r3_entry]):
         gate.log_fail("the drain changed the wrong set: added %s, removed %s" % (added, removed))
     result = _run(root=root)
     gate.assert_exit(0, result, "green after the drain")
@@ -259,11 +277,12 @@ def test_write_baseline_refuses_growth(gate, tmp_path):
     root = _copy_root(tmp_path)
     baseline_path = root / rac.BASELINE_REL
     body = json.loads(baseline_path.read_text(encoding="utf-8"))
-    body["gaps"].remove("R1 repo push")
+    dropped = next(g for g in body["gaps"] if g.startswith("R1 "))
+    body["gaps"].remove(dropped)
     baseline_path.write_text(json.dumps(body, indent=2), encoding="utf-8")
     result = _run("--write-baseline", root=root)
     gate.assert_exit(1, result, "a write that would grow the baseline must refuse")
-    gate.assert_contains(result.combined, "+ R1 repo push", "the addition is named")
+    gate.assert_contains(result.combined, "+ " + dropped, "the addition is named")
     gate.log_pass("growth refused")
 
 
