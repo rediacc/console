@@ -772,7 +772,7 @@ Rulings of 2026-11-02 (/ask, ASKED:2026-11-02T08:00Z): every recommended option 
 | N3 | C1 | backup-storage.ts |
 | T1, T2, T3, T4 | D1, D2, D3, D4 | regenerated artifacts last, in one pass |
 | Y1, Y2 | P1, P2 | one receipt can cover both trees if taken after both land |
-| J1 | H1, H2, H3 | released CLI reads `eu-remote` |
+| J1 | H1, H2, H3 | released CLI reads `eu-bench` (eu-remote retired 2026-12-10) |
 
 Writers of the two plans may share nothing at the same moment. A sibling writer that has landed its boxes on a file releases it. The sibling's Owns stay valid for the sibling only.
 

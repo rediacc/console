@@ -22,7 +22,7 @@ Done before this plan (2026-10-15, not repeated here):
 
 ## Operating context (read this first)
 
-**The production config is `eu-remote`.** It is a named rdc config whose content lives in the encrypted remote config storage of the EU account server (https://eu.rediacc.cloud). The local file `~/.config/rediacc/eu-remote.json` is only a cache. Never use the default `rediacc` or `dev` configs for production work, and never use `~/.config/rediacc.quarantine/` (an untrusted downloaded copy).
+**Update 2026-12-10: `eu-remote` is retired; every command below runs with `--config eu-bench` (operator: "we migrated from eu-remote to eu-bench completely").** The text below is the original record. **The production config was `eu-remote`.** It is a named rdc config whose content lives in the encrypted remote config storage of the EU account server (https://eu.rediacc.cloud). The local file `~/.config/rediacc/eu-remote.json` is only a cache. Never use the default `rediacc` or `dev` configs for production work, and never use `~/.config/rediacc.quarantine/` (an untrusted downloaded copy).
 
 - Every production command carries `--config eu-remote`, run through the repo wrapper: `./rdc.sh <command> --config eu-remote`. Bare `./rdc.sh` builds the CLI from this tree and targets production; `./rdc.sh --dev` targets the local dev account server instead.
 - Check the link first: `./rdc.sh config remote status --config eu-remote` must say `connected`; `./rdc.sh config remote refresh --config eu-remote` pulls the newest version.
