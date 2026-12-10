@@ -1,4 +1,6 @@
-"""Copy every enterprise company secret from the Bitwarden enterprise project into OpenBao at `enterprise/<id>/<KEY>` (operator ruling ASKED:2026-12-10T09:39Z, full migration).
+"""Copy the Bitwarden projects into OpenBao (operator ruling ASKED:2026-12-10T09:39Z, full migration; agent/plans/PLAN-openbao-migration.md OB5).
+
+Three targets, one per Bitwarden project. `enterprise` (the default) copies the enterprise project's company secrets to `enterprise/<id>/<KEY>`. `map` copies the release project by `.ci/config/bao-secret-map.json` (`ci/release/`, `ci/pr-safe/`, `enterprise/_shared/`); a name the map does not place is reported by name and never given an invented path. `admin` copies the admin project to `admin/<KEY>`, the path `bao_env.hydrate` reads an admin name from.
 
 The source is one `bws secret list` read; each row of the named project whose key is an opaque store name (`<id>_<KEY>`) is written through `secrets.BaoStore` and read back. Nothing is deleted from Bitwarden, which the operator does by hand.
 
@@ -6,7 +8,9 @@ NO VALUE LEAVES THE PROCESS. Values travel from the bws listing to the OpenBao r
 
 DRY BY DEFAULT. Without `--write` the run reads both stores and prints what it would do. A path OpenBao already holds with a different value is left alone and reported, unless `--overwrite` says Bitwarden wins: a value written by the OpenBao-side tooling since the move is newer than the Bitwarden copy.
 
-    PYTHONPATH=.ci python3 -m rediacc_ci.enterprise.bao_copy --project <bws project id> [--write] [--overwrite]
+    PYTHONPATH=.ci python3 -m rediacc_ci.enterprise.bao_copy --project <bws project id> [--target enterprise|map|admin] [--write] [--overwrite]
+
+The `enterprise` target lists Bitwarden under the release token; `map` and `admin` under the admin token, the one account that reads the admin project. OpenBao is written under the admin bao token.
 """
 
 from __future__ import annotations
@@ -17,7 +21,7 @@ import sys
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
-from rediacc_ci.core import bws_env
+from rediacc_ci.core import bao_env, bws_env
 from rediacc_ci.enterprise import secrets
 
 if TYPE_CHECKING:
@@ -137,10 +141,147 @@ def copy(
     return result
 
 
-def live_rows() -> list[dict]:
-    """`bws secret list` under the release token, the account that reads the enterprise project."""
+@dataclass
+class PathResult:
+    """The outcome of a copy by path: status per name, and the names no path was found for."""
+
+    paths: dict[str, str] = field(default_factory=dict)
+    statuses: dict[str, str] = field(default_factory=dict)
+    unmapped: list[str] = field(default_factory=list)
+    parked: list[str] = field(default_factory=list)
+    empty: list[str] = field(default_factory=list)
+
+    def counts(self) -> dict[str, int]:
+        return dict(collections.Counter(self.statuses.values()))
+
+    def classes(self) -> dict[str, int]:
+        return dict(collections.Counter(p.rsplit("/", 1)[0] for p in self.paths.values()))
+
+    def lines(self, write: bool, target: str) -> list[str]:
+        out = [
+            "bao_copy %s: %s; %d mapped name(s), %d unmapped, %d parked"
+            % (
+                target,
+                "written" if write else "dry run",
+                len(self.paths),
+                len(self.unmapped),
+                len(self.parked),
+            )
+        ]
+        out.extend("  %s/: %d" % (cls, n) for cls, n in sorted(self.classes().items()))
+        out.extend("  %s: %d" % (status, n) for status, n in sorted(self.counts().items()))
+        out.extend(
+            "  differs, left alone (pass --overwrite to replace): %s" % self.paths[name]
+            for name in sorted(n for n, s in self.statuses.items() if s == DIFFERS)
+        )
+        if self.unmapped:
+            out.append("  unmapped, not copied: %s" % ", ".join(sorted(self.unmapped)))
+        if self.parked:
+            out.append("  parked (__), not copied: %d" % len(self.parked))
+        if self.empty:
+            out.append("  empty in Bitwarden, not copied: %s" % ", ".join(sorted(self.empty)))
+        return out
+
+
+def copy_paths(
+    rows: Sequence[Mapping[str, object]],
+    project_id: str,
+    path_of: Callable[[str], str | None],
+    read: Callable[[str], str | None],
+    put: Callable[[str, str], None],
+    *,
+    write: bool,
+    overwrite: bool = False,
+) -> PathResult:
+    """Copy each named row of the project to `path_of(name)`; every written path is read back and compared."""
+    if not project_id:
+        raise CopyError("no bws project id")
+    result = PathResult()
+    picked: dict[str, str] = {}
+    for row in rows:
+        if row.get("projectId") != project_id:
+            continue
+        key = str(row.get("key") or "")
+        if key in picked or key in result.paths:
+            raise CopyError(
+                "the project lists %s more than once; resolve the duplicate in Bitwarden first"
+                % key
+            )
+        if key.startswith(bws_env.PARKED_PREFIX):
+            result.parked.append(key)
+            continue
+        path = path_of(key)
+        if not path:
+            result.unmapped.append(key)
+            continue
+        value = str(row.get("value") or "")
+        if not value:
+            result.empty.append(key)
+            continue
+        result.paths[key] = path
+        picked[key] = value
+    to_write: list[str] = []
+    for name, value in picked.items():
+        held = read(result.paths[name])
+        if held is None:
+            result.statuses[name] = ABSENT
+            to_write.append(name)
+        elif held == value:
+            result.statuses[name] = SAME
+        else:
+            result.statuses[name] = DIFFERS
+            if overwrite:
+                to_write.append(name)
+    if not write:
+        return result
+    for name in to_write:
+        put(result.paths[name], picked[name])
+    wrong = sorted(n for n in to_write if read(result.paths[n]) != picked[n])
+    if wrong:
+        raise CopyError("read-back mismatch after the write: %s" % ", ".join(wrong))
+    for name in to_write:
+        result.statuses[name] = OVERWRITTEN if result.statuses[name] == DIFFERS else WRITTEN
+    return result
+
+
+def map_path_of(doc: Mapping[str, object]) -> Callable[[str], str | None]:
+    """The bao map's path for a name, None for a name the map does not place."""
+    table = doc.get("secrets")
+    if not isinstance(table, dict):
+        raise CopyError("the bao map has no `secrets` table")
+    return lambda name: table.get(name) or None
+
+
+def admin_path_of(name: str) -> str | None:
+    """`admin/<NAME>`, the path `bao_env.hydrate` reads an admin-token name from."""
+    return "admin/%s" % name if bws_env.IDENT_RE.match(name) else None
+
+
+def live_bao() -> tuple[dict, Callable[[str], str | None], Callable[[str, str], None]]:
+    """`(map document, read, put)` over OpenBao under the admin bao token; a failure is value-free."""
+    doc, token = secrets.bao_session()
+
+    def read(path: str) -> str | None:
+        try:
+            return bao_env.read_value(doc, token, path)
+        except bao_env.RefusalError as exc:
+            raise CopyError(
+                "reading %s failed: %s" % (path, str(exc).splitlines()[0][:120])
+            ) from None
+
+    def put(path: str, value: str) -> None:
+        try:
+            bao_env.write_value(doc, token, path, value)
+        except bao_env.RefusalError as exc:
+            raise CopyError(str(exc).splitlines()[0][:160]) from None
+
+    return doc, read, put
+
+
+def live_rows(admin: bool = False) -> list[dict]:
+    """`bws secret list` under the release token (it reads the enterprise project) or the admin token (it reads the release and admin projects)."""
     try:
-        env = bws_env.with_token()
+        env = bws_env.with_admin_token() if admin else bws_env.with_token()
         binary = bws_env.binary(env)
         if not binary:
             raise CopyError("no bws binary")
@@ -152,26 +293,45 @@ def live_rows() -> list[dict]:
 def main(
     argv: Sequence[str] | None = None,
     *,
-    rows: Callable[[], list[dict]] = live_rows,
+    rows: Callable[[bool], list[dict]] = live_rows,
     store_for: Callable[[str], secrets.BaoStore] = secrets.BaoStore.from_env,
+    bao: Callable[
+        [], tuple[dict, Callable[[str], str | None], Callable[[str, str], None]]
+    ] = live_bao,
 ) -> int:
     parser = argparse.ArgumentParser(
         prog="python3 -m rediacc_ci.enterprise.bao_copy",
-        description="copy enterprise company secrets from a Bitwarden project into OpenBao",
+        description="copy a Bitwarden project into OpenBao",
     )
-    parser.add_argument("--project", required=True, help="the Bitwarden enterprise project id")
+    parser.add_argument("--project", required=True, help="the Bitwarden project id")
+    parser.add_argument(
+        "--target",
+        choices=("enterprise", "map", "admin"),
+        default="enterprise",
+        help="enterprise: company secrets; map: by the bao map; admin: to admin/<NAME>",
+    )
     parser.add_argument("--write", action="store_true", help="write; without it the run is dry")
     parser.add_argument(
         "--overwrite", action="store_true", help="replace an OpenBao value that differs"
     )
     args = parser.parse_args(argv)
     try:
-        store = store_for("enterprise")
-        result = copy(rows(), args.project, store, write=args.write, overwrite=args.overwrite)
+        if args.target == "enterprise":
+            store = store_for("enterprise")
+            result = copy(
+                rows(False), args.project, store, write=args.write, overwrite=args.overwrite
+            )
+            print("\n".join(result.lines(args.write)))
+            return 0
+        doc, read, put = bao()
+        path_of = map_path_of(doc) if args.target == "map" else admin_path_of
+        got = copy_paths(
+            rows(True), args.project, path_of, read, put, write=args.write, overwrite=args.overwrite
+        )
     except (CopyError, secrets.SecretsError) as exc:
         print("bao_copy: %s" % exc, file=sys.stderr)
         return 1
-    print("\n".join(result.lines(args.write)))
+    print("\n".join(got.lines(args.write, args.target)))
     return 0
 
 

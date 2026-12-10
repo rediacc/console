@@ -111,7 +111,9 @@ def test_no_project_id_is_refused() -> None:
 def test_main_prints_counts_never_values(capsys: pytest.CaptureFixture[str]) -> None:
     kv = FakeKv()
     rc = bao_copy.main(
-        ["--project", PROJECT, "--write"], rows=lambda: ROWS, store_for=lambda _base: kv.store()
+        ["--project", PROJECT, "--write"],
+        rows=lambda _admin: ROWS,
+        store_for=lambda _base: kv.store(),
     )
     out, err = capsys.readouterr()
     assert rc == 0
@@ -124,10 +126,115 @@ def test_main_refusal_exits_1_without_values(capsys: pytest.CaptureFixture[str])
     rows = [*ROWS, row(A + "_ACCOUNT_JWT_SECRET", SENTINEL + "9")]
     rc = bao_copy.main(
         ["--project", PROJECT, "--write"],
-        rows=lambda: rows,
+        rows=lambda _admin: rows,
         store_for=lambda _base: FakeKv().store(),
     )
     out, err = capsys.readouterr()
     assert rc == 1
     assert "more than once" in err
+    assert SENTINEL not in out + err
+
+
+MAP = {
+    "secrets": {
+        "RELEASE_ONE": "ci/release/RELEASE_ONE",
+        "PR_ONE": "ci/pr-safe/PR_ONE",
+        "ENTERPRISE_LOOKUP_PEPPER": "enterprise/_shared/ENTERPRISE_LOOKUP_PEPPER",
+    }
+}
+RELEASE_ROWS = [
+    row("RELEASE_ONE", SENTINEL + "r1"),
+    row("PR_ONE", SENTINEL + "p1"),
+    row("ENTERPRISE_LOOKUP_PEPPER", SENTINEL + "e1"),
+    row("NOT_IN_MAP", SENTINEL + "u1"),
+    row("__PARKED", SENTINEL + "x1"),
+    row("RELEASE_ONE_ELSEWHERE", SENTINEL + "o1", project=OTHER_PROJECT),
+]
+
+
+def put_into(kv: FakeKv):
+    def put(path: str, value: str) -> None:
+        kv.write(path, value)
+
+    return put
+
+
+def test_map_target_writes_each_class_and_names_the_unmapped() -> None:
+    kv = FakeKv()
+    got = bao_copy.copy_paths(
+        RELEASE_ROWS, PROJECT, bao_copy.map_path_of(MAP), kv.read, put_into(kv), write=True
+    )
+    assert kv.rows == {
+        "ci/release/RELEASE_ONE": SENTINEL + "r1",
+        "ci/pr-safe/PR_ONE": SENTINEL + "p1",
+        "enterprise/_shared/ENTERPRISE_LOOKUP_PEPPER": SENTINEL + "e1",
+    }
+    assert got.classes() == {"ci/release": 1, "ci/pr-safe": 1, "enterprise/_shared": 1}
+    assert got.counts() == {bao_copy.WRITTEN: 3}
+    assert got.unmapped == ["NOT_IN_MAP"]
+    assert got.parked == ["__PARKED"]
+    text = "\n".join(got.lines(True, "map"))
+    assert "unmapped, not copied: NOT_IN_MAP" in text
+    assert SENTINEL not in text
+
+
+def test_map_target_leaves_a_differing_path_alone_and_dry_run_writes_nothing() -> None:
+    kv = FakeKv({"ci/release/RELEASE_ONE": "newer"})
+    got = bao_copy.copy_paths(
+        RELEASE_ROWS, PROJECT, bao_copy.map_path_of(MAP), kv.read, put_into(kv), write=False
+    )
+    assert kv.writes == []
+    assert got.statuses["RELEASE_ONE"] == bao_copy.DIFFERS
+    got = bao_copy.copy_paths(
+        RELEASE_ROWS, PROJECT, bao_copy.map_path_of(MAP), kv.read, put_into(kv), write=True
+    )
+    assert kv.rows["ci/release/RELEASE_ONE"] == "newer"
+    assert got.counts() == {bao_copy.DIFFERS: 1, bao_copy.WRITTEN: 2}
+
+
+def test_admin_target_writes_under_the_admin_mount() -> None:
+    kv = FakeKv()
+    rows = [row("CF_ROTATION_TOKEN", SENTINEL + "a1")]
+    got = bao_copy.copy_paths(
+        rows, PROJECT, bao_copy.admin_path_of, kv.read, put_into(kv), write=True
+    )
+    assert kv.rows == {"admin/CF_ROTATION_TOKEN": SENTINEL + "a1"}
+    assert got.counts() == {bao_copy.WRITTEN: 1}
+
+
+def test_copy_paths_refuses_a_duplicate_and_a_bad_read_back() -> None:
+    kv = FakeKv()
+    rows = [*RELEASE_ROWS, row("PR_ONE", SENTINEL + "p2")]
+    with pytest.raises(bao_copy.CopyError) as got:
+        bao_copy.copy_paths(
+            rows, PROJECT, bao_copy.map_path_of(MAP), kv.read, put_into(kv), write=True
+        )
+    assert kv.writes == []
+    assert SENTINEL not in str(got.value)
+    bad = FakeKv(corrupt=True)
+    with pytest.raises(bao_copy.CopyError) as got:
+        bao_copy.copy_paths(
+            RELEASE_ROWS, PROJECT, bao_copy.map_path_of(MAP), bad.read, put_into(bad), write=True
+        )
+    assert "read-back mismatch" in str(got.value)
+    assert SENTINEL not in str(got.value)
+
+
+def test_main_map_target_lists_under_the_admin_token(capsys: pytest.CaptureFixture[str]) -> None:
+    kv = FakeKv()
+    asked: list[bool] = []
+
+    def rows(admin: bool) -> list[dict]:
+        asked.append(admin)
+        return RELEASE_ROWS
+
+    rc = bao_copy.main(
+        ["--project", PROJECT, "--target", "map", "--write"],
+        rows=rows,
+        bao=lambda: (MAP, kv.read, put_into(kv)),
+    )
+    out, err = capsys.readouterr()
+    assert rc == 0
+    assert asked == [True]
+    assert "3 mapped name(s), 1 unmapped, 1 parked" in out
     assert SENTINEL not in out + err
