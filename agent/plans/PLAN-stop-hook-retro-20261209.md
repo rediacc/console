@@ -168,7 +168,7 @@ Both fall to `block` even when the judge has said no gate is needed. The judge w
 - 12-05T00:38Z, 00:55Z, 01:15Z, 04:48Z ("04:46Z")
 - 12-09T00:42Z ("about 00:34 UTC"), 03:08Z ("03:00")
 
-The lead armed timers 547 times in the window. The admissions ledger records five "I was wrong ... the timer had already fired" rows (2026-12-06T12:22Z, 12:28Z, 2026-12-07T03:56Z, 04:03Z, 2026-12-08T07:12Z).
+The lead armed timers 547 times in the window. The admissions ledger records five rows admitting the timer had already fired (2026-12-06T12:22Z, 12:28Z, 2026-12-07T03:56Z, 04:03Z, 2026-12-08T07:12Z).
 
 **Root cause.** `_judge_facts` sets `wake_until` only while the lock names a live wl_wake pid (`.claude/hooks/stop/wl_checks.py:4156-4161`). `render_facts` prints "none armed" otherwise (`.claude/hooks/stop/wl_judge.py:1275`). A timer that fires during the 5-minute stop of section 1 is read as never armed, although its exit notification will wake the session. The checks side already reads `wl_wake.dead_lock` (`wl_checks.py:5911-5925`, `wl_wake.py:139`); the facts do not.
 

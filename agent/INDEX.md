@@ -713,7 +713,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-stop-hook-retro-20261122.md` | ready | 119 | 1 | 2 | 14183 |
 | `agent/plans/PLAN-stop-hook-retro-20261125.md` | ready | 214 | 1 | 5 | 19909 |
 | `agent/plans/PLAN-stop-hook-retro-20261202.md` | ready | 393 | 2 | 8 | 39173 |
-| `agent/plans/PLAN-stop-hook-retro-20261209.md` | ready | 249 | 9 | 0 | 24064 |
+| `agent/plans/PLAN-stop-hook-retro-20261209.md` | ready | 249 | 9 | 0 | 24056 |
 | `agent/plans/PLAN-stop-hook-store-status.md` | approved | 207 | 3 | 6 | 26150 |
 | `agent/plans/PLAN-stop-report-queue.md` | compacted | 38 | 0 | 0 | 2532 |
 | `agent/plans/PLAN-stripe-disable.md` | approved | 90 | 1 | 7 | 15706 |
