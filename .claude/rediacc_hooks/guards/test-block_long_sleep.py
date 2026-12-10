@@ -243,6 +243,25 @@ CASES = [
     ),
     ("a direct script behind timeout (review 05c4df4d.3)", "timeout 5 %s" % DIRECT, False, True),
     ("a direct script behind nohup (review 05c4df4d.3)", "nohup %s" % DIRECT, False, True),
+    # Review f445b5e0.1 / d2dfa9ec.1: an inert Python heredoc never drops a second heredoc from the scan; each body is judged on its own. The first body opens a triple-quoted string the second closes, so the joined stdin text parses as inert Python while the second heredoc runs the pause remotely.
+    (
+        "inert python heredoc beside an ssh heredoc pause",
+        "python3 - <<'A'\nx = \"\"\"\nA\nssh host <<'B'\n" + S + ' 900\n"""\nB',
+        False,
+        True,
+    ),
+    (
+        "inert python heredoc beside a docker exec heredoc pause",
+        "python3 - <<'A'\nx = \"\"\"\nA\ndocker exec -i c sh <<'B'\n" + S + ' 900\n"""\nB',
+        False,
+        True,
+    ),
+    (
+        "inert python heredoc beside a commit-message pause",
+        "python3 - <<'A'\nx = \"\"\"\nA\ngit commit -F - <<'B'\n" + S + ' 900\n"""\nB',
+        False,
+        True,
+    ),
     # 2026-11-29: a Python program that only PRINTS the words runs no pause, so it is admitted; a literal handed to anything that executes it (os.system, subprocess) is still read. A heredoc body stays scanned (operator ruling 2026-08-25).
     (
         "python -c only printing a long pause is admitted",
