@@ -382,10 +382,30 @@ def reviewed_shas(root, shas):
         for repo in repos:
             if _holds_commit(repo, sha):
                 pid = wl_review.patch_id(str(repo), sha)
-                if pid and pid in by_patch:
+                # `git patch-id` ignores whitespace, so a matching id only nominates the reviewed commit; the twin counts only when its diff is byte-identical to that commit's (review 9b23024f.1: an indentation-only change is a real change in Python).
+                if pid and pid in by_patch and _same_diff(repo, sha, by_patch[pid]):
                     held.add(sha)
                 break
     return held
+
+
+def _diff_body(repo, sha):
+    """The commit's patch with its `index` lines dropped (they name blob ids, which a rebase onto other parents keeps but a twin in another repo copy may print abbreviated), or None when git cannot show it."""
+    done = subprocess.run(
+        ["git", "-C", str(repo), "show", "--format=", "--no-color", "--no-ext-diff", sha],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if done.returncode != 0:
+        return None
+    return "\n".join(line for line in done.stdout.splitlines() if not line.startswith("index "))
+
+
+def _same_diff(repo, sha, reviewed):
+    """True when `sha` and the reviewed commit `reviewed`, both readable in `repo`, carry byte-identical patches apart from their `index` lines."""
+    mine = _diff_body(repo, sha)
+    return mine is not None and mine == _diff_body(repo, reviewed)
 
 
 def _holds_commit(repo, sha):

@@ -2391,3 +2391,36 @@ def test_a_rebased_twin_of_a_reviewed_commit_counts_as_reviewed(tmp_path):
     (reviews / ("%s.md" % reviewed)).write_text("Patch-Id: %s\n" % pid, encoding="utf-8")
     got = lq.reviewed_shas(main, [reviewed, twin, other])
     assert got == {reviewed, twin}, got
+
+
+def test_a_whitespace_only_twin_of_a_reviewed_commit_is_not_reviewed(tmp_path):
+    """`git patch-id` ignores whitespace, so a commit that only re-indents a reviewed change shares its patch-id; it changes behaviour in Python and still needs its own review (review 9b23024f.1)."""
+    paths_mod = importlib.import_module("rediacc_ci.paths")
+    paths_mod.on_sys_path(paths_mod.hooks_stop_dir(paths_mod.CI_DIR.parent))
+    wl_review = importlib.import_module("wl_review")
+    main = tmp_path / "main"
+    main.mkdir()
+    _git(main, "init", "-q", "-b", "1121-1")
+    for name in ("user.email", "user.name"):
+        _git(main, "config", name, "t@example.invalid" if name == "user.email" else "t")
+    (main / "base.txt").write_text("base\n", encoding="utf-8")
+    _git(main, "add", "base.txt")
+    _git(main, "commit", "-q", "-m", "base")
+    base = _git(main, "rev-parse", "HEAD").strip()
+    (main / "f.py").write_text("if x:\n    y()\n", encoding="utf-8")
+    _git(main, "add", "f.py")
+    _git(main, "commit", "-q", "-m", "the change")
+    reviewed = _git(main, "rev-parse", "HEAD").strip()
+    _git(main, "checkout", "-q", "-b", "other", base)
+    (main / "f.py").write_text("if x:\ny()\n", encoding="utf-8")
+    _git(main, "add", "f.py")
+    _git(main, "commit", "-q", "-m", "the change, re-indented")
+    reindented = _git(main, "rev-parse", "HEAD").strip()
+    _git(main, "checkout", "-q", "1121-1")
+    pid = wl_review.patch_id(str(main), reviewed)
+    assert pid, "the reviewed commit has a patch-id"
+    assert pid == wl_review.patch_id(str(main), reindented), "the two share a patch-id"
+    reviews = main / "agent" / "reviews" / "1121-1"
+    reviews.mkdir(parents=True)
+    (reviews / ("%s.md" % reviewed)).write_text("Patch-Id: %s\n" % pid, encoding="utf-8")
+    assert lq.reviewed_shas(main, [reviewed, reindented]) == {reviewed}
