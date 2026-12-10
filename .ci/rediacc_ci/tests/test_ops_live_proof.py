@@ -11,7 +11,6 @@ import dataclasses
 import hashlib
 import importlib.util
 import json
-import re
 import subprocess
 import sys
 import types
@@ -1339,15 +1338,15 @@ def test_enterprise_owns_resolve_to_the_enterprise_check_and_not_to_account_smok
     assert LT.row_surfaces(touched, checks["account-smoke"], "bench") == []
 
 
-def test_every_enterprise_proof_step_binds_the_enterprise_bws_project() -> None:
-    """The lab's store_api_key refuses without ENTERPRISE_PROOF_BWS_PROJECT, and the recorder's environment never carries it (proof cycles of 2026-12-07 failed the signer step on it), so each step binds the id itself."""
+def test_every_enterprise_proof_step_binds_the_enterprise_bao_path() -> None:
+    """The lab's store_api_key refuses without ENTERPRISE_PROOF_BAO_PATH, and the recorder's environment never carries it (proof cycles of 2026-12-07 failed the signer step on the Bitwarden twin of the name), so each step binds the OpenBao path itself."""
     steps = LT.registry()["enterprise-proof"].steps
     assert [s.id for s in steps] == ["signer", "region-loss"]
     for step in steps:
         argv = list(step.argv)
         tail = argv[argv.index("--") + 1 :]
         assert tail[0] == "env", argv
-        assert re.fullmatch(r"ENTERPRISE_PROOF_BWS_PROJECT=[0-9a-f-]{36}", tail[1]), argv
+        assert tail[1] == "ENTERPRISE_PROOF_BAO_PATH=enterprise", argv
 
 
 def test_the_old_map_reads_the_enterprise_owns_as_touching_no_surface(
@@ -1382,7 +1381,7 @@ def test_the_enterprise_check_runs_both_proofs_on_bench_under_the_two_profiles()
         split = run.argv.index("--")
         assert run.argv[:3] == ("python3", "-m", "rediacc_ci.core.bws_env")
         assert run.argv[split + 1 : split + 3] == ("env", run.argv[split + 2])
-        assert run.argv[split + 2].startswith("ENTERPRISE_PROOF_BWS_PROJECT=")
+        assert run.argv[split + 2] == "ENTERPRISE_PROOF_BAO_PATH=enterprise"
         assert run.argv[split + 3 :] == (
             "python3",
             "-m",
