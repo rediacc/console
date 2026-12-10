@@ -483,7 +483,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-backup-list-executor-fix.md` | compacted | 55 | 0 | 0 | 5498 |
 | `agent/plans/PLAN-backup-local-image.md` | approved | 459 | 2 | 12 | 58536 |
 | `agent/plans/PLAN-backup-multi-target.md` | approved | 114 | 3 | 18 | 31664 |
-| `agent/plans/PLAN-backup-program.md` | approved | 630 | 2 | 190 | 169599 |
+| `agent/plans/PLAN-backup-program.md` | approved | 630 | 2 | 190 | 169361 |
 | `agent/plans/PLAN-backup-quota-delta-gc.md` | compacted | 58 | 0 | 0 | 5584 |
 | `agent/plans/PLAN-backup-restore-path.md` | executing | 204 | 1 | 9 | 36176 |
 | `agent/plans/PLAN-backup-restore-target-license.md` | compacted | 56 | 0 | 0 | 5560 |
@@ -620,7 +620,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-page-docs.md` | approved | 131 | 1 | 18 | 21549 |
 | `agent/plans/PLAN-partner-sales-track.md` | proposed | 98 | 0 | 13 | 20126 |
 | `agent/plans/PLAN-plan-verbs.md` | draft | 37 | 1 | 2 | 4150 |
-| `agent/plans/PLAN-portal-analytics.md` | superseded | 63 | 10 | 0 | 13850 |
+| `agent/plans/PLAN-portal-analytics.md` | superseded | 64 | 10 | 0 | 14059 |
 | `agent/plans/PLAN-portal-shell.md` | approved | 62 | 0 | 8 | 19625 |
 | `agent/plans/PLAN-post-quantum.md` | approved | 196 | 27 | 1 | 46512 |
 | `agent/plans/PLAN-pr-loop-single-source.md` | approved | 188 | 2 | 7 | 32280 |
@@ -720,7 +720,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-stripe-removal.md` | active | 36 | 2 | 1 | 3143 |
 | `agent/plans/PLAN-subagent-idle-detection.md` | compacted | 39 | 0 | 0 | 2696 |
 | `agent/plans/PLAN-sync-docker-latest-tag-with-releases.md` | compacted | 61 | 0 | 0 | 4171 |
-| `agent/plans/PLAN-terms-region-notice.md` | proposed | 121 | 1 | 9 | 30346 |
+| `agent/plans/PLAN-terms-region-notice.md` | proposed | 121 | 1 | 9 | 30401 |
 | `agent/plans/PLAN-test-advisor.md` | compacted | 39 | 0 | 0 | 2731 |
 | `agent/plans/PLAN-tested-on-bench.md` | approved | 336 | 4 | 16 | 48532 |
 | `agent/plans/PLAN-testing-surface-audit.md` | compacted | 38 | 0 | 0 | 3684 |
