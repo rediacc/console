@@ -52,6 +52,7 @@ from typing import TYPE_CHECKING, Any
 from rediacc_ci import log, paths
 from rediacc_ci.dev import git_bounded, land_phase, worktree_proof
 from rediacc_ci.drills import vm_check
+from rediacc_ci.enterprise import proof as enterprise_proof
 from rediacc_ci.ops import bench_access
 from rediacc_ci.proof import live_tier as LT
 from rediacc_ci.proof import receipt as R
@@ -108,6 +109,7 @@ const fs = require('node:fs');
 CYCLE_HELP = """\
 Usage: ./run.sh worktree proof cycle --me <prefix> [--at <sha>|green] [--pr-head <n>]
                                     [--targets vm,bench,hostinger] [--task <id>]
+                                    [--protected-stop-asked ASKED:<YYYY-MM-DDTHH:MM>Z]
 
 One batch of proofs from one snapshot (agent/plans/PLAN-proof-tree.md D7), one
 `step <name> rc=<n>` line per step:
@@ -139,6 +141,11 @@ one combined commit line. Nothing is committed.
 
 --targets  the targets the cycle proves (default every one: vm and each live target)
 --task     the PR-TASK id the printed commit line carries
+--protected-stop-asked  the operator answer that admits the bench signer steps to stop a
+           signer the bench production guard protects (signer-bench-eu), carried to them as
+           ENTERPRISE_PROOF_PROTECTED_STOP_ASKED; its minute must still match an operator
+           answer in this session's transcript, so it expires with that answer. Without it
+           the guard holds those boxes.
 --pr-head  the handover re-proof: freeze (and resync) at the head of open PR <n>,
            admitted at any distance from the development tip (snapshot mode pr-head)
 Refused: a run from a lease, and a freeze that answers the main checkout's own tree.
@@ -1879,7 +1886,14 @@ def _lines_after_freeze(ctx, outcome, boxes, targets, task, emit, live, live_nam
 
 
 def parse(args):
-    opts: dict[str, Any] = {"me": None, "at": None, "targets": None, "task": None, "pr_head": None}
+    opts: dict[str, Any] = {
+        "me": None,
+        "at": None,
+        "targets": None,
+        "task": None,
+        "pr_head": None,
+        "protected_stop_asked": None,
+    }
     rest = list(args)
     while rest:
         arg = rest.pop(0)
@@ -1893,6 +1907,10 @@ def parse(args):
     if not opts["me"] or not PREFIX_RE.match(opts["me"]):
         message = "--me <session prefix> is needed (hex, 4 to 16 characters)"
         raise CycleRefusedError(message)
+    if opts["protected_stop_asked"]:
+        why = enterprise_proof.asked_shape_refusal(opts["protected_stop_asked"])
+        if why:
+            raise CycleRefusedError("--protected-stop-asked: %s" % why)
     return opts
 
 
@@ -1902,6 +1920,9 @@ def cmd_cycle(args, runners=None):
     except CycleRefusedError as exc:
         log.error(str(exc))
         return 2
+    asked = opts.pop("protected_stop_asked")
+    if asked:
+        os.environ[enterprise_proof.PROTECTED_STOP_ASKED_ENV] = asked
     try:
         return run_cycle(paths.repo_root(), runners=runners, **opts)
     except (CycleRefusedError, worktree_proof.ProofRefusedError) as exc:

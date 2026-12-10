@@ -26,6 +26,7 @@ from rediacc_ci import paths
 from rediacc_ci.dev import proof_cycle, worktree, worktree_proof
 from rediacc_ci.dev import worktree_spike as spike
 from rediacc_ci.drills import vm_check
+from rediacc_ci.enterprise import proof
 from rediacc_ci.ops import live_proof
 
 DEV = "0101-1"
@@ -2588,3 +2589,56 @@ def test_step_file_stamps_each_step_from_the_previous_end_and_survives_a_bad_pat
     blocked.write_text("x", encoding="utf-8")
     proof_cycle._step_file_emit(blocked)("step a rc=0")
     assert capsys.readouterr().out.splitlines() == ["step a rc=0"]
+
+
+# -- the operator's stop ruling for the bench signer boxes (defect f371ced6) -----------------
+
+ASKED_STOP = "ASKED:2026-12-10T07:39Z"
+
+
+def test_parse_takes_a_protected_stop_answer_and_refuses_a_malformed_one():
+    assert (
+        proof_cycle.parse(["--me", ME, "--protected-stop-asked", ASKED_STOP])[
+            "protected_stop_asked"
+        ]
+        == ASKED_STOP
+    )
+    assert proof_cycle.parse(["--me", ME])["protected_stop_asked"] is None
+    with pytest.raises(proof_cycle.CycleRefusedError):
+        proof_cycle.parse(["--me", ME, "--protected-stop-asked", "ASKED:yes"])
+
+
+def test_cycle_carries_the_stop_answer_to_the_signer_step(monkeypatch, tmp_path):
+    monkeypatch.delenv(proof.PROTECTED_STOP_ASKED_ENV, raising=False)
+    seen = {}
+
+    def fake_run_cycle(*_args, **_opts):
+        seen["env"] = os.environ.get(proof.PROTECTED_STOP_ASKED_ENV)
+        return 0
+
+    monkeypatch.setattr(proof_cycle, "run_cycle", fake_run_cycle)
+    monkeypatch.setattr(paths, "repo_root", lambda: tmp_path)
+    assert proof_cycle.cmd_cycle(["--me", ME, "--protected-stop-asked", ASKED_STOP]) == 0
+    assert seen["env"] == ASKED_STOP
+    # the child environment of every module the cycle runs inherits it
+    assert proof_cycle._env(tmp_path)[proof.PROTECTED_STOP_ASKED_ENV] == ASKED_STOP
+    monkeypatch.delenv(proof.PROTECTED_STOP_ASKED_ENV)
+    assert proof_cycle.cmd_cycle(["--me", ME]) == 0
+    assert seen["env"] is None
+
+
+def test_signer_proof_reads_the_stop_answer_from_the_environment(monkeypatch):
+    monkeypatch.setenv(proof.PROTECTED_STOP_ASKED_ENV, ASKED_STOP)
+    assert proof.parse(["signer", "--bench"]).protected_stop_asked == ASKED_STOP
+    # a verb that stops nothing never takes it, and the flag wins over the environment
+    assert proof.parse(["replay", "--bench"]).protected_stop_asked is None
+    other = "ASKED:2026-12-10T08:00Z"
+    assert (
+        proof.parse(["signer", "--bench", "--protected-stop-asked", other]).protected_stop_asked
+        == other
+    )
+    monkeypatch.setenv(proof.PROTECTED_STOP_ASKED_ENV, "ASKED:yes")
+    with pytest.raises(SystemExit):
+        proof.parse(["signer", "--bench"])
+    monkeypatch.delenv(proof.PROTECTED_STOP_ASKED_ENV)
+    assert proof.parse(["signer", "--bench"]).protected_stop_asked is None

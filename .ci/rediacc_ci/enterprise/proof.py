@@ -1305,6 +1305,8 @@ def load_lab(*, bench: bool) -> Lab | None:
 
 # The verbs that stop or cut a signer, and so the only ones `--protected-stop-asked` applies to.
 STOPPING_VERBS = frozenset({"signer", "region-loss"})
+# The environment spelling of `--protected-stop-asked`: the proof cycle's registry argv is fixed (no passthrough), so `proof_cycle --protected-stop-asked` carries the answer to the signer step here. The flag wins; the same shape and transcript proofs apply (`asked_refusal`), so the answer stays time-boxed to the minute the operator gave it.
+PROTECTED_STOP_ASKED_ENV = "ENTERPRISE_PROOF_PROTECTED_STOP_ASKED"
 
 
 def parse(argv: Sequence[str]) -> argparse.Namespace:
@@ -1322,6 +1324,13 @@ def parse(argv: Sequence[str]) -> argparse.Namespace:
         f"declaration protects ({', '.join(sorted(STOPPING_VERBS))} only; never a production signer)",
     )
     args = ap.parse_args(list(argv))
+    if args.protected_stop_asked is None and args.verb in STOPPING_VERBS:
+        env_asked = os.environ.get(PROTECTED_STOP_ASKED_ENV, "").strip()
+        if env_asked:
+            try:
+                args.protected_stop_asked = _asked_arg(env_asked)
+            except argparse.ArgumentTypeError as exc:
+                ap.error(f"{PROTECTED_STOP_ASKED_ENV}: {exc}")
     if args.protected_stop_asked and args.verb not in STOPPING_VERBS:
         ap.error(f"--protected-stop-asked applies to {', '.join(sorted(STOPPING_VERBS))} only")
     return args
