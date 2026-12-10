@@ -42,8 +42,10 @@ BOXES = {
     "T1": "- [ ] T1 [live] seven days of the released channel with no page\n"
     "  (corrected 2026-12-03) GitHub-only: soak -- calendar time on a released channel, no local twin\n",
     "O1": "- [ ] O1 [operator] decide the price of the second seat\n",
-    "LP": "- [ ] LP-bench [live] the bench receipt of the fixture plan\n",
-    "L2": "- [ ] L2 [hostinger] run the timer once on the machine\n",
+    "LP": "- [ ] LP-bench [live] the bench receipt of the fixture plan\n"
+    "  - Accept: `live-proof bench account-smoke`\n",
+    "L2": "- [ ] L2 [hostinger] run the timer once on the machine\n"
+    "  - Accept: `live-proof hostinger timer-once`\n",
     "L3": "- [ ] L3 [live] the suite passes on the branch\n"
     "  (corrected 2026-12-03) Local-route: vm-check -- the fleet proves it through the changed suites\n",
     "L4": "- [ ] L4 [live] read the answer and record it\n",
@@ -257,6 +259,86 @@ def test_a_hand_run_ops_vm_command_is_a_hand_drill_with_no_runner(root):
     assert WN.survey_rows(text)[sigs["V4"]][0] == "HAND-DRILL"
     assert "### HAND-DRILL (1 boxes)" in text
     assert "### VMCHECK-SUITE (2 boxes)" in text
+
+
+# ---- the accept route on bench, hostinger and prod: a runner demand only for a box the cycle collects ----
+
+TARGET_BOXES = {
+    "B1": "- [ ] B1 [bench] the license renews on bench\n"
+    "  - Accept: `./rdc.sh --config eu-bench license renew` rc 0\n",
+    "B2": "- [ ] B2 [hostinger] the backup timer fires on the machine\n"
+    "  - Accept: `bash .ci/scripts/drills/backup-timer.sh hostinger` rc 0\n",
+    "B3": "- [ ] B3 [prod] the health page answers on production\n"
+    "  - Accept: `curl -fsS https://eu.rediacc.cloud/health` rc 0\n",
+    "B4": "- [ ] B4 [bench] the changed suites pass before the bench deploy\n"
+    "  - Accept: `npm run vm:check -- --changed` rc 0\n",
+    "B5": "- [ ] B5 [prod] the production receipt of the fixture plan\n",
+}
+
+
+def _target_model(root, **kw):
+    sigs = _rewrite(root, {**BOXES, **TARGET_BOXES})
+    return _compile(root, **kw), sigs
+
+
+def test_a_bench_box_with_an_rdc_accept_is_a_hand_drill_and_raises_no_bench_demand(root):
+    """The proof cycle collects only `Accept: live-proof <target> <check>` lines, on every target: a bench box run by an `rdc` verb is the lead's hand drill, names bench in its row, and leaves the bench runner's queue (worklist #e9703eb7)."""
+    before = _compile(root).targets["bench"]["startable"]
+    model, sigs = _target_model(root)
+    row = _row(model, "B1", sigs)
+    assert (row.cls, row.target) == ("HAND-DRILL", ""), row
+    assert "run by hand on bench" in row.evidence
+    assert sigs["B1"] not in {s for _o, _p, s in model.targets["bench"]["queue"]}
+    assert model.targets["bench"]["startable"] == before
+    text = S.render(model)
+    rows = WN.survey_rows(text)
+    assert rows[sigs["B1"]][0] == "HAND-DRILL"
+    assert WN.target_counts({sigs["B1"]: rows[sigs["B1"]]}, set()) == {
+        t: {} for t in WN.LIVE_TARGETS
+    }
+    assert row.drill_on == "bench"
+    assert S.group_cell(row) == "HAND-DRILL (on bench)"
+    drill = text.split("### HAND-DRILL", 1)[1].split("###", 1)[0]
+    assert "#%s B1 (on bench): " % sigs["B1"] in drill
+
+
+def test_hostinger_and_prod_boxes_without_a_live_proof_accept_are_hand_drills(root):
+    model, sigs = _target_model(root)
+    for box_id, target in (("B2", "hostinger"), ("B3", "prod"), ("B5", "prod")):
+        row = _row(model, box_id, sigs)
+        assert (row.cls, row.target) == ("HAND-DRILL", ""), row
+        assert "run by hand on %s" % target in row.evidence
+        assert row.drill_on == target
+        assert sigs[box_id] not in {s for _o, _p, s in model.targets[target]["queue"]}
+
+
+def test_a_bench_box_with_a_vmcheck_accept_is_owed_to_the_receipt(root):
+    model, sigs = _target_model(root)
+    row = _row(model, "B4", sigs)
+    assert (row.cls, row.target) == ("VMCHECK-SUITE", ""), row
+
+
+def test_live_proof_accepts_keep_their_bench_and_hostinger_class(root):
+    """Controls: a `live-proof bench account-smoke` box stays LIVE-BENCH and a hostinger live-proof box stays LIVE-HOSTINGER, each in its runner's queue."""
+    model, sigs = _target_model(root)
+    lp = _row(model, "LP", sigs)
+    assert (lp.cls, lp.target) == ("LIVE-BENCH", "bench"), lp
+    assert sigs["LP"] in {s for _o, _p, s in model.targets["bench"]["queue"]}
+    l2 = _row(model, "L2", sigs)
+    assert (l2.cls, l2.target) == ("LIVE-HOSTINGER", "hostinger"), l2
+    assert sigs["L2"] in {s for _o, _p, s in model.targets["hostinger"]["queue"]}
+
+
+def test_a_box_after_a_bench_hand_drill_still_waits_on_that_run(root):
+    """Routing a bench box off LIVE-BENCH does not close its run: a box after it is still conditional (rule 6), never CODE-START."""
+    boxes = {
+        **BOXES,
+        **TARGET_BOXES,
+        "W12": "- [ ] W12 [writer] After B1, the summary in `docs/fx/w12.py`\n",
+    }
+    sigs = _rewrite(root, boxes)
+    row = _row(_compile(root), "W12", sigs)
+    assert (row.cls, row.rule) == ("UNSURE", "6-conditional"), row
 
 
 def test_a_box_after_a_hand_drill_or_vmcheck_box_still_waits_on_that_run(root):
@@ -988,7 +1070,7 @@ def test_a_partial_box_owed_to_a_live_run_is_not_code_start(tmp_path):
     assert row.cls == "UNSURE"
     assert row.rule == "5-partial-live-run"
     assert row.candidates
-    assert set(row.candidates) <= set(S.LIVE_CLASSES)
+    assert set(row.candidates) <= set(S.LIVE_RUN_CLASSES)
     # Control: no open live box in the plan, so the remainder is plain code.
     solo = {"C5": boxes["C5"]}
     root2, sigs2 = _own_plan(tmp_path / "solo", solo)

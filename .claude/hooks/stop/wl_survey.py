@@ -20,9 +20,9 @@ THE RULE ORDER, first match wins, and the rule's name is in each row's evidence:
 
 Boxes are keyed on (plan, sig): the `LP-<target> [live]` receipts share one sig across plans.
 
-THE ACCEPT ROUTE (worklist #e1ff7b2e). A runner is staffed for a LIVE target only to have the proof cycle record its boxes, and the cycle's collector (`proof_cycle.collect_boxes`) takes only an `Accept: live-proof <target> <check>` line; `vm` is the lane that writes the vm:check receipt, not a recorder target. So every row a rule or a judge classes LIVE-<target> is routed by its Accept lines (`accept_route`, first match wins): a `live-proof <target> <check>` accept moves it to that target, and an `enterprise proof ... --bench` accept to LIVE-BENCH. A LIVE-VM row with neither becomes VMCHECK-SUITE when an accept runs `npm run vm:check` or its `Local-route:` names the `vm-check` runner: it is owed to the VERIFIED receipt the cycle's vm lane writes, the receipt the `verified-vmcheck` need reads, and the lead ticks it from that receipt. Any other LIVE-VM row (an `rdc` command on an ops VM, an e2e suite, a drill, no accept at all) becomes HAND-DRILL, which the lead runs by hand. Neither class has a target, so neither enters a target's queue or raises a runner demand. A LIVE row of another target with no live-proof or enterprise-bench accept keeps its class. The row's rule is unchanged and its evidence ends with the route. Both classes are still owed a live run, so an open box of either is an "open live box" for rules 5 and 6 (LIVE_RUN_CLASSES).
+THE ACCEPT ROUTE (worklist #e1ff7b2e). A runner is staffed for a LIVE target only to have the proof cycle record its boxes, and the cycle's collector (`proof_cycle.collect_boxes`) takes only an `Accept: live-proof <target> <check>` line; `vm` is the lane that writes the vm:check receipt, not a recorder target. So every row a rule or a judge classes LIVE-<target> is routed by its Accept lines (`accept_route`, first match wins): a `live-proof <target> <check>` accept moves it to that target, and an `enterprise proof ... --bench` accept to LIVE-BENCH. A row of any LIVE class with neither becomes VMCHECK-SUITE when an accept runs `npm run vm:check` or its `Local-route:` names the `vm-check` runner: it is owed to the VERIFIED receipt the cycle's vm lane writes, the receipt the `verified-vmcheck` need reads, and the lead ticks it from that receipt. Any other LIVE row (an `rdc` verb, a drill script, a curl, an e2e suite, no accept at all) becomes HAND-DRILL, which the lead runs by hand on the target the row names (`HAND-DRILL (on <target>)` in its group cell, `(on <target>)` in the HAND-DRILL list, `run by hand on <target>` in its evidence; `Row.drill_on`). Neither class has a target, so neither enters a target's queue or raises a runner demand. Bench, hostinger and prod rows route the same way as VM rows: the cycle collects none of them without a live-proof accept either. The row's rule is unchanged and its evidence ends with the route. Both classes are still owed a live run, so an open box of either is an "open live box" for rules 5 and 6 (LIVE_RUN_CLASSES).
 
-THE ELEVEN-GROUP CELL. `wl_writersnow.survey_rows` reads a section 1 row by the first token of its group cell, and only the eleven survey groups (`wl_writersnow.SURVEY_GROUPS`: the nine of /writers-now plus VMCHECK-SUITE and HAND-DRILL) are tokens. A class outside them is therefore written behind its group, `CODE (CODE-START)`, `CODE (HELD)`, `PRESENT (IN-LEASE)`, `PRESENT (LANDED-UNTICKED local)`: a held box reads as CODE (what `held_clusters` needs to call it a cluster's own box), and a leased or landed box reads as PRESENT, the lead's group, so `missed_ready` never offers written work to a new writer. An unjudged UNSURE row names no group.
+THE ELEVEN-GROUP CELL. `wl_writersnow.survey_rows` reads a section 1 row by the first token of its group cell, and only the eleven survey groups (`wl_writersnow.SURVEY_GROUPS`, the eleven groups of /writers-now, VMCHECK-SUITE and HAND-DRILL among them) are tokens. A class outside them is therefore written behind its group, `CODE (CODE-START)`, `CODE (HELD)`, `PRESENT (IN-LEASE)`, `PRESENT (LANDED-UNTICKED local)`: a held box reads as CODE (what `held_clusters` needs to call it a cluster's own box), and a leased or landed box reads as PRESENT, the lead's group, so `missed_ready` never offers written work to a new writer. An unjudged UNSURE row names no group.
 
 THE JUDGMENT LEDGER. `agent/ledgers/survey-judgments.jsonl`, one JSON row per answer: `plan` (basename), `sig`, `block` (sha256 of the box block, 16 hex), `binding` (the binding state, "" for none), `class`, `evidence`, `by`, `at`. The key is the first four; the last row of a key wins; a row whose class is not a judged class is ignored. A box whose block or binding state moved has a new key, so it is UNSURE again. A seed's key is (`seed`, seed id, text hash, "").
 
@@ -58,8 +58,7 @@ LIVE_PREFIX = "LIVE-"
 # The live targets in the order `wl_writersnow.LIVE_TARGETS` lists them, restated so the module's constants need no import; `test_wl_survey` holds RUNNER_TARGET equal to the runner ids.
 TARGETS = ("bench", "hostinger", "vm", "prod")
 LIVE_CLASSES = tuple(LIVE_PREFIX + t.upper() for t in TARGETS)
-LIVE_VM = LIVE_PREFIX + "VM"
-# The two classes a would-be LIVE-VM box takes when the proof cycle cannot collect it (module docstring, THE ACCEPT ROUTE): owed to the vm:check receipt, or run by the lead by hand. Neither is a runner target.
+# The two classes a would-be LIVE box of any target takes when the proof cycle cannot collect it (module docstring, THE ACCEPT ROUTE): owed to the vm:check receipt, or run by the lead by hand. Neither is a runner target.
 VMCHECK_SUITE = "VMCHECK-SUITE"
 HAND_DRILL = "HAND-DRILL"
 OFF_RUNNER_CLASSES = (VMCHECK_SUITE, HAND_DRILL)
@@ -72,8 +71,8 @@ OFF_RUNNER_NOTE = {
         "no runner is staffed, and the lead ticks each box from that receipt."
     ),
     HAND_DRILL: (
-        "Run by the lead by hand: no `Accept: live-proof vm <check>` line, so the proof "
-        "cycle collects none of them and no runner is staffed."
+        "Run by the lead by hand on the target each row names: no `Accept: live-proof "
+        "<target> <check>` line, so the proof cycle collects none of them and no runner is staffed."
     ),
 }
 CLASSES = (
@@ -223,7 +222,7 @@ class Blocker:
 
 @dataclasses.dataclass(frozen=True)
 class Row:
-    """One open box. `cls` is its class and `rule` the rule that classed it (`judged:<rule>` when the ledger answered); `group` is the survey-group token; `binding`, `lease`, `commits` and `landed` restate its binding row; `accept` is `local` or `live` for a landed box; `candidates` and `check` are set while the row is UNSURE (kept after a judgment, as the record of what was asked)."""
+    """One open box. `cls` is its class and `rule` the rule that classed it (`judged:<rule>` when the ledger answered); `group` is the survey-group token; `binding`, `lease`, `commits` and `landed` restate its binding row; `accept` is `local` or `live` for a landed box; `candidates` and `check` are set while the row is UNSURE (kept after a judgment, as the record of what was asked); `drill_on` is the target a HAND-DRILL row is run on by hand (THE ACCEPT ROUTE), empty on every other row."""
 
     plan: str
     sig: str
@@ -253,6 +252,7 @@ class Row:
     order: int = 1
     note: str = ""
     note_hold: str = ""
+    drill_on: str = ""
 
     @property
     def base(self) -> str:
@@ -650,9 +650,10 @@ class _Compiler:
         if cls in LIVE_CLASSES:
             routed, why = self.route_live(box, cls)
             if routed != cls:
+                drill_on = cls[len(LIVE_PREFIX) :].lower() if routed == HAND_DRILL else ""
                 cls = routed
                 evidence = "%s; %s -> %s" % (evidence, why, routed)
-                row = dataclasses.replace(row, cls=cls)
+                row = dataclasses.replace(row, cls=cls, drill_on=drill_on)
         target = row.target
         if cls in LIVE_CLASSES:
             target = cls[len(LIVE_PREFIX) :].lower()
@@ -681,16 +682,16 @@ class _Compiler:
         )
 
     def route_live(self, box, cls) -> tuple[str, str]:
-        """(class, why) of a box a rule or a judge classed `cls`, one of the LIVE classes, after THE ACCEPT ROUTE (module docstring): a live-proof or enterprise-bench accept moves it to the target it names; a LIVE-VM box with none becomes VMCHECK-SUITE or HAND-DRILL; any other box keeps `cls`."""
+        """(class, why) of a box a rule or a judge classed `cls`, one of the LIVE classes, after THE ACCEPT ROUTE (module docstring): a live-proof or enterprise-bench accept moves it to the target it names; a box of any LIVE class with neither becomes VMCHECK-SUITE (a vm:check accept or `Local-route: vm-check`) or HAND-DRILL (anything else, the target named in the why), since the proof cycle collects only a live-proof accept."""
         route = self.D.box_github_wait(box.block, (), tuple(RUNNER_TARGET)).route
         routed, why = accept_route(box.block, route)
-        if routed in LIVE_CLASSES:
+        if routed:
             return routed, why
-        if cls != LIVE_VM:
-            return cls, ""
-        if routed == VMCHECK_SUITE:
-            return routed, why
-        return HAND_DRILL, "no live-proof vm accept, so the proof cycle collects nothing"
+        target = cls[len(LIVE_PREFIX) :].lower()
+        return HAND_DRILL, (
+            "no live-proof %s accept, so the proof cycle collects nothing; run by hand on %s"
+            % (target, target)
+        )
 
     def unsure(self, box, rule, check, candidates, **extra) -> Row:
         bind = str(self.bind(box).get("state") or "")
@@ -1503,12 +1504,14 @@ def needs_cell(row: Row) -> str:
 
 
 def group_cell(row: Row) -> str:
-    """The section 1 group cell: the survey-group token first, the class behind it when it says more."""
+    """The section 1 group cell: the survey-group token first, the class behind it when it says more. A HAND-DRILL row names its target behind the token, `HAND-DRILL (on bench)`."""
     if row.cls == UNSURE:
         return "UNSURE (%s)" % " or ".join(row.candidates)
     cls = row.cls
     if cls in (LANDED_UNTICKED, PRESENT) and row.accept and cls != row.group:
         cls = "%s %s" % (cls, row.accept)
+    if row.drill_on:
+        cls = "on %s" % row.drill_on
     if row.judged:
         cls += ", judged"
     return row.group if cls == row.group else "%s (%s)" % (row.group, cls)
@@ -1750,7 +1753,8 @@ def _render_live(model: Model, add) -> None:
         add(OFF_RUNNER_NOTE[cls])
         add("")
         for r in rows:
-            add("- %s: %s" % (_label(r.plan, r.sig, r.id), r.evidence))
+            on = " (on %s)" % r.drill_on if r.drill_on else ""
+            add("- %s%s: %s" % (_label(r.plan, r.sig, r.id), on, r.evidence))
         add("")
 
 

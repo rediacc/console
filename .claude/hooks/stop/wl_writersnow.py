@@ -849,7 +849,7 @@ TARGET_GROUP = {
     "prod": "LIVE-PROD",
 }
 GROUP_TARGET = {g: t for t, g in TARGET_GROUP.items()}
-# The two groups a box the VM fleet proves takes when no runner can collect it (`wl_survey`, THE ACCEPT ROUTE, worklist #e1ff7b2e): VMCHECK-SUITE is owed to the vm:check receipt the proof cycle's vm lane writes, HAND-DRILL is run by the lead by hand. Neither is in GROUP_TARGET, so neither raises a runner demand.
+# The two groups a live box of any target takes when no runner can collect it (`wl_survey`, THE ACCEPT ROUTE, worklist #e1ff7b2e): VMCHECK-SUITE is owed to the vm:check receipt the proof cycle's vm lane writes, HAND-DRILL is run by the lead by hand. Neither is in GROUP_TARGET, so neither raises a runner demand.
 OFF_RUNNER_GROUPS = ("VMCHECK-SUITE", "HAND-DRILL")
 # The other spellings a `## Staffing` table's first cell may use.
 TARGET_ALIASES = {
