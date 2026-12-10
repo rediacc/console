@@ -352,8 +352,20 @@ def reviewed_shas(root, shas):
     branch = wl_review.current_branch(str(root))
     if not branch:
         raise RuntimeError("%s is on no branch, so its review records cannot be found" % root)
-    by_sha, _by_patch = wl_review.review_index(str(root), branch)
-    return {sha for sha in shas if sha in by_sha}
+    by_sha, by_patch = wl_review.review_index(str(root), branch)
+    held = {sha for sha in shas if sha in by_sha}
+    # A rebased copy of a reviewed commit has the reviewed patch-id, and `wl_review.run_review` writes nothing for it, so the review the refusal asks for could never be recorded: the twin counts as reviewed.
+    repos = [root, *sorted(p for p in (root / "private").glob("*") if (p / ".git").exists())]
+    for sha in shas:
+        if sha in held:
+            continue
+        for repo in repos:
+            if _holds_commit(repo, sha):
+                pid = wl_review.patch_id(str(repo), sha)
+                if pid and pid in by_patch:
+                    held.add(sha)
+                break
+    return held
 
 
 def _holds_commit(repo, sha):

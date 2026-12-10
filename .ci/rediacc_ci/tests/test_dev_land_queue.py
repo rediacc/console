@@ -2353,3 +2353,41 @@ def test_the_drainer_module_runs_as_a_script_without_an_import_cycle():
     # The module runs as __main__, so a module importing land_queue back at load loads a second copy that finds worktree_land_run half-built.
     assert "Traceback" not in done.stderr, done.stderr
     assert "usage:" in done.stdout + done.stderr
+
+
+def test_a_rebased_twin_of_a_reviewed_commit_counts_as_reviewed(tmp_path):
+    """`wl_review.run_review` writes nothing for a rebased copy of a reviewed commit, so the queue's refusal could never be met for it: a commit whose patch-id a review record carries counts as reviewed, and one with a different patch counts as not (2026-12-10, lease d778be9d-992)."""
+    paths_mod = importlib.import_module("rediacc_ci.paths")
+    paths_mod.on_sys_path(paths_mod.hooks_stop_dir(paths_mod.CI_DIR.parent))
+    wl_review = importlib.import_module("wl_review")
+    main = tmp_path / "main"
+    main.mkdir()
+    _git(main, "init", "-q", "-b", "1121-1")
+    for name in ("user.email", "user.name"):
+        _git(main, "config", name, "t@example.invalid" if name == "user.email" else "t")
+    (main / "base.txt").write_text("base\n", encoding="utf-8")
+    _git(main, "add", "base.txt")
+    _git(main, "commit", "-q", "-m", "base")
+    base = _git(main, "rev-parse", "HEAD").strip()
+    (main / "f.txt").write_text("change\n", encoding="utf-8")
+    _git(main, "add", "f.txt")
+    _git(main, "commit", "-q", "-m", "the change")
+    reviewed = _git(main, "rev-parse", "HEAD").strip()
+    _git(main, "checkout", "-q", "-b", "other", base)
+    (main / "g.txt").write_text("unrelated\n", encoding="utf-8")
+    _git(main, "add", "g.txt")
+    _git(main, "commit", "-q", "-m", "unrelated")
+    _git(main, "cherry-pick", reviewed)
+    twin = _git(main, "rev-parse", "HEAD").strip()
+    (main / "h.txt").write_text("another\n", encoding="utf-8")
+    _git(main, "add", "h.txt")
+    _git(main, "commit", "-q", "-m", "a different change")
+    other = _git(main, "rev-parse", "HEAD").strip()
+    _git(main, "checkout", "-q", "1121-1")
+    reviews = main / "agent" / "reviews" / "1121-1"
+    reviews.mkdir(parents=True)
+    pid = wl_review.patch_id(str(main), reviewed)
+    assert pid, "the reviewed commit has a patch-id"
+    (reviews / ("%s.md" % reviewed)).write_text("Patch-Id: %s\n" % pid, encoding="utf-8")
+    got = lq.reviewed_shas(main, [reviewed, twin, other])
+    assert got == {reviewed, twin}, got
