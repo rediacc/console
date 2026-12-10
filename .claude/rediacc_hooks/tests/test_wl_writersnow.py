@@ -2470,6 +2470,20 @@ def test_a_collected_lease_older_than_a_known_one_reads_as_landed(hold_repo, mon
     assert "OSError: unreadable" in why
 
 
+def test_a_collected_lease_whose_landing_still_runs_is_not_landed(hold_repo, monkeypatch) -> None:
+    """27b482dc.1: the collected path of `_read_lease` answers through `_not_while_landing` too. A land-queue entry that still runs over a collected lease makes the clause False; control: with no entry running, the same lease reads as landed."""
+    handover = wlfix.import_wl("wl_handover")
+    monkeypatch.setattr(handover, "lease_landed", lambda _root, _lid: None)
+    monkeypatch.setattr(WN, "_lease_collected", lambda _root, _lid: True)
+    monkeypatch.setattr(WN, "_landed", lambda _root, _lid: (True, "commit:abc"))
+    monkeypatch.setattr(WN, "landing_entry", lambda _root, _lid: 1254)
+    verdict, why = WN._read_lease(hold_repo["root"], ME8, "aaaa1111-340")
+    assert verdict is False
+    assert "land-queue entry 1254" in why
+    monkeypatch.setattr(WN, "landing_entry", lambda _root, _lid: None)
+    assert WN._read_lease(hold_repo["root"], ME8, "aaaa1111-340") == (True, "commit:abc")
+
+
 # ---- review findings on c072dbab and dd8ff8db -----------------------------------------------------
 
 CLI = wlfix.import_wl("wl_cli")
