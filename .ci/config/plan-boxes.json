@@ -1521,11 +1521,18 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 3,
+      "open": 10,
       "done": 12,
       "open_sigs": [
+        "2ba2ec5e",
         "334ee73a",
+        "35230d84",
+        "60026829",
+        "76ffdfb6",
+        "98c73a33",
         "a31af5bc",
+        "d3d8eee5",
+        "d400e02e",
         "ece324eb"
       ],
       "done_sigs": [

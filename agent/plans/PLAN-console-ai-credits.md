@@ -130,13 +130,41 @@ D12. **Customer view**: an AI credits page (balance, lots with expiry, usage by 
 - [ ] AC12 [lead] Operator-only Cloudflare account settings (billing powers no agent holds): purchase the first Unified Billing credit, turn auto top-up off, set the gateway spend limit below the purchased balance and the dashboard low-balance email, then record the purchase as an `ai_funding` entry on the admin page. The session parks this as a worklist `[?]` naming each setting, with a DEFAULT of keeping the Rediacc tier paused through the global switch until the entry exists.
   Depends on: AC4, AC9.
   Accept: the operator's answer quoted with its minute, a dashboard screenshot path or API read showing auto top-up off and the spend limit, and the `ai_funding` row id.
+  (corrected 2026-12-10T16:40Z, lead, rulings RD2 and RD5 ASKED:2026-12-10T15:24Z and 15:47Z) The purchase is no longer Unified Billing credit: the operator opens prepaid Anthropic and OpenAI accounts with auto-reload off and a provider-side spend limit, the session stores the keys in the gateway BYOK store and OpenBao, and one `ai_funding` row per provider records each top-up (AC15).
 - [ ] AC13 [lead] Tokens: mint a Cloudflare token scoped to AI Gateway run for `AI_GATEWAY_TOKEN` and one scoped to AI Gateway logs read for `AI_GATEWAY_LOGS_TOKEN`, store both in BWS with their rows in .ci/config/bws-secret-map.json and a consumer profile in .ci/config/secret-supply.json, and set them as secrets on the bench proxy and bench account Workers; production regions follow at release.
   Owns: .ci/config/bws-secret-map.json, .ci/config/secret-supply.json
   Depends on: PLAN-tooling-code-reduction.md#CR2.
   Accept: `npm run check:ci-secret-supply` rc 0, and `wrangler secret list` on both bench Workers naming both secrets.
+  (corrected 2026-12-10T16:40Z, lead, OpenBao migration) The two tokens are stored in OpenBao under ci/deploy with rows in .ci/config/bao-secret-map.json, not in BWS; the provider keys of RD2 join them.
 - [ ] AC-L1 [live] On the eu bench with a bench org set to ENTERPRISE: grant a small lot, run a standard-tier chat and a premium-tier chat and see the balance fall by the committed amounts, exhaust the lot and see the next call refused before any gateway request, see the org switch and then the global switch refuse the Rediacc tier while a customer-key profile still answers, and run the reconcile for the day with drift under the threshold.
   Depends on: AC5, AC6, AC7, AC10, AC12, AC13, LP-bench.
   Accept: the evidence records each balance read, the refusal codes, the gateway log count for the day and the reconcile drift figure.
+- [ ] AC14 [writer] BYOK egress (RD2): `AiEgress` calls the gateway with the provider keys held in the gateway BYOK store (or, if a bench test shows stored keys do not apply, Worker secrets), Workers AI unchanged; the 5% Unified Billing fee factor leaves the egress path. A mock OpenAI-compatible upstream drives abort mid-stream, no usage chunk, 5xx after a partial stream, a 402 from an exhausted balance and a slow upstream.
+  Owns: workers/proxy/src/ai-egress.ts, workers/proxy/src/__tests__/ai-egress*.test.ts, workers/proxy/wrangler.*.toml
+  Depends on: AC13.
+  Accept: `cd workers/proxy && npx vitest run src/__tests__/ai-egress` rc 0 with each failure mode a named test seen red on the old code.
+- [ ] AC15 [writer] Per-provider funding and price rows (RD2): `ai_funding` carries a provider, the grant cap is 90 percent of the funding per provider, price rows drop the Unified Billing factor and keep a buffer, and every model row prices its top tier.
+  Owns: packages/shared/src/ai-credits/price-table.ts, private/account/src/services/ai-credits.service.ts, private/account/src/db/schema.ts, private/account/drizzle/**, their tests
+  Depends on: AC14.
+  Accept: the price-table margin test and `private/account` ai-credits tests rc 0, with a grant refused when one provider is over its cap while another has headroom.
+- [ ] AC16 [writer] Reconcile without a gateway cost figure (RD2): the daily reconcile run (the account cron) compares committed tokens times the price rows with each provider's own usage, alerting on drift as today.
+  Owns: private/account/src/services/ai-reconcile.service.ts, private/account/tests/integration/ai-reconcile.test.ts
+  Depends on: AC15.
+  Accept: `ai-reconcile.test.ts` rc 0 with a drift case per provider seen red first.
+- [ ] AC17 [writer] Credit on a paid invoice (RD3): an invoice line of kind `ai-credit` grants its amount exactly once when the invoice is marked paid (idempotent on the line id), hand grants keep a mandatory reason, and BUSINESS gains `rediaccAiCredits`.
+  Owns: private/account/src/services/invoice.service.ts, private/account/src/services/ai-credits.service.ts, packages/shared/src/subscription/constants.ts, their tests
+  Depends on: AC15.
+  Accept: account invoice and ai-credits tests rc 0, with a double mark-paid granting once and a BUSINESS grant accepted, each seen red first.
+- [ ] AC18 [writer] Transaction log (RD3, RD4): committed calls flush in batches to immutable daily per-org NDJSON objects in R2 (no prompt or response text), an R2 lifecycle rule deletes them after 400 days, a per-org per-model daily rollup written at day close stays 10 years, and the customer credits page lists the transactions.
+  Owns: workers/account/src/credit-ledger.ts, workers/account/src/__tests__/credit-ledger*.test.ts, private/account/src/routes/ai-credits.ts, private/account/web/src/pages/**/Credits*.tsx, the R2 lifecycle config
+  Depends on: AC15.
+  Accept: ledger and route tests rc 0 with a flush, a rollup and a lifecycle-rule test each seen red first; the page test rc 0.
+- [ ] AC19 [writer] Community console after the meter (RD1): COMMUNITY gets `webConsole` with own-key AI only, gated on the free awake-minute meter, the slot share and a global daily ceiling with a kill switch; the `types.ts:370-374` comment is corrected.
+  Owns: packages/shared/src/subscription/constants.ts, packages/shared/src/subscription/types.ts, their tests
+  Depends on: PLAN-sma-executor-cost.md#EC13.
+  Accept: `cd packages/shared && npx vitest run src/subscription` rc 0 with a COMMUNITY entitlement test seen red first.
+- [ ] AC-L2 [live] Bench money-leak soak (RD2): the AC14 failure modes against the real Anthropic and OpenAI bench accounts with minimal top-ups, each balance run to zero, and about 1,000 mixed calls whose ledger charges, divided by the margin, are at least each provider's own usage export.
+  Accept: the evidence records each provider balance before and after, the refusal codes at zero, the call count and the ledger total against each provider usage export.
 - [x] LP-bench [live] Deploy the branch's account and proxy Workers to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu` and `PYTHONPATH=.ci python3 -m rediacc_ci.deploy.deploy_proxy --target bench`), with proxy-ready run as additional verification.
   Accept: live-proof bench account-smoke
     (ticked) 2026-12-09T17:12:50Z by d778be9d: tick-proven: live-proof lp-29ae68302a2a bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
