@@ -228,6 +228,14 @@ def _first_line(text):
     return next((line.strip() for line in (text or "").splitlines() if line.strip()), "")
 
 
+def _dirty_paths(cwd):
+    """The staged and modified paths of `cwd`, for a git error that names none (`error: your local changes would be overwritten by cherry-pick.` prints no path list when the index holds staged changes; worklist #178f5dad)."""
+    found: list[str] = []
+    for args in (("diff", "--cached", "--name-only"), ("diff", "--name-only")):
+        found += [p for p in git(cwd, *args).stdout.splitlines() if p and p not in found]
+    return found
+
+
 def _git_error(text):
     """Git's `error:` header joined with its tab-indented path lines (`error: Your local changes ... overwritten by merge:` then one path per line), without the trailing `Please commit`/`Aborting` lines. Output with no `error:` header falls back to its first line."""
     lines = (text or "").splitlines()
@@ -266,11 +274,12 @@ def _failed_pick_stop(cwd, done, what, prefix="", batch=False):
             " ".join(paths),
             BATCH_LEFT if batch else "the cherry-pick is left in progress",
         )
-    return "stop: the pick of %s failed without a conflicted path: %s; %s" % (
-        what,
-        _git_error(done.stderr or done.stdout) or "rc=%d" % done.returncode,
-        left,
-    )
+    error = _git_error(done.stderr or done.stdout) or "rc=%d" % done.returncode
+    if "would be overwritten" in error:
+        named = _dirty_paths(cwd)
+        if named and not any(p in error for p in named):
+            error += " (paths: %s)" % " ".join(prefix + p for p in named)
+    return "stop: the pick of %s failed without a conflicted path: %s; %s" % (what, error, left)
 
 
 def _trailers(messages):
@@ -3577,6 +3586,14 @@ def _hold_linked(live, leases, links, out, emit):
     if not any(link.depends or link.group for link in links.values()):
         return leases, []
     pending, absent = _outside_links(live, links)
+    # A dependency that sits in `out` but whose lease holds nothing unlanded (its commits landed by another batch or by hand) has landed, so it holds nothing back (worklist #4fef71b5).
+    needed = {d for link in links.values() for d in link.depends}
+    root = pathlib.Path(live) / WORKTREES_REL
+    out = [
+        name
+        for name in out
+        if name not in needed or not (root / name).is_dir() or _tree_unlanded(live, root / name)
+    ]
     order, held = land_delta.hold_linked(
         [item.plan.lease_id for item in leases],
         links,
