@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-10T05:06:12.611Z",
+  "generatedAt": "2026-12-10T10:38:33.538Z",
   "legs": [
     {
       "index": 1,
@@ -367,6 +367,7 @@
     {
       "index": 3,
       "ids": [
+        "pytest:.ci/rediacc_ci/tests/enterprise/test_bao_copy.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_assert_edge_tag_exists.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_blocker_validator.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_breakpoint_mode_selection.py",
@@ -1136,6 +1137,7 @@
     {
       "index": 7,
       "ids": [
+        "pytest:.ci/rediacc_ci/tests/enterprise/test_onboarding_registry.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_actions_release_age.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_ci_parity.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_ci_trace_branch.py",
