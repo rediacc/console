@@ -274,7 +274,7 @@ def process_admission(ad, text, worklist, session_id, me8, hits, sig, settled, a
 # THREE CONDITIONS, ALL OF THEM, and each one is there to kill a specific false positive:
 #
 # 1. an ask ANNOUNCEMENT in the CLOSING span of the message. Not "question shape" -- `should I` alone is far too broad, this repo writes ABOUT these phrases constantly, and the closing span is where an announcement lives (a mid-message aside about a question is narration, not a hand-off). 2. AskUserQuestion was NOT called since the operator last spoke. If the session already asked,
-# there is nothing to convert. 3. no `[?]` deferral of mine appeared this turn, and none is open that was parked since the operator last spoke. Parking the question WITH a DEFAULT is one of the three exits, so a session that took it must not then be accused of not taking it.
+# there is nothing to convert. 3. no `[?]` deferral of this session appeared this turn, and none is open that was parked since the operator last spoke. Parking the question WITH a DEFAULT is one of the three exits, so a session that took it must not then be accused of not taking it.
 #
 # UNLIKE THE ADMISSION DETECTOR ABOVE, THIS ONE BLOCKS -- and the difference is principled rather than inconsistent. wl_admit's own header explains why a phantom regret must never block: "a session blocked by a phantom regret learns to phrase things evasively", and evasive REPORTING costs more than a missed detection. Nothing here depends on candour. The trigger is an announcement
 # of a hand-off, its every exit is completable by the session alone in the same turn, and the cost of a miss is the operator's turn -- the exact resource the gate exists to protect. So it blocks, in the ALWAYS tier, because a paused stop still yields the turn and yielding the turn IS the defect.
@@ -424,9 +424,9 @@ def defer_sig(fold, session_id, problems=None):
 
 
 def defer_created(state_doc, fold, session_id, operator_at=""):
-    """True when a `[?]` of mine appeared (or vanished) since the previous stop, or is open and was last touched since the operator last spoke.
+    """True when a `[?]` of this session appeared (or vanished) since the previous stop, or is open and was last touched since the operator last spoke.
 
-    `operator_at` is the transcript timestamp of the operator's last message (turn_scan's third value). A deferral parked in an EARLIER turn but after that message is still this operator-turn's answer to an announced question, so an open `[?]` of mine whose `upd` stamp is at or after it counts. Empty or unparseable `operator_at` disables that clause; a closed deferral (state no longer `?`) never counts.
+    `operator_at` is the transcript timestamp of the operator's last message (turn_scan's third value). A deferral parked in an EARLIER turn but after that message is still this operator-turn's answer to an announced question, so an open `[?]` of this session whose `upd` stamp is at or after it counts. Empty or unparseable `operator_at` disables that clause; a closed deferral (state no longer `?`) never counts.
 
     FIRST SIGHT IS LENIENT, NOT SILENT, and the distinction is the whole design. idle_stall's baseline rule is "first sight never fires", which is right for a check whose subject is a whole turn of inactivity. Here the first stop of a session is an ordinary place to announce an ask, so refusing to look would concede the common case.
 
@@ -453,7 +453,7 @@ def defer_created(state_doc, fold, session_id, operator_at=""):
 
 
 def _open_defer_since(fold, session_id, operator_at):
-    """True when an open `[?]` of mine has an `upd` stamp at or after `operator_at`."""
+    """True when an open `[?]` of this session has an `upd` stamp at or after `operator_at`."""
     since = C.parse_stamp(str(operator_at or "")[:19] + "Z") if operator_at else None
     if since is None:
         return False

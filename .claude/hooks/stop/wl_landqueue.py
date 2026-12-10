@@ -162,7 +162,8 @@ def repair_entries(lq, common):
 
 
 def covered(rows, common):
-    """`{lease id: why}` of the `rows` the land queue already attends to, so no second landing or repair is ordered beside it: an entry whose batch has not run or still runs while the drainer lives (`pending`/`running`), a deferral recorded for a hold (`HELD_DEFERRAL`), a deferral behind an open area a repair entry is pending or running for (worklist #e56c7d4e: the stop ordered `--repair family:ci-i18n` beside `1000 pending d778be9d-1155 repairs family:ci-i18n`), and a deferral behind an area the green marker no longer holds open, which the drainer queues again after its next batch and whose `--repair` the enqueue refuses. A finished lease with no entry, a dead drainer, or any other deferral (an open area with no repair in flight, a pick conflict, uncommitted work, a dependency) is not covered: nothing attends to it."""
+    """`{lease id: why}` of the `rows` the land queue already attends to, so no second landing or repair is ordered beside it: an entry whose batch has not run or still runs while the drainer lives (`pending`/`running`), a deferral recorded for a hold (`HELD_DEFERRAL`), a deferral behind an open area a repair entry is pending or running for (worklist #e56c7d4e: the stop ordered `--repair family:ci-i18n` beside `1000 pending d778be9d-1155 repairs family:ci-i18n`), and a deferral behind an area the green marker no longer holds open, which the drainer queues again after its next batch and whose `--repair` the enqueue refuses.
+    A finished lease with no entry, a dead drainer, or any other deferral (an open area with no repair in flight, a pick conflict, uncommitted work, a dependency) is not covered: nothing attends to it."""
     lq = _land_queue()
     queued = lq.queued_ids(common) if lq._drainer_alive(common) else set()
     deferred = lq.deferred_leases(common)
