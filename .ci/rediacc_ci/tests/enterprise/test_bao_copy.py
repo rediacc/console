@@ -86,6 +86,21 @@ def test_a_differing_value_is_left_alone_unless_overwrite() -> None:
     assert result.statuses[A + "_ACCOUNT_JWT_SECRET"] == bao_copy.OVERWRITTEN
 
 
+def test_dry_run_with_overwrite_reports_a_differing_key_as_replaced_not_left_alone() -> None:
+    path = "enterprise/%s/ACCOUNT_JWT_SECRET" % A
+    kv = FakeKv({path: "newer"})
+    plain = "\n".join(bao_copy.copy(ROWS, PROJECT, kv.store(), write=False).lines(False))
+    assert "left alone" in plain
+    assert "will be replaced" not in plain
+    got = bao_copy.copy(ROWS, PROJECT, kv.store(), write=False, overwrite=True)
+    text = "\n".join(got.lines(False))
+    assert kv.rows[path] == "newer"
+    assert "will be replaced by --write" in text
+    assert "left alone" not in text
+    assert A + "_ACCOUNT_JWT_SECRET" in text
+    assert "newer" not in text
+
+
 def test_a_duplicate_name_is_refused_before_any_write() -> None:
     kv = FakeKv()
     rows = [*ROWS, row(A + "_ACCOUNT_JWT_SECRET", SENTINEL + "9")]
@@ -190,6 +205,18 @@ def test_map_target_leaves_a_differing_path_alone_and_dry_run_writes_nothing() -
     )
     assert kv.rows["ci/release/RELEASE_ONE"] == "newer"
     assert got.counts() == {bao_copy.DIFFERS: 1, bao_copy.WRITTEN: 2}
+
+
+def test_map_target_dry_run_with_overwrite_reports_replacement_not_left_alone() -> None:
+    kv = FakeKv({"ci/release/RELEASE_ONE": "newer"})
+    args = (RELEASE_ROWS, PROJECT, bao_copy.map_path_of(MAP), kv.read, put_into(kv))
+    plain = "\n".join(bao_copy.copy_paths(*args, write=False).lines(False, "map"))
+    assert "left alone" in plain
+    got = bao_copy.copy_paths(*args, write=False, overwrite=True)
+    text = "\n".join(got.lines(False, "map"))
+    assert kv.rows["ci/release/RELEASE_ONE"] == "newer"
+    assert "will be replaced by --write" in text
+    assert "left alone" not in text
 
 
 def test_admin_target_writes_under_the_admin_mount() -> None:

@@ -34,6 +34,13 @@ WRITTEN = "written"
 OVERWRITTEN = "overwritten"
 
 
+def differs_note(overwrite: bool) -> str:
+    """What a differing key's report line says: replaced by a --write run, or left alone."""
+    if overwrite:
+        return "will be replaced by --write (--overwrite)"
+    return "left alone (pass --overwrite to replace)"
+
+
 class CopyError(RuntimeError):
     """A value-free refusal."""
 
@@ -43,6 +50,7 @@ class Result:
     statuses: dict[str, str] = field(default_factory=dict)
     skipped_names: list[str] = field(default_factory=list)
     empty: list[str] = field(default_factory=list)
+    overwrite: bool = False
 
     def counts(self) -> dict[str, int]:
         return dict(collections.Counter(self.statuses.values()))
@@ -60,7 +68,7 @@ class Result:
         for status, n in sorted(self.counts().items()):
             out.append("  %s: %d" % (status, n))
         out.extend(
-            "  differs, left alone (pass --overwrite to replace): %s" % name
+            "  differs, %s: %s" % (differs_note(self.overwrite), name)
             for name in sorted(n for n, s in self.statuses.items() if s == DIFFERS)
         )
         if self.empty:
@@ -112,6 +120,7 @@ def copy(
 ) -> Result:
     """Plan, and with `write` perform, the copy; every written path is read back and compared."""
     picked, result = source_rows(rows, project_id)
+    result.overwrite = overwrite
     held = store.read(list(picked))
     to_write: list[str] = []
     for name, value in picked.items():
@@ -150,6 +159,7 @@ class PathResult:
     unmapped: list[str] = field(default_factory=list)
     parked: list[str] = field(default_factory=list)
     empty: list[str] = field(default_factory=list)
+    overwrite: bool = False
 
     def counts(self) -> dict[str, int]:
         return dict(collections.Counter(self.statuses.values()))
@@ -171,7 +181,7 @@ class PathResult:
         out.extend("  %s/: %d" % (cls, n) for cls, n in sorted(self.classes().items()))
         out.extend("  %s: %d" % (status, n) for status, n in sorted(self.counts().items()))
         out.extend(
-            "  differs, left alone (pass --overwrite to replace): %s" % self.paths[name]
+            "  differs, %s: %s" % (differs_note(self.overwrite), self.paths[name])
             for name in sorted(n for n, s in self.statuses.items() if s == DIFFERS)
         )
         if self.unmapped:
@@ -196,7 +206,7 @@ def copy_paths(
     """Copy each named row of the project to `path_of(name)`; every written path is read back and compared."""
     if not project_id:
         raise CopyError("no bws project id")
-    result = PathResult()
+    result = PathResult(overwrite=overwrite)
     picked: dict[str, str] = {}
     seen: set[str] = set()
     owner_of_path: dict[str, str] = {}
