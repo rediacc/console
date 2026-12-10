@@ -107,6 +107,9 @@ const git = (root: string, args: string[]): string | undefined => {
     return undefined;
   }
 };
+/** `--depth` on a full clone would TRUNCATE it, so every depth fetch is gated on this. */
+const isShallow = (root: string): boolean =>
+  git(root, ['rev-parse', '--is-shallow-repository'])?.trim() === 'true';
 const hasTree = (root: string, rev: string): boolean =>
   git(root, ['cat-file', '-e', `${rev}^{tree}`]) !== undefined;
 
@@ -118,6 +121,7 @@ export function resolveBase(root: string, explicit?: string): Base {
   const fetchSha = (sha: string): boolean =>
     hasTree(root, sha) ||
     (onActions &&
+      isShallow(root) &&
       git(root, ['fetch', '--no-tags', '--depth=1', 'origin', sha]) !== undefined &&
       hasTree(root, sha));
   const named = explicit ?? process.env.DOCS_PROOF_BASE;
@@ -140,7 +144,7 @@ export function resolveBase(root: string, explicit?: string): Base {
   }
   for (const ref of ['origin/main', 'main']) {
     let has = git(root, ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]) !== undefined;
-    if (!has && onActions && ref === 'origin/main')
+    if (!has && onActions && ref === 'origin/main' && isShallow(root))
       has =
         git(root, [
           'fetch',
