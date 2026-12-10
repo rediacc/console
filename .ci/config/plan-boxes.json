@@ -2794,16 +2794,17 @@
       "owner": "164e0358",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 5,
-      "done": 0,
+      "open": 4,
+      "done": 1,
       "open_sigs": [
-        "5ec6b2e2",
         "83764744",
         "9bc2f929",
         "a4139f9f",
         "f255e09f"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "5ec6b2e2"
+      ]
     },
     "agent/plans/PLAN-fu-detection.md": {
       "status": "approved",

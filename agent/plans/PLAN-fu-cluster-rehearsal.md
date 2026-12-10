@@ -33,9 +33,10 @@ Every line below was re-read in /home/developer/console on 2026-12-07. The Kuber
 
 For every writer box the failing test and its fix land in one commit, with the red run quoted in the commit body; no red-only commit is pushed.
 
-- [ ] KR1 [writer] Fork the namespace, apply the image change, wait for the rollout, compare readiness and restarts with a control fork, discard both; today only /readyz is checked (packages/cli/src/services/cluster/cluster-fork.ts:322-326).
+- [x] KR1 [writer] Fork the namespace, apply the image change, wait for the rollout, compare readiness and restarts with a control fork, discard both; today only /readyz is checked (packages/cli/src/services/cluster/cluster-fork.ts:322-326).
   Depends on: PLAN-fu-rehearsal.md#RH1, PLAN-fu-foundation-cluster.md#FC2, PLAN-fu-foundation-cluster.md#FC3, PLAN-fu-foundation-cluster.md#FC4.
   Owns: private/renet/cmd/renet/repository_rehearse_kube.go (new), private/renet/cmd/renet/repository_rehearse_kube_test.go (new), private/renet/pkg/rehearse/kube/** (new). Tests first: a failed rollout is reported as passed. Accept: `cd private/renet && go test ./pkg/rehearse/... && go test ./cmd/renet/ -run 'RehearseKube'` rc 0
+    (ticked) 2026-12-10T01:45:04Z by d778be9d: landed as renet 14c9b87b in gitlink 5c7e825ba4; go test ./pkg/rehearse/... rc=0 and go test ./cmd/renet/ -run RehearseKube rc=0 commit:5c7e825ba4
 - [ ] KR2 [writer] CLI dispatch of `rdc repo rehearse` for kube repos.
   Depends on: KR1, PLAN-fu-rehearsal.md#RH10.
   Owns: packages/cli/src/services/repo/rehearse-kube.ts (new), packages/cli/src/services/repo/__tests__/rehearse-kube.test.ts (new). Tests first: a kube repo is refused. Accept: `cd packages/cli && npx vitest run src/services/repo` rc 0
