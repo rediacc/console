@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-09T22:19:37.986Z",
+  "generatedAt": "2026-12-10T00:09:27.987Z",
   "legs": [
     {
       "index": 1,
@@ -98,6 +98,7 @@
         "pytest:.ci/rediacc_ci/tests/test_native.py",
         "pytest:.ci/rediacc_ci/tests/test_npmrc_loglevel.py",
         "pytest:.ci/rediacc_ci/tests/test_onprem_suite_grants.py",
+        "pytest:.ci/rediacc_ci/tests/test_ops_bao_pr_token.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_cf_family.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_cf_notifications.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_cf_usage_report.py",
@@ -710,6 +711,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_apply_ticks_submodule.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_armed_model.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_background_waits.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_box_notes.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_boxaudit_never_land.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_boxjudge.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_boxready.py",
