@@ -21,6 +21,7 @@ THE VERB IS THE ONE GIT RUNS, NOT THE ONE TYPED (#6bb5e37a). Until then `git -c 
 THE GIT-LEVEL TWIN. `.claude/rediacc_hooks/git/commit-msg` enforces the same rule on every commit in a checkout whose `core.hooksPath` points there, including the operator's own terminal; that layer honours `COMMIT_POLICY_OK=1`, this one never does.
 """
 
+import functools
 import os
 import re
 import shlex
@@ -128,6 +129,7 @@ PLAIN_VERBS = frozenset(
         "merge-base",
         "mv",
         "notes",
+        "patch-id",
         "push",
         "reflog",
         "remote",
@@ -328,8 +330,12 @@ def _redirect_target(run):
     return ""
 
 
-# ONLY A CLAUSE THAT CAN REDEFINE A LATER VERB FAILS IT CLOSED (guard misfire 2026-12-07, #a43284ad). `mkdir -p /tmp/x && cd /tmp/x && git -C <checkout> archive <sha> agent/plans | tar -x` from a sub-agent was refused as "`mkdir -p ...` earlier in the same command can redefine `archive`", twice in one day, while the same `git archive` alone was admitted. A later verb is redefined only by a git configuration file, a shell definition of `git`, an assigned `PATH`, `HOME`, `XDG_CONFIG_HOME` or `GIT_*` (except the print-only `GIT_TRACE*` and `GIT_CURL_VERBOSE`), a same-run `GIT_EXEC_PATH`, `PATH` or `GIT_DIR` prefix or a `GIT_CONFIG`, `GIT_CONFIG_GLOBAL` or `GIT_CONFIG_SYSTEM` file prefix (`PREFIX_REDEFINING_VARS`), or a sourced file. So a file written under the temporary directory is harmless when its resolved path (a link followed at hook time) has no `.git` component, no `config` in its name and is no directory on PATH; `mkdir` writes no file at all; and a `cp` or `tee` is harmless when every file it writes is. A link made earlier in the same command is the one thing the hook-time resolution cannot see, so a `cp` with any option that can make or keep a link (`-s`, `-l`, `-a`, `-d`, `-P`, `-r`, `-R`) stays a writer.
-TMP_ROOTS = ("/tmp",)
+# ONLY A CLAUSE THAT CAN REDEFINE A LATER VERB FAILS IT CLOSED (guard misfire 2026-12-07, #a43284ad). `mkdir -p /tmp/x && cd /tmp/x && git -C <checkout> archive <sha> agent/plans | tar -x` from a sub-agent was refused as "`mkdir -p ...` earlier in the same command can redefine `archive`", twice in one day, while the same `git archive` alone was admitted. A later verb is redefined only by a git configuration file, a shell definition of `git`, an assigned `PATH`, `HOME`, `XDG_CONFIG_HOME` or `GIT_*` (except the print-only `GIT_TRACE*` and `GIT_CURL_VERBOSE`), a same-run `GIT_EXEC_PATH`, `PATH` or `GIT_DIR` prefix or a `GIT_CONFIG`, `GIT_CONFIG_GLOBAL` or `GIT_CONFIG_SYSTEM` file prefix (`PREFIX_REDEFINING_VARS`), or a sourced file. So a written file is harmless when its resolved path (a link followed at hook time) has no `.git` component, no `config` in its name and is no directory on PATH (A PLAIN REDIRECT IS NO REDEFINITION EITHER); `mkdir` writes no file at all; and a `cp` or `tee` is harmless when every file it writes is. A link made earlier in the same command is the one thing the hook-time resolution cannot see, so a `cp` with any option that can make or keep a link (`-s`, `-l`, `-a`, `-d`, `-P`, `-r`, `-R`) stays a writer.
+# A PLAIN REDIRECT IS NO REDEFINITION EITHER (guard misfire 2026-12-10, #d997f61d). `head -1 x > /tmp/pid_$$.txt; git show HEAD | git patch-id --stable` was refused as "`head > /tmp/pid_$$.txt` earlier in the same command can redefine `patch-id`": the `$$` in the name made the target unreadable, and `patch-id`, a builtin that ignores aliases, was not in `PLAIN_VERBS`.
+# A redirect redefines a later verb only through the file it writes, so a target is judged by that file alone, wherever it lives: it fails closed when it resolves into a `.git` directory or names a `.git` file, carries `config` in its name (`.git/config`, `~/.gitconfig`, `config.worktree`, an included `*.gitconfig`), sits in a directory on PATH or in git's exec path, or holds an expansion other than the shell's own numbers (`$$`, `${$}`, `$BASHPID`, `$PPID`, `$RANDOM`, each only digits) or a leading `~/`.
+NUMERIC_EXPANSIONS = re.compile(
+    r"\$(?:\{(?:\$|BASHPID|PPID|RANDOM)\}|\$|BASHPID\b|PPID\b|RANDOM\b)"
+)
 DEV_SINKS = ("/dev/null", "/dev/stdout", "/dev/stderr", "/dev/tty")
 # The variables whose assignment earlier in the command changes which `git` runs or which configuration it reads.
 REDEFINING_VARS = frozenset(("PATH", "HOME", "XDG_CONFIG_HOME"))
@@ -366,22 +372,39 @@ def _run_cwd(run, base):
     return rel if rel.startswith("/") else os.path.join(base, rel)
 
 
+@functools.lru_cache(maxsize=1)
+def _git_exec_path():
+    """git's exec path (`git --exec-path`), "" when git cannot answer: a `git-<name>` written there is a command git runs."""
+    try:
+        proc = subprocess.run(
+            ["git", "--exec-path"], capture_output=True, text=True, check=False, timeout=30
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+    return proc.stdout.strip() if proc.returncode == 0 else ""
+
+
 def _harmless_target(target, run, base):
-    """Whether a file `run` writes at `target` cannot redefine a later git verb: a /dev sink, or a temporary file that resolves to no git directory, no configuration name and no directory on PATH."""
+    """Whether a file `run` writes at `target` cannot redefine a later git verb: a /dev sink, or a file whose resolved path has no `.git` component, no `config` in its name, and no directory on PATH or git's exec path as its parent (A PLAIN REDIRECT IS NO REDEFINITION EITHER)."""
     if target in DEV_SINKS or target.startswith("/dev/fd/"):
         return True
+    if target.startswith("~/"):
+        home = os.environ.get("HOME", "")
+        if not home:
+            return False
+        target = os.path.join(home, target[2:])
+    target = NUMERIC_EXPANSIONS.sub("0", target)
     if not target or any(mark in target for mark in ("$", "`", "\0", "~")):
         return False
     here = _run_cwd(run, base)
     if any(mark in here for mark in ("$", "`", "\0", "~")):
         return False
     real = os.path.realpath(os.path.join(here, target))
-    if not any(real.startswith(os.path.realpath(root) + "/") for root in TMP_ROOTS):
-        return False
     parts = real.split("/")
     if ".git" in parts or "config" in parts[-1].lower():
         return False
-    on_path = {os.path.realpath(d) for d in os.environ.get("PATH", "").split(":") if d}
+    dirs = [d for d in os.environ.get("PATH", "").split(":") if d] + [_git_exec_path()]
+    on_path = {os.path.realpath(d) for d in dirs if d}
     return os.path.dirname(real) not in on_path and real not in on_path
 
 

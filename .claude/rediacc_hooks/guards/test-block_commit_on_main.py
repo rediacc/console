@@ -379,6 +379,21 @@ AGENT_CASES = [
     ("a writer reads the log through an alias", "git lg -n 3", FEATURE, "general-purpose", False),
     ("a writer aborts a cherry-pick", "git cherry-pick --abort", FEATURE, "general-purpose", False),
     ("a writer reads the log", "git log -n 3", FEATURE, "general-purpose", False),
+    # Guard misfire 2026-12-10 (#d997f61d): a redirect into a pid-named file is no redefinition, and `patch-id` is a read; the alias defined earlier is the control that still fires.
+    (
+        "a writer pipes show into patch-id after a pid-named redirect",
+        "head -1 a > /tmp/pid_$$.txt; git show HEAD | git patch-id --stable",
+        FEATURE,
+        "general-purpose",
+        False,
+    ),
+    (
+        "a writer defines an alias, then cherry-picks through it",
+        "head -1 a > /tmp/pid_$$.txt; git config alias.zp cherry-pick && git zp -x 0123abc",
+        FEATURE,
+        "general-purpose",
+        True,
+    ),
     (
         "a writer commits outside the checkout",
         'git -C %s commit -m "feat: x" -- a' % OUTSIDE,

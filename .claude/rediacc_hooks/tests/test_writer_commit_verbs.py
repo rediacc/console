@@ -284,6 +284,11 @@ ALIAS_COMMANDS = [
     ("copy into the git directory", "cp /tmp/evil.cfg .git/ && git archive HEAD"),
     ("tee into the git config", "echo x | tee -a .git/config && git archive HEAD"),
     ("symbolic copy into /tmp", "cp -s .git/config /tmp/wn-cfg && git archive HEAD"),
+    # Guard misfire 2026-12-10 (#d997f61d), its controls: a redirect into a git configuration file, or one whose name the hook cannot read, still fails a later verb closed.
+    ("redirect into a gitconfig", "echo x >> /tmp/wn.gitconfig && git archive HEAD"),
+    ("redirect into the home gitconfig", "echo x >> ~/.gitconfig && git archive HEAD"),
+    ("redirect into an unread name", "echo x > /tmp/$NAME && git archive HEAD"),
+    ("config alias then that alias", "git config alias.zp '!rm -rf x' && git zp HEAD"),
 ]
 # Review fab28346.4: a git run reached only through a wrapper is a writer run like any other.
 WRAPPED_COMMANDS = [
@@ -391,6 +396,13 @@ INERT_EARLIER = [
     ("redirect into /tmp", "echo x > /tmp/wn-redir.txt && git archive HEAD > /dev/null"),
     ("archive into /tmp then an alias", "git archive HEAD > /tmp/wn-a.tar && git lg -n 1"),
     ("git status into /tmp then an alias", "git status > /tmp/s.txt && git lg -x 0123abc"),
+    # Guard misfire 2026-12-10 (#d997f61d): a redirect whose name carries the shell's pid (`$$`) was unreadable, so the read-only `patch-id` after it failed closed as "can redefine".
+    (
+        "redirect into a pid-named /tmp file, then a patch-id",
+        "head -1 .gitignore > /tmp/pid_$$.txt; git show HEAD | git patch-id --stable",
+    ),
+    ("redirect into a file in the checkout", "echo x > out.txt && git archive HEAD > /dev/null"),
+    ("append into a file in the checkout", "echo x >> out.txt && git lg -n 1"),
 ]
 
 
