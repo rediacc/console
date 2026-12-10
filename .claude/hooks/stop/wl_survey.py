@@ -416,6 +416,40 @@ def accept_route(block: str, route=()) -> tuple[str, str]:
     return "", ""
 
 
+_LIVE_PROOF_CHECK_RE = re.compile(r"(?<![\w-])live-proof\s+([A-Za-z][\w-]*)\s+([\w-]+)")
+
+
+def _no_surface_reason(block: str, plan_owns, routed: str) -> str:
+    """Why a box a `live-proof <target> <check>` accept routed to LIVE-<target> is not one the proof cycle can record, or "". The recorder refuses a box whose plan `Owns:` touches no surface the check covers and the target admits ("touches no surface"), and the collector leaves it out, so staffing a runner for it only produces a refusal; it is run by hand once the plan owns the surface. Any failure to read the registry leaves the route unchanged."""
+    if routed not in LIVE_CLASSES:
+        return ""
+    m = _LIVE_PROOF_CHECK_RE.search(_plain(block))
+    if not m:
+        return ""
+    target = ALIAS_TARGET.get(m.group(1).lower())
+    try:
+        import importlib.util
+
+        hop = pathlib.Path(__file__).resolve().parents[2] / "rediacc_hooks" / "syspath.py"
+        spec = importlib.util.spec_from_file_location("_rediacc_syspath", hop)
+        hopmod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(hopmod)
+        lt = hopmod.import_from_ci("rediacc_ci.proof.live_tier")
+        check = lt.registry().get(m.group(2))
+        if check is None or not target or lt.plan_reaches(plan_owns, check, target):
+            return ""
+    except Exception:
+        return ""
+    return (
+        "the plan's Owns touches no surface check %s covers on %s, so the recorder would refuse it; run by hand on %s"
+        % (
+            m.group(2),
+            target,
+            target,
+        )
+    )
+
+
 def default_trees(root) -> list[str]:
     """Every lease tree under `<root>/.claude/worktrees/`, sorted: the trees the absence check reads beside the main checkout."""
     base = pathlib.Path(root) / ".claude" / "worktrees"
@@ -686,6 +720,9 @@ class _Compiler:
         route = self.D.box_github_wait(box.block, (), tuple(RUNNER_TARGET)).route
         routed, why = accept_route(box.block, route)
         if routed:
+            gap = _no_surface_reason(box.block, box.plan_owns, routed)
+            if gap:
+                return HAND_DRILL, gap
             return routed, why
         target = cls[len(LIVE_PREFIX) :].lower()
         return HAND_DRILL, (

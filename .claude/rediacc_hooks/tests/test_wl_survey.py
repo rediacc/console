@@ -31,7 +31,7 @@ REL = "agent/plans/PLAN-fx.md"
 
 HEAD = (
     "# PLAN\nStatus: approved\nOwner: d778be9d\nDepends-On: no-dep -- stands alone in this fixture\n"
-    "Priority: P2 -- seed\nConcurrency: parallel\nOwns: docs/fx/**\n\n## Boxes\n"
+    "Priority: P2 -- seed\nConcurrency: parallel\nOwns: docs/fx/**, private/account/src/fx.ts, private/renet/pkg/fx.go\n\n## Boxes\n"
 )
 # One box per rule, in rule order. The ids are what the tests look rows up by.
 BOXES = {
@@ -1204,3 +1204,11 @@ def test_a_box_unblocker_arms_the_held_box_behind_that_box(root):
 
 def test_control_no_note_compiles_as_before(root):
     assert S.render(_compile(root, notes=[])) == S.render(_compile(root))
+
+
+def test_a_live_proof_box_of_a_plan_that_touches_no_surface_is_a_hand_drill_not_a_bench_box():
+    """Control (defect #397134b4): the recorder refuses `live-proof bench account-smoke` for a plan whose Owns reach no account surface, so the survey must not staff a bench runner for it. Red when `route_live` trusts the accept alone."""
+    block = "- [ ] L1 [live] smoke\n  Accept: live-proof bench account-smoke\n"
+    assert S._no_surface_reason(block, ("docs/fx/**",), "LIVE-BENCH")
+    assert S._no_surface_reason(block, (), "LIVE-BENCH")
+    assert S._no_surface_reason(block, ("private/account/src/x.ts",), "LIVE-BENCH") == ""

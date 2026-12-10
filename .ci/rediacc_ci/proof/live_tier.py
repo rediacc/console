@@ -530,6 +530,11 @@ def row_surfaces(touched: Iterable[str], check: Check, target: str) -> list[str]
     )
 
 
+def plan_reaches(owns_globs: Iterable[str], check: Check, target: str) -> bool:
+    """True when a plan whose `Owns:` globs are `owns_globs` touches a surface `check` covers and `target` admits: what the recorder needs before it runs a box (`live_proof.record` refuses "touches no surface" otherwise). A plan with no deployed surface has no box a live check can prove, so the survey and the proof cycle's collector both leave its boxes off the target's queue."""
+    return bool(row_surfaces(S.owns_surfaces(owns_globs), check, target))
+
+
 # ----------------------------------------------------------------------------- plan and box
 
 

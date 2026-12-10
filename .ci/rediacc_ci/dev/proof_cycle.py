@@ -256,6 +256,10 @@ def collect_boxes(tree, targets):
             except LT.RegistryError:
                 machine = None
             check = checks.get(accept.check)
+            owns = header.owns.globs if header.owns is not None else ()
+            if check is not None and not LT.plan_reaches(owns, check, accept.target):
+                # The recorder would refuse this box ("touches no surface"): it is not a live box of this target.
+                continue
             rel = path.relative_to(tree).as_posix()
             deploy = check.deploy if check else ""
             phases = frozenset()

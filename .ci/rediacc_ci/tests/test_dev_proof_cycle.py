@@ -1392,7 +1392,7 @@ PLAN_TEXT = """\
 # PLAN: a fixture plan
 
 Status: approved
-Owns: private/renet/**
+Owns: private/renet/**, private/account/src/**
 Live-Proof: bench, hostinger -- the account worker on the eu bench and the renet binary on hostinger, as a fixture of the cycle
 
 ## Boxes
@@ -2280,3 +2280,16 @@ def test_run_provision_is_red_when_the_hash_still_differs_after_setup(tmp_path, 
     rc, detail = proof_cycle.run_provision(tree, tmp_path / "main", "hostinger", "hostinger")
     assert rc == 1
     assert "still 111111111111" in detail
+
+
+def test_collect_boxes_skips_a_plan_that_touches_no_surface(tmp_path):
+    """Control (defect #397134b4): `live_proof.record` refuses a box whose plan Owns reach no surface the check covers ("touches no surface"), so the collector must not hand it to the bench lane. Red when the collector reads the accept alone."""
+    plans = tmp_path / "agent" / "plans"
+    plans.mkdir(parents=True)
+    (plans / "PLAN-nosurface.md").write_text(
+        PLAN_TEXT.replace(
+            "Owns: private/renet/**, private/account/src/**", "Owns: scripts/gates/x.ts"
+        ),
+        encoding="utf-8",
+    )
+    assert proof_cycle.collect_boxes(tmp_path, ["bench", "hostinger"]) == []
