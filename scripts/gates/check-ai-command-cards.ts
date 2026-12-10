@@ -17,7 +17,9 @@
  *      a proxy-capable leaf.
  *   3. NO OVERRIDE. A command with a card has no `mcp.descriptionOverride` in packages/cli/src/config/command-metadata.ts.
  *   4. SOURCES. `review.sourceHash` equals the hash of the card's source files (sha256 over `file`, NUL, content,
- *      NUL, the files sorted and unique; a stored value of at least 12 hex characters may be the prefix). A moved
+ *      NUL, the files sorted and unique; a stored value of at least 12 hex characters may be the prefix). The content
+ *      is packages/ai-knowledge/src/source-hash.ts `normalizeSource`: the order of the leading import block does not
+ *      count (an import sort changes no command), the import set and every other byte do. A moved
  *      source is stale until the card is re-reviewed, or listed in .ci/config/ai-command-cards-stale.json
  *      (`stale`, shrink-only).
  *   5. REVERSIBILITY. A `notFor.use` may not point from a command of a lower class to a higher one (severity
@@ -48,6 +50,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { normalizeSource } from '../../packages/ai-knowledge/src/source-hash.js';
 import { verdictRc } from '../lib/controls.js';
 
 type Severity = 'none' | 'caution' | 'destructive';
@@ -223,7 +226,7 @@ export function sourceHash(root: string, card: CardLike): string | null {
   for (const f of files) {
     const p = path.join(root, f);
     if (!fs.existsSync(p)) return null;
-    h.update(f).update('\0').update(fs.readFileSync(p)).update('\0');
+    h.update(f).update('\0').update(normalizeSource(f, fs.readFileSync(p, 'utf8'))).update('\0');
   }
   return h.digest('hex');
 }
@@ -493,6 +496,13 @@ async function selftestLoader(): Promise<number> {
     review: { by: 'selftest', at: '2026-12-08', sourceHash: '' },
     ...over,
   });
+  // A command source with an import block, so the import-order controls below have something to reorder.
+  const SRC_A =
+    "// header\nimport { b, a } from './x.js';\nimport type { T } from './t.js';\n\nimport { Option } from 'commander';\n" +
+    "\nexport const a = new Option('--force', 'Skip the prompt') as T;\nconsole.log(a, b);\n";
+  const SRC_A_SORTED =
+    "// header\nimport { Option } from 'commander';\nimport type { T } from './t.js';\nimport {\n  a,\n  b,\n} from './x.js';\n" +
+    "\nexport const a = new Option('--force', 'Skip the prompt') as T;\nconsole.log(a, b);\n";
   const build = (files: Record<string, string>): string => {
     const root = fs.mkdtempSync(path.join(process.env.TMPDIR ?? '/tmp', 'ai-cards-selftest-'));
     fs.mkdirSync(path.join(root, 'packages/ai-knowledge'), { recursive: true });
@@ -506,7 +516,7 @@ async function selftestLoader(): Promise<number> {
         ],
       }),
       [METADATA]: "export const COMMAND_METADATA = {\n  'repo up': {\n    mcp: {},\n  },\n};\n",
-      'src/a.ts': 'export const a = 1;\n',
+      'src/a.ts': SRC_A,
       [MISSING_FILE]: '{"missing":[]}\n',
       [STALE_FILE]: '{"stale":[]}\n',
     };
@@ -562,6 +572,31 @@ async function selftestLoader(): Promise<number> {
     {
       name: 'loader: a moved source file is stale',
       files: { ...cardsFile({ 'repo up': stamped() }), 'src/a.ts': 'export const a = 2;\n' },
+      expect: 'SOURCES',
+    },
+    {
+      name: 'loader: an import-only reorder (biome organizeImports) keeps the hash',
+      files: { ...cardsFile({ 'repo up': stamped() }), 'src/a.ts': SRC_A_SORTED },
+      expect: null,
+    },
+    {
+      name: 'loader: a changed option description is stale',
+      files: { ...cardsFile({ 'repo up': stamped() }), 'src/a.ts': SRC_A.replace("'Skip the prompt'", "'Skip the confirmation prompt'") },
+      expect: 'SOURCES',
+    },
+    {
+      name: 'loader: a renamed option is stale',
+      files: { ...cardsFile({ 'repo up': stamped() }), 'src/a.ts': SRC_A.replace("'--force'", "'--yes'") },
+      expect: 'SOURCES',
+    },
+    {
+      name: 'loader: an added import is stale (the import set is hashed, only its order is not)',
+      files: { ...cardsFile({ 'repo up': stamped() }), 'src/a.ts': SRC_A.replace('import type', "import { z } from './z.js';\nimport type") },
+      expect: 'SOURCES',
+    },
+    {
+      name: 'loader: a changed import source is stale',
+      files: { ...cardsFile({ 'repo up': stamped() }), 'src/a.ts': SRC_A.replace("'commander'", "'commander-lite'") },
       expect: 'SOURCES',
     },
     {

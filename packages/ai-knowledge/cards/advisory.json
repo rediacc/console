@@ -27,7 +27,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "688723c817809885ab01ee69100ad5b8abee067d6f719a61518de15f50d66d51"
+      "sourceHash": "0fd1a77cdf7ff302792b725fc4d654f9017fbd22a11f57259d68e6ee3d7b8dd2"
     }
   },
   "advisory list": {
@@ -58,7 +58,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "688723c817809885ab01ee69100ad5b8abee067d6f719a61518de15f50d66d51"
+      "sourceHash": "0fd1a77cdf7ff302792b725fc4d654f9017fbd22a11f57259d68e6ee3d7b8dd2"
     }
   },
   "advisory show": {
@@ -89,7 +89,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "688723c817809885ab01ee69100ad5b8abee067d6f719a61518de15f50d66d51"
+      "sourceHash": "0fd1a77cdf7ff302792b725fc4d654f9017fbd22a11f57259d68e6ee3d7b8dd2"
     }
   }
 }

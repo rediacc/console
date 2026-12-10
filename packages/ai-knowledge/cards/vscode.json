@@ -27,7 +27,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "e3c3d99c293c5b9d9ed2230eaded4305691bb78323a052e193db1c4aea9dd4fa"
+      "sourceHash": "c801f6ec19f447fbd4e82904d655a094ca6c876323934d68870ed03f4fe688be"
     }
   },
   "vscode serve status": {
@@ -58,7 +58,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "62aa62a1e0a497b8fdb058568e0222d3ed2307b5002f730feb4a61207722631f"
+      "sourceHash": "6b61990988e13b8f973a5ccaa6b7597a8440bd7dec8d529e2aefd9e797bd411c"
     }
   },
   "vscode serve stop": {
@@ -89,7 +89,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "62aa62a1e0a497b8fdb058568e0222d3ed2307b5002f730feb4a61207722631f"
+      "sourceHash": "6b61990988e13b8f973a5ccaa6b7597a8440bd7dec8d529e2aefd9e797bd411c"
     }
   },
   "vscode unexpose": {
@@ -120,7 +120,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "e3c3d99c293c5b9d9ed2230eaded4305691bb78323a052e193db1c4aea9dd4fa"
+      "sourceHash": "c801f6ec19f447fbd4e82904d655a094ca6c876323934d68870ed03f4fe688be"
     }
   }
 }

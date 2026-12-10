@@ -27,7 +27,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "d4638cbfbb5cef6286c612c4391113ec68734e71d40e2817823cce40674ecf35"
+      "sourceHash": "2087d92de7fe87701a7a5d82475cd6835a6eef6f1516cb4b363ad479332693f4"
     }
   },
   "config clear": {
@@ -58,7 +58,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "5c62f22b405015f6fe2ce8f8ff7defa7fc01572c8eba607bb878faebff53282a"
+      "sourceHash": "6e00aec867880d24393df57f81fd5a27f7b94a434b66badb3e601a21148e816e"
     }
   },
   "config field list": {
@@ -89,7 +89,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "93e8f1de770e30a6314b66d5f1431c43ef94c951d7b08bbd96b24ff5340231b2"
+      "sourceHash": "ae60f7c145ddd7406e2345dbc203f5a077f4c3d2e4469b31aa9eaf7d689611c2"
     }
   },
   "config field set": {
@@ -120,7 +120,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "93e8f1de770e30a6314b66d5f1431c43ef94c951d7b08bbd96b24ff5340231b2"
+      "sourceHash": "ae60f7c145ddd7406e2345dbc203f5a077f4c3d2e4469b31aa9eaf7d689611c2"
     }
   },
   "config field unset": {
@@ -151,7 +151,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "93e8f1de770e30a6314b66d5f1431c43ef94c951d7b08bbd96b24ff5340231b2"
+      "sourceHash": "ae60f7c145ddd7406e2345dbc203f5a077f4c3d2e4469b31aa9eaf7d689611c2"
     }
   },
   "config prune": {
@@ -182,7 +182,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "3f35592c15f14ba06cec10ab13ec7d96265f0e622936049d81e755de88da9e55"
+      "sourceHash": "1c69bded1e526e3501377a7212f999fad29457125182a78ad6bf044d5d1feff7"
     }
   },
   "config reconcile": {
@@ -213,7 +213,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "5c62f22b405015f6fe2ce8f8ff7defa7fc01572c8eba607bb878faebff53282a"
+      "sourceHash": "6e00aec867880d24393df57f81fd5a27f7b94a434b66badb3e601a21148e816e"
     }
   },
   "config set": {
@@ -244,7 +244,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "5c62f22b405015f6fe2ce8f8ff7defa7fc01572c8eba607bb878faebff53282a"
+      "sourceHash": "6e00aec867880d24393df57f81fd5a27f7b94a434b66badb3e601a21148e816e"
     }
   },
   "config show": {
@@ -275,7 +275,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "5c62f22b405015f6fe2ce8f8ff7defa7fc01572c8eba607bb878faebff53282a"
+      "sourceHash": "6e00aec867880d24393df57f81fd5a27f7b94a434b66badb3e601a21148e816e"
     }
   }
 }

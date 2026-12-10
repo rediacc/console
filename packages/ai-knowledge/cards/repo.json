@@ -27,7 +27,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "956f03ff214f0cb35b1c150fc71103f7fb8f49b9ac3911b70b2bf68ff7e61cd9"
+      "sourceHash": "5bf263354b0e789373eaac41870259bba8d880c601234739e7265a966d6734be"
     }
   },
   "repo admin autostart enable": {
@@ -58,7 +58,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "956f03ff214f0cb35b1c150fc71103f7fb8f49b9ac3911b70b2bf68ff7e61cd9"
+      "sourceHash": "5bf263354b0e789373eaac41870259bba8d880c601234739e7265a966d6734be"
     }
   },
   "repo admin autostart list": {
@@ -89,7 +89,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "956f03ff214f0cb35b1c150fc71103f7fb8f49b9ac3911b70b2bf68ff7e61cd9"
+      "sourceHash": "5bf263354b0e789373eaac41870259bba8d880c601234739e7265a966d6734be"
     }
   },
   "repo admin fsck": {
@@ -120,7 +120,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "fab7bcc91aef57f615aa3abc70d56e87e129279b9b54a618d27f3eeab624fe48"
+      "sourceHash": "cbb6b72c90ac95d5719dff33936a8f86760d0c3977c0337d6614885896a273d1"
     }
   },
   "repo admin ownership": {
@@ -151,7 +151,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "956f03ff214f0cb35b1c150fc71103f7fb8f49b9ac3911b70b2bf68ff7e61cd9"
+      "sourceHash": "5bf263354b0e789373eaac41870259bba8d880c601234739e7265a966d6734be"
     }
   },
   "repo admin template apply": {
@@ -182,7 +182,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "956f03ff214f0cb35b1c150fc71103f7fb8f49b9ac3911b70b2bf68ff7e61cd9"
+      "sourceHash": "5bf263354b0e789373eaac41870259bba8d880c601234739e7265a966d6734be"
     }
   },
   "repo admin validate": {
@@ -213,7 +213,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "956f03ff214f0cb35b1c150fc71103f7fb8f49b9ac3911b70b2bf68ff7e61cd9"
+      "sourceHash": "5bf263354b0e789373eaac41870259bba8d880c601234739e7265a966d6734be"
     }
   },
   "repo canary create": {
@@ -244,7 +244,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "6383f0bec782faaba88e4cf4f6870c77e290a0923e6c2538e71bcfd070d1a417"
+      "sourceHash": "6f28e422edf7f3497a4c73bbf0e3696d27fcfcc323d0c5d4a220bd7668ccd1d0"
     }
   },
   "repo canary remove": {
@@ -275,7 +275,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "6383f0bec782faaba88e4cf4f6870c77e290a0923e6c2538e71bcfd070d1a417"
+      "sourceHash": "6f28e422edf7f3497a4c73bbf0e3696d27fcfcc323d0c5d4a220bd7668ccd1d0"
     }
   },
   "repo canary status": {
@@ -306,7 +306,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "6383f0bec782faaba88e4cf4f6870c77e290a0923e6c2538e71bcfd070d1a417"
+      "sourceHash": "6f28e422edf7f3497a4c73bbf0e3696d27fcfcc323d0c5d4a220bd7668ccd1d0"
     }
   },
   "repo canary weight": {
@@ -337,7 +337,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "6383f0bec782faaba88e4cf4f6870c77e290a0923e6c2538e71bcfd070d1a417"
+      "sourceHash": "6f28e422edf7f3497a4c73bbf0e3696d27fcfcc323d0c5d4a220bd7668ccd1d0"
     }
   },
   "repo cat": {
@@ -368,7 +368,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "9b7406537d818847209582ea49977f965be3f63238b23c05a42f47a248489693"
+      "sourceHash": "781fc9b1962ee0ca37ae9cdbac338b80c16dd8d5779759536c99e7a2107e7601"
     }
   },
   "repo checkout": {
@@ -399,7 +399,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "2fd1e3f6f118684c29c18e077705a625784f8ac5ee2ed6a395c40bda66eedae7"
+      "sourceHash": "d560e712564287ef85b80cf80c3c275a1053535a1b2f807c203e6fb50f126d88"
     }
   },
   "repo commit": {
@@ -430,7 +430,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "2fd1e3f6f118684c29c18e077705a625784f8ac5ee2ed6a395c40bda66eedae7"
+      "sourceHash": "d560e712564287ef85b80cf80c3c275a1053535a1b2f807c203e6fb50f126d88"
     }
   },
   "repo create": {
@@ -461,7 +461,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "364fab825122d58bd910323faca0904b4720ccb1fa09e0448249507e744d4ebc"
+      "sourceHash": "f514abcbcd1e0a25c9fb28bfe2e7be50b5cdf5089fba99432133eb51175250a7"
     }
   },
   "repo delete": {
@@ -492,7 +492,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "364fab825122d58bd910323faca0904b4720ccb1fa09e0448249507e744d4ebc"
+      "sourceHash": "f514abcbcd1e0a25c9fb28bfe2e7be50b5cdf5089fba99432133eb51175250a7"
     }
   },
   "repo diff": {
@@ -523,7 +523,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "4f3c69b1c6747d032886865c68e3909563a2bfa0b3e3047362b5629ed41679d4"
+      "sourceHash": "9f7812bc977d71b4bf25351135688daf521a5335e109c3f464b13ee58e1c32ee"
     }
   },
   "repo down": {
@@ -554,7 +554,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "136a47d10b91adc6bc4771ff26a93b0eb02942193beb3fedb6967963615fdfe0"
+      "sourceHash": "2cc238b625b414f537c5a4d95b71058c7d3ed76ce7f65396d2c090236c3355f5"
     }
   },
   "repo exec": {
@@ -585,7 +585,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "c416ee4fe4beb8f220e81560feb9aae7f06896d1f5d4bb1655febff49ecf9658"
+      "sourceHash": "5469bd1498713bd316b86ea972f679293487ff58dca25a3067d2125647cd0869"
     }
   },
   "repo expand": {
@@ -616,7 +616,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "956f03ff214f0cb35b1c150fc71103f7fb8f49b9ac3911b70b2bf68ff7e61cd9"
+      "sourceHash": "5bf263354b0e789373eaac41870259bba8d880c601234739e7265a966d6734be"
     }
   },
   "repo flows": {
@@ -647,7 +647,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "6e76616c80accd219fa752b1e99b306da708e009c9724134f6ea361b5dfe4ee1"
+      "sourceHash": "6d5d383510a098c4ff1d4ff555355bf5df4176d8b268d735d074c3a9fc74662e"
     }
   },
   "repo fork": {
@@ -678,7 +678,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "e60ecf697d20493a3a20990379129b35735f34ee4b4d9af0e94c3c00f23cca9c"
+      "sourceHash": "c088b9c55986eddc4ea94efce5123b1e419b0a5c88eb75d0ee973b20901b58b3"
     }
   },
   "repo freeze": {
@@ -709,7 +709,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "c04d7d142b85d9f4d71b124bca1579bb7e3ecf8fce57bd8114264c0c0a6cc792"
+      "sourceHash": "291a3b62b477cab55c5dc5ae67adcdff81094760d99187b992cb0be8f4f81675"
     }
   },
   "repo gc": {
@@ -740,7 +740,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "fab7bcc91aef57f615aa3abc70d56e87e129279b9b54a618d27f3eeab624fe48"
+      "sourceHash": "cbb6b72c90ac95d5719dff33936a8f86760d0c3977c0337d6614885896a273d1"
     }
   },
   "repo gpu grant": {
@@ -771,7 +771,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "0670700696d061219f342ca3c9fa0dcde0536342ef230498cece0ed065528278"
+      "sourceHash": "2e1e5aecf2c9a8de5718768bfc980eca421c101e6bc614af7a8e9a29cccc31ad"
     }
   },
   "repo gpu revoke": {
@@ -802,7 +802,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "0670700696d061219f342ca3c9fa0dcde0536342ef230498cece0ed065528278"
+      "sourceHash": "2e1e5aecf2c9a8de5718768bfc980eca421c101e6bc614af7a8e9a29cccc31ad"
     }
   },
   "repo health": {
@@ -833,7 +833,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "c5c4587f949a64b0a5a4d8fbadd1e6457714d5bddf5ddc249114375f2c22789e"
+      "sourceHash": "4bb222c75ed89422e4b6d34cc7ed6c9ed67e44a5facfd0fcd99fca7d26ff34f4"
     }
   },
   "repo list": {
@@ -864,7 +864,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "136a47d10b91adc6bc4771ff26a93b0eb02942193beb3fedb6967963615fdfe0"
+      "sourceHash": "2cc238b625b414f537c5a4d95b71058c7d3ed76ce7f65396d2c090236c3355f5"
     }
   },
   "repo log": {
@@ -895,7 +895,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "2fd1e3f6f118684c29c18e077705a625784f8ac5ee2ed6a395c40bda66eedae7"
+      "sourceHash": "d560e712564287ef85b80cf80c3c275a1053535a1b2f807c203e6fb50f126d88"
     }
   },
   "repo logs": {
@@ -926,7 +926,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "c416ee4fe4beb8f220e81560feb9aae7f06896d1f5d4bb1655febff49ecf9658"
+      "sourceHash": "5469bd1498713bd316b86ea972f679293487ff58dca25a3067d2125647cd0869"
     }
   },
   "repo merge": {
@@ -957,7 +957,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "2fd1e3f6f118684c29c18e077705a625784f8ac5ee2ed6a395c40bda66eedae7"
+      "sourceHash": "d560e712564287ef85b80cf80c3c275a1053535a1b2f807c203e6fb50f126d88"
     }
   },
   "repo migrate": {
@@ -988,7 +988,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "dbe6fd3c232f596cc7370f46ee2e9321498d90562edfbc2f3c25b3e51440b3e6"
+      "sourceHash": "0538d8e795ebeafaa49aed724622a12d053234c4f7ad9393a3ba11acd1dd36d0"
     }
   },
   "repo opens": {
@@ -1019,7 +1019,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "6e76616c80accd219fa752b1e99b306da708e009c9724134f6ea361b5dfe4ee1"
+      "sourceHash": "6d5d383510a098c4ff1d4ff555355bf5df4176d8b268d735d074c3a9fc74662e"
     }
   },
   "repo policy get": {
@@ -1050,7 +1050,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "7c32e28b8286f93d3013366a995706f4b5c834b3f1d37a7fd3a6bf26bd39aaef"
+      "sourceHash": "26d20f1583b71c8c0f4ec042d46f5624c5d4044ef8e99cc4934aa317313b55c6"
     }
   },
   "repo policy set": {
@@ -1081,7 +1081,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "7c32e28b8286f93d3013366a995706f4b5c834b3f1d37a7fd3a6bf26bd39aaef"
+      "sourceHash": "26d20f1583b71c8c0f4ec042d46f5624c5d4044ef8e99cc4934aa317313b55c6"
     }
   },
   "repo privilege grant": {
@@ -1112,7 +1112,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "a647bbc71d4a0c38084957360ae87a23f2db7489976bb9de3412a0830664efe9"
+      "sourceHash": "ed61b010ad9f6d7ab1f3a95ec7a491e4d1a081fef53f20fa08e87095e9318eb5"
     }
   },
   "repo privilege revoke": {
@@ -1143,7 +1143,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "a647bbc71d4a0c38084957360ae87a23f2db7489976bb9de3412a0830664efe9"
+      "sourceHash": "ed61b010ad9f6d7ab1f3a95ec7a491e4d1a081fef53f20fa08e87095e9318eb5"
     }
   },
   "repo privilege show": {
@@ -1174,7 +1174,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "a647bbc71d4a0c38084957360ae87a23f2db7489976bb9de3412a0830664efe9"
+      "sourceHash": "ed61b010ad9f6d7ab1f3a95ec7a491e4d1a081fef53f20fa08e87095e9318eb5"
     }
   },
   "repo promote": {
@@ -1205,7 +1205,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "83ad04466d62f2e3fab54bfa8ba8da26f225b998bcc370851796c958f53c84fd"
+      "sourceHash": "e07f28ec4cb6a587570bfd9fc0a47e9473191e3e0a059745b50ad031c28169d8"
     }
   },
   "repo prune": {
@@ -1236,7 +1236,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "c96a0af4493197ebcae570a1767e6947b6d044c59d14c21f5940d0466d5ec1a5"
+      "sourceHash": "48a867a81f0012170a99fbf04261c9d28bd55ed40e4127448e4e83f176bcd0c1"
     }
   },
   "repo pull": {
@@ -1267,7 +1267,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "27b07a6f283887c3c0e5b30b4ca0fbeba742141052ad3e87738e1ed9459034cd"
+      "sourceHash": "4c3fa0d45f93302a9da79325eaa75f9a5bb0940102bd468f424c03359316e225"
     }
   },
   "repo push": {
@@ -1298,7 +1298,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "27b07a6f283887c3c0e5b30b4ca0fbeba742141052ad3e87738e1ed9459034cd"
+      "sourceHash": "4c3fa0d45f93302a9da79325eaa75f9a5bb0940102bd468f424c03359316e225"
     }
   },
   "repo repair": {
@@ -1329,7 +1329,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "5b3ed25642f82780dcb369b956a9234e9a8e6801a1354113e56ba7db8fdf1d4d"
+      "sourceHash": "2566b82b48a2e67c915c963c5f856ea11c9ad69a8722992b6655c4b8cbd0131d"
     }
   },
   "repo replicate refresh": {
@@ -1360,7 +1360,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "0b7a65516aa7f79d6972a19e15507d7ccb09614d1c3077bf90d4f1df81220c96"
+      "sourceHash": "ae374fcb825a5641f333c01311dd0a9335c13ded1534a9e1a33c086483c49597"
     }
   },
   "repo replicate remove": {
@@ -1391,7 +1391,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "0b7a65516aa7f79d6972a19e15507d7ccb09614d1c3077bf90d4f1df81220c96"
+      "sourceHash": "ae374fcb825a5641f333c01311dd0a9335c13ded1534a9e1a33c086483c49597"
     }
   },
   "repo replicate status": {
@@ -1422,7 +1422,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "0b7a65516aa7f79d6972a19e15507d7ccb09614d1c3077bf90d4f1df81220c96"
+      "sourceHash": "ae374fcb825a5641f333c01311dd0a9335c13ded1534a9e1a33c086483c49597"
     }
   },
   "repo resize": {
@@ -1453,7 +1453,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "956f03ff214f0cb35b1c150fc71103f7fb8f49b9ac3911b70b2bf68ff7e61cd9"
+      "sourceHash": "5bf263354b0e789373eaac41870259bba8d880c601234739e7265a966d6734be"
     }
   },
   "repo route reset": {
@@ -1484,7 +1484,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "c04d7d142b85d9f4d71b124bca1579bb7e3ecf8fce57bd8114264c0c0a6cc792"
+      "sourceHash": "291a3b62b477cab55c5dc5ae67adcdff81094760d99187b992cb0be8f4f81675"
     }
   },
   "repo route switch": {
@@ -1515,7 +1515,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "c04d7d142b85d9f4d71b124bca1579bb7e3ecf8fce57bd8114264c0c0a6cc792"
+      "sourceHash": "291a3b62b477cab55c5dc5ae67adcdff81094760d99187b992cb0be8f4f81675"
     }
   },
   "repo secret get": {
@@ -1546,7 +1546,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-08",
-      "sourceHash": "c2fc7a88891ac59db4e846e58aa90956edf2c2dd1d428e1fe74127838775cfa3"
+      "sourceHash": "3ec1da6403c0abb98a5309c21fba7ab0af59db7d56c67c09d248f880bb7ab134"
     }
   },
   "repo secret list": {
@@ -1577,7 +1577,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-08",
-      "sourceHash": "c2fc7a88891ac59db4e846e58aa90956edf2c2dd1d428e1fe74127838775cfa3"
+      "sourceHash": "3ec1da6403c0abb98a5309c21fba7ab0af59db7d56c67c09d248f880bb7ab134"
     }
   },
   "repo status": {
@@ -1608,7 +1608,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "136a47d10b91adc6bc4771ff26a93b0eb02942193beb3fedb6967963615fdfe0"
+      "sourceHash": "2cc238b625b414f537c5a4d95b71058c7d3ed76ce7f65396d2c090236c3355f5"
     }
   },
   "repo thaw": {
@@ -1639,7 +1639,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "c04d7d142b85d9f4d71b124bca1579bb7e3ecf8fce57bd8114264c0c0a6cc792"
+      "sourceHash": "291a3b62b477cab55c5dc5ae67adcdff81094760d99187b992cb0be8f4f81675"
     }
   },
   "repo trim": {
@@ -1670,7 +1670,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "32f86f5944a69bd88dc7ecfa7a291cf525993e5d9ac9c5477489a874fd251e63"
+      "sourceHash": "c168b2f6a5c5531155582dc359b2add7b07fb86ed6f2b07b8f1ee065669ac502"
     }
   },
   "repo up": {
@@ -1701,7 +1701,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "136a47d10b91adc6bc4771ff26a93b0eb02942193beb3fedb6967963615fdfe0"
+      "sourceHash": "2cc238b625b414f537c5a4d95b71058c7d3ed76ce7f65396d2c090236c3355f5"
     }
   }
 }

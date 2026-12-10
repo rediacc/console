@@ -30,9 +30,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "688723c817809885ab01ee69100ad5b8abee067d6f719a61518de15f50d66d51"
+        "sourceHash": "0fd1a77cdf7ff302792b725fc4d654f9017fbd22a11f57259d68e6ee3d7b8dd2"
       },
-      "sourcesHash": "0c6fbf8f2e63977bdedbb137e6043c0f510e521f455db890a14976b3670928bb"
+      "sourcesHash": "9e0593794c66d425a87d0d90b9196ddee6b8d9462b0e22b435f82197749d19e2"
     },
     "advisory list": {
       "purpose": "Lists the curated advisories, one row each with its id and title.",
@@ -62,9 +62,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "688723c817809885ab01ee69100ad5b8abee067d6f719a61518de15f50d66d51"
+        "sourceHash": "0fd1a77cdf7ff302792b725fc4d654f9017fbd22a11f57259d68e6ee3d7b8dd2"
       },
-      "sourcesHash": "11f0a11b23840f254298a0703b16644a209ec50ab96b67f6a211d186fe2451de"
+      "sourcesHash": "4438b3a06ac2655ff49756e243379c7e126e71a36dae00fe94d4e6ad0e467664"
     },
     "advisory show": {
       "purpose": "Shows one curated advisory in full: what it covers and what to do.",
@@ -94,9 +94,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "688723c817809885ab01ee69100ad5b8abee067d6f719a61518de15f50d66d51"
+        "sourceHash": "0fd1a77cdf7ff302792b725fc4d654f9017fbd22a11f57259d68e6ee3d7b8dd2"
       },
-      "sourcesHash": "2022a95c979b77115b2e2167ac384d7199860fd7b184b6be79361cfff4f9b452"
+      "sourcesHash": "0ac5caf695258b72617367966eaf879cda0776b9f4c985a7f5087988bbbdf200"
     },
     "backup browse": {
       "purpose": "Lists the files inside a repository or, with the at option, inside a stored backup snapshot.",
@@ -126,9 +126,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "b64d9d609e3bbebd1e7080e93e62d3c6c5f724d7bb363cb4aa297dde0166d5ef"
+        "sourceHash": "72a5371637fde9e950b4479307ec2e9045ab4f49eb661e3b0c3592e93dbbbfa7"
       },
-      "sourcesHash": "a62e1536967329cf6b399a2474753c8c3549f5099be3703905be37a8370fb8cd"
+      "sourcesHash": "26fae491c7285e51e95dd89e5d18810fb15f4a213eea45184fc2e2d9fd12e516"
     },
     "backup cancel": {
       "purpose": "Cancels a backup that is currently running on a remote machine.",
@@ -158,9 +158,9 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-09",
-        "sourceHash": "f7614b1d1d604d39fde06499b790e13b1f4f9fdcbd4a8098f084256b58a92704"
+        "sourceHash": "9d941f75f3103a34dad86517368377f288adaddbbb5eb2a2d6a64d32dde26c4a"
       },
-      "sourcesHash": "f232fb95ed2bdc0d5796a6998c3abfa7aa4393e4627de04e06745b67f598b11b"
+      "sourcesHash": "1f5dd18a66edd9e72f4b4ba7dc5b4eb7597a3c1e31bfdcf01ac7d62c795451ec"
     },
     "backup check": {
       "purpose": "Proves a stored snapshot opens with the passphrase by restoring a single file from it.",
@@ -190,9 +190,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "b3f08800e744bebdf087c0c6b60d2ce811ab20bc2391c591e384a80304a763d4"
+        "sourceHash": "8d3fc439b6fcecc03cfc9692a7529b1276791da263af90c8f94e4a04a09e1c3f"
       },
-      "sourcesHash": "fde2968c3d7acbbc2d99ecb4d98cfbf114fedb05dc14314b8f5e848386de0319"
+      "sourcesHash": "42ca0e0bb97007325b1b42f61287937ff86db211309f38aa58cbe0c66b08dc96"
     },
     "backup immutability show": {
       "purpose": "Shows the delayed deletion window currently in force for stored backups.",
@@ -222,9 +222,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "b0147af98c1910fcc80b2fa5f0ae0c4b30ede9ad98817604026cc7e277293244"
+        "sourceHash": "803227c34d2a8bf184056e3b53804e343b7eaf893508d651ba33a4a104d1ef8d"
       },
-      "sourcesHash": "79935f9408ce5b2cdc381e19ec07c024dc3715bfdd64ddf7449493907425f73c"
+      "sourcesHash": "160e6d5d35090562a1912d49e9828aae0555ddaf8e0372032601a6b9aa14b480"
     },
     "backup list": {
       "purpose": "Lists the backup artifacts that exist on a machine.",
@@ -254,9 +254,9 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-09",
-        "sourceHash": "d770c44181ede91ba00517d42b75424235551a77b91ad4d018aa1ccc0ffcb372"
+        "sourceHash": "8805f1648ec917673e3556f1dfa7b68395ea0d136effae1469b3ad03eae02ff4"
       },
-      "sourcesHash": "bf29b8d8015422e0ab24c383d876bdacf58e3eb32c643a05687618dcd43888a1"
+      "sourcesHash": "3856df041f1623902f4dbde40d420154ccece9b1805cf44e67ce088db8d4cbb9"
     },
     "backup manifests": {
       "purpose": "Lists the backup snapshot manifests the server has recorded.",
@@ -286,9 +286,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "b64d9d609e3bbebd1e7080e93e62d3c6c5f724d7bb363cb4aa297dde0166d5ef"
+        "sourceHash": "72a5371637fde9e950b4479307ec2e9045ab4f49eb661e3b0c3592e93dbbbfa7"
       },
-      "sourcesHash": "fdfb125fb83c009ce60faecc47b529f9a172a3e7e377249a3a8f1052301f70a5"
+      "sourcesHash": "b6f4da8eef5739b29f47eb11747da23a57e9d162de7ce4b46d3eaa0446564d93"
     },
     "backup reconcile": {
       "purpose": "Resets a repository's stored bytes ledger to what the store actually holds. Never deletes a chunk.",
@@ -318,9 +318,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "1591d874eea7f4ba50fecec3470375afc4f9e7cd0787fca4cea09dd02803ed22"
+        "sourceHash": "426328cff7dbe1a4cc84352a393d49dd038042a977cdb9f3d680c97da32933f3"
       },
-      "sourcesHash": "16f95bf8b65895ac6d87bfb9d84133f137a0bbaf77f715febb4f098a363357b2"
+      "sourcesHash": "370430bbb5201706ab0b667408f19218510a20b6b56df17aae8eb54009a69cd9"
     },
     "backup repair": {
       "purpose": "Re-uploads chunks the store lost or holds wrong, using this machine's anchor.",
@@ -350,9 +350,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "1a3132b26db78168c474fd9724c7bdced0b3e0b9bb802dac63b0920d45fe33c6"
+        "sourceHash": "b9f4540fcbeb2c95fb5f0a1e34fa90e28f3c8c194e09fd144458be797ece63af"
       },
-      "sourcesHash": "f85966ba488185adfccb8f9b0cdfd5f2fd993c9209fc89f157656d351c94ebe7"
+      "sourcesHash": "3bd0cc7083f780de79f4602491e6b2c2e610dd3349be2826a23539d960ede2bd"
     },
     "backup restore": {
       "purpose": "Turns a backup artifact into a live repository, optionally under a new name or on another machine.",
@@ -382,9 +382,9 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-09",
-        "sourceHash": "d770c44181ede91ba00517d42b75424235551a77b91ad4d018aa1ccc0ffcb372"
+        "sourceHash": "8805f1648ec917673e3556f1dfa7b68395ea0d136effae1469b3ad03eae02ff4"
       },
-      "sourcesHash": "6a0c1f014e3b6758c2ee9cec770d55b8e6f92246d401e5ab5ed9888d9421d6b9"
+      "sourcesHash": "24c132ea2c7371d3128d163acbe0c379dd0b146995e9d09d09e9413088fe77f8"
     },
     "backup retention preview": {
       "purpose": "Shows which snapshots the next retention sweep would delete and how much space that frees.",
@@ -414,9 +414,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "0fa0e4f7cb6d878f8688dd3bb51e1a39f2a1a554a7d9c640d64e9c2d4a10e6d6"
+        "sourceHash": "9e13bfa367d4a778e3b984521e8f55c30c68eb7f88607147a460497782b48194"
       },
-      "sourcesHash": "d45f834c0ec4cd54418f241b8f8119c3a0942230ddad1ba0d83701d2682e8cbd"
+      "sourcesHash": "facaba039ad8e324099d525c9741fbafa6c961b66ed028382ae1da309ecc0848"
     },
     "backup run": {
       "purpose": "Runs a backup of a repository right now instead of waiting for its schedule.",
@@ -446,9 +446,9 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-09",
-        "sourceHash": "f7614b1d1d604d39fde06499b790e13b1f4f9fdcbd4a8098f084256b58a92704"
+        "sourceHash": "9d941f75f3103a34dad86517368377f288adaddbbb5eb2a2d6a64d32dde26c4a"
       },
-      "sourcesHash": "be90bb0d034bb4d790c42bed4b8c86897c6b9f256b3a442d6b4ffee239bafc49"
+      "sourcesHash": "9e2a9e9c784eefa0f33f3bca5e80d0cb6a533a84da0ec53ba28f651f4bb81fed"
     },
     "backup schedule": {
       "purpose": "Deploys a machine's backup schedule to the machine as systemd timers.",
@@ -478,9 +478,9 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-09",
-        "sourceHash": "f7614b1d1d604d39fde06499b790e13b1f4f9fdcbd4a8098f084256b58a92704"
+        "sourceHash": "9d941f75f3103a34dad86517368377f288adaddbbb5eb2a2d6a64d32dde26c4a"
       },
-      "sourcesHash": "90bd6e28d942d4accb320159968000e6ef59686ba26c4a6c9bedb2b9f406c5aa"
+      "sourcesHash": "924f0eb3e7d3c6ebaed92d5ba4e90bb2152717bce1e226c1dbce22d3dc6e342b"
     },
     "backup snapshot": {
       "purpose": "Uploads a chunk store snapshot: a full inventory first, then only the changed cells.",
@@ -510,9 +510,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "5c5bdf38b5f339696fbd4f92c8a40e69f71cb3bc541a724d129136ac74f82e72"
+        "sourceHash": "16e49a1b664a52529a18fe883d2ec0c96dc0c7dc50916d018d34c0e3f75d925b"
       },
-      "sourcesHash": "9e14957f2afb81c533ad0d83a45859be0e45bcd59f0baa8214f62484cea6c49b"
+      "sourcesHash": "94cb2f368e96d9b4728fb29e07259790f1a3568e846f47e16630b7431ca1511b"
     },
     "backup status": {
       "purpose": "Shows the backup status and the timer state on a remote machine.",
@@ -542,9 +542,9 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-09",
-        "sourceHash": "f7614b1d1d604d39fde06499b790e13b1f4f9fdcbd4a8098f084256b58a92704"
+        "sourceHash": "9d941f75f3103a34dad86517368377f288adaddbbb5eb2a2d6a64d32dde26c4a"
       },
-      "sourcesHash": "58c10db5767b9f2aa1b8d3671b21e86899fe97318dc3e7196db1b5473bb13d72"
+      "sourcesHash": "70992f7f55a963f4c236776c57e7243902bb7dc5206019d94ec4dfa11bd3fe16"
     },
     "backup strategy bind": {
       "purpose": "Binds a backup strategy to a machine so its schedule is deployed there.",
@@ -574,9 +574,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "4026640564370f391234845cde904dd82950d07dd1655efaa1b91465ce036feb"
+        "sourceHash": "a20a24e31dda668fa881cb9f0bb9b054d2c9b64a4213450606798abd47cb76cd"
       },
-      "sourcesHash": "781c212a5f4fa4035dd6e33416e04ef6d2c781b4fab88c0f3e9173102d1fbd62"
+      "sourcesHash": "f07145480f5375648be06978f1fb471dc51d1db15b3c70d93b5b44e7935c1b7a"
     },
     "backup strategy list": {
       "purpose": "Lists every backup strategy that is defined.",
@@ -606,9 +606,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "4026640564370f391234845cde904dd82950d07dd1655efaa1b91465ce036feb"
+        "sourceHash": "a20a24e31dda668fa881cb9f0bb9b054d2c9b64a4213450606798abd47cb76cd"
       },
-      "sourcesHash": "721d8940435360e20ba14ea99268635c852d371b5bb2b1ef6a3f474898ec1720"
+      "sourcesHash": "d5015c18e4feae836d5fe7a3ff1ee4181eb23eea241ba0e43306c00ad4846c36"
     },
     "backup strategy remove": {
       "purpose": "Removes a backup strategy or one of its destinations.",
@@ -638,9 +638,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "4026640564370f391234845cde904dd82950d07dd1655efaa1b91465ce036feb"
+        "sourceHash": "a20a24e31dda668fa881cb9f0bb9b054d2c9b64a4213450606798abd47cb76cd"
       },
-      "sourcesHash": "1df15d8ea9672a90c03f1378a30cad4119da5dbc5897b3e9abc1798ba6986bd7"
+      "sourcesHash": "fc4bd033085d0813a57a6f1478edb996691726476ce45fc3c1ca19c02bcc48d4"
     },
     "backup strategy set": {
       "purpose": "Creates a backup strategy or updates an existing one: destinations, schedule and retention.",
@@ -670,9 +670,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "4026640564370f391234845cde904dd82950d07dd1655efaa1b91465ce036feb"
+        "sourceHash": "a20a24e31dda668fa881cb9f0bb9b054d2c9b64a4213450606798abd47cb76cd"
       },
-      "sourcesHash": "e2f3031d9201a34d926a16037b61f058ad0d31f1dffc54166b2f04e7c2a6780e"
+      "sourcesHash": "d7d8274dc48eecf68216e5d0ab66d5651496aca607e417d8052d81354ae572e7"
     },
     "backup strategy show": {
       "purpose": "Shows the details of one backup strategy.",
@@ -702,9 +702,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "4026640564370f391234845cde904dd82950d07dd1655efaa1b91465ce036feb"
+        "sourceHash": "a20a24e31dda668fa881cb9f0bb9b054d2c9b64a4213450606798abd47cb76cd"
       },
-      "sourcesHash": "82072d927dc37b53e99d57c2e8eecb49d029938b50bf32265d1ffbbfd365b4a5"
+      "sourcesHash": "72c5afe7dffb2372d060238c129dd81aa806d6e153e9102857d6f9ef4af7adfa"
     },
     "backup strategy unbind": {
       "purpose": "Unbinds a backup strategy from a machine so its schedule stops being deployed there.",
@@ -734,9 +734,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "4026640564370f391234845cde904dd82950d07dd1655efaa1b91465ce036feb"
+        "sourceHash": "a20a24e31dda668fa881cb9f0bb9b054d2c9b64a4213450606798abd47cb76cd"
       },
-      "sourcesHash": "beec157ace40e065b737c638511cab30cc8640c0c6ad2f25da975f2987cb9672"
+      "sourcesHash": "2db86294acb01fbcce5a1d86c1b06b41ef9a4d80bd67956933eed899bae0a621"
     },
     "backup toc-key sync": {
       "purpose": "Installs a repository's listing key on its machine, or replaces a different one.",
@@ -766,9 +766,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "2231b0cf8c94a6f613f4bf54b7231dc231e6497a13b47c68b060e8cf06d990e7"
+        "sourceHash": "2fba3dbf02776d17ec586d74cba1182423232a9569555639303575cdce095105"
       },
-      "sourcesHash": "dabaaad02eef56b3d1a5722c72c35864e3e62ae9af3fbca4469ca935b4202313"
+      "sourcesHash": "33f1958f089f6ec83c07b9ea42fa639c91108e523bfb7ae34fe92c1b30499d97"
     },
     "backup undelete": {
       "purpose": "Cancels a delayed snapshot delete before it takes effect.",
@@ -798,9 +798,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "b0147af98c1910fcc80b2fa5f0ae0c4b30ede9ad98817604026cc7e277293244"
+        "sourceHash": "803227c34d2a8bf184056e3b53804e343b7eaf893508d651ba33a4a104d1ef8d"
       },
-      "sourcesHash": "3fbee745cd0936dc98ee9aad0c6650058837ded838b64732c2e6a0f2446e48c6"
+      "sourcesHash": "3651fb2507f8fd308b126a712ccde74a8f5efb6f428607934b570cf19c91d5be"
     },
     "backup usage": {
       "purpose": "Shows backup storage quota, stored bytes and the usage of each repository.",
@@ -830,9 +830,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "b64d9d609e3bbebd1e7080e93e62d3c6c5f724d7bb363cb4aa297dde0166d5ef"
+        "sourceHash": "72a5371637fde9e950b4479307ec2e9045ab4f49eb661e3b0c3592e93dbbbfa7"
       },
-      "sourcesHash": "5b9624941df134639258b897ebd2a0d93e73a168a36fff98f044ecb58b0b76fd"
+      "sourcesHash": "d0bf3b4a058b7522e72e97602597baa3ad9dc4cb2066feb264765abc44b767e2"
     },
     "backup verify": {
       "purpose": "Verifies a repository's backup anchor against the chunk store.",
@@ -862,9 +862,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "b64d9d609e3bbebd1e7080e93e62d3c6c5f724d7bb363cb4aa297dde0166d5ef"
+        "sourceHash": "72a5371637fde9e950b4479307ec2e9045ab4f49eb661e3b0c3592e93dbbbfa7"
       },
-      "sourcesHash": "ed96838d34f5ae8fbe6792c743fd8e7ee655b5a1d0d30d6a40b3c1f819cd6407"
+      "sourcesHash": "c2dc9d47a8ea7d3e7f9585ddeeb3ad8b0d1fe2f88bbd525bb4edef18829827b5"
     },
     "cluster create": {
       "purpose": "Provisions a cluster from its configuration.",
@@ -894,9 +894,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "2be6b4782720793a243bfd33a3cf6fb7ce4cffd033840fe142625e2603630bcb"
+        "sourceHash": "c2dc371f03752bf1ce530d862c7def861d673b7844b37eb6e4f50eecf09a4014"
       },
-      "sourcesHash": "b509e6358db5ed768e95f2e91afdeb8e183fff3efba2d35c1bb7b30606f94588"
+      "sourcesHash": "4f95a3d32648465d461ad772a1628286442cb151bcdc6a4af742871b1c7d2848"
     },
     "cluster destroy": {
       "purpose": "Destroys a cluster together with all of its members.",
@@ -926,9 +926,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "2be6b4782720793a243bfd33a3cf6fb7ce4cffd033840fe142625e2603630bcb"
+        "sourceHash": "c2dc371f03752bf1ce530d862c7def861d673b7844b37eb6e4f50eecf09a4014"
       },
-      "sourcesHash": "cec320f5b2f0e6f134eb854ee7b02530d2e4a4604f767cdcd5f9549a03573a3f"
+      "sourcesHash": "77d97d310fb607ed24efef884d915f6d76428bb7d9a80216c4b9f01db3fb709a"
     },
     "cluster evict": {
       "purpose": "Removes one node from its cluster.",
@@ -958,9 +958,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "2be6b4782720793a243bfd33a3cf6fb7ce4cffd033840fe142625e2603630bcb"
+        "sourceHash": "c2dc371f03752bf1ce530d862c7def861d673b7844b37eb6e4f50eecf09a4014"
       },
-      "sourcesHash": "1ad0e959c6b865ee586c1298e390fc08418edcafb4d7f834594f32d5a63cc770"
+      "sourcesHash": "6ad24f099d8633257cbf876f4d8bf962f6202143643b1c17f3f63773e92f69aa"
     },
     "cluster fork": {
       "purpose": "Clones a whole cluster together with its data.",
@@ -990,9 +990,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "2be6b4782720793a243bfd33a3cf6fb7ce4cffd033840fe142625e2603630bcb"
+        "sourceHash": "c2dc371f03752bf1ce530d862c7def861d673b7844b37eb6e4f50eecf09a4014"
       },
-      "sourcesHash": "647048f9e9aefb9869f1c7b47fc6eea4cdfb5589cdd4e52cd67a1b9a4fc39c6e"
+      "sourcesHash": "5ec993209c8a601158b35f3a1cc595eadbfe865482aab43c7fa0a6c2a51b608a"
     },
     "cluster join": {
       "purpose": "Adds a machine to a cluster as an agent.",
@@ -1022,9 +1022,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "2be6b4782720793a243bfd33a3cf6fb7ce4cffd033840fe142625e2603630bcb"
+        "sourceHash": "c2dc371f03752bf1ce530d862c7def861d673b7844b37eb6e4f50eecf09a4014"
       },
-      "sourcesHash": "01de7e13dd58c21bf7b4af6ff36bab27db5c19fb933b4ee3aec6b3a481365fdc"
+      "sourcesHash": "b9e662c844c83d093d957a528acac330ff0dda15dd5ea1b15d8668fb45946b11"
     },
     "cluster migrate": {
       "purpose": "Moves a whole cluster to another place.",
@@ -1054,9 +1054,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "2be6b4782720793a243bfd33a3cf6fb7ce4cffd033840fe142625e2603630bcb"
+        "sourceHash": "c2dc371f03752bf1ce530d862c7def861d673b7844b37eb6e4f50eecf09a4014"
       },
-      "sourcesHash": "0dae1bcf040da0e95469f0b89f89576df4d9f6fb18f8c05809f4f484d577e86d"
+      "sourcesHash": "4b1abe3b2e05cdc4121282d6f5941fb7c5d9867e2a7a4bf63223047b5b1b2e11"
     },
     "cluster rehearse": {
       "purpose": "Boots an ephemeral throwaway fork of a cluster, health gates it, then discards it.",
@@ -1086,9 +1086,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "2be6b4782720793a243bfd33a3cf6fb7ce4cffd033840fe142625e2603630bcb"
+        "sourceHash": "c2dc371f03752bf1ce530d862c7def861d673b7844b37eb6e4f50eecf09a4014"
       },
-      "sourcesHash": "38ddc655f482c35ac75fa003460f4a90dbbe93f14057150e439a9a6a059b2bfe"
+      "sourcesHash": "b6ebeb5a0ece4a894fb34d6d28d94273298c802ea6adea23488fc601da91b3d3"
     },
     "cluster scale": {
       "purpose": "Scales a cluster pool up or down.",
@@ -1118,9 +1118,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "2be6b4782720793a243bfd33a3cf6fb7ce4cffd033840fe142625e2603630bcb"
+        "sourceHash": "c2dc371f03752bf1ce530d862c7def861d673b7844b37eb6e4f50eecf09a4014"
       },
-      "sourcesHash": "a36bd9fd53268c41b277b06e2aaaacffa90b530943d6833a50878760a6d2ca64"
+      "sourcesHash": "16d8140870bf255aecaca86930f48250a61a620a33083a1e67edc1a232079a83"
     },
     "cluster snapshot create": {
       "purpose": "Takes a snapshot of a whole cluster.",
@@ -1150,9 +1150,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "2be6b4782720793a243bfd33a3cf6fb7ce4cffd033840fe142625e2603630bcb"
+        "sourceHash": "c2dc371f03752bf1ce530d862c7def861d673b7844b37eb6e4f50eecf09a4014"
       },
-      "sourcesHash": "20763507236d2150d9bc38117ab59a2f376908b61d989f455109ef88f07b5f75"
+      "sourcesHash": "940ee629f059e60140bfd780ed1800a76e1d4ea55799a132d924555c63910074"
     },
     "cluster snapshot list": {
       "purpose": "Lists the snapshots of a cluster.",
@@ -1182,9 +1182,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "2be6b4782720793a243bfd33a3cf6fb7ce4cffd033840fe142625e2603630bcb"
+        "sourceHash": "c2dc371f03752bf1ce530d862c7def861d673b7844b37eb6e4f50eecf09a4014"
       },
-      "sourcesHash": "7fa73042e8aa212d660034cda3f2f466e15222d3818ed2debbe5fd842002b53f"
+      "sourcesHash": "1a752df180e59b9fbec29e9555a5b82583f285ce0a9169092ff072dc6903f983"
     },
     "cluster status": {
       "purpose": "Shows the clusters and their pools.",
@@ -1214,9 +1214,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "2be6b4782720793a243bfd33a3cf6fb7ce4cffd033840fe142625e2603630bcb"
+        "sourceHash": "c2dc371f03752bf1ce530d862c7def861d673b7844b37eb6e4f50eecf09a4014"
       },
-      "sourcesHash": "4514e46e0af30629a320c1041803fdc4678291d3020fe9409d484de5b956dd5b"
+      "sourcesHash": "231796dd0d3d3a8fcc4fb3ddab27a518d3a0e10ea5458a60be575db14521a9ba"
     },
     "config access list": {
       "purpose": "Lists the access keys of the config.",
@@ -1246,9 +1246,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "d4638cbfbb5cef6286c612c4391113ec68734e71d40e2817823cce40674ecf35"
+        "sourceHash": "2087d92de7fe87701a7a5d82475cd6835a6eef6f1516cb4b363ad479332693f4"
       },
-      "sourcesHash": "8f1883b95324ca1b59a45409fb498e24ccf44ed17a4c884ed9a5b0cbe953c4e5"
+      "sourcesHash": "866a868f0ffaef91a31dbc5275398707ff01a259db62d041391c2479e7601d50"
     },
     "config clear": {
       "purpose": "Clears the defaults, either all of them or one named key.",
@@ -1278,9 +1278,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "5c62f22b405015f6fe2ce8f8ff7defa7fc01572c8eba607bb878faebff53282a"
+        "sourceHash": "6e00aec867880d24393df57f81fd5a27f7b94a434b66badb3e601a21148e816e"
       },
-      "sourcesHash": "cdcb917735349d17d2a888f1c9b897aa08ee814e75042ba71394ae911e021bb6"
+      "sourcesHash": "2121a0d250162dfbdb1b96234db5ca2aee6684691e26bf805f91f7f152e6b027"
     },
     "config field list": {
       "purpose": "Lists every registered sensitivity pointer template with its kind and commit and encrypt policy.",
@@ -1310,9 +1310,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "93e8f1de770e30a6314b66d5f1431c43ef94c951d7b08bbd96b24ff5340231b2"
+        "sourceHash": "ae60f7c145ddd7406e2345dbc203f5a077f4c3d2e4469b31aa9eaf7d689611c2"
       },
-      "sourcesHash": "052cf506dc4d504aaf799f0f1fc077f5f06e28ec5803fba4a11addfe2ecf7c37"
+      "sourcesHash": "3bedc768cea4315b4f99ebf9d8025ff4deb2498d39d3f760f71d1b4b099e8c69"
     },
     "config field set": {
       "purpose": "Writes a config value at a JSON Pointer.",
@@ -1342,9 +1342,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "93e8f1de770e30a6314b66d5f1431c43ef94c951d7b08bbd96b24ff5340231b2"
+        "sourceHash": "ae60f7c145ddd7406e2345dbc203f5a077f4c3d2e4469b31aa9eaf7d689611c2"
       },
-      "sourcesHash": "08bb6ceb84f3676543b29d0db58b3d40c283ffa78b57564e28b382b17bcce966"
+      "sourcesHash": "01d0eca31405291be9b1e65aa3d3ff80630fb29a74c1e759df72aa7aabc95e22"
     },
     "config field unset": {
       "purpose": "Deletes a config value at a JSON Pointer.",
@@ -1374,9 +1374,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "93e8f1de770e30a6314b66d5f1431c43ef94c951d7b08bbd96b24ff5340231b2"
+        "sourceHash": "ae60f7c145ddd7406e2345dbc203f5a077f4c3d2e4469b31aa9eaf7d689611c2"
       },
-      "sourcesHash": "b8e1febe8f53d08468848cbeee7bbeb996191a4169d9c5bb3f01ad063d9c051a"
+      "sourcesHash": "cd5bc2ba305d8c204c313e680d9c20d6bb39535bee05603bfb9b1c4a80b33d4d"
     },
     "config prune": {
       "purpose": "Sweeps stale leftovers out of the local config file.",
@@ -1406,9 +1406,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "3f35592c15f14ba06cec10ab13ec7d96265f0e622936049d81e755de88da9e55"
+        "sourceHash": "1c69bded1e526e3501377a7212f999fad29457125182a78ad6bf044d5d1feff7"
       },
-      "sourcesHash": "96325875a2bfb722456e47902034dfb14ecaf91aed064986c1b2a83f3b2acd5e"
+      "sourcesHash": "753a8be5c96c6cb336ca768e4a1b8601223b77d5f15f32cddd9cb05451ec788f"
     },
     "config reconcile": {
       "purpose": "Rebuilds runtime state from what the machines actually hold. Fixes stale attach and routing data.",
@@ -1438,9 +1438,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "5c62f22b405015f6fe2ce8f8ff7defa7fc01572c8eba607bb878faebff53282a"
+        "sourceHash": "6e00aec867880d24393df57f81fd5a27f7b94a434b66badb3e601a21148e816e"
       },
-      "sourcesHash": "e7ec4ddc6bf2234ba4b0a703899295aa92731d9e4de0e638f057ccb87a2d2403"
+      "sourcesHash": "84231d5bd36094e6b5c93d7e8ee6fa33bccd015aa3de9ab7649ea81530ce94a6"
     },
     "config set": {
       "purpose": "Sets a default value such as the team, region or bridge.",
@@ -1470,9 +1470,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "5c62f22b405015f6fe2ce8f8ff7defa7fc01572c8eba607bb878faebff53282a"
+        "sourceHash": "6e00aec867880d24393df57f81fd5a27f7b94a434b66badb3e601a21148e816e"
       },
-      "sourcesHash": "cd2bd7aedc42b39be4e3b99782754ee897295510486edaddbbfe9899d7b809d2"
+      "sourcesHash": "8dd4eac0a877ad748b957f1b1471ccefc65389622611745bacd6ae3a5944bfdb"
     },
     "config show": {
       "purpose": "Shows the details of the current config, with sensitive values redacted; --reveal never shows repo secret values.",
@@ -1502,9 +1502,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "5c62f22b405015f6fe2ce8f8ff7defa7fc01572c8eba607bb878faebff53282a"
+        "sourceHash": "6e00aec867880d24393df57f81fd5a27f7b94a434b66badb3e601a21148e816e"
       },
-      "sourcesHash": "0f4e801dd90bf772b220b99967fd758c327d170c192cd59165dac5fb6feae07e"
+      "sourcesHash": "f2562f1151e25b76a51c0ab43fb4833fef01da396327c5e978815a3fca312115"
     },
     "datastore attach": {
       "purpose": "Attaches a datastore to a machine.",
@@ -1534,9 +1534,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "3cc96844d15ae40a5c07bcc76c2b534a8b4c3d3c47f50cae878cba34ced3ec35"
+        "sourceHash": "e7234395bf0f0a5ad8bb31c4744c6ad11e9a1f1a1b44566486166212499955dc"
       },
-      "sourcesHash": "a28574db1b53ff7e8b80527b48c73c8868f412484716fa9b39b5d4f59ef9e711"
+      "sourcesHash": "b48363dbf389ef6f90d856f46031c733bea2315e9ee949f7dd87240df890292e"
     },
     "datastore create": {
       "purpose": "Creates a named datastore on a machine.",
@@ -1566,9 +1566,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "3cc96844d15ae40a5c07bcc76c2b534a8b4c3d3c47f50cae878cba34ced3ec35"
+        "sourceHash": "e7234395bf0f0a5ad8bb31c4744c6ad11e9a1f1a1b44566486166212499955dc"
       },
-      "sourcesHash": "9a772261dee2b90b79f288d26ed7502969a09f610257f688bf1018cdeae550fd"
+      "sourcesHash": "95cfd3d7895f6da1d1e4af1d026c6285c3f8093c2a3051dbead0365e2eb8ba4d"
     },
     "datastore delete": {
       "purpose": "Destroys a datastore and everything in it.",
@@ -1598,9 +1598,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "3cc96844d15ae40a5c07bcc76c2b534a8b4c3d3c47f50cae878cba34ced3ec35"
+        "sourceHash": "e7234395bf0f0a5ad8bb31c4744c6ad11e9a1f1a1b44566486166212499955dc"
       },
-      "sourcesHash": "480a906c3c4cb50de72d42f6a70b084afeafeb89efe9988c3d4a00efb725a44b"
+      "sourcesHash": "e82b820661a04bf044eed1d5e0daeba37f3f24cdaa4b57ce05674560ff331ee4"
     },
     "datastore detach": {
       "purpose": "Detaches a datastore from the machine it is attached to.",
@@ -1630,9 +1630,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "3cc96844d15ae40a5c07bcc76c2b534a8b4c3d3c47f50cae878cba34ced3ec35"
+        "sourceHash": "e7234395bf0f0a5ad8bb31c4744c6ad11e9a1f1a1b44566486166212499955dc"
       },
-      "sourcesHash": "1e72962c58797156aac898904588d4a32fece40c3be752d11ce75c9d053af706"
+      "sourcesHash": "01b38a1ae3fcc3b6b06bc8b3e628a84813e9db4fe5452bfb2ee728652e382c7d"
     },
     "datastore fork": {
       "purpose": "Forks a datastore copy on write, so the copy is near instant.",
@@ -1662,9 +1662,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "3cc96844d15ae40a5c07bcc76c2b534a8b4c3d3c47f50cae878cba34ced3ec35"
+        "sourceHash": "e7234395bf0f0a5ad8bb31c4744c6ad11e9a1f1a1b44566486166212499955dc"
       },
-      "sourcesHash": "7efb4867680963c93bbd8211ecffa765b6d852f000ee6e14063c06cb3764a744"
+      "sourcesHash": "78eb679b7a94b1889361412f768b43a15bf251b3aa723facaebffb833ddf5c95"
     },
     "datastore list": {
       "purpose": "Lists the named datastores.",
@@ -1694,9 +1694,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "3cc96844d15ae40a5c07bcc76c2b534a8b4c3d3c47f50cae878cba34ced3ec35"
+        "sourceHash": "e7234395bf0f0a5ad8bb31c4744c6ad11e9a1f1a1b44566486166212499955dc"
       },
-      "sourcesHash": "65353ced97217c4b71b7748453761a4c075149982caa0ed831de6722024ec508"
+      "sourcesHash": "c661e3b3c5d3325b89cdfea4509858e4439c7e9440052623605fc5ccf115e0c3"
     },
     "datastore resize": {
       "purpose": "Grows or shrinks a datastore.",
@@ -1726,9 +1726,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "3cc96844d15ae40a5c07bcc76c2b534a8b4c3d3c47f50cae878cba34ced3ec35"
+        "sourceHash": "e7234395bf0f0a5ad8bb31c4744c6ad11e9a1f1a1b44566486166212499955dc"
       },
-      "sourcesHash": "f0d12e806ed8e7e7d167225086ffee8e86ba8968c427d6e3ab38a6606d07ec41"
+      "sourcesHash": "1aa6cb5da8f6f7420ca1edba876da456490aa251fc9c95abc84f882bbcd8824a"
     },
     "datastore snapshot create": {
       "purpose": "Takes a snapshot of a datastore.",
@@ -1758,9 +1758,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "3cc96844d15ae40a5c07bcc76c2b534a8b4c3d3c47f50cae878cba34ced3ec35"
+        "sourceHash": "e7234395bf0f0a5ad8bb31c4744c6ad11e9a1f1a1b44566486166212499955dc"
       },
-      "sourcesHash": "9c4d7c95551e9a01a41a77ad038a79bf4620b2516d405af2e534d10d226ced3d"
+      "sourcesHash": "9ad33f33c7ce16b71afa00b38351bedaa6485824d585bf06d96b0095c010080b"
     },
     "datastore snapshot list": {
       "purpose": "Lists the snapshots of a datastore.",
@@ -1790,9 +1790,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "3cc96844d15ae40a5c07bcc76c2b534a8b4c3d3c47f50cae878cba34ced3ec35"
+        "sourceHash": "e7234395bf0f0a5ad8bb31c4744c6ad11e9a1f1a1b44566486166212499955dc"
       },
-      "sourcesHash": "43a9cc960f27f7ad3d10ea472d28045d0462c85356eb019890116f4c92eb49d0"
+      "sourcesHash": "b6275cd66e822f2dadb641dff9f2d6c46da602ce76905ef9033d7101a321e604"
     },
     "datastore status": {
       "purpose": "Shows the state of one datastore.",
@@ -1822,9 +1822,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "3cc96844d15ae40a5c07bcc76c2b534a8b4c3d3c47f50cae878cba34ced3ec35"
+        "sourceHash": "e7234395bf0f0a5ad8bb31c4744c6ad11e9a1f1a1b44566486166212499955dc"
       },
-      "sourcesHash": "5835f2c8834ce098f6e4a5887b4db028597878f359e9178a73a4a96084b8b7c8"
+      "sourcesHash": "9f3e420d1300a3b0c71dd981b002f1f173099e852c4db9e1fa819f9e257f75b8"
     },
     "feedback list": {
       "purpose": "Lists feedback reports and their status.",
@@ -1854,9 +1854,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "dd16292928896ffe8d3c8bdfa528916bec7976235db4d90e150a655f5921254a"
+        "sourceHash": "4ee3937214e78fea6d5b5a0d3a96a1586b4d44c8467759d6bb3427482664840d"
       },
-      "sourcesHash": "f0b92e5bb07117db44e66e7961ca4849fb1c389e5f364453278770b9de35a49b"
+      "sourcesHash": "913b01d7e44bffe4007bf368aebdeb2d166bc92b7a37d24f09ba0833bb1397ac"
     },
     "feedback report": {
       "purpose": "Previews a feedback report and sends it.",
@@ -1886,9 +1886,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "dd16292928896ffe8d3c8bdfa528916bec7976235db4d90e150a655f5921254a"
+        "sourceHash": "4ee3937214e78fea6d5b5a0d3a96a1586b4d44c8467759d6bb3427482664840d"
       },
-      "sourcesHash": "09d99b42b2c9071035a634a25ad123fa7d530d31d0205a80a441a1b6654d034c"
+      "sourcesHash": "8d975fbb3e11a22fb1d894c39a22b9279485a6b7a50a02c22a5a7cb6f3f57f2a"
     },
     "feedback show": {
       "purpose": "Shows one feedback report.",
@@ -1918,9 +1918,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "dd16292928896ffe8d3c8bdfa528916bec7976235db4d90e150a655f5921254a"
+        "sourceHash": "4ee3937214e78fea6d5b5a0d3a96a1586b4d44c8467759d6bb3427482664840d"
       },
-      "sourcesHash": "1d7f7cbabe1f19ff1d1dd2391a5941a4c9574ba8488b6cfd7dec5c7bbfd219f9"
+      "sourcesHash": "da89e356f26564132c89dfd4baa38ca5b05601a5327136e7b3520ac220173999"
     },
     "forensics level": {
       "purpose": "Sets the forensic capture level of a repository.",
@@ -1950,9 +1950,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "f03bb937881957a46df9ce08f81a410b34f44430644b003b4c1a0f2b2559fb0e"
+        "sourceHash": "a0c0eb2005616185543a6e253d080c8193da503a3c64c3f1b34968a9024eb98d"
       },
-      "sourcesHash": "4d90d00379b2aeddac4436eda3b253f18c05b669148fb7d14f8146c0aa0a56d2"
+      "sourcesHash": "040334f032190c6d7d28ccaa2230cf92f9a0c74e861201d7a81ef785b0874ae7"
     },
     "incident status": {
       "purpose": "Lists incidents or shows one with its deadline clocks.",
@@ -1982,9 +1982,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "7548fe6d27ea5c4f462860e4da81a13a34afe6dad181a1fadbad587ccf6f1d19"
+        "sourceHash": "f58e0685a37c5b4a86d72178099c6d5b69342a3a9a87bc2184bf22fc64eae3a6"
       },
-      "sourcesHash": "b91e44e404ae58c22ca6a6b1a784ab189abafd6c2c3cd4ef7576b5c3ada4c2ba"
+      "sourcesHash": "12978aaa5e86c243a0d615c4fe1f8c0d51d46c8371b884d86cf3d8a6807f0a59"
     },
     "job cancel": {
       "purpose": "Cancels a running detached job.",
@@ -2014,9 +2014,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "0a18071cef060ced9f1fdc9839020334168af97d3e97a17271bc8550ae4d8c5d"
+        "sourceHash": "8f2bd6d64495742fd34d717f3ab32ac8ca31e4f4a5929e18bd0fed3298955559"
       },
-      "sourcesHash": "e10b931162d2249f90973f96e3951bbbdc15986613ebbd782e386d4b65414f8b"
+      "sourcesHash": "5597670dd6f8973156d73425734bd650c96b842ac8255cdf25a40589e058c011"
     },
     "job dismiss": {
       "purpose": "Gives up on job tickets locally without calling the machine.",
@@ -2046,9 +2046,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "0a18071cef060ced9f1fdc9839020334168af97d3e97a17271bc8550ae4d8c5d"
+        "sourceHash": "8f2bd6d64495742fd34d717f3ab32ac8ca31e4f4a5929e18bd0fed3298955559"
       },
-      "sourcesHash": "990a61146e642c982e8c177fb5e651406e2424f1326d5669bdb29ebaca70f361"
+      "sourcesHash": "71932f0e731b18169718c6a130dca2b4781389431268fe56f65d8c2191463414"
     },
     "job gc": {
       "purpose": "Removes finished jobs and their logs.",
@@ -2078,9 +2078,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "0a18071cef060ced9f1fdc9839020334168af97d3e97a17271bc8550ae4d8c5d"
+        "sourceHash": "8f2bd6d64495742fd34d717f3ab32ac8ca31e4f4a5929e18bd0fed3298955559"
       },
-      "sourcesHash": "80638160f1440743e1aee42379ef7842fc9c7fd33ccb0715bea955e58b477b70"
+      "sourcesHash": "6406ec384b8614352a7df0f8b5e249cc4de1d9e50a8f5d9db5f6d77b3def9c26"
     },
     "job list": {
       "purpose": "Lists the detached jobs on a machine, newest first.",
@@ -2110,9 +2110,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "0a18071cef060ced9f1fdc9839020334168af97d3e97a17271bc8550ae4d8c5d"
+        "sourceHash": "8f2bd6d64495742fd34d717f3ab32ac8ca31e4f4a5929e18bd0fed3298955559"
       },
-      "sourcesHash": "7a61977744ed4a0a7b35d23a7b76356bd3d4cf3684c50f6273289c1774b5f47e"
+      "sourcesHash": "56216f5543404fb0d8e806d070c0ea1aa1e1b1b4262b695ac93293e5d1aaadd0"
     },
     "job logs": {
       "purpose": "Replays or follows the event log of a detached job.",
@@ -2142,9 +2142,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "0a18071cef060ced9f1fdc9839020334168af97d3e97a17271bc8550ae4d8c5d"
+        "sourceHash": "8f2bd6d64495742fd34d717f3ab32ac8ca31e4f4a5929e18bd0fed3298955559"
       },
-      "sourcesHash": "c8e71a3f335e6f2274bbbc6c570c8cba6c722b40fcab0a97ee96322a1ed63180"
+      "sourcesHash": "f4f5bbddbe2ace9a1eeccc8eb688f093a5027621dde3a656a98cab7b2a24c95d"
     },
     "job status": {
       "purpose": "Shows the status of a detached job.",
@@ -2174,9 +2174,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "0a18071cef060ced9f1fdc9839020334168af97d3e97a17271bc8550ae4d8c5d"
+        "sourceHash": "8f2bd6d64495742fd34d717f3ab32ac8ca31e4f4a5929e18bd0fed3298955559"
       },
-      "sourcesHash": "23b70b27a75ba01e7a1bcb55cf636a669494057a907979d89dba04b4fce12fdf"
+      "sourcesHash": "521389f7fa53a4f99f45f5f65ed719cf0bc66b79baa28d290c44d0ff0600fb2e"
     },
     "job wait": {
       "purpose": "Resumes following a job from its ticket, then acknowledges it and exits with the job's exit code.",
@@ -2206,9 +2206,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "0a18071cef060ced9f1fdc9839020334168af97d3e97a17271bc8550ae4d8c5d"
+        "sourceHash": "8f2bd6d64495742fd34d717f3ab32ac8ca31e4f4a5929e18bd0fed3298955559"
       },
-      "sourcesHash": "6fdee3f7e23c0c87912113ea94b7d9cacbe71e31a5da93860f1f4d93f2ea966f"
+      "sourcesHash": "48abe2fe1aef6e06937fb79382a9c2f34ba73003b8320f280b31c5fed2bf0a87"
     },
     "legal credits": {
       "purpose": "Shows the third party attributions and license compliance information.",
@@ -2238,9 +2238,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "67b6430268da2750374b3086c9e1575bb81728ac4d914a8f51f2951124de2552"
+        "sourceHash": "26ceb7f0356deaf1124fa1eb5f2dfcf4658357cd76cfa1b104952c5bdf7eb8b3"
       },
-      "sourcesHash": "1626930cac76fe2c00a4aca232e01a6daa3a84d32470d76278220c0c1c99b1a7"
+      "sourcesHash": "0862c0ba0b0df8b112b25ff7af3f4220bf58522f610949659b4bd4b2c34c8110"
     },
     "legal terms": {
       "purpose": "Shows the legal documents, the Terms version and the acceptance on record.",
@@ -2270,9 +2270,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "06ec5f3117379c4549e62929381a7313e08cd31083ad4675246a3df772644952"
+        "sourceHash": "5f3e97ec71c760b47156446383bb833bdfc9604869e2e6c8d1e020b31b9e3030"
       },
-      "sourcesHash": "8ac9c7557daea99fcb8a52646a355cc562f78217d08e2bccde74f1282f8a7b29"
+      "sourcesHash": "eae832c1a914bd08756894ff57bb08ba69dc2c26bf0d57ac889d7345276bd17d"
     },
     "machine access remove": {
       "purpose": "Unbinds an access key from a machine.",
@@ -2302,9 +2302,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "2561b58f4492695f8e1f610d2454084ed690dc9d43fb5d1b461b0fe3e9d7f2b0"
+        "sourceHash": "17bd6028eb7b49658146e7752f47b0379147ad5e6fe23f38246cd5671ee6b78d"
       },
-      "sourcesHash": "504f2472ea803dc99ce01c8452648dad5bb455d0b5b33671269f8f78e431dbdd"
+      "sourcesHash": "9dbf1507739fcd2baf7c7c85c5607eaa87cf721045087875c0f4752b7ca18855"
     },
     "machine access set": {
       "purpose": "Binds an access key to a machine.",
@@ -2334,9 +2334,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "2561b58f4492695f8e1f610d2454084ed690dc9d43fb5d1b461b0fe3e9d7f2b0"
+        "sourceHash": "17bd6028eb7b49658146e7752f47b0379147ad5e6fe23f38246cd5671ee6b78d"
       },
-      "sourcesHash": "b4e6fdc4f5192875b33e101d741e94c77657ecc4cd3c0a45ff25b998b403e391"
+      "sourcesHash": "c8711a1583e490b8f8f82ca1dc1b4a5dc1c8d85fa4a829a11c948181f8135e2b"
     },
     "machine access show": {
       "purpose": "Shows the access keys bound to a machine and the ranges each resolves to there.",
@@ -2366,9 +2366,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "2561b58f4492695f8e1f610d2454084ed690dc9d43fb5d1b461b0fe3e9d7f2b0"
+        "sourceHash": "17bd6028eb7b49658146e7752f47b0379147ad5e6fe23f38246cd5671ee6b78d"
       },
-      "sourcesHash": "8f4102130a79e09c8c83ee98c64f30e106e5c7a20d9d102da13b7e84740ef62d"
+      "sourcesHash": "8ba5c6f6d6faddab1bdb5800e98a020c92add26694948809efb75a7d93809cc0"
     },
     "machine add": {
       "purpose": "Adds a machine to the current config.",
@@ -2398,9 +2398,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "501a0557095187ee515ba4cc62d7b794e3e83744a8dc3fdf5deb3b0660a3aeac"
+        "sourceHash": "86ce5bf97810dc0c8dc49d7a59df62a3348d6783ef652bcfdffe28b48990b990"
       },
-      "sourcesHash": "fa4aca5a1f23dd1481716c5ec7ebf22f888fbd43774ff80c91cc0109de37e259"
+      "sourcesHash": "b4d216c72a14c12811125a0cfe0affb601fc04a1a77feb0dbed4cf47e88d1faa"
     },
     "machine converge": {
       "purpose": "Moves stale repository daemons onto the current runtime layout.",
@@ -2430,9 +2430,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "20200f4f2d3446eee7a9054c9071488a53ff6208eab5b821fba3288f55ae6c80"
+        "sourceHash": "3bc55213b0ef01eb396d3c2413ece3d0cbfe0765bfd119a692b315e217e18b37"
       },
-      "sourcesHash": "7a01a0b4d9ea9f52d409a55abe859247c33dc1a8147f1937b00b3cbd987389ba"
+      "sourcesHash": "fcd1a5e5d131ccccd6355adb96c10184c4296473d8ab94b3c42c5818f71d2f49"
     },
     "machine deprovision": {
       "purpose": "Destroys a cloud provisioned machine and removes it from the config.",
@@ -2462,9 +2462,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "20c2dab561f795c50e7827df965fde99201488c9013f58811f9fd705d8a31571"
+        "sourceHash": "26b19ca89d24accb1e795cfa274985f91022d4e4b318e81495fe4cc962f83bbf"
       },
-      "sourcesHash": "25cf5987f282749af03d46299d6faaae8c3fca8697a4571493584b15208124ca"
+      "sourcesHash": "36a5cfd9fe8861295c5197c324f0539ef4bc31b15518b47823af9258243dd15e"
     },
     "machine gpu list": {
       "purpose": "Lists a machine's GPUs, CDI devices and grants.",
@@ -2494,9 +2494,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "33ddcade0e6bfad7e5539ad9c1364af73deae1cd51668976561557f9c2e3588b"
+        "sourceHash": "36b85a9c941a298b39d8699c23a58078db70d8c1a8d070cf423897cb2a6a973f"
       },
-      "sourcesHash": "208b262c4f7d558a0495dc96e0c6c6540747eeb0efee8debe2043bbef21dcb76"
+      "sourcesHash": "8526c04831457e24832f878b4ab7b1d8f7ebbd3042ebc5e627d4b9c8825acdad"
     },
     "machine health": {
       "purpose": "Checks a machine's health for CI and CD pipelines.",
@@ -2526,9 +2526,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "68dbe05e5c63c3a17804f8b7523b92b9656fa61558f839a9b5729b1a97c37667"
+        "sourceHash": "b4c90e1fc2b7d7c69770bf58d5ff0f975f0c047bda368eb5f76635cd9dd5d18b"
       },
-      "sourcesHash": "586a5b56184e07164692bdae4fb8383da44d5ea8175e2b006bd6d51e541122c1"
+      "sourcesHash": "a493cb5b7664f6d8d97605b30816e734eb380153f226d023db46f423f0bca6ba"
     },
     "machine infra push": {
       "purpose": "Pushes the infrastructure configuration to a machine.",
@@ -2558,9 +2558,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "d044f83f7201735c45d48d5ca9ab5667849ac94e9f89c40da5f69b7a8fe873fa"
+        "sourceHash": "7980f83156f6ed26a85bda91ffb62ff012d6993e3f99fc7352abdecc29d20f5c"
       },
-      "sourcesHash": "ca566ec60a2a4a2299905e97f9a730389dffbf05815ae20231d1ad6db0f5d8a0"
+      "sourcesHash": "cc1bffded74204c3f506aea3929b3f7442122757d82d2fdcc3348a8637e16983"
     },
     "machine infra set": {
       "purpose": "Sets the infrastructure configuration of a machine.",
@@ -2590,9 +2590,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "d044f83f7201735c45d48d5ca9ab5667849ac94e9f89c40da5f69b7a8fe873fa"
+        "sourceHash": "7980f83156f6ed26a85bda91ffb62ff012d6993e3f99fc7352abdecc29d20f5c"
       },
-      "sourcesHash": "44e9c3dd73604d71477a9398efb68e94fb19ae52d0f16505ab7702ac3b28633b"
+      "sourcesHash": "6e550abbf8e905da4e71fdc27012139caa7dc5b9d4edec264af76a41d498f77b"
     },
     "machine infra show": {
       "purpose": "Shows the infrastructure configuration of a machine.",
@@ -2622,9 +2622,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "d044f83f7201735c45d48d5ca9ab5667849ac94e9f89c40da5f69b7a8fe873fa"
+        "sourceHash": "7980f83156f6ed26a85bda91ffb62ff012d6993e3f99fc7352abdecc29d20f5c"
       },
-      "sourcesHash": "2b267a6bd61b7d1b3eb7bb33d4c03dd9824014ff95cf3809ef8af90eed0a6991"
+      "sourcesHash": "e19acef99d808a376c002bb89f86a004dce96e6e2862bfaf0379d15cca3cdbfe"
     },
     "machine infra tls clear": {
       "purpose": "Removes the cached TLS certificates.",
@@ -2654,9 +2654,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "d044f83f7201735c45d48d5ca9ab5667849ac94e9f89c40da5f69b7a8fe873fa"
+        "sourceHash": "7980f83156f6ed26a85bda91ffb62ff012d6993e3f99fc7352abdecc29d20f5c"
       },
-      "sourcesHash": "da5d6f1613ceea3fce79aac02558e66afd7ef093a71d986c1f3fda1e16ac89eb"
+      "sourcesHash": "7048ccd1c73b0d2a1da26797e199b90143ab5004adef144baed5bd5182baf93e"
     },
     "machine infra tls push": {
       "purpose": "Uploads the cached TLS certificates to a machine.",
@@ -2686,9 +2686,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "d044f83f7201735c45d48d5ca9ab5667849ac94e9f89c40da5f69b7a8fe873fa"
+        "sourceHash": "7980f83156f6ed26a85bda91ffb62ff012d6993e3f99fc7352abdecc29d20f5c"
       },
-      "sourcesHash": "164e3cba84c263cce5febb29ded95d349cbeb9353b9ee94513703d34398862f3"
+      "sourcesHash": "bda80d81cc5a0a5c571ea21213a5162b0f6b9b534dea2e3700fbbf9e8093a3a6"
     },
     "machine infra tls status": {
       "purpose": "Shows the inventory of cached certificates.",
@@ -2718,9 +2718,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "d044f83f7201735c45d48d5ca9ab5667849ac94e9f89c40da5f69b7a8fe873fa"
+        "sourceHash": "7980f83156f6ed26a85bda91ffb62ff012d6993e3f99fc7352abdecc29d20f5c"
       },
-      "sourcesHash": "6d779fce8f81ec6cba74fcc8ac96c385bdf53fedea70b2704f3667daddab07f0"
+      "sourcesHash": "a1c6c359113eaf7f97982363aa645f085e7267d30963234fda2b3a12b75862ca"
     },
     "machine list": {
       "purpose": "Lists the machines in the config.",
@@ -2750,9 +2750,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "501a0557095187ee515ba4cc62d7b794e3e83744a8dc3fdf5deb3b0660a3aeac"
+        "sourceHash": "86ce5bf97810dc0c8dc49d7a59df62a3348d6783ef652bcfdffe28b48990b990"
       },
-      "sourcesHash": "026124be37d1460101a30b0aadf9a8d1ee5ee0c023800debe29e181a6261e6ec"
+      "sourcesHash": "94c742634a2a4994be5281595adc28d5bcb3ddf598db564e6747148f5bb048f6"
     },
     "machine provision": {
       "purpose": "Provisions a new machine on a cloud provider using OpenTofu.",
@@ -2782,9 +2782,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "20c2dab561f795c50e7827df965fde99201488c9013f58811f9fd705d8a31571"
+        "sourceHash": "26b19ca89d24accb1e795cfa274985f91022d4e4b318e81495fe4cc962f83bbf"
       },
-      "sourcesHash": "4209a0afb53fcce31fe49a7bef5b6a737fc51dd177c6989ae88f4c4bf0dfe08e"
+      "sourcesHash": "79e3118c6a3f0681dc01efb72f61effcfd38fd403c5b5d1845b93eb2b9917f65"
     },
     "machine prune": {
       "purpose": "Prunes orphaned resources and stale snapshots on a machine.",
@@ -2814,9 +2814,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "978893e32266ba337a45ec016eb2b5c29ea78eaaa84168f7b9052dcff7b3d5a2"
+        "sourceHash": "678d44663c83ce7d12753f6e73e8cb883fb45b1bbcaf69c595f08b21afa6f03b"
       },
-      "sourcesHash": "825a06671c5d06b1993dbc43591b4f47688b3149c0c98caa82c483117ac4381f"
+      "sourcesHash": "555d0ef90ab83568d80f87cd8076098073946a7db09027f14f40a53aaddff9d7"
     },
     "machine remove": {
       "purpose": "Removes a machine from the config.",
@@ -2846,9 +2846,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "501a0557095187ee515ba4cc62d7b794e3e83744a8dc3fdf5deb3b0660a3aeac"
+        "sourceHash": "86ce5bf97810dc0c8dc49d7a59df62a3348d6783ef652bcfdffe28b48990b990"
       },
-      "sourcesHash": "3b0d015ecc51d0bd3b92bf961608eb248d0578a6feaf61196e6665450866148f"
+      "sourcesHash": "dcfd4219d717d17b0aeb66ff2bc83061053e2b5b0f2fbf8db10764c0e9369697"
     },
     "machine repair": {
       "purpose": "Runs the safe fixes for a machine's health findings, then checks it again.",
@@ -2878,9 +2878,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "7e9cc94f2e35bdd36c42188f15989be9bc76d18aa713c3dc6173e48106808f98"
+        "sourceHash": "a45ca821562ff6bcd068b626e31ea0a75301f53cdb58d3311f79e9969f86d2c3"
       },
-      "sourcesHash": "a37ab2970fc0311f0b298b673fc7c84a63ec5c0d92aefd623f60619937f8467e"
+      "sourcesHash": "fda6db8360761163fdd92bbe7aa28029ad1c59afd35cc85987d2d9b12df77c05"
     },
     "machine restart-services": {
       "purpose": "Restarts the renet daemons onto the installed binary.",
@@ -2910,9 +2910,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "98c0d9576efc82b355f810b37948cad0943b4e5dfb9ea1a40d072aa270b51354"
+        "sourceHash": "044c3cc1d8a0e9c10db1697b7cfbf47d84668b0152f4b4d97cf7f74bc111987e"
       },
-      "sourcesHash": "cef5daeb13ff30a64d59a2ca041827a9cbc33e0015a83d6623dfb484f009d378"
+      "sourcesHash": "01475489f523dbd056029020e271f0cf604fa17c9eb64be0efbbbae50bf4a8b9"
     },
     "machine scan-keys": {
       "purpose": "Scans the SSH host keys of the machines in the current config.",
@@ -2942,9 +2942,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "501a0557095187ee515ba4cc62d7b794e3e83744a8dc3fdf5deb3b0660a3aeac"
+        "sourceHash": "86ce5bf97810dc0c8dc49d7a59df62a3348d6783ef652bcfdffe28b48990b990"
       },
-      "sourcesHash": "534aefb0b125ec022d7624788ba82015d0fa48dcdac5353af5074ab0bcd89d23"
+      "sourcesHash": "ad6ac073802b1025c5877e331249edfa6b5bcc21757899b028bdd3815fec0730"
     },
     "machine setup": {
       "purpose": "Provisions a remote machine so it can hold repositories.",
@@ -2974,9 +2974,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "501a0557095187ee515ba4cc62d7b794e3e83744a8dc3fdf5deb3b0660a3aeac"
+        "sourceHash": "86ce5bf97810dc0c8dc49d7a59df62a3348d6783ef652bcfdffe28b48990b990"
       },
-      "sourcesHash": "d53e61155cc4d0213f07bcb68b17ed17983ed641658b1195dd58bfdb838ffdbe"
+      "sourcesHash": "1ea7e3073dc98f5214b945e8017999ac8142d20d736bc2df9acd92e14c6305cc"
     },
     "machine status": {
       "purpose": "Shows the status of a machine.",
@@ -3006,9 +3006,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "076f95f203ca2f8a3b4b1d823860873e586b6058bb888c0e46d83d810fa60cb9"
+        "sourceHash": "7e66149cfa95277fd62885d8e967c5507d06afb849a58aecb4dfabbd7cd6eeeb"
       },
-      "sourcesHash": "ef023d4292d8301422d2c58d5b3107d59d3c572e2308f49638c2e2c0059a906f"
+      "sourcesHash": "e02530513a22fc5744bfcf8804fb4a662123aa5c06a3cad094a73a71b6ec41d6"
     },
     "plan refresh": {
       "purpose": "Refreshes the licenses from the account server.",
@@ -3038,9 +3038,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "a98dbb58bf2ae3a527461f3c72ea191977e6f21a7ee9fa388eceef67ed4ab68f"
+        "sourceHash": "c59d76e5c4676d1f955e7a0fa8f286efac4d74a97b49a8f8af854aa2603183ca"
       },
-      "sourcesHash": "e67c8635538408123acc551bf7db48a82a1777fbd90dcb1061869d4e7f64014c"
+      "sourcesHash": "ecf10fe2ad5d75edd28a11a3661916ab5fe4fbd1c713c69f94ac95fe70164191"
     },
     "plan status": {
       "purpose": "Shows the subscription and the license state of a machine.",
@@ -3070,9 +3070,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "a98dbb58bf2ae3a527461f3c72ea191977e6f21a7ee9fa388eceef67ed4ab68f"
+        "sourceHash": "c59d76e5c4676d1f955e7a0fa8f286efac4d74a97b49a8f8af854aa2603183ca"
       },
-      "sourcesHash": "ebfbbc97333b55ca1b9633fbb89e2a65103fd7292021b1e84968069160615a80"
+      "sourcesHash": "30284c4778b8813df56eb44efa232f7332f34f7aaca04284f4e724b0356a506c"
     },
     "provider add": {
       "purpose": "Adds a cloud provider.",
@@ -3102,9 +3102,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "c6d839d07bbcd7ee574b23b302e0052227db86dbf73a9d5c0bfd1b24a8631556"
+        "sourceHash": "721a3b21147aebd81e7ce5faed7209a18a115a25e46bd3c9bf46e4f9bd23e719"
       },
-      "sourcesHash": "dfa60cd847ffda826a29625b99defbae9ee79212ffb77535f6100cda36bc072e"
+      "sourcesHash": "313e8273a6e8e583c4da50a504e7b0838bedbdcf3b366eefdaf7bbd3e5942559"
     },
     "provider list": {
       "purpose": "Lists the configured cloud providers.",
@@ -3134,9 +3134,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "c6d839d07bbcd7ee574b23b302e0052227db86dbf73a9d5c0bfd1b24a8631556"
+        "sourceHash": "721a3b21147aebd81e7ce5faed7209a18a115a25e46bd3c9bf46e4f9bd23e719"
       },
-      "sourcesHash": "ca5108ec289572bf5d0231252f8431b5b95f97b895ead271923cee1df374e4ef"
+      "sourcesHash": "9d71fe1bc8ce1caea362718569c2fe7686b13b4675ff4f471bdc52df172dc468"
     },
     "provider remove": {
       "purpose": "Removes a cloud provider configuration.",
@@ -3166,9 +3166,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "c6d839d07bbcd7ee574b23b302e0052227db86dbf73a9d5c0bfd1b24a8631556"
+        "sourceHash": "721a3b21147aebd81e7ce5faed7209a18a115a25e46bd3c9bf46e4f9bd23e719"
       },
-      "sourcesHash": "3f0c9863758ac25a44738364f5aca70b7207a87da4658e2b5ce9c214975a8084"
+      "sourcesHash": "137f50db9f8c02b3b00fe42f36d2456662e26c183b374e11214e50c11356e625"
     },
     "repo admin autostart disable": {
       "purpose": "Disables autostart for a repository, or for all of them when no name is given.",
@@ -3198,9 +3198,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "956f03ff214f0cb35b1c150fc71103f7fb8f49b9ac3911b70b2bf68ff7e61cd9"
+        "sourceHash": "5bf263354b0e789373eaac41870259bba8d880c601234739e7265a966d6734be"
       },
-      "sourcesHash": "8685bad2851599d4f9bab2bb7d2c370da4aae0cc3496fd3d6c4435be089a07f3"
+      "sourcesHash": "2cd4ddbe7b6a64ab9daa005bdc5816535a3fe3c51040b905417ce5f36610ed8d"
     },
     "repo admin autostart enable": {
       "purpose": "Enables autostart for a repository, or for all of them when no name is given.",
@@ -3230,9 +3230,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "956f03ff214f0cb35b1c150fc71103f7fb8f49b9ac3911b70b2bf68ff7e61cd9"
+        "sourceHash": "5bf263354b0e789373eaac41870259bba8d880c601234739e7265a966d6734be"
       },
-      "sourcesHash": "36c2ecd7c3b1f7bd03e0e0e8cf802fe5699a56e39388e1aee54d29aa0ed764c2"
+      "sourcesHash": "74e2dbbc03a74eea9deb473a9534d7616402f01610924ec2136885ebecb73e73"
     },
     "repo admin autostart list": {
       "purpose": "Lists the repositories that have autostart enabled.",
@@ -3262,9 +3262,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "956f03ff214f0cb35b1c150fc71103f7fb8f49b9ac3911b70b2bf68ff7e61cd9"
+        "sourceHash": "5bf263354b0e789373eaac41870259bba8d880c601234739e7265a966d6734be"
       },
-      "sourcesHash": "b651aec5bb4976d1eb1ac3363896a3a2b0450b5071faa09c2a1bf1a8ecdeae1d"
+      "sourcesHash": "76cebc1ea11e95f0fce1ee3549347e22181a71d58bb515ecdaec6d72b59db424"
     },
     "repo admin fsck": {
       "purpose": "Checks the config references against the objects on the machine.",
@@ -3294,9 +3294,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "fab7bcc91aef57f615aa3abc70d56e87e129279b9b54a618d27f3eeab624fe48"
+        "sourceHash": "cbb6b72c90ac95d5719dff33936a8f86760d0c3977c0337d6614885896a273d1"
       },
-      "sourcesHash": "0c119f905bbffafeb6c22da8c9a4362923b9755d465f203b013fbeab79758907"
+      "sourcesHash": "1aa4423284b1e41098a197f66bdc1d53fadf1c4f136c469b9e415e96657565c2"
     },
     "repo admin ownership": {
       "purpose": "Changes the ownership UID of a repository directory.",
@@ -3326,9 +3326,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "956f03ff214f0cb35b1c150fc71103f7fb8f49b9ac3911b70b2bf68ff7e61cd9"
+        "sourceHash": "5bf263354b0e789373eaac41870259bba8d880c601234739e7265a966d6734be"
       },
-      "sourcesHash": "7ee969c5a2337df58a0f5dc497d45197dc60f5f488488ad091a31c5f1070389b"
+      "sourcesHash": "f6aa440bb365a33ffe8ae17d5285b555d5dadbb466054cb908c0f0a76cb9ee51"
     },
     "repo admin template apply": {
       "purpose": "Applies a template to a repository.",
@@ -3358,9 +3358,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "956f03ff214f0cb35b1c150fc71103f7fb8f49b9ac3911b70b2bf68ff7e61cd9"
+        "sourceHash": "5bf263354b0e789373eaac41870259bba8d880c601234739e7265a966d6734be"
       },
-      "sourcesHash": "4cd752f8c6489903c4fcbeb9ed06a42c6b0efa5ea611e4a4818823096f3f04dc"
+      "sourcesHash": "eddb7ed5da395fc7e744155090ad881e0aa2e06de4915da313fff527696f7660"
     },
     "repo admin validate": {
       "purpose": "Validates the integrity of a repository.",
@@ -3390,9 +3390,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "956f03ff214f0cb35b1c150fc71103f7fb8f49b9ac3911b70b2bf68ff7e61cd9"
+        "sourceHash": "5bf263354b0e789373eaac41870259bba8d880c601234739e7265a966d6734be"
       },
-      "sourcesHash": "01cfbfcde29d405bbdf1eb4d579034e18e9d4ad13883e8800e1cde896b4c977e"
+      "sourcesHash": "64ad485a917a49952b53f7d5bd0707b5981d4fc5c361a9badd28bfa97e11df41"
     },
     "repo canary create": {
       "purpose": "Starts a canary: runs a new image on a share of the live traffic.",
@@ -3422,9 +3422,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "6383f0bec782faaba88e4cf4f6870c77e290a0923e6c2538e71bcfd070d1a417"
+        "sourceHash": "6f28e422edf7f3497a4c73bbf0e3696d27fcfcc323d0c5d4a220bd7668ccd1d0"
       },
-      "sourcesHash": "3f1d2c1f541c1d32f947e012aa2fdf37cadd0494aa64884646007c831ba5fa6e"
+      "sourcesHash": "0fdb84a4055810c3c2a0b9625088c30ea7b4b37f6d5768ca24ecac2ba8449d15"
     },
     "repo canary remove": {
       "purpose": "Tears down a canary.",
@@ -3454,9 +3454,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "6383f0bec782faaba88e4cf4f6870c77e290a0923e6c2538e71bcfd070d1a417"
+        "sourceHash": "6f28e422edf7f3497a4c73bbf0e3696d27fcfcc323d0c5d4a220bd7668ccd1d0"
       },
-      "sourcesHash": "c986713b5a5057f18bdd46d5710a1163bca98a542f30df0efc1d7b4c77a4f047"
+      "sourcesHash": "6fad19cf369e9e9808adbf650c444e42ca96129b538161b644139c3aeca35858"
     },
     "repo canary status": {
       "purpose": "Shows the managed canary sets.",
@@ -3486,9 +3486,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "6383f0bec782faaba88e4cf4f6870c77e290a0923e6c2538e71bcfd070d1a417"
+        "sourceHash": "6f28e422edf7f3497a4c73bbf0e3696d27fcfcc323d0c5d4a220bd7668ccd1d0"
       },
-      "sourcesHash": "c7c2914bbd23dea3c5658aa2b597e014ca05d180b19f060d8bf99bb3253b33b8"
+      "sourcesHash": "7f916b235ac81443e564425e367c4dc1c1dfb46c235a43d31655d24fa0886fcf"
     },
     "repo canary weight": {
       "purpose": "Changes the traffic percentage of a canary.",
@@ -3518,9 +3518,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "6383f0bec782faaba88e4cf4f6870c77e290a0923e6c2538e71bcfd070d1a417"
+        "sourceHash": "6f28e422edf7f3497a4c73bbf0e3696d27fcfcc323d0c5d4a220bd7668ccd1d0"
       },
-      "sourcesHash": "687cf5002866f56e7641eced6dc57b0eca54561478ffa513ec58d57b1a04ff9c"
+      "sourcesHash": "24cd7113553638d8e42029c146253e3e56425ca3a1e69bdc52dd672a2029cd71"
     },
     "repo cat": {
       "purpose": "Reads a bounded window of a file in a repository and prints it.",
@@ -3550,9 +3550,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "9b7406537d818847209582ea49977f965be3f63238b23c05a42f47a248489693"
+        "sourceHash": "781fc9b1962ee0ca37ae9cdbac338b80c16dd8d5779759536c99e7a2107e7601"
       },
-      "sourcesHash": "4dba8ba00bbd981fe8089808814da5cf3a577dce0229a239e3b76e57514d32e4"
+      "sourcesHash": "fd34d404af2e01dd35c027e85a360895cc6b6f7cbb81c9f6a0353ade8004c8f5"
     },
     "repo checkout": {
       "purpose": "Reflink clones a commit or branch into a writable working fork.",
@@ -3582,9 +3582,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "2fd1e3f6f118684c29c18e077705a625784f8ac5ee2ed6a395c40bda66eedae7"
+        "sourceHash": "d560e712564287ef85b80cf80c3c275a1053535a1b2f807c203e6fb50f126d88"
       },
-      "sourcesHash": "6ca3da32ffaf6d1f4b6a440b62801d1bb983da981973319d6205c88a017ba84b"
+      "sourcesHash": "97c9b7c10cd0e44c38d7918c03c3683393323291e9e75a5c2bb6b31a1a7bfdf2"
     },
     "repo commit": {
       "purpose": "Freezes a working fork into a new immutable commit.",
@@ -3614,9 +3614,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "2fd1e3f6f118684c29c18e077705a625784f8ac5ee2ed6a395c40bda66eedae7"
+        "sourceHash": "d560e712564287ef85b80cf80c3c275a1053535a1b2f807c203e6fb50f126d88"
       },
-      "sourcesHash": "a9148b69a9d3bb5b91938b15b71709e6e02d999f0f16e94f9b0c9e64a3bb192b"
+      "sourcesHash": "da9dbce2a3c23ef53a907a80878edc2f8b4ac05dc832ee1c65024c8897486a78"
     },
     "repo create": {
       "purpose": "Creates a new repository.",
@@ -3646,9 +3646,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "364fab825122d58bd910323faca0904b4720ccb1fa09e0448249507e744d4ebc"
+        "sourceHash": "f514abcbcd1e0a25c9fb28bfe2e7be50b5cdf5089fba99432133eb51175250a7"
       },
-      "sourcesHash": "befa6a74ce875919d86cc1ad2918472d70ec36ca494adb1fcd13feecb0b6fab9"
+      "sourcesHash": "ff5dfec103cf0b35ed25f07b0bf7292fc98d9a15a117eb4cf5b457a0c22cc463"
     },
     "repo delete": {
       "purpose": "Deletes a repository and its data.",
@@ -3678,9 +3678,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "364fab825122d58bd910323faca0904b4720ccb1fa09e0448249507e744d4ebc"
+        "sourceHash": "f514abcbcd1e0a25c9fb28bfe2e7be50b5cdf5089fba99432133eb51175250a7"
       },
-      "sourcesHash": "267696fc611971f7e8ec9e284546e29db6eb372ad864899e3eb9d601ec80c838"
+      "sourcesHash": "a71e9729f43a1276924f64c91d391c0cd0d95c9c5ad60b3fb6ce4473ca0becf0"
     },
     "repo diff": {
       "purpose": "Shows a git style file level diff (added, modified, deleted, renamed) between two forked repositories.",
@@ -3710,9 +3710,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "4f3c69b1c6747d032886865c68e3909563a2bfa0b3e3047362b5629ed41679d4"
+        "sourceHash": "9f7812bc977d71b4bf25351135688daf521a5335e109c3f464b13ee58e1c32ee"
       },
-      "sourcesHash": "414ed1dcb4976e465c924834b0ba5e0fb57a3a84e9c1cd00d22dabd69db9ee6b"
+      "sourcesHash": "904c50d2be1952c42ae18f62360906f4c6ab420b14242946fa38a90bffaf826e"
     },
     "repo down": {
       "purpose": "Stops the Docker containers of a repository.",
@@ -3742,9 +3742,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "136a47d10b91adc6bc4771ff26a93b0eb02942193beb3fedb6967963615fdfe0"
+        "sourceHash": "2cc238b625b414f537c5a4d95b71058c7d3ed76ce7f65396d2c090236c3355f5"
       },
-      "sourcesHash": "05677191cdcdae4eba58941515a54f78f52540caa2910dbfa82e8fb703341fe2"
+      "sourcesHash": "c9cefbc814a30a44ecbd88816bac92d4db9a178024c9b7e31be2f603d63e211d"
     },
     "repo exec": {
       "purpose": "Runs a command inside a container of a repository.",
@@ -3774,9 +3774,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "c416ee4fe4beb8f220e81560feb9aae7f06896d1f5d4bb1655febff49ecf9658"
+        "sourceHash": "5469bd1498713bd316b86ea972f679293487ff58dca25a3067d2125647cd0869"
       },
-      "sourcesHash": "adaca53c1ba75bbdc61b1303774d7e6dbca578103e44f02528e604ce3e235be9"
+      "sourcesHash": "0a8f3d714e14dadec8b167a03e240e3bb941061afd3153d7eeca3838fdee9feb"
     },
     "repo expand": {
       "purpose": "Expands a mounted repository online with zero downtime. It can only grow.",
@@ -3806,9 +3806,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "956f03ff214f0cb35b1c150fc71103f7fb8f49b9ac3911b70b2bf68ff7e61cd9"
+        "sourceHash": "5bf263354b0e789373eaac41870259bba8d880c601234739e7265a966d6734be"
       },
-      "sourcesHash": "34c126e0ff10bb7d0e09770ebcafa255981c6381753345c27232db9366877a9a"
+      "sourcesHash": "7268d2d2c1bbcdc3ee8f44ed66b215274fc44dfa4e62bb9147a426d87473a5d2"
     },
     "repo flows": {
       "purpose": "Lists the network flows recorded for a repository.",
@@ -3838,9 +3838,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "6e76616c80accd219fa752b1e99b306da708e009c9724134f6ea361b5dfe4ee1"
+        "sourceHash": "6d5d383510a098c4ff1d4ff555355bf5df4176d8b268d735d074c3a9fc74662e"
       },
-      "sourcesHash": "9e13c362ac18fc200860b14df49339b36e5208c228c1ff04a02857aad1695527"
+      "sourcesHash": "e60d763143edb6b41f5cf918e54365f2ef38947276d9e7196f6c1e261bb82036"
     },
     "repo fork": {
       "purpose": "Forks a repository near instantly with copy on write, giving the fork a new identity.",
@@ -3870,9 +3870,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "e60ecf697d20493a3a20990379129b35735f34ee4b4d9af0e94c3c00f23cca9c"
+        "sourceHash": "c088b9c55986eddc4ea94efce5123b1e419b0a5c88eb75d0ee973b20901b58b3"
       },
-      "sourcesHash": "72cd1e6ff48d9901907cbaf40705d6b15d2363a1215e0ed03169ecd254fd8035"
+      "sourcesHash": "1949902db67c42ee35a09dcb3b29218ba78a35e78b8ca4df31c00cc61e153ced"
     },
     "repo freeze": {
       "purpose": "Freezes the writes of a repository behind a 503 maintenance answer.",
@@ -3902,9 +3902,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "c04d7d142b85d9f4d71b124bca1579bb7e3ecf8fce57bd8114264c0c0a6cc792"
+        "sourceHash": "291a3b62b477cab55c5dc5ae67adcdff81094760d99187b992cb0be8f4f81675"
       },
-      "sourcesHash": "e87895db3e745da25b26000520a7e24aedcac297a4c310bba162899ec7050540"
+      "sourcesHash": "fd911fc0a9ec58a1d51fc52ea031c4eb2da78b3d9c758cf4d736587069d11a09"
     },
     "repo gc": {
       "purpose": "Garbage collects the unreachable immutable commits on a machine.",
@@ -3934,9 +3934,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "fab7bcc91aef57f615aa3abc70d56e87e129279b9b54a618d27f3eeab624fe48"
+        "sourceHash": "cbb6b72c90ac95d5719dff33936a8f86760d0c3977c0337d6614885896a273d1"
       },
-      "sourcesHash": "73d72c212ead6766d0596f3bbb41f028eb8797763e934a94ce01a7f932cd8c48"
+      "sourcesHash": "d60ac8c7322b8d21cb7fabfd2a72f3ea2c9f40f6596e38597cb4ae2812379758"
     },
     "repo gpu grant": {
       "purpose": "Grants a CDI device to a repository.",
@@ -3966,9 +3966,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "0670700696d061219f342ca3c9fa0dcde0536342ef230498cece0ed065528278"
+        "sourceHash": "2e1e5aecf2c9a8de5718768bfc980eca421c101e6bc614af7a8e9a29cccc31ad"
       },
-      "sourcesHash": "f08a82c3d75f96121ee0c755e3ad1007b850c44529694f706f70d53884c0e7de"
+      "sourcesHash": "457c9ea3c6bf14ac882ea19fdd3e435f232a7750f9270afa1b8175c3cad735a6"
     },
     "repo gpu revoke": {
       "purpose": "Revokes a CDI device from a repository.",
@@ -3998,9 +3998,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "0670700696d061219f342ca3c9fa0dcde0536342ef230498cece0ed065528278"
+        "sourceHash": "2e1e5aecf2c9a8de5718768bfc980eca421c101e6bc614af7a8e9a29cccc31ad"
       },
-      "sourcesHash": "2b61f8f0c7c6751d90cda66a6de20d115ddecc47ddecde869219002b9af48cab"
+      "sourcesHash": "5e86a8bb8bc8f04effb1f3db3736ce844c3c46afe74dc74469ec04d129a07455"
     },
     "repo health": {
       "purpose": "Runs the health checks of a repository and exits 0 for ok, 1 for warning or 2 for error.",
@@ -4030,9 +4030,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "c5c4587f949a64b0a5a4d8fbadd1e6457714d5bddf5ddc249114375f2c22789e"
+        "sourceHash": "4bb222c75ed89422e4b6d34cc7ed6c9ed67e44a5facfd0fcd99fca7d26ff34f4"
       },
-      "sourcesHash": "ef5a94a826b1a89dc84a02614f5dda5e6830d5a68ac09b9e95549328e5252215"
+      "sourcesHash": "b99aa2998a14a951709c35992261207efe87b15885c0e928956453b05a51b0cb"
     },
     "repo list": {
       "purpose": "Lists the repositories on a machine.",
@@ -4062,9 +4062,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "136a47d10b91adc6bc4771ff26a93b0eb02942193beb3fedb6967963615fdfe0"
+        "sourceHash": "2cc238b625b414f537c5a4d95b71058c7d3ed76ce7f65396d2c090236c3355f5"
       },
-      "sourcesHash": "89536657743380eb6de65f6c5b994825134cc8568982a2bb257beb57a31be60c"
+      "sourcesHash": "8591a71ce9a73e7771c9ef33df094e4ee9604ad8f8a5a4b1ab21fa68b13ceccb"
     },
     "repo log": {
       "purpose": "Walks the commit history of a fork or a commit.",
@@ -4094,9 +4094,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "2fd1e3f6f118684c29c18e077705a625784f8ac5ee2ed6a395c40bda66eedae7"
+        "sourceHash": "d560e712564287ef85b80cf80c3c275a1053535a1b2f807c203e6fb50f126d88"
       },
-      "sourcesHash": "d5bde219384e52581fb8d7d67b408079da092949ad47dabe4023a181b182aa11"
+      "sourcesHash": "6e094036fb92fcc176af76101fef6fda7607e4adae759dc18f466035eedab206"
     },
     "repo logs": {
       "purpose": "Shows the container logs of a repository.",
@@ -4126,9 +4126,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "c416ee4fe4beb8f220e81560feb9aae7f06896d1f5d4bb1655febff49ecf9658"
+        "sourceHash": "5469bd1498713bd316b86ea972f679293487ff58dca25a3067d2125647cd0869"
       },
-      "sourcesHash": "a3492f8886d668b73a198198c030189e1172c0676bfc23f03d4b7315fc37aefd"
+      "sourcesHash": "e34a96a510b150be0054d9711a2a1fe66cb04e7d8bcb216c513b3c782b84ea35"
     },
     "repo merge": {
       "purpose": "Merges a commit or fork into a working fork, safe for the lifecycle.",
@@ -4158,9 +4158,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "2fd1e3f6f118684c29c18e077705a625784f8ac5ee2ed6a395c40bda66eedae7"
+        "sourceHash": "d560e712564287ef85b80cf80c3c275a1053535a1b2f807c203e6fb50f126d88"
       },
-      "sourcesHash": "efc423149be66e6fac8e7f23ffd59704c8f5dc4d659b71841a83b9335c84969a"
+      "sourcesHash": "47b4eb4eaaab0c82229bf2690a6fb84c81ffc21c3007a530bdbee47afe61225b"
     },
     "repo migrate": {
       "purpose": "Live migrates a repository between machines.",
@@ -4190,9 +4190,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "dbe6fd3c232f596cc7370f46ee2e9321498d90562edfbc2f3c25b3e51440b3e6"
+        "sourceHash": "0538d8e795ebeafaa49aed724622a12d053234c4f7ad9393a3ba11acd1dd36d0"
       },
-      "sourcesHash": "71ba5883b6e1a8ec5f73cc27c2cb3f7cb7cf75eb342f58cf53015e838f2d3d41"
+      "sourcesHash": "b5c15b05cd8e0a9b0c730b5dded4f74141d613c8e9305b5c51912caa5e585841"
     },
     "repo opens": {
       "purpose": "Lists the file opens recorded for a repository.",
@@ -4222,9 +4222,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "6e76616c80accd219fa752b1e99b306da708e009c9724134f6ea361b5dfe4ee1"
+        "sourceHash": "6d5d383510a098c4ff1d4ff555355bf5df4176d8b268d735d074c3a9fc74662e"
       },
-      "sourcesHash": "ffba80357b8e4239b01428f99bb20940418fd3f9301860be7586e1010acc2b20"
+      "sourcesHash": "5a2896c557d3eca2e7d3e2533b94db4bcbf3a409b31795b16fae05cde73b24dd"
     },
     "repo policy get": {
       "purpose": "Shows the size policy: the machine default, the repo override and the effective value.",
@@ -4254,9 +4254,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "7c32e28b8286f93d3013366a995706f4b5c834b3f1d37a7fd3a6bf26bd39aaef"
+        "sourceHash": "26d20f1583b71c8c0f4ec042d46f5624c5d4044ef8e99cc4934aa317313b55c6"
       },
-      "sourcesHash": "659e48f0669c11782f2ce2e949d9bb1d5342f4b371739fd16f6cb1ad579e5d30"
+      "sourcesHash": "6d983ee275c0075b5333e06f2361db93aa7c75df042ad4c69cb7e4cca3f4498d"
     },
     "repo policy set": {
       "purpose": "Sets the size policy fields, for the machine default or for one repo.",
@@ -4286,9 +4286,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "7c32e28b8286f93d3013366a995706f4b5c834b3f1d37a7fd3a6bf26bd39aaef"
+        "sourceHash": "26d20f1583b71c8c0f4ec042d46f5624c5d4044ef8e99cc4934aa317313b55c6"
       },
-      "sourcesHash": "8365a6b075021da3491ed2ebdf9f504e6bcdbfc3e9144b932392bd8c3b62dca4"
+      "sourcesHash": "476120cc9495d5956127e77e1053ba34bb97219c801ef57b14674947aba08d17"
     },
     "repo privilege grant": {
       "purpose": "Gives the up and down functions of a repository more reach.",
@@ -4318,9 +4318,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "a647bbc71d4a0c38084957360ae87a23f2db7489976bb9de3412a0830664efe9"
+        "sourceHash": "ed61b010ad9f6d7ab1f3a95ec7a491e4d1a081fef53f20fa08e87095e9318eb5"
       },
-      "sourcesHash": "2cc170b6d650844d71dbe0ecdaf336e1100143b4430ccc477f574b776714cb0b"
+      "sourcesHash": "2c01ad33b38751e9b67c017cca25d2b5ee4780c3f7312db300c66b9e438867ab"
     },
     "repo privilege revoke": {
       "purpose": "Withdraws a path or root grant from a repository.",
@@ -4350,9 +4350,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "a647bbc71d4a0c38084957360ae87a23f2db7489976bb9de3412a0830664efe9"
+        "sourceHash": "ed61b010ad9f6d7ab1f3a95ec7a491e4d1a081fef53f20fa08e87095e9318eb5"
       },
-      "sourcesHash": "8cb1b4660255cd41dc9c2f8a9240c1313b73faa0f23e484d36a937849561f12b"
+      "sourcesHash": "60ffc85eb5790577e04c0b00d360d223c4837bb51f15287b69d2c532bbe39011"
     },
     "repo privilege show": {
       "purpose": "Shows the lifecycle grant of a repository.",
@@ -4382,9 +4382,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "a647bbc71d4a0c38084957360ae87a23f2db7489976bb9de3412a0830664efe9"
+        "sourceHash": "ed61b010ad9f6d7ab1f3a95ec7a491e4d1a081fef53f20fa08e87095e9318eb5"
       },
-      "sourcesHash": "55996df9462b6f0aac3c250d91a6eeecbfe24110909d2361dd68818e37f5f1bc"
+      "sourcesHash": "ca465a330555fa4be3e68a732a10735dd0a32ad1515fc84f178643ccf667e036"
     },
     "repo promote": {
       "purpose": "Makes a validated fork the production repository under its parent name.",
@@ -4414,9 +4414,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "83ad04466d62f2e3fab54bfa8ba8da26f225b998bcc370851796c958f53c84fd"
+        "sourceHash": "e07f28ec4cb6a587570bfd9fc0a47e9473191e3e0a059745b50ad031c28169d8"
       },
-      "sourcesHash": "359d9e6039cc2390e993c7c8a4cc9e263f89b1bccc14e9a20b284dd426924d54"
+      "sourcesHash": "d2f9374fcbfa2ffc0cc7882afeb93bc8356523d764397f7b863191745716bc70"
     },
     "repo prune": {
       "purpose": "Reports and reclaims the Docker storage of a repository.",
@@ -4446,9 +4446,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "c96a0af4493197ebcae570a1767e6947b6d044c59d14c21f5940d0466d5ec1a5"
+        "sourceHash": "48a867a81f0012170a99fbf04261c9d28bd55ed40e4127448e4e83f176bcd0c1"
       },
-      "sourcesHash": "3983dfabf7f7b68ae75483547310d6c0cbacfb3d1f03ff9321063b1f4bb6aea3"
+      "sourcesHash": "55990eb21656448af50ad6d315ba1aee179201523b15c0b586cc900d326248c2"
     },
     "repo pull": {
       "purpose": "Pulls a repository from another machine.",
@@ -4478,9 +4478,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "27b07a6f283887c3c0e5b30b4ca0fbeba742141052ad3e87738e1ed9459034cd"
+        "sourceHash": "4c3fa0d45f93302a9da79325eaa75f9a5bb0940102bd468f424c03359316e225"
       },
-      "sourcesHash": "b3c7c3fdddc63a9c005caa379eada649583f5751e559b2e38f77cea8e4ecea48"
+      "sourcesHash": "a81bc55b756432ae336488fa1ec7347006a81fca2ac9b14baa4cd960906035fa"
     },
     "repo push": {
       "purpose": "Pushes a repository to another machine.",
@@ -4510,9 +4510,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "27b07a6f283887c3c0e5b30b4ca0fbeba742141052ad3e87738e1ed9459034cd"
+        "sourceHash": "4c3fa0d45f93302a9da79325eaa75f9a5bb0940102bd468f424c03359316e225"
       },
-      "sourcesHash": "5d96e6bf2691c12221a4c4c5cd77aad275511904a158f430f51709fc0e46735b"
+      "sourcesHash": "1783003ba5eedfefe1771d582d7df754e83b77f37dd2c043a0f56fed2ae11f19"
     },
     "repo repair": {
       "purpose": "Runs the allowed repair functions of a repository, then checks its health again.",
@@ -4542,9 +4542,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "5b3ed25642f82780dcb369b956a9234e9a8e6801a1354113e56ba7db8fdf1d4d"
+        "sourceHash": "2566b82b48a2e67c915c963c5f856ea11c9ad69a8722992b6655c4b8cbd0131d"
       },
-      "sourcesHash": "618366caf712bfb060d972ccf2034651760764dbbb3fce3f9a483f479f0f0f10"
+      "sourcesHash": "93a5e0aa7308cdae6bc270ca945c4862ad4ba31f8b014b02b8b79c47a787d916"
     },
     "repo replicate refresh": {
       "purpose": "Rolls the replicas onto a fresh snapshot.",
@@ -4574,9 +4574,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "0b7a65516aa7f79d6972a19e15507d7ccb09614d1c3077bf90d4f1df81220c96"
+        "sourceHash": "ae374fcb825a5641f333c01311dd0a9335c13ded1534a9e1a33c086483c49597"
       },
-      "sourcesHash": "118f44806546e2cefdd1594a8287c764063c7bce3303ec410b1c71990f43bace"
+      "sourcesHash": "b5156d59d11a667d881ba6b62d8d99d40bd805b9a4893d4af62ecf6b2a16e66d"
     },
     "repo replicate remove": {
       "purpose": "Tears down a replica set.",
@@ -4606,9 +4606,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "0b7a65516aa7f79d6972a19e15507d7ccb09614d1c3077bf90d4f1df81220c96"
+        "sourceHash": "ae374fcb825a5641f333c01311dd0a9335c13ded1534a9e1a33c086483c49597"
       },
-      "sourcesHash": "c7d9ebfb17c34663815c19001d906c642e6bde866639f1c377295c6323176b76"
+      "sourcesHash": "099a6045365c472a773e3ecda7917e8d35018c19a30bda7fae6273c28e245a1f"
     },
     "repo replicate status": {
       "purpose": "Shows the managed replica sets.",
@@ -4638,9 +4638,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "0b7a65516aa7f79d6972a19e15507d7ccb09614d1c3077bf90d4f1df81220c96"
+        "sourceHash": "ae374fcb825a5641f333c01311dd0a9335c13ded1534a9e1a33c086483c49597"
       },
-      "sourcesHash": "5371d19136d724c28c92d37c6d2c58f67da97abebb759cbfcd3ab694cec0b37e"
+      "sourcesHash": "e045562734b609918de35199f1e6bf9902b6a4d978c408ffc65114637a0dc912"
     },
     "repo resize": {
       "purpose": "Resizes a repository offline, growing or shrinking it.",
@@ -4670,9 +4670,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "956f03ff214f0cb35b1c150fc71103f7fb8f49b9ac3911b70b2bf68ff7e61cd9"
+        "sourceHash": "5bf263354b0e789373eaac41870259bba8d880c601234739e7265a966d6734be"
       },
-      "sourcesHash": "e27d92b61ae440349026493b7fa4b1a1f8bb739e6e4e96fa0f300fe281920295"
+      "sourcesHash": "e19dd9a8deea0172b6e53a796e900b25aa842ff27506d3a6f8dd0f8f21986495"
     },
     "repo route reset": {
       "purpose": "Points the routes of a grand repository back at its own containers.",
@@ -4702,9 +4702,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "c04d7d142b85d9f4d71b124bca1579bb7e3ecf8fce57bd8114264c0c0a6cc792"
+        "sourceHash": "291a3b62b477cab55c5dc5ae67adcdff81094760d99187b992cb0be8f4f81675"
       },
-      "sourcesHash": "8d812156d664b09296d419d4af9b3129800453a0a59d962ffd4ddf2fa024ffba"
+      "sourcesHash": "c377cb19cac10418a1bd5cf67cdca2e35c319992db99d016fcda45b167777238"
     },
     "repo route switch": {
       "purpose": "Points the routes of a grand repository at one of its forks.",
@@ -4734,9 +4734,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "c04d7d142b85d9f4d71b124bca1579bb7e3ecf8fce57bd8114264c0c0a6cc792"
+        "sourceHash": "291a3b62b477cab55c5dc5ae67adcdff81094760d99187b992cb0be8f4f81675"
       },
-      "sourcesHash": "8e0b2ddccbae1352cb003f4eab583984bec738f5f8177612836a4d6b42c335d0"
+      "sourcesHash": "f152208588ad0b992e753b9bcbb17ddf4f0e836ad526bb92ada4b0b460e9b34a"
     },
     "repo secret get": {
       "purpose": "Shows the key and mode of a secret. The value is never returned, and the digest is shown to a person only.",
@@ -4766,9 +4766,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-08",
-        "sourceHash": "c2fc7a88891ac59db4e846e58aa90956edf2c2dd1d428e1fe74127838775cfa3"
+        "sourceHash": "3ec1da6403c0abb98a5309c21fba7ab0af59db7d56c67c09d248f880bb7ab134"
       },
-      "sourcesHash": "2f018ab3204b214b819593adc4dea60d7417d06f94af4e0526f9971d97a9a950"
+      "sourcesHash": "c85ddcdc26c129bd967a383d1b9836550e6e3605e5db1e1bef36c89cbd992675"
     },
     "repo secret list": {
       "purpose": "Lists the secret keys of a repository and their modes.",
@@ -4798,9 +4798,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-08",
-        "sourceHash": "c2fc7a88891ac59db4e846e58aa90956edf2c2dd1d428e1fe74127838775cfa3"
+        "sourceHash": "3ec1da6403c0abb98a5309c21fba7ab0af59db7d56c67c09d248f880bb7ab134"
       },
-      "sourcesHash": "775de942db0e945b7c632d8f11d6d4e45b722919aca3620019c73a4f1a11082f"
+      "sourcesHash": "70bbffffab205cf9911844aa91da7f14d87a9a9a5ac75c40367c600ff83bd829"
     },
     "repo status": {
       "purpose": "Shows the status of a repository: mount state, Docker daemon, container count and disk usage.",
@@ -4830,9 +4830,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "136a47d10b91adc6bc4771ff26a93b0eb02942193beb3fedb6967963615fdfe0"
+        "sourceHash": "2cc238b625b414f537c5a4d95b71058c7d3ed76ce7f65396d2c090236c3355f5"
       },
-      "sourcesHash": "6766c534880fd13c26ad8efae580d9af7b11cd00ef16c54e4634378e03281590"
+      "sourcesHash": "b1da0b4dd469e8f9c4f7112134a4cb6a9fc6032f1c4a175a35544413acadc08c"
     },
     "repo thaw": {
       "purpose": "Thaws a frozen repository so it accepts writes again.",
@@ -4862,9 +4862,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "c04d7d142b85d9f4d71b124bca1579bb7e3ecf8fce57bd8114264c0c0a6cc792"
+        "sourceHash": "291a3b62b477cab55c5dc5ae67adcdff81094760d99187b992cb0be8f4f81675"
       },
-      "sourcesHash": "c3810ceb6efa37ccf6ab6d03cd984728b802dfc1667bbf4382d79dcd118b90b9"
+      "sourcesHash": "6b2722705dc217797336e9f5a68280772b698ffe9b659d58c87be656742940a7"
     },
     "repo trim": {
       "purpose": "Reclaims free space from repositories back to the pool.",
@@ -4894,9 +4894,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "32f86f5944a69bd88dc7ecfa7a291cf525993e5d9ac9c5477489a874fd251e63"
+        "sourceHash": "c168b2f6a5c5531155582dc359b2add7b07fb86ed6f2b07b8f1ee065669ac502"
       },
-      "sourcesHash": "cf36dcd8db2897fb8130fbd1d28ac594032cf883c67d19744b74cde57762fbe3"
+      "sourcesHash": "4c0d191af889013b44b1ad454350e711653de6898c1e479c64cac365b0db746d"
     },
     "repo up": {
       "purpose": "Deploys or updates a repository and starts its services.",
@@ -4926,9 +4926,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "136a47d10b91adc6bc4771ff26a93b0eb02942193beb3fedb6967963615fdfe0"
+        "sourceHash": "2cc238b625b414f537c5a4d95b71058c7d3ed76ce7f65396d2c090236c3355f5"
       },
-      "sourcesHash": "bb1635f75af96c4d4af954ea3990a5d8c1ee6a7e87e6ed9041dcf44a5cb57bc0"
+      "sourcesHash": "e8febd9cb41fbbecb124303300c9a7b28de00166acb5de358bcb665e0798ad11"
     },
     "stack propose": {
       "purpose": "Proposes stack labels from the running containers of a repository.",
@@ -4958,9 +4958,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "870743caae075d5bee28c29f895ab3c97328b64289fc86fe684e0554afc92564"
+        "sourceHash": "662b5cf00c477f3dac740da9648052b4abcbfe0697d4e3a59e16a01694103373"
       },
-      "sourcesHash": "9fdaf62674f75f5edff699dd1a72a02b6231f7b587ca0faa39fc5499f207a626"
+      "sourcesHash": "b24e2aaa50ed0b356898519cd7c417d1ce7e43f93fec83d6dc923754280c8aeb"
     },
     "vscode expose": {
       "purpose": "Exposes the VS Code of a repository at its public hostname.",
@@ -4990,9 +4990,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "e3c3d99c293c5b9d9ed2230eaded4305691bb78323a052e193db1c4aea9dd4fa"
+        "sourceHash": "c801f6ec19f447fbd4e82904d655a094ca6c876323934d68870ed03f4fe688be"
       },
-      "sourcesHash": "901fb49bd2ef5ce66a5b95d898b837c653859115490601729f9b2ad8a423f4ee"
+      "sourcesHash": "6a1d9b771e0bfd8e7c3cea3be55cb42f688d1a9cd57dd3a8b000320335ebd7cc"
     },
     "vscode serve status": {
       "purpose": "Shows whether the browser VS Code server is running.",
@@ -5022,9 +5022,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "62aa62a1e0a497b8fdb058568e0222d3ed2307b5002f730feb4a61207722631f"
+        "sourceHash": "6b61990988e13b8f973a5ccaa6b7597a8440bd7dec8d529e2aefd9e797bd411c"
       },
-      "sourcesHash": "d0eb92af7637e50665bc45c5c501bdec112e9e8c182328724ecdfc74391ea95b"
+      "sourcesHash": "a7251b3e0001599e047b5e36c41a2409f8288dd647a99bf38f77f85887c89f0a"
     },
     "vscode serve stop": {
       "purpose": "Stops the browser VS Code server.",
@@ -5054,9 +5054,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "62aa62a1e0a497b8fdb058568e0222d3ed2307b5002f730feb4a61207722631f"
+        "sourceHash": "6b61990988e13b8f973a5ccaa6b7597a8440bd7dec8d529e2aefd9e797bd411c"
       },
-      "sourcesHash": "b7cda3a931ac8ab954992103794a60cba4617155808295570767325112c65f53"
+      "sourcesHash": "41f3bb5cd717c3ef4e7ad428ca13e5375dbee08a86469ee06fe3740e45150bf6"
     },
     "vscode unexpose": {
       "purpose": "Stops the exposed VS Code of a repository.",
@@ -5086,9 +5086,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "e3c3d99c293c5b9d9ed2230eaded4305691bb78323a052e193db1c4aea9dd4fa"
+        "sourceHash": "c801f6ec19f447fbd4e82904d655a094ca6c876323934d68870ed03f4fe688be"
       },
-      "sourcesHash": "f971ca4bba116bb10f7caf2d11d38d157a50a72758b6aa6c57b75f8ceced8b00"
+      "sourcesHash": "d33bef892b88e94f92febb663a6ed9e9c0126d9c4c7cf27ed726455621b5cac7"
     }
   }
 }
