@@ -11,9 +11,21 @@
  * diagnostic. The repair is `biome check --only=source/organizeImports --write -- <file>`, named files
  * only (a bare `--write` over the tree is an operator decision).
  *
+ * EXEMPTIONS ARE LISTED, NOT INFERRED (review bc52d577.2). `--only=source/organizeImports` forces the action
+ * on every file, so the gate honours biome.json's organizeImports-off overrides itself. biome.json is a file any
+ * PR edits, so an override alone would let one line remove files from this gate with no reason anywhere. An
+ * override counts only when its include string is in .ci/policy/import-order-exemptions.json with a reason that
+ * passes the BLOCKER quality rules (docs/agent-reference/suppressions.md). The gate is red on an unlisted off
+ * override, on an entry with a missing or low-effort reason, and on an entry no off override answers to; an
+ * entry whose glob reaches no path is printed as DEAD on every run, so the debt stays visible. A committed
+ * reasoned list rather than a shrink-only count, because a count only bounds the total: swapping one exempted
+ * glob for another keeps it level and carries no reason for the new one.
+ *
  * THE CONTROL. `--selftest` writes a misordered and an ordered block into a scratch directory with its own
- * minimal biome config and requires the first to be reported and the second not. The scan itself refuses to
- * pass when biome checked fewer than MIN_FILES files, so an empty or moved include set is not a clean tree.
+ * minimal biome config and requires the first to be reported and the second not; it then drives the exemption
+ * judgment both ways (unlisted override red, listed with a reason green, listed without one red, stale entry
+ * red) and requires a listed glob-form override to exempt its file in a real biome scan. The scan itself refuses
+ * to pass when biome checked fewer than MIN_FILES files, so an empty or moved include set is not a clean tree.
  *
  * ---- gate ----
  * step: Import order
@@ -28,6 +40,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { validateBlockerQuality } from '../lib/blocker-validator.js';
 import { dispatchSelftest, selftestFailer } from '../lib/controls.js';
 import { isEntryPoint } from '../lib/entry-point.js';
 
@@ -36,6 +49,8 @@ const BIOME = path.join(ROOT, 'node_modules', '.bin', 'biome');
 const CATEGORY = 'assist/source/organizeImports';
 /** Anti-vacuity floor: biome's include set covers about 7,000 files today. */
 const MIN_FILES = 1000;
+const EXEMPTIONS_REL = '.ci/policy/import-order-exemptions.json';
+const byCodeUnit = (a: string, b: string) => Number(a > b) - Number(a < b);
 
 interface Diagnostic {
   category?: string;
@@ -65,14 +80,14 @@ interface BiomeOverride {
   };
 }
 
-/** Whether an override turns organizeImports off for its files, by any of the three spellings the biome schema allows: `{ level: 'off' }`, the plain string `'off'`, or `assist.enabled: false`. */
+/** Whether an override turns organizeImports off for its files, by any of the three spellings the biome schema allows: `{ level: 'off' }`, the plain string `'off'`, or `assist.enabled: false` (review f43c7921.2). */
 function overrideTurnsOff(o: BiomeOverride): boolean {
   if (o.assist?.enabled === false) return true;
   const org = o.assist?.actions?.source?.organizeImports;
   return (typeof org === 'string' ? org : org?.level) === 'off';
 }
 
-/** The exact paths a biome config turns organizeImports off for: `--only=source/organizeImports` forces the action on every file and ignores those overrides, so the gate must honour them itself (persist-unification.test.ts keeps its config-redirect import first on purpose; review 6b2e53f5.1). */
+/** The include strings (biome globs, or plain paths) a biome config turns organizeImports off for. `--only=source/organizeImports` forces the action on every file and ignores those overrides, so the gate must honour them itself (persist-unification.test.ts keeps its config-redirect import first on purpose; review 6b2e53f5.1). Only an include listed in the exemptions file is honoured; see judgeExemptions. */
 export function organizeImportsOff(config: { overrides?: BiomeOverride[] }): Set<string> {
   const off = new Set<string>();
   for (const o of config.overrides ?? []) {
@@ -82,45 +97,92 @@ export function organizeImportsOff(config: { overrides?: BiomeOverride[] }): Set
   return off;
 }
 
-/** The exemptions the gate accepts, pinned here so a PR cannot widen them by editing biome.json alone (review bc52d577.2): a new organizeImports-off override needs an edit of this list, which review sees. */
-export const PINNED_OFF: Record<string, string> = {
-  'packages/cli/tests/**/*.ts':
-    'CLI tests keep vi.mock hoisting order and config-redirect imports first',
-  'packages/cli/src/services/__tests__/persist-unification.test.ts':
-    'its config-redirect import must stay first on purpose (review 6b2e53f5.1)',
-};
-
-/** Every glob a biome config turns organizeImports off for that is not in `pinned`. */
-export function unpinnedOff(
-  config: { overrides?: BiomeOverride[] },
-  pinned: Record<string, string> = PINNED_OFF
-): string[] {
-  return [...organizeImportsOff(config)].filter((g) => !Object.hasOwn(pinned, g)).sort();
+export interface ExemptionEntry {
+  include?: unknown;
+  reason?: unknown;
+}
+export interface ExemptionList {
+  exempt?: ExemptionEntry[];
+}
+export interface ExemptionJudgment {
+  /** Off overrides that are listed with an acceptable reason: the only ones the scan honours. */
+  honoured: Set<string>;
+  /** Each a full, actionable failure line. Any entry here makes the gate red. */
+  problems: string[];
 }
 
-/** The refusal text main() prints when a config turns organizeImports off outside `pinned`, or null when every exemption is pinned. */
-export function pinnedOffFailure(
-  config: { overrides?: BiomeOverride[] },
-  pinned: Record<string, string> = PINNED_OFF
-): string | null {
-  const unpinned = unpinnedOff(config, pinned);
-  if (unpinned.length === 0) return null;
-  return [
-    ...unpinned.map(
-      (g) =>
-        `✗ biome.json turns organizeImports off for "${g}", which is not pinned in PINNED_OFF of this gate`
-    ),
-    '  A new exemption needs an edit of PINNED_OFF in scripts/gates/check-import-order.ts.',
-  ].join('\n');
+/** Check biome.json's organizeImports-off overrides against the committed list, in both directions. `reasonProblem` returns null for an acceptable reason, else why not; the default is the shared BLOCKER quality rules. */
+export function judgeExemptions(
+  off: Set<string>,
+  list: ExemptionList,
+  reasonProblem: (include: string, reason: string) => string | null = (inc, r) =>
+    validateBlockerQuality(inc, r, EXEMPTIONS_REL)?.message ?? null
+): ExemptionJudgment {
+  const honoured = new Set<string>();
+  const problems: string[] = [];
+  const listed = new Map<string, string>();
+  for (const [i, e] of (list.exempt ?? []).entries()) {
+    if (typeof e.include !== 'string' || e.include === '') {
+      problems.push(`${EXEMPTIONS_REL}: entry ${i} has no include string`);
+      continue;
+    }
+    if (listed.has(e.include)) {
+      problems.push(`${EXEMPTIONS_REL}: "${e.include}" is listed twice; keep one entry`);
+      continue;
+    }
+    listed.set(e.include, typeof e.reason === 'string' ? e.reason.trim() : '');
+  }
+  for (const inc of [...off].sort(byCodeUnit)) {
+    const reason = listed.get(inc);
+    if (reason === undefined) {
+      problems.push(
+        `biome.json turns organizeImports off for "${inc}", which ${EXEMPTIONS_REL} does not list. ` +
+          'An override alone exempts nothing: fix the import order and drop the override, or add an entry with the include and a reason that names why the order must differ.'
+      );
+      continue;
+    }
+    if (reason === '') {
+      problems.push(
+        `${EXEMPTIONS_REL}: "${inc}" carries no reason. Every exemption names why its import order must differ.`
+      );
+      continue;
+    }
+    const bad = reasonProblem(inc, reason);
+    if (bad !== null) {
+      problems.push(bad);
+      continue;
+    }
+    honoured.add(inc);
+  }
+  for (const inc of [...listed.keys()].sort(byCodeUnit)) {
+    if (!off.has(inc))
+      problems.push(
+        `${EXEMPTIONS_REL}: "${inc}" is listed, but no biome.json override turns organizeImports off for it. Delete the entry.`
+      );
+  }
+  return { honoured, problems };
 }
 
-/** The files a biome JSON report names for a misordered import block, leaving out the paths in `off`. */
-export function misordered(report: Report, off: Set<string> = new Set()): Verdict {
+/** True when `file` (repo-relative, forward slashes) matches any of the include globs. biome resolves includes against the config root, as path.matchesGlob does against the same relative path. */
+export function exemptByGlob(file: string, includes: Set<string>): boolean {
+  for (const inc of includes) if (inc === file || path.matchesGlob(file, inc)) return true;
+  return false;
+}
+
+/** The leading path of a glob before its first wildcard segment: the directory (or file) that must exist for the glob to reach anything. */
+export function globRoot(include: string): string {
+  const segs = include.split('/');
+  const cut = segs.findIndex((s) => /[*?[{]/.test(s));
+  return (cut < 0 ? segs : segs.slice(0, cut)).join('/');
+}
+
+/** The files a biome JSON report names for a misordered import block, leaving out those an honoured include glob covers. */
+export function misordered(report: Report, honoured: Set<string> = new Set()): Verdict {
   const files = (report.diagnostics ?? [])
     .filter((d) => d.category === CATEGORY)
     .map(diagnosticPath)
-    .filter((f) => !off.has(f))
-    .sort((a, b) => Number(a > b) - Number(a < b));
+    .filter((f) => !exemptByGlob(f, honoured))
+    .sort(byCodeUnit);
   const checked = (report.summary?.unchanged ?? 0) + (report.summary?.errors ?? 0);
   return { files, checked };
 }
@@ -187,47 +249,94 @@ function selftest(): void {
     const clean = misordered(runBiome(tmp, ['ordered.ts']));
     if (clean.files.length !== 0) fail('an ordered import block was reported');
     console.log('  PASS  CONTROL: an ordered file alone is accepted');
-    const off = organizeImportsOff({
-      overrides: [
-        {
-          includes: ['planted.ts'],
-          assist: { actions: { source: { organizeImports: { level: 'off' } } } },
-        },
-      ],
-    });
-    if (misordered(runBiome(tmp, ['.']), off).files.length !== 0)
-      fail('a file whose override turns organizeImports off was reported');
-    if (misordered(runBiome(tmp, ['.']), organizeImportsOff({})).files.join() !== 'planted.ts')
-      fail('with no override the planted file was not reported');
-    console.log('  PASS  a file whose biome override turns organizeImports off is left alone');
-    const offCfg = (g: string) => ({
-      overrides: [
-        { includes: [g], assist: { actions: { source: { organizeImports: { level: 'off' } } } } },
-      ],
-    });
-    if (unpinnedOff(offCfg('src/new-exemption/**/*.ts')).join() !== 'src/new-exemption/**/*.ts')
-      fail('an organizeImports-off override outside the pinned list was not named');
-    if (unpinnedOff(offCfg('packages/cli/tests/**/*.ts')).length !== 0)
-      fail('a pinned organizeImports-off override was refused');
-    const plainOff = {
+    // Exemption judgment, both directions (review bc52d577.2). The stub reason check keeps these pure; the shared BLOCKER rules are driven once below.
+    const offOf = (...incs: string[]) =>
+      organizeImportsOff({
+        overrides: [
+          {
+            includes: incs,
+            assist: { actions: { source: { organizeImports: { level: 'off' } } } },
+          },
+        ],
+      });
+    const okReason = () => null;
+    const REASON =
+      'the redirect import must run before the module under test captures its config dir';
+    const unlisted = judgeExemptions(offOf('planted.ts'), { exempt: [] }, okReason);
+    if (unlisted.problems.length !== 1 || unlisted.honoured.size !== 0)
+      fail(
+        `an unlisted organizeImports-off override was not red: ${JSON.stringify(unlisted.problems)}`
+      );
+    console.log('  PASS  an organizeImports-off override missing from the exemptions list is red');
+    const plainOff = organizeImportsOff({
       overrides: [
         { includes: ['src/plain/**'], assist: { actions: { source: { organizeImports: 'off' } } } },
       ],
-    };
-    if (unpinnedOff(plainOff).join() !== 'src/plain/**')
-      fail('the plain-string spelling of organizeImports off was not named');
-    const assistOff = { overrides: [{ includes: ['src/assist/**'], assist: { enabled: false } }] };
-    if (unpinnedOff(assistOff).join() !== 'src/assist/**')
-      fail('assist.enabled false was not named');
-    if (
-      !pinnedOffFailure(offCfg('src/new-exemption/**/*.ts'))?.includes('src/new-exemption/**/*.ts')
-    )
-      fail('the refusal text main() prints did not name the unpinned glob');
-    if (pinnedOffFailure(offCfg('packages/cli/tests/**/*.ts')) !== null)
-      fail('the refusal text main() prints fired for a pinned override');
+    });
+    const assistOff = organizeImportsOff({
+      overrides: [{ includes: ['src/assist/**'], assist: { enabled: false } }],
+    });
+    if (judgeExemptions(plainOff, { exempt: [] }, okReason).problems.length !== 1)
+      fail('an unlisted override spelling organizeImports off as a plain string was not red');
+    if (judgeExemptions(assistOff, { exempt: [] }, okReason).problems.length !== 1)
+      fail('an unlisted override with assist.enabled false was not red');
     console.log(
-      '  PASS  an organizeImports-off override outside the pinned list is named in every spelling, a pinned one is honoured'
+      '  PASS  the plain-string and assist.enabled false spellings of off are judged too'
     );
+    const listed = judgeExemptions(
+      offOf('planted.ts'),
+      { exempt: [{ include: 'planted.ts', reason: REASON }] },
+      okReason
+    );
+    if (listed.problems.length !== 0 || !listed.honoured.has('planted.ts'))
+      fail(`a listed override with a reason was not honoured: ${JSON.stringify(listed.problems)}`);
+    console.log('  PASS  CONTROL: a listed override with a reason is green and honoured');
+    for (const reason of [undefined, '', '   ']) {
+      const r = judgeExemptions(
+        offOf('planted.ts'),
+        { exempt: [{ include: 'planted.ts', reason }] },
+        okReason
+      );
+      if (r.problems.length !== 1 || r.honoured.size !== 0)
+        fail(`a listed override with reason ${JSON.stringify(reason)} was not red`);
+    }
+    const lowEffort = judgeExemptions(offOf('planted.ts'), {
+      exempt: [{ include: 'planted.ts', reason: 'TODO' }],
+    });
+    if (lowEffort.problems.length !== 1 || lowEffort.honoured.size !== 0)
+      fail('a listed override with a low-effort reason passed the shared BLOCKER rules');
+    if (
+      judgeExemptions(offOf('planted.ts'), { exempt: [{ include: 'planted.ts', reason: REASON }] })
+        .problems.length !== 0
+    )
+      fail('the shared BLOCKER rules refused a substantive reason');
+    console.log('  PASS  a listed override with no, a blank or a low-effort reason is red');
+    const stale = judgeExemptions(
+      new Set(),
+      { exempt: [{ include: 'planted.ts', reason: REASON }] },
+      okReason
+    );
+    if (stale.problems.length !== 1) fail('an entry no override answers to was not red');
+    console.log('  PASS  an exemptions entry with no matching override is red');
+    // The honoured set exempts through a real scan, in glob form too (review bc52d577.1).
+    const viaGlob = judgeExemptions(
+      offOf('plant*.ts'),
+      { exempt: [{ include: 'plant*.ts', reason: REASON }] },
+      okReason
+    );
+    if (misordered(runBiome(tmp, ['.']), viaGlob.honoured).files.length !== 0)
+      fail('a file a listed glob override covers was reported');
+    if (misordered(runBiome(tmp, ['.']), unlisted.honoured).files.join() !== 'planted.ts')
+      fail('a file whose override is unlisted was exempted from the scan');
+    console.log(
+      '  PASS  a listed glob override exempts its file in a real scan, an unlisted one does not'
+    );
+    if (
+      globRoot('packages/cli/tests/**/*.ts') !== 'packages/cli/tests' ||
+      globRoot('a/b.ts') !== 'a/b.ts'
+    )
+      fail('globRoot did not return the leading literal path');
+    console.log('  PASS  globRoot names the literal path a DEAD glob would need');
     if (biomeMissingMessage('/nonexistent/biome', false) === null)
       fail('a missing biome binary produced no message');
     if (biomeMissingMessage(BIOME, true) !== null)
@@ -239,15 +348,37 @@ function selftest(): void {
 }
 
 function main(): void {
-  if (dispatchSelftest('check-import-order', selftest, ' (5 controls)')) return;
-  const config = JSON.parse(fs.readFileSync(path.join(ROOT, 'biome.json'), 'utf8'));
-  const pinFailure = pinnedOffFailure(config);
-  if (pinFailure !== null) {
-    console.error(pinFailure);
+  if (dispatchSelftest('check-import-order', selftest, ' (10 controls)')) return;
+  const off = organizeImportsOff(
+    JSON.parse(fs.readFileSync(path.join(ROOT, 'biome.json'), 'utf8'))
+  );
+  const listPath = path.join(ROOT, EXEMPTIONS_REL);
+  if (!fs.existsSync(listPath)) {
+    console.error(
+      `✗ ${EXEMPTIONS_REL} is missing; the gate cannot tell a reasoned exemption from a quiet one.`
+    );
     process.exit(1);
   }
-  const off = organizeImportsOff(config);
-  const { files, checked } = misordered(runBiome(ROOT, ['.']), off);
+  const { honoured, problems } = judgeExemptions(
+    off,
+    JSON.parse(fs.readFileSync(listPath, 'utf8')) as ExemptionList
+  );
+  for (const inc of [...honoured].sort(byCodeUnit)) {
+    const dead = !fs.existsSync(path.join(ROOT, globRoot(inc)));
+    console.log(
+      dead
+        ? `  DEAD  ${inc}  reaches no path; delete its override from biome.json and its entry from ${EXEMPTIONS_REL}`
+        : `  EXEMPT  ${inc}  (listed in ${EXEMPTIONS_REL})`
+    );
+  }
+  if (problems.length > 0) {
+    for (const p of problems) console.error(`✗ ${p}`);
+    console.error(
+      `\n  ${problems.length} exemption problem(s). Do not widen biome.json's overrides without a listed reason.`
+    );
+    process.exit(1);
+  }
+  const { files, checked } = misordered(runBiome(ROOT, ['.']), honoured);
   if (checked < MIN_FILES) {
     console.error(
       `✗ VACUOUS: biome checked ${checked} file(s), below the floor of ${MIN_FILES}; the include set in biome.json moved or collapsed.`
@@ -261,7 +392,9 @@ function main(): void {
     );
     process.exit(1);
   }
-  console.log(`✓ import order: ${checked} file(s) checked, none misordered`);
+  console.log(
+    `✓ import order: ${checked} file(s) checked, none misordered, ${honoured.size} listed exemption(s)`
+  );
 }
 
 if (isEntryPoint(import.meta.filename)) main();
