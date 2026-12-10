@@ -40,6 +40,7 @@ import type {
 } from '../../types/index.js';
 import { outputService } from '../core/output.js';
 import { announcePush, isNoopPush } from './push-visibility.js';
+import { assertStoredKeyConsent } from './stored-key-consent.js';
 import { formatConflictExhausted, mergeRemoteIntoCache, writeRemoteCache } from './remote-cache.js';
 
 // =============================================================================
@@ -559,6 +560,8 @@ export class RemoteResourceState implements ResourceState {
     const merged = build(structuredClone(base));
     // Nothing a push carries changed: the version stays, no push goes out (R2). The cache may lag the server, though, and "equals the cache" then says nothing about the server's copy: a newer server value would win over the intended one. So a no-op is skipped only after one pull confirms the server is still at the version this state was built on; otherwise the push goes out, takes the 409 and replays the intended value as it always did.
     if (isNoopPush(merged, base) && (await this.serverIsAt(this.version))) return { pushed: base };
+    // Consent comes before any request, so a refusal writes nothing (MA12, R9).
+    await assertStoredKeyConsent(merged, base);
     try {
       // The cache is the server copy at `this.version`: a committed path it holds that `merged` drops is a deletion, proven by a tombstone (T9).
       const result = await this.adapter.push(merged, this.version, { base });

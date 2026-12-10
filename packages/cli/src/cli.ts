@@ -41,6 +41,7 @@ import { changeLanguage, initI18n, SUPPORTED_LANGUAGES, t } from './i18n/index.j
 import { setFreeLicenseRegion } from './services/account/free-license.js';
 import { getSubscriptionTokenState } from './services/account/subscription-auth.js';
 import { setAcceptTermsFlag } from './services/account/terms.js';
+import { setAllowStoredKeyFlag } from './services/config/stored-key-consent.js';
 import { configService } from './services/config/config-resources.js';
 import { setInvocationCommand } from './services/config/push-visibility.js';
 import { registerSealRecovery } from './services/config/seal-recovery.js';
@@ -252,6 +253,7 @@ export function createCli(): Command {
     .option('--proxy <url>', t('options.proxy'))
     .option('--license-region <id>', t('options.licenseRegion'))
     .option('--accept-terms', t('options.acceptTerms'))
+    .option('--allow-stored-key', 'Allow a push that sends a stored SSH private key to the config store without asking (or set RDC_ALLOW_STORED_KEY=1)')
     .option('-b, --background', t('options.background'))
     .hook('preAction', async (thisCommand, actionCommand) => {
       const opts = thisCommand.opts();
@@ -284,6 +286,9 @@ export function createCli(): Command {
         setFreeLicenseRegion(opts.licenseRegion as string);
       }
       // Accept the Terms of Service for the anonymous Free License without asking (`RDC_ACCEPT_TERMS=1` is the env form)
+      if (opts.allowStoredKey) {
+        setAllowStoredKeyFlag(true);
+      }
       if (opts.acceptTerms) {
         setAcceptTermsFlag(true);
       }

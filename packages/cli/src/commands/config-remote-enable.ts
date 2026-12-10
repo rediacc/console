@@ -42,6 +42,7 @@ import { outputService } from '../services/core/output.js';
 import { type RdcConfig, type RemoteConfig } from '../types/index.js';
 import { ValidationError } from '../utils/errors.js';
 import { omitKey } from '../utils/omit-key.js';
+import { assertStoredKeyConsent } from '../services/config/stored-key-consent.js';
 import { askChoice, askConfirm } from '../utils/prompt.js';
 import { nextPreEnableBackupName, writePreEnableBackup } from './config-remote-backup.js';
 import { canonicalJson, countResources, syncedContent } from './config-remote-enable-content.js';
@@ -251,6 +252,7 @@ async function seed(
   local: RdcConfig,
   labelName?: string
 ): Promise<Pulled> {
+  await assertStoredKeyConsent(local, undefined);
   // The push projection sends the document minus the device-local pointers (`remote` among them); `state` seeds the store with this device's network IDs.
   await (labelName === undefined ? adapter.push(local, 0) : adapter.push(local, 0, { labelName })); // server inserts at version 1
   const pulled = await adapter.pull();
