@@ -1527,9 +1527,9 @@
         "2ba2ec5e",
         "334ee73a",
         "35230d84",
+        "46b5fc67",
         "60026829",
         "76ffdfb6",
-        "98c73a33",
         "a31af5bc",
         "d3d8eee5",
         "d400e02e",
@@ -3615,8 +3615,8 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 8,
-      "done": 4,
+      "open": 7,
+      "done": 5,
       "open_sigs": [
         "211e1b9b",
         "214adf04",
@@ -3624,14 +3624,14 @@
         "441d34c4",
         "83d449c6",
         "90dddc59",
-        "d2a54f84",
         "dd7b66f3"
       ],
       "done_sigs": [
         "31817638",
         "720c6b19",
         "b7a8f03a",
-        "cc716b58"
+        "cc716b58",
+        "d2a54f84"
       ]
     },
     "agent/plans/PLAN-localize-cheat-sheet-rendering.md": {
