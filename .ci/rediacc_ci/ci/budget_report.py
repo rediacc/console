@@ -731,7 +731,7 @@ def _template_part(i, part):
 
 
 def lane_display_patterns(
-    root: Path, workflow: str = DEFAULT_WORKFLOW
+    root: Path, workflow: str = DEFAULT_WORKFLOW, top_level_lanes: Iterable[str] = ()
 ) -> dict[str, re.Pattern[str]]:
     """`{lane id: pattern matching its real Actions API display name}`, for every job inside a reusable workflow `workflow` calls (one level -- the same reach `build_display_graph` gives the critical path).
 
@@ -740,6 +740,11 @@ def lane_display_patterns(
     ci_path = root / ".github" / "workflows" / workflow
     ci_jobs = parse_workflow_jobs(ci_path.read_text(encoding="utf-8"))
     patterns: dict[str, re.Pattern[str]] = {}
+    # A step lane that is a job of `workflow` ITSELF (the lock's `ci.job` is `plan-groups`, a top-level ci.yml job, not a callee's) has the plain display name `name:` and no caller prefix. Only the ids the caller names are added, so no other top-level job becomes a lane; a callee job of the same id keeps its own entry.
+    for lane in top_level_lanes:
+        top = ci_jobs.get(lane)
+        if top is not None and not top["uses"]:
+            patterns[lane] = _display_name_pattern(top["name"], top["has_matrix"])
     for rec in ci_jobs.values():
         caller_display = rec["name"]
         callee = rec["uses"]
