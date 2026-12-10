@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-10T02:07:12.543Z",
+  "generatedAt": "2026-12-10T04:00:12.178Z",
   "legs": [
     {
       "index": 1,
@@ -572,6 +572,7 @@
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_media_r2.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_model_invocation_agreement.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_pin_drivers.py",
+        "pytest:.ci/rediacc_ci/tests/gates/test_gate_pin_freshness_families.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_plan_housekeeping.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_policy_inventory.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_quality_argv_helper.py",

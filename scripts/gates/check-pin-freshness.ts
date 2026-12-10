@@ -104,16 +104,26 @@ import process from 'node:process';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { emitFinding } from '../ci-runner/findings.js';
+import { parseBlockeredList, verifyAllBlockers } from '../lib/blocker-validator.js';
 import { type ControlCase, summarizeControls } from '../lib/controls.js';
 import { createHubReader, hubReader } from '../lib/docker-hub.js';
 import { isEntryPoint } from '../lib/entry-point.js';
 import { driverFor, type PinDriver, registerDrivers } from '../lib/pins/driver.js';
+import { createDevcontainerDriver } from '../lib/pins/drivers/devcontainer.js';
 import { hubDeps } from '../lib/pins/drivers/docker.js';
+import { realProviderDriver } from '../lib/pins/drivers/realprovider.js';
+import { realDeps } from '../lib/pins/drivers/shared.js';
 import { realDrivers } from '../lib/pins/drivers/table.js';
 import { stubUpstream } from '../lib/pins/drivers/toolchain-fixture.js';
-import { gh, githubReleases, msys2Versions } from '../lib/pins/drivers/toolchain-upstream.js';
+import {
+  gh,
+  githubReleases,
+  msys2Versions,
+  type Upstream,
+} from '../lib/pins/drivers/toolchain-upstream.js';
 import { FAMILY_GATES } from '../lib/pins/family-gates.js';
 import { fileLedger, indexedAtMs } from '../lib/pins/first-seen.js';
+import { goModUrl } from '../lib/pins/go-directive.js';
 import { lineSubject } from '../lib/pins/lines.js';
 import {
   lineRowProblems,
@@ -138,7 +148,16 @@ import { OUTSIDE_ENV, SCOPE_ENV } from '../lib/pins/txn.js';
 import { policyPath } from '../lib/policy-paths.js';
 import { getMinReleaseAgeMs, isWithinFreshnessWindow } from '../lib/release-age.js';
 import { REPO_ROOT } from '../lib/repo-root.js';
-import { askUpstream, MAX_ATTEMPTS, NotCompared, unreachableLines } from '../lib/upstream.js';
+import {
+  askUpstream,
+  fixtureGithub,
+  githubAsker,
+  MAX_ATTEMPTS,
+  NotCompared,
+  readUpstreamFixture,
+  type UpstreamFixture,
+  unreachableLines,
+} from '../lib/upstream.js';
 
 interface Selection {
   judged: PinEntry[];
@@ -199,6 +218,7 @@ interface LeafView {
  *   scope-ignored       a transaction's scope is ignored: a red about a pin outside it is red
  *   scope-hides-all     a scoped run is never red, even on a finding about a pin inside the scope
  *   scope-silent        a red outside the scope is dropped instead of printed
+ *   no-blocker-check    a hold line whose BLOCKER reason is missing or low-effort passes
  */
 const MUTANTS = [
   'no-compare',
@@ -218,6 +238,7 @@ const MUTANTS = [
   'scope-ignored',
   'scope-hides-all',
   'scope-silent',
+  'no-blocker-check',
 ] as const;
 type Mutant = (typeof MUTANTS)[number];
 
@@ -267,6 +288,8 @@ const describeLine = (a: MajorAge): string => {
 interface HoldProblem {
   text: string;
   ids: string[];
+  /** The finding key's subject when `ids` is empty and the text carries no `holds <key>,` to read it from. */
+  subject?: string;
 }
 
 /** The hold-file problems of the judged leaves, given each claimant's hold key. Pure. */
@@ -471,7 +494,9 @@ function verdict(sel: Selection, views: LeafView[], majors: Judging, mutant?: Mu
     ...holdHit.map((p) =>
       findingKey(
         'hold',
-        p.ids.length > 0 ? p.ids.join('+') : p.text.replace(/:\d+: holds (\S+),.*$/, ':$1')
+        p.ids.length > 0
+          ? p.ids.join('+')
+          : (p.subject ?? p.text.replace(/:\d+: holds (\S+),.*$/, ':$1'))
       )
     )
   );
@@ -572,8 +597,13 @@ async function viewsOf(world: StatusWorld, entries: PinEntry[]): Promise<LeafVie
  * The hold files the judged leaves read, with every leaf (judged or not) that names the same
  * file first and the key its driver writes there. A file absent from the tree reads as null
  * (check:ci-pin-registry owns a hold file's existence).
+ *
+ * EVERY HOLD LINE CARRIES A BLOCKER REASON (the shared rule, scripts/lib/blocker-validator.ts). A hold
+ * excuses a pin from this gate, so a line with no reason, or a low-effort one, is red here, by file and
+ * line, in the same run that reads it: the family gates validated their own blocklists this way, and a
+ * pin they hand over keeps that rule (PLAN-tooling-code-reduction.md CR4b).
  */
-function holdProblemsOf(world: StatusWorld, sel: Selection): HoldProblem[] {
+function holdProblemsOf(world: StatusWorld, sel: Selection, mutant?: Mutant): HoldProblem[] {
   const ctx = contextOf(world);
   const files = new Map<string, string | null>();
   for (const e of sel.judged) {
@@ -589,7 +619,21 @@ function holdProblemsOf(world: StatusWorld, sel: Selection): HoldProblem[] {
     const key = driverFor(e, ctx)?.holdKey(e) ?? null;
     claimants.set(f, [...(claimants.get(f) ?? []), { id: e.id, key }]);
   }
-  return holdFindings(files, claimants);
+  const reasons: HoldProblem[] = [];
+  for (const [f, text] of files) {
+    if (text === null || mutant === 'no-blocker-check') continue;
+    for (const entry of parseBlockeredList(path.join(world.root, f))) {
+      const bad = verifyAllBlockers([entry], f);
+      if (bad.length === 0) continue;
+      const ids = (claimants.get(f) ?? []).filter((c) => c.key === entry.entry).map((c) => c.id);
+      reasons.push({
+        text: `${f}:${entry.line}: holds ${entry.entry} without an acceptable BLOCKER reason:\n${bad.join('\n')}`,
+        ids,
+        subject: `${f}:${entry.entry}:blocker`,
+      });
+    }
+  }
+  return [...holdFindings(files, claimants), ...reasons];
 }
 
 /**
@@ -682,7 +726,7 @@ async function check(
     {
       nowMs,
       graceMs,
-      holdProblems: holdProblemsOf(world, sel),
+      holdProblems: holdProblemsOf(world, sel, mutant),
       missingLines: lineRowProblems(reg).missing,
       scope,
     },
@@ -1293,6 +1337,67 @@ async function selftest(): Promise<number> {
       ).some((p) => p.text.includes('key x is answered by a:x and b:x'))
     );
 
+    // Hold reasons (CR4b): a hold line with no BLOCKER reason is red, naming file and line; the majors fixture's reasoned holds are the control (green in mjGreen above).
+    const reasonless = fixtureRoot([YOUNG], { [HOLDS]: `${holdKeyOf(YOUNG)}\n` });
+    roots.push(reasonless);
+    const rs = await run(undefined, reasonless);
+    add(
+      'HOLD BLOCKER: a hold line with no BLOCKER reason is red, naming file, line and key, keyed as a hold finding',
+      rs.rc === 1 &&
+        rs.err.some((l) =>
+          l.includes(`${HOLDS}:1: holds ${holdKeyOf(YOUNG)} without an acceptable BLOCKER reason`)
+        ) &&
+        rs.keys.includes(findingKey('hold', YOUNG)),
+      rs.all
+    );
+    add(
+      'HOLD BLOCKER (control): the reasoned holds of the majors fixture raise no BLOCKER finding',
+      !mj.err.some((l) => l.includes('without an acceptable BLOCKER reason')),
+      mj.all
+    );
+
+    // The seams (CR4b): honoured only with the test marker, and a seamed run needs an upstream.
+    const seamRefusal = (env: NodeJS.ProcessEnv): string => {
+      try {
+        return seamsOf(env, () => '{}') === null ? 'none' : 'honoured';
+      } catch (e) {
+        return (e as Error).message;
+      }
+    };
+    add(
+      'SEAMS: unset is no seam; set without PIN_FRESHNESS_TEST=1 is a refusal; a root with no upstream is a refusal; marked is honoured',
+      seamRefusal({}) === 'none' &&
+        seamRefusal({ [SEAM_ENV.root]: '/tmp/x', [SEAM_ENV.fixture]: 'f.json' }).includes(
+          'outside a test harness'
+        ) &&
+        seamRefusal({ [SEAM_ENV.root]: '/tmp/x', [SEAM_ENV.marker]: '1' }).includes(
+          'ask the real network'
+        ) &&
+        seamRefusal({
+          [SEAM_ENV.root]: '/tmp/x',
+          [SEAM_ENV.fixture]: 'f.json',
+          [SEAM_ENV.marker]: '1',
+        }) === 'honoured'
+    );
+    const fx = fixtureGithub({ releases: { 'o/r': [{ tag_name: 'v1.0.0' }] }, tags: {} });
+    const fxAnswers = await Promise.all(
+      [
+        '/repos/o/r/releases?per_page=25',
+        '/repos/o/r/releases?per_page=25&page=2',
+        '/repos/o/x/releases',
+      ].map((p) =>
+        fx(p, 'selftest').then(
+          (v) => JSON.stringify(v),
+          (e: unknown) => (e instanceof NotCompared ? 'not-compared' : String(e))
+        )
+      )
+    );
+    add(
+      'SEAMS: the fixture asker answers page 1 with the list, a later page empty, and a repository it lacks as not compared',
+      fxAnswers.join('|') === '[{"tag_name":"v1.0.0"}]|[]|not-compared',
+      fxAnswers.join('|')
+    );
+
     // The grace is read from its config, and an unreadable one is red, not zero.
     const noGrace = fixtureRoot([YOUNG]);
     roots.push(noGrace);
@@ -1551,6 +1656,10 @@ async function selftest(): Promise<number> {
         (await run('scope-hides-all', root, new Set([STALE]))).rc === 1,
       'scope-silent': async () =>
         outsideOf(await run('scope-silent', root, new Set([DEFERRED])), STALE),
+      'no-blocker-check': async () =>
+        (await run('no-blocker-check', reasonless)).err.some((l) =>
+          l.includes('without an acceptable BLOCKER reason')
+        ),
     };
     for (const m of MUTANTS)
       add(
@@ -1729,23 +1838,128 @@ function scopeOf(env: NodeJS.ProcessEnv): ReadonlySet<string> | null {
   );
 }
 
+// ---- test seams -----------------------------------------------------------------------------
+
+/**
+ * THE TEST SEAMS (PLAN-tooling-code-reduction.md CR4b). The devcontainer and real-provider pins were judged by
+ * check:ci-devcontainer-pins and check:ci-real-provider-pins, each driven offline by its own seams; these three let
+ * `.ci/rediacc_ci/tests/gates/test_gate_pin_freshness_families.py` drive this gate over the same cases:
+ *   PIN_FRESHNESS_ROOT      a fixture tree judged INSTEAD of the console (its .ci/config/pins.json, the files its sites
+ *                           read, its hold files, release-age.json and the major grace)
+ *   PIN_FRESHNESS_API_BASE  another GitHub API base, a stub HTTP server, so the request, the status handling and the retry
+ *                           are the real askUpstream path; the token is never sent to it (githubAsker)
+ *   PIN_FRESHNESS_FIXTURE   an UpstreamFixture file (scripts/lib/upstream.ts): release and tag lists per repository and
+ *                           go.mod texts per `<module>@<version>`, read INSTEAD of the network; the go.mod reads come from
+ *                           it under the API base too
+ * A seamed run registers the devcontainer and real-provider drivers alone, over the stub or the fixture, so no leaf of
+ * the fixture reaches the network: a leaf of any other driver reads as not compared, and any host other than
+ * api.github.com and a go.mod read is refused by name.
+ *
+ * A PLANTED SEAM CANNOT TURN A REAL RUN GREEN: the seams are honoured only with PIN_FRESHNESS_TEST=1, and set without it
+ * they are a refusal (rc 1), as REDIACC_GATE_CLOCK is. A seamed run prints the seams on its first line.
+ */
+export const SEAM_ENV = {
+  root: 'PIN_FRESHNESS_ROOT',
+  apiBase: 'PIN_FRESHNESS_API_BASE',
+  fixture: 'PIN_FRESHNESS_FIXTURE',
+  marker: 'PIN_FRESHNESS_TEST',
+} as const;
+
+interface Seams {
+  root: string;
+  apiBase: string | null;
+  fixture: UpstreamFixture | null;
+  /** The NOTE line a seamed run prints first. */
+  note: string;
+}
+
+/** The seams `env` sets: null when none is set; throws a refusal when they are set without the marker or without an upstream. */
+export function seamsOf(
+  env: NodeJS.ProcessEnv,
+  readFile: (p: string) => string = (p) => fs.readFileSync(p, 'utf8')
+): Seams | null {
+  const val = (k: string): string => (env[k] ?? '').trim();
+  const set = [SEAM_ENV.root, SEAM_ENV.apiBase, SEAM_ENV.fixture].filter((k) => val(k) !== '');
+  if (set.length === 0) return null;
+  if (val(SEAM_ENV.marker) !== '1')
+    throw new Error(
+      `${set.join(', ')} set outside a test harness (${SEAM_ENV.marker}=1 is not set), so this run would judge a fixture or a stub and its green would say nothing about the tree. Unset ${set.length > 1 ? 'them' : 'it'}; only the gate's pytest plants the seams.`
+    );
+  if (val(SEAM_ENV.apiBase) === '' && val(SEAM_ENV.fixture) === '')
+    throw new Error(
+      `${SEAM_ENV.root} is set with neither ${SEAM_ENV.apiBase} nor ${SEAM_ENV.fixture}, so the drivers would ask the real network about a fixture tree. Set one of them.`
+    );
+  const fixtureFile = val(SEAM_ENV.fixture);
+  return {
+    root: val(SEAM_ENV.root) === '' ? REPO_ROOT : path.resolve(val(SEAM_ENV.root)),
+    apiBase: val(SEAM_ENV.apiBase) || null,
+    fixture: fixtureFile === '' ? null : readUpstreamFixture(readFile(fixtureFile), fixtureFile),
+    note: `  NOTE: test seams set (${set.map((k) => `${k}=${val(k)}`).join(', ')}); this verdict is about the fixture, not the tree.`,
+  };
+}
+
+/** The drivers a seamed run registers: devcontainer and real-provider over the stub or the fixture, and no other. */
+function seamedDrivers(seams: Seams): Parameters<typeof registerDrivers>[0] {
+  const fixture = seams.fixture ?? { releases: {}, tags: {}, gomod: {} };
+  const github =
+    seams.apiBase !== null
+      ? githubAsker('rediacc-pin-freshness', seams.apiBase)
+      : fixtureGithub(fixture);
+  const ghBase = gh('');
+  const refused = (url: string, why: string): NotCompared => {
+    const u = new URL(url);
+    return NotCompared.absentFromFixture(`${u.host}${u.pathname} (${why})`);
+  };
+  const up: Upstream = {
+    json: (url, who) =>
+      url.startsWith(`${ghBase}/`)
+        ? github(url.slice(ghBase.length), who)
+        : Promise.reject(refused(url, 'a seamed run asks api.github.com through the seam alone')),
+    text: (url) => {
+      const key = Object.keys(fixture.gomod).find((k) => {
+        const at = k.lastIndexOf('@');
+        return at > 0 && goModUrl(k.slice(0, at), k.slice(at + 1)) === url;
+      });
+      return key === undefined
+        ? Promise.reject(refused(url, 'no go.mod for it in the fixture'))
+        : Promise.resolve(fixture.gomod[key]);
+    },
+    lastModified: () => Promise.resolve(null),
+  };
+  return {
+    devcontainer: createDevcontainerDriver(up),
+    'real-provider': realProviderDriver((root) => ({ ...realDeps(root), github })),
+  };
+}
+
 async function main(): Promise<number> {
   if (process.argv.includes('--selftest')) return selftest();
-  registerDrivers(recording(realDrivers()));
-  const r = await check(REPO_ROOT, undefined, gateNowMs(), scopeOf(process.env));
+  let seams: Seams | null;
+  try {
+    seams = seamsOf(process.env);
+  } catch (err) {
+    console.error(`✗ ${(err as Error).message}`);
+    emitFinding(findingKey('setup', 'seam-refused'));
+    return 1;
+  }
+  registerDrivers(recording(seams === null ? realDrivers() : seamedDrivers(seams)));
+  if (seams !== null) console.log(seams.note);
+  const r = await check(seams?.root ?? REPO_ROOT, undefined, gateNowMs(), scopeOf(process.env));
   for (const l of r.out) console.log(l);
   const outsideFile = process.env[OUTSIDE_ENV];
   if (outsideFile && r.outside && r.outside.length > 0)
     // tree-write: safe the append goes to the file PINS_TXN_OUTSIDE names, which only the pins transaction sets (txn.ts), to outside.txt in its journal under .ci/cache/pins (gitignored cache, never tracked tree); an unset variable writes nothing, and a caller that points it elsewhere owns that path
     fs.appendFileSync(outsideFile, r.outside.map((l) => `check:ci-pin-freshness: ${l}\n`).join(''));
-  // The app templates' references that name no version are no leaf (scripts/lib/pins/templates.ts), so nothing above judges them; they are named on every run instead of passing in silence.
-  const { unpinned } = scanTemplates(readTemplateFiles(REPO_ROOT));
-  console.log(
-    `  unpinned app template image(s), no version to compare (${unpinned.length}): ${unpinned.map(({ img, why }) => `${img.file}:${img.line} ${img.ref} (${why})`).join('; ') || 'none'}`
-  );
-  console.log(`  ${hubReader().summary()}`);
-  const note = hubReader().credentialNote();
-  if (note) console.log(`  ! ${note}`);
+  // The app templates' references that name no version are no leaf (scripts/lib/pins/templates.ts), so nothing above judges them; they are named on every run instead of passing in silence. A seamed run judges a fixture, which holds no template and reads no Docker Hub.
+  if (seams === null) {
+    const { unpinned } = scanTemplates(readTemplateFiles(REPO_ROOT));
+    console.log(
+      `  unpinned app template image(s), no version to compare (${unpinned.length}): ${unpinned.map(({ img, why }) => `${img.file}:${img.line} ${img.ref} (${why})`).join('; ') || 'none'}`
+    );
+    console.log(`  ${hubReader().summary()}`);
+    const note = hubReader().credentialNote();
+    if (note) console.log(`  ! ${note}`);
+  }
   for (const l of r.err) console.error(l);
   for (const key of r.keys) emitFinding(key);
   return r.rc;

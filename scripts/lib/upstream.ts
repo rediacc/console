@@ -138,18 +138,92 @@ export async function askReleaseList(
   const all: unknown[] = [];
   for (let page = 1; all.length < RELEASES_DEPTH; page++) {
     const query = `per_page=${RELEASES_PER_PAGE}${page > 1 ? `&page=${page}` : ''}`;
-    let listing: unknown;
-    for (let attempt = 1; ; attempt++) {
-      listing = await ask(`/repos/${repo}/releases?${query}`, who);
-      if (!Array.isArray(listing) || listing.length > 0 || page > 1) break;
-      if (attempt >= MAX_ATTEMPTS) throw emptyReleaseList(repo, attempt);
-      await sleep(BACKOFF_MS[attempt - 1] ?? 0);
-    }
+    const apiPath = `/repos/${repo}/releases?${query}`;
+    const listing =
+      page === 1
+        ? await askFirstReleasePage(() => ask(apiPath, who), repo)
+        : await ask(apiPath, who);
     if (!Array.isArray(listing)) return listing;
     all.push(...listing);
     if (listing.length < RELEASES_PER_PAGE) break;
   }
   return all;
+}
+
+/**
+ * Page 1 of a repository's release list, asked again on an EMPTY answer with the numbers of a transient failure
+ * (MAX_ATTEMPTS, BACKOFF_MS), then reported as not compared (emptyReleaseList), never as a lost tag scheme. askReleaseList
+ * and the real-provider pins driver (scripts/lib/pins/drivers/realprovider.ts) share it, so check:ci-pin-freshness judges an
+ * empty answer the way the family gates did. `ask` makes one request; a non-array answer is returned as is.
+ */
+export async function askFirstReleasePage(
+  ask: () => Promise<unknown>,
+  repo: string
+): Promise<unknown> {
+  for (let attempt = 1; ; attempt++) {
+    const listing = await ask();
+    if (!Array.isArray(listing) || listing.length > 0) return listing;
+    if (attempt >= MAX_ATTEMPTS) throw emptyReleaseList(repo, attempt);
+    await sleep(BACKOFF_MS[attempt - 1] ?? 0);
+  }
+}
+
+/**
+ * What a pin gate's fixture seam reads INSTEAD of the network (check:ci-pin-freshness's PIN_FRESHNESS_FIXTURE): `releases`
+ * maps `owner/repo` to its release list as the GitHub API returns it, `tags` the same for the tag list, and `gomod` maps
+ * `<module>@<version>` to a go.mod's text. The listing is the upstream answer itself, not a digested "latest version", so the
+ * tag-prefix filter, the draft and pre-release filter and the version order stay under test.
+ */
+export interface UpstreamFixture {
+  releases: Record<string, unknown>;
+  tags: Record<string, unknown>;
+  gomod: Record<string, string>;
+}
+
+/** Read an UpstreamFixture. A file that is not that shape throws: a fixture read as empty would send every pin to "not compared" and hide the case's own mistake. */
+export function readUpstreamFixture(text: string, file: string): UpstreamFixture {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch (err) {
+    throw new Error(`${file}: the upstream fixture is not JSON (${(err as Error).message})`);
+  }
+  const obj = parsed as Record<string, unknown> | null;
+  const part = (key: string): Record<string, unknown> => {
+    const v = obj?.[key] ?? {};
+    if (typeof v !== 'object' || v === null || Array.isArray(v))
+      throw new Error(`${file}: the upstream fixture's "${key}" is not an object`);
+    return v as Record<string, unknown>;
+  };
+  if (typeof obj !== 'object' || obj === null || Array.isArray(obj))
+    throw new Error(`${file}: the upstream fixture is not an object of releases, tags and gomod`);
+  const extra = Object.keys(obj).filter((k) => !['releases', 'tags', 'gomod'].includes(k));
+  if (extra.length > 0)
+    throw new Error(`${file}: the upstream fixture holds unknown key(s) ${extra.join(', ')}`);
+  const gomod = part('gomod');
+  for (const [k, v] of Object.entries(gomod))
+    if (typeof v !== 'string') throw new Error(`${file}: gomod["${k}"] is not a go.mod text`);
+  return { releases: part('releases'), tags: part('tags'), gomod: gomod as Record<string, string> };
+}
+
+/**
+ * A GitHub asker (githubAsker's signature) answered from an UpstreamFixture: `/repos/<owner>/<repo>/releases` and `/tags`
+ * page 1 is the fixture's list and every later page is empty. A repository the fixture does not hold, or any other path,
+ * was not obtained (NotCompared.absentFromFixture), which is red.
+ */
+export function fixtureGithub(
+  fixture: Pick<UpstreamFixture, 'releases' | 'tags'>
+): (apiPath: string, who: string) => Promise<unknown> {
+  return (apiPath) => {
+    const u = new URL(apiPath, 'https://fixture.invalid');
+    const m = /^\/repos\/([^/]+\/[^/]+)\/(releases|tags)$/.exec(u.pathname);
+    if (!m) return Promise.reject(NotCompared.absentFromFixture(u.pathname));
+    const [, repo, kind] = m;
+    const held = kind === 'releases' ? fixture.releases : fixture.tags;
+    if (!Object.hasOwn(held, repo))
+      return Promise.reject(NotCompared.absentFromFixture(`${repo} ${kind}`));
+    return Promise.resolve(Number(u.searchParams.get('page') ?? '1') > 1 ? [] : held[repo]);
+  };
 }
 
 /** One failed attempt: what answered, whether asking again within the budget can help, and whether it was an answer at all. */

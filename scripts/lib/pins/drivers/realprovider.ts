@@ -22,7 +22,7 @@
  * vaultwarden); only a published full release with a dotted version after the prefix counts.
  */
 
-import { RELEASES_PER_PAGE } from '../../upstream.js';
+import { askFirstReleasePage, RELEASES_PER_PAGE } from '../../upstream.js';
 import type { Inspection, PinDriver, PinPlan, Release } from '../driver.js';
 import { leafCurrent } from '../driver.js';
 import { cmpVersion, type Deps, leafKey, realDeps, requireSource } from './shared.js';
@@ -47,12 +47,24 @@ export function realProviderDriver(depsFor: (root: string) => Deps = realDeps): 
         throw new Error('the real-provider driver reads github-release sources');
       const deps = depsFor(ctx.root);
       const current = leafCurrent(entry, ctx);
+      // FAIL CLOSED on the pin itself: a lock that is absent or carries no x.y.z here leaves nothing to compare, and read as
+      // null or as `latest` every release would look newer, a stale verdict about a pin nobody read.
+      const lock = entry.sites.find((s) => s.role === 'version') ?? entry.sites[0];
+      const where = lock ? `${lock.repo}/${lock.file}` : entry.id;
+      if (current === null)
+        throw new Error(
+          `${where}: no ${leafKey(entry)} version could be read, so the pin was not compared; the account submodule must be checked out and its lock must carry the pin`
+        );
+      if (!VERSION.test(current))
+        throw new Error(
+          `${where}: ${leafKey(entry)}.version ${JSON.stringify(current)} is not an x.y.z version, so the pin cannot be compared`
+        );
       const found = new Map<string, Release>();
       for (let page = 1; page <= PAGES; page++) {
-        const j = (await deps.github(
-          `/repos/${repo}/releases?per_page=${RELEASES_PER_PAGE}&page=${page}`,
-          repo
-        )) as GhRelease[];
+        const ask = () =>
+          deps.github(`/repos/${repo}/releases?per_page=${RELEASES_PER_PAGE}&page=${page}`, repo);
+        // An empty first page is asked again, then reported as not compared (scripts/lib/upstream.ts emptyReleaseList).
+        const j = (page === 1 ? await askFirstReleasePage(ask, repo) : await ask()) as GhRelease[];
         if (!Array.isArray(j)) throw new Error(`${repo}: the releases list is not an array`);
         for (const r of j) {
           const tag = typeof r.tag_name === 'string' ? r.tag_name : '';
@@ -63,12 +75,12 @@ export function realProviderDriver(depsFor: (root: string) => Deps = realDeps): 
           const at = typeof r.published_at === 'string' ? Date.parse(r.published_at) : Number.NaN;
           found.set(version, { version, publishedMs: Number.isNaN(at) ? null : at });
         }
-        if (j.length < RELEASES_PER_PAGE || (current !== null && found.has(current))) break;
+        if (j.length < RELEASES_PER_PAGE || found.has(current)) break;
       }
       if (found.size === 0)
         throw new Error(`${repo}: no published ${tagPrefix ?? ''}<x.y.z> release found`);
       const releases = [...found.values()]
-        .filter((r) => current === null || cmpVersion(r.version, current) > 0)
+        .filter((r) => cmpVersion(r.version, current) > 0)
         .sort((a, b) => cmpVersion(b.version, a.version));
       return { current, releases };
     },
