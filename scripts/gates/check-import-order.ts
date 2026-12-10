@@ -194,14 +194,15 @@ export function biomeMissingMessage(biome: string, exists: boolean): string | nu
     : `✗ biome is not installed at ${biome}; the gate cannot judge import order without it. Fix: npm install && npm run install:natives`;
 }
 
-function runBiome(cwd: string, args: string[]): Report {
-  const missing = biomeMissingMessage(BIOME, fs.existsSync(BIOME));
-  if (missing) {
-    console.error(missing);
-    process.exit(1);
-  }
+/** Thrown by runBiome when the binary is absent, so main prints it and exits 1 and the selftest can drive the real guard (review 7209e071.1). */
+export class BiomeMissing extends Error {}
+
+/** `biome` is injectable only so the selftest can point the real guard at a missing binary; every gate run uses BIOME. */
+export function runBiome(cwd: string, args: string[], biome: string = BIOME): Report {
+  const missing = biomeMissingMessage(biome, fs.existsSync(biome));
+  if (missing) throw new BiomeMissing(missing);
   const res = spawnSync(
-    BIOME,
+    biome,
     [
       'check',
       '--only=source/organizeImports',
@@ -341,6 +342,14 @@ function selftest(): void {
       fail('a missing biome binary produced no message');
     if (biomeMissingMessage(BIOME, true) !== null)
       fail('a present biome binary produced a message');
+    let thrown: unknown = null;
+    try {
+      runBiome(tmp, ['.'], path.join(tmp, 'no-such-biome'));
+    } catch (e) {
+      thrown = e;
+    }
+    if (!(thrown instanceof BiomeMissing) || !thrown.message.includes('npm run install:natives'))
+      fail(`runBiome on a missing binary did not raise the install fix: ${String(thrown)}`);
     console.log('  PASS  a missing biome binary is a loud failure, a present one is not');
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
@@ -348,6 +357,16 @@ function selftest(): void {
 }
 
 function main(): void {
+  try {
+    gate();
+  } catch (e) {
+    if (!(e instanceof BiomeMissing)) throw e;
+    console.error(e.message);
+    process.exit(1);
+  }
+}
+
+function gate(): void {
   if (dispatchSelftest('check-import-order', selftest, ' (10 controls)')) return;
   const off = organizeImportsOff(
     JSON.parse(fs.readFileSync(path.join(ROOT, 'biome.json'), 'utf8'))
