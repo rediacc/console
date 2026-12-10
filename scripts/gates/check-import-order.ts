@@ -16,8 +16,8 @@
  * PR edits, so an override alone would let one line remove files from this gate with no reason anywhere. An
  * override counts only when its include string is in .ci/policy/import-order-exemptions.json with a reason that
  * passes the BLOCKER quality rules (docs/agent-reference/suppressions.md). The gate is red on an unlisted off
- * override, on an entry with a missing or low-effort reason, and on an entry no off override answers to; an
- * entry whose glob reaches no path is printed as DEAD on every run, so the debt stays visible. A committed
+ * override, on an entry with a missing or low-effort reason, on an entry no off override answers to, and on a
+ * DEAD entry whose glob reaches no path (a reason that is no longer true about anything). A committed
  * reasoned list rather than a shrink-only count, because a count only bounds the total: swapping one exempted
  * glob for another keeps it level and carries no reason for the new one.
  *
@@ -43,13 +43,15 @@ import path from 'node:path';
 import { validateBlockerQuality } from '../lib/blocker-validator.js';
 import { dispatchSelftest, selftestFailer } from '../lib/controls.js';
 import { isEntryPoint } from '../lib/entry-point.js';
+import { policyPath } from '../lib/policy-paths.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const BIOME = path.join(ROOT, 'node_modules', '.bin', 'biome');
 const CATEGORY = 'assist/source/organizeImports';
 /** Anti-vacuity floor: biome's include set covers about 7,000 files today. */
 const MIN_FILES = 1000;
-const EXEMPTIONS_REL = '.ci/policy/import-order-exemptions.json';
+const EXEMPTIONS_PATH = policyPath('import-order-exemptions.json', ROOT);
+const EXEMPTIONS_REL = path.relative(ROOT, EXEMPTIONS_PATH).split(path.sep).join('/');
 const byCodeUnit = (a: string, b: string) => Number(a > b) - Number(a < b);
 
 interface Diagnostic {
@@ -174,6 +176,11 @@ export function globRoot(include: string): string {
   const segs = include.split('/');
   const cut = segs.findIndex((s) => /[*?[{]/.test(s));
   return (cut < 0 ? segs : segs.slice(0, cut)).join('/');
+}
+
+/** The honoured includes whose literal root does not exist, so the exemption covers nothing and its reason is about nothing. */
+export function deadIncludes(honoured: Set<string>, exists: (rel: string) => boolean): string[] {
+  return [...honoured].filter((inc) => !exists(globRoot(inc))).sort(byCodeUnit);
 }
 
 /** The files a biome JSON report names for a misordered import block, leaving out those an honoured include glob covers. */
@@ -337,7 +344,14 @@ function selftest(): void {
       globRoot('a/b.ts') !== 'a/b.ts'
     )
       fail('globRoot did not return the leading literal path');
-    console.log('  PASS  globRoot names the literal path a DEAD glob would need');
+    const there = (rel: string) => rel === 'packages/cli/src';
+    const deadOnes = deadIncludes(
+      new Set(['packages/cli/tests/**/*.ts', 'packages/cli/src/**/*.ts']),
+      there
+    );
+    if (deadOnes.join() !== 'packages/cli/tests/**/*.ts')
+      fail(`expected only the glob with no root on disk to be DEAD, got [${deadOnes.join(', ')}]`);
+    console.log('  PASS  an exemption whose glob root is gone is DEAD, a live one is not');
     if (biomeMissingMessage('/nonexistent/biome', false) === null)
       fail('a missing biome binary produced no message');
     if (biomeMissingMessage(BIOME, true) !== null)
@@ -371,7 +385,7 @@ function gate(): void {
   const off = organizeImportsOff(
     JSON.parse(fs.readFileSync(path.join(ROOT, 'biome.json'), 'utf8'))
   );
-  const listPath = path.join(ROOT, EXEMPTIONS_REL);
+  const listPath = EXEMPTIONS_PATH;
   if (!fs.existsSync(listPath)) {
     console.error(
       `✗ ${EXEMPTIONS_REL} is missing; the gate cannot tell a reasoned exemption from a quiet one.`
@@ -382,14 +396,13 @@ function gate(): void {
     off,
     JSON.parse(fs.readFileSync(listPath, 'utf8')) as ExemptionList
   );
-  for (const inc of [...honoured].sort(byCodeUnit)) {
-    const dead = !fs.existsSync(path.join(ROOT, globRoot(inc)));
-    console.log(
-      dead
-        ? `  DEAD  ${inc}  reaches no path; delete its override from biome.json and its entry from ${EXEMPTIONS_REL}`
-        : `  EXEMPT  ${inc}  (listed in ${EXEMPTIONS_REL})`
+  const dead = deadIncludes(honoured, (rel) => fs.existsSync(path.join(ROOT, rel)));
+  for (const inc of dead)
+    problems.push(
+      `DEAD: ${inc} reaches no path; delete its override from biome.json and its entry from ${EXEMPTIONS_REL}`
     );
-  }
+  for (const inc of [...honoured].sort(byCodeUnit))
+    if (!dead.includes(inc)) console.log(`  EXEMPT  ${inc}  (listed in ${EXEMPTIONS_REL})`);
   if (problems.length > 0) {
     for (const p of problems) console.error(`✗ ${p}`);
     console.error(

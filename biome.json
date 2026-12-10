@@ -409,18 +409,6 @@
       }
     },
     {
-      "includes": ["packages/cli/tests/**/*.ts"],
-      "assist": {
-        "actions": {
-          "source": {
-            "organizeImports": {
-              "level": "off"
-            }
-          }
-        }
-      }
-    },
-    {
       "includes": ["packages/cli/src/services/__tests__/persist-unification.test.ts"],
       "assist": {
         "actions": {

@@ -114,6 +114,8 @@ const POLICY_FILES = Object.freeze([
   'cf-leftovers-baseline.json',
   // 2026-11-29. The shrink-only deploy-inventory baseline (PLAN-cloud-inventory DI2): one row per missing matrix cell, unbound capability, unresolved reference or region literal, each id a hash of rule, subject and capability, which a name-per-line dotfile could not carry. Read by .ci/rediacc_ci/quality/deploy_inventory.py and .claude/hooks/stop/wl_deployinv.py.
   'deploy-inventory-baseline.json',
+  // 2026-12-10. The import-order exemptions (review bc52d577.2): each biome.json organizeImports-off include the gate honours, with a reason held to the BLOCKER quality rules, which a name-per-line dotfile could not carry beside the glob. Read only by scripts/gates/check-import-order.ts, which enforces its liveness in-gate (an unlisted override, a missing reason and an entry no override answers to are red).
+  'import-order-exemptions.json',
 ] as const);
 
 type PolicyFileName = (typeof POLICY_FILES)[number];
