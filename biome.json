@@ -67,6 +67,7 @@
       "packages/**/*.cjs",
       "packages/www/scripts/**/*.js",
       "packages/mobile/e2e/scripts/**/*.js",
+      "!packages/mobile/e2e/scripts/totp.js",
       "packages/locales/*.js",
       "packages/www/public/**/*.js",
       ".ci/**/*.js",

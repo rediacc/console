@@ -5,6 +5,7 @@ Two regressions pinned here: a RELATIVE root made the spawn fail, because `subpr
 
 from __future__ import annotations
 
+import json
 import os
 import stat
 from typing import TYPE_CHECKING
@@ -38,3 +39,14 @@ def test_a_whole_tree_argument_list_over_128_kib_runs(tmp_path: pathlib.Path) ->
     assert sum(len(a) + 1 for a in args) > 128 * 1024
     assert lsc.biome_count(str(tmp_path), args) == 4000
     assert os.path.isfile(tmp_path / "node_modules" / ".bin" / "biome")
+
+
+def test_an_exempt_file_is_also_outside_biome_includes() -> None:
+    """A file exempted from the coverage gate because biome would flag it must be negated in biome.json too (review 66875fa4.1): the exemption alone silences only the gate."""
+    root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+    with open(os.path.join(root, "biome.json")) as fh:
+        includes = json.load(fh)["files"]["includes"]
+    negated = {i[1:] for i in includes if i.startswith("!")}
+    for suffix in lsc.BIOME_EXEMPT_SUFFIX:
+        if suffix.startswith("packages/") and suffix.endswith(".js"):
+            assert suffix in negated, f"{suffix} is exempt but biome.json does not negate it"
