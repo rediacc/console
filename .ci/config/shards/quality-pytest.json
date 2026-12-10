@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-10T11:10:42.181Z",
+  "generatedAt": "2026-12-10T13:52:20.331Z",
   "legs": [
     {
       "index": 1,
@@ -293,7 +293,6 @@
         "pytest:.ci/rediacc_ci/tests/test_quality_inline_suppressions.py",
         "pytest:.ci/rediacc_ci/tests/test_quality_plan_housekeeping.py",
         "pytest:.ci/rediacc_ci/tests/test_quality_plan_lifecycle.py",
-        "pytest:.ci/rediacc_ci/tests/test_quality_pr_description.py",
         "pytest:.ci/rediacc_ci/tests/test_quality_proxy_signal_teardown.py",
         "pytest:.ci/rediacc_ci/tests/test_quality_record_paths_prefilter.py",
         "pytest:.ci/rediacc_ci/tests/test_quality_renet_tier_map.py",
@@ -775,7 +774,6 @@
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_pin_family_drivers.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_plan_boxes_never_delete.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_plan_folders.py",
-        "pytest:.ci/rediacc_ci/tests/gates/test_gate_real_provider_pin_freshness.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_rebase_resolve.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_releaseversion_build_version.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_renet_security_keys.py",
@@ -947,7 +945,6 @@
       "ids": [
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_backup_credential_isolation.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_commit_identity.py",
-        "pytest:.ci/rediacc_ci/tests/gates/test_gate_devcontainer_pin_freshness.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_dispatch_release.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_e2e_skip_hygiene.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_fetch_depth_safety.py",
@@ -974,6 +971,7 @@
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_workflow_submodule_deps.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_workflow_sudo_preserve_env.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_worklist_env_registry.py",
+        "pytest:.ci/rediacc_ci/tests/gates/test_no_gate_reads_a_pr_body.py",
         "pytest:.ci/rediacc_ci/tests/test_action_scripts.py",
         "pytest:.ci/rediacc_ci/tests/test_bootstrap_aws_resolver.py",
         "pytest:.ci/rediacc_ci/tests/test_build_build_pages.py",
