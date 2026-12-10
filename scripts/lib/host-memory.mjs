@@ -34,36 +34,49 @@ export function memAvailableMb(read = (p) => fs.readFileSync(p, 'utf-8')) {
  * The headroom in MB under the tightest cgroup v2 memory limit on this process's path: for every level from its own cgroup up to the root, the lower of `memory.high` and `memory.max` less `memory.current`, and the smallest of those. Undefined when no level carries a finite limit or the files are unreadable (cgroup v1, macOS, a container without the files).
  */
 export function cgroupHeadroomMb(read = (p) => fs.readFileSync(p, 'utf-8')) {
-  let rel;
+  const rel = ownCgroupPath(read);
+  if (rel === undefined) return undefined;
+  let best = Number.POSITIVE_INFINITY;
+  for (let dir = rel; ; dir = dir.slice(0, dir.lastIndexOf('/')) || '/') {
+    best = Math.min(best, levelHeadroomMb(read, dir));
+    if (dir === '/') break;
+  }
+  return Number.isFinite(best) ? best : undefined;
+}
+
+/** This process's cgroup v2 path ("/a/b"), or undefined when /proc/self/cgroup is unreadable or has no v2 line. */
+function ownCgroupPath(read) {
   try {
     const line = read('/proc/self/cgroup')
       .split('\n')
       .find((l) => l.startsWith('0::'));
-    if (line === undefined) return undefined;
-    rel = line.slice(3).trim();
+    return line === undefined ? undefined : line.slice(3).trim();
   } catch {
     return undefined;
   }
-  const value = (file) => {
-    try {
-      const text = read(file).trim();
-      return text === 'max' || text === '' ? Infinity : Number(text);
-    } catch {
-      return Infinity;
-    }
-  };
-  let best = Infinity;
-  for (let dir = rel; ; dir = dir.slice(0, dir.lastIndexOf('/')) || '/') {
-    const base = `/sys/fs/cgroup${dir === '/' ? '' : dir}`;
-    const limit = Math.min(value(`${base}/memory.high`), value(`${base}/memory.max`));
-    if (Number.isFinite(limit)) {
-      const current = value(`${base}/memory.current`);
-      const used = Number.isFinite(current) ? current : 0;
-      best = Math.min(best, Math.max(0, limit - used) / MB);
-    }
-    if (dir === '/') break;
+}
+
+/** One cgroup file as a number: Infinity for "max", an empty file or an unreadable one. */
+function cgroupValue(read, file) {
+  try {
+    const text = read(file).trim();
+    return text === 'max' || text === '' ? Number.POSITIVE_INFINITY : Number(text);
+  } catch {
+    return Number.POSITIVE_INFINITY;
   }
-  return Number.isFinite(best) ? best : undefined;
+}
+
+/** The headroom in MB at one cgroup level, Infinity when that level carries no finite limit. */
+function levelHeadroomMb(read, dir) {
+  const base = `/sys/fs/cgroup${dir === '/' ? '' : dir}`;
+  const limit = Math.min(
+    cgroupValue(read, `${base}/memory.high`),
+    cgroupValue(read, `${base}/memory.max`)
+  );
+  if (!Number.isFinite(limit)) return Number.POSITIVE_INFINITY;
+  const current = cgroupValue(read, `${base}/memory.current`);
+  const used = Number.isFinite(current) ? current : 0;
+  return Math.max(0, limit - used) / MB;
 }
 
 /** The memory this process may plan into, MB: MemAvailable, or the cgroup headroom when that is smaller. */

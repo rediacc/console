@@ -38,6 +38,7 @@ BIOME_EXEMPT = {
     "packages/cli/templates/": "shipped template files, embedded into the CLI binary rather than executed here",
     "packages/www/public/": "static site assets, including large generated search-index bundles",
     "packages/json/": "data templates for the JSON package, not program source",
+    "agent/programs/": "planning packages: reference prototypes and design samples that illustrate a program, never built, imported or run by the product",
     "private/": "submodules and sibling repos with their own CI",
     ".ci/cache/": "generated CI state, rewritten by CI on every run",
 }
@@ -49,6 +50,7 @@ BIOME_EXEMPT_SUFFIX = {
         "opinion about; tsc is the checker that matters for these"
     ),
     ".generated.ts": "emitted by a generator and rewritten on every run; the generator is the source",
+    "packages/mobile/e2e/scripts/totp.js": "a Maestro GraalJS flow script: http, json, output, API and EMAIL are host-injected globals, so biome would flag every one as undeclared",
     "/renet-contract/data/functions.schema.ts": "generated from the renet contract",
     "/renet-contract/data/vault.schema.ts": "generated from the renet contract",
 }
