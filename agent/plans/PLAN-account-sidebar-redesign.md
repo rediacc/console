@@ -121,6 +121,7 @@ The handoff, claim by claim. RIGHT means the code agrees; WRONG or INCOMPLETE sa
   - home: Overview, Activity.
   - Partners: Partners, Applications, Partner deals, Quotes, Delegation certs.
   - Billing: Subscriptions, Invoices, Eval licenses, Stripe.
+  (corrected 2026-12-10, PLAN-stripe-disable SD6) SD2 hides the Stripe item while Stripe is disabled; the Billing group shows Subscriptions, Invoices and Eval licenses.
   - Learning: Question bank, Certificates.
   - Outreach: Newsletter, Contact, Feedback.
   - Platform (collapsible, closed by default): Config storage, Version policy, Catalog versions, Root API tokens, Name changes, On-premise cert (`onPremise`).

@@ -466,7 +466,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 |---|---|---|---|---|---|
 | `agent/plans/PLAN-account-api-health.md` | approved | 93 | 3 | 9 | 22232 |
 | `agent/plans/PLAN-account-notices.md` | approved | 160 | 1 | 16 | 44157 |
-| `agent/plans/PLAN-account-sidebar-redesign.md` | approved | 440 | 2 | 13 | 65276 |
+| `agent/plans/PLAN-account-sidebar-redesign.md` | approved | 441 | 2 | 13 | 65445 |
 | `agent/plans/PLAN-add-chunkstore-backup-verb.md` | compacted | 64 | 0 | 0 | 5651 |
 | `agent/plans/PLAN-add-js-extensions-shared.md` | compacted | 50 | 0 | 0 | 4285 |
 | `agent/plans/PLAN-agent-hints-implementation.md` | compacted | 60 | 0 | 0 | 4623 |
@@ -675,7 +675,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-rmcp-remote-worker.md` | approved | 163 | 8 | 19 | 40692 |
 | `agent/plans/PLAN-rmcp-writeback.md` | approved | 102 | 3 | 14 | 22385 |
 | `agent/plans/PLAN-root-api-token.md` | approved | 323 | 2 | 13 | 44321 |
-| `agent/plans/PLAN-root-grants.md` | approved | 329 | 6 | 13 | 35467 |
+| `agent/plans/PLAN-root-grants.md` | approved | 330 | 6 | 13 | 35667 |
 | `agent/plans/PLAN-run-animations.md` | approved | 225 | 9 | 26 | 51583 |
 | `agent/plans/PLAN-run-result-store.md` | approved | 86 | 0 | 7 | 21185 |
 | `agent/plans/PLAN-runtime-caller-identity.md` | compacted | 39 | 0 | 0 | 2546 |
@@ -720,7 +720,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-stripe-removal.md` | active | 36 | 2 | 1 | 3143 |
 | `agent/plans/PLAN-subagent-idle-detection.md` | compacted | 39 | 0 | 0 | 2696 |
 | `agent/plans/PLAN-sync-docker-latest-tag-with-releases.md` | compacted | 61 | 0 | 0 | 4171 |
-| `agent/plans/PLAN-terms-region-notice.md` | proposed | 120 | 1 | 9 | 30188 |
+| `agent/plans/PLAN-terms-region-notice.md` | proposed | 121 | 1 | 9 | 30346 |
 | `agent/plans/PLAN-test-advisor.md` | compacted | 39 | 0 | 0 | 2731 |
 | `agent/plans/PLAN-tested-on-bench.md` | approved | 336 | 4 | 16 | 48532 |
 | `agent/plans/PLAN-testing-surface-audit.md` | compacted | 38 | 0 | 0 | 3684 |
@@ -746,7 +746,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-wl-report-liveness-oracle.md` | compacted | 52 | 0 | 7 | 3665 |
 | `agent/plans/PLAN-worktree-lease.md` | approved | 357 | 1 | 15 | 59600 |
 | `agent/plans/PLAN-www-bundle-determinism.md` | compacted | 38 | 0 | 0 | 2592 |
-| `agent/plans/PLAN-www-funnel-truthfulness.md` | proposed | 78 | 2 | 10 | 19238 |
+| `agent/plans/PLAN-www-funnel-truthfulness.md` | proposed | 79 | 2 | 10 | 19534 |
 | `agent/plans/PLAN-zot-manifest-list-commit.md` | proposed | 73 | 4 | 5 | 12202 |
 | `agent/plans/_done/PLAN-account-env-to-bws.md` | done | 131 | 0 | 20 | 26622 |
 | `agent/plans/_done/PLAN-account-vm-check.md` | done | 144 | 0 | 7 | 28880 |
