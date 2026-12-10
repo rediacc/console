@@ -2683,6 +2683,9 @@ jobs:
       - name: MCP credentials never reach a log or a URL
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: PYTHONPATH=.ci python3 -m rediacc_ci.quality.mcp_logging_guard
+      - name: OpenBao secret map
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: PYTHONPATH=.ci python3 -m rediacc_ci.quality.bao_map
       - name: Override ranges
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npm run check:ci-override-ranges

@@ -379,6 +379,15 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     coveragePct: 0.1,
     seconds: 2.3,
   },
+  'check:ci-bao-map': {
+    tracedAt: '2026-12-10T11:54Z',
+    tree: '30fceb2b419469d75c40a2f1e515d606bdd7a64e',
+    verdict: 'paths',
+    reads: 86,
+    listed: 12,
+    coveragePct: 0.5,
+    seconds: 0.3,
+  },
   'check:ci-baseline-key-semantics': {
     tracedAt: '2026-11-24T18:33Z',
     tree: '04f5ed160c160aad282092bd54fd156e88db8ea2',

@@ -74,7 +74,7 @@ def rig(tmp_path, monkeypatch):
     root = tmp_path / "root"
     (root / ".ci" / "config").mkdir(parents=True)
     (root / ".ci" / "config" / "bao-secret-map.json").write_text(
-        json.dumps({"addr": "http://127.0.0.1:9", "secrets": {"A": "ci/release/A"}})
+        json.dumps({"addr": "http://127.0.0.1:9", "secrets": {"A": "ci/main/A"}})
     )
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "xdg"))
     monkeypatch.setenv("BAO_ENV_ROOT", str(root))

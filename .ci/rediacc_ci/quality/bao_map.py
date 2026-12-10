@@ -17,7 +17,7 @@ SPLIT BY READER (operator ruling ASKED:2026-12-10T10:31Z, agent/plans/PLAN-openb
     bound by a consumer profile    -> ci/local/<NAME>           the local release token
     anything else                  -> PENDING DECISION          no bao path, printed by name on every run
 
-EVERY BITWARDEN NAME LANDS SOMEWHERE (operator ruling ASKED:2026-12-10T11:0xZ, replacing the earlier "not migrated" state): a name kept for future use goes to `archive`, a name nothing uses to `bin`, and neither prefix is readable by any JWT role, CI token or the release token.
+EVERY BITWARDEN NAME LANDS SOMEWHERE (operator ruling ASKED:2026-12-10T10:54Z, replacing the earlier "not migrated" state): a name kept for future use goes to `archive`, a name nothing uses to `bin`, and neither prefix is readable by any JWT role, CI token or the release token.
 
 THE CLASS LISTS ARE THE HAND-EDITED PART. The map's `classes` block holds one plain, sorted list of names per decided class (`admin`, `archive`, `bin`, `local`). `--write` READS them from the committed map and writes them back sorted; every other block is generated. Moving a name is moving one line between lists: out of `archive` into `local`, out of the pending set into `bin`, and so on. A listed name wins over the derived rules, so a listed name a workflow or a profile still reads makes rules 2 and 3 red rather than being overridden in silence.
 
@@ -40,6 +40,17 @@ PENDING IS REPORTED, NOT RED. A pending name has no bao path (the safe direction
 DELIBERATELY NOT ASSERTED: that a path or a policy is live in OpenBao. That needs a token, and a gate that needs a token degrades to "passed" wherever the token is absent; liveness is proven at run time, where a missing path fails the step naming it.
 
 Control-first: `selftest()` plants each defect in memory and requires a finding for it, and requires the clean fixture to produce none, before any verdict on the tree.
+
+---- gate ----
+step: OpenBao secret map
+needs: none
+selftest: true
+lane: quality-security
+why: the OpenBao secret map and its rendered policies equal what the generator
+     derives from the Bitwarden names, the workflow requests, the consumer profiles
+     and the hand-edited class lists, and every requesting step's credential reads
+     every name it asks for.
+---- end gate ----
 """
 
 from __future__ import annotations
@@ -75,7 +86,7 @@ MIN_MAP_ENTRIES = 30
 MIN_REQUESTED_NAMES = 10
 MIN_PROFILES = 3
 ENV_NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
-RULING = "operator rulings ASKED:2026-12-10T10:31Z and ASKED:2026-12-10T11:0xZ (agent/plans/PLAN-openbao-migration.md): secrets go into OpenBao split by who reads them; every Bitwarden name lands somewhere, a name kept for future use under admin/archive/ and an unused one under admin/bin/, both readable with the admin token only; per-company enterprise roles are decided by a later review."
+RULING = "operator rulings ASKED:2026-12-10T10:31Z and ASKED:2026-12-10T10:54Z (agent/plans/PLAN-openbao-migration.md): secrets go into OpenBao split by who reads them; every Bitwarden name lands somewhere, a name kept for future use under admin/archive/ and an unused one under admin/bin/, both readable with the admin token only; per-company enterprise roles are decided by a later review."
 
 PR_SAFE = "ci/pr-safe/"
 MAIN = "ci/main/"
@@ -1311,6 +1322,8 @@ def main(argv: list[str]) -> int:
         )
         for n in pending:
             print("    %s" % n)
+    else:
+        print("✓ pending decision: 0 names; every Bitwarden name has a class or a derived path")
     print(
         "  Blind spot: this proves NAMES resolve and POLICIES as written admit them. Liveness and the applied policies are proven at run time."
     )

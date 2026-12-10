@@ -106,6 +106,7 @@
     "check:ci-gate-reachability-coverage": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.gate_reachability_coverage",
     "check:ci-gate-argv": ".ci/scripts/quality/check_gate_argv.py",
     "check:ci-shell-format": "PYTHONPATH=.ci python3 -m rediacc_ci.security.shfmt",
+    "check:ci-bao-map": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.bao_map",
     "check:ci-bws-map": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.bws_map",
     "check:ci-bws-step-scope": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.bws_step_scope",
     "check:ci-retired-terms": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.retired_terms",

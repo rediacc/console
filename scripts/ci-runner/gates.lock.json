@@ -32330,6 +32330,53 @@
     }
   },
   {
+    "id": "check:ci-bao-map",
+    "run": "npm run check:ci-bao-map",
+    "gate": true,
+    "paths": [
+      ".ci/breakpoint/workflow/breakpoint.yml",
+      ".ci/config/bao-policies/**",
+      ".ci/config/bao-secret-map.json",
+      ".ci/config/bws-pr-path.json",
+      ".ci/config/bws-secret-map.json",
+      ".ci/config/secret-supply.json",
+      ".ci/rediacc_ci/__init__.py",
+      ".ci/rediacc_ci/controls.py",
+      ".ci/rediacc_ci/core/__init__.py",
+      ".ci/rediacc_ci/core/bao_env.py",
+      ".ci/rediacc_ci/core/bws_env.py",
+      ".ci/rediacc_ci/core/env.py",
+      ".ci/rediacc_ci/paths.py",
+      ".ci/rediacc_ci/proc.py",
+      ".ci/rediacc_ci/quality/__init__.py",
+      ".ci/rediacc_ci/quality/bao_map.py",
+      ".ci/rediacc_ci/quality/seams.py",
+      ".ci/rediacc_ci/workflows.py",
+      ".github/**/*.yml",
+      ".github/*.yml"
+    ],
+    "lists": [
+      "",
+      ".ci",
+      ".ci/breakpoint/workflow",
+      ".ci/rediacc_ci",
+      ".ci/rediacc_ci/core",
+      ".ci/rediacc_ci/quality",
+      ".github/actions",
+      ".github/workflows"
+    ],
+    "pathsOrigin": "traced",
+    "leaves": [
+      ".ci/rediacc_ci/quality/bao_map.py"
+    ],
+    "ci": {
+      "kind": "step",
+      "workflow": ".github/workflows/ci-quality.yml",
+      "job": "quality-security",
+      "step": "OpenBao secret map"
+    }
+  },
+  {
     "id": "check:ci-detect-wasm",
     "run": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.detect_wasm",
     "gate": true,

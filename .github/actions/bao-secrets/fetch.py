@@ -88,7 +88,7 @@ def resolve(requested: str, doc: dict) -> list[tuple[str, str, str]]:
         out.append((name, env_name, path))
     if unmapped:
         msg = (
-            "not in .ci/config/bao-secret-map.json: %s. Add the name to bws-secret-map.json and run `PYTHONPATH=.ci python3 -m rediacc_ci.quality.bao_map --write`."
+            "not in .ci/config/bao-secret-map.json: %s. Classify each name in that map's `classes` block, one line in the `admin`, `archive`, `bin` or `local` list, then run `PYTHONPATH=.ci python3 -m rediacc_ci.quality.bao_map --write`; a name a CI job requests is placed by the job's environment once it is a Bitwarden name, and belongs in no list."
             % ", ".join(unmapped)
         )
         raise bc.BaoError(msg, bc.WIRING)

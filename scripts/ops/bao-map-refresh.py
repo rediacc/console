@@ -3,11 +3,11 @@
 
     scripts/ops/bao-map-refresh.py [--dry-run]
 
-THE MAP IS GENERATED, NOT LISTED. `rediacc_ci.quality.bao_map` derives it from the two committed Bitwarden records (`.ci/config/bws-secret-map.json` for the names, `.ci/config/bws-pr-path.json` for each name's class), so there is no store to list and no token to read: unlike `bws-map-refresh.py`, this script contacts nothing and prints no value. It is the one verb that runs the generator (`bao_map.generate` and `bao_map.render`, the same functions `bao_map --write` and the `check:ci-bao-map` gate use), compares the result with the committed map and prints the delta: `added`, `removed` and `moved` (same name, other path) counts, with the NAMES (never a value; the map holds none) when there are at most 20 of them.
+THE MAP IS GENERATED, NOT LISTED. `rediacc_ci.quality.bao_map` derives it from committed files only: the Bitwarden names (`.ci/config/bws-secret-map.json`), each name's pr-path class (`.ci/config/bws-pr-path.json`), the `bws-secrets`/`bao-secrets` steps of every workflow and action file with their jobs' environments, the consumer profiles of `.ci/config/secret-supply.json`, and the hand-edited `classes` lists of the committed map itself. So there is no store to list and no token to read: unlike `bws-map-refresh.py`, this script contacts nothing and prints no value. It runs the same generator as `bao_map --write` and the `check:ci-bao-map` gate (`bao_map.generate`, `bao_map.render`, `bao_map.write_all`), compares the result with the committed map and its rendered policies under `.ci/config/bao-policies/`, and prints the delta: `added`, `removed` and `moved` (same name, other path) counts, with the NAMES (never a value; the map holds none) when there are at most 20 of them, plus the pending-decision count.
 
 REFUSALS. A generated map under `bao_map.MIN_MAP_ENTRIES` names is a vacuous map and is never written; a record that cannot be read is a refusal naming the file.
 
-`--dry-run` prints the delta and exits 1 when the committed map is stale, 0 when it is current, writing nothing. Without it the map is written and the exit code is 0.
+`--dry-run` prints the delta and exits 1 when the committed map or any policy file is stale, 0 when both are current, writing nothing. Without it the map and the policy files are written and the exit code is 0.
 
 Seam (tests only): BAO_MAP_ROOT, read by `bao_map`.
 """
@@ -48,10 +48,12 @@ def run(root: Path, *, dry_run: bool) -> int:
     try:
         bws_map = bao_map._load(bao_map.BWS_MAP_REL, root)
         pr_path = bao_map._load(bao_map.PR_PATH_REL, root)
-    except (OSError, ValueError, TypeError) as exc:
+        consumers = bao_map._load(bao_map.SUPPLY_REL, root)["consumers"]
+        requests = bao_map.collect_requests(root)
+    except (OSError, ValueError, TypeError, KeyError) as exc:
         print(TAG + "cannot read the records the map derives from: %s" % exc, file=sys.stderr)
         return 1
-    doc = bao_map.generate(bws_map, pr_path)
+    doc = bao_map.generate(bws_map, pr_path, requests, consumers, bao_map.committed_classes(root))
     if len(doc["secrets"]) < bao_map.MIN_MAP_ENTRIES:
         print(
             TAG
@@ -66,18 +68,26 @@ def run(root: Path, *, dry_run: bool) -> int:
     except (OSError, ValueError, AttributeError):
         old = {}
     text = bao_map.render(doc)
-    stale = not target.is_file() or target.read_text(encoding="utf-8") != text
+    stale = (
+        not target.is_file()
+        or target.read_text(encoding="utf-8") != text
+        or bao_map.committed_policy_files(root) != bao_map.render_policy_files(doc)
+    )
     change = delta(old if isinstance(old, dict) else {}, doc["secrets"])
     for line in describe(change):
         print(line)
+    shape = "%d names, %d pending decision" % (len(doc["secrets"]), len(doc["pending"]))
     if not stale:
-        print("current: %s (%d names)" % (bao_map.MAP_REL, len(doc["secrets"])))
+        print("current: %s and %s (%s)" % (bao_map.MAP_REL, bao_map.POLICY_DIR_REL, shape))
         return 0
     if dry_run:
-        print("stale: %s would change" % bao_map.MAP_REL)
+        print("stale: %s or %s would change" % (bao_map.MAP_REL, bao_map.POLICY_DIR_REL))
         return 1
-    target.write_text(text, encoding="utf-8")
-    print("wrote %s (%d names)" % (bao_map.MAP_REL, len(doc["secrets"])))
+    n = bao_map.write_all(doc, root)
+    print(
+        "wrote %s (%s) and %d file(s) under %s"
+        % (bao_map.MAP_REL, shape, n, bao_map.POLICY_DIR_REL)
+    )
     return 0
 
 
