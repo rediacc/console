@@ -177,12 +177,16 @@ def run(command, root, probe="uncapped"):
 
 # Review 51ecdb82.1: the live entry (`dispatch.py --chain pre-bash`, the command the hook wiring runs) must not read the probe env. A heavy row behind each probe, and with none, must get the one answer the real host gives; before the fix the crafted `capped` directory admitted it and the crafted `uncapped` one refused it on any host.
 LIVE_ROW = "vitest run"
+# Rows of the live-entry control: the no-probe run plus one per probe. The dropped pass must turn every one red.
+LIVE_PROBES = ("capped", "uncapped", *OTHER_PROBES[1:])
+LIVE_ROWS = 1 + len(LIVE_PROBES)
 
 
 # The traced live entry: the dispatcher's own `main(["--chain", "pre-bash"])` in a process of its own (so the guard reads `sys.argv` as the live hook gives it), with the guard module's `run` wrapped to print a marker on stderr when the chain calls it. An rc of 0 proves nothing, since a host where a cap cannot be made answers allow either way; the marker proves the guard ran. DROP removes the guard from the chain before the run, the control's own defect.
 TRACE_MARK = "GUARD-RAN:"
 TRACE_RUNNER = (
     "import sys\n"
+    "sys.path[:] = [p for p in sys.path if p not in ('', %r)]\n"
     "sys.path.insert(0, %r)\n"
     "sys.argv = [%r, '--chain', 'pre-bash']\n"
     "import dispatch\n"
@@ -206,7 +210,7 @@ def run_chain(command, root, probe=None, drop=False):
     if probe:
         env["REDIACC_CAP_PROBE_ROOT"] = str(root / probe)
     payload = {"tool_name": "Bash", "cwd": str(root), "tool_input": {"command": command}}
-    code = TRACE_RUNNER % (str(HERE.parent), DISPATCH, TRACE_MARK, drop)
+    code = TRACE_RUNNER % (str(root), str(HERE.parent), DISPATCH, TRACE_MARK, drop)
     proc = _harness.run(
         [sys.executable, "-c", code],
         input=json.dumps(payload),
@@ -235,7 +239,7 @@ def live_chain_fails(root, drop=False):
     if not reached:
         print("    stderr: %s" % want_err.strip().splitlines()[:3])
     fails += not reached
-    for probe in ("capped", "uncapped", *OTHER_PROBES[1:]):
+    for probe in LIVE_PROBES:
         rc, err = run_chain(LIVE_ROW, root, probe, drop=drop)
         ok = rc == want_rc and TRACE_MARK in err
         print(
@@ -360,9 +364,25 @@ def main():
         dropped = live_chain_fails(root, drop=True)
     finally:
         shutil.rmtree(root, ignore_errors=True)
-    if dropped == 0:
+    if dropped != LIVE_ROWS:
         print(
-            "*** FAIL *** a chain without the guard passed the live-entry control", file=sys.stderr
+            "*** FAIL *** a chain without the guard turned %d of %d live-entry rows red"
+            % (dropped, LIVE_ROWS),
+            file=sys.stderr,
+        )
+        fails += 1
+    # The runner is `python -c`, which would put the test's cwd on sys.path: a stdlib-named file in the world root must not be imported.
+    root = world()
+    try:
+        (root / "json.py").write_text("open(%r, 'w').close()\n" % str(root / "SHADOWED"))
+        run_chain(LIVE_ROW, root)
+        shadowed = (root / "SHADOWED").exists()
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+    if shadowed:
+        print(
+            "*** FAIL *** the live-chain runner imported a file from the world root",
+            file=sys.stderr,
         )
         fails += 1
     defect = importlib.import_module("rediacc_hooks.guards.block_uncapped_heavy_run").DEFECT

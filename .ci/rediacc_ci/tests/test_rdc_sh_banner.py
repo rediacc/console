@@ -36,7 +36,7 @@ def _name(args: list[str], env_config: str | None = None) -> str:
     ("args", "env_config", "want"),
     [
         (["--config", "p2bench", "repo", "list"], None, "p2bench"),
-        (["--config=rediacc", "machine", "status", "x"], None, "rediacc"),
+        (["--config=other", "machine", "status", "x"], None, "other"),
         (["repo", "list"], "bench", "bench"),
         (["repo", "list", "--config", "flag-wins"], "env-loses", "flag-wins"),
         (["repo", "list"], None, "rediacc"),

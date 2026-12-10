@@ -17,8 +17,25 @@ BODY_READS = re.compile(
     r"|gh pr view[^\n]*body|--json[ =]body|\.body // "
 )
 
-# Every code suffix a registered leaf can carry; a leaf of another suffix (a JSON fixture, a Markdown brief) holds no runnable read.
-CODE_SUFFIXES = (".py", ".ts", ".tsx", ".js", ".jsx", ".cjs", ".mjs", ".sh", ".bash")
+# Code suffixes the scan reads. A leaf file of any suffix in neither tuple fails `test_every_leaf_suffix_is_classified`, so a new suffix is a decision and never a silent skip.
+CODE_SUFFIXES = (
+    ".py",
+    ".ts",
+    ".tsx",
+    ".mts",
+    ".cts",
+    ".js",
+    ".jsx",
+    ".cjs",
+    ".mjs",
+    ".sh",
+    ".bash",
+    ".yml",
+    ".yaml",
+    ".ps1",
+)
+# Suffixes that hold data or prose, no runnable read.
+NON_CODE_SUFFIXES = (".json", ".md", ".txt")
 
 
 def body_readers(root):
@@ -43,6 +60,20 @@ def test_no_registered_gate_reads_a_pr_body():
     assert gates > 100, "the lock resolves to %d gates: the scan is blind" % gates
     assert leaves > 100, "the lock resolves to %d leaves: the scan is blind" % leaves
     assert not found, "gates reading a PR body (R1 retires them): %r" % found
+
+
+def test_every_leaf_suffix_is_classified():
+    lock = json.loads((ROOT / "scripts/ci-runner/gates.lock.json").read_text(encoding="utf-8"))
+    unknown = sorted(
+        {
+            pathlib.Path(leaf).suffix
+            for gate in lock
+            for leaf in gate.get("leaves") or []
+            if (ROOT / leaf).is_file()
+            and pathlib.Path(leaf).suffix not in CODE_SUFFIXES + NON_CODE_SUFFIXES
+        }
+    )
+    assert not unknown, "leaf suffixes the body scan neither reads nor excludes: %r" % unknown
 
 
 def test_the_scan_fires_on_a_planted_body_read(tmp_path):
