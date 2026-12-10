@@ -17,6 +17,7 @@ import json
 import os
 import pathlib
 import re
+import shlex
 import subprocess
 import tomllib
 
@@ -1337,9 +1338,18 @@ def _record_verdict(root, rel, digest, code, output=""):
     path.write_text(json.dumps(rows, indent=1, sort_keys=True), encoding="utf-8")
 
 
+def _run_line_paths(run):
+    """The whole path tokens of a `run:` line: shlex words, else a whitespace split, each also with a leading `./` removed. A token only equals `rel` when it is that exact path, so `private/account/<rel>` never stands for `<rel>`."""
+    try:
+        words = shlex.split(run)
+    except ValueError:
+        words = run.split()
+    return set(words) | {w[2:] for w in words if w.startswith("./")}
+
+
 def _run_line_names(run, rel):
     """Whether a manifest `run:` line runs `rel`: the path itself, or for a `.ci/rediacc_ci/**.py` module its `-m rediacc_ci.<dotted>` spelling."""
-    if rel in run:
+    if rel in _run_line_paths(run):
         return True
     if rel.startswith(".ci/") and rel.endswith(".py"):
         mod = rel[len(".ci/") : -len(".py")].replace("/", ".")
@@ -1373,7 +1383,7 @@ def _gate_command(scripts, key, root):
 
 
 def prove_cli(root):
-    """`wl_reggate.py --prove`: run `npm run <key>` for every check script that is new or dirty relative to HEAD and has no recorded verdict at its content hash (a script changed in an earlier commit is skipped), and record each exit. The Stop hook only READS these verdicts (prove_new_gate), so a gate's minutes-long run never sits on the stop path (agent/plans/PLAN-tooling-speed.md D3). Returns the printed lines."""
+    """`wl_reggate.py --prove`: run each gate (`npm run <key>`, or for a gate with no key its manifest `run:` line through `sh -c`, see `_gate_command`) for every check script that is new or dirty relative to HEAD and has no recorded verdict at its content hash (a script changed in an earlier commit is skipped), and record each exit. The Stop hook only READS these verdicts (prove_new_gate), so a gate's minutes-long run never sits on the stop path (agent/plans/PLAN-tooling-speed.md D3). Returns the printed lines."""
     scripts = package_scripts(root)
     out = []
     for pat in CHECK_SCRIPT_GLOBS:
