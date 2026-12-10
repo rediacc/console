@@ -571,7 +571,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-free-license.md` | approved | 128 | 1 | 12 | 32022 |
 | `agent/plans/PLAN-fu-apply.md` | approved | 77 | 13 | 1 | 10236 |
 | `agent/plans/PLAN-fu-approvals.md` | approved | 71 | 8 | 3 | 9306 |
-| `agent/plans/PLAN-fu-cluster-apply.md` | approved | 45 | 5 | 0 | 3682 |
+| `agent/plans/PLAN-fu-cluster-apply.md` | approved | 46 | 4 | 1 | 3838 |
 | `agent/plans/PLAN-fu-cluster-rehearsal.md` | approved | 57 | 4 | 1 | 5692 |
 | `agent/plans/PLAN-fu-detection.md` | approved | 106 | 13 | 4 | 14169 |
 | `agent/plans/PLAN-fu-docs-translation.md` | approved | 46 | 5 | 0 | 4196 |
@@ -676,7 +676,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-rmcp-writeback.md` | approved | 102 | 3 | 14 | 22385 |
 | `agent/plans/PLAN-root-api-token.md` | approved | 323 | 2 | 13 | 44321 |
 | `agent/plans/PLAN-root-grants.md` | approved | 329 | 6 | 13 | 35467 |
-| `agent/plans/PLAN-run-animations.md` | approved | 224 | 10 | 25 | 51410 |
+| `agent/plans/PLAN-run-animations.md` | approved | 225 | 9 | 26 | 51583 |
 | `agent/plans/PLAN-run-result-store.md` | approved | 86 | 0 | 7 | 21185 |
 | `agent/plans/PLAN-runtime-caller-identity.md` | compacted | 39 | 0 | 0 | 2546 |
 | `agent/plans/PLAN-sandbox-tenant-separation.md` | approved | 123 | 1 | 7 | 25158 |

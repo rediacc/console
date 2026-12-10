@@ -129,8 +129,9 @@ D7. Gate `check:ci-run-animation-coverage` (.ci/rediacc_ci/quality/run_animation
 - [x] RA14 [writer] The new keys translated into the 12 other locales per docs/i18n/CONVENTIONS.md by Sonnet writers. Accept: `npm run check:ci-i18n-completeness` rc 0 and `npm run check:ci-i18n-placeholders` rc 0.
   Depends on: RA13.
     (ticked) 2026-12-08T09:26:48Z by d778be9d: box judge tick: landed commit:2f90ba02be23 commit:98c267a62d29 commit:83e01f0510cb; 4/4 clause(s) met; accept: 2 command(s) rc 0
-- [ ] RA15 [writer] e2e 27-04 rewritten with routed NDJSON from a real captured stream: fork draws the cow-clone frame then a done StepList, push a progress bar with real bytes, a failed push the left-behind frame, a cancel the cancelled frame, and `reducedMotion: 'reduce'` a static frame. Accept: `./run.sh account test e2e --grep 27-04` rc 0.
+- [x] RA15 [writer] e2e 27-04 rewritten with routed NDJSON from a real captured stream: fork draws the cow-clone frame then a done StepList, push a progress bar with real bytes, a failed push the left-behind frame, a cancel the cancelled frame, and `reducedMotion: 'reduce'` a static frame. Accept: `./run.sh account test e2e --grep 27-04` rc 0.
   Depends on: RA12, RA13.
+    (ticked) 2026-12-10T04:17:35Z by d778be9d: present: e2e 27-04 rc 0, 5 of 5 passed against a dev gateway; spec and fixtures in private/account 3596a9c1 commit:ea156a6882
 
 ### P2a: base theme and command analysis, all seven at once, starting now (R4)
 

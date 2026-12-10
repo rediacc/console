@@ -2778,16 +2778,17 @@
       "owner": "164e0358",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 5,
-      "done": 0,
+      "open": 4,
+      "done": 1,
       "open_sigs": [
-        "4ae69999",
         "a92c76c2",
         "b59c70fc",
         "c7e073d9",
         "dba6b325"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "4ae69999"
+      ]
     },
     "agent/plans/PLAN-fu-cluster-rehearsal.md": {
       "status": "approved",
@@ -5359,10 +5360,9 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 10,
-      "done": 25,
+      "open": 9,
+      "done": 26,
       "open_sigs": [
-        "1d76082f",
         "455c78fe",
         "6e382632",
         "8afa8089",
@@ -5378,6 +5378,7 @@
         "06c57870",
         "1429fe7a",
         "1cd8709d",
+        "1d76082f",
         "247938c1",
         "343330d5",
         "39bbf497",

@@ -24,9 +24,10 @@ Every line below was re-read in /home/developer/console on 2026-12-07.
 
 ## Boxes
 
-- [ ] KA1 [writer] Scale-to-zero stop and a restore of the whole snapshot set, in new private/renet/pkg/apply/kube/snapshot.go.
+- [x] KA1 [writer] Scale-to-zero stop and a restore of the whole snapshot set, in new private/renet/pkg/apply/kube/snapshot.go.
   Depends on: PLAN-fu-cluster-rehearsal.md#KR1.
   Owns: snapshot.go and its test. Tests first: a partial restore is reported as success. Accept: `cd private/renet && go test ./pkg/apply/...` rc 0
+    (ticked) 2026-12-10T04:17:20Z by d778be9d: box judge tick: landed commit:d135e06ff195 commit:d2b896c1ee6d; 6/6 clause(s) met; accept: 1 command(s) rc 0
 - [ ] KA2 [writer] Tapped apply: snapshot each volume, patch the image, wait for the rollout, restore the set on failure; the verb in new private/renet/cmd/renet/repository_apply_kube.go refuses an apply without a verified tap.
   Depends on: KA1, PLAN-fu-apply.md#FA1, PLAN-fu-approvals.md#AK3.
   Owns: new private/renet/pkg/apply/kube/run.go, repository_apply_kube.go and their tests. Tests first: an untapped apply is accepted. Accept: `cd private/renet && go test ./cmd/renet/ -run 'ApplyKube'` rc 0
