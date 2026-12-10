@@ -3,9 +3,10 @@
  * `changeresult.Result` writes it (private/renet/pkg/changeresult/result.go) and the account ingests it
  * (PLAN-fu-foundation FD16).
  *
- * A result holds codes, hashes, GUIDs and numbers, never a sentence and never a clear repository name. The
- * object is strict and every string field has one of those shapes, so a field the producer did not name, or
- * prose in a named one, fails validation instead of reaching the audit log. Keys are the Go JSON names.
+ * A result holds codes, hashes, GUIDs and numbers, never a sentence and never a clear name. Every object is
+ * strict, a step's detail included, and every string field has exactly one of those shapes, so a field the
+ * producer did not name, a clear name, or prose in a named field fails validation instead of reaching the audit
+ * log. Keys are the Go JSON names.
  */
 
 import { z } from 'zod';
@@ -20,22 +21,35 @@ const NUMBER = /^[0-9]{1,20}$/;
 
 const code = z.string().regex(CODE);
 const hex = z.string().regex(HEX);
-/** A detail value is a code, a hex hash or a plain number: the three shapes that can never be a sentence. */
-const detailValue = z.string().refine((v) => CODE.test(v) || HEX.test(v) || NUMBER.test(v));
+const count = z.string().regex(NUMBER);
 
 /**
- * Detail keys that name a thing in the clear. A clear repository name is code-shaped (`mail`), so the value shape
- * cannot catch it; the key that would carry it is refused instead.
+ * A step's detail, closed: exactly the keys renet's producers emit (`changeresult.DetailShapes` in
+ * private/renet/pkg/changeresult/result.go, which carries the same list), each with its one value shape. An
+ * unknown key is refused, so a clear name has no key to travel under; no key takes a free code, so a clear name
+ * (`mail` is code-shaped) has no value shape to pass as. A named thing inside the repository (a compose service,
+ * a cluster workload) travels as its `changeresult.NameHash`, never in the clear.
  */
-const CLEAR_NAME_KEY =
-  /^(repo|repository|repo[_-]?name|repository[_-]?name|name|path|image|host|hostname)$/;
-const detailKey = code.refine((k) => !CLEAR_NAME_KEY.test(k));
+const detailSchema = z.strictObject({
+  /** Bytes a step copied or reserved. */
+  bytes: count.optional(),
+  /** Hex SHA-256 of the recipe a step applied. */
+  recipe_sha256: hex.optional(),
+  /** Hash of the compose service a step concerns (`changeresult.NameHash`). */
+  service_sha256: hex.optional(),
+  /** Workloads a cluster step forked. */
+  workloads: count.optional(),
+  /** CronJobs a cluster step suspended. */
+  suspended: count.optional(),
+  /** Hash of the cluster workload a step concerns (`changeresult.NameHash`). */
+  workload_sha256: hex.optional(),
+});
 
 const changeStepSchema = z.strictObject({
   code,
   outcome: code,
   commit: hex.optional(),
-  detail: z.record(detailKey, detailValue).optional(),
+  detail: detailSchema.optional(),
 });
 
 export const changeResultSchema = z.strictObject({
