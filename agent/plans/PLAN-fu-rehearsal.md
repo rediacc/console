@@ -51,9 +51,10 @@ For every writer box the failing test and its fix land in one commit, with the r
   Depends on: none.
   Owns: private/renet/pkg/recipe/types.go (new), private/renet/pkg/recipe/hash.go (new) and their tests. Tests first: the hash ignores a changed argv. Accept: `cd private/renet && go test ./pkg/recipe/...` rc 0
     (ticked) 2026-12-07T17:40:27Z by d778be9d: present (survey judge, round ecf12aa9): landed 392889541e, every clause found in the tree; private/renet/pkg/recipe/types.go:28
-- [ ] RH2 [writer] Recipe from diff(B to E): text on config paths under a size cap, image digests and commands; an identity-string scan.
+- [x] RH2 [writer] Recipe from diff(B to E): text on config paths under a size cap, image digests and commands; an identity-string scan.
   Depends on: RH1, PLAN-fu-foundation.md#FD2.
   Owns: private/renet/pkg/recipe/build.go (new) and its test. Tests first: a binary file on a config path is carried. Accept: `cd private/renet && go test ./pkg/recipe/...` rc 0
+    (ticked) 2026-12-10T01:52:04Z by d778be9d: landed as renet 03889644 in gitlink 5c7e825ba4; go test ./pkg/recipe/... rc=0 commit:5c7e825ba4
 - [ ] RH3 [writer] The verb as a detached job: commit the base, replay on a fresh fork, one commit per step, a result commit, discard the fork.
   Depends on: RH2, PLAN-fu-foundation.md#FD6, PLAN-fu-foundation.md#FD9, PLAN-fu-foundation.md#FD10, PLAN-fu-foundation.md#FD11, PLAN-fu-foundation.md#FD12, PLAN-fu-foundation.md#FD17.
   Owns: private/renet/cmd/renet/repository_rehearse.go (new), private/renet/cmd/renet/repository_rehearse_test.go (new), private/renet/pkg/rehearse/run.go (new). Tests first: the job leaves an image without a keep-until mark. Accept: `cd private/renet && go test ./pkg/rehearse/... && go test ./cmd/renet/ -run 'Rehearse'` rc 0
