@@ -667,7 +667,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-rmcp-agent-grants.md` | approved | 140 | 3 | 16 | 33041 |
 | `agent/plans/PLAN-rmcp-config-edit-removal.md` | approved | 75 | 1 | 8 | 14069 |
 | `agent/plans/PLAN-rmcp-decide.md` | approved | 98 | 1 | 8 | 17190 |
-| `agent/plans/PLAN-rmcp-docs.md` | approved | 119 | 3 | 17 | 28631 |
+| `agent/plans/PLAN-rmcp-docs.md` | approved | 121 | 1 | 19 | 29047 |
 | `agent/plans/PLAN-rmcp-executor-hardening.md` | approved | 116 | 2 | 19 | 29172 |
 | `agent/plans/PLAN-rmcp-local-mcp.md` | approved | 84 | 2 | 11 | 20762 |
 | `agent/plans/PLAN-rmcp-orphan-recovery.md` | approved | 57 | 3 | 5 | 10058 |

@@ -5086,15 +5086,15 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 3,
-      "done": 17,
+      "open": 1,
+      "done": 19,
       "open_sigs": [
-        "0aeef460",
-        "36a39fb4",
-        "3c7c20c3"
+        "0aeef460"
       ],
       "done_sigs": [
         "227fd39f",
+        "36a39fb4",
+        "3c7c20c3",
         "41ac618b",
         "4385960f",
         "43d8a86f",
