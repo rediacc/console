@@ -17,8 +17,10 @@ WHAT IT CHECKS. For every job in every workflow, steps IN ORDER, per tracked RES
 
 ORDER IS THE POINT, not mere presence: a setup step placed after the gate it serves looks correct in a diff and fails identically at runtime.
 
+A THIRD INSTANCE: a step once failed at runtime with `ruff: command not found`, because ruff is pip-installed by an "Install ruff" step (ci-quality.yml) and a job that invoked it directly had no such step before it. ruff is now a tracked resource: needed by a command-position `ruff` call (or an npm key resolving to one), provided by a step whose `run` pip-installs or uv-installs ruff.
+
 WHAT THIS DOES NOT CLAIM. This is not "every gate's dependencies are verified" -- it tracks the resources named in RESOURCES below, chosen because each one has already caused a real CI red once. Adding a new externally- acquired tool to a gate should mean adding a resource entry here, the same way adding a pinned binary means adding a row to check-toolchain-pins.sh's registry. A
-fully general "infer any tool any script might need" scanner is not this gate's job; toolchain.sh and check-toolchain-pins.sh already own the pinned-binary half of that problem (ruff/go/shfmt/shellcheck/actionlint), and this owns the "job never set the resource up at all" half for anything else.
+fully general "infer any tool any script might need" scanner is not this gate's job; toolchain.sh and check-toolchain-pins.sh already own the pinned-binary half of that problem (go/shfmt/shellcheck/actionlint), and this owns the "job never set the resource up at all" half for anything else.
 
 ---- gate ----
 id: check:ci-gate-prerequisites
@@ -159,6 +161,17 @@ def _step_provides_agent_browser(step: dict) -> bool:
     return bool(_BROWSER_PROVIDE_RE.search(str(step.get("run") or "")))
 
 
+# --- ruff -------------------------------------------------------------------- Pip-installed per job by an "Install ruff" step; not preinstalled on a runner. Command-position anchored like agent-browser: `echo ruff` is prose.
+_RUFF_NEEDS_RE = re.compile(r"(^|[\n;&|(])\s*ruff\s")
+_RUFF_PROVIDE_RE = re.compile(
+    r"(pip3?|python3?\s+-m\s+pip|uv\s+tool|uv\s+pip)\s+install\b[^\n]*[\"']?ruff\b"
+)
+
+
+def _step_provides_ruff(step: dict) -> bool:
+    return bool(_RUFF_PROVIDE_RE.search(str(step.get("run") or "")))
+
+
 RESOURCES = (
     Resource(
         name="node",
@@ -179,6 +192,15 @@ RESOURCES = (
             "--ignore-scripts=false` to that job, BEFORE the step (not from inside\n"
             "  the checkout -- this repo's ignore-scripts=true .npmrc silently skips\n"
             "  the postinstall that selects the platform binary)."
+        ),
+    ),
+    Resource(
+        name="ruff",
+        needs=_needs_via_run_pattern(_RUFF_NEEDS_RE),
+        provides=_step_provides_ruff,
+        fix=(
+            'add the `Install ruff` step (pip install --user "ruff==${RUFF_VERSION}", as in\n'
+            "  ci-quality.yml) to that job, BEFORE the step."
         ),
     ),
 )
@@ -325,6 +347,19 @@ def main() -> int:
         True,
         "CONTROL: a prose mention of agent-browser in an unrelated echo does not "
         "suppress the real node finding above it",
+    )
+    ok &= ctl(
+        "jobs:\n  a:\n    steps:\n      - uses: actions/checkout@v4\n"
+        "      - name: Lint\n        run: ruff check .\n",
+        True,
+        "a bare ruff invocation with no install step is detected",
+    )
+    ok &= ctl(
+        "jobs:\n  a:\n    steps:\n"
+        '      - run: python3 -m pip install --user "ruff==${RUFF_VERSION}"\n'
+        "      - name: Lint\n        run: ruff check .\n",
+        False,
+        "ruff install BEFORE the gate is not flagged",
     )
     if not ok:
         return 1
