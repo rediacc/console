@@ -27,6 +27,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  type CliContract,
   type CommandExample,
   type CommandGroup,
   type CommandPreview,
@@ -57,7 +58,6 @@ import { COMMAND_REGISTRY } from '../src/config/command-registry.js';
 import { COMMAND_PREVIEW, COMMAND_SEVERITY, NOT_PREVIEW } from '../src/config/command-safety.js';
 import { listErrorCodeOrigins } from '../src/types/error-origins.js';
 import { type ArgumentReader, commandRules, ruleViolation } from '../src/utils/command-rules.js';
-import { type CliContract } from '../types.js';
 import { proxyBlockedReason } from './generate-cli-contract-proxyblock.js';
 import {
   createDescriptionResolver,
