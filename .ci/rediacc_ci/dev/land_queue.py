@@ -390,7 +390,7 @@ def reviewed_shas(root, shas):
 
 
 def _diff_body(repo, sha):
-    """The commit's patch with its `index` lines dropped (they name blob ids, which a rebase onto other parents keeps but a twin in another repo copy may print abbreviated), or None when git cannot show it."""
+    """The commit's patch with its `index` lines and hunk offsets dropped (they name blob ids, which a rebase onto other parents keeps but a twin in another repo copy may print abbreviated), or None when git cannot show it."""
     done = subprocess.run(
         ["git", "-C", str(repo), "show", "--format=", "--no-color", "--no-ext-diff", sha],
         capture_output=True,
@@ -399,7 +399,12 @@ def _diff_body(repo, sha):
     )
     if done.returncode != 0:
         return None
-    return "\n".join(line for line in done.stdout.splitlines() if not line.startswith("index "))
+    # A rebase onto a grown tip moves the hunk offsets but not the change, so the `@@ -a,b +c,d @@` numbers are dropped too; the hunk text after them stays.
+    return "\n".join(
+        re.sub(r"^@@ -\d+(?:,\d+)? \+\d+(?:,\d+)? @@", "@@", line)
+        for line in done.stdout.splitlines()
+        if not line.startswith("index ")
+    )
 
 
 def _same_diff(repo, sha, reviewed):
