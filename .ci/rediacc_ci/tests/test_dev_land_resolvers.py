@@ -390,6 +390,25 @@ def test_check_reads_a_console_glob_naming_a_submodule_file_through_that_submodu
     )
 
 
+def test_check_names_the_submodule_whose_file_listing_fails(tmp_path):
+    """A submodule git cannot list (a `.git` file pointing at a missing gitdir) must become a finding that names it, never a silent skip of its files."""
+    root = _check_tree(tmp_path, [LEDGER_RULE])
+    sub = root / "private/sub"
+    sub.mkdir(parents=True)
+    assert git(sub, "init", "-q").returncode == 0
+    write(sub, "web/h.json", "{}\n")
+    commit(sub, "sub")
+    assert git(root, "add", "private/sub").returncode == 0
+    commit(root, "gitlink")
+    shutil.rmtree(sub / ".git")
+    (sub / ".git").write_text("gitdir: %s\n" % (tmp_path / "no-such-gitdir"))
+    findings = lr.check(root)
+    assert any(
+        f.startswith("%s: cannot list its tracked files: submodule private/sub: " % lr.CONSOLE)
+        for f in findings
+    ), findings
+
+
 def _rewrite_rules(root, rules):
     (root / lr.CONFIG_REL).write_text(json.dumps({"schema": 1, "rules": rules}))
     write(root, ".gitattributes", lr.render_block(lr.load_table(root)))

@@ -179,14 +179,36 @@ def run(command, root, probe="uncapped"):
 LIVE_ROW = "vitest run"
 
 
-def run_chain(command, root, probe=None):
+# The traced live entry: the dispatcher's own `main(["--chain", "pre-bash"])` in a process of its own (so the guard reads `sys.argv` as the live hook gives it), with the guard module's `run` wrapped to print a marker on stderr when the chain calls it. An rc of 0 proves nothing, since a host where a cap cannot be made answers allow either way; the marker proves the guard ran. DROP removes the guard from the chain before the run, the control's own defect.
+TRACE_MARK = "GUARD-RAN:"
+TRACE_RUNNER = (
+    "import sys\n"
+    "sys.path.insert(0, %r)\n"
+    "sys.argv = [%r, '--chain', 'pre-bash']\n"
+    "import dispatch\n"
+    "from rediacc_hooks import guards\n"
+    "mod = guards.load('block_uncapped_heavy_run')\n"
+    "real, by_chain = mod.run, guards.by_chain\n"
+    "def traced(ev):\n"
+    "    rc = real(ev)\n"
+    "    sys.stderr.write('%s%%d\\n' %% rc)\n"
+    "    return rc\n"
+    "mod.run = traced\n"
+    "drop = %r\n"
+    "guards.by_chain = lambda chain: [m for m in by_chain(chain) if not (drop and m is mod)]\n"
+    "sys.exit(dispatch.main(['--chain', 'pre-bash']))\n"
+)
+
+
+def run_chain(command, root, probe=None, drop=False):
     env = dict(os.environ, CLAUDE_PROJECT_DIR=str(root))
     env.pop("REDIACC_CAP_PROBE_ROOT", None)
     if probe:
         env["REDIACC_CAP_PROBE_ROOT"] = str(root / probe)
     payload = {"tool_name": "Bash", "cwd": str(root), "tool_input": {"command": command}}
+    code = TRACE_RUNNER % (str(HERE.parent), DISPATCH, TRACE_MARK, drop)
     proc = _harness.run(
-        [sys.executable, DISPATCH, "--chain", "pre-bash"],
+        [sys.executable, "-c", code],
         input=json.dumps(payload),
         capture_output=True,
         text=True,
@@ -197,32 +219,34 @@ def run_chain(command, root, probe=None):
     return proc.returncode, proc.stderr
 
 
-def live_chain_fails(root):
-    """Failures of the live-entry control: every probe answers like the real host, and the chain reached this guard."""
+def live_chain_fails(root, drop=False):
+    """Failures of the live-entry control: the chain called this guard, and every probe answers like the real host."""
     fails = 0
-    want_rc, want_err = run_chain(LIVE_ROW, root)
-    reached = want_rc == 0 or (want_rc == 2 and "is a heavy run" in want_err)
+    want_rc, want_err = run_chain(LIVE_ROW, root, drop=drop)
+    reached = TRACE_MARK in want_err
     print(
         "%-44s live chain, no probe: rc=%d %s"
         % (
             LIVE_ROW,
             want_rc,
-            "ok" if reached else "*** FAIL *** (the chain never reached the guard)",
+            "ok" if reached else "*** FAIL *** (the chain never called the guard)",
         )
     )
     if not reached:
         print("    stderr: %s" % want_err.strip().splitlines()[:3])
     fails += not reached
     for probe in ("capped", "uncapped", *OTHER_PROBES[1:]):
-        rc, _err = run_chain(LIVE_ROW, root, probe)
-        ok = rc == want_rc
+        rc, err = run_chain(LIVE_ROW, root, probe, drop=drop)
+        ok = rc == want_rc and TRACE_MARK in err
         print(
             "%-44s live chain, probe=%-8s rc=%d %s"
             % (
                 LIVE_ROW,
                 probe,
                 rc,
-                "ok" if ok else "*** FAIL *** (the live hook read the probe env)",
+                "ok"
+                if ok
+                else "*** FAIL *** (the live hook read the probe env, or skipped the guard)",
             )
         )
         fails += not ok
@@ -330,6 +354,17 @@ def main():
         fails += live_chain_fails(root)
     finally:
         shutil.rmtree(root, ignore_errors=True)
+    # The control's own defect: the guard dropped from the chain must turn the live-entry rows red, whatever the host answers.
+    root = world()
+    try:
+        dropped = live_chain_fails(root, drop=True)
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+    if dropped == 0:
+        print(
+            "*** FAIL *** a chain without the guard passed the live-entry control", file=sys.stderr
+        )
+        fails += 1
     defect = importlib.import_module("rediacc_hooks.guards.block_uncapped_heavy_run").DEFECT
     old = defect[0]
     source = GUARD.read_text()
