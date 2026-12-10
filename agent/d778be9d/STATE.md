@@ -1,29 +1,27 @@
-## SESSION d778be9d 2026-12-10T09:54:34Z
+## SESSION d778be9d 2026-12-10T13:00:02Z
 
-Epoch 58, 2026-12-10T10:0xZ, branch 1121-1 (dev tree). PR #607. Landing tree idle.
+Epoch 58, 2026-12-10T13:0xZ, branch 1121-1 (dev tree). PR #607. Landing tree idle.
 
-## Rulings today
-- Bench signer stop allowed, break and fix (ASKED:2026-12-10T07:39Z).
-- Full OpenBao migration of ALL enterprise company secrets; operator deletes Bitwarden side; downtime fine (ASKED:2026-12-10T09:39Z, #62f52443).
-- Stable-release check rides the next asked stable release (#82602b13).
+## Rulings today (all recorded in plans or items)
+- OpenBao full migration (ASKED:09:39Z); layout split by reader (10:31Z); archive/bin classes (10:54Z): archive 16, bin 26 (11:03Z); per-company: shared Cloudflare account, tighten now (10:35Z); keep the root token until OB10, the last step (10:38Z). All in PLAN-openbao-migration Rulings R5-R9.
+- eu-remote retired, everything via eu-bench (10:57Z). Stable-release check rides next stable release.
 
 ## Running
-- OpenBao writer a702973e473da2398 (#62f52443 #743c2781): copy secrets (counts only), recipe to ENTERPRISE_PROOF_BAO_PATH=enterprise, rerun signer proof, queue lease.
-- npm bump writer a363d0ae9e91d1e3e (#f68051ad, lease 1301): majors+33 updates, deps/lockfile/types rc=0, narrow suite running.
-- Land queue: 1233-1238 running (1236 account suites = lease 1302; 1237 family:ci-hook repair = lease 1303), 1239 review findings, 1240 idle-capacity fix.
+- Writers: CR4d one CI step per i18n gate (a214f78b6c135f1f4, #58f0456e); www build + local render DO13/DO15 (a2e0df788b579582e); archive/bin listing verb waiting for entry 1257 (a5e519ad8f98af5dc, #5760ed23).
+- Proof cycle bench+hostinger: bojj9hb2r (#7c61dad9, #93875913).
+- Land queue: 1253 copy-tool fix, 1257 OpenBao gate wiring, 1258 runner selftest, 1259 review fixes, 1260/1261 run-animation leases 990/991, 1262 idle-capacity fix, 1263 review fixes.
 
 ## Big pieces
-- Idle-capacity misfire (#c0e4146d) until entry 1240 lands.
-- Holds: lease 1303 frees #7e7d5760 #d846b600 #5076225a #fddf7f8e; lease 1293 frees #c5da684b; lease 1302 frees bench/hostinger runners #d5185921 #3492975b.
-- #7583c906 two findings need lease 849 landed, then a ~30-line writer.
-- Stale survey judgments (#b0fd42c8) need a writer.
+- OpenBao copy (#0e10c012) after 1257 lands: bao_copy --target map/admin, dry run then --write; ci/release/CLOUDFLARE_API_TOKEN_PREVIEW differs, ask before --overwrite.
+- acme bench company half-redeployed (#676e823c): check executor key halves, redeploy after d1-scaling LD1.
+- AI credits: purchase parked for operator (#7e372be7); gateway tokens after the copy (#dca78376).
+- Holds: CL-DO19 remaining RA-TA/RA-TD until leases 990/991 (#1a3434a8); bench www deploy until DO13 (#c5999429); copy-tool finding ef32e6ec.1 until lease 1316 (#bc20648e).
 
 ## Owed ticks
-Live-owed boxes the box audit names (proved by runs still to come, not tickable yet):
-tooling-code-reduction c288a491 16b2f9e6; run-animations 8afa8089 6e382632 f5badd87 455c78fe f2c77f44; ui-defect-classes 91d0fc23; vscode-browser-exposure 991eacb0; sma-executor-cost 1b41043d; ui-findings-docs-proof 7cdf3f27; sma-command-knowledge 17420246 cf6c3bef 0c6bab51; enterprise-tenants 5f5ca7ff; rmcp-agent-grants 05121adc 6a8d35a0; cli-approval-tap d6743a28 eb8d4771; csi-staging-redesign 5dba6edc; preview-signer b312ee25; fu-detection 45f783c6; ai-security-fixes-mobile 29184be1 e20fd178; identity-sso 51aa0a83; sma-foundation a5a775b4 7568b044; local-load-github-feed 441d34c4; openbao-migration ff609af5; sma-security-first 84f5abfb; sma-content-translation 8b5fd124; sma-byo-relay 77c3dafb; sma-onprem-ai 63d8d2c6 dc6c218c; canary-on-clusters 179cb8b9; cloud-inventory fa0e72fd; rmcp-docs c9790d6c 41ac618b; plan-verbs 050ca424; cf-token-hardening 68c3e4cb; rmcp-decide 795eb35a; rmcp-local-mcp 6beaba55; pr-path-ephemeral-credentials 174b1ea1; ciquick-cpu c71522b8; cncf-conformance d35de403; tooling-speed 89a8fc86; health-checks-local 85f55665; silent-failure-sweep e498feca; drain-throughput b8c60921.
+none -- every landed box this session found was ticked (42b3076bd8, 3eff10fd58); live-owed boxes ride the proof cycle
 
 ## Next action
-1. Read the land queue now; spot-check and tick each landed entry (1233-1240) with its landed sha, mark review findings.
-2. When 1237 lands re-queue leases 849 and 1293 if deferred; when 1302 lands start the bench+hostinger proof cycle from the proof tree.
-3. On the OpenBao writer report: relay counts, tick signer boxes if green.
-4. On the npm writer report: spot-check, tick #f68051ad after landing.
+1. On each land-queue completion: tick its item with the landed sha, mark review findings.
+2. When 1257 lands: run the OpenBao copy (#0e10c012); the listing writer starts.
+3. When 990/991 land: tick RA-TA 8afa8089 and RA-TD f5badd87.
+4. On the DO13/DO15 report: tick both boxes, release the bench www hold.
