@@ -2,8 +2,8 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 3659,
-    "sourceCommit": "a35e959d76522c0522c240c6c91ee3bf2eb7be17"
+    "keyCount": 3663,
+    "sourceCommit": "833aabab9470e53c5850fb4cce475342657ecbb9"
   },
   "hashes": {
     "advisory.checkHeader": "9be1bab2",
@@ -1638,9 +1638,13 @@
     "commands.provider.add.optionSshKeyFormat": "698ea2ba",
     "commands.provider.add.optionSshKeyResource": "323e1364",
     "commands.provider.add.optionSshUser": "b9d9941b",
-    "commands.provider.add.optionTokenEnv": "ab6aab23",
+    "commands.provider.add.optionToken": "62b3ff70",
+    "commands.provider.add.optionTokenEnv": "3be1e7bb",
     "commands.provider.add.success": "303f1150",
+    "commands.provider.add.tokenConflict": "607c033f",
+    "commands.provider.add.tokenEmpty": "41a87bae",
     "commands.provider.add.tokenEnvEmpty": "54f67489",
+    "commands.provider.add.tokenRequired": "6333bdb9",
     "commands.provider.description": "f016040d",
     "commands.provider.descriptionShort": "08beabe1",
     "commands.provider.list.description": "7f89a1de",

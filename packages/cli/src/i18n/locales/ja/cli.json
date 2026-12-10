@@ -3840,7 +3840,11 @@
         "optionSshKeyResource": "カスタム: SSH キー用の OpenTofu リソースタイプ",
         "optionSshUser": "新規 VM 用の SSH ユーザー名（デフォルト: root）",
         "success": "クラウドプロバイダー \"{{name}}\" を追加しました（{{provider}}）",
-        "optionTokenEnv": "プロバイダーの API トークンを保持する環境変数の名前。トークン自体はコマンドラインに渡しません",
+        "optionToken": "プロバイダーの API トークン(機密: コマンドラインが記録される場所ではすべてマスクされます。プロセス一覧に出したくない場合は --token-env を使います)",
+        "optionTokenEnv": "プロバイダーの API トークンを保持する環境変数の名前。トークンをコマンドラインに載せずに済みます",
+        "tokenConflict": "--token と --token-env はどちらか一方だけを指定してください",
+        "tokenEmpty": "--token が空です。プロバイダーの API トークンを指定してください",
+        "tokenRequired": "プロバイダーの API トークンが必要です。--token または --token-env を指定してください",
         "tokenEnvEmpty": "環境変数 {{name}} が未設定か空です。プロバイダーの API トークンを設定してください"
       },
       "list": {

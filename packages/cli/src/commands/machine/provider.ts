@@ -31,8 +31,9 @@ function applyCustomProviderFields(
 }
 
 /**
- * Read the provider API token from the environment variable --token-env names. The token never
- * travels on argv, which every local user can read from /proc/<pid>/cmdline.
+ * Read the provider API token from the environment variable --token-env names. This keeps the token
+ * off argv, which every local user can read from /proc/<pid>/cmdline; --token is the sensitive
+ * alternative, masked wherever the command line is recorded.
  */
 function readTokenFromEnv(varName: string): string {
   const value = process.env[varName];
@@ -42,12 +43,22 @@ function readTokenFromEnv(varName: string): string {
   return value.trim();
 }
 
-/** Build a CloudProviderConfig from CLI options; `tokenEnv` is the --token-env value commander requires. */
-function buildProviderConfig(
-  tokenEnv: string,
-  options: Record<string, string | undefined>
-): CloudProviderConfig {
-  const config: CloudProviderConfig = { apiToken: readTokenFromEnv(tokenEnv) };
+/** The API token from --token or, failing that, from the variable --token-env names. */
+function resolveApiToken(options: Record<string, string | undefined>): string {
+  if (options.token !== undefined && options.tokenEnv !== undefined) {
+    throw new Error(t('commands.provider.add.tokenConflict'));
+  }
+  if (options.token !== undefined) {
+    if (!options.token.trim()) throw new Error(t('commands.provider.add.tokenEmpty'));
+    return options.token.trim();
+  }
+  if (options.tokenEnv === undefined) throw new Error(t('commands.provider.add.tokenRequired'));
+  return readTokenFromEnv(options.tokenEnv);
+}
+
+/** Build a CloudProviderConfig from CLI options. */
+function buildProviderConfig(options: Record<string, string | undefined>): CloudProviderConfig {
+  const config: CloudProviderConfig = { apiToken: resolveApiToken(options) };
 
   if (options.provider) config.provider = options.provider;
   if (options.source) config.source = options.source;
@@ -74,7 +85,8 @@ export function registerProviderCommands(program: Command): void {
     .description(t('commands.provider.add.description'))
     .option('--provider <source>', t('commands.provider.add.optionProvider'))
     .option('--source <source>', t('commands.provider.add.optionSource'))
-    .requiredOption('--token-env <var>', t('commands.provider.add.optionTokenEnv'))
+    .option('--token <token>', t('commands.provider.add.optionToken'))
+    .option('--token-env <var>', t('commands.provider.add.optionTokenEnv'))
     .option('--region <region>', t('commands.provider.add.optionRegion'))
     .option('--type <type>', t('commands.provider.add.optionInstanceType'))
     .option('--image <image>', t('commands.provider.add.optionImage'))
@@ -105,7 +117,7 @@ export function registerProviderCommands(program: Command): void {
           );
         }
 
-        const providerConfig = buildProviderConfig(String(options.tokenEnv), options);
+        const providerConfig = buildProviderConfig(options);
         await configService.addCloudProvider(name, providerConfig);
         outputService.success(
           t('commands.provider.add.success', {

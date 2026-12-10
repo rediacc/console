@@ -3840,7 +3840,11 @@
         "optionSshKeyResource": "Personnalisé : type de ressource OpenTofu pour les clés SSH",
         "optionSshUser": "Nom d'utilisateur SSH pour les nouvelles VMs (par défaut : root)",
         "success": "Fournisseur cloud \"{{name}}\" ajouté ({{provider}})",
-        "optionTokenEnv": "Nom de la variable d'environnement qui contient le jeton d'API du fournisseur ; le jeton lui-même ne passe jamais par la ligne de commande",
+        "optionToken": "Jeton d'API du fournisseur (sensible : masqué partout où la ligne de commande est enregistrée ; --token-env le garde hors de la liste des processus)",
+        "optionTokenEnv": "Nom de la variable d'environnement contenant le jeton d'API du fournisseur, ce qui garde le jeton hors de la ligne de commande",
+        "tokenConflict": "Indiquez --token ou --token-env, pas les deux",
+        "tokenEmpty": "--token est vide ; indiquez le jeton d'API du fournisseur",
+        "tokenRequired": "Un jeton d'API du fournisseur est requis : indiquez --token ou --token-env",
         "tokenEnvEmpty": "La variable d'environnement {{name}} est absente ou vide ; donnez-lui le jeton d'API du fournisseur"
       },
       "list": {

@@ -3840,7 +3840,11 @@
         "optionSshKeyResource": "Personalizado: tipo de recurso OpenTofu para chaves SSH",
         "optionSshUser": "Nome de utilizador SSH para novas VMs (por omissão: root)",
         "success": "Fornecedor de cloud \"{{name}}\" adicionado ({{provider}})",
-        "optionTokenEnv": "Nome da variável de ambiente com o token de API do fornecedor; o token nunca vai na linha de comandos",
+        "optionToken": "Token de API do provedor (sensível: é mascarado onde quer que a linha de comando seja registrada; --token-env o mantém fora da lista de processos)",
+        "optionTokenEnv": "Nome da variável de ambiente que contém o token de API do provedor, o que mantém o token fora da linha de comando",
+        "tokenConflict": "Informe --token ou --token-env, não os dois",
+        "tokenEmpty": "--token está vazio; informe o token de API do provedor",
+        "tokenRequired": "É necessário um token de API do provedor: informe --token ou --token-env",
         "tokenEnvEmpty": "A variável de ambiente {{name}} não está definida ou está vazia; defina-a com o token de API do fornecedor"
       },
       "list": {

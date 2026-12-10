@@ -3840,7 +3840,11 @@
         "optionSshKeyResource": "Kohandatud: OpenTofu ressursitüüp SSH-võtmetele",
         "optionSshUser": "SSH-kasutajanimi uutele virtuaalmasinatele (vaikimisi: root)",
         "success": "Pilveteenusepakkuja \"{{name}}\" lisatud ({{provider}})",
-        "optionTokenEnv": "Teenusepakkuja API-märki sisaldava keskkonnamuutuja nimi; märki ennast ei panda kunagi käsureale",
+        "optionToken": "Teenusepakkuja API-märk (tundlik: maskeeritakse kõikjal, kus käsurida salvestatakse; --token-env hoiab selle protsessiloendist väljas)",
+        "optionTokenEnv": "Teenusepakkuja API-märki sisaldava keskkonnamuutuja nimi; nii ei satu märk käsureale",
+        "tokenConflict": "Anna kas --token või --token-env, mitte mõlemat",
+        "tokenEmpty": "--token on tühi; anna teenusepakkuja API-märk",
+        "tokenRequired": "Teenusepakkuja API-märk on nõutav: anna --token või --token-env",
         "tokenEnvEmpty": "Keskkonnamuutuja {{name}} on määramata või tühi; määra selle väärtuseks teenusepakkuja API-märk"
       },
       "list": {

@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '377312bfe1730301';
+export const CLI_CONTRACT_VERSION = 'e2d8728e22cb0b93';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "377312bfe1730301",
+  "version": "e2d8728e22cb0b93",
   "languages": [
     "ar",
     "de",
@@ -11248,15 +11248,27 @@ export const CLI_CONTRACT: CliContract = {
           "label": "Custom OpenTofu provider source (e.g., vultr/vultr)"
         },
         {
+          "flags": "--token <token>",
+          "long": "token",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "sensitive": true,
+          "descriptionKey": "commands.provider.add.optionToken",
+          "label": "Provider API token (sensitive: masked wherever the command line is recorded; prefer --token-env to keep it off the process list)"
+        },
+        {
           "flags": "--token-env <var>",
           "long": "token-env",
           "valueTaking": true,
           "variadic": false,
-          "mandatory": true,
+          "mandatory": false,
           "defaultValue": null,
-          "tier": "common",
+          "tier": "advanced",
           "descriptionKey": "commands.provider.add.optionTokenEnv",
-          "label": "Name of the environment variable holding the provider API token; the token itself never goes on the command line"
+          "label": "Name of the environment variable holding the provider API token, which keeps the token off the command line"
         },
         {
           "flags": "--region <region>",

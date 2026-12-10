@@ -15,6 +15,8 @@ vi.mock('../../utils/errors.js', () => ({
   },
 }));
 
+import { getCommand } from '@rediacc/shared/cli-contract';
+import { MASKED, maskParams } from '@rediacc/shared/cli-contract/mask';
 import { registerProviderCommands } from '../machine/provider.js';
 
 async function add(args: string[]) {
@@ -54,23 +56,31 @@ describe('provider add --token-env', () => {
     expect(addCloudProvider).not.toHaveBeenCalled();
   });
 
-  it('no longer accepts the token itself on argv', async () => {
-    // --token-env is satisfied, so the only thing left to refuse is --token itself as an unknown option.
+  it('stores the token passed as --token', async () => {
+    await add(['p1', '--provider', 'linode/linode', '--token', ' tok-123 ']);
+    expect(addCloudProvider).toHaveBeenCalledWith(
+      'p1',
+      expect.objectContaining({ apiToken: 'tok-123' })
+    );
+  });
+
+  it('refuses --token with --token-env, an empty --token, and neither', async () => {
     process.env.TEST_PROVIDER_TOKEN = 'tok-env';
     await expect(
-      add([
-        'p1',
-        '--provider',
-        'linode/linode',
-        '--token-env',
-        'TEST_PROVIDER_TOKEN',
-        '--token',
-        'tok-123',
-      ])
-    ).rejects.toMatchObject({
-      code: 'commander.unknownOption',
-      message: expect.stringContaining("'--token'"),
-    });
+      add(['p1', '--provider', 'a/b', '--token', 'x', '--token-env', 'TEST_PROVIDER_TOKEN'])
+    ).rejects.toThrow('commands.provider.add.tokenConflict');
+    await expect(add(['p1', '--provider', 'a/b', '--token', '  '])).rejects.toThrow(
+      'commands.provider.add.tokenEmpty'
+    );
+    await expect(add(['p1', '--provider', 'a/b'])).rejects.toThrow(
+      'commands.provider.add.tokenRequired'
+    );
     expect(addCloudProvider).not.toHaveBeenCalled();
+  });
+
+  it('masks --token in the recorded command line, and leaves --token-env visible', () => {
+    const entry = getCommand('provider add');
+    const masked = maskParams(entry, { token: 'tok-secret', 'token-env': 'MY_VAR', provider: 'a/b' });
+    expect(masked).toEqual({ token: MASKED, 'token-env': 'MY_VAR', provider: 'a/b' });
   });
 });

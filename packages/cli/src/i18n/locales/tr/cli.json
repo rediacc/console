@@ -3840,7 +3840,11 @@
         "optionSshKeyResource": "Özel: SSH anahtarları için OpenTofu kaynak türü",
         "optionSshUser": "Yeni VM'ler için SSH kullanıcı adı (varsayılan: root)",
         "success": "\"{{name}}\" bulut sağlayıcısı eklendi ({{provider}})",
-        "optionTokenEnv": "Sağlayıcı API belirtecini tutan ortam değişkeninin adı; belirtecin kendisi asla komut satırına yazılmaz",
+        "optionToken": "Sağlayıcı API belirteci (hassas: komut satırının kaydedildiği her yerde maskelenir; --token-env onu işlem listesinden uzak tutar)",
+        "optionTokenEnv": "Sağlayıcı API belirtecini tutan ortam değişkeninin adı; böylece belirteç komut satırında görünmez",
+        "tokenConflict": "--token veya --token-env verin, ikisini birden değil",
+        "tokenEmpty": "--token boş; sağlayıcı API belirtecini verin",
+        "tokenRequired": "Sağlayıcı API belirteci gerekli: --token veya --token-env verin",
         "tokenEnvEmpty": "{{name}} ortam değişkeni tanımlı değil veya boş; sağlayıcı API belirtecine ayarlayın"
       },
       "list": {
