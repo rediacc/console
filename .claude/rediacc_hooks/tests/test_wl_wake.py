@@ -622,3 +622,24 @@ def test_wk27_owed_ok_live_expires(monkeypatch, tmp_path):
     wake.owed_ok_path(ME).write_text(json.dumps({"at": 1000.0, "reason": "r"}))
     assert wake.owed_ok_live(ME, now=1000.0 + 60) == "r"
     assert wake.owed_ok_live(ME, now=1000.0 + wake.OWED_OK_MIN * 60 + 1) == ""
+
+
+def test_a_live_background_shell_is_a_live_worker_for_the_staffing_read(monkeypatch):
+    """A runner item leased to a live proof-cycle shell staffs its target in the timer's staffing read: on 2026-12-10 the timer refused to arm ("owes staffing") while #2de45abd and #47598d9b were leased to the live cycle shell byb5tjr8b, because its live set held only the agents the roster counts."""
+    wake = wlfix.import_wl("wl_wake")
+    wl_stucksub = wlfix.import_wl("wl_stucksub")
+
+    monkeypatch.setattr(wl_stucksub, "session_holders", lambda: {"byb5tjr8b", "b8hz6wlxl"})
+    assert set(wake._live_shell_ids()) == {"byb5tjr8b", "b8hz6wlxl"}
+
+
+def test_a_blind_shell_probe_adds_no_live_worker(monkeypatch):
+    """CONTROL: a blind process-table probe adds nothing, so a worker that cannot be checked is never counted live by this read."""
+    wake = wlfix.import_wl("wl_wake")
+    wl_stucksub = wlfix.import_wl("wl_stucksub")
+
+    def blind():
+        raise wl_stucksub.ProbeBlindError("no procfs")
+
+    monkeypatch.setattr(wl_stucksub, "session_holders", blind)
+    assert wake._live_shell_ids() == ()

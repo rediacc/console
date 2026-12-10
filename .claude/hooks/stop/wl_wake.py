@@ -42,6 +42,16 @@ WAKER_RE = re.compile(r"\bwl_wake\.py\b")
 SESSION_RE = re.compile(r"^[0-9a-f]{8}$")
 
 
+def _live_shell_ids():
+    """The task ids of this session's running background shells, read from the process table (`wl_stucksub.session_holders`, the oracle the Stop hook and the PostToolUse staffing note use), or () when the probe is blind: a runner item leased to a live proof-cycle shell staffs its target here too, not only one leased to an agent the roster counts."""
+    import wl_stucksub
+
+    try:
+        return tuple(str(i) for i in wl_stucksub.session_holders())
+    except wl_stucksub.ProbeBlindError:
+        return ()
+
+
 def lock_dir() -> pathlib.Path:
     d = pathlib.Path(tempfile.gettempdir()) / "claude-worklist" / "wake"
     d.mkdir(parents=True, exist_ok=True)
@@ -354,7 +364,8 @@ def staffing_owed(me: str, root=None, session: str | None = None) -> dict:
                 items,
                 len(roster),
                 lambda: W.promoted_done_sigs(root),
-                live_ids=tuple(str(r.get("id") or "") for r in roster if isinstance(r, dict)),
+                live_ids=tuple(str(r.get("id") or "") for r in roster if isinstance(r, dict))
+                + _live_shell_ids(),
                 open_sigs=lambda: W.promoted_open_sigs(root),
                 vm_verified=lambda: WA.vmcheck_admits_push(root),
             )
