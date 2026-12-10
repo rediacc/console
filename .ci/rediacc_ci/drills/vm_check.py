@@ -31,7 +31,7 @@ PHASES. There are two sides, the trigger's `renet` and `account` (`rediacc_ci.pr
   REUSE  renet only, after A2 and before P5 (agent/plans/PLAN-proof-tree.md D8, `renet_reuse`): the renet leg is keyed on the sha256 of the `bin/renet` P1 proved and the cli-remote digest with the renet phase's instrument (`vm_tier.renet_leg_key`). When a VERIFIED receipt (the main checkout's on a pinned run) ran the renet phase at an equal key (`vm_tier.renet_leg_source`), P5, V1.1-V1.7, U1 and the extra drills do not run: each records one ok row naming that receipt's run id and tree, and the receipt records `legs.renet = {source: reused, receipt: {runId, tree}, key}`. Otherwise they run and `legs.renet = {source: ran, run, key}`. An account-only commit moves neither half of the key, so such a run skips the fleet legs; a rebuilt renet, a cli-remote edit or an instrument edit runs them. A `--windows-client` run always runs them.
   X   the external legs and XR, described under AREAS; they run after the base battery ends with the A1 join (after V1.7, U1 and the extra steps, or after A2 when the renet side is not required), and they run even when the battery has a finding (KEEP GOING).
 KEEP GOING. A finding in a phase step ends neither the phase nor the run: each phase step runs through `_guarded`, and a step that failed or could not judge is BROKEN; a later step whose `_ONLY_DEPS` prerequisites name a broken step is recorded as a skip row (`skipped: needs <id>, which failed`, `which could not judge (<class>: ...)` or `which was skipped (needs <id>)`, a failed prerequisite named before a skipped one) and does not run, and is broken in turn, so a chain of prerequisites skips to its end; every other step runs. So a failed V1.1 skips V1.2-V1.7 and the extra drills that need its forks, a P5 that cannot judge skips every step that needs the parent, and U1 and the steps that need neither still run. The verdict is unchanged in kind: any failed row makes the run FAILED, and its reason names the first failed row and counts the others by id; with no failed row the first could-not-judge class is the reason, and later classes are appended to its detail. P0-P4 and A0 are the run's preconditions, so a NotVerifiedError there, an interrupt or a crash still ends the run.
-  T   in `finally`, also after SIGINT and SIGTERM (a handler raises `RunInterruptedError`): `vscode cleanup`, `repo delete` of this run's forks (unless X already tore them down), a `repo list` proving neither tag remains, the purge of the deleted forks' licence state (`lib.purge_license_state_script` through `term connect <worker> -c`, which first proves renet no longer lists the guid: renet keeps a deleted repo's blobs and `license renew` retries every one), `ops down` only for a fleet this run started, then the lock. The P5 sweep purges the licence state of the stale forks it deletes the same way. Leftovers turn a VERIFIED run into NOT_VERIFIED `teardown-failed`; a FAILED run stays FAILED and its detail lists them. A gateway A0 started is detached and stays up, except in a proof tree outside the proof cycle, where the drill's teardown stops its process group (`gateway_outlives_run`).
+  T   in `finally`, also after SIGINT and SIGTERM (a handler raises `RunInterruptedError`): `vscode cleanup`, `repo delete` of this run's forks (unless X already tore them down), a `repo list` proving neither tag remains, the purge of the deleted forks' licence state (`lib.purge_license_state_script` through `term connect <worker> -c`, which first proves renet no longer lists the guid: renet keeps a deleted repo's blobs and `license renew` retries every one), `ops down` only for a fleet this run started, the stop of the account server an external leg left running (`_stop_leg_servers`: `start_backup_plane`'s `start_account` keeps it up in its own session by design and records its listener pid in `${RUNNER_TEMP:-/tmp}/account-for-e2e.pid`; a pid that file came to name during the run and that still runs from inside the run's root has its process group stopped, and one that will not stop is a leftover), then the lock. The P5 sweep purges the licence state of the stale forks it deletes the same way. Leftovers turn a VERIFIED run into NOT_VERIFIED `teardown-failed`; a FAILED run stays FAILED and its detail lists them. A gateway A0 started, or teardown revived, is detached and stays up, except in a proof tree outside the proof cycle, where the drill's teardown stops its process group (`gateway_outlives_run`).
 
 THE RULES. Every VM action goes through `./rdc.sh`. Nothing here sets or clears REDIACC_AGENT, CLAUDECODE or REDIACC_ALLOW_*: a verb the CLI's agent guard refuses makes the run NOT_VERIFIED `agent-policy-refused` with the refusal's first line (inside a phase step the run goes on with the steps that do not need that one, KEEP GOING). The guard variables set are REDIACC_DRILL_RAW_READ, only on the child of a row whose raw read is its point (V1.3 `docker ps` and `renet compose -- ps`, I1.4, K2), naming that one command by its sha256 (`lib.raw_read_env`) so the CLI's dedicated-wrapper guard lets it through, and REDIACC_SKIP_FILE_WRITE_GUARD=1, only on the child of a V1.3 write row: the CLI's file-write guard (packages/cli/src/utils/repo-context-guard.ts) refuses `echo x > f` through `term connect` in an agent session with "File write detected", and that variable is its documented usability override (docs/environment-variables.md), not a security boundary. The raw `ssh` probes and the `sftp -b` leg are built from the constants below, the leg under `-F` with a config built from the alias block `vscode connect` wrote. Nothing is uploaded with scp. Suites and drills run under this process's environment with DRILL_ENV_SCRUB removed, never under `child_env()`, so a declared keyring skip (DRILL_EXPECT_NO_KEYRING) cannot turn into a pass and the minted token never reaches a drill.
 
@@ -356,6 +356,9 @@ OUTCOME_NOT_VERIFIED = "not-verified"
 # How `_guarded` marks a step it skipped because a prerequisite was broken; `_blocked_by` names a failed prerequisite before such a one.
 SKIPPED_BROKEN = "was skipped"
 EXTERNAL_TIMEOUT_S = 5400
+# The account server an external leg's `start_backup_plane` starts through `rediacc_ci.testrun.start_account` runs in a session of its own and is left running on success by design (a CI step hands it to the next step), recording its listener pid in `${RUNNER_TEMP:-/tmp}/<LEG_SERVER_PID_FILE>`. A run that left it up held the proof tree past its end and the next proof cycle's freeze refused (2026-12-10, run of 01:50Z: `npm exec tsx src/entry/node.ts`, PORT=4900, started 02:42Z by leg backup-large-2g), so T stops every server whose pid that file came to name during the run (`_stop_leg_servers`).
+LEG_SERVER_PID_FILE = "account-for-e2e.pid"
+LEG_SERVER_GRACE_S = 15.0
 FLEET_UP_TIMEOUT_S = 1800
 # The flags a fleet's `up` recipe may pass to `./rdc.sh ops up` (packages/cli/src/commands/ops/up.ts); `--os` takes a value.
 OPS_UP_FLAGS = frozenset(("--basic", "--parallel", "--lite", "--skip-orchestration", "--force"))
@@ -887,6 +890,27 @@ def gateway_outlives_run(root: pathlib.Path, environ: Mapping[str, str]) -> bool
     return not is_proof_tree_at(root)
 
 
+def live_members(pid: int, group: int | None) -> list[int]:
+    """The pids of process group `group` (or `pid` alone when `group` is None) that are not zombies, read from /proc/<pid>/stat."""
+    found: list[int] = []
+    for entry in (
+        pathlib.Path("/proc").iterdir() if group is not None else [pathlib.Path("/proc/%d" % pid)]
+    ):
+        if not entry.name.isdigit():
+            continue
+        try:
+            stat = (entry / "stat").read_text()
+        except OSError:
+            continue
+        # The command name sits in parentheses and may hold spaces: the fields after its closing parenthesis are state, ppid, pgrp.
+        fields = stat[stat.rfind(")") + 2 :].split()
+        if len(fields) < 3 or fields[0] == "Z":
+            continue
+        if group is None or fields[2] == str(group):
+            found.append(int(entry.name))
+    return found
+
+
 # --------------------------------------------------------------------------- outcomes
 
 
@@ -1356,6 +1380,50 @@ class Host:
 
     def sleep(self, seconds: float) -> None:
         time.sleep(seconds)
+
+    def process_cwd(self, pid: int) -> str | None:
+        """The working directory of `pid` (/proc/<pid>/cwd), or None when the process is gone or the link is unreadable."""
+        try:
+            return os.readlink("/proc/%d/cwd" % pid)
+        except OSError:
+            return None
+
+    def stop_process_group(self, pid: int) -> str:
+        """Stop the process group `pid` leads or belongs to: SIGTERM, a grace of LEG_SERVER_GRACE_S, then SIGKILL. "" once no member is left (a pid already gone included); else why it still runs. This process's own group is never signalled: only `pid` itself is then."""
+        try:
+            group: int | None = os.getpgid(pid)
+        except ProcessLookupError:
+            return ""
+        except OSError as exc:
+            return "pid %d: its process group is unreadable (%s)" % (pid, exc)
+        if group == os.getpgrp():
+            group = None
+
+        def send(sig: int) -> None:
+            with contextlib.suppress(ProcessLookupError):
+                if group is None:
+                    os.kill(pid, sig)
+                else:
+                    os.killpg(group, sig)
+
+        def gone() -> bool:
+            # A zombie still answers signal 0 but holds no port, cwd or memory: only a member in any other state counts (an unreaped leader stays a zombie until its parent waits).
+            return not live_members(pid, group)
+
+        try:
+            for sig, grace in ((signal.SIGTERM, LEG_SERVER_GRACE_S), (signal.SIGKILL, 5.0)):
+                send(sig)
+                deadline = time.monotonic() + grace
+                while time.monotonic() < deadline:
+                    if gone():
+                        return ""
+                    time.sleep(0.2)
+        except OSError as exc:
+            return "pid %d: the stop failed (%s)" % (pid, exc)
+        return "process group %d of pid %d still runs after SIGTERM and SIGKILL" % (
+            group if group is not None else pid,
+            pid,
+        )
 
 
 class Account(Protocol):
@@ -2066,6 +2134,9 @@ class VmCheck:
         # True once this run's forks and VS Code connection were torn down ahead of the external legs (`_release_forks`), whose e2e setup may recreate the VMs; T then only adds `release_leftovers`.
         self.forks_released = False
         self.release_leftovers: list[str] = []
+        # The account-server pid file an external leg writes (LEG_SERVER_PID_FILE), with its text before the first leg ran: T stops the server of a pid the file came to name during the run (`_stop_leg_servers`).
+        self.leg_server_watch: tuple[pathlib.Path, str] | None = None
+        self.leg_servers_stopped: list[int] = []
         # Run state
         self.token: str | None = None
         self.account_server = ""
@@ -3097,6 +3168,7 @@ class VmCheck:
             return False
         self.say("        %s; running %s" % (how, leg.id))
         env = {**self.drill_env(), **recipe_env(fleet)}
+        self._watch_leg_server(env)
         root = shlex.quote(str(self.root))
         total_ms = 0
         res = Result(0)
@@ -4767,16 +4839,31 @@ class VmCheck:
         self.a1_stop()
         leftovers: list[str] = list(self.sweep_leftovers)
         try:
-            leftovers.extend(self._teardown_steps())
-        except CRASHES as exc:
-            leftovers.append("teardown crashed: %s: %s" % (type(exc).__name__, exc))
+            try:
+                leftovers.extend(self._teardown_steps())
+            except CRASHES as exc:
+                leftovers.append("teardown crashed: %s: %s" % (type(exc).__name__, exc))
+            finally:
+                # The account server an external leg left running is stopped even when the steps above crashed: it holds the tree past the run.
+                try:
+                    leftovers.extend(self._stop_leg_servers())
+                except CRASHES as exc:
+                    leftovers.append(
+                        "account server stop crashed: %s: %s" % (type(exc).__name__, exc)
+                    )
         finally:
             self.lock.release()
             self.locked = False
         # Scrubbed once here, where every leftover leaves for the receipt and the output: a delete's error, a revival's exception or a crash can each echo the token or the per-run password.
         leftovers = [self.scrub(x) for x in leftovers]
         self.leftovers = leftovers
-        if not self.forks and not self.fleet_started and not self.connection and not leftovers:
+        if (
+            not self.forks
+            and not self.fleet_started
+            and not self.connection
+            and not self.leg_servers_stopped
+            and not leftovers
+        ):
             self.record("T", "nothing to tear down (no fork created, no fleet started)", True)
         elif leftovers:
             self.record(
@@ -4788,6 +4875,49 @@ class VmCheck:
         else:
             self.record("T", "teardown clean", True)
 
+    def _watch_leg_server(self, env: Mapping[str, str]) -> None:
+        """Before the first external leg runs, note the account-server pid file it would write (`${RUNNER_TEMP:-/tmp}/LEG_SERVER_PID_FILE` in the leg's own environment, start_account's rule) and the text it holds now, so T can tell a server this run started from one an earlier run recorded."""
+        if self.leg_server_watch is not None:
+            return
+        path = pathlib.Path(env.get("RUNNER_TEMP") or "/tmp") / LEG_SERVER_PID_FILE
+        try:
+            before = path.read_text().strip()
+        except OSError:
+            before = ""
+        self.leg_server_watch = (path, before)
+
+    def _stop_leg_servers(self) -> list[str]:
+        """T: stop the account server an external leg left running, the leftover lines. Only a pid the watched file came to name during this run, whose process still runs from inside this run's root, is stopped (its whole process group, `Host.stop_process_group`): a pid file written by another run or a reused pid is never signalled. Runs on every exit path, an interrupted leg included, since T runs in `finally`."""
+        if self.leg_server_watch is None:
+            return []
+        path, before = self.leg_server_watch
+        try:
+            now = path.read_text().strip()
+        except OSError:
+            return []
+        if not now.isdigit() or now == before:
+            return []
+        pid = int(now)
+        cwd = self.host.process_cwd(pid)
+        if cwd is None:
+            return []
+        root = str(self.root.resolve())
+        if cwd != root and not cwd.startswith(root + os.sep):
+            self.say(
+                "        teardown: %s names pid %d, which runs from %s, outside %s; not this run's, left alone"
+                % (path, pid, cwd, root)
+            )
+            return []
+        why = self.host.stop_process_group(pid)
+        if why:
+            return ["account server pid %d an external leg started (%s)" % (pid, why)]
+        self.say(
+            "        teardown: stopped the account server an external leg left running (pid %d, recorded in %s)"
+            % (pid, path)
+        )
+        self.leg_servers_stopped.append(pid)
+        return []
+
     def _revive_gateway_for_teardown(self) -> str | None:
         """Bring the dev gateway back when teardown needs it and it is gone; a leftover note when that fails, else None.
 
@@ -4798,7 +4928,11 @@ class VmCheck:
         record_path, log_path = self._gateway_paths()
         try:
             self.account.restart(log_path)
-            self.account.detach()
+            # The same rule as A0's start (`gateway_outlives_run`): in a proof tree outside the proof cycle the revived gateway stops with the run, never detached to hold the tree after it.
+            if gateway_outlives_run(self.root, self.environ):
+                self.account.detach()
+            else:
+                self.account.own()
             digest = self.account_digest_fn(self.root)
             if digest is not None:
                 self._write_gateway_record(record_path, self.account.gateway_state(), digest)

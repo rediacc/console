@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import fcntl
 import hashlib
 import importlib.util
@@ -344,6 +345,12 @@ class World(vm_check.Host):
         self.external: dict[str, tuple[int, str]] = dict(over.pop("external", {}))
         self.e2e_resets = over.pop("e2e_resets", False)
         self.bash_cmds: list[str] = []
+        # A side effect of an external leg's `bash -c` command before it is answered (it may write the account-server pid file, or raise as a signal would).
+        self.on_bash: Any = over.pop("on_bash", None)
+        # The processes T may stop (`Host.process_cwd`, `Host.stop_process_group`): a pid's working directory, every group stop asked for, and the reason a stop fails ("" stops it).
+        self.proc_cwds: dict[int, str] = dict(over.pop("proc_cwds", {}))
+        self.stopped_groups: list[int] = []
+        self.stop_refusal: str = over.pop("stop_refusal", "")
         # The worker's own inventory (P3's leftover check): renet lists the grands the config holds, each with an active daemon, plus `worker_extra` repositories (renet's `list repositories --json` shape) and `worker_units` ({network id: ACTIVE state}) an earlier run left; `inventory_rc` fails the probe.
         self.worker_extra: list[dict[str, Any]] = list(over.pop("worker_extra", ()))
         self.worker_units: dict[int, str] = dict(over.pop("worker_units", {}))
@@ -713,8 +720,19 @@ class World(vm_check.Host):
             return vm_check.Result(0, "%s%s/mnt/rediacc/mounts/x\n" % (vm_check.URI_PREFIX, alias))
         return ok
 
+    def process_cwd(self, pid: int) -> str | None:
+        return self.proc_cwds.get(pid)
+
+    def stop_process_group(self, pid: int) -> str:
+        self.stopped_groups.append(pid)
+        if not self.stop_refusal:
+            self.proc_cwds.pop(pid, None)
+        return self.stop_refusal
+
     def _bash(self, command: str) -> vm_check.Result:
         self.bash_cmds.append(command)
+        if self.on_bash is not None:
+            self.on_bash(command)
         for key, (rc, out) in self.external.items():
             if key in command:
                 return vm_check.Result(rc, out, "", 1000)
@@ -1061,6 +1079,8 @@ def run_check(
         "HOME": str(tmp_path / "home"),
         "PATH": os.environ.get("PATH", ""),
         "VM_NET_BASE": NET,
+        # The account-server pid file an external leg writes (`vm_check.LEG_SERVER_PID_FILE`) lives here, never in the host's /tmp.
+        "RUNNER_TEMP": str(tmp_path / "runner-temp"),
         **(env or {}),
     }
     rc = m.main(
@@ -7534,3 +7554,143 @@ def test_a_renet_run_of_another_commit_does_not_pair_with_the_account_archive(
     assert archive.read_bytes() == before
     assert "paired" not in latest
     assert receipt_mod.admit(world.root, TREE, DIGEST, {"renet"}).code == "phase-missing"
+
+
+# ----------------------------------------------------------------------------- the account server an external leg leaves
+
+
+def _plant_leg_server(
+    tmp_path: pathlib.Path, world: World, pid: int, *, before: str = ""
+) -> pathlib.Path:
+    """The leg's e2e command writes the account-server pid file as `start_account` does (the server runs from private/account of this run's root); `before` is the file's text before the run."""
+    # The name `rediacc_ci.testrun.start_account.run` writes, spelled out so the test does not lean on the module under test.
+    pid_file = tmp_path / "runner-temp" / "account-for-e2e.pid"
+    pid_file.parent.mkdir(parents=True, exist_ok=True)
+    if before:
+        pid_file.write_text(before + "\n")
+
+    def write(command: str) -> None:
+        if "rediacc_ci.testrun.e2e" in command:
+            pid_file.write_text("%d\n" % pid)
+            world.proc_cwds[pid] = str(world.root.resolve() / "private" / "account")
+
+    world.on_bash = write
+    return pid_file
+
+
+def test_teardown_stops_the_account_server_an_external_leg_left_running(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """2026-12-10: leg backup-large-2g's `start_backup_plane` left `npm exec tsx src/entry/node.ts` (PORT=4900) running in its own session after the run ended, holding the proof tree, and the next proof cycle's freeze refused. T stops the process group of the pid the leg recorded."""
+    world = make_world(tmp_path)
+    _plant_leg_server(tmp_path, world, 4242)
+    rc, out, receipt = run_areas(tmp_path, monkeypatch, world, {"multi-vm"})
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert world.stopped_groups == [4242], out
+    assert "stopped the account server an external leg left running (pid 4242" in out, out
+    assert receipt["teardown"] == {"ok": True, "leftovers": []}
+    assert _rows(receipt, "T")[0]["desc"] == "teardown clean"
+
+
+def test_teardown_stops_the_leg_server_after_an_interrupt_mid_leg(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """SIGINT or SIGTERM during the leg raises RunInterruptedError there; T still runs in `finally` and stops the server the leg already recorded."""
+    world = make_world(tmp_path)
+    pid_file = _plant_leg_server(tmp_path, world, 5151)
+    planted = world.on_bash
+
+    def interrupted(command: str) -> None:
+        planted(command)
+        if pid_file.is_file() and "rediacc_ci.testrun.e2e" in command:
+            raise vm_check.RunInterruptedError("signal SIGTERM")
+
+    world.on_bash = interrupted
+    rc, out, receipt = run_areas(tmp_path, monkeypatch, world, {"multi-vm"})
+    assert rc == vm_check.EXIT_NOT_VERIFIED, out
+    assert receipt["reason"]["class"] == "interrupted", receipt["reason"]
+    assert world.stopped_groups == [5151], out
+
+
+def test_a_leg_server_that_will_not_stop_is_a_teardown_leftover(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    world = make_world(tmp_path, stop_refusal="process group 4242 of pid 4242 still runs")
+    _plant_leg_server(tmp_path, world, 4242)
+    rc, out, receipt = run_areas(tmp_path, monkeypatch, world, {"multi-vm"})
+    assert rc == vm_check.EXIT_NOT_VERIFIED, out
+    assert receipt["reason"]["class"] == "teardown-failed", receipt["reason"]
+    assert any("account server pid 4242" in x for x in receipt["teardown"]["leftovers"]), receipt
+
+
+def test_teardown_leaves_a_pid_file_this_run_did_not_write_and_a_server_outside_its_root(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """CONTROL: the pid the file named before the run is an earlier run's, and a pid running from another tree is not this run's; neither is signalled."""
+    world = make_world(tmp_path)
+    _plant_leg_server(tmp_path, world, 4242, before="4242")
+    rc, out, _receipt = run_areas(tmp_path, monkeypatch, world, {"multi-vm"})
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert world.stopped_groups == [], out
+    world = make_world(tmp_path)
+    pid_file = _plant_leg_server(tmp_path, world, 6363)
+    pid_file.unlink(missing_ok=True)
+
+    def elsewhere(command: str) -> None:
+        if "rediacc_ci.testrun.e2e" in command:
+            pid_file.write_text("6363\n")
+            world.proc_cwds[6363] = "/home/someone/other-tree/private/account"
+
+    world.on_bash = elsewhere
+    rc, out, _receipt = run_areas(tmp_path, monkeypatch, world, {"multi-vm"})
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert world.stopped_groups == [], out
+    assert "outside" in out, out
+    assert "left alone" in out, out
+
+
+def test_host_stop_process_group_stops_a_real_session_and_its_grandchild(
+    tmp_path: pathlib.Path,
+) -> None:
+    """The real `Host.stop_process_group` on a real process: a session leader (`npx`'s place) with a grandchild (the server's), recorded by the grandchild's pid as `start_account` records the listener. Both are gone after the stop."""
+    marker = tmp_path / "grandchild.pid"
+    leader = subprocess.Popen(
+        ["bash", "-c", 'sleep 300 & echo $! > "$1"; wait', "bash", str(marker)],
+        start_new_session=True,
+    )
+    try:
+        for _ in range(100):
+            if marker.is_file() and marker.read_text().strip():
+                break
+            time.sleep(0.05)
+        grandchild = int(marker.read_text().strip())
+        assert os.getpgid(grandchild) == leader.pid
+        assert vm_check.Host().stop_process_group(grandchild) == ""
+        leader.wait(timeout=10)
+        with pytest.raises(ProcessLookupError):
+            os.killpg(leader.pid, 0)
+    finally:
+        with contextlib.suppress(ProcessLookupError):
+            os.killpg(leader.pid, signal.SIGKILL)
+    assert vm_check.Host().stop_process_group(grandchild) == "", "a pid already gone is no leftover"
+
+
+def test_a_gateway_teardown_revives_in_a_proof_tree_stops_with_the_run(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The revival honours `gateway_outlives_run` as A0's start does: in a proof tree outside the proof cycle it is left to the drill's teardown (`own`), never detached to hold the tree. CONTROL: under the proof cycle it is detached."""
+    monkeypatch.setattr(vm_check, "is_proof_tree_at", lambda _root: True)
+    account = _GatewayDiesBeforeTeardown()
+    rc, out, _receipt = run_check(tmp_path, make_world(tmp_path), account=account)
+    assert rc == vm_check.EXIT_VERIFIED, out
+    # A0 started it (no record of a gateway this runner started) and teardown revived it: both are this run's.
+    assert len(account.restarts) == 2, account.restarts
+    assert "teardown: the dev gateway was gone" in out, out
+    assert (account.detached, account.owned) == (0, 2)
+    account = _GatewayDiesBeforeTeardown()
+    rc, out, _receipt = run_check(
+        tmp_path, make_world(tmp_path), account=account, env={vm_check.PROOF_CYCLE_ENV: "1"}
+    )
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert len(account.restarts) == 2, account.restarts
+    assert (account.detached, account.owned) == (2, 0)
