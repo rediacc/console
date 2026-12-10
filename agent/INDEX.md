@@ -595,7 +595,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-health-checks-local.md` | approved | 716 | 14 | 67 | 133503 |
 | `agent/plans/PLAN-host-temp-disposal.md` | approved | 142 | 3 | 16 | 39275 |
 | `agent/plans/PLAN-hostinger-to-bench.md` | approved | 117 | 4 | 18 | 25796 |
-| `agent/plans/PLAN-identity-sso.md` | approved | 367 | 17 | 33 | 67651 |
+| `agent/plans/PLAN-identity-sso.md` | approved | 368 | 16 | 34 | 67935 |
 | `agent/plans/PLAN-jobs-backup-real-machine-tests.md` | approved | 55 | 1 | 10 | 12683 |
 | `agent/plans/PLAN-judge-gate-worthiness-and-surface-scope.md` | compacted | 39 | 0 | 0 | 3232 |
 | `agent/plans/PLAN-judge-prompt-trap-conflation.md` | compacted | 54 | 0 | 8 | 3828 |
@@ -624,7 +624,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-portal-shell.md` | approved | 62 | 0 | 8 | 19625 |
 | `agent/plans/PLAN-post-quantum.md` | approved | 196 | 27 | 1 | 46512 |
 | `agent/plans/PLAN-pr-loop-single-source.md` | approved | 188 | 2 | 7 | 32280 |
-| `agent/plans/PLAN-pr-path-ephemeral-credentials.md` | proposed | 90 | 6 | 7 | 22709 |
+| `agent/plans/PLAN-pr-path-ephemeral-credentials.md` | proposed | 91 | 5 | 8 | 22969 |
 | `agent/plans/PLAN-preprod-simulation.md` | approved | 96 | 3 | 8 | 19493 |
 | `agent/plans/PLAN-preview-signer.md` | approved | 359 | 8 | 29 | 76950 |
 | `agent/plans/PLAN-pricing-billing-upgrade.md` | approved | 64 | 1 | 7 | 11256 |
@@ -667,7 +667,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-rmcp-agent-grants.md` | approved | 140 | 3 | 16 | 33041 |
 | `agent/plans/PLAN-rmcp-config-edit-removal.md` | approved | 75 | 1 | 8 | 14069 |
 | `agent/plans/PLAN-rmcp-decide.md` | approved | 98 | 1 | 8 | 17190 |
-| `agent/plans/PLAN-rmcp-docs.md` | approved | 117 | 5 | 15 | 28165 |
+| `agent/plans/PLAN-rmcp-docs.md` | approved | 119 | 3 | 17 | 28631 |
 | `agent/plans/PLAN-rmcp-executor-hardening.md` | approved | 116 | 2 | 19 | 29172 |
 | `agent/plans/PLAN-rmcp-local-mcp.md` | approved | 84 | 2 | 11 | 20762 |
 | `agent/plans/PLAN-rmcp-orphan-recovery.md` | approved | 57 | 3 | 5 | 10058 |
@@ -676,7 +676,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-rmcp-writeback.md` | approved | 102 | 3 | 14 | 22385 |
 | `agent/plans/PLAN-root-api-token.md` | approved | 323 | 2 | 13 | 44321 |
 | `agent/plans/PLAN-root-grants.md` | approved | 330 | 6 | 13 | 35670 |
-| `agent/plans/PLAN-run-animations.md` | approved | 225 | 9 | 26 | 51583 |
+| `agent/plans/PLAN-run-animations.md` | approved | 227 | 7 | 28 | 51886 |
 | `agent/plans/PLAN-run-result-store.md` | approved | 86 | 0 | 7 | 21185 |
 | `agent/plans/PLAN-runtime-caller-identity.md` | compacted | 39 | 0 | 0 | 2546 |
 | `agent/plans/PLAN-sandbox-tenant-separation.md` | approved | 123 | 1 | 7 | 25158 |
@@ -695,7 +695,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-skip-release-gates-r2-manifest.md` | compacted | 39 | 0 | 0 | 3156 |
 | `agent/plans/PLAN-sma-byo-relay.md` | approved | 212 | 21 | 2 | 43639 |
 | `agent/plans/PLAN-sma-chat-loop.md` | approved | 136 | 16 | 4 | 33275 |
-| `agent/plans/PLAN-sma-command-knowledge.md` | approved | 152 | 14 | 8 | 37851 |
+| `agent/plans/PLAN-sma-command-knowledge.md` | approved | 154 | 12 | 10 | 38147 |
 | `agent/plans/PLAN-sma-content-translation.md` | approved | 146 | 15 | 5 | 30247 |
 | `agent/plans/PLAN-sma-executor-cost.md` | approved | 162 | 17 | 7 | 36993 |
 | `agent/plans/PLAN-sma-foundation.md` | approved | 109 | 8 | 4 | 24132 |

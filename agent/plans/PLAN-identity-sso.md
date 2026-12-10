@@ -230,9 +230,10 @@ Identity rows are deleted on user erasure, keeping only `sha256(issuer|subject)`
   Depends on: L4.
   Needs: none
     (ticked) 2026-12-03T12:43:31Z by d778be9d: L9 portal sign-in UI landed in dca405285e: provider buttons, SsoContinue, the link card; identity-login 16 tests and three web suites rc 0 on the landed tree
-- [ ] L10 [writer] Docs and translations for phases 0-1: packages/www/src/content/docs/en/single-sign-on.md (new: social sign-in, linking, the credential lock, org-bound sessions) and account-security.md (linked identities), then the new en keys of identity.json, auth.json, settings.json, cli.json and the pages into the 12 other locales through the naturalization pipeline (sonnet), hashes locked. Accept: `npm run check:i18n` rc 0, `npm run check:ci-i18n-completeness` rc 0 and `npm run check:ci-prose-style` rc 0.
+- [x] L10 [writer] Docs and translations for phases 0-1: packages/www/src/content/docs/en/single-sign-on.md (new: social sign-in, linking, the credential lock, org-bound sessions) and account-security.md (linked identities), then the new en keys of identity.json, auth.json, settings.json, cli.json and the pages into the 12 other locales through the naturalization pipeline (sonnet), hashes locked. Accept: `npm run check:i18n` rc 0, `npm run check:ci-i18n-completeness` rc 0 and `npm run check:ci-prose-style` rc 0.
   Depends on: F14, L7, L9.
   Needs: none
+    (ticked) 2026-12-10T12:42:19Z by d778be9d: L10 already landed: en single-sign-on.md (2629de729c 83d343424b 47659c6c80) and 12 locales (5ee8d9e984 dfd4c2bd9c 6d9de5de81); i18n checks rc 0; claims match session.service.ts, github.ts, local-factor.ts, constants.ts commit:5ee8d9e984
 - [ ] LB1 [live] On bench eu with the branch deployed and the bench OAuth clients of Operator steps 1 to 6 set: a new account signs up with each of Google, GitHub, Microsoft and GitLab; an existing account links Google only after a mailbox code; a GitHub account under the minimum age is refused; a Google session's attempt to add a password answers `LOCAL_FACTOR_REQUIRED`; the session ends after the cap via the clock seam. Accept: the response bodies, the event rows and screenshots recorded in the box tick.
   Depends on: L8, L10, LB0.
   Needs: bench-deploy
