@@ -1966,7 +1966,7 @@ function preparePinsFixture(root: string): void {
   ) as { entries: Array<{ driver: string }> } & Record<string, unknown>;
   const reg = {
     ...real,
-    submodules: { scanned: ['private/account'], unscanned: [] },
+    submodules: { scanned: ['private/account', 'private/ai-lab'], unscanned: [] },
     entries: real.entries.filter((e) => e.driver === 'npm'),
     ignores: [],
     lines: {},

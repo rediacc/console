@@ -168,7 +168,7 @@
     "check:ci-org-gate-sites": "tsx scripts/gates/check-org-gate-sites.ts --selftest && tsx scripts/gates/check-org-gate-sites.ts",
     "check:ci-theme-contrast": "tsx scripts/gates/check-theme-contrast.ts --selftest && tsx scripts/gates/check-theme-contrast.ts",
     "check:ci-page-title-labels": "tsx scripts/gates/check-page-title-labels.ts --selftest && tsx scripts/gates/check-page-title-labels.ts",
-    "check:ci-vocabulary-parity":"tsx scripts/gates/check-vocabulary-parity.ts --selftest && tsx scripts/gates/check-vocabulary-parity.ts",
+    "check:ci-vocabulary-parity": "tsx scripts/gates/check-vocabulary-parity.ts --selftest && tsx scripts/gates/check-vocabulary-parity.ts",
     "check:ci-account-no-node-env-routes": "tsx scripts/gates/check-account-no-node-env-routes.ts --selftest && tsx scripts/gates/check-account-no-node-env-routes.ts",
     "check:ci-account-server": "PYTHONPATH=.ci python3 -m rediacc_ci.private.run_account test",
     "check:ci-ai-lab": "tsx scripts/gates/check-ai-lab.ts --selftest && tsx scripts/gates/check-ai-lab.ts",
@@ -304,7 +304,7 @@
     "knip": "^6.38.0",
     "lockfile-lint": "^5.0.1",
     "minimatch": "^11.0.3",
-    "oxc-parser": "^0.161.0",
+    "oxc-parser": "^0.162.0",
     "syncpack": "^15.3.3",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
