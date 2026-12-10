@@ -2,7 +2,7 @@
 
 THE DEFECT THIS PINS, found 2026-12-10. The gate's mention route counted any non-comment line under `scripts/` as a reference, and the gate manifest (`scripts/ci-runner/manifest.ts`) with its generated projection (`gates.lock.json`) list every control file in some gate's traced `paths`. So every control was "reached" whatever happened to its runner: commenting out the one import that ran `check-account-page-docs.control.ts` left the gate at rc 0 on the real tree. The fix mirrors DATA_SOURCE in `scripts/gates/check-selftest-reachability.ts`.
 
-Each case builds a small git repository (the mention route reads through `git grep`) and points the module's REPO at it, so the real `check_script_tests` judges it with an empty registration token set: the only way in is a mention.
+Each case builds a small git repository (the mention route lists files through `git ls-files`) and points the module's REPO at it, so the real `check_script_tests` judges it with an empty registration token set: the only way in is a mention.
 """
 
 from __future__ import annotations
@@ -69,8 +69,8 @@ def test_control_named_only_by_registration_data_is_an_orphan(gate, tmp_path, mo
     (gate.ok if rc == 1 else gate.no)("registration data alone gives rc 1 (got rc %d)" % rc)
     (gate.ok if reached == 0 else gate.no)("nothing counted as reached (got %d)" % reached)
     (gate.ok if CONTROL_REL in out else gate.no)("the orphan line names %s" % CONTROL_REL)
-    (gate.ok if "scripts/ci-runner/manifest.ts" in out else gate.no)(
-        "the data that mentioned it stays visible in the output"
+    (gate.ok if "registration data such as the gate manifest does not count" in out else gate.no)(
+        "the orphan line says registration data does not count"
     )
     gate.tally_finish("registration data is not a runner")
 
@@ -107,3 +107,22 @@ def test_data_source_classification(gate):
             "is_data_source(%s) is %s (got %s)" % (rel, want, got)
         )
     gate.tally_finish("is_data_source")
+
+
+def test_comment_and_untracked_mentions_do_not_reach(gate, tmp_path, monkeypatch, capsys):
+    root = _repo(
+        tmp_path / "weak",
+        {"scripts/gates/check-probe-subject.ts": "// runs ../__tests__/%s some day\n" % CONTROL},
+    )
+    # Written after `git add`, so only the worktree holds it: a scratch copy must not count.
+    (root / "scripts" / "gates" / "scratch.ts").write_text("import '../__tests__/%s';\n" % CONTROL)
+    rc, reached, out = _judge(monkeypatch, capsys, root)
+    (gate.ok if rc == 1 else gate.no)("a comment and an untracked file give rc 1 (got rc %d)" % rc)
+    (gate.ok if reached == 0 else gate.no)("nothing counted as reached (got %d)" % reached)
+    (
+        gate.ok
+        if "mentioned only in comments, by: scripts/gates/check-probe-subject.ts" in out
+        else gate.no
+    )("the comment-only mention is named")
+    (gate.ok if "scratch.ts" not in out else gate.no)("the untracked file is not read at all")
+    gate.tally_finish("weak mentions")

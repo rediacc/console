@@ -256,22 +256,48 @@ def discover_script_tests():
     return sorted(out)
 
 
-def referencing_files(name, ref_dirs=REF_DIRS):
-    """Files that mention `name`, excluding the file itself.
+_CORPUS: dict[tuple[str, tuple[str, ...]], dict[str, str] | None] = {}
 
-    `git grep -l` rather than a Python walk: it honours .gitignore, so a stale copy in an untracked scratch directory cannot make an orphan look reached.
+
+def ref_corpus(ref_dirs=REF_DIRS):
+    """The tracked files under `ref_dirs` that could hold a reference, read once: {rel: text}, or None when git cannot list them.
+
+    `git ls-files` rather than a Python walk: it lists tracked files only, so a stale copy in an untracked scratch directory cannot make an orphan look reached. It replaced `git grep -l` on 2026-12-10 because every `git grep` opens the object store (the pack directory), which path-trace.ts reads as unpinned git history and answers with a whole-tree verdict, so this gate could
+    declare no inputs and re-ran on every commit. A name-only `ls-files` plus a plain read of each file is traced as exactly the names listed and the bytes read. Registration data (is_data_source) is dropped before it is read, so it is neither a reference nor an input.
     """
-    try:
-        r = subprocess.run(
-            ["git", "grep", "-l", "--fixed-strings", name, "--", *ref_dirs],
-            cwd=REPO,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-    except OSError:
-        return None  # cannot tell; the caller treats this as a failure, not a pass
-    return [ln for ln in r.stdout.splitlines() if ln.strip() and ln.endswith(REF_SUFFIXES)]
+    key = (str(REPO), tuple(ref_dirs))
+    if key not in _CORPUS:
+        try:
+            r = subprocess.run(
+                ["git", "ls-files", "-z", "--", *ref_dirs],
+                cwd=REPO,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+        except OSError:
+            r = None
+        if r is None or r.returncode != 0:
+            _CORPUS[key] = None  # cannot tell; the caller treats this as a failure, not a pass
+            return None
+        corpus = {}
+        for rel in r.stdout.split("\0"):
+            if not rel or not rel.endswith(REF_SUFFIXES) or is_data_source(rel):
+                continue
+            try:
+                corpus[rel] = (REPO / rel).read_text(encoding="utf-8", errors="replace")
+            except OSError:
+                continue  # tracked but deleted in the worktree: it references nothing
+        _CORPUS[key] = corpus
+    return _CORPUS[key]
+
+
+def referencing_files(name, ref_dirs=REF_DIRS):
+    """Files that mention `name` anywhere in their text (the caller drops the file itself and comment-only lines)."""
+    corpus = ref_corpus(ref_dirs)
+    if corpus is None:
+        return None
+    return [rel for rel, text in corpus.items() if name in text]
 
 
 # --------------------------------------------------------------------------- drill legs
@@ -452,6 +478,15 @@ def check_drill_legs():
 
 def main():
     """Both checks run, so one red never hides the other."""
+    # Both reference corpora are read up front, whichever files end up needing the mention route, so a trace of this gate (path-trace.ts) sees every file a mention could come from and the declared inputs do not depend on which branch today's tree happens to take. An empty corpus means the gate cannot see the tree.
+    for ref_dirs in (REF_DIRS, SCRIPT_REF_DIRS):
+        corpus = ref_corpus(ref_dirs)
+        if not corpus:
+            print(
+                "✗ %s reference files under %s -- every mention verdict would be UNCHECKED"
+                % ("could not list" if corpus is None else "found ZERO", ", ".join(ref_dirs))
+            )
+            return 1
     drills = check_drill_legs()
     files = check_test_files()
     toks = manifest_tokens()
@@ -468,22 +503,17 @@ def names_file(line, name):
 
 
 def mention_reach(f, rel, ref_dirs=REF_DIRS):
-    """(non-comment referencing files, all referencing files) for `f`, or None when git grep cannot run."""
+    """(non-comment referencing files, all referencing files) for `f`, or None when git cannot list the reference files."""
     refs = referencing_files(f.name, ref_dirs)
     if refs is None:
         return None
     # A mention inside the file itself proves nothing.
     outside = [r for r in refs if r != rel]
     # A mention only in a comment is not a call. Cheap heuristic: require at least one reference line that is not comment-only.
+    corpus = ref_corpus(ref_dirs) or {}
     real = []
     for r in outside:
-        if is_data_source(r):
-            continue  # a registration list names the file; it does not run it
-        try:
-            text = (REPO / r).read_text(encoding="utf-8", errors="replace")
-        except OSError:
-            continue
-        for line in text.splitlines():
+        for line in corpus.get(r, "").splitlines():
             if names_file(line, f.name) and not line.lstrip().startswith(("#", "//", "*")):
                 real.append(r)
                 break
@@ -507,7 +537,10 @@ def check_script_tests(toks):
             continue
         found = mention_reach(f, rel, SCRIPT_REF_DIRS)
         if found is None:
-            print("✗ could not run git grep for %s -- reporting UNCHECKED rather than fine" % rel)
+            print(
+                "✗ could not list the reference files for %s -- reporting UNCHECKED rather than fine"
+                % rel
+            )
             return 1, reached
         real, outside = found
         if real:
@@ -522,12 +555,11 @@ def check_script_tests(toks):
         for rel, outside in orphans:
             print("  %s" % rel)
             if outside:
-                print(
-                    "      mentioned only in comments or registration data, by: %s"
-                    % ", ".join(outside)
-                )
+                print("      mentioned only in comments, by: %s" % ", ".join(outside))
             else:
-                print("      mentioned nowhere else in the tree at all")
+                print(
+                    "      named by no runner (registration data such as the gate manifest does not count)"
+                )
         print("\n  Wire it: add a row to SELFTESTS in scripts/gates/check-standalone-selftests.ts,")
         print("  or call it from a package.json script or a manifest entry. Do NOT suppress it.")
         return 1, reached
@@ -591,7 +623,10 @@ def check_test_files():
         checked += 1
         found = mention_reach(f, rel)
         if found is None:
-            print("✗ could not run git grep for %s -- reporting UNCHECKED rather than fine" % rel)
+            print(
+                "✗ could not list the reference files for %s -- reporting UNCHECKED rather than fine"
+                % rel
+            )
             return 1
         real, outside = found
         if not real:
@@ -602,12 +637,11 @@ def check_test_files():
         for rel, outside in orphans:
             print("  %s" % rel)
             if outside:
-                print(
-                    "      mentioned only in comments or registration data, by: %s"
-                    % ", ".join(outside)
-                )
+                print("      mentioned only in comments, by: %s" % ", ".join(outside))
             else:
-                print("      mentioned nowhere else in the tree at all")
+                print(
+                    "      named by no runner (registration data such as the gate manifest does not count)"
+                )
         print("\n  A test nobody runs is worse than no test: it reports green to whoever")
         print("  runs it by hand and is counted as coverage in review.")
         print("\n  Wire it, by whichever of these fits:")

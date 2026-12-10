@@ -3204,12 +3204,12 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     seconds: 132.1,
   },
   'check:ci-test-file-orphans': {
-    tracedAt: '2026-11-29T03:43Z',
-    tree: 'aceca2d7c6b15ec0496bca920f0787c8c7aa3931',
+    tracedAt: '2026-12-10T04:06Z',
+    tree: '24002f9202d1dd2fccc152aebaf4c2428cec3063',
     verdict: 'paths',
-    reads: 2944,
-    listed: 110,
-    coveragePct: 26.2,
+    reads: 3796,
+    listed: 113,
+    coveragePct: 24.3,
     seconds: 0.8,
   },
   'check:ci-test-gate-wiring': {

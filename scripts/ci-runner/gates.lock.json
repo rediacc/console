@@ -16383,14 +16383,34 @@
     "gate": true,
     "paths": [
       ".ci/rediacc_ci/**",
+      ".ci/scripts/**",
       ".claude/**",
       ".github/**/*.yml",
-      ".github/*.yml"
+      ".github/*.yml",
+      "package.json",
+      "packages/ai-knowledge/vitest.config.ts",
+      "packages/cli/vitest.config.ts",
+      "packages/e2e-tests/vitest.config.ts",
+      "packages/mobile/vitest.config.ts",
+      "packages/provisioning/vitest.config.ts",
+      "packages/shared/vitest.config.ts",
+      "packages/www/vitest.config.ts",
+      "scripts/**",
+      "vitest.config.mjs",
+      "workers/account/vitest.config.mjs",
+      "workers/mcp/vitest.config.ts",
+      "workers/ops-health/vitest.config.ts",
+      "workers/proxy/vitest.config.ts",
+      "workers/signer/vitest.config.mts",
+      "workers/www/vitest.config.ts"
     ],
     "lists": [
       "",
       ".ci",
       ".github/workflows"
+    ],
+    "names": [
+      "**"
     ],
     "pathsOrigin": "traced",
     "leaves": [
