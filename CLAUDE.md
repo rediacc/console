@@ -221,7 +221,7 @@ R1-R18, and the single file they live in, are in [docs/agent-reference/prose-sty
 
 ## i18n / Translations
 
-English (`packages/www/src/i18n/translations/en.json`) is the source of truth; the 12 other locales are DERIVED and **naturalized** — idiomatic, never word-for-word. Optimize English first, then lock it with `npm run i18n:generate-hashes`; on an English change re-translate only the delta. `check-i18n-naturalization` blocks `check:i18n` when a naturalized key goes stale.
+English (`packages/www/src/i18n/translations/en.json`) is the source of truth; the 12 other locales are DERIVED and **naturalized**: idiomatic, never word-for-word. Optimize English first, then lock it with `npm run i18n:generate-hashes`; on an English change re-translate only the delta. `check:ci-i18n-naturalization` blocks CI when a naturalized key goes stale.
 
 **Read [docs/i18n/CONVENTIONS.md](docs/i18n/CONVENTIONS.md) before touching any translation.** It carries the pipeline, the per-language ledger, and why `--model haiku` is the default.
 
@@ -320,7 +320,7 @@ Scans: scripts/ci-runner/gates.lock.json, folded to one row per CI lane.
 
 | Where it runs | Registered | `gate: true` | Slow |
 |---|---|---|---|
-| (all lanes) | 427 | 408 | 80 |
+| (all lanes) | 426 | 408 | 79 |
 | local-only (CI never runs it) | 27 | 12 | 5 |
 | step / build-renet | 2 | 2 | 0 |
 | step / plan-groups | 1 | 1 | 0 |
@@ -332,7 +332,7 @@ Scans: scripts/ci-runner/gates.lock.json, folded to one row per CI lane.
 | step / quality-code | 110 | 110 | 14 |
 | step / quality-content | 50 | 50 | 4 |
 | step / quality-go | 14 | 14 | 4 |
-| step / quality-i18n | 37 | 36 | 4 |
+| step / quality-i18n | 36 | 36 | 3 |
 | step / quality-packages | 16 | 16 | 6 |
 | step / quality-pytest | 1 | 1 | 1 |
 | step / quality-renet | 1 | 1 | 1 |

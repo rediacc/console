@@ -1445,7 +1445,7 @@ Residue:
     $ git fetch --no-tags --depth=50 origin +refs/heads/main:refs/remotes/origin/main
     $ git rev-list --count refs/remotes/pull/585/merge          # 114, .git/shallow: 1 graft
 
-**The damage is always somebody else's.** The line lived in `translation-freshness-git.js` and ran inside `check:i18n`. Four steps later `check:ci-plan-housekeeping` refused: "SHALLOW at a boundary that 58 plan(s) sit on". The job's `actions/checkout` had taken `fetch-depth: 0` and `filter: blob:none`, exactly as the failing gate's own error message demanded — so the message
+**The damage is always somebody else's.** The line lived in `translation-freshness-git.js` and ran inside the i18n aggregate step. Four steps later `check:ci-plan-housekeeping` refused: "SHALLOW at a boundary that 58 plan(s) sit on". The job's `actions/checkout` had taken `fetch-depth: 0` and `filter: blob:none`, exactly as the failing gate's own error message demanded, so the message
 pointed at the one thing that was already correct, and I spent twenty minutes proving the checkout innocent (fresh clone, then the byte-identical CI fetch command: 2467 commits, no graft) before looking anywhere else.
 
 **The tell is the arithmetic.** A shallow checkout has a *stable* commit count; a `--depth=N` applied to a full clone leaves `N + <commits on your branch>`, which GROWS day by day as the branch does. Three CI jobs had recorded 90, 99 and 114 — a rising sequence nobody read as a signal.

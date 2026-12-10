@@ -40,13 +40,10 @@ import type { GateSpec } from './gate-spec.js';
  *   - check:ci-chain-parity and check:ci-gate-reachability are gone entirely:
  *     scripts/gates/check-ci-parity.ts subsumes and replaces both (plan section 6.1).
  *
- * FIVE ENTRIES ARE ALSO REACHED THROUGH check:i18n: check:ci-i18n-cli-key-usage,
- * check:ci-i18n-account-key-usage, check:ci-i18n-cli-help-render, check:cli-docs and
- * check:ci-i18n-locale-only.
- * They are listed separately anyway, because R1 requires every check:ci-* key to
- * be a manifest id and because check:i18n chains 19 leaves with `&&` so the
- * first failure hides the rest (plan section 2). The cost is that those five run
- * twice in a full local run; all five are seconds-scale.
+ * THE i18n AGGREGATE IS GONE (PLAN-tooling-code-reduction.md CR4d). It chained 24
+ * leaves with `&&`, so the first failure hid the rest (plan section 2), and five of
+ * them ran twice in a full local run. Each of the 24 is now its own entry and its
+ * own quality-i18n step.
  */
 export const GATES: readonly GateSpec[] = [
   {
@@ -296,52 +293,6 @@ export const GATES: readonly GateSpec[] = [
     },
   },
   {
-    id: 'check:i18n',
-    run: 'npm run check:i18n',
-    slow: true, // 76.3s measured
-    budgetS: 300,
-    // gate:false since 2026-09-06. Its 18 constituents are scheduled individually below;
-    // NINE of them were already separate gates and therefore ran TWICE per full local run. The body and `leaves` stay byte-identical so the workflow's 'i18n' step still resolves to every child's leaf (R3, check-ci-parity.ts), CI keeps one step, and
-    // package.json's check:i18n key needs no edit at all.
-    // ACCEPTANCE IS A SET, not a timing: the union of the children's leaves equals this entry's 27 declared leaves exactly (the control harnesses now run inside their gates' `--selftest`, so the gate files stand for them). Shrink the children and that equality breaks. `mutex: ['www-src-probe']` MOVED to check:i18n:key-usage. A mutex on an entry the scheduler never runs protects nothing, and it is that child, not this aggregate, that writes packages/www/src/__control_probe__.tsx
-    // while knip scans.
-    gate: false,
-    leaves: [
-      'scripts/gates/check-translation-hashes.ts',
-      'scripts/gates/check-translation-completeness.ts',
-      'scripts/gates/check-translation-key-usage.ts',
-      'scripts/gates/check-docs-render-parity.ts',
-      'scripts/gates/check-page-locale-imports.ts',
-      'scripts/gates/check-cli-i18n-key-usage.ts',
-      'scripts/gates/check-account-i18n-key-usage.ts',
-      'packages/cli/scripts/check-cli-i18n-help-render.ts',
-      'scripts/gates/check-docs-inline-translations.ts',
-      'scripts/gates/check-docs-untranslated-text.ts',
-      'scripts/gates/check-account-email-templates.ts',
-      'packages/www/scripts/validate-cli-docs.js',
-      'packages/www/scripts/validate-docs-cli-usage.js',
-      'packages/www/scripts/validate-landing-cli-usage.js',
-      'packages/www/scripts/validate-translation-freshness.js',
-      'packages/www/scripts/validate-content.js',
-      'packages/www/scripts/validate-content-accuracy.js',
-      'packages/www/scripts/validate-comparison-refs.js',
-      'scripts/gates/check-component-hardcoded-strings.ts',
-      'scripts/gates/check-cli-docs.ts',
-      'scripts/gates/check-i18n-naturalization.ts',
-      'scripts/gates/check-locale-only-edits.ts',
-      'scripts/gates/check-i18n-ledger-growth.ts',
-      'scripts/gates/check-dead-translation-keys.ts',
-      'scripts/gates/check-em-dash-surfaces.ts',
-      'packages/www/scripts/check-client-i18n-freshness.ts',
-    ],
-    ci: {
-      kind: 'step',
-      workflow: '.github/workflows/ci-quality.yml',
-      job: 'quality-i18n',
-      step: 'i18n',
-    },
-  },
-  {
     id: 'check:i18n:key-usage',
     // 30.6s FLOOR over 5 runs (median 31.6s): it walks every translation key against every source reference, so its cost is the key count times the corpus and grows with both. The oracle judges the floor rather than the average, so contention cannot manufacture this.
     slow: true,
@@ -497,7 +448,7 @@ export const GATES: readonly GateSpec[] = [
       kind: 'step',
       workflow: '.github/workflows/ci-quality.yml',
       job: 'quality-i18n',
-      step: 'i18n',
+      step: 'Translation key usage',
     },
   },
   {
@@ -525,7 +476,7 @@ export const GATES: readonly GateSpec[] = [
       kind: 'step',
       workflow: '.github/workflows/ci-quality.yml',
       job: 'quality-i18n',
-      step: 'i18n',
+      step: 'Translation hashes',
     },
   },
   {
@@ -553,7 +504,7 @@ export const GATES: readonly GateSpec[] = [
       kind: 'step',
       workflow: '.github/workflows/ci-quality.yml',
       job: 'quality-i18n',
-      step: 'i18n',
+      step: 'Translation completeness',
     },
   },
   {
@@ -579,7 +530,7 @@ export const GATES: readonly GateSpec[] = [
       kind: 'step',
       workflow: '.github/workflows/ci-quality.yml',
       job: 'quality-i18n',
-      step: 'i18n',
+      step: 'Docs inline translations',
     },
   },
   {
@@ -606,7 +557,7 @@ export const GATES: readonly GateSpec[] = [
       kind: 'step',
       workflow: '.github/workflows/ci-quality.yml',
       job: 'quality-i18n',
-      step: 'i18n',
+      step: 'Docs untranslated text',
     },
   },
   {
@@ -632,7 +583,7 @@ export const GATES: readonly GateSpec[] = [
       kind: 'step',
       workflow: '.github/workflows/ci-quality.yml',
       job: 'quality-i18n',
-      step: 'i18n',
+      step: 'Account email templates',
     },
   },
   {
@@ -757,7 +708,7 @@ export const GATES: readonly GateSpec[] = [
       kind: 'step',
       workflow: '.github/workflows/ci-quality.yml',
       job: 'quality-i18n',
-      step: 'i18n',
+      step: 'Component hardcoded strings',
     },
   },
   {
@@ -781,7 +732,7 @@ export const GATES: readonly GateSpec[] = [
       kind: 'step',
       workflow: '.github/workflows/ci-quality.yml',
       job: 'quality-i18n',
-      step: 'i18n',
+      step: 'i18n naturalization',
     },
   },
   {
@@ -833,7 +784,7 @@ export const GATES: readonly GateSpec[] = [
       kind: 'step',
       workflow: '.github/workflows/ci-quality.yml',
       job: 'quality-i18n',
-      step: 'i18n',
+      step: 'www CLI docs',
     },
   },
   {
@@ -866,7 +817,7 @@ export const GATES: readonly GateSpec[] = [
       kind: 'step',
       workflow: '.github/workflows/ci-quality.yml',
       job: 'quality-i18n',
-      step: 'i18n',
+      step: 'www docs CLI usage',
     },
   },
   {
@@ -900,7 +851,7 @@ export const GATES: readonly GateSpec[] = [
       kind: 'step',
       workflow: '.github/workflows/ci-quality.yml',
       job: 'quality-i18n',
-      step: 'i18n',
+      step: 'www landing CLI usage',
     },
   },
   {
@@ -912,7 +863,7 @@ export const GATES: readonly GateSpec[] = [
       kind: 'step',
       workflow: '.github/workflows/ci-quality.yml',
       job: 'quality-i18n',
-      step: 'i18n',
+      step: 'www translation freshness',
     },
   },
   {
@@ -937,7 +888,7 @@ export const GATES: readonly GateSpec[] = [
       kind: 'step',
       workflow: '.github/workflows/ci-quality.yml',
       job: 'quality-i18n',
-      step: 'i18n',
+      step: 'www content',
     },
   },
   {
@@ -981,7 +932,7 @@ export const GATES: readonly GateSpec[] = [
       kind: 'step',
       workflow: '.github/workflows/ci-quality.yml',
       job: 'quality-i18n',
-      step: 'i18n',
+      step: 'www content accuracy',
     },
   },
   {
@@ -1008,9 +959,10 @@ export const GATES: readonly GateSpec[] = [
       kind: 'step',
       workflow: '.github/workflows/ci-quality.yml',
       job: 'quality-i18n',
-      step: 'i18n',
+      step: 'www comparison refs',
     },
   },
+  // >>> gen-manifest: region 1
   {
     id: 'check:ci-i18n-cli-key-usage',
     run: 'npm run check:ci-i18n-cli-key-usage',
@@ -1020,9 +972,10 @@ export const GATES: readonly GateSpec[] = [
       kind: 'step',
       workflow: '.github/workflows/ci-quality.yml',
       job: 'quality-i18n',
-      step: 'i18n',
+      step: 'CLI i18n key usage',
     },
   },
+  // <<< gen-manifest: region 1
   {
     id: 'check:ci-i18n-account-key-usage',
     run: 'npm run check:ci-i18n-account-key-usage',
@@ -1064,7 +1017,7 @@ export const GATES: readonly GateSpec[] = [
       kind: 'step',
       workflow: '.github/workflows/ci-quality.yml',
       job: 'quality-i18n',
-      step: 'i18n',
+      step: 'Account i18n key usage',
     },
   },
   // Layer (b) of PLAN-account-sidebar-redesign Design 7 (config keys such as `labelKey`), led by its `--selftest`, which runs the control that plants a raw key in all three layers. The control runs the portal's raw-key render test under the portal's own vitest, hence build:packages and the account-web-vitest mutex it shares with check:ci-test-account-web.
@@ -1960,7 +1913,7 @@ export const GATES: readonly GateSpec[] = [
       kind: 'step',
       workflow: '.github/workflows/ci-quality.yml',
       job: 'quality-i18n',
-      step: 'i18n',
+      step: 'CLI i18n help render',
     },
   },
   {
@@ -2722,7 +2675,7 @@ export const GATES: readonly GateSpec[] = [
       kind: 'step',
       workflow: '.github/workflows/ci-quality.yml',
       job: 'quality-i18n',
-      step: 'i18n',
+      step: 'CLI docs',
     },
   },
   {
@@ -2746,7 +2699,7 @@ export const GATES: readonly GateSpec[] = [
       kind: 'step',
       workflow: '.github/workflows/ci-quality.yml',
       job: 'quality-i18n',
-      step: 'i18n',
+      step: 'Locale-only edits',
     },
   },
   {
@@ -2771,10 +2724,10 @@ export const GATES: readonly GateSpec[] = [
       kind: 'step',
       workflow: '.github/workflows/ci-quality.yml',
       job: 'quality-i18n',
-      step: 'i18n',
+      step: 'i18n ledger growth',
     },
   },
-  // Split out of check:i18n so a CI label can skip exactly the tutorial-media validators without skipping the rest of the i18n surface. Deliberately NOT chained back into check:i18n -- chaining it would undo the split -- so this manifest entry is the only thing that keeps it reachable from `npm run ci`. The comment sits ABOVE the brace on purpose: wl_reggate.py's
+  // Split out of the i18n surface so a CI label can skip exactly the tutorial-media validators without skipping the rest of it. Deliberately NOT chained into any other script -- chaining it would undo the split -- so this manifest entry is the only thing that keeps it reachable from `npm run ci`. The comment sits ABOVE the brace on purpose: wl_reggate.py's
   // _manifest_gate_ids matches /\{\s*id:/, so a comment INSIDE the brace makes the
   // entry invisible to check:ci-gate-reachability-coverage.
   {
@@ -4255,7 +4208,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Worker unit tests (workers/www, proxy, ops-health, mcp, signer)',
     },
   },
-  // >>> gen-manifest: region 1
+  // >>> gen-manifest: region 2
   {
     id: 'check:ci-install-sh-config',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.release.install_sh_config_check',
@@ -4268,7 +4221,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'install.sh config tests',
     },
   },
-  // <<< gen-manifest: region 1
+  // <<< gen-manifest: region 2
   {
     id: 'check:ci-rdc-sh-env',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.security.rdc_sh_env_check',
@@ -7046,7 +6999,7 @@ export const GATES: readonly GateSpec[] = [
       step: "CLI docs stay in sync with their scripts' real flags",
     },
   },
-  // >>> gen-manifest: region 2
+  // >>> gen-manifest: region 3
   {
     id: 'check:ci-pin-registry',
     run: 'npm run check:ci-pin-registry',
@@ -7059,7 +7012,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Pin registry covers every pin',
     },
   },
-  // <<< gen-manifest: region 2
+  // <<< gen-manifest: region 3
   {
     id: 'check:ci-standalone-selftests',
     run: 'npm run check:ci-standalone-selftests',
@@ -7153,7 +7106,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Standalone selftests',
     },
   },
-  // >>> gen-manifest: region 3
+  // >>> gen-manifest: region 4
   {
     id: 'check:ci-selftest-reachability',
     run: 'npm run check:ci-selftest-reachability',
@@ -7166,7 +7119,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Selftest entry points are CI-reachable',
     },
   },
-  // <<< gen-manifest: region 3
+  // <<< gen-manifest: region 4
   {
     id: 'check:ci-ceph-image-pin',
     run: 'npm run check:ci-ceph-image-pin',
@@ -8532,7 +8485,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Shell format',
     },
   },
-  // >>> gen-manifest: region 4
+  // >>> gen-manifest: region 5
   {
     id: 'check:ci-python-lint',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.lint_config_liveness',
@@ -8545,7 +8498,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Python lint + format (ruff)',
     },
   },
-  // <<< gen-manifest: region 4
+  // <<< gen-manifest: region 5
   {
     id: 'check:ci-python-types',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.python_types',
@@ -8595,7 +8548,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Python control plants',
     },
   },
-  // >>> gen-manifest: region 5
+  // >>> gen-manifest: region 6
   {
     id: 'check:ci-bws-map',
     run: 'npm run check:ci-bws-map',
@@ -8608,7 +8561,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Bitwarden secret map',
     },
   },
-  // <<< gen-manifest: region 5
+  // <<< gen-manifest: region 6
   {
     id: 'check:ci-actions-vars',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.actions_vars',
@@ -12969,7 +12922,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Release signing coverage',
     },
   },
-  // >>> gen-manifest: region 6
+  // >>> gen-manifest: region 7
   {
     id: 'check:ci-tracked-credentials',
     run: 'tsx scripts/gates/check-tracked-credentials.ts',
@@ -12982,7 +12935,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Tracked credentials',
     },
   },
-  // <<< gen-manifest: region 6
+  // <<< gen-manifest: region 7
   {
     id: 'check:ci-scope-completeness',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.scope_completeness',
@@ -15070,7 +15023,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'No inline Python in JS/TS',
     },
   },
-  // >>> gen-manifest: region 7
+  // >>> gen-manifest: region 8
   {
     id: 'check:ci-inline-suppressions',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.inline_suppressions',
@@ -15083,7 +15036,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Inline suppression markers',
     },
   },
-  // <<< gen-manifest: region 7
+  // <<< gen-manifest: region 8
   // Operator ruling 2026-11-29 (worklist #570ccce1): a NEW test-hiding construct (go test -skip/-run in a CI wrapper, t.Skip, skip/skipIf/fixme, pytest skip/xfail/importorskip, a local-only entry here, a blanket carried red) is red without ASKED:<minute>Z. Shrink-only against .ci/config/skip-constructs-baseline.json. A hand entry for the traced `paths`.
   {
     id: 'check:ci-skip-constructs',
@@ -24172,7 +24125,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Raw translation keys',
     },
   },
-  // >>> gen-manifest: region 8
+  // >>> gen-manifest: region 9
   {
     id: 'check:ci-docker-image-freshness',
     env: {
@@ -24188,7 +24141,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Docker image freshness',
     },
   },
-  // <<< gen-manifest: region 8
+  // <<< gen-manifest: region 9
   {
     id: 'check:ci-baseline-key-semantics',
     run: 'npm run check:ci-baseline-key-semantics',
@@ -25581,7 +25534,7 @@ export const GATES: readonly GateSpec[] = [
       kind: 'step',
       workflow: '.github/workflows/ci-quality.yml',
       job: 'quality-i18n',
-      step: 'i18n',
+      step: 'Client i18n freshness',
     },
   },
   {
@@ -25826,7 +25779,7 @@ export const GATES: readonly GateSpec[] = [
       kind: 'step',
       workflow: '.github/workflows/ci-quality.yml',
       job: 'quality-i18n',
-      step: 'i18n',
+      step: 'Em dash surfaces',
     },
   },
   {
@@ -25895,7 +25848,7 @@ export const GATES: readonly GateSpec[] = [
       kind: 'step',
       workflow: '.github/workflows/ci-quality.yml',
       job: 'quality-i18n',
-      step: 'i18n',
+      step: 'Dead translation keys',
     },
   },
   {
@@ -28479,7 +28432,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Python package tests',
     },
   },
-  // >>> gen-manifest: region 9
+  // >>> gen-manifest: region 10
   {
     id: 'check:ci-pathspec-scope',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.pathspec_scope',
@@ -28492,7 +28445,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Pathspec scope',
     },
   },
-  // <<< gen-manifest: region 9
+  // <<< gen-manifest: region 10
   {
     id: 'check:ci-package-key-budget',
     run: 'tsx scripts/gates/check-package-key-budget.ts',

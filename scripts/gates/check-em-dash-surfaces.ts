@@ -34,8 +34,7 @@
  *   tsx scripts/gates/check-em-dash-surfaces.ts --selftest
  *
  * ---- gate ----
- * kind: shared-step
- * step: i18n
+ * step: Em dash surfaces
  * needs: node
  * lane: quality-i18n
  * ---- end gate ----

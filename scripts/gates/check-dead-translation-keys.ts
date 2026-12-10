@@ -83,8 +83,7 @@
  *                                              [--write-baseline [--first-seed]]
  *
  * ---- gate ----
- * kind: shared-step
- * step: i18n
+ * step: Dead translation keys
  * needs: node
  * lane: quality-i18n
  * ---- end gate ----

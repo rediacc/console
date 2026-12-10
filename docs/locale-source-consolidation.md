@@ -79,7 +79,7 @@ The liveness oracle is `video-manifest.json`, offline by construction. `check-so
 | `packages/www/src/i18n/types.ts:18` | **Keep, renamed** `LOCALE_DISPLAY_ORDER`; a real presentation fact driving `LanguageMenu`. Gate asserts it is a *permutation* of `SITE_LOCALES`. Do not reorder. |
 | 4 non-English lists | **Consolidate** to `NON_ENGLISH_LOCALES` |
 | NIS2 7-set (`check-directive-quotes.ts:62` + `fetch-directive-snapshot.ts:38`) | **Keep as a set, dedupe to one module** — a permanent fact about EU Directive 2022/2555 |
-| **Team videos, all 4 lists + the Python one** | **DELETE as dead** — verified: `TEAM_MEMBERS = {}`, **0** `teamVideo:` call sites, transcript dir absent, and the validator **exits 0 on the absent directory** while chained into `check:i18n`. A textbook vacuous gate. |
+| **Team videos, all 4 lists + the Python one** | **DELETE as dead**, verified: `TEAM_MEMBERS = {}`, **0** `teamVideo:` call sites, transcript dir absent, and the validator **exits 0 on the absent directory** while chained into the i18n aggregate. A textbook vacuous gate. |
 | `eslint.config.js:43` ↔ `i18n_pipeline/config.py:109` | **Widen to the 12, fix the 71, delete both** |
 
 ## 4. Python side

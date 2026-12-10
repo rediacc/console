@@ -251,7 +251,7 @@ ALLOW = [
     "git status",
     "git diff -- packages/www",
     "git add -- src/file.ts",
-    "npm run check:i18n",
+    "npm run check:ci-i18n-hashes",
     # Prose mentioning the command must not trip it; hooks scan commands, and a commit message or an echo is not an invocation.
     "echo 'never run git restore in a shared tree'",
 ]

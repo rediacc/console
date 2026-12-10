@@ -34,8 +34,7 @@
  *   1 - Untranslated text detected (blocking)
  *
  * ---- gate ----
- * kind: shared-step
- * step: i18n
+ * step: Docs untranslated text
  * needs: node
  * id: check:ci-i18n-docs-untranslated
  * lane: quality-i18n

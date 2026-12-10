@@ -26,8 +26,7 @@
  *   1 - Some keys are missing from en.json
  *
  * ---- gate ----
- * kind: shared-step
- * step: i18n
+ * step: Translation key usage
  * needs: node
  * id: check:i18n:key-usage
  * selftest: true

@@ -89,7 +89,7 @@ Scans: scripts/ci-runner/gates.lock.json, the committed projection of the manife
 | check:ci-cli-doc-coverage | quality-code / CLI docs stay in sync with their scripts' real flags | yes | no |
 | check:ci-cli-proxy-safe-output | quality-static / CLI proxy-safe output | yes | no |
 | check:ci-client-bundle-budget | quality-www-build / SEO | yes | yes |
-| check:ci-client-i18n | quality-i18n / i18n | yes | no |
+| check:ci-client-i18n | quality-i18n / Client i18n freshness | yes | no |
 | check:ci-command-planes | quality-code / Command planes | yes | no |
 | check:ci-command-tree | quality-code / Command tree | yes | no |
 | check:ci-commit-citations | quality-branch / Commit citations | yes | no |
@@ -109,7 +109,7 @@ Scans: scripts/ci-runner/gates.lock.json, the committed projection of the manife
 | check:ci-dead-css | quality-content / Dead CSS | yes | no |
 | check:ci-dead-python | quality-static / Dead Python | yes | yes |
 | check:ci-dead-service-methods | quality-content / Dead service methods | yes | no |
-| check:ci-dead-translation-keys | quality-i18n / i18n | yes | no |
+| check:ci-dead-translation-keys | quality-i18n / Dead translation keys | yes | no |
 | check:ci-decision-ids | quality-branch / Decision ids | yes | no |
 | check:ci-deploy-inventory | local-only | yes | yes |
 | check:ci-deploy-inventory-static | quality-security / Deploy inventory (static half) | yes | yes |
@@ -137,7 +137,7 @@ Scans: scripts/ci-runner/gates.lock.json, the committed projection of the manife
 | check:ci-e2e-coverage | quality-content / Check E2E test coverage for all renet functions | yes | no |
 | check:ci-e2e-skip-hygiene | quality-content / Check E2E skip hygiene (no collected-then-skipped suites) | yes | no |
 | check:ci-editorconfig | quality-static / EditorConfig | yes | yes |
-| check:ci-em-dash-surfaces | quality-i18n / i18n | yes | no |
+| check:ci-em-dash-surfaces | quality-i18n / Em dash surfaces | yes | no |
 | check:ci-embed-arch-parity | quality-go / Check embed arch parity | yes | no |
 | check:ci-embed-asset-freshness | quality-go / Check embed-asset upstream freshness | yes | yes |
 | check:ci-embed-asset-versions | quality-go / Check embedded asset versions match their pins | yes | no |
@@ -182,28 +182,28 @@ Scans: scripts/ci-runner/gates.lock.json, the committed projection of the manife
 | check:ci-hooks-resolvable | quality-static / Hooks resolvable | yes | no |
 | check:ci-host-toolchain-coverage | quality-code / Host toolchain runtime coverage | yes | no |
 | check:ci-hydration-clean | test: .ci/rediacc_ci/tests/gates/test_gate_hydration_clean.py | yes | no |
-| check:ci-i18n-account-email-templates | quality-i18n / i18n | yes | no |
-| check:ci-i18n-account-key-usage | quality-i18n / i18n | yes | no |
-| check:ci-i18n-cli-help-render | quality-i18n / i18n | yes | no |
-| check:ci-i18n-cli-key-usage | quality-i18n / i18n | yes | no |
-| check:ci-i18n-completeness | quality-i18n / i18n | yes | no |
+| check:ci-i18n-account-email-templates | quality-i18n / Account email templates | yes | no |
+| check:ci-i18n-account-key-usage | quality-i18n / Account i18n key usage | yes | no |
+| check:ci-i18n-cli-help-render | quality-i18n / CLI i18n help render | yes | no |
+| check:ci-i18n-cli-key-usage | quality-i18n / CLI i18n key usage | yes | no |
+| check:ci-i18n-completeness | quality-i18n / Translation completeness | yes | no |
 | check:ci-i18n-cross-locale-core | quality-i18n / i18n cross-locale | yes | no |
-| check:ci-i18n-docs-inline | quality-i18n / i18n | yes | no |
-| check:ci-i18n-docs-untranslated | quality-i18n / i18n | yes | no |
-| check:ci-i18n-hardcoded-strings | quality-i18n / i18n | yes | no |
-| check:ci-i18n-hashes | quality-i18n / i18n | yes | no |
-| check:ci-i18n-ledger-growth | quality-i18n / i18n | yes | no |
-| check:ci-i18n-locale-only | quality-i18n / i18n | yes | no |
+| check:ci-i18n-docs-inline | quality-i18n / Docs inline translations | yes | no |
+| check:ci-i18n-docs-untranslated | quality-i18n / Docs untranslated text | yes | no |
+| check:ci-i18n-hardcoded-strings | quality-i18n / Component hardcoded strings | yes | no |
+| check:ci-i18n-hashes | quality-i18n / Translation hashes | yes | no |
+| check:ci-i18n-ledger-growth | quality-i18n / i18n ledger growth | yes | no |
+| check:ci-i18n-locale-only | quality-i18n / Locale-only edits | yes | no |
 | check:ci-i18n-media | quality-i18n / Tutorial media | yes | no |
-| check:ci-i18n-naturalization | quality-i18n / i18n | yes | no |
+| check:ci-i18n-naturalization | quality-i18n / i18n naturalization | yes | no |
 | check:ci-i18n-value-types | quality-content / i18n value types match English | yes | no |
-| check:ci-i18n-www-cli-docs | quality-i18n / i18n | yes | no |
-| check:ci-i18n-www-comparison-refs | quality-i18n / i18n | yes | no |
-| check:ci-i18n-www-content | quality-i18n / i18n | yes | no |
-| check:ci-i18n-www-content-accuracy | quality-i18n / i18n | yes | no |
-| check:ci-i18n-www-docs-cli-usage | quality-i18n / i18n | yes | no |
-| check:ci-i18n-www-landing-cli-usage | quality-i18n / i18n | yes | no |
-| check:ci-i18n-www-translation-freshness | quality-i18n / i18n | yes | no |
+| check:ci-i18n-www-cli-docs | quality-i18n / www CLI docs | yes | no |
+| check:ci-i18n-www-comparison-refs | quality-i18n / www comparison refs | yes | no |
+| check:ci-i18n-www-content | quality-i18n / www content | yes | no |
+| check:ci-i18n-www-content-accuracy | quality-i18n / www content accuracy | yes | no |
+| check:ci-i18n-www-docs-cli-usage | quality-i18n / www docs CLI usage | yes | no |
+| check:ci-i18n-www-landing-cli-usage | quality-i18n / www landing CLI usage | yes | no |
+| check:ci-i18n-www-translation-freshness | quality-i18n / www translation freshness | yes | no |
 | check:ci-illustration-contract | quality-content / Dead CSS | yes | no |
 | check:ci-import-order | quality-code / Import order | yes | no |
 | check:ci-inline-suppressions | quality-code / Inline suppression markers | yes | no |
@@ -418,12 +418,11 @@ Scans: scripts/ci-runner/gates.lock.json, the committed projection of the manife
 | check:ci-worklist-event-builders | quality-code / Worklist event builders | yes | no |
 | check:ci-worklist-path-resolution | quality-code / Worklist path resolution | yes | no |
 | check:ci-www-build-token | quality-code / www build token | yes | no |
-| check:cli-docs | quality-i18n / i18n | yes | no |
+| check:cli-docs | quality-i18n / CLI docs | yes | no |
 | check:cli-examples | quality-code / CLI examples | yes | yes |
 | check:deps | quality-content / External dependency freshness | yes | yes |
 | check:format | quality-code / Format | yes | no |
-| check:i18n | quality-i18n / i18n | no | yes |
-| check:i18n:key-usage | quality-i18n / i18n | yes | yes |
+| check:i18n:key-usage | quality-i18n / Translation key usage | yes | yes |
 | check:lint | quality-code / Lint | yes | no |
 | check:test-cli | quality-packages / Run CLI unit tests | yes | yes |
 | check:test-e2e-unit | quality-packages / Run e2e-tests unit suite | yes | no |
@@ -452,7 +451,7 @@ Scans: scripts/ci-runner/gates.lock.json, the committed projection of the manife
 | test:write-once-guard | quality-static / Write-once guard tests | yes | no |
 | vm:check | local-only | no | no |
 
-427 row(s). Generated by `npx tsx scripts/gen/gen-docs.ts --write`; do not hand-edit.
+426 row(s). Generated by `npx tsx scripts/gen/gen-docs.ts --write`; do not hand-edit.
 
 <!-- <<< gen-docs -->
 
@@ -1410,7 +1409,7 @@ Scans: every tracked path under .ci/, grouped by directory.
 | .ci/rediacc_ci/infra | 22 | .py 22 |
 | .ci/rediacc_ci/lab | 3 | .py 3 |
 | .ci/rediacc_ci/legal | 2 | .py 2 |
-| .ci/rediacc_ci/ops | 77 | .py 77 |
+| .ci/rediacc_ci/ops | 76 | .py 76 |
 | .ci/rediacc_ci/pr | 2 | .py 2 |
 | .ci/rediacc_ci/private | 10 | .py 10 |
 | .ci/rediacc_ci/proof | 5 | .py 5 |
@@ -1424,7 +1423,7 @@ Scans: every tracked path under .ci/, grouped by directory.
 | .ci/rediacc_ci/spikes | 2 | .py 2 |
 | .ci/rediacc_ci/testrun | 17 | .py 17 |
 | .ci/rediacc_ci/testrun/onprem_suites | 9 | .py 9 |
-| .ci/rediacc_ci/tests | 792 | .py 792 |
+| .ci/rediacc_ci/tests | 791 | .py 791 |
 | .ci/rediacc_ci/tests/data | 2 | .json 1, .yml 1 |
 | .ci/rediacc_ci/tests/enterprise | 3 | .py 3 |
 | .ci/rediacc_ci/tests/fixtures | 2 | .json 2 |

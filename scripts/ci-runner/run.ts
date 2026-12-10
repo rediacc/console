@@ -8,8 +8,8 @@ import { createHash } from 'node:crypto';
  * string, measured at 1041.6 s serial on a 20-core box. Two properties of that
  * shape were costing real time and real signal:
  *
- *   - `&&` is fail-fast, so one red hid every other red. check:i18n alone
- *     chains 19 leaf gates that way. CI fixed the same defect at lane level by
+ *   - `&&` is fail-fast, so one red hid every other red. The i18n aggregate
+ *     alone chained 19 leaf gates that way (retired by CR4d). CI fixed the same defect at lane level by
  *     putting `!cancelled()` on every quality step; the runner defaults to
  *     keep-going for the same reason, and --fail-fast is the opt-in.
  *   - the bash gate-test battery's aggregate was 443 s of that total, 43%, as

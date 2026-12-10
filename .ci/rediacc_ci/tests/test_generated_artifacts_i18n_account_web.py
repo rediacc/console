@@ -1,6 +1,6 @@
 """The `i18n-hashes` registry entry names the account-web surface, and the registry gate can see inside the submodule that holds it.
 
-Red first: before the entry listed the account-web locale inputs and manifest, a change to an account-web locale file was no input of any artifact, so a missing lock went unnamed (1148 keys landed unlocked and check:i18n went red on the tip). The www and cli surfaces are the control and behave as before.
+Red first: before the entry listed the account-web locale inputs and manifest, a change to an account-web locale file was no input of any artifact, so a missing lock went unnamed (1148 keys landed unlocked and the i18n gates went red on the tip). The www and cli surfaces are the control and behave as before.
 """
 
 from __future__ import annotations

@@ -2487,7 +2487,7 @@ def test_load_gate_ci_steps_missing_or_malformed_lock_is_empty(tmp_path):
 
 
 def test_exclusive_ci_steps_drops_a_pair_shared_by_two_gates(tmp_path):
-    """FIRES-if-unfixed: MEASURED 2026-09-28, `ci-quality.yml`'s `i18n` step chains 27 gates into one `npm run check:i18n` and measured 36.1s in CI while five of those ids' own standalone local costs were 2-9s each -- attributing the whole step to each id would wrongly tell every fast one to mark `slow: true`."""
+    """FIRES-if-unfixed: MEASURED 2026-09-28, `ci-quality.yml`'s former `i18n` step chained 27 gates into one npm aggregate and measured 36.1s in CI while five of those ids' own standalone local costs were 2-9s each -- attributing the whole step to each id would wrongly tell every fast one to mark `slow: true`."""
     _write_gates_lock(
         tmp_path,
         [

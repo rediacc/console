@@ -26,8 +26,7 @@
  * Flags: --report  (verbose per-language breakdown; same exit semantics)
  *
  * ---- gate ----
- * kind: shared-step
- * step: i18n
+ * step: i18n naturalization
  * needs: node
  * lane: quality-i18n
  * ---- end gate ----

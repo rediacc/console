@@ -263,47 +263,6 @@
     }
   },
   {
-    "id": "check:i18n",
-    "run": "npm run check:i18n",
-    "slow": true,
-    "budgetS": 300,
-    "gate": false,
-    "leaves": [
-      "scripts/gates/check-translation-hashes.ts",
-      "scripts/gates/check-translation-completeness.ts",
-      "scripts/gates/check-translation-key-usage.ts",
-      "scripts/gates/check-docs-render-parity.ts",
-      "scripts/gates/check-page-locale-imports.ts",
-      "scripts/gates/check-cli-i18n-key-usage.ts",
-      "scripts/gates/check-account-i18n-key-usage.ts",
-      "packages/cli/scripts/check-cli-i18n-help-render.ts",
-      "scripts/gates/check-docs-inline-translations.ts",
-      "scripts/gates/check-docs-untranslated-text.ts",
-      "scripts/gates/check-account-email-templates.ts",
-      "packages/www/scripts/validate-cli-docs.js",
-      "packages/www/scripts/validate-docs-cli-usage.js",
-      "packages/www/scripts/validate-landing-cli-usage.js",
-      "packages/www/scripts/validate-translation-freshness.js",
-      "packages/www/scripts/validate-content.js",
-      "packages/www/scripts/validate-content-accuracy.js",
-      "packages/www/scripts/validate-comparison-refs.js",
-      "scripts/gates/check-component-hardcoded-strings.ts",
-      "scripts/gates/check-cli-docs.ts",
-      "scripts/gates/check-i18n-naturalization.ts",
-      "scripts/gates/check-locale-only-edits.ts",
-      "scripts/gates/check-i18n-ledger-growth.ts",
-      "scripts/gates/check-dead-translation-keys.ts",
-      "scripts/gates/check-em-dash-surfaces.ts",
-      "packages/www/scripts/check-client-i18n-freshness.ts"
-    ],
-    "ci": {
-      "kind": "step",
-      "workflow": ".github/workflows/ci-quality.yml",
-      "job": "quality-i18n",
-      "step": "i18n"
-    }
-  },
-  {
     "id": "check:i18n:key-usage",
     "slow": true,
     "budgetS": 90,
@@ -461,7 +420,7 @@
       "kind": "step",
       "workflow": ".github/workflows/ci-quality.yml",
       "job": "quality-i18n",
-      "step": "i18n"
+      "step": "Translation key usage"
     }
   },
   {
@@ -496,7 +455,7 @@
       "kind": "step",
       "workflow": ".github/workflows/ci-quality.yml",
       "job": "quality-i18n",
-      "step": "i18n"
+      "step": "Translation hashes"
     }
   },
   {
@@ -530,7 +489,7 @@
       "kind": "step",
       "workflow": ".github/workflows/ci-quality.yml",
       "job": "quality-i18n",
-      "step": "i18n"
+      "step": "Translation completeness"
     }
   },
   {
@@ -564,7 +523,7 @@
       "kind": "step",
       "workflow": ".github/workflows/ci-quality.yml",
       "job": "quality-i18n",
-      "step": "i18n"
+      "step": "Docs inline translations"
     }
   },
   {
@@ -599,7 +558,7 @@
       "kind": "step",
       "workflow": ".github/workflows/ci-quality.yml",
       "job": "quality-i18n",
-      "step": "i18n"
+      "step": "Docs untranslated text"
     }
   },
   {
@@ -631,7 +590,7 @@
       "kind": "step",
       "workflow": ".github/workflows/ci-quality.yml",
       "job": "quality-i18n",
-      "step": "i18n"
+      "step": "Account email templates"
     }
   },
   {
@@ -760,7 +719,7 @@
       "kind": "step",
       "workflow": ".github/workflows/ci-quality.yml",
       "job": "quality-i18n",
-      "step": "i18n"
+      "step": "Component hardcoded strings"
     }
   },
   {
@@ -791,7 +750,7 @@
       "kind": "step",
       "workflow": ".github/workflows/ci-quality.yml",
       "job": "quality-i18n",
-      "step": "i18n"
+      "step": "i18n naturalization"
     }
   },
   {
@@ -845,7 +804,7 @@
       "kind": "step",
       "workflow": ".github/workflows/ci-quality.yml",
       "job": "quality-i18n",
-      "step": "i18n"
+      "step": "www CLI docs"
     }
   },
   {
@@ -885,7 +844,7 @@
       "kind": "step",
       "workflow": ".github/workflows/ci-quality.yml",
       "job": "quality-i18n",
-      "step": "i18n"
+      "step": "www docs CLI usage"
     }
   },
   {
@@ -924,7 +883,7 @@
       "kind": "step",
       "workflow": ".github/workflows/ci-quality.yml",
       "job": "quality-i18n",
-      "step": "i18n"
+      "step": "www landing CLI usage"
     }
   },
   {
@@ -938,7 +897,7 @@
       "kind": "step",
       "workflow": ".github/workflows/ci-quality.yml",
       "job": "quality-i18n",
-      "step": "i18n"
+      "step": "www translation freshness"
     }
   },
   {
@@ -965,7 +924,7 @@
       "kind": "step",
       "workflow": ".github/workflows/ci-quality.yml",
       "job": "quality-i18n",
-      "step": "i18n"
+      "step": "www content"
     }
   },
   {
@@ -1011,7 +970,7 @@
       "kind": "step",
       "workflow": ".github/workflows/ci-quality.yml",
       "job": "quality-i18n",
-      "step": "i18n"
+      "step": "www content accuracy"
     }
   },
   {
@@ -1042,7 +1001,7 @@
       "kind": "step",
       "workflow": ".github/workflows/ci-quality.yml",
       "job": "quality-i18n",
-      "step": "i18n"
+      "step": "www comparison refs"
     }
   },
   {
@@ -1056,7 +1015,7 @@
       "kind": "step",
       "workflow": ".github/workflows/ci-quality.yml",
       "job": "quality-i18n",
-      "step": "i18n"
+      "step": "CLI i18n key usage"
     }
   },
   {
@@ -1102,7 +1061,7 @@
       "kind": "step",
       "workflow": ".github/workflows/ci-quality.yml",
       "job": "quality-i18n",
-      "step": "i18n"
+      "step": "Account i18n key usage"
     }
   },
   {
@@ -2007,7 +1966,7 @@
       "kind": "step",
       "workflow": ".github/workflows/ci-quality.yml",
       "job": "quality-i18n",
-      "step": "i18n"
+      "step": "CLI i18n help render"
     }
   },
   {
@@ -2773,7 +2732,7 @@
       "kind": "step",
       "workflow": ".github/workflows/ci-quality.yml",
       "job": "quality-i18n",
-      "step": "i18n"
+      "step": "CLI docs"
     }
   },
   {
@@ -2806,7 +2765,7 @@
       "kind": "step",
       "workflow": ".github/workflows/ci-quality.yml",
       "job": "quality-i18n",
-      "step": "i18n"
+      "step": "Locale-only edits"
     }
   },
   {
@@ -2841,7 +2800,7 @@
       "kind": "step",
       "workflow": ".github/workflows/ci-quality.yml",
       "job": "quality-i18n",
-      "step": "i18n"
+      "step": "i18n ledger growth"
     }
   },
   {
@@ -26875,7 +26834,7 @@
       "kind": "step",
       "workflow": ".github/workflows/ci-quality.yml",
       "job": "quality-i18n",
-      "step": "i18n"
+      "step": "Client i18n freshness"
     }
   },
   {
@@ -27122,7 +27081,7 @@
       "kind": "step",
       "workflow": ".github/workflows/ci-quality.yml",
       "job": "quality-i18n",
-      "step": "i18n"
+      "step": "Em dash surfaces"
     }
   },
   {
@@ -27199,7 +27158,7 @@
       "kind": "step",
       "workflow": ".github/workflows/ci-quality.yml",
       "job": "quality-i18n",
-      "step": "i18n"
+      "step": "Dead translation keys"
     }
   },
   {

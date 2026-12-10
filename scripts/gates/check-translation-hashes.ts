@@ -18,8 +18,7 @@
  *   1 - Hash mismatch detected (need to run i18n:generate-hashes)
  *
  * ---- gate ----
- * kind: shared-step
- * step: i18n
+ * step: Translation hashes
  * needs: node, submodules
  * id: check:ci-i18n-hashes
  * lane: quality-i18n

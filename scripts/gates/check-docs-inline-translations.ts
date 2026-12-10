@@ -21,8 +21,7 @@
  *   1 - Some keys are invalid or inconsistent (including line number mismatches)
  *
  * ---- gate ----
- * kind: shared-step
- * step: i18n
+ * step: Docs inline translations
  * needs: node
  * id: check:ci-i18n-docs-inline
  * lane: quality-i18n

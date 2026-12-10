@@ -39,6 +39,14 @@
  *   0 - no new key enlarged the blind spot
  *   1 - a new key has no ledger fingerprint, or the base/ledger could not be read
  *   2 - usage error
+ *
+ * ---- gate ----
+ * step: i18n ledger growth
+ * needs: node
+ * id: check:ci-i18n-ledger-growth
+ * run: tsx scripts/gates/check-i18n-ledger-growth.ts --selftest
+ * lane: quality-i18n
+ * ---- end gate ----
  */
 
 import { execFileSync } from 'node:child_process';

@@ -52,6 +52,13 @@
  *   0 - All statically-resolvable keys exist AND no unbaselined orphan leaves
  *   1 - Some keys are missing from en/cli.json, OR orphan leaves exist, OR the
  *       allowlist has an invalid BLOCKER
+ *
+ * ---- gate ----
+ * step: CLI i18n key usage
+ * needs: node
+ * id: check:ci-i18n-cli-key-usage
+ * lane: quality-i18n
+ * ---- end gate ----
  */
 
 import fs from 'node:fs';

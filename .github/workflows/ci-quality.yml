@@ -2151,7 +2151,7 @@ jobs:
           filter: blob:none   # see quality-branch
       - name: Initialize account submodule
         run: git submodule update --init --depth 1 private/account
-      # build-packages: check:i18n runs check:cli-docs, which imports the
+      # build-packages: the CLI docs step runs check:cli-docs, which imports the
       # LIVE Commander tree (packages/cli/src/cli.js) rather than a
       # hand-maintained list. That import pulls in kvm-provisioner.ts ->
       # @rediacc/provisioning, whose package main is ./dist/index.js. Without
@@ -2211,14 +2211,42 @@ jobs:
           CLOUDFLARE_R2_MEDIA_ENDPOINT: ${{ env.BWS_CLOUDFLARE_R2_MEDIA_ENDPOINT }}
         run: PYTHONPATH=.ci python3 -m rediacc_ci.deploy.sync_media_from_r2 --audio-only
 
-      - name: i18n
+      # The nine i18n gates whose leaf lives under packages/ carry no gate header,
+      # so gate-bind cannot emit them: each is a hand-written step, held to its
+      # manifest entry by check:ci-gen-gates in both directions. They replaced
+      # the one composite `i18n` step (PLAN-tooling-code-reduction.md CR4d).
+      - name: www CLI docs
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: npm run check:i18n
+        run: npm run check:ci-i18n-www-cli-docs
+      - name: www docs CLI usage
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run check:ci-i18n-www-docs-cli-usage
+      - name: www landing CLI usage
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run check:ci-i18n-www-landing-cli-usage
+      - name: www translation freshness
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run check:ci-i18n-www-translation-freshness
+      - name: www content
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run check:ci-i18n-www-content
+      - name: www content accuracy
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run check:ci-i18n-www-content-accuracy
+      - name: www comparison refs
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run check:ci-i18n-www-comparison-refs
+      - name: CLI i18n help render
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run check:ci-i18n-cli-help-render
+      - name: Client i18n freshness
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run check:ci-client-i18n
 
       # The three tutorial-media validators (transcripts, narration audio,
-      # cast output), split out of check:i18n so the no-media-quality label
-      # can hold exactly these without touching the rest of the i18n surface.
-      # check:i18n no longer chains them, so this step is the only thing that
+      # cast output), split out of the i18n surface so the no-media-quality label
+      # can hold exactly these without touching the rest of it. No other step
+      # chains them, so this step is the only thing that
       # runs them in CI -- check:ci-gen-gates holds the step name and the
       # manifest entry to each other in both directions.
       - name: Tutorial media
@@ -2237,10 +2265,10 @@ jobs:
       # Steps here are EMITTED from each gate's own `---- gate ----` header. Edit the
       # header, then run `npm run gate:bind -- --write --lane quality-i18n`.
       #
-      # PLACED AFTER THE FOUR HAND-WRITTEN STEPS ABOVE, not directly after `- id: setup`.
-      # Those four stay hand-written and none is emitted: the R2 audio-cache restore is a
-      # prerequisite rather than a gate, `i18n` and `Tutorial media` are composite npm
-      # chains with no gate file to carry a header, and the announce step exists to make a
+      # PLACED AFTER THE HAND-WRITTEN STEPS ABOVE, not directly after `- id: setup`.
+      # Those stay hand-written and none is emitted: the R2 audio-cache restore is a
+      # prerequisite rather than a gate, the nine packages/ i18n gates and `Tutorial media`
+      # have no gate file header to emit from, and the announce step exists to make a
       # LABEL-HELD gate say so out loud. A region above them would reorder the restore
       # behind gates that follow it.
       #
@@ -2248,18 +2276,51 @@ jobs:
       # single-line run, checked before the region was placed -- unlike quality-security,
       # where `Audit` had to be held out for an `if:` condition and an `env:` a generated
       # step cannot express.
+      - name: Account email templates
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run check:ci-i18n-account-email-templates
+      - name: Account i18n key usage
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run check:ci-i18n-account-key-usage
       - name: Account raw i18n keys
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npm run check:ci-account-raw-keys
+      - name: CLI docs
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run check:cli-docs
+      - name: CLI i18n key usage
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run check:ci-i18n-cli-key-usage
+      - name: Component hardcoded strings
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npx tsx scripts/gates/check-component-hardcoded-strings.ts --strict
+      - name: Dead translation keys
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run check:ci-dead-translation-keys
+      - name: Docs inline translations
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npx tsx scripts/gates/check-docs-inline-translations.ts
       - name: Docs structure parity
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npm run check:ci-docs-structure-parity
+      - name: Docs untranslated text
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run check:ci-i18n-docs-untranslated
+      - name: Em dash surfaces
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run check:ci-em-dash-surfaces
       - name: i18n cross-locale
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npm run check:ci-i18n-cross-locale-core
+      - name: i18n ledger growth
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run check:ci-i18n-ledger-growth
       - name: i18n locale values
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npm run check:ci-locale-values
+      - name: i18n naturalization
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run check:ci-i18n-naturalization
       - name: Locale config divergence
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npx tsx scripts/gates/check-locale-config-divergence.ts
@@ -2269,6 +2330,9 @@ jobs:
       - name: Locale sources
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npm run check:ci-locale-sources
+      - name: Locale-only edits
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run check:ci-i18n-locale-only
       - name: Page locale imports
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npm run check:ci-page-locale-imports
@@ -2278,6 +2342,15 @@ jobs:
       - name: Search index
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npm run check:ci-search-index
+      - name: Translation completeness
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run check:ci-i18n-completeness
+      - name: Translation hashes
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run check:ci-i18n-hashes
+      - name: Translation key usage
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run check:i18n:key-usage
       # <<< gate-bind
 
   quality-www-build:

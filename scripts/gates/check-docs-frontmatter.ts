@@ -5,7 +5,7 @@
  *
  * WHY IT EXISTS. `packages/www/src/content/docs/ru/backup-destinations.md` wrote its tags
  * list with en dashes (U+2013) as its list markers. An en dash is not a YAML sequence
- * indicator, so the parser read `tags` as ONE plain string, `check:i18n` and every other local gate passed,
+ * indicator, so the parser read `tags` as ONE plain string, the i18n aggregate and every other local gate passed,
  * and only the Astro content loader refused it: the docs dev server would not start (fixed
  * in 10eae6293b). The hand-mirrored field lists in `packages/www/scripts/validate-content.js`
  * check presence, never type, which is how a string where a list belongs went through.

@@ -1,5 +1,10 @@
 #!/usr/bin/env node
-// ---- gate ---- kind: shared-step step: i18n needs: node, submodules id: check:ci-i18n-account-email-templates lane: quality-i18n ---- end gate ----
+// ---- gate ----
+// step: Account email templates
+// needs: node, submodules
+// id: check:ci-i18n-account-email-templates
+// lane: quality-i18n
+// ---- end gate ----
 
 import fs from 'node:fs';
 import path from 'node:path';

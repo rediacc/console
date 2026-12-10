@@ -18,8 +18,7 @@
  *   1 - Some translations are missing or untranslated
  *
  * ---- gate ----
- * kind: shared-step
- * step: i18n
+ * step: Translation completeness
  * needs: node, submodules
  * id: check:ci-i18n-completeness
  * lane: quality-i18n

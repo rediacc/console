@@ -543,8 +543,8 @@ export const SHARD_REPLICATED_MAX: Readonly<Record<string, number>> = { 'quality
  *      aggregate half; the message names the minimum that would work.
  *
  * THE LANE'S SET IS EVERY REGISTERED STEP, not every `gate: true` entry. Lock
- * entries such as check:i18n, check:ci-seo, check:ci-redirects and build:www
- * are steps with `gate: false` (the lint, cross-locale and bash battery aggregates
+ * entries such as check:ci-seo, check:ci-redirects and build:www
+ * are steps with `gate: false` (the lint, cross-locale, i18n and bash battery aggregates
  * that once joined them are retired). Each one still occupies a step in
  * its job, so a plan that dropped them would emit a lane missing work CI runs
  * today, and `build:www` in particular is what twelve other entries `needs`.

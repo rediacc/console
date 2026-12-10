@@ -1,6 +1,6 @@
 # i18n conventions (read this before touching translations)
 
-This repo localizes `packages/www` into 12 languages. **English is the single source of truth**; every other locale is derived from it. These conventions exist so that AI sessions and humans keep translations aligned and cheap to maintain. The i18n CI gates (`npm run check:i18n`, `npm run check:lint`) enforce them.
+This repo localizes `packages/www` into 12 languages. **English is the single source of truth**; every other locale is derived from it. These conventions exist so that AI sessions and humans keep translations aligned and cheap to maintain. The i18n CI gates (the `quality-i18n` lane, `npm run ci -- --lane quality-i18n`, and `npm run check:lint`) enforce them.
 
 ## 1. English is the source — keep it natural, then lock it
 
@@ -51,7 +51,7 @@ changed since they were naturalized) and which are **never naturalized**.
 3. Re-naturalize **only the changed keys** via `private/growth/i18n_pipeline`
 (`./run.sh --lang <lang> --surface <surface>`). The pipeline reads the ledger and **skips keys whose English is unchanged**, so you never pay to redo finished work. Use `--force` only for a deliberate full re-run.
 
-`check-i18n-naturalization` is a **blocking** CI gate (part of `check:i18n`): it fails when a key that was already naturalized has gone stale. It does **not** fail keys that were never naturalized (that backlog shrinks as more languages/surfaces are done).
+`check-i18n-naturalization` is a **blocking** CI gate (`check:ci-i18n-naturalization`, its own `quality-i18n` step): it fails when a key that was already naturalized has gone stale. It does **not** fail keys that were never naturalized (that backlog shrinks as more languages/surfaces are done).
 
 Keys outside the pipeline's surfaces (legal pages, `legal.consent`, `footer.legalLinks`) are naturalized by hand, and `npx tsx scripts/gen/i18n-stamp-keys.ts --prefix <key-prefix> [--lang <l>] [--write]` records their fingerprint so `check-i18n-ledger-growth` accepts them. It lists without `--write`, appends only keys with no ledger entry (an existing entry, stale or fresh, is never rewritten), refuses an empty prefix, and refuses a key whose locale value is missing, carries a different `{{placeholder}}` set, or is identical to English outside `.id`/`.slug` anchors and letter-free values.
 

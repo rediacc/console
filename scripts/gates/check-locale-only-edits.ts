@@ -49,8 +49,7 @@
  *   2 - usage error
  *
  * ---- gate ----
- * kind: shared-step
- * step: i18n
+ * step: Locale-only edits
  * needs: node
  * id: check:ci-i18n-locale-only
  * run: tsx scripts/gates/check-locale-only-edits.ts --selftest

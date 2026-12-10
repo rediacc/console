@@ -60,7 +60,7 @@ function tryFetchBaseRef(repoRoot, baseRef) {
   // .git/shallow, purely from running this line. Nothing here needed that; the
   // depth was an optimisation for the shallow CI checkout this gate used to run in.
   //
-  // The damage lands on WHATEVER RUNS NEXT IN THE SAME JOB, which is why it went unnoticed for so long. In ci-quality's `i18n` job this ran inside check:i18n and silently shallowified a checkout that actions/checkout had deliberately
+  // The damage lands on WHATEVER RUNS NEXT IN THE SAME JOB, which is why it went unnoticed for so long. In ci-quality's `i18n` job this ran inside the i18n aggregate step and silently shallowified a checkout that actions/checkout had deliberately
   // taken with `fetch-depth: 0`; check:ci-plan-housekeeping, four steps later,
   // then refused with "SHALLOW at a boundary that 58 plan(s) sit on" and every reader went looking at the checkout, which was innocent.
   //

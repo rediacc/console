@@ -27,8 +27,7 @@
  * (agent/plans/PLAN-tooling-code-reduction.md D4).
  *
  * ---- gate ----
- * kind: shared-step
- * step: i18n
+ * step: CLI docs
  * needs: node
  * id: check:cli-docs
  * run: tsx scripts/gates/check-cli-docs.ts

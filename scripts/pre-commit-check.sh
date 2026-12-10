@@ -66,7 +66,7 @@ if grep -qE "i18n/(locales|translations)/.*\.json$" <<<"$STAGED_FILES"; then
     echo "→ Translation files modified, ensuring hashes are up-to-date..."
 
     # Run i18n hash check
-    if ! npm run check:i18n > /dev/null 2>&1; then
+    if ! npm run check:ci-i18n-hashes > /dev/null 2>&1; then
         # Hashes are stale - regenerate them
         echo "→ Regenerating translation hashes..."
         npm run fix:i18n > /dev/null 2>&1

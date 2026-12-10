@@ -37,8 +37,7 @@
  *   npx tsx scripts/gates/check-account-i18n-key-usage.ts [--selftest]
  *
  * ---- gate ----
- * kind: shared-step
- * step: i18n
+ * step: Account i18n key usage
  * needs: node, submodules
  * id: check:ci-i18n-account-key-usage
  * lane: quality-i18n

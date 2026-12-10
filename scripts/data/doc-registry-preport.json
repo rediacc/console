@@ -24,7 +24,7 @@
   "recorded_at_commit": "ac817a647322c219763e22d93c970d96beec886f",
   "providers": {
     "gates": {
-      "rows": 405,
+      "rows": 403,
       "keys": [
         "build:packages",
         "build:www",
@@ -275,7 +275,6 @@
         "check:cli-examples",
         "check:deps",
         "check:format",
-        "check:i18n",
         "check:lint",
         "check:test-cli",
         "check:test-shared",
