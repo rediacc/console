@@ -44,8 +44,8 @@ binding = "ACCOUNT"
 service = "account-bench"
 
 # The enterprise company lookup. No id: wrangler provisions an empty namespace for the bench Worker on its first
-# deploy, so bench never reads or writes the production lookup records. ENTERPRISE_LOOKUP_PEPPER is pushed by
-# deploy_www when the run carries one.
+# deploy, so bench never reads or writes the production lookup records. deploy_www pushes it a fresh random
+# ENTERPRISE_LOOKUP_PEPPER, never the production value.
 [[kv_namespaces]]
 binding = "ENTERPRISE_LOOKUP"
 

@@ -456,7 +456,16 @@
         "config": "workers/www/wrangler.bench-eu.toml"
       },
       "owner": ".ci/rediacc_ci/deploy/deploy_www.py",
-      "purpose": "the bench marketing and docs site Worker (www-bench), deployed by deploy_www --target bench"
+      "purpose": "the bench marketing and docs site Worker (www-bench), deployed by deploy_www --target bench",
+      "capabilities": {
+        "probe": {
+          "route": "/",
+          "expect": "200"
+        },
+        "alert": {
+          "class": "routine"
+        }
+      }
     },
     {
       "id": "global-service:workers/www/wrangler.toml",

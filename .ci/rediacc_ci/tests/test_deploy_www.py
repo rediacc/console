@@ -15,6 +15,7 @@ from rediacc_ci.deploy import deploy_www as port
 
 if typing.TYPE_CHECKING:
     import pathlib
+import types
 
 ROOT = paths.repo_root()
 BENCH_TOML = ROOT / "workers" / "www" / "wrangler.bench-eu.toml"
@@ -104,3 +105,24 @@ def test_other_targets_and_target_with_name_are_refused_before_any_deploy(
     _fixture(tmp_path, monkeypatch, calls)
     assert port.main(args) == 2
     assert calls == []
+
+
+def test_bench_pepper_is_never_the_production_value(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    sent: list = []
+    monkeypatch.setenv("ENTERPRISE_LOOKUP_PEPPER", "prod-pepper-sentinel")
+    monkeypatch.setattr(port.log, "step", lambda *_: None)
+
+    def fake_run(argv, **kw):
+        sent.append((argv, kw.get("input")))
+        return types.SimpleNamespace(returncode=0)
+
+    monkeypatch.setattr(port.subprocess, "run", fake_run)
+    assert port._push_pepper(port.BENCH_CONFIG) == 0
+    assert port._push_pepper(None) == 0
+    (bench_argv, bench_value), (_prod_argv, prod_value) = sent
+    assert bench_argv[-2:] == ["--config", "wrangler.bench-eu.toml"]
+    assert bench_value != b"prod-pepper-sentinel"
+    assert len(bench_value) == 64
+    assert prod_value == b"prod-pepper-sentinel"

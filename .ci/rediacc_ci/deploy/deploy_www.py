@@ -624,9 +624,13 @@ def _push_preview_secrets() -> int:
 def _push_pepper(config: str | None = None) -> int:
     """Push the enterprise-lookup HMAC pepper as a Worker secret, when the run carries one.
 
-    The www Worker's enterprise-lookup route keys its KV records with this pepper (`workers/www/src/enterprise-lookup.ts`), and `rediacc_ci.ops.enterprise_lookup` holds the same value, so a Worker without it answers every lookup as unconfigured. The `deploy-workers` profile in `.ci/config/secret-supply.json` lists the name as required, so a release run that reaches this point always has it; a run without it (the twin's differential, a hand deploy) skips the push and says nothing, which keeps the twin's streams unchanged.
+    The www Worker's enterprise-lookup route keys its KV records with this pepper (`workers/www/src/enterprise-lookup.ts`), and `rediacc_ci.ops.enterprise_lookup` holds the same value, so a Worker without it answers every lookup as unconfigured. The `deploy-workers` profile in `.ci/config/secret-supply.json` lists the name as required, so a release run that reaches this point always has it; a bench `config` never takes it from the run, only a fresh random value (the bench namespace is empty); a run without it (the twin's differential, a hand deploy) skips the push and says nothing, which keeps the twin's streams unchanged.
     """
-    pepper = os.environ.get("ENTERPRISE_LOOKUP_PEPPER", "")
+    if config is not None:
+        # A bench Worker binds its own empty ENTERPRISE_LOOKUP namespace that nothing seeds, so it never holds the production pepper: a fresh random one answers its lookups as misses.
+        pepper = secrets.token_hex(32)
+    else:
+        pepper = os.environ.get("ENTERPRISE_LOOKUP_PEPPER", "")
     if not pepper:
         return 0
     log.step("Pushing the %s Worker secret" % PEPPER_ENV)
