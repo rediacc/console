@@ -45,7 +45,7 @@ from rediacc_ci.dev import (
     land_wait,
 )
 from rediacc_ci.dev import land_resolvers as lr
-from rediacc_ci.policy_paths import policy_path
+from rediacc_ci.policy_paths import policy_path, policy_rel
 from rediacc_ci.quality import record_paths
 
 GEN_DOCS = ("npx", "tsx", "scripts/gen/gen-docs.ts", "--write")
@@ -2981,7 +2981,7 @@ class GateCommands(NamedTuple):
     select: str = "npx tsx scripts/ci-runner/run.ts --narrow --touched --print --json"
     only: str = "npm run ci --"
     lock: str = "scripts/ci-runner/gates.lock.json"
-    exempt: str = ".ci/policy/carry-exempt.json"
+    exempt: str = policy_rel("carry-exempt.json")
     receipts: str = "npx tsx scripts/ci-runner/trace-receipt.ts --valid --json"
     pinned: str = ""
 
