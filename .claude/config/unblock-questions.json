@@ -213,7 +213,6 @@
       "text": "Which checks fire most without leading to work, and did the tuner demote them? If not, why not?",
       "group": "wasted-effort",
       "sources": [
-        "effort-tuning",
         "ledgers"
       ],
       "added": "2026-12-09",
