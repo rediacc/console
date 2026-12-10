@@ -238,6 +238,15 @@ export function recordLeaseNarrow(input: {
   }
 }
 
+/** The named floor on the record directory listing: below it the no-temp-file check proves nothing. */
+export const MIN_LISTED = 1;
+
+export function listingFloorRefusal(names: readonly string[]): string | null {
+  return names.length >= MIN_LISTED
+    ? null
+    : `VACUOUS: the record directory lists ${names.length} entries (floor ${MIN_LISTED}), so the no-temp-file check below proves nothing`;
+}
+
 /** Controls, on a real fixture lease (a main repo with a detached worktree under `.claude/worktrees/<id>`). */
 export function narrowRecordSelftest(tmpRoot: string = os.tmpdir()): {
   failures: string[];
@@ -326,9 +335,11 @@ export function narrowRecordSelftest(tmpRoot: string = os.tmpdir()): {
     require_(!isGreenFor(rec, 'other'), 'CONTROL: the record is not green for another tree');
     const listing = (): string[] =>
       fs.existsSync(path.dirname(want)) ? fs.readdirSync(path.dirname(want)) : [];
+    const floorRefusal = listingFloorRefusal(listing());
+    require_(floorRefusal === null, floorRefusal ?? '');
     require_(
-      listing().length > 0,
-      'VACUOUS: the record directory lists nothing, so the no-temp-file check below proves nothing'
+      listingFloorRefusal([]) !== null,
+      'CONTROL: an empty record directory listing is refused by name'
     );
     require_(!listing().some((f) => f.endsWith('.tmp')), 'no temp file is left behind');
 
