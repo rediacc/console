@@ -10,10 +10,10 @@ language: en
 proofs:
   - id: run-facts
     ref: private/account/web/src/pages/console/RunDetail.tsx#UnlockedRunDetail
-    hash: '049f9f250a55'
+    hash: 'c6daa1df979d'
   - id: run-output
     ref: private/account/web/src/pages/console/RunDetail.tsx#OutputBody
-    hash: '867a13078bb6'
+    hash: '58ecc41a1ebd'
   - id: run-live
     ref: private/account/web/src/pages/console/RunDetail.tsx#LiveJob
     hash: '6cb3c8c7866f'
