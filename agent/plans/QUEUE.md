@@ -24,7 +24,7 @@ The levels:
 No writer limit (operator ruling #3ca908ee, PLAN-unlimited-writers.md): no guard, Stop-hook check or lease-tool count caps live writers at any effort level; the harness concurrent-subagent ceiling is the only bound, and file ownership (`block_plan_concurrency`) still decides who edits what.
 
 ```stop-hook
-effort: off -- pause: operator /pause at 2026-12-10T14:24Z
+effort: on -- resume: operator back after the Claude Code update, 2026-12-10
 ```
 
 ## In flight
@@ -32,7 +32,7 @@ effort: off -- pause: operator /pause at 2026-12-10T14:24Z
 What the loop is working on now, rendered between the markers by `.claude/hooks/stop/wl_planqueue.py` (`refresh_inflight`) on every stop and on every `worklist.py --queue-set` or `--phase`. It is runtime state: rewritten only when it changes, never compared by `npm run check:ci-plan-record`, and a committed copy is a snapshot from its commit.
 
 <!-- queue:inflight:begin -->
-- Mode: effort off; judge off; cadence on; agent_hint off; agent_pushback off.
+- Mode: effort on; judge full; cadence on; agent_hint on; agent_pushback on.
 - Branch: 1121-1, PR #607 open.
 - Landing tree: branch 1104-1, PR #605 merged.
 - Development tree: branch 1121-1, draft PR #607 open.
@@ -219,7 +219,7 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - epic 9f92c43e, plan agent/plans/PLAN-stop-hook-rulings-campaign.md, outside the set, 1 commit(s) on the branch, 0 open item(s): agent tooling: ci-trace follows any workflow, /wisdom questions the session own conduct
   - epic 79b7e92e, no plan, 4436 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
   - epic 422370f4, no plan, 1 commit(s) on the branch, 0 open item(s): Java4Shell CVE-2026-114938 triage (hostinger + templates)
-  - epic a43284ad, no plan, 1283 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
+  - epic a43284ad, no plan, 1285 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
   - epic 7d163780, no plan, 6 commit(s) on the branch, 0 open item(s): fork-upgrades program: plans and program folder for fork-based upgrades and fixes (detection, rehearsal, apply, approvals, secrets, security now)
 - Writers: 0 live (session d778be9d).
 - Leased items: 46: #059d2290 (worker:land:d778be9d-1322, d778be9d), #084ccabc (worker:land:d778be9d-1328, d778be9d), #0f932c74 (worker:land:d778be9d-1277, d778be9d), #12a74e2b (worker:land:d778be9d-848, d778be9d), #1ea22a7a (worker:land:d778be9d-1324, d778be9d), #208190cb (worker:land:d778be9d-848, d778be9d), #2194069c (worker:land:d778be9d-1296, d778be9d), #29f97d5f (worker:land:d778be9d-1324, d778be9d), #310dc029 (worker:land:d778be9d-1329, d778be9d), #311e140d (worker:land:d778be9d-1288, d778be9d), #321dc026 (worker:land:d778be9d-1056, d778be9d), #3534db1a (worker:land:d778be9d-1326, d778be9d), and 34 more.
@@ -232,7 +232,7 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - 10-day pace of the Promoted plans, to the newest tick (2026-12-10T14:22Z): 86 ticked/day, 95 added/day, net -9.1/day.
   - Estimated completion: no net date, the queue is growing (adding 95 boxes/day, ticking 86/day).
   - Estimated completion at the ticking pace alone: 2026-12-20 (815 open boxes at 86 ticked/day).
-  - Leases open: 70 (1 with a live writer; gc reading as of 2026-12-10T14:15Z, 9m old).
+  - Leases open: 70 (1 with a live writer; gc reading as of 2026-12-10T14:15Z, 11m old).
   - Leases finished and waiting to land (not queued, deferred or held): 9.
   - Leases in the landing queue: 16 (10 pending, 6 running).
   - Leases deferred by a landing batch: 34 (needs hand resolution 13, waits on another lease 7, batch refused before picking 7, held 4, uncommitted work 2, other 1).
@@ -423,9 +423,9 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
-- Plans done: 21 of 199.
-- Boxes done: 2509 of 3324 (75%).
-- Boxes open: 815.
+- Plans done: 22 of 199.
+- Boxes done: 2510 of 3324 (75%).
+- Boxes open: 814.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -529,7 +529,7 @@ Promoted, from the plan files:
 | 98 | PLAN-vscode-browser-exposure.md | 7/10 | 3 open |
 | 99 | PLAN-release-notes.md | 9/13 | 4 open |
 | 100 | PLAN-pr-path-ephemeral-credentials.md | 8/13 | 5 open |
-| 101 | PLAN-plan-verbs.md | 2/3 | 1 open |
+| 101 | PLAN-plan-verbs.md | 3/3 | done |
 | 102 | PLAN-windows-lane.md | 17/32 | 15 open |
 | 103 | PLAN-config-sealed-local.md | 9/10 | 1 open |
 | 104 | PLAN-proxied-licence-tunnel-auth-fix.md | 5/6 | 1 open |

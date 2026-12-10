@@ -619,7 +619,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-org-security-levels.md` | approved | 428 | 17 | 34 | 69345 |
 | `agent/plans/PLAN-page-docs.md` | approved | 131 | 1 | 18 | 21549 |
 | `agent/plans/PLAN-partner-sales-track.md` | proposed | 98 | 0 | 13 | 20126 |
-| `agent/plans/PLAN-plan-verbs.md` | draft | 37 | 1 | 2 | 4150 |
+| `agent/plans/PLAN-plan-verbs.md` | draft | 38 | 0 | 3 | 4386 |
 | `agent/plans/PLAN-portal-analytics.md` | superseded | 64 | 10 | 0 | 14087 |
 | `agent/plans/PLAN-portal-shell.md` | approved | 62 | 0 | 8 | 19625 |
 | `agent/plans/PLAN-post-quantum.md` | approved | 196 | 27 | 1 | 46512 |
