@@ -520,7 +520,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-config-sealed-local.md` | approved | 209 | 1 | 9 | 26333 |
 | `agent/plans/PLAN-config-unlock-security.md` | approved | 473 | 9 | 61 | 76603 |
 | `agent/plans/PLAN-console-ai-assistant.md` | approved | 167 | 0 | 17 | 35195 |
-| `agent/plans/PLAN-console-ai-credits.md` | approved | 177 | 10 | 12 | 33623 |
+| `agent/plans/PLAN-console-ai-credits.md` | approved | 177 | 10 | 12 | 33915 |
 | `agent/plans/PLAN-console-ai-feedback.md` | approved | 103 | 0 | 9 | 17964 |
 | `agent/plans/PLAN-console-ai-in-pages.md` | approved | 105 | 0 | 10 | 17774 |
 | `agent/plans/PLAN-console-ai-providers.md` | approved | 150 | 1 | 14 | 26277 |

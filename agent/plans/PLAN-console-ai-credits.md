@@ -135,7 +135,7 @@ D12. **Customer view**: an AI credits page (balance, lots with expiry, usage by 
   Owns: .ci/config/bws-secret-map.json, .ci/config/secret-supply.json
   Depends on: PLAN-tooling-code-reduction.md#CR2.
   Accept: `npm run check:ci-secret-supply` rc 0, and `wrangler secret list` on both bench Workers naming both secrets.
-  (corrected 2026-12-10T16:40Z, lead, OpenBao migration) The two tokens are stored in OpenBao under ci/deploy with rows in .ci/config/bao-secret-map.json, not in BWS; the provider keys of RD2 join them.
+  (corrected 2026-12-10T16:40Z, lead, OpenBao migration) The two tokens are stored in OpenBao under ci/deploy with rows in .ci/config/bao-secret-map.json, not in BWS; the provider keys of RD2 join them. Its Owns therefore reads .ci/config/bao-secret-map.json and .ci/config/secret-supply.json, and its Accept reads: the OpenBao map gate (`bao_map`, landing with the OpenBao wiring) and `npm run check:ci-secret-supply` rc 0, and `wrangler secret list` on both bench Workers naming both secrets.
 - [ ] AC-L1 [live] On the eu bench with a bench org set to ENTERPRISE: grant a small lot, run a standard-tier chat and a premium-tier chat and see the balance fall by the committed amounts, exhaust the lot and see the next call refused before any gateway request, see the org switch and then the global switch refuse the Rediacc tier while a customer-key profile still answers, and run the reconcile for the day with drift under the threshold.
   Depends on: AC5, AC6, AC7, AC10, AC12, AC13, LP-bench.
   Accept: the evidence records each balance read, the refusal codes, the gateway log count for the day and the reconcile drift figure.
