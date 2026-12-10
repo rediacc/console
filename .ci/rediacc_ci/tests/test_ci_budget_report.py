@@ -122,6 +122,22 @@ def test_lane_display_patterns_aliases_caller_and_callee_names(tmp_path):
     assert patterns["test-e2e-workers"].match("Tests + Infra / E2E Workers (ubuntu-24.04, 3/8)")
 
 
+def test_lane_display_patterns_names_a_top_level_step_lane_only_when_asked(tmp_path):
+    """`plan-groups` is a job of ci.yml itself, not a callee's: without it named, it has no entry (the red the live lane-budget control hit); named, it gets its plain display name, and no other top-level job becomes a lane."""
+    root = _write_fixture_workflows(tmp_path)
+    ci = root / ".github" / "workflows" / "ci.yml"
+    ci.write_text(
+        ci.read_text(encoding="utf-8") + "  plan-groups:\n    name: Plan Groups\n", encoding="utf-8"
+    )
+    assert "plan-groups" not in br.lane_display_patterns(root, "ci.yml")
+    patterns = br.lane_display_patterns(root, "ci.yml", ["plan-groups", "quality", "nope"])
+    assert patterns["plan-groups"].match("Plan Groups")
+    assert not patterns["plan-groups"].match("Plan Groups (1)")
+    # a caller job is no lane; an unknown id is no key
+    assert "quality" not in patterns
+    assert "nope" not in patterns
+
+
 def test_lane_display_patterns_has_no_entry_for_a_lane_not_split_out_yet(tmp_path):
     """A lane absent from the workflow entirely (T2.12/T2.14/T2.16 not yet landed for it) is simply not a key here -- never a crash, never a guessed pattern."""
     root = _write_fixture_workflows(tmp_path)
