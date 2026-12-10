@@ -124,10 +124,11 @@ For every writer box the failing test and its fix land in one commit, with the r
   Owns: private/renet/pkg/changeresult/** (new). Tests first: the golden contains an English sentence.
   Accept: `cd private/renet && go test ./pkg/changeresult/...` rc 0
     (ticked) 2026-12-07T16:30:22Z by d778be9d: box judge tick: landed commit:51f98cf16932 commit:d41340b3711c commit:1975f16ee3ed; 4/4 clause(s) met; accept: 1 command(s) rc 0
-- [ ] FD16 [writer] Shared result schema; account ingest of machine reports into the chained audit log, codes and hashes only.
+- [x] FD16 [writer] Shared result schema; account ingest of machine reports into the chained audit log, codes and hashes only.
   Depends on: FD15, PLAN-fu-secrets.md#FK3, PLAN-console-audit-r2.md#AU4.
   Owns: packages/shared/src/advisory/change-result.ts (new), packages/shared/src/audit/console-events.ts, private/account/src/routes/machine-reports.ts (new), private/account/src/routes/index.ts, private/account/tests/integration/machine-reports.test.ts (new). Tests first: a report with a clear repo name is accepted.
   Accept: `cd private/account && npx vitest run tests/integration/machine-reports.test.ts` rc 0
+    (ticked) 2026-12-10T02:16:53Z by d778be9d: box judge tick: landed commit:4b9addc94225 commit:349ffc252181 commit:42697a9f0ec0 commit:f8158787c582; 5/5 clause(s) met; accept: 1 command(s) rc 0
 - [ ] FD17 [writer] Rehearsal forks have no public route; health is read over loopback.
   Depends on: FD5.
   Owns: private/renet/pkg/router/routes.go, private/renet/pkg/reporuntime/health_eval.go. Tests first: a sealed fork registers a router.

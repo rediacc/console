@@ -263,3 +263,12 @@
 {"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-fu-foundation.md","sig":"39d80499","clause":"all","state":"landed","ref":"3c1ba7cfe754d993ef3dae8d4df5ef8aed2122a1","at":"2026-12-08T10:05:08Z"}
 {"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-sma-guardrails.md","sig":"95a77a59","clause":"all","state":"landed","ref":"a45cc11729d0d5f7495cd9a4fe57deeba3e76cbc","at":"2026-12-08T18:59:21Z"}
 {"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-sma-secrets.md","sig":"dafa666c","clause":"all","state":"landed","ref":"d848c7765607d8c7d10c3c1fb3291466d4754f96","at":"2026-12-08T18:59:22Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-sma-foundation.md","sig":"bd178c74","clause":"all","state":"landed","ref":"2da622e233b2cd08629de829230373b0329bddf7","at":"2026-12-09T14:56:40Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-sma-foundation.md","sig":"bd178c74","clause":"all","state":"landed","ref":"e74d3f3f41cf2928208aa945ab837689be548431","at":"2026-12-09T14:56:40Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-sma-foundation.md","sig":"bd178c74","clause":"all","state":"landed","ref":"3cc6ae97a05c4bce03fd8c890862a4e2c3a3d111","at":"2026-12-09T14:56:40Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-ui-themes.md","sig":"f8e14c10","clause":"all","state":"landed","ref":"bd5126b3d200fd11e2de9e6efa2f63433e0d0f7e","at":"2026-12-09T14:56:40Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-sma-foundation.md","sig":"7568b044","clause":"all","state":"landed","ref":"5ba10613ef251aae3d040d02c742166f2fb289d9","at":"2026-12-09T17:09:51Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-sma-executor-cost.md","sig":"1b41043d","clause":"all","state":"live-owed","ref":"released #755df452","at":"2026-12-09T17:29:23Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-org-security-levels.md","sig":"3114959b","clause":"all","state":"live-owed","ref":"released #385ad2b3","at":"2026-12-09T17:29:32Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-org-security-levels.md","sig":"3114959b","clause":"all","state":"live-owed","ref":"released #33612378","at":"2026-12-09T17:34:19Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"f5badd87","clause":"all","state":"landed","ref":"de8f115180d64c5dc642d5cd021089bb26297435","at":"2026-12-09T20:10:43Z"}

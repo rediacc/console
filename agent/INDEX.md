@@ -576,7 +576,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-fu-detection.md` | approved | 106 | 13 | 4 | 14169 |
 | `agent/plans/PLAN-fu-docs-translation.md` | approved | 46 | 5 | 0 | 4196 |
 | `agent/plans/PLAN-fu-foundation-cluster.md` | approved | 72 | 3 | 4 | 7023 |
-| `agent/plans/PLAN-fu-foundation.md` | approved | 157 | 15 | 9 | 21775 |
+| `agent/plans/PLAN-fu-foundation.md` | approved | 158 | 14 | 10 | 21971 |
 | `agent/plans/PLAN-fu-legal.md` | approved | 53 | 5 | 1 | 5744 |
 | `agent/plans/PLAN-fu-rehearsal.md` | approved | 103 | 13 | 3 | 13038 |
 | `agent/plans/PLAN-fu-secrets.md` | approved | 76 | 8 | 4 | 9638 |
@@ -677,7 +677,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-root-api-token.md` | approved | 323 | 2 | 13 | 44321 |
 | `agent/plans/PLAN-root-grants.md` | approved | 329 | 6 | 13 | 35467 |
 | `agent/plans/PLAN-run-animations.md` | approved | 223 | 11 | 24 | 51203 |
-| `agent/plans/PLAN-run-result-store.md` | approved | 84 | 1 | 6 | 20575 |
+| `agent/plans/PLAN-run-result-store.md` | approved | 86 | 0 | 7 | 21185 |
 | `agent/plans/PLAN-runtime-caller-identity.md` | compacted | 39 | 0 | 0 | 2546 |
 | `agent/plans/PLAN-sandbox-tenant-separation.md` | approved | 123 | 1 | 7 | 25158 |
 | `agent/plans/PLAN-scope-bws-signing-key-to-consuming-step.md` | executing | 134 | 1 | 9 | 12472 |
@@ -725,7 +725,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-tested-on-bench.md` | approved | 336 | 4 | 16 | 48532 |
 | `agent/plans/PLAN-testing-surface-audit.md` | compacted | 38 | 0 | 0 | 3684 |
 | `agent/plans/PLAN-tick-tracking.md` | approved | 269 | 2 | 13 | 37957 |
-| `agent/plans/PLAN-tooling-code-reduction.md` | approved | 109 | 2 | 9 | 25086 |
+| `agent/plans/PLAN-tooling-code-reduction.md` | approved | 110 | 2 | 9 | 25798 |
 | `agent/plans/PLAN-tooling-speed.md` | approved | 99 | 1 | 7 | 18544 |
 | `agent/plans/PLAN-tutorial-recorder-licence.md` | approved | 89 | 4 | 13 | 17940 |
 | `agent/plans/PLAN-tutorial-rerecord.md` | proposed | 62 | 7 | 0 | 11289 |
