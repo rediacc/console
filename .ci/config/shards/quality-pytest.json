@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-10T00:09:27.987Z",
+  "generatedAt": "2026-12-10T02:07:12.543Z",
   "legs": [
     {
       "index": 1,
@@ -189,7 +189,8 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_stop_speed_registry.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_store_journal.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_tickproven.py",
-        "pytest:.claude/rediacc_hooks/tests/test_wl_writersnow_speed.py"
+        "pytest:.claude/rediacc_hooks/tests/test_wl_writersnow_speed.py",
+        "pytest:.claude/rediacc_hooks/tests/test_writer_brief_works_in_hold.py"
       ]
     },
     {
@@ -330,6 +331,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_githook_timing.py",
         "pytest:.claude/rediacc_hooks/tests/test_hooks_delegates.py",
         "pytest:.claude/rediacc_hooks/tests/test_hooks_fixtures.py",
+        "pytest:.claude/rediacc_hooks/tests/test_pid_alive_hooks.py",
         "pytest:.claude/rediacc_hooks/tests/test_pr_body_guards_repo_scope.py",
         "pytest:.claude/rediacc_hooks/tests/test_push_receipt_table.py",
         "pytest:.claude/rediacc_hooks/tests/test_shellscan_clone_identity.py",
@@ -503,6 +505,7 @@
         "pytest:.ci/rediacc_ci/tests/test_worklist_state_stdin.py",
         "pytest:.ci/rediacc_ci/tests/test_wrangler_cwd_sweep.py",
         "pytest:.claude/rediacc_hooks/tests/test_block_short_wake_timeout_form.py",
+        "pytest:.claude/rediacc_hooks/tests/test_carry_from_at.py",
         "pytest:.claude/rediacc_hooks/tests/test_conftest_no_ambient_git_config.py",
         "pytest:.claude/rediacc_hooks/tests/test_dispatch.py",
         "pytest:.claude/rediacc_hooks/tests/test_gh_flag_spellings.py",
@@ -857,6 +860,7 @@
         "pytest:.ci/rediacc_ci/tests/test_ops_r2_lifecycle.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_windows_image.py",
         "pytest:.ci/rediacc_ci/tests/test_path_trace.py",
+        "pytest:.ci/rediacc_ci/tests/test_pid_alive_sweep.py",
         "pytest:.ci/rediacc_ci/tests/test_private_license_e2e.py",
         "pytest:.ci/rediacc_ci/tests/test_proof_tiers_local.py",
         "pytest:.ci/rediacc_ci/tests/test_proxies_docker_prepull.py",
@@ -1110,6 +1114,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_idle_and_evidence.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_judge_facts.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_landqueue.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_lease_takeover.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_leases.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_migrate.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_named_reads_core.py",
@@ -1280,6 +1285,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_githook_lease_generated.py",
         "pytest:.claude/rediacc_hooks/tests/test_guard_chained_state.py",
         "pytest:.claude/rediacc_hooks/tests/test_guards_differential.py",
+        "pytest:.claude/rediacc_hooks/tests/test_harness_file_targets.py",
         "pytest:.claude/rediacc_hooks/tests/test_landing.py",
         "pytest:.claude/rediacc_hooks/tests/test_plan_gate_ceiling.py",
         "pytest:.claude/rediacc_hooks/tests/test_post_bash_commit_landed.py",

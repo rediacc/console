@@ -1,7 +1,7 @@
 {
   "lane": "test-renet-go",
   "of": 2,
-  "generatedAt": "2026-12-07T16:20:33.673Z",
+  "generatedAt": "2026-12-10T02:07:13.440Z",
   "legs": [
     {
       "index": 1,
@@ -127,6 +127,7 @@
         "github.com/rediacc/renet/pkg/rbd",
         "github.com/rediacc/renet/pkg/recipe",
         "github.com/rediacc/renet/pkg/rediaccfile",
+        "github.com/rediacc/renet/pkg/rehearse/kube",
         "github.com/rediacc/renet/pkg/repoguid",
         "github.com/rediacc/renet/pkg/repolimits",
         "github.com/rediacc/renet/pkg/repomerge",
