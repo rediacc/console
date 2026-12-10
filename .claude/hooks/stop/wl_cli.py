@@ -3046,10 +3046,35 @@ def _landworker_refusal(root, lease_id):
         return "the landed-claim guard raised %s: %s" % (type(exc).__name__, exc)
 
 
+def _roster_reads_dead(worklist, me, item_id, worker):
+    """True when `wl_roster.roster`, the verdict behind the Stop hook's "LEASED TO A FINISHED WORKER", lists `item_id` under `worker` as `leased_dead`.
+
+    The harness snapshot can still list a worker as running after its transcript proves the turn ended; the roster is the hook's reading of that, so `--lease` asks it instead of keeping a second rule. Any failure to read answers False, the refusing direction."""
+    try:
+        import wl_roster as RO
+        import wl_store as S
+
+        event = json.loads(
+            worklist.with_suffix(".lastevent-%s.json" % me[:8]).read_text(encoding="utf-8")
+        )
+        sid = str(event.get("session_id") or me)
+        fold = S.load(worklist, sync=False)
+        v = RO.roster(
+            event,
+            fold,
+            sid,
+            state_doc={},
+            cwd=event.get("cwd") or str(C.project_start()),
+        )
+        return any(i == item_id and w == worker for i, w, _c in v.get("leased_dead") or [])
+    except Exception:
+        return False
+
+
 def _live_holder_check(worklist, me, rec, wid, replace, die):
     """The double-lease refusal (PLAN-landing-all.md D6): an item another worker holds fresh is not leased over silently.
 
-    Returns the old worker's id when `--replace` admitted the lease over a holder (recorded as `replaced:<old>`), else "". A holder that is the same worker, `lead` or `queue` (neither is a background task a snapshot could judge), a lease that is not fresh, or a holder absent from a readable snapshot is admitted (the last with a stderr line). An unreadable snapshot cannot clear a holder, so it refuses like a live one."""
+    Returns the old worker's id when `--replace` admitted the lease over a holder (recorded as `replaced:<old>`), else "". A holder that is the same worker, `lead` or `queue` (neither is a background task a snapshot could judge), a lease that is not fresh, a holder absent from a readable snapshot, or one the Stop hook's roster reads as not live (`_roster_reads_dead`), is admitted (the last two with a stderr line). An unreadable snapshot cannot clear a holder, so it refuses like a live one."""
     if rec.get("state") != ">" or C.lease_state(rec.get("line") or "") != "fresh":
         return ""
     old = str(rec.get("worker") or "")
@@ -3082,6 +3107,13 @@ def _live_holder_check(worklist, me, rec, wid, replace, die):
         print(
             "worker:%s held #%s fresh but is not among the harness's running tasks; "
             "taking the lease over" % (old, rec["id"]),
+            file=sys.stderr,
+        )
+        return ""
+    if running is not None and _roster_reads_dead(worklist, me, rec["id"], old):
+        print(
+            "worker:%s held #%s fresh and is listed as running, but the Stop hook's roster reads it "
+            "as not live with no live descendant; taking the lease over" % (old, rec["id"]),
             file=sys.stderr,
         )
         return ""
