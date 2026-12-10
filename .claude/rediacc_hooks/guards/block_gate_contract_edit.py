@@ -143,7 +143,7 @@ def run(ev):
     absolute, _judged, shown = hookio.landing(given, ev.field("cwd") or None)
     norm = str(absolute).replace("\\", "/")
     tool = ev.field("tool_name") or "edit"
-    if norm.endswith("/" + LOCK):
+    if _write_rules.in_tree(norm, LOCK, ev.field("cwd") or ev.cwd, ev.project_dir):
         ev.warn_raw(MESSAGE % (tool, "hand-edit %s, which is generated" % shown))
         return hookio.DENY
     if not norm.endswith("/" + MANIFEST):

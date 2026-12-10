@@ -30,7 +30,28 @@ CASES = [
     ("-w by path governs", "npm -w packages/cli run gen:gates", True),
     ("behind a pipe and a redirect", "npm run --silent " + MISSING + " 2>&1 | tail -5", True),
     ("inside bash -c", "bash -c 'npm run " + MISSING + "'", True),
+    # #bf5218fc: the capped wrapper starts the same npm run.
+    (
+        "lease_weight --heavy wrapping a missing script",
+        "python3 .ci/rediacc_ci/dev/lease_weight.py --heavy . npm run -s check:ci-gen-gates",
+        True,
+    ),
+    (
+        "lease_weight without --heavy wrapping a missing script",
+        "python3 .ci/rediacc_ci/dev/lease_weight.py . npm run " + MISSING,
+        True,
+    ),
     # --- controls: each must be allowed ---
+    (
+        "lease_weight --heavy wrapping a real script",
+        "python3 .ci/rediacc_ci/dev/lease_weight.py --heavy . npm run gen:gates",
+        False,
+    ),
+    (
+        "lease_weight wrapping a non-npm command",
+        "python3 .ci/rediacc_ci/dev/lease_weight.py --heavy . pytest " + MISSING,
+        False,
+    ),
     ("a real script in the cd'd package", "cd packages/cli && npm run test", False),
     ("a computed name fails open", 'npm run "$GATE"', False),
     ("a real root script", "npm run gen:gates", False),

@@ -27,6 +27,9 @@ atexit.register(shutil.rmtree, str(WORLD), True)
 MANIFEST = WORLD / "scripts/ci-runner/manifest.ts"
 LOCK = WORLD / "scripts/ci-runner/gates.lock.json"
 EXEMPT = WORLD / ".ci/policy/carry-exempt.json"
+FIXTURE = pathlib.Path(tempfile.mkdtemp(prefix="test-gate-contract-fixture-"))
+atexit.register(shutil.rmtree, str(FIXTURE), True)
+(FIXTURE / "scripts/ci-runner").mkdir(parents=True)
 
 HEAD = """export const GATES: GateSpec[] = [
   {
@@ -97,11 +100,14 @@ def add(gid, *fields):
     }
 
 
-def edit(old, new, path=MANIFEST):
-    return {
+def edit(old, new, path=MANIFEST, cwd=None):
+    payload: dict = {
         "tool_name": "Edit",
         "tool_input": {"file_path": str(path), "old_string": old, "new_string": new},
     }
+    if cwd is not None:
+        payload["cwd"] = str(cwd)
+    return payload
 
 
 def write(path, content, cwd=None):
@@ -151,8 +157,23 @@ CASES = [
         True,
     ),
     ("a Write of a manifest whose new gate has no inputs", write(MANIFEST, NEW_WHOLE), True),
-    ("an Edit of the generated lock", edit('"gate": true', '"gate": false', path=LOCK), True),
-    ("a Write of the generated lock", write(LOCK, "[]\n"), True),
+    (
+        "an Edit of the generated lock",
+        edit('"gate": true', '"gate": false', path=LOCK, cwd=WORLD),
+        True,
+    ),
+    ("a Write of the generated lock", write(LOCK, "[]\n", WORLD), True),
+    # #8192e353: a temp copy laid out like the registry is a fixture, not the registry.
+    (
+        "a Write of a temp tree's own lock",
+        write(FIXTURE / "scripts/ci-runner/gates.lock.json", "[]\n", WORLD),
+        False,
+    ),
+    (
+        "a Write of a bare temp gates.lock.json",
+        write(FIXTURE / "gates.lock.json", "[]\n", WORLD),
+        False,
+    ),
     (
         "a relative path to the lock judged from cwd",
         write("scripts/ci-runner/gates.lock.json", "[]\n", WORLD),
@@ -236,6 +257,12 @@ SHELL = [
     ("a redirect into the lock", shell("echo '[]' > scripts/ci-runner/gates.lock.json"), True),
     ("tee into the manifest", shell("echo x | tee -a scripts/ci-runner/manifest.ts"), True),
     ("perl -pi on the manifest", shell("perl -pi -e 's/a/b/' scripts/ci-runner/manifest.ts"), True),
+    # #8192e353: a fixture tree's own lock is not the registry, though its tail is the same.
+    (
+        "a redirect into a temp tree's own lock",
+        shell("echo '[]' > %s/scripts/ci-runner/gates.lock.json" % FIXTURE),
+        False,
+    ),
     ("a cp onto the lock", shell("cp /tmp/x.json scripts/ci-runner/gates.lock.json"), True),
     ("python code writing the manifest", shell(PY_WRITE), True),
     # #825d9a8d: a `>` in a comparison beside a print is not a redirect, so a read-only awk over the manifest passes while every write form stays refused.

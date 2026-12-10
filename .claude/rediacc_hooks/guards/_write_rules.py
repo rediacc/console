@@ -382,3 +382,18 @@ def may_land(path, run, protected, lands, assigned=True):
             if any(_may_name(pattern, rel) for rel in protected):
                 return True
     return False
+
+
+def in_tree(landing, protected, *anchors):
+    """Is `landing` (an absolute, resolved path) the repository file `protected` (a repository-relative path) of a REAL tree, not an unrelated file that happens to end in the same components (#8192e353: a lease writer's temp `<mktemp -d>/scripts/ci-runner/gates.lock.json` was refused as the registry)? The root the landing implies must be one of the `anchors` or an ancestor of one (the event's cwd and project directory, `cd sub` included), or a directory holding a `.git` entry (another checkout or a lease). False when the landing does not end in `protected`."""
+    norm = landing.replace("\\", "/")
+    if not norm.endswith("/" + protected):
+        return False
+    root = norm[: -len(protected) - 1] or "/"
+    for anchor in anchors:
+        if not anchor:
+            continue
+        here = os.path.realpath(anchor).replace("\\", "/")
+        if here == root or here.startswith(root.rstrip("/") + "/"):
+            return True
+    return os.path.exists(os.path.join(root, ".git"))

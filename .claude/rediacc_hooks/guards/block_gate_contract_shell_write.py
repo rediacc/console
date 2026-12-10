@@ -107,6 +107,10 @@ def _lands(path, cwd):
         norm = os.path.normpath(joined).replace("\\", "/")
     if not TARGET.search(norm):
         return False
+    # Only the repository's own file: `<mktemp -d>/scripts/ci-runner/gates.lock.json` is a fixture, not the registry (#8192e353).
+    rel = "scripts/ci-runner/" + norm.rsplit("/", 1)[-1]
+    if not _write_rules.in_tree(norm, rel, cwd, os.environ.get("CLAUDE_PROJECT_DIR", "")):
+        return False
     # A write cannot create a file under a directory that is not there: `cd .ci && echo x > scripts/ci-runner/<lock>` names a path no checkout holds, so it is not the registry (#0003ec58).
     return os.path.exists(norm) or os.path.isdir(os.path.dirname(norm))
 
