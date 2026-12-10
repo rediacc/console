@@ -84,7 +84,7 @@ Defaults logged for veto:
 - **R3. Amber is local.** A missing config store gives rc 0 (green on the wire) with an `AMBER operator:` line in the detail and the cache. Grant drift gives rc 1 (red, mailed by the alerter). No fourth state is added to the Worker.
 - **R4. A console block is not undone.** A set `console_executor_blocked_at` is a deliberate root kill switch. The tool reports it as red `console.blocked` and never unblocks it.
 - **R5. Stripe-managed subscriptions are left alone.** A primary subscription whose `customer_id` starts `cus_` is billing-managed. If its plan is below the target it is reported red (`subscription.billing_managed`) and never written, so the tool never fights the webhook.
-  (corrected 2026-12-10, PLAN-stripe-disable SD6) Stripe is disabled, so no new `cus_` subscription appears; R5 stays as a report-only rule for the existing Stripe customers and never writes to them.
+  (corrected 2026-12-10, PLAN-stripe-disable.md SD6) Stripe is disabled, so no new `cus_` subscription appears; R5 stays as a report-only rule for the existing Stripe customers and never writes to them.
 - **R6. The `data_region` fix is scoped to the root's two orgs.** The general default at private/account/src/services/org.service.ts:149 is a separate product defect. It is filed as a follow-up worklist item, not fixed here.
 - **R7. More than one owned non-partner org is refused.** If the root user owns more than one non-partner org in a region, the region reports red `personal_org.ambiguous` with the id prefixes. Nothing is written there until the operator names the org (a `personal_org.name` key, added then).
 

@@ -75,6 +75,7 @@ D6. **Errors carry an origin.** `BILLING_DISABLED` is a `user` origin row in the
   Depends on: none.
   Accept: both checks rc 0 after the regeneration; `git grep -n "PLAN-stripe-disable.md" -- agent/plans` lists the five plans.
     (ticked) 2026-12-10T11:59:32Z by d778be9d: correction lines on www-funnel O1, sidebar Billing, root-grants R5 and terms S3; portal-analytics superseded commit:4ff8f16966
+    (note) 2026-12-10 accept re-read after review 3eff10fd.1: `git grep -n "PLAN-stripe-disable.md" -- agent/plans` lists the five plans (portal-analytics gained its line in 57622912ec, the five lines name the plan file in the follow-up commit); check:ci-plan-boxes and check:ci-plan-record --update rc 0.
 - [x] SD7 [writer] The CLI hint stops pointing at self-serve billing: doctor-subscription's "check billing" text names the account owner or Rediacc instead, in all 13 CLI locales by a sonnet writer.
   Owns: packages/cli/src/commands/doctor-subscription.ts, packages/cli/src/i18n/locales/*/cli.json
   Depends on: SD1.
