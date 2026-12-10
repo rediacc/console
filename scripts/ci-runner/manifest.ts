@@ -30900,7 +30900,9 @@ export const GATES: readonly GateSpec[] = [
       step: 'AI command cards cover every proxy-capable command',
     },
   },
-  // check:ci-import-order is a hand entry because `paths` is hand-only: a trace cannot narrow a biome walk (it reads about every tracked entry and walks the untracked .ci/cache tree), so the inputs are the globs biome.json includes, plus biome.json and the ignore file biome honours.
+  // check:ci-import-order is a hand entry because `paths` is hand-only: a trace cannot narrow a biome walk (it reads about every tracked entry and walks the untracked .ci/cache tree), so the inputs are declared.
+  // They are the roots of biome.json's files.includes, folded: .ci/** (which also holds .ci/policy/import-order-exemptions.json and the BLOCKER validator the gate reads), .github/actions/**, eslint-rules/**, packages/**, private/account (the submodule gitlink), scripts/**, vitest.config.mjs and workers/**.
+  // Then the three files biome reads besides them: biome.json, .gitignore (vcs.useIgnoreFile) and the root package.json, which strace showed biome opening as the project manifest on a one-file run (2026-12-10).
   {
     id: 'check:ci-import-order',
     run: 'tsx scripts/gates/check-import-order.ts --selftest && tsx scripts/gates/check-import-order.ts',
