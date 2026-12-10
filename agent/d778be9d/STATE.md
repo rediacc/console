@@ -1,27 +1,27 @@
-## SESSION d778be9d 2026-12-10T13:00:02Z
+## SESSION d778be9d 2026-12-10T13:40:32Z
 
-Epoch 58, 2026-12-10T13:0xZ, branch 1121-1 (dev tree). PR #607. Landing tree idle.
+Epoch 58 end, 2026-12-10T13:5xZ, branch 1121-1 (dev tree). PR #607.
 
-## Rulings today (all recorded in plans or items)
-- OpenBao full migration (ASKED:09:39Z); layout split by reader (10:31Z); archive/bin classes (10:54Z): archive 16, bin 26 (11:03Z); per-company: shared Cloudflare account, tighten now (10:35Z); keep the root token until OB10, the last step (10:38Z). All in PLAN-openbao-migration Rulings R5-R9.
-- eu-remote retired, everything via eu-bench (10:57Z). Stable-release check rides next stable release.
+## Rulings today
+OpenBao: full migration (09:39Z), split by reader (10:31Z), archive/bin classes 16/26 (10:54Z, 11:03Z), per-company stays on shared Cloudflare (10:35Z), root token kept until OB10 (10:38Z) -- PLAN-openbao-migration R5-R9. eu-remote retired, eu-bench only (10:57Z). Stable check rides next stable release.
 
-## Running
-- Writers: CR4d one CI step per i18n gate (a214f78b6c135f1f4, #58f0456e); www build + local render DO13/DO15 (a2e0df788b579582e); archive/bin listing verb waiting for entry 1257 (a5e519ad8f98af5dc, #5760ed23).
-- Proof cycle bench+hostinger: bojj9hb2r (#7c61dad9, #93875913).
-- Land queue: 1253 copy-tool fix, 1257 OpenBao gate wiring, 1258 runner selftest, 1259 review fixes, 1260/1261 run-animation leases 990/991, 1262 idle-capacity fix, 1263 review fixes.
+## Delegated
+- aea70bd60074e1018 | #a816abcb | vm:check fleet bring-up code (tbd, Owns-Reported) | migrate/dual-group-18 leg passes; unblocks hostinger hold #28a2998f
+- a5e519ad8f98af5dc | #5760ed23 | bao_map.py, bao-secret-map.json, bao_env.py, docs/agent-reference/secrets.md | `bao_env classes archive|bin` lists names with reasons; starts after entry 1257 lands
+- land queue | 1253 1257-1269 | various | tick each item with its landed sha (items leased worker:land:<lease>)
 
 ## Big pieces
-- OpenBao copy (#0e10c012) after 1257 lands: bao_copy --target map/admin, dry run then --write; ci/release/CLOUDFLARE_API_TOKEN_PREVIEW differs, ask before --overwrite.
-- acme bench company half-redeployed (#676e823c): check executor key halves, redeploy after d1-scaling LD1.
-- AI credits: purchase parked for operator (#7e372be7); gateway tokens after the copy (#dca78376).
-- Holds: CL-DO19 remaining RA-TA/RA-TD until leases 990/991 (#1a3434a8); bench www deploy until DO13 (#c5999429); copy-tool finding ef32e6ec.1 until lease 1316 (#bc20648e).
+- OpenBao copy (#0e10c012) after 1257: bao_copy --target map/admin dry run then --write; ask before overwriting ci/release/CLOUDFLARE_API_TOKEN_PREVIEW.
+- bench www proof part 2 (#c88a8c60): bench-www-cache deploy kind + WK_BENCH_WWW_ORIGIN; start after entry 1266 lands; then LP-bench (#32f99b9c).
+- bench held (#bc646244) on #397134b4 (settings-ui-gates boxes misrouted) and #f371ced6 (signer ruling not carried by the proof cycle).
+- acme bench company half-redeployed (#676e823c); AI credit purchase parked for operator (#7e372be7).
 
 ## Owed ticks
-none -- every landed box this session found was ticked (42b3076bd8, 3eff10fd58); live-owed boxes ride the proof cycle
+- RA-TA 8afa8089 (#87ae463e) and RA-TD f5badd87 (#287d1752): tick when leases 990/991 land (entries 1260/1261).
+- CR4 umbrella c288a491 after CR4d lands (entry 1265, hold #00ee37f4).
 
 ## Next action
-1. On each land-queue completion: tick its item with the landed sha, mark review findings.
-2. When 1257 lands: run the OpenBao copy (#0e10c012); the listing writer starts.
-3. When 990/991 land: tick RA-TA 8afa8089 and RA-TD f5badd87.
-4. On the DO13/DO15 report: tick both boxes, release the bench www hold.
+1. Read the land queue; tick every item whose entry landed (1253, 1257-1269) with its landed sha; mark review findings fixed.
+2. After 1257: run the OpenBao copy (#0e10c012).
+3. After 1266: start the bench www part-2 writer (#c88a8c60).
+4. Write the two tracked fixes #397134b4 and #f371ced6 so bench can prove its boxes.
