@@ -6183,12 +6183,11 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 1,
-      "done": 7,
-      "open_sigs": [
-        "0bfa0623"
-      ],
+      "open": 0,
+      "done": 8,
+      "open_sigs": [],
       "done_sigs": [
+        "0bfa0623",
         "2624faf1",
         "28f87597",
         "5fced6ed",
