@@ -1862,8 +1862,10 @@ def tracked_view(root) -> TrackedView:
     return TrackedView()
 
 
-def classify_boxes(root, rels, *, judgments=None, graph=None) -> dict[tuple[str, str], str]:
-    """{(plan rel, sig): class} of every open box of `rels`, by the compiler's rules over the plan files and the judgment ledger alone (the section comment above). `judgments` are the ledger rows (None reads the ledger)."""
+def classify_boxes(
+    root, rels, *, judgments=None, graph=None, bindings=None
+) -> dict[tuple[str, str], str]:
+    """{(plan rel, sig): class} of every open box of `rels`, by the compiler's rules over the plan files and the judgment ledger alone (the section comment above). `judgments` are the ledger rows (None reads the ledger). `bindings` (`wl_boxaudit.bindings`' answer; None: none) lets rule 5 and the judgment key read each box's binding state, so a judge's answer to a JUDGED-PARTIAL box applies; the IDLE CAPACITY block passes them (`wl_boxready.survey_holds`), the queue block does not."""
     import wl_boxready as B
     import wl_plandeps as D
 
@@ -1877,7 +1879,9 @@ def classify_boxes(root, rels, *, judgments=None, graph=None) -> dict[tuple[str,
     )
     judged = _judged(read_judgments(root) if judgments is None else judgments)
     boxes = _read_boxes(root, rels)
-    comp = _Compiler(root, boxes, {}, ready, skipped, judged, probe, (), graph, static=True)
+    comp = _Compiler(
+        root, boxes, dict(bindings or {}), ready, skipped, judged, probe, (), graph, static=True
+    )
     return {(r.plan, r.sig): r.cls for r in comp.run()}
 
 
@@ -1899,25 +1903,31 @@ def _class_key(root, rels) -> str:
     return h.hexdigest()
 
 
-def _class_cache_path(root) -> pathlib.Path:
+def _class_cache_path(root, bound=False) -> pathlib.Path:
     base = pathlib.Path(os.environ.get("TMPDIR", "/tmp"), "claude-worklist", ".judge")
     tag = hashlib.sha1(str(pathlib.Path(root).resolve()).encode("utf-8")).hexdigest()[:12]
-    return base / (CLASS_CACHE_NAME % tag)
+    return base / (CLASS_CACHE_NAME % (tag + ("-bound" if bound else "")))
 
 
-def box_classes(root, rels) -> dict[tuple[str, str], str]:
-    """`classify_boxes`, cached by input hash (the section comment above). A cache that cannot be read or written is ignored: the answer is computed."""
+def box_classes(root, rels, bindings=None) -> dict[tuple[str, str], str]:
+    """`classify_boxes`, cached by input hash (the section comment above). A cache that cannot be read or written is ignored: the answer is computed. With `bindings` the rows enter the key and the answer is kept in a file of its own, so the queue block's reading (no bindings) and the IDLE CAPACITY block's do not evict each other."""
     root = str(root)
     rels = list(dict.fromkeys(rels))
     key = _class_key(root, rels)
-    cache = _class_cache_path(root)
+    if bindings is not None:
+        bound = sorted(
+            [str(rel), str(sig), json.dumps(row, sort_keys=True, default=repr)]
+            for (rel, sig), row in bindings.items()
+        )
+        key = hashlib.sha256((key + json.dumps(bound)).encode("utf-8")).hexdigest()
+    cache = _class_cache_path(root, bound=bindings is not None)
     try:
         doc = json.loads(cache.read_text(encoding="utf-8"))
         if doc.get("key") == key:
             return {(p, s): c for p, s, c in doc.get("classes") or []}
     except (OSError, ValueError, AttributeError, TypeError):
         pass
-    got = classify_boxes(root, rels)
+    got = classify_boxes(root, rels, bindings=bindings)
     _write_cache(cache, {"key": key, "classes": sorted([p, s, c] for (p, s), c in got.items())})
     return got
 

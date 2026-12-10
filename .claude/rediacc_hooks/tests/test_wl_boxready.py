@@ -6,6 +6,7 @@ On 2026-11-09 most of the then writer capacity sat idle for hours while PLAN-ent
 from __future__ import annotations
 
 import ast
+import datetime
 import importlib
 import json
 import os
@@ -19,6 +20,7 @@ syspath.on_sys_path(plan_gate.STOP_DIR)
 B = importlib.import_module("wl_boxready")
 D = importlib.import_module("wl_plandeps")
 E = importlib.import_module("wl_effort")
+W = importlib.import_module("wl_writersnow")
 
 TICKED = "    (ticked) 2026-11-09T08:00:00Z by d778be9d: commit:abc1234567 the evidence line\n"
 
@@ -783,3 +785,110 @@ def test_box_owns_keeps_a_brace_glob_with_commas_whole():
     assert "private/renet/pkg/repodiff/{types,content}.go" in owns, owns
     assert "packages/cli/x.ts" in owns, owns
     assert not any(g.count("{") != g.count("}") for g in owns), owns
+
+
+# ---------------------------------------------------------------- the block agrees with the writers-now survey
+# Worklist #a43284ad: the block named 46 ready boxes while the writers-now survey of the same tree read "startable clusters: 5, not yet staffed: none; held clusters: 165". It counted only a `[>]` item leased to a live agent as tracking, so a box a standing `runner-hold:<cluster-id>` item held, and a box the survey compiler held behind an open box (rule 6, "After <an open live box>"), were named as idle capacity.
+
+HOLD_PLAN = _plan(
+    "- [ ] X1 [writer] the first box\n  Owns: docs/{name}/x1.py\n"
+    "- [ ] X2 [writer] the second box\n  Owns: docs/{name}/x2.py\n"
+)
+
+AFTER_PLAN = _plan(
+    "- [ ] L1 [live] bench proof of the deploy\n"
+    "- [ ] K6 [writer] After L1, the follow-up fix\n  Owns: docs/{name}/k6.py\n"
+    "- [ ] K7 [writer] an unrelated ready box\n  Owns: docs/{name}/k7.py\n"
+)
+
+
+def _hold_item(cluster, item_id="0dd0a1d1", until="item:0dd0f00d"):
+    first = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return [
+        {
+            "id": item_id,
+            "state": " ",
+            "owner": "d778be9d",
+            "text": "runner-hold:%s until:%s -- its files are in lease 849" % (cluster, until),
+            "first": first,
+            "upd": first,
+        },
+        # The clause's item, still open, so the hold stands.
+        {"id": until.split(":", 1)[1], "state": " ", "owner": "d778be9d", "text": "the blocker"},
+    ]
+
+
+def test_a_box_a_runner_hold_cluster_holds_is_not_named(tmp_path, monkeypatch):
+    monkeypatch.setenv("TMPDIR", str(tmp_path / "tmp"))
+    root = _root(tmp_path, {"h": HOLD_PLAN}, ["h"])
+    text = HOLD_PLAN.replace("{name}", "h")
+    x1, x2 = _sig(text, "X1"), _sig(text, "X2")
+    got = _text(root, items=_hold_item("CL-X1-%s" % x1))
+    assert "PLAN-h.md#%s" % x1 not in got, got
+    # CONTROL: X2, which no hold names, is still named, and the block stands.
+    assert "PLAN-h.md#%s" % x2 in got, got
+    assert "IDLE CAPACITY: 1 ready" in got, got
+
+
+def test_a_released_runner_hold_holds_nothing(tmp_path, monkeypatch):
+    monkeypatch.setenv("TMPDIR", str(tmp_path / "tmp"))
+    root = _root(tmp_path, {"h": HOLD_PLAN}, ["h"])
+    x1 = _sig(HOLD_PLAN.replace("{name}", "h"), "X1")
+    items = _hold_item("CL-X1-%s" % x1)
+    items[1]["state"] = "x"
+    assert "PLAN-h.md#%s" % x1 in _text(root, items=items)
+
+
+def test_a_held_cluster_holds_every_box_its_survey_row_names(tmp_path, monkeypatch):
+    """A cluster id carries its first box's sig only (`CL-DO19-41ac618b` holds W8 and RA17 too): the newest survey of the session names the rest."""
+    monkeypatch.setenv("TMPDIR", str(tmp_path / "tmp"))
+    root = _root(tmp_path, {"h": HOLD_PLAN}, ["h"])
+    x1, x2 = (
+        _sig(HOLD_PLAN.replace("{name}", "h"), "X1"),
+        _sig(HOLD_PLAN.replace("{name}", "h"), "X2"),
+    )
+    cluster = "CL-X1-%s" % x1
+    survey = tmp_path / "survey.md"
+    survey.write_text(
+        "# writers-now survey\n\n## 1. Boxes per plan\n### PLAN-h.md\n\n"
+        "| sig8 | box | group | needs | evidence |\n|---|---|---|---|---|\n"
+        "| %s | X1 | CODE (CODE-START) | none | r |\n| %s | X2 | CODE (CODE-START) | none | r |\n\n"
+        "## 4. CODE boxes clustered by shared files\n\n### Startable now\n\n"
+        "| id | plans | boxes | needs | files | accept |\n|---|---|---|---|---|---|\n"
+        "| %s | PLAN-h.md | X1 `%s`, X2 `%s` | none | docs/h/x1.py | rc 0 |\n"
+        % (x1, x2, cluster, x1, x2),
+        encoding="utf-8",
+    )
+    ledger = W.ledger_path(root)
+    ledger.parent.mkdir(parents=True, exist_ok=True)
+    ledger.write_text(
+        json.dumps({"session": "d778be9d", "at": "2026-12-10T09:16:00Z", "survey": str(survey)})
+        + "\n",
+        encoding="utf-8",
+    )
+    assert B.survey_cluster_sigs(root, "d778be9d").get(cluster) == {x1, x2}
+    assert _text(root, items=_hold_item(cluster)) == ""
+
+
+def test_a_box_after_an_open_live_box_is_not_named(tmp_path, monkeypatch):
+    monkeypatch.setenv("TMPDIR", str(tmp_path / "tmp"))
+    root = _root(tmp_path, {"a": AFTER_PLAN}, ["a"])
+    text = AFTER_PLAN.replace("{name}", "a")
+    k6, k7 = _sig(text, "K6"), _sig(text, "K7")
+    # The ready file alone calls K6 ready: its blocker is prose, not a `Depends on:` line.
+    assert ("PLAN-a.md", "K6") in _ids(B.ready_boxes(root)[0])
+    got = _text(root)
+    assert "PLAN-a.md#%s" % k6 not in got, got
+    # CONTROL: K7, ready with nothing tracking it, is still named.
+    assert "PLAN-a.md#%s" % k7 in got, got
+
+
+def test_a_box_whose_after_box_is_ticked_is_named(tmp_path, monkeypatch):
+    monkeypatch.setenv("TMPDIR", str(tmp_path / "tmp"))
+    plan = AFTER_PLAN.replace(
+        "- [ ] L1 [live] bench proof of the deploy\n",
+        "- [x] L1 [live] bench proof of the deploy\n" + TICKED,
+    )
+    root = _root(tmp_path, {"a": plan}, ["a"])
+    k6 = _sig(plan.replace("{name}", "a"), "K6")
+    assert "PLAN-a.md#%s" % k6 in _text(root)

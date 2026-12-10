@@ -894,6 +894,69 @@ def ready_boxes(
     return ready, skipped
 
 
+def survey_holds(root, ready, items=(), session="", now=None, live_ids=(), bindings=None) -> dict:
+    """{(plan rel, sig): why} of the `ready` boxes the writers-now survey would not start, so the IDLE CAPACITY block names no box the survey classes held or staffed (worklist #a43284ad: the block named 46 boxes while the survey of the same tree read "startable clusters: 5, not yet staffed: none").
+
+    Two readings of the survey's own rules:
+    - the class `wl_survey.box_classes` gives the box (the compiler's rules over the plan files, the judgment ledger and `bindings`, cached by input hash) is not CODE-START: a box the ledger judged HELD or PRESENT, a box written "After <id>" of an open live box (rule 6), any UNSURE row;
+    - a standing `runner-hold:<cluster-id>` item holds a cluster whose id carries the box's sig (`wl_writersnow.runner_status` read through `held_cluster_ids`, the reading `capacity` and `compile_survey` take), a released or expired hold holding nothing."""
+    import wl_core as C
+    import wl_survey as S
+    import wl_writersnow as W
+
+    ready = list(ready or ())
+    if not ready:
+        return {}
+    root = str(root)
+    out = {}
+    rels = list(dict.fromkeys([*_promoted(root), *(b.rel for b in ready)]))
+    classes = S.box_classes(root, rels, bindings=bindings)
+    for b in ready:
+        cls = classes.get((b.rel, b.sig))
+        if cls is not None and cls != S.CODE_START:
+            out[(b.rel, b.sig)] = "the survey classes it %s" % cls
+    items = list(items or ())
+    status = W.runner_status(
+        items,
+        session,
+        now or C.utcnow(),
+        live_ids,
+        resolve=W.hold_resolver(root, items, session),
+    )
+    held = W.held_cluster_ids(status)
+    members = survey_cluster_sigs(root, session) if held else {}
+    for cluster, note in held.items():
+        sigs = members.get(cluster, set())
+        for b in ready:
+            if b.sig in cluster or b.sig in sigs:
+                out.setdefault((b.rel, b.sig), "held by %s (%s)" % (cluster, note))
+    return out
+
+
+def survey_cluster_sigs(root, session) -> dict[str, set[str]]:
+    """{cluster id: the box sigs its row names} of section 4 of `session`'s newest writers-now survey, every subsection alike, a sig counting only when a plan table of that survey lists it (`wl_writersnow.parse_survey`'s rule, so a commit sha is never a box). A cluster id carries only its first box's sig (`CL-DO19-41ac618b` holds W8 and RA17 as well), so a hold on it holds every box the survey put in it. {} when there is no round or the survey does not read: a hold then holds the sig its id carries."""
+    import wl_writersnow as W
+
+    try:
+        last = W.last_round(W.read_rounds(root), session)
+        if last is None:
+            return {}
+        text = W.survey_file(root, last["survey"]).read_text(encoding="utf-8")
+    except (OSError, KeyError, ValueError, UnicodeDecodeError):
+        return {}
+    body = W._section(text, W.CLUSTERS_HEAD_RE)
+    if body is None:
+        return {}
+    listed = set(W.TABLE_SIG_RE.findall(text))
+    out: dict[str, set[str]] = {}
+    for _heading, rows in W.cluster_rows(body):
+        for cid, head in rows:
+            out.setdefault(cid, set()).update(
+                t for t in W.SIG_TOKEN_RE.findall(head) if t in listed
+            )
+    return out
+
+
 def idle_capacity_text(
     root,
     *,
@@ -905,13 +968,19 @@ def idle_capacity_text(
     graph=None,
     live_agents=(),
     bindings=None,
+    session="",
 ) -> str:
-    """The IDLE CAPACITY block (D5), "" when it stands down: a babysit or merge phase (`phase`), or no ready box."""
+    """The IDLE CAPACITY block (D5), "" when it stands down: a babysit or merge phase (`phase`), or no ready box the writers-now survey would also start (`survey_holds`). `session` is the session the `runner-hold:` items are read for (default `me8`)."""
     if phase:
         return ""
     ready, _skipped = ready_boxes(
         root, plans, live_plans, items, graph, live_agents=live_agents, bindings=bindings, me=me8
     )
+    if ready:
+        held = survey_holds(
+            root, ready, items, session or me8, live_ids=live_agents, bindings=bindings
+        )
+        ready = [b for b in ready if (b.rel, b.sig) not in held]
     if not ready:
         return ""
     import worklist_messages as M

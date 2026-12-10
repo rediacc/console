@@ -8145,6 +8145,7 @@ def _stop_idle_capacity(ns):
                 me8=me8,
                 live_agents=wl_boxready.live_agent_ids(root, session_id, ns["_live_worker_ids"]),
                 bindings=wl_boxaudit.bindings(root, items=list(fold.items)),
+                session=session_id,
             )
             _ic_outranked = any(
                 k in IDLE_OUTRANKED_BY or a or str(t).startswith("THIS IS A HOOK BUG")
