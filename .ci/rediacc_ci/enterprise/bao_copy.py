@@ -214,12 +214,13 @@ def copy_paths(
         if row.get("projectId") != project_id:
             continue
         key = str(row.get("key") or "")
-        if key in seen:
-            raise CopyError(
-                "the project lists %s more than once; resolve the duplicate in Bitwarden first"
-                % key
-            )
-        seen.add(key)
+        if key:
+            if key in seen:
+                raise CopyError(
+                    "the project lists %s more than once; resolve the duplicate in Bitwarden first"
+                    % key
+                )
+            seen.add(key)
         if key.startswith(bws_env.PARKED_PREFIX):
             result.parked.append(key)
             continue

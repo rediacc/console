@@ -323,3 +323,12 @@ def test_main_admin_target_lists_under_the_admin_token_and_writes_admin_paths(
     assert kv.rows == {"admin/CF_ROTATION_TOKEN": SENTINEL + "a1"}
     assert "admin/: 1" in out
     assert SENTINEL not in out + err
+
+
+def test_copy_paths_two_keyless_rows_are_unmapped_not_a_duplicate() -> None:
+    kv = FakeKv()
+    rows = [*RELEASE_ROWS, row("", SENTINEL + "a"), row("", SENTINEL + "b")]
+    got = bao_copy.copy_paths(
+        rows, PROJECT, bao_copy.map_path_of(MAP), kv.read, put_into(kv), write=False
+    )
+    assert got.unmapped.count("") == 2
