@@ -116,6 +116,7 @@ import {
   stepDurationsMs,
 } from './lanes';
 import { learnedSelftest } from './learned-selftest';
+import { startLoadSampler } from './load-sample';
 import {
   grantFromEnv,
   type LeaseRecord,
@@ -7590,6 +7591,9 @@ async function runGraph(
     }, 50);
   };
   const cpuSampler = startCpuSampler();
+  // L0 of PLAN-ciquick-cpu.md: the load by process class, every 30 s, into the event stream (read-only; no scheduling input).
+  const loadSampler =
+    ctx === undefined ? undefined : startLoadSampler({ emit: (e) => ctx.events.emit(e), run: ctx.runId });
   // W12: each elastic gate's own busy cores, so the pool can release what its tail no longer uses. `cores` only, like the release itself.
   const busySampler =
     sched === 'cores'
@@ -7684,6 +7688,7 @@ async function runGraph(
   // A SIGNAL CUT THIS RUN SHORT: its last gate may settle before the handler's exit, and finishing from here would print a footer and a --json document over a run that has no verdict. The handler exits the process; this only stops the run from finishing first.
   if (refusingNewGates()) await new Promise<never>(() => {});
   meta.wallMs = Date.now() - started;
+  loadSampler?.stop();
   const cpu = cpuSampler.stop();
   const results = applyCaptures(pooled, PROFILE_OPTS.profileDir, PROFILE_OPTS.profileRunId);
   const util: Utilisation | undefined = utilisation(
