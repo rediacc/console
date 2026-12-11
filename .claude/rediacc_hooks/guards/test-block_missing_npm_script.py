@@ -48,6 +48,11 @@ CASES = [
         False,
     ),
     (
+        "a --heavy past the root is the wrapped command, not the flag (6bec9319.1)",
+        "python3 .ci/rediacc_ci/dev/lease_weight.py . --heavy npm run " + MISSING,
+        False,
+    ),
+    (
         "lease_weight wrapping a non-npm command",
         "python3 .ci/rediacc_ci/dev/lease_weight.py --heavy . pytest " + MISSING,
         False,

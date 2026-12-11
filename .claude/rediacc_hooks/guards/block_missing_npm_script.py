@@ -185,11 +185,11 @@ def _display(pkg, ev):
 
 def _wrapped(item):
     """The npm run inside `lease_weight.py [--heavy] <root> npm ...` (#bf5218fc: it passed this guard and exited 1 silently), as a copy of the wrapper's run standing in `<root>`; None when `item` is no such wrapper or the inner command is not npm."""
-    words = [w for w in item.argv if w != "--heavy"]
-    names = [shellscan._base(w) for w in words]
+    names = [shellscan._base(w) for w in item.argv]
     if "lease_weight.py" not in names:
         return None
-    rest = words[names.index("lease_weight.py") + 1 :]
+    rest = item.argv[names.index("lease_weight.py") + 1 :]
+    rest = rest[1:] if rest[:1] == ["--heavy"] else rest
     if len(rest) < 2 or shellscan._base(rest[1]) != "npm" or _dynamic(rest[0]):
         return None
     inner = copy.copy(item)
