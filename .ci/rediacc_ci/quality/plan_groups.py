@@ -44,6 +44,7 @@ import subprocess
 import sys
 
 from rediacc_ci import paths
+from rediacc_ci.core import gh_retry
 
 paths.on_sys_path(paths.hooks_stop_dir())
 
@@ -844,17 +845,15 @@ def verdict(base: str, head: str, root=None, config: dict | None = None) -> Verd
 def pr_is_draft(pr: str) -> bool | None:
     """True/False from `gh pr view`, None when gh cannot answer."""
     try:
-        done = subprocess.run(
-            ["gh", "pr", "view", str(pr), "--json", "isDraft", "-q", ".isDraft"],
-            capture_output=True,
-            text=True,
-            timeout=60,
-            check=False,
+        done = gh_retry.gh(
+            ["pr", "view", str(pr), "--json", "isDraft", "-q", ".isDraft"], timeout=60
         )
     except (OSError, subprocess.SubprocessError):
         return None
+    if not done.ok:
+        return None
     answer = done.stdout.strip().lower()
-    return {"true": True, "false": False}.get(answer) if done.returncode == 0 else None
+    return {"true": True, "false": False}.get(answer)
 
 
 def main(argv: list[str] | None = None) -> int:
