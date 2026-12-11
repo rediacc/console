@@ -751,7 +751,7 @@ def main(argv) -> int:
     if len(argv) == 3 and argv[0] == "--solo":
         return _solo_main(argv[1], argv[2])
     sys.stderr.write(
-        "usage: python3 -m rediacc_ci.dev.land_confirm --solo <jobs.json> <out.json>\n"
+        "usage: PYTHONPATH=.ci python3 -m rediacc_ci.dev.land_confirm --solo <jobs.json> <out.json>\n"
     )
     return 2
 

@@ -1,6 +1,6 @@
 """Land one private/account commit that adds drizzle migrations, renumbering a migration whose number HEAD already holds.
 
-    python3 -m rediacc_ci.dev.land_migrations [--repo <account checkout>] [--records <dir>] [--bench-unapplied <tag>]... <sha>
+    PYTHONPATH=.ci python3 -m rediacc_ci.dev.land_migrations [--repo <account checkout>] [--records <dir>] [--bench-unapplied <tag>]... <sha>
 
 PLAN-landing-all D3 (box MG1). Two lease writers working in parallel both take the next free migration number, so the second one to land collides with the first (2026-12-03: two writers both numbered 0188 and the lead renumbered one by hand, d47f3485). This module is the lander's step for such a pick: it applies the commit with `cherry-pick -n`, and when HEAD already holds a migration number the commit adds, it renames the migration to the next free number (max + 1), rewrites its journal entry (`tag`, `idx`, `when`), rewrites the old tag, a `migration NNNN` mention of the old number and an old `NNNN_snapshot` name in the lines the commit itself adds to its own paths, renames a `migration-NNNN-<slug>.test.ts` (and an added `drizzle/meta/NNNN_snapshot.json`), checks the journal oracle in process, and commits with the lease commit's message, author and a `(cherry picked from commit <sha>)` line, so the result reads as `cherry-pick -x` would. A free number is left as it is.
 

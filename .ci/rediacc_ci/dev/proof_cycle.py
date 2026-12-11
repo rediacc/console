@@ -370,8 +370,8 @@ def run_vm(tree, sha, sides=None):
 
 def vm_full_command(tree, sha):
     """The full pinned vm:check of the snapshot, every phase, as one pasteable line."""
-    env = "PYTHONPATH=.ci %s=%s" % (paths.ROOT_ENV, shlex.quote(str(tree)))
-    return "cd %s && %s python3 -m rediacc_ci.drills.vm_check --commit %s" % (
+    env = "%s=%s" % (paths.ROOT_ENV, shlex.quote(str(tree)))
+    return "cd %s && %s PYTHONPATH=.ci python3 -m rediacc_ci.drills.vm_check --commit %s" % (
         shlex.quote(str(tree)),
         env,
         sha,

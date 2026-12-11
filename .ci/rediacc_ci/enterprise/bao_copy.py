@@ -320,7 +320,7 @@ def main(
     ] = live_bao,
 ) -> int:
     parser = argparse.ArgumentParser(
-        prog="python3 -m rediacc_ci.enterprise.bao_copy",
+        prog="PYTHONPATH=.ci python3 -m rediacc_ci.enterprise.bao_copy",
         description="copy a Bitwarden project into OpenBao",
     )
     parser.add_argument("--project", required=True, help="the Bitwarden project id")

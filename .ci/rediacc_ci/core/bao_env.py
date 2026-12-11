@@ -1,10 +1,10 @@
 """OpenBao fetch and store for workstations and agents: the `bws_env` verbs against https://bao.rediacc.io.
 
-    python3 -m rediacc_ci.core.bao_env exec --profile P [--profile Q] -- CMD ARGS
-    python3 -m rediacc_ci.core.bao_env get NAME [--to-file PATH] [--as release|admin|pr]
-    python3 -m rediacc_ci.core.bao_env store-from-env [--as KIND] STORE > LOCAL ...
-    python3 -m rediacc_ci.core.bao_env store-from-env [--as KIND] --stdin NAME [--path KV_PATH]
-    python3 -m rediacc_ci.core.bao_env classes [archive|bin|admin|local|all] [--json]
+    PYTHONPATH=.ci python3 -m rediacc_ci.core.bao_env exec --profile P [--profile Q] -- CMD ARGS
+    PYTHONPATH=.ci python3 -m rediacc_ci.core.bao_env get NAME [--to-file PATH] [--as release|admin|pr]
+    PYTHONPATH=.ci python3 -m rediacc_ci.core.bao_env store-from-env [--as KIND] STORE > LOCAL ...
+    PYTHONPATH=.ci python3 -m rediacc_ci.core.bao_env store-from-env [--as KIND] --stdin NAME [--path KV_PATH]
+    PYTHONPATH=.ci python3 -m rediacc_ci.core.bao_env classes [archive|bin|admin|local|all] [--json]
 
 ONE CLIENT. The HTTP calls go through `.github/actions/bao-secrets/bao_client.py`, loaded by path, which is the client the CI action runs; a second client here would be a second answer to "how is OpenBao read" (the defect class the bws map gate exists for).
 

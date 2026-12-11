@@ -1,6 +1,6 @@
 """Boot an iOS simulator, install the simulator build, launch it and screenshot it (PLAN-ai-security-fixes-mobile, box MO7).
 
-    python3 -m rediacc_ci.testrun.ios_sim_smoke <App.app> <screenshot.png>
+    PYTHONPATH=.ci python3 -m rediacc_ci.testrun.ios_sim_smoke <App.app> <screenshot.png>
 
 macOS only (`xcrun simctl`). The device is the first available iPhone on the newest installed iOS runtime that has one (an older runtime is used when the newest lists no available iPhone), so a runner image refresh moves the device with it rather than failing on a hard-coded model name. The bundle id is read from the build's own Info.plist, never typed here. A launch that exits non-zero, or a launched pid that no `launchctl list` line for the bundle carries a few seconds after launch (a crash at start), fails the smoke. The simulator is shut down on every path.
 """
@@ -113,7 +113,7 @@ def run(app: str, screenshot: str) -> None:
 def main(argv: list[str]) -> int:
     if len(argv) != 2:
         print(
-            "usage: python3 -m rediacc_ci.testrun.ios_sim_smoke <App.app> <screenshot.png>",
+            "usage: PYTHONPATH=.ci python3 -m rediacc_ci.testrun.ios_sim_smoke <App.app> <screenshot.png>",
             file=sys.stderr,
         )
         return 2

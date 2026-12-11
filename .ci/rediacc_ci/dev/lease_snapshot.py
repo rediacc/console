@@ -1,8 +1,8 @@
 """The lease snapshot: one file naming each lease's changed and dirty paths, and whether a writer is still writing it, for the spawn guard (rail 6, operator rulings ASKED:2026-12-04T18:10Z).
 
-    python3 -m rediacc_ci.dev.lease_snapshot write [<checkout>] write <main>/.ci/cache/leases-snapshot.json, print its path
-    python3 -m rediacc_ci.dev.lease_snapshot write-coalesced [<checkout>] the same, one build at a time (what `spawn_write` runs)
-    python3 -m rediacc_ci.dev.lease_snapshot owns-check <lease> the commit side of `Owns: tbd`: the message on stdin
+    PYTHONPATH=.ci python3 -m rediacc_ci.dev.lease_snapshot write [<checkout>] write <main>/.ci/cache/leases-snapshot.json, print its path
+    PYTHONPATH=.ci python3 -m rediacc_ci.dev.lease_snapshot write-coalesced [<checkout>] the same, one build at a time (what `spawn_write` runs)
+    PYTHONPATH=.ci python3 -m rediacc_ci.dev.lease_snapshot owns-check <lease> the commit side of `Owns: tbd`: the message on stdin
 
 WHY A FILE. `.claude/rediacc_hooks/guards/block_writer_brief.py` refuses a writer whose Owns meet the paths of an unfinished lease. Reading every lease costs git calls per lease and tree (tens of seconds on a tree with ninety leases), and ten spawns in one message would queue past the chain's budget, so the guard reads this file and fails open, loudly, when it is missing or older than its window. `spawn_write(root)` is the one line a verb that changes a lease adds to refresh it in a detached process; `worktree lease`, `worktree commit` and `worktree land` call it once they succeed, and a refused verb starts no build; the guard reads the file as stale after its window. Concurrent spawns coalesce (`write_coalesced`): one build runs, and the spawns that arrive meanwhile leave a pending mark that makes it build once more.
 
@@ -460,7 +460,7 @@ def _dispatch(argv) -> int:
             return 1
         return 0
     sys.stderr.write(
-        "usage: python3 -m rediacc_ci.dev.lease_snapshot write|write-coalesced [<checkout>] | owns-check <lease tree>\n"
+        "usage: PYTHONPATH=.ci python3 -m rediacc_ci.dev.lease_snapshot write|write-coalesced [<checkout>] | owns-check <lease tree>\n"
     )
     return 2
 

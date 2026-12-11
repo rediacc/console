@@ -2971,7 +2971,9 @@ def cmd_queue(args, me, common, spawn=_spawn_drainer):
 def main(argv):
     if len(argv) == 3 and argv[1] == "--drain":
         return drain(argv[2])
-    sys.stderr.write("usage: python3 -m rediacc_ci.dev.land_queue --drain <git-common-dir>\n")
+    sys.stderr.write(
+        "usage: PYTHONPATH=.ci python3 -m rediacc_ci.dev.land_queue --drain <git-common-dir>\n"
+    )
     return 2
 
 

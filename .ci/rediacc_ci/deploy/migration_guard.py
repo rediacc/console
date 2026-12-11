@@ -340,7 +340,7 @@ def main(argv: list[str]) -> int:
     rest = [a for a in argv if a != "--headers-only"]
     if len(rest) != 2 or rest[0] != "scan":
         print(
-            "usage: python3 -m rediacc_ci.deploy.migration_guard scan [--headers-only] <migrations dir>",
+            "usage: PYTHONPATH=.ci python3 -m rediacc_ci.deploy.migration_guard scan [--headers-only] <migrations dir>",
             file=sys.stderr,
         )
         return 2
