@@ -102,7 +102,7 @@ def lease_then_land(_wl, git, path):
 
 def queue(wl, sig, agent, state="done", commits="-", close="nothing"):
     rows = PB.parse_tick(
-        "Report.\n\nTICK PLAN-fx.md#%s %s commits=%s landed=all owed=-\n  close: %s\n"
+        "Report.\nFLOOR verify-changed rc=0\nRED-FIRST none -- fixture\n\nTICK PLAN-fx.md#%s %s commits=%s landed=all owed=-\n  close: %s\n"
         % (sig, state, commits, close)
     )
     return PB.queue_ticks(wl.proj, ME, agent, rows, "x")[0]

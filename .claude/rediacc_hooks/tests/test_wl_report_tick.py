@@ -73,7 +73,7 @@ def test_the_documented_grammar_line_is_the_module_grammar():
 def test_capture_of_two_tick_lines_indexes_two_boxes(tmp_path):
     body = (
         "Both boxes done.\n\n"
-        "TICK PLAN-a.md#0123abcd done commits=abc1234 landed=all owed=-\n"
+        "FLOOR verify-changed rc=0\nRED-FIRST none -- fixture\nTICK PLAN-a.md#0123abcd done commits=abc1234 landed=all owed=-\n"
         "  close: nothing\n"
         "TICK PLAN-b.md#89abcdef partial commits=def5678,1234abc landed=C1 owed=C2:live\n"
         "  close: worklist.py --live-proof deadbeef agent/plans/PLAN-b.md 89abcdef --write\n"
@@ -131,7 +131,7 @@ def test_a_substantive_capture_with_a_shell_armed_is_indexed_armed_not_interim(t
 
 def _ticks(n, commits=1):
     return "".join(
-        "TICK PLAN-a.md#%08x done commits=%s landed=all owed=-\n  close: nothing\n"
+        "FLOOR verify-changed rc=0\nRED-FIRST none -- fixture\nTICK PLAN-a.md#%08x done commits=%s landed=all owed=-\n  close: nothing\n"
         % (0x10000000 + i, ",".join("%07x" % (0xA000000 + i * 16 + c) for c in range(commits)))
         for i in range(n)
     )

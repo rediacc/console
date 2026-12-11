@@ -23,6 +23,7 @@ The row's state is the word after the sig (`7692f2db partial`, `afa91934 H2 part
 
 from __future__ import annotations
 
+import dataclasses
 import json
 import re
 import subprocess
@@ -309,12 +310,63 @@ def _legacy(lines, body):
     return rows
 
 
+_FLOOR_RE = re.compile(r"^\s*FLOOR\s+verify-changed\s+rc=(\d+)\s*$", re.MULTILINE)
+_RED_FIRST_RE = re.compile(
+    r"^\s*RED-FIRST\s+(?:(?P<none>none)\s+--\s+(?P<why>\S.*)|(?P<test>\S+)\s+rc=(?P<rc>\d+)\s+at\s+(?P<sha>[0-9a-f]{7,40}))\s*$",
+    re.MULTILINE,
+)
+_GREEN_RE = re.compile(r"^\s*GREEN\s+rc=0\s+at\s+([0-9a-f]{7,40})\s*$", re.MULTILINE)
+_CONTEXT_RE = re.compile(r"^\s*CONTEXT\s+(\d+(?:\.\d+)?)\s*([kK]?)\s*$", re.MULTILINE)
+_NEXT_OK_RE = re.compile(r"^\s*NEXT-OK\s+(yes|no)\s*$", re.MULTILINE)
+
+
+def parse_floor(body):
+    """The verification-floor lines of one writer report (`.claude/commands/writers-now.md`, the report section).
+
+    Returns a dict: `floor_rc` (int or None), `red_first` (`"none"`, `"seen"` or None), `green` (bool), `context` (tokens as an int, or None) and `next_ok` (`"yes"`, `"no"` or None). A template line with a placeholder (`rc=<n>`) matches nothing, so the brief's own example never counts as evidence.
+    """
+    text = body or ""
+    floor = _FLOOR_RE.search(text)
+    red = _RED_FIRST_RE.search(text)
+    ctx = _CONTEXT_RE.search(text)
+    nxt = _NEXT_OK_RE.search(text)
+    return {
+        "floor_rc": int(floor.group(1)) if floor else None,
+        "red_first": None if not red else ("none" if red.group("none") else "seen"),
+        "green": bool(_GREEN_RE.search(text)),
+        "context": None if not ctx else int(float(ctx.group(1)) * (1000 if ctx.group(2) else 1)),
+        "next_ok": nxt.group(1) if nxt else None,
+    }
+
+
+def floor_missing(body):
+    """The reasons a report's floor evidence is short, else []: FLOOR absent or not rc=0, RED-FIRST absent, or a seen RED-FIRST with no `GREEN rc=0 at <sha>`."""
+    f = parse_floor(body)
+    out = []
+    if f["floor_rc"] is None:
+        out.append("no `FLOOR verify-changed rc=<n>` line")
+    elif f["floor_rc"] != 0:
+        out.append("FLOOR verify-changed rc=%d" % f["floor_rc"])
+    if f["red_first"] is None:
+        out.append("no `RED-FIRST` line")
+    elif f["red_first"] == "seen" and not f["green"]:
+        out.append("RED-FIRST seen but no `GREEN rc=0 at <sha>` line")
+    return out
+
+
 def parse_tick(body):
-    """The boxes one writer report names: TICK lines, else the legacy prose reader (module docstring)."""
+    """The boxes one writer report names: TICK lines, else the legacy prose reader (module docstring).
+
+    A `done` row of a grammar TICK line whose report lacks the floor evidence (`floor_missing`) is read as `partial`, so the pending-tick queue (`queue_ticks`, `--apply-ticks`) never ticks it in full. `present` rows and the legacy prose rows are left as written.
+    """
     text = body or ""
     lines = text.splitlines()
     rows = _tick_lines(lines)
     if rows or any(_TICK_SHAPE_RE.match(raw) for raw in lines):
+        if rows and floor_missing(text):
+            rows = [
+                dataclasses.replace(r, state="partial") if r.state == "done" else r for r in rows
+            ]
         return rows
     return _legacy(lines, text)
 

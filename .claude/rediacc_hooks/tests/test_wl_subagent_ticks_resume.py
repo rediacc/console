@@ -76,7 +76,7 @@ def mk_repo(root: pathlib.Path) -> str:
 
 def tick_rows(sig, state="done", commits="-", owed="-", close="nothing"):
     return PB.parse_tick(
-        "Report.\n\nTICK PLAN-fx.md#%s %s commits=%s landed=all owed=%s\n  close: %s\n"
+        "Report.\nFLOOR verify-changed rc=0\nRED-FIRST none -- fixture\n\nTICK PLAN-fx.md#%s %s commits=%s landed=all owed=%s\n  close: %s\n"
         % (sig, state, commits, owed, close)
     )
 
@@ -100,7 +100,7 @@ def test_queue_holds_done_and_present_rows_once_and_applied_retires_them(tmp_pat
     "body",
     [
         "TICK PLAN-fx.md#0123abcd partial commits=- landed=C1 owed=C2:live\n",
-        "TICK PLAN-fx.md#0123abcd done commits=- landed=all owed=C2:live\n",
+        "FLOOR verify-changed rc=0\nRED-FIRST none -- fixture\nTICK PLAN-fx.md#0123abcd done commits=- landed=all owed=C2:live\n",
         "TICK PLAN-fx.md#0123abcd untouched commits=- landed=- owed=-\n",
         # Legacy prose: the state is a guess, so nothing is queued.
         "TICK for agent/plans/PLAN-fx.md box `0123abcd` done in abc1234\n",
@@ -181,7 +181,9 @@ def test_subagent_stop_queues_the_reports_done_tick(tmp_path):
     proj = tmp_path / "proj"
     (proj / ".git").mkdir(parents=True)
     out = subagent_stop(
-        proj, tmp_path, "Done.\n\nTICK PLAN-fx.md#0123abcd done commits=abc1234 landed=all owed=-\n"
+        proj,
+        tmp_path,
+        "Done.\nFLOOR verify-changed rc=0\nRED-FIRST none -- fixture\n\nTICK PLAN-fx.md#0123abcd done commits=abc1234 landed=all owed=-\n",
     )
     assert out == ""
     rows = PB.pending_rows(proj, ME)
@@ -195,7 +197,7 @@ def test_subagent_stop_names_a_queue_that_cannot_be_written(tmp_path):
     """Review e31b42fa.2: a queue that raises costs the TICK rows but not silently: the stop-log row carries `tick_error` (type and message) and ticks=0, so a later reader can tell a lost tick from none; the control (a writable queue) logs an empty `tick_error`."""
     proj = tmp_path / "proj"
     (proj / ".git").mkdir(parents=True)
-    msg = "Done.\n\nTICK PLAN-fx.md#0123abcd done commits=abc1234 landed=all owed=-\n"
+    msg = "Done.\nFLOOR verify-changed rc=0\nRED-FIRST none -- fixture\n\nTICK PLAN-fx.md#0123abcd done commits=abc1234 landed=all owed=-\n"
     subagent_stop(proj, tmp_path, msg)
     assert stop_log(proj)[-1]["tick_error"] == ""
     blocked = PB.pending_path(proj, ME)

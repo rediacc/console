@@ -64,7 +64,8 @@ def test_mutation_without_the_block_a_kept_row_is_silent(wl):
 def test_a_refused_row_of_an_unknown_commit_is_named_too(wl):
     sig = base.seed(wl)
     rows = PB.parse_tick(
-        "TICK PLAN-fx.md#%s done commits=deadbeefcafe landed=all owed=-\n  close: x\n" % sig
+        "FLOOR verify-changed rc=0\nRED-FIRST none -- fixture\nTICK PLAN-fx.md#%s done commits=deadbeefcafe landed=all owed=-\n  close: x\n"
+        % sig
     )
     assert PB.queue_ticks(wl.proj, ME, AGENT, rows, "2026-01-01T00:00:00Z")
     out = stop(wl)
