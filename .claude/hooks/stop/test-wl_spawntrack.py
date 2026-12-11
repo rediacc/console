@@ -15,6 +15,7 @@ import pathlib
 import subprocess
 import sys
 import tempfile
+from typing import Any, cast
 
 import wl_checks
 import wl_spawntrack as ST
@@ -473,8 +474,8 @@ check(
 _lc_spec = importlib.util.spec_from_file_location(
     "lifecycle_t", _REAL.parents[2] / "rediacc_hooks" / "lifecycle.py"
 )
-lifecycle = importlib.util.module_from_spec(_lc_spec)
-_lc_spec.loader.exec_module(lifecycle)
+lifecycle = importlib.util.module_from_spec(cast("importlib.machinery.ModuleSpec", _lc_spec))
+cast("Any", _lc_spec).loader.exec_module(lifecycle)
 members = [m["command"] for m in lifecycle.PATTERNS["post-tool"]["members"]]
 check(
     "wiring: agent_spawn.py is a post-tool member",
