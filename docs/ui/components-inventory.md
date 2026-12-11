@@ -56,7 +56,7 @@ Raw grep hit counts (lines, whole tree including `components/ui`): `<table` 39, 
 
 - Canonical: components/ui/card.tsx
 - Duplicate files: 23
-- Grep: `grep -rlE --include=*.tsx --exclude-dir=__tests__ '(rounded-(lg|md|xl)[^"`]*border[^"`]*bg-card|border[^"`]*rounded-(lg|md|xl)[^"`]*bg-card|bg-card[^"`]*rounded-(lg|md|xl)[^"`]*border)' .` (run from `private/account/web/src`; 46 matching lines)
+- Grep: `grep -rlE --include=*.tsx --exclude-dir=__tests__ --exclude='*.test.tsx' '(rounded-(lg|md|xl)[^"`]*border[^"`]*bg-card|border[^"`]*rounded-(lg|md|xl)[^"`]*bg-card|bg-card[^"`]*rounded-(lg|md|xl)[^"`]*border)' .` (run from `private/account/web/src`; 46 matching lines)
 - Note: hand-rolled bordered rounded bg-card containers.
 - Duplicates:
   - `components/config/ApprovalKeySettings.tsx`
@@ -87,7 +87,7 @@ Raw grep hit counts (lines, whole tree including `components/ui`): `<table` 39, 
 
 - Canonical: components/ui/card.tsx
 - Duplicate files: 49
-- Grep: `grep -rlE --include=*.tsx --exclude-dir=__tests__ '<Card[^>]*className="[^"]*\bm[trblxy]?-[0-9]' .` (run from `private/account/web/src`; 90 matching lines)
+- Grep: `grep -rlE --include=*.tsx --exclude-dir=__tests__ --exclude='*.test.tsx' '<Card[^>]*className="[^"]*\bm[trblxy]?-[0-9]' .` (run from `private/account/web/src`; 90 matching lines)
 - Note: Card with a margin class; spacing must come from the parent gap.
 - Duplicates:
   - `components/EligibilityCard.tsx`
@@ -144,7 +144,7 @@ Raw grep hit counts (lines, whole tree including `components/ui`): `<table` 39, 
 
 - Canonical: components/data-table/DataTable.tsx
 - Duplicate files: 28
-- Grep: `grep -rlE --include=*.tsx --exclude-dir=__tests__ '<table' .` (run from `private/account/web/src`; 39 matching lines)
+- Grep: `grep -rlE --include=*.tsx --exclude-dir=__tests__ --exclude='*.test.tsx' '<table' .` (run from `private/account/web/src`; 39 matching lines)
 - Note: raw <table outside ui/table.tsx; crawl-controls fixture excluded.
 - Duplicates:
   - `components/PartnerOffersSection.tsx`
@@ -180,7 +180,7 @@ Raw grep hit counts (lines, whole tree including `components/ui`): `<table` 39, 
 
 - Canonical: components/ui/tabs.tsx
 - Duplicate files: 2
-- Grep: `grep -rlE --include=*.tsx --exclude-dir=__tests__ 'role="tab"' .` (run from `private/account/web/src`; 2 matching lines)
+- Grep: `grep -rlE --include=*.tsx --exclude-dir=__tests__ --exclude='*.test.tsx' 'role="tab"' .` (run from `private/account/web/src`; 2 matching lines)
 - Note: hand-rolled role=tab; SettingsShell nav is a vertical list.
 - Duplicates:
   - `components/console/palette/PaletteTabs.tsx`
@@ -190,7 +190,7 @@ Raw grep hit counts (lines, whole tree including `components/ui`): `<table` 39, 
 
 - Canonical: none
 - Duplicate files: 20
-- Grep: `grep -rlE --include=*.tsx --exclude-dir=__tests__ '<dl' .` (run from `private/account/web/src`; 18 matching lines)
+- Grep: `grep -rlE --include=*.tsx --exclude-dir=__tests__ --exclude='*.test.tsx' '<dl' .` (run from `private/account/web/src`; 18 matching lines)
 - Note: no shared component; raw dl plus local DetailRow, Field, Row, DetailList helpers.
 - Duplicates:
   - `components/ai/feedback/ReportBody.tsx`
@@ -325,7 +325,7 @@ Raw grep hit counts (lines, whole tree including `components/ui`): `<table` 39, 
 
 - Canonical: components/ui/skeleton.tsx (Loading in components/ui.tsx:205)
 - Duplicate files: 50
-- Grep: `grep -rlE --include=*.tsx --exclude-dir=__tests__ 'animate-spin|Loader2|animate-pulse' .` (run from `private/account/web/src`; 22 matching lines)
+- Grep: `grep -rlE --include=*.tsx --exclude-dir=__tests__ --exclude='*.test.tsx' 'animate-spin|Loader2|animate-pulse' .` (run from `private/account/web/src`; 22 matching lines)
 - Note: hand-rolled loading text (hand list) plus spinner and animate-pulse (grep).
 - Duplicates:
   - `components/NoticeBell.tsx`
@@ -398,7 +398,7 @@ Raw grep hit counts (lines, whole tree including `components/ui`): `<table` 39, 
 
 - Canonical: none (no ui/checkbox.tsx)
 - Duplicate files: 25
-- Grep: `grep -rlE --include=*.tsx --exclude-dir=__tests__ 'type="checkbox"' .` (run from `private/account/web/src`; 34 matching lines)
+- Grep: `grep -rlE --include=*.tsx --exclude-dir=__tests__ --exclude='*.test.tsx' 'type="checkbox"' .` (run from `private/account/web/src`; 34 matching lines)
 - Note: native checkboxes.
 - Duplicates:
   - `components/AgentGrantFields.tsx`
@@ -439,7 +439,7 @@ Raw grep hit counts (lines, whole tree including `components/ui`): `<table` 39, 
 
 - Canonical: components/ui/select.tsx (2 importers)
 - Duplicate files: 45
-- Grep: `grep -rlE --include=*.tsx --exclude-dir=__tests__ '<select' .` (run from `private/account/web/src`; 68 matching lines)
+- Grep: `grep -rlE --include=*.tsx --exclude-dir=__tests__ --exclude='*.test.tsx' '<select' .` (run from `private/account/web/src`; 68 matching lines)
 - Note: native selects.
 - Duplicates:
   - `components/AgentGrantFields.tsx`
@@ -492,7 +492,7 @@ Raw grep hit counts (lines, whole tree including `components/ui`): `<table` 39, 
 
 - Canonical: components/ui/button.tsx
 - Duplicate files: 63
-- Grep: `grep -rlE --include=*.tsx --exclude-dir=__tests__ '<button' .` (run from `private/account/web/src`; 116 matching lines)
+- Grep: `grep -rlE --include=*.tsx --exclude-dir=__tests__ --exclude='*.test.tsx' '<button' .` (run from `private/account/web/src`; 116 matching lines)
 - Note: raw <button; the crawl-controls fixture is excluded.
 - Duplicates:
   - `components/AchievementsCard.tsx`
@@ -571,7 +571,7 @@ Raw grep hit counts (lines, whole tree including `components/ui`): `<table` 39, 
 
 - Canonical: none (lib/format-date.ts does not exist)
 - Duplicate files: 99
-- Grep: `grep -rlE --include=*.tsx --exclude-dir=__tests__ 'toLocaleDateString|toLocaleString|Intl\.DateTimeFormat' .` (run from `private/account/web/src`; 204 matching lines)
+- Grep: `grep -rlE --include=*.tsx --exclude-dir=__tests__ --exclude='*.test.tsx' 'toLocaleDateString|toLocaleString|Intl\.DateTimeFormat' .` (run from `private/account/web/src`; 204 matching lines)
 - Note: 204 hits in 99 files include number toLocaleString; local helpers: pages/admin/Activity.tsx:32, pages/admin/RootApiTokens.tsx:38, components/settings/SignInSessions.tsx:51.
 - Duplicates:
   - `components/AchievementsCard.tsx`
