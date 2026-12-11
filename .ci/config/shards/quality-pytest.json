@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-10T20:19:37.979Z",
+  "generatedAt": "2026-12-11T09:04:26.860Z",
   "legs": [
     {
       "index": 1,
@@ -913,6 +913,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_agent_session_archival.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_archival_due.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_armed_standdown.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_background_wait.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_checks_context_marker.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_cite_extensions.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_claimcheck_format.py",
