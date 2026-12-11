@@ -542,6 +542,18 @@ CASES = [
         False,
         True,
     ),
+    (
+        "a heredoc running the Homebrew coreutils name g" + S + " 900 is refused",
+        "bash <<'EOF'\ng" + S + " 900\nEOF",
+        False,
+        True,
+    ),
+    (
+        "a commit message naming my_" + S + "_helper and a number is admitted",
+        "git commit -F - <<'EOF'\nraise my_" + S + "_helper 413\nEOF",
+        False,
+        False,
+    ),
     # --- review f445b5e0.3: an inert program that writes a pause, beside a run of what it wrote ---
     (
         "python heredoc writing a pause, then bash of the file, is refused",
