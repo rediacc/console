@@ -206,7 +206,16 @@ def decide(session, start, transcript=None, write=True, stale_hours=MASTER_STALE
     if kind == LANDING_TREE:
         return Verdict(LANDING, kind, tree, None, "", "the session stands in the landing tree")
     if kind == NO_REPO:
-        return Verdict(PEER, kind, tree, None, "", "no git repository above %s" % start)
+        # Undecidable, not a peer: with no repository there is no marker to read or write, so the role cannot be known, and an unknown role runs the full battery as before R61 rather than exiting unchecked (review 61ff0ae5.2).
+        return Verdict(
+            MASTER,
+            kind,
+            tree,
+            None,
+            "",
+            "no git repository above %s, so no master can be recorded; the full battery runs"
+            % start,
+        )
     rec, problem = read_marker(tree)
     if rec is not None and C.same_session(rec["session"], session):
         return Verdict(MASTER, kind, tree, rec, "", "the marker names this session")

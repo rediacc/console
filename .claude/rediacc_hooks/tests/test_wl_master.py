@@ -374,3 +374,33 @@ def test_a_peer_whose_liveness_record_cannot_be_written_still_exits_with_the_not
     assert "the liveness record" in said, said
     assert "was not written" in said, said
     assert "IsADirectoryError" in said, said
+
+
+def test_an_agent_stop_of_a_peer_session_exits_unblocked_and_the_masters_still_blocks(wl):
+    """A Stop event carrying `agent_id` is decided on the session that owns the agent (review 61ff0ae5.1): an agent of a peer session exits with the peer line and no block, and the same event shape under the master's session id is still blocked by the master's open item (the control)."""
+    assert wl.cli("--master-set", wlfix.ME).rc == 0
+    wl.add_item("- [ ] (%s) the master's own open work" % wlfix.ME)
+    wl.add_item("- [ ] (%s) the peer's own open work" % PEER)
+
+    def agent_event(sid):
+        ev = json.loads(wl.event(sid))
+        ev["agent_id"] = "a1b2c3d4e5f6"
+        return json.dumps(ev)
+
+    sid = wlfix.peer_id(PEER)
+    peer = wl.python([], stdin=agent_event(sid), env=wl.stop_env({"WORKLIST_SESSION_ID": sid}))
+    assert peer.decision == "allow", peer.out[:1500]
+    assert "Stop hook: %s is a peer, no check ran" % PEER in peer.out, peer.out[:1500]
+    master = wl.run(event=agent_event(wl.sid))
+    assert master.decision == "block", master.out[:1500]
+    assert "is a peer" not in master.out
+
+
+def test_a_start_with_no_repository_is_undecidable_and_runs_the_battery(tmp_path):
+    """No `.git` above the start: no marker can be read or written, so the role is unknown and the full battery runs, never an unchecked exit (review 61ff0ae5.2). The peer direction, a repository whose marker names another live session, is test_a_live_master_keeps_the_role_and_a_stale_one_hands_it_on."""
+    bare = tmp_path / "plain"
+    bare.mkdir()
+    v = MS.decide("bbbbbbbb-1111", str(bare))
+    assert v.kind == MS.NO_REPO
+    assert v.role == MS.MASTER, v
+    assert "the full battery runs" in v.why
