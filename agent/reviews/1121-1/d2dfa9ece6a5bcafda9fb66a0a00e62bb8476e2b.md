@@ -22,10 +22,10 @@ Body-Sig: c7d1154f4850c72a
 Anchor: in-diff
 Claim: `_stdin_python_is_inert` returns True as soon as any one heredoc is an inert Python program, so `if bodies and _stdin_python_is_inert(cmd, cwd): bodies = []` empties the scan for every heredoc in the command; a prose or shell heredoc beside a Python one (the test row at test-block_long_sleep.py line 384 expecting refusal) then has its real pause admitted, which breaks the 2026-08-25 ruling.
 Class: security
-Resolution: not-a-bug | reviewed commit d2dfa9ec is not on this branch: not an ancestor of HEAD, and no commit of aa829a19dcce2534ae162593186c4cbee33c2fa1..HEAD carries its patch-id or a cherry-pick line naming it -- the reviewed guard never reached 1121-1; the branch guard since afdcd8610f judges each heredoc alone, and regression rows land in lease d778be9d-1282 (dddcc99e9a, entry 1211) | d778be9d 2026-12-10T04:21:07Z
+Resolution: not-a-bug | reviewed commit d2dfa9ec is not on this branch: not an ancestor of HEAD, and no commit of aa829a19dcce2534ae162593186c4cbee33c2fa1..HEAD carries its patch-id or a cherry-pick line naming it -- .claude/rediacc_hooks/guards/block_long_sleep.py:1 reviewed commit is a pre-refresh lease sha, never on the branch; its landed successor f72d797f56 carries Fixes-Review: d2dfa9ec.1 | d778be9d 2026-12-11T18:16:57Z
 
 ### d2dfa9ec.2 [medium] .claude/rediacc_hooks/guards/block_long_sleep.py:340
 Anchor: in-diff
 Claim: The docstring says the function is True only when every heredoc body is inert Python and that a non-Python heredoc fails 'the parse of the joined text', but the code returns True on the first inert Python stdin run and never joins the bodies.
 Class: doc-contradicts-code
-Resolution: open
+Resolution: not-a-bug | reviewed commit d2dfa9ec is not on this branch: not an ancestor of HEAD, and no commit of aa829a19dcce2534ae162593186c4cbee33c2fa1..HEAD carries its patch-id or a cherry-pick line naming it -- .claude/rediacc_hooks/guards/block_long_sleep.py:1 reviewed commit is a pre-refresh lease sha, never on the branch; its landed successor f72d797f56 carries Fixes-Review: d2dfa9ec.2 | d778be9d 2026-12-11T18:17:55Z
