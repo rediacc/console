@@ -82,6 +82,29 @@ def test_heavy_run_from_the_main_checkout_gets_memory_limits_only():
     assert note is None
 
 
+def test_heavy_run_with_the_cpu_weight_env_carries_it():
+    argv, _, _ = _plan(
+        ["sh", "-c", "tsx run.ts"],
+        pathlib.Path("/repo"),
+        {"A": "b", "REDIACC_SCOPE_CPU_WEIGHT": "1000"},
+        heavy=True,
+    )
+    assert _props(argv) == ["CPUWeight=1000", *FAKE_LIMITS]
+
+
+@pytest.mark.parametrize("bad", ["0", "10001", "-5", "abc", "1.5", "1e3"])
+def test_an_invalid_cpu_weight_is_refused_by_name(bad):
+    with pytest.raises(ValueError, match="REDIACC_SCOPE_CPU_WEIGHT"):
+        _plan(
+            ["sh", "-c", "x"], pathlib.Path("/repo"), {"REDIACC_SCOPE_CPU_WEIGHT": bad}, heavy=True
+        )
+
+
+def test_a_lease_run_keeps_weight_20_whatever_the_env_says():
+    argv, _, _ = _plan(env={**BUS, "REDIACC_SCOPE_CPU_WEIGHT": "1000"}, heavy=True)
+    assert _props(argv)[0] == "CPUWeight=20"
+
+
 def test_control_the_same_run_without_heavy_is_unchanged():
     argv, env, note = _plan(["sh", "-c", "tsx run.ts"], pathlib.Path("/repo"), {"A": "b"})
     assert argv == ["sh", "-c", "tsx run.ts"]

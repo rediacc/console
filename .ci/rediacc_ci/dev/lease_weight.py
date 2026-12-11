@@ -36,6 +36,8 @@ NOT_LEASES = ("landing",)
 # The core split (module docstring, CORE SPLIT): the slice every scope of the heavy pool joins through `systemd-run --slice`.
 HEAVY_SLICE = "rediacc-heavy.slice"
 QUICK_WEIGHT = 1000
+# A heavy run outside a lease takes its CPUWeight from this variable when set (the land batch's gate cycle and blame runs).
+CPU_WEIGHT_ENV = "REDIACC_SCOPE_CPU_WEIGHT"
 QUICK_ENTRY = "scripts/ci-runner/quick-clone.ts"
 PROOF_VERB = ("worktree", "proof")
 # Set on a proof run once it is placed (or found unplaceable), so run.sh's re-exec of that run happens once.
@@ -152,6 +154,16 @@ def memory_limits(env, mem_total):
             continue
         props.append("%s=%s" % (name, value))
     return props + list(OOMD) if props else props
+
+
+def env_cpu_weight(env):
+    """The CPUWeight from `REDIACC_SCOPE_CPU_WEIGHT`: an integer 1..10000, or None when unset. Raises ValueError on anything else."""
+    value = env.get(CPU_WEIGHT_ENV, "").strip()
+    if not value:
+        return None
+    if not (value.isascii() and value.isdigit() and 1 <= int(value) <= 10000):
+        raise ValueError("%s=%r is not an integer from 1 to 10000" % (CPU_WEIGHT_ENV, value))
+    return int(value)
 
 
 def has_bus(env):
@@ -350,6 +362,7 @@ def plan(
     else:
         tail = "; running without a memory cap"
     memory = memory_limits(env, mem_total)
+    env_weight = None if lease else env_cpu_weight(env) if heavy else None
     uncapped = (
         None
         if memory
@@ -357,7 +370,7 @@ def plan(
     )
     if uncapped and not lease:
         return list(argv), env, uncapped + "; running unscoped"
-    needed = (("cpu",) if lease else ()) + (("memory",) if memory else ())
+    needed = (("cpu",) if lease or env_weight else ()) + (("memory",) if memory else ())
     runner = which("systemd-run")
     if not runner:
         return list(argv), env, "lease_weight: systemd-run not found" + tail
@@ -375,6 +388,8 @@ def plan(
     weight = [WEIGHT] if lease else []
     if cpus and heavy and any(a.endswith(QUICK_ENTRY) for a in argv):
         weight = ["CPUWeight=%d" % QUICK_WEIGHT]
+    if env_weight:
+        weight = ["CPUWeight=%d" % env_weight]
     notes = [n for n in (uncapped, pool_note) if n]
     return _scope(runner, pool_slice, weight + cpus + memory, argv), env, "\n".join(notes) or None
 
