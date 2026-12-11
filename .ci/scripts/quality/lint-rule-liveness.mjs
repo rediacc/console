@@ -701,6 +701,17 @@ const BIOME_PLUGIN_FIXTURES = [
   },
 ];
 
+// Specimens a plugin must stay SILENT on: IndexedDB's `IDBDatabase.transaction()` in the browser bundle is not a D1 transaction.
+const BIOME_PLUGIN_SILENT_FIXTURES = [
+  {
+    plugin: 'no-d1-transaction',
+    file: 'private/account/web/src/__biome_plugin_silent_idb.ts',
+    mode: 'create',
+    code: "export function __biomePluginSilentIdb(db: IDBDatabase) {\n  return db.transaction(['store'], 'readwrite');\n}\n",
+    message: 'db.transaction() is not supported on D1. Use sequential awaited operations instead.',
+  },
+];
+
 /** What a catch block was handed, as text: its `message` when it has one, else the value itself (a throw can be anything). */
 function thrownMessage(thrown) {
   return String(thrown?.message ?? thrown);
@@ -780,9 +791,19 @@ async function probeBiomePlugins(gritPlugins) {
       if (refusal) missingDirs.push(refusal);
       else planted.push(fx);
     }
+    const silent = [];
+    for (const fx of BIOME_PLUGIN_SILENT_FIXTURES) {
+      const refusal = await plantInMirror(mirrorRoot, fx);
+      if (refusal) missingDirs.push(refusal);
+      else silent.push(fx);
+    }
     const result = biomeLintJson(mirrorRoot);
     for (const fx of planted) {
       if (!pluginFired(result, fx.file, fx.message)) dead.push(fx.plugin);
+    }
+    for (const fx of silent) {
+      if (pluginFired(result, fx.file, fx.message))
+        dead.push(`${fx.plugin} (fired on a silent specimen at ${fx.file})`);
     }
   } finally {
     await fs.promises.rm(mirrorRoot, { recursive: true, force: true });

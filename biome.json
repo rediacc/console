@@ -131,7 +131,7 @@
   "plugins": [
     {
       "path": "biome-plugins/no-d1-transaction.grit",
-      "includes": ["**/private/account/**"]
+      "includes": ["**/private/account/**", "!**/private/account/web/**"]
     },
     {
       "path": "biome-plugins/no-route-db-dynamic-import.grit",
