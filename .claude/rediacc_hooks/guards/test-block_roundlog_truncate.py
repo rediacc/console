@@ -118,6 +118,27 @@ CASES = [
         "python3 - <<'PY'\nimport glob\nfor p in glob.glob('/home/u/console/**', recursive=True):\n    open(p, 'w').write('')\nPY",
         True,
     ),
+    # #d326d362: a glob literal that is only an operand of a comparison (`'**' not in i`) is a substring test, not a glob. The first was refused (rc 2) at 63e4b302d, a writer's biome.json filter writing a temp file; the rest keep the log in play and stay refused.
+    (
+        "a double star compared in a program writing a temp file",
+        "python3 - <<'EOF'\nimport json, tempfile\nT = tempfile.mkdtemp()\nd = json.load(open('biome.json'))\nv = [i for i in d.get('files', {}).get('includes', []) if '**' not in i]\nopen(T+'/x','w').write(json.dumps(v))\nEOF",
+        False,
+    ),
+    (
+        "a double star compared in a program writing the round log",
+        "python3 - <<'EOF'\nimport json, os\nT = os.path.expanduser('~/.claude/projects/p/reports/pr-babysit-1008-1.md')\nv = [i for i in ['a'] if '**' not in i]\nopen(T,'w').write(json.dumps(v))\nEOF",
+        True,
+    ),
+    (
+        "a double star compared and globbed",
+        "python3 - <<'EOF'\nimport glob, tempfile\nT = tempfile.mkdtemp()\nfor p in glob.glob('**', recursive=True):\n    if '**' not in p:\n        open(p, 'w').write('')\nEOF",
+        True,
+    ),
+    (
+        "a double star handed to a containment test that globs",
+        "python3 - <<'EOF'\nimport glob\nclass G:\n    def __contains__(self, p):\n        return [open(f, 'w') for f in glob.glob(p, recursive=True)]\nprint('**' in G())\nEOF",
+        True,
+    ),
     # #6fdc7136: a program held as DATA in a string literal is not a write. The first control is the live probe (refused rc 2 on 2026-11-10: the quote regex read `'*.md'` out of the triple-quoted program as a literal of its own); the refusals make the same call for real.
     (
         "a write call held in a triple-quoted literal",
