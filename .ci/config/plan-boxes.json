@@ -3645,7 +3645,7 @@
       "done_sigs": []
     },
     "agent/plans/PLAN-machine-access-approvals.md": {
-      "status": "proposed",
+      "status": "approved",
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
@@ -6888,6 +6888,27 @@
         "ee8439c8",
         "f8de6e03"
       ]
+    },
+    "agent/plans/PLAN-writer-chains-and-floor.md": {
+      "status": "approved",
+      "owner": "d778be9d",
+      "folder": "agent/plans",
+      "moved_at": "",
+      "open": 10,
+      "done": 0,
+      "open_sigs": [
+        "4012004c",
+        "595e4cd4",
+        "65406b98",
+        "7ae9c250",
+        "95d4effc",
+        "a92f8fe9",
+        "c8feb8c2",
+        "d147c66f",
+        "f058bf50",
+        "fcf499cd"
+      ],
+      "done_sigs": []
     },
     "agent/plans/PLAN-www-bundle-determinism.md": {
       "status": "compacted",
