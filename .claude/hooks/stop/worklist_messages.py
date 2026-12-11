@@ -453,7 +453,7 @@ V_WAKE_TIMER = (
     "timer before it fires):\n"
     "    %s\n"
     "It sleeps, then exits with the open worklist and the order to check each task, and that exit is "
-    "the wake-up. A second start while one is live prints ALREADY ARMED and exits, so arming twice is "
+    "the wake-up. A second start while one is live prints ALREADY ARMED and waits for it, exiting when it does, so arming twice is "
     "harmless."
 )
 

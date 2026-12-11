@@ -5,7 +5,7 @@ waits on are both stuck with no one looking. The hook's own 15-minute check-in (
 
 THE TIMER IS ONE MORE BACKGROUND TASK, one that is guaranteed to exit. Run in the background, it sleeps (WAKE_DEFAULT_MIN by default), then prints where to look and exits, and the harness's exit notification is the wake-up. The Stop hook requires one whenever it allows a stop with other background work still running (`wl_checks`, key `wake-timer`).
 
-ONE PER SESSION, enforced at the OS level and not by convention. The lock is `<tmp>/claude-worklist/wake/<me>.json`, created with O_CREAT|O_EXCL and holding the timer's pid. A second start while a live timer holds it prints ALREADY ARMED and exits at once, so the OS never carries two sleeping timers for one session. A lock whose pid is gone, or is not a wl_wake process, is stale and replaced.
+ONE PER SESSION, enforced at the OS level and not by convention. The lock is `<tmp>/claude-worklist/wake/<me>.json`, created with O_CREAT|O_EXCL and holding the timer's pid. A second start while a live timer holds it extends that timer if its own sleep is longer, then WAITS for the live timer and exits with it, printing one JOINED line, so the OS never carries two sleeping timers for one session. It must not exit at once: the harness wakes the session on ANY background exit, so an immediate ALREADY ARMED exit woke the session early on every re-arm (operator 2026-12-11). The wait is bounded by the lock's `until` plus JOIN_GRACE_S, so a holder whose pid lingers cannot hold the duplicate forever. A lock whose pid is gone, or is not a wl_wake process, is stale and replaced.
 
   python3 .claude/hooks/stop/wl_wake.py <me> [--minutes N] [--owed-ok '<reason>']     (always with run_in_background, and a timeout of harness_timeout_ms(N))
 
@@ -37,6 +37,9 @@ WAKE_MAX_MIN = 110
 # The harness kills a background task at its `timeout`, 30 minutes when the call passes none, which is exactly WAKE_DEFAULT_MIN: a timer armed without a timeout was killed before it fired (2026-10-04, task bsbrweq7v). So every arm passes a timeout this far above the sleep.
 TIMEOUT_MARGIN_MIN = 10
 HARNESS_MAX_MS = 7200000
+# A duplicate start waits for the live timer to exit, never past the lock's `until` plus this grace (a stuck holder), polling every JOIN_POLL_S.
+JOIN_GRACE_S = 90.0
+JOIN_POLL_S = 5.0
 # A background task whose command runs this file is the session's timer, whatever arguments it carries.
 WAKER_RE = re.compile(r"\bwl_wake\.py\b")
 SESSION_RE = re.compile(r"^[0-9a-f]{8}$")
@@ -144,6 +147,23 @@ def extend(me: str, holder: dict, requested_until: float) -> dict:
         with contextlib.suppress(OSError):
             tmp.unlink(missing_ok=True)
         return dict(holder, extend_failed=requested_until)
+
+
+def join(me: str, holder: dict) -> float:
+    """Wait for the live timer `holder` to exit, so a duplicate start leaves when the timer does and not before (the harness wakes the session on any exit). Returns the epoch it stopped waiting.
+    The wait ends when the timer's pid is gone, or the lock no longer names it (released or replaced), or the lock's current `until` plus JOIN_GRACE_S has passed. `until` is re-read each poll, so a later extend lengthens the wait as it lengthens the timer."""
+    pid = holder.get("pid")
+    until = float(holder.get("until") or 0)
+    while True:
+        now = time.time()
+        current = read_lock(me)
+        if current is None or current.get("pid") != pid or not is_waker_pid(pid):
+            return now
+        with contextlib.suppress(TypeError, ValueError):
+            until = float(current.get("until"))
+        if now >= until + JOIN_GRACE_S:
+            return now
+        time.sleep(max(0.0, min(JOIN_POLL_S, until + JOIN_GRACE_S - now)))
 
 
 def dead_lock(me: str, now: float | None = None):
@@ -639,8 +659,13 @@ def main(argv) -> int:
         return 1
     if not taken:
         print(
-            "ALREADY ARMED: session %s's timer (pid %s) fires at %s; not starting a second one."
-            % (me, doc.get("pid"), _hhmm(float(doc.get("until") or 0)))
+            "ALREADY ARMED: session %s's timer (pid %s) fires at %s; not starting a second one, waiting for it."
+            % (me, doc.get("pid"), _hhmm(float(doc.get("until") or 0))),
+            flush=True,
+        )
+        ended = join(me, doc)
+        print(
+            "JOINED: session %s's timer (pid %s) ended at %s" % (me, doc.get("pid"), _hhmm(ended))
         )
         return 0
     atexit.register(release, me)

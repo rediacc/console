@@ -227,7 +227,7 @@ def run(ev):
         "Without --minutes the sleep is at most %d minutes (shorter when a /writers-now round falls\n"
         "due sooner) and needs timeout %d; with --minutes N the timeout is\n"
         "(N + %d) * 60000 ms, at most %d (wl_wake.harness_timeout_ms). One timer per session:\n"
-        "a second start prints ALREADY ARMED and exits.\n"
+        "a second start prints ALREADY ARMED and waits for the live timer, exiting with it.\n"
         % (
             form,
             need,
