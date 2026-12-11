@@ -17,8 +17,14 @@ import subprocess
 import sys
 import tempfile
 import time
+from typing import cast
 
 import wl_pollwait as P
+
+
+def _cond(text: str) -> dict:
+    return cast("dict", P.condition(text))
+
 
 REPO = pathlib.Path(__file__).resolve().parents[3]
 
@@ -117,7 +123,7 @@ ck(
     w and w["argv"] is None and "grep" in w["text"],
     w,
 )
-u = P.condition("while ! curl -sf http://x/health; do %s 5; done" % NAP)
+u = _cond("while ! curl -sf http://x/health; do %s 5; done" % NAP)
 ck(
     "an arbitrary while head is named and left unevaluated",
     u and u["argv"] is None and "curl" in u["text"],
@@ -127,14 +133,14 @@ ck(
 print("== 2. EVALUATION, BOUNDED AND ALLOWLISTED ==")
 ck(
     "a git condition no commit carries reads no match",
-    P.evaluate(P.condition(GIT_MISS)) == "no match now",
+    P.evaluate(_cond(GIT_MISS)) == "no match now",
 )
 ck(
     "control: a git condition a commit carries reads matches",
-    P.evaluate(P.condition(GIT_HIT)) == "matches now",
+    P.evaluate(_cond(GIT_HIT)) == "matches now",
 )
-g_hit = P.condition(loop("grep -q READY %s && echo" % marker))
-g_miss = P.condition(loop("grep -q NEVER %s && echo" % marker))
+g_hit = _cond(loop("grep -q READY %s && echo" % marker))
+g_miss = _cond(loop("grep -q NEVER %s && echo" % marker))
 ck(
     "grep -q on a file without the pattern reads no match",
     P.evaluate(g_miss) == "no match now",
@@ -150,14 +156,14 @@ ck(
     P.evaluate(u).startswith("unevaluated: "),
     P.evaluate(u),
 )
-inj = P.condition(loop("git -C %s log --grep 'x; touch %s' --oneline" % (repo, pwned)))
+inj = _cond(loop("git -C %s log --grep 'x; touch %s' --oneline" % (repo, pwned)))
 P.evaluate(inj)
 ck(
     "a pattern carrying shell text is ONE argument and never runs",
     not pwned.exists() and inj["argv"][-1] == "--grep=x; touch %s" % pwned,
     inj,
 )
-out = P.condition(loop("git -C %s log --output=%s --grep z" % (repo, pwned)))
+out = _cond(loop("git -C %s log --output=%s --grep z" % (repo, pwned)))
 ck(
     "a git log argument outside the allowlist is refused, not forwarded",
     out["argv"] is None and "--output" in out["why"],
@@ -168,7 +174,7 @@ ck("control: the refused --output never wrote its file", not pwned.exists())
 var = P.condition(loop('git -C "$TREE" log --grep z'))
 ck(
     "a repository path from a variable is unevaluated",
-    P.evaluate(var).startswith("unevaluated: "),
+    P.evaluate(cast("dict", var)).startswith("unevaluated: "),
     var,
 )
 t0 = time.time()
@@ -310,7 +316,7 @@ for redir in ("2>/dev/null", ">/dev/null", "2>&1", ">/dev/null 2>&1"):
 r = P.condition(until_grep(str(logdir / "y.log")))
 ck(
     "control: the same stripped shape on a file without the line reads no match",
-    P.evaluate(r) == "no match now",
+    P.evaluate(cast("dict", r)) == "no match now",
     r,
 )
 r = P.condition(until_grep(str(logdir / "x.log")))
@@ -359,14 +365,14 @@ r = P.condition(
 )
 ck(
     "a resolved file that does not exist yet reads no match, naming the absence",
-    P.evaluate(r) == "no match now (the file does not exist yet)",
+    P.evaluate(cast("dict", r)) == "no match now (the file does not exist yet)",
     r,
 )
 os.chmod(logdir / "y.log", 0)
 r = P.condition(
     "L=%s; until grep -q %s $L 2>/dev/null; do %s 30; done" % (logdir / "y.log", BATCH, NAP)
 )
-unreadable = P.evaluate(r)
+unreadable = P.evaluate(cast("dict", r))
 os.chmod(logdir / "y.log", 0o644)
 ck(
     "control: an existing file grep cannot read stays unevaluated",
