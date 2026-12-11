@@ -8,8 +8,11 @@
  *   2. pytest: any changed `.py` runs the test files that import a changed file, import a module that imports it (one hop, never the transitive closure), or name it in their own literals; a changed test runs itself (`narrowPytest`). The import graph comes from `rediacc_ci.pytest_impact`'s map (run first so its cache is fresh), not a copy of its parser. Its own selection is the CI one and follows the transitive closure: one `.claude/hooks/stop` file reached 545 of 1292 test files through `wl_core`, which the CI selector calls FULL. Above PYTEST_CAP files the one-hop level is dropped; still above it the step says TOO BROAD, names the command to run, and is skipped. pytest runs through the repo's uv-tools pytest with the repo's addopts (`--dist loadgroup`) and `-n` workers; there is no `python3 -m pytest` fallback, since the system python has no pytest.
  *      The tests named after a changed module run too (`ownTests`: `test_<stem>.py`, `test_<stem>_*.py`, `test-<stem>` then `.`, `_` or `-`, and `test_<pkg>_<stem>.py`, `test_<pkg>_<stem>_*.py` for `.ci/rediacc_ci/<pkg>/<stem>.py`), since a test may reach its module only through a subprocess or a path the map cannot read.
  *   2b. hook scripts: the colocated `test-*.py` control scripts under `.claude/hooks/` and `.claude/rediacc_hooks/` (outside its `tests/` pytest root) are run as subprocesses by test_hooks_delegates.py and check:ci-guard-mutations, never imported, so the pytest-impact map never lists them and a hook-only change once planned a pytest step that selected nothing (NOTHING RAN, lease d778be9d-1536). A changed script runs itself; a changed hook module runs its `test-<stem>.py`, the scripts that import it, and the scripts that name it; a module none of them reaches runs its directory's first scripts (`hookScriptsFor`). Each runs once under the toolchain python with a private TMPDIR, as test_hooks_delegates.py runs it.
- *   3. typecheck: one `tsc --noEmit` per touched project, through an incremental buildinfo in CACHE_DIR (typecheck-incremental.ts). A package-less file touches no project.
+ *   3. typecheck: one `tsc --noEmit` per touched project, through an incremental buildinfo in the checkout's typecheck cache directory (typecheck-cache-dir.ts). A package-less file touches no project. In a project that is ESM under NodeNext (`type: module`), a relative import without its `.js` is a TS2835 here.
  *   4. gate: a changed `.ci/config/` file that a registered gate lists in its traced `paths` (scripts/ci-runner/gates.lock.json) runs that gate's registered `run` command, so a lease that only edits a gate's config is verified by the gate that reads it.
+ *   5. style: one `biome check` over the changed JS/TS files that exist, import order (`source/organizeImports`) and format only, never writing; the linter stays off so the step reports what `check:ci-import-order` and the formatter would, not every lint rule.
+ *
+ * `VERIFY_CHANGED_ROOT` points the change set, vitest, typecheck, gate and style steps at another checkout (the controls drive a fixture repo through it); the pytest step always runs in the checkout holding this file. Unset, that checkout is verified.
  *
  * THE BOUND AND THE LOCK. The whole run has one deadline (`--timeout <s>`, default DEFAULT_TIMEOUT_S); every step runs under coreutils `timeout`, which signals the step's whole process group (xdist workers included), and a step that passes the deadline, or one never started because of it, ends the run as NOT FINISHED with rc 124. One run per tree: a lock in the per-user lock dir (never the temp dir, never TMPDIR-dependent; `lockDir`), keyed by the tree's git dir, refuses a second copy while the first one's pid is alive.
  *
@@ -23,9 +26,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isEntryPoint } from '../lib/entry-point.js';
 import { grantedCores } from './lease-client';
-import { CACHE_DIR, cacheFile } from './typecheck-cache-dir';
+import { cacheDirFor, cacheFile } from './typecheck-cache-dir';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const ROOT_ENV = 'VERIFY_CHANGED_ROOT';
 
 /** Packages whose tests run under their own vitest config (the root config refuses to run). */
 const VITEST_PACKAGES = ['packages/cli', 'packages/shared', 'packages/provisioning'] as const;
@@ -48,7 +52,8 @@ export type Step =
   | { kind: 'pytest'; label: string }
   | { kind: 'script'; label: string; scripts: string[] }
   | { kind: 'typecheck'; label: string; config: string }
-  | { kind: 'gate'; label: string; run: string };
+  | { kind: 'gate'; label: string; run: string }
+  | { kind: 'style'; label: string; files: string[] };
 
 /** A changed file mapped to the `run` commands of the gates that read it. */
 export type GateReaders = ReadonlyMap<string, readonly string[]>;
@@ -61,6 +66,8 @@ const ACCOUNT_LOCALE_RE = /^private\/account\/web\/src\/i18n\/locales\/.+\.json$
 const ACCOUNT_WEB = 'private/account/web';
 
 const TS_RE = /\.(ts|tsx|mts)$/;
+/** The files biome formats and orders imports in (biome.json `files.includes` narrows further; `--no-errors-on-unmatched` skips the rest). */
+const STYLE_RE = /\.(ts|tsx|mts|js|mjs|cjs)$/;
 const TEST_RE = /\.test\.(ts|tsx)$/;
 /** A tsconfig or a package manifest changes how its project typechecks as surely as a source file does. */
 const PROJECT_CONFIG_RE = /(^|\/)(tsconfig[^/]*\.json|package\.json)$/;
@@ -231,7 +238,7 @@ function put(map: Map<string, Set<string>>, key: string, value: string): void {
   map.set(key, (map.get(key) ?? new Set()).add(value));
 }
 
-/** The plan for a change set: vitest steps per package, one pytest step when a `.py` changed, one step for the hook control scripts it reaches, one typecheck per touched project. */
+/** The plan for a change set: vitest steps per package, one pytest step when a `.py` changed, one step for the hook control scripts it reaches, one typecheck per touched project, one gate per config reader, one style step over the changed JS/TS files that exist. */
 export function planSteps(
   changed: readonly string[],
   exists: (p: string) => boolean,
@@ -243,6 +250,7 @@ export function planSteps(
   const direct = new Map<string, Set<string>>();
   const related = new Map<string, Set<string>>();
   const touched = new Set<string>();
+  const styled: string[] = [];
   let anyPy = false;
   let anyAccountLocale = false;
   for (const file of [...changed].sort((a, b) => a.localeCompare(b))) {
@@ -251,6 +259,7 @@ export function planSteps(
     if (file.startsWith(GATE_CONFIG_PREFIX))
       for (const run of readers.get(file) ?? []) gates.add(run);
     if (ACCOUNT_LOCALE_RE.test(file)) anyAccountLocale = true;
+    if (STYLE_RE.test(file) && exists(file)) styled.push(file);
     const project = projectOf(file);
     if (project && (TS_RE.test(file) || PROJECT_CONFIG_RE.test(file))) touched.add(project.config);
     const pkg = VITEST_PACKAGES.find((p) => file.startsWith(`${p}/`));
@@ -297,6 +306,12 @@ export function planSteps(
     steps.push({ kind: 'typecheck', label: `typecheck ${config}`, config });
   for (const run of [...gates].sort((a, b) => a.localeCompare(b)))
     steps.push({ kind: 'gate', label: `gate ${run}`, run });
+  if (styled.length > 0)
+    steps.push({
+      kind: 'style',
+      label: `style biome import order + format (${styled.length} file(s))`,
+      files: styled,
+    });
   return steps;
 }
 
@@ -876,6 +891,7 @@ export function runPytest(
 
 function execute(
   step: Step,
+  root: string,
   changed: readonly string[],
   deadline: number,
   base?: string
@@ -889,16 +905,30 @@ function execute(
   if (step.kind === 'pytest') return runPytest(changed, deadline, base);
   if (step.kind === 'script') return runHookScripts(step.scripts, deadline);
   let r: { rc: number; timedOut: boolean };
-  if (step.kind === 'gate') r = runBounded('bash', ['-c', step.run], REPO_ROOT, deadline);
-  else if (step.kind === 'vitest')
-    r = runBounded('npx', step.args, path.join(REPO_ROOT, step.cwd), deadline);
+  if (step.kind === 'gate') r = runBounded('bash', ['-c', step.run], root, deadline);
+  else if (step.kind === 'vitest') r = runBounded('npx', step.args, path.join(root, step.cwd), deadline);
+  else if (step.kind === 'style')
+    r = runBounded(
+      'npx',
+      [
+        'biome',
+        'check',
+        '--linter-enabled=false',
+        '--only=source/organizeImports',
+        '--no-errors-on-unmatched',
+        ...step.files,
+      ],
+      root,
+      deadline
+    );
   else {
-    fs.mkdirSync(CACHE_DIR, { recursive: true });
-    const info = cacheFile(step.config);
+    const cacheDir = cacheDirFor(root);
+    fs.mkdirSync(cacheDir, { recursive: true });
+    const info = cacheFile(step.config, cacheDir);
     r = runBounded(
       'npx',
       ['tsc', '--noEmit', '--incremental', '--tsBuildInfoFile', info, '-p', step.config],
-      REPO_ROOT,
+      root,
       deadline
     );
   }
@@ -983,7 +1013,7 @@ function pidAlive(pid: number): boolean {
   }
 }
 
-export function main(argv: string[]): number {
+export function main(argv: string[], root: string = REPO_ROOT): number {
   if (!argv.includes('--changed')) {
     process.stderr.write(
       'usage: npx tsx scripts/ci-runner/verify-changed.ts --changed [--base <ref>] [--timeout <s>] [--dry-run]\n'
@@ -1002,13 +1032,15 @@ export function main(argv: string[]): number {
     process.stderr.write('--timeout needs a whole number of seconds above 0\n');
     return 2;
   }
-  const changed = changedFiles(base);
+  const changed = changedFiles(base, root);
   const steps = planSteps(
     changed,
-    (p) => fs.existsSync(path.join(REPO_ROOT, p)),
+    (p) => fs.existsSync(path.join(root, p)),
     gateReaders(path.join(REPO_ROOT, 'scripts/ci-runner/gates.lock.json')),
     hookScriptsIn()
   );
+  if (root !== REPO_ROOT)
+    process.stdout.write(`verify: root ${root} (set by ${ROOT_ENV}), not this checkout\n`);
   process.stdout.write(`verify: ${changed.length} changed file(s), ${steps.length} step(s)\n`);
   for (const f of changed) process.stdout.write(`  changed ${f}\n`);
   // An OK over zero steps would read as a verified unit while nothing ran.
@@ -1022,7 +1054,7 @@ export function main(argv: string[]): number {
     for (const s of steps) process.stdout.write(`  plan ${s.label}\n`);
     return 0;
   }
-  const gitDir = gitIn(REPO_ROOT, ['rev-parse', '--absolute-git-dir']).trim();
+  const gitDir = gitIn(root, ['rev-parse', '--absolute-git-dir']).trim();
   const lock = lockFile(gitDir);
   const held = takeLock(gitDir, process.pid);
   if (held !== true) {
@@ -1036,7 +1068,7 @@ export function main(argv: string[]): number {
     const results: Result[] = [];
     for (const step of steps) {
       const t0 = Date.now();
-      const r = execute(step, changed, deadline, base);
+      const r = execute(step, root, changed, deadline, base);
       results.push({ label: step.label, ms: Date.now() - t0, ...r });
     }
     for (const r of results)
@@ -1051,4 +1083,5 @@ export function main(argv: string[]): number {
   }
 }
 
-if (isEntryPoint(import.meta.filename)) process.exit(main(process.argv.slice(2)));
+if (isEntryPoint(import.meta.filename))
+  process.exit(main(process.argv.slice(2), process.env[ROOT_ENV] || REPO_ROOT));

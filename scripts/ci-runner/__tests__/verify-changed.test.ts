@@ -945,7 +945,7 @@ try {
 }
 
 // The style step end to end: a fixture repo with one NodeNext project, the real CLI pointed at it.
-// biome.json and node_modules come from this checkout (a symlink: `ln -sfn` semantics, the fixture link is its own); the fixture's files are the only change set.
+// biome.json, biome-plugins and node_modules come from this checkout (node_modules as a symlink, removed before the fixture directory is); the fixture's own files are the only change set.
 const FIXTURE_PROJECT = 'packages/e2e-tests';
 const fixtureTsconfig = JSON.stringify({
   compilerOptions: {
@@ -1001,6 +1001,14 @@ try {
   fs.copyFileSync(path.join(repoRoot, 'biome.json'), path.join(fixtureRoot, 'biome.json'));
   fs.symlinkSync(path.join(repoRoot, 'node_modules'), path.join(fixtureRoot, 'node_modules'));
   fs.writeFileSync(path.join(fixtureRoot, '.gitignore'), 'node_modules\n');
+  // biome.json names its plugins by relative path, and NodeNext reads a `.ts` file as CommonJS (extensionless imports pass) unless the package says `type: module`.
+  fs.cpSync(path.join(repoRoot, 'biome-plugins'), path.join(fixtureRoot, 'biome-plugins'), {
+    recursive: true,
+  });
+  fs.writeFileSync(
+    path.join(fixtureRoot, FIXTURE_PROJECT, 'package.json'),
+    JSON.stringify({ type: 'module' })
+  );
   fs.writeFileSync(path.join(fixtureRoot, FIXTURE_PROJECT, 'tsconfig.json'), fixtureTsconfig);
   sh(fixtureRoot, 'add', '.');
   sh(fixtureRoot, 'commit', '-q', '-m', 'base');
