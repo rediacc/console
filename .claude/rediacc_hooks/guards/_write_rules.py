@@ -397,3 +397,9 @@ def in_tree(landing, protected, *anchors):
         if here == root or here.startswith(root.rstrip("/") + "/"):
             return True
     return os.path.exists(os.path.join(root, ".git"))
+
+
+def registry_tree(norm, cwd):
+    """`in_tree` for a resolved `scripts/ci-runner/<file>` landing, judged against the cwd and CLAUDE_PROJECT_DIR (#8192e353: a fixture tree's lock is not the registry)."""
+    rel = "scripts/ci-runner/" + norm.rsplit("/", 1)[-1]
+    return in_tree(norm, rel, cwd, os.environ.get("CLAUDE_PROJECT_DIR", ""))

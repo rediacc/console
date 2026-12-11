@@ -184,25 +184,17 @@ def _display(pkg, ev):
 
 
 def _wrapped(item):
-    """The npm run a `lease_weight.py [--heavy] <root> <command...>` wrapper starts (#bf5218fc: `python3 .ci/rediacc_ci/dev/lease_weight.py --heavy . npm run -s check:ci-gen-gates` passed this guard and exited 1 silently), as a copy of the wrapper's run standing in `<root>` and carrying the inner words; None when `item` is no such wrapper or the inner command is not npm."""
-    argv = list(item.argv)
-    for k, word in enumerate(argv):
-        if shellscan._base(word) == "lease_weight.py":
-            rest = argv[k + 1 :]
-            break
-    else:
+    """The npm run inside `lease_weight.py [--heavy] <root> npm ...` (#bf5218fc: it passed this guard and exited 1 silently), as a copy of the wrapper's run standing in `<root>`; None when `item` is no such wrapper or the inner command is not npm."""
+    words = [w for w in item.argv if w != "--heavy"]
+    names = [shellscan._base(w) for w in words]
+    if "lease_weight.py" not in names:
         return None
-    if rest and rest[0] == "--heavy":
-        rest = rest[1:]
-    if len(rest) < 2 or shellscan._base(rest[1]) != "npm":
+    rest = words[names.index("lease_weight.py") + 1 :]
+    if len(rest) < 2 or shellscan._base(rest[1]) != "npm" or _dynamic(rest[0]):
         return None
     inner = copy.copy(item)
-    inner.name = rest[1]
-    inner.argv = rest[2:]
-    root = rest[0]
-    if _dynamic(root):
-        return None
-    inner.cwd = root if not item.cwd else os.path.join(item.cwd, root)
+    inner.name, inner.argv = rest[1], rest[2:]
+    inner.cwd = os.path.join(item.cwd or "", rest[0]) if item.cwd else rest[0]
     return inner
 
 
