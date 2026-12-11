@@ -180,11 +180,13 @@ def test_apply_picks_that_do_not_apply_alone_name_the_failed_pick(repo, tmp_path
 
 
 class _Lock:
+    released = 0
+
     def begin_check(self):
         pass
 
     def release(self):
-        pass
+        type(self).released += 1
 
     def take(self, _wait):
         return ""
@@ -248,6 +250,13 @@ def _halving_case(tmp_path, n, red_from, pinned="copy --at", base_status="ok"):
         gates, _Lock(), base, landed, delta, cycle, outcome, None, {}, {}, findings, runner
     )
     return got, probes, jobs, emitted, findings
+
+
+def test_a43284ad_the_blame_confirmation_holds_the_land_lock(tmp_path, monkeypatch):
+    """One landing per checkout (worklist a43284ad): the confirmation runs inside the batch's landing and never lets the land lock go, so no other land picks into the checkout meanwhile."""
+    monkeypatch.setattr(_Lock, "released", 0)
+    _halving_case(tmp_path, 4, red_from=2)
+    assert _Lock.released == 0, "the confirmation released the land lock"
 
 
 def test_halving_keeps_the_third_of_four_leases_in_at_most_three_runs(tmp_path):

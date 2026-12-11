@@ -680,7 +680,7 @@ def confirm(
     """The batch's call, right after `land_delta.settle`: `(outcome, own, selects)` once the contested new reds of `cycle` are confirmed, or the given `outcome` and `own` with `gates.selects` when no new red is blamed on two or more leases (nothing runs then). With a cleared lease, `own` and `selects` both leave its cleared gates out of its selection (`own_without`), and the batch hands both on to `land_delta.group_areas`.
     `gates` is the batch's `Gates` (its `live`, `emit`, `selects`, `run_only` and `commands.only` / `commands.pinned`), `lock` its land lock, held on entry and on return, `base` the pre-pick HEAD, `landed` its `_Landed` entries (each with the `head` its picks left), `delta` the `land_delta.Lease` rows `settle` read, `findings` the run's `{gate: finding keys}`, to which the keys of `tie_keys` are added in place so the repair brief names the confirmed leases.
     HALVING. A gate whose blamed leases all have their landed head on HEAD's history is judged by `halve` over those heads (`run_halving`): one run per probed head, every contested gate in it, so a red blamed on n leases costs at most ceil(log2(n + 1)) runs (plus one at the base when the first lease reads red) instead of n solo runs with a fresh copy each. The trade-off: halving names the FIRST lease in landing order at whose head the gate turns red, and clears the others, a later lease included even if it alone would break the gate too; the solo runs kept every lease red alone. The rest (no pinned form in the runner, or a head off HEAD's history after a group take-back) go to the solo runs, `runner(live, base, jobs, only)` returning `{(gate, lease): Solo}` (default `run_capped`).
-    The land lock is released while the runs go; when it cannot be taken back every lease reads UNJUDGED, so no tail runs without it."""
+    The land lock stays held while the runs go (worklist a43284ad: one landing per checkout); `_retake` only closes the check-phase marker, and a lock that is somehow not held reads every lease UNJUDGED, so no tail runs without it."""
     emit, selects = gates.emit, gates.selects
     blamed = contested(cycle.new_red, delta, selects, own)
     if not blamed:
@@ -703,7 +703,6 @@ def confirm(
     )
     started = time.monotonic()
     lock.begin_check()
-    lock.release()
     probes = 0
     try:
         try:
