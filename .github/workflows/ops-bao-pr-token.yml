@@ -68,7 +68,7 @@ jobs:
           client-id: ${{ env.BWS_APP_ID }}
           private-key: ${{ env.BWS_GITHUB_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
-          repositories: ${{ github.event.repository.name }}
+          repositories: console
           permission-secrets: write
 
       - name: Mint the pr-safe token and store it as BAO_PR_TOKEN
