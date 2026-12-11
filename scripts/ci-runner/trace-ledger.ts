@@ -3229,6 +3229,15 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     coveragePct: 0,
     seconds: 3.2,
   },
+  'check:ci-tofu-schema': {
+    tracedAt: '2026-12-10T20:26Z',
+    tree: 'feabb64964e2251c1d66c1978f1c9c206550475a',
+    verdict: 'paths',
+    reads: 13,
+    listed: 8,
+    coveragePct: 0.1,
+    seconds: 21.3,
+  },
   'check:ci-toolchain-env-dockerfile-sync': {
     tracedAt: '2026-11-24T18:33Z',
     tree: '04f5ed160c160aad282092bd54fd156e88db8ea2',

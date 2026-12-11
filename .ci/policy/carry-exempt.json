@@ -194,6 +194,11 @@
       "kind": "network"
     },
     {
+      "id": "check:ci-tofu-schema",
+      "reason": "Runs tofu init, validate and providers schema for every pinned provider (check-tofu-schema.ts; traced 2026-12-10 connecting to registry.opentofu.org and the provider release hosts), so a registry that stops serving a pinned version, or a provider package replaced at the same version, turns it red with nothing in the tree moving.",
+      "kind": "network"
+    },
+    {
       "id": "check:ci-pin-freshness",
       "reason": "Compares every registry leaf with its upstream source (check-pin-freshness.ts; traced 2026-11-24 connecting to 48 registry and release hosts), and an upstream that moved or did not answer turns it red, so the verdict moves with nothing in the tree moving.",
       "kind": "network"

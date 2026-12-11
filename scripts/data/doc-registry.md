@@ -384,6 +384,7 @@ Scans: scripts/ci-runner/gates.lock.json, the committed projection of the manife
 | check:ci-theme-contrast | quality-account / Theme styles and default tokens keep their contrast | yes | no |
 | check:ci-timeout-headroom | quality-static / CI job timeout headroom | yes | no |
 | check:ci-tmpfs-health | quality-code / Tmpfs health | yes | no |
+| check:ci-tofu-schema | quality-packages / OpenTofu provider schema | yes | yes |
 | check:ci-toolchain-env-dockerfile-sync | quality-code / Toolchain env/Dockerfile sync | yes | no |
 | check:ci-toolchain-pins | quality-code / Toolchain pins | yes | no |
 | check:ci-tracked-credentials | quality-security / Tracked credentials | yes | no |

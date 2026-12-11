@@ -3809,6 +3809,46 @@ export const GATES: readonly GateSpec[] = [
       step: 'Run CLI unit tests',
     },
   },
+  {
+    // MA18: every pinned provider's generated config inited, validated and schema-walked under the pinned tofu. Network (registry.opentofu.org); ~165 s with a cold plugin cache, ~10 s warm.
+    id: 'check:ci-tofu-schema',
+    run: 'npm run check:ci-tofu-schema',
+    slow: true,
+    budgetS: 300,
+    gate: true,
+    paths: [
+      '.npmrc',
+      'package.json',
+      'packages/cli/package.json',
+      'packages/cli/src/services/tofu/provider-pins.generated.ts',
+      'packages/cli/src/services/tofu/provider-registry.json',
+      'packages/cli/src/services/tofu/tf-generator.ts',
+      'packages/cli/src/services/tools/opentofu-pin.generated.ts',
+      'scripts/gates/check-tofu-schema.ts',
+      'scripts/lib/console.ts',
+      'scripts/lib/entry-point.ts',
+      'scripts/lib/repo-root.ts',
+      'tsconfig.json',
+    ],
+    lists: [
+      '',
+      'packages/cli/src',
+      'packages/cli/src/services',
+      'packages/cli/src/services/tofu',
+      'packages/cli/src/services/tools',
+      'scripts',
+      'scripts/gates',
+      'scripts/lib',
+    ],
+    pathsOrigin: 'traced',
+    leaves: ['scripts/gates/check-tofu-schema.ts'],
+    ci: {
+      kind: 'step',
+      workflow: '.github/workflows/ci-quality.yml',
+      job: 'quality-packages',
+      step: 'OpenTofu provider schema',
+    },
+  },
   // `Run shared package tests` has run in CI for a long time with NO manifest entry, so `npm run ci` never ran packages/shared's tests locally: CI caught them, a pre-push run did not. The parity gate could not see the hole because R2 only matches `.ci/scripts/**` leaves and a bare vitest is not one. Both entries below close that, and are `check:test-*` rather than `check:ci-*`
   // because R1 only demands manifest membership for the latter.
   {

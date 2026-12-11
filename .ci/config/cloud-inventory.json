@@ -671,6 +671,22 @@
       }
     },
     {
+      "id": "cron:.github/workflows/tofu-provider-refresh.yml#45 2 * * 1",
+      "kind": "cron",
+      "ref": {
+        "workflow": ".github/workflows/tofu-provider-refresh.yml",
+        "cron": "45 2 * * 1"
+      },
+      "owner": ".github/workflows/tofu-provider-refresh.yml",
+      "purpose": "the weekly OpenTofu provider pin refresh and schema check",
+      "capabilities": {
+        "stale-alarm": {
+          "stale_by": ".claude/hooks/stop/wl_schedred.py",
+          "max_age": "8d"
+        }
+      }
+    },
+    {
       "id": "cron:private/account/wrangler.toml#*/5 * * * *",
       "kind": "cron",
       "ref": {

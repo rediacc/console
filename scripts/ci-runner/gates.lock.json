@@ -3962,6 +3962,47 @@
     }
   },
   {
+    "id": "check:ci-tofu-schema",
+    "run": "npm run check:ci-tofu-schema",
+    "slow": true,
+    "budgetS": 300,
+    "gate": true,
+    "paths": [
+      ".npmrc",
+      "package.json",
+      "packages/cli/package.json",
+      "packages/cli/src/services/tofu/provider-pins.generated.ts",
+      "packages/cli/src/services/tofu/provider-registry.json",
+      "packages/cli/src/services/tofu/tf-generator.ts",
+      "packages/cli/src/services/tools/opentofu-pin.generated.ts",
+      "scripts/gates/check-tofu-schema.ts",
+      "scripts/lib/console.ts",
+      "scripts/lib/entry-point.ts",
+      "scripts/lib/repo-root.ts",
+      "tsconfig.json"
+    ],
+    "lists": [
+      "",
+      "packages/cli/src",
+      "packages/cli/src/services",
+      "packages/cli/src/services/tofu",
+      "packages/cli/src/services/tools",
+      "scripts",
+      "scripts/gates",
+      "scripts/lib"
+    ],
+    "pathsOrigin": "traced",
+    "leaves": [
+      "scripts/gates/check-tofu-schema.ts"
+    ],
+    "ci": {
+      "kind": "step",
+      "workflow": ".github/workflows/ci-quality.yml",
+      "job": "quality-packages",
+      "step": "OpenTofu provider schema"
+    }
+  },
+  {
     "id": "check:test-shared",
     "run": "VITEST_MAX_WORKERS=\"$CI_RUNNER_CORES\" npm run check:test-shared",
     "gate": true,
