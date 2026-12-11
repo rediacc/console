@@ -59,14 +59,24 @@ function diagnosticPath(d: Diagnostic): string {
 
 interface BiomeOverride {
   includes?: string[];
-  assist?: { actions?: { source?: { organizeImports?: { level?: string } } } };
+  assist?: {
+    enabled?: boolean;
+    actions?: { source?: { organizeImports?: string | { level?: string } } };
+  };
+}
+
+/** Whether an override turns organizeImports off for its files, by any of the three spellings the biome schema allows: `{ level: 'off' }`, the plain string `'off'`, or `assist.enabled: false`. */
+function overrideTurnsOff(o: BiomeOverride): boolean {
+  if (o.assist?.enabled === false) return true;
+  const org = o.assist?.actions?.source?.organizeImports;
+  return (typeof org === 'string' ? org : org?.level) === 'off';
 }
 
 /** The exact paths a biome config turns organizeImports off for: `--only=source/organizeImports` forces the action on every file and ignores those overrides, so the gate must honour them itself (persist-unification.test.ts keeps its config-redirect import first on purpose; review 6b2e53f5.1). */
 export function organizeImportsOff(config: { overrides?: BiomeOverride[] }): Set<string> {
   const off = new Set<string>();
   for (const o of config.overrides ?? []) {
-    if (o.assist?.actions?.source?.organizeImports?.level !== 'off') continue;
+    if (!overrideTurnsOff(o)) continue;
     for (const inc of o.includes ?? []) off.add(inc);
   }
   return off;
@@ -86,6 +96,22 @@ export function unpinnedOff(
   pinned: Record<string, string> = PINNED_OFF
 ): string[] {
   return [...organizeImportsOff(config)].filter((g) => !Object.hasOwn(pinned, g)).sort();
+}
+
+/** The refusal text main() prints when a config turns organizeImports off outside `pinned`, or null when every exemption is pinned. */
+export function pinnedOffFailure(
+  config: { overrides?: BiomeOverride[] },
+  pinned: Record<string, string> = PINNED_OFF
+): string | null {
+  const unpinned = unpinnedOff(config, pinned);
+  if (unpinned.length === 0) return null;
+  return [
+    ...unpinned.map(
+      (g) =>
+        `✗ biome.json turns organizeImports off for "${g}", which is not pinned in PINNED_OFF of this gate`
+    ),
+    '  A new exemption needs an edit of PINNED_OFF in scripts/gates/check-import-order.ts.',
+  ].join('\n');
 }
 
 /** The files a biome JSON report names for a misordered import block, leaving out the paths in `off`. */
@@ -183,8 +209,24 @@ function selftest(): void {
       fail('an organizeImports-off override outside the pinned list was not named');
     if (unpinnedOff(offCfg('packages/cli/tests/**/*.ts')).length !== 0)
       fail('a pinned organizeImports-off override was refused');
+    const plainOff = {
+      overrides: [
+        { includes: ['src/plain/**'], assist: { actions: { source: { organizeImports: 'off' } } } },
+      ],
+    };
+    if (unpinnedOff(plainOff).join() !== 'src/plain/**')
+      fail('the plain-string spelling of organizeImports off was not named');
+    const assistOff = { overrides: [{ includes: ['src/assist/**'], assist: { enabled: false } }] };
+    if (unpinnedOff(assistOff).join() !== 'src/assist/**')
+      fail('assist.enabled false was not named');
+    if (
+      !pinnedOffFailure(offCfg('src/new-exemption/**/*.ts'))?.includes('src/new-exemption/**/*.ts')
+    )
+      fail('the refusal text main() prints did not name the unpinned glob');
+    if (pinnedOffFailure(offCfg('packages/cli/tests/**/*.ts')) !== null)
+      fail('the refusal text main() prints fired for a pinned override');
     console.log(
-      '  PASS  an organizeImports-off override outside the pinned list is named, a pinned one is honoured'
+      '  PASS  an organizeImports-off override outside the pinned list is named in every spelling, a pinned one is honoured'
     );
     if (biomeMissingMessage('/nonexistent/biome', false) === null)
       fail('a missing biome binary produced no message');
@@ -199,15 +241,9 @@ function selftest(): void {
 function main(): void {
   if (dispatchSelftest('check-import-order', selftest, ' (5 controls)')) return;
   const config = JSON.parse(fs.readFileSync(path.join(ROOT, 'biome.json'), 'utf8'));
-  const unpinned = unpinnedOff(config);
-  if (unpinned.length > 0) {
-    for (const g of unpinned)
-      console.error(
-        `✗ biome.json turns organizeImports off for "${g}", which is not pinned in PINNED_OFF of this gate`
-      );
-    console.error(
-      '  A new exemption needs an edit of PINNED_OFF in scripts/gates/check-import-order.ts.'
-    );
+  const pinFailure = pinnedOffFailure(config);
+  if (pinFailure !== null) {
+    console.error(pinFailure);
     process.exit(1);
   }
   const off = organizeImportsOff(config);
