@@ -347,3 +347,9 @@ def test_the_solo_runs_scope_takes_the_landing_cpu_weight(tmp_path, monkeypatch)
     assert seen["env"].get("REDIACC_SCOPE_CPU_WEIGHT") == "1000", seen
     assert out[("g", "l1")].status == U, out
     assert "the capped scope exited 3: scope broke" in out[("g", "l1")].why, out
+
+
+def test_module_doc_does_not_credit_the_cpu_weight_with_the_memory_cap():
+    """252ce0ca.1: `REDIACC_SCOPE_CPU_WEIGHT` is a CPU share; the heavy cap is the scope's own memory cap."""
+    assert "so together they stay within the heavy cap" not in lc.__doc__
+    assert "the memory cap is the scope's own" in lc.__doc__
