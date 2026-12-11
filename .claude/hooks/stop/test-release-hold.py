@@ -10,6 +10,7 @@ import os
 import sys
 import tempfile
 import time
+from typing import Any, cast
 
 wl_checks = importlib.import_module("wl_checks")
 
@@ -514,7 +515,7 @@ def land_running_cases(tmp):
         )
     ):
         proc = os.path.join(tmp, "proc-land-%d" % n)
-        fake_proc(proc, 200 + n, argv, cwd, **kw)
+        fake_proc(proc, 200 + n, argv, cwd, **cast("dict[str, Any]", kw))
         check(label, wl_checks.land_running(root, proc=proc), want)
     check(
         "an unreadable /proc does not hold a landing",
