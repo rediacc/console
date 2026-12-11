@@ -65,7 +65,7 @@ ORPHAN_PIN = "a pin with neither a record nor a tree"
 
 # ONE READING PER RUN. The writers-now note (`.claude/hooks/post-bash/writers_now_note.py`) measured 15.1 s cold on 2026-12-07 against the hook runner's 10 s kill, and part of it was the same answer read again: `read_world` five times, `wl_boxaudit.bindings` three times, the vm:check probe twice. Inside `run_memo()` a value `memoized` computes is computed once per key and every later ask in that run gets the same object; outside one, every ask computes, so a long-lived process (the test suite, a stop that writes leases) never reads a world older than its own writes. A computation that raises stores nothing and the exception propagates. `RUN_MEMO_STATS` counts hits and misses for the tests.
 # The live memo under "memo", None outside a run: a holder dict, so the scope is set without a module-level `global`.
-_RUN = {"memo": None}
+_RUN: dict[str, Any] = {"memo": None}
 RUN_MEMO_STATS = {"hit": 0, "miss": 0}
 
 
@@ -1070,7 +1070,7 @@ def _tip_delta(tree, old_tip, new_tip, old_heads, new_heads):
     )
     if text is None:
         return None
-    delta = {"shas": set(), "bodies": "", "sets": set(), "merge": False}
+    delta: dict[str, Any] = {"shas": set(), "bodies": "", "sets": set(), "merge": False}
     bodies = []
     for chunk in text.split("\x01")[1:]:
         head, _, rest = chunk.partition("\x02")
