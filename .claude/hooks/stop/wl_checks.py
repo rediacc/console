@@ -40,6 +40,7 @@ import wl_deflect
 import wl_effort
 import wl_effort_tune
 import wl_feedback_triage
+import wl_floor
 import wl_gh
 import wl_git
 import wl_hints
@@ -4169,11 +4170,20 @@ def _lease_rows_only(lines):
 
 
 def worktree_check(
-    worklist, session_id, state_doc, fold, roster, event, vadd, merged=False, armed=None
+    worklist,
+    session_id,
+    state_doc,
+    fold,
+    roster,
+    event,
+    vadd,
+    merged=False,
+    armed=None,
+    background_wait=False,
 ):
     """Follow this repo's lease trees (wl_worktrees). A survey that raises says so in the report and blocks nothing: a blind reading never accuses a lease.
 
-    `armed` maps a lease id to the armed action covering it (`armed_lease_cover`); None reads the cover from the fold's arms as they stand, unlatched."""
+    `armed` maps a lease id to the armed action covering it (`armed_lease_cover`); None reads the cover from the fold's arms as they stand, unlatched. `background_wait` is this stop's background wait (`wl_roster.background_wait`): a lease the land queue deferred behind an open area waits on that area's repair landing, so it is reported and not ordered while the session waits on its own running work; every other unlanded form still blocks."""
     root = C.project_root(C.project_start(event))
     cwd = event.get("cwd")
     if armed is None:
@@ -4319,7 +4329,13 @@ def worktree_check(
                     LAND_BATCH_WAIT_SECONDS // 60,
                 )
             )
-    if got.get("areas"):
+    if got.get("areas") and background_wait:
+        # Live 2026-12-11T09:05Z (session d778be9d): two area-deferred leases kept a background wait blocking stop after stop, because WORKTREE_KEEPS keeps this key under every profile. Their commits sit in the land queue's deferral log, not lost, and they land with the area's repair batch.
+        notes.append(
+            M.N_WORKTREE_AREA_WAIT
+            % __import__("wl_landqueue").area_lines(got["areas"], session_id[:8])
+        )
+    elif got.get("areas"):
         vadd(
             "worktree-unlanded",
             False,
@@ -5125,6 +5141,15 @@ def stand_down_keeps(profile, key, always, compaction_due):
     return wl_standdown.keeps(profile, key, always, compaction_due)
 
 
+def wait_keeps(profile, key, always, compaction_due, background_wait):
+    """True when violation `key` still blocks on a stood-down stop: `stand_down_keeps`, widened for the background wait (`wl_roster.background_wait`) to its own check-in (`bg-report`) and to the whole FLOOR (wl_floor), so ready work with no writer and an unshaped cluster block there as at every effort level.
+
+    Why: on 2026-12-11T09:05Z the background wait of session d778be9d parked `ready-unstaffed` and four `cl-shape:` keys under the CONC_WAIT profile, which keeps CORE but not the FLOOR, while N_BG_WAIT told the lead those still blocked."""
+    if background_wait and (key == "bg-report" or wl_floor.floored(key, compaction_due)):
+        return True
+    return stand_down_keeps(profile, key, always, compaction_due)
+
+
 def park_tree_keys(violations, parks, role, advise):
     """`violations` without the tree's parked findings (agent/plans/PLAN-two-track-merge-dev.md LT5). Each finding whose base key is in `parks` and is not `always` goes to `advise(key, text)` with wl_prscope.TREE_PARK_NOTE ahead of its text; the rest come back in order. Empty `parks` returns `violations` itself."""
     if not parks:
@@ -5273,7 +5298,7 @@ def _stop_setup(ns):
         _order_ctx = wl_planorder.context(root)[0]
     _dep_graph = _order_ctx.graph if _order_ctx is not None else None
     # AUTO-LEASE FROM A LIVE TASK'S OWN WORDS (P2.2): an open item this session owns, named `#<id>` in a live agent's first prompt or a live shell's description, is leased to that task here, at stop time, against the live event. It replaces the hand `--lease` every spawn used to need, and it also closes the lease-time blindness to a just-spawned worker (PLAN-parallel-writer-roster F3).
-    with contextlib.suppress(Exception):
+    try:
         _metas = wl_roster.load_metas(wl_roster.session_subagents_dir(event.get("cwd"), session_id))
         _prompt_texts = claiming_prompts(
             live_bg, _metas, wl_roster.read_only_types(root), wl_leasehelp.first_prompt
@@ -5299,6 +5324,8 @@ def _stop_setup(ns):
                     worker_verified=True,
                 )
             fold = S.load(worklist, sync=False)
+    except Exception as exc:
+        note_read_failure("auto-lease-metas", exc)
     # THE PLAN RANK (agent/plans/PLAN-plan-priority-concurrency.md section 2), built once per stop and shared by every picker below: the open list, the guide, queue-slot, the backlog nomination and the plan-unimplemented named box. A plan read that fails leaves age order, and the guide prints why.
     _order_key = None
     with contextlib.suppress(Exception):
@@ -5372,10 +5399,12 @@ def _stop_setup(ns):
     # THE PARALLEL-WRITER ROSTER (wl_roster), computed ONCE here from the RAW event rather than the pruned `live_bg`: a reaped id whose transcript is not proven finished is still a live writer, and the roster must see it. Read by the bg-report predicate below; its defects are added after the ladder, and its HONEST verdict is applied just before the cadence gate. None means it could not be
     # computed, and then nothing roster-shaped happens: no suppression, no roster key, the battery exactly as before.
     _roster = None
-    with contextlib.suppress(Exception):
+    try:
         _roster = wl_roster.roster(
             event, fold, session_id, state_doc=state_doc, cwd=event.get("cwd")
         )
+    except Exception as exc:
+        note_read_failure("roster", exc)
     # A QUEUE LEASE HELD BY A LIVE PLAN RENEWS (agent/plans/PLAN-plan-priority-concurrency.md section 5c): it is waiting on the holder, not on the lead, so letting it expire into an open item would demand a start the spawn guard refuses. Renewed only when under LEAD_RENEW_BELOW_MIN is left (or already expired). A roster that could not be computed renews nothing.
     with contextlib.suppress(Exception):
         _conc_held_ids = {i for i, _why in (_roster or {}).get("queue_conc_held") or ()}
@@ -5869,18 +5898,22 @@ def _stop_bg_wait(ns):
                 state_doc["bgwait"] = _bgw
                 # Plan stop-hook-overhaul 1.3: every task with a POSITIVE automatic liveness answer (an OS-confirmed shell process, a subagent whose joined transcript stream is fresh, or a teammate roster its fresh transcripts fully cover). Kept as ONE named predicate so a further liveness term is a one-term add. A dead, suspect or unverifiable worker still fires.
                 if any(b.get("type") == "teammate" for b in live_bg):
-                    with contextlib.suppress(Exception):
+                    try:
                         _mates_fresh = wl_liveness.live_teammate_transcripts(
                             event.get("cwd"), session_id=session_id
                         )
+                    except Exception as exc:
+                        note_read_failure("bg-teammate-transcripts", exc)
                 _all_live = False
-                with contextlib.suppress(Exception):
+                try:
                     _all_live = wl_liveness.all_waits_live(
                         live_bg, bg_verdicts, _mates_fresh, bg_facts
                     ) or (
                         # The roster's term: every live task is a roster-verified subagent (live, not silent, owing no status). Subagents move to the 20-minute status clock; a shell or a teammate keeps this check-in.
                         wl_roster.roster_covers_all(live_bg, _roster)
                     )
+                except Exception as exc:
+                    note_read_failure("bg-all-waits-live", exc)
                 # An alive process answers "is it looping", never "can its wait end" (operator finding 2026-12-05: three poll loops waited 33-41 minutes on a trailer no commit carried while this predicate certified them). A shell poll loop silent past wl_pollwait.POLL_WAIT_MIN therefore leaves the wait unanswered, so the check-in fires and its row names the condition.
                 if _all_live and wl_pollwait.any_overdue(live_bg, bg_facts):
                     _all_live = False
@@ -5896,18 +5929,24 @@ def _stop_bg_wait(ns):
     # THE CONCURRENCY-SATURATED WAIT (agent/plans/PLAN-stop-hook-cap-saturated-wait.md, narrowed by agent/plans/PLAN-unlimited-writers.md to file-clash queues). A sibling of the pure wait, not a widening of it: pure wait owns the shell/teammate check-in clock and never reads the roster, while this state needs the verified roster and stands down far more (the judge, report shape, hygiene). Every queued item held by a live plan and nothing this session could start:
     # the work orders stand down, and only the keys in wl_standdown.CONC_WAIT still block.
     _in_conc_wait = False
-    with contextlib.suppress(Exception):
+    try:
         _conc_tasks = (
             _bg_actionable
             if _in_pure_wait
             else C.actionable_tasks(session_id, event.get("transcript_path"))
         )
         _in_conc_wait = wl_roster.concurrency_wait(_roster, open_items, _conc_tasks)
+    except Exception as exc:
+        note_read_failure("conc-wait", exc)
     # THE BACKGROUND WAIT (operator, 2026-12-11): a pure wait on this session's own live background work, with nothing it could start, stands the work orders down under the same profile; the FLOOR still blocks.
     _in_bg_wait = False
     if not _in_conc_wait:
-        with contextlib.suppress(Exception):
+        try:
             _in_bg_wait = wl_roster.background_wait(_roster, _in_pure_wait, _bg_actionable)
+        except Exception as exc:
+            # Named, never read as "no wait" in silence: the full battery runs and the stop says why.
+            note_read_failure("bg-wait", exc)
+            _in_bg_wait = False
         _in_conc_wait = _in_bg_wait
     # THE CONCURRENCY-SATURATED WAIT skips every paid judge call and counts as supervision for the stuck detector.
     # The background wait parks work orders only; the judge and the stuck detector still see it as an ordinary stop.
@@ -6503,6 +6542,7 @@ def _stop_roster(ns):
         vadd,
         merged=_loop is not None and _loop.kind in (wl_prscope.MERGED, wl_prscope.ON_MAIN),
         armed=armed_lease_cover(_armed["arms"], C.utcnow(), _armed["blocks"]),
+        background_wait=bool(ns.get("_in_bg_wait")),
     )
     # TICKED WITH UNLANDED COMMITS (operator ruling R4 of 2026-12-08, worklist #634790e4): a ticked item of this session whose bound lease still holds unlanded commits claimed a landing the records do not show, so it blocks under the unlanded-lease key until an open item tracks that landing again. A reading that raises is recorded as a read failure, never a pass in silence.
     try:
@@ -9634,10 +9674,8 @@ def _stop_verdict(ns):
     if _profile is not None:
 
         def _keeps(v):
-            # The background wait keeps the pure wait's own check-in (bg-report): it is how a hung job gets noticed.
-            if _in_bg_wait and v[0] == "bg-report":
-                return True
-            return stand_down_keeps(_profile, v[0], v[1], _compaction_due)
+            # The background wait keeps the pure wait's own check-in (bg-report), how a hung job gets noticed, and the FLOOR.
+            return wait_keeps(_profile, v[0], v[1], _compaction_due, _in_bg_wait)
 
         _dropped = sorted({v[0] for v in violations if not _keeps(v)})
         violations = [v for v in violations if _keeps(v)]

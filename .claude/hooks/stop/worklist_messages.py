@@ -3508,7 +3508,8 @@ N_CONC_WAIT = (
 N_BG_WAIT = (
     "BACKGROUND WAIT: %d background task(s) of this session are running and nothing is "
     "startable; %d work-order check(s) stood down until one finishes. Ready work with no "
-    "writer, a dead writer, a red build and a missing wake-up timer still block."
+    "writer, a dead writer, a red build and a missing wake-up timer still block; a lease "
+    "deferred behind an open area is reported, not ordered."
 )
 # `wisdom-due` (wl_checks.wisdom_due): the context crossed ctx_budget.WISDOM_FRACTION and the in-flight work has not been handed over. The first sentence names the whole remedy, because a crowded block names an always-tier check by its first 150 characters.
 V_WISDOM_DUE = (
@@ -3873,6 +3874,12 @@ N_WORKTREE_LANDING = (
     "UNLANDED LEASE, held for the running `worktree land` of this checkout: it may land some or "
     "none of these, and a second landing beside it would race its cherry-picks in the same tree, "
     "so nothing is ordered while it runs. Read its result once it ends:\n%s"
+)
+
+N_WORKTREE_AREA_WAIT = (
+    "Held for the background wait, reported and not ordered: these leases wait on an area's "
+    "repair landing while the session waits on its own running work. The block returns when "
+    "the wait ends.\n%s"
 )
 
 N_WORKTREE_RELEASE = (
