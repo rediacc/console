@@ -292,6 +292,9 @@ def test_the_report_contract_names_floor_red_first_and_the_resumed_chain() -> No
     ):
         assert line in text, line
     assert "never tick it in full" in text
+    # The partial rule itself, and who enforces it.
+    assert "lacks a `FLOOR verify-changed rc=0` line" in text
+    assert "`wl_planbox.parse_tick` reads the row as `partial`" in text
     # One writer resumed down the chain, capped, with a handover.
     assert "becomes a chain of writers" not in text
     assert "one writer resumed down the chain" in text
