@@ -1,10 +1,10 @@
-"""`./run.sh worktree land <id> --run`: execute the picks `land` prints (PLAN-drain-throughput Design D, DT12); `--all` (`land_all`, PLAN-landing-all D1 and D2) runs the whole landing around them: picks, generate, check, ticks, after-picks, review-commit and gc. The land lock covers the writes (picks, generate, and the tail from ticks to gc) and is released while the check runs (a `land_phase` marker names the landing for that time, `LandLock.begin_check` and `end_check`), so a second land queues for minutes behind the picks rather than behind a narrow run. No check holds it: a red read while another land moved the checkout runs again with the lock released, once, and only when the red carries a gate the picks turned red (a red already red before the picks reads green and runs nothing more). The narrow check judges only what the picks made red: it runs once over the pre-pick tree and once after the picks, each with `--json`, and a gate red after the picks stops the land only when it was green or absent before (a base whose verdict cannot be read counts every red as new).
+"""`./run.sh worktree land <id> --run`: execute the picks `land` prints (PLAN-drain-throughput Design D, DT12); `--all` (`land_all`, PLAN-landing-all D1 and D2) runs the whole landing around them: picks, generate, check, ticks, after-picks, review-commit and gc. The land lock covers the whole landing, from the base run through the picks, generate, the check and the tail from ticks to gc (worklist a43284ad: a direct land's narrow check ran while the queue drainer's batch picked into the same checkout, and reported that batch's 69 reds as its own), so one landing runs per checkout and a second waits with a `waiting:` line naming the holder's pid and lease, or is refused with them once its queue time runs out. A `land_phase` marker still names the landing while its check runs (`LandLock.begin_check` and `end_check`). A red read while something that takes no land lock moved the checkout (a hand commit) runs again once, and only when the red carries a gate the picks turned red (a red already red before the picks reads green and runs nothing more); a red over a checkout moved again during that rerun is void, never reported as this land's. The narrow check judges only what the picks made red: it runs once over the pre-pick tree and once after the picks, each with `--json`, and a gate red after the picks stops the land only when it was green or absent before (a base whose verdict cannot be read counts every red as new).
 
 Order: each submodule's picks, then the gitlink commit that bumps it, then the console's picks one at a time. A conflicted pick is settled from git's index stages by the resolver table (`.ci/config/land-resolvers.json`, read through `land_resolvers`, PLAN-landing-all D1): a console file whose every hunk sits inside a `gen-docs` region takes HEAD's side and gen-docs runs; any other path takes the first matching rule, and a rule that keeps HEAD's copy of a generated output runs that artifact's registry generator before the pick continues. Every conflicted path is classified before any is written, so one path no rule settles (a code file, a same-key JSON edit) stops the pick with every unsettled path and its reason printed and the conflict left as git marked it. A submodule commit that adds a `drizzle/NNNN_<slug>.sql` migration lands through `land_migrations.land_pick` (D3): a number HEAD already holds is renumbered to the next free one with the journal rebuilt. A git step refused because another git process holds the index lock (a background reviewer running git in the same repository) waits and retries a bounded number of times, resuming a pick left in progress with `cherry-pick --continue`; a lock still held is named as a lock, never as a conflict. Afterwards new test files are placed on a shard and the queued TICK rows are applied. One line per step, with its rc.
 
 A pick that applies to nothing (HEAD already holds its change through another commit) is skipped with `cherry-pick --skip` and recorded in the superseded ledger with the HEAD that held it, the row gc reads as landed. A single land leaves a pick it cannot settle in progress for the lead. A batch (`land_batch`) leaves none: it aborts the pick, takes the lease's own commits back with `reset --keep` once every commit since the lease began is that lease's, names the lease `deferred:` and goes on with the next one.
 
-A batch (`land_batch`, `--batch` and `--batch-all`) is the big-batch landing of the operator rulings of 2026-12-04, built on `land_delta` (the red delta) and `land_preflight` (the stop lines and the accept directory). Its order: the preflight, one `stop:` line per cause before any run; the red limit, which defers a lease touching an area still open in the green marker unless the batch carries that area's `Land-Repair:` lease, and never on a gate that reads state outside the tree (`land_delta.outside_state_gates`), whose open row is named and dropped; the cached base of `<git-common-dir>/rediacc-land-green.json` (its newer pair: `base_sha`/`base_known`, else `sha`/`known`), of which only the touched gates with no valid status run on the pre-pick tree, and whose reading is written as the base pair before any pick; the picks, one generate and the shard placement, whose moved manifests the land commits; ONE cycle with the land lock released, each lease's accept commands in their package directory and one `--only <touched gates> --json --report-file` run; the tail of each green lease around one `after_picks`; the repair briefs of the new reds by area; and the marker, whose green `sha` moves only when no area is open and no lease is red, unjudged or held, and whose base pair moves every batch to the judged HEAD with the readings that still hold there. Nothing is bisected: a new red belongs to the leases whose paths select that gate. A killed run reads UNJUDGED, never red, and the gates it left run once more. No gate runs under the land lock, and a gate another land's commits touched while the run went is left to the next batch.
+A batch (`land_batch`, `--batch` and `--batch-all`) is the big-batch landing of the operator rulings of 2026-12-04, built on `land_delta` (the red delta) and `land_preflight` (the stop lines and the accept directory). Its order: the preflight, one `stop:` line per cause before any run; the red limit, which defers a lease touching an area still open in the green marker unless the batch carries that area's `Land-Repair:` lease, and never on a gate that reads state outside the tree (`land_delta.outside_state_gates`), whose open row is named and dropped; the cached base of `<git-common-dir>/rediacc-land-green.json` (its newer pair: `base_sha`/`base_known`, else `sha`/`known`), of which only the touched gates with no valid status run on the pre-pick tree, and whose reading is written as the base pair before any pick; the picks, one generate and the shard placement, whose moved manifests the land commits; ONE cycle with the land lock held, each lease's accept commands in their package directory and one `--only <touched gates> --json --report-file` run; the tail of each green lease around one `after_picks`; the repair briefs of the new reds by area; and the marker, whose green `sha` moves only when no area is open and no lease is red, unjudged or held, and whose base pair moves every batch to the judged HEAD with the readings that still hold there. Nothing is bisected: a new red belongs to the leases whose paths select that gate. A killed run reads UNJUDGED, never red, and the gates it left run once more. Every gate runs under the land lock (worklist a43284ad), so no other land moves the checkout a run judges; a gate a commit that takes no land lock touched while the run went is left to the next batch.
 
 `execute` is the testable core: it takes the resolved plan and runs git in the directories given.
 """
@@ -89,7 +89,7 @@ FIXTURE_DOMAIN = ".invalid"
 TAKE_HEAD = "take-head"
 # `--all` (D1): the lock `worktree refresh` and the review hook read, the check step's fallback and its migration check.
 LAND_LOCK = "rediacc-land.lock"
-# The lock covers the writes of a landing (picks, generate, then ticks, after-picks, review-commit and gc) and is released for the check, so a long narrow run holds no other land back. `LAND_SEQ` counts the takes of the lock: a check reads it before and after to learn whether another land wrote into the checkout meanwhile.
+# The lock covers the whole landing, its checks included (worklist a43284ad), so no other land writes into the checkout a check judges. `LAND_SEQ` counts the takes of the lock: a check reads it with HEAD before and after to learn whether anything moved the checkout meanwhile.
 LAND_SEQ = "rediacc-land.seq"
 
 
@@ -1496,7 +1496,7 @@ def take_land_lock(live, lease_id, wait=0.0, emit=None):
 
 
 class LandLock:
-    """This land's hold on the land lock: taken for the picks and generate, released for the check, taken again for the tail. `release` removes the file only while this object holds it, so it never removes another land's lock."""
+    """This land's hold on the land lock, taken once before the base run and held through the picks, generate, the check and the tail (worklist a43284ad); `take` while held is a no-op. `release` removes the file only while this object holds it, so it never removes another land's lock."""
 
     def __init__(self, live, label, emit):
         self.live, self.label, self.emit = live, label, emit
@@ -1504,7 +1504,7 @@ class LandLock:
         self.marker = None
 
     def begin_check(self):
-        """Write this land's check-phase marker (`land_phase`), which `worktree refresh` and the review hook read while the lock is released. Called with the lock still held, right before `release`. Idempotent while the marker stands. A marker that cannot be written is named, and the check runs without it."""
+        """Write this land's check-phase marker (`land_phase`), which `worktree refresh` and the review hook read beside the lock. Called with the lock held, before the check runs. Idempotent while the marker stands. A marker that cannot be written is named, and the check runs without it."""
         if self.marker is not None:
             return
         try:
@@ -1516,7 +1516,7 @@ class LandLock:
             )
 
     def end_check(self):
-        """Remove the marker; a no-op without one. Called when the lock is taken again and on every exit path of a landing."""
+        """Remove the marker; a no-op without one. Called after the check and on every exit path of a landing."""
         marker, self.marker = self.marker, None
         land_phase.leave_check(marker)
 
@@ -1538,31 +1538,33 @@ class LandLock:
         return _land_seq(self.live), git(self.live, "rev-parse", "HEAD").stdout.strip()
 
 
-def unlocked_check(lock, run, command, base=None):
-    """Run one check command with the land lock released, so other lands pick meanwhile. Green is final: the tree it judged holds this land's commits. A red read while another land wrote into the checkout (the take count or HEAD moved, or a land holds the lock now) is not trusted, and the command runs once more, again with the lock released, so no land queues behind a check (finding #ac2f918f: a rerun under the lock held every other land for a full narrow run). The red of that one rerun stands, even over a checkout moved again: a red stops the land with its picks landed, which is fail-closed. A timeout is never run again.
+def locked_check(lock, run, command, base=None):
+    """Run one check command with the land lock held (worklist a43284ad), so no other land writes into the tree it judges. Green is final: the tree it judged holds this land's commits. A red read while the checkout moved anyway (HEAD or the take count moved: a hand commit, a writer that takes no land lock) is not trusted, and the command runs once more. A red of that rerun over a checkout moved again is void: its reds judge a tree this land does not own, so they are not printed as this land's new reds, the verdict line says void, and the land stops unjudged with its picks landed (fail-closed, nothing ticked). A timeout is never run again.
 
-    With `base` (a `Base`, for a narrow command already carrying `--json`), each verdict is judged against it (`judge`): a red whose every red gate was red before the picks reads green and so runs nothing more, a red with a gate new against the base runs once more and is judged against the base again, and the lists of each verdict are printed as it is read (a superseded first verdict's lists come before the rerun note, the verdict that stands prints last). A base with no verdict counts every red as new."""
-    mark = lock.mark()
+    With `base` (a `Base`, for a narrow command already carrying `--json`), each verdict is judged against it (`judge`): a red whose every red gate was red before the picks reads green and so runs nothing more, a red with a gate new against the base runs once more and is judged against the base again, and the lists of the verdict that stands are printed."""
     lock.begin_check()
-    lock.release()
-    done, said = _judged(lock.live, command, base)
-    if done.returncode == 0 or _timed_out(done):
+    try:
+        mark = lock.mark()
+        done, said = _judged(lock.live, command, base)
+        if done.returncode == 0 or _timed_out(done) or lock.mark() == mark:
+            _say(run, said)
+            return done
+        run.emit(
+            "note: the checkout moved (HEAD %s to %s) while `%s` ran red (rc %d), so that verdict is void and it runs again"
+            % (mark[1][:12], lock.mark()[1][:12], command, done.returncode)
+        )
+        mark = lock.mark()
+        done, said = _judged(lock.live, command, base)
+        if done.returncode and not _timed_out(done) and lock.mark() != mark:
+            run.emit(
+                "check: void: the checkout moved again (HEAD %s to %s) during the rerun of `%s`, so its red (rc %d) judges a tree this land does not own and is not read as this land's; the land stops unjudged"
+                % (mark[1][:12], lock.mark()[1][:12], command, done.returncode)
+            )
+            return done
         _say(run, said)
         return done
-    if lock.mark() == mark and not land_lock_path(lock.live).exists():
-        _say(run, said)
-        return done
-    _say(run, said)
-    run.emit(
-        "note: another land moved the checkout while `%s` ran red (rc %d), so it runs again with the land lock released"
-        % (command, done.returncode)
-    )
-    mark = lock.mark()
-    done, said = _judged(lock.live, command, base)
-    _say(run, said)
-    if done.returncode and not _timed_out(done) and lock.mark() != mark:
-        run.emit("note: another land moved the checkout again during the rerun; its red stands")
-    return done
+    finally:
+        lock.end_check()
 
 
 # ---------------------------------------------------------------- the base verdict (finding #1c5d620b)
@@ -1685,15 +1687,14 @@ def _say(run, lines):
 
 
 def base_verdict(lock, run, command):
-    """Run `command` (a narrow command carrying `--json`) over the pre-pick tree with the land lock released, then take the lock back. Returns `(base, refusal)`: refusal is the reason the lock could not be taken back (nothing has landed yet, so the land is refused). The base is read only when no other land took the lock meanwhile and HEAD stayed put: the one take counted since the mark must be this land's own."""
-    seq, head = lock.mark()
-    lock.release()
-    done = _bash(lock.live, command)
+    """Run `command` (a narrow command carrying `--json`) over the pre-pick tree with the land lock held (worklist a43284ad). Returns `(base, refusal)`: refusal is the reason the lock is not held (nothing has landed yet, so the land is refused). The base is read only when HEAD and the take count stayed put. One `step base rc=0 <s>s` line closes it, so the picks step's seconds are the picks' own (worklist a43284ad: a 2-second pick printed `step picks rc=0 3307s`, the base run and the wait to take the lock back)."""
     why = lock.take(LAND_WAIT)
     if why:
         return None, why
-    if lock.mark() != (seq + 1, head):
-        base = Base(None, "another land moved the checkout while the base ran")
+    seq, head = lock.mark()
+    done = _bash(lock.live, command)
+    if lock.mark() != (seq, head):
+        base = Base(None, "the checkout moved while the base ran")
     elif _timed_out(done):
         base = Base(None, "the base run timed out")
     else:
@@ -1712,6 +1713,7 @@ def base_verdict(lock, run, command):
             "base: %d gate(s) red before the picks: %s"
             % (len(base.reds), _names(sorted(base.reds)))
         )
+    run.step("base", 0)
     return base, ""
 
 
@@ -2134,7 +2136,7 @@ def killed_by(rc):
 
 
 def _check(run, ctx, box_text, narrow, messages, lock, base=None, narrow_gates=None):
-    """Run the check commands in the main checkout with the land lock released (`unlocked_check`), stopping at the first red one. True when every one exited 0. With no commit landed there is nothing to check. The narrow run is cut to the landing gates (`landing_narrow` with `narrow_gates`; a set left empty runs nothing and reads rc 0), carries `--json` and is judged against `base`, the pre-pick verdict `base_verdict` read."""
+    """Run the check commands in the main checkout with the land lock held (`locked_check`), stopping at the first red one. True when every one exited 0. With no commit landed there is nothing to check. The narrow run is cut to the landing gates (`landing_narrow` with `narrow_gates`; a set left empty runs nothing and reads rc 0), carries `--json` and is judged against `base`, the pre-pick verdict `base_verdict` read."""
     if not messages:
         run.emit("note: no commit landed, so the check step runs nothing")
         return True
@@ -2152,11 +2154,11 @@ def _check(run, ctx, box_text, narrow, messages, lock, base=None, narrow_gates=N
                 run.step("check %s" % command, 0)
                 continue
             if base is not None:
-                done = unlocked_check(lock, run, json_command(cut), base)
+                done = locked_check(lock, run, json_command(cut), base)
             else:
-                done = unlocked_check(lock, run, cut)
+                done = locked_check(lock, run, cut)
         else:
-            done = unlocked_check(lock, run, command)
+            done = locked_check(lock, run, command)
         tail = (done.stderr or done.stdout).strip()[-TAIL:] if done.returncode else ""
         _record_accept(run, messages, command, done.returncode)
         if run.step("check %s" % command, done.returncode, tail):
@@ -2278,7 +2280,7 @@ def land_all(
 
     The narrow fallback of the check runs `narrow`'s set less the network and clock gates a landing never runs (`landing_narrow` with `narrow_gates`, `GATES` read at call time by default, None for no cut), as the batch's runs do.
 
-    Refused before anything runs: a lease with an open hold (or a hold state that cannot be read), a dirty lease (`lease_dirty`, the status rows the caller read; a row that is only the lease's own staged gitlink at its own submodule tip is exempt, `_own_gitlink`), a pick, sequencer, merge or rebase in progress, a staged change, and another live land still holding the land lock after `LAND_WAIT` seconds in the queue. The lock holds this pid for the picks and generate, is released for the check, and is taken again for ticks, after-picks, review-commit and gc; it is removed on success and on failure. Tick writes are not committed: the one combined commit is printed.
+    Refused before anything runs: a lease with an open hold (or a hold state that cannot be read), a dirty lease (`lease_dirty`, the status rows the caller read; a row that is only the lease's own staged gitlink at its own submodule tip is exempt, `_own_gitlink`), a pick, sequencer, merge or rebase in progress, a staged change, and another live land still holding the land lock after `LAND_WAIT` seconds in the queue. The lock holds this pid for the whole landing, from the base run through the check to gc (worklist a43284ad); it is removed on success and on failure. Tick writes are not committed: the one combined commit is printed.
     """
     run = Runner(emit)
     held_why, unreadable = _hold_line(
@@ -3905,7 +3907,7 @@ def _accept_dir(live, command, changed, emit):
 
 
 def _batch_accepts(landed, run, judged):
-    """`(red, unjudged)`, each `{lease id: detail}`, from the accept commands of the leases in `judged`: every distinct command once per directory, with the land lock released. A killed command runs once more and then reads unjudged, never red."""
+    """`(red, unjudged)`, each `{lease id: detail}`, from the accept commands of the leases in `judged`: every distinct command once per directory, with the land lock held. A killed command runs once more and then reads unjudged, never red."""
     red: dict = {}
     blind: dict = {}
     seen: dict = {}
@@ -3951,7 +3953,7 @@ def _batch_accepts(landed, run, judged):
 
 def _recheck_open_areas(live, gates, lock, marker, limiting, leases, selects, emit):
     """READ AN OPEN AREA AGAIN ON THE TIP BEFORE IT HOLDS A LEASE (worklist #e56c7d4e). Only a batch's gate run after its picks used to close an area, so a repair landed outside a batch (`land <id> --all`, a main-checkout commit with a `Land-Repair:` trailer, a hand fix) left its area open, and a batch whose leases that area holds landed nothing and read nothing: batch 8 of 2026-12-09 deferred 22 leases on family:ci-account while check:ci-account-backup exited 0 on the tip.
-    Every area of `limiting` that would hold one of `leases` (`land_delta.blocked`) has its open gates (no `RECORD_STATE_GATES` gate, none the marker's base pair already reads red at this HEAD) run once with the land lock released, by the same runner as the batch's gate run (`Gates.run_only`, bounded by its timeout).
+    Every area of `limiting` that would hold one of `leases` (`land_delta.blocked`) has its open gates (no `RECORD_STATE_GATES` gate, none the marker's base pair already reads red at this HEAD) run once with the land lock held, by the same runner as the batch's gate run (`Gates.run_only`, bounded by its timeout).
     A gate that reads `ok` in a run that finished, with HEAD where it was, leaves the marker under the land lock (read again first, `_marker_now`, so a row another land changed meanwhile is kept); any other verdict keeps its area open and its leases deferred. One `recheck:` line per area names each gate, its verdict and the run's rc.
     Returns `({gate: area} closed, refusal)`."""
     holding = {
@@ -3979,7 +3981,6 @@ def _recheck_open_areas(live, gates, lock, marker, limiting, leases, selects, em
             )
     if not want:
         return {}, ""
-    lock.release()
     done = gates.run_only(sorted(want))
     refusal = lock.take(LAND_WAIT)
     if refusal:
@@ -4156,7 +4157,7 @@ def _base_run(gates, ids, stay, at):
 
 
 def _batch_base(gates, lock, run, marker, touched, live) -> BaseRead:
-    """The base the cycle is judged against: the green marker's statuses still valid at HEAD (its newer pair, `land_delta.valid_base`) for the gates whose trace receipt matches (`Gates.receipted`, `land_delta.unreceipted`), plus one run (with the land lock released) of the touched gates it holds none for, so a touched gate with no matching receipt runs on the base as before.
+    """The base the cycle is judged against: the green marker's statuses still valid at HEAD (its newer pair, `land_delta.valid_base`) for the gates whose trace receipt matches (`Gates.receipted`, `land_delta.unreceipted`), plus one run (with the land lock held) of the touched gates it holds none for, so a touched gate with no matching receipt runs on the base as before.
     That run reads a private copy pinned at HEAD when the runner names a pinned form (`GateCommands.pinned`, worklist #514f8f11), and a gate the diff of a land that moved the checkout meanwhile selects is read once more in a copy pinned at the moved HEAD, so its reading holds where the picks land; with no pinned form, or a copy that cannot be set up, the run reads the checkout and such a gate loses its reading.
     The reading persisted for the next batch is taken at the HEAD the walk started from and keeps no status of a killed or cut-short run, a moved gate, a blind gate or an uncached gate; while the carry rules cannot be read it keeps none at all."""
     emit = run.emit
@@ -4243,7 +4244,6 @@ def _batch_base(gates, lock, run, marker, touched, live) -> BaseRead:
             "base: %d gate(s) an uncommitted path of the checkout selects run in the checkout, where the check after the picks reads them (%s); the other %d run in a copy pinned at %s"
             % (len(stay), _names(sorted(stay)), len(ids) - len(stay), head[:12])
         )
-    lock.release()
     first, pinned = _base_run(gates, ids, stay, head)
     gates.base_runs += 1
     verdicts, finished, why = dict(first.verdicts or {}), first.finished, first.why
@@ -4770,7 +4770,7 @@ def _land_batch_locked(leases, me, run, **kw):
         )
         return 1
     run.phase("generate")
-    # 4. One cycle, with the land lock released: the accept commands, then one run of the touched gates.
+    # 4. One cycle, with the land lock held (worklist a43284ad): the accept commands, then one run of the touched gates.
     judged_head = git(live, "rev-parse", "HEAD").stdout.strip()
     common = _diff_paths(live, mid, judged_head)
     judged = {}
@@ -4790,7 +4790,6 @@ def _land_batch_locked(leases, me, run, **kw):
         delta_lease(x.item, judged.get(x.item.plan.lease_id, ()), x.ctx.writer) for x in landed
     ]
     lock.begin_check()
-    lock.release()
     accept_red, accept_blind = _batch_accepts(landed, run, judged)
     run.phase("accepts")
     select_error = ""
@@ -4929,7 +4928,7 @@ def _land_batch_locked(leases, me, run, **kw):
         reading = land_delta.judged_reading(
             reading, judged_head, moved_by_picks, settled, dropped=cut, never=read.never
         )
-    # A read-modify-write under the land lock (worklist #a3e47bf8): the marker is read again, since the drainer's tip re-check or another land may have written it while the lock was released for the cycle.
+    # A read-modify-write under the land lock (worklist #a3e47bf8): the marker is read again, as it was before the lock covered the cycle; the drainer's tip re-check writes it only under the land lock (`land_queue._close_rows`), so the read is a guard, not a race.
     now = _marker_now(live, marker)
     after = land_delta.next_marker(
         land_delta.rebase_marker(marker, now, settled),

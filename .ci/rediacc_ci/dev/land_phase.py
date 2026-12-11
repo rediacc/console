@@ -1,8 +1,8 @@
 """The check phase of a landing, as a marker other tools read.
 
-`worktree land <id> --all` holds `<git-common-dir>/rediacc-land.lock` for its writes and releases it while the check runs, so other lands pick meanwhile. With the lock gone nothing said a landing was still under way: `worktree refresh` would rebase the very lease whose picks are being checked, and the review hook would print its commit note in the middle of a landing that commits the records itself. The marker says it.
+`worktree land <id> --all` holds `<git-common-dir>/rediacc-land.lock` for the whole landing, its check included (worklist a43284ad), and writes this marker beside it while the check runs. It was written for the time the lock was released during the check, when nothing else said a landing was still under way: `worktree refresh` would rebase the very lease whose picks are being checked, and the review hook would print its commit note in the middle of a landing that commits the records itself. The marker says it.
 
-One file per landing process, `<git-common-dir>/rediacc-land.check.<pid>`, holding `<pid> <start> <label>`: the pid, its start time in clock ticks (`/proc/<pid>/stat` field 22, `0` where /proc cannot say) and the land's label (`<lease id>`, or `batch:<id>,<id>`). Several lands may check at once, hence a file each. A marker whose pid is gone, or whose pid now belongs to a process with another start time, is stale: readers skip it and the next writer removes it. This module's reader (`checks_live`, which `worktree refresh` waits on through `lease_in_check`) holds a marker that cannot be read, since its holder cannot be shown gone and a refresh that misread a live check as gone would rebase the lease under it.
+One file per landing process, `<git-common-dir>/rediacc-land.check.<pid>`, holding `<pid> <start> <label>`: the pid, its start time in clock ticks (`/proc/<pid>/stat` field 22, `0` where /proc cannot say) and the land's label (`<lease id>`, or `batch:<id>,<id>`). A marker whose pid is gone, or whose pid now belongs to a process with another start time, is stale: readers skip it and the next writer removes it. This module's reader (`checks_live`, which `worktree refresh` waits on through `lease_in_check`) holds a marker that cannot be read, since its holder cannot be shown gone and a refresh that misread a live check as gone would rebase the lease under it.
 
 `.claude/hooks/stop/wl_review.py` (`check_phase_state`) reads the same files without importing this module, by the opposite rule: a marker counts only when its pid is the landing tool of the checkout at the start ticks it recorded, and a marker that cannot be read, or that recorded no start ticks, relaxes nothing (review 62bba439.1). `.claude/rediacc_hooks/tests/test_review_commit_hook.py` drives that reader over a marker `enter_check` wrote (`test_the_review_hook_reads_the_marker_the_landing_writes`).
 """
@@ -118,7 +118,7 @@ def running_leases(common) -> dict[str, int]:
 
 
 def enter_check(live, label, pid=None) -> pathlib.Path:
-    """Write this landing's marker and return its path. Called while the land lock is still held, right before it is released for the check, so no instant has neither. Written whole through a rename; markers of gone landings are removed on the way. A second call by the same pid rewrites its one marker."""
+    """Write this landing's marker and return its path. Called with the land lock held, as the check starts. Written whole through a rename; markers of gone landings are removed on the way. A second call by the same pid rewrites its one marker."""
     pid = os.getpid() if pid is None else pid
     common = common_dir(live)
     for other in common.glob(CHECK_PREFIX + "*"):

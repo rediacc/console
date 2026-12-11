@@ -3061,9 +3061,9 @@ def test_select_batch_takes_the_finished_clean_leases_of_the_session_oldest_firs
         assert reasons.get(name), (name, skipped)
 
 
-# ---- the land lock covers the writes, not the check (operator request 2026-12-03) ----
+# ---- the land lock covers the whole landing, its checks included (worklist a43284ad) ----
 #
-# A batch held the lock for over an hour, nearly all of it inside one narrow run, and every other land was refused meanwhile. The lock now covers picks, generate and the tail (ticks, after-picks, review-commit, gc); the check runs with it released.
+# Released for the check (operator request 2026-12-03), the lock let the queue drainer's batch pick into the checkout a direct land's narrow run was judging, and the direct land reported the batch's 69 reds as its own (/tmp/land-1364.log). One landing runs per checkout again; a second waits naming the holder, or is refused with it.
 
 LONG_CHECK = "sleep 15"
 
@@ -3082,56 +3082,135 @@ def _blocking_check(tmp_path):
     return command, started, go
 
 
-def test_a_second_land_proceeds_while_the_first_check_runs(repo, tmp_path):
-    """The control of the fix: with the lock held through the check, the second land is refused."""
+def _land_in_thread(repo, name, sha, message, calls, out):
+    def go():
+        plan = run.LandPlan(repo, name, [], [sha], {sha: message})
+        lines: list[str] = []
+        rc = run.land_all(
+            plan,
+            "d778",
+            calls.steps(),
+            emit=lines.append,
+            shard_check=NOOP_GATE,
+            after=lambda _live, _me, **_kw: 0,
+        )
+        out[name] = (rc, lines)
+
+    worker = threading.Thread(target=go)
+    worker.start()
+    return worker
+
+
+def test_a43284ad_a_second_land_waits_while_the_first_check_runs(repo, tmp_path, monkeypatch):
+    """Two landings against one checkout (worklist a43284ad, /tmp/land-1364.log): a direct land's narrow check ran while the queue drainer's batch picked into the same checkout, so the check judged a tree another land was changing and reported 69 reds as its own. One landing per checkout across the whole run: the second waits, with a line naming the holder's pid and lease, and picks nothing until the first land is done."""
+    monkeypatch.setattr(run, "LAND_POLL", 0.02)
     command, started, go = _blocking_check(tmp_path)
     slow = NONE_BOX + "Land-Check: %s\n" % command
     first = new_lease_commit(repo, {"slow.txt": "x\n"}, slow)
     quick = NONE_BOX + "Land-Check: true\n"
     second = new_lease_commit(repo, {"quick.txt": "x\n"}, quick)
     one, two = Calls(repo), Calls(repo)
-    result: dict = {}
-
-    def land_first():
-        plan = run.LandPlan(repo, "slow", [], [first], {first: slow})
-        lines: list[str] = []
-        rc = run.land_all(
-            plan,
-            "d778",
-            one.steps(),
-            emit=lines.append,
-            shard_check=NOOP_GATE,
-            after=lambda _live, _me, **_kw: 0,
-        )
-        result["first"] = (rc, lines)
-
-    worker = threading.Thread(target=land_first)
-    worker.start()
+    out: dict = {}
+    a = _land_in_thread(repo, "slow", first, slow, one, out)
+    b = None
     try:
         _wait_for(started)
-        assert not run.land_lock_path(repo).exists(), "the check runs with the lock released"
+        assert run.land_lock_path(repo).exists(), "the check runs under the land lock"
+        b = _land_in_thread(repo, "quick", second, quick, two, out)
+        time.sleep(0.5)
+        assert "quick" not in out, "the second land must still be queued behind the first"
+        assert not (repo / "quick.txt").exists(), "the second land picked during the first check"
+    finally:
+        go.write_text("")
+        a.join(30)
+        if b is not None:
+            b.join(30)
+    rc, lines = out["slow"]
+    assert rc == 0, lines
+    rc, lines = out["quick"]
+    assert rc == 0, lines
+    waiting = [line for line in lines if line.startswith("waiting: ")]
+    assert waiting, lines
+    assert "%d slow" % os.getpid() in waiting[0], lines
+    assert (repo / "quick.txt").is_file()
+    assert not run.land_lock_path(repo).exists()
+
+
+def test_a43284ad_a_second_land_out_of_queue_time_is_refused_naming_the_holder(
+    repo, tmp_path, monkeypatch
+):
+    monkeypatch.setattr(run, "LAND_POLL", 0.02)
+    command, started, go = _blocking_check(tmp_path)
+    slow = NONE_BOX + "Land-Check: %s\n" % command
+    first = new_lease_commit(repo, {"slow.txt": "x\n"}, slow)
+    quick = NONE_BOX + "Land-Check: true\n"
+    second = new_lease_commit(repo, {"quick.txt": "x\n"}, quick)
+    out: dict = {}
+    a = _land_in_thread(repo, "slow", first, slow, Calls(repo), out)
+    try:
+        _wait_for(started)
+        monkeypatch.setattr(run, "LAND_WAIT", 0.3)
         plan = run.LandPlan(repo, "quick", [], [second], {second: quick})
         lines: list[str] = []
         rc = run.land_all(
             plan,
             "d778",
-            two.steps(),
+            Calls(repo).steps(),
             emit=lines.append,
             shard_check=NOOP_GATE,
             after=lambda _live, _me, **_kw: 0,
         )
-        assert rc == 0, lines
-        assert two.ran == FULL, lines
-        assert one.ran == [], "the first land is still inside its check"
-        assert (repo / "quick.txt").is_file()
     finally:
         go.write_text("")
-        worker.join(30)
-    rc, lines = result["first"]
+        a.join(30)
+    assert rc == 1, lines
+    refused = [line for line in lines if line.startswith("refused: another land holds")]
+    assert refused, lines
+    assert "pid %d slow" % os.getpid() in refused[0], lines
+    assert not (repo / "quick.txt").exists()
+    assert out["slow"][0] == 0, out["slow"][1]
+
+
+def test_a43284ad_the_base_run_holds_the_land_lock(repo, monkeypatch):
+    sha = lease_commit(repo, {"code.txt": "b\n"}, NONE_BOX)
+    report = json.dumps({"gates": [{"id": "check:old", "status": "ok"}]}, indent=2)
+    locked: list[bool] = []
+
+    def fake_bash(live, command):
+        locked.append(run.land_lock_path(live).exists())
+        return subprocess.CompletedProcess(command, 0, report + "\n", "")
+
+    monkeypatch.setattr(run, "_bash", fake_bash)
+    rc, lines = land_all(repo, [sha], Calls(repo), messages={sha: NONE_BOX}, narrow="ci --narrow")
     assert rc == 0, lines
-    assert one.ran == FULL, lines
-    assert one.lock_seen == [True], "the tail runs under the lock again"
-    assert not run.land_lock_path(repo).exists()
+    assert locked == [True, True], "the base and the check both run under the land lock"
+    assert any(re.match(r"^step base rc=0 \d+s", line) for line in lines), (
+        "the base run is its own step line, so the picks step times only the picks"
+    )
+
+
+def test_a43284ad_a_red_over_a_checkout_moved_twice_is_void_not_this_lands_red(repo, monkeypatch):
+    """A red read while something else moved the checkout runs once more; when it moved again during the rerun, the verdict is void: the reds are not reported as this land's new reds, and the land stops unjudged with its picks landed."""
+    sha = lease_commit(repo, {"code.txt": "b\n"}, NONE_BOX)
+    base = json.dumps({"gates": [{"id": "check:x", "status": "ok"}]}, indent=2)
+    red = json.dumps({"gates": [{"id": "check:x", "status": "fail"}]}, indent=2)
+    calls: list[str] = []
+
+    def fake_bash(live, command):
+        calls.append(command)
+        if len(calls) == 1:
+            return subprocess.CompletedProcess(command, 0, base + "\n", "")
+        live_commit(pathlib.Path(live), {"doc.md": "moved %d\n" % len(calls)}, "chore: elsewhere")
+        return subprocess.CompletedProcess(command, 1, red + "\n", "red")
+
+    monkeypatch.setattr(run, "_bash", fake_bash)
+    calls_ = Calls(repo)
+    rc, lines = land_all(repo, [sha], calls_, messages={sha: NONE_BOX}, narrow="ci --narrow")
+    assert rc == 1, lines
+    assert len(calls) == 3, "the base, the check and one rerun"
+    assert not any(line.startswith("check: new red after the picks") for line in lines), lines
+    assert any(line.startswith("check: void:") for line in lines), lines
+    assert calls_.ran == [], "nothing is ticked without a verdict"
 
 
 def test_picks_of_two_lands_never_interleave(repo, monkeypatch):
@@ -3198,10 +3277,8 @@ def test_a_land_that_cannot_get_the_lock_in_time_is_refused(repo, monkeypatch):
     assert (repo / "code.txt").read_text() == "a\n"
 
 
-def test_a_red_check_over_a_checkout_another_land_moved_runs_again_with_the_lock_released(
-    repo, monkeypatch
-):
-    """A red verdict read while another land moved the tree is not trusted: the command runs once more, and the lock stays released through that run (finding #ac2f918f)."""
+def test_a_red_check_over_a_moved_checkout_runs_again_under_the_lock(repo, monkeypatch):
+    """A red verdict read while something that takes no land lock moved the tree is not trusted: the command runs once more, and both runs hold the land lock (worklist a43284ad)."""
     message = boxed_message("Land-Check: the-check\n")
     sha = lease_commit(repo, {"code.txt": "b\n"}, message)
     locked: list[bool] = []
@@ -3215,12 +3292,12 @@ def test_a_red_check_over_a_checkout_another_land_moved_runs_again_with_the_lock
     monkeypatch.setattr(run, "_bash", fake_bash)
     rc, lines = land_all(repo, [sha], Calls(repo), messages={sha: message})
     assert rc == 0, lines
-    assert locked == [False, False], "neither run holds the land lock"
+    assert locked == [True, True], "both runs hold the land lock"
     assert any(line.startswith("note: ") and "runs again" in line for line in lines), lines
 
 
-def test_a_red_rerun_over_a_checkout_moved_again_names_the_second_move(repo, monkeypatch):
-    """The rerun's red stands even when another land moved the checkout again, and a note names that second move."""
+def test_a_red_rerun_over_a_checkout_moved_again_is_void(repo, monkeypatch):
+    """A rerun over a checkout moved again reads void: the land stops unjudged, and the line says the red is not this land's."""
     message = boxed_message("Land-Check: the-check\n")
     sha = lease_commit(repo, {"code.txt": "b\n"}, message)
     calls: list[str] = []
@@ -3236,9 +3313,7 @@ def test_a_red_rerun_over_a_checkout_moved_again_names_the_second_move(repo, mon
     rc, lines = land_all(repo, [sha], Calls(repo), messages={sha: message})
     assert rc == 1, lines
     assert calls == ["the-check", "the-check"], "one rerun, never a third run"
-    assert any(
-        "moved the checkout again during the rerun; its red stands" in line for line in lines
-    ), lines
+    assert any(line.startswith("check: void: the checkout moved again") for line in lines), lines
 
 
 def test_control_a_red_rerun_over_a_checkout_not_moved_again_names_no_second_move(
@@ -3257,7 +3332,7 @@ def test_control_a_red_rerun_over_a_checkout_not_moved_again_names_no_second_mov
     monkeypatch.setattr(run, "_bash", fake_bash)
     rc, lines = land_all(repo, [sha], Calls(repo), messages={sha: message})
     assert rc == 1, lines
-    assert not any("moved the checkout again" in line for line in lines), lines
+    assert not any(line.startswith("check: void:") for line in lines), lines
 
 
 def test_control_a_red_check_over_an_unmoved_checkout_is_final(repo, monkeypatch):
@@ -3290,9 +3365,9 @@ def test_a_check_past_its_timeout_is_stopped_and_named_as_no_verdict(repo, monke
     assert (repo / "code.txt").read_text() == "b\n", "the picks stay landed"
 
 
-def test_batch_runs_its_check_with_the_lock_released_and_its_tail_under_it(repo):
+def test_batch_runs_its_check_and_its_tail_under_the_lock(repo):
     lock = run.land_lock_path(repo)
-    message = NONE_BOX + "Land-Check: test ! -e %s\n" % lock
+    message = NONE_BOX + "Land-Check: test -e %s\n" % lock
     one = batch_lease(repo, "l1", {"f1.txt": "x\n"}, message)
     two = batch_lease(repo, "l2", {"f2.txt": "x\n"}, message)
     rc, lines = land_batch([one[0], two[0]])
@@ -3425,32 +3500,6 @@ def test_all_a_base_run_over_a_checkout_another_land_moved_is_no_verdict(repo, m
     assert "check: new red after the picks (1): check:old" in lines, lines
 
 
-def test_all_a_base_run_that_cannot_take_the_lock_back_refuses_before_any_pick(
-    repo, tmp_path, monkeypatch
-):
-    """The lock cannot be taken back after the base run: the land is refused with the reason, nothing is picked and no step runs."""
-    narrow, runs = fake_ci(tmp_path, [("check:old", True)])
-    sha = new_lease_commit(repo, {"lease.txt": "x\n"}, NONE_BOX)
-    real = run.take_land_lock
-    takes: list[int] = []
-
-    def take(live, label, *args, **kw):
-        takes.append(1)
-        if len(takes) == 2:
-            return None, "the land lock is held by another land"
-        return real(live, label, *args, **kw)
-
-    monkeypatch.setattr(run, "take_land_lock", take)
-    calls = Calls(repo)
-    rc, lines = land_all(repo, [sha], calls, messages={sha: NONE_BOX}, narrow=narrow)
-    assert rc == 1, lines
-    assert "refused: the land lock is held by another land; nothing was picked" in lines, lines
-    assert not (repo / "lease.txt").exists(), "no pick ran"
-    assert calls.ran == [], lines
-    assert not any(line.startswith("step picks") for line in lines), lines
-    assert len(runs()) == 1, "only the base run happened"
-
-
 def test_all_a_box_accept_check_runs_no_base(repo, tmp_path):
     """Control: a lease checked by its own Accept commands runs no narrow and so no base."""
     narrow, runs = fake_ci(tmp_path, [("check:old", True)])
@@ -3492,11 +3541,11 @@ def test_batch_a_gate_red_only_after_the_picks_withholds_the_ticks(repo, tmp_pat
 # ---- review 3a7b96b5 (the land-lock fix) ----
 
 
-def test_3a7b96b5_1_the_docstring_names_the_rerun_with_the_lock_released():
+def test_3a7b96b5_1_the_docstring_names_the_lock_over_the_whole_landing():
     doc = run.__doc__ or ""
-    assert "never behind a narrow run" not in doc
-    assert "runs again under the lock" not in doc, "finding #ac2f918f: no check holds the lock"
-    assert "runs again with the lock released" in doc
+    assert "runs again with the lock released" not in doc, "worklist a43284ad: the check holds it"
+    assert "The land lock covers the whole landing" in doc
+    assert "void" in doc
 
 
 def test_3a7b96b5_3_a_gate_run_that_exits_124_itself_is_a_red_not_a_timeout(repo, tmp_path):
@@ -3865,14 +3914,14 @@ def test_batch_commits_the_placed_shard_manifest_before_the_gates_run(repo, tmp_
     assert marker_of(repo)["sha"] == sh(repo, "rev-parse", "HEAD")
 
 
-def test_batch_runs_no_gate_under_the_land_lock(repo, tmp_path):
+def test_batch_runs_every_gate_under_the_land_lock(repo, tmp_path):
     lock = run.land_lock_path(repo)
     gates, runs = fake_gates(tmp_path, lock=str(lock), red=["f2.txt"], kill_when="f1.txt", kills=1)
     made = [batch_lease(repo, "l%d" % n, {"f%d.txt" % n: "x\n"}) for n in (1, 2, 3)]
     rc, lines = land_batch([m[0] for m in made], gates=gates)
     assert rc == 1, lines
     held = [row["lock"] for row in runs.rows() if row["mode"] == "run"]
-    assert held == [False, False, False], "the base, the run and its rerun: none under the lock"
+    assert held == [True, True, True], "the base, the run and its rerun: all under the lock"
     assert made[0][1].lock_seen == [True], "control: the tail runs under the lock"
     assert not lock.exists()
 
@@ -5094,15 +5143,17 @@ def test_batch_closes_each_green_lease_items(repo):
 # ---- working-tree design 4 and 5: selects outside the lock, timed step lines, the single land's shard placement ----
 
 
-def test_batch_runs_no_select_with_the_land_lock_held(repo, tmp_path):
+def test_batch_runs_no_lease_select_with_the_land_lock_held(repo, tmp_path):
+    """Working-tree design 4: each lease's touched set is read before the lock is taken. The cycle's select of the combined paths runs inside the landing, under the lock that covers it (worklist a43284ad)."""
     lock = run.land_lock_path(repo)
     gates, runs = fake_gates(tmp_path, lock=str(lock))
     made = [batch_lease(repo, "l%d" % n, {"f%d.txt" % n: "x\n"}) for n in (1, 2)]
     rc, lines = land_batch([m[0] for m in made], gates=gates)
     assert rc == 0, lines
     selects = [row for row in runs.rows() if row["mode"] == "select"]
-    assert selects, "the control: the batch asked the runner for its touched set"
-    assert [row for row in selects if row["lock"]] == [], selects
+    warm = [row for row in selects if len(row["paths"]) == 1]
+    assert len(warm) == 2, "the control: the batch asked the runner for each lease's touched set"
+    assert [row for row in warm if row["lock"]] == [], selects
 
 
 def test_batch_reads_the_selects_again_when_head_moved_before_the_lock(repo, tmp_path, monkeypatch):
