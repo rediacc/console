@@ -96,6 +96,8 @@ def conclusion(job: str) -> str:
 
 def tiers() -> tuple[tuple[str, ...], tuple[str, ...]]:
     """(hard, soft) for this run, after the pointer-bump fast path and the pull_request promotion are applied."""
+    hard: tuple[str, ...]
+    soft: tuple[str, ...]
     if os.environ.get("POINTER_BUMP_ONLY", "") == "true":
         hard, soft = POINTER_BUMP_HARD, SOFT_REQUIRED + POINTER_BUMP_EXTRA_SOFT
     else:

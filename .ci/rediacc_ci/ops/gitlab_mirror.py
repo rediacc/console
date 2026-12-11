@@ -126,9 +126,9 @@ def _ensure_mirror(mirror: pathlib.Path, origin_url: str, gitlab_url: str) -> st
             if have.returncode == 0
             else ["remote", "add", name, url]
         )
-        proc = _git(mirror, argv)
-        if proc.returncode != 0:
-            return "git remote %s %s failed: %s" % (argv[1], name, _tail(proc))
+        done = _git(mirror, argv)
+        if done.returncode != 0:
+            return "git remote %s %s failed: %s" % (argv[1], name, _tail(done))
     # No fetch refspec on gitlab: a fetch of it writes nothing under refs/remotes/gitlab.
     _git(mirror, ["config", "--unset-all", "remote.%s.fetch" % REMOTE])
     _git(mirror, ["config", "remote.%s.skipFetchAll" % REMOTE, "true"])

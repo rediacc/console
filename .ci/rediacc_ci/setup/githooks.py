@@ -273,14 +273,14 @@ def _install_merge(root: pathlib.Path, say) -> int:
             say("git hooks: %s: %s %s -> %s" % (rel, key, value, want[key]))
         else:
             say("git hooks: %s: %s -> %s" % (rel, key, want[key]))
-    for repo, rel in pending_attributes(root):
+    for repo, attr_rel in pending_attributes(root):
         try:
-            _write_attributes(root, repo, rel)
+            _write_attributes(root, repo, attr_rel)
         except OSError as exc:
             failed += 1
-            say("git hooks: %s: info/attributes write failed: %s" % (rel, exc))
+            say("git hooks: %s: info/attributes write failed: %s" % (attr_rel, exc))
         else:
-            say("git hooks: %s: info/attributes land-resolver block written" % rel)
+            say("git hooks: %s: info/attributes land-resolver block written" % attr_rel)
     return failed
 
 
@@ -347,5 +347,5 @@ def check_row(root: pathlib.Path) -> tuple[str, bool]:
         return "  git hooks   installed (core.hooksPath in %d repo(s))" % len(
             repositories(root)
         ), False
-    names = ", ".join(str(r.relative_to(root)) if r != root else "." for r, _ in todo)
-    return "  git hooks   NOT installed in %s (setup sets core.hooksPath)" % names, True
+    where = ", ".join(str(r.relative_to(root)) if r != root else "." for r, _ in todo)
+    return "  git hooks   NOT installed in %s (setup sets core.hooksPath)" % where, True

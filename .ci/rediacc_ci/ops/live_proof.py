@@ -849,7 +849,7 @@ def ledger_root_refusal(root: pathlib.Path, ledger_root: pathlib.Path) -> str | 
     """Why `ledger_root` may not take the row a run from `root` records, or None: it must be the top of a git checkout that is not a lease and whose HEAD contains `root`'s HEAD (the snapshot)."""
     git = S.make_git(ledger_root) if ledger_root.is_dir() else None
     top = (git(["rev-parse", "--show-toplevel"]) or "").strip() if git else ""
-    if not top:
+    if git is None or not top:
         return f"--ledger-root {ledger_root} is not a git checkout"
     if pathlib.Path(top).resolve() != ledger_root.resolve():
         return f"--ledger-root {ledger_root} is not the top of its checkout ({top}); name the checkout itself"

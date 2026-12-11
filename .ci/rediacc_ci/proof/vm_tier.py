@@ -1219,7 +1219,7 @@ def ci_quick_cover(
             return GateCover(gate, head_tree, "tree")
         if at is None:
             at = _AtTree(_push_guard(), root, tree)
-        why = _inputs_differ(at, gates, gate)
+        why = _inputs_differ(at, gates if isinstance(gates, dict) else {}, gate)
         if not why:
             return GateCover(gate, head_tree, "inputs")
         first = first or f"receipt {named}: {why}"
@@ -1330,12 +1330,14 @@ def renet_leg_source(
     """(source, why): the `{runId, tree}` of the run whose renet legs a run keyed `key` may reuse, from the newest VERIFIED receipt under `root` that ran the renet phase with an equal `legs.renet.key`; None and the reason when there is none. The latest receipt is read first, then the newest archives (`_candidates`)."""
     if key is None or not _is_leg_key(key):
         return None, "no renet leg key"
-    nearest: tuple[dict[str, Any], dict[str, str]] | None = None
+    nearest: tuple[dict[str, Any], Any] | None = None
     for receipt in _candidates(root, ""):
         if receipt["status"] != VERIFIED or RENET_LEG not in _ran_sides(receipt):
             continue
         leg = (receipt.get("legs") or {}).get(RENET_LEG)
-        recorded = leg.get("key") if isinstance(leg, dict) else None
+        if not isinstance(leg, dict):
+            continue
+        recorded = leg.get("key")
         if not _is_leg_key(recorded):
             continue
         if recorded != dict(key):

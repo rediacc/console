@@ -1367,6 +1367,8 @@ class Account(Protocol):
 
     def detach(self) -> None: ...
 
+    def own(self) -> None: ...
+
     def mint(self, password: str) -> str: ...
 
     def subscription_note(self) -> str: ...
@@ -1896,7 +1898,7 @@ def parse_args(argv: Sequence[str], environ: Mapping[str, str] | None = None) ->
         parser.error(
             "--only names no step: %s (known: %s)" % (", ".join(unknown), ", ".join(sorted(known)))
         )
-    sides = frozenset()
+    sides: frozenset[str] = frozenset()
     if ns.sides is not None:
         sides = frozenset(s.strip() for s in ns.sides.split(",") if s.strip())
         if not sides:
@@ -2417,7 +2419,7 @@ class VmCheck:
         except CRASHES as exc:
             self._note_reason("crashed", "%s: %s" % (type(exc).__name__, exc), outranks=True)
             log.error("vm:check crashed:\n%s" % self.scrub(traceback.format_exc().rstrip()))
-            self.record("--", "stopped: crashed", False, evidence=self.reason[1])
+            self.record("--", "stopped: crashed", False, evidence=(self.reason or ("", ""))[1])
         finally:
             self._quiet_signals()
             self._teardown()
@@ -5570,7 +5572,7 @@ def hold_clone_lock(clone: pathlib.Path, pid: int | None = None) -> pathlib.Path
                     "the kept clone lock %s names no pid yet (%d s old, under the %d s write window); another run may be writing it, so run again"
                     % (path, int(age), GARBLED_LOCK_GRACE_S)
                 )
-        if not named or not _pid_alive(held_pid):
+        if not named or not isinstance(held_pid, int) or not _pid_alive(held_pid):
             stale = path.with_name("%s.stale-%d" % (path.name, pid))
             with contextlib.suppress(OSError):
                 path.rename(stale)

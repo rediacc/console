@@ -182,7 +182,9 @@ def post(url: str, body_path: pathlib.Path, token: str, timeout: float = 120.0) 
 
 def approval_code(status: int, answer: dict) -> str:
     """The approval answer's code: the error code the body names, else `HTTP_<status>` for an error status (a non-JSON error body parses to {}), else OK."""
-    error = answer.get("error") if isinstance(answer.get("error"), dict) else {}
+    error = answer.get("error")
+    if not isinstance(error, dict):
+        error = {}
     code = error.get("code") or answer.get("code")
     if code:
         return str(code)

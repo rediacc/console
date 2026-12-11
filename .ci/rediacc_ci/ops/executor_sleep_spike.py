@@ -25,7 +25,7 @@ import json
 import pathlib
 import statistics
 import sys
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from rediacc_ci import log
 from rediacc_ci.ops import executor_idle_drill as idle
@@ -96,7 +96,7 @@ def evaluate(data: dict) -> dict:
     state = state_stats(data.get("turns") or [])
     wake = idle.wake_stats(wakes)
     serialise_s = state["serialise_ms_median"] / 1000.0
-    per_tier = {
+    per_tier: dict[str, dict[str, Any]] = {
         name: {
             "wait_share": round(wait_share(tiers[name]), 4),
             "median": net_saving(tiers[name], wake["median_s"], serialise_s),
