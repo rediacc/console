@@ -153,7 +153,7 @@ Commands:
   bind <id> --box <PLAN-file>.md#<sig8>  Record the open plan boxes a lease serves
   commit --msg <file> -- <paths>  In a lease: add and commit exactly those paths, hooks in force
   refresh <id>      Move a lease onto the live tip (rebasing its commits); run in the main checkout
-  land <id>         Land a lease: --all --me <prefix> runs picks, generate, check, ticks and gc; bare prints the picks
+  land <id>         Land a lease: --all --me <prefix> runs picks, generate, check, ticks and gc (--keep: no gc, refresh onto the new tip); bare prints the picks
   land --batch <id>...|--batch-all --all --me <prefix>  Land many leases with one generate and one narrow check
   blame (--paths <p>...|--gate <id>|--vm-leg <id>|--ci-job <name>) [--since <sha>]  Rank the Writer-Agent ids behind a red
   landing [--promote]  Make or reuse the landing tree; --promote moves the development branch in
@@ -963,6 +963,37 @@ def cmd_switch(args: list[str]) -> int:
     return 0
 
 
+KEEP = "--keep"
+KEEP_GC_LINE = "gc skipped: --keep leaves the lease's tree for its next chained box"
+
+
+def cmd_land(args: list[str]) -> int:
+    """`land <id> --all --me <me> --keep` (PLAN-writer-chains-and-floor WC5): the landing without the lease's gc, then `refresh <id>` moves the lease onto the new tip, so a resumed writer keeps its tree with no unlanded commits. Without `--keep` it is `worktree_lease.cmd_land` unchanged. The gc step is swapped in `_batch_item` for the one call and put back in a finally."""
+    if KEEP not in args:
+        return worktree_lease.cmd_land(args)
+    rest = [a for a in args if a != KEEP]
+    ids = [
+        a for i, a in enumerate(rest) if not a.startswith("-") and (i == 0 or rest[i - 1] != "--me")
+    ]
+    if len(ids) != 1 or "--all" not in rest or "--me" not in rest:
+        log.error("--keep belongs to `land <id> --all --me <prefix>`")
+        return 1
+    original = worktree_lease._batch_item
+
+    def keeping(root, lease_id, me):
+        item = original(root, lease_id, me)
+        return item._replace(steps=item.steps._replace(gc=lambda: (0, [KEEP_GC_LINE])))
+
+    worktree_lease._batch_item = keeping
+    try:
+        rc = worktree_lease.cmd_land(rest)
+    finally:
+        worktree_lease._batch_item = original
+    if rc != 0:
+        return rc
+    return worktree_refresh.cmd_refresh([ids[0]])
+
+
 COMMANDS = {
     "create": cmd_create,
     "list": cmd_list,
@@ -972,7 +1003,7 @@ COMMANDS = {
     "lease": worktree_lease.cmd_lease,
     "pin": worktree_lease.cmd_pin,
     "bind": worktree_lease.cmd_bind,
-    "land": worktree_lease.cmd_land,
+    "land": cmd_land,
     "blame": land_blame.cmd_blame,
     "refresh": worktree_refresh.cmd_refresh,
     "commit": worktree_commit.cmd_commit,

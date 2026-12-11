@@ -25,6 +25,8 @@ from typing import TYPE_CHECKING, NamedTuple
 import pytest
 
 from rediacc_ci import paths
+from rediacc_ci.dev import worktree as wt
+from rediacc_ci.dev import worktree_lease, worktree_refresh
 from rediacc_ci.tests import differential as diff
 
 if TYPE_CHECKING:
@@ -904,3 +906,69 @@ def test_the_port_runs_as_a_module_file(tmp_path: Path) -> None:
     )
     assert proc.returncode == 0
     assert proc.stdout.startswith("Usage: ./run.sh worktree prune")
+
+
+def _land_keep_seams(monkeypatch: pytest.MonkeyPatch, rc: int = 0):
+    """Plant a `worktree_lease.cmd_land` that reads the gc step the way `_cmd_all` does, and a recording refresh."""
+
+    seen: dict[str, object] = {}
+    refreshed: list[list[str]] = []
+    real_gc = ("real-gc", ["gone"])
+
+    class Steps(NamedTuple):
+        gc: object
+
+    class Item(NamedTuple):
+        steps: Steps
+
+    def fake_item(_root: object, _lease: str, _me: str) -> Item:
+        return Item(Steps(lambda: real_gc))
+
+    def fake_land(args: list[str]) -> int:
+        seen["args"] = args
+        seen["gc"] = worktree_lease._batch_item(None, "x", "me").steps.gc()
+        return rc
+
+    def fake_refresh(args: list[str]) -> int:
+        refreshed.append(args)
+        return 0
+
+    monkeypatch.setattr(worktree_lease, "_batch_item", fake_item)
+    monkeypatch.setattr(worktree_lease, "cmd_land", fake_land)
+    monkeypatch.setattr(worktree_refresh, "cmd_refresh", fake_refresh)
+    return wt, worktree_lease, fake_item, seen, refreshed
+
+
+def test_land_keep_skips_gc_and_refreshes_the_lease_onto_the_new_tip(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    wt, lease, fake_item, seen, refreshed = _land_keep_seams(monkeypatch)
+    assert wt.cmd_land(["L1", "--all", "--me", "m", "--keep"]) == 0
+    assert seen["args"] == ["L1", "--all", "--me", "m"]
+    assert seen["gc"] == (0, [wt.KEEP_GC_LINE])
+    assert refreshed == [["L1"]]
+    assert lease._batch_item is fake_item  # restored by the finally
+
+
+def test_land_without_keep_still_runs_gc_and_refreshes_nothing(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    wt, _lease, _item, seen, refreshed = _land_keep_seams(monkeypatch)
+    assert wt.cmd_land(["L1", "--all", "--me", "m"]) == 0
+    assert seen["gc"] == ("real-gc", ["gone"])
+    assert refreshed == []
+
+
+def test_land_keep_that_fails_does_not_refresh_and_restores_the_seam(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    wt, lease, fake_item, _seen, refreshed = _land_keep_seams(monkeypatch, rc=1)
+    assert wt.cmd_land(["L1", "--all", "--me", "m", "--keep"]) == 1
+    assert refreshed == []
+    assert lease._batch_item is fake_item
+
+
+def test_land_keep_without_all_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
+    wt, _lease, _item, seen, _refreshed = _land_keep_seams(monkeypatch)
+    assert wt.cmd_land(["L1", "--keep"]) == 1
+    assert "args" not in seen
