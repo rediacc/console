@@ -2289,12 +2289,14 @@ def handle_session_start(event):
         blocks.append(M.CTX_CHECKLISTS % cl_listing)
         summary.append("%d live handoff checklist(s)" % cl_n)
     # A FOURTH independent block: the last CI verdict for this branch, from the branch cache the push hook's watcher and the Stop hook write (PLAN-ci-verdict box G). Cache only, never the network, so it works with the Stop hook disabled and costs a SessionStart nothing.
-    cv_line = wl_civerdict.session_start_line(C.worklist_for(root), own_branch(event))
+    cv_line = wl_civerdict.session_start_line(
+        C.worklist_for(C.project_start(event)), own_branch(event)
+    )
     if cv_line:
         blocks.append(cv_line)
         summary.append("a cached CI verdict")
     # A FIFTH-BEFORE-REVIEWS block: a scheduled workflow red on main (agent/plans/PLAN-scheduled-red-detector.md, A5), from the shared `.schedred` cache only, zero network. A new session learns on its first turn that main is red overnight and whether some item already tracks it, instead of meeting it as a Stop block later.
-    sr_line = wl_schedred.session_start_line(C.worklist_for(root))
+    sr_line = wl_schedred.session_start_line(C.worklist_for(C.project_start(event)))
     if sr_line:
         blocks.append(sr_line)
         summary.append("a scheduled red on main")
