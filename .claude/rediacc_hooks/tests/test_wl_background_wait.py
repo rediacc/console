@@ -130,7 +130,8 @@ def test_the_judge_is_still_consulted_on_a_background_wait_stop(wl):
     capturing_judge(wl, CONTINUE)
     got = wl.runj()
     assert (wl.base / "prompt.txt").exists(), "the judge was skipped on a background wait"
-    assert "judge says continue" in got.out or "Do the next action" in got.out, got.out[:900]
+    assert "judge says continue (1 in a row)" in got.out, got.out[:900]
+    assert "next action: sweep the class" in got.out, got.out[:900]
     assert got.decision == "block", wl.why("judge", "block", got, "stop-gate judge")
 
 
@@ -167,6 +168,11 @@ def test_m3_without_the_bg_report_keep_the_check_in_is_dropped(wl):
     pure_wait(wl)
     seed = wl.run()
     assert seed.rc == 0, seed.err[:300]
+    seed_bgwait(wl)
+    wl.newturn()
+    wl.say(SAID_163)
+    control = wl.run()
+    assert "PURE BACKGROUND WAIT" in control.out, "m3 control: the unmutated stop owes the check-in"
     seed_bgwait(wl)
     wl.newturn()
     wl.say(SAID_163)
