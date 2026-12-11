@@ -377,14 +377,20 @@ def test_write_is_quiet_about_well_formed_reasons(tree):
     assert proc.stderr == ""
 
 
-@pytest.mark.parametrize("argv", [["--wrte"], ["--selftest", "--check"], ["extra"]])
+@pytest.mark.parametrize(
+    "argv", [["--wrte"], ["--selftest", "--check"], ["extra"], ["--sel"], ["--writ"]]
+)
 def test_main_refuses_an_unknown_argument_naming_it(argv, capsys):
-    """A typo for `--write` must exit 2 naming the argument, never run the gate and report its plain verdict."""
+    """A typo for `--write` must exit 2 naming the argument, never run the gate and report its plain verdict.
+
+    `--sel` is an unambiguous PREFIX of `--selftest`: a parser that expands prefixes would run the selftest here (and take `--writ` as `--write`, regenerating the map), so a prefix is refused like any other unknown argument.
+    """
     with pytest.raises(SystemExit) as exc:
         gate.main(argv)
     assert exc.value.code == 2
-    err = capsys.readouterr().err
+    out, err = capsys.readouterr()
     assert argv[-1] in err
+    assert out == "", "a refused argument still printed a verdict on stdout: %r" % out
     assert "✓" not in err
 
 

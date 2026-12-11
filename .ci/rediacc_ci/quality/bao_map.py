@@ -1313,9 +1313,11 @@ def _verdict(
 
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
-    """The gate's arguments. An unknown one exits 2 naming it, so a typo for `--write` never runs the gate and reports its plain verdict."""
+    """The gate's arguments. An unknown one exits 2 naming it, so a typo for `--write` never runs the gate and reports its plain verdict. A prefix is unknown too (`allow_abbrev=False`): argparse would otherwise take `--writ` as `--write` and regenerate the map."""
     parser = argparse.ArgumentParser(
-        prog="bao_map", description="The OpenBao secret map and its policies: the gate."
+        prog="bao_map",
+        description="The OpenBao secret map and its policies: the gate.",
+        allow_abbrev=False,
     )
     parser.add_argument("--selftest", action="store_true", help="run the instrument controls alone")
     parser.add_argument(
