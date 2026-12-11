@@ -40,7 +40,10 @@
  * Usage:
  *   npx tsx scripts/gates/check-account-style-tokens.ts [--selftest]
  *   npx tsx scripts/gates/check-account-style-tokens.ts --write-baseline [--first-seed]
- *   ACCOUNT_STYLE_TOKENS_BASELINE=<file>   read another baseline (the control harness's seam)
+ *   ACCOUNT_STYLE_TOKENS_BASELINE=<file>   read another baseline, honoured ONLY beside
+ *                                          SUBMODULE_PRESENCE_ROOT for a file inside that mirror (the control
+ *                                          harness's stale-entry seam); on a real run it is refused, because a
+ *                                          swappable shrink-only baseline is no baseline (review finding fb3ff65b.1)
  *   SUBMODULE_PRESENCE_ROOT=<dir>          read private/account from a mirror (the shared seam)
  *
  * Wiring (package.json, scripts/ci-runner/manifest.ts, the ci-quality.yml step and the gate
@@ -368,6 +371,46 @@ function controls(): ControlCase[] {
       detail: '',
     }
   );
+  const where = (env: Record<string, string | undefined>) => {
+    const r = resolveBaseline(env, '/repo');
+    return 'file' in r ? r.file : `REFUSED ${r.refusal}`;
+  };
+  const baselineCases: [string, string, (got: string) => boolean][] = [
+    [
+      'SILENT: no swap reads the committed baseline',
+      where({}),
+      (g) => g === `/repo/${BASELINE_REL}`,
+    ],
+    [
+      'SILENT: an empty swap reads the committed baseline',
+      where({ [BASELINE_ENV]: '' }),
+      (g) => g === `/repo/${BASELINE_REL}`,
+    ],
+    [
+      'CONTROL: a swapped baseline on a real run is refused (fb3ff65b.1)',
+      where({ [BASELINE_ENV]: '/tmp/padded.json' }),
+      (g) => g.startsWith('REFUSED') && g.includes('cannot be swapped'),
+    ],
+    [
+      'CONTROL: a swapped baseline outside the mirror is refused',
+      where({ [BASELINE_ENV]: '/tmp/padded.json', SUBMODULE_PRESENCE_ROOT: '/tmp/mirror' }),
+      (g) => g.startsWith('REFUSED') && g.includes('outside the SUBMODULE_PRESENCE_ROOT mirror'),
+    ],
+    [
+      'CONTROL: a swap escaping the mirror through .. is refused',
+      where({
+        [BASELINE_ENV]: '/tmp/mirror/../padded.json',
+        SUBMODULE_PRESENCE_ROOT: '/tmp/mirror',
+      }),
+      (g) => g.startsWith('REFUSED'),
+    ],
+    [
+      'SILENT: a swap inside the mirror is honoured (the harness stale-entry seam)',
+      where({ [BASELINE_ENV]: '/tmp/mirror/stale.json', SUBMODULE_PRESENCE_ROOT: '/tmp/mirror' }),
+      (g) => g === '/tmp/mirror/stale.json',
+    ],
+  ];
+  for (const [name, got, ok] of baselineCases) out.push({ name, ok: ok(got), detail: got });
   for (const c of sharedSelftestCases())
     out.push({ name: c.name, ok: c.ok, detail: c.detail ?? '' });
   return out;
@@ -377,13 +420,59 @@ function controls(): ControlCase[] {
 const MIN_FILES = 300;
 const MIN_STYLESHEETS = 3;
 
+export const BASELINE_REL = '.ci/config/account-style-tokens.json';
+export const BASELINE_ENV = 'ACCOUNT_STYLE_TOKENS_BASELINE';
+
+/**
+ * Where the shrink-only baseline is read (and drained) from. A real run reads the committed file and
+ * nothing else: an empty or padded file swapped in through the environment would make the gate pass
+ * on new findings, and `--write-baseline` would drain into it (review finding fb3ff65b.1). The swap
+ * is honoured only for a control harness: SUBMODULE_PRESENCE_ROOT names a mirror and the file lies
+ * inside it, so it can never stand in for the committed baseline over the real tree.
+ */
+export function resolveBaseline(
+  env: Record<string, string | undefined>,
+  repoRoot: string
+): { file: string } | { refusal: string } {
+  const committed = path.join(repoRoot, BASELINE_REL);
+  const swap = env[BASELINE_ENV];
+  if (swap === undefined || swap === '') return { file: committed };
+  const mirror = env.SUBMODULE_PRESENCE_ROOT;
+  if (mirror === undefined || mirror === '')
+    return {
+      refusal: `${BASELINE_ENV} is set on a real run. The shrink-only baseline is ${BASELINE_REL} and cannot be swapped: unset ${BASELINE_ENV}. It is honoured only beside SUBMODULE_PRESENCE_ROOT, for a file inside that mirror (the control harness's seam).`,
+    };
+  const file = path.resolve(swap);
+  const rel = path.relative(path.resolve(mirror), file);
+  if (rel === '' || rel === '..' || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel))
+    return {
+      refusal: `${BASELINE_ENV}=${swap} lies outside the SUBMODULE_PRESENCE_ROOT mirror ${mirror}. A swapped baseline is honoured only for a fixture inside the mirror; the real baseline is ${BASELINE_REL}.`,
+    };
+  return { file };
+}
+
 export function isVacuous(scripts: number, stylesheets: number): boolean {
   return scripts < MIN_FILES || stylesheets < MIN_STYLESHEETS;
 }
 
 function main(): void {
   requireControls('account-style-tokens controls', controls);
-  if (foldedControl(() => import('../__tests__/check-account-style-tokens.control.ts'))) return;
+  if (
+    foldedControl(() =>
+      import('../__tests__/check-account-style-tokens.control.ts').then(
+        () => import('./__tests__/check-account-style-tokens.test.ts')
+      )
+    )
+  )
+    return;
+
+  // Before the scan and before --write-baseline: a refused swap neither judges nor drains.
+  const resolved = resolveBaseline(process.env, REPO_ROOT);
+  if ('refusal' in resolved) {
+    console.error(`${RED}✗${NC} ${resolved.refusal}`);
+    process.exit(1);
+  }
+  const baselineFile = resolved.file;
 
   const webSrc = submodulePath('private/account/web/src');
   if (!requireSubmodule('account portal style tokens', [path.join(webSrc, 'styles/app.css')]))
@@ -416,9 +505,6 @@ function main(): void {
     process.exit(1);
   }
   const current = findingIds(findings);
-  const baselineFile = process.env.ACCOUNT_STYLE_TOKENS_BASELINE
-    ? path.resolve(process.env.ACCOUNT_STYLE_TOKENS_BASELINE)
-    : path.join(REPO_ROOT, '.ci/config/account-style-tokens.json');
   const baselineRel = path.relative(REPO_ROOT, baselineFile);
 
   if (process.argv.includes('--write-baseline')) {
@@ -432,7 +518,7 @@ function main(): void {
         'Ids are <web/src file>:<rule>:<token>[#n]. The settings-ui migration batches drain it; it never grows.',
         'Drain with: npx tsx scripts/gates/check-account-style-tokens.ts --write-baseline',
       ],
-      current: [...current.keys()].sort(),
+      current: [...current.keys()].sort((a, b) => Number(a > b) - Number(a < b)),
       firstSeed: process.argv.includes('--first-seed'),
       read: (p) => (existsSync(p) ? readFileSync(p, 'utf8') : null),
       write: (p, body) => writeFileSync(p, body),
