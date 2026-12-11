@@ -2379,7 +2379,7 @@ class Logged:
         self.answers = answers
         self.argvs = []
 
-    def __call__(self, _tree, argv, _timeout, sink):
+    def __call__(self, _tree, argv, _timeout, sink, **_kw):
         self.argvs.append(list(argv))
         for key, (rc, out) in self.answers.items():
             if key in argv:
@@ -2678,3 +2678,39 @@ def test_cycle_without_the_flag_ignores_an_exported_stop_answer(monkeypatch, tmp
     assert proof_cycle.cmd_cycle(["--me", ME]) == 0
     assert seen["child"] is None
     assert os.environ[proof.PROTECTED_STOP_ASKED_ENV] == ASKED_STOP
+
+
+HOSTINGER_STATUS_HEAD = (
+    '{\n  "success": true,\n  "command": "machine status",\n  "data": {\n'
+    '    "system": {"hostname": "<host>"},\n    "containers": [\n'
+    '      {"labels": {"traefik.enable": "true",\n      "'
+)
+HOSTINGER_STATUS_TAIL = (
+    'traefik.http.x": "<addr>"}}\n    ],\n'
+    '    "stale_binary": [],\n    "backup_staleness": [],\n'
+    '    "verify_failures": [],\n    "target_misses": []\n  },\n'
+    '  "errors": null,\n  "warnings": [],\n  "metrics": {"duration_ms": 1}\n}\n'
+)
+STDERR_TIP_CHILD = (
+    "import sys\n"
+    "sys.stdout.write(sys.argv[1]); sys.stdout.flush()\n"
+    "sys.stderr.write('Tip: run with --storage-health\\n'); sys.stderr.flush()\n"
+    "sys.stdout.write(sys.argv[2]); sys.stdout.flush()\n"
+)
+
+
+def test_a_stderr_tip_inside_the_status_json_does_not_turn_the_probe_red(tmp_path):
+    """The live `machine status hostinger -o json` answer got the CLI's stderr tip inside its stdout (the merged stream), so no JSON parsed and the probe said "no stale_binary" (2026-12-11T14:42Z)."""
+    argv = [sys.executable, "-c", STDERR_TIP_CHILD, HOSTINGER_STATUS_HEAD, HOSTINGER_STATUS_TAIL]
+    with open(tmp_path / "log", "w", encoding="utf-8") as sink:
+        rc, out = proof_cycle._logged(tmp_path, argv, 30, sink, stdout_only=True)
+    assert rc == 0
+    assert proof_cycle._stale_of(proof_cycle._json_of(out)) == []
+
+
+def test_a_status_answer_without_stale_binary_stays_red(tmp_path, monkeypatch):
+    body = '{"data": {"backup_staleness": []}, "errors": null}'
+    monkeypatch.setattr(proof_cycle, "_logged", Logged({"status": (0, body)}))
+    rc, cause, _fix = proof_cycle.run_preflight(tmp_path, tmp_path, "hostinger", "hostinger")
+    assert rc == 1
+    assert "no stale_binary" in cause

@@ -567,8 +567,8 @@ def _hash_run(target, machine):
     return None
 
 
-def _logged(tree, argv, timeout, sink):
-    """`(rc, output)` of `argv` run from the proof tree, both streams appended to `sink`; 124 on a timeout."""
+def _logged(tree, argv, timeout, sink, stdout_only=False):
+    """`(rc, output)` of `argv` run from the proof tree, both streams appended to `sink`; 124 on a timeout. `stdout_only` keeps stderr out of the returned text on rc 0 (a JSON answer: the CLI's stderr tip lands inside it at a pipe-buffer boundary), and a red answer returns both."""
     sink.write("$ %s\n" % shlex.join(argv))
     sink.flush()
     try:
@@ -577,13 +577,19 @@ def _logged(tree, argv, timeout, sink):
             cwd=tree,
             env=_env(tree),
             stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
+            stderr=subprocess.PIPE if stdout_only else subprocess.STDOUT,
             text=True,
             errors="replace",
             timeout=timeout,
             check=False,
         )
         rc, out = done.returncode, done.stdout or ""
+        if stdout_only and (done.stderr or ""):
+            sink.write(out if out.endswith("\n") or not out else out + "\n")
+            sink.write(done.stderr)
+            out = out if rc == 0 else out + done.stderr
+            sink.write("# rc=%d\n" % rc)
+            return rc, out
     except subprocess.TimeoutExpired as exc:
         raw = exc.output or ""
         rc, out = 124, raw.decode("utf-8", "replace") if isinstance(raw, bytes) else raw
@@ -793,7 +799,7 @@ def _daemon_preflight(tree, main, target, machine):
         )
     log_path = _preflight_log(main, target, "daemons-%s" % machine)
     with open(log_path, "w", encoding="utf-8") as sink:
-        rc, out = _logged(tree, run.argv, run.step.timeout_s, sink)
+        rc, out = _logged(tree, run.argv, run.step.timeout_s, sink, stdout_only=True)
     status = shlex.join(run.argv)
     if rc != 0:
         return (
