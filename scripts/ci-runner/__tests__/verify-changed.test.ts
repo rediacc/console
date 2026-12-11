@@ -9,7 +9,15 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
-import { changedFiles, leaseBase, planSteps, siblingTest, summarize } from '../verify-changed';
+import {
+  changedFiles,
+  leaseBase,
+  planSteps,
+  pytestCommand,
+  resolveBase,
+  siblingTest,
+  summarize,
+} from '../verify-changed';
 
 let failed = 0;
 function check(name: string, ok: boolean): void {
@@ -89,6 +97,17 @@ check(
   'summary: a skipped step is PARTIAL, never OK',
   summarize([{ rc: 0 }, { rc: 0, skipped: true }]).line.startsWith('verify: PARTIAL') &&
     summarize([{ rc: 0, skipped: true }]).rc === 0
+);
+check(
+  'summary: every step skipped ran nothing, so NOTHING RAN rc 1, never green',
+  summarize([{ rc: 0, skipped: true }]).line.startsWith('verify: NOTHING RAN') &&
+    summarize([{ rc: 0, skipped: true }]).rc === 1 &&
+    summarize([{ rc: 0, skipped: true }, { rc: 0, skipped: true }]).rc === 1
+);
+check(
+  'pytest command: the repo uv-tools pytest when present, python3 -m pytest when absent',
+  pytestCommand(['t.py'], REPO_ROOT, () => true).cmd.endsWith('uv-tools/bin/pytest') &&
+    pytestCommand(['t.py'], REPO_ROOT, () => false).cmd === 'python3'
 );
 check(
   'summary: a failed step is FAILED rc 1 even beside a skipped one',
@@ -231,6 +250,14 @@ try {
     'a records path that is a regular file throws, never reads as absent',
     throws(() => leaseBase(flatCommon, lease), /cannot be read: .*ENOTDIR/)
   );
+  // A lease with no explicit base reads its own record, the same ref the pytest selector must get.
+  const rec = path.join(parent, '.git', 'rediacc-worktrees');
+  fs.mkdirSync(rec, { recursive: true });
+  const head = sh2(parent, 'rev-parse', 'HEAD');
+  fs.writeFileSync(path.join(rec, `${path.basename(lease)}.json`), JSON.stringify({ base: { '.': head } }));
+  check('resolveBase: a lease with no --base resolves its record base', resolveBase(undefined, lease) === head);
+  check('resolveBase: an explicit --base wins', resolveBase('abc', lease) === 'abc');
+  check('pytest command: a lease drops addopts', pytestCommand(['t.py'], lease, () => false).args.includes('addopts='));
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }
