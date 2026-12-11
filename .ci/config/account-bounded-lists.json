@@ -323,6 +323,264 @@
       "site": "Audit meta.chain.map",
       "kind": "bounded",
       "reason": "BLOCKER: the chain strip holds one entry per day the current audit page covers (console-audit.ts returns page.chain for the events of one page, at most 100 events), so it is bounded by the page size"
+    },
+    {
+      "file": "components/NoticeBell.tsx",
+      "site": "NoticeBell notices.map",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-ME of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/PartnerOffersSection.tsx",
+      "site": "PartnerOffersSection <table> rows:offers",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-ME of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/PushAlerts.tsx",
+      "site": "PushAlerts devices.map",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-ME of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/ReauthStep.tsx",
+      "site": "ReauthMethods shown.map",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-ME of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/ReauthStep.tsx",
+      "site": "ReauthMethods others.map",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-ME of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/RedeemCard.tsx",
+      "site": "RedeemCard redemptions.map",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-ME of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/RedeemForm.tsx",
+      "site": "RedeemForm preview.effects.map",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-ME of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/SecurityIncidentBanner.tsx",
+      "site": "SecurityIncidentBanner shown.map",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-ME of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/TwoFactorSetup.tsx",
+      "site": "TwoFactorSetup backupCodes.map",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-ME of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/agent-grants/UnattendedAccess.tsx",
+      "site": "UnattendedAccess rows.map",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-MD of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/ai/chat/ConversationView.tsx",
+      "site": "ConversationView repoChoices.map",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-ME of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/ai/chat/SessionApprovals.tsx",
+      "site": "SessionApprovals approved.map",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-ME of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/ai/chat/SessionApprovals.tsx",
+      "site": "SessionApprovals allowances.map",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-ME of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/ai/chat/SessionRunsPanel.tsx",
+      "site": "SessionRunsPanel families.map",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-ME of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/ai/chat/SessionRunsPanel.tsx",
+      "site": "SessionRunsPanel shown.map",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-ME of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/ai/chat/ShareDialog.tsx",
+      "site": "ShareDialog state.candidates.map",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-ME of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/ai/chat/ShareDialog.tsx",
+      "site": "ShareDialog state?.shares.map",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-ME of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/ai/timeline/Cards.tsx",
+      "site": "ResultTable <table> rows:fixed",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-ME of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/ai-credits/CreditUsageTable.tsx",
+      "site": "CreditUsageTable <table> rows:fixed",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-MB of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/ai-credits/LotsTable.tsx",
+      "site": "LotsTable <table> rows:fixed",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-MB of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/ai-credits/RecentCallsTable.tsx",
+      "site": "RecentCallsTable <table> rows:fixed",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-MB of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/ai-credits/UsageSumsTable.tsx",
+      "site": "UsageSumsTable <table> rows:fixed",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-MB of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/config/ApproverList.tsx",
+      "site": "ApproverList rows.map",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-MD of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/config/ConfigIsolationSettings.tsx",
+      "site": "ConfigIsolationSettings status.revoked.map",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-MD of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/config/MyMachineAccess.tsx",
+      "site": "MyMachineAccess rows.map",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-MD of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/config/RecoveryUsageTable.tsx",
+      "site": "RecoveryUsageTable <table> rows:log.members",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-MD of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/config/RecoveryUsageTable.tsx",
+      "site": "RecoveryUsageTable <table> rows:log.uses",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-MD of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/config/keys/KeyChangeWizard.tsx",
+      "site": "KeyChangeWizard unverified.map",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-MD of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/config-editor/MergeConflictsDialog.tsx",
+      "site": "MergeConflictsDialog <table> rows:fixed",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-ME of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/config-editor/NodeDetail.tsx",
+      "site": "RecordTable <Table> rows:fixed",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-ME of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/config-editor/ReviewChangesDialog.tsx",
+      "site": "ReviewChangesDialog <table> rows:fixed",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-ME of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/console/DangerousAllowBanner.tsx",
+      "site": "DangerousAllowStart lengths.map",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-MC of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/console/ResultView.tsx",
+      "site": "PayloadView <Table> rows:fixed",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-MC of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/console/ResultView.tsx",
+      "site": "PayloadView <Table> rows:fixed",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-MC of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/console/StepTimingPanel.tsx",
+      "site": "StepTable <table> rows:fixed",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-MC of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/console/palette/PaletteRuns.tsx",
+      "site": "PaletteRuns runs.map",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-MC of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/console/runs/RunPanel.tsx",
+      "site": "RunPanel rows.map",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-MC of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/console/runs/RunStatusBar.tsx",
+      "site": "RunStatusBar live.map",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-MC of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/console/runs/RunStatusBar.tsx",
+      "site": "RunStatusBar lost.map",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-MC of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/forensics/TopDestinations.tsx",
+      "site": "TopDestinations <table> rows:fixed",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-ME of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/identity/SocialSignIn.tsx",
+      "site": "SocialSignIn providers.map",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-MA of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/machines/CpuCeilingNotice.tsx",
+      "site": "CpuCeilingNotice over.map",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-ME of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/settings/SignInSessions.tsx",
+      "site": "SignInSessions <table> rows:sessions",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-MA of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
     }
   ]
 }

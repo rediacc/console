@@ -9,7 +9,8 @@
  * This gate keeps DataTable the only path: a `<table>` or a `.map` over fetched data written into a page later
  * brings the unbounded page back with every other gate green.
  *
- * WHAT IT CHECKS. Every non-test `.ts`/`.tsx` under web/src/pages is parsed with oxc. A finding is:
+ * WHAT IT CHECKS. Every non-test `.ts`/`.tsx` under web/src/pages and web/src/components (except the list
+ * primitives, components/data-table and components/ui) is parsed with oxc. A finding is:
  *   - TABLE: a raw table root (`<table>`, the ui `<Table>`, an element with role="table" or role="grid"), or a
  *     row element (`tr`, `tbody`, `thead`, `tfoot`, `TableRow`, `TableBody`, `TableHeader`) with no table root
  *     above it in the same file. One finding per root, whatever it holds.
@@ -47,8 +48,8 @@
  * CEILING below equals the entry count; more fails (render it with DataTable), fewer fails until CEILING is
  * lowered, so freed slots cannot be refilled.
  *
- * WHAT IT CANNOT SEE, said out loud: lists rendered under web/src/components (RunPanel's newest-last feed among
- * them, PLAN-console-run-index D8, which this gate therefore never judges); data reaching a page component
+ * WHAT IT CANNOT SEE, said out loud: lists rendered under web/src/components/data-table and components/ui;
+ * data reaching a page component
  * through props from another file; a fetching hook whose module reaches the network through components/ only;
  * a list built with a `for` loop or `Array.from` instead of `.map`; and a `.map` over fetched data whose
  * callback returns a non-JSX value that is rendered later.
@@ -86,14 +87,25 @@ import {
 import { lineAt, parseModule as parse, sourceFiles } from './lib/oxc-module.js';
 import { type Node, resolveSpecifier, walk } from './lib/page-reachability.js';
 
-/** The web/src directory whose files are judged. */
-export const SCOPE = 'pages';
+/**
+ * The web/src directories whose files are judged: the pages, and (PLAN-settings-ui-components SU3, extending
+ * PLAN-ui-defect-classes D4) the components the settings dialog renders, where SignInSessions rendered every
+ * session unpaged.
+ */
+export const SCOPES = ['pages', 'components'] as const;
+/**
+ * Directories under a scope that are the list primitives themselves (DataTable, the ui `Table`): they are the
+ * path every list goes through, not a list a page forgot to page.
+ */
+export const PRIMITIVE_DIRS = ['components/data-table/', 'components/ui/'] as const;
+/** True when `rel` (web/src-relative) is a list primitive, which this gate does not judge. */
+export const isPrimitive = (rel: string): boolean => PRIMITIVE_DIRS.some((d) => rel.startsWith(d));
 /** The web/src directories whose modules can be NETWORK modules (a call into one is a fetch). */
 export const NETWORK_DIRS = ['api', 'hooks', 'lib'] as const;
 /** The network root: every other network module reaches the wire through it. */
 export const NETWORK_ROOT = 'api/client.ts';
 /** Shrink-only: the number of entries in the exemption file. Lower it as entries go; never raise it to absorb a list. */
-export const CEILING = 54;
+export const CEILING = 97;
 const KINDS = ['bounded', 'control', 'debt'] as const;
 type Kind = (typeof KINDS)[number];
 
@@ -815,6 +827,14 @@ export function controls(): ControlCase[] {
       isTestFile('pages/a.spec.tsx') &&
       !isTestFile('pages/A.tsx')
   );
+  add(
+    'the scope covers components, and the list primitives are the only exclusion',
+    SCOPES.includes('components') &&
+      isPrimitive('components/data-table/DataTable.tsx') &&
+      isPrimitive('components/ui/table.tsx') &&
+      !isPrimitive('components/settings/SignInSessions.tsx') &&
+      !isPrimitive('pages/ApiTokens.tsx')
+  );
 
   const files = new Map<string, string>([
     ['api/client.ts', 'export async function deadlineFetch() {}'],
@@ -886,7 +906,7 @@ function main(): void {
     !requireSubmodule('account portal bounded lists', [
       dataTable,
       path.join(webSrc, NETWORK_ROOT),
-      path.join(webSrc, SCOPE),
+      ...SCOPES.map((d) => path.join(webSrc, d)),
     ])
   )
     process.exit(0);
@@ -917,12 +937,14 @@ function main(): void {
     parseFailures.push(e instanceof Error ? e.message : String(e));
   }
 
-  const all = sourceFiles(path.join(webSrc, SCOPE), webSrc);
+  const all = SCOPES.flatMap((d) => sourceFiles(path.join(webSrc, d), webSrc)).filter(
+    (f) => !isPrimitive(f)
+  );
   const tests = all.filter(isTestFile);
   const files = all.filter((f) => !isTestFile(f));
   if (files.length === 0) {
     console.error(
-      `${RED}✗${NC} VACUOUS: no .ts/.tsx file under web/src/${SCOPE}; the gate is not seeing the portal, so its green would mean nothing.`
+      `${RED}✗${NC} VACUOUS: no .ts/.tsx file under web/src/${SCOPES.join(', web/src/')}; the gate is not seeing the portal, so its green would mean nothing.`
     );
     process.exit(1);
   }
