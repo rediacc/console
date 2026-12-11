@@ -37,7 +37,7 @@
  * Usage:
  *   npx tsx scripts/gates/check-account-i18n-casing.ts [--selftest]
  *   npx tsx scripts/gates/check-account-i18n-casing.ts --write-baseline [--first-seed]
- *   ACCOUNT_I18N_CASING_BASELINE=<file>   read another baseline (the control harness's seam)
+ *   ACCOUNT_I18N_CASING_BASELINE          REFUSED when set: only the committed baseline is read
  *   SUBMODULE_PRESENCE_ROOT=<dir>         read private/account from a mirror (the shared seam)
  *
  * Wiring (package.json, scripts/ci-runner/manifest.ts, the ci-quality.yml step and the gate
@@ -384,9 +384,16 @@ function main(): void {
     process.exit(1);
   }
   const current = findingIds(findings);
-  const baselineFile = process.env.ACCOUNT_I18N_CASING_BASELINE
-    ? path.resolve(process.env.ACCOUNT_I18N_CASING_BASELINE)
-    : path.join(REPO_ROOT, '.ci/config/account-i18n-casing.json');
+  // The committed baseline is the only one read. An override from the environment would let any
+  // shell turn the gate green with a baseline of its own (review d38dc677.2), so it is refused;
+  // the control harness proves staleness by fixing a string in its mirror instead.
+  if (process.env.ACCOUNT_I18N_CASING_BASELINE !== undefined) {
+    console.error(
+      `${RED}✗${NC} ACCOUNT_I18N_CASING_BASELINE is refused: the gate reads only .ci/config/account-i18n-casing.json. Unset it.`
+    );
+    process.exit(1);
+  }
+  const baselineFile = path.join(REPO_ROOT, '.ci/config/account-i18n-casing.json');
   const baselineRel = path.relative(REPO_ROOT, baselineFile);
 
   if (process.argv.includes('--write-baseline')) {

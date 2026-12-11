@@ -7,8 +7,8 @@
  * token:
  *   a "Change Password" section heading (the string settings.json carries today, under a new key,
  *   so the baseline cannot cover it), a "licence" in a hint, and a rendered `allowGrandRepos` in a
- *   description; and a stale baseline entry (a copy of the baseline holding an id no finding
- *   matches).
+ *   description; a baselined string fixed in the mirror (its committed entry goes stale); and
+ *   a forged baseline handed in through ACCOUNT_I18N_CASING_BASELINE, which must be refused.
  *
  * A CONTROL OF THE CONTROL comes first: the gate must PASS on the unplanted mirror, so a mirror
  * that is merely broken cannot make every plant "fire" and prove nothing.
@@ -127,18 +127,43 @@ function main(): void {
       fs.writeFileSync(settings, original);
     }
 
-    const stale = path.join(root, 'stale-baseline.json');
-    const base = JSON.parse(fs.readFileSync(BASELINE, 'utf8')) as { findings: string[] };
-    fs.writeFileSync(
-      stale,
-      JSON.stringify({ findings: [...base.findings, 'settings:zzzNowhere:british:licence'] })
-    );
-    const s = gate({ ...seam, ACCOUNT_I18N_CASING_BASELINE: stale });
+    // Stale: the mirror fixes a baselined string, so the committed baseline holds an id no
+    // finding matches any more.
+    const fixed = JSON.parse(original) as Record<string, unknown>;
+    fixed.changePasswordSection = 'Change password';
+    fs.writeFileSync(settings, `${JSON.stringify(fixed, null, 2)}\n`);
+    const s = gate(seam);
     check(
-      'a baseline entry no finding matches fails as stale',
-      s.rc === 1 && s.out.includes('STALE baseline entry settings:zzzNowhere:british:licence'),
+      'a baselined string fixed in the copy fails as a stale entry',
+      s.rc === 1 &&
+        s.out.includes(
+          'STALE baseline entry settings:changePasswordSection:title-case:Change Password'
+        ),
       s
     );
+    fs.writeFileSync(settings, original);
+
+    // An environment override of the baseline is refused: a shell holding a baseline that lists
+    // a fresh finding must not turn the gate green (review d38dc677.2).
+    const plant = PLANTS[0];
+    const planted = JSON.parse(original) as Record<string, unknown>;
+    planted[plant.key] = plant.value;
+    fs.writeFileSync(settings, `${JSON.stringify(planted, null, 2)}\n`);
+    const base = JSON.parse(fs.readFileSync(BASELINE, 'utf8')) as { findings: string[] };
+    const forged = path.join(root, 'forged-baseline.json');
+    fs.writeFileSync(
+      forged,
+      JSON.stringify({
+        findings: [...base.findings, `settings:${plant.key}:title-case:${plant.value}`],
+      })
+    );
+    const o = gate({ ...seam, ACCOUNT_I18N_CASING_BASELINE: forged });
+    check(
+      'a baseline handed in through ACCOUNT_I18N_CASING_BASELINE is refused, not read',
+      o.rc === 1 && o.out.includes('ACCOUNT_I18N_CASING_BASELINE is refused'),
+      o
+    );
+    fs.writeFileSync(settings, original);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
