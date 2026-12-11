@@ -55,7 +55,7 @@ def assess(root, worklist, items, session_id):
     who, owner = wl_opshealth._owner(worklist, items, session_id, CLAIM, sig, track_re=TRACK_RE)
     if who == wl_opshealth.CLAIMED:
         out["block"] = V_CI_PRESENCE % {
-            "at": entry.get("at") or doc.get("updated_at") or "?",
+            "at": (entry or {}).get("at") or doc.get("updated_at") or "?",
             "rows": "\n".join("  " + h for h in heads[:_DETAIL_LINES]),
             "me": (session_id or "")[:8] or "<me>",
             "add": "ci-presence: %s" % "; ".join(heads)[:200],
