@@ -46,4 +46,4 @@ Resolution: open
 Anchor: in-diff
 Claim: `_still_unlanded` returns None for any common dir not named `.git`, so such a layout silently takes the old plain-history reading without any signal.
 Class: other
-Resolution: open
+Resolution: not-a-bug | .ci/rediacc_ci/dev/worktree_lease.py:499 _main_checkout refuses a root whose .git is not a directory, and land_plan (worktree_lease.py:1337) reads only records under <root>/.git/, so the fallback changes no reachable case | d778be9d 2026-12-11T16:00:42Z
