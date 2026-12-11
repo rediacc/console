@@ -277,8 +277,9 @@ def test_the_report_contract_names_floor_red_first_and_the_resumed_chain() -> No
     text = SKILL.read_text(encoding="utf-8")
     # The accept runs in addition to the floor, never instead of it.
     assert "runs that one instead" not in text
-    assert "in addition to" in text
-    assert "never instead" in text
+    assert "runs in addition to it, never instead of it" in text
+    assert "1 or 2 boxes per brief" in text
+    assert "anywhere in the report" in text
     # The report lines a done box needs, and what a report without them is.
     for line in (
         "FLOOR verify-changed rc=<n>",
@@ -290,7 +291,7 @@ def test_the_report_contract_names_floor_red_first_and_the_resumed_chain() -> No
         "HANDOVER",
     ):
         assert line in text, line
-    assert "A report missing FLOOR or RED-FIRST is `partial`" in text
+    assert "never tick it in full" in text
     # One writer resumed down the chain, capped, with a handover.
     assert "becomes a chain of writers" not in text
     assert "one writer resumed down the chain" in text
