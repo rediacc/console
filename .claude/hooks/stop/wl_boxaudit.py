@@ -107,7 +107,7 @@ def head_of(root):
 
 def _trailer_boxes(out):
     """[(sha, PlanBox)] of one `git log --format=%H%x00%B%x1e` output, newest first."""
-    found = []
+    found: list[Any] = []
     for rec in out.split("\x1e"):
         sha, _, msg = rec.strip("\n").partition("\x00")
         if not sha or "plan-box" not in msg.lower():
@@ -139,7 +139,7 @@ def _gitlinks(root, rev, paths):
     if not rev or not paths:
         return {}
     rc, out = _git(root, "ls-tree", rev, "--", *paths)
-    got = {}
+    got: dict[str, str] = {}
     if rc != 0:
         return got
     for line in out.splitlines():
@@ -165,7 +165,7 @@ def _gitlink_moves(root, rng, path):
         "--",
         path,
     )
-    moves = []
+    moves: list[Any] = []
     if rc != 0:
         return moves
     for rec in out.split("\x1e"):
@@ -799,7 +799,7 @@ def _landed_sources(root, shas, cache):
                 cache[sha] = sorted(
                     set(LEASE_TRAILER_RE.findall(msg)) | set(LEASE_LANDED_RE.findall(msg))
                 )
-    out = []
+    out: list[Any] = []
     for sha in shas:
         out.extend(cache.get(sha) or ())
     return out
@@ -838,7 +838,7 @@ def _compute_bindings(root, base, items, live, world, lease_cache=None, facts=No
             awaiting = [s for s, _c in landed if not _descends(root, s, ihead, memo)]
             if awaiting:
                 settled = _bind_row(LANDED_AWAITING_TICK, rel, sig, landed=awaiting)
-            elif str(inv.get("verdict") or "").strip().lower() == "partial":
+            elif str((inv or {}).get("verdict") or "").strip().lower() == "partial":
                 covered: set = set()
                 for _s, clauses in landed:
                     covered.update(["all"] if clauses == "all" else clauses)
@@ -853,8 +853,8 @@ def _compute_bindings(root, base, items, live, world, lease_cache=None, facts=No
                     sig,
                     landed=[s for s, _c in landed],
                     remaining=remaining,
-                    owed=str(inv.get("owed") or ""),
-                    note=str(inv.get("note") or "")[:200],
+                    owed=str((inv or {}).get("owed") or ""),
+                    note=str((inv or {}).get("note") or "")[:200],
                 )
         # A judged-partial box whose landed half came from a lease that still holds an unlanded commit naming no box (`Plan-Box: none -- partial track`) has its remainder waiting there: it reads IN-FLIGHT in that lease, so a refill does not offer it to a second writer (2026-12-08, RA13 on lease d778be9d-987). Once that lease lands or is collected, the judged-partial reading returns.
         origin = set()
@@ -1112,7 +1112,8 @@ def live_judge_runs(me, root, proc="/proc", max_age_min=JUDGE_RUN_MAX_MIN, now=N
 
     me8 = (me or "")[:8]
     now = time.time() if now is None else now
-    fresh, stale = [], []
+    fresh: list[Any] = []
+    stale: list[Any] = []
     try:
         entries = os.listdir(proc)
     except OSError:
@@ -1149,7 +1150,8 @@ def _age_text(age):
 
 def owed_split(rows, fresh, stale, max_age_min=JUDGE_RUN_MAX_MIN):
     """`(blocking rows, advisory or None, stale note or "")` for the owed `rows` (`stop_check`'s blocking rows). A row a fresh run covers (its argv names the box, or carries `--landed` without `--lease <id>`; a `--lease <id> --landed` run covers no box, see `_judge_cover`) is stood down in the advisory; every other row keeps blocking, and a stale run is named in the note so the block says why it returned."""
-    covered, blocking = [], []
+    covered: list[Any] = []
+    blocking: list[Any] = []
     for row in rows:
         ok = any(c is None or row[0] in c for _p, _c, c, _a in fresh)
         (covered if ok else blocking).append(row)
@@ -1238,7 +1240,7 @@ def _git_common_dir(root):
 
 def _batch_records(common, problems):
     """`{pid: (start ticks or None, what)}` of the batch landings the land lock and the check markers under `common` name. A record that exists and cannot be read or parsed is appended to `problems` and names no pid: it never stands the check down."""
-    found = {}
+    found: dict[int, tuple[int | None, str]] = {}
     lock = pathlib.Path(common) / LAND_LOCK
     try:
         words = lock.read_text(encoding="utf-8").split()
