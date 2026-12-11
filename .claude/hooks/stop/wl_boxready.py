@@ -23,7 +23,7 @@ import pathlib
 import re
 import subprocess
 import sys
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -349,7 +349,7 @@ def verdict_put(name, root, key, value, keep=VM_VERDICTS_KEEP) -> None:
 
 def stat_rows(folder, pattern="*") -> list:
     """[name, size, mtime_ns] of each entry of `folder` matching `pattern`, sorted; [] when the folder does not exist."""
-    rows = []
+    rows: list[Any] = []
     try:
         entries = sorted(pathlib.Path(folder).glob(pattern))
     except OSError:
