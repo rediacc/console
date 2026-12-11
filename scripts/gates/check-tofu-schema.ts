@@ -232,6 +232,30 @@ function validateErrors(stdout: string): string {
   }
 }
 
+/**
+ * The findings of one provider's `tofu validate` run (`rc` 0 is a pass), given its known exception
+ * and its registry `untested` flag. A failure is red unless the provider is a named exception or
+ * marked untested; an exception or an untested flag on a provider that now validates is red too,
+ * which is how both lists shrink.
+ */
+export function validateProblems(
+  source: string,
+  rc: number,
+  why: string,
+  exception: string | undefined,
+  untested: boolean
+): string[] {
+  if (rc !== 0) {
+    return exception === undefined && !untested
+      ? [`${source}: tofu validate rc=${rc}: ${why}`]
+      : [];
+  }
+  if (exception !== undefined) {
+    return [`${source}: now validates; delete its VALIDATE_EXCEPTIONS entry (${exception})`];
+  }
+  return untested ? [`${source}: now validates; remove "untested" from its registry entry`] : [];
+}
+
 interface ProviderResult {
   source: string;
   problems: string[];
@@ -310,13 +334,7 @@ async function checkProvider(
   const validated = validate.rc === 0;
   const untested = entry.untested === true;
   const why = validated ? '' : validateErrors(validate.stdout);
-  if (!validated && exception === undefined && !untested) {
-    problems.push(`${source}: tofu validate rc=${validate.rc}: ${why}`);
-  } else if (validated && exception !== undefined) {
-    problems.push(`${source}: now validates; delete its VALIDATE_EXCEPTIONS entry (${exception})`);
-  } else if (validated && untested) {
-    problems.push(`${source}: now validates; remove "untested" from its registry entry`);
-  }
+  problems.push(...validateProblems(source, validate.rc, why, exception, untested));
   fs.rmSync(dir, { recursive: true, force: true });
   return {
     source,
@@ -502,6 +520,27 @@ function selftest(): number {
   expect('a pinned provider is counted', pinned.length === 1 && pinned[0][0] === 'linode/linode');
   expect('an unversioned entry is named, not dropped', unpinned.join() === 'kvm');
   expect('the pinned binary path names the pin', tofuBinary({}).includes(OPENTOFU_PIN.version));
+  expect(
+    'a failing validate is red',
+    validateProblems('ns/x', 1, 'boom', undefined, false).length === 1
+  );
+  expect(
+    'a failing validate is not red for an exception or an untested entry',
+    validateProblems('ns/x', 1, 'boom', 'needs creds', false).length === 0 &&
+      validateProblems('ns/x', 1, 'boom', undefined, true).length === 0
+  );
+  expect(
+    'a validating untested entry is stale',
+    validateProblems('ns/x', 0, '', undefined, true).length === 1
+  );
+  expect(
+    'a validating exception is stale',
+    validateProblems('ns/x', 0, '', 'needs creds', false).length === 1
+  );
+  expect(
+    'a clean validate is silent',
+    validateProblems('ns/x', 0, '', undefined, false).length === 0
+  );
   expect('REDIACC_TOFU wins', tofuBinary({ REDIACC_TOFU: '/x/tofu' }) === '/x/tofu');
 
   if (fails.length > 0) {

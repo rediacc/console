@@ -7,8 +7,9 @@ run-name: "OpenTofu provider refresh: ${{ github.event_name }}"
 # gate (`check:ci-tofu-schema`) against the result, and report what changed. The report is an artifact
 # and a job summary: this workflow opens no pull request and pushes nothing, so a session applies the
 # patch on its own branch (`git apply tofu-provider-refresh/refresh.patch`) after reading the schema
-# findings. Green means every refreshed provider still inits, validates (or is a named exception) and
-# carries each attribute the registry names. Red means the refresh failed, or a new provider release
+# findings. Green means every refreshed provider still inits, validates (or is a named exception, or
+# carries "untested" in the registry, which only reports its validate errors) and carries each attribute
+# the registry names. Red means the refresh failed, or a new provider release
 # renamed or dropped an attribute the generator writes: the summary names the provider and the field.
 #
 # TESTING NOTE: `schedule` runs the file from the default branch, so that trigger first runs after

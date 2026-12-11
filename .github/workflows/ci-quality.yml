@@ -2042,7 +2042,8 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npm run test:unit --workspace=@rediacc/cli
 
-      # Each pinned provider's generated config inited, validated and schema-walked under the pinned tofu installed
+      # Each pinned provider's generated config inited and schema-walked, and validated unless it is a named
+      # exception or marked untested in the registry, under the pinned tofu installed
       # above (agent/plans/PLAN-machine-access-approvals.md MA18). Network: registry.opentofu.org.
       - name: OpenTofu provider schema
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}

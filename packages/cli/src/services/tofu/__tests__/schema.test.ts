@@ -7,6 +7,7 @@ import {
   type RegistryEntry,
   schemaProblems,
   VALIDATE_EXCEPTIONS,
+  validateProblems,
 } from '../../../../../../scripts/gates/check-tofu-schema.js';
 import { PROVIDER_LOCK_HOST } from '../provider-pins.generated.js';
 import providerRegistry from '../provider-registry.json' with { type: 'json' };
@@ -104,5 +105,24 @@ describe('the schema walk', () => {
       for (const key of Object.keys(e.defaults ?? {}))
         expect(fields, source).toContain(`defaults.${key}`);
     }
+  });
+});
+
+describe('the validate verdict', () => {
+  it('is red on an unexplained failure and silent on a named exception or an untested entry', () => {
+    expect(validateProblems('ns/x', 1, 'boom', undefined, false)).toHaveLength(1);
+    expect(validateProblems('ns/x', 1, 'boom', 'needs creds', false)).toEqual([]);
+    expect(validateProblems('ns/x', 1, 'boom', undefined, true)).toEqual([]);
+  });
+
+  it('is red on an untested flag or an exception whose provider now validates', () => {
+    expect(validateProblems('ns/x', 0, '', undefined, true)).toEqual([
+      'ns/x: now validates; remove "untested" from its registry entry',
+    ]);
+    expect(validateProblems('ns/x', 0, '', 'needs creds', false)).toHaveLength(1);
+  });
+
+  it('is silent for a clean validate', () => {
+    expect(validateProblems('ns/x', 0, '', undefined, false)).toEqual([]);
   });
 });
