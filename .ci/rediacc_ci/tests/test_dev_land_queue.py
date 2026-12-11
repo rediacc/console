@@ -10,6 +10,7 @@ import pathlib
 import subprocess
 import sys
 import threading
+from typing import Any, cast
 
 import pytest
 
@@ -213,10 +214,10 @@ def test_cli_refusals_name_the_failure(common, capsys):
 
 
 def test_cmd_land_routes_queue_to_the_queue(monkeypatch, tmp_path):
-    seen = []
+    seen: list[Any] = []
     monkeypatch.setattr(lq, "common_dir", lambda _root: tmp_path)
     monkeypatch.setattr(
-        lq, "cmd_queue", lambda args, me, common: seen.append((args, me, common)) or 0
+        lq, "cmd_queue", lambda args, me, common: cast("Any", seen).append((args, me, common)) or 0
     )
     assert lease.cmd_land(["--queue", "a-1", "--me", "x", "--then", "proof-cycle"]) == 0
     assert seen == [(["--queue", "a-1", "--then", "proof-cycle"], "x", tmp_path)]
@@ -739,8 +740,8 @@ def test_repair_flag_entry_goes_first_and_hands_the_batch_its_area(common, monke
     )
     entry = lq.fold(common)[2]
     assert (entry["repair"], entry["repairs"]) == ("pkg:packages/www", ["pkg:packages/www"])
-    seen = []
-    lq.drain(common, lambda e, _p: seen.append(e) or 0, FakeRuns().then)
+    seen: list[Any] = []
+    lq.drain(common, lambda e, _p: cast("Any", seen).append(e) or 0, FakeRuns().then)
     assert [e["ids"] for e in seen] == [["loc-1"], ["a-1"]]
     assert seen[0]["flagged_repairs"] == {"loc-1": "pkg:packages/www"}
     assert seen[1]["flagged_repairs"] == {}
@@ -1798,7 +1799,7 @@ def test_28de83df_a_lease_deferred_on_a_prepick_refusal_is_queued_again_once_the
 ):
     """Worklist a43284ad: the requeue no longer waits for a later batch; the drainer queues the lease again by itself once the stage is gone."""
     root = _prepick_setup(common, tmp_path, monkeypatch)
-    calls = []
+    calls: list[Any] = []
     batch = _refusing_then_landing(calls, "refused: staged changes in %s" % root)
     _stage(root)
     lq.enqueue(common, ["a-1"], "one", None, spawn=lambda _c: None, trailers=trailers_of({}))
@@ -1819,7 +1820,7 @@ def test_a43284ad_a_lingering_drainer_requeues_the_lease_when_the_stage_clears(
 ):
     """With no later entry at all, the drainer stays up on the staged index and lands the lease once the stage is committed or cleared."""
     root = _prepick_setup(common, tmp_path, monkeypatch)
-    calls = []
+    calls: list[Any] = []
     batch = _refusing_then_landing(calls, "refused: staged changes in %s" % root)
     _stage(root)
     polls = []
@@ -1842,7 +1843,7 @@ def test_a43284ad_control_the_drainer_leaves_after_the_linger_with_the_lease_lis
     common, tmp_path, monkeypatch
 ):
     root = _prepick_setup(common, tmp_path, monkeypatch)
-    calls = []
+    calls: list[Any] = []
     batch = _refusing_then_landing(calls, "refused: staged changes in %s" % root)
     _stage(root)
     clock = iter(range(0, 10_000, 100))
@@ -1886,7 +1887,7 @@ def test_28de83df_control_a_content_deferred_lease_is_not_queued_again(
 
 def test_28de83df_control_a_lease_named_refusal_is_not_queued_again(common, tmp_path, monkeypatch):
     _prepick_setup(common, tmp_path, monkeypatch)
-    calls = []
+    calls: list[Any] = []
     batch = _refusing_then_landing(calls, "refused: lease a-1 is held; nothing was picked")
     lq.enqueue(common, ["a-1"], "one", None, spawn=lambda _c: None, trailers=trailers_of({}))
     lq.drain(common, batch, FakeRuns().then)
@@ -1900,7 +1901,7 @@ def test_28de83df_control_a_checkout_with_staged_changes_keeps_the_lease_listed_
     common, tmp_path, monkeypatch
 ):
     root = _prepick_setup(common, tmp_path, monkeypatch)
-    calls = []
+    calls: list[Any] = []
     batch = _refusing_then_landing(calls, "refused: staged changes in %s" % root)
     _stage(root)
     lq.enqueue(common, ["a-1"], "one", None, spawn=lambda _c: None, trailers=trailers_of({}))

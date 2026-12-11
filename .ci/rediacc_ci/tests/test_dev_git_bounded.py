@@ -9,6 +9,7 @@ import argparse
 import ast
 import pathlib
 import subprocess
+from typing import Any
 
 import pytest
 
@@ -434,7 +435,7 @@ def _subprocess_names(tree):
 
 def _named_argvs(scope):
     """{name: [assigned values]} for every plain `name = value` directly in one scope (a function body, or the module outside its functions)."""
-    named = {}
+    named: dict[Any, Any] = {}
     stack = list(ast.iter_child_nodes(scope))
     while stack:
         node = stack.pop()

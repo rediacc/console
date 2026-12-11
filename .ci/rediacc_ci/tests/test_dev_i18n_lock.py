@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pathlib
 import types
+from typing import Any
 
 from rediacc_ci.dev import i18n_lock as il
 
@@ -17,7 +18,7 @@ class FakeGit:
         self.calls = []
         self.messages = []
         self.fail_commit = False
-        self.fail = ()
+        self.fail: tuple[str, ...] = ()
 
     def __call__(self, cwd, *args):
         cwd = pathlib.Path(cwd)
@@ -69,7 +70,7 @@ def test_an_account_surface_commits_the_manifest_then_the_gitlink_and_ends_clean
     root = tmp_path / "console"
     inner = "web/src/i18n/locales/.translation-hashes.json"
     git = FakeGit(root, {(root / "private/account", inner)})
-    order = []
+    order: list[Any] = []
     rc, message = il.lock(
         "account-web", root, git=git, generate=_generate(order), take=_taker(order)
     )
@@ -99,7 +100,7 @@ def test_a_console_surface_commits_once_and_a_current_manifest_commits_nothing(t
 
 def test_a_failed_generator_or_commit_is_red_and_still_releases_the_lock(tmp_path):
     root = tmp_path / "console"
-    order = []
+    order: list[Any] = []
     git = FakeGit(root, {(root, il.SURFACES["cli"][1])})
     rc, message = il.lock("cli", root, git=git, generate=_generate(order, rc=1), take=_taker(order))
     assert rc == 1
@@ -158,7 +159,7 @@ def test_a_lease_tree_adds_the_plan_box_trailer_and_another_tree_does_not(tmp_pa
 
 def test_an_unreadable_status_is_red_not_already_current(tmp_path):
     root = tmp_path / "console"
-    order = []
+    order: list[Any] = []
     git = FakeGit(root, {(root, il.SURFACES["www"][1])})
     git.fail = ("status",)
     rc, message = il.lock("www", root, git=git, generate=_generate([]), take=_taker(order))

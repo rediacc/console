@@ -15,6 +15,7 @@ import subprocess
 import sys
 import threading
 import time
+from typing import Any, cast
 
 import pytest
 
@@ -382,8 +383,10 @@ def test_a_lone_spawn_builds_once_and_leaves_no_mark(world, monkeypatch):
     world.lease("fx-sf3")
     target, _lock, pending = _lock_paths(world)
     real = LS.write
-    calls = []
-    monkeypatch.setattr(LS, "write", lambda r, now=None: calls.append(1) or real(r, now))
+    calls: list[Any] = []
+    monkeypatch.setattr(
+        LS, "write", lambda r, now=None: cast("Any", calls).append(1) or real(r, now)
+    )
     assert LS.write_coalesced(world.root) == target
     assert len(calls) == 1
     assert not pending.exists()
@@ -393,7 +396,7 @@ def test_a_lone_spawn_builds_once_and_leaves_no_mark(world, monkeypatch):
 @pytest.mark.parametrize("verb", ["lease", "commit", "land", "gc", "leases"])
 def test_the_lease_changing_verbs_start_the_snapshot_build(verb, monkeypatch):
     """c67c77b6.3, e9fd247e.1: lease, commit and land each end with `spawn_write`; the control verbs that change no lease do not."""
-    spawned = []
+    spawned: list[Any] = []
     monkeypatch.setattr(LS, "spawn_write", spawned.append)
     monkeypatch.setitem(worktree.COMMANDS, verb, lambda _args: 0)
     assert worktree.main([verb]) == 0

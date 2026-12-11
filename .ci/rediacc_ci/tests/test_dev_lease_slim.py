@@ -11,6 +11,7 @@ import pathlib
 import subprocess
 import sys
 import time
+from typing import Any, cast
 
 import pytest
 
@@ -322,15 +323,18 @@ def test_slim_listing_reads_proc_once_and_walks_no_seeded_tree(slim_repo, monkey
     names = ["many%d" % i for i in range(3)]
     for name in names:
         base.make_tree(repo, name)
-    walks, reads = [], []
+    walks: list[Any] = []
+    reads: list[Any] = []
     real_walk, real_procs = lease_slim._walk, lease_slim.proc_cmdlines
     monkeypatch.setattr(
-        lease_slim, "_walk", lambda target: walks.append(target) or real_walk(target)
+        lease_slim, "_walk", lambda target: cast("Any", walks).append(target) or real_walk(target)
     )
-    monkeypatch.setattr(lease_slim, "proc_cmdlines", lambda *a: reads.append(1) or real_procs(*a))
+    monkeypatch.setattr(
+        lease_slim, "proc_cmdlines", lambda *a: cast("Any", reads).append(1) or real_procs(*a)
+    )
     for key, value in base.gc_env(repo.root).items():
         monkeypatch.setenv(key, value)
-    seen = []
+    seen: list[Any] = []
     code, lines = lease_slim.run_slim(repo.root, progress=seen.append)
     assert code == 0, lines
     assert sum(1 for line in lines if line.split()[:1] == ["SLIM"]) == len(names), lines

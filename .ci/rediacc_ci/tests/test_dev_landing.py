@@ -10,6 +10,7 @@ import os
 import pathlib
 import shutil
 import subprocess
+from typing import Any
 
 import pytest
 
@@ -466,7 +467,7 @@ def test_status_names_a_defective_record(repo, capsys):
 
 def test_status_names_any_defect_of_the_tree_map_on_one_line_and_exits_0(repo, monkeypatch, capsys):
     def broken(_root):
-        return {}["lease"]
+        return dict[str, Any]()["lease"]
 
     monkeypatch.setattr(landing, "tree_map", broken)
     assert landing.cmd_status(repo) == 0

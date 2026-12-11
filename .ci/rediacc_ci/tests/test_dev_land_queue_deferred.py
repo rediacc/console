@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import time
+from typing import Any
 
 import pytest
 
@@ -209,7 +210,7 @@ def test_a_conflict_deferred_lease_whose_rebase_is_clean_lands_ahead_of_later_en
     _record(common, "L-1", "L-9")
     lq.enqueue(common, ["L-1"], "one", None, spawn=lambda _c: None)
     lq.enqueue(common, ["L-9"], "two", None, spawn=lambda _c: None)
-    calls = []
+    calls: list[Any] = []
     refresh = Refresh(0, "refreshed L-1 onto abc (1 tree(s))\n")
     lq.drain(
         common, run_batch=_conflicting_once(calls, {"L-1"}), run_then=_no_then, run_refresh=refresh
@@ -238,7 +239,7 @@ def test_a_rebase_that_conflicts_is_listed_for_a_hand_resolution_and_not_retried
     _record(common, "L-1", "L-9")
     lq.enqueue(common, ["L-1"], "one", None, spawn=lambda _c: None)
     lq.enqueue(common, ["L-9"], "two", None, spawn=lambda _c: None)
-    calls = []
+    calls: list[Any] = []
     refresh = Refresh(
         1,
         "refused: the rebase of . onto abc conflicts in: a.txt, b/c.txt; every tree is as it was\n",

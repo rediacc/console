@@ -6,6 +6,7 @@ Each failure case has a control that runs the same call against a healthy reposi
 from __future__ import annotations
 
 import subprocess
+from typing import Any, cast
 
 import pytest
 
@@ -89,7 +90,7 @@ def test_main_stops_a_command_whose_git_read_failed(monkeypatch, capsys):
 def test_prune_keeps_a_worktree_whose_status_cannot_be_read(tmp_path, monkeypatch, capsys):
     base = tmp_path / ".worktrees"
     (base / "w1").mkdir(parents=True)
-    removed = []
+    removed: list[Any] = []
     monkeypatch.setattr(worktree, "_have", lambda _tool: True)
     monkeypatch.setattr(worktree.paths, "repo_root", lambda: tmp_path)
     monkeypatch.setattr(worktree, "worktree_base", lambda: base)
@@ -103,7 +104,7 @@ def test_prune_keeps_a_worktree_whose_status_cannot_be_read(tmp_path, monkeypatc
         raise worktree.GitReadError("git status failed: index.lock")
 
     monkeypatch.setattr(worktree, "dirty_paths", unreadable)
-    monkeypatch.setattr(worktree, "remove_worktree", lambda *a: removed.append(a) or 0)
+    monkeypatch.setattr(worktree, "remove_worktree", lambda *a: cast("Any", removed).append(a) or 0)
     monkeypatch.setattr(worktree, "_git", lambda *_a: (0, ""))
     assert worktree.cmd_prune([]) == 0
     assert removed == []
@@ -113,7 +114,7 @@ def test_prune_keeps_a_worktree_whose_status_cannot_be_read(tmp_path, monkeypatc
 def test_control_prune_removes_a_clean_merged_worktree(tmp_path, monkeypatch, capsys):
     base = tmp_path / ".worktrees"
     (base / "w1").mkdir(parents=True)
-    removed = []
+    removed: list[Any] = []
     monkeypatch.setattr(worktree, "_have", lambda _tool: True)
     monkeypatch.setattr(worktree.paths, "repo_root", lambda: tmp_path)
     monkeypatch.setattr(worktree, "worktree_base", lambda: base)
@@ -123,7 +124,7 @@ def test_control_prune_removes_a_clean_merged_worktree(tmp_path, monkeypatch, ca
     monkeypatch.setattr(worktree, "current_branch", lambda _path: "0101-1")
     monkeypatch.setattr(worktree, "pr_merged_at_tip", lambda _root, _branch: True)
     monkeypatch.setattr(worktree, "dirty_paths", lambda _path: [])
-    monkeypatch.setattr(worktree, "remove_worktree", lambda *a: removed.append(a) or 0)
+    monkeypatch.setattr(worktree, "remove_worktree", lambda *a: cast("Any", removed).append(a) or 0)
     monkeypatch.setattr(worktree, "_git", lambda *_a: (0, ""))
     assert worktree.cmd_prune([]) == 0
     assert len(removed) == 1

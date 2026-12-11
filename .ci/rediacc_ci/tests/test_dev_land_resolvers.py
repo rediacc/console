@@ -6,6 +6,7 @@ import json
 import os
 import shutil
 import subprocess
+from typing import cast
 
 import pytest
 
@@ -528,7 +529,7 @@ def test_a_locale_key_added_on_both_sides_merges_clean(repo, path):
     result = lr.resolve(lr.load_table(ROOT), repo, path, b(base), b(ours), b(theirs))
     assert isinstance(result, lr.Resolved), result
     assert result.regenerate == ""
-    assert json.loads(result.content) == {
+    assert json.loads(cast("bytes", result.content)) == {
         "vault": {"offline": "alt", "stale": "HEAD"},
         "session": {"expired": "abgelaufen", "revoked": "pick"},
     }
@@ -561,9 +562,9 @@ def test_a_locale_file_keeps_its_non_ascii_layout():
         json.dumps(theirs, indent=2, ensure_ascii=False).encode() + b"\n",
     )
     assert isinstance(result, lr.Resolved)
-    assert "größer".encode() in result.content
-    assert "über".encode() in result.content
-    assert list(json.loads(result.content)) == ["a", "b", "c"]
+    assert "größer".encode() in cast("bytes", result.content)
+    assert "über".encode() in cast("bytes", result.content)
+    assert list(json.loads(cast("bytes", result.content))) == ["a", "b", "c"]
 
 
 def _manifest(hashes, commit="c0"):
@@ -582,7 +583,7 @@ def test_two_sides_adding_disjoint_hash_keys_merge_with_the_right_key_count(path
     theirs = _manifest({"a": "1", "b": "2", "d": "4", "e": "5"}, "c2")
     result = lr.resolve(lr.load_table(ROOT), ACCOUNT, path, base, ours, theirs)
     assert isinstance(result, lr.Resolved), result
-    merged = json.loads(result.content)
+    merged = json.loads(cast("bytes", result.content))
     assert merged["hashes"] == {"a": "1", "b": "2", "c": "3", "d": "4", "e": "5"}
     assert merged["$meta"]["keyCount"] == 5
     # the pick moved the source commit off the base, so it is the newer one
@@ -718,7 +719,7 @@ def _doc(base, ours, theirs, path=DOC):
 def test_docs_proofs_unions_the_lists_both_sides_added():
     result = _doc(DOC_BASE, DOC_OURS, DOC_THEIRS)
     assert isinstance(result, lr.Resolved), result
-    assert result.content.decode() == DOC_MERGED
+    assert cast("bytes", result.content).decode() == DOC_MERGED
     assert result.regenerate == ""
 
 
@@ -733,7 +734,7 @@ def test_docs_proofs_unions_entries_appended_to_one_existing_list():
     ).replace("loopback-host -->", "loopback-host, pick-only -->")
     result = _doc(DOC_MERGED, ours, theirs)
     assert isinstance(result, lr.Resolved), result
-    text = result.content.decode()
+    text = cast("bytes", result.content).decode()
     assert text.index("- id: head-only") < text.index("- id: pick-only")
     assert "loopback-host, head-only, pick-only -->" in text
     assert text.count("proofs:") == 1
@@ -776,7 +777,7 @@ def test_docs_proofs_folds_a_list_with_a_blank_line_between_entries():
     theirs = DOC_THEIRS.replace(gap, "\n" + gap, 1)
     result = _doc(DOC_BASE, DOC_OURS, theirs)
     assert isinstance(result, lr.Resolved), result
-    text = result.content.decode()
+    text = cast("bytes", result.content).decode()
     assert text.count("proofs:") == 1, text
     assert text == DOC_MERGED
 
@@ -811,7 +812,7 @@ def test_docs_proofs_honours_a_one_sided_removal():
     ).replace("loopback-host -->", "loopback-host, pick-only -->")
     result = _doc(DOC_MERGED, ours, theirs)
     assert isinstance(result, lr.Resolved), result
-    text = result.content.decode()
+    text = cast("bytes", result.content).decode()
     assert "mcp-rate-calls" not in text
     assert (
         "<!-- proof: onprem-mcp-mount, org-executor-resolver, loopback-host, pick-only -->" in text
@@ -934,7 +935,7 @@ def test_renet_hashes_merge_disjoint_keys_two_leases_added():
     theirs = _renet_manifest({"a.x": "1", "b.y": "2", "a.w": "4"})
     result = lr.resolve(lr.load_table(ROOT), RENET, RENET_HASHES, base, ours, theirs)
     assert isinstance(result, lr.Resolved), result
-    merged = json.loads(result.content)
+    merged = json.loads(cast("bytes", result.content))
     assert merged["hashes"] == {"a.x": "1", "b.y": "2", "c.z": "3", "a.w": "4"}
     # `==` on dicts ignores key order, and the rule keeps the table sorted (review ff4c42de.1).
     assert list(merged["hashes"]) == ["a.w", "a.x", "b.y", "c.z"], list(merged["hashes"])

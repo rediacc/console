@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import subprocess
 import sys
+from typing import Any, cast
 
 import pytest
 
@@ -60,7 +61,7 @@ def noop_gen(root):
 
 
 def drive(root, **kw):
-    lines = []
+    lines: list[Any] = []
     kw.setdefault("generate_fn", noop_gen)
     steps = lf.run(root, "abcdef012345", ["deadbeef"], [], emit=lines.append, **kw)
     return steps, lines
@@ -90,7 +91,7 @@ def test_refused_step_shows_rc1_and_owed(tmp_path):
     root = fixture(tmp_path)
     steps, lines = drive(root, tick_fn=refused_tick)
     assert any(line.startswith("step followup tick-proven rc=1") for line in lines)
-    out = []
+    out: list[Any] = []
     assert lf.report(steps, out.append) == 1
     assert out[0].startswith("owed: followup tick-proven")
 
@@ -265,7 +266,7 @@ def test_default_tick_wires_tick_proven(tmp_path):
     saved = sys.modules.pop("wl_tickproven", None)
     try:
         assert lf.default_tick(root, "me", ["a"]) == (0, "2 ticked")
-        sys.modules["wl_tickproven"].CE = "boom"
+        cast("Any", sys.modules["wl_tickproven"]).CE = "boom"
         assert lf.default_tick(root, "me", ["a"]) == (1, "boom")
     finally:
         sys.modules.pop("wl_tickproven", None)
@@ -437,7 +438,7 @@ def test_a_foreign_dirty_path_the_generator_moves_is_left_uncommitted_and_named(
         (r / "scripts" / "data" / "doc-registry.md").write_text("new\n")
         return 0, ""
 
-    notes = []
+    notes: list[Any] = []
     rc, detail = lf.second_generate(root, gen, emit=notes.append)
     assert rc == 0, detail
     assert _committed(root) == ["scripts/data/doc-registry.md"]
@@ -457,7 +458,7 @@ def test_only_foreign_paths_moved_commits_nothing_and_says_so(tmp_path):
         (r / "agent" / "INDEX.md").write_text("foreign, regenerated\n")
         return 0, ""
 
-    notes = []
+    notes: list[Any] = []
     rc, detail = lf.second_generate(root, gen, emit=notes.append)
     assert rc == 0
     assert "none committed" in detail
@@ -474,7 +475,7 @@ def test_named_paths_keep_committing_an_already_dirty_moved_output(tmp_path):
     """Silent control: the caller named the path, so the dirty-before path is committed and no note is printed."""
     root = fixture(tmp_path)
     (root / "agent" / "INDEX.md").write_text("dirty before\n")
-    notes = []
+    notes: list[Any] = []
     rc, detail = lf.second_generate(root, noop_gen, ("agent/INDEX.md",), emit=notes.append)
     assert rc == 0, detail
     assert _committed(root) == ["agent/INDEX.md"]
