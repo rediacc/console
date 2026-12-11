@@ -22,4 +22,4 @@ Body-Sig: 48410d32a8377fe9
 Anchor: in-diff
 Claim: The commit message says the stop check no longer drops the open-area read exception and that a cover-read comment was corrected, but STAT lists only the two test files, so no source change in this diff makes test_a_failed_open_area_read_keeps_the_lease_blocking_and_names_the_failure pass; it passes only if that fix already exists in the tree.
 Class: doc-contradicts-code
-Resolution: open
+Resolution: not-a-bug | reviewed commit f198c6b6 is not on this branch: not an ancestor of HEAD, and no commit of aa829a19dcce2534ae162593186c4cbee33c2fa1..HEAD carries its patch-id or a cherry-pick line naming it -- .claude/hooks/stop/wl_checks.py:4177 already carries the described source fix (landed db68d3f4f2); this commit adds its tests, and messages are not amended | d778be9d 2026-12-11T10:52:54Z
