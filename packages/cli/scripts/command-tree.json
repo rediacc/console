@@ -51,6 +51,12 @@
       "defaultValue": null
     },
     {
+      "flags": "--allow-stored-key",
+      "descriptionKey": null,
+      "mandatory": false,
+      "defaultValue": null
+    },
+    {
       "flags": "-b, --background",
       "descriptionKey": "options.background",
       "mandatory": false,
