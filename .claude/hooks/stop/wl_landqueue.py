@@ -178,7 +178,9 @@ def direct_repair_areas(lq, common):
 
 
 def queued_trailer_areas(lq, common):
-    """The areas (and `all`) a queued or running entry's leases repair by their `Land-Repair:` trailers (`lq.lease_repair_trailers`), whether or not the entry was queued with `--repair`: `./run.sh worktree land --queue <lease>` on a repair lease records no `repairs` when the lease was already queued, and `repair_entries` then never saw it (live case 2026-12-11: area plan:PLAN-settings-ui-gates.md, repair lease d778be9d-1387 pending in an untagged entry, the stop ordered a repair of the wrong lease). Git runs per queued lease; callers ask only once a lease is deferred behind an open area."""
+    """The areas (and `all`) a queued or running entry's leases repair by their `Land-Repair:` trailers (`lq.lease_repair_trailers`), whether or not the entry was queued with `--repair`: `./run.sh worktree land --queue <lease>` on a repair lease records no `repairs` when the lease was already queued, and `repair_entries` then never saw it (live case 2026-12-11: area plan:PLAN-settings-ui-gates.md, repair lease d778be9d-1387 pending in an untagged entry, the stop ordered a repair of the wrong lease). Only while the drainer lives (`covered` gates its queued set the same way). Git runs per queued lease; callers ask only once a lease is deferred behind an open area."""
+    if not lq._drainer_alive(common):
+        return set()  # a dead drainer starts no entry, so nothing queued repairs anything
     areas = set()
     seen = set()
     for _n, entry in sorted(lq.fold(common).items()):
@@ -197,7 +199,7 @@ def queued_trailer_areas(lq, common):
 
 def covered(rows, common):
     """`{lease id: why}` of the `rows` the land queue already attends to, so no second landing or repair is ordered beside it: an entry whose batch has not run or still runs while the drainer lives (`pending`/`running`), a deferral recorded for a hold (`HELD_DEFERRAL`), a deferral behind an open area a repair entry is pending or running for (worklist #e56c7d4e: the stop ordered `--repair family:ci-i18n` beside `1000 pending d778be9d-1155 repairs family:ci-i18n`), and a deferral behind an area the green marker no longer holds open, which the drainer queues again after its next batch and whose `--repair` the enqueue refuses.
-    A finished lease with no entry, a dead drainer, or any other deferral (an open area with no repair in flight, a pick conflict, uncommitted work, a dependency) is not covered: nothing attends to it."""
+    A finished lease with no entry, a dead drainer, or any other deferral (an open area no repair entry, hand-run landing or queued `Land-Repair:` lease covers, a pick conflict, uncommitted work, a dependency) is not covered: nothing attends to it."""
     lq = _land_queue()
     queued = lq.queued_ids(common) if lq._drainer_alive(common) else set()
     deferred = lq.deferred_leases(common)
