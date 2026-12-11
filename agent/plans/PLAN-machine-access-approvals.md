@@ -142,7 +142,7 @@ Facts read 2026-12-10. A writer re-reads a fact before relying on it.
     (ticked) 2026-12-11T12:55:08Z by d778be9d: box judge tick: landed commit:3249841f19b7 commit:de2b67e68a82 commit:15d7046c490b commit:2fee606253ff commit:f4abefd5c210; 5/5 clause(s) met; accept: 1 command(s) rc 0
 - [ ] MA18 [writer] OpenTofu upkeep: a gate that validates the generated definitions against each pinned provider schema, a weekly workflow that refreshes provider versions and reports the schema difference, and an `untested` flag in the registry that the form shows as a warning. Red first: a definition with an attribute missing from the schema fails the gate.
   Owns: scripts/gates/check-tofu-schema.ts (new), .github/workflows/tofu-provider-refresh.yml (new), packages/cli/src/services/tofu/provider-registry.json, packages/cli/src/services/tofu/__tests__/schema.test.ts (new)
-  Depends on: none.
+  Depends on: MA16 (the untested warning is drawn in MA16's provider dropdown, which no form has yet; the gate and the refresh workflow have landed).
   Accept: `npx tsx scripts/gates/check-tofu-schema.ts` rc 0 and `(cd packages/cli && npx vitest run src/services/tofu)` rc 0.
 
 ### Docs and locales
