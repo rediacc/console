@@ -72,6 +72,22 @@ export function organizeImportsOff(config: { overrides?: BiomeOverride[] }): Set
   return off;
 }
 
+/** The exemptions the gate accepts, pinned here so a PR cannot widen them by editing biome.json alone (review bc52d577.2): a new organizeImports-off override needs an edit of this list, which review sees. */
+export const PINNED_OFF: Record<string, string> = {
+  'packages/cli/tests/**/*.ts':
+    'CLI tests keep vi.mock hoisting order and config-redirect imports first',
+  'packages/cli/src/services/__tests__/persist-unification.test.ts':
+    'its config-redirect import must stay first on purpose (review 6b2e53f5.1)',
+};
+
+/** Every glob a biome config turns organizeImports off for that is not in `pinned`. */
+export function unpinnedOff(
+  config: { overrides?: BiomeOverride[] },
+  pinned: Record<string, string> = PINNED_OFF
+): string[] {
+  return [...organizeImportsOff(config)].filter((g) => !Object.hasOwn(pinned, g)).sort();
+}
+
 /** The files a biome JSON report names for a misordered import block, leaving out the paths in `off`. */
 export function misordered(report: Report, off: Set<string> = new Set()): Verdict {
   const files = (report.diagnostics ?? [])
@@ -158,6 +174,18 @@ function selftest(): void {
     if (misordered(runBiome(tmp, ['.']), organizeImportsOff({})).files.join() !== 'planted.ts')
       fail('with no override the planted file was not reported');
     console.log('  PASS  a file whose biome override turns organizeImports off is left alone');
+    const offCfg = (g: string) => ({
+      overrides: [
+        { includes: [g], assist: { actions: { source: { organizeImports: { level: 'off' } } } } },
+      ],
+    });
+    if (unpinnedOff(offCfg('src/new-exemption/**/*.ts')).join() !== 'src/new-exemption/**/*.ts')
+      fail('an organizeImports-off override outside the pinned list was not named');
+    if (unpinnedOff(offCfg('packages/cli/tests/**/*.ts')).length !== 0)
+      fail('a pinned organizeImports-off override was refused');
+    console.log(
+      '  PASS  an organizeImports-off override outside the pinned list is named, a pinned one is honoured'
+    );
     if (biomeMissingMessage('/nonexistent/biome', false) === null)
       fail('a missing biome binary produced no message');
     if (biomeMissingMessage(BIOME, true) !== null)
@@ -169,10 +197,20 @@ function selftest(): void {
 }
 
 function main(): void {
-  if (dispatchSelftest('check-import-order', selftest, ' (4 controls)')) return;
-  const off = organizeImportsOff(
-    JSON.parse(fs.readFileSync(path.join(ROOT, 'biome.json'), 'utf8'))
-  );
+  if (dispatchSelftest('check-import-order', selftest, ' (5 controls)')) return;
+  const config = JSON.parse(fs.readFileSync(path.join(ROOT, 'biome.json'), 'utf8'));
+  const unpinned = unpinnedOff(config);
+  if (unpinned.length > 0) {
+    for (const g of unpinned)
+      console.error(
+        `✗ biome.json turns organizeImports off for "${g}", which is not pinned in PINNED_OFF of this gate`
+      );
+    console.error(
+      '  A new exemption needs an edit of PINNED_OFF in scripts/gates/check-import-order.ts.'
+    );
+    process.exit(1);
+  }
+  const off = organizeImportsOff(config);
   const { files, checked } = misordered(runBiome(ROOT, ['.']), off);
   if (checked < MIN_FILES) {
     console.error(
