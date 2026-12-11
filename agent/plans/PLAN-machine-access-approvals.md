@@ -52,10 +52,11 @@ Facts read 2026-12-10. A writer re-reads a fact before relying on it.
 
 ### Proofs and renet
 
-- [ ] MA1 [writer] Shared proof formats: turn token, standing allowance and the holder's per-command signature, with the binding fields of R3 (org, authority generation, host key fingerprint, command digest or classes, holder key, expiry, nonce or counter, cap), canonical encoding and Ed25519 verification in WebCrypto. Red first: a token for fingerprint A verified against B fails, and a control with one flipped byte fails.
+- [x] MA1 [writer] Shared proof formats: turn token, standing allowance and the holder's per-command signature, with the binding fields of R3 (org, authority generation, host key fingerprint, command digest or classes, holder key, expiry, nonce or counter, cap), canonical encoding and Ed25519 verification in WebCrypto. Red first: a token for fingerprint A verified against B fails, and a control with one flipped byte fails.
   Owns: packages/shared/src/machine-proof/** (new)
   Depends on: none.
   Accept: `(cd packages/shared && npx vitest run src/machine-proof)` rc 0.
+    (ticked) 2026-12-11T09:30:18Z by d778be9d: turn token, standing allowance and holder signature formats with canonical encoding; vitest src/machine-proof rc=0 (21 passed) commit:a329824c4f
 - [ ] MA2 [writer] The renet verifier. Extends PLAN-cli-approval-tap.md AP12 and AP13 into one entry that accepts a turn token, an allowance with a holder signature, or a receipt; each proof is checked against the signer's certificate under the trusted authority and against this machine's own host key. A local store burns nonces and keeps the last counter and the use count per allowance. Monitor mode first, refusal behind the org setting AP13 carries. Red first: a replayed nonce, a lower counter, a cap reached, an allowance naming another machine, and a command class outside the allowance each log `invalid`.
   Owns: private/renet/pkg/approval/**, private/renet/pkg/proofstore/** (new)
   Depends on: MA1; PLAN-cli-approval-tap.md#AP12.
