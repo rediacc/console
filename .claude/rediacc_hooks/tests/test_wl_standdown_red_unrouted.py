@@ -1,9 +1,16 @@
 """A red not routed to its writer still blocks while the session stands down (wl_standdown.CORE).
 
 `red-unrouted` (wl_checks.red_unrouted_rows, operator ruling #c5ade565 (c)) names a repair brief whose writers got no SendMessage since it was written. wl_standdown's profiles are KEEP lists, so a key named in none of them stands down; under CONC_WAIT, the saturated wait, the red would then sit parked while the lead waits on writers, and only the lead's SendMessage reaches the writer that landed it. It stands beside `resume-dead-agent`, the same roster family.
+
+WC7 (agent/plans/PLAN-writer-chains-and-floor.md): the same key routes a deferred land-queue lease and an open review finding on a landed commit back to the writer that made them, by a resume, never a respawn; the standing review-findings writer takes them when that author is no sub-agent of this session.
 """
 
 from __future__ import annotations
+
+import datetime
+import json
+
+import pytest
 
 from rediacc_hooks.tests import wlfix
 
@@ -37,3 +44,167 @@ def test_the_saturated_wait_still_raises_it() -> None:
 def test_control_conc_wait_still_parks_a_key_it_does_not_keep() -> None:
     """keeps() must be able to say no, or the cases above prove nothing."""
     assert not STD.keeps(STD.CONC_WAIT, "no-such-check", False, False)
+
+
+K = wlfix.import_wl("wl_checks")
+RV = wlfix.import_wl("wl_review")
+LQ = wlfix.import_wl("wl_landqueue")._land_queue()
+
+SESSION = "d778be9d-0000-4000-8000-000000000000"
+AUTHOR = "a0123456789abcdef"
+REVIEWER = "afedcba9876543210"
+LEASE = "d778be9d-9001"
+SHA = "c" * 40
+DEFERRED_AT = "2026-12-11T06:00:00Z"
+REVIEWED_AT = "2026-12-11T06:10:00Z"
+HAND = (
+    "needs-hand-resolution: packages/cli/src/a.ts; ./run.sh worktree refresh %s --resolve" % LEASE
+)
+
+
+def _epoch(stamp):
+    return datetime.datetime.fromisoformat(stamp).timestamp()
+
+
+def _item(text, workers, state=">", iid="0cc89d0d"):
+    return {
+        "id": iid,
+        "owner": SESSION[:8],
+        "state": state,
+        "text": text,
+        "worker": workers[-1] if state == ">" else "",
+        "lease_workers": list(workers),
+        "lease_at": "2026-12-11T05:00:00Z",
+    }
+
+
+WRITER_ITEM = _item("WC7 resume check agent %s (d778be9d)" % AUTHOR, [AUTHOR, "land:%s" % LEASE])
+STANDING_ITEM = _item(
+    "standing review findings writer agent %s (d778be9d)" % REVIEWER, [REVIEWER], iid="11111111"
+)
+
+
+def _deferred(why=HAND, at=DEFERRED_AT):
+    return {LEASE: {"n": 7, "why": why, "at": at, "prepick": False, "log": ""}}
+
+
+def _finding(fid="%s.1" % SHA[:8]):
+    review = RV.Review(sha=SHA, subject="feat: x", reviewed_at=REVIEWED_AT, verdict="findings")
+    finding = RV.Finding(fid, "medium", "packages/cli/src/a.ts", 12, "in-diff", "a defect")
+    return review, finding
+
+
+def _rows(deferred=None, findings=(), items=(WRITER_ITEM,), own=(AUTHOR,), sends=None):
+    return K.resume_author_rows(
+        deferred or {},
+        list(findings),
+        {SHA: LEASE},
+        list(items),
+        set(own),
+        dict(sends or {}),
+        SESSION,
+        LQ,
+    )
+
+
+def test_a_deferred_lease_whose_author_got_no_message_names_the_author() -> None:
+    rows = _rows(deferred=_deferred())
+    assert [(r["subject"], r["target"], r["alive"]) for r in rows] == [
+        ("lease:%s" % LEASE, AUTHOR, True)
+    ], rows
+    text = K.resume_author_text(rows)
+    assert "SendMessage to=%s" % AUTHOR in text, text
+    assert LEASE in text, text
+
+
+def test_control_a_resumed_author_does_not_block() -> None:
+    after = {AUTHOR: [_epoch(DEFERRED_AT) + 60]}
+    assert _rows(deferred=_deferred(), sends=after) == []
+    before = {AUTHOR: [_epoch(DEFERRED_AT) - 600]}
+    assert len(_rows(deferred=_deferred(), sends=before)) == 1, (
+        "a send before the deferral answers nothing"
+    )
+
+
+def test_an_open_finding_on_a_landed_commit_names_its_author() -> None:
+    rows = _rows(findings=[_finding()])
+    assert [(r["subject"], r["target"]) for r in rows] == [("finding:%s.1" % SHA[:8], AUTHOR)], rows
+    assert "Fixes-Review: %s.1" % SHA[:8] in K.resume_author_text(rows)
+    assert _rows(findings=[_finding()], sends={AUTHOR: [_epoch(REVIEWED_AT)]}) == []
+
+
+def test_an_author_gone_from_the_session_routes_to_the_standing_review_writer() -> None:
+    rows = _rows(
+        deferred=_deferred(),
+        findings=[_finding()],
+        items=(WRITER_ITEM, STANDING_ITEM),
+        own=(REVIEWER,),
+    )
+    assert [(r["target"], r["alive"], r["author"]) for r in rows] == [(REVIEWER, False, AUTHOR)] * 2
+    assert "standing review writer" in K.resume_author_text(rows)
+    lone = _rows(findings=[_finding()], own=())
+    assert [r["target"] for r in lone] == [""], lone
+    assert "START:" in K.resume_author_text(lone)
+
+
+def test_control_deferrals_the_author_does_not_cure_stay_quiet() -> None:
+    area = "touches the open area pkg:packages/cli (gate(s) check:x) and waits for that area's repair batch"
+    assert _rows(deferred=_deferred(why=area)) == []
+    assert _rows(deferred=_deferred(why="is held for item #1234")) == []
+
+
+def test_control_a_finding_a_leased_item_names_and_a_peer_lease_stay_quiet() -> None:
+    held = _item("fixing %s.1 now agent %s" % (SHA[:8], REVIEWER), [REVIEWER], iid="22222222")
+    assert _rows(findings=[_finding()], items=(WRITER_ITEM, held)) == []
+    peer = dict(WRITER_ITEM, owner="e0f36861")
+    assert (
+        K.resume_author_rows(
+            {"e0f36861-1": _deferred()[LEASE]}, [], {}, [peer], {AUTHOR}, {}, SESSION, LQ
+        )
+        == []
+    )
+
+
+def test_an_unreadable_ledger_raises_naming_it(tmp_path) -> None:
+    (tmp_path / "rediacc-lease-collected.jsonl").write_text(
+        '{"id": "x", "landed": ["%s"]}\nnot json\n' % SHA
+    )
+    with pytest.raises(ValueError, match=r"rediacc-lease-collected\.jsonl line 2"):
+        K.collected_landed(tmp_path)
+    assert K.collected_landed(tmp_path / "absent") == {}
+    with pytest.raises(ValueError, match="no readable time"):
+        _rows(deferred=_deferred(at="yesterday"))
+
+
+def _stop_root(tmp_path, monkeypatch):
+    root = tmp_path / "repo"
+    git = root / ".git"
+    (git / "rediacc-worktrees").mkdir(parents=True)
+    (git / "HEAD").write_text("ref: refs/heads/b1\n")
+    (git / "rediacc-worktrees" / ("%s.json" % LEASE)).write_text("{}")
+    monkeypatch.setenv("CLAUDE_PROJECT_DIR", str(root))
+    monkeypatch.setenv("TMPDIR", str(tmp_path / "tmp"))
+    return root, git
+
+
+def test_the_stop_reader_finds_a_landed_commits_open_finding(tmp_path, monkeypatch) -> None:
+    root, git = _stop_root(tmp_path, monkeypatch)
+    (git / "rediacc-lease-collected.jsonl").write_text(
+        json.dumps({"id": LEASE, "landed": [SHA]}) + "\n"
+    )
+    review, finding = _finding()
+    review.findings = [finding]
+    folder = RV.branch_dir(root, "b1")
+    folder.mkdir(parents=True)
+    (folder / ("%s.md" % SHA)).write_text(RV.render(review))
+    event = {"cwd": str(root), "transcript_path": ""}
+    rows = K.resume_author_stop_rows(event, SESSION, root, [WRITER_ITEM])
+    assert [r["subject"] for r in rows] == ["finding:%s" % finding.id], rows
+
+
+def test_the_stop_reader_raises_on_an_unreadable_queue(tmp_path, monkeypatch) -> None:
+    root, git = _stop_root(tmp_path, monkeypatch)
+    (git / "rediacc-land-queue.jsonl").write_text("{broken\n")
+    event = {"cwd": str(root), "transcript_path": ""}
+    with pytest.raises(RuntimeError, match=r"rediacc-land-queue\.jsonl line 1"):
+        K.resume_author_stop_rows(event, SESSION, root, [WRITER_ITEM])
