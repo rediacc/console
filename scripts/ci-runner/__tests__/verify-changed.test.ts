@@ -3,6 +3,7 @@
  *
  * Each case plans a change set against a fake file system, so no real file is read. The cases: a `.ts` file with a sibling test, a `.py` file, a file with no test, a package-less file, a www file, a scripts file, a tsconfig or package.json edit, and the closing summary (FAILED, PARTIAL for a skipped step, NOTHING RAN when every step skipped, NOT FINISHED past the bound, OK).
  * Then the pytest step: the narrow selection over a fake import graph (one hop, never the transitive closure; the cap; TOO BROAD), the repo pytest command (no system-python fallback, the repo's addopts kept, `-n` workers), the run bound, the one-run-per-tree lock, and the lease base a fixture repo resolves.
+ * The style step is also driven end to end: the CLI runs against a fixture repo (`VERIFY_CHANGED_ROOT`) holding a NodeNext project, and an unordered import, a `.js`-less relative import and an unformatted file each exit non-zero while an ordered, typed, formatted file exits 0.
  * Wired into `npm run check:ci-runner-selftest`, which runs this file after the runner's own selftest.
  */
 import { spawnSync } from "node:child_process";
@@ -33,6 +34,7 @@ import {
   summarize,
   takeLock,
 } from "../verify-changed";
+import { cacheDirFor } from "../typecheck-cache-dir";
 
 /** The repository root, from this file's own path, never the launch directory (review a0b74b14.2). */
 const REPO_ROOT = path.resolve(import.meta.dirname, "..", "..", "..");
@@ -70,13 +72,14 @@ check(
 
 const ts = planSteps([`${CLI}/a.ts`], exists);
 check(
-  "ts with sibling: vitest runs the sibling, then one typecheck",
-  ts.length === 2 &&
+  "ts with sibling: vitest runs the sibling, then one typecheck, then the style step",
+  ts.length === 3 &&
     ts[0].kind === "vitest" &&
     ts[0].label.includes("src/__tests__/a.test.ts") &&
     !ts[0].label.includes("related") &&
     ts[1].kind === "typecheck" &&
-    ts[1].label === "typecheck packages/cli/tsconfig.test.json",
+    ts[1].label === "typecheck packages/cli/tsconfig.test.json" &&
+    ts[2].kind === "style",
 );
 
 // A config file only a gate reads maps to that gate's step (lease d778be9d-1474, land floor VACUOUS).
@@ -146,19 +149,31 @@ check(
 );
 
 check(
-  "package with no vitest and no project (www): no step",
-  kinds([`${WWW}/w.ts`]).length === 0,
+  "package with no vitest and no project (www): only the style step",
+  JSON.stringify(kinds([`${WWW}/w.ts`])) === JSON.stringify(["style"]),
 );
 
 check(
-  "package-less file: no step at all",
-  kinds(["tools/x.ts", "tools/x.txt"]).length === 0,
+  "package-less file: only the style step, no typecheck or vitest",
+  JSON.stringify(kinds(["tools/x.ts", "tools/x.txt"])) ===
+    JSON.stringify(["style"]),
+);
+check(
+  "style step names only the changed JS/TS files that exist",
+  JSON.stringify(
+    (
+      planSteps(["tools/x.ts", "tools/x.txt", "tools/gone.ts"], exists).find(
+        (s) => s.kind === "style",
+      ) as { files: string[] } | undefined
+    )?.files,
+  ) === JSON.stringify(["tools/x.ts"]),
 );
 
 check(
-  "scripts file: typecheck of scripts/tsconfig.json, no vitest",
-  JSON.stringify(labels(["scripts/ci-runner/c.ts"])) ===
-    JSON.stringify(["typecheck scripts/tsconfig.json"]),
+  "scripts file: typecheck of scripts/tsconfig.json then style, no vitest",
+  JSON.stringify(kinds(["scripts/ci-runner/c.ts"])) ===
+    JSON.stringify(["typecheck", "style"]) &&
+    labels(["scripts/ci-runner/c.ts"])[0] === "typecheck scripts/tsconfig.json",
 );
 
 check(
@@ -927,6 +942,87 @@ try {
   );
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
+}
+
+// The style step end to end: a fixture repo with one NodeNext project, the real CLI pointed at it.
+// biome.json and node_modules come from this checkout (a symlink: `ln -sfn` semantics, the fixture link is its own); the fixture's files are the only change set.
+const FIXTURE_PROJECT = 'packages/e2e-tests';
+const fixtureTsconfig = JSON.stringify({
+  compilerOptions: {
+    module: 'NodeNext',
+    moduleResolution: 'NodeNext',
+    target: 'ES2022',
+    strict: true,
+    noEmit: true,
+    skipLibCheck: true,
+    types: [],
+  },
+  include: ['src/**/*.ts'],
+});
+const ORDERED_B = 'export const b = 1;\n';
+const ORDERED_A = "import { b } from './b.js';\n\nexport const a: number = b + 1;\n";
+const fixtureCases: { name: string; file: string; source: string; wantRc: 0 | 1; want: RegExp }[] =
+  [
+    {
+      name: 'an ordered, typed, formatted file stays green',
+      file: 'a.ts',
+      source: ORDERED_A,
+      wantRc: 0,
+      want: /verify: OK/,
+    },
+    {
+      name: 'an unordered import exits non-zero',
+      file: 'a.ts',
+      source:
+        "import { z } from './z.js';\nimport { b } from './b.js';\n\nexport const a: number = b + z;\n",
+      wantRc: 1,
+      want: /rc=1 .*style biome import order/,
+    },
+    {
+      name: 'a relative import without .js under NodeNext exits non-zero',
+      file: 'a.ts',
+      source: "import { b } from './b';\n\nexport const a: number = b + 1;\n",
+      wantRc: 1,
+      want: /rc=1 .*typecheck packages\/e2e-tests\/tsconfig\.json/,
+    },
+    {
+      name: 'an unformatted file exits non-zero',
+      file: 'a.ts',
+      source: "import { b } from './b.js';\nexport const a: number = b+1\n",
+      wantRc: 1,
+      want: /rc=1 .*style biome import order/,
+    },
+  ];
+const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-changed-style-'));
+try {
+  const repoRoot = path.resolve(import.meta.dirname, '..', '..', '..');
+  sh(fixtureRoot, 'init', '-q');
+  fs.mkdirSync(path.join(fixtureRoot, FIXTURE_PROJECT, 'src'), { recursive: true });
+  fs.copyFileSync(path.join(repoRoot, 'biome.json'), path.join(fixtureRoot, 'biome.json'));
+  fs.symlinkSync(path.join(repoRoot, 'node_modules'), path.join(fixtureRoot, 'node_modules'));
+  fs.writeFileSync(path.join(fixtureRoot, '.gitignore'), 'node_modules\n');
+  fs.writeFileSync(path.join(fixtureRoot, FIXTURE_PROJECT, 'tsconfig.json'), fixtureTsconfig);
+  sh(fixtureRoot, 'add', '.');
+  sh(fixtureRoot, 'commit', '-q', '-m', 'base');
+  const src = path.join(fixtureRoot, FIXTURE_PROJECT, 'src');
+  fs.writeFileSync(path.join(src, 'b.ts'), ORDERED_B);
+  for (const c of fixtureCases) {
+    fs.writeFileSync(path.join(src, c.file), c.source);
+    const r = spawnSync(
+      'npx',
+      ['tsx', path.join(repoRoot, 'scripts/ci-runner/verify-changed.ts'), '--changed'],
+      { cwd: repoRoot, encoding: 'utf8', env: { ...process.env, VERIFY_CHANGED_ROOT: fixtureRoot } }
+    );
+    // The fixture's own file must be in the change set: a run that ignored the fixture root verifies this checkout instead and proves nothing.
+    const sawFixture = r.stdout.includes(`changed ${FIXTURE_PROJECT}/src/${c.file}`);
+    check(`style fixture: ${c.name}`, sawFixture && r.status === c.wantRc && c.want.test(r.stdout));
+    if (!(sawFixture && r.status === c.wantRc && c.want.test(r.stdout)))
+      console.log(`  rc=${r.status} fixture-seen=${sawFixture}\n${r.stdout}${r.stderr}`);
+  }
+} finally {
+  fs.rmSync(path.join(fixtureRoot, 'node_modules'), { force: true });
+  fs.rmSync(fixtureRoot, { recursive: true, force: true });
+  fs.rmSync(cacheDirFor(fixtureRoot), { recursive: true, force: true });
 }
 
 process.exit(failed === 0 ? 0 : 1);
