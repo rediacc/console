@@ -160,6 +160,26 @@ def test_a_tick_with_valid_anchors_accept_rc0_and_covered_clauses_ticks(repo, tm
     assert "fileline:src/app.py:2" in J.evidence_pointers(got)
 
 
+@pytest.mark.parametrize(
+    "filler", ["none", "None.", "n/a", "N/A", "nothing", "-", "no remaining clauses"]
+)
+def test_a_tick_whose_remaining_field_says_none_still_ticks(repo, tmp_path, filler):
+    # #afb9d95d: "model tick, N/N met" was recorded as partial with the reason "none", the model's own filler.
+    ans = _answer()
+    ans["remaining"] = filler
+    got = _judge(_input(repo), FakeModel(ans), tmp_path)
+    assert got.outcome == "tick", got
+    assert "none" not in " ".join(got.remaining).lower()
+
+
+def test_a_real_remaining_text_still_demotes_the_tick(repo, tmp_path):
+    ans = _answer()
+    ans["remaining"] = "the farewell is still missing"
+    got = _judge(_input(repo), FakeModel(ans), tmp_path)
+    assert got.outcome == "partial"
+    assert "the farewell is still missing" in got.remaining
+
+
 def test_an_anchor_outside_the_diff_demotes_the_tick_to_partial(repo, tmp_path):
     got = _judge(_input(repo), FakeModel(_answer(anchor="docs/notes.md:1")), tmp_path)
     assert got.outcome == "partial"

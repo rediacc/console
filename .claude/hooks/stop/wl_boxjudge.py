@@ -635,6 +635,29 @@ def _unmet_texts(inp, rows) -> list:
     return [texts[c] for c in (unmet or list(texts)) if c in texts]
 
 
+_NO_REMAINING = frozenset(
+    (
+        "none",
+        "n/a",
+        "na",
+        "nil",
+        "nothing",
+        "-",
+        "--",
+        "no remaining",
+        "no remaining clauses",
+        "nothing remaining",
+        "nothing remains",
+    )
+)
+
+
+def _remaining_text(text) -> str:
+    """The model's `remaining` field, or "" when it only says that nothing remains (#afb9d95d: "none" demoted a full tick to a partial with that word as its reason)."""
+    text = (text or "").strip()
+    return "" if text.lower().rstrip(". ") in _NO_REMAINING else text
+
+
 def decide(inp: JudgeInput, answer) -> Judgement:
     """The verdict code allows from a model answer: anchors checked, then the three-condition tick rule."""
     shas = tuple(c.sha for c in inp.commits)
@@ -670,8 +693,8 @@ def decide(inp: JudgeInput, answer) -> Judgement:
         code_side.append("the trailers and progress rows do not cover every clause")
     # A cut diff alone never demotes: each `met` clause was validated against a line the model was shown, so the cut can only hide evidence for a clause that is then not `met`.
     remaining += code_side
-    if answer["remaining"].strip():
-        remaining.append(answer["remaining"].strip())
+    if _remaining_text(answer["remaining"]):
+        remaining.append(_remaining_text(answer["remaining"]))
     verdict = answer["verdict"]
     if verdict == "not-done":
         outcome = "not-done"
