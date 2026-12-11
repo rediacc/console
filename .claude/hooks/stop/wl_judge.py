@@ -1379,10 +1379,16 @@ def landing_wait(note):
     return None
 
 
-def staffing(recs, live_ids):
+# A `worker:land:<lease>` lease (wl_leasehelp.LAND_WORKER_PREFIX): the item's work is committed in lease <lease> and the land queue holds it, so no background task of the session is its worker.
+LAND_WORKER_PREFIX = "land:"
+
+
+def staffing(recs, live_ids, land_entries=None):
     """{item id: {status, worker, verified, latest, landing}} for every remaining record.
 
-    `status` is "staffed" ([>] whose current worker is in `live_ids`, this stop's live worker set: running background tasks of any kind, shells included, and agents waiting on a shell they armed, wl_liveness.live_worker_ids), "not-live" ([>] whose worker is not in it), "unmeasured" (`live_ids` None: the caller measured nothing, and the render says so rather than guessing), "queued" (the queue placeholder), "lead" (the lead placeholder), "parked" ([?]) or "unstaffed" (open, or [>] with no worker). The worker's agent type plays no part. `verified` is the lease's own OS check (`worker_verified`); `latest` the item's LATEST note (`lastnote`); `landing` the sha `landing_wait` reads from that note, else from the current lease's note."""
+    `status` is "staffed" ([>] whose current worker is in `live_ids`, this stop's live worker set: running background tasks of any kind, shells included, and agents waiting on a shell they armed, wl_liveness.live_worker_ids), "not-live" ([>] whose worker is not in it), "unmeasured" (`live_ids` None: the caller measured nothing, and the render says so rather than guessing), "queued" (the queue placeholder), "lead" (the lead placeholder), "parked" ([?]) or "unstaffed" (open, or [>] with no worker). The worker's agent type plays no part. `verified` is the lease's own OS check (`worker_verified`); `latest` the item's LATEST note (`lastnote`); `landing` the sha `landing_wait` reads from that note, else from the current lease's note.
+
+    A `land:<lease>` worker is never a live task: `land_entries` (`wl_landqueue.live_entries_at`: `({lease id: (entry number, state)}, drainer alive)`, None when not read) decides it. Its lease in a pending or running entry while a drainer lives is "land-queued", staffed by that entry (finding #01255fc2: the judge twice ordered "staff" an item whose fix sat in land entry 1474); with no drainer it is "land-stalled"; in no live entry it is "land-unqueued", not staffed. `entry` and `entry_state` name the entry."""
     queue_worker, lead_worker = "queue", "lead"
     out = {}
     for rec in recs or ():
@@ -1391,6 +1397,7 @@ def staffing(recs, live_ids):
             continue
         state = rec.get("state")
         worker = str(rec.get("worker") or "") if state == ">" else ""
+        entry = (None, None)
         if state == "?":
             status = "parked"
         elif not worker:
@@ -1399,6 +1406,14 @@ def staffing(recs, live_ids):
             status = "queued"
         elif worker == lead_worker:
             status = "lead"
+        elif worker.startswith(LAND_WORKER_PREFIX) and land_entries is not None:
+            entries, drainer = land_entries
+            hit = (entries or {}).get(worker[len(LAND_WORKER_PREFIX) :])
+            if hit is None:
+                status = "land-unqueued"
+            else:
+                entry = hit
+                status = "land-queued" if drainer else "land-stalled"
         elif live_ids is None:
             status = "unmeasured"
         elif worker in live_ids:
@@ -1412,6 +1427,8 @@ def staffing(recs, live_ids):
             "verified": bool(rec.get("worker_verified")) if worker else False,
             "latest": latest,
             "landing": landing_wait(latest) or landing_wait(rec.get("lease_note")),
+            "entry": entry[0],
+            "entry_state": entry[1],
         }
     return out
 
@@ -1419,6 +1436,9 @@ def staffing(recs, live_ids):
 _STAFFING_WORDS = {
     "staffed": "STAFFED by %(worker)s (live this stop%(verified)s); it is delegated, never order a worker for it",
     "not-live": "LEASED to %(worker)s, NOT LIVE this stop (absent from the live worker set%(verified)s)",
+    "land-queued": "STAFFED by land-queue entry %(entry)s (%(entry_state)s, a drainer runs it): the work is committed in lease %(lease)s and waits only on that landing; it is delegated, never order a worker or the fix for it",
+    "land-stalled": "QUEUED in land-queue entry %(entry)s (%(entry_state)s) for lease %(lease)s, but no land-queue drainer runs, so nothing lands it until one starts (./run.sh worktree land --queue --status)",
+    "land-unqueued": "LEASED to %(worker)s, but lease %(lease)s sits in no pending or running land-queue entry (landed, deferred or never queued); NOT STAFFED",
     "unmeasured": "LEASED to %(worker)s, liveness not measured this stop%(verified)s",
     "queued": "QUEUED behind a live plan's mutex or Owns (worker:queue)",
     "lead": "HELD by the lead session itself (worker:lead)",
@@ -1434,6 +1454,11 @@ def _render_staffing(staff):
         text = _STAFFING_WORDS.get(row.get("status"), "status %s" % row.get("status")) % {
             "worker": row.get("worker") or "?",
             "verified": ", OS-verified at lease" if row.get("verified") else "",
+            "lease": str(row.get("worker") or "?")[len(LAND_WORKER_PREFIX) :]
+            if str(row.get("worker") or "").startswith(LAND_WORKER_PREFIX)
+            else row.get("worker") or "?",
+            "entry": row.get("entry"),
+            "entry_state": row.get("entry_state") or "pending",
         }
         if row.get("landing"):
             text += (

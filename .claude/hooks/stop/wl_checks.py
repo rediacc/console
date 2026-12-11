@@ -4645,6 +4645,7 @@ def _judge_facts(
     prior_blocked_ask=None,
     away=None,
     live_ids=None,
+    land_entries=None,
 ):
     """The judge's `facts` (agent/plans/PLAN-stop-hook-retro-20261110.md R20261110.4, .5; agent/plans/PLAN-stop-hook-store-status.md J1, D5): what the checklist asked the model to find by reading, measured here. Nothing here reads the message: the store is the status channel, so no fact asks the message to repeat an id.
 
@@ -4658,7 +4659,7 @@ def _judge_facts(
     plan_refs     {item id: [plan slug]}: the plans each remaining item's base text names; a box token names the item only when the order names no other plan (review 5be72e80.1).
     away          the stamp (`since`) of the operator's away flag while it stands (`away`, wl_away.away), else None; `parked` is {item id: has DEFAULT} for every `[?]` among the remaining records. `wl_judge.settle_away_ask` (R20261125.5) reads both.
     prior_blocked_ask  the signature of the previous stop's continue that named only blocked items (`prior_blocked_ask`), or None.
-    staffing      {item id: {status, worker, verified, latest, landing}} (wl_judge.staffing): who holds each remaining item now, its current lease read against `live_ids` (this stop's live worker set, wl_liveness.live_worker_ids; None says liveness was not measured) whatever the worker's type, with its LATEST note and the sha that note names as waiting on its landing. On 2026-12-05 a live background shell's lease read as "no worker" four stops in a row.
+    staffing      {item id: {status, worker, verified, latest, landing}} (wl_judge.staffing): who holds each remaining item now, its current lease read against `live_ids` (this stop's live worker set, wl_liveness.live_worker_ids; None says liveness was not measured) whatever the worker's type, with its LATEST note and the sha that note names as waiting on its landing. On 2026-12-05 a live background shell's lease read as "no worker" four stops in a row. A `worker:land:<lease>` item is read against the land queue instead (`land_entries`, `wl_landqueue.live_entries_at(root)`, read here only when some remaining item carries such a worker and the caller passed none): its lease in a pending or running entry is staffed by that entry, named by number (finding #01255fc2, 2026-12-11: the judge twice ordered an item staffed whose fix sat in land entry 1474).
     root          `root` as a string; wl_judge.run_judge reads the gate registry under it for GATES NAMED.
     blocked       {item id: [{blocker, state, text, note}]} (R20261117.2): each still-open BLOCKED_BY blocker of a remaining item, `[>]` included (wl_leasehelp.waiting_on over `by_id`, every folded record; the remaining records alone when None), with the blocker's state and brief text and the note that introduced the token (`blocked_note`, "" while the fold does not keep it).
     """
@@ -4730,7 +4731,17 @@ def _judge_facts(
         "changes": changes,
         "wake_until": wake_until,
         "item_workers": workers,
-        "staffing": wl_judge.staffing(recs, live_ids),
+        "staffing": wl_judge.staffing(
+            recs,
+            live_ids,
+            land_entries
+            if land_entries is not None
+            else __import__("wl_landqueue").live_entries_at(root)
+            if any(
+                wl_leasehelp.is_land_worker(r.get("worker")) for r in recs if r.get("state") == ">"
+            )
+            else None,
+        ),
         "root": str(root),
         "finished_in_lease": _finished_in_lease(recs, worktrees, root, hold),
         "blocked": _blocked_facts(recs, by_id),

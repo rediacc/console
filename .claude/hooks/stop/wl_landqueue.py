@@ -108,26 +108,54 @@ def queued_alive(common):
     return set(lq.queued_ids(common)) if lq._drainer_alive(common) else set()
 
 
-def queued_alive_at(root):
-    """`queued_alive` for the project at `root`, or the empty set when the queue cannot be read (the caller then treats no box as in flight)."""
+def live_entries(common):
+    """`({lease id: (entry number, state)}, drainer alive)` under the git common dir `common`: every lease of an entry whose batch has not run yet or still runs (pending, or running with no `batch` event, the reading of `queued_ids`), each with the first such entry that lists it, and whether a drainer holds its lock now. One fold of the queue log."""
+    lq = _land_queue()
+    out: dict[str, tuple] = {}
+    for n, entry in sorted(lq.fold(common).items(), key=lambda kv: str(kv[0]).zfill(12)):
+        if entry.get("state") == "done" or "batch_rc" in entry:
+            continue
+        for lease_id in entry.get("ids") or ():
+            out.setdefault(str(lease_id), (n, entry.get("state") or "pending"))
+    return out, bool(lq._drainer_alive(common))
+
+
+# `live_entries_at` per root for this process: the Stop hook is one process per stop, and three of its readers (the plan enforcement, the store freshness, the judge's STAFFING) ask the same question, so the queue log (1.3 MB, about 7,800 events on 2026-12-11) is folded once per stop (finding #01255fc2).
+_LIVE_ENTRIES: dict[str, Any] = {}
+
+
+def live_entries_at(root):
+    """`live_entries` for the project at `root`, or None when the queue cannot be read (no git common dir, git cannot run, an unreadable event log). Read once per root per process (`_LIVE_ENTRIES`); `_LIVE_ENTRIES.clear()` forgets it."""
+    key = str(root)
+    if key in _LIVE_ENTRIES:
+        return _LIVE_ENTRIES[key]
+    got = None
     try:
         answer = wl_core.git_run(
             root, ["rev-parse", "--path-format=absolute", "--git-common-dir"], timeout=20
         )
-        if answer is None:
-            return set()
-        code, out = answer
-        text = out.decode("utf-8", "surrogateescape").strip()
-        if code != 0 or not text:
-            return set()
-        return queued_alive(pathlib.Path(text))
+        if answer is not None:
+            code, out = answer
+            text = out.decode("utf-8", "surrogateescape").strip()
+            if code == 0 and text:
+                got = live_entries(pathlib.Path(text))
     except (OSError, ValueError, RuntimeError, ImportError) as exc:
         print(
-            "wl_landqueue: the land queue under %s cannot be read (%s: %s); no box counts as landing"
+            "wl_landqueue: the land queue under %s cannot be read (%s: %s); no lease counts as queued"
             % (root, type(exc).__name__, exc),
             file=sys.stderr,
         )
+    _LIVE_ENTRIES[key] = got
+    return got
+
+
+def queued_alive_at(root):
+    """`queued_alive` for the project at `root`, or the empty set when the queue cannot be read (the caller then treats no box as in flight). Read through `live_entries_at`, so the stop folds the queue once."""
+    got = live_entries_at(root)
+    if not got:
         return set()
+    entries, drainer = got
+    return set(entries) if drainer else set()
 
 
 def land_waiting_at(root):

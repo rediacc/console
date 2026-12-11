@@ -8,10 +8,13 @@ Each fact has a control that must stay silent: an item with no lease and no comm
 
 from __future__ import annotations
 
+import contextlib
+import fcntl
 import json
 import os
 import pathlib
 import stat
+import subprocess
 import sys
 import tempfile
 
@@ -157,6 +160,134 @@ def test_landing_wait_reads_a_committed_sha_only_beside_a_landing_cue(note, sha)
 def test_the_checklist_calls_a_staffed_item_delegated():
     assert "STAFFED" in M.JUDGE_PROMPT
     assert "%(staffing)s" in M.JUDGE_FACTS
+
+
+# ---- A worker:land:<lease> item is staffed by its land-queue entry (finding #01255fc2) ----------------
+# On 2026-12-11 the judge ordered "Staff the unstaffed item 'heavy-command predicate in lease_weight'" twice, while the item was [>] leased to worker:land:d778be9d-1454 with LATEST "lease d778be9d-1454 sits in land entry 1474 (pending)": a land worker is never a live task, so STAFFING read it NOT LIVE.
+
+LAND_LEASE = "d778be9d-1454"
+LANDING = {
+    "id": "5a5a5a5a",
+    "state": ">",
+    "owner": ME,
+    "worker": "land:%s" % LAND_LEASE,
+    "lease_workers": ["a1234567890abcdef", "land:%s" % LAND_LEASE],
+    "basetext": "heavy-command predicate in lease_weight misses go test",
+    "text": "heavy-command predicate in lease_weight misses go test",
+    "lastnote": "lease %s sits in land entry 1474 (pending)" % LAND_LEASE,
+}
+
+
+def facts_land(recs, land_entries, root="/nonexistent"):
+    return CK._judge_facts(
+        ME,
+        recs,
+        [],
+        root,
+        reports=[],
+        read_only=frozenset({"Plan", "Explore"}),
+        live_ids={SHELL},
+        land_entries=land_entries,
+    )
+
+
+def test_a_land_lease_in_a_pending_entry_reads_as_staffed_by_that_entry():
+    got = facts_land([LANDING], ({LAND_LEASE: (1474, "pending")}, True))
+    row = got["staffing"]["5a5a5a5a"]
+    assert row["status"] == "land-queued", row
+    assert row["entry"] == 1474
+    line = staffing_line(J.render_facts(got), "5a5a5a5a")
+    assert "STAFFED by land-queue entry 1474 (pending" in line, line
+    assert "lease %s" % LAND_LEASE in line
+    assert "NOT LIVE" not in line
+    assert "UNSTAFFED" not in line
+    assert "NOT STAFFED" not in line
+
+
+def test_a_land_lease_in_a_running_entry_names_it_running():
+    got = facts_land([LANDING], ({LAND_LEASE: (1442, "running")}, True))
+    line = staffing_line(J.render_facts(got), "5a5a5a5a")
+    assert "STAFFED by land-queue entry 1442 (running" in line, line
+
+
+def test_control_a_land_lease_in_no_live_entry_is_not_staffed():
+    got = facts_land([LANDING], ({"d778be9d-9999": (1500, "pending")}, True))
+    assert got["staffing"]["5a5a5a5a"]["status"] == "land-unqueued"
+    line = staffing_line(J.render_facts(got), "5a5a5a5a")
+    assert "NOT STAFFED" in line, line
+    assert "STAFFED by" not in line
+
+
+def test_control_a_queued_land_lease_with_no_drainer_is_not_staffed():
+    got = facts_land([LANDING], ({LAND_LEASE: (1474, "pending")}, False))
+    assert got["staffing"]["5a5a5a5a"]["status"] == "land-stalled"
+    line = staffing_line(J.render_facts(got), "5a5a5a5a")
+    assert "no land-queue drainer runs" in line, line
+    assert "STAFFED by" not in line
+
+
+def test_an_unread_queue_falls_back_to_the_live_worker_set():
+    """`land_entries` None (the queue could not be read): the land worker is judged as any lease, and is not live."""
+    got = facts_land([LANDING], None)
+    assert got["staffing"]["5a5a5a5a"]["status"] == "not-live"
+
+
+def _queue_repo(tmp_path, events):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    subprocess.run(["git", "init", "-q", str(repo)], check=True)
+    (repo / ".git" / "rediacc-land-queue.jsonl").write_text(
+        "".join(json.dumps(e) + "\n" for e in events), encoding="utf-8"
+    )
+    return repo
+
+
+@contextlib.contextmanager
+def _hold_drainer(repo):
+    """The drainer's flock held for the block, so `_drainer_alive` reads a live drainer."""
+    with open(repo / ".git" / "rediacc-land-queue.drainer", "a", encoding="utf-8") as handle:
+        fcntl.flock(handle, fcntl.LOCK_EX)
+        yield
+
+
+def test_the_facts_read_the_real_queue_once_per_stop(tmp_path, monkeypatch):
+    lqmod = wlfix.import_wl("wl_landqueue")
+    lqmod._LIVE_ENTRIES.clear()
+    repo = _queue_repo(
+        tmp_path,
+        [
+            {"event": "enqueue", "n": 1473, "ids": ["d778be9d-1400"], "me": ME[:8]},
+            {"event": "start", "n": 1473},
+            {"event": "batch", "n": 1473, "rc": 0},
+            {"event": "done", "n": 1473, "rc": 0},
+            {"event": "enqueue", "n": 1474, "ids": [LAND_LEASE], "me": ME[:8]},
+        ],
+    )
+    landed = dict(LANDING, id="6b6b6b6b", worker="land:d778be9d-1400")
+    lq = lqmod._land_queue()
+    calls = []
+    real_fold = lq.fold
+    monkeypatch.setattr(lq, "fold", lambda common: calls.append(common) or real_fold(common))
+    monkeypatch.setattr(lqmod, "_land_queue", lambda: lq)
+    try:
+        with _hold_drainer(repo):
+            got = CK._judge_facts(
+                ME,
+                [LANDING, landed],
+                [],
+                str(repo),
+                reports=[],
+                read_only=frozenset(),
+                live_ids=set(),
+            )
+            assert lqmod.queued_alive_at(str(repo)) == {LAND_LEASE}
+    finally:
+        lqmod._LIVE_ENTRIES.clear()
+    assert got["staffing"]["5a5a5a5a"]["status"] == "land-queued"
+    assert got["staffing"]["5a5a5a5a"]["entry"] == 1474
+    # CONTROL: a lease whose entry is done reads as in no live entry.
+    assert got["staffing"]["6b6b6b6b"]["status"] == "land-unqueued"
+    assert len(calls) == 1, calls
 
 
 # ---- FINISHED IN LEASE joins the lease ids the item names ----------------------------------------
