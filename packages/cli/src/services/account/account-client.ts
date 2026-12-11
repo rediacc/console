@@ -136,6 +136,30 @@ function handle426Response(
 }
 
 /**
+ * A Cloudflare edge block (the WAF rule that allowlists bench source IPs answers its own page, or a
+ * `cf-mitigated` header) is not an account API refusal: the request never reached the server.
+ */
+export const EDGE_BLOCK_MESSAGE =
+  "HTTP 403: Cloudflare blocked this request before it reached the account server. If this is a bench host, this machine's IP is not on the bench allowlist: run `PYTHONPATH=.ci python3 -m rediacc_ci.ops.bench_access preflight`.";
+
+const EDGE_BLOCK_PAGE =
+  /Attention Required! \| Cloudflare|Sorry, you have been blocked|error code: 1020/i;
+
+/** The message of a failed tunnel response: the server's own `error`, the edge-block text, or the bare status. */
+export async function tunnelErrorMessage(resp: Response): Promise<string> {
+  const text = await resp.text().catch(() => '');
+  try {
+    const parsed = JSON.parse(text) as { error?: unknown };
+    if (typeof parsed.error === 'string') return parsed.error;
+  } catch {
+    // not JSON: an edge page or an empty body
+  }
+  const blocked =
+    resp.status === 403 && (resp.headers.has('cf-mitigated') || EDGE_BLOCK_PAGE.test(text));
+  return blocked ? EDGE_BLOCK_MESSAGE : `HTTP ${resp.status}`;
+}
+
+/**
  * Send an E2E-encrypted request to the account server.
  *
  * All requests go through POST /account/api/v1/tunnel.
@@ -255,9 +279,7 @@ async function accountServerFetchOnce<T>(
 
   // Tunnel-level errors (decryption failed, invalid envelope) are plain JSON
   if (!resp.ok) {
-    const errorBody = await resp.json().catch(() => ({ error: `HTTP ${resp.status}` }));
-    const msg = (errorBody as { error?: string }).error ?? `HTTP ${resp.status}`;
-    throw createAccountError(msg, resp.status);
+    throw createAccountError(await tunnelErrorMessage(resp), resp.status);
   }
 
   // Decrypt the response

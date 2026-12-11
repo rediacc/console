@@ -712,9 +712,11 @@ def cascade(bench: Bench) -> None:
 # ── entry ────────────────────────────────────────────────────────────────
 
 
-def _sign_in(server: str, values: Mapping[str, str], region: str, label: str) -> Portal:
+def _sign_in(
+    server: str, values: Mapping[str, str], region: str, label: str, org_id: str | None = None
+) -> Portal:
     account = Portal(server)
-    bench_store.sign_in(account, values)
+    bench_store.sign_in(account, values, org_id=org_id)
     login_bench.accept_terms(account)
     login_bench.elevate(
         account,
@@ -776,7 +778,9 @@ def open_bench(verb: str, region: str, env: Mapping[str, str]) -> Bench:
         env=login_bench._with_ci_path(login_bench.base_env(env)),
         check=False,
     )
-    owner = Seat(_sign_in(target.server, values, region, "the owner"), code, "owner")
+    owner = Seat(
+        _sign_in(target.server, values, region, "the owner", state["orgId"]), code, "owner"
+    )
     store_id = bench_store.store_of(owner.account, state["orgId"])
     if store_id is None:
         raise ProofError(

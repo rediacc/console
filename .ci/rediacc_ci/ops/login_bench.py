@@ -387,6 +387,8 @@ class AccountApi:
         self.host = parts.netloc
         self.base = API_PATH
         self.cookies: dict[str, str] = {}
+        # The org a sign-in binds its session to (`X-Org-Id`, auth.ts signInBinding). Without it the session binds to the user's last-session org, and a route naming another org answers 403 ORG_SESSION_MISMATCH.
+        self.org_id: str | None = None
 
     def post(self, route: str, body: dict | None = None) -> tuple[int, dict]:
         return self._call("POST", route, json.dumps(body or {}))
@@ -397,6 +399,8 @@ class AccountApi:
     def _call(self, method: str, route: str, payload: str | None) -> tuple[int, dict]:
         """`route` is under `/auth/`, or an absolute API path when it starts with `/` (the portal Terms routes)."""
         headers = {"Content-Type": "application/json"}
+        if self.org_id:
+            headers["X-Org-Id"] = self.org_id
         if self.cookies:
             headers["Cookie"] = "; ".join("%s=%s" % kv for kv in self.cookies.items())
         path = route if route.startswith("/") else self.base + route
@@ -405,6 +409,7 @@ class AccountApi:
             conn.request(method, path, payload, headers)
             resp = conn.getresponse()
             status, raw = resp.status, resp.read()
+            blocked = bench_access.is_edge_block(status, dict(resp.headers.items()), raw)
             for header in resp.headers.get_all("Set-Cookie") or []:
                 name, _, rest = header.partition("=")
                 self.cookies[name.strip()] = rest.partition(";")[0]
@@ -414,11 +419,26 @@ class AccountApi:
             ) from None
         finally:
             conn.close()
+        if blocked:
+            raise LoginError(
+                "%s %s answered HTTP %d: %s"
+                % (method, path, status, bench_access.ALLOWLIST_MESSAGE)
+            )
         try:
             decoded = json.loads(raw)
         except ValueError:
             decoded = {}
         return status, decoded if isinstance(decoded, dict) else {}
+
+
+def _refusal(what: str, status: int, api_reading: str) -> str:
+    """The message of a non-200 answer that was not Cloudflare's block (AccountApi raises that one): a 403 is named as the account API's own refusal."""
+    if status == 403:
+        return "%s answered HTTP 403 from the account API itself, not the bench allowlist: %s" % (
+            what,
+            api_reading,
+        )
+    return "%s answered HTTP %d: %s" % (what, status, api_reading)
 
 
 def _sql_literal(value: str) -> str:
@@ -809,9 +829,7 @@ def login(
     account = api if api is not None else AccountApi(server)
     status, answer = account.post("login", {"email": values[EMAIL_ENV], "password": values[PW_ENV]})
     if status != 200:
-        raise LoginError(
-            "POST /auth/login answered HTTP %d: the bench password was refused" % status
-        )
+        raise LoginError(_refusal("POST /auth/login", status, "the bench password was refused"))
     seed = values[TOTP_SEED_ENV]
     challenge = answer.get("challengeToken")
     if answer.get("requiresTwoFactor") and not isinstance(challenge, str):

@@ -20,6 +20,7 @@ from __future__ import annotations
 import contextlib
 import importlib.util
 import json
+import os
 import pathlib
 import re
 import sys
@@ -76,6 +77,8 @@ class Sources(typing.NamedTuple):
     markers: tuple  # login_bench.LOGIN_NEEDED_MARKERS
     hosts: tuple  # bench_access.bench_hosts()
     configs: tuple  # login_bench.BENCH_CONFIGS
+    # bench_access.egress_blocked: True when bench answers this machine's own egress 403 at the bench root, False when not, None when unprobeable
+    egress: typing.Callable = staticmethod(lambda: None)
 
 
 def sources():
@@ -93,6 +96,10 @@ def sources():
         markers=tuple(login_bench.LOGIN_NEEDED_MARKERS),
         hosts=hosts,
         configs=tuple(login_bench.BENCH_CONFIGS),
+        # WL_BENCHBLOCK_NO_PROBE=1 leaves the egress unprobed (the member script's own test runs it as a subprocess)
+        egress=(lambda: None)
+        if os.environ.get("WL_BENCHBLOCK_NO_PROBE")
+        else bench_access.egress_blocked,
     )
 
 
@@ -120,16 +127,32 @@ def notes(cmd, out, src):
             )
             lines.append("  fix, then rerun: %s" % src.command)
         else:
-            lines.append(
-                "bench-block: if this 403 is the bench IP allowlist (one Cloudflare WAF rule; this "
-                "machine's egress IP rotates nightly), it is NOT a rate limit and waiting does not "
-                "clear it; a bare HTTP 403 is also the account API refusing a permission."
-            )
-            lines.append(
-                "  decide and fix in one step, then rerun: %s (it probes the bench root and adds "
-                "this machine only when the WAF answers 403; any other status means this 403 is "
-                "the API's own refusal)" % src.preflight
-            )
+            verdict = src.egress()
+            if verdict is True:
+                lines.append(
+                    "bench-block: this machine's IP is not on the bench allowlist (the bench root "
+                    "answered this machine 403 just now). It is NOT a rate limit and waiting does "
+                    "not clear it."
+                )
+                lines.append("  fix, then rerun: %s" % src.command)
+            elif verdict is False:
+                lines.append(
+                    "bench-block: this 403 is NOT the bench IP allowlist (the bench root answers "
+                    "this machine normally); it is the account API refusing a permission or a "
+                    "route, so read the refusal, not the network."
+                )
+            else:
+                lines.append(
+                    "bench-block: if this 403 is the bench IP allowlist (one Cloudflare WAF rule; "
+                    "this machine's egress IP rotates nightly), it is NOT a rate limit and waiting "
+                    "does not clear it; a bare HTTP 403 is also the account API refusing a "
+                    "permission."
+                )
+                lines.append(
+                    "  decide and fix in one step, then rerun: %s (it probes the bench root and "
+                    "adds this machine only when the WAF answers 403; any other status means this "
+                    "403 is the API's own refusal)" % src.preflight
+                )
     if any(m in out for m in src.markers) and src.remedy not in out:
         lines.append(
             "bench-login-eu: the eu-bench login is tied to the old IP address. Moving it is the "

@@ -933,3 +933,12 @@ def test_a_stored_job_token_skips_the_profile_reexec(monkeypatch):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("CF_JOB_TOKEN", "stored")
     assert ba._reexec_under_profile(["list"]) is None
+
+
+def test_is_edge_block_tells_cloudflares_block_from_an_api_refusal():
+    assert ba.is_edge_block(403, {}, "<title>Attention Required! | Cloudflare</title>")
+    assert ba.is_edge_block(403, {"CF-Mitigated": "block"}, b"")
+    assert ba.is_edge_block(403, {}, b"error code: 1020")
+    assert not ba.is_edge_block(403, {}, '{"error": "Not your organization"}')
+    assert not ba.is_edge_block(401, {"cf-mitigated": "block"}, "")
+    assert not ba.is_edge_block(403, None, b"")

@@ -1061,6 +1061,9 @@ class _Headers:
     def get_all(self, _name):
         return ["sid=abc; Path=/; HttpOnly"]
 
+    def items(self):
+        return list(getattr(self, "extra", {}).items())
+
 
 class _Resp:
     status = 200
@@ -1097,6 +1100,57 @@ def test_the_account_api_sends_the_cookie_it_was_given_and_reads_json(monkeypatc
     assert _Conn.seen[1][3]["Cookie"] == "sid=abc"
     assert _Conn.seen[1][1] == "/account/api/v1/portal/terms"
     assert _Conn.seen[0][1].endswith("login")
+
+
+def _answering(monkeypatch, status, body, headers=None):
+    class Resp(_Resp):
+        def read(self):
+            return body
+
+    Resp.status = status
+    Resp.headers = _Headers()
+    Resp.headers.extra = headers or {}
+
+    class Conn(_Conn):
+        def getresponse(self):
+            return Resp()
+
+    monkeypatch.setattr(login_bench.http.client, "HTTPSConnection", Conn)
+
+
+def test_a_cloudflare_block_page_names_the_bench_allowlist(monkeypatch):
+    _answering(monkeypatch, 403, b"<title>Attention Required! | Cloudflare</title>")
+    with pytest.raises(login_bench.LoginError, match="not on the bench allowlist") as caught:
+        login_bench.AccountApi("https://bench.example").post("login")
+    assert "bench_access preflight" in str(caught.value)
+    assert "password" not in str(caught.value)
+
+
+def test_a_cf_mitigated_header_names_the_bench_allowlist(monkeypatch):
+    _answering(monkeypatch, 403, b"", {"cf-mitigated": "block"})
+    with pytest.raises(login_bench.LoginError, match="not on the bench allowlist"):
+        login_bench.AccountApi("https://bench.example").get("/account/api/v1/configs/store-info")
+
+
+def test_an_api_shaped_403_is_not_the_allowlist(monkeypatch):
+    _answering(monkeypatch, 403, b'{"error": "Not your organization"}')
+    status, answer = login_bench.AccountApi("https://bench.example").post("login")
+    assert (status, answer) == (403, {"error": "Not your organization"})
+    text = login_bench._refusal("POST /auth/login", status, "the bench password was refused")
+    assert "not the bench allowlist" in text
+    assert "preflight" not in text
+
+
+def test_the_account_api_binds_the_session_to_the_named_org(monkeypatch):
+    """The 2026-12-11 store-info 403 (ORG_SESSION_MISMATCH): a sign-in without X-Org-Id binds the last-session org."""
+    _Conn.seen = []
+    monkeypatch.setattr(login_bench.http.client, "HTTPSConnection", _Conn)
+    api = login_bench.AccountApi("https://bench.example")
+    api.post("login")
+    api.org_id = "5bea9645-0000-4000-8000-000000000000"
+    api.post("login")
+    assert "X-Org-Id" not in _Conn.seen[0][3]
+    assert _Conn.seen[1][3]["X-Org-Id"] == api.org_id
 
 
 def test_the_account_api_names_a_transport_failure(monkeypatch):

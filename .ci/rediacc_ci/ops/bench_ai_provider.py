@@ -331,7 +331,9 @@ def seed_agent_store(
         ) from None
     if account is None:
         account = login_bench.AccountApi(target.server)
-        bench_store.sign_in(account, login_bench.read_values(env, target.region))
+        bench_store.sign_in(
+            account, login_bench.read_values(env, target.region), org_id=state["orgId"]
+        )
     store_id = bench_store.store_of(account, state["orgId"])
     if store_id is None:
         raise login_bench.LoginError(

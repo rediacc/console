@@ -247,15 +247,18 @@ def sign_in(
     values: Mapping[str, str],
     now: Callable[[], float] = time.time,
     sleep: Callable[[float], None] = time.sleep,
+    org_id: str | None = None,
 ) -> None:
-    """A 2FA-verified session for the bench login user in `account`. TOTP off is refused: `npm run login:bench` enrols it."""
+    """A 2FA-verified session for the bench login user in `account`, bound to `org_id` when given (else the account's last-session org, which a route naming another org refuses with 403 ORG_SESSION_MISMATCH). TOTP off is refused: `npm run login:bench` enrols it."""
+    if org_id is not None and hasattr(account, "org_id"):
+        account.org_id = org_id
     status, answer = account.post(
         "login",
         {"email": values[login_bench.EMAIL_ENV], "password": values[login_bench.PW_ENV]},
     )
     if status != 200:
         raise LoginError(
-            "POST /auth/login answered HTTP %d: the bench password was refused" % status
+            login_bench._refusal("POST /auth/login", status, "the bench password was refused")
         )
     challenge = answer.get("challengeToken")
     if not answer.get("requiresTwoFactor") or not isinstance(challenge, str):

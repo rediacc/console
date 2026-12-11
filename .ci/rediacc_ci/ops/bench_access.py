@@ -66,6 +66,35 @@ COMMAND = RUN + "add-current"
 # The one command that DECIDES whether a bench 403 is this rule: it GETs the bench root (no EXEMPT_PATHS entry, and no account API permission applies to it) and runs add-current only when that answers 403, so an ambiguous 403 (the CLI envelope's bare "HTTP 403") is settled and fixed in one step.
 PREFLIGHT_COMMAND = RUN + "preflight"
 HINT = "bench is IP-restricted; run " + COMMAND
+# What a Cloudflare edge block looks like, against what the account API answers: the rule carries no custom body, so a blocked request gets Cloudflare's own page (or a `cf-mitigated` header); the account API answers JSON.
+EDGE_BLOCK_PAGE = re.compile(
+    r"Attention Required! \| Cloudflare|Sorry, you have been blocked|error code: 1020",
+    re.IGNORECASE,
+)
+ALLOWLIST_MESSAGE = (
+    "this machine's IP is not on the bench allowlist (Cloudflare blocked the request before it "
+    "reached the account server); run " + PREFLIGHT_COMMAND.strip()
+)
+
+
+def is_edge_block(status: int, headers: typing.Mapping[str, str] | None, body: str | bytes) -> bool:
+    """True when a 403 is Cloudflare's own block (page text or a `cf-mitigated` header), false for an account API refusal."""
+    if status != 403:
+        return False
+    if any(str(k).lower() == "cf-mitigated" for k in (headers or {})):
+        return True
+    text = body.decode("utf-8", "replace") if isinstance(body, bytes) else body
+    return bool(EDGE_BLOCK_PAGE.search(text))
+
+
+def egress_blocked() -> bool | None:
+    """True when bench answers this machine's own egress 403 at the bench root (the allowlist), False when it answers anything else, None when it cannot be probed."""
+    try:
+        return _probe_local() == 403
+    except _SKIPPED:
+        return None
+
+
 # Cloudflare's own view of the caller's address, one literal per family (the IP literal needs no DNS).
 TRACE_URLS = ("https://1.1.1.1/cdn-cgi/trace", "https://[2606:4700:4700::1111]/cdn-cgi/trace")
 TRACE_TIMEOUT_S = 8.0
