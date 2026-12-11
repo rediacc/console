@@ -60,6 +60,8 @@ const GENERATED_REL = `${STYLES_DIR}/themes.generated.css`;
 const APP_REL = `${STYLES_DIR}/app.css`;
 const STYLE_LIST_REL = 'private/account/web/src/lib/theme/styles.ts';
 const BASELINE_REL = '.ci/config/theme-contrast-baseline.json';
+/** Vacuity floor: a themes directory with fewer specs than this is a missing corpus, not a clean one (30 exist). */
+const MIN_THEME_SPECS = 5;
 const SCHEMA_FILE = 'theme.schema.json';
 
 const TEXT_MIN = 4.5;
@@ -403,6 +405,10 @@ export function readTree(root: string): TreeInput {
 
 /** Every finding of a tree, sorted by id. Throws on an input too broken to judge at all. */
 export function judgeTree(tree: TreeInput): Finding[] {
+  if (tree.specs.length < MIN_THEME_SPECS)
+    throw new Error(
+      `VACUOUS: ${tree.specs.length} theme spec(s) read from ${SPECS_REL}, fewer than the floor of ${MIN_THEME_SPECS}; every palette rule would judge nothing`
+    );
   const listed = styleListIds(tree.styleList);
   if (listed.length === 0)
     throw new Error(
@@ -684,6 +690,17 @@ function selftest(): number {
           return false;
         } catch {
           return true;
+        }
+      })(),
+    },
+    {
+      name: 'CONTROL floor: a tree with no theme specs is refused as VACUOUS, not judged clean',
+      ok: (() => {
+        try {
+          judgeTree({ ...real, specs: [] });
+          return false;
+        } catch (e) {
+          return (e as Error).message.startsWith('VACUOUS');
         }
       })(),
     },

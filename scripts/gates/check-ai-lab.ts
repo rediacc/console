@@ -92,6 +92,10 @@ export const STAGES: readonly Stage[] = [
   { id: 'test', script: 'test', bin: 'vitest' },
 ];
 
+/** Vacuity floors: fewer source or test files than this is an empty corpus, and the gate refuses it. */
+export const MIN_SOURCE_FILES = 1;
+export const MIN_TEST_FILES = 1;
+
 /** Directories never walked for sources: installs, VCS data and caches. */
 const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', '.cache', 'coverage']);
 const SOURCE_RE = /\.(?:[cm]?ts|tsx|[cm]?js|jsx)$/;
@@ -179,11 +183,11 @@ export function preflight(dir: string): Preflight {
   }
   const sources = sourceFiles(dir);
   const tests = testFiles(sources);
-  if (sources.length === 0) {
+  if (sources.length < MIN_SOURCE_FILES) {
     reasons.push(
       `${rel} holds 0 source files: lint and typecheck over nothing would pass, so the gate refuses.`
     );
-  } else if (tests.length === 0) {
+  } else if (tests.length < MIN_TEST_FILES) {
     reasons.push(
       `${rel} holds ${sources.length} source file(s) and 0 test files (*.test.ts): a vitest run of nothing is no test.`
     );
@@ -371,7 +375,17 @@ function helperCases(): ControlCase[] {
     fs.writeFileSync(path.join(tmp, 'src', 'notes.md'), '');
     fs.writeFileSync(path.join(tmp, 'node_modules', 'dep', 'index.js'), '');
     const sources = sourceFiles(tmp);
+    const bare = path.join(tmp, 'bare');
+    fs.mkdirSync(bare);
+    fs.writeFileSync(path.join(bare, 'package.json'), JSON.stringify(full));
+    fs.writeFileSync(path.join(bare, 'package-lock.json'), '{}');
+    const bareRun = preflight(bare);
     return [
+      {
+        name: 'preflight: a tree with a package.json and no source files is refused, never judged clean',
+        ok: !bareRun.ok && bareRun.reasons.some((r) => /0 source files/.test(r)),
+        detail: JSON.stringify(bareRun),
+      },
       {
         name: 'missingScripts: a package declaring all four stage scripts misses none',
         ok: missingScripts(full).length === 0,
