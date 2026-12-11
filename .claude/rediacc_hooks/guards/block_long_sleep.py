@@ -70,7 +70,7 @@ def _duration(argv):
 
 def _program_texts(cmd, cwd, runs):
     """The program text of every interpreter run that the heredoc scan does not already cover: an inline `-c`/`-e` program and a script run BY PATH, as `shellscan.interpreter_program` reads them (#78afdc0b). A program read from stdin is a heredoc body, scanned below whatever reads it.
-    A Python script run by path is reduced to what it executes (`_executed`), so a pause named in a string it only writes to a file is not read as one (2026-12-08), unless the same command also runs text it wrote (`_runs_text`: `bash f`, `./f`), where the script is read whole (review f445b5e0.3). An inline program keeps every literal, as the rows pinned in the test file require.
+    A Python script run by path is reduced to what it executes (`_executed`), so a pause named in a string it only writes to a file is not read as one (2026-12-08), unless the same command also runs text it wrote (`_runs_text`: `bash f`, `./f`), where the script is read whole (reviews f445b5e0.3, 7452d393.1). An inline program drops only a literal handed directly to `print` or a logger (`_unprinted`), and only when the command's stdout does not escape (`_stdout_escapes`); every other literal is kept, as the rows pinned in the test file require.
     An "unjudgeable" script is not refused here, unlike the shell-write guards: this guard bounds a pause's COST, and a script the walk cannot read is no more likely to hold one than any other command."""
     if not shellscan.PROGRAM_PREFILTER.search(cmd):
         return []
@@ -82,8 +82,8 @@ def _program_texts(cmd, cwd, runs):
         if kind not in ("inline", "file") or not text:
             continue
         if _is_python(run_):
-            if kind == "file" and not runs_text:
-                text = _executed(text)
+            if kind == "file":
+                text = text if runs_text else _executed(text)
             elif not _stdout_escapes(cmd):
                 text = _unprinted(text)
         out.append(text)

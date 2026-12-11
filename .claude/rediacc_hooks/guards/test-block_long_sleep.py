@@ -48,6 +48,8 @@ def _script(name, body):
 
 
 # 2026-12-08 misfire: a script that WRITES a TypeScript file whose string holds a pause ran nothing long, yet the whole program text was read as a heredoc body.
+# Review 7452d393.1: a script run by path that only prints a pause, beside a run of text the command wrote, is read whole.
+PRINTS = _script("prints.py", "print(%r)\n" % (S + " 900"))
 WRITES = _script(
     "writes.py",
     "import pathlib\npathlib.Path('t.ts').write_text(%r)\nopen('u.sh','w').write(%r)\n"
@@ -558,6 +560,18 @@ CASES = [
         "python3 %s && bash u.sh" % WRITES,
         False,
         True,
+    ),
+    (
+        "script printing a pause, then bash of a file, is read whole and refused",
+        "python3 %s && bash u.sh" % PRINTS,
+        False,
+        True,
+    ),
+    (
+        "script printing a pause and nothing run after is admitted",
+        "python3 %s" % PRINTS,
+        False,
+        False,
     ),
     (
         "python heredoc writing a pause and nothing run after is admitted",
