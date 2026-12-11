@@ -1615,3 +1615,11 @@ def test_a_child_never_fans_out(tmp_path, monkeypatch):
     assert rc == 0
     assert runner.children == []
     assert json.loads(path.read_text()) == {"ips": ["203.0.113.1"]}
+
+
+def test_a_403_refusal_claims_no_more_than_the_missing_block_marker():
+    """cf445e2f.1: is_edge_block knows three markers, so a block page with other text lands here; the message must say what was seen, not that it is the account API itself."""
+    text = login_bench._refusal("POST /auth/login", 403, "the bench password was refused")
+    assert "no Cloudflare block marker" in text
+    assert "from the account API itself" not in text
+    assert "not the bench allowlist" in text

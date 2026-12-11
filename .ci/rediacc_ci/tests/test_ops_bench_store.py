@@ -865,3 +865,28 @@ def test_candidates_reads_every_org_not_only_the_bound_one(monkeypatch):
         lambda _a: [{"id": "org-one", "name": "a"}, {"id": "org-two", "name": "b"}],
     )
     assert [c[2] for c in bench_store.candidates(api, None)] == ["store-1", "store-2"]
+
+
+class _NoOrgSlot:
+    """A Poster with no org_id attribute: the X-Org-Id bind has nowhere to go."""
+
+    def __init__(self):
+        self.calls = []
+
+    def post(self, route, body=None):
+        self.calls.append((route, body))
+        return 200, {}
+
+    def get(self, route):
+        self.calls.append((route, None))
+        return 200, {}
+
+
+def test_sign_in_refuses_an_org_it_cannot_bind_rather_than_skipping_it():
+    """cf445e2f.2: a silent skip left the last-session org and the ORG_SESSION_MISMATCH 403 on the first org route."""
+    account = _NoOrgSlot()
+    with pytest.raises(
+        login_bench.LoginError, match="cannot bind the bench session to org org-two"
+    ):
+        bench_store.sign_in(account, {}, org_id="org-two")
+    assert account.calls == []

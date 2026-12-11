@@ -432,11 +432,14 @@ class AccountApi:
 
 
 def _refusal(what: str, status: int, api_reading: str) -> str:
-    """The message of a non-200 answer that was not Cloudflare's block (AccountApi raises that one): a 403 is named as the account API's own refusal."""
+    """The message of a non-200 answer that was not recognised as Cloudflare's block (AccountApi raises that one): a 403 is read as the account API's own refusal, and says only that no block marker was seen, since a block page with other text would read the same."""
     if status == 403:
-        return "%s answered HTTP 403 from the account API itself, not the bench allowlist: %s" % (
-            what,
-            api_reading,
+        return (
+            "%s answered HTTP 403 with no Cloudflare block marker (no cf-mitigated header, no known block-page text), so it is read as the account API's own refusal, not the bench allowlist: %s"
+            % (
+                what,
+                api_reading,
+            )
         )
     return "%s answered HTTP %d: %s" % (what, status, api_reading)
 

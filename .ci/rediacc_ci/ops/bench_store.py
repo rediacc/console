@@ -250,7 +250,13 @@ def sign_in(
     org_id: str | None = None,
 ) -> None:
     """A 2FA-verified session for the bench login user in `account`, bound to `org_id` when given (else the account's last-session org, which a route naming another org refuses with 403 ORG_SESSION_MISMATCH). TOTP off is refused: `npm run login:bench` enrols it."""
-    if org_id is not None and hasattr(account, "org_id"):
+    if org_id is not None:
+        if not hasattr(account, "org_id"):
+            # Skipping the bind would leave the last-session org and the ORG_SESSION_MISMATCH 403 on the first org route.
+            raise LoginError(
+                "cannot bind the bench session to org %s: %s has no org_id to carry X-Org-Id"
+                % (org_id, type(account).__name__)
+            )
         account.org_id = org_id
     status, answer = account.post(
         "login",
