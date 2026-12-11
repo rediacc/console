@@ -3351,6 +3351,13 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npx tsx scripts/gates/check-account-bounded-lists.ts --selftest && npx tsx scripts/gates/check-account-bounded-lists.ts
 
+      # PLAN-settings-ui-gates.md SU8b: each biome.json exclusion from a settings-UI plugin has a BLOCKER: entry in
+      # .ci/config/settings-ui-lint-exclusions.json, the list only shrinks, and an entry whose file stopped tripping
+      # its plugin is refused, so the list drains as the migration batches land.
+      - name: Settings-UI lint exclusions carry a reason and only shrink
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run check:ci-settings-ui-lint-exclusions
+
       - name: Account portal request paths have a server route
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npx tsx scripts/gates/check-account-client-routes.ts --selftest && npx tsx scripts/gates/check-account-client-routes.ts

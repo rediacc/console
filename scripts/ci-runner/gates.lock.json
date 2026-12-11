@@ -31657,6 +31657,39 @@
     }
   },
   {
+    "id": "check:ci-settings-ui-lint-exclusions",
+    "run": "npm run check:ci-settings-ui-lint-exclusions",
+    "gate": true,
+    "paths": [
+      ".ci/config/settings-ui-lint-exclusions.json",
+      "biome-plugins/**",
+      "biome.json",
+      "package.json",
+      "private/account",
+      "scripts/gates/__tests__/check-settings-ui-lint-exclusions.test.ts",
+      "scripts/gates/check-settings-ui-lint-exclusions.ts",
+      "scripts/lib/console.ts",
+      "scripts/lib/entry-point.ts",
+      "scripts/lib/repo-root.ts",
+      "scripts/lib/shrink-only-baseline.ts",
+      "scripts/lib/submodule-presence.ts",
+      "tsconfig.json"
+    ],
+    "refs": [
+      "HEAD",
+      "origin/main"
+    ],
+    "leaves": [
+      "scripts/gates/check-settings-ui-lint-exclusions.ts"
+    ],
+    "ci": {
+      "kind": "step",
+      "workflow": ".github/workflows/ci-quality.yml",
+      "job": "quality-account",
+      "step": "Settings-UI lint exclusions carry a reason and only shrink"
+    }
+  },
+  {
     "id": "check:ci-account-client-routes",
     "run": "tsx scripts/gates/check-account-client-routes.ts --selftest && tsx scripts/gates/check-account-client-routes.ts",
     "gate": true,
