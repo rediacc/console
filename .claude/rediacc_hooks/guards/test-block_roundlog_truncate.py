@@ -255,6 +255,15 @@ CASES = [
 # The two readers overlap (each alone refuses the same rows), so the plant takes both.
 MUTANTS = [
     (
+        "a compared literal is text whatever the program runs (#d326d362)",
+        [
+            (
+                "        and not (at in compared and not _NOT_TEXT.search(text))\n",
+                "        and not (at in compared)\n",
+            )
+        ],
+    ),
+    (
         "both redirect readers take the typed target",
         [
             (

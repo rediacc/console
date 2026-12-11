@@ -409,8 +409,11 @@ def _program_could_name_log(code, family="python", context=None):
     INERT IS PROVEN, NEVER PRESUMED (review db54423c.1). A glob literal names files only through something that expands it, and the set of things that can is open: a library (shelljs, Open3, python `sh`, zx, execa, globby), a shell-out, a computed name, a directory listing the literal filters. So a glob literal counts unless every import is on a short inert list and the text holds none of those constructs; an unknown module is enough to keep the log in play, and the program is then read by `_follow`, which refuses what it cannot follow.
 
     ONE NARROW EXEMPTION, for #cad8d610: a literal that is exactly a comment delimiter, held as list text or printed, in a program with no shell-out, computed name or glob call (`_delimiter_as_text`). The two live generators it was found on require a module from `node_modules` and so are not inert; they pass on this exemption alone. NAMED RESIDUAL: a delimiter placed in a list and later read back out of it as a pattern by a library this text does not name, a glob ASSEMBLED at runtime, a module name assembled at runtime, a python program handed to `exec`, `eval` or `compile` whose text no literal holds (decoded, read from a file, fetched: `exec(base64.b64decode(...))`), and a code runner reached by a computed name (`getattr(builtins, 'ex' + 'ec')`); a program held in a literal is read (`_program_literals`, 39b711fa.2).
+
+    A SECOND, for #d326d362: a python literal that is only an operand of a comparison (`'**' not in i`, `p == '*.md'`, `_compared_offsets`) yields a bool and goes nowhere else, so it is a substring or equality test, not a glob, in a program with no shell-out, computed name or glob call (`_NOT_TEXT`), which is also what keeps a `__contains__` that globs its operand refused. NAMED RESIDUAL: a library object whose own comparison dunder expands its operand as a glob under a name `_NOT_TEXT` does not hold.
     """
     text, literals = _program_literals(code, family)
+    compared = _compared_offsets(text) if literals is not None else frozenset()
     if _LOG_STEM in (text if literals is None else "\n".join(lit for lit, _at in literals)):
         return True
     if literals is None:
@@ -424,6 +427,7 @@ def _program_could_name_log(code, family="python", context=None):
         and not (
             literal in _DELIMITERS and not _NOT_TEXT.search(text) and _delimiter_as_text(text, at)
         )
+        and not (at in compared and not _NOT_TEXT.search(text))
     ]
     return bool(meeting) and not _program_inert(code, family)
 
@@ -457,17 +461,40 @@ def _program_literals(code, family):
         return code, None
     starts = [0, *(m.end() for m in re.finditer(r"\r\n|\r|\n", text))]
 
-    def offset(node):
-        line = starts[node.lineno - 1] if node.lineno - 1 < len(starts) else 0
-        row = text[line:].split("\n", 1)[0]
-        return line + len(row.encode("utf-8")[: node.col_offset].decode("utf-8", "replace"))
-
-    held = [(literal, offset(node)) for literal, node in _string_constants(tree)]
+    held = [
+        (literal, _node_offset(text, starts, node)) for literal, node in _string_constants(tree)
+    ]
     literals = list(held)
     if _runs_code(tree):
         for literal, at in held:
             literals.extend(_held_literals(literal, at, 1))
     return text, literals
+
+
+_TEST_OPS = (ast.In, ast.NotIn, ast.Eq, ast.NotEq)
+
+
+def _compared_offsets(text):
+    """The offsets in `text` (a dedented python program, as `_program_literals` returns it) of the string constants that are an operand of a membership or equality comparison and nothing else (#d326d362)."""
+    try:
+        tree = ast.parse(text)
+    except (SyntaxError, ValueError, RecursionError):
+        return frozenset()
+    starts = [0, *(m.end() for m in re.finditer(r"\r\n|\r|\n", text))]
+    found = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Compare) and all(isinstance(op, _TEST_OPS) for op in node.ops):
+            for operand in (node.left, *node.comparators):
+                if isinstance(operand, ast.Constant) and isinstance(operand.value, (str, bytes)):
+                    found.add(_node_offset(text, starts, operand))
+    return frozenset(found)
+
+
+def _node_offset(text, starts, node):
+    """A node's character offset in `text`, from its line and its UTF-8 column (`starts`: each line's first offset)."""
+    line = starts[node.lineno - 1] if node.lineno - 1 < len(starts) else 0
+    row = text[line:].split("\n", 1)[0]
+    return line + len(row.encode("utf-8")[: node.col_offset].decode("utf-8", "replace"))
 
 
 def _string_constants(tree):
