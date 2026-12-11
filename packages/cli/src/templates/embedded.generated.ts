@@ -419,7 +419,7 @@ load_images() {
 up() {
   load_secrets || return 1
   mkdir -p data/web data/rustfs || return 1
-  # The cert inbox the server reads new certs from (rdc server licence drops them here).
+  # The cert inbox the server reads new certs from (rdc server cert apply drops them here).
   mkdir -p -m 0700 data/web/cert-inbox || return 1
   chmod 0700 data/web/cert-inbox || return 1
   load_images || return 1
@@ -463,7 +463,7 @@ ACCOUNT_CONFIG_SERVER_KEY=
 
 # Enrolment: the licence-signing pairs, API key and JWT secret. The delegation cert is not set here:
 # it lives at data/web/delegation-cert.json, and a new one goes into data/web/cert-inbox/
-# (\`rdc server licence\`). With none, the server runs the free tier.
+# (\`rdc server cert apply\`). With none, the server runs the free tier.
 ACCOUNT_ED25519_PRIVATE_KEY=
 ACCOUNT_ED25519_PUBLIC_KEY=
 ACCOUNT_X25519_PRIVATE_KEY=
@@ -471,7 +471,7 @@ ACCOUNT_X25519_PUBLIC_KEY=
 ACCOUNT_SERVER_API_KEY=
 ACCOUNT_JWT_SECRET=
 
-# Owner account email: the user registered with it is promoted to root, which \`rdc server licence\` needs.
+# Owner account email: the user registered with it is promoted to root, which \`rdc server cert apply\` needs.
 ROOT_EMAIL=
 # Set to "provided" when the router certificates were installed by hand (\`rdc server install --tls byo\`).
 ELITE_TLS=
@@ -635,7 +635,7 @@ down() {
 `,
       'docker-compose.yml': `services:
   app:
-    image: nginx:1.31.9-alpine
+    image: nginx:1.31.11-alpine
     container_name: app
     env_file:
       - path: secrets.env
