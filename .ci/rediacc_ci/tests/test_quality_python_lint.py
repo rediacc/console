@@ -50,20 +50,20 @@ PACKAGE_FILES = ("__init__.py", "log.py", "paths.py", "controls.py", "proc.py", 
 
 # PADDING, AND WHY IT IS SYNTHETIC RATHER THAN REAL.
 #
-# The specimen needs more than `MIN_PY_FILES` (10) files before the gate will rule on it at all, and the six `PACKAGE_FILES` plus the two quality-module files come to 8.
+# The specimen needs more than `MIN_PY_FILES` (10) files before the gate will rule on it at all, and the six `PACKAGE_FILES` plus the three quality-module files (`gate_args` rides with the gate) come to 9.
 # This used to be made up by copytree-ing the LIVE `.ci/rediacc_ci/core/` in, which made every case here a hostage to that directory's current contents: `core/` is one of the fastest-growing directories in the repo, and a peer's half-written module landing there turns "a clean corpus passes" red for a reason that has nothing to do with this gate.
 # Measured 2026-09-23: an in-flight `core/devbox.py` awaiting `ruff format` reds 3 of the 15 tests in this file.
 #
 # That coupling is fatal rather than merely annoying, because the twin is on its way out. The moment `check-python-lint.sh` is deleted, this differential's output gets frozen as a golden, and a golden that moves whenever a stranger adds a module cannot be re-recorded -- only hand-edited, which `.ci/rediacc_ci/tests/frozen.py:4-5` says defeats the point of freezing it.
 #
 # So the count is made up by files this file OWNS. One bare assignment each, which the repo's real `pyproject.toml` accepts as clean: `select = ["ALL"]` but with the `D` docstring rules and `INP001` ignored, which is the same reason the `probe_ok_lib.py` case below asserts exit 0 on `y = 2`.
-PAD_FILES = 4
+PAD_FILES = 3
 
 
 def _pad(root: pathlib.Path) -> None:
     """Fixed synthetic files, enough to carry the specimen over `MIN_PY_FILES`.
 
-    8 real files + 4 here = 12 against a floor of 10, before any case's own `extra` files. Deliberately NOT called for the floor case, which needs to stay under.
+    9 real files + 3 here = 12 against a floor of 10, before any case's own `extra` files. Deliberately NOT called for the floor case, which needs to stay under.
     """
     for i in range(PAD_FILES):
         target = root / ".ci" / "rediacc_ci" / ("_pad%d.py" % i)
@@ -96,7 +96,9 @@ def build(
     shutil.copy2(src / "pyproject.toml", root / "pyproject.toml")
     shutil.copy2(src / ".devcontainer" / "toolchain.env", root / ".devcontainer" / "toolchain.env")
     # `.ci/cache/` holds the planted control file. Gitignored on purpose: "a crashed run cannot leave a stray .py that enumerate_py would pick up".
-    (root / ".gitignore").write_text(".ci/cache/\n", encoding="utf-8")
+    # The gate's entry point imports `gate_args`, so it is always on disk, but it is only part of the linted corpus (git-tracked) when padding is on: the floor case's recorded golden names exactly 8 files and must stay at 8.
+    ignored = "" if with_padding else ".ci/rediacc_ci/quality/gate_args.py\n"
+    (root / ".gitignore").write_text(".ci/cache/\n" + ignored, encoding="utf-8")
     if host_toolchain:
         # The port's last resolver rungs read the bootstrap toolchain under the fixture's own root, which holds none, so a host whose PATH ruff is not at the pin (a pin bump lands before every host reinstalls) answered 77 for every case. The real toolchain is linked in, under the gitignored `.ci/cache/`; the missing-ruff case builds without it.
         real_toolchain = src / ".ci" / "cache" / "toolchain"
@@ -107,7 +109,7 @@ def build(
         shutil.copy2(src / ".ci" / "rediacc_ci" / name, root / ".ci" / "rediacc_ci" / name)
     if with_padding:
         _pad(root)
-    for name in ("__init__.py", "%s.py" % MODULE):
+    for name in ("__init__.py", "gate_args.py", "%s.py" % MODULE):
         shutil.copy2(
             src / ".ci" / "rediacc_ci" / "quality" / name,
             root / ".ci" / "rediacc_ci" / "quality" / name,
@@ -417,7 +419,7 @@ def test_the_recorded_green_is_not_vacuously_equal() -> None:
     refusal = split_golden(frozen.read(SLUG, slug(NO_RUFF_CASE)))
     assert green[0] == 0
     assert refusal[0] == gate.EXIT_CANNOT_RUN
-    assert "%d Python file(s) pass" % (len(PACKAGE_FILES) + PAD_FILES + 2) in green[1]
+    assert "%d Python file(s) pass" % (len(PACKAGE_FILES) + PAD_FILES + 3) in green[1]
     assert green[2] == "", "the green case leaked a finding onto stderr"
     assert refusal[1] == "", "the refusal leaked onto stdout"
     assert refusal[2].strip() != ""

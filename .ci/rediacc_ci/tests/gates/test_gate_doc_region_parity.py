@@ -390,7 +390,7 @@ def build_fixture(gate, tmp_path: pathlib.Path):
     # `--initial-branch=main`: a bare-or-not fixture whose HEAD points at a branch the
     # runner's init.defaultBranch does not create is the trap test_gate_fetch_depth_safety.py exists for.
     harness.run([binary, "-C", str(fixture), "init", "-q", "--initial-branch=main", "."])
-    staged = harness.run([binary, "-C", str(fixture), "add", "-A", "--", "."], timeout=600)
+    staged = harness.run([binary, "-C", str(fixture), "add", "-A", "-f", "--", "."], timeout=600)
     if staged.rc != 0:
         gate.log_fail("A. could not stage the fixture: %s" % staged.err)
 

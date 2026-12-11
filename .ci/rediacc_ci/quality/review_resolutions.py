@@ -315,6 +315,11 @@ def branch_history(root: pathlib.Path, base: str) -> History | None:
     return hist
 
 
+def without_subject_witness(hist: History) -> History:
+    """`hist` with no git subject lookup, the case where nothing can vouch for a record's title."""
+    return dataclasses.replace(hist, subject_of=None)
+
+
 def on_branch(rec: review_table.Record, hist: History | None) -> bool:
     """Whether `rec` describes a commit the branch holds, or cannot be shown not to (module docstring, NOT ON THE BRANCH). Pure."""
     if hist is None or rec.repo != "console" or not rec.subject:
@@ -761,9 +766,7 @@ def selftest() -> int:
     )
     ctl.truthy(
         "no git witness at all is judged",
-        on_branch(
-            rec(lease, "fix(z): only in a lease"), dataclasses.replace(hist, subject_of=None)
-        ),
+        on_branch(rec(lease, "fix(z): only in a lease"), without_subject_witness(hist)),
     )
     parsed = parse_history(
         "%s\x1ffix(z): landed\x1fbody\n\n(cherry picked from commit %s)\n\x1e\n" % ("e" * 40, lease)
