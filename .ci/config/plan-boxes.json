@@ -3649,8 +3649,8 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 29,
-      "done": 0,
+      "open": 28,
+      "done": 1,
       "open_sigs": [
         "0002d633",
         "052dc855",
@@ -3663,7 +3663,6 @@
         "35daeb09",
         "3fcbdb26",
         "4796c0c8",
-        "519140e4",
         "58efbeb1",
         "5a1d9992",
         "60c73854",
@@ -3682,7 +3681,9 @@
         "f1e2974a",
         "fc585097"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "519140e4"
+      ]
     },
     "agent/plans/PLAN-multi-region-bench.md": {
       "status": "approved",

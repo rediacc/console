@@ -101,10 +101,11 @@ Facts read 2026-12-10. A writer re-reads a fact before relying on it.
 
 ### Portal
 
-- [ ] MA8 [writer] The header warning bar (R11): one slot, the five priorities of the document, a status route computed from state the server already holds (2FA, store, kit, horizon, waiting devices), snooze for 7 days at priority 4 except an owner's 2FA warning, dismissal at priority 5, and the one-click re-sign dialog for passes and devices. The existing incident banner moves into the slot. Red first: with two conditions true only the higher shows.
+- [x] MA8 [writer] The header warning bar (R11): one slot, the five priorities of the document, a status route computed from state the server already holds (2FA, store, kit, horizon, waiting devices), snooze for 7 days at priority 4 except an owner's 2FA warning, dismissal at priority 5, and the one-click re-sign dialog for passes and devices. The existing incident banner moves into the slot. Red first: with two conditions true only the higher shows.
   Owns: private/account/web/src/components/header-bar/** (new), private/account/web/src/components/Layout.tsx, private/account/src/routes/setup-status.ts (new)
   Depends on: none; the device message appears once MA5 lands.
   Accept: `(cd private/account/web && npx vitest run src/components/header-bar)` rc 0.
+    (ticked) 2026-12-11T07:09:23Z by d778be9d: header bar with the five priorities and the setup-status route; header-bar vitest rc=0, setup-status tests rc=0 commit:27ca2608e5
 - [ ] MA13 [writer] Onboarding checklist and data (R10, R11): a portal page with the five rows of the document, drawn as a filtered view of the security checklist where that exists, and the onboarding data rewritten portal-first with the CLI track kept. Red first: the machine row is locked until the encrypted config exists.
   Owns: private/account/web/src/pages/Onboarding.tsx (new), packages/www/src/data/account-onboarding.json
   Depends on: MA8.
