@@ -250,6 +250,7 @@ def _drive_stop(
             DIRT_RE=land_queue.DIRT_RE,
             AREA_HOLD_RE=land_queue.AREA_HOLD_RE,
             queued_repairs=land_queue.queued_repairs,
+            lease_repair_trailers=land_queue.lease_repair_trailers,
             open_areas=land_queue.open_areas,
             fold=land_queue.fold,
             _drainer_alive=lambda _c: alive,

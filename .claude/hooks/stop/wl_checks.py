@@ -104,7 +104,8 @@ def gh_outage(detail: str) -> str:
     try:
         if not wl_gh.gh_retry_module().is_transient(detail or ""):
             return ""
-    except Exception:
+    except Exception as exc:
+        note_read_failure("gh-outage-classifier", exc)
         return ""
     m = re.search(r"HTTP 5\d\d", detail or "", re.IGNORECASE)
     return m.group(0).upper() if m else "a 5xx"
