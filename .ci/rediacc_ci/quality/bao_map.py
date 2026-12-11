@@ -1331,4 +1331,7 @@ def main(argv: list[str]) -> int:
 
 
 if __name__ == "__main__":
+    from rediacc_ci.quality import gate_args
+
+    gate_args.parse("bao_map", sys.argv[1:], switches=("--selftest", "--write"))
     sys.exit(main(sys.argv[1:]))
