@@ -690,7 +690,12 @@ def check_at(got, root):
 
 
 def _common_dir():
-    return _land_queue().common_dir(pathlib.Path(__file__).resolve().parents[3])
+    """The git common directory of the checkout this hook sits in, read from the `.git` file and `commondir` (`wl_core._repo_git_dirs`) with no git process; `land_queue.common_dir` (a `git rev-parse`) answers only when that cannot read it. `wl_starve` calls this on every stop (test_wl_stop_speed_git.py)."""
+    root = pathlib.Path(__file__).resolve().parents[3]
+    dirs = wl_core._repo_git_dirs(root)
+    if dirs is not None:
+        return pathlib.Path(dirs[1]).resolve()
+    return _land_queue().common_dir(root)
 
 
 def main(argv):
