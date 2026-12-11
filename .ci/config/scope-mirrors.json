@@ -58,13 +58,13 @@
       ]
     },
     "pr.merge-condition": {
-      "sha": "c69665588abc",
+      "sha": "d3da7c41cd81",
       "atoms": [
         "--rebase --auto",
         "CI Complete",
         "`wl_review.py --check`",
         "Review Complete",
-        "`Operational-Reason:`"
+        "`operational-reason` label"
       ],
       "sentinels": [],
       "mirrors": [
@@ -83,11 +83,11 @@
       ]
     },
     "pr.ff-fallback": {
-      "sha": "fcc878d51e11",
+      "sha": "ddf84f9d56ab",
       "atoms": [
         ":main`",
         "CI Complete",
-        "`Operational-Reason:`"
+        "`operational-reason` label"
       ],
       "sentinels": [
         "one direct push"

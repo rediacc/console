@@ -159,7 +159,7 @@ def plan_rows(root, scope, reader=None, problems=None, in_flight=None):
     return out
 
 
-# A box whose own `Depends on:` clause names a merge ("this PR's merge", "GR3 merged to main") cannot be done before the PR merges. It is never the named next box and never holds the turn: the merge gate admits it under the PR body's `Operational-Reason:` (plan_gate.plan_merge_refusal), so blocking on it would hold a PR that is ready to merge (2026-10-03: GR11 and GR12 of PLAN-github-pr-review-restore).
+# A box whose own `Depends on:` clause names a merge ("this PR's merge", "GR3 merged to main") cannot be done before the PR merges. It is never the named next box and never holds the turn: the merge gate admits it under the PR's `operational-reason` label (plan_gate.plan_merge_refusal), so blocking on it would hold a PR that is ready to merge (2026-10-03: GR11 and GR12 of PLAN-github-pr-review-restore).
 AFTER_MERGE = re.compile(r"Depends on:[^.]*\bmerge(?:d|s)?\b", re.IGNORECASE)
 
 

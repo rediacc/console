@@ -65,7 +65,12 @@ def _world(tmp_path, record):
     repo.mkdir()
     _git(repo, "init", "-q", "--initial-branch=main")
     (repo / "seed.txt").write_text("seed\n", encoding="utf-8")
-    _git(repo, "add", "seed.txt")
+    # The merge guard's plan gate reads the plan-group mode at origin/main and the head and fails closed without it; advisory mode lets the review arm, this suite's subject, speak.
+    (repo / ".ci" / "config").mkdir(parents=True)
+    (repo / ".ci" / "config" / "plan-groups.json").write_text(
+        '{"mode": "advisory", "wiring": ["packages/cli/src/cli.ts"]}\n', encoding="utf-8"
+    )
+    _git(repo, "add", "seed.txt", ".ci/config/plan-groups.json")
     _git(repo, "commit", "-q", "-m", "seed")
     _git(repo, "remote", "add", "origin", str(origin))
     _git(repo, "push", "-q", "origin", "main")
@@ -217,7 +222,7 @@ def test_merge_arm_fails_closed_on_an_unreadable_head_branch(tmp_path):
 
 GH_STUB = """#!/bin/sh
 case "$1 $2" in
-  "pr view") printf '%s\\n' '{"number":7,"headRefName":"0930-1","headRefOid":"@HEAD@","statusCheckRollup":[{"name":"CI Complete","conclusion":"SUCCESS"},{"name":"Smoke Test Preview","conclusion":"SUCCESS"}],"body":"Operational-Reason: the plan gate is a separate suite"}' ;;
+  "pr view") printf '%s\\n' '{"number":7,"headRefName":"0930-1","headRefOid":"@HEAD@","statusCheckRollup":[{"name":"CI Complete","conclusion":"SUCCESS"},{"name":"Smoke Test Preview","conclusion":"SUCCESS"}],"labels":[]}' ;;
   "api graphql") echo 0 ;;
   "auth token") echo token ;;
   *) exit 1 ;;

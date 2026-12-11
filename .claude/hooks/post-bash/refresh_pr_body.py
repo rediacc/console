@@ -9,7 +9,7 @@ WHAT IT WRITES, and why it is not gaming the gate. It maintains a delimited bloc
 that only moved a timestamp would satisfy the gate while telling the reader nothing; this tells them something.
 
 THE PLAN LINK (box L2 of agent/plans/PLAN-plan-per-pr-loop.md). On the console PR, a body that names no plan gets `Plan: <head of agent/plans/QUEUE.md>` as its first line, which scopes the Stop hook and P-A1 (`rediacc_hooks.plan_gate.pr_plan_set`); the merge is judged on plan groups, not on this line. The queue head is the source because it is the first of the Promoted plans the development tree works at once (operator ruling #48709b8c), and further plans the PR carries are named by hand; the PR-epic block
-names worklist epics, not plans. The line is written ONCE: a body that already names a plan keeps it, so a queue edit mid-PR never re-points a PR, and a multi-plan PR's hand-written lines and its `Operational-Reason:` survive every later push.
+names worklist epics, not plans. The line is written ONCE: a body that already names a plan keeps it, so a queue edit mid-PR never re-points a PR, and a multi-plan PR's hand-written lines survive every later push.
 
 PORTED FROM `.claude/hooks/post-bash/refresh-pr-body.sh` BY W7 P6. The bash original was kept as `.claude/oracles/post-bash/refresh-pr-body.sh` until PLAN-retire-bash-oracles A3 deleted it; `.claude/rediacc_hooks/tests/test_post_bash_differential.py` compared the two over the same scripted `git` and `gh` stubs, byte for byte, and froze the result as `tests/goldens/post-bash.jsonl` before the deletion. The same suite now runs this port against that golden.
 

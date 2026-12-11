@@ -153,6 +153,7 @@ if a[:2] == ["pr", "view"]:
         "statusCheckRollup": [{"name": "CI Complete", "conclusion": "SUCCESS"}],
         "headRefName": os.environ["FX_HEAD_REF"],
         "body": os.environ.get("FX_BODY", ""),
+        "labels": [{"name": n} for n in os.environ.get("FX_LABELS", "").split(",") if n],
     }
     smoke = os.environ.get("FX_SMOKE", "SUCCESS")
     if smoke != "ABSENT":
@@ -161,6 +162,8 @@ if a[:2] == ["pr", "view"]:
         pr["headRefOid"] = os.environ["FX_HEAD_OID"]
     if os.environ.get("FX_GH") == "nobody":
         del pr["body"]
+    if os.environ.get("FX_GH") == "nolabels":
+        del pr["labels"]
     print(json.dumps(pr))
     sys.exit(0)
 if a[:2] == ["api", "graphql"]:
@@ -175,7 +178,7 @@ STUB_DIR = pathlib.Path(tempfile.mkdtemp(prefix="stub-", dir=RUN_TMP))
 MERGE = "gh pr merge 7 --repo %s --rebase --auto" % GH_REPO
 
 CASES = [
-    # (name, command, FX_BODY or None for an unreadable body, expected verdict, checkout)
+    # (name, command, FX_BODY or None for an unreadable body, expected verdict, checkout[, FX_LABELS comma list or None for unreadable labels])
     # Advisory mode: the rows print and nothing is refused, whatever the body names or omits.
     ("advisory: an open plan named", MERGE, "Plan: %s" % PLAN_OPEN, "past", CHECKOUT),
     ("advisory: no Plan line", MERGE, "Prose only.", "past", CHECKOUT),
@@ -200,6 +203,26 @@ CASES = [
         BLOCK_OPEN,
     ),
     ("block: an unreadable body is refused on the groups", MERGE, None, "plan", BLOCK_OPEN),
+    # The open-box escape is the `operational-reason` PR label (ruling ASKED:2026-12-09T11:13Z); each label row has its no-label twin above or below.
+    (
+        "block: the operational-reason label admits the lit group",
+        MERGE,
+        "",
+        "past",
+        BLOCK_OPEN,
+        "operational-reason",
+    ),
+    ("block: another label admits nothing", MERGE, "", "plan", BLOCK_OPEN, "bug,release"),
+    ("block: unreadable labels refuse the lit group", MERGE, "", "plan", BLOCK_OPEN, None),
+    (
+        "block: an immediate merge with the label is admitted on the groups",
+        "gh pr merge 7 --repo %s --rebase" % GH_REPO,
+        "",
+        "past",
+        BLOCK_OPEN,
+        "operational-reason",
+    ),
+    ("block: every box ticked, unreadable labels", MERGE, "", "past", BLOCK_DONE, None),
     (
         "block: an immediate merge is judged too",
         "gh pr merge 7 --repo %s --rebase" % GH_REPO,
@@ -263,7 +286,7 @@ ADMIN_CASES = [
 ]
 
 
-def run(command, body, root=CHECKOUT, head=BRANCH, oid="", argv=None, smoke="SUCCESS"):
+def run(command, body, root=CHECKOUT, head=BRANCH, oid="", argv=None, smoke="SUCCESS", labels=""):
     env = dict(
         os.environ,
         PATH="%s:%s" % (STUB_DIR, os.environ["PATH"]),
@@ -276,10 +299,15 @@ def run(command, body, root=CHECKOUT, head=BRANCH, oid="", argv=None, smoke="SUC
     env.pop("FX_HEAD_OID", None)
     if oid:
         env["FX_HEAD_OID"] = oid
+    env.pop("FX_GH", None)
     if body is None:
         env["FX_GH"] = "nobody"
     else:
         env["FX_BODY"] = body
+    if labels is None:
+        env["FX_GH"] = "nolabels"
+    else:
+        env["FX_LABELS"] = labels
     proc = _harness.run(
         argv or GUARD_ARGV,
         input=json.dumps(
@@ -295,8 +323,8 @@ def run(command, body, root=CHECKOUT, head=BRANCH, oid="", argv=None, smoke="SUC
 
 fails = 0
 verdicts = set()
-for name, command, body, want, root in CASES:
-    rc, err = run(command, body, root=root)
+for name, command, body, want, root, *rest in CASES:
+    rc, err = run(command, body, root=root, labels=rest[0] if rest else "")
     got = "plan" if (rc != 0 and PLAN_MARK in err) else "past"
     verdicts.add(got)
     ok = got == want

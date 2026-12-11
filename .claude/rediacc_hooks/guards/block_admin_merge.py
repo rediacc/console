@@ -24,7 +24,10 @@
      operator rulings #9ad8fc32). A group lit with an open box the PR
      touches, or a shipped group the PR reopens, refuses in block mode; a
      dark group merges freely. Any number of plans rides one PR (operator
-     ruling #48709b8c), and no body line admits a merge (R7).
+     ruling #48709b8c), and no body line admits a merge (R7). The
+     `operational-reason` PR label (`gh pr view --json labels`, ruling
+     ASKED:2026-12-09T11:13Z) admits a refused or reopened group, never a
+     shape row; labels that cannot be read refuse.
      Both --auto and immediate merges.
   5. The preview smoke, console PR only (box M1 of PLAN-preprod-simulation, D-merge): the PR head
      needs a `success` Smoke Test Preview job in the head's check rollup (the rollup ci-trace reads),
@@ -97,8 +100,10 @@ PLAN_MESSAGE = (
     "❌ BLOCKED: console PR #%s fails the plan gate (box L2 of agent/plans/PLAN-plan-per-pr-loop.md): "
     "%s. A console PR merges when no plan group it lights or reopens still has an open box "
     "(`npm run check:ci-plan-groups` prints every row); no body line admits a merge. Tick the boxes "
-    "with their commits, keep the half-built group dark, or put new work in a new phase; the body is "
-    "edited with `gh api repos/%s/pulls/%s -X PATCH -F body=@<file>`."
+    "with their commits, keep the half-built group dark, or put new work in a new phase. A merge "
+    "with the group open carries the `operational-reason` label, added with "
+    "`gh api repos/%s/issues/%s/labels -X POST -f 'labels[]=operational-reason'` once the reason "
+    "is a row of agent/ledgers/operational-reasons.jsonl."
 )
 
 PREVIEW_MESSAGE = (
@@ -244,14 +249,14 @@ def preview_refusal(rollup, tree, head_oid):
         return "the preview smoke check could not run (%s: %s)" % (type(exc).__name__, exc)
 
 
-def _jq_body(text):
-    """`.body` over PRDATA as a string, None when it is absent or not a string (an unreadable body)."""
+def _jq_labels(text):
+    """`.labels` over PRDATA, None when it is absent or not a list (unreadable labels)."""
     try:
         doc = json.loads(text) if text else None
     except ValueError:
         return None
-    value = doc.get("body") if isinstance(doc, dict) else None
-    return value if isinstance(value, str) else None
+    value = doc.get("labels") if isinstance(doc, dict) else None
+    return value if isinstance(value, list) else None
 
 
 def _jq_conclusion(text):
@@ -371,7 +376,7 @@ def run(ev):
         view = ["timeout", "20", "gh", "pr", "view"]
         if sel != "":
             view.append(sel)
-        view += ["--repo", repo, "--json", "number,statusCheckRollup,headRefName,headRefOid,body"]
+        view += ["--repo", repo, "--json", "number,statusCheckRollup,headRefName,headRefOid,labels"]
         prdata = hookio.run_out(view)
         num = _jq_number(prdata)
         if num == "":
@@ -387,7 +392,7 @@ def run(ev):
                 )
                 return hookio.DENY
 
-        # The plan gate (box L2), console only: the PR's plan read at the PR head's remote-tracking ref when this checkout has it, else the working tree. An absent or unreadable body refuses.
+        # The plan gate (box L2), console only: the PR's plan read at the PR head's remote-tracking ref when this checkout has it, else the working tree. Unreadable labels refuse when a row needs the `operational-reason` label.
         head = _jq_head_ref(prdata)
         tree = _pr_tree(root, head)
         if repo == GH_REPO:
@@ -396,7 +401,7 @@ def run(ev):
                 ["rev-parse", "--verify", "-q", "refs/remotes/origin/%s^{commit}" % head], cwd=tree
             ):
                 rev = "refs/remotes/origin/%s" % head
-            refusal = plan_gate.plan_merge_refusal(tree, _jq_body(prdata), rev=rev)
+            refusal = plan_gate.plan_merge_refusal(tree, _jq_labels(prdata), rev=rev)
             if refusal:
                 ev.warn(PLAN_MESSAGE % (num, refusal, repo, num))
                 return hookio.DENY

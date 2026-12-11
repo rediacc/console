@@ -1,6 +1,6 @@
 """The plan gate (box L2 of agent/plans/PLAN-plan-per-pr-loop.md): which plans a console PR works, and whether its merge lights a plan group that still has open boxes.
 
-THE MERGE RULE IS THE PLAN GROUP (merge groups R2, R6; operator rulings 2026-12-05 #9ad8fc32). Each `### Phase` heading of a live plan is a group, and its `[wire]` box is the step that switches the group's code on. `plan_merge_refusal` asks `rediacc_ci.quality.plan_groups.verdict`: a group lit at the head with an open box that the PR touches is refused, a shipped group the PR reopens is refused, and a dark group merges freely, so a plan may span PRs while each group lights in exactly one. `.ci/config/plan-groups.json` `mode` decides whether those rows refuse (`block`) or only print (`advisory`). No PR body line admits a merge (R7): the `Operational-Reason:` bypass and the one-PR-per-plan read of merged PRs are gone.
+THE MERGE RULE IS THE PLAN GROUP (merge groups R2, R6; operator rulings 2026-12-05 #9ad8fc32). Each `### Phase` heading of a live plan is a group, and its `[wire]` box is the step that switches the group's code on. `plan_merge_refusal` asks `rediacc_ci.quality.plan_groups.verdict`: a group lit at the head with an open box that the PR touches is refused, a shipped group the PR reopens is refused, and a dark group merges freely, so a plan may span PRs while each group lights in exactly one. `.ci/config/plan-groups.json` `mode` decides whether those rows refuse (`block`) or only print (`advisory`). No PR body line admits a merge (R7): the `Operational-Reason:` body line and the one-PR-per-plan read of merged PRs are gone. The open-box escape is the `operational-reason` PR label (operator ruling ASKED:2026-12-09T11:13Z, box LG1q of agent/plans/PLAN-local-load-github-feed.md), read from `gh pr view --json labels` by the two merge guards: it admits the `refused` and `shipped-reopened` rows, never a `shape` row or a verdict that cannot run, and the session that adds it writes the reason as a row of OPERATIONAL_LEDGER.
 
 THE LINK. A PR names its plans with `Plan: agent/plans/PLAN-<slug>.md` lines in its body (one line may list several, comma-separated). `.claude/hooks/post-bash/refresh_pr_body.py` writes the first line from the head of the plan queue (`agent/plans/QUEUE.md`, read by `queue`: its hand-ordered `## Promoted` list first, then the `## Generated` one `wl_planqueue` renders) on the first push that finds the body without one, and never rewrites it after that. Many plans are worked at once and the PR carries whatever has landed (operator ruling #48709b8c, 2026-12-05), so a body may name several plans, and a plan an earlier PR named may ride again. The link scopes the Stop hook and P-A1 (`pr_plan_set`, and `live_plan_set` in the development tree); it no longer decides the merge.
 
@@ -362,6 +362,20 @@ BLOCK_KINDS = ("refused", "shipped-reopened")
 EVERY_MODE_KINDS = ("shape",)
 # How many advisory rows the stderr notice quotes before it points at the CLI for the rest.
 ADVISORY_SHOW = 5
+# The PR label that admits the BLOCK_KINDS rows (operator ruling ASKED:2026-12-09T11:13Z); its reason is a row of OPERATIONAL_LEDGER, written by the session that adds the label.
+OPERATIONAL_LABEL = "operational-reason"
+OPERATIONAL_LEDGER = "agent/ledgers/operational-reasons.jsonl"
+
+
+def operational_label(labels) -> bool | None:
+    """True when `labels` (the `labels` field of `gh pr view --json labels`: a list of `{"name": ...}` objects, or of plain names) carries OPERATIONAL_LABEL, False when it does not, None when `labels` is not a list (an unreadable answer)."""
+    if not isinstance(labels, list):
+        return None
+    names = {
+        (str(x.get("name") or "") if isinstance(x, dict) else str(x)).strip().lower()
+        for x in labels
+    }
+    return OPERATIONAL_LABEL in names
 
 
 def _config_at(root: str, ref: str, absent_ok: bool) -> tuple[dict | None, str]:
@@ -428,14 +442,15 @@ def _advise(text: str) -> None:
     print("plan groups (advisory, refuses nothing): %s" % text, file=sys.stderr)
 
 
-def plan_merge_refusal(root: str, pr_body: str | None = None, rev: str = "") -> str:
+def plan_merge_refusal(root: str, labels=None, rev: str = "") -> str:
     """ "" when the PR may merge on its plans, else the reason it may not, naming every refusing group.
 
-    THE RULE IS THE PLAN GROUP (merge groups R2, R6; operator rulings 2026-12-05 #9ad8fc32). `rediacc_ci.quality.plan_groups.verdict` judges every live plan's groups between the merge base of MERGE_BASE_REF and `rev` ("" reads HEAD) under `root`. A group lit at `rev` with an open box that the PR touches is `refused`, a group that shipped lit and complete and that the PR reopens is `shipped-reopened`, and a dark group merges freely, so a half-built feature rides a PR as long as nothing switches it on. `pr_body` is not read: no body line admits a merge (R7), and the parameter stays for the two callers' signature.
+    THE RULE IS THE PLAN GROUP (merge groups R2, R6; operator rulings 2026-12-05 #9ad8fc32). `rediacc_ci.quality.plan_groups.verdict` judges every live plan's groups between the merge base of MERGE_BASE_REF and `rev` ("" reads HEAD) under `root`. A group lit at `rev` with an open box that the PR touches is `refused`, a group that shipped lit and complete and that the PR reopens is `shipped-reopened`, and a dark group merges freely, so a half-built feature rides a PR as long as nothing switches it on. No body line admits a merge (R7).
+
+    THE LABEL (operator ruling ASKED:2026-12-09T11:13Z). `labels` is the PR's `labels` field from `gh pr view --json labels`. The `operational-reason` label admits the `refused` and `shipped-reopened` rows; a `shape` row and every fail-closed reason refuse with or without it. Labels that are not a list could not be read, and refuse whenever a row needs the label.
 
     THE MODE DECIDES (operator decision 2026-12-05). In `block` mode the refused and shipped-reopened rows refuse, and a gate module that does not import, a revision that does not resolve, a tree with no live plan, an unreadable wiring file or any other exception the verdict raises is a refusal with its reason (fail closed). In `advisory` mode those rows and errors print to stderr and nothing is refused. A `shape` row refuses in both modes. The mode and the wiring are read at MERGE_BASE_REF and `rev`, never the working tree: `block` at either wins and the wiring is their union (`groups_config`). A mode that cannot be read at either refuses: without it the gate cannot tell which reading applies.
     """
-    del pr_body
     config, why = groups_config(root, rev)
     if config is None:
         return "the plan-group mode cannot be read: %s; the merge gate fails closed" % why
@@ -478,22 +493,42 @@ def plan_merge_refusal(root: str, pr_body: str | None = None, rev: str = "") -> 
             )
     if not rows:
         return ""
+    listed = " | ".join(row.line() for row in rows)
+    if not any(row.kind in EVERY_MODE_KINDS for row in rows):
+        labelled = operational_label(labels)
+        if labelled:
+            _note_label(len(rows), listed)
+            return ""
+        if labelled is None:
+            return (
+                "%d plan group row(s) refuse the merge and the PR's labels could not be read, so the `%s` label cannot admit them: %s"
+                % (len(rows), OPERATIONAL_LABEL, listed)
+            )
     return (
-        "%d plan group row(s) refuse the merge in %s mode (new work goes in a new phase; a half-built group stays dark): %s"
-        % (
-            len(rows),
-            config["mode"],
-            " | ".join(row.line() for row in rows),
-        )
+        "%d plan group row(s) refuse the merge in %s mode (new work goes in a new phase; a half-built group stays dark; the `%s` label admits a refused or reopened group, never a shape row): %s"
+        % (len(rows), config["mode"], OPERATIONAL_LABEL, listed)
+    )
+
+
+def _note_label(count: int, listed: str) -> None:
+    import sys
+
+    print(
+        "plan groups: the `%s` label admits %d row(s); its reason belongs in %s: %s"
+        % (OPERATIONAL_LABEL, count, OPERATIONAL_LEDGER, listed),
+        file=sys.stderr,
     )
 
 
 __all__ = [
+    "OPERATIONAL_LABEL",
+    "OPERATIONAL_LEDGER",
     "QUEUE_REL",
     "body_plans",
     "exists_at",
     "live_plan_set",
     "open_boxes",
+    "operational_label",
     "plan_merge_refusal",
     "pr_plan_set",
     "promoted",

@@ -254,6 +254,8 @@ mode = os.environ.get("FX_GH", "ok")
 head = os.environ.get("FX_HEAD", "")
 ci = os.environ.get("FX_CI", "SUCCESS")
 body = os.environ.get("FX_BODY", "The fallback fixture's PR body.")
+# The PR labels, a comma list (ruling ASKED:2026-12-09T11:13Z: the `operational-reason` label is the open-box escape).
+labels = [{"name": n} for n in os.environ.get("FX_LABELS", "").split(",") if n]
 if mode == "down":
     sys.stderr.write("gh: could not connect\n")
     sys.exit(1)
@@ -284,9 +286,11 @@ if a[:2] == ["pr", "view"]:
     if mode == "nopr" or a[2] == os.environ.get("FX_NOPR_FOR"):
         sys.stderr.write('no pull requests found for branch "%s"\n' % a[2])
         sys.exit(1)
-    pr = {"number": 7, "state": os.environ.get("FX_STATE", "OPEN"), "headRefOid": head, "body": body}
+    pr = {"number": 7, "state": os.environ.get("FX_STATE", "OPEN"), "headRefOid": head, "body": body, "labels": labels}
     if mode == "nobody":
         del pr["body"]
+    if mode == "nolabels":
+        del pr["labels"]
     if mode == "nonumber":
         del pr["number"]
     print(json.dumps(pr))
@@ -541,12 +545,20 @@ CASES = [
         False,
         fx(body="Some prose about the work."),
     ),
-    # A PR answer with no body is refused by the fallback's own field check (PR_FIELDS, 65f2a27e.2), whatever the plan gate says.
+    # A PR answer with no labels is refused by the fallback's own field check (PR_FIELDS, 65f2a27e.2), whatever the plan gate says; the body is not a field it reads.
     (
-        "M2 a PR answer with no body is refused by the field check",
+        "M2 a PR answer with no labels is refused by the field check",
         "git push origin 0914-1:%s" % MAIN,
         LIVE,
         True,
+        fx(gh="nolabels"),
+        "`labels`",
+    ),
+    (
+        "M2 a PR answer with no body passes the field check",
+        "git push origin 0914-1:%s" % MAIN,
+        LIVE,
+        False,
         fx(gh="nobody"),
     ),
     (
@@ -580,6 +592,22 @@ CASES = [
             head=LIVE_BLOCK_SHA,
             body="Plan: %s\nOperational-Reason: GitHub cannot rebase this PR" % PLAN_OPEN,
         ),
+    ),
+    # The open-box escape is the `operational-reason` PR label (ruling ASKED:2026-12-09T11:13Z); its no-label twin is the first L2 block row.
+    (
+        "L2 block: the operational-reason label admits the lit group",
+        "git push origin 0914-1:%s" % MAIN,
+        LIVE_BLOCK,
+        False,
+        fx(head=LIVE_BLOCK_SHA, labels="operational-reason"),
+    ),
+    (
+        "L2 block: another label admits nothing",
+        "git push origin 0914-1:%s" % MAIN,
+        LIVE_BLOCK,
+        True,
+        fx(head=LIVE_BLOCK_SHA, labels="bug,release"),
+        "operational-reason",
     ),
     # Control: block mode with every group complete passes.
     (

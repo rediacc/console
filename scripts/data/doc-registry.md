@@ -1315,7 +1315,7 @@ Scans: every tracked non-source, non-prose file carrying a `BLOCKER:` line.
 | Mechanism | BLOCKER lines | Comment form |
 |---|---|---|
 | .ci/breakpoint/.breakpoint-drift-accept | 1 | prose only (no live entry) |
-| .ci/config/account-bounded-lists.json | 94 | JSON value |
+| .ci/config/account-bounded-lists.json | 93 | JSON value |
 | .ci/config/actions-vars.json | 1 | JSON value |
 | .ci/config/bws-pr-path.json | 251 | JSON value |
 | .ci/config/bws-step-scoped.json | 5 | JSON value |
@@ -1328,7 +1328,7 @@ Scans: every tracked non-source, non-prose file carrying a `BLOCKER:` line.
 | .ci/config/prose-style-rules.json | 12 | JSON value |
 | .ci/config/retired-terms.json | 11 | JSON value |
 | .ci/config/secret-supply.json | 7 | JSON value |
-| .ci/config/settings-ui-lint-exclusions.json | 173 | JSON value |
+| .ci/config/settings-ui-lint-exclusions.json | 164 | JSON value |
 | .ci/config/syncpack-source-exclusions.json | 11 | JSON value |
 | .ci/config/theme-contrast-baseline.json | 1 | JSON value |
 | .ci/config/vocabulary-retired-paths.json | 1 | JSON value |
@@ -1358,7 +1358,7 @@ Scans: every tracked non-source, non-prose file carrying a `BLOCKER:` line.
 | .hadolint.yaml | 1 | # comment |
 | .shellcheckrc | 2 | # comment |
 | .syncpackrc-reasons.json | 8 | JSON value |
-| agent/ledgers/plan-investigation.jsonl | 11 | inline |
+| agent/ledgers/plan-investigation.jsonl | 12 | inline |
 | agent/plans/PLAN-retire-bash-oracles.inventory.tsv | 35 | prose only (no live entry) |
 | biome-plugins/no-raw-button.grit | 1 | prose only (no live entry) |
 | biome-plugins/no-raw-checkbox.grit | 1 | prose only (no live entry) |

@@ -22,7 +22,7 @@ THE ONE ADMITTED DIRECT PUSH, box M2 of PLAN-plan-per-pr-loop (operator ruling 2
   (b) `<src>` names an `MMDD-N` branch `<b>` (`<b>`, `origin/<b>`, their `refs/` spellings) or a commit sha, never `HEAD` (the incident's shape), and the push runs in the console's own checkout. The branch is read from `<src>`, NEVER from the checkout (worklist #c1474aae: on 2026-10-08, with 1007-1's commits parked onto 1008-1, `git push origin origin/1007-1:main` was refused as "not the live branch 1008-1" while PR #599's head met every condition); a sha names every `MMDD-N` branch whose pushed tip it is;
   (c) the commit is exactly `origin/<b>`, the branch's pushed tip, and `origin/main` is its ancestor (`commit_policy.ff_fallback_refusal` and `commit_policy.pushed_live_branches`, shared with the git-level `pre-push` hook);
   (d) it is the head of the OPEN PR for `<b>` (`gh pr view <b>`), and CI Complete is SUCCESS on it, read through `.ci/scripts/ci/ci-trace.py --json --ref <b>`, the sanctioned tracer, never a raw check read;
-  (e) the plan gate (box L2, `plan_gate.plan_merge_refusal`, shared with `block_admin_merge`): the plan-group verdict between the merge base with `origin/main` and the commit being pushed refuses in block mode a group lit with an open box the push touches or a shipped group it reopens (merge groups R2, R6); any number of plans rides one PR (operator ruling #48709b8c), and no body line admits the push (R7).
+  (e) the plan gate (box L2, `plan_gate.plan_merge_refusal`, shared with `block_admin_merge`): the plan-group verdict between the merge base with `origin/main` and the commit being pushed refuses in block mode a group lit with an open box the push touches or a shipped group it reopens (merge groups R2, R6); any number of plans rides one PR (operator ruling #48709b8c), and no body line admits the push (R7); the `operational-reason` PR label admits a refused or reopened group, never a shape row (ruling ASKED:2026-12-09T11:13Z), and labels that cannot be read refuse.
 
 THE SUBMODULE FALLBACK (operator ruling ASKED:2026-11-22T11:11Z, worklist #fb93df1e). On 2026-11-22 GitHub refused `gh pr merge --rebase` on rediacc/account#102 and rediacc/renet#121 ("This branch can't be rebased", mergeable_state clean), and the operator pushed each submodule's PR head to its `main` by hand. The same fallback is admitted in a submodule, exactly as narrow:
 
@@ -130,7 +130,7 @@ BARE_HEAD = hookio.rx(r"git push[^;&|)]*[{S}]HEAD([{S})]|$)")
 # One match per `git push` statement in the text, to compare against what the lexer placed.
 ANY_PUSH = hookio.rx(r"git push([{S};&|)]|$)")
 
-# The fast-forward fallback (box M2): the one tracer it reads CI through, the flags it tolerates, and the proof line it requires in the PR body.
+# The fast-forward fallback (box M2): the one tracer it reads CI through and the flags it tolerates.
 # Anchored on the rediacc_hooks package, not on this file: the differential suite runs a planted copy of a guard from a temporary directory, where `__file__`'s parents name nothing in the repository.
 HOOKS_PKG = pathlib.Path(hookio.__file__).resolve().parent
 CI_TRACE = HOOKS_PKG.parents[1] / ".ci" / "scripts" / "ci" / "ci-trace.py"
@@ -147,7 +147,7 @@ if _GITHOOKS_SPEC is None or _GITHOOKS_SPEC.loader is None:
 githooks = importlib.util.module_from_spec(_GITHOOKS_SPEC)
 _GITHOOKS_SPEC.loader.exec_module(githooks)
 # Every field of the `gh pr view` answer the fallback reads. A missing one is refused by name (65f2a27e.2: it used to read "PR #None").
-PR_FIELDS = ("number", "state", "headRefOid", "body")
+PR_FIELDS = ("number", "state", "headRefOid", "labels")
 # The submodule fallback's reads (conditions d' and e'): its own PR, the console PR for the same branch, and the review threads, which `gh pr view` does not expose.
 SUB_PR_FIELDS = ("number", "state", "headRefName", "headRefOid", "mergeStateStatus")
 CONSOLE_PR_FIELDS = ("number", "state")
@@ -165,7 +165,7 @@ MESSAGE = (
     "\n"
     "Refused in every spelling: explicit (`git push origin main`, `HEAD:main`, `refs/heads/main`, `:main`, `--delete main`, `--all`, with or without `-C`/`-c` before `push`) or implicit (a bare `git push` / `git push origin` / `git push origin HEAD` while this checkout is ON main).\n"
     "\n"
-    "Land through the PR: `gh pr merge <n> --rebase --auto` (.claude/commands/pr-merge.md). The GitLab mirror push of step 6b (operator ruling 2026-10-03) is admitted as `git push gitlab refs/heads/main:refs/heads/main --follow-tags` (or `main:main`), nothing forced, from the console checkout, where `gitlab` is the console mirror and local `main` is exactly `origin/main`. The ONE admitted direct push to GitHub (operator ruling 2026-10-02) is the fast-forward fallback for a PR GitHub cannot rebase: `git push origin origin/<MMDD-N branch>:main` (or `<branch>:main`, or `<sha>:main`), one refspec, no force/lease/`+`/delete/tags, from the console checkout (on any branch: the PR is read from the source, not the checkout), where the commit is the branch's pushed tip AND its open PR's head, `origin/main` is its ancestor, CI Complete is SUCCESS on it (read through .ci/scripts/ci/ci-trace.py), and the PR body names its plan (`Plan: agent/plans/PLAN-<slug>.md`; several under `turbo: on` in agent/plans/QUEUE.md at that commit) with every box ticked, or carries an `Operational-Reason:` line. In a submodule the same push is admitted from its own directory (`git -C private/<sm> push origin <branch or sha>:main`) when the commit is its pushed tip and a fast-forward, the submodule PR for that branch is OPEN with that head, CLEAN and with no unresolved review thread, and the console PR for the same branch is OPEN. The agent hotfix push (operator ruling 2026-12-05) is `git push origin main` from the console checkout, nothing forced, when every commit between `origin/main` and local `main` is a well-formed `[hotfix]` citing a red Console CI or CD run on `main` (`Hotfix-Evidence: <run id or actions/runs URL>`), a ci:quick receipt admits the pushed tree, and `core.hooksPath` carries the `pre-push` hook that writes its row to agent/ledgers/hotfix-pushes.jsonl."
+    "Land through the PR: `gh pr merge <n> --rebase --auto` (.claude/commands/pr-merge.md). The GitLab mirror push of step 6b (operator ruling 2026-10-03) is admitted as `git push gitlab refs/heads/main:refs/heads/main --follow-tags` (or `main:main`), nothing forced, from the console checkout, where `gitlab` is the console mirror and local `main` is exactly `origin/main`. The ONE admitted direct push to GitHub (operator ruling 2026-10-02) is the fast-forward fallback for a PR GitHub cannot rebase: `git push origin origin/<MMDD-N branch>:main` (or `<branch>:main`, or `<sha>:main`), one refspec, no force/lease/`+`/delete/tags, from the console checkout (on any branch: the PR is read from the source, not the checkout), where the commit is the branch's pushed tip AND its open PR's head, `origin/main` is its ancestor, CI Complete is SUCCESS on it (read through .ci/scripts/ci/ci-trace.py), and the plan gate holds at that commit: no plan group it lights or reopens has an open box, or the PR carries the `operational-reason` label. In a submodule the same push is admitted from its own directory (`git -C private/<sm> push origin <branch or sha>:main`) when the commit is its pushed tip and a fast-forward, the submodule PR for that branch is OPEN with that head, CLEAN and with no unresolved review thread, and the console PR for the same branch is OPEN. The agent hotfix push (operator ruling 2026-12-05) is `git push origin main` from the console checkout, nothing forced, when every commit between `origin/main` and local `main` is a well-formed `[hotfix]` citing a red Console CI or CD run on `main` (`Hotfix-Evidence: <run id or actions/runs URL>`), a ci:quick receipt admits the pushed tree, and `core.hooksPath` carries the `pre-push` hook that writes its row to agent/ledgers/hotfix-pushes.jsonl."
 )
 
 
@@ -475,7 +475,7 @@ def _pr_refusal(repo, branch, sha):
             pr.get("number"),
             str(pr.get("headRefOid"))[:12],
         )
-    plan = plan_gate.plan_merge_refusal(repo, pr.get("body"), rev=sha)
+    plan = plan_gate.plan_merge_refusal(repo, pr.get("labels"), rev=sha)
     if plan:
         return "PR #%s fails the plan gate: %s" % (pr.get("number"), plan)
     return _ci_green(branch, pr.get("number"), sha)
