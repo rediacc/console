@@ -283,3 +283,7 @@
 {"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-machine-access-approvals.md","sig":"eda27f9c","clause":"all","state":"live-owed","ref":"released #21f43fee","at":"2026-12-11T13:52:30Z"}
 {"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-machine-access-approvals.md","sig":"eda27f9c","clause":"all","state":"live-owed","ref":"released #eb565c06","at":"2026-12-11T13:52:38Z"}
 {"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-machine-access-approvals.md","sig":"eda27f9c","clause":"all","state":"live-owed","ref":"released #8140f899","at":"2026-12-11T13:52:45Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-openbao-migration.md","sig":"f73dfd6b","clause":"all","state":"landed","ref":"449413ea089e52eb2f8c52c023ca4395595b00a3","at":"2026-12-11T17:00:41Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-openbao-migration.md","sig":"f73dfd6b","clause":"all","state":"landed","ref":"20bda04f96a8c111528058182c8a93eb63d656ee","at":"2026-12-11T17:00:41Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-openbao-migration.md","sig":"f73dfd6b","clause":"all","state":"landed","ref":"11cd21b00d92ab07b4b5cc0ab891014369bbf579","at":"2026-12-11T17:00:41Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-openbao-migration.md","sig":"f73dfd6b","clause":"all","state":"landed","ref":"c068d2a8adbcbf603ac299b62cd9c0c5c940c851","at":"2026-12-11T17:00:41Z"}
