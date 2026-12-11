@@ -3067,6 +3067,7 @@ def _roster_reads_dead(worklist, me, item_id, worker):
             cwd=event.get("cwd") or str(C.project_start()),
         )
         return any(i == item_id and w == worker for i, w, _c in v.get("leased_dead") or [])
+    # swallowed-failure-ok: an unreadable roster answers False, which is the refusing direction for --lease (the docstring), so a failure never admits a lease to a dead worker.
     except Exception:
         return False
 

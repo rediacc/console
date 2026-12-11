@@ -464,6 +464,7 @@ def _open_defer_since(fold, session_id, operator_at):
             upd = C.parse_stamp(str(r.get("upd") or r.get("first") or ""))
             if upd is not None and upd >= since:
                 return True
+    # swallowed-failure-ok: an unreadable fold answers False, meaning no operator-visible deferral is open since the answer; the caller then falls through to its own signature check, so no stop is hidden.
     except Exception:
         return False
     return False

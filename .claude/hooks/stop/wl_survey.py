@@ -438,6 +438,7 @@ def _no_surface_reason(block: str, plan_owns, routed: str) -> str:
         check = lt.registry().get(m.group(2))
         if check is None or not target or lt.plan_reaches(plan_owns, check, target):
             return ""
+    # swallowed-failure-ok: the registry read only decides whether to annotate a route; the docstring names the unchanged route as the answer when the registry cannot be read, and the recorder still refuses the box itself.
     except Exception:
         return ""
     return (
