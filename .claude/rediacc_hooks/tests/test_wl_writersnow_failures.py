@@ -5,6 +5,9 @@ Five handlers in `wl_writersnow` answered None with nothing said: the queue sign
 
 from __future__ import annotations
 
+import json
+import time
+
 import pytest
 import wl_cli
 import wl_survey as SV
@@ -173,3 +176,41 @@ def test_armed_drafts_quote_each_clusters_pin(tmp_path):
     assert "Pins: migration %s/0221_*;" % ACCT in text["aaaaaaaa"]
     assert "Pins: migration %s/0222_*;" % ACCT in text["bbbbbbbb"]
     assert "Pins: no migration number;" in text["cccccccc"]
+
+
+def _snapshot(root, leases, written_at=None):
+    path = root / ".ci" / "cache" / "leases-snapshot.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    doc = {"version": 1, "written_at": time.time() if written_at is None else written_at}
+    doc["leases"] = leases
+    path.write_text(json.dumps(doc), encoding="utf-8")
+
+
+def _lease(changed=(), dirty=()):
+    return {"changed": list(changed), "dirty": list(dirty), "commits": 1, "status": "idle"}
+
+
+def test_an_unlanded_lease_migration_raises_the_next_pin(tmp_path):
+    root = _migrations(tmp_path)
+    _snapshot(root, {"l1": _lease(changed=[ACCT + "/0221_x.sql"])})
+    pins = WN.migration_pins({"CL-A": [ACCT + "/a.sql"]}, root)
+    assert pins == {"CL-A": [ACCT + "/0222_*"]}
+
+
+def test_a_dirty_lease_migration_counts_too(tmp_path):
+    root = _migrations(tmp_path)
+    _snapshot(root, {"l1": _lease(dirty=[ACCT + "/0225_y.sql", "other/0999_z.sql"])})
+    assert WN.migration_pins({"CL-A": [ACCT + "/a.sql"]}, root) == {"CL-A": [ACCT + "/0226_*"]}
+
+
+def test_control_a_lease_without_migrations_leaves_the_disk_number(tmp_path):
+    root = _migrations(tmp_path)
+    _snapshot(root, {"l1": _lease(changed=["docs/x.md", ACCT + "/meta/_journal.json"])})
+    assert WN.migration_pins({"CL-A": [ACCT + "/a.sql"]}, root) == {"CL-A": [ACCT + "/0221_*"]}
+
+
+def test_a_stale_snapshot_falls_back_to_the_disk_and_says_so(tmp_path, capsys):
+    root = _migrations(tmp_path)
+    _snapshot(root, {"l1": _lease(changed=[ACCT + "/0230_x.sql"])}, written_at=1.0)
+    assert WN.migration_pins({"CL-A": [ACCT + "/a.sql"]}, root) == {"CL-A": [ACCT + "/0221_*"]}
+    assert "lease snapshot" in capsys.readouterr().err

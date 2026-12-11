@@ -4252,7 +4252,7 @@ def _survey_unsure_rows(sv, model, rejudge=False) -> list[dict]:
 
 
 def _survey_armed_drafts(sv, model, armed_dir, root=None) -> int:
-    """Write one brief draft per held cluster to `<armed_dir>/<first blocker sig>.md`, the path `render` names in the `## Armed` table and `--arm-from-survey` copies into the armed brief. Each draft carries a `Pins:` line (`wl_writersnow.pins_line`): the migration number the cluster alone takes in each numbered folder it touches, distinct across the round's clusters, and room for the shared names the lead adds. Returns how many were written."""
+    """Write one brief draft per held cluster to `<armed_dir>/<first blocker sig>.md`, the path `render` names in the `## Armed` table and `--arm-from-survey` copies into the armed brief. Each draft carries a `Pins:` line (`wl_writersnow.pins_line`): the migration number the cluster alone takes in each numbered folder it touches, above any an unlanded lease holds and distinct across the round's clusters, and room for the shared names the lead adds. Returns how many were written."""
     held = list(model.held)
     if not held:
         return 0

@@ -2071,9 +2071,38 @@ def _touches_dir(paths, folder) -> bool:
     return False
 
 
-def migration_pins(clusters, root) -> dict[str, list[str]]:
-    """{cluster id: [`<folder>/<NNNN>_*`, ...]}: for each folder of MIGRATION_DIRS, every cluster of `clusters` ({id: repo paths or globs}) whose paths touch it gets its own next number, above the highest `NNNN_` file under `root` and distinct across the round, handed out in cluster-id order. A cluster touching no such folder is absent, and a folder missing under `root` is skipped."""
+def lease_migration_numbers(root, now=None) -> dict[str, list[int]]:
+    """{folder of MIGRATION_DIRS: the `NNNN_` numbers} of the files an unlanded lease changed or holds dirty, read from the lease snapshot the spawn guard reads (`block_writer_brief.read_snapshot`, which `lease_overlaps` reuses), so no lease tree is walked. Raises RuntimeError naming why the snapshot cannot be used."""
+    import time
+
+    _claude_on_path()
+    from rediacc_hooks.guards import block_writer_brief as WB
+
+    snap, why = WB.read_snapshot(root, time.time() if now is None else now)
+    if snap is None:
+        raise RuntimeError(why)
+    out: dict[str, list[int]] = {}
+    for row in snap["leases"].values():
+        for raw in [*(row.get("changed") or ()), *(row.get("dirty") or ())]:
+            folder, _, name = str(raw).rpartition("/")
+            m = MIGRATION_NAME_RE.match(name)
+            if folder in MIGRATION_DIRS and m:
+                out.setdefault(folder, []).append(int(m.group(1)))
+    return out
+
+
+def migration_pins(clusters, root, leases=None) -> dict[str, list[str]]:
+    """{cluster id: [`<folder>/<NNNN>_*`, ...]}: for each folder of MIGRATION_DIRS, every cluster of `clusters` ({id: repo paths or globs}) whose paths touch it gets its own next number, above the highest `NNNN_` file under `root` and above every number an unlanded lease holds in that folder (`leases()` answers `lease_migration_numbers`' map; None reads the lease snapshot), distinct across the round, handed out in cluster-id order. A lease read that raises is named on stderr (`_say_read_failure`) and leaves the disk maximum alone. A cluster touching no such folder is absent, and a folder missing under `root` is skipped."""
     root = pathlib.Path(root)
+    try:
+        held = (leases or (lambda: lease_migration_numbers(root)))() or {}
+    except Exception as exc:
+        _say_read_failure(
+            "the unlanded-lease migration numbers",
+            exc,
+            "the migration pins count the files on disk only",
+        )
+        held = {}
     out: dict[str, list[str]] = {}
     for folder in MIGRATION_DIRS:
         if not (root / folder).is_dir():
@@ -2086,7 +2115,7 @@ def migration_pins(clusters, root) -> dict[str, list[str]]:
             for f in (root / folder).glob("*")
             if (m := MIGRATION_NAME_RE.match(f.name))
         ]
-        nxt = max(found, default=-1) + 1
+        nxt = max([*found, *(held.get(folder) or ())], default=-1) + 1
         for cid in touching:
             out.setdefault(cid, []).append("%s/%04d_*" % (folder, nxt))
             nxt += 1
