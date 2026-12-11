@@ -60,6 +60,7 @@ import path from 'node:path';
 import { validateBlockerQuality } from '../lib/blocker-validator.js';
 import { dispatchSelftest, selftestFailer } from '../lib/controls.js';
 import { isEntryPoint } from '../lib/entry-point.js';
+import { baselineAdditions, renderRefusal, writeBaselineVerdict } from '../lib/shrink-only-baseline.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const DIR = 'private/account/drizzle';
@@ -557,6 +558,25 @@ function main(): void {
       next = drainBaseline(verdict, baseline.entries);
     } catch (e) {
       console.error(`✗ ${(e as Error).message}`);
+      process.exit(1);
+    }
+    const refusal = writeBaselineVerdict({
+      baselineExists: true,
+      firstSeedFlag: false,
+      additions: baselineAdditions(
+        baseline.entries.map((e) => e.id),
+        next.map((e) => e.id)
+      ),
+    });
+    if (refusal !== null) {
+      console.error(
+        `✗ ${renderRefusal(refusal, {
+          baselineLabel: BASELINE,
+          noun: 'entry',
+          previousCount: baseline.entries.length,
+          newCount: next.length,
+        })}`
+      );
       process.exit(1);
     }
     writeBaseline({ ...baseline, entries: next });

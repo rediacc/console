@@ -52,6 +52,7 @@ import process from 'node:process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { normalizeSource } from '../../packages/ai-knowledge/src/source-hash.js';
 import { verdictRc } from '../lib/controls.js';
+import { baselineAdditions, renderRefusal, writeBaselineVerdict } from '../lib/shrink-only-baseline.js';
 
 type Severity = 'none' | 'caution' | 'destructive';
 const RANK: Record<Severity, number> = { none: 0, caution: 1, destructive: 2 };
@@ -313,9 +314,24 @@ function writeBaselines(root: string, v: Verdict, inp: Input): void {
     missing: inp.missingBaseline.filter((k) => !v.drainMissing.includes(k)),
     stale: inp.staleBaseline.filter((k) => !v.drainStale.includes(k)),
   };
-  // The composition trap: the written sets may only be subsets of the read ones.
-  if (next.missing.some((k) => !inp.missingBaseline.includes(k)) || next.stale.some((k) => !inp.staleBaseline.includes(k))) {
-    throw new Error('refusing to add a baseline entry');
+  // The composition trap: the written sets may only be subsets of the read ones, decided by the shared guard.
+  const verdict = writeBaselineVerdict({
+    baselineExists: true,
+    firstSeedFlag: false,
+    additions: [
+      ...baselineAdditions(inp.missingBaseline, next.missing),
+      ...baselineAdditions(inp.staleBaseline, next.stale),
+    ],
+  });
+  if (verdict !== null) {
+    throw new Error(
+      renderRefusal(verdict, {
+        baselineLabel: `${MISSING_FILE} and ${STALE_FILE}`,
+        noun: 'entry',
+        previousCount: inp.missingBaseline.length + inp.staleBaseline.length,
+        newCount: next.missing.length + next.stale.length,
+      })
+    );
   }
   fs.writeFileSync(path.join(root, MISSING_FILE), `${JSON.stringify({ missing: next.missing }, null, 2)}\n`);
   fs.writeFileSync(path.join(root, STALE_FILE), `${JSON.stringify({ stale: next.stale }, null, 2)}\n`);
