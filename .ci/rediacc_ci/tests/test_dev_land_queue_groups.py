@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import json
+import subprocess
+
 import pytest
 
 from rediacc_ci.dev import land_delta, land_groups
@@ -121,3 +124,81 @@ def test_leases_with_no_readable_paths_keep_the_plain_cap(queue_dir, monkeypatch
     runs = base.FakeRuns()
     lq.drain(queue_dir, runs.batch, runs.then)
     assert runs.calls == [ids[:12], ids[12:]]
+
+
+def test_an_area_less_batch_takes_no_entry_with_readable_paths(queue_dir, monkeypatch):
+    """Review 750ae527.2: a batch whose leases git cannot read joins only entries with no readable paths either, so a readable entry never shares its batch, and its red, with no area in common."""
+    _inputs(monkeypatch, {"c1": CLI})
+    for lease_id in ("x1", "c1", "x2"):
+        _enqueue(queue_dir, [lease_id])
+    runs = base.FakeRuns()
+    lq.drain(queue_dir, runs.batch, runs.then)
+    assert runs.calls == [["x1", "x2"], ["c1"]]
+
+
+# ---- the real reader of paths and trailers (review 750ae527.1, 750ae527.3)
+
+
+def _git(cwd, *args):
+    return subprocess.run(
+        ["git", "-C", str(cwd), "-c", "user.name=t", "-c", "user.email=t@t", *args],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
+
+
+def _lease(common, tmp_path, lease_id, rel, message):
+    """A lease tree with one commit changing `rel` under `message`, and its record under `common`."""
+    tree = tmp_path / lease_id
+    tree.mkdir()
+    _git(tree, "init", "-q")
+    _git(tree, "commit", "-q", "--allow-empty", "-m", "base")
+    base_sha = _git(tree, "rev-parse", "HEAD")
+    (tree / rel).parent.mkdir(parents=True, exist_ok=True)
+    (tree / rel).write_text("x\n", encoding="utf-8")
+    _git(tree, "add", rel)
+    _git(tree, "commit", "-q", "-m", message)
+    (common / lq.RECORD_DIR).mkdir(exist_ok=True)
+    (common / lq.RECORD_DIR / ("%s.json" % lease_id)).write_text(
+        json.dumps({"path": str(tree), "base": {".": base_sha}}), encoding="utf-8"
+    )
+
+
+def test_the_real_reader_takes_paths_and_link_trailers_from_the_lease(queue_dir, tmp_path):
+    _lease(
+        queue_dir,
+        tmp_path,
+        "a-1",
+        CLI[0],
+        "feat: x\n\nDepends-On-Lease: b-1\nLand-Group: g\n",
+    )
+    _lease(queue_dir, tmp_path, "b-1", ACCOUNT[0], "feat: y\n")
+    paths_of, links = lq.lease_group_inputs(queue_dir, ["a-1", "b-1"])
+    assert paths_of == {"a-1": CLI, "b-1": ACCOUNT}
+    assert links["a-1"] == land_delta.Link("a-1", ("b-1",), "g")
+    assert links["b-1"] == land_delta.Link("b-1")
+    assert lq._area_split(queue_dir, ["a-1", "b-1"]) == [["a-1", "b-1"]], (
+        "the Depends-On-Lease trailer read from the log keeps the pair in one batch"
+    )
+
+
+def test_control_the_real_reader_splits_two_areas_with_no_link(queue_dir, tmp_path):
+    _lease(queue_dir, tmp_path, "a-1", CLI[0], "feat: x\n")
+    _lease(queue_dir, tmp_path, "b-1", ACCOUNT[0], "feat: y\n")
+    assert lq._area_split(queue_dir, ["a-1", "b-1"]) == [["a-1"], ["b-1"]]
+
+
+def test_a_lease_whose_log_git_cannot_read_counts_as_unreadable(queue_dir, tmp_path, monkeypatch):
+    _lease(queue_dir, tmp_path, "a-1", CLI[0], "feat: x\n\nDepends-On-Lease: b-1\n")
+    real = lq.git_bounded.run
+
+    def no_log(argv, **kw):
+        if "log" in argv:
+            return subprocess.CompletedProcess(argv, 128, "", "fatal: log refused")
+        return real(argv, **kw)
+
+    monkeypatch.setattr(lq.git_bounded, "run", no_log)
+    paths_of, links = lq.lease_group_inputs(queue_dir, ["a-1"])
+    assert paths_of == {}, "a lease with paths but no readable trailers is area-less, not half-read"
+    assert links == {}

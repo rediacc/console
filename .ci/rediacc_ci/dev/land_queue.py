@@ -1439,8 +1439,12 @@ def lease_group_inputs(common, ids):
                     capture_output=True,
                     text=True,
                 )
-                if out.returncode == 0:
-                    messages.append(out.stdout)
+                if out.returncode != 0:
+                    # A repo whose log git cannot read would drop its `Depends-On-Lease` and `Land-Group` trailers while the paths still place the lease in an area, so the pair could be split: the whole lease counts as unreadable (review 750ae527.1).
+                    raise RuntimeError(
+                        "git log in %s failed: %s" % (tree / repo, git_bounded.stderr_text(out))
+                    )
+                messages.append(out.stdout)
         except (RuntimeError, OSError, subprocess.SubprocessError):
             continue
         paths_of[lease_id] = found
@@ -1523,7 +1527,7 @@ def _areas_of(paths_of):
 
 
 def _merge_pending(common, entry, cap=None):
-    """The other pending entries that join `entry`'s batch (same session, checkout and forwarded env names, and, when the batch's leases have readable paths, an area in common with it or a `Depends-On-Lease` or `Land-Group` link to it), marked running, in start order (`_start_order`), while the batch stays within `GROUP_CAP` lease ids (a linked entry, and a batch with no readable paths, within `cap`, default `BATCH_LEASE_CAP`): the first joining entry that would carry it past the cap ends the merge, and it and every entry after it wait for the next batch."""
+    """The other pending entries that join `entry`'s batch (same session, checkout and forwarded env names, and an area in common with it or a `Depends-On-Lease` or `Land-Group` link to it; when the batch's leases have no readable paths, only an entry with none either, or a linked one), marked running, in start order (`_start_order`), while the batch stays within `GROUP_CAP` lease ids (a linked entry, and a batch with no readable paths, within `cap`, default `BATCH_LEASE_CAP`): the first joining entry that would carry it past the cap ends the merge, and it and every entry after it wait for the next batch."""
     cap = BATCH_LEASE_CAP if cap is None else cap
     key = (entry["me"], entry["root"], tuple(entry.get("env") or ()))
     with _flock(pathlib.Path(common) / QUEUE_LOCK):
@@ -1535,15 +1539,19 @@ def _merge_pending(common, entry, cap=None):
             if (e["me"], e["root"], tuple(e.get("env") or ())) != key:
                 continue
             limit = cap
+            e_paths, e_links = lease_group_inputs(common, e["ids"])
+            tied = _linked(batch_ids, e["ids"], {**links, **e_links})
+            e_areas = _areas_of(e_paths)
             if areas:
-                e_paths, e_links = lease_group_inputs(common, e["ids"])
-                tied = _linked(batch_ids, e["ids"], {**links, **e_links})
-                if not (_areas_of(e_paths) & areas) and not tied:
+                if not (e_areas & areas) and not tied:
                     continue
                 limit = cap if tied else min(cap, land_groups.GROUP_CAP)
-                paths_of.update(e_paths)
-                links.update(e_links)
-                areas |= _areas_of(e_paths)
+            elif e_areas and not tied:
+                # A batch whose leases git cannot read has no area; an entry with readable paths would share its batch, and its red, with no area in common (review 750ae527.2).
+                continue
+            paths_of.update(e_paths)
+            links.update(e_links)
+            areas |= e_areas
             grown = batch_ids | set(e["ids"])
             if len(grown) > limit:
                 break
