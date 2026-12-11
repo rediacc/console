@@ -160,7 +160,7 @@ def _with_renet(tmp_path, main_go: str, extra: dict | None = None):
     """A console repo whose `private/renet` is a gitlink to a separate repository cloned at that path."""
     root = _console(tmp_path)
     sub = _repo(root / "private" / "renet")
-    files = {
+    files: dict[str, str | None] = {
         "cmd/renet/vault.go": "package main\n\nfunc newVaultCmd() *Cmd { return nil }\n",
         "cmd/renet/main.go": main_go,
     }

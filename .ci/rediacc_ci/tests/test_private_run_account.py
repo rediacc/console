@@ -24,6 +24,7 @@ import pathlib
 import re
 import shutil
 import subprocess
+from typing import Any, cast
 
 import pytest
 
@@ -542,7 +543,9 @@ def _drive_run_tests(tmp_path, monkeypatch, plan, rc, write_report):
     monkeypatch.setattr(
         run_account.subprocess,
         "run",
-        lambda argv, **_k: tool_calls.append(list(argv)) or subprocess.CompletedProcess(argv, 0),
+        lambda argv, **_k: (
+            cast("Any", tool_calls).append(list(argv)) or subprocess.CompletedProcess(argv, 0)
+        ),
     )
     got = run_account._run_tests(tmp_path)
     return got, npm_calls, tool_calls

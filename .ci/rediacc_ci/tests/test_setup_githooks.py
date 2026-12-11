@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pathlib
 import subprocess
+from typing import Any
 
 import pytest
 
@@ -65,12 +66,12 @@ def test_submodule_attributes_block_written(tmp_path, monkeypatch):
 
 def test_second_run_changes_nothing_and_says_nothing(tmp_path, monkeypatch):
     root = _console(tmp_path)
-    said = []
+    said: list[Any] = []
     assert _install(monkeypatch, root, said.append) == 0
     assert said  # control: the first run spoke
     path = gh._attributes_path(root / SUB)
     before = path.read_text()
-    again = []
+    again: list[Any] = []
     assert _install(monkeypatch, root, again.append) == 0
     assert again == []
     assert path.read_text() == before
@@ -80,7 +81,7 @@ def test_different_value_replaced_and_named(tmp_path, monkeypatch):
     root = _console(tmp_path)
     _install(monkeypatch, root)
     _git(root, "config", "--local", "merge.conflictStyle", "diff3")
-    said = []
+    said: list[Any] = []
     _install(monkeypatch, root, said.append)
     assert _git(root, "config", "--local", "merge.conflictStyle") == "zdiff3"
     assert any("merge.conflictStyle diff3 -> zdiff3" in s for s in said)
@@ -146,7 +147,7 @@ def test_a_non_list_rules_value_falls_back_to_the_defaults_and_is_named(tmp_path
     _write_table(root, bad)
     assert gh.resolver_names(root) == list(gh.DEFAULT_RESOLVERS)
     assert gh.rules(root) == [dict(r) for r in gh.DEFAULT_RULES]
-    said = []
+    said: list[Any] = []
     assert _install(monkeypatch, root, said.append) == 1
     assert any('"rules" is' in s and "not a list" in s for s in said)
     # the defaults were still installed
@@ -158,7 +159,7 @@ def test_a_well_formed_or_absent_table_reports_no_problem(tmp_path, monkeypatch)
     assert gh.table_problem(root) is None  # absent: the defaults apply
     _write_table(root, '{"schema":1,"rules":[]}')
     assert gh.table_problem(root) is None
-    said = []
+    said: list[Any] = []
     assert _install(monkeypatch, root, said.append) == 0
     assert not any("land-resolvers.json" in s for s in said)
 
@@ -185,7 +186,7 @@ def _failing_git(monkeypatch, *, when):
 def test_a_failed_merge_config_write_is_named_and_fails_the_install(tmp_path, monkeypatch):
     root = _console(tmp_path)
     _failing_git(monkeypatch, when=lambda a: "merge.conflictStyle" in a and "--get" not in a)
-    said = []
+    said: list[Any] = []
     assert _install(monkeypatch, root, said.append) == 1
     assert any("git config merge.conflictStyle failed: boom: config is locked" in s for s in said)
 
@@ -197,7 +198,7 @@ def test_a_failed_attributes_write_is_named_and_fails_the_install(tmp_path, monk
         raise OSError("read-only file system")
 
     monkeypatch.setattr(gh, "_write_attributes", refuse)
-    said = []
+    said: list[Any] = []
     assert _install(monkeypatch, root, said.append) == 1
     assert any("info/attributes write failed: read-only file system" in s for s in said)
 
@@ -205,6 +206,6 @@ def test_a_failed_attributes_write_is_named_and_fails_the_install(tmp_path, monk
 def test_a_clean_install_has_no_failure_line(tmp_path, monkeypatch):
     """Control for the two failure tests above: the same install without the fault returns 0 and names no failure."""
     root = _console(tmp_path)
-    said = []
+    said: list[Any] = []
     assert _install(monkeypatch, root, said.append) == 0
     assert not any("failed" in s for s in said)

@@ -1279,10 +1279,6 @@ def test_the_naturalization_ledger_is_no_www_surface() -> None:
 # ------------------------------------------------------------------ per-phase inputs (agent/plans/PLAN-proof-tree.md D2)
 
 
-def _tree(world: World) -> str:
-    return _git(world.root, "rev-parse", "HEAD^{tree}")
-
-
 def _whole_tier_by(root: pathlib.Path, tree: str) -> dict[str, str | None]:
     """The planted control: the whole-tier digest substituted for every phase, the reading before D2."""
     return {phase: trig.inputs(root, tree) for phase in trig.SIDES}

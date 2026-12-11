@@ -1443,7 +1443,13 @@ def test_no_receipt_and_another_schema_cover_nothing(tmp_path: pathlib.Path) -> 
 
 
 def test_the_a1_gate_map_refuses_a_malformed_table() -> None:
-    for vm in ({}, {"a1_gates": {}}, {"a1_gates": {"P5": "x"}}, {"a1_gates": {"A1.1": ""}}):
+    vms: list[dict[str, Any]] = [
+        {},
+        {"a1_gates": {}},
+        {"a1_gates": {"P5": "x"}},
+        {"a1_gates": {"A1.1": ""}},
+    ]
+    for vm in vms:
         with pytest.raises(rc.S.MapError):
             rc.a1_gates({"tiers": {"vm": vm}})
     assert rc.a1_gates({"tiers": {"vm": {"a1_gates": {"A1.1": "g"}}}}) == {"A1.1": "g"}
