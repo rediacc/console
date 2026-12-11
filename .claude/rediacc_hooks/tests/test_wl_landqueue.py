@@ -254,6 +254,7 @@ def _drive_stop(
             lease_repair_trailers=land_queue.lease_repair_trailers,
             open_areas=land_queue.open_areas,
             fold=land_queue.fold,
+            lease_repair_trailers=land_queue.lease_repair_trailers,
             _drainer_alive=lambda _c: alive,
             staged_dirs=land_queue.staged_dirs,
             worktree_land_run=land_queue.worktree_land_run,
