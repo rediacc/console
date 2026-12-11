@@ -6,6 +6,8 @@
  * go red on each planted defect, naming the probe file, the rule and the token:
  *   `p-[13px]`, `text-[#ff0000]` and `<Card className="mb-6">`, each in its own probe file;
  *   and a stale baseline entry (a copy of the baseline holding an id no finding matches).
+ * The seam itself must refuse to loosen: a copy of the baseline admitting a planted finding fails,
+ * and `--write-baseline` through the seam is refused.
  *
  * A CONTROL OF THE CONTROL comes first: the gate must PASS on the unplanted mirror, so a mirror
  * that is merely broken cannot make every plant "fire" and prove nothing.
@@ -32,8 +34,8 @@ interface Run {
   out: string;
 }
 
-function gate(env: Record<string, string>): Run {
-  const r = spawnSync('npx', ['tsx', GATE], {
+function gate(env: Record<string, string>, args: string[] = []): Run {
+  const r = spawnSync('npx', ['tsx', GATE, ...args], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
     env: { ...process.env, ...env, FORCE_COLOR: '0' },
@@ -65,7 +67,12 @@ function check(name: string, ok: boolean, r: Run): void {
 }
 
 /** The plants, each with the diagnostic the gate must print for it (pinned). */
-export const PLANTS: { name: string; file: string; body: string; diagnostic: string }[] = [
+export const PLANTS: {
+  name: string;
+  file: string;
+  body: string;
+  diagnostic: string;
+}[] = [
   {
     name: 'a planted p-[13px]',
     file: 'pages/__style_probe_arbitrary__.tsx',
@@ -124,16 +131,48 @@ function main(): void {
     }
 
     const stale = path.join(root, 'stale-baseline.json');
-    const base = JSON.parse(fs.readFileSync(BASELINE, 'utf8')) as { findings: string[] };
+    const base = JSON.parse(fs.readFileSync(BASELINE, 'utf8')) as {
+      findings: string[];
+    };
     fs.writeFileSync(
       stale,
-      JSON.stringify({ findings: [...base.findings, 'pages/Nowhere.tsx:arbitrary:p-[1px]'] })
+      JSON.stringify({
+        findings: [...base.findings, 'pages/Nowhere.tsx:arbitrary:p-[1px]'],
+      })
     );
     const s = gate({ ...seam, ACCOUNT_STYLE_TOKENS_BASELINE: stale });
     check(
       'a baseline entry no finding matches fails as stale',
       s.rc === 1 && s.out.includes('STALE baseline entry pages/Nowhere.tsx:arbitrary:p-[1px]'),
       s
+    );
+
+    // Finding fb3ff65b.1: the seam must not point the gate at a weaker baseline.
+    const plant = PLANTS[0];
+    const at = path.join(mirror, plant.file);
+    fs.writeFileSync(at, plant.body);
+    const padded = path.join(root, 'padded-baseline.json');
+    fs.writeFileSync(
+      padded,
+      JSON.stringify({
+        findings: [...base.findings, 'pages/__style_probe_arbitrary__.tsx:arbitrary:p-[13px]'],
+      })
+    );
+    const loose = gate({ ...seam, ACCOUNT_STYLE_TOKENS_BASELINE: padded });
+    check(
+      'a seam baseline admitting a finding the committed baseline lacks is refused',
+      loose.rc === 1 &&
+        loose.out.includes('The seam may only be stricter than the committed baseline.'),
+      loose
+    );
+    fs.rmSync(at);
+    const write = gate({ ...seam, ACCOUNT_STYLE_TOKENS_BASELINE: padded }, ['--write-baseline']);
+    check(
+      '--write-baseline through the seam is refused and leaves the seam file as it was',
+      write.rc === 1 &&
+        write.out.includes('--write-baseline writes only .ci/config/account-style-tokens.json') &&
+        fs.readFileSync(padded, 'utf8').includes('__style_probe_arbitrary__'),
+      write
     );
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
