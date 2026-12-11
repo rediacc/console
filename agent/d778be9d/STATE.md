@@ -1,23 +1,21 @@
-## SESSION d778be9d 2026-12-11T06:51:49Z
+## SESSION d778be9d 2026-12-11T07:05:32Z
 
-Updated 2026-12-11T06:56Z. Development tree, branch 1121-1, PR #607. Operator present.
+Updated 2026-12-11T07:05Z. Development tree, branch 1121-1, PR #607. Operator present.
 
 ## Big pieces
-- Writer chains and verification floor (PLAN-writer-chains-and-floor.md, Promoted 201; rule in CLAUDE.md 99073f35fc). Code queued, none landed: entries 1325, 1342, 1313, 1314, 1315, 1322, 1316. Not started: resume-the-author Stop check (WC7), batch verifier role (WC8), measurement (WC10).
-- Land batch speed (#1ced6044; consultant a03bed86295cee4e0, topic land-queue speed): halving blame, generate cascade, greens-only cache carry (ASKED:2026-12-11T06:4xZ), CPU weight in entry 1343; area groups 1339; weight reader 1341.
-- Machine access approvals wave 1 landed; MA4 entry 1333, MA18 1306, MA13 1323, doorbell settings 1330, MA14 deferred.
-- Settings UI: SU0 ticked; SU1-SU5 entry 1337, SU8a/b 1336, SU8c 1338; loosenings to review on #2b1d559e.
+- Writer chains and verification floor (PLAN-writer-chains-and-floor.md; rule in CLAUDE.md 99073f35fc): code queued in land entries 1313-1316, 1322, 1325, 1342; resume-the-author Stop check in progress (writer a995abd90368a30bc); WC8 and WC10 not started.
+- Land batch speed (#1ced6044): halving blame, generate cascade, greens-only carry (ASKED:2026-12-11T06:4xZ) and CPU weight queued in entries 1339, 1341, 1343.
+- Machine access and settings UI waves queued (entries 1306, 1323, 1330, 1333, 1336-1338).
 
 ## Delegated
-- No writer is running; queued work lands through the drainer.
-- Fable consultants: machine access a95344be31f881bac (resume for that topic only); land-queue speed a03bed86295cee4e0.
+- a995abd90368a30bc, #0cc89d0d: resume-the-author Stop check, wl_checks.py; accept test_wl_standdown_red_unrouted.py.
+- ac6b281ee5410bd04, #46a06584: casing check review findings d38dc677.1/.2.
 
 ## Owed ticks
-- PLAN-machine-access-approvals.md#519140e4 tickable now (landed account 77747586, gitlink 27ca2608e5, repairs 1be01157 and 366d1cdf).
-- PLAN-writer-chains-and-floor.md#a92f8fe9 after entry 1342; PLAN-machine-access-approvals.md#83545a1f after 1330 and 1340; PLAN-local-load-github-feed.md#441d34c4, PLAN-run-animations.md#455c78fe, PLAN-openbao-migration.md#ff609af5 live-owed (`worklist.py --box-audit d778be9d`).
+- PLAN-machine-access-approvals.md#519140e4 tickable now (#66c17a32); others after their entries land (#305d5f3d, #446f598e, #41386289).
 
 ## Next action
-1. Start the WC7 writer (resume-the-author Stop check, PLAN-writer-chains-and-floor.md#f058bf50) and the WC8 role wording (#595e4cd4) in leases.
-2. Fix LAND_HELP "no bisect" with its test assertion (#00991fb0).
-3. Backup push is 12 days overdue: fix the ci:quick preflight reds, get a receipt, push.
-4. Conditions: bench #cd68042c and hostinger #b729370c hold until entries 1310 and 1316 land, then `./run.sh worktree proof cycle --me d778be9d --targets hostinger,bench`; the direct OpenBao argv repair landing (lease d778be9d-1364, /tmp/land-1364.log) closes family:ci-gate.
+1. Tick the warning-bar box (#66c17a32) through --plan-investigate and --plan-tick.
+2. Fix LAND_HELP "no bisect" with its test (#00991fb0).
+3. Push is 12 days overdue: fix the ci:quick preflight reds, get a receipt, push.
+4. Conditions: bench #cd68042c and hostinger #b729370c hold until entries 1310 and 1316 land; the OpenBao argv repair landing (/tmp/land-1364.log) closes family:ci-gate.
