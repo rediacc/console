@@ -115,10 +115,11 @@ Facts read 2026-12-10. A writer re-reads a fact before relying on it.
 
 ### CLI and config
 
-- [ ] MA12 [writer] Consent on pushing a stored key (R9): a push of a config holding `credentials.ssh.privateKey` stops with the warning text; an interactive run confirms; a non-interactive run needs one fixed flag and otherwise exits with a stable code and no prompt. Red first: a non-interactive push without the flag exits non-zero and writes nothing.
+- [x] MA12 [writer] Consent on pushing a stored key (R9): a push of a config holding `credentials.ssh.privateKey` stops with the warning text; an interactive run confirms; a non-interactive run needs one fixed flag and otherwise exits with a stable code and no prompt. Red first: a non-interactive push without the flag exits non-zero and writes nothing.
   Owns: packages/cli/src/services/config/synced-write.ts, packages/cli/src/commands/config-remote.ts
   Depends on: none.
   Accept: `(cd packages/cli && npx vitest run src/services/config)` rc 0 and `npm run check:ci-cli-contract` rc 0.
+    (ticked) 2026-12-11T11:57:34Z by d778be9d: box judge tick: landed commit:de2b67e68a82 commit:833aabab9470 commit:2fee606253ff commit:4457e5605bbe; 6/6 clause(s) met; accept: 2 command(s) rc 0
 - [ ] MA14 [writer] A sensitive `--token` option on `provider add`, written to `cloudProviders/*/apiToken`, with the contract regenerated; `--token-env` stays. Red first: the masked command line shows the token redacted.
   Owns: the `provider add` command file under packages/cli/src/commands/, packages/shared/src/cli-contract/data/contract.generated.ts
   Depends on: none.
