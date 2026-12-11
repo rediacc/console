@@ -394,7 +394,7 @@ def test_mark_run_appends_a_row_and_last_run_reads_this_sessions_newest(
 ) -> None:
     p = tmp_path / "unblock-runs.jsonl"
     monkeypatch.setattr(BT, "RUNS", p)
-    monkeypatch.setattr(BT, "gather_numbers", lambda: {"unpushed_commits": 3})
+    monkeypatch.setattr(BT, "gather_numbers", lambda *_a: {"unpushed_commits": 3})
     assert BT.last_run("d778be9d", p) is None
     assert BT.main(["--mark-run", "--me", "d778be9d", "--top-fix", "land X"]) == 0
     assert BT.last_run("d778be9d", p)["numbers"] == {"unpushed_commits": 3}
@@ -899,6 +899,77 @@ def test_land_queue_events_count_kinds_per_window_and_print_the_raw_tail(tmp_pat
     assert s2.numbers == {}
 
 
+def test_land_queue_events_rank_leases_by_deferrals_and_time_entries(tmp_path) -> None:
+    rows = [
+        {"at": "2026-12-09T10:00:00Z", "event": "deferred", "id": "a-1", "n": 5},
+        {"at": "2026-12-09T11:00:00Z", "event": "deferred", "id": "a-1", "n": 5},
+        {"at": "2026-12-01T11:00:00Z", "event": "deferred", "id": "a-1", "n": 4},
+        {"at": "2026-12-09T11:00:00Z", "event": "deferred", "id": "a-2", "n": 5},
+        {"at": "2026-12-09T12:00:00Z", "event": "landed", "id": "a-2", "n": 5},
+        {"at": "2026-12-09T09:00:00Z", "event": "start", "n": 5},
+        {"at": "2026-12-09T10:30:00Z", "event": "candidate", "id": "a-1", "n": 5, "ok": False},
+        {"at": "2026-12-09T10:31:00Z", "event": "candidate", "id": "a-2", "n": 5, "ok": True},
+        {"at": "2026-12-09T10:30:00Z", "event": "done", "n": 5, "rc": 1},
+        {"at": "2026-12-09T09:00:00Z", "event": "start", "n": 6},
+    ]
+    s = _sink()
+    BT.slice_land_queue_events(s, _jsonl(tmp_path / "q.jsonl", rows), SLICE_NOW, tail=1)
+    text = "\n".join(s.lines)
+    assert "| a-1 | 2 | 2 | 0 |" in text
+    assert "| a-2 | 1 | 1 | 1 |" in text
+    assert text.index("| a-1 |") < text.index("| a-2 |")
+    # entry 5: 90.0 minutes, one lease landed, one red; entry 6 never finished and is not listed.
+    assert "| 5 | 90.0 | 1 | 1 |" in text
+    assert "| 6 |" not in text
+    # control: only the top 8 leases and the newest 8 entries print.
+    many = [
+        {"at": "2026-12-09T10:00:00Z", "event": "deferred", "id": "l-%d" % i} for i in range(12)
+    ]
+    many += [
+        {"at": "2026-11-%02dT10:00:00Z" % (i + 1), "event": e, "n": i}
+        for i in range(12)
+        for e in ("start", "done")
+    ]
+    s2 = _sink()
+    BT.slice_land_queue_events(s2, _jsonl(tmp_path / "m.jsonl", many), SLICE_NOW, tail=1)
+    assert sum(ln.startswith("| l-") for ln in s2.lines) == 8
+    assert sum(ln.endswith("| 0.0 | 0 | 0 |") for ln in s2.lines) == 8
+    assert "| 11 | 0.0 |" in "\n".join(s2.lines)
+    assert "| 3 | 0.0 |" not in "\n".join(s2.lines)
+    assert "| 4 | 0.0 |" in "\n".join(s2.lines)
+
+
+def test_hook_refusals_split_by_session_and_rank_this_sessions_rows_only(tmp_path) -> None:
+    def row(session, guard, ts="2026-12-09T14:00:00Z"):
+        r = {"chain": "pre-bash", "refused_by": guard, "ts": ts}
+        if session is not None:
+            r["session"] = session
+        return r
+
+    _jsonl(
+        tmp_path / "chains.jsonl",
+        [
+            row("d778be9d-aaaa", "mine_a"),
+            row("d778be9d-aaaa", "mine_a"),
+            row("5646b51c-bbbb", "other_g"),
+            row(None, "nosess_g"),
+            row("", "nosess_g"),
+            row("0000cafe-1", "fix_g"),
+            row("cafe0000", "fix_g"),
+            row("idx", "fix_g"),
+            row("d778be9d-aaaa", None),
+        ],
+    )
+    s = _sink()
+    BT.slice_hook_refusals(s, tmp_path, SLICE_NOW, me="d778be9d")
+    text = "\n".join(s.lines)
+    assert "| mine_a | pre-bash | 2 | 2 |" in text
+    for g in ("other_g", "nosess_g", "fix_g"):
+        assert "| %s |" % g not in text
+    assert "this session 2, other sessions 1, no session 2, fixture ids 3" in text
+    assert s.numbers["refusals_24h"] == 2
+
+
 def test_landing_logs_keep_only_the_outcome_lines_of_the_newest_logs(tmp_path) -> None:
     old = tmp_path / "7.log"
     old.write_text("batch: 0 lease(s) landed\n", encoding="utf-8")
@@ -930,11 +1001,36 @@ def test_hook_refusals_count_by_guard_per_window_and_skip_stop_rows(tmp_path) ->
     _jsonl(
         tmp_path / "chains.jsonl",
         [
-            {"chain": "pre-bash", "refused_by": "block_a", "ts": "2026-12-09T14:00:00Z"},
-            {"chain": "pre-bash", "refused_by": "block_a", "ts": "2026-12-05T14:00:00Z"},
-            {"chain": "pre-edit", "refused_by": "block_b", "ts": "2026-12-09T14:30:00Z"},
-            {"chain": "pre-bash", "refused_by": None, "ts": "2026-12-09T14:31:00Z"},
-            {"chain": "stop", "refused_by": "block_c", "ts": "2026-12-09T14:32:00Z"},
+            {
+                "session": "d778be9d-1",
+                "chain": "pre-bash",
+                "refused_by": "block_a",
+                "ts": "2026-12-09T14:00:00Z",
+            },
+            {
+                "session": "d778be9d-1",
+                "chain": "pre-bash",
+                "refused_by": "block_a",
+                "ts": "2026-12-05T14:00:00Z",
+            },
+            {
+                "session": "d778be9d-1",
+                "chain": "pre-edit",
+                "refused_by": "block_b",
+                "ts": "2026-12-09T14:30:00Z",
+            },
+            {
+                "session": "d778be9d-1",
+                "chain": "pre-bash",
+                "refused_by": None,
+                "ts": "2026-12-09T14:31:00Z",
+            },
+            {
+                "session": "d778be9d-1",
+                "chain": "stop",
+                "refused_by": "block_c",
+                "ts": "2026-12-09T14:32:00Z",
+            },
             {
                 "chain": "pre-bash",
                 "refused_by": None,

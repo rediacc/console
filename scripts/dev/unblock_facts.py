@@ -1720,10 +1720,51 @@ def _read_jsonl(sink: Sink, path: pathlib.Path) -> tuple[list[dict], int]:
     return rows, bad
 
 
+def _lease_and_entry_tables(sink: Sink, rows: list[dict], day: str, week: str) -> None:
+    """The two small tables under the land-queue event counts: leases by 7-day deferrals, and the newest finished entries by wall minutes."""
+    lease: dict[str, list[int]] = collections.defaultdict(lambda: [0, 0, 0])
+    entry: dict = collections.defaultdict(lambda: {"landed": 0, "red": 0})
+    for e in rows:
+        ev, at, lid, n = e.get("event"), _event_at(e), e.get("id"), e.get("n")
+        if ev in ("deferred", "landed") and lid:
+            c = lease[str(lid)]
+            if ev == "deferred":
+                c[0] += at >= day
+                c[1] += at >= week
+            else:
+                c[2] += 1
+        if n is None:
+            continue
+        en = entry[n]
+        if ev in ("start", "done"):
+            en.setdefault(ev, at)
+        elif ev == "landed":
+            en["landed"] += 1
+        elif ev == "candidate" and e.get("ok") is False:
+            en["red"] += 1
+    sink.out("")
+    sink.out("Leases by deferrals (top 8 by 7 d):")
+    sink.out("| Lease | Deferred 24 h | Deferred 7 d | Landed events |")
+    sink.out("|---|---|---|---|")
+    for lid, (a, b, c) in sorted(lease.items(), key=lambda kv: (-kv[1][1], kv[0]))[:8]:
+        sink.out("| %s | %d | %d | %d |" % (lid, a, b, c))
+    done = []
+    for n, en in entry.items():
+        t0, t1 = _iso(en.get("start", "")), _iso(en.get("done", ""))
+        if t0 and t1:
+            done.append((en["done"], str(n), n, (t1 - t0).total_seconds() / 60, en))
+    sink.out("")
+    sink.out("Entries by wall time (newest 8 with a start and a done event):")
+    sink.out("| Entry | Minutes | Leases landed | Red |")
+    sink.out("|---|---|---|---|")
+    for _d, _s, n, mins, en in sorted(done, key=lambda r: r[:2], reverse=True)[:8]:
+        sink.out("| %s | %.1f | %d | %d |" % (n, mins, en["landed"], en["red"]))
+
+
 def slice_land_queue_events(
     sink: Sink, path: pathlib.Path, now: datetime.datetime, tail: int = 30
 ) -> None:
-    """Event counts per kind of the land queue's event log over 24 h, 7 d and all time, then its last `tail` lines raw."""
+    """Event counts per kind of the land queue's event log over 24 h, 7 d and all time; per lease the deferrals in 24 h and 7 d and the `landed` events (top 8 by 7-day deferrals); per entry the wall minutes from its `start` to its `done` event with the leases it landed and the candidates that read red (newest 8); then its last `tail` lines raw."""
     try:
         rows, bad = _read_jsonl(sink, path)
     except OSError as exc:
@@ -1744,6 +1785,7 @@ def slice_land_queue_events(
         sink.out("| %s | %d | %d | %d |" % (ev, n_day, n_week, n_all))
         if ev in ("landed", "deferred", "batch", "enqueue"):
             sink.numbers["%s_24h" % ev] = n_day
+    _lease_and_entry_tables(sink, rows, day, week)
     sink.out("")
     sink.out("raw tail (last %d lines):" % tail)
     for e in rows[-tail:]:
@@ -1786,8 +1828,22 @@ def slice_landing_logs(
     sink.numbers["red_lines"] = red
 
 
-def slice_hook_refusals(sink: Sink, folder: pathlib.Path, now: datetime.datetime) -> None:
-    """Refusals per guard of the hook chain ledger (`dispatch.py` LEDGER_REL and its rotated `chains-*.jsonl` files written in the last 7 days) over 24 h and 7 d, with the guards cut off at their budget and the ones that crashed. The Stop hook's own `stop` rows are skipped."""
+FIXTURE_SESSIONS = ("0000cafe", "cafe0000", "idx")
+
+
+def _session_kind(session: str, me: str) -> str:
+    """`mine` (the `me` prefix), `fixture` (a test id), `none` (no session field) or `other`; with no `me` every real session counts as `mine`."""
+    if not session:
+        return "none"
+    if session.startswith(FIXTURE_SESSIONS):
+        return "fixture"
+    return "mine" if not me or session.startswith(me) else "other"
+
+
+def slice_hook_refusals(
+    sink: Sink, folder: pathlib.Path, now: datetime.datetime, me: str = ""
+) -> None:
+    """Refusals per guard of the hook chain ledger (`dispatch.py` LEDGER_REL and its rotated `chains-*.jsonl` files written in the last 7 days) over 24 h and 7 d, with the guards cut off at their budget and the ones that crashed. The guard ranking counts only the rows whose `session` field starts with `me` (every real session when `me` is empty); one line gives the refusal totals of the other sessions, of rows with no session, and of fixture ids (`FIXTURE_SESSIONS`). The timeout and crash table reads every row. The Stop hook's own `stop` rows are skipped."""
     day, week = _cut_iso(now, 1), _cut_iso(now, 7)
     try:
         files = sorted(
@@ -1807,6 +1863,7 @@ def slice_hook_refusals(sink: Sink, folder: pathlib.Path, now: datetime.datetime
         return
     ref: dict[tuple[str, str], list] = {}
     other: dict[tuple[str, str], list[int]] = collections.defaultdict(lambda: [0, 0])
+    split = collections.Counter()
     oldest, rows_read = "", 0
     for p in files:
         rows, _bad = _read_jsonl(sink, p)
@@ -1816,7 +1873,10 @@ def slice_hook_refusals(sink: Sink, folder: pathlib.Path, now: datetime.datetime
                 continue
             rows_read += 1
             oldest = min(oldest or ts, ts)
+            kind = _session_kind(str(e.get("session") or ""), me)
             if e.get("refused_by"):
+                split[kind] += 1
+            if e.get("refused_by") and kind == "mine":
                 r = ref.setdefault((str(e["refused_by"]), str(e.get("chain"))), [0, 0, ""])
                 r[0] += ts >= day
                 r[1] += 1
@@ -1828,6 +1888,10 @@ def slice_hook_refusals(sink: Sink, folder: pathlib.Path, now: datetime.datetime
     sink.out(
         "%d chain rows since %s across %s:"
         % (rows_read, oldest or "?", ", ".join(p.name for p in files))
+    )
+    sink.out(
+        "Refusals in 7 d by session: this session %d, other sessions %d, no session %d, fixture ids %d."
+        % (split["mine"], split["other"], split["none"], split["fixture"])
     )
     sink.out("| Guard | Chain | Refusals 24 h | Refusals 7 d | Last |")
     sink.out("|---|---|---|---|---|")
@@ -2240,7 +2304,9 @@ def change_lines(prev: dict | None, numbers: dict) -> list[str]:
     return out
 
 
-def slice_specs(main: pathlib.Path, now: datetime.datetime) -> list[tuple[str, object, float]]:
+def slice_specs(
+    main: pathlib.Path, now: datetime.datetime, me: str = ""
+) -> list[tuple[str, object, float]]:
     """(name, fn(sink), limit seconds) of every raw slice, reading the main checkout `main` and its sibling trees."""
     common = main / ".git"
     trees = [main, main.parent / (main.name + "-landing"), main.parent / (main.name + "-proof")]
@@ -2248,7 +2314,7 @@ def slice_specs(main: pathlib.Path, now: datetime.datetime) -> list[tuple[str, o
     return [
         ("land-queue-events", lambda s: slice_land_queue_events(s, qlog, now), 10.0),
         ("landing-logs", lambda s: slice_landing_logs(s, common / "rediacc-land-queue"), 10.0),
-        ("hook-refusals", lambda s: slice_hook_refusals(s, main / HOOK_LEDGER_REL, now), 25.0),
+        ("hook-refusals", lambda s: slice_hook_refusals(s, main / HOOK_LEDGER_REL, now, me), 25.0),
         ("receipts", lambda s: slice_receipts(s, trees, now), 10.0),
         ("ci-quick-runs", lambda s: slice_ci_quick_runs(s, trees, now), 10.0),
         ("unpushed", lambda s: slice_unpushed(s, main, now), 20.0),
@@ -2259,10 +2325,10 @@ def slice_specs(main: pathlib.Path, now: datetime.datetime) -> list[tuple[str, o
     ]
 
 
-def gather_numbers() -> dict:
+def gather_numbers(me: str = "") -> dict:
     """The numbers of every raw slice, read now, for `--mark-run` to store."""
     now = datetime.datetime.now(datetime.UTC)
-    handles = [start_slice(n, f, lim) for n, f, lim in slice_specs(main_checkout(), now)]
+    handles = [start_slice(n, f, lim) for n, f, lim in slice_specs(main_checkout(), now, me)]
     numbers: dict = {}
     for h in handles:
         numbers.update(collect(h)["numbers"])
@@ -2389,7 +2455,7 @@ def main(argv: list[str] | None = None) -> int:
         if not a.me:
             print("--mark-run needs --me <session id or prefix>", file=sys.stderr)
             return 2
-        row = mark_run(a.me, numbers=gather_numbers(), top_fix=" ".join(a.top_fix.split()))
+        row = mark_run(a.me, numbers=gather_numbers(a.me), top_fix=" ".join(a.top_fix.split()))
         print(
             "marked /unblock run at %s for %s with %d numbers"
             % (row["at"], row["me"], len(row.get("numbers") or ()))
