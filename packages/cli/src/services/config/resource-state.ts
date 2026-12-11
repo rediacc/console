@@ -40,8 +40,8 @@ import type {
 } from '../../types/index.js';
 import { outputService } from '../core/output.js';
 import { announcePush, isNoopPush } from './push-visibility.js';
-import { assertStoredKeyConsent } from './stored-key-consent.js';
 import { formatConflictExhausted, mergeRemoteIntoCache, writeRemoteCache } from './remote-cache.js';
+import { assertStoredKeyConsent } from './stored-key-consent.js';
 
 // =============================================================================
 // Flatten / decompose: v3 families + state.repos <-> flat composite view

@@ -3,25 +3,33 @@ import { describe, expect, it } from 'vitest';
 import {
   CATALOG_PROVIDERS,
   FALLBACK_CATALOGS,
+  type FetchLike,
   fetchProviderCatalog,
   sizeOfferedInRegion,
-  type FetchLike,
-} from '../index';
+} from '../index.js';
 
 const registry = JSON.parse(
-  readFileSync(new URL('../../../../cli/src/services/tofu/provider-registry.json', import.meta.url), 'utf8')
+  readFileSync(
+    new URL('../../../../cli/src/services/tofu/provider-registry.json', import.meta.url),
+    'utf8'
+  )
 ) as Record<string, { defaults: Record<string, string>; regionAttr: string; sizeAttr: string }>;
 
 const offline: FetchLike = async () => {
   throw new Error('network off');
 };
 
-const json = (body: unknown): FetchLike => async () => ({ ok: true, status: 200, json: async () => body });
+const json =
+  (body: unknown): FetchLike =>
+  async () => ({ ok: true, status: 200, json: async () => body });
 
 describe('provider catalogs', () => {
   it('returns the marked fallback list for every provider with the network off', async () => {
     for (const p of CATALOG_PROVIDERS) {
-      const c = await fetchProviderCatalog(p, { credentials: { token: 'secret-token' }, fetchImpl: offline });
+      const c = await fetchProviderCatalog(p, {
+        credentials: { token: 'secret-token' },
+        fetchImpl: offline,
+      });
       expect(c.source).toBe('fallback');
       expect(c.regions.length).toBeGreaterThan(0);
       expect(c.sizes.length).toBeGreaterThan(0);
@@ -78,7 +86,9 @@ describe('provider catalogs', () => {
   it('falls back on a bad shape and on HTTP errors', async () => {
     expect((await fetchProviderCatalog('linode', { fetchImpl: json({}) })).source).toBe('fallback');
     const bad: FetchLike = async () => ({ ok: false, status: 410, json: async () => ({}) });
-    expect((await fetchProviderCatalog('linode', { fetchImpl: bad })).fallbackReason).toBe('HTTP 410');
+    expect((await fetchProviderCatalog('linode', { fetchImpl: bad })).fallbackReason).toBe(
+      'HTTP 410'
+    );
   });
 
   it('checks size availability per region', async () => {
@@ -92,7 +102,10 @@ describe('provider catalogs', () => {
             ? { sizes: [{ slug: 's-2vcpu-8gb', regions: ['nyc1'] }] }
             : { images: [{ slug: 'ubuntu-24-04-x64' }] },
     });
-    const c = await fetchProviderCatalog('digitalocean', { credentials: { token: 't' }, fetchImpl: f });
+    const c = await fetchProviderCatalog('digitalocean', {
+      credentials: { token: 't' },
+      fetchImpl: f,
+    });
     expect(sizeOfferedInRegion('digitalocean', 's-2vcpu-8gb', 'nyc1', c)).toBe(true);
     expect(sizeOfferedInRegion('digitalocean', 's-2vcpu-8gb', 'fra1', c)).toBe(false);
     expect(sizeOfferedInRegion('digitalocean', 'nope', 'nyc1', c)).toBe(false);

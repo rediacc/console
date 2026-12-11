@@ -1,4 +1,4 @@
-import type { CatalogProvider, ProviderCatalog } from './types';
+import type { CatalogProvider, ProviderCatalog } from './types.js';
 
 const r = (...ids: string[]) => ids.map((id) => ({ id }));
 

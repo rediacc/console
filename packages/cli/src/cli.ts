@@ -41,10 +41,10 @@ import { changeLanguage, initI18n, SUPPORTED_LANGUAGES, t } from './i18n/index.j
 import { setFreeLicenseRegion } from './services/account/free-license.js';
 import { getSubscriptionTokenState } from './services/account/subscription-auth.js';
 import { setAcceptTermsFlag } from './services/account/terms.js';
-import { setAllowStoredKeyFlag } from './services/config/stored-key-consent.js';
 import { configService } from './services/config/config-resources.js';
 import { setInvocationCommand } from './services/config/push-visibility.js';
 import { registerSealRecovery } from './services/config/seal-recovery.js';
+import { setAllowStoredKeyFlag } from './services/config/stored-key-consent.js';
 import { auditService } from './services/core/audit.js';
 import { outputService } from './services/core/output.js';
 import {
@@ -253,7 +253,10 @@ export function createCli(): Command {
     .option('--proxy <url>', t('options.proxy'))
     .option('--license-region <id>', t('options.licenseRegion'))
     .option('--accept-terms', t('options.acceptTerms'))
-    .option('--allow-stored-key', 'Allow a push that sends a stored SSH private key to the config store without asking (or set RDC_ALLOW_STORED_KEY=1)')
+    .option(
+      '--allow-stored-key',
+      'Allow a push that sends a stored SSH private key to the config store without asking (or set RDC_ALLOW_STORED_KEY=1)'
+    )
     .option('-b, --background', t('options.background'))
     .hook('preAction', async (thisCommand, actionCommand) => {
       const opts = thisCommand.opts();

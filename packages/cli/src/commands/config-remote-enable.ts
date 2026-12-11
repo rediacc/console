@@ -38,11 +38,11 @@ import {
   normalizeServerUrl,
 } from '../services/account/subscription-auth.js';
 import { rdcCommand } from '../services/config/config-name.js';
+import { assertStoredKeyConsent } from '../services/config/stored-key-consent.js';
 import { outputService } from '../services/core/output.js';
 import { type RdcConfig, type RemoteConfig } from '../types/index.js';
 import { ValidationError } from '../utils/errors.js';
 import { omitKey } from '../utils/omit-key.js';
-import { assertStoredKeyConsent } from '../services/config/stored-key-consent.js';
 import { askChoice, askConfirm } from '../utils/prompt.js';
 import { nextPreEnableBackupName, writePreEnableBackup } from './config-remote-backup.js';
 import { canonicalJson, countResources, syncedContent } from './config-remote-enable-content.js';

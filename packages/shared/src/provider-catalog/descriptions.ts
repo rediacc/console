@@ -1,4 +1,4 @@
-import type { CatalogProvider } from './types';
+import type { CatalogProvider } from './types.js';
 
 export interface ListSpec {
   url: string;

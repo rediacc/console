@@ -1,5 +1,5 @@
-import { DESCRIPTIONS, type ListSpec } from './descriptions';
-import { FALLBACK_CATALOGS } from './fallbacks';
+import { DESCRIPTIONS, type ListSpec } from './descriptions.js';
+import { FALLBACK_CATALOGS } from './fallbacks.js';
 import type {
   CatalogImage,
   CatalogProvider,
@@ -8,10 +8,10 @@ import type {
   FetchCatalogOptions,
   FetchLike,
   ProviderCatalog,
-} from './types';
+} from './types.js';
 
-export * from './types';
-export { FALLBACK_CATALOGS } from './fallbacks';
+export { FALLBACK_CATALOGS } from './fallbacks.js';
+export * from './types.js';
 
 function pick(value: unknown, path: string): unknown[] {
   let current: unknown[] = [value];
@@ -21,7 +21,8 @@ function pick(value: unknown, path: string): unknown[] {
     const key = spread ? part.slice(0, -2) : part;
     const next: unknown[] = [];
     for (const item of current) {
-      const v = item && typeof item === 'object' ? (item as Record<string, unknown>)[key] : undefined;
+      const v =
+        item && typeof item === 'object' ? (item as Record<string, unknown>)[key] : undefined;
       if (spread && Array.isArray(v)) next.push(...v);
       else if (v !== undefined) next.push(v);
     }
@@ -35,7 +36,10 @@ function first(value: unknown, path: string): string | undefined {
   return v === undefined || v === null ? undefined : String(v);
 }
 
-function parseList(body: unknown, spec: ListSpec): Array<{ id: string; name?: string; regions?: string[] }> {
+function parseList(
+  body: unknown,
+  spec: ListSpec
+): Array<{ id: string; name?: string; regions?: string[] }> {
   const items = pick(body, spec.listPath)[0];
   if (!Array.isArray(items)) throw new Error('unexpected response shape');
   const out: Array<{ id: string; name?: string; regions?: string[] }> = [];
@@ -48,7 +52,12 @@ function parseList(body: unknown, spec: ListSpec): Array<{ id: string; name?: st
   return out;
 }
 
-async function getJson(fetchImpl: FetchLike, base: string, path: string, headers: Record<string, string>) {
+async function getJson(
+  fetchImpl: FetchLike,
+  base: string,
+  path: string,
+  headers: Record<string, string>
+) {
   const res = await fetchImpl(base + path, { headers });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
@@ -80,11 +89,13 @@ export async function fetchProviderCatalog(
         ? desc.regions.fixed.map((id) => ({ id }))
         : parseList(await getJson(fetchImpl, desc.base, desc.regions.url, headers), desc.regions);
     const sizes: CatalogSize[] = desc.sizes.url
-      ? parseList(await getJson(fetchImpl, desc.base, desc.sizes.url, headers), desc.sizes).map((s) => ({
-          id: s.id,
-          name: s.name,
-          regions: s.regions && s.regions.length > 0 ? [...new Set(s.regions)] : undefined,
-        }))
+      ? parseList(await getJson(fetchImpl, desc.base, desc.sizes.url, headers), desc.sizes).map(
+          (s) => ({
+            id: s.id,
+            name: s.name,
+            regions: s.regions && s.regions.length > 0 ? [...new Set(s.regions)] : undefined,
+          })
+        )
       : FALLBACK_CATALOGS[provider].sizes;
     const images: CatalogImage[] = desc.images
       ? parseList(await getJson(fetchImpl, desc.base, desc.images.url, headers), desc.images)

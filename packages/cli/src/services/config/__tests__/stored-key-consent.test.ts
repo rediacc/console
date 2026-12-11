@@ -56,9 +56,9 @@ import { EXIT_CODES } from '../../../types/index.js';
 import { ValidationError } from '../../../utils/errors.js';
 import { RemoteResourceState } from '../resource-state.js';
 import {
-  setAllowStoredKeyFlag,
   STORED_KEY_EXIT_CODE,
   STORED_KEY_REFUSAL_CODE,
+  setAllowStoredKeyFlag,
 } from '../stored-key-consent.js';
 
 function config(): RdcConfig {
