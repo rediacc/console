@@ -1007,3 +1007,5 @@
 {"at": "2026-12-11T19:07:51Z", "binding": "", "block": "9758e3fcc450fa0c", "by": "d778be9d", "class": "IN-LEASE", "evidence": "tracked as #810b9e54 repair in entry 1454", "plan": "seed", "sig": "S-5727c6f2e7"}
 {"at": "2026-12-11T19:07:52Z", "binding": "", "block": "35f023d5cbfe1263", "by": "d778be9d", "class": "IN-LEASE", "evidence": "tracked as #fabddbf5 tip-red list", "plan": "seed", "sig": "S-e9463b76e5"}
 {"at": "2026-12-11T19:07:52Z", "binding": "", "block": "825fa33b67fe544f", "by": "d778be9d", "class": "IN-LEASE", "evidence": "tracked as #fabddbf5 mutations-arms tip red", "plan": "seed", "sig": "S-80a9411517"}
+{"at": "2026-12-11T21:24:23Z", "binding": "", "block": "51603a050f66a4bc", "by": "d778be9d", "class": "IN-LEASE", "evidence": "tracked as #24501bfb after entry 1474", "plan": "seed", "sig": "S-03ae8b80a1"}
+{"at": "2026-12-11T21:24:24Z", "binding": "", "block": "7ef2261249fabad3", "by": "d778be9d", "class": "IN-LEASE", "evidence": "handover items fixed in 4a3236e2ef, lease 1455 entry 1477 (#8e1fc2e0)", "plan": "seed", "sig": "S-a484702dd4"}
