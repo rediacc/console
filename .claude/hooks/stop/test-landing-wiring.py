@@ -284,6 +284,8 @@ TODAY_MERGED = "git switch main && git pull --ff-only"
 DRAFT = "The development tree opens none"
 OPEN_IT = "has no PR. Open it:"
 WAIT = "never run /pr-merge here"
+# The wait rides the queued-advisories digest, which shows one line cut at 150 characters (`wl_checks.outq_digest`) while another live plan holds the stop; the full text is pinned by test-landing-loopnext.py. What reaches the reader in that digest is the sentence that names the owner of the merge.
+WAIT_SAID = "The merge belongs to the landing tree"
 MERGE = "The finish condition is the merge: run /pr-merge"
 RELEASE = "LANDING L-RELEASE:"
 HOTFIX = "LANDING L-HOTFIX:"
@@ -356,7 +358,7 @@ def loopnext_cases(tmp, tag, mutate=None):
     )
     w.bind()
     got = w.stop(w.fix.proj)
-    out.append(("development finish: the wait is said", WAIT in got.out, True))
+    out.append(("development finish: the wait is said", WAIT_SAID in got.out, True))
     out.append(("development finish: the wait never blocks", w.blocked(got, WAIT), False))
     out.append(("development finish: no merge offer", MERGE in got.out, False))
     # No landing PR open: the draft is the one to merge.

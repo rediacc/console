@@ -8,15 +8,24 @@ Run: python3 .claude/hooks/stop/test-wl_wake.py
 
 from __future__ import annotations
 
+import atexit
 import contextlib
 import io
 import json
+import os
+import shutil
 import subprocess
 import sys
 import tempfile
 import time
 
 import wl_wake as W
+
+# The judge caches and the worklist state of the hook code this suite drives land under `$TMPDIR/claude-worklist/`. A standalone suite deletes what it created, and removing that directory by name from the inherited TMPDIR would take a live session's state with it, so the suite works in a private TMPDIR of its own and removes that whole directory at exit.
+_PRIVATE_TMP = tempfile.mkdtemp(prefix="suite-private-")
+os.environ["TMPDIR"] = _PRIVATE_TMP
+tempfile.tempdir = None
+atexit.register(shutil.rmtree, _PRIVATE_TMP, ignore_errors=True)
 
 ME = "abcdef12"
 

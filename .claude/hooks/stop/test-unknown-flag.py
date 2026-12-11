@@ -6,8 +6,10 @@ The defect: `--plan-tick ... --write --investigate present ... --note "<text>"` 
     python3 .claude/hooks/stop/test-unknown-flag.py
 """
 
+import atexit
 import os
 import pathlib
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -16,6 +18,12 @@ HERE = pathlib.Path(__file__).resolve().parent
 WORKLIST = HERE / "worklist.py"
 TAIL = "Without --write nothing is written"
 ME = "d778be9d"
+
+# The judge caches and the worklist state of the hook code this suite drives land under `$TMPDIR/claude-worklist/`. A standalone suite deletes what it created, and removing that directory by name from the inherited TMPDIR would take a live session's state with it, so the suite works in a private TMPDIR of its own and removes that whole directory at exit.
+_PRIVATE_TMP = tempfile.mkdtemp(prefix="suite-private-")
+os.environ["TMPDIR"] = _PRIVATE_TMP
+tempfile.tempdir = None
+atexit.register(shutil.rmtree, _PRIVATE_TMP, ignore_errors=True)
 
 
 class Tally:

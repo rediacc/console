@@ -7,11 +7,13 @@
 Every case builds its briefs and its transcript under a temporary directory. Runs under pytest (the `test_` functions) and as a script (the `__main__` block runs each of them).
 """
 
+import atexit
 import contextlib
 import importlib
 import json
 import os
 import pathlib
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -21,6 +23,12 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 wl_checks = importlib.import_module("wl_checks")
+
+# The judge caches and the worklist state of the hook code this suite drives land under `$TMPDIR/claude-worklist/`. A standalone suite deletes what it created, and removing that directory by name from the inherited TMPDIR would take a live session's state with it, so the suite works in a private TMPDIR of its own and removes that whole directory at exit.
+_PRIVATE_TMP = tempfile.mkdtemp(prefix="suite-private-")
+os.environ["TMPDIR"] = _PRIVATE_TMP
+tempfile.tempdir = None
+atexit.register(shutil.rmtree, _PRIVATE_TMP, ignore_errors=True)
 
 WRITER = "a0123456789abcdef"
 OTHER = "afedcba9876543210"

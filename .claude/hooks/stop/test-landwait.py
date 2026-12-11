@@ -6,8 +6,10 @@
 Auto-discovered by TAILED in .claude/rediacc_hooks/tests/test_hooks_delegates.py. An item whose work waits in the landing queue stays in flight past its `until` stamp while the queue lists the lease as pending or running with a live drainer, or as deferred; it fails closed once the lease lands, is held never-land or leaves the queue, or once the drainer that would run its entry is dead, and when the queue cannot be read the `until` stamp decides. The roster reads the same stamp: a stamped item is not an open item there. Nothing here touches the real store or queue: the fold is built in memory and the queue reader is a fake.
 """
 
+import atexit
 import importlib.util
 import pathlib
+import shutil
 import tempfile
 
 import wl_landqueue as LQ
@@ -158,6 +160,7 @@ def roster_open(stamped):
     if stamped:
         rec["land_waiting"] = True
     where = tempfile.mkdtemp(prefix="landwait-roster-")
+    atexit.register(shutil.rmtree, where, ignore_errors=True)
     v = R.roster(
         {"cwd": where, "session_id": SID, "background_tasks": []},
         Fold([rec]),
