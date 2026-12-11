@@ -18,6 +18,7 @@ import ast
 import glob
 import os
 import re
+from typing import Any
 
 from rediacc_hooks import hookio, shellscan
 from rediacc_hooks.guards import _write_rules, tables
@@ -317,8 +318,8 @@ def _py_canonical(tree):
         match node:
             case ast.Import(names=names) | ast.ImportFrom(names=names):
                 for alias in (a for a in names if a.asname):
-                    bound = (alias.name.rsplit(".", 1)[-1], None, [], [])
-                    stands.setdefault(alias.asname, []).append(bound)
+                    bound: Any = (alias.name.rsplit(".", 1)[-1], None, [], [])
+                    stands.setdefault(str(alias.asname), []).append(bound)
             case ast.Assign(targets=[ast.Name(id=target)], value=value):
                 bound = _py_bound(value)
                 if bound and bound[0] != target:
@@ -326,7 +327,8 @@ def _py_canonical(tree):
 
     def resolve(name, wanted):
         """The bound call `name` stands for through aliases of aliases, with the arguments bound on the way."""
-        seen, todo = {name}, [(name, [], [])]
+        seen = {name}
+        todo: list[Any] = [(name, [], [])]
         while todo:
             name, args, keywords = todo.pop()
             for other, receiver, more, named in stands.get(name, ()):

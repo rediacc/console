@@ -2006,9 +2006,9 @@ class _TempFlow:
             for arg in (*params.posonlyargs, *params.args, *params.kwonlyargs):
                 temp = test and arg.arg == "tmp_path"
                 self.binds.setdefault("n:" + arg.arg, []).append("TEMP" if temp else None)
-            for arg in (params.vararg, params.kwarg):
-                if arg is not None:
-                    self.binds.setdefault("n:" + arg.arg, []).append(None)
+            for star in (params.vararg, params.kwarg):
+                if star is not None:
+                    self.binds.setdefault("n:" + star.arg, []).append(None)
 
     def _maker(self, node):
         return (
@@ -2108,7 +2108,7 @@ def _git_helper(fn):
     def is_rest(e):
         if not isinstance(e, ast.Starred):
             return False
-        v = e.value
+        v: ast.expr | None = e.value
         if isinstance(v, ast.Call) and _dotted(v.func) == "map" and len(v.args) == 2:
             v = v.args[1] if _dotted(v.args[0]) == "str" else None
         return isinstance(v, ast.Name) and v.id == rest
@@ -2146,7 +2146,7 @@ def _temp_repo_call(node, flow, helpers):
         if isinstance(func, ast.Attribute) and (
             flow._object(func.value) or _dotted(func.value) in flow.classes
         ):
-            name = func.attr
+            name: str | None = func.attr
         else:
             name = func.id if isinstance(func, ast.Name) else None
         defs = helpers.get(name)
@@ -2178,7 +2178,7 @@ def _temp_repo_call(node, flow, helpers):
 
 def _temp_env_kept(tree, flow):
     """Does every TMPDIR/TEMP/TMP the script sets in its own environment either hold a temp path or run after every temp dir is made? The second holds when each maker call sits in a module-level statement (none in a def or class body) above the first such set: a function can run only after its definition, so a set inside one runs after every maker above it."""
-    late = []
+    late: list[Any] = []
     for node in ast.walk(tree):
         if isinstance(node, ast.Assign):
             late.extend(
@@ -2196,7 +2196,7 @@ def _temp_env_kept(tree, flow):
         ):
             args = node.args
             if args and isinstance(args[0], ast.Dict):
-                pairs = list(zip(args[0].keys, args[0].values, strict=True))
+                pairs: list[tuple[Any, Any]] = list(zip(args[0].keys, args[0].values, strict=True))
             elif len(args) == 2:
                 pairs = [(args[0], args[1])]
             else:
@@ -2249,7 +2249,7 @@ def _without_temp_repo_adds(text, run_, cmd, cwd):
     spans = [
         (
             starts[node.lineno - 1] + node.col_offset,
-            starts[node.end_lineno - 1] + node.end_col_offset,
+            starts[(node.end_lineno or node.lineno) - 1] + (node.end_col_offset or 0),
         )
         for node in ast.walk(tree)
         if isinstance(node, ast.Call) and _temp_repo_call(node, flow, helpers)

@@ -37,6 +37,7 @@ import json
 import os
 import pathlib
 import re
+from typing import Any
 
 from rediacc_hooks import commit_policy, hookio, shellscan
 from rediacc_hooks.guards import _repo_scope, tables
@@ -139,7 +140,7 @@ def epic_menu(known, snap, branch_key, branch):
                 text = ""
             # `grep -B4 -F "PR-TASK: $id" | grep -E '^### ' | tail -1 | sed 's/^### //'`
             lines = text.split("\n")
-            heads = []
+            heads: list[Any] = []
             for i, line in enumerate(lines):
                 if ("PR-TASK: " + record) in line:
                     heads.extend(h for h in lines[max(0, i - 4) : i + 1] if h.startswith("### "))

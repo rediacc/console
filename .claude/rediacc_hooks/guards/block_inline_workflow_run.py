@@ -74,7 +74,7 @@ def _worst(content):
         line = re.sub(r"\r$", "", record, count=1)
         if re.search(BLANK_LINE, line):
             continue
-        cur = re.match(r"^ *", line).end()
+        cur = len(line) - len(line.lstrip(" "))
         if inblock:
             if cur > keyindent:
                 rest = line[cur:]

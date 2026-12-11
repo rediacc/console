@@ -11,6 +11,7 @@ import pathlib
 import shutil
 import sys
 import tempfile
+from typing import Any
 
 import _hookpath
 
@@ -23,7 +24,7 @@ _ = _hookpath
 
 WRAP = "lease_weight.py --heavy /ROOT"
 
-ROWS = [
+ROWS: list[Any] = [
     # Heavy shapes, each seen allowed before the guard (2026-12-09: all ran in the pane scope).
     (
         "npx vitest from a package dir",

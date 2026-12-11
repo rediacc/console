@@ -1140,7 +1140,7 @@ def _unreadable(_root):
 
 def fake_boxaudit(read):
     mod = types.ModuleType("wl_boxaudit")
-    mod.bindings = read
+    mod.__dict__["bindings"] = read
     return mod
 
 

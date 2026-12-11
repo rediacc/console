@@ -25,6 +25,7 @@ import re
 import shlex
 import tempfile
 import tokenize
+from typing import Any
 
 from rediacc_hooks import hookio, shellscan
 from rediacc_hooks.guards import _write_rules, tables
@@ -201,7 +202,8 @@ def _loaded(code):
         tree = ast.parse(code)
     except (SyntaxError, ValueError, RecursionError):
         return [], []
-    paths, modules = [], []
+    paths: list[Any] = []
+    modules: list[Any] = []
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             modules.extend(alias.name for alias in node.names)

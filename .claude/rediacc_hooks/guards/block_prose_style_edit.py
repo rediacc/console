@@ -49,6 +49,7 @@ import fnmatch
 import os
 import pathlib
 import sys
+from typing import Any
 
 from rediacc_hooks import hookio
 from rediacc_hooks.guards import tables
@@ -207,8 +208,8 @@ def run(ev):
         return hookio.ALLOW
 
     baseline = engine.load_baseline(root) or {}
-    errors = []
-    warnings = []
+    errors: list[Any] = []
+    warnings: list[Any] = []
     carried = 0
     for finding in findings:
         if finding.fid in baseline:

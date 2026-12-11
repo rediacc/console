@@ -39,6 +39,7 @@ except the thing that differs.
 import datetime
 import os
 import pathlib
+from typing import Any
 
 from rediacc_hooks import hookio, shellscan
 from rediacc_hooks.guards import _git_target
@@ -89,7 +90,7 @@ EDGE_CASES = [
     ),
 ]
 
-ENVS = [
+ENVS: list[Any] = [
     ("default", {}, {}),
     # The escape hatch, driven rather than described.
     ("escape-hatch", {"PR_BRANCH_DATE_OK": "1"}, {}),

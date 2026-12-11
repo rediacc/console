@@ -199,7 +199,7 @@ STUBS.mkdir()
 (STUBS / "node").chmod(0o755)
 GIT_ONLY = ROOT / ".gitonly"
 GIT_ONLY.mkdir()
-os.symlink(shutil.which("git"), GIT_ONLY / "git")
+os.symlink(shutil.which("git") or "git", GIT_ONLY / "git")
 
 near = json.loads(INDEX.read_text(encoding="utf-8"))["near"]
 if not near:

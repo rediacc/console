@@ -26,6 +26,7 @@ import json
 import pathlib
 import re
 import time
+from typing import Any
 
 from rediacc_hooks import hookio, syspath
 from rediacc_hooks.guards import tables
@@ -272,7 +273,7 @@ def _never_land(hold):
 
 def exception_problems(root, core, supersedes, works_in):
     """The refusal lines for exception lines that do not verify."""
-    out = []
+    out: list[Any] = []
     if not supersedes and not works_in:
         return out
     store = _record_store(root, core)
@@ -481,7 +482,7 @@ def run(event):
     ]
 
     tbd = OWNS_TBD_RE.search(prompt)
-    globs = []
+    globs: list[Any] = []
     if declared:
         globs, problems = X.normalize_owns(list(declared), root)
         blocked.extend("the Owns line: %s" % p for p in problems)
@@ -495,7 +496,7 @@ def run(event):
     )
     joined = "\n".join(texts)
     pr_task = PR_TASK_RE.search(joined)
-    box = PLAN_BOX_RE.search(joined) or FIXES_REVIEW_RE.search(joined)
+    box: Any = PLAN_BOX_RE.search(joined) or FIXES_REVIEW_RE.search(joined)
     if not box:
         box = next(
             (

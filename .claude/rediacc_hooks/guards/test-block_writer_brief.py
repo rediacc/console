@@ -22,6 +22,7 @@ import shutil
 import sys
 import tempfile
 import time
+from typing import Any
 
 import _hookpath
 
@@ -74,7 +75,7 @@ def _agents(root):
             },
         }
         _write(sub / ("agent-%s.jsonl" % aid), json.dumps(brief) + "\n")
-        meta = {"agentType": "general-purpose", "description": aid}
+        meta: dict[str, Any] = {"agentType": "general-purpose", "description": aid}
         if state == "finished":
             meta["finished"] = True
         _write(
@@ -104,7 +105,7 @@ def world(name, snapshot="fresh", modules=False):
     ):
         tree = root / "leases" / lease
         tree.mkdir(parents=True)
-        record = {"id": lease, "path": str(tree), "owner": "cafe0000"}
+        record: dict[str, Any] = {"id": lease, "path": str(tree), "owner": "cafe0000"}
         if lease == "fx-slim":
             # The mark `./run.sh worktree gc --slim --write` leaves (lease_slim.mark) before it deletes the seed.
             record["slimmed"] = {"at": "2026-12-08T07:00:00Z", "bytes": 1, "dirs": ["node_modules"]}

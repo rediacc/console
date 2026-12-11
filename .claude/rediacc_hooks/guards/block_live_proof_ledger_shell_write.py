@@ -416,8 +416,10 @@ class _Scopes:
             self._visit_children(node, scope)
             # What is added to a container (`L.append(p)`) reaches a loop over it (`for rel in L: write(rel)`, sweep a43284ad), never the container itself: `bad.append(...)` is no write.
             func = getattr(node, "func", None)
-            if getattr(func, "attr", "") in shellscan._PY_CONTAINER_ADDS and isinstance(
-                func.value, ast.Name
+            if (
+                isinstance(func, ast.Attribute)
+                and func.attr in shellscan._PY_CONTAINER_ADDS
+                and isinstance(func.value, ast.Name)
             ):
                 self.adds.extend((func.value, a) for a in node.args)
 

@@ -25,6 +25,7 @@ import re
 import shlex
 import subprocess
 import types
+from typing import Any
 
 from rediacc_hooks import hookio, shellscan
 from rediacc_hooks.guards import _write_rules, tables
@@ -365,7 +366,8 @@ _ASSIGNERS = frozenset(
 
 def _spelled(text, cmd):
     """`text` with the `NAME=value` words of every name it expands appended, transitively, and the names among them the line never assigns."""
-    seen, outside = set(), set()
+    seen: set[Any] = set()
+    outside: set[Any] = set()
     while names := set(re.findall(r"\$\{?([A-Za-z_]\w*)", text)) - seen:
         seen |= (values := {n: _assignment_values(n, cmd) for n in sorted(names)}).keys()
         outside |= {n for n, v in values.items() if not v}

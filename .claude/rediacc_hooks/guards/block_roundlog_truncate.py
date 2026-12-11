@@ -43,7 +43,7 @@ import os
 import re
 import textwrap
 import types
-from typing import NamedTuple
+from typing import Any, NamedTuple
 
 from rediacc_hooks import hookio, shellscan
 from rediacc_hooks.guards import _write_rules, tables
@@ -658,12 +658,14 @@ def _record_truncates(write, cwd):
     if write.how in ("redirect", "append"):
         if re.fullmatch(r"\d+|-", write.word):
             return False
-        names = _names_log
+        names: Any = _names_log
     else:
         directory = shellscan._run_directory(write.run, cwd)
 
-        def names(word):
+        def names_in(word):
             return _names_log(word, directory)
+
+        names = names_in
 
     # A `for` variable is each word of its list (operator ruling 2026-12-07); an assigned one is the walk's expanded record, and a log is matched by basename, so an unknown name stays unread (no protected directory anchors it).
     return names(write.word) or _write_rules.may_land(

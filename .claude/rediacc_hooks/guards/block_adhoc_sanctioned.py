@@ -33,7 +33,7 @@ DEFECT = ("shellscan._strip_heredocs(cmd)", "shellscan.scan_target(cmd)")
 # DERIVED FROM THIS SCRIPT'S OWN LOCATION, not from CLAUDE_PROJECT_DIR. That variable is set by the agent harness and is ABSENT in CI and in a bare shell, where the fallback `.` made the registry unfindable -- and this guard fails open by design, so it silently allowed every banned command. Its own controls caught it, but only once they ran somewhere without the variable.
 LIB = hookio.repo_root() / ".claude" / "hooks" / "lib"
 
-_REGISTRY = []
+_REGISTRY: list = []
 
 
 def _registry():
@@ -46,6 +46,8 @@ def _registry():
     path = LIB / "sanctioned.py"
     try:
         spec = importlib.util.spec_from_file_location("sanctioned", str(path))
+        if spec is None or spec.loader is None:
+            raise ImportError(str(path))
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
     except Exception:

@@ -17,6 +17,7 @@ The duration is read the way `sleep` reads it: every operand is summed, each wit
 import ast
 import math
 import re
+from typing import Any
 
 from rediacc_hooks import hookio, shellscan
 from rediacc_hooks.guards import tables
@@ -122,7 +123,11 @@ def _literal_text(node, assigned):
     parts = []
     for sub in ast.walk(node):
         if isinstance(sub, (ast.List, ast.Tuple)):
-            items = [e.value for e in sub.elts if isinstance(e, ast.Constant)]
+            items = [
+                e.value
+                for e in sub.elts
+                if isinstance(e, ast.Constant) and isinstance(e.value, (str, bytes))
+            ]
             if len(items) == len(sub.elts) and all(isinstance(i, (str, bytes)) for i in items):
                 parts.append(" ".join(i.decode() if isinstance(i, bytes) else i for i in items))
         elif isinstance(sub, ast.Constant) and isinstance(sub.value, (str, bytes)):
@@ -145,7 +150,7 @@ def _executed(text):
         for n in ast.walk(tree)
     ):
         return text
-    assigned = {}
+    assigned: dict[Any, Any] = {}
     for n in ast.walk(tree):
         if (
             isinstance(n, ast.Assign)
@@ -358,7 +363,7 @@ def _data_bodies(cmd, cwd, runs):
     A body is data when exactly one run reads it and that run is `cat`/`tee` writing it to a file or a script an interpreter runs BY PATH (`_reads_as_data`). Nothing is data when any run could execute text: a shell, `source`, `eval`, `xargs`, a remote runner, or a script run by its shell (`bash x.sh`, `./x.sh`), so `cat > x.sh <<EOF` followed by `bash x.sh` is still read."""
     if _runs_text(cmd, cwd, runs):
         return set()
-    readers = {}
+    readers: dict[Any, Any] = {}
     for r in runs:
         for stage in r.feed_stages:
             if stage.kind == "data":

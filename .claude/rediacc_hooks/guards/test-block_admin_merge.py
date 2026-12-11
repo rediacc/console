@@ -417,8 +417,8 @@ VM_CASES = [
     ("an unknown head sha is refused", True, True, False, "refused"),
 ]
 vm_verdicts = set()
-for name, cli, receipt, sent, want in VM_CASES:
-    vm_root, vm_sha = _vm_world(cli, receipt)
+for name, cli, has_receipt, sent, want in VM_CASES:
+    vm_root, vm_sha = _vm_world(cli, has_receipt)
     rc, err = run(
         MERGE,
         "A VM fixture names no plan.",

@@ -14,6 +14,7 @@ import pathlib
 import sys
 import tempfile
 import time
+from typing import Any
 
 import _hookpath
 
@@ -68,7 +69,7 @@ def _run(tmp, state, argv=(STEM,), payload=None, owed_ok_age_s=None):
 
 
 # (label, state, refused, stderr needle, extra arguments)
-CASES = [
+CASES: list[Any] = [
     ("staffing owed", {"order": ORDER}, True, "STAFF READY WORK", {}),
     ("nothing owed", {"order": ""}, False, "", {}),
     ("paused", {"order": ORDER, "paused": True}, False, "", {}),
