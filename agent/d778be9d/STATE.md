@@ -1,21 +1,23 @@
-## SESSION d778be9d 2026-12-11T07:05:32Z
+## SESSION d778be9d 2026-12-11T09:57:19Z
 
-Updated 2026-12-11T07:05Z. Development tree, branch 1121-1, PR #607. Operator present.
+Updated 2026-12-11T10:01Z. Development tree, branch 1121-1, PR #607. Operator away since 09:55Z (/afk).
 
 ## Big pieces
-- Writer chains and verification floor (PLAN-writer-chains-and-floor.md; rule in CLAUDE.md 99073f35fc): code queued in land entries 1313-1316, 1322, 1325, 1342; resume-the-author Stop check in progress (writer a995abd90368a30bc); WC8 and WC10 not started.
-- Land batch speed (#1ced6044): halving blame, generate cascade, greens-only carry (ASKED:2026-12-11T06:4xZ) and CPU weight queued in entries 1339, 1341, 1343.
-- Machine access and settings UI waves queued (entries 1306, 1323, 1330, 1333, 1336-1338).
-
-## Delegated
-- a995abd90368a30bc, #0cc89d0d: resume-the-author Stop check, wl_checks.py; accept test_wl_standdown_red_unrouted.py.
-- ac6b281ee5410bd04, #46a06584: casing check review findings d38dc677.1/.2.
+- Stop-hook background wait: 716afc0428 committed; FLOOR kept and area-deferred leases noted (entry 1359), stop-driven tests (1356), queued-repair coverage (1357).
+- One landing per checkout (ruling ASKED:2026-12-11T09:27Z, #9c0929c3): afed0fa34a, entry 1358.
+- Machine-access wave: MA1 ticked c24a36cb74; MA12/MA13 area repairs entries 1362, 1363; MA17 writer aa0daa1447095ee4a (#c1fef286) finishing AWS/Azure live fetch and typed fields.
 
 ## Owed ticks
-- PLAN-machine-access-approvals.md#519140e4 tickable now (#66c17a32); others after their entries land (#305d5f3d, #446f598e, #41386289).
+- PLAN-machine-access-approvals.md: a155e780 (MA4, judge downgrade #afb9d95d), 83545a1f, 928bb627 (after 1362), 75213c39 (after 1363), 30d68ed2 (writer above).
+- PLAN-writer-chains-and-floor.md: a92f8fe9, f058bf50 (WC7 landed 80951cd9).
+- PLAN-local-load-github-feed.md 83d449c6 90dddc59 214adf04 441d34c4; PLAN-run-animations.md c8518be3 455c78fe; PLAN-openbao-migration.md ff609af5 f73dfd6b; PLAN-sma-command-knowledge.md cf6c3bef; PLAN-ui-defect-classes.md 91d0fc23; PLAN-vscode-browser-exposure.md 991eacb0; PLAN-sma-executor-cost.md 1b41043d. Each: `worklist.py --box-judge d778be9d <plan> <sig> --write`; the rest are listed by `worklist.py --box-audit d778be9d`.
+
+## Overnight
+- Landed: family:ci-gate repair 96e5d0cd45, doorbell fix 1b5461a2, MA4 leases 1351 and 1368, account app.ts format f52edf98, WC7 resume-the-author check.
+- Decided under rule 2: bench and hostinger holds re-anchored on lease 1387 (#2be5a381, #c6f369b4); hand-written onboarding locales go through naturalization (#6c2bb8db). No [?] parked.
 
 ## Next action
-1. Tick the warning-bar box (#66c17a32) through --plan-investigate and --plan-tick.
-2. Fix LAND_HELP "no bisect" with its test (#00991fb0).
-3. Push is 12 days overdue: fix the ci:quick preflight reds, get a receipt, push.
-4. Conditions: bench #cd68042c and hostinger #b729370c hold until entries 1310 and 1316 land; the OpenBao argv repair landing (/tmp/land-1364.log) closes family:ci-gate.
+1. Run `worklist.py --box-judge d778be9d <plan> <sig> --write` for each owed box above and commit the rows.
+2. As entries 1355-1363 land: tick SU8c, MA12, MA13; release the bench and hostinger holds and run `./run.sh worktree proof cycle --me d778be9d --targets hostinger,bench`.
+3. Start the onboarding locale naturalization writer after entry 1362 lands.
+4. Backup push: ci:quick receipt, then push.
