@@ -28,6 +28,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from typing import Any
 
 # The API the verb (`worklist.py --box-judge`, BB5) and the landing step (`land --all`, BB6) call.
 __all__ = [
@@ -310,7 +311,9 @@ def build_input(
     """The judge's input for one box: the Owns-limited diff of `commits`, the outside names, the clipped Accept results, and the diff cut to fit `cap` with CUT_MARK where it was cut."""
     owns = box_globs(block, plan_owns)
     pats = _owns_patterns(owns)
-    diffs, outside, parts = [], [], []
+    diffs: list[Any] = []
+    outside: list[Any] = []
+    parts: list[Any] = []
     for landed in commits:
         diff, out, out_rel, reported = _commit_parts(landed, pats)
         if diff:
@@ -320,7 +323,8 @@ def build_input(
     full = "\n".join(diffs)
     # An Owns-limited diff with no added line shows the model nothing to anchor a clause on (FD4, bca672536c, served its box wholly outside the box's Owns and came back 0/3 unverifiable), so every outside file is shown; otherwise only the files a commit's `Owns-Reported:` trailer names.
     every = not _has_added_line(full)
-    out_diffs, shown_outside = [], []
+    out_diffs: list[Any] = []
+    shown_outside: list[Any] = []
     for landed, out_rel, reported in parts:
         names = out_rel if every else reported
         if not names:
@@ -535,7 +539,7 @@ def run_accepts(root, commands, given=None, timeout_s=ACCEPT_TIMEOUT_S):
 def anchor_in_diff(anchor, anchors) -> bool:
     """Whether `anchor` (`path:line` or `path:line-line`) starts on a line the supplied diff shows."""
     m = _ANCHOR_RE.match(str(anchor or ""))
-    return bool(m) and (m.group(1), int(m.group(2))) in anchors
+    return m is not None and (m.group(1), int(m.group(2))) in anchors
 
 
 def validate(answer):
@@ -551,7 +555,7 @@ def validate(answer):
         if not (
             isinstance(row, dict)
             and isinstance(row.get("clause"), str)
-            and row.get("clause").strip()
+            and str(row.get("clause")).strip()
             and row.get("state") in STATES
             and isinstance(row.get("anchor", ""), str)
             and row.get("owed", "code") in OWED
