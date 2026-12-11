@@ -17,6 +17,7 @@ import sys
 import time
 
 import pytest
+import wl_checks
 import wl_ci
 import wl_standdown
 import worklist_messages as M
@@ -404,6 +405,29 @@ def test_130_an_unreadable_lookup_blocks_rather_than_passing_quietly(wl):
     )
     wl.stem(".cistate-deadbeef").unlink(missing_ok=True)
     cichk(wl, "blindness is its own verdict", "yes", "PR CI-status lookup failed")
+
+
+def test_130b_a_github_5xx_is_an_outage_advisory_not_a_hook_bug(wl):
+    """2026-12-11: one gateway timeout blocked a stop as "THIS IS A HOOK BUG". A 5xx that survives the retry names the outage and does not block; the 4xx of test_130 still blocks."""
+    ci_setup(wl)
+    write_exec(
+        wl.base / "binonly" / "gh",
+        '#!/bin/bash\necho "gh: HTTP 504" >&2\nexit 1\n',
+    )
+    wl.stem(".cistate-deadbeef").unlink(missing_ok=True)
+    got = ci_run(wl)
+    assert "HOOK BUG" not in got.out, "a 504 still blocks as a hook bug: %s" % got.out[:400]
+    assert "lookup failed" not in got.out, "a 504 still blocks: %s" % got.out[:400]
+    assert "GitHub is unavailable (HTTP 504)" in got.out + got.err, (
+        "the outage is not named anywhere: %s" % got.out[:400]
+    )
+
+
+def test_130c_gh_outage_names_only_a_retried_5xx():
+    assert wl_checks.gh_outage("gh: HTTP 504") == "HTTP 504"
+    assert wl_checks.gh_outage("gh: HTTP 401: Bad credentials") == ""
+    assert wl_checks.gh_outage("could not resolve to a Repository") == ""
+    assert wl_checks.gh_outage("graphql response had no pullRequests.nodes") == ""
 
 
 def test_131_two_live_sessions_mean_silence(wl):

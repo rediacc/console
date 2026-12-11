@@ -40,6 +40,7 @@ import wl_deflect
 import wl_effort
 import wl_effort_tune
 import wl_feedback_triage
+import wl_gh
 import wl_git
 import wl_hints
 import wl_histfirst
@@ -96,6 +97,17 @@ def note_read_failure(site: str, exc: BaseException) -> None:
     text = "%s: %s" % (type(exc).__name__, exc)
     # Room for the exception, a path and the parser's reason whole (a long temp root pushed `rediacc-landing.json` past a 160-character cut); past that, head and tail rather than the head alone.
     READ_FAILURES[site] = text if len(text) <= 400 else text[:240] + "..." + text[-157:]
+
+
+def gh_outage(detail: str) -> str:
+    """The outage's name ("HTTP 504") when a lookup's failure text is a transient GitHub 5xx that wl_gh already retried, else "". A 4xx, an auth failure, a timeout and a parse failure return "" and keep the blocking text: only a named outage is downgraded, and it is still said out loud through the `check-read-failed` advisory."""
+    try:
+        if not wl_gh.gh_retry_module().is_transient(detail or ""):
+            return ""
+    except Exception:
+        return ""
+    m = re.search(r"HTTP 5\d\d", detail or "", re.IGNORECASE)
+    return m.group(0).upper() if m else "a 5xx"
 
 
 # GUARDED for the same reason: an unimportable ruling module must restore the behaviour checks had before rulings existed (every subject fires), never take the hook down (agent/plans/PLAN-stop-hook-rulings-campaign.md section 2).
@@ -7412,7 +7424,10 @@ def _stop_ci_queue(ns):
         else:
             vadd("pr-stale", False, M.V_PR_STALE % fdetail)
     elif fstate == "unreadable":
-        vadd("pr-unreadable", True, M.V_PR_UNREADABLE % fdetail)
+        if gh_outage(fdetail):
+            note_read_failure("pr-freshness", RuntimeError(M.N_GH_OUTAGE % gh_outage(fdetail)))
+        else:
+            vadd("pr-unreadable", True, M.V_PR_UNREADABLE % fdetail)
     if qstate == "saturated" and qdetail:
         queue_note = M.N_CI_QUEUE % (
             qdetail.get("ref", "?"),
@@ -7504,7 +7519,9 @@ def _stop_ci_queue(ns):
         )
     except Exception as exc:
         cistate, cidetail = "unreadable", "%s: %s" % (type(exc).__name__, str(exc)[:120])
-    if cistate == "unreadable":
+    if cistate == "unreadable" and gh_outage(cidetail):
+        note_read_failure("pr-ci-status", RuntimeError(M.N_GH_OUTAGE % gh_outage(cidetail)))
+    elif cistate == "unreadable":
         vadd("ci-unreadable", True, M.V_CI_UNREADABLE % cidetail)
     elif cistate == "cancelled":
         # Blocking contexts cancelled with nothing failing. wl_ci renders the attributed cause and returns "" for superseded/unknown, which stay silent (test_122).

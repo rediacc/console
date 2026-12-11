@@ -236,6 +236,11 @@ V_ADHOC_WATCH = (
     "script."
 )
 
+N_GH_OUTAGE = (
+    "GitHub is unavailable (%s) after a retry, so this stop could not read the PR; "
+    "the check is blind for this stop only and runs again on the next one."
+)
+
 V_CI_UNREADABLE = (
     "THIS IS A HOOK BUG: the PR CI-status lookup failed (%s), so that check is "
     "blind. It blocks rather than passing quietly, per no-escape-hatch. If `gh` "
