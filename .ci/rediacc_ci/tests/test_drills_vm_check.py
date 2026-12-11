@@ -8025,6 +8025,26 @@ def test_vm_legs_mode_reads_the_queue_settings(tmp_path: pathlib.Path) -> None:
     assert any("expected local|compare|github" in p for p in problems), problems
 
 
+def test_vm_legs_mode_fails_closed_to_local_when_the_reader_will_not_import(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Review 355cb905.2: a settings reader that cannot load answers no setting, so every external leg runs here (`local`), never the permissive `github`, and the failure is named. CONTROL: the same root with the reader importable answers the default `github`."""
+    assert REAL_VM_LEGS_MODE(tmp_path) == (receipt_mod.VM_LEGS_GITHUB, [])
+    real = vm_check.importlib.import_module
+
+    def broken(name: str, *args: Any, **kw: Any) -> Any:
+        if name == "wl_planqueue":
+            raise ImportError("planted: no module named wl_planqueue")
+        return real(name, *args, **kw)
+
+    monkeypatch.setattr(vm_check.importlib, "import_module", broken)
+    mode, problems = REAL_VM_LEGS_MODE(tmp_path)
+    assert mode == receipt_mod.VM_LEGS_LOCAL
+    assert len(problems) == 1, problems
+    assert "planted: no module named wl_planqueue" in problems[0]
+    assert "every external leg runs here" in problems[0]
+
+
 def test_vm_legs_local_skips_no_external_leg(
     tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -8109,6 +8129,25 @@ def test_the_printed_only_command_runs_cold_and_ends_the_deferral(
     assert receipt_mod.admit(
         world.root, TREE, DIGEST, {"renet"}, stand_in=lambda _r: "never asked"
     ).ok
+
+
+def test_an_only_run_of_a_deferred_leg_is_refused_before_the_fleet_when_teardown_left_resources(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Review 355cb905.1: a VERIFIED receipt whose teardown left resources takes no `--only` merge, so the `--only <leg>` run is refused before any fleet work (`_only_refusal` asks `vm_tier.only_base_refusal`), not after an `ops up --force`. CONTROL: the same receipt with a clean teardown starts the leg (the case above)."""
+    _mode(monkeypatch, receipt_mod.VM_LEGS_GITHUB)
+    world = make_world(tmp_path)
+    rc, out, _receipt = run_areas(tmp_path, monkeypatch, world, {"multi-vm"})
+    assert rc == vm_check.EXIT_VERIFIED, out
+    dirty = {**archived(world), "teardown": {"ok": False, "leftovers": ["fork x"]}}
+    receipt_mod.write(world.root, dirty)
+    calls = len(world.calls)
+    rc, out = run_merge(tmp_path, world, "--only", "multi-machine-11")
+    assert rc == vm_check.EXIT_NOT_VERIFIED, out
+    assert "--only refused before touching any fleet" in out, out
+    assert "teardown left resources behind" in out, out
+    assert not [c for c in world.calls[calls:] if c[:2] == ["bash", "-c"]], "no leg ran"
+    assert archived(world) == dirty
 
 
 def test_vm_legs_compare_runs_the_leg_and_lists_it_for_the_ready_flip(

@@ -840,13 +840,13 @@ def area_shortfall(results: Mapping[str, Mapping[str, Any]]) -> list[str]:
 
 
 def vm_legs_mode(root: pathlib.Path) -> tuple[str, list[str]]:
-    """(the `vm_legs` mode, problems) from agent/plans/QUEUE.md `## Settings` in the checkout at `root`, read by the one settings reader (`wl_planqueue.settings_for`). A setting the reader doubts is its default, `github`, with the problems it named; a reader that will not import is `github` too, said as a problem."""
+    """(the `vm_legs` mode, problems) from agent/plans/QUEUE.md `## Settings` in the checkout at `root`, read by the one settings reader (`wl_planqueue.settings_for`). A setting the reader doubts is its default, `github`, with the problems it named. A reader that will not import answers no setting at all, so the run fails closed to `local` (every external leg runs here), said as a problem (review 355cb905.2)."""
     try:
         paths.on_sys_path(paths.hooks_stop_dir())
         pq = importlib.import_module("wl_planqueue")
     except ImportError as exc:
-        return receipt_mod.VM_LEGS_GITHUB, [
-            "the settings reader wl_planqueue could not import (%s), so vm_legs is its default, github"
+        return receipt_mod.VM_LEGS_LOCAL, [
+            "the settings reader wl_planqueue could not import (%s), so vm_legs reads nothing and every external leg runs here (local)"
             % exc
         ]
     got, problems = pq.settings_for(root)
@@ -2719,7 +2719,8 @@ class VmCheck:
             and named
             and set(named) <= set(receipt_mod.deferred_rows(base))
         ):
-            return ""
+            # The merge's own admission rule, asked before the fleet (review 355cb905.1): a VERIFIED receipt whose teardown left resources takes no merge.
+            return receipt_mod.only_base_refusal(base, named) or ""
         if base.get("status") == receipt_mod.NOT_VERIFIED:
             refused = leg_rerun_refusal(base)
             if refused is not None:
