@@ -1587,8 +1587,8 @@ def render_ready(ready, skipped, round_id) -> str:
     """The `<survey stem>-ready.md` text: every `[writer]` box of the Promoted plans with the mechanical verdict, the ready ones first, then the boxes a lease binding holds in two tables (`## IN-FLIGHT`, `## LANDED-AWAITING-TICK`, from each Skip's `state`; agent/plans/PLAN-box-lease-binding.md D3), then each other held one with the reason `ready_boxes` gives."""
     import wl_boxaudit as BA
 
-    bound = {BA.IN_FLIGHT: [], BA.LANDED_AWAITING_TICK: []}
-    held = []
+    bound: dict[Any, list[Any]] = {BA.IN_FLIGHT: [], BA.LANDED_AWAITING_TICK: []}
+    held: list[Any] = []
     for k in skipped:
         bound.get(getattr(k, "state", ""), held).append(k)
     lines = [
@@ -2927,7 +2927,7 @@ def start_round(
             exc,
             "the round is recorded with no open_sig, which the next round reads as moved",
         )
-    extra = {"ready_error": ready_error} if ready_error else {}
+    extra: dict[str, Any] = {"ready_error": ready_error} if ready_error else {}
     if sig_error:
         extra["sig_error"] = sig_error
     sets_file = sets_path_for(survey)
