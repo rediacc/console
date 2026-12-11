@@ -7401,3 +7401,18 @@ def test_an_unreadable_queue_refuses_batch_all_rather_than_landing_blind(
     assert lease.cmd_land(["--batch-all", "--all", "--me", "feedface"]) == 1
     assert landed == []
     assert "boom" in capsys.readouterr().err
+
+
+def test_lease_unlanded_reads_a_lease_whose_trees_hold_nothing_as_landed(repo, tmp_path):
+    """Review a6d93bac.1: the real reader, no monkeypatch. A record whose tree is gone is `[]` (landed, a definite answer); no record, and a record that cannot be parsed, are None (the caller reads the plain history)."""
+    records = repo / ".git" / "rediacc-worktrees"
+    records.mkdir(parents=True, exist_ok=True)
+    head = sh(repo, "rev-parse", "HEAD")
+    gone = {"id": "gone1", "path": str(tmp_path / "no-such-tree"), "base": {".": head}}
+    (records / "gone1.json").write_text(json.dumps(gone))
+    assert run.lease_unlanded(repo, "gone1") == [], "every repo holds nothing: landed"
+    assert run.lease_unlanded(repo, "absent1") is None, "no record: the reader cannot say"
+    (records / "broken1.json").write_text("{not json")
+    assert run.lease_unlanded(repo, "broken1") is None, (
+        "an unparsable record: the reader cannot say"
+    )
