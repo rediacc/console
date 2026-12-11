@@ -3469,8 +3469,11 @@ def standing_review_writer(items, session_id, own_agents):
     return ""
 
 
+RESUME_AUTHOR_SHA_RE = re.compile(r"[0-9a-f]{7,64}")
+
+
 def collected_landed(common):
-    """`{landed sha: lease id}` from gc's `rediacc-lease-collected.jsonl` under `common`. No file is {}; a line that is not a JSON object raises naming the file and line, so the stop names it."""
+    """`{landed sha: lease id}` from gc's `rediacc-lease-collected.jsonl` under `common`. No file is {}; a line that is not a JSON object, a landed sha that is not hex (it becomes a file name under the review folder) or a landed list with no lease id raises naming the file and line, so the stop names it."""
     path = pathlib.Path(common) / RESUME_AUTHOR_COLLECTED
     try:
         text = path.read_text(encoding="utf-8")
@@ -3487,8 +3490,15 @@ def collected_landed(common):
         if not isinstance(row, dict):
             raise TypeError("%s line %d is not a JSON object" % (path, number))
         for sha in row.get("landed") or ():
-            if isinstance(sha, str) and sha and row.get("id"):
-                out[sha] = str(row["id"])
+            if not (isinstance(sha, str) and RESUME_AUTHOR_SHA_RE.fullmatch(sha)):
+                raise ValueError(
+                    "%s line %d names a landed sha that is not hex (%r)" % (path, number, sha)
+                )
+            if not row.get("id"):
+                raise ValueError(
+                    "%s line %d lists landed %s with no lease id" % (path, number, sha[:12])
+                )
+            out[sha] = str(row["id"])
     return out
 
 
@@ -3514,8 +3524,7 @@ def author_deferral(entry, lq):
 
 def _resume_answered(target, when, sends):
     return bool(target) and any(
-        _red_same_agent(to, target) and any(t >= when - 1 for t in times)
-        for to, times in sends.items()
+        _red_same_agent(to, target) and any(t >= when for t in times) for to, times in sends.items()
     )
 
 

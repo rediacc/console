@@ -264,3 +264,23 @@ def test_a_report_fold_names_the_author_over_the_items_own_worker() -> None:
 
 def test_control_without_a_fold_the_items_worker_stays_the_author() -> None:
     assert K.lease_authors([WRITER_ITEM], [LEASE], SESSION)[LEASE][0] == AUTHOR
+
+
+def test_a_send_just_before_the_deferral_answers_nothing() -> None:
+    """Review 9fdda41f.1: only a send at or after the deferral silences its row."""
+    just_before = {AUTHOR: [_epoch(DEFERRED_AT) - 0.5]}
+    assert len(_rows(deferred=_deferred(), sends=just_before)) == 1
+    assert _rows(deferred=_deferred(), sends={AUTHOR: [_epoch(DEFERRED_AT)]}) == []
+
+
+def test_a_collected_row_with_a_path_like_sha_or_no_id_raises(tmp_path) -> None:
+    """Reviews 9fdda41f.2 and .3: the sha names a file under the review folder, and a row with no id would drop its commits unseen."""
+    ledger = tmp_path / "rediacc-lease-collected.jsonl"
+    ledger.write_text('{"id": "x", "landed": ["../../etc/passwd"]}\n')
+    with pytest.raises(ValueError, match="not hex"):
+        K.collected_landed(tmp_path)
+    ledger.write_text('{"landed": ["%s"]}\n' % SHA)
+    with pytest.raises(ValueError, match="no lease id"):
+        K.collected_landed(tmp_path)
+    ledger.write_text('{"id": "x", "landed": ["%s"]}\n' % SHA)
+    assert K.collected_landed(tmp_path) == {SHA: "x"}
