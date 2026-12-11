@@ -22,4 +22,4 @@ Body-Sig: 466a5dbbc22b11fd
 Anchor: in-diff
 Claim: The new exclusion `!**/private/account/web/**` silences no-d1-transaction across the whole web subtree, not just the IndexedDB call; a real D1 `transaction()` added under private/account/web/** will now go unflagged, and the liveness check only proves silence for one IndexedDB specimen.
 Class: other
-Resolution: open
+Resolution: not-a-bug | biome.json:134 excludes private/account/web/** only: that tree is the Vite browser bundle (index.html, vite.config.ts, src, public) with no D1Database, env.DB or drizzle reference; the Worker under private/account/src/** keeps the rule and its positive control | d778be9d 2026-12-11T14:19:27Z
