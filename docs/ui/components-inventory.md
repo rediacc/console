@@ -491,7 +491,7 @@ Raw grep hit counts (lines, whole tree including `components/ui`): `<table` 39, 
 ## Button (raw)
 
 - Canonical: components/ui/button.tsx
-- Duplicate files: 64
+- Duplicate files: 63
 - Grep: `grep -rlE --include=*.tsx --exclude-dir=__tests__ '<button' .` (run from `private/account/web/src`; 116 matching lines)
 - Note: raw <button; the crawl-controls fixture is excluded.
 - Duplicates:
@@ -550,7 +550,6 @@ Raw grep hit counts (lines, whole tree including `components/ui`): `<table` 39, 
   - `pages/MachineSlots.tsx`
   - `pages/MagicLinkVerify.tsx`
   - `pages/admin/Activity.tsx`
-  - `pages/approve/Approve.test.tsx`
   - `pages/console/AiChat.tsx`
   - `pages/console/ConfigEditor.tsx`
   - `pages/partner/Drill.tsx`

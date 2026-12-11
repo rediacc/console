@@ -461,7 +461,7 @@
   },
   "button": {
    "canonical": "components/ui/button.tsx",
-   "duplicate_count": 64,
+   "duplicate_count": 63,
    "duplicate_paths": [
     "components/AchievementsCard.tsx",
     "components/NoticeBell.tsx",
@@ -518,7 +518,6 @@
     "pages/MachineSlots.tsx",
     "pages/MagicLinkVerify.tsx",
     "pages/admin/Activity.tsx",
-    "pages/approve/Approve.test.tsx",
     "pages/console/AiChat.tsx",
     "pages/console/ConfigEditor.tsx",
     "pages/partner/Drill.tsx",
