@@ -6595,23 +6595,75 @@ def _receipts(gates, valid, count=None):
     return gates._replace(receipts="echo %s" % shlex.quote(json.dumps(doc)))
 
 
-def test_a_gate_with_no_matching_receipt_runs_on_the_base_and_its_reading_is_kept(repo, tmp_path):
+def test_control_a_cached_red_with_no_matching_receipt_runs_on_the_base_and_its_reading_is_kept(
+    repo, tmp_path
+):
+    """Reuse greens only (operator ruling 2026-12-11): a cached FAIL with no receipt is never carried."""
     gates, runs = fake_gates(tmp_path, rules=[SHARED, OPEN_RED], per_path=False)
-    _pair_at_head(repo, {"check:s": "ok", "check:t": "ok"})
+    _pair_at_head(repo, {"check:s": "fail", "check:t": "fail"})
     one = batch_lease(repo, "l1", {"s1.txt": "x\n"})
     _rc, lines = land_batch([one[0]], gates=_receipts(gates, ["check:other"], count=3))
-    assert runs()[0] == ["check:s"], "no receipt, so the base reads it"
+    assert runs()[0] == ["check:s"], "a red with no receipt, so the base reads it"
     assert (
-        "base: 3 trace receipt(s), 1 matching; of 2 cached gate(s) 0 may be carried, 0 read state outside the tree, 2 hold no matching receipt"
+        "base: 3 trace receipt(s), 1 matching; of 2 cached gate(s) 0 may be carried (0 of them green with no matching receipt), 0 read state outside the tree, 2 hold no matching receipt and no green reading"
         in lines
     ), lines
     assert marker_of(repo)["base_known"] == {
         "check:s": "ok",
-        "check:t": "ok",
+        "check:t": "fail",
         "check:area": "fail",
     }, (
         "check:t, untouched and unreceipted, keeps its reading; the receipt is checked when the pair is read"
     )
+
+
+def test_a_cached_green_with_no_matching_receipt_and_no_selecting_diff_is_carried(repo, tmp_path):
+    """Red first: no writer keeps the trace receipts current, so every cached gate re-ran on the base (1235 s of batch 1307); a green no diff since the marker selects is now carried."""
+    gates, runs = fake_gates(tmp_path, rules=[SHARED, OPEN_RED], per_path=False)
+    _pair_at_head(repo, {"check:s": "ok", "check:t": "fail"})
+    one = batch_lease(repo, "l1", {"s1.txt": "x\n"})
+    _rc, lines = land_batch([one[0]], gates=_receipts(gates, [], count=2))
+    assert runs() == [["check:area", "check:s"]], "carried from the base pair: no base run"
+    assert "base: every touched gate has a cached status, so no base run is made" in lines, lines
+    assert (
+        "base: 2 trace receipt(s), 0 matching; of 2 cached gate(s) 1 may be carried (1 of them green with no matching receipt), 0 read state outside the tree, 1 hold no matching receipt and no green reading"
+        in lines
+    ), lines
+
+
+def test_control_a_cached_green_with_no_receipt_whose_gate_a_diff_selects_runs_on_the_base(
+    repo, tmp_path
+):
+    gates, runs = fake_gates(tmp_path, rules=[SHARED, OPEN_RED], per_path=False)
+    _pair_at_head(repo, {"check:s": "ok"})
+    (repo / "s2.txt").write_text("moved\n")
+    sh(repo, "add", "--", "s2.txt")
+    sh(repo, "commit", "-q", "-m", "chore: s2 after the marker", "--", "s2.txt")
+    one = batch_lease(repo, "l1", {"s1.txt": "x\n"})
+    _rc, lines = land_batch([one[0]], gates=_receipts(gates, [], count=0))
+    assert runs()[0] == ["check:s"], "the diff since the marker selects check:s: a base run"
+    assert any("(1 of them green with no matching receipt)" in line for line in lines), (
+        "carried past the receipt, then dropped by the diff that selects it"
+    )
+
+
+def test_control_a_cached_green_with_no_receipt_reading_outside_state_runs_on_the_base(
+    repo, tmp_path
+):
+    fake, runs = fake_gates(tmp_path, rules=[SHARED, OPEN_RED], per_path=False)
+    _carry_rules(repo, env_gates=["check:s"])
+    _pair_at_head(repo, {"check:s": "ok"})
+    one = batch_lease(repo, "l1", {"s1.txt": "x\n"})
+    doc = {"receipts": 0, "valid": [], "stale": {}}
+    gates = run.GateCommands(
+        fake.select, fake.only, receipts="echo %s" % shlex.quote(json.dumps(doc))
+    )
+    _rc, lines = land_batch([one[0]], gates=gates)
+    assert runs()[0] == ["check:s"], "a gate reading state outside the tree is never carried"
+    assert any(
+        "(0 of them green with no matching receipt), 1 read state outside the tree" in line
+        for line in lines
+    ), lines
 
 
 def test_control_a_receipted_gate_is_carried_while_the_estate_path_checkers_read_red(

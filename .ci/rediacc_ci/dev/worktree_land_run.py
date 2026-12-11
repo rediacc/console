@@ -4179,13 +4179,25 @@ def _batch_base(gates, lock, run, marker, touched, live) -> BaseRead:
             carried, uncached_why = uncached, "read state outside the tree"
         else:
             carried, uncached_why = land_delta.unreceipted(marker, uncached, receipted)
+            # Reuse greens only (operator ruling 2026-12-11): no writer keeps the trace receipts current, so every cached gate re-ran on the base (1235 s of batch 1307). A cached PASS with no receipt is carried anyway: `valid_base` still drops it when a diff since the marker selects its gate, and a gate reading state outside the tree (`uncached`) is never carried. A cached FAIL with no receipt runs again.
+            read = marker.base_known if marker.base_sha else marker.known
+            greens = frozenset(
+                g for g in carried - uncached if read.get(g) == land_delta.GREEN_STATUS
+            )
+            carried -= greens
+            if greens:
+                uncached_why = (
+                    "read state outside the tree (%d) or hold no trace receipt matching their lock entry and leaf closure and no green reading (%d)"
+                    % (len(cached & uncached), len(cached & (carried - uncached)))
+                )
             emit(
-                "base: %d trace receipt(s), %d matching; of %d cached gate(s) %d may be carried, %d read state outside the tree, %d hold no matching receipt"
+                "base: %d trace receipt(s), %d matching; of %d cached gate(s) %d may be carried (%d of them green with no matching receipt), %d read state outside the tree, %d hold no matching receipt and no green reading"
                 % (
                     count,
                     len(receipted),
                     len(cached),
                     len(cached - carried),
+                    len(greens),
                     len(cached & uncached),
                     len(cached & (carried - uncached)),
                 )
