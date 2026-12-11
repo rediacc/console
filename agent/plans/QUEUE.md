@@ -36,7 +36,7 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 - Branch: 1121-1, PR #607 open.
 - Landing tree: branch 1104-1, PR #605 merged.
 - Development tree: branch 1121-1, draft PR #607 open.
-- Live plans (178):
+- Live plans (179):
   - agent/plans/PLAN-ciquick-cpu.md -- 31 of 38 boxes ticked, the PR body's `Plan:` line
   - agent/plans/PLAN-backup-program.md -- 190 of 192 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
   - agent/plans/PLAN-sandbox-tenant-separation.md -- 7 of 8 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
@@ -215,30 +215,31 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - agent/plans/PLAN-openbao-migration.md -- 2 of 10 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
   - agent/plans/PLAN-local-load-github-feed.md -- 5 of 12 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
   - agent/plans/PLAN-machine-access-approvals.md -- 0 of 29 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
+  - agent/plans/PLAN-writer-chains-and-floor.md -- 0 of 10 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
 - Work outside the live plans (5 epic(s)):
   - epic 9f92c43e, plan agent/plans/PLAN-stop-hook-rulings-campaign.md, outside the set, 1 commit(s) on the branch, 0 open item(s): agent tooling: ci-trace follows any workflow, /wisdom questions the session own conduct
   - epic 79b7e92e, no plan, 4436 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
   - epic 422370f4, no plan, 1 commit(s) on the branch, 0 open item(s): Java4Shell CVE-2026-114938 triage (hostinger + templates)
-  - epic a43284ad, no plan, 1331 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
+  - epic a43284ad, no plan, 1340 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
   - epic 7d163780, no plan, 6 commit(s) on the branch, 0 open item(s): fork-upgrades program: plans and program folder for fork-based upgrades and fixes (detection, rehearsal, apply, approvals, secrets, security now)
-- Writers: 1 live (session d778be9d): worker:a54fbc9746ccd086e.
-- Leased items: 55: #02b7f202 (worker:land:d778be9d-1352, d778be9d), #05ee76c5 (worker:land:d778be9d-1350, d778be9d), #0f4a7896 (worker:land:d778be9d-1349, d778be9d), #0f932c74 (worker:land:d778be9d-1277, d778be9d), #10097518 (worker:land:d778be9d-1350, d778be9d), #12a74e2b (worker:land:d778be9d-848, d778be9d), #185cdef2 (worker:land:d778be9d-1339, d778be9d), #208190cb (worker:land:d778be9d-848, d778be9d), #2194069c (worker:land:d778be9d-1296, d778be9d), #21f43fee (worker:land:d778be9d-1348, d778be9d), #311e140d (worker:land:d778be9d-1288, d778be9d), #321dc026 (worker:land:d778be9d-1056, d778be9d), and 43 more.
+- Writers: 2 live (session d778be9d): worker:a0f721e4eb4819c0c, worker:a210417757aeb5353.
+- Leased items: 69: #02b7f202 (worker:land:d778be9d-1352, d778be9d), #05ee76c5 (worker:land:d778be9d-1367, d778be9d), #0f4a7896 (worker:land:d778be9d-1372, d778be9d), #0f932c74 (worker:land:d778be9d-1277, d778be9d), #12a74e2b (worker:land:d778be9d-848, d778be9d), #1533e3ac (worker:land:d778be9d-1367, d778be9d), #185cdef2 (worker:land:d778be9d-1339, d778be9d), #18dfdf2d (worker:land:d778be9d-1375, d778be9d), #1bc90d9f (worker:land:d778be9d-1354, d778be9d), #208190cb (worker:land:d778be9d-848, d778be9d), #21875cae (worker:land:d778be9d-1372, d778be9d), #2194069c (worker:land:d778be9d-1296, d778be9d), and 57 more.
 - Next plan: agent/plans/PLAN-cli-approval-tap.md, Generated entry 1 (every Promoted plan is live work already); starts once it is promoted into ## Promoted, beside the live plans.
 - Promoted readings (runtime, from the judgment and progress ledgers and the box ledger history):
-  - Open boxes wait on: code 401, live run 345, done but not ticked 2, time 19, operator 31, GitHub 41, unsure 6.
-  - Partly done: 7 open boxes with landed parts (7 parts landed), 0 of them waiting only on a live run (0 parts owed).
-  - Pace, last 24 hours to the newest tick (2026-12-10T17:17Z): 60 ticked, 40 added.
-  - Pace, last 7 days to the newest tick (2026-12-10T17:17Z): 422 ticked, 576 added.
-  - 10-day pace of the Promoted plans, to the newest tick (2026-12-10T17:17Z): 86 ticked/day, 99 added/day, net -12/day.
-  - Estimated completion: no net date, the queue is growing (adding 99 boxes/day, ticking 86/day).
-  - Estimated completion at the ticking pace alone: 2026-12-20 (845 open boxes at 86 ticked/day).
-  - Leases open: 74 (1 with a live writer; gc reading as of 2026-12-11T03:50Z, 10m old).
-  - Leases finished and waiting to land (not queued, deferred or held): 7.
-  - Leases in the landing queue: 26 (17 pending, 9 running).
-  - Leases deferred by a landing batch: 28 (needs hand resolution 14, batch refused before picking 7, held 3, waits on another lease 3, open area 1).
+  - Open boxes wait on: code 411, live run 345, done but not ticked 2, time 19, operator 31, GitHub 41, unsure 6.
+  - Partly done: 8 open boxes with landed parts (8 parts landed), 0 of them waiting only on a live run (0 parts owed).
+  - Pace, last 24 hours to the newest tick (2026-12-10T17:17Z): 60 ticked, 50 added.
+  - Pace, last 7 days to the newest tick (2026-12-10T17:17Z): 422 ticked, 586 added.
+  - 10-day pace of the Promoted plans, to the newest tick (2026-12-10T17:17Z): 86 ticked/day, 100 added/day, net -13/day.
+  - Estimated completion: no net date, the queue is growing (adding 100 boxes/day, ticking 86/day).
+  - Estimated completion at the ticking pace alone: 2026-12-20 (855 open boxes at 86 ticked/day).
+  - Leases open: 84 (0 with a live writer; gc reading as of 2026-12-11T05:51Z, 3m old).
+  - Leases finished and waiting to land (not queued, deferred or held): 6.
+  - Leases in the landing queue: 34 (34 pending, 0 running).
+  - Leases deferred by a landing batch: 31 (needs hand resolution 15, batch refused before picking 7, held 3, waits on another lease 3, open area 2, other 1).
   - Leases held, do not land: 9.
-  - Leases collectable by gc: 2.
-  - Oldest finished lease waiting to land: d778be9d-661, 4d 22h since its writer finished.
+  - Leases collectable by gc: 0.
+  - Oldest finished lease waiting to land: d778be9d-661, 5d 0h since its writer finished.
   - PLAN-ciquick-cpu.md: code 2, live run 5; est. done 2027-02-18 at 0.1 ticked/day.
   - PLAN-backup-program.md: code 1, GitHub 1; no recent ticks.
   - PLAN-sandbox-tenant-separation.md: operator 1; no recent ticks.
@@ -416,7 +417,8 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - PLAN-fu-docs-translation.md: code 4, live run 1; no recent ticks.
   - PLAN-openbao-migration.md: code 6, live run 1, operator 1; est. done 2027-01-19 at 0.2 ticked/day.
   - PLAN-local-load-github-feed.md: code 5, live run 1, GitHub 1; est. done 2026-12-24 at 0.5 ticked/day.
-  - PLAN-machine-access-approvals.md: code 23, live run 6; no recent ticks.
+  - PLAN-machine-access-approvals.md: code 23, live run 6; partly done 1 (0 waiting only on a live run); no recent ticks.
+  - PLAN-writer-chains-and-floor.md: code 10; no recent ticks.
 <!-- queue:inflight:end -->
 
 ## Promoted
@@ -424,8 +426,8 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
 - Plans done: 22 of 201.
-- Boxes done: 2515 of 3370 (74%).
-- Boxes open: 855.
+- Boxes done: 2516 of 3370 (74%).
+- Boxes open: 854.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -594,7 +596,7 @@ Promoted, from the plan files:
 | 163 | PLAN-run-animations.md | 30/35 | 5 open |
 | 164 | PLAN-email-templates.md | 8/10 | 2 open |
 | 165 | PLAN-box-lease-binding.md | 7/11 | 4 open |
-| 166 | PLAN-settings-ui-components.md | 0/6 | 6 open |
+| 166 | PLAN-settings-ui-components.md | 1/6 | 5 open |
 | 167 | PLAN-settings-ui-migration.md | 1/11 | 10 open |
 | 168 | PLAN-settings-ui-gates.md | 0/9 | 9 open |
 | 169 | PLAN-app-chrome.md | 7/9 | 2 open |

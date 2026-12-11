@@ -5552,17 +5552,18 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 6,
-      "done": 0,
+      "open": 5,
+      "done": 1,
       "open_sigs": [
         "00c59a6d",
         "353eada4",
         "a9d99213",
-        "db829916",
         "eda4696a",
         "ff7d7de0"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "db829916"
+      ]
     },
     "agent/plans/PLAN-settings-ui-gates.md": {
       "status": "approved",

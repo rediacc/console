@@ -29,7 +29,8 @@ Accept commands that name `npx vitest run` run as `cd private/account/web && npx
 
 ### P0: discovery
 
-- [ ] SU0 [lead] The inventory per brief Step 0: docs/ui/components-inventory.md naming, per pattern, the canonical component and every duplicating file, and the count snapshot in agent/programs/settings-ui/state/inventory-2026-12-04.json; the before screenshots of every section and tab at 1280x900 from the seeded dev portal into agent/programs/settings-ui/state/screenshots/before/. Owns (3): docs/ui/components-inventory.md, agent/programs/settings-ui/state/inventory-2026-12-04.json, agent/programs/settings-ui/state/screenshots/before/**. Control: the snapshot's raw-element counts equal a re-run grep. Accept: `test -s docs/ui/components-inventory.md && test -s agent/programs/settings-ui/state/inventory-2026-12-04.json` rc 0.
+- [x] SU0 [lead] The inventory per brief Step 0: docs/ui/components-inventory.md naming, per pattern, the canonical component and every duplicating file, and the count snapshot in agent/programs/settings-ui/state/inventory-2026-12-04.json; the before screenshots of every section and tab at 1280x900 from the seeded dev portal into agent/programs/settings-ui/state/screenshots/before/. Owns (3): docs/ui/components-inventory.md, agent/programs/settings-ui/state/inventory-2026-12-04.json, agent/programs/settings-ui/state/screenshots/before/**. Control: the snapshot's raw-element counts equal a re-run grep. Accept: `test -s docs/ui/components-inventory.md && test -s agent/programs/settings-ui/state/inventory-2026-12-04.json` rc 0.
+    (ticked) 2026-12-11T05:59:04Z by d778be9d: inventory of 19 patterns, count snapshot and 21 before screenshots; accept rc=0, prose rc=0 commit:6cb9782f
 
 ### P1: primitives (disjoint files, start together)
 
