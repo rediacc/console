@@ -30225,6 +30225,7 @@ export const GATES: readonly GateSpec[] = [
     gate: true,
     paths: [
       '.ci/config/settings-ui-lint-exclusions.json',
+      '.npmrc',
       'biome-plugins/**',
       'biome.json',
       'package.json',
@@ -30238,7 +30239,9 @@ export const GATES: readonly GateSpec[] = [
       'scripts/lib/submodule-presence.ts',
       'tsconfig.json',
     ],
+    lists: ['', 'scripts', 'scripts/gates', 'scripts/gates/__tests__', 'scripts/lib'],
     refs: ['HEAD', 'origin/main'],
+    pathsOrigin: 'traced',
     leaves: ['scripts/gates/check-settings-ui-lint-exclusions.ts'],
     ci: {
       kind: 'step',
