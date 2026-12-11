@@ -58,6 +58,7 @@ import subprocess
 import sys
 import threading
 import time
+from typing import Any
 
 from rediacc_ci import log, paths, proc
 from rediacc_ci.ci import gate_model
@@ -568,7 +569,7 @@ def _record_exists(common, lease_id):
 
 def deferred_leases(common):
     """`{lease id: {"n", "why", "at", "log"}}` of the leases a batch deferred that are still out: not landed by a later batch, not queued again, and with a lease record under `rediacc-worktrees/` (a landed and collected lease has none)."""
-    out = {}
+    out: dict[str, Any] = {}
     for ev in _events(common):
         kind = ev.get("event")
         if kind == "enqueue":
@@ -1154,7 +1155,7 @@ def requeue_labels(event, lease_id):
         label = released.get(lease_id)
         return frozenset([label]) if isinstance(label, str) else frozenset()
     text = event["requeued"]
-    out = set()
+    out: set[str] = set()
     hit = REQUEUED_AREAS_RE.search(text)
     if hit:
         out.update(a.strip() for a in hit.group(1).split(",") if a.strip())
@@ -1167,7 +1168,7 @@ def requeue_labels(event, lease_id):
 
 def area_releases(events):
     """`{lease id: {area: count}}` of the drainer requeues that released each lease from each area since its last enqueue that is no requeue (a hand or candidate enqueue resets the count), read from the `enqueue` events in order through `requeue_labels`; `DIRT_CLEAN`, `PREPICK_CLEAN`, `BATCH_STOP_CLEAN` and `STAGE_CLEAN` are not counted."""
-    out = {}
+    out: dict[str, Any] = {}
     for ev in events:
         if ev.get("event") != "enqueue":
             continue
@@ -1225,7 +1226,7 @@ def stage_state(root, dirs):
 
 def _stage_streaks(common):
     """`{lease id: n}`: how many of the lease's most recent enqueues in a row were stage-clear requeues (`STAGE_REQUEUED`)."""
-    streak = {}
+    streak: dict[str, int] = {}
     for ev in _events(common):
         if ev.get("event") == "enqueue":
             staged = STAGE_REQUEUED in str(ev.get("requeued") or "")
@@ -1268,9 +1269,9 @@ def _requeue_released(common, n=None, batch_started_clean=False):
             for lease_id in ev.get("ids") or ():
                 released_last[lease_id] = requeue_labels(ev, lease_id)
     released_count = area_releases(events)
-    groups = {}
-    clean_roots = {}
-    stages = {}
+    groups: dict[Any, Any] = {}
+    clean_roots: dict[Any, Any] = {}
+    stages: dict[Any, Any] = {}
     streak = _stage_streaks(common)
     for lease_id, d in deferred_leases(common).items():
         hold = AREA_HOLD_RE.match(d["why"])
@@ -1540,7 +1541,8 @@ def queued_repairs(common):
 
 def failed_candidates(common):
     """`{(lease id, area)}` of the candidate tries that are spent since that lease was last queued by any enqueue other than a candidate one, so a lease is not tried for that area again until it is queued again. A try is spent when it failed (`candidate` event with `ok` false), or when it read green and a later batch deferred the lease again on the red limit of the same area (a `deferred` event whose reason `AREA_HOLD_RE` reads as that area)."""
-    tried, green = set(), set()
+    tried: set[Any] = set()
+    green: set[Any] = set()
     for ev in _events(common):
         kind = ev.get("event")
         if kind == "enqueue" and not ev.get("candidate"):
@@ -1646,7 +1648,7 @@ def _try_repair_candidates(common, n, entry, deferred, run_refresh, run_gates):
             holds[lease_id] = hit.group(1)
     if not holds:
         return []
-    gates_of = {}
+    gates_of: dict[Any, list[Any]] = {}
     for gate, area in _marker_open_delta(common).items():
         if gate not in land_delta.RECORD_STATE_GATES:
             gates_of.setdefault(area, []).append(gate)
@@ -1838,7 +1840,7 @@ def _recheck_held_areas(common, entry, run_gates):
         seen = last_rechecks(common)
     if worktree_land_run.REPAIR_ALL in in_flight:
         return []
-    gates_of = {}
+    gates_of: dict[Any, Any] = {}
     for gate, area in open_delta.items():
         if area in held and area not in in_flight and gate not in land_delta.RECORD_STATE_GATES:
             gates_of.setdefault(area, []).append(gate)
@@ -2147,7 +2149,7 @@ def _dispatch_ci_push(common, n, entry, steps):
 def code_files():
     """The files of the code the drainer loop runs: this module and the `rediacc_ci` modules it imports."""
     modules = (sys.modules[__name__], log, paths, proc, git_bounded, land_delta, worktree_land_run)
-    return [pathlib.Path(m.__file__).resolve() for m in modules]
+    return [pathlib.Path(str(m.__file__)).resolve() for m in modules]
 
 
 def code_identity():
@@ -2267,7 +2269,7 @@ def drain(
     run_gates = default_candidate_gates if run_gates is None else run_gates
     ci_push = CiQuickPush() if ci_push is None else ci_push
     _log_dir(common).mkdir(parents=True, exist_ok=True)
-    workers = []
+    workers: list[Any] = []
     with _flock(common / DRAINER_LOCK, blocking=False, patience=DRAINER_LOCK_PATIENCE) as held:
         if held is None:
             log.info("land queue: another drainer is running; this one leaves the queue to it")
@@ -2346,7 +2348,7 @@ def drain(
                 for e in group:
                     if e is last:
                         continue
-                    if e in thens:
+                    if e in thens and last is not None:
                         why = "then %s merged into entry %d" % (e["then"], last["n"])
                     elif e is entry:
                         why = ""

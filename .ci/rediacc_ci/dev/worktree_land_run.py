@@ -27,7 +27,7 @@ import tempfile
 import threading
 import time
 import types
-from typing import NamedTuple
+from typing import Any, NamedTuple
 
 from rediacc_ci.ci import gate_model
 
@@ -975,7 +975,12 @@ def _own_author(email):
         yield
         return
     kept = land_migrations._author_env
-    land_migrations._author_env = lambda _repo, _sha: dict(os.environ)
+
+    def _own_env(repo, sha):
+        del repo, sha
+        return dict(os.environ)
+
+    land_migrations._author_env = _own_env
     try:
         yield
     finally:
@@ -1797,7 +1802,7 @@ def _bash(live, command, timeout=None):
             "timed out after %d s and was stopped: no verdict (REDIACC_LAND_CHECK_TIMEOUT sets the limit)"
             % limit
         )
-        done = subprocess.CompletedProcess(argv, TIMED_OUT, out or "", why)
+        done: Any = subprocess.CompletedProcess(argv, TIMED_OUT, out or "", why)
         done.timed_out = True
         return done
     except BaseException:
@@ -1829,7 +1834,7 @@ def step_run(argv, cwd, step, *, timeout=None, capture=True):
         )
         if not capture:
             print(why, file=sys.stderr, flush=True)
-        done = subprocess.CompletedProcess(
+        done: Any = subprocess.CompletedProcess(
             argv, TIMED_OUT, out or "", ((err or "") + "\n" + why).lstrip("\n")
         )
         done.timed_out = True
@@ -2848,7 +2853,8 @@ def _batch_picks(leases, me, run, kw):
 
     With `kw["links"]` (`{lease id: land_delta.Link}`): a lease whose dependency or group mate this loop deferred is deferred unpicked, and when a member of a `Land-Group` is deferred the members already landed are taken back the same way, newest first. A group member's review marks wait until every pick of the batch is done, so a member that is taken back has marked nothing."""
     links = kw.get("links") or {}
-    landed, deferred = [], []
+    landed: list[Any] = []
+    deferred: list[Any] = []
     out: dict = {}
     befores_of: dict = {}
     for item in leases:
@@ -3134,7 +3140,7 @@ class Gates:
         self.cycle_runs = 0
         self.report = land_lock_path(live).with_name(REPORT_FILE % os.getpid())
         self._uncached = None
-        self._keep = frozenset()
+        self._keep: frozenset = frozenset()
         self._receipted = None
         self._own = None
 
@@ -3541,7 +3547,7 @@ def _tree_unlanded(live, tree):
     """The messages of the commits a lease tree holds that the live checkout does not: per repository (the console, then each submodule the tree has checked out), every commit of the tree's HEAD that is not on the live HEAD and that no `-x` line there names. A tree or a repository git cannot read holds nothing here."""
     listed = git(live, "config", "-f", ".gitmodules", "--get-regexp", r"^submodule\..*\.path$")
     subs = [line.split(None, 1)[1] for line in listed.stdout.splitlines() if " " in line]
-    found = []
+    found: list[str] = []
     for rel in ("", *subs):
         here, there = pathlib.Path(live) / rel, pathlib.Path(tree) / rel
         if not (there / ".git").exists():
@@ -3782,7 +3788,7 @@ def _commit_moved(live, run, moved, subject, body, messages) -> bool:
         done = retry_lock(live, "commit", "-F", msg, "--", *moved) if not rc else None
     finally:
         os.unlink(msg)
-    rc = rc or done.returncode
+    rc = rc or (done.returncode if done is not None else 0)
     detail = (done.stderr or done.stdout).strip()[-TAIL:] if done and rc else ""
     return not run.step("commit shard manifest", rc, detail)
 
@@ -4283,7 +4289,8 @@ class TreeHold:
         if proc is None:
             return
         try:
-            proc.stdin.close()
+            if proc.stdin is not None:
+                proc.stdin.close()
             proc.wait(timeout=HOLD_STOP_S)
         except (OSError, subprocess.TimeoutExpired):
             proc.kill()
@@ -4344,7 +4351,9 @@ def _batch_tail(landed, outcome, me, run, kw):
     after = kw["after"] or after_picks
     shard = kw["shard_check"] or SHARD_CHECK
     hold = kw.get("tree_hold")
-    ready, failed, gone = [], [], []
+    ready: list[Any] = []
+    failed: list[Any] = []
+    gone: list[Any] = []
     for entry in landed:
         name = entry.item.plan.lease_id
         if name not in outcome.landed:
@@ -4375,7 +4384,7 @@ def _batch_tail(landed, outcome, me, run, kw):
             "withheld: lease %s: a tick row its writer %s queued was refused (named above); it is not review-committed or collected, and the other leases go on"
             % (entry.item.plan.lease_id, entry.item.agent[-12:])
         )
-    ticked = []
+    ticked: list[Any] = []
     names = [e.item.plan.lease_id for e in failed]
     for entry in ready:
         name, steps = entry.item.plan.lease_id, entry.item.steps
