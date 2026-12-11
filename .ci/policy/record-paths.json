@@ -52,6 +52,14 @@
           "evidence": "scripts/ci-runner/gates.lock.json:12316 (declared) names **"
         },
         {
+          "id": "check:ci-css-dom-refs",
+          "evidence": "scripts/ci-runner/gates.lock.json:24680 (declared) names **"
+        },
+        {
+          "id": "check:ci-dead-css",
+          "evidence": "scripts/ci-runner/gates.lock.json:25028 (declared) names **"
+        },
+        {
           "id": "check:ci-dead-python",
           "evidence": ".ci/rediacc_ci/quality/dead_python.py:95 (root) agent/"
         },
@@ -88,12 +96,20 @@
           "evidence": ".ci/rediacc_ci/quality/worklist_env_registry.py:733 (root) agent/"
         },
         {
+          "id": "check:ci-external-links",
+          "evidence": "scripts/ci-runner/gates.lock.json:24407 (declared) names **"
+        },
+        {
           "id": "check:ci-fetch-integrity",
           "evidence": "scripts/ci-runner/gates.lock.json:8878 (declared) names **"
         },
         {
           "id": "check:ci-fetch-retry",
           "evidence": "scripts/ci-runner/gates.lock.json:1364 (declared) names **"
+        },
+        {
+          "id": "check:ci-gate-mutations",
+          "evidence": "scripts/ci-runner/gates.lock.json:21799 (declared) names **"
         },
         {
           "id": "check:ci-gate-paths-honest",
@@ -144,6 +160,18 @@
           "evidence": "scripts/gates/check-cli-i18n-key-usage.ts:100 (glob) **/*.{md,mdx,astro,ts,tsx,json}"
         },
         {
+          "id": "check:ci-i18n-docs-inline",
+          "evidence": "scripts/ci-runner/gates.lock.json:496 (declared) names **"
+        },
+        {
+          "id": "check:ci-i18n-docs-untranslated",
+          "evidence": "scripts/ci-runner/gates.lock.json:530 (declared) names **"
+        },
+        {
+          "id": "check:ci-i18n-hardcoded-strings",
+          "evidence": "scripts/ci-runner/gates.lock.json:597 (declared) names **"
+        },
+        {
           "id": "check:ci-inner-timeout-reachable",
           "evidence": ".claude/rediacc_hooks/commit_policy.py:236 (root) agent/"
         },
@@ -168,12 +196,24 @@
           "evidence": "scripts/ci-runner/gates.lock.json:7529 (declared) names **"
         },
         {
+          "id": "check:ci-nis2-quotes",
+          "evidence": "scripts/ci-runner/gates.lock.json:25580 (declared) names **"
+        },
+        {
+          "id": "check:ci-no-client-key-composition",
+          "evidence": "scripts/ci-runner/gates.lock.json:21683 (declared) names **"
+        },
+        {
           "id": "check:ci-no-inline-python",
           "evidence": "scripts/ci-runner/gates.lock.json:6182 (declared) names **"
         },
         {
           "id": "check:ci-ops-health",
           "evidence": ".ci/rediacc_ci/quality/agent_session_archival.py:306 (cite) agent/reviews"
+        },
+        {
+          "id": "check:ci-override-ranges",
+          "evidence": "scripts/ci-runner/gates.lock.json:26108 (declared) names **"
         },
         {
           "id": "check:ci-pipefail-grep-q",
@@ -232,6 +272,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:5795 (declared) lists agent"
         },
         {
+          "id": "check:ci-python-types",
+          "evidence": "scripts/ci-runner/gates.lock.json:8869 (declared) names **"
+        },
+        {
           "id": "check:ci-resprofile",
           "evidence": ".ci/rediacc_ci/quality/resprofile.py:235 (root) agent/"
         },
@@ -242,6 +286,10 @@
         {
           "id": "check:ci-review-resolutions",
           "evidence": ".ci/rediacc_ci/quality/review_resolutions.py:528 (cite) agent/reviews/feat/x.md"
+        },
+        {
+          "id": "check:ci-runtime-imports-are-deps",
+          "evidence": "scripts/ci-runner/gates.lock.json:21365 (declared) names **"
         },
         {
           "id": "check:ci-schema-call-sites",
@@ -260,6 +308,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:1316 (declared) names **"
         },
         {
+          "id": "check:ci-shared-constant-duplication",
+          "evidence": "scripts/ci-runner/gates.lock.json:21187 (declared) names **"
+        },
+        {
           "id": "check:ci-skip-constructs",
           "evidence": "scripts/ci-runner/gates.lock.json:13374 (declared) names **"
         },
@@ -270,6 +322,14 @@
         {
           "id": "check:ci-standalone-selftests",
           "evidence": "scripts/ci-runner/gates.lock.json:4156 (declared) names **"
+        },
+        {
+          "id": "check:ci-svg-theme-reach",
+          "evidence": "scripts/ci-runner/gates.lock.json:24851 (declared) names **"
+        },
+        {
+          "id": "check:ci-test-file-orphans",
+          "evidence": "scripts/ci-runner/gates.lock.json:16320 (declared) names **"
         },
         {
           "id": "check:ci-tracked-sidecars",
@@ -302,6 +362,10 @@
         {
           "id": "check:cli-examples",
           "evidence": "scripts/gen/validate-cli-examples.ts:170 (cite) agent/reviews/"
+        },
+        {
+          "id": "check:i18n:key-usage",
+          "evidence": "scripts/ci-runner/gates.lock.json:266 (declared) names **"
         }
       ],
       "notReaders": [
@@ -381,6 +445,14 @@
           "evidence": "scripts/ci-runner/gates.lock.json:12316 (declared) names **"
         },
         {
+          "id": "check:ci-css-dom-refs",
+          "evidence": "scripts/ci-runner/gates.lock.json:24680 (declared) names **"
+        },
+        {
+          "id": "check:ci-dead-css",
+          "evidence": "scripts/ci-runner/gates.lock.json:25028 (declared) names **"
+        },
+        {
           "id": "check:ci-dead-python",
           "evidence": ".ci/rediacc_ci/quality/dead_python.py:95 (root) agent/"
         },
@@ -417,12 +489,20 @@
           "evidence": ".ci/rediacc_ci/quality/worklist_env_registry.py:733 (root) agent/"
         },
         {
+          "id": "check:ci-external-links",
+          "evidence": "scripts/ci-runner/gates.lock.json:24407 (declared) names **"
+        },
+        {
           "id": "check:ci-fetch-integrity",
           "evidence": "scripts/ci-runner/gates.lock.json:8878 (declared) names **"
         },
         {
           "id": "check:ci-fetch-retry",
           "evidence": "scripts/ci-runner/gates.lock.json:1364 (declared) names **"
+        },
+        {
+          "id": "check:ci-gate-mutations",
+          "evidence": "scripts/ci-runner/gates.lock.json:21799 (declared) names **"
         },
         {
           "id": "check:ci-gate-paths-honest",
@@ -469,6 +549,18 @@
           "evidence": ".claude/hooks/stop/wl_away.py:153 (glob) *.jsonl"
         },
         {
+          "id": "check:ci-i18n-docs-inline",
+          "evidence": "scripts/ci-runner/gates.lock.json:496 (declared) names **"
+        },
+        {
+          "id": "check:ci-i18n-docs-untranslated",
+          "evidence": "scripts/ci-runner/gates.lock.json:530 (declared) names **"
+        },
+        {
+          "id": "check:ci-i18n-hardcoded-strings",
+          "evidence": "scripts/ci-runner/gates.lock.json:597 (declared) names **"
+        },
+        {
           "id": "check:ci-inner-timeout-reachable",
           "evidence": ".claude/rediacc_hooks/commit_policy.py:236 (root) agent/"
         },
@@ -493,12 +585,24 @@
           "evidence": "scripts/ci-runner/gates.lock.json:7529 (declared) names **"
         },
         {
+          "id": "check:ci-nis2-quotes",
+          "evidence": "scripts/ci-runner/gates.lock.json:25580 (declared) names **"
+        },
+        {
+          "id": "check:ci-no-client-key-composition",
+          "evidence": "scripts/ci-runner/gates.lock.json:21683 (declared) names **"
+        },
+        {
           "id": "check:ci-no-inline-python",
           "evidence": "scripts/ci-runner/gates.lock.json:6182 (declared) names **"
         },
         {
           "id": "check:ci-ops-health",
           "evidence": ".claude/hooks/stop/wl_away.py:153 (glob) *.jsonl"
+        },
+        {
+          "id": "check:ci-override-ranges",
+          "evidence": "scripts/ci-runner/gates.lock.json:26108 (declared) names **"
         },
         {
           "id": "check:ci-pipefail-grep-q",
@@ -553,6 +657,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:5795 (declared) lists agent"
         },
         {
+          "id": "check:ci-python-types",
+          "evidence": "scripts/ci-runner/gates.lock.json:8869 (declared) names **"
+        },
+        {
           "id": "check:ci-resprofile",
           "evidence": ".ci/rediacc_ci/quality/resprofile.py:235 (root) agent/"
         },
@@ -563,6 +671,10 @@
         {
           "id": "check:ci-retired-terms",
           "evidence": ".ci/rediacc_ci/quality/retired_terms.py:78 (cite) agent/worklist"
+        },
+        {
+          "id": "check:ci-runtime-imports-are-deps",
+          "evidence": "scripts/ci-runner/gates.lock.json:21365 (declared) names **"
         },
         {
           "id": "check:ci-schema-call-sites",
@@ -577,6 +689,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:1316 (declared) names **"
         },
         {
+          "id": "check:ci-shared-constant-duplication",
+          "evidence": "scripts/ci-runner/gates.lock.json:21187 (declared) names **"
+        },
+        {
           "id": "check:ci-skip-constructs",
           "evidence": "scripts/ci-runner/gates.lock.json:13374 (declared) names **"
         },
@@ -587,6 +703,14 @@
         {
           "id": "check:ci-standalone-selftests",
           "evidence": "scripts/ci-runner/gates.lock.json:4156 (declared) names **"
+        },
+        {
+          "id": "check:ci-svg-theme-reach",
+          "evidence": "scripts/ci-runner/gates.lock.json:24851 (declared) names **"
+        },
+        {
+          "id": "check:ci-test-file-orphans",
+          "evidence": "scripts/ci-runner/gates.lock.json:16320 (declared) names **"
         },
         {
           "id": "check:ci-tracked-sidecars",
@@ -611,6 +735,10 @@
         {
           "id": "check:ci-vocabulary-parity",
           "evidence": "scripts/ci-runner/gates.lock.json:20157 (declared) names **"
+        },
+        {
+          "id": "check:i18n:key-usage",
+          "evidence": "scripts/ci-runner/gates.lock.json:266 (declared) names **"
         }
       ],
       "notReaders": [
@@ -685,6 +813,14 @@
           "evidence": "scripts/ci-runner/gates.lock.json:12316 (declared) names **"
         },
         {
+          "id": "check:ci-css-dom-refs",
+          "evidence": "scripts/ci-runner/gates.lock.json:24680 (declared) names **"
+        },
+        {
+          "id": "check:ci-dead-css",
+          "evidence": "scripts/ci-runner/gates.lock.json:25028 (declared) names **"
+        },
+        {
           "id": "check:ci-dead-python",
           "evidence": ".ci/rediacc_ci/quality/dead_python.py:95 (root) agent/"
         },
@@ -717,12 +853,20 @@
           "evidence": ".ci/rediacc_ci/quality/worklist_env_registry.py:733 (root) agent/"
         },
         {
+          "id": "check:ci-external-links",
+          "evidence": "scripts/ci-runner/gates.lock.json:24407 (declared) names **"
+        },
+        {
           "id": "check:ci-fetch-integrity",
           "evidence": "scripts/ci-runner/gates.lock.json:8878 (declared) names **"
         },
         {
           "id": "check:ci-fetch-retry",
           "evidence": "scripts/ci-runner/gates.lock.json:1364 (declared) names **"
+        },
+        {
+          "id": "check:ci-gate-mutations",
+          "evidence": "scripts/ci-runner/gates.lock.json:21799 (declared) names **"
         },
         {
           "id": "check:ci-gate-paths-honest",
@@ -769,6 +913,18 @@
           "evidence": ".claude/hooks/stop/wl_away.py:153 (glob) *.jsonl"
         },
         {
+          "id": "check:ci-i18n-docs-inline",
+          "evidence": "scripts/ci-runner/gates.lock.json:496 (declared) names **"
+        },
+        {
+          "id": "check:ci-i18n-docs-untranslated",
+          "evidence": "scripts/ci-runner/gates.lock.json:530 (declared) names **"
+        },
+        {
+          "id": "check:ci-i18n-hardcoded-strings",
+          "evidence": "scripts/ci-runner/gates.lock.json:597 (declared) names **"
+        },
+        {
           "id": "check:ci-inner-timeout-reachable",
           "evidence": ".claude/rediacc_hooks/commit_policy.py:236 (root) agent/"
         },
@@ -793,12 +949,24 @@
           "evidence": "scripts/ci-runner/gates.lock.json:7529 (declared) names **"
         },
         {
+          "id": "check:ci-nis2-quotes",
+          "evidence": "scripts/ci-runner/gates.lock.json:25580 (declared) names **"
+        },
+        {
+          "id": "check:ci-no-client-key-composition",
+          "evidence": "scripts/ci-runner/gates.lock.json:21683 (declared) names **"
+        },
+        {
           "id": "check:ci-no-inline-python",
           "evidence": "scripts/ci-runner/gates.lock.json:6182 (declared) names **"
         },
         {
           "id": "check:ci-ops-health",
           "evidence": ".claude/hooks/stop/wl_away.py:153 (glob) *.jsonl"
+        },
+        {
+          "id": "check:ci-override-ranges",
+          "evidence": "scripts/ci-runner/gates.lock.json:26108 (declared) names **"
         },
         {
           "id": "check:ci-pipefail-grep-q",
@@ -849,6 +1017,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:5795 (declared) lists agent"
         },
         {
+          "id": "check:ci-python-types",
+          "evidence": "scripts/ci-runner/gates.lock.json:8869 (declared) names **"
+        },
+        {
           "id": "check:ci-reggate-debt",
           "evidence": "scripts/ci-runner/gates.lock.json:6192 (declared) paths agent/reggate/**"
         },
@@ -859,6 +1031,10 @@
         {
           "id": "check:ci-retired-commands",
           "evidence": "scripts/ci-runner/gates.lock.json:6044 (declared) names **"
+        },
+        {
+          "id": "check:ci-runtime-imports-are-deps",
+          "evidence": "scripts/ci-runner/gates.lock.json:21365 (declared) names **"
         },
         {
           "id": "check:ci-schema-call-sites",
@@ -873,6 +1049,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:1316 (declared) names **"
         },
         {
+          "id": "check:ci-shared-constant-duplication",
+          "evidence": "scripts/ci-runner/gates.lock.json:21187 (declared) names **"
+        },
+        {
           "id": "check:ci-skip-constructs",
           "evidence": "scripts/ci-runner/gates.lock.json:13374 (declared) names **"
         },
@@ -883,6 +1063,14 @@
         {
           "id": "check:ci-standalone-selftests",
           "evidence": "scripts/ci-runner/gates.lock.json:4156 (declared) names **"
+        },
+        {
+          "id": "check:ci-svg-theme-reach",
+          "evidence": "scripts/ci-runner/gates.lock.json:24851 (declared) names **"
+        },
+        {
+          "id": "check:ci-test-file-orphans",
+          "evidence": "scripts/ci-runner/gates.lock.json:16320 (declared) names **"
         },
         {
           "id": "check:ci-tracked-sidecars",
@@ -907,6 +1095,10 @@
         {
           "id": "check:ci-vocabulary-parity",
           "evidence": "scripts/ci-runner/gates.lock.json:20157 (declared) names **"
+        },
+        {
+          "id": "check:i18n:key-usage",
+          "evidence": "scripts/ci-runner/gates.lock.json:266 (declared) names **"
         }
       ],
       "notReaders": [
@@ -981,6 +1173,14 @@
           "evidence": "scripts/ci-runner/gates.lock.json:12316 (declared) names **"
         },
         {
+          "id": "check:ci-css-dom-refs",
+          "evidence": "scripts/ci-runner/gates.lock.json:24680 (declared) names **"
+        },
+        {
+          "id": "check:ci-dead-css",
+          "evidence": "scripts/ci-runner/gates.lock.json:25028 (declared) names **"
+        },
+        {
           "id": "check:ci-dead-python",
           "evidence": ".ci/rediacc_ci/quality/dead_python.py:95 (root) agent/"
         },
@@ -1017,12 +1217,20 @@
           "evidence": ".ci/rediacc_ci/quality/worklist_env_registry.py:733 (root) agent/"
         },
         {
+          "id": "check:ci-external-links",
+          "evidence": "scripts/ci-runner/gates.lock.json:24407 (declared) names **"
+        },
+        {
           "id": "check:ci-fetch-integrity",
           "evidence": "scripts/ci-runner/gates.lock.json:8878 (declared) names **"
         },
         {
           "id": "check:ci-fetch-retry",
           "evidence": "scripts/ci-runner/gates.lock.json:1364 (declared) names **"
+        },
+        {
+          "id": "check:ci-gate-mutations",
+          "evidence": "scripts/ci-runner/gates.lock.json:21799 (declared) names **"
         },
         {
           "id": "check:ci-gate-paths-honest",
@@ -1069,6 +1277,18 @@
           "evidence": ".claude/hooks/stop/wl_away.py:153 (glob) *.jsonl"
         },
         {
+          "id": "check:ci-i18n-docs-inline",
+          "evidence": "scripts/ci-runner/gates.lock.json:496 (declared) names **"
+        },
+        {
+          "id": "check:ci-i18n-docs-untranslated",
+          "evidence": "scripts/ci-runner/gates.lock.json:530 (declared) names **"
+        },
+        {
+          "id": "check:ci-i18n-hardcoded-strings",
+          "evidence": "scripts/ci-runner/gates.lock.json:597 (declared) names **"
+        },
+        {
           "id": "check:ci-inner-timeout-reachable",
           "evidence": ".claude/rediacc_hooks/commit_policy.py:236 (root) agent/"
         },
@@ -1093,8 +1313,20 @@
           "evidence": "scripts/ci-runner/gates.lock.json:7529 (declared) names **"
         },
         {
+          "id": "check:ci-nis2-quotes",
+          "evidence": "scripts/ci-runner/gates.lock.json:25580 (declared) names **"
+        },
+        {
+          "id": "check:ci-no-client-key-composition",
+          "evidence": "scripts/ci-runner/gates.lock.json:21683 (declared) names **"
+        },
+        {
           "id": "check:ci-no-inline-python",
           "evidence": "scripts/ci-runner/gates.lock.json:6182 (declared) names **"
+        },
+        {
+          "id": "check:ci-override-ranges",
+          "evidence": "scripts/ci-runner/gates.lock.json:26108 (declared) names **"
         },
         {
           "id": "check:ci-pipefail-grep-q",
@@ -1141,12 +1373,20 @@
           "evidence": "scripts/ci-runner/gates.lock.json:5795 (declared) lists agent"
         },
         {
+          "id": "check:ci-python-types",
+          "evidence": "scripts/ci-runner/gates.lock.json:8869 (declared) names **"
+        },
+        {
           "id": "check:ci-resprofile",
           "evidence": ".ci/rediacc_ci/quality/resprofile.py:235 (root) agent/"
         },
         {
           "id": "check:ci-retired-commands",
           "evidence": "scripts/ci-runner/gates.lock.json:6044 (declared) names **"
+        },
+        {
+          "id": "check:ci-runtime-imports-are-deps",
+          "evidence": "scripts/ci-runner/gates.lock.json:21365 (declared) names **"
         },
         {
           "id": "check:ci-schema-call-sites",
@@ -1161,6 +1401,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:1316 (declared) names **"
         },
         {
+          "id": "check:ci-shared-constant-duplication",
+          "evidence": "scripts/ci-runner/gates.lock.json:21187 (declared) names **"
+        },
+        {
           "id": "check:ci-skip-constructs",
           "evidence": "scripts/ci-runner/gates.lock.json:13374 (declared) names **"
         },
@@ -1171,6 +1415,14 @@
         {
           "id": "check:ci-standalone-selftests",
           "evidence": "scripts/ci-runner/gates.lock.json:4156 (declared) names **"
+        },
+        {
+          "id": "check:ci-svg-theme-reach",
+          "evidence": "scripts/ci-runner/gates.lock.json:24851 (declared) names **"
+        },
+        {
+          "id": "check:ci-test-file-orphans",
+          "evidence": "scripts/ci-runner/gates.lock.json:16320 (declared) names **"
         },
         {
           "id": "check:ci-tracked-sidecars",
@@ -1195,6 +1447,10 @@
         {
           "id": "check:ci-vocabulary-parity",
           "evidence": "scripts/ci-runner/gates.lock.json:20157 (declared) names **"
+        },
+        {
+          "id": "check:i18n:key-usage",
+          "evidence": "scripts/ci-runner/gates.lock.json:266 (declared) names **"
         }
       ],
       "notReaders": [
@@ -1288,6 +1544,14 @@
           "evidence": "scripts/ci-runner/gates.lock.json:12316 (declared) names **"
         },
         {
+          "id": "check:ci-css-dom-refs",
+          "evidence": "scripts/ci-runner/gates.lock.json:24680 (declared) names **"
+        },
+        {
+          "id": "check:ci-dead-css",
+          "evidence": "scripts/ci-runner/gates.lock.json:25028 (declared) names **"
+        },
+        {
           "id": "check:ci-dead-service-methods",
           "evidence": "scripts/ci-runner/gates.lock.json:5972 (declared) names **"
         },
@@ -1316,12 +1580,20 @@
           "evidence": "scripts/ci-runner/gates.lock.json:8151 (declared) lists .ci/config"
         },
         {
+          "id": "check:ci-external-links",
+          "evidence": "scripts/ci-runner/gates.lock.json:24407 (declared) names **"
+        },
+        {
           "id": "check:ci-fetch-integrity",
           "evidence": "scripts/ci-runner/gates.lock.json:8878 (declared) names **"
         },
         {
           "id": "check:ci-fetch-retry",
           "evidence": "scripts/ci-runner/gates.lock.json:1364 (declared) names **"
+        },
+        {
+          "id": "check:ci-gate-mutations",
+          "evidence": "scripts/ci-runner/gates.lock.json:21799 (declared) names **"
         },
         {
           "id": "check:ci-gate-paths-honest",
@@ -1368,6 +1640,18 @@
           "evidence": "scripts/gates/check-cli-i18n-key-usage.ts:100 (glob) **/*.{md,mdx,astro,ts,tsx,json}"
         },
         {
+          "id": "check:ci-i18n-docs-inline",
+          "evidence": "scripts/ci-runner/gates.lock.json:496 (declared) names **"
+        },
+        {
+          "id": "check:ci-i18n-docs-untranslated",
+          "evidence": "scripts/ci-runner/gates.lock.json:530 (declared) names **"
+        },
+        {
+          "id": "check:ci-i18n-hardcoded-strings",
+          "evidence": "scripts/ci-runner/gates.lock.json:597 (declared) names **"
+        },
+        {
           "id": "check:ci-i18n-value-types",
           "evidence": ".ci/rediacc_ci/quality/i18n_value_types.py:72 (glob) *.json"
         },
@@ -1404,6 +1688,14 @@
           "evidence": "scripts/ci-runner/gates.lock.json:7529 (declared) names **"
         },
         {
+          "id": "check:ci-nis2-quotes",
+          "evidence": "scripts/ci-runner/gates.lock.json:25580 (declared) names **"
+        },
+        {
+          "id": "check:ci-no-client-key-composition",
+          "evidence": "scripts/ci-runner/gates.lock.json:21683 (declared) names **"
+        },
+        {
           "id": "check:ci-no-inline-python",
           "evidence": "scripts/ci-runner/gates.lock.json:6182 (declared) names **"
         },
@@ -1418,6 +1710,10 @@
         {
           "id": "check:ci-ops-health",
           "evidence": ".claude/hooks/stop/wl_ci.py:804 (cite) .ci/config/carried-reds.json"
+        },
+        {
+          "id": "check:ci-override-ranges",
+          "evidence": "scripts/ci-runner/gates.lock.json:26108 (declared) names **"
         },
         {
           "id": "check:ci-paths-origin",
@@ -1472,12 +1768,20 @@
           "evidence": "scripts/ci-runner/gates.lock.json:5795 (declared) lists .ci/config"
         },
         {
+          "id": "check:ci-python-types",
+          "evidence": "scripts/ci-runner/gates.lock.json:8869 (declared) names **"
+        },
+        {
           "id": "check:ci-retired-commands",
           "evidence": "scripts/ci-runner/gates.lock.json:6044 (declared) names **"
         },
         {
           "id": "check:ci-runner-selftest",
           "evidence": "scripts/ci-runner/quick-clone.ts:831 (cite) .ci/config/carried-reds.json"
+        },
+        {
+          "id": "check:ci-runtime-imports-are-deps",
+          "evidence": "scripts/ci-runner/gates.lock.json:21365 (declared) names **"
         },
         {
           "id": "check:ci-schema-call-sites",
@@ -1494,6 +1798,10 @@
         {
           "id": "check:ci-shape-duplication",
           "evidence": "scripts/ci-runner/gates.lock.json:1316 (declared) names **"
+        },
+        {
+          "id": "check:ci-shared-constant-duplication",
+          "evidence": "scripts/ci-runner/gates.lock.json:21187 (declared) names **"
         },
         {
           "id": "check:ci-shell-commands",
@@ -1524,6 +1832,14 @@
           "evidence": "scripts/ci-runner/gates.lock.json:4156 (declared) names **"
         },
         {
+          "id": "check:ci-svg-theme-reach",
+          "evidence": "scripts/ci-runner/gates.lock.json:24851 (declared) names **"
+        },
+        {
+          "id": "check:ci-test-file-orphans",
+          "evidence": "scripts/ci-runner/gates.lock.json:16320 (declared) names **"
+        },
+        {
           "id": "check:ci-tracked-sidecars",
           "evidence": "scripts/ci-runner/gates.lock.json:7343 (declared) names **"
         },
@@ -1546,6 +1862,10 @@
         {
           "id": "check:ci-vocabulary-parity",
           "evidence": "scripts/ci-runner/gates.lock.json:20157 (declared) names **"
+        },
+        {
+          "id": "check:i18n:key-usage",
+          "evidence": "scripts/ci-runner/gates.lock.json:266 (declared) names **"
         }
       ],
       "notReaders": [
@@ -1614,6 +1934,14 @@
           "evidence": "scripts/ci-runner/gates.lock.json:12316 (declared) names **"
         },
         {
+          "id": "check:ci-css-dom-refs",
+          "evidence": "scripts/ci-runner/gates.lock.json:24680 (declared) names **"
+        },
+        {
+          "id": "check:ci-dead-css",
+          "evidence": "scripts/ci-runner/gates.lock.json:25028 (declared) names **"
+        },
+        {
           "id": "check:ci-dead-python",
           "evidence": ".ci/rediacc_ci/quality/dead_python.py:95 (root) agent/"
         },
@@ -1650,12 +1978,20 @@
           "evidence": ".ci/rediacc_ci/quality/worklist_env_registry.py:733 (root) agent/"
         },
         {
+          "id": "check:ci-external-links",
+          "evidence": "scripts/ci-runner/gates.lock.json:24407 (declared) names **"
+        },
+        {
           "id": "check:ci-fetch-integrity",
           "evidence": "scripts/ci-runner/gates.lock.json:8878 (declared) names **"
         },
         {
           "id": "check:ci-fetch-retry",
           "evidence": "scripts/ci-runner/gates.lock.json:1364 (declared) names **"
+        },
+        {
+          "id": "check:ci-gate-mutations",
+          "evidence": "scripts/ci-runner/gates.lock.json:21799 (declared) names **"
         },
         {
           "id": "check:ci-gate-paths-honest",
@@ -1702,6 +2038,18 @@
           "evidence": "scripts/gates/check-cli-i18n-key-usage.ts:100 (glob) **/*.{md,mdx,astro,ts,tsx,json}"
         },
         {
+          "id": "check:ci-i18n-docs-inline",
+          "evidence": "scripts/ci-runner/gates.lock.json:496 (declared) names **"
+        },
+        {
+          "id": "check:ci-i18n-docs-untranslated",
+          "evidence": "scripts/ci-runner/gates.lock.json:530 (declared) names **"
+        },
+        {
+          "id": "check:ci-i18n-hardcoded-strings",
+          "evidence": "scripts/ci-runner/gates.lock.json:597 (declared) names **"
+        },
+        {
           "id": "check:ci-inner-timeout-reachable",
           "evidence": ".claude/rediacc_hooks/commit_policy.py:236 (root) agent/"
         },
@@ -1718,12 +2066,24 @@
           "evidence": "scripts/ci-runner/gates.lock.json:7529 (declared) names **"
         },
         {
+          "id": "check:ci-nis2-quotes",
+          "evidence": "scripts/ci-runner/gates.lock.json:25580 (declared) names **"
+        },
+        {
+          "id": "check:ci-no-client-key-composition",
+          "evidence": "scripts/ci-runner/gates.lock.json:21683 (declared) names **"
+        },
+        {
           "id": "check:ci-operator-rulings",
           "evidence": ".claude/rediacc_hooks/commit_policy.py:241 (root) agent/"
         },
         {
           "id": "check:ci-ops-health",
           "evidence": ".ci/rediacc_ci/quality/plan_lifecycle.py:53 (cite) agent/plans"
+        },
+        {
+          "id": "check:ci-override-ranges",
+          "evidence": "scripts/ci-runner/gates.lock.json:26108 (declared) names **"
         },
         {
           "id": "check:ci-pipefail-grep-q",
@@ -1782,12 +2142,20 @@
           "evidence": ".ci/rediacc_ci/quality/prose_style.py:898 (cite) agent/plans/%s"
         },
         {
+          "id": "check:ci-python-types",
+          "evidence": "scripts/ci-runner/gates.lock.json:8869 (declared) names **"
+        },
+        {
           "id": "check:ci-retired-terms",
           "evidence": ".ci/rediacc_ci/quality/plan_lifecycle.py:52 (cite) agent/plans"
         },
         {
           "id": "check:ci-review-resolutions",
           "evidence": ".ci/rediacc_ci/review/pr_labels.py:96 (glob) *.md"
+        },
+        {
+          "id": "check:ci-runtime-imports-are-deps",
+          "evidence": "scripts/ci-runner/gates.lock.json:21365 (declared) names **"
         },
         {
           "id": "check:ci-scope-mirrors",
@@ -1806,12 +2174,24 @@
           "evidence": "scripts/ci-runner/gates.lock.json:1316 (declared) names **"
         },
         {
+          "id": "check:ci-shared-constant-duplication",
+          "evidence": "scripts/ci-runner/gates.lock.json:21187 (declared) names **"
+        },
+        {
           "id": "check:ci-skip-constructs",
           "evidence": "scripts/ci-runner/gates.lock.json:13374 (declared) names **"
         },
         {
           "id": "check:ci-standalone-selftests",
           "evidence": "scripts/ci-runner/gates.lock.json:4156 (declared) names **"
+        },
+        {
+          "id": "check:ci-svg-theme-reach",
+          "evidence": "scripts/ci-runner/gates.lock.json:24851 (declared) names **"
+        },
+        {
+          "id": "check:ci-test-file-orphans",
+          "evidence": "scripts/ci-runner/gates.lock.json:16320 (declared) names **"
         },
         {
           "id": "check:ci-trap-registry",
@@ -1840,6 +2220,10 @@
         {
           "id": "check:cli-examples",
           "evidence": "scripts/gen/validate-cli-examples.ts:156 (cite) agent/plans/PLAN-lint-rule-matrix-probe.md"
+        },
+        {
+          "id": "check:i18n:key-usage",
+          "evidence": "scripts/ci-runner/gates.lock.json:266 (declared) names **"
         }
       ],
       "notReaders": [
@@ -1918,6 +2302,14 @@
           "evidence": "scripts/ci-runner/gates.lock.json:12316 (declared) names **"
         },
         {
+          "id": "check:ci-css-dom-refs",
+          "evidence": "scripts/ci-runner/gates.lock.json:24680 (declared) names **"
+        },
+        {
+          "id": "check:ci-dead-css",
+          "evidence": "scripts/ci-runner/gates.lock.json:25028 (declared) names **"
+        },
+        {
           "id": "check:ci-dead-python",
           "evidence": ".ci/rediacc_ci/quality/dead_python.py:95 (root) agent/"
         },
@@ -1946,12 +2338,20 @@
           "evidence": ".ci/rediacc_ci/quality/worklist_env_registry.py:733 (root) agent/"
         },
         {
+          "id": "check:ci-external-links",
+          "evidence": "scripts/ci-runner/gates.lock.json:24407 (declared) names **"
+        },
+        {
           "id": "check:ci-fetch-integrity",
           "evidence": "scripts/ci-runner/gates.lock.json:8878 (declared) names **"
         },
         {
           "id": "check:ci-fetch-retry",
           "evidence": "scripts/ci-runner/gates.lock.json:1364 (declared) names **"
+        },
+        {
+          "id": "check:ci-gate-mutations",
+          "evidence": "scripts/ci-runner/gates.lock.json:21799 (declared) names **"
         },
         {
           "id": "check:ci-gate-paths-honest",
@@ -1998,6 +2398,18 @@
           "evidence": "scripts/gates/check-cli-i18n-key-usage.ts:100 (glob) **/*.{md,mdx,astro,ts,tsx,json}"
         },
         {
+          "id": "check:ci-i18n-docs-inline",
+          "evidence": "scripts/ci-runner/gates.lock.json:496 (declared) names **"
+        },
+        {
+          "id": "check:ci-i18n-docs-untranslated",
+          "evidence": "scripts/ci-runner/gates.lock.json:530 (declared) names **"
+        },
+        {
+          "id": "check:ci-i18n-hardcoded-strings",
+          "evidence": "scripts/ci-runner/gates.lock.json:597 (declared) names **"
+        },
+        {
           "id": "check:ci-inner-timeout-reachable",
           "evidence": ".claude/rediacc_hooks/commit_policy.py:236 (root) agent/"
         },
@@ -2014,12 +2426,24 @@
           "evidence": "scripts/ci-runner/gates.lock.json:7529 (declared) names **"
         },
         {
+          "id": "check:ci-nis2-quotes",
+          "evidence": "scripts/ci-runner/gates.lock.json:25580 (declared) names **"
+        },
+        {
+          "id": "check:ci-no-client-key-composition",
+          "evidence": "scripts/ci-runner/gates.lock.json:21683 (declared) names **"
+        },
+        {
           "id": "check:ci-operator-rulings",
           "evidence": ".claude/rediacc_hooks/commit_policy.py:241 (root) agent/"
         },
         {
           "id": "check:ci-ops-health",
           "evidence": ".ci/rediacc_ci/quality/plan_lifecycle.py:80 (cite) agent/INDEX.md"
+        },
+        {
+          "id": "check:ci-override-ranges",
+          "evidence": "scripts/ci-runner/gates.lock.json:26108 (declared) names **"
         },
         {
           "id": "check:ci-pipefail-grep-q",
@@ -2074,12 +2498,20 @@
           "evidence": ".ci/rediacc_ci/quality/prose_style.py:2298 (glob) *.md"
         },
         {
+          "id": "check:ci-python-types",
+          "evidence": "scripts/ci-runner/gates.lock.json:8869 (declared) names **"
+        },
+        {
           "id": "check:ci-retired-terms",
           "evidence": ".ci/rediacc_ci/quality/plan_lifecycle.py:79 (cite) agent/INDEX.md"
         },
         {
           "id": "check:ci-review-resolutions",
           "evidence": ".ci/rediacc_ci/review/pr_labels.py:96 (glob) *.md"
+        },
+        {
+          "id": "check:ci-runtime-imports-are-deps",
+          "evidence": "scripts/ci-runner/gates.lock.json:21365 (declared) names **"
         },
         {
           "id": "check:ci-script-exec-bit",
@@ -2094,12 +2526,24 @@
           "evidence": "scripts/ci-runner/gates.lock.json:1316 (declared) names **"
         },
         {
+          "id": "check:ci-shared-constant-duplication",
+          "evidence": "scripts/ci-runner/gates.lock.json:21187 (declared) names **"
+        },
+        {
           "id": "check:ci-skip-constructs",
           "evidence": "scripts/ci-runner/gates.lock.json:13374 (declared) names **"
         },
         {
           "id": "check:ci-standalone-selftests",
           "evidence": "scripts/ci-runner/gates.lock.json:4156 (declared) names **"
+        },
+        {
+          "id": "check:ci-svg-theme-reach",
+          "evidence": "scripts/ci-runner/gates.lock.json:24851 (declared) names **"
+        },
+        {
+          "id": "check:ci-test-file-orphans",
+          "evidence": "scripts/ci-runner/gates.lock.json:16320 (declared) names **"
         },
         {
           "id": "check:ci-trap-registry",
@@ -2128,6 +2572,10 @@
         {
           "id": "check:cli-examples",
           "evidence": "scripts/gen/validate-cli-examples.ts:51 (glob) agent/**/*.{md,mdx}"
+        },
+        {
+          "id": "check:i18n:key-usage",
+          "evidence": "scripts/ci-runner/gates.lock.json:266 (declared) names **"
         }
       ],
       "notReaders": [
@@ -2201,6 +2649,14 @@
           "evidence": "scripts/ci-runner/gates.lock.json:12316 (declared) names **"
         },
         {
+          "id": "check:ci-css-dom-refs",
+          "evidence": "scripts/ci-runner/gates.lock.json:24680 (declared) names **"
+        },
+        {
+          "id": "check:ci-dead-css",
+          "evidence": "scripts/ci-runner/gates.lock.json:25028 (declared) names **"
+        },
+        {
           "id": "check:ci-decision-ids",
           "evidence": ".ci/rediacc_ci/quality/plan_lifecycle.py:78 (cite) .ci/config/plan-boxes.json"
         },
@@ -2225,12 +2681,20 @@
           "evidence": "scripts/ci-runner/gates.lock.json:8151 (declared) lists .ci/config"
         },
         {
+          "id": "check:ci-external-links",
+          "evidence": "scripts/ci-runner/gates.lock.json:24407 (declared) names **"
+        },
+        {
           "id": "check:ci-fetch-integrity",
           "evidence": "scripts/ci-runner/gates.lock.json:8878 (declared) names **"
         },
         {
           "id": "check:ci-fetch-retry",
           "evidence": "scripts/ci-runner/gates.lock.json:1364 (declared) names **"
+        },
+        {
+          "id": "check:ci-gate-mutations",
+          "evidence": "scripts/ci-runner/gates.lock.json:21799 (declared) names **"
         },
         {
           "id": "check:ci-gate-paths-honest",
@@ -2273,6 +2737,18 @@
           "evidence": "scripts/gates/check-cli-i18n-key-usage.ts:100 (glob) **/*.{md,mdx,astro,ts,tsx,json}"
         },
         {
+          "id": "check:ci-i18n-docs-inline",
+          "evidence": "scripts/ci-runner/gates.lock.json:496 (declared) names **"
+        },
+        {
+          "id": "check:ci-i18n-docs-untranslated",
+          "evidence": "scripts/ci-runner/gates.lock.json:530 (declared) names **"
+        },
+        {
+          "id": "check:ci-i18n-hardcoded-strings",
+          "evidence": "scripts/ci-runner/gates.lock.json:597 (declared) names **"
+        },
+        {
           "id": "check:ci-i18n-value-types",
           "evidence": ".ci/rediacc_ci/quality/i18n_value_types.py:72 (glob) *.json"
         },
@@ -2301,6 +2777,14 @@
           "evidence": "scripts/ci-runner/gates.lock.json:7529 (declared) names **"
         },
         {
+          "id": "check:ci-nis2-quotes",
+          "evidence": "scripts/ci-runner/gates.lock.json:25580 (declared) names **"
+        },
+        {
+          "id": "check:ci-no-client-key-composition",
+          "evidence": "scripts/ci-runner/gates.lock.json:21683 (declared) names **"
+        },
+        {
           "id": "check:ci-npmrc",
           "evidence": "scripts/ci-runner/gates.lock.json:3615 (declared) lists .ci/config"
         },
@@ -2311,6 +2795,10 @@
         {
           "id": "check:ci-ops-health",
           "evidence": ".ci/rediacc_ci/quality/plan_lifecycle.py:79 (cite) .ci/config/plan-boxes.json"
+        },
+        {
+          "id": "check:ci-override-ranges",
+          "evidence": "scripts/ci-runner/gates.lock.json:26108 (declared) names **"
         },
         {
           "id": "check:ci-pipefail-grep-q",
@@ -2369,8 +2857,16 @@
           "evidence": "scripts/ci-runner/gates.lock.json:12528 (declared) lists .ci/config"
         },
         {
+          "id": "check:ci-python-types",
+          "evidence": "scripts/ci-runner/gates.lock.json:8869 (declared) names **"
+        },
+        {
           "id": "check:ci-retired-terms",
           "evidence": ".ci/rediacc_ci/quality/plan_lifecycle.py:78 (cite) .ci/config/plan-boxes.json"
+        },
+        {
+          "id": "check:ci-runtime-imports-are-deps",
+          "evidence": "scripts/ci-runner/gates.lock.json:21365 (declared) names **"
         },
         {
           "id": "check:ci-script-exec-bit",
@@ -2383,6 +2879,10 @@
         {
           "id": "check:ci-shape-duplication",
           "evidence": "scripts/ci-runner/gates.lock.json:1316 (declared) names **"
+        },
+        {
+          "id": "check:ci-shared-constant-duplication",
+          "evidence": "scripts/ci-runner/gates.lock.json:21187 (declared) names **"
         },
         {
           "id": "check:ci-shell-commands",
@@ -2409,6 +2909,14 @@
           "evidence": "scripts/ci-runner/gates.lock.json:4156 (declared) names **"
         },
         {
+          "id": "check:ci-svg-theme-reach",
+          "evidence": "scripts/ci-runner/gates.lock.json:24851 (declared) names **"
+        },
+        {
+          "id": "check:ci-test-file-orphans",
+          "evidence": "scripts/ci-runner/gates.lock.json:16320 (declared) names **"
+        },
+        {
           "id": "check:ci-trap-registry",
           "evidence": ".ci/rediacc_ci/quality/plan_lifecycle.py:78 (cite) .ci/config/plan-boxes.json"
         },
@@ -2431,6 +2939,10 @@
         {
           "id": "check:ci-vocabulary-parity",
           "evidence": "scripts/ci-runner/gates.lock.json:20157 (declared) names **"
+        },
+        {
+          "id": "check:i18n:key-usage",
+          "evidence": "scripts/ci-runner/gates.lock.json:266 (declared) names **"
         }
       ],
       "notReaders": [
@@ -2492,6 +3004,14 @@
           "evidence": "scripts/ci-runner/gates.lock.json:12316 (declared) names **"
         },
         {
+          "id": "check:ci-css-dom-refs",
+          "evidence": "scripts/ci-runner/gates.lock.json:24680 (declared) names **"
+        },
+        {
+          "id": "check:ci-dead-css",
+          "evidence": "scripts/ci-runner/gates.lock.json:25028 (declared) names **"
+        },
+        {
           "id": "check:ci-dead-python",
           "evidence": ".ci/rediacc_ci/quality/dead_python.py:95 (root) agent/"
         },
@@ -2524,12 +3044,20 @@
           "evidence": ".ci/rediacc_ci/quality/worklist_env_registry.py:733 (root) agent/"
         },
         {
+          "id": "check:ci-external-links",
+          "evidence": "scripts/ci-runner/gates.lock.json:24407 (declared) names **"
+        },
+        {
           "id": "check:ci-fetch-integrity",
           "evidence": "scripts/ci-runner/gates.lock.json:8878 (declared) names **"
         },
         {
           "id": "check:ci-fetch-retry",
           "evidence": "scripts/ci-runner/gates.lock.json:1364 (declared) names **"
+        },
+        {
+          "id": "check:ci-gate-mutations",
+          "evidence": "scripts/ci-runner/gates.lock.json:21799 (declared) names **"
         },
         {
           "id": "check:ci-gate-paths-honest",
@@ -2572,6 +3100,18 @@
           "evidence": ".claude/hooks/stop/wl_away.py:153 (glob) *.jsonl"
         },
         {
+          "id": "check:ci-i18n-docs-inline",
+          "evidence": "scripts/ci-runner/gates.lock.json:496 (declared) names **"
+        },
+        {
+          "id": "check:ci-i18n-docs-untranslated",
+          "evidence": "scripts/ci-runner/gates.lock.json:530 (declared) names **"
+        },
+        {
+          "id": "check:ci-i18n-hardcoded-strings",
+          "evidence": "scripts/ci-runner/gates.lock.json:597 (declared) names **"
+        },
+        {
           "id": "check:ci-inner-timeout-reachable",
           "evidence": ".claude/rediacc_hooks/commit_policy.py:236 (root) agent/"
         },
@@ -2588,8 +3128,20 @@
           "evidence": "scripts/ci-runner/gates.lock.json:7529 (declared) names **"
         },
         {
+          "id": "check:ci-nis2-quotes",
+          "evidence": "scripts/ci-runner/gates.lock.json:25580 (declared) names **"
+        },
+        {
+          "id": "check:ci-no-client-key-composition",
+          "evidence": "scripts/ci-runner/gates.lock.json:21683 (declared) names **"
+        },
+        {
           "id": "check:ci-ops-health",
           "evidence": ".claude/hooks/stop/wl_away.py:153 (glob) *.jsonl"
+        },
+        {
+          "id": "check:ci-override-ranges",
+          "evidence": "scripts/ci-runner/gates.lock.json:26108 (declared) names **"
         },
         {
           "id": "check:ci-pipefail-grep-q",
@@ -2640,6 +3192,14 @@
           "evidence": "scripts/ci-runner/gates.lock.json:5359 (declared) names **"
         },
         {
+          "id": "check:ci-python-types",
+          "evidence": "scripts/ci-runner/gates.lock.json:8869 (declared) names **"
+        },
+        {
+          "id": "check:ci-runtime-imports-are-deps",
+          "evidence": "scripts/ci-runner/gates.lock.json:21365 (declared) names **"
+        },
+        {
           "id": "check:ci-secret-supply",
           "evidence": "scripts/ci-runner/gates.lock.json:5438 (declared) names **"
         },
@@ -2648,12 +3208,24 @@
           "evidence": "scripts/ci-runner/gates.lock.json:1316 (declared) names **"
         },
         {
+          "id": "check:ci-shared-constant-duplication",
+          "evidence": "scripts/ci-runner/gates.lock.json:21187 (declared) names **"
+        },
+        {
           "id": "check:ci-skip-constructs",
           "evidence": "scripts/ci-runner/gates.lock.json:13374 (declared) names **"
         },
         {
           "id": "check:ci-standalone-selftests",
           "evidence": "scripts/ci-runner/gates.lock.json:4156 (declared) names **"
+        },
+        {
+          "id": "check:ci-svg-theme-reach",
+          "evidence": "scripts/ci-runner/gates.lock.json:24851 (declared) names **"
+        },
+        {
+          "id": "check:ci-test-file-orphans",
+          "evidence": "scripts/ci-runner/gates.lock.json:16320 (declared) names **"
         },
         {
           "id": "check:ci-tree-shape",
@@ -2674,6 +3246,10 @@
         {
           "id": "check:ci-vocabulary-parity",
           "evidence": "scripts/ci-runner/gates.lock.json:20157 (declared) names **"
+        },
+        {
+          "id": "check:i18n:key-usage",
+          "evidence": "scripts/ci-runner/gates.lock.json:266 (declared) names **"
         }
       ],
       "notReaders": [
@@ -2755,6 +3331,14 @@
           "evidence": "scripts/ci-runner/gates.lock.json:12316 (declared) names **"
         },
         {
+          "id": "check:ci-css-dom-refs",
+          "evidence": "scripts/ci-runner/gates.lock.json:24680 (declared) names **"
+        },
+        {
+          "id": "check:ci-dead-css",
+          "evidence": "scripts/ci-runner/gates.lock.json:25028 (declared) names **"
+        },
+        {
           "id": "check:ci-dead-python",
           "evidence": ".ci/rediacc_ci/quality/dead_python.py:95 (root) agent/"
         },
@@ -2787,12 +3371,20 @@
           "evidence": ".ci/rediacc_ci/quality/worklist_env_registry.py:733 (root) agent/"
         },
         {
+          "id": "check:ci-external-links",
+          "evidence": "scripts/ci-runner/gates.lock.json:24407 (declared) names **"
+        },
+        {
           "id": "check:ci-fetch-integrity",
           "evidence": "scripts/ci-runner/gates.lock.json:8878 (declared) names **"
         },
         {
           "id": "check:ci-fetch-retry",
           "evidence": "scripts/ci-runner/gates.lock.json:1364 (declared) names **"
+        },
+        {
+          "id": "check:ci-gate-mutations",
+          "evidence": "scripts/ci-runner/gates.lock.json:21799 (declared) names **"
         },
         {
           "id": "check:ci-gate-paths-honest",
@@ -2835,6 +3427,18 @@
           "evidence": ".claude/hooks/stop/wl_away.py:153 (glob) *.jsonl"
         },
         {
+          "id": "check:ci-i18n-docs-inline",
+          "evidence": "scripts/ci-runner/gates.lock.json:496 (declared) names **"
+        },
+        {
+          "id": "check:ci-i18n-docs-untranslated",
+          "evidence": "scripts/ci-runner/gates.lock.json:530 (declared) names **"
+        },
+        {
+          "id": "check:ci-i18n-hardcoded-strings",
+          "evidence": "scripts/ci-runner/gates.lock.json:597 (declared) names **"
+        },
+        {
           "id": "check:ci-inner-timeout-reachable",
           "evidence": ".claude/rediacc_hooks/commit_policy.py:236 (root) agent/"
         },
@@ -2851,8 +3455,20 @@
           "evidence": "scripts/ci-runner/gates.lock.json:7529 (declared) names **"
         },
         {
+          "id": "check:ci-nis2-quotes",
+          "evidence": "scripts/ci-runner/gates.lock.json:25580 (declared) names **"
+        },
+        {
+          "id": "check:ci-no-client-key-composition",
+          "evidence": "scripts/ci-runner/gates.lock.json:21683 (declared) names **"
+        },
+        {
           "id": "check:ci-ops-health",
           "evidence": ".claude/hooks/stop/wl_away.py:153 (glob) *.jsonl"
+        },
+        {
+          "id": "check:ci-override-ranges",
+          "evidence": "scripts/ci-runner/gates.lock.json:26108 (declared) names **"
         },
         {
           "id": "check:ci-pipefail-grep-q",
@@ -2903,6 +3519,14 @@
           "evidence": "scripts/ci-runner/gates.lock.json:5359 (declared) names **"
         },
         {
+          "id": "check:ci-python-types",
+          "evidence": "scripts/ci-runner/gates.lock.json:8869 (declared) names **"
+        },
+        {
+          "id": "check:ci-runtime-imports-are-deps",
+          "evidence": "scripts/ci-runner/gates.lock.json:21365 (declared) names **"
+        },
+        {
           "id": "check:ci-secret-supply",
           "evidence": "scripts/ci-runner/gates.lock.json:5438 (declared) names **"
         },
@@ -2911,12 +3535,24 @@
           "evidence": "scripts/ci-runner/gates.lock.json:1316 (declared) names **"
         },
         {
+          "id": "check:ci-shared-constant-duplication",
+          "evidence": "scripts/ci-runner/gates.lock.json:21187 (declared) names **"
+        },
+        {
           "id": "check:ci-skip-constructs",
           "evidence": "scripts/ci-runner/gates.lock.json:13374 (declared) names **"
         },
         {
           "id": "check:ci-standalone-selftests",
           "evidence": "scripts/ci-runner/gates.lock.json:4156 (declared) names **"
+        },
+        {
+          "id": "check:ci-svg-theme-reach",
+          "evidence": "scripts/ci-runner/gates.lock.json:24851 (declared) names **"
+        },
+        {
+          "id": "check:ci-test-file-orphans",
+          "evidence": "scripts/ci-runner/gates.lock.json:16320 (declared) names **"
         },
         {
           "id": "check:ci-tree-shape",
@@ -2937,6 +3573,10 @@
         {
           "id": "check:ci-vocabulary-parity",
           "evidence": "scripts/ci-runner/gates.lock.json:20157 (declared) names **"
+        },
+        {
+          "id": "check:i18n:key-usage",
+          "evidence": "scripts/ci-runner/gates.lock.json:266 (declared) names **"
         }
       ],
       "notReaders": [
@@ -3022,6 +3662,14 @@
           "evidence": "scripts/ci-runner/gates.lock.json:12316 (declared) names **"
         },
         {
+          "id": "check:ci-css-dom-refs",
+          "evidence": "scripts/ci-runner/gates.lock.json:24680 (declared) names **"
+        },
+        {
+          "id": "check:ci-dead-css",
+          "evidence": "scripts/ci-runner/gates.lock.json:25028 (declared) names **"
+        },
+        {
           "id": "check:ci-dead-python",
           "evidence": ".ci/rediacc_ci/quality/dead_python.py:95 (root) agent/"
         },
@@ -3054,12 +3702,20 @@
           "evidence": ".ci/rediacc_ci/quality/worklist_env_registry.py:733 (root) agent/"
         },
         {
+          "id": "check:ci-external-links",
+          "evidence": "scripts/ci-runner/gates.lock.json:24407 (declared) names **"
+        },
+        {
           "id": "check:ci-fetch-integrity",
           "evidence": "scripts/ci-runner/gates.lock.json:8878 (declared) names **"
         },
         {
           "id": "check:ci-fetch-retry",
           "evidence": "scripts/ci-runner/gates.lock.json:1364 (declared) names **"
+        },
+        {
+          "id": "check:ci-gate-mutations",
+          "evidence": "scripts/ci-runner/gates.lock.json:21799 (declared) names **"
         },
         {
           "id": "check:ci-gate-paths-honest",
@@ -3102,6 +3758,18 @@
           "evidence": ".claude/hooks/stop/wl_away.py:153 (glob) *.jsonl"
         },
         {
+          "id": "check:ci-i18n-docs-inline",
+          "evidence": "scripts/ci-runner/gates.lock.json:496 (declared) names **"
+        },
+        {
+          "id": "check:ci-i18n-docs-untranslated",
+          "evidence": "scripts/ci-runner/gates.lock.json:530 (declared) names **"
+        },
+        {
+          "id": "check:ci-i18n-hardcoded-strings",
+          "evidence": "scripts/ci-runner/gates.lock.json:597 (declared) names **"
+        },
+        {
           "id": "check:ci-inner-timeout-reachable",
           "evidence": ".claude/rediacc_hooks/commit_policy.py:236 (root) agent/"
         },
@@ -3118,8 +3786,20 @@
           "evidence": "scripts/ci-runner/gates.lock.json:7529 (declared) names **"
         },
         {
+          "id": "check:ci-nis2-quotes",
+          "evidence": "scripts/ci-runner/gates.lock.json:25580 (declared) names **"
+        },
+        {
+          "id": "check:ci-no-client-key-composition",
+          "evidence": "scripts/ci-runner/gates.lock.json:21683 (declared) names **"
+        },
+        {
           "id": "check:ci-ops-health",
           "evidence": ".ci/rediacc_ci/proof/live_tier.py:38 (cite) agent/ledgers/live-proof.jsonl"
+        },
+        {
+          "id": "check:ci-override-ranges",
+          "evidence": "scripts/ci-runner/gates.lock.json:26108 (declared) names **"
         },
         {
           "id": "check:ci-pipefail-grep-q",
@@ -3170,6 +3850,14 @@
           "evidence": "scripts/ci-runner/gates.lock.json:5359 (declared) names **"
         },
         {
+          "id": "check:ci-python-types",
+          "evidence": "scripts/ci-runner/gates.lock.json:8869 (declared) names **"
+        },
+        {
+          "id": "check:ci-runtime-imports-are-deps",
+          "evidence": "scripts/ci-runner/gates.lock.json:21365 (declared) names **"
+        },
+        {
           "id": "check:ci-secret-supply",
           "evidence": "scripts/ci-runner/gates.lock.json:5438 (declared) names **"
         },
@@ -3178,12 +3866,24 @@
           "evidence": "scripts/ci-runner/gates.lock.json:1316 (declared) names **"
         },
         {
+          "id": "check:ci-shared-constant-duplication",
+          "evidence": "scripts/ci-runner/gates.lock.json:21187 (declared) names **"
+        },
+        {
           "id": "check:ci-skip-constructs",
           "evidence": "scripts/ci-runner/gates.lock.json:13374 (declared) names **"
         },
         {
           "id": "check:ci-standalone-selftests",
           "evidence": "scripts/ci-runner/gates.lock.json:4156 (declared) names **"
+        },
+        {
+          "id": "check:ci-svg-theme-reach",
+          "evidence": "scripts/ci-runner/gates.lock.json:24851 (declared) names **"
+        },
+        {
+          "id": "check:ci-test-file-orphans",
+          "evidence": "scripts/ci-runner/gates.lock.json:16320 (declared) names **"
         },
         {
           "id": "check:ci-tree-shape",
@@ -3204,6 +3904,10 @@
         {
           "id": "check:ci-vocabulary-parity",
           "evidence": "scripts/ci-runner/gates.lock.json:20157 (declared) names **"
+        },
+        {
+          "id": "check:i18n:key-usage",
+          "evidence": "scripts/ci-runner/gates.lock.json:266 (declared) names **"
         }
       ],
       "notReaders": [
@@ -3289,6 +3993,14 @@
           "evidence": "scripts/ci-runner/gates.lock.json:12316 (declared) names **"
         },
         {
+          "id": "check:ci-css-dom-refs",
+          "evidence": "scripts/ci-runner/gates.lock.json:24680 (declared) names **"
+        },
+        {
+          "id": "check:ci-dead-css",
+          "evidence": "scripts/ci-runner/gates.lock.json:25028 (declared) names **"
+        },
+        {
           "id": "check:ci-dead-python",
           "evidence": ".ci/rediacc_ci/quality/dead_python.py:95 (root) agent/"
         },
@@ -3329,12 +4041,20 @@
           "evidence": ".ci/rediacc_ci/quality/worklist_env_registry.py:733 (root) agent/"
         },
         {
+          "id": "check:ci-external-links",
+          "evidence": "scripts/ci-runner/gates.lock.json:24407 (declared) names **"
+        },
+        {
           "id": "check:ci-fetch-integrity",
           "evidence": "scripts/ci-runner/gates.lock.json:8878 (declared) names **"
         },
         {
           "id": "check:ci-fetch-retry",
           "evidence": "scripts/ci-runner/gates.lock.json:1364 (declared) names **"
+        },
+        {
+          "id": "check:ci-gate-mutations",
+          "evidence": "scripts/ci-runner/gates.lock.json:21799 (declared) names **"
         },
         {
           "id": "check:ci-gate-paths-honest",
@@ -3381,6 +4101,18 @@
           "evidence": ".claude/hooks/stop/wl_away.py:153 (glob) *.jsonl"
         },
         {
+          "id": "check:ci-i18n-docs-inline",
+          "evidence": "scripts/ci-runner/gates.lock.json:496 (declared) names **"
+        },
+        {
+          "id": "check:ci-i18n-docs-untranslated",
+          "evidence": "scripts/ci-runner/gates.lock.json:530 (declared) names **"
+        },
+        {
+          "id": "check:ci-i18n-hardcoded-strings",
+          "evidence": "scripts/ci-runner/gates.lock.json:597 (declared) names **"
+        },
+        {
           "id": "check:ci-inner-timeout-reachable",
           "evidence": ".claude/rediacc_hooks/commit_policy.py:236 (root) agent/"
         },
@@ -3405,6 +4137,14 @@
           "evidence": "scripts/ci-runner/gates.lock.json:7529 (declared) names **"
         },
         {
+          "id": "check:ci-nis2-quotes",
+          "evidence": "scripts/ci-runner/gates.lock.json:25580 (declared) names **"
+        },
+        {
+          "id": "check:ci-no-client-key-composition",
+          "evidence": "scripts/ci-runner/gates.lock.json:21683 (declared) names **"
+        },
+        {
           "id": "check:ci-no-inline-python",
           "evidence": "scripts/ci-runner/gates.lock.json:6182 (declared) names **"
         },
@@ -3415,6 +4155,10 @@
         {
           "id": "check:ci-ops-health",
           "evidence": ".claude/hooks/stop/wl_away.py:153 (glob) *.jsonl"
+        },
+        {
+          "id": "check:ci-override-ranges",
+          "evidence": "scripts/ci-runner/gates.lock.json:26108 (declared) names **"
         },
         {
           "id": "check:ci-pipefail-grep-q",
@@ -3465,12 +4209,20 @@
           "evidence": "scripts/ci-runner/gates.lock.json:5359 (declared) names **"
         },
         {
+          "id": "check:ci-python-types",
+          "evidence": "scripts/ci-runner/gates.lock.json:8869 (declared) names **"
+        },
+        {
           "id": "check:ci-resprofile",
           "evidence": ".ci/rediacc_ci/quality/resprofile.py:235 (root) agent/"
         },
         {
           "id": "check:ci-retired-commands",
           "evidence": "scripts/ci-runner/gates.lock.json:6044 (declared) names **"
+        },
+        {
+          "id": "check:ci-runtime-imports-are-deps",
+          "evidence": "scripts/ci-runner/gates.lock.json:21365 (declared) names **"
         },
         {
           "id": "check:ci-schema-call-sites",
@@ -3485,6 +4237,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:1316 (declared) names **"
         },
         {
+          "id": "check:ci-shared-constant-duplication",
+          "evidence": "scripts/ci-runner/gates.lock.json:21187 (declared) names **"
+        },
+        {
           "id": "check:ci-skip-constructs",
           "evidence": "scripts/ci-runner/gates.lock.json:13374 (declared) names **"
         },
@@ -3495,6 +4251,14 @@
         {
           "id": "check:ci-standalone-selftests",
           "evidence": "scripts/ci-runner/gates.lock.json:4156 (declared) names **"
+        },
+        {
+          "id": "check:ci-svg-theme-reach",
+          "evidence": "scripts/ci-runner/gates.lock.json:24851 (declared) names **"
+        },
+        {
+          "id": "check:ci-test-file-orphans",
+          "evidence": "scripts/ci-runner/gates.lock.json:16320 (declared) names **"
         },
         {
           "id": "check:ci-tracked-sidecars",
@@ -3519,6 +4283,10 @@
         {
           "id": "check:ci-vocabulary-parity",
           "evidence": "scripts/ci-runner/gates.lock.json:20157 (declared) names **"
+        },
+        {
+          "id": "check:i18n:key-usage",
+          "evidence": "scripts/ci-runner/gates.lock.json:266 (declared) names **"
         }
       ],
       "notReaders": [
@@ -3588,6 +4356,14 @@
           "evidence": "scripts/ci-runner/gates.lock.json:12316 (declared) names **"
         },
         {
+          "id": "check:ci-css-dom-refs",
+          "evidence": "scripts/ci-runner/gates.lock.json:24680 (declared) names **"
+        },
+        {
+          "id": "check:ci-dead-css",
+          "evidence": "scripts/ci-runner/gates.lock.json:25028 (declared) names **"
+        },
+        {
           "id": "check:ci-dead-python",
           "evidence": ".ci/rediacc_ci/quality/dead_python.py:95 (root) agent/"
         },
@@ -3628,12 +4404,20 @@
           "evidence": ".ci/rediacc_ci/quality/worklist_env_registry.py:733 (root) agent/"
         },
         {
+          "id": "check:ci-external-links",
+          "evidence": "scripts/ci-runner/gates.lock.json:24407 (declared) names **"
+        },
+        {
           "id": "check:ci-fetch-integrity",
           "evidence": "scripts/ci-runner/gates.lock.json:8878 (declared) names **"
         },
         {
           "id": "check:ci-fetch-retry",
           "evidence": "scripts/ci-runner/gates.lock.json:1364 (declared) names **"
+        },
+        {
+          "id": "check:ci-gate-mutations",
+          "evidence": "scripts/ci-runner/gates.lock.json:21799 (declared) names **"
         },
         {
           "id": "check:ci-gate-paths-honest",
@@ -3680,6 +4464,18 @@
           "evidence": ".claude/hooks/stop/wl_away.py:153 (glob) *.jsonl"
         },
         {
+          "id": "check:ci-i18n-docs-inline",
+          "evidence": "scripts/ci-runner/gates.lock.json:496 (declared) names **"
+        },
+        {
+          "id": "check:ci-i18n-docs-untranslated",
+          "evidence": "scripts/ci-runner/gates.lock.json:530 (declared) names **"
+        },
+        {
+          "id": "check:ci-i18n-hardcoded-strings",
+          "evidence": "scripts/ci-runner/gates.lock.json:597 (declared) names **"
+        },
+        {
           "id": "check:ci-inner-timeout-reachable",
           "evidence": ".claude/rediacc_hooks/commit_policy.py:236 (root) agent/"
         },
@@ -3704,6 +4500,14 @@
           "evidence": "scripts/ci-runner/gates.lock.json:7529 (declared) names **"
         },
         {
+          "id": "check:ci-nis2-quotes",
+          "evidence": "scripts/ci-runner/gates.lock.json:25580 (declared) names **"
+        },
+        {
+          "id": "check:ci-no-client-key-composition",
+          "evidence": "scripts/ci-runner/gates.lock.json:21683 (declared) names **"
+        },
+        {
           "id": "check:ci-no-inline-python",
           "evidence": "scripts/ci-runner/gates.lock.json:6182 (declared) names **"
         },
@@ -3714,6 +4518,10 @@
         {
           "id": "check:ci-ops-health",
           "evidence": ".claude/hooks/stop/wl_away.py:153 (glob) *.jsonl"
+        },
+        {
+          "id": "check:ci-override-ranges",
+          "evidence": "scripts/ci-runner/gates.lock.json:26108 (declared) names **"
         },
         {
           "id": "check:ci-pipefail-grep-q",
@@ -3764,12 +4572,20 @@
           "evidence": "scripts/ci-runner/gates.lock.json:5359 (declared) names **"
         },
         {
+          "id": "check:ci-python-types",
+          "evidence": "scripts/ci-runner/gates.lock.json:8869 (declared) names **"
+        },
+        {
           "id": "check:ci-resprofile",
           "evidence": ".ci/rediacc_ci/quality/resprofile.py:235 (root) agent/"
         },
         {
           "id": "check:ci-retired-commands",
           "evidence": "scripts/ci-runner/gates.lock.json:6044 (declared) names **"
+        },
+        {
+          "id": "check:ci-runtime-imports-are-deps",
+          "evidence": "scripts/ci-runner/gates.lock.json:21365 (declared) names **"
         },
         {
           "id": "check:ci-schema-call-sites",
@@ -3784,6 +4600,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:1316 (declared) names **"
         },
         {
+          "id": "check:ci-shared-constant-duplication",
+          "evidence": "scripts/ci-runner/gates.lock.json:21187 (declared) names **"
+        },
+        {
           "id": "check:ci-skip-constructs",
           "evidence": "scripts/ci-runner/gates.lock.json:13374 (declared) names **"
         },
@@ -3794,6 +4614,14 @@
         {
           "id": "check:ci-standalone-selftests",
           "evidence": "scripts/ci-runner/gates.lock.json:4156 (declared) names **"
+        },
+        {
+          "id": "check:ci-svg-theme-reach",
+          "evidence": "scripts/ci-runner/gates.lock.json:24851 (declared) names **"
+        },
+        {
+          "id": "check:ci-test-file-orphans",
+          "evidence": "scripts/ci-runner/gates.lock.json:16320 (declared) names **"
         },
         {
           "id": "check:ci-tracked-sidecars",
@@ -3818,6 +4646,10 @@
         {
           "id": "check:ci-vocabulary-parity",
           "evidence": "scripts/ci-runner/gates.lock.json:20157 (declared) names **"
+        },
+        {
+          "id": "check:i18n:key-usage",
+          "evidence": "scripts/ci-runner/gates.lock.json:266 (declared) names **"
         }
       ],
       "notReaders": [
@@ -3887,6 +4719,14 @@
           "evidence": "scripts/ci-runner/gates.lock.json:12316 (declared) names **"
         },
         {
+          "id": "check:ci-css-dom-refs",
+          "evidence": "scripts/ci-runner/gates.lock.json:24680 (declared) names **"
+        },
+        {
+          "id": "check:ci-dead-css",
+          "evidence": "scripts/ci-runner/gates.lock.json:25028 (declared) names **"
+        },
+        {
           "id": "check:ci-dead-python",
           "evidence": ".ci/rediacc_ci/quality/dead_python.py:95 (root) agent/"
         },
@@ -3927,12 +4767,20 @@
           "evidence": ".ci/rediacc_ci/quality/worklist_env_registry.py:733 (root) agent/"
         },
         {
+          "id": "check:ci-external-links",
+          "evidence": "scripts/ci-runner/gates.lock.json:24407 (declared) names **"
+        },
+        {
           "id": "check:ci-fetch-integrity",
           "evidence": "scripts/ci-runner/gates.lock.json:8878 (declared) names **"
         },
         {
           "id": "check:ci-fetch-retry",
           "evidence": "scripts/ci-runner/gates.lock.json:1364 (declared) names **"
+        },
+        {
+          "id": "check:ci-gate-mutations",
+          "evidence": "scripts/ci-runner/gates.lock.json:21799 (declared) names **"
         },
         {
           "id": "check:ci-gate-paths-honest",
@@ -3979,6 +4827,18 @@
           "evidence": ".claude/hooks/stop/wl_away.py:153 (glob) *.jsonl"
         },
         {
+          "id": "check:ci-i18n-docs-inline",
+          "evidence": "scripts/ci-runner/gates.lock.json:496 (declared) names **"
+        },
+        {
+          "id": "check:ci-i18n-docs-untranslated",
+          "evidence": "scripts/ci-runner/gates.lock.json:530 (declared) names **"
+        },
+        {
+          "id": "check:ci-i18n-hardcoded-strings",
+          "evidence": "scripts/ci-runner/gates.lock.json:597 (declared) names **"
+        },
+        {
           "id": "check:ci-inner-timeout-reachable",
           "evidence": ".claude/rediacc_hooks/commit_policy.py:236 (root) agent/"
         },
@@ -4003,6 +4863,14 @@
           "evidence": "scripts/ci-runner/gates.lock.json:7529 (declared) names **"
         },
         {
+          "id": "check:ci-nis2-quotes",
+          "evidence": "scripts/ci-runner/gates.lock.json:25580 (declared) names **"
+        },
+        {
+          "id": "check:ci-no-client-key-composition",
+          "evidence": "scripts/ci-runner/gates.lock.json:21683 (declared) names **"
+        },
+        {
           "id": "check:ci-no-inline-python",
           "evidence": "scripts/ci-runner/gates.lock.json:6182 (declared) names **"
         },
@@ -4013,6 +4881,10 @@
         {
           "id": "check:ci-ops-health",
           "evidence": ".claude/hooks/stop/wl_away.py:153 (glob) *.jsonl"
+        },
+        {
+          "id": "check:ci-override-ranges",
+          "evidence": "scripts/ci-runner/gates.lock.json:26108 (declared) names **"
         },
         {
           "id": "check:ci-pipefail-grep-q",
@@ -4063,12 +4935,20 @@
           "evidence": "scripts/ci-runner/gates.lock.json:5359 (declared) names **"
         },
         {
+          "id": "check:ci-python-types",
+          "evidence": "scripts/ci-runner/gates.lock.json:8869 (declared) names **"
+        },
+        {
           "id": "check:ci-resprofile",
           "evidence": ".ci/rediacc_ci/quality/resprofile.py:235 (root) agent/"
         },
         {
           "id": "check:ci-retired-commands",
           "evidence": "scripts/ci-runner/gates.lock.json:6044 (declared) names **"
+        },
+        {
+          "id": "check:ci-runtime-imports-are-deps",
+          "evidence": "scripts/ci-runner/gates.lock.json:21365 (declared) names **"
         },
         {
           "id": "check:ci-schema-call-sites",
@@ -4083,6 +4963,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:1316 (declared) names **"
         },
         {
+          "id": "check:ci-shared-constant-duplication",
+          "evidence": "scripts/ci-runner/gates.lock.json:21187 (declared) names **"
+        },
+        {
           "id": "check:ci-skip-constructs",
           "evidence": "scripts/ci-runner/gates.lock.json:13374 (declared) names **"
         },
@@ -4093,6 +4977,14 @@
         {
           "id": "check:ci-standalone-selftests",
           "evidence": "scripts/ci-runner/gates.lock.json:4156 (declared) names **"
+        },
+        {
+          "id": "check:ci-svg-theme-reach",
+          "evidence": "scripts/ci-runner/gates.lock.json:24851 (declared) names **"
+        },
+        {
+          "id": "check:ci-test-file-orphans",
+          "evidence": "scripts/ci-runner/gates.lock.json:16320 (declared) names **"
         },
         {
           "id": "check:ci-tracked-sidecars",
@@ -4117,6 +5009,10 @@
         {
           "id": "check:ci-vocabulary-parity",
           "evidence": "scripts/ci-runner/gates.lock.json:20157 (declared) names **"
+        },
+        {
+          "id": "check:i18n:key-usage",
+          "evidence": "scripts/ci-runner/gates.lock.json:266 (declared) names **"
         }
       ],
       "notReaders": [
@@ -4186,6 +5082,14 @@
           "evidence": "scripts/ci-runner/gates.lock.json:12316 (declared) names **"
         },
         {
+          "id": "check:ci-css-dom-refs",
+          "evidence": "scripts/ci-runner/gates.lock.json:24680 (declared) names **"
+        },
+        {
+          "id": "check:ci-dead-css",
+          "evidence": "scripts/ci-runner/gates.lock.json:25028 (declared) names **"
+        },
+        {
           "id": "check:ci-dead-python",
           "evidence": ".ci/rediacc_ci/quality/dead_python.py:95 (root) agent/"
         },
@@ -4226,12 +5130,20 @@
           "evidence": ".ci/rediacc_ci/quality/worklist_env_registry.py:733 (root) agent/"
         },
         {
+          "id": "check:ci-external-links",
+          "evidence": "scripts/ci-runner/gates.lock.json:24407 (declared) names **"
+        },
+        {
           "id": "check:ci-fetch-integrity",
           "evidence": "scripts/ci-runner/gates.lock.json:8878 (declared) names **"
         },
         {
           "id": "check:ci-fetch-retry",
           "evidence": "scripts/ci-runner/gates.lock.json:1364 (declared) names **"
+        },
+        {
+          "id": "check:ci-gate-mutations",
+          "evidence": "scripts/ci-runner/gates.lock.json:21799 (declared) names **"
         },
         {
           "id": "check:ci-gate-paths-honest",
@@ -4278,6 +5190,18 @@
           "evidence": ".claude/hooks/stop/wl_away.py:153 (glob) *.jsonl"
         },
         {
+          "id": "check:ci-i18n-docs-inline",
+          "evidence": "scripts/ci-runner/gates.lock.json:496 (declared) names **"
+        },
+        {
+          "id": "check:ci-i18n-docs-untranslated",
+          "evidence": "scripts/ci-runner/gates.lock.json:530 (declared) names **"
+        },
+        {
+          "id": "check:ci-i18n-hardcoded-strings",
+          "evidence": "scripts/ci-runner/gates.lock.json:597 (declared) names **"
+        },
+        {
           "id": "check:ci-inner-timeout-reachable",
           "evidence": ".claude/rediacc_hooks/commit_policy.py:236 (root) agent/"
         },
@@ -4302,6 +5226,14 @@
           "evidence": "scripts/ci-runner/gates.lock.json:7529 (declared) names **"
         },
         {
+          "id": "check:ci-nis2-quotes",
+          "evidence": "scripts/ci-runner/gates.lock.json:25580 (declared) names **"
+        },
+        {
+          "id": "check:ci-no-client-key-composition",
+          "evidence": "scripts/ci-runner/gates.lock.json:21683 (declared) names **"
+        },
+        {
           "id": "check:ci-no-inline-python",
           "evidence": "scripts/ci-runner/gates.lock.json:6182 (declared) names **"
         },
@@ -4312,6 +5244,10 @@
         {
           "id": "check:ci-ops-health",
           "evidence": ".claude/hooks/stop/wl_away.py:153 (glob) *.jsonl"
+        },
+        {
+          "id": "check:ci-override-ranges",
+          "evidence": "scripts/ci-runner/gates.lock.json:26108 (declared) names **"
         },
         {
           "id": "check:ci-pipefail-grep-q",
@@ -4362,12 +5298,20 @@
           "evidence": "scripts/ci-runner/gates.lock.json:5359 (declared) names **"
         },
         {
+          "id": "check:ci-python-types",
+          "evidence": "scripts/ci-runner/gates.lock.json:8869 (declared) names **"
+        },
+        {
           "id": "check:ci-resprofile",
           "evidence": ".ci/rediacc_ci/quality/resprofile.py:235 (root) agent/"
         },
         {
           "id": "check:ci-retired-commands",
           "evidence": "scripts/ci-runner/gates.lock.json:6044 (declared) names **"
+        },
+        {
+          "id": "check:ci-runtime-imports-are-deps",
+          "evidence": "scripts/ci-runner/gates.lock.json:21365 (declared) names **"
         },
         {
           "id": "check:ci-schema-call-sites",
@@ -4382,6 +5326,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:1316 (declared) names **"
         },
         {
+          "id": "check:ci-shared-constant-duplication",
+          "evidence": "scripts/ci-runner/gates.lock.json:21187 (declared) names **"
+        },
+        {
           "id": "check:ci-skip-constructs",
           "evidence": "scripts/ci-runner/gates.lock.json:13374 (declared) names **"
         },
@@ -4392,6 +5340,14 @@
         {
           "id": "check:ci-standalone-selftests",
           "evidence": "scripts/ci-runner/gates.lock.json:4156 (declared) names **"
+        },
+        {
+          "id": "check:ci-svg-theme-reach",
+          "evidence": "scripts/ci-runner/gates.lock.json:24851 (declared) names **"
+        },
+        {
+          "id": "check:ci-test-file-orphans",
+          "evidence": "scripts/ci-runner/gates.lock.json:16320 (declared) names **"
         },
         {
           "id": "check:ci-tracked-sidecars",
@@ -4416,6 +5372,10 @@
         {
           "id": "check:ci-vocabulary-parity",
           "evidence": "scripts/ci-runner/gates.lock.json:20157 (declared) names **"
+        },
+        {
+          "id": "check:i18n:key-usage",
+          "evidence": "scripts/ci-runner/gates.lock.json:266 (declared) names **"
         }
       ],
       "notReaders": [
@@ -4501,6 +5461,14 @@
           "evidence": "scripts/ci-runner/gates.lock.json:12316 (declared) names **"
         },
         {
+          "id": "check:ci-css-dom-refs",
+          "evidence": "scripts/ci-runner/gates.lock.json:24680 (declared) names **"
+        },
+        {
+          "id": "check:ci-dead-css",
+          "evidence": "scripts/ci-runner/gates.lock.json:25028 (declared) names **"
+        },
+        {
           "id": "check:ci-dead-python",
           "evidence": ".ci/rediacc_ci/quality/dead_python.py:95 (cite) agent/"
         },
@@ -4541,12 +5509,20 @@
           "evidence": ".ci/rediacc_ci/quality/worklist_env_registry.py:733 (cite) agent/"
         },
         {
+          "id": "check:ci-external-links",
+          "evidence": "scripts/ci-runner/gates.lock.json:24407 (declared) names **"
+        },
+        {
           "id": "check:ci-fetch-integrity",
           "evidence": "scripts/ci-runner/gates.lock.json:8878 (declared) names **"
         },
         {
           "id": "check:ci-fetch-retry",
           "evidence": "scripts/ci-runner/gates.lock.json:1364 (declared) names **"
+        },
+        {
+          "id": "check:ci-gate-mutations",
+          "evidence": "scripts/ci-runner/gates.lock.json:21799 (declared) names **"
         },
         {
           "id": "check:ci-gate-paths-honest",
@@ -4605,6 +5581,18 @@
           "evidence": "scripts/gates/check-cli-i18n-key-usage.ts:100 (glob) **/*.{md,mdx,astro,ts,tsx,json}"
         },
         {
+          "id": "check:ci-i18n-docs-inline",
+          "evidence": "scripts/ci-runner/gates.lock.json:496 (declared) names **"
+        },
+        {
+          "id": "check:ci-i18n-docs-untranslated",
+          "evidence": "scripts/ci-runner/gates.lock.json:530 (declared) names **"
+        },
+        {
+          "id": "check:ci-i18n-hardcoded-strings",
+          "evidence": "scripts/ci-runner/gates.lock.json:597 (declared) names **"
+        },
+        {
           "id": "check:ci-inner-timeout-reachable",
           "evidence": ".claude/rediacc_hooks/commit_policy.py:34 (cite) agent/**"
         },
@@ -4629,6 +5617,14 @@
           "evidence": "scripts/ci-runner/gates.lock.json:7529 (declared) names **"
         },
         {
+          "id": "check:ci-nis2-quotes",
+          "evidence": "scripts/ci-runner/gates.lock.json:25580 (declared) names **"
+        },
+        {
+          "id": "check:ci-no-client-key-composition",
+          "evidence": "scripts/ci-runner/gates.lock.json:21683 (declared) names **"
+        },
+        {
           "id": "check:ci-no-inline-python",
           "evidence": "scripts/ci-runner/gates.lock.json:6182 (declared) names **"
         },
@@ -4639,6 +5635,10 @@
         {
           "id": "check:ci-ops-health",
           "evidence": ".ci/rediacc_ci/ops/ops_health.py:55 (cite) agent/ledgers/ops-health.jsonl"
+        },
+        {
+          "id": "check:ci-override-ranges",
+          "evidence": "scripts/ci-runner/gates.lock.json:26108 (declared) names **"
         },
         {
           "id": "check:ci-paths-origin",
@@ -4713,6 +5713,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:5795 (declared) lists agent"
         },
         {
+          "id": "check:ci-python-types",
+          "evidence": "scripts/ci-runner/gates.lock.json:8869 (declared) names **"
+        },
+        {
           "id": "check:ci-release-bump-skip",
           "evidence": ".ci/rediacc_ci/ci/detect_pointer_bump.py:130 (cite) agent/reviews/"
         },
@@ -4741,6 +5745,10 @@
           "evidence": "scripts/ci-runner/run.ts:3654 (cite) agent/reviews/**"
         },
         {
+          "id": "check:ci-runtime-imports-are-deps",
+          "evidence": "scripts/ci-runner/gates.lock.json:21365 (declared) names **"
+        },
+        {
           "id": "check:ci-schema-call-sites",
           "evidence": "scripts/ci-runner/gates.lock.json:12214 (declared) names **"
         },
@@ -4765,6 +5773,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:1316 (declared) names **"
         },
         {
+          "id": "check:ci-shared-constant-duplication",
+          "evidence": "scripts/ci-runner/gates.lock.json:21187 (declared) names **"
+        },
+        {
           "id": "check:ci-skip-constructs",
           "evidence": "scripts/ci-runner/gates.lock.json:13374 (declared) names **"
         },
@@ -4775,6 +5787,14 @@
         {
           "id": "check:ci-standalone-selftests",
           "evidence": "scripts/ci-runner/gates.lock.json:4156 (declared) names **"
+        },
+        {
+          "id": "check:ci-svg-theme-reach",
+          "evidence": "scripts/ci-runner/gates.lock.json:24851 (declared) names **"
+        },
+        {
+          "id": "check:ci-test-file-orphans",
+          "evidence": "scripts/ci-runner/gates.lock.json:16320 (declared) names **"
         },
         {
           "id": "check:ci-tracked-sidecars",
@@ -4811,6 +5831,10 @@
         {
           "id": "check:cli-examples",
           "evidence": "scripts/gen/validate-cli-examples.ts:51 (cite) agent/**/*.{md"
+        },
+        {
+          "id": "check:i18n:key-usage",
+          "evidence": "scripts/ci-runner/gates.lock.json:266 (declared) names **"
         }
       ],
       "notReaders": [
@@ -4825,6 +5849,10 @@
         {
           "id": "check:ci-label-refs",
           "reason": "Its only citation of agent/ is rediacc_ci/record_dirs.py TOP_LEVEL, the record directory its source sweep SKIPS (a `git ls-files --exclude=/agent/`, a `:(exclude,top)agent/` pathspec or a walk that prunes agent/ before it stats it), so the path trace sees no agent/ listing. No file under agent/ is opened or judged, so no record's content can change this gate's verdict."
+        },
+        {
+          "id": "check:ci-lint-scope-coverage",
+          "reason": "Its only agent path is the BIOME_EXEMPT key `agent/programs/` (.ci/rediacc_ci/quality/lint_scope_coverage.py:41), a directory biome does not lint, named in a table of exemptions; the gate checks that linters cover source files and opens no STATE.md."
         },
         {
           "id": "check:ci-locale-sources",

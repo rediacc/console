@@ -174,6 +174,7 @@ PLAN_RECORDS = (
 #: 2026-12-03 (ci:quick red, check:ci-pytest): 74 -> 73. check:test-workers leaves the readers. It joined on 2026-11-30 through the `lists: ['.ci/config']` a cold vitest module cache traced (Node's nearest-package.json probe for ops-health.json), but the committed lock entry (re-traced in 901302cfed) names `.ci/config/ops-health.json` as a path and no `.ci/config` listing, and the gate opens no agent/ record and no plan-boxes.json, so the derivation no longer reaches it. Re-tracing it cold would bring the listing, and the entry, back.
 #: 2026-12-08 (item #4eac7404, check:ci-record-paths red on the tree with 57 undeclared readers): 73 -> 78. check:ci-config-parity, check:ci-hook-exec-baseline, check:ci-operator-rulings, check:ci-ops-health and check:ci-unsatisfiable-pid-wait join on the over-count rule. Their import closures reach plan_lifecycle.py (cites agent/plans, agent/INDEX.md and plan-boxes.json at :53 and :79-80), live_tier.py:38 (cites live-proof.jsonl), commit_policy.py:241 (scan root agent/) or wl_away.py:153 (a *.jsonl glob); check:ci-unsatisfiable-pid-wait joins through the `names: ['**']` of its lock entry (gates.lock.json:31875), like check:ci-domain-partition.
 #: 2026-12-08 (merge groups MG3, check:ci-plan-groups): 78 -> 79. check:ci-plan-groups joins as a real reader: it judges the plan groups of agent/plans/PLAN-*.md at the merge base and the head (plan_groups.py PLANS_DIR), and its `lists` hold `.ci/rediacc_ci/quality`, so the derivation reaches every record through its sibling modules.
+#: 2026-12-11 (tests red on the tip, item #96af438f): 79 -> 95. Sixteen gates joined through the `names: ['**']` their lock entries carry since the 2026-12-09 re-trace of the gates converted to tracked-glob (ee1e2e5547, 454afd9980, 01c064b3b0), a whole-name-set listing like check:ci-skip-constructs: check:ci-css-dom-refs, check:ci-dead-css, check:ci-external-links, check:ci-gate-mutations, check:ci-i18n-docs-inline, check:ci-i18n-docs-untranslated, check:ci-i18n-hardcoded-strings, check:ci-nis2-quotes, check:ci-no-client-key-composition, check:ci-override-ranges, check:ci-python-types, check:ci-runtime-imports-are-deps, check:ci-shared-constant-duplication, check:ci-svg-theme-reach, check:ci-test-file-orphans and check:i18n:key-usage; the policy lists each as a declared reader of every record.
 PLAN_READERS = frozenset(
     {
         "check:ci-account-env-retired",
@@ -186,6 +187,8 @@ PLAN_READERS = frozenset(
         "check:ci-commit-citations",
         "check:ci-config-parity",
         "check:ci-container-build-context",
+        "check:ci-css-dom-refs",
+        "check:ci-dead-css",
         "check:ci-dead-python",
         "check:ci-decision-ids",
         "check:ci-deploy-inventory",
@@ -196,8 +199,10 @@ PLAN_READERS = frozenset(
         "check:ci-durable-paths-tracked",
         "check:ci-env-file-adoption",
         "check:ci-env-registry",
+        "check:ci-external-links",
         "check:ci-fetch-integrity",
         "check:ci-fetch-retry",
+        "check:ci-gate-mutations",
         "check:ci-gate-paths-honest",
         "check:ci-gate-reachability-coverage",
         "check:ci-gate-test-real-file-plants",
@@ -209,6 +214,9 @@ PLAN_READERS = frozenset(
         "check:ci-hint-corpus",
         "check:ci-hook-exec-baseline",
         "check:ci-i18n-cli-key-usage",
+        "check:ci-i18n-docs-inline",
+        "check:ci-i18n-docs-untranslated",
+        "check:ci-i18n-hardcoded-strings",
         "check:ci-i18n-value-types",
         "check:ci-inner-timeout-reachable",
         "check:ci-label-refs",
@@ -217,9 +225,12 @@ PLAN_READERS = frozenset(
         "check:ci-locale-sources",
         "check:ci-max-lines",
         "check:ci-model-invocable-commands",
+        "check:ci-nis2-quotes",
+        "check:ci-no-client-key-composition",
         "check:ci-npmrc",
         "check:ci-operator-rulings",
         "check:ci-ops-health",
+        "check:ci-override-ranges",
         "check:ci-pipefail-grep-q",
         "check:ci-plan-bindings",
         "check:ci-plan-boxes",
@@ -236,18 +247,23 @@ PLAN_READERS = frozenset(
         "check:ci-portal-sitekey-guard",
         "check:ci-prose-style",
         "check:ci-python-gate-deps",
+        "check:ci-python-types",
         "check:ci-retired-terms",
         "check:ci-review-resolutions",
+        "check:ci-runtime-imports-are-deps",
         "check:ci-scope-mirrors",
         "check:ci-script-exec-bit",
         "check:ci-secret-supply",
         "check:ci-shape-duplication",
+        "check:ci-shared-constant-duplication",
         "check:ci-shell-commands",
         "check:ci-shell-format",
         "check:ci-shell-lint",
         "check:ci-shell-size",
         "check:ci-skip-constructs",
         "check:ci-standalone-selftests",
+        "check:ci-svg-theme-reach",
+        "check:ci-test-file-orphans",
         "check:ci-trap-registry",
         "check:ci-tree-shape",
         "check:ci-typecheck-scope-coverage",
@@ -255,6 +271,7 @@ PLAN_READERS = frozenset(
         "check:ci-unverified-downloads",
         "check:ci-vocabulary-parity",
         "check:cli-examples",
+        "check:i18n:key-usage",
     }
 )
 #: The gates whose subject is the plan files. Each must be derived for the plan glob itself, whatever else moves.
@@ -370,8 +387,8 @@ def test_the_plan_records_have_exactly_the_measured_readers(real_derivation):
         readers |= set(derived[glob]) - set(by_glob[glob]["notReaders"])
         declared |= set(by_glob[glob]["readers"])
     assert readers == PLAN_READERS, (sorted(readers - PLAN_READERS), sorted(PLAN_READERS - readers))
-    # The dated comments above are the decision record and say 79; the literal is the set they count.
-    assert len(PLAN_READERS) == 79, "PLAN_READERS holds %d; update the dated comments" % len(
+    # The dated comments above are the decision record and say 95; the literal is the set they count.
+    assert len(PLAN_READERS) == 95, "PLAN_READERS holds %d; update the dated comments" % len(
         PLAN_READERS
     )
     assert declared == PLAN_READERS, sorted(declared ^ PLAN_READERS)

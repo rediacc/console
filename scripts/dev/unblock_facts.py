@@ -29,6 +29,7 @@ import concurrent.futures
 import datetime
 import importlib
 import json
+import os
 import pathlib
 import re
 import subprocess
@@ -42,8 +43,8 @@ HOOKS = ROOT / ".claude" / "hooks" / "stop"
 TIMEOUT_S = 240
 # `/unblock` expands this script's output inside a command expansion that gives up after 120 s (the 2026-12-09 run printed no table at all), so every listing the run waits on is bounded: `worktree leases` (102 s measured with 100+ leases, run beside the other sections) stops here and its table says so instead of taking the whole run with it.
 LEASES_TIMEOUT_S = 70
-# Parallel `worklist.py --plan-boxes` calls (about 0.6 s each, one per plan of the survey's held clusters).
-PLAN_BOX_WORKERS = 8
+# Parallel `worklist.py --plan-boxes` calls (about 0.6 s each, one per plan of the survey's held clusters), sized by the cores this process may run on: the calls are child processes, so the grant is the width, not a remote limit.
+PLAN_BOX_WORKERS = max(1, len(os.sched_getaffinity(0)))
 # A hold older than this whose release condition nothing is moving starves the work behind it.
 STARVING_MIN = 60
 # A prose hold (no `until:`) counts for this long after its creation, a clause hold for at most a day (wl_writersnow.HOLD_MAX_MIN, HOLD_UNTIL_MAX_MIN).
@@ -2424,9 +2425,9 @@ def main(argv: list[str] | None = None) -> int:
     t_start = time.monotonic()
     TIMINGS.clear()
     # The two slow listings run on background threads while the other sections read; each is awaited where its table needs it. The raw slices start beside them, each on its own daemon thread under its own limit.
-    pool = concurrent.futures.ThreadPoolExecutor(2)
-    f_leases = pool.submit(clocked, leases)
-    f_queue = pool.submit(clocked, queue)
+    slow_listings = (leases, queue)
+    pool = concurrent.futures.ThreadPoolExecutor(len(slow_listings))
+    f_leases, f_queue = (pool.submit(clocked, listing) for listing in slow_listings)
     slices = [start_slice(n, f, lim) for n, f, lim in slice_specs(main_checkout(), now)]
     timed("blind-spot history", print_blindspot_history)
     print_away()
