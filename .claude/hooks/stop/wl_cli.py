@@ -4251,17 +4251,21 @@ def _survey_unsure_rows(sv, model, rejudge=False) -> list[dict]:
     return out
 
 
-def _survey_armed_drafts(sv, model, armed_dir) -> int:
-    """Write one brief draft per held cluster to `<armed_dir>/<first blocker sig>.md`, the path `render` names in the `## Armed` table and `--arm-from-survey` copies into the armed brief. Returns how many were written."""
+def _survey_armed_drafts(sv, model, armed_dir, root=None) -> int:
+    """Write one brief draft per held cluster to `<armed_dir>/<first blocker sig>.md`, the path `render` names in the `## Armed` table and `--arm-from-survey` copies into the armed brief. Each draft carries a `Pins:` line (`wl_writersnow.pins_line`): the migration number the cluster alone takes in each numbered folder it touches, distinct across the round's clusters, and room for the shared names the lead adds. Returns how many were written."""
     held = list(model.held)
     if not held:
         return 0
     by_key = {(r.plan, r.sig): r for r in model.rows}
     armed_dir.mkdir(parents=True, exist_ok=True)
+    import wl_writersnow as WN
+
+    pins = WN.migration_pins({c.id: c.files for c in (*model.clusters, *held)}, root or ".")
     for c in held:
         lines = [
             "Held cluster %s of %s, compiled by wl_survey: start it once every blocker below has closed."
             % (c.id, ", ".join(c.plans)),
+            WN.pins_line(pins.get(c.id, ())),
             "",
             "Blockers:",
         ]
@@ -4377,7 +4381,7 @@ def _writers_now_survey_cli(argv):
             )
         except WN.CopiedSurveyError as exc:
             _die2(str(exc))
-        drafts = _survey_armed_drafts(SV, model, armed_dir)
+        drafts = _survey_armed_drafts(SV, model, armed_dir, root)
         if fields["skip"]:
             print(
                 M.CLI_WRITERS_NOW_SURVEY_SKIP

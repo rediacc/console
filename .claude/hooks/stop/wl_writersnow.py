@@ -2054,6 +2054,52 @@ def red_areas(root) -> dict:
     return out
 
 
+# The folders whose files are numbered `NNNN_<name>.<ext>`, where two writers of one round took the same next number (2026-12-10: MA4 and MA11 both took account migration 0220).
+MIGRATION_DIRS = ("private/account/drizzle", "private/account/control/migrations")
+MIGRATION_NAME_RE = re.compile(r"^(\d{4})_")
+
+
+def _touches_dir(paths, folder) -> bool:
+    """True when one of `paths` (repo paths or globs) is the folder, sits under it, or is a glob that matches a file in it."""
+    import fnmatch
+
+    probe = folder + "/0000_x.sql"
+    for raw in paths:
+        p = str(raw).strip().removeprefix("./")
+        if p.rstrip("/") == folder or p.startswith(folder + "/") or fnmatch.fnmatch(probe, p):
+            return True
+    return False
+
+
+def migration_pins(clusters, root) -> dict[str, list[str]]:
+    """{cluster id: [`<folder>/<NNNN>_*`, ...]}: for each folder of MIGRATION_DIRS, every cluster of `clusters` ({id: repo paths or globs}) whose paths touch it gets its own next number, above the highest `NNNN_` file under `root` and distinct across the round, handed out in cluster-id order. A cluster touching no such folder is absent, and a folder missing under `root` is skipped."""
+    root = pathlib.Path(root)
+    out: dict[str, list[str]] = {}
+    for folder in MIGRATION_DIRS:
+        if not (root / folder).is_dir():
+            continue
+        touching = sorted(cid for cid, paths in clusters.items() if _touches_dir(paths, folder))
+        if not touching:
+            continue
+        found = [
+            int(m.group(1))
+            for f in (root / folder).glob("*")
+            if (m := MIGRATION_NAME_RE.match(f.name))
+        ]
+        nxt = max(found, default=-1) + 1
+        for cid in touching:
+            out.setdefault(cid, []).append("%s/%04d_*" % (folder, nxt))
+            nxt += 1
+    return out
+
+
+def pins_line(pins) -> str:
+    """The `Pins:` line of an armed brief: the cluster's migration numbers (`migration_pins`), then `shared names: -` for the commands, routes and tables the lead adds by hand."""
+    return "Pins: %s; shared names (commands, routes, tables): -" % (
+        ", ".join("migration %s" % p for p in pins) if pins else "no migration number"
+    )
+
+
 def cluster_paths(cl) -> list[str]:
     """The repo paths and globs a cluster's `files` text names, read as the spawn guard reads a survey Owns cell (`block_writer_brief.cell_globs`, then `wl_planconc.normalize_owns`); [] when it names none."""
     _claude_on_path()

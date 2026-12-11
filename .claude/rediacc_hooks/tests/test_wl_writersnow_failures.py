@@ -6,6 +6,8 @@ Five handlers in `wl_writersnow` answered None with nothing said: the queue sign
 from __future__ import annotations
 
 import pytest
+import wl_cli
+import wl_survey as SV
 
 from rediacc_hooks.tests.test_wl_writersnow_ready import ME, NOW, WN, _survey
 
@@ -108,3 +110,66 @@ def test_start_round_records_the_round_and_names_a_signature_read_that_raises(tm
         sig_now=lambda: "f" * 64,
     )
     assert "sig_error" not in row
+
+
+# WC3: interface pins. Two writers of one round both took account migration 0220; each armed brief now quotes its own number.
+ACCT = "private/account/drizzle"
+
+
+def _migrations(tmp_path, names=("0001_a.sql", "0219_b.sql", "0220_c.sql", "meta")):
+    folder = tmp_path / ACCT
+    folder.mkdir(parents=True)
+    for n in names:
+        (folder / n).write_text("", encoding="utf-8")
+    return tmp_path
+
+
+def test_two_clusters_in_the_account_migrations_get_distinct_numbers(tmp_path):
+    root = _migrations(tmp_path)
+    pins = WN.migration_pins(
+        {"CL-B": [ACCT + "/new_b.sql", "x.py"], "CL-A": ["private/account/**"]}, root
+    )
+    assert pins == {"CL-A": [ACCT + "/0221_*"], "CL-B": [ACCT + "/0222_*"]}
+
+
+def test_control_one_cluster_gets_one_number_and_no_collision_note(tmp_path):
+    root = _migrations(tmp_path)
+    pins = WN.migration_pins({"CL-A": [ACCT + "/x.sql"], "CL-B": ["other/y.py"]}, root)
+    assert pins == {"CL-A": [ACCT + "/0221_*"]}
+    line = WN.pins_line(pins["CL-A"])
+    assert "0221" in line
+    assert "0222" not in line
+    assert "collision" not in line
+    assert "shared names" in line
+    assert (
+        WN.pins_line(()) == "Pins: no migration number; shared names (commands, routes, tables): -"
+    )
+
+
+def test_armed_drafts_quote_each_clusters_pin(tmp_path):
+    root = _migrations(tmp_path / "repo")
+
+    def cl(cid, files, blocker):
+        b = SV.Blocker(ref="r", plan="PLAN-x.md", sig=blocker, id="i", cls="IN-LEASE", why="w")
+        return SV.Cluster(
+            id=cid, sigs=(cid,), plans=("PLAN-x.md",), files=tuple(files), blockers=(b,)
+        )
+
+    a = cl("CL-A", [ACCT + "/a.sql"], "aaaaaaaa")
+    b = cl("CL-B", [ACCT + "/b.sql"], "bbbbbbbb")
+    c = cl("CL-C", ["docs/x.md"], "cccccccc")
+
+    class Model:
+        rows = ()
+        clusters = ()
+        held = (a, b, c)
+
+    out = tmp_path / "armed"
+    assert wl_cli._survey_armed_drafts(SV, Model, out, root) == 3
+    text = {
+        k: (out / (k + ".md")).read_text(encoding="utf-8")
+        for k in ("aaaaaaaa", "bbbbbbbb", "cccccccc")
+    }
+    assert "Pins: migration %s/0221_*;" % ACCT in text["aaaaaaaa"]
+    assert "Pins: migration %s/0222_*;" % ACCT in text["bbbbbbbb"]
+    assert "Pins: no migration number;" in text["cccccccc"]
