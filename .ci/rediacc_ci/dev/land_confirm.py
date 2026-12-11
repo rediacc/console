@@ -1,8 +1,10 @@
-"""Blame confirmation of a batch landing: a new red blamed on two or more leases is run again once per blamed lease, alone (operator ruling ASKED:2026-12-09T14:23Z, worklist item #04927d5f).
+"""Blame confirmation of a batch landing: a new red blamed on two or more leases is judged by halving over the blamed leases' landed heads, or, where halving cannot run, again once per blamed lease, alone (operator ruling ASKED:2026-12-09T14:23Z, worklist item #04927d5f; halving: operator ruling 2026-12-11, worklist item #a43284ad).
 
 WHY. A batch blames a new red on every lease whose paths select the gate (`land_delta.attribute`), and never tests the blame. Over the landing logs of 2026-12-09, 27 of 53 new reds were blamed on two or more leases (9 on five or more), so a lease whose change could not have turned the gate red kept its ticks and gc withheld and held the area open beside the one that did.
 
-WHAT. `confirm` is called once by `worktree_land_run._land_batch_locked`, right after `land_delta.settle`. For each new red gate blamed on two or more leases it runs that gate once per blamed lease, each in a private copy pinned at the pre-pick base (`prepare_copy`, `scripts/ci-runner/quick-clone.ts` `prepareClone`) holding that lease's landed picks alone (`apply_picks`: each submodule's picks and its gitlink, then the console's picks). The runs go in parallel (`PARALLEL_ENV`, default 2) inside ONE memory-capped scope (`lease_weight.py --heavy`), so together they stay within the heavy cap, and with the land lock released, as every gate run of a batch. Then `judge`:
+HALVING. Batch 1307 (2026-12-11) spent 3549 s of 85.6 min on 65 solo runs, each preparing a fresh copy for one gate. A gate whose blamed leases all have their landed head (`_Landed.head`) on HEAD's history is now judged by `halve` over those heads: each probe is ONE `Gates.run_only(<every contested gate not yet settled that the head concerns>, at=<head>)` in a copy pinned at that head, so n blamed leases cost at most ceil(log2(n + 1)) runs. The lease at whose head the gate first reads red keeps the blame and the others are cleared; every head green means the red came in with the generate or shard commit, and nobody is cleared; a probe that reads no copy pinned at its head, or leaves the gate without a verdict, clears nobody. Halving names the FIRST lease in landing order at which the gate turns red, so a later lease that would break the gate alone too is cleared with the rest (the solo runs below kept it).
+
+WHAT. `confirm` is called once by `worktree_land_run._land_batch_locked`, right after `land_delta.settle`. For each new red gate blamed on two or more leases that halving cannot judge (the runner names no pinned form, or a lease head left HEAD's history in a group take-back) it runs that gate once per blamed lease, each in a private copy pinned at the pre-pick base (`prepare_copy`, `scripts/ci-runner/quick-clone.ts` `prepareClone`) holding that lease's landed picks alone (`apply_picks`: each submodule's picks and its gitlink, then the console's picks). The runs go in parallel (`PARALLEL_ENV`, default 2) inside ONE memory-capped scope (`lease_weight.py --heavy`), so together they stay within the heavy cap, and with the land lock released, as every gate run of a batch. Then `judge`:
 
 - some solo run is red: those leases keep the blame, and each lease whose solo run is green is cleared of that gate;
 - every solo run is green: the red is a combination of the blamed leases, which all keep the blame, and the brief says so;
@@ -121,6 +123,52 @@ def judge(blamed, solos) -> Verdict:
     return Verdict({k: tuple(v) for k, v in cleared.items()}, kept, combination, unjudged)
 
 
+def halve(order, probe):
+    """`(first, why)`: the first index of `order` (the blamed leases of one gate, in landing order) at which `probe(index)` reads RED, by halving. The position before `order[0]` (the pre-pick base) is taken as green and the one after `order[-1]` (the batch HEAD, past the generate and shard commits) as red, so at most ceil(log2(len(order) + 1)) probes run. `first` is `len(order)` when every probe read green, and None when one read UNJUDGED, whose why is returned."""
+    lo, hi = -1, len(order)
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        read = probe(mid)
+        if read.status == RED:
+            hi = mid
+        elif read.status == GREEN:
+            lo = mid
+        else:
+            return None, read.why or "the probe reached no verdict"
+    return hi, ""
+
+
+def halved_verdict(blamed, firsts) -> Verdict:
+    """The `Verdict` of the halved gates: `firsts` is `{gate: (first, why)}` of `halve` over `blamed[gate]`. A first red at index k keeps that lease and clears every other blamed lease of the gate; every head green, or a probe without a verdict, clears nobody and leaves every lease UNJUDGED naming why."""
+    cleared: dict = {}
+    kept, unjudged = {}, {}
+    for gate, ids in blamed.items():
+        first, why = firsts[gate]
+        if first is None or first >= len(ids):
+            if first is not None:
+                why = "every lease head reads green, so the red came in with the generate or shard commit"
+            unjudged[gate] = dict.fromkeys(ids, why)
+            continue
+        kept[gate] = (ids[first],)
+        for lease in ids:
+            if lease != ids[first]:
+                cleared.setdefault(lease, []).append(gate)
+    return Verdict({k: tuple(v) for k, v in cleared.items()}, kept, {}, unjudged)
+
+
+def merged(one: Verdict, two: Verdict) -> Verdict:
+    """Two verdicts over disjoint gates as one."""
+    cleared: dict = {k: list(v) for k, v in one.cleared.items()}
+    for lease, gates in two.cleared.items():
+        cleared.setdefault(lease, []).extend(gates)
+    return Verdict(
+        {k: tuple(v) for k, v in cleared.items()},
+        {**one.kept, **two.kept},
+        {**one.combination, **two.combination},
+        {**one.unjudged, **two.unjudged},
+    )
+
+
 def own_without(own, leases, cleared):
     """`own` with each cleared gate left out of the selection of the lease it was cleared for. The lease is matched by the identity of its `paths` tuple (module docstring, LIMITS)."""
     drop = [(lease.paths, frozenset(cleared[lease.id])) for lease in leases if lease.id in cleared]
@@ -135,11 +183,29 @@ def own_without(own, leases, cleared):
     return chosen
 
 
-def lines(verdict: Verdict, blamed) -> list:
-    """One line per contested gate saying what its solo runs settled."""
+def lines(verdict: Verdict, blamed, halved=()) -> list:
+    """One line per contested gate saying what its confirmation settled: the halving's first red for a gate of `halved`, the solo runs' reading for the rest."""
     out = []
     for gate, ids in blamed.items():
-        if gate in verdict.kept:
+        if gate in halved:
+            if gate in verdict.kept:
+                gone = [lease for lease in ids if gate in verdict.cleared.get(lease, ())]
+                out.append(
+                    "confirm: %s was blamed on %s; first red at the head of %s by halving%s"
+                    % (
+                        gate,
+                        ", ".join(ids),
+                        ", ".join(verdict.kept[gate]),
+                        "; cleared: %s" % ", ".join(gone) if gone else "",
+                    )
+                )
+            else:
+                whys = list(dict.fromkeys(verdict.unjudged.get(gate, {}).values()))
+                out.append(
+                    "confirm: %s was blamed on %s; the halving clears nobody: %s"
+                    % (gate, ", ".join(ids), "; ".join(whys) or "no verdict")
+                )
+        elif gate in verdict.kept:
             gone = [lease for lease in ids if gate in verdict.cleared.get(lease, ())]
             out.append(
                 "confirm: %s was blamed on %s; red alone: %s%s"
@@ -422,8 +488,8 @@ def ledger_path(live) -> pathlib.Path:
     return pathlib.Path(done.stdout.strip()) / LEDGER
 
 
-def record(path, verdict: Verdict, blamed, base) -> None:
-    """Write one row per contested gate into the ledger at `path`, over the rows already there: `{gate: {"blamed", "kept", "cleared", "combination", "unjudged", "base"}}`."""
+def record(path, verdict: Verdict, blamed, base, halved=()) -> None:
+    """Write one row per contested gate into the ledger at `path`, over the rows already there: `{gate: {"blamed", "kept", "cleared", "combination", "unjudged", "base", "first_red"}}`, `first_red` true for a gate of `halved` (its `kept` lease is the first at whose head the gate reads red, not one red alone)."""
     try:
         rows = json.loads(path.read_text(encoding="utf-8"))
     except FileNotFoundError:
@@ -438,6 +504,7 @@ def record(path, verdict: Verdict, blamed, base) -> None:
             "combination": gate in verdict.combination,
             "unjudged": dict(verdict.unjudged.get(gate, {})),
             "base": base,
+            "first_red": gate in halved,
         }
     tmp = path.with_name(path.name + ".%d.tmp" % os.getpid())
     tmp.write_text(json.dumps(rows, indent=1, sort_keys=True) + "\n", encoding="utf-8")
@@ -456,6 +523,18 @@ def brief_lines(rows, gates, leases) -> list:
                 "confirmed: %s is red only as the combination of %s (each green alone)"
                 % (gate, ", ".join(row["blamed"]))
             )
+        elif row.get("kept") and row.get("first_red"):
+            cleared = row.get("cleared") or []
+            out.append(
+                "confirmed: %s first reads red at the head of %s%s"
+                % (
+                    gate,
+                    ", ".join(row["kept"]),
+                    "; cleared (green at their heads, or landed after it): %s" % ", ".join(cleared)
+                    if cleared
+                    else "",
+                )
+            )
         elif row.get("kept"):
             cleared = row.get("cleared") or []
             out.append(
@@ -468,7 +547,7 @@ def brief_lines(rows, gates, leases) -> list:
             )
         else:
             out.append(
-                "unconfirmed: %s blamed on %s; no solo run read red"
+                "unconfirmed: %s blamed on %s; no confirmation run named a lease red"
                 % (gate, ", ".join(row["blamed"]))
             )
     return out
@@ -485,42 +564,156 @@ def _retake(lock, emit) -> str:
     return why
 
 
-def tie_keys(verdict: Verdict, leases, selects) -> dict:
-    """`{gate: finding keys}` that tie each lease a solo run confirmed to its gate: `red-alone:<lease>:<path>` for a lease red alone, `red-in-combination:<lease>:<path>` for each lease of a combination, one key per path of the lease that selects the gate (every path of it when no single path does). The repair brief ties a lease to its gate by a finding key naming one of its paths (`worktree_land_run.tie_area`); a path-selected lease no key names reads untied, so a confirmed lease carries its own key."""
+def tie_keys(verdict: Verdict, leases, selects, halved=()) -> dict:
+    """`{gate: finding keys}` that tie each lease the confirmation kept to its gate: `first-red:<lease>:<path>` for the lease at whose head a halved gate (`halved`) first reads red, `red-alone:<lease>:<path>` for a lease red alone, `red-in-combination:<lease>:<path>` for each lease of a combination, one key per path of the lease that selects the gate (every path of it when no single path does). The repair brief ties a lease to its gate by a finding key naming one of its paths (`worktree_land_run.tie_area`); a path-selected lease no key names reads untied, so a confirmed lease carries its own key."""
     by_id = {lease.id: lease for lease in leases}
     out: dict = {}
     for kind, rows in (("red-alone", verdict.kept), ("red-in-combination", verdict.combination)):
         for gate, ids in rows.items():
+            named = "first-red" if kind == "red-alone" and gate in halved else kind
             for lease in (by_id[i] for i in ids if i in by_id):
                 paths = [p for p in lease.paths if gate in set(selects((p,)))] or lease.paths
-                out.setdefault(gate, []).extend("%s:%s:%s" % (kind, lease.id, p) for p in paths)
+                out.setdefault(gate, []).extend("%s:%s:%s" % (named, lease.id, p) for p in paths)
     return out
+
+
+def _probe_read(done, gate, at) -> Solo:
+    """One gate's reading of a probe run (`worktree_land_run.GateRun`) meant for a copy pinned at `at`: UNJUDGED unless the run read that copy and settled the gate red or green."""
+    if done.pinned != at:
+        return Solo(
+            UNJUDGED,
+            "the run meant for %s read no copy pinned there (%s)"
+            % (at[:12], done.why or "it ran in the checkout"),
+        )
+    status = (done.verdicts or {}).get(gate)
+    if status == land_delta.GREEN_STATUS:
+        return Solo(GREEN)
+    if status in land_delta.RED_STATUSES:
+        return Solo(RED)
+    return Solo(
+        UNJUDGED,
+        "the run pinned at %s left %s for the gate%s"
+        % (at[:12], status or "no verdict", ": %s" % done.why if done.why else ""),
+    )
+
+
+def run_halving(gates, base, blamed, heads) -> tuple:
+    """`(firsts, probes)`: `halve` over each gate of `blamed` (`{gate: lease ids}` in landing order), the probe at a lease reading the copy pinned at that lease's landed head (`heads`) with `gates.run_only(<gates>, at=<head>)`. Each probed head runs, in ONE run, every contested gate not yet settled whose leases include that head, so gates blamed on the same leases share every run. A first red at the first lease is checked against the pre-pick `base` too, since only a green base reading makes the halving's starting assumption hold. `probes` counts the runs."""
+    emit = gates.emit
+    runs: dict = {}
+    settled: set = set()
+    count = [0]
+
+    def read(gate, at, owner):
+        got = runs.setdefault(at, {})
+        if gate not in got:
+            need = [
+                g
+                for g, ids in blamed.items()
+                if g not in settled and g not in got and (g == gate or owner in ids)
+            ]
+            emit(
+                "confirm: probe %d at %s (%s): %s"
+                % (count[0] + 1, at[:12], owner or "the pre-pick base", ", ".join(need))
+            )
+            done = gates.run_only(need, at=at)
+            count[0] += 1
+            got.update({g: _probe_read(done, g, at) for g in need})
+        return got[gate]
+
+    firsts = {}
+    for gate, ids in blamed.items():
+        first, why = halve(ids, lambda i, gate=gate, ids=ids: read(gate, heads[ids[i]], ids[i]))
+        if first == 0:
+            at_base = read(gate, base, "")
+            if at_base.status != GREEN:
+                first = None
+                why = (
+                    "red at the first lease's head, and the pre-pick base reads %s, so the base may hold the red: %s"
+                    % (
+                        at_base.status,
+                        at_base.why or "red",
+                    )
+                )
+        firsts[gate] = (first, why)
+        settled.add(gate)
+    return firsts, count[0]
+
+
+def _halvable(gates, blamed, heads) -> tuple:
+    """`(halved, solo, why)`: the contested gates halving can judge (the runner names a pinned form and every blamed lease's landed head is an ancestor of HEAD) and the rest, which go to the solo runs, with why."""
+    if not getattr(gates.commands, "pinned", ""):
+        return {}, dict(blamed), "the runner names no pinned form"
+    tip = _git(gates.live, "rev-parse", "HEAD", timeout=60)
+    if tip.returncode:
+        return {}, dict(blamed), _fail(tip)
+    ok: dict = {}
+    for lease in dict.fromkeys(lease for ids in blamed.values() for lease in ids):
+        head = heads.get(lease, "")
+        ok[lease] = (
+            bool(head)
+            and not _git(
+                gates.live, "merge-base", "--is-ancestor", head, tip.stdout.strip(), timeout=60
+            ).returncode
+        )
+    halved = {g: ids for g, ids in blamed.items() if all(ok[i] for i in ids)}
+    solo = {g: ids for g, ids in blamed.items() if g not in halved}
+    off = [lease for lease, good in ok.items() if not good]
+    return (
+        halved,
+        solo,
+        (
+            "the landed head of %s is not on HEAD's history (a group take-back)" % ", ".join(off)
+            if off
+            else ""
+        ),
+    )
 
 
 def confirm(
     gates, lock, base, landed, delta, cycle, outcome, own, accept_red, causes, findings, runner=None
 ):
     """The batch's call, right after `land_delta.settle`: `(outcome, own, selects)` once the contested new reds of `cycle` are confirmed, or the given `outcome` and `own` with `gates.selects` when no new red is blamed on two or more leases (nothing runs then). With a cleared lease, `own` and `selects` both leave its cleared gates out of its selection (`own_without`), and the batch hands both on to `land_delta.group_areas`.
-    `gates` is the batch's `Gates` (its `live`, `emit`, `selects` and `commands.only`), `lock` its land lock, held on entry and on return, `base` the pre-pick HEAD, `landed` its `_Landed` entries, `delta` the `land_delta.Lease` rows `settle` read, `findings` the run's `{gate: finding keys}`, to which the keys of `tie_keys` are added in place so the repair brief names the confirmed leases.
-    `runner(live, base, jobs, only)` returns `{(gate, lease): Solo}` (default `run_capped`). The land lock is released while the solo runs go; when it cannot be taken back every lease reads UNJUDGED, so no tail runs without it."""
+    `gates` is the batch's `Gates` (its `live`, `emit`, `selects`, `run_only` and `commands.only` / `commands.pinned`), `lock` its land lock, held on entry and on return, `base` the pre-pick HEAD, `landed` its `_Landed` entries (each with the `head` its picks left), `delta` the `land_delta.Lease` rows `settle` read, `findings` the run's `{gate: finding keys}`, to which the keys of `tie_keys` are added in place so the repair brief names the confirmed leases.
+    HALVING. A gate whose blamed leases all have their landed head on HEAD's history is judged by `halve` over those heads (`run_halving`): one run per probed head, every contested gate in it, so a red blamed on n leases costs at most ceil(log2(n + 1)) runs (plus one at the base when the first lease reads red) instead of n solo runs with a fresh copy each. The trade-off: halving names the FIRST lease in landing order at whose head the gate turns red, and clears the others, a later lease included even if it alone would break the gate too; the solo runs kept every lease red alone. The rest (no pinned form in the runner, or a head off HEAD's history after a group take-back) go to the solo runs, `runner(live, base, jobs, only)` returning `{(gate, lease): Solo}` (default `run_capped`).
+    The land lock is released while the runs go; when it cannot be taken back every lease reads UNJUDGED, so no tail runs without it."""
     emit, selects = gates.emit, gates.selects
     blamed = contested(cycle.new_red, delta, selects, own)
     if not blamed:
         return outcome, own, selects
+    heads = {entry.item.plan.lease_id: getattr(entry, "head", "") for entry in landed}
+    halved, solo, why_solo = _halvable(gates, blamed, heads)
     picks = {entry.item.plan.lease_id: solo_picks(entry) for entry in landed}
-    jobs = [Job(gate, lease, picks.get(lease, ())) for gate, ids in blamed.items() for lease in ids]
+    jobs = [Job(gate, lease, picks.get(lease, ())) for gate, ids in solo.items() for lease in ids]
     emit(
-        "confirm: %d new red gate(s) blamed on two or more leases (%s); %d solo run(s) on the base %s"
-        % (len(blamed), ", ".join(blamed), len(jobs), base[:12])
+        "confirm: %d new red gate(s) blamed on two or more leases (%s); %d halved over the lease heads, %d by %d solo run(s) on the base %s%s"
+        % (
+            len(blamed),
+            ", ".join(blamed),
+            len(halved),
+            len(solo),
+            len(jobs),
+            base[:12],
+            " (%s)" % why_solo if solo and why_solo else "",
+        )
     )
     started = time.monotonic()
     lock.begin_check()
     lock.release()
+    probes = 0
     try:
-        solos = (runner or run_capped)(gates.live, base, jobs, gates.commands.only)
-    except (OSError, ValueError, subprocess.SubprocessError) as exc:
-        emit("note: the solo runs could not be started: %s: %s" % (type(exc).__name__, exc))
-        solos = {(j.gate, j.lease): Solo(UNJUDGED, "not started: %s" % exc) for j in jobs}
+        try:
+            firsts, probes = run_halving(gates, base, halved, heads) if halved else ({}, 0)
+        except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
+            emit("note: the halving runs failed: %s: %s" % (type(exc).__name__, exc))
+            firsts = dict.fromkeys(halved, (None, "the halving failed: %s" % exc))
+        try:
+            solos = (
+                (runner or run_capped)(gates.live, base, jobs, gates.commands.only) if jobs else {}
+            )
+        except (OSError, ValueError, subprocess.SubprocessError) as exc:
+            emit("note: the solo runs could not be started: %s: %s" % (type(exc).__name__, exc))
+            solos = {(j.gate, j.lease): Solo(UNJUDGED, "not started: %s" % exc) for j in jobs}
     finally:
         why = _retake(lock, emit)
     if why:
@@ -530,15 +723,18 @@ def confirm(
         )
         unjudged = {lease.id: "UNJUDGED: %s" % why for lease in delta}
         return land_delta.Outcome((), {}, unjudged), own, selects
-    verdict = judge(blamed, solos)
-    for line in lines(verdict, blamed):
+    verdict = merged(halved_verdict(halved, firsts), judge(solo, solos))
+    for line in lines(verdict, blamed, halved):
         emit(line)
-    emit("confirm: %d solo run(s) in %d s" % (len(jobs), time.monotonic() - started))
+    emit(
+        "confirm: %d halving run(s) and %d solo run(s) in %d s"
+        % (probes, len(jobs), time.monotonic() - started)
+    )
     try:
-        record(ledger_path(gates.live), verdict, blamed, base)
+        record(ledger_path(gates.live), verdict, blamed, base, halved)
     except (OSError, RuntimeError, ValueError) as exc:
         emit("note: the confirmation ledger could not be written: %s" % exc)
-    for gate, keys in tie_keys(verdict, delta, selects).items():
+    for gate, keys in tie_keys(verdict, delta, selects, halved).items():
         findings[gate] = tuple(dict.fromkeys([*findings.get(gate, ()), *keys]))
     if not verdict.cleared:
         return outcome, own, selects

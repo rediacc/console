@@ -2773,6 +2773,8 @@ class _Landed(NamedTuple):
     ctx: Context
     messages: list
     paths: list
+    # The checkout's HEAD right after this lease's picks: the tree `land_confirm` halves the blame over.
+    head: str = ""
 
 
 def _lease_messages(plan):
@@ -2972,7 +2974,7 @@ def _batch_picks(leases, me, run, kw):
         after = git(plan.live, "rev-parse", "HEAD").stdout.strip()
         changed = git(plan.live, "diff", "--name-only", "%s..%s" % (before, after)).stdout.split()
         run.notes.extend(ctx.notes)
-        landed.append(_Landed(item, ctx, _lease_messages(plan), changed))
+        landed.append(_Landed(item, ctx, _lease_messages(plan), changed, after))
     for entry in landed if me else ():
         plan = entry.item.plan
         if not (links.get(plan.lease_id) or land_delta.Link("")).group:
@@ -4871,7 +4873,7 @@ def _land_batch_locked(leases, me, run, **kw):
             _names(cycle.unjudged),
         )
     )
-    # 5. Who lands: no bisect, a new red belongs to the leases whose paths select its gate.
+    # 5. Who lands: a new red belongs to the leases whose paths select its gate; one blamed on two or more is then halved over their landed heads (`land_confirm.confirm`), which keeps the first lease at whose head the gate reads red.
     outcome = land_delta.settle(delta, cycle, gates.selects, accept_red, causes, own=own)
     outcome, own, blame_selects = land_confirm.confirm(
         gates, lock, before, landed, delta, cycle, outcome, own, accept_red, causes, findings

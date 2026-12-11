@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import pathlib
 import subprocess
+from types import SimpleNamespace
 
 import pytest
 
@@ -173,3 +174,152 @@ def test_apply_picks_that_do_not_apply_alone_name_the_failed_pick(repo, tmp_path
     _git(repo, "switch", "-q", "live")
     why = lc.apply_picks(repo, copy, ((".", second),))
     assert "cherry-pick" in why, why
+
+
+# ---- halving over the lease heads (worklist #a43284ad: 65 solo runs took 3549 s of batch 1307) ----
+
+
+class _Lock:
+    def begin_check(self):
+        pass
+
+    def release(self):
+        pass
+
+    def take(self, _wait):
+        return ""
+
+
+def _chain(root, n):
+    """A repository with a base commit and `n` more, one per lease; returns `(base, heads)`."""
+    root.mkdir()
+    _git(root, "init", "-q", "-b", "live")
+    _git(root, "config", "user.email", "t@example.com")
+    _git(root, "config", "user.name", "t")
+    shas = []
+    for i in range(n + 1):
+        (root / ("f%d.txt" % i)).write_text("x\n")
+        _git(root, "add", "--", "f%d.txt" % i)
+        _git(root, "commit", "-q", "-m", "c%d" % i)
+        shas.append(_git(root, "rev-parse", "HEAD"))
+    return shas[0], shas[1:]
+
+
+def _halving_case(tmp_path, n, red_from, pinned="copy --at", base_status="ok"):
+    """`n` leases blamed for gate `g`, the gate red at every head from index `red_from` on; returns what `confirm` returned, the probe calls, the solo jobs and the emitted lines."""
+    live = tmp_path / "live"
+    base, heads = _chain(live, n)
+    ids = ["l%d" % (i + 1) for i in range(n)]
+    probes, jobs, emitted = [], [], []
+
+    def run_only(gate_ids, at=""):
+        probes.append((tuple(gate_ids), at))
+        status = base_status if at == base else ("fail" if heads.index(at) >= red_from else "ok")
+        return run.GateRun(dict.fromkeys(gate_ids, status), {}, 0, True, "", False, at)
+
+    def selects(paths):
+        return ("g",) if paths else ()
+
+    gates = SimpleNamespace(
+        live=live,
+        emit=emitted.append,
+        selects=selects,
+        commands=SimpleNamespace(only="ci --", pinned=pinned),
+        run_only=run_only,
+    )
+    landed = [
+        SimpleNamespace(
+            item=SimpleNamespace(plan=SimpleNamespace(lease_id=i, subs=[], console=[])),
+            ctx=SimpleNamespace(landed={}),
+            head=h,
+        )
+        for i, h in zip(ids, heads, strict=True)
+    ]
+    delta = [ld.Lease(i, tuple(sorted({"%s.py" % i}))) for i in ids]
+    cycle = ld.Cycle(new_red=("g",))
+    outcome = ld.settle(delta, cycle, selects)
+
+    def runner(_live, _base, given, _only):
+        jobs.extend(given)
+        return {(j.gate, j.lease): lc.Solo(lc.GREEN) for j in given}
+
+    findings: dict = {}
+    got = lc.confirm(
+        gates, _Lock(), base, landed, delta, cycle, outcome, None, {}, {}, findings, runner
+    )
+    return got, probes, jobs, emitted, findings
+
+
+def test_halving_keeps_the_third_of_four_leases_in_at_most_three_runs(tmp_path):
+    """Red first: one solo job per (gate, lease) made four jobs, each a fresh copy and one gate; halving over the heads runs at most three probes."""
+    (outcome, _own, _sel), probes, jobs, lines, findings = _halving_case(tmp_path, 4, red_from=2)
+    assert jobs == [], "no solo job: halving judged the gate"
+    assert len(probes) <= 3, probes
+    assert set(outcome.red) == {"l3"}, outcome
+    assert set(outcome.landed) == {"l1", "l2", "l4"}, outcome
+    assert any(
+        line.startswith("confirm: g was blamed on l1, l2, l3, l4; first red at the head of l3")
+        and line.endswith("cleared: l1, l2, l4")
+        for line in lines
+    ), lines
+    assert findings["g"] == ("first-red:l3:l3.py",), findings
+    ledger = json.loads(run.marker_path(tmp_path / "live").with_name(lc.LEDGER).read_text())
+    assert ledger["g"]["first_red"] is True, ledger
+    assert ledger["g"]["kept"] == ["l3"], ledger
+
+
+def test_halving_every_head_green_clears_nobody(tmp_path):
+    (outcome, _own, _sel), probes, _jobs, lines, _f = _halving_case(tmp_path, 4, red_from=9)
+    assert set(outcome.red) == {"l1", "l2", "l3", "l4"}, outcome
+    assert len(probes) <= 3, probes
+    assert any("the red came in with the generate or shard commit" in line for line in lines), lines
+
+
+def test_halving_a_first_red_at_the_first_lease_with_a_red_base_clears_nobody(tmp_path):
+    (outcome, _own, _sel), probes, _jobs, lines, _f = _halving_case(
+        tmp_path, 4, red_from=0, base_status="fail"
+    )
+    assert set(outcome.red) == {"l1", "l2", "l3", "l4"}, outcome
+    assert probes[-1][1] != "", "the base was probed"
+    assert any("the pre-pick base reads red" in line for line in lines), lines
+
+
+def test_control_a_first_red_at_the_first_lease_over_a_green_base_keeps_it(tmp_path):
+    (outcome, _own, _sel), _probes, _jobs, _lines, _f = _halving_case(tmp_path, 4, red_from=0)
+    assert set(outcome.red) == {"l1"}, outcome
+
+
+def test_halving_a_probe_that_read_no_pinned_copy_clears_nobody(tmp_path, monkeypatch):
+    """A run that went to the checkout (its `pinned` is not the head) reads UNJUDGED and clears nothing."""
+    real = run.GateRun
+
+    def unpinned(*args):
+        return real(*args)._replace(pinned="", why="the copy could not be set up")
+
+    monkeypatch.setattr(run, "GateRun", unpinned)
+    (outcome, _own, _sel), _probes, _jobs, lines, _f = _halving_case(tmp_path, 4, red_from=2)
+    assert set(outcome.red) == {"l1", "l2", "l3", "l4"}, outcome
+    assert any(
+        "read no copy pinned there (the copy could not be set up)" in line for line in lines
+    ), lines
+
+
+def test_control_a_runner_with_no_pinned_form_falls_back_to_the_solo_runs(tmp_path):
+    (_outcome, _own, _sel), probes, jobs, lines, _f = _halving_case(
+        tmp_path, 4, red_from=2, pinned=""
+    )
+    assert probes == [], "no halving without a pinned form"
+    assert sorted(j.lease for j in jobs) == ["l1", "l2", "l3", "l4"], jobs
+    assert any("the runner names no pinned form" in line for line in lines), lines
+
+
+def test_halve_counts_its_probes():
+    calls = []
+
+    def probe(i):
+        calls.append(i)
+        return lc.Solo(R if i >= 5 else G)
+
+    assert lc.halve(list(range(8)), probe) == (5, "")
+    assert len(calls) <= 4, calls
+    assert lc.halve(["a"], lambda _i: lc.Solo(U, "killed")) == (None, "killed")
