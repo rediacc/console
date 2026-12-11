@@ -700,6 +700,9 @@ def decide(inp: JudgeInput, answer) -> Judgement:
     if _remaining_text(answer["remaining"]):
         remaining.append(_remaining_text(answer["remaining"]))
     verdict = answer["verdict"]
+    if verdict == "partial" and not remaining:
+        # A filler `remaining` ("none") is dropped above, so a model partial that names nothing would otherwise be recorded with no reason.
+        remaining.append("the model judged partial and named nothing remaining")
     if verdict == "not-done":
         outcome = "not-done"
     elif verdict == "tick" and not remaining:

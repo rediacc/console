@@ -161,7 +161,22 @@ def test_a_tick_with_valid_anchors_accept_rc0_and_covered_clauses_ticks(repo, tm
 
 
 @pytest.mark.parametrize(
-    "filler", ["none", "None.", "n/a", "N/A", "nothing", "-", "no remaining clauses"]
+    "filler",
+    [
+        "none",
+        "None.",
+        "n/a",
+        "N/A",
+        "na",
+        "nil",
+        "nothing",
+        "-",
+        "--",
+        "no remaining",
+        "no remaining clauses",
+        "nothing remaining",
+        "nothing remains",
+    ],
 )
 def test_a_tick_whose_remaining_field_says_none_still_ticks(repo, tmp_path, filler):
     # #afb9d95d: "model tick, N/N met" was recorded as partial with the reason "none", the model's own filler.
@@ -170,6 +185,24 @@ def test_a_tick_whose_remaining_field_says_none_still_ticks(repo, tmp_path, fill
     got = _judge(_input(repo), FakeModel(ans), tmp_path)
     assert got.outcome == "tick", got
     assert "none" not in " ".join(got.remaining).lower()
+
+
+def test_a_partial_verdict_with_a_filler_remaining_keeps_a_reason(repo, tmp_path):
+    # The filler is dropped, but the partial must not be recorded with an empty reason list.
+    ans = _answer()
+    ans["verdict"] = "partial"
+    ans["remaining"] = "none"
+    got = _judge(_input(repo), FakeModel(ans), tmp_path)
+    assert got.outcome == "partial"
+    assert got.remaining == ("the model judged partial and named nothing remaining",)
+
+
+def test_a_partial_verdict_with_a_real_remaining_keeps_only_that_reason(repo, tmp_path):
+    ans = _answer()
+    ans["verdict"] = "partial"
+    ans["remaining"] = "the farewell is still missing"
+    got = _judge(_input(repo), FakeModel(ans), tmp_path)
+    assert got.remaining == ("the farewell is still missing",)
 
 
 def test_a_real_remaining_text_still_demotes_the_tick(repo, tmp_path):
