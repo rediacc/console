@@ -29,7 +29,9 @@ AGENT_ORG = "33333333-cccc-4ccc-8ccc-000000000003"
 NEW_ORG = "44444444-dddd-4ddd-8ddd-000000000004"
 NEW_STORE = "55555555-eeee-4eee-8eee-000000000005"
 FIXED_NOW = 1_800_000_010.0
-READ_POSTS = {"login", "2fa/verify"}
+LOGIN_POSTS = {"login", "2fa/verify"}
+# A read of an org first re-binds the session to it (org switch); that writes nothing.
+READ_POSTS = LOGIN_POSTS | {"/account/api/v1/portal/org/switch"}
 
 
 class FakeAccount:
@@ -48,6 +50,7 @@ class FakeAccount:
         self.requests: list[tuple[str, str, dict | None]] = []
         self.cookies = {"access_token": "at-xyz", "refresh_token": "rt-xyz"}
         self.post_status: int | None = None
+        self.org_id: str | None = None
 
     def post(self, route, body=None):
         self.requests.append(("POST", route, body))
@@ -66,6 +69,8 @@ class FakeAccount:
             return 201, {"id": NEW_ORG, "name": body["name"]}
         if route.endswith("/terms/accept"):
             return 201, {}
+        if route.endswith("/org/switch"):
+            return 200, {}
         return 404, {}
 
     def get(self, route):
@@ -309,7 +314,7 @@ def test_status_without_a_code_probes_nothing(tmp_path):
         "eu", env, **_kw(api=account, unwrap=_never_unwrap, directory=str(tmp_path))
     )
     assert rc == 1
-    assert set(account.posts()) == READ_POSTS
+    assert set(account.posts()) == LOGIN_POSTS
 
 
 def test_status_skips_a_store_with_no_recovery_slot(tmp_path):
@@ -855,6 +860,17 @@ def test_store_of_rebinds_the_session_to_a_second_org():
     assert bench_store.store_of(api, "org-one") == "store-1"
     assert bench_store.store_of(api, "org-two") == "store-2"
     assert bench_store.store_of(api, "org-one") == "store-1"
+
+
+def test_bind_org_refuses_a_poster_that_cannot_carry_the_binding():
+    class NoOrg:
+        def post(self, *_args):
+            raise AssertionError("no request may be made")
+
+        get = post
+
+    with pytest.raises(bench_store.LoginError, match="carries no org_id"):
+        bench_store.store_of(NoOrg(), "org-one")
 
 
 def test_candidates_reads_every_org_not_only_the_bound_one(monkeypatch):

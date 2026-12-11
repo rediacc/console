@@ -301,8 +301,12 @@ def list_orgs(account: login_bench.Poster) -> list[dict]:
 
 
 def bind_org(account: login_bench.Poster, org_id: str) -> None:
-    """Re-bind `account`'s session to `org_id` when it is bound to another or to an unknown one; a poster with no `org_id` attribute is left as it is."""
-    if not hasattr(account, "org_id") or account.org_id == org_id:
+    """Re-bind `account`'s session to `org_id` when it is bound to another or to an unknown one. A poster with no `org_id` attribute cannot carry the binding, so it is refused rather than read under the wrong org."""
+    if not hasattr(account, "org_id"):
+        raise LoginError(
+            "the session poster carries no org_id, so it cannot be bound to org %s" % cut(org_id)
+        )
+    if account.org_id == org_id:
         return
     status, _ = account.post(ORG_API + "switch", {"orgId": org_id})
     if status != 200:
