@@ -201,8 +201,9 @@ export const HEAVY_NOTICE_MS = 60_000;
 
 /** Where core_lease.py keeps the pool (its `lease_dir`): the gate's own `REDIACC_CORE_LEASE_DIR=` prefix, then the env, then the runtime dir, then /tmp. */
 export function heavyLeaseDir(run: string, env: NodeJS.ProcessEnv = process.env): string {
-  const prefixed = /\bREDIACC_CORE_LEASE_DIR=(\S+)/.exec(run)?.[1];
-  const explicit = prefixed ?? (env.REDIACC_CORE_LEASE_DIR ?? '').trim();
+  const prefixed = /\bREDIACC_CORE_LEASE_DIR=(?:"([^"]*)"|'([^']*)'|(\S+))/.exec(run);
+  const prefixedDir = prefixed?.[1] ?? prefixed?.[2] ?? prefixed?.[3];
+  const explicit = prefixedDir ?? (env.REDIACC_CORE_LEASE_DIR ?? '').trim();
   if (explicit) return explicit;
   const uid = typeof process.getuid === 'function' ? process.getuid() : 0;
   for (const rt of [(env.XDG_RUNTIME_DIR ?? '').trim(), `/run/user/${uid}`]) {
@@ -226,7 +227,8 @@ export function heavyHolder(dir: string): string | undefined {
     } catch {
       /* no /proc: the pid and checkout still name the holder */
     }
-    return `${String(data.root)} (pid ${pid}${cmd ? `: ${cmd.slice(0, 160)}` : ''})`;
+    const root = typeof data.root === 'string' && data.root ? data.root : 'an unknown checkout';
+    return `${root} (pid ${pid}${cmd ? `: ${cmd.slice(0, 160)}` : ''})`;
   } catch {
     return undefined;
   }

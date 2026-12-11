@@ -60,6 +60,8 @@ import {
   type Grant,
   gateEnv,
   gateSpawnArgv,
+  heavyHolder,
+  heavyLeaseDir,
   killLiveGates,
   LEASE_HELD_ENV,
   liveGates,
@@ -2184,6 +2186,40 @@ async function heavyLockTimerSelftest(
     }
     return holder;
   };
+  // The pure lookups, each case red without its branch: a quoted prefix, the env, the unknown-root and dead-pid holders.
+  const none: NodeJS.ProcessEnv = { XDG_RUNTIME_DIR: path.join(base, 'no-runtime') };
+  require_(
+    heavyLeaseDir('REDIACC_CORE_LEASE_DIR=/p/a x', none) === '/p/a' &&
+      heavyLeaseDir('REDIACC_CORE_LEASE_DIR="/p/b c" x', none) === '/p/b c' &&
+      heavyLeaseDir("REDIACC_CORE_LEASE_DIR='/p/d' x", none) === '/p/d' &&
+      heavyLeaseDir('x', { ...none, REDIACC_CORE_LEASE_DIR: '/p/env' }) === '/p/env' &&
+      heavyLeaseDir('REDIACC_CORE_LEASE_DIR=/p/a x', { REDIACC_CORE_LEASE_DIR: '/p/env' }) ===
+        '/p/a' &&
+      heavyLeaseDir('x', none).includes('rediacc-cores'),
+    'CONTROL: heavyLeaseDir must take the gate prefix (quotes stripped) before the env, and end in a rediacc-cores directory'
+  );
+  const rt = path.join(base, 'rt');
+  fs.mkdirSync(path.join(rt, 'rediacc-cores'), { recursive: true });
+  require_(
+    heavyLeaseDir('x', { XDG_RUNTIME_DIR: rt }) === path.join(rt, 'rediacc-cores'),
+    'CONTROL: heavyLeaseDir must use an existing $XDG_RUNTIME_DIR/rediacc-cores'
+  );
+  const ownerDir = path.join(base, 'owner');
+  fs.mkdirSync(ownerDir);
+  require_(heavyHolder(ownerDir) === undefined, 'CONTROL: no heavy.owner file is no holder');
+  fs.writeFileSync(path.join(ownerDir, 'heavy.owner'), JSON.stringify({ root: '/r', pid: 2 ** 22 + 12345 }));
+  require_(heavyHolder(ownerDir) === undefined, 'CONTROL: a dead pid is no holder');
+  fs.writeFileSync(path.join(ownerDir, 'heavy.owner'), JSON.stringify({ pid: process.pid }));
+  const noRoot = heavyHolder(ownerDir) ?? '';
+  require_(
+    noRoot.startsWith('an unknown checkout (pid ') && !noRoot.includes('undefined'),
+    `CONTROL: an owner file without a root must read 'an unknown checkout', got ${noRoot}`
+  );
+  fs.writeFileSync(path.join(ownerDir, 'heavy.owner'), JSON.stringify({ root: '/r', pid: process.pid }));
+  require_(
+    (heavyHolder(ownerDir) ?? '').startsWith(`/r (pid ${process.pid}`),
+    'CONTROL: a live owner names its checkout and pid'
+  );
   try {
     const first = await hold(2.5);
     const notices: string[] = [];
