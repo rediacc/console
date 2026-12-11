@@ -20,6 +20,7 @@ import re
 import shlex
 import subprocess
 import tomllib
+from typing import Any
 
 import wl_common
 import wl_core as C
@@ -1036,7 +1037,7 @@ def gate_only_fixset(root, shas):
 
 def _fix_commits(root, base, head):
     """[(sha, "<sha7> <subject>")] for the fix commits in `base..head`, in `git log` order: a subject matching FIX_SUBJECT, minus a commit touching only docs/** and **/*.md. `[]` when either end is empty or the two are equal; a rewound or unreachable `base` yields an empty log and so `[]` too."""
-    commits = []
+    commits: list[Any] = []
     if not (base and head) or base == head:
         return commits
     for row in C._git(root, "log", "--format=%H%x09%s", "%s..%s" % (base, head)).splitlines():
