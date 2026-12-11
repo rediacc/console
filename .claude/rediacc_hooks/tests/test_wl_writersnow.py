@@ -273,6 +273,32 @@ def test_the_skill_runs_the_compiler_and_judges_only_the_unsure_rows() -> None:
     assert "sorts every open box of the round and writes" not in text
 
 
+def test_the_report_contract_names_floor_red_first_and_the_resumed_chain() -> None:
+    text = SKILL.read_text(encoding="utf-8")
+    # The accept runs in addition to the floor, never instead of it.
+    assert "runs that one instead" not in text
+    assert "in addition to" in text
+    assert "never instead" in text
+    # The report lines a done box needs, and what a report without them is.
+    for line in (
+        "FLOOR verify-changed rc=<n>",
+        "RED-FIRST <test> rc=<n> at <sha>",
+        "GREEN rc=0 at <sha>",
+        "RED-FIRST none -- <why>",
+        "CONTEXT <tokens>",
+        "NEXT-OK yes|no",
+        "HANDOVER",
+    ):
+        assert line in text, line
+    assert "A report missing FLOOR or RED-FIRST is `partial`" in text
+    # One writer resumed down the chain, capped, with a handover.
+    assert "becomes a chain of writers" not in text
+    assert "one writer resumed down the chain" in text
+    assert "4 boxes or about 120k context" in text
+    # Follow-ups go to the author by SendMessage while it is alive and under the cap.
+    assert "to its author by `SendMessage`" in text
+
+
 # ---- WN2: the cadence check ----------------------------------------------------
 
 PS = wlfix.import_wl("wl_prscope")
