@@ -4,7 +4,7 @@ The gate holds every proxy-capable leaf to a verified run-animation overlay and 
 
 BOTH DIRECTIONS, ON THE REAL SHAPE. The selftest proves the rules against a small fixture. That proves the rules, not that the gate reads this tree as it is written, so the plants here start from a COPY OF THE REAL inputs (renet's Go sources, contract.json, the generated statics, animation-spec.ts, timeline.ts, the English console.json and the committed baseline) under a root override and change exactly one thing each. The unplanted copy is the control: it must be green, or every red below could be red for a reason unrelated to its plant.
 
-THE DRAIN CONTROL is the one the baseline lives by: a real verified overlay for a baseline `R1 <command>`, citing the real renet line that emits a baseline `R3 <id>`, makes both stale, `--write-baseline` removes exactly those two and adds nothing, and the gate is green again. Both entries are read from the committed baseline, so draining it never strands the control.
+THE DRAIN CONTROL is the one the baseline lives by: a real verified overlay for a baseline `R1 <command>`, citing the real renet line that emits a baseline `R3 <id>`, makes both stale, `--write-baseline` removes exactly those two and adds nothing, and the gate is green again. Both entries are read from the committed baseline, so the control needs at least one `R1` entry and one `R3` entry that renet still emits: `_baseline_drain` fails the test, naming that, once the baseline holds none of either kind.
 
 ZERO INPUTS IS 77. An empty root, and a filter that selects no leaf, must say they cannot run, never report a clean set.
 
