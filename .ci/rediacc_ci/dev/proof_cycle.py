@@ -831,6 +831,106 @@ def _daemon_preflight(tree, main, target, machine):
     return 1, "processes on %s run the replaced renet: %s" % (machine, units), cure
 
 
+# THE DAEMON RESTART (2026-12-11). A provision that replaces the renet on a machine leaves every repo's docker daemon running the old one, so the daemon preflight (and every box) went red for the same cause each cycle, and a manual restart could never get ahead of the next cycle's provision. After a provision that replaced renet, `run_restart` runs `machine restart-services <m> --include-docker` itself (a restart only, never a delete) and waits for the job. Exit codes of the CLI (`EXIT_CODES`): 15 BUSY (another job holds the machine's scope: the holder's job id is in the output, wait on it and ask again), 16 FOLLOW_LOST and 130 DETACHED (the restart job keeps running: `job wait` on its id).
+RESTART_TIMEOUT_S = 3600
+RESTART_WAIT = "30m"
+RESTART_ATTEMPTS = 3
+RC_BUSY = 15
+RC_FOLLOW_LOST = 16
+RC_DETACHED = 130
+JOB_ID_RE = re.compile(r"\bj[0-9a-f]{1,16}-[0-9a-f]{8}\b")
+REPLACED_RE = re.compile(r"^renet on \S+ was [0-9a-f]+, now the proof tree's")
+
+
+def provision_replaced(detail):
+    """Whether `run_provision`'s green detail says it replaced the machine's renet (`renet on <m> was <old>, now the proof tree's <new>`)."""
+    return bool(REPLACED_RE.match(detail or ""))
+
+
+def run_restart(tree, main, target, machine):
+    """`(rc, cause, fix)`: the docker daemons of `machine` restarted onto the renet a provision just installed. `restart-services --include-docker` runs from the proof tree and is waited for; BUSY waits on the holder (`job wait`) and asks again, a lost follow or a detach waits on the restart's own job. rc 0 has the command in `fix`; a red answer names what failed. The caller re-reads `stale_binary` after a green one."""
+    try:
+        config = LT.target_entry(target).get("config")
+    except ValueError as exc:
+        return (
+            1,
+            "the registry cannot name the rdc config of %s: %s" % (target, exc),
+            ("fix .ci/config/proof-tiers.json for target %s" % target),
+        )
+    if not isinstance(config, str):
+        return (
+            1,
+            "the registry names no rdc config for %s, so no restart can run" % target,
+            ("add a config to target %s in .ci/config/proof-tiers.json" % target),
+        )
+    restart = ["./rdc.sh", "--config", config, "machine", "restart-services", machine]
+    restart.append("--include-docker")
+    fix = shlex.join(restart)
+    log_path = _preflight_log(main, target, "restart-%s" % machine)
+    with open(log_path, "w", encoding="utf-8") as sink:
+        rc, out = _logged(tree, restart, RESTART_TIMEOUT_S, sink)
+        for _attempt in range(RESTART_ATTEMPTS):
+            if rc == 0:
+                return 0, "daemons on %s restarted" % machine, fix
+            if rc not in (RC_BUSY, RC_FOLLOW_LOST, RC_DETACHED):
+                return (
+                    1,
+                    "`%s` failed (rc=%d): %s; log %s"
+                    % (
+                        fix,
+                        rc,
+                        (first_refusal(out) or "no output")[:200],
+                        log_path,
+                    ),
+                    fix,
+                )
+            job = JOB_ID_RE.search(out)
+            if not job:
+                return (
+                    1,
+                    "`%s` answered rc=%d with no job id to wait on; log %s"
+                    % (
+                        fix,
+                        rc,
+                        log_path,
+                    ),
+                    fix,
+                )
+            wait = ["./rdc.sh", "--config", config, "job", "wait", job.group(0)]
+            wait += ["--machine", machine, "--timeout", RESTART_WAIT]
+            wrc, wout = _logged(tree, wait, RESTART_TIMEOUT_S, sink)
+            if wrc != 0:
+                return (
+                    1,
+                    "waiting on job %s of %s ended rc=%d: %s; log %s"
+                    % (
+                        job.group(0),
+                        machine,
+                        wrc,
+                        (first_refusal(wout) or "no output")[:200],
+                        log_path,
+                    ),
+                    shlex.join(wait),
+                )
+            if rc != RC_BUSY:
+                return 0, "daemons on %s restarted (job %s)" % (machine, job.group(0)), fix
+            # The holder finished; the restart itself has not run yet.
+            rc, out = _logged(tree, restart, RESTART_TIMEOUT_S, sink)
+        if rc == 0:
+            return 0, "daemons on %s restarted" % machine, fix
+    return (
+        1,
+        "`%s` still answered rc=%d after %d wait(s); log %s"
+        % (
+            fix,
+            rc,
+            RESTART_ATTEMPTS,
+            log_path,
+        ),
+        fix,
+    )
+
+
 def run_preflight(tree, main, target, machine=None, probe=None):
     """`(rc, cause, fix)` of one preflight of `target`: the account call when `machine` is None, else the daemon check of `machine`. rc 0 has an empty cause. A probe that itself fails is a red answer that says so; nothing passes silently."""
     if machine is None:
@@ -910,6 +1010,8 @@ class Runners:
     provision: Callable[[Any, Any, str, str], tuple[int, str]] = run_provision
     # `preflight(tree, main, target, machine)` answers `(rc, cause, fix)`: the account call of the target (machine None) or the daemon check of one machine, before the target's boxes.
     preflight: Callable[[Any, Any, str, Any], tuple[int, str, str]] = run_preflight
+    # `restart(tree, main, target, machine)` answers `(rc, cause, fix)`: the machine's docker daemons restarted after a provision replaced its renet.
+    restart: Callable[[Any, Any, str, str], tuple[int, str, str]] = run_restart
 
 
 @dataclasses.dataclass
@@ -1029,8 +1131,15 @@ def run_target(target, boxes, ctx, gate=None, provisions=None):
             provisioned.add(machine)
             rc, detail = ctx.runners.provision(ctx.tree, ctx.main, target, machine)
             provisions.append((machine, rc, detail))
-            if rc == 0:
-                preflight(machine)
+            if rc != 0:
+                continue
+            if provision_replaced(detail) and not pre_red:
+                rrc, cause, fix = ctx.runners.restart(ctx.tree, ctx.main, target, machine)
+                provisions.append((machine, rrc, cause))
+                if rrc != 0:
+                    pre_red.append((cause, fix))
+                    continue
+            preflight(machine)
 
     def record(box):
         why = moved[0] if moved else pin_refusal(ctx)

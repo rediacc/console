@@ -132,6 +132,9 @@ class Fake:
         # `preflight` answers by machine (None is the target's account call): `(rc, cause, fix)`; one not named is green. Not logged in `calls`, so a call-order assertion never sees it; `preflight_calls` holds them.
         self.preflights = {}
         self.preflight_calls = []
+        # `restart` answers by machine: `(rc, cause, fix)`; one not named is green. A machine in `replaced` has its provision answer the replaced-renet detail.
+        self.restarts = {}
+        self.replaced = set()
 
     def log(self, *call):
         with self.lock:
@@ -245,12 +248,18 @@ class Fake:
 
     def provision(self, _tree, _main, target, machine):
         self.log("provision", target, machine)
+        if machine in self.replaced:
+            return 0, "renet on %s was aaaaaaaaaaaa, now the proof tree's bbbbbbbbbbbb" % machine
         return self.provisions.get(machine, (0, "renet on %s is the proof tree's" % machine))
 
     def preflight(self, _tree, _main, target, machine=None):
         with self.lock:
             self.preflight_calls.append((target, machine))
         return self.preflights.get(machine, (0, "", ""))
+
+    def restart(self, _tree, _main, target, machine):
+        self.log("restart", target, machine)
+        return self.restarts.get(machine, (0, "daemons on %s restarted" % machine, "restart"))
 
     def runners(self):
         return proof_cycle.Runners(
@@ -274,6 +283,7 @@ class Fake:
             deps_open=self.deps_open,
             provision=self.provision,
             preflight=self.preflight,
+            restart=self.restart,
         )
 
     def kinds(self):
@@ -2421,3 +2431,111 @@ def test_the_daemon_check_reads_stale_binary_and_names_a_failed_read(tmp_path, m
     rc, cause, _fix = proof_cycle.run_preflight(tmp_path, tmp_path, "hostinger", "hostinger")
     assert rc == 1
     assert "failed (rc=1)" in cause
+
+
+# --------------------------------------------------------------------------- the daemon restart after a provision (WC6 chain 2)
+
+
+def test_a_provision_that_replaced_renet_restarts_the_daemons_once_then_runs_the_boxes(repo):
+    second = dataclasses.replace(HOST_BOX, sig="bbbb0003", check="renet-other")
+    fake = Fake(repo.parent / "console-proof", boxes=(HOST_BOX, second))
+    fake.replaced.add("eu-bench")
+    rc, out = cycle(repo, fake, targets=["hostinger"])
+    assert rc == 0, out
+    calls = [c for c in fake.calls if c[0] in ("provision", "restart", "record")]
+    assert calls == [
+        ("provision", "hostinger", "eu-bench"),
+        ("restart", "hostinger", "eu-bench"),
+        ("record", "hostinger", "bbbb0001"),
+        ("record", "hostinger", "bbbb0003"),
+    ]
+    assert item_lines(out) == []
+    assert not [line for line in out if line.startswith(("held ", "red "))]
+    # The daemon check re-reads stale_binary after the restart.
+    assert fake.preflight_calls == [("hostinger", None), ("hostinger", "eu-bench")]
+
+
+def test_control_a_provision_that_replaced_nothing_restarts_nothing(repo):
+    fake = Fake(repo.parent / "console-proof", boxes=(HOST_BOX,))
+    rc, out = cycle(repo, fake, targets=["hostinger"])
+    assert rc == 0, out
+    assert "restart" not in fake.kinds()
+
+
+def test_a_failed_restart_raises_the_one_item_and_runs_no_box(repo):
+    fake = Fake(repo.parent / "console-proof", boxes=(HOST_BOX,))
+    fake.replaced.add("eu-bench")
+    fix = "./rdc.sh --config eu-bench machine restart-services eu-bench --include-docker"
+    fake.restarts["eu-bench"] = (1, "`%s` failed (rc=1): a unit did not come back" % fix, fix)
+    rc, out = cycle(repo, fake, targets=["hostinger"])
+    assert rc == 1
+    assert "record" not in fake.kinds()
+    (item,) = item_lines(out)
+    assert "a unit did not come back" in item
+    assert "restart-services eu-bench --include-docker" in item
+    assert not [line for line in out if line.startswith(("held ", "red "))]
+
+
+RESTART = "./rdc.sh --config eu-bench machine restart-services hostinger --include-docker"
+
+
+def restart_with(monkeypatch, tmp_path, *answers):
+    """`run_restart` over a scripted `_logged`: each answer `(rc, output)` in order; the argvs it ran are returned."""
+    ran = []
+    script = list(answers)
+
+    def fake_logged(_tree, argv, _timeout, sink):
+        ran.append(" ".join(argv))
+        rc, out = script.pop(0)
+        sink.write(out)
+        return rc, out
+
+    monkeypatch.setattr(proof_cycle, "_logged", fake_logged)
+    return ran, proof_cycle.run_restart(tmp_path, tmp_path, "hostinger", "hostinger")
+
+
+def test_run_restart_green_runs_the_restart_alone(monkeypatch, tmp_path):
+    ran, (rc, _cause, fix) = restart_with(monkeypatch, tmp_path, (0, "done\n"))
+    assert rc == 0
+    assert fix == RESTART
+    assert ran == [RESTART]
+
+
+def test_run_restart_busy_waits_on_the_holder_then_asks_again(monkeypatch, tmp_path):
+    busy = (15, "Refused: held by job j1a2b3c4-0123abcd\n")
+    ran, (rc, _cause, _fix) = restart_with(
+        monkeypatch, tmp_path, busy, (0, "finished\n"), (0, "restarted\n")
+    )
+    assert rc == 0
+    assert ran[1].endswith("job wait j1a2b3c4-0123abcd --machine hostinger --timeout 30m")
+    assert ran[0] == ran[2] == RESTART
+
+
+def test_run_restart_lost_follow_waits_on_its_own_job(monkeypatch, tmp_path):
+    lost = (16, "Detached from job j9-aaaaaaaa. It is still running\n")
+    ran, (rc, cause, _fix) = restart_with(monkeypatch, tmp_path, lost, (0, "ok\n"))
+    assert rc == 0
+    assert "j9-aaaaaaaa" in cause
+    assert len(ran) == 2
+
+
+def test_run_restart_names_every_failure(monkeypatch, tmp_path):
+    ran, (rc, cause, _fix) = restart_with(monkeypatch, tmp_path, (1, "boom\n"))
+    assert rc == 1
+    assert "failed (rc=1)" in cause
+    ran, (rc, cause, _fix) = restart_with(monkeypatch, tmp_path, (15, "busy, no id\n"))
+    assert rc == 1
+    assert "no job id" in cause
+    busy = (15, "held by j1-aaaaaaaa\n")
+    ran, (rc, cause, fix) = restart_with(monkeypatch, tmp_path, busy, (1, "gone\n"))
+    assert rc == 1
+    assert "ended rc=1" in cause
+    assert "job wait" in fix
+    assert len(ran) == 2
+
+
+def test_provision_replaced_reads_the_real_provision_detail():
+    assert proof_cycle.provision_replaced(
+        "renet on h was e16e5b1294cc, now the proof tree's 9b6e07424522 (`x`)"
+    )
+    assert not proof_cycle.provision_replaced("renet on h is the proof tree's 9b6e07424522")
