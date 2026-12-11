@@ -26,7 +26,10 @@ OWN_SUITE = True
 ORDER = 78
 
 # The heavy question is the whole guard: with it gone no run is refused.
-DEFECT = ("        reason = lw.heavy_reason(one.name, list(one.argv))", "        reason = None")
+DEFECT = (
+    "        reason = lw.heavy_reason(one.name, list(one.argv), where)",
+    "        reason = None",
+)
 
 # A test world names a probe directory instead of the live cgroup and host: `proc-self-cgroup`, a `sys-fs-cgroup` tree, and an `available` file when a cap can be made. Honoured only outside the live chain (`_live_chain`): an env var pointed at a crafted "capped" directory must not admit every heavy run (review 51ecdb82.1).
 PROBE_ENV = "REDIACC_CAP_PROBE_ROOT"
@@ -99,7 +102,8 @@ def run(ev):
     prev = None
     for one in shellscan.every_run(cmd):
         launcher, prev = prev, one
-        reason = lw.heavy_reason(one.name, list(one.argv))
+        where = os.path.join(cwd, one.cwd) if getattr(one, "cwd", None) else cwd
+        reason = lw.heavy_reason(one.name, list(one.argv), where)
         if not reason:
             continue
         if probed is None:
@@ -107,7 +111,6 @@ def run(ev):
         capped, blocker = probed
         if capped or blocker:
             return hookio.ALLOW
-        where = os.path.join(cwd, one.cwd) if getattr(one, "cwd", None) else cwd
         root = _tree_root(where, ev.project_dir or cwd)
         words = [one.name, *one.argv]
         # `npx vitest` is listed as the npx run, then the vitest run it starts: the paste-ready form keeps the launcher, which is what finds the tool.

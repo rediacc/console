@@ -18,6 +18,7 @@ NESTING AND THE GUARD. A run already inside a memory-capped `run-*.scope` (read 
 
 from __future__ import annotations
 
+import json
 import os
 import pathlib
 import re
@@ -183,6 +184,13 @@ HEAVY_SCRIPT = re.compile(r"^(?:check|test|build|typecheck|lint|ci)(?::.*)?$")
 # Scripts whose package.json body already runs through `lease_weight.py --heavy`.
 SELF_CAPPED_SCRIPTS = ("ci", "ci:quick")
 HEAVY_SCRIPT_PATHS = ("scripts/gates/", "scripts/ci-runner/run.ts")
+# `go` subcommands that compile or run test binaries (`go version`, `go env`, `go mod` are light).
+GO_HEAVY = ("test", "build", "vet")
+SHELLS = frozenset({"bash", "sh", "zsh", "dash"})
+# A script or package.json is read only up to this size and this nesting; unreadable, oversized or binary means "not heavy" (the guard's rule for anything it cannot know: allow).
+READ_LIMIT = 65536
+READ_DEPTH = 3
+STATEMENT_SPLIT = re.compile(r"&&|\|\||[;&|()\n]")
 LIGHT_FLAGS = frozenset({"--version", "-v", "-V", "--help", "-h"})
 # npm options that take a value, so the word after them is not the subcommand.
 NPM_VALUE_OPTIONS = frozenset({"--prefix", "-C", "--workspace", "-w", "--loglevel", "--cache"})
@@ -286,17 +294,86 @@ def unwrap(name, argv):
     return name, list(argv)
 
 
-def heavy_reason(name, argv):
-    """What makes one run heavy (`vitest`, `pytest`, `tsc`, `esbuild`, `astro build`, `npm run check:x`, `tsx scripts/gates/x.ts`), or None for a light one. `name` is the run's command word as typed (a path keeps its basename), `argv` the words after it; launchers (`npx`, `npm exec`) are not judged here, the command they start is. A run asking only for a version or help is light."""
+def _read_text(path):
+    """The text of a small file, None when it is missing, oversized or not text."""
+    try:
+        if os.path.getsize(path) > READ_LIMIT:
+            return None
+        return pathlib.Path(path).read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return None
+
+
+def _body_reason(text, cwd, depth):
+    """The heavy tool a shell body runs as the first word of any statement (comments dropped, `a && b | c` split), or None. Each statement is judged by `heavy_reason`, so wrappers, `npx`, `go test` and `npm run` inside the body count."""
+    for line in text.splitlines():
+        for statement in STATEMENT_SPLIT.split(line):
+            try:
+                words = shlex.split(statement, comments=True)
+            except ValueError:
+                continue
+            while words and ENV_ASSIGN.match(words[0]):
+                words.pop(0)
+            if not words:
+                continue
+            # A body is not tokenised by the guard, so a launcher (`npx vitest`) is opened here.
+            inner = unwrap(words[0], words[1:])
+            found = heavy_reason(*inner, cwd, depth + 1) if inner else None
+            if found:
+                return found
+    return None
+
+
+def _script_reason(base, name, args, cwd, depth):
+    """`bash x.sh`, `sh x.sh` or `./x.sh` (a `.sh` path): the heavy tool the script file runs, named with the script. None for anything else or an unreadable file."""
+    if base in SHELLS:
+        target = next((a for a in args if not a.startswith("-")), "")
+        if "-c" in args or not target:
+            return None
+    elif "/" in name and name.endswith(".sh"):
+        target = name
+    else:
+        return None
+    path = pathlib.Path(cwd or ".", target)
+    text = _read_text(path)
+    found = _body_reason(text, cwd, depth) if text else None
+    return "%s (script %s runs %s)" % (base, target, found) if found else None
+
+
+def _package_script_reason(script, cwd, depth):
+    """`npm run <script>` whose body in the nearest package.json (from `cwd` upward) runs a heavy tool, whatever the script is called."""
+    here = pathlib.Path(cwd or ".").resolve()
+    for folder in (here, *here.parents)[:8]:
+        text = _read_text(folder / "package.json")
+        if text is None:
+            continue
+        try:
+            body = json.loads(text).get("scripts", {}).get(script)
+        except (ValueError, AttributeError):
+            return None
+        found = _body_reason(body, str(folder), depth) if isinstance(body, str) else None
+        return "npm run %s (runs %s)" % (script, found) if found else None
+    return None
+
+
+def heavy_reason(name, argv, cwd=None, depth=0):
+    """What makes one run heavy (`vitest`, `pytest`, `tsc`, `esbuild`, `astro build`, `go test`, `npm run check:x`, `tsx scripts/gates/x.ts`), or None for a light one. `name` is the run's command word as typed (a path keeps its basename), `argv` the words after it; launchers (`npx`, `npm exec`) are not judged here, the command they start is. A run asking only for a version or help is light. With `cwd`, a shell script file (`bash x.sh`, `./x.sh`) and an `npm run` script outside the name families are opened (at most READ_DEPTH levels, READ_LIMIT bytes each) and judged by what their body runs; the reason names the tool found."""
+    if depth > READ_DEPTH:
+        return None
     base = name.rsplit("/", 1)[-1]
     if base in WRAPPERS:
         inner = unwrap(name, argv)
-        return heavy_reason(*inner) if inner else None
+        return heavy_reason(*inner, cwd, depth) if inner else None
     args = list(argv)
     if args and set(args) <= LIGHT_FLAGS:
         return None
     if base in HEAVY_TOOLS:
         return base
+    if base == "go":
+        sub = next((a for a in args if not a.startswith("-")), "")
+        return "go %s" % sub if sub in GO_HEAVY else None
+    if base in SHELLS or ("/" in name and name.endswith(".sh")):
+        return _script_reason(base, name, args, cwd, depth)
     if base in HEAVY_SUBCOMMANDS:
         sub = next((a for a in args if not a.startswith("-")), "")
         return "%s %s" % (base, sub) if sub in HEAVY_SUBCOMMANDS[base] else None
@@ -319,8 +396,11 @@ def heavy_reason(name, argv):
         return "npm test"
     if verb in ("run", "run-script", "rum", "urn"):
         script = next((a for a in args[k + 1 :] if not a.startswith("-")), "")
-        heavy = HEAVY_SCRIPT.match(script) and script not in SELF_CAPPED_SCRIPTS
-        return "npm run %s" % script if heavy else None
+        if script in SELF_CAPPED_SCRIPTS:
+            return None
+        if HEAVY_SCRIPT.match(script):
+            return "npm run %s" % script
+        return _package_script_reason(script, cwd, depth) if script and cwd else None
     return None
 
 

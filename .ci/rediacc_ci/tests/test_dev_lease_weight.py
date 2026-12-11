@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import pathlib
 import shutil
@@ -390,3 +391,93 @@ def test_run_sh_reexecs_a_proof_run_once_from_any_root(tmp_path):
     placed = {lw.POOL_MARK: "1"}
     assert _run(main, "worktree", "proof", "cycle", env=placed) == "ROUTED worktree proof cycle"
     assert _run(main, "worktree", "proofs") == "ROUTED worktree proofs"
+
+
+# --- heavy_reason gaps (finding #5fc80549): go, script files, oddly named npm scripts ---
+
+
+@pytest.mark.parametrize(
+    ("argv", "want"),
+    [
+        (["test", "./..."], "go test"),
+        (["build", "./cmd/renet"], "go build"),
+        (["vet", "./..."], "go vet"),
+        (["version"], None),
+        (["env", "GOPATH"], None),
+        (["mod", "tidy"], None),
+    ],
+)
+def test_go_compiles_and_tests_are_heavy(argv, want):
+    assert lw.heavy_reason("go", argv) == want
+
+
+def _script(tmp_path, name, body):
+    path = tmp_path / name
+    path.write_text(body, encoding="utf-8")
+    return path
+
+
+@pytest.mark.parametrize(
+    ("body", "tool"),
+    [
+        ("#!/bin/bash\nset -e\npytest -q tests\n", "pytest"),
+        ("echo hi\ncd x && npx vitest run\n", "vitest"),
+        ("FOO=1 tsc --noEmit | tee out\n", "tsc"),
+        ("timeout 60 go test ./...\n", "go test"),
+    ],
+)
+def test_a_script_file_is_heavy_for_the_tool_it_runs(tmp_path, body, tool):
+    _script(tmp_path, "x.sh", body)
+    for name, args in (("bash", ["x.sh"]), ("sh", ["-e", "x.sh"]), (str(tmp_path / "x.sh"), [])):
+        reason = lw.heavy_reason(name, args, str(tmp_path))
+        assert reason, (name, reason)
+        assert tool in reason, (name, reason)
+        assert "x.sh" in reason, (name, reason)
+
+
+@pytest.mark.parametrize(
+    "body", ["echo pytest\n", "# vitest run\nls\n", "grep -n tsc file\n", "git status\n"]
+)
+def test_a_script_that_runs_nothing_heavy_stays_light(tmp_path, body):
+    _script(tmp_path, "x.sh", body)
+    assert lw.heavy_reason("bash", ["x.sh"], str(tmp_path)) is None
+    assert lw.heavy_reason(str(tmp_path / "x.sh"), [], str(tmp_path)) is None
+
+
+def test_unreadable_oversized_or_binary_scripts_are_light(tmp_path):
+    """Unknowable means light, the guard's rule for anything it cannot read (it allows)."""
+    assert lw.heavy_reason("bash", ["missing.sh"], str(tmp_path)) is None
+    (tmp_path / "big.sh").write_text("#\n" * lw.READ_LIMIT + "pytest\n", encoding="utf-8")
+    assert lw.heavy_reason("bash", ["big.sh"], str(tmp_path)) is None
+    (tmp_path / "bin.sh").write_bytes(b"\xff\xfe\x00pytest")
+    assert lw.heavy_reason("bash", ["bin.sh"], str(tmp_path)) is None
+
+
+def test_a_script_calling_a_script_is_followed_and_a_loop_ends(tmp_path):
+    _script(tmp_path, "outer.sh", "bash inner.sh\n")
+    _script(tmp_path, "inner.sh", "pytest\n")
+    assert "pytest" in lw.heavy_reason("bash", ["outer.sh"], str(tmp_path))
+    _script(tmp_path, "loop.sh", "bash loop.sh\n")
+    assert lw.heavy_reason("bash", ["loop.sh"], str(tmp_path)) is None
+
+
+def test_an_oddly_named_npm_script_is_heavy_by_its_body(tmp_path):
+    scripts = {
+        "foo": "vitest run --config x",
+        "bar": "npm run foo",
+        "dev": "astro dev",
+        "hello": "echo vitest",
+        "ci": "python3 lease_weight.py --heavy . pytest",
+    }
+    (tmp_path / "package.json").write_text(json.dumps({"scripts": scripts}), encoding="utf-8")
+    sub = tmp_path / "sub"
+    sub.mkdir()
+    assert lw.heavy_reason("npm", ["run", "foo"], str(tmp_path)) == "npm run foo (runs vitest)"
+    assert "vitest" in lw.heavy_reason("npm", ["run", "bar"], str(sub))
+    for light in ("dev", "hello", "ci", "nope"):
+        assert lw.heavy_reason("npm", ["run", light], str(tmp_path)) is None, light
+    assert lw.heavy_reason("npm", ["run", "foo"]) is None
+
+
+def test_the_name_families_stay_heavy_without_a_package_json(tmp_path):
+    assert lw.heavy_reason("npm", ["run", "check:x"], str(tmp_path)) == "npm run check:x"
