@@ -5,8 +5,10 @@
  * never defaults written here.
  *
  * sshd requires both the line's `from=` and the certificate's `source-address` to match, so the
- * machines' line names every range any class may come from, and each certificate narrows to its
- * own class.
+ * machines' line names every range any class may come from (the organization's, then the
+ * executor's), and each certificate narrows to its own class. While the organization has no ranges
+ * the line names none, so every class is unrestricted by the line and a console pass is limited by
+ * its certificate alone.
  */
 
 import type { PassKind } from './certificate.js';
@@ -91,11 +93,11 @@ export function parseRange(range: string): ParsedRange | null {
   return { v6, start, end: start | host };
 }
 
-/** Whether two ranges share an address; a range that does not parse here is compared by its text. */
+/** Whether two ranges share an address. A range that does not parse here (a dotted IPv6 tail, a malformed prefix) cannot be shown disjoint, so it counts as meeting: the callers refuse an overlap, and failing closed refuses rather than admits. */
 function rangesMeet(x: string, y: string): boolean {
   const px = parseRange(x);
   const py = parseRange(y);
-  if (!px || !py) return x.toLowerCase() === y.toLowerCase();
+  if (!px || !py) return true;
   return px.v6 === py.v6 && px.start <= py.end && py.start <= px.end;
 }
 

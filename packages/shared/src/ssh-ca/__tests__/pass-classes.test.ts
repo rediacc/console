@@ -62,6 +62,29 @@ describe('pass classes', () => {
     expect(d.sourceAddress).toEqual([]);
   });
 
+  it('a device certificate carries no range even when the pass server lists one for its key', async () => {
+    const authority = await generateEd25519KeyPair();
+    const key = await generateEd25519KeyPair();
+    const [pass] = await presignPasses({
+      authorityPrivateKey: authority.privateKey,
+      authorityPublicKey: authority.publicKey,
+      sourceRanges: ORG,
+      consoleSourceRanges: EXECUTOR,
+      windows: passWindows(new Date(), 1),
+      keys: [
+        {
+          passKeyId: 'k',
+          kind: 'device',
+          principal: 'device:u-1',
+          publicKey: formatPublicKeyLine(key.publicKey),
+          sourceRanges: ORG,
+        },
+      ],
+    });
+    const d = await parseCertificate(pass?.certificate ?? '', authority.publicKey);
+    expect(d.sourceAddress).toEqual([]);
+  });
+
   it('a console pass with no executor range is refused, never signed unrestricted', async () => {
     await expect(presignOne('console', 'console:u-1', [])).rejects.toThrow(
       /executor source ranges/
@@ -104,6 +127,11 @@ describe('source ranges per class', () => {
     ]);
     expect(overlappingRanges(['2001:db8::/32'], ['2001:db9::/32'])).toBeNull();
     expect(overlappingRanges(['0.0.0.0/0'], ['::/0'])).toBeNull();
+  });
+
+  it('a range that does not parse is never reported disjoint', () => {
+    expect(overlappingRanges(['10.0.0.0/8'], ['::ffff:10.1.2.3'])).not.toBeNull();
+    expect(overlappingRanges(['10.0.0.0/33'], ['11.0.0.0/8'])).not.toBeNull();
   });
 
   it('parses a range into its first and last address', () => {

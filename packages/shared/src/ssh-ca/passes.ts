@@ -68,7 +68,7 @@ export interface PassKeyToSign {
   principal: string;
   publicKey: string;
   forceCommand?: string | null;
-  /** The ranges of the key's class as the pass server lists them; overrides the input's. */
+  /** The ranges of the key's class as the pass server lists them; overrides the input's, except for a device key, which never carries a range. */
   sourceRanges?: readonly string[] | null;
 }
 
@@ -130,7 +130,11 @@ async function presignForKey(input: PresignInput, key: PassKeyToSign): Promise<P
   }
   const subject = parsePublicKeyLine(key.publicKey);
   const forced = passForceCommand(key.kind, key.forceCommand);
-  const ranges = key.sourceRanges ? [...key.sourceRanges] : passSourceRanges(key.kind, input);
+  // A device certificate carries no range whatever the pass server lists for the key.
+  const ranges =
+    key.kind !== 'device' && key.sourceRanges
+      ? [...key.sourceRanges]
+      : passSourceRanges(key.kind, input);
   if (key.kind === 'console' && ranges.length === 0) {
     throw new Error('a console pass needs the executor source ranges');
   }

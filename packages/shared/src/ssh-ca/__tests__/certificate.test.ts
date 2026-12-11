@@ -340,8 +340,12 @@ describe.skipIf(process.platform === 'win32')('a real sshd and the cert-authorit
   });
 
   it('a device certificate opens no session: its class is not on the line', async () => {
+    // Control: the same key and certificate shape with an admitted class principal logs in.
+    const control = await login(['device:u-1', 'rediacc-member']);
+    expect(control.status, control.stderr).toBe(0);
     const r = await login(['device:u-1', 'rediacc-device'], DEVICE_FORCE_COMMAND);
     expect(r.status).not.toBe(0);
+    expect(r.stderr).toMatch(/Permission denied/);
     expect(r.stdout).toBe('');
   });
 
