@@ -33,6 +33,7 @@
  * matters most. The only permitted growth is a NARROW, NAMED one (see `seed` below), and a
  * gate that has no legitimate way to grow simply never offers it.
  */
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 /** A finding id that is in the new set and not in the old one, i.e. the set GREW. */
 export const baselineAdditions = (
@@ -252,6 +253,17 @@ export const commitBaseline = (input: {
   );
   return true;
 };
+
+/** `commitBaseline` over files on disk, with `--first-seed` read from the command line: the form every gate that keeps its baseline as a JSON file calls. */
+export const commitBaselineOnDisk = (
+  input: Omit<Parameters<typeof commitBaseline>[0], 'firstSeed' | 'read' | 'write'>
+): boolean =>
+  commitBaseline({
+    ...input,
+    firstSeed: process.argv.includes('--first-seed'),
+    read: (p) => (existsSync(p) ? readFileSync(p, 'utf8') : null),
+    write: (p, body) => writeFileSync(p, body),
+  });
 
 export const sharedSelftestCases = (): { name: string; ok: boolean; detail?: string }[] => {
   const old = ['a.json:k1', 'a.json:k2', 'a.json:k3'];

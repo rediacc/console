@@ -62,7 +62,7 @@ import {
 import { type Reader, readerAt, resolveProof } from '../docs-proof/resolve.ts';
 import { GREEN, NC, RED, YELLOW } from '../lib/console.js';
 import { type ControlCase, requireControls } from '../lib/controls.js';
-import { commitBaseline, sharedSelftestCases } from '../lib/shrink-only-baseline.js';
+import { commitBaselineOnDisk, sharedSelftestCases } from '../lib/shrink-only-baseline.js';
 import { loadParser } from './check-docs-frontmatter.ts';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -706,7 +706,7 @@ async function main(): Promise<number> {
 
   const covPath = path.join(root, COVERAGE);
   if (process.argv.includes('--write-baseline')) {
-    const ok = commitBaseline({
+    const ok = commitBaselineOnDisk({
       path: covPath,
       label: COVERAGE,
       noun: 'unproven H2 section',
@@ -716,9 +716,6 @@ async function main(): Promise<number> {
         'Ids are <doc>:<heading>. A new unproven H2 fails; a proven or removed one fails until drained with --write-baseline. portal-* pages never enter it.',
       ],
       current: s.unprovenIds,
-      firstSeed: process.argv.includes('--first-seed'),
-      read: (p) => (fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : null),
-      write: (p, body) => fs.writeFileSync(p, body),
     });
     return ok ? 0 : 1;
   }

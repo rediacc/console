@@ -43,15 +43,15 @@
  * Wiring (package.json, scripts/ci-runner/manifest.ts, the ci-quality.yml step and the gate
  * contract) is box SU8e of the same plan.
  */
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
+import { commitSettingsUiBaseline, refuseNewAndStale } from '../lib/account-baseline.js';
 import { GREEN, NC, RED } from '../lib/console.js';
 import { type ControlCase, requireControls } from '../lib/controls.js';
 import { isEntryPoint } from '../lib/entry-point.js';
-import { refuseFindings } from '../lib/findings-report.js';
 import { REPO_ROOT } from '../lib/repo-root.js';
-import { commitBaseline, sharedSelftestCases } from '../lib/shrink-only-baseline.js';
+import { sharedSelftestCases } from '../lib/shrink-only-baseline.js';
 import { requireSubmodule, submodulePath } from '../lib/submodule-presence.js';
 import { foldedControl } from './lib/run-control.js';
 
@@ -413,20 +413,14 @@ function main(): void {
   const baselineRel = path.relative(REPO_ROOT, baselineFile);
 
   if (process.argv.includes('--write-baseline')) {
-    const ok = commitBaseline({
-      path: baselineFile,
-      label: baselineRel,
+    const ok = commitSettingsUiBaseline({
+      gate: 'check-account-i18n-casing',
+      step: 'SU8c',
+      idShape: '<en namespace>:<key path> <rule>:<token>[#n]',
       noun: 'copy-casing finding',
-      key: 'findings',
-      note: [
-        'Shrink-only baseline of scripts/gates/check-account-i18n-casing.ts (PLAN-settings-ui-gates.md SU8c).',
-        'Ids are <en namespace>:<key path> <rule>:<token>[#n]. The settings-ui migration batches drain it; it never grows.',
-        'Drain with: npx tsx scripts/gates/check-account-i18n-casing.ts --write-baseline',
-      ],
-      current: [...current.keys()].sort(),
-      firstSeed: process.argv.includes('--first-seed'),
-      read: (p) => (existsSync(p) ? readFileSync(p, 'utf8') : null),
-      write: (p, body) => writeFileSync(p, body),
+      baselineFile,
+      baselineRel,
+      current: [...current.keys()],
     });
     process.exit(ok ? 0 : 1);
   }
@@ -444,27 +438,19 @@ function main(): void {
   const v = compare(current, baseline);
   const byRule = RULES.map((r) => `${r} ${findings.filter((f) => f.rule === r).length}`).join(', ');
   const shape = `${files.length} en namespace(s), ${strings} string(s), ${roles} heading/label/button/tab string(s); ${current.size} finding(s) (${byRule}), ${v.baselined} baselined in ${baselineRel}.`;
-  const items = [
-    ...v.fresh.map(
+  refuseNewAndStale({
+    gate: 'check-account-i18n-casing',
+    noun: 'copy finding',
+    where: "the account portal's English copy",
+    fresh: v.fresh.map(
       ({ finding: f }) =>
         `locales/en/${f.ns}.json ${f.key}: [${f.rule}] ${JSON.stringify(f.token)}: ${REMEDY[f.rule]}`
     ),
-    ...v.stale.map(
-      (id) =>
-        `STALE baseline entry ${id}: the finding is gone; drain it with \`npx tsx scripts/gates/check-account-i18n-casing.ts --write-baseline\``
-    ),
-  ];
-  if (items.length > 0) {
-    refuseFindings({
-      header: `\n${RED}✗${NC} ${v.fresh.length} new copy finding(s), ${v.stale.length} stale baseline entr(ies) in the account portal's English copy:\n`,
-      items,
-      limit: 80,
-      remedy: [
-        `\n${shape}`,
-        'Sentence case and American spelling (rulings R4 and the 2026-12-06 correction, agent/plans/PLAN-settings-ui-gates.md SU8c). Fix the string, then the 12 other locales (docs/i18n/CONVENTIONS.md). Do not add it to the baseline.',
-      ],
-    });
-  }
+    stale: v.stale,
+    summary: shape,
+    advice:
+      'Sentence case and American spelling (rulings R4 and the 2026-12-06 correction, agent/plans/PLAN-settings-ui-gates.md SU8c). Fix the string, then the 12 other locales (docs/i18n/CONVENTIONS.md). Do not add it to the baseline.',
+  });
   console.log(`${GREEN}✓${NC} ${shape}`);
 }
 

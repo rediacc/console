@@ -47,12 +47,12 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
+import { accountWebFiles } from '../lib/account-web-files.js';
 import { GREEN, NC, RED } from '../lib/console.js';
 import { type ControlCase, requireControls } from '../lib/controls.js';
 import { isEntryPoint } from '../lib/entry-point.js';
 import { refuseFindings } from '../lib/findings-report.js';
 import { requireSubmodule, submodulePath } from '../lib/submodule-presence.js';
-import { trackedGlob } from '../lib/tracked-glob.js';
 import { stripComments } from './check-translation-key-usage.js';
 
 type Json = string | number | boolean | null | Json[] | { [k: string]: Json };
@@ -428,14 +428,12 @@ async function main(): Promise<void> {
   if (!requireSubmodule('account portal translation key usage', [enDir])) process.exit(0);
 
   const catalogs = loadCatalogs(enDir);
-  const files = trackedGlob('**/*.{ts,tsx}', {
-    root: submodulePath('private/account'),
-    // SUBMODULE_PRESENCE_ROOT points at a mirror a control builds, not a repository.
-    fixture: process.env.SUBMODULE_PRESENCE_ROOT !== undefined,
-    cwd: webSrc,
-    absolute: true,
-    ignore: ['**/__tests__/**', '**/*.test.ts', '**/*.test.tsx', '**/*.d.ts'],
-  });
+  const files = accountWebFiles('**/*.{ts,tsx}', webSrc, [
+    '**/__tests__/**',
+    '**/*.test.ts',
+    '**/*.test.tsx',
+    '**/*.d.ts',
+  ]);
   const result: ScanResult = { findings: [], checked: 0, unresolvable: 0 };
   const uiResult: UiResult = { findings: [], checked: 0 };
   const uiKnown = await loadUiKeys(enDir);

@@ -49,17 +49,17 @@
  * Wiring (package.json, scripts/ci-runner/manifest.ts, the ci-quality.yml step and the gate
  * contract) is box SU8e of the same plan.
  */
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
+import { commitSettingsUiBaseline, refuseNewAndStale } from '../lib/account-baseline.js';
+import { accountWebFiles } from '../lib/account-web-files.js';
 import { GREEN, NC, RED } from '../lib/console.js';
 import { type ControlCase, requireControls } from '../lib/controls.js';
 import { isEntryPoint } from '../lib/entry-point.js';
-import { refuseFindings } from '../lib/findings-report.js';
 import { REPO_ROOT } from '../lib/repo-root.js';
-import { commitBaseline, sharedSelftestCases } from '../lib/shrink-only-baseline.js';
+import { sharedSelftestCases } from '../lib/shrink-only-baseline.js';
 import { requireSubmodule, submodulePath } from '../lib/submodule-presence.js';
-import { trackedGlob } from '../lib/tracked-glob.js';
 import { stripComments } from './check-translation-key-usage.js';
 import { foldedControl } from './lib/run-control.js';
 
@@ -532,13 +532,13 @@ function main(): void {
   const webSrc = submodulePath('private/account/web/src');
   if (!requireSubmodule('account portal style tokens', [path.join(webSrc, 'styles/app.css')]))
     process.exit(0);
-  const files = trackedGlob('**/*.{ts,tsx,css}', {
-    root: submodulePath('private/account'),
-    fixture: process.env.SUBMODULE_PRESENCE_ROOT !== undefined,
-    cwd: webSrc,
-    absolute: true,
-    ignore: ['**/__tests__/**', '**/*.test.ts', '**/*.test.tsx', '**/*.d.ts', 'test/**'],
-  });
+  const files = accountWebFiles('**/*.{ts,tsx,css}', webSrc, [
+    '**/__tests__/**',
+    '**/*.test.ts',
+    '**/*.test.tsx',
+    '**/*.d.ts',
+    'test/**',
+  ]);
   let scripts = 0;
   let sheets = 0;
   const findings: Finding[] = [];
@@ -563,20 +563,14 @@ function main(): void {
   const baselineRel = path.relative(REPO_ROOT, baselineFile);
 
   if (process.argv.includes('--write-baseline')) {
-    const ok = commitBaseline({
-      path: baselineFile,
-      label: baselineRel,
+    const ok = commitSettingsUiBaseline({
+      gate: 'check-account-style-tokens',
+      step: 'SU8a',
+      idShape: '<web/src file>:<rule>:<token>[#n]',
       noun: 'style-token finding',
-      key: 'findings',
-      note: [
-        'Shrink-only baseline of scripts/gates/check-account-style-tokens.ts (PLAN-settings-ui-gates.md SU8a).',
-        'Ids are <web/src file>:<rule>:<token>[#n]. The settings-ui migration batches drain it; it never grows.',
-        'Drain with: npx tsx scripts/gates/check-account-style-tokens.ts --write-baseline',
-      ],
-      current: [...current.keys()].sort((a, b) => Number(a > b) - Number(a < b)),
-      firstSeed: process.argv.includes('--first-seed'),
-      read: (p) => (existsSync(p) ? readFileSync(p, 'utf8') : null),
-      write: (p, body) => writeFileSync(p, body),
+      baselineFile,
+      baselineRel,
+      current: [...current.keys()],
     });
     process.exit(ok ? 0 : 1);
   }
@@ -594,26 +588,18 @@ function main(): void {
   const v = compare(current, baseline);
   const byRule = RULES.map((r) => `${r} ${findings.filter((f) => f.rule === r).length}`).join(', ');
   const shape = `${scripts} script(s) and ${sheets} stylesheet(s) under private/account/web/src; ${current.size} finding(s) (${byRule}), ${v.baselined} baselined in ${baselineRel}.`;
-  const items = [
-    ...v.fresh.map(
+  refuseNewAndStale({
+    gate: 'check-account-style-tokens',
+    noun: 'style-token finding',
+    where: 'the account portal',
+    fresh: v.fresh.map(
       ({ finding: f }) => `web/src/${f.file}:${f.line}: [${f.rule}] ${f.token}: ${REMEDY[f.rule]}`
     ),
-    ...v.stale.map(
-      (id) =>
-        `STALE baseline entry ${id}: the finding is gone; drain it with \`npx tsx scripts/gates/check-account-style-tokens.ts --write-baseline\``
-    ),
-  ];
-  if (items.length > 0) {
-    refuseFindings({
-      header: `\n${RED}✗${NC} ${v.fresh.length} new style-token finding(s), ${v.stale.length} stale baseline entr(ies) in the account portal:\n`,
-      items,
-      limit: 80,
-      remedy: [
-        `\n${shape}`,
-        'Tokens are the Tailwind scale plus the --color-* and --radius-* tokens (ruling R2, agent/programs/settings-ui/02-decisions.md). Fix the class. Do not add it to the baseline.',
-      ],
-    });
-  }
+    stale: v.stale,
+    summary: shape,
+    advice:
+      'Tokens are the Tailwind scale plus the --color-* and --radius-* tokens (ruling R2, agent/programs/settings-ui/02-decisions.md). Fix the class. Do not add it to the baseline.',
+  });
   console.log(`${GREEN}✓${NC} ${shape}`);
 }
 

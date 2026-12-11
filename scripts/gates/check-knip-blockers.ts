@@ -32,6 +32,7 @@ import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { type BlockeredEntry, verifyAllBlockers } from '../lib/blocker-validator.js';
 import { refuseIfEmpty } from '../lib/controls.js';
+import { removeTree } from '../lib/runtmp.js';
 
 const SUPPRESSION_KEYS = new Set([
   'ignore',
@@ -239,7 +240,7 @@ function publicTagControls(): void {
       fs.rmSync(broken, { recursive: true, force: true });
     }
   } finally {
-    fs.rmSync(tmp, { recursive: true, force: true });
+    removeTree(tmp);
   }
 }
 
