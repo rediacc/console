@@ -13,6 +13,7 @@ import os
 import re
 import shlex
 import subprocess
+from typing import Any, cast
 
 # Silence past which a poll loop's row stops saying "healthy" (operator brief 2026-12-05: 20 minutes).
 POLL_WAIT_MIN = int(os.environ.get("WORKLIST_POLL_WAIT_MIN", "20"))
@@ -56,7 +57,9 @@ def _piped_segments(command: str) -> list[tuple[bool, list[str]]]:
         tokens = list(lex)
     except ValueError:
         return []
-    out, cur, piped, sep = [], [], False, ""
+    out: list[Any] = []
+    cur: list[str] = []
+    piped, sep = False, ""
     for tok in tokens:
         if tok and all(ch in "();<>|&" for ch in tok):
             if cur:
@@ -152,7 +155,7 @@ class _Scope:
             return
         if words and all(_ASSIGN.fullmatch(w) for w in words):
             for w in words:
-                name, value = _ASSIGN.fullmatch(w).groups()
+                name, value = cast("re.Match[str]", _ASSIGN.fullmatch(w)).groups()
                 literal = value and not _EXPANSION.search(value) and not value.startswith("~")
                 self.vars[name] = value if literal else None
 
@@ -165,7 +168,7 @@ class _Scope:
                 return None, "$%s is not assigned a literal earlier in the command" % name
             if self.vars[name] is None:
                 return None, "$%s is assigned from a command substitution or expansion" % name
-            word = self.vars[name]
+            word = cast("str", self.vars[name])
         if _EXPANSION.search(word) or _GLOB.search(word):
             return None, "the path %r carries a shell expansion" % word
         if os.path.isabs(word):
@@ -257,14 +260,17 @@ def _feed(words: list[str], scope: _Scope) -> list[str] | None:
     path, why = scope.path(files[0])
     if why:
         return None
-    return [prog, *opts, "--", path]
+    return [prog, *opts, "--", cast("str", path)]
 
 
 def _grep_q(words: list[str], scope: _Scope, feed: list[str] | None = None, piped: bool = False):
     """(argv, None) for an allowlisted `grep -q <pat> <file>`, (None, why) for another quiet grep, None when not one. `piped`: the grep reads its pipeline's previous segment, whose argv is `feed` when `_feed` allowlists it; with no file the argv then reads stdin, and a pipe from any other command answers (None, SILENT_WHY)."""
     if not words or words[0] != "grep":
         return None
-    flags, pats, rest, j = set(), [], [], 1
+    flags: set[str] = set()
+    pats: list[str] = []
+    rest: list[str] = []
+    j = 1
     while j < len(words):
         w = words[j]
         if w == "--":
