@@ -63,7 +63,8 @@
       "2026-12-09: block_writer_brief raised 562 -> 580 by hand. The guard is 580 lines on the live tip (61737b451a) and the check was already red there before this lease; the lease touches no line of it.",
       "2026-12-10: block_agent_store_shell_write raised 628 -> 639 by hand for review ff72dc20.1 (PR-TASK a43284ad): a name bound to a bound method, an alias of it, a literal getattr or functools.partial keeps its receiver and bound arguments when called (`w = p.write_text; w('x')` is a write of p), and partial(f)(...) and methodcaller('n')(o) are read as the calls they make.",
       "2026-12-09: block_long_sleep raised 373 -> 413 by hand for item #8b22a059 (PR-TASK a43284ad). The refresh of lease d778be9d-909 onto 936119bec1 joins its inert-Python reading (`_inert_python`, `_inert_stdin_bodies`, the `executors` parameter of `_reaches_a_process`) with the data-heredoc reading afdcd8610f landed meanwhile (`_data_bodies`, `_reads_as_data`); each fit the budget alone and together they measure 413.",
-      "2026-12-09: block_long_sleep raised 413 -> 421 by hand for review f445b5e0.3 (PR-TASK a43284ad): `_runs_text` is shared by `_data_bodies`, the inert-stdin heredoc reading and the by-path script reduction, so an inert Python program that writes a pause is read whole beside a run that can execute what it wrote (`bash f`, `./f`)."
+      "2026-12-09: block_long_sleep raised 413 -> 421 by hand for review f445b5e0.3 (PR-TASK a43284ad): `_runs_text` is shared by `_data_bodies`, the inert-stdin heredoc reading and the by-path script reduction, so an inert Python program that writes a pause is read whole beside a run that can execute what it wrote (`bash f`, `./f`).",
+      "2026-12-11: block_long_sleep raised 421 -> 423 by hand (PR-TASK a43284ad): the refresh of lease d778be9d-909 onto 4b9395b5e8 brings 7b07e96d65, whose prose reflow grew the guard by 2 lines on the tip; measured 423."
     ],
     "processesPerCall": {
       "slack": 0.25,
@@ -126,7 +127,7 @@
         "block_landing_one_way": 334,
         "block_lease_boundary": 167,
         "block_live_proof_ledger_shell_write": 882,
-        "block_long_sleep": 421,
+        "block_long_sleep": 423,
         "block_merge_with_unpushed": 197,
         "block_missing_npm_script": 239,
         "block_no_review_ineligible": 83,
