@@ -12,17 +12,20 @@ import path from "node:path";
 import process from "node:process";
 import {
   changedFiles,
+  classifyBound,
   leaseBase,
   literalNames,
   lockFile,
   type ModuleFacts,
   NOT_FINISHED_RC,
   narrowPytest,
+  type PytestIo,
   planSteps,
   pytestCommand,
   releaseLock,
   resolveBase,
   runBounded,
+  runPytest,
   siblingTest,
   summarize,
   takeLock,
@@ -242,6 +245,167 @@ check(
 }
 
 {
+  // Review d00fab4c.2: runPytest's verdicts, driven through a fake outside world (no map, no pytest, no git).
+  const C = "tools/changed.py";
+  const T = "tests/test_changed.py";
+  const ranWith: string[][] = [];
+  const mkIo = (over: Partial<PytestIo> = {}): PytestIo => ({
+    select: () => ({
+      status: 0,
+      stdout: JSON.stringify({ pytestScope: "narrow", reason: "", selected: 1 }),
+    }),
+    cacheDir: "/cache",
+    readJson: (file) =>
+      file.endsWith("map.json")
+        ? { tests: { [T]: {} } }
+        : { entries: { [T]: { imports: [C], literals: [] } } },
+    command: (files) => ({ cmd: "pytest", args: [...files] }),
+    run: (cmd, args) => {
+      ranWith.push([cmd, ...args]);
+      return { rc: 0, timedOut: false };
+    },
+    ...over,
+  });
+  const soon = () => Date.now() + 60_000;
+  const stderrWrite = process.stderr.write.bind(process.stderr);
+  process.stderr.write = (() => true) as typeof process.stderr.write;
+  try {
+    const ok = runPytest([C], soon(), "HEAD", mkIo());
+    check(
+      "runPytest: a selected test runs under the repo pytest with the narrow note",
+      ok.rc === 0 &&
+        !ok.skipped &&
+        !ok.notFinished &&
+        ranWith.length === 1 &&
+        ranWith[0].includes(T) &&
+        (ok.note ?? "").includes("1 file(s)"),
+    );
+    const late = runPytest([C], Date.now() - 1, "HEAD", mkIo());
+    check(
+      "runPytest: a passed deadline is NOT FINISHED before the selector starts",
+      late.notFinished === true && late.rc === NOT_FINISHED_RC,
+    );
+    const slow = runPytest(
+      [C],
+      soon(),
+      "HEAD",
+      mkIo({ select: () => ({ status: 124 }) }),
+    );
+    check(
+      "runPytest: a selector past the bound is NOT FINISHED, named as the map build",
+      slow.notFinished === true &&
+        slow.rc === NOT_FINISHED_RC &&
+        (slow.note ?? "").includes("map build"),
+    );
+    const bad = runPytest(
+      [C],
+      soon(),
+      "HEAD",
+      mkIo({ select: () => ({ status: 2, stderr: "boom" }) }),
+    );
+    check(
+      "runPytest: a failing selector keeps its rc",
+      bad.rc === 2 && !bad.notFinished && bad.note === "selector failed",
+    );
+    const gone = runPytest(
+      [C],
+      soon(),
+      "HEAD",
+      mkIo({
+        select: () => ({
+          status: null,
+          error: { code: "ENOENT", message: "spawn timeout ENOENT" },
+        }),
+      }),
+    );
+    check(
+      "runPytest: a selector that could not spawn is rc 1 with the cause, not NOT FINISHED",
+      gone.rc === 1 &&
+        !gone.notFinished &&
+        (gone.note ?? "").includes("ENOENT"),
+    );
+    const noCache = runPytest(
+      [C],
+      soon(),
+      "HEAD",
+      mkIo({
+        readJson: () => {
+          throw new Error("no map");
+        },
+      }),
+    );
+    check(
+      "runPytest: an unreadable pytest-impact cache is rc 1 naming the cause",
+      noCache.rc === 1 && (noCache.note ?? "").includes("no map"),
+    );
+    ranWith.length = 0;
+    const none = runPytest(["tools/orphan.py"], soon(), "HEAD", mkIo());
+    check(
+      "runPytest: a change no test imports or names is SKIPPED rc 0 and runs nothing",
+      none.rc === 0 && none.skipped === true && ranWith.length === 0,
+    );
+    const many = Array.from({ length: 70 }, (_, i) => `tests/test_x_${i}.py`);
+    const broad = runPytest(
+      [C],
+      soon(),
+      "HEAD",
+      mkIo({
+        readJson: (file) =>
+          file.endsWith("map.json")
+            ? { tests: Object.fromEntries(many.map((t) => [t, {}])) }
+            : {
+                entries: Object.fromEntries(
+                  many.map((t) => [t, { imports: [C], literals: [] }]),
+                ),
+              },
+      }),
+    );
+    check(
+      "runPytest: past the cap it is SKIPPED TOO BROAD rc 0 and runs nothing",
+      broad.rc === 0 &&
+        broad.skipped === true &&
+        (broad.note ?? "").includes("TOO BROAD") &&
+        ranWith.length === 0,
+    );
+    const noBin = runPytest(
+      [C],
+      soon(),
+      "HEAD",
+      mkIo({ command: () => undefined }),
+    );
+    check(
+      "runPytest: no repo pytest is rc 1 naming the bootstrap",
+      noBin.rc === 1 && (noBin.note ?? "").includes("bootstrap.sh"),
+    );
+    let seenDeadline = 0;
+    const dl = soon();
+    runPytest(
+      [C],
+      dl,
+      "HEAD",
+      mkIo({
+        run: (_c, _a, _cwd, deadline) => {
+          seenDeadline = deadline;
+          return { rc: 1, timedOut: true };
+        },
+      }),
+    );
+    const cut = runPytest(
+      [C],
+      dl,
+      "HEAD",
+      mkIo({ run: () => ({ rc: NOT_FINISHED_RC, timedOut: true }) }),
+    );
+    check(
+      "runPytest: the run's own deadline reaches the pytest step, and its bound verdict is NOT FINISHED",
+      seenDeadline === dl && cut.notFinished === true && cut.rc === NOT_FINISHED_RC,
+    );
+  } finally {
+    process.stderr.write = stderrWrite;
+  }
+}
+
+{
   const t0 = Date.now();
   const r = runBounded("sleep", ["30"], REPO_ROOT, Date.now() + 1500);
   check(
@@ -252,6 +416,44 @@ check(
   check(
     "run bound: a step inside the deadline keeps its own rc",
     !ok.timedOut && ok.rc === 0,
+  );
+  // Review d00fab4c.1: a spawn failure and a kill from outside the bound are failures, never "passed the bound".
+  const noTimeout = runBounded("true", [], REPO_ROOT, Date.now() + 10_000, {
+    PATH: "/nonexistent-dir",
+  });
+  check(
+    "run bound: a missing `timeout` binary is a failed step (rc 1), not NOT FINISHED",
+    !noTimeout.timedOut && noTimeout.rc === 1,
+  );
+  // `timeout` re-raises a child's fatal signal on itself, so a SIGKILL from outside reaches spawnSync as a null status with a signal.
+  const killed = runBounded(
+    "sh",
+    ["-c", "kill -9 $$"],
+    REPO_ROOT,
+    Date.now() + 60_000,
+  );
+  check(
+    "run bound: a SIGKILL from outside the bound is a failed step (rc 1), not NOT FINISHED",
+    !killed.timedOut && killed.rc === 1,
+  );
+  const exit137 = runBounded(
+    "sh",
+    ["-c", "exit 137"],
+    REPO_ROOT,
+    Date.now() + 60_000,
+  );
+  check(
+    "run bound: an exit 137 well inside the bound keeps its own rc, not NOT FINISHED",
+    !exit137.timedOut && exit137.rc === 137,
+  );
+  check(
+    "run bound: a step that outlives the bound and needs the -k KILL still reads NOT FINISHED",
+    classifyBound({ status: 137 }, 5_000, 5).timedOut &&
+      classifyBound({ status: 124 }, 10, 5).timedOut &&
+      classifyBound({ status: null, error: { code: "ETIMEDOUT" } }, 40_000, 5)
+        .timedOut &&
+      !classifyBound({ status: null, signal: "SIGKILL" }, 10, 5).timedOut &&
+      classifyBound({ status: null, signal: "SIGKILL" }, 10, 5).rc === 1,
   );
 }
 

@@ -269,6 +269,44 @@ export const DEFAULT_TIMEOUT_S = 600;
 /** Above this many selected test files the one-hop importers are dropped; above it again the pytest step is TOO BROAD. Measured 2026-12-11: hook tests run about 25 s each serially, so 60 files at 4 workers is about 6 minutes. */
 export const PYTEST_CAP = 60;
 
+/** What `spawnSync` reported for one bounded child, as far as the verdict needs it. */
+export interface SpawnOutcome {
+  status: number | null;
+  signal?: string | null;
+  error?: { code?: string; message?: string };
+}
+
+/**
+ * Reads one `timeout`-wrapped child's outcome. Only the bound itself reads NOT FINISHED:
+ * - 124 is `timeout`'s own "the bound fired" code;
+ * - 137 (the `-k` KILL) counts only when the bound had really run out, so a child the OOM killer or an operator SIGKILLed early keeps its own failure;
+ * - `spawnSync`'s own belt (error ETIMEDOUT) counts too;
+ * - any other spawn error (a missing `timeout` binary, ENOENT) and a signal death with no status are failed steps with rc 1, named in `why`.
+ */
+export function classifyBound(
+  r: SpawnOutcome,
+  elapsedMs: number,
+  leftS: number
+): { rc: number; timedOut: boolean; why?: string } {
+  if (r.error) {
+    if (r.error.code === 'ETIMEDOUT') return { rc: NOT_FINISHED_RC, timedOut: true };
+    return {
+      rc: 1,
+      timedOut: false,
+      why: `the step could not run: ${r.error.message ?? r.error.code}`,
+    };
+  }
+  if (r.status === null)
+    return {
+      rc: 1,
+      timedOut: false,
+      why: `the step was killed by ${r.signal ?? 'a signal'} outside the bound`,
+    };
+  if (r.status === 124 || (r.status === 137 && elapsedMs >= leftS * 1000 - 1000))
+    return { rc: NOT_FINISHED_RC, timedOut: true };
+  return { rc: r.status, timedOut: false };
+}
+
 /** One spawned step under the deadline: coreutils `timeout` signals the child's whole process group, so pytest's xdist workers and vitest's pool die with it. */
 export function runBounded(
   cmd: string,
@@ -279,16 +317,16 @@ export function runBounded(
 ): { rc: number; timedOut: boolean } {
   const left = Math.floor((deadline - Date.now()) / 1000);
   if (left <= 0) return { rc: NOT_FINISHED_RC, timedOut: true };
+  const started = Date.now();
   const r = spawnSync('timeout', ['-k', '10', String(left), cmd, ...args], {
     cwd,
     stdio: 'inherit',
     env: { ...process.env, ...env },
     timeout: (left + 30) * 1000,
   });
-  const rc = r.status ?? 1;
-  // 124: the bound fired; 137: it fired and the -k KILL followed; a null status is spawnSync's own belt.
-  const timedOut = rc === 124 || rc === 137 || r.status === null;
-  return { rc: timedOut ? NOT_FINISHED_RC : rc, timedOut };
+  const v = classifyBound(r, Date.now() - started, left);
+  if (v.why) process.stderr.write(`verify: ${cmd}: ${v.why}\n`);
+  return { rc: v.rc, timedOut: v.timedOut };
 }
 
 /**
@@ -414,10 +452,36 @@ function readJson<T>(file: string): T {
   return JSON.parse(fs.readFileSync(file, 'utf8')) as T;
 }
 
-function runPytest(
+/** The outside world `runPytest` touches, so its verdicts can be driven without the repo's map or a pytest binary. */
+export interface PytestIo {
+  /** Runs `rediacc_ci.pytest_impact --json` under the bound. */
+  select: (args: string[], leftS: number) => SpawnOutcome & { stdout?: string; stderr?: string };
+  /** The directory holding `map.json` and `facts.json`. */
+  cacheDir: string;
+  readJson: (file: string) => unknown;
+  command: (files: readonly string[]) => { cmd: string; args: string[] } | undefined;
+  run: typeof runBounded;
+}
+
+const defaultPytestIo: PytestIo = {
+  select: (args, left) =>
+    spawnSync('timeout', ['-k', '10', String(left), 'python3', ...args], {
+      cwd: REPO_ROOT,
+      encoding: 'utf8',
+      env: { ...process.env, PYTHONPATH: '.ci' },
+      maxBuffer: 64 * 1024 * 1024,
+    }),
+  cacheDir: path.join(REPO_ROOT, '.ci', 'cache', 'pytest-impact'),
+  readJson: (file) => readJson<unknown>(file),
+  command: (files) => pytestCommand(files),
+  run: runBounded,
+};
+
+export function runPytest(
   changed: readonly string[],
   deadline: number,
-  base?: string
+  base?: string,
+  io: PytestIo = defaultPytestIo
 ): Omit<Result, 'label' | 'ms'> {
   // The selector runs first so the map and the per-module facts it caches describe this tree; its own verdict is the CI one and is only reported.
   const from = resolveBase(base);
@@ -429,37 +493,34 @@ function runPytest(
       notFinished: true,
       note: 'not started: bound reached',
     };
-  const sel = spawnSync('timeout', ['-k', '10', String(left), 'python3', ...args], {
-    cwd: REPO_ROOT,
-    encoding: 'utf8',
-    env: { ...process.env, PYTHONPATH: '.ci' },
-    maxBuffer: 64 * 1024 * 1024,
-  });
-  if (sel.status === 124 || sel.status === 137)
+  const started = Date.now();
+  const sel = io.select(args, left);
+  const verdict = classifyBound(sel, Date.now() - started, left);
+  if (verdict.timedOut)
     return {
       rc: NOT_FINISHED_RC,
       notFinished: true,
       note: 'the pytest-impact map build passed the bound',
     };
-  if (sel.status !== 0) {
-    process.stderr.write(sel.stderr);
-    return { rc: sel.status ?? 1, note: 'selector failed' };
+  if (verdict.rc !== 0) {
+    if (sel.stderr) process.stderr.write(sel.stderr);
+    return { rc: verdict.rc, note: verdict.why ?? 'selector failed' };
   }
-  const ci = JSON.parse(sel.stdout) as {
+  const ci = JSON.parse(sel.stdout ?? '') as {
     pytestScope: string;
     reason: string;
     selected: number;
   };
   const ciNote = `CI selector: ${ci.pytestScope === 'full' ? `FULL (${ci.reason})` : `${ci.selected} file(s)`}`;
-  const cache = path.join(REPO_ROOT, '.ci', 'cache', 'pytest-impact');
+  const cache = io.cacheDir;
   let tests: string[];
   let facts: Record<string, ModuleFacts>;
   try {
     tests = Object.keys(
-      readJson<{ tests: Record<string, unknown> }>(path.join(cache, 'map.json')).tests
+      (io.readJson(path.join(cache, 'map.json')) as { tests: Record<string, unknown> }).tests
     );
-    facts = readJson<{ entries: Record<string, ModuleFacts> }>(
-      path.join(cache, 'facts.json')
+    facts = (
+      io.readJson(path.join(cache, 'facts.json')) as { entries: Record<string, ModuleFacts> }
     ).entries;
   } catch (err) {
     return {
@@ -484,14 +545,14 @@ function runPytest(
       note: `SKIPPED: TOO BROAD: ${narrow.count} test files import or name ${narrow.file} directly (cap ${PYTEST_CAP}); run: ${cmd}; ${ciNote}`,
     };
   }
-  const command = pytestCommand(narrow.files);
+  const command = io.command(narrow.files);
   if (!command)
     return {
       rc: 1,
       note: 'no repo pytest at .ci/cache/toolchain/uv-tools/bin/pytest; run `bash .ci/bootstrap.sh`',
     };
   for (const f of narrow.files) process.stdout.write(`  pytest ${f} (${narrow.why[f]})\n`);
-  const r = runBounded(command.cmd, command.args, REPO_ROOT, deadline, {
+  const r = io.run(command.cmd, command.args, REPO_ROOT, deadline, {
     PYTHONPATH: '.ci',
   });
   return {
