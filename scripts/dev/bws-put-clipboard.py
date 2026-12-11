@@ -127,10 +127,10 @@ def store(value: bytes, names: list[str]) -> int:
 
 
 def watch(groups: list[str]) -> int:
-    parsed = []
+    parsed: list[tuple[str, list[str]]] = []
     for group in groups:
-        label, _, names = group.partition(":")
-        name_list = [n for n in names.split(",") if n]
+        label, _, raw_names = group.partition(":")
+        name_list = [n for n in raw_names.split(",") if n]
         if not label or not name_list or any(n.startswith("-") for n in name_list):
             print(
                 f"bad group {group!r}: expected LABEL:NAME,NAME with a label and at least one name"

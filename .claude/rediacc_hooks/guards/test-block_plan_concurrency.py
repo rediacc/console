@@ -1165,6 +1165,10 @@ def _unreadable(_root):
     raise OSError("lease store unreadable")
 
 
+class _FakeBoxaudit(types.ModuleType):
+    bindings: typing.Callable[..., object]
+
+
 def fake_boxaudit(read):
     mod = types.ModuleType("wl_boxaudit")
     mod.__dict__["bindings"] = read

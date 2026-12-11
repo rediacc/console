@@ -431,8 +431,10 @@ CLASS_NAMES = ("admin", "archive", "bin", "local")
 
 def class_rows(doc: dict, which: str) -> list[dict]:
     """One {class, name, path, reason} row per listed name of `which` (a class or `all`), from the map alone; the path is "" for a listed name the map has not placed."""
-    classes = doc.get("classes") if isinstance(doc.get("classes"), dict) else {}
-    reasons = classes.get("reasons") if isinstance(classes.get("reasons"), dict) else {}
+    raw_classes = doc.get("classes")
+    classes: dict = raw_classes if isinstance(raw_classes, dict) else {}
+    raw_reasons = classes.get("reasons")
+    reasons: dict = raw_reasons if isinstance(raw_reasons, dict) else {}
     secrets = doc.get("secrets") or {}
     chosen = CLASS_NAMES if which == "all" else (which,)
     return [
