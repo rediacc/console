@@ -7,17 +7,17 @@ import {
   type VSCodeServerProvider,
 } from './types.js';
 
-const VERSION = '4.149.0';
+const VERSION = '4.149.1';
 
 const ARTIFACTS: Record<ServerPlatform, ServerArtifact> = {
   'linux-x64': {
     url: `https://github.com/coder/code-server/releases/download/v${VERSION}/code-server-${VERSION}-linux-amd64.tar.gz`,
-    sha256: '2a6afc1696d11214b03ac6114e7a46e87d6454efb022f9d5bee4d1fd10e510c1',
+    sha256: '28d330e82b77898d1340e8cc1cd9a811b5e6134e321120a93ae8f92e0241e2fe',
     stripComponents: 1,
   },
   'linux-arm64': {
     url: `https://github.com/coder/code-server/releases/download/v${VERSION}/code-server-${VERSION}-linux-arm64.tar.gz`,
-    sha256: 'f9b22c68c3a6a4ecacd06ff6ad800f2913af33c6c87dfa5715f0b54fedbc7067',
+    sha256: '4892a40b95b68cf3b839dff4b4e73eba1dbf8fc574a485604f735b635ff655a1',
     stripComponents: 1,
   },
 };

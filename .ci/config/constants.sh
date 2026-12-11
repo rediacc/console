@@ -236,13 +236,13 @@ readonly PKG_PRIORITY="optional"
 readonly R2_MAX_RELEASE_VERSIONS=20
 
 # nfpm configuration (replaces dpkg-deb + rpmbuild for package creation)
-readonly NFPM_VERSION="2.49.0"
+readonly NFPM_VERSION="2.49.1"
 # Verified against the checksums.txt asset of the goreleaser/nfpm release tagged
 # with the NFPM_VERSION above (https://github.com/goreleaser/nfpm/releases).
 # The tarball is piped straight into `sudo tar` in a job that also holds release
 # secrets, so an unverified download is arbitrary root-owned code. Update both
 # this and NFPM_VERSION together.
-readonly NFPM_SHA256_LINUX_X86_64="2afaa5ffb5e3493402e31e7c67a5a1fb42133e3f66fc315ca0051934125561c7"
+readonly NFPM_SHA256_LINUX_X86_64="381db5efc5b65219f14b91aae0493577191ac399d1108abd5d1387a6ff900dd6"
 
 # actionlint validates workflow YAML itself: `${{ }}` expression types, matrix
 # property references, runner labels, action input names, `if:` syntax. Pinned

@@ -30,6 +30,8 @@ const T0 = Date.parse('2026-11-21T12:00:00Z');
 interface Answer {
   status: number;
   body?: unknown;
+  /** A body sent as is, not JSON-encoded: a 200 whose body is cut off or is not JSON. */
+  raw?: string;
   headers?: Record<string, string>;
 }
 
@@ -51,7 +53,7 @@ function fakeHub(script: Record<string, Answer[]>, opts: { throws?: boolean } = 
     const list = script[url] ?? [{ status: 404, body: {} }];
     const n = calls.filter((c) => c.url === url).length;
     const a = list[Math.min(n - 1, list.length - 1)];
-    return new Response(a.body === undefined ? '' : JSON.stringify(a.body), {
+    return new Response(a.raw ?? (a.body === undefined ? '' : JSON.stringify(a.body)), {
       status: a.status,
       headers: a.headers,
     });
@@ -159,6 +161,31 @@ export async function hubReaderCases(): Promise<Array<{ label: string; ok: boole
       check(
         'three concurrent reads of one URL in one process share a single GET',
         hub.gets(A) === 3 && g.stats.memory === 2
+      );
+    }
+    // LG10: a 200 whose body is not JSON (a cut-off read) is a transient, asked again like a 5xx. Seen once as `template:mysql.mariadb ... HTTP 200 with a body that is not JSON`.
+    {
+      const hub = fakeHub({
+        [A]: [
+          { status: 200, raw: '<html>' },
+          { status: 200, raw: '{"res' },
+          ...ok200({ results: [] }),
+        ],
+      });
+      const k = clock();
+      const g = reader({ fetch: hub.fetchImpl, cacheDir: tmp(), now: k.now, sleep: k.sleep });
+      const r = await g.read(A);
+      check(
+        'a 200 with a body that is not JSON is asked again and a good answer on the third try is read',
+        r.ok && hub.gets(A) === 3 && k.c.slept.join() === '2000,4000'
+      );
+      const always = fakeHub({ [A]: [{ status: 200, raw: '<html>' }] });
+      const k2 = clock();
+      const g2 = reader({ fetch: always.fetchImpl, cacheDir: tmp(), now: k2.now, sleep: k2.sleep });
+      const r2 = await g2.read(A);
+      check(
+        'CONTROL: a 200 that is never JSON stops after the transient tries and names the unreadable body',
+        !r2.ok && r2.why.includes('not JSON') && always.gets(A) === 3
       );
     }
     // 429 with Retry-After: one bounded wait, then unknown; and never cached.

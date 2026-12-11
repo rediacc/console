@@ -118,7 +118,7 @@ export const HUB_WAIT_BUDGET_MS = 60_000;
 export const HUB_CACHE_DIR = path.join(REPO_ROOT, '.ci', 'cache', 'registry');
 const HTTP_TIMEOUT_MS = 15_000;
 const LOCK_POLL_MS = 100;
-/** Tries for a network error, a timeout or a 5xx, with BACKOFF_MS between them. */
+/** Tries for a network error, a timeout, a 5xx or a 200 whose body is not JSON, with BACKOFF_MS between them. */
 const TRANSIENT_TRIES = 3;
 const BACKOFF_MS = [2_000, 4_000];
 /** A lock older than this is a dead holder's. A live holder can sleep the whole wait budget and then spend a request timeout on every try, so the bound sits above that worst case, never at a guess of "a few requests". */
@@ -483,6 +483,12 @@ export function createHubReader(o: HubReaderOptions = {}): HubReader {
         try {
           return { ok: true, json: await r.json(), source: 'network' };
         } catch {
+          // A cut-off or garbled body is a transient, asked again like a 5xx (PLAN-local-load-github-feed.md LG10).
+          const b = BACKOFF_MS[transient] ?? 0;
+          if (++transient < TRANSIENT_TRIES && b <= budget) {
+            await sleepFor(b);
+            continue;
+          }
           return {
             ok: false,
             why: `HTTP ${r.status} with a body that is not JSON (${label})`,

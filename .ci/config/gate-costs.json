@@ -11,116 +11,116 @@
     "stamped with when they were measured (gate_costs.py docstring, TWO KINDS OF GATE).",
     "Do not hand-edit: the next --refresh overwrites every figure."
   ],
-  "refreshed_at": "2026-12-09T10:34:04Z",
+  "refreshed_at": "2026-12-11T03:51:15Z",
   "source": {
     "runner": "ubuntu-latest",
     "cores": 4,
     "runs": [
       {
+        "id": 48604277123,
+        "sha": "aa829a19dcce2534ae162593186c4cbee33c2fa1",
+        "created_at": "2026-12-10T17:27:00Z"
+      },
+      {
+        "id": 48339551990,
+        "sha": "aa829a19dcce2534ae162593186c4cbee33c2fa1",
+        "created_at": "2026-12-09T15:41:41Z"
+      },
+      {
         "id": 48073837402,
         "sha": "aa829a19dcce2534ae162593186c4cbee33c2fa1",
         "created_at": "2026-12-08T13:46:36Z"
-      },
-      {
-        "id": 47819044004,
-        "sha": "aa829a19dcce2534ae162593186c4cbee33c2fa1",
-        "created_at": "2026-12-07T12:20:24Z"
-      },
-      {
-        "id": 47642058621,
-        "sha": "aa829a19dcce2534ae162593186c4cbee33c2fa1",
-        "created_at": "2026-12-06T11:07:02Z"
       }
     ]
   },
   "gates": {
     "build:cli": {
-      "cpu_s": 7.294,
-      "wall_s": 2.797,
-      "eff_cores": 2.61,
+      "cpu_s": 11.111,
+      "wall_s": 4.576,
+      "eff_cores": 2.43,
       "capped": false,
-      "peak_rss_mb": 992,
+      "peak_rss_mb": 1038,
       "rank": 23
     },
     "build:packages": {
-      "cpu_s": 2.973,
-      "wall_s": 1.239,
-      "eff_cores": 2.4,
+      "cpu_s": 4.746,
+      "wall_s": 1.968,
+      "eff_cores": 2.41,
       "capped": false,
-      "peak_rss_mb": 409,
-      "rank": 42
+      "peak_rss_mb": 529,
+      "rank": 40
     },
     "build:www": {
-      "cpu_s": 57.469,
-      "wall_s": 43.141,
-      "eff_cores": 1.33,
+      "cpu_s": 87.434,
+      "wall_s": 68.341,
+      "eff_cores": 1.28,
       "capped": false,
-      "peak_rss_mb": 2738,
+      "peak_rss_mb": 2699,
       "rank": 2
     },
     "check:ci-account-probes": {
-      "cpu_s": 0.346,
-      "wall_s": 0.398,
-      "eff_cores": 0.87,
+      "cpu_s": 0.49,
+      "wall_s": 0.514,
+      "eff_cores": 0.95,
       "capped": false,
       "peak_rss_mb": 54,
       "rank": 167
     },
     "check:ci-actionlint": {
-      "cpu_s": 8.688,
-      "wall_s": 3.981,
-      "eff_cores": 2.18,
+      "cpu_s": 12.393,
+      "wall_s": 5.123,
+      "eff_cores": 2.42,
       "capped": false,
-      "peak_rss_mb": 179,
-      "rank": 20
+      "peak_rss_mb": 195,
+      "rank": 19
     },
     "check:ci-actions-allowlist": {
-      "cpu_s": 0.17,
-      "wall_s": 0.16,
-      "eff_cores": 1.06,
+      "cpu_s": 0.215,
+      "wall_s": 0.201,
+      "eff_cores": 1.07,
       "capped": false,
-      "peak_rss_mb": 53,
+      "peak_rss_mb": 55,
       "rank": 232
     },
     "check:ci-actions-vars": {
-      "cpu_s": 0.259,
-      "wall_s": 0.248,
+      "cpu_s": 0.397,
+      "wall_s": 0.382,
       "eff_cores": 1.04,
       "capped": false,
       "peak_rss_mb": 54,
-      "rank": 203
+      "rank": 193
     },
     "check:ci-agent-browser-exit": {
-      "cpu_s": 0.264,
-      "wall_s": 0.255,
-      "eff_cores": 1.04,
+      "cpu_s": 0.387,
+      "wall_s": 0.367,
+      "eff_cores": 1.05,
       "capped": false,
       "peak_rss_mb": 54,
-      "rank": 200
+      "rank": 198
     },
     "check:ci-agent-hint-liveness": {
-      "cpu_s": 0.181,
-      "wall_s": 0.175,
-      "eff_cores": 1.03,
+      "cpu_s": 0.289,
+      "wall_s": 0.274,
+      "eff_cores": 1.05,
       "capped": false,
       "peak_rss_mb": 54,
-      "rank": 227
+      "rank": 219
     },
     "check:ci-agent-model-roster": {
-      "cpu_s": 0.123,
-      "wall_s": 0.121,
-      "eff_cores": 1.02,
+      "cpu_s": 0.184,
+      "wall_s": 0.171,
+      "eff_cores": 1.08,
       "capped": false,
-      "peak_rss_mb": 53,
-      "rank": 266
+      "peak_rss_mb": 54,
+      "rank": 262
     },
     "check:ci-allowlist-key-matching": {
-      "cpu_s": 0.39,
-      "wall_s": 0.383,
+      "cpu_s": 0.661,
+      "wall_s": 0.646,
       "eff_cores": 1.02,
       "capped": false,
-      "peak_rss_mb": 55,
-      "rank": 155
+      "peak_rss_mb": 104,
+      "rank": 127
     },
     "check:ci-anchor-integrity": {
       "cpu_s": 1.216,
@@ -128,71 +128,71 @@
       "eff_cores": 1.07,
       "capped": false,
       "peak_rss_mb": 284,
-      "rank": 76
+      "rank": 90
     },
     "check:ci-app-admin-perm": {
-      "cpu_s": 0.127,
-      "wall_s": 0.121,
-      "eff_cores": 1.05,
+      "cpu_s": 0.188,
+      "wall_s": 0.172,
+      "eff_cores": 1.09,
       "capped": false,
-      "peak_rss_mb": 53,
-      "rank": 265
+      "peak_rss_mb": 54,
+      "rank": 260
     },
     "check:ci-audit-coverage": {
-      "cpu_s": 0.159,
-      "wall_s": 0.151,
-      "eff_cores": 1.05,
+      "cpu_s": 0.228,
+      "wall_s": 0.212,
+      "eff_cores": 1.08,
       "capped": false,
-      "peak_rss_mb": 55,
-      "rank": 235
+      "peak_rss_mb": 54,
+      "rank": 230
     },
     "check:ci-aws-resolver": {
-      "cpu_s": 2.147,
-      "wall_s": 2.14,
+      "cpu_s": 3.41,
+      "wall_s": 3.395,
       "eff_cores": 1.0,
       "capped": false,
-      "peak_rss_mb": 112,
+      "peak_rss_mb": 113,
       "rank": 50
     },
     "check:ci-backup-credential-isolation": {
-      "cpu_s": 0.232,
-      "wall_s": 0.225,
-      "eff_cores": 1.03,
+      "cpu_s": 0.366,
+      "wall_s": 0.35,
+      "eff_cores": 1.05,
       "capped": false,
       "peak_rss_mb": 54,
-      "rank": 216
+      "rank": 205
     },
     "check:ci-baseline-key-semantics": {
-      "cpu_s": 0.503,
-      "wall_s": 0.438,
-      "eff_cores": 1.15,
+      "cpu_s": 0.726,
+      "wall_s": 0.604,
+      "eff_cores": 1.2,
       "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 119
+      "peak_rss_mb": 217,
+      "rank": 117
     },
     "check:ci-bash-lib-ported": {
-      "cpu_s": 0.119,
-      "wall_s": 0.12,
-      "eff_cores": 0.99,
-      "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 268
-    },
-    "check:ci-bootstrap-idempotency": {
-      "cpu_s": 0.401,
-      "wall_s": 0.365,
+      "cpu_s": 0.17,
+      "wall_s": 0.154,
       "eff_cores": 1.1,
       "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 148
+      "peak_rss_mb": 55,
+      "rank": 270
+    },
+    "check:ci-bootstrap-idempotency": {
+      "cpu_s": 0.609,
+      "wall_s": 0.555,
+      "eff_cores": 1.1,
+      "capped": false,
+      "peak_rss_mb": 134,
+      "rank": 139
     },
     "check:ci-breakpoint-drift": {
-      "cpu_s": 0.255,
-      "wall_s": 0.193,
-      "eff_cores": 1.32,
+      "cpu_s": 0.338,
+      "wall_s": 0.251,
+      "eff_cores": 1.35,
       "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 207
+      "peak_rss_mb": 55,
+      "rank": 212
     },
     "check:ci-browser-smoke": {
       "cpu_s": 0.194,
@@ -200,167 +200,167 @@
       "eff_cores": 0.0,
       "capped": false,
       "peak_rss_mb": 108,
-      "rank": 224
+      "rank": 252
     },
     "check:ci-builder-env-contract": {
-      "cpu_s": 0.27,
-      "wall_s": 0.25,
-      "eff_cores": 1.08,
+      "cpu_s": 0.434,
+      "wall_s": 0.381,
+      "eff_cores": 1.14,
       "capped": false,
       "peak_rss_mb": 54,
-      "rank": 198
+      "rank": 182
     },
     "check:ci-bws-step-scope": {
-      "cpu_s": 0.291,
-      "wall_s": 0.285,
-      "eff_cores": 1.02,
+      "cpu_s": 0.473,
+      "wall_s": 0.457,
+      "eff_cores": 1.04,
       "capped": false,
-      "peak_rss_mb": 55,
-      "rank": 189
+      "peak_rss_mb": 54,
+      "rank": 171
     },
     "check:ci-captcha-recovery": {
-      "cpu_s": 0.292,
-      "wall_s": 0.265,
-      "eff_cores": 1.1,
+      "cpu_s": 0.396,
+      "wall_s": 0.348,
+      "eff_cores": 1.14,
       "capped": false,
-      "peak_rss_mb": 55,
-      "rank": 188
+      "peak_rss_mb": 54,
+      "rank": 194
     },
     "check:ci-changed-selection": {
-      "cpu_s": 8.563,
-      "wall_s": 7.8,
-      "eff_cores": 1.1,
+      "cpu_s": 13.06,
+      "wall_s": 11.999,
+      "eff_cores": 1.09,
       "capped": false,
-      "peak_rss_mb": 474,
-      "rank": 21
+      "peak_rss_mb": 475,
+      "rank": 18
     },
     "check:ci-checkout-cone": {
-      "cpu_s": 3.028,
-      "wall_s": 3.021,
+      "cpu_s": 4.72,
+      "wall_s": 4.704,
       "eff_cores": 1.0,
       "capped": false,
-      "peak_rss_mb": 365,
+      "peak_rss_mb": 357,
       "rank": 41
     },
     "check:ci-cli-contract": {
-      "cpu_s": 2.897,
-      "wall_s": 1.931,
+      "cpu_s": 4.474,
+      "wall_s": 2.989,
       "eff_cores": 1.5,
       "capped": false,
       "peak_rss_mb": 489,
       "rank": 43
     },
     "check:ci-cli-doc-coverage": {
-      "cpu_s": 0.131,
-      "wall_s": 0.124,
-      "eff_cores": 1.06,
-      "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 255
-    },
-    "check:ci-cli-proxy-safe-output": {
-      "cpu_s": 0.272,
-      "wall_s": 0.262,
-      "eff_cores": 1.04,
-      "capped": false,
-      "peak_rss_mb": 55,
-      "rank": 196
-    },
-    "check:ci-client-bundle-budget": {
-      "cpu_s": 0.625,
-      "wall_s": 0.551,
-      "eff_cores": 1.13,
-      "capped": false,
-      "peak_rss_mb": 78,
-      "rank": 103
-    },
-    "check:ci-client-i18n": {
-      "cpu_s": 0.553,
-      "wall_s": 0.5,
+      "cpu_s": 0.189,
+      "wall_s": 0.171,
       "eff_cores": 1.11,
       "capped": false,
-      "peak_rss_mb": 53,
-      "rank": 115
+      "peak_rss_mb": 54,
+      "rank": 259
+    },
+    "check:ci-cli-proxy-safe-output": {
+      "cpu_s": 0.438,
+      "wall_s": 0.422,
+      "eff_cores": 1.04,
+      "capped": false,
+      "peak_rss_mb": 54,
+      "rank": 180
+    },
+    "check:ci-client-bundle-budget": {
+      "cpu_s": 0.706,
+      "wall_s": 0.614,
+      "eff_cores": 1.15,
+      "capped": false,
+      "peak_rss_mb": 250,
+      "rank": 121
+    },
+    "check:ci-client-i18n": {
+      "cpu_s": 0.83,
+      "wall_s": 0.745,
+      "eff_cores": 1.11,
+      "capped": false,
+      "peak_rss_mb": 131,
+      "rank": 109
     },
     "check:ci-command-planes": {
-      "cpu_s": 1.816,
-      "wall_s": 1.378,
-      "eff_cores": 1.32,
+      "cpu_s": 2.82,
+      "wall_s": 2.127,
+      "eff_cores": 1.33,
       "capped": false,
-      "peak_rss_mb": 416,
+      "peak_rss_mb": 417,
       "rank": 56
     },
     "check:ci-command-tree": {
-      "cpu_s": 4.77,
-      "wall_s": 3.535,
-      "eff_cores": 1.35,
+      "cpu_s": 7.64,
+      "wall_s": 4.876,
+      "eff_cores": 1.57,
       "capped": false,
-      "peak_rss_mb": 556,
-      "rank": 32
+      "peak_rss_mb": 585,
+      "rank": 30
     },
     "check:ci-compose-env": {
-      "cpu_s": 0.13,
-      "wall_s": 0.122,
-      "eff_cores": 1.07,
+      "cpu_s": 0.186,
+      "wall_s": 0.173,
+      "eff_cores": 1.08,
       "capped": false,
       "peak_rss_mb": 54,
       "rank": 261
     },
     "check:ci-config-migrations": {
-      "cpu_s": 0.786,
-      "wall_s": 0.595,
-      "eff_cores": 1.32,
+      "cpu_s": 1.131,
+      "wall_s": 0.881,
+      "eff_cores": 1.28,
       "capped": false,
-      "peak_rss_mb": 308,
+      "peak_rss_mb": 278,
       "rank": 94
     },
     "check:ci-container-build-context": {
-      "cpu_s": 0.143,
-      "wall_s": 0.135,
-      "eff_cores": 1.06,
+      "cpu_s": 0.197,
+      "wall_s": 0.182,
+      "eff_cores": 1.08,
       "capped": false,
       "peak_rss_mb": 54,
-      "rank": 240
+      "rank": 248
     },
     "check:ci-content-quality": {
-      "cpu_s": 2.09,
-      "wall_s": 2.082,
+      "cpu_s": 4.023,
+      "wall_s": 4.019,
       "eff_cores": 1.0,
       "capped": false,
       "peak_rss_mb": 101,
-      "rank": 51
+      "rank": 48
     },
     "check:ci-control-in-string": {
-      "cpu_s": 1.607,
-      "wall_s": 1.145,
-      "eff_cores": 1.4,
+      "cpu_s": 2.389,
+      "wall_s": 1.744,
+      "eff_cores": 1.37,
       "capped": false,
-      "peak_rss_mb": 430,
+      "peak_rss_mb": 424,
       "rank": 62
     },
     "check:ci-control-vacuity": {
-      "cpu_s": 0.276,
-      "wall_s": 0.269,
+      "cpu_s": 0.448,
+      "wall_s": 0.433,
       "eff_cores": 1.03,
       "capped": false,
       "peak_rss_mb": 54,
-      "rank": 195
+      "rank": 176
     },
     "check:ci-css-dom-refs": {
-      "cpu_s": 0.561,
-      "wall_s": 0.456,
-      "eff_cores": 1.23,
+      "cpu_s": 0.805,
+      "wall_s": 0.658,
+      "eff_cores": 1.22,
       "capped": false,
-      "peak_rss_mb": 54,
+      "peak_rss_mb": 231,
       "rank": 113
     },
     "check:ci-cta-bolt": {
-      "cpu_s": 0.797,
-      "wall_s": 0.737,
-      "eff_cores": 1.08,
+      "cpu_s": 1.44,
+      "wall_s": 1.345,
+      "eff_cores": 1.07,
       "capped": false,
-      "peak_rss_mb": 243,
-      "rank": 93
+      "peak_rss_mb": 244,
+      "rank": 85
     },
     "check:ci-dead-bash": {
       "cpu_s": 14.097,
@@ -368,23 +368,23 @@
       "eff_cores": 1.01,
       "capped": false,
       "peak_rss_mb": 867,
-      "rank": 11
+      "rank": 15
     },
     "check:ci-dead-case-arms": {
-      "cpu_s": 0.238,
-      "wall_s": 0.23,
-      "eff_cores": 1.03,
+      "cpu_s": 0.351,
+      "wall_s": 0.336,
+      "eff_cores": 1.04,
       "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 215
+      "peak_rss_mb": 55,
+      "rank": 208
     },
     "check:ci-dead-css": {
-      "cpu_s": 0.874,
-      "wall_s": 0.744,
-      "eff_cores": 1.17,
+      "cpu_s": 1.345,
+      "wall_s": 1.141,
+      "eff_cores": 1.18,
       "capped": false,
-      "peak_rss_mb": 275,
-      "rank": 88
+      "peak_rss_mb": 299,
+      "rank": 86
     },
     "check:ci-dead-python": {
       "cpu_s": 5.893,
@@ -392,103 +392,103 @@
       "eff_cores": 1.0,
       "capped": false,
       "peak_rss_mb": 292,
-      "rank": 26
+      "rank": 34
     },
     "check:ci-dead-service-methods": {
-      "cpu_s": 0.422,
-      "wall_s": 0.362,
+      "cpu_s": 0.616,
+      "wall_s": 0.525,
       "eff_cores": 1.17,
       "capped": false,
       "peak_rss_mb": 55,
-      "rank": 138
+      "rank": 137
     },
     "check:ci-dead-translation-keys": {
-      "cpu_s": 0.66,
-      "wall_s": 0.598,
-      "eff_cores": 1.1,
+      "cpu_s": 0.92,
+      "wall_s": 0.819,
+      "eff_cores": 1.12,
       "capped": false,
-      "peak_rss_mb": 254,
-      "rank": 101
+      "peak_rss_mb": 255,
+      "rank": 103
     },
     "check:ci-decision-ids": {
-      "cpu_s": 0.456,
-      "wall_s": 0.45,
-      "eff_cores": 1.01,
+      "cpu_s": 0.707,
+      "wall_s": 0.692,
+      "eff_cores": 1.02,
       "capped": false,
-      "peak_rss_mb": 55,
-      "rank": 129
+      "peak_rss_mb": 111,
+      "rank": 120
     },
     "check:ci-design-tree": {
-      "cpu_s": 0.264,
-      "wall_s": 0.239,
+      "cpu_s": 0.387,
+      "wall_s": 0.344,
+      "eff_cores": 1.13,
+      "capped": false,
+      "peak_rss_mb": 55,
+      "rank": 199
+    },
+    "check:ci-devbox-exec": {
+      "cpu_s": 0.178,
+      "wall_s": 0.163,
+      "eff_cores": 1.09,
+      "capped": false,
+      "peak_rss_mb": 54,
+      "rank": 266
+    },
+    "check:ci-devcontainer-scripts": {
+      "cpu_s": 0.45,
+      "wall_s": 0.408,
       "eff_cores": 1.1,
       "capped": false,
       "peak_rss_mb": 54,
-      "rank": 201
-    },
-    "check:ci-devbox-exec": {
-      "cpu_s": 0.119,
-      "wall_s": 0.112,
-      "eff_cores": 1.06,
-      "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 269
-    },
-    "check:ci-devcontainer-scripts": {
-      "cpu_s": 0.325,
-      "wall_s": 0.301,
-      "eff_cores": 1.08,
-      "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 171
+      "rank": 175
     },
     "check:ci-dist-raw-translation-keys": {
-      "cpu_s": 4.248,
-      "wall_s": 3.622,
+      "cpu_s": 6.818,
+      "wall_s": 5.846,
       "eff_cores": 1.17,
       "capped": false,
-      "peak_rss_mb": 482,
-      "rank": 33
+      "peak_rss_mb": 427,
+      "rank": 32
     },
     "check:ci-docker-npm-pins": {
-      "cpu_s": 0.227,
-      "wall_s": 0.215,
-      "eff_cores": 1.06,
+      "cpu_s": 0.339,
+      "wall_s": 0.322,
+      "eff_cores": 1.05,
       "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 217
+      "peak_rss_mb": 55,
+      "rank": 211
     },
     "check:ci-dockerfile-mirror-resilience": {
-      "cpu_s": 0.133,
-      "wall_s": 0.124,
-      "eff_cores": 1.07,
+      "cpu_s": 0.199,
+      "wall_s": 0.187,
+      "eff_cores": 1.06,
       "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 252
+      "peak_rss_mb": 55,
+      "rank": 246
     },
     "check:ci-docs-browse-invariants": {
-      "cpu_s": 0.407,
-      "wall_s": 0.368,
-      "eff_cores": 1.11,
+      "cpu_s": 0.597,
+      "wall_s": 0.546,
+      "eff_cores": 1.09,
       "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 146
+      "peak_rss_mb": 78,
+      "rank": 143
     },
     "check:ci-docs-copy-units": {
-      "cpu_s": 0.418,
-      "wall_s": 0.377,
-      "eff_cores": 1.11,
+      "cpu_s": 0.623,
+      "wall_s": 0.557,
+      "eff_cores": 1.12,
       "capped": false,
-      "peak_rss_mb": 53,
-      "rank": 140
+      "peak_rss_mb": 134,
+      "rank": 135
     },
     "check:ci-docs-frontmatter": {
-      "cpu_s": 4.91,
-      "wall_s": 3.068,
-      "eff_cores": 1.6,
+      "cpu_s": 7.417,
+      "wall_s": 4.816,
+      "eff_cores": 1.54,
       "capped": false,
-      "peak_rss_mb": 334,
-      "rank": 30
+      "peak_rss_mb": 372,
+      "rank": 31
     },
     "check:ci-docs-render-parity": {
       "cpu_s": 0.87,
@@ -496,143 +496,151 @@
       "eff_cores": 1.07,
       "capped": false,
       "peak_rss_mb": 525,
-      "rank": 89
+      "rank": 107
     },
     "check:ci-docs-structure-parity": {
-      "cpu_s": 0.388,
-      "wall_s": 0.336,
+      "cpu_s": 0.568,
+      "wall_s": 0.495,
       "eff_cores": 1.15,
       "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 157
+      "peak_rss_mb": 55,
+      "rank": 153
     },
     "check:ci-docs-thumb-coverage": {
-      "cpu_s": 0.426,
-      "wall_s": 0.394,
-      "eff_cores": 1.08,
-      "capped": false,
-      "peak_rss_mb": 55,
-      "rank": 135
-    },
-    "check:ci-domain-partition": {
-      "cpu_s": 1.384,
-      "wall_s": 1.306,
-      "eff_cores": 1.06,
-      "capped": false,
-      "peak_rss_mb": 211,
-      "rank": 68
-    },
-    "check:ci-drill-verdicts": {
-      "cpu_s": 0.35,
-      "wall_s": 0.344,
-      "eff_cores": 1.02,
-      "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 166
-    },
-    "check:ci-durable-paths-tracked": {
-      "cpu_s": 0.137,
-      "wall_s": 0.13,
-      "eff_cores": 1.05,
-      "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 247
-    },
-    "check:ci-e2e-case-blind": {
-      "cpu_s": 0.96,
-      "wall_s": 0.952,
-      "eff_cores": 1.01,
-      "capped": false,
-      "peak_rss_mb": 93,
-      "rank": 86
-    },
-    "check:ci-e2e-coverage": {
-      "cpu_s": 1.368,
-      "wall_s": 1.025,
-      "eff_cores": 1.33,
-      "capped": false,
-      "peak_rss_mb": 380,
-      "rank": 70
-    },
-    "check:ci-e2e-skip-hygiene": {
-      "cpu_s": 0.271,
-      "wall_s": 0.239,
-      "eff_cores": 1.13,
-      "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 197
-    },
-    "check:ci-editorconfig": {
-      "cpu_s": 6.29,
-      "wall_s": 6.429,
-      "eff_cores": 0.98,
-      "capped": false,
-      "peak_rss_mb": 125,
-      "rank": 25
-    },
-    "check:ci-em-dash-surfaces": {
-      "cpu_s": 0.751,
-      "wall_s": 0.641,
-      "eff_cores": 1.17,
-      "capped": false,
-      "peak_rss_mb": 276,
-      "rank": 97
-    },
-    "check:ci-enumeration-vacuity": {
-      "cpu_s": 0.413,
-      "wall_s": 0.36,
-      "eff_cores": 1.15,
-      "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 143
-    },
-    "check:ci-env-file-adoption": {
-      "cpu_s": 0.227,
-      "wall_s": 0.217,
-      "eff_cores": 1.05,
-      "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 218
-    },
-    "check:ci-environment-names": {
-      "cpu_s": 0.116,
-      "wall_s": 0.11,
-      "eff_cores": 1.05,
-      "capped": false,
-      "peak_rss_mb": 53,
-      "rank": 272
-    },
-    "check:ci-fetch-integrity": {
-      "cpu_s": 0.323,
-      "wall_s": 0.277,
-      "eff_cores": 1.17,
-      "capped": false,
-      "peak_rss_mb": 55,
-      "rank": 173
-    },
-    "check:ci-fetch-retry": {
-      "cpu_s": 0.139,
-      "wall_s": 0.13,
-      "eff_cores": 1.07,
-      "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 245
-    },
-    "check:ci-fixture-event-timestamps": {
-      "cpu_s": 0.393,
-      "wall_s": 0.354,
-      "eff_cores": 1.11,
-      "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 154
-    },
-    "check:ci-form-validation": {
-      "cpu_s": 0.31,
-      "wall_s": 0.282,
+      "cpu_s": 0.575,
+      "wall_s": 0.525,
       "eff_cores": 1.1,
       "capped": false,
       "peak_rss_mb": 54,
-      "rank": 180
+      "rank": 151
+    },
+    "check:ci-domain-partition": {
+      "cpu_s": 1.966,
+      "wall_s": 1.849,
+      "eff_cores": 1.06,
+      "capped": false,
+      "peak_rss_mb": 212,
+      "rank": 69
+    },
+    "check:ci-drill-verdicts": {
+      "cpu_s": 0.536,
+      "wall_s": 0.522,
+      "eff_cores": 1.03,
+      "capped": false,
+      "peak_rss_mb": 55,
+      "rank": 160
+    },
+    "check:ci-durable-paths-tracked": {
+      "cpu_s": 0.207,
+      "wall_s": 0.192,
+      "eff_cores": 1.08,
+      "capped": false,
+      "peak_rss_mb": 53,
+      "rank": 238
+    },
+    "check:ci-e2e-case-blind": {
+      "cpu_s": 1.84,
+      "wall_s": 1.828,
+      "eff_cores": 1.01,
+      "capped": false,
+      "peak_rss_mb": 93,
+      "rank": 80
+    },
+    "check:ci-e2e-coverage": {
+      "cpu_s": 2.129,
+      "wall_s": 1.627,
+      "eff_cores": 1.31,
+      "capped": false,
+      "peak_rss_mb": 408,
+      "rank": 64
+    },
+    "check:ci-e2e-skip-hygiene": {
+      "cpu_s": 0.395,
+      "wall_s": 0.352,
+      "eff_cores": 1.12,
+      "capped": false,
+      "peak_rss_mb": 54,
+      "rank": 196
+    },
+    "check:ci-editorconfig": {
+      "cpu_s": 11.343,
+      "wall_s": 11.574,
+      "eff_cores": 0.98,
+      "capped": false,
+      "peak_rss_mb": 127,
+      "rank": 22
+    },
+    "check:ci-em-dash-surfaces": {
+      "cpu_s": 1.103,
+      "wall_s": 0.935,
+      "eff_cores": 1.18,
+      "capped": false,
+      "peak_rss_mb": 267,
+      "rank": 97
+    },
+    "check:ci-enumeration-vacuity": {
+      "cpu_s": 0.559,
+      "wall_s": 0.488,
+      "eff_cores": 1.15,
+      "capped": false,
+      "peak_rss_mb": 54,
+      "rank": 155
+    },
+    "check:ci-env-file-adoption": {
+      "cpu_s": 0.325,
+      "wall_s": 0.308,
+      "eff_cores": 1.06,
+      "capped": false,
+      "peak_rss_mb": 52,
+      "rank": 215
+    },
+    "check:ci-environment-names": {
+      "cpu_s": 0.181,
+      "wall_s": 0.164,
+      "eff_cores": 1.1,
+      "capped": false,
+      "peak_rss_mb": 55,
+      "rank": 264
+    },
+    "check:ci-external-links": {
+      "cpu_s": 1.925,
+      "wall_s": 21.713,
+      "eff_cores": 0.09,
+      "capped": false,
+      "peak_rss_mb": 256,
+      "rank": 73
+    },
+    "check:ci-fetch-integrity": {
+      "cpu_s": 0.476,
+      "wall_s": 0.426,
+      "eff_cores": 1.12,
+      "capped": false,
+      "peak_rss_mb": 55,
+      "rank": 170
+    },
+    "check:ci-fetch-retry": {
+      "cpu_s": 0.19,
+      "wall_s": 0.173,
+      "eff_cores": 1.1,
+      "capped": false,
+      "peak_rss_mb": 54,
+      "rank": 257
+    },
+    "check:ci-fixture-event-timestamps": {
+      "cpu_s": 0.584,
+      "wall_s": 0.524,
+      "eff_cores": 1.11,
+      "capped": false,
+      "peak_rss_mb": 53,
+      "rank": 148
+    },
+    "check:ci-form-validation": {
+      "cpu_s": 0.432,
+      "wall_s": 0.381,
+      "eff_cores": 1.13,
+      "capped": false,
+      "peak_rss_mb": 54,
+      "rank": 184
     },
     "check:ci-format-scope": {
       "cpu_s": 13.308,
@@ -640,110 +648,110 @@
       "eff_cores": 3.64,
       "capped": true,
       "peak_rss_mb": 563,
-      "rank": 13
+      "rank": 17
     },
     "check:ci-gate-cwd-independence": {
-      "cpu_s": 0.403,
-      "wall_s": 0.364,
-      "eff_cores": 1.11,
+      "cpu_s": 0.568,
+      "wall_s": 0.508,
+      "eff_cores": 1.12,
       "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 147
+      "peak_rss_mb": 55,
+      "rank": 154
     },
     "check:ci-gate-prerequisites": {
-      "cpu_s": 2.699,
-      "wall_s": 2.692,
+      "cpu_s": 4.382,
+      "wall_s": 4.37,
       "eff_cores": 1.0,
       "capped": false,
       "peak_rss_mb": 137,
-      "rank": 46
+      "rank": 44
     },
     "check:ci-gate-reachability-coverage": {
-      "cpu_s": 0.764,
-      "wall_s": 0.754,
+      "cpu_s": 1.288,
+      "wall_s": 1.274,
       "eff_cores": 1.01,
       "capped": false,
       "peak_rss_mb": 105,
-      "rank": 96
+      "rank": 88
     },
     "check:ci-gate-test-real-file-plants": {
-      "cpu_s": 5.807,
-      "wall_s": 5.801,
+      "cpu_s": 10.418,
+      "wall_s": 10.403,
       "eff_cores": 1.0,
       "capped": false,
-      "peak_rss_mb": 114,
-      "rank": 28
+      "peak_rss_mb": 116,
+      "rank": 25
     },
     "check:ci-gate-tree-writes": {
-      "cpu_s": 12.474,
-      "wall_s": 11.249,
-      "eff_cores": 1.11,
+      "cpu_s": 14.088,
+      "wall_s": 12.829,
+      "eff_cores": 1.1,
       "capped": false,
-      "peak_rss_mb": 720,
-      "rank": 14
+      "peak_rss_mb": 710,
+      "rank": 16
     },
     "check:ci-generated-artifacts": {
-      "cpu_s": 2.404,
-      "wall_s": 2.397,
+      "cpu_s": 4.125,
+      "wall_s": 4.11,
       "eff_cores": 1.0,
       "capped": false,
-      "peak_rss_mb": 100,
+      "peak_rss_mb": 101,
       "rank": 47
     },
     "check:ci-gh-retry-reads": {
-      "cpu_s": 3.392,
-      "wall_s": 3.387,
+      "cpu_s": 5.432,
+      "wall_s": 5.42,
       "eff_cores": 1.0,
       "capped": false,
       "peak_rss_mb": 180,
-      "rank": 39
+      "rank": 37
     },
     "check:ci-git-history-depth": {
-      "cpu_s": 0.57,
-      "wall_s": 0.564,
+      "cpu_s": 1.016,
+      "wall_s": 1.002,
       "eff_cores": 1.01,
       "capped": false,
-      "peak_rss_mb": 98,
-      "rank": 110
+      "peak_rss_mb": 97,
+      "rank": 99
     },
     "check:ci-git-op-conditionals": {
-      "cpu_s": 0.314,
-      "wall_s": 0.307,
-      "eff_cores": 1.02,
+      "cpu_s": 0.507,
+      "wall_s": 0.494,
+      "eff_cores": 1.03,
       "capped": false,
-      "peak_rss_mb": 53,
-      "rank": 178
+      "peak_rss_mb": 54,
+      "rank": 164
     },
     "check:ci-git-tool-safety": {
-      "cpu_s": 0.398,
-      "wall_s": 0.357,
+      "cpu_s": 0.602,
+      "wall_s": 0.541,
       "eff_cores": 1.11,
       "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 152
+      "peak_rss_mb": 55,
+      "rank": 141
     },
     "check:ci-go-tool-path": {
-      "cpu_s": 0.131,
-      "wall_s": 0.124,
-      "eff_cores": 1.06,
+      "cpu_s": 0.208,
+      "wall_s": 0.193,
+      "eff_cores": 1.08,
       "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 256
+      "peak_rss_mb": 55,
+      "rank": 237
     },
     "check:ci-greenlight-closures": {
-      "cpu_s": 0.331,
-      "wall_s": 0.319,
+      "cpu_s": 0.445,
+      "wall_s": 0.428,
       "eff_cores": 1.04,
       "capped": false,
-      "peak_rss_mb": 53,
-      "rank": 170
+      "peak_rss_mb": 54,
+      "rank": 177
     },
     "check:ci-guard-mention-anchoring": {
-      "cpu_s": 37.461,
-      "wall_s": 37.251,
+      "cpu_s": 41.559,
+      "wall_s": 41.326,
       "eff_cores": 1.01,
       "capped": false,
-      "peak_rss_mb": 179,
+      "peak_rss_mb": 178,
       "rank": 5
     },
     "check:ci-guard-mutations": {
@@ -752,519 +760,519 @@
       "eff_cores": 1.33,
       "capped": false,
       "peak_rss_mb": 1097,
-      "rank": 16
+      "rank": 24
     },
     "check:ci-hint-corpus": {
-      "cpu_s": 0.244,
-      "wall_s": 0.237,
-      "eff_cores": 1.03,
+      "cpu_s": 0.363,
+      "wall_s": 0.35,
+      "eff_cores": 1.04,
       "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 214
+      "peak_rss_mb": 55,
+      "rank": 207
     },
     "check:ci-hook-cross-os": {
-      "cpu_s": 1.078,
-      "wall_s": 1.068,
+      "cpu_s": 1.854,
+      "wall_s": 1.841,
       "eff_cores": 1.01,
       "capped": false,
-      "peak_rss_mb": 119,
-      "rank": 83
+      "peak_rss_mb": 124,
+      "rank": 77
     },
     "check:ci-hook-exec-baseline": {
-      "cpu_s": 0.131,
-      "wall_s": 0.122,
-      "eff_cores": 1.07,
-      "capped": false,
-      "peak_rss_mb": 53,
-      "rank": 257
-    },
-    "check:ci-hook-integrity": {
-      "cpu_s": 0.133,
-      "wall_s": 0.123,
-      "eff_cores": 1.08,
-      "capped": false,
-      "peak_rss_mb": 55,
-      "rank": 253
-    },
-    "check:ci-hooks-resolvable": {
-      "cpu_s": 0.181,
-      "wall_s": 0.171,
+      "cpu_s": 0.199,
+      "wall_s": 0.187,
       "eff_cores": 1.06,
       "capped": false,
-      "peak_rss_mb": 53,
-      "rank": 228
+      "peak_rss_mb": 54,
+      "rank": 247
+    },
+    "check:ci-hook-integrity": {
+      "cpu_s": 0.229,
+      "wall_s": 0.219,
+      "eff_cores": 1.05,
+      "capped": false,
+      "peak_rss_mb": 55,
+      "rank": 229
+    },
+    "check:ci-hooks-resolvable": {
+      "cpu_s": 0.264,
+      "wall_s": 0.249,
+      "eff_cores": 1.06,
+      "capped": false,
+      "peak_rss_mb": 54,
+      "rank": 223
     },
     "check:ci-host-toolchain-coverage": {
-      "cpu_s": 0.131,
-      "wall_s": 0.119,
+      "cpu_s": 0.183,
+      "wall_s": 0.167,
       "eff_cores": 1.1,
       "capped": false,
-      "peak_rss_mb": 53,
-      "rank": 258
+      "peak_rss_mb": 54,
+      "rank": 263
     },
     "check:ci-hydration-clean": {
-      "cpu_s": 0.308,
-      "wall_s": 0.273,
-      "eff_cores": 1.13,
+      "cpu_s": 0.443,
+      "wall_s": 0.387,
+      "eff_cores": 1.14,
       "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 182
+      "peak_rss_mb": 55,
+      "rank": 178
     },
     "check:ci-i18n-cli-help-render": {
-      "cpu_s": 1.349,
-      "wall_s": 1.024,
-      "eff_cores": 1.32,
+      "cpu_s": 1.959,
+      "wall_s": 1.517,
+      "eff_cores": 1.29,
       "capped": false,
-      "peak_rss_mb": 327,
-      "rank": 72
+      "peak_rss_mb": 339,
+      "rank": 70
     },
     "check:ci-i18n-cli-key-usage": {
-      "cpu_s": 0.837,
-      "wall_s": 0.709,
-      "eff_cores": 1.18,
+      "cpu_s": 1.144,
+      "wall_s": 0.98,
+      "eff_cores": 1.17,
       "capped": false,
-      "peak_rss_mb": 275,
-      "rank": 91
+      "peak_rss_mb": 257,
+      "rank": 93
     },
     "check:ci-i18n-cross-locale-core": {
-      "cpu_s": 1.254,
-      "wall_s": 1.168,
-      "eff_cores": 1.07,
+      "cpu_s": 1.94,
+      "wall_s": 1.8,
+      "eff_cores": 1.08,
       "capped": false,
-      "peak_rss_mb": 304,
-      "rank": 74
+      "peak_rss_mb": 275,
+      "rank": 72
     },
     "check:ci-i18n-docs-inline": {
-      "cpu_s": 1.113,
-      "wall_s": 0.955,
-      "eff_cores": 1.17,
-      "capped": false,
-      "peak_rss_mb": 278,
-      "rank": 79
-    },
-    "check:ci-i18n-docs-untranslated": {
-      "cpu_s": 1.478,
-      "wall_s": 1.348,
-      "eff_cores": 1.1,
-      "capped": false,
-      "peak_rss_mb": 254,
-      "rank": 64
-    },
-    "check:ci-i18n-hardcoded-strings": {
-      "cpu_s": 0.366,
-      "wall_s": 0.307,
-      "eff_cores": 1.19,
-      "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 163
-    },
-    "check:ci-i18n-ledger-growth": {
-      "cpu_s": 1.514,
-      "wall_s": 1.477,
-      "eff_cores": 1.03,
-      "capped": false,
-      "peak_rss_mb": 256,
-      "rank": 63
-    },
-    "check:ci-i18n-locale-only": {
-      "cpu_s": 0.637,
-      "wall_s": 0.546,
-      "eff_cores": 1.17,
-      "capped": false,
-      "peak_rss_mb": 79,
-      "rank": 102
-    },
-    "check:ci-i18n-media": {
-      "cpu_s": 0.814,
-      "wall_s": 0.679,
-      "eff_cores": 1.2,
-      "capped": false,
-      "peak_rss_mb": 220,
-      "rank": 92
-    },
-    "check:ci-i18n-naturalization": {
-      "cpu_s": 0.361,
-      "wall_s": 0.313,
+      "cpu_s": 1.701,
+      "wall_s": 1.474,
       "eff_cores": 1.15,
       "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 164
+      "peak_rss_mb": 279,
+      "rank": 82
     },
-    "check:ci-i18n-value-types": {
-      "cpu_s": 0.371,
-      "wall_s": 0.364,
-      "eff_cores": 1.02,
+    "check:ci-i18n-docs-untranslated": {
+      "cpu_s": 2.155,
+      "wall_s": 1.979,
+      "eff_cores": 1.09,
       "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 161
+      "peak_rss_mb": 253,
+      "rank": 63
     },
-    "check:ci-i18n-www-cli-docs": {
-      "cpu_s": 0.431,
-      "wall_s": 0.369,
-      "eff_cores": 1.17,
-      "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 132
-    },
-    "check:ci-i18n-www-comparison-refs": {
-      "cpu_s": 0.251,
-      "wall_s": 0.226,
-      "eff_cores": 1.11,
-      "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 210
-    },
-    "check:ci-i18n-www-content": {
-      "cpu_s": 0.489,
-      "wall_s": 0.37,
-      "eff_cores": 1.32,
-      "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 122
-    },
-    "check:ci-i18n-www-content-accuracy": {
-      "cpu_s": 0.625,
-      "wall_s": 0.503,
+    "check:ci-i18n-hardcoded-strings": {
+      "cpu_s": 0.547,
+      "wall_s": 0.442,
       "eff_cores": 1.24,
-      "capped": false,
-      "peak_rss_mb": 55,
-      "rank": 104
-    },
-    "check:ci-i18n-www-docs-cli-usage": {
-      "cpu_s": 0.991,
-      "wall_s": 0.789,
-      "eff_cores": 1.26,
-      "capped": false,
-      "peak_rss_mb": 251,
-      "rank": 85
-    },
-    "check:ci-i18n-www-landing-cli-usage": {
-      "cpu_s": 0.361,
-      "wall_s": 0.305,
-      "eff_cores": 1.18,
-      "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 165
-    },
-    "check:ci-i18n-www-translation-freshness": {
-      "cpu_s": 0.496,
-      "wall_s": 0.977,
-      "eff_cores": 0.51,
-      "capped": false,
-      "peak_rss_mb": 238,
-      "rank": 120
-    },
-    "check:ci-illustration-contract": {
-      "cpu_s": 0.254,
-      "wall_s": 0.229,
-      "eff_cores": 1.11,
-      "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 208
-    },
-    "check:ci-inner-timeout-reachable": {
-      "cpu_s": 1.133,
-      "wall_s": 1.125,
-      "eff_cores": 1.01,
-      "capped": false,
-      "peak_rss_mb": 131,
-      "rank": 78
-    },
-    "check:ci-install-sh-config": {
-      "cpu_s": 0.457,
-      "wall_s": 0.915,
-      "eff_cores": 0.5,
-      "capped": false,
-      "peak_rss_mb": 115,
-      "rank": 127
-    },
-    "check:ci-install-table": {
-      "cpu_s": 0.145,
-      "wall_s": 0.138,
-      "eff_cores": 1.05,
-      "capped": false,
-      "peak_rss_mb": 55,
-      "rank": 238
-    },
-    "check:ci-job-aggregation": {
-      "cpu_s": 0.13,
-      "wall_s": 0.124,
-      "eff_cores": 1.05,
-      "capped": false,
-      "peak_rss_mb": 53,
-      "rank": 262
-    },
-    "check:ci-jq-boolean-default": {
-      "cpu_s": 0.374,
-      "wall_s": 0.336,
-      "eff_cores": 1.11,
       "capped": false,
       "peak_rss_mb": 54,
       "rank": 159
     },
-    "check:ci-judged-rule-wiring": {
-      "cpu_s": 0.201,
-      "wall_s": 0.194,
-      "eff_cores": 1.04,
-      "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 221
-    },
-    "check:ci-knip-blockers": {
-      "cpu_s": 0.321,
-      "wall_s": 0.286,
-      "eff_cores": 1.12,
-      "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 174
-    },
-    "check:ci-label-refs": {
-      "cpu_s": 1.075,
-      "wall_s": 1.069,
-      "eff_cores": 1.01,
-      "capped": false,
-      "peak_rss_mb": 155,
-      "rank": 84
-    },
-    "check:ci-landmarks": {
-      "cpu_s": 1.231,
-      "wall_s": 1.135,
-      "eff_cores": 1.08,
-      "capped": false,
-      "peak_rss_mb": 270,
-      "rank": 75
-    },
-    "check:ci-language-policy": {
-      "cpu_s": 0.283,
-      "wall_s": 0.278,
+    "check:ci-i18n-ledger-growth": {
+      "cpu_s": 2.455,
+      "wall_s": 2.401,
       "eff_cores": 1.02,
       "capped": false,
-      "peak_rss_mb": 53,
-      "rank": 192
+      "peak_rss_mb": 257,
+      "rank": 61
     },
-    "check:ci-layout-overflow": {
-      "cpu_s": 0.371,
-      "wall_s": 0.332,
-      "eff_cores": 1.12,
+    "check:ci-i18n-locale-only": {
+      "cpu_s": 0.883,
+      "wall_s": 0.744,
+      "eff_cores": 1.19,
       "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 162
+      "peak_rss_mb": 276,
+      "rank": 106
     },
-    "check:ci-lint-scope-coverage": {
-      "cpu_s": 178.292,
-      "wall_s": 50.368,
-      "eff_cores": 3.54,
-      "capped": false,
-      "peak_rss_mb": 1598,
-      "rank": 1
-    },
-    "check:ci-literal-sources": {
-      "cpu_s": 2.782,
-      "wall_s": 1.635,
-      "eff_cores": 1.7,
-      "capped": false,
-      "peak_rss_mb": 162,
-      "rank": 44
-    },
-    "check:ci-locale-config-divergence": {
-      "cpu_s": 0.424,
-      "wall_s": 0.353,
-      "eff_cores": 1.2,
-      "capped": false,
-      "peak_rss_mb": 55,
-      "rank": 137
-    },
-    "check:ci-locale-de-contamination": {
-      "cpu_s": 0.562,
-      "wall_s": 0.481,
+    "check:ci-i18n-media": {
+      "cpu_s": 1.256,
+      "wall_s": 1.073,
       "eff_cores": 1.17,
       "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 112
+      "peak_rss_mb": 216,
+      "rank": 89
     },
-    "check:ci-locale-sources": {
-      "cpu_s": 0.458,
-      "wall_s": 0.417,
-      "eff_cores": 1.1,
-      "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 126
-    },
-    "check:ci-locale-tutorial-assets": {
-      "cpu_s": 0.321,
-      "wall_s": 0.294,
+    "check:ci-i18n-naturalization": {
+      "cpu_s": 0.505,
+      "wall_s": 0.463,
       "eff_cores": 1.09,
       "capped": false,
       "peak_rss_mb": 54,
-      "rank": 175
+      "rank": 165
     },
-    "check:ci-lockfile": {
-      "cpu_s": 14.451,
-      "wall_s": 12.079,
+    "check:ci-i18n-value-types": {
+      "cpu_s": 0.549,
+      "wall_s": 0.534,
+      "eff_cores": 1.03,
+      "capped": false,
+      "peak_rss_mb": 54,
+      "rank": 158
+    },
+    "check:ci-i18n-www-cli-docs": {
+      "cpu_s": 0.608,
+      "wall_s": 0.525,
+      "eff_cores": 1.16,
+      "capped": false,
+      "peak_rss_mb": 57,
+      "rank": 140
+    },
+    "check:ci-i18n-www-comparison-refs": {
+      "cpu_s": 0.342,
+      "wall_s": 0.302,
+      "eff_cores": 1.13,
+      "capped": false,
+      "peak_rss_mb": 55,
+      "rank": 210
+    },
+    "check:ci-i18n-www-content": {
+      "cpu_s": 0.677,
+      "wall_s": 0.521,
+      "eff_cores": 1.3,
+      "capped": false,
+      "peak_rss_mb": 55,
+      "rank": 125
+    },
+    "check:ci-i18n-www-content-accuracy": {
+      "cpu_s": 0.93,
+      "wall_s": 0.762,
+      "eff_cores": 1.22,
+      "capped": false,
+      "peak_rss_mb": 244,
+      "rank": 101
+    },
+    "check:ci-i18n-www-docs-cli-usage": {
+      "cpu_s": 1.461,
+      "wall_s": 1.214,
       "eff_cores": 1.2,
       "capped": false,
-      "peak_rss_mb": 409,
-      "rank": 10
+      "peak_rss_mb": 262,
+      "rank": 84
     },
-    "check:ci-max-lines": {
-      "cpu_s": 1.366,
-      "wall_s": 0.941,
-      "eff_cores": 1.45,
+    "check:ci-i18n-www-landing-cli-usage": {
+      "cpu_s": 0.532,
+      "wall_s": 0.455,
+      "eff_cores": 1.17,
       "capped": false,
-      "peak_rss_mb": 257,
-      "rank": 71
+      "peak_rss_mb": 55,
+      "rank": 161
     },
-    "check:ci-merge-method-prose": {
-      "cpu_s": 0.568,
-      "wall_s": 0.523,
-      "eff_cores": 1.09,
+    "check:ci-i18n-www-translation-freshness": {
+      "cpu_s": 0.693,
+      "wall_s": 0.936,
+      "eff_cores": 0.74,
       "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 111
+      "peak_rss_mb": 239,
+      "rank": 122
     },
-    "check:ci-mutate-check": {
-      "cpu_s": 0.417,
-      "wall_s": 0.399,
-      "eff_cores": 1.05,
-      "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 142
-    },
-    "check:ci-native-rebuild": {
-      "cpu_s": 0.401,
-      "wall_s": 0.366,
+    "check:ci-illustration-contract": {
+      "cpu_s": 0.364,
+      "wall_s": 0.332,
       "eff_cores": 1.1,
       "capped": false,
+      "peak_rss_mb": 55,
+      "rank": 206
+    },
+    "check:ci-inner-timeout-reachable": {
+      "cpu_s": 1.842,
+      "wall_s": 1.828,
+      "eff_cores": 1.01,
+      "capped": false,
+      "peak_rss_mb": 131,
+      "rank": 79
+    },
+    "check:ci-install-sh-config": {
+      "cpu_s": 0.658,
+      "wall_s": 1.084,
+      "eff_cores": 0.61,
+      "capped": false,
+      "peak_rss_mb": 117,
+      "rank": 129
+    },
+    "check:ci-install-table": {
+      "cpu_s": 0.204,
+      "wall_s": 0.191,
+      "eff_cores": 1.07,
+      "capped": false,
+      "peak_rss_mb": 55,
+      "rank": 242
+    },
+    "check:ci-job-aggregation": {
+      "cpu_s": 0.196,
+      "wall_s": 0.181,
+      "eff_cores": 1.08,
+      "capped": false,
       "peak_rss_mb": 54,
-      "rank": 149
+      "rank": 250
     },
-    "check:ci-naturalization-model-policy": {
-      "cpu_s": 0.257,
-      "wall_s": 0.235,
-      "eff_cores": 1.09,
-      "capped": false,
-      "peak_rss_mb": 53,
-      "rank": 204
-    },
-    "check:ci-nis2-quotes": {
-      "cpu_s": 0.479,
-      "wall_s": 0.407,
-      "eff_cores": 1.18,
-      "capped": false,
-      "peak_rss_mb": 53,
-      "rank": 124
-    },
-    "check:ci-no-inline-python": {
-      "cpu_s": 0.39,
-      "wall_s": 0.38,
-      "eff_cores": 1.03,
+    "check:ci-jq-boolean-default": {
+      "cpu_s": 0.558,
+      "wall_s": 0.496,
+      "eff_cores": 1.13,
       "capped": false,
       "peak_rss_mb": 54,
       "rank": 156
     },
-    "check:ci-no-otlp-creds": {
-      "cpu_s": 0.218,
-      "wall_s": 0.211,
+    "check:ci-judged-rule-wiring": {
+      "cpu_s": 0.306,
+      "wall_s": 0.292,
+      "eff_cores": 1.05,
+      "capped": false,
+      "peak_rss_mb": 55,
+      "rank": 216
+    },
+    "check:ci-knip-blockers": {
+      "cpu_s": 0.481,
+      "wall_s": 0.412,
+      "eff_cores": 1.17,
+      "capped": false,
+      "peak_rss_mb": 54,
+      "rank": 169
+    },
+    "check:ci-label-refs": {
+      "cpu_s": 1.711,
+      "wall_s": 1.698,
+      "eff_cores": 1.01,
+      "capped": false,
+      "peak_rss_mb": 155,
+      "rank": 81
+    },
+    "check:ci-landmarks": {
+      "cpu_s": 1.957,
+      "wall_s": 1.77,
+      "eff_cores": 1.11,
+      "capped": false,
+      "peak_rss_mb": 274,
+      "rank": 71
+    },
+    "check:ci-language-policy": {
+      "cpu_s": 0.412,
+      "wall_s": 0.399,
       "eff_cores": 1.03,
       "capped": false,
       "peak_rss_mb": 54,
-      "rank": 219
+      "rank": 190
     },
-    "check:ci-npmrc": {
-      "cpu_s": 0.128,
-      "wall_s": 0.123,
-      "eff_cores": 1.04,
+    "check:ci-layout-overflow": {
+      "cpu_s": 0.521,
+      "wall_s": 0.465,
+      "eff_cores": 1.12,
+      "capped": false,
+      "peak_rss_mb": 55,
+      "rank": 163
+    },
+    "check:ci-lint-scope-coverage": {
+      "cpu_s": 188.065,
+      "wall_s": 53.057,
+      "eff_cores": 3.54,
+      "capped": false,
+      "peak_rss_mb": 1638,
+      "rank": 1
+    },
+    "check:ci-literal-sources": {
+      "cpu_s": 4.76,
+      "wall_s": 2.637,
+      "eff_cores": 1.81,
+      "capped": false,
+      "peak_rss_mb": 164,
+      "rank": 39
+    },
+    "check:ci-locale-config-divergence": {
+      "cpu_s": 0.649,
+      "wall_s": 0.528,
+      "eff_cores": 1.23,
+      "capped": false,
+      "peak_rss_mb": 55,
+      "rank": 130
+    },
+    "check:ci-locale-de-contamination": {
+      "cpu_s": 0.81,
+      "wall_s": 0.686,
+      "eff_cores": 1.18,
+      "capped": false,
+      "peak_rss_mb": 277,
+      "rank": 111
+    },
+    "check:ci-locale-sources": {
+      "cpu_s": 0.661,
+      "wall_s": 0.592,
+      "eff_cores": 1.12,
+      "capped": false,
+      "peak_rss_mb": 204,
+      "rank": 128
+    },
+    "check:ci-locale-tutorial-assets": {
+      "cpu_s": 0.433,
+      "wall_s": 0.39,
+      "eff_cores": 1.11,
       "capped": false,
       "peak_rss_mb": 54,
-      "rank": 264
+      "rank": 183
     },
-    "check:ci-operator-rulings": {
-      "cpu_s": 0.131,
-      "wall_s": 0.123,
+    "check:ci-lockfile": {
+      "cpu_s": 25.712,
+      "wall_s": 20.267,
+      "eff_cores": 1.27,
+      "capped": false,
+      "peak_rss_mb": 410,
+      "rank": 8
+    },
+    "check:ci-max-lines": {
+      "cpu_s": 2.104,
+      "wall_s": 1.473,
+      "eff_cores": 1.43,
+      "capped": false,
+      "peak_rss_mb": 267,
+      "rank": 65
+    },
+    "check:ci-merge-method-prose": {
+      "cpu_s": 0.744,
+      "wall_s": 0.679,
+      "eff_cores": 1.1,
+      "capped": false,
+      "peak_rss_mb": 225,
+      "rank": 115
+    },
+    "check:ci-mutate-check": {
+      "cpu_s": 0.577,
+      "wall_s": 0.541,
       "eff_cores": 1.07,
       "capped": false,
       "peak_rss_mb": 54,
-      "rank": 259
+      "rank": 149
     },
-    "check:ci-overrides-reasons": {
-      "cpu_s": 0.336,
-      "wall_s": 0.309,
-      "eff_cores": 1.09,
+    "check:ci-native-rebuild": {
+      "cpu_s": 0.601,
+      "wall_s": 0.541,
+      "eff_cores": 1.11,
       "capped": false,
-      "peak_rss_mb": 53,
-      "rank": 169
+      "peak_rss_mb": 55,
+      "rank": 142
     },
-    "check:ci-package-key-budget": {
-      "cpu_s": 0.253,
-      "wall_s": 0.233,
+    "check:ci-naturalization-model-policy": {
+      "cpu_s": 0.383,
+      "wall_s": 0.35,
       "eff_cores": 1.09,
       "capped": false,
       "peak_rss_mb": 55,
-      "rank": 209
+      "rank": 202
     },
-    "check:ci-page-density": {
-      "cpu_s": 0.247,
-      "wall_s": 37.792,
-      "eff_cores": 0.01,
+    "check:ci-nis2-quotes": {
+      "cpu_s": 0.687,
+      "wall_s": 0.57,
+      "eff_cores": 1.21,
       "capped": false,
-      "peak_rss_mb": 108,
-      "rank": 213
+      "peak_rss_mb": 242,
+      "rank": 124
     },
-    "check:ci-page-locale-imports": {
-      "cpu_s": 0.306,
-      "wall_s": 0.257,
-      "eff_cores": 1.19,
-      "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 184
-    },
-    "check:ci-paths-origin": {
-      "cpu_s": 1.747,
-      "wall_s": 1.688,
+    "check:ci-no-inline-python": {
+      "cpu_s": 0.692,
+      "wall_s": 0.674,
       "eff_cores": 1.03,
       "capped": false,
-      "peak_rss_mb": 248,
-      "rank": 59
+      "peak_rss_mb": 106,
+      "rank": 123
+    },
+    "check:ci-no-otlp-creds": {
+      "cpu_s": 0.336,
+      "wall_s": 0.322,
+      "eff_cores": 1.04,
+      "capped": false,
+      "peak_rss_mb": 55,
+      "rank": 213
+    },
+    "check:ci-npmrc": {
+      "cpu_s": 0.197,
+      "wall_s": 0.18,
+      "eff_cores": 1.09,
+      "capped": false,
+      "peak_rss_mb": 54,
+      "rank": 249
+    },
+    "check:ci-operator-rulings": {
+      "cpu_s": 0.191,
+      "wall_s": 0.175,
+      "eff_cores": 1.09,
+      "capped": false,
+      "peak_rss_mb": 55,
+      "rank": 255
+    },
+    "check:ci-overrides-reasons": {
+      "cpu_s": 0.396,
+      "wall_s": 0.362,
+      "eff_cores": 1.09,
+      "capped": false,
+      "peak_rss_mb": 54,
+      "rank": 195
+    },
+    "check:ci-package-key-budget": {
+      "cpu_s": 0.378,
+      "wall_s": 0.348,
+      "eff_cores": 1.09,
+      "capped": false,
+      "peak_rss_mb": 54,
+      "rank": 204
+    },
+    "check:ci-page-density": {
+      "cpu_s": 0.281,
+      "wall_s": 38.156,
+      "eff_cores": 0.01,
+      "capped": false,
+      "peak_rss_mb": 109,
+      "rank": 221
+    },
+    "check:ci-page-locale-imports": {
+      "cpu_s": 0.462,
+      "wall_s": 0.381,
+      "eff_cores": 1.21,
+      "capped": false,
+      "peak_rss_mb": 53,
+      "rank": 173
+    },
+    "check:ci-paths-origin": {
+      "cpu_s": 2.913,
+      "wall_s": 2.808,
+      "eff_cores": 1.04,
+      "capped": false,
+      "peak_rss_mb": 249,
+      "rank": 54
     },
     "check:ci-pathspec-scope": {
-      "cpu_s": 1.904,
-      "wall_s": 1.897,
+      "cpu_s": 3.146,
+      "wall_s": 3.134,
       "eff_cores": 1.0,
       "capped": false,
       "peak_rss_mb": 96,
-      "rank": 54
+      "rank": 52
     },
     "check:ci-peer-deps": {
-      "cpu_s": 0.689,
-      "wall_s": 0.503,
-      "eff_cores": 1.37,
+      "cpu_s": 1.12,
+      "wall_s": 0.836,
+      "eff_cores": 1.34,
       "capped": false,
-      "peak_rss_mb": 55,
-      "rank": 98
+      "peak_rss_mb": 210,
+      "rank": 95
     },
     "check:ci-pipefail-grep-q": {
-      "cpu_s": 0.176,
-      "wall_s": 0.164,
-      "eff_cores": 1.07,
+      "cpu_s": 0.25,
+      "wall_s": 0.235,
+      "eff_cores": 1.06,
       "capped": false,
       "peak_rss_mb": 54,
-      "rank": 230
+      "rank": 224
     },
     "check:ci-plan-bindings": {
-      "cpu_s": 3.547,
-      "wall_s": 3.54,
+      "cpu_s": 5.601,
+      "wall_s": 5.589,
       "eff_cores": 1.0,
       "capped": false,
       "peak_rss_mb": 183,
-      "rank": 37
+      "rank": 36
     },
     "check:ci-plan-boxes": {
-      "cpu_s": 1.314,
-      "wall_s": 1.307,
+      "cpu_s": 1.876,
+      "wall_s": 1.86,
       "eff_cores": 1.01,
       "capped": false,
       "peak_rss_mb": 187,
-      "rank": 73
+      "rank": 76
     },
     "check:ci-plan-citations": {
       "cpu_s": 1.674,
@@ -1272,31 +1280,31 @@
       "eff_cores": 1.01,
       "capped": false,
       "peak_rss_mb": 119,
-      "rank": 60
+      "rank": 83
     },
     "check:ci-plan-deps": {
-      "cpu_s": 0.472,
-      "wall_s": 0.448,
-      "eff_cores": 1.05,
+      "cpu_s": 0.714,
+      "wall_s": 0.675,
+      "eff_cores": 1.06,
       "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 125
+      "peak_rss_mb": 133,
+      "rank": 119
     },
     "check:ci-plan-feedback": {
-      "cpu_s": 0.312,
-      "wall_s": 0.306,
-      "eff_cores": 1.02,
+      "cpu_s": 0.432,
+      "wall_s": 0.416,
+      "eff_cores": 1.04,
       "capped": false,
-      "peak_rss_mb": 53,
-      "rank": 179
+      "peak_rss_mb": 55,
+      "rank": 185
     },
     "check:ci-plan-implementation": {
-      "cpu_s": 1.093,
-      "wall_s": 1.077,
+      "cpu_s": 1.207,
+      "wall_s": 1.19,
       "eff_cores": 1.01,
       "capped": false,
-      "peak_rss_mb": 178,
-      "rank": 81
+      "peak_rss_mb": 162,
+      "rank": 91
     },
     "check:ci-plan-live-proof": {
       "cpu_s": 2.706,
@@ -1304,383 +1312,383 @@
       "eff_cores": 1.0,
       "capped": false,
       "peak_rss_mb": 145,
-      "rank": 45
+      "rank": 57
     },
     "check:ci-plant-proofs": {
-      "cpu_s": 2.279,
-      "wall_s": 2.272,
+      "cpu_s": 4.365,
+      "wall_s": 4.35,
       "eff_cores": 1.0,
       "capped": false,
-      "peak_rss_mb": 105,
-      "rank": 48
+      "peak_rss_mb": 106,
+      "rank": 45
     },
     "check:ci-player-css-scope": {
-      "cpu_s": 1.835,
-      "wall_s": 1.727,
-      "eff_cores": 1.06,
+      "cpu_s": 1.908,
+      "wall_s": 1.79,
+      "eff_cores": 1.07,
       "capped": false,
-      "peak_rss_mb": 259,
-      "rank": 55
+      "peak_rss_mb": 255,
+      "rank": 75
     },
     "check:ci-policy-inventory": {
-      "cpu_s": 3.421,
-      "wall_s": 3.413,
+      "cpu_s": 5.115,
+      "wall_s": 5.099,
       "eff_cores": 1.0,
       "capped": false,
       "peak_rss_mb": 185,
       "rank": 38
     },
     "check:ci-pool-writer-safety": {
-      "cpu_s": 0.195,
-      "wall_s": 0.187,
+      "cpu_s": 0.298,
+      "wall_s": 0.281,
+      "eff_cores": 1.06,
+      "capped": false,
+      "peak_rss_mb": 54,
+      "rank": 217
+    },
+    "check:ci-portal-sitekey-guard": {
+      "cpu_s": 0.429,
+      "wall_s": 0.411,
       "eff_cores": 1.04,
       "capped": false,
       "peak_rss_mb": 54,
-      "rank": 223
-    },
-    "check:ci-portal-sitekey-guard": {
-      "cpu_s": 0.299,
-      "wall_s": 0.289,
-      "eff_cores": 1.03,
-      "capped": false,
-      "peak_rss_mb": 53,
       "rank": 186
     },
     "check:ci-pr-head-ref-completeness": {
-      "cpu_s": 1.923,
-      "wall_s": 1.916,
+      "cpu_s": 3.619,
+      "wall_s": 3.608,
       "eff_cores": 1.0,
       "capped": false,
-      "peak_rss_mb": 104,
-      "rank": 53
+      "peak_rss_mb": 105,
+      "rank": 49
     },
     "check:ci-pr-task-trailers": {
-      "cpu_s": 0.924,
-      "wall_s": 0.839,
+      "cpu_s": 1.087,
+      "wall_s": 0.991,
       "eff_cores": 1.1,
       "capped": false,
-      "peak_rss_mb": 250,
-      "rank": 87
+      "peak_rss_mb": 254,
+      "rank": 98
     },
     "check:ci-pricing-consistency": {
-      "cpu_s": 0.264,
-      "wall_s": 0.243,
-      "eff_cores": 1.09,
-      "capped": false,
-      "peak_rss_mb": 55,
-      "rank": 202
-    },
-    "check:ci-probe-parity": {
-      "cpu_s": 0.114,
-      "wall_s": 0.108,
-      "eff_cores": 1.06,
-      "capped": false,
-      "peak_rss_mb": 53,
-      "rank": 273
-    },
-    "check:ci-profiler-coverage": {
-      "cpu_s": 0.318,
-      "wall_s": 0.311,
-      "eff_cores": 1.02,
+      "cpu_s": 0.384,
+      "wall_s": 0.348,
+      "eff_cores": 1.1,
       "capped": false,
       "peak_rss_mb": 54,
-      "rank": 176
+      "rank": 201
+    },
+    "check:ci-probe-parity": {
+      "cpu_s": 0.169,
+      "wall_s": 0.156,
+      "eff_cores": 1.08,
+      "capped": false,
+      "peak_rss_mb": 55,
+      "rank": 271
+    },
+    "check:ci-profiler-coverage": {
+      "cpu_s": 0.525,
+      "wall_s": 0.51,
+      "eff_cores": 1.03,
+      "capped": false,
+      "peak_rss_mb": 54,
+      "rank": 162
     },
     "check:ci-prose-style": {
-      "cpu_s": 37.618,
-      "wall_s": 37.612,
+      "cpu_s": 70.621,
+      "wall_s": 70.61,
       "eff_cores": 1.0,
       "capped": false,
-      "peak_rss_mb": 129,
-      "rank": 4
+      "peak_rss_mb": 130,
+      "rank": 3
     },
     "check:ci-proxy-cli-manifest": {
-      "cpu_s": 0.516,
-      "wall_s": 0.507,
-      "eff_cores": 1.02,
+      "cpu_s": 0.726,
+      "wall_s": 0.704,
+      "eff_cores": 1.03,
       "capped": false,
-      "peak_rss_mb": 53,
+      "peak_rss_mb": 105,
       "rank": 118
     },
     "check:ci-proxy-configs": {
-      "cpu_s": 0.131,
-      "wall_s": 0.125,
-      "eff_cores": 1.05,
-      "capped": false,
-      "peak_rss_mb": 53,
-      "rank": 260
-    },
-    "check:ci-proxy-cost-guard": {
-      "cpu_s": 0.138,
-      "wall_s": 0.128,
-      "eff_cores": 1.08,
-      "capped": false,
-      "peak_rss_mb": 53,
-      "rank": 246
-    },
-    "check:ci-proxy-deploy-dry-run": {
-      "cpu_s": 4.911,
-      "wall_s": 4.045,
-      "eff_cores": 1.21,
-      "capped": false,
-      "peak_rss_mb": 518,
-      "rank": 29
-    },
-    "check:ci-proxy-docker-prepull": {
-      "cpu_s": 0.86,
-      "wall_s": 3.237,
-      "eff_cores": 0.27,
-      "capped": false,
-      "peak_rss_mb": 142,
-      "rank": 90
-    },
-    "check:ci-proxy-ensure-nfpm": {
-      "cpu_s": 0.586,
-      "wall_s": 0.966,
-      "eff_cores": 0.61,
-      "capped": false,
-      "peak_rss_mb": 122,
-      "rank": 108
-    },
-    "check:ci-proxy-rdc-update": {
-      "cpu_s": 2.246,
-      "wall_s": 2.791,
-      "eff_cores": 0.8,
-      "capped": false,
-      "peak_rss_mb": 250,
-      "rank": 49
-    },
-    "check:ci-python-control-plants": {
-      "cpu_s": 3.24,
-      "wall_s": 3.234,
-      "eff_cores": 1.0,
-      "capped": false,
-      "peak_rss_mb": 182,
-      "rank": 40
-    },
-    "check:ci-python-gate-deps": {
-      "cpu_s": 1.102,
-      "wall_s": 1.096,
-      "eff_cores": 1.01,
-      "capped": false,
-      "peak_rss_mb": 102,
-      "rank": 80
-    },
-    "check:ci-quality-complete": {
-      "cpu_s": 0.598,
-      "wall_s": 0.503,
-      "eff_cores": 1.19,
-      "capped": false,
-      "peak_rss_mb": 53,
-      "rank": 106
-    },
-    "check:ci-rdc-native": {
-      "cpu_s": 1.444,
-      "wall_s": 1.431,
-      "eff_cores": 1.01,
-      "capped": false,
-      "peak_rss_mb": 112,
-      "rank": 65
-    },
-    "check:ci-rdc-sh-env": {
       "cpu_s": 0.203,
-      "wall_s": 0.192,
+      "wall_s": 0.191,
       "eff_cores": 1.06,
       "capped": false,
       "peak_rss_mb": 54,
-      "rank": 220
+      "rank": 243
+    },
+    "check:ci-proxy-cost-guard": {
+      "cpu_s": 0.206,
+      "wall_s": 0.192,
+      "eff_cores": 1.07,
+      "capped": false,
+      "peak_rss_mb": 54,
+      "rank": 240
+    },
+    "check:ci-proxy-deploy-dry-run": {
+      "cpu_s": 8.214,
+      "wall_s": 6.787,
+      "eff_cores": 1.21,
+      "capped": false,
+      "peak_rss_mb": 510,
+      "rank": 27
+    },
+    "check:ci-proxy-docker-prepull": {
+      "cpu_s": 1.011,
+      "wall_s": 4.805,
+      "eff_cores": 0.21,
+      "capped": false,
+      "peak_rss_mb": 170,
+      "rank": 100
+    },
+    "check:ci-proxy-ensure-nfpm": {
+      "cpu_s": 0.807,
+      "wall_s": 0.867,
+      "eff_cores": 0.93,
+      "capped": false,
+      "peak_rss_mb": 122,
+      "rank": 112
+    },
+    "check:ci-proxy-rdc-update": {
+      "cpu_s": 3.338,
+      "wall_s": 4.092,
+      "eff_cores": 0.82,
+      "capped": false,
+      "peak_rss_mb": 259,
+      "rank": 51
+    },
+    "check:ci-python-control-plants": {
+      "cpu_s": 4.614,
+      "wall_s": 4.6,
+      "eff_cores": 1.0,
+      "capped": false,
+      "peak_rss_mb": 183,
+      "rank": 42
+    },
+    "check:ci-python-gate-deps": {
+      "cpu_s": 1.848,
+      "wall_s": 1.837,
+      "eff_cores": 1.01,
+      "capped": false,
+      "peak_rss_mb": 103,
+      "rank": 78
+    },
+    "check:ci-quality-complete": {
+      "cpu_s": 0.849,
+      "wall_s": 0.72,
+      "eff_cores": 1.18,
+      "capped": false,
+      "peak_rss_mb": 186,
+      "rank": 108
+    },
+    "check:ci-rdc-native": {
+      "cpu_s": 2.072,
+      "wall_s": 2.051,
+      "eff_cores": 1.01,
+      "capped": false,
+      "peak_rss_mb": 118,
+      "rank": 66
+    },
+    "check:ci-rdc-sh-env": {
+      "cpu_s": 0.293,
+      "wall_s": 0.273,
+      "eff_cores": 1.07,
+      "capped": false,
+      "peak_rss_mb": 54,
+      "rank": 218
     },
     "check:ci-record-paths": {
-      "cpu_s": 10.639,
-      "wall_s": 10.631,
+      "cpu_s": 19.335,
+      "wall_s": 19.325,
       "eff_cores": 1.0,
       "capped": false,
       "peak_rss_mb": 224,
-      "rank": 17
+      "rank": 11
     },
     "check:ci-redirect-integrity": {
-      "cpu_s": 0.257,
-      "wall_s": 0.241,
-      "eff_cores": 1.07,
+      "cpu_s": 0.41,
+      "wall_s": 0.372,
+      "eff_cores": 1.1,
       "capped": false,
-      "peak_rss_mb": 53,
-      "rank": 205
+      "peak_rss_mb": 57,
+      "rank": 192
     },
     "check:ci-region-consistency": {
-      "cpu_s": 0.305,
-      "wall_s": 0.298,
-      "eff_cores": 1.02,
+      "cpu_s": 0.441,
+      "wall_s": 0.424,
+      "eff_cores": 1.04,
       "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 185
+      "peak_rss_mb": 56,
+      "rank": 179
     },
     "check:ci-regions-sync": {
-      "cpu_s": 0.117,
-      "wall_s": 0.107,
-      "eff_cores": 1.09,
+      "cpu_s": 0.176,
+      "wall_s": 0.165,
+      "eff_cores": 1.07,
       "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 271
+      "peak_rss_mb": 55,
+      "rank": 268
     },
     "check:ci-release-bump-skip": {
-      "cpu_s": 0.381,
-      "wall_s": 0.369,
+      "cpu_s": 0.571,
+      "wall_s": 0.556,
+      "eff_cores": 1.03,
+      "capped": false,
+      "peak_rss_mb": 101,
+      "rank": 152
+    },
+    "check:ci-release-key-canonical": {
+      "cpu_s": 0.351,
+      "wall_s": 5.688,
+      "eff_cores": 0.06,
+      "capped": false,
+      "peak_rss_mb": 114,
+      "rank": 209
+    },
+    "check:ci-release-signing-coverage": {
+      "cpu_s": 0.214,
+      "wall_s": 0.199,
+      "eff_cores": 1.08,
+      "capped": false,
+      "peak_rss_mb": 54,
+      "rank": 233
+    },
+    "check:ci-resprofile": {
+      "cpu_s": 0.282,
+      "wall_s": 4.235,
+      "eff_cores": 0.07,
+      "capped": false,
+      "peak_rss_mb": null,
+      "rank": 220
+    },
+    "check:ci-retired-commands": {
+      "cpu_s": 0.558,
+      "wall_s": 0.506,
+      "eff_cores": 1.1,
+      "capped": false,
+      "peak_rss_mb": 53,
+      "rank": 157
+    },
+    "check:ci-review-resolutions": {
+      "cpu_s": 0.272,
+      "wall_s": 0.258,
+      "eff_cores": 1.05,
+      "capped": false,
+      "peak_rss_mb": 55,
+      "rank": 222
+    },
+    "check:ci-rubric-calibration": {
+      "cpu_s": 0.191,
+      "wall_s": 0.185,
       "eff_cores": 1.03,
       "capped": false,
       "peak_rss_mb": 55,
-      "rank": 158
-    },
-    "check:ci-release-key-canonical": {
-      "cpu_s": 0.27,
-      "wall_s": 5.803,
-      "eff_cores": 0.05,
-      "capped": false,
-      "peak_rss_mb": 114,
-      "rank": 199
-    },
-    "check:ci-release-signing-coverage": {
-      "cpu_s": 0.142,
-      "wall_s": 0.134,
-      "eff_cores": 1.06,
-      "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 242
-    },
-    "check:ci-resprofile": {
-      "cpu_s": 0.191,
-      "wall_s": 4.158,
-      "eff_cores": 0.05,
-      "capped": false,
-      "peak_rss_mb": null,
-      "rank": 226
-    },
-    "check:ci-retired-commands": {
-      "cpu_s": 0.372,
-      "wall_s": 0.342,
-      "eff_cores": 1.09,
-      "capped": false,
-      "peak_rss_mb": 53,
-      "rank": 160
-    },
-    "check:ci-review-resolutions": {
-      "cpu_s": 0.194,
-      "wall_s": 0.188,
-      "eff_cores": 1.03,
-      "capped": false,
-      "peak_rss_mb": 53,
-      "rank": 225
-    },
-    "check:ci-rubric-calibration": {
-      "cpu_s": 0.14,
-      "wall_s": 0.186,
-      "eff_cores": 0.75,
-      "capped": false,
-      "peak_rss_mb": 53,
-      "rank": 243
+      "rank": 256
     },
     "check:ci-runner-advice": {
-      "cpu_s": 0.162,
-      "wall_s": 0.152,
+      "cpu_s": 0.243,
+      "wall_s": 0.228,
       "eff_cores": 1.07,
       "capped": false,
-      "peak_rss_mb": 53,
-      "rank": 234
+      "peak_rss_mb": 55,
+      "rank": 225
     },
     "check:ci-runner-selftest": {
-      "cpu_s": 8.474,
-      "wall_s": 13.155,
-      "eff_cores": 0.64,
+      "cpu_s": 11.707,
+      "wall_s": 14.085,
+      "eff_cores": 0.83,
       "capped": false,
-      "peak_rss_mb": 603,
-      "rank": 22
+      "peak_rss_mb": 606,
+      "rank": 21
     },
     "check:ci-scans-tracked-paths": {
-      "cpu_s": 0.248,
-      "wall_s": 0.237,
+      "cpu_s": 0.386,
+      "wall_s": 0.367,
       "eff_cores": 1.05,
       "capped": false,
       "peak_rss_mb": 54,
-      "rank": 212
+      "rank": 200
     },
     "check:ci-schema-call-sites": {
-      "cpu_s": 0.548,
-      "wall_s": 0.539,
+      "cpu_s": 0.93,
+      "wall_s": 0.915,
       "eff_cores": 1.02,
       "capped": false,
-      "peak_rss_mb": 101,
-      "rank": 116
+      "peak_rss_mb": 104,
+      "rank": 102
     },
     "check:ci-schema-coverage": {
-      "cpu_s": 0.44,
-      "wall_s": 0.344,
-      "eff_cores": 1.28,
+      "cpu_s": 0.629,
+      "wall_s": 0.479,
+      "eff_cores": 1.31,
       "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 131
+      "peak_rss_mb": 55,
+      "rank": 134
     },
     "check:ci-scope-mirrors": {
-      "cpu_s": 0.316,
-      "wall_s": 0.313,
-      "eff_cores": 1.01,
+      "cpu_s": 0.501,
+      "wall_s": 0.491,
+      "eff_cores": 1.02,
       "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 177
+      "peak_rss_mb": 55,
+      "rank": 166
     },
     "check:ci-scope-scripts-reachability": {
-      "cpu_s": 4.246,
-      "wall_s": 3.963,
+      "cpu_s": 5.862,
+      "wall_s": 5.469,
       "eff_cores": 1.07,
       "capped": false,
       "peak_rss_mb": 143,
-      "rank": 34
+      "rank": 35
     },
     "check:ci-script-exec-bit": {
-      "cpu_s": 1.658,
-      "wall_s": 1.646,
-      "eff_cores": 1.01,
+      "cpu_s": 2.702,
+      "wall_s": 2.689,
+      "eff_cores": 1.0,
       "capped": false,
-      "peak_rss_mb": 113,
-      "rank": 61
+      "peak_rss_mb": 117,
+      "rank": 58
     },
     "check:ci-search-index": {
-      "cpu_s": 1.392,
-      "wall_s": 1.171,
-      "eff_cores": 1.19,
+      "cpu_s": 2.045,
+      "wall_s": 1.742,
+      "eff_cores": 1.17,
       "capped": false,
-      "peak_rss_mb": 374,
-      "rank": 66
+      "peak_rss_mb": 413,
+      "rank": 68
     },
     "check:ci-secret-scope": {
-      "cpu_s": 0.249,
-      "wall_s": 0.232,
-      "eff_cores": 1.07,
-      "capped": false,
-      "peak_rss_mb": 53,
-      "rank": 211
-    },
-    "check:ci-secret-supply": {
-      "cpu_s": 0.395,
-      "wall_s": 0.4,
-      "eff_cores": 0.99,
-      "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 153
-    },
-    "check:ci-selftest-reachability": {
-      "cpu_s": 4.8,
-      "wall_s": 4.396,
-      "eff_cores": 1.09,
-      "capped": false,
-      "peak_rss_mb": 504,
-      "rank": 31
-    },
-    "check:ci-sentence-wrapping": {
-      "cpu_s": 0.457,
-      "wall_s": 0.41,
+      "cpu_s": 0.379,
+      "wall_s": 0.34,
       "eff_cores": 1.11,
       "capped": false,
       "peak_rss_mb": 54,
-      "rank": 128
+      "rank": 203
+    },
+    "check:ci-secret-supply": {
+      "cpu_s": 0.576,
+      "wall_s": 0.568,
+      "eff_cores": 1.01,
+      "capped": false,
+      "peak_rss_mb": 101,
+      "rank": 150
+    },
+    "check:ci-selftest-reachability": {
+      "cpu_s": 7.772,
+      "wall_s": 7.157,
+      "eff_cores": 1.09,
+      "capped": false,
+      "peak_rss_mb": 512,
+      "rank": 28
+    },
+    "check:ci-sentence-wrapping": {
+      "cpu_s": 0.649,
+      "wall_s": 0.583,
+      "eff_cores": 1.11,
+      "capped": false,
+      "peak_rss_mb": 225,
+      "rank": 131
     },
     "check:ci-seo-core": {
       "cpu_s": 1.15,
@@ -1688,119 +1696,119 @@
       "eff_cores": 1.14,
       "capped": false,
       "peak_rss_mb": 278,
-      "rank": 77
+      "rank": 92
     },
     "check:ci-settings-registry": {
-      "cpu_s": 0.144,
-      "wall_s": 0.133,
-      "eff_cores": 1.08,
+      "cpu_s": 0.212,
+      "wall_s": 0.198,
+      "eff_cores": 1.07,
       "capped": false,
-      "peak_rss_mb": 55,
-      "rank": 239
+      "peak_rss_mb": 54,
+      "rank": 235
     },
     "check:ci-setup-idempotency": {
-      "cpu_s": 1.802,
-      "wall_s": 2.559,
-      "eff_cores": 0.7,
+      "cpu_s": 2.64,
+      "wall_s": 3.432,
+      "eff_cores": 0.77,
       "capped": false,
-      "peak_rss_mb": 146,
-      "rank": 57
+      "peak_rss_mb": 143,
+      "rank": 59
     },
     "check:ci-setup-port-parity": {
-      "cpu_s": 0.143,
-      "wall_s": 0.135,
-      "eff_cores": 1.06,
-      "capped": false,
-      "peak_rss_mb": 53,
-      "rank": 241
-    },
-    "check:ci-shape-duplication": {
-      "cpu_s": 1.765,
-      "wall_s": 1.229,
-      "eff_cores": 1.44,
-      "capped": false,
-      "peak_rss_mb": 278,
-      "rank": 58
-    },
-    "check:ci-shared-esm-resolvable": {
-      "cpu_s": 0.583,
-      "wall_s": 0.483,
-      "eff_cores": 1.21,
-      "capped": false,
-      "peak_rss_mb": 55,
-      "rank": 109
-    },
-    "check:ci-shell-commands": {
-      "cpu_s": 0.14,
-      "wall_s": 0.129,
-      "eff_cores": 1.09,
+      "cpu_s": 0.202,
+      "wall_s": 0.189,
+      "eff_cores": 1.07,
       "capped": false,
       "peak_rss_mb": 54,
       "rank": 244
     },
-    "check:ci-shell-format": {
-      "cpu_s": 15.179,
-      "wall_s": 8.854,
-      "eff_cores": 1.71,
+    "check:ci-shape-duplication": {
+      "cpu_s": 2.879,
+      "wall_s": 2.042,
+      "eff_cores": 1.41,
       "capped": false,
-      "peak_rss_mb": 396,
+      "peak_rss_mb": 278,
+      "rank": 55
+    },
+    "check:ci-shared-esm-resolvable": {
+      "cpu_s": 0.899,
+      "wall_s": 0.733,
+      "eff_cores": 1.23,
+      "capped": false,
+      "peak_rss_mb": 295,
+      "rank": 104
+    },
+    "check:ci-shell-commands": {
+      "cpu_s": 0.205,
+      "wall_s": 0.189,
+      "eff_cores": 1.08,
+      "capped": false,
+      "peak_rss_mb": 55,
+      "rank": 241
+    },
+    "check:ci-shell-format": {
+      "cpu_s": 23.267,
+      "wall_s": 11.242,
+      "eff_cores": 2.07,
+      "capped": false,
+      "peak_rss_mb": 379,
       "rank": 9
     },
     "check:ci-shell-lint": {
-      "cpu_s": 7.16,
-      "wall_s": 7.132,
-      "eff_cores": 1.0,
+      "cpu_s": 7.646,
+      "wall_s": 7.602,
+      "eff_cores": 1.01,
       "capped": false,
       "peak_rss_mb": 206,
-      "rank": 24
+      "rank": 29
     },
     "check:ci-shell-size": {
-      "cpu_s": 0.148,
-      "wall_s": 0.138,
-      "eff_cores": 1.07,
+      "cpu_s": 0.213,
+      "wall_s": 0.202,
+      "eff_cores": 1.05,
       "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 237
+      "peak_rss_mb": 55,
+      "rank": 234
     },
     "check:ci-silent-failures": {
-      "cpu_s": 0.13,
-      "wall_s": 0.123,
-      "eff_cores": 1.06,
-      "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 263
-    },
-    "check:ci-skill-size": {
-      "cpu_s": 0.4,
-      "wall_s": 0.374,
+      "cpu_s": 0.179,
+      "wall_s": 0.168,
       "eff_cores": 1.07,
       "capped": false,
+      "peak_rss_mb": 55,
+      "rank": 265
+    },
+    "check:ci-skill-size": {
+      "cpu_s": 0.593,
+      "wall_s": 0.536,
+      "eff_cores": 1.11,
+      "capped": false,
       "peak_rss_mb": 54,
-      "rank": 150
+      "rank": 145
     },
     "check:ci-solution-video-engine": {
-      "cpu_s": 0.422,
-      "wall_s": 0.385,
-      "eff_cores": 1.1,
+      "cpu_s": 0.638,
+      "wall_s": 0.577,
+      "eff_cores": 1.11,
       "capped": false,
-      "peak_rss_mb": 53,
-      "rank": 139
+      "peak_rss_mb": 226,
+      "rank": 133
     },
     "check:ci-solution-videos": {
-      "cpu_s": 0.428,
-      "wall_s": 0.39,
-      "eff_cores": 1.1,
+      "cpu_s": 0.623,
+      "wall_s": 0.562,
+      "eff_cores": 1.11,
       "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 134
+      "peak_rss_mb": 214,
+      "rank": 136
     },
     "check:ci-source-rules": {
-      "cpu_s": 39.528,
-      "wall_s": 29.593,
-      "eff_cores": 1.34,
+      "cpu_s": 41.934,
+      "wall_s": 31.513,
+      "eff_cores": 1.33,
       "capped": false,
-      "peak_rss_mb": 548,
-      "rank": 3
+      "peak_rss_mb": 570,
+      "rank": 4
     },
     "check:ci-ssr-locale": {
       "cpu_s": 0.452,
@@ -1808,127 +1816,127 @@
       "eff_cores": 1.08,
       "capped": false,
       "peak_rss_mb": 45,
-      "rank": 130
+      "rank": 174
     },
     "check:ci-staging-tag-guard": {
-      "cpu_s": 0.298,
-      "wall_s": 0.29,
+      "cpu_s": 0.471,
+      "wall_s": 0.456,
       "eff_cores": 1.03,
       "capped": false,
       "peak_rss_mb": 55,
-      "rank": 187
+      "rank": 172
     },
     "check:ci-svg-theme-reach": {
-      "cpu_s": 0.541,
-      "wall_s": 0.453,
-      "eff_cores": 1.19,
+      "cpu_s": 0.768,
+      "wall_s": 0.639,
+      "eff_cores": 1.2,
       "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 117
+      "peak_rss_mb": 223,
+      "rank": 114
     },
     "check:ci-swallowed-failures": {
-      "cpu_s": 0.136,
-      "wall_s": 0.13,
-      "eff_cores": 1.05,
+      "cpu_s": 0.194,
+      "wall_s": 0.178,
+      "eff_cores": 1.09,
       "capped": false,
       "peak_rss_mb": 54,
-      "rank": 249
+      "rank": 253
     },
     "check:ci-syncpack-reasons": {
-      "cpu_s": 0.286,
-      "wall_s": 0.263,
-      "eff_cores": 1.09,
+      "cpu_s": 0.412,
+      "wall_s": 0.376,
+      "eff_cores": 1.1,
       "capped": false,
       "peak_rss_mb": 54,
       "rank": 191
     },
     "check:ci-terms-version": {
-      "cpu_s": 0.621,
-      "wall_s": 0.529,
+      "cpu_s": 0.892,
+      "wall_s": 0.765,
       "eff_cores": 1.17,
       "capped": false,
-      "peak_rss_mb": 54,
+      "peak_rss_mb": 194,
       "rank": 105
     },
     "check:ci-test-file-orphans": {
-      "cpu_s": 0.277,
-      "wall_s": 0.27,
+      "cpu_s": 0.392,
+      "wall_s": 0.381,
       "eff_cores": 1.03,
       "capped": false,
       "peak_rss_mb": 55,
-      "rank": 194
+      "rank": 197
     },
     "check:ci-test-gate-wiring": {
-      "cpu_s": 0.418,
-      "wall_s": 0.384,
+      "cpu_s": 0.587,
+      "wall_s": 0.533,
+      "eff_cores": 1.1,
+      "capped": false,
+      "peak_rss_mb": 55,
+      "rank": 147
+    },
+    "check:ci-test-scripts-reachable": {
+      "cpu_s": 0.649,
+      "wall_s": 0.521,
+      "eff_cores": 1.25,
+      "capped": false,
+      "peak_rss_mb": 54,
+      "rank": 132
+    },
+    "check:ci-timeout-headroom": {
+      "cpu_s": 0.242,
+      "wall_s": 0.23,
+      "eff_cores": 1.05,
+      "capped": false,
+      "peak_rss_mb": 55,
+      "rank": 226
+    },
+    "check:ci-tmpfs-health": {
+      "cpu_s": 0.165,
+      "wall_s": 0.151,
       "eff_cores": 1.09,
       "capped": false,
       "peak_rss_mb": 54,
-      "rank": 141
-    },
-    "check:ci-test-scripts-reachable": {
-      "cpu_s": 0.493,
-      "wall_s": 0.38,
-      "eff_cores": 1.3,
-      "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 121
-    },
-    "check:ci-timeout-headroom": {
-      "cpu_s": 0.171,
-      "wall_s": 0.163,
-      "eff_cores": 1.05,
-      "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 231
-    },
-    "check:ci-tmpfs-health": {
-      "cpu_s": 0.108,
-      "wall_s": 0.102,
-      "eff_cores": 1.06,
-      "capped": false,
-      "peak_rss_mb": 55,
-      "rank": 275
+      "rank": 272
     },
     "check:ci-toolchain-env-dockerfile-sync": {
-      "cpu_s": 0.119,
-      "wall_s": 0.11,
-      "eff_cores": 1.08,
+      "cpu_s": 0.178,
+      "wall_s": 0.166,
+      "eff_cores": 1.07,
       "capped": false,
       "peak_rss_mb": 55,
-      "rank": 270
+      "rank": 267
     },
     "check:ci-toolchain-pins": {
-      "cpu_s": 0.688,
-      "wall_s": 0.675,
-      "eff_cores": 1.02,
+      "cpu_s": 1.297,
+      "wall_s": 1.28,
+      "eff_cores": 1.01,
       "capped": false,
       "peak_rss_mb": 95,
-      "rank": 99
+      "rank": 87
     },
     "check:ci-tracked-credentials": {
-      "cpu_s": 5.867,
-      "wall_s": 1.905,
-      "eff_cores": 3.08,
+      "cpu_s": 9.998,
+      "wall_s": 3.189,
+      "eff_cores": 3.14,
       "capped": false,
-      "peak_rss_mb": 247,
-      "rank": 27
+      "peak_rss_mb": 251,
+      "rank": 26
     },
     "check:ci-tracked-sidecars": {
-      "cpu_s": 0.198,
-      "wall_s": 0.188,
-      "eff_cores": 1.05,
+      "cpu_s": 0.236,
+      "wall_s": 0.221,
+      "eff_cores": 1.07,
       "capped": false,
       "peak_rss_mb": 54,
-      "rank": 222
+      "rank": 228
     },
     "check:ci-trap-registry": {
-      "cpu_s": 0.558,
-      "wall_s": 0.55,
+      "cpu_s": 0.825,
+      "wall_s": 0.813,
       "eff_cores": 1.01,
       "capped": false,
       "peak_rss_mb": 108,
-      "rank": 114
+      "rank": 110
     },
     "check:ci-tree-shape": {
       "cpu_s": 4.159,
@@ -1936,271 +1944,271 @@
       "eff_cores": 1.0,
       "capped": false,
       "peak_rss_mb": 114,
-      "rank": 35
+      "rank": 46
     },
     "check:ci-turnstile-drift": {
-      "cpu_s": 0.135,
-      "wall_s": 0.128,
-      "eff_cores": 1.05,
+      "cpu_s": 0.2,
+      "wall_s": 0.186,
+      "eff_cores": 1.08,
       "capped": false,
       "peak_rss_mb": 54,
-      "rank": 250
+      "rank": 245
     },
     "check:ci-tutorial-caption-sync": {
-      "cpu_s": 0.778,
-      "wall_s": 2.604,
-      "eff_cores": 0.3,
+      "cpu_s": 1.11,
+      "wall_s": 4.197,
+      "eff_cores": 0.26,
       "capped": false,
-      "peak_rss_mb": 274,
-      "rank": 95
+      "peak_rss_mb": 280,
+      "rank": 96
     },
     "check:ci-tutorial-casts": {
-      "cpu_s": 0.282,
-      "wall_s": 0.237,
-      "eff_cores": 1.19,
+      "cpu_s": 0.426,
+      "wall_s": 0.351,
+      "eff_cores": 1.21,
       "capped": false,
       "peak_rss_mb": 54,
-      "rank": 193
+      "rank": 187
     },
     "check:ci-tutorial-cli-validity": {
-      "cpu_s": 0.123,
-      "wall_s": 0.116,
-      "eff_cores": 1.06,
+      "cpu_s": 0.192,
+      "wall_s": 0.18,
+      "eff_cores": 1.07,
       "capped": false,
-      "peak_rss_mb": 53,
-      "rank": 267
+      "peak_rss_mb": 55,
+      "rank": 254
     },
     "check:ci-tutorial-commands": {
-      "cpu_s": 0.309,
-      "wall_s": 0.271,
-      "eff_cores": 1.14,
+      "cpu_s": 0.424,
+      "wall_s": 0.364,
+      "eff_cores": 1.16,
+      "capped": false,
+      "peak_rss_mb": 55,
+      "rank": 188
+    },
+    "check:ci-tutorial-healthcheck-headroom": {
+      "cpu_s": 0.242,
+      "wall_s": 0.232,
+      "eff_cores": 1.04,
+      "capped": false,
+      "peak_rss_mb": 55,
+      "rank": 227
+    },
+    "check:ci-tutorial-no-skips": {
+      "cpu_s": 0.175,
+      "wall_s": 0.16,
+      "eff_cores": 1.09,
+      "capped": false,
+      "peak_rss_mb": 55,
+      "rank": 269
+    },
+    "check:ci-tutorial-parity": {
+      "cpu_s": 0.424,
+      "wall_s": 0.367,
+      "eff_cores": 1.16,
+      "capped": false,
+      "peak_rss_mb": 55,
+      "rank": 189
+    },
+    "check:ci-tutorial-render-queue": {
+      "cpu_s": 0.19,
+      "wall_s": 0.17,
+      "eff_cores": 1.12,
+      "capped": false,
+      "peak_rss_mb": 54,
+      "rank": 258
+    },
+    "check:ci-typecheck-scope-coverage": {
+      "cpu_s": 15.003,
+      "wall_s": 11.867,
+      "eff_cores": 1.26,
+      "capped": false,
+      "peak_rss_mb": 360,
+      "rank": 13
+    },
+    "check:ci-vendored-blocker-derivation": {
+      "cpu_s": 0.223,
+      "wall_s": 0.207,
+      "eff_cores": 1.08,
+      "capped": false,
+      "peak_rss_mb": 54,
+      "rank": 231
+    },
+    "check:ci-video-player-invariants": {
+      "cpu_s": 0.616,
+      "wall_s": 0.547,
+      "eff_cores": 1.13,
+      "capped": false,
+      "peak_rss_mb": 78,
+      "rank": 138
+    },
+    "check:ci-viewport-unit-mixing": {
+      "cpu_s": 0.675,
+      "wall_s": 0.654,
+      "eff_cores": 1.03,
+      "capped": false,
+      "peak_rss_mb": 226,
+      "rank": 126
+    },
+    "check:ci-watch-recipe": {
+      "cpu_s": 0.734,
+      "wall_s": 0.761,
+      "eff_cores": 0.96,
+      "capped": false,
+      "peak_rss_mb": 140,
+      "rank": 116
+    },
+    "check:ci-worker-observability-budget": {
+      "cpu_s": 0.207,
+      "wall_s": 0.189,
+      "eff_cores": 1.1,
+      "capped": false,
+      "peak_rss_mb": 54,
+      "rank": 239
+    },
+    "check:ci-workflow-env-provision": {
+      "cpu_s": 2.579,
+      "wall_s": 2.563,
+      "eff_cores": 1.01,
+      "capped": false,
+      "peak_rss_mb": 101,
+      "rank": 60
+    },
+    "check:ci-workflow-invariants": {
+      "cpu_s": 1.923,
+      "wall_s": 1.911,
+      "eff_cores": 1.01,
+      "capped": false,
+      "peak_rss_mb": 110,
+      "rank": 74
+    },
+    "check:ci-workflow-submodule-deps": {
+      "cpu_s": 18.149,
+      "wall_s": 18.134,
+      "eff_cores": 1.0,
+      "capped": false,
+      "peak_rss_mb": 157,
+      "rank": 12
+    },
+    "check:ci-workflows": {
+      "cpu_s": 0.486,
+      "wall_s": 0.477,
+      "eff_cores": 1.02,
+      "capped": false,
+      "peak_rss_mb": 54,
+      "rank": 168
+    },
+    "check:ci-worklist-event-builders": {
+      "cpu_s": 0.595,
+      "wall_s": 0.531,
+      "eff_cores": 1.12,
+      "capped": false,
+      "peak_rss_mb": 55,
+      "rank": 144
+    },
+    "check:ci-worklist-path-resolution": {
+      "cpu_s": 0.591,
+      "wall_s": 0.533,
+      "eff_cores": 1.11,
+      "capped": false,
+      "peak_rss_mb": 55,
+      "rank": 146
+    },
+    "check:ci-www-build-token": {
+      "cpu_s": 0.195,
+      "wall_s": 0.18,
+      "eff_cores": 1.08,
+      "capped": false,
+      "peak_rss_mb": 55,
+      "rank": 251
+    },
+    "check:cli-docs": {
+      "cpu_s": 3.089,
+      "wall_s": 2.279,
+      "eff_cores": 1.36,
+      "capped": false,
+      "peak_rss_mb": 440,
+      "rank": 53
+    },
+    "check:cli-examples": {
+      "cpu_s": 27.505,
+      "wall_s": 26.967,
+      "eff_cores": 1.02,
+      "capped": false,
+      "peak_rss_mb": 354,
+      "rank": 7
+    },
+    "check:format": {
+      "cpu_s": 5.928,
+      "wall_s": 5.851,
+      "eff_cores": 1.01,
+      "capped": false,
+      "peak_rss_mb": 522,
+      "rank": 33
+    },
+    "check:i18n:key-usage": {
+      "cpu_s": 12.173,
+      "wall_s": 9.6,
+      "eff_cores": 1.27,
+      "capped": false,
+      "peak_rss_mb": 484,
+      "rank": 20
+    },
+    "check:lint": {
+      "cpu_s": 33.936,
+      "wall_s": 9.167,
+      "eff_cores": 3.7,
+      "capped": true,
+      "peak_rss_mb": 1281,
+      "rank": 6
+    },
+    "check:test-provisioning": {
+      "cpu_s": 2.052,
+      "wall_s": 1.645,
+      "eff_cores": 1.25,
+      "capped": false,
+      "peak_rss_mb": 468,
+      "rank": 67
+    },
+    "check:test-shared": {
+      "cpu_s": 19.366,
+      "wall_s": 15.43,
+      "eff_cores": 1.26,
+      "capped": false,
+      "peak_rss_mb": 685,
+      "rank": 10
+    },
+    "check:test-www": {
+      "cpu_s": 14.573,
+      "wall_s": 5.452,
+      "eff_cores": 2.67,
+      "capped": false,
+      "peak_rss_mb": 1111,
+      "rank": 14
+    },
+    "check:version": {
+      "cpu_s": 0.438,
+      "wall_s": 0.402,
+      "eff_cores": 1.09,
       "capped": false,
       "peak_rss_mb": 54,
       "rank": 181
     },
-    "check:ci-tutorial-healthcheck-headroom": {
-      "cpu_s": 0.179,
-      "wall_s": 0.17,
-      "eff_cores": 1.05,
+    "test:install-script": {
+      "cpu_s": 0.21,
+      "wall_s": 0.241,
+      "eff_cores": 0.87,
       "capped": false,
-      "peak_rss_mb": 44,
-      "rank": 229
-    },
-    "check:ci-tutorial-no-skips": {
-      "cpu_s": 0.113,
-      "wall_s": 0.106,
-      "eff_cores": 1.07,
-      "capped": false,
-      "peak_rss_mb": 53,
-      "rank": 274
-    },
-    "check:ci-tutorial-parity": {
-      "cpu_s": 0.308,
-      "wall_s": 0.271,
-      "eff_cores": 1.14,
-      "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 183
-    },
-    "check:ci-tutorial-render-queue": {
-      "cpu_s": 0.133,
-      "wall_s": 0.12,
-      "eff_cores": 1.11,
-      "capped": false,
-      "peak_rss_mb": 53,
-      "rank": 254
-    },
-    "check:ci-typecheck-scope-coverage": {
-      "cpu_s": 9.286,
-      "wall_s": 7.221,
-      "eff_cores": 1.29,
-      "capped": false,
-      "peak_rss_mb": 380,
-      "rank": 19
-    },
-    "check:ci-vendored-blocker-derivation": {
-      "cpu_s": 0.155,
-      "wall_s": 0.146,
-      "eff_cores": 1.06,
-      "capped": false,
-      "peak_rss_mb": 53,
+      "peak_rss_mb": 21,
       "rank": 236
     },
-    "check:ci-video-player-invariants": {
-      "cpu_s": 0.425,
-      "wall_s": 0.385,
-      "eff_cores": 1.1,
-      "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 136
-    },
-    "check:ci-viewport-unit-mixing": {
-      "cpu_s": 0.411,
-      "wall_s": 0.391,
-      "eff_cores": 1.05,
-      "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 144
-    },
-    "check:ci-watch-recipe": {
-      "cpu_s": 0.487,
-      "wall_s": 0.516,
-      "eff_cores": 0.94,
-      "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 123
-    },
-    "check:ci-worker-observability-budget": {
-      "cpu_s": 0.137,
-      "wall_s": 0.13,
-      "eff_cores": 1.05,
-      "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 248
-    },
-    "check:ci-workflow-env-provision": {
-      "cpu_s": 1.388,
-      "wall_s": 1.381,
-      "eff_cores": 1.01,
-      "capped": false,
-      "peak_rss_mb": 101,
-      "rank": 67
-    },
-    "check:ci-workflow-invariants": {
-      "cpu_s": 1.088,
-      "wall_s": 1.081,
-      "eff_cores": 1.01,
-      "capped": false,
-      "peak_rss_mb": 110,
-      "rank": 82
-    },
-    "check:ci-workflow-submodule-deps": {
-      "cpu_s": 17.736,
-      "wall_s": 17.721,
-      "eff_cores": 1.0,
-      "capped": false,
-      "peak_rss_mb": 157,
-      "rank": 7
-    },
-    "check:ci-workflows": {
-      "cpu_s": 0.324,
-      "wall_s": 0.316,
-      "eff_cores": 1.03,
-      "capped": false,
-      "peak_rss_mb": 53,
-      "rank": 172
-    },
-    "check:ci-worklist-event-builders": {
-      "cpu_s": 0.399,
-      "wall_s": 0.363,
-      "eff_cores": 1.1,
-      "capped": false,
-      "peak_rss_mb": 55,
-      "rank": 151
-    },
-    "check:ci-worklist-path-resolution": {
-      "cpu_s": 0.409,
-      "wall_s": 0.376,
-      "eff_cores": 1.09,
-      "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 145
-    },
-    "check:ci-www-build-token": {
-      "cpu_s": 0.135,
-      "wall_s": 0.128,
-      "eff_cores": 1.05,
-      "capped": false,
-      "peak_rss_mb": 53,
-      "rank": 251
-    },
-    "check:cli-docs": {
-      "cpu_s": 2.074,
-      "wall_s": 1.54,
-      "eff_cores": 1.35,
-      "capped": false,
-      "peak_rss_mb": 435,
-      "rank": 52
-    },
-    "check:cli-examples": {
-      "cpu_s": 16.309,
-      "wall_s": 15.979,
-      "eff_cores": 1.02,
-      "capped": false,
-      "peak_rss_mb": 334,
-      "rank": 8
-    },
-    "check:format": {
-      "cpu_s": 3.816,
-      "wall_s": 3.766,
-      "eff_cores": 1.01,
-      "capped": false,
-      "peak_rss_mb": 528,
-      "rank": 36
-    },
-    "check:i18n:key-usage": {
-      "cpu_s": 10.904,
-      "wall_s": 8.646,
-      "eff_cores": 1.26,
-      "capped": false,
-      "peak_rss_mb": 451,
-      "rank": 15
-    },
-    "check:lint": {
-      "cpu_s": 19.323,
-      "wall_s": 5.94,
-      "eff_cores": 3.25,
-      "capped": false,
-      "peak_rss_mb": 1278,
-      "rank": 6
-    },
-    "check:test-provisioning": {
-      "cpu_s": 1.383,
-      "wall_s": 1.114,
-      "eff_cores": 1.24,
-      "capped": false,
-      "peak_rss_mb": 462,
-      "rank": 69
-    },
-    "check:test-shared": {
-      "cpu_s": 13.408,
-      "wall_s": 10.413,
-      "eff_cores": 1.29,
-      "capped": false,
-      "peak_rss_mb": 645,
-      "rank": 12
-    },
-    "check:test-www": {
-      "cpu_s": 9.29,
-      "wall_s": 3.745,
-      "eff_cores": 2.48,
-      "capped": false,
-      "peak_rss_mb": 1159,
-      "rank": 18
-    },
-    "check:version": {
-      "cpu_s": 0.287,
-      "wall_s": 0.267,
-      "eff_cores": 1.07,
-      "capped": false,
-      "peak_rss_mb": 54,
-      "rank": 190
-    },
-    "test:install-script": {
-      "cpu_s": 0.167,
-      "wall_s": 0.225,
-      "eff_cores": 0.74,
-      "capped": false,
-      "peak_rss_mb": 21,
-      "rank": 233
-    },
     "test:write-once-guard": {
-      "cpu_s": 0.256,
-      "wall_s": 0.26,
-      "eff_cores": 0.98,
+      "cpu_s": 0.336,
+      "wall_s": 0.341,
+      "eff_cores": 0.99,
       "capped": false,
       "peak_rss_mb": 21,
-      "rank": 206
+      "rank": 214
     }
   },
   "unmeasured": {
@@ -2235,7 +2243,6 @@
     "check:ci-embed-asset-freshness": "fail",
     "check:ci-embed-asset-versions": "fail",
     "check:ci-embed-credits": "fail",
-    "check:ci-external-links": "fail",
     "check:ci-gate-mutations": "fail",
     "check:ci-go-deps": "fail",
     "check:ci-go-module-sync": "fail",
