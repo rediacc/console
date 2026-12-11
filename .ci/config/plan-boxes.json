@@ -3649,8 +3649,8 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 27,
-      "done": 2,
+      "open": 26,
+      "done": 3,
       "open_sigs": [
         "0002d633",
         "052dc855",
@@ -3668,7 +3668,6 @@
         "75213c39",
         "83545a1f",
         "928bb627",
-        "a155e780",
         "b588ae60",
         "c42619be",
         "ccc25e17",
@@ -3682,7 +3681,8 @@
       ],
       "done_sigs": [
         "1aecba8f",
-        "519140e4"
+        "519140e4",
+        "a155e780"
       ]
     },
     "agent/plans/PLAN-multi-region-bench.md": {
@@ -5571,10 +5571,9 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 9,
-      "done": 0,
+      "open": 8,
+      "done": 1,
       "open_sigs": [
-        "16fbea01",
         "2ce35679",
         "5caedb6e",
         "5ff7e451",
@@ -5584,7 +5583,9 @@
         "df968090",
         "fee5d7ab"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "16fbea01"
+      ]
     },
     "agent/plans/PLAN-settings-ui-migration.md": {
       "status": "approved",

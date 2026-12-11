@@ -68,10 +68,11 @@ Facts read 2026-12-10. A writer re-reads a fact before relying on it.
 
 ### Passes and keys
 
-- [ ] MA4 [writer] Pass classes and ranges per class (R1): a `console` class with its principal, forced command and no extensions; a device-certificate kind that grants no login; source ranges stored and validated per class; the machine trust line lists the new class. Red first: a console pass carrying a member range is refused at upload, and a member pass carrying the executor range is refused.
+- [x] MA4 [writer] Pass classes and ranges per class (R1): a `console` class with its principal, forced command and no extensions; a device-certificate kind that grants no login; source ranges stored and validated per class; the machine trust line lists the new class. Red first: a console pass carrying a member range is refused at upload, and a member pass carrying the executor range is refused.
   Owns: packages/shared/src/ssh-ca/passes.ts, packages/shared/src/ssh-ca/certificate.ts, private/account/src/services/ssh-pass-issue.service.ts, private/account/src/services/ssh-pass.service.ts, private/account/drizzle/*_pass_classes.sql, private/renet/pkg/sshca/authorized_keys.go, private/renet/pkg/sshca/machine.go
   Depends on: none.
   Accept: `(cd packages/shared && npx vitest run src/ssh-ca)` rc 0, `(cd private/account && npx vitest run tests/integration/ssh-pass.test.ts)` rc 0 and `(cd private/renet && go test ./pkg/sshca/...)` rc 0.
+    (ticked) 2026-12-11T11:43:29Z by d778be9d: box judge tick: landed commit:de2b67e68a82 commit:cd3b7175e7d6 commit:a537dfe85e0b commit:fc124c17e424; 6/6 clause(s) met; accept: 3 command(s) rc 0
 - [ ] MA5 [writer] Browser keys and signing (R7, R8): at first console use the browser creates a non-exportable device key and an exportable console key wrapped under the unlocked session key, registers both through `PUT /ssh/pass-keys/me`, and an admin's signing run signs both in one step. The route lists waiting devices for admins. Red first: a console run on an unsigned device is refused with a code the page turns into "an admin has been asked".
   Owns: private/account/web/src/lib/config-session/device-keys.ts (new), private/account/web/src/lib/config-session/ssh-authority.ts, private/account/src/routes/ssh-passes.ts, private/account/web/src/api/ssh-passes.ts
   Depends on: MA4.
