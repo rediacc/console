@@ -2081,8 +2081,11 @@ def lease_migration_numbers(root, now=None) -> dict[str, list[int]]:
     snap, why = WB.read_snapshot(root, time.time() if now is None else now)
     if snap is None:
         raise RuntimeError(why)
+    leases = snap.get("leases") if isinstance(snap, dict) else None
+    if not isinstance(leases, dict) or not all(isinstance(r, dict) for r in leases.values()):
+        raise RuntimeError("the lease snapshot has no usable `leases` map")
     out: dict[str, list[int]] = {}
-    for row in snap["leases"].values():
+    for row in leases.values():
         for raw in [*(row.get("changed") or ()), *(row.get("dirty") or ())]:
             folder, _, name = str(raw).rpartition("/")
             m = MIGRATION_NAME_RE.match(name)

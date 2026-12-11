@@ -214,3 +214,11 @@ def test_a_stale_snapshot_falls_back_to_the_disk_and_says_so(tmp_path, capsys):
     _snapshot(root, {"l1": _lease(changed=[ACCT + "/0230_x.sql"])}, written_at=1.0)
     assert WN.migration_pins({"CL-A": [ACCT + "/a.sql"]}, root) == {"CL-A": [ACCT + "/0221_*"]}
     assert "lease snapshot" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("leases", [None, ["not", "a", "map"], {"l1": "not a row"}])
+def test_a_malformed_snapshot_raises_the_documented_runtime_error(tmp_path, leases):
+    root = _migrations(tmp_path)
+    _snapshot(root, leases)
+    with pytest.raises(RuntimeError):
+        WN.lease_migration_numbers(root)
