@@ -3184,9 +3184,24 @@ def test_a43284ad_the_base_run_holds_the_land_lock(repo, monkeypatch):
     rc, lines = land_all(repo, [sha], Calls(repo), messages={sha: NONE_BOX}, narrow="ci --narrow")
     assert rc == 0, lines
     assert locked == [True, True], "the base and the check both run under the land lock"
-    assert any(re.match(r"^step base rc=0 \d+s", line) for line in lines), (
-        "the base run is its own step line, so the picks step times only the picks"
-    )
+    assert any(
+        re.match(r"^step base rc=0 \d+s \(the base run exited 0\)$", line) for line in lines
+    ), "the base run is its own step line, so the picks step times only the picks"
+
+
+def test_a43284ad_the_base_step_line_names_a_red_base_runs_exit(repo, monkeypatch):
+    """Review 3d1e3411.2: the base line is rc=0 (a reading, not a stop) and names the run's own exit."""
+    sha = lease_commit(repo, {"code.txt": "b\n"}, NONE_BOX)
+    report = json.dumps({"gates": [{"id": "check:old", "status": "fail"}]}, indent=2)
+
+    def fake_bash(_live, command):
+        return subprocess.CompletedProcess(command, 1, report + "\n", "")
+
+    monkeypatch.setattr(run, "_bash", fake_bash)
+    _rc, lines = land_all(repo, [sha], Calls(repo), messages={sha: NONE_BOX}, narrow="ci --narrow")
+    assert any(
+        re.match(r"^step base rc=0 \d+s \(the base run exited 1\)$", line) for line in lines
+    ), lines
 
 
 def test_a43284ad_a_red_over_a_checkout_moved_twice_is_void_not_this_lands_red(repo, monkeypatch):

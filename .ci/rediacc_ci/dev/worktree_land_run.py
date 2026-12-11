@@ -1713,7 +1713,8 @@ def base_verdict(lock, run, command):
             "base: %d gate(s) red before the picks: %s"
             % (len(base.reds), _names(sorted(base.reds)))
         )
-    run.step("base", 0)
+    # The base is a reading, never a stop: its line is rc=0 and names the run's own exit, so a red, killed or timed-out base shows here.
+    run.step("base", 0, "(the base run exited %d)" % done.returncode)
     return base, ""
 
 
