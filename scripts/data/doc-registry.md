@@ -1348,7 +1348,7 @@ Scans: every tracked non-source, non-prose file carrying a `BLOCKER:` line.
 | .hadolint.yaml | 1 | # comment |
 | .shellcheckrc | 2 | # comment |
 | .syncpackrc-reasons.json | 8 | JSON value |
-| agent/ledgers/plan-investigation.jsonl | 7 | inline |
+| agent/ledgers/plan-investigation.jsonl | 8 | inline |
 | agent/plans/PLAN-retire-bash-oracles.inventory.tsv | 35 | prose only (no live entry) |
 | biome-plugins/no-raw-button.grit | 1 | prose only (no live entry) |
 | biome-plugins/no-raw-checkbox.grit | 1 | prose only (no live entry) |
