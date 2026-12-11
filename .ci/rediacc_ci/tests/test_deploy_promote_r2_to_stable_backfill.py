@@ -256,7 +256,9 @@ def test_a_non_finite_or_negative_retry_delay_is_refused(seams, monkeypatch, cap
 @pytest.mark.parametrize("delay", ["0", "2.5"])
 def test_a_finite_non_negative_retry_delay_is_admitted(monkeypatch, delay) -> None:
     monkeypatch.setenv("PROMOTE_RETRY_DELAY_S", delay)
-    assert port._backfill_writer()[1] == float(delay)
+    writer = port._backfill_writer()
+    assert isinstance(writer, tuple)
+    assert writer[1] == float(delay)
 
 
 @pytest.mark.usefixtures("seams")

@@ -12,6 +12,7 @@ import importlib.util
 import json
 import pathlib
 import re
+from typing import Any
 
 import pytest
 
@@ -1038,7 +1039,7 @@ def test_history_fast_reader_streams_each_row_unchanged():
     ran = {"total_count": 1, "jobs": [{"id": 9, "name": "J", "conclusion": "success"}]}
     routes = {"actions/workflows/ci.yml/runs": _hist_runs(ids)}
     routes.update({"actions/runs/%d/jobs" % i: ran for i in ids})
-    seen = []
+    seen: list[Any] = []
     passed: dict[str, int] = {}
     rows = D.history(FakeFetch(routes), "J", passed=passed, budget=90, on_row=seen.append)
     assert [r["run_id"] for r in rows] == [3, 2, 1] == [r["run_id"] for r in seen]

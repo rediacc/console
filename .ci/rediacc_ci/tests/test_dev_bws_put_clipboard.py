@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from typing import Any, cast
 
 import pytest
 
@@ -109,8 +110,10 @@ def test_watch_accepts_a_group_with_a_name_control(mod, monkeypatch):
     """CONTROL: a well-formed group still stores."""
     monkeypatch.setattr(mod, "clear_clipboard", lambda: None)
     monkeypatch.setattr(mod, "read_clipboard", lambda: b"secret")
-    stored = []
-    monkeypatch.setattr(mod, "store", lambda value, names: stored.append((value, names)) or 0)
+    stored: list[Any] = []
+    monkeypatch.setattr(
+        mod, "store", lambda value, names: cast("Any", stored).append((value, names)) or 0
+    )
     assert mod.watch(["LABEL:A,B"]) == 0
     assert stored == [(b"secret", ["A", "B"])]
 
@@ -220,9 +223,9 @@ def test_the_count_is_printed_in_bytes(monkeypatch, mod, capsys):
 
 
 def test_a_refused_value_is_cleared_from_the_clipboard(monkeypatch, mod):
-    cleared = []
+    cleared: list[Any] = []
     monkeypatch.setattr(mod, "read_clipboard", lambda: b"line one\nline two")
-    monkeypatch.setattr(mod, "clear_clipboard", lambda: cleared.append(1) or None)
+    monkeypatch.setattr(mod, "clear_clipboard", lambda: cast("Any", cleared).append(1) or None)
     assert mod.main(["NAME"]) == 1
     assert cleared == [1]
 
@@ -285,6 +288,8 @@ def test_store_names_a_leftover_secret_when_the_put_raises(mod, monkeypatch, tmp
 
 def test_watch_rejects_a_name_that_looks_like_an_option(mod, monkeypatch, capsys):
     """A name starting with - would reach the bws writer as a flag, so the group is refused before any clear or read."""
-    monkeypatch.setattr(mod, "clear_clipboard", lambda: pytest.fail("cleared before the groups were checked"))
+    monkeypatch.setattr(
+        mod, "clear_clipboard", lambda: pytest.fail("cleared before the groups were checked")
+    )
     assert mod.watch(["L:--update"]) == 2
     assert "bad group" in capsys.readouterr().err

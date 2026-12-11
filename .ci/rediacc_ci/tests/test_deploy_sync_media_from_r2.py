@@ -424,7 +424,9 @@ def test_an_exported_empty_secret_or_endpoint_is_refused_before_any_aws_call(
     """REPAIRED DEFECT. The twin's `require_var` read only its first argument, so an exported-EMPTY secret or endpoint reached `aws` as `--endpoint-url ""`, `Restore complete.` printed and the run exited 0. The port refuses each one on stderr with exit 1 and makes no `aws` call. The control is the next test: the same run with every credential set downloads."""
     tree = _tree(tmp_path)
     _layout(tree, ())
-    new, new_calls = _exec(PORT_REL, tree, ["--audio-only"], **{name: ""})
+    new, new_calls = _exec(
+        PORT_REL, tree, ["--audio-only"], **typing.cast("dict[str, typing.Any]", {name: ""})
+    )
     assert new.returncode == 1
     assert new_calls == [], "aws was called with an empty credential"
     assert f"Required environment variable '{name}' is not set" in new.stderr

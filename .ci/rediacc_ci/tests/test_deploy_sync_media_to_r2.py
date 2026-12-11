@@ -408,7 +408,9 @@ def test_an_exported_empty_secret_or_endpoint_is_refused_before_any_aws_call(
     The control is the next test: the same run with every credential set uploads."""
     tree = _tree(tmp_path)
     _layout(tree, ALL_DIRS)
-    new, new_calls = _exec(PORT_REL, tree, ["--audio-only"], **{name: ""})
+    new, new_calls = _exec(
+        PORT_REL, tree, ["--audio-only"], **typing.cast("dict[str, typing.Any]", {name: ""})
+    )
     assert new.returncode == 1
     assert new_calls == [], "aws was called with an empty credential"
     assert f"Required environment variable '{name}' is not set" in new.stderr

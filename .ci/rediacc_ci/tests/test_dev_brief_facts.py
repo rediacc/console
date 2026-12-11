@@ -8,6 +8,7 @@ import re
 import shlex
 import string
 import subprocess
+from typing import Any, cast
 
 import pytest
 
@@ -19,6 +20,8 @@ BRIEF = paths.CI_DIR.parent / ".claude" / "commands" / "brief.md"
 
 def _load():
     spec = importlib.util.spec_from_file_location("brief_facts", SCRIPT)
+    assert spec is not None
+    assert spec.loader is not None
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -74,7 +77,9 @@ def test_main_refuses_bad_window():
 
 def test_allowed_tools_exact_or_gatherer():
     text = BRIEF.read_text()
-    line = re.search(r"^allowed-tools: (.*)$", text, re.MULTILINE).group(1)
+    found = re.search(r"^allowed-tools: (.*)$", text, re.MULTILINE)
+    assert found is not None
+    line = found.group(1)
     entries = [e.strip() for e in line.split(", ")]
     assert entries == ["Bash(python3 scripts/dev/brief_facts.py:*)"]
     assert "scripts/dev/brief_facts.py" in text
@@ -84,8 +89,8 @@ def test_allowed_tools_exact_or_gatherer():
 def test_the_gather_line_runs_with_no_argument(monkeypatch) -> None:
     """brief.md's `!` line passes no argument, so main() with none gathers the default window instead of printing usage."""
     mod = _load()
-    seen = []
-    monkeypatch.setattr(mod, "gather", lambda w: seen.append(w) or [("t", "b")])
+    seen: list[Any] = []
+    monkeypatch.setattr(mod, "gather", lambda w: cast("Any", seen).append(w) or [("t", "b")])
     assert mod.main([]) == 0
     assert seen == [mod.DEFAULT_WINDOW]
     # Control: a stray argument is still refused.

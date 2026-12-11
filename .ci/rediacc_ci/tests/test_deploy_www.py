@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import tomllib
 import typing
+from typing import Any, cast
 
 import pytest
 
@@ -61,9 +62,9 @@ def _fixture(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, calls: lis
     monkeypatch.setattr(port.common, "repo_root", lambda: tmp_path)
     monkeypatch.setattr(port.common, "require_cmd", lambda _name: None)
     monkeypatch.setattr(port, "www_sitekey_refusal", lambda *_: None)
-    monkeypatch.setattr(port, "_run", lambda argv: calls.append(("run", argv)) or 0)
+    monkeypatch.setattr(port, "_run", lambda argv: cast("Any", calls).append(("run", argv)) or 0)
     monkeypatch.setattr(
-        port, "_push_pepper", lambda config=None: calls.append(("pepper", config)) or 0
+        port, "_push_pepper", lambda config=None: cast("Any", calls).append(("pepper", config)) or 0
     )
 
     def record(_cwd, config, target, fn):

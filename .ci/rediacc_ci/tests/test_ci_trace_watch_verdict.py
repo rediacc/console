@@ -9,7 +9,7 @@ import importlib
 import importlib.util
 import json
 import sys
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import pytest
 
@@ -97,7 +97,7 @@ def test_the_watch_records_a_complete_final_row(ct, civerdict, tmp_path, monkeyp
         session = ""
         worklist_script = ""
 
-    payload = {"run": "123", "head": SHA, "failing": [], "cause": None}
+    payload: dict[str, Any] = {"run": "123", "head": SHA, "failing": [], "cause": None}
     record = ct._record_final(tmp_path, "b1", payload, "green", Args())
     row = json.loads(civerdict.cache_path(worklist, "b1").read_text(encoding="utf-8"))
     assert row["source"] == "ci-trace"
