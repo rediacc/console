@@ -137,7 +137,7 @@ function main(): void {
       'a baselined string fixed in the copy fails as a stale entry',
       s.rc === 1 &&
         s.out.includes(
-          'STALE baseline entry settings:changePasswordSection:title-case:Change Password'
+          'STALE baseline entry settings:changePasswordSection title-case:Change Password'
         ),
       s
     );
@@ -154,7 +154,7 @@ function main(): void {
     fs.writeFileSync(
       forged,
       JSON.stringify({
-        findings: [...base.findings, `settings:${plant.key}:title-case:${plant.value}`],
+        findings: [...base.findings, `settings:${plant.key} title-case:${plant.value}`],
       })
     );
     const o = gate({ ...seam, ACCOUNT_I18N_CASING_BASELINE: forged });

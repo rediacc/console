@@ -11,7 +11,7 @@
  * the next one.
  *
  * THE RULES, over every string in private/account/web/src/i18n/locales/en/*.json; each finding
- * keyed `<ns>:<key path>:<rule>:<token>[#n]`:
+ * keyed `<ns>:<key path> <rule>:<token>[#n]`:
  *   title-case   a heading, label, button or tab (a key whose name ends in Title, Label, Button,
  *                Btn, Heading, Header, Section, Tab, MenuItem, Column, Cta or Action, or sits
  *                under a `tabs`/`labels`/... parent) carrying a capitalized word after the first
@@ -189,12 +189,17 @@ export function scanNamespace(
   return { findings, strings, roles };
 }
 
-/** Stable ids, `<ns>:<key>:<rule>:<token>`, with `#<n>` from the second identical one. */
+/**
+ * Stable ids, `<ns>:<key> <rule>:<token>`, with `#<n>` from the second identical one. A space,
+ * not a colon, follows the key: with a colon, a key ending in `.label` followed by the rule name
+ * reads as a GitHub label search (`label:` plus a name) to check:ci-label-refs, which sweeps
+ * .ci/config and scripts/.
+ */
 export function findingIds(findings: readonly Finding[]): Map<string, Finding> {
   const seen = new Map<string, number>();
   const out = new Map<string, Finding>();
   for (const f of findings) {
-    const base = `${f.ns}:${f.key}:${f.rule}:${f.token}`;
+    const base = `${f.ns}:${f.key} ${f.rule}:${f.token}`;
     const n = (seen.get(base) ?? 0) + 1;
     seen.set(base, n);
     out.set(n === 1 ? base : `${base}#${n}`, f);
@@ -312,11 +317,22 @@ function controls(): ControlCase[] {
   ]);
   out.push({
     name: 'CONTROL: a repeated token in one key gets a #n id',
-    ok: [...twice.keys()].join() === 'a:k:british:licence,a:k:british:licence#2',
+    ok: [...twice.keys()].join() === 'a:k british:licence,a:k british:licence#2',
     detail: JSON.stringify([...twice.keys()]),
   });
+  const labelKey = [
+    ...findingIds([
+      { ns: 'partner', key: 'badges.first_drill.label', rule: 'title-case', token: 'First Drill' },
+    ]).keys(),
+  ][0];
+  out.push({
+    name: 'CONTROL: an id for a key ending in .label never reads as a label:<name> reference',
+    // The pattern check:ci-label-refs (rediacc_ci.quality.label_references) sweeps .ci/config with.
+    ok: !/(?<![\w-])label:[A-Za-z0-9._-]+/.test(labelKey),
+    detail: labelKey,
+  });
   const cur = findingIds([{ ns: 'a', key: 'k', rule: 'british', token: 'licence' }]);
-  const v = compare(cur, ['a:k:british:licence', 'a:gone:title-case:Old Title']);
+  const v = compare(cur, ['a:k british:licence', 'a:gone title-case:Old Title']);
   out.push(
     {
       name: 'SILENT: a baselined finding is not fresh',
@@ -325,7 +341,7 @@ function controls(): ControlCase[] {
     },
     {
       name: 'CONTROL: a baselined finding that is gone is reported stale',
-      ok: v.stale.join() === 'a:gone:title-case:Old Title',
+      ok: v.stale.join() === 'a:gone title-case:Old Title',
       detail: JSON.stringify(v.stale),
     },
     {
@@ -404,7 +420,7 @@ function main(): void {
       key: 'findings',
       note: [
         'Shrink-only baseline of scripts/gates/check-account-i18n-casing.ts (PLAN-settings-ui-gates.md SU8c).',
-        'Ids are <en namespace>:<key path>:<rule>:<token>[#n]. The settings-ui migration batches drain it; it never grows.',
+        'Ids are <en namespace>:<key path> <rule>:<token>[#n]. The settings-ui migration batches drain it; it never grows.',
         'Drain with: npx tsx scripts/gates/check-account-i18n-casing.ts --write-baseline',
       ],
       current: [...current.keys()].sort(),
