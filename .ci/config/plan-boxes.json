@@ -5571,8 +5571,8 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 8,
-      "done": 1,
+      "open": 7,
+      "done": 2,
       "open_sigs": [
         "2ce35679",
         "5caedb6e",
@@ -5580,11 +5580,11 @@
         "a5116485",
         "a70c2f77",
         "b03bc4cd",
-        "df968090",
-        "fee5d7ab"
+        "df968090"
       ],
       "done_sigs": [
-        "16fbea01"
+        "16fbea01",
+        "fee5d7ab"
       ]
     },
     "agent/plans/PLAN-settings-ui-migration.md": {
