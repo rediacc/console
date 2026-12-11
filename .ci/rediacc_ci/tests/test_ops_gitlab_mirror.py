@@ -9,6 +9,7 @@ import io
 import json
 import pathlib
 import subprocess
+from typing import Any, cast
 
 import pytest
 
@@ -208,13 +209,13 @@ def test_backups_run_for_development_and_landing_branch(world, tmp_path):
     (world.common / gm.LANDING_RECORD).write_text(
         json.dumps({"branch": "land-1", "path": str(landing)})
     )
-    calls = []
+    calls: list[Any] = []
     out = io.StringIO()
     code = gm.run(
         world.root,
         world.mirror,
         pinned=str(world.gitlab),
-        sync=lambda repo, *_a: calls.append(pathlib.Path(repo)) or 0,
+        sync=lambda repo, *_a: cast("Any", calls).append(pathlib.Path(repo)) or 0,
         out=out,
     )
     assert code == 0, out.getvalue()

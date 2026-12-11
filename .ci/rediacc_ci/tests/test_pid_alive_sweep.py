@@ -18,6 +18,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[3]
 _spec = importlib.util.spec_from_file_location(
     "free_disk_space_pid_alive", ROOT / ".github/actions/free-disk-space/free_disk_space.py"
 )
+assert _spec is not None
+assert _spec.loader is not None
 free_disk_space = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(free_disk_space)
 

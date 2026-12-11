@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import pathlib
+from typing import Any
 
 from rediacc_ci.quality import generated_artifacts as gate
 
@@ -14,7 +15,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[3]
 WEB = "private/account/web/src/i18n/locales"
 
 
-def _entry() -> object:
+def _entry() -> Any:
     artifacts, problems = gate.GA.parse((ROOT / gate.GA.REGISTRY_REL).read_text(encoding="utf-8"))
     assert not problems
     return next(a for a in artifacts if a.id == "i18n-hashes")

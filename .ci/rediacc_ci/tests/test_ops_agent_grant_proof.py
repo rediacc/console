@@ -10,7 +10,7 @@ import os
 import re
 import signal
 import subprocess
-from typing import cast
+from typing import Any, cast
 
 import pytest
 
@@ -314,7 +314,9 @@ def test_reexec_refuses_another_benchs_profile_and_runs_its_own(
     monkeypatch.setattr(
         agp.subprocess,
         "run",
-        lambda argv, **_kw: seen.append(list(argv)) or subprocess.CompletedProcess(argv, 7),
+        lambda argv, **_kw: (
+            cast("Any", seen).append(list(argv)) or subprocess.CompletedProcess(argv, 7)
+        ),
     )
     assert agp._reexec(["rehydrate"], "eu") == 7
     assert "bench-login-eu" in seen[0]

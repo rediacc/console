@@ -5,6 +5,7 @@ The company secrets live under `enterprise/<id>/<KEY>`, and the release token (`
 
 import json
 import pathlib
+from typing import Any, cast
 
 import pytest
 
@@ -63,7 +64,9 @@ def test_the_delete_request_carries_the_admin_token_and_the_metadata_path(
     calls: list[tuple] = []
     bc = bao_env.client()
     monkeypatch.setattr(
-        bc, "request", lambda method, url, **kw: calls.append((method, url, kw.get("token"))) or {}
+        bc,
+        "request",
+        lambda method, url, **kw: cast("Any", calls).append((method, url, kw.get("token"))) or {},
     )
     _exists, delete = cli._live_bao(RuntimeError)
     assert delete("enterprise/%s/X" % CID) == 0

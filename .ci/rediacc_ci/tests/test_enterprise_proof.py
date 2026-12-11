@@ -1154,7 +1154,8 @@ def test_a_broken_binding_claim_names_the_props_it_expected() -> None:
 
 def test_a_stop_refusal_that_raises_is_a_refusal_and_cuts_nothing() -> None:
     class Unreadable(ProductionSigner):
-        def stop_refusal(self, signer: str) -> str:
+        def stop_refusal(self, signer: str, *, asked: str = "") -> str:
+            del asked
             raise proof.LabError(f"cannot read the declaration for {signer}")
 
     lab = Unreadable()
@@ -1232,8 +1233,8 @@ def test_two_region_bench_restores_the_signer_when_its_cut_raises_a_non_lab_erro
     failing: str,
 ) -> None:
     class CutRaises(FakeLab):
-        def cut_region(self, region: str) -> None:
-            super().cut_region(region)
+        def cut_region(self, region: str, *, asked: str = "") -> None:
+            super().cut_region(region, asked=asked)
             if region == failing:
                 msg = "unexpected"
                 raise RuntimeError(msg)
@@ -1249,11 +1250,11 @@ def test_two_region_bench_restores_a_signer_whose_cut_failed_and_breaks_only_the
     """Review 54face2b.2: a cut that answers a lab error may have half-applied, so its signer is restored all the same; the restore of a signer that was in fact running holds, so the only broken claim is the cut."""
 
     class UsCutFails(FakeLab):
-        def cut_region(self, region: str) -> None:
+        def cut_region(self, region: str, *, asked: str = "") -> None:
             if region == "us":
                 self._rec("cut_region:us")
                 raise LabError("us cut failed")
-            super().cut_region(region)
+            super().cut_region(region, asked=asked)
 
     lab = UsCutFails(bench_regions=["eu", "us"])
     rc, lines = run("region-loss", lab)
@@ -1333,11 +1334,11 @@ def test_bench_region_loss_refuses_an_eu_company_bound_to_another_signer() -> No
 
 def test_bench_region_loss_restores_us_when_the_eu_cut_fails() -> None:
     class EuCutFails(FakeLab):
-        def cut_region(self, region: str) -> None:
+        def cut_region(self, region: str, *, asked: str = "") -> None:
             if region == "eu":
                 self._rec("cut_region:eu")
                 raise LabError("eu cut failed")
-            super().cut_region(region)
+            super().cut_region(region, asked=asked)
 
     lab = EuCutFails()
     rc, lines = run("region-loss", lab)
@@ -1356,8 +1357,8 @@ def test_bench_region_loss_restores_both_signers_when_a_cut_raises_a_non_lab_err
     """Review 4ac41a6c.2: a cut that half-applies and raises a non-LAB error still has its signer restored, us and eu alike."""
 
     class CutRaises(FakeLab):
-        def cut_region(self, region: str) -> None:
-            super().cut_region(region)
+        def cut_region(self, region: str, *, asked: str = "") -> None:
+            super().cut_region(region, asked=asked)
             if region == failing:
                 msg = "unexpected"
                 raise RuntimeError(msg)
@@ -1373,8 +1374,8 @@ def test_region_loss_form_restores_eu_when_its_cut_raises_a_non_lab_error() -> N
     """Review 7b908fbe.1: the non-bench form (bench=False) restores the eu signer when `cut_region` half-applies and raises a non-LAB error."""
 
     class CutRaises(FakeLab):
-        def cut_region(self, region: str) -> None:
-            super().cut_region(region)
+        def cut_region(self, region: str, *, asked: str = "") -> None:
+            super().cut_region(region, asked=asked)
             msg = "unexpected"
             raise RuntimeError(msg)
 
@@ -1396,8 +1397,8 @@ def test_region_loss_form_restores_eu_after_a_clean_cut() -> None:
 
 def test_stop_that_raises_a_non_lab_error_still_restarts_the_signer() -> None:
     class StopRaises(FakeLab):
-        def stop_signer(self, signer: str) -> None:
-            super().stop_signer(signer)
+        def stop_signer(self, signer: str, *, asked: str = "") -> None:
+            super().stop_signer(signer, asked=asked)
             msg = "unexpected"
             raise RuntimeError(msg)
 

@@ -9,7 +9,7 @@ import json
 import sqlite3
 import subprocess
 import sys
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, cast
 
 import pytest
 
@@ -215,7 +215,9 @@ def test_an_unexpected_exception_from_the_check_still_settles_the_planted_image(
         raise OSError("tempfile refused")
 
     monkeypatch.setattr(orphan, "_check_listing", boom)
-    monkeypatch.setattr(orphan, "settle", lambda _ctx, guid: settled.append(guid) or "")
+    monkeypatch.setattr(
+        orphan, "settle", lambda _ctx, guid: cast("Any", settled).append(guid) or ""
+    )
     ctx = _ctx(stack, tmp_path)
     with pytest.raises(OSError, match="tempfile refused"):
         orphan.planted_orphan_is_named_by_tool_and_listing(ctx)

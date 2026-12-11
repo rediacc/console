@@ -14,7 +14,7 @@ import json
 import subprocess
 import sys
 import types
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 import pytest
 
@@ -298,11 +298,13 @@ def test_the_deploy_bench_profile_job_token_confirms_the_bench_it_recorded(bed: 
 
 def test_the_wrangler_read_takes_each_stored_token_name_in_deploy_order() -> None:
     assert LP._wrangler_env({}) is None
-    assert LP._wrangler_env({"CF_MANAGEMENT_TOKEN": "m"})["CLOUDFLARE_API_TOKEN"] == "m"
+    assert (
+        cast("Any", LP._wrangler_env({"CF_MANAGEMENT_TOKEN": "m"}))["CLOUDFLARE_API_TOKEN"] == "m"
+    )
     both = {"CF_JOB_TOKEN": "j", "CF_MANAGEMENT_TOKEN": "m"}
-    assert LP._wrangler_env(both)["CLOUDFLARE_API_TOKEN"] == "j"
+    assert cast("Any", LP._wrangler_env(both))["CLOUDFLARE_API_TOKEN"] == "j"
     first = {"CLOUDFLARE_API_TOKEN": "a", **both}
-    assert LP._wrangler_env(first)["CLOUDFLARE_API_TOKEN"] == "a"
+    assert cast("Any", LP._wrangler_env(first))["CLOUDFLARE_API_TOKEN"] == "a"
 
 
 def test_a_renet_run_rebuilds_provisions_and_compares_the_hash(bed: Bed) -> None:
@@ -1931,7 +1933,9 @@ SIGNER_STEP = LT.Step(
 def test_a_step_the_bench_production_guard_refused_is_held_and_names_the_guard() -> None:
     """2026-12-09 (lp-35956295e5e5): `step signer exited 1` was FAILED while its only broken claim was the guard refusing the signer-bench-eu stop."""
     out = f"{GUARD_BROKEN}\nok      signer-bench-us may be stopped\nproof signer: 3 claim(s), 1 broken"
-    got = LP._step_refusal(None, SIGNER_STEP, None, LP.Result(1, out, "bws: 14 names bound\n"))
+    got = LP._step_refusal(
+        cast("Any", None), SIGNER_STEP, None, LP.Result(1, out, "bws: 14 names bound\n")
+    )
     assert got is not None
     status, code, message = got
     assert (status, code) == (R.NOT_VERIFIED, LP.CODE_HELD)
@@ -1950,5 +1954,5 @@ def test_a_step_the_bench_production_guard_refused_is_held_and_names_the_guard()
     ],
 )
 def test_control_a_signer_step_failing_for_another_reason_stays_failed(out: str) -> None:
-    got = LP._step_refusal(None, SIGNER_STEP, None, LP.Result(1, out, ""))
+    got = LP._step_refusal(cast("Any", None), SIGNER_STEP, None, LP.Result(1, out, ""))
     assert got == (R.FAILED, LP.CODE_FAILED, "step signer exited 1")

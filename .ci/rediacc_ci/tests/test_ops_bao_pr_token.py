@@ -3,6 +3,7 @@
 import io
 import subprocess
 import urllib.error
+from typing import Any, cast
 
 import pytest
 
@@ -130,7 +131,9 @@ class _Resp:
 
 
 def _http_error(code):
-    return urllib.error.HTTPError("https://bao.rediacc.io/v1/x", code, "err", None, None)
+    return urllib.error.HTTPError(
+        "https://bao.rediacc.io/v1/x", code, "err", cast("Any", None), None
+    )
 
 
 def _opener(answers):
@@ -145,7 +148,7 @@ def _opener(answers):
 
 
 def test_call_retries_a_5xx_and_a_429_then_returns():
-    sleeps = []
+    sleeps: list[Any] = []
     opener = _opener([_http_error(503), _http_error(429), _Resp(b'{"ok": true}')])
     assert bpt.call(
         "GET", "https://bao.rediacc.io/v1/x", what="probe", opener=opener, sleep=sleeps.append
@@ -154,7 +157,7 @@ def test_call_retries_a_5xx_and_a_429_then_returns():
 
 
 def test_call_does_not_retry_a_4xx_and_names_no_body():
-    sleeps = []
+    sleeps: list[Any] = []
     opener = _opener([_http_error(403)])
     with pytest.raises(bpt.MintError) as err:
         bpt.call(
@@ -171,7 +174,7 @@ def test_call_does_not_retry_a_4xx_and_names_no_body():
 
 
 def test_call_outage_after_retries_is_code_2():
-    sleeps = []
+    sleeps: list[Any] = []
     opener = _opener([urllib.error.URLError("down")] * (len(bpt.DELAYS) + 1))
     with pytest.raises(bpt.MintError) as err:
         bpt.call(

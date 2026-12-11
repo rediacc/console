@@ -23,7 +23,7 @@ def imported_drill_modules(source: str) -> set[str]:
         if isinstance(node, ast.ImportFrom) and node.module == DRILLS:
             found.update(alias.name for alias in node.names)
         elif isinstance(node, ast.ImportFrom) and (node.module or "").startswith(DRILLS + "."):
-            found.add(node.module.split(".")[2])
+            found.add(str(node.module).split(".")[2])
         elif isinstance(node, ast.Import):
             found.update(
                 alias.name.split(".")[2]
