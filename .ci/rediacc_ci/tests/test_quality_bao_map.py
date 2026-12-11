@@ -346,3 +346,32 @@ def test_a_name_listed_in_the_real_map_without_a_reason_is_red_and_named():
     committed = json.loads((ROOT / gate.MAP_REL).read_text())
     committed["classes"]["reasons"].pop("SMTP_HOST")
     assert any("SMTP_HOST" in p for p in gate.reason_problems(committed))
+
+
+def test_the_why_command_runs_from_the_repo_root():
+    cmd = next(line for line in gate.WHY if "rediacc_ci.core.bao_env classes" in line)
+    assert "PYTHONPATH=.ci python3 -m rediacc_ci.core.bao_env classes" in cmd
+
+
+def test_write_names_a_malformed_reason_before_it_blanks_it(tree):
+    _edit_map(tree, lambda d: d["classes"].update(archive=["OLD_ONE"], reasons={"OLD_ONE": 7}))
+    proc = _run(tree, "--write")
+    assert proc.returncode == 0, proc.stderr
+    assert "OLD_ONE" in proc.stderr
+    assert "reason" in proc.stderr
+    assert _map(tree)["classes"]["reasons"]["OLD_ONE"] == ""
+
+
+def test_write_names_a_non_dict_reasons_block_before_it_drops_it(tree):
+    _edit_map(tree, lambda d: d["classes"].update(reasons=["OLD_ONE"]))
+    proc = _run(tree, "--write")
+    assert proc.returncode == 0, proc.stderr
+    assert "reasons" in proc.stderr
+    assert "dropped" in proc.stderr
+
+
+def test_write_is_quiet_about_well_formed_reasons(tree):
+    _edit_map(tree, lambda d: d["classes"].update(archive=["OLD_ONE"], reasons={"OLD_ONE": "kept"}))
+    proc = _run(tree, "--write")
+    assert proc.returncode == 0, proc.stderr
+    assert proc.stderr == ""

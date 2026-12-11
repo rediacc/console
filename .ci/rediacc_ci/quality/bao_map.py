@@ -394,6 +394,22 @@ def normalize_reasons(raw: object) -> dict[str, str]:
     return {str(n): (r.strip() if isinstance(r, str) else "") for n, r in sorted(raw.items())}
 
 
+def malformed_reasons(raw: object) -> list[str]:
+    """What `normalize_reasons` will blank or drop from the committed `classes` block, one line each, so `--write` can say so before it rewrites the file."""
+    if not isinstance(raw, dict) or "reasons" not in raw:
+        return []
+    reasons = raw["reasons"]
+    if not isinstance(reasons, dict):
+        return [
+            "`classes.reasons` is not a NAME -> reason object; it is dropped and every reason is lost"
+        ]
+    return [
+        "the reason for %s is not a string; it is written back as an empty string" % n
+        for n, r in sorted(reasons.items())
+        if not isinstance(r, str)
+    ]
+
+
 def committed_classes(root: Path | None = None) -> dict:
     """The committed `classes` block as written (lists and `reasons`), for the generator to normalize."""
     try:
@@ -1313,6 +1329,8 @@ def main(argv: list[str]) -> int:
         return 1
     fresh = generate(bws_map, pr_path, requests, consumers)
     if "--write" in argv:
+        for note in malformed_reasons(committed_classes()):
+            print("! %s: %s" % (MAP_REL, note), file=sys.stderr)
         if len(fresh["secrets"]) < MIN_MAP_ENTRIES:
             print("✗ refusing a vacuous map: %d names" % len(fresh["secrets"]), file=sys.stderr)
             return 1
