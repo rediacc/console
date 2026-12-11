@@ -10,7 +10,7 @@
     ["stash list is read-only", "git stash list"],
     ["stash show is read-only", "git stash show"],
     ["stash create writes only a dangling commit", "git stash create"],
-    ["stash store only records a commit in the reflog", "git stash store 0123abc"],
+    ["stash store moves the shared refs/stash", "git stash store 0123abc"],
     ["a stash drop still discards", "git stash drop"],
     ["a stash clear still discards", "git stash clear"],
     ["clean -n prints what it would remove", "git clean -n"],
