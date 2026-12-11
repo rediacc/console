@@ -634,6 +634,10 @@ const BIOME_BIN = path.join(ROOT, 'node_modules', '.bin', 'biome');
 // `var(--ant-` assembled from two pieces: written as one literal, this gate's own source is a no-ant-css-var violation (verify3 VERDICT.md N4 -- `biome lint .` counted 2 errors here).
 const ANT_CSS_VAR_PREFIX = ['var(', '--ant-'].join('');
 
+// no-inline-style-prop's diagnostic, shared by its firing and silent specimens.
+const INLINE_STYLE_MESSAGE =
+  'Inline styles are not allowed. Use utility classes and the --color-* tokens; in the account portal only computed geometry (width, height, position, transform, grid tracks) may be inline.';
+
 // One specimen per file in biome-plugins/. Adding a plugin without adding one here is caught below (missing/stale fixture check), the same discipline the
 // ESLint-side MATRIX enforces against RULE_IDS.
 const BIOME_PLUGIN_FIXTURES = [
@@ -688,8 +692,61 @@ const BIOME_PLUGIN_FIXTURES = [
     file: 'packages/cli/src/__biome_plugin_liveness_inline_style.tsx',
     mode: 'create',
     code: 'export const BiomePluginLivenessInlineStyle = () => <div className="x" style={{ color: "red" }} />;\n',
+    message: INLINE_STYLE_MESSAGE,
+  },
+  {
+    // The geometry escape hatch is scoped to private/account/web/src by a `$filename` guard inside the plugin (review finding 6f270f65.1). OUTSIDE that scope a geometry-only style is still refused; if the guard is dropped and the hatch leaks to every surface the plugin runs on, this specimen goes silent and the plugin reads as dead here.
+    plugin: 'no-inline-style-prop',
+    file: 'packages/cli/src/__biome_plugin_liveness_inline_style_geometry.tsx',
+    mode: 'create',
+    code: 'export const BiomePluginLivenessInlineGeometry = (p: { w: string }) => <div style={{ width: p.w }} />;\n',
+    message: INLINE_STYLE_MESSAGE,
+  },
+  {
+    // Inside the hatch's scope a non-geometry property still fires, so the SILENT geometry specimen below is silent because of the hatch, not because the plugin is off there.
+    plugin: 'no-inline-style-prop',
+    file: 'private/account/web/src/pages/__biome_plugin_liveness_inline_style.tsx',
+    mode: 'create',
+    code: 'export const BiomePluginLivenessAccountInlineStyle = () => <div style={{ color: "red" }} />;\n',
+    message: INLINE_STYLE_MESSAGE,
+  },
+  {
+    // A valueless `style` (no `$value` to test against the hatch) is still refused inside the hatch's scope (review finding 6f270f65.2, probed 2026-12-11).
+    plugin: 'no-inline-style-prop',
+    file: 'private/account/web/src/pages/__biome_plugin_liveness_inline_style_bare.tsx',
+    mode: 'create',
+    code: 'export const BiomePluginLivenessBareStyle = () => <span data-x style />;\n',
+    message: INLINE_STYLE_MESSAGE,
+  },
+  {
+    plugin: 'no-raw-table',
+    file: 'private/account/web/src/pages/__biome_plugin_liveness_raw_table.tsx',
+    mode: 'create',
+    code: 'export const BiomePluginLivenessRawTable = () => <table />;\n',
     message:
-      'Inline styles are not allowed. Use CSS utility classes from global.css or Ant Design component props instead.',
+      'Raw <table> in the account portal. Use DataTable (components/data-table/DataTable.tsx) or Table from components/ui/table.tsx.',
+  },
+  {
+    plugin: 'no-raw-select',
+    file: 'private/account/web/src/pages/__biome_plugin_liveness_raw_select.tsx',
+    mode: 'create',
+    code: 'export const BiomePluginLivenessRawSelect = () => <select />;\n',
+    message: 'Raw <select> in the account portal. Use Select from components/ui/select.tsx.',
+  },
+  {
+    plugin: 'no-raw-checkbox',
+    file: 'private/account/web/src/pages/__biome_plugin_liveness_raw_checkbox.tsx',
+    mode: 'create',
+    code: 'export const BiomePluginLivenessRawCheckbox = () => <input type="checkbox" />;\n',
+    message:
+      'Raw checkbox in the account portal. Use the shared Checkbox primitive (components/ui/checkbox.tsx, PLAN-settings-ui-components.md SU4), or Switch from components/ui/switch.tsx for an on/off setting.',
+  },
+  {
+    plugin: 'no-raw-button',
+    file: 'private/account/web/src/pages/__biome_plugin_liveness_raw_button.tsx',
+    mode: 'create',
+    code: 'export const BiomePluginLivenessRawButton = () => <button type="button">x</button>;\n',
+    message: 'Raw <button> in the account portal. Use Button from components/ui/button.tsx.',
   },
   {
     plugin: 'no-exported-type-alias',
@@ -709,6 +766,23 @@ const BIOME_PLUGIN_SILENT_FIXTURES = [
     mode: 'create',
     code: "export function __biomePluginSilentIdb(db: IDBDatabase) {\n  return db.transaction(['store'], 'readwrite');\n}\n",
     message: 'db.transaction() is not supported on D1. Use sequential awaited operations instead.',
+  },
+  {
+    // The one escape hatch, inside its scope: a geometry-only literal under private/account/web/src is admitted (PLAN-settings-ui-gates.md SU8b).
+    plugin: 'no-inline-style-prop',
+    file: 'private/account/web/src/pages/__biome_plugin_silent_inline_geometry.tsx',
+    mode: 'create',
+    code: 'export const BiomePluginSilentInlineGeometry = (p: { w: string }) => <div style={{ width: p.w }} />;\n',
+    message: INLINE_STYLE_MESSAGE,
+  },
+  {
+    // The raw-element plugins exclude the primitives themselves (components/ui/** in biome.json).
+    plugin: 'no-raw-table',
+    file: 'private/account/web/src/components/ui/__biome_plugin_silent_raw_table.tsx',
+    mode: 'create',
+    code: 'export const BiomePluginSilentRawTable = () => <table />;\n',
+    message:
+      'Raw <table> in the account portal. Use DataTable (components/data-table/DataTable.tsx) or Table from components/ui/table.tsx.',
   },
 ];
 
@@ -799,11 +873,12 @@ async function probeBiomePlugins(gritPlugins) {
     }
     const result = biomeLintJson(mirrorRoot);
     for (const fx of planted) {
-      if (!pluginFired(result, fx.file, fx.message)) dead.push(fx.plugin);
+      if (!pluginFired(result, fx.file, fx.message))
+        dead.push(`${fx.plugin}.grit did not fire on its specimen at ${fx.file}`);
     }
     for (const fx of silent) {
       if (pluginFired(result, fx.file, fx.message))
-        dead.push(`${fx.plugin} (fired on a silent specimen at ${fx.file})`);
+        dead.push(`${fx.plugin}.grit fired on a silent specimen at ${fx.file}`);
     }
   } finally {
     await fs.promises.rm(mirrorRoot, { recursive: true, force: true });
@@ -833,7 +908,9 @@ async function runBiomePluginLiveness() {
     missingDirs,
     dead,
     controlFailures,
+    plugins: new Set(BIOME_PLUGIN_FIXTURES.map((f) => f.plugin)).size,
     total: BIOME_PLUGIN_FIXTURES.length,
+    silent: BIOME_PLUGIN_SILENT_FIXTURES.length,
   };
 }
 
@@ -897,8 +974,8 @@ function reportBiomeHalf(biomeHalf) {
     ],
     [
       biomeHalf.dead,
-      `${biomeHalf.dead.length} GritQL plugin(s) did NOT fire on a violation planted at its real repo-relative path under the real biome.json (in a temp mirror):`,
-      (plugin) => `    ${plugin}.grit`,
+      `${biomeHalf.dead.length} GritQL specimen(s) got the wrong verdict at their real repo-relative path under the real biome.json (in a temp mirror):`,
+      (line) => `    ${line}`,
       '  Fix the plugin or its biome.json `includes` -- do not lower its scope to hide this.',
     ],
     [
@@ -1406,9 +1483,9 @@ async function main() {
       console.log(`  RECORDED, not fixed: ${rule} -- ${reason}`);
     }
     console.log(
-      `${biomeHalf.total} GritQL plugin(s) under biome-plugins/ each fired on a planted violation ` +
-        'at its real repo-relative path under the verbatim biome.json, in a temp mirror (nothing written to the ' +
-        'tree); 1 control (a broken `includes`) stayed silent.'
+      `${biomeHalf.plugins} GritQL plugin(s) under biome-plugins/ fired on all ${biomeHalf.total} planted violation(s) ` +
+        'at their real repo-relative paths under the verbatim biome.json, in a temp mirror (nothing written to the ' +
+        `tree); ${biomeHalf.silent} silent specimen(s) and 1 control (a broken \`includes\`) stayed silent.`
     );
     return 0;
   } finally {

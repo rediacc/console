@@ -1,12 +1,14 @@
 // Bans the `style`/`styles` JSX attribute: spacing, color and type come from utility classes and the --color-* tokens (PLAN-settings-ui-gates.md SU8b, ruling R2). Biome's own `nursery/noInlineStyles` covers only the singular `style` attribute, not `styles`, which is why this stays a plugin. Matches the `jsx_attribute` node directly, so the attribute is caught in any position among an element's siblings and with or without a value.
-// THE ONE ESCAPE HATCH is computed geometry: a literal object whose every property is a geometry property (width, height, the min/max forms, top, left, right, bottom, inset, transform, flexBasis, the grid track and placement properties, aspectRatio), for example `style={{ width: `${pct}%` }}`. Any other property, a spread, or a non-literal value (`style={s}`) is refused. The attribute value text the plugin sees starts at `=`.
+// THE ONE ESCAPE HATCH is computed geometry, and it holds ONLY under private/account/web/src (the surface PLAN-settings-ui-gates.md SU8b turned this plugin on for): a literal object whose every property is a geometry property (width, height, the min/max forms, top, left, right, bottom, inset, transform, flexBasis, the grid track and placement properties, aspectRatio), for example `style={{ width: `${pct}%` }}`. Any other property, a spread, or a non-literal value (`style={s}`) is refused. The attribute value text the plugin sees starts at `=`. Everywhere else the plugin runs (the `**, !private/account/**` override in biome.json) every style prop is refused, geometry included, as before SU8b: the `$filename` guard below is the scope, and .ci/scripts/quality/lint-rule-liveness.mjs plants a geometry-only specimen on each side of it.
 language js
 
 jsx_attribute($name, $value) where {
     $name <: r"^styles?$",
-    $value <: not r"=[{][{]\s*(?:(?:width|height|minWidth|maxWidth|minHeight|maxHeight|top|left|right|bottom|inset|transform|flexBasis|gridTemplateColumns|gridTemplateRows|gridColumn|gridRow|aspectRatio)\s*(?::(?:[^,{}]|\$[{][^}]*[}])+)?,?\s*)+[}][}]",
+    if ($filename <: r".*private/account/web/src/.*") {
+        $value <: not r"=[{][{]\s*(?:(?:width|height|minWidth|maxWidth|minHeight|maxHeight|top|left|right|bottom|inset|transform|flexBasis|gridTemplateColumns|gridTemplateRows|gridColumn|gridRow|aspectRatio)\s*(?::(?:[^,{}]|\$[{][^}]*[}])+)?,?\s*)+[}][}]"
+    },
     register_diagnostic(
         span = $name,
-        message = "Inline styles are not allowed. Use utility classes and the --color-* tokens; only computed geometry (width, height, position, transform, grid tracks) may be inline."
+        message = "Inline styles are not allowed. Use utility classes and the --color-* tokens; in the account portal only computed geometry (width, height, position, transform, grid tracks) may be inline."
     )
 }
