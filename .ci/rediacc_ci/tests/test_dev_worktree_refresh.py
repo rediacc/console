@@ -1550,12 +1550,14 @@ def test_control_refresh_waives_a_dirty_edit_equal_to_the_tip_over_an_older_vers
 
 def test_abort_of_a_stopped_refresh_enters_the_rebased_tip_it_discards(tmp_path):
     """Review ab9c0396.2: `--abort` resets the submodule tree off its finished rebase, so that tip is entered as replaced; the console tree only stopped mid-rebase and sits at its old head, so nothing is entered for it."""
-    repo, _tree, before, _tip, _sub_tip = stopped_lease(tmp_path)
+    repo, tree, before, _tip, _sub_tip = stopped_lease(tmp_path)
     assert run_refresh(repo.root, "r", "--resolve").returncode == 1
+    rebased = spike.must(tree / SUB, "rev-parse", "HEAD")
+    assert rebased != before[SUB]
     assert run_refresh(repo.root, "r", "--abort").returncode == 0
     replaced = record_of(repo, "r")[lease.REFRESH_REPLACED]
     assert set(replaced) == {SUB}
-    assert before[SUB] not in replaced[SUB]
+    assert replaced[SUB] == [rebased]
 
 
 def test_a_hand_resolved_read_failure_enters_the_rebased_tips_it_discards(tmp_path, monkeypatch):
