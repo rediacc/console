@@ -34,13 +34,13 @@ Resolution: open
 Anchor: in-diff
 Claim: `_tree_unlanded` derives the lease id from `pathlib.Path(tree).name`; if a lease tree directory is not named by its lease id, the record is never found, `lease_unlanded` returns None, and the old plain-history reading silently returns.
 Class: other
-Resolution: open
+Resolution: not-a-bug | .ci/rediacc_ci/dev/worktree_land_run.py:3707 and :3718 and :3735: every caller builds the tree as WORKTREES_REL / <lease id>, so the directory name is the lease id by construction | d778be9d 2026-12-11T16:44:27Z
 
 ### a6d93bac.4 [low] .ci/rediacc_ci/dev/worktree_land_run.py:3560
 Anchor: in-diff
 Claim: `lease_unlanded` turns OSError and ValueError from reading a corrupt or unreadable record into None and falls back to plain history, while the unchanged `lease_repair_trailers` docstring says a record that cannot be read raises RuntimeError so an enqueue never guesses.
 Class: doc-contradicts-code
-Resolution: open
+Resolution: not-a-bug | .ci/rediacc_ci/dev/land_queue.py:240-247 lease_tree_bases raises RuntimeError on an unreadable record before lease_unlanded is called, so lease_repair_trailers docstring holds | d778be9d 2026-12-11T16:44:28Z
 
 ### a6d93bac.5 [low] .ci/rediacc_ci/dev/land_queue.py:252
 Anchor: in-diff
