@@ -12,6 +12,8 @@ THE STATUS. `finished` when the harness's finished marker exists (`<common>/redi
 
 THE SECOND LOOK. A snapshot row lags the agent's own finished mark by up to its window, so the guard re-derives each WRITING row it would refuse on (`recheck`) from the live meta files before refusing, and refuses only when it still reads WRITING (#56adf601).
 
+THE QUEUE IS A REPORT. A writer briefed to cut its own lease never names the lease path in its brief, so for its first START_GRACE_S nothing but the cut time spoke for it, and on 2026-12-11 a spawn was refused on lease d778be9d-1448 ("cut 562s ago, its writer may still be starting") after its writer had committed and queued it as land-queue entry 1454 (#bebdfc5b). An `enqueue` event naming a lease (`queued_leases`) reads it FINISHED, in the build and in the second look, unless an agent whose brief names the lease has no finished mark.
+
 THE WRITER IS THE BRIEF'S. A lease's writer is the agent whose brief (the transcript's first user record, `wl_leasehelp.first_prompt`) names the lease path; a path met later in the transcript is not a claim. On 2026-12-06 a process listing in the tool output of the writer briefed for lease d778be9d-676 named the tree of d778be9d-677, cut a moment after it, and the spawn guard refused a brief because 677 read as still being written by that agent, while 677's own writer had finished (#a4d61223). A refused spawn writes no transcript, so it names no lease.
 
 `Owns: tbd`. A writer briefed `Owns: tbd -- <area>` starts with no file list, so its commits name what they touched: `owns_check` refuses a lease commit whose writer's first prompt carries that line and whose message has no `Owns-Reported:` line. The writer is found the same way as above. It answers 0 when no writer is found; the land is the backstop then.
@@ -41,6 +43,8 @@ VERSION = 1
 RECORD_DIR = "rediacc-worktrees"
 HOLD_SUFFIX = ".hold"
 FINISHED_SUFFIX = ".finished"
+# The land queue's event log under the git common dir (`land_queue.QUEUE`, held equal by a test): read directly, since importing `land_queue` would pull its whole import graph into the pre-agent chain's one timeout.
+LAND_QUEUE = "rediacc-land-queue.jsonl"
 # An agent with no finished mark whose transcript has not moved for this long is not counted as a writer.
 WRITER_WINDOW_S = 3 * 3600
 # A lease this young that no brief names yet may still have its writer starting.
@@ -222,13 +226,35 @@ def _made_at(record):
         return None
 
 
-def status_of(main, lease_id, record, seen, now):
-    """(status, why) of one lease; `seen` is its rows from `writers`."""
+def queued_leases(main):
+    """The lease ids any `enqueue` event of the land queue names: a lease its writer handed to `./run.sh worktree land --queue` has been written, whether its batch is pending, ran, or deferred it (#bebdfc5b). A line that is not JSON is skipped, and a queue that cannot be read names none, so the lease keeps its other evidence."""
+    try:
+        text = (pathlib.Path(main) / ".git" / LAND_QUEUE).read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return set()
+    out = set()
+    for line in text.splitlines():
+        try:
+            ev = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(ev, dict) and ev.get("event") == "enqueue":
+            out.update(str(i) for i in ev.get("ids") or () if i)
+    return out
+
+
+QUEUED_WHY = "queued in the land queue"
+
+
+def status_of(main, lease_id, record, seen, now, queued=frozenset()):
+    """(status, why) of one lease; `seen` is its rows from `writers`, `queued` the ids of `queued_leases`. An agent whose brief names the lease and has no finished mark outvotes the queue (a queued lease worked again through `Works-In-Lease`); the queue outvotes the start grace, since a writer briefed to cut its own lease never names its path in the brief (#bebdfc5b)."""
     if (_records_dir(main) / (lease_id + FINISHED_SUFFIX)).is_file():
         return FINISHED, "the harness's finished mark"
     live = [aid for aid, finished, _ in seen if not finished]
     if live:
         return WRITING, "agent %s has no finished mark" % live[0]
+    if lease_id in queued:
+        return FINISHED, QUEUED_WHY
     if seen:
         return FINISHED, "agent %s finished" % seen[0][0]
     made = _made_at(record)
@@ -238,7 +264,7 @@ def status_of(main, lease_id, record, seen, now):
 
 
 def recheck(main, rows, now=None):
-    """{lease id: (status, why)} re-derived now for the snapshot `rows` ({id: row}) that read WRITING: the spawn guard's second look before it refuses. The snapshot is built only when a lease verb runs, so it lags an agent's finished mark; on 2026-12-08 the guard refused two spawns on lease d778be9d-1125 minutes after its writer's meta file held `"finished": true` (#56adf601). A row turns FINISHED only on positive evidence: the harness's finished mark, or every agent whose brief names the lease path carrying its own finished mark now. With no path, no agent found, or an agent whose meta cannot be read (it counts as unfinished, `_transcripts`), the row keeps WRITING. One transcript scan serves every row."""
+    """{lease id: (status, why)} re-derived now for the snapshot `rows` ({id: row}) that read WRITING: the spawn guard's second look before it refuses. The snapshot is built only when a lease verb runs, so it lags an agent's finished mark; on 2026-12-08 the guard refused two spawns on lease d778be9d-1125 minutes after its writer's meta file held `"finished": true` (#56adf601). A row turns FINISHED only on positive evidence: the harness's finished mark, an `enqueue` event in the land queue naming it with no unfinished agent naming it (#bebdfc5b), or every agent whose brief names the lease path carrying its own finished mark now. With no path, no agent found, or an agent whose meta cannot be read (it counts as unfinished, `_transcripts`), the row keeps WRITING. One transcript scan serves every row."""
     now = time.time() if now is None else now
     out = {}
     pending = {}
@@ -264,11 +290,17 @@ def recheck(main, rows, now=None):
             continue
         pending[lease_id] = ({"path": path, "owner": owner}, kept)
     seen = writers(main, {lid: rec for lid, (rec, _k) in pending.items()}, now) if pending else {}
+    queued = queued_leases(main) if rows else set()
+    for lease_id, kept in list(out.items()):
+        if kept[0] == WRITING and lease_id in queued:
+            out[lease_id] = (FINISHED, QUEUED_WHY)
     for lease_id, (_record, kept) in pending.items():
         got = seen.get(lease_id, [])
         live = [aid for aid, finished, _ in got if not finished]
         if live:
             out[lease_id] = (WRITING, "agent %s has no finished mark" % live[0])
+        elif lease_id in queued:
+            out[lease_id] = (FINISHED, QUEUED_WHY)
         elif got:
             out[lease_id] = (FINISHED, "agent %s finished" % got[0][0])
         else:
@@ -284,6 +316,7 @@ def build(root, now=None):
     got = wl_worktrees.lease_commits(main)
     records = {lid: row["record"] for lid, row in got.items()}
     seen = writers(main, records, now)
+    queued = queued_leases(main)
     leases = {}
     doubts = []
     for lease_id in sorted(got):
@@ -293,7 +326,7 @@ def build(root, now=None):
             doubts.append("%s: %s" % (lease_id, row["doubt"]))
             continue
         repos = row.get("repos") or {}
-        status, why = status_of(main, lease_id, record, seen.get(lease_id, []), now)
+        status, why = status_of(main, lease_id, record, seen.get(lease_id, []), now, queued)
         leases[lease_id] = {
             "owner": str(record.get("owner") or ""),
             "path": str(record.get("path") or ""),

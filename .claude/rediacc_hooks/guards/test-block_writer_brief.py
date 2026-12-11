@@ -56,6 +56,11 @@ def _write(path, text):
 LAGGED = {"fx-lagged": "finished", "fx-live": "running", "fx-badmeta": "unreadable"}
 
 
+# #bebdfc5b: leases cut moments ago that no brief names (their writers cut their own lease), which the snapshot calls writing on the start grace alone. `fx-queued`'s writer has since queued it for landing, `fx-starting`'s has not.
+STARTING = ("fx-queued", "fx-starting")
+LAND_QUEUE = "rediacc-land-queue.jsonl"
+
+
 def _agents(root):
     """One transcript per LAGGED lease whose brief names the lease path, under `<root>/config/projects/<munged root>/<SID>/subagents`, with its meta as LAGGED says."""
     sub = root / "config" / "projects" / re.sub(r"[^A-Za-z0-9]", "-", str(root)) / SID / "subagents"
@@ -89,6 +94,7 @@ def world(name, snapshot="fresh", modules=False):
         (root / "node_modules").mkdir(parents=True)
     for lease in (
         "fx-writing",
+        *STARTING,
         "fx-finished",
         "fx-held",
         "fx-never",
@@ -161,6 +167,19 @@ def world(name, snapshot="fresh", modules=False):
             "dirty": [],
             "hold": None,
         }
+    for lease in STARTING:
+        leases[lease] = {
+            "owner": "cafe0000",
+            "status": "writing",
+            "why": "cut 30s ago, its writer may still be starting",
+            "changed": ["q/%s.py" % lease],
+            "dirty": [],
+            "hold": None,
+        }
+    _write(
+        root / ".git" / LAND_QUEUE,
+        json.dumps({"event": "enqueue", "ids": ["fx-queued"], "n": 1, "me": "cafe0000"}) + "\n",
+    )
     _agents(root)
     if snapshot != "missing":
         written = now - 3600 if snapshot == "stale" else now
@@ -358,6 +377,23 @@ CASES = [
         lambda _r: spawn("Owns: l/fx-live.py" + WHOLE),
         2,
         ["fx-live", "still being written", "has no finished mark", "l/fx-live.py"],
+        ["land-after"],
+    ),
+    # ---- #bebdfc5b: a lease its writer queued for landing is written, though it was cut inside the start grace ----
+    (
+        "c21 a writing row inside the start grace whose lease is queued for landing is admitted with land-after",
+        {},
+        lambda _r: spawn("Owns: q/fx-queued.py" + WHOLE),
+        0,
+        ["land-after: fx-queued", "q/fx-queued.py"],
+        ["BLOCKED", "still being written"],
+    ),
+    (
+        "r22 a writing row inside the start grace with nothing queued stays refused",
+        {},
+        lambda _r: spawn("Owns: q/fx-starting.py" + WHOLE),
+        2,
+        ["fx-starting", "still being written", "may still be starting", "q/fx-starting.py"],
         ["land-after"],
     ),
     (

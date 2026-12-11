@@ -20,8 +20,8 @@ from typing import Any, cast
 import pytest
 
 from rediacc_ci import paths
+from rediacc_ci.dev import land_queue, worktree, worktree_lease
 from rediacc_ci.dev import lease_snapshot as LS
-from rediacc_ci.dev import worktree, worktree_lease
 
 GIT_ENV = {
     "GIT_AUTHOR_NAME": "t",
@@ -142,6 +142,58 @@ def test_the_snapshot_names_changed_and_dirty_paths_holds_and_statuses(world):
     assert rows["fx-fresh"]["status"] == LS.WRITING, "a lease cut moments ago may still be starting"
     assert rows["fx-fresh"]["hold"] is None
     assert abs(doc["written_at"] - time.time()) < 120
+
+
+def _enqueue(world, lease_id, n=1):
+    """One `enqueue` event in the land queue's log, as `./run.sh worktree land --queue <id>` appends it."""
+    with open(world.root / ".git" / LS.LAND_QUEUE, "a", encoding="utf-8") as out:
+        out.write(json.dumps({"event": "enqueue", "ids": [lease_id], "n": n, "me": OWNER}) + "\n")
+
+
+def test_a_fresh_lease_queued_for_landing_reads_finished_and_an_unqueued_one_still_starting(world):
+    """#bebdfc5b: lease d778be9d-1448 was cut 562 s before a spawn, its writer (briefed to cut its own lease, so no brief names the path) had committed and queued it as entry 1454, and the guard still refused the spawn as "still being written"."""
+    world.lease("fx-queued", created_at=_now_stamp())
+    world.lease("fx-starting", created_at=_now_stamp())
+    _enqueue(world, "fx-queued")
+    rows = LS.build(world.root)["leases"]
+    assert rows["fx-queued"]["status"] == LS.FINISHED, rows["fx-queued"]
+    assert "land queue" in rows["fx-queued"]["why"], rows["fx-queued"]
+    assert rows["fx-starting"]["status"] == LS.WRITING, rows["fx-starting"]
+    assert "may still be starting" in rows["fx-starting"]["why"], rows["fx-starting"]
+
+
+def test_a_live_writer_outvotes_the_queue(world):
+    """A lease queued once and then worked again (`Works-In-Lease`) is still being written while that agent runs."""
+    path = world.lease("fx-again", created_at=_now_stamp())
+    _enqueue(world, "fx-again")
+    world.agent("a2a2", "Works-In-Lease: fx-again, tree %s" % path, [], finished=False)
+    row = LS.build(world.root)["leases"]["fx-again"]
+    assert row["status"] == LS.WRITING, row
+    got = LS.recheck(world.root, {"fx-again": row})
+    assert got["fx-again"][0] == LS.WRITING, got
+
+
+def test_recheck_reads_a_queued_lease_finished(world):
+    """The snapshot can predate the enqueue; the second look reads the queue now."""
+    world.lease("fx-late", created_at=_now_stamp())
+    row = LS.build(world.root)["leases"]["fx-late"]
+    assert row["status"] == LS.WRITING, row
+    assert LS.recheck(world.root, {"fx-late": row})["fx-late"][0] == LS.WRITING
+    _enqueue(world, "fx-late")
+    got = LS.recheck(world.root, {"fx-late": row})
+    assert got["fx-late"][0] == LS.FINISHED, got
+    assert LS.recheck(world.root, {"fx-late": {"status": LS.WRITING}})["fx-late"][0] == LS.FINISHED
+
+
+def test_an_unreadable_queue_line_queues_nothing_and_the_rest_still_reads(world):
+    world.lease("fx-q1", created_at=_now_stamp())
+    (world.root / ".git" / LS.LAND_QUEUE).write_text("{not json\n", encoding="utf-8")
+    _enqueue(world, "fx-q1", n=2)
+    assert LS.build(world.root)["leases"]["fx-q1"]["status"] == LS.FINISHED
+
+
+def test_the_queue_file_name_is_the_land_queues():
+    assert LS.LAND_QUEUE == land_queue.QUEUE
 
 
 def test_a_hold_that_is_not_never_land_reads_never_false(world):
