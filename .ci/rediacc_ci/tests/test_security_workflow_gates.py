@@ -428,6 +428,38 @@ def test_check2_a_reading_an_undeclared_secret(tmp_path: pathlib.Path) -> None:
     assert_same(old, new)
 
 
+def test_check2_a_an_environment_secret_needs_no_declaration(tmp_path: pathlib.Path) -> None:
+    """A secret read only by a job that names an `environment` is an environment secret: it cannot pass through workflow_call, so (a) must not demand a declaration. The same name read by a job with no environment is still an offender."""
+    fx = build_fixture(tmp_path)
+    env_job = CALLEE.replace(
+        "    runs-on: ubuntu-latest", "    environment: release\n    runs-on: ubuntu-latest"
+    ).replace("${{ secrets.TOKEN }}", "${{ secrets.ENVSEC }}")
+    wf(fx, "callee.yml", env_job)
+    wf(fx, "caller.yml", CALLER)
+    green = subprocess.run(
+        ["python3", str(fx / PORT_REL)],
+        env=_env(fx, "new", {}),
+        cwd=str(fx),
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=180,
+    )
+    assert "ENVSEC but does not declare" not in green.stderr, green.stderr
+    plain = env_job.replace("    environment: release\n", "")
+    wf(fx, "callee.yml", plain)
+    red = subprocess.run(
+        ["python3", str(fx / PORT_REL)],
+        env=_env(fx, "new", {}),
+        cwd=str(fx),
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=180,
+    )
+    assert "reads secrets.ENVSEC but does not declare it" in red.stderr, red.stderr
+
+
 def test_check2_a_comment_is_not_a_use(tmp_path: pathlib.Path) -> None:
     """`:256-258`. A whole-line `# ... secrets.X ...` must not count as a read.
 

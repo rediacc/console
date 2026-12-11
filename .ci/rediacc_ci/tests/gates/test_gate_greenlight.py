@@ -750,6 +750,7 @@ MATRIX_GITLINKS = {
     "private/account": SHA_A,
     "private/elite": SHA_A,
     "private/homebrew-tap": SHA_A,
+    "private/ai-lab": SHA_A,
 }
 
 
@@ -837,12 +838,12 @@ def test_matrix_key_needs_every_leg(gate):
     gate.assert_eq(jget(v, "greenlit"), "true", "all five legs green DOES greenlight")
     gate.assert_eq(jget(v, "runId"), "60", "naming the run that proved it")
 
-    # And a moved pointer on ANY ONE of the four pinned submodules withdraws it, so the multi-submodule rule 2 is not satisfied by the first entry.
+    # And a moved pointer on ANY ONE of the five pinned submodules withdraws it, so the multi-submodule rule 2 is not satisfied by the first entry.
     one_moved = dict(MATRIX_GITLINKS)
     one_moved["private/elite"] = SHA_B
     v = ev(gate, want_workers(cand, one_moved))
     gate.assert_eq(
-        jget(v, "greenlit"), "false", "one moved pointer of four withdraws the greenlight"
+        jget(v, "greenlit"), "false", "one moved pointer of five withdraws the greenlight"
     )
     gate.assert_contains(jget(v, "trail"), "pointer-differs", "refused as pointer-differs")
     gate.log_pass("a matrix key needs every leg green; four of five is not evidence (case 10)")

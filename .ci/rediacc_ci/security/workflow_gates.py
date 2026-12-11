@@ -70,6 +70,7 @@ from __future__ import annotations
 import contextlib
 import glob
 import importlib
+import json
 import os
 import pathlib
 import re
@@ -288,6 +289,24 @@ def workflow_call(doc: object) -> dict:
     return wc if isinstance(wc, dict) else {}
 
 
+def environment_only_secrets(doc: object) -> set[str]:
+    """Secret names a reusable workflow reads ONLY from jobs that name an `environment`.
+
+    An environment secret cannot pass through `workflow_call`, and `bws_pr_path` rule (iv) refuses a declaration for one: the job reads it from its own environment, so "declare it under on.workflow_call.secrets" would be wrong advice for it. A name also read by a job with no environment stays an offender.
+    """
+    jobs = doc.get("jobs") if isinstance(doc, dict) else None
+    if not isinstance(jobs, dict):
+        return set()
+    with_env: set[str] = set()
+    without_env: set[str] = set()
+    for job in jobs.values():
+        if not isinstance(job, dict):
+            continue
+        names = set(USE_RE.findall(json.dumps(job, default=str)))
+        (with_env if job.get("environment") else without_env).update(names)
+    return with_env - without_env
+
+
 def check2(
     yaml: ModuleType,
     workflows_dir: str,
@@ -327,7 +346,7 @@ def check2(
         if not wc:
             continue
         declared = set((wc.get("secrets") or {}).keys())
-        used = set(USE_RE.findall(texts[fname])) - IMPLICIT
+        used = set(USE_RE.findall(texts[fname])) - IMPLICIT - environment_only_secrets(doc)
         offenders.extend(
             "%s: reads secrets.%s but does not declare it under "
             'on.workflow_call.secrets -- it will silently evaluate to ""' % (fname, name)

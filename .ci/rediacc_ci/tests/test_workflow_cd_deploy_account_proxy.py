@@ -308,9 +308,8 @@ def test_no_edge_field_or_edge_secret_reaches_the_deploy_job(account):
         account["jobs"]["deploy"]["environment"]["url"]
         == "${{ format('https://{0}', matrix.domain) }}"
     )
-    assert (
-        account["jobs"]["deploy"]["environment"]["name"] == "${{ inputs.target }}-${{ matrix.id }}"
-    )
+    # b286ce934f: every release job names the one `release` environment (it holds BWS_RELEASE_ACCESS_TOKEN); the region stays in the job name and the url.
+    assert account["jobs"]["deploy"]["environment"]["name"] == "release"
     for s in account["jobs"]["deploy"]["steps"]:
         for key, value in (s.get("env") or {}).items():
             assert not str(key).endswith("_EDGE"), (base_name(s), key)

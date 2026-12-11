@@ -679,6 +679,10 @@ jobs:
         with:
           fetch-depth: 0
 
+      - uses: ./.github/actions/profiler
+        with:
+          runner-label: ubuntu-latest
+
       - name: Judge the plan groups
         # A push, a schedule and a dispatch have no base to judge against: the check is a pull_request one and
         # passes there by skipping its own step, which ci-complete forgives off a pull_request.
