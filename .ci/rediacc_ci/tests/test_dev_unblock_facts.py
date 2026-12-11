@@ -10,6 +10,7 @@ import pathlib
 import subprocess
 import threading
 import time
+import types
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 _SPEC = importlib.util.spec_from_file_location(
@@ -396,6 +397,7 @@ def test_mark_run_appends_a_row_and_last_run_reads_this_sessions_newest(
     monkeypatch.setattr(BT, "RUNS", p)
     seen: list = []
     monkeypatch.setattr(BT, "gather_numbers", lambda *a: seen.append(a) or {"unpushed_commits": 3})
+    monkeypatch.setattr(BT, "gather_table_numbers", lambda _me: {"stuck_items": 4})
     assert BT.last_run("d778be9d", p) is None
     assert (
         BT.main(
@@ -403,7 +405,7 @@ def test_mark_run_appends_a_row_and_last_run_reads_this_sessions_newest(
         )
         == 0
     )
-    assert BT.last_run("d778be9d", p)["numbers"] == {"unpushed_commits": 3}
+    assert BT.last_run("d778be9d", p)["numbers"] == {"unpushed_commits": 3, "stuck_items": 4}
     assert BT.last_run("d778be9d", p)["top_fix"] == "land X"
     assert seen == [("d778be9d",)]
     p.write_text(
@@ -1439,3 +1441,143 @@ def test_the_holds_table_lists_every_expired_id_in_full_under_the_count(
     # control: with no expired hold there is no id line.
     BT.print_holds("d778be9d", items[1:], NOW, {}, [])
     assert "EXPIRED ids:" not in capsys.readouterr().out
+
+
+def _enq(n: int, at: str, ids: list[str]) -> dict:
+    return {"enqueued_at": at, "event": "enqueue", "ids": ids, "me": "m", "n": n}
+
+
+def test_lease_history_lists_unsettled_leases_with_their_counts(tmp_path) -> None:
+    p = _jsonl(
+        tmp_path / "q.jsonl",
+        [
+            _enq(1, "2026-12-09T01:00:00Z", ["m-1", "m-2"]),
+            {"at": "2026-12-09T01:10:00Z", "event": "start", "n": 1},
+            {
+                "at": "2026-12-09T01:20:00Z",
+                "event": "deferred",
+                "id": "m-1",
+                "n": 1,
+                "why": "red a",
+            },
+            {"at": "2026-12-09T01:21:00Z", "event": "landed", "id": "m-2", "n": 1},
+            _enq(2, "2026-12-09T02:00:00Z", ["m-1"]),
+            {"at": "2026-12-09T02:10:00Z", "event": "start", "n": 2},
+            {
+                "at": "2026-12-09T02:20:00Z",
+                "event": "deferred",
+                "id": "m-1",
+                "n": 2,
+                "why": "red b",
+            },
+            _enq(3, "2026-12-09T03:00:00Z", ["m-1", "m-3"]),
+            {"at": "2026-12-09T03:30:00Z", "event": "landed", "id": "m-3", "n": 3},
+        ],
+    )
+    s = _sink()
+    BT.slice_lease_history(s, p, SLICE_NOW)
+    text = "\n".join(s.lines)
+    assert "| m-1 | 2026-12-09T01:00:00Z | 3 | 2 | 0 | - | red b |" in text, text
+    # control: m-2 and m-3 landed after their last enqueue, so they are settled and not listed.
+    assert "| m-2 |" not in text
+    assert "| m-3 |" not in text
+    assert s.numbers["leases_unsettled"] == 1
+
+
+def test_lease_history_flags_an_enqueue_with_no_start_and_counts_later_starts(tmp_path) -> None:
+    p = _jsonl(
+        tmp_path / "q.jsonl",
+        [
+            _enq(5, "2026-12-09T12:00:00Z", ["m-7"]),
+            _enq(6, "2026-12-09T12:30:00Z", ["m-8"]),
+            {"at": "2026-12-09T13:00:00Z", "event": "start", "n": 6},
+            {"at": "2026-12-09T14:00:00Z", "event": "start", "n": 9},
+            _enq(9, "2026-12-09T13:50:00Z", ["m-9"]),
+        ],
+    )
+    s = _sink()
+    BT.slice_lease_history(s, p, SLICE_NOW)
+    text = "\n".join(s.lines)
+    assert "| 5 | m-7 | 180 min | 2 |" in text, text
+    # control: entry 6 started, entry 9 started, so neither is listed.
+    assert "| 6 |" not in text
+    assert "| 9 |" not in text
+    assert s.numbers["entries_never_started"] == 1
+
+
+def test_lease_history_reads_only_the_queue_log_and_is_registered_under_ten_seconds() -> None:
+    specs = {n: lim for n, _f, lim in BT.slice_specs(BT.main_checkout(), SLICE_NOW)}
+    assert specs["lease-history"] == 10.0
+    assert "lease-history" in BT.SOURCES
+    s = _sink()
+    BT.slice_lease_history(s, pathlib.Path("/nonexistent/q.jsonl"), SLICE_NOW)
+    assert "does not read" in "\n".join(s.lines)
+
+
+def test_table_numbers_come_from_the_expired_stuck_and_live_tables(monkeypatch, capsys) -> None:
+    now = datetime.datetime(2026, 12, 9, 8, 0, tzinfo=datetime.UTC)
+    BT.TABLE_NUMBERS.clear()
+    BT.print_expired_land(
+        "d778be9d",
+        [
+            _item("a1", "(d778be9d) x", ">", worker="land:d778be9d-840", until="2026-12-09T07:00Z"),
+            _item("a2", "(d778be9d) y", ">", worker="land:d778be9d-841", until="2026-12-09T06:00Z"),
+        ],
+        now,
+    )
+    assert BT.TABLE_NUMBERS["expired_land_leases"] == 2
+    BT.print_expired_land("d778be9d", [], now)
+    assert BT.TABLE_NUMBERS["expired_land_leases"] == 0
+    items = [
+        _item("s1", "writer CL-A-1", state=">", worker="land:d778be9d-9"),
+        _item("s2", "writer CL-B-1", state=">", worker="land:d778be9d-9"),
+        _item("s3", "writer CL-C-1", state=">", worker="land:d778be9d-10"),
+    ]
+    qstate = {"d778be9d-9": ("deferred", "x"), "d778be9d-10": ("deferred", "y")}
+    monkeypatch.setattr(
+        BT, "_hook", lambda _n: types.SimpleNamespace(running_leases=lambda: ({}, ""))
+    )
+    BT.print_stuck("d778be9d", items, qstate)
+    assert BT.TABLE_NUMBERS["stuck_items"] == 3
+    assert BT.TABLE_NUMBERS["stuck_leases"] == 2
+    BT.print_stuck("d778be9d", [], qstate)
+    assert (BT.TABLE_NUMBERS["stuck_items"], BT.TABLE_NUMBERS["stuck_leases"]) == (0, 0)
+    capsys.readouterr()
+    rows = [
+        {"target": "bench", "startable": 3, "state": "staffed", "note": ""},
+        {"target": "vm", "startable": 2, "state": "held", "note": ""},
+        {"target": "prod", "startable": 4, "state": "unstaffed", "note": ""},
+    ]
+    assert BT.startable_held(rows) == 6
+
+
+def test_gather_table_numbers_runs_the_table_printers_and_reads_boxes_done(monkeypatch) -> None:
+    def fake_live(_me, _sp, _t, _items, _now):
+        BT.TABLE_NUMBERS["startable_boxes_held"] = 5
+
+    monkeypatch.setattr(BT, "load_items", lambda: ([], ""))
+    monkeypatch.setattr(BT, "queue", lambda: ({"state": {}}, ""))
+    monkeypatch.setattr(BT, "latest_survey", lambda: ("p", "t"))
+    monkeypatch.setattr(BT, "print_live_targets", fake_live)
+    monkeypatch.setattr(
+        BT, "print_stuck", lambda *_a: BT.TABLE_NUMBERS.update(stuck_items=1, stuck_leases=1)
+    )
+    monkeypatch.setattr(
+        BT, "print_expired_land", lambda *_a: BT.TABLE_NUMBERS.update(expired_land_leases=2)
+    )
+    monkeypatch.setattr(
+        BT,
+        "progress",
+        lambda: (
+            [{"plan": "a", "done": "3", "total": "4"}, {"plan": "b", "done": "2", "total": "2"}],
+            "",
+        ),
+    )
+    got = BT.gather_table_numbers("d778be9d")
+    assert got == {
+        "startable_boxes_held": 5,
+        "stuck_items": 1,
+        "stuck_leases": 1,
+        "expired_land_leases": 2,
+        "boxes_done": 5,
+    }

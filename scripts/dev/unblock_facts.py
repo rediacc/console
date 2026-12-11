@@ -26,9 +26,11 @@ from __future__ import annotations
 import argparse
 import collections
 import concurrent.futures
+import contextlib
 import datetime
 import importlib
 import importlib.util
+import io
 import json
 import os
 import pathlib
@@ -1002,6 +1004,7 @@ def print_worktree_tables(me: str = "", got: tuple | None = None) -> None:
         queued, served = project(lrows, state, open_sigs)
         done_now = sum(int(r["done"]) for r in prog)
         total = sum(int(r["total"]) for r in prog)
+        TABLE_NUMBERS["boxes_done"] = done_now
         print(
             "| Plan | Done now | After the queue lands | After every unlanded worktree lands (do-not-land holds excluded) | Open then | Open boxes named |"
         )
@@ -1099,6 +1102,15 @@ def print_away() -> None:
     print()
 
 
+# Numbers the table sections record as they print, beside the raw slices' numbers: `print_slices` shows them in the change slice and `--mark-run` stores them.
+TABLE_NUMBERS: dict = {}
+
+
+def startable_held(rows: list[dict]) -> int:
+    """Startable live boxes on targets that are not staffed (held or unstaffed)."""
+    return sum(r["startable"] for r in rows if r["state"] != "staffed")
+
+
 def print_live_targets(me: str, survey_path: str, text: str, items, now) -> None:
     print("## Live targets")
     if not survey_path:
@@ -1114,6 +1126,7 @@ def print_live_targets(me: str, survey_path: str, text: str, items, now) -> None
         print("the staffing state could not be derived (%s: %s)" % (type(exc).__name__, exc))
         print()
         return
+    TABLE_NUMBERS["startable_boxes_held"] = startable_held(rows)
     print("| Target | Startable boxes | State | Item or reason |")
     print("|---|---|---|---|")
     for r in rows:
@@ -1485,6 +1498,8 @@ def print_stuck(me: str, items, state: dict) -> None:
             f"(running landings could not be read, so a lease a live batch covers may show as stuck: {problem})"
         )
     rows = stuck_rows(items, me, state, running)
+    TABLE_NUMBERS["stuck_items"] = len(rows)
+    TABLE_NUMBERS["stuck_leases"] = len({r["lease"] for r in rows})
     if not rows:
         print("none: no in-flight item waits on a deferred lease.")
         print()
@@ -1513,6 +1528,7 @@ def print_stuck(me: str, items, state: dict) -> None:
 def print_expired_land(me: str, items, now) -> None:
     print("## Land leases that expired")
     rows = expired_land_rows(items, me, now)
+    TABLE_NUMBERS["expired_land_leases"] = len(rows)
     if not rows:
         print("none: every `[>]` item leased to a land worktree holds a live lease.")
         print()
@@ -1582,6 +1598,7 @@ SOURCES = {
     "tasks-in-flight": "Tasks in flight",
     "blind-spot-history": "Blind-spot history",
     "land-queue-events": "Slice land-queue-events",
+    "lease-history": "Slice lease-history",
     "landing-logs": "Slice landing-logs",
     "hook-refusals": "Slice hook-refusals",
     "receipts": "Slice receipts",
@@ -1792,6 +1809,83 @@ def slice_land_queue_events(
     sink.out("raw tail (last %d lines):" % tail)
     for e in rows[-tail:]:
         sink.out("    " + cell(json.dumps(e, sort_keys=True), 240))
+
+
+def slice_lease_history(sink: Sink, path: pathlib.Path, now: datetime.datetime) -> None:
+    """From the land queue's event log only: each lease with no `landed` event after its last enqueue (first enqueue, enqueue, deferred and landed counts, last landed time, last deferral reason), then the queue entries enqueued and never started with their age and the batch starts since."""
+    try:
+        rows, _bad = _read_jsonl(sink, path)
+    except OSError as exc:
+        sink.out("%s does not read: %s" % (path, exc))
+        return
+    lease: dict[str, dict] = {}
+    entries: dict = {}
+    started: set = set()
+    starts: list[tuple[int, object]] = []  # (row index, entry n) of each start event
+    for i, e in enumerate(rows):
+        kind, n = e.get("event"), e.get("n")
+        if kind == "enqueue":
+            entries[n] = {"at": _event_at(e), "ids": list(e.get("ids") or ()), "idx": i}
+            for lid in e.get("ids") or ():
+                d = lease.setdefault(
+                    lid,
+                    {
+                        "first": _event_at(e),
+                        "enq": 0,
+                        "def": 0,
+                        "landed": 0,
+                        "last_landed": "",
+                        "why": "",
+                        "settled": False,
+                    },
+                )
+                d["enq"] += 1
+                d["settled"] = False
+        elif kind == "start":
+            started.add(n)
+            starts.append((i, n))
+        elif kind in ("deferred", "landed") and e.get("id") in lease:
+            d = lease[e["id"]]
+            if kind == "deferred":
+                d["def"] += 1
+                d["why"] = str(e.get("why") or "")
+            else:
+                d["landed"] += 1
+                d["last_landed"] = _event_at(e)
+                d["settled"] = True
+    open_ids = {k: v for k, v in lease.items() if not v["settled"]}
+    sink.out("Leases with no landed event after their last enqueue (%d):" % len(open_ids))
+    sink.out(
+        "| Lease | First enqueue | Enqueued | Deferred | Landed | Last landed | Last deferral reason |"
+    )
+    sink.out("|---|---|---|---|---|---|---|")
+    for lid, d in sorted(open_ids.items(), key=lambda kv: kv[1]["first"]):
+        sink.out(
+            "| %s | %s | %d | %d | %d | %s | %s |"
+            % (
+                lid,
+                d["first"],
+                d["enq"],
+                d["def"],
+                d["landed"],
+                d["last_landed"] or "-",
+                cell(d["why"] or "-", 100),
+            )
+        )
+    sink.numbers["leases_unsettled"] = len(open_ids)
+    never = {n: v for n, v in entries.items() if n not in started}
+    sink.out("")
+    sink.out("Queue entries enqueued and never started (%d):" % len(never))
+    sink.out("| Entry | Leases | Age | Batch starts since |")
+    sink.out("|---|---|---|---|")
+    for n, v in sorted(never.items(), key=lambda kv: kv[1]["idx"]):
+        age = _age_min(_iso(v["at"]), now)
+        since = sum(1 for idx, _n in starts if idx > v["idx"])
+        sink.out(
+            "| %s | %s | %s | %d |"
+            % (n, cell(" ".join(v["ids"]), 60), "? min" if age is None else "%d min" % age, since)
+        )
+    sink.numbers["entries_never_started"] = len(never)
 
 
 def slice_landing_logs(
@@ -2315,6 +2409,7 @@ def slice_specs(
     qlog = common / "rediacc-land-queue.jsonl"
     return [
         ("land-queue-events", lambda s: slice_land_queue_events(s, qlog, now), 10.0),
+        ("lease-history", lambda s: slice_lease_history(s, qlog, now), 10.0),
         ("landing-logs", lambda s: slice_landing_logs(s, common / "rediacc-land-queue"), 10.0),
         ("hook-refusals", lambda s: slice_hook_refusals(s, main / HOOK_LEDGER_REL, now, me), 25.0),
         ("receipts", lambda s: slice_receipts(s, trees, now), 10.0),
@@ -2335,6 +2430,24 @@ def gather_numbers(me: str = "") -> dict:
     for h in handles:
         numbers.update(collect(h)["numbers"])
     return numbers
+
+
+def gather_table_numbers(me: str) -> dict:
+    """The table sections' numbers (startable_boxes_held, stuck_items, stuck_leases, expired_land_leases, boxes_done), read now for `--mark-run`: the section printers run with their output discarded, so the numbers are the ones a printed run shows. A table that cannot be read leaves its numbers out."""
+    TABLE_NUMBERS.clear()
+    now = datetime.datetime.now(datetime.UTC)
+    items, ierr = load_items()
+    q, _qerr = queue()
+    survey_path, text = latest_survey()
+    with contextlib.redirect_stdout(io.StringIO()):
+        if me and not ierr:
+            print_live_targets(me, survey_path, text, items, now)
+            print_stuck(me, items, q.get("state", {}) if q else {})
+            print_expired_land(me, items, now)
+    prog, perr = progress()
+    if not perr:
+        TABLE_NUMBERS["boxes_done"] = sum(int(r["done"]) for r in prog)
+    return dict(TABLE_NUMBERS)
 
 
 def print_blindspot_history() -> None:
@@ -2368,6 +2481,7 @@ def print_slices(handles: list[dict], me: str) -> None:
         numbers.update(got["numbers"])
         print("\n".join(slice_text(got)))
         print()
+    numbers.update(TABLE_NUMBERS)
     print("## Slice change (the slice numbers now against the last run marked with --mark-run)")
     print("\n".join(change_lines(last_run(me), numbers)))
     print()
@@ -2457,7 +2571,11 @@ def main(argv: list[str] | None = None) -> int:
         if not a.me:
             print("--mark-run needs --me <session id or prefix>", file=sys.stderr)
             return 2
-        row = mark_run(a.me, numbers=gather_numbers(a.me[:8]), top_fix=" ".join(a.top_fix.split()))
+        row = mark_run(
+            a.me,
+            numbers={**gather_numbers(a.me[:8]), **gather_table_numbers(a.me[:8])},
+            top_fix=" ".join(a.top_fix.split()),
+        )
         print(
             "marked /unblock run at %s for %s with %d numbers"
             % (row["at"], row["me"], len(row.get("numbers") or ()))
