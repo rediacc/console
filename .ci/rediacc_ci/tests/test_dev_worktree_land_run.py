@@ -4615,6 +4615,29 @@ def test_batch_a_dirty_generator_input_defers_the_lease_that_would_regenerate(re
     assert runs() == [gate_ids("f2.txt")] * 2, runs()
 
 
+def test_batch_a_dirty_input_of_a_cascade_round_defers_the_lease(repo, tmp_path):
+    """Review 75aa50c5 follow-up: the pick changes only `first`'s input, round 2 would run `second` (it reads `first`'s output) and stop on the uncommitted `mid/dirty.txt`; the preflight read only the picks' direct inputs, so the lease landed with the generate step stopped."""
+    cascade_fixture(repo)
+    gates, _runs = fake_gates(tmp_path)
+    one = batch_lease(repo, "l1", {"src/in.txt": "lease\n"})
+    _write(repo, "mid/dirty.txt", "half-edited\n")
+    rc, lines = land_batch([one[0]], gates=gates)
+    assert rc == 1, lines
+    assert "stop: dirty generator input: mid/dirty.txt (lease l1)" in lines, lines
+    assert not any(line.startswith("step picks l1") for line in lines), lines
+    assert one[1].ran == [], lines
+
+
+def test_control_batch_a_clean_cascade_still_lands_the_lease(repo, tmp_path):
+    cascade_fixture(repo)
+    gates, _runs = fake_gates(tmp_path)
+    one = batch_lease(repo, "l1", {"src/in.txt": "lease\n"})
+    rc, lines = land_batch([one[0]], gates=gates)
+    assert rc == 0, lines
+    assert not any(line.startswith("stop: dirty generator input") for line in lines), lines
+    assert (repo / "out/doc.txt").read_text() == "gen:gen:lease\n"
+
+
 def test_batch_an_accept_command_runs_in_the_package_directory_of_the_lease(repo, tmp_path):
     """The accept command names a path relative to its package (`src/x.txt`), as a box's `npx vitest run src/...` does; it runs in the one package directory that holds the lease's changed file and that path."""
     _write(repo, "pkg/a/package.json", "{}\n")

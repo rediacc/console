@@ -3643,9 +3643,24 @@ def _console_paths(plan):
     return sorted(found)
 
 
+def _cascade_artifacts(live, paths):
+    """`_generator_artifacts` plus every artifact the later generate rounds reach: one that reads a tracked output of an artifact already chosen (`command-tree` feeding `cli-docs`), repeated until no new one joins, as `_generate` does round by round."""
+    chosen = _generator_artifacts(live, paths)
+    tracked = None
+    while True:
+        outputs = [g for a in chosen for g in a.get("outputs", [])]
+        if tracked is None and outputs:
+            tracked = git(live, "ls-files").stdout.splitlines()
+        moved = [p for p in tracked or [] if _matches(outputs, p)]
+        more = [a for a in _generator_artifacts(live, [*paths, *moved]) if a not in chosen]
+        if not more:
+            return chosen
+        chosen += more
+
+
 def _dirty_inputs(live, status, paths):
     """`(held, rewritten)` of the uncommitted paths of `status` that are inputs of an artifact a change of `paths` regenerates. `held` would stop the generate step after the picks; `rewritten` are the generator's own outputs among them (`_own_outputs`), which the generate step rewrites and commits, so they defer nothing."""
-    artifacts = _generator_artifacts(live, paths)
+    artifacts = _cascade_artifacts(live, paths)
     found = tuple(
         dict.fromkeys(
             p

@@ -125,8 +125,15 @@ def _collisions_eventually(repo, reader, attempts=COLLISION_ATTEMPTS, collide=No
     return total
 
 
+def _stale_then_plain_status(repo):
+    """Make every tracked file stat-dirty, then run a plain status: the status must refresh the index and so take index.lock on every read, not only when an add happened to leave a stale entry."""
+    for k in range(200):
+        (repo / ("f%d.txt" % k)).touch()
+    _plain_status(repo)
+
+
 def test_control_plain_status_still_collides(repo):
-    assert _collisions_eventually(repo, lambda: _plain_status(repo)) > 0
+    assert _collisions_eventually(repo, lambda: _stale_then_plain_status(repo)) > 0
 
 
 def test_control_the_collision_control_retries_a_batch_that_saw_none(repo):
