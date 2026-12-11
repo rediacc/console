@@ -131,7 +131,7 @@ PATTERNS: dict[str, dict[str, object]] = {
         "sample": "gh api -f 'labels[]=%s'" % SELFTEST_LABEL,
     },
     "search-filter": {
-        "find": re.compile(r"(?<![\w-])label:[A-Za-z0-9._-]+"),
+        "find": re.compile(r"(?<![\w.-])label:[A-Za-z0-9._-]+"),
         "capture": re.compile(r"^label:"),
         "strip": True,
         "sample": '--search "merged:>=X label:%s"' % SELFTEST_LABEL,
@@ -420,7 +420,7 @@ def selftest() -> int:
     THE FLOOR IS DERIVED from the pattern registry, so adding a consumption shape without a sample turns this red rather than quietly shrinking the suite.
     """
     decoy = "a bare mention of %s in prose, and nothing that consumes it" % SELFTEST_LABEL
-    floor = 2 * len(PATTERNS) + 7
+    floor = 2 * len(PATTERNS) + 8
     ctl = Controls("label-references", floor=floor)
 
     with tempfile.TemporaryDirectory() as tmp:
@@ -448,6 +448,15 @@ def selftest() -> int:
         )
         ctl.check(
             "search-filter ignores a `..._label:` citation", extract("search-filter", [sample]), []
+        )
+
+        # A TRANSLATION KEY IS NOT A FILTER. A baseline id such as `partner:badges.first_drill.label:title-case:First Drill` carries a `.label:` key segment, and with `.` allowed on the left of the search-filter pattern it read `title-case` as a label (2026-12-11). ASSEMBLED, for the same reason as the samples.
+        sample.write_text(
+            "partner:badges.first_drill." + "label:%s:First Drill\n" % SELFTEST_LABEL,
+            encoding="utf-8",
+        )
+        ctl.check(
+            "search-filter ignores a `.label:` key segment", extract("search-filter", [sample]), []
         )
 
         # BINARY FILES ARE INVISIBLE TO ugrep, so they must be invisible here.
