@@ -68,6 +68,8 @@ def _no_real_refresh_or_push(monkeypatch):
             raise AssertionError("no full check run here (%s)" % name)
 
     monkeypatch.setattr(lq, "default_refresh", no_refresh)
+    monkeypatch.setattr(lq, "default_floor", lambda _tree: (0, ""))
+    monkeypatch.setattr(lq, "default_canary", lambda _entry: (0, ""))
     monkeypatch.setattr(lq, "CiQuickPush", NoPush)
 
 
@@ -2457,3 +2459,98 @@ def test_a_twin_rebased_onto_a_grown_file_counts_as_reviewed(tmp_path):
     reviews.mkdir(parents=True)
     (reviews / ("%s.md" % reviewed)).write_text("Patch-Id: %s\n" % pid, encoding="utf-8")
     assert lq.reviewed_shas(main, [reviewed, twin]) == {reviewed, twin}
+
+
+def _lease_record(common, tmp_path, lease_id, agent="AG-" + "1"):
+    tree = tmp_path / "trees" / lease_id
+    tree.mkdir(parents=True)
+    record_dir = common / lq.RECORD_DIR
+    record_dir.mkdir(exist_ok=True)
+    (record_dir / ("%s.json" % lease_id)).write_text(
+        json.dumps({"path": str(tree), "base": {".": "0" * 40}, "agent": agent}), encoding="utf-8"
+    )
+    return tree
+
+
+def _extension_floor(tree):
+    """A floor that reads the lease's file the way the import-extension check does."""
+    text = (tree / "mod.ts").read_text(encoding="utf-8")
+    if "from './y'" in text:
+        return 1, "mod.ts: relative import './y' lacks its .js extension"
+    return 0, ""
+
+
+def test_a_lease_dropping_a_js_extension_is_deferred_with_the_floor_reason_and_a_clean_one_lands(
+    common, tmp_path
+):
+    bad = _lease_record(common, tmp_path, "a-1")
+    (bad / "mod.ts").write_text("import { y } from './y'\n", encoding="utf-8")
+    good = _lease_record(common, tmp_path, "b-1")
+    (good / "mod.ts").write_text("import { y } from './y.js'\n", encoding="utf-8")
+    runs = FakeRuns()
+    lq.enqueue(
+        common, ["a-1", "b-1"], "me", None, spawn=lambda _c: None, trailers=lambda _c, _i: []
+    )
+    assert lq.drain(common, runs.batch, runs.then, run_floor=_extension_floor) == 0
+    assert runs.calls == [["b-1"]], "only the clean lease reaches the batch"
+    why = lq.deferred_leases(common)["a-1"]["why"]
+    assert "floor red" in why
+    assert "lacks its .js extension" in why
+    assert "resume author agent AG-1" in why
+    assert "b-1" not in lq.deferred_leases(common)
+
+
+def test_control_a_floor_that_is_green_defers_nothing(common, tmp_path):
+    tree = _lease_record(common, tmp_path, "a-1")
+    (tree / "mod.ts").write_text("import { y } from './y.js'\n", encoding="utf-8")
+    runs = FakeRuns()
+    lq.enqueue(common, ["a-1"], "me", None, spawn=lambda _c: None, trailers=lambda _c, _i: [])
+    lq.drain(common, runs.batch, runs.then, run_floor=_extension_floor)
+    assert runs.calls == [["a-1"]]
+    assert lq.deferred_leases(common) == {}
+
+
+def test_a_red_seed_canary_stops_the_drainer_naming_the_breaking_pick(common):
+    runs = FakeRuns()
+    lq.enqueue(common, ["a-1"], "me", None, spawn=lambda _c: None)
+    lq.enqueue(common, ["b-1"], "other", None, spawn=lambda _c: None)
+    assert lq.drain(common, runs.batch, runs.then, run_canary=lambda _e: (2, "TS2307")) == 0
+    assert runs.calls == [["a-1"]], "the drainer stopped before the second entry"
+    text = (common / lq.LOG_DIR / lq.DRAINER_LOG).read_text()
+    assert "seed canary red after entry 1" in text
+    assert "breaking pick a-1" in text
+
+
+def test_control_a_green_seed_canary_lets_the_queue_go_on(common):
+    runs = FakeRuns()
+    lq.enqueue(common, ["a-1"], "me", None, spawn=lambda _c: None)
+    lq.enqueue(common, ["b-1"], "other", None, spawn=lambda _c: None)
+    lq.drain(common, runs.batch, runs.then, run_canary=lambda _e: (0, ""))
+    assert runs.calls == [["a-1"], ["b-1"]]
+
+
+def test_queue_keep_is_carried_per_lease_into_the_land_call(common, monkeypatch):
+    lq.enqueue(common, ["a-1", "a-2"], "me", None, spawn=lambda _c: None, keep=False)
+    n = lq.enqueue(common, ["k-1"], "me", None, spawn=lambda _c: None, keep=True)
+    entries = lq.fold(common)
+    assert "keep" not in entries[1]
+    assert entries[n]["keep"] == ["k-1"]
+    calls = []
+    monkeypatch.setattr(lq, "_run_land", lambda args, _e, _env, _out: calls.append(args) or 0)
+    entry = dict(entries[n], ids=["a-1", "k-1"], keep=["k-1"], root=str(common))
+    assert lq.default_batch(entry, common / "x.log") == 0
+    assert calls == [["--batch", "a-1"], ["k-1", "--keep"]]
+
+
+def test_control_without_keep_the_batch_carries_every_lease(common, monkeypatch):
+    calls = []
+    monkeypatch.setattr(lq, "_run_land", lambda args, _e, _env, _out: calls.append(args) or 0)
+    entry = {"ids": ["a-1", "a-2"], "me": "me", "root": str(common)}
+    lq.default_batch(entry, common / "x.log")
+    assert calls == [["--batch", "a-1", "a-2"]]
+
+
+def test_cmd_queue_takes_keep(common):
+    spawned = []
+    assert lq.cmd_queue(["--queue", "k-1", "--keep"], "me", common, spawn=spawned.append) == 0
+    assert lq.fold(common)[1]["keep"] == ["k-1"]

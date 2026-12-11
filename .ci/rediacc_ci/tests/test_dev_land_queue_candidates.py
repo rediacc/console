@@ -30,6 +30,8 @@ def _no_real_push(monkeypatch):
             raise AssertionError("no full check run here (%s)" % name)
 
     monkeypatch.setattr(lq, "CiQuickPush", NoPush)
+    monkeypatch.setattr(lq, "default_floor", lambda _tree: (0, ""))
+    monkeypatch.setattr(lq, "default_canary", lambda _entry: (0, ""))
 
 
 @pytest.fixture

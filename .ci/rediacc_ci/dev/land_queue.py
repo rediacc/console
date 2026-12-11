@@ -133,7 +133,10 @@ REFRESH_TIMEOUT = 1800
 FORWARDED_ENV_NAMES = ("CF_BREAK_GLASS", "COMMIT_POLICY_OK")
 FORWARDED_ENV_PREFIXES = ("REDIACC_ALLOW_",)
 THEN_TARGETS = ("vm", "bench", "hostinger")
-USAGE = "land --queue <lease id>... --me <prefix> [--repair <area>|all] [--then proof-cycle[:vm,bench,hostinger] [--task <id>]] | land --queue --status"
+FLOOR_TIMEOUT = 3600
+CANARY_TIMEOUT = 1800
+FLOOR_TAIL = 600
+USAGE = "land --queue <lease id>... --me <prefix> [--keep] [--repair <area>|all] [--then proof-cycle[:vm,bench,hostinger] [--task <id>]] | land --queue --status"
 
 
 class QueueRefusedError(Exception):
@@ -741,6 +744,7 @@ def enqueue(
     shared=None,
     resolved=None,
     empty=None,
+    keep=False,
 ):
     """Append one entry and start a drainer when none runs; returns its number. `repair` is the `--repair` area; `trailers(common, ids)` reads the leases' `Land-Repair:` areas (default `lease_repair_trailers`); `resolved(common, ids, me, root)` is the hand-resolution refusal (default `resolved_review_refusal`), and `shared(common, ids, root)` the shared-path warning lines (default `shared_path_warnings`), printed once the entry is queued. `empty(common, ids)` names the leases holding no unlanded commit (default `empty_leases`); one refuses the enqueue."""
     common = pathlib.Path(common)
@@ -817,6 +821,8 @@ def enqueue(
             event["task"] = task
         if repair is not None:
             event["repair"] = repair
+        if keep:
+            event["keep"] = list(ids)
         if repairs:
             event["repairs"] = sorted(repairs)
         event["env"] = forwarded_env_names()
@@ -837,6 +843,129 @@ def enqueue(
     return n
 
 
+def _tail(text, limit=FLOOR_TAIL):
+    """The last `limit` characters of `text` on one line."""
+    return " ".join((text or "").split())[-limit:]
+
+
+def lease_author(common, lease_id):
+    """The writer agent id of the lease's record (`agent`, the id its spawn-track item names), or ""."""
+    try:
+        record = json.loads(
+            (pathlib.Path(common) / RECORD_DIR / ("%s.json" % lease_id)).read_text(encoding="utf-8")
+        )
+    except (OSError, ValueError):
+        return ""
+    return str(record.get("agent") or "") if isinstance(record, dict) else ""
+
+
+def default_floor(tree):
+    """`(rc, output)` of `verify-changed.ts --changed` in the lease's own tree, whose change set it reads from the lease record (WC4), under the one-heavy-run wrapper."""
+    proc_ = subprocess.run(
+        [
+            sys.executable,
+            ".ci/rediacc_ci/dev/lease_weight.py",
+            "--heavy",
+            ".",
+            "npx",
+            "tsx",
+            "scripts/ci-runner/verify-changed.ts",
+            "--changed",
+        ],
+        cwd=str(tree),
+        capture_output=True,
+        text=True,
+        timeout=FLOOR_TIMEOUT,
+        check=False,
+    )
+    return proc_.returncode, proc_.stdout + proc_.stderr
+
+
+def default_canary(entry):
+    """`(rc, output)` of one `packages/shared` build in the queue's checkout; (0, "") where the checkout has no such package."""
+    shared = pathlib.Path(entry["root"]) / "packages" / "shared"
+    if not (shared / "package.json").is_file():
+        return 0, ""
+    proc_ = subprocess.run(
+        ["npm", "run", "build"],
+        cwd=str(shared),
+        capture_output=True,
+        text=True,
+        timeout=CANARY_TIMEOUT,
+        check=False,
+    )
+    return proc_.returncode, proc_.stdout + proc_.stderr
+
+
+def floor_reds(common, n, entry, run_floor, path):
+    """`{lease id: reason}` of the leases of `entry` whose changed paths fail the floor (WC4), each recorded as a `deferred` event of entry `n` and written to its log. The floor runs in the lease's tree before the batch, so only that lease is deferred; its reason carries the floor output and names the author agent to resume. A lease with no record or no tree has no floor here (the batch refuses it by name)."""
+    reds = {}
+    for lease_id in entry["ids"]:
+        try:
+            found = lease_tree_bases(common, lease_id)
+        except RuntimeError:
+            continue
+        if found is None or not found[0].is_dir():
+            continue
+        try:
+            rc, out = run_floor(found[0])
+        except (OSError, subprocess.SubprocessError) as exc:
+            rc, out = 1, "the floor could not run: %s" % exc
+        if rc == 0:
+            continue
+        author = lease_author(common, lease_id)
+        reds[lease_id] = "floor red (verify-changed rc=%d): %s; %s" % (
+            rc,
+            _tail(out),
+            "resume author agent %s with this output" % author
+            if author
+            else "no author agent is recorded",
+        )
+    with _flock(pathlib.Path(common) / QUEUE_LOCK):
+        for lease_id, why in reds.items():
+            _append(
+                common,
+                {
+                    "event": "deferred",
+                    "n": n,
+                    "id": lease_id,
+                    "why": why,
+                    "prepick": False,
+                    "at": _now(),
+                },
+            )
+    with open(path, "a", encoding="utf-8") as out:
+        for lease_id, why in reds.items():
+            out.write("floor-red: lease %s %s\n" % (lease_id, why))
+    return reds
+
+
+def shared_touchers(common, ids):
+    """The leases among `ids` whose commits change a path under `packages/shared/`, read before the batch while their trees exist."""
+    found = []
+    for lease_id in ids:
+        try:
+            paths_ = lease_paths(common, lease_id)
+        except RuntimeError:
+            continue
+        if paths_ and any(p.startswith("packages/shared/") for p in paths_):
+            found.append(lease_id)
+    return found
+
+
+def _run_land(args, entry, env, out):
+    """One `./run.sh worktree land <args> --all --me <session>`, output to the entry's log; its rc."""
+    return subprocess.run(
+        ["./run.sh", "worktree", "land", *args, "--all", "--me", entry["me"]],
+        cwd=entry["root"],
+        env=env,
+        stdout=out,
+        stderr=subprocess.STDOUT,
+        stdin=subprocess.DEVNULL,
+        check=False,
+    ).returncode
+
+
 def default_batch(entry, path):
     """The existing `land --batch <ids> --all --me <session>`, output to the entry's log."""
     env, missing = entry_env(entry)
@@ -854,25 +983,16 @@ def default_batch(entry, path):
                 % ", ".join(missing)
             )
             out.flush()
-        proc = subprocess.run(
-            [
-                "./run.sh",
-                "worktree",
-                "land",
-                "--batch",
-                *entry["ids"],
-                "--all",
-                "--me",
-                entry["me"],
-            ],
-            cwd=entry["root"],
-            env=env,
-            stdout=out,
-            stderr=subprocess.STDOUT,
-            stdin=subprocess.DEVNULL,
-            check=False,
-        )
-    return proc.returncode
+        keep = [i for i in entry["ids"] if i in set(entry.get("keep") or ())]
+        batch = [i for i in entry["ids"] if i not in keep]
+        rc = 0
+        if batch:
+            rc = _run_land(["--batch", *batch], entry, env, out)
+        # A kept lease lands alone (`land <id> --all --me <me> --keep`: no gc, then a refresh), after the batch.
+        for lease_id in keep:
+            one = _run_land([lease_id, "--keep"], entry, env, out)
+            rc = rc or one
+    return rc
 
 
 def default_then(entry, path):
@@ -2246,6 +2366,36 @@ class _RestartCheck:
             self.waiting_named = False
 
 
+def _seed_canary(n, entry, rc, path, touching, run_canary):
+    """After a batch landed something, one `packages/shared` build in the queue's checkout (WC4). A red returns the drainer-log line that stops the drainer, naming the breaking pick: the landed leases that changed `packages/shared`, else every lease the batch landed. "" when nothing landed or the build is green."""
+    try:
+        text = pathlib.Path(path).read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        text = ""
+    landed, _deferred = batch_outcome(text, entry["ids"], rc)
+    if not landed:
+        return ""
+    try:
+        crc, out = run_canary(entry)
+    except (OSError, subprocess.SubprocessError) as exc:
+        crc, out = 1, "the canary could not run: %s" % exc
+    if crc == 0:
+        return ""
+    with open(path, "a", encoding="utf-8") as log_out:
+        log_out.write("seed canary rc=%d\n" % crc)
+    named = [i for i in landed if i in touching] or landed
+    return (
+        "seed canary red after entry %d (packages/shared build rc=%d): breaking pick %s of %s; the drainer stops: %s"
+        % (
+            n,
+            crc,
+            ", ".join(named),
+            ", ".join(landed),
+            _tail(out),
+        )
+    )
+
+
 def drain(
     common,
     run_batch=default_batch,
@@ -2258,6 +2408,8 @@ def drain(
     sleep=time.sleep,
     clock=time.monotonic,
     stage_linger=None,
+    run_floor=None,
+    run_canary=None,
 ):
     """Take the entries in order until the queue is empty; with the queue empty, a lease deferred for staged changes is queued again once every index its refusal named reads clean, and while one still waits on a stage git reads as present the drainer stays up, polling every `STAGE_POLL_S` seconds (`sleep`, `clock`) for at most `stage_linger` seconds (default `stage_linger_s()`) since the wait began, so the lease lands without a hand requeue once the stage is committed (worklist a43284ad); returns 0, or 1 when another drainer holds the lock.
     Between entries it re-executes itself when its code changed (`_RestartCheck`); `identity` and `reexec` are the seams for that. After each batch the pick conflicts are refreshed (`_retry_conflicts`, `run_refresh` default `default_refresh`), an open area holding a deferred lease with no repair in flight is read again on the tip and its green gates close (`_recheck_held_areas`, whose closure requeues the leases it released), a lease held on an open area whose brief names a file it changes is tried as that area's repair (`_try_repair_candidates`, `run_gates` default `default_candidate_gates`), and a green marker with nothing open starts the full check run and push (`_dispatch_ci_push`, `ci_push` default a `CiQuickPush`)."""
@@ -2265,6 +2417,8 @@ def drain(
     run_refresh = default_refresh if run_refresh is None else run_refresh
     run_gates = default_candidate_gates if run_gates is None else run_gates
     ci_push = CiQuickPush() if ci_push is None else ci_push
+    run_floor = default_floor if run_floor is None else run_floor
+    run_canary = default_canary if run_canary is None else run_canary
     _log_dir(common).mkdir(parents=True, exist_ok=True)
     workers: list[Any] = []
     with _flock(common / DRAINER_LOCK, blocking=False, patience=DRAINER_LOCK_PATIENCE) as held:
@@ -2322,9 +2476,13 @@ def drain(
                 flagged_repairs={
                     i: e["repair"] for e in group if e.get("repair") for i in e["ids"]
                 },
+                keep=sorted({i for e in group for i in e.get("keep") or ()}),
             )
+            reds = floor_reds(common, n, batch_entry, run_floor, path)
+            batch_entry["ids"] = [i for i in batch_entry["ids"] if i not in reds]
+            touching = shared_touchers(common, batch_entry["ids"])
             try:
-                rc = run_batch(batch_entry, path)
+                rc = run_batch(batch_entry, path) if batch_entry["ids"] else 1
             except (OSError, subprocess.SubprocessError) as exc:
                 rc = 255
                 with open(path, "a", encoding="utf-8") as out:
@@ -2359,6 +2517,10 @@ def drain(
                     n,
                     batch_started_clean=_reached_picks(deferred),
                 )
+            canary = _seed_canary(n, batch_entry, rc, path, touching, run_canary)
+            if canary:
+                _drainer_log(common, canary)
+                break
             _retry_conflicts(common, n, batch_entry, deferred, run_refresh)
             if _recheck_held_areas(common, batch_entry, run_gates):
                 with _flock(common / QUEUE_LOCK):
@@ -2455,7 +2617,7 @@ def common_dir(root):
 def cmd_queue(args, me, common, spawn=_spawn_drainer):
     """The `--queue` arm of `land`: `args` still holds `--queue` and the rest, `me` was taken out by the caller."""
     rest = [a for a in args if a != "--queue"]
-    then, task, repair, tail = None, None, None, []
+    then, task, repair, tail, keep = None, None, None, [], False
     it = iter(rest)
     for arg in it:
         if arg == "--repair":
@@ -2468,6 +2630,8 @@ def cmd_queue(args, me, common, spawn=_spawn_drainer):
             if not then or then.startswith("-"):
                 log.error("--then takes proof-cycle or proof-cycle:<targets>")
                 return 1
+        elif arg == "--keep":
+            keep = True
         elif arg == "--task":
             task = next(it, "")
             if not task or task.startswith("-"):
@@ -2485,7 +2649,7 @@ def cmd_queue(args, me, common, spawn=_spawn_drainer):
         return 0
     if flags:
         log.error(
-            "--queue takes lease ids, --me, --repair, --then, --task and nothing else; got %s"
+            "--queue takes lease ids, --me, --keep, --repair, --then, --task and nothing else; got %s"
             % " ".join(flags)
         )
         return 1
@@ -2496,7 +2660,7 @@ def cmd_queue(args, me, common, spawn=_spawn_drainer):
         log.error("--queue takes one or more lease ids: %s" % USAGE)
         return 1
     try:
-        n = enqueue(common, ids, me, then, spawn=spawn, task=task, repair=repair)
+        n = enqueue(common, ids, me, then, spawn=spawn, task=task, repair=repair, keep=keep)
     except QueueRefusedError as exc:
         log.error("refused: %s" % exc)
         return 1
