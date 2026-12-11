@@ -64,7 +64,7 @@ async function getJson(
 }
 
 function fallback(provider: CatalogProvider, reason: string): ProviderCatalog {
-  return { ...FALLBACK_CATALOGS[provider], source: 'fallback', fallbackReason: reason };
+  return { ...structuredClone(FALLBACK_CATALOGS[provider]), source: 'fallback', fallbackReason: reason };
 }
 
 /**
@@ -96,7 +96,7 @@ export async function fetchProviderCatalog(
             regions: s.regions && s.regions.length > 0 ? [...new Set(s.regions)] : undefined,
           })
         )
-      : FALLBACK_CATALOGS[provider].sizes;
+      : structuredClone(FALLBACK_CATALOGS[provider].sizes);
     const images: CatalogImage[] = desc.images
       ? parseList(await getJson(fetchImpl, desc.base, desc.images.url, headers), desc.images)
       : [];
@@ -108,13 +108,14 @@ export async function fetchProviderCatalog(
   }
 }
 
-/** True when the size is offered in the region. A size whose regions the source does not list counts as offered; an unknown size does not. */
+/** True when the size is offered in the region. A size whose regions the source does not list counts as offered; an unknown size or region does not. */
 export function sizeOfferedInRegion(
   provider: CatalogProvider,
   size: string,
   region: string,
   catalog: ProviderCatalog = FALLBACK_CATALOGS[provider]
 ): boolean {
+  if (!catalog.regions.some((r) => r.id === region)) return false;
   const entry = catalog.sizes.find((s) => s.id === size);
   if (!entry) return false;
   return entry.regions === undefined || entry.regions.includes(region);

@@ -129,4 +129,21 @@ describe('provider catalogs', () => {
       expect(cat.sizes.map((x) => x.id)).toContain(reg.defaults[reg.sizeAttr]);
     }
   });
+
+  it('rejects a region the catalog does not list (f4abefd5.1)', () => {
+    expect(sizeOfferedInRegion('aws', 't3.medium', 'sa-east-1')).toBe(false);
+    expect(sizeOfferedInRegion('hetzner', 'cx32', 'nowhere')).toBe(false);
+    expect(sizeOfferedInRegion('hetzner', 'cx32', 'fsn1')).toBe(true);
+  });
+
+  it('returns copies so a caller cannot mutate the fallback lists (f4abefd5.2)', async () => {
+    const before = FALLBACK_CATALOGS.contabo.sizes.length;
+    const f: FetchLike = async () => ({ ok: true, status: 200, json: async () => ({ data: [{ imageId: 'x' }] }) });
+    const live = await fetchProviderCatalog('contabo', { credentials: { token: 't' }, fetchImpl: f });
+    live.sizes.push({ id: 'junk' });
+    const fb = await fetchProviderCatalog('hetzner', { fetchImpl: offline });
+    fb.regions.push({ id: 'junk' });
+    expect(FALLBACK_CATALOGS.contabo.sizes.length).toBe(before);
+    expect(FALLBACK_CATALOGS.hetzner.regions.some((r) => r.id === 'junk')).toBe(false);
+  });
 });
