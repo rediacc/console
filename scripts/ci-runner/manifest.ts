@@ -7631,8 +7631,13 @@ export const GATES: readonly GateSpec[] = [
     paths: ['scripts/ci-runner/**', '.ci/config/gate-costs.json'],
     pathsOrigin: 'declared',
     leaves: [
+      'scripts/ci-runner/__tests__/gate-timeout.test.ts',
       'scripts/ci-runner/__tests__/host-memory.test.ts',
+      'scripts/ci-runner/__tests__/lease-client-record.test.ts',
       'scripts/ci-runner/__tests__/lease-seed.test.ts',
+      'scripts/ci-runner/__tests__/pid-alive-quick-clone.test.ts',
+      'scripts/ci-runner/__tests__/pid-alive-runtmp.test.ts',
+      'scripts/ci-runner/__tests__/run-events-lease.test.ts',
       'scripts/ci-runner/__tests__/trace-receipt.test.ts',
       'scripts/ci-runner/__tests__/verify-changed.test.ts',
       'scripts/ci-runner/run.ts',

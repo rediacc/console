@@ -60,6 +60,8 @@ NAME_RE = re.compile(r"^test[-_].*\.(py|sh|ts)$")
 # TSX CONTROL HARNESSES. `scripts/__tests__/*.control.ts` and `*.test.ts` are named `<subject>.control.ts`, not `test-*`, so the `test[-_]*` pattern above never saw them: `git-listing-maxbuffer.control.ts` sat wired to nothing until it was added to check-standalone-selftests.ts by hand. They are judged by a different route, since no pytest root collects them: a manifest entry names the
 # file, or a non-comment line in package.json, a TypeScript source under `scripts/` (the SELFTESTS table, a gate that imports its control) or a vitest config names it. Vitest never runs at the repository root, so a file is not reached just by sitting where a vitest include could glob it.
 SCRIPT_TEST_DIRS = ("scripts/__tests__",)
+# EVERY `__tests__` folder under this root is scanned too, not only the one above: `scripts/gates/__tests__` and `scripts/ci-runner/__tests__` (ten `*.test.ts` files) were invisible to this gate while it read a single hard-coded folder. Discovered rather than listed, so a new `scripts/<x>/__tests__` is judged the day it appears.
+SCRIPT_TEST_ROOT = "scripts"
 SCRIPT_NAME_RE = re.compile(r"^.+\.(control|test)\.ts$|^.+\.control\.test\.ts$")
 SCRIPT_REF_DIRS = ("package.json", "scripts", ":(glob)**/vitest.config.*")
 
@@ -246,13 +248,25 @@ def discover():
     return sorted(out)
 
 
+def script_test_dirs():
+    """SCRIPT_TEST_DIRS plus every `__tests__` folder under SCRIPT_TEST_ROOT (node_modules skipped), as repo-relative posix paths."""
+    dirs = set(SCRIPT_TEST_DIRS)
+    root = REPO / SCRIPT_TEST_ROOT
+    if root.is_dir():
+        for p in root.rglob("__tests__"):
+            rel = p.relative_to(REPO)
+            if p.is_dir() and "node_modules" not in rel.parts:
+                dirs.add(rel.as_posix())
+    return sorted(dirs)
+
+
 def discover_script_tests():
-    """The tsx control harnesses under SCRIPT_TEST_DIRS (the files `discover()` cannot see by name)."""
-    out: list[pathlib.Path] = []
-    for d in SCRIPT_TEST_DIRS:
+    """The tsx control harnesses under every script test folder (the files `discover()` cannot see by name)."""
+    out: set[pathlib.Path] = set()
+    for d in script_test_dirs():
         base = REPO / d
         if base.is_dir():
-            out.extend(p for p in base.rglob("*") if p.is_file() and SCRIPT_NAME_RE.match(p.name))
+            out.update(p for p in base.rglob("*") if p.is_file() and SCRIPT_NAME_RE.match(p.name))
     return sorted(out)
 
 
@@ -526,7 +540,7 @@ def check_script_tests(toks):
     if not files:
         print(
             "✗ discovered ZERO control files under %s -- the glob is broken, and a green here "
-            "would mean nothing." % ", ".join(SCRIPT_TEST_DIRS)
+            "would mean nothing." % ", ".join(script_test_dirs())
         )
         return 1, 0
     orphans, reached = [], 0
@@ -550,7 +564,7 @@ def check_script_tests(toks):
     if orphans:
         print(
             "✗ control file(s) under %s that nothing CI runs reaches:\n"
-            % ", ".join(SCRIPT_TEST_DIRS)
+            % ", ".join(script_test_dirs())
         )
         for rel, outside in orphans:
             print("  %s" % rel)
@@ -565,7 +579,7 @@ def check_script_tests(toks):
         return 1, reached
     print(
         "✓ all %d control file(s) under %s are reached by a manifest entry or a non-comment mention"
-        % (len(files), ", ".join(SCRIPT_TEST_DIRS))
+        % (len(files), ", ".join(script_test_dirs()))
     )
     return 0, reached
 

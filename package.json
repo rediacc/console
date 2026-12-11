@@ -92,7 +92,7 @@
     "check:ci-native-rebuild": "tsx scripts/gates/check-native-rebuild.ts --selftest && tsx scripts/gates/check-native-rebuild.ts",
     "check:ci-hook-integrity": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.hook_integrity",
     "check:ci-trap-registry": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.trap_registry",
-    "check:ci-runner-selftest": "tsx scripts/ci-runner/run.ts --selftest && tsx scripts/ci-runner/__tests__/verify-changed.test.ts && tsx scripts/ci-runner/__tests__/lease-seed.test.ts && tsx scripts/ci-runner/__tests__/host-memory.test.ts && tsx scripts/ci-runner/__tests__/trace-receipt.test.ts",
+    "check:ci-runner-selftest": "tsx scripts/ci-runner/run.ts --selftest && tsx scripts/ci-runner/__tests__/verify-changed.test.ts && tsx scripts/ci-runner/__tests__/lease-seed.test.ts && tsx scripts/ci-runner/__tests__/host-memory.test.ts && tsx scripts/ci-runner/__tests__/trace-receipt.test.ts && tsx scripts/ci-runner/__tests__/gate-timeout.test.ts && tsx scripts/ci-runner/__tests__/lease-client-record.test.ts && tsx scripts/ci-runner/__tests__/pid-alive-quick-clone.test.ts && tsx scripts/ci-runner/__tests__/pid-alive-runtmp.test.ts && tsx scripts/ci-runner/__tests__/run-events-lease.test.ts",
     "check:ci-lockfile": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.lockfile",
     "install:natives": "npm rebuild ssh2 cpu-features esbuild --foreground-scripts --ignore-scripts=false",
     "check:ci-overrides-reasons": "tsx scripts/gates/check-overrides-reasons.ts",

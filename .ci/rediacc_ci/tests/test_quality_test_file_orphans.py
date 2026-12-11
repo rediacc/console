@@ -1,0 +1,71 @@
+"""Discovery breadth of `.ci/rediacc_ci/quality/test_file_orphans.py`: the tsx control scan covers EVERY `scripts/**/__tests__` folder, not only `scripts/__tests__`.
+
+The gap this pins: `scripts/gates/__tests__` and `scripts/ci-runner/__tests__` were never read, and five `*.test.ts` files there ran nowhere. Both directions: an unwired file in a nested `__tests__` folder is an orphan, a wired one is reached, and a `node_modules` copy is not a subject.
+"""
+
+from __future__ import annotations
+
+import subprocess
+
+from rediacc_ci.quality import test_file_orphans as ORPHANS
+
+
+def _tree(tmp_path, monkeypatch, files):
+    for rel, text in files.items():
+        p = tmp_path / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text, encoding="utf-8")
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "add", "-A"], cwd=tmp_path, check=True)
+    monkeypatch.setattr(ORPHANS, "REPO", tmp_path)
+
+
+def test_nested_tests_folder_orphan_is_reported(tmp_path, monkeypatch, capsys):
+    _tree(
+        tmp_path,
+        monkeypatch,
+        {
+            "scripts/__tests__/a.control.ts": "// c\n",
+            "scripts/gates/__tests__/x.test.ts": "// c\n",
+            "scripts/ci-runner/__tests__/y.test.ts": "// c\n",
+            "package.json": '{"scripts":{"t":"tsx scripts/__tests__/a.control.ts"}}\n',
+        },
+    )
+    assert ORPHANS.check_script_tests({"x"})[0] == 1
+    out = capsys.readouterr().out
+    assert "scripts/gates/__tests__/x.test.ts" in out
+    assert "scripts/ci-runner/__tests__/y.test.ts" in out
+    assert "scripts/__tests__/a.control.ts\n" not in out
+
+
+def test_nested_tests_folder_wired_is_reached(tmp_path, monkeypatch, capsys):
+    _tree(
+        tmp_path,
+        monkeypatch,
+        {
+            "scripts/gates/__tests__/x.test.ts": "// c\n",
+            "scripts/ci-runner/__tests__/y.test.ts": "// c\n",
+            "scripts/gates/check-x.ts": "import './__tests__/x.test.ts'\n",
+            "package.json": '{"scripts":{"t":"tsx scripts/ci-runner/__tests__/y.test.ts"}}\n',
+        },
+    )
+    assert ORPHANS.check_script_tests({"x"})[0] == 0
+    assert "all 2 control file(s)" in capsys.readouterr().out
+
+
+def test_node_modules_tests_folder_is_not_a_subject(tmp_path, monkeypatch):
+    _tree(
+        tmp_path,
+        monkeypatch,
+        {
+            "scripts/__tests__/a.control.ts": "// c\n",
+            "scripts/node_modules/pkg/__tests__/z.test.ts": "// c\n",
+        },
+    )
+    assert ORPHANS.script_test_dirs() == ["scripts/__tests__"]
+
+
+def test_real_tree_discovers_the_nested_folders():
+    dirs = ORPHANS.script_test_dirs()
+    assert "scripts/gates/__tests__" in dirs
+    assert "scripts/ci-runner/__tests__" in dirs
