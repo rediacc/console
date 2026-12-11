@@ -300,6 +300,25 @@ def test_the_report_contract_names_floor_red_first_and_the_resumed_chain() -> No
     assert "to its author by `SendMessage`" in text
 
 
+PB = wlfix.import_wl("wl_planbox")
+
+_SAMPLE_TICK = "TICK PLAN-x.md#0123abcd done commits=abc1234 landed=all owed=-\n  close: nothing\n"
+_SAMPLE_EVIDENCE = "FLOOR verify-changed rc=0\nRED-FIRST test_a rc=1 at abc1234\nGREEN rc=0 at def5678\nCONTEXT 80k\nNEXT-OK yes\n"
+
+
+def test_a_sample_report_without_floor_is_classed_partial_and_with_it_done() -> None:
+    """The report grammar of writers-now.md, parsed: a done TICK without FLOOR is partial, the same report with the evidence lines stays done."""
+    no_floor = _SAMPLE_EVIDENCE.replace("FLOOR verify-changed rc=0\n", "") + _SAMPLE_TICK
+    assert [r.state for r in PB.parse_tick(no_floor)] == ["partial"]
+    assert [r.state for r in PB.parse_tick(_SAMPLE_EVIDENCE + _SAMPLE_TICK)] == ["done"]
+    assert PB.parse_floor(_SAMPLE_EVIDENCE)["context"] == 80000
+
+
+def test_a_sample_report_without_red_first_is_classed_partial() -> None:
+    no_red = "FLOOR verify-changed rc=0\nNEXT-OK yes\n" + _SAMPLE_TICK
+    assert [r.state for r in PB.parse_tick(no_red)] == ["partial"]
+
+
 # ---- WN2: the cadence check ----------------------------------------------------
 
 PS = wlfix.import_wl("wl_prscope")
