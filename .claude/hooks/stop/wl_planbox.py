@@ -30,6 +30,7 @@ import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+from typing import cast
 
 TRAILER_KEY = "Plan-Box"
 GRAMMAR = "Plan-Box: <PLAN-file>.md#<sig8> clauses=<C1,C2,...|all>  or  Plan-Box: none -- <reason, at least 12 characters>"
@@ -960,6 +961,7 @@ def note_wait(root, note, *, now, items=None, rows=None, lease_tip=None, open_si
             status, why = "waiting", "item #%s has not moved" % want
     elif kind == "box":
         m = _UNBLOCKER_BOX_RE.match(ref.rsplit("/", 1)[-1])
+        m = cast("re.Match[str]", m)
         plan, sig = m.group("plan"), m.group("sig")
         if open_sigs_of is not None:
             sigs = open_sigs_of(plan)
@@ -1035,7 +1037,7 @@ def parse_evidence_notes(text):
         m = _TICK_LINE_RE.match(raw)
         if not m or m.group("state") not in TICK_NOTE_STATE:
             continue
-        got = {}
+        got: dict[str, str] = {}
         for nxt in lines[i + 1 :]:
             e = _EVIDENCE_LINE_RE.match(nxt)
             if not e:
