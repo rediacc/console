@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-11T14:50:18.330Z",
+  "generatedAt": "2026-12-11T16:50:27.162Z",
   "legs": [
     {
       "index": 1,
@@ -712,6 +712,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_project_dir_fallback.py",
         "pytest:.claude/rediacc_hooks/tests/test_refresh_pr_body_plan_call.py",
         "pytest:.claude/rediacc_hooks/tests/test_runningscript_target.py",
+        "pytest:.claude/rediacc_hooks/tests/test_shellscan_subst_name.py",
         "pytest:.claude/rediacc_hooks/tests/test_stop_hook_edit_check.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_add_id_only.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_apply_ticks_submodule.py",
