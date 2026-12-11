@@ -1,0 +1,11 @@
+// PLAN-settings-ui-gates.md SU8b, ruling R1 (agent/programs/settings-ui/02-decisions.md): a native `<input type="checkbox">` in the account portal outside components/ui/** is a duplicated primitive. Matches the `type` attribute whose value is the literal checkbox in any quote or brace form; the attribute value text the plugin sees starts at `=`, hence the leading `.*`. Scoped in biome.json to private/account/web/src/** minus components/ui/** and tests; the still-unmigrated files are listed there as exclusions with their BLOCKER: reason in docs/agent-reference/suppressions.md, and the settings-ui migration batches drain that list.
+language js
+
+jsx_attribute($name, $value) where {
+    $name <: r"^type$",
+    $value <: r".*[\"'`]checkbox[\"'`].*",
+    register_diagnostic(
+        span = $value,
+        message = "Raw checkbox in the account portal. Use the shared Checkbox primitive (components/ui/checkbox.tsx, PLAN-settings-ui-components.md SU4), or Switch from components/ui/switch.tsx for an on/off setting."
+    )
+}
