@@ -126,6 +126,29 @@ def test_a_symlink_is_skipped_and_its_target_is_not(tmp_path: pathlib.Path) -> N
     assert ec.scan(tmp_path, ["real.ts"], set()) == [("NEWLINE", "real.ts")]
 
 
+def test_newline_exemptions_cover_only_package_and_content_addressed_paths(
+    tmp_path: pathlib.Path,
+) -> None:
+    """A program's package/ copy and the content-addressed fixture objects may lack a final newline; a sibling file may not, and the exemption does not hide a BOM or CRLF."""
+    exempt = [
+        "agent/programs/p/package/spec.md",
+        "packages/cli/src/services/server/ai/__tests__/fixtures/objects/abc123",
+    ]
+    caught = [
+        "agent/programs/p/README.md",
+        "agent/programs/p/state/inv.json",
+        "packages/cli/src/services/server/ai/__tests__/fixtures/other.json",
+    ]
+    for name in exempt + caught:
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_bytes(b"x = 1;")
+    bad = "agent/programs/p/package/crlf.md"
+    (tmp_path / bad).write_bytes(b"x = 1;\r\n")
+    found = ec.scan(tmp_path, exempt + caught + [bad], set())
+    assert [p for k, p in found if k == "NEWLINE"] == caught
+    assert ("CRLF", bad) in found
+
+
 def test_selftest_is_green() -> None:
     assert ec.selftest() == 0
 

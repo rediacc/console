@@ -1,10 +1,7 @@
 {
   "advisory check": {
     "purpose": "Checks which repositories on a machine are affected by a curated advisory.",
-    "for": [
-      "is this setup affected by this advisory",
-      "check the repos against an advisory"
-    ],
+    "for": ["is this setup affected by this advisory", "check the repos against an advisory"],
     "notFor": [],
     "questions": [
       "is this setup affected by this advisory",
@@ -13,9 +10,7 @@
       "scan repositories for an advisory",
       "which of the repos does this advisory hit"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Checks which repositories on a machine are affected by a curated advisory.",
     "cliOnly": null,
     "sources": [
@@ -32,10 +27,7 @@
   },
   "advisory list": {
     "purpose": "Lists the curated advisories, one row each with its id and title.",
-    "for": [
-      "what advisories are there",
-      "list security advisories"
-    ],
+    "for": ["what advisories are there", "list security advisories"],
     "notFor": [],
     "questions": [
       "what advisories are there",
@@ -44,9 +36,7 @@
       "are there any known advisories",
       "which advisories exist"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Lists the curated advisories, one row each with its id and title.",
     "cliOnly": null,
     "sources": [
@@ -63,10 +53,7 @@
   },
   "advisory show": {
     "purpose": "Shows one curated advisory in full: what it covers and what to do.",
-    "for": [
-      "show this advisory",
-      "what does advisory say"
-    ],
+    "for": ["show this advisory", "what does advisory say"],
     "notFor": [],
     "questions": [
       "show this advisory",
@@ -75,9 +62,7 @@
       "read the advisory details",
       "what is the fix for this advisory"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Shows one curated advisory in full: what it covers and what to do.",
     "cliOnly": null,
     "sources": [

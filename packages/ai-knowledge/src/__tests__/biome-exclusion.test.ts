@@ -21,10 +21,14 @@ function flaggedLines(): number[] {
     copyFileSync(SCHEMA, join(dir, 'schema.ts'));
     let out = '';
     try {
-      execFileSync(join(ROOT, 'node_modules/.bin/biome'), ['lint', `--config-path=${dir}`, join(dir, 'schema.ts')], {
-        encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'pipe'],
-      });
+      execFileSync(
+        join(ROOT, 'node_modules/.bin/biome'),
+        ['lint', `--config-path=${dir}`, join(dir, 'schema.ts')],
+        {
+          encoding: 'utf8',
+          stdio: ['ignore', 'pipe', 'pipe'],
+        }
+      );
     } catch (e) {
       const err = e as { stdout?: string; stderr?: string };
       out = `${err.stdout ?? ''}${err.stderr ?? ''}`;

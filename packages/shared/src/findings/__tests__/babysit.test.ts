@@ -181,10 +181,34 @@ describe('babysitter producers and subject HMAC', () => {
 describe('babysitter advisory producer (DT9)', () => {
   const scan = {
     verdicts: [
-      { repo: 'shop', container: 'web', advisoryId: 'CVE-1', component: 'nginx', verdict: 'exposed' },
-      { repo: 'shop', container: 'db', advisoryId: 'CVE-1', component: 'postgres', verdict: 'vulnerable-unreachable' },
-      { repo: 'shop', container: 'cache', advisoryId: 'CVE-2', component: 'redis', verdict: 'unknown' },
-      { repo: 'shop', container: 'app', advisoryId: 'CVE-2', component: 'node', verdict: 'unaffected' },
+      {
+        repo: 'shop',
+        container: 'web',
+        advisoryId: 'CVE-1',
+        component: 'nginx',
+        verdict: 'exposed',
+      },
+      {
+        repo: 'shop',
+        container: 'db',
+        advisoryId: 'CVE-1',
+        component: 'postgres',
+        verdict: 'vulnerable-unreachable',
+      },
+      {
+        repo: 'shop',
+        container: 'cache',
+        advisoryId: 'CVE-2',
+        component: 'redis',
+        verdict: 'unknown',
+      },
+      {
+        repo: 'shop',
+        container: 'app',
+        advisoryId: 'CVE-2',
+        component: 'node',
+        verdict: 'unaffected',
+      },
     ],
   };
 
@@ -198,7 +222,10 @@ describe('babysitter advisory producer (DT9)', () => {
     expect(out.every((f) => f.fix === undefined)).toBe(true);
     expect(() => findingsFromAdvisoryScan('garbage', 'm1')).toThrow(/without a verdicts list/);
     expect(() =>
-      findingsFromAdvisoryScan({ verdicts: [{ repo: 'a', container: 'b', verdict: 'bogus' }] }, 'm1')
+      findingsFromAdvisoryScan(
+        { verdicts: [{ repo: 'a', container: 'b', verdict: 'bogus' }] },
+        'm1'
+      )
     ).toThrow(/verdict/);
   });
 
@@ -222,6 +249,8 @@ describe('babysitter advisory producer (DT9)', () => {
       },
     });
     expect(bad.sources).not.toContain('advisory');
-    expect(bad.failures).toEqual([{ source: 'advisory', machine: 'm1', error: 'scan unavailable' }]);
+    expect(bad.failures).toEqual([
+      { source: 'advisory', machine: 'm1', error: 'scan unavailable' },
+    ]);
   });
 });

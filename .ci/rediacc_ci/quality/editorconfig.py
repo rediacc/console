@@ -77,6 +77,12 @@ TEXT_EXTENSIONS_RE = (
 # The one extension exempted from the three byte-exact checks. Hash sidecars are generated, single-line and deliberately newline-free.
 HASH_SUFFIX = ".hash"
 
+# Paths exempt from the final-newline check, each for a reason a newline would break. A program's `package/` folder is a byte-for-byte copy of an outside brief (.claude/commands/intake.md step 3; prose-style-rules.json exempts it the same way). A content-addressed fixture object is named by the sha256 of its bytes, so a trailing newline changes the name it must carry. Only the final-newline check is skipped, so a BOM or CRLF in these paths is still reported.
+NEWLINE_EXEMPT_RE = re.compile(
+    r"^(agent/programs/[^/]+/package/"
+    r"|packages/cli/src/services/server/ai/__tests__/fixtures/objects/)"
+)
+
 # How many paths go into one `file` invocation. xargs sizes its batches by the kernel's argument limit; the exact number is invisible in the result because the awk classifier strips `file`'s padding, so a round number is honest here rather than a reverse-engineered ARG_MAX.
 BATCH = 2000
 
@@ -187,7 +193,7 @@ def scan(root: pathlib.Path, paths_list: list[str], binary: set[str]) -> list[tu
         if not data:
             continue
 
-        if not data.endswith(b"\n"):
+        if not data.endswith(b"\n") and not NEWLINE_EXEMPT_RE.match(path):
             findings.append(("NEWLINE", path))
         if data.startswith(b"\xef\xbb\xbf"):
             findings.append(("BOM", path))

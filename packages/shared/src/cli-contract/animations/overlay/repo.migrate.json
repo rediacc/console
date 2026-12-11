@@ -12,45 +12,28 @@
       "titleKey": "console.animations.repoMigrate.steps.prepare.title",
       "detailKey": "console.animations.repoMigrate.steps.prepare.detail",
       "emits": [],
-      "internal": [
-        "config",
-        "ssh_connect",
-        "renet_provision",
-        "machine_verify",
-        "license"
-      ]
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify", "license"]
     },
     {
       "id": "bulk",
       "titleKey": "console.animations.repoMigrate.steps.bulk.title",
       "detailKey": "console.animations.repoMigrate.steps.bulk.detail",
-      "emits": [
-        "snapshot",
-        "transfer"
-      ],
-      "internal": [
-        "renet_run",
-        "preseed"
-      ],
+      "emits": ["snapshot", "transfer"],
+      "internal": ["renet_run", "preseed"],
       "progress": "bytes"
     },
     {
       "id": "stop",
       "titleKey": "console.animations.repoMigrate.steps.stop.title",
       "detailKey": "console.animations.repoMigrate.steps.stop.detail",
-      "emits": [
-        "compose_down"
-      ],
+      "emits": ["compose_down"],
       "internal": []
     },
     {
       "id": "delta",
       "titleKey": "console.animations.repoMigrate.steps.delta.title",
       "detailKey": "console.animations.repoMigrate.steps.delta.detail",
-      "emits": [
-        "snapshot",
-        "transfer"
-      ],
+      "emits": ["snapshot", "transfer"],
       "internal": [],
       "progress": "bytes"
     },
@@ -58,42 +41,28 @@
       "id": "unmount",
       "titleKey": "console.animations.repoMigrate.steps.unmount.title",
       "detailKey": "console.animations.repoMigrate.steps.unmount.detail",
-      "emits": [
-        "docker_stop",
-        "luks_unmount"
-      ],
+      "emits": ["docker_stop", "luks_unmount"],
       "internal": []
     },
     {
       "id": "cutover",
       "titleKey": "console.animations.repoMigrate.steps.cutover.title",
       "detailKey": "console.animations.repoMigrate.steps.cutover.detail",
-      "emits": [
-        "cutover_complete"
-      ],
+      "emits": ["cutover_complete"],
       "internal": []
     },
     {
       "id": "start",
       "titleKey": "console.animations.repoMigrate.steps.start.title",
       "detailKey": "console.animations.repoMigrate.steps.start.detail",
-      "emits": [
-        "luks_mount",
-        "docker_daemon",
-        "compose_up",
-        "dns",
-        "cert_sync",
-        "service_urls"
-      ],
+      "emits": ["luks_mount", "docker_daemon", "compose_up", "dns", "cert_sync", "service_urls"],
       "internal": []
     },
     {
       "id": "cleanup",
       "titleKey": "console.animations.repoMigrate.steps.cleanup.title",
       "detailKey": "console.animations.repoMigrate.steps.cleanup.detail",
-      "emits": [
-        "repo_delete"
-      ],
+      "emits": ["repo_delete"],
       "internal": []
     }
   ],
