@@ -32,6 +32,7 @@ export const GLOBAL_OPTIONS: readonly {
   { long: 'proxy', valueTaking: true },
   { long: 'license-region', valueTaking: true },
   { long: 'accept-terms', valueTaking: false },
+  { long: 'allow-stored-key', valueTaking: false },
   { long: 'background', short: 'b', valueTaking: false },
   { long: 'help', short: 'h', valueTaking: false },
   { long: 'version', short: 'V', valueTaking: false },
