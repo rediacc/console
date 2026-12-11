@@ -43,6 +43,8 @@ def _repo(root: pathlib.Path, lock: list[dict[str, object]]) -> pathlib.Path:
     # import-drift (a --quick step) refuses a tree that lists no TypeScript or JavaScript file as VACUOUS, so the fixture carries one.
     files["filler/mod.ts"] = "export {};\n"
     files.update({f"filler/f{i}.txt": "x" for i in range(20)})
+    # import-drift refuses a clone listing no TypeScript or JavaScript file as VACUOUS, so the fixture carries one that imports nothing.
+    files["filler/tool.ts"] = "export const x = 1;\n"
     files[".ci/policy/record-paths.json"] = json.dumps({"version": 1, "records": []}) + "\n"
     files["scripts/ci-runner/gates.lock.json"] = json.dumps(lock, indent=2) + "\n"
     for rel, text in files.items():
