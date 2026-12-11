@@ -320,10 +320,19 @@ _CONTEXT_RE = re.compile(r"^\s*CONTEXT\s+(\d+(?:\.\d+)?)\s*([kK]?)\s*$", re.MULT
 _NEXT_OK_RE = re.compile(r"^\s*NEXT-OK\s+(yes|no)\s*$", re.MULTILINE)
 
 
+def _red_class(red):
+    """`none`, `seen` (the test failed first, rc != 0), `passed` (rc=0: the test never was red) or None."""
+    if not red:
+        return None
+    if red.group("none"):
+        return "none"
+    return "seen" if int(red.group("rc")) != 0 else "passed"
+
+
 def parse_floor(body):
     """The verification-floor lines of one writer report (`.claude/commands/writers-now.md`, the report section).
 
-    Returns a dict: `floor_rc` (int or None), `red_first` (`"none"`, `"seen"` or None), `green` (bool), `context` (tokens as an int, or None) and `next_ok` (`"yes"`, `"no"` or None). A template line with a placeholder (`rc=<n>`) matches nothing, so the brief's own example never counts as evidence.
+    Returns a dict: `floor_rc` (int or None), `red_first` (`"none"`, `"seen"`, `"passed"` for a RED-FIRST at rc=0, or None), `green` (bool), `context` (tokens as an int, or None) and `next_ok` (`"yes"`, `"no"` or None). A template line with a placeholder (`rc=<n>`) matches nothing, so the brief's own example never counts as evidence.
     """
     text = body or ""
     floor = _FLOOR_RE.search(text)
@@ -332,7 +341,7 @@ def parse_floor(body):
     nxt = _NEXT_OK_RE.search(text)
     return {
         "floor_rc": int(floor.group(1)) if floor else None,
-        "red_first": None if not red else ("none" if red.group("none") else "seen"),
+        "red_first": _red_class(red),
         "green": bool(_GREEN_RE.search(text)),
         "context": None if not ctx else int(float(ctx.group(1)) * (1000 if ctx.group(2) else 1)),
         "next_ok": nxt.group(1) if nxt else None,
@@ -349,6 +358,8 @@ def floor_missing(body):
         out.append("FLOOR verify-changed rc=%d" % f["floor_rc"])
     if f["red_first"] is None:
         out.append("no `RED-FIRST` line")
+    elif f["red_first"] == "passed":
+        out.append("RED-FIRST rc=0: the test passed before the change, so it was never red")
     elif f["red_first"] == "seen" and not f["green"]:
         out.append("RED-FIRST seen but no `GREEN rc=0 at <sha>` line")
     return out

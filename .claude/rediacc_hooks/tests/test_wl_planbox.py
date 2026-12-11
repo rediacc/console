@@ -539,3 +539,10 @@ def test_parse_floor_reads_context_and_next_ok() -> None:
         "next_ok": "yes",
     }
     assert P.parse_floor("CONTEXT 120000\nNEXT-OK no\n")["context"] == 120000
+
+
+def test_a_red_first_at_rc_zero_is_not_a_seen_red() -> None:
+    body = _FLOOR + "RED-FIRST test_a rc=0 at abc1234\nGREEN rc=0 at def5678\n" + _TICK_DONE
+    assert P.parse_floor(body)["red_first"] == "passed"
+    assert any("never red" in m for m in P.floor_missing(body))
+    assert [r.state for r in P.parse_tick(body)] == ["partial"]
