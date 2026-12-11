@@ -18,8 +18,9 @@ WHY = "touches the open area %s (gate(s) check:ci-gate-argv)" % AREA
 class FakeQueue:
     AREA_HOLD_RE = LQ._land_queue().AREA_HOLD_RE
 
-    def __init__(self, trailers):
+    def __init__(self, trailers, entries=None):
         self.trailers = trailers
+        self.entries = entries or {}
 
     def deferred_leases(self, _common):
         return {"L-1078": {"why": WHY}}
@@ -28,7 +29,7 @@ class FakeQueue:
         return {AREA}
 
     def fold(self, _common):
-        return {}
+        return self.entries
 
     def lease_repair_trailers(self, _common, ids):
         return set(self.trailers.get(ids[0], ()))
@@ -54,4 +55,26 @@ def test_a_dead_land_covers_nothing(monkeypatch, tmp_path):
 
 def test_a_live_land_of_another_area_covers_nothing(monkeypatch, tmp_path):
     found = _run(monkeypatch, tmp_path, alive=True, trailers={"L-1364": ["pkg:other"]})
+    assert [row[:2] for row in found] == [("L-1078", AREA)], found
+
+
+def _queued(monkeypatch, tmp_path, *, state, trailers):
+    entries = {1355: {"ids": ["L-1387"], "state": state}}
+    monkeypatch.setattr(LQ, "_land_queue", lambda: FakeQueue(trailers, entries))
+    return LQ.area_deferred([{"id": "L-1078"}], tmp_path)
+
+
+def test_a_queued_lease_carrying_the_trailer_covers_its_area_without_repair_tag(
+    monkeypatch, tmp_path
+):
+    assert _queued(monkeypatch, tmp_path, state="pending", trailers={"L-1387": [AREA]}) == []
+
+
+def test_a_finished_entry_covers_nothing(monkeypatch, tmp_path):
+    found = _queued(monkeypatch, tmp_path, state="done", trailers={"L-1387": [AREA]})
+    assert [row[:2] for row in found] == [("L-1078", AREA)], found
+
+
+def test_a_queued_lease_without_the_trailer_covers_nothing(monkeypatch, tmp_path):
+    found = _queued(monkeypatch, tmp_path, state="pending", trailers={"L-1387": []})
     assert [row[:2] for row in found] == [("L-1078", AREA)], found

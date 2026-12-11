@@ -177,6 +177,24 @@ def direct_repair_areas(lq, common):
     return areas
 
 
+def queued_trailer_areas(lq, common):
+    """The areas (and `all`) a queued or running entry's leases repair by their `Land-Repair:` trailers (`lq.lease_repair_trailers`), whether or not the entry was queued with `--repair`: `./run.sh worktree land --queue <lease>` on a repair lease records no `repairs` when the lease was already queued, and `repair_entries` then never saw it (live case 2026-12-11: area plan:PLAN-settings-ui-gates.md, repair lease d778be9d-1387 pending in an untagged entry, the stop ordered a repair of the wrong lease). Git runs per queued lease; callers ask only once a lease is deferred behind an open area."""
+    areas = set()
+    seen = set()
+    for _n, entry in sorted(lq.fold(common).items()):
+        if entry.get("state") == "done" or "batch_rc" in entry:
+            continue
+        for lease_id in entry.get("ids") or ():
+            if lease_id in seen:
+                continue
+            seen.add(lease_id)
+            try:
+                areas.update(lq.lease_repair_trailers(common, [lease_id]))
+            except (RuntimeError, OSError):
+                continue
+    return areas
+
+
 def covered(rows, common):
     """`{lease id: why}` of the `rows` the land queue already attends to, so no second landing or repair is ordered beside it: an entry whose batch has not run or still runs while the drainer lives (`pending`/`running`), a deferral recorded for a hold (`HELD_DEFERRAL`), a deferral behind an open area a repair entry is pending or running for (worklist #e56c7d4e: the stop ordered `--repair family:ci-i18n` beside `1000 pending d778be9d-1155 repairs family:ci-i18n`), and a deferral behind an area the green marker no longer holds open, which the drainer queues again after its next batch and whose `--repair` the enqueue refuses.
     A finished lease with no entry, a dead drainer, or any other deferral (an open area with no repair in flight, a pick conflict, uncommitted work, a dependency) is not covered: nothing attends to it."""
@@ -189,7 +207,9 @@ def covered(rows, common):
         if hit:
             held_on[row["id"]] = hit.group(1)
     repairs = repair_entries(lq, common) if held_on else {}
-    direct = direct_repair_areas(lq, common) if held_on else set()
+    direct = (
+        direct_repair_areas(lq, common) | queued_trailer_areas(lq, common) if held_on else set()
+    )
     opened = lq.open_areas(common) if held_on else set()
     out = {}
     for row in rows:
@@ -208,7 +228,10 @@ def covered(rows, common):
             continue
         repair = repairs.get(area) or repairs.get(_REPAIR_ALL)
         if repair is None and {area, _REPAIR_ALL} & direct:
-            out[lease_id] = "deferred behind %s; a hand-run landing is repairing it" % area
+            out[lease_id] = (
+                "deferred behind %s; a landing or queued lease repairs it by its Land-Repair trailer"
+                % area
+            )
         elif repair is not None:
             out[lease_id] = "deferred behind %s; repair entry %d (%s) is %s for it" % (
                 area,
@@ -243,7 +266,7 @@ def area_deferred(rows, common):
         ):
             continue
         if direct is None:
-            direct = direct_repair_areas(lq, common)
+            direct = direct_repair_areas(lq, common) | queued_trailer_areas(lq, common)
         if not ({hit.group(1), _REPAIR_ALL} & direct):
             gates = AREA_GATES_RE.search(why)
             out.append((str(row["id"]), hit.group(1), gates.group(1) if gates else ""))
