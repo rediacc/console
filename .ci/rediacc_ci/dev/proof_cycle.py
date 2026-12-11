@@ -264,7 +264,7 @@ def collect_boxes(tree, targets):
                 continue
             rel = path.relative_to(tree).as_posix()
             deploy = check.deploy if check else ""
-            phases = frozenset()
+            phases: frozenset[str] = frozenset()
             if check is not None:
                 admitted = LT.row_surfaces(check.surfaces, check, accept.target)
                 phases = LT.ladder_phases(admitted, check)
@@ -450,7 +450,7 @@ def _module_tail(tree, module, *args):
         text=True,
         errors="replace",
     ) as proc:
-        for line in proc.stdout:
+        for line in proc.stdout or ():
             sys.stderr.write(line)
             if line.strip():
                 last = line.strip()
@@ -1216,7 +1216,7 @@ def provision_outcome(provisions):
 
 def reason_lines(name, red, kind="red"):
     """One `<kind> <name> <n> box(es): <reason> [<sigs>]` line per distinct reason of `red` (`(sig, reason)` pairs), in first-seen order; `kind` is `red` or `held`."""
-    by_reason = {}
+    by_reason: dict[Any, list[Any]] = {}
     for sig, why in red:
         by_reason.setdefault(why, []).append(sig)
     return [
@@ -1342,7 +1342,7 @@ def _target_lane(target, boxes, ctx, gate):
     names = (["provision:%s" % target] if renet else []) + [name]
 
     def body():
-        provisions = [] if renet else None
+        provisions: list[Any] | None = [] if renet else None
         result = run_target(target, boxes, ctx, gate, provisions)
         out = [("provision:%s" % target, provision_outcome(provisions))] if renet else []
         return [*out, (name, result)]
@@ -1490,7 +1490,8 @@ def _preflight(ctx, boxes, vm_asked):
     """`(Outcome, boxes to run, unadmitted ladders)`, before anything is deployed: the boxes no run can verify are held, and the VM ladder of every other box is judged over the snapshot tree."""
     held = [b for b in boxes if b.deploy == LT.UNRECORDED]
     rest = [b for b in boxes if b.deploy != LT.UNRECORDED]
-    memo, ladders = {}, {}
+    memo: dict[Any, Any] = {}
+    ladders: dict[Any, Any] = {}
     for box in rest:
         key = (box.plan, box.check, box.target)
         if key not in memo:
@@ -1854,7 +1855,7 @@ def _lines_after_freeze(ctx, outcome, boxes, targets, task, emit, live, live_nam
 
 
 def parse(args):
-    opts = {"me": None, "at": None, "targets": None, "task": None, "pr_head": None}
+    opts: dict[str, Any] = {"me": None, "at": None, "targets": None, "task": None, "pr_head": None}
     rest = list(args)
     while rest:
         arg = rest.pop(0)

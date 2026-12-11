@@ -14,6 +14,7 @@ import pathlib
 import subprocess
 import sys
 import time
+from typing import Any
 
 from rediacc_ci import log, paths
 from rediacc_ci.dev import git_bounded, land_phase, land_preflight, lease_dirty, lease_slim
@@ -97,7 +98,7 @@ def _pair(tree, olds, news):
     pairs = {}
     left = list(news)
     for subject in (True, False):
-        fresh = {}
+        fresh: dict[Any, Any] = {}
         for sha in left:
             fresh.setdefault(_identity(tree, sha, subject), []).append(sha)
         for sha in olds:
@@ -155,13 +156,14 @@ def _resolved_file(root, lease_id):
 def _record_resolved(root, lease_id, changed, replayed):
     """Write `<git-common-dir>/rediacc-land-resolved/<lease>.json` for a refresh that changed commits by hand. An existing record is never removed here: only a review, read by the land queue, retires its demand. Each of its rows whose `new` commit this refresh replayed again (`replayed`, old sha to new sha or None) names the replay, the commit that will land, and the rows of `changed` it does not hold yet join it. A record left as it was is not rewritten. A record that cannot be read raises `ValueError`, so it is never overwritten with fewer rows."""
     path = _resolved_file(root, lease_id)
-    rows = []
+    rows: list[Any] = []
     if path.is_file():
         doc = json.loads(path.read_text(encoding="utf-8"))
-        rows = doc.get("changed") if isinstance(doc, dict) else None
-        if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
+        read = doc.get("changed") if isinstance(doc, dict) else None
+        if not isinstance(read, list) or not all(isinstance(row, dict) for row in read):
             message = "%s holds no `changed` list of rows" % path
             raise ValueError(message)
+        rows = read
     kept = [
         dict(row, new=replayed[row["new"]]) if row.get("new") in replayed else row for row in rows
     ]
@@ -179,10 +181,10 @@ def _settle_by_table(root, key, tree):
     """Settle the conflicts of the rebase stopped in `tree` through the land resolver table, the way a landing's picks are (`land_run.resolve_pick`), and continue the rebase after each commit. Returns `(old shas settled by a rule, lines naming what no rule settled)`; the lines are empty when the rebase finished."""
     ctx = land_run.Context(live=root)
     runner = land_run.Runner(_say)
-    settled = []
+    settled: list[Any] = []
     while _rebasing(tree) and _conflicts(tree):
         sha = spike.out(tree, "rev-parse", "-q", "--verify", "REBASE_HEAD")
-        lines = []
+        lines: list[Any] = []
         result = land_run.resolve_pick(tree, key, runner, ctx, lines.append)
         if not result:
             return settled, lines or ["%s: the resolver table could not settle the conflict" % key]
@@ -527,7 +529,7 @@ def refresh(root, lease_id, mode=""):
     # A stopped tree holds the settled paths staged, which is the work `_continue` commits, and the console lists that submodule as changed for as long as it is stopped; neither is a dirty lease.
     stopped_keys = {key for key, tree, *_ in targets if resumed and _rebasing(tree)}
     waived = []
-    settles = []
+    settles: list[Any] = []
     for key, tree, _store, _old, _new in targets:
         if key in stopped_keys:
             rows = _strays(tree, stopped_keys, settles if mode == RESOLVE else None)

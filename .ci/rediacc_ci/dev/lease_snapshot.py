@@ -120,7 +120,7 @@ def read_hold(main, lease_id):
 
 def _changed(repos, commits):
     """Sorted repo-relative paths the unlanded `commits` ({repo: [sha]}) touch; `repos` maps a repo key to its tree."""
-    out = set()
+    out: set[str] = set()
     for repo, shas in commits.items():
         tree = repos.get(repo)
         if not tree or not shas:

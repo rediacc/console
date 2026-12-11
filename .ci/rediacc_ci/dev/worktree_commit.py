@@ -10,6 +10,7 @@ from __future__ import annotations
 import os
 import re
 import sys
+from typing import Any
 
 from rediacc_ci import log
 from rediacc_ci.dev import git_bounded
@@ -154,7 +155,7 @@ def _group(cwd, targets):
         key=len,
         reverse=True,
     )
-    by_repo = {}
+    by_repo: dict[Any, Any] = {}
     for t in targets:
         rel = os.path.normpath(t)
         owner = next((s for s in subs if rel == s or rel.startswith(s + os.sep)), "")

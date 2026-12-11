@@ -38,7 +38,7 @@ from __future__ import annotations
 import json
 import re
 from types import MappingProxyType
-from typing import TYPE_CHECKING, NamedTuple
+from typing import TYPE_CHECKING, Any, NamedTuple
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -548,7 +548,7 @@ def group_areas(
     findings = findings or {}
     by_gate, _loose = attribute(new_red, leases, selects, own)
     by_id = {lease.id: lease for lease in leases}
-    grouped = {}
+    grouped: dict[Any, Any] = {}
     for gate in sorted(set(new_red)):
         owners = [by_id[i] for i in by_gate.get(gate, ())]
         files = sorted(
@@ -662,7 +662,7 @@ RECORD_STATE_GATES = frozenset({"check:ci-review-resolutions"})
 def blocked(leases, open_delta, selects, items=None) -> dict:
     """`{lease id: line}` of the leases the red limit holds back. A lease touches an open area when a path of it sits under a `pkg:` area's directory, when a `Plan-Box:` trailer of it names a `plan:` area's file, or when its paths select a gate that is open, whatever the area's kind; the land passes `own_selects` as `selects`, so a global input such as `gates.lock.json` holds a lease only behind a gate that declares it. A gate of `RECORD_STATE_GATES` holds nothing, and an area whose open gates are all such gates holds no lease by any of the three. `items` is `{area: repair item}`, named in the line."""
     items = items or {}
-    by_area = {}
+    by_area: dict[Any, Any] = {}
     for gate, area in open_delta.items():
         if gate in RECORD_STATE_GATES:
             continue
@@ -803,7 +803,8 @@ def link_block(link: Link, out, links) -> str:
 
 def _stable_order(nodes, needs):
     """`(ordered, stuck)`: `nodes` with every node after the nodes it needs, otherwise in the order given; `stuck` are the nodes of a cycle and the nodes behind one."""
-    ordered, left = [], list(nodes)
+    ordered: list[Any] = []
+    left = list(nodes)
     while left:
         ready = next((n for n in left if not (needs(n) & set(left)) - {n}), None)
         if ready is None:

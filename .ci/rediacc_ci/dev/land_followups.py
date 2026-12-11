@@ -18,7 +18,7 @@ import pathlib
 import shlex
 import sys
 import tempfile
-from typing import NamedTuple
+from typing import Any, NamedTuple
 
 # worktree_land_run imports this module back; each reads the other only at call time.
 from rediacc_ci.dev import git_bounded, worktree_land_run
@@ -168,7 +168,7 @@ def _repo_state(root, rel):
 
 def _snapshot(root, paths):
     """Dirty path -> its state, so a second change to an already dirty output shows: the file's bytes, None when the path is gone, and for a dirty directory (a submodule, or an untracked nested git repository that status collapses to one `dir/` entry) the full state of that repository (`_repo_state`). Untracked plain directories are listed file by file; any other unreadable path raises RuntimeError."""
-    out = {}
+    out: dict[str, Any] = {}
     for rel in _dirty(root, paths):
         path = pathlib.Path(root) / rel
         if not os.path.lexists(path):

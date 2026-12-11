@@ -27,7 +27,7 @@ import sys
 import tempfile
 import time
 from types import MappingProxyType
-from typing import TYPE_CHECKING, NamedTuple
+from typing import TYPE_CHECKING, Any, NamedTuple
 
 from rediacc_ci.dev import land_delta
 
@@ -329,7 +329,7 @@ def run_jobs(live, base, jobs, only, parallel, timeout, one=solo_one) -> dict:
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=parallel) as pool:
         pending = list(jobs)
-        running = {}
+        running: dict[Any, Any] = {}
         while pending or running:
             while pending and slots:
                 job, slot = pending.pop(0), slots.pop(0)

@@ -26,7 +26,7 @@ import subprocess
 import sys
 import tempfile
 import time
-from typing import NamedTuple
+from typing import Any, NamedTuple
 
 from rediacc_ci import log, paths
 from rediacc_ci.core import host_slots
@@ -743,7 +743,13 @@ def _default_owner():
 
 def _parse(args):
     """`{"name": ..., "owner": ..., "tree": ...}`, or None after an error line (D4: anything else is refused)."""
-    values = {"name": "", "owner": "", "tree": "", "at_committed": False, "boxes": []}
+    values: dict[str, Any] = {
+        "name": "",
+        "owner": "",
+        "tree": "",
+        "at_committed": False,
+        "boxes": [],
+    }
     rest = list(args)
     while rest:
         arg = rest.pop(0)
@@ -813,10 +819,6 @@ def cmd_lease(args):
     sys.stdout.write(path + "\n")
     sys.stdout.flush()
     return 0
-
-
-def _stamp():
-    return datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def declared_boxes(root, specs):
@@ -3675,7 +3677,10 @@ def _collected_as_landed(root, lease_id):
 
 def _by_commit_problem(root, by):
     """ "" when `by` (`commit:<sha>`) is an ancestor of the live HEAD and carries a pick record or a land batch mark, else the refusal."""
-    sha = BY_COMMIT_RE.match(by).group(1)
+    matched = BY_COMMIT_RE.match(by)
+    if matched is None:
+        return "%s is not a commit:<sha> reference" % by
+    sha = matched.group(1)
     full = _git_out(root, "rev-parse", "--verify", "--quiet", sha + "^{commit}")
     if not full:
         return "--by %s names no commit of this checkout" % by

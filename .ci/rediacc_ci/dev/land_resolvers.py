@@ -19,6 +19,7 @@ import shlex
 import sys
 import tempfile
 from dataclasses import dataclass
+from typing import Any
 
 from rediacc_ci import paths
 from rediacc_ci.dev import git_bounded
@@ -373,7 +374,8 @@ def _unquote(value):
 
 def _proof_entries(lines, side):
     """`{id: (fields, raw lines)}` of a block-style `proofs:` list, in order; `fields` compares with the YAML quotes dropped."""
-    entries, current = {}, None
+    entries: dict[Any, Any] = {}
+    current = None
     for line in lines:
         text = line.rstrip("\r\n")
         start, field = PROOF_ID.match(text), PROOF_FIELD.match(text)
@@ -651,7 +653,11 @@ def ts_insertions(base, ours, theirs, path):
         text = merged.decode("utf-8")
     except UnicodeDecodeError:
         return Stop("%s: not UTF-8 text" % path)
-    out, state, head, mid, pick = [], "clean", [], [], []
+    out: list[Any] = []
+    state = "clean"
+    head: list[Any] = []
+    mid: list[Any] = []
+    pick: list[Any] = []
     for line in text.splitlines(keepends=True):
         if state == "clean":
             if line.startswith("<<<<<<< "):

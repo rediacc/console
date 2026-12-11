@@ -19,6 +19,7 @@ import os
 import pathlib
 import re
 import time
+from typing import Any
 
 from rediacc_ci.dev import git_bounded
 
@@ -38,7 +39,8 @@ class LockVerdict:
 
 def live_git_pids(checkout):
     """PIDs of `git` processes whose cwd is inside `checkout`; empty when /proc cannot be read."""
-    found, root = [], str(pathlib.Path(checkout).resolve())
+    found: list[Any] = []
+    root = str(pathlib.Path(checkout).resolve())
     try:
         entries = os.listdir("/proc")
     except OSError:

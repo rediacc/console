@@ -13,6 +13,7 @@ import pathlib
 import shutil
 import subprocess
 import sys
+from typing import Any
 
 from rediacc_ci import log, paths
 from rediacc_ci.core import gh_retry
@@ -438,7 +439,7 @@ MAP_GIT_TIMEOUT = 4
 
 def read_claude_procs(proc_root="/proc", limit=MAP_PROC_LIMIT):
     """`[(pid, cwd)]` for each live `claude` process, read from `proc_root` (read-only, at most `limit` entries, an unreadable entry skipped)."""
-    found = []
+    found: list[Any] = []
     try:
         names = os.listdir(proc_root)
     except OSError:
