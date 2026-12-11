@@ -1095,9 +1095,10 @@ def _checked(ctx):
 
 
 def vm_red_split(charged):
-    """`(run, skipped)` of the ladder-charged boxes once the vm lane is red (consultant ruling 2026-12-07, worklist #e2b7df2d): a box whose `Needs:` does not name the VM (VM_FREE_NEEDS) or that is VM-free by code (`live_tier.vm_free`) still runs and the recorder judges its ladder itself; a `verified-vmcheck` box, and one whose need is unknown, is skipped."""
-    free = [b for b in charged if b.need in VM_FREE_NEEDS or LT.vm_free(b.target, b.deploy)]
-    return free, [b for b in charged if b not in free]
+    """`(run, skipped)` of the ladder-charged boxes once the vm lane is red (consultant ruling 2026-12-07, worklist #e2b7df2d): a box whose `Needs:` does not name the VM (VM_FREE_NEEDS) still runs and the recorder judges its ladder itself; a `verified-vmcheck` box, and one whose need is unknown, is skipped. A box VM-free by code (`live_tier.vm_free`) never reaches here: `collect_boxes` and `box_phases` charge it no phase (review 76f6e6ed.3)."""
+    run = [b for b in charged if b.need in VM_FREE_NEEDS]
+    skipped = [b for b in charged if b.need not in VM_FREE_NEEDS]
+    return run, skipped
 
 
 def _machines_of(box):

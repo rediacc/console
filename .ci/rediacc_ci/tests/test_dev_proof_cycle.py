@@ -1127,9 +1127,9 @@ def test_an_unadmitted_ladder_stops_before_any_deploy_with_one_line(repo):
     assert LADDER_WHY in line
     assert "2 box(es)" in line
     assert "vm_check --commit %s" % SHA in line
-    # The ladder-charged hostinger box is never recorded; the lanes run beside the red vm lane. The bench box is VM-free by code (account-smoke deploys bench-cache, agent/plans/PLAN-local-load-github-feed.md R4), so it runs even with a ladder planted on it.
+    # The ladder-charged boxes are never recorded; the lanes run beside the red vm lane. (The fake plants a ladder on the bench box; the real collect charges a VM-free bench box none, test_collect_boxes_reads_the_open_live_boxes.)
     assert ("record", "hostinger", "bbbb0001") not in fake.calls
-    assert ("record", "bench", "aaaa0001") in fake.calls
+    assert ("record", "bench", "aaaa0001") not in fake.calls
     assert step_of(out, "live:hostinger")[1] == "rc=1"
 
 
@@ -2829,29 +2829,36 @@ def test_vm_deferred_note_reads_the_snapshot_trees_receipt(repo):
 # --------------------------------------------------------------------------- the proof order (agent/plans/PLAN-local-load-github-feed.md R4, box LG6)
 
 
-def test_a_vm_free_bench_box_runs_on_a_red_vm_whatever_its_need():
-    """VM-free is defined by code (target bench, a deploy that is not renet-hash), not by the box's `Needs:` line: such a box still runs on a red vm lane even when it says `verified-vmcheck`. CONTROL: a hostinger renet-hash box with the same need is skipped."""
-    bench = proof_cycle.LiveBox(
-        "agent/plans/PLAN-x.md",
-        "aaaa1111",
-        "bench",
-        "account-smoke",
-        deploy="bench-cache",
-        phases=frozenset({"account"}),
-        need="verified-vmcheck",
+def test_every_vm_free_bench_box_is_collected_uncharged(tmp_path):
+    """Review 76f6e6ed.3, through the real flow: every bench check of the registry whose deploy is not renet-hash is collected with no ladder phase, so it never waits on the vm lane, red or green, whatever its `Needs:` says. CONTROL: the hostinger renet-hash box keeps its renet phase."""
+    checks = proof_cycle.LT.registry()
+    free = sorted(
+        c
+        for c, chk in checks.items()
+        if proof_cycle.LT.vm_free("bench", chk.deploy)
+        and "bench" in chk.targets
+        # The fixture plan's Owns; a check it reaches no surface of is no live box of the plan.
+        and proof_cycle.LT.plan_reaches(
+            ("private/renet/**", "private/account/src/**"), chk, "bench"
+        )
     )
-    host = proof_cycle.LiveBox(
-        "agent/plans/PLAN-x.md",
-        "bbbb2222",
-        "hostinger",
-        "renet-live",
-        deploy="renet-hash",
-        phases=frozenset({"renet"}),
-        need="verified-vmcheck",
+    assert "account-smoke" in free
+    assert len(free) >= 3, free
+    boxes = "".join(
+        "- [ ] B%d [live] %s\n  Accept: live-proof bench %s\n    Needs: verified-vmcheck\n"
+        % (n, c, c)
+        for n, c in enumerate(free)
     )
-    run, skipped = proof_cycle.vm_red_split([bench, host])
-    assert run == [bench]
-    assert skipped == [host]
+    host = "- [ ] L2 [live] hostinger renet\n  Accept: live-proof hostinger renet-live machine=eu-bench\n"
+    text = PLAN_TEXT.split("## Boxes", 1)[0] + "## Boxes\n\n" + boxes + host
+    plans = tmp_path / "agent" / "plans"
+    plans.mkdir(parents=True)
+    (plans / "PLAN-fixture.md").write_text(text, encoding="utf-8")
+    found = proof_cycle.collect_boxes(tmp_path, ["bench", "hostinger"])
+    bench = [b for b in found if b.target == "bench"]
+    assert sorted(b.check for b in bench) == free
+    assert all(b.phases == frozenset() for b in bench), [(b.check, b.phases) for b in bench]
+    assert [b.phases for b in found if b.target == "hostinger"][:1] == [frozenset({"renet"})]
 
 
 def test_the_vm_ledger_target_is_no_cycle_lane():

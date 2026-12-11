@@ -1217,6 +1217,13 @@ def test_vm_free_is_bench_with_a_deploy_that_is_not_renet_hash():
     assert LT.ladder_phases(["cli"], renet, LT.VM_TARGET) == frozenset()
 
 
+@pytest.mark.parametrize("deploy", LT.DEPLOY_KINDS)
+@pytest.mark.parametrize("target", ["bench", "hostinger", LT.VM_TARGET])
+def test_vm_free_over_every_deploy_kind_and_target(deploy: str, target: str) -> None:
+    """Review 76f6e6ed.2: the rule over every deploy kind, not only bench-cache: VM-free exactly when the target is bench and the deploy is not renet-hash."""
+    assert LT.vm_free(target, deploy) is (target == "bench" and deploy != LT.RENET_HASH)
+
+
 def test_the_vm_target_is_registered_for_the_renet_check():
     checks = LT.registry()
     assert LT.VM_TARGET in checks["renet-live"].targets
