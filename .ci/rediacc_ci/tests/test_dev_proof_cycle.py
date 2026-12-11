@@ -129,6 +129,9 @@ class Fake:
         self.blocked_plans = set()
         # `provision` answers by machine: `(rc, detail)`; a machine not named matches.
         self.provisions = {}
+        # `preflight` answers by machine (None is the target's account call): `(rc, cause, fix)`; one not named is green. Not logged in `calls`, so a call-order assertion never sees it; `preflight_calls` holds them.
+        self.preflights = {}
+        self.preflight_calls = []
 
     def log(self, *call):
         with self.lock:
@@ -244,6 +247,11 @@ class Fake:
         self.log("provision", target, machine)
         return self.provisions.get(machine, (0, "renet on %s is the proof tree's" % machine))
 
+    def preflight(self, _tree, _main, target, machine=None):
+        with self.lock:
+            self.preflight_calls.append((target, machine))
+        return self.preflights.get(machine, (0, "", ""))
+
     def runners(self):
         return proof_cycle.Runners(
             freeze=self.freeze,
@@ -265,6 +273,7 @@ class Fake:
             snapshot=lambda _t: {"sha": self.snap_sha, "behind": 0},
             deps_open=self.deps_open,
             provision=self.provision,
+            preflight=self.preflight,
         )
 
     def kinds(self):
@@ -2293,3 +2302,122 @@ def test_collect_boxes_skips_a_plan_that_touches_no_surface(tmp_path):
         encoding="utf-8",
     )
     assert proof_cycle.collect_boxes(tmp_path, ["bench", "hostinger"]) == []
+
+
+# --------------------------------------------------------------------------- the target preflight (WC6)
+
+OLD_DAEMONS = (
+    "docker daemons on eu-bench run the replaced renet: rediacc-docker-1.service",
+    "./rdc.sh --config eu-bench machine restart-services eu-bench --include-docker",
+)
+ALLOWLIST_CAUSE = "the bench IP allowlist refuses this machine: the account call and the bench root both answer 403"
+
+
+def item_lines(out):
+    return [line for line in out if "--add" in line and "preflight red" in line]
+
+
+def test_old_daemons_raise_one_item_and_no_per_box_hold(repo):
+    second = dataclasses.replace(HOST_BOX, sig="bbbb0003", check="renet-other")
+    fake = Fake(repo.parent / "console-proof", boxes=(HOST_BOX, second))
+    fake.preflights["eu-bench"] = (1, *OLD_DAEMONS)
+    rc, out = cycle(repo, fake, targets=["hostinger"])
+    assert rc == 1
+    assert "record" not in fake.kinds()
+    items = item_lines(out)
+    assert len(items) == 1
+    assert "restart-services eu-bench --include-docker" in items[0]
+    assert not [line for line in out if line.startswith(("held ", "red "))]
+    assert "preflight red, 2 box(es) not run: bbbb0001 bbbb0003" in line_of(out, "live:hostinger")
+
+
+def test_an_allowlist_block_raises_one_item_naming_the_allowlist(repo):
+    fake = Fake(repo.parent / "console-proof", boxes=(HOST_BOX,))
+    fake.preflights[None] = (1, ALLOWLIST_CAUSE, proof_cycle.ALLOWLIST_PREFLIGHT)
+    rc, out = cycle(repo, fake, targets=["hostinger"])
+    assert rc == 1
+    assert fake.kinds().count("provision") == 0
+    assert "record" not in fake.kinds()
+    (item,) = item_lines(out)
+    assert "allowlist" in item
+    assert "bench_access preflight" in item
+    assert item.count("--add") == 1
+
+
+def test_control_green_preflights_run_every_box_and_raise_nothing(repo):
+    fake = Fake(repo.parent / "console-proof", boxes=(HOST_BOX,))
+    rc, out = cycle(repo, fake, targets=["hostinger"])
+    assert rc == 0, out
+    assert item_lines(out) == []
+    assert fake.preflight_calls == [("hostinger", None), ("hostinger", "eu-bench")]
+
+
+class Logged:
+    """Stands in for `proof_cycle._logged`: answers by the argv's tail, and records what ran."""
+
+    def __init__(self, answers):
+        self.answers = answers
+        self.argvs = []
+
+    def __call__(self, _tree, argv, _timeout, sink):
+        self.argvs.append(list(argv))
+        for key, (rc, out) in self.answers.items():
+            if key in argv:
+                sink.write(out)
+                return rc, out
+        raise AssertionError("unexpected argv %r" % (argv,))
+
+
+def test_an_allowlist_shaped_403_is_told_from_an_api_refusal(tmp_path, monkeypatch):
+    logged = Logged({"plan": (1, "Error: HTTP 403 Forbidden\n")})
+    monkeypatch.setattr(proof_cycle, "_logged", logged)
+    rc, cause, fix = proof_cycle.run_preflight(tmp_path, tmp_path, "hostinger", probe=lambda: 403)
+    assert rc == 1
+    assert "bench IP allowlist" in cause
+    assert fix == proof_cycle.ALLOWLIST_PREFLIGHT
+    rc, cause, fix = proof_cycle.run_preflight(tmp_path, tmp_path, "hostinger", probe=lambda: 200)
+    assert rc == 1
+    assert "bench IP allowlist" not in cause
+    assert "account API refused" in cause
+    assert "plan status" in fix
+
+
+def test_a_failed_allowlist_probe_is_named_not_swallowed(tmp_path, monkeypatch):
+    monkeypatch.setattr(proof_cycle, "_logged", Logged({"plan": (1, "HTTP 403\n")}))
+
+    def boom():
+        raise OSError("no route")
+
+    rc, cause, _fix = proof_cycle.run_preflight(tmp_path, tmp_path, "hostinger", probe=boom)
+    assert rc == 1
+    assert "probe of the bench root failed (OSError: no route)" in cause
+
+
+def test_a_green_account_call_passes(tmp_path, monkeypatch):
+    monkeypatch.setattr(proof_cycle, "_logged", Logged({"plan": (0, "ok\n")}))
+    assert proof_cycle.run_preflight(tmp_path, tmp_path, "hostinger", probe=lambda: 403) == (
+        0,
+        "",
+        "",
+    )
+
+
+def test_the_daemon_check_reads_stale_binary_and_names_a_failed_read(tmp_path, monkeypatch):
+    stale = '{"data": {"stale_binary": [{"unit": "rediacc-docker-7.service"}]}}\n'
+    monkeypatch.setattr(proof_cycle, "_logged", Logged({"status": (0, stale)}))
+    rc, cause, fix = proof_cycle.run_preflight(tmp_path, tmp_path, "hostinger", "hostinger")
+    assert rc == 1
+    assert "rediacc-docker-7.service" in cause
+    assert fix.endswith("machine restart-services hostinger --include-docker")
+    monkeypatch.setattr(
+        proof_cycle, "_logged", Logged({"status": (0, '{"data": {"stale_binary": []}}')})
+    )
+    assert proof_cycle.run_preflight(tmp_path, tmp_path, "hostinger", "hostinger")[0] == 0
+    monkeypatch.setattr(proof_cycle, "_logged", Logged({"status": (0, "not json")}))
+    rc, cause, _fix = proof_cycle.run_preflight(tmp_path, tmp_path, "hostinger", "hostinger")
+    assert rc == 1
+    assert "no stale_binary" in cause
+    monkeypatch.setattr(proof_cycle, "_logged", Logged({"status": (1, "boom\n")}))
+    rc, cause, _fix = proof_cycle.run_preflight(tmp_path, tmp_path, "hostinger", "hostinger")
+    assert rc == 1
+    assert "failed (rc=1)" in cause

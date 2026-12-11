@@ -13,6 +13,7 @@ THE STEPS, one `step <name> rc=<n> [detail]` stdout line each. The work runs as 
      - `vm`, when `vm` is a target or the preflight added it: the receipt-first backup drills when no backup receipt admits the snapshot tree (`drills`), the kept clone of the PROOF TREE seated at the snapshot (`prepareClone` of scripts/ci-runner/quick-clone.ts, no gate lane), then one pinned `vm_check --commit <snapshot> --changed` in the proof tree. When a waiting ladder needs the account side alone, that run is split: `--sides account` first, so those boxes start early, then `--sides renet`, whose receipt pairs with the account one into one full proof of the snapshot (vm_tier, A NARROWED PAIR); the full run follows only when the snapshot still holds no full proof of its sha. A phase set still unadmitted after a green vm prints a red `ladder` line (the phases, the refusal, the waiting boxes and the full `vm_check --commit` command).
      - `bench` then `live:bench`: `deploy_bench` (for a `bench-cache` check) and `deploy_proxy --target bench` (for a `bench-proxy-cache` check) from the proof tree when a collected bench box needs one, then the bench boxes. A red deploy reds the bench boxes only.
      - `live:<target>`, one lane per other live target of `--targets`: the target's boxes recorded one by one with `live_proof record --write --ledger-root <main checkout>` from the proof tree. When a renet-hash box of the target is collected the lane prints `provision:<target>` first: before the first renet-hash box of each machine starts, the remote renet hash is read and, when it is not the proof tree's, `machine setup <machine> --no-converge` runs from the proof tree (`run_provision`; never `restart-services --include-docker`).
+     Before a target's boxes `Runners.preflight` checks two environment causes once (`run_preflight`): the account call of the target's config (an allowlist block told from an API refusal) and, per machine after its provision, the docker daemons' renet (`machine status` stale_binary). A red answer skips every box of the target without holding them one by one, and prints one ready `worklist.py --add` line naming the cause and the fix command.
      A box the recorder answers `held` (a standing guard: the bench production guard refused a signer stop, or only per-repo docker daemons still run a replaced renet) is printed on a `held live:<target>` line with its reason and does not red the target; it is carried to the later boxes of the same check and machine, as a `not-live` verdict is.
      In every target lane a box with no ladder phase starts at once; a ladder-charged box starts once the vm lane is green, and a red vm reds only the ladder-charged boxes whose `Needs:` waits on the VM (`verified-vmcheck`, or a need unknown or malformed): a ladder-charged `none` or `bench-deploy` box still runs and the recorder judges its ladder itself (consultant ruling 2026-12-07; with no `vm` target every box starts at once). A red box does not stop its target's other boxes, and a red lane stops no other lane.
 
@@ -51,6 +52,7 @@ from typing import TYPE_CHECKING, Any
 from rediacc_ci import log, paths
 from rediacc_ci.dev import git_bounded, land_phase, worktree_proof
 from rediacc_ci.drills import vm_check
+from rediacc_ci.ops import bench_access
 from rediacc_ci.proof import live_tier as LT
 from rediacc_ci.proof import receipt as R
 from rediacc_ci.proof import surfaces as S
@@ -650,6 +652,198 @@ def run_provision(tree, main, target, machine):
     )
 
 
+# THE TARGET PREFLIGHT (2026-12-11). Two environment causes held a whole target one box at a time (hostinger, 25 boxes): the docker daemons ran the replaced renet ("restart-services --include-docker needed"), then a nightly IP change got the bench allowlist to refuse every account call. `run_preflight` checks each cause ONCE: the account call of the target's config (`plan status`, an authenticated read) before anything of the target runs, and, per machine of a renet-hash box and after its provision, the registry's own stale-binary step (`machine status -o json`: the CLI compares the renet each daemon runs with the binary on disk, which the provision just made the snapshot's). A red answer is `(rc, cause, fix)`; `run_target` then skips every box of the target and names one ready `worklist.py --add` line.
+PREFLIGHT_ACCOUNT_ARGV = ("./rdc.sh", "--config", "{config}", "plan", "status")
+PREFLIGHT_TIMEOUT_S = 300
+DOCKER_UNIT_RE = re.compile(r"^rediacc-docker-\d+\.service$")
+ALLOWLIST_PREFLIGHT = "PYTHONPATH=.ci python3 -m rediacc_ci.ops.bench_access preflight"
+EDGE_STATUS = 403
+
+
+def edge_status():
+    """The HTTP status of the bench root from this machine (`bench_access._probe_local`); an unreachable bench raises."""
+    return bench_access._probe_local()
+
+
+def _stale_of(answer):
+    """`stale_binary` of a `machine status -o json` answer (nested under `data`, or top level); None when the answer carries none."""
+    if not isinstance(answer, dict):
+        return None
+    data = answer.get("data")
+    if isinstance(data, dict) and "stale_binary" in data:
+        return data["stale_binary"]
+    return answer.get("stale_binary")
+
+
+def _json_of(text):
+    start, end = text.find("{"), text.rfind("}")
+    if start < 0 or end < start:
+        return None
+    try:
+        return json.loads(text[start : end + 1])
+    except ValueError:
+        return None
+
+
+def _stale_units(stale):
+    return sorted(
+        {
+            str(e.get("unit") or e.get("exe") or e.get("pid") or json.dumps(e, sort_keys=True))
+            for e in stale
+            if isinstance(e, dict)
+        }
+    )
+
+
+def _preflight_log(main, target, what):
+    stamp = datetime.datetime.now(datetime.UTC).strftime("%Y%m%dT%H%M%SZ")
+    path = pathlib.Path(main) / LOG_REL / ("%s-preflight-%s-%s.log" % (stamp, target, what))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def _account_preflight(tree, main, target, probe):
+    try:
+        config = LT.target_entry(target).get("config")
+    except ValueError as exc:
+        return (
+            1,
+            "the registry cannot name the rdc config of %s: %s" % (target, exc),
+            ("fix .ci/config/proof-tiers.json for target %s" % target),
+        )
+    if not isinstance(config, str):
+        return (
+            1,
+            "the registry names no rdc config for %s, so no account call can be made" % target,
+            ("add a config to target %s in .ci/config/proof-tiers.json" % target),
+        )
+    argv = [a.replace("{config}", config) for a in PREFLIGHT_ACCOUNT_ARGV]
+    log_path = _preflight_log(main, target, "account")
+    with open(log_path, "w", encoding="utf-8") as sink:
+        rc, out = _logged(tree, argv, PREFLIGHT_TIMEOUT_S, sink)
+    if rc == 0:
+        return 0, "", ""
+    call = shlex.join(argv)
+    if str(EDGE_STATUS) in out:
+        try:
+            status = probe()
+        except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
+            return (
+                1,
+                (
+                    "the account call answered %d and the allowlist probe of the bench root failed (%s: %s), so the cause is unconfirmed; log %s"
+                    % (EDGE_STATUS, type(exc).__name__, exc, log_path)
+                ),
+                ALLOWLIST_PREFLIGHT,
+            )
+        if status == EDGE_STATUS:
+            return (
+                1,
+                (
+                    "the bench IP allowlist refuses this machine: the account call `%s` and the bench root both answer %d; log %s"
+                    % (call, EDGE_STATUS, log_path)
+                ),
+                ALLOWLIST_PREFLIGHT,
+            )
+    reason = first_refusal(out) or "no output"
+    return (
+        1,
+        "the account API refused `%s` (rc=%d): %s; log %s"
+        % (
+            call,
+            rc,
+            reason[:200],
+            log_path,
+        ),
+        "read %s, then run `%s`" % (log_path, call),
+    )
+
+
+def _daemon_preflight(tree, main, target, machine):
+    try:
+        config = LT.target_entry(target).get("config")
+        run = None
+        for check in LT.registry().values():
+            if target not in check.targets:
+                continue
+            for cand in LT.expand(check, target, machine):
+                if cand.step.expect == LT.EXPECT_STALE_BINARY_EMPTY:
+                    run = cand
+                    break
+            if run:
+                break
+    except ValueError as exc:
+        return (
+            1,
+            "the registry cannot name the status step of %s: %s" % (machine, exc),
+            ("fix .ci/config/proof-tiers.json for target %s" % target),
+        )
+    if run is None:
+        return (
+            1,
+            "the registry has no stale-binary step for %s on %s" % (machine, target),
+            ("add one to the renet check in .ci/config/proof-tiers.json"),
+        )
+    log_path = _preflight_log(main, target, "daemons-%s" % machine)
+    with open(log_path, "w", encoding="utf-8") as sink:
+        rc, out = _logged(tree, run.argv, run.step.timeout_s, sink)
+    status = shlex.join(run.argv)
+    if rc != 0:
+        return (
+            1,
+            "the daemon probe `%s` failed (rc=%d): %s; log %s"
+            % (
+                status,
+                rc,
+                (first_refusal(out) or "no output")[:200],
+                log_path,
+            ),
+            "run `%s` by hand and read %s" % (status, log_path),
+        )
+    stale = _stale_of(_json_of(out))
+    if stale is None:
+        return (
+            1,
+            "the daemon probe `%s` answered no stale_binary; log %s" % (status, log_path),
+            ("run `%s` by hand" % status),
+        )
+    if stale == []:
+        return 0, "", ""
+    if not isinstance(stale, list):
+        return (
+            1,
+            "stale_binary of %s is %s, not a list; log %s"
+            % (
+                machine,
+                json.dumps(stale),
+                log_path,
+            ),
+            "run `%s` by hand" % status,
+        )
+    cure = "./rdc.sh --config %s machine restart-services %s" % (config, machine)
+    units = ", ".join(_stale_units(stale)) or json.dumps(stale)
+    if all(isinstance(e, dict) and DOCKER_UNIT_RE.match(str(e.get("unit") or "")) for e in stale):
+        return (
+            1,
+            "docker daemons on %s run the replaced renet: %s" % (machine, units),
+            (cure + " --include-docker"),
+        )
+    return 1, "processes on %s run the replaced renet: %s" % (machine, units), cure
+
+
+def run_preflight(tree, main, target, machine=None, probe=None):
+    """`(rc, cause, fix)` of one preflight of `target`: the account call when `machine` is None, else the daemon check of `machine`. rc 0 has an empty cause. A probe that itself fails is a red answer that says so; nothing passes silently."""
+    if machine is None:
+        return _account_preflight(tree, main, target, probe or edge_status)
+    return _daemon_preflight(tree, main, target, machine)
+
+
+def preflight_item(me, target, cause, fix):
+    """The one ready `worklist.py --add` line of a target's red preflight."""
+    text = "(%s) proof cycle preflight red for %s: %s; fix: %s" % (me, target, cause, fix)
+    return "%s --add %s %s" % (WORKLIST, me, shlex.quote(text))
+
+
 # The waiver a tick line of a dependency-blocked plan carries (`wl_plandeps.waiver`: `DEPS-WAIVED: <reason>`, read to the end of the evidence, so it goes last). No apostrophe: the evidence is single-quoted.
 DEPS_WAIVER = "DEPS-WAIVED: the box ran its own live proof VERIFIED"
 # What reading the plan graph raises: the graph then answers every plan (`plans_with_open_deps`).
@@ -714,6 +908,8 @@ class Runners:
     deps_open: Callable[[Any, Sequence[str]], Collection[str]] = plans_with_open_deps
     # `provision(tree, main, target, machine)` answers `(rc, detail)`: the machine's renet made the proof tree's before its first renet-hash box.
     provision: Callable[[Any, Any, str, str], tuple[int, str]] = run_provision
+    # `preflight(tree, main, target, machine)` answers `(rc, cause, fix)`: the account call of the target (machine None) or the daemon check of one machine, before the target's boxes.
+    preflight: Callable[[Any, Any, str, Any], tuple[int, str, str]] = run_preflight
 
 
 @dataclasses.dataclass
@@ -813,6 +1009,16 @@ def run_target(target, boxes, ctx, gate=None, provisions=None):
     held: list[tuple[str, str]] = []
     carried: dict[tuple[str, str | None], tuple[str, str]] = {}
     provisioned: set[str] = set()
+    # The first red preflight `(cause, fix)` of the target; once set, no box of the target runs and none is held on its own.
+    pre_red: list[tuple[str, str]] = []
+    pre_skipped: list[str] = []
+
+    def preflight(machine=None):
+        if pre_red:
+            return
+        rc, cause, fix = ctx.runners.preflight(ctx.tree, ctx.main, target, machine)
+        if rc != 0:
+            pre_red.append((cause, fix))
 
     def provision(box):
         if provisions is None or box.deploy != LT.RENET_HASH:
@@ -823,12 +1029,17 @@ def run_target(target, boxes, ctx, gate=None, provisions=None):
             provisioned.add(machine)
             rc, detail = ctx.runners.provision(ctx.tree, ctx.main, target, machine)
             provisions.append((machine, rc, detail))
+            if rc == 0:
+                preflight(machine)
 
     def record(box):
         why = moved[0] if moved else pin_refusal(ctx)
         if why:
             moved[:] = [why]
             unrun.append(box.sig)
+            return
+        if pre_red:
+            pre_skipped.append(box.sig)
             return
         key = (box.check, box.machine)
         if key in carried:
@@ -839,6 +1050,9 @@ def run_target(target, boxes, ctx, gate=None, provisions=None):
             )
             return
         provision(box)
+        if pre_red:
+            pre_skipped.append(box.sig)
+            return
         answer = ctx.runners.record(ctx.tree, ctx.main, box, ctx.me)
         rc, reason = answer if isinstance(answer, tuple) else (answer, "")
         if rc != 0:
@@ -850,6 +1064,8 @@ def run_target(target, boxes, ctx, gate=None, provisions=None):
             if NOT_LIVE_RE.match(reason or ""):
                 carried[key] = (box.sig, reason)
 
+    if mine:
+        preflight()
     for box in mine:
         if not box.phases:
             record(box)
@@ -871,7 +1087,14 @@ def run_target(target, boxes, ctx, gate=None, provisions=None):
         detail += "; %s, not run: %s" % (moved[0], " ".join(unrun))
     name = "live:%s" % target
     lines = reason_lines(name, red) + reason_lines(name, held, kind="held")
-    return Outcome(1 if red or blocked or moved else 0, detail, lines)
+    if pre_red:
+        cause, fix = pre_red[0]
+        detail += "; preflight red, %d box(es) not run: %s" % (
+            len(pre_skipped),
+            " ".join(pre_skipped),
+        )
+        lines.append(preflight_item(ctx.me, target, cause, fix))
+    return Outcome(1 if red or blocked or moved or pre_red else 0, detail, lines)
 
 
 def provision_outcome(provisions):
