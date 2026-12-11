@@ -217,9 +217,7 @@ def _commit_one(cwd, targets, msg_file, text):
         if done.returncode != 0:
             notes, cause = split_failure(done.stderr or done.stdout)
             if notes:
-                print(
-                    "notes printed before the refusal (each admitted):\n%s" % notes, file=sys.stderr
-                )
+                print("notes printed before the refusal:\n%s" % notes, file=sys.stderr)
             log.refused("git %s failed: %s" % (step[0], cause))
             return done.returncode or 1
     # Notes a commit hook admitted the commit with (stderr of a successful `git commit`) are the only place they are said; they were thrown away with the result.
