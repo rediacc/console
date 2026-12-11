@@ -230,3 +230,72 @@ def test_a_malformed_snapshot_raises_the_documented_runtime_error(tmp_path, leas
     _snapshot(root, leases)
     with pytest.raises(RuntimeError, match=why):
         WN.lease_migration_numbers(root)
+
+
+# WC3: the round's pins file, written before any writer starts.
+TEXT_A = "add `rdc machine access` and the route `/api/doorbell/{id}` over table `doorbells`"
+TEXT_B = "call `rdc machine access --json` and `/api/doorbell/{id}`; reads `doorbells` table"
+TEXT_C = "runs `rdc repo up` and edits `docs/x.md`"
+
+
+def test_two_clusters_naming_a_command_route_and_table_share_them():
+    shared = WN.shared_names({"CL-A": TEXT_A, "CL-B": TEXT_B, "CL-C": TEXT_C})
+    assert shared == {
+        "command:rdc machine access": ["CL-A", "CL-B"],
+        "route:/api/doorbell/{id}": ["CL-A", "CL-B"],
+        "table:doorbells": ["CL-A", "CL-B"],
+    }
+
+
+def test_control_a_name_only_one_cluster_carries_is_no_pin():
+    assert WN.shared_names({"CL-A": TEXT_A, "CL-C": TEXT_C}) == {}
+    assert WN.shared_names({"CL-A": TEXT_A}) == {}
+
+
+def test_round_pins_join_migrations_and_shared_names_and_the_file_reads_back(tmp_path):
+    root = _migrations(tmp_path / "repo")
+    pins = WN.round_pins(
+        {"CL-A": [ACCT + "/a.sql"], "CL-B": [ACCT + "/b.sql"], "CL-C": ["docs/x.md"]},
+        {"CL-A": TEXT_A, "CL-B": TEXT_B, "CL-C": TEXT_C},
+        root,
+        leases=dict,
+    )
+    assert pins["CL-A"]["migrations"] == [ACCT + "/0221_*"]
+    assert pins["CL-B"]["migrations"] == [ACCT + "/0222_*"]
+    assert "route:/api/doorbell/{id}" in pins["CL-B"]["shared"]
+    assert "CL-C" not in pins
+    out = tmp_path / "round-pins.json"
+    WN.write_pins(out, pins)
+    assert json.loads(out.read_text(encoding="utf-8")) == pins
+
+
+def test_the_pins_line_quotes_shared_names_and_the_control_shows_a_dash():
+    line = WN.pins_line([ACCT + "/0221_*"], ["table:doorbells"])
+    assert line.endswith("(commands, routes, tables): table:doorbells")
+    assert WN.pins_line((), ()).endswith("(commands, routes, tables): -")
+
+
+def test_armed_drafts_quote_the_shared_names(tmp_path):
+    def cl(cid, blocker):
+        b = SV.Blocker(ref="r", plan="PLAN-x.md", sig=blocker, id="i", cls="IN-LEASE", why="w")
+        return SV.Cluster(
+            id=cid,
+            sigs=(cid,),
+            plans=("PLAN-x.md",),
+            boxes=(("PLAN-x.md", cid.lower(), "B"),),
+            blockers=(b,),
+        )
+
+    class Row:
+        def __init__(self, sig, block):
+            self.plan, self.sig, self.block = "PLAN-x.md", sig, block
+
+    class Model:
+        rows = (Row("cl-a", TEXT_A), Row("cl-b", TEXT_B))
+        clusters = ()
+        held = (cl("CL-A", "aaaaaaaa"), cl("CL-B", "bbbbbbbb"))
+
+    out = tmp_path / "armed"
+    assert wl_cli._survey_armed_drafts(SV, Model, out, tmp_path) == 2
+    text = (out / "aaaaaaaa.md").read_text(encoding="utf-8")
+    assert "table:doorbells" in text.split("Pins:")[1].splitlines()[0]

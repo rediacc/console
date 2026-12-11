@@ -4321,8 +4321,23 @@ def _survey_unsure_rows(sv, model, rejudge=False) -> list[dict]:
     return out
 
 
-def _survey_armed_drafts(sv, model, armed_dir, root=None) -> int:
-    """Write one brief draft per held cluster to `<armed_dir>/<first blocker sig>.md`, the path `render` names in the `## Armed` table and `--arm-from-survey` copies into the armed brief. Each draft carries a `Pins:` line (`wl_writersnow.pins_line`): the migration number the cluster alone takes in each numbered folder it touches, above any an unlanded lease holds and distinct across the round's clusters, and room for the shared names the lead adds. Returns how many were written."""
+def _survey_round_pins(model, root) -> dict:
+    """`wl_writersnow.round_pins` of every cluster of the round, held or free: the migration number each takes and the commands, routes and tables two clusters share, read from the clusters' files and their boxes' text."""
+    import wl_writersnow as WN
+
+    by_key = {(r.plan, r.sig): r for r in model.rows}
+    every = (*model.clusters, *model.held)
+    texts = {
+        c.id: "\n".join(
+            by_key[(plan, sig)].block for plan, sig, _id in c.boxes if (plan, sig) in by_key
+        )
+        for c in every
+    }
+    return WN.round_pins({c.id: c.files for c in every}, texts, root or ".")
+
+
+def _survey_armed_drafts(sv, model, armed_dir, root=None, pins=None) -> int:
+    """Write one brief draft per held cluster to `<armed_dir>/<first blocker sig>.md`, the path `render` names in the `## Armed` table and `--arm-from-survey` copies into the armed brief. Each draft carries a `Pins:` line (`wl_writersnow.pins_line`, from the round's pins `pins`, `_survey_round_pins` when None): the names two clusters share and the migration number the cluster alone takes in each numbered folder it touches, above any an unlanded lease holds and distinct across the round's clusters, and room for the shared names the lead adds. Returns how many were written."""
     held = list(model.held)
     if not held:
         return 0
@@ -4330,12 +4345,16 @@ def _survey_armed_drafts(sv, model, armed_dir, root=None) -> int:
     armed_dir.mkdir(parents=True, exist_ok=True)
     import wl_writersnow as WN
 
-    pins = WN.migration_pins({c.id: c.files for c in (*model.clusters, *held)}, root or ".")
+    if pins is None:
+        pins = _survey_round_pins(model, root)
     for c in held:
         lines = [
             "Held cluster %s of %s, compiled by wl_survey: start it once every blocker below has closed."
             % (c.id, ", ".join(c.plans)),
-            WN.pins_line(pins.get(c.id, ())),
+            WN.pins_line(
+                (pins.get(c.id) or {}).get("migrations", ()),
+                (pins.get(c.id) or {}).get("shared", ()),
+            ),
             "",
             "Blockers:",
         ]
@@ -4451,7 +4470,12 @@ def _writers_now_survey_cli(argv):
             )
         except WN.CopiedSurveyError as exc:
             _die2(str(exc))
-        drafts = _survey_armed_drafts(SV, model, armed_dir, root)
+        # THE ROUND'S PINS are written before any writer starts: the file beside the survey names, per cluster, its migration number and the commands, routes and tables it shares, for every brief to quote.
+        pins = _survey_round_pins(model, root)
+        pins_path = path.with_name(path.stem + "-pins.json")
+        WN.write_pins(pins_path, pins)
+        print("pins: %d cluster(s) pinned in %s" % (len(pins), pins_path))
+        drafts = _survey_armed_drafts(SV, model, armed_dir, root, pins)
         if fields["skip"]:
             print(
                 M.CLI_WRITERS_NOW_SURVEY_SKIP

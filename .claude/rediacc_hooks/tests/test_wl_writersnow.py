@@ -2628,6 +2628,21 @@ def test_a_dry_run_writes_no_armed_brief_draft(wl) -> None:
     assert list(b.with_name("b-armed").glob("*.md")), got.out
 
 
+def test_a_recorded_round_writes_its_pins_file_and_each_draft_quotes_a_pins_line(wl) -> None:
+    """WC3: the round writes `<survey stem>-pins.json` before any writer starts, and every armed brief draft carries a `Pins:` line; a dry run writes neither."""
+    fx_plan(wl, FX_OPERATOR, FX_LIVE, FX_HELD)
+    got, a = survey_cli(wl, "a.md", "--dry-run")
+    assert got.rc == 0, got.err
+    assert not a.with_name("a-pins.json").exists()
+    got, b = survey_cli(wl, "b.md")
+    assert got.rc == 0, got.err
+    assert b.with_name("b-pins.json").is_file()
+    assert "pins: " in got.out
+    drafts = list(b.with_name("b-armed").glob("*.md"))
+    assert drafts
+    assert all("\nPins: " in d.read_text(encoding="utf-8") for d in drafts)
+
+
 def test_plan_words_over_an_unreadable_queue_fail_the_round(wl) -> None:
     """dd8ff8db.2: with plan words given, a QUEUE.md that cannot be read is an error, not an empty plan list: nothing compiles, no round is recorded, and the cadence check is not cleared."""
     fx_plan(wl, FX_OPERATOR)

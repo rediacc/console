@@ -2125,10 +2125,57 @@ def migration_pins(clusters, root, leases=None) -> dict[str, list[str]]:
     return out
 
 
-def pins_line(pins) -> str:
-    """The `Pins:` line of an armed brief: the cluster's migration numbers (`migration_pins`), then `shared names: -` for the commands, routes and tables the lead adds by hand."""
-    return "Pins: %s; shared names (commands, routes, tables): -" % (
-        ", ".join("migration %s" % p for p in pins) if pins else "no migration number"
+BACKTICK_RE = re.compile(r"`([^`\n]+)`")
+COMMAND_NAME_RE = re.compile(r"^(?:rdc|renet)(?: [a-z][a-z0-9-]*){1,3}")
+ROUTE_NAME_RE = re.compile(r"^/[a-z][\w{}:-]*(?:/[\w{}:.-]+)*$")
+TABLE_NAME_RE = re.compile(r"\btable\s+`([a-z][a-z0-9_]+)`|`([a-z][a-z0-9_]+)`\s+table\b")
+
+
+def interface_names(text) -> set[str]:
+    """The shared-name candidates a cluster's box text carries: a backticked `rdc ...` or `renet ...` command (its words up to the first flag, at most four), a backticked route that starts with `/`, and a backticked snake_case name beside the word `table`, each tagged `command:`, `route:` or `table:`."""
+    out = set()
+    for raw in BACKTICK_RE.findall(str(text or "")):
+        tok = raw.strip()
+        if m := COMMAND_NAME_RE.match(tok):
+            out.add("command:" + m.group(0))
+        elif ROUTE_NAME_RE.match(tok) and not tok.endswith((".ts", ".py", ".md", ".json")):
+            out.add("route:" + tok)
+    for m in TABLE_NAME_RE.finditer(str(text or "")):
+        out.add("table:" + (m.group(1) or m.group(2)))
+    return out
+
+
+def shared_names(texts) -> dict[str, list[str]]:
+    """{name: [cluster ids]} of the `interface_names` that two or more clusters of `texts` ({cluster id: box text}) carry: the names their writers meet on, so one of them cannot pick another spelling."""
+    seen: dict[str, set[str]] = {}
+    for cid, text in texts.items():
+        for name in interface_names(text):
+            seen.setdefault(name, set()).add(cid)
+    return {n: sorted(c) for n, c in sorted(seen.items()) if len(c) > 1}
+
+
+def round_pins(clusters, texts, root, leases=None) -> dict[str, dict[str, list[str]]]:
+    """{cluster id: {"migrations": [...], "shared": [...]}} for the round, computed before any writer starts: `migration_pins` over `clusters` ({id: paths}) and the `shared_names` of `texts` ({id: box text}) each cluster takes part in. A cluster with neither is absent."""
+    out: dict[str, dict[str, list[str]]] = {}
+    for cid, pins in migration_pins(clusters, root, leases).items():
+        out.setdefault(cid, {"migrations": [], "shared": []})["migrations"] = pins
+    for name, cids in shared_names(texts).items():
+        for cid in cids:
+            out.setdefault(cid, {"migrations": [], "shared": []})["shared"].append(name)
+    return out
+
+
+def write_pins(path, pins) -> None:
+    """The round's pins file: `round_pins`' map as sorted JSON, written at `path` before the writers start, for the lead to quote in every brief."""
+    path = pathlib.Path(path)
+    path.write_text(json.dumps(pins, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def pins_line(pins, shared=()) -> str:
+    """The `Pins:` line of an armed brief: the cluster's migration numbers (`migration_pins`), then the names it shares with another cluster (`shared_names`), or `-` when none; the lead adds any it knows by hand."""
+    return "Pins: %s; shared names (commands, routes, tables): %s" % (
+        ", ".join("migration %s" % p for p in pins) if pins else "no migration number",
+        ", ".join(shared) or "-",
     )
 
 
