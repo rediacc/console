@@ -85,7 +85,7 @@ def _plan_rel(root, given):
         return given.lstrip("./")
 
 
-def _die2(msg):
+def _die2(msg) -> NoReturn:
     """The `sys.exit(2)` misuse exit the top-level verbs use, as a callable, so _identity_or_die reports the same way whichever verb called it."""
     sys.stderr.write(msg.rstrip("\n") + "\n")
     sys.exit(2)
