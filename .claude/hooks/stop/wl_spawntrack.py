@@ -19,6 +19,7 @@ PURE. Every function here takes the fold's items and the payload and returns eve
 from __future__ import annotations
 
 import re
+from typing import Any
 
 import wl_core as C
 import wl_leasehelp as LH
@@ -113,14 +114,14 @@ def named_open(items, owned, item_ids):
 
 def lease_event(item_id, by, aid, until, note):
     """The lease event, built by the store's own `lease_item` (into a list, not the store), so this module never hand-rolls a stateful event (check:ci-worklist-event-builders)."""
-    out = []
+    out: list[Any] = []
     S.lease_item(None, by, item_id, until, aid, note=note, worker_verified=True, sink=out)
     return out[0]
 
 
 def add_event(by, text):
     """The add event, built by the store's own `add_items` (into a list, not the store)."""
-    out = []
+    out: list[Any] = []
     S.add_items(None, by, [text], sink=out)
     return out[0]
 
