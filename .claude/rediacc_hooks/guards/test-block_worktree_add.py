@@ -554,7 +554,7 @@ GIT_SHAPES = {
             "traceCommand(`git init -q ${fx} && git -C ${fx} read-tree --empty && git -C ${fx} ls-files -s >/dev/null && git ls-files -z >/dev/null && cat conf/x.txt >/dev/null`);\n"
         ),
     ),
-    # Review 273cb9be.1: one file per row, so each plant below flips exactly its own row. `_runs_git_phrase` has two name-use skips: `NAME_USE` covers the key row and the member-call row, and `MEMBER_OF` the member-read row, so the `NAME_USE` plant appears twice, once per row it allows. A property key (`NAME_USE`, the `:` with a value), a member call (`NAME_USE`, the `.`; `worktree.add(x)` itself is read as the phrase by `_spells_invocation`, so the row uses another member) and a member read (`MEMBER_OF`) beside a git call and a `Set.add` are no git invocation.
+    # Review 273cb9be.1: one file per row, so each plant below flips exactly its own row. `_runs_git_phrase` has two skips that read the word as a name: `NAME_USE` covers the key row and the member-call row, and `MEMBER_OF` the member-read row, so the `NAME_USE` plant appears twice, once per row it allows. A property key (`NAME_USE`, the `:` with a value), a member call (`NAME_USE`, the `.`; `worktree.add(x)` itself is read as the phrase by `_spells_invocation`, so the row uses another member) and a member read (`MEMBER_OF`) beside a git call and a `Set.add` are no git invocation.
     "worktree_key.ts": (
         "npx tsx",
         GIT_SHAPE_HEAD + "const snap = { worktree: 1 };\nseen.add(1);\n",
