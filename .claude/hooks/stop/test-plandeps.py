@@ -1198,7 +1198,7 @@ def _read_twice():
         calls.append(root)
         raise OSError("lease store unreadable")
 
-    fake = types.ModuleType("wl_boxaudit")
+    fake: typing.Any = types.ModuleType("wl_boxaudit")
     fake.bindings = fake_bindings
     saved = sys.modules.get("wl_boxaudit")
     sys.modules["wl_boxaudit"] = fake
