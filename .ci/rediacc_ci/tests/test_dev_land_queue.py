@@ -10,6 +10,7 @@ import pathlib
 import subprocess
 import sys
 import threading
+import time
 from typing import Any, cast
 
 import pytest
@@ -2657,3 +2658,59 @@ def test_a_red_floor_step_other_than_pytest_defers_without_a_tip_run(common, tmp
 def test_the_floor_ids_are_read_whole_including_spaces_in_a_parameter():
     out = _pytest_floor(TIP_REDS)(None)[1]
     assert lq.floor_failing_ids(out) == sorted(TIP_REDS)
+
+
+# ---- the floors of a batch run at the same time (bounded by FLOOR_WORKERS), each verdict on its own lease.
+
+
+def test_the_floors_of_a_batch_overlap_in_time_and_keep_each_verdict_on_its_lease(common, tmp_path):
+    names = ["a-1", "b-1", "c-1"]
+    trees = {_lease_record(common, tmp_path, i): i for i in names}
+    both_started = threading.Barrier(2, timeout=10)
+    spans, lock = {}, threading.Lock()
+
+    def floor(tree):
+        lease_id = trees[tree]
+        start = time.monotonic()
+        if lease_id in ("a-1", "b-1"):
+            both_started.wait()  # breaks (BrokenBarrierError) when the floors run one after another
+        with lock:
+            spans[lease_id] = (start, time.monotonic())
+        return (1, "mod.ts: red in %s\n" % lease_id) if lease_id != "b-1" else (0, "")
+
+    runs = FakeRuns()
+    lq.enqueue(common, names, "me", None, spawn=lambda _c: None, trailers=lambda _c, _i: [])
+    lq.drain(common, runs.batch, runs.then, run_floor=floor)
+    (a_start, a_end), (b_start, b_end) = spans["a-1"], spans["b-1"]
+    assert a_start < b_end, "the two floors overlap in time"
+    assert b_start < a_end, "the two floors overlap in time"
+    assert runs.calls == [["b-1"]], "only the green lease reaches the batch"
+    deferred = lq.deferred_leases(common)
+    assert sorted(deferred) == ["a-1", "c-1"]
+    assert "red in a-1" in deferred["a-1"]["why"]
+    assert "red in c-1" in deferred["c-1"]["why"]
+    text = lq.log_path(common, 1).read_text(encoding="utf-8")
+    assert text.index("floor-red: lease a-1") < text.index("floor-red: lease c-1"), "lease order"
+
+
+def test_the_floor_worker_cap_bounds_how_many_run_at_once(common, tmp_path, monkeypatch):
+    monkeypatch.setattr(lq, "FLOOR_WORKERS", 2)
+    names = ["a-1", "b-1", "c-1", "d-1"]
+    for i in names:
+        _lease_record(common, tmp_path, i)
+    live, peak, lock = [0], [0], threading.Lock()
+
+    def floor(_tree):
+        with lock:
+            live[0] += 1
+            peak[0] = max(peak[0], live[0])
+        time.sleep(0.05)
+        with lock:
+            live[0] -= 1
+        return 0, ""
+
+    runs = FakeRuns()
+    lq.enqueue(common, names, "me", None, spawn=lambda _c: None, trailers=lambda _c, _i: [])
+    lq.drain(common, runs.batch, runs.then, run_floor=floor)
+    assert peak[0] == 2
+    assert runs.calls == [names]

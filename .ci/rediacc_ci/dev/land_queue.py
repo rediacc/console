@@ -45,6 +45,7 @@ A DRAINER RESTARTS ON NEW CODE (item #7a2126f6). A drainer imports this module o
 
 from __future__ import annotations
 
+import concurrent.futures
 import contextlib
 import datetime
 import fcntl
@@ -141,6 +142,8 @@ FORWARDED_ENV_NAMES = ("CF_BREAK_GLASS", "COMMIT_POLICY_OK")
 FORWARDED_ENV_PREFIXES = ("REDIACC_ALLOW_",)
 THEN_TARGETS = ("vm", "bench", "hostinger")
 FLOOR_TIMEOUT = 3600
+# How many leases' floors of one batch run at the same time (`floor_reds`). Each floor is its own `lease_weight --heavy` scope (MemoryMax 40% of RAM, no queueing lock) and, with verify-changed's bounded pytest, about four xdist workers; three at once fill the heavy core pool without leaving the pane's own work starved, where one at a time made a batch of seven leases wait over an hour on floors alone (batch 1407, 17:03-17:45Z on 2026-12-11).
+FLOOR_WORKERS = 3
 CANARY_TIMEOUT = 1800
 FLOOR_TAIL = 600
 USAGE = "land --queue <lease id>... --me <prefix> [--keep] [--repair <area>|all] [--then proof-cycle[:vm,bench,hostinger] [--task <id>]] | land --queue --status"
@@ -1047,9 +1050,9 @@ def floor_compare(root, rc, out, run_tip):
 
 
 def floor_reds(common, n, entry, run_floor, path, run_tip=None):
-    """`{lease id: reason}` of the leases of `entry` whose changed paths fail the floor (WC4), each recorded as a `deferred` event of entry `n` and written to its log. The floor runs in the lease's tree before the batch, so only that lease is deferred; its reason carries the floor output and names the author agent to resume. A pytest red is read against the landing tip first (`floor_compare`, finding #22a751f9): only the failing ids run there (`run_tip`, default `default_tip_floor`), and a lease whose every failure also fails on the tip is not deferred, its counts logged as `floor-known`; a tip run that cannot be read defers as before and says why. A lease with no record or no tree has no floor here (the batch refuses it by name)."""
+    """`{lease id: reason}` of the leases of `entry` whose changed paths fail the floor (WC4), each recorded as a `deferred` event of entry `n` and written to its log. The floor runs in the lease's tree before the batch, so only that lease is deferred; its reason carries the floor output and names the author agent to resume. A pytest red is read against the landing tip first (`floor_compare`, finding #22a751f9): only the failing ids run there (`run_tip`, default `default_tip_floor`), and a lease whose every failure also fails on the tip is not deferred, its counts logged as `floor-known`; a tip run that cannot be read defers as before and says why. The floors run at the same time, at most `FLOOR_WORKERS` at once; the tip compares then run one after another in lease order, since they share the queue's checkout, and the verdicts and log lines keep lease order. A lease with no record or no tree has no floor here (the batch refuses it by name)."""
     run_tip = default_tip_floor if run_tip is None else run_tip
-    reds, known_lines = {}, []
+    reds, known_lines, trees = {}, [], []
     for lease_id in entry["ids"]:
         try:
             found = lease_tree_bases(common, lease_id)
@@ -1057,10 +1060,17 @@ def floor_reds(common, n, entry, run_floor, path, run_tip=None):
             continue
         if found is None or not found[0].is_dir():
             continue
+        trees.append((lease_id, found[0]))
+
+    def one_floor(tree):
         try:
-            rc, out = run_floor(found[0])
+            return run_floor(tree)
         except (OSError, subprocess.SubprocessError) as exc:
-            rc, out = 1, "the floor could not run: %s" % exc
+            return 1, "the floor could not run: %s" % exc
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, FLOOR_WORKERS)) as pool:
+        results = list(pool.map(one_floor, [tree for _, tree in trees]))
+    for (lease_id, _tree), (rc, out) in zip(trees, results, strict=True):
         if rc == 0:
             continue
         new, compared = floor_compare(entry.get("root") or ".", rc, out, run_tip)
