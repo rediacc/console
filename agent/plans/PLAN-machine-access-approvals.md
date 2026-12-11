@@ -135,10 +135,11 @@ Facts read 2026-12-10. A writer re-reads a fact before relying on it.
   Owns: private/account/web/src/components/ai/chat/ChatEmptyState.tsx, private/account/web/src/components/ai/chat/Composer.tsx, private/account/web/src/components/ai/chat/FormCard.tsx
   Depends on: MA14, MA15, MA17.
   Accept: `(cd private/account/web && npx vitest run src/components/ai/chat)` rc 0.
-- [ ] MA17 [writer] Provider catalogs: region, size and image lists fetched on the user's side for Hetzner, DigitalOcean, AWS, Azure, Vultr, Linode and Contabo, a small built-in fallback list, typed fields with hints for the other providers, and a size-in-region check before creation. Red first: with the network stubbed off the fallback list is returned and marked as such.
+- [x] MA17 [writer] Provider catalogs: region, size and image lists fetched on the user's side for Hetzner, DigitalOcean, AWS, Azure, Vultr, Linode and Contabo, a small built-in fallback list, typed fields with hints for the other providers, and a size-in-region check before creation. Red first: with the network stubbed off the fallback list is returned and marked as such.
   Owns: packages/shared/src/provider-catalog/** (new)
   Depends on: none.
   Accept: `(cd packages/shared && npx vitest run src/provider-catalog)` rc 0.
+    (ticked) 2026-12-11T12:55:08Z by d778be9d: box judge tick: landed commit:3249841f19b7 commit:de2b67e68a82 commit:15d7046c490b commit:2fee606253ff commit:f4abefd5c210; 5/5 clause(s) met; accept: 1 command(s) rc 0
 - [ ] MA18 [writer] OpenTofu upkeep: a gate that validates the generated definitions against each pinned provider schema, a weekly workflow that refreshes provider versions and reports the schema difference, and an `untested` flag in the registry that the form shows as a warning. Red first: a definition with an attribute missing from the schema fails the gate.
   Owns: scripts/gates/check-tofu-schema.ts (new), .github/workflows/tofu-provider-refresh.yml (new), packages/cli/src/services/tofu/provider-registry.json, packages/cli/src/services/tofu/__tests__/schema.test.ts (new)
   Depends on: none.
