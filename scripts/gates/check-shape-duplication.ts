@@ -1472,7 +1472,10 @@ function controls(): { name: string; ok: boolean; detail?: string }[] {
       ok: (() => {
         const before = PROFILE_NAME;
         const realExit = process.exit;
+        const realError = console.error;
         let refused = false;
+        // The refusal prints its reason; muted here so the probe's own message never reads as a gate failure in the log.
+        console.error = (): void => undefined;
         // A stub that ALWAYS THROWS types as `(code?) => never`, the same shape `process.exit` itself carries, so this needs no cast and no suppression -- catching the throw is how the control observes the call without the process actually ending.
         process.exit = (): never => {
           refused = true;
@@ -1484,6 +1487,7 @@ function controls(): { name: string; ok: boolean; detail?: string }[] {
           // Expected: the stub above throws in place of exiting.
         } finally {
           process.exit = realExit;
+          console.error = realError;
           setProfile(before);
         }
         return refused;
