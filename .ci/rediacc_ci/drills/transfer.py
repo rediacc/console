@@ -30,6 +30,9 @@ from rediacc_ci.drills import lib
 DRILL_PASSWORD = "DrillTransfer123!"
 CONFIG_NAME = "drill-transfer"
 USAGE = "Usage: ./run.sh drill transfer [--selftest] [--no-restart] [--keep-work]"
+# The global flag an unattended push of a stored SSH private key needs, and the first words of the warning such a push prints (packages/cli/src/services/config/stored-key-consent.ts).
+ALLOW_STORED_KEY_FLAG = "--allow-stored-key"
+STORED_KEY_WARNING_HEAD = "Warning: This config holds a stored SSH private key"
 # `RemoteUnreachableError` maps to NETWORK_ERROR, which `packages/cli/src/types/index.ts` defines as exit 6 (`EXIT_CODES.NETWORK_ERROR`). The bash asserted exit 1 and failed on every live run (2026-10-01: "expected exit 1, got 6", assertion 19); a test pins this constant to the CLI's own table.
 OFFLINE_WRITE_EXIT = 6
 KEYRING_PROBE_KEY = "rediacc-drill-keyring-probe"
@@ -363,6 +366,7 @@ class Transfer:
             raise RuntimeError("d.work is not set")
         d.step("Phase 2: an online write pushes, then reads survive the server going away")
         # An online write first, so the cache holds something the server produced (version 2) rather than only the seed. `config ssh set` changes the config and touches nothing outside it; `machine add` would also write an SSH alias into the user's real home.
+        # The write puts a stored SSH private key into the synced copy, which an unattended run may push only with --allow-stored-key (stored-key-consent.ts); without it the push exits 2 before anything is sent.
         self.cli(
             self.device1,
             "config",
@@ -370,10 +374,16 @@ class Transfer:
             "set",
             "--key",
             str(d.work / "id_ed25519"),
+            ALLOW_STORED_KEY_FLAG,
             REDIACC_CONFIG=CONFIG_NAME,
             REDIACC_DEFAULT_OUTPUT="table",
         )
         d.assert_exit(0, "a write succeeds while the server is reachable")
+        self._assert_stderr_squashed(
+            STORED_KEY_WARNING_HEAD,
+            "the consented push still states the stored-key warning",
+            once=True,
+        )
         self.cli(self.device1, "vault", "status", "-o", "json", REDIACC_CONFIG=CONFIG_NAME)
         d.assert_stdout_json(
             "data.cachedVersion",
@@ -425,6 +435,8 @@ class Transfer:
             "set",
             "--key",
             str(d.work / "id_ed25519_b"),
+            # Consent given, so the refusal judged below is the offline one and not the stored-key gate's.
+            ALLOW_STORED_KEY_FLAG,
             REDIACC_CONFIG=CONFIG_NAME,
             REDIACC_DEFAULT_OUTPUT="table",
         )
