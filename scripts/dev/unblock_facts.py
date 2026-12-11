@@ -35,6 +35,7 @@ import subprocess
 import sys
 import threading
 import time
+from typing import Any
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 HOOKS = ROOT / ".claude" / "hooks" / "stop"
@@ -775,7 +776,10 @@ def proof_cycles(dirs) -> list[dict]:
         except OSError:
             continue
         for p in names:
-            stamp, target, sig = BOX_LOG.match(p.name).groups()
+            matched = BOX_LOG.match(p.name)
+            if matched is None:
+                continue
+            stamp, target, sig = matched.groups()
             start = (
                 datetime.datetime.strptime(stamp, "%Y%m%dT%H%M%SZ")
                 .replace(tzinfo=datetime.UTC)
@@ -1049,14 +1053,14 @@ def print_worktree_tables(me: str = "", got: tuple | None = None) -> None:
             landing = [t for t in trows if t["worker"].startswith("land:")]
             print("| Item | What | Worker | State |")
             print("|---|---|---|---|")
-            for t in live:
+            for task in live:
                 print(
                     "| %s | %s | agent %s | %s |"
                     % (
-                        t["id"],
-                        cell(t["text"], 70),
-                        t["worker"][:12],
-                        "lease expired" if t["expired"] else "running",
+                        task["id"],
+                        cell(task["text"], 70),
+                        task["worker"][:12],
+                        "lease expired" if task["expired"] else "running",
                     )
                 )
             print()
@@ -1612,7 +1616,13 @@ class Sink:
 def start_slice(name: str, fn, limit_s: float) -> dict:
     """Start `fn(sink)` on a daemon thread (a cut slice never holds the process open) and return its handle."""
     sink = Sink(limit_s)
-    h = {"name": name, "sink": sink, "state": "running", "error": "", "t0": time.monotonic()}
+    h: dict[str, Any] = {
+        "name": name,
+        "sink": sink,
+        "state": "running",
+        "error": "",
+        "t0": time.monotonic(),
+    }
 
     def body() -> None:
         try:
@@ -1715,10 +1725,10 @@ def slice_land_queue_events(
     sink.out("Events of %s (%d rows, %d unparseable):" % (path, len(rows), bad))
     sink.out("| Event | 24 h | 7 d | All |")
     sink.out("|---|---|---|---|")
-    for ev, (a, b, c) in sorted(count.items(), key=lambda kv: -kv[1][2]):
-        sink.out("| %s | %d | %d | %d |" % (ev, a, b, c))
+    for ev, (n_day, n_week, n_all) in sorted(count.items(), key=lambda kv: -kv[1][2]):
+        sink.out("| %s | %d | %d | %d |" % (ev, n_day, n_week, n_all))
         if ev in ("landed", "deferred", "batch", "enqueue"):
-            sink.numbers["%s_24h" % ev] = a
+            sink.numbers["%s_24h" % ev] = n_day
     sink.out("")
     sink.out("raw tail (last %d lines):" % tail)
     for e in rows[-tail:]:

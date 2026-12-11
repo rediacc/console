@@ -31,6 +31,8 @@ def _load_client():
     """`bao_client.py` beside this file, loaded by path: the step runs under `python3 -I`, which puts no script directory on sys.path."""
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "bao_client.py")
     spec = importlib.util.spec_from_file_location("bao_client", path)
+    if spec is None or spec.loader is None:
+        raise ImportError("bao_client.py cannot be loaded from %s" % path)
     module = importlib.util.module_from_spec(spec)
     sys.modules["bao_client"] = module
     spec.loader.exec_module(module)
@@ -70,7 +72,9 @@ def _delays() -> tuple[float, ...]:
 
 def resolve(requested: str, doc: dict) -> list[tuple[str, str, str]]:
     """`(name, env_name, path)` per request line. Raises bc.BaoError(wiring) naming the first bad line or unmapped name."""
-    table = doc.get("secrets") if isinstance(doc.get("secrets"), dict) else {}
+    table = doc.get("secrets")
+    if not isinstance(table, dict):
+        table = {}
     out: list[tuple[str, str, str]] = []
     unmapped: list[str] = []
     for raw in requested.splitlines():
