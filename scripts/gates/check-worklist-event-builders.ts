@@ -64,6 +64,8 @@ const ALLOWED: Record<string, string> = {
     'the --migrate verb: its `add` is a NEW item and its `state` closes the original; both are real changes, not a reconstruction',
   [`${QU}::plant_dated_lease`]:
     'test fixture: a raw `lease` with a caller-chosen `at` and `until` (past or future) in a scratch store, so the quoted-until misfire and its renewals can be replayed; no fold is rebuilt, and lease_item would stamp now',
+  ['.claude/hooks/stop/test-red-unrouted.py::_note']:
+    'test fixture: a raw `lease` note shaped like the spawn-track resume event, planted in a scratch store to test routing; no fold is rebuilt',
   [`${QU}::plant_dated_add`]:
     'test fixture: a raw `add` dated four hours back in a scratch store, beside the dated leases above; no fold is rebuilt',
 };
