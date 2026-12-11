@@ -677,7 +677,7 @@ def in_flight_boxes(bindings) -> set[tuple[str, str]]:
 
 
 def tracking_items(items, live_agents) -> list:
-    """The records of `items` that can hide a box in `ready_boxes`: `[>]` items whose `worker` is one of `live_agents`. The only part of `items` the verdict reads, so `ready_key` signs exactly these."""
+    """The records of `items` that can hide a box in `ready_boxes`: `[>]` items whose `worker` is one of `live_agents` or names a landing (`land:<lease-id>`, LAND_WORKER_PREFIX). The only part of `items` the verdict reads, so `ready_key` signs exactly these."""
     agents = {str(a) for a in live_agents or () if a}
     # A `land:<lease>` worker tracks a box too: its code is built and waits in the land queue, so the box is not idle capacity (2026-12-11: three built boxes waiting on entries 1355, 1362 and 1363 were reported idle on every stop). A dead or stuck landing is policed by the worktree and land-queue checks, not here.
     return [
@@ -691,7 +691,7 @@ def tracking_items(items, live_agents) -> list:
     ]
 
 
-# The worker prefix of an item whose work waits in the land queue (`worker:land:<lease-id>`).
+# The prefix of the `worker` field of an item whose work waits in the land queue (the item is leased `worker:land:<lease-id>`, and the field holds `land:<lease-id>`).
 LAND_WORKER_PREFIX = "land:"
 
 
