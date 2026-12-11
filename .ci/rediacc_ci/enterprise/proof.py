@@ -1324,7 +1324,7 @@ def parse(argv: Sequence[str]) -> argparse.Namespace:
         f"declaration protects ({', '.join(sorted(STOPPING_VERBS))} only; never a production signer)",
     )
     args = ap.parse_args(list(argv))
-    if args.protected_stop_asked is None and args.verb in STOPPING_VERBS:
+    if args.protected_stop_asked is None and args.bench and args.verb in STOPPING_VERBS:
         env_asked = os.environ.get(PROTECTED_STOP_ASKED_ENV, "").strip()
         if env_asked:
             try:

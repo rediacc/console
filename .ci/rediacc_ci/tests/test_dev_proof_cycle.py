@@ -2614,6 +2614,7 @@ def test_cycle_carries_the_stop_answer_to_the_signer_step(monkeypatch, tmp_path)
 
     def fake_run_cycle(*_args, **_opts):
         seen["env"] = os.environ.get(proof.PROTECTED_STOP_ASKED_ENV)
+        seen["child"] = proof_cycle._env(tmp_path).get(proof.PROTECTED_STOP_ASKED_ENV)
         return 0
 
     monkeypatch.setattr(proof_cycle, "run_cycle", fake_run_cycle)
@@ -2621,8 +2622,7 @@ def test_cycle_carries_the_stop_answer_to_the_signer_step(monkeypatch, tmp_path)
     assert proof_cycle.cmd_cycle(["--me", ME, "--protected-stop-asked", ASKED_STOP]) == 0
     assert seen["env"] == ASKED_STOP
     # the child environment of every module the cycle runs inherits it
-    assert proof_cycle._env(tmp_path)[proof.PROTECTED_STOP_ASKED_ENV] == ASKED_STOP
-    monkeypatch.delenv(proof.PROTECTED_STOP_ASKED_ENV)
+    assert seen["child"] == ASKED_STOP
     assert proof_cycle.cmd_cycle(["--me", ME]) == 0
     assert seen["env"] is None
 
@@ -2642,3 +2642,23 @@ def test_signer_proof_reads_the_stop_answer_from_the_environment(monkeypatch):
         proof.parse(["signer", "--bench"])
     monkeypatch.delenv(proof.PROTECTED_STOP_ASKED_ENV)
     assert proof.parse(["signer", "--bench"]).protected_stop_asked is None
+
+
+def test_cycle_restores_the_environment_and_refuses_an_empty_answer(monkeypatch, tmp_path):
+    """Controls for review ae863a99.1 (env left set) and .3 (an empty answer dropped silently)."""
+    monkeypatch.delenv(proof.PROTECTED_STOP_ASKED_ENV, raising=False)
+    monkeypatch.setattr(proof_cycle, "run_cycle", lambda *_a, **_k: 0)
+    monkeypatch.setattr(paths, "repo_root", lambda: tmp_path)
+    assert proof_cycle.cmd_cycle(["--me", ME, "--protected-stop-asked", ASKED_STOP]) == 0
+    assert proof.PROTECTED_STOP_ASKED_ENV not in os.environ
+    monkeypatch.setenv(proof.PROTECTED_STOP_ASKED_ENV, "ASKED:2026-12-10T08:00Z")
+    assert proof_cycle.cmd_cycle(["--me", ME, "--protected-stop-asked", ASKED_STOP]) == 0
+    assert os.environ[proof.PROTECTED_STOP_ASKED_ENV] == "ASKED:2026-12-10T08:00Z"
+    with pytest.raises(proof_cycle.CycleRefusedError):
+        proof_cycle.parse(["--me", ME, "--protected-stop-asked", ""])
+
+
+def test_signer_proof_takes_the_environment_answer_on_bench_only(monkeypatch):
+    """Control for review ae863a99.2."""
+    monkeypatch.setenv(proof.PROTECTED_STOP_ASKED_ENV, ASKED_STOP)
+    assert proof.parse(["signer"]).protected_stop_asked is None

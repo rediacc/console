@@ -1907,7 +1907,7 @@ def parse(args):
     if not opts["me"] or not PREFIX_RE.match(opts["me"]):
         message = "--me <session prefix> is needed (hex, 4 to 16 characters)"
         raise CycleRefusedError(message)
-    if opts["protected_stop_asked"]:
+    if opts["protected_stop_asked"] is not None:
         why = enterprise_proof.asked_shape_refusal(opts["protected_stop_asked"])
         if why:
             raise CycleRefusedError("--protected-stop-asked: %s" % why)
@@ -1921,8 +1921,10 @@ def cmd_cycle(args, runners=None):
         log.error(str(exc))
         return 2
     asked = opts.pop("protected_stop_asked")
+    env_name = enterprise_proof.PROTECTED_STOP_ASKED_ENV
+    before = os.environ.get(env_name)
     if asked:
-        os.environ[enterprise_proof.PROTECTED_STOP_ASKED_ENV] = asked
+        os.environ[env_name] = asked
     try:
         return run_cycle(paths.repo_root(), runners=runners, **opts)
     except (CycleRefusedError, worktree_proof.ProofRefusedError) as exc:
@@ -1931,3 +1933,9 @@ def cmd_cycle(args, runners=None):
     except CycleSignalledError as exc:
         log.error("proof cycle ended by %s" % exc)
         return exc.code
+    finally:
+        # The answer reaches the cycle's children only for this run.
+        if before is None:
+            os.environ.pop(env_name, None)
+        else:
+            os.environ[env_name] = before
