@@ -162,6 +162,21 @@ def repair_entries(lq, common):
     return out
 
 
+def direct_repair_areas(lq, common):
+    """The areas (and `all`) a hand-run landing that is alive right now repairs: a lease a live land covers (`land_phase.running_leases`, read from the land lock and the check markers, so no git runs while none lives) whose unlanded commits carry `Land-Repair: <area>` (`lq.lease_repair_trailers`). `./run.sh worktree land <lease> --all` is no queue entry (`.claude/commands/unblock.md` prescribes it when a repair sits behind its own area), and `repair_entries` never saw it: the stop kept ordering a repair already running. A dead or finished land holds no lock and no marker, and a trailer that cannot be read names no area."""
+    try:
+        running = _syspath_ci("rediacc_ci.dev.land_phase").running_leases(common)
+    except (ImportError, OSError):
+        return set()
+    areas = set()
+    for lease_id in sorted(running):
+        try:
+            areas.update(lq.lease_repair_trailers(common, [lease_id]))
+        except (RuntimeError, OSError):
+            continue
+    return areas
+
+
 def covered(rows, common):
     """`{lease id: why}` of the `rows` the land queue already attends to, so no second landing or repair is ordered beside it: an entry whose batch has not run or still runs while the drainer lives (`pending`/`running`), a deferral recorded for a hold (`HELD_DEFERRAL`), a deferral behind an open area a repair entry is pending or running for (worklist #e56c7d4e: the stop ordered `--repair family:ci-i18n` beside `1000 pending d778be9d-1155 repairs family:ci-i18n`), and a deferral behind an area the green marker no longer holds open, which the drainer queues again after its next batch and whose `--repair` the enqueue refuses.
     A finished lease with no entry, a dead drainer, or any other deferral (an open area with no repair in flight, a pick conflict, uncommitted work, a dependency) is not covered: nothing attends to it."""
@@ -174,6 +189,7 @@ def covered(rows, common):
         if hit:
             held_on[row["id"]] = hit.group(1)
     repairs = repair_entries(lq, common) if held_on else {}
+    direct = direct_repair_areas(lq, common) if held_on else set()
     opened = lq.open_areas(common) if held_on else set()
     out = {}
     for row in rows:
@@ -191,7 +207,9 @@ def covered(rows, common):
         if area is None:
             continue
         repair = repairs.get(area) or repairs.get(_REPAIR_ALL)
-        if repair is not None:
+        if repair is None and {area, _REPAIR_ALL} & direct:
+            out[lease_id] = "deferred behind %s; a hand-run landing is repairing it" % area
+        elif repair is not None:
             out[lease_id] = "deferred behind %s; repair entry %d (%s) is %s for it" % (
                 area,
                 repair[0],
@@ -215,11 +233,18 @@ def area_deferred(rows, common):
     deferred = lq.deferred_leases(common)
     opened = lq.open_areas(common)
     repairs = repair_entries(lq, common)
+    direct = None
     out = []
     for row in rows:
         why = str((deferred.get(row.get("id")) or {}).get("why") or "")
         hit = lq.AREA_HOLD_RE.match(why)
-        if hit and hit.group(1) in opened and not ({hit.group(1), _REPAIR_ALL} & set(repairs)):
+        if not (
+            hit and hit.group(1) in opened and not ({hit.group(1), _REPAIR_ALL} & set(repairs))
+        ):
+            continue
+        if direct is None:
+            direct = direct_repair_areas(lq, common)
+        if not ({hit.group(1), _REPAIR_ALL} & direct):
             gates = AREA_GATES_RE.search(why)
             out.append((str(row["id"]), hit.group(1), gates.group(1) if gates else ""))
     return out
