@@ -25,6 +25,7 @@ import importlib.util
 import os
 import pathlib
 import re
+from typing import Any
 
 import wl_effort
 
@@ -1052,7 +1053,7 @@ def pace(root, texts, view=None) -> Pace:
         current = None
     now = _ledger_sets(current)
     history = view.log(BOX_LEDGER_REL)
-    windows = []
+    windows: list[Any] = []
     for label, span in PACE_WINDOWS:
         cut = anchor - span
         base_sha = next((sha for sha, at in history if at <= cut), None)
