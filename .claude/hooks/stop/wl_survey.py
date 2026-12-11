@@ -39,7 +39,7 @@ import json
 import os
 import pathlib
 import re
-from typing import Any
+from typing import Any, cast
 
 LEDGER_REL = "agent/ledgers/survey-judgments.jsonl"
 
@@ -404,7 +404,9 @@ def accept_route(block: str, route=()) -> tuple[str, str]:
         m = LIVE_PROOF_ACCEPT_RE.search(acc)
         target = ALIAS_TARGET.get(m.group(1).lower()) if m else None
         if target:
-            return live_class(target), "the accept is live-proof %s" % m.group(1)
+            return live_class(target), "the accept is live-proof %s" % cast(
+                "re.Match[str]", m
+            ).group(1)
     for acc in accepts:
         if ENTERPRISE_BENCH_RE.search(acc):
             return live_class("bench"), "the accept is an enterprise proof run against bench"
@@ -432,8 +434,8 @@ def _no_surface_reason(block: str, plan_owns, routed: str) -> str:
 
         hop = pathlib.Path(__file__).resolve().parents[2] / "rediacc_hooks" / "syspath.py"
         spec = importlib.util.spec_from_file_location("_rediacc_syspath", hop)
-        hopmod = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(hopmod)
+        hopmod = importlib.util.module_from_spec(cast("importlib.machinery.ModuleSpec", spec))
+        cast("Any", spec).loader.exec_module(hopmod)
         lt = hopmod.import_from_ci("rediacc_ci.proof.live_tier")
         check = lt.registry().get(m.group(2))
         if check is None or not target or lt.plan_reaches(plan_owns, check, target):
@@ -492,7 +494,7 @@ def judgment_row(row, cls: str, evidence: str, by: str = "", at: str = "") -> di
 
 def read_judgments(root) -> list[dict]:
     """The ledger's rows in file order; a missing file or an unreadable line adds nothing."""
-    out = []
+    out: list[dict] = []
     try:
         lines = (pathlib.Path(root) / LEDGER_REL).read_text(encoding="utf-8").splitlines()
     except OSError:
@@ -516,11 +518,14 @@ def append_judgment(root, row: dict) -> None:
 
 
 def _judged(judgments) -> dict[tuple[str, str, str, str], dict]:
-    out = {}
+    out: dict[tuple[str, str, str, str], dict] = {}
     for j in judgments or ():
         if not isinstance(j, dict) or j.get("class") not in JUDGED_CLASSES:
             continue
-        key = tuple(str(j.get(k) or "") for k in ("plan", "sig", "block", "binding"))
+        key = cast(
+            "tuple[str, str, str, str]",
+            tuple(str(j.get(k) or "") for k in ("plan", "sig", "block", "binding")),
+        )
         out[key] = j
     return out
 
@@ -570,7 +575,7 @@ def _read_boxes(root, rels) -> list[_Box]:
                 _Box(
                     rel,
                     sig,
-                    D.box_id(body) or (LP_RE.match(body).group(0) if LP_RE.match(body) else ""),
+                    D.box_id(body) or (lp.group(0) if (lp := LP_RE.match(body)) else ""),
                     body,
                     block,
                     shown,
@@ -740,8 +745,8 @@ class _Compiler:
         cands = list(candidates)
         if bind in lead and "5-" not in rule:
             cands.insert(0, lead[bind])
-        cands = tuple(dict.fromkeys(cands))
-        return self.make(box, UNSURE, rule, check, candidates=cands, check=check, **extra)
+        cands_t = tuple(dict.fromkeys(cands))
+        return self.make(box, UNSURE, rule, check, candidates=cands_t, check=check, **extra)
 
     # -- pass 1: the rules that read one box
 
@@ -880,7 +885,7 @@ class _Compiler:
                 if _READONLY_RE.search(plain)
                 else 1
             )
-        blockers = ()
+        blockers: tuple[Blocker, ...] = ()
         if self.D.box_depends(box.block) is not None and box.rel in self.graph.plans:
             blockers = tuple(
                 Blocker(ref=ref, why=why)
