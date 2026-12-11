@@ -2640,6 +2640,60 @@ def test_batch_generate_runs_once_for_every_lease(repo, tmp_path):
     assert runs() == [expected, expected], "the regenerated output is judged with the union"
 
 
+def cascade_fixture(repo):
+    """A registry where `first`'s output (`mid/feed.txt`) is `second`'s input: `command-tree` feeding `cli-docs` in small. Each generator copies its input into its output."""
+    copy = "import pathlib, sys\npathlib.Path(sys.argv[2]).write_text('gen:' + pathlib.Path(sys.argv[1]).read_text())\n"
+    registry = {
+        "schema": 1,
+        "artifacts": [
+            {
+                "id": "second",
+                "outputs": ["out/doc.txt"],
+                "inputs": ["mid/*.txt"],
+                "generator": "%s copy.py mid/feed.txt out/doc.txt" % sys.executable,
+            },
+            {
+                "id": "first",
+                "outputs": ["mid/feed.txt"],
+                "inputs": ["src/*.txt"],
+                "generator": "%s copy.py src/in.txt mid/feed.txt" % sys.executable,
+            },
+        ],
+    }
+    files = {
+        ".ci/config/generated-artifacts.json": _json(registry),
+        "copy.py": copy,
+        "src/in.txt": "base\n",
+        "mid/feed.txt": "gen:base\n",
+        "out/doc.txt": "gen:gen:base\n",
+    }
+    for rel, text in files.items():
+        _write(repo, rel, text)
+    sh(repo, "add", "--", *files)
+    sh(repo, "commit", "-q", "-m", "chore: cascade registry", "--", *files)
+
+
+def test_batch_generate_runs_an_artifact_fed_by_another_generators_output(repo, tmp_path):
+    """Red first: the pick changes only `first`'s input; `second` reads `first`'s output, and the generate step chose from the picks' paths alone, so `second` never ran and its output stayed stale."""
+    cascade_fixture(repo)
+    gates, _runs = fake_gates(tmp_path)
+    one = batch_lease(repo, "l1", {"src/in.txt": "lease\n"})
+    head = sh(repo, "rev-parse", "HEAD")
+    rc, lines = land_batch([one[0]], gates=gates)
+    assert rc == 0, lines
+    assert "step generate first rc=0 0s" in lines, lines
+    assert "step generate second rc=0 0s" in lines, lines
+    assert (repo / "out/doc.txt").read_text() == "gen:gen:lease\n"
+    subjects = sh(repo, "log", "--format=%s", "%s..HEAD" % head).splitlines()
+    regen = [s for s in subjects if s.startswith("chore(land): regenerate")]
+    assert len(regen) == 1, subjects
+    assert "second" in regen[0], regen
+    assert "first" in regen[0], regen
+    committed = sh(repo, "show", "--name-only", "--format=", "HEAD").splitlines()
+    assert sorted(committed) == ["mid/feed.txt", "out/doc.txt"], committed
+    assert sh(repo, "status", "--porcelain", "--untracked-files=no") == ""
+
+
 def test_batch_defers_a_dirty_lease_and_lands_the_rest(repo, tmp_path):
     """Item #78ffd3fa: one dirty lease (`refused: lease d778be9d-335 has uncommitted work ... batch rc=1`) no longer refuses the whole batch."""
     gates, _runs = fake_gates(tmp_path)
@@ -6339,6 +6393,35 @@ def test_7e880f59_control_without_the_gen_docs_entry_no_gen_docs_runs(repo):
     assert not any("gen-docs before" in line for line in lines), lines
     assert REGEN not in (repo / "doc.md").read_text()
     assert sh(repo, "show", "--name-only", "--format=", "HEAD").splitlines() == [CONTRACT]
+
+
+def test_gen_docs_runs_once_at_the_end_when_no_registry_output_moved(repo):
+    """Red first: a pick no registry artifact reads left the gen-docs regions unrun, so a region fed by it stayed stale until the next generated commit."""
+    registry_fixture(repo)
+    _gen_entry(repo)
+    message = boxed_message("Land-Check: true\n")
+    sha = lease_commit(repo, {"code.txt": "b\n"}, message)
+    rc, lines = land_all(repo, [sha], Calls(repo), messages={sha: message}, gen_cmd=GEN_CMD)
+    assert rc == 0, lines
+    assert "step gen-docs before commit generated rc=0 0s" in lines, lines
+    assert sh(repo, "log", "-1", "--format=%s") == (
+        "chore(land): regenerate the gen-docs regions after lease lease1"
+    )
+    assert sh(repo, "show", "--name-only", "--format=", "HEAD").splitlines() == ["doc.md"]
+    assert _staged(repo) == ""
+
+
+def test_control_a_closing_gen_docs_that_moves_nothing_commits_nothing(repo):
+    registry_fixture(repo)
+    _gen_entry(repo)
+    message = boxed_message("Land-Check: true\n")
+    sha = lease_commit(repo, {"code.txt": "b\n"}, message)
+    head = sh(repo, "rev-parse", "HEAD")
+    still = (sys.executable, "-c", "pass")
+    rc, lines = land_all(repo, [sha], Calls(repo), messages={sha: message}, gen_cmd=still)
+    assert rc == 0, lines
+    assert "step gen-docs before commit generated rc=0 0s" in lines, lines
+    assert sh(repo, "rev-list", "--count", "%s..HEAD" % head) == "1", "only the pick landed"
 
 
 def test_7e880f59_a_failing_gen_docs_stops_by_name_and_stages_nothing(repo):

@@ -1905,7 +1905,7 @@ def _staged_paths(live):
 
 
 def _commit_outputs(live, run, step, paths, body, gen_cmd, gen_ran=False):
-    """Commit `paths` by path in one commit with the message `body` (a list of lines); returns the committed paths, or None after a `step <step> rc=<n>` line naming the failure.
+    """Commit `paths` by path in one commit with the message `body` (a list of lines); returns the committed paths ([] with no commit when `paths` is empty and gen-docs moved nothing), or None after a `step <step> rc=<n>` line naming the failure.
 
     Before the commit, in a checkout that holds gen-docs' entry (`GEN_ENTRY_REL`) and unless gen-docs was the last generator to run (`gen_ran`), `gen_cmd` runs and every path it moves rides the same commit, with a body line naming them: the commit-policy hook refuses a commit that stages a region's input (a workflow step `gate-bind` wrote) while the region stays stale (item #7e880f59, entries 355 and 391). A failed gen-docs is its own step line, `gen-docs before <step>`.
 
@@ -1934,6 +1934,9 @@ def _commit_outputs(live, run, step, paths, body, gen_cmd, gen_ran=False):
             blanks = [i for i, text in enumerate(body) if text == ""]
             at = blanks[1] + 1 if len(blanks) >= 2 else len(body)
             body = [*body[:at], line, "", *body[at:]] if at < len(body) else [*body, "", line]
+    if not paths:
+        # Called with no path of its own (`_generate`'s closing gen-docs pass) and gen-docs moved nothing: there is nothing to commit.
+        return paths
     try:
         staged_before = _staged_paths(live)
     except RuntimeError as exc:
@@ -1968,15 +1971,106 @@ def _commit_outputs(live, run, step, paths, body, gen_cmd, gen_ran=False):
 
 
 def _generate(plan, run, ctx, before, messages):
-    """Each registry artifact whose inputs the picks changed runs its generator; the moved outputs are committed once, with any output that was uncommitted before and is its own generator's input (`_own_outputs`). True on success."""
+    """Each registry artifact whose inputs the picks changed runs its generator; the moved outputs are committed once, with any output that was uncommitted before and is its own generator's input (`_own_outputs`). True on success.
+
+    CASCADE. An artifact can read another one's output (`command-tree` feeds `cli-docs`, `cli-contract` feeds `animation-specs` and `command-cards`), so the choice is made in rounds: each round chooses the artifacts hit by the picks' paths plus every output the generators moved so far, runs them, and the next round reads what they moved, until a round chooses nothing new (at most one round per registry entry). In a checkout that holds gen-docs' entry (`GEN_ENTRY_REL`), gen-docs runs once at the end even when no output moved (`_commit_outputs`), unless it was the last generator to run."""
     live = plan.live
     changed = git(live, "diff", "--name-only", "%s..HEAD" % before).stdout.split()
-    chosen = []
-    for artifact in _registry(live).get("artifacts", []):
+    artifacts = _registry(live).get("artifacts", [])
+    dirty = _status_paths(live)
+    chosen, seen, moved = [], set(), []
+    for _round in range(len(artifacts) + 1):
+        fresh = _choose(run, artifacts, [*changed, *moved], seen)
+        if not fresh:
+            break
+        chosen += fresh
+        rewritten = set(_own_outputs(chosen, dirty))
+        held = sorted(
+            {p for a in fresh for p in dirty if _matches(a.get("inputs", []), p)} - rewritten
+        )
+        if held:
+            run.step("generate", 1, "uncommitted input(s) in the checkout")
+            run.emit(
+                "stop: generate: uncommitted generator input(s) %s; nothing more was regenerated%s"
+                % (
+                    " ".join(held),
+                    ", and the outputs already moved stay uncommitted: %s" % " ".join(moved)
+                    if moved
+                    else "",
+                )
+            )
+            run.emit(_recovery_line(plan, ctx, chosen, held))
+            return False
+        for artifact in fresh:
+            argv = ctx.gen_cmd if artifact["id"] in GEN_DOCS_KEYS else ctx.generator(artifact["id"])
+            if not argv:
+                run.step(
+                    "generate %s" % artifact["id"], 1, "the registry names no generator that runs"
+                )
+                return False
+            done = subprocess.run(
+                list(argv), cwd=str(live), capture_output=True, text=True, check=False
+            )
+            tail = (done.stderr or done.stdout).strip()[-TAIL:] if done.returncode else ""
+            if run.step("generate %s" % artifact["id"], done.returncode, tail):
+                run.emit("stop: generate %s failed; the picks stay landed" % artifact["id"])
+                return False
+        moved = [
+            p
+            for p in _status_paths(live)
+            if (p not in dirty or p in rewritten)
+            and any(_matches(a.get("outputs", []), p) for a in chosen)
+        ]
+    gen_ran = bool(chosen) and chosen[-1]["id"] in GEN_DOCS_KEYS
+    if not moved and (gen_ran or not (pathlib.Path(live) / GEN_ENTRY_REL).is_file()):
+        return True
+    ids = [a["id"] for a in chosen if any(_matches(a.get("outputs", []), p) for p in moved)]
+    if ids:
+        what = ", ".join(ids)
+        why = (
+            "The picks of lease %s changed the inputs of %s; landing ran each generator and commits the moved outputs."
+            % (
+                plan.lease_id,
+                what,
+            )
+        )
+    else:
+        what = "the gen-docs regions"
+        why = (
+            "No registry output moved after the picks of lease %s; landing ran gen-docs and commits what it moved."
+            % plan.lease_id
+        )
+    body = [
+        "chore(land): regenerate %s after lease %s" % (what, plan.lease_id),
+        "",
+        why,
+        "",
+        *_trailers(messages),
+        "Release-Note: none -- regenerated outputs of landed commits",
+    ]
+    committed = _commit_outputs(live, run, "commit generated", moved, body, ctx.gen_cmd, gen_ran)
+    if committed is None:
+        run.emit(
+            "stop: the regenerated outputs %s are left uncommitted" % " ".join(moved)
+            if moved
+            else "stop: the gen-docs regions moved after the picks are left uncommitted"
+        )
+        return False
+    return True
+
+
+def _choose(run, artifacts, paths, seen):
+    """The registry artifacts not in `seen` whose inputs (less `inputs_exclude`) match one of `paths` and whose generator the generate step runs; every artifact read is added to `seen`, and a hand-edited, hand-reviewed or lane-generated one is named in a `note:` line once."""
+    out = []
+    for artifact in artifacts:
+        key = artifact.get("id")
+        if key in seen:
+            continue
         inputs, skip = artifact.get("inputs", []), artifact.get("inputs_exclude", [])
-        hit = [p for p in changed if _matches(inputs, p) and not _matches(skip, p)]
+        hit = [p for p in paths if _matches(inputs, p) and not _matches(skip, p)]
         if not hit or not artifact.get("generator"):
             continue
+        seen.add(key)
         if str(artifact["generator"]).startswith(HAND_EDITED) or artifact.get("hand_reviewed"):
             run.emit(
                 "note: %s is hand-edited or hand-reviewed, so landing does not regenerate it (%s)"
@@ -1989,55 +2083,8 @@ def _generate(plan, run, ctx, before, messages):
                 % artifact["id"]
             )
             continue
-        chosen.append(artifact)
-    dirty = _status_paths(live)
-    rewritten = set(_own_outputs(chosen, dirty))
-    held = sorted(
-        {p for a in chosen for p in dirty if _matches(a.get("inputs", []), p)} - rewritten
-    )
-    if held:
-        run.step("generate", 1, "uncommitted input(s) in the checkout")
-        run.emit(
-            "stop: generate: uncommitted generator input(s) %s; nothing was regenerated"
-            % " ".join(held)
-        )
-        run.emit(_recovery_line(plan, ctx, chosen, held))
-        return False
-    for artifact in chosen:
-        argv = ctx.gen_cmd if artifact["id"] in GEN_DOCS_KEYS else ctx.generator(artifact["id"])
-        if not argv:
-            run.step("generate %s" % artifact["id"], 1, "the registry names no generator that runs")
-            return False
-        done = subprocess.run(
-            list(argv), cwd=str(live), capture_output=True, text=True, check=False
-        )
-        tail = (done.stderr or done.stdout).strip()[-TAIL:] if done.returncode else ""
-        if run.step("generate %s" % artifact["id"], done.returncode, tail):
-            run.emit("stop: generate %s failed; the picks stay landed" % artifact["id"])
-            return False
-    moved = [
-        p
-        for p in _status_paths(live)
-        if (p not in dirty or p in rewritten)
-        and any(_matches(a.get("outputs", []), p) for a in chosen)
-    ]
-    if not moved:
-        return True
-    ids = [a["id"] for a in chosen if any(_matches(a.get("outputs", []), p) for p in moved)]
-    body = [
-        "chore(land): regenerate %s after lease %s" % (", ".join(ids), plan.lease_id),
-        "",
-        "The picks of lease %s changed the inputs of %s; landing ran each generator and commits the moved outputs."
-        % (plan.lease_id, ", ".join(ids)),
-        "",
-        *_trailers(messages),
-        "Release-Note: none -- regenerated outputs of landed commits",
-    ]
-    gen_ran = chosen[-1]["id"] in GEN_DOCS_KEYS
-    if _commit_outputs(live, run, "commit generated", moved, body, ctx.gen_cmd, gen_ran) is None:
-        run.emit("stop: the regenerated outputs %s are left uncommitted" % " ".join(moved))
-        return False
-    return True
+        out.append(artifact)
+    return out
 
 
 def _boxes_of(messages):
