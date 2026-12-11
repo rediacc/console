@@ -3659,6 +3659,35 @@ def test_gc_superseded_by_refuses_a_landed_commit_sharing_only_some_paths(gc_rep
     assert not tree.exists()
 
 
+def test_gc_superseded_by_refusing_an_extra_path_names_the_drop_exit_that_retires_the_lease(
+    gc_repo,
+):
+    """#935242e0: lease d778be9d-1257's commit was replaced by a landed commit of another design that lacks one of its files, and the refusal named no exit, so the lease looked unretirable. The refusal now names `--drop <sha>`, and that exact command retires the tree."""
+    tree = make_tree(gc_repo, "sup11")
+    for name in ("fix.txt", "obsolete_test.txt"):
+        spike.write(tree / name, "lease design\n")
+    spike.must(tree, "add", "--", "fix.txt", "obsolete_test.txt")
+    done = spike.git(tree, "commit", "--no-gpg-sign", "-m", "fix: lease design\n\n%s" % TRAILERS)
+    assert done.returncode == 0, done.stderr
+    sha = spike.must(tree, "rev-parse", "HEAD")
+    assert run_pin_verb(tree).returncode == 0
+    other_design = committed(gc_repo.root, "fix.txt")
+    refused = run_gc(
+        gc_repo.root, "--write", "--id", "sup11", "--superseded-by", "%s=%s" % (sha, other_design),
+        "--reason", "the same finding landed with another design",
+    )  # fmt: skip
+    assert refused.returncode == 1
+    assert "does not change obsolete_test.txt" in refused.stderr
+    assert "--drop %s" % sha[: lease.SHA_SHOWN] in refused.stderr
+    assert tree.exists()
+    retired = run_gc(
+        gc_repo.root, "--write", "--id", "sup11", "--drop", sha[: lease.SHA_SHOWN],
+        "--reason", "the same finding landed with another design",
+    )  # fmt: skip
+    assert retired.returncode == 0, retired.stdout + retired.stderr
+    assert not tree.exists()
+
+
 def test_gc_superseded_by_retracts_the_waiver_of_a_tree_another_rule_keeps(gc_repo):
     tree, sha, landed = superseded_fixture(gc_repo, "sup6")
     spike.write(tree / "scratch.txt", "uncommitted\n")

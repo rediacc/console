@@ -2145,7 +2145,9 @@ commits are landed. `--write --id <id>` exits 1 when that lease was kept.
      A lease sha may be a full sha or any unambiguous prefix of one.
   --drop <lease-sha> --reason '<why>'  with --write --id only: give up an unlanded
      commit that a different design replaced or nobody wants any more, so no landed
-     twin exists. Repeatable, mixable with --superseded-by (every unlanded commit
+     twin exists (a landed fix of the same finding that lacks one of the commit's
+     files, such as a test written for the replaced design, is such a case, and
+     --superseded-by refuses it naming this flag). Repeatable, mixable with --superseded-by (every unlanded commit
      must be named by one of the two), and the reason needs at least 20 characters.
      The drop (sha, subject, reason, UTC time) is recorded in the same ledger.
   --slim  delete only the seeded dependencies (every node_modules and the seeded
@@ -3068,10 +3070,11 @@ def _resolve_superseded(world, lease_id, pairs, reason, drops=()):
                 " without --superseded-by once it holds nothing else" % sha[:SHA_SHOWN]
             )
         elif uncovered := sorted(lease_paths - landed_paths):
-            # 747e14b4.3: one shared path (a lockfile, a changelog) is too weak a proof, so the landed commit(s) must change EVERY path the lease commit changes. The content may differ, because a duplicate whose pick conflicts is the case this waiver exists for.
+            # 747e14b4.3: one shared path (a lockfile, a changelog) is too weak a proof, so the landed commit(s) must change EVERY path the lease commit changes. The content may differ, because a duplicate whose pick conflicts is the case this waiver exists for. A commit a different design replaced (an extra file the landed design never needed) is no duplicate, and --drop is its exit, so the refusal names it (#935242e0).
             problems.append(
-                "%s does not change %s, which %s changes, so it is not a duplicate of it"
-                % (shown, ", ".join(uncovered), sha[:SHA_SHOWN])
+                "%s does not change %s, which %s changes, so it is not a duplicate of it;"
+                " a commit another design replaced is given up with `--drop %s --reason '<why>'`"
+                % (shown, ", ".join(uncovered), sha[:SHA_SHOWN], sha[:SHA_SHOWN])
             )
         else:
             named.add(sha)
