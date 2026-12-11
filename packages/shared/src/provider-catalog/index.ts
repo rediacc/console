@@ -1,3 +1,5 @@
+import { awsImages, awsRegions, awsSizes } from './aws.js';
+import { azureLists } from './azure.js';
 import { DESCRIPTIONS, type ListSpec } from './descriptions.js';
 import { FALLBACK_CATALOGS } from './fallbacks.js';
 import type {
@@ -67,6 +69,32 @@ function fallback(provider: CatalogProvider, reason: string): ProviderCatalog {
   return { ...structuredClone(FALLBACK_CATALOGS[provider]), source: 'fallback', fallbackReason: reason };
 }
 
+async function fetchSigned(provider: 'aws' | 'azure', options: FetchCatalogOptions): Promise<ProviderCatalog> {
+  const credentials = options.credentials ?? {};
+  const fetchImpl = options.fetchImpl ?? (globalThis.fetch as unknown as FetchLike | undefined);
+  if (provider === 'aws' && !(credentials.accessKeyId && credentials.secretAccessKey)) {
+    return fallback(provider, 'access key and secret required');
+  }
+  if (provider === 'azure' && !(credentials.subscriptionId && (credentials.token || (credentials.tenantId && credentials.clientId && credentials.clientSecret)))) {
+    return fallback(provider, 'subscription id and access token or client credentials required');
+  }
+  if (!fetchImpl) return fallback(provider, 'no fetch available');
+  try {
+    let lists: { regions: CatalogRegion[]; sizes: CatalogSize[]; images: CatalogImage[] };
+    if (provider === 'aws') {
+      const ctx = { credentials, fetchImpl, region: options.queryRegion ?? 'us-east-1', now: (options.now ?? (() => new Date()))() };
+      const [regions, sizes, images] = await Promise.all([awsRegions(ctx), awsSizes(ctx), awsImages(ctx)]);
+      lists = { regions, sizes, images };
+    } else {
+      lists = await azureLists({ credentials, fetchImpl, location: options.queryRegion ?? 'eastus' });
+    }
+    if (lists.regions.length === 0 || lists.sizes.length === 0) throw new Error('empty list');
+    return { provider, source: 'live', ...lists };
+  } catch (error) {
+    return fallback(provider, error instanceof Error ? error.message : 'fetch failed');
+  }
+}
+
 /**
  * Fetch region, size and image lists on the caller's side. Any failure (no network, missing token, bad shape)
  * returns the built-in fallback list marked `source: 'fallback'`. The token is used for the Authorization header only.
@@ -75,6 +103,7 @@ export async function fetchProviderCatalog(
   provider: CatalogProvider,
   options: FetchCatalogOptions = {}
 ): Promise<ProviderCatalog> {
+  if (provider === 'aws' || provider === 'azure') return fetchSigned(provider, options);
   const desc = DESCRIPTIONS[provider];
   if (!desc) return fallback(provider, 'no live catalog client for this provider');
   const token = options.credentials?.token;
@@ -120,3 +149,4 @@ export function sizeOfferedInRegion(
   if (!entry) return false;
   return entry.regions === undefined || entry.regions.includes(region);
 }
+export * from './hints.js';

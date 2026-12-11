@@ -19,7 +19,7 @@ export interface ProviderDescription {
   images?: ListSpec;
 }
 
-/** Providers the generic fetcher can drive. AWS (SigV4) and Azure (Entra, Compute SKUs) serve their fallback lists until a signed client exists. */
+/** Providers the generic fetcher can drive. AWS (SigV4, aws.ts) and Azure (Entra, azure.ts) have their own clients. */
 export const DESCRIPTIONS: Partial<Record<CatalogProvider, ProviderDescription>> = {
   hetzner: {
     base: 'https://api.hetzner.cloud',

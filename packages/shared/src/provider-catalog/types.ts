@@ -46,14 +46,38 @@ export interface ProviderCatalog {
 export interface CatalogCredentials {
   /** Bearer token or OAuth access token. Used for the request header only. */
   token?: string;
+  /** AWS access key id and secret (SigV4); the optional session token rides along for temporary credentials. */
+  accessKeyId?: string;
+  secretAccessKey?: string;
+  sessionToken?: string;
+  /** Azure: a ready Entra access token, or a client-credentials triple the catalog exchanges for one. */
+  tenantId?: string;
+  clientId?: string;
+  clientSecret?: string;
+  subscriptionId?: string;
 }
 
-export type FetchLike = (
-  url: string,
-  init: { headers: Record<string, string> }
-) => Promise<{ ok: boolean; status: number; json(): Promise<unknown> }>;
+export interface FetchInit {
+  headers: Record<string, string>;
+  method?: 'GET' | 'POST';
+  body?: string;
+}
+
+export interface FetchResponse {
+  ok: boolean;
+  status: number;
+  json(): Promise<unknown>;
+  /** Needed by XML APIs (AWS EC2). */
+  text?(): Promise<string>;
+}
+
+export type FetchLike = (url: string, init: FetchInit) => Promise<FetchResponse>;
 
 export interface FetchCatalogOptions {
   credentials?: CatalogCredentials;
   fetchImpl?: FetchLike;
+  /** AWS region the calls go to (default us-east-1) and Azure location sizes and images are read for (default eastus). */
+  queryRegion?: string;
+  /** Clock for SigV4 signing; tests pin it. */
+  now?: () => Date;
 }
