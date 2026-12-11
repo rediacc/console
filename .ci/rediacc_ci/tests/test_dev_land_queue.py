@@ -214,6 +214,8 @@ def test_cli_refusals_name_the_failure(common, capsys):
     assert "takes one or more lease ids" in capsys.readouterr().err
     assert lq.cmd_queue(["--queue", "--status", "a-1"], "x", common) == 1
     assert "--status stands alone" in capsys.readouterr().err
+    assert lq.cmd_queue(["--queue", "--status", "--keep"], "", common) == 1, "review b342819e.3"
+    assert "--status stands alone" in capsys.readouterr().err
     assert lq.cmd_queue(["--queue", "a-1", "--bogus"], "x", common) == 1
     assert "--bogus" in capsys.readouterr().err
 
@@ -2580,7 +2582,8 @@ def test_control_a_floor_that_is_green_defers_nothing(common, tmp_path):
     assert lq.deferred_leases(common) == {}
 
 
-def test_a_red_seed_canary_stops_the_drainer_naming_the_breaking_pick(common):
+def test_a_red_seed_canary_stops_the_drainer_naming_the_breaking_pick(common, monkeypatch):
+    monkeypatch.setattr(lq, "shared_touchers", lambda _c, ids: [i for i in ids if i == "a-1"])
     runs = FakeRuns()
     lq.enqueue(common, ["a-1"], "me", None, spawn=lambda _c: None)
     lq.enqueue(common, ["b-1"], "other", None, spawn=lambda _c: None)
@@ -2589,6 +2592,33 @@ def test_a_red_seed_canary_stops_the_drainer_naming_the_breaking_pick(common):
     text = (common / lq.LOG_DIR / lq.DRAINER_LOG).read_text()
     assert "seed canary red after entry 1" in text
     assert "breaking pick a-1" in text
+
+
+def test_a_red_seed_canary_with_no_shared_change_names_no_breaking_pick(common):
+    """Review b342819e.2: no landed lease changed packages/shared, so the red may predate the batch and no pick is blamed."""
+    runs = FakeRuns()
+    lq.enqueue(common, ["a-1"], "me", None, spawn=lambda _c: None)
+    lq.enqueue(common, ["b-1"], "other", None, spawn=lambda _c: None)
+    assert lq.drain(common, runs.batch, runs.then, run_canary=lambda _e: (2, "TS2307")) == 0
+    assert runs.calls == [["a-1"]], "a red seed still stops the drainer"
+    text = (common / lq.LOG_DIR / lq.DRAINER_LOG).read_text()
+    assert "breaking pick" not in text, text
+    assert "no landed pick changed packages/shared (landed a-1)" in text, text
+
+
+def test_a_lease_record_the_floor_cannot_read_is_a_floor_red(common):
+    """Review b342819e.1: a record `lease_tree_bases` cannot read defers the lease, it does not go to the batch unchecked."""
+    (common / lq.RECORD_DIR).mkdir(exist_ok=True)
+    (common / lq.RECORD_DIR / "a-1.json").write_text("{not json", encoding="utf-8")
+    path = common / "floor.log"
+
+    def no_floor(_tree):
+        raise AssertionError("no tree to run the floor in")
+
+    reds = lq.floor_reds(common, 1, {"ids": ["a-1"]}, no_floor, path)
+    assert list(reds) == ["a-1"]
+    assert "cannot be read" in reds["a-1"], reds
+    assert "floor-red: lease a-1" in path.read_text()
 
 
 def test_control_a_green_seed_canary_lets_the_queue_go_on(common):

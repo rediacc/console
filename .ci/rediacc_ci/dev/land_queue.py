@@ -1116,13 +1116,15 @@ def floor_compare(root, rc, out, run_tip):
 
 
 def floor_reds(common, n, entry, run_floor, path, run_tip=None):
-    """`{lease id: reason}` of the leases of `entry` whose changed paths fail the floor (WC4), each recorded as a `deferred` event of entry `n` and written to its log. The floor runs in the lease's tree before the batch, so only that lease is deferred; its reason carries the floor output and names the author agent to resume. A pytest red is read against the landing tip first (`floor_compare`, finding #22a751f9): only the failing ids run there (`run_tip`, default `default_tip_floor`), and a lease whose every failure also fails on the tip is not deferred, its counts logged as `floor-known`; a tip run that cannot be read defers as before and says why. The floors run at the same time, at most `FLOOR_WORKERS` at once; the tip compares then run one after another in lease order, since they share the queue's checkout, and the verdicts and log lines keep lease order. A lease with no record or no tree has no floor here (the batch refuses it by name)."""
+    """`{lease id: reason}` of the leases of `entry` whose changed paths fail the floor (WC4), each recorded as a `deferred` event of entry `n` and written to its log. The floor runs in the lease's tree before the batch, so only that lease is deferred; its reason carries the floor output and names the author agent to resume. A pytest red is read against the landing tip first (`floor_compare`, finding #22a751f9): only the failing ids run there (`run_tip`, default `default_tip_floor`), and a lease whose every failure also fails on the tip is not deferred, its counts logged as `floor-known`; a tip run that cannot be read defers as before and says why. The floors run at the same time, at most `FLOOR_WORKERS` at once; the tip compares then run one after another in lease order, since they share the queue's checkout, and the verdicts and log lines keep lease order. A lease with no record or no tree has no floor here (the batch refuses it by name); a record that cannot be read (`lease_tree_bases` raises) is a floor red naming that error, and a red of that kind names no test id, so it defers without a tip compare."""
     run_tip = default_tip_floor if run_tip is None else run_tip
-    reds, known_lines, trees = {}, [], []
+    reds, known_lines, trees, unread = {}, [], [], {}
     for lease_id in entry["ids"]:
         try:
             found = lease_tree_bases(common, lease_id)
-        except RuntimeError:
+        except RuntimeError as exc:
+            # A record that cannot be read gives the floor no tree to run in; the lease is deferred on it rather than sent to the batch unchecked (review b342819e.1).
+            unread[lease_id] = (1, "the floor could not run: %s" % exc)
             continue
         if found is None or not found[0].is_dir():
             continue
@@ -1153,7 +1155,10 @@ def floor_reds(common, n, entry, run_floor, path, run_tip=None):
             ) from exc
     pool.shutdown(wait=True)
     results = [future.result() for future in futures]
-    for (lease_id, _tree), (rc, out) in zip(trees, results, strict=True):
+    ran = dict(zip((i for i, _ in trees), results, strict=True))
+    for lease_id, (rc, out) in (
+        (i, unread.get(i) or ran[i]) for i in entry["ids"] if i in unread or i in ran
+    ):
         if rc == 0:
             continue
         vacuous = floor_vacuous(rc, out)
@@ -2712,7 +2717,7 @@ class _RestartCheck:
 
 
 def _seed_canary(n, entry, rc, path, touching, run_canary):
-    """After a batch landed something, one `packages/shared` build in the queue's checkout (WC4). A red returns the drainer-log line that stops the drainer, naming the breaking pick: the landed leases that changed `packages/shared`, else every lease the batch landed. "" when nothing landed or the build is green."""
+    """After a batch landed something, one `packages/shared` build in the queue's checkout (WC4). A red returns the drainer-log line that stops the drainer, naming the breaking pick: the landed leases that changed `packages/shared`; when none did, it names no pick and says the red may predate the batch, listing the landed leases. "" when nothing landed or the build is green."""
     try:
         text = pathlib.Path(path).read_text(encoding="utf-8", errors="replace")
     except OSError:
@@ -2728,14 +2733,21 @@ def _seed_canary(n, entry, rc, path, touching, run_canary):
         return ""
     with open(path, "a", encoding="utf-8") as log_out:
         log_out.write("seed canary rc=%d\n" % crc)
-    named = [i for i in landed if i in touching] or landed
+    named = [i for i in landed if i in touching]
+    if named:
+        blame = "breaking pick %s of %s" % (", ".join(named), ", ".join(landed))
+    else:
+        # No landed lease changed packages/shared, so no pick is named as the break: the build may have been red before the batch, or broken by an input outside packages/shared (review b342819e.2).
+        blame = (
+            "no landed pick changed packages/shared (landed %s), so the red may predate this batch or come from an input outside it"
+            % ", ".join(landed)
+        )
     return (
-        "seed canary red after entry %d (packages/shared build rc=%d): breaking pick %s of %s; the drainer stops: %s"
+        "seed canary red after entry %d (packages/shared build rc=%d): %s; the drainer stops: %s"
         % (
             n,
             crc,
-            ", ".join(named),
-            ", ".join(landed),
+            blame,
             _tail(out),
         )
     )
@@ -2988,7 +3000,7 @@ def cmd_queue(args, me, common, spawn=_spawn_drainer):
     flags = [a for a in tail if a.startswith("-")]
     ids = [a for a in tail if not a.startswith("-")]
     if "--status" in flags:
-        if len(tail) != 1 or then or task or repair or me:
+        if len(tail) != 1 or then or task or repair or keep or me:
             log.error("--status stands alone: %s" % USAGE)
             return 1
         sys.stdout.write("".join(line + "\n" for line in status_lines(common)))
