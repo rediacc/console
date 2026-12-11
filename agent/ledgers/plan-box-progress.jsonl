@@ -274,3 +274,9 @@
 {"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"f5badd87","clause":"all","state":"landed","ref":"de8f115180d64c5dc642d5cd021089bb26297435","at":"2026-12-09T20:10:43Z"}
 {"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"1d76082f","clause":"all","state":"live-owed","ref":"released #91be4727","at":"2026-12-10T04:05:01Z"}
 {"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"8afa8089","clause":"all","state":"landed","ref":"ac0352590311eb0b2f64713efc81597e06f68f29","at":"2026-12-10T05:53:23Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-machine-access-approvals.md","sig":"1aecba8f","clause":"all","state":"landed","ref":"a329824c4fbd9c0ca0e41883c705e5a1b1a1c737","at":"2026-12-11T04:58:24Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-machine-access-approvals.md","sig":"30d68ed2","clause":"all","state":"landed","ref":"15d7046c490b47aa0be8c81abfca8ea5aa1520a9","at":"2026-12-11T09:32:28Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-machine-access-approvals.md","sig":"a155e780","clause":"all","state":"landed","ref":"6c3b669411547949bc95d9fa9443e691fbf85908","at":"2026-12-11T09:32:29Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-machine-access-approvals.md","sig":"a155e780","clause":"all","state":"landed","ref":"6c7a02db7285013b7a2137a6fd9d13888d65281d","at":"2026-12-11T09:32:29Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-machine-access-approvals.md","sig":"a155e780","clause":"all","state":"landed","ref":"cd3b7175e7d6dd9d5f6b6afe962fbf36ca60f338","at":"2026-12-11T09:32:29Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-machine-access-approvals.md","sig":"30d68ed2","clause":"all","state":"landed","ref":"3249841f19b7d7f2f89a5109f371a7d63651eb4f","at":"2026-12-11T12:38:44Z"}
