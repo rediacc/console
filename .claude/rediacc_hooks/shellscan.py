@@ -650,7 +650,7 @@ def _grep_only(pattern, text):
     """`grep -oE <pattern>` -- every non-overlapping match, in order, one per line, across every record. Python's finditer scans left to right and resumes after each match, which is GNU grep's rule too; what differs is leftmost-longest versus leftmost-first, and the module docstring records why the alternations here do not feel it."""
     compiled = re.compile(pattern)
     records, _ = _records(text)
-    out = []
+    out: list[typing.Any] = []
     for record in records:
         out.extend(m.group(0) for m in compiled.finditer(record))
     return out
@@ -6031,7 +6031,9 @@ def _python_every_binding(tree):
                 and not it.args
                 and isinstance(it.func.value, ast.Name)
             )
-            table = bound_once.get(it.func.value.id, ()) if items else ()
+            table: typing.Any = (
+                bound_once.get(typing.cast("typing.Any", it).func.value.id, ()) if items else ()
+            )
             if isinstance(target, ast.Name) and elements(it) is not None:
                 for value in elements(it):
                     put(target, value)
@@ -6238,7 +6240,7 @@ def python_temp_rooted(tree, env=None):
                         *node.args[: 1 if own else 2],
                         *(k.value for k in node.keywords if k.arg in ("src", "dst", "target")),
                     ]
-                    ends += [func.value] if own else []
+                    ends += [typing.cast("typing.Any", func).value] if own else []
                     if node.keywords and any(k.arg is None for k in node.keywords):
                         return True
                     if not all(rooted(e, 0, frozenset()) for e in ends):
