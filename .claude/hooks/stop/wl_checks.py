@@ -3360,6 +3360,307 @@ def red_unrouted_text(rows):
     return "\n".join(lines)
 
 
+# ---- THE AUTHOR OF A DEFERRED LEASE OR A POST-LANDING FINDING (PLAN-writer-chains-and-floor.md WC7, operator rulings R1 and #c5ade565 (c)): the repair-brief rule above extends to the two other kinds of work a lease leaves behind after its writer reported. (1) A lease the land queue deferred for a cause of its own (a pick conflict, a hand resolution, a refused trailer, a floor red; `land_queue.deferred_leases`), and (2) an open per-commit review finding on a commit landed from a lease (`agent/reviews/<branch>/`, the landed sha mapped to its lease by gc's `rediacc-lease-collected.jsonl`). Each goes back to its author: the agent the spawn-track item naming the lease was leased to (a `land:<lease>` worker or the lease id in its text, `agent <id>` or a non-`land:` worker for the agent), resumed with SendMessage while that agent is a sub-agent of this session, and the standing review-findings writer (writers-now section 4) otherwise. A row stays quiet once its target got a SendMessage, or was (re)started, at or after the deferral or the review. A deferral whose cure is not the author's (a hold, an open area's repair, staged or dirty checkouts, a batch-level refusal) and a finding a leased item of this session already names stay quiet; a ledger that cannot be read raises, and the stop names it.
+RESUME_AUTHOR_COLLECTED = "rediacc-lease-collected.jsonl"
+# A deferral another lease or the whole batch causes: a lease it depends on is unlanded, or the batch stopped before its picks for a cause that names no lease of its own (`land_queue.batch_outcome`).
+RESUME_AUTHOR_NOT_OWN_RE = re.compile(
+    r"^(?:it depends on lease |the batch exited \d+ before picking it(?!: refused: (?:lease |the lease )))"
+)
+RESUME_AUTHOR_STANDING_RE = re.compile(r"review[- ]findings?\b", re.IGNORECASE)
+RESUME_AUTHOR_LEASE_MESSAGE = "The land queue deferred your lease %s (%s); resolve it in that lease (`./run.sh worktree refresh %s --resolve` for a conflict), commit, queue it again and report."
+RESUME_AUTHOR_FINDING_MESSAGE = "Review finding %s on your landed commit %s (%s:%s) is open: fix it in a new lease with a `Fixes-Review: %s` trailer, or report it as no defect with the evidence."
+
+
+def _resume_epoch(stamp):
+    """Epoch of an ISO-8601 UTC stamp (`...Z`, seconds or fractions), or None."""
+    try:
+        text = str(stamp or "").strip().replace("Z", "+00:00")
+        return datetime.datetime.fromisoformat(text).timestamp() if text else None
+    except ValueError:
+        return None
+
+
+def _resume_agent_of(rec):
+    """The agent an item was leased to last (a worker that is no `land:` hand-off), else its text's `agent <id>`, else ""."""
+    for worker in reversed([*(rec.get("lease_workers") or ()), str(rec.get("worker") or "")]):
+        if worker and not worker.startswith("land:") and RED_AGENT_ID_RE.match(worker):
+            return worker
+    match = re.search(r"\bagent ([A-Za-z0-9][A-Za-z0-9_-]*)\b", str(rec.get("text") or ""))
+    return match.group(1) if match else ""
+
+
+RESUME_AUTHOR_TOKEN_RE = re.compile(r"[A-Za-z0-9_-]+")
+
+
+def lease_authors(items, lease_ids, session_id):
+    """`{lease id: (agent id, item id)}` for each of `lease_ids` that this session's items name (a `land:<id>` worker, or the id as a whole token in the text or note): the latest such item's agent, or ("", its id) when none of them names an agent. One pass over the items, whatever the number of leases."""
+    wanted = set(lease_ids)
+    hits: dict = {}
+    for r in items or ():
+        if not C.owned_by_me(r.get("owner"), session_id):
+            continue
+        workers = [*(r.get("lease_workers") or ()), r.get("worker") or ""]
+        named = {w[len("land:") :] for w in workers if w.startswith("land:")}
+        named.update(
+            RESUME_AUTHOR_TOKEN_RE.findall("%s %s" % (r.get("text") or "", r.get("lastnote") or ""))
+        )
+        for lease_id in named & wanted:
+            hits.setdefault(lease_id, []).append(r)
+    out = {}
+    for lease_id, recs in hits.items():
+        recs.sort(key=lambda r: str(r.get("lease_at") or r.get("upd") or ""))
+        out[lease_id] = next(
+            ((_resume_agent_of(r), r["id"]) for r in reversed(recs) if _resume_agent_of(r)),
+            ("", recs[-1]["id"]),
+        )
+    return out
+
+
+def standing_review_writer(items, session_id, own_agents):
+    """The agent of this session's latest leased or open item whose text names review findings and whose agent is a sub-agent of this session, or ""."""
+    hits = [
+        r
+        for r in items or ()
+        if C.owned_by_me(r.get("owner"), session_id)
+        and r.get("state") in (" ", ">")
+        and RESUME_AUTHOR_STANDING_RE.search(str(r.get("text") or ""))
+    ]
+    hits.sort(key=lambda r: str(r.get("lease_at") or r.get("upd") or ""))
+    for rec in reversed(hits):
+        agent = _resume_agent_of(rec)
+        if agent and any(_red_same_agent(agent, a) for a in own_agents):
+            return agent
+    return ""
+
+
+def collected_landed(common):
+    """`{landed sha: lease id}` from gc's `rediacc-lease-collected.jsonl` under `common`. No file is {}; a line that is not a JSON object raises naming the file and line, so the stop names it."""
+    path = pathlib.Path(common) / RESUME_AUTHOR_COLLECTED
+    try:
+        text = path.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return {}
+    out = {}
+    for number, line in enumerate(text.splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+        except ValueError as exc:
+            raise ValueError("%s line %d is not JSON (%s)" % (path, number, exc)) from None
+        if not isinstance(row, dict):
+            raise TypeError("%s line %d is not a JSON object" % (path, number))
+        for sha in row.get("landed") or ():
+            if isinstance(sha, str) and sha and row.get("id"):
+                out[sha] = str(row["id"])
+    return out
+
+
+def author_deferral(entry, lq):
+    """True when a land-queue deferral's cure is its author's (a pick conflict, a hand resolution, uncommitted work in the lease, a refused commit): not a hold, an open area's repair, a staged or dirty checkout, a lease it depends on, or a batch-level stop (`lq` is rediacc_ci.dev.land_queue)."""
+    import wl_landqueue
+
+    why = str((entry or {}).get("why") or "")
+    if not why or why.startswith(wl_landqueue.HELD_DEFERRAL) or (entry or {}).get("prepick"):
+        return False
+    return not any(
+        rx.match(why)
+        for rx in (
+            lq.AREA_HOLD_RE,
+            lq.STAGED_RE,
+            lq.DIRT_RE,
+            lq.PREPICK_RE,
+            lq.BATCH_STOP_RE,
+            RESUME_AUTHOR_NOT_OWN_RE,
+        )
+    )
+
+
+def _resume_answered(target, when, sends):
+    return bool(target) and any(
+        _red_same_agent(to, target) and any(t >= when - 1 for t in times)
+        for to, times in sends.items()
+    )
+
+
+def _resume_route(author, own_agents, standing):
+    """`(target, alive)`: the author while it is a sub-agent of this session, else the standing review writer (or "" when none runs)."""
+    if author and any(_red_same_agent(author, a) for a in own_agents):
+        return author, True
+    return standing, False
+
+
+def resume_author_rows(deferred, findings, landed, items, own_agents, sends, session_id, lq):
+    """`[row]` owed a SendMessage. `deferred` is `land_queue.deferred_leases`; `findings` `[(Review, Finding)]` of the open findings of the branch; `landed` `collected_landed`; `sends` `{agent id: [epoch]}` of SendMessages and (re)starts. A row is `{"kind", "subject", "lease", "author", "target", "alive", "when", "message"}`; only leases of this session count (an item of this session names it, or its id carries the session prefix)."""
+    me8 = (session_id or "")[:8]
+    standing = standing_review_writer(items, session_id, own_agents)
+    in_flight = " ".join(
+        str(r.get("text") or "")
+        for r in items or ()
+        if r.get("state") == ">" and C.owned_by_me(r.get("owner"), session_id)
+    )
+    rows = []
+    authors = lease_authors(
+        items,
+        [*(deferred or {}), *(landed.get(rv.sha, "") for rv, _f in findings or ())],
+        session_id,
+    )
+
+    def mine(lease_id, item_id):
+        return bool(item_id) or (bool(me8) and str(lease_id).startswith(me8))
+
+    for lease_id in sorted(deferred or {}):
+        entry = deferred[lease_id]
+        if not author_deferral(entry, lq):
+            continue
+        author, item_id = authors.get(lease_id, ("", ""))
+        if not mine(lease_id, item_id):
+            continue
+        when = _resume_epoch((entry or {}).get("at"))
+        if when is None:
+            raise ValueError(
+                "the deferral of lease %s carries no readable time (%r)"
+                % (lease_id, (entry or {}).get("at"))
+            )
+        target, alive = _resume_route(author, own_agents, standing)
+        if _resume_answered(target, when, sends):
+            continue
+        why = str(entry.get("why") or "")
+        rows.append(
+            {
+                "kind": "lease",
+                "subject": "lease:%s" % lease_id,
+                "lease": lease_id,
+                "author": author,
+                "target": target,
+                "alive": alive,
+                "when": when,
+                "message": RESUME_AUTHOR_LEASE_MESSAGE
+                % (lease_id, why if len(why) <= 200 else why[:197] + "...", lease_id),
+            }
+        )
+    for review, finding in findings or ():
+        lease_id = landed.get(review.sha)
+        if not lease_id or re.search(r"(?<![\w.])%s(?![\w.])" % re.escape(finding.id), in_flight):
+            continue
+        author, item_id = authors.get(lease_id, ("", ""))
+        if not mine(lease_id, item_id):
+            continue
+        when = _resume_epoch(review.reviewed_at)
+        if when is None:
+            raise ValueError(
+                "the review of %s carries no readable Reviewed-At (%r)"
+                % (review.sha[:12], review.reviewed_at)
+            )
+        target, alive = _resume_route(author, own_agents, standing)
+        if _resume_answered(target, when, sends):
+            continue
+        rows.append(
+            {
+                "kind": "finding",
+                "subject": "finding:%s" % finding.id,
+                "lease": lease_id,
+                "author": author,
+                "target": target,
+                "alive": alive,
+                "when": when,
+                "message": RESUME_AUTHOR_FINDING_MESSAGE
+                % (finding.id, review.sha[:12], finding.file, finding.line, finding.id),
+            }
+        )
+    return rows
+
+
+def resume_author_text(rows):
+    """The block text: one SendMessage line per row, to its author or the standing review writer, or the order to start that writer."""
+    lines = [
+        "WORK NOT ROUTED TO ITS AUTHOR: %d deferred lease(s) or post-landing review finding(s) of this session wait on a writer that got no SendMessage since. Follow-ups go to the writer that made them, by a resume, never a respawn (PLAN-writer-chains-and-floor.md WC7):"
+        % len(rows)
+    ]
+    for row in rows:
+        lines.append(
+            "    %s (lease %s, author %s)"
+            % (
+                row["subject"],
+                row["lease"],
+                row["author"] or "unknown: no item of this session names an agent for it",
+            )
+        )
+        if row["target"]:
+            lines.append(
+                "      RESUME%s: SendMessage to=%s '%s'"
+                % (
+                    ""
+                    if row["alive"]
+                    else " (author not a sub-agent of this session; the standing review writer)",
+                    row["target"],
+                    row["message"],
+                )
+            )
+        else:
+            lines.append(
+                "      START: the author is not a sub-agent of this session and no standing review-findings writer runs; start one (writers-now section 4) with: %s"
+                % row["message"]
+            )
+    return "\n".join(lines)
+
+
+def resume_author_stop_rows(event, session_id, root, items):
+    """`resume_author_rows` for one Stop event: the land queue and gc ledger under the common dir, the open blocking findings of the branch HEAD names (read from the HEAD file, no git), the session's sub-agents, and the sends of the transcript, the resume notes and each agent's (re)start. An unreadable ledger or review directory raises."""
+    import wl_landqueue
+    import wl_review
+    import wl_roster
+    import wl_roster_resume
+
+    dirs = C._repo_git_dirs(root)
+    if dirs is None:
+        return []
+    gitdir, common = dirs
+    lq = wl_landqueue._land_queue()
+    deferred = lq.deferred_leases(common)
+    landed = collected_landed(common)
+    head = (pathlib.Path(gitdir) / "HEAD").read_text(encoding="utf-8").strip()
+    findings = []
+    if head.startswith("ref: refs/heads/") and landed:
+        folder = wl_review.branch_dir(root, head[len("ref: refs/heads/") :])
+        # The findings the `commit-review` block holds the stop on (at or above `block_at`, or of a class blocking at any severity); an advisory one rides the per-commit review note.
+        block_rank = wl_review.SEV_RANK[wl_review.load_config(root)["block_at"]]
+        # Only the `.md` of a landed sha can hold a finding (a clean review is a ledger line), and only one naming an open Resolution is parsed: the branch holds thousands of reviews.
+        for sha in sorted(landed):
+            path = folder / ("%s.md" % sha)
+            try:
+                text = path.read_text(encoding="utf-8")
+            except FileNotFoundError:
+                continue
+            if "Resolution: open" not in text:
+                continue
+            try:
+                review = wl_review.parse(text)
+            except wl_review.MalformedReviewError as exc:
+                # The `commit-review-malformed` block orders the re-review; the stop names this reader's miss too.
+                note_read_failure("red-unrouted-review", RuntimeError("%s: %s" % (path, exc)))
+                continue
+            findings.extend(
+                (review, f)
+                for f in review.findings
+                if f.resolution_kind() == "open" and wl_review.finding_blocks(f, block_rank)
+            )
+    if not deferred and not findings:
+        return []
+    metas = wl_roster.load_metas(
+        wl_roster.session_subagents_dir(event.get("cwd") or str(root), session_id)
+    )
+    _failed, sends = wl_roster_resume.parent_facts(event.get("transcript_path") or "")
+    for to, times in red_resume_notes(
+        S._read_events(C.worklist_for(C.project_start(event)), root)
+    ).items():
+        sends.setdefault(to, []).extend(times)
+    for aid, meta in metas.items():
+        if isinstance(meta.get("spawned"), (int, float)):
+            sends.setdefault(aid, []).append(float(meta["spawned"]))
+    return resume_author_rows(deferred, findings, landed, items, set(metas), sends, session_id, lq)
+
+
 # ---- AN OPEN RED AREA WITH NO OWNER (operator ruling ASKED:2026-12-09T14:23Z, worklist item #04927d5f): over the landing logs of 2026-12-09, 49 of 50 repair briefs named no writer tied to a finding, 74 brief blocks read "writers: none", and areas stayed open 20 to 42 hours holding a median of 8 leases each, because nothing ordered a writer onto an area whose brief named nobody. Every area of the green marker's `open_delta` with no owner orders one: an owner is an open, deferred or leased item of any session naming the area or its `REPAIR-<area>` cluster id, or a queued or running land entry marked as its repair (`wl_writersnow.repair_carried`, the same rule the writers-now refill staffs `REPAIR-` clusters by). The order is a ready lease-writer brief built from the area's repair brief, naming the confirmed blamed lease (`land_confirm.brief_lines`) and the writer to resume when the brief names one. It rides the `red-unrouted` key, the same family: a red waiting on no one.
 RED_MARKER = "rediacc-land-green.json"
 RED_CONFIRM_LEDGER = "rediacc-land-confirm.json"
@@ -6021,7 +6322,15 @@ def _stop_roster(ns):
     except Exception as exc:
         _red_unowned = []
         note_read_failure("red-unrouted", exc)
-    if _red_unrouted or _red_unowned:
+    # A DEFERRED LEASE OR A POST-LANDING FINDING NOT ROUTED TO ITS AUTHOR (PLAN-writer-chains-and-floor.md WC7): the same key orders the resume.
+    try:
+        _resume_author = resume_author_stop_rows(
+            event, session_id, root, getattr(fold, "items", None) or ()
+        )
+    except Exception as exc:
+        _resume_author = []
+        note_read_failure("red-unrouted-author", exc)
+    if _red_unrouted or _red_unowned or _resume_author:
         vadd(
             "red-unrouted",
             False,
@@ -6031,11 +6340,13 @@ def _stop_roster(ns):
                     (
                         _red_unrouted and red_unrouted_text(_red_unrouted),
                         _red_unowned and red_unowned_text(_red_unowned, me8),
+                        _resume_author and resume_author_text(_resume_author),
                     ),
                 )
             ),
             subject=[path for path, _w in _red_unrouted]
-            + ["area:%s" % row["area"] for row in _red_unowned],
+            + ["area:%s" % row["area"] for row in _red_unowned]
+            + [row["subject"] for row in _resume_author],
         )
 
     # THE TWO BRANCHES OUT OF STEP (operator rulings ASKED 2026-12-05): a landing commit the development branch lacks or cannot take, or a red landing gate a development commit fixed. A FLOOR key, read in both trees; the trial behind it is cached per tip triple, so an unchanged stop reads one file.

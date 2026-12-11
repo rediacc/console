@@ -88,9 +88,9 @@ def _deferred(why=HAND, at=DEFERRED_AT):
     return {LEASE: {"n": 7, "why": why, "at": at, "prepick": False, "log": ""}}
 
 
-def _finding(fid="%s.1" % SHA[:8]):
+def _finding(fid="%s.1" % SHA[:8], severity="high"):
     review = RV.Review(sha=SHA, subject="feat: x", reviewed_at=REVIEWED_AT, verdict="findings")
-    finding = RV.Finding(fid, "medium", "packages/cli/src/a.ts", 12, "in-diff", "a defect")
+    finding = RV.Finding(fid, severity, "packages/cli/src/a.ts", 12, "in-diff", "a defect")
     return review, finding
 
 
@@ -151,6 +151,13 @@ def test_control_deferrals_the_author_does_not_cure_stay_quiet() -> None:
     area = "touches the open area pkg:packages/cli (gate(s) check:x) and waits for that area's repair batch"
     assert _rows(deferred=_deferred(why=area)) == []
     assert _rows(deferred=_deferred(why="is held for item #1234")) == []
+    assert _rows(deferred=_deferred(why="it depends on lease d778be9d-808 (`x`)")) == []
+    batch = "the batch exited 1 before picking it: stop: conflict in private/account/a.ts"
+    assert _rows(deferred=_deferred(why=batch)) == []
+    own = "the batch exited 1 before picking it: refused: lease %s has no Plan-Box" % LEASE
+    assert len(_rows(deferred=_deferred(why=own))) == 1, "a refusal naming the lease is its own"
+    dirty = "uncommitted work (1 .M N... packages/cli/src/a.ts)"
+    assert len(_rows(deferred=_deferred(why=dirty))) == 1, "work left in the lease is the author's"
 
 
 def test_control_a_finding_a_leased_item_names_and_a_peer_lease_stay_quiet() -> None:
@@ -193,7 +200,9 @@ def test_the_stop_reader_finds_a_landed_commits_open_finding(tmp_path, monkeypat
         json.dumps({"id": LEASE, "landed": [SHA]}) + "\n"
     )
     review, finding = _finding()
-    review.findings = [finding]
+    # Control: an advisory finding (under `block_at`, not of a blocking class) rides the review note, not this block.
+    _same, advisory = _finding(fid="%s.2" % SHA[:8], severity="low")
+    review.findings = [finding, advisory]
     folder = RV.branch_dir(root, "b1")
     folder.mkdir(parents=True)
     (folder / ("%s.md" % SHA)).write_text(RV.render(review))
