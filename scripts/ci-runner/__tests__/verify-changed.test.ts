@@ -14,11 +14,13 @@ import {
   changedFiles,
   leaseBase,
   literalNames,
+  lockFile,
   type ModuleFacts,
-  narrowPytest,
   NOT_FINISHED_RC,
+  narrowPytest,
   planSteps,
   pytestCommand,
+  releaseLock,
   resolveBase,
   runBounded,
   siblingTest,
@@ -254,12 +256,17 @@ check(
 }
 
 {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "verify-lock-"));
-  const lock = path.join(dir, "verify-changed.lock");
+  // A git dir no tree has, so the lock it keys is this test's alone.
+  const gitDir = path.join(
+    os.tmpdir(),
+    `verify-lock-${process.pid}-${Date.now()}`,
+    ".git",
+  );
+  const lock = lockFile(gitDir);
   try {
-    const first = takeLock(lock, 111, () => true);
-    const second = takeLock(lock, 222, () => true);
-    const stale = takeLock(lock, 333, () => false);
+    const first = takeLock(gitDir, 111, () => true);
+    const second = takeLock(gitDir, 222, () => true);
+    const stale = takeLock(gitDir, 333, () => false);
     check(
       "lock: a second run in one tree is refused with the live holder's pid; a dead holder's lock is taken over",
       first === true &&
@@ -267,8 +274,15 @@ check(
         stale === true &&
         fs.readFileSync(lock, "utf8").trim() === "333",
     );
+    check(
+      "lock: under the temp dir, never the tree, and one per git dir",
+      path.dirname(lock) === os.tmpdir() &&
+        lockFile(`${gitDir}-other`) !== lock,
+    );
+    releaseLock(gitDir);
+    check("lock: released, the file is gone", !fs.existsSync(lock));
   } finally {
-    fs.rmSync(dir, { recursive: true, force: true });
+    releaseLock(gitDir);
   }
 }
 check(

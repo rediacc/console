@@ -8,12 +8,14 @@
  *   2. pytest: any changed `.py` runs the test files that import a changed file, import a module that imports it (one hop, never the transitive closure), or name it in their own literals; a changed test runs itself (`narrowPytest`). The import graph comes from `rediacc_ci.pytest_impact`'s map (run first so its cache is fresh), not a copy of its parser. Its own selection is the CI one and follows the transitive closure: one `.claude/hooks/stop` file reached 545 of 1292 test files through `wl_core`, which the CI selector calls FULL. Above PYTEST_CAP files the one-hop level is dropped; still above it the step says TOO BROAD, names the command to run, and is skipped. pytest runs through the repo's uv-tools pytest with the repo's addopts (`--dist loadgroup`) and `-n` workers; there is no `python3 -m pytest` fallback, since the system python has no pytest.
  *   3. typecheck: one `tsc --noEmit` per touched project, through an incremental buildinfo in CACHE_DIR (typecheck-incremental.ts). A package-less file touches no project.
  *
- * THE BOUND AND THE LOCK. The whole run has one deadline (`--timeout <s>`, default DEFAULT_TIMEOUT_S); every step runs under coreutils `timeout`, which signals the step's whole process group (xdist workers included), and a step that passes the deadline, or one never started because of it, ends the run as NOT FINISHED with rc 124. One run per tree: a lock in the tree's own git dir refuses a second copy while the first one's pid is alive.
+ * THE BOUND AND THE LOCK. The whole run has one deadline (`--timeout <s>`, default DEFAULT_TIMEOUT_S); every step runs under coreutils `timeout`, which signals the step's whole process group (xdist workers included), and a step that passes the deadline, or one never started because of it, ends the run as NOT FINISHED with rc 124. One run per tree: a lock under the temp dir, keyed by the tree's git dir, refuses a second copy while the first one's pid is alive.
  *
  * THE CHANGE SET. In a lease (the git dir differs from the common dir) it is the commit the lease was cut at, read from its record (`<common>/rediacc-worktrees/<id>.json`), against the working tree, so the lease's own commits count; only a lease with no record falls back to the merge-base of HEAD with the main checkout's HEAD, and a record that exists but cannot be read stops the run. In the main checkout it is the working tree against HEAD plus untracked files. `--base <ref>` overrides the base in both.
  */
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isEntryPoint } from '../lib/entry-point.js';
@@ -528,27 +530,38 @@ function execute(
   return { rc: r.rc, notFinished: r.timedOut };
 }
 
+/** The one-run-per-tree lock's path: under the temp dir, never the tree, keyed by the tree's absolute git dir so each checkout and lease has its own. */
+export function lockFile(gitDir: string): string {
+  const key = createHash('sha256').update(gitDir).digest('hex').slice(0, 16);
+  return path.join(os.tmpdir(), `rediacc-verify-changed-${key}.lock`);
+}
+
 /**
- * Take the one-run-per-tree lock at FILE for PID: true when taken, else the pid that holds it. A lock whose holder is dead (`alive` false) is stale and is taken over.
+ * Take the one-run-per-tree lock of the tree at GITDIR for PID: true when taken, else the pid that holds it. A lock whose holder is dead (`alive` false) is stale and is taken over.
  * Two copies in one tree doubled the load and raced on the same caches (lease d778be9d-1423, two copies past 50 minutes).
  */
 export function takeLock(
-  file: string,
+  gitDir: string,
   pid: number,
   alive: (pid: number) => boolean = pidAlive
 ): true | number {
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      fs.writeFileSync(file, `${pid}\n`, { flag: 'wx' });
+      fs.writeFileSync(lockFile(gitDir), `${pid}\n`, { flag: 'wx' });
       return true;
     } catch (err) {
       if ((err as NodeJS.ErrnoException).code !== 'EEXIST') throw err;
-      const holder = Number.parseInt(fs.readFileSync(file, 'utf8'), 10);
+      const holder = Number.parseInt(fs.readFileSync(lockFile(gitDir), 'utf8'), 10);
       if (Number.isFinite(holder) && holder !== pid && alive(holder)) return holder;
-      fs.rmSync(file, { force: true });
+      fs.rmSync(lockFile(gitDir), { force: true });
     }
   }
-  return Number.parseInt(fs.readFileSync(file, 'utf8'), 10);
+  return Number.parseInt(fs.readFileSync(lockFile(gitDir), 'utf8'), 10);
+}
+
+/** Drop the lock of the tree at GITDIR. */
+export function releaseLock(gitDir: string): void {
+  fs.rmSync(lockFile(gitDir), { force: true });
 }
 
 function pidAlive(pid: number): boolean {
@@ -594,11 +607,9 @@ export function main(argv: string[]): number {
     for (const s of steps) process.stdout.write(`  plan ${s.label}\n`);
     return 0;
   }
-  const lock = path.join(
-    gitIn(REPO_ROOT, ['rev-parse', '--absolute-git-dir']).trim(),
-    'verify-changed.lock'
-  );
-  const held = takeLock(lock, process.pid);
+  const gitDir = gitIn(REPO_ROOT, ['rev-parse', '--absolute-git-dir']).trim();
+  const lock = lockFile(gitDir);
+  const held = takeLock(gitDir, process.pid);
   if (held !== true) {
     process.stderr.write(
       `verify: REFUSED: another verify-changed (pid ${held}) is running in this tree; wait for it, never start a second copy (${lock})\n`
@@ -621,7 +632,7 @@ export function main(argv: string[]): number {
     process.stdout.write(`${sum.line}\n`);
     return sum.rc;
   } finally {
-    fs.rmSync(lock, { force: true });
+    releaseLock(gitDir);
   }
 }
 
