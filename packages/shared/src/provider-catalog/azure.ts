@@ -78,9 +78,9 @@ export async function azureLists(ctx: AzureContext): Promise<{
       token,
       `${ARM}/subscriptions/${s}/providers/Microsoft.Compute/locations/${encodeURIComponent(loc)}/publishers/${publisher}/artifacttypes/vmimage/offers?api-version=2024-03-01`
     );
-    if (Array.isArray(offers)) {
-      for (const o of offers as Array<{ name?: string }>) if (o.name) images.push({ id: o.name, name: `${publisher} ${o.name}` });
-    }
+    // This endpoint answers with a bare array, not the {value: [...]} envelope arr() reads.
+    if (!Array.isArray(offers)) throw new Error('unexpected response shape');
+    for (const o of offers as Array<{ name?: string }>) if (o.name) images.push({ id: o.name, name: `${publisher} ${o.name}` });
   }
   return { regions, sizes, images };
 }

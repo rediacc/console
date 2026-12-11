@@ -3,7 +3,7 @@ export type HintedField = 'region' | 'size' | 'image';
 export interface FieldHint {
   /** The OpenTofu attribute the value goes into (the registry's regionAttr, sizeAttr or imageAttr). */
   attr: string;
-  /** A value that works, shown as the placeholder. */
+  /** A value that works, shown as the placeholder; empty when no single value generalizes, and the field then has no placeholder. */
   example: string;
   /** One line telling the user where to find the value. */
   hint: string;

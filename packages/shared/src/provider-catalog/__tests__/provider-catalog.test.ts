@@ -303,6 +303,17 @@ describe('provider catalogs', () => {
       expect(JSON.stringify(c)).not.toContain('fake-client-secret');
     });
 
+    it('falls back when the image offers answer is not an array', async () => {
+      const badOffers: FetchLike = async (url, init) =>
+        url.includes('/publishers/') ? jsonRes({ value: [] }) : arm(url, init);
+      const c = await fetchProviderCatalog('azure', {
+        credentials: creds,
+        fetchImpl: badOffers,
+        queryRegion: 'westeurope',
+      });
+      expect(c.source).toBe('fallback');
+    });
+
     it('accepts a ready access token and falls back without a subscription', async () => {
       const c = await fetchProviderCatalog('azure', {
         credentials: { token: 'entra-token', subscriptionId: 's' },
