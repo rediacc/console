@@ -234,6 +234,8 @@ def test_process_ms_reads_the_named_procfs_root(monkeypatch, tmp_path):
 def test_git_hook_rows_stay_out_of_the_guard_budgets():
     path = pathlib.Path(__file__).resolve().parents[2] / "hooks" / "stop" / "wl_hookreport.py"
     spec = importlib.util.spec_from_file_location("wl_hookreport_git_rows", path)
+    assert spec is not None
+    assert spec.loader is not None
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     rows = [

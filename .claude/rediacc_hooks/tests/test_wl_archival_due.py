@@ -10,6 +10,7 @@ import inspect
 import os
 import subprocess
 import textwrap
+from typing import Any
 
 import pytest
 from rediacc_ci.quality import agent_session_archival as ASA
@@ -285,7 +286,7 @@ def test_the_stop_segment_queues_the_advisory_through_outq_add_and_never_vadd(mo
     monkeypatch.setattr(
         CK, "outq_add", lambda _wl, _sid, _doc, key, _text, prio, **_kw: queued.append((key, prio))
     )
-    ns = {
+    ns: dict[str, Any] = {
         "me8": "me",
         "root": "r",
         "session_id": "s",

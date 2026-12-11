@@ -13,6 +13,7 @@ import json
 import os
 import pathlib
 import subprocess
+from typing import Any
 
 from rediacc_hooks import plan_gate, syspath
 from rediacc_hooks.tests.test_plan_gate import _plan_root, _t
@@ -617,7 +618,7 @@ def test_the_bench_probe_refuses_a_record_off_the_branch(tmp_path):
 
 def test_the_bench_probe_and_the_recorder_share_one_rule():
     """PLAN-proof-tree.md D3: the probe calls `live_tier.admit_deploy_record`, the function `live_proof._cache_record` calls, so the two cannot drift; the behavioural parity case with its control is in test_ops_live_proof."""
-    tree = ast.parse(pathlib.Path(B.__file__).read_text(encoding="utf-8"))
+    tree = ast.parse(pathlib.Path(str(B.__file__)).read_text(encoding="utf-8"))
     probe = next(
         n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "bench_at_branch"
     )
@@ -716,8 +717,10 @@ def test_needs_hold_passes_its_owns_only_to_the_vmcheck_probe():
 
 
 def test_the_default_vmcheck_probe_is_cached_per_owns(tmp_path, monkeypatch):
-    calls = []
-    monkeypatch.setattr(B, "vmcheck_admits", lambda _root, owns=(): calls.append(owns) or False)
+    calls: list[Any] = []
+    monkeypatch.setattr(
+        B, "vmcheck_admits", lambda _root, owns=(): (calls.__iadd__([owns]), False)[1]
+    )
     probe = B.default_probe(tmp_path)
     for _ in range(3):
         assert probe.vmcheck(("a/**",)) is False

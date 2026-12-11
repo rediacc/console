@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+from typing import Any
 
 from rediacc_hooks import syspath
 from rediacc_hooks.tests import wlfix
@@ -35,7 +36,7 @@ def load_roster():
     return mod
 
 
-ROSTER = {"blind": False, "queue_start": None, "queued": 0, "queue_conc_held": []}
+ROSTER: dict[str, Any] = {"blind": False, "queue_start": None, "queued": 0, "queue_conc_held": []}
 
 
 def test_a_pure_wait_with_nothing_startable_stands_down():

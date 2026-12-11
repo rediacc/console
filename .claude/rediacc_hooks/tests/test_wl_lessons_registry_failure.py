@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import sys
+from typing import Any
 
 import pytest
 
@@ -44,7 +45,9 @@ def test_the_failure_is_named_once_per_sweep(monkeypatch, capsys, tmp_path):
 def test_a_failure_that_does_not_repeat_still_leaves_its_line(monkeypatch, capsys, tmp_path):
     """The sweep's load fails and `pointer_problem`'s own succeeds: the verdict is the second load's, and the first failure is still said."""
 
-    class Flaky(lessons.Ctx):
+    ctx_base: Any = lessons.Ctx
+
+    class Flaky(ctx_base):
         def registry(self):
             raise OSError("flaky-boom")
 

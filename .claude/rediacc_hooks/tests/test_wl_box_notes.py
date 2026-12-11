@@ -10,6 +10,7 @@ from __future__ import annotations
 import datetime
 import json
 import pathlib
+from typing import Any
 
 import pytest
 
@@ -245,7 +246,7 @@ def test_plan_boxes_control_no_note_no_line(wl):
 def test_importer_parses_the_production_evidence_fixture():
     rows = P.parse_evidence_notes(FIXTURE.read_text(encoding="utf-8"))
     assert len(rows) == 45
-    states = {}
+    states: dict[Any, Any] = {}
     for r in rows:
         states[r["state"]] = states.get(r["state"], 0) + 1
     assert states == {"done-pending-tick": 8, "partial": 6, "not-run": 8, "blocked": 23}

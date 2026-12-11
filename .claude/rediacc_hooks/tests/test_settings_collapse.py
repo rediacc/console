@@ -20,6 +20,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from typing import Any
 
 import pytest
 
@@ -40,7 +41,7 @@ settings_path = lifecycle.settings_path
 
 def per_pattern(doc):
     """`{(event, matcher): [entry, ...]}`, with the harness's own `type` key dropped."""
-    out = {}
+    out: dict[Any, Any] = {}
     for event, blocks in (doc.get("hooks") or {}).items():
         for block in blocks or []:
             key = (event, block.get("matcher"))

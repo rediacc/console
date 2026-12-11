@@ -14,6 +14,7 @@ import shutil
 import subprocess
 import time
 import types
+from typing import Any
 
 import pytest
 
@@ -182,7 +183,7 @@ def root(tmp_path, monkeypatch):
     _git(repo, "config", "user.email", "f@example.invalid")
     _git(repo, "config", "user.name", "fixture")
     ledger = repo / ".ci" / "config" / "plan-boxes.json"
-    history = (
+    history: tuple[tuple[str, set[str], set[str]], ...] = (
         ("2026-11-25T10:00:00Z", {"a", "b"}, set()),
         ("2026-12-02T10:00:00Z", {"a", "b", "c"}, {"d"}),
         ("2026-12-05T08:00:00Z", {"a", "b", "c", "e"}, {"d"}),
@@ -689,7 +690,7 @@ def test_no_gc_reading_renders_unavailable_and_starts_one(tmp_path, monkeypatch)
     """CONTROL: with no cache the gc-backed facts render unavailable with the reason, the file-read facts still count, and the child starts once per LEASE_RESPAWN_GAP."""
     monkeypatch.setenv("TMPDIR", str(tmp_path / "tmp"))
     main = _lease_main(tmp_path, {"t-a": (True, NOW - 60)})
-    started = []
+    started: list[Any] = []
     lines = PQ.lease_lines(str(main), now=NOW, spawn=started.append)
     why = "no gc reading yet, a reading started in the background (about 40 s)"
     assert lines == [
@@ -713,7 +714,7 @@ def test_a_stale_reading_is_shown_with_its_age_and_refreshed(tmp_path, monkeypat
         {"t-a": (True, NOW - 60)},
         cache={"at": NOW - 2 * 3600, "rows": {"t-a": _row(collectable=True)}, "error": ""},
     )
-    started = []
+    started: list[Any] = []
     lines = PQ.lease_lines(str(main), now=NOW, spawn=started.append)
     assert lines[0] == (
         "Leases open: 1 (0 with a live writer; gc reading as of 2026-12-07T10:00Z, 2h 00m old)."

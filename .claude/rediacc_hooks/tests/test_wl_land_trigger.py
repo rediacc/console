@@ -10,6 +10,7 @@ import subprocess
 import sys
 import time
 import types
+from typing import Any
 
 from rediacc_hooks.tests import wlfix
 
@@ -263,7 +264,7 @@ def test_a_raising_dropped_check_is_named_never_silent(tmp_path, monkeypatch):
     )
     queued = []
     repo = _repo(tmp_path)
-    got = {"unlanded": [], "held": [], "cache": {}, "orphans": [], "armed": []}
+    got: dict[str, Any] = {"unlanded": [], "held": [], "cache": {}, "orphans": [], "armed": []}
     monkeypatch.setattr(CK.C, "project_start", lambda _event: str(repo))
     monkeypatch.setattr(CK.C, "project_root", lambda _start: str(repo))
     monkeypatch.setattr(WT, "survey", lambda *_a, **_k: got)

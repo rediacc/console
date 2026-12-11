@@ -12,6 +12,7 @@ import pathlib
 import subprocess
 import tempfile
 import types
+from typing import Any
 
 import pytest
 
@@ -167,9 +168,9 @@ def test_a_computation_that_raises_stores_nothing():
 
 def test_read_world_is_read_once_per_run(tmp_path, monkeypatch):
     root = _repo(tmp_path)
-    reads = []
+    reads: list[Any] = []
     real = W._read_world
-    monkeypatch.setattr(W, "_read_world", lambda r: reads.append(r) or real(r))
+    monkeypatch.setattr(W, "_read_world", lambda r: (reads.__iadd__([r]), real(r))[1])
     W.read_world(root)
     W.read_world(root)
     assert len(reads) == 2, "control: outside a run each call reads"
@@ -182,10 +183,10 @@ def test_read_world_is_read_once_per_run(tmp_path, monkeypatch):
 
 def test_bindings_are_read_once_per_run_for_the_same_items(tmp_path, monkeypatch):
     root = _repo(tmp_path)
-    reads = []
+    reads: list[Any] = []
     real = BA._bindings
     monkeypatch.setattr(
-        BA, "_bindings", lambda r, **kw: reads.append(kw.get("items")) or real(r, **kw)
+        BA, "_bindings", lambda r, **kw: (reads.__iadd__([kw.get("items")]), real(r, **kw))[1]
     )
     items = [{"id": "1", "state": " ", "text": "x"}]
     with W.run_memo():

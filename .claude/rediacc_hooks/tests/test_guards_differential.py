@@ -53,6 +53,7 @@ import subprocess
 import time
 import types
 import typing
+from typing import Any
 
 import pytest
 
@@ -618,7 +619,7 @@ def build_cases():
     """
     harvested, stats = guardcorpus.harvest_cases()
     pool = sorted({payload for _, payload, _, _ in harvested})
-    own = {}
+    own: dict[Any, Any] = {}
     for guard, payload, label, suite_rc in harvested:
         own.setdefault(guard, []).append((label, payload, suite_rc))
 

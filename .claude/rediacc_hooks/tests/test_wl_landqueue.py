@@ -8,6 +8,7 @@ import pathlib
 import shutil
 import subprocess
 import types
+from typing import Any
 
 import pytest
 
@@ -228,7 +229,7 @@ def _drive_stop(
         subprocess.run(["git", "init", "-q", str(repo)], check=True)
     rows = [dict(r, path="/x/%s" % r["id"], dirty=0, classes=[], finished_at=0) for r in rows]
     got = {"unlanded": rows, "held": [], "cache": {}, "orphans": [], "armed": []}
-    _drive_stop.last = got
+    _drive_stop.__dict__["last"] = got
     monkeypatch.setattr(CK.C, "project_start", lambda _event: str(repo))
     monkeypatch.setattr(CK.C, "project_root", lambda _start: str(repo))
     for name in ("vm_check_running",):
@@ -295,7 +296,7 @@ def test_a_stop_with_no_unlanded_lease_asks_no_common_dir_and_notes_nothing(monk
     """09ff7a7fe6 resolved the git common dir with `land_queue.common_dir`, which raises outside a git repo, before knowing whether any lease needed it: every stop in a tree whose `.git` does not resolve (the hook fixture's plain directory) queued a `worktree-orphan` advisory "the uncommitted-work deferral check raised RuntimeError", one block line more than the outstanding checks (test_wl_core_blocking.py::test_09). With no unlanded row there is nothing to read the queue for."""
     root = tmp_path / "notgit"
     (root / ".git").mkdir(parents=True)
-    got = {"unlanded": [], "held": [], "cache": {}, "orphans": [], "armed": []}
+    got: dict[str, Any] = {"unlanded": [], "held": [], "cache": {}, "orphans": [], "armed": []}
     monkeypatch.setattr(CK.C, "project_start", lambda _event: str(root))
     monkeypatch.setattr(CK.C, "project_root", lambda _start: str(root))
     monkeypatch.setattr(WT, "survey", lambda *_a, **_k: got)
@@ -780,7 +781,7 @@ def test_a_failed_open_area_read_keeps_the_lease_blocking_and_names_the_failure(
     got = _unlanded_blocks(monkeypatch, tmp_path, common, [_row("X-1")])
     assert len(got) == 1
     assert "X-1 (" in got[0][2]
-    doubts = _drive_stop.last["doubts"]
+    doubts = _drive_stop.__dict__["last"]["doubts"]
     assert len(doubts) == 1, doubts
     assert "area deferrals could not be read" in doubts[0]
     assert "RuntimeError: the queue file is unreadable" in doubts[0]
@@ -789,4 +790,4 @@ def test_a_failed_open_area_read_keeps_the_lease_blocking_and_names_the_failure(
 def test_control_a_normal_open_area_read_records_no_doubt(monkeypatch, tmp_path, common):
     got = _unlanded_blocks(monkeypatch, tmp_path, common, [_row("X-1")])
     assert len(got) == 1
-    assert _drive_stop.last.get("doubts", []) == []
+    assert _drive_stop.__dict__["last"].get("doubts", []) == []

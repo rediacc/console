@@ -59,7 +59,9 @@ def test_three_open_boxes_print_in_file_order_with_trailers_and_the_ticked_one_i
 def test_the_first_line_is_cut_at_88_characters(wl):
     plant(wl)
     row = wl.cli("--plan-boxes", PLAN).out.splitlines()[4]
-    first = re.match(r"^(\S+) +(\S+) +(.*)$", row).group(3)
+    first_match = re.match(r"^(\S+) +(\S+) +(.*)$", row)
+    assert first_match is not None
+    first = first_match.group(3)
     assert len(first) <= 88, (len(first), first)
     assert first.startswith("LA1 [writer] a very long"), first
 

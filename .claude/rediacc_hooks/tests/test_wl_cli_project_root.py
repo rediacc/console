@@ -11,6 +11,7 @@ import os
 import re
 import subprocess
 import sys
+from typing import Any
 
 import pytest
 
@@ -39,8 +40,8 @@ def test_wl_cli_live_plans_here_uses_project_start(two_dirs, monkeypatch):
     wl_cli = importlib.import_module("wl_cli")
     wl_planconc = importlib.import_module("wl_planconc")
 
-    seen = []
-    monkeypatch.setattr(wl_planconc, "live_plans", lambda cwd, *_a: seen.append(cwd) or {})
+    seen: list[Any] = []
+    monkeypatch.setattr(wl_planconc, "live_plans", lambda cwd, *_a: (seen.__iadd__([cwd]), {})[1])
     wl_cli._live_plans_here(object(), "sid")
     assert seen == [str(two_dirs[0])], (
         "live_plans must start at the project, not the process cwd %s" % two_dirs[1]

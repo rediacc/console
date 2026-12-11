@@ -24,6 +24,7 @@ import stat
 import subprocess
 import sys
 import time
+from typing import Any
 
 from rediacc_ci import paths
 
@@ -423,7 +424,7 @@ class Fixture:
 
     def wl_events(self) -> str:
         """The WHOLE store: every writer file plus the legacy log the reader unions."""
-        parts = []
+        parts: list[Any] = []
         store = self.store_dir
         if store.is_dir():
             parts.extend(path.read_text(encoding="utf-8") for path in sorted(store.glob("*.jsonl")))
@@ -651,7 +652,7 @@ class Fixture:
 
     def shim_judge(self, regression_gate: str = "") -> None:
         """A canned `claude` on the fixture PATH that always says stop."""
-        payload = {
+        payload: dict[str, Any] = {
             "is_error": False,
             "structured_output": {"verdict": "stop", "reason": "ok", "next_action": "none"},
         }

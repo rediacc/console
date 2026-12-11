@@ -121,6 +121,8 @@ def test_precompact_floor_facts(rec, tmp_path):
     spec = importlib.util.spec_from_file_location(
         "precompact_floor", ROOT / ".claude/hooks/context/precompact-floor.py"
     )
+    assert spec is not None
+    assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     module.facts(tmp_path, {"session_id": "s"}, "slug")

@@ -237,11 +237,11 @@ def test_the_stop_segment_routes_the_block_to_vadd_and_the_note_to_the_queue():
         return [
             c
             for c in calls
-            if c.func.id == fn
+            if getattr(c.func, "id", None) == fn
             and any(isinstance(a, ast.Constant) and a.value == key for a in c.args)
         ]
 
-    assert [c.func.id for c in calls].count("commit_review_texts") == 1
+    assert [getattr(c.func, "id", None) for c in calls].count("commit_review_texts") == 1
     assert keyed("vadd", "commit-review"), "the block rides vadd under `commit-review`"
     assert keyed("outq_add", "commit-review-note"), "the note rides the advisory queue"
     assert not keyed("vadd", "commit-review-note")

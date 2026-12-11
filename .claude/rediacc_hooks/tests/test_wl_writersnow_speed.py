@@ -14,6 +14,7 @@ import pathlib
 import subprocess
 import tempfile
 import types
+from typing import Any
 
 import pytest
 
@@ -307,9 +308,11 @@ def test_every_runner_state_is_a_hold_state():
 def test_a_record_naming_no_runner_costs_no_date_parse(monkeypatch):
     now = datetime.datetime(2026, 12, 7, 10, 0, tzinfo=datetime.UTC)
     stamp = "2026-12-07T09:58:00Z"
-    parsed = []
+    parsed: list[Any] = []
     real = WN._upd_min
-    monkeypatch.setattr(WN, "_upd_min", lambda rec, at: parsed.append(rec["id"]) or real(rec, at))
+    monkeypatch.setattr(
+        WN, "_upd_min", lambda rec, at: (parsed.__iadd__([rec["id"]]), real(rec, at))[1]
+    )
     items = [
         {"id": "c%d" % n, "state": "x", "owner": SESSION, "text": "runner:bench done", "upd": stamp}
         for n in range(5)
@@ -327,9 +330,11 @@ def test_a_record_naming_no_runner_costs_no_date_parse(monkeypatch):
 
 def test_capacity_reads_the_runner_items_once(tmp_path, monkeypatch):
     root, items, _proof = build_world(tmp_path, monkeypatch)
-    calls = []
+    calls: list[Any] = []
     real = WN.runner_status
-    monkeypatch.setattr(WN, "runner_status", lambda *a, **kw: calls.append(1) or real(*a, **kw))
+    monkeypatch.setattr(
+        WN, "runner_status", lambda *a, **kw: (calls.__iadd__([1]), real(*a, **kw))[1]
+    )
     facts = WN.capacity(
         WN.read_rounds(root),
         SESSION,
@@ -353,9 +358,9 @@ def test_capacity_reads_the_runner_items_once(tmp_path, monkeypatch):
 
 def test_the_promoted_sigs_are_read_once_per_run_and_kept_until_a_plan_moves(tmp_path, monkeypatch):
     root, _items, _proof = build_world(tmp_path, monkeypatch)
-    calls = []
+    calls: list[Any] = []
     real = WN._promoted_box_sigs
-    monkeypatch.setattr(WN, "_promoted_box_sigs", lambda r: calls.append(1) or real(r))
+    monkeypatch.setattr(WN, "_promoted_box_sigs", lambda r: (calls.__iadd__([1]), real(r))[1])
     with W.run_memo():
         done = WN.promoted_done_sigs(root)
         opened = WN.promoted_open_sigs(root)
@@ -380,9 +385,9 @@ def test_the_promoted_sigs_are_read_once_per_run_and_kept_until_a_plan_moves(tmp
 
 def test_the_open_count_is_kept_until_a_plan_moves(tmp_path, monkeypatch):
     root, _items, _proof = build_world(tmp_path, monkeypatch)
-    calls = []
+    calls: list[Any] = []
     real = WN._promoted_open
-    monkeypatch.setattr(WN, "_promoted_open", lambda r: calls.append(1) or real(r))
+    monkeypatch.setattr(WN, "_promoted_open", lambda r: (calls.__iadd__([1]), real(r))[1])
     first = WN.promoted_open(root)
     assert WN.promoted_open(root) == first
     assert calls == [1]
@@ -408,9 +413,9 @@ def test_an_unreadable_open_count_raises_and_is_not_kept(tmp_path, monkeypatch):
 
 def test_the_review_ids_are_kept_until_the_review_folder_moves(tmp_path, monkeypatch):
     root, _items, _proof = build_world(tmp_path, monkeypatch)
-    calls = []
+    calls: list[Any] = []
     real = WR.dir_records
-    monkeypatch.setattr(WR, "dir_records", lambda d: calls.append(1) or real(d))
+    monkeypatch.setattr(WR, "dir_records", lambda d: (calls.__iadd__([1]), real(d))[1])
     first = WN.current_queue_sig(root)
     assert WN.current_queue_sig(root) == first
     assert calls == [1]

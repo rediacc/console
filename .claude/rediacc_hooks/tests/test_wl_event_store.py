@@ -21,6 +21,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from typing import Any
 
 from rediacc_hooks.tests import wlfix
 
@@ -643,7 +644,7 @@ def orphan_defs(directory, refs) -> list[str]:
     # COUNTED ONCE OVER WORD TOKENS rather than once per def over the whole haystack. The bash ran `re.findall(r"\\b<name>\\b", haystack)` for each of roughly a thousand defs, which is the same answer computed a thousand times and took 103 seconds of this module's runtime. A `\\b`-delimited identifier matches exactly where that identifier appears as a maximal word token, so one
     # Counter over the tokens is the SAME count, not an approximation of it.
     seen = collections.Counter(re.findall(r"[A-Za-z0-9_]+", haystack))
-    orphans = []
+    orphans: list[Any] = []
     for name, source in sources.items():
         # `seen[...] < 2` because the def line itself is one of the occurrences.
         orphans.extend(

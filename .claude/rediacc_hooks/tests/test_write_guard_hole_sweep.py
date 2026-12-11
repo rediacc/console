@@ -264,7 +264,7 @@ def _reexec(module, source):
 def test_mutant_reopens_the_hole(name):
     target, fixed, broken, rows = MUTANTS[name]
     module = importlib.import_module(target)
-    source = pathlib.Path(module.__file__).read_text(encoding="utf-8")
+    source = pathlib.Path(str(module.__file__)).read_text(encoding="utf-8")
     pairs = zip(
         *((fixed, broken) if isinstance(fixed, tuple) else ((fixed,), (broken,))), strict=True
     )
@@ -477,7 +477,7 @@ HANDED_MUTANTS = {
 
 def _mutate(target, fixed, broken):
     module = importlib.import_module(target)
-    source = pathlib.Path(module.__file__).read_text(encoding="utf-8")
+    source = pathlib.Path(str(module.__file__)).read_text(encoding="utf-8")
     pairs = zip(
         *((fixed, broken) if isinstance(fixed, tuple) else ((fixed,), (broken,))), strict=True
     )

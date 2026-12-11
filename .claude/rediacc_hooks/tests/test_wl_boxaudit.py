@@ -14,6 +14,7 @@ import pathlib
 import shutil
 import subprocess
 import sys
+from typing import Any
 
 import pytest
 
@@ -798,13 +799,14 @@ def test_a_lease_run_covers_no_box_even_with_landed_and_a_plain_landed_run_cover
 def _drive_landed_work(checks, monkeypatch, fresh, stale):
     """Run the real `landed-work` segment of the Stop hook over two owed rows with the live-run reader faked; returns (vadd calls, outq_add calls)."""
     wl_ci = wlfix.import_wl("wl_ci")
-    vadds, advisories = [], []
+    vadds: list[Any] = []
+    advisories: list[Any] = []
     monkeypatch.setattr(BA, "uninvestigated_cached", lambda _root, _me: list(ROWS))
     monkeypatch.setattr(BA, "stop_check", lambda _memo, cur, _threshold=2: ({}, list(cur)))
     monkeypatch.setattr(BA, "live_judge_runs", lambda _me, _root, **_k: (fresh, stale))
     monkeypatch.setattr(wl_ci, "publish_divergence", lambda _root: ("ok", 0, ""))
     monkeypatch.setattr(wl_ci, "submodule_pointer_moves", lambda _root: [])
-    monkeypatch.setattr(checks, "outq_add", lambda *a, **_k: advisories.append(a) or True)
+    monkeypatch.setattr(checks, "outq_add", lambda *a, **_k: (advisories.__iadd__([a]), True)[1])
     ns = {
         "me8": ME,
         "root": str(PROJECT),

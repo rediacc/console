@@ -8,6 +8,7 @@ import json
 import pathlib
 import re
 import subprocess
+from typing import Any
 
 import pytest
 
@@ -531,7 +532,7 @@ def test_pr_plan_set_without_depends_equals_the_named_plan(root):
 def test_pr_plan_set_keeps_every_named_plan_and_ignores_an_operational_reason(root):
     """The set is the `Plan:` line's plans; an `Operational-Reason:` line (retired, merge groups R7) adds or removes nothing."""
     body = "Plan: agent/plans/PLAN-a.md, agent/plans/PLAN-b.md"
-    want = ((_rel("PLAN-a.md"), _rel("PLAN-b.md")), [])
+    want: Any = ((_rel("PLAN-a.md"), _rel("PLAN-b.md")), [])
     assert plan_gate.pr_plan_set(root, body) == want
     assert plan_gate.pr_plan_set(root, body + "\nOperational-Reason: one PR") == want
 

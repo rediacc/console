@@ -882,7 +882,7 @@ def test_the_head_jq_check_only_speaks_when_jq_is_missing(tmp_path):
         for tool in ("cat", "grep"):
             (sandbox / tool).symlink_to(shutil.which(tool))
     (withjq / "jq").symlink_to(shutil.which("jq"))
-    bash = shutil.which("bash")
+    bash = shutil.which("bash") or "bash"
     guard = HOOKS / "chain-head.sh"
     # Payloads are built HERE, with jq on the PATH, and only then handed to a run under a PATH that has none.
     pre = bash_json("git push --force origin main")

@@ -241,7 +241,7 @@ def test_wk10b_ready_unstaffed_work_tightens_the_sleep_at_every_level_but_a_paus
     """The staffing floor (operator ruling ASKED:2026-12-04, item #57610e77): while `ready-unstaffed` would fire the timer wakes after READY_WAKE_MIN minutes, at `on` and at `off`, since that check blocks at every level; a pause keeps the plain sleep."""
     wake = _wake(monkeypatch, tmp_path)
     asked: list[str] = []
-    monkeypatch.setattr(wake, "_ready_unstaffed", lambda me, _root: asked.append(me) or True)
+    monkeypatch.setattr(wake, "_ready_unstaffed", lambda me, _root: (asked.__iadd__([me]), True)[1])
     _round_ago(tmp_path, 5)
     for level in ("on", "off", "off -- the operator said so"):
         _queue_at(tmp_path, level)

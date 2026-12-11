@@ -29,7 +29,9 @@ def test_similar_item_warning_carries_no_hash(wl):
     text = "wire the retry budget into the babysit loop for the landing tree"
     first = wl.cli("--add", wlfix.ME, text)
     assert first.rc == 0, first.err[:300]
-    first_id = re.search(r"added #([0-9a-f]+)", first.out).group(1)
+    first_found = re.search(r"added #([0-9a-f]+)", first.out)
+    assert first_found is not None
+    first_id = first_found.group(1)
     for argv in (
         ("--add", wlfix.ME, "--id-only", text + " now"),
         ("--add", wlfix.ME, text + " too"),

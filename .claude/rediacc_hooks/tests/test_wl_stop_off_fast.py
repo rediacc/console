@@ -17,6 +17,8 @@ MARKER = "rediacc-stop-off.json"
 
 def _load():
     spec = importlib.util.spec_from_file_location("worklist_off_fast", HOOK)
+    assert spec is not None
+    assert spec.loader is not None
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod

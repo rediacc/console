@@ -17,6 +17,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+from typing import Any
 
 import pytest
 
@@ -33,7 +34,7 @@ LATEST_730 = (
     "9 red-first tests, commit bb611f3fe5 in lease 606 (landing queue entry 47); nothing left "
     "to build, only the landing"
 )
-QUEUED = {
+QUEUED: dict[str, Any] = {
     "id": "730838bc",
     "state": ">",
     "owner": ME,

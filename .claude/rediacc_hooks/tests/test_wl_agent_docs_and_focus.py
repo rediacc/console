@@ -11,7 +11,7 @@ import os
 import re
 import shutil
 import time
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from rediacc_hooks.tests import wlfix
 from rediacc_hooks.tests.test_wl_ci_status import ci_job, ci_run, ci_setup
@@ -420,7 +420,7 @@ def test_155_supervised_must_correlate_to_the_live_worker_not_just_be_fresh(wl):
     wl.task(9, "pending", "thing")
     wl.say("answer\n\n## Remaining\n- #9 thing (pending), watched via bw1 and zz9")
 
-    last = None
+    last: Any = None
     for _ in range(3):
         last = wl.run()
     assert "EMPLOY A PLANNING OR INVESTIGATION AGENT" in last.out, (
@@ -471,7 +471,7 @@ def test_155b_control_the_correlated_lease_being_fresh_does_supervise(wl):
     wl.task(9, "pending", "thing")
     wl.say("answer\n\n## Remaining\n- #9 thing (pending), watched via bw1")
 
-    last = None
+    last: Any = None
     for _ in range(3):
         last = wl.run()
     assert "EMPLOY A PLANNING OR INVESTIGATION AGENT" not in last.out, (

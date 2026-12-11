@@ -238,7 +238,9 @@ def test_233_the_pr_babysit_finish_line_blocks_a_green_but_unfinished_wave(wl):
     # 233c: the threads box is TICKED BY EVIDENCE, and then it stops.
     prf_log(wl, 4)
     threads = wl.cli("--add", "deadbeef", "pr:543/threads resolve the review threads")
-    tid = re.search(r"#([0-9a-f]+)", threads.out).group(1)
+    tid_found = re.search(r"#([0-9a-f]+)", threads.out)
+    assert tid_found is not None
+    tid = tid_found.group(1)
     # ROTATION, and the reason is worth stating: adding the claim item makes `open-items` outstanding too, and the focused block quotes ONE rotating check per stop (the WORKLIST_FOCUS=off dump that quoted every check was removed by agent/plans/PLAN-stop-hook-effort.md). The rotation is LRU over the outstanding keys, so the finish line is quoted within as many stops as rotating checks are
     # outstanding; this case is about what the finish line SAYS about an open claim, so it reads the stop that quotes it. Effort smart is the lowest level that carries the mission checks, so the finish line rotates with the other outstanding keys and the loop below reads enough stops to reach it.
     focus_off: dict[str, str] = {}

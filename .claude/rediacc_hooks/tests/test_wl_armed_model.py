@@ -12,6 +12,7 @@ import pathlib
 import subprocess
 import sys
 import types
+from typing import Any
 
 import pytest
 import wl_armed as A
@@ -688,8 +689,8 @@ def test_vm_verified_answers_no_when_the_box_reader_cannot_import(tmp_path, monk
 
 
 def test_make_ctx_wires_vm_verified_to_the_push_charged_reader(tmp_path, monkeypatch):
-    asked = []
-    monkeypatch.setattr(A, "vmcheck_admits_push", lambda root: asked.append(root) or True)
+    asked: list[Any] = []
+    monkeypatch.setattr(A, "vmcheck_admits_push", lambda root: (asked.__iadd__([root]), True)[1])
     monkeypatch.setattr(BR, "vmcheck_admits", lambda *_a, **_k: False)
     c = A.make_ctx(tmp_path, types.SimpleNamespace(by_id={}), now=NOW)
     assert c.vm_verified() is True

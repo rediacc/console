@@ -949,7 +949,7 @@ def test_a_blocker_closed_by_ruling_unlocks_with_closes_not_ticks(root):
 
 def test_the_module_docstring_names_both_unlock_verbs():
     """Review 6b3ab3a7.1: the compiler writes "the lead closes X" for a blocker closed by ruling, so rule 7's text says both."""
-    assert '"the lead ticks or closes X"' in S.__doc__
+    assert '"the lead ticks or closes X"' in (S.__doc__ or "")
 
 
 # ---- a judged-partial box is not landed-unticked (worklist #377d3dc9) ------------
