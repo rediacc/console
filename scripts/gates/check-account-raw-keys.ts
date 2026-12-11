@@ -282,7 +282,7 @@ export function renderedIdentifiers(rel: string, raw: string): IdentScan {
       message: `camelCase identifier '${token}' rendered as text (${how}); render a translated label instead`,
     });
   // JSX text: after an opening or closing tag's `>`, up to the next `<` or `{`. Code between a
-  // generic's `>` and the next `<` (`<T,>(p) => f<T>`) carries `(`, `=` or `;` and is skipped.
+  // generic's `>` and the next `<` (`<T,>(p) => f<T>`) is skipped by the test below.
   for (const m of src.matchAll(/<\/?[A-Za-z][\w.]*/g)) {
     const start = m.index ?? 0;
     const end = tagEnd(src, start);
@@ -294,9 +294,10 @@ export function renderedIdentifiers(rel: string, raw: string): IdentScan {
     const stop = next.exec(src)?.index ?? -1;
     if (stop < 0) continue;
     const text = src.slice(end + 1, stop);
-    // A JSX element closed inside code is followed by code punctuation (`</span>,` in a column
-    // definition), never by text; prose that opens with a comma is the price, said out loud.
-    if (!/\S/.test(text) || /[();=]/.test(text) || /^\s*[,\]}:?&|]/.test(text)) continue;
+    // Code, not text: a run that OPENS with code punctuation (a generic's call `<T>(x)`, a column
+    // definition's `</span>,`) or carries `;`, `=` or `=>`. Parentheses inside prose stay text
+    // (review d38dc677.1); prose that opens with a comma or a parenthesis is the price, said out loud.
+    if (!/\S/.test(text) || /[;=]/.test(text) || /^\s*[,()\]}:?&|.]/.test(text)) continue;
     if (!/^(?:<\/?[A-Za-z]|\{)/.test(src.slice(stop, stop + 3))) continue;
     out.texts++;
     for (const t of text.matchAll(CAMEL_TOKEN)) push(end + 1 + (t.index ?? 0), t[0], 'JSX text');
@@ -525,6 +526,18 @@ function controls(): ControlCase[] {
     ],
     ['SILENT: a translated label', ident("const P = () => <span>{t('x.allowGrand')}</span>;"), ''],
     ['SILENT: prose JSX text', ident('const P = () => <p>Grand repos stay</p>;'), ''],
+    [
+      'CONTROL: an identifier in JSX text that carries parentheses fires',
+      ident('const P = () => <p>Turn on allowGrandRepos (see docs)</p>;'),
+      '1:allowGrandRepos',
+    ],
+    [
+      'SILENT: a typed generic call is not JSX text',
+      ident(
+        'const [v, setV] = useState<string | null>(null);\nconst m: Map<string, Foo> = new Map();'
+      ),
+      '',
+    ],
     [
       'SILENT: a generic arrow is not JSX text',
       ident('const post = <T,>(path: string) =>\n  configFetch<T>(path);'),
