@@ -190,6 +190,51 @@ export interface ExecOptions {
   timeoutMs?: number;
   /** The heavy-lock wait bound, ms; HEAVY_LOCK_WAIT_MS when absent. The selftest shortens it. */
   heavyWaitMs?: number;
+  /** How often a gate queued for the heavy lock prints a progress line, ms (HEAVY_NOTICE_MS when absent). The selftest shortens it. */
+  heavyNoticeMs?: number;
+  /** Where the progress line goes; the runner's own stderr when absent (never stdout, which parsers read). The selftest captures it. */
+  heavyNotice?: (line: string) => void;
+}
+
+/** A gate queued for the machine-wide heavy lock says so this often; 25 minutes of silence behind build:www on 2026-12-10 read as a hang and a writer cut the run short (defect #ba45f9cc). */
+export const HEAVY_NOTICE_MS = 60_000;
+
+/** Where core_lease.py keeps the pool (its `lease_dir`): the gate's own `REDIACC_CORE_LEASE_DIR=` prefix, then the env, then the runtime dir, then /tmp. */
+export function heavyLeaseDir(run: string, env: NodeJS.ProcessEnv = process.env): string {
+  const prefixed = /\bREDIACC_CORE_LEASE_DIR=(\S+)/.exec(run)?.[1];
+  const explicit = prefixed ?? (env.REDIACC_CORE_LEASE_DIR ?? '').trim();
+  if (explicit) return explicit;
+  const uid = typeof process.getuid === 'function' ? process.getuid() : 0;
+  for (const rt of [(env.XDG_RUNTIME_DIR ?? '').trim(), `/run/user/${uid}`]) {
+    if (rt && fs.existsSync(path.join(rt, 'rediacc-cores'))) return path.join(rt, 'rediacc-cores');
+  }
+  return path.join('/tmp', `rediacc-cores-${uid}`);
+}
+
+/** The holder text the lock's owner file records ("<checkout> (pid P: <command>)"), or undefined when it is missing, unreadable or names a dead process. */
+export function heavyHolder(dir: string): string | undefined {
+  try {
+    const data = JSON.parse(fs.readFileSync(path.join(dir, 'heavy.owner'), 'utf8')) as {
+      root?: unknown;
+      pid?: unknown;
+    };
+    const pid = Number(data.pid);
+    if (!Number.isInteger(pid) || pid <= 0 || !processAlive(pid)) return undefined;
+    let cmd = '';
+    try {
+      cmd = fs.readFileSync(`/proc/${pid}/cmdline`, 'utf8').split('\0').join(' ').trim();
+    } catch {
+      /* no /proc: the pid and checkout still name the holder */
+    }
+    return `${String(data.root)} (pid ${pid}${cmd ? `: ${cmd.slice(0, 160)}` : ''})`;
+  } catch {
+    return undefined;
+  }
+}
+
+/** The one progress line of a gate waiting on the heavy lock. Pure. */
+export function heavyWaitLine(id: string, waitedMs: number, holder: string | undefined): string {
+  return `ci-runner: gate ${id} still waiting for the heavy lock, ${Math.round(waitedMs / 1000)}s so far, held by ${holder ?? 'an unknown holder'}\n`;
 }
 
 /**
@@ -434,9 +479,24 @@ export function execGate(spec: GateSpec, opts: ExecOptions): Promise<ExecOutcome
         )
       );
 
+    // Queued for the heavy lock: say so every HEAVY_NOTICE_MS until the acquired line, so a long queue never reads as a hang.
+    let noticeTimer: NodeJS.Timeout | undefined;
+    if (heavy) {
+      const say = opts.heavyNotice ?? ((l: string) => void process.stderr.write(l));
+      noticeTimer = setInterval(() => {
+        if (acquiredAt !== undefined || settled) {
+          if (noticeTimer) clearInterval(noticeTimer);
+          return;
+        }
+        say(heavyWaitLine(spec.id, Date.now() - started, heavyHolder(heavyLeaseDir(spec.run))));
+      }, opts.heavyNoticeMs ?? HEAVY_NOTICE_MS);
+      noticeTimer.unref();
+    }
+
     const settle = (code: number | null, extraErr?: string): void => {
       if (settled) return;
       settled = true;
+      if (noticeTimer) clearInterval(noticeTimer);
       for (const t of timers) clearTimeout(t);
       if (pgid !== undefined) LIVE.delete(pgid);
       const runFrom = acquiredAt ?? started;

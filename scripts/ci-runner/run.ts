@@ -2185,11 +2185,24 @@ async function heavyLockTimerSelftest(
   };
   try {
     const first = await hold(2.5);
+    const notices: string[] = [];
     const waited = await execGate(heavyGate('selftest:heavy-wait-then-short', 'sleep 0.2'), {
       ...wrapOpts,
       timeoutMs: 1_500,
       heavyWaitMs: 15_000,
+      heavyNoticeMs: 400,
+      heavyNotice: (l) => notices.push(l),
     });
+    require_(
+      notices.length >= 2 &&
+        notices.every(
+          (l) =>
+            l.includes('selftest:heavy-wait-then-short') &&
+            l.includes(`held by ${other} (pid ${first.pid}`) &&
+            /\d+s so far/.test(l)
+        ),
+      `CONTROL: a gate queued 2.5 s for the heavy lock with a 0.4 s notice interval must print at least two lines naming the gate, the holder (checkout and pid) and the wait so far, got ${JSON.stringify(notices)}`
+    );
     first.kill('SIGKILL');
     require_(
       waited.code === 0 && waited.timedOutMs === undefined && (waited.lockWaitMs ?? 0) >= 1_500,
