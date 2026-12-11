@@ -39,6 +39,7 @@ import json
 import os
 import pathlib
 import re
+import sys
 from typing import Any, cast
 
 LEDGER_REL = "agent/ledgers/survey-judgments.jsonl"
@@ -423,7 +424,7 @@ _LIVE_PROOF_CHECK_RE = re.compile(r"(?<![\w-])live-proof\s+([A-Za-z][\w-]*)\s+([
 
 
 def _no_surface_reason(block: str, plan_owns, routed: str) -> str:
-    """Why a box a `live-proof <target> <check>` accept routed to LIVE-<target> is not one the proof cycle can record, or "". The recorder refuses a box whose plan `Owns:` touches no surface the check covers and the target admits ("touches no surface"), and the collector leaves it out, so staffing a runner for it only produces a refusal; it is run by hand once the plan owns the surface. Any failure to read the registry leaves the route unchanged."""
+    """Why a box a `live-proof <target> <check>` accept routed to LIVE-<target> is not one the proof cycle can record, or "". The recorder refuses a box whose plan `Owns:` touches no surface the check covers and the target admits ("touches no surface"), and the collector leaves it out, so staffing a runner for it only produces a refusal; it is run by hand once the plan owns the surface. Any failure to read the registry leaves the route unchanged and says so on stderr."""
     if routed not in LIVE_CLASSES:
         return ""
     m = _LIVE_PROOF_CHECK_RE.search(_plain(block))
@@ -441,8 +442,12 @@ def _no_surface_reason(block: str, plan_owns, routed: str) -> str:
         check = lt.registry().get(m.group(2))
         if check is None or not target or lt.plan_reaches(plan_owns, check, target):
             return ""
-    # swallowed-failure-ok: the registry read only decides whether to annotate a route; the docstring names the unchanged route as the answer when the registry cannot be read, and the recorder still refuses the box itself.
-    except Exception:
+    except Exception as exc:
+        print(
+            "wl_survey: the no-surface check of %s was skipped (%r), so the box keeps its accept's route"
+            % (m.group(2), exc),
+            file=sys.stderr,
+        )
         return ""
     return (
         "the plan's Owns touches no surface check %s covers on %s, so the recorder would refuse it; run by hand on %s"

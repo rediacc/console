@@ -1543,3 +1543,34 @@ def test_control_refresh_waives_a_dirty_edit_equal_to_the_tip_over_an_older_vers
     assert "waived: r rev.txt (content equals the live branch)" in result.stderr
     assert (tree / "rev.txt").read_text(encoding="utf-8") == "tip\n"
     assert spike.must(tree, "status", "--porcelain") == ""
+
+
+# ---- review ab9c0396.2: every rollback path enters the tips it discards, not only the pin failure ----
+
+
+def test_abort_of_a_stopped_refresh_enters_the_rebased_tip_it_discards(tmp_path):
+    """Review ab9c0396.2: `--abort` resets the submodule tree off its finished rebase, so that tip is entered as replaced; the console tree only stopped mid-rebase and sits at its old head, so nothing is entered for it."""
+    repo, _tree, before, _tip, _sub_tip = stopped_lease(tmp_path)
+    assert run_refresh(repo.root, "r", "--resolve").returncode == 1
+    assert run_refresh(repo.root, "r", "--abort").returncode == 0
+    replaced = record_of(repo, "r")[lease.REFRESH_REPLACED]
+    assert set(replaced) == {SUB}
+    assert before[SUB] not in replaced[SUB]
+
+
+def test_a_hand_resolved_read_failure_enters_the_rebased_tips_it_discards(tmp_path, monkeypatch):
+    """Review ab9c0396.2: the refresh rolled back because its hand-resolved commits could not be read still leaves the rebased tips of both trees entered as replaced, and the heads as they were."""
+    repo, tree, heads = pinned_lease(tmp_path)
+
+    def unreadable(*_args):
+        message = "planted unreadable replay"
+        raise RuntimeError(message)
+
+    monkeypatch.setattr(refresh_mod, "_hand_resolved", unreadable)
+    monkeypatch.setenv("REDIACC_LAND_LOCK_WAIT", "0")
+    with pytest.raises(lease.LeaseRefusedError, match="could not read its hand-resolved"):
+        refresh_mod.refresh(repo.root, "r")
+    assert heads_of(tree) == heads
+    replaced = record_of(repo, "r")[lease.REFRESH_REPLACED]
+    assert set(replaced) == {".", SUB}
+    assert all(heads[key] not in replaced[key] for key in replaced)

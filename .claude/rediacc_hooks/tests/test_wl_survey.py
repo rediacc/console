@@ -1221,3 +1221,37 @@ def test_after_re_reads_hyphenated_letter_ids():
         "SU-L1",
         "T3",
     ]
+
+
+def test_a_live_proof_box_of_a_plan_owning_no_surface_leaves_the_bench_queue_through_route_live(
+    root,
+):
+    """Review 2c04ef3b.1: through the whole survey, a plan whose Owns reach no account surface routes its bench live-proof box to HAND-DRILL, and the same box of a plan owning one stays LIVE-BENCH. Red when `route_live` drops the `_no_surface_reason` call."""
+    plan = pathlib.Path(root) / REL
+    kept = _compile(root)
+    assert _row(kept, "LP").cls == "LIVE-BENCH"
+    text = plan.read_text(encoding="utf-8")
+    owns = next(line for line in text.splitlines() if line.startswith("Owns:"))
+    plan.write_text(text.replace(owns, "Owns: docs/fx/**"), encoding="utf-8")
+    model = _compile(root)
+    row = _row(model, "LP")
+    assert row.cls == "HAND-DRILL", row
+    assert "touches no surface" in row.evidence
+    assert SIG["LP"] not in {s for _o, _p, s in model.targets["bench"]["queue"]}
+
+
+def test_an_unreadable_registry_keeps_the_route_and_says_so_on_stderr(monkeypatch, capsys):
+    """Review 2c04ef3b.2: the swallowed failure is reported; the control, a readable registry, is silent."""
+    block = "- [ ] L1 [live] smoke\n  Accept: live-proof bench account-smoke\n"
+    assert S._no_surface_reason(block, ("docs/fx/**",), "LIVE-BENCH")
+    assert capsys.readouterr().err == ""
+
+    def broken(*_args):
+        message = "planted registry failure"
+        raise ImportError(message)
+
+    monkeypatch.setattr("importlib.util.spec_from_file_location", broken)
+    assert S._no_surface_reason(block, ("docs/fx/**",), "LIVE-BENCH") == ""
+    err = capsys.readouterr().err
+    assert "account-smoke" in err
+    assert "planted registry failure" in err
