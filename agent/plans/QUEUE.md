@@ -24,7 +24,7 @@ The levels:
 No writer limit (operator ruling #3ca908ee, PLAN-unlimited-writers.md): no guard, Stop-hook check or lease-tool count caps live writers at any effort level; the harness concurrent-subagent ceiling is the only bound, and file ownership (`block_plan_concurrency`) still decides who edits what.
 
 ```stop-hook
-effort: on -- resume: operator back after the Claude Code update, 2026-12-10
+effort: off -- pause: operator /pause at 18:45Z
 ```
 
 ## In flight
@@ -32,7 +32,7 @@ effort: on -- resume: operator back after the Claude Code update, 2026-12-10
 What the loop is working on now, rendered between the markers by `.claude/hooks/stop/wl_planqueue.py` (`refresh_inflight`) on every stop and on every `worklist.py --queue-set` or `--phase`. It is runtime state: rewritten only when it changes, never compared by `npm run check:ci-plan-record`, and a committed copy is a snapshot from its commit.
 
 <!-- queue:inflight:begin -->
-- Mode: effort on; judge full; cadence on; agent_hint on; agent_pushback on.
+- Mode: effort off; judge off; cadence on; agent_hint off; agent_pushback off.
 - Branch: 1121-1, PR #607 open.
 - Landing tree: branch 1104-1, PR #605 merged.
 - Development tree: branch 1121-1, draft PR #607 open.
@@ -220,10 +220,10 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - epic 9f92c43e, plan agent/plans/PLAN-stop-hook-rulings-campaign.md, outside the set, 1 commit(s) on the branch, 0 open item(s): agent tooling: ci-trace follows any workflow, /wisdom questions the session own conduct
   - epic 79b7e92e, no plan, 4436 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
   - epic 422370f4, no plan, 1 commit(s) on the branch, 0 open item(s): Java4Shell CVE-2026-114938 triage (hostinger + templates)
-  - epic a43284ad, no plan, 1580 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
+  - epic a43284ad, no plan, 1583 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
   - epic 7d163780, no plan, 6 commit(s) on the branch, 0 open item(s): fork-upgrades program: plans and program folder for fork-based upgrades and fixes (detection, rehearsal, apply, approvals, secrets, security now)
-- Writers: 2 live (session d778be9d): worker:a98fb73b04534d4b2, worker:a7147cc186ce7e917.
-- Leased items: 83: #002f87a6 (worker:land:d778be9d-1395, d778be9d), #02b7f202 (worker:land:d778be9d-1352, d778be9d), #0a1bf13a (worker:land:d778be9d-1378, d778be9d), #0c7d8372 (worker:land:d778be9d-1378, d778be9d), #0fbd361c (worker:land:d778be9d-1414, d778be9d), #10064e38 (worker:land:d778be9d-593, d778be9d), #12a74e2b (worker:land:d778be9d-848, d778be9d), #185cdef2 (worker:land:d778be9d-1339, d778be9d), #20614553 (worker:land:d778be9d-1358, d778be9d), #208190cb (worker:land:d778be9d-848, d778be9d), #248ce9f5 (worker:a7147cc186ce7e917, d778be9d), #290303c4 (worker:land:d778be9d-1414, d778be9d), and 71 more.
+- Writers: 0 live (session d778be9d).
+- Leased items: 83: #002f87a6 (worker:land:d778be9d-1395, d778be9d), #02b7f202 (worker:land:d778be9d-1352, d778be9d), #0a1bf13a (worker:land:d778be9d-1378, d778be9d), #0c7d8372 (worker:land:d778be9d-1378, d778be9d), #0fbd361c (worker:land:d778be9d-1414, d778be9d), #10064e38 (worker:land:d778be9d-593, d778be9d), #12a74e2b (worker:land:d778be9d-848, d778be9d), #185cdef2 (worker:land:d778be9d-1339, d778be9d), #20614553 (worker:land:d778be9d-1358, d778be9d), #208190cb (worker:land:d778be9d-848, d778be9d), #22a751f9 (worker:land:d778be9d-1447, d778be9d), #248ce9f5 (worker:land:d778be9d-1424, d778be9d), and 71 more.
 - Next plan: agent/plans/PLAN-cli-approval-tap.md, Generated entry 1 (every Promoted plan is live work already); starts once it is promoted into ## Promoted, beside the live plans.
 - Promoted readings (runtime, from the judgment and progress ledgers and the box ledger history):
   - Open boxes wait on: code 401, live run 345, done but not ticked 4, time 19, operator 31, GitHub 41, unsure 6.
@@ -233,10 +233,10 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - 10-day pace of the Promoted plans, to the newest tick (2026-12-11T15:18Z): 83 ticked/day, 89 added/day, net -5.6/day.
   - Estimated completion: no net date, the queue is growing (adding 89 boxes/day, ticking 83/day).
   - Estimated completion at the ticking pace alone: 2026-12-22 (847 open boxes at 83 ticked/day).
-  - Leases open: 95 (1 with a live writer; gc reading as of 2026-12-11T17:52Z, 7m old).
-  - Leases finished and waiting to land (not queued, deferred or held): 6.
-  - Leases in the landing queue: 49 (45 pending, 4 running).
-  - Leases deferred by a landing batch: 21 (open area 7, needs hand resolution 4, held 3, waits on another lease 3, other 3, uncommitted work 1).
+  - Leases open: 96 (0 with a live writer; gc reading as of 2026-12-11T18:43Z, 2m old).
+  - Leases finished and waiting to land (not queued, deferred or held): 7.
+  - Leases in the landing queue: 44 (35 pending, 9 running).
+  - Leases deferred by a landing batch: 24 (open area 8, other 5, needs hand resolution 4, held 3, waits on another lease 3, uncommitted work 1).
   - Leases held, do not land: 10.
   - Leases collectable by gc: 0.
   - Oldest finished lease waiting to land: d778be9d-661, 5d 12h since its writer finished.
