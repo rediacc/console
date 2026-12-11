@@ -1,46 +1,23 @@
-## SESSION d778be9d 2026-12-10T14:25:52Z
+## SESSION d778be9d 2026-12-11T06:51:49Z
 
-PAUSED at 2026-12-10T14:24Z by the operator's /pause, with no reason given. The effort level is off; resume sets it to on. No crons were scheduled. The wake timer is stopped and no sub-agent is running. The land queue drainer is a background process and keeps landing.
-
-## Waiting to land
-Land queue (`./run.sh worktree land --queue --status`), with logs at .git/rediacc-land-queue/<n>.log:
-- 1260-1265: leases 990, 991, 1320, 1321, 1324, 1322
-- 1266: 1325, bench www part 1
-- 1267: 1326
-- 1268: 1327, the renet memory-budget fix
-- 1269: 1328
-- 1270: 1315, OpenBao gate wiring
-- 1271-1272: 1317, 1318
-- 1273: a4e219b0, the W3.3 gate-paths check (#602348de)
-- 1274: 1329, the copy-tool fix cbcc616b5a (#93bb0714, #310dc029)
-- 1275: 1330, review fixes 208d4d2f95 (#8f4a5fb8)
+Updated 2026-12-11T06:56Z. Development tree, branch 1121-1, PR #607. Operator present.
 
 ## Big pieces
-- **OpenBao copy** (#0e10c012) after 1270: dry run, then --write. Ask before overwriting ci/release/CLOUDFLARE_API_TOKEN_PREVIEW. Never print values. The root token stays until OB10. The listing writer (#5760ed23) restarts after 1270.
-- **Bench** is held (#bc646244) on #397134b4 and #f371ced6.
-- **Hostinger and VM fleet** wait on 1268, then vm:check, then a proof cycle (#af880f03).
-- **Bench www part 2** (#c88a8c60) starts after 1266.
+- Writer chains and verification floor (PLAN-writer-chains-and-floor.md, Promoted 201; rule in CLAUDE.md 99073f35fc). Code queued, none landed: entries 1325, 1342, 1313, 1314, 1315, 1322, 1316. Not started: resume-the-author Stop check (WC7), batch verifier role (WC8), measurement (WC10).
+- Land batch speed (#1ced6044; consultant a03bed86295cee4e0, topic land-queue speed): halving blame, generate cascade, greens-only cache carry (ASKED:2026-12-11T06:4xZ), CPU weight in entry 1343; area groups 1339; weight reader 1341.
+- Machine access approvals wave 1 landed; MA4 entry 1333, MA18 1306, MA13 1323, doorbell settings 1330, MA14 deferred.
+- Settings UI: SU0 ticked; SU1-SU5 entry 1337, SU8a/b 1336, SU8c 1338; loosenings to review on #2b1d559e.
+
+## Delegated
+- No writer is running; queued work lands through the drainer.
+- Fable consultants: machine access a95344be31f881bac (resume for that topic only); land-queue speed a03bed86295cee4e0.
 
 ## Owed ticks
-`worklist.py --box-audit d778be9d` lists 34 owed boxes. The ones tied to the queue:
-- PLAN-ciquick-cpu#81e84eee after 1273
-- PLAN-run-animations#8afa8089 and #f5badd87 after 990/991
-- PLAN-run-animations#c8518be3 and #455c78fe in lease 993
-- PLAN-tooling-code-reduction#c288a491 behind CR2, and #16b2f9e6
-- PLAN-openbao-migration#ff609af5 and #f73dfd6b after the copy
-- PLAN-plan-verbs#050ca424, landed in 50c55640ff
-- PLAN-drain-throughput#b8c60921, present
-- PLAN-app-chrome#44fab1ab in lease 854
-- PLAN-cf-token-hardening#b7f42c74, in a lease
-
-The rest are in the audit output.
+- PLAN-machine-access-approvals.md#519140e4 tickable now (landed account 77747586, gitlink 27ca2608e5, repairs 1be01157 and 366d1cdf).
+- PLAN-writer-chains-and-floor.md#a92f8fe9 after entry 1342; PLAN-machine-access-approvals.md#83545a1f after 1330 and 1340; PLAN-local-load-github-feed.md#441d34c4, PLAN-run-animations.md#455c78fe, PLAN-openbao-migration.md#ff609af5 live-owed (`worklist.py --box-audit d778be9d`).
 
 ## Next action
-1. Set `--queue-set d778be9d effort=on`, then check `docker version` and `./rdc.sh --config dev ops status`.
-2. Tick the landed boxes with their landed shas, starting with 050ca424 (50c55640ff). Mark review findings ef32e6ec.1, 0f8d6d73.2, f9c1f1de.1 and f9c1f1de.2 fixed once 1274 and 1275 land.
-3. Verify by hand and fix the new defects:
-   - #c23cde17: narrow CI exits 0 when red
-   - #8192e353: chain-head refuses a temp path ending in gates.lock.json
-   - #178f5dad: an unnamed overwrite deferral
-   - #4fef71b5: a false defer
-4. Run a /writers-now round.
+1. Start the WC7 writer (resume-the-author Stop check, PLAN-writer-chains-and-floor.md#f058bf50) and the WC8 role wording (#595e4cd4) in leases.
+2. Fix LAND_HELP "no bisect" with its test assertion (#00991fb0).
+3. Backup push is 12 days overdue: fix the ci:quick preflight reds, get a receipt, push.
+4. Conditions: bench #cd68042c and hostinger #b729370c hold until entries 1310 and 1316 land, then `./run.sh worktree proof cycle --me d778be9d --targets hostinger,bench`; the direct OpenBao argv repair landing (lease d778be9d-1364, /tmp/land-1364.log) closes family:ci-gate.
