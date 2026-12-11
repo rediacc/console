@@ -19,6 +19,7 @@ Pure apart from git and the record files it reads; it never writes. The verbs ca
 import json
 import pathlib
 import re
+from typing import Any, cast
 
 import wl_core as C
 import wl_worktrees as W
@@ -389,7 +390,7 @@ class Reader:
 
     def _by_commit_problem(self, by):
         """ "" when `commit:<sha>` is an ancestor of the live tip and carries a pick record, a `Lease:` trailer or a land-batch subject (the rule of worktree_lease._by_commit_problem), else why not."""
-        sha = BY_COMMIT_RE.match(by).group(1)
+        sha = cast("re.Match[str]", BY_COMMIT_RE.match(by)).group(1)
         tip = self.world["tips"].get(W.CONSOLE) or "HEAD"
         full = (
             W._git(self.root, "rev-parse", "--verify", "--quiet", sha + "^{commit}") or ""
@@ -645,7 +646,7 @@ def _never_exit(r, lease_id, text):
 
 def audit(root, items, session_id, reader=None):
     """[{"item", "lease", "n"}] for every ticked item of `session_id` bound to a lease that still holds unlanded commits, when no open item is bound to or names that lease (R4). A lease held never-land with a superseder R2 admits, or named by the item's own `never-land:<lease>` evidence that R2 admits, is not listed (`_never_exit`). Only leases with a tree or a pin are read: a gone lease holds nothing to count."""
-    candidates = []
+    candidates: list[Any] = []
     for rec in items or ():
         if rec.get("state") != "x" or not C.owned_by_me(rec.get("owner"), session_id):
             continue
