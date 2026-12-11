@@ -350,7 +350,7 @@ def parse_floor(body):
 
 
 def floor_missing(body):
-    """The reasons a report's floor evidence is short, else []: FLOOR absent or not rc=0, RED-FIRST absent, or a seen RED-FIRST with no `GREEN rc=0 at <sha>`."""
+    """The reasons a report's floor evidence is short, else []: FLOOR absent or not rc=0, RED-FIRST absent, a RED-FIRST at rc=0 (`passed`: the test was never red), or a seen RED-FIRST with no `GREEN rc=0 at <sha>`."""
     f = parse_floor(body)
     out = []
     if f["floor_rc"] is None:
