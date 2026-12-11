@@ -6,7 +6,11 @@ A preview step that names the main account id variable, reads the main API token
 from __future__ import annotations
 
 import ast
+import json
 import pathlib
+import re
+import shutil
+import subprocess
 
 import pytest
 import yaml
@@ -160,8 +164,33 @@ def test_the_fallback_without_a_main_account_id_fails_clearly(monkeypatch) -> No
         preview_host.account_id()
 
 
-def test_the_smoke_script_names_no_fixed_workers_dev_subdomain() -> None:
-    """smoke-test-preview.ts takes PREVIEW_URL from the job step (preview_host); the channel is the first host label whatever the subdomain."""
+def _smoke_extract_channel(urls: list[str]) -> list[str | None]:
+    """Runs smoke-test-preview.ts's own `extractChannel` source under node on each url."""
+    text = (REPO / ".ci" / "scripts" / "test" / "smoke-test-preview.ts").read_text()
+    match = re.search(r"^function extractChannel\(.*?^}\n", text, re.DOTALL | re.MULTILINE)
+    assert match, "extractChannel not found in smoke-test-preview.ts"
+    node = shutil.which("node")
+    assert node, "node is required to run extractChannel"
+    script = match.group(0) + "\nconsole.log(JSON.stringify(%s.map(extractChannel)));" % json.dumps(
+        urls
+    )
+    out = subprocess.run(
+        [node, "--input-type=module-typescript", "-e", script],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    return json.loads(out.stdout)
+
+
+def test_the_smoke_channel_is_the_first_host_label_whatever_the_subdomain() -> None:
+    """smoke-test-preview.ts takes PREVIEW_URL from the job step (preview_host); the channel is the first host label for any workers.dev subdomain, executed rather than grepped."""
     text = (REPO / ".ci" / "scripts" / "test" / "smoke-test-preview.ts").read_text()
     assert LITERAL_HOST not in text
-    assert r"\.rediacc\." not in text, "extractChannel pins the host to the main subdomain"
+    urls = [
+        "https://pv-a-b-c.rediacc-pr-preview.workers.dev",
+        "https://pv-a-b-c.rediacc.workers.dev/x",
+        "https://pv-a-b-c.some-other-sub.workers.dev",
+        "http://localhost:8787",
+    ]
+    assert _smoke_extract_channel(urls) == ["pv-a-b-c", "pv-a-b-c", "pv-a-b-c", None]
