@@ -27,6 +27,7 @@ import json
 import pathlib
 import re
 import sys
+from typing import Any
 
 import yaml
 
@@ -222,7 +223,7 @@ def refresh(root, baseline_path):
         own = set(repo_own.split())
         # ENVIRONMENT SECRETS are invisible to repos/<r>/actions/secrets: the release workflows read BWS_RELEASE_ACCESS_TOKEN from the `release` and `release-stable` environments (operator ruling ASKED:2026-12-08T16:53Z), so the repo list alone recorded it as absent. Only a job naming the environment can read one; check:ci-secret-scope enforces that half.
         env_names = gh(["api", f"repos/{gh_repo}/environments", "--jq", ".environments[]?.name"])
-        env_own = {}
+        env_own: dict[Any, Any] = {}
         for env in (env_names or "").split():
             listed = gh(
                 ["api", f"repos/{gh_repo}/environments/{env}/secrets", "--jq", ".secrets[].name"]

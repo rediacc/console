@@ -760,7 +760,7 @@ _MANIFEST = {
         "harness": ["FIX_PLAIN"],
     }
 }
-_MAP = {
+_MAP: dict[str, Any] = {
     "projects": {"release": "fixture-project"},
     "secrets": {"FIX_HELD": {}, "FIX_ALIAS_SRC": {}},
 }

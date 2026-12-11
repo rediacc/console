@@ -442,7 +442,7 @@ def shape_problems(text: str, plan: str = "PLAN.md") -> list[str]:
 def shape_bound(text: str) -> bool:
     """True when the plan's `First-Seen:` is on or after SHAPE_SINCE; a plan with no readable date is an older plan."""
     m = FIRST_SEEN_RE.search("\n".join((text or "").splitlines()[:STATUS_HEAD]))
-    return bool(m) and m.group(1) >= SHAPE_SINCE
+    return m is not None and m.group(1) >= SHAPE_SINCE
 
 
 def plan_shape_findings(text: str, plan: str = "PLAN.md") -> list[str]:

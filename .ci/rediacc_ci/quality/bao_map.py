@@ -60,6 +60,7 @@ import os
 import re
 import sys
 from pathlib import Path
+from typing import Any
 
 from rediacc_ci import workflows
 from rediacc_ci.controls import plant
@@ -286,7 +287,7 @@ def parse_requests(text: str, ref: str = ACTION_REF) -> list[dict]:
         if not m.group(2):
             while start > 0 and not re.match(r"^\s*-\s", lines[start]):
                 start -= 1
-        step = {"line": i + 1, "token": "", "role": "", "names": []}
+        step: dict[str, Any] = {"line": i + 1, "token": "", "role": "", "names": []}
         j = start + 1 if start != i else i + 1
         while j < len(lines):
             raw = lines[j]
@@ -919,7 +920,7 @@ def _selftest_inputs() -> tuple[dict, dict, list[dict], dict, dict]:
         "KEEP_1",
         "CF_EMAIL",
     )  # UNUSED_1 is binned, UNUSED_2 pending
-    bws = {"secrets": {n: {} for n in (*rel, *extra)}}
+    bws: dict[str, Any] = {"secrets": {n: {} for n in (*rel, *extra)}}
     prp = {"names": {"PR_1": {"class": "pr-safe"}}}
     requests = file_requests("f.yml", SELFTEST_YAML)
     # Enough requested names for the floor: a no-environment bws step asking for ten REL names.

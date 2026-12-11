@@ -475,8 +475,8 @@ def evaluate(
 
     # R1, ratcheted.
     for c in scope:
-        ov = by_command.get(c)
-        if ov is None:
+        declared = by_command.get(c)
+        if declared is None:
             findings.append(
                 Finding(
                     "R1",
@@ -485,12 +485,12 @@ def evaluate(
                     "R1 %s" % c,
                 )
             )
-        elif ov.status not in DONE_STATUSES:
+        elif declared.status not in DONE_STATUSES:
             findings.append(
                 Finding(
                     "R1",
                     "%s: `%s` is at status `%s`; verify it against the real code and set `verified`"
-                    % (ov.rel, c, ov.status or "?"),
+                    % (declared.rel, c, declared.status or "?"),
                     "R1 %s" % c,
                 )
             )

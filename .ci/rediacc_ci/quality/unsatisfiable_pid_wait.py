@@ -65,7 +65,7 @@ RIGHT_IS_ECHO = re.compile(r"^\s*echo\s+(?:-[A-Za-z]+\s+)?(\S+)\s*$")
 
 def logical_lines(text):
     """[(first line number, logical line)]: comment lines dropped, backslash continuations joined."""
-    out = []
+    out: list[tuple[int | None, str]] = []
     start = None
     buf = []
     for n, raw in enumerate(text.split("\n"), 1):
@@ -356,7 +356,7 @@ def main(args):
 
     findings = []
     unread = []
-    per_repo = {}
+    per_repo: dict[str, int] = {}
     for rel in files:
         repo = rel.split("/", 2)[1] if rel.startswith("private/") else "console"
         try:
