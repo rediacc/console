@@ -148,6 +148,12 @@ def _norm(text: str) -> str:
     text = re.sub(r"   curl [^\n]*\n", "   <TOOLS>\n", text)
     # The port's ops VM remedies name the dev config (`rediacc_ci.core.ops_fleet`, 2026-11-30); the bash twin printed the bare production form.
     text = text.replace(ops_fleet.rdc_ops(), "./rdc.sh ops")
+    # A refusal that exits before any assertion ends the port in an abort row and the summary table (`Drill.abort`, 7e2e812d02, 2026-12-05, so vm:check never judges "rc=1 with no summary"); the bash twin printed neither. The block is dropped whole: it starts at the abort row and runs to the `FAILED` line the table ends on.
+    text = re.sub(
+        r"  01  FAIL  the drill stopped before its assertions finished[^\n]*\n\n=== drill \w+ summary ===\n(?:[^\n]*\n)*?  drill \w+ FAILED\n",
+        "",
+        text,
+    )
     # `--seed-repo` is a port-only flag (Rule T 7), so the usage line the bash twin prints lacks it.
     text = text.replace(" [--seed-repo]", "")
     # Legs n to u are port-only: the bash twin retired into a golden before they existed, so every leg list it prints ends at m. The port's list is the bash's plus `n` to `s` as whole tokens at the END of a list (`DEFAULT_LEGS`), and `n` to `u` in the lists that name every leg (`KNOWN_LEGS`, usage); `t` and `u` are opt-in and never in the default list. Anchored to that, so a list that loses n or o, or a longer token that merely starts with `n`, still differs. When the bash list changes, the golden is re-recorded and this line goes with the port-only legs (review dfc10e27.1-.3).
