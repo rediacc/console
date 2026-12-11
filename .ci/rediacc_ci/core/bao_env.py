@@ -4,12 +4,15 @@
     python3 -m rediacc_ci.core.bao_env get NAME [--to-file PATH] [--as release|admin|pr]
     python3 -m rediacc_ci.core.bao_env store-from-env [--as KIND] STORE > LOCAL ...
     python3 -m rediacc_ci.core.bao_env store-from-env [--as KIND] --stdin NAME [--path KV_PATH]
+    python3 -m rediacc_ci.core.bao_env classes [archive|bin|admin|local|all] [--json]
 
 ONE CLIENT. The HTTP calls go through `.github/actions/bao-secrets/bao_client.py`, loaded by path, which is the client the CI action runs; a second client here would be a second answer to "how is OpenBao read" (the defect class the bws map gate exists for).
 
 THE SAME PROFILES. `exec` reads the `consumers` profiles of `.ci/config/secret-supply.json` through `bws_env.profiles`/`profile_specs`, so one table says what each consumer binds whichever store serves it. A STORE name resolves to its KV path through `.ci/config/bao-secret-map.json`, which holds every name OpenBao serves, the admin set included; a name the map does not hold (a name pending decision) is refused. A profile whose `token_file` is ADMIN_PROFILE_FILE reads every name with the admin token, any other profile with the release token; the map's `local_tokens`, `scopes` and `grants` say what each token's policy reads, and `rediacc_ci.quality.bao_map` proves each profile's token reads all its names. The shell wins: a name already non-empty in the environment is neither fetched nor replaced.
 
 TOKENS COME FROM FILES. `${XDG_CONFIG_HOME:-~/.config}/rediacc/bao-{release,admin,pr}-token`, mode 0600 in a 0700 directory, first line only. There is no token flag and no token variable: argv is world-readable through /proc/<pid>/cmdline, and every argument is screened before anything runs, refusing a token-shaped argument, a `--token`/`--value` flag, and (for `store-from-env`) an argument equal to a value being stored, without echoing the argument.
+
+CLASSES LISTS THE SEALED NAMES. `classes` prints each name of a decided class (`archive` kept for future use, `bin` retired, `admin`, `local`; default `all`) with its OpenBao path and, for archive and bin, the one-line reason from `classes.reasons` of the map. It reads the committed map only: no token, no network, no value.
 
 NO VALUE IS PRINTED. `exec` puts values only in the child's environment; `get` prints `NAME PATH present|absent` and writes a value only to a 0600 file named by `--to-file`; `store-from-env` prints `NAME PATH match|MISMATCH` after reading the write back.
 
@@ -423,6 +426,51 @@ def _store_verb(argv: list[str], stdin_value: str | None) -> int:
     return 0 if ok else 1
 
 
+CLASS_NAMES = ("admin", "archive", "bin", "local")
+
+
+def class_rows(doc: dict, which: str) -> list[dict]:
+    """One {class, name, path, reason} row per listed name of `which` (a class or `all`), from the map alone; the path is "" for a listed name the map has not placed."""
+    classes = doc.get("classes") if isinstance(doc.get("classes"), dict) else {}
+    reasons = classes.get("reasons") if isinstance(classes.get("reasons"), dict) else {}
+    secrets = doc.get("secrets") or {}
+    chosen = CLASS_NAMES if which == "all" else (which,)
+    return [
+        {
+            "class": c,
+            "name": n,
+            "path": str(secrets.get(n) or ""),
+            "reason": str(reasons.get(n) or "") if c in ("archive", "bin") else "",
+        }
+        for c in chosen
+        for n in sorted(classes.get(c) or [])
+    ]
+
+
+def _classes_verb(argv: list[str]) -> int:
+    as_json = "--json" in argv
+    rest = [a for a in argv if a != "--json"]
+    if len(rest) > 1 or (rest and rest[0] not in (*CLASS_NAMES, "all")):
+        print(TAG + "classes takes one of archive|bin|admin|local|all and --json", file=sys.stderr)
+        return 2
+    rows = class_rows(load_map(), rest[0] if rest else "all")
+    if as_json:
+        print(json.dumps(rows, indent=2))
+        return 0
+    for r in rows:
+        print(
+            "%-7s %s %s%s"
+            % (
+                r["class"],
+                r["name"],
+                r["path"] or "(unplaced)",
+                "  -- " + r["reason"] if r["reason"] else "",
+            )
+        )
+    print("%d name(s)" % len(rows), file=sys.stderr)
+    return 0
+
+
 # ------------------------------------------------------------------ main
 
 
@@ -441,6 +489,8 @@ def main(argv: list[str]) -> int:
     try:
         if verb == "exec":
             return _exec_verb(rest)
+        if verb == "classes":
+            return _classes_verb(rest)
         if verb == "get":
             return _get_verb(rest)
         if verb == "store-from-env":

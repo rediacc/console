@@ -618,3 +618,72 @@ def test_policies_reading_matches_prefixes_and_exact_grants():
     }
     assert bao_env.policies_reading(ACCESS, "admin/OTHER") == {"local-admin"}
     assert bao_env.policies_reading(ACCESS, "ci/deploy/X") == set()
+
+
+CLASS_DOC = {
+    "classes": {
+        "admin": ["ADM"],
+        "archive": ["ARC_B", "ARC_A"],
+        "bin": ["OLD"],
+        "local": ["LOC"],
+        "reasons": {"ARC_A": "kept for later", "ARC_B": "reserved", "OLD": "retired"},
+    },
+    "secrets": {"ARC_A": "admin/archive/ARC_A", "OLD": "admin/bin/OLD", "ADM": "admin/ADM"},
+}
+
+
+def test_class_rows_name_class_path_and_reason_for_sealed_names_only():
+    rows = bao_env.class_rows(CLASS_DOC, "archive")
+    assert [(r["name"], r["path"], r["reason"]) for r in rows] == [
+        ("ARC_A", "admin/archive/ARC_A", "kept for later"),
+        ("ARC_B", "", "reserved"),
+    ]
+    assert [r["class"] for r in bao_env.class_rows(CLASS_DOC, "all")] == [
+        "admin",
+        "archive",
+        "archive",
+        "bin",
+        "local",
+    ]
+    assert bao_env.class_rows(CLASS_DOC, "admin")[0]["reason"] == ""
+
+
+def _classes(
+    tmp_path: Path, *argv: str, doc: dict | None = CLASS_DOC
+) -> subprocess.CompletedProcess:
+    root = tmp_path / "repo"
+    (root / ".ci" / "config").mkdir(parents=True, exist_ok=True)
+    if doc is not None:
+        (root / ".ci" / "config" / "bao-secret-map.json").write_text(json.dumps(doc))
+    env = {
+        "PATH": os.environ.get("PATH", ""),
+        "PYTHONPATH": str(ROOT / ".ci"),
+        "BAO_ENV_ROOT": str(root),
+        "HOME": str(tmp_path),
+        "BAO_ADDR": "http://127.0.0.1:1",
+    }
+    return subprocess.run(
+        [sys.executable, "-m", "rediacc_ci.core.bao_env", "classes", *argv],
+        capture_output=True,
+        text=True,
+        env=env,
+        check=False,
+    )
+
+
+def test_classes_verb_prints_reasons_from_the_map_with_no_token_and_no_network(tmp_path):
+    proc = _classes(tmp_path, "archive")
+    assert proc.returncode == 0, proc.stderr
+    assert proc.stdout.splitlines() == [
+        "archive ARC_A admin/archive/ARC_A  -- kept for later",
+        "archive ARC_B (unplaced)  -- reserved",
+    ]
+    rows = json.loads(_classes(tmp_path, "bin", "--json").stdout)
+    assert rows == [{"class": "bin", "name": "OLD", "path": "admin/bin/OLD", "reason": "retired"}]
+
+
+def test_classes_verb_refuses_an_unknown_class_and_a_missing_map(tmp_path):
+    assert _classes(tmp_path, "everything").returncode == 2
+    missing = _classes(tmp_path / "x", "all", doc=None)
+    assert missing.returncode == 1
+    assert "cannot read" in missing.stderr

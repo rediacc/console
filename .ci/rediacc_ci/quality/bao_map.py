@@ -251,7 +251,7 @@ LOCAL_TOKENS = {
 WHY = [
     "Which OpenBao KV v2 path each secret NAME is read from (https://bao.rediacc.io, field `value` of the latest version), and who may read it.",
     ".github/actions/bao-secrets and rediacc_ci.core.bao_env translate NAME -> path through this file, so workflows name secrets, never paths.",
-    "`classes` is the ONE hand-edited block: one plain sorted list per decided class (admin, archive, bin, local). Move a name by moving its line, then run `PYTHONPATH=.ci python3 -m rediacc_ci.quality.bao_map --write`.",
+    "`classes` is the ONE hand-edited block: one plain sorted list per decided class (admin, archive, bin, local), plus `reasons`, a NAME -> one-line reason for every archive and bin name (the gate refuses one without; `python3 -m rediacc_ci.core.bao_env classes archive|bin|admin|all` lists them). Move a name by moving its line, then run `PYTHONPATH=.ci python3 -m rediacc_ci.quality.bao_map --write`.",
     "Everything else is GENERATED, never hand-edited: derived from `classes`, .ci/config/bws-secret-map.json (the names), .ci/config/bws-pr-path.json (the pr-safe class), the bws-secrets and bao-secrets requests of every workflow (with each job's environment) and the consumer profiles of .ci/config/secret-supply.json; .ci/config/bao-policies/ is rendered from the blocks below.",
     "Split by reader (operator ruling ASKED:2026-12-10T10:31Z): ci/pr-safe/ (every role), ci/main/ (role `main` and the release roles), ci/deploy/ (release roles only), ci/local/ (the local release token only), admin/, admin/archive/ (kept for future use) and admin/bin/ (unused), all three the local admin token's, enterprise/_shared/ and enterprise/<id>/.",
     "`pending` lists the names nothing reads and no class list holds yet: no bao path, printed by the gate on every run until a list takes them.",
@@ -387,11 +387,20 @@ def normalize_classes(raw: object) -> dict[str, list[str]]:
     return {c: sorted({str(n) for n in (raw.get(c) or []) if str(n)}) for c in CLASS_PREFIX}
 
 
-def committed_classes(root: Path | None = None) -> dict[str, list[str]]:
+def normalize_reasons(raw: object) -> dict[str, str]:
+    """`classes.reasons`: NAME -> one-line reason, sorted by name; a non-string or blank reason is kept as an empty string so the gate can name it."""
+    raw = raw.get("reasons") if isinstance(raw, dict) else None
+    raw = raw if isinstance(raw, dict) else {}
+    return {str(n): (r.strip() if isinstance(r, str) else "") for n, r in sorted(raw.items())}
+
+
+def committed_classes(root: Path | None = None) -> dict:
+    """The committed `classes` block as written (lists and `reasons`), for the generator to normalize."""
     try:
-        return normalize_classes(_load(MAP_REL, root).get("classes"))
+        raw = _load(MAP_REL, root).get("classes")
     except (OSError, ValueError, TypeError):
-        return normalize_classes({})
+        return {}
+    return raw if isinstance(raw, dict) else {}
 
 
 def place(name: str, listed: str, pr_class: str, envs: set[str], profiled: bool) -> str | None:
@@ -431,7 +440,9 @@ def generate(
         requests = collect_requests()
     if consumers is None:
         consumers = _load(SUPPLY_REL).get("consumers") or {}
-    lists = normalize_classes(classes) if classes is not None else committed_classes()
+    raw_classes = classes if classes is not None else committed_classes()
+    lists = normalize_classes(raw_classes)
+    reasons = normalize_reasons(raw_classes)
     first_list: dict[str, str] = {}
     for cls in CLASS_PREFIX:
         for n in lists[cls]:
@@ -497,7 +508,7 @@ def generate(
         "field": FIELD,
         "mounts": MOUNTS,
         "ruling": RULING,
-        "classes": lists,
+        "classes": {**lists, "reasons": reasons},
         "pending": pending,
         "scopes": scopes,
         "grants": grants,
@@ -799,6 +810,25 @@ def archive_problems(doc: dict) -> list[str]:
     return problems
 
 
+def reason_problems(doc: dict) -> list[str]:
+    """Rule 9: every archive and bin name carries a one-line reason in `classes.reasons`, and no reason names a name outside those two lists."""
+    listed = _listed(doc)
+    sealed = sorted(set(listed["archive"]) | set(listed["bin"]))
+    reasons = normalize_reasons(doc.get("classes"))
+    problems = [
+        "%s: %s is in the %s list with no reason in classes.reasons; say in one line why it is kept or retired"
+        % (MAP_REL, name, "archive" if name in listed["archive"] else "bin")
+        for name in sealed
+        if not reasons.get(name)
+    ]
+    problems.extend(
+        "%s: classes.reasons names %s, which is in neither the archive nor the bin list; delete the reason or list the name"
+        % (MAP_REL, name)
+        for name in sorted(set(reasons) - set(sealed))
+    )
+    return problems
+
+
 def map_problems(doc: dict, fresh: dict) -> list[str]:
     """Rules 7 (map half) and 8 (map floor)."""
     secrets = doc.get("secrets")
@@ -951,6 +981,7 @@ def _selftest_inputs() -> tuple[dict, dict, list[dict], dict, dict]:
         "archive": ["OLD_1"],
         "bin": ["UNUSED_1"],
         "local": ["KEEP_1"],
+        "reasons": {"OLD_1": "kept for a later reader", "UNUSED_1": "retired with its service"},
     }
     return bws, prp, requests, consumers, classes
 
@@ -1041,6 +1072,22 @@ def _controls_rules(fx: tuple, good: dict) -> list[tuple[str, list[str], str | N
         ("clean coverage", coverage_problems(good, bws), None),
         ("clean placement", placement_problems(good, prp), None),
         ("clean archive", archive_problems(good), None),
+        ("clean reasons", reason_problems(good), None),
+        (
+            "archive name without a reason",
+            reason_problems(doc_with(lambda d: d["classes"]["reasons"].pop("OLD_1"))),
+            "OLD_1",
+        ),
+        (
+            "bin name with a blank reason",
+            reason_problems(doc_with(lambda d: d["classes"]["reasons"].update(UNUSED_1="  "))),
+            "UNUSED_1",
+        ),
+        (
+            "reason for a name in neither list",
+            reason_problems(doc_with(lambda d: d["classes"]["reasons"].update(KEEP_1="x"))),
+            "KEEP_1",
+        ),
         ("clean map", map_problems(good, good), None),
         ("clean policy files", policy_file_problems(good, files), None),
         ("clean floors", floor_problems(requests, consumers), None),
@@ -1232,6 +1279,7 @@ def _verdict(
         problems += coverage_problems(doc, bws_map)
         problems += placement_problems(doc, pr_path)
         problems += archive_problems(doc)
+        problems += reason_problems(doc)
         problems += consumer_problems(doc, consumers)
         problems += policy_file_problems(doc, committed_policy_files())
     requested = 0

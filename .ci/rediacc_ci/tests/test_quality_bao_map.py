@@ -164,7 +164,7 @@ def test_write_places_every_name_by_its_reader(tree):
     assert s["ENTERPRISE_PEPPER"] == "enterprise/_shared/ENTERPRISE_PEPPER"
     assert s["ROT_TOKEN"] == "admin/ROT_TOKEN"
     assert doc["pending"] == ["OLD_ONE", "UNUSED_ONE"]
-    assert doc["classes"] == CLASSES
+    assert doc["classes"] == {**CLASSES, "reasons": {}}
     assert list(s) == sorted(s)
     assert (tree / gate.POLICY_DIR_REL / "policies" / "main.hcl").is_file()
     assert (tree / gate.POLICY_DIR_REL / "roles" / "release.json").is_file()
@@ -258,6 +258,8 @@ def test_moving_a_line_between_class_lists_moves_the_path(tree):
     _red(tree, "OLD_ONE leaves pending")
     _write(tree)
     assert _map(tree)["secrets"]["OLD_ONE"] == "admin/archive/OLD_ONE"
+    _red(tree, "OLD_ONE is in the archive list with no reason")
+    _edit_map(tree, lambda d: d["classes"]["reasons"].update(OLD_ONE="kept for a later reader"))
     assert _run(tree).returncode == 0
     _edit_map(
         tree,
@@ -268,6 +270,7 @@ def test_moving_a_line_between_class_lists_moves_the_path(tree):
     )
     _write(tree)
     assert _map(tree)["secrets"]["OLD_ONE"] == "ci/local/OLD_ONE"
+    _red(tree, "classes.reasons names OLD_ONE")
     _edit_map(
         tree,
         lambda d: (d["classes"]["local"].remove("OLD_ONE"), d["classes"]["bin"].append("OLD_ONE")),
@@ -329,3 +332,17 @@ def test_real_tree_is_green_and_accounts_for_every_name():
     placed = set(committed["secrets"]) | set(committed["pending"])
     assert set(bws["secrets"]) | listed == placed
     assert not any(p.startswith("ci/release/") for p in committed["secrets"].values())
+
+
+def test_the_real_map_gives_every_archive_and_bin_name_a_reason():
+    committed = json.loads((ROOT / gate.MAP_REL).read_text())
+    sealed = {*committed["classes"]["archive"], *committed["classes"]["bin"]}
+    assert len(sealed) >= 30, "the archive and bin lists emptied out"
+    assert {n for n in sealed if not committed["classes"]["reasons"].get(n)} == set()
+    assert gate.reason_problems(committed) == []
+
+
+def test_a_name_listed_in_the_real_map_without_a_reason_is_red_and_named():
+    committed = json.loads((ROOT / gate.MAP_REL).read_text())
+    committed["classes"]["reasons"].pop("SMTP_HOST")
+    assert any("SMTP_HOST" in p for p in gate.reason_problems(committed))
