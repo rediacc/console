@@ -2544,6 +2544,30 @@ def test_run_restart_names_every_failure(monkeypatch, tmp_path):
     assert len(ran) == 2
 
 
+def test_a_red_preflight_of_one_machine_provisions_no_further_machine_of_the_box(repo, monkeypatch):
+    monkeypatch.setattr(proof_cycle, "_machines_of", lambda _box: ("eu-bench", "eu-two"))
+    fake = Fake(repo.parent / "console-proof", boxes=(HOST_BOX,))
+    fake.preflights["eu-bench"] = (1, *OLD_DAEMONS)
+    rc, _out = cycle(repo, fake, targets=["hostinger"])
+    assert rc == 1
+    assert ("provision", "hostinger", "eu-bench") in fake.calls
+    assert ("provision", "hostinger", "eu-two") not in fake.calls
+    assert "record" not in fake.kinds()
+
+
+def test_the_daemon_check_cures_a_stale_non_docker_process_with_the_plain_restart(
+    tmp_path, monkeypatch
+):
+    stale = '{"data": {"stale_binary": [{"exe": "/usr/bin/renet", "pid": 41}]}}\n'
+    monkeypatch.setattr(proof_cycle, "_logged", Logged({"status": (0, stale)}))
+    rc, cause, fix = proof_cycle.run_preflight(tmp_path, tmp_path, "hostinger", "hostinger")
+    assert rc == 1
+    assert cause.startswith("processes on hostinger run the replaced renet")
+    assert "/usr/bin/renet" in cause
+    assert fix.endswith("machine restart-services hostinger")
+    assert "--include-docker" not in fix
+
+
 def test_provision_replaced_reads_the_real_provision_detail():
     assert proof_cycle.provision_replaced(
         "renet on h was e16e5b1294cc, now the proof tree's 9b6e07424522 (`x`)"
