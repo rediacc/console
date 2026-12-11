@@ -149,9 +149,9 @@ def extend(me: str, holder: dict, requested_until: float) -> dict:
         return dict(holder, extend_failed=requested_until)
 
 
-def join(me: str, holder: dict) -> float:
+def join(me: str, holder: dict, limit: float | None = None) -> float:
     """Wait for the live timer `holder` to exit, so a duplicate start leaves when the timer does and not before (the harness wakes the session on any exit). Returns the epoch it stopped waiting.
-    The wait ends when the timer's pid is gone, or the lock no longer names it (released or replaced), or the lock's current `until` plus JOIN_GRACE_S has passed. `until` is re-read each poll, so a later extend lengthens the wait as it lengthens the timer."""
+    The wait ends when the timer's pid is gone, or the lock no longer names it (released or replaced), or the lock's current `until` plus JOIN_GRACE_S has passed, or the epoch `limit` has (the duplicate's own harness deadline: the harness kills a start that outlives its Bash timeout, and that exit would wake the session just as an early return does, so the duplicate leaves on its own terms before it). `until` is re-read each poll, so a later extend lengthens the wait as it lengthens the timer."""
     pid = holder.get("pid")
     until = float(holder.get("until") or 0)
     while True:
@@ -161,9 +161,10 @@ def join(me: str, holder: dict) -> float:
             return now
         with contextlib.suppress(TypeError, ValueError):
             until = float(current.get("until"))
-        if now >= until + JOIN_GRACE_S:
+        end = until + JOIN_GRACE_S if limit is None else min(until + JOIN_GRACE_S, limit)
+        if now >= end:
             return now
-        time.sleep(max(0.0, min(JOIN_POLL_S, until + JOIN_GRACE_S - now)))
+        time.sleep(max(0.0, min(JOIN_POLL_S, end - now)))
 
 
 def dead_lock(me: str, now: float | None = None):
@@ -663,7 +664,8 @@ def main(argv) -> int:
             % (me, doc.get("pid"), _hhmm(float(doc.get("until") or 0))),
             flush=True,
         )
-        ended = join(me, doc)
+        # Leave one minute inside the harness timeout this start was armed with, so the harness never kills a waiting duplicate.
+        ended = join(me, doc, limit=time.time() + harness_timeout_ms(minutes) / 1000.0 - 60.0)
         print(
             "JOINED: session %s's timer (pid %s) ended at %s" % (me, doc.get("pid"), _hhmm(ended))
         )

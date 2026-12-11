@@ -111,7 +111,11 @@ try:
         rc, out, secs = run_main(0.05)
         ck("rc 0", rc == 0, rc)
         ck("armed, then fired the wake report", "ARMED" in out and "WAKE REPORT" in out, out)
-        ck("fired at its own deadline (3 s, +-)", 2.5 <= secs < 9.0, "%.2f s" % secs)
+        ck(
+            "fired near its own deadline (3 s, upper bound 9 s for a loaded host)",
+            2.5 <= secs < 9.0,
+            "%.2f s" % secs,
+        )
 
         print(
             "== 3. UPPER BOUND: A LINGERING HOLDER DOES NOT HOLD THE DUPLICATE PAST until + grace =="
@@ -124,6 +128,15 @@ try:
             "the holder is still alive (the bound, not its exit, ended the wait)",
             holder.poll() is None,
         )
+
+        print("== 4. LIMIT: A HOLDER ARMED LONGER THAN THE DUPLICATE'S OWN HARNESS TIMEOUT ==")
+        holder.kill()
+        holder.wait()
+        holder = spawn_holder(lifetime=60.0, until_in=3600.0, release_lock=False)
+        t0 = time.time()
+        W.join(ME, json.loads(W.lock_path(ME).read_text(encoding="utf-8")), limit=t0 + 1.0)
+        secs = time.time() - t0
+        ck("join returned at its own limit, not the holder's until", secs < 5.0, "%.2f s" % secs)
 finally:
     if holder is not None and holder.poll() is None:
         holder.kill()
