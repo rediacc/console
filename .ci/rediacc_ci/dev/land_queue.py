@@ -3041,7 +3041,7 @@ def cmd_queue(args, me, common, spawn=_spawn_drainer):
     try:
         n = enqueue(common, ids, me, then, spawn=spawn, task=task, repair=repair, keep=keep)
     except QueueRefusedError as exc:
-        log.error("refused: %s" % exc)
+        log.refused(str(exc))
         return 1
     log.info(
         "queued entry %d: %s (log %s); `land --queue --status` lists the queue"

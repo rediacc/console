@@ -273,6 +273,17 @@ def error(message: str) -> None:
     default().error(message)
 
 
+def refused(reason: str) -> None:
+    """Log `refused: <reason>` as the verb's outcome, ending on a `refused:` line.
+
+    Callers read the last line of a verb's output (`| tail -1`), so a reason of several lines is followed by one closing line that repeats its first line.
+    """
+    lines = [line for line in reason.strip().splitlines() if line.strip()] or [""]
+    default().error("refused: %s" % "\n".join(lines))
+    if len(lines) > 1:
+        default().error("refused: %s" % lines[0])
+
+
 def step(message: str) -> None:
     default().step(message)
 

@@ -175,18 +175,14 @@ def _group(cwd, targets):
 REFUSAL_LINE_RE = re.compile(r"^commit-policy: (?!note:)")
 
 
-def failure_text(text):
-    """A failed step's output with the commit-policy refusal first (#f7e17ee6).
+def split_failure(text):
+    """`(notes, cause)` of a failed step's output (#f7e17ee6, #9a13ef98).
 
-    Git runs pre-commit before commit-msg, so a pre-commit note that ADMITS (`landing-owned: ...`, a skipped check) is printed above a commit-msg refusal, and headlining the first line named the note as the cause. When a `commit-policy:` refusal line is present, the text starts there and the earlier lines follow under a label; any other output is returned as git printed it.
+    Git runs pre-commit before commit-msg, so a pre-commit note that ADMITS (`landing-owned: ...`, a skipped check) is printed above a commit-msg refusal. The cause is the output from the first `commit-policy:` refusal line on; the lines before it are the notes. Output with no such line is all cause.
     """
     lines = text.strip().splitlines()
-    first = next((i for i, line in enumerate(lines) if REFUSAL_LINE_RE.match(line)), None)
-    if not first:
-        return "\n".join(lines)
-    return "\n".join(
-        [*lines[first:], "notes printed before the refusal (each admitted):", *lines[:first]]
-    )
+    first = next((i for i, line in enumerate(lines) if REFUSAL_LINE_RE.match(line)), 0)
+    return "\n".join(lines[:first]), "\n".join(lines[first:])
 
 
 def _commit_one(cwd, targets, msg_file, text):
@@ -219,9 +215,12 @@ def _commit_one(cwd, targets, msg_file, text):
             )
             return 1
         if done.returncode != 0:
-            log.error(
-                "refused: git %s failed: %s" % (step[0], failure_text(done.stderr or done.stdout))
-            )
+            notes, cause = split_failure(done.stderr or done.stdout)
+            if notes:
+                print(
+                    "notes printed before the refusal (each admitted):\n%s" % notes, file=sys.stderr
+                )
+            log.refused("git %s failed: %s" % (step[0], cause))
             return done.returncode or 1
     # Notes a commit hook admitted the commit with (stderr of a successful `git commit`) are the only place they are said; they were thrown away with the result.
     admitted = (done.stderr or "").strip()

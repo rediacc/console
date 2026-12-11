@@ -2888,3 +2888,34 @@ def test_a_not_finished_pytest_step_is_never_tip_compared():
     new, line = lq.floor_compare(".", 1, out, tip)
     assert new is None
     assert line == "no tip compare: a step did not finish (pytest (pytest_impact selection))"
+||||||| parent of 9e94f983b3 (fix(worktree_commit): end every refusal on a `refused:` line)
+
+def test_a_multi_line_queue_refusal_ends_on_a_refused_line(common, capsys, monkeypatch):
+    """#9a13ef98: a refusal of several lines buried its `refused:` line above the detail."""
+
+    def refuse(*_args, **_kwargs):
+        raise lq.QueueRefusedError("first cause\nsecond line\nthird line")
+
+    monkeypatch.setattr(lq, "enqueue", refuse)
+    assert lq.cmd_queue(["--queue", "w1"], "me", common) == 1
+    last = capsys.readouterr().err.strip().splitlines()[-1]
+    assert last.endswith("refused: first cause")
+
+
+@pytest.mark.parametrize(
+    ("verb", "runner", "args"),
+    [
+        ("cmd_hold", "run_hold", ["w1", "--item", "abc", "--reason", "why"]),
+        ("cmd_unhold", "run_unhold", ["w1"]),
+    ],
+)
+def test_a_multi_line_hold_refusal_ends_on_a_refused_line(verb, runner, args, capsys, monkeypatch):
+    """#9a13ef98: hold and unhold refusals of several lines end on a `refused:` line."""
+
+    def refuse(*_args, **_kwargs):
+        raise RuntimeError("first cause\nsecond line")
+
+    monkeypatch.setattr(lease, runner, refuse)
+    assert getattr(lease, verb)(args) == 1
+    last = capsys.readouterr().err.strip().splitlines()[-1]
+    assert last.endswith("refused: first cause")

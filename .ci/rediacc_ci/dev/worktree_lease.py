@@ -4186,7 +4186,7 @@ def cmd_hold(args):
             answer=parsed["answer"],
         )
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as exc:
-        log.error("refused: %s" % exc)
+        log.refused(str(exc))
         return 1
     sys.stdout.write(line + "\n")
     return 0
@@ -4199,7 +4199,7 @@ def cmd_unhold(args):
     try:
         line = run_unhold(paths.repo_root(), args[0])
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as exc:
-        log.error("refused: %s" % exc)
+        log.refused(str(exc))
         return 1
     sys.stdout.write(line + "\n")
     return 0

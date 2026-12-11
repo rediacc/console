@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import io
 import os
 import pathlib
@@ -12,7 +13,7 @@ import types
 
 import pytest
 
-from rediacc_ci import paths
+from rediacc_ci import log, paths
 from rediacc_ci.dev import worktree_commit as wc
 from rediacc_ci.dev import worktree_lease as lease
 from rediacc_ci.dev import worktree_spike as spike
@@ -323,6 +324,29 @@ def test_a_refusal_after_an_admitting_note_is_headlined_by_the_refusal(leased, t
     assert "landing-owned: doc-regions" in result.stderr, "the note is still shown, below the cause"
 
 
+def test_a_refusal_after_an_admitting_note_is_the_last_stderr_line(leased, tmp_path):
+    """#9a13ef98: the cause was first but the admitted notes followed it, so `| tail -1` showed a landing-owned note for a refused commit."""
+    repo, tree = leased
+    noted_hooks(repo, tmp_path)
+    spike.write(tree / "a.txt", "a\n")
+    result = run_commit(tree, "--msg", "-", "--", "a.txt", stdin="feat: unrelated\n\n%s" % TRAILERS)
+    assert result.returncode != 0
+    last = result.stderr.strip().splitlines()[-1]
+    assert "refused: " in last, result.stderr
+    assert "an `Owns-Reported:` line naming its paths admits it" in last, result.stderr
+    assert "landing-owned" not in last, result.stderr
+    assert "landing-owned: doc-regions" in result.stderr, "the note is still shown, above the cause"
+
+
+def test_a_multi_line_refusal_ends_on_a_refused_line():
+    """A reason of several lines is followed by one closing `refused:` line, so the outcome is the last line."""
+    err = io.StringIO()
+    with contextlib.redirect_stderr(err):
+        log.refused("first cause\nsecond line\nthird line")
+    last = err.getvalue().strip().splitlines()[-1]
+    assert last.endswith("refused: first cause"), err.getvalue()
+
+
 def test_control_the_noted_commit_with_owns_reported_commits(leased, tmp_path):
     repo, tree = leased
     noted_hooks(repo, tmp_path)
@@ -338,13 +362,17 @@ def test_control_the_noted_commit_with_owns_reported_commits(leased, tmp_path):
     assert result.returncode == 0, result.stderr
 
 
-def test_failure_text_without_a_refusal_line_is_kept_as_git_printed_it():
-    """Silent control: output with no commit-policy refusal line (a git error, or a refusal already first) is not reordered."""
-    assert wc.failure_text("fatal: first\nsecond\n") == "fatal: first\nsecond"
-    assert (
-        wc.failure_text("commit-policy: note: x\nfatal: y\n") == "commit-policy: note: x\nfatal: y"
+def test_split_failure_separates_notes_from_the_cause():
+    """Silent control: output with no commit-policy refusal line is all cause, and a refusal line first leaves no notes."""
+    assert wc.split_failure("fatal: first\nsecond\n") == ("", "fatal: first\nsecond")
+    assert wc.split_failure("commit-policy: note: x\nfatal: y\n") == (
+        "",
+        "commit-policy: note: x\nfatal: y",
     )
-    assert wc.failure_text("commit-policy: refused\nmore\n") == "commit-policy: refused\nmore"
+    assert wc.split_failure("landing-owned: a\ncommit-policy: refused\nmore\n") == (
+        "landing-owned: a",
+        "commit-policy: refused\nmore",
+    )
 
 
 def test_a_message_path_in_var_tmp_is_refused_with_the_allowed_forms(leased):
