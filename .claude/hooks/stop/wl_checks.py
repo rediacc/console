@@ -5548,8 +5548,15 @@ def _stop_bg_wait(ns):
             else C.actionable_tasks(session_id, event.get("transcript_path"))
         )
         _in_conc_wait = wl_roster.concurrency_wait(_roster, open_items, _conc_tasks)
+    # THE BACKGROUND WAIT (operator, 2026-12-11): a pure wait on this session's own live background work, with nothing it could start, stands the work orders down under the same profile; the FLOOR still blocks.
+    _in_bg_wait = False
+    if not _in_conc_wait:
+        with contextlib.suppress(Exception):
+            _in_bg_wait = wl_roster.background_wait(_roster, _in_pure_wait, _bg_actionable)
+        _in_conc_wait = _in_bg_wait
     # THE CONCURRENCY-SATURATED WAIT skips every paid judge call and counts as supervision for the stuck detector.
-    _in_standdown = _in_conc_wait
+    # The background wait parks work orders only; the judge and the stuck detector still see it as an ordinary stop.
+    _in_standdown = _in_conc_wait and not _in_bg_wait
 
     # STUCK DETECTION. Runs before the others so the count advances on every stop, including the ones where something else already fired: a session blocked three times running on the same check has also moved nothing.
     # SUPERVISED = a live background task AND an in-flight item the session is still
@@ -5595,6 +5602,7 @@ def _stop_bg_wait(ns):
             (
                 "_age",
                 "_bg_actionable",
+                "_in_bg_wait",
                 "_in_conc_wait",
                 "_in_standdown",
                 "_mates_fresh",
@@ -9150,6 +9158,7 @@ def _stop_verdict(ns):
     _cfg = ns["_cfg"]
     _compaction_due = ns["_compaction_due"]
     _in_conc_wait = ns["_in_conc_wait"]
+    _in_bg_wait = ns.get("_in_bg_wait", False)
     _intent = ns["_intent"]
     _loop = ns["_loop"]
     _loop_err = ns["_loop_err"]
@@ -9255,6 +9264,9 @@ def _stop_verdict(ns):
     if _profile is not None:
 
         def _keeps(v):
+            # The background wait keeps the pure wait's own check-in (bg-report): it is how a hung job gets noticed.
+            if _in_bg_wait and v[0] == "bg-report":
+                return True
             return stand_down_keeps(_profile, v[0], v[1], _compaction_due)
 
         _dropped = sorted({v[0] for v in violations if not _keeps(v)})
@@ -9286,16 +9298,26 @@ def _stop_verdict(ns):
             }
             if not violations:
                 # THE CONCURRENCY-SATURATED WAIT (agent/plans/PLAN-plan-priority-concurrency.md section 5c): every queued item is held by a live plan, so there is nothing to start.
-                _rv = _roster or {}  # never empty here: concurrency_wait is False without a roster
-                _note = M.N_CONC_WAIT % (
-                    len(_rv.get("writers") or ()),
-                    ", ".join(str(w)[:8] for w in _rv.get("writers") or ()) or "none",
-                    int(_rv.get("queued") or 0),
-                    ", ".join(wl_roster.queue_holder_plans(_rv)) or "?",
-                    len(_dropped),
-                    wl_roster.next_status_due(_rv),
+                _rv = _roster or {}  # never empty here: both waits are False without a roster
+                _note = (
+                    (M.N_BG_WAIT % (len(live_bg), len(_dropped)))
+                    if _in_bg_wait
+                    else M.N_CONC_WAIT
+                    % (
+                        len(_rv.get("writers") or ()),
+                        ", ".join(str(w)[:8] for w in _rv.get("writers") or ()) or "none",
+                        int(_rv.get("queued") or 0),
+                        ", ".join(wl_roster.queue_holder_plans(_rv)) or "?",
+                        len(_dropped),
+                        wl_roster.next_status_due(_rv),
+                    )
                 )
-                _base = "" if _guide_empty_pre_roster else _guide_pre_roster
+                # The background wait keeps the whole guide (the roster summary and the check-in), the concurrency wait its pre-roster part.
+                _base = (
+                    ("" if guide_empty else guide)
+                    if _in_bg_wait
+                    else ("" if _guide_empty_pre_roster else _guide_pre_roster)
+                )
                 guide = _note + ("\n\n" + _base if _base else "")
                 guide_empty = False
     else:

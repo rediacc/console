@@ -3497,6 +3497,12 @@ N_CONC_WAIT = (
     "a live plan (%s); %d work-order check(s) stood down until the holder finishes. Next status "
     "due %s."
 )
+# The allow line of a background wait (wl_roster.background_wait): the session waits only on its own live background work and has nothing it could start. The live task count and the stood-down count.
+N_BG_WAIT = (
+    "BACKGROUND WAIT: %d background task(s) of this session are running and nothing is "
+    "startable; %d work-order check(s) stood down until one finishes. Ready work with no "
+    "writer, a dead writer, a red build and a missing wake-up timer still block."
+)
 # `wisdom-due` (wl_checks.wisdom_due): the context crossed ctx_budget.WISDOM_FRACTION and the in-flight work has not been handed over. The first sentence names the whole remedy, because a crowded block names an always-tier check by its first 150 characters.
 V_WISDOM_DUE = (
     "CONTEXT AT %(pct)d%% OF AUTO-COMPACT: run /wisdom now, before the summary replaces what this "

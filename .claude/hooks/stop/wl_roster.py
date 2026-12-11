@@ -74,6 +74,19 @@ def concurrency_wait(verdict, open_items, actionable_tasks):
     return concurrency_saturated(verdict)
 
 
+def background_wait(verdict, in_pure_wait, actionable_tasks):
+    """True when the session waits only on its own live background work and has nothing it could start, so the work orders stand down under the same CONC_WAIT profile.
+
+    `in_pure_wait` is the hook's pure background wait (live background work that is not the wake timer, no open item, no expired deferral); `actionable_tasks` is the harness tasks the session could do now; `verdict` is this stop's `roster()` result. A blind roster, a queue item ready to start, or any queued item (the concurrency wait's case) keeps the full battery. The FLOOR (ready work with no writer, a dead writer, a red build, the wake timer) still blocks, because it is kept by every profile.
+
+    Why (operator, 2026-12-11): during a 90-minute direct repair landing the hook blocked about 15 stops in a row on work orders the landing itself would resolve (writers-now rounds with nothing to staff, the leases deferred behind the area being repaired, a box awaiting a judge), while the pure wait only ever added a check-in.
+    """
+    if not in_pure_wait or actionable_tasks or not verdict or verdict.get("blind"):
+        return False
+    # A queued item belongs to the concurrency wait, which knows its holder; the two never overlap.
+    return not verdict.get("queue_start") and not int(verdict.get("queued") or 0)
+
+
 def concurrency_saturated(verdict):
     """True when EVERY queued item is held by a live plan's mutex or Owns (agent/plans/PLAN-plan-priority-concurrency.md section 5c). A queued item that is waiting on a blocker is not held, so one of those keeps the ordinary battery."""
     held = verdict.get("queue_conc_held") or ()
