@@ -1721,7 +1721,7 @@ def _read_jsonl(sink: Sink, path: pathlib.Path) -> tuple[list[dict], int]:
 
 
 def _lease_and_entry_tables(sink: Sink, rows: list[dict], day: str, week: str) -> None:
-    """The two small tables under the land-queue event counts: leases by 7-day deferrals, and the newest finished entries by wall minutes."""
+    """The two small tables under the land-queue event counts: leases by 7-day deferrals, and the newest 8 finished entries (by their last `done` stamp) with the minutes from their last `start` to that `done`, and the landed and red counts of every run of the entry."""
     lease: dict[str, list[int]] = collections.defaultdict(lambda: [0, 0, 0])
     entry: dict = collections.defaultdict(lambda: {"landed": 0, "red": 0})
     for e in rows:
@@ -1737,7 +1737,7 @@ def _lease_and_entry_tables(sink: Sink, rows: list[dict], day: str, week: str) -
             continue
         en = entry[n]
         if ev in ("start", "done"):
-            en.setdefault(ev, at)
+            en[ev] = max(en.get(ev, ""), at)
         elif ev == "landed":
             en["landed"] += 1
         elif ev == "candidate" and e.get("ok") is False:
@@ -2455,7 +2455,7 @@ def main(argv: list[str] | None = None) -> int:
         if not a.me:
             print("--mark-run needs --me <session id or prefix>", file=sys.stderr)
             return 2
-        row = mark_run(a.me, numbers=gather_numbers(a.me), top_fix=" ".join(a.top_fix.split()))
+        row = mark_run(a.me, numbers=gather_numbers(a.me[:8]), top_fix=" ".join(a.top_fix.split()))
         print(
             "marked /unblock run at %s for %s with %d numbers"
             % (row["at"], row["me"], len(row.get("numbers") or ()))
@@ -2499,7 +2499,7 @@ def main(argv: list[str] | None = None) -> int:
     slow_listings = (leases, queue)
     pool = concurrent.futures.ThreadPoolExecutor(len(slow_listings))
     f_leases, f_queue = (pool.submit(clocked, listing) for listing in slow_listings)
-    slices = [start_slice(n, f, lim) for n, f, lim in slice_specs(main_checkout(), now)]
+    slices = [start_slice(n, f, lim) for n, f, lim in slice_specs(main_checkout(), now, me)]
     timed("blind-spot history", print_blindspot_history)
     print_away()
     if me:
