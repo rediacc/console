@@ -2823,6 +2823,46 @@ def test_control_a_consumer_run_after_its_producer_runs_once(repo, tmp_path):
     ], lines
 
 
+def test_75aa50c5_2_a_held_input_in_a_later_round_commits_the_outputs_moved_before_it(repo):
+    """Red first (finding 75aa50c5.2): round 1 regenerated mid/feed.txt, round 2 met the uncommitted input mid/dirty.txt and stopped, and the single-land path left mid/feed.txt uncommitted in the checkout."""
+    cascade_fixture(repo)
+    _write(repo, "mid/dirty.txt", "half-edited\n")
+    message = boxed_message("Land-Check: true\n")
+    sha = lease_commit(repo, {"src/in.txt": "lease\n"}, message)
+    head = sh(repo, "rev-parse", "HEAD")
+    rc, lines = land_all(repo, [sha], Calls(repo), messages={sha: message})
+    assert rc == 1, lines
+    assert "step generate first rc=0 0s" in lines, lines
+    assert "step generate second rc=0 0s" not in lines, lines
+    assert sh(repo, "status", "--porcelain") == "?? mid/dirty.txt", lines
+    assert sh(repo, "show", "--name-only", "--format=", "HEAD").splitlines() == ["mid/feed.txt"]
+    assert sh(repo, "log", "-1", "--format=%s") == (
+        "chore(land): regenerate first after lease lease1, stopped before mid/dirty.txt"
+    )
+    assert sh(repo, "rev-list", "--count", "%s..HEAD" % head) == "2", (
+        "the pick and the partial commit"
+    )
+    assert any(
+        line.startswith("stop: generate: uncommitted generator input(s) mid/dirty.txt")
+        and "the outputs already moved are committed: mid/feed.txt" in line
+        for line in lines
+    ), lines
+
+
+def test_75aa50c5_2_control_a_held_input_in_round_one_commits_nothing(repo):
+    """Control: no generator ran before the held input, so there is nothing to commit and the pick is the only new commit."""
+    cascade_fixture(repo)
+    _write(repo, "src/dirty.txt", "half-edited\n")
+    message = boxed_message("Land-Check: true\n")
+    sha = lease_commit(repo, {"src/in.txt": "lease\n"}, message)
+    head = sh(repo, "rev-parse", "HEAD")
+    rc, lines = land_all(repo, [sha], Calls(repo), messages={sha: message})
+    assert rc == 1, lines
+    assert not any(line.startswith("step generate first") for line in lines), lines
+    assert sh(repo, "rev-list", "--count", "%s..HEAD" % head) == "1"
+    assert sh(repo, "status", "--porcelain") == "?? src/dirty.txt"
+
+
 def test_batch_defers_a_dirty_lease_and_lands_the_rest(repo, tmp_path):
     """Item #78ffd3fa: one dirty lease (`refused: lease d778be9d-335 has uncommitted work ... batch rc=1`) no longer refuses the whole batch."""
     gates, _runs = fake_gates(tmp_path)
@@ -6657,6 +6697,36 @@ def test_7e880f59_a_failing_gen_docs_stops_by_name_and_stages_nothing(repo):
     assert "step gen-docs before commit generated rc=3 0s gen broke" in lines, lines
     assert "stop: the regenerated outputs %s are left uncommitted" % CONTRACT in lines, lines
     assert _staged(repo) == ""
+
+
+def test_75aa50c5_3_a_failed_closing_gen_docs_with_no_output_moved_claims_no_region_moved(repo):
+    """Red first (finding 75aa50c5.3): with no registry output moved and the closing gen-docs failing, the stop line said the gen-docs regions "moved", which the failed run never established."""
+    registry_fixture(repo)
+    _gen_entry(repo)
+    message = boxed_message("Land-Check: true\n")
+    sha = lease_commit(repo, {"code.txt": "b\n"}, message)
+    failing = (sys.executable, "-c", "import sys; sys.stderr.write('gen broke'); sys.exit(3)")
+    rc, lines = land_all(repo, [sha], Calls(repo), messages={sha: message}, gen_cmd=failing)
+    assert rc == 1, lines
+    assert "step gen-docs before commit generated rc=3 0s gen broke" in lines, lines
+    assert "stop: the closing gen-docs pass failed and left nothing uncommitted" in lines, lines
+    assert not any("regions moved" in line for line in lines), lines
+
+
+def test_75aa50c5_3_a_failed_closing_gen_docs_names_what_it_left(repo):
+    """The failing gen-docs wrote doc.md before exiting 3: the stop line names it as left uncommitted."""
+    registry_fixture(repo)
+    _gen_entry(repo)
+    message = boxed_message("Land-Check: true\n")
+    sha = lease_commit(repo, {"code.txt": "b\n"}, message)
+    failing = (
+        sys.executable,
+        "-c",
+        "import pathlib, sys; pathlib.Path('doc.md').write_text('half\\n'); sys.exit(3)",
+    )
+    rc, lines = land_all(repo, [sha], Calls(repo), messages={sha: message}, gen_cmd=failing)
+    assert rc == 1, lines
+    assert "stop: the closing gen-docs pass failed and left doc.md uncommitted" in lines, lines
 
 
 def test_7e880f59_leave_clean_a_refused_commit_unstages_and_runs_gen_docs(repo):
