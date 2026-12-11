@@ -55,6 +55,7 @@ why: the OpenBao secret map and its rendered policies equal what the generator
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import re
@@ -1311,8 +1312,21 @@ def _verdict(
     return problems, requested, callers
 
 
+def parse_args(argv: list[str]) -> argparse.Namespace:
+    """The gate's arguments. An unknown one exits 2 naming it, so a typo for `--write` never runs the gate and reports its plain verdict."""
+    parser = argparse.ArgumentParser(
+        prog="bao_map", description="The OpenBao secret map and its policies: the gate."
+    )
+    parser.add_argument("--selftest", action="store_true", help="run the instrument controls alone")
+    parser.add_argument(
+        "--write", action="store_true", help="regenerate the map and the policy files"
+    )
+    return parser.parse_args(argv)
+
+
 def main(argv: list[str]) -> int:
-    if "--selftest" in argv:
+    args = parse_args(argv)
+    if args.selftest:
         return selftest()
     try:
         bws_map = _load(BWS_MAP_REL)
@@ -1328,7 +1342,7 @@ def main(argv: list[str]) -> int:
             print("✗ %s" % p, file=sys.stderr)
         return 1
     fresh = generate(bws_map, pr_path, requests, consumers)
-    if "--write" in argv:
+    if args.write:
         for note in malformed_reasons(committed_classes()):
             print("! %s: %s" % (MAP_REL, note), file=sys.stderr)
         if len(fresh["secrets"]) < MIN_MAP_ENTRIES:
@@ -1398,7 +1412,4 @@ def main(argv: list[str]) -> int:
 
 
 if __name__ == "__main__":
-    from rediacc_ci.quality import gate_args
-
-    gate_args.parse("bao_map", sys.argv[1:], switches=("--selftest", "--write"))
     sys.exit(main(sys.argv[1:]))

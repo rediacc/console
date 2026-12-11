@@ -375,3 +375,18 @@ def test_write_is_quiet_about_well_formed_reasons(tree):
     proc = _run(tree, "--write")
     assert proc.returncode == 0, proc.stderr
     assert proc.stderr == ""
+
+
+@pytest.mark.parametrize("argv", [["--wrte"], ["--selftest", "--check"], ["extra"]])
+def test_main_refuses_an_unknown_argument_naming_it(argv, capsys):
+    """A typo for `--write` must exit 2 naming the argument, never run the gate and report its plain verdict."""
+    with pytest.raises(SystemExit) as exc:
+        gate.main(argv)
+    assert exc.value.code == 2
+    err = capsys.readouterr().err
+    assert argv[-1] in err
+    assert "✓" not in err
+
+
+def test_main_accepts_its_two_flags():
+    assert gate.main(["--selftest"]) == 0
