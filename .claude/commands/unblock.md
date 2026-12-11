@@ -135,7 +135,7 @@ After steps 4 and 5 have acted, mark the run with its top fix, so the Stop hook'
 python3 scripts/dev/unblock_facts.py --mark-run --me "${CLAUDE_CODE_SESSION_ID:0:8}" --top-fix '<the top fix, with its item id or sha>'
 ```
 
-It appends `{"at", "me", "numbers", "top_fix"}` to `agent/ledgers/unblock-runs.jsonl`: `numbers` are the slice numbers at marking time. Mark the run only when step 4 ran; a run that stopped before acting leaves the check armed.
+It appends `{"at", "me", "numbers", "top_fix"}` to `agent/ledgers/unblock-runs.jsonl`: `numbers` are the slice numbers at marking time. Mark the run only when step 4 ran and step 5 recorded: `--record-answers` exits 0, the question-bank slice shows an Asked of at least 1 for every question, and `--top-fix` is never empty. A run that stopped before acting or recording leaves the check armed.
 
 ### 7. Report in one screen
 
