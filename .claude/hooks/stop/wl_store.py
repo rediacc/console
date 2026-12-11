@@ -2729,7 +2729,7 @@ def migrate_items(worklist, fold, me, prev, projects_dir=None, events=None, root
             "there is nothing to migrate" % prev8
         )
     if events is None:
-        events = _read_events(worklist)
+        events = _read_events(worklist, root)
     verdict, why = session_liveness(worklist, prev8, projects_dir, events)
     if verdict == "live":
         raise ValueError(

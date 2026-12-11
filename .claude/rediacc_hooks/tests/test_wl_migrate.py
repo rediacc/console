@@ -1067,5 +1067,38 @@ def test_migrate_resolves_the_transcript_directory_from_the_given_root_not_the_c
     assert asked == [main], asked
     del asked[:]
     store.migrate_candidates(worklist, fold, "deadbeef")
-    assert len(asked) == 1, asked
-    assert asked[0] != main, asked
+    expected = store.C.project_root(store.C.project_start())
+    assert asked == [expected], (asked, expected)
+    assert expected != main, (expected, main)
+
+
+def test_migrate_reads_events_and_branch_from_the_given_root_not_the_cwd(tmp_path, monkeypatch):
+    """With no `events` handed in, `migrate_candidates` and `migrate_items` read the store's events, and `migrate_candidates` looks up the branch, for the root they were given. Run from an unrelated directory, each lookup must name that root."""
+    store = import_wl("wl_store")
+    main = tmp_path / "console"
+    main.mkdir()
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    monkeypatch.chdir(elsewhere)
+    read_roots, branch_roots = [], []
+
+    def read_spy(_worklist, root=None):
+        read_roots.append(root)
+        return []
+
+    def branch_spy(root):
+        branch_roots.append(root)
+        return ""
+
+    monkeypatch.setattr(store, "default_projects_dir", lambda _root=None: [])
+    monkeypatch.setattr(store, "_read_events", read_spy)
+    monkeypatch.setattr(store, "_branch_of", branch_spy)
+    fold = store.Fold([], "", [])
+    worklist = tmp_path / "wl.md"
+    store.migrate_candidates(worklist, fold, "deadbeef", root=main)
+    assert read_roots == [main], read_roots
+    assert branch_roots == [main], branch_roots
+    del read_roots[:]
+    with pytest.raises(ValueError, match="no events by"):
+        store.migrate_items(worklist, fold, "deadbeef", "cafef00d", root=main)
+    assert read_roots == [main], read_roots
