@@ -25,6 +25,7 @@ from __future__ import annotations
 import json
 import pathlib
 import re
+from typing import Any
 
 import wl_core as C
 
@@ -198,7 +199,8 @@ def judge_clauses(clauses, resolve, world, writer="", prose=None) -> tuple[bool,
         if prose is False:
             return True, ["every clause is met; the land tail releases it"]
         return False, ["a prose hold with no checkable condition"]
-    stuck, moves = [], []
+    stuck: list[Any] = []
+    moves: list[Any] = []
     for kind, ref in clauses:
         name = _clause_name(kind, ref)
         if kind not in ("?", OPERATOR_CLAUSE):
