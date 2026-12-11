@@ -1976,16 +1976,32 @@ def _commit_outputs(live, run, step, paths, body, gen_cmd, gen_ran=False):
 def _generate(plan, run, ctx, before, messages):
     """Each registry artifact whose inputs the picks changed runs its generator; the moved outputs are committed once, with any output that was uncommitted before and is its own generator's input (`_own_outputs`). True on success.
 
-    CASCADE. An artifact can read another one's output (`command-tree` feeds `cli-docs`, `cli-contract` feeds `animation-specs` and `command-cards`), so the choice is made in rounds: each round chooses the artifacts hit by the picks' paths plus every output the generators moved so far, runs them, and the next round reads what they moved, until a round chooses nothing new (at most one round per registry entry). In a checkout that holds gen-docs' entry (`GEN_ENTRY_REL`), gen-docs runs once at the end even when no output moved (`_commit_outputs`), unless it was the last generator to run."""
+    CASCADE. An artifact can read another one's output (`command-tree` feeds `cli-docs`, `cli-contract` feeds `animation-specs` and `command-cards`), so the choice is made in rounds: each round chooses the artifacts hit by the picks' paths plus every output the generators moved so far, runs them, and the next round reads what they moved, until a round chooses nothing new and leaves nothing stale. Within a round the artifacts run in registry order, which knows no dependency, so a consumer can run before the producer that then moves its input (review 75aa50c5.1): every run records the paths it moved (`_content_marks` before and after), and an artifact already run whose input (not its own output) moved after its last run runs again in the next round (`_stale_since_run`). The rounds are bounded by one per registry entry plus one; a cascade still due past that bound is a cycle, a failed `generate` step naming the artifacts. In a checkout that holds gen-docs' entry (`GEN_ENTRY_REL`), gen-docs runs once at the end even when no output moved (`_commit_outputs`), unless it was the last generator to run."""
     live = plan.live
     changed = git(live, "diff", "--name-only", "%s..HEAD" % before).stdout.split()
     artifacts = _registry(live).get("artifacts", [])
     dirty = _status_paths(live)
-    chosen, seen, moved = [], set(), []
-    for _round in range(len(artifacts) + 1):
+    chosen, seen, moved, ran = [], set(), [], []
+    moved_at, ran_at = {}, {}
+    rounds = len(artifacts) + 1
+    for _round in range(rounds + 1):
         fresh = _choose(run, artifacts, [*changed, *moved], seen)
-        if not fresh:
+        again = [a for a in chosen if _stale_since_run(a, moved_at, ran_at)]
+        due = [a for a in artifacts if any(a is d for d in (*fresh, *again))]
+        if not due:
             break
+        if _round == rounds:
+            run.step(
+                "generate",
+                1,
+                "the cascade did not settle after %d round(s): %s still read an input moved after their last run"
+                % (rounds, ", ".join(a["id"] for a in due)),
+            )
+            run.emit(
+                "stop: generate: the generators feed each other in a cycle; the outputs already moved stay uncommitted: %s"
+                % (" ".join(moved) or "(none)")
+            )
+            return False
         chosen += fresh
         rewritten = set(_own_outputs(chosen, dirty))
         held = sorted(
@@ -2004,13 +2020,14 @@ def _generate(plan, run, ctx, before, messages):
             )
             run.emit(_recovery_line(plan, ctx, chosen, held))
             return False
-        for artifact in fresh:
+        for artifact in due:
             argv = ctx.gen_cmd if artifact["id"] in GEN_DOCS_KEYS else ctx.generator(artifact["id"])
             if not argv:
                 run.step(
                     "generate %s" % artifact["id"], 1, "the registry names no generator that runs"
                 )
                 return False
+            marks = _content_marks(live)
             done = subprocess.run(
                 list(argv), cwd=str(live), capture_output=True, text=True, check=False
             )
@@ -2018,13 +2035,19 @@ def _generate(plan, run, ctx, before, messages):
             if run.step("generate %s" % artifact["id"], done.returncode, tail):
                 run.emit("stop: generate %s failed; the picks stay landed" % artifact["id"])
                 return False
+            ran.append(artifact)
+            after = _content_marks(live)
+            for p in set(marks) | set(after):
+                if marks.get(p) != after.get(p):
+                    moved_at[p] = len(ran)
+            ran_at[artifact["id"]] = len(ran)
         moved = [
             p
             for p in _status_paths(live)
             if (p not in dirty or p in rewritten)
             and any(_matches(a.get("outputs", []), p) for a in chosen)
         ]
-    gen_ran = bool(chosen) and chosen[-1]["id"] in GEN_DOCS_KEYS
+    gen_ran = bool(ran) and ran[-1]["id"] in GEN_DOCS_KEYS
     if not moved and (gen_ran or not (pathlib.Path(live) / GEN_ENTRY_REL).is_file()):
         return True
     ids = [a["id"] for a in chosen if any(_matches(a.get("outputs", []), p) for p in moved)]
@@ -2060,6 +2083,36 @@ def _generate(plan, run, ctx, before, messages):
         )
         return False
     return True
+
+
+def _content_marks(live):
+    """`{path: sha1 of its bytes, or None when it is gone}` for every path `git status` lists in `live`: what a generator run moved is the paths whose mark differs before and after it, a path it put back to HEAD included (it leaves the status, so its mark goes from a digest to absent). Raises RuntimeError as `_status_paths` does."""
+    marks = {}
+    for rel in _status_paths(live):
+        path = pathlib.Path(live) / rel
+        try:
+            marks[rel] = hashlib.sha1(path.read_bytes()).hexdigest() if path.is_file() else None
+        except OSError as exc:
+            raise RuntimeError(
+                "generate: %s could not be read to mark what moved: %s" % (rel, exc)
+            ) from exc
+    return marks
+
+
+def _stale_since_run(artifact, moved_at, ran_at):
+    """True when `artifact` has run (`ran_at`) and a path moved by a later generator run (`moved_at`, both in run order) matches its inputs, less `inputs_exclude` and less its own outputs (an artifact that reads back what it writes is not stale by its own run)."""
+    at = ran_at.get(artifact.get("id"))
+    if at is None:
+        return False
+    inputs, skip, own = (
+        artifact.get("inputs", []),
+        artifact.get("inputs_exclude", []),
+        artifact.get("outputs", []),
+    )
+    return any(
+        when > at and _matches(inputs, p) and not _matches(skip, p) and not _matches(own, p)
+        for p, when in moved_at.items()
+    )
 
 
 def _choose(run, artifacts, paths, seen):

@@ -2694,6 +2694,113 @@ def test_batch_generate_runs_an_artifact_fed_by_another_generators_output(repo, 
     assert sh(repo, "status", "--porcelain", "--untracked-files=no") == ""
 
 
+def test_batch_generate_reruns_a_consumer_that_ran_before_its_producer_moved_its_input(
+    repo, tmp_path
+):
+    """Review 75aa50c5.1: `second` is registered before `first` and reads both the picks' path and `first`'s output, so both are chosen in round one, `second` runs first on the stale `mid/feed.txt`, and `seen` kept round two from running it again."""
+    cascade_fixture(repo)
+    registry = json.loads((repo / ".ci/config/generated-artifacts.json").read_text())
+    registry["artifacts"][0]["inputs"] = ["mid/*.txt", "src/*.txt"]
+    _write(repo, ".ci/config/generated-artifacts.json", _json(registry))
+    sh(
+        repo,
+        "commit",
+        "-q",
+        "-m",
+        "chore: second reads src too",
+        "--",
+        ".ci/config/generated-artifacts.json",
+    )
+    gates, _runs = fake_gates(tmp_path)
+    one = batch_lease(repo, "l1", {"src/in.txt": "lease\n"})
+    rc, lines = land_batch([one[0]], gates=gates)
+    assert rc == 0, lines
+    assert (repo / "out/doc.txt").read_text() == "gen:gen:lease\n", lines
+    assert [
+        line
+        for line in lines
+        if line.startswith("step generate ") and not line.startswith("step generate rc")
+    ] == [
+        "step generate second rc=0 0s",
+        "step generate first rc=0 0s",
+        "step generate second rc=0 0s",
+    ], lines
+    assert sh(repo, "status", "--porcelain", "--untracked-files=no") == ""
+
+
+def test_batch_generate_fails_a_cascade_that_never_settles(repo, tmp_path):
+    """Review 75aa50c5.1's re-run is bounded: two generators that feed each other a growing output are a cycle, a failed `generate` step naming them, never a loop."""
+    copy = "import pathlib, sys\npathlib.Path(sys.argv[2]).write_text('gen:' + pathlib.Path(sys.argv[1]).read_text())\n"
+    registry = {
+        "schema": 1,
+        "artifacts": [
+            {
+                "id": "ping",
+                "outputs": ["mid/ping.txt"],
+                "inputs": ["mid/pong.txt", "src/*.txt"],
+                "generator": "%s copy.py mid/pong.txt mid/ping.txt" % sys.executable,
+            },
+            {
+                "id": "pong",
+                "outputs": ["mid/pong.txt"],
+                "inputs": ["mid/ping.txt"],
+                "generator": "%s copy.py mid/ping.txt mid/pong.txt" % sys.executable,
+            },
+        ],
+    }
+    files = {
+        ".ci/config/generated-artifacts.json": _json(registry),
+        "copy.py": copy,
+        "src/in.txt": "base\n",
+        "mid/ping.txt": "x\n",
+        "mid/pong.txt": "y\n",
+    }
+    for rel, text in files.items():
+        _write(repo, rel, text)
+    sh(repo, "add", "--", *files)
+    sh(repo, "commit", "-q", "-m", "chore: cycle registry", "--", *files)
+    gates, _runs = fake_gates(tmp_path)
+    one = batch_lease(repo, "l1", {"src/in.txt": "lease\n"})
+    rc, lines = land_batch([one[0]], gates=gates)
+    assert rc != 0, lines
+    assert any(
+        line.startswith("step generate rc=1")
+        and "the cascade did not settle after 3 round(s): pong still read an input moved after their last run"
+        in line
+        for line in lines
+    ), lines
+    assert [
+        line
+        for line in lines
+        if line.startswith("step generate ") and not line.startswith("step generate rc")
+    ] == [
+        "step generate ping rc=0 0s",
+        "step generate pong rc=0 0s",
+        "step generate ping rc=0 0s",
+    ], lines
+    assert any(
+        line.startswith("stop: generate: the generators feed each other in a cycle")
+        for line in lines
+    ), lines
+
+
+def test_control_a_consumer_run_after_its_producer_runs_once(repo, tmp_path):
+    """Control for review 75aa50c5.1: with the producer already run, the consumer reads its fresh output and is not run again."""
+    cascade_fixture(repo)
+    gates, _runs = fake_gates(tmp_path)
+    one = batch_lease(repo, "l1", {"src/in.txt": "lease\n"})
+    rc, lines = land_batch([one[0]], gates=gates)
+    assert rc == 0, lines
+    assert [
+        line
+        for line in lines
+        if line.startswith("step generate ") and not line.startswith("step generate rc")
+    ] == [
+        "step generate first rc=0 0s",
+        "step generate second rc=0 0s",
+    ], lines
+
+
 def test_batch_defers_a_dirty_lease_and_lands_the_rest(repo, tmp_path):
     """Item #78ffd3fa: one dirty lease (`refused: lease d778be9d-335 has uncommitted work ... batch rc=1`) no longer refuses the whole batch."""
     gates, _runs = fake_gates(tmp_path)
