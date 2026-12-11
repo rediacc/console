@@ -353,3 +353,12 @@ def test_module_doc_does_not_credit_the_cpu_weight_with_the_memory_cap():
     """252ce0ca.1: `REDIACC_SCOPE_CPU_WEIGHT` is a CPU share; the heavy cap is the scope's own memory cap."""
     assert "so together they stay within the heavy cap" not in lc.__doc__
     assert "the memory cap is the scope's own" in lc.__doc__
+
+
+def test_brief_names_the_cleared_by_green_head_and_by_landing_order_not_their_own_head():
+    """5c0bcffb.2: a lease before the first red was never probed at its own head; the brief says it sits inside a green head."""
+    row = {"blamed": ["a", "b", "c"], "kept": ["c"], "first_red": True, "cleared": ["a", "b"]}
+    out = lc.brief_lines({"g": row}, ["g"], ["a"])
+    assert out, out
+    assert "inside a head that reads green" in out[0], out
+    assert "green at their heads" not in out[0], out

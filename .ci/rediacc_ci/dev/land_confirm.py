@@ -143,7 +143,7 @@ def halve(order, probe):
 
 
 def halved_verdict(blamed, firsts) -> Verdict:
-    """The `Verdict` of the halved gates: `firsts` is `{gate: (first, why)}` of `halve` over `blamed[gate]`. A first red at index k keeps that lease and clears every other blamed lease of the gate; every head green, or a probe without a verdict, clears nobody and leaves every lease UNJUDGED naming why."""
+    """The `Verdict` of the halved gates: `firsts` is `{gate: (first, why)}` of `halve` over `blamed[gate]`. A first red at index k keeps that lease and clears every other blamed lease of the gate (each head holds the picks of every earlier lease, so one before k sits inside the last green head, whatever its own head read, and one after k landed after the first red); every head green, or a probe without a verdict, clears nobody and leaves every lease UNJUDGED naming why."""
     cleared: dict = {}
     kept, unjudged = {}, {}
     for gate, ids in blamed.items():
@@ -536,7 +536,8 @@ def brief_lines(rows, gates, leases) -> list:
                 % (
                     gate,
                     ", ".join(row["kept"]),
-                    "; cleared (green at their heads, or landed after it): %s" % ", ".join(cleared)
+                    "; cleared (inside a head that reads green, or landed after the first red): %s"
+                    % ", ".join(cleared)
                     if cleared
                     else "",
                 )
