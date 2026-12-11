@@ -928,9 +928,128 @@ def default_canary(entry):
     return proc_.returncode, proc_.stdout + proc_.stderr
 
 
-def floor_reds(common, n, entry, run_floor, path):
-    """`{lease id: reason}` of the leases of `entry` whose changed paths fail the floor (WC4), each recorded as a `deferred` event of entry `n` and written to its log. The floor runs in the lease's tree before the batch, so only that lease is deferred; its reason carries the floor output and names the author agent to resume. A lease with no record or no tree has no floor here (the batch refuses it by name)."""
-    reds = {}
+# One failing pytest id in the short summary verify-changed prints (`-ra`): `FAILED <id>` or `ERROR <id>`, then ` - <message>` or the end of the line. A parameter may hold spaces, so the id runs to the first `]` that a ` - ` or the end follows.
+FLOOR_ID_RE = re.compile(r"^(?:FAILED|ERROR) (\S+?::[^\[\s]+(?:\[.*?\])?)(?= - |\s*$)")
+# One step's result line of verify-changed: `verify: rc=<n> <seconds>s <label>`.
+FLOOR_STEP_RE = re.compile(r"^verify: rc=(-?\d+) [\d.]+s (.+?)(?: NOT-FINISHED)?(?: \[.*\])?\s*$")
+TIP_ID_RE = re.compile(r"^(PASSED|FAILED|ERROR) (\S+?::[^\[\s]+(?:\[.*?\])?)(?= - |\s*$)")
+TIP_ABSENT_RE = re.compile(r"^ERROR: (?:file or directory )?not found: (\S.*?)\s*$")
+TIP_PYTEST = ".ci/cache/toolchain/uv-tools/bin/pytest"
+
+
+def floor_failing_ids(output):
+    """The sorted pytest ids the floor's output names as FAILED or ERROR."""
+    return sorted(
+        {m.group(1) for line in (output or "").splitlines() if (m := FLOOR_ID_RE.match(line))}
+    )
+
+
+def default_tip_floor(root, ids):
+    """`(rc, output)` of only `ids` run on the landing tip (the queue's checkout `root`), through the one-heavy-run wrapper, with `-rA` so every id prints its verdict."""
+    proc_ = subprocess.run(
+        [
+            sys.executable,
+            ".ci/rediacc_ci/dev/lease_weight.py",
+            "--heavy",
+            ".",
+            TIP_PYTEST,
+            "-q",
+            "-p",
+            "no:cacheprovider",
+            "-o",
+            "addopts=",
+            "-rA",
+            *ids,
+        ],
+        cwd=str(root),
+        capture_output=True,
+        text=True,
+        timeout=FLOOR_TIMEOUT,
+        check=False,
+    )
+    return proc_.returncode, proc_.stdout + proc_.stderr
+
+
+def _tip_absent(root, output):
+    """The ids pytest reported `not found` in `output`, relative to `root` as the floor names them."""
+    found = set()
+    for line in (output or "").splitlines():
+        m = TIP_ABSENT_RE.match(line)
+        if m:
+            name = m.group(1)
+            prefix = str(root).rstrip("/") + "/"
+            found.add(name.removeprefix(prefix))
+    return found
+
+
+def tip_verdicts(root, ids, run_tip):
+    """`(verdicts, why)`: each of `ids` mapped to `land_delta`'s "ok" or "fail" on the tip, an id the tip does not have left out (it is new), or `(None, why)` when the tip run cannot be read. One rerun drops the ids pytest reported absent."""
+    ids = list(ids)
+    absent = set()
+    for _ in range(2):
+        rc, out = run_tip(root, ids)
+        if rc == 4:
+            gone = _tip_absent(root, out) & set(ids)
+            if gone:
+                absent |= gone
+                ids = [i for i in ids if i not in gone]
+                if not ids:
+                    return {}, ""
+                continue
+        if rc not in (0, 1):
+            return None, "the tip run gave rc=%d: %s" % (rc, _tail(out, 200))
+        verdicts = {}
+        for line in (out or "").splitlines():
+            m = TIP_ID_RE.match(line)
+            if m and m.group(2) in ids:
+                state = land_delta.GREEN_STATUS if m.group(1) == "PASSED" else "fail"
+                if verdicts.get(m.group(2)) != "fail":
+                    verdicts[m.group(2)] = state
+        unread = [i for i in ids if i not in verdicts]
+        if unread:
+            return None, "the tip run gave no verdict for %d id(s), first %s" % (
+                len(unread),
+                unread[0],
+            )
+        return verdicts, ""
+    return None, "the tip run still reported absent ids after one rerun"
+
+
+def floor_compare(root, rc, out, run_tip):
+    """`(new, line)` of a red floor read against the landing tip, reusing `land_delta.judge`'s red delta: `new` the failing ids that pass on the tip or that it does not have, `line` the counts and the new ids by name. `new` is None (defer as before) when the floor is not a pytest red with named ids, or the tip run cannot be read; `line` then says why."""
+    steps = [
+        (int(m.group(1)), m.group(2))
+        for line in (out or "").splitlines()
+        if (m := FLOOR_STEP_RE.match(line))
+    ]
+    other = [label for code, label in steps if code != 0 and not label.startswith("pytest")]
+    if rc != 1:
+        return None, "no tip compare: the floor gave rc=%d" % rc
+    if other:
+        return None, "no tip compare: a non-pytest step is red (%s)" % ", ".join(other)
+    failing = floor_failing_ids(out)
+    if not failing or not any(code != 0 for code, _ in steps):
+        return None, "no tip compare: the floor named no failing test id"
+    try:
+        known, why = tip_verdicts(root, failing, run_tip)
+    except (OSError, subprocess.SubprocessError) as exc:
+        known, why = None, "the tip run could not start: %s" % exc
+    if known is None:
+        return None, "no tip compare: %s" % why
+    cycle = land_delta.judge(failing, known, {}, dict.fromkeys(failing, "fail"))
+    new = list(cycle.new_red)
+    line = "%d failing, %d also fail on the tip, %d new" % (
+        len(failing),
+        len(cycle.known_red),
+        len(new),
+    )
+    return new, line + (": %s" % ", ".join(new) if new else "")
+
+
+def floor_reds(common, n, entry, run_floor, path, run_tip=None):
+    """`{lease id: reason}` of the leases of `entry` whose changed paths fail the floor (WC4), each recorded as a `deferred` event of entry `n` and written to its log. The floor runs in the lease's tree before the batch, so only that lease is deferred; its reason carries the floor output and names the author agent to resume. A pytest red is read against the landing tip first (`floor_compare`, finding #22a751f9): only the failing ids run there (`run_tip`, default `default_tip_floor`), and a lease whose every failure also fails on the tip is not deferred, its counts logged as `floor-known`; a tip run that cannot be read defers as before and says why. A lease with no record or no tree has no floor here (the batch refuses it by name)."""
+    run_tip = default_tip_floor if run_tip is None else run_tip
+    reds, known_lines = {}, []
     for lease_id in entry["ids"]:
         try:
             found = lease_tree_bases(common, lease_id)
@@ -944,9 +1063,14 @@ def floor_reds(common, n, entry, run_floor, path):
             rc, out = 1, "the floor could not run: %s" % exc
         if rc == 0:
             continue
+        new, compared = floor_compare(entry.get("root") or ".", rc, out, run_tip)
+        if new == []:
+            known_lines.append("floor-known: lease %s %s; not deferred\n" % (lease_id, compared))
+            continue
         author = lease_author(common, lease_id)
-        reds[lease_id] = "floor red (verify-changed rc=%d): %s; %s" % (
+        reds[lease_id] = "floor red (verify-changed rc=%d): %s; %s; %s" % (
             rc,
+            compared,
             _tail(out),
             "resume author agent %s with this output" % author
             if author
@@ -966,6 +1090,7 @@ def floor_reds(common, n, entry, run_floor, path):
                 },
             )
     with open(path, "a", encoding="utf-8") as out:
+        out.writelines(known_lines)
         for lease_id, why in reds.items():
             out.write("floor-red: lease %s %s\n" % (lease_id, why))
     return reds
@@ -2511,6 +2636,7 @@ def drain(
     stage_linger=None,
     run_floor=None,
     run_canary=None,
+    run_tip=None,
 ):
     """Take the entries in order until the queue is empty; with the queue empty, a lease deferred for staged changes is queued again once every index its refusal named reads clean, and while one still waits on a stage git reads as present the drainer stays up, polling every `STAGE_POLL_S` seconds (`sleep`, `clock`) for at most `stage_linger` seconds (default `stage_linger_s()`) since the wait began, so the lease lands without a hand requeue once the stage is committed (worklist a43284ad); returns 0, or 1 when another drainer holds the lock.
     Between entries it re-executes itself when its code changed (`_RestartCheck`); `identity` and `reexec` are the seams for that. After each batch the pick conflicts are refreshed (`_retry_conflicts`, `run_refresh` default `default_refresh`), an open area holding a deferred lease with no repair in flight is read again on the tip and its green gates close (`_recheck_held_areas`, whose closure requeues the leases it released), a lease held on an open area whose brief names a file it changes is tried as that area's repair (`_try_repair_candidates`, `run_gates` default `default_candidate_gates`), and a green marker with nothing open starts the full check run and push (`_dispatch_ci_push`, `ci_push` default a `CiQuickPush`)."""
@@ -2579,7 +2705,7 @@ def drain(
                 },
                 keep=sorted({i for e in group for i in e.get("keep") or ()}),
             )
-            reds = floor_reds(common, n, batch_entry, run_floor, path)
+            reds = floor_reds(common, n, batch_entry, run_floor, path, run_tip)
             batch_entry["ids"] = [i for i in batch_entry["ids"] if i not in reds]
             touching = shared_touchers(common, batch_entry["ids"])
             try:

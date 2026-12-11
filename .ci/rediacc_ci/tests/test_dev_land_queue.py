@@ -69,6 +69,7 @@ def _no_real_refresh_or_push(monkeypatch):
 
     monkeypatch.setattr(lq, "default_refresh", no_refresh)
     monkeypatch.setattr(lq, "default_floor", lambda _tree: (0, ""))
+    monkeypatch.setattr(lq, "default_tip_floor", lambda _root, _ids: (2, "no tip run here"))
     monkeypatch.setattr(lq, "default_canary", lambda _entry: (0, ""))
     monkeypatch.setattr(lq, "CiQuickPush", NoPush)
 
@@ -2554,3 +2555,105 @@ def test_cmd_queue_takes_keep(common):
     spawned = []
     assert lq.cmd_queue(["--queue", "k-1", "--keep"], "me", common, spawn=spawned.append) == 0
     assert lq.fold(common)[1]["keep"] == ["k-1"]
+
+
+# ---- the floor's baseline compare (finding #22a751f9): a lease is deferred only on a test that fails in it and passes on the landing tip.
+
+TIP_REDS = (
+    ".ci/rediacc_ci/tests/gates/test_gate_a.py::test_one",
+    ".ci/rediacc_ci/tests/gates/test_gate_a.py::test_two[running1-b-needs a SECOND machine at 192.168.111.12]",
+    ".claude/rediacc_hooks/tests/test_b.py::test_three",
+)
+NEW_RED = ".claude/rediacc_hooks/tests/test_mine.py::test_the_new_one"
+
+
+def _pytest_floor(failing):
+    """A floor whose one pytest step failed on `failing`, in verify-changed's own output form."""
+    lines = ["verify: 2 changed file(s), 1 step(s)", "  changed .claude/hooks/stop/x.py"]
+    lines += ["FAILED %s - AssertionError: boom" % i for i in failing]
+    lines += [
+        "%d failed, 900 passed in 130.37s (0:02:10)" % len(failing),
+        "verify: rc=1 131.0s pytest (pytest_impact selection) [12 file(s)]",
+        "verify: FAILED (1 step(s))",
+    ]
+    return lambda _tree: (1, "\n".join(lines) + "\n")
+
+
+class TipRuns:
+    """The tip seam: records the ids asked for and answers each as failing when it is in `reds`."""
+
+    def __init__(self, reds, absent=()):
+        self.reds, self.absent, self.calls = set(reds), set(absent), []
+
+    def __call__(self, root, ids):
+        self.calls.append(list(ids))
+        gone = [i for i in ids if i in self.absent]
+        if gone:
+            return 4, "".join(
+                "ERROR: not found: %s/%s\n(no match in any of [<Module x>])\n\n" % (root, i)
+                for i in gone
+            )
+        out = [("FAILED %s - boom" if i in self.reds else "PASSED %s") % i for i in ids]
+        return (1 if self.reds & set(ids) else 0), "\n".join(out) + "\n"
+
+
+def _floor_case(common, tmp_path, floor, tip):
+    _lease_record(common, tmp_path, "a-1")
+    runs = FakeRuns()
+    lq.enqueue(common, ["a-1"], "me", None, spawn=lambda _c: None, trailers=lambda _c, _i: [])
+    lq.drain(common, runs.batch, runs.then, run_floor=floor, run_tip=tip)
+    return runs
+
+
+def test_a_floor_whose_every_failure_also_fails_on_the_tip_is_not_deferred(common, tmp_path):
+    tip = TipRuns(TIP_REDS)
+    runs = _floor_case(common, tmp_path, _pytest_floor(TIP_REDS), tip)
+    assert tip.calls == [sorted(TIP_REDS)], "only the floor's failing ids run on the tip"
+    assert runs.calls == [["a-1"]], "the lease reaches the batch"
+    assert lq.deferred_leases(common) == {}
+    text = lq.log_path(common, 1).read_text(encoding="utf-8")
+    assert "floor-known: lease a-1 3 failing, 3 also fail on the tip, 0 new" in text
+
+
+def test_a_floor_adding_one_new_failing_test_is_deferred_naming_it(common, tmp_path):
+    tip = TipRuns(TIP_REDS)
+    runs = _floor_case(common, tmp_path, _pytest_floor((*TIP_REDS, NEW_RED)), tip)
+    assert runs.calls == [], "the lease is deferred before the batch"
+    why = lq.deferred_leases(common)["a-1"]["why"]
+    assert "floor red (verify-changed rc=1)" in why
+    assert "4 failing, 3 also fail on the tip, 1 new: %s" % NEW_RED in why
+    assert "test_three" not in why.split("new:")[1].split(";")[0], "a tip red is not named new"
+
+
+def test_a_failing_test_the_tip_does_not_have_is_new(common, tmp_path):
+    tip = TipRuns(TIP_REDS, absent=(NEW_RED,))
+    _floor_case(common, tmp_path, _pytest_floor((*TIP_REDS, NEW_RED)), tip)
+    assert tip.calls[-1] == sorted(TIP_REDS), "the run is repeated without the absent id"
+    why = lq.deferred_leases(common)["a-1"]["why"]
+    assert "1 new: %s" % NEW_RED in why
+
+
+def test_a_tip_run_that_cannot_be_read_defers_as_before_and_says_why(common, tmp_path):
+    _floor_case(common, tmp_path, _pytest_floor(TIP_REDS), lambda _r, _i: (2, "INTERNALERROR"))
+    why = lq.deferred_leases(common)["a-1"]["why"]
+    assert "floor red (verify-changed rc=1)" in why
+    assert "no tip compare: the tip run gave rc=2" in why
+
+
+def test_a_red_floor_step_other_than_pytest_defers_without_a_tip_run(common, tmp_path):
+    def floor(_tree):
+        return (
+            1,
+            "verify: rc=2 9.0s typecheck packages/cli/tsconfig.json\nverify: FAILED (1 step(s))\n",
+        )
+
+    tip = TipRuns(())
+    _floor_case(common, tmp_path, floor, tip)
+    assert tip.calls == []
+    why = lq.deferred_leases(common)["a-1"]["why"]
+    assert "no tip compare: a non-pytest step is red (typecheck packages/cli/tsconfig.json)" in why
+
+
+def test_the_floor_ids_are_read_whole_including_spaces_in_a_parameter():
+    out = _pytest_floor(TIP_REDS)(None)[1]
+    assert lq.floor_failing_ids(out) == sorted(TIP_REDS)
