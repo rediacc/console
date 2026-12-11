@@ -4,7 +4,7 @@ WHY. A batch blames a new red on every lease whose paths select the gate (`land_
 
 HALVING. Batch 1307 (2026-12-11) spent 3549 s of 85.6 min on 65 solo runs, each preparing a fresh copy for one gate. A gate whose blamed leases all have their landed head (`_Landed.head`) on HEAD's history is now judged by `halve` over those heads: each probe is ONE `Gates.run_only(<every contested gate not yet settled that the head concerns>, at=<head>)` in a copy pinned at that head, so n blamed leases cost at most ceil(log2(n + 1)) runs. The lease at whose head the gate first reads red keeps the blame and the others are cleared; every head green means the red came in with the generate or shard commit, and nobody is cleared; a probe that reads no copy pinned at its head, or leaves the gate without a verdict, clears nobody. Halving names the FIRST lease in landing order at which the gate turns red, so a later lease that would break the gate alone too is cleared with the rest (the solo runs below kept it).
 
-WHAT. `confirm` is called once by `worktree_land_run._land_batch_locked`, right after `land_delta.settle`. For each new red gate blamed on two or more leases that halving cannot judge (the runner names no pinned form, or a lease head left HEAD's history in a group take-back) it runs that gate once per blamed lease, each in a private copy pinned at the pre-pick base (`prepare_copy`, `scripts/ci-runner/quick-clone.ts` `prepareClone`) holding that lease's landed picks alone (`apply_picks`: each submodule's picks and its gitlink, then the console's picks). The runs go in parallel (`PARALLEL_ENV`, default 2) inside ONE memory-capped scope (`lease_weight.py --heavy`), so together they stay within the heavy cap, and with the land lock released, as every gate run of a batch. Then `judge`:
+WHAT. `confirm` is called once by `worktree_land_run._land_batch_locked`, right after `land_delta.settle`. For each new red gate blamed on two or more leases that halving cannot judge (the runner names no pinned form, or a lease head left HEAD's history in a group take-back) it runs that gate once per blamed lease, each in a private copy pinned at the pre-pick base (`prepare_copy`, `scripts/ci-runner/quick-clone.ts` `prepareClone`) holding that lease's landed picks alone (`apply_picks`: each submodule's picks and its gitlink, then the console's picks). The runs go in parallel (`PARALLEL_ENV`, default 2) inside ONE memory-capped scope (`lease_weight.py --heavy`), with `REDIACC_SCOPE_CPU_WEIGHT=1000`, so together they stay within the heavy cap, and with the land lock released, as every gate run of a batch. Then `judge`:
 
 - some solo run is red: those leases keep the blame, and each lease whose solo run is green is cleared of that gate;
 - every solo run is green: the red is a combination of the blamed leases, which all keep the blame, and the brief says so;
@@ -47,6 +47,8 @@ DEFAULT_TIMEOUT = 1800.0
 # The whole set of solo runs, as one process inside one capped scope, gets this much over one run's bound for the copies' setup.
 SETUP_ALLOWANCE = 900.0
 LEDGER = "rediacc-land-confirm.json"
+CPU_WEIGHT_ENV = "REDIACC_SCOPE_CPU_WEIGHT"
+CPU_WEIGHT = "1000"
 TAIL = 300
 # A throwaway commit in a private copy: no hook of the repository judges it, and the identity is the copy's own.
 COPY_GIT = (
@@ -439,6 +441,8 @@ def run_capped(live, base, jobs, only) -> dict:
         argv = [sys.executable, str(weight), "--heavy", str(live), sys.executable, "-m"]
         argv += ["rediacc_ci.dev.land_confirm", "--solo", str(spec), str(result)]
         env = dict(os.environ)
+        # The capped scope's CPU share beside the panes, as ci:quick's (read by lease_weight.py).
+        env[CPU_WEIGHT_ENV] = CPU_WEIGHT
         env["PYTHONPATH"] = os.pathsep.join(
             filter(None, (str(pathlib.Path(live, ".ci")), env.get("PYTHONPATH")))
         )

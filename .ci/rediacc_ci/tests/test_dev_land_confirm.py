@@ -323,3 +323,18 @@ def test_halve_counts_its_probes():
     assert lc.halve(list(range(8)), probe) == (5, "")
     assert len(calls) <= 4, calls
     assert lc.halve(["a"], lambda _i: lc.Solo(U, "killed")) == (None, "killed")
+
+
+def test_the_solo_runs_scope_takes_the_landing_cpu_weight(tmp_path, monkeypatch):
+    """The capped scope of the solo runs carries `REDIACC_SCOPE_CPU_WEIGHT=1000`, as the batch's gate runs do; a scope that leaves no verdicts file reads UNJUDGED naming why."""
+    seen = {}
+
+    def fake_run(argv, **kw):
+        seen["env"] = kw["env"]
+        return subprocess.CompletedProcess(argv, 3, "", "scope broke")
+
+    monkeypatch.setattr(lc.subprocess, "run", fake_run)
+    out = lc.run_capped(tmp_path, "abc", [lc.Job("g", "l1")], "ci --")
+    assert seen["env"].get("REDIACC_SCOPE_CPU_WEIGHT") == "1000", seen
+    assert out[("g", "l1")].status == U, out
+    assert "the capped scope exited 3: scope broke" in out[("g", "l1")].why, out

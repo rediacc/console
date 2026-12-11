@@ -3053,8 +3053,12 @@ class GateCommands(NamedTuple):
 # scripts/ci-runner/quick-clone.ts LAND_BASE_UNAVAILABLE_EXIT: the pinned copy could not be set up and nothing ran.
 PINNED_UNAVAILABLE = 75
 # Read at call time, so a test of a caller (`worktree_lease`) plants its own.
+# The batch's gate runs (the base, the cycle, the blame halving) take ci:quick's CPU share in the heavy pool (`REDIACC_SCOPE_CPU_WEIGHT`, read by lease_weight.py), so a landing is not starved by the lease runs beside it.
+CPU_WEIGHT_PREFIX = "REDIACC_SCOPE_CPU_WEIGHT=1000 "
 GATES = GateCommands(
-    pinned="python3 .ci/rediacc_ci/dev/lease_weight.py --heavy . npx tsx scripts/ci-runner/quick-clone.ts --land-base"
+    only=CPU_WEIGHT_PREFIX + "npm run ci --",
+    pinned=CPU_WEIGHT_PREFIX
+    + "python3 .ci/rediacc_ci/dev/lease_weight.py --heavy . npx tsx scripts/ci-runner/quick-clone.ts --land-base",
 )
 GREEN_MARKER = "rediacc-land-green.json"
 BRIEFS_DIR = "rediacc-land-briefs"
