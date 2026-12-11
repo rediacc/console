@@ -91,11 +91,11 @@ jobs:
       - name: Build shared packages
         run: npm run build:packages
 
-      # The preview account comes from .ci/config/preview-account.json through rediacc_ci.deploy.preview_host.
+      # The preview account comes from .ci/config/preview-account.json through rediacc_ci.deploy.preview_host; --preview-only fails while the subdomain is unset, so the sweep never deletes from the main account.
       - name: Select the preview account
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ env.BWS_CLOUDFLARE_ACCOUNT_ID }}
-        run: echo "PREVIEW_CLOUDFLARE_ACCOUNT_ID=$(PYTHONPATH=.ci python3 -m rediacc_ci.deploy.preview_host account-id)" >> "$GITHUB_ENV"
+        run: echo "PREVIEW_CLOUDFLARE_ACCOUNT_ID=$(PYTHONPATH=.ci python3 -m rediacc_ci.deploy.preview_host account-id --preview-only)" >> "$GITHUB_ENV"
 
       # Legacy sweep: no deploy publishes a Pages branch any more (previews are the `pv-` Workers below), so
       # this only clears Pages deployments left under the old `pr-<n>` branch name (PLAN-preview-signer N2).

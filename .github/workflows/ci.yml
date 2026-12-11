@@ -1717,7 +1717,7 @@ jobs:
           read -r -a files <<<"${list}" && git -C private/renet diff "${base}" "${head}" -- "${files[@]}" > "${RUNNER_TEMP}/renet.diff"
 
       # The preview account and its workers.dev subdomain come from .ci/config/preview-account.json through
-      # rediacc_ci.deploy.preview_host, which fails here with a clear message while the subdomain is unset.
+      # rediacc_ci.deploy.preview_host, which keeps the main account (one notice line) while the subdomain is unset.
       - name: Select the preview account
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ env.BWS_CLOUDFLARE_ACCOUNT_ID }}
@@ -1878,7 +1878,7 @@ jobs:
             PREVIEW_NAME_KEY > BWS_PREVIEW_NAME_KEY
 
       # The preview account and its workers.dev subdomain come from .ci/config/preview-account.json through
-      # rediacc_ci.deploy.preview_host, which fails here with a clear message while the subdomain is unset.
+      # rediacc_ci.deploy.preview_host, which keeps the main account (one notice line) while the subdomain is unset.
       - name: Select the preview account
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ env.BWS_CLOUDFLARE_ACCOUNT_ID }}

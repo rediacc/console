@@ -194,3 +194,34 @@ def test_the_smoke_channel_is_the_first_host_label_whatever_the_subdomain() -> N
         "http://localhost:8787",
     ]
     assert _smoke_extract_channel(urls) == ["pv-a-b-c", "pv-a-b-c", "pv-a-b-c", None]
+
+
+def _select_steps(path: pathlib.Path) -> list[dict]:
+    return [s for _, s in _steps(path, None) if s.get("name") == SELECT_STEP]
+
+
+@pytest.mark.parametrize("path", [CI, CLEANUP], ids=["ci", "cleanup"])
+def test_the_select_step_hands_preview_host_only_the_main_variable(path) -> None:
+    steps = _select_steps(path)
+    assert steps, "no Select step: this test cannot fail"
+    for step in steps:
+        assert step.get("env") == {"CLOUDFLARE_ACCOUNT_ID": "${{ env.BWS_CLOUDFLARE_ACCOUNT_ID }}"}
+        run = str(step.get("run", ""))
+        assert not re.search(r"[0-9a-f]{32}", run), "a literal account id in the Select step"
+        assert "rediacc_ci.deploy.preview_host" in run
+
+
+def test_the_cleanup_sweep_refuses_the_main_account_fallback(monkeypatch, capsys) -> None:
+    monkeypatch.delenv(preview_host.ENV, raising=False)
+    monkeypatch.setattr(preview_host, "_config", lambda: {"workers_subdomain": ""})
+    monkeypatch.setenv("CLOUDFLARE_ACCOUNT_ID", "main-account")
+    assert preview_host.main(["account-id", "--preview-only"]) == 1
+    out = capsys.readouterr()
+    assert out.out == ""
+    assert "refusing the main-account fallback" in out.err
+    for step in _select_steps(CLEANUP):
+        assert "account-id --preview-only" in step["run"]
+
+
+def test_no_workflow_comment_claims_the_unset_subdomain_fails() -> None:
+    assert "fails here with a clear message" not in CI.read_text()
