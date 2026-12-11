@@ -3004,6 +3004,7 @@
   "commands.vscode.unexpose.failed": "Failed to stop the exposed VS Code",
   "commands.vscode.unexpose.stopped": "Exposed VS Code for {{name}} stopped",
   "options.acceptTerms": "Accept the Terms of Service for a free license without asking (or set RDC_ACCEPT_TERMS=1)",
+  "options.allowStoredKey": "Allow a push that sends a stored SSH private key to the config store without asking (or set RDC_ALLOW_STORED_KEY=1)",
   "options.apiToken": "API token (rdt_...). Pass `-` to read it from stdin (keeps it out of the process list).",
   "options.artifactRef": "Backup artifact reference (repo[:tag][@place])",
   "options.background": "Run as a detached job on the machine: print its id and exit",

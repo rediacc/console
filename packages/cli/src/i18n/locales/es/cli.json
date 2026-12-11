@@ -4550,6 +4550,7 @@
   },
   "options": {
     "acceptTerms": "Aceptar los Términos del Servicio para una licencia gratuita sin preguntar (o definir RDC_ACCEPT_TERMS=1)",
+    "allowStoredKey": "Permitir sin preguntar un push que envía una clave privada SSH almacenada al almacén de configuración (o definir RDC_ALLOW_STORED_KEY=1)",
     "apiToken": "Token API (rdt_...). Pasa `-` para leerlo desde stdin (lo mantiene fuera de la lista de procesos).",
     "artifactRef": "Referencia de artefacto de copia de seguridad (repo[:tag][@lugar])",
     "background": "Ejecutar como trabajo desacoplado en la máquina: imprime su id y termina",

@@ -3004,6 +3004,7 @@
   "commands.vscode.unexpose.failed": "Impossible d'arrêter le VS Code exposé",
   "commands.vscode.unexpose.stopped": "VS Code exposé de {{name}} arrêté",
   "options.acceptTerms": "Accepter les Conditions d'utilisation pour une licence gratuite sans demander (ou définir RDC_ACCEPT_TERMS=1)",
+  "options.allowStoredKey": "Autoriser sans demander un push qui envoie une clé privée SSH stockée au magasin de configuration (ou définir RDC_ALLOW_STORED_KEY=1)",
   "options.apiToken": "Jeton API (rdt_...). Passez `-` pour le lire depuis stdin (il reste alors hors de la liste des processus).",
   "options.artifactRef": "Référence d'artefact de sauvegarde (repo[:tag][@place])",
   "options.background": "Exécuter en tant que job détaché sur la machine : afficher son id et quitter",

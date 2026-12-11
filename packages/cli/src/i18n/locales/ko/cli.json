@@ -4550,6 +4550,7 @@
   },
   "options": {
     "acceptTerms": "무료 라이선스의 서비스 약관을 묻지 않고 동의합니다(RDC_ACCEPT_TERMS=1로도 설정 가능)",
+    "allowStoredKey": "저장된 SSH 개인 키를 구성 저장소로 보내는 push를 묻지 않고 허용합니다(또는 RDC_ALLOW_STORED_KEY=1 설정)",
     "apiToken": "API 토큰 (rdt_...). 프로세스 목록에 노출되지 않도록 `-`를 전달하여 stdin에서 읽으십시오.",
     "artifactRef": "백업 아티팩트 참조 (repo[:tag][@place])",
     "background": "머신에서 분리된 작업으로 실행합니다: ID를 출력하고 종료합니다",

@@ -4550,6 +4550,7 @@
   },
   "options": {
     "acceptTerms": "Nutzungsbedingungen für eine kostenlose Lizenz ohne Rückfrage akzeptieren (oder RDC_ACCEPT_TERMS=1 setzen)",
+    "allowStoredKey": "Einen Push, der einen gespeicherten privaten SSH-Schlüssel an den Konfigurationsspeicher sendet, ohne Rückfrage erlauben (oder RDC_ALLOW_STORED_KEY=1 setzen)",
     "apiToken": "API-Token (rdt_...). `-` übergeben, um ihn von stdin zu lesen (hält ihn aus der Prozessliste heraus).",
     "artifactRef": "Referenz auf ein Backup-Artefakt (repo[:tag][@place])",
     "background": "Als entkoppelten Job auf der Maschine ausführen: dessen ID ausgeben und beenden",

@@ -4550,6 +4550,7 @@
   },
   "options": {
     "acceptTerms": "Ücretsiz lisans için Hizmet Şartları'nı sormadan kabul et (veya RDC_ACCEPT_TERMS=1 ayarla)",
+    "allowStoredKey": "Kayıtlı bir özel SSH anahtarını yapılandırma deposuna gönderen bir push'a sormadan izin ver (veya RDC_ALLOW_STORED_KEY=1 ayarla)",
     "apiToken": "API belirteci (rdt_...). stdin'den okumak için `-` geçin (belirteç süreç listesinde görünmez).",
     "artifactRef": "Yedek artefakt referansı (repo[:tag][@place])",
     "background": "Makinede ayrık bir görev olarak çalıştır: kimliğini yazdır ve çık",

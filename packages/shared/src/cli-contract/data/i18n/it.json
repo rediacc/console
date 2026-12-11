@@ -3004,6 +3004,7 @@
   "commands.vscode.unexpose.failed": "Impossibile fermare il VS Code esposto",
   "commands.vscode.unexpose.stopped": "VS Code esposto di {{name}} fermato",
   "options.acceptTerms": "Accetta i Termini di servizio per una licenza gratuita senza chiedere (oppure imposta RDC_ACCEPT_TERMS=1)",
+  "options.allowStoredKey": "Consenti senza chiedere un push che invia una chiave privata SSH memorizzata all'archivio di configurazione (oppure imposta RDC_ALLOW_STORED_KEY=1)",
   "options.apiToken": "Token API (rdt_...). Passa `-` per leggerlo da stdin (resta fuori dall'elenco dei processi).",
   "options.artifactRef": "Riferimento all'artefatto di backup (repo[:tag][@luogo])",
   "options.background": "Esegui come job disconnesso sulla macchina: stampa il suo id ed esci",

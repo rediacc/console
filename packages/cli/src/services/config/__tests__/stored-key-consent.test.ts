@@ -52,6 +52,17 @@ const adapter = {
   },
 };
 
+const ask = vi.hoisted(() => ({ answer: true, calls: 0 }));
+vi.mock('../../../utils/prompt.js', () => ({
+  askConfirm: () => {
+    ask.calls++;
+    return Promise.resolve(ask.answer);
+  },
+  askChoice: () => Promise.resolve(undefined),
+}));
+vi.mock('../../../utils/agent-guard.js', () => ({ isAgentEnvironment: () => false }));
+
+import { seed } from '../../../commands/config-remote-enable.js';
 import { EXIT_CODES } from '../../../types/index.js';
 import { ValidationError } from '../../../utils/errors.js';
 import { RemoteResourceState } from '../resource-state.js';
@@ -89,6 +100,7 @@ function state(): RemoteResourceState {
 
 describe('stored SSH key push consent (MA12)', () => {
   const stdin = process.stdin.isTTY;
+  const stdout = process.stdout.isTTY;
   beforeEach(() => {
     h.cache = config();
     h.serverVersion = 7;
@@ -96,9 +108,14 @@ describe('stored SSH key push consent (MA12)', () => {
     h.cacheWrites = 0;
     setAllowStoredKeyFlag(false);
     delete process.env.RDC_ALLOW_STORED_KEY;
+    delete process.env.REDIACC_YES;
+    ask.calls = 0;
     Object.defineProperty(process.stdin, 'isTTY', { value: false, configurable: true });
+    Object.defineProperty(process.stdout, 'isTTY', { value: false, configurable: true });
   });
   afterEach(() => {
+    delete process.env.RDC_ALLOW_STORED_KEY;
+    Object.defineProperty(process.stdout, 'isTTY', { value: stdout, configurable: true });
     Object.defineProperty(process.stdin, 'isTTY', { value: stdin, configurable: true });
   });
 
@@ -150,5 +167,46 @@ describe('stored SSH key push consent (MA12)', () => {
     h.cache = addKey(config());
     await state().updateDocument((d) => ({ ...d, defaults: { language: 'de' } }) as RdcConfig);
     expect(h.pushed).toHaveLength(1);
+  });
+
+  const terminal = (): void => {
+    Object.defineProperty(process.stdin, 'isTTY', { value: true, configurable: true });
+    Object.defineProperty(process.stdout, 'isTTY', { value: true, configurable: true });
+  };
+
+  it('a terminal that confirms pushes the key', async () => {
+    terminal();
+    ask.answer = true;
+    await state().updateDocument(addKey);
+    expect(ask.calls).toBe(1);
+    expect(h.pushed).toHaveLength(1);
+  });
+
+  it('a terminal that declines refuses and writes nothing', async () => {
+    terminal();
+    ask.answer = false;
+    await expect(state().updateDocument(addKey)).rejects.toThrow(STORED_KEY_REFUSAL_CODE);
+    expect(ask.calls).toBe(1);
+    expect(h.pushed).toHaveLength(0);
+    expect(h.cacheWrites).toBe(0);
+  });
+
+  it('the vault enable seed is gated too: refused without consent, nothing pushed', async () => {
+    const local = addKey(config());
+    await expect(seed(adapter as never, local)).rejects.toThrow(STORED_KEY_REFUSAL_CODE);
+    expect(h.pushed).toHaveLength(0);
+    setAllowStoredKeyFlag(true);
+    await seed(adapter as never, local);
+    expect(h.pushed).toHaveLength(1);
+  });
+
+  it('the --allow-stored-key option carries a translated description key', async () => {
+    const { readFileSync } = await import('node:fs');
+    const en = JSON.parse(
+      readFileSync(new URL('../../../i18n/locales/en/cli.json', import.meta.url), 'utf8')
+    ) as { options: Record<string, string> };
+    expect(en.options.allowStoredKey).toContain('RDC_ALLOW_STORED_KEY');
+    const cli = readFileSync(new URL('../../../cli.ts', import.meta.url), 'utf8');
+    expect(cli).toContain("'--allow-stored-key', t('options.allowStoredKey')");
   });
 });

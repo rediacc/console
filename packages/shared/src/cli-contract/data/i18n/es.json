@@ -3004,6 +3004,7 @@
   "commands.vscode.unexpose.failed": "No se pudo detener el VS Code publicado",
   "commands.vscode.unexpose.stopped": "VS Code publicado de {{name}} detenido",
   "options.acceptTerms": "Aceptar los Términos del Servicio para una licencia gratuita sin preguntar (o definir RDC_ACCEPT_TERMS=1)",
+  "options.allowStoredKey": "Permitir sin preguntar un push que envía una clave privada SSH almacenada al almacén de configuración (o definir RDC_ALLOW_STORED_KEY=1)",
   "options.apiToken": "Token API (rdt_...). Pasa `-` para leerlo desde stdin (lo mantiene fuera de la lista de procesos).",
   "options.artifactRef": "Referencia de artefacto de copia de seguridad (repo[:tag][@lugar])",
   "options.background": "Ejecutar como trabajo desacoplado en la máquina: imprime su id y termina",

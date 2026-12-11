@@ -3004,6 +3004,7 @@
   "commands.vscode.unexpose.failed": "Не удалось остановить опубликованный VS Code",
   "commands.vscode.unexpose.stopped": "Опубликованный VS Code для {{name}} остановлен",
   "options.acceptTerms": "Принять Условия использования для бесплатной лицензии без запроса (или задать RDC_ACCEPT_TERMS=1)",
+  "options.allowStoredKey": "Разрешить без запроса отправку сохранённого закрытого SSH-ключа в хранилище конфигурации (или задать RDC_ALLOW_STORED_KEY=1)",
   "options.apiToken": "API-токен (rdt_...). Передайте `-`, чтобы прочитать его из stdin (так он не попадёт в список процессов).",
   "options.artifactRef": "Ссылка на артефакт резервной копии (repo[:tag][@place])",
   "options.background": "Запустить как отсоединённую задачу на машине: вывести её id и завершиться",

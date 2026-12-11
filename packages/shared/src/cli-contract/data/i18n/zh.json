@@ -3004,6 +3004,7 @@
   "commands.vscode.unexpose.failed": "无法停止已公开的 VS Code",
   "commands.vscode.unexpose.stopped": "{{name}} 已公开的 VS Code 已停止",
   "options.acceptTerms": "无需询问，直接接受免费许可证的服务条款（也可设置 RDC_ACCEPT_TERMS=1）",
+  "options.allowStoredKey": "无需询问，直接允许把已保存的 SSH 私钥推送到配置存储（也可设置 RDC_ALLOW_STORED_KEY=1）",
   "options.apiToken": "API令牌 (rdt_...)。传递 `-` 以从 stdin 读取（令牌不会出现在进程列表中）。",
   "options.artifactRef": "备份产物引用（repo[:tag][@place]）",
   "options.background": "作为分离的任务在机器上运行：打印其 id 并退出",

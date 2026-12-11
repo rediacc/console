@@ -4550,6 +4550,7 @@
   },
   "options": {
     "acceptTerms": "無料ライセンスの利用規約を確認なしで承諾します（RDC_ACCEPT_TERMS=1 でも指定できます）",
+    "allowStoredKey": "保存された SSH 秘密鍵を設定ストアに送る push を確認なしで許可します（RDC_ALLOW_STORED_KEY=1 でも指定できます）",
     "apiToken": "APIトークン (rdt_...)。`-` を渡すと stdin から読み取ります（プロセス一覧に表示されません）。",
     "artifactRef": "バックアップアーティファクトの参照（repo[:tag][@place]）",
     "background": "マシン上でデタッチジョブとして実行する: ID を出力して終了する",

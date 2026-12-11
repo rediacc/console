@@ -247,7 +247,7 @@ async function pullOrNull(adapter: RemoteConfigAdapter): Promise<Pulled | null> 
 }
 
 /** Seed a store proven empty from the local config, pulled back as round-trip proof before anything is written locally. */
-async function seed(
+export async function seed(
   adapter: RemoteConfigAdapter,
   local: RdcConfig,
   labelName?: string

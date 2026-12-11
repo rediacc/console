@@ -3004,6 +3004,7 @@
   "commands.vscode.unexpose.failed": "Bereitgestelltes VS Code konnte nicht gestoppt werden",
   "commands.vscode.unexpose.stopped": "Bereitgestelltes VS Code für {{name}} gestoppt",
   "options.acceptTerms": "Nutzungsbedingungen für eine kostenlose Lizenz ohne Rückfrage akzeptieren (oder RDC_ACCEPT_TERMS=1 setzen)",
+  "options.allowStoredKey": "Einen Push, der einen gespeicherten privaten SSH-Schlüssel an den Konfigurationsspeicher sendet, ohne Rückfrage erlauben (oder RDC_ALLOW_STORED_KEY=1 setzen)",
   "options.apiToken": "API-Token (rdt_...). `-` übergeben, um ihn von stdin zu lesen (hält ihn aus der Prozessliste heraus).",
   "options.artifactRef": "Referenz auf ein Backup-Artefakt (repo[:tag][@place])",
   "options.background": "Als entkoppelten Job auf der Maschine ausführen: dessen ID ausgeben und beenden",

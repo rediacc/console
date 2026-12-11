@@ -4550,6 +4550,7 @@
   },
   "options": {
     "acceptTerms": "Nõustu tasuta litsentsi kasutustingimustega küsimata (või määra RDC_ACCEPT_TERMS=1)",
+    "allowStoredKey": "Luba küsimata push, mis saadab salvestatud privaatse SSH-võtme konfiguratsioonihoidlasse (või määra RDC_ALLOW_STORED_KEY=1)",
     "apiToken": "API-token (rdt_...). Anna `-`, et lugeda see stdin-ist (nii ei satu see protsesside loendisse).",
     "artifactRef": "Varukoopia artefakti viide (repo[:tag][@place])",
     "background": "Käivita masinal eraldiseisva tööna: prindi selle ID ja välju",

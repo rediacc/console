@@ -3004,6 +3004,7 @@
   "commands.vscode.unexpose.failed": "تعذّر إيقاف VS Code المنشور",
   "commands.vscode.unexpose.stopped": "تم إيقاف VS Code المنشور لـ {{name}}",
   "options.acceptTerms": "قبول شروط الخدمة للحصول على ترخيص مجاني دون سؤال (أو عيّن RDC_ACCEPT_TERMS=1)",
+  "options.allowStoredKey": "السماح دون سؤال بدفع يرسل مفتاح SSH خاصًا مخزّنًا إلى مخزن الإعدادات (أو عيّن RDC_ALLOW_STORED_KEY=1)",
   "options.apiToken": "رمز API (rdt_...). مرر `-` لقراءته من stdin (يبقيه خارج قائمة العمليات).",
   "options.artifactRef": "مرجع عنصر النسخة الاحتياطية (repo[:tag][@place])",
   "options.background": "التشغيل كمهمة منفصلة على الجهاز: طباعة معرّفها ثم الخروج",

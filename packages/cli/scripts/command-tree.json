@@ -52,7 +52,7 @@
     },
     {
       "flags": "--allow-stored-key",
-      "descriptionKey": null,
+      "descriptionKey": "options.allowStoredKey",
       "mandatory": false,
       "defaultValue": null
     },
