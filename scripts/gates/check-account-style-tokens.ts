@@ -138,6 +138,25 @@ function openingTag(src: string, start: number): string {
   return src.slice(start);
 }
 
+/**
+ * Whether a hex token in TS/TSX source sits where a color goes (review finding fb3ff65b.2). A short
+ * hex is also a word or a number (`#add`, `#fed`, `#123`), so in script text the token counts only
+ * at the start of a string literal (`'#c00'`, `fill="#fff"`, `'#fff 0%'`), after `(`, `,` or `:`
+ * (a function argument or a declaration value), or after a length or a border style
+ * (`'1px solid #c00'`, `'0 0 4px #000'`). An anchor (`href="#add"`, `to="#top"`) and prose
+ * (`'Issue #123'`) are not colors. Measured 2026-12-11: all 75 baselined color literals keep their
+ * ids. rgb()/hsl() are unambiguous and always count; stylesheets are not filtered.
+ */
+export function hexInColorContext(src: string, at: number, token: string): boolean {
+  if (!token.startsWith('#')) return true;
+  const before = src.slice(Math.max(0, at - 48), at);
+  if (/\b(?:href|to)\s*=\s*\{?\s*["'`]$/.test(before)) return false;
+  if (/["'`]$/.test(before) || /[(,:]\s*$/.test(before)) return true;
+  return /(?:\d(?:px|r?em|%|vh|vw)?|\b(?:solid|dashed|dotted|double|groove|ridge|inset|outset))\s+$/.test(
+    before
+  );
+}
+
 /** Every finding in one TS/TSX source. Pure, so the selftest drives it with fixtures. */
 export function scanScript(rel: string, raw: string): Finding[] {
   const src = stripComments(raw);
@@ -147,7 +166,8 @@ export function scanScript(rel: string, raw: string): Finding[] {
   for (const m of src.matchAll(ARBITRARY)) push('arbitrary', m.index ?? 0, m[0]);
   for (const m of src.matchAll(PALETTE)) push('palette', m.index ?? 0, m[0]);
   if (!inThemeLayer(rel)) {
-    for (const m of src.matchAll(COLOR_LITERAL)) push('color-literal', m.index ?? 0, m[0]);
+    for (const m of src.matchAll(COLOR_LITERAL))
+      if (hexInColorContext(src, m.index ?? 0, m[0])) push('color-literal', m.index ?? 0, m[0]);
     for (const m of src.matchAll(/!important\b/g)) push('important', m.index ?? 0, m[0]);
   }
   for (const m of src.matchAll(/<(Card|SettingsCard)(?=[\s/>])/g)) {
@@ -323,6 +343,41 @@ function controls(): ControlCase[] {
     [
       'SILENT: an HTML entity and an anchor are not colors',
       tsx('<a href="#settings">&#123;</a>'),
+      '',
+    ],
+    [
+      'CONTROL: a short hex alone in a string literal is a color',
+      tsx("<div style={{ color: '#c00' }} />"),
+      'color-literal=#c00',
+    ],
+    [
+      'CONTROL: a short hex in a JSX attribute is a color',
+      tsx('<path fill="#fff" />'),
+      'color-literal=#fff',
+    ],
+    [
+      'CONTROL: a hex after a border style is a color',
+      tsx("const b = { border: '1px solid #c00' };"),
+      'color-literal=#c00',
+    ],
+    [
+      'CONTROL: a hex after a length and inside a gradient is a color',
+      tsx("const s = '0 0 4px #000'; const g = 'linear-gradient(#fff, #000)';"),
+      'color-literal=#000 color-literal=#fff color-literal=#000',
+    ],
+    [
+      'CONTROL: a ternary of short hex literals is two colors',
+      tsx("const c = ok ? '#090' : '#c00';"),
+      'color-literal=#090 color-literal=#c00',
+    ],
+    [
+      'SILENT: an anchor whose name is hex is not a color (fb3ff65b.2)',
+      tsx('<a href="#add">x</a><Link to="#fed" />'),
+      '',
+    ],
+    [
+      'SILENT: a number or a word in prose is not a color (fb3ff65b.2)',
+      tsx("const s = 'Issue #123, see #fed and #cafe';"),
       '',
     ],
     ['SILENT: a class in a comment is not used', tsx('// p-[13px] <Card className="mb-6">\n'), ''],
