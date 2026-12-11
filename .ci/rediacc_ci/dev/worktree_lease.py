@@ -3696,9 +3696,7 @@ def _by_commit_problem(root, by):
 
 
 def _git_out(root, *args):
-    done = subprocess.run(
-        ["git", "-C", str(root), *args], capture_output=True, text=True, check=False
-    )
+    done = git_bounded.run(["git", "-C", str(root), *args], capture_output=True, text=True)
     return done.stdout.strip() if done.returncode == 0 else ""
 
 

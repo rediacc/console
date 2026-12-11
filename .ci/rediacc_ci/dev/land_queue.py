@@ -392,11 +392,10 @@ def reviewed_shas(root, shas):
 
 def _diff_body(repo, sha):
     """The commit's patch with its `index` lines and hunk offsets dropped (they name blob ids, which a rebase onto other parents keeps but a twin in another repo copy may print abbreviated), or None when git cannot show it."""
-    done = subprocess.run(
+    done = git_bounded.run(
         ["git", "-C", str(repo), "show", "--format=", "--no-color", "--no-ext-diff", sha],
         capture_output=True,
         text=True,
-        check=False,
     )
     if done.returncode != 0:
         return None
@@ -416,10 +415,9 @@ def _same_diff(repo, sha, reviewed):
 
 def _holds_commit(repo, sha):
     """True when the git repo at `repo` holds the commit `sha`."""
-    done = subprocess.run(
+    done = git_bounded.run(
         ["git", "-C", str(repo), "cat-file", "-e", "%s^{commit}" % sha],
         capture_output=True,
-        check=False,
     )
     return done.returncode == 0
 
@@ -1204,11 +1202,10 @@ def stage_state(root, dirs):
             seen.append(d)
     for d in seen:
         try:
-            done = subprocess.run(
+            done = git_bounded.run(
                 ["git", "-C", d, "diff", "--cached", "--quiet"],
                 capture_output=True,
                 text=True,
-                check=False,
                 timeout=60,
             )
         except (OSError, subprocess.SubprocessError) as exc:

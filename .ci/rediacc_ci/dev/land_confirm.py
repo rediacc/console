@@ -29,7 +29,7 @@ import time
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Any, NamedTuple
 
-from rediacc_ci.dev import land_delta
+from rediacc_ci.dev import git_bounded, land_delta
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -185,8 +185,8 @@ def solo_picks(entry) -> tuple:
 
 
 def _git(cwd, *args, timeout=600):
-    return subprocess.run(
-        ["git", *args], cwd=str(cwd), capture_output=True, text=True, timeout=timeout, check=False
+    return git_bounded.run(
+        ["git", *args], cwd=str(cwd), capture_output=True, text=True, timeout=timeout
     )
 
 
