@@ -24,6 +24,7 @@ import pathlib
 import re
 import shlex
 import sys
+from typing import Any
 
 import wl_core
 
@@ -153,7 +154,7 @@ def land_waiting_at(root):
 
 def repair_entries(lq, common):
     """`{area: (entry number, state, lease ids)}` of the first repair entry (its `repairs`: a `Land-Repair:` trailer or `--repair`) per area, `all` included, whose batch has not run or still runs: the entries `land_queue.queued_repairs` counts."""
-    out = {}
+    out: dict[Any, Any] = {}
     for n, entry in sorted(lq.fold(common).items()):
         if entry.get("state") == "done" or "batch_rc" in entry:
             continue
@@ -330,7 +331,7 @@ def _oldest(found, now):
 
 def dirt_deferred(rows, deferred, dirt_re=None):
     """`[DirtHold(lease id, [dirty paths], at)]` of the `rows` with unlanded commits that a batch deferred for the checkout's uncommitted work (`land_queue.DIRT_RE` on the deferral's reason, whose group is the dirty paths), in row order. A lease deferred for any other reason (an open area, a pick conflict) is not named: those have their own cure."""
-    out = []
+    out: list[Any] = []
     if not deferred:
         return out
     pattern = dirt_re or _land_queue().DIRT_RE
@@ -556,7 +557,7 @@ def kept_rows(kept):
 
 def staged_deferred(rows, deferred, staged_dirs=None):
     """`[(lease id, [checkouts])]` of the `rows` with unlanded commits that a batch refused before any pick for staged changes, in row order, each with the checkouts the refusal named (`land_queue.staged_dirs`)."""
-    out = []
+    out: list[Any] = []
     if not deferred:
         return out
     reader = staged_dirs or _land_queue().staged_dirs
