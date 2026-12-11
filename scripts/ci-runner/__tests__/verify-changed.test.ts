@@ -931,38 +931,43 @@ const fixtureTsconfig = JSON.stringify({
 });
 const ORDERED_B = 'export const b = 1;\n';
 const ORDERED_A = "import { b } from './b.js';\n\nexport const a: number = b + 1;\n";
-const fixtureCases: { name: string; file: string; source: string; wantRc: 0 | 1; want: RegExp }[] =
-  [
-    {
-      name: 'an ordered, typed, formatted file stays green',
-      file: 'a.ts',
-      source: ORDERED_A,
-      wantRc: 0,
-      want: /verify: OK/,
-    },
-    {
-      name: 'an unordered import exits non-zero',
-      file: 'a.ts',
-      source:
-        "import { z } from './z.js';\nimport { b } from './b.js';\n\nexport const a: number = b + z;\n",
-      wantRc: 1,
-      want: /rc=1 .*style biome import order/,
-    },
-    {
-      name: 'a relative import without .js under NodeNext exits non-zero',
-      file: 'a.ts',
-      source: "import { b } from './b';\n\nexport const a: number = b + 1;\n",
-      wantRc: 1,
-      want: /rc=1 .*typecheck packages\/e2e-tests\/tsconfig\.json/,
-    },
-    {
-      name: 'an unformatted file exits non-zero',
-      file: 'a.ts',
-      source: "import { b } from './b.js';\nexport const a: number = b+1\n",
-      wantRc: 1,
-      want: /rc=1 .*style biome import order/,
-    },
-  ];
+const fixtureCases: {
+  name: string;
+  file: string;
+  source: string;
+  wantRc: 0 | 1;
+  want: RegExp[];
+}[] = [
+  {
+    name: 'an ordered, typed, formatted file stays green',
+    file: 'a.ts',
+    source: ORDERED_A,
+    wantRc: 0,
+    want: [/verify: OK/],
+  },
+  {
+    name: 'an unordered import exits non-zero',
+    file: 'a.ts',
+    source:
+      "import { z } from './z.js';\nimport { b } from './b.js';\n\nexport const a: number = b + z;\n",
+    wantRc: 1,
+    want: [/rc=1 .*style biome import order/, /organizeImports/],
+  },
+  {
+    name: 'a relative import without .js under NodeNext exits non-zero',
+    file: 'a.ts',
+    source: "import { b } from './b';\n\nexport const a: number = b + 1;\n",
+    wantRc: 1,
+    want: [/rc=1 .*typecheck packages\/e2e-tests\/tsconfig\.json/, /TS2835/],
+  },
+  {
+    name: 'an unformatted file exits non-zero',
+    file: 'a.ts',
+    source: "import { b } from './b.js';\nexport const a: number = b+1\n",
+    wantRc: 1,
+    want: [/rc=1 .*style biome import order/, /Formatter would have printed/],
+  },
+];
 const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-changed-style-'));
 try {
   const repoRoot = path.resolve(import.meta.dirname, '..', '..', '..');
@@ -984,6 +989,7 @@ try {
   sh(fixtureRoot, 'commit', '-q', '-m', 'base');
   const src = path.join(fixtureRoot, FIXTURE_PROJECT, 'src');
   fs.writeFileSync(path.join(src, 'b.ts'), ORDERED_B);
+  fs.writeFileSync(path.join(src, 'z.ts'), 'export const z = 2;\n');
   for (const c of fixtureCases) {
     fs.writeFileSync(path.join(src, c.file), c.source);
     const r = spawnSync(
@@ -992,9 +998,13 @@ try {
       { cwd: repoRoot, encoding: 'utf8', env: { ...process.env, VERIFY_CHANGED_ROOT: fixtureRoot } }
     );
     // The fixture's own file must be in the change set: a run that ignored the fixture root verifies this checkout instead and proves nothing.
+    const out = `${r.stdout}${r.stderr}`;
     const sawFixture = r.stdout.includes(`changed ${FIXTURE_PROJECT}/src/${c.file}`);
-    check(`style fixture: ${c.name}`, sawFixture && r.status === c.wantRc && c.want.test(r.stdout));
-    if (!(sawFixture && r.status === c.wantRc && c.want.test(r.stdout)))
+    check(
+      `style fixture: ${c.name}`,
+      sawFixture && r.status === c.wantRc && c.want.every((w) => w.test(out))
+    );
+    if (!(sawFixture && r.status === c.wantRc && c.want.every((w) => w.test(out))))
       console.log(`  rc=${r.status} fixture-seen=${sawFixture}\n${r.stdout}${r.stderr}`);
   }
 } finally {
