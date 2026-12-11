@@ -716,6 +716,7 @@ class _Account(http.server.BaseHTTPRequestHandler):
     refuse_accept: typing.ClassVar[bool] = False
     enrolled: typing.ClassVar[bool] = False
     refuse_enable: typing.ClassVar[bool] = False
+    totp_refusals: typing.ClassVar[int] = 0
     refuse_elevate: typing.ClassVar[bool] = False
     logged_in: typing.ClassVar[bool] = False
     elevated: typing.ClassVar[bool] = False
@@ -1434,7 +1435,7 @@ def test_a_signalled_drill_stops_the_gateway_it_started_and_exits_128_plus_signa
 def test_exit_on_signals_restores_the_previous_handlers() -> None:
     before = {sig: signal.getsignal(sig) for sig in lib.STOP_SIGNALS}
     with lib.exit_on_signals():
-        caught: list[int] = []
+        caught: list[int | str | None] = []
         try:
             os.kill(os.getpid(), signal.SIGTERM)
             time.sleep(1)

@@ -8,13 +8,14 @@ import shutil
 import socket
 import subprocess
 import tempfile
+from typing import Any
 
 import pytest
 
 from rediacc_ci import paths
 from rediacc_ci.dev import lease_weight as lw
 
-BUS = {}
+BUS: dict[Any, Any] = {}
 LEASE = pathlib.Path("/repo/.claude/worktrees/d778be9d-260")
 CMD = ["/repo/.claude/worktrees/d778be9d-260/run.sh", "worktree", "leases"]
 ALL = frozenset({"cpu", "memory", "pids"})

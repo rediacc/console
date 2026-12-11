@@ -18,7 +18,7 @@ import subprocess
 import sys
 import tempfile
 import types
-from typing import Any, NamedTuple
+from typing import Any, NamedTuple, cast
 
 import pytest
 
@@ -1191,7 +1191,7 @@ def test_land_plan_box_ticked_box_is_admitted_as_a_follow_up_with_a_note(boxed):
     sha = lease_commit(
         boxed.tree, "late.txt", PR_TASK_ONLY + "Plan-Box: %s#%s clauses=all\n" % (FX_PLAN, FX_DONE)
     )
-    notes = []
+    notes: list[Any] = []
     lines = lease.land_plan(boxed.repo.root, LAND_ID, notes)
     assert any(sha in line for line in lines)
     want = "note: Plan-Box %s#%s is already ticked, so the commit lands as a follow-up and no tick follows"
@@ -1202,7 +1202,7 @@ def test_land_plan_box_open_box_is_not_a_follow_up_note(boxed):
     lease_commit(
         boxed.tree, "open.txt", PR_TASK_ONLY + "Plan-Box: %s#%s clauses=all\n" % (FX_PLAN, FX_OPEN)
     )
-    notes = []
+    notes: list[Any] = []
     lease.land_plan(boxed.repo.root, LAND_ID, notes)
     assert not [n for n in notes if "already ticked" in n], notes
     assert any("serves %s#%s" % (FX_PLAN, FX_OPEN) in n for n in notes), notes
@@ -1530,7 +1530,7 @@ def land_all_in_process(repo, monkeypatch, capsys, *extra):
     # The single land places new tests before its check, as the batch does; the fixture holds no coverage gate.
     monkeypatch.setattr(lease.worktree_land_run, "_coverage", lambda _live, _check: (0, ""))
     monkeypatch.setattr(
-        lease, "_review_commit", lambda _root, me: seen["review"].append(me) or (0, "")
+        lease, "_review_commit", lambda _root, me: cast("Any", seen["review"]).append(me) or (0, "")
     )
     rc = lease.cmd_land([LAND_ID, "--all", "--me", "feedface", *extra])
     return rc, capsys.readouterr(), seen
@@ -1644,7 +1644,7 @@ def land_batch_in_process(repo, monkeypatch, capsys, *args):
     # The fixture checkout holds no coverage gate; a green stand-in keeps the batch's shard placement a no-op.
     monkeypatch.setattr(lease.worktree_land_run, "SHARD_CHECK", ("true",))
     monkeypatch.setattr(
-        lease, "_review_commit", lambda _root, me: seen["review"].append(me) or (0, "")
+        lease, "_review_commit", lambda _root, me: cast("Any", seen["review"]).append(me) or (0, "")
     )
     try:
         rc = lease.cmd_land(list(args))
@@ -1839,9 +1839,9 @@ def test_land_batch_argument_refusals(args, capsys, monkeypatch):
 
 
 def test_land_batch_routes_ids_and_bench_tags(monkeypatch):
-    seen = []
+    seen: list[Any] = []
     monkeypatch.setattr(
-        lease, "_cmd_batch", lambda ids, me, bench: seen.append((ids, me, bench)) or 0
+        lease, "_cmd_batch", lambda ids, me, bench: cast("Any", seen).append((ids, me, bench)) or 0
     )
     args = ["--batch", "a", "b", "--all", "--me", "feedface", "--bench-unapplied", "0189_x"]
     assert lease.cmd_land(args) == 0
@@ -4603,9 +4603,11 @@ def test_make_lease_control_a_landing_cut_is_not_judged(monkeypatch):
     monkeypatch.setattr(lease, "_check_disk", lambda _r: None)
     monkeypatch.setattr(lease, "_reserve", lambda *_a: ("id", "/tmp/x"))
     monkeypatch.setattr(lease, "_make_lease_armed", lambda *_a: "/tmp/x")
-    called = []
+    called: list[Any] = []
     monkeypatch.setattr(
-        lease, "_moved_gitlinks", lambda *_a: called.append(1) or [("s", "a", "b", "c")]
+        lease,
+        "_moved_gitlinks",
+        lambda *_a: cast("Any", called).append(1) or [("s", "a", "b", "c")],
     )
     assert lease.make_lease("/root", tree=lease.TREE_LANDING) == "/tmp/x"
     assert not called

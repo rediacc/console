@@ -7140,7 +7140,7 @@ def test_failed_on_a_verified_tree_is_refused_before_any_fleet_work(tmp_path: pa
 def test_a_step_whose_prerequisite_was_skipped_is_skipped_too(tmp_path: pathlib.Path) -> None:
     """Review 882a9d3e.2: a two-level chain A <- B <- C, where C names only B. A failed, so B is skipped; C must be skipped as well (it needs B's inputs), naming B. CONTROL: D needs nothing and still runs."""
     check = _bare_check(tmp_path, make_world(tmp_path))
-    check._ONLY_DEPS = {"B": ("A",), "C": ("B",), "D": ()}
+    cast("Any", check)._ONLY_DEPS = {"B": ("A",), "C": ("B",), "D": ()}
     check.broken["A"] = "failed"
     ran: list[str] = []
 
@@ -7265,7 +7265,9 @@ def test_an_only_run_that_wants_no_vitest_suite_writes_no_a1_leg(tmp_path: pathl
     assert check.a1_suites() is True
     assert _npm_scripts(world) == ["typecheck"], _npm_scripts(world)
     assert "A1" not in check.legs, check.legs
-    assert "no ci:quick receipt covers" not in check.out.getvalue(), check.out.getvalue()
+    assert "no ci:quick receipt covers" not in cast("Any", check.out).getvalue(), cast(
+        "Any", check.out
+    ).getvalue()
 
 
 def test_an_only_renet_step_run_never_consults_renet_reuse(

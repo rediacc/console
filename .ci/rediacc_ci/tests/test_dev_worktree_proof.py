@@ -14,6 +14,7 @@ import signal
 import subprocess
 import sys
 import time
+from typing import Any
 
 import pytest
 
@@ -587,7 +588,7 @@ def test_gh_pr_head_refuses_an_origin_that_is_not_a_github_repository(monkeypatc
 
 
 def test_the_verb_parses_pr_head(repo, monkeypatch, capsys):
-    seen = {}
+    seen: dict[Any, Any] = {}
 
     def fake_make(_root, at, **kw):
         seen.update(at=at, pr_head=kw.get("pr_head"))
@@ -624,11 +625,14 @@ def lock_held_elsewhere():
         text=True,
     )
     try:
+        assert proc.stdout is not None
         assert proc.stdout.readline() == "held\n"
         yield proc.pid
     finally:
+        assert proc.stdin is not None
         proc.stdin.close()
         proc.wait(timeout=10)
+        assert proc.stdout is not None
         proc.stdout.close()
 
 

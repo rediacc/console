@@ -10,6 +10,7 @@ import subprocess
 import sys
 import threading
 import time
+from typing import Any
 
 import pytest
 
@@ -275,7 +276,7 @@ def test_refresh_failed_checkout_rolls_every_tree_back(tmp_path, monkeypatch):
     }
     advance_live(repo)
     real_must = spike.must
-    moved = []
+    moved: list[Any] = []
 
     def failing_must(cwd, *args):
         if args[:1] == ("checkout",):

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import subprocess
+from typing import Any, cast
 
 import pytest
 
@@ -72,7 +73,7 @@ def test_fixture_commits_with_no_global_git_config(monkeypatch, tmp_path):
 
 def _hang(monkeypatch):
     def boom(argv, **kwargs):
-        raise subprocess.TimeoutExpired(argv, kwargs.get("timeout"))
+        raise subprocess.TimeoutExpired(argv, cast("Any", kwargs.get("timeout")))
 
     monkeypatch.setattr(subprocess, "run", boom)
 

@@ -19,6 +19,7 @@ import sys
 import threading
 import time
 import types
+from typing import Any, cast
 
 import pytest
 import wl_checks
@@ -1083,7 +1084,7 @@ def test_a_journal_conflict_in_the_account_lands_with_the_gitlink_commit_after_i
     second = migration_commit(account, "0004_beta", when=1783800000060)
     land_on_live(account, first)
     bumped: list[tuple] = []
-    monkeypatch.setattr(run, "_land_gitlink", lambda *a: bumped.append(a) or True)
+    monkeypatch.setattr(run, "_land_gitlink", lambda *a: cast("Any", bumped).append(a) or True)
     lines: list[str] = []
     assert run.execute(account_plan(repo, account, [second]), emit=lines.append) == 0, lines
     assert sql_tags(account) == ["0001_init", "0002_users", "0003_alpha", "0004_beta"]
@@ -1871,7 +1872,7 @@ def fake_gates(tmp_path, *, red=(), rules=(), per_path=True, name="gates", **opt
     def runs():
         return [sorted(row["ids"]) for row in rows() if row["mode"] == "run"]
 
-    runs.rows = rows
+    cast("Any", runs).rows = rows
     command = "%s %s" % (sys.executable, script)
     return run.GateCommands(
         "%s --narrow --touched --print --json" % command, command, "", "", ""
@@ -2494,7 +2495,7 @@ def test_an_empty_pick_inside_a_submodule_sequence_is_skipped_and_the_rest_lands
     sh(account, "add", "--", "src/side.ts")
     sh(account, "commit", "-q", "-m", "feat: another road", "--", "src/db/schema.ts", "src/side.ts")
     bumped: list[tuple] = []
-    monkeypatch.setattr(run, "_land_gitlink", lambda *a: bumped.append(a) or True)
+    monkeypatch.setattr(run, "_land_gitlink", lambda *a: cast("Any", bumped).append(a) or True)
     lines: list[str] = []
     assert run.execute(account_plan(repo, account, [one, two]), emit=lines.append) == 0, lines
     assert (account / "src/other.ts").is_file()
@@ -2518,7 +2519,7 @@ def test_a_submodule_whose_every_pick_is_empty_gets_no_gitlink_commit(repo, acco
     sh(account, "add", "--", "src/side.ts")
     sh(account, "commit", "-q", "-m", "feat: another road", "--", "src/db/schema.ts", "src/side.ts")
     bumped: list[tuple] = []
-    monkeypatch.setattr(run, "_land_gitlink", lambda *a: bumped.append(a) or True)
+    monkeypatch.setattr(run, "_land_gitlink", lambda *a: cast("Any", bumped).append(a) or True)
     lines: list[str] = []
     assert run.execute(account_plan(repo, account, [one]), emit=lines.append) == 0, lines
     assert bumped == [], lines
@@ -2957,7 +2958,7 @@ def test_all_lands_a_lease_whose_own_submodule_tip_is_staged_and_refuses_a_forei
 
 @pytest.mark.parametrize("ids", [[], ["l1", "l1"]])
 def test_batch_refuses_no_lease_and_a_repeated_lease(repo, ids):
-    items = []
+    items: list[Any] = []
     for lease_id in ids:
         items.append(batch_lease(repo, lease_id, {"f%d.txt" % len(items): "x\n"})[0])
     rc, lines = land_batch(items)
@@ -2988,7 +2989,11 @@ def test_select_batch_takes_the_finished_clean_leases_of_the_session_oldest_firs
         {**ROW, "id": "empty", "unlanded": {}},
         {**ROW, "id": "held", "hold": held},
         {**ROW, "id": "released", "hold": {**held, "open": False, "note": "item closed"}},
-        {**ROW, "id": "broken", "problems": [*ROW["problems"], "rule 4: . holds the merge abc"]},
+        {
+            **ROW,
+            "id": "broken",
+            "problems": [*cast("list[str]", ROW["problems"]), "rule 4: . holds the merge abc"],
+        },
         {**ROW, "id": "gone", "exists": False},
         {**ROW, "id": "running"},
     ]
@@ -3590,7 +3595,7 @@ def test_the_test_path_pattern_is_wl_reviews():
     """The land run's test-file pattern is the one `--review-mark --test` judges by, read from wl_review.py's own `_TEST_PATH_RE` assignment."""
     tree = ast.parse((paths.hooks_stop_dir() / "wl_review.py").read_text(encoding="utf-8"))
     found = [
-        node.value.args[0].value
+        cast("Any", node.value).args[0].value
         for node in tree.body
         if isinstance(node, ast.Assign)
         and [getattr(t, "id", "") for t in node.targets] == ["_TEST_PATH_RE"]
@@ -4969,7 +4974,7 @@ def test_batch_a_red_followup_makes_the_batch_exit_1(repo):
 
 def test_run_followups_calls_rail_4_with_the_investigation_rows(monkeypatch):
     """Operator ruling ASKED:2026-12-04T17:57Z: the landing judges every landed box nothing has read (`--box-judge --write`)."""
-    seen = {}
+    seen: dict[Any, Any] = {}
 
     def fake_run(root, me, landed_shas, accepts_run, **kw):
         seen.update(kw, root=root, me=me, landed=landed_shas, accepts=accepts_run)
@@ -5049,7 +5054,7 @@ def test_batch_reads_the_selects_again_when_head_moved_before_the_lock(repo, tmp
     gates, _runs = fake_gates(tmp_path)
     item, _calls, _sha = batch_lease(repo, "l1", {"f1.txt": "x\n"})
     real_take = run.LandLock.take
-    moved = []
+    moved: list[Any] = []
 
     def take(self, wait):
         if not moved:
@@ -6499,7 +6504,11 @@ def _pair_at_head(repo, base_known, **extra):
 
 def _receipts(gates, valid, count=None):
     """`gates` whose receipts command prints `valid` as the matching receipts."""
-    doc = {"receipts": len(valid) if count is None else count, "valid": list(valid), "stale": {}}
+    doc: dict[str, Any] = {
+        "receipts": len(valid) if count is None else count,
+        "valid": list(valid),
+        "stale": {},
+    }
     return gates._replace(receipts="echo %s" % shlex.quote(json.dumps(doc)))
 
 
@@ -6590,7 +6599,7 @@ def test_a_green_batch_writes_one_timestamped_phase_line_per_phase_in_order(repo
     rc, lines = land_batch([m[0] for m in made], gates=gates)
     assert rc == 0, lines
     phases = [line for line in lines if line.startswith("step phase ")]
-    assert [PHASE_RE.match(line).group(1) for line in phases] == PHASES, phases
+    assert [cast("Any", PHASE_RE.match(line)).group(1) for line in phases] == PHASES, phases
 
 
 def test_control_a_phase_line_is_never_read_as_a_landed_lease():
@@ -6946,13 +6955,15 @@ def _batch_all_world(tmp_path, monkeypatch):
     root = tmp_path / "checkout"
     (root / ".git").mkdir(parents=True)
     common = root / ".git"
-    landed = []
+    landed: list[Any] = []
     monkeypatch.setattr(lease.paths, "repo_root", lambda: root)
     monkeypatch.setattr(lease, "_main_checkout", pathlib.Path)
     monkeypatch.setattr(lease, "batch_all_ids", lambda _root, _me: (["l-1", "l-2"], []))
     monkeypatch.setattr(lease, "_batch_item_or_refused", lambda _root, i, _me: i)
     monkeypatch.setattr(land_queue, "common_dir", lambda _root: common)
-    monkeypatch.setattr(run, "land_batch", lambda items, _me, **_kw: landed.append(items) or 0)
+    monkeypatch.setattr(
+        run, "land_batch", lambda items, _me, **_kw: cast("Any", landed).append(items) or 0
+    )
     return common, landed
 
 

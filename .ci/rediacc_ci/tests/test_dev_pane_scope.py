@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import subprocess
+from typing import Any, cast
 
 import pytest
 
@@ -96,14 +97,14 @@ def test_the_tmux_hooks_confine_each_new_pane_by_its_pid():
 
 
 def test_main_runs_systemctl_per_pane_and_exits_0(monkeypatch):
-    ran = []
+    ran: list[Any] = []
     monkeypatch.setattr(ps, "pane_scope", lambda _path=None: PANE)
     monkeypatch.setattr(ps.lw, "delegated_controllers", lambda: CPUSET)
     monkeypatch.setattr(ps.lw, "core_pools", lambda _env: POOLS)
     monkeypatch.setattr(
         ps.subprocess,
         "run",
-        lambda argv, **_k: ran.append(argv) or subprocess.CompletedProcess(argv, 0),
+        lambda argv, **_k: cast("Any", ran).append(argv) or subprocess.CompletedProcess(argv, 0),
     )
     assert ps.main(["pane_scope.py"]) == 0
     assert ran == [["systemctl", "--user", "set-property", "--runtime", PANE, "AllowedCPUs=16-23"]]

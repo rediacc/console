@@ -16,6 +16,7 @@ import subprocess
 import sys
 import threading
 import time
+from typing import Any, cast
 
 import pytest
 
@@ -119,7 +120,7 @@ class Fake:
         self.stale = stale
         self.lock = threading.Lock()
         # Called inside the vm runner before it returns, so a test can hold the vm lane open.
-        self.vm_hook = None
+        self.vm_hook: Any = None
         self.vm_saw = None
         # The sha the snapshot file names; a test swaps it to fake a re-freeze mid-cycle.
         self.snap_sha = SHA
@@ -291,7 +292,7 @@ class Fake:
 
 
 def cycle(repo, fake, **kw):
-    out = []
+    out: list[Any] = []
     kw.setdefault("targets", ["vm", "bench", "hostinger"])
     rc = proof_cycle.run_cycle(repo, me=ME, runners=fake.runners(), emit=out.append, **kw)
     return rc, out
@@ -683,7 +684,7 @@ def test_a_raising_lane_reds_itself_and_the_others_still_tick(repo, fake):
             raise OSError("ssh died")
         return plain(tree, main, box, me)
 
-    fake.record = record
+    cast("Any", fake).record = record
     rc, out = cycle(repo, fake)
     assert rc == 1
     got = {s[0]: s[1] for s in steps(out)}
@@ -794,7 +795,7 @@ def test_the_live_targets_run_in_parallel(repo):
         barrier.wait()
         return plain(tree, main, box, me)
 
-    fake.record = record
+    cast("Any", fake).record = record
     rc, out = cycle(repo, fake)
     assert rc == 0, out
 
@@ -944,7 +945,7 @@ def test_the_cycle_holds_the_proof_tree_lock_from_freeze_to_the_end(repo, fake):
     fake.record = record
     runners = fake.runners()
     runners.freeze = freeze
-    out = []
+    out: list[Any] = []
     rc = proof_cycle.run_cycle(repo, me=ME, targets=["hostinger"], runners=runners, emit=out.append)
     assert rc == 0, out
     assert len(seen) == 2
@@ -971,12 +972,15 @@ def test_the_cycle_refuses_while_another_process_holds_the_lock(repo, fake):
         text=True,
     )
     try:
+        assert proc.stdout is not None
         assert proc.stdout.readline() == "held\n"
         with pytest.raises(worktree_proof.ProofRefusedError, match="another cycle"):
             proof_cycle.run_cycle(repo, me=ME, runners=fake.runners(), emit=[].append)
     finally:
+        assert proc.stdin is not None
         proc.stdin.close()
         proc.wait(timeout=10)
+        assert proc.stdout is not None
         proc.stdout.close()
     assert fake.calls == []
 
@@ -984,7 +988,7 @@ def test_the_cycle_refuses_while_another_process_holds_the_lock(repo, fake):
 def test_the_cycle_refuses_a_tree_that_is_no_proof_tree(repo, fake):
     runners = fake.runners()
     runners.is_proof = lambda _t: False
-    out = []
+    out: list[Any] = []
     rc = proof_cycle.run_cycle(repo, me=ME, runners=runners, emit=out.append)
     assert rc == 1
     assert "no proof tree" in out[0]
@@ -1036,7 +1040,7 @@ class FakeRun:
     def __call__(self, argv, **kw):
         self.calls.append((list(argv), kw))
         sink = kw.get("stdout")
-        if self.text and hasattr(sink, "write"):
+        if self.text and sink is not None and hasattr(sink, "write"):
             sink.write(self.text)
 
         class Done:
@@ -1263,7 +1267,7 @@ def test_a_bench_box_refreshes_the_bench_allowlist_before_its_record(tmp_path, m
 def test_a_non_bench_box_runs_no_allowlist_refresh(tmp_path, monkeypatch):
     run = FakeRun()
     monkeypatch.setattr(proof_cycle.subprocess, "run", run)
-    box = proof_cycle.LiveBox(PLAN_A, "bbbb0001", "hostinger", "status", "m1", None)
+    box = proof_cycle.LiveBox(PLAN_A, "bbbb0001", "hostinger", "status", "m1", cast("Any", None))
     proof_cycle.run_record(tmp_path / "console-proof", tmp_path / "console", box, ME)
     assert [c[0][2] for c in run.calls] == ["rediacc_ci.ops.live_proof"]
 
@@ -1324,7 +1328,7 @@ def test_the_real_freeze_and_bound_check_drive_the_cycle(repo):
     runners.is_proof = worktree_proof.is_proof_tree
     runners.fresh = worktree_proof.assert_fresh
     runners.snapshot = worktree_proof.read_snapshot
-    out = []
+    out: list[Any] = []
     rc = proof_cycle.run_cycle(repo, me=ME, targets=["hostinger"], runners=runners, emit=out.append)
     assert rc == 0, out
     tip = git(repo, "rev-parse", "HEAD")
@@ -1345,7 +1349,7 @@ def test_pr_head_reaches_the_freeze_and_the_resync(repo, fake):
     runners = fake.runners()
     runners.freeze = freeze
     fake.stale = 1
-    out = []
+    out: list[Any] = []
     rc = proof_cycle.run_cycle(
         repo, me=ME, targets=["hostinger"], pr_head="42", runners=runners, emit=out.append
     )
@@ -1378,7 +1382,7 @@ def test_the_real_freeze_admits_a_pr_head_150_behind(repo):
     runners.is_proof = worktree_proof.is_proof_tree
     runners.fresh = fresh
     runners.snapshot = worktree_proof.read_snapshot
-    out = []
+    out: list[Any] = []
     rc = proof_cycle.run_cycle(
         repo, me=ME, targets=["hostinger"], pr_head="42", runners=runners, emit=out.append
     )
@@ -1607,9 +1611,11 @@ def test_the_vm_step_reports_its_own_refusal_when_the_receipt_check_passed(repo,
 
 
 def test_the_real_receipt_reader_is_vm_checks(monkeypatch):
-    seen = []
+    seen: list[Any] = []
     monkeypatch.setattr(
-        vm_check, "backup_receipt_admits", lambda _root, tree: seen.append(tree) or (True, "ok")
+        vm_check,
+        "backup_receipt_admits",
+        lambda _root, tree: cast("Any", seen).append(tree) or (True, "ok"),
     )
     assert proof_cycle.backup_receipt("/x", "T1") == (True, "ok")
     assert seen == ["T1"]
@@ -1631,7 +1637,7 @@ def _reap(*procs):
 
 
 def test_a_process_a_lane_started_in_the_tree_is_stopped_after_the_cycle(repo, fake):
-    started = []
+    started: list[Any] = []
     orig = fake.deploy
 
     def deploy(tree, kind):
@@ -1668,7 +1674,7 @@ def test_a_sigterm_after_the_stack_started_stops_it_and_ends_the_cycle(repo, fak
 
     fake.deploy = deploy
     previous = signal.signal(signal.SIGTERM, outer)
-    out = []
+    out: list[Any] = []
     try:
         with pytest.raises(proof_cycle.CycleSignalledError) as caught:
             proof_cycle.run_cycle(
@@ -1730,7 +1736,7 @@ def test_a_lane_that_raises_still_gets_its_children_stopped(repo, fake):
 
 def test_a_process_that_survives_both_signals_fails_the_cycle_and_is_named(repo, fake, monkeypatch):
     """Review f7e06044.1: a survivor is reported on its own line and turns a green cycle red."""
-    started = []
+    started: list[Any] = []
     orig = fake.deploy
 
     def deploy(tree, kind):
@@ -1750,7 +1756,7 @@ def test_a_process_that_survives_both_signals_fails_the_cycle_and_is_named(repo,
 
 
 def test_a_signal_that_fails_with_eperm_is_a_survivor_not_a_silent_pass(repo, fake, monkeypatch):
-    started = []
+    started: list[Any] = []
     orig = fake.deploy
 
     def deploy(tree, kind):
@@ -1775,7 +1781,7 @@ def test_a_signal_that_fails_with_eperm_is_a_survivor_not_a_silent_pass(repo, fa
 
 
 def test_control_a_stopped_process_leaves_the_rc_alone(repo, fake):
-    started = []
+    started: list[Any] = []
     orig = fake.deploy
 
     def deploy(tree, kind):
@@ -1888,7 +1894,7 @@ def test_an_empty_pr_head_reaches_the_freeze_instead_of_being_dropped(repo, fake
 
     runners = fake.runners()
     runners.freeze = freeze
-    out = []
+    out: list[Any] = []
     rc = proof_cycle.run_cycle(
         repo, me=ME, targets=["hostinger"], pr_head="", runners=runners, emit=out.append
     )
@@ -1908,7 +1914,7 @@ def test_no_pr_head_freezes_without_the_keyword(repo, fake):
 
     runners = fake.runners()
     runners.freeze = freeze
-    out = []
+    out: list[Any] = []
     rc = proof_cycle.run_cycle(repo, me=ME, targets=["hostinger"], runners=runners, emit=out.append)
     assert rc == 0, out
     assert seen == [None]
@@ -1956,7 +1962,7 @@ def test_help_and_docstring_state_the_red_vm_rule():
     """Reviews 5e73978e.1 and .2: the usage text names the unknown-need skip and run_target's docstring the red-vm split."""
     flat = " ".join(proof_cycle.CYCLE_HELP.split())
     assert "unknown or malformed" in flat
-    doc = " ".join(proof_cycle.run_target.__doc__.split())
+    doc = " ".join((proof_cycle.run_target.__doc__ or "").split())
     assert "vm_red_split" in doc
     # The rule itself, not only the name: every need that still runs on a red vm is named, and the rest is said to be skipped.
     for need in proof_cycle.VM_FREE_NEEDS:
