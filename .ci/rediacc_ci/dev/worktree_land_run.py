@@ -3112,9 +3112,9 @@ class GateCommands(NamedTuple):
 
 # scripts/ci-runner/quick-clone.ts LAND_BASE_UNAVAILABLE_EXIT: the pinned copy could not be set up and nothing ran.
 PINNED_UNAVAILABLE = 75
-# Read at call time, so a test of a caller (`worktree_lease`) plants its own.
 # The batch's gate runs (the base, the cycle, the blame halving) take ci:quick's CPU share in the heavy pool (`REDIACC_SCOPE_CPU_WEIGHT`, read by lease_weight.py), so a landing is not starved by the lease runs beside it.
 CPU_WEIGHT_PREFIX = "REDIACC_SCOPE_CPU_WEIGHT=1000 "
+# Read at call time, so a test of a caller (`worktree_lease`) plants its own.
 GATES = GateCommands(
     only=CPU_WEIGHT_PREFIX + "npm run ci --",
     pinned=CPU_WEIGHT_PREFIX
@@ -4940,7 +4940,7 @@ def _land_batch_locked(leases, me, run, **kw):
             _names(cycle.unjudged),
         )
     )
-    # 5. Who lands: a new red belongs to the leases whose paths select its gate; one blamed on two or more is then halved over their landed heads (`land_confirm.confirm`), which keeps the first lease at whose head the gate reads red.
+    # 5. Who lands: a new red belongs to the leases whose paths select its gate; one blamed on two or more is then halved over their landed heads (`land_confirm.confirm`), which keeps the first lease at whose head the gate reads red, when the runner names a pinned form and every blamed head is on HEAD's history; a gate that fails either goes to the solo runs instead (`land_confirm._halvable`).
     outcome = land_delta.settle(delta, cycle, gates.selects, accept_red, causes, own=own)
     outcome, own, blame_selects = land_confirm.confirm(
         gates, lock, before, landed, delta, cycle, outcome, own, accept_red, causes, findings
