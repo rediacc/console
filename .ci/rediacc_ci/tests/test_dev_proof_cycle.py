@@ -2662,3 +2662,19 @@ def test_signer_proof_takes_the_environment_answer_on_bench_only(monkeypatch):
     """Control for review ae863a99.2."""
     monkeypatch.setenv(proof.PROTECTED_STOP_ASKED_ENV, ASKED_STOP)
     assert proof.parse(["signer"]).protected_stop_asked is None
+
+
+def test_cycle_without_the_flag_ignores_an_exported_stop_answer(monkeypatch, tmp_path):
+    """Control for review d39fb85c.4: the help says the guard holds the boxes without the flag."""
+    monkeypatch.setenv(proof.PROTECTED_STOP_ASKED_ENV, ASKED_STOP)
+    seen = {}
+
+    def fake_run_cycle(*_a, **_k):
+        seen["child"] = proof_cycle._env(tmp_path).get(proof.PROTECTED_STOP_ASKED_ENV)
+        return 0
+
+    monkeypatch.setattr(proof_cycle, "run_cycle", fake_run_cycle)
+    monkeypatch.setattr(paths, "repo_root", lambda: tmp_path)
+    assert proof_cycle.cmd_cycle(["--me", ME]) == 0
+    assert seen["child"] is None
+    assert os.environ[proof.PROTECTED_STOP_ASKED_ENV] == ASKED_STOP

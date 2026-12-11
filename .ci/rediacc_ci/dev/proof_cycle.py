@@ -1925,6 +1925,9 @@ def cmd_cycle(args, runners=None):
     before = os.environ.get(env_name)
     if asked:
         os.environ[env_name] = asked
+    else:
+        # Only the flag carries an answer: one exported in the operator's shell never reaches the cycle's signer steps.
+        os.environ.pop(env_name, None)
     try:
         return run_cycle(paths.repo_root(), runners=runners, **opts)
     except (CycleRefusedError, worktree_proof.ProofRefusedError) as exc:
