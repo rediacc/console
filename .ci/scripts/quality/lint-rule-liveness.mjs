@@ -719,6 +719,28 @@ const BIOME_PLUGIN_FIXTURES = [
     message: INLINE_STYLE_MESSAGE,
   },
   {
+    // The hatch admits an object only when EVERY property is geometry (review finding 6f270f65.3): one geometry key beside a color key is refused, and so are a non-literal value and a spread.
+    plugin: 'no-inline-style-prop',
+    file: 'private/account/web/src/pages/__biome_plugin_liveness_inline_style_mixed.tsx',
+    mode: 'create',
+    code: 'export const BiomePluginLivenessMixedStyle = (p: { w: string }) => <div style={{ width: p.w, color: "red" }} />;\n',
+    message: INLINE_STYLE_MESSAGE,
+  },
+  {
+    plugin: 'no-inline-style-prop',
+    file: 'private/account/web/src/pages/__biome_plugin_liveness_inline_style_var.tsx',
+    mode: 'create',
+    code: 'export const BiomePluginLivenessVarStyle = (p: { s: object }) => <div style={p.s} />;\n',
+    message: INLINE_STYLE_MESSAGE,
+  },
+  {
+    plugin: 'no-inline-style-prop',
+    file: 'private/account/web/src/pages/__biome_plugin_liveness_inline_style_spread.tsx',
+    mode: 'create',
+    code: 'export const BiomePluginLivenessSpreadStyle = (p: { s: object }) => <div style={{ ...p.s }} />;\n',
+    message: INLINE_STYLE_MESSAGE,
+  },
+  {
     plugin: 'no-raw-table',
     file: 'private/account/web/src/pages/__biome_plugin_liveness_raw_table.tsx',
     mode: 'create',
@@ -749,6 +771,23 @@ const BIOME_PLUGIN_FIXTURES = [
     message: 'Raw <button> in the account portal. Use Button from components/ui/button.tsx.',
   },
   {
+    // Deliberately wider than a literal `<input type="checkbox">` (review finding 6f270f65.4): a conditional that can render a native checkbox fires (the components/ai/chat/QuestionCard.tsx shape), and so does a wrapper element given type checkbox.
+    plugin: 'no-raw-checkbox',
+    file: 'private/account/web/src/pages/__biome_plugin_liveness_raw_checkbox_cond.tsx',
+    mode: 'create',
+    code: 'export const BiomePluginLivenessCondCheckbox = (p: { m: boolean }) => <input type={p.m ? "checkbox" : "radio"} />;\n',
+    message:
+      'Raw checkbox in the account portal. Use the shared Checkbox primitive (components/ui/checkbox.tsx, PLAN-settings-ui-components.md SU4), or Switch from components/ui/switch.tsx for an on/off setting.',
+  },
+  {
+    plugin: 'no-raw-checkbox',
+    file: 'private/account/web/src/pages/__biome_plugin_liveness_raw_checkbox_wrapper.tsx',
+    mode: 'create',
+    code: 'declare const Input: (p: { type: string }) => null;\nexport const BiomePluginLivenessWrapperCheckbox = () => <Input type="checkbox" />;\n',
+    message:
+      'Raw checkbox in the account portal. Use the shared Checkbox primitive (components/ui/checkbox.tsx, PLAN-settings-ui-components.md SU4), or Switch from components/ui/switch.tsx for an on/off setting.',
+  },
+  {
     plugin: 'no-exported-type-alias',
     file: 'scripts/__biome_plugin_liveness_exported_alias.ts',
     mode: 'create',
@@ -774,6 +813,23 @@ const BIOME_PLUGIN_SILENT_FIXTURES = [
     mode: 'create',
     code: 'export const BiomePluginSilentInlineGeometry = (p: { w: string }) => <div style={{ width: p.w }} />;\n',
     message: INLINE_STYLE_MESSAGE,
+  },
+  {
+    // Several geometry properties together are still the hatch (6f270f65.3).
+    plugin: 'no-inline-style-prop',
+    file: 'private/account/web/src/pages/__biome_plugin_silent_inline_geometry_multi.tsx',
+    mode: 'create',
+    code: 'export const BiomePluginSilentMultiGeometry = (p: { w: string }) => <div style={{ width: p.w, height: 4, transform: "none", gridColumn: "1 / 3" }} />;\n',
+    message: INLINE_STYLE_MESSAGE,
+  },
+  {
+    // A non-checkbox `type` is not a raw checkbox (6f270f65.4).
+    plugin: 'no-raw-checkbox',
+    file: 'private/account/web/src/pages/__biome_plugin_silent_raw_radio.tsx',
+    mode: 'create',
+    code: 'export const BiomePluginSilentRadio = () => <input type="radio" />;\n',
+    message:
+      'Raw checkbox in the account portal. Use the shared Checkbox primitive (components/ui/checkbox.tsx, PLAN-settings-ui-components.md SU4), or Switch from components/ui/switch.tsx for an on/off setting.',
   },
   {
     // The raw-element plugins exclude the primitives themselves (components/ui/** in biome.json).
