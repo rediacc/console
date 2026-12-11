@@ -564,3 +564,34 @@ def test_a_dependency_the_land_reader_reads_as_landed_holds_nothing_back(tmp_pat
         run, "lease_unlanded", lambda _live, _id: [(dep, _git(dep, "rev-parse", "HEAD"))]
     )
     assert len(run._tree_unlanded(tmp_path, dep)) == 1
+
+
+def test_the_real_land_reader_claims_only_the_repairs_still_to_land(tmp_path):
+    """Review a6d93bac.2: no stand-in for the reader; `worktree_land_run.lease_unlanded` runs `worktree_lease._repo_plan` against a real main checkout whose branch holds one pick of the lease under `-x`."""
+    live = tmp_path / "live"
+    live.mkdir()
+    _git(live, "init", "-q", "-b", "dev")
+    (live / "f").write_text("0\n")
+    _git(live, "add", "f")
+    _git(live, "commit", "-q", "-m", "base")
+    base = _git(live, "rev-parse", "HEAD")
+    tree = tmp_path / "lease"
+    _git(live, "worktree", "add", "-q", "--detach", str(tree))
+    (tree / "f").write_text("1\n")
+    _git(tree, "commit", "-q", "-am", "fix: landed\n\nLand-Repair: family:landed\n")
+    landed = _git(tree, "rev-parse", "HEAD")
+    (tree / "g").write_text("1\n")
+    _git(tree, "add", "g")
+    _git(tree, "commit", "-q", "-m", "fix: open\n\nLand-Repair: family:open\n")
+    still = _git(tree, "rev-parse", "HEAD")
+    common = live / ".git"
+    (common / lq.RECORD_DIR).mkdir()
+    (common / lq.RECORD_DIR / "a-1.json").write_text(
+        json.dumps({"id": "a-1", "path": str(tree), "base": {".": base}}), encoding="utf-8"
+    )
+    assert lq.lease_repair_trailers(common, ["a-1"]) == {"family:landed", "family:open"}, (
+        "control: with nothing landed, both commits still have to land"
+    )
+    _git(live, "cherry-pick", "-x", landed)
+    assert [sha for _tree, sha in lq._still_unlanded(common, "a-1")] == [still]
+    assert lq.lease_repair_trailers(common, ["a-1"]) == {"family:open"}
