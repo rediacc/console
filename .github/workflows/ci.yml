@@ -2172,7 +2172,7 @@ jobs:
     # `CI Complete` reports success while a release-state assertion failed on
     # main. It is soft-required, because it legitimately skips on every PR
     # (it is gated on push-to-main plus a release channel).
-    needs: [duplicate-run, initialize, plan-groups, label-guide, run-sh-tests, quality, review-gate, build-docker, build-devcontainer, build-docker-fast, build-cli, package-tests, check-release-state, cd-preflight, stage-artifacts-release, stage-artifacts, validate-install, validate-promote, tests, elite-run-test, ops-tests, windows-lane, update-flow-test, deploy-preview, smoke-test-preview, breakpoint-lifecycle, e2e-dependency-probe]
+    needs: [duplicate-run, initialize, plan-groups, label-guide, run-sh-tests, quality, review-gate, build-docker, build-devcontainer, build-docker-fast, build-cli, package-tests, check-release-state, cd-preflight, stage-artifacts-release, stage-artifacts, validate-install, validate-promote, tests, elite-run-test, ops-tests, windows-lane, update-flow-test, deploy-preview, smoke-test-preview, breakpoint-lifecycle, e2e-dependency-probe, trace-rotation]
     timeout-minutes: 5
     # Job-level permissions REPLACE the workflow defaults, so contents and
     # packages are restated. actions: read is for the shadow reconciliation
@@ -2232,6 +2232,7 @@ jobs:
           RESULT_SMOKE_TEST_PREVIEW: ${{ needs.smoke-test-preview.result }}
           RESULT_BREAKPOINT_LIFECYCLE: ${{ needs.breakpoint-lifecycle.result }}
           RESULT_E2E_DEPENDENCY_PROBE: ${{ needs.e2e-dependency-probe.result }}
+          RESULT_TRACE_ROTATION: ${{ needs.trace-rotation.result }}
 
       # SHADOW reconciliation, and it runs AFTER the real gate above on
       # purpose: this must never influence the verdict, only observe it.
@@ -2545,3 +2546,44 @@ jobs:
           esac
           PYTHONPATH=.ci python3 -m rediacc_ci.release.ops_health_post --post-state "$state" \
             --source ci-weekly --detail "Console CI weekly: CI Complete ${CI_COMPLETE_RESULT:-none}, $WEEKLY_RUN_URL"
+
+  # ============================================================================
+  # TRACE ROTATION: the weekly full check:ci-gate-paths-honest judgment
+  # (PLAN-ciquick-cpu W3.3). The quality-i18n step judges only the gates a pull
+  # request changed; this job runs the full rotation (`--rotation auto` deals
+  # one third of the traced gates by the UTC day of the year, `--mode both` adds
+  # the sparse-tree pass over the ten costliest) on the scheduled run, and on a
+  # dispatch, which the header above makes schedule-equivalent and guards to
+  # main. ci-drift.yml, which the plan named, was retired in 24c9f6ba16. Not in
+  # ci-complete's needs: it reports its own verdict on the weekly run, like
+  # report-schedule, and a pull request never runs it.
+  # ============================================================================
+  trace-rotation:
+    name: Trace rotation
+    runs-on: ubuntu-latest
+    needs: [initialize]
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    if: always() && needs.initialize.result == 'success' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The trace ledger and the history-reading gates need commits and trees, never a historical file's content (see quality-branch).
+          fetch-depth: 0
+          filter: blob:none
+
+      - id: setup
+        uses: ./.github/actions/setup-workspace
+        with:
+          build-packages: 'true'
+
+      - name: Trace every gate of today's rotation bucket
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq strace
+          npm run build:cli
+          npm run build:www
+          npx tsx scripts/ci-runner/trace-honest.ts --rotation auto --mode both --sparse-top 10
+        env:
+          # REQUIRED: build:www fetches the latest release from the GitHub API and throws when unauthenticated calls hit the shared per-IP cap. `github.token` is injected automatically and is read-only.
+          GITHUB_TOKEN: ${{ github.token }}

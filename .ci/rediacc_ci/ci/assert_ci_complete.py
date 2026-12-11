@@ -69,6 +69,8 @@ SOFT_REQUIRED = (
     "BREAKPOINT_LIFECYCLE",
     "CHECK_RELEASE_STATE",
     "E2E_DEPENDENCY_PROBE",
+    # The weekly trace rotation (PLAN-ciquick-cpu W3.3); it runs on the schedule and a dispatch only, so it skips on every pull request and push.
+    "TRACE_ROTATION",
     # cd-preflight runs on push-to-main and same-repo PRs only; a fork PR and the nightly skip it.
     "CD_PREFLIGHT",
     # The top-level `plan-groups` job (operator rulings 2026-12-05, merge groups R3/D4). Soft here, so a push, a schedule or a dispatch (where the job reads no PR) forgives a skip; `tiers()` lifts it to HARD on a pull_request. It lives in this tuple so `ci_job_aggregation` check 4 still pairs it with its `RESULT_PLAN_GROUPS` env var.
