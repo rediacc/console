@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import json
+import subprocess
 import time
 from typing import Any
 
 import pytest
 
 from rediacc_ci.dev import land_queue as lq
+from rediacc_ci.dev import worktree_land_run as run
 
 # The real refresh, read before the autouse fixture below replaces it for every other test.
 REAL_REFRESH = lq.default_refresh
@@ -510,3 +512,55 @@ def test_control_edc404a_a_landed_lease_still_leaves_the_queue(common):
     assert "d778be9d-1066" not in listed
     assert "d778be9d-1089" not in listed
     assert {"d778be9d-1081", "d778be9d-1093"} <= set(listed)
+
+
+# ---- a landed lease holds nothing back and claims no repair (worklist a43284ad)
+
+
+def _git(cwd, *args):
+    return subprocess.run(
+        ["git", "-C", str(cwd), "-c", "user.name=t", "-c", "user.email=t@t", *args],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
+
+
+def _repair_tree(tmp_path):
+    tree = tmp_path / "lease"
+    tree.mkdir()
+    _git(tree, "init", "-q")
+    (tree / "f").write_text("0\n")
+    _git(tree, "add", "f")
+    _git(tree, "commit", "-q", "-m", "base")
+    base = _git(tree, "rev-parse", "HEAD")
+    (tree / "f").write_text("1\n")
+    _git(tree, "commit", "-q", "-am", "fix: x\n\nLand-Repair: family:ci-gate\n")
+    return tree, base, _git(tree, "rev-parse", "HEAD")
+
+
+def test_the_repair_areas_of_a_landed_commit_are_not_claimed(common, tmp_path, monkeypatch):
+    tree, base, sha = _repair_tree(tmp_path)
+    _write = (common / lq.RECORD_DIR / "a-1.json").write_text
+    _write(json.dumps({"path": str(tree), "base": {".": base}}), encoding="utf-8")
+    monkeypatch.setattr(lq, "_still_unlanded", lambda _c, _i: [])
+    assert lq.lease_repair_trailers(common, ["a-1"]) == set()
+    monkeypatch.setattr(lq, "_still_unlanded", lambda _c, _i: [(tree, sha)])
+    assert lq.lease_repair_trailers(common, ["a-1"]) == {"family:ci-gate"}
+
+
+def test_a_dependency_the_land_reader_reads_as_landed_holds_nothing_back(tmp_path, monkeypatch):
+    tree, _base, _sha = _repair_tree(tmp_path)
+    dep = tmp_path / run.WORKTREES_REL / "dep"
+    dep.parent.mkdir(parents=True)
+    tree.rename(dep)
+    live = tmp_path / "live"
+    live.mkdir()
+    _git(live, "init", "-q")
+    # The plain history still calls the lease's commit unlanded (a rewritten twin landed under another sha); `land` reads it as landed.
+    monkeypatch.setattr(run, "lease_unlanded", lambda _live, _id: [])
+    assert run._tree_unlanded(tmp_path, dep) == []
+    monkeypatch.setattr(
+        run, "lease_unlanded", lambda _live, _id: [(dep, _git(dep, "rev-parse", "HEAD"))]
+    )
+    assert len(run._tree_unlanded(tmp_path, dep)) == 1

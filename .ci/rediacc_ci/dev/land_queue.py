@@ -246,6 +246,14 @@ def lease_tree_bases(common, lease_id):
     return tree, bases
 
 
+def _still_unlanded(common, lease_id):
+    """`worktree_land_run.lease_unlanded` for the main checkout `common` belongs to, or None when `common` is no checkout's `.git` or the reader cannot say."""
+    common = pathlib.Path(common)
+    if common.name != ".git":
+        return None
+    return worktree_land_run.lease_unlanded(common.parent, lease_id)
+
+
 def lease_repair_trailers(common, ids):
     """The `Land-Repair:` areas the unlanded commits of the leases `ids` carry, read from each lease's record (its tree and per-repo base) with `git log <base>..HEAD`. A lease with no record, or a record naming no tree or base, carries none here (its batch refuses it by name); a record or log that cannot be read raises RuntimeError, so an enqueue never guesses an entry is no repair."""
     areas = set()
@@ -254,6 +262,22 @@ def lease_repair_trailers(common, ids):
         if found is None:
             continue  # no tree to read; the batch refuses the lease by name
         tree, bases = found
+        named = _still_unlanded(common, lease_id)
+        if named is not None:
+            # Only a commit the lease still has to land can repair an area: the trailers of picks that already landed (a lease that carried repairs for other areas on its way) are no reason to start this entry first (worklist a43284ad: entry 1326 of landed lease 808 claimed family:ci-gate and family:ci-gen).
+            for repo_tree, sha in named:
+                out = git_bounded.run(
+                    ["git", "-C", str(repo_tree), "log", "-1", "--format=%B", sha],
+                    capture_output=True,
+                    text=True,
+                )
+                if out.returncode != 0:
+                    raise RuntimeError(
+                        "git log %s in %s failed: %s"
+                        % (sha[:12], repo_tree, git_bounded.stderr_text(out))
+                    )
+                areas.update(worktree_land_run.LAND_REPAIR_RE.findall(out.stdout))
+            continue
         for repo, base in sorted(bases.items()):
             out = git_bounded.run(
                 ["git", "-C", str(tree / repo), "log", "--format=%B", "%s..HEAD" % base],

@@ -3543,8 +3543,29 @@ def _preflight(leases, paths_of, run):
 # `Depends-On-Lease: <id>` and `Land-Group: <name>` trailers of a lease's commits; `land_delta.hold_linked` decides from them, and the two readers below supply what it cannot see: the leases outside the batch.
 
 
+def lease_unlanded(live, lease_id):
+    """`[(repo tree, sha)]` the lease still has to land, read by the reader `land` itself picks with (`worktree_lease._repo_plan`: the Stop hook's patch-id and `-x` reading of the head and the pin against the live tip, superseded rows included), or None when the lease has no record under `<live>/.git/rediacc-worktrees/` or that reader cannot say (the caller then reads the plain history). One definition for the queue's `Depends-On-Lease` check and the enqueue's `Land-Repair:` areas: a lease whose picks landed under rewritten shas (a refresh or a conflict resolution after the pick) holds nothing here, as `land` reads it (worklist a43284ad: lease 808 held three leases deferred for good)."""
+    wl = importlib.import_module("rediacc_ci.dev.worktree_lease")
+    root = pathlib.Path(live)
+    record_path = root / ".git" / wl.RECORD_DIR / ("%s.json" % lease_id)
+    try:
+        record = json.loads(record_path.read_text(encoding="utf-8"))
+        found = []
+        for key in [*sorted(k for k in record.get("base", {}) if k != "."), "."]:
+            plan = wl._repo_plan(root, record, key)
+            if plan is not None:
+                tree, _tip, shas = plan
+                found.extend((tree, sha) for sha in shas)
+        return found
+    except (OSError, ValueError, AttributeError, TypeError, RuntimeError, wl.LeaseRefusedError):
+        return None
+
+
 def _tree_unlanded(live, tree):
-    """The messages of the commits a lease tree holds that the live checkout does not: per repository (the console, then each submodule the tree has checked out), every commit of the tree's HEAD that is not on the live HEAD and that no `-x` line there names. A tree or a repository git cannot read holds nothing here."""
+    """The messages of the commits a lease tree still has to land: `lease_unlanded` when the lease has a record, else per repository (the console, then each submodule the tree has checked out) every commit of the tree's HEAD that is not on the live HEAD and that no `-x` line there names. A tree or a repository git cannot read holds nothing here."""
+    named = lease_unlanded(live, pathlib.Path(tree).name)
+    if named is not None:
+        return [git(repo, "log", "-1", "--format=%B", sha).stdout for repo, sha in named]
     listed = git(live, "config", "-f", ".gitmodules", "--get-regexp", r"^submodule\..*\.path$")
     subs = [line.split(None, 1)[1] for line in listed.stdout.splitlines() if " " in line]
     found: list[str] = []
