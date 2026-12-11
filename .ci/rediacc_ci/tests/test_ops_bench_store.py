@@ -825,3 +825,43 @@ def test_main_reexecutes_under_the_region_login_profile(monkeypatch):
 def test_main_refuses_another_bench_login_profile(monkeypatch):
     monkeypatch.setenv("REDIACC_BWS_PROFILES", "bench-login-eu")
     assert bench_store.main(["status", "--region", "us"], run=lambda _a, _e: 0) == 2
+
+
+class BoundApi:
+    """A session bound to one org, like the account server's: a store-info naming another org is 403 ORG_SESSION_MISMATCH until POST /portal/org/switch re-binds it."""
+
+    def __init__(self, bound, stores):
+        self.org_id = bound
+        self.bound = bound
+        self.stores = stores
+
+    def post(self, route, body=None):
+        if route.endswith("/org/switch"):
+            self.bound = body["orgId"]
+            return 200, {}
+        return 404, {}
+
+    def get(self, route):
+        org = route.split("orgId=", 1)[1]
+        if org != self.bound:
+            return 403, {"error": "not bound", "code": "ORG_SESSION_MISMATCH"}
+        store = self.stores.get(org)
+        return 200, ({"configured": True, "storeId": store} if store else {"configured": False})
+
+
+def test_store_of_rebinds_the_session_to_a_second_org():
+    """2026-12-11: GET /configs/store-info for any org but the bound one answered 403 ORG_SESSION_MISMATCH."""
+    api = BoundApi("org-one", {"org-one": "store-1", "org-two": "store-2"})
+    assert bench_store.store_of(api, "org-one") == "store-1"
+    assert bench_store.store_of(api, "org-two") == "store-2"
+    assert bench_store.store_of(api, "org-one") == "store-1"
+
+
+def test_candidates_reads_every_org_not_only_the_bound_one(monkeypatch):
+    api = BoundApi("org-one", {"org-one": "store-1", "org-two": "store-2"})
+    monkeypatch.setattr(
+        bench_store,
+        "list_orgs",
+        lambda _a: [{"id": "org-one", "name": "a"}, {"id": "org-two", "name": "b"}],
+    )
+    assert [c[2] for c in bench_store.candidates(api, None)] == ["store-1", "store-2"]

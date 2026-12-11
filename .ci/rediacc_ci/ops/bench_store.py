@@ -294,8 +294,21 @@ def list_orgs(account: login_bench.Poster) -> list[dict]:
     return [o for o in orgs if isinstance(o, dict) and isinstance(o.get("id"), str)]
 
 
+def bind_org(account: login_bench.Poster, org_id: str) -> None:
+    """Re-bind `account`'s session to `org_id` when it is bound to another or to an unknown one; a poster with no `org_id` attribute is left as it is."""
+    if not hasattr(account, "org_id") or account.org_id == org_id:
+        return
+    status, _ = account.post(ORG_API + "switch", {"orgId": org_id})
+    if status != 200:
+        raise LoginError(
+            "POST /portal/org/switch for org %s answered HTTP %d" % (cut(org_id), status)
+        )
+    account.org_id = org_id
+
+
 def store_of(account: login_bench.Poster, org_id: str) -> str | None:
-    """The store id of `org_id`, None when the org has no store."""
+    """The store id of `org_id`, None when the org has no store. A session is bound to one org and a route naming another answers 403 ORG_SESSION_MISMATCH, so the session is re-bound to `org_id` first (POST /portal/org/switch)."""
+    bind_org(account, org_id)
     status, answer = account.get(CONFIGS_API + "store-info?orgId=" + quote(org_id))
     if status != 200:
         raise LoginError(
