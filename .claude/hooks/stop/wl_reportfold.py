@@ -18,6 +18,7 @@ import hashlib
 import pathlib
 import re
 import subprocess
+from typing import Any
 
 import wl_core as C
 import wl_leasehelp as LH
@@ -169,7 +170,8 @@ def extract(text, root, verify=None, agent_id=""):
     leases = list(dict.fromkeys(LEASE_RE.findall(text)))
     not_shas = {x.split("-", 1)[0] for x in leases}
     aid = str(agent_id or "")
-    shas, unverified = [], []
+    shas: list[Any] = []
+    unverified: list[Any] = []
     for tok in _sha_candidates(text):
         if tok in not_shas or (aid and (tok.startswith(aid) or aid.startswith(tok))):
             continue
@@ -288,7 +290,7 @@ def fold_report(
             % (me8, b[:ITEM_TEXT_MAX], DEDUP_MARK % h, str(agent_id)[:17])
         )
     added = S.add_items(worklist, me8, texts, root=root) if texts else []
-    ancestor_errors = []
+    ancestor_errors: list[Any] = []
     rid, own = find_item(fold, me8, agent_id, transcript, ancestor_errors)
     action = "none"
     if rid:
