@@ -294,9 +294,10 @@ export function renderedIdentifiers(rel: string, raw: string): IdentScan {
     const stop = next.exec(src)?.index ?? -1;
     if (stop < 0) continue;
     const text = src.slice(end + 1, stop);
-    // Code, not text: a run that OPENS with code punctuation (a generic's call `<T>(x)`, a column
-    // definition's `</span>,`) or carries `;`, `=` or `=>`. Parentheses inside prose stay text
-    // (review d38dc677.1); prose that opens with a comma or a parenthesis is the price, said out loud.
+    // Code, not text: a run that OPENS with code punctuation (one of `, ( ) ] } : ? & | .`: a
+    // generic's call `<T>(x)`, a column definition's `</span>,`), or carries `;`, `=` or `=>`.
+    // A call is never a token (CAMEL_TOKEN refuses a name glued to `(`). Parentheses inside prose
+    // stay text (review d38dc677.1); prose that opens with one of those characters is the price, pinned by the KNOWN-GAP controls.
     if (!/\S/.test(text) || /[;=]/.test(text) || /^\s*[,()\]}:?&|.]/.test(text)) continue;
     if (!/^(?:<\/?[A-Za-z]|\{)/.test(src.slice(stop, stop + 3))) continue;
     out.texts++;
@@ -554,6 +555,21 @@ function controls(): ControlCase[] {
       '',
     ],
     ['SILENT: an identifier in a comment', ident('// <span>allowGrandRepos</span>\n'), ''],
+    [
+      'SILENT: a call after a closed element is not a token (CAMEL_TOKEN refuses a name before `(`)',
+      ident('const y = <span>a</span> + getAllowGrandRepos(x) <b>c</b>;'),
+      '',
+    ],
+    [
+      'KNOWN-GAP: prose that opens with a parenthesis is read as code and missed',
+      ident('const P = () => <p>(allowGrandRepos is off)</p>;'),
+      '',
+    ],
+    [
+      'KNOWN-GAP: prose that opens with a dot is read as code and missed',
+      ident('const P = () => <p>.allowGrandRepos</p>;'),
+      '',
+    ],
     ['SILENT: mixed-case brands', ident('const P = () => <p>macOS and iOS</p>;'), ''],
   ];
   const identOut: ControlCase[] = identCases.map(([name, got, want]) => ({
