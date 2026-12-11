@@ -176,22 +176,29 @@ export function leaseBase(common: string, root: string): string {
   return base;
 }
 
+/**
+ * The ref the change set is read against: `base` when given, else a lease's own base (its record, else the merge-base with the main checkout), else undefined for the working tree against HEAD.
+ * The pytest selector takes the same ref, so a lease never reads the whole branch as changed.
+ */
+export function resolveBase(base?: string, root: string = REPO_ROOT): string | undefined {
+  if (base) return base;
+  const git = (args: string[]): string => gitIn(root, args);
+  const gitDir = git(['rev-parse', '--git-dir']).trim();
+  const commonDir = git(['rev-parse', '--git-common-dir']).trim();
+  if (gitDir === commonDir) return undefined;
+  const common = path.resolve(root, commonDir);
+  const recorded = leaseBase(common, root);
+  if (recorded) return recorded;
+  // No lease record: the main checkout is the parent of the common git dir.
+  // A failed read must stop the run: a silent fall back to HEAD would drop the lease's own commits from the change set.
+  const tip = git(['-C', path.dirname(common), 'rev-parse', 'HEAD']).trim();
+  return git(['merge-base', 'HEAD', tip]).trim();
+}
+
 /** The changed paths of the lease or the working tree, deleted files left out; a submodule gitlink is expanded into the files changed inside it. */
 export function changedFiles(base?: string, root: string = REPO_ROOT): string[] {
   const git = (args: string[]): string => gitIn(root, args);
-  const inLease =
-    git(['rev-parse', '--git-dir']).trim() !== git(['rev-parse', '--git-common-dir']).trim();
-  let from = base;
-  if (!from && inLease) {
-    const common = path.resolve(root, git(['rev-parse', '--git-common-dir']).trim());
-    from = leaseBase(common, root);
-    if (!from) {
-      // No lease record: the main checkout is the parent of the common git dir.
-      // A failed read must stop the run: a silent fall back to HEAD would drop the lease's own commits from the change set.
-      const tip = git(['-C', path.dirname(common), 'rev-parse', 'HEAD']).trim();
-      from = git(['merge-base', 'HEAD', tip]).trim();
-    }
-  }
+  const from = resolveBase(base, root);
   const set = new Set(lines(git(['diff', '--name-only', '--diff-filter=d', from ?? 'HEAD'])));
   for (const f of lines(git(['ls-files', '--others', '--exclude-standard']))) set.add(f);
   // A gitlink path carries no file a step can map: replace it with what changed inside the submodule.
@@ -211,7 +218,10 @@ interface Result {
   skipped?: boolean;
 }
 
-/** The closing line and exit code: OK only when every step ran and passed; a skipped step makes it PARTIAL, never OK. */
+/**
+ * The closing line and exit code: OK only when every step ran and passed; a skipped step makes it PARTIAL, never OK.
+ * A run in which every step was skipped ran nothing, so it is NOTHING RAN with rc 1: the writer's `FLOOR verify-changed rc=<n>` line (read by `wl_planbox.parse_floor` / `floor_missing`, which treats any rc other than 0 as missing floor evidence) then cannot read green.
+ */
 export function summarize(results: readonly Pick<Result, 'rc' | 'skipped'>[]): {
   line: string;
   rc: number;
@@ -219,6 +229,11 @@ export function summarize(results: readonly Pick<Result, 'rc' | 'skipped'>[]): {
   const bad = results.filter((r) => r.rc !== 0).length;
   const skipped = results.filter((r) => r.skipped).length;
   if (bad > 0) return { line: `verify: FAILED (${bad} step(s))`, rc: 1 };
+  if (results.length > 0 && skipped === results.length)
+    return {
+      line: `verify: NOTHING RAN (all ${skipped} step(s) skipped); name the unit's own acceptance check`,
+      rc: 1,
+    };
   if (skipped > 0)
     return {
       line: `verify: PARTIAL (${skipped} step(s) skipped, nothing ran for them; name their own acceptance check)`,
@@ -236,9 +251,41 @@ function run(cmd: string, args: string[], cwd: string, env?: NodeJS.ProcessEnv):
   return r.status ?? 1;
 }
 
+/** The pytest command: the repo's own uv-tools pytest (this tree's cache, else the main checkout's), else `python3 -m pytest`; a lease drops the `addopts` that name xdist's `--dist`. */
+export function pytestCommand(
+  files: readonly string[],
+  root: string = REPO_ROOT,
+  exists: (p: string) => boolean = fs.existsSync
+): { cmd: string; args: string[] } {
+  const rel = path.join('.ci', 'cache', 'toolchain', 'uv-tools', 'bin', 'pytest');
+  const candidates = [path.join(root, rel)];
+  try {
+    const common = path.resolve(root, gitIn(root, ['rev-parse', '--git-common-dir']).trim());
+    candidates.push(path.join(path.dirname(common), rel));
+  } catch {
+    // not a git tree: the root's own cache is the only candidate
+  }
+  const bin = candidates.find((c) => exists(c));
+  const tail = ['-q', ...(isLeaseRoot(root) ? ['-o', 'addopts='] : []), ...files];
+  return bin ? { cmd: bin, args: tail } : { cmd: 'python3', args: ['-m', 'pytest', ...tail] };
+}
+
+function isLeaseRoot(root: string): boolean {
+  try {
+    return (
+      gitIn(root, ['rev-parse', '--git-dir']).trim() !==
+      gitIn(root, ['rev-parse', '--git-common-dir']).trim()
+    );
+  } catch {
+    return false;
+  }
+}
+
 function runPytest(base?: string): Omit<Result, 'label' | 'ms'> {
   const env = { ...process.env, PYTHONPATH: '.ci' };
-  const args = ['-m', 'rediacc_ci.pytest_impact', '--json', ...(base ? ['--base', base] : [])];
+  // The selector gets the same base the change set was read against, so a lease is judged on its own commits.
+  const from = resolveBase(base);
+  const args = ['-m', 'rediacc_ci.pytest_impact', '--json', ...(from ? ['--base', from] : [])];
   const sel = spawnSync('python3', args, {
     cwd: REPO_ROOT,
     encoding: 'utf8',
@@ -260,9 +307,8 @@ function runPytest(base?: string): Omit<Result, 'label' | 'ms'> {
       note: `SKIPPED: selector says FULL (${out.reason}); CI runs the whole suite`,
     };
   if (out.files.length === 0) return { rc: 0, note: 'no test file selected' };
-  const rc = run('python3', ['-m', 'pytest', '-q', ...out.files], REPO_ROOT, {
-    PYTHONPATH: '.ci',
-  });
+  const { cmd, args: pargs } = pytestCommand(out.files);
+  const rc = run(cmd, pargs, REPO_ROOT, { PYTHONPATH: '.ci' });
   return { rc, note: `${out.files.length} file(s)` };
 }
 
