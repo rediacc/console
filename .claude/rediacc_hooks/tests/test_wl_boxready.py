@@ -1033,3 +1033,20 @@ def test_a_hold_covers_a_box_that_joined_its_cluster_after_the_round(tmp_path, m
     assert "PLAN-g.md#%s" % y1 not in got, got
     assert "PLAN-h.md#%s" % x2 in got, got
     assert "PLAN-h.md#%s" % x3 in got, got
+
+
+def test_a_land_worker_tracks_its_box_and_an_unknown_worker_does_not():
+    """2026-12-11: built boxes whose items wait on a landing (`worker:land:<lease>`) were reported as idle capacity on every stop, because only a live agent counted as tracking."""
+    items = [
+        {"id": "a1", "state": ">", "worker": "land:d778be9d-1387", "text": "PLAN-x SU8c 16fbea01"},
+        {"id": "a2", "state": ">", "worker": "abc123", "text": "live agent"},
+        {"id": "a3", "state": ">", "worker": "gone999", "text": "dead agent"},
+        {"id": "a4", "state": " ", "worker": "land:d778be9d-1", "text": "open, not in flight"},
+    ]
+    got = [r["id"] for r in B.tracking_items(items, ["abc123"])]
+    assert got == ["a1", "a2"], got
+
+
+def test_control_without_land_workers_only_live_agents_track():
+    items = [{"id": "b1", "state": ">", "worker": "gone999", "text": "dead agent"}]
+    assert B.tracking_items(items, ["abc123"]) == []
