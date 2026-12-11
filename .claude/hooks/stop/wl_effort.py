@@ -165,7 +165,7 @@ def _loop_heads(arg, node, parents, assigned):
     if not isinstance(arg, ast.Name):
         return []
     up = parents.get(node)
-    names = []
+    names: list[str | None] = []
     while up is not None:
         if isinstance(up, ast.For):
             if isinstance(up.target, ast.Name):
