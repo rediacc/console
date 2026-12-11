@@ -22,4 +22,4 @@ Body-Sig: 77b84e510290eaf9
 Anchor: in-diff
 Claim: The new NAME_USE and MEMBER_OF skip branches in _runs_git_phrase add no test row in this commit: the test-file diff only changes the mutation plant for the git-word condition, so no case such as `{ worktree: 1 }`, `worktree.add(x)` or `snap.worktree` beside a git call is shown to be allowed now.
 Class: missing-control-test
-Resolution: open
+Resolution: fixed 2e8dea494cc905f143d26682baf3fa40068fb15a | d778be9d 2026-12-11T10:56:31Z
