@@ -1,5 +1,44 @@
 {
   "version": 1,
+  "track": "portal-first",
+  "portalRows": [
+    {
+      "id": "two-factor",
+      "labelKey": "checklist.rows.two-factor",
+      "route": "/account/settings/security",
+      "source": "setup-status",
+      "blocksOthers": false
+    },
+    {
+      "id": "encrypted-config",
+      "labelKey": "checklist.rows.encrypted-config",
+      "route": "/account/config-setup",
+      "source": "setup-status",
+      "blocksOthers": true
+    },
+    {
+      "id": "machine",
+      "labelKey": "checklist.rows.machine",
+      "route": "/account/console/ai",
+      "source": "config-resources",
+      "requires": "encrypted-config"
+    },
+    {
+      "id": "repository",
+      "labelKey": "checklist.rows.repository",
+      "route": "/account/console/ai",
+      "source": "config-resources",
+      "requires": "encrypted-config"
+    },
+    {
+      "id": "second-admin",
+      "labelKey": "checklist.rows.second-admin",
+      "route": "/account/team",
+      "source": "setup-status",
+      "advice": true
+    }
+  ],
+  "cliTrack": "steps",
   "steps": [
     {
       "id": "install-cli",
