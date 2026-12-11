@@ -1905,7 +1905,7 @@ _CONTINUATION = re.compile(r"^(?:also|and|plus|as well as|likewise)\b", re.IGNOR
 
 
 def _join_continuations(sentences):
-    joined = []
+    joined: list[str] = []
     for sentence in sentences:
         # Only the continuation of an excluded sentence joins it; one that follows a claim stands alone, so its own exclusion wording drops it and not the claim (review 9bd407d7.1).
         if joined and _CONTINUATION.match(sentence) and _EXCLUSION_WORDING.search(joined[-1]):
@@ -3300,7 +3300,7 @@ def red_resume_notes(events):
     import calendar
     import time
 
-    out = {}
+    out: dict[Any, Any] = {}
     for ev in events or []:
         if not isinstance(ev, dict) or ev.get("ev") != "lease":
             continue
@@ -3634,7 +3634,7 @@ def resume_author_stop_rows(event, session_id, root, items):
     deferred = lq.deferred_leases(common)
     landed = collected_landed(common)
     head = (pathlib.Path(gitdir) / "HEAD").read_text(encoding="utf-8").strip()
-    findings = []
+    findings: list[Any] = []
     if head.startswith("ref: refs/heads/") and landed:
         folder = wl_review.branch_dir(root, head[len("ref: refs/heads/") :])
         # The findings the `commit-review` block holds the stop on (at or above `block_at`, or of a class blocking at any severity); an advisory one rides the per-commit review note.
@@ -3732,9 +3732,10 @@ def red_unowned_rows(common, items, repairs=None, confirm_lines=None):
         if wl_writersnow.repair_carried(items, area, carried):
             continue
         slug = re.sub(r"[^A-Za-z0-9._-]+", "-", area).strip("-") or "area"
-        brief = pathlib.Path(common) / RED_BRIEFS_DIR / ("%s.md" % slug)
+        brief_path = pathlib.Path(common) / RED_BRIEFS_DIR / ("%s.md" % slug)
+        brief: pathlib.Path | None = brief_path
         try:
-            fields = _red_brief_fields(brief.read_text(encoding="utf-8", errors="replace"))
+            fields = _red_brief_fields(brief_path.read_text(encoding="utf-8", errors="replace"))
         except FileNotFoundError:
             brief, fields = None, {}
         gates = sorted(by_area[area])
