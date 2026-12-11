@@ -2010,10 +2010,13 @@ def _generate(plan, run, ctx, before, messages):
         if held:
             run.step("generate", 1, "uncommitted input(s) in the checkout")
             run.emit(
-                "stop: generate: uncommitted generator input(s) %s; nothing more was regenerated%s"
+                "stop: generate: uncommitted generator input(s) %s; %s not regenerated%s"
                 % (
                     " ".join(held),
-                    ", and the outputs already moved stay uncommitted: %s" % " ".join(moved)
+                    ", ".join(a["id"] for a in due),
+                    # Review 75aa50c5.2: a later round stops after earlier rounds moved outputs; this step commits none of them, and the batch's `clean generated` step commits what is left, so the consumers named above stay stale until the recovery line runs.
+                    ", and the outputs earlier rounds moved are not committed by this step (the batch's clean step commits them; the generators named here are still owed): %s"
+                    % " ".join(moved)
                     if moved
                     else "",
                 )
@@ -2079,7 +2082,8 @@ def _generate(plan, run, ctx, before, messages):
         run.emit(
             "stop: the regenerated outputs %s are left uncommitted" % " ".join(moved)
             if moved
-            else "stop: the gen-docs regions moved after the picks are left uncommitted"
+            # Review 75aa50c5.3: with no registry output moved, the closing gen-docs pass or its commit failed; the step line above names which, and nothing here shows the regions moved.
+            else "stop: the closing gen-docs pass did not commit (the step line above names the failure); whatever it left in the checkout is uncommitted"
         )
         return False
     return True

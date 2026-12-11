@@ -2784,6 +2784,26 @@ def test_batch_generate_fails_a_cascade_that_never_settles(repo, tmp_path):
     ), lines
 
 
+def test_batch_generate_stops_in_a_later_round_on_a_dirty_cascaded_input(repo, tmp_path):
+    """Review 75aa50c5.2: a dirty input of an artifact the cascade reaches only in round two stops the step after round one moved an output; the stop names that output, and the batch's lines say where it went."""
+    cascade_fixture(repo)
+    _write(repo, "mid/other.txt", "editor\n")
+    gates, _runs = fake_gates(tmp_path)
+    one = batch_lease(repo, "l1", {"src/in.txt": "lease\n"})
+    rc, lines = land_batch([one[0]], gates=gates)
+    assert rc != 0, lines
+    assert "step generate first rc=0 0s" in lines, lines
+    assert not any(line.startswith("step generate second") for line in lines), lines
+    assert (
+        "stop: generate: uncommitted generator input(s) mid/other.txt; second not regenerated, and the outputs earlier rounds moved are not committed by this step (the batch's clean step commits them; the generators named here are still owed): mid/feed.txt"
+        in lines
+    ), lines
+    recovery = [line for line in lines if "copy.py mid/feed.txt out/doc.txt" in line]
+    assert recovery, "the recovery line names the consumer's generator: %s" % lines
+    assert "clean: committed the generated output(s) the batch left: mid/feed.txt" in lines, lines
+    assert (repo / "mid/other.txt").read_text() == "editor\n", "the dirty input is never touched"
+
+
 def test_control_a_consumer_run_after_its_producer_runs_once(repo, tmp_path):
     """Control for review 75aa50c5.1: with the producer already run, the consumer reads its fresh output and is not run again."""
     cascade_fixture(repo)
@@ -6600,6 +6620,25 @@ def test_control_a_closing_gen_docs_that_moves_nothing_commits_nothing(repo):
     assert rc == 0, lines
     assert "step gen-docs before commit generated rc=0 0s" in lines, lines
     assert sh(repo, "rev-list", "--count", "%s..HEAD" % head) == "1", "only the pick landed"
+
+
+def test_a_failing_closing_gen_docs_with_no_output_moved_claims_no_moved_region(repo):
+    """Review 75aa50c5.3: the stop line said the gen-docs regions moved when the closing pass failed before establishing that."""
+    registry_fixture(repo)
+    _gen_entry(repo)
+    message = boxed_message("Land-Check: true\n")
+    sha = lease_commit(repo, {"code.txt": "b\n"}, message)
+    broken = (sys.executable, "-c", "import sys; sys.exit(4)")
+    rc, lines = land_all(repo, [sha], Calls(repo), messages={sha: message}, gen_cmd=broken)
+    assert rc != 0, lines
+    assert any(line.startswith("step gen-docs before commit generated rc=4") for line in lines), (
+        lines
+    )
+    assert (
+        "stop: the closing gen-docs pass did not commit (the step line above names the failure); whatever it left in the checkout is uncommitted"
+        in lines
+    ), lines
+    assert not any("regions moved" in line for line in lines), lines
 
 
 def test_7e880f59_a_failing_gen_docs_stops_by_name_and_stages_nothing(repo):
