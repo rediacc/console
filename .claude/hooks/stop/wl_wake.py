@@ -151,7 +151,7 @@ def extend(me: str, holder: dict, requested_until: float) -> dict:
 
 def join(me: str, holder: dict, limit: float | None = None) -> float:
     """Wait for the live timer `holder` to exit, so a duplicate start leaves when the timer does and not before (the harness wakes the session on any exit). Returns the epoch it stopped waiting.
-    The wait ends when the timer's pid is gone, or the lock no longer names it (released or replaced), or the lock's current `until` plus JOIN_GRACE_S has passed, or the epoch `limit` has (the duplicate's own harness deadline: the harness kills a start that outlives its Bash timeout, and that exit would wake the session just as an early return does, so the duplicate leaves on its own terms before it). `until` is re-read each poll, so a later extend lengthens the wait as it lengthens the timer."""
+    The wait ends when the timer's pid is gone, or the lock no longer names it (released or replaced), or the lock's current `until` plus JOIN_GRACE_S has passed, or the epoch `limit` has (main passes the duplicate's own harness deadline less a 60 s margin: the harness kills a start that outlives its Bash timeout, and that exit would wake the session just as an early return does, so the duplicate leaves on its own terms, a minute before it). `until` is re-read each poll, so a later extend lengthens the wait as it lengthens the timer."""
     pid = holder.get("pid")
     until = float(holder.get("until") or 0)
     while True:

@@ -136,7 +136,11 @@ try:
         t0 = time.time()
         W.join(ME, json.loads(W.lock_path(ME).read_text(encoding="utf-8")), limit=t0 + 1.0)
         secs = time.time() - t0
-        ck("join returned at its own limit, not the holder's until", secs < 5.0, "%.2f s" % secs)
+        ck(
+            "join returned at its own limit (>= 0.9 s, < 5 s), not early and not at the holder's until",
+            0.9 <= secs < 5.0,
+            "%.2f s" % secs,
+        )
 finally:
     if holder is not None and holder.poll() is None:
         holder.kill()
