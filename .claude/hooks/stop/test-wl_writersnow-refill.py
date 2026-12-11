@@ -13,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 import types
+from typing import Any, cast
 
 HERE = pathlib.Path(__file__).resolve().parent
 
@@ -381,11 +382,13 @@ class Patched:
         self._set(W, "promoted_open", lambda _root: 40)
         self._set(W, "promoted_done_sigs", lambda _root: {"c1c1c1c1"})
         self._set(W, "promoted_open_sigs", lambda _root: set())
-        self._set(WA, "vmcheck_admits_push", lambda root: VM_ASKED.append(root) or False)
+        self._set(
+            WA, "vmcheck_admits_push", lambda root: cast("Any", VM_ASKED.append)(root) or False
+        )
         self._set(
             wl_boxready,
             "vmcheck_admits",
-            lambda *_a, **_k: WHOLE_TIER_ASKED.append(_a) or False,
+            lambda *_a, **_k: cast("Any", WHOLE_TIER_ASKED.append)(_a) or False,
         )
         self._set(W, "mem_available_gb", lambda: None)
         self._set(W, "live_agent_ids", lambda _root, _session, _ids: {LIVE})
@@ -1194,8 +1197,11 @@ def staffing_source_cases(tmp):
     asked: list = []
     rows = plant(tmp)
     with (
-        Mutant("live_agent_ids", lambda _root, _session, ids: asked.append(set(ids)) or {LIVE}),
-        Mutant("bound_sigs", lambda _root, items: asked.append(len(items)) or set()),
+        Mutant(
+            "live_agent_ids",
+            lambda _root, _session, ids: cast("Any", asked.append)(set(ids)) or {LIVE},
+        ),
+        Mutant("bound_sigs", lambda _root, items: cast("Any", asked.append)(len(items)) or set()),
     ):
         got = W.capacity(
             rows,
@@ -1214,7 +1220,7 @@ def staffing_source_cases(tmp):
     check("and the live agent's item staffs", free_ids(got), ["CL-A"])
 
     # `live_agent_ids` keeps the ids with a subagent meta of the session.
-    roster = importlib.import_module("wl_roster")
+    roster: Any = importlib.import_module("wl_roster")
     saved = (roster.session_subagents_dir, roster.load_metas)
     try:
         roster.session_subagents_dir = lambda _cwd, _sid: pathlib.Path(tmp)
@@ -1236,12 +1242,12 @@ def staffing_source_cases(tmp):
         roster.session_subagents_dir, roster.load_metas = saved
 
     # `bound_sigs` keeps the IN-FLIGHT rows only: a landed box waits for its tick, not a writer.
-    audit = importlib.import_module("wl_boxaudit")
+    audit: Any = importlib.import_module("wl_boxaudit")
     _items_seen: list = []
     saved_b = audit.bindings
     try:
         audit.bindings = lambda _root, items=(): (
-            _items_seen.append(items)
+            cast("Any", _items_seen.append)(items)
             or {
                 ("p.md", "b1b1b1b1"): {"state": audit.IN_FLIGHT, "sig": "b1b1b1b1"},
                 ("p.md", "a1a1a1a1"): {"state": audit.LANDED_AWAITING_TICK, "sig": "a1a1a1a1"},
@@ -1335,7 +1341,7 @@ def settled_ready_cases(tmp):
         sigs,
         ["1d1d1d1d", "2e2e2e2e", "9c9c9c9c"],
     )
-    classes = getattr(W, "survey_classes", lambda _t: {})(SETTLED_SURVEY)
+    classes: dict = getattr(W, "survey_classes", lambda _t: {})(SETTLED_SURVEY)
     check(
         "the section 1 classes are read per plan heading",
         (
