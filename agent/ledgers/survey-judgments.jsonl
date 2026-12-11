@@ -1009,3 +1009,5 @@
 {"at": "2026-12-11T19:07:52Z", "binding": "", "block": "825fa33b67fe544f", "by": "d778be9d", "class": "IN-LEASE", "evidence": "tracked as #fabddbf5 mutations-arms tip red", "plan": "seed", "sig": "S-80a9411517"}
 {"at": "2026-12-11T21:24:23Z", "binding": "", "block": "51603a050f66a4bc", "by": "d778be9d", "class": "IN-LEASE", "evidence": "tracked as #24501bfb after entry 1474", "plan": "seed", "sig": "S-03ae8b80a1"}
 {"at": "2026-12-11T21:24:24Z", "binding": "", "block": "7ef2261249fabad3", "by": "d778be9d", "class": "IN-LEASE", "evidence": "handover items fixed in 4a3236e2ef, lease 1455 entry 1477 (#8e1fc2e0)", "plan": "seed", "sig": "S-a484702dd4"}
+{"at": "2026-12-11T23:49:26Z", "binding": "", "block": "1b2579a057623e55", "by": "d778be9d", "class": "IN-LEASE", "evidence": "handover of a finished red-cluster writer, tracked as #101b7e78 and #d0fd0205", "plan": "seed", "sig": "S-12b2d55ae2"}
+{"at": "2026-12-11T23:49:27Z", "binding": "", "block": "a52ccd0a66a8da03", "by": "d778be9d", "class": "IN-LEASE", "evidence": "handover of a finished red-cluster writer, tracked as #101b7e78 and #d0fd0205", "plan": "seed", "sig": "S-ac606d1614"}
