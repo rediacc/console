@@ -1268,7 +1268,7 @@ def _blocked_suffix(rec, note):
         return ""
     per_ref = rec.get("blocked_notes") or {}
     fallback = str(rec.get("blocked_note", "")).strip()
-    groups = {}
+    groups: dict[str, list[str]] = {}
     for ref in refs:
         why = str(per_ref.get(ref) or fallback).strip()
         if why and why != note:
@@ -1291,7 +1291,7 @@ def brief_text(rec, cap=None):
     blocked = _blocked_suffix(rec, note)
     if cap and blocked:
         blocked = blocked[: cap // 3]
-    room = max(cap - len(blocked), 0) if cap else None
+    room = max(cap - len(blocked), 0) if cap else 0
     if not note or note == base or note in base:
         return (base[:room] if cap else base) + blocked
     if cap:
