@@ -421,6 +421,38 @@ def test_run_accepts_runs_each_command_in_the_accept_env(tmp_path, monkeypatch):
     assert "from-accept-env" in out.output
 
 
+def _stub_uv(tmp_path):
+    """A `uv` that records its argv, standing in for the real one."""
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    uv = bin_dir / "uv"
+    uv.write_text('#!/bin/sh\necho "UVARGS $*"\n')
+    uv.chmod(0o755)
+    return bin_dir
+
+
+def test_run_accepts_adds_xdist_to_a_uv_run_with_pytest_accept(tmp_path, monkeypatch):
+    """The repo's pytest addopts carry `--dist`, which needs pytest-xdist; `uv run --with pytest` alone exited 4 (worklist #37aeeea0)."""
+    bin_dir = _stub_uv(tmp_path)
+    monkeypatch.setattr(BJ, "accept_env", lambda _root: {"PATH": "%s:/usr/bin:/bin" % bin_dir})
+    cmd = "uv run --no-project --with pytest python -m pytest -q t.py"
+    (out,) = BJ.run_accepts(tmp_path, [cmd])
+    assert out.rc == 0
+    assert "--with pytest --with pytest-xdist python" in out.output
+    assert out.command == cmd
+
+
+def test_control_run_accepts_leaves_a_uv_accept_that_has_xdist_or_no_pytest(tmp_path, monkeypatch):
+    bin_dir = _stub_uv(tmp_path)
+    monkeypatch.setattr(BJ, "accept_env", lambda _root: {"PATH": "%s:/usr/bin:/bin" % bin_dir})
+    has = "uv run --with pytest --with pytest-xdist python -m pytest"
+    other = "uv run --with pytest-asyncio python -m x"
+    a, b = BJ.run_accepts(tmp_path, [has, other])
+    assert "UVARGS run --with pytest --with pytest-xdist python" in a.output
+    assert a.output.count("pytest-xdist") == 1
+    assert "UVARGS run --with pytest-asyncio python" in b.output
+
+
 CLI = wlfix.import_wl("wl_cli")
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
 

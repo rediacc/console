@@ -509,6 +509,13 @@ def accept_env(root):
     return env
 
 
+def with_xdist(command):
+    """`command` with `--with pytest-xdist` added after each `uv run ... --with pytest`, unless it already names pytest-xdist. The repo's pytest addopts (pyproject.toml) pass `--dist`, which only pytest-xdist knows, so a bare `uv run --with pytest python -m pytest` exited 4 (`unrecognized arguments: --dist`) and its box could never tick (worklist #37aeeea0). Every other command is returned unchanged."""
+    if "pytest-xdist" in command or not re.search(r"\buv\s+run\b", command):
+        return command
+    return re.sub(r"--with[ =]pytest(?![\w.-])", "--with pytest --with pytest-xdist", command)
+
+
 def run_accepts(root, commands, given=None, timeout_s=ACCEPT_TIMEOUT_S):
     """[Accept] for `commands`: the result in `given` ({command: (rc, output)}, what a landing's check step already ran) when it has one, else the command run here through `bash -c` in `root`, bounded by `timeout_s` (rc ACCEPT_TIMED_OUT past it)."""
     import wl_proc
@@ -522,7 +529,7 @@ def run_accepts(root, commands, given=None, timeout_s=ACCEPT_TIMEOUT_S):
             out.append(clip_accept(Accept(command=command, rc=int(rc), output=str(output or ""))))
             continue
         done = wl_proc.run(
-            ["bash", "-c", command],
+            ["bash", "-c", with_xdist(command)],
             timeout=int(timeout_s),
             cwd=str(root),
             env=accept_env(root),
