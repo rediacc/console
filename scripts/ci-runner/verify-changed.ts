@@ -1,12 +1,14 @@
 #!/usr/bin/env tsx
 /**
- * `npx tsx scripts/ci-runner/verify-changed.ts --changed [--base <ref>] [--dry-run]`: the one verify command for a unit of work.
+ * `npx tsx scripts/ci-runner/verify-changed.ts --changed [--base <ref>] [--timeout <s>] [--dry-run]`: the one verify command for a unit of work.
  *
  * WHY (agent/plans/PLAN-drain-throughput.md DT6, Design B). A writer used to assemble its own checks from three selectors and a typecheck, one command per step and several turns per unit. This maps the changed files to the three step kinds and runs them one after another (CPU stays low), one summary line per step, one exit code.
  *
  *   1. vitest: a changed `.ts`/`.tsx` file under a vitest package runs its sibling test (`__tests__/<name>.test.ts` or `<name>.test.ts`); a changed test runs itself; a file with no sibling falls back to `vitest related`.
- *   2. pytest: any changed `.py` runs the files `rediacc_ci.pytest_impact` selects (the existing selector, not a copy). A FULL verdict is printed and skipped, since the full suite is the CI backstop.
+ *   2. pytest: any changed `.py` runs the test files that import a changed file, import a module that imports it (one hop, never the transitive closure), or name it in their own literals; a changed test runs itself (`narrowPytest`). The import graph comes from `rediacc_ci.pytest_impact`'s map (run first so its cache is fresh), not a copy of its parser. Its own selection is the CI one and follows the transitive closure: one `.claude/hooks/stop` file reached 545 of 1292 test files through `wl_core`, which the CI selector calls FULL. Above PYTEST_CAP files the one-hop level is dropped; still above it the step says TOO BROAD, names the command to run, and is skipped. pytest runs through the repo's uv-tools pytest with the repo's addopts (`--dist loadgroup`) and `-n` workers; there is no `python3 -m pytest` fallback, since the system python has no pytest.
  *   3. typecheck: one `tsc --noEmit` per touched project, through an incremental buildinfo in CACHE_DIR (typecheck-incremental.ts). A package-less file touches no project.
+ *
+ * THE BOUND AND THE LOCK. The whole run has one deadline (`--timeout <s>`, default DEFAULT_TIMEOUT_S); every step runs under coreutils `timeout`, which signals the step's whole process group (xdist workers included), and a step that passes the deadline, or one never started because of it, ends the run as NOT FINISHED with rc 124. One run per tree: a lock in the tree's own git dir refuses a second copy while the first one's pid is alive.
  *
  * THE CHANGE SET. In a lease (the git dir differs from the common dir) it is the commit the lease was cut at, read from its record (`<common>/rediacc-worktrees/<id>.json`), against the working tree, so the lease's own commits count; only a lease with no record falls back to the merge-base of HEAD with the main checkout's HEAD, and a record that exists but cannot be read stops the run. In the main checkout it is the working tree against HEAD plus untracked files. `--base <ref>` overrides the base in both.
  */
@@ -161,7 +163,9 @@ export function leaseBase(common: string, root: string): string {
   const file = path.join(common, 'rediacc-worktrees', `${path.basename(root)}.json`);
   let base: unknown;
   try {
-    const record = JSON.parse(fs.readFileSync(file, 'utf8')) as { base?: Record<string, unknown> };
+    const record = JSON.parse(fs.readFileSync(file, 'utf8')) as {
+      base?: Record<string, unknown>;
+    };
     base = record.base?.['.'];
   } catch (err) {
     // Only a name that is truly absent is "no record"; a dangling symlink or an unsearchable directory is an unreadable one (review fdafb2f5.1).
@@ -216,18 +220,33 @@ interface Result {
   note?: string;
   /** The step ran nothing and says so; the summary may not call that verified. */
   skipped?: boolean;
+  /** The step passed the run's deadline, or was never started because of it. */
+  notFinished?: boolean;
 }
+
+/** The exit code of a run that passed its bound, the one coreutils `timeout` uses. */
+export const NOT_FINISHED_RC = 124;
 
 /**
  * The closing line and exit code: OK only when every step ran and passed; a skipped step makes it PARTIAL, never OK.
  * A run in which every step was skipped ran nothing, so it is NOTHING RAN with rc 1: the writer's `FLOOR verify-changed rc=<n>` line (read by `wl_planbox.parse_floor` / `floor_missing`, which treats any rc other than 0 as missing floor evidence) then cannot read green.
+ * A step that passed the deadline makes the run NOT FINISHED with rc 124, ahead of every other verdict: what it would have found is unknown.
  */
-export function summarize(results: readonly Pick<Result, 'rc' | 'skipped'>[]): {
+export function summarize(
+  results: readonly Pick<Result, 'rc' | 'skipped' | 'notFinished'>[],
+  boundS?: number
+): {
   line: string;
   rc: number;
 } {
-  const bad = results.filter((r) => r.rc !== 0).length;
+  const late = results.filter((r) => r.notFinished).length;
+  const bad = results.filter((r) => r.rc !== 0 && !r.notFinished).length;
   const skipped = results.filter((r) => r.skipped).length;
+  if (late > 0)
+    return {
+      line: `verify: NOT FINISHED (${late} step(s) passed the ${boundS ?? '?'}s bound or never started; ${bad} other step(s) failed); name the unit's own acceptance check`,
+      rc: NOT_FINISHED_RC,
+    };
   if (bad > 0) return { line: `verify: FAILED (${bad} step(s))`, rc: 1 };
   if (results.length > 0 && skipped === results.length)
     return {
@@ -242,21 +261,44 @@ export function summarize(results: readonly Pick<Result, 'rc' | 'skipped'>[]): {
   return { line: 'verify: OK', rc: 0 };
 }
 
-function run(cmd: string, args: string[], cwd: string, env?: NodeJS.ProcessEnv): number {
-  const r = spawnSync(cmd, args, {
+/** The whole run's default bound, in seconds: a writer's floor ends inside it with a verdict or with NOT FINISHED, never hangs. */
+export const DEFAULT_TIMEOUT_S = 600;
+
+/** Above this many selected test files the one-hop importers are dropped; above it again the pytest step is TOO BROAD. Measured 2026-12-11: hook tests run about 25 s each serially, so 60 files at 4 workers is about 6 minutes. */
+export const PYTEST_CAP = 60;
+
+/** One spawned step under the deadline: coreutils `timeout` signals the child's whole process group, so pytest's xdist workers and vitest's pool die with it. */
+export function runBounded(
+  cmd: string,
+  args: string[],
+  cwd: string,
+  deadline: number,
+  env?: NodeJS.ProcessEnv
+): { rc: number; timedOut: boolean } {
+  const left = Math.floor((deadline - Date.now()) / 1000);
+  if (left <= 0) return { rc: NOT_FINISHED_RC, timedOut: true };
+  const r = spawnSync('timeout', ['-k', '10', String(left), cmd, ...args], {
     cwd,
     stdio: 'inherit',
     env: { ...process.env, ...env },
+    timeout: (left + 30) * 1000,
   });
-  return r.status ?? 1;
+  const rc = r.status ?? 1;
+  // 124: the bound fired; 137: it fired and the -k KILL followed; a null status is spawnSync's own belt.
+  const timedOut = rc === 124 || rc === 137 || r.status === null;
+  return { rc: timedOut ? NOT_FINISHED_RC : rc, timedOut };
 }
 
-/** The pytest command: the repo's own uv-tools pytest (this tree's cache, else the main checkout's), else `python3 -m pytest`; a lease drops the `addopts` that name xdist's `--dist`. */
+/**
+ * The pytest command, or undefined when no repo pytest exists: the repo's own uv-tools pytest (this tree's cache, else the main checkout's), with the repo's addopts kept (`--dist loadgroup`, which XDIST_GROUP needs) and `-n <workers>`.
+ * There is no `python3 -m pytest` fallback: the system python has no pytest (`No module named pytest`, lease d778be9d-1423).
+ */
 export function pytestCommand(
   files: readonly string[],
   root: string = REPO_ROOT,
-  exists: (p: string) => boolean = fs.existsSync
-): { cmd: string; args: string[] } {
+  exists: (p: string) => boolean = fs.existsSync,
+  workers: number = pytestWorkers()
+): { cmd: string; args: string[] } | undefined {
   const rel = path.join('.ci', 'cache', 'toolchain', 'uv-tools', 'bin', 'pytest');
   const candidates = [path.join(root, rel)];
   try {
@@ -266,70 +308,262 @@ export function pytestCommand(
     // not a git tree: the root's own cache is the only candidate
   }
   const bin = candidates.find((c) => exists(c));
-  const tail = ['-q', ...(isLeaseRoot(root) ? ['-o', 'addopts='] : []), ...files];
-  return bin ? { cmd: bin, args: tail } : { cmd: 'python3', args: ['-m', 'pytest', ...tail] };
+  if (!bin) return undefined;
+  const n = Math.max(1, Math.min(workers, files.length));
+  return { cmd: bin, args: ['-q', '-n', String(n), ...files] };
 }
 
-function isLeaseRoot(root: string): boolean {
-  try {
-    return (
-      gitIn(root, ['rev-parse', '--git-dir']).trim() !==
-      gitIn(root, ['rev-parse', '--git-common-dir']).trim()
-    );
-  } catch {
-    return false;
+/** The xdist worker count: the lease's own worker cap (lease_weight.py sets VITEST_MAX_WORKERS=4 in a lease), else 4. */
+function pytestWorkers(): number {
+  const n = Number.parseInt(process.env.VITEST_MAX_WORKERS ?? '', 10);
+  return Number.isFinite(n) && n > 0 ? n : 4;
+}
+
+/** What one module of the pytest-impact map knows: the files it imports and, for a module under a test root, its string literals. */
+export interface ModuleFacts {
+  imports: readonly string[];
+  literals: readonly string[];
+}
+
+/** Whether one string literal of a test names FILE: its path, a path suffix of it, its basename, or its stem when the stem is shaped like a name (6+ characters with `_` or `-`, pytest_impact's `_stem_is_name`). */
+export function literalNames(literal: string, file: string): boolean {
+  const lit = literal.replace(/^\.\//, '').replace(/\/+$/, '');
+  if (!lit) return false;
+  if (lit === file || file.endsWith(`/${lit}`)) return true;
+  const stem = path.posix.basename(file).replace(/\.[^.]+$/, '');
+  return lit === stem && stem.length >= 6 && /[_-]/.test(stem);
+}
+
+export type Narrow =
+  | {
+      kind: 'files';
+      files: string[];
+      why: Record<string, string>;
+      level: string;
+    }
+  | { kind: 'too-broad'; count: number; file: string; own: string[] }
+  | { kind: 'none' };
+
+/**
+ * The narrow pytest selection for a change set (module docstring, step 2). `tests` are the map's test files, `facts` the per-module imports and literals.
+ * Level one: a changed test file, a test that imports a changed file, a test that names one, and a test that imports a direct importer of one. Above `cap`, level two drops the direct importers. Above `cap` again it is TOO BROAD, with the changed file that reaches the most tests and the tests named after it (`test_<stem>*.py`).
+ */
+export function narrowPytest(
+  changed: readonly string[],
+  tests: readonly string[],
+  facts: Readonly<Record<string, ModuleFacts>>,
+  cap: number = PYTEST_CAP
+): Narrow {
+  const testSet = new Set(tests);
+  const importsOf = (m: string): readonly string[] => facts[m]?.imports ?? [];
+  const direct = new Map<string, string>();
+  const hop = new Map<string, string>();
+  const perFile = new Map<string, number>();
+  for (const file of changed) {
+    const reached = new Set<string>();
+    if (testSet.has(file)) {
+      direct.set(file, 'changed test');
+      continue;
+    }
+    const importers = Object.keys(facts).filter((m) => m !== file && importsOf(m).includes(file));
+    const conftestDir =
+      path.posix.basename(file) === 'conftest.py' ? path.posix.dirname(file) : undefined;
+    for (const t of tests) {
+      let why: string | undefined;
+      if (importsOf(t).includes(file)) why = `imports ${file}`;
+      else if (
+        conftestDir !== undefined &&
+        (conftestDir === '.' || t.startsWith(`${conftestDir}/`))
+      )
+        why = `under ${file}`;
+      else if ((facts[t]?.literals ?? []).some((l) => literalNames(l, file))) why = `names ${file}`;
+      if (why) {
+        if (!direct.has(t)) direct.set(t, why);
+        reached.add(t);
+        continue;
+      }
+      const via = importers.find((m) => importsOf(t).includes(m));
+      if (via) {
+        if (!hop.has(t)) hop.set(t, `imports ${via}, which imports ${file}`);
+        reached.add(t);
+      }
+    }
+    perFile.set(file, reached.size);
   }
+  const pick = (m: Map<string, string>, level: string): Narrow => {
+    const files = [...m.keys()].sort((a, b) => a.localeCompare(b));
+    return { kind: 'files', files, why: Object.fromEntries(m), level };
+  };
+  const both = new Map([...hop, ...direct]);
+  if (both.size === 0) return { kind: 'none' };
+  if (both.size <= cap) return pick(both, 'importers and their importers');
+  if (direct.size > 0 && direct.size <= cap)
+    return pick(direct, 'direct importers only (one-hop level above the cap)');
+  const [file, count] = [...perFile].sort((a, b) => b[1] - a[1])[0] ?? ['', direct.size];
+  const stem = path.posix.basename(file).replace(/\.py$/, '');
+  const own = tests.filter((t) => {
+    const b = path.posix.basename(t);
+    return b === `test_${stem}.py` || b.startsWith(`test_${stem}_`);
+  });
+  return { kind: 'too-broad', count: Math.max(count, direct.size), file, own };
 }
 
-function runPytest(base?: string): Omit<Result, 'label' | 'ms'> {
-  const env = { ...process.env, PYTHONPATH: '.ci' };
-  // The selector gets the same base the change set was read against, so a lease is judged on its own commits.
+function readJson<T>(file: string): T {
+  return JSON.parse(fs.readFileSync(file, 'utf8')) as T;
+}
+
+function runPytest(
+  changed: readonly string[],
+  deadline: number,
+  base?: string
+): Omit<Result, 'label' | 'ms'> {
+  // The selector runs first so the map and the per-module facts it caches describe this tree; its own verdict is the CI one and is only reported.
   const from = resolveBase(base);
   const args = ['-m', 'rediacc_ci.pytest_impact', '--json', ...(from ? ['--base', from] : [])];
-  const sel = spawnSync('python3', args, {
+  const left = Math.floor((deadline - Date.now()) / 1000);
+  if (left <= 0)
+    return {
+      rc: NOT_FINISHED_RC,
+      notFinished: true,
+      note: 'not started: bound reached',
+    };
+  const sel = spawnSync('timeout', ['-k', '10', String(left), 'python3', ...args], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
-    env,
+    env: { ...process.env, PYTHONPATH: '.ci' },
+    maxBuffer: 64 * 1024 * 1024,
   });
+  if (sel.status === 124 || sel.status === 137)
+    return {
+      rc: NOT_FINISHED_RC,
+      notFinished: true,
+      note: 'the pytest-impact map build passed the bound',
+    };
   if (sel.status !== 0) {
     process.stderr.write(sel.stderr);
     return { rc: sel.status ?? 1, note: 'selector failed' };
   }
-  const out = JSON.parse(sel.stdout) as {
+  const ci = JSON.parse(sel.stdout) as {
     pytestScope: string;
     reason: string;
-    files: string[];
+    selected: number;
   };
-  if (out.pytestScope === 'full')
+  const ciNote = `CI selector: ${ci.pytestScope === 'full' ? `FULL (${ci.reason})` : `${ci.selected} file(s)`}`;
+  const cache = path.join(REPO_ROOT, '.ci', 'cache', 'pytest-impact');
+  let tests: string[];
+  let facts: Record<string, ModuleFacts>;
+  try {
+    tests = Object.keys(
+      readJson<{ tests: Record<string, unknown> }>(path.join(cache, 'map.json')).tests
+    );
+    facts = readJson<{ entries: Record<string, ModuleFacts> }>(
+      path.join(cache, 'facts.json')
+    ).entries;
+  } catch (err) {
+    return {
+      rc: 1,
+      note: `the pytest-impact cache cannot be read: ${(err as Error).message}`,
+    };
+  }
+  const narrow = narrowPytest(changed, tests, facts);
+  if (narrow.kind === 'none')
     return {
       rc: 0,
       skipped: true,
-      note: `SKIPPED: selector says FULL (${out.reason}); CI runs the whole suite`,
+      note: `no test imports or names the changed files; ${ciNote}`,
     };
-  if (out.files.length === 0) return { rc: 0, note: 'no test file selected' };
-  const { cmd, args: pargs } = pytestCommand(out.files);
-  const rc = run(cmd, pargs, REPO_ROOT, { PYTHONPATH: '.ci' });
-  return { rc, note: `${out.files.length} file(s)` };
+  if (narrow.kind === 'too-broad') {
+    const cmd = narrow.own.length
+      ? `python3 .ci/rediacc_ci/dev/lease_weight.py --heavy . .ci/cache/toolchain/uv-tools/bin/pytest -q -n 4 ${narrow.own.join(' ')}`
+      : `no test_${path.posix.basename(narrow.file, '.py')}*.py exists; name the unit's own acceptance test`;
+    return {
+      rc: 0,
+      skipped: true,
+      note: `SKIPPED: TOO BROAD: ${narrow.count} test files import or name ${narrow.file} directly (cap ${PYTEST_CAP}); run: ${cmd}; ${ciNote}`,
+    };
+  }
+  const command = pytestCommand(narrow.files);
+  if (!command)
+    return {
+      rc: 1,
+      note: 'no repo pytest at .ci/cache/toolchain/uv-tools/bin/pytest; run `bash .ci/bootstrap.sh`',
+    };
+  for (const f of narrow.files) process.stdout.write(`  pytest ${f} (${narrow.why[f]})\n`);
+  const r = runBounded(command.cmd, command.args, REPO_ROOT, deadline, {
+    PYTHONPATH: '.ci',
+  });
+  return {
+    rc: r.rc,
+    notFinished: r.timedOut,
+    note: `${narrow.files.length} file(s), ${narrow.level}; ${ciNote}`,
+  };
 }
 
-function execute(step: Step, base?: string): Omit<Result, 'label' | 'ms'> {
-  if (step.kind === 'vitest') return { rc: run('npx', step.args, path.join(REPO_ROOT, step.cwd)) };
-  if (step.kind === 'pytest') return runPytest(base);
-  fs.mkdirSync(CACHE_DIR, { recursive: true });
-  const info = cacheFile(step.config);
-  return {
-    rc: run(
+function execute(
+  step: Step,
+  changed: readonly string[],
+  deadline: number,
+  base?: string
+): Omit<Result, 'label' | 'ms'> {
+  if (Date.now() >= deadline)
+    return {
+      rc: NOT_FINISHED_RC,
+      notFinished: true,
+      note: 'not started: bound reached',
+    };
+  if (step.kind === 'pytest') return runPytest(changed, deadline, base);
+  let r: { rc: number; timedOut: boolean };
+  if (step.kind === 'vitest')
+    r = runBounded('npx', step.args, path.join(REPO_ROOT, step.cwd), deadline);
+  else {
+    fs.mkdirSync(CACHE_DIR, { recursive: true });
+    const info = cacheFile(step.config);
+    r = runBounded(
       'npx',
       ['tsc', '--noEmit', '--incremental', '--tsBuildInfoFile', info, '-p', step.config],
-      REPO_ROOT
-    ),
-  };
+      REPO_ROOT,
+      deadline
+    );
+  }
+  return { rc: r.rc, notFinished: r.timedOut };
+}
+
+/**
+ * Take the one-run-per-tree lock at FILE for PID: true when taken, else the pid that holds it. A lock whose holder is dead (`alive` false) is stale and is taken over.
+ * Two copies in one tree doubled the load and raced on the same caches (lease d778be9d-1423, two copies past 50 minutes).
+ */
+export function takeLock(
+  file: string,
+  pid: number,
+  alive: (pid: number) => boolean = pidAlive
+): true | number {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      fs.writeFileSync(file, `${pid}\n`, { flag: 'wx' });
+      return true;
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code !== 'EEXIST') throw err;
+      const holder = Number.parseInt(fs.readFileSync(file, 'utf8'), 10);
+      if (Number.isFinite(holder) && holder !== pid && alive(holder)) return holder;
+      fs.rmSync(file, { force: true });
+    }
+  }
+  return Number.parseInt(fs.readFileSync(file, 'utf8'), 10);
+}
+
+function pidAlive(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (err) {
+    return (err as NodeJS.ErrnoException).code === 'EPERM';
+  }
 }
 
 export function main(argv: string[]): number {
   if (!argv.includes('--changed')) {
     process.stderr.write(
-      'usage: npx tsx scripts/ci-runner/verify-changed.ts --changed [--base <ref>] [--dry-run]\n'
+      'usage: npx tsx scripts/ci-runner/verify-changed.ts --changed [--base <ref>] [--timeout <s>] [--dry-run]\n'
     );
     return 2;
   }
@@ -337,6 +571,12 @@ export function main(argv: string[]): number {
   const base = bi >= 0 ? argv[bi + 1] : undefined;
   if (bi >= 0 && !base) {
     process.stderr.write('--base needs a ref\n');
+    return 2;
+  }
+  const ti = argv.indexOf('--timeout');
+  const boundS = ti >= 0 ? Number(argv[ti + 1]) : DEFAULT_TIMEOUT_S;
+  if (!Number.isInteger(boundS) || boundS <= 0) {
+    process.stderr.write('--timeout needs a whole number of seconds above 0\n');
     return 2;
   }
   const changed = changedFiles(base);
@@ -354,19 +594,35 @@ export function main(argv: string[]): number {
     for (const s of steps) process.stdout.write(`  plan ${s.label}\n`);
     return 0;
   }
-  const results: Result[] = [];
-  for (const step of steps) {
-    const t0 = Date.now();
-    const r = execute(step, base);
-    results.push({ label: step.label, ms: Date.now() - t0, ...r });
-  }
-  for (const r of results)
-    process.stdout.write(
-      `verify: rc=${r.rc} ${(r.ms / 1000).toFixed(1)}s ${r.label}${r.note ? ` [${r.note}]` : ''}\n`
+  const lock = path.join(
+    gitIn(REPO_ROOT, ['rev-parse', '--absolute-git-dir']).trim(),
+    'verify-changed.lock'
+  );
+  const held = takeLock(lock, process.pid);
+  if (held !== true) {
+    process.stderr.write(
+      `verify: REFUSED: another verify-changed (pid ${held}) is running in this tree; wait for it, never start a second copy (${lock})\n`
     );
-  const sum = summarize(results);
-  process.stdout.write(`${sum.line}\n`);
-  return sum.rc;
+    return 1;
+  }
+  try {
+    const deadline = Date.now() + boundS * 1000;
+    const results: Result[] = [];
+    for (const step of steps) {
+      const t0 = Date.now();
+      const r = execute(step, changed, deadline, base);
+      results.push({ label: step.label, ms: Date.now() - t0, ...r });
+    }
+    for (const r of results)
+      process.stdout.write(
+        `verify: rc=${r.rc} ${(r.ms / 1000).toFixed(1)}s ${r.label}${r.notFinished ? ' NOT-FINISHED' : ''}${r.note ? ` [${r.note}]` : ''}\n`
+      );
+    const sum = summarize(results, boundS);
+    process.stdout.write(`${sum.line}\n`);
+    return sum.rc;
+  } finally {
+    fs.rmSync(lock, { force: true });
+  }
 }
 
 if (isEntryPoint(import.meta.filename)) process.exit(main(process.argv.slice(2)));
