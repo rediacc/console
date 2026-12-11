@@ -185,21 +185,17 @@ def preflight_lines(
     return lines
 
 
-def line_paths(line):
-    """The dirty paths a `preflight_lines` line names: what follows its prefix, with a submodule's ` (git status failed: ...)` note dropped. A line of no known prefix names none."""
-    for prefix in (OVERLAP_PREFIX, GENERATOR_PREFIX, SUBMODULE_PREFIX):
-        if line.startswith(prefix):
-            return re.sub(r" \([^)]*\)", "", line[len(prefix) :]).split()
-    return []
+def prose_words():
+    """The words of the three stop-line prefixes, which a reason written before `line_paths` existed carried beside the paths (`and between checkout dirty overlap picks: planned private/renet/go.sum the`)."""
+    return frozenset(
+        w for prefix in (OVERLAP_PREFIX, GENERATOR_PREFIX, SUBMODULE_PREFIX) for w in prefix.split()
+    )
 
 
 def path_tokens(text):
-    """The path-shaped words of `text`, in order: a word with a `/`, `.`, `_` or `-`, or a capital first letter (`Makefile`), made of path characters only. A reason written before `line_paths` existed carried the whole stop line, prose included (`and between checkout dirty overlap picks: planned private/renet/go.sum the`), and this keeps only `private/renet/go.sum` of it."""
-    return [
-        w
-        for w in text.split()
-        if _PATH_ARG.match(w) and (w[0].isupper() or any(c in w for c in "/._-"))
-    ]
+    """The words of `text` that are not stop-line prose (`prose_words`), in order. Any other word is kept, whatever characters it holds, as a plain `.split()` kept it."""
+    prose = prose_words()
+    return [w for w in text.split() if w not in prose]
 
 
 def dirty_submodules(root, submodule_paths):

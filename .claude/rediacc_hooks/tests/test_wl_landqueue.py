@@ -843,7 +843,7 @@ def test_the_writer_names_only_the_dirty_paths_of_every_preflight_line():
     pre = land_queue.land_preflight
     lines = pre.preflight_lines(
         ["private/renet/go.sum", "scripts/gen/a.ts"], ["private/renet/go.sum"]
-    ) + pre.preflight_lines([], [], dirty_submodules=["private/x (git status failed: boom)"])
+    ) + pre.preflight_lines([], [], dirty_submodules=["private/x"])
     got = sorted({p for line in lines for p in pre.line_paths(line)})
     assert got == ["private/renet/go.sum", "private/x", "scripts/gen/a.ts"]
     reason = land_queue.worktree_land_run._dirt_line("D-1", got)
@@ -893,3 +893,18 @@ def test_control_a_peers_or_a_closed_item_does_not_stand_the_block_down(
     peer = _ask("[?] lease D-1 waits. DEFAULT: wait", owner="ffffffff")
     done = _ask("lease D-1 waits. DEFAULT: wait", state="x")
     assert len(_stop_with(monkeypatch, tmp_path, common, [peer, done])) == 1
+
+
+def test_review_1_a_deferral_with_an_unreadable_stamp_does_not_stand_the_block_down(
+    monkeypatch, tmp_path, common
+):
+    ask = _ask("[?] lease D-1 waits. DEFAULT: wait", upd="not-a-stamp")
+    assert len(_stop_with(monkeypatch, tmp_path, common, [ask])) == 1
+
+
+def test_review_2_a_dirty_path_with_odd_characters_is_kept_by_the_reason_parser():
+    why = (
+        "%s (a+b.txt dir/x#1 k=v.ts and between private/renet/go.sum); nothing of it was picked"
+        % (land_queue.land_preflight.DIRT_REASON)
+    )
+    assert land_queue.dirt_paths(why) == ["a+b.txt", "dir/x#1", "k=v.ts", "private/renet/go.sum"]

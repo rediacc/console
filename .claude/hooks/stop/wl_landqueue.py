@@ -414,7 +414,9 @@ def asked_about(found, items, session_id, window_min=None, age_min=None):
     for rec in items or ():
         if rec.get("state") != "?" or not wl_core.owned_by_me(rec.get("owner"), session_id):
             continue
-        if (age_min(rec.get("upd", "")) or 0) >= window_min:
+        age = age_min(rec.get("upd", ""))
+        # An unreadable stamp is no open window: `dirt_split` also reads an age nobody can read as an old one.
+        if age is None or age >= window_min:
             continue
         text = " ".join(str(rec.get(k) or "") for k in ("text", "lastnote"))
         words = set(re.findall(r"[\w./@-]+", text))
