@@ -63,7 +63,14 @@ from typing import Any
 from rediacc_ci import log, paths, proc
 from rediacc_ci.ci import gate_model
 from rediacc_ci.core import gh_retry
-from rediacc_ci.dev import git_bounded, land_delta, land_preflight, land_wait, worktree_land_run
+from rediacc_ci.dev import (
+    git_bounded,
+    land_delta,
+    land_groups,
+    land_preflight,
+    land_wait,
+    worktree_land_run,
+)
 
 QUEUE = "rediacc-land-queue.jsonl"
 QUEUE_LOCK = "rediacc-land-queue.lock"
@@ -1186,13 +1193,51 @@ def _next_entry(common, on_empty=None, idle=None, linger=None):
 _FOLD_ONLY = ("state", "batch_rc", "rc", "why")
 
 
+def lease_group_inputs(common, ids):
+    """`(paths_of, links)` for `land_groups.groups`: each lease's changed paths (`lease_paths`) and its `Depends-On-Lease` and `Land-Group` trailers (`land_delta.link_of` over the messages of its commits since its base). A lease with no record, or whose record or git cannot be read, has no entry in `paths_of` and counts as area-less."""
+    paths_of, links = {}, {}
+    for lease_id in ids:
+        try:
+            found = lease_paths(common, lease_id)
+            if not found:
+                continue
+            tree, bases = lease_tree_bases(common, lease_id)
+            messages = []
+            for repo, base in sorted(bases.items()):
+                out = git_bounded.run(
+                    ["git", "-C", str(tree / repo), "log", "--format=%B", "%s..HEAD" % base],
+                    capture_output=True,
+                    text=True,
+                )
+                if out.returncode == 0:
+                    messages.append(out.stdout)
+        except (RuntimeError, OSError, subprocess.SubprocessError):
+            continue
+        paths_of[lease_id] = found
+        links[lease_id] = land_delta.link_of(lease_id, messages)
+    return paths_of, links
+
+
+def _area_split(common, ids):
+    """`ids` as the area groups of `land_groups.groups`, or None when no lease of `ids` has readable paths: the queue then batches by the plain cap, as before areas."""
+    paths_of, links = lease_group_inputs(common, ids)
+    if not paths_of:
+        return None
+    return land_groups.groups(ids, paths_of, links)
+
+
 def _split_head(common, entry, cap=None):
-    """`entry` itself when it holds at most `cap` (default `BATCH_LEASE_CAP`) lease ids; else, called holding the queue lock, a `split` event keeps its first `cap` ids and a new pending entry carries the rest, with the session, checkout, env names, repair marks and requeue labels of its source, its then-step and task (they belong after the last part), `split_from` naming the source and `order` its place (`_start_order`). Returns the trimmed entry."""
+    """`entry` itself when it holds at most `cap` (default `BATCH_LEASE_CAP`) lease ids and they sit in one area group; else, called holding the queue lock, a `split` event keeps the area group of the first lease (`land_groups.groups`: the leases of one package, submodule or top-level directory, at most `GROUP_CAP`; the plain first `cap` ids when no lease has readable paths) and a new pending entry carries the rest, with the session, checkout, env names, repair marks and requeue labels of its source, its then-step and task (they belong after the last part), `split_from` naming the source and `order` its place (`_start_order`). Returns the trimmed entry."""
     cap = BATCH_LEASE_CAP if cap is None else cap
     ids = list(entry["ids"])
-    if len(ids) <= cap:
+    split = _area_split(common, ids) if len(ids) > 1 else None
+    if split is not None and len(split) > 1:
+        head = split[0]
+        rest = [i for i in ids if i not in head]
+    elif len(ids) <= cap:
         return entry
-    head, rest = ids[:cap], ids[cap:]
+    else:
+        head, rest = ids[:cap], ids[cap:]
     n_new = max(fold(common), default=0) + 1
     event = {k: v for k, v in entry.items() if k not in _FOLD_ONLY}
     if isinstance(event.get("released"), dict):
@@ -1209,7 +1254,7 @@ def _split_head(common, entry, cap=None):
     _append(common, event)
     _drainer_log(
         common,
-        "entry %d holds %d leases, over the batch cap of %d: its batch takes %s, entry %d queues %s"
+        "entry %d holds %d leases in more than one area or over the batch cap of %d: its batch takes %s, entry %d queues %s"
         % (entry["n"], len(ids), cap, " ".join(head), n_new, " ".join(rest)),
     )
     trimmed = dict(entry, ids=head, then=None)
@@ -1227,18 +1272,50 @@ def stage_linger_s(environ=None):
     return value if value >= 0 else STAGE_LINGER_DEFAULT
 
 
+def _linked(batch_ids, ids, links):
+    """True when a `Depends-On-Lease` trailer, or one `Land-Group` name, ties a lease of `ids` to a lease of `batch_ids` (`links`: `{id: land_delta.Link}`)."""
+    batch_ids, ids = set(batch_ids), set(ids)
+
+    def groups_of(side):
+        return {links[i].group for i in side if i in links and links[i].group}
+
+    if groups_of(batch_ids) & groups_of(ids):
+        return True
+    return any(
+        (i in ids and set(links[i].depends) & batch_ids)
+        or (i in batch_ids and set(links[i].depends) & ids)
+        for i in links
+    )
+
+
+def _areas_of(paths_of):
+    return set().union(*(land_groups.area_keys(p) for p in paths_of.values()))
+
+
 def _merge_pending(common, entry, cap=None):
-    """The other pending entries that join `entry`'s batch (same session, checkout and forwarded env names), marked running, in start order (`_start_order`), while the batch stays within `cap` (default `BATCH_LEASE_CAP`) lease ids: the first entry that would carry it past the cap ends the merge, and it and every entry after it wait for the next batch."""
+    """The other pending entries that join `entry`'s batch (same session, checkout and forwarded env names, and, when the batch's leases have readable paths, an area in common with it or a `Depends-On-Lease` or `Land-Group` link to it), marked running, in start order (`_start_order`), while the batch stays within `GROUP_CAP` lease ids (a linked entry, and a batch with no readable paths, within `cap`, default `BATCH_LEASE_CAP`): the first joining entry that would carry it past the cap ends the merge, and it and every entry after it wait for the next batch."""
     cap = BATCH_LEASE_CAP if cap is None else cap
     key = (entry["me"], entry["root"], tuple(entry.get("env") or ()))
     with _flock(pathlib.Path(common) / QUEUE_LOCK):
         batch_ids = set(entry["ids"])
+        paths_of, links = lease_group_inputs(common, sorted(batch_ids))
+        areas = _areas_of(paths_of)
         joined = []
         for e in _start_order(fold(common).values(), open_areas(common)):
             if (e["me"], e["root"], tuple(e.get("env") or ())) != key:
                 continue
+            limit = cap
+            if areas:
+                e_paths, e_links = lease_group_inputs(common, e["ids"])
+                tied = _linked(batch_ids, e["ids"], {**links, **e_links})
+                if not (_areas_of(e_paths) & areas) and not tied:
+                    continue
+                limit = cap if tied else min(cap, land_groups.GROUP_CAP)
+                paths_of.update(e_paths)
+                links.update(e_links)
+                areas |= _areas_of(e_paths)
             grown = batch_ids | set(e["ids"])
-            if len(grown) > cap:
+            if len(grown) > limit:
                 break
             batch_ids = grown
             joined.append(e)
