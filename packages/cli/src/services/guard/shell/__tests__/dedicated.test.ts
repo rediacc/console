@@ -718,12 +718,12 @@ describe('case statements: a pattern is not a command', () => {
     expect(detectDedicated(cmd)).toEqual({ kind: 'clear' });
   });
 
-  it.each([
-    ['case x in df) true ;; esac'],
-    ['case x in a) true ;; df) true ;; esac'],
-  ])('%j: a pattern named like a dedicated program is clear in the first and a later arm', (cmd) => {
-    expect(detectDedicated(cmd)).toEqual({ kind: 'clear' });
-  });
+  it.each([['case x in df) true ;; esac'], ['case x in a) true ;; df) true ;; esac']])(
+    '%j: a pattern named like a dedicated program is clear in the first and a later arm',
+    (cmd) => {
+      expect(detectDedicated(cmd)).toEqual({ kind: 'clear' });
+    }
+  );
 
   it.each([
     ['case x in $(cat etc/app.conf)) true ;; esac', CAT],

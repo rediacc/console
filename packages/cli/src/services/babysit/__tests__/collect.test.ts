@@ -118,7 +118,9 @@ describe('commandProducers advisory read (DT9)', () => {
       read: async (pathKey, machine) => {
         calls.push(`${pathKey}@${machine}`);
         if (pathKey === 'repo scan') {
-          return { verdicts: [{ repo: 'shop', container: 'web', advisoryId: 'CVE-1', verdict: 'exposed' }] };
+          return {
+            verdicts: [{ repo: 'shop', container: 'web', advisoryId: 'CVE-1', verdict: 'exposed' }],
+          };
         }
         return pathKey === 'machine health' ? { findings: [] } : { containers: [] };
       },

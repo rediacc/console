@@ -2922,7 +2922,9 @@
           "title": "2. Platform Abonelikleri"
         },
         "professionalServices": {
-          "content": ["Profesyonel hizmetler, teklifte veya sipariş formunda belirtilen saatlik ücret üzerinden faturalandırılır:"],
+          "content": [
+            "Profesyonel hizmetler, teklifte veya sipariş formunda belirtilen saatlik ücret üzerinden faturalandırılır:"
+          ],
           "id": "professional-services",
           "items": [
             "<strong>Çalışma başlamadan önce:</strong> Tam iade",

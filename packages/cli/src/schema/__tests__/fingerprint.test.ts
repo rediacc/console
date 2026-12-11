@@ -161,7 +161,9 @@ describe('fingerprint', () => {
 
   it('stripFingerprintSuffix strips stubs in strings and nested values only', () => {
     expect(stripFingerprintSuffix('<redacted:secret>:abc12345')).toBe('<redacted:secret>');
-    expect(stripFingerprintSuffix('key <redacted:pii>:0123abcd end')).toBe('key <redacted:pii> end');
+    expect(stripFingerprintSuffix('key <redacted:pii>:0123abcd end')).toBe(
+      'key <redacted:pii> end'
+    );
     expect(stripFingerprintSuffix('plain:abc12345')).toBe('plain:abc12345');
     expect(stripFingerprintSuffix({ a: ['<redacted:secret>:abc12345', 3, null] })).toEqual({
       a: ['<redacted:secret>', 3, null],

@@ -18,11 +18,7 @@
  */
 
 import { getByPointer, metaForPointer, walkSensitive } from '@rediacc/shared/config-schema';
-import {
-  redactClone,
-  shortFingerprint,
-  stripFingerprintSuffix,
-} from '../../schema/fingerprint.js';
+import { redactClone, shortFingerprint, stripFingerprintSuffix } from '../../schema/fingerprint.js';
 import { isAgentEnvironment } from '../../utils/agent-guard.js';
 
 export interface PointerView {

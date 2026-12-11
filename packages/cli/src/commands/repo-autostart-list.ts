@@ -74,7 +74,8 @@ bindStepHandler('renderAutostartList', async ({ output, params }) => {
     guid: r.name,
     enabled: r.enabled ? 'yes' : 'no',
     onDisk: r.on_disk ? 'yes' : 'no',
-    state: r.state === NEEDS_SECRETS ? t('commands.repo.admin.autostart.list.stateNeedsSecrets') : '-',
+    state:
+      r.state === NEEDS_SECRETS ? t('commands.repo.admin.autostart.list.stateNeedsSecrets') : '-',
   }));
 
   if (rows.length === 0) {

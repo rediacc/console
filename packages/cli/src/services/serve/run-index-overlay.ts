@@ -4,15 +4,11 @@
  * hand-written JSON files of the shared package; a missing or unreadable directory yields no hints and
  * the run goes on unplanned.
  */
-import { readdirSync, readFileSync } from "node:fs";
-import { createRequire } from "node:module";
-import { dirname, join } from "node:path";
-import type { RunDataPolicy } from "@rediacc/shared/cli-contract/wire";
-import {
-  createRunIndex,
-  type RunIndex,
-  type RunIndexOptions,
-} from "./run-index.js";
+import { readdirSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
+import type { RunDataPolicy } from '@rediacc/shared/cli-contract/wire';
+import { createRunIndex, type RunIndex, type RunIndexOptions } from './run-index.js';
 
 export type OverlayHints = {
   planned?: readonly string[];
@@ -32,16 +28,14 @@ function hintsOf(overlay: OverlayShape): OverlayHints | undefined {
     for (const step of overlay.steps as { emits?: unknown }[]) {
       if (!Array.isArray(step?.emits)) continue;
       for (const key of step.emits) {
-        if (typeof key === "string" && !planned.includes(key))
-          planned.push(key);
+        if (typeof key === 'string' && !planned.includes(key)) planned.push(key);
       }
     }
   }
   const allow: string[] = [];
-  if (overlay.data !== null && typeof overlay.data === "object") {
+  if (overlay.data !== null && typeof overlay.data === 'object') {
     for (const [key, source] of Object.entries(overlay.data)) {
-      if ((source as { from?: unknown } | null)?.from === "event")
-        allow.push(key);
+      if ((source as { from?: unknown } | null)?.from === 'event') allow.push(key);
     }
   }
   if (planned.length === 0 && allow.length === 0) return undefined;
@@ -54,12 +48,12 @@ function hintsOf(overlay: OverlayShape): OverlayHints | undefined {
 
 /** A lookup over already parsed overlays, keyed by the contract `pathKey`. */
 export function overlayLookup(
-  overlays: readonly unknown[],
+  overlays: readonly unknown[]
 ): (pathKey: string) => OverlayHints | undefined {
   const table = new Map<string, OverlayHints>();
   for (const overlay of overlays) {
     const shape = overlay as OverlayShape | null;
-    if (typeof shape?.command !== "string") continue;
+    if (typeof shape?.command !== 'string') continue;
     const hints = hintsOf(shape);
     if (hints) table.set(shape.command, hints);
   }
@@ -70,24 +64,18 @@ export function overlayLookup(
 export function readSharedOverlays(): unknown[] {
   try {
     // The package's entry is its built `dist/index.js`; the overlays are built beside it.
-    const built = dirname(
-      createRequire(import.meta.url).resolve("@rediacc/shared"),
-    );
-    const dir = join(built, "cli-contract", "animations", "overlay");
+    const built = dirname(createRequire(import.meta.url).resolve('@rediacc/shared'));
+    const dir = join(built, 'cli-contract', 'animations', 'overlay');
     return readdirSync(dir)
-      .filter((name) => name.endsWith(".json"))
-      .map(
-        (name) => JSON.parse(readFileSync(join(dir, name), "utf8")) as unknown,
-      );
+      .filter((name) => name.endsWith('.json'))
+      .map((name) => JSON.parse(readFileSync(join(dir, name), 'utf8')) as unknown);
   } catch {
     return [];
   }
 }
 
 /** The lookup `createRunIndex` takes as `overlayFor`, over the shared package's overlays. */
-export function sharedOverlayFor(): (
-  pathKey: string,
-) => OverlayHints | undefined {
+export function sharedOverlayFor(): (pathKey: string) => OverlayHints | undefined {
   return overlayLookup(readSharedOverlays());
 }
 
@@ -96,9 +84,9 @@ export function sharedOverlayFor(): (
  * not send, and its event data keys bound `run_data`.
  */
 export function createServeRunIndex(
-  options: Omit<RunIndexOptions, "overlayFor"> & {
-    overlayFor?: RunIndexOptions["overlayFor"];
-  },
+  options: Omit<RunIndexOptions, 'overlayFor'> & {
+    overlayFor?: RunIndexOptions['overlayFor'];
+  }
 ): RunIndex {
   return createRunIndex({ overlayFor: sharedOverlayFor(), ...options });
 }

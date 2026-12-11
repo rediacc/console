@@ -210,4 +210,3 @@ describe('config field get stubs for an agent', () => {
     expect(await fieldGet('/credentials', 'json')).toMatch(/<redacted:secret>:[0-9a-f]{8}/);
   });
 });
-

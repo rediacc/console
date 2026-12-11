@@ -13,10 +13,10 @@
  * process with the exit code the command chose.
  */
 
-import type { ContractCommand } from "@rediacc/shared/cli-contract";
-import { getCommand } from "@rediacc/shared/cli-contract";
-import type { Command } from "commander";
-import { getOutputFormat } from "../../utils/errors.js";
+import type { ContractCommand } from '@rediacc/shared/cli-contract';
+import { getCommand } from '@rediacc/shared/cli-contract';
+import type { Command } from 'commander';
+import { getOutputFormat } from '../../utils/errors.js';
 import {
   formatStepDuration,
   formatStepProgressLine,
@@ -25,18 +25,14 @@ import {
   getDoneLine,
   type StepProgressFields,
   type StepRetryFields,
-} from "../../utils/timeline.js";
-import {
-  exitProcess,
-  writeStderr,
-  writeStdout,
-} from "../core/request-context.js";
-import { backgroundEnvelope, backgroundStartedHint } from "./job-client.js";
-import { ProxyClient, type ProxyCommandOutcome } from "./proxy-client.js";
-import { ProxySessionCache } from "./proxy-session-cache.js";
-import { lazyProxySlicer, type ProxySlicer } from "./proxy-slice.js";
-import { activeSliceStore, openActiveRemote } from "./proxy-slice-store.js";
-import type { RenetEvent } from "./types.js";
+} from '../../utils/timeline.js';
+import { exitProcess, writeStderr, writeStdout } from '../core/request-context.js';
+import { backgroundEnvelope, backgroundStartedHint } from './job-client.js';
+import { ProxyClient, type ProxyCommandOutcome } from './proxy-client.js';
+import { ProxySessionCache } from './proxy-session-cache.js';
+import { lazyProxySlicer, type ProxySlicer } from './proxy-slice.js';
+import { activeSliceStore, openActiveRemote } from './proxy-slice-store.js';
+import type { RenetEvent } from './types.js';
 
 /**
  * Commands that talk to the account server directly and never take the proxy branch, whatever
@@ -45,13 +41,13 @@ import type { RenetEvent } from "./types.js";
  * used to hit the proxy branch, print its refusal envelope on stdout, and hand that JSON to the next
  * call as a token (bench, 2026-11-05).
  */
-const ACCOUNT_DIRECT_COMMANDS: ReadonlySet<string> = new Set(["auth token"]);
+const ACCOUNT_DIRECT_COMMANDS: ReadonlySet<string> = new Set(['auth token']);
 
 /** The proxy URL a command runs through, or undefined when it runs here. */
 export function proxyUrlFor(
   commandPath: string,
   flag: string | undefined,
-  env: string | undefined,
+  env: string | undefined
 ): string | undefined {
   if (ACCOUNT_DIRECT_COMMANDS.has(commandPath)) return undefined;
   return flag ?? env;
@@ -83,14 +79,14 @@ export function proxyUrlFor(
 export function assertProxyCapable(
   commandPath: string,
   proxyCapable: boolean,
-  proxyBlockedReason?: string,
+  proxyBlockedReason?: string
 ): void {
   if (proxyCapable) return;
 
   throw new Error(
     proxyBlockedReason ??
       `"rdc ${commandPath}" cannot run through --proxy. It needs your local terminal or ` +
-        `filesystem, which the executor cannot reach. Run it without --proxy.`,
+        `filesystem, which the executor cannot reach. Run it without --proxy.`
   );
 }
 
@@ -106,36 +102,33 @@ export const BACKGROUND_UNSAFE: Record<string, string> = {};
  *
  * Two checks, in order. A detachable verb named in BACKGROUND_UNSAFE is refused with its reason, because `--background` detaches every machine call of a verb with follow off. Otherwise the message derives from the contract's `proxyBlockedReason`, since `detachable` is `proxyCapable` minus jobs: a command that cannot be proxied cannot be detached for the same reasons (it needs a terminal, transfers local files, or writes the caller's own config), and a `rdc job *` command manages jobs rather than doing machine work, so backgrounding one is circular.
  */
-export function assertDetachable(
-  commandPath: string,
-  entry: ContractCommand | undefined,
-): void {
+export function assertDetachable(commandPath: string, entry: ContractCommand | undefined): void {
   const unsafe = BACKGROUND_UNSAFE[commandPath];
   if (entry?.detachable && unsafe) {
     throw new Error(
       `"rdc ${commandPath}" cannot run with --background yet: it ${unsafe}. ` +
-        `Run it without --background; it keeps running on the machine only through --proxy.`,
+        `Run it without --background; it keeps running on the machine only through --proxy.`
     );
   }
   if (entry?.detachable) return;
 
   if (entry?.detachBlockedReason) {
     throw new Error(
-      `"rdc ${commandPath}" cannot run in the background: ${entry.detachBlockedReason}`,
+      `"rdc ${commandPath}" cannot run in the background: ${entry.detachBlockedReason}`
     );
   }
 
-  if (entry?.domain === "job") {
+  if (entry?.domain === 'job') {
     throw new Error(
       `"rdc ${commandPath}" manages detached jobs, so it cannot itself run in the background. ` +
-        `Follow a job you started with "rdc job logs".`,
+        `Follow a job you started with "rdc job logs".`
     );
   }
 
   throw new Error(
     entry?.proxyBlockedReason ??
       `"rdc ${commandPath}" cannot run in the background: --background starts the work as a ` +
-        `detached job, which only machine-plane commands that survive a dropped connection support.`,
+        `detached job, which only machine-plane commands that survive a dropped connection support.`
   );
 }
 
@@ -145,9 +138,7 @@ export function assertDetachable(
  * is what the contract declares and what the executor validates against.
  */
 function optionKey(long: string): string {
-  return long.replaceAll(/-([a-z])/g, (_, letter: string) =>
-    letter.toUpperCase(),
-  );
+  return long.replaceAll(/-([a-z])/g, (_, letter: string) => letter.toUpperCase());
 }
 
 /**
@@ -163,7 +154,7 @@ function optionKey(long: string): string {
  */
 export function paramsFromCommand(
   entry: ContractCommand,
-  actionCommand: Command,
+  actionCommand: Command
 ): Record<string, unknown> {
   const opts = actionCommand.opts();
   const params: Record<string, unknown> = {};
@@ -189,7 +180,7 @@ export function paramsFromCommand(
  */
 export function positionalsFromCommand(
   entry: ContractCommand,
-  actionCommand: Command,
+  actionCommand: Command
 ): Record<string, unknown> {
   // Commander fills processedArgs at parse time, aligned with registeredArguments.
   const args = actionCommand.processedArgs as unknown[];
@@ -214,16 +205,12 @@ export function positionalsFromCommand(
 function targetMachine(
   entry: ContractCommand,
   params: Record<string, unknown>,
-  positionals: Record<string, unknown>,
+  positionals: Record<string, unknown>
 ): string | undefined {
-  const fromFlag = entry.machineOption
-    ? params[entry.machineOption]
-    : undefined;
-  if (typeof fromFlag === "string") return fromFlag;
-  const fromPositional = entry.machinePositional
-    ? positionals[entry.machinePositional]
-    : undefined;
-  return typeof fromPositional === "string" ? fromPositional : undefined;
+  const fromFlag = entry.machineOption ? params[entry.machineOption] : undefined;
+  if (typeof fromFlag === 'string') return fromFlag;
+  const fromPositional = entry.machinePositional ? positionals[entry.machinePositional] : undefined;
+  return typeof fromPositional === 'string' ? fromPositional : undefined;
 }
 
 /**
@@ -236,37 +223,29 @@ function targetMachine(
  */
 export function renderEvent(event: RenetEvent): void {
   // Under `-o json` stdout is the one envelope, so the step timeline goes to stderr.
-  const writeStep = getOutputFormat() === "json" ? writeStderr : writeStdout;
+  const writeStep = getOutputFormat() === 'json' ? writeStderr : writeStdout;
   switch (event.type) {
-    case "step_start":
-      writeStep(`⠋ ${getActiveLabel(event.name ?? "")}...`);
+    case 'step_start':
+      writeStep(`⠋ ${getActiveLabel(event.name ?? '')}...`);
       break;
-    case "step_done":
+    case 'step_done':
       if (!event.name || event.duration_ms === undefined) break;
       writeStep(
-        `\r✔ ${getDoneLine(event.name, event.detail)} (${formatStepDuration(event.duration_ms)})\n`,
+        `\r✔ ${getDoneLine(event.name, event.detail)} (${formatStepDuration(event.duration_ms)})\n`
       );
       break;
-    case "step_progress":
-      writeStep(
-        `\r${formatStepProgressLine(event as RenetEvent & StepProgressFields)}`,
-      );
+    case 'step_progress':
+      writeStep(`\r${formatStepProgressLine(event as RenetEvent & StepProgressFields)}`);
       break;
-    case "step_retry":
-      writeStep(
-        `\r${formatStepRetryLine(event as RenetEvent & StepRetryFields)}\n`,
-      );
+    case 'step_retry':
+      writeStep(`\r${formatStepRetryLine(event as RenetEvent & StepRetryFields)}\n`);
       break;
-    case "log":
-      if (
-        event.level === "error" ||
-        event.level === "fatal" ||
-        event.level === "warning"
-      ) {
-        writeStderr(`  ${event.msg ?? ""}\n`);
+    case 'log':
+      if (event.level === 'error' || event.level === 'fatal' || event.level === 'warning') {
+        writeStderr(`  ${event.msg ?? ''}\n`);
       }
       break;
-    case "output":
+    case 'output':
       if (event.msg) writeStdout(event.msg);
       break;
   }
@@ -315,14 +294,12 @@ function cekProviderFor(context: ProxyRunContext): () => Promise<CryptoKey> {
 export async function runCommandThroughProxy(
   commandPath: string,
   actionCommand: Command,
-  context: ProxyRunContext,
+  context: ProxyRunContext
 ): Promise<never> {
   const entry = getCommand(commandPath);
   if (!entry) {
     // Unreachable in practice: the contract is generated from this very tree.
-    throw new Error(
-      `"rdc ${commandPath}" is not in the contract, so it cannot be proxied.`,
-    );
+    throw new Error(`"rdc ${commandPath}" is not in the contract, so it cannot be proxied.`);
   }
 
   const client = new ProxyClient({
@@ -348,15 +325,11 @@ export async function runCommandThroughProxy(
     positionals,
     renderEvent,
     machine ? { machine } : undefined,
-    { background: context.background === true },
+    { background: context.background === true }
   );
 
   const ticketed = Boolean(outcome.running && outcome.jobId && outcome.machine);
-  writeOutcome(
-    ticketed && getOutputFormat() === "json"
-      ? withoutCapturedOutput(outcome)
-      : outcome,
-  );
+  writeOutcome(ticketed && getOutputFormat() === 'json' ? withoutCapturedOutput(outcome) : outcome);
   if (ticketed && outcome.jobId && outcome.machine) {
     writeTicket(outcome.jobId, outcome.machine, commandPath);
   }
@@ -364,20 +337,16 @@ export async function runCommandThroughProxy(
 }
 
 /** Under `-o json` a `-b` ticket is the one envelope on stdout, so the output the starting result line carried is not printed beside it. */
-export function withoutCapturedOutput(
-  outcome: ProxyCommandOutcome,
-): ProxyCommandOutcome {
-  const rest: ProxyCommandOutcome = { ...outcome, stdout: "" };
+export function withoutCapturedOutput(outcome: ProxyCommandOutcome): ProxyCommandOutcome {
+  const rest: ProxyCommandOutcome = { ...outcome, stdout: '' };
   delete rest.stdoutBytes;
   return rest;
 }
 
 /** Hand the `-b` ticket to the operator: the one envelope under `-o json`, the hint on stderr otherwise (stdout belongs to the command). */
 function writeTicket(jobId: string, machine: string, verb: string): void {
-  if (getOutputFormat() === "json") {
-    writeStdout(
-      `${JSON.stringify(backgroundEnvelope({ jobId, machine, verb }))}\n`,
-    );
+  if (getOutputFormat() === 'json') {
+    writeStdout(`${JSON.stringify(backgroundEnvelope({ jobId, machine, verb }))}\n`);
     return;
   }
   writeStderr(`${backgroundStartedHint(jobId, machine)}\n`);

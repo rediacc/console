@@ -13,7 +13,8 @@ const TYPE_LITERAL = /\btype:\s*(['"`])([A-Za-z0-9_-]+)\1/g;
 function listSources(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
     const p = join(dir, e.name);
-    if (e.isDirectory()) return e.name === '__tests__' || e.name === 'node_modules' ? [] : listSources(p);
+    if (e.isDirectory())
+      return e.name === '__tests__' || e.name === 'node_modules' ? [] : listSources(p);
     return e.name.endsWith('.ts') ? [p] : [];
   });
 }
@@ -43,14 +44,16 @@ describe('inquirer prompt types used by the CLI wrappers', () => {
 
   it('discovers the known wrappers', () => {
     const names = discoverWrappers(SRC_ROOT).map((f) => f.slice(SRC_ROOT.length));
-    for (const f of ['utils/prompt.ts', 'utils/server-prompts.ts', 'utils/region-prompt.ts']) expect(names).toContain(f);
+    for (const f of ['utils/prompt.ts', 'utils/server-prompts.ts', 'utils/region-prompt.ts'])
+      expect(names).toContain(f);
   });
 
   it('keeps every type literal in the wrapper sources registered', async () => {
     const registered = await registeredTypes();
     const found = typeLiterals(SRC_ROOT);
     expect(found.length).toBeGreaterThan(0);
-    for (const { file, type } of found) expect(registered, `${file}: type '${type}'`).toContain(type);
+    for (const { file, type } of found)
+      expect(registered, `${file}: type '${type}'`).toContain(type);
   });
 
   it('scans a new wrapper and every quote style in a fixture tree', async () => {
@@ -65,7 +68,9 @@ describe('inquirer prompt types used by the CLI wrappers', () => {
       writeFileSync(join(dir, 'unrelated.ts'), "const x = { type: 'nope' };\n");
       const found = typeLiterals(dir).map((t) => t.type);
       expect(found).toEqual(['zz-unregistered', 'rawlist', 'input']);
-      expect(found.filter((t) => !registered.includes(t))).toEqual(expect.arrayContaining(['zz-unregistered']));
+      expect(found.filter((t) => !registered.includes(t))).toEqual(
+        expect.arrayContaining(['zz-unregistered'])
+      );
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

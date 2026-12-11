@@ -17,10 +17,10 @@
  * local-executor, so local-executor can import from here without a cycle.
  */
 
-import { BACKUP_DEFAULTS } from "@rediacc/shared/config";
-import { z } from "zod";
-import type { SFTPClient } from "../../remote/sftp/index.js";
-import { getOutputFormat } from "../../utils/errors.js";
+import { BACKUP_DEFAULTS } from '@rediacc/shared/config';
+import { z } from 'zod';
+import type { SFTPClient } from '../../remote/sftp/index.js';
+import { getOutputFormat } from '../../utils/errors.js';
 import {
   formatStepDoneLine,
   formatStepProgressLine,
@@ -28,19 +28,13 @@ import {
   getActiveLabel,
   type StepProgressFields,
   type StepRetryFields,
-} from "../../utils/timeline.js";
-import { configService } from "../config/config-resources.js";
-import { outputService } from "../core/output.js";
-import { writeStderr, writeStdout } from "../core/request-context.js";
-import { REATTACH_BUDGET_MS } from "../jobs/attach.js";
-import {
-  type MachineConnectionLease,
-  machineConnections,
-} from "../machine/machine-connection.js";
-import {
-  acquireRemoteRenet,
-  type RenetAccess,
-} from "../renet/renet-execution.js";
+} from '../../utils/timeline.js';
+import { configService } from '../config/config-resources.js';
+import { outputService } from '../core/output.js';
+import { writeStderr, writeStdout } from '../core/request-context.js';
+import { REATTACH_BUDGET_MS } from '../jobs/attach.js';
+import { type MachineConnectionLease, machineConnections } from '../machine/machine-connection.js';
+import { acquireRemoteRenet, type RenetAccess } from '../renet/renet-execution.js';
 import {
   buildJobCancelCommand,
   buildJobGcCommand,
@@ -55,9 +49,9 @@ import {
   parseJobList,
   parseJobStatus,
   renetOlderThanCliMessage,
-} from "./job-client.js";
-import { cleanRelayLine, isMachineReadableRelayLine } from "./output-lines.js";
-import type { RenetEvent } from "./types.js";
+} from './job-client.js';
+import { cleanRelayLine, isMachineReadableRelayLine } from './output-lines.js';
+import type { RenetEvent } from './types.js';
 
 /**
  * How long a dropped log tail keeps reconnecting before it gives up
@@ -73,8 +67,7 @@ export function logReconnectDelayMs(attempt: number): number {
   return Math.min(500 * 2 ** attempt, 5000);
 }
 
-const delay = (ms: number) =>
-  new Promise<void>((resolve) => setTimeout(resolve, ms));
+const delay = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 /**
  * Raised when a follow lost its transport for longer than the reconnect budget.
@@ -84,12 +77,10 @@ export class FollowLostError extends Error {
   constructor(
     readonly jobId: string,
     readonly sinceLine: number,
-    readonly cause: Error,
+    readonly cause: Error
   ) {
-    super(
-      `Lost the log stream of job ${jobId} at line ${sinceLine}: ${cause.message}`,
-    );
-    this.name = "FollowLostError";
+    super(`Lost the log stream of job ${jobId} at line ${sinceLine}: ${cause.message}`);
+    this.name = 'FollowLostError';
   }
 }
 
@@ -118,12 +109,12 @@ export interface JobFollowOptions {
 
 /** One attempt at tailing a job's logs. */
 type FollowOutcome =
-  | { kind: "done" }
-  | { kind: "interrupted" }
+  | { kind: 'done' }
+  | { kind: 'interrupted' }
   /** The connection died. The job is unaffected; reconnect and resume. */
-  | { kind: "transport"; error: Error }
+  | { kind: 'transport'; error: Error }
   /** `job logs` itself refused (e.g. unknown job). Retrying will not help. */
-  | { kind: "failed"; error: Error };
+  | { kind: 'failed'; error: Error };
 
 /**
  * A live connection to a machine, with renet provisioned and ready to run
@@ -148,7 +139,7 @@ export interface JobConnection {
  */
 export async function connectForJobs(
   machineName: string,
-  access: RenetAccess,
+  access: RenetAccess
 ): Promise<JobConnection> {
   const config = await configService.getLocalConfig();
   const machine = await configService.getLocalMachine(machineName);
@@ -160,7 +151,7 @@ export async function connectForJobs(
       { renetPath: config.renetPath },
       machine,
       lease.sshPrivateKey,
-      { machineName },
+      { machineName }
     );
     return { lease, remoteRenetPath: remotePath, machineName };
   } catch (error) {
@@ -176,7 +167,7 @@ export async function listJobs(conn: JobConnection): Promise<JobStatus[]> {
   const stdout = await runJobCommand(
     conn,
     buildJobListCommand({ remoteRenetPath: conn.remoteRenetPath }),
-    "list jobs",
+    'list jobs'
   );
   return parseJobList(stdout);
 }
@@ -186,22 +177,16 @@ export async function readJobStatus(
   sftp: SFTPClient,
   remoteRenetPath: string,
   jobId: string,
-  machineName?: string,
+  machineName?: string
 ): Promise<JobStatus> {
   const { exitCode, stdout, stderr } = await execCapture(
     sftp,
-    buildJobStatusCommand({ remoteRenetPath, jobId }),
+    buildJobStatusCommand({ remoteRenetPath, jobId })
   );
 
   if (exitCode !== 0) {
     throw new Error(
-      failureDetail(
-        `read the status of job ${jobId}`,
-        stdout,
-        stderr,
-        exitCode,
-        machineName,
-      ),
+      failureDetail(`read the status of job ${jobId}`, stdout, stderr, exitCode, machineName)
     );
   }
 
@@ -217,14 +202,11 @@ export async function readJobStatus(
  * SIGTERM with the reason already on disk and finalizes as "cancelled" rather
  * than "failed". Cancelling an already-finished job is not an error.
  */
-export async function cancelJob(
-  conn: JobConnection,
-  jobId: string,
-): Promise<JobStatus> {
+export async function cancelJob(conn: JobConnection, jobId: string): Promise<JobStatus> {
   const stdout = await runJobCommand(
     conn,
     buildJobCancelCommand({ remoteRenetPath: conn.remoteRenetPath, jobId }),
-    `cancel job ${jobId}`,
+    `cancel job ${jobId}`
   );
   return parseJobStatus(stdout);
 }
@@ -247,17 +229,14 @@ function parseJobGcResult(stdout: string): JobGcResult {
 }
 
 /** Remove finished jobs and their logs. Running jobs are never collected. */
-export async function gcJobs(
-  conn: JobConnection,
-  olderThanHours: number,
-): Promise<JobGcResult> {
+export async function gcJobs(conn: JobConnection, olderThanHours: number): Promise<JobGcResult> {
   const stdout = await runJobCommand(
     conn,
     buildJobGcCommand({
       remoteRenetPath: conn.remoteRenetPath,
       olderThanHours,
     }),
-    "garbage-collect jobs",
+    'garbage-collect jobs'
   );
   return parseJobGcResult(stdout);
 }
@@ -281,7 +260,7 @@ export async function followJobLogs(
   jobId: string,
   options: JobFollowOptions,
   cursor: JobLogCursor,
-  machineName?: string,
+  machineName?: string
 ): Promise<boolean> {
   const streak = new DropStreak(options.reconnect, cursor);
   for (;;) {
@@ -291,25 +270,24 @@ export async function followJobLogs(
       jobId,
       options,
       cursor,
-      machineName,
+      machineName
     );
 
     switch (outcome.kind) {
-      case "done":
+      case 'done':
         return false;
-      case "interrupted":
+      case 'interrupted':
         return true;
-      case "failed":
+      case 'failed':
         throw outcome.error;
     }
 
     // Transport died. The JOB is untouched (it runs under systemd, not under this connection), so all that is lost is our view of it. Resume from the last COMPLETE line: renet re-sends anything it only half-delivered.
-    if (streak.exhausted())
-      throw new FollowLostError(jobId, cursor.sinceLine, outcome.error);
+    if (streak.exhausted()) throw new FollowLostError(jobId, cursor.sinceLine, outcome.error);
 
     if (options.debug) {
       outputService.info(
-        `Log stream dropped (${outcome.error.message}); resuming job ${jobId} from line ${cursor.sinceLine}`,
+        `Log stream dropped (${outcome.error.message}); resuming job ${jobId} from line ${cursor.sinceLine}`
       );
     }
 
@@ -332,7 +310,7 @@ class DropStreak {
 
   constructor(
     timing: ReconnectTiming | undefined,
-    private readonly cursor: JobLogCursor,
+    private readonly cursor: JobLogCursor
   ) {
     this.now = timing?.now ?? Date.now;
     this.sleep = timing?.sleep ?? delay;
@@ -342,10 +320,7 @@ class DropStreak {
 
   /** Record a drop; true when the transport has been gone for the whole budget. */
   exhausted(): boolean {
-    if (
-      this.lostSince === undefined ||
-      this.cursor.sinceLine > this.lineAtDrop
-    ) {
+    if (this.lostSince === undefined || this.cursor.sinceLine > this.lineAtDrop) {
       this.lostSince = this.now();
       this.lineAtDrop = this.cursor.sinceLine;
       this.attempt = 0;
@@ -367,7 +342,7 @@ async function followJobLogsOnce(
   jobId: string,
   options: JobFollowOptions,
   cursor: JobLogCursor,
-  machineName?: string,
+  machineName?: string
 ): Promise<FollowOutcome> {
   const command = buildJobLogsCommand({
     remoteRenetPath,
@@ -388,7 +363,7 @@ async function followJobLogsOnce(
   const streaming = (async (): Promise<FollowOutcome> => {
     try {
       const sftp = await lease.ensure();
-      let stderr = "";
+      let stderr = '';
       const exitCode = await sftp.execStreaming(command, {
         onStdout: (data) => {
           if (stopped) return;
@@ -402,30 +377,24 @@ async function followJobLogsOnce(
       });
 
       // A dropped connection surfaces as a channel close with no exit status.
-      if (typeof exitCode !== "number") {
+      if (typeof exitCode !== 'number') {
         return {
-          kind: "transport",
-          error: new Error("log stream closed without an exit status"),
+          kind: 'transport',
+          error: new Error('log stream closed without an exit status'),
         };
       }
-      if (exitCode === 0) return { kind: "done" };
+      if (exitCode === 0) return { kind: 'done' };
 
       return {
-        kind: "failed",
+        kind: 'failed',
         error: new Error(
-          failureDetail(
-            `follow the logs of job ${jobId}`,
-            "",
-            stderr,
-            exitCode,
-            machineName,
-          ),
+          failureDetail(`follow the logs of job ${jobId}`, '', stderr, exitCode, machineName)
         ),
       };
     } catch (error) {
       // execStreaming rejects on a channel error or a dead session: transport.
       return {
-        kind: "transport",
+        kind: 'transport',
         error: error instanceof Error ? error : new Error(String(error)),
       };
     }
@@ -449,24 +418,24 @@ async function followJobLogsOnce(
  */
 function watchForInterrupt(
   signal: AbortSignal | undefined,
-  onInterrupt: () => void,
+  onInterrupt: () => void
 ): { promise: Promise<FollowOutcome>; dispose: () => void } {
   let dispose = () => {};
   const promise = new Promise<FollowOutcome>((resolve) => {
     const fire = () => {
       onInterrupt();
-      resolve({ kind: "interrupted" });
+      resolve({ kind: 'interrupted' });
     };
     if (signal) {
       if (signal.aborted) {
         fire();
         return;
       }
-      signal.addEventListener("abort", fire, { once: true });
-      dispose = () => signal.removeEventListener("abort", fire);
+      signal.addEventListener('abort', fire, { once: true });
+      dispose = () => signal.removeEventListener('abort', fire);
     } else {
-      process.once("SIGINT", fire);
-      dispose = () => process.removeListener("SIGINT", fire);
+      process.once('SIGINT', fire);
+      dispose = () => process.removeListener('SIGINT', fire);
     }
   });
   return { promise, dispose };
@@ -477,7 +446,7 @@ export async function replayJobLogs(
   conn: JobConnection,
   jobId: string,
   options: JobFollowOptions,
-  cursor: JobLogCursor,
+  cursor: JobLogCursor
 ): Promise<void> {
   const command = buildJobLogsCommand({
     remoteRenetPath: conn.remoteRenetPath,
@@ -489,7 +458,7 @@ export async function replayJobLogs(
   const read = createEventLineReader(options.onEvent, cursor.sinceLine);
   const sftp = await conn.lease.ensure();
 
-  let stderr = "";
+  let stderr = '';
   const exitCode = await sftp.execStreaming(command, {
     onStdout: (data) => {
       read(data);
@@ -502,13 +471,7 @@ export async function replayJobLogs(
 
   if (exitCode !== 0) {
     throw new Error(
-      failureDetail(
-        `read the logs of job ${jobId}`,
-        "",
-        stderr,
-        exitCode,
-        conn.machineName,
-      ),
+      failureDetail(`read the logs of job ${jobId}`, '', stderr, exitCode, conn.machineName)
     );
   }
 }
@@ -529,10 +492,7 @@ export function renderJobEvent(event: RenetEvent): void {
 
   // Route through the request context so a served follow writes into the request's buffer, not the container's terminal. On a laptop this is stdout.
   // Under `-o json` stdout is the one envelope, so step progress moves to stderr: a `⠋ Deleting repository...✔ Repository deleted` fragment ahead of `backup verify --restore-test`'s JSON left stdout unparseable (hostinger 2026-11-27).
-  if (
-    line.stream === "err" ||
-    (isStepEvent(event) && getOutputFormat() === "json")
-  ) {
+  if (line.stream === 'err' || (isStepEvent(event) && getOutputFormat() === 'json')) {
     writeStderr(line.text);
     return;
   }
@@ -542,10 +502,10 @@ export function renderJobEvent(event: RenetEvent): void {
 
 function isStepEvent(event: RenetEvent): boolean {
   return (
-    event.type === "step_start" ||
-    event.type === "step_done" ||
-    event.type === "step_progress" ||
-    event.type === "step_retry"
+    event.type === 'step_start' ||
+    event.type === 'step_done' ||
+    event.type === 'step_progress' ||
+    event.type === 'step_retry'
   );
 }
 
@@ -553,13 +513,13 @@ function isStepEvent(event: RenetEvent): boolean {
  * The `--debug` renderer: every log line, whatever its level, reaches STDERR (renderJobEvent keeps error and warning only), and steps and renet's output lines follow stdout in text mode but move to stderr under `-o json`, where stdout belongs to the one envelope.
  */
 export function renderJobEventDebug(event: RenetEvent): void {
-  if (event.type === "log") {
+  if (event.type === 'log') {
     if (event.msg) writeStderr(`${event.msg}\n`);
     return;
   }
   const line = jobEventLine(event);
   if (!line) return;
-  if (line.stream === "err" || getOutputFormat() === "json") {
+  if (line.stream === 'err' || getOutputFormat() === 'json') {
     writeStderr(line.text);
     return;
   }
@@ -573,15 +533,13 @@ export function renderJobEventDebug(event: RenetEvent): void {
  * `renet execute` passthrough handler prints them; step progress goes to
  * stderr, because stdout belongs to the command.
  */
-export function passthroughJobRenderer(
-  renderSteps: boolean,
-): (event: RenetEvent) => void {
+export function passthroughJobRenderer(renderSteps: boolean): (event: RenetEvent) => void {
   return (event) => {
     if (isStepEvent(event)) {
       if (renderSteps) writeStepToStderr(event);
       return;
     }
-    if (event.type === "output") writeCleanedOutput(event.msg);
+    if (event.type === 'output') writeCleanedOutput(event.msg);
   };
 }
 
@@ -598,29 +556,29 @@ function writeCleanedOutput(msg: string | undefined): void {
 
 /** What one event renders to, or null if it renders to nothing. */
 interface EventLine {
-  stream: "out" | "err";
+  stream: 'out' | 'err';
   text: string;
 }
 
 function jobEventLine(event: RenetEvent): EventLine | null {
   switch (event.type) {
-    case "step_start":
+    case 'step_start':
       return stepStartLine(event);
-    case "step_done":
+    case 'step_done':
       return stepDoneLine(event);
-    case "step_progress":
+    case 'step_progress':
       return {
-        stream: "out",
+        stream: 'out',
         text: `\r${formatStepProgressLine(event as RenetEvent & StepProgressFields)}`,
       };
-    case "step_retry":
+    case 'step_retry':
       return {
-        stream: "out",
+        stream: 'out',
         text: `\r${formatStepRetryLine(event as RenetEvent & StepRetryFields)}\n`,
       };
-    case "log":
+    case 'log':
       return logLine(event);
-    case "output":
+    case 'output':
       return outputLine(event);
     default:
       return null;
@@ -629,21 +587,21 @@ function jobEventLine(event: RenetEvent): EventLine | null {
 
 function stepStartLine(event: RenetEvent): EventLine | null {
   if (!event.name) return null;
-  return { stream: "out", text: `⠋ ${getActiveLabel(event.name)}...` };
+  return { stream: 'out', text: `⠋ ${getActiveLabel(event.name)}...` };
 }
 
 function stepDoneLine(event: RenetEvent): EventLine | null {
   if (!event.name || event.duration_ms == null) return null;
   return {
-    stream: "out",
+    stream: 'out',
     text: formatStepDoneLine(event.name, event.duration_ms, event.detail),
   };
 }
 
 /** Only errors and warnings: the rest is noise in a log replay. */
 function logLine(event: RenetEvent): EventLine | null {
-  if (event.level !== "error" && event.level !== "warning") return null;
-  return { stream: "err", text: `  ${event.msg ?? ""}\n` };
+  if (event.level !== 'error' && event.level !== 'warning') return null;
+  return { stream: 'err', text: `  ${event.msg ?? ''}\n` };
 }
 
 function outputLine(event: RenetEvent): EventLine | null {
@@ -653,8 +611,8 @@ function outputLine(event: RenetEvent): EventLine | null {
   // dropping them here breaks no consumer and keeps a 400-column JSON blob off the terminal - where it wrapped into unreadable ribbon in every tutorial.
   if (isMachineReadableRelayLine(event.msg)) return null;
   return {
-    stream: "out",
-    text: event.msg.endsWith("\n") ? event.msg : `${event.msg}\n`,
+    stream: 'out',
+    text: event.msg.endsWith('\n') ? event.msg : `${event.msg}\n`,
   };
 }
 
@@ -664,15 +622,13 @@ function outputLine(event: RenetEvent): EventLine | null {
 export async function runJobCommand(
   conn: JobConnection,
   command: string,
-  what: string,
+  what: string
 ): Promise<string> {
   const sftp = await conn.lease.ensure();
   const { exitCode, stdout, stderr } = await execCapture(sftp, command);
 
   if (exitCode !== 0) {
-    throw new Error(
-      failureDetail(what, stdout, stderr, exitCode, conn.machineName),
-    );
+    throw new Error(failureDetail(what, stdout, stderr, exitCode, conn.machineName));
   }
 
   return stdout;
@@ -680,10 +636,10 @@ export async function runJobCommand(
 
 async function execCapture(
   sftp: SFTPClient,
-  command: string,
+  command: string
 ): Promise<{ exitCode: number; stdout: string; stderr: string }> {
-  let stdout = "";
-  let stderr = "";
+  let stdout = '';
+  let stderr = '';
 
   const exitCode = await sftp.execStreaming(command, {
     onStdout: (data) => {
@@ -708,13 +664,13 @@ function failureDetail(
   stdout: string,
   stderr: string,
   exitCode: number,
-  machineName?: string,
+  machineName?: string
 ): string {
   // A flag the remote renet does not know is version skew, not a job failure: say so before the cobra usage text.
   if (isRenetFlagUnsupported(stderr || stdout)) {
     return `Failed to ${what}: ${renetOlderThanCliMessage(machineName ?? BACKUP_DEFAULTS.UNNAMED_TARGET_MACHINE)}`;
   }
-  const detail = (stderr || stdout).trim().split("\n")[0] ?? "";
+  const detail = (stderr || stdout).trim().split('\n')[0] ?? '';
   return detail
     ? `Failed to ${what}: ${detail}`
     : `Failed to ${what}: renet exited ${exitCode} with no output`;

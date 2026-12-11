@@ -337,7 +337,8 @@ export const COMMAND_EXAMPLES: Record<string, readonly CommandExampleDef[]> = {
       descriptionKey: 'commands.cluster.create.examples.basic',
     },
     {
-      command: 'rdc cluster create k8s-main --declare-only --provider hetzner --pool k8s:k8s-server:3 --control-node prod-1',
+      command:
+        'rdc cluster create k8s-main --declare-only --provider hetzner --pool k8s:k8s-server:3 --control-node prod-1',
       descriptionKey: 'commands.cluster.create.examples.declareOnly',
     },
   ],

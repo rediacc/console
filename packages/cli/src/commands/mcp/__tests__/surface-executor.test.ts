@@ -274,10 +274,9 @@ describe('the executor and in-memory tools of the surface table run on the execu
         // 8abd8948d3: a destructive call on a target that is not a fork is refused before dispatch on the hosted route.
         expect(code, path).toBe('POLICY_DENIED');
         expect(answer.result?.isError, path).toBe(true);
-        expect(
-          String(answer.result?.structuredContent?.message ?? ''),
-          path
-        ).toContain('cannot be undone');
+        expect(String(answer.result?.structuredContent?.message ?? ''), path).toContain(
+          'cannot be undone'
+        );
         expect(dispatchStub.reached, path).toEqual([]);
         continue;
       }

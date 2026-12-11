@@ -2890,7 +2890,10 @@
               "title": "2.1 免费层级"
             },
             "paidTiers": {
-              "content": ["付费订阅（Professional 每个浮动许可证每月 {{professionalMonthlyPrice}} 或每年 {{professionalAnnualPrice}}，Business 每个浮动许可证每月 {{businessMonthlyPrice}} 或每年 {{businessAnnualPrice}}）按月或按年预付。Enterprise 方案通过我们的合作伙伴另行约定。由于这些服务以数字方式交付，且资源在付费订阅开始时即已开通，订阅通常不可退款。", "但是，我们在以下情况下提供退款："],
+              "content": [
+                "付费订阅（Professional 每个浮动许可证每月 {{professionalMonthlyPrice}} 或每年 {{professionalAnnualPrice}}，Business 每个浮动许可证每月 {{businessMonthlyPrice}} 或每年 {{businessAnnualPrice}}）按月或按年预付。Enterprise 方案通过我们的合作伙伴另行约定。由于这些服务以数字方式交付，且资源在付费订阅开始时即已开通，订阅通常不可退款。",
+                "但是，我们在以下情况下提供退款："
+              ],
               "items": [
                 "<strong>前14天：</strong>新订阅者全额退款",
                 "<strong>服务中断：</strong>长时间中断（超过48小时）的按比例退款",
