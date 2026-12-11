@@ -686,9 +686,9 @@ def box_reader(root):
                 memo.append((wl_boxaudit.bindings(root), None))
             except Exception as exc:  # the reader fails open in `box_verdict`, loudly
                 memo.append((None, exc))
-        got, exc = memo[0]
-        if exc is not None:
-            raise exc
+        got, held = memo[0]
+        if held is not None:
+            raise held
         return got
 
     return read
