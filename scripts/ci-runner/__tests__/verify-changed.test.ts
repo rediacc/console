@@ -499,8 +499,14 @@ check(
     !exit137.timedOut && exit137.rc === 137,
   );
   check(
+    "run bound: a child exiting 137 on its own late in the bound (before the TERM, so no -k KILL) keeps its own rc",
+    !classifyBound({ status: 137 }, 4_500, 5).timedOut &&
+      classifyBound({ status: 137 }, 4_500, 5).rc === 137 &&
+      !classifyBound({ status: 137 }, 5_500, 5).timedOut,
+  );
+  check(
     "run bound: a step that outlives the bound and needs the -k KILL still reads NOT FINISHED",
-    classifyBound({ status: 137 }, 5_000, 5).timedOut &&
+    classifyBound({ status: 137 }, 15_000, 5).timedOut &&
       classifyBound({ status: 124 }, 10, 5).timedOut &&
       classifyBound({ status: null, error: { code: "ETIMEDOUT" } }, 40_000, 5)
         .timedOut &&

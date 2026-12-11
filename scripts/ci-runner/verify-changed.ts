@@ -305,6 +305,9 @@ export const DEFAULT_TIMEOUT_S = 600;
 /** Above this many selected test files the one-hop importers are dropped; above it again the pytest step is TOO BROAD. Measured 2026-12-11: hook tests run about 25 s each serially, so 60 files at 4 workers is about 6 minutes. */
 export const PYTEST_CAP = 60;
 
+/** The `-k` grace `runBounded` hands `timeout`: the KILL follows the TERM by this many seconds. */
+const KILL_GRACE_S = 10;
+
 /** What `spawnSync` reported for one bounded child, as far as the verdict needs it. */
 export interface SpawnOutcome {
   status: number | null;
@@ -315,7 +318,7 @@ export interface SpawnOutcome {
 /**
  * Reads one `timeout`-wrapped child's outcome. Only the bound itself reads NOT FINISHED:
  * - 124 is `timeout`'s own "the bound fired" code;
- * - 137 (the `-k` KILL) counts only when the bound had really run out, so a child the OOM killer or an operator SIGKILLed early keeps its own failure;
+ * - 137 (the `-k` KILL) counts only once the KILL could have fired: `timeout` sends it KILL_GRACE_S after the TERM at the bound, so a 137 earlier than bound + grace (a child the OOM killer, an operator or the step itself ended with 137, late in the bound included) keeps its own failure;
  * - `spawnSync`'s own belt (error ETIMEDOUT) counts too;
  * - any other spawn error (a missing `timeout` binary, ENOENT) and a signal death with no status are failed steps with rc 1, named in `why`.
  */
@@ -338,7 +341,7 @@ export function classifyBound(
       timedOut: false,
       why: `the step was killed by ${r.signal ?? 'a signal'} outside the bound`,
     };
-  if (r.status === 124 || (r.status === 137 && elapsedMs >= leftS * 1000 - 1000))
+  if (r.status === 124 || (r.status === 137 && elapsedMs >= (leftS + KILL_GRACE_S) * 1000 - 1000))
     return { rc: NOT_FINISHED_RC, timedOut: true };
   return { rc: r.status, timedOut: false };
 }
@@ -354,7 +357,7 @@ export function runBounded(
   const left = Math.floor((deadline - Date.now()) / 1000);
   if (left <= 0) return { rc: NOT_FINISHED_RC, timedOut: true };
   const started = Date.now();
-  const r = spawnSync('timeout', ['-k', '10', String(left), cmd, ...args], {
+  const r = spawnSync('timeout', ['-k', String(KILL_GRACE_S), String(left), cmd, ...args], {
     cwd,
     stdio: 'inherit',
     env: { ...process.env, ...env },
@@ -519,7 +522,7 @@ export interface PytestIo {
 
 const defaultPytestIo: PytestIo = {
   select: (args, left) =>
-    spawnSync('timeout', ['-k', '10', String(left), 'python3', ...args], {
+    spawnSync('timeout', ['-k', String(KILL_GRACE_S), String(left), 'python3', ...args], {
       cwd: REPO_ROOT,
       encoding: 'utf8',
       env: { ...process.env, PYTHONPATH: '.ci' },
