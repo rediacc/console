@@ -548,7 +548,7 @@ async function handSignedAllowance(lists: {
     signature: toBase64(await ed25519Sign(device.privateKey, signed)),
   });
   const digest = await commandDigest(ARGV);
-  const use = await signHolderSignature({
+  const holderSigned = await signHolderSignature({
     allowance,
     hostKeyFingerprint: FP_A,
     commandDigest: digest,
@@ -557,7 +557,10 @@ async function handSignedAllowance(lists: {
     counter: 1,
     issuedAt: NOW + 100,
     holderPrivateKey: holder.privateKey,
-  }).catch(() => null);
+  }).then(
+    (value) => ({ use: value as string | null, useError: null as unknown }),
+    (error: unknown) => ({ use: null as string | null, useError: error })
+  );
   const ctx = {
     orgId: ORG,
     authorityGeneration: GEN,
@@ -568,7 +571,7 @@ async function handSignedAllowance(lists: {
     signerKeys: [device.publicKey],
     now: NOW + 110,
   };
-  return { allowance, use, ctx };
+  return { allowance, use: holderSigned.use, useError: holderSigned.useError, ctx };
 }
 
 describe('review a329824c', () => {
@@ -589,12 +592,23 @@ describe('review a329824c', () => {
       { fingerprints: [FP_A, FP_C], repositories: ['a', 'b'], classes: ['read', 'change.safe'] },
     ]) {
       const unsorted = await handSignedAllowance(lists);
-      // The holder cannot even sign under it: signing decodes the allowance first.
+      // The holder cannot even sign under it: signing decodes the allowance first, and the refusal is the order one, not a signing fault.
       expect(unsorted.use).toBeNull();
-      await expectCode(
-        verifyAllowanceUse(unsorted.allowance, sorted.use as string, unsorted.ctx),
-        'MALFORMED'
+      expect(unsorted.useError).toBeInstanceOf(MachineProofError);
+      expect((unsorted.useError as MachineProofError).code).toBe('MALFORMED');
+      expect((unsorted.useError as MachineProofError).message).toMatch(/not sorted/);
+      // `sorted.use` signs a different allowance: the verifier decodes the allowance first, so the refusal below is its order, before any holder-signature check.
+      const refused = await verifyAllowanceUse(
+        unsorted.allowance,
+        sorted.use as string,
+        unsorted.ctx
+      ).then(
+        () => null,
+        (e: unknown) => e
       );
+      expect(refused).toBeInstanceOf(MachineProofError);
+      expect((refused as MachineProofError).code).toBe('MALFORMED');
+      expect((refused as MachineProofError).message).toMatch(/not sorted/);
     }
   });
 
@@ -627,7 +641,17 @@ describe('review a329824c', () => {
         repositories: [],
         classes: ['read'],
       });
-      await expectCode(verifyAllowanceUse(hand.allowance, ok.use as string, hand.ctx), 'MALFORMED');
+      // The holder cannot sign under it either: the allowance decodes first, so the signing refusal is the irreversible one.
+      expect(hand.use).toBeNull();
+      expect((hand.useError as MachineProofError).message).toMatch(/irreversible/);
+      // `ok.use` signs a different allowance (the control above); the allowance decodes before any holder-signature check, so the refusal is the class.
+      const refused = await verifyAllowanceUse(hand.allowance, ok.use as string, hand.ctx).then(
+        () => null,
+        (e: unknown) => e
+      );
+      expect(refused).toBeInstanceOf(MachineProofError);
+      expect((refused as MachineProofError).code).toBe('MALFORMED');
+      expect((refused as MachineProofError).message).toMatch(/irreversible/);
     }
     // A class that only shares the prefix letters is not irreversible.
     const near = await handSignedAllowance({
