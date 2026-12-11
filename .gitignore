@@ -28,6 +28,8 @@ packages/*/src/**/*.d.ts
 # packages/cli/src/types/py-modules.d.ts, so tsc passed locally and would have
 # failed in CI on a file that was never committed.
 !packages/*/src/types/*.d.ts
+# The Astro client reference (`/// <reference types="astro/client" />`) is source too: packages/www/src/env.d.ts was force-added, which left a tracked file the ignore rule still named and made every fixture that stages by the ignore rules drop it.
+!packages/*/src/env.d.ts
 
 # Desktop package compiled config
 packages/desktop/*.js
