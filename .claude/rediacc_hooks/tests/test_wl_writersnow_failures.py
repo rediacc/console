@@ -216,9 +216,17 @@ def test_a_stale_snapshot_falls_back_to_the_disk_and_says_so(tmp_path, capsys):
     assert "lease snapshot" in capsys.readouterr().err
 
 
-@pytest.mark.parametrize("leases", [None, ["not", "a", "map"], {"l1": "not a row"}])
-def test_a_malformed_snapshot_raises_the_documented_runtime_error(tmp_path, leases):
+@pytest.mark.parametrize(
+    ("leases", "why"),
+    [
+        (None, "holds no `leases` map"),
+        (["not", "a", "map"], "holds no `leases` map"),
+        ({"l1": "not a row"}, "no usable `leases` map"),
+    ],
+)
+def test_a_malformed_snapshot_raises_the_documented_runtime_error(tmp_path, leases, why):
+    """`read_snapshot` refuses a snapshot whose `leases` is no map; only a map with a non-row value reaches the `leases` guard of `lease_migration_numbers`, so each case names the message of the check that raised."""
     root = _migrations(tmp_path)
     _snapshot(root, leases)
-    with pytest.raises(RuntimeError):
+    with pytest.raises(RuntimeError, match=why):
         WN.lease_migration_numbers(root)
