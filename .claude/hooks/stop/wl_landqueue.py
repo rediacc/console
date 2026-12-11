@@ -235,7 +235,7 @@ def queued_trailer_areas(lq, common):
 
 
 def covered(rows, common):
-    """`{lease id: why}` of the `rows` the land queue already attends to, so no second landing or repair is ordered beside it: an entry whose batch has not run or still runs while the drainer lives (`pending`/`running`), a deferral recorded for a hold (`HELD_DEFERRAL`), a deferral behind an open area a repair entry is pending or running for (worklist #e56c7d4e: the stop ordered `--repair family:ci-i18n` beside `1000 pending d778be9d-1155 repairs family:ci-i18n`), and a deferral behind an area the green marker no longer holds open, which the drainer queues again after its next batch and whose `--repair` the enqueue refuses.
+    """`{lease id: why}` of the `rows` the land queue already attends to, so no second landing or repair is ordered beside it: an entry whose batch has not run or still runs while the drainer lives (`pending`/`running`), a deferral recorded for a hold (`HELD_DEFERRAL`), a deferral behind an open area a repair entry is pending or running for (worklist #e56c7d4e: the stop ordered `--repair family:ci-i18n` beside `1000 pending d778be9d-1155 repairs family:ci-i18n`), and a deferral behind an area the green marker no longer holds open, which the drainer queues again after its next batch and whose `--repair` the enqueue refuses. A deferral behind an open area that a live hand-run landing repairs (`direct_repair_areas`) is covered too, when no repair entry is.
     A finished lease with no entry, a dead drainer, or any other deferral (an open area no repair entry, hand-run landing or queued `Land-Repair:` lease covers, a pick conflict, uncommitted work, a dependency) is not covered: nothing attends to it."""
     lq = _land_queue()
     queued = lq.queued_ids(common) if lq._drainer_alive(common) else set()
@@ -290,7 +290,7 @@ AREA_GATES_RE = re.compile(r"\(gate\(s\) ([^)]*)\)")
 
 
 def area_deferred(rows, common):
-    """`[(lease id, area, gates)]` of the `rows` the newest batch that saw them deferred behind an open area's repair batch (`land_queue.AREA_HOLD_RE` on the reason; `gates` is the text after "gate(s)" in it, or ""), in row order, and only while the green marker still holds that area open (`land_queue.open_areas`) and no repair entry is pending or running for it (`covered` names those): a lease whose area has closed since is not named here, and `covered` says the drainer queues it again. Both a queue entry's batch and a batch started by hand record their deferrals in the queue's event log."""
+    """`[(lease id, area, gates)]` of the `rows` the newest batch that saw them deferred behind an open area's repair batch (`land_queue.AREA_HOLD_RE` on the reason; `gates` is the text after "gate(s)" in it, or ""), in row order, and only while the green marker still holds that area open (`land_queue.open_areas`) and no repair entry is pending or running for it and no live hand-run landing repairs it (`direct_repair_areas`; `covered` names those): a lease whose area has closed since is not named here, and `covered` says the drainer queues it again. Both a queue entry's batch and a batch started by hand record their deferrals in the queue's event log."""
     lq = _land_queue()
     deferred = lq.deferred_leases(common)
     opened = lq.open_areas(common)
