@@ -6783,7 +6783,7 @@ def test_control_a_cached_red_with_no_matching_receipt_runs_on_the_base_and_its_
     _rc, lines = land_batch([one[0]], gates=_receipts(gates, ["check:other"], count=3))
     assert runs()[0] == ["check:s"], "a red with no receipt, so the base reads it"
     assert (
-        "base: 3 trace receipt(s), 1 matching; of 2 cached gate(s) 0 may be carried (0 of them green with no matching receipt), 0 read state outside the tree, 2 hold no matching receipt and no green reading"
+        "base: 3 trace receipt(s), 1 matching; of 2 cached gate(s) 0 may be carried (0 of them green with no receipt), 0 green whose receipt is stale, 0 read state outside the tree, 2 hold no matching receipt and no green reading"
         in lines
     ), lines
     assert marker_of(repo)["base_known"] == {
@@ -6804,7 +6804,26 @@ def test_a_cached_green_with_no_matching_receipt_and_no_selecting_diff_is_carrie
     assert runs() == [["check:area", "check:s"]], "carried from the base pair: no base run"
     assert "base: every touched gate has a cached status, so no base run is made" in lines, lines
     assert (
-        "base: 2 trace receipt(s), 0 matching; of 2 cached gate(s) 1 may be carried (1 of them green with no matching receipt), 0 read state outside the tree, 1 hold no matching receipt and no green reading"
+        "base: 2 trace receipt(s), 0 matching; of 2 cached gate(s) 1 may be carried (1 of them green with no receipt), 0 green whose receipt is stale, 0 read state outside the tree, 1 hold no matching receipt and no green reading"
+        in lines
+    ), lines
+
+
+def test_a_cached_green_whose_receipt_vouches_for_another_tree_runs_on_the_base(repo, tmp_path):
+    """Review 0f70dcc6.1: the green carry (operator ruling 2026-12-11) is for a gate that holds NO receipt; a gate whose receipt the reader names stale (its lock entry or leaf closure changed since, so the receipt vouched for another tree) keeps the refusal and runs on the base."""
+    gates, runs = fake_gates(tmp_path, rules=[SHARED, OPEN_RED], per_path=False)
+    _pair_at_head(repo, {"check:s": "ok", "check:t": "fail"})
+    one = batch_lease(repo, "l1", {"s1.txt": "x\n"})
+    doc = {
+        "receipts": 2,
+        "valid": [],
+        "stale": {"check:s": "a file of its leaf closure changed since the receipt"},
+    }
+    stale = gates._replace(receipts="echo %s" % shlex.quote(json.dumps(doc)))
+    _rc, lines = land_batch([one[0]], gates=stale)
+    assert runs()[0] == ["check:s"], "a receipt for another tree: the base reads it"
+    assert (
+        "base: 2 trace receipt(s), 0 matching; of 2 cached gate(s) 0 may be carried (0 of them green with no receipt), 1 green whose receipt is stale, 0 read state outside the tree, 2 hold no matching receipt and no green reading"
         in lines
     ), lines
 
@@ -6820,7 +6839,7 @@ def test_control_a_cached_green_with_no_receipt_whose_gate_a_diff_selects_runs_o
     one = batch_lease(repo, "l1", {"s1.txt": "x\n"})
     _rc, lines = land_batch([one[0]], gates=_receipts(gates, [], count=0))
     assert runs()[0] == ["check:s"], "the diff since the marker selects check:s: a base run"
-    assert any("(1 of them green with no matching receipt)" in line for line in lines), (
+    assert any("(1 of them green with no receipt)" in line for line in lines), (
         "carried past the receipt, then dropped by the diff that selects it"
     )
 
@@ -6839,7 +6858,8 @@ def test_control_a_cached_green_with_no_receipt_reading_outside_state_runs_on_th
     _rc, lines = land_batch([one[0]], gates=gates)
     assert runs()[0] == ["check:s"], "a gate reading state outside the tree is never carried"
     assert any(
-        "(0 of them green with no matching receipt), 1 read state outside the tree" in line
+        "(0 of them green with no receipt), 0 green whose receipt is stale, 1 read state outside the tree"
+        in line
         for line in lines
     ), lines
 
@@ -6878,17 +6898,35 @@ def test_unreadable_receipts_carry_nothing_and_say_why(repo, tmp_path):
 def test_a_receipts_document_with_no_valid_list_is_unreadable(tmp_path):
     lines: list[str] = []
     gates = run.Gates(
-        tmp_path, run.GateCommands("s", "o", "", "", "echo '{\"receipts\": 1}'"), lines.append
+        tmp_path,
+        run.GateCommands("s", "o", "", "", 'echo \'{"receipts": 1, "stale": {}}\''),
+        lines.append,
     )
-    ids, count, problem = gates.receipted()
-    assert (ids, count) == (None, 0), problem
+    ids, count, problem, stale = gates.receipted()
+    assert (ids, count, stale) == (None, 0, None), problem
     assert "printed no receipt document" in problem, problem
     good = run.Gates(
+        tmp_path,
+        run.GateCommands(
+            "s",
+            "o",
+            "",
+            "",
+            """echo '{"receipts": 2, "valid": ["g"], "stale": {"h": "its lock entry changed since the receipt"}}'""",
+        ),
+        lines.append,
+    )
+    assert good.receipted() == (frozenset({"g"}), 2, "", frozenset({"h"})), (
+        "control: a well-formed document reads"
+    )
+    unnamed = run.Gates(
         tmp_path,
         run.GateCommands("s", "o", "", "", """echo '{"receipts": 2, "valid": ["g"]}'"""),
         lines.append,
     )
-    assert good.receipted() == (frozenset({"g"}), 2, ""), "control: a well-formed document reads"
+    assert unnamed.receipted()[0] is None, (
+        "review 0f70dcc6.1: a document naming no stale receipts cannot tell a stale receipt from none, so it is unreadable"
+    )
 
 
 def test_the_stand_in_with_no_receipt_command_says_every_gate_counts_as_receipted(repo, tmp_path):

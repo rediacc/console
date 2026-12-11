@@ -3204,7 +3204,7 @@ def read_report(text):
 
 
 def _receipt_ids(text):
-    """`(valid ids, receipt count)` of the last stdout line that is a JSON document with a `valid` list of strings and an integer `receipts`, or None."""
+    """`(valid ids, receipt count, stale ids)` of the last stdout line that is a JSON document with a `valid` list of strings, an integer `receipts` and a `stale` object of string reasons (scripts/ci-runner/trace-receipt.ts `--valid --json`), or None. `stale` names the gates that hold a receipt which no longer matches: the green carry with no receipt (`_batch_base`) must still refuse them (review 0f70dcc6.1), so a document without it is no document."""
     for line in reversed((text or "").splitlines()):
         if not line.startswith("{"):
             continue
@@ -3214,13 +3214,15 @@ def _receipt_ids(text):
             continue
         if not isinstance(doc, dict):
             continue
-        valid, count = doc.get("valid"), doc.get("receipts")
+        valid, count, stale = doc.get("valid"), doc.get("receipts"), doc.get("stale")
         if (
             isinstance(valid, list)
             and all(isinstance(i, str) for i in valid)
             and isinstance(count, int)
+            and isinstance(stale, dict)
+            and all(isinstance(k, str) and isinstance(v, str) for k, v in stale.items())
         ):
-            return frozenset(valid), count
+            return frozenset(valid), count, frozenset(stale)
     return None
 
 
@@ -3254,10 +3256,10 @@ class Gates:
         self._own = None
 
     def receipted(self):
-        """`(gate ids, receipt count, problem)`: the gates whose trace receipt matches their current lock entry and leaf closure, read once from the `receipts` command. `problem` names a command that failed or printed no document, and the ids are then None: the caller carries no cached status. A runner whose `receipts` is "" returns `(None, 0, "")`, every gate receipted (a test's stand-in), which the caller names."""
+        """`(gate ids, receipt count, problem, stale ids)`: the gates whose trace receipt matches their current lock entry and leaf closure, read once from the `receipts` command, and the gates whose receipt no longer matches (another tree, lock entry, judge or format). `problem` names a command that failed or printed no document, and both id sets are then None: the caller carries no cached status. A runner whose `receipts` is "" returns `(None, 0, "", None)`, every gate receipted (a test's stand-in), which the caller names."""
         if self._receipted is None:
             if not self.commands.receipts:
-                self._receipted = (None, 0, "")
+                self._receipted = (None, 0, "", None)
             else:
                 done = _bash(self.live, self.commands.receipts, timeout=SELECT_TIMEOUT)
                 read = _receipt_ids(done.stdout) if done.returncode == 0 else None
@@ -3268,9 +3270,10 @@ class Gates:
                         0,
                         "the trace receipts could not be read: `%s` exited %d and printed no receipt document: %s"
                         % (self.commands.receipts, done.returncode, tail),
+                        None,
                     )
                 else:
-                    self._receipted = (read[0], read[1], "")
+                    self._receipted = (read[0], read[1], "", read[2])
         return self._receipted
 
     def uncached(self):
@@ -4229,7 +4232,7 @@ def _batch_base(gates, lock, run, marker, touched, live) -> BaseRead:
         uncached = cached
         carried, uncached_why = cached, "are dropped because the carry rules could not be read"
     else:
-        receipted, count, receipt_problem = gates.receipted()
+        receipted, count, receipt_problem, stale_receipts = gates.receipted()
         if receipt_problem:
             emit("base: %s; no cached status is carried" % receipt_problem)
             carried, uncached_why = land_delta.unreceipted(marker, uncached, None)
@@ -4240,25 +4243,28 @@ def _batch_base(gates, lock, run, marker, touched, live) -> BaseRead:
             carried, uncached_why = uncached, "read state outside the tree"
         else:
             carried, uncached_why = land_delta.unreceipted(marker, uncached, receipted)
-            # Reuse greens only (operator ruling 2026-12-11): no writer keeps the trace receipts current, so every cached gate re-ran on the base (1235 s of batch 1307). A cached PASS with no receipt is carried anyway: `valid_base` still drops it when a diff since the marker selects its gate, and a gate reading state outside the tree (`uncached`) is never carried. A cached FAIL with no receipt runs again.
+            # Reuse greens only (operator ruling 2026-12-11): no writer keeps the trace receipts current, so every cached gate re-ran on the base (1235 s of batch 1307). A cached PASS with NO receipt is carried anyway: `valid_base` still drops it when a diff since the marker selects its gate, and a gate reading state outside the tree (`uncached`) is never carried. A cached FAIL with no receipt runs again, and so does a PASS whose receipt the reader names stale (review 0f70dcc6.1): that receipt vouched for another tree, lock entry or judge, which is evidence against the cached reading rather than the absence of any.
             read = marker.base_known if marker.base_sha else marker.known
             greens = frozenset(
                 g for g in carried - uncached if read.get(g) == land_delta.GREEN_STATUS
             )
+            refused = greens & stale_receipts
+            greens -= refused
             carried -= greens
             if greens:
                 uncached_why = (
-                    "read state outside the tree (%d) or hold no trace receipt matching their lock entry and leaf closure and no green reading (%d)"
+                    "read state outside the tree (%d) or hold no trace receipt matching their lock entry and leaf closure and no green reading with no receipt (%d)"
                     % (len(cached & uncached), len(cached & (carried - uncached)))
                 )
             emit(
-                "base: %d trace receipt(s), %d matching; of %d cached gate(s) %d may be carried (%d of them green with no matching receipt), %d read state outside the tree, %d hold no matching receipt and no green reading"
+                "base: %d trace receipt(s), %d matching; of %d cached gate(s) %d may be carried (%d of them green with no receipt), %d green whose receipt is stale, %d read state outside the tree, %d hold no matching receipt and no green reading"
                 % (
                     count,
                     len(receipted),
                     len(cached),
                     len(cached - carried),
                     len(greens),
+                    len(refused),
                     len(cached & uncached),
                     len(cached & (carried - uncached)),
                 )
