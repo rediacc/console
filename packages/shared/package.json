@@ -230,6 +230,10 @@
       "types": "./dist/ssh-ca/index.d.ts",
       "default": "./dist/ssh-ca/index.js"
     },
+    "./machine-proof": {
+      "types": "./dist/machine-proof/index.d.ts",
+      "default": "./dist/machine-proof/index.js"
+    },
     "./security/*": {
       "types": "./dist/security/*.d.ts",
       "default": "./dist/security/*.js"

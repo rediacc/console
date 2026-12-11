@@ -512,3 +512,131 @@ describe('canonical encoding', () => {
     );
   });
 });
+
+/** A hand-built allowance body, signed as-is, so the verifier meets bytes signAllowance never writes. */
+async function handSignedAllowance(lists: {
+  fingerprints: string[];
+  repositories: string[];
+  classes: string[];
+}) {
+  const { WireWriter, packStrings } = await import('../../ssh-ca/wire.js');
+  const { ed25519Sign } = await import('../../ssh-ca/keys.js');
+  const { ALLOWANCE_DOMAIN } = await import('../index.js');
+  const device = await generateEd25519KeyPair();
+  const holder = await generateEd25519KeyPair();
+  const body = new WireWriter()
+    .string('rediacc-allowance-v1')
+    .string(ORG)
+    .uint64(BigInt(GEN))
+    .bytes(device.publicKey)
+    .bytes(new Uint8Array(16).fill(2))
+    .bytes(packStrings(lists.fingerprints))
+    .bytes(packStrings(lists.repositories))
+    .bytes(packStrings(lists.classes))
+    .bytes(holder.publicKey)
+    .uint64(BigInt(NOW))
+    .uint64(BigInt(NOW + 3600))
+    .uint32(5)
+    .finish();
+  const domain = new TextEncoder().encode(ALLOWANCE_DOMAIN);
+  const signed = new Uint8Array(domain.byteLength + body.byteLength);
+  signed.set(domain, 0);
+  signed.set(body, domain.byteLength);
+  const allowance = JSON.stringify({
+    v: 1,
+    body: toBase64(body),
+    signature: toBase64(await ed25519Sign(device.privateKey, signed)),
+  });
+  const digest = await commandDigest(ARGV);
+  const use = await signHolderSignature({
+    allowance,
+    hostKeyFingerprint: FP_A,
+    commandDigest: digest,
+    commandClass: 'read',
+    repository: null,
+    counter: 1,
+    issuedAt: NOW + 100,
+    holderPrivateKey: holder.privateKey,
+  }).catch(() => null);
+  const ctx = {
+    orgId: ORG,
+    authorityGeneration: GEN,
+    hostKeyFingerprint: FP_A,
+    commandDigest: digest,
+    commandClass: 'read',
+    repository: null,
+    signerKeys: [device.publicKey],
+    now: NOW + 110,
+  };
+  return { allowance, use, ctx };
+}
+
+describe('review a329824c', () => {
+  it('a329824c.1: a signed allowance whose lists are out of order is refused as non-canonical', async () => {
+    // The sorted control verifies, so the refusal below is about order alone.
+    const sorted = await handSignedAllowance({
+      fingerprints: [FP_A, FP_C],
+      repositories: ['a', 'b'],
+      classes: ['change.safe', 'read'],
+    });
+    expect(sorted.use).not.toBeNull();
+    expect(
+      (await verifyAllowanceUse(sorted.allowance, sorted.use as string, sorted.ctx)).counter
+    ).toBe(1);
+    for (const lists of [
+      { fingerprints: [FP_C, FP_A], repositories: ['a', 'b'], classes: ['change.safe', 'read'] },
+      { fingerprints: [FP_A, FP_C], repositories: ['b', 'a'], classes: ['change.safe', 'read'] },
+      { fingerprints: [FP_A, FP_C], repositories: ['a', 'b'], classes: ['read', 'change.safe'] },
+    ]) {
+      const unsorted = await handSignedAllowance(lists);
+      // The holder cannot even sign under it: signing decodes the allowance first.
+      expect(unsorted.use).toBeNull();
+      await expectCode(
+        verifyAllowanceUse(unsorted.allowance, sorted.use as string, unsorted.ctx),
+        'MALFORMED'
+      );
+    }
+  });
+
+  it('a329824c.2: an irreversible sub-class is refused at signing and at verification', async () => {
+    const device = await generateEd25519KeyPair();
+    for (const cls of ['irreversible.delete', 'irreversible.grand-repo']) {
+      await expectCode(
+        signAllowance({
+          orgId: ORG,
+          authorityGeneration: GEN,
+          hostKeyFingerprints: [FP_A],
+          repositories: [],
+          classes: ['read', cls],
+          holderKey: device.publicKey,
+          issuedAt: NOW,
+          expiresAt: NOW + 60,
+          capPerMachine: 1,
+          signerPrivateKey: device.privateKey,
+          signerPublicKey: device.publicKey,
+        }),
+        'MALFORMED'
+      );
+      const hand = await handSignedAllowance({
+        fingerprints: [FP_A],
+        repositories: [],
+        classes: [cls, 'read'],
+      });
+      const ok = await handSignedAllowance({
+        fingerprints: [FP_A],
+        repositories: [],
+        classes: ['read'],
+      });
+      await expectCode(verifyAllowanceUse(hand.allowance, ok.use as string, hand.ctx), 'MALFORMED');
+    }
+    // A class that only shares the prefix letters is not irreversible.
+    const near = await handSignedAllowance({
+      fingerprints: [FP_A],
+      repositories: [],
+      classes: ['irreversibles', 'read'],
+    });
+    expect((await verifyAllowanceUse(near.allowance, near.use as string, near.ctx)).counter).toBe(
+      1
+    );
+  });
+});

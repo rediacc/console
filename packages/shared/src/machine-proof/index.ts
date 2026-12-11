@@ -72,7 +72,7 @@ export const HOLDER_SIGNATURE_MAX_LIFETIME_SECONDS = 120;
 export const ALLOWANCE_MAX_LIFETIME_SECONDS = 30 * 24 * 3600;
 /** How far a proof's `issuedAt` may lie ahead of the verifier's clock. */
 export const CLOCK_SKEW_SECONDS = 60;
-/** The class no allowance may carry: an irreversible command always needs a passkey receipt. */
+/** The class no allowance may carry, nor any `irreversible.<x>` sub-class: an irreversible command always needs a passkey receipt. */
 export const IRREVERSIBLE_CLASS = 'irreversible';
 
 const NONCE_BYTES = 16;
@@ -199,6 +199,18 @@ function sortedUnique(name: string, values: readonly string[]): string[] {
   for (let i = 1; i < out.length; i++)
     if (out[i] === out[i - 1]) throw malformed(`${name} lists ${JSON.stringify(out[i])} twice`);
   return out;
+}
+
+/** Refuse a decoded list unless it is already sorted by code unit and unique. */
+function inWireOrder(name: string, values: readonly string[]): void {
+  const sorted = sortedUnique(name, values);
+  if (sorted.some((v, i) => v !== values[i]))
+    throw malformed(`${name} is not sorted in the proof body`);
+}
+
+/** The irreversible class and every dotted sub-class of it (`irreversible.delete`). */
+export function isIrreversibleClass(c: string): boolean {
+  return c === IRREVERSIBLE_CLASS || c.startsWith(`${IRREVERSIBLE_CLASS}.`);
 }
 
 function checkTime(issuedAt: number, expiresAt: number, now: number): void {
@@ -503,7 +515,7 @@ function checkAllowance(a: Allowance): void {
   a.repositories.forEach(checkRepository);
   if (a.classes.length === 0) throw malformed('an allowance names at least one command class');
   a.classes.forEach(checkClass);
-  if (a.classes.includes(IRREVERSIBLE_CLASS))
+  if (a.classes.some(isIrreversibleClass))
     throw malformed('no allowance covers an irreversible command');
   checkFixed('holderKey', a.holderKey, 32);
   checkWindow(a.issuedAt, a.expiresAt, ALLOWANCE_MAX_LIFETIME_SECONDS);
@@ -527,10 +539,11 @@ function decodeAllowance(r: WireReader): Allowance {
     capPerMachine: r.uint32(),
   };
   checkAllowance(a);
-  // Sorted and unique on the wire; the canonical re-encode refuses any other order.
-  sortedUnique('hostKeyFingerprints', a.hostKeyFingerprints);
-  sortedUnique('repositories', a.repositories);
-  sortedUnique('classes', a.classes);
+  // Sorted and unique on the wire. The canonical re-encode writes the lists in the order they were
+  // read, so it cannot catch an out-of-order list; this comparison does.
+  inWireOrder('hostKeyFingerprints', a.hostKeyFingerprints);
+  inWireOrder('repositories', a.repositories);
+  inWireOrder('classes', a.classes);
   return a;
 }
 
