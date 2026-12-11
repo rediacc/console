@@ -883,7 +883,8 @@ def run_restart(tree, main, target, machine):
     log_path = _preflight_log(main, target, "restart-%s" % machine)
     with open(log_path, "w", encoding="utf-8") as sink:
         rc, out = _logged(tree, restart, RESTART_TIMEOUT_S, sink)
-        for _attempt in range(RESTART_ATTEMPTS):
+        # RESTART_ATTEMPTS holder waits, so one more restart than waits: the answer of the last restart is handled like any other (a lost follow or a detach waits on its own job), and only a BUSY answer with no wait left ends the loop.
+        for attempt in range(RESTART_ATTEMPTS + 1):
             if rc == 0:
                 return 0, "daemons on %s restarted" % machine, fix
             if rc not in (RC_BUSY, RC_FOLLOW_LOST, RC_DETACHED):
@@ -910,6 +911,8 @@ def run_restart(tree, main, target, machine):
                     ),
                     fix,
                 )
+            if rc == RC_BUSY and attempt == RESTART_ATTEMPTS:
+                break
             wait = ["./rdc.sh", "--config", config, "job", "wait", job.group(0)]
             wait += ["--machine", machine, "--timeout", RESTART_WAIT]
             wrc, wout = _logged(tree, wait, RESTART_TIMEOUT_S, sink)
@@ -930,11 +933,9 @@ def run_restart(tree, main, target, machine):
                 return 0, "daemons on %s restarted (job %s)" % (machine, job.group(0)), fix
             # The holder finished; the restart itself has not run yet.
             rc, out = _logged(tree, restart, RESTART_TIMEOUT_S, sink)
-        if rc == 0:
-            return 0, "daemons on %s restarted" % machine, fix
     return (
         1,
-        "`%s` still answered rc=%d after %d wait(s); log %s"
+        "`%s` still answered rc=%d (busy) after %d wait(s); log %s"
         % (
             fix,
             rc,
@@ -1150,7 +1151,7 @@ def run_target(target, boxes, ctx, gate=None, provisions=None):
             provisions.append((machine, rc, detail))
             if rc != 0:
                 continue
-            if provision_replaced(detail) and not pre_red:
+            if provision_replaced(detail):
                 rrc, cause, fix = ctx.runners.restart(ctx.tree, ctx.main, target, machine)
                 provisions.append((machine, rrc, cause))
                 if rrc != 0:

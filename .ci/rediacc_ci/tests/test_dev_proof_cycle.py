@@ -2544,6 +2544,26 @@ def test_run_restart_names_every_failure(monkeypatch, tmp_path):
     assert len(ran) == 2
 
 
+def test_run_restart_exhausted_busy_names_the_last_answer_and_a_last_lost_follow_waits(
+    monkeypatch, tmp_path
+):
+    busy = (15, "held by j1-aaaaaaaa\n")
+    ok = (0, "finished\n")
+    # RESTART_ATTEMPTS busy answers each waited on, then one more busy answer: red, no wait on it.
+    answers = [busy] + [ok, busy] * proof_cycle.RESTART_ATTEMPTS
+    ran, (rc, cause, _fix) = restart_with(monkeypatch, tmp_path, *answers)
+    assert rc == 1
+    assert "still answered rc=15" in cause
+    assert len(ran) == 1 + 2 * proof_cycle.RESTART_ATTEMPTS
+    # The last restart answers a lost follow: its own job is waited on, not reported red.
+    lost = (16, "Detached from job j9-bbbbbbbb. It is still running\n")
+    answers = [busy] + [ok, busy] * (proof_cycle.RESTART_ATTEMPTS - 1) + [ok, lost, ok]
+    ran, (rc, cause, _fix) = restart_with(monkeypatch, tmp_path, *answers)
+    assert rc == 0, cause
+    assert "j9-bbbbbbbb" in cause
+    assert ran[-1].endswith("job wait j9-bbbbbbbb --machine hostinger --timeout 30m")
+
+
 def test_a_red_preflight_of_one_machine_provisions_no_further_machine_of_the_box(repo, monkeypatch):
     monkeypatch.setattr(proof_cycle, "_machines_of", lambda _box: ("eu-bench", "eu-two"))
     fake = Fake(repo.parent / "console-proof", boxes=(HOST_BOX,))
