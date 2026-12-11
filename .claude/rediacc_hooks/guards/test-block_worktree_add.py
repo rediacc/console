@@ -557,10 +557,7 @@ GIT_SHAPES = {
     # Review 273cb9be.1: one file per skip of `_runs_git_phrase`, so each plant below flips exactly its own row. A property key (`NAME_USE`, the `:` with a value), a member call (`NAME_USE`, the `.`; `worktree.add(x)` itself is read as the phrase by `_spells_invocation`, so the row uses another member) and a member read (`MEMBER_OF`) beside a git call and a `Set.add` are no git invocation.
     "worktree_key.ts": (
         "npx tsx",
-        GIT_SHAPE_HEAD
-        + "const snap = { worktree: 1 };\nseen.add(snap.worktree + 0);\n".replace(
-            "snap.worktree + 0", "1"
-        ),
+        GIT_SHAPE_HEAD + "const snap = { worktree: 1 };\nseen.add(1);\n",
     ),
     "worktree_member_call.ts": (
         "npx tsx",
