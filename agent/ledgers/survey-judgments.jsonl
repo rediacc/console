@@ -998,3 +998,4 @@
 {"at": "2026-12-11T14:50:46Z", "binding": "", "block": "173c50c96590732c", "by": "d778be9d", "class": "IN-LEASE", "evidence": "the tip-red tests are staffed as #8efefa5e (writer a73ad87b09e2f50f2)", "plan": "seed", "sig": "S-2f236ae8a2"}
 {"at": "2026-12-11T14:50:46Z", "binding": "", "block": "b3d1b6c4d86eb2b3", "by": "d778be9d", "class": "CODE-LEAD", "evidence": "lead step: retire lease d778be9d-1257 as superseded by 0507db58ae", "plan": "seed", "sig": "S-fb3c34502f"}
 {"at": "2026-12-11T14:50:47Z", "binding": "", "block": "67a89318a4ff969f", "by": "d778be9d", "class": "HELD", "evidence": "the one-master follow-ups wait for lease 848 (entry 1416), tracked as #6ed4b2fd", "plan": "seed", "sig": "S-22038eb10f"}
+{"at": "2026-12-11T15:21:53Z", "binding": "", "block": "204dcd624cf4f7ba", "by": "d778be9d", "class": "IN-LEASE", "evidence": "the test-wiring gaps are staffed as #f08e6574 (writer acd04846472732346)", "plan": "seed", "sig": "S-762077963c"}
