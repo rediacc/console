@@ -104,7 +104,9 @@ def _item(items, ref):
 class World:
     """What a clause's movement is read from: the folded items, the live worker ids, the land queue's pending or running lease ids, its deferred leases and the lease records (each `{"agent", "boxes"}`). `queued` None means the land queue did not read; `deferred` None means its deferred listing did not read; `records` None means the lease records did not read."""
 
-    def __init__(self, items, live_ids, queued, records, session, deferred=None, running=None):
+    def __init__(
+        self, items, live_ids, queued, records, session, deferred=None, running=None, drainer=True
+    ):
         self.items = list(items or ())
         self.live = set(live_ids or ())
         self.queued = queued
@@ -113,6 +115,8 @@ class World:
         # `{lease id: pid}` of the leases a live landing (a batch holding the land lock, or in its check phase) covers (`land_phase.running_leases`): a deferral entry of an earlier batch does not mean the lease is idle while a running batch lists it.
         self.running = running or {}
         self.records = records
+        # Whether a land drainer lives (`wl_landqueue.live_entries_at`): a lease in a pending entry nothing drains is not moving.
+        self.drainer = bool(drainer)
         self.session8 = str(session or "")[:8]
 
     def _lease_id(self, ref, writer=""):
@@ -131,6 +135,17 @@ class World:
             if rec.get("state") == ">" and rec.get("worker") in self.live:
                 return True, "item #%s is leased to live worker %s" % (rec["id"], rec["worker"])
             worker = rec.get("worker") if rec.get("state") == ">" else ""
+            # A `worker:land:<lease>` item is worked by its land entry: its lease in a pending or running entry while a drainer lives is moving, the same reading as wl_judge.staffing (the class sweep of the STAFFING fix).
+            if (
+                worker
+                and str(worker).startswith("land:")
+                and self.drainer
+                and str(worker)[len("land:") :] in (self.queued or ())
+            ):
+                return True, "item #%s waits in land queue entry for lease %s" % (
+                    rec["id"],
+                    str(worker)[len("land:") :],
+                )
             return False, "item #%s is open with no live worker%s" % (
                 rec["id"],
                 " (its lease names %s, not live)" % worker if worker else "",
@@ -454,6 +469,17 @@ def queued_leases() -> tuple[set | None, str]:
         return None, "the land queue does not read (%s: %s)" % (type(exc).__name__, str(exc)[:120])
 
 
+def land_drainer(root) -> bool:
+    """True when a land drainer lives (`wl_landqueue.live_entries_at`, one queue fold per stop); an unreadable queue is False."""
+    import wl_landqueue
+
+    try:
+        got = wl_landqueue.live_entries_at(root)
+    except Exception:
+        return False
+    return bool(got and got[1])
+
+
 def deferred_leases() -> tuple[dict | None, str]:
     """({deferred lease id: {"n", "why"}}, "") of the land queue's deferred listing, or (None, problem)."""
     import wl_landqueue
@@ -499,7 +525,8 @@ def assess(root, items, session, now, live_ids, cap, cap_problem="", readers=Non
     running, rp = (readers.get("running") or running_leases)()
     if rp:
         problems.append(rp)
-    world = World(items, live_ids, queued, records, session, deferred, running)
+    drainer = readers["drainer"]() if "drainer" in readers else land_drainer(root)
+    world = World(items, live_ids, queued, records, session, deferred, running, drainer)
     resolve = readers.get("resolve") or W.hold_resolver(root, items, session)
     holds = runner_holds(items, session, now, resolve, world)
     if holds_raw:

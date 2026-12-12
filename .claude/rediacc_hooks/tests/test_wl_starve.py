@@ -100,6 +100,7 @@ def readers(
         "running": lambda: (dict(running or {}), ""),
         "lease_world": lambda _root: (holds or {}, records or {}, heads or {}, ""),
         "queued": lambda: (set(queued), ""),
+        "drainer": lambda: True,
         "deferred": lambda: (dict(deferred or {}), ""),
         "resolve": W.hold_resolver(root, items, ME),
     }
@@ -598,3 +599,19 @@ def test_control_the_segment_stays_silent_under_an_hour(tmp_path) -> None:
     got = segment(tmp_path, [hold_item("h1", "bench", 30), waited()])
     assert KEY not in got, sorted(got)
     assert READY not in got, sorted(got)
+
+
+# The class sweep of the judge STAFFING fix: an item leased `worker:land:<lease>` whose lease sits in a pending entry is moving.
+def test_a_hold_on_an_item_waiting_in_a_land_entry_is_silent(tmp_path) -> None:
+    items = [hold_item("h1", "bench", 540), waited(state=">", worker="land:d778be9d-1474")]
+    got = run(tmp_path, items, queued=("d778be9d-1474",))
+    assert got["starved"] == []
+
+
+def test_control_a_land_lease_in_no_entry_or_with_no_drainer_still_starves(tmp_path) -> None:
+    items = [hold_item("h1", "bench", 540), waited(state=">", worker="land:d778be9d-1474")]
+    assert [h["id"] for h in run(tmp_path, items)["starved"]] == ["h1"]
+    rd = readers(tmp_path, items, queued=("d778be9d-1474",))
+    rd["drainer"] = lambda: False
+    got = S.assess(tmp_path, items, ME, NOW, set(), cap_dict(), "", readers=rd)
+    assert [h["id"] for h in got["starved"]] == ["h1"]
