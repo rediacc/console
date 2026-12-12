@@ -6,7 +6,12 @@ Validates a free-text time window, then runs only fixed read commands as argumen
 
 from __future__ import annotations
 
+import concurrent.futures
 import datetime
+import importlib
+import importlib.util
+import json
+import os
 import pathlib
 import re
 import subprocess
@@ -202,9 +207,311 @@ def box_status(
     return "\n".join(lines)
 
 
+# --- progress bars -----------------------------------------------------------
+# The survey's open-box groups, folded into the slices of the whole-plan bar (operator ruling ASKED:2026-12-12T13:0xZ: seven slices for the open part, the done part split by tree).
+SLICE_OF_GROUP = {
+    "PRESENT": "landed, not ticked",
+    "IN-LEASE": "in a lease / land queue",
+    "CODE-START": "codeable now",
+    "CODE-LEAD": "codeable now",
+    "HELD": "codeable, waiting on others",
+    "LIVE-BENCH": "live runs",
+    "LIVE-HOSTINGER": "live runs",
+    "VMCHECK-SUITE": "live runs",
+    "HAND-DRILL": "live runs",
+    "GITHUB": "outside us (GitHub, time, operator)",
+    "TIME": "outside us (GitHub, time, operator)",
+    "OPERATOR": "outside us (GitHub, time, operator)",
+}
+# Slice order and glyph. Each glyph is distinct so the bar reads without colour.
+SLICES = (
+    ("done, on main", "█"),
+    ("done, in the open PR", "▓"),
+    ("done, on the development branch", "▒"),
+    ("landed, not ticked", "░"),
+    ("in a lease / land queue", "="),
+    ("codeable now", "+"),
+    ("codeable, waiting on others", "~"),
+    ("live runs", "^"),
+    ("outside us (GitHub, time, operator)", "·"),
+)
+BAR_WIDTH = 60
+SURVEY_MAX_AGE_MIN = 30
+LANDING_TREE = ROOT.parent / f"{ROOT.name}-landing"
+HISTORY = ROOT / ".ci" / "cache" / "brief" / "progress-history.jsonl"
+
+
+def bar(parts: list[tuple[int, str]], width: int = BAR_WIDTH) -> str:
+    """One stacked bar: each (count, glyph) gets a share of `width` by largest remainder, and a nonzero part never rounds to nothing."""
+    total = sum(n for n, _ in parts)
+    if total <= 0:
+        return "(no boxes)"
+    raw = [n * width / total for n, _ in parts]
+    cells = [max(1, int(r)) if n else 0 for r, (n, _) in zip(raw, parts, strict=True)]
+    while sum(cells) > width:
+        i = max(range(len(cells)), key=lambda k: (cells[k] - raw[k], cells[k]))
+        cells[i] -= 1
+    order = sorted(range(len(cells)), key=lambda k: raw[k] - cells[k], reverse=True)
+    for k in order:
+        if sum(cells) >= width:
+            break
+        if parts[k][0]:
+            cells[k] += 1
+    return "".join(g * c for c, (_, g) in zip(cells, parts, strict=True))
+
+
+def _plan_counter():
+    """The queue's own plan modules (`wl_planqueue` and its plan gate), reached through the canonical hooks hop."""
+    spec = importlib.util.spec_from_file_location(
+        "_rediacc_paths", ROOT / ".ci" / "rediacc_ci" / "paths.py"
+    )
+    paths = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(paths)
+    paths.on_sys_path(paths.hooks_stop_dir(ROOT))
+    return importlib.import_module("wl_planqueue")
+
+
+def _done_at_ref(ref: str, queue_text: str) -> int | None:
+    """Ticked boxes across the Promoted plans of `queue_text` (the HEAD list), as each plan file reads at `ref`; a plan absent at `ref` counts nothing."""
+    try:
+        wq = _plan_counter()
+        gate = wq._plan_gate()
+    except (ImportError, OSError, AttributeError) as exc:
+        print(f"brief_facts: plan counter unreadable: {exc}", file=sys.stderr)
+        return None
+    done = 0
+    for rel in {rel for _, rel in wq.promoted_numbered(queue_text)}:
+        _opened, ticked, why = gate.open_boxes(str(ROOT), rel, ref)
+        if not why:
+            done += ticked
+    return done
+
+
+def _landing_pr_branch() -> str:
+    """The landing tree's branch when it holds a PR branch (anything but main), else ''."""
+    if not (LANDING_TREE / ".git").exists():
+        return ""
+    res = subprocess.run(
+        ["git", "-C", str(LANDING_TREE), "branch", "--show-current"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    name = res.stdout.strip()
+    return "" if res.returncode or name in ("", "main") else name
+
+
+def fresh_survey(
+    branch: str, survey_dir: pathlib.Path = SURVEY_DIR
+) -> tuple[pathlib.Path | None, str]:
+    """The newest survey of `branch`, compiled afresh in dry-run mode (records nothing) when it is missing or older than SURVEY_MAX_AGE_MIN."""
+    surveys = (
+        sorted(survey_dir.glob(f"{branch}-*Z.md"), key=lambda q: q.stat().st_mtime)
+        if survey_dir.is_dir()
+        else []
+    )
+    now = datetime.datetime.now(datetime.UTC)
+    if surveys:
+        age = int((now.timestamp() - surveys[-1].stat().st_mtime) // 60)
+        if age <= SURVEY_MAX_AGE_MIN:
+            return surveys[-1], f"{age} min old"
+    me = os.environ.get("CLAUDE_CODE_SESSION_ID", "")[:8]
+    if not me:
+        if surveys:
+            return surveys[-1], f"{age} min old; no session id to rebuild it"
+        return None, "no survey, and no session id to compile one"
+    survey_dir.mkdir(parents=True, exist_ok=True)
+    path = survey_dir / f"{branch}-{now.strftime('%Y%m%dT%H%M')}Z.md"
+    res = subprocess.run(
+        [
+            "python3",
+            ".claude/hooks/stop/worklist.py",
+            "--writers-now-survey",
+            me,
+            str(path),
+            "--dry-run",
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=240,
+    )
+    if res.returncode == 0 and path.is_file():
+        return path, "compiled just now (dry run)"
+    tail = (res.stderr or res.stdout).strip().splitlines()[-1:] or ["no output"]
+    if surveys:
+        return surveys[
+            -1
+        ], f"{age} min old; the rebuild failed rc={res.returncode}: {tail[0][:160]}"
+    return None, f"the rebuild failed rc={res.returncode}: {tail[0][:160]}"
+
+
+def survey_groups(text: str) -> dict[str, int]:
+    """The `## Totals` table of a survey as {group: boxes}."""
+    out: dict[str, int] = {}
+    for line in _md_section(text, "Totals").splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) == 2 and cells[1].isdigit() and cells[0] not in ("group", "total"):
+            out[cells[0]] = int(cells[1])
+    return out
+
+
+def startable_rows(text: str, limit: int = 5) -> list[str]:
+    """The first rows of the survey's `### Startable now` table, as `cluster: plan, boxes`."""
+    rows: list[str] = []
+    inside = False
+    for line in text.splitlines():
+        if line.startswith("### "):
+            inside = line[4:].strip() == "Startable now"
+            continue
+        if line.startswith("## "):
+            inside = False
+        if inside and line.startswith("| ") and not line.startswith("| id") and "---" not in line:
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if len(cells) >= 3:
+                boxes = [b for b in cells[2].split(",") if b.strip()]
+                shown = cells[2] if len(boxes) <= 3 else f"{len(boxes)} boxes"
+                rows.append(f"{cells[0]}: {cells[1]}, {shown}")
+        if len(rows) >= limit:
+            break
+    return rows
+
+
+def _queue_counts() -> dict[str, int]:
+    """Land queue entries by state now, and landings today, from the status listing and the event log."""
+    status = _run(["./run.sh", "worktree", "land", "--queue", "--status"], 400)
+    counts = {
+        "running": len(re.findall(r"^\s+\d+ running ", status, re.MULTILINE)),
+        "pending": len(re.findall(r"^\s+\d+ pending ", status, re.MULTILINE)),
+    }
+    m = re.search(r"(\d+) deferred", status)
+    counts["set aside"] = int(m.group(1)) if m else 0
+    today = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%d")
+    landed = 0
+    log = ROOT / ".git" / "rediacc-land-queue.jsonl"
+    try:
+        for line in log.read_text().splitlines():
+            if '"landed"' in line and today in line:
+                landed += 1
+    except OSError as exc:
+        print(f"brief_facts: land queue log unreadable: {exc}", file=sys.stderr)
+    counts["landed today"] = landed
+    return counts
+
+
+def _legend(rows: list[tuple[str, str, int]], total: int, prev: dict[str, int]) -> list[str]:
+    out = []
+    for name, glyph, n in rows:
+        pct = f"{n * 100 / total:4.1f}%" if total else "   -"
+        delta = ""
+        if name in prev:
+            d = n - prev[name]
+            delta = f"  ({'+' if d >= 0 else ''}{d} since last brief)" if d else "  (no change)"
+        out.append(f"{glyph} {name:<38} {n:>5} {pct}{delta}")
+    return out
+
+
+def progress_bars(branch: str, history: pathlib.Path | None = None) -> str:
+    """The whole-plan bar (done split by tree, open split by survey group), the tree bars and the codeable-now list, with the change since the previous brief."""
+    history = HISTORY if history is None else history
+    try:
+        queue_text = QUEUE.read_text()
+    except OSError as exc:
+        return f"(QUEUE.md unreadable: {exc})"
+    m = re.search(r"- Boxes done: (\d+) of (\d+)", queue_text)
+    if not m:
+        return "(QUEUE.md has no 'Boxes done' line; run its render)"
+    done_head, total = int(m.group(1)), int(m.group(2))
+    done_main = _done_at_ref("origin/main", queue_text)
+    pr = _landing_pr_branch()
+    done_pr = _done_at_ref(pr, queue_text) if pr else None
+    main_n = min(done_main or 0, done_head)
+    pr_n = max(0, min(done_pr or 0, done_head) - main_n)
+    dev_n = done_head - main_n - pr_n
+    survey, how = fresh_survey(branch)
+    text = survey.read_text() if survey else ""
+    groups = survey_groups(text)
+    open_slices: dict[str, int] = {}
+    for g, n in groups.items():
+        # A group this map does not know yet is drawn as outside us, never dropped from the bar.
+        name = SLICE_OF_GROUP.get(g, "outside us (GitHub, time, operator)")
+        open_slices[name] = open_slices.get(name, 0) + n
+    counts = {
+        "done, on main": main_n,
+        "done, in the open PR": pr_n,
+        "done, on the development branch": dev_n,
+        **open_slices,
+    }
+    rows = [(name, glyph, counts.get(name, 0)) for name, glyph in SLICES]
+    prev: dict[str, int] = {}
+    try:
+        last = history.read_text().splitlines()[-1:] if history.is_file() else []
+        if last:
+            prev = json.loads(last[0]).get("slices", {})
+    except (OSError, ValueError) as exc:
+        print(f"brief_facts: progress history unreadable: {exc}", file=sys.stderr)
+    shown = sum(n for _, _, n in rows)
+    lines = [
+        f"Plan boxes {total}  (done {done_head}, {done_head * 100 // total if total else 0}%)",
+        "[" + bar([(n, g) for _, g, n in rows]) + "]",
+        *_legend(rows, shown, prev),
+        f"open boxes by group: survey {survey or '(none)'} ({how})",
+    ]
+    if done_main is None:
+        lines.append(
+            "(main's count unreadable: the done part is all shown on the development branch)"
+        )
+    if not pr:
+        lines.append("(no open PR in the landing tree: the PR slice is empty)")
+    if groups and sum(groups.values()) != total - done_head:
+        lines.append(
+            f"(the survey counts {sum(groups.values())} open boxes, QUEUE.md {total - done_head}: the survey is older than the last tick)"
+        )
+    q = _queue_counts()
+    lease_dirs = [p for p in (ROOT / ".claude" / "worktrees").glob("*") if p.is_dir()]
+    lines += [
+        "",
+        f"Land queue  [{bar([(q['landed today'], '█'), (q['running'], '▓'), (q['pending'], '░'), (q['set aside'], '!')], 40)}]",
+        f"  █ landed today {q['landed today']}   ▓ running {q['running']}   ░ pending {q['pending']}   ! set aside {q['set aside']}",
+        f"Lease trees {len(lease_dirs)}  (in the queue: {q['running'] + q['pending']} entries; set aside {q['set aside']})",
+    ]
+    live = {
+        k: v
+        for k, v in groups.items()
+        if k in ("LIVE-BENCH", "LIVE-HOSTINGER", "VMCHECK-SUITE", "HAND-DRILL")
+    }
+    if live:
+        lines.append(
+            "Proof tree, live boxes still owed: "
+            + ", ".join(f"{k.lower().replace('live-', '')} {v}" for k, v in live.items())
+        )
+    start = startable_rows(text)
+    if start:
+        lines += ["", "Codeable now (top startable groups):", *[f"  {r}" for r in start]]
+    try:
+        history.parent.mkdir(parents=True, exist_ok=True)
+        with history.open("a") as fh:
+            fh.write(
+                json.dumps(
+                    {
+                        "at": datetime.datetime.now(datetime.UTC).isoformat(timespec="seconds"),
+                        "slices": counts,
+                    }
+                )
+                + "\n"
+            )
+    except OSError as exc:
+        print(f"brief_facts: progress history not written: {exc}", file=sys.stderr)
+    return "\n".join(lines)
+
+
 def gather(window: str) -> list[tuple[str, str]]:
-    log = ["log", f"--since={window}", "--no-merges", LOG_FORMAT]
     branch = _run(["git", "branch", "--show-current"], 2).strip()
+    # The bars start first and run beside the other sections: a stale survey takes about a minute to rebuild, and /brief expands this script under a 120 s limit.
+    pool = concurrent.futures.ThreadPoolExecutor(max_workers=1)
+    bars = pool.submit(progress_bars, branch)
+    log = ["log", f"--since={window}", "--no-merges", LOG_FORMAT]
     sections = [
         ("UTC now", datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%MZ")),
         ("Branch (this tree)", branch),
@@ -231,10 +538,12 @@ def gather(window: str) -> list[tuple[str, str]]:
             _run(["python3", ".claude/hooks/stop/worklist.py", "--list", "--open"], 60),
         ),
         ("Status table", _run(["python3", ".claude/hooks/stop/worklist.py", "--status"], 40)),
+        ("Progress bars", bars.result()),
         ("Box status (open Promoted boxes by group)", box_status(branch)),
         ("Leases", _run(["./run.sh", "worktree", "leases"], 30)),
         ("Session STATE.md files", _state_files()),
     ]
+    pool.shutdown(wait=True)
     return sections
 
 

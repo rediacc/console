@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import os
+import pathlib
 import re
 import shlex
 import string
@@ -60,6 +61,10 @@ def test_no_shell_string(monkeypatch):
         return subprocess.CompletedProcess(cmd, 0, stdout="x\n", stderr="")
 
     monkeypatch.setattr(subprocess, "run", fake)
+    # The plan counter and the survey rebuild run the real plan modules, which a faked subprocess cannot serve; the bars are tested on their own below.
+    monkeypatch.setattr(mod, "_done_at_ref", lambda *_: None)
+    monkeypatch.setattr(mod, "fresh_survey", lambda *_: (None, "stubbed"))
+    monkeypatch.setattr(mod, "HISTORY", pathlib.Path(os.devnull))
     mod.gather("24 hours ago")
     assert calls
     for cmd, kw in calls:
@@ -160,6 +165,10 @@ def test_an_uninitialised_submodule_is_not_read_as_the_parent(monkeypatch, tmp_p
         return subprocess.CompletedProcess(cmd, 0, stdout="x\n", stderr="")
 
     monkeypatch.setattr(subprocess, "run", fake)
+    # The plan counter and the survey rebuild run the real plan modules, which a faked subprocess cannot serve; the bars are tested on their own below.
+    monkeypatch.setattr(mod, "_done_at_ref", lambda *_: None)
+    monkeypatch.setattr(mod, "fresh_survey", lambda *_: (None, "stubbed"))
+    monkeypatch.setattr(mod, "HISTORY", pathlib.Path(os.devnull))
     sections = dict(mod.gather("24 hours ago"))
     assert ["git", "-C", "sub/a"] in [c[0:3] for c in calls]
     assert ["git", "-C", "sub/b"] not in [c[0:3] for c in calls]
@@ -226,6 +235,10 @@ def test_an_empty_state_listing_is_named_vacuous(monkeypatch) -> None:
         return subprocess.CompletedProcess(cmd, 0, stdout=out, stderr="")
 
     monkeypatch.setattr(subprocess, "run", fake)
+    # The plan counter and the survey rebuild run the real plan modules, which a faked subprocess cannot serve; the bars are tested on their own below.
+    monkeypatch.setattr(mod, "_done_at_ref", lambda *_: None)
+    monkeypatch.setattr(mod, "fresh_survey", lambda *_: (None, "stubbed"))
+    monkeypatch.setattr(mod, "HISTORY", pathlib.Path(os.devnull))
     sections = dict(mod.gather("24 hours ago"))
     assert sections["Session STATE.md files"].startswith("(VACUOUS:")
 
@@ -240,6 +253,10 @@ def test_a_state_listing_keeps_its_paths(monkeypatch) -> None:
         return subprocess.CompletedProcess(cmd, 0, stdout=out, stderr="")
 
     monkeypatch.setattr(subprocess, "run", fake)
+    # The plan counter and the survey rebuild run the real plan modules, which a faked subprocess cannot serve; the bars are tested on their own below.
+    monkeypatch.setattr(mod, "_done_at_ref", lambda *_: None)
+    monkeypatch.setattr(mod, "fresh_survey", lambda *_: (None, "stubbed"))
+    monkeypatch.setattr(mod, "HISTORY", pathlib.Path(os.devnull))
     assert dict(mod.gather("24 hours ago"))["Session STATE.md files"] == "agent/a/STATE.md"
 
 
@@ -276,3 +293,105 @@ def test_box_status_says_when_no_survey_exists(tmp_path):
     out = mod.box_status("1121-1", survey_dir=tmp_path / "missing", queue=queue)
     assert "- Boxes done: 1 of 2 (50%)." in out
     assert "no writers-now survey of 1121-1" in out
+
+
+# --- progress bars (operator request 2026-12-12: visual progress in /brief) ---
+
+SURVEY_FIXTURE = """# survey
+
+## Totals
+
+| group | boxes |
+|---|---|
+| CODE-START | 1 |
+| CODE-LEAD | 9 |
+| HELD | 20 |
+| IN-LEASE | 3 |
+| PRESENT | 2 |
+| LIVE-BENCH | 4 |
+| HAND-DRILL | 6 |
+| GITHUB | 5 |
+| total | 50 |
+
+## CODE boxes clustered by shared files
+
+### Startable now
+
+| id | plan | boxes (sig8) | unlock | Owns (files) | accept |
+|---|---|---|---|---|---|
+| CL-A | PLAN-a.md | A1 `aaaaaaaa` | none | x | y |
+| CL-B | PLAN-b.md | B1 `bbbbbbbb` | none | x | y |
+"""
+
+
+def test_the_bar_is_exactly_its_width_and_keeps_every_nonzero_part() -> None:
+    mod = _load()
+    out = mod.bar([(2500, "#"), (1, "+"), (0, "-"), (499, "~")], 60)
+    assert len(out) == 60
+    assert "+" in out, "a 1-box slice rounded to nothing"
+    assert "-" not in out, "an empty slice drew a cell"
+    # Control: the shares follow the counts.
+    assert out.count("#") > out.count("~") > out.count("+")
+    assert mod.bar([], 60) == "(no boxes)"
+
+
+def test_survey_groups_read_the_totals_table_without_the_total_row() -> None:
+    mod = _load()
+    groups = mod.survey_groups(SURVEY_FIXTURE)
+    assert groups["CODE-LEAD"] == 9
+    assert groups["GITHUB"] == 5
+    assert "total" not in groups
+    assert "group" not in groups
+    assert sum(groups.values()) == 50
+
+
+def test_every_survey_group_maps_to_a_drawn_slice() -> None:
+    mod = _load()
+    drawn = {name for name, _ in mod.SLICES}
+    assert set(mod.SLICE_OF_GROUP.values()) <= drawn
+    glyphs = [g for _, g in mod.SLICES]
+    assert len(set(glyphs)) == len(glyphs), "two slices share a glyph"
+
+
+def test_startable_rows_list_the_startable_table_only() -> None:
+    mod = _load()
+    rows = mod.startable_rows(SURVEY_FIXTURE)
+    assert rows == ["CL-A: PLAN-a.md, A1 `aaaaaaaa`", "CL-B: PLAN-b.md, B1 `bbbbbbbb`"]
+    assert mod.startable_rows("## Totals\n| a | 1 |\n") == []
+
+
+def test_progress_bars_split_done_by_tree_and_report_the_change(monkeypatch, tmp_path) -> None:
+    mod = _load()
+    queue = tmp_path / "QUEUE.md"
+    queue.write_text("- Boxes done: 100 of 150 (66%).\n")
+    survey = tmp_path / "s.md"
+    survey.write_text(SURVEY_FIXTURE)
+    monkeypatch.setattr(mod, "QUEUE", queue)
+    monkeypatch.setattr(mod, "fresh_survey", lambda *_: (survey, "fixture"))
+    monkeypatch.setattr(mod, "_done_at_ref", lambda ref, *_: {"origin/main": 60, "pr": 80}[ref])
+    monkeypatch.setattr(mod, "_landing_pr_branch", lambda: "pr")
+    monkeypatch.setattr(
+        mod,
+        "_queue_counts",
+        lambda: {"running": 1, "pending": 2, "set aside": 3, "landed today": 4},
+    )
+    history = tmp_path / "h.jsonl"
+    first = mod.progress_bars("b", history)
+
+    def count(text: str, name: str) -> int:
+        m = re.search(re.escape(name) + r"\s+(\d+)\s", text)
+        assert m, name
+        return int(m.group(1))
+
+    assert count(first, "done, on main") == 60
+    assert count(first, "done, in the open PR") == 20
+    assert count(first, "done, on the development branch") == 20
+    assert count(first, "codeable now") == 10
+    assert count(first, "live runs") == 10
+    assert "since last brief" not in first
+    queue.write_text("- Boxes done: 103 of 150 (68%).\n")
+    second = mod.progress_bars("b", history)
+    assert "(+3 since last brief)" in second, second
+    # Control: an unreadable main count is said, not hidden as zero.
+    monkeypatch.setattr(mod, "_done_at_ref", lambda *_: None)
+    assert "main's count unreadable" in mod.progress_bars("b", history)

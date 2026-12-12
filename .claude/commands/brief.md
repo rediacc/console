@@ -14,6 +14,7 @@ Write one status for an operator who has been away. The gather above used the 24
 
 Output, in this order, nothing else:
 
+0. **Progress**: the "Progress bars" fact copied verbatim inside one fenced code block (the bars, legends, change since the last brief, queue and tree bars, and the codeable-now list), so the glyphs line up. Do not recompute or round its numbers. Under the block, one plain sentence naming the slice that moved most and the biggest lever among the codeable and live slices.
 1. **Shipped**: what landed in the window, grouped by product feature (backups, licensing, the website, the CLI, CI speed, and so on), one short line per feature saying what now works or what changed for a user. Skip chores, ledger rows, review records and landing bookkeeping unless they are all there is.
 2. **Waiting, and why**: work that is finished but not landed, and live runs that are held, each with the reason in plain words.
 3. **Needs a decision**: each open `[?]` item as a plain question with its DEFAULT and when that default executes. Omit the section when there are none.
@@ -27,4 +28,5 @@ Rules:
 - No writer letters (W3, R7 and the like), no plan or box jargon, no gate names unless a gate is the news.
 - Sections 1 to 4 take at most one screen, about 25 lines; drop the least important line before exceeding it. The trees table of section 5 and the box status table of section 6 come on top of that budget.
 - No questions, except the decisions listed in section 3. End after section 6, with no offer of further help.
+- The gatherer itself writes two things, and nothing else: a dry-run writers-now survey under `/tmp/writers-now/` when the newest one is missing or older than 30 minutes (it records no round), and one line in `.ci/cache/brief/progress-history.jsonl` that the next brief's "since last brief" column reads.
 - Read-only: the one allowed command is `python3 scripts/dev/brief_facts.py`, already run above, and its `--since` rerun for a time window. Never tick, lease, commit, land or edit anything.
