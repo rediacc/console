@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import contextlib
 import datetime
+import fnmatch
 import hashlib
 import importlib
 import importlib.util
@@ -1846,6 +1847,37 @@ def _landing_owned_regions(repo: str, env: dict | None, why: str = "") -> int:
     return 0
 
 
+def _left_staged_regions(repo: str) -> list[str]:
+    """The gen-docs outputs the checkout's real index stages that a path-limited commit does not carry: git commits `-- <paths>` through a temporary `GIT_INDEX_FILE`, and a staged output outside those paths stays staged afterwards. [] for a plain commit (one index), or when either index cannot be read (the commit is then judged by the other checks alone)."""
+    commit_index = os.environ.get("GIT_INDEX_FILE")
+    if not commit_index:
+        return []
+    git_dir = _git(["rev-parse", "--absolute-git-dir"])
+    if not git_dir:
+        return []
+    real = os.path.join(git_dir, "index")
+    if os.path.realpath(real) == os.path.realpath(commit_index):
+        return []
+    outputs = ga.outputs_of(repo, _gen_env(repo, tempfile.gettempdir()), ga.DOC_REGIONS_ID)
+    if not outputs:
+        return []
+    names = {}
+    for label, idx in (("real", real), ("commit", commit_index)):
+        proc = _run(
+            ["git", "diff", "--cached", "--name-only", "-z", "--no-renames"],
+            repo,
+            dict(os.environ, GIT_INDEX_FILE=idx),
+        )
+        if proc.returncode != 0:
+            return []
+        names[label] = {n for n in proc.stdout.split("\0") if n}
+    return sorted(
+        n
+        for n in names["real"] - names["commit"]
+        if any(fnmatch.fnmatchcase(n, pat) for pat in outputs)
+    )
+
+
 def gen_docs_pre_commit() -> int:
     started = time.monotonic()
     repo = _repo()
@@ -1860,6 +1892,21 @@ def gen_docs_pre_commit() -> int:
         )
         return 0
     lease = _landing_owns(repo)
+    if not lease:
+        left = _left_staged_regions(repo)
+        if left:
+            return _refuse(
+                "this commit would leave a generated doc output staged that it does not carry.\n\n"
+                "  Staged in the checkout's index, absent from this commit:\n%s\n\n"
+                "  A staged file stops every land batch (`refused: staged changes`). Either carry it:\n"
+                "    git commit -F <msg> -- <your paths> %s\n"
+                "  or unstage it: git restore --staged -- %s"
+                % (
+                    "\n".join("    " + p for p in left),
+                    " ".join(left),
+                    " ".join(left),
+                )
+            )
     node = shutil.which("node")
     if node is None:
         why = "`node` is not on PATH; install Node 24 (.devcontainer/toolchain.env pins it) or commit from the devbox"

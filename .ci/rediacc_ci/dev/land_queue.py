@@ -121,6 +121,8 @@ STAGE_REQUEUE_CAP = 3
 STAGE_LINGER_ENV = "REDIACC_LAND_STAGE_LINGER"
 STAGE_LINGER_DEFAULT = 21600
 STAGE_POLL_S = 30
+# Stage requeues count toward STAGE_REQUEUE_CAP only when each follows the last within this many seconds: a batch refusing in a loop spins in minutes, a stage someone re-creates hours later is a new episode.
+STAGE_LOOP_WINDOW_S = 1800
 STAGE_REQUEUED = "the staged changes that refused a batch before any pick are gone"
 # `_next_entry`'s answer while the drainer lingers on a staged index: nothing to start yet, and the drainer keeps its lock.
 WAIT = object()
@@ -1640,12 +1642,31 @@ def stage_state(root, dirs):
 def _stage_streaks(common):
     """`{lease id: n}`: how many of the lease's most recent enqueues in a row were stage-clear requeues (`STAGE_REQUEUED`)."""
     streak: dict[str, int] = {}
+    last: dict[str, float] = {}
     for ev in _events(common):
         if ev.get("event") == "enqueue":
             staged = STAGE_REQUEUED in str(ev.get("requeued") or "")
+            at = _epoch(ev.get("enqueued_at"))
             for lease_id in ev.get("ids") or ():
+                # A stage that came back after STAGE_LOOP_WINDOW_S is a new episode of someone else's staging, not the same batch refusing in a loop: the lease earns its retries again (worklist a43284ad, 2026-12-12).
+                if at is not None and at - last.get(lease_id, at) > STAGE_LOOP_WINDOW_S:
+                    streak[lease_id] = 0
+                if at is not None:
+                    last[lease_id] = at
                 streak[lease_id] = streak.get(lease_id, 0) + 1 if staged else 0
     return streak
+
+
+def _epoch(stamp):
+    """Seconds since the epoch of a `_now()` stamp, None for anything else."""
+    try:
+        return (
+            datetime.datetime.strptime(str(stamp), "%Y-%m-%dT%H:%M:%SZ")
+            .replace(tzinfo=datetime.UTC)
+            .timestamp()
+        )
+    except ValueError:
+        return None
 
 
 def staged_deferred(common):

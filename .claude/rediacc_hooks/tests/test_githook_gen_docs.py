@@ -355,7 +355,30 @@ def case_stale_inputs(w: World, tag: str) -> tuple[bool, str]:
     return ok, proc.stderr
 
 
-CASES = [case_refused, case_partial, case_allowed, case_fast_path, case_stale_inputs]
+def case_left_staged(w: World, tag: str) -> tuple[bool, str]:
+    """Worklist a43284ad: a path-limited commit that leaves a generated output staged stopped the whole land queue; the hook refuses it and names the path."""
+    head = w.head()
+    rel = "zz-unrelated-note.txt"
+    (w.repo / rel).write_text("nothing any provider reads\n", encoding="utf-8")
+    _git(w.repo, "add", "--", rel)
+    reg = w.repo / REGISTRY
+    reg.write_text(reg.read_text(encoding="utf-8") + "\n", encoding="utf-8")
+    _git(w.repo, "add", "--", REGISTRY)
+    proc = w.commit(rel, label="left-staged" + tag)
+    moved = w.head() != head
+    w.reset(head)
+    ok = proc.returncode != 0 and not moved and REGISTRY in proc.stderr and "staged" in proc.stderr
+    return ok, proc.stderr
+
+
+CASES = [
+    case_refused,
+    case_partial,
+    case_allowed,
+    case_fast_path,
+    case_stale_inputs,
+    case_left_staged,
+]
 
 
 @pytest.mark.parametrize("case", CASES, ids=[c.__name__ for c in CASES])

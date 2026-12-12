@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import contextlib
+import datetime
 import importlib
 import json
 import os
@@ -1974,6 +1975,39 @@ def test_28de83df_a_staged_deferral_is_queued_again_at_most_the_cap_in_a_row(
     lq.drain(common, batch, FakeRuns().then, stage_linger=0)
     assert calls == [["a-1"]] * (1 + lq.STAGE_REQUEUE_CAP) + [["b-1"]], calls
     assert set(lq.deferred_leases(common)) == {"a-1"}
+
+
+def test_a43284ad_a_stage_that_returns_hours_later_does_not_spend_the_loop_cap(
+    common, tmp_path, monkeypatch
+):
+    """The 2026-12-12 stop: one staged file refused batch after batch for half an hour and the leases fell out of the queue. Requeues spaced beyond STAGE_LOOP_WINDOW_S are separate stage episodes, so the lease keeps being queued again; the sibling test above is the control that a tight loop still stops at the cap."""
+    _prepick_setup(common, tmp_path, monkeypatch)
+    clock = {"t": 1_800_000_000}
+
+    def now():
+        clock["t"] += 3 * lq.STAGE_LOOP_WINDOW_S
+        return datetime.datetime.fromtimestamp(clock["t"], datetime.UTC).strftime(
+            "%Y-%m-%dT%H:%M:%SZ"
+        )
+
+    monkeypatch.setattr(lq, "_now", now)
+    calls = []
+
+    def batch(entry, path):
+        calls.append(list(entry["ids"]))
+        with open(path, "a", encoding="utf-8") as out:
+            if "a-1" in entry["ids"] and len(calls) <= 2 * lq.STAGE_REQUEUE_CAP:
+                out.write("refused: staged changes in /co\n")
+                return 1
+            out.write("step picks b-1 rc=0\n")
+        return 0
+
+    lq.enqueue(common, ["a-1"], "one", None, spawn=lambda _c: None, trailers=trailers_of({}))
+    lq.drain(common, batch, FakeRuns().then, stage_linger=0)
+    lq.enqueue(common, ["b-1"], "one", None, spawn=lambda _c: None, trailers=trailers_of({}))
+    lq.drain(common, batch, FakeRuns().then, stage_linger=0)
+    assert calls.count(["a-1"]) > 1 + lq.STAGE_REQUEUE_CAP, calls
+    assert lq.deferred_leases(common) == {}
 
 
 def test_28de83df_a_pick_in_progress_prepick_lease_is_queued_again_only_once(
