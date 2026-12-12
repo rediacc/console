@@ -74,7 +74,7 @@ ACCEPT_LINE_RE = re.compile(
 ACCEPT_INLINE_RE = re.compile(r"(?i)\baccept(?:ance)?(?:\s+command)?(?:\s+is)?\s*:?\s*`([^`\n]+)`")
 PR_TASK_RE = re.compile(r"\bPR-TASK:[ \t]*`?([0-9a-f]{8,12})\b")
 PLAN_BOX_RE = re.compile(
-    r"\bPlan-Box:[ \t]*`?(PLAN-[A-Za-z0-9._-]+\.md#[0-9a-f]{8}\b|none[ \t]+--[ \t]+[^\s<][^\n]{2,})"
+    r"\bPlan-Box:[ \t]*`?(?:agent/plans/)?(PLAN-[A-Za-z0-9._-]+\.md#[0-9a-f]{8}\b|none[ \t]+--[ \t]+[^\s<][^\n]{2,})"
 )
 FIXES_REVIEW_RE = re.compile(r"\bFixes-Review:[ \t]*`?#?([0-9a-f]{8}(?:\.\d+)?)\b")
 SUPERSEDES_RE = re.compile(r"(?<![\w-])Supersedes-Lease:[ \t]*`?([A-Za-z0-9][A-Za-z0-9_.-]*)")

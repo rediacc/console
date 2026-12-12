@@ -326,6 +326,19 @@ CASES = [
         ["Plan-Box: <"],
         ["Accept: <"],
     ),
+    # #f09bb14a: a Plan-Box naming the plan by its repo path (the form briefs and plan text use) was refused as missing.
+    (
+        "c6b a Plan-Box naming the plan by its repo path passes",
+        {},
+        lambda _r: spawn(
+            "Owns: c/new.py"
+            + ACCEPT
+            + "\nPR-TASK: 29d3123a\nPlan-Box: agent/plans/PLAN-sma-foundation.md#21276730 clauses=all"
+        ),
+        0,
+        [],
+        ["BLOCKED"],
+    ),
     (
         "c7 Fixes-Review stands for Plan-Box",
         {},
