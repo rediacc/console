@@ -551,12 +551,6 @@
       "site": "CpuCeilingNotice over.map",
       "kind": "debt",
       "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-ME of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
-    },
-    {
-      "file": "components/settings/SignInSessions.tsx",
-      "site": "SignInSessions <table> rows:sessions",
-      "kind": "debt",
-      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-MA of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
     }
   ]
 }
