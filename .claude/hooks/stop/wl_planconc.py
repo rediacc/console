@@ -622,16 +622,27 @@ def brief_boxes(text: str) -> BriefBoxes:
 PLAN_BOX_LINE_RE = re.compile(
     r"(?mi)^[ \t]*(?:[-*][ \t]*)?`?Plan-Box:(?![ \t]*`?none\b)[ \t]*`?([^\n]*)"
 )
+# Any `Plan-Box:` line, `none` included: its text is a header value, never prose to scan for a serving verb.
+ANY_PLAN_BOX_LINE_RE = re.compile(r"(?i)^[ \t]*(?:[-*][ \t]*)?`?Plan-Box:")
+# Prose that sets out to work a box: a serving verb (serve, implement, tick, finish) right before the reference, optionally through `the`, `box` and a backtick, and not negated by `not`, `never` or `n't` (review 26b19d00.1).
+SERVE_BOX_RE = re.compile(
+    r"(?i)(?<![\w-])(?<!not )(?<!never )(?<!n't )(?:serv(?:e|es|ing)|implement(?:s|ing)?|tick(?:s|ing)?|finish(?:es|ing)?)"
+    r"[ \t]+(?:the[ \t]+)?(?:box[ \t]+)?`?(PLAN-[A-Za-z0-9._-]+\.md)(?:#| \[)([0-9a-f]{8})(?![0-9a-z])"
+)
 
 
 def header_boxes(text: str) -> BriefBoxes:
-    """`brief_boxes` for the spawn guard: boxes read ONLY from the `Plan-Box:` header lines, so a `Plan-Box: none -- ...` line, or prose that merely quotes a box reference, names none. `.works_in` and `.supersedes` read as in `brief_boxes`."""
+    """`brief_boxes` for the spawn guard: the boxes on the `Plan-Box:` header lines, plus a box a prose line sets out to serve (`serve|implement|tick|finish [the] [box] PLAN-x.md#<sig8>`). A `Plan-Box: none -- ...` line, a citation with no serving verb, or a negated verb names none. `.works_in` and `.supersedes` read as in `brief_boxes`."""
     text = str(text or "")
-    out = BriefBoxes(
+    pairs = {
         (m.group(1), m.group(2))
         for line in PLAN_BOX_LINE_RE.finditer(text)
         for m in BOX_REF_RE.finditer(line.group(1))
-    )
+    }
+    for line in text.splitlines():
+        if not ANY_PLAN_BOX_LINE_RE.match(line):
+            pairs.update((m.group(1), m.group(2)) for m in SERVE_BOX_RE.finditer(line))
+    out = BriefBoxes(pairs)
     out.works_in = works_in_lease(text)
     m = SUPERSEDES_RE.search(text)
     out.supersedes = m.group(1) if m else ""

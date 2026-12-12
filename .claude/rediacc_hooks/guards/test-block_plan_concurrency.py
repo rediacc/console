@@ -1230,6 +1230,34 @@ BOX_CASES: list[tuple[typing.Any, ...]] = [
         "guard",
     ),
     (
+        "k1g a brief whose prose sets out to serve the bound box is refused (review 26b19d00.1)",
+        _bound,
+        payload("Plan: PLAN-p.md\nserve PLAN-p.md#aaaa1111"),
+        2,
+        ["PLAN-p.md#aaaa1111 is in flight", "./run.sh worktree land cafe0000-9 --all --me <me>"],
+        "guard",
+    ),
+    (
+        "k1h a Plan-Box none brief whose body says implement the bound box is refused",
+        _bound,
+        payload(
+            "Plan-Box: none -- follow-up\nImplement the box PLAN-p.md#aaaa1111 here.\nOwns: a/x.py"
+        ),
+        2,
+        ["PLAN-p.md#aaaa1111 is in flight"],
+        "guard",
+    ),
+    (
+        "k1i CONTROL: prose citing the bound box without a serving verb is admitted",
+        _bound,
+        payload(
+            "Plan-Box: none -- reviews\nsee PLAN-p.md#aaaa1111 for context; do not serve PLAN-p.md#aaaa1111\nOwns: a/x.py"
+        ),
+        0,
+        [],
+        "guard",
+    ),
+    (
         "k2b an isolated spawn naming the landed box is refused too",
         _bound,
         payload("Plan: PLAN-p.md\nPlan-Box: PLAN-p.md#bbbb2222 clauses=all", isolation=ISOLATED),

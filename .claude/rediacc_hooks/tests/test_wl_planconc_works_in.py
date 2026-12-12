@@ -108,6 +108,44 @@ def test_header_boxes_reads_only_plan_box_lines():
     assert got.works_in == LEASE
 
 
+def test_header_boxes_reads_a_serving_verb_in_prose():
+    """Review 26b19d00.1: prose that sets out to serve, implement, tick or finish a box names it; a citation, a negated verb or a `Plan-Box: none` reason does not."""
+    ref = "%s#%s" % (PLAN, SIG)
+    for line in (
+        "serve %s" % ref,
+        "Implement the box %s now." % ref,
+        "- tick %s with the landed sha" % ref,
+        "Finish %s in the lease." % ref,
+        "serves `%s`" % ref,
+    ):
+        assert X.header_boxes(line + "\n") == {(PLAN, SIG)}, line
+    for line in (
+        "see %s for context" % ref,
+        "do not serve %s" % ref,
+        "never implement %s" % ref,
+        "Plan-Box: none -- serve %s later" % ref,
+        "the reviewer served %s" % ref,
+    ):
+        assert X.header_boxes(line + "\n") == set(), line
+
+
+def test_header_boxes_agrees_with_brief_boxes_on_a_header_brief():
+    """Review 26b19d00.2: the Stop hook's readers (`brief_boxes` in wl_survey and wl_spawntrack) and the spawn guard's `header_boxes` name the same boxes, lease and superseded lease on a brief whose box sits on its `Plan-Box:` line, and differ only on a quoted reference."""
+    ref = "%s#%s" % (PLAN, SIG)
+    other = "PLAN-other.md#0123abcd"
+    text = (
+        "Plan-Box: %s clauses=all\nPlan-Box: %s clauses=B1\nWorks-In-Lease: %s\nSupersedes-Lease: %s\nOwns: a/**\n"
+        % (ref, other, LEASE, OTHER)
+    )
+    head, full = X.header_boxes(text), X.brief_boxes(text)
+    assert head == full == {(PLAN, SIG), ("PLAN-other.md", "0123abcd")}
+    assert head.works_in == full.works_in == LEASE
+    assert head.supersedes == full.supersedes == OTHER
+    quoted = "Plan-Box: none -- quotes %s\n" % ref
+    assert X.brief_boxes(quoted) == {(PLAN, SIG)}
+    assert X.header_boxes(quoted) == set()
+
+
 def test_a_none_brief_quoting_a_bound_box_is_admitted():
     quoted = "Plan-Box: none -- quotes %s#%s\nOwns: docs/zz/**\n" % (PLAN, SIG)
     assert X.box_verdict(X.header_boxes(quoted), set(), bindings()).allow
