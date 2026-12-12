@@ -11,6 +11,7 @@ import pathlib
 import subprocess
 import sys
 import time
+import uuid
 from typing import Any, cast
 
 import pytest
@@ -169,28 +170,32 @@ def test_slim_keeps_a_dirty_lease(slim_repo):
 
 def test_reseed_and_refresh_bring_the_dependencies_back(slim_repo):
     repo = slim_repo
-    tree = base.make_tree(repo, "back")
-    assert run_slim(repo.root, "--write").returncode == 0
-    assert not (tree / "node_modules").exists()
+    # The slim judge reads every process on the host, and a `worktree refresh|--reseed <id>` of the same id in a concurrent pytest session keeps that lease, so the id is unique per run.
+    name = "back-%s" % uuid.uuid4().hex[:10]
+    tree = base.make_tree(repo, name)
+    first = run_slim(repo.root, "--write")
+    assert first.returncode == 0
+    assert not (tree / "node_modules").exists(), first.stdout
 
-    reseeded = base.run_verb(repo.root, "lease", "--reseed", "back")
+    reseeded = base.run_verb(repo.root, "lease", "--reseed", name)
     assert reseeded.returncode == 0, reseeded.stderr
-    assert "re-seeded the dependencies of back" in reseeded.stdout
+    assert ("re-seeded the dependencies of %s" % name) in reseeded.stdout
     assert (tree / "node_modules" / "dep" / "index.js").is_file()
     assert (tree / SUB / "node_modules" / "z" / "package.json").is_file()
-    assert lease_slim.SLIMMED not in record_of(repo.root, "back")
+    assert lease_slim.SLIMMED not in record_of(repo.root, name)
     assert spike.must(tree, "status", "--porcelain") == ""
 
-    assert run_slim(repo.root, "--write").returncode == 0
-    assert not (tree / "node_modules").exists()
+    second = run_slim(repo.root, "--write")
+    assert second.returncode == 0
+    assert not (tree / "node_modules").exists(), second.stdout
     spike.write(repo.root / "third.txt", "the live tip moves\n")
     spike.commit_all(repo.root, "console: a new live tip")
-    refreshed = base.run_verb(repo.root, "refresh", "back")
+    refreshed = base.run_verb(repo.root, "refresh", name)
     assert refreshed.returncode == 0, refreshed.stderr
-    assert "re-seeded the dependencies of back" in refreshed.stdout, refreshed.stdout
+    assert ("re-seeded the dependencies of %s" % name) in refreshed.stdout, refreshed.stdout
     assert (tree / "node_modules" / "dep" / "index.js").is_file()
     assert (tree / "third.txt").is_file()
-    assert lease_slim.SLIMMED not in record_of(repo.root, "back")
+    assert lease_slim.SLIMMED not in record_of(repo.root, name)
 
 
 def test_refresh_reseeds_only_a_slimmed_or_emptied_lease(slim_repo, monkeypatch):
