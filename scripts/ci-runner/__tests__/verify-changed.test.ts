@@ -296,6 +296,85 @@ check(
   );
 }
 
+// The colocated hook control scripts (`test-*.py` beside the hooks and guards). They are run as subprocesses by test_hooks_delegates.py and the guard-mutations gate, never imported, so the pytest-impact map never lists them: a change confined to `.claude/hooks/stop` once planned a pytest step that selected nothing or skipped as TOO BROAD, and the floor read NOTHING RAN (lease d778be9d-1536).
+{
+  const HOOKS = ".claude/hooks/stop";
+  const GUARDS = ".claude/rediacc_hooks/guards";
+  const texts: Record<string, string> = {
+    [`${HOOKS}/test-starve.py`]: "import wl_landqueue as LQ\nimport wl_starve as S\n",
+    [`${HOOKS}/test-roster.py`]: "from wl_roster import fold\n",
+    [`${HOOKS}/test-other.py`]: "import wl_core\n",
+    [`${HOOKS}/test-loader.py`]: 'T = _by_file("wl_cli_named")\n',
+    [`${GUARDS}/test-block_alpha.py`]: 'STEM = "block_alpha"\n',
+    [`${GUARDS}/test-block_beta.py`]: 'STEM = "block_beta"\n',
+  };
+  const hooks = {
+    scripts: Object.keys(texts),
+    read: (p: string): string => texts[p] ?? "",
+  };
+  const hookFs = (p: string): boolean => p in texts || p.endsWith(".py");
+  const scriptStep = (files: string[]) =>
+    planSteps(files, hookFs, new Map(), hooks).find((s) => s.kind === "script") as
+      | { kind: "script"; scripts: string[]; label: string }
+      | undefined;
+  const starve = planSteps([`${HOOKS}/wl_starve.py`], hookFs, new Map(), hooks);
+  check(
+    "hook scripts: a lone .claude/hooks/stop module plans a pytest step and the colocated script that imports it",
+    starve.some((s) => s.kind === "pytest") &&
+      JSON.stringify(scriptStep([`${HOOKS}/wl_starve.py`])?.scripts) ===
+        JSON.stringify([`${HOOKS}/test-starve.py`]),
+  );
+  check(
+    "hook scripts: `from X import` and a quoted stem both reach their module",
+    JSON.stringify(scriptStep([`${HOOKS}/wl_roster.py`])?.scripts) ===
+      JSON.stringify([`${HOOKS}/test-roster.py`]) &&
+      JSON.stringify(scriptStep([`${HOOKS}/wl_cli_named.py`])?.scripts) ===
+        JSON.stringify([`${HOOKS}/test-loader.py`]),
+  );
+  check(
+    "hook scripts: a changed control script runs itself",
+    JSON.stringify(scriptStep([`${HOOKS}/test-other.py`])?.scripts) ===
+      JSON.stringify([`${HOOKS}/test-other.py`]),
+  );
+  check(
+    "hook scripts: a guard runs its own test-<stem>.py, not its neighbour's",
+    JSON.stringify(scriptStep([`${GUARDS}/block_alpha.py`])?.scripts) ===
+      JSON.stringify([`${GUARDS}/test-block_alpha.py`]),
+  );
+  const orphan = scriptStep([`${GUARDS}/_shared_helper.py`]);
+  check(
+    "hook scripts: a hook module nothing reaches falls back to its directory's scripts rather than skipping",
+    orphan !== undefined &&
+      JSON.stringify(orphan.scripts) ===
+        JSON.stringify([`${GUARDS}/test-block_alpha.py`, `${GUARDS}/test-block_beta.py`]) &&
+      orphan.label.includes("directory"),
+  );
+  check(
+    "hook scripts: a file outside the hook trees, a pytest-root test and a non-Python file plan no script",
+    scriptStep([".ci/rediacc_ci/dev/land_queue.py"]) === undefined &&
+      scriptStep([".claude/rediacc_hooks/tests/test_wl_starve.py"]) === undefined &&
+      scriptStep([`${HOOKS}/README.md`]) === undefined,
+  );
+}
+
+// A `.ci/rediacc_ci/<pkg>/<stem>.py` module runs the tests named after it (`test_<pkg>_<stem>*.py`, `test_<stem>*.py`) even when they reach it only through a subprocess or a path literal the map cannot see.
+{
+  const T = ".ci/rediacc_ci/tests";
+  const mod = ".ci/rediacc_ci/dev/land_queue.py";
+  const tests = [`${T}/test_dev_land_queue.py`, `${T}/test_dev_land_queue_drain.py`, `${T}/test_other.py`];
+  const facts: Record<string, ModuleFacts> = Object.fromEntries(
+    tests.map((t) => [t, { imports: [], literals: [] }]),
+  );
+  const got = narrowPytest([mod], tests, facts, 60);
+  check(
+    "narrow pytest: .ci/rediacc_ci/dev/<stem>.py runs test_dev_<stem>*.py by name",
+    got.kind === "files" &&
+      JSON.stringify(got.files) ===
+        JSON.stringify([`${T}/test_dev_land_queue.py`, `${T}/test_dev_land_queue_drain.py`]) &&
+      got.why[`${T}/test_dev_land_queue.py`] === `named after ${mod}`,
+  );
+}
+
 {
   // Review d00fab4c.2: runPytest's verdicts, driven through a fake outside world (no map, no pytest, no git).
   const C = "tools/changed.py";
