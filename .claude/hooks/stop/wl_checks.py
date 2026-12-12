@@ -3633,6 +3633,13 @@ def resume_author_stop_rows(event, session_id, root, items):
     gitdir, common = dirs
     lq = wl_landqueue._land_queue()
     deferred = lq.deferred_leases(common)
+    # A lease held never (`worktree hold --never`) is retired: no writer cures its deferral, so it is never routed (2026-12-13, lease d778be9d-979).
+    import wl_worktrees
+
+    retired = {
+        k for k, h in wl_worktrees.read_holds(pathlib.Path(common)).items() if h.get("never")
+    }
+    deferred = {k: v for k, v in (deferred or {}).items() if k not in retired}
     landed = collected_landed(common)
     head = (pathlib.Path(gitdir) / "HEAD").read_text(encoding="utf-8").strip()
     findings: list[Any] = []

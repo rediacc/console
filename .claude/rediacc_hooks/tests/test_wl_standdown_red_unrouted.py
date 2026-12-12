@@ -217,3 +217,36 @@ def test_the_stop_reader_raises_on_an_unreadable_queue(tmp_path, monkeypatch) ->
     event = {"cwd": str(root), "transcript_path": ""}
     with pytest.raises(RuntimeError, match=r"rediacc-land-queue\.jsonl line 1"):
         K.resume_author_stop_rows(event, SESSION, root, [WRITER_ITEM])
+
+
+def _deferred_event(git, lease):
+    (git / "rediacc-land-queue.jsonl").write_text(
+        json.dumps(
+            {
+                "event": "deferred",
+                "id": lease,
+                "n": 7,
+                "why": "floor red (verify-changed rc=1): no tip compare",
+                "at": "2026-12-12T20:00:00Z",
+            }
+        )
+        + "\n"
+    )
+
+
+def test_a_lease_held_never_is_not_routed(tmp_path, monkeypatch) -> None:
+    root, git = _stop_root(tmp_path, monkeypatch)
+    _deferred_event(git, LEASE)
+    (git / "rediacc-worktrees" / ("%s.hold" % LEASE)).write_text(
+        json.dumps({"never": True, "reason": "superseded by a re-cut lease", "session": SESSION})
+    )
+    event = {"cwd": str(root), "transcript_path": ""}
+    assert K.resume_author_stop_rows(event, SESSION, root, [WRITER_ITEM]) == []
+
+
+def test_control_the_same_deferral_without_a_hold_is_routed(tmp_path, monkeypatch) -> None:
+    root, git = _stop_root(tmp_path, monkeypatch)
+    _deferred_event(git, LEASE)
+    event = {"cwd": str(root), "transcript_path": ""}
+    rows = K.resume_author_stop_rows(event, SESSION, root, [WRITER_ITEM])
+    assert [r["subject"] for r in rows] == ["lease:%s" % LEASE], rows
