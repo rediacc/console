@@ -53,8 +53,17 @@ _SPEC.loader.exec_module(_PATHS)
 TIMEOUT_S = 240
 # `/unblock` expands this script's output inside a command expansion that gives up after 120 s (the 2026-12-09 run printed no table at all), so every listing the run waits on is bounded: `worktree leases` (102 s measured with 100+ leases, run beside the other sections) stops here and its table says so instead of taking the whole run with it.
 LEASES_TIMEOUT_S = 70
-# Parallel `worklist.py --plan-boxes` calls (about 0.6 s each, one per plan of the survey's held clusters), sized by the cores this process may run on: the calls are child processes, so the grant is the width, not a remote limit.
-PLAN_BOX_WORKERS = max(1, len(os.sched_getaffinity(0)))
+# Parallel `worklist.py --plan-boxes` calls (about 0.6 s each, one per plan of the survey's held clusters): the calls are child processes, so the width is the cores this process was granted divided by CORES_PER_PLAN_BOX_WORKER, never a remote limit.
+CORES_PER_PLAN_BOX_WORKER = 3  # one verb call is a short subprocess; 24 granted cores give the 8 workers the survey was measured at
+
+
+def plan_box_workers() -> int:
+    if str(ROOT / ".ci") not in sys.path:
+        sys.path.insert(0, str(ROOT / ".ci"))
+    core_lease = importlib.import_module("rediacc_ci.core_lease")
+    return max(1, core_lease.granted_cores() // CORES_PER_PLAN_BOX_WORKER)
+
+
 # A hold older than this whose release condition nothing is moving starves the work behind it.
 STARVING_MIN = 60
 # A prose hold (no `until:`) counts for this long after its creation, a clause hold for at most a day (wl_writersnow.HOLD_MAX_MIN, HOLD_UNTIL_MAX_MIN).
@@ -1324,7 +1333,7 @@ def staff_rows(text: str, printed_for=None) -> list[dict]:
     clusters = parse_held_clusters(text)
     plans = list(dict.fromkeys(p for c in clusters for p, _s, _l in c["boxes"]))
     # One verb call per plan (not per cluster), run side by side: about 140 plans at 0.6 s each took 80 s one after the other.
-    with concurrent.futures.ThreadPoolExecutor(PLAN_BOX_WORKERS) as pool:
+    with concurrent.futures.ThreadPoolExecutor(plan_box_workers()) as pool:
         printed = dict(zip(plans, pool.map(reader, plans), strict=True))
     rows = []
     for c in clusters:
