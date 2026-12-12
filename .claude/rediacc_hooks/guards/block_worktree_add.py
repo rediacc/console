@@ -2265,6 +2265,120 @@ def _without_temp_repo_adds(text, run_, cmd, cwd):
     return b"".join(reversed(kept)).decode("utf-8", "replace")
 
 
+# A JS TEST'S OWN TEMP REPO IS NOT THE CHECKOUT EITHER (worklist #7d30de1f). An edited `*.test.ts` run by `tsx` or `node` that makes a repository under `os.tmpdir()` and runs `git worktree add` there through a helper (`const sh = (cwd, ...args) => spawnSync("git", ["-c", "k=v", ...args], { cwd })`) was refused as a script spelling the phrase (measured 2026-12-12, rc 2, scripts/ci-runner/__tests__/verify-changed.test.ts): the helper's `...args` is a bare name, so `_spawn_text` could not read the spawn and kept the whole text in view. Each call `sh(<repo>, "worktree", "add", ...)` is blanked before the file is judged when `_without_temp_js_adds` can prove three things: the helper is the one spawn in its body, a literal `git` argv of literals (no `-C`) and its rest parameter, with `cwd` the first parameter and that parameter never assigned; the file defines the helper once; and the call's first argument is a name bound once, to `fs.mkdtempSync(path.join(os.tmpdir(), ...))` or to `path.join(<such a name>, "literal", ...)` with no absolute or `..` segment. Every other spelling stays judged as before, so one direct `execFileSync("git", ["worktree", "add", ...])`, or a call whose repository is not provably temp, keeps the file refused. Nothing is admitted when the file names a git redirect (TEMP_REDIRECT_WORDS), a dynamic `eval`, `Function(`, computed `require` or `import(`, sets TMPDIR/TEMP/TMP on `process.env`, or the command sets one.
+# OUT OF REACH, stated so a green is not read as more: a repository path built by a function, a template or a `..` segment, and a helper defined by a `function` declaration.
+JS_TEST_SCRIPT = re.compile(r"^(?:test[-_.][\w.-]*|[\w.-]*\.(?:test|spec))\.(?:ts|tsx|js|mjs|cjs)$")
+JS_DYNAMIC = re.compile(
+    r"\beval\b|\bFunction\s*\(|\bimport\s*\(|\brequire\s*\(\s*[^'\"\s]|process\.env\s*(?:\.\s*(?:TMPDIR|TEMP|TMP)\b|\[)\s*[^=]*=(?!=)"
+)
+JS_TEMP_MAKER = re.compile(
+    r"fs\.mkdtempSync\(\s*path\.join\(\s*os\.tmpdir\(\)\s*,\s*(?:\"[^\"\\]*\"|'[^'\\]*')\s*\)\s*\)"
+)
+JS_TEMP_JOIN = re.compile(r"path\.join\(\s*(\w+)((?:\s*,\s*(?:\"[^\"\\]*\"|'[^'\\]*'))+)\s*\)")
+JS_HELPER = re.compile(
+    r"(?:const|let|var)\s+(\w+)\s*=\s*\(\s*(\w+)\s*(?::\s*[\w\[\]<>| ]+)?,\s*\.\.\.(\w+)\s*(?::\s*[\w\[\]<>| ]+)?\)\s*(?::\s*[\w\[\]<>| ]+)?\s*=>\s*\{"
+)
+
+
+def _js_block(text, start):
+    """The text from `start` (just past an opening brace) to its matching close brace, literals skipped, or None when it does not close."""
+    depth, end = 1, start
+    while end < len(text) and depth:
+        if text[end] in "'\"`":
+            lit = SPAWN_LITERAL.match(text, end)
+            if lit is None:
+                return None
+            end = lit.end()
+            continue
+        depth += {"{": 1, "}": -1}.get(text[end], 0)
+        end += 1
+    return None if depth else text[start : end - 1]
+
+
+def _js_git_helper(body, repo, rest):
+    """Is `body` a helper whose one spawn is a literal `git` argv of literals (no `-C`) and `...rest`, run with `cwd` the parameter `repo`, which is never assigned?"""
+    if SPAWN_TAG.search(body) or SPAWN_ALIAS.search(body) or JS_DYNAMIC.search(body):
+        return False
+    if len(SPAWN_CALL.findall(body)) != 1 or re.search(r"\b%s\s*=(?!=)" % re.escape(repo), body):
+        return False
+    call = re.search(
+        r"(?<![\w$])(?:spawnSync|execFileSync)\(\s*\"git\"\s*,\s*\[((?:\s*\"[^\"\\]*\"\s*,)*)\s*\.\.\.%s\s*,?\s*\]\s*,\s*\{"
+        % re.escape(rest),
+        body,
+    )
+    if not call or re.search(r'"-C"', call.group(1)):
+        return False
+    opts = body[call.end() :]
+    keys = re.findall(r"(?<![\w$.])cwd\b(?!\s*[-+*/(\[.])\s*(?::\s*([^,}\s]+))?\s*([,}])", opts)
+    if len(keys) != 1:
+        return False
+    return (keys[0][0] or "cwd") == repo
+
+
+def _js_temp_names(text):
+    """The names the file binds exactly once to a temp directory it made: `fs.mkdtempSync(path.join(os.tmpdir(), "p"))`, or `path.join(<such a name>, "a", ...)` with only relative literal segments."""
+    inits: dict[str, list[str]] = {}
+    for m in re.finditer(r"\b(?:const|let|var)\s+(\w+)\s*(?::[^=;]+)?=\s*([^;]*);", text):
+        inits.setdefault(m.group(1), []).append(m.group(2).strip())
+    names: set[str] = set()
+    changed = True
+    while changed:
+        changed = False
+        for name, values in inits.items():
+            if name in names or len(values) != 1:
+                continue
+            if (
+                len(
+                    re.findall(r"(?<![\w$.])%s\s*(?:[-+*/]?=(?!=)|\+\+|--)" % re.escape(name), text)
+                )
+                != 1
+            ):
+                continue
+            value = values[0]
+            join = JS_TEMP_JOIN.fullmatch(value)
+            segments = re.findall(r"[\"']([^\"']*)[\"']", join.group(2)) if join else []
+            if JS_TEMP_MAKER.fullmatch(value) or (
+                join
+                and join.group(1) in names
+                and not any(seg.startswith(("/", "~")) or ".." in seg for seg in segments)
+            ):
+                names.add(name)
+                changed = True
+    return names
+
+
+def _without_temp_js_adds(text, run_, cmd, cwd):
+    """`text` with each `helper(<temp repo>, "worktree", "add", ...)` a JS test runs in a temp repo it made replaced by `helper(<temp repo>, 0`, or `text` unchanged when the script is no such test or anything above withholds the admission."""
+    target = shellscan.script_target(run_, cwd, cmd)
+    if not target or not JS_TEST_SCRIPT.match(os.path.basename(target)):
+        return text
+    if target in shellscan._written_scripts(cmd, run_, cwd) or COMMAND_TEMP_ENV.search(cmd):
+        return text
+    if TEMP_REDIRECT_WORDS.search(text) or JS_DYNAMIC.search(text):
+        return text
+    tmp = os.path.realpath(tempfile.gettempdir())
+    for root in (cwd, _session_value("CLAUDE_PROJECT_DIR")):
+        if root and (tmp + os.sep).startswith(os.path.realpath(root) + os.sep):
+            return text
+    temp = _js_temp_names(text)
+    if not temp:
+        return text
+    helpers = []
+    for m in JS_HELPER.finditer(text):
+        body = _js_block(text, m.end())
+        defs = len(
+            re.findall(r"(?:\b(?:const|let|var|function)\s+%s\b)" % re.escape(m.group(1)), text)
+        )
+        if body is not None and defs == 1 and _js_git_helper(body, m.group(2), m.group(3)):
+            helpers.append(re.escape(m.group(1)))
+    if not helpers:
+        return text
+    call = re.compile(
+        r"((?<![\w$.])(?:%s)\(\s*(\w+)\s*,\s*)\"worktree\"\s*,\s*\"add\"" % "|".join(helpers)
+    )
+    return call.sub(lambda m: m.group(1) + "0" if m.group(2) in temp else m.group(0), text)
+
+
 def _script_verdict(cmd, depth, cwd):
     if not (shellscan.PROGRAM_PREFILTER.search(cmd) or SHELL_SCRIPT_PREFILTER.search(cmd)):
         return None
@@ -2317,6 +2431,8 @@ def _script_verdict(cmd, depth, cwd):
         if kind == "file" and text:
             if family == "python":
                 text = _without_temp_repo_adds(text, run_, cmd, cwd)
+            elif family in SLASH_FAMILIES:
+                text = _without_temp_js_adds(text, run_, cmd, cwd)
             verdict = _file_verdict(family, text, depth + 1)
             if verdict:
                 return verdict
