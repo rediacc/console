@@ -2434,7 +2434,7 @@ def gather_numbers(me: str = "") -> dict:
 
 
 def gather_table_numbers(me: str) -> dict:
-    """The table sections' numbers (startable_boxes_held, stuck_items, stuck_leases, expired_land_leases, boxes_done), read now for `--mark-run`: the section printers run with their output discarded, so the numbers are the ones a printed run shows. A table that cannot be read leaves its numbers out."""
+    """The table sections' numbers (startable_boxes_held, stuck_items, stuck_leases, expired_land_leases, boxes_done), read now for `--mark-run`: the section printers run with their output discarded, so the numbers are the ones a printed run shows. A table that cannot be read, or that prints no progress rows, leaves its numbers out."""
     TABLE_NUMBERS.clear()
     now = datetime.datetime.now(datetime.UTC)
     items, ierr = load_items()
@@ -2446,7 +2446,7 @@ def gather_table_numbers(me: str) -> dict:
             print_stuck(me, items, q.get("state", {}) if q else {})
             print_expired_land(me, items, now)
     prog, perr = progress()
-    if not perr:
+    if not perr and prog:
         TABLE_NUMBERS["boxes_done"] = sum(int(r["done"]) for r in prog)
     return dict(TABLE_NUMBERS)
 

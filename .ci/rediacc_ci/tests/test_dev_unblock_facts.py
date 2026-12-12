@@ -1588,6 +1588,19 @@ def test_gather_table_numbers_runs_the_table_printers_and_reads_boxes_done(monke
     }
 
 
+def test_gather_table_numbers_omits_boxes_done_when_the_printed_run_has_no_progress_rows(
+    monkeypatch,
+) -> None:
+    monkeypatch.setattr(BT, "load_items", lambda: ([], ""))
+    monkeypatch.setattr(BT, "queue", lambda: ({"state": {}}, ""))
+    monkeypatch.setattr(BT, "latest_survey", lambda: ("p", "t"))
+    monkeypatch.setattr(BT, "print_live_targets", lambda *_a: None)
+    monkeypatch.setattr(BT, "print_stuck", lambda *_a: None)
+    monkeypatch.setattr(BT, "print_expired_land", lambda *_a: None)
+    monkeypatch.setattr(BT, "progress", lambda: ([], ""))
+    assert "boxes_done" not in BT.gather_table_numbers("d778be9d")
+
+
 def test_lease_history_runs_no_command_and_reads_only_the_given_log(tmp_path, monkeypatch) -> None:
     def refuse(*_a, **_k):
         raise AssertionError("the slice ran a command")
