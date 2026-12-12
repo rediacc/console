@@ -2924,3 +2924,91 @@ def test_a_multi_line_hold_refusal_ends_on_a_refused_line(verb, runner, args, ca
     assert getattr(lease, verb)(args) == 1
     last = capsys.readouterr().err.strip().splitlines()[-1]
     assert last.endswith("refused: first cause")
+
+
+# ---- a lease the running batch already set aside is released from its entry (worklist a43284ad, entry 1459)
+
+
+class SettingAside(FakeRuns):
+    """A batch that sets lease `aside` aside (its `deferred:` line, as `worktree_land_run._deferred_line` writes it) and then blocks on `gate`, as the rest of a long batch runs on."""
+
+    def __init__(self, aside, gate):
+        super().__init__(gate=gate)
+        self.aside = aside
+
+    def batch(self, entry, log_path):
+        if self.aside in entry["ids"] and not self.started.is_set():
+            with open(log_path, "a", encoding="utf-8") as out:
+                out.write(
+                    "deferred: lease %s: no conflicted path (its stop line above names why); its picks are taken back and the next lease goes on\n"
+                    % self.aside
+                )
+                out.flush()
+            self.started.set()
+            assert self.gate.wait(10), "the test never released the batch"
+            return 1
+        self.calls.append(entry["ids"])
+        return 0
+
+
+def test_a_lease_the_running_batch_deferred_can_be_queued_again_at_once(common):
+    """Entry 1459 (2026-12-12): batch 1457 set lease d778be9d-1423 aside at 10:27Z, yet `land --queue d778be9d-1423` was refused as "already running" until the batch closed at 10:42Z. A `deferred:` line in the running batch's log releases the lease from its entry; the other leases of the batch stay held, and the deferral the batch records at its end does not list the re-queued lease as deferred."""
+    gate = threading.Event()
+    runs = SettingAside("a-2", gate)
+    lq.enqueue(common, ["a-1"], "me", None, spawn=lambda _c: None)
+    lq.enqueue(common, ["a-2"], "me", None, spawn=lambda _c: None)
+    drainer = threading.Thread(target=lq.drain, args=(common, runs.batch, runs.then))
+    drainer.start()
+    try:
+        assert runs.started.wait(10)
+        n = lq.enqueue(common, ["a-2"], "me", None, spawn=no_spawn)
+        assert n == 3
+        with pytest.raises(lq.QueueRefusedError, match=r"a-1 is already running in entry 1"):
+            lq.enqueue(common, ["a-1"], "me", None, spawn=no_spawn)
+        assert "a-2" in lq.queued_ids(common), "the new entry holds it"
+    finally:
+        gate.set()
+        drainer.join(20)
+    assert not drainer.is_alive()
+    assert runs.calls == [["a-2"]], "the re-queued lease runs in the next batch"
+    after = False
+    for ev in lq._events(common):
+        if ev.get("event") == "enqueue" and ev.get("n") == 3:
+            after = True
+        elif after and ev.get("event") == "deferred" and ev.get("id") == "a-2":
+            raise AssertionError("the batch's end re-listed the re-queued a-2 as deferred: %s" % ev)
+
+
+def test_a_lease_the_floor_set_aside_can_be_queued_again_while_the_batch_runs(
+    common, tmp_path, monkeypatch
+):
+    """The measured case of entry 1459: the floor (WC4) set lease d778be9d-1423 aside before batch 1457 ran, and the merged entry kept it "running" for the whole batch."""
+    trees = {}
+    for lease_id in ("f-1", "f-2"):
+        trees[lease_id] = tmp_path / ("tree-" + lease_id)
+        trees[lease_id].mkdir()
+    monkeypatch.setattr(lq, "lease_tree_bases", lambda _c, lease_id: (trees[lease_id], {}))
+    monkeypatch.setattr(lq, "lease_paths", lambda _c, _i: [])
+    gate = threading.Event()
+    runs = FakeRuns(gate=gate)
+
+    def floor(tree):
+        return (1, "red") if tree == trees["f-2"] else (0, "")
+
+    lq.enqueue(common, ["f-1"], "me", None, spawn=lambda _c: None, empty=lambda _c, _i: [])
+    lq.enqueue(common, ["f-2"], "me", None, spawn=lambda _c: None, empty=lambda _c, _i: [])
+    drainer = threading.Thread(
+        target=lq.drain, args=(common, runs.batch, runs.then), kwargs={"run_floor": floor}
+    )
+    drainer.start()
+    try:
+        assert runs.started.wait(10)
+        assert runs.calls == [["f-1"]]
+        n = lq.enqueue(common, ["f-2"], "me", None, spawn=no_spawn, empty=lambda _c, _i: [])
+        assert n == 3
+        with pytest.raises(lq.QueueRefusedError, match=r"f-1 is already running in entry 1"):
+            lq.enqueue(common, ["f-1"], "me", None, spawn=no_spawn, empty=lambda _c, _i: [])
+    finally:
+        gate.set()
+        drainer.join(20)
+    assert not drainer.is_alive()

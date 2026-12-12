@@ -7,7 +7,7 @@ A chain script waited on the previous script's log, ran `land --batch <ids> --al
   * The drainer holds `rediacc-land-queue.drainer` (an flock) for its life. It lets go only while holding the queue lock with nothing pending, and an enqueue starts a drainer only when it can take that lock itself, so an entry added at the moment a drainer ends is never stranded.
   * `--status` prints the pending and running entries with their log paths.
 
-A lease id whose batch is queued or running is refused by name; once its batch has finished (landed, deferred or red) the id can be queued again while the entry's then-step still runs, because the duplicate check reads the entry's `batch` event and not its state. A drainer that died mid-batch leaves a `start` with no `done`; the next drainer closes it as "drainer died" instead of showing it running forever. PENDING ENTRIES MERGE INTO ONE BATCH (item #801a0628). Each `land --batch` run pays a full base and gate run, so thirteen single-entry batches took hours. When the drainer starts a batch it takes every pending entry of the same session (`--me`), checkout and forwarded env names with it, in enqueue order, and runs ONE `land --batch` over all their lease ids (each entry's order kept). Every merged entry is closed with the batch's rc; the first entry's log holds the batch, and each other entry's log names it and ends in the same `batch rc=<n>` line. A lease the batch defers or turns red keeps today's rule (the batch exits 1 and names it). A merged entry's then-step runs once: the last merged entry that asked for one runs it, and the earlier ones are closed as "then merged into entry <n>". An entry of another session stays pending for the next batch.
+A lease id whose batch is queued or running is refused by name, except a lease the running batch has already set aside (its floor red, or a `deferred: lease` line in the batch log; `set_aside_ids`), which is released from its entry at once and can be queued again while the batch runs on; once its batch has finished (landed, deferred or red) the id can be queued again while the entry's then-step still runs, because the duplicate check reads the entry's `batch` event and not its state. A drainer that died mid-batch leaves a `start` with no `done`; the next drainer closes it as "drainer died" instead of showing it running forever. PENDING ENTRIES MERGE INTO ONE BATCH (item #801a0628). Each `land --batch` run pays a full base and gate run, so thirteen single-entry batches took hours. When the drainer starts a batch it takes every pending entry of the same session (`--me`), checkout and forwarded env names with it, in enqueue order, and runs ONE `land --batch` over all their lease ids (each entry's order kept). Every merged entry is closed with the batch's rc; the first entry's log holds the batch, and each other entry's log names it and ends in the same `batch rc=<n>` line. A lease the batch defers or turns red keeps today's rule (the batch exits 1 and names it). A merged entry's then-step runs once: the last merged entry that asked for one runs it, and the earlier ones are closed as "then merged into entry <n>". An entry of another session stays pending for the next batch.
 
 A BATCH CARRIES AT MOST `BATCH_LEASE_CAP` (12) LEASES (operator ruling ASKED:2026-12-09T13:53Z, item #98a26e6f). A batch of ten leases or more took about 25 minutes and about 30 gate runs per landed lease, and a 69-lease batch 50 to 106 minutes. The merge stops at the first pending entry that would carry the batch past the cap, and that entry and every one after it wait for the next batch, repairs still first. An entry that alone holds more than the cap is split as it starts (`_split_head`): it keeps its first 12 ids and a new pending entry, `split_from` the source, carries the rest in the source's place in the order, with its then-step and task, so the then-step runs after the last part.
 
@@ -639,13 +639,38 @@ def deferred_leases(common):
     return {k: v for k, v in out.items() if _record_exists(common, k)}
 
 
+def set_aside_ids(common, entries=None):
+    """The lease ids the running batch has already set aside (worklist a43284ad, entry 1459: batch 1457 set lease d778be9d-1423 aside at 10:27Z and the lease stayed "running" until 10:42Z, so `land --queue` refused it): a `deferred` event of a running entry (the floor's, `floor_reds`, written before the batch starts) or a `deferred: lease <id>` line in a running entry's log (`worktree_land_run._deferred_line`, final for that batch: `batch_outcome` lets the deferral win over any pick). Such a lease no longer belongs to its entry and can be queued again at once; the batch's other leases stay held."""
+    entries = fold(common) if entries is None else entries
+    running = {n: e for n, e in entries.items() if e["state"] == "running" and "batch_rc" not in e}
+    held = {lease_id for e in running.values() for lease_id in e.get("ids") or ()}
+    if not held:
+        return set()
+    found = set()
+    for ev in _events(common):
+        if ev.get("event") == "deferred" and ev.get("n") in running and ev.get("id") in held:
+            found.add(ev["id"])
+    for n in running:
+        try:
+            text = log_path(common, n).read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        found.update(
+            lease_id for lease_id, _why in DEFERRED_LINE_RE.findall(text) if lease_id in held
+        )
+    return found
+
+
 def queued_ids(common):
-    """The lease ids of every entry whose batch has not run yet or still runs (pending, or running with no `batch` event)."""
+    """The lease ids of every entry whose batch has not run yet or still runs (pending, or running with no `batch` event), less the leases the running batch has already set aside (`set_aside_ids`) unless a pending entry holds them again."""
+    entries = fold(common)
+    aside = set_aside_ids(common, entries)
     return {
         lease_id
-        for entry in fold(common).values()
+        for entry in entries.values()
         if entry["state"] != "done" and "batch_rc" not in entry
         for lease_id in entry.get("ids") or ()
+        if entry["state"] == "pending" or lease_id not in aside
     }
 
 
@@ -658,6 +683,14 @@ def _record_outcome(common, n, ids, rc, path):
         with open(path, "a", encoding="utf-8") as out:
             out.write("land queue: the batch log could not be read (%s)\n" % exc)
     landed, deferred = batch_outcome(text, ids, rc)
+    # A lease the batch set aside and that was queued again while the batch still ran (`set_aside_ids`) is in a pending entry now: listing it deferred too would show it both queued and deferred and let the drainer's own requeues and retries queue it a second time.
+    pending = {
+        lease_id
+        for entry in fold(common).values()
+        if entry["state"] == "pending"
+        for lease_id in entry.get("ids") or ()
+    }
+    deferred = {k: v for k, v in deferred.items() if k not in pending}
     # A refusal before any pick: no `step picks` line in the whole batch log.
     prepick = PICKED_LINE_RE.search(text) is None
     for lease_id in landed:
@@ -871,10 +904,13 @@ def enqueue(
             promoted = _promote_pending(common, entries, ids, repair, repairs)
             if promoted is not None:
                 return promoted
+        aside = set_aside_ids(common, entries)
         for n, entry in entries.items():
             if entry["state"] == "done" or "batch_rc" in entry:
                 continue  # the batch is over, so its ids hold nothing even while the then-step runs
             for lease_id in ids:
+                if entry["state"] == "running" and lease_id in aside:
+                    continue  # the running batch set it aside, so its entry holds it no longer
                 if lease_id in entry["ids"]:
                     phase = entry_phase(common, entry)
                     raise QueueRefusedError(
