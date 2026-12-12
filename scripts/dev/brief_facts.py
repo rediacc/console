@@ -211,6 +211,7 @@ def box_status(
 # The survey's open-box groups, folded into the slices of the whole-plan bar (operator ruling ASKED:2026-12-12T13:0xZ: seven slices for the open part, the done part split by tree).
 SLICE_OF_GROUP = {
     "PRESENT": "landed, not ticked",
+    "LANDED-UNTICKED": "landed, not ticked",
     "IN-LEASE": "in a lease / land queue",
     "CODE-START": "codeable now",
     "CODE-LEAD": "codeable now",
@@ -222,6 +223,7 @@ SLICE_OF_GROUP = {
     "GITHUB": "outside us (GitHub, time, operator)",
     "TIME": "outside us (GitHub, time, operator)",
     "OPERATOR": "outside us (GitHub, time, operator)",
+    "UNSURE": "not yet classified",
 }
 # Slice order and glyph. Each glyph is distinct so the bar reads without colour.
 SLICES = (
@@ -234,6 +236,7 @@ SLICES = (
     ("codeable, waiting on others", "~"),
     ("live runs", "^"),
     ("outside us (GitHub, time, operator)", "·"),
+    ("not yet classified", "?"),
 )
 BAR_WIDTH = 60
 SURVEY_MAX_AGE_MIN = 30
@@ -434,8 +437,8 @@ def progress_bars(branch: str, history: pathlib.Path | None = None) -> str:
     groups = survey_groups(text)
     open_slices: dict[str, int] = {}
     for g, n in groups.items():
-        # A group this map does not know yet is drawn as outside us, never dropped from the bar.
-        name = SLICE_OF_GROUP.get(g, "outside us (GitHub, time, operator)")
+        # A group this map does not know yet is drawn as not yet classified, never dropped from the bar or binned into a slice it may not belong to.
+        name = SLICE_OF_GROUP.get(g, "not yet classified")
         open_slices[name] = open_slices.get(name, 0) + n
     counts = {
         "done, on main": main_n,

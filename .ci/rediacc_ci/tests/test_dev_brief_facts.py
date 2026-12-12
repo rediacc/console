@@ -311,7 +311,10 @@ SURVEY_FIXTURE = """# survey
 | LIVE-BENCH | 4 |
 | HAND-DRILL | 6 |
 | GITHUB | 5 |
-| total | 50 |
+| LANDED-UNTICKED | 1 |
+| UNSURE | 2 |
+| NEW-GROUP | 3 |
+| total | 56 |
 
 ## CODE boxes clustered by shared files
 
@@ -342,7 +345,7 @@ def test_survey_groups_read_the_totals_table_without_the_total_row() -> None:
     assert groups["GITHUB"] == 5
     assert "total" not in groups
     assert "group" not in groups
-    assert sum(groups.values()) == 50
+    assert sum(groups.values()) == 56
 
 
 def test_every_survey_group_maps_to_a_drawn_slice() -> None:
@@ -388,6 +391,10 @@ def test_progress_bars_split_done_by_tree_and_report_the_change(monkeypatch, tmp
     assert count(first, "done, on the development branch") == 20
     assert count(first, "codeable now") == 10
     assert count(first, "live runs") == 10
+    assert count(first, "landed, not ticked") == 3
+    assert count(first, "outside us (GitHub, time, operator)") == 5
+    # An unknown group and the judge-pending group are unclassified, never counted as outside us.
+    assert count(first, "not yet classified") == 5
     assert "since last brief" not in first
     queue.write_text("- Boxes done: 103 of 150 (68%).\n")
     second = mod.progress_bars("b", history)
