@@ -58,6 +58,11 @@
       "landing": "keep"
     },
     {
+      "id": "check:ci-account-backup",
+      "reason": "Traced 2026-12-07 (path-trace.ts, lease d778be9d-979): the backup integration suite resolves eu.rediacc.cloud and us.rediacc.cloud through the system resolver (127.0.0.53:53, then 104.21.23.253 and 172.67.214.190), so its verdict can move with DNS while every tracked input stays byte-identical.",
+      "kind": "network"
+    },
+    {
       "id": "check:ci-paths-origin",
       "reason": "Checks every gate's globs against git ls-files over the whole tracked tree and runs derived: commands, so adding or deleting an unrelated file can flip it with its own inputs unchanged.",
       "kind": "history"
