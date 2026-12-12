@@ -454,20 +454,37 @@ export function readRecordGlobs(root: string): RecordGlob[] {
 }
 
 /**
- * The record globs a traced set's tokens would cite once manifest.ts carries them, read the way check:ci-record-paths reads a gate's code: a token naming a record's literal prefix or a path below it (the cite tier), or a glob reaching one of its probes (the glob tier), unless an excepted glob covers it. A cited record makes every gate that reads the manifest an undeclared reader of it, so a record-only commit could no longer advance a receipt (review 22efb11e).
+ * The record globs a traced set would cite once gates.lock.json declares it, read the way record_paths.py declared_hit reads a gate's own lock entry (check:ci-record-paths' declared tier; manifest.ts and trace-ledger.ts are NOT_SCAN_CODE there, so the cite tier never reads them). A content path or glob cites a record when it is itself a record file (the record glob matches it) or reaches one of the record's probes, the way config_glob_matches reads a pattern, a slash-free one against the probe's basename. A listed directory cites a record when it IS the record's literal prefix or lies below it; a bare `agent` listing so cites `agent/*\/STATE.md`, never `agent/reviews/**`. An excepted glob covering the token cites nothing. A cited record would make the gate an undeclared reader of it, so a record-only commit could no longer advance a receipt (review 22efb11e). A literal prefix alone is not a citation for a content path: `agent/programs/x/a.ts` shares `agent/*\/STATE.md`'s prefix and reaches no STATE.md.
  */
 export function recordCitations(
-  tokens: readonly string[],
-  records: readonly RecordGlob[]
+  paths: readonly string[],
+  records: readonly RecordGlob[],
+  lists: readonly string[] = []
 ): string[] {
   const hit = new Set<string>();
-  for (const rec of records)
-    for (const t of tokens) {
+  const reachesProbe = (t: string, probe: string): boolean =>
+    t.includes('/') ? matchGlob(t, probe) : matchGlob(t, probe.slice(probe.lastIndexOf('/') + 1));
+  // A `D/**` glob reaches a record file placed under D even when no probe sits there (`agent/programs/**` holds a future `agent/programs/STATE.md`): each tail of a probe is tried under D. This reads wider than declared_hit, the direction that keeps a gate whole-tree rather than an unjudged record carrying.
+  const dirHoldsRecord = (t: string, glob: string, probe: string): boolean => {
+    if (!t.endsWith('/**')) return false;
+    const base = t.slice(0, -3);
+    const segs = probe.split('/');
+    return segs.some((_, i) => matchGlob(glob, `${base}/${segs.slice(i).join('/')}`));
+  };
+  for (const rec of records) {
+    for (const t of paths) {
       if (rec.except.some((x) => matchGlob(x, t))) continue;
-      const cites = t === rec.prefix || t.startsWith(`${rec.prefix}/`);
-      const reaches = t.includes('*') && rec.probes.some((p) => matchGlob(t, p));
-      if (cites || reaches) hit.add(rec.glob);
+      if (
+        matchGlob(rec.glob, t) ||
+        rec.probes.some((p) => reachesProbe(t, p) || dirHoldsRecord(t, rec.glob, p))
+      )
+        hit.add(rec.glob);
     }
+    for (const t of lists) {
+      if (rec.except.some((x) => matchGlob(x, t))) continue;
+      if (t === rec.prefix || t.startsWith(`${rec.prefix}/`)) hit.add(rec.glob);
+    }
+  }
   return [...hit].sort(byteOrder);
 }
 
@@ -1727,7 +1744,7 @@ export function fold(
       `reaches ${coveragePct}% of the tracked entries through its content globs, over the ${WHOLE_TREE_FRACTION * 100}% line`,
       coveragePct
     );
-  const cited = recordCitations([...globs, ...lists], view.records ?? []);
+  const cited = recordCitations(globs, view.records ?? [], lists);
   if (cited.length > 0)
     return whole(
       `its traced set names record paths (${cited.join(', ')}), and manifest.ts citing them makes every gate that reads the manifest a reader of those records, so a record-only commit could no longer advance a receipt (record-paths.json); whole-tree until it reads no record`,
@@ -5292,7 +5309,7 @@ async function selftest(): Promise<number> {
   );
   check(
     recordCitations(['agent/**'], recView.records ?? []).length === 1 &&
-      recordCitations(['agent/archive'], recView.records ?? []).length === 0 &&
+      recordCitations([], recView.records ?? [], ['agent/archive']).length === 0 &&
       recordPrefix('agent/worklist/*.jsonl') === 'agent/worklist' &&
       recordPrefix('.ci/config/plan-boxes.json') === '.ci/config/plan-boxes.json',
     'a glob reaching a probe cites the record, a sibling directory does not, and the prefix is check_record_paths.py literal_prefix'
@@ -5300,12 +5317,12 @@ async function selftest(): Promise<number> {
 
   // 53bbd61a.1: a bare `agent` list entry cites only a record whose literal prefix IS `agent` (check_record_paths.py literal_prefix: `agent/*/STATE.md`, added 2026-11-23 by PLAN-stop-hook-retro-20261123 R20261123.4, cuts back to `agent`), never one below a deeper directory such as agent/reviews/** or agent/worklist/*.jsonl. Since that record landed, check:ci-python-gate-deps' `lists: ['agent']` cites it, so a re-trace leaves that gate whole-tree until the record or literal_prefix changes.
   const realRecords = readRecordGlobs(REPO_ROOT);
-  const bareAgent = recordCitations(['agent'], realRecords);
+  const bareAgent = recordCitations([], realRecords, ['agent']);
   check(
     bareAgent.length > 0 &&
       bareAgent.every((g) => recordPrefix(g) === 'agent') &&
       !bareAgent.includes('agent/reviews/**') &&
-      recordCitations(['agent/reviews'], realRecords).includes('agent/reviews/**'),
+      recordCitations([], realRecords, ['agent/reviews']).includes('agent/reviews/**'),
     `a bare \`agent\` list entry cites only records whose literal prefix is \`agent\` (got ${JSON.stringify(bareAgent)}), and CONTROL: agent/reviews is cited`
   );
 
@@ -5325,8 +5342,9 @@ async function selftest(): Promise<number> {
     recordCitations(['agent/s1/STATE.md'], [stateRec]).length === 1 &&
       recordCitations(['agent/**'], [stateRec]).length === 1 &&
       recordCitations(['agent/*/STATE.md'], [stateRec]).length === 1 &&
-      recordCitations([], [stateRec], ['agent']).length === 1,
-    'CONTROL: a STATE.md read, a glob reaching the probe, and a bare `agent` listing each cite agent/*/STATE.md'
+      recordCitations([], [stateRec], ['agent']).length === 1 &&
+      recordCitations(['agent/programs/**'], [stateRec]).length === 1,
+    'CONTROL: a STATE.md read, a glob reaching the probe, a bare `agent` listing, and a dir glob that could hold a STATE.md each cite agent/*/STATE.md'
   );
   const progView: RepoView = {
     ...view,
