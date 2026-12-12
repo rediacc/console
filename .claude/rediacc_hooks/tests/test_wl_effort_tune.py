@@ -89,12 +89,13 @@ PLANTED = {
 }
 
 
-def planted_table():
-    """The real effort.json with the planted keys at their PLANTED levels and untuned."""
-    table = json.loads((REPO / E.TABLE_REL).read_text(encoding="utf-8"))
+def planted_table(table=None):
+    """The real effort.json (or the table passed in) with the planted keys at their PLANTED levels and no `tuned` records at all, so the tuner's own live promotions never change what a test sees."""
+    if table is None:
+        table = json.loads((REPO / E.TABLE_REL).read_text(encoding="utf-8"))
     for key, entry in PLANTED.items():
         table["checks"][key] = dict(entry)
-        (table.get("tuned") or {}).pop(key, None)
+    table["tuned"] = {}
     return table
 
 
@@ -972,3 +973,17 @@ def test_a_pass_demotes_at_most_five_lowest_share_then_most_firings(proj):
     lines = T.auto_pass(proj, ME, "test", now=NOW, rows=rows)
     assert len(lines) == 5, lines
     assert sum(table_of(proj)["checks"][k] == {"block": "none"} for k in keys) == 5
+
+
+def test_the_scratch_table_holds_no_live_tuned_records():
+    """The tuner skips a recently tuned key, so a live `tuned` entry (a recent promote of agent-hint) must not reach the fixtures."""
+    live = json.loads((REPO / E.TABLE_REL).read_text(encoding="utf-8"))
+    live["tuned"] = {
+        "agent-hint": {
+            "direction": "promote",
+            "from": {"block": "none"},
+            "tuned_at": "2026-10-14T06:00:00Z",
+            "review_after": "2026-10-28T06:00:00Z",
+        }
+    }
+    assert planted_table(live)["tuned"] == {}
