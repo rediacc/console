@@ -127,6 +127,15 @@ def _owned_open(fold, session_id):
     ]
 
 
+def land_queued_for(fold, root):
+    """The lease ids the land queue lists as pending or running while its drainer lives, read only when some item of the fold is leased to a `land:<lease>` worker. The gate reads every item, not only the in-flight ones: `freshness` classifies every owned open item, and an open `[ ]` or expired `land:` item missed by an in-flight gate read an empty set and came out stale."""
+    import wl_landqueue
+
+    if any(LH.is_land_worker(r.get("worker")) for r in _items(fold)):
+        return wl_landqueue.queued_alive_at(root)
+    return ()
+
+
 def high_water(events):
     """The newest event's `(at, ns)` key, as a list, or ["", 0] for no events."""
     import wl_store as S

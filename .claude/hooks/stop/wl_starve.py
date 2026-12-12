@@ -156,7 +156,7 @@ class World:
             lease_id = self._lease_id(ref, writer)
             if self.queued is None:
                 return False, "lease %s: the land queue does not read" % lease_id
-            if lease_id in self.queued:
+            if lease_id in self.queued and self.drainer:
                 return True, "lease %s has a land queue entry" % lease_id
             if lease_id in self.running:
                 return True, "lease %s is in the running land batch of pid %s" % (
@@ -668,7 +668,7 @@ def running_leases() -> tuple[dict, str]:
 
 
 def assess(root, items, session, now, live_ids, cap, cap_problem="", readers=None) -> dict:
-    """{"starved": [...], "text": str, "stood": str, "problems": [str]} for one stop. `readers` overrides `lease_world`, `queued_leases`, `deferred_leases`, `running_leases`, `lease_activity` and the clause resolver for tests (keys `lease_world`, `queued`, `deferred`, `running`, `activity`, `resolve`). `stood` names a stand-down (a recent /unblock run), and `text` is "" when nothing starves or the check stands down."""
+    """{"starved": [...], "text": str, "stood": str, "problems": [str]} for one stop. `readers` overrides `lease_world`, `queued_leases`, `deferred_leases`, `running_leases`, `lease_activity` and the clause resolver for tests (keys `lease_world`, `queued`, `deferred`, `running`, `activity`, `drainer`, `resolve`). `stood` names a stand-down (a recent /unblock run), and `text` is "" when nothing starves or the check stands down."""
     import wl_writersnow as W
 
     readers = readers or {}

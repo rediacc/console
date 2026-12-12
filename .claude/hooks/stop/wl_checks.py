@@ -6198,11 +6198,7 @@ def _stop_store_status(ns):
             _ss_cover,
             _ss_now,
             graph=_dep_graph,
-            land_queued=(
-                __import__("wl_landqueue").queued_alive_at(ns["root"])
-                if any(wl_leasehelp.is_land_worker(r.get("worker")) for r in in_flight_recs)
-                else ()
-            ),
+            land_queued=wl_storestatus.land_queued_for(fold, ns["root"]),
         )
         _ss_changes = wl_storestatus.changes(_ss_prev, fold, session_id)
         state_doc["store_snap"] = wl_storestatus.snapshot(

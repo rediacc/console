@@ -104,6 +104,7 @@ def _drive(monkeypatch, tmp_path, common, rows):
         lambda: types.SimpleNamespace(
             common_dir=lambda _r: common,
             queued_ids=land_queue.queued_ids,
+            set_aside_ids=land_queue.set_aside_ids,
             deferred_leases=land_queue.deferred_leases,
             DIRT_RE=land_queue.DIRT_RE,
             dirt_paths=land_queue.dirt_paths,

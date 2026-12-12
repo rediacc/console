@@ -122,6 +122,9 @@ class FakeQueue:
     def queued_ids(self, _common):
         return set(self._q)
 
+    def set_aside_ids(self, _common):
+        return set()
+
     def deferred_leases(self, _common):
         return dict(self._d)
 

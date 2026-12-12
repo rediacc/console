@@ -3173,14 +3173,16 @@ def _live_holder_check(worklist, me, rec, wid, replace, die):
                 }
             except (OSError, ValueError, AttributeError):
                 continue
-    if running is not None and old not in running:
+    # A `land:<lease>` holder is no background task, so its absence from the snapshot proves nothing (as for `lead` and `queue`) and the roster's dead reading is no oracle either: it is never taken over silently, only by `--replace` below.
+    land_holder = LH.is_land_worker(old)
+    if running is not None and old not in running and not land_holder:
         print(
             "worker:%s held #%s fresh but is not among the harness's running tasks; "
             "taking the lease over" % (old, rec["id"]),
             file=sys.stderr,
         )
         return ""
-    if running is not None and _roster_reads_dead(worklist, me, rec["id"], old):
+    if running is not None and not land_holder and _roster_reads_dead(worklist, me, rec["id"], old):
         print(
             "worker:%s held #%s fresh and is listed as running, but the Stop hook's roster reads it "
             "as not live with no live descendant; taking the lease over" % (old, rec["id"]),

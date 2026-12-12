@@ -79,10 +79,16 @@ def _lease_id(raw) -> str:
     return text.rsplit("/", 1)[-1] if "/" in text else text
 
 
+def _queued(lq, common):
+    """The lease ids of the entries whose batch has not run or still runs, each reduced with `_lease_id`, minus the leases the queue set aside (`set_aside_ids`, raw ids reduced the same way: a later `deferred` event, so the open entry no longer holds them: worklist #5bd74c9a, entries 1539 and 1635)."""
+    aside = {_lease_id(i) for i in lq.set_aside_ids(common)}
+    return {_lease_id(i) for i in lq.queued_ids(common)} - aside
+
+
 def queue_view(common):
     """`(queued ids, {deferred id: entry})` of the land queue under the git common dir `common`."""
     lq = _land_queue()
-    return {_lease_id(i) for i in lq.queued_ids(common)}, {
+    return _queued(lq, common), {
         _lease_id(k): v for k, v in lq.deferred_leases(common).items()
     }
 
@@ -103,7 +109,7 @@ HELD_DEFERRAL = "is held for "
 def land_waiting(common):
     """The lease ids the land queue under `common` still attends to: an entry whose batch has not run or still runs while the drainer lives (the same reading as `covered`), or a deferral that is not a hold (`HELD_DEFERRAL`: the lease never lands on purpose). The queue's own readers (`queued_ids`, `_drainer_alive`, `deferred_leases`) decide; a lease that landed, is held never-land or left the queue is not listed, nor a queued one whose drainer is dead, since nothing runs its entry. Raises when the queue cannot be read."""
     lq = _land_queue()
-    out = {_lease_id(i) for i in lq.queued_ids(common)} if lq._drainer_alive(common) else set()
+    out = _queued(lq, common) if lq._drainer_alive(common) else set()
     for lease_id, entry in lq.deferred_leases(common).items():
         if not str((entry or {}).get("why") or "").startswith(HELD_DEFERRAL):
             out.add(_lease_id(lease_id))
@@ -113,17 +119,20 @@ def land_waiting(common):
 def queued_alive(common):
     """The lease ids of the land queue's pending or running entries under `common` while a drainer lives, else the empty set. Deferrals are not queued and never count (unlike `land_waiting`)."""
     lq = _land_queue()
-    return {_lease_id(i) for i in lq.queued_ids(common)} if lq._drainer_alive(common) else set()
+    return _queued(lq, common) if lq._drainer_alive(common) else set()
 
 
 def live_entries(common):
     """`({lease id: (entry number, state)}, drainer alive)` under the git common dir `common`: every lease of an entry whose batch has not run yet or still runs (pending, or running with no `batch` event, the reading of `queued_ids`), each with the first such entry that lists it, and whether a drainer holds its lock now. One fold of the queue log."""
     lq = _land_queue()
     out: dict[str, tuple] = {}
+    aside = {_lease_id(i) for i in lq.set_aside_ids(common)}
     for n, entry in sorted(lq.fold(common).items(), key=lambda kv: str(kv[0]).zfill(12)):
         if entry.get("state") == "done" or "batch_rc" in entry:
             continue
         for lease_id in entry.get("ids") or ():
+            if _lease_id(lease_id) in aside:
+                continue
             out.setdefault(_lease_id(lease_id), (n, entry.get("state") or "pending"))
     return out, bool(lq._drainer_alive(common))
 
@@ -238,7 +247,7 @@ def covered(rows, common):
     """`{lease id: why}` of the `rows` the land queue already attends to, so no second landing or repair is ordered beside it: an entry whose batch has not run or still runs while the drainer lives (`pending`/`running`), a deferral recorded for a hold (`HELD_DEFERRAL`), a deferral behind an open area a repair entry is pending or running for (worklist #e56c7d4e: the stop ordered `--repair family:ci-i18n` beside `1000 pending d778be9d-1155 repairs family:ci-i18n`), and a deferral behind an area the green marker no longer holds open, which the drainer queues again after its next batch and whose `--repair` the enqueue refuses. A deferral behind an open area that a live hand-run landing repairs (`direct_repair_areas`) is covered too, when no repair entry is.
     A finished lease with no entry, a dead drainer, or any other deferral (an open area no repair entry, hand-run landing or queued `Land-Repair:` lease covers, a pick conflict, uncommitted work, a dependency) is not covered: nothing attends to it."""
     lq = _land_queue()
-    queued = lq.queued_ids(common) if lq._drainer_alive(common) else set()
+    queued = _queued(lq, common) if lq._drainer_alive(common) else set()
     deferred = lq.deferred_leases(common)
     held_on = {}
     for row in rows:
