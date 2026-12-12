@@ -373,6 +373,7 @@ E2E_TEST_LINE = re.compile(
 )
 E2E_SUMMARY_LINE = re.compile(r"\[TextFileReporter\] Summary: (\S+)")
 # The zero-skip gate's two refusals (`testrun/e2e.py judge_skips`); its pass line, "Zero-skip gate: 0 skipped tests", is no refusal.
+E2E_SKIPPED_REFUSED = re.compile(r"Zero-skip gate: [1-9]\d* test\(s\) were SKIPPED")
 E2E_ZERO_SKIP_REFUSED = re.compile(
     r"Zero-skip gate(?:: [1-9]\d* test\(s\) were SKIPPED| ON but no E2E_SKIPPED sentinel)"
 )
@@ -381,6 +382,7 @@ E2E_SETUP_CAUSE = (
     re.compile(r"cluster startup failed: (.+)"),
     re.compile(r"Setup failed: (.+)"),
 )
+E2E_NO_SENTINEL = re.compile(r"Zero-skip gate ON but no E2E_SKIPPED sentinel found[^\n]*")
 E2E_BAD = ("failed", "timedOut", "interrupted")
 E2E_OK = "ok"
 E2E_FAILED = "failed"
@@ -577,7 +579,15 @@ def classify_e2e(res: Result) -> tuple[str, str, list[str]]:
         )
     if res.rc != 0:
         tail = last_lines(text) or "no output"
-        if skipped or E2E_ZERO_SKIP_REFUSED.search(text):
+        no_marker = E2E_NO_SENTINEL.search(text)
+        if no_marker and not skipped and not E2E_SKIPPED_REFUSED.search(text):
+            # The run ended without its end marker (killed or crashed mid-run): the gate failed closed, it did not refuse a skip.
+            why = "the run ended without its end marker"
+            tail = no_marker.group(0).strip()
+            if final:
+                last = list(final)[-1]
+                tail = "%s (last test line: %s, %s)" % (tail, final[last], last)
+        elif skipped or E2E_ZERO_SKIP_REFUSED.search(text):
             why = "%d test(s) skipped under --fail-on-skip" % len(skipped) if skipped else ""
             why = why or "the zero-skip gate refused the run"
         else:

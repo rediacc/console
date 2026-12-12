@@ -4712,12 +4712,30 @@ def test_classify_e2e_names_a_refused_reset_not_the_zero_skip_gate_it_passed() -
     assert "stopped before its tests" in detail, detail
     assert "Refusing to provision" in detail, detail
     # The gate's own refusals still read as the gate.
-    for refusal in (
-        "Zero-skip gate: 2 test(s) were SKIPPED (must be 0).",
-        "Zero-skip gate ON but no E2E_SKIPPED sentinel found (TextFileReporter missing?).",
-    ):
-        outcome, detail, _ = vm_check.classify_e2e(vm_check.Result(1, "", refusal + "\n"))
-        assert "the zero-skip gate refused the run" in detail, detail
+    refusal = "Zero-skip gate: 2 test(s) were SKIPPED (must be 0)."
+    outcome, detail, _ = vm_check.classify_e2e(vm_check.Result(1, "", refusal + "\n"))
+    assert "the zero-skip gate refused the run" in detail, detail
+
+
+def test_classify_e2e_names_a_run_that_ended_without_its_end_marker() -> None:
+    """The 2026-12-12 k8s-15 leg: the last test line passed, the process vanished, and the gate failed closed on the missing sentinel; the detail blamed a refused skip and quoted the passing line."""
+    gate = (
+        "Zero-skip gate ON but no E2E_SKIPPED sentinel found (TextFileReporter missing?)."
+        " Failing closed."
+    )
+    outcome, detail, _ = vm_check.classify_e2e(
+        vm_check.Result(1, e2e_output(a="passed"), "--- stderr\n" + gate + "\n")
+    )
+    assert outcome == "not-verified"
+    assert "ended without its end marker" in detail, detail
+    assert "no E2E_SKIPPED sentinel found" in detail, detail
+    assert "Failing closed" in detail, detail
+    assert "refused" not in detail, detail
+    # Control: a real skip keeps the skip wording, sentinel or not.
+    outcome, detail, _ = vm_check.classify_e2e(
+        vm_check.Result(1, e2e_output(a="passed", b="skipped"), "")
+    )
+    assert "1 test(s) skipped under --fail-on-skip" in detail, detail
 
 
 def test_only_accepts_an_external_leg_and_still_refuses_an_unknown_name(capsys):
