@@ -369,11 +369,6 @@
     },
     {
       "plugin": "no-raw-button",
-      "file": "private/account/web/src/pages/admin/Activity.tsx",
-      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
-    },
-    {
-      "plugin": "no-raw-button",
       "file": "private/account/web/src/pages/console/AiChat.tsx",
       "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-chat-surface.md migrates it (taken out of PLAN-settings-ui-migration.md SU-ME by the 2026-12-06 correction) and deletes this entry with its biome.json exclusion."
     },
@@ -830,41 +825,6 @@
     {
       "plugin": "no-raw-table",
       "file": "private/account/web/src/pages/__crawl-controls/index.tsx",
-      "reason": "BLOCKER: still renders a raw <table> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
-    },
-    {
-      "plugin": "no-raw-table",
-      "file": "private/account/web/src/pages/admin/ContactOverview.tsx",
-      "reason": "BLOCKER: still renders a raw <table> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
-    },
-    {
-      "plugin": "no-raw-table",
-      "file": "private/account/web/src/pages/admin/CustomerDetail.tsx",
-      "reason": "BLOCKER: still renders a raw <table> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
-    },
-    {
-      "plugin": "no-raw-table",
-      "file": "private/account/web/src/pages/admin/NewsletterOverview.tsx",
-      "reason": "BLOCKER: still renders a raw <table> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
-    },
-    {
-      "plugin": "no-raw-table",
-      "file": "private/account/web/src/pages/admin/Overview.tsx",
-      "reason": "BLOCKER: still renders a raw <table> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
-    },
-    {
-      "plugin": "no-raw-table",
-      "file": "private/account/web/src/pages/admin/PartnerDetail.tsx",
-      "reason": "BLOCKER: still renders a raw <table> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
-    },
-    {
-      "plugin": "no-raw-table",
-      "file": "private/account/web/src/pages/admin/QuoteDetail.tsx",
-      "reason": "BLOCKER: still renders a raw <table> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
-    },
-    {
-      "plugin": "no-raw-table",
-      "file": "private/account/web/src/pages/admin/SubscriptionDetail.tsx",
       "reason": "BLOCKER: still renders a raw <table> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
     },
     {
