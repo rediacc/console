@@ -428,6 +428,8 @@ class FakeAccount:
         self.stores = {AGENT_ORG: AGENT_STORE} if stores is None else stores
         self.cookies = {"access_token": "at-xyz", "refresh_token": "rt-xyz"}
         self.requests = []
+        # The session is already bound to the agent org, so `bench_store.bind_org` posts no switch; a poster with no org_id is refused there.
+        self.org_id = AGENT_ORG
 
     def get(self, route):
         self.requests.append(("GET", route))
