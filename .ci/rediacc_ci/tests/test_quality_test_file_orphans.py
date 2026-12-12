@@ -69,3 +69,31 @@ def test_real_tree_discovers_the_nested_folders():
     dirs = ORPHANS.script_test_dirs()
     assert "scripts/gates/__tests__" in dirs
     assert "scripts/ci-runner/__tests__" in dirs
+
+
+def test_esm_js_specifier_import_reaches_the_ts_control(tmp_path, monkeypatch):
+    _tree(
+        tmp_path,
+        monkeypatch,
+        {
+            "scripts/gates/__tests__/x.test.ts": "// c\n",
+            "scripts/gates/check-x.ts": "const m = await import('./__tests__/x.test.js');\n",
+        },
+    )
+    assert ORPHANS.check_script_tests({"x"})[0] == 0
+
+
+def test_js_specifier_without_an_import_or_for_another_file_does_not_reach(
+    tmp_path, monkeypatch, capsys
+):
+    _tree(
+        tmp_path,
+        monkeypatch,
+        {
+            "scripts/gates/__tests__/x.test.ts": "// c\n",
+            "scripts/gates/__tests__/ax.test.ts": "// c\n",
+            "scripts/gates/check-x.ts": "const m = await import('./__tests__/ax.test.js');\nconst s = 'x.test.js';\n",
+        },
+    )
+    assert ORPHANS.check_script_tests({"x"})[0] == 1
+    assert "scripts/gates/__tests__/x.test.ts\n" in capsys.readouterr().out

@@ -516,11 +516,21 @@ def names_file(line, name):
     return re.search(r"(?<![\w.-])%s(?![\w-]|\.\w)" % re.escape(name), line) is not None
 
 
+def imports_as_js(line, name):
+    """True when `line` imports the TypeScript file `name` through its ESM `.js` specifier (`import('./__tests__/x.test.js')`), the NodeNext spelling that `check-settings-ui-lint-exclusions.ts` uses to run its controls from `--selftest`. The `.ts` basename never appears on such a line, so `names_file` alone reported a control the gate runs as an orphan."""
+    if not name.endswith(".ts") or not re.search(r"\b(import|require)\b", line):
+        return False
+    return names_file(line, name[:-3] + ".js")
+
+
 def mention_reach(f, rel, ref_dirs=REF_DIRS):
     """(non-comment referencing files, all referencing files) for `f`, or None when git cannot list the reference files."""
     refs = referencing_files(f.name, ref_dirs)
     if refs is None:
         return None
+    if f.name.endswith(".ts"):
+        js_refs = referencing_files(f.name[:-3] + ".js", ref_dirs) or []
+        refs = sorted({*refs, *js_refs})
     # A mention inside the file itself proves nothing.
     outside = [r for r in refs if r != rel]
     # A mention only in a comment is not a call. Cheap heuristic: require at least one reference line that is not comment-only.
@@ -528,7 +538,9 @@ def mention_reach(f, rel, ref_dirs=REF_DIRS):
     real = []
     for r in outside:
         for line in corpus.get(r, "").splitlines():
-            if names_file(line, f.name) and not line.lstrip().startswith(("#", "//", "*")):
+            if (
+                names_file(line, f.name) or imports_as_js(line, f.name)
+            ) and not line.lstrip().startswith(("#", "//", "*")):
                 real.append(r)
                 break
     return real, outside
