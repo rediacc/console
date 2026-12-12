@@ -20,7 +20,7 @@ A DEFERRED LEASE STAYS LISTED (item #ae2c208c). A batch that defers a lease (a p
 REPAIRS GO FIRST (item #f8fda186). A red landing opens an area in the green marker (`<git-common-dir>/rediacc-land-green.json`, its `open_delta`), and every later lease touching that area is deferred until a lease carrying `Land-Repair: <area>` (or `all`) lands. Queued in plain FIFO order, the repair waited behind every entry queued before it, and each of those deferred: on 2026-12-05 lease 628 opened pkg:packages/cli at entry 74, its repair 638 was queued at entry 116, and seven leases between deferred and were queued again by hand. So:
 
   * An entry is a repair when a commit of one of its leases carries `Land-Repair: <area>` (read from the lease's record and tree at enqueue) or the enqueue gave `--repair <area>`. A pending repair entry whose area the marker holds open (or `all` while any area is open) is started ahead of every other pending entry, repairs in the order they were queued; any other entry keeps FIFO order. A repair whose area is no longer open is an ordinary entry.
-  * `--repair <area>|all` marks the entry's leases as the repair of that area without a commit (a repair that has nothing honest to commit, such as locale pages whose hashes already match). It is refused, naming the open areas, unless the marker holds the area open (`all`: unless any area is open), so a typo never queues a lease that would only defer again. The batch receives `{lease id: area}` in `REDIACC_LAND_REPAIR` (`worktree_land_run.LAND_REPAIR_ENV`) and reads it exactly like the trailer.
+  * `--repair <area>|all` marks the entry's leases as the repair of that area without a commit (a repair that has nothing honest to commit, such as locale pages whose hashes already match). It is refused, naming the open areas, unless the marker holds the area open (`all`: unless any area is open), so a typo never queues a lease that would only defer again. On a lease already in a PENDING entry (all of its ids), `--repair` marks that entry as the repair with a `promote` event instead of refusing it as already queued, so it moves ahead (worklist #4dc574cf); a started entry is left alone and refused, and a plain re-queue is refused as before. The batch receives `{lease id: area}` in `REDIACC_LAND_REPAIR` (`worktree_land_run.LAND_REPAIR_ENV`) and reads it exactly like the trailer.
   * After every batch, a deferred-listed lease held by the red limit ("touches the open area <area>") whose area the marker no longer holds open is queued again by the drainer itself, as a new entry of the session, checkout and env names of the entry it was deferred from, so the repair landing releases the leases that waited on it without a hand requeue.
   * A lease an earlier batch left unpicked only because the whole batch was refused before any pick (`refused: staged changes in <checkout>`, a pick or rebase in progress there; item #28de83df, entries 325 and 360 on 2026-12-06 sat two hours) is queued again, once, by the first later batch that gets past that stage while the entry's checkout holds no staged change, with a drainer log line naming the leases. A refusal naming the lease (`refused: lease ...`) or the batch's own input, and any `deferred: lease` reason (conflict, Plan-Box, hold), stays deferred.
   * On the same terms a lease the batch left unpicked with no cause of its own is queued again, once: its log named no `refused:` or `stop:` line, or the batch stopped batch-wide after the picks (`stop: after-picks failed`, `stop: the batch's generate failed`; item #5fdb441a, 26 of 70 deferred leases sat a median 10.4 hours on "the batch exited 1 before picking it"). The first later batch that reaches its picks queues it while the checkout holds no staged change; a lease requeued once for either batch-level cause stays listed after the next one, until a hand enqueue.
@@ -551,6 +551,12 @@ def fold(common):
             # `_split_head`: the entry keeps its first `BATCH_LEASE_CAP` ids, and its then-step and task move to the remainder entry.
             entries[n].update(ids=list(ev.get("ids") or ()), then=ev.get("then"))
             entries[n].pop("task", None)
+        elif kind == "promote" and n in entries:
+            # `enqueue` of a pending lease with `--repair`: the entry becomes that area's repair, as if it had been queued so.
+            entries[n]["repair"] = ev.get("repair")
+            entries[n]["repairs"] = sorted(
+                set(entries[n].get("repairs") or ()) | set(ev.get("repairs") or ())
+            )
         elif kind == "start" and n in entries:
             entries[n]["state"] = "running"
         elif kind == "batch" and n in entries:
@@ -766,6 +772,34 @@ def _spawn_drainer(common):
     )
 
 
+def _promote_pending(common, entries, ids, repair, repairs):
+    """The number of the one pending entry that holds every id of `ids`, after a `promote` event marks it the repair of `repair` (called holding the queue lock; `repairs` adds the trailer areas read at enqueue), so `--repair` on a lease that is already queued moves its entry ahead (worklist #4dc574cf: 80 pending entries, the fixes among them queued without `--repair` and refused as "already queued"). None when the ids sit in no open entry, or in a running one or several, or only part of them in one: the duplicate check then refuses as it does without `--repair`, a running entry untouched."""
+    holders = {
+        n
+        for n, entry in entries.items()
+        if entry["state"] != "done" and "batch_rc" not in entry
+        for lease_id in ids
+        if lease_id in entry["ids"]
+    }
+    if len(holders) != 1:
+        return None
+    (n,) = holders
+    entry = entries[n]
+    if entry["state"] != "pending" or not set(ids) <= set(entry["ids"]):
+        return None
+    _append(
+        common,
+        {
+            "event": "promote",
+            "n": n,
+            "repair": repair,
+            "repairs": sorted(set(repairs) | {repair}),
+            "at": _now(),
+        },
+    )
+    return n
+
+
 def enqueue(
     common,
     ids,
@@ -823,6 +857,10 @@ def enqueue(
     warnings = (shared_path_warnings if shared is None else shared)(common, ids, root)
     with _flock(common / QUEUE_LOCK):
         entries = fold(common)
+        if repair is not None:
+            promoted = _promote_pending(common, entries, ids, repair, repairs)
+            if promoted is not None:
+                return promoted
         for n, entry in entries.items():
             if entry["state"] == "done" or "batch_rc" in entry:
                 continue  # the batch is over, so its ids hold nothing even while the then-step runs
@@ -846,7 +884,12 @@ def enqueue(
                                 "running": "",
                                 "starting": "; started, its log is not written yet",
                                 "orphaned": "; the drainer that started it is not running, so the entry is stale: the next drainer closes it and the lease can then be queued again",
-                            }[phase],
+                            }[phase]
+                            + (
+                                "; --repair cannot be promoted onto an entry already started, it is left alone"
+                                if repair is not None and phase != "queued"
+                                else ""
+                            ),
                         )
                     )
         n = max(entries, default=0) + 1
