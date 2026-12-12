@@ -21,7 +21,7 @@ WHY EACH CLAIM PATH:
   * An explicit verb, because the operator (or a session the operator asked) must be able to say which session drives the loop, from any state, with one command.
   * The default, because the operator's ruling names it: with no marker the session running in the main checkout's development tree is the master. The create is exclusive (a hard link onto the final name), so two development-tree sessions stopping at once cannot both claim it: the loser re-reads and is a peer.
   * Lineage, because a compaction hands one conversation a new id (wl_lineage's history), and a master that compacts must not wake up as its own peer. Only a session whose transcript opens with a compact_boundary pays for the check, which is the one shape that can be a successor.
-  * Staleness, because after a restart the old master is gone and no harness evidence links the new session to it. A live master writes its transcript at least every wake-timer period (wl_wake.WAKE_DEFAULT_MIN, 30 minutes); MASTER_STALE_HOURS is four of those, the liveness ladder's top rung. An unmeasurable age (no transcript found, no projects directory) is NEVER stale: the cost of a wrong takeover is a session blocked by duties it was not given, which is the harm this module exists to end, so only a measured age moves the role. A displaced master that comes back reads the new marker in its peer line and can take the role back with the verb.
+  * Staleness, because after a restart the old master is gone and no harness evidence links the new session to it. A live master writes its transcript at least every wake-timer period (wl_wake.WAKE_DEFAULT_MIN, 30 minutes) unless one tool call outlasts the window; MASTER_STALE_HOURS is four of those, the liveness ladder's top rung, so a master silent inside one call that long is judged gone and can take the role back with the verb. An unmeasurable age (no transcript found, no projects directory) is NEVER stale: the cost of a wrong takeover is a session blocked by duties it was not given, which is the harm this module exists to end, so only a measured age moves the role. A displaced master that comes back reads the new marker in its peer line and can take the role back with the verb.
   * A defective marker (unreadable, not an object, no session) is named in the line of every session that reads it, and a development-tree session replaces it, the direction that keeps the loop driven.
 
 Nothing here is a heuristic about WHO is the same conversation: lineage keeps wl_lineage's proof rules. The staleness rule decides only who drives the loop, never who may resolve an item.
@@ -145,6 +145,14 @@ def write_marker(tree, session, how, prev="", exclusive=False):
                 os.link(tmp, where)
             except FileExistsError:
                 return False
+            except OSError:
+                # A filesystem that refuses hard links: O_EXCL still lets exactly one claimant create the name.
+                try:
+                    fd = os.open(where, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
+                except FileExistsError:
+                    return False
+                with os.fdopen(fd, "w", encoding="utf-8") as handle:
+                    handle.write(json.dumps(rec) + "\n")
         else:
             os.replace(tmp, where)
             return True

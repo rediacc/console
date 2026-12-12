@@ -219,6 +219,21 @@ def test_the_exclusive_default_claim_has_one_winner(repo):
     assert not list((main / ".git").glob(MS.MARKER_NAME + ".*.tmp")), "a temp file was left behind"
 
 
+def test_the_exclusive_claim_still_has_one_winner_where_hard_links_are_refused(repo, monkeypatch):
+    """review 0f4bb0a2.3: a filesystem that refuses os.link must not crash the default claim; O_EXCL keeps the single winner."""
+    main, _projects = repo
+
+    def refuse(*_a, **_kw):
+        raise OSError(1, "Operation not permitted")
+
+    monkeypatch.setattr(os, "link", refuse)
+    assert MS.write_marker(main, "aaaaaaaa-0000", "default", exclusive=True) is True
+    assert MS.write_marker(main, "bbbbbbbb-1111", "default", exclusive=True) is False
+    assert MS.read_marker(main)[0]["session"] == "aaaaaaaa-0000"
+    monkeypatch.undo()
+    assert not list((main / ".git").glob(MS.MARKER_NAME + ".*.tmp")), "a temp file was left behind"
+
+
 def test_a_lease_session_is_a_peer_and_the_landing_session_keeps_its_role(repo):
     """A session standing in a lease tree is a peer even with no marker (the default belongs to the development tree); the landing tree's session is LANDING whatever the marker says; the development tree, same world, is the master (the control)."""
     main, _projects = repo
