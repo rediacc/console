@@ -809,6 +809,31 @@ def test_repair_flag_on_a_running_entry_is_refused_and_leaves_it_alone(common, m
     assert "repair" not in lq.fold(common)[1]
 
 
+def _start_and_defer(common, n, lease_id):
+    lq._append(common, {"event": "start", "n": n, "at": "t"})
+    lq._append(common, {"event": "deferred", "n": n, "id": lease_id, "why": "floor red", "at": "t"})
+
+
+def test_a_lease_deferred_after_start_can_be_queued_again(common, monkeypatch):
+    open_area(common, "pkg:x")
+    lq.enqueue(common, ["a-1"], "one", None, spawn=lambda _c: None)
+    _start_and_defer(common, 1, "a-1")
+    monkeypatch.setattr(lq, "_drainer_alive", lambda _c: True)
+    assert lq.enqueue(common, ["a-1"], "one", None, spawn=lambda _c: None) == 2
+    assert lq.enqueue(common, ["a-2"], "one", None, spawn=lambda _c: None) == 3
+    _start_and_defer(common, 3, "a-2")
+    assert lq.enqueue(common, ["a-2"], "one", None, spawn=lambda _c: None, repair="pkg:x") == 4
+
+
+def test_control_a_running_entry_whose_lease_is_not_deferred_still_refuses(common, monkeypatch):
+    lq.enqueue(common, ["a-1", "b-1"], "one", None, spawn=lambda _c: None)
+    _start_and_defer(common, 1, "a-1")
+    monkeypatch.setattr(lq, "_drainer_alive", lambda _c: True)
+    assert lq.enqueue(common, ["a-1"], "one", None, spawn=lambda _c: None) == 2
+    with pytest.raises(lq.QueueRefusedError, match="b-1 is already running"):
+        lq.enqueue(common, ["b-1"], "one", None, spawn=lambda _c: None)
+
+
 def test_a_lease_deferred_on_an_area_is_retried_after_its_repair_lands(common):
     open_area(common, "pkg:x")
     records = common / "rediacc-worktrees"
