@@ -1545,6 +1545,62 @@ def _hook_suite_citation(scripts, eg, root):
     return _hook_suite_reachable(scripts, rel, root)
 
 
+GUARD_DIR = ".claude/rediacc_hooks/guards"
+GUARD_MUTATION_KEY = "check:ci-guard-mutations-hooks"
+_GUARD_DECLARES = re.compile(r"^(?:DEFECT|MUTANTS)\s*=", re.MULTILINE)
+
+
+def _own_test_runner(root, scripts, rel):
+    """The name of what runs the test file `rel`, or "" when nothing reachable from `npm run ci` does.
+
+    Four runners count: a guard's sibling `test-<stem>.py`, which `check:ci-guard-mutations-hooks` runs when the guard declares a top-level DEFECT or MUTANTS (scripts/gates/check-guard-mutations.ts, the hook arm); a hook suite the driver globs; a file pytest collects under `check:ci-pytest`; a manifest `run:` path."""
+    folder, _sep, name = rel.rpartition("/")
+    if (
+        folder == GUARD_DIR
+        and name.startswith("test-")
+        and name.endswith(".py")
+        and GUARD_MUTATION_KEY in scripts
+        and gate_reachable(scripts, GUARD_MUTATION_KEY, root)
+    ):
+        guard = pathlib.Path(root) / folder / (name[len("test-") :])
+        try:
+            if _GUARD_DECLARES.search(guard.read_text(encoding="utf-8")):
+                return GUARD_MUTATION_KEY
+        except OSError:
+            pass
+    if _hook_suite_reachable(scripts, rel, root):
+        return rel
+    if (
+        PYTEST_GATE_KEY in scripts
+        and pytest_collects(rel, root)
+        and gate_reachable(scripts, PYTEST_GATE_KEY, root)
+    ):
+        return PYTEST_GATE_KEY
+    if _citation_matches_gate(rel, root):
+        return rel
+    return ""
+
+
+def own_test_coverage(root, scripts, shas):
+    """The check key or suite path that runs a test file EVERY commit of `shas` added or changed, or "" when any commit lacks one.
+
+    A fix that ships its own regression case in the same commit is already protected, and asking the judge reads the case as absent: fix 35987098f4 added test-block_long_sleep.py's case and the question came back on three stops. ARTIFACTS, never prose: the file list is `git diff-tree`, and a tick id (no commit, no files) is never covered."""
+    if not shas:
+        return ""
+    found = ""
+    for sha in shas:
+        hit = ""
+        for rel in _diff_tree_files(root, sha):
+            if (pathlib.Path(root) / rel).is_file():
+                hit = _own_test_runner(root, scripts, rel)
+                if hit:
+                    break
+        if not hit:
+            return ""
+        found = found or hit
+    return found
+
+
 def apply_regression_verdict(rg, scripts, root, state, sig, lines, me8, fix_ids=None):
     """('malformed'|'settle'|'block', payload, detail).
 
@@ -1581,6 +1637,10 @@ def apply_regression_verdict(rg, scripts, root, state, sig, lines, me8, fix_ids=
         return "malformed", "regression_gate missing or incomplete: %r" % (rg,), ""
     if rg["applicable"] is False:
         return "settle", "not-applicable", str(rg["blind_spot"])[:160]
+    # THE FIX'S OWN TEST. When every commit of the fix-set ships a test that a check:* key (or the hook suite driver, pytest, the manifest) runs, the regression is already protected and the judge's "no gate" answer is not asked for. fix 35987098f4 added its case to test-block_long_sleep.py, which check:ci-guard-mutations-hooks runs, and the question still came back on three stops.
+    own = own_test_coverage(root, scripts, fix_ids) if fix_ids else ""
+    if own:
+        return "settle", "covered", own
     keys = [k for k in scripts if k.startswith("check:")]
     hall, eg = "", str(rg["existing_gate"] or "").strip()
     if eg:

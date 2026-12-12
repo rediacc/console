@@ -1177,7 +1177,71 @@ check(
     True,
 )
 
-if Tally.count < 127:
+
+# --- 11. a fix that ships its own test, run by a check:* key, is covered without the judge (worklist #bb81fd6d). Fix 35987098f4 added its case to the guard's sibling test-<stem>.py, which check:ci-guard-mutations-hooks runs for a guard declaring DEFECT, and the question came back on three stops.
+def own_test_repo(td, guard_src, scripts, touch_test=True):
+    """(root, fix sha, scripts): a seed with a guard and its sibling test, then a fix commit that changes the test (or only the guard when `touch_test` is false)."""
+    root = pathlib.Path(td)
+    git(root, "init", "-q")
+    (root / "package.json").write_text(json.dumps({"scripts": scripts}))
+    guards = root / R.GUARD_DIR
+    guards.mkdir(parents=True)
+    (guards / "block_thing.py").write_text(guard_src)
+    (guards / "test-block_thing.py").write_text("print('before')\n")
+    git(root, "add", ".")
+    git(root, "commit", "-q", "-m", "seed")
+    (guards / "block_thing.py").write_text(guard_src + "# fixed\n")
+    if touch_test:
+        (guards / "test-block_thing.py").write_text("print('after')\n")
+    git(root, "add", ".")
+    git(root, "commit", "-q", "-m", "fix: thing")
+    return root, C._git(root, "rev-parse", "HEAD")
+
+
+def own_test_kind(td, guard_src, scripts, touch_test=True):
+    root, sha = own_test_repo(td, guard_src, scripts, touch_test)
+    kind, payload, _d = R.apply_regression_verdict(
+        hooks_verdict(""), scripts, root, fresh_state(""), "feedfacecafe", [], "abcd1234", [sha]
+    )
+    return kind, payload, R.own_test_coverage(root, scripts, [sha])
+
+
+MUT_SCRIPTS = {
+    "ci": "npm run check:ci-guard-mutations-hooks",
+    "check:ci-guard-mutations-hooks": "tsx scripts/gates/check-guard-mutations.ts --hook-only",
+}
+with tempfile.TemporaryDirectory() as td:
+    check(
+        "a fix whose commit changes the sibling test of a DEFECT guard settles covered by the hooks key",
+        own_test_kind(td, 'DEFECT = ("a", "b")\n', MUT_SCRIPTS),
+        ("settle", "covered", R.GUARD_MUTATION_KEY),
+    )
+with tempfile.TemporaryDirectory() as td:
+    check(
+        "CONTROL: a guard that declares neither DEFECT nor MUTANTS is not covered by that key",
+        own_test_kind(td, "x = 1\n", MUT_SCRIPTS)[0],
+        "block",
+    )
+with tempfile.TemporaryDirectory() as td:
+    check(
+        "CONTROL: a fix commit that leaves the test alone is not covered",
+        own_test_kind(td, 'DEFECT = ("a", "b")\n', MUT_SCRIPTS, touch_test=False)[0],
+        "block",
+    )
+with tempfile.TemporaryDirectory() as td:
+    check(
+        "CONTROL: with the hooks key missing from the scripts nothing runs the test",
+        own_test_kind(td, 'DEFECT = ("a", "b")\n', {"ci": "true"})[0],
+        "block",
+    )
+with tempfile.TemporaryDirectory() as td:
+    check(
+        "CONTROL: a tick id (no commit) is never covered",
+        R.own_test_coverage(td, MUT_SCRIPTS, ["deadbeef"]),
+        "",
+    )
+
+if Tally.count < 132:
     Tally.fails += 1
     print(
         "FAIL  only %d control(s) ran; the file is not being executed as written" % Tally.count,
