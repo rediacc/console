@@ -5,5 +5,7 @@
 # source: .plan-housekeeping-allowlist
 # corpus: corpus/plan-housekeeping-allowlist.list
 # comment-char: #
-# corpus-sha256: fc748fed08da01191be9bdb9b6c41f4f2ab5b1e1561e5ed615d6308b8a48ef95
+# corpus-sha256: 24815ae2163db3dc43266c0291863e2bfb280667516482271e9de53791be1d91
 # ---
+20	2026-11-03	unowned draft (6 open boxes) that crossed 33 days on 2026-10-20 while PR #600 sits in its babysit wind-down, where queue work is parked and writer spawns are refused; it can only be worked or compacted after that merge.
+22	2026-11-03	draft (8 open boxes) owned by a housekeeping writer that crossed 33 days on 2026-10-20 during PR #600's babysit wind-down, which parks queue work; it needs a queue slot after that merge.

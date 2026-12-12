@@ -1,12 +1,12 @@
 # Jobs exempt from the "every Linux job is profiled" invariant enforced by
-# .ci/scripts/quality/check-profiler-coverage.sh.
+# .ci/rediacc_ci/quality/profiler_coverage.py (check:ci-profiler-coverage).
 #
 # Entry format: <workflow-basename>.yml:<job-id>, one per line, each covered by
 # a "# BLOCKER: <reason>" comment block above it (a blank line resets the
 # tracked BLOCKER, so one reason covers the contiguous group beneath it; plain
 # `#` comment lines do NOT reset it, which is how the per-workflow subheadings
 # below stay inside their group). Reasons are parsed and quality-checked by the
-# shared validator in .ci/scripts/lib/blocker-validator.sh, exactly like every
+# shared validator rediacc_ci.core.allowlist, exactly like every
 # other allowlist in this repo -- see docs/agent-reference/suppressions.md.
 #
 # THIS LIST CAN ONLY SHRINK. The gate re-derives its own oracle every run and
@@ -21,21 +21,15 @@ breakpoint.yml:preflight
 breakpoint.yml:session
 
 # BLOCKER: these are the profiler probe's own experiment arms and adding a direct profiler step would destroy the measurement. facts-slim/facts-latest run the sampler in --probe form only, on purpose: they answer what a job inside the ubuntu-slim container can read from /sys/fs/cgroup, and a second sampler in the same job would contend with the one being measured. post-nested-slim/post-nested-latest are the TREATMENT arm of the nesting question (does a JavaScript action's post: hook fire when nested inside a composite?); giving them a direct uses: as well would make a panel appear whether or not nesting works, which is precisely the thing the probe exists to distinguish.
-profiler-probe.yml:facts-latest
-profiler-probe.yml:facts-slim
-profiler-probe.yml:post-nested-latest
-profiler-probe.yml:post-nested-slim
+ops-profiler-probe.yml:facts-latest
+ops-profiler-probe.yml:facts-slim
+ops-profiler-probe.yml:post-nested-latest
+ops-profiler-probe.yml:post-nested-slim
 
-# BLOCKER: rollout ledger for the runner profiler, which landed 2026-08-05 with one live job (profiler-probe.yml:post-direct-latest) and 90 jobs still unwired. Enumerated rather than waived so the gate is BLOCKING for every job added from today on, and so the burn-down is a visible diff instead of a habit: each line is deleted by the commit that adds the profiler step to that job, and the gate rejects the line the moment the job is covered, so a forgotten deletion is a build failure rather than dead weight. Phase 1 landed 2026-08-08 and burned 25 of these lines at once: profiler-probe.yml run 31252148469 proved on real runners that a JavaScript action's post: hook DOES fire from inside a composite, so one uses: in .github/actions/setup-workspace plus one verified wrapper in the gate covered every job that already calls it. What remains here is the jobs that do NOT call setup-workspace -- they set up their own toolchain, or run nothing that needs node -- and each of those still needs its own edit.
+# BLOCKER: rollout ledger for the runner profiler, which landed 2026-08-05 with one live job (ops-profiler-probe.yml:post-direct-latest) and 90 jobs still unwired. Enumerated rather than waived so the gate is BLOCKING for every job added from today on, and so the burn-down is a visible diff instead of a habit: each line is deleted by the commit that adds the profiler step to that job, and the gate rejects the line the moment the job is covered, so a forgotten deletion is a build failure rather than dead weight. Phase 1 landed 2026-08-08 and burned 25 of these lines at once: ops-profiler-probe.yml run 31252148469 proved on real runners that a JavaScript action's post: hook DOES fire from inside a composite, so one uses: in .github/actions/setup-workspace plus one verified wrapper in the gate covered every job that already calls it. What remains here is the jobs that do NOT call setup-workspace -- they set up their own toolchain, or run nothing that needs node -- and each of those still needs its own edit.
 #
-# autopilot.yml
-autopilot.yml:finish
-autopilot.yml:gate
-autopilot.yml:model
-autopilot.yml:sweeper
-#
-# backfill-release-sentinel.yml
-backfill-release-sentinel.yml:backfill
+# ops-backfill-release-sentinel.yml
+ops-backfill-release-sentinel.yml:backfill
 #
 # cd-deploy-account.yml
 cd-deploy-account.yml:build
@@ -45,11 +39,11 @@ cd-deploy-account.yml:read-regions
 # cd-deploy-worker.yml
 cd-deploy-worker.yml:deploy
 #
-# cd-v2.yml
-cd-v2.yml:init
-cd-v2.yml:publish
-cd-v2.yml:smoke-test
-cd-v2.yml:tag-and-release
+# cd-release-edge.yml
+cd-release-edge.yml:init
+cd-release-edge.yml:publish
+cd-release-edge.yml:smoke-test
+cd-release-edge.yml:tag-and-release
 #
 # ci-build-docker.yml
 ci-build-docker.yml:build-cli-docker
@@ -65,9 +59,10 @@ ci-build-docker.yml:build-server-docker-manifest
 ci-build-docker.yml:build-server-docker-skip
 #
 # ci-build-renet.yml
-ci-build-renet.yml:build-renet
 ci-build-renet.yml:cross-compile-smoke
 ci-build-renet.yml:extract-renet
+ci-build-renet.yml:extract-renet-cross
+ci-build-renet.yml:extract-renet-linux
 #
 # ci-quality.yml
 ci-quality.yml:quality-branch
@@ -88,20 +83,13 @@ ci.yml:package-tests
 ci.yml:pipeline-sentinel
 ci.yml:review-gate
 ci.yml:smoke-test-preview
-ci.yml:stripe-sandbox
 ci.yml:validate-promote
 #
-# claude-mention.yml
-claude-mention.yml:claude
+# ops-cleanup-preview.yml
+ops-cleanup-preview.yml:cleanup
 #
-# claude-review-reusable.yml
-claude-review-reusable.yml:review
-#
-# cleanup-preview.yml
-cleanup-preview.yml:cleanup
-#
-# cleanup-r2-staging.yml
-cleanup-r2-staging.yml:cleanup
+# ops-cleanup-r2-staging.yml
+ops-cleanup-r2-staging.yml:cleanup
 #
 # ct-install-methods.yml
 ct-install-methods.yml:install-methods-complete
@@ -111,24 +99,19 @@ ct-install-methods.yml:test-linux-x64
 # ct-tests.yml
 ct-tests.yml:migration-test
 ct-tests.yml:test-license-enforcement
-ct-tests.yml:test-renet
 #
 # ct-update-flow.yml
 ct-update-flow.yml:test-linux-x64
 #
-# housekeeping.yml
-housekeeping.yml:cleanup
-housekeeping.yml:stripe-cleanup
+# ops-housekeeping.yml
+ops-housekeeping.yml:cleanup
 #
-# nightly-status.yml
-nightly-status.yml:report
+# cd-release-stable.yml
+cd-release-stable.yml:promote
+cd-release-stable.yml:verify-stable
 #
-# promote-stable.yml
-promote-stable.yml:promote
-promote-stable.yml:verify-stable
-#
-# review-status.yml
-review-status.yml:review-status
-#
-# watchdog-monitor.yml
-watchdog-monitor.yml:monitor
+# ops-watchdog-monitor.yml
+ops-watchdog-monitor.yml:monitor
+
+# BLOCKER: quality-content-receipt is the signer job; by design it runs no repo code and no local action (scripts/ci-runner/ci-receipt.ts --selftest enforces this), since a ./.github/actions/profiler step would run tree-controlled code inside the one job holding id-token/attestations. It only downloads the unsigned receipt and attests it, so there is no workload to profile.
+ci-quality.yml:quality-content-receipt

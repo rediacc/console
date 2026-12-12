@@ -5,7 +5,7 @@
 # source: .go-deps-upgrade-blocklist
 # corpus: corpus/go-deps-upgrade-blocklist.list
 # comment-char: #
-# corpus-sha256: e74ba0d938746bb227cd4bcae6bfcf4e03c8cef7e53117c9cfd4a516366c519f
+# corpus-sha256: 01a889229e4df35c84c6b1bd0a47296ede29587aa6510801beb2b68b12e3f3ba
 # ---
 13	github.com/landlock-lsm/go-landlock	v0.9.0 is a 0.x minor that can change the Landlock config API; this gates repo-sandbox isolation, so adoption needs sandbox-behavior validation on a live cluster before bumping
-25	k8s.io/kubelet	kubelet is consumed for exactly one thing, the stable pluginregistration/v1
+21	google.golang.org/grpc	GO-2026-6443 (CVE-2026-84445, GHSA-2v4p-qf9q-27wj), a reachable server panic
