@@ -386,3 +386,24 @@ def test_referrers_count_an_unparseable_file_a_dotted_import_and_a_star_import(t
     files, fn = gate.referrers(tmp_path, "pkg/lib.py", 2)
     assert fn == "put"
     assert files == ["dotted.py", "star.py", "unparsed.py"]
+
+
+def test_resolve_script_never_reads_a_record_directory_path(tmp_path):
+    """A script-looking string under agent/ (a fixture's `agent/s1/tracked.sh`) is not stat'd: the path trace would record the miss as a read of agent/, which makes the gate's input set the whole tree."""
+    for rel in ("agent/s1/tracked.sh", "tools/real.sh", "g.py"):
+        p = tmp_path / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text("", encoding="utf-8")
+    a = py.Analyzer(tmp_path, py.load_mutators(tmp_path, ROOT))
+    seen: list[str] = []
+    real = pathlib.Path.is_file
+
+    def spy(self):
+        seen.append(self.as_posix())
+        return real(self)
+
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(pathlib.Path, "is_file", spy)
+        assert a.resolve_script("g.py", "agent/s1/tracked.sh") is None
+        assert a.resolve_script("g.py", "tools/real.sh") == "tools/real.sh"
+    assert not [s for s in seen if "/agent/" in s]

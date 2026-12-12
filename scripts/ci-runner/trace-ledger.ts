@@ -1237,15 +1237,13 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     seconds: 58.7,
   },
   'check:ci-gate-tree-writes': {
-    tracedAt: '2026-12-12T13:48Z',
-    tree: '8836f05863afea852af2ae30cdc08487a9c5a866',
-    verdict: 'whole-tree',
-    reason:
-      'its traced set names record paths (agent/*/STATE.md), and manifest.ts citing them makes every gate that reads the manifest a reader of those records, so a record-only commit could no longer advance a receipt (record-paths.json); whole-tree until it reads no record',
-    reads: 1858,
-    listed: 138,
+    tracedAt: '2026-12-12T14:10Z',
+    tree: '7ae740576d2db179599220c407d84c67720b91f9',
+    verdict: 'paths',
+    reads: 1859,
+    listed: 137,
     coveragePct: 10,
-    seconds: 61.9,
+    seconds: 78,
   },
   'check:ci-gen-gates': {
     tracedAt: '2026-11-28T13:50Z',

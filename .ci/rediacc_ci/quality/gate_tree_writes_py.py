@@ -25,6 +25,8 @@ import posixpath
 import re
 from typing import TYPE_CHECKING
 
+from rediacc_ci import record_dirs
+
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable
 
@@ -438,6 +440,9 @@ class Analyzer:
             ]
         )
         for c in cands:
+            # A record directory holds no script a gate runs, and a fixture string such as `agent/s1/tracked.sh` is not a file to look for: the stat of a miss is a read the path trace records, which cites agent/ and makes the gate whole-tree.
+            if not c.startswith("/") and record_dirs.under(c):
+                continue
             p = pathlib.Path(c) if c.startswith("/") else self.root / c
             try:
                 if p.is_file():
