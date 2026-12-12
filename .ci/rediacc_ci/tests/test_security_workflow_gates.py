@@ -445,6 +445,7 @@ def test_check2_a_an_environment_secret_needs_no_declaration(tmp_path: pathlib.P
         check=False,
         timeout=180,
     )
+    assert green.returncode != 2, green.stderr
     assert "ENVSEC but does not declare" not in green.stderr, green.stderr
     plain = env_job.replace("    environment: release\n", "")
     wf(fx, "callee.yml", plain)
