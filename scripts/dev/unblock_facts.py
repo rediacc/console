@@ -1820,7 +1820,7 @@ def slice_lease_history(sink: Sink, path: pathlib.Path, now: datetime.datetime) 
         return
     lease: dict[str, dict] = {}
     entries: dict = {}
-    started: set = set()
+    started: set = set()  # entry numbers with a start row after their enqueue row
     starts: list[tuple[int, object]] = []  # (row index, entry n) of each start event
     for i, e in enumerate(rows):
         kind, n = e.get("event"), e.get("n")
@@ -1842,7 +1842,8 @@ def slice_lease_history(sink: Sink, path: pathlib.Path, now: datetime.datetime) 
                 d["enq"] += 1
                 d["settled"] = False
         elif kind == "start":
-            started.add(n)
+            if n in entries:
+                started.add(n)
             starts.append((i, n))
         elif kind in ("deferred", "landed") and e.get("id") in lease:
             d = lease[e["id"]]

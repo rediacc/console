@@ -1493,19 +1493,24 @@ def test_lease_history_flags_an_enqueue_with_no_start_and_counts_later_starts(tm
             {"at": "2026-12-09T13:00:00Z", "event": "start", "n": 6},
             {"at": "2026-12-09T14:00:00Z", "event": "start", "n": 9},
             _enq(9, "2026-12-09T13:50:00Z", ["m-9"]),
+            {"at": "2026-12-09T14:10:00Z", "event": "start", "n": 10},
+            _enq(10, "2026-12-09T14:05:00Z", ["m-10"]),
+            {"at": "2026-12-09T14:20:00Z", "event": "start", "n": 10},
         ],
     )
     s = _sink()
     BT.slice_lease_history(s, p, SLICE_NOW)
     text = "\n".join(s.lines)
-    assert "| 5 | m-7 | 180 min | 2 |" in text, text
+    assert "| 5 | m-7 | 180 min | 4 |" in text, text
     # control: entry 6 started, entry 9 started, so neither is listed.
     assert "| 6 |" not in text
-    assert "| 9 |" not in text
-    assert s.numbers["entries_never_started"] == 1
+    assert "| 10 |" not in text
+    # a start row that precedes its entry's enqueue row is not that entry's start.
+    assert "| 9 | m-9 |" in text, text
+    assert s.numbers["entries_never_started"] == 2
 
 
-def test_lease_history_reads_only_the_queue_log_and_is_registered_under_ten_seconds() -> None:
+def test_lease_history_is_registered_under_ten_seconds_and_names_a_missing_log() -> None:
     specs = {n: lim for n, _f, lim in BT.slice_specs(BT.main_checkout(), SLICE_NOW)}
     assert specs["lease-history"] == 10.0
     assert "lease-history" in BT.SOURCES
@@ -1516,7 +1521,7 @@ def test_lease_history_reads_only_the_queue_log_and_is_registered_under_ten_seco
 
 def test_table_numbers_come_from_the_expired_stuck_and_live_tables(monkeypatch, capsys) -> None:
     now = datetime.datetime(2026, 12, 9, 8, 0, tzinfo=datetime.UTC)
-    BT.TABLE_NUMBERS.clear()
+    monkeypatch.setattr(BT, "TABLE_NUMBERS", {})
     BT.print_expired_land(
         "d778be9d",
         [
@@ -1581,3 +1586,17 @@ def test_gather_table_numbers_runs_the_table_printers_and_reads_boxes_done(monke
         "expired_land_leases": 2,
         "boxes_done": 5,
     }
+
+
+def test_lease_history_runs_no_command_and_reads_only_the_given_log(tmp_path, monkeypatch) -> None:
+    def refuse(*_a, **_k):
+        raise AssertionError("the slice ran a command")
+
+    monkeypatch.setattr(BT, "run", refuse)
+    monkeypatch.setattr(subprocess, "run", refuse)
+    monkeypatch.setattr(BT, "leases", refuse)
+    monkeypatch.setattr(BT, "queue", refuse)
+    p = _jsonl(tmp_path / "q.jsonl", [_enq(1, "2026-12-09T01:00:00Z", ["m-1"])])
+    s = _sink()
+    BT.slice_lease_history(s, p, SLICE_NOW)
+    assert s.numbers["entries_never_started"] == 1
