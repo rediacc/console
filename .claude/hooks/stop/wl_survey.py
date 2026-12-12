@@ -167,7 +167,8 @@ CONDITIONAL_RE = re.compile(
 RUN_OUTPUT_RE = re.compile(
     r"\b(?:the|that|this)\s+(?:live\s+)?run\s+(?:used|produced|recorded|emitted)\b", re.IGNORECASE
 )
-AFTER_RE = re.compile(r"\bAfter\s+((?:LP-)?[A-Z][A-Za-z]{0,3}-?[A-Z]?\d[\w.\-]*)")
+# The ref takes `wl_plandeps.BOX_ID_PATTERN`'s two forms (kept literal here: this module loads wl_plandeps lazily), so `After SU-MA` names the box `SU-MA` as `Depends on:` would.
+AFTER_RE = re.compile(r"\bAfter\s+([A-Z]{2,4}(?:-[A-Za-z0-9]+)+|[A-Z][A-Za-z]{0,3}\d[\w.\-]*)")
 LP_RE = re.compile(r"^LP-([A-Za-z0-9_-]+)\b")
 # A file path in a box block: at least one directory, a file extension, no glob or placeholder character.
 PATH_RE = re.compile(

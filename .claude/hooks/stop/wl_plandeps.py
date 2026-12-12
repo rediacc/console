@@ -810,8 +810,9 @@ class Target:
 TASK_DONE = "done"
 TASK_OPEN = "open"
 TASK_MISSING = "missing"
-# A box's explicit id is its FIRST token when that has the shape of the corpus's own ids: `T3`, `T12`, `P2.4`, `W11-B`, `R20260924.3`. A bare word never is one, so prose cannot be mistaken for an id. Emphasis is already stripped by `wl_planrec.open_boxes`.
-BOX_ID_RE = re.compile(r"^([A-Z][A-Za-z]{0,3}\d[\w.\-]*)")
+# A box's explicit id is its FIRST token when that has the shape of the corpus's own ids: `T3`, `T12`, `P2.4`, `W11-B`, `R20260924.3`, or an all-capital prefix of two to four letters joined by hyphens to further segments, `SU-MA`, `SU-L1m`, `AG-OP-L1`, `LP-bench`. A bare word never is one (`Re-run` has a mixed-case prefix, `A-B` a one-letter one), so prose cannot be mistaken for an id. Emphasis is already stripped by `wl_planrec.open_boxes`. The hyphenated form came in on 2026-12-12: SU-ME's `Depends on: SU-MA, SU-MB, SU-MC, SU-MD.` read as a clause naming nothing, and IDLE CAPACITY named the box ready while all four were open. `BOX_ID_PATTERN` is the one grammar the box id, the `Depends on:` refs and `wl_survey.AFTER_RE` read.
+BOX_ID_PATTERN = r"[A-Z][A-Za-z]{0,3}\d[\w.\-]*|[A-Z]{2,4}(?:-[A-Za-z0-9]+)+"
+BOX_ID_RE = re.compile(r"^(%s)" % BOX_ID_PATTERN)
 TICKED_RE = re.compile(r"^\s+\(ticked\)")
 # How many nearest boxes a D9 message names.
 SUGGEST_MAX = 2
@@ -892,7 +893,7 @@ def _closest(boxes: list[Box], task: str) -> str:
 BOX_DEPENDS_RE = re.compile(r"\bDepends on:[ \t]*((?:[^.;(\n]|\.(?=\S))*)", re.IGNORECASE)
 _BOX_REF_RE = re.compile(
     r"(PLAN-[A-Za-z0-9_-][A-Za-z0-9._-]*?\.md(?:#[A-Za-z0-9][\w.\-]*)?)"
-    r"|(?<![\w-])([A-Z][A-Za-z]{0,3}\d[\w.\-]*)"
+    r"|(?<![\w-])(%s)" % BOX_ID_PATTERN
 )
 _BOX_RANGE_RE = re.compile(r"^([A-Z][A-Za-z]{0,3})(\d+)-\1(\d+)$")
 # The longest range a clause may expand: a typo (`T1-T9000`) must not become nine thousand refs.

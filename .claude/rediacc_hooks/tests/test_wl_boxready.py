@@ -144,6 +144,21 @@ def test_a_ticked_prerequisite_box_frees_its_dependent(tmp_path):
     assert _ids(B.ready_boxes(root)[0]) == [("PLAN-ent.md", "S3"), ("PLAN-ent.md", "K2")]
 
 
+def test_a_hyphenated_same_plan_dependency_holds_the_box(tmp_path):
+    """2026-12-12 misfire: IDLE CAPACITY named SU-ME ready while its `Depends on: SU-MA, SU-MB.` boxes were open."""
+    su = _plan(
+        "- [ ] SU-MA [writer] batch A\n  Owns: docs/su/a.py\n"
+        "- [ ] SU-MB [writer] batch B\n  Owns: docs/su/b.py\n"
+        "- [ ] SU-ME [writer] batch E\n  Owns: docs/su/e.py\n  Depends on: SU-MA, SU-MB.\n"
+        "  (corrected 2026-12-06) a correction line under the box.\n"
+    )
+    root = _root(tmp_path, {"su": su}, ["su"])
+    ready, skipped = B.ready_boxes(root)
+    assert _ids(ready) == [("PLAN-su.md", "SU-MA"), ("PLAN-su.md", "SU-MB")]
+    why = {s.id: s.why for s in skipped}
+    assert "SU-MA" in why["SU-ME"]
+
+
 def test_held_plans_and_writers_none_are_skipped(tmp_path):
     held = ENT.replace("Status: approved", "Status: held")
     none = ENT.replace("Owner: d778be9d\n", "Owner: d778be9d\nWriters: none -- sibling repos\n")

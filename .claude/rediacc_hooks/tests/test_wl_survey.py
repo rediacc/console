@@ -77,7 +77,7 @@ def _sig(text, box_id):
 
 def _sigs(text=None):
     text = text or _plan()
-    return {b.id or "LP": b.sig for b in D.plan_boxes(text)}
+    return {("LP" if b.id == "LP-bench" else b.id): b.sig for b in D.plan_boxes(text)}
 
 
 SIG = _sigs()
@@ -1212,3 +1212,12 @@ def test_a_live_proof_box_of_a_plan_that_touches_no_surface_is_a_hand_drill_not_
     assert S._no_surface_reason(block, ("docs/fx/**",), "LIVE-BENCH")
     assert S._no_surface_reason(block, (), "LIVE-BENCH")
     assert S._no_surface_reason(block, ("private/account/src/x.ts",), "LIVE-BENCH") == ""
+
+
+def test_after_re_reads_hyphenated_letter_ids():
+    """The `After <id>` reader shares the box-id grammar of wl_plandeps (2026-12-12: `SU-MA` has no digit)."""
+    assert S.AFTER_RE.findall("After SU-MA lands, After SU-L1 and After T3 lands") == [
+        "SU-MA",
+        "SU-L1",
+        "T3",
+    ]
