@@ -183,9 +183,9 @@ def test_a_release_key_fetch_back_in_plan_groups_is_red(tmp_path: pathlib.Path) 
     root = _real_copy(tmp_path)
     ci = root / ".github" / "workflows" / "ci.yml"
     text = ci.read_text(encoding="utf-8")
-    checkout = "          fetch-depth: 0\n\n      - name: Judge the plan groups\n"
+    checkout = "          runner-label: ubuntu-latest\n\n      - name: Judge the plan groups\n"
     fetch = (
-        "          fetch-depth: 0\n\n"
+        "          runner-label: ubuntu-latest\n\n"
         "      - name: Fetch secrets from Bitwarden\n"
         "        uses: ./.github/actions/bws-secrets\n"
         "        with:\n"
