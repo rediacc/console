@@ -444,6 +444,68 @@
       "deterministic": true,
       "measured_s": 6.1,
       "reason": "6.1 s with every gate source as an input, so most CI commits would pay it; the binder and parity legs of check:ci-gen-gates judge it in the pre-push run."
+    },
+    {
+      "id": "bao-map",
+      "title": "OpenBao secret map and access policies",
+      "when": "commit",
+      "outputs": [".ci/config/bao-secret-map.json", ".ci/config/bao-policies/**"],
+      "inputs": [
+        ".ci/rediacc_ci/quality/bao_map.py",
+        ".ci/config/bws-secret-map.json",
+        ".ci/config/bws-pr-path.json",
+        ".ci/config/secret-supply.json",
+        ".github/workflows/*.yml",
+        ".github/actions/**"
+      ],
+      "generator": "env PYTHONPATH=.ci python3 -m rediacc_ci.quality.bao_map --write",
+      "gate": "check:ci-bao-map",
+      "deterministic": true,
+      "measured_s": 0.4,
+      "commit": {
+        "check": ["env", "PYTHONPATH=.ci", "python3", "-m", "rediacc_ci.quality.bao_map"],
+        "stale_exit": 1,
+        "budget_s": 30,
+        "blind": "The checker also exits 1 for a floor problem (a request no profile covers), which the refusal prints in the checker's own words; --write cannot fix that one.",
+        "control": {
+          "kind": "replace",
+          "path": ".ci/rediacc_ci/quality/bao_map.py",
+          "old": "Release-only names a job with no `environment:` requests",
+          "new": "Release-only names a job with no `environment:` requests (generated-artifacts control)"
+        }
+      }
+    },
+    {
+      "id": "mcp-registry",
+      "title": "MCP tool registry",
+      "when": "commit",
+      "outputs": ["packages/shared/src/mcp/tools.generated.json"],
+      "inputs": [
+        "packages/cli/src/commands/mcp/**",
+        "packages/cli/scripts/generate-mcp-registry.ts",
+        "packages/cli/scripts/lib/mcp-registry-build.ts",
+        "packages/shared/src/mcp/schema.ts",
+        "packages/shared/src/cli-contract/data/contract.generated.ts"
+      ],
+      "inputs_exclude": ["packages/cli/src/commands/mcp/__tests__/**"],
+      "generator": "npm run generate:mcp-registry -w @rediacc/cli",
+      "gate": "check:test-cli",
+      "deterministic": true,
+      "measured_s": 2.3,
+      "commit": {
+        "check": ["npx", "tsx", "packages/cli/scripts/generate-mcp-registry.ts", "--check"],
+        "stale_exit": 1,
+        "budget_s": 60,
+        "links": ["node_modules", "packages/cli/node_modules", "packages/shared/node_modules"],
+        "requires": [{"path": "node_modules/tsx", "fix": "npm install && npm run install:natives"}],
+        "blind": "The checker also exits 1 for a malformed registry, which the refusal prints in its own words; --write cannot fix that one.",
+        "control": {
+          "kind": "replace",
+          "path": "packages/cli/src/commands/mcp/tools.ts",
+          "old": "Confirmation value a refusal of this tool named",
+          "new": "Confirmation value that a refusal of this tool named"
+        }
+      }
     }
   ]
 }
