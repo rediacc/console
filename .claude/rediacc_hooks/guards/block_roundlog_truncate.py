@@ -341,6 +341,11 @@ _TEXT_CALLS = frozenset(
     )
 )
 _NOT_TEXT = re.compile(f"{_SHELL_OR_NAME}|{_GLOB_CALL}")
+# What a COMPARED literal still has to fear (#740cad3d): running a command (`subprocess.check_output(['git', 'show', ...])`, `os.system`, `popen`, `spawn`, `child_process`) hands the shell only the strings it is given, and a literal that is only an operand of `==`/`in` is given to nothing, so a run of `git show` beside `e.get('names') == '**'` is not a log in play. The code runners (`exec`, `eval`, `compile`), reflection (`getattr`, `__import__`) and the glob calls stay: they can turn a constant into a pattern.
+_SHELL_RUN = frozenset(("subprocess", "system", "popen", "spawn", "child_process"))
+_NOT_TEXT_COMPARED = re.compile(
+    "|".join(part for part in f"{_SHELL_OR_NAME}|{_GLOB_CALL}".split("|") if part not in _SHELL_RUN)
+)
 _LEXEME = re.compile(r"'(?:[^'\\\n]|\\.)*'|\"(?:[^\"\\\n]|\\.)*\"|`(?:[^`\\]|\\.)*`|[()\[\]{}]")
 
 
@@ -444,7 +449,7 @@ def _program_could_name_log(code, family="python", context=None):
         and not (
             literal in _DELIMITERS and not _NOT_TEXT.search(text) and _delimiter_as_text(text, at)
         )
-        and not (at in compared and not _NOT_TEXT.search(text))
+        and not (at in compared and not _NOT_TEXT_COMPARED.search(text))
     ]
     return bool(meeting) and not _program_inert(code, family)
 
@@ -502,8 +507,15 @@ def _compared_offsets(text):
     for node in ast.walk(tree):
         if isinstance(node, ast.Compare) and all(isinstance(op, _TEST_OPS) for op in node.ops):
             for operand in (node.left, *node.comparators):
-                if isinstance(operand, ast.Constant) and isinstance(operand.value, (str, bytes)):
-                    found.add(_node_offset(text, starts, operand))
+                # A constant held in a list, tuple or set that is itself an operand (`names == ['**']`, `x in ('*.md', 'a')`) is as much a test value as a bare one (#740cad3d).
+                members = (
+                    operand.elts
+                    if isinstance(operand, (ast.List, ast.Tuple, ast.Set))
+                    else [operand]
+                )
+                for member in members:
+                    if isinstance(member, ast.Constant) and isinstance(member.value, (str, bytes)):
+                        found.add(_node_offset(text, starts, member))
     return frozenset(found)
 
 

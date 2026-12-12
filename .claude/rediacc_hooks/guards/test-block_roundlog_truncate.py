@@ -134,6 +134,22 @@ CASES = [
         "python3 - <<'EOF'\nimport glob, tempfile\nT = tempfile.mkdtemp()\nfor p in glob.glob('**', recursive=True):\n    if '**' not in p:\n        open(p, 'w').write('')\nEOF",
         True,
     ),
+    # #740cad3d: a run of `git show` beside a comparison against `'**'` is not a log in play (refused rc 2 on 2026-12-12 before the fix); the controls keep the glob call and the shell-out that is handed the glob itself refused.
+    (
+        "a double star compared beside a git show run",
+        "python3 - <<'EOF'\nimport json, subprocess\nd = json.loads(subprocess.check_output(['git', 'show', 'HEAD:scripts/ci-runner/gates.lock.json']))\nprint([e['id'] for e in d if e.get('names') == ['**'] or e.get('names') == '**'])\nEOF",
+        False,
+    ),
+    (
+        "a double star compared beside a shell-out that globs it",
+        "python3 - <<'EOF'\nimport subprocess\nsubprocess.run('echo x > agent/**', shell=True)\nEOF",
+        True,
+    ),
+    (
+        "a double star compared beside a glob call",
+        "python3 - <<'EOF'\nimport glob, subprocess\nsubprocess.run(['git', 'show', 'HEAD:x'])\nfor p in glob.glob('**', recursive=True):\n    if p == '**':\n        open(p, 'w').write('')\nEOF",
+        True,
+    ),
     (
         "a double star handed to a containment test that globs",
         "python3 - <<'EOF'\nimport glob\nclass G:\n    def __contains__(self, p):\n        return [open(f, 'w') for f in glob.glob(p, recursive=True)]\nprint('**' in G())\nEOF",
@@ -258,7 +274,7 @@ MUTANTS = [
         "a compared literal is text whatever the program runs (#d326d362)",
         [
             (
-                "        and not (at in compared and not _NOT_TEXT.search(text))\n",
+                "        and not (at in compared and not _NOT_TEXT_COMPARED.search(text))\n",
                 "        and not (at in compared)\n",
             )
         ],
