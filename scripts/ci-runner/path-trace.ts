@@ -5309,6 +5309,46 @@ async function selftest(): Promise<number> {
     `a bare \`agent\` list entry cites only records whose literal prefix is \`agent\` (got ${JSON.stringify(bareAgent)}), and CONTROL: agent/reviews is cited`
   );
 
+  // A content path cites a record the way record_paths.py declared_hit reads a lock entry's `paths`: the glob matches one of the record's probes, or the path is itself a record file. A literal prefix alone is not a citation for a content path: 2026-12-08 eight scanners (check:ci-jq-boolean-default among them) went whole-tree because they read tracked reference code under agent/programs/, whose `agent` prefix is also `agent/*/STATE.md`'s, though no probe and no record file was read.
+  const stateRec: RecordGlob = {
+    glob: 'agent/*/STATE.md',
+    prefix: recordPrefix('agent/*/STATE.md'),
+    probes: ['agent/0000/STATE.md'],
+    except: [],
+  };
+  check(
+    recordCitations(['agent/programs/p/code/a.ts'], [stateRec]).length === 0 &&
+      recordCitations(['agent/programs/p/code/*.ts'], [stateRec]).length === 0,
+    'a content path or glob under agent/ that reaches no STATE.md probe and is no STATE.md file cites no record'
+  );
+  check(
+    recordCitations(['agent/s1/STATE.md'], [stateRec]).length === 1 &&
+      recordCitations(['agent/**'], [stateRec]).length === 1 &&
+      recordCitations(['agent/*/STATE.md'], [stateRec]).length === 1 &&
+      recordCitations([], [stateRec], ['agent']).length === 1,
+    'CONTROL: a STATE.md read, a glob reaching the probe, and a bare `agent` listing each cite agent/*/STATE.md'
+  );
+  const progView: RepoView = {
+    ...view,
+    files: [
+      ...view.files,
+      'agent/programs/p/code/a.ts',
+      'agent/programs/p/code/b.ts',
+      'agent/s1/STATE.md',
+    ],
+    records: [stateRec],
+  };
+  const progV = fold(attribute(mk(['a/one.txt', 'agent/programs/p/code/a.ts']), progView), progView);
+  check(
+    progV.kind === 'paths' && progV.paths.includes('agent/programs/p/code/a.ts'),
+    `a scanner reading reference code under agent/programs keeps a scoped set (got ${progV.kind === 'paths' ? JSON.stringify(progV.paths) : progV.reason})`
+  );
+  const stateV = fold(attribute(mk(['a/one.txt', 'agent/s1/STATE.md']), progView), progView);
+  check(
+    stateV.kind === 'whole-tree' && stateV.reason.includes('agent/*/STATE.md'),
+    'CONTROL: the same scanner reading a STATE.md is whole-tree, naming the record'
+  );
+
   // Temp disposal: real children, a signal mid-trace and a SIGKILL.
   await tempDisposalCases(import.meta.filename, 'path-trace-', check);
   await logCapCases(check);
