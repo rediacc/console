@@ -149,6 +149,13 @@
   description: "Merge publishes edge AND stable, skipping the 7-day soak (not with bump-none)"
   guide: false
 
+# Applied by hand to a PR whose body carries an `Operational-Reason:` line, which
+# admits the merge with plan boxes still open. Nothing reads it; it marks the PR.
+- name: operational-reason
+  color: "FBCA04"
+  description: "merge admitted with open plan boxes; reason in agent/ledgers/operational-reasons.jsonl"
+  guide: false
+
 - name: description-current
   color: "0E8A16"
   description: "Historical only: the PR-description gate reads lastEditedAt, not this label"
