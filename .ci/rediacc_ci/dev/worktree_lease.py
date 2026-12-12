@@ -1835,13 +1835,51 @@ def close_items(root, me, lease_id, agent, landed_shas, *, items=None):
     return rc, lines
 
 
+def _box_judge(root, me, lease_id, accepts):
+    """`(lines, rc)` of the landing's `judge` step (PLAN-box-lease-binding D4): `worklist.py --box-judge <me> --lease <lease_id> --accepts <file> --write` over the accept results this landing ran, `accepts` being `run.accepts` rows. The verb ticks only a box the judge calls `tick`; an `unjudged` box is a line with rc 0 and the box stays open. Every way the step cannot run is rc 1 with a line naming it: the accept results unwritable, the verb not started, or the verb red."""
+    try:
+        fd, name = tempfile.mkstemp(prefix="land-accepts-", suffix=".json")
+    except OSError as exc:
+        return ["judge: the accept results could not be written for the judge: %s" % exc], 1
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            json.dump(accepts, handle)
+    except (OSError, TypeError, ValueError) as exc:
+        os.unlink(name)
+        return ["judge: the accept results could not be written for the judge: %s" % exc], 1
+    try:
+        done = worktree_land_run.step_run(
+            [
+                sys.executable,
+                str(root / WORKLIST_REL),
+                "--box-judge",
+                me,
+                "--lease",
+                lease_id,
+                "--accepts",
+                name,
+                "--write",
+            ],
+            root,
+            "judge",
+        )
+    except OSError as exc:
+        return ["judge: worklist.py --box-judge could not start: %s" % exc], 1
+    finally:
+        os.unlink(name)
+    lines = ((done.stdout or "") + (done.stderr or "")).splitlines()
+    if done.returncode:
+        lines.append("judge: worklist.py --box-judge exited %d" % done.returncode)
+    return lines, done.returncode
+
+
 def _batch_item(root, lease_id, me):
     """The `worktree_land_run.BatchLease` of one lease: its plan (`land_plan` refuses first), the steps that read its record and the worklist, its writer and its dirty rows."""
     plan = _land_run_plan(root, lease_id)
     record = _record_of(root, lease_id)
     agent = str(record.get("agent") or "")
     steps = worktree_land_run.AllSteps(
-        ticks=lambda: land_ticks(root, lease_id, run=True, me=me),
+        judge=lambda accepts: _box_judge(root, me, lease_id, accepts),
         review_commit=lambda: _review_commit(root, me),
         gc=lambda: run_gc(root, write=True, only=lease_id),
         box_text=lambda plan_name, sig: _box_text(root, plan_name, sig),

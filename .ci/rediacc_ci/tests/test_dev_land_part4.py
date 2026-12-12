@@ -270,7 +270,7 @@ def test_control_a_refused_row_of_one_batch_writer_withholds_that_lease_only(rep
     rc, lines = fixture.land_batch([one[0], two[0]], after=run.after_picks)
     assert rc == 1, lines
     assert one[1].ran == fixture.FULL, "the other lease is review-committed and collected"
-    assert two[1].ran == ["ticks"], "the lease whose writer's row was refused is withheld"
+    assert two[1].ran == ["judge"], "the lease whose writer's row was refused is withheld"
     assert any(line.startswith("withheld: lease l2:") for line in lines), lines
     assert "1 failed after the check (l2)" in lines[-1], lines
 

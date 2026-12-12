@@ -1191,7 +1191,7 @@ def test_a_submodule_sequence_resolves_a_conflict_and_continues(repo, account, m
 
 # ---- LA2 (PLAN-landing-all D1, D2): `land <id> --all` ----
 
-ALL_STEPS = ["picks", "generate", "check", "ticks", "after-picks", "review-commit", "gc"]
+ALL_STEPS = ["picks", "generate", "check", "judge", "after-picks", "review-commit", "gc"]
 FX_BOX = "PLAN-fx.md#abcd1234"
 BOX_TEXT = (
     "F1 [writer] the fixture box. Accept: `touch accept.ran` rc 0 and `touch accept2.ran` rc 0."
@@ -1208,10 +1208,12 @@ class Calls:
         self.tick_write = tick_write
         self.gc_rc = gc_rc
         self.lock_seen: list[bool] = []
+        self.accepts_seen: list[list] = []
 
     def steps(self, box_text=None):
-        def ticks():
-            self.ran.append("ticks")
+        def judge(accepts):
+            self.ran.append("judge")
+            self.accepts_seen.append(accepts)
             if self.tick_write:
                 _write(self.live, self.tick_write, "ticked\n")
             return ["BOX fixture ticked"], 0
@@ -1226,7 +1228,7 @@ class Calls:
             return self.gc_rc, ["DELETE lease1"]
 
         return run.AllSteps(
-            ticks=ticks,
+            judge=judge,
             review_commit=review_commit,
             gc=gc,
             box_text=box_text or (lambda _plan, _sig: None),
@@ -1263,7 +1265,7 @@ def test_all_lands_with_one_rc_line_per_step_in_order_and_collects_the_tree(repo
     assert rc == 0, lines
     assert top_steps(lines) == ALL_STEPS, lines
     assert all(line.endswith("rc=0 0s") for line in lines if line.split(" ")[1:2] == ["gc"])
-    assert calls.ran == ["ticks", "review-commit", "gc"]
+    assert calls.ran == ["judge", "review-commit", "gc"]
     assert (repo / "code.txt").read_text() == "b\n"
 
 
@@ -1327,7 +1329,7 @@ def test_all_with_nothing_to_land_runs_no_check_and_still_collects(repo):
     rc, lines = land_all(repo, [], calls, narrow="touch narrow.ran")
     assert rc == 0, lines
     assert not (repo / "narrow.ran").exists()
-    assert calls.ran == ["ticks", "review-commit", "gc"]
+    assert calls.ran == ["judge", "review-commit", "gc"]
 
 
 def test_all_a_red_check_stops_with_the_lease_kept(repo):
@@ -1337,7 +1339,7 @@ def test_all_a_red_check_stops_with_the_lease_kept(repo):
     rc, lines = land_all(repo, [sha], calls, messages={sha: message})
     assert rc == 1
     assert "gc" not in calls.ran
-    assert "ticks" not in calls.ran
+    assert "judge" not in calls.ran
     assert any(line.startswith("step check exit 3 rc=3 0s") for line in lines), lines
     assert any(line.startswith("stop: check") and "lease is kept" in line for line in lines), lines
     assert top_steps(lines) == ["picks", "generate", "check"]
@@ -1747,7 +1749,7 @@ with pathlib.Path(%r).open('a') as handle:
     handle.write(json.dumps(paths) + '\\n')
 sys.exit(1 if set(paths or ()) & set(%r) else 0)
 """
-FULL = ["ticks", "review-commit", "gc"]
+FULL = ["judge", "review-commit", "gc"]
 
 
 def fake_narrow(tmp_path, red=()):
@@ -1959,23 +1961,23 @@ def _held_by_a_process(tree):
 def _collected_ticks(calls, lease_id):
     """A ticks step that meets the lease record gone, as `worktree_lease.landed_boxes` does."""
 
-    def ticks():
-        calls.ran.append("ticks")
+    def judge(_accepts):
+        calls.ran.append("judge")
         raise lease.LeaseRefusedError("no lease record %s" % lease_id)
 
-    return ticks
+    return judge
 
 
 def test_batch_tail_a_lease_collected_mid_batch_is_a_note_and_the_others_finish(repo, tmp_path):
     gates, _runs = fake_gates(tmp_path)
     made = [batch_lease(repo, "l%d" % n, {"f%d.txt" % n: "x\n"}) for n in (1, 2, 3)]
     item, calls, _sha = made[1]
-    gone = item._replace(steps=item.steps._replace(ticks=_collected_ticks(calls, "l2")))
+    gone = item._replace(steps=item.steps._replace(judge=_collected_ticks(calls, "l2")))
     rc, lines = land_batch([made[0][0], gone, made[2][0]], gates=gates)
     assert rc == 1, lines
     assert made[0][1].ran == FULL, lines
     assert made[2][1].ran == FULL, lines
-    assert calls.ran == ["ticks"], "nothing more runs for a lease whose record is gone"
+    assert calls.ran == ["judge"], "nothing more runs for a lease whose record is gone"
     notes = [line for line in lines if line.startswith("note: lease l2:")]
     assert len(notes) == 1, lines
     assert "record is gone" in notes[0], lines
@@ -2020,7 +2022,7 @@ def test_control_batch_tail_a_lease_error_with_its_record_present_still_stops(re
     record.parent.mkdir(parents=True, exist_ok=True)
     record.write_text("{}\n")
     item, calls, _sha = made[1]
-    broken = item._replace(steps=item.steps._replace(ticks=_collected_ticks(calls, "l2")))
+    broken = item._replace(steps=item.steps._replace(judge=_collected_ticks(calls, "l2")))
     with pytest.raises(lease.LeaseRefusedError):
         land_batch([made[0][0], broken], gates=gates)
 
@@ -2050,15 +2052,15 @@ def test_batch_holds_every_lease_tree_from_collection_until_its_own_gc(repo, tmp
         "        return ''\n"
         "sys.exit(0 if any(cwd(p) == real for p in os.listdir('/proc') if p.isdigit()) else 1)\n"
     )
-    seen: dict[str, list] = {"ticks": [], "gc": []}
+    seen: dict[str, list] = {"judge": [], "gc": []}
     made = []
     for name, tree in trees.items():
         message = NONE_BOX + "Land-Check: %s %s %s\n" % (sys.executable, probe, tree)
         item, calls, _sha = batch_lease(repo, name, {"%s.txt" % name: "x\n"}, message)
 
-        def ticks(calls=calls):
-            calls.ran.append("ticks")
-            seen["ticks"].append({n: _held_by_a_process(t) for n, t in trees.items()})
+        def judge(_accepts, calls=calls):
+            calls.ran.append("judge")
+            seen["judge"].append({n: _held_by_a_process(t) for n, t in trees.items()})
             return [], 0
 
         def gc(calls=calls, name=name):
@@ -2066,10 +2068,10 @@ def test_batch_holds_every_lease_tree_from_collection_until_its_own_gc(repo, tmp
             seen["gc"].append((name, {n: _held_by_a_process(t) for n, t in trees.items()}))
             return 0, ["DELETE %s" % name]
 
-        made.append(item._replace(steps=item.steps._replace(ticks=ticks, gc=gc)))
+        made.append(item._replace(steps=item.steps._replace(judge=judge, gc=gc)))
     rc, lines = land_batch(made)
     assert rc == 0, "the check of each lease saw its tree held: %s" % lines
-    assert seen["ticks"] == [{"l1": True, "l2": True}] * 2, seen
+    assert seen["judge"] == [{"l1": True, "l2": True}] * 2, seen
     assert seen["gc"] == [("l1", {"l1": False, "l2": True}), ("l2", {"l1": False, "l2": False})], (
         seen
     )
@@ -2089,8 +2091,8 @@ def test_batch_green_runs_one_gate_run_over_the_union_and_ticks_every_lease(repo
     assert runs() == [union, union], "with no marker yet: one base run, then ONE run of the union"
     for _item, calls, _sha in made:
         assert calls.ran == FULL, lines
-    ticks = [line for line in lines if line.startswith("step ticks ") and " rc=" in line]
-    assert ticks == ["step ticks l1 rc=0 0s", "step ticks l2 rc=0 0s", "step ticks l3 rc=0 0s"], (
+    ticks = [line for line in lines if line.startswith("step judge ") and " rc=" in line]
+    assert ticks == ["step judge l1 rc=0 0s", "step judge l2 rc=0 0s", "step judge l3 rc=0 0s"], (
         lines
     )
     summary = [line for line in lines if line.startswith("batch: ")]
@@ -4020,7 +4022,7 @@ def test_batch_a_failed_after_picks_collects_no_lease(repo, tmp_path):
     made = [batch_lease(repo, "l%d" % n, {"f%d.txt" % n: "x\n"}) for n in (1, 2)]
     rc, lines = land_batch([m[0] for m in made], gates=gates, after=lambda _l, _m, **_kw: 1)
     assert rc == 1, lines
-    assert all(m[1].ran == ["ticks"] for m in made), lines
+    assert all(m[1].ran == ["judge"] for m in made), lines
     assert "2 failed after the check (l1 l2)" in lines[-1], lines
 
 
@@ -7278,7 +7280,7 @@ def test_batch_names_each_after_accepts_step_before_it_starts(repo, tmp_path):
     rc, lines = land_batch([one[0]], gates=gates)
     assert rc == 0, lines
     assert one[1].ran == FULL, lines
-    for name in ("gates", "lock", "ticks l1", "after-picks", "review-commit l1", "gc l1"):
+    for name in ("gates", "lock", "judge l1", "after-picks", "review-commit l1", "gc l1"):
         starts = [i for i, line in enumerate(lines) if line.startswith("step %s start at " % name)]
         ends = [i for i, line in enumerate(lines) if line.startswith("step %s rc=" % name)]
         assert len(starts) == 1, (name, lines)
@@ -7419,3 +7421,171 @@ def test_lease_unlanded_reads_a_lease_whose_trees_hold_nothing_as_landed(repo, t
     assert run.lease_unlanded(repo, "broken1") is None, (
         "an unparsable record: the reader cannot say"
     )
+
+
+# ---- BB6 (PLAN-box-lease-binding D4): the `judge` step stands where the direct tick stood ----
+
+
+def judged_calls(repo, verdict, lines=("box judged",), rc=0):
+    """`Calls` whose judge writes the tick file only for a `tick` verdict, as `--box-judge --write` does."""
+    calls = Calls(repo)
+    steps = calls.steps
+
+    def make(box_text=None):
+        def judge(accepts):
+            calls.ran.append("judge")
+            calls.accepts_seen.append(accepts)
+            if verdict == "tick":
+                _write(repo, "agent/plans/PLAN-fx.md", "ticked\n")
+            return list(lines), rc
+
+        return steps(box_text)._replace(judge=judge)
+
+    calls.steps = make
+    return calls
+
+
+def test_bb6_a_green_landing_runs_judge_between_check_and_after_picks_with_its_accepts(repo):
+    sha = lease_commit(repo, {"code.txt": "b\n"}, boxed_message())
+    calls = judged_calls(repo, "tick")
+    rc, lines = land_all(
+        repo, [sha], calls, messages={sha: boxed_message()}, box_text=lambda _p, _s: BOX_TEXT
+    )
+    assert rc == 0, lines
+    order = top_steps(lines)
+    assert order.index("check") + 1 == order.index("judge") == order.index("after-picks") - 1, lines
+    assert "step judge rc=0 0s" in lines, lines
+    assert [row["command"] for row in calls.accepts_seen[0]] == [
+        "touch accept.ran",
+        "touch accept2.ran",
+    ], "the judge is handed the accept results the check ran"
+    assert all(row["rc"] == 0 and row["sig"] == "abcd1234" for row in calls.accepts_seen[0])
+    assert (repo / "agent/plans/PLAN-fx.md").read_text() == "ticked\n", (
+        "a `tick` verdict is written"
+    )
+
+
+def test_bb6_a_not_done_verdict_ticks_nothing_and_the_landing_still_passes(repo):
+    sha = lease_commit(repo, {"code.txt": "b\n"}, boxed_message())
+    calls = judged_calls(repo, "not-done")
+    rc, lines = land_all(
+        repo, [sha], calls, messages={sha: boxed_message()}, box_text=lambda _p, _s: BOX_TEXT
+    )
+    assert rc == 0, lines
+    assert not (repo / "agent/plans/PLAN-fx.md").exists(), "only the judge's `tick` writes a tick"
+    assert calls.ran == ["judge", "review-commit", "gc"]
+
+
+def test_bb6_an_unjudged_box_leaves_rc_0_the_box_open_and_the_lease_collected(repo):
+    sha = lease_commit(repo, {"code.txt": "b\n"}, boxed_message())
+    calls = judged_calls(repo, "unjudged", lines=("  PLAN-fx.md#abcd1234: unjudged (timeout)",))
+    rc, lines = land_all(
+        repo, [sha], calls, messages={sha: boxed_message()}, box_text=lambda _p, _s: BOX_TEXT
+    )
+    assert rc == 0, lines
+    assert "  PLAN-fx.md#abcd1234: unjudged (timeout)" in lines
+    assert not (repo / "agent/plans/PLAN-fx.md").exists()
+    assert calls.ran[-1] == "gc", "the lease is collected"
+
+
+def test_bb6_a_judge_that_cannot_run_is_a_red_step_naming_it_and_stops_the_tail(repo):
+    sha = lease_commit(repo, {"code.txt": "b\n"}, boxed_message())
+    calls = judged_calls(
+        repo,
+        "none",
+        lines=("judge: the accept results could not be written for the judge: x",),
+        rc=1,
+    )
+    rc, lines = land_all(
+        repo, [sha], calls, messages={sha: boxed_message()}, box_text=lambda _p, _s: BOX_TEXT
+    )
+    assert rc == 1, lines
+    red = [line for line in lines if line.startswith("step judge rc=1")]
+    assert len(red) == 1, lines
+    assert "did not run to its end" in red[0], lines
+    assert "gc" not in calls.ran, "the lease is kept"
+    assert "review-commit" not in calls.ran
+    assert not any(line.startswith("step after-picks") for line in lines), lines
+
+
+def test_bb6_a_batch_judges_each_green_lease_with_the_batch_accepts(repo, tmp_path):
+    gates, _runs = fake_gates(tmp_path)
+    made = [batch_lease(repo, "l%d" % n, {"f%d.txt" % n: "x\n"}) for n in (1, 2)]
+    rc, lines = land_batch([m[0] for m in made], gates=gates)
+    assert rc == 0, lines
+    judged = [line for line in lines if line.startswith("step judge ") and " rc=" in line]
+    assert judged == ["step judge l1 rc=0 0s", "step judge l2 rc=0 0s"], lines
+    assert not any(line.startswith("step ticks") for line in lines), "the direct tick is gone"
+    assert all(m[1].accepts_seen for m in made), "each judge is handed the accept results"
+
+
+def test_bb6_a_batch_red_judge_withholds_that_lease_only(repo, tmp_path):
+    gates, _runs = fake_gates(tmp_path)
+    made = [batch_lease(repo, "l%d" % n, {"f%d.txt" % n: "x\n"}) for n in (1, 2)]
+    item, calls, _sha = made[0]
+
+    def red(_accepts):
+        calls.ran.append("judge")
+        return ["judge: worklist.py --box-judge exited 2"], 2
+
+    broken = item._replace(steps=item.steps._replace(judge=red))
+    rc, lines = land_batch([broken, made[1][0]], gates=gates)
+    assert rc == 1, lines
+    assert any(
+        line.startswith("step judge l1 rc=2") and "did not run to its end" in line for line in lines
+    ), lines
+    assert calls.ran == ["judge"], "the withheld lease is neither review-committed nor collected"
+    assert made[1][1].ran == FULL, lines
+
+
+def test_bb6_box_judge_wiring_hands_the_accepts_file_and_reports_the_verb_rc(tmp_path, monkeypatch):
+    seen = {}
+
+    def fake_step_run(argv, _cwd, _step, **_kw):
+        seen["argv"] = argv
+        seen["accepts"] = json.loads(pathlib.Path(argv[argv.index("--accepts") + 1]).read_text())
+        return subprocess.CompletedProcess(argv, 0, "box-judge: 1 box(es)\n", "")
+
+    monkeypatch.setattr(run, "step_run", fake_step_run)
+    rows = [{"plan": "PLAN-fx.md", "sig": "abcd1234", "command": "true", "rc": 0}]
+    lines, rc = lease._box_judge(tmp_path, "d778", "l1", rows)
+    assert rc == 0
+    assert lines == ["box-judge: 1 box(es)"]
+    assert seen["accepts"] == rows
+    argv = seen["argv"]
+    assert argv[argv.index("--box-judge") + 1 : argv.index("--box-judge") + 4] == [
+        "d778",
+        "--lease",
+        "l1",
+    ]
+    assert seen["argv"][-1] == "--write"
+    assert not pathlib.Path(seen["argv"][seen["argv"].index("--accepts") + 1]).exists()
+
+
+def test_bb6_box_judge_wiring_names_a_red_verb_an_unwritable_file_and_a_failed_start(
+    tmp_path, monkeypatch
+):
+    def red(argv, _cwd, _step, **_kw):
+        return subprocess.CompletedProcess(argv, 2, "", "usage: bad\n")
+
+    monkeypatch.setattr(run, "step_run", red)
+    lines, rc = lease._box_judge(tmp_path, "d778", "l1", [])
+    assert rc == 2
+    assert "usage: bad" in lines
+    assert "judge: worklist.py --box-judge exited 2" in lines
+
+    def boom(_argv, _cwd, _step, **_kw):
+        raise OSError("no such interpreter")
+
+    monkeypatch.setattr(run, "step_run", boom)
+    lines, rc = lease._box_judge(tmp_path, "d778", "l1", [])
+    assert rc == 1
+    assert "could not start" in lines[0]
+
+    def nofile(**_kw):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(lease.tempfile, "mkstemp", nofile)
+    lines, rc = lease._box_judge(tmp_path, "d778", "l1", [])
+    assert rc == 1
+    assert "accept results could not be written" in lines[0]

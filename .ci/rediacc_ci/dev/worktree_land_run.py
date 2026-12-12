@@ -1,4 +1,4 @@
-"""`./run.sh worktree land <id> --run`: execute the picks `land` prints (PLAN-drain-throughput Design D, DT12); `--all` (`land_all`, PLAN-landing-all D1 and D2) runs the whole landing around them: picks, generate, check, ticks, after-picks, review-commit and gc. The land lock covers the whole landing, from the base run through the picks, generate, the check and the tail from ticks to gc (worklist a43284ad: a direct land's narrow check ran while the queue drainer's batch picked into the same checkout, and reported that batch's 69 reds as its own), so one landing runs per checkout and a second waits with a `waiting:` line naming the holder's pid and lease, or is refused with them once its queue time runs out. A `land_phase` marker still names the landing while its check runs (`LandLock.begin_check` and `end_check`). A red read while something that takes no land lock moved the checkout (a hand commit) runs again once, and only when the red carries a gate the picks turned red (a red already red before the picks reads green and runs nothing more); a red over a checkout moved again during that rerun is void, never reported as this land's. The narrow check judges only what the picks made red: it runs once over the pre-pick tree and once after the picks, each with `--json`, and a gate red after the picks stops the land only when it was green or absent before (a base whose verdict cannot be read counts every red as new).
+"""`./run.sh worktree land <id> --run`: execute the picks `land` prints (PLAN-drain-throughput Design D, DT12); `--all` (`land_all`, PLAN-landing-all D1 and D2) runs the whole landing around them: picks, generate, check, judge, after-picks, review-commit and gc. The land lock covers the whole landing, from the base run through the picks, generate, the check and the tail from judge to gc (worklist a43284ad: a direct land's narrow check ran while the queue drainer's batch picked into the same checkout, and reported that batch's 69 reds as its own), so one landing runs per checkout and a second waits with a `waiting:` line naming the holder's pid and lease, or is refused with them once its queue time runs out. A `land_phase` marker still names the landing while its check runs (`LandLock.begin_check` and `end_check`). A red read while something that takes no land lock moved the checkout (a hand commit) runs again once, and only when the red carries a gate the picks turned red (a red already red before the picks reads green and runs nothing more); a red over a checkout moved again during that rerun is void, never reported as this land's. The narrow check judges only what the picks made red: it runs once over the pre-pick tree and once after the picks, each with `--json`, and a gate red after the picks stops the land only when it was green or absent before (a base whose verdict cannot be read counts every red as new).
 
 Order: each submodule's picks, then the gitlink commit that bumps it, then the console's picks one at a time. A conflicted pick is settled from git's index stages by the resolver table (`.ci/config/land-resolvers.json`, read through `land_resolvers`, PLAN-landing-all D1): a console file whose every hunk sits inside a `gen-docs` region takes HEAD's side and gen-docs runs; any other path takes the first matching rule, and a rule that keeps HEAD's copy of a generated output runs that artifact's registry generator before the pick continues. Every conflicted path is classified before any is written, so one path no rule settles (a code file, a same-key JSON edit) stops the pick with every unsettled path and its reason printed and the conflict left as git marked it. A submodule commit that adds a `drizzle/NNNN_<slug>.sql` migration lands through `land_migrations.land_pick` (D3): a number HEAD already holds is renumbered to the next free one with the journal rebuilt. A git step refused because another git process holds the index lock (a background reviewer running git in the same repository) waits and retries a bounded number of times, resuming a pick left in progress with `cherry-pick --continue`; a lock still held is named as a lock, never as a conflict. Afterwards new test files are placed on a shard and the queued TICK rows are applied. One line per step, with its rc.
 
@@ -1416,13 +1416,17 @@ def place_shards(live, run, shard_check=SHARD_CHECK):
 # ---------------------------------------------------------------- land <id> --all (PLAN-landing-all D1, D2)
 
 
+# The detail of a red `judge` step: the judge could not run, could not read the accept results or a verb refused its write, so the step is red instead of reading as passed, and the line above it names which.
+JUDGE_FAILED = "the box judge did not run to its end (its output above names why); the picks stay landed and the lease is kept"
+
+
 class AllSteps(NamedTuple):
     """The steps of `land_all` that read the lease record and the worklist, supplied by `worktree_lease`.
 
-    `ticks()` -> (lines, rc) runs `land <id> --ticks --run`; `review_commit()` -> (rc, text) runs `worklist.py --review-commit <me>`; `gc()` -> (rc, lines) runs `run_gc(write=True, only=<id>)`; `box_text(plan, sig)` -> the open box's text, or None; `close_items(landed shas)` -> (rc, lines) ticks the writer's open items citing the landed commits (operator ruling ASKED:2026-12-04T17:57Z), None for no such step.
+    `judge(accepts)` -> (lines, rc) runs `worklist.py --box-judge <me> --lease <id> --accepts <file> --write` over the accept results of this landing (`run.accepts`), the step after `check` that stands where the direct tick of `land <id> --ticks --run` stood (PLAN-box-lease-binding D4): it never ticks by itself, the judge's `tick` verdict is what writes a tick, and an `unjudged` box is a line with rc 0 and the box left open; `review_commit()` -> (rc, text) runs `worklist.py --review-commit <me>`; `gc()` -> (rc, lines) runs `run_gc(write=True, only=<id>)`; `box_text(plan, sig)` -> the open box's text, or None; `close_items(landed shas)` -> (rc, lines) ticks the writer's open items citing the landed commits (operator ruling ASKED:2026-12-04T17:57Z), None for no such step.
     """
 
-    ticks: object
+    judge: object
     review_commit: object
     gc: object
     box_text: object
@@ -2392,7 +2396,7 @@ def land_all(
     holds=None,
     hold_of=None,
 ) -> int:
-    """`./run.sh worktree land <id> --all --me <me>`: picks with resolvers, generate, check, ticks, after-picks, review-commit, gc, one `step <name> rc=<n>` line each, stopping at the first red. Returns 0 when every step passed.
+    """`./run.sh worktree land <id> --all --me <me>`: picks with resolvers, generate, check, judge, after-picks, review-commit, gc, one `step <name> rc=<n>` line each, stopping at the first red. Returns 0 when every step passed.
 
     The narrow fallback of the check runs `narrow`'s set less the network and clock gates a landing never runs (`landing_narrow` with `narrow_gates`, `GATES` read at call time by default, None for no cut), as the batch's runs do.
 
@@ -2462,7 +2466,7 @@ def _retake(lock, run, state) -> int:
     if why:
         run.step("lock", 1, why)
         run.emit(
-            "stop: %s, and its ticks, after-picks, review-commit and gc did not run; run `./run.sh worktree land <id> --ticks --run` and `./run.sh worktree gc --id <id> --write` once the other land is done"
+            "stop: %s, and its judge, after-picks, review-commit and gc did not run; run `./run.sh worktree land <id> --ticks --run` and `./run.sh worktree gc --id <id> --write` once the other land is done"
             % state
         )
         return 1
@@ -2522,10 +2526,11 @@ def _land_all_locked(plan, me, steps, run, **kw):
     if _retake(lock, run, "lease %s is landed and checked green" % plan.lease_id):
         return 1
     dirty_before = _dirty_digests(plan.live)
-    lines, rc = steps.ticks()
+    # The judge reads this landing's own accept results (`run.accepts`); the check that produced them is green, or the run stopped above.
+    lines, rc = steps.judge(list(run.accepts))
     for line in lines:
         emit(line)
-    if run.step("ticks", rc):
+    if run.step("judge", rc, JUDGE_FAILED if rc else ""):
         return 1
     after = kw["after"] or after_picks
     shard = kw["shard_check"] or SHARD_CHECK
@@ -4553,7 +4558,7 @@ def _gc_kept_live(lines):
 
 
 def _batch_tail(landed, outcome, me, run, kw):
-    """Ticks, review-commit and gc for each lease in `outcome.landed`, with ONE after-picks for the batch between the ticks and the review commits. Returns `(ticked, failed)`. A lease whose record a gc removed while the batch ran is named in a note and counted failed, and the tail of the others runs (finding #5517de22); `kw["tree_hold"]` lets each tree go just before its own gc step."""
+    """Judge, review-commit and gc for each lease in `outcome.landed`, with ONE after-picks for the batch between the judges and the review commits. Returns `(ticked, failed)`. A lease whose record a gc removed while the batch ran is named in a note and counted failed, and the tail of the others runs (finding #5517de22); `kw["tree_hold"]` lets each tree go just before its own gc step."""
     emit = run.emit
     live = landed[0].item.plan.live
     after = kw["after"] or after_picks
@@ -4566,14 +4571,18 @@ def _batch_tail(landed, outcome, me, run, kw):
         name = entry.item.plan.lease_id
         if name not in outcome.landed:
             continue
-        run.begin("ticks %s" % name)
-        done = _tail_call(live, entry, entry.item.steps.ticks, run, gone)
+        run.begin("judge %s" % name)
+        done = _tail_call(
+            live, entry, lambda entry=entry: entry.item.steps.judge(list(run.accepts)), run, gone
+        )
         if done is None:
             continue
         lines, rc = done
         for line in lines:
             emit(line)
-        (failed if run.step("ticks %s" % name, rc) else ready).append(entry)
+        (failed if run.step("judge %s" % name, rc, JUDGE_FAILED if rc else "") else ready).append(
+            entry
+        )
     if not ready:
         return [], [e.item.plan.lease_id for e in failed] + gone
     agents = tuple(e.item.agent for e in ready if e.item.agent)

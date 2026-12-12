@@ -1498,7 +1498,20 @@ def test_land_refuses_a_commit_touching_a_gitlink_or_agent_path(landing, kind):
 
 
 CHECK_TRUE = PR_TASK_ONLY + "Plan-Box: none -- fixture commit that serves no plan box\n"
-ALL_ORDER = ["picks", "generate", "check", "ticks", "after-picks", "review-commit", "gc"]
+ALL_ORDER = ["picks", "generate", "check", "judge", "after-picks", "review-commit", "gc"]
+
+
+@pytest.fixture(autouse=True)
+def stub_box_judge(monkeypatch):
+    """The `judge` step runs `worklist.py --box-judge` (a model call over the real worklist), which the fixture repository lacks; the call is recorded and passes (its own wiring is tested in test_dev_worktree_land_run.py)."""
+    calls: list[tuple] = []
+
+    def judged(_root, me, lease_id, accepts):
+        calls.append((me, lease_id, accepts))
+        return [], 0
+
+    monkeypatch.setattr(lease, "_box_judge", judged)
+    return calls
 
 
 def stub_followups(monkeypatch, seen):
