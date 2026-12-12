@@ -441,3 +441,10 @@ def test_named_the_setup_reads_name_their_failures():
         assert not re.search(r"contextlib\.suppress\(Exception\):\n\s+" + re.escape(call), src), (
             call
         )
+
+
+def test_the_allow_line_names_every_floor_class_the_wait_keeps():
+    # Review d2b18fca.1: the line listed ready work, a dead writer, a red build and the wake timer, and left out the unshaped-cluster keys (cl-shape) that wait_keeps keeps.
+    assert all(CK.wait_keeps(STD.CONC_WAIT, k, False, False, True) for k in LIVE_FLOOR)
+    assert "unshaped cluster" in MS.N_BG_WAIT
+    assert "Every FLOOR check still blocks" in MS.N_BG_WAIT
