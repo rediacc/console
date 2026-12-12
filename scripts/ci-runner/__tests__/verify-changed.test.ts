@@ -525,6 +525,42 @@ check(
         (broad.note ?? "").includes("SKIPPED 10 test file(s)") &&
         ranWith.length === 1,
     );
+    const hubOwn = ["tests/test_changed_a.py", "tests/test-changed_b.py"];
+    const hubAll = [...many, ...hubOwn];
+    const hubIo = () =>
+      mkIo({
+        readJson: (file) =>
+          file.endsWith("map.json")
+            ? { tests: Object.fromEntries(hubAll.map((t) => [t, {}])) }
+            : {
+                entries: Object.fromEntries(
+                  hubAll.map((t) => [t, { imports: [C], literals: [] }]),
+                ),
+              },
+      });
+    ranWith.length = 0;
+    const hub = runPytest([C], soon(), "HEAD", hubIo());
+    check(
+      "runPytest: past the cap, the tests named after the changed module run, and a pass is rc 0 not skipped",
+      hub.rc === 0 &&
+        !hub.skipped &&
+        ranWith.length === 1 &&
+        JSON.stringify(ranWith[0]) ===
+          JSON.stringify(["pytest", ...hubOwn]) &&
+        (hub.note ?? "").includes("TOO BROAD") &&
+        (hub.note ?? "").includes("2 file"),
+    );
+    ranWith.length = 0;
+    const hubBad = runPytest(
+      [C],
+      soon(),
+      "HEAD",
+      { ...hubIo(), run: () => ({ rc: 1, timedOut: false }) },
+    );
+    check(
+      "runPytest: a failing named-after subset keeps its rc 1",
+      hubBad.rc === 1 && !hubBad.skipped,
+    );
     const noBin = runPytest(
       [C],
       soon(),
