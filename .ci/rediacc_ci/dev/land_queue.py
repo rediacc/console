@@ -977,7 +977,7 @@ def default_canary(entry):
 # One failing pytest id in the short summary verify-changed prints (`-ra`): `FAILED <id>` or `ERROR <id>`, then ` - <message>` or the end of the line. A parameter may hold spaces, so the id runs to the first `]` that a ` - ` or the end follows.
 FLOOR_ID_RE = re.compile(r"^(?:FAILED|ERROR) (\S+?::[^\[\s]+(?:\[.*?\])?)(?= - |\s*$)")
 # One step's result line of verify-changed: `verify: rc=<n> <seconds>s <label>`.
-FLOOR_STEP_RE = re.compile(r"^verify: rc=(-?\d+) [\d.]+s (.+?)(?: NOT-FINISHED)?(?: \[.*\])?\s*$")
+FLOOR_STEP_RE = re.compile(r"^verify: rc=(-?\d+) [\d.]+s (.+?)( NOT-FINISHED)?(?: \[.*\])?\s*$")
 TIP_ID_RE = re.compile(r"^(PASSED|FAILED|ERROR) (\S+?::[^\[\s]+(?:\[.*?\])?)(?= - |\s*$)")
 TIP_ABSENT_RE = re.compile(r"^ERROR: (?:file or directory )?not found: (\S.*?)\s*$")
 TIP_PYTEST = ".ci/cache/toolchain/uv-tools/bin/pytest"
@@ -1062,15 +1062,15 @@ def tip_verdicts(root, ids, run_tip):
 
 
 def floor_compare(root, rc, out, run_tip):
-    """`(new, line)` of a red floor read against the landing tip, reusing `land_delta.judge`'s red delta: `new` the failing ids that pass on the tip or that it does not have, `line` the counts and the new ids by name. `new` is None (defer as before) when the floor is not a pytest red with named ids, or the tip run cannot be read; `line` then says why."""
-    steps = [
-        (int(m.group(1)), m.group(2))
-        for line in (out or "").splitlines()
-        if (m := FLOOR_STEP_RE.match(line))
-    ]
+    """`(new, line)` of a red floor read against the landing tip, reusing `land_delta.judge`'s red delta: `new` the failing ids that pass on the tip or that it does not have, `line` the counts and the new ids by name. `new` is None (defer as before) when the floor is not a finished pytest red with named ids, or the tip run cannot be read; `line` then says why. The unit is the test id, as `land_delta.judge` judges a gate: a test already red on the tip is the tip's red, whatever its message (review ea9351e2.2)."""
+    matches = [m for line in (out or "").splitlines() if (m := FLOOR_STEP_RE.match(line))]
+    steps = [(int(m.group(1)), m.group(2)) for m in matches]
+    cut = [m.group(2) for m in matches if m.group(3)]
     other = [label for code, label in steps if code != 0 and not label.startswith("pytest")]
     if rc != 1:
         return None, "no tip compare: the floor gave rc=%d" % rc
+    if cut:
+        return None, "no tip compare: a step did not finish (%s)" % ", ".join(cut)
     if other:
         return None, "no tip compare: a non-pytest step is red (%s)" % ", ".join(other)
     failing = floor_failing_ids(out)
@@ -1105,14 +1105,31 @@ def floor_reds(common, n, entry, run_floor, path, run_tip=None):
             continue
         trees.append((lease_id, found[0]))
 
+    stop = threading.Event()
+
     def one_floor(tree):
+        if stop.is_set():
+            return None
         try:
             return run_floor(tree)
         except (OSError, subprocess.SubprocessError) as exc:
             return 1, "the floor could not run: %s" % exc
+        except BaseException:
+            stop.set()  # set in the worker itself, so the worker freed by this error starts no further floor
+            raise
 
-    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, FLOOR_WORKERS)) as pool:
-        results = list(pool.map(one_floor, [tree for _, tree in trees]))
+    pool = concurrent.futures.ThreadPoolExecutor(max_workers=max(1, FLOOR_WORKERS))
+    futures = {pool.submit(one_floor, tree): lease_id for lease_id, tree in trees}
+    for done in concurrent.futures.as_completed(futures):
+        exc = done.exception()
+        if exc is not None:
+            # An error no floor expects: the queued floors are cancelled (or skip themselves on `stop`) and the error surfaces now, naming its lease, rather than after every running floor's FLOOR_TIMEOUT (review acced645.1).
+            pool.shutdown(wait=False, cancel_futures=True)
+            raise RuntimeError(
+                "the floor of lease %s raised %s: %s" % (futures[done], type(exc).__name__, exc)
+            ) from exc
+    pool.shutdown(wait=True)
+    results = [future.result() for future in futures]
     for (lease_id, _tree), (rc, out) in zip(trees, results, strict=True):
         if rc == 0:
             continue

@@ -2748,3 +2748,51 @@ def test_the_floor_worker_cap_bounds_how_many_run_at_once(common, tmp_path, monk
     lq.drain(common, runs.batch, runs.then, run_floor=floor)
     assert peak[0] == 2
     assert runs.calls == [names]
+
+
+# ---- review findings acced645.1 and ea9351e2.1: an unexpected floor error fails fast, and a cut-off floor is never tip-compared.
+
+
+def test_an_unexpected_floor_error_fails_fast_naming_its_lease_and_starts_no_more_floors(
+    common, tmp_path, monkeypatch
+):
+    monkeypatch.setattr(lq, "FLOOR_WORKERS", 2)
+    names = ["a-1", "b-1", "c-1"]
+    trees = {_lease_record(common, tmp_path, i): i for i in names}
+    release, started = threading.Event(), []
+
+    def floor(tree):
+        lease_id = trees[tree]
+        started.append(lease_id)
+        if lease_id == "a-1":
+            raise ValueError("boom in the floor")
+        release.wait(20)  # b-1 runs long, as a real floor would
+        return 0, ""
+
+    runs = FakeRuns()
+    lq.enqueue(common, names, "me", None, spawn=lambda _c: None, trailers=lambda _c, _i: [])
+    t0 = time.monotonic()
+    try:
+        with pytest.raises(RuntimeError, match="the floor of lease a-1 raised ValueError: boom"):
+            lq.drain(common, runs.batch, runs.then, run_floor=floor)
+        elapsed = time.monotonic() - t0
+    finally:
+        release.set()
+    assert elapsed < 10, "the error surfaced without waiting for the running floor"
+    assert "c-1" not in started, "the queued floor was cancelled, never started"
+    assert runs.calls == []
+
+
+def test_a_not_finished_pytest_step_is_never_tip_compared():
+    out = (
+        "FAILED .claude/rediacc_hooks/tests/test_b.py::test_three - boom\n"
+        "verify: rc=124 600.0s pytest (pytest_impact selection) NOT-FINISHED [1 file(s)]\n"
+        "verify: NOT FINISHED (1 step(s) passed the 600s bound or never started; 0 other step(s) failed)\n"
+    )
+
+    def tip(_root, _ids):
+        raise AssertionError("no tip run for a cut-off floor")
+
+    new, line = lq.floor_compare(".", 1, out, tip)
+    assert new is None
+    assert line == "no tip compare: a step did not finish (pytest (pytest_impact selection))"
