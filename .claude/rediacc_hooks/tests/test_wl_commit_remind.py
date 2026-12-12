@@ -289,7 +289,8 @@ class GitCalls:
 
         def counting(argv, *a, **kw):
             if argv and argv[0] == "git":
-                self.verbs.append(argv[3] if argv[1] == "-C" else argv[1])
+                rest = [a for a in argv[1:] if a != "--no-optional-locks"]
+                self.verbs.append(rest[2] if rest[0] == "-C" else rest[0])
             return real(argv, *a, **kw)
 
         monkeypatch.setattr(U.subprocess, "run", counting)
