@@ -217,6 +217,17 @@ CASES = [
         True,
     ),
     # #6fdc7136: a program held as DATA in a string literal is not a write. The first control is the live probe (refused rc 2 on 2026-11-10: the quote regex read `'*.md'` out of the triple-quoted program as a literal of its own); the refusals make the same call for real.
+    # Review f008bb20.2: a glob held as one word of a shell string is expanded by the shell it is handed to.
+    (
+        "a bare double star inside a shell string handed to os.system",
+        "python3 - <<'PY'\nimport os\nos.system(': > **')\nPY",
+        True,
+    ),
+    (
+        "a bare double star inside a bash -c string",
+        "python3 - <<'PY'\nimport re\nre.match('x', 'y')\nfrom os import system as run\nrun('bash -c \": > **\"')\nPY",
+        True,
+    ),
     (
         "a write call held in a triple-quoted literal",
         "cd .claude && python3 -c \"\nfrom rediacc_hooks.guards import block_review_file_shell_write as g\nprog='''from pathlib import Path\nfor p in Path('agent').rglob('*.md'):\n    p.write_text(p.read_text().replace('a', 'b'))'''\nprint(g._python_writes_review(prog))\n\"",
