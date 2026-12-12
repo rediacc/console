@@ -27,7 +27,10 @@ import {
 } from './lib/mcp-registry-build.js';
 
 const cliRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const target = path.resolve(cliRoot, REGISTRY_REL_PATH);
+// REDIACC_MCP_REGISTRY_TARGET lets a test aim the write at a scratch file; the test never plants a stale tail in the tracked registry, which a concurrent land read as a change of the tree (988ee2c4fc).
+const target = process.env.REDIACC_MCP_REGISTRY_TARGET
+  ? path.resolve(process.env.REDIACC_MCP_REGISTRY_TARGET)
+  : path.resolve(cliRoot, REGISTRY_REL_PATH);
 const shown = path.relative(process.cwd(), target);
 const staleDist = staleSharedDistProblem(CLI_CONTRACT_VERSION, DIST_CONTRACT_VERSION);
 if (staleDist) {
