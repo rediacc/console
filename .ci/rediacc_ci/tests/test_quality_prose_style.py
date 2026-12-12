@@ -435,6 +435,9 @@ def test_discovery_outside_a_checkout_refuses_rather_than_reporting_nothing(tmp_
 def test_the_real_corpus_is_a_subset_of_what_git_tracks():
     found = set(ps.discover(ROOT, GLOBALS))
     tracked = set(gitx.ls_files(root=ROOT))
+    for sub in ps.SCANNED_SUBMODULES:
+        if (ROOT / sub / ".git").exists():
+            tracked |= {sub + "/" + f for f in gitx.ls_files(root=ROOT / sub)}
     assert found <= tracked
     assert len(found) > 2000
 
@@ -1758,3 +1761,11 @@ def test_move_a_stub_planted_with_the_cache_warm_rekeys_the_findings(tmp_path):
         assert ps.run_check(root, GLOBALS, RULES, [new_rel, old_rel], as_json=True) == 0, (
             "with the cache warm, the planted stub must still re-key the findings to the old path"
         )
+
+
+def test_a_checked_out_scanned_submodule_contributes_its_tracked_files():
+    """`git ls-files` at the root stops at a gitlink, so each scanned submodule is listed from inside it."""
+    for sub in ps.SCANNED_SUBMODULES:
+        if not (ROOT / sub / ".git").exists():
+            continue
+        assert any(f.startswith(sub + "/") for f in ps.tracked_files(ROOT)), sub

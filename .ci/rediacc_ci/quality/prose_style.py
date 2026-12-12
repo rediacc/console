@@ -982,6 +982,10 @@ def lint_message(text, rules, globals_, scope):
 # --------------------------------------------------------------------------- Discovery ---------------------------------------------------------------------------
 
 
+# Submodules whose files are part of the corpus (see tracked_files).
+SCANNED_SUBMODULES = ("private/ai-lab",)
+
+
 def tracked_files(root):
     """Every path git TRACKS under `root`, repo-relative, present on disk.
 
@@ -1002,7 +1006,13 @@ def tracked_files(root):
             "like a clean tree." % root
         )
         raise RuleError(msg)
-    return gitx.ls_files(root=root, existing=True)
+    files = gitx.ls_files(root=root, existing=True)
+    # The root's `git ls-files` stops at a gitlink, so each scanned submodule's own tracked files are listed from inside it. A submodule that is not checked out contributes nothing.
+    for sub in SCANNED_SUBMODULES:
+        sub_root = pathlib.Path(root) / sub
+        if (sub_root / ".git").exists():
+            files += [sub + "/" + f for f in gitx.ls_files(root=sub_root, existing=True)]
+    return files
 
 
 def under_excluded_dir(rel, skip):
