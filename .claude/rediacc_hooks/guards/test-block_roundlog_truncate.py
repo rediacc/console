@@ -114,6 +114,11 @@ CASES = [
         False,
     ),
     (
+        "a multi-line shell string handed to a shell still holds its glob words",
+        "python3 - <<'PY'\nimport subprocess\nsubprocess.run('echo hi\\nrm agent/*.md', shell=True)\nPY",
+        True,
+    ),
+    (
         "a recursive glob under a parent directory",
         "python3 - <<'PY'\nimport glob\nfor p in glob.glob('workers/../**', recursive=True):\n    open(p, 'w').write('')\nPY",
         True,
