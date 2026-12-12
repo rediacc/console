@@ -2714,3 +2714,23 @@ def test_a_status_answer_without_stale_binary_stays_red(tmp_path, monkeypatch):
     rc, cause, _fix = proof_cycle.run_preflight(tmp_path, tmp_path, "hostinger", "hostinger")
     assert rc == 1
     assert "no stale_binary" in cause
+
+
+def test_stdout_only_keeps_stderr_in_the_log_and_on_a_timeout(tmp_path):
+    """A stderr text without a newline does not glue onto the rc line, and a timeout keeps both streams."""
+    quiet = "import sys; sys.stdout.write('{}'); sys.stderr.write('tip')"
+    with open(tmp_path / "log", "w", encoding="utf-8") as sink:
+        rc, out = proof_cycle._logged(
+            tmp_path, [sys.executable, "-c", quiet], 30, sink, stdout_only=True
+        )
+    assert (rc, out) == (0, "{}")
+    log = (tmp_path / "log").read_text(encoding="utf-8")
+    assert "tip\n# rc=0\n" in log
+    slow = "import sys, time; sys.stderr.write('late-tip\\n'); sys.stderr.flush(); time.sleep(30)"
+    with open(tmp_path / "log2", "w", encoding="utf-8") as sink:
+        rc, out = proof_cycle._logged(
+            tmp_path, [sys.executable, "-c", slow], 1, sink, stdout_only=True
+        )
+    assert rc == 124
+    assert "late-tip" in out
+    assert "late-tip" in (tmp_path / "log2").read_text(encoding="utf-8")

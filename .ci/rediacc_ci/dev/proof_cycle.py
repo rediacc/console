@@ -583,21 +583,22 @@ def _logged(tree, argv, timeout, sink, stdout_only=False):
             timeout=timeout,
             check=False,
         )
-        rc, out = done.returncode, done.stdout or ""
-        if stdout_only and (done.stderr or ""):
-            sink.write(out if out.endswith("\n") or not out else out + "\n")
-            sink.write(done.stderr)
-            out = out if rc == 0 else out + done.stderr
-            sink.write("# rc=%d\n" % rc)
-            return rc, out
+        rc, out, err = done.returncode, done.stdout or "", done.stderr or ""
     except subprocess.TimeoutExpired as exc:
-        raw = exc.output or ""
-        rc, out = 124, raw.decode("utf-8", "replace") if isinstance(raw, bytes) else raw
+        rc, out, err = 124, _text(exc.output), _text(exc.stderr)
     except OSError as exc:
-        rc, out = 1, str(exc)
+        rc, out, err = 1, str(exc), ""
     sink.write(out if out.endswith("\n") or not out else out + "\n")
+    if err:
+        sink.write(err if err.endswith("\n") else err + "\n")
     sink.write("# rc=%d\n" % rc)
-    return rc, out
+    return rc, (out if rc == 0 else out + err)
+
+
+def _text(raw):
+    if not raw:
+        return ""
+    return raw.decode("utf-8", "replace") if isinstance(raw, bytes) else raw
 
 
 def remote_hash_of(text):
