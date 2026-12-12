@@ -8,6 +8,7 @@ Auto-discovered by TAILED in .claude/rediacc_hooks/tests/test_hooks_delegates.py
 
 import atexit
 import importlib.util
+import os
 import pathlib
 import shutil
 import tempfile
@@ -15,6 +16,12 @@ import tempfile
 import wl_landqueue as LQ
 import wl_roster as R
 import wl_store as S
+
+# ONE PRIVATE TMPDIR (the hook modules read it at call time): a standalone suite leaves nothing in the shared one (test_hooks_delegates orphan_control).
+_SCRATCH = tempfile.mkdtemp(prefix="landwait-")
+atexit.register(shutil.rmtree, _SCRATCH, True)
+os.environ["TMPDIR"] = _SCRATCH
+tempfile.tempdir = _SCRATCH
 
 _CI = pathlib.Path(__file__).resolve().parents[3] / ".ci" / "rediacc_ci"
 
