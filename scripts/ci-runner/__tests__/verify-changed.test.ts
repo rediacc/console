@@ -111,6 +111,22 @@ check(
     ?.includes("npm run check:ci-settings-ui-lint-exclusions") === true,
 );
 
+const locale = planSteps(
+  ["private/account/web/src/i18n/locales/de/common.json"],
+  exists,
+);
+check(
+  "an account locale catalog plans the i18n vitest step instead of nothing (control: it was VACUOUS)",
+  locale.length === 1 &&
+    locale[0].kind === "vitest" &&
+    locale[0].label.includes("src/i18n"),
+);
+check(
+  "a www or cli json is still not a locale catalog step",
+  planSteps(["packages/www/src/i18n/translations/en.json"], exists).length ===
+    0,
+);
+
 check(
   "py file: one pytest step, no typecheck",
   JSON.stringify(kinds([".ci/rediacc_ci/x.py"])) === JSON.stringify(["pytest"]),

@@ -55,6 +55,10 @@ export type GateReaders = ReadonlyMap<string, readonly string[]>;
 /** Only a config under this prefix maps to its reader gates: a root file such as package.json is read by hundreds of gates, which is not a unit's check. */
 const GATE_CONFIG_PREFIX = '.ci/config/';
 
+/** An account portal locale catalog: JSON no tsconfig includes, so it needs its own step (the i18n tests that read the catalogs). */
+const ACCOUNT_LOCALE_RE = /^private\/account\/web\/src\/i18n\/locales\/.+\.json$/;
+const ACCOUNT_WEB = 'private/account/web';
+
 const TS_RE = /\.(ts|tsx|mts)$/;
 const TEST_RE = /\.test\.(ts|tsx)$/;
 /** A tsconfig or a package manifest changes how its project typechecks as surely as a source file does. */
@@ -239,10 +243,12 @@ export function planSteps(
   const related = new Map<string, Set<string>>();
   const touched = new Set<string>();
   let anyPy = false;
+  let anyAccountLocale = false;
   for (const file of [...changed].sort((a, b) => a.localeCompare(b))) {
     if (file.endsWith('.py')) anyPy = true;
     if (file.startsWith(GATE_CONFIG_PREFIX) && exists(file))
       for (const run of readers.get(file) ?? []) gates.add(run);
+    if (ACCOUNT_LOCALE_RE.test(file)) anyAccountLocale = true;
     const project = projectOf(file);
     if (project && (TS_RE.test(file) || PROJECT_CONFIG_RE.test(file))) touched.add(project.config);
     const pkg = VITEST_PACKAGES.find((p) => file.startsWith(`${p}/`));
@@ -269,6 +275,13 @@ export function planSteps(
       label: `vitest related ${pkg} (${[...files].join(' ')})`,
       cwd: pkg,
       args: ['vitest', 'related', '--run', '--passWithNoTests', '--reporter=dot', ...files],
+    });
+  if (anyAccountLocale)
+    steps.push({
+      kind: 'vitest',
+      label: `vitest ${ACCOUNT_WEB} (src/i18n, locale catalogs)`,
+      cwd: ACCOUNT_WEB,
+      args: ['vitest', 'run', '--reporter=dot', 'src/i18n'],
     });
   if (anyPy) steps.push({ kind: 'pytest', label: 'pytest (pytest_impact selection)' });
   const hook = hookScriptsFor(changed, hooks);
