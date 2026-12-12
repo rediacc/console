@@ -37,12 +37,6 @@
       "reason": "BLOCKER: an incident publishes at most three stages (early_warning, notification, final per the stage union in web/src/api/types.ts), one card each"
     },
     {
-      "file": "pages/Subscription.tsx",
-      "site": "Subscription <table> rows:fixed",
-      "kind": "bounded",
-      "reason": "BLOCKER: a key and value table over a literal array of the subscription's own fields; its row count is the length of that literal"
-    },
-    {
       "file": "pages/Team.tsx",
       "site": "Team nonOwnerMembers.map",
       "kind": "debt",
@@ -407,30 +401,6 @@
       "site": "ResultTable <table> rows:fixed",
       "kind": "debt",
       "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-ME of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
-    },
-    {
-      "file": "components/ai-credits/CreditUsageTable.tsx",
-      "site": "CreditUsageTable <table> rows:fixed",
-      "kind": "debt",
-      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-MB of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
-    },
-    {
-      "file": "components/ai-credits/LotsTable.tsx",
-      "site": "LotsTable <table> rows:fixed",
-      "kind": "debt",
-      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-MB of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
-    },
-    {
-      "file": "components/ai-credits/RecentCallsTable.tsx",
-      "site": "RecentCallsTable <table> rows:fixed",
-      "kind": "debt",
-      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-MB of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
-    },
-    {
-      "file": "components/ai-credits/UsageSumsTable.tsx",
-      "site": "UsageSumsTable <table> rows:fixed",
-      "kind": "debt",
-      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-MB of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
     },
     {
       "file": "components/config/ApproverList.tsx",
