@@ -245,3 +245,37 @@ def test_the_stop_segment_routes_the_block_to_vadd_and_the_note_to_the_queue():
     assert keyed("vadd", "commit-review"), "the block rides vadd under `commit-review`"
     assert keyed("outq_add", "commit-review-note"), "the note rides the advisory queue"
     assert not keyed("vadd", "commit-review-note")
+
+
+def _twins(repo):
+    """W on a side branch and X on BRANCH carry one change: X is W rewritten by a rebase. Returns (W, X)."""
+    _git(repo, "checkout", "-q", "-b", "side")
+    _git(repo, "branch", "-q", "-f", "keep")
+    w = _commit(repo, "feat: change b", text="a = 1\nb = 9\n")
+    _git(repo, "checkout", "-q", BRANCH)
+    x = _commit(repo, "feat: change b again", text="a = 1\nb = 9\n")
+    assert w != x
+    return w, x
+
+
+def test_a_trailer_naming_the_pre_rewrite_twin_covers_the_new_finding(repo):
+    """Finding X.1 raised on the rewritten commit is named by `Fixes-Review: W.1` of an unlanded lease commit (item e3e5d916)."""
+    w, x = _twins(repo)
+    tree = _lease(repo, "w1")
+    sha = _commit(
+        tree, "fix(x): g\n\nFixes-Review: %s.1\nPR-TASK: 1" % w[:8], rel="g.py", text="g\n"
+    )
+    fid = "%s.1" % x[:8]
+    got = W.review_fixes(repo, [fid])
+    assert got == {fid: {"lease": "w1", "repo": ".", "sha": sha, "owner": ME, "path": str(tree)}}
+
+
+def test_control_a_twin_trailer_with_another_finding_index_or_a_different_commit_is_no_fix(repo):
+    w, x = _twins(repo)
+    tree = _lease(repo, "w1")
+    _commit(tree, "fix(x): g\n\nFixes-Review: %s.2" % w[:8], rel="g.py", text="g\n")
+    assert W.review_fixes(repo, ["%s.1" % x[:8]]) == {}
+    other = _git(repo, "rev-parse", "keep")
+    tree2 = _lease(repo, "w2")
+    _commit(tree2, "fix(x): h\n\nFixes-Review: %s.1" % other[:8], rel="h.py", text="h\n")
+    assert W.review_fixes(repo, ["%s.1" % x[:8]]) == {}

@@ -1330,6 +1330,35 @@ def _names_finding(message, finding_id):
     )
 
 
+_FIXES_REVIEW_ID = re.compile(r"Fixes-Review:[ \t]*`?#?([0-9a-f]{8})\.(\d+)")
+
+
+def _names_twin_finding(tree, message, finding_id):
+    """True when `message` carries a `Fixes-Review: <old>.<n>` trailer whose `<old>` commit is the pre-rewrite twin of the commit `finding_id` (`<new>.<n>`) reviews: a refresh or a hand-resolved rebase rewrote `<old>` into `<new>`, the review queue raised the same finding again under the new id, and the fix still names the old one. The twin is the same patch (`git patch-id --stable`) or a rewrite that keeps the author, date, subject and files and holds every changed line (`rewritten_twins`); an `<old>` that no longer resolves in the tree is no twin."""
+    new, _, index = finding_id.partition(".")
+    if not index:
+        return False
+    for old, n in _FIXES_REVIEW_ID.findall(message):
+        if n != index or old == new:
+            continue
+        old_sha = _git(tree, "rev-parse", "--verify", "-q", old + "^{commit}")
+        new_sha = _git(tree, "rev-parse", "--verify", "-q", new + "^{commit}")
+        if not old_sha or not new_sha:
+            continue
+        old_sha, new_sha = old_sha.strip(), new_sha.strip()
+        if (
+            old_sha == new_sha
+            or _git(tree, "merge-base", "--is-ancestor", old_sha, new_sha) is not None
+        ):
+            continue  # an ancestor is history, never a rewrite of the commit
+        pid = _patch_id(tree, old_sha + "^", old_sha)
+        if pid and pid == _patch_id(tree, new_sha + "^", new_sha):
+            return True
+        if old_sha in (rewritten_twins(tree, [old_sha], new_sha) or ()):
+            return True
+    return False
+
+
 def review_fixes(root, finding_ids, items=(), failures=None):
     """{finding id: {"lease", "repo", "sha", "owner", "path"}} for each of `finding_ids` (per-commit review finding ids) that a commit of an UNLANDED lease names, in a `Fixes-Review: <id>` trailer or anywhere in its message. The first lease in id order wins, and within it the oldest commit.
 
@@ -1370,11 +1399,20 @@ def review_fixes(root, finding_ids, items=(), failures=None):
             if text is None:
                 continue
             named: dict[str, str] = {}
+            entries = []
             for entry in text.split("\x1e"):
                 sha, _, message = entry.strip().partition("\x1f")
+                entries.append((sha, message))
                 for fid in wanted:
                     if sha and fid not in out and fid not in named and _names_finding(message, fid):
                         named[fid] = sha
+            for fid in wanted:
+                if fid in out or fid in named:
+                    continue
+                for sha, message in entries:
+                    if sha and _names_twin_finding(row["path"], message, fid):
+                        named[fid] = sha
+                        break
             if not named:
                 continue
             left = unlanded_commits(row["path"], row["head"], pin, tip, base.get(repo, ""))
