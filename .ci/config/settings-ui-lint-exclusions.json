@@ -409,11 +409,6 @@
     },
     {
       "plugin": "no-raw-checkbox",
-      "file": "private/account/web/src/components/AgentGrantFields.tsx",
-      "reason": "BLOCKER: still renders a raw checkbox (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-MD (batch D) migrates it and deletes this entry with its biome.json exclusion."
-    },
-    {
-      "plugin": "no-raw-checkbox",
       "file": "private/account/web/src/components/AttestationModal.tsx",
       "reason": "BLOCKER: still renders a raw checkbox (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
     },
@@ -484,11 +479,6 @@
     },
     {
       "plugin": "no-raw-checkbox",
-      "file": "private/account/web/src/pages/ApiTokens.tsx",
-      "reason": "BLOCKER: still renders a raw checkbox (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-MD (batch D) migrates it and deletes this entry with its biome.json exclusion."
-    },
-    {
-      "plugin": "no-raw-checkbox",
       "file": "private/account/web/src/pages/ConfigMembers.tsx",
       "reason": "BLOCKER: still renders a raw checkbox (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
     },
@@ -529,11 +519,6 @@
     },
     {
       "plugin": "no-raw-select",
-      "file": "private/account/web/src/components/AgentGrantFields.tsx",
-      "reason": "BLOCKER: still renders a raw <select> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-MD (batch D) migrates it and deletes this entry with its biome.json exclusion."
-    },
-    {
-      "plugin": "no-raw-select",
       "file": "private/account/web/src/components/AttestationModal.tsx",
       "reason": "BLOCKER: still renders a raw <select> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
     },
@@ -541,11 +526,6 @@
       "plugin": "no-raw-select",
       "file": "private/account/web/src/components/EligibilityCard.tsx",
       "reason": "BLOCKER: still renders a raw <select> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-MB (batch B) migrates it and deletes this entry with its biome.json exclusion."
-    },
-    {
-      "plugin": "no-raw-select",
-      "file": "private/account/web/src/components/agent-grants/UnattendedAccess.tsx",
-      "reason": "BLOCKER: still renders a raw <select> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-MD (batch D) migrates it and deletes this entry with its biome.json exclusion."
     },
     {
       "plugin": "no-raw-select",
@@ -576,16 +556,6 @@
       "plugin": "no-raw-select",
       "file": "private/account/web/src/components/config-editor/fields.tsx",
       "reason": "BLOCKER: still renders a raw <select> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
-    },
-    {
-      "plugin": "no-raw-select",
-      "file": "private/account/web/src/components/config/ConfigOrgSettings.tsx",
-      "reason": "BLOCKER: still renders a raw <select> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-MD (batch D) migrates it and deletes this entry with its biome.json exclusion."
-    },
-    {
-      "plugin": "no-raw-select",
-      "file": "private/account/web/src/components/config/ConfigSessionSettings.tsx",
-      "reason": "BLOCKER: still renders a raw <select> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-MD (batch D) migrates it and deletes this entry with its biome.json exclusion."
     },
     {
       "plugin": "no-raw-select",
@@ -626,11 +596,6 @@
       "plugin": "no-raw-select",
       "file": "private/account/web/src/pages/Activity.tsx",
       "reason": "BLOCKER: still renders a raw <select> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
-    },
-    {
-      "plugin": "no-raw-select",
-      "file": "private/account/web/src/pages/ApiTokens.tsx",
-      "reason": "BLOCKER: still renders a raw <select> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-MD (batch D) migrates it and deletes this entry with its biome.json exclusion."
     },
     {
       "plugin": "no-raw-select",

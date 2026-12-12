@@ -379,12 +379,6 @@
       "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-ME of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
     },
     {
-      "file": "components/agent-grants/UnattendedAccess.tsx",
-      "site": "UnattendedAccess rows.map",
-      "kind": "debt",
-      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-MD of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
-    },
-    {
       "file": "components/ai/chat/SessionRunsPanel.tsx",
       "site": "SessionRunsPanel families.map",
       "kind": "debt",
