@@ -960,5 +960,27 @@ for label, want_twin in (("recut-twin-state", True), ("recut-none-state", False)
         (1, 0) if want_twin else (0, 1),
     )
 
+# A failed git read is "cannot tell", never "no copy": the finding stays blocking (review a29853a9.1).
+_real_git = R.git
+
+
+def _failing_twin_log(repo_arg, *args, **kw):
+    if any(a.startswith("--grep=") and "cherry picked" not in a for a in args):
+        return 1, ""
+    return _real_git(repo_arg, *args, **kw)
+
+
+R.git = _failing_twin_log
+try:
+    repo, reviewed, _fix = recut_fixture("recut-gitfail", False)
+    st = R.branch_state(str(repo), BRANCH, cfg=dict(R.load_config(str(repo)), block_at="medium"))
+finally:
+    R.git = _real_git
+control(
+    "a failing git log in the twin lookup keeps the finding blocking",
+    (len(st["blocking"]), len(st["absent"])),
+    (1, 0),
+)
+
 print("%d control(s), %d failed" % (Tally.count, Tally.fails))
 sys.exit(1 if Tally.fails else 0)

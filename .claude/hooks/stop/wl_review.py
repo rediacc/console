@@ -3636,12 +3636,13 @@ def _stripped_message(message):
 
 
 def _recut_twins(repo, sha, rng):
-    """The commits of `rng` that are a lease refresh's re-cut of the reviewed commit `sha`: the same message once the lines a landing stamps are set aside (so the subject, the PR-TASK and the Plan-Box trailers all match), carrying the landing's `Lease:` trailer, though the sha and the patch-id differ. [] when the reviewed commit cannot be read or no commit of the range matches.
+    """The commits of `rng` that are a lease refresh's re-cut of the reviewed commit `sha`: the same message once the lines a landing stamps are set aside (so the subject, the PR-TASK and the Plan-Box trailers all match), carrying the landing's `Lease:` trailer, though the sha and the patch-id differ. [] when no commit of the range matches; a git read that fails raises ValueError, which `_work_absent` reads as "cannot tell".
 
     A refresh rebases the lease's commits onto the live tip, which can change a patch-id, and `land` then cherry-picks the re-cut commit with a cherry-pick line naming the re-cut sha, not the reviewed one. Without this reading the Stop hook's open-finding check and `--review-mark` disagreed (a55a2a9d.1, 2026-12-12): one listed the finding, the other refused it as "not on this branch"."""
     rc, message = git(repo, "show", "-s", "--format=%B", sha)
     if rc != 0:
-        return []
+        # A failed read is no empty answer: [] would read as "no copy", and the finding would leave the blocking list (review a29853a9.1).
+        raise ValueError("git show of %s failed in %s (exit %s)" % (sha[:12], repo, rc))
     want = _stripped_message(message)
     subject = want.split("\n", 1)[0]
     if not subject:
@@ -3650,7 +3651,9 @@ def _recut_twins(repo, sha, rng):
         repo, "log", "--format=%H%x1f%B%x1e", "--fixed-strings", "--grep=%s" % subject, rng
     )
     if rc != 0:
-        return []
+        raise ValueError(
+            "git log --grep for the re-cut twin of %s failed in %s (exit %s)" % (sha[:12], repo, rc)
+        )
     twins = []
     for record in out.split("\x1e"):
         c, _, body = record.strip("\n").partition("\x1f")
