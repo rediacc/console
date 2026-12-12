@@ -24,7 +24,7 @@ STOP = _REAL.parent
 _CI = _REAL.parents[3] / ".ci" / "rediacc_ci"
 ME = "cafe0000"
 SID = ME + "-0000-4000-8000-000000000000"
-FLOOR = 81
+FLOOR = 82
 
 
 def _by_file(name):
@@ -633,6 +633,20 @@ def case_control_no_hold_still_refuses():
     )
     check(
         "R2 control: a lease with no hold refuses even with retirement evidence",
+        refused(done, "cafe0000-1") or tail(done),
+        True,
+    )
+
+
+def case_control_never_hold_without_reason_refuses():
+    fx, _sha = _never_fx("never-no-reason")
+    fx.hold("cafe0000-1", never=True, reason="")
+    item = fx.seed("land cafe0000-1", workers=["land:cafe0000-1"])
+    done = fx.tick(
+        item, "superseded, never held, exit 0 never-land:cafe0000-1 nocommit:no-tracked-change"
+    )
+    check(
+        "R2 control: a never hold with an empty reason refuses even with retirement evidence",
         refused(done, "cafe0000-1") or tail(done),
         True,
     )
@@ -1275,6 +1289,7 @@ CASES = [
     case_never_land_bare,
     case_never_land_bare_with_reason_and_retirement_evidence,
     case_control_no_hold_still_refuses,
+    case_control_never_hold_without_reason_refuses,
     case_never_land_no_token,
     case_never_land_supersedes,
     case_never_land_dropped,

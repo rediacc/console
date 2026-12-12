@@ -5,7 +5,7 @@ THE INCIDENT. Six worklist items leased `worker:land:<lease>` were hand-ticked "
 THE RULINGS, and where each is enforced here:
 
     R1  Records decide. An item bound to a lease closes only when the landing records show every commit of that lease landed, whatever the note says. The bound leases are every `land:<id>` in the item's lease history (`lease_workers`, wl_store), so a release before the tick, or a re-lease to the lead, still binds. `count` reads them; `tick_refusal` refuses.
-    R2  Never-land. A bound lease that will never land closes the item only with a `never-land:<lease>` token AND one of: a never hold whose `--by` names a lease that itself passes R1 (or an ASKED: the transcript verifies), a verified ASKED: in the evidence, a landed commit carrying `Supersedes-Lease: <lease>`, or superseded-ledger `dropped` rows covering every unlanded commit. A `--never` hold without `--by` admits only with its written reason and evidence saying `held never`. `never_land`.
+    R2  Never-land. A bound lease that will never land closes the item only with a `never-land:<lease>` token AND one of: a never hold whose `--by` names a lease that itself passes R1 (or an ASKED: the transcript verifies), a verified ASKED: in the evidence, a landed commit carrying `Supersedes-Lease: <lease>`, or superseded-ledger `dropped` rows covering every unlanded commit. A `--never` hold without `--by` admits only with its written reason and evidence saying `held never` or `never held` (hyphen or space). `never_land`.
     R3  Gone lease. A lease with no tree and no pin left closes its item only with a trace: a `Lease: <id>` trailer commit on the live tip of the console or a submodule, a superseded-ledger row naming the lease, or a gc `rediacc-lease-collected.jsonl` row (written under the git common dir by the lease collector from 2026-12-08). No trace refuses; a verified ASKED: is the exit. `trace`.
     R4  Scope. `--plan-tick` refuses a box IN-FLIGHT in a lease that holds unlanded commits unless that lease is held never-land with a superseder R2 admits (`--never --by` naming a lease that passes R1, a landed `commit:<sha>` or an `ASKED:` ruling; a bare `--never`, an unlanded superseder or a `do not land` reason alone admits nothing) (`plantick_refusal`, called from wl_planrec.plan_tick), and the Stop hook lists every ticked item of the session whose bound lease still holds unlanded commits (`audit`), so each gets a new open item.
 
@@ -437,7 +437,7 @@ class Reader:
             return True, ""
         elif hold.get("never"):
             why.append(
-                "its never hold names no superseder: a bare --never admits nothing unless the evidence says `held never`, so name it with "
+                "its never hold names no superseder: a bare --never admits nothing unless the evidence says `held never` or `never held`, so name it with "
                 "./run.sh worktree hold %s --never --by <lease|ASKED:...> --reason <why>" % lease_id
             )
         if ASKED_RE.search(text or "") and asked(text):
