@@ -4,7 +4,7 @@ THE REGISTRY. `tiers.live.checks` in `.ci/config/proof-tiers.json` maps a check 
 
 THE ARGV IS JUDGED AT THE ROW'S OWN TREE. An argv is a function of three files: the map's `tiers.live` block, `.ci/config/well-known.env` (the `origin_wk` values) and `regions.json` (a regional bench). A later commit may legitimately move any of them (PLAN-multi-region-bench M1 moved WK_BENCH_ORIGIN to bench-eu), and a receipt is a fact about the run it recorded, so with a `root` `validate_row` reads those three files from the row's tree (`sources_at`; the head successor's tree when a rebase took the row's tree, as for the inputs digest), takes the check's steps, targets and machines from that registry (`check_at`) and expands against it. A row whose argv was not the registry's argv at its own tree is still refused, and a tree that lacks the registry, or holds one that does not parse, refuses the row naming the file. Everything else about the check (its id, surfaces, deploy kind, rc) is still judged against the registry of today. Without a `root` there is no tree to read, and the argv is judged against the checkout's registry.
 
-DEPLOY KINDS. `bench-cache`: the version `rediacc_ci.ops.deploy_bench` recorded in `.ci/cache/live-deploys/bench-eu.json`, confirmed serving 100% through wrangler at check time (a uuid). `bench-proxy-cache`: the same for the bench proxy, the version `rediacc_ci.deploy.deploy_proxy --target bench` recorded in `.ci/cache/live-deploys/proxy-bench-eu.json` after its smoke passed, confirmed serving 100% on proxy-bench through wrangler (a uuid). `renet-hash`: the renet binary built from the head's renet pointer, confirmed byte for byte on each machine (`renet:<vcs.revision>@sha256:<64 hex>`). `tree`: a CLI run from the clean head tree itself (`cli:<head>`). `tooling`: the Enterprise tooling of the clean head tree drives bench itself (the enterprise proofs stop or cut a bench signer, then start it again through `deploy_signer`'s own deploy), so the run is its own deploy and its rc its confirmation (`tooling:<head>`). `unrecorded`: nothing records which head the deployed version was cut from, so no run of that check can confirm a deploy and none is VERIFIED.
+DEPLOY KINDS. `bench-cache`: the version `rediacc_ci.ops.deploy_bench` recorded in `.ci/cache/live-deploys/bench-eu.json`, confirmed serving 100% through wrangler at check time (a uuid). `bench-proxy-cache`: the same for the bench proxy, the version `rediacc_ci.deploy.deploy_proxy --target bench` recorded in `.ci/cache/live-deploys/proxy-bench-eu.json` after its smoke passed, confirmed serving 100% on proxy-bench through wrangler (a uuid). `renet-hash`: the renet binary built from the head's renet pointer, confirmed byte for byte on each machine (`renet:<vcs.revision>@sha256:<64 hex>`). `tree`: a CLI run from the clean head tree itself (`cli:<head>`). `tooling`: the Enterprise tooling of the clean head tree drives bench itself (the enterprise proofs stop or cut a bench signer, then start it again through `deploy_signer`'s own deploy), so the run is its own deploy and its rc its confirmation (`tooling:<head>`). `bench-www-cache`: the version `rediacc_ci.deploy.deploy_www --target bench` recorded in `.ci/cache/live-deploys/www-bench-eu.json` after its deploy and pepper push, confirmed serving 100% on www-bench through wrangler (a uuid); `{www_origin}` is the `www.` host beside the bench origin. `unrecorded`: nothing records which head the deployed version was cut from, so no run of that check can confirm a deploy and none is VERIFIED.
 
 RECORDED DEPLOYS ADMIT BY ANCESTRY PLUS DIGEST (agent/plans/PLAN-proof-tree.md D3). `admit_deploy_record` is the one rule for a bench-cache or bench-proxy-cache record: clean by `receipt.identity_refusal`, cut from the head or an ancestor of it, and carrying the head's `inputs` digest over the kind's `DEPLOY_RECORD_SURFACES`. The recorder (`live_proof._cache_record`) and the readiness probe (`wl_boxready.bench_at_branch`) both call it. A row of such a deploy may name a `deployed_head` that is not its head only with `deploy.inputs`; `validate_row` with a `root` recomputes that digest at the row's tree and re-proves the ancestry (`_deploy_git_problems`), and judges the envelope's identity rules without the deploy body, which `_deploy_problems` owns. Every other deploy kind stays exact-head.
 
@@ -45,11 +45,20 @@ EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*")
 DEFAULT_TIMEOUT_S = 600
 BENCH_CACHE = "bench-cache"
 BENCH_PROXY_CACHE = "bench-proxy-cache"
+BENCH_WWW_CACHE = "bench-www-cache"
 RENET_HASH = "renet-hash"
 TREE = "tree"
 TOOLING = "tooling"
 UNRECORDED = "unrecorded"
-DEPLOY_KINDS = (BENCH_CACHE, BENCH_PROXY_CACHE, RENET_HASH, TREE, TOOLING, UNRECORDED)
+DEPLOY_KINDS = (
+    BENCH_CACHE,
+    BENCH_PROXY_CACHE,
+    BENCH_WWW_CACHE,
+    RENET_HASH,
+    TREE,
+    TOOLING,
+    UNRECORDED,
+)
 EXPECT_RC = "rc"
 EXPECT_STALE_BINARY_EMPTY = "stale-binary-empty"
 EXPECT_RENET_HASH = "renet-hash"
@@ -66,6 +75,7 @@ _UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f
 VERSION_RES = {
     BENCH_CACHE: _UUID_RE,
     BENCH_PROXY_CACHE: _UUID_RE,
+    BENCH_WWW_CACHE: _UUID_RE,
     RENET_HASH: re.compile(r"^renet:[0-9a-f]{40}@sha256:[0-9a-f]{64}$"),
     TREE: re.compile(r"^cli:[0-9a-f]{40}([0-9a-f]{24})?$"),
     TOOLING: re.compile(r"^tooling:[0-9a-f]{40}([0-9a-f]{24})?$"),
@@ -73,6 +83,7 @@ VERSION_RES = {
 DEPLOY_SURFACE = {
     BENCH_CACHE: "account",
     BENCH_PROXY_CACHE: "proxy",
+    BENCH_WWW_CACHE: "www",
     RENET_HASH: "renet",
     TREE: "cli",
     TOOLING: "enterprise",
@@ -82,6 +93,7 @@ DEPLOY_SURFACE = {
 DEPLOY_RECORD_SURFACES = {
     BENCH_CACHE: ("account", "account-worker"),
     BENCH_PROXY_CACHE: ("proxy", "cli"),
+    BENCH_WWW_CACHE: ("www",),
 }
 # The codes `admit_deploy_record` answers: two admissions, then its own refusals beside `receipt`'s identity codes.
 ADMIT_HEAD = "head"
@@ -92,7 +104,9 @@ RECORD_SURFACES = "surfaces-differ"
 RECORD_INPUTS_MOVED = "inputs-moved"
 RECORD_UNKNOWN = "unknown"
 _PLACEHOLDER = re.compile(r"\{([^{}]*)\}")
-_TARGET_KEYS = ("origin", "config")
+_TARGET_KEYS = ("origin", "config", "www_origin")
+# The bench www Worker answers on `www.` plus the bench account host (`www.bench-eu.rediacc.cloud` beside `bench-eu.rediacc.cloud`), so `{www_origin}` is derived from `origin`, never stored.
+_WWW_LABEL = "www."
 # The operator answer a waived ladder carries (`live_proof record --vm-waived`); the minute shape `release.local_gates.ASKED_RE` spells.
 WAIVED_RE = re.compile(r"ASKED:\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z")
 # A target's origin is stored as a well-known key (`origin_wk`), never as a literal URL, so check:ci-literal-sources keeps one definition of each origin in .ci/config/well-known.env.
@@ -326,7 +340,15 @@ def resolve_target(
         if not (isinstance(key, str) and key in values):
             raise RegistryError(f"{where}.{_ORIGIN_WK} {key!r} is not a key of {WK.REGISTRY_REL}")
         out["origin"] = values[key]
+    _add_www_origin(out)
     return out
+
+
+def _add_www_origin(entry: dict[str, Any]) -> None:
+    """`entry["www_origin"]`: the `www.` host beside `entry["origin"]`, when the entry has an https origin."""
+    origin = entry.get("origin")
+    if isinstance(origin, str) and origin.startswith("https://"):
+        entry["www_origin"] = "https://" + _WWW_LABEL + origin[len("https://") :]
 
 
 def _live_targets(live: dict[str, Any], well_known: dict[str, str] | None) -> dict[str, Any]:
@@ -426,6 +448,7 @@ def target_entry(
         bench = bench_object(str(region)) if sources is None else _bench_in(str(region), sources)
         out["origin"] = "https://" + bench["host"]
         out["config"] = bench["config"]
+        _add_www_origin(out)
     return out
 
 

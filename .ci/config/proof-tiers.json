@@ -462,7 +462,7 @@
           ]
         },
         "www-local": {
-          "what": "the site built and served from this tree (no bench www Worker exists yet; see tiers.live.checks.www-smoke)",
+          "what": "the site built and served from this tree (the bench www Worker is checked by tiers.live.checks.www-smoke)",
           "run": ["cd packages/www && npm run build && npm run preview"]
         },
         "win-check": {
@@ -528,10 +528,10 @@
         "www-smoke": {
           "targets": ["bench"],
           "surfaces": ["www"],
-          "deploy": "unrecorded",
-          "what": "the bench www Worker (www-bench at www.bench-eu.rediacc.cloud, workers/www/wrangler.bench-eu.toml, deployed by `deploy_www --target bench`, which records the www-bench deploy) exists, but no deploy kind reads that record yet (live_tier.DEPLOY_KINDS has bench-cache and bench-proxy-cache for the account and proxy Workers only), so no deploy identity ties a served version to a console head: every run is NOT_VERIFIED not-live and writes no row; it meets LP7's coverage rule and cannot close a box until a bench-www deploy kind and a www origin are added",
+          "deploy": "bench-www-cache",
+          "what": "the bench www Worker (www-bench at www.bench-eu.rediacc.cloud, workers/www/wrangler.bench-eu.toml) serves a version `deploy_www --target bench` recorded in `.ci/cache/live-deploys/www-bench-eu.json` (cut from a head whose www surface equals this head's), confirmed serving 100% through wrangler, and its root answers",
           "steps": [
-            {"id": "root", "argv": ["curl", "-fsS", "--max-time", "30", "{origin}/"]}
+            {"id": "root", "argv": ["curl", "-fsS", "--max-time", "30", "{www_origin}/"]}
           ]
         },
         "renet-live": {

@@ -72,6 +72,14 @@ def _fixture(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, calls: lis
         return fn()
 
     monkeypatch.setattr(port.deploy_record, "record_www_deploy", record)
+    monkeypatch.setattr(port, "bench_built_identity", lambda _root: {"inputs": "built"})
+    monkeypatch.setattr(
+        port,
+        "_record_bench",
+        lambda _root, _dir, config, built: (
+            cast("Any", calls).append(("live-record", config, built)) or 0
+        ),
+    )
     monkeypatch.setenv("CLOUDFLARE_API_TOKEN", "tok-fixture")
     monkeypatch.setenv("CLOUDFLARE_ACCOUNT_ID", "acct-fixture")
     monkeypatch.chdir(tmp_path)
@@ -86,6 +94,54 @@ def test_target_bench_deploys_the_bench_config_and_records_www_bench(
     assert calls[0] == ("record", "wrangler.bench-eu.toml", "www-bench")
     assert ("run", port.production_deploy_argv("wrangler.bench-eu.toml")) in calls
     assert ("pepper", "wrangler.bench-eu.toml") in calls
+    assert calls[-1] == ("live-record", "wrangler.bench-eu.toml", {"inputs": "built"}), (
+        "the live-proof record is written after the deploy and the pepper push"
+    )
+
+
+def test_a_failed_bench_deploy_writes_no_live_proof_record(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls: list = []
+    _fixture(tmp_path, monkeypatch, calls)
+    monkeypatch.setattr(port, "_run", lambda _argv: 7)
+    assert port.main(["--target", "bench"]) == 7
+    assert not any(c[0] == "live-record" for c in calls)
+
+
+def test_production_deploy_writes_no_live_proof_record(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls: list = []
+    _fixture(tmp_path, monkeypatch, calls)
+    assert port.main([]) == 0
+    assert not any(c[0] == "live-record" for c in calls)
+
+
+def test_the_live_proof_record_carries_the_serving_version_and_the_built_identity(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    built = {"head": "h" * 40, "inputs": "i1", "dirty": False, "worktree_inputs": "w1"}
+    monkeypatch.setattr(port, "bench_built_identity", lambda _root: dict(built))
+    record = port.record_bench_version(tmp_path, port.BENCH_CONFIG, built, "ABCD-1", "www-bench")
+    on_disk = __import__("json").loads(
+        tmp_path.joinpath(*port.BENCH_VERSION_RECORD).read_text(encoding="utf-8")
+    )
+    assert on_disk == record
+    assert record["version_id"] == "abcd-1"
+    assert record["worker"] == "www-bench"
+    assert record["head"] == "h" * 40
+    assert "worktree_inputs" not in record
+
+
+def test_a_www_input_that_moved_during_the_deploy_writes_no_record(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    built = {"head": "h" * 40, "inputs": "i1", "worktree_inputs": "w1"}
+    monkeypatch.setattr(port, "bench_built_identity", lambda _root: {**built, "inputs": "i2"})
+    with pytest.raises(RuntimeError, match="moved during the deploy"):
+        port.record_bench_version(tmp_path, port.BENCH_CONFIG, built, "abcd-1", "www-bench")
+    assert not tmp_path.joinpath(*port.BENCH_VERSION_RECORD).exists()
 
 
 def test_no_target_still_deploys_production_with_no_config_flag(

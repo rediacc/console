@@ -1196,6 +1196,17 @@ def test_the_ladder_reads_the_main_checkouts_receipt_into_the_proof_tree(tmp_pat
     assert not proof_cycle.vm_tier.receipt_dir(other).exists()
 
 
+def test_a_bench_www_box_is_judged_by_its_record_not_held_at_preflight(repo):
+    """RED before the bench-www-cache kind: www-smoke was `unrecorded`, so the preflight held every box of it. A box of the recorded kind reaches the live lane."""
+    box = proof_cycle.LiveBox(PLAN_A, "aaaa0004", "bench", "www-smoke", None, "bench-www-cache")
+    fake = Fake(repo.parent / "console-proof", boxes=(*ALL, box))
+    rc, out = cycle(repo, fake, targets=["bench", "hostinger"])
+    assert rc == 0, out
+    assert ("record", "bench", "aaaa0004") in fake.calls
+    preflight = next(line for line in out if line.startswith("step preflight"))
+    assert "held" not in preflight or "www-smoke" not in preflight
+
+
 def test_a_box_whose_check_records_no_deploy_is_held_not_run(repo):
     fake = Fake(repo.parent / "console-proof", boxes=(*ALL, WWW_BOX))
     rc, out = cycle(repo, fake, targets=["bench", "hostinger"])

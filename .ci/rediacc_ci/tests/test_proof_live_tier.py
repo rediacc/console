@@ -142,20 +142,29 @@ def test_the_committed_registry_parses_with_fixed_argv_only() -> None:
     for check in checks.values():
         for step in check.steps:
             assert step.argv[0] not in LT.REFUSED_PROGRAMS
-            assert LT._placeholders(step.argv) <= {"origin", "config", "machine"}
+            assert LT._placeholders(step.argv) <= {"origin", "config", "machine", "www_origin"}
     assert checks["renet-live"].per_machine
     assert checks["renet-live"].deploy == LT.RENET_HASH
     assert checks["account-smoke"].deploy == LT.BENCH_CACHE
 
 
-def test_the_only_www_check_is_unrecorded() -> None:
-    """www has no bench deployment (workers/www carries wrangler.toml and wrangler.edge.toml only), so the one check covering it, www-smoke, is `unrecorded`: it meets LP7's coverage rule and writes no VERIFIED row, so it can never close a box until a bench www deploy is recorded."""
+def test_the_only_www_check_is_recorded_by_the_bench_www_deploy() -> None:
+    """www-smoke reads the record `deploy_www --target bench` writes, so a run of it can be VERIFIED; its root step aims at the `www.` host beside the bench origin, not at the account server's apex."""
     covering = {cid: c for cid, c in LT.registry().items() if "www" in c.surfaces}
     assert set(covering) == {"www-smoke"}
     www = covering["www-smoke"]
-    assert www.deploy == LT.UNRECORDED
+    assert www.deploy == LT.BENCH_WWW_CACHE
     assert www.surfaces == {"www"}
     assert tuple(www.targets) == ("bench",)
+    assert LT.DEPLOY_SURFACE[LT.BENCH_WWW_CACHE] == "www"
+    assert LT.DEPLOY_RECORD_SURFACES[LT.BENCH_WWW_CACHE] == ("www",)
+    (run,) = LT.expand(www, "bench")
+    assert run.argv[-1] == "https://www.bench-eu.rediacc.cloud/"
+
+
+def test_the_www_origin_follows_a_regional_bench_host() -> None:
+    entry = LT.target_entry("bench", "eu")
+    assert entry["www_origin"] == "https://www." + entry["origin"][len("https://") :]
 
 
 BROKEN_REGISTRIES: list[tuple[Callable[[dict[str, Any]], object], str]] = [
@@ -507,12 +516,15 @@ def test_a_tree_row_on_a_cli_only_plan_keeps_a_null_ladder() -> None:
 
 
 def test_an_unrecorded_deploy_never_validates() -> None:
+    """The registry holds no `unrecorded` check now, so the www-smoke check with its kind swapped back is the fixture."""
+    checks = LT.registry()
+    checks["www-smoke"] = dataclasses.replace(checks["www-smoke"], deploy=LT.UNRECORDED)
     row = _cli_row()
     row["check"]["id"] = "www-smoke"
-    row["check"]["argv"] = [list(r.argv) for r in LT.expand(LT.registry()["www-smoke"], "bench")]
+    row["check"]["argv"] = [list(r.argv) for r in LT.expand(checks["www-smoke"], "bench")]
     row["surfaces"] = ["www"]
     _reid(row)
-    assert any("identifies no deploy" in p for p in LT.validate_row(row))
+    assert any("identifies no deploy" in p for p in LT.validate_row(row, checks=checks))
 
 
 def _proxy_row(version: str) -> dict[str, Any]:

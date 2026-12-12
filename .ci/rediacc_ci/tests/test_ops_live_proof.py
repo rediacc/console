@@ -19,7 +19,7 @@ from typing import TYPE_CHECKING, Any, cast
 import pytest
 
 from rediacc_ci import paths
-from rediacc_ci.deploy import deploy_proxy, proxy_configs
+from rediacc_ci.deploy import deploy_proxy, deploy_www, proxy_configs
 from rediacc_ci.ops import deploy_bench
 from rediacc_ci.ops import live_proof as LP
 from rediacc_ci.proof import live_tier as LT
@@ -56,6 +56,8 @@ Live-Proof: bench, hostinger -- the fixture proves the recorder end to end
   - Accept: live-proof hostinger renet-live
 - [ ] LP-bench [live] the proxy on bench
   - Accept: live-proof bench proxy-ready
+- [ ] LP-bench [live] the www on bench
+  - Accept: live-proof bench www-smoke
 - [ ] LP-hostinger [live] renet on one alias
   - Accept: live-proof hostinger renet-live machine=hostinger
 - [x] LP-bench [live] an already ticked box
@@ -188,6 +190,7 @@ class Bed:
             "account-smoke": self.sigs["the account on bench"],
             "renet-live": self.sigs["renet on hostinger"],
             "proxy-ready": self.sigs["the proxy on bench"],
+            "www-smoke": self.sigs["the www on bench"],
         }[check]
         return dataclasses.replace(LP.Request(PLAN_REL, box, target, check), **over)
 
@@ -215,6 +218,17 @@ class Bed:
         }
         record.update(over)
         _write(self.root, "/".join(deploy_proxy.BENCH_VERSION_RECORD), json.dumps(record))
+
+    def www_json(self, **over: Any) -> None:
+        record = {
+            "worker": "www-bench",
+            "config": "workers/www/" + deploy_www.BENCH_CONFIG,
+            "version_id": UUID,
+            **R.identity(self.root, deploy_www.BENCH_RECORD_SURFACES),
+            "at": "2026-10-28T09:00:00Z",
+        }
+        record.update(over)
+        _write(self.root, "/".join(deploy_www.BENCH_VERSION_RECORD), json.dumps(record))
 
     def ledger(self) -> list[dict[str, Any]]:
         return [e.row for e in LT.read_ledger(LT.ledger_path(self.root)) if e.row is not None]
@@ -721,7 +735,7 @@ def _proxy_plan(bed: Bed) -> None:
 
 
 def test_an_unrecorded_deploy_is_never_verified(bed: Bed) -> None:
-    """`unrecorded` stays for any check with no record (www-smoke today); the proxy-ready check with its deploy kind swapped back is the fixture, with a valid proxy record present so only the kind can refuse it."""
+    """`unrecorded` stays for any check with no record (none in the registry today); the proxy-ready check with its deploy kind swapped back is the fixture, with a valid proxy record present so only the kind can refuse it."""
     _proxy_plan(bed)
     bed.proxy_json()
     checks = LT.registry()
@@ -737,7 +751,7 @@ def test_an_unrecorded_deploy_is_never_verified(bed: Bed) -> None:
 
 def test_proxy_ready_is_recorded_by_the_bench_proxy_deploy() -> None:
     assert LT.registry()["proxy-ready"].deploy == LT.BENCH_PROXY_CACHE
-    assert LT.registry()["www-smoke"].deploy == LT.UNRECORDED
+    assert LT.registry()["www-smoke"].deploy == LT.BENCH_WWW_CACHE
 
 
 def test_a_proxy_run_reads_the_proxy_record_and_confirms_it_through_wrangler(bed: Bed) -> None:
@@ -762,6 +776,30 @@ def test_a_proxy_run_reads_the_proxy_record_and_confirms_it_through_wrangler(bed
     )
     code, lines = LP.verify(bed.root, PLAN_REL)
     assert code == 0, lines
+
+
+def test_a_www_run_reads_the_www_record_and_confirms_it_through_wrangler(bed: Bed) -> None:
+    """RED before the bench-www-cache kind: www-smoke was `unrecorded`, so no run of it could be VERIFIED."""
+    text = PLAN.replace("private/renet/cmd/**", "private/renet/cmd/**, workers/www/**")
+    _write(bed.root, PLAN_REL, text)
+    _commit(bed.root, "www owns")
+    bed.www_json()
+    out = bed.record(bed.request("www-smoke"), write=True)
+    assert out.status == R.VERIFIED, out.message
+    assert out.row is not None
+    deploy = out.row["deploy"]
+    assert deploy["source"] == LT.BENCH_WWW_CACHE
+    assert deploy["surface"] == "www"
+    assert deploy["worker"] == "www-bench"
+    assert deploy["version_id"] == UUID
+    assert deploy["confirmed_live"] is True
+    assert bed.fake.cwds[-1] == bed.root.joinpath(*deploy_www.WORKER_SUBDIR)
+    assert deploy_www.BENCH_CONFIG in bed.fake.calls[-1]
+    curl = next(c for c in bed.fake.calls if c[0] == "curl")
+    assert curl[-1] == "https://www.bench-eu.rediacc.cloud/"
+    bed.www_json(version_id="not-a-uuid")
+    refused = bed.record(bed.request("www-smoke"))
+    assert refused.status != R.VERIFIED
 
 
 def test_a_moved_bench_proxy_version_refuses_not_live(bed: Bed) -> None:

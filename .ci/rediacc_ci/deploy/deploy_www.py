@@ -107,6 +107,7 @@ import secrets
 import subprocess
 import sys
 import typing
+from datetime import UTC, datetime
 
 from rediacc_ci import log
 from rediacc_ci.core import common, wrangler
@@ -117,6 +118,8 @@ from rediacc_ci.deploy import (
     preview_name,
     preview_signer,
 )
+from rediacc_ci.proof import live_tier, receipt
+from rediacc_ci.proof import surfaces as proof_surfaces
 from rediacc_ci.well_known import APEX_DOMAIN, INFRA_DOMAIN
 
 # This module's own dotted name, the prefix of every diagnostic it prints (the same name `python3 -m` runs it by). A literal, because `__name__` is `__main__` under `-m`.
@@ -134,6 +137,10 @@ PREVIEW_CONFIG = "wrangler.preview.toml"
 BENCH_TARGET = "bench"
 BENCH_CONFIG = "wrangler.bench-eu.toml"
 BENCH_RECORD_TARGET = "www-bench"
+# THE LIVE-PROOF RECORD. A bench deploy whose wrangler deploy and pepper push passed writes `.ci/cache/live-deploys/www-bench-eu.json` (gitignored): `worker`, `config`, `version_id` (the 100% version read AFTER the pepper push, which makes a newer version than the one `wrangler deploy` printed) and `proof.receipt.identity` over the www surface, the record `live_proof` reads for the `bench-www-cache` kind. The surface digest is taken before the deploy and compared after it, so a tree that moved while it ran writes no record.
+BENCH_RECORD_SURFACES = live_tier.DEPLOY_RECORD_SURFACES[live_tier.BENCH_WWW_CACHE]
+BENCH_VERSION_RECORD = (".ci", "cache", "live-deploys", "www-bench-eu.json")
+WORKTREE_INPUTS = "worktree_inputs"
 
 # `PR_NUM="${ARG_NAME#pr-}"` and `DB_NAME="account-db-pr-${PR_NUM}"`
 # (twin :64-65; the port names it `account-pr-<n>` since 2026-11-08). The prefix strip is a `#` expansion, so it removes `pr-` only when the name actually starts with it (fact 3 in the module docstring).
@@ -660,6 +667,60 @@ def _deploy_production(config: str | None = None) -> int:
     return _push_pepper(config)
 
 
+def bench_built_identity(root: pathlib.Path) -> dict:
+    """`proof.receipt.identity` of the checkout over the www surface plus its worktree digest, taken before the deploy."""
+    ident = receipt.identity(root, BENCH_RECORD_SURFACES)
+    ident[WORKTREE_INPUTS] = proof_surfaces.inputs(root, None, BENCH_RECORD_SURFACES)
+    return ident
+
+
+def record_bench_version(
+    root: pathlib.Path, config: str, built: dict, live_version: str, worker: str
+) -> dict:
+    """Write the bench www live-proof record from `built` and the version bench serves, and return it. RuntimeError, with nothing written, when a www input moved between `built` and now."""
+    now_ident = bench_built_identity(root)
+    moved = [k for k in ("inputs", WORKTREE_INPUTS) if built.get(k) != now_ident.get(k)]
+    if moved:
+        raise RuntimeError(
+            "the tree moved during the deploy (%s changed), so no deploy record ties version %s "
+            "to one head: %s is not written"
+            % (", ".join(moved), live_version, "/".join(BENCH_VERSION_RECORD))
+        )
+    record = {
+        "worker": worker,
+        "config": "%s/%s" % ("/".join(WORKER_SUBDIR), config),
+        "version_id": live_version.lower(),
+        **{k: v for k, v in built.items() if k != WORKTREE_INPUTS},
+        "at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+    }
+    receipt.write_atomic(root.joinpath(*BENCH_VERSION_RECORD), json.dumps(record, indent=2) + "\n")
+    return record
+
+
+def _record_bench(root: pathlib.Path, worker_dir: pathlib.Path, config: str, built: dict) -> int:
+    """After a passing bench deploy: read the serving version and write the live-proof record. 1 when either cannot be done."""
+    try:
+        worker = deploy_record.worker_name(
+            deploy_record.read_toml(worker_dir / config), worker_dir / config
+        )
+        _, version = deploy_record.worker_version(worker_dir, config, worker)
+        if not version:
+            raise RuntimeError("wrangler reports no version serving %s" % worker)
+        record = record_bench_version(root, config, built, version, worker)
+    except (RuntimeError, deploy_record.RecordError) as exc:
+        log.error("%s live-proof record: %s" % (SELF, exc))
+        return 1
+    log.info(
+        "Bench www version %s recorded in %s (head %s)"
+        % (
+            record["version_id"],
+            "/".join(BENCH_VERSION_RECORD),
+            str(record.get("head") or "unknown")[:12],
+        )
+    )
+    return 0
+
+
 def _run(argv: list[str]) -> int:
     """One child with BOTH streams inherited, as the twin leaves them.
 
@@ -854,9 +915,14 @@ def main(argv: list[str]) -> int:
 
     if target == BENCH_TARGET:
         log.step("Deploying www bench worker...")
-        return deploy_record.record_www_deploy(
+        root = common.repo_root()
+        built = bench_built_identity(root)
+        status = deploy_record.record_www_deploy(
             worker_dir, config, BENCH_RECORD_TARGET, lambda: _deploy_production(config)
         )
+        if status != 0:
+            return status
+        return _record_bench(root, worker_dir, config, built)
     log.step("Deploying www production worker...")
     return deploy_record.record_www_deploy(
         worker_dir, PRODUCTION_CONFIG, "www-stable", _deploy_production
