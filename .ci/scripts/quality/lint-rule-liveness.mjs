@@ -797,6 +797,32 @@ const BIOME_PLUGIN_FIXTURES = [
   },
 ];
 
+// The inline-style hatch admits ONLY the geometry properties the plugin names (worklist #ca53747d). The admitted list is read from the plugin itself, so a property added to the hatch gets its own silent specimen and a widened hatch (a color or a font property joining the list) turns the non-geometry specimens below silent, which fails this run. Each admitted property alone must stay silent; each non-geometry property beside an admitted one must still fire.
+const HATCH_GEOMETRY_PROPS = (() => {
+  const grit = fs.readFileSync(path.join(ROOT, 'biome-plugins/no-inline-style-prop.grit'), 'utf8');
+  const m = grit.match(/\(\?:\(\?:((?:[A-Za-z]+\|)+[A-Za-z]+)\)/);
+  const props = m ? m[1].split('|') : [];
+  if (props.length < 10) throw new Error('lint-rule-liveness: cannot read the inline-style hatch property list from no-inline-style-prop.grit');
+  return props;
+})();
+const HATCH_NON_GEOMETRY = ['color', 'background', 'fontSize', 'margin', 'padding', 'opacity'];
+for (const prop of HATCH_NON_GEOMETRY) {
+  BIOME_PLUGIN_FIXTURES.push({
+    plugin: 'no-inline-style-prop',
+    file: `private/account/web/src/pages/__biome_plugin_liveness_hatch_mixed_${prop}.tsx`,
+    mode: 'create',
+    code: `export const HatchMixed = (p: { v: string }) => <div style={{ ${HATCH_GEOMETRY_PROPS[0]}: p.v, ${prop}: p.v }} />;\n`,
+    message: INLINE_STYLE_MESSAGE,
+  });
+  BIOME_PLUGIN_FIXTURES.push({
+    plugin: 'no-inline-style-prop',
+    file: `private/account/web/src/pages/__biome_plugin_liveness_hatch_alone_${prop}.tsx`,
+    mode: 'create',
+    code: `export const HatchAlone = (p: { v: string }) => <div style={{ ${prop}: p.v }} />;\n`,
+    message: INLINE_STYLE_MESSAGE,
+  });
+}
+
 // Specimens a plugin must stay SILENT on: IndexedDB's `IDBDatabase.transaction()` in the browser bundle is not a D1 transaction.
 const BIOME_PLUGIN_SILENT_FIXTURES = [
   {
@@ -849,6 +875,15 @@ const BIOME_PLUGIN_SILENT_FIXTURES = [
       'Raw <table> in the account portal. Use DataTable (components/data-table/DataTable.tsx) or Table from components/ui/table.tsx.',
   },
 ];
+for (const prop of HATCH_GEOMETRY_PROPS) {
+  BIOME_PLUGIN_SILENT_FIXTURES.push({
+    plugin: 'no-inline-style-prop',
+    file: `private/account/web/src/pages/__biome_plugin_silent_hatch_${prop}.tsx`,
+    mode: 'create',
+    code: `export const HatchSilent = (p: { v: string }) => <div style={{ ${prop}: p.v }} />;\n`,
+    message: INLINE_STYLE_MESSAGE,
+  });
+}
 
 /** What a catch block was handed, as text: its `message` when it has one, else the value itself (a throw can be anything). */
 function thrownMessage(thrown) {
