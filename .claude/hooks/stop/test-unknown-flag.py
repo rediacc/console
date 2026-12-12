@@ -39,7 +39,10 @@ def control(label, ok, detail=""):
 
 
 def run(root, *args):
-    env = dict(os.environ, CLAUDE_PROJECT_DIR=str(root))
+    # The worklist writes its legacy mirror and judge caches under $TMPDIR/claude-worklist; a private TMPDIR inside the fixture root goes away with it.
+    scratch = pathlib.Path(root) / ".tmp"
+    scratch.mkdir(exist_ok=True)
+    env = dict(os.environ, CLAUDE_PROJECT_DIR=str(root), TMPDIR=str(scratch))
     return subprocess.run(
         [sys.executable, str(WORKLIST), *args],
         cwd=root,

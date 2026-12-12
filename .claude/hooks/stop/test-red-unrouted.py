@@ -29,6 +29,12 @@ syspath = importlib.util.module_from_spec(_SYSPATH)
 _SYSPATH.loader.exec_module(syspath)
 syspath.on_sys_path(HERE)
 
+# The worklist keeps its legacy mirror under $TMPDIR/claude-worklist; a private TMPDIR, removed at exit, keeps the runner's own empty (the orphan-suite test counts anything left).
+_PRIVATE_TMP = tempfile.mkdtemp(prefix="red-unrouted-")
+os.environ["TMPDIR"] = _PRIVATE_TMP
+tempfile.tempdir = None
+atexit.register(shutil.rmtree, _PRIVATE_TMP, ignore_errors=True)
+
 wl_checks = importlib.import_module("wl_checks")
 
 # The judge caches and the worklist state of the hook code this suite drives land under `$TMPDIR/claude-worklist/`. A standalone suite deletes what it created, and removing that directory by name from the inherited TMPDIR would take a live session's state with it, so the suite works in a private TMPDIR of its own and removes that whole directory at exit.
