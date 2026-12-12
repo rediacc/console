@@ -191,7 +191,7 @@ def test_refresh_waits_for_the_land_lock_instead_of_refusing_at_once(tmp_path):
     lock = repo.root / ".git" / "rediacc-land.lock"
     holder = land_like(3)
     try:
-        lock.write_text("%d batch:x\n" % holder.pid, encoding="utf-8")
+        lock.write_text("%d batch:x,r\n" % holder.pid, encoding="utf-8")
         result = run_refresh(repo.root, "r", wait="60")
     finally:
         holder.kill()
@@ -208,7 +208,7 @@ def test_refresh_is_refused_once_the_wait_for_the_land_lock_runs_out(tmp_path):
     lock = repo.root / ".git" / "rediacc-land.lock"
     holder = land_like(30)
     try:
-        lock.write_text("%d batch:x\n" % holder.pid, encoding="utf-8")
+        lock.write_text("%d batch:x,r\n" % holder.pid, encoding="utf-8")
         result = run_refresh(repo.root, "r", wait="1")
     finally:
         holder.kill()
@@ -216,6 +216,52 @@ def test_refresh_is_refused_once_the_wait_for_the_land_lock_runs_out(tmp_path):
     assert result.returncode == 1
     assert "waiting: " in result.stderr, result.stderr
     assert "after 1 s" in result.stderr, result.stderr
+
+
+def test_6db4975c_refresh_moves_a_lease_the_holding_batch_does_not_carry(tmp_path):
+    """Worklist #6db4975c: the drainer held the land lock batch after batch and every refresh waited 900 s and was refused, though a refresh writes only the lease's own trees, pin and record. A land that does not carry the lease holds nothing for it: the refresh moves at once."""
+    repo = make_repo(tmp_path.resolve())
+    tree = cut(repo)
+    tip, _sub = advance_live(repo)
+    lock = repo.root / ".git" / "rediacc-land.lock"
+    holder = land_like(30)
+    try:
+        lock.write_text("%d batch:x,y\n" % holder.pid, encoding="utf-8")
+        result = run_refresh(repo.root, "r", wait="0")
+    finally:
+        holder.kill()
+        holder.wait()
+    assert result.returncode == 0, result.stderr
+    assert "waiting: " not in result.stderr, result.stderr
+    assert spike.must(tree, "rev-parse", "HEAD") == tip
+
+
+def test_6db4975c_refresh_whose_rebase_leaves_the_lease_unmoved_exits_non_zero(
+    tmp_path, monkeypatch
+):
+    """Worklist #6db4975c: a refresh exited 0 and the lease stayed 72 commits behind. A tree whose HEAD does not hold the tip after the rebase is a failed refresh: every tree goes back and the refusal names the tree."""
+    repo = make_repo(tmp_path.resolve())
+    tree = cut(repo)
+    commit_in(tree, "mine.txt", "mine\n")
+    mine = spike.must(tree, "rev-parse", "HEAD")
+    spike.must(repo.root, "update-ref", spike.PIN_SPACE + "r", mine)
+    advance_live(repo)
+    real_git = spike.git
+
+    def git(cwd, *args, env=None):
+        if args[:2] == ("rebase", "--onto"):
+            return subprocess.CompletedProcess(args, 0, "", "")
+        return real_git(cwd, *args, env=env)
+
+    monkeypatch.setattr(spike, "git", git)
+    monkeypatch.setenv("REDIACC_LAND_LOCK_WAIT", "0")
+    with pytest.raises(lease.LeaseRefusedError) as refused:
+        refresh_mod.refresh(repo.root, "r")
+    monkeypatch.setattr(spike, "git", real_git)
+    assert "does not hold the tip" in str(refused.value), refused.value
+    assert spike.must(tree, "rev-parse", "HEAD") == mine
+    assert spike.must(repo.root, "rev-parse", spike.PIN_SPACE + "r") == mine
+    assert "refreshed_from" not in record_of(repo, "r")
 
 
 def test_refresh_reads_a_lock_whose_live_pid_is_no_land_as_stale(tmp_path):

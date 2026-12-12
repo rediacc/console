@@ -31,11 +31,12 @@ gitlinks; a lease with commits is rebased onto them, submodules first, and a
 conflict leaves every tree byte-identical and names the paths. The pin moves by
 compare-and-swap and the record keeps refreshed_from and refresh_replaced, so gc
 collects the lease once its rebased commits land. Refused for a dirty lease,
-for a lease whose own landing is running its check, and inside a lease tree. While a land holds rediacc-land.lock (it holds it for its picks
-and its tail, not for its check) the refresh queues for it as a land does
-(REDIACC_LAND_LOCK_WAIT seconds, 900 by default), prints a `waiting:` line,
-and is refused only when the wait runs out; a lock whose pid is gone or is
-no running land holds nothing. Other leases refresh while a check runs.
+for a lease whose own landing is running its check, and inside a lease tree. While a land that carries the lease holds rediacc-land.lock the refresh
+queues for it (REDIACC_LAND_LOCK_WAIT seconds, 900 by default), prints a
+`waiting:` line, and is refused only when the wait runs out; a lock whose pid
+is gone or is no running land holds nothing, and a land that carries other
+leases holds nothing for this one, so a lease refreshes while the queue drains.
+A refresh that leaves any tree off the tip exits 1 with every tree put back.
 
   --resolve  a conflict leaves the rebase stopped inside the lease tree, with
              the paths named. Settle them there, `git add` them, and run the
@@ -203,15 +204,22 @@ def _settle_by_table(root, key, tree):
     return settled, []
 
 
-def _live_pid(lock):
-    """True when `lock` names a pid that can still be the land that wrote it (`land_preflight.land_holder_alive`: it answers `kill -0` and its command line is one of the verbs that take the land lock: land, sync or lease). A lock that cannot be read is held, since the holder cannot be shown gone."""
+def _holds_lease(lock, lease_id):
+    """True when `lock` names a land that can still be the one that wrote it (`land_preflight.land_holder_alive`: it answers `kill -0` and its command line is one of the verbs that take the land lock: land, sync or lease) AND that land may carry `lease_id`: its label names the lease (`land_phase.lease_ids`: `<id>` or `batch:<id>,...`), or names no lease at all. A lock that cannot be read is held, since the holder cannot be shown gone.
+
+    A refresh writes only the lease's own trees, its pin and its record; it reads the live tip as a snapshot and never writes the main checkout. So a land that does not carry the lease holds nothing for it (worklist #6db4975c: the drainer held the lock batch after batch and every refresh waited 900 s and was refused). A land that carries it picks its commits, and the lease is not moved under it."""
     try:
-        text = lock.read_text(encoding="utf-8").split()
+        text = lock.read_text(encoding="utf-8").split(None, 1)
+    except FileNotFoundError:
+        return False
     except (OSError, ValueError):
         return True
     if not text or not text[0].isdigit():
         return True
-    return land_preflight.land_holder_alive(int(text[0]))
+    if not land_preflight.land_holder_alive(int(text[0])):
+        return False
+    named = land_phase.lease_ids(text[1].strip()) if len(text) > 1 else []
+    return not named or lease_id in named
 
 
 def _land_wait() -> float:
@@ -222,10 +230,10 @@ def _land_wait() -> float:
 
 
 def _wait_for_land(lock, lease_id, wait, say):
-    """Queue behind the land holding `lock` for up to `wait` seconds: "" once no live land holds it, else why the refresh is refused. The wait is said once through `say`, as a land's own `waiting:` line."""
+    """Queue behind the land holding `lock` for up to `wait` seconds while it carries `lease_id` (`_holds_lease`): "" once no live land carrying the lease holds it, else why the refresh is refused. The wait is said once through `say`, as a land's own `waiting:` line."""
     deadline = time.monotonic() + wait
     said = False
-    while lock.exists() and _live_pid(lock):
+    while _holds_lease(lock, lease_id):
         if time.monotonic() >= deadline:
             after = " after %d s in the queue" % wait if said else ""
             return "another land holds %s%s, so the lease is not moved under it" % (lock, after)
@@ -621,6 +629,19 @@ def refresh(root, lease_id, mode=""):
                     raise lease.LeaseRefusedError(message)
             else:
                 spike.must(tree, "checkout", "-q", "--detach", new)
+        # A rebase or checkout that exited 0 and left a tree off its tip moved nothing (worklist #6db4975c: a refresh exited 0 with the lease 72 commits behind); the refresh fails rather than report a move.
+        for key, tree, _store, _old, new in targets:
+            if spike.git(tree, "merge-base", "--is-ancestor", new, "HEAD").returncode != 0:
+                message = (
+                    "after the refresh %s does not hold the tip %s (HEAD %s), so lease %s did not move; every tree is as it was"
+                    % (
+                        key,
+                        new,
+                        spike.out(tree, "rev-parse", "HEAD") or "unreadable",
+                        lease_id,
+                    )
+                )
+                raise lease.LeaseRefusedError(message)
     except RefreshStoppedError:
         # Left as it is on purpose: the conflict is settled in the lease tree and the next `--resolve` run goes on.
         raise

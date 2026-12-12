@@ -91,6 +91,11 @@ TAKE_HEAD = "take-head"
 LAND_LOCK = "rediacc-land.lock"
 # The lock covers the whole landing, its checks included (worklist a43284ad), so no other land writes into the checkout a check judges. `LAND_SEQ` counts the takes of the lock: a check reads it with HEAD before and after to learn whether anything moved the checkout meanwhile.
 LAND_SEQ = "rediacc-land.seq"
+# The waiters' tickets beside the lock (worklist #6db4975c): one file per queued take, `<time_ns>-<pid>-<n>` holding `<pid> <label>`. A take never jumps an earlier live ticket, so a direct land queued behind the drainer gets the lock when the batch it found lets go, not after the drainer's next batch re-takes it in the same instant.
+LAND_TICKETS = "rediacc-land-waiters"
+# How long the waiter next in line keeps its place past its own wait while the holder it found still runs: a batch runs 25 to 106 minutes against a direct land's 900 s, so the turn is bounded by one batch (the drainer's own lock wait, `land_queue.LOCK_WAIT_DEFAULT`) rather than refused under it.
+LAND_NEXT_WAIT = land_wait.env_seconds("REDIACC_LAND_NEXT_WAIT", 7200.0)
+_TICKET_COUNT = iter(range(1 << 62))
 
 
 _env_seconds = land_wait.env_seconds
@@ -1445,54 +1450,107 @@ def _land_seq(live) -> int:
         return 0
 
 
-def take_land_lock(live, lease_id, wait=0.0, emit=None):
-    """`(path, "")` once the lock holds this pid, or `(None, reason)` while another live land holds it. A lock whose pid is gone, a zombie or no land any more is taken over with a note; an unreadable one is held, since its holder cannot be shown gone.
+def _enter_queue(path, label):
+    """This take's ticket under `LAND_TICKETS` beside the lock `path`, or None when it cannot be written (the take then queues without a place, as before tickets)."""
+    folder = path.with_name(LAND_TICKETS)
+    name = "%020d-%d-%d" % (time.time_ns(), os.getpid(), next(_TICKET_COUNT))
+    try:
+        folder.mkdir(exist_ok=True)
+        scratch = folder / (".%s.tmp" % name)
+        scratch.write_text("%d %s\n" % (os.getpid(), label), encoding="utf-8")
+        os.replace(scratch, folder / name)
+    except OSError:
+        return None
+    return folder / name
 
-    With `wait` seconds the land queues: it polls every `LAND_POLL` seconds until the holder lets go, says so once through `emit`, and is refused only when the wait runs out. Each take bumps `LAND_SEQ` while it holds the lock."""
+
+def _ahead_of(ticket):
+    """`<pid> <label>` of the earliest live ticket queued before `ticket`, or "" when it is first. A ticket whose pid is gone or is no land is removed on the way; one that cannot be read is skipped, since a waiter that died mid-write must not hold the queue for ever."""
+    if ticket is None:
+        return ""
+    for other in sorted(ticket.parent.iterdir()):
+        if other.name >= ticket.name:
+            return ""
+        if other.name.startswith("."):
+            continue
+        try:
+            words = other.read_text(encoding="utf-8").split()
+        except (OSError, ValueError):
+            continue
+        if not words or not words[0].isdigit():
+            continue
+        if not _pid_alive(int(words[0])):
+            other.unlink(missing_ok=True)
+            continue
+        return " ".join(words[:2])
+    return ""
+
+
+def take_land_lock(live, lease_id, wait=0.0, emit=None):
+    """`(path, "")` once the lock holds this pid, or `(None, reason)` while another live land holds it or a live waiter is queued ahead. A lock whose pid is gone, a zombie or no land any more is taken over with a note; an unreadable one is held, since its holder cannot be shown gone.
+
+    Takes are served in arrival order (worklist #6db4975c): each queues a ticket under `LAND_TICKETS` and takes the lock only once no earlier live ticket stands, so a holder that lets go and takes again (the drainer, batch after batch) queues behind the waiters it found. With `wait` seconds the land queues: it polls every `LAND_POLL` seconds until its turn, says so once through `emit`, and is refused when the wait runs out, except that the waiter next in line keeps its place while a live land holds the lock, up to `LAND_NEXT_WAIT` seconds in all, so its turn comes within the batch it found. Each take bumps `LAND_SEQ` while it holds the lock."""
     path = land_lock_path(live)
-    deadline = time.monotonic() + wait
+    began = time.monotonic()
+    deadline = began + wait
     said = False
     stale = 0
-    while True:
-        try:
-            fd = os.open(str(path), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
-        except FileExistsError:
-            try:
-                words = path.read_text(encoding="utf-8").split()
-            except (OSError, ValueError):
-                words = []
-            if words and words[0].isdigit() and not _pid_alive(int(words[0])) and stale < 2:
-                stale += 1
-                path.unlink(missing_ok=True)
-                if emit:
-                    emit(
-                        "note: %s named pid %s, which is gone or is no running land; the stale lock is taken over"
-                        % (path, " ".join(words[:2]))
-                    )
-                continue
-            holder = " ".join(words[:2]) or "an unreadable holder"
-            if time.monotonic() < deadline:
+    ticket = _enter_queue(path, lease_id)
+    try:
+        while True:
+            ahead = _ahead_of(ticket)
+            if ahead:
+                holder = ahead
+                why = "another land is queued ahead for %s (pid %s)" % (path, holder)
+            else:
+                try:
+                    fd = os.open(str(path), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
+                except FileExistsError:
+                    try:
+                        words = path.read_text(encoding="utf-8").split()
+                    except (OSError, ValueError):
+                        words = []
+                    if words and words[0].isdigit() and not _pid_alive(int(words[0])) and stale < 2:
+                        stale += 1
+                        path.unlink(missing_ok=True)
+                        if emit:
+                            emit(
+                                "note: %s named pid %s, which is gone or is no running land; the stale lock is taken over"
+                                % (path, " ".join(words[:2]))
+                            )
+                        continue
+                    holder = " ".join(words[:2]) or "an unreadable holder"
+                    why = "another land holds %s (pid %s)" % (path, holder)
+                else:
+                    with os.fdopen(fd, "w", encoding="utf-8") as handle:
+                        handle.write("%d %s\n" % (os.getpid(), lease_id))
+                    seq = path.with_name(LAND_SEQ)
+                    try:
+                        seq.write_text("%d\n" % (_land_seq(live) + 1), encoding="utf-8")
+                    except OSError as exc:
+                        # An uncounted take would let a check over a checkout this land moved read as still (review 3a7b96b5.4), so the take is refused.
+                        path.unlink(missing_ok=True)
+                        return None, "the take of %s could not be counted in %s (%s)" % (
+                            path,
+                            seq,
+                            exc,
+                        )
+                    return path, ""
+            now = time.monotonic()
+            # The waiter next in line outwaits the holder it found, bounded by `LAND_NEXT_WAIT`; a zero-wait take never queues.
+            next_in_line = wait > 0 and not ahead and now < began + max(wait, LAND_NEXT_WAIT)
+            if now < deadline or next_in_line:
                 if emit and not said:
-                    emit(
-                        "waiting: another land holds %s (pid %s); queued for up to %d s"
-                        % (path, holder, wait)
-                    )
+                    emit("waiting: %s; queued for up to %d s" % (why, wait))
                     said = True
                 stale = 0
                 LOCK_SLEEP(LAND_POLL)
                 continue
             after = " after %d s in the queue" % wait if said else ""
-            return None, "another land holds %s (pid %s)%s" % (path, holder, after)
-        with os.fdopen(fd, "w", encoding="utf-8") as handle:
-            handle.write("%d %s\n" % (os.getpid(), lease_id))
-        seq = path.with_name(LAND_SEQ)
-        try:
-            seq.write_text("%d\n" % (_land_seq(live) + 1), encoding="utf-8")
-        except OSError as exc:
-            # An uncounted take would let a check over a checkout this land moved read as still (review 3a7b96b5.4), so the take is refused.
-            path.unlink(missing_ok=True)
-            return None, "the take of %s could not be counted in %s (%s)" % (path, seq, exc)
-        return path, ""
+            return None, "%s%s" % (why, after)
+    finally:
+        if ticket is not None:
+            ticket.unlink(missing_ok=True)
 
 
 class LandLock:

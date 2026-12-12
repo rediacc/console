@@ -3277,6 +3277,8 @@ def test_a43284ad_a_second_land_out_of_queue_time_is_refused_naming_the_holder(
     try:
         _wait_for(started)
         monkeypatch.setattr(run, "LAND_WAIT", 0.3)
+        # The waiter next in line would otherwise outwait the holder (worklist #6db4975c).
+        monkeypatch.setattr(run, "LAND_NEXT_WAIT", 0.0)
         plan = run.LandPlan(repo, "quick", [], [second], {second: quick})
         lines: list[str] = []
         rc = run.land_all(
@@ -3408,6 +3410,7 @@ def test_picks_of_two_lands_never_interleave(repo, monkeypatch):
 
 def test_a_land_that_cannot_get_the_lock_in_time_is_refused(repo, monkeypatch):
     monkeypatch.setattr(run, "LAND_WAIT", 0.2)
+    monkeypatch.setattr(run, "LAND_NEXT_WAIT", 0.0)
     monkeypatch.setattr(run, "LAND_POLL", 0.05)
     sha = lease_commit(repo, {"code.txt": "b\n"}, boxed_message())
     holder = holder_process(15, "land")
