@@ -1231,3 +1231,34 @@ def test_the_vm_target_is_registered_for_the_renet_check():
     assert runs, "the vm target expands"
     assert all("--config" in r.argv and "dev" in r.argv for r in runs)
     assert {r.machine for r in runs} == {"ops-worker"}
+
+
+def _hostinger_row_here(world: World, **ladder: str) -> dict[str, Any]:
+    row = _account_row_here(world, _today_argv())
+    row["target"] = "hostinger"
+    row["ladder"] = {"vm": "vmc-11101338-5ddf37", **ladder}
+    row.pop("id", None)
+    row["id"] = R.row_id(row)
+    return row
+
+
+def _vm_row_problems(row: dict[str, Any], world: World) -> list[str]:
+    return [p for p in LT.validate_row(row, root=world.root) if "vm_row" in p]
+
+
+def test_a_hostinger_row_at_a_tree_with_the_vm_target_needs_a_vm_row_or_a_waiver(
+    world: World,
+) -> None:
+    assert "vm" in json.loads((world.root / S.MAP_REL).read_text())["tiers"]["live"]["targets"]
+    assert _vm_row_problems(_hostinger_row_here(world), world), "no vm_row, no waiver"
+    assert not _vm_row_problems(_hostinger_row_here(world, vm_row="lp-abc"), world)
+    waived = _hostinger_row_here(world, vm_row_waived="ASKED:2026-11-10T13:38Z")
+    assert not _vm_row_problems(waived, world)
+
+
+def test_a_hostinger_row_at_a_tree_without_the_vm_target_is_not_asked_for_a_vm_row(
+    world: World,
+) -> None:
+    _edit_map(world, lambda raw: raw["tiers"]["live"]["targets"].pop("vm"))
+    _commit(world.root, "the registry had no vm target yet")
+    assert not _vm_row_problems(_hostinger_row_here(world), world)

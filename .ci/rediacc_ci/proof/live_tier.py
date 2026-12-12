@@ -991,6 +991,21 @@ def _git_problems(
     return out
 
 
+def _vm_row_problems(row: dict[str, Any], at: Sources | RegistryError | None) -> list[str]:
+    """A hostinger row judged at a tree whose registry has the `vm` target names the `vm` row it went on (`ladder.vm_row`) or the waiver (`ladder.vm_row_waived`), as the recorder enforces. A row recorded before that target existed, or judged without a root, is not asked."""
+    if not isinstance(at, Sources) or row.get("target") not in VM_FIRST_TARGETS:
+        return []
+    targets = at.live.get("targets")
+    if not (isinstance(targets, dict) and VM_TARGET in targets):
+        return []
+    ladder = row.get("ladder")
+    if isinstance(ladder, dict) and (ladder.get("vm_row") or ladder.get("vm_row_waived")):
+        return []
+    return [
+        "a hostinger row needs ladder.vm_row or ladder.vm_row_waived (its tree's registry has the vm target)"
+    ]
+
+
 def validate_row(
     row: object,
     *,
@@ -1028,6 +1043,7 @@ def validate_row(
             out.append(f"region {row.get('region')!r} is not null or one of {', '.join(known)}")
     problems, check = _check_problems(row, checks, at)
     out.extend(problems)
+    out.extend(_vm_row_problems(row, at))
     out.extend(_deploy_problems(row, check))
     out.extend(_surface_problems(row, check))
     raw_names = row.get("surfaces")
