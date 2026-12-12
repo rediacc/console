@@ -264,9 +264,24 @@ export function drainBaseline(v: BaselineVerdict, baseline: BaselineEntry[]): Ba
   }
   const stale = new Set(v.stale.map((e) => e.id));
   const next = baseline.filter((e) => !stale.has(e.id));
-  const before = new Set(baseline.map((e) => e.id));
-  const added = next.filter((e) => !before.has(e.id));
-  if (added.length > 0) throw new Error(`drain would ADD ${added.length} entr(ies); refused`);
+  const verdictOfWrite = writeBaselineVerdict({
+    baselineExists: true,
+    firstSeedFlag: false,
+    additions: baselineAdditions(
+      baseline.map((e) => e.id),
+      next.map((e) => e.id)
+    ),
+  });
+  if (verdictOfWrite !== null) {
+    throw new Error(
+      renderRefusal(verdictOfWrite, {
+        baselineLabel: 'the destructive-migration baseline',
+        noun: 'entry',
+        previousCount: baseline.length,
+        newCount: next.length,
+      })
+    );
+  }
   return next;
 }
 
