@@ -81,10 +81,10 @@ check(
 
 // A config file only a gate reads maps to that gate's step (lease d778be9d-1474, land floor VACUOUS).
 const GATE_CFG = ".ci/config/settings-ui-lint-exclusions.json";
-const readers = new Map([[GATE_CFG, ["check:ci-settings-ui-lint-exclusions"]]]);
+const readers = new Map([[GATE_CFG, ["npm run check:ci-settings-ui-lint-exclusions"]]]);
 const gateOnly = planSteps([GATE_CFG], (p) => p === GATE_CFG, readers);
 check(
-  "a .ci/config file a gate reads plans that gate's npm script",
+  "a .ci/config file a gate reads plans that gate's run command",
   gateOnly.length === 1 &&
     gateOnly[0].kind === "gate" &&
     gateOnly[0].label ===
@@ -108,7 +108,7 @@ check(
   "the real lock maps settings-ui-lint-exclusions.json to its gate",
   realReaders
     .get(GATE_CFG)
-    ?.includes("check:ci-settings-ui-lint-exclusions") === true,
+    ?.includes("npm run check:ci-settings-ui-lint-exclusions") === true,
 );
 
 check(
