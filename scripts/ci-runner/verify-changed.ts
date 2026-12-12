@@ -8,7 +8,7 @@
  *   2. pytest: any changed `.py` runs the test files that import a changed file, import a module that imports it (one hop, never the transitive closure), or name it in their own literals; a changed test runs itself (`narrowPytest`). The import graph comes from `rediacc_ci.pytest_impact`'s map (run first so its cache is fresh), not a copy of its parser. Its own selection is the CI one and follows the transitive closure: one `.claude/hooks/stop` file reached 545 of 1292 test files through `wl_core`, which the CI selector calls FULL. Above PYTEST_CAP files the one-hop level is dropped; still above it the step says TOO BROAD, names the command to run, and is skipped. pytest runs through the repo's uv-tools pytest with the repo's addopts (`--dist loadgroup`) and `-n` workers; there is no `python3 -m pytest` fallback, since the system python has no pytest.
  *   3. typecheck: one `tsc --noEmit` per touched project, through an incremental buildinfo in CACHE_DIR (typecheck-incremental.ts). A package-less file touches no project.
  *
- * THE BOUND AND THE LOCK. The whole run has one deadline (`--timeout <s>`, default DEFAULT_TIMEOUT_S); every step runs under coreutils `timeout`, which signals the step's whole process group (xdist workers included), and a step that passes the deadline, or one never started because of it, ends the run as NOT FINISHED with rc 124. One run per tree: a lock under the temp dir, keyed by the tree's git dir, refuses a second copy while the first one's pid is alive.
+ * THE BOUND AND THE LOCK. The whole run has one deadline (`--timeout <s>`, default DEFAULT_TIMEOUT_S); every step runs under coreutils `timeout`, which signals the step's whole process group (xdist workers included), and a step that passes the deadline, or one never started because of it, ends the run as NOT FINISHED with rc 124. One run per tree: a lock in the per-user lock dir (never the temp dir, never TMPDIR-dependent; `lockDir`), keyed by the tree's git dir, refuses a second copy while the first one's pid is alive.
  *
  * THE CHANGE SET. In a lease (the git dir differs from the common dir) it is the commit the lease was cut at, read from its record (`<common>/rediacc-worktrees/<id>.json`), against the working tree, so the lease's own commits count; only a lease with no record falls back to the merge-base of HEAD with the main checkout's HEAD, and a record that exists but cannot be read stops the run. In the main checkout it is the working tree against HEAD plus untracked files. `--base <ref>` overrides the base in both.
  */
@@ -591,14 +591,47 @@ function execute(
   return { rc: r.rc, notFinished: r.timedOut };
 }
 
-/** The one-run-per-tree lock's path: under the temp dir, never the tree, keyed by the tree's absolute git dir so each checkout and lease has its own. */
-export function lockFile(gitDir: string): string {
-  const key = createHash('sha256').update(gitDir).digest('hex').slice(0, 16);
-  return path.join(os.tmpdir(), `rediacc-verify-changed-${key}.lock`);
+/**
+ * The directory the one-run-per-tree locks live in: the user's own runtime dir (`XDG_RUNTIME_DIR`, when absolute), else the user's cache dir (`XDG_CACHE_HOME`, else `~/.cache`). It never follows `TMPDIR`, so two runs of one tree launched with different `TMPDIR` values still meet at one lock (review c048d222.2), and it is never the shared temp dir, where another local user could pre-create a lock (review c048d222.1).
+ */
+export function lockDir(env: NodeJS.ProcessEnv = process.env, home: string = os.homedir()): string {
+  const run = env.XDG_RUNTIME_DIR;
+  const cache = env.XDG_CACHE_HOME;
+  const base =
+    run && path.isAbsolute(run)
+      ? run
+      : cache && path.isAbsolute(cache)
+        ? cache
+        : path.join(home, '.cache');
+  return path.join(base, 'rediacc', 'verify-changed');
 }
 
 /**
- * Take the one-run-per-tree lock of the tree at GITDIR for PID: true when taken, else the pid that holds it. A lock whose holder is dead (`alive` false) is stale and is taken over.
+ * Creates DIR (and its parents) when absent with mode 0700, then requires it to be a real directory (not a symlink) owned by this user with no group or other bits. Anything else throws, naming the path and mode: a lock dir another user could write could hold a pre-made lock that blocks every run.
+ */
+export function secureLockDir(dir: string): void {
+  fs.mkdirSync(path.dirname(dir), { recursive: true });
+  try {
+    fs.mkdirSync(dir, { mode: 0o700 });
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code !== 'EEXIST') throw err;
+  }
+  const st = fs.lstatSync(dir);
+  const uid = process.getuid?.();
+  if (!st.isDirectory() || (uid !== undefined && st.uid !== uid) || (st.mode & 0o077) !== 0)
+    throw new Error(
+      `verify: the lock dir ${dir} must be a real directory owned by this user with mode 0700 (it is ${st.isDirectory() ? 'a directory' : 'not a directory'}, uid ${st.uid}, mode ${(st.mode & 0o777).toString(8)}); remove it or fix its owner and mode`
+    );
+}
+
+/** The one-run-per-tree lock's path: in the per-user lock dir (`lockDir`), never the tree, keyed by the tree's absolute git dir so each checkout and lease has its own. */
+export function lockFile(gitDir: string, dir: string = lockDir()): string {
+  const key = createHash('sha256').update(gitDir).digest('hex').slice(0, 16);
+  return path.join(dir, `${key}.lock`);
+}
+
+/**
+ * Take the one-run-per-tree lock of the tree at GITDIR for PID: true when taken, else the pid that holds it. A lock whose holder is dead (`alive` false) is stale and is taken over. The lock dir is checked first (`secureLockDir`), and the lock file is created 0600.
  * Two copies in one tree doubled the load and raced on the same caches (lease d778be9d-1423, two copies past 50 minutes).
  */
 export function takeLock(
@@ -606,18 +639,20 @@ export function takeLock(
   pid: number,
   alive: (pid: number) => boolean = pidAlive
 ): true | number {
+  secureLockDir(lockDir());
+  const file = lockFile(gitDir);
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      fs.writeFileSync(lockFile(gitDir), `${pid}\n`, { flag: 'wx' });
+      fs.writeFileSync(file, `${pid}\n`, { flag: 'wx', mode: 0o600 });
       return true;
     } catch (err) {
       if ((err as NodeJS.ErrnoException).code !== 'EEXIST') throw err;
-      const holder = Number.parseInt(fs.readFileSync(lockFile(gitDir), 'utf8'), 10);
+      const holder = Number.parseInt(fs.readFileSync(file, 'utf8'), 10);
       if (Number.isFinite(holder) && holder !== pid && alive(holder)) return holder;
-      fs.rmSync(lockFile(gitDir), { force: true });
+      fs.rmSync(file, { force: true });
     }
   }
-  return Number.parseInt(fs.readFileSync(lockFile(gitDir), 'utf8'), 10);
+  return Number.parseInt(fs.readFileSync(file, 'utf8'), 10);
 }
 
 /** Drop the lock of the tree at GITDIR. */

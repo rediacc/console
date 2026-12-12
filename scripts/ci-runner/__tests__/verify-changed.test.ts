@@ -15,6 +15,7 @@ import {
   classifyBound,
   leaseBase,
   literalNames,
+  lockDir,
   lockFile,
   type ModuleFacts,
   NOT_FINISHED_RC,
@@ -26,6 +27,7 @@ import {
   resolveBase,
   runBounded,
   runPytest,
+  secureLockDir,
   siblingTest,
   summarize,
   takeLock,
@@ -477,10 +479,65 @@ check(
         fs.readFileSync(lock, "utf8").trim() === "333",
     );
     check(
-      "lock: under the temp dir, never the tree, and one per git dir",
-      path.dirname(lock) === os.tmpdir() &&
+      "lock: in the per-user lock dir, never the tree or the temp dir, and one per git dir",
+      path.dirname(lock) === lockDir() &&
+        path.dirname(lock) !== os.tmpdir() &&
         lockFile(`${gitDir}-other`) !== lock,
     );
+    // Review c048d222.2: TMPDIR must not move the lock, or two runs of one tree stop excluding each other.
+    check(
+      "lock: the dir ignores TMPDIR (XDG_RUNTIME_DIR, else the cache dir) and follows the user's own dir",
+      lockDir({ TMPDIR: "/a", XDG_RUNTIME_DIR: "/run/u1" }, "/h") ===
+        "/run/u1/rediacc/verify-changed" &&
+        lockDir({ TMPDIR: "/b", XDG_RUNTIME_DIR: "/run/u1" }, "/h") ===
+          "/run/u1/rediacc/verify-changed" &&
+        lockDir({ TMPDIR: "/a" }, "/h") === "/h/.cache/rediacc/verify-changed" &&
+        lockDir({ XDG_CACHE_HOME: "/c", TMPDIR: "/b" }, "/h") ===
+          "/c/rediacc/verify-changed" &&
+        lockDir({ XDG_RUNTIME_DIR: "relative" }, "/h") ===
+          "/h/.cache/rediacc/verify-changed",
+    );
+    // Review c048d222.1: a lock dir another user could write is refused, never used.
+    const base = fs.mkdtempSync(path.join(os.tmpdir(), "verify-lockdir-"));
+    try {
+      const mine = path.join(base, "rediacc", "verify-changed");
+      secureLockDir(mine);
+      const mode = fs.statSync(mine).mode & 0o777;
+      check("lock dir: created 0700", mode === 0o700);
+      let again = true;
+      try {
+        secureLockDir(mine);
+      } catch {
+        again = false;
+      }
+      check("lock dir: a second call accepts the same dir", again);
+      fs.chmodSync(mine, 0o777);
+      let loose = "";
+      try {
+        secureLockDir(mine);
+      } catch (err) {
+        loose = (err as Error).message;
+      }
+      check(
+        "lock dir: a group- or world-writable dir is refused with its path",
+        loose.includes(mine) && loose.includes("mode"),
+      );
+      const link = path.join(base, "linked");
+      fs.mkdirSync(path.join(base, "elsewhere"), { mode: 0o700 });
+      fs.symlinkSync(path.join(base, "elsewhere"), link);
+      let viaLink = "";
+      try {
+        secureLockDir(link);
+      } catch (err) {
+        viaLink = (err as Error).message;
+      }
+      check(
+        "lock dir: a symlink in its place is refused",
+        viaLink.includes(link),
+      );
+    } finally {
+      fs.rmSync(base, { recursive: true, force: true });
+    }
     releaseLock(gitDir);
     check("lock: released, the file is gone", !fs.existsSync(lock));
   } finally {
