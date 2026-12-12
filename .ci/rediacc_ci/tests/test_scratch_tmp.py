@@ -23,6 +23,10 @@ class _Config:
     def add_cleanup(self, func) -> None:
         self.cleanups.append(func)
 
+    @property
+    def pluginmanager(self):
+        return SimpleNamespace(register=lambda *_a, **_k: None)
+
     def teardown(self) -> None:
         while self.cleanups:
             self.cleanups.pop()()
@@ -112,6 +116,7 @@ from rediacc_ci.tests import scratch_tmp
 
 class Config:
     option = SimpleNamespace(basetemp=None)
+    pluginmanager = SimpleNamespace(register=lambda *_a, **_k: None)
     def add_cleanup(self, func):
         pass
 
@@ -159,3 +164,52 @@ def test_a_killed_runs_scratch_is_removed_by_the_next_install(monkeypatch) -> No
         config.teardown()
         shutil.rmtree(scratch, ignore_errors=True)
         shutil.rmtree(orphan, ignore_errors=True)
+
+
+_NESTED_CONFTEST = """
+from rediacc_ci.tests import scratch_tmp
+
+
+def pytest_configure(config):
+    scratch_tmp.install(config)
+"""
+
+_NESTED_TESTS = """
+import tempfile
+
+
+def test_a_fills_the_cache(tmp_path):
+    tempfile.tempdir = str(tmp_path / "gone")
+
+
+def test_b_sees_the_value_it_started_with():
+    assert not str(tempfile.tempdir or "").endswith("/gone")
+"""
+
+
+def test_a_tempdir_cache_filled_by_one_test_does_not_reach_the_next(tmp_path) -> None:
+    """Worklist #f24785b4: a test that leaves its own directory in `tempfile.tempdir` must not hand it to the next test, which wrote its temp files there and failed with FileNotFoundError once the directory was gone."""
+    (tmp_path / "conftest.py").write_text(_NESTED_CONFTEST)
+    (tmp_path / "test_nested.py").write_text(_NESTED_TESTS)
+    env = {**os.environ, "PYTHONPATH": str(paths.repo_root() / ".ci")}
+    done = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            "-q",
+            "-p",
+            "no:cacheprovider",
+            "-p",
+            "no:xdist",
+            "-o",
+            "addopts=",
+            str(tmp_path),
+        ],
+        capture_output=True,
+        text=True,
+        cwd=str(tmp_path),
+        env=env,
+        check=False,
+    )
+    assert done.returncode == 0, done.stdout + done.stderr

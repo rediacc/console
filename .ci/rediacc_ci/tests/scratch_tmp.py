@@ -9,13 +9,11 @@ from __future__ import annotations
 
 import os
 import tempfile
-from typing import TYPE_CHECKING
+
+import pytest
 
 from rediacc_ci import runtmp
 from rediacc_ci.quality import seams
-
-if TYPE_CHECKING:
-    import pytest
 
 # Ubuntu's default umask 002 makes every fixture directory group-writable, which `seams` refuses as a scratch root just the same.
 CLEARED_UMASK_BITS = 0o022
@@ -39,6 +37,20 @@ def install(config: pytest.Config) -> None:
         config.option.basetemp = os.path.join(scratch, "basetemp")
     config.add_cleanup(lambda: _restore_tmpdir(saved, saved_tempdir))
     config.add_cleanup(lambda: runtmp.remove_tree(scratch))
+    config.pluginmanager.register(_TempdirCache(), "rediacc-tempdir-cache")
+
+
+class _TempdirCache:
+    """Gives every test its own `tempfile.tempdir` cache.
+
+    A test that sets TMPDIR to its `tmp_path` and then calls `tempfile.mkstemp()` without a `dir=` fills the process-wide `tempfile.tempdir` cache with that directory, and the cache outlives the test's env restore. Every later test in the same xdist worker then writes its temp files into a directory that is not its own and may be gone: `test_wl_reportfold.py::test_liveness_ladder_reads_worker_lead_by_the_lead_covered_rule` followed by `test_dev_worktree_land_run.py` failed 41 tests with FileNotFoundError on `<tmp_path>/land-all-*.msg` (2026-12-12, worklist #f24785b4). The value from before the test is put back after it, so a test that primed the cache on purpose is not undone for the next one.
+    """
+
+    @pytest.fixture(autouse=True)
+    def _tempdir_cache_per_test(self):
+        before = tempfile.tempdir
+        yield
+        tempfile.tempdir = before
 
 
 def _restore_tmpdir(saved: dict[str, str], saved_tempdir: str | None) -> None:
