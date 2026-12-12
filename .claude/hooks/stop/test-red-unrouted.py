@@ -19,13 +19,6 @@ import subprocess
 import sys
 import tempfile
 
-# ONE PRIVATE TMPDIR (the hook modules read it at call time): a standalone suite leaves nothing in the shared one (test_hooks_delegates orphan_control).
-_SCRATCH = tempfile.mkdtemp(prefix="red-unrouted-")
-atexit.register(shutil.rmtree, _SCRATCH, True)
-os.environ["TMPDIR"] = _SCRATCH
-tempfile.tempdir = _SCRATCH
-
-
 HERE = pathlib.Path(__file__).resolve().parent
 _SYSPATH = importlib.util.spec_from_file_location(
     "syspath", HERE.parents[1] / "rediacc_hooks" / "syspath.py"

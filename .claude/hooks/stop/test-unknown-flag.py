@@ -14,13 +14,6 @@ import subprocess
 import sys
 import tempfile
 
-# ONE PRIVATE TMPDIR (the hook modules read it at call time): a standalone suite leaves nothing in the shared one (test_hooks_delegates orphan_control).
-_SCRATCH = tempfile.mkdtemp(prefix="unknown-flag-")
-atexit.register(shutil.rmtree, _SCRATCH, True)
-os.environ["TMPDIR"] = _SCRATCH
-tempfile.tempdir = _SCRATCH
-
-
 HERE = pathlib.Path(__file__).resolve().parent
 WORKLIST = HERE / "worklist.py"
 TAIL = "Without --write nothing is written"
