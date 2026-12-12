@@ -710,8 +710,9 @@ def test_python_baseline_row_above_its_count_is_red(gate):
         root = _hook_copy(d)
         base = root / ".ci" / "config" / "swallowed-except-baseline.json"
         doc = json.loads(base.read_text(encoding="utf-8"))
-        name = min(doc["files"])
-        doc["files"][name] += 1
+        # A drained (empty) baseline has no row to raise, so the plant is a row of 1 for a module that holds no unwaived swallow.
+        name = min(doc["files"], default=".claude/hooks/stop/wl_hints.py")
+        doc["files"][name] = doc["files"].get(name, 0) + 1
         base.write_text(json.dumps(doc), encoding="utf-8")
         red = run_py(gate, root)
         gate.assert_exit_code(1, red.rc, "a row above its module's count is red")
