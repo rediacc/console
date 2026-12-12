@@ -823,6 +823,14 @@ const BIOME_PLUGIN_SILENT_FIXTURES = [
     message: INLINE_STYLE_MESSAGE,
   },
   {
+    // scrollbarGutter is layout geometry and admitted, with a conditional value (SettingsShell pane).
+    plugin: 'no-inline-style-prop',
+    file: 'private/account/web/src/pages/__biome_plugin_silent_inline_scrollbar_gutter.tsx',
+    mode: 'create',
+    code: "export const BiomePluginSilentScrollbarGutter = (p: { d: boolean }) => <div style={{ scrollbarGutter: p.d ? 'stable' : undefined }} />;\n",
+    message: INLINE_STYLE_MESSAGE,
+  },
+  {
     // A non-checkbox `type` is not a raw checkbox (6f270f65.4).
     plugin: 'no-raw-checkbox',
     file: 'private/account/web/src/pages/__biome_plugin_silent_raw_radio.tsx',
