@@ -13,6 +13,7 @@ import process from "node:process";
 import {
   changedFiles,
   classifyBound,
+  gateReaders,
   leaseBase,
   literalNames,
   lockDir,
@@ -76,6 +77,38 @@ check(
     !ts[0].label.includes("related") &&
     ts[1].kind === "typecheck" &&
     ts[1].label === "typecheck packages/cli/tsconfig.test.json",
+);
+
+// A config file only a gate reads maps to that gate's step (lease d778be9d-1474, land floor VACUOUS).
+const GATE_CFG = ".ci/config/settings-ui-lint-exclusions.json";
+const readers = new Map([[GATE_CFG, ["check:ci-settings-ui-lint-exclusions"]]]);
+const gateOnly = planSteps([GATE_CFG], (p) => p === GATE_CFG, readers);
+check(
+  "a .ci/config file a gate reads plans that gate's npm script",
+  gateOnly.length === 1 &&
+    gateOnly[0].kind === "gate" &&
+    gateOnly[0].label ===
+      "gate npm run check:ci-settings-ui-lint-exclusions",
+);
+check(
+  "control: the same file with no reader plans nothing (still vacuous)",
+  planSteps([GATE_CFG], (p) => p === GATE_CFG).length === 0,
+);
+check(
+  "control: a deleted config plans no gate",
+  planSteps([GATE_CFG], () => false, readers).length === 0,
+);
+check(
+  "control: a file outside .ci/config never maps to a gate",
+  planSteps(["biome.json"], () => true, new Map([["biome.json", ["x"]]]))
+    .length === 0,
+);
+const realReaders = gateReaders("scripts/ci-runner/gates.lock.json");
+check(
+  "the real lock maps settings-ui-lint-exclusions.json to its gate",
+  realReaders
+    .get(GATE_CFG)
+    ?.includes("check:ci-settings-ui-lint-exclusions") === true,
 );
 
 check(

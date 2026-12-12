@@ -2,11 +2,12 @@
 /**
  * `npx tsx scripts/ci-runner/verify-changed.ts --changed [--base <ref>] [--timeout <s>] [--dry-run]`: the one verify command for a unit of work.
  *
- * WHY (agent/plans/PLAN-drain-throughput.md DT6, Design B). A writer used to assemble its own checks from three selectors and a typecheck, one command per step and several turns per unit. This maps the changed files to the three step kinds and runs them one after another (CPU stays low), one summary line per step, one exit code.
+ * WHY (agent/plans/PLAN-drain-throughput.md DT6, Design B). A writer used to assemble its own checks from three selectors and a typecheck, one command per step and several turns per unit. This maps the changed files to the four step kinds and runs them one after another (CPU stays low), one summary line per step, one exit code.
  *
  *   1. vitest: a changed `.ts`/`.tsx` file under a vitest package runs its sibling test (`__tests__/<name>.test.ts` or `<name>.test.ts`); a changed test runs itself; a file with no sibling falls back to `vitest related`.
  *   2. pytest: any changed `.py` runs the test files that import a changed file, import a module that imports it (one hop, never the transitive closure), or name it in their own literals; a changed test runs itself (`narrowPytest`). The import graph comes from `rediacc_ci.pytest_impact`'s map (run first so its cache is fresh), not a copy of its parser. Its own selection is the CI one and follows the transitive closure: one `.claude/hooks/stop` file reached 545 of 1292 test files through `wl_core`, which the CI selector calls FULL. Above PYTEST_CAP files the one-hop level is dropped; still above it the step says TOO BROAD, names the command to run, and is skipped. pytest runs through the repo's uv-tools pytest with the repo's addopts (`--dist loadgroup`) and `-n` workers; there is no `python3 -m pytest` fallback, since the system python has no pytest.
  *   3. typecheck: one `tsc --noEmit` per touched project, through an incremental buildinfo in CACHE_DIR (typecheck-incremental.ts). A package-less file touches no project.
+ *   4. gate: a changed `.ci/config/` file that a registered gate lists in its traced `paths` (scripts/ci-runner/gates.lock.json) runs that gate's `npm run` script, so a lease that only edits a gate's config is verified by the gate that reads it.
  *
  * THE BOUND AND THE LOCK. The whole run has one deadline (`--timeout <s>`, default DEFAULT_TIMEOUT_S); every step runs under coreutils `timeout`, which signals the step's whole process group (xdist workers included), and a step that passes the deadline, or one never started because of it, ends the run as NOT FINISHED with rc 124. One run per tree: a lock in the per-user lock dir (never the temp dir, never TMPDIR-dependent; `lockDir`), keyed by the tree's git dir, refuses a second copy while the first one's pid is alive.
  *
@@ -42,7 +43,14 @@ const PROJECTS: readonly { dir: string; config: string }[] = [
 export type Step =
   | { kind: 'vitest'; label: string; cwd: string; args: string[] }
   | { kind: 'pytest'; label: string }
-  | { kind: 'typecheck'; label: string; config: string };
+  | { kind: 'typecheck'; label: string; config: string }
+  | { kind: 'gate'; label: string; script: string };
+
+/** A changed file mapped to the npm scripts of the gates that read it. */
+export type GateReaders = ReadonlyMap<string, readonly string[]>;
+
+/** Only a config under this prefix maps to its reader gates: a root file such as package.json is read by hundreds of gates, which is not a unit's check. */
+const GATE_CONFIG_PREFIX = '.ci/config/';
 
 const TS_RE = /\.(ts|tsx|mts)$/;
 const TEST_RE = /\.test\.(ts|tsx)$/;
@@ -65,14 +73,21 @@ function put(map: Map<string, Set<string>>, key: string, value: string): void {
 }
 
 /** The plan for a change set: vitest steps per package, one pytest step when a `.py` changed, one typecheck per touched project. */
-export function planSteps(changed: readonly string[], exists: (p: string) => boolean): Step[] {
+export function planSteps(
+  changed: readonly string[],
+  exists: (p: string) => boolean,
+  readers: GateReaders = new Map()
+): Step[] {
   const steps: Step[] = [];
+  const gates = new Set<string>();
   const direct = new Map<string, Set<string>>();
   const related = new Map<string, Set<string>>();
   const touched = new Set<string>();
   let anyPy = false;
   for (const file of [...changed].sort((a, b) => a.localeCompare(b))) {
     if (file.endsWith('.py')) anyPy = true;
+    if (file.startsWith(GATE_CONFIG_PREFIX) && exists(file))
+      for (const script of readers.get(file) ?? []) gates.add(script);
     const project = projectOf(file);
     if (project && (TS_RE.test(file) || PROJECT_CONFIG_RE.test(file))) touched.add(project.config);
     const pkg = VITEST_PACKAGES.find((p) => file.startsWith(`${p}/`));
@@ -103,7 +118,31 @@ export function planSteps(changed: readonly string[], exists: (p: string) => boo
   if (anyPy) steps.push({ kind: 'pytest', label: 'pytest (pytest_impact selection)' });
   for (const config of [...touched].sort((a, b) => a.localeCompare(b)))
     steps.push({ kind: 'typecheck', label: `typecheck ${config}`, config });
+  for (const script of [...gates].sort((a, b) => a.localeCompare(b)))
+    steps.push({ kind: 'gate', label: `gate npm run ${script}`, script });
   return steps;
+}
+
+const NPM_RUN_RE = /^npm run (\S+)$/;
+
+/** Each `.ci/config/` file a registered gate lists in its traced `paths`, with the npm scripts of the gates that read it; a gate whose `run` is not `npm run <script>` stops the run, never skipped. */
+export function gateReaders(lockPath: string): GateReaders {
+  const lock = JSON.parse(fs.readFileSync(lockPath, 'utf8')) as {
+    id: string;
+    run?: string;
+    gate?: boolean;
+    paths?: string[];
+  }[];
+  const out = new Map<string, string[]>();
+  for (const g of lock) {
+    if (!g.gate) continue;
+    const configs = (g.paths ?? []).filter((p) => p.startsWith(GATE_CONFIG_PREFIX));
+    if (configs.length === 0) continue;
+    const m = NPM_RUN_RE.exec(g.run ?? '');
+    if (!m) throw new Error(`gate ${g.id} reads ${configs[0]} but its run is not "npm run <script>": ${g.run}`);
+    for (const c of configs) out.set(c, [...(out.get(c) ?? []), m[1]]);
+  }
+  return out;
 }
 
 function gitIn(root: string, args: string[]): string {
@@ -576,7 +615,8 @@ function execute(
     };
   if (step.kind === 'pytest') return runPytest(changed, deadline, base);
   let r: { rc: number; timedOut: boolean };
-  if (step.kind === 'vitest')
+  if (step.kind === 'gate') r = runBounded('npm', ['run', step.script], REPO_ROOT, deadline);
+  else if (step.kind === 'vitest')
     r = runBounded('npx', step.args, path.join(REPO_ROOT, step.cwd), deadline);
   else {
     fs.mkdirSync(CACHE_DIR, { recursive: true });
@@ -689,7 +729,11 @@ export function main(argv: string[]): number {
     return 2;
   }
   const changed = changedFiles(base);
-  const steps = planSteps(changed, (p) => fs.existsSync(path.join(REPO_ROOT, p)));
+  const steps = planSteps(
+    changed,
+    (p) => fs.existsSync(path.join(REPO_ROOT, p)),
+    gateReaders(path.join(REPO_ROOT, 'scripts/ci-runner/gates.lock.json'))
+  );
   process.stdout.write(`verify: ${changed.length} changed file(s), ${steps.length} step(s)\n`);
   for (const f of changed) process.stdout.write(`  changed ${f}\n`);
   // An OK over zero steps would read as a verified unit while nothing ran.

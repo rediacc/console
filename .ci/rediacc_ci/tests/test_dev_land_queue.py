@@ -2684,6 +2684,34 @@ def test_a_floor_whose_every_failure_also_fails_on_the_tip_is_not_deferred(commo
     assert "floor-known: lease a-1 3 failing, 3 also fail on the tip, 0 new" in text
 
 
+VACUOUS_OUT = (
+    "verify: 1 changed file(s), 0 step(s)\n"
+    "  changed .ci/config/some-config.json\n"
+    "verify: VACUOUS: no step maps to the changed files, so nothing would be verified; "
+    "name the unit's own acceptance check instead.\n"
+)
+
+
+def test_a_vacuous_floor_lands_the_lease_and_the_log_says_vacuous(common, tmp_path):
+    runs = _floor_case(common, tmp_path, lambda _tree: (1, VACUOUS_OUT), TipRuns(()))
+    assert runs.calls == [["a-1"]], "the lease reaches the batch"
+    assert lq.deferred_leases(common) == {}
+    text = lq.log_path(common, 1).read_text(encoding="utf-8")
+    assert "floor: vacuous: lease a-1 no step maps to the changed files" in text
+
+
+def test_control_a_floor_with_a_red_step_and_a_vacuous_line_is_still_deferred(common, tmp_path):
+    out = VACUOUS_OUT + "verify: rc=1 1.0s typecheck x.json\nverify: FAILED (1 step(s))\n"
+    _floor_case(common, tmp_path, lambda _tree: (1, out), TipRuns(()))
+    assert "floor red" in lq.deferred_leases(common)["a-1"]["why"]
+
+
+def test_control_a_refused_floor_is_still_deferred(common, tmp_path):
+    out = "verify: REFUSED: another verify-changed (pid 1) is running in this tree\n"
+    _floor_case(common, tmp_path, lambda _tree: (1, out), TipRuns(()))
+    assert "floor red" in lq.deferred_leases(common)["a-1"]["why"]
+
+
 def test_a_floor_adding_one_new_failing_test_is_deferred_naming_it(common, tmp_path):
     tip = TipRuns(TIP_REDS)
     runs = _floor_case(common, tmp_path, _pytest_floor((*TIP_REDS, NEW_RED)), tip)

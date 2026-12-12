@@ -979,6 +979,9 @@ def default_canary(entry):
 # One failing pytest id in the short summary verify-changed prints (`-ra`): `FAILED <id>` or `ERROR <id>`, then ` - <message>` or the end of the line. A parameter may hold spaces, so the id runs to the first `]` that a ` - ` or the end follows.
 FLOOR_ID_RE = re.compile(r"^(?:FAILED|ERROR) (\S+?::[^\[\s]+(?:\[.*?\])?)(?= - |\s*$)")
 # One step's result line of verify-changed: `verify: rc=<n> <seconds>s <label>`.
+FLOOR_VACUOUS_RE = re.compile(
+    r"^verify: VACUOUS: (.+?)(?:, so nothing would be verified.*)?$", re.MULTILINE
+)
 FLOOR_STEP_RE = re.compile(r"^verify: rc=(-?\d+) [\d.]+s (.+?)( NOT-FINISHED)?(?: \[.*\])?\s*$")
 TIP_ID_RE = re.compile(r"^(PASSED|FAILED|ERROR) (\S+?::[^\[\s]+(?:\[.*?\])?)(?= - |\s*$)")
 TIP_ABSENT_RE = re.compile(r"^ERROR: (?:file or directory )?not found: (\S.*?)\s*$")
@@ -1063,6 +1066,16 @@ def tip_verdicts(root, ids, run_tip):
     return None, "the tip run still reported absent ids after one rerun"
 
 
+def floor_vacuous(rc, out):
+    """The reason verify-changed gave when its floor ran zero steps, else None. A vacuous floor (rc=1, the `verify: VACUOUS:` line, no step line) checked nothing, so it is no red: the lease lands and the log says so."""
+    if rc != 1:
+        return None
+    found = FLOOR_VACUOUS_RE.search(out or "")
+    if found is None or any(FLOOR_STEP_RE.match(line) for line in (out or "").splitlines()):
+        return None
+    return found.group(1)
+
+
 def floor_compare(root, rc, out, run_tip):
     """`(new, line)` of a red floor read against the landing tip, reusing `land_delta.judge`'s red delta: `new` the failing ids that pass on the tip or that it does not have, `line` the counts and the new ids by name. `new` is None (defer as before) when the floor is not a finished pytest red with named ids, or the tip run cannot be read; `line` then says why. The unit is the test id, as `land_delta.judge` judges a gate: a test already red on the tip is the tip's red, whatever its message (review ea9351e2.2)."""
     matches = [m for line in (out or "").splitlines() if (m := FLOOR_STEP_RE.match(line))]
@@ -1134,6 +1147,13 @@ def floor_reds(common, n, entry, run_floor, path, run_tip=None):
     results = [future.result() for future in futures]
     for (lease_id, _tree), (rc, out) in zip(trees, results, strict=True):
         if rc == 0:
+            continue
+        vacuous = floor_vacuous(rc, out)
+        if vacuous is not None:
+            known_lines.append(
+                "floor: vacuous: lease %s %s; nothing was verified, not deferred\n"
+                % (lease_id, vacuous)
+            )
             continue
         new, compared = floor_compare(entry.get("root") or ".", rc, out, run_tip)
         if new == []:
