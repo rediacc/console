@@ -14,6 +14,7 @@ FALLBACK. `AllowedCPUs` takes effect only once the user manager delegates the cp
 
 from __future__ import annotations
 
+import importlib.util
 import os
 import pathlib
 import re
@@ -25,7 +26,12 @@ try:
     from rediacc_ci.dev import lease_weight as lw
 except ImportError:
     # Run as a script from a tmux hook: `.ci` is not on the path, so put it there.
-    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
+    _SPEC = importlib.util.spec_from_file_location(
+        "_rediacc_paths", pathlib.Path(__file__).resolve().parents[1] / "paths.py"
+    )
+    _PATHS = importlib.util.module_from_spec(_SPEC)
+    _SPEC.loader.exec_module(_PATHS)
+    _PATHS.on_sys_path(pathlib.Path(__file__).resolve().parents[2])
     from rediacc_ci.dev import lease_weight as lw
 
 PANE_SCOPE = re.compile(r"^tmux-spawn-[0-9a-f-]+\.scope$")

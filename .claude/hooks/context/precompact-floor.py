@@ -28,6 +28,7 @@ from scratch, so silence is the correct default rather than a missed
 opportunity. Note that Claude Code folds STDERR into the same string, so this hook must never write to stderr either; failures go to state/errors.log.
 """
 
+import importlib.util
 import os
 import re
 import subprocess
@@ -133,7 +134,12 @@ def main():
 
         # Rail 3: refresh ONLY the generated `## Delegated` / `## Waiting to land` regions inside this session's own section. The hand-written rest of the document is untouched, so the floor still cannot demolish it.
         try:
-            sys.path.insert(0, str(Path(project) / ".claude" / "hooks" / "stop"))
+            _sp = importlib.util.spec_from_file_location(
+                "syspath", Path(__file__).resolve().parents[2] / "rediacc_hooks" / "syspath.py"
+            )
+            syspath = importlib.util.module_from_spec(_sp)
+            _sp.loader.exec_module(syspath)
+            syspath.on_sys_path(Path(project) / ".claude" / "hooks" / "stop")
             import wl_stategen as G
 
             G.refresh_state_file(project, session_id)

@@ -10,6 +10,7 @@ Every case builds its briefs and its transcript under a temporary directory. Run
 import atexit
 import contextlib
 import importlib
+import importlib.util
 import json
 import os
 import pathlib
@@ -19,8 +20,14 @@ import sys
 import tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
-if str(HERE) not in sys.path:
-    sys.path.insert(0, str(HERE))
+_SYSPATH = importlib.util.spec_from_file_location(
+    "syspath", HERE.parents[1] / "rediacc_hooks" / "syspath.py"
+)
+if _SYSPATH is None or _SYSPATH.loader is None:
+    raise SystemExit("%s: rediacc_hooks/syspath.py is missing" % __file__)
+syspath = importlib.util.module_from_spec(_SYSPATH)
+_SYSPATH.loader.exec_module(syspath)
+syspath.on_sys_path(HERE)
 
 wl_checks = importlib.import_module("wl_checks")
 

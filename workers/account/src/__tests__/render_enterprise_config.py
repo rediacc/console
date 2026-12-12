@@ -6,6 +6,7 @@ Prints one JSON object: `config` (the [vars] and the binding names, the shape ch
 from __future__ import annotations
 
 import importlib
+import importlib.util
 import json
 import pathlib
 import sys
@@ -19,7 +20,12 @@ COMPANY_ID = "c0123456789abcdef"
 
 
 def main() -> int:
-    sys.path.insert(0, str(REPO / ".ci" / "scripts" / "quality"))
+    spec = importlib.util.spec_from_file_location(
+        "_rediacc_paths", REPO / ".ci" / "rediacc_ci" / "paths.py"
+    )
+    paths = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(paths)
+    paths.on_sys_path(REPO / ".ci" / "scripts" / "quality")
     parity = importlib.import_module("check_config_parity")
     configs = importlib.import_module("rediacc_ci.enterprise.configs")
     secrets = importlib.import_module("rediacc_ci.enterprise.secrets")

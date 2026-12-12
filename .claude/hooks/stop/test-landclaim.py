@@ -52,7 +52,14 @@ os.environ.update(
     TMPDIR=str(TOP / "t0"),
     CLAUDE_PROJECT_DIR=str(TOP),
 )
-sys.path.insert(0, str(STOP))
+_SYSPATH = importlib.util.spec_from_file_location(
+    "syspath", _REAL.parents[2] / "rediacc_hooks" / "syspath.py"
+)
+if _SYSPATH is None or _SYSPATH.loader is None:
+    raise SystemExit("%s: rediacc_hooks/syspath.py is missing" % __file__)
+syspath = importlib.util.module_from_spec(_SYSPATH)
+_SYSPATH.loader.exec_module(syspath)
+syspath.on_sys_path(STOP)
 
 
 def child_env(tmp, **extra):

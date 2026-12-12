@@ -28,6 +28,7 @@ import collections
 import concurrent.futures
 import datetime
 import importlib
+import importlib.util
 import json
 import os
 import pathlib
@@ -40,6 +41,11 @@ from typing import Any
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 HOOKS = ROOT / ".claude" / "hooks" / "stop"
+_SPEC = importlib.util.spec_from_file_location(
+    "_rediacc_paths", ROOT / ".ci" / "rediacc_ci" / "paths.py"
+)
+_PATHS = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(_PATHS)
 TIMEOUT_S = 240
 # `/unblock` expands this script's output inside a command expansion that gives up after 120 s (the 2026-12-09 run printed no table at all), so every listing the run waits on is bounded: `worktree leases` (102 s measured with 100+ leases, run beside the other sections) stops here and its table says so instead of taking the whole run with it.
 LEASES_TIMEOUT_S = 70
@@ -475,8 +481,7 @@ HOOK_ERRORS = (ImportError, OSError, ValueError, KeyError, TypeError, AttributeE
 
 def _hook(name: str):
     """One hook module from this checkout's .claude/hooks/stop, found by putting that directory on the path (the modules import each other by bare name)."""
-    if str(HOOKS) not in sys.path:
-        sys.path.insert(0, str(HOOKS))
+    _PATHS.on_sys_path(HOOKS)
     return importlib.import_module(name)
 
 

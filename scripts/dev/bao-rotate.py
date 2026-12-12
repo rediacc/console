@@ -18,13 +18,19 @@ from __future__ import annotations
 
 import argparse
 import importlib
+import importlib.util
 import os
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / ".ci"))
+_SPEC = importlib.util.spec_from_file_location(
+    "_rediacc_paths", ROOT / ".ci" / "rediacc_ci" / "paths.py"
+)
+_PATHS = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(_PATHS)
+_PATHS.on_sys_path(ROOT / ".ci")
 bao_env = importlib.import_module("rediacc_ci.core.bao_env")
 
 TAG = "bao-rotate: "

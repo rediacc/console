@@ -146,8 +146,12 @@ def text_fresh(me):
 def tree_map_text():
     """The tree map (`rediacc_ci.dev.landing.tree_map`) under a one-line header, or "" when it cannot be read: a session that forgot which tree is which sees it at the first tool call of each epoch (operator ruling #c5ade565 (c))."""
     ci = Path(__file__).resolve().parents[3] / ".ci"
-    if str(ci) not in sys.path:
-        sys.path.insert(0, str(ci))
+    spec = importlib.util.spec_from_file_location(
+        "syspath", Path(__file__).resolve().parents[2] / "rediacc_hooks" / "syspath.py"
+    )
+    syspath = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(syspath)
+    syspath.on_sys_path(ci)
     from rediacc_ci.dev import landing
 
     if not landing._policy().main_checkout(str(Path.cwd())):

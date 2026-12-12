@@ -9,6 +9,7 @@ WHY. The system `python3` has no pytest, so `python3 -m pytest` reports `No modu
 
 from __future__ import annotations
 
+import importlib.util
 import os
 import pathlib
 import subprocess
@@ -18,7 +19,12 @@ try:
     from rediacc_ci.dev import git_bounded
 except ImportError:
     # Run by path, `.ci` is not on the path: put it there, as pane_scope.py does.
-    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
+    _SPEC = importlib.util.spec_from_file_location(
+        "_rediacc_paths", pathlib.Path(__file__).resolve().parents[1] / "paths.py"
+    )
+    _PATHS = importlib.util.module_from_spec(_SPEC)
+    _SPEC.loader.exec_module(_PATHS)
+    _PATHS.on_sys_path(pathlib.Path(__file__).resolve().parents[2])
     from rediacc_ci.dev import git_bounded
 
 PYTEST_REL = pathlib.PurePath(".ci", "cache", "toolchain", "uv-tools", "bin", "pytest")

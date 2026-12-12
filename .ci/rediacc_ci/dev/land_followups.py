@@ -21,6 +21,7 @@ import tempfile
 from typing import Any, NamedTuple
 
 # worktree_land_run imports this module back; each reads the other only at call time.
+from rediacc_ci import paths
 from rediacc_ci.dev import git_bounded, worktree_land_run
 
 
@@ -46,8 +47,7 @@ def _stop_module(root, name):
     """The hook module `name` (wl_boxaudit, wl_tickproven) of the tree `root`."""
     path = str(pathlib.Path(root) / ".claude" / "hooks" / "stop")
     added = path not in sys.path
-    if added:
-        sys.path.insert(0, path)
+    paths.on_sys_path(path)
     try:
         return importlib.import_module(name)
     finally:
