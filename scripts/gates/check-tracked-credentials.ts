@@ -156,14 +156,27 @@ export function hasPemBody(text: string): boolean {
   return false;
 }
 
+/**
+ * Submodules whose own tracked files are scanned beside the root's: `git ls-files` and `git grep` at the root stop at a gitlink, so a submodule's files are invisible to them. A submodule that is not checked out (the quality-security job inits none) contributes nothing.
+ */
+const SCANNED_SUBMODULES = ['private/ai-lab'];
+
 function trackedFiles(root: string): string[] {
-  try {
-    const out = execFileSync('git', ['-C', root, 'ls-files', '-z'], {
+  const lsFiles = (dir: string): string[] => {
+    const out = execFileSync('git', ['-C', dir, 'ls-files', '-z'], {
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'ignore'],
       maxBuffer: 256 * 1024 * 1024,
     });
     return out.split('\0').filter(Boolean);
+  };
+  try {
+    const files = lsFiles(root);
+    for (const sub of SCANNED_SUBMODULES) {
+      if (!existsSync(join(root, sub, '.git'))) continue;
+      for (const f of lsFiles(join(root, sub))) files.push(`${sub}/${f}`);
+    }
+    return files;
   } catch {
     return []; // the floor below turns this into a loud VACUOUS, never a quiet tick
   }
@@ -175,12 +188,21 @@ function trackedFiles(root: string): string[] {
  * slower, for the same answer.
  */
 function candidates(root: string): string[] {
+  const found = candidatesIn(root);
+  for (const sub of SCANNED_SUBMODULES) {
+    if (!existsSync(join(root, sub, '.git'))) continue;
+    for (const f of candidatesIn(join(root, sub))) found.push(`${sub}/${f}`);
+  }
+  return found;
+}
+
+function candidatesIn(dir: string): string[] {
   try {
     const out = execFileSync(
       'git',
       [
         '-C',
-        root,
+        dir,
         'grep',
         '-lI',
         '-E',
@@ -451,6 +473,15 @@ function selftest(): number {
   check('an empty corpus is under the floor', trackedFiles('/nonexistent').length < MIN_FILES);
   // CONTROL: the real corpus must clear it, or the floor reds every run and gets raised away.
   check('CONTROL: the real corpus clears the floor', trackedFiles(ROOT).length >= MIN_FILES);
+  // CONTROL: a checked-out scanned submodule must contribute its own tracked files; the root's `git ls-files` stops at the gitlink.
+  check(
+    'CONTROL: a checked-out scanned submodule is in the corpus',
+    SCANNED_SUBMODULES.every(
+      (sub) =>
+        !existsSync(join(ROOT, sub, '.git')) ||
+        trackedFiles(ROOT).some((f) => f.startsWith(`${sub}/`))
+    )
+  );
 
   if (n < 32) {
     console.error(`FAIL  only ${n} control(s) ran; the battery is not being executed as written`);
