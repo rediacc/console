@@ -450,6 +450,51 @@ WORLD_CASES = [
         "python3 - <<'EOF'\nimport gzip\ns = 'a/'\ns = 'b/'\ns = 'c/'\ns = 'd/'\ns = 'e/'\ngzip.open(s + 'out.txt', 'at')\nEOF",
         False,
     ),
+    (
+        "a plan file written beside a name bound five times (#a43284ad)",
+        "python3 - <<'EOF'\nimport gzip, pathlib, sys\ns = 'a/'\ns = 'b/'\ns = 'c/'\ns = 'd/'\ns = 'e/'\nroot = pathlib.Path('r')\n(root / s / 'agent' / 'plans' / 'QUEUE.md').write_text('x')\nEOF",
+        False,
+    ),
+    (
+        "a plan file named whole beside a name bound five times",
+        "python3 - <<'EOF'\nimport gzip, pathlib, sys\ns = 'a/'\ns = 'b/'\ns = 'c/'\ns = 'd/'\ns = 'e/'\nopen(s + 'agent/plans/QUEUE.md', 'w').write('x')\nEOF",
+        False,
+    ),
+    (
+        "an agent directory joined to an unread name past the bound",
+        "python3 - <<'EOF'\nimport gzip, pathlib, sys\ns = 'a/'\ns = 'b/'\ns = 'c/'\ns = 'd/'\ns = 'e/'\nd = sys.argv[1]\nopen(s + 'agent' + '/' + d, 'a')\nEOF",
+        True,
+    ),
+    (
+        "an agent directory slash then an unread part past the bound",
+        "python3 - <<'EOF'\nimport gzip, pathlib, sys\ns = 'a/'\ns = 'b/'\ns = 'c/'\ns = 'd/'\ns = 'e/'\nd = sys.argv[1]\nopen(s + 'agent/' + d, 'a')\nEOF",
+        True,
+    ),
+    (
+        "an agent path object divided by an unread name past the bound",
+        "python3 - <<'EOF'\nimport gzip, pathlib, sys\ns = 'a/'\ns = 'b/'\ns = 'c/'\ns = 'd/'\ns = 'e/'\nd = sys.argv[1]\n(pathlib.Path(s) / 'agent' / d).write_text('x')\nEOF",
+        True,
+    ),
+    (
+        "an agent f-string past the bound",
+        "python3 - <<'EOF'\nimport gzip, pathlib, sys\ns = 'a/'\ns = 'b/'\ns = 'c/'\ns = 'd/'\ns = 'e/'\nd = sys.argv[1]\nopen(f'{s}agent/{d}', 'a')\nEOF",
+        True,
+    ),
+    (
+        "a literal reggate path past the bound",
+        "python3 - <<'EOF'\nimport gzip, pathlib, sys\ns = 'a/'\ns = 'b/'\ns = 'c/'\ns = 'd/'\ns = 'e/'\n(pathlib.Path(s) / 'agent' / 'reggate' / 'main.jsonl').write_text('x')\nEOF",
+        True,
+    ),
+    (
+        "a literal worklist path past the bound",
+        "python3 - <<'EOF'\nimport gzip, pathlib, sys\ns = 'a/'\ns = 'b/'\ns = 'c/'\ns = 'd/'\ns = 'e/'\nopen(s + 'agent/worklist/d778be9d.jsonl', 'a')\nEOF",
+        True,
+    ),
+    (
+        "a literal ledgers path past the bound",
+        "python3 - <<'EOF'\nimport gzip, pathlib, sys\ns = 'a/'\ns = 'b/'\ns = 'c/'\ns = 'd/'\ns = 'e/'\n(pathlib.Path(s) / 'agent' / 'ledgers' / 'effort-outcomes.jsonl').write_text('x')\nEOF",
+        True,
+    ),
 ]
 
 # Review 692504d9.1: a write whose path reaches the program's argv or environment cannot be read, so a store the command line hands it is the write's own; review 692504d9.2: a call reached under another name (an import alias, an assigned name, `getattr`, a string handed to a caller) is the call it names, and a link or a moved entry brought into a temporary directory withdraws the temporary reading. The rows are assembled from parts so the commands that run this suite name no store.

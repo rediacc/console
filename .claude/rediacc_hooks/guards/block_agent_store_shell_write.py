@@ -237,9 +237,15 @@ def _py_os_flags_read(node):
 _PY_TEMP_MAKERS = frozenset(("mkdtemp", "TemporaryDirectory"))
 # Where a temporary directory made with `dir=` stands in a folded path: the directory it names, then this marker for the fresh name. A NUL is no character of a real path.
 _TEMP_MARK = "/\0tmp\0"
-# A piece of a store path in the text a write's path reaches: the agent directory as a component, or a store directory name.
+# A piece of a store path in the text a write's path reaches: the agent directory as a component, or a store directory name. An agent component that a literal non-store component follows is settled and no piece (`root / "agent" / "plans"`, `agent/plans/x.md`, #a43284ad: a long test script's `agent/plans` fixtures were refused once any name in it passed the fold's bounds). The follower must be a literal: a slash then a name char with no gap, or a quote after the slash; `"agent/" + x`, `Path("agent") / x` and `f"agent/{x}"` stay pieces, since what follows is unread.
+_NOT_STORE_DIR = r"(?!(?:reggate|worklist|ledgers)(?![\w.-]))"
 _STORE_PIECE = re.compile(
-    r"(?<![\w.-])agent(?![\w.-])|(?<![\w.-])(?:reggate|worklist|ledgers)(?![\w.-])"
+    r"(?<![\w.-])agent(?![\w.-])(?![\"']?\s*/(?:"
+    + _NOT_STORE_DIR
+    + r"[\w.-]|\s*[\"']"
+    + _NOT_STORE_DIR
+    + r"[\w.-]))"
+    r"|(?<![\w.-])(?:reggate|worklist|ledgers)(?![\w.-])"
 )
 # A directory naming the repo's agent/ directory or a path inside it.
 _AGENT_DIR = re.compile(r"(?:\A|/)agent(?:/|\Z)")
