@@ -22,4 +22,4 @@ Body-Sig: 60de109d9fdd59a0
 Anchor: outside-diff
 Claim: The commit message says verify-changed.ts gained a type: module header note, a NOTHING RAN case, a VERIFY_CHANGED_ROOT overridden-root print and a resolveBase lease control, but the STAT and diff change only this test file, so none of those claims is backed by this commit.
 Class: doc-contradicts-code
-Resolution: open
+Resolution: not-a-bug | reviewed commit c13dbd2f is not on this branch: not an ancestor of HEAD, and no commit of aa829a19dcce2534ae162593186c4cbee33c2fa1..HEAD carries its patch-id or a cherry-pick line naming it -- scripts/ci-runner/verify-changed.ts:9 type module note, :12 VERIFY_CHANGED_ROOT and :249 NOTHING RAN summary exist at lease tip 820c61eee7; message over-claim only | d778be9d 2026-12-12T02:21:11Z
