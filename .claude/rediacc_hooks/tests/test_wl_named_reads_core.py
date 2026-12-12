@@ -12,6 +12,7 @@ import json
 import os
 import pathlib
 import subprocess
+from typing import Any, cast
 
 import pytest
 import wl_core as C
@@ -206,7 +207,7 @@ def test_session_liveness_cannot_skip_the_transcript_check(liveness):
     """2026-12-07: a caller that omitted projects_dir skipped the transcript, so a running peer whose only fresh artifact was its transcript read idle. Omitting it is now a TypeError, and None is refused rather than read as "no directory"."""
     wl, events = liveness
     with pytest.raises(TypeError):
-        S.session_liveness(wl, "abcd1234")
+        cast("Any", S.session_liveness)(wl, "abcd1234")
     with pytest.raises(TypeError, match="projects_dir is None"):
         S.session_liveness(wl, "abcd1234", None, events)
 

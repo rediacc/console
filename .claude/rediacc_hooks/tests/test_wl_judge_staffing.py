@@ -268,7 +268,12 @@ def test_the_facts_read_the_real_queue_once_per_stop(tmp_path, monkeypatch):
     lq = lqmod._land_queue()
     calls = []
     real_fold = lq.fold
-    monkeypatch.setattr(lq, "fold", lambda common: calls.append(common) or real_fold(common))
+
+    def counting_fold(common):
+        calls.append(common)
+        return real_fold(common)
+
+    monkeypatch.setattr(lq, "fold", counting_fold)
     monkeypatch.setattr(lqmod, "_land_queue", lambda: lq)
     try:
         with _hold_drainer(repo):

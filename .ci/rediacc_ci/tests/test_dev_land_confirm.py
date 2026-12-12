@@ -9,6 +9,7 @@ import json
 import pathlib
 import subprocess
 from types import SimpleNamespace
+from typing import Any
 
 import pytest
 
@@ -212,7 +213,9 @@ def _halving_case(tmp_path, n, red_from, pinned="copy --at", base_status="ok"):
     live = tmp_path / "live"
     base, heads = _chain(live, n)
     ids = ["l%d" % (i + 1) for i in range(n)]
-    probes, jobs, emitted = [], [], []
+    probes: list[Any] = []
+    jobs: list[Any] = []
+    emitted: list[Any] = []
 
     def run_only(gate_ids, at=""):
         probes.append((tuple(gate_ids), at))

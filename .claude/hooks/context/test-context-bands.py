@@ -19,6 +19,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ctx_budget as B
@@ -1106,7 +1107,7 @@ def test_compact_boundary(hooks_dir):
             "message": {"model": model, "usage": {"input_tokens": total}},
         }
 
-    boundary = {
+    boundary: dict[str, Any] = {
         "type": "system",
         "subtype": "compact_boundary",
         "compactMetadata": {"trigger": "auto", "preTokens": 966912, "postTokens": 30359},
@@ -1173,7 +1174,7 @@ def test_new_epoch_reading(hooks_dir):
                 "message": {"model": "claude-opus-5[1m]", "usage": {"input_tokens": total}},
             }
 
-        boundary = {
+        boundary: dict[str, Any] = {
             "type": "system",
             "subtype": "compact_boundary",
             "isSidechain": False,

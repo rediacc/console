@@ -33,7 +33,7 @@ SELECT_STEP = "Select the preview account"
 
 def _steps(path: pathlib.Path, jobs: tuple[str, ...] | None) -> list[tuple[str, dict]]:
     doc = yaml.safe_load(path.read_text())
-    out = []
+    out: list[tuple[str, dict]] = []
     for job, body in doc["jobs"].items():
         if jobs is None or job in jobs:
             out.extend((job, step) for step in body.get("steps", []))

@@ -37,7 +37,7 @@ tempfile.tempdir = None
 ONBOARD = HERE / "onboard.py"
 SID = "cafe0000-1111-2222-3333-444444444444"
 REPO = HERE.parents[1]
-failures = []
+failures: list[str] = []
 
 
 def run(state, event, *argv, cwd=REPO):

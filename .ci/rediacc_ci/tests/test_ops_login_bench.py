@@ -1058,6 +1058,8 @@ def test_a_non_200_on_each_enrolment_route_stops_the_run(route):
 
 
 class _Headers:
+    extra: dict
+
     def get_all(self, _name):
         return ["sid=abc; Path=/; HttpOnly"]
 

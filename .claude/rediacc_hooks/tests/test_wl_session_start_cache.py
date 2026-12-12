@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pathlib
+from typing import Any, cast
 
 import wl_checks
 import wl_core as C
@@ -14,22 +15,24 @@ def test_the_cache_reads_resolve_the_worklist_from_project_start(tmp_path, monke
     start.mkdir()
     root.mkdir()
     (root / "agent" / "plans").mkdir(parents=True)
-    seen = {"worklist_for": [], "civerdict": [], "schedred": []}
+    seen: dict[str, Any] = {"worklist_for": [], "civerdict": [], "schedred": []}
 
     monkeypatch.setattr(C, "project_start", lambda _event=None: str(start))
     monkeypatch.setattr(C, "project_root", lambda _start=None: str(root))
     monkeypatch.setattr(
-        C, "worklist_for", lambda s: seen["worklist_for"].append(str(s)) or pathlib.Path("wl.md")
+        C,
+        "worklist_for",
+        lambda s: cast("Any", seen["worklist_for"]).append(str(s)) or pathlib.Path("wl.md"),
     )
     monkeypatch.setattr(
         wl_checks.wl_civerdict,
         "session_start_line",
-        lambda wl, _branch: seen["civerdict"].append(str(wl)) or "",
+        lambda wl, _branch: cast("Any", seen["civerdict"]).append(str(wl)) or "",
     )
     monkeypatch.setattr(
         wl_checks.wl_schedred,
         "session_start_line",
-        lambda wl: seen["schedred"].append(str(wl)) or "",
+        lambda wl: cast("Any", seen["schedred"]).append(str(wl)) or "",
     )
     monkeypatch.setattr(wl_checks, "own_branch", lambda _event: "br")
     monkeypatch.setattr(wl_checks, "mark_context_fresh", lambda *_a, **_k: None)

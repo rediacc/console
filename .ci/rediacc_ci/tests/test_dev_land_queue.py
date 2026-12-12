@@ -2635,23 +2635,27 @@ def test_queue_keep_is_carried_per_lease_into_the_land_call(common, monkeypatch)
     entries = lq.fold(common)
     assert "keep" not in entries[1]
     assert entries[n]["keep"] == ["k-1"]
-    calls = []
-    monkeypatch.setattr(lq, "_run_land", lambda args, _e, _env, _out: calls.append(args) or 0)
+    calls: list[Any] = []
+    monkeypatch.setattr(
+        lq, "_run_land", lambda args, _e, _env, _out: cast("Any", calls).append(args) or 0
+    )
     entry = dict(entries[n], ids=["a-1", "k-1"], keep=["k-1"], root=str(common))
     assert lq.default_batch(entry, common / "x.log") == 0
     assert calls == [["--batch", "a-1"], ["k-1", "--keep"]]
 
 
 def test_control_without_keep_the_batch_carries_every_lease(common, monkeypatch):
-    calls = []
-    monkeypatch.setattr(lq, "_run_land", lambda args, _e, _env, _out: calls.append(args) or 0)
+    calls: list[Any] = []
+    monkeypatch.setattr(
+        lq, "_run_land", lambda args, _e, _env, _out: cast("Any", calls).append(args) or 0
+    )
     entry = {"ids": ["a-1", "a-2"], "me": "me", "root": str(common)}
     lq.default_batch(entry, common / "x.log")
     assert calls == [["--batch", "a-1", "a-2"]]
 
 
 def test_cmd_queue_takes_keep(common):
-    spawned = []
+    spawned: list[Any] = []
     assert lq.cmd_queue(["--queue", "k-1", "--keep"], "me", common, spawn=spawned.append) == 0
     assert lq.fold(common)[1]["keep"] == ["k-1"]
 
