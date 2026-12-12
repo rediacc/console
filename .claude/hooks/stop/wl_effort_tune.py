@@ -57,6 +57,7 @@ DEMOTE_EXEMPT = frozenset(
         "completion",  # resolved by rewriting the message, unseen by the work measure
         "pending-ask",  # resolved by asking or answering, unseen by the work measure
         "ask-refusals",  # resolved by rephrasing or parking the question, unseen by the work measure
+        "commit-remind",  # CLAUDE.md fixes the 15-minute commit reminder in code; the tuner demoted it 2026-12-09T18:44Z (eo-42c16a3c)
     }
 )
 # At most this many demotions per pass, lowest work share first, then most firings: the first pass on the real ledger had 23 candidates, and a pass that hides that many checks at once leaves too little speaking to notice which demotion was wrong. The rest wait for the next pass.

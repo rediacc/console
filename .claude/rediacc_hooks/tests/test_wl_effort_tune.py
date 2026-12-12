@@ -933,6 +933,7 @@ def test_an_exempt_key_is_never_demoted(proj):
         "completion",
         "pending-ask",
         "ask-refusals",
+        "commit-remind",
     } == T.DEMOTE_EXEMPT
     table = table_of(proj)
     for n, key in enumerate(sorted(T.DEMOTE_EXEMPT)):
@@ -987,3 +988,15 @@ def test_the_scratch_table_holds_no_live_tuned_records():
         }
     }
     assert planted_table(live)["tuned"] == {}
+
+
+def test_the_commit_reminder_is_never_demoted(proj):
+    """CLAUDE.md fixes the 15-minute commit reminder in code; the tuner demoted it on 2026-12-09. CONTROL: a non-exempt key with the same 0/100 evidence is demoted."""
+    table = table_of(proj)
+    assert table["checks"]["commit-remind"] == {"block": "on"}
+    rows = share_rows("commit-remind", 0, 100, start=1)
+    assert T.candidates(table, T.stats(rows, NOW, table=table), NOW) == []
+    assert T.auto_pass(proj, ME, "test", now=NOW, rows=rows) == []
+    assert table_of(proj)["checks"]["commit-remind"] == {"block": "on"}
+    [ch] = T.candidates(table, T.stats(share_rows(SPARSE, 0, 100), NOW, table=table), NOW)
+    assert (ch["key"], ch["direction"]) == (SPARSE, "demote")
