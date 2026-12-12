@@ -182,13 +182,9 @@ async function main(): Promise<void> {
     // overview's action link, and the rotate-key wizard stays reachable through that page's own link.
     plant(
       path.join(hidden, 'private/account/web/src/pages/ConfigStorage.tsx'),
-      `            <Link
-              to="/account/config-storage/isolation"
-              className="inline-flex items-center justify-center rounded-md border bg-background px-3 py-2 text-sm font-medium hover:bg-accent"
-              data-testid="overview-isolation"
-            >
-              {t('isolationTitle')}
-            </Link>
+      `            <Button asChild variant="outline" data-testid="overview-isolation">
+              <Link to="/account/config-storage/isolation">{t('isolationTitle')}</Link>
+            </Button>
 `,
       ''
     );
