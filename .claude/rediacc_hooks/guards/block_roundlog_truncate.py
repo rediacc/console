@@ -263,6 +263,8 @@ _SHELL_OR_NAME = (
 _GLOB_CALL = r"glob|fnmatch|match"
 _LISTING = r"listdir|scandir|walk|iterdir|readdir|opendir|\bDir\b|children|each_child|\bFind\b"
 _LIVE = re.compile(f"{_SHELL_OR_NAME}|{_GLOB_CALL}|{_LISTING}")
+# `_LIVE` without the bare `match` (a string match expands nothing); `fnmatch` stays.
+_EXPANDS = re.compile(f"{_SHELL_OR_NAME}|glob|fnmatch|{_LISTING}")
 # Perl and ruby open a PIPE through a mode or a leading or trailing `|` in a string (`open(F, "ls *.md |")`), and perl's `<*.md>` is a glob with no call at all.
 _LIVE_PERL_RUBY = re.compile(r"['\"]\s*-?\||\|-?\s*['\"]|<[^<>\n]*[*?\[{][^<>\n]*>")
 _IMPORT_WORDS = {
@@ -388,6 +390,13 @@ def _glob_reaches_log_dir(literal, context):
             ):
                 continue
             if "**" in alt:
+                # A BARE `**` (stars only, no directory) is far more often text than a pattern (markdown bold, a power operator, a replace argument): it names a file only where something in the program or command expands a glob, lists a directory, shells out or computes a name (`_EXPANDS`), or a log directory is spelled. A `match` call alone matches strings, not files (item c3181dd1).
+                if (
+                    not alt.strip("*")
+                    and not _EXPANDS.search(context)
+                    and not _SPELLS_LOG_DIR.search(context)
+                ):
+                    continue
                 if _recursive_reaches_log_dir(alt, context):
                     return True
                 continue

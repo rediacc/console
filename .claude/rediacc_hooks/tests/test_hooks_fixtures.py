@@ -2155,6 +2155,23 @@ RUNTIME_GUARD_ROWS = [
     ("block_roundlog_truncate", 2, "deno run -c cfg.json l.js %s" % _LOG),
     ("block_roundlog_truncate", 2, "bun exec 'echo > %s'" % _LOG),
     ("block_roundlog_truncate", 0, "tsx --tsconfig t.json ok.ts %s" % _LOG),
+    # Misfire (item c3181dd1): a bare `'**'` literal (markdown bold) in a live program (`re.match`) writing to a variable path named no log and expands nothing.
+    (
+        "block_roundlog_truncate",
+        0,
+        "python3 - <<'EOF'\nimport re, sys\nP = sys.argv[1]\nt = open(P).read()\nif re.match('x', t):\n    t = t.replace('**', '')\nopen(P, 'w').write(t)\nEOF",
+    ),
+    # CONTROLS: the same bare `**` handed to a glob call, and a real log handed in, are still refused.
+    (
+        "block_roundlog_truncate",
+        2,
+        "python3 - <<'EOF'\nimport glob\nfor p in glob.glob('**', recursive=True):\n    open(p, 'w').write('')\nEOF",
+    ),
+    (
+        "block_roundlog_truncate",
+        2,
+        "python3 -c \"import re,sys;re.match('x','y');open(sys.argv[1],'w')\" %s" % _LOG,
+    ),
 ]
 
 
