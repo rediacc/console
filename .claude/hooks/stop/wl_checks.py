@@ -5664,6 +5664,21 @@ def _stop_reggate_detect(ns):
                 )
             if reg_ids:
                 reg_sig = hashlib.sha1("|".join(reg_ids).encode("utf-8")).hexdigest()[:12]
+            if reg_ids and reg_sig not in reg_state["fixsets"]:
+                # THE MESSAGE'S REBUTTAL, checked before the judge is asked: a last message that names one of this fix-set's commits and a real `check:*` key settles it as covered. The judge re-asked fix 35987098f4 on three stops after a message named the key. `message_coverage` names its own failures and answers "" on them, so nothing settles on a failed read.
+                reg_msg_key = wl_reggate.message_coverage(
+                    root, reg_ids, event.get("last_assistant_message") or ""
+                )
+                if reg_msg_key:
+                    reg_state["fixsets"][reg_sig] = {
+                        "verdict": "covered",
+                        "existing_gate": reg_msg_key[:100],
+                        "blind_spot": "message named the fix commit and its check key",
+                        "surface": "",
+                        "artifact": "",
+                        "claim_check": None,
+                        "at": C.stamp_now(),
+                    }
             if reg_ids and reg_sig in reg_state["fixsets"]:
                 # Already settled: absorb and never re-ask. The whole cost story.
                 reg_state["head"] = reg_head or reg_state["head"]

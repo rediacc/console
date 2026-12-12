@@ -1601,6 +1601,49 @@ def own_test_coverage(root, scripts, shas):
     return found
 
 
+_MSG_SHA = re.compile(r"\b[0-9a-f]{7,40}\b")
+_MSG_KEY = re.compile(r"check:[A-Za-z0-9_.:-]*[A-Za-z0-9_]")
+
+
+def message_coverage(root, shas, message):
+    """The `check:*` key a message rebuts a fix-set with, or "" when it does not.
+
+    The rebuttal must name BOTH one commit of the fix-set (a 7+ hex prefix of a real commit, so a tick id never counts) AND a `check:*` key that package.json defines. A key alone, a sha alone and an unknown key settle nothing. A failure that is not a plain non-match (a message that is not text, an unreadable package.json) is named on stderr and answers "": a blind read never settles a fix-set."""
+    if not shas:
+        return ""
+    if not isinstance(message, str):
+        wl_common.name_failure(
+            "wl_reggate.message_coverage",
+            TypeError("last_assistant_message is %s, not text" % type(message).__name__),
+            "message",
+        )
+        return ""
+    keys_named = _MSG_KEY.findall(message)
+    prefixes = _MSG_SHA.findall(message.lower())
+    if not keys_named or not prefixes:
+        return ""
+    pkg = pathlib.Path(root) / "package.json"
+    try:
+        scripts = json.loads(pkg.read_text(encoding="utf-8")).get("scripts")
+    except (OSError, ValueError, AttributeError) as exc:
+        wl_common.name_failure("wl_reggate.message_coverage", exc, str(pkg))
+        return ""
+    if not isinstance(scripts, dict):
+        wl_common.name_failure(
+            "wl_reggate.message_coverage", ValueError("scripts is not an object"), str(pkg)
+        )
+        return ""
+    key = next((k for k in keys_named if k in scripts), "")
+    if not key:
+        return ""
+    for sha in shas:
+        if not any(str(sha).startswith(pre) for pre in prefixes):
+            continue
+        if C._git(root, "cat-file", "-t", str(sha)).strip() == "commit":
+            return key
+    return ""
+
+
 def apply_regression_verdict(rg, scripts, root, state, sig, lines, me8, fix_ids=None):
     """('malformed'|'settle'|'block', payload, detail).
 

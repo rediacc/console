@@ -1241,7 +1241,49 @@ with tempfile.TemporaryDirectory() as td:
         "",
     )
 
-if Tally.count < 132:
+with tempfile.TemporaryDirectory() as td:
+    root, sha = own_test_repo(td, "x = 1\n", MUT_SCRIPTS, touch_test=False)
+    key = "check:ci-guard-mutations-hooks"
+    for label, msg, want in (
+        (
+            "a message naming the fix sha and a real check key settles covered",
+            "fix %s is run by %s" % (sha[:10], key),
+            key,
+        ),
+        ("the full sha works too", "%s covered by `%s`." % (sha, key), key),
+        ("CONTROL: a key without a sha settles nothing", "covered by %s" % key, ""),
+        ("CONTROL: a sha without a key settles nothing", "fix %s landed" % sha[:10], ""),
+        (
+            "CONTROL: an unknown key settles nothing",
+            "fix %s by check:ci-no-such-gate" % sha[:10],
+            "",
+        ),
+        ("CONTROL: a sha of another commit settles nothing", "fix deadbee by %s" % key, ""),
+        ("CONTROL: an empty message settles nothing", "", ""),
+        ("CONTROL: a non-text message settles nothing", None, ""),
+    ):
+        check(label, R.message_coverage(root, [sha], msg), want)
+    check(
+        "CONTROL: an empty fix-set settles nothing",
+        R.message_coverage(root, [], "x %s %s" % (sha[:10], key)),
+        "",
+    )
+with tempfile.TemporaryDirectory() as td:
+    root, sha = own_test_repo(td, "x = 1\n", MUT_SCRIPTS, touch_test=False)
+    (root / "package.json").write_text("{not json")
+    check(
+        "CONTROL: an unreadable package.json never settles",
+        R.message_coverage(root, [sha], "%s check:ci-guard-mutations-hooks" % sha[:10]),
+        "",
+    )
+    (root / "package.json").unlink()
+    check(
+        "CONTROL: a missing package.json never settles",
+        R.message_coverage(root, [sha], "%s check:ci-guard-mutations-hooks" % sha[:10]),
+        "",
+    )
+
+if Tally.count < 143:
     Tally.fails += 1
     print(
         "FAIL  only %d control(s) ran; the file is not being executed as written" % Tally.count,
