@@ -87,10 +87,6 @@
       "kind": "declared:bucket"
     },
     {
-      "id": "c1956b514dbe8e77",
-      "kind": "declared:bucket"
-    },
-    {
       "id": "dd7a095019d28470",
       "kind": "declared:bucket"
     },
@@ -117,10 +113,6 @@
     {
       "id": "f613641a750bc23a",
       "kind": "declared:do"
-    },
-    {
-      "id": "371b7faa4063dd89",
-      "kind": "declared:queue"
     },
     {
       "id": "1e3263ab16bd9996",
