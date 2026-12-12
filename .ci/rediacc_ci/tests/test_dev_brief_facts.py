@@ -372,7 +372,7 @@ def test_progress_bars_split_done_by_tree_and_report_the_change(monkeypatch, tmp
     monkeypatch.setattr(mod, "QUEUE", queue)
     monkeypatch.setattr(mod, "fresh_survey", lambda *_: (survey, "fixture"))
     monkeypatch.setattr(mod, "_done_at_ref", lambda ref, *_: {"origin/main": 60, "pr": 80}[ref])
-    monkeypatch.setattr(mod, "_landing_pr_branch", lambda: "pr")
+    monkeypatch.setattr(mod, "_open_pr_head", lambda *_: ("#1 on pr", "pr"))
     monkeypatch.setattr(
         mod,
         "_queue_counts",
@@ -402,3 +402,31 @@ def test_progress_bars_split_done_by_tree_and_report_the_change(monkeypatch, tmp
     # Control: an unreadable main count is said, not hidden as zero.
     monkeypatch.setattr(mod, "_done_at_ref", lambda *_: None)
     assert "main's count unreadable" in mod.progress_bars("b", history)
+
+
+def test_the_pr_slice_reads_the_open_pr_of_this_branch_not_only_the_landing_tree(
+    monkeypatch, tmp_path
+) -> None:
+    """2026-12-12: the bar showed 0 in the open PR while draft #607 on the development branch was open, because it only read the landing tree's branch."""
+    mod = _load()
+    monkeypatch.setattr(mod, "LANDING_TREE", tmp_path / "no-landing")
+    prs = '[{"number": 7, "headRefName": "other", "headRefOid": "", "isDraft": false}, {"number": 607, "headRefName": "dev-1", "headRefOid": "", "isDraft": true}]'
+
+    class Done:
+        def __init__(self, rc, out=""):
+            self.returncode, self.stdout, self.stderr = rc, out, ""
+
+    def fake(cmd, *_a, **_k):
+        if cmd[:3] == ["gh", "pr", "list"]:
+            return Done(0, prs)
+        return Done(1)
+
+    monkeypatch.setattr(mod.subprocess, "run", fake)
+    label, ref = mod._open_pr_head("dev-1")
+    assert ref == "origin/dev-1", ref
+    assert label.startswith("#607 draft"), label
+    # Control: no open PR at all leaves the slice empty.
+    monkeypatch.setattr(
+        mod.subprocess, "run", lambda cmd, *_a, **_k: Done(0, "[]") if cmd[0] == "gh" else Done(1)
+    )
+    assert mod._open_pr_head("dev-1") == ("", "")

@@ -290,18 +290,74 @@ def _done_at_ref(ref: str, queue_text: str) -> int | None:
     return done
 
 
-def _landing_pr_branch() -> str:
-    """The landing tree's branch when it holds a PR branch (anything but main), else ''."""
-    if not (LANDING_TREE / ".git").exists():
-        return ""
-    res = subprocess.run(
-        ["git", "-C", str(LANDING_TREE), "branch", "--show-current"],
-        capture_output=True,
-        text=True,
-        check=False,
+def _open_pr_head(branch: str) -> tuple[str, str]:
+    """(label, ref) of the open pull request whose head the PR slice counts, or ("", "") when none is open.
+
+    The PR is read from GitHub (`gh pr list`): the landing tree's PR branch when it holds one, else the PR of this tree's branch (the development branch's draft), else the first open PR. The ref is the PR head commit when it exists locally, else `origin/<head branch>`. When GitHub cannot be read, the pushed `origin/<branch>` stands in and the label says so.
+    """
+    landing = ""
+    if (LANDING_TREE / ".git").exists():
+        res = subprocess.run(
+            ["git", "-C", str(LANDING_TREE), "branch", "--show-current"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        landing = "" if res.returncode else res.stdout.strip()
+    try:
+        res = subprocess.run(
+            [
+                "gh",
+                "pr",
+                "list",
+                "--state",
+                "open",
+                "--json",
+                "number,headRefName,headRefOid,isDraft",
+            ],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=20,
+        )
+        prs = json.loads(res.stdout) if res.returncode == 0 else None
+    except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
+        print(f"brief_facts: open PR unreadable: {exc}", file=sys.stderr)
+        prs = None
+    if prs is None:
+        fallback = f"origin/{branch}"
+        ok = subprocess.run(
+            ["git", "rev-parse", "--verify", "-q", fallback],
+            cwd=ROOT,
+            capture_output=True,
+            check=False,
+        )
+        return (
+            (f"{fallback} (GitHub unreadable, pushed branch used)", fallback)
+            if ok.returncode == 0
+            else ("", "")
+        )
+    if not prs:
+        return "", ""
+    pick = next(
+        (pr for pr in prs if landing and landing != "main" and pr["headRefName"] == landing), None
     )
-    name = res.stdout.strip()
-    return "" if res.returncode or name in ("", "main") else name
+    pick = pick or next((pr for pr in prs if pr["headRefName"] == branch), None) or prs[0]
+    oid = pick.get("headRefOid", "")
+    has = (
+        oid
+        and subprocess.run(
+            ["git", "cat-file", "-e", f"{oid}^{{commit}}"],
+            cwd=ROOT,
+            capture_output=True,
+            check=False,
+        ).returncode
+        == 0
+    )
+    ref = oid if has else f"origin/{pick['headRefName']}"
+    draft = " draft" if pick.get("isDraft") else ""
+    return f"#{pick['number']}{draft} on {pick['headRefName']} at {(oid or ref)[:10]}", ref
 
 
 def fresh_survey(
@@ -427,7 +483,7 @@ def progress_bars(branch: str, history: pathlib.Path | None = None) -> str:
         return "(QUEUE.md has no 'Boxes done' line; run its render)"
     done_head, total = int(m.group(1)), int(m.group(2))
     done_main = _done_at_ref("origin/main", queue_text)
-    pr = _landing_pr_branch()
+    pr_label, pr = _open_pr_head(branch)
     done_pr = _done_at_ref(pr, queue_text) if pr else None
     main_n = min(done_main or 0, done_head)
     pr_n = max(0, min(done_pr or 0, done_head) - main_n)
@@ -466,7 +522,11 @@ def progress_bars(branch: str, history: pathlib.Path | None = None) -> str:
             "(main's count unreadable: the done part is all shown on the development branch)"
         )
     if not pr:
-        lines.append("(no open PR in the landing tree: the PR slice is empty)")
+        lines.append("(no open pull request: the PR slice is empty)")
+    else:
+        lines.append(
+            f"open PR: {pr_label}; its slice counts boxes ticked at the PR head and not on main"
+        )
     if groups and sum(groups.values()) != total - done_head:
         lines.append(
             f"(the survey counts {sum(groups.values())} open boxes, QUEUE.md {total - done_head}: the survey is older than the last tick)"
