@@ -187,7 +187,6 @@
         "!private/account/web/src/components/config/RecoveryUsageTable.tsx",
         "!private/account/web/src/components/console/StepTimingPanel.tsx",
         "!private/account/web/src/components/forensics/TopDestinations.tsx",
-        "!private/account/web/src/components/settings/SignInSessions.tsx",
         "!private/account/web/src/pages/ConfigKeySlots.tsx",
         "!private/account/web/src/pages/Subscription.tsx",
         "!private/account/web/src/pages/__crawl-controls/index.tsx",
