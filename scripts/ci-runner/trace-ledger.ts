@@ -297,6 +297,15 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     coveragePct: 0.1,
     seconds: 23.5,
   },
+  'check:ci-ai-scenarios-tier0': {
+    tracedAt: '2026-12-12T10:10Z',
+    tree: 'fc136ca738ac09616ccd665909322e3b7076451f',
+    verdict: 'paths',
+    reads: 770,
+    listed: 66,
+    coveragePct: 4.5,
+    seconds: 34.8,
+  },
   'check:ci-allowlist-key-matching': {
     tracedAt: '2026-12-06T08:49Z',
     tree: 'becbf7a261c747dc9a0add53fd4571452b038937',

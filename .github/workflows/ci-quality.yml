@@ -3521,10 +3521,17 @@ jobs:
 
       - id: setup
         uses: ./.github/actions/setup-workspace
+        with:
+          # The tier-0 step drives the simulator, which loads the packages/shared build.
+          build-packages: 'true'
 
       - name: Run ai-lab lint, format, typecheck and tests
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npm run check:ci-ai-lab
+
+      - name: Run the ai-lab tier-0 scenarios
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run check:ci-ai-scenarios-tier0
 
   # ============================================================================
   # L11 WIRING -- node, nothing else, and NEVER a shard.
