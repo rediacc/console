@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
-import { cacheDirFor, cacheDirFor } from '../typecheck-cache-dir';
+import { cacheDirFor } from '../typecheck-cache-dir';
 import {
   changedFiles,
   classifyBound,
@@ -34,10 +34,10 @@ import {
   siblingTest,
   summarize,
   takeLock,
-} from "../verify-changed";
+} from '../verify-changed';
 
 /** The repository root, from this file's own path, never the launch directory (review a0b74b14.2). */
-const REPO_ROOT = path.resolve(import.meta.dirname, "..", "..", "..");
+const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..', '..');
 
 let failed = 0;
 function check(name: string, ok: boolean): void {
@@ -81,57 +81,47 @@ check(
 );
 
 // A config file only a gate reads maps to that gate's step (lease d778be9d-1474, land floor VACUOUS).
-const GATE_CFG = ".ci/config/settings-ui-lint-exclusions.json";
-const readers = new Map([[GATE_CFG, ["npm run check:ci-settings-ui-lint-exclusions"]]]);
+const GATE_CFG = '.ci/config/settings-ui-lint-exclusions.json';
+const readers = new Map([[GATE_CFG, ['npm run check:ci-settings-ui-lint-exclusions']]]);
 const gateOnly = planSteps([GATE_CFG], (p) => p === GATE_CFG, readers);
 check(
   "a .ci/config file a gate reads plans that gate's run command",
   gateOnly.length === 1 &&
-    gateOnly[0].kind === "gate" &&
-    gateOnly[0].label ===
-      "gate npm run check:ci-settings-ui-lint-exclusions",
+    gateOnly[0].kind === 'gate' &&
+    gateOnly[0].label === 'gate npm run check:ci-settings-ui-lint-exclusions'
 );
 check(
-  "control: the same file with no reader plans nothing (still vacuous)",
-  planSteps([GATE_CFG], (p) => p === GATE_CFG).length === 0,
+  'control: the same file with no reader plans nothing (still vacuous)',
+  planSteps([GATE_CFG], (p) => p === GATE_CFG).length === 0
 );
 check(
-  "a deleted config plans the gate that reads it (8ad4bc29.2)",
-  planSteps([GATE_CFG], () => false, readers).length === 1,
+  'a deleted config plans the gate that reads it (8ad4bc29.2)',
+  planSteps([GATE_CFG], () => false, readers).length === 1
 );
 check(
-  "control: a file outside .ci/config never maps to a gate",
-  planSteps(["biome.json"], () => true, new Map([["biome.json", ["x"]]]))
-    .length === 0,
+  'control: a file outside .ci/config never maps to a gate',
+  planSteps(['biome.json'], () => true, new Map([['biome.json', ['x']]])).length === 0
 );
-const realReaders = gateReaders("scripts/ci-runner/gates.lock.json");
+const realReaders = gateReaders('scripts/ci-runner/gates.lock.json');
 check(
-  "the real lock maps settings-ui-lint-exclusions.json to its gate",
-  realReaders
-    .get(GATE_CFG)
-    ?.includes("npm run check:ci-settings-ui-lint-exclusions") === true,
+  'the real lock maps settings-ui-lint-exclusions.json to its gate',
+  realReaders.get(GATE_CFG)?.includes('npm run check:ci-settings-ui-lint-exclusions') === true
 );
 
-const locale = planSteps(
-  ["private/account/web/src/i18n/locales/de/common.json"],
-  exists,
+const locale = planSteps(['private/account/web/src/i18n/locales/de/common.json'], exists);
+check(
+  'an account locale catalog plans the i18n vitest step instead of nothing (control: it was VACUOUS)',
+  locale.length === 1 && locale[0].kind === 'vitest' && locale[0].label.includes('src/i18n')
 );
 check(
-  "an account locale catalog plans the i18n vitest step instead of nothing (control: it was VACUOUS)",
-  locale.length === 1 &&
-    locale[0].kind === "vitest" &&
-    locale[0].label.includes("src/i18n"),
+  'a www or cli json is still not a locale catalog step',
+  planSteps(['packages/www/src/i18n/translations/en.json'], exists).length === 0
 );
 check(
-  "a www or cli json is still not a locale catalog step",
-  planSteps(["packages/www/src/i18n/translations/en.json"], exists).length ===
-    0,
-);
-check(
-  "a cli locale json is not an account locale catalog step either",
-  planSteps(["packages/cli/src/i18n/locales/en/common.json"], exists).filter(
-    (s) => s.kind === "vitest" && s.label.includes("src/i18n"),
-  ).length === 0,
+  'a cli locale json is not an account locale catalog step either',
+  planSteps(['packages/cli/src/i18n/locales/en/common.json'], exists).filter(
+    (s) => s.kind === 'vitest' && s.label.includes('src/i18n')
+  ).length === 0
 );
 
 check(
@@ -199,44 +189,40 @@ check(
     ]).rc === 1
 );
 {
-  const present = pytestCommand(["t.py"], REPO_ROOT, () => true, 4);
-  const absent = pytestCommand(["t.py"], REPO_ROOT, () => false, 4);
+  const present = pytestCommand(['t.py'], REPO_ROOT, () => true, 4);
+  const absent = pytestCommand(['t.py'], REPO_ROOT, () => false, 4);
   check(
-    "pytest command: the repo uv-tools pytest when present, NO system-python fallback when absent",
-    present?.cmd.endsWith("uv-tools/bin/pytest") === true &&
-      absent === undefined,
+    'pytest command: the repo uv-tools pytest when present, NO system-python fallback when absent',
+    present?.cmd.endsWith('uv-tools/bin/pytest') === true && absent === undefined
   );
   // The repo's addopts carry `--dist loadgroup`, which XDIST_GROUP needs; clearing them (`-o addopts=`) also dropped -ra and the strict flags (review b4a5d570.1).
   check(
-    "pytest command: the repo addopts are kept and xdist runs -n <workers>, capped by the file count",
+    'pytest command: the repo addopts are kept and xdist runs -n <workers>, capped by the file count',
     present !== undefined &&
-      !present.args.includes("addopts=") &&
-      !present.args.includes("-o") &&
-      JSON.stringify(present.args) ===
-        JSON.stringify(["-q", "-n", "1", "t.py"]) &&
+      !present.args.includes('addopts=') &&
+      !present.args.includes('-o') &&
+      JSON.stringify(present.args) === JSON.stringify(['-q', '-n', '1', 't.py']) &&
       JSON.stringify(
         pytestCommand(
-          ["a.py", "b.py", "c.py", "d.py", "e.py", "f.py"],
+          ['a.py', 'b.py', 'c.py', 'd.py', 'e.py', 'f.py'],
           REPO_ROOT,
           () => true,
-          4,
-        )?.args.slice(0, 3),
-      ) === JSON.stringify(["-q", "-n", "4"]),
+          4
+        )?.args.slice(0, 3)
+      ) === JSON.stringify(['-q', '-n', '4'])
   );
 }
 check(
-  "summary: a step past the bound is NOT FINISHED rc 124, ahead of FAILED and NOTHING RAN",
-  summarize([{ rc: 1 }, { rc: NOT_FINISHED_RC, notFinished: true }], 600).rc ===
-    124 &&
-    summarize(
-      [{ rc: NOT_FINISHED_RC, notFinished: true }],
-      600,
-    ).line.startsWith("verify: NOT FINISHED (1 step(s) passed the 600s bound"),
+  'summary: a step past the bound is NOT FINISHED rc 124, ahead of FAILED and NOTHING RAN',
+  summarize([{ rc: 1 }, { rc: NOT_FINISHED_RC, notFinished: true }], 600).rc === 124 &&
+    summarize([{ rc: NOT_FINISHED_RC, notFinished: true }], 600).line.startsWith(
+      'verify: NOT FINISHED (1 step(s) passed the 600s bound'
+    )
 );
 
 // The narrow selection, on a graph shaped like the one that made a one-line `.claude/hooks/stop` edit select 545 of 1292 test files: `wl_core` imports the changed `wl_wake` transitively through `wl_checks`, and every hook test imports `wl_core`.
 {
-  const HOOKS = ".claude/hooks/stop";
+  const HOOKS = '.claude/hooks/stop';
   const T = `${HOOKS}/tests`;
   const wake = `${HOOKS}/wl_wake.py`;
   const checks = `${HOOKS}/wl_checks.py`;
@@ -247,13 +233,9 @@ check(
     [core]: { imports: [checks], literals: [] },
     [`${T}/test_wake.py`]: { imports: [wake], literals: [] },
     [`${T}/test_checks.py`]: { imports: [checks], literals: [] },
-    [`${T}/test_named.py`]: { imports: [], literals: ["wl_wake"] },
+    [`${T}/test_named.py`]: { imports: [], literals: ['wl_wake'] },
   };
-  const tests = [
-    `${T}/test_wake.py`,
-    `${T}/test_checks.py`,
-    `${T}/test_named.py`,
-  ];
+  const tests = [`${T}/test_wake.py`, `${T}/test_checks.py`, `${T}/test_named.py`];
   for (let i = 0; i < 500; i++) {
     const t = `${T}/test_far_${i}.py`;
     facts[t] = { imports: [core], literals: [] };
@@ -261,125 +243,120 @@ check(
   }
   const got = narrowPytest([wake], tests, facts, 60);
   check(
-    "narrow pytest: a one-file change selects its importers and their importers and the tests naming it, never the 500 transitive ones",
-    got.kind === "files" &&
+    'narrow pytest: a one-file change selects its importers and their importers and the tests naming it, never the 500 transitive ones',
+    got.kind === 'files' &&
       JSON.stringify(got.files) ===
-        JSON.stringify([
-          `${T}/test_checks.py`,
-          `${T}/test_named.py`,
-          `${T}/test_wake.py`,
-        ]) &&
-      got.why[`${T}/test_checks.py`] ===
-        `imports ${checks}, which imports ${wake}`,
+        JSON.stringify([`${T}/test_checks.py`, `${T}/test_named.py`, `${T}/test_wake.py`]) &&
+      got.why[`${T}/test_checks.py`] === `imports ${checks}, which imports ${wake}`
   );
   const wide = narrowPytest([core], tests, facts, 60);
   check(
     "narrow pytest: past the cap it runs a bounded selection (the cap's worth, sorted) and counts what it skipped",
-    wide.kind === "files" &&
+    wide.kind === 'files' &&
       wide.files.length === 60 &&
       wide.skipped === 440 &&
       JSON.stringify(wide.files) ===
-        JSON.stringify([...wide.files].sort((a, b) => a.localeCompare(b))),
+        JSON.stringify([...wide.files].sort((a, b) => a.localeCompare(b)))
   );
   const deepFacts: Record<string, ModuleFacts> = {
-    "pkg/deep.py": { imports: [], literals: [] },
-    "pkg/mid.py": { imports: ["pkg/deep.py"], literals: [] },
+    'pkg/deep.py': { imports: [], literals: [] },
+    'pkg/mid.py': { imports: ['pkg/deep.py'], literals: [] },
   };
   const deepTests: string[] = [];
   for (let i = 0; i < 5; i++) {
-    deepFacts[`t/test_h${i}.py`] = { imports: ["pkg/mid.py"], literals: [] };
+    deepFacts[`t/test_h${i}.py`] = { imports: ['pkg/mid.py'], literals: [] };
     deepTests.push(`t/test_h${i}.py`);
   }
   check(
-    "narrow pytest: TOO BROAD survives when no direct importer or own test can be named",
-    narrowPytest(["pkg/deep.py"], deepTests, deepFacts, 2).kind === "too-broad",
+    'narrow pytest: TOO BROAD survives when no direct importer or own test can be named',
+    narrowPytest(['pkg/deep.py'], deepTests, deepFacts, 2).kind === 'too-broad'
   );
-  const hubM = "pkg/hub.py";
+  const hubM = 'pkg/hub.py';
   const hubTests = Array.from({ length: 5 }, (_, i) => `tests/test_u_${i}.py`);
-  const hubOwnH = "tests/test-hub_x.py";
-  const hubFacts: Record<string, { imports: string[]; literals: string[] }> =
-    Object.fromEntries(hubTests.map((t) => [t, { imports: [hubM], literals: [] }]));
+  const hubOwnH = 'tests/test-hub_x.py';
+  const hubFacts: Record<string, { imports: string[]; literals: string[] }> = Object.fromEntries(
+    hubTests.map((t) => [t, { imports: [hubM], literals: [] }])
+  );
   hubFacts[hubOwnH] = { imports: [], literals: [] };
   const hubGot = narrowPytest([hubM], [...hubTests, hubOwnH], hubFacts, 3);
   check(
-    "narrow pytest: a test-<stem>_x.py own test outside the importers is is selected first and labelled as named after the changed module",
-    hubGot.kind === "files" &&
+    'narrow pytest: a test-<stem>_x.py own test outside the importers is is selected first and labelled as named after the changed module',
+    hubGot.kind === 'files' &&
       hubGot.files[0] === hubOwnH &&
-      hubGot.why[hubOwnH] === `named after ${hubM}`,
+      hubGot.why[hubOwnH] === `named after ${hubM}`
   );
   const dropHop = narrowPytest([wake], tests, facts, 2);
   check(
-    "narrow pytest: past the cap with importers-of-importers, the direct level alone runs",
-    dropHop.kind === "files" &&
-      JSON.stringify(dropHop.files) ===
-        JSON.stringify([`${T}/test_named.py`, `${T}/test_wake.py`]),
+    'narrow pytest: past the cap with importers-of-importers, the direct level alone runs',
+    dropHop.kind === 'files' &&
+      JSON.stringify(dropHop.files) === JSON.stringify([`${T}/test_named.py`, `${T}/test_wake.py`])
   );
   check(
-    "narrow pytest: a changed test runs itself; an orphan module selects nothing",
+    'narrow pytest: a changed test runs itself; an orphan module selects nothing',
     JSON.stringify(
       (
         narrowPytest([`${T}/test_far_3.py`], tests, facts) as {
           files?: string[];
         }
-      ).files,
+      ).files
     ) === JSON.stringify([`${T}/test_far_3.py`]) &&
-      narrowPytest([`${HOOKS}/orphan.py`], tests, facts).kind === "none",
+      narrowPytest([`${HOOKS}/orphan.py`], tests, facts).kind === 'none'
   );
   check(
-    "literal names: path, suffix and name-shaped stem cover; a plain short word does not",
+    'literal names: path, suffix and name-shaped stem cover; a plain short word does not',
     literalNames(wake, wake) &&
-      literalNames("stop/wl_wake.py", wake) &&
-      literalNames("wl_wake", wake) &&
-      !literalNames("core", `${HOOKS}/core.py`) &&
-      !literalNames("wake", wake),
+      literalNames('stop/wl_wake.py', wake) &&
+      literalNames('wl_wake', wake) &&
+      !literalNames('core', `${HOOKS}/core.py`) &&
+      !literalNames('wake', wake)
   );
 }
 
 // The colocated hook control scripts (`test-*.py` beside the hooks and guards). They are run as subprocesses by test_hooks_delegates.py and the guard-mutations gate, never imported, so the pytest-impact map never lists them: a change confined to `.claude/hooks/stop` once planned a pytest step that selected nothing or skipped as TOO BROAD, and the floor read NOTHING RAN (lease d778be9d-1536).
 {
-  const HOOKS = ".claude/hooks/stop";
-  const GUARDS = ".claude/rediacc_hooks/guards";
+  const HOOKS = '.claude/hooks/stop';
+  const GUARDS = '.claude/rediacc_hooks/guards';
   const texts: Record<string, string> = {
-    [`${HOOKS}/test-starve.py`]: "import wl_landqueue as LQ\nimport wl_starve as S\n",
-    [`${HOOKS}/test-roster.py`]: "from wl_roster import fold\n",
-    [`${HOOKS}/test-other.py`]: "import wl_core\n",
+    [`${HOOKS}/test-starve.py`]: 'import wl_landqueue as LQ\nimport wl_starve as S\n',
+    [`${HOOKS}/test-roster.py`]: 'from wl_roster import fold\n',
+    [`${HOOKS}/test-other.py`]: 'import wl_core\n',
     [`${HOOKS}/test-loader.py`]: 'T = _by_file("wl_cli_named")\n',
     [`${GUARDS}/test-block_alpha.py`]: 'STEM = "block_alpha"\n',
     [`${GUARDS}/test-block_beta.py`]: 'STEM = "block_beta"\n',
   };
   const hooks = {
     scripts: Object.keys(texts),
-    read: (p: string): string => texts[p] ?? "",
-    tests: [".claude/rediacc_hooks/tests/test_wl_named_elsewhere.py"],
+    read: (p: string): string => texts[p] ?? '',
+    tests: ['.claude/rediacc_hooks/tests/test_wl_named_elsewhere.py'],
   };
-  const hookFs = (p: string): boolean => p in texts || p.endsWith(".py");
+  const hookFs = (p: string): boolean => p in texts || p.endsWith('.py');
   const scriptStep = (files: string[]) =>
-    planSteps(files, hookFs, new Map(), hooks).find((s) => s.kind === "script") as
-      | { kind: "script"; scripts: string[]; label: string }
+    planSteps(files, hookFs, new Map(), hooks).find((s) => s.kind === 'script') as
+      | { kind: 'script'; scripts: string[]; label: string }
       | undefined;
   const starve = planSteps([`${HOOKS}/wl_starve.py`], hookFs, new Map(), hooks);
   check(
-    "hook scripts: a lone .claude/hooks/stop module plans a pytest step and the colocated script that imports it",
-    starve.some((s) => s.kind === "pytest") &&
+    'hook scripts: a lone .claude/hooks/stop module plans a pytest step and the colocated script that imports it',
+    starve.some((s) => s.kind === 'pytest') &&
       JSON.stringify(scriptStep([`${HOOKS}/wl_starve.py`])?.scripts) ===
-        JSON.stringify([`${HOOKS}/test-starve.py`]),
+        JSON.stringify([`${HOOKS}/test-starve.py`])
   );
   check(
-    "hook scripts: `from X import` and a quoted stem both reach their module",
+    'hook scripts: `from X import` and a quoted stem both reach their module',
     JSON.stringify(scriptStep([`${HOOKS}/wl_roster.py`])?.scripts) ===
       JSON.stringify([`${HOOKS}/test-roster.py`]) &&
       JSON.stringify(scriptStep([`${HOOKS}/wl_cli_named.py`])?.scripts) ===
-        JSON.stringify([`${HOOKS}/test-loader.py`]),
+        JSON.stringify([`${HOOKS}/test-loader.py`])
   );
   check(
-    "hook scripts: a changed control script runs itself",
+    'hook scripts: a changed control script runs itself',
     JSON.stringify(scriptStep([`${HOOKS}/test-other.py`])?.scripts) ===
-      JSON.stringify([`${HOOKS}/test-other.py`]),
+      JSON.stringify([`${HOOKS}/test-other.py`])
   );
   check(
     "hook scripts: a guard runs its own test-<stem>.py, not its neighbour's",
     JSON.stringify(scriptStep([`${GUARDS}/block_alpha.py`])?.scripts) ===
-      JSON.stringify([`${GUARDS}/test-block_alpha.py`]),
+      JSON.stringify([`${GUARDS}/test-block_alpha.py`])
   );
   const orphan = scriptStep([`${GUARDS}/_shared_helper.py`]);
   check(
@@ -387,54 +364,58 @@ check(
     orphan !== undefined &&
       JSON.stringify(orphan.scripts) ===
         JSON.stringify([`${GUARDS}/test-block_alpha.py`, `${GUARDS}/test-block_beta.py`]) &&
-      orphan.label.includes("directory"),
+      orphan.label.includes('directory')
   );
   check(
-    "hook scripts: a module with a pytest-root test named after it takes no directory fallback (the pytest step runs that test)",
-    scriptStep([`${HOOKS}/wl_named_elsewhere.py`]) === undefined,
+    'hook scripts: a module with a pytest-root test named after it takes no directory fallback (the pytest step runs that test)',
+    scriptStep([`${HOOKS}/wl_named_elsewhere.py`]) === undefined
   );
   check(
-    "hook scripts: a file outside the hook trees, a pytest-root test and a non-Python file plan no script",
-    scriptStep([".ci/rediacc_ci/dev/land_queue.py"]) === undefined &&
-      scriptStep([".claude/rediacc_hooks/tests/test_wl_starve.py"]) === undefined &&
-      scriptStep([`${HOOKS}/README.md`]) === undefined,
+    'hook scripts: a file outside the hook trees, a pytest-root test and a non-Python file plan no script',
+    scriptStep(['.ci/rediacc_ci/dev/land_queue.py']) === undefined &&
+      scriptStep(['.claude/rediacc_hooks/tests/test_wl_starve.py']) === undefined &&
+      scriptStep([`${HOOKS}/README.md`]) === undefined
   );
 }
 
 // A `.ci/rediacc_ci/<pkg>/<stem>.py` module runs the tests named after it (`test_<pkg>_<stem>*.py`, `test_<stem>*.py`) even when they reach it only through a subprocess or a path literal the map cannot see.
 {
-  const T = ".ci/rediacc_ci/tests";
-  const mod = ".ci/rediacc_ci/dev/land_queue.py";
-  const tests = [`${T}/test_dev_land_queue.py`, `${T}/test_dev_land_queue_drain.py`, `${T}/test_other.py`];
+  const T = '.ci/rediacc_ci/tests';
+  const mod = '.ci/rediacc_ci/dev/land_queue.py';
+  const tests = [
+    `${T}/test_dev_land_queue.py`,
+    `${T}/test_dev_land_queue_drain.py`,
+    `${T}/test_other.py`,
+  ];
   const facts: Record<string, ModuleFacts> = Object.fromEntries(
-    tests.map((t) => [t, { imports: [], literals: [] }]),
+    tests.map((t) => [t, { imports: [], literals: [] }])
   );
   const got = narrowPytest([mod], tests, facts, 60);
   check(
-    "narrow pytest: .ci/rediacc_ci/dev/<stem>.py runs test_dev_<stem>*.py by name",
-    got.kind === "files" &&
+    'narrow pytest: .ci/rediacc_ci/dev/<stem>.py runs test_dev_<stem>*.py by name',
+    got.kind === 'files' &&
       JSON.stringify([...got.files].sort()) ===
         JSON.stringify([`${T}/test_dev_land_queue.py`, `${T}/test_dev_land_queue_drain.py`]) &&
-      got.why[`${T}/test_dev_land_queue.py`] === `named after ${mod}`,
+      got.why[`${T}/test_dev_land_queue.py`] === `named after ${mod}`
   );
 }
 
 {
   // Review d00fab4c.2: runPytest's verdicts, driven through a fake outside world (no map, no pytest, no git).
-  const C = "tools/changed.py";
-  const T = "tests/test_changed.py";
+  const C = 'tools/changed.py';
+  const T = 'tests/test_changed.py';
   const ranWith: string[][] = [];
   const mkIo = (over: Partial<PytestIo> = {}): PytestIo => ({
     select: () => ({
       status: 0,
-      stdout: JSON.stringify({ pytestScope: "narrow", reason: "", selected: 1 }),
+      stdout: JSON.stringify({ pytestScope: 'narrow', reason: '', selected: 1 }),
     }),
-    cacheDir: "/cache",
+    cacheDir: '/cache',
     readJson: (file) =>
-      file.endsWith("map.json")
+      file.endsWith('map.json')
         ? { tests: { [T]: {} } }
         : { entries: { [T]: { imports: [C], literals: [] } } },
-    command: (files) => ({ cmd: "pytest", args: [...files] }),
+    command: (files) => ({ cmd: 'pytest', args: [...files] }),
     run: (cmd, args) => {
       ranWith.push([cmd, ...args]);
       return { rc: 0, timedOut: false };
@@ -445,173 +426,157 @@ check(
   const stderrWrite = process.stderr.write.bind(process.stderr);
   process.stderr.write = (() => true) as typeof process.stderr.write;
   try {
-    const ok = runPytest([C], soon(), "HEAD", mkIo());
+    const ok = runPytest([C], soon(), 'HEAD', mkIo());
     check(
-      "runPytest: a selected test runs under the repo pytest with the narrow note",
+      'runPytest: a selected test runs under the repo pytest with the narrow note',
       ok.rc === 0 &&
         !ok.skipped &&
         !ok.notFinished &&
         ranWith.length === 1 &&
         ranWith[0].includes(T) &&
-        (ok.note ?? "").includes("1 file(s)"),
+        (ok.note ?? '').includes('1 file(s)')
     );
-    const late = runPytest([C], Date.now() - 1, "HEAD", mkIo());
+    const late = runPytest([C], Date.now() - 1, 'HEAD', mkIo());
     check(
-      "runPytest: a passed deadline is NOT FINISHED before the selector starts",
-      late.notFinished === true && late.rc === NOT_FINISHED_RC,
+      'runPytest: a passed deadline is NOT FINISHED before the selector starts',
+      late.notFinished === true && late.rc === NOT_FINISHED_RC
     );
-    const slow = runPytest(
-      [C],
-      soon(),
-      "HEAD",
-      mkIo({ select: () => ({ status: 124 }) }),
-    );
+    const slow = runPytest([C], soon(), 'HEAD', mkIo({ select: () => ({ status: 124 }) }));
     check(
-      "runPytest: a selector past the bound is NOT FINISHED, named as the map build",
+      'runPytest: a selector past the bound is NOT FINISHED, named as the map build',
       slow.notFinished === true &&
         slow.rc === NOT_FINISHED_RC &&
-        (slow.note ?? "").includes("map build"),
+        (slow.note ?? '').includes('map build')
     );
     const bad = runPytest(
       [C],
       soon(),
-      "HEAD",
-      mkIo({ select: () => ({ status: 2, stderr: "boom" }) }),
+      'HEAD',
+      mkIo({ select: () => ({ status: 2, stderr: 'boom' }) })
     );
     check(
-      "runPytest: a failing selector keeps its rc",
-      bad.rc === 2 && !bad.notFinished && bad.note === "selector failed",
+      'runPytest: a failing selector keeps its rc',
+      bad.rc === 2 && !bad.notFinished && bad.note === 'selector failed'
     );
     const gone = runPytest(
       [C],
       soon(),
-      "HEAD",
+      'HEAD',
       mkIo({
         select: () => ({
           status: null,
-          error: { code: "ENOENT", message: "spawn timeout ENOENT" },
+          error: { code: 'ENOENT', message: 'spawn timeout ENOENT' },
         }),
-      }),
+      })
     );
     check(
-      "runPytest: a selector that could not spawn is rc 1 with the cause, not NOT FINISHED",
-      gone.rc === 1 &&
-        !gone.notFinished &&
-        (gone.note ?? "").includes("ENOENT"),
+      'runPytest: a selector that could not spawn is rc 1 with the cause, not NOT FINISHED',
+      gone.rc === 1 && !gone.notFinished && (gone.note ?? '').includes('ENOENT')
     );
     const noCache = runPytest(
       [C],
       soon(),
-      "HEAD",
+      'HEAD',
       mkIo({
         readJson: () => {
-          throw new Error("no map");
+          throw new Error('no map');
         },
-      }),
+      })
     );
     check(
-      "runPytest: an unreadable pytest-impact cache is rc 1 naming the cause",
-      noCache.rc === 1 && (noCache.note ?? "").includes("no map"),
+      'runPytest: an unreadable pytest-impact cache is rc 1 naming the cause',
+      noCache.rc === 1 && (noCache.note ?? '').includes('no map')
     );
     ranWith.length = 0;
-    const none = runPytest(["tools/orphan.py"], soon(), "HEAD", mkIo());
+    const none = runPytest(['tools/orphan.py'], soon(), 'HEAD', mkIo());
     check(
-      "runPytest: a change no test imports or names is SKIPPED rc 0 and runs nothing",
-      none.rc === 0 && none.skipped === true && ranWith.length === 0,
+      'runPytest: a change no test imports or names is SKIPPED rc 0 and runs nothing',
+      none.rc === 0 && none.skipped === true && ranWith.length === 0
     );
     const many = Array.from({ length: 70 }, (_, i) => `tests/test_x_${i}.py`);
     const broad = runPytest(
       [C],
       soon(),
-      "HEAD",
+      'HEAD',
       mkIo({
         readJson: (file) =>
-          file.endsWith("map.json")
+          file.endsWith('map.json')
             ? { tests: Object.fromEntries(many.map((t) => [t, {}])) }
             : {
-                entries: Object.fromEntries(
-                  many.map((t) => [t, { imports: [C], literals: [] }]),
-                ),
+                entries: Object.fromEntries(many.map((t) => [t, { imports: [C], literals: [] }])),
               },
-      }),
+      })
     );
     check(
       "runPytest: past the cap it runs the cap's worth and says what it skipped, never NOTHING RAN",
       broad.rc === 0 &&
         broad.skipped !== true &&
-        (broad.note ?? "").includes("SKIPPED 10 test file(s)") &&
-        ranWith.length === 1,
+        (broad.note ?? '').includes('SKIPPED 10 test file(s)') &&
+        ranWith.length === 1
     );
-    const hubOwn = ["tests/test_changed_a.py", "tests/test-changed_b.py"];
-    const lookalike = "tests/test-changedkeys.py";
+    const hubOwn = ['tests/test_changed_a.py', 'tests/test-changed_b.py'];
+    const lookalike = 'tests/test-changedkeys.py';
     const hubAll = [...many, ...hubOwn, lookalike];
     const hubIo = () =>
       mkIo({
         readJson: (file) =>
-          file.endsWith("map.json")
+          file.endsWith('map.json')
             ? { tests: Object.fromEntries(hubAll.map((t) => [t, {}])) }
             : {
                 entries: Object.fromEntries(
-                  hubAll.map((t) => [t, { imports: t === lookalike ? [] : [C], literals: [] }]),
+                  hubAll.map((t) => [t, { imports: t === lookalike ? [] : [C], literals: [] }])
                 ),
               },
       });
     ranWith.length = 0;
-    const hub = runPytest([C], soon(), "HEAD", hubIo());
+    const hub = runPytest([C], soon(), 'HEAD', hubIo());
     check(
-      "runPytest: past the cap, the tests named after the changed module run first, within the cap, and a pass is rc 0 not skipped",
+      'runPytest: past the cap, the tests named after the changed module run first, within the cap, and a pass is rc 0 not skipped',
       hub.rc === 0 &&
         !hub.skipped &&
         ranWith.length === 1 &&
         JSON.stringify(ranWith[0]?.slice(1, 3)) === JSON.stringify(hubOwn) &&
         ranWith[0]?.length === 61 &&
         !ranWith[0]?.includes(lookalike) &&
-        (hub.note ?? "").includes("60 file(s)") &&
-        (hub.note ?? "").includes("SKIPPED 12 test file(s) past the cap"),
+        (hub.note ?? '').includes('60 file(s)') &&
+        (hub.note ?? '').includes('SKIPPED 12 test file(s) past the cap')
     );
     ranWith.length = 0;
-    const hubBad = runPytest(
-      [C],
-      soon(),
-      "HEAD",
-      { ...hubIo(), run: () => ({ rc: 1, timedOut: false }) },
-    );
+    const hubBad = runPytest([C], soon(), 'HEAD', {
+      ...hubIo(),
+      run: () => ({ rc: 1, timedOut: false }),
+    });
     check(
-      "runPytest: a failing named-after subset keeps its rc 1",
-      hubBad.rc === 1 && !hubBad.skipped,
+      'runPytest: a failing named-after subset keeps its rc 1',
+      hubBad.rc === 1 && !hubBad.skipped
     );
-    const noBin = runPytest(
-      [C],
-      soon(),
-      "HEAD",
-      mkIo({ command: () => undefined }),
-    );
+    const noBin = runPytest([C], soon(), 'HEAD', mkIo({ command: () => undefined }));
     check(
-      "runPytest: no repo pytest is rc 1 naming the bootstrap",
-      noBin.rc === 1 && (noBin.note ?? "").includes("bootstrap.sh"),
+      'runPytest: no repo pytest is rc 1 naming the bootstrap',
+      noBin.rc === 1 && (noBin.note ?? '').includes('bootstrap.sh')
     );
     let seenDeadline = 0;
     const dl = soon();
     runPytest(
       [C],
       dl,
-      "HEAD",
+      'HEAD',
       mkIo({
         run: (_c, _a, _cwd, deadline) => {
           seenDeadline = deadline;
           return { rc: 1, timedOut: true };
         },
-      }),
+      })
     );
     const cut = runPytest(
       [C],
       dl,
-      "HEAD",
-      mkIo({ run: () => ({ rc: NOT_FINISHED_RC, timedOut: true }) }),
+      'HEAD',
+      mkIo({ run: () => ({ rc: NOT_FINISHED_RC, timedOut: true }) })
     );
     check(
       "runPytest: the run's own deadline reaches the pytest step, and its bound verdict is NOT FINISHED",
-      seenDeadline === dl && cut.notFinished === true && cut.rc === NOT_FINISHED_RC,
+      seenDeadline === dl && cut.notFinished === true && cut.rc === NOT_FINISHED_RC
     );
   } finally {
     process.stderr.write = stderrWrite;
@@ -620,69 +585,51 @@ check(
 
 {
   const t0 = Date.now();
-  const r = runBounded("sleep", ["30"], REPO_ROOT, Date.now() + 1500);
+  const r = runBounded('sleep', ['30'], REPO_ROOT, Date.now() + 1500);
   check(
-    "run bound: a step past the deadline is killed and reads NOT FINISHED rc 124",
-    r.timedOut && r.rc === NOT_FINISHED_RC && Date.now() - t0 < 10_000,
+    'run bound: a step past the deadline is killed and reads NOT FINISHED rc 124',
+    r.timedOut && r.rc === NOT_FINISHED_RC && Date.now() - t0 < 10_000
   );
-  const ok = runBounded("true", [], REPO_ROOT, Date.now() + 10_000);
-  check(
-    "run bound: a step inside the deadline keeps its own rc",
-    !ok.timedOut && ok.rc === 0,
-  );
+  const ok = runBounded('true', [], REPO_ROOT, Date.now() + 10_000);
+  check('run bound: a step inside the deadline keeps its own rc', !ok.timedOut && ok.rc === 0);
   // Review d00fab4c.1: a spawn failure and a kill from outside the bound are failures, never "passed the bound".
-  const noTimeout = runBounded("true", [], REPO_ROOT, Date.now() + 10_000, {
-    PATH: "/nonexistent-dir",
+  const noTimeout = runBounded('true', [], REPO_ROOT, Date.now() + 10_000, {
+    PATH: '/nonexistent-dir',
   });
   check(
-    "run bound: a missing `timeout` binary is a failed step (rc 1), not NOT FINISHED",
-    !noTimeout.timedOut && noTimeout.rc === 1,
+    'run bound: a missing `timeout` binary is a failed step (rc 1), not NOT FINISHED',
+    !noTimeout.timedOut && noTimeout.rc === 1
   );
   // `timeout` re-raises a child's fatal signal on itself, so a SIGKILL from outside reaches spawnSync as a null status with a signal.
-  const killed = runBounded(
-    "sh",
-    ["-c", "kill -9 $$"],
-    REPO_ROOT,
-    Date.now() + 60_000,
+  const killed = runBounded('sh', ['-c', 'kill -9 $$'], REPO_ROOT, Date.now() + 60_000);
+  check(
+    'run bound: a SIGKILL from outside the bound is a failed step (rc 1), not NOT FINISHED',
+    !killed.timedOut && killed.rc === 1
+  );
+  const exit137 = runBounded('sh', ['-c', 'exit 137'], REPO_ROOT, Date.now() + 60_000);
+  check(
+    'run bound: an exit 137 well inside the bound keeps its own rc, not NOT FINISHED',
+    !exit137.timedOut && exit137.rc === 137
   );
   check(
-    "run bound: a SIGKILL from outside the bound is a failed step (rc 1), not NOT FINISHED",
-    !killed.timedOut && killed.rc === 1,
-  );
-  const exit137 = runBounded(
-    "sh",
-    ["-c", "exit 137"],
-    REPO_ROOT,
-    Date.now() + 60_000,
-  );
-  check(
-    "run bound: an exit 137 well inside the bound keeps its own rc, not NOT FINISHED",
-    !exit137.timedOut && exit137.rc === 137,
-  );
-  check(
-    "run bound: a child exiting 137 on its own late in the bound (before the TERM, so no -k KILL) keeps its own rc",
+    'run bound: a child exiting 137 on its own late in the bound (before the TERM, so no -k KILL) keeps its own rc',
     !classifyBound({ status: 137 }, 4_500, 5).timedOut &&
       classifyBound({ status: 137 }, 4_500, 5).rc === 137 &&
-      !classifyBound({ status: 137 }, 5_500, 5).timedOut,
+      !classifyBound({ status: 137 }, 5_500, 5).timedOut
   );
   check(
-    "run bound: a step that outlives the bound and needs the -k KILL still reads NOT FINISHED",
+    'run bound: a step that outlives the bound and needs the -k KILL still reads NOT FINISHED',
     classifyBound({ status: 137 }, 15_000, 5).timedOut &&
       classifyBound({ status: 124 }, 10, 5).timedOut &&
-      classifyBound({ status: null, error: { code: "ETIMEDOUT" } }, 40_000, 5)
-        .timedOut &&
-      !classifyBound({ status: null, signal: "SIGKILL" }, 10, 5).timedOut &&
-      classifyBound({ status: null, signal: "SIGKILL" }, 10, 5).rc === 1,
+      classifyBound({ status: null, error: { code: 'ETIMEDOUT' } }, 40_000, 5).timedOut &&
+      !classifyBound({ status: null, signal: 'SIGKILL' }, 10, 5).timedOut &&
+      classifyBound({ status: null, signal: 'SIGKILL' }, 10, 5).rc === 1
   );
 }
 
 {
   // A git dir no tree has, so the lock it keys is this test's alone.
-  const gitDir = path.join(
-    os.tmpdir(),
-    `verify-lock-${process.pid}-${Date.now()}`,
-    ".git",
-  );
+  const gitDir = path.join(os.tmpdir(), `verify-lock-${process.pid}-${Date.now()}`, '.git');
   const lock = lockFile(gitDir);
   try {
     const first = takeLock(gitDir, 111, () => true);
@@ -693,70 +640,65 @@ check(
       first === true &&
         second === 111 &&
         stale === true &&
-        fs.readFileSync(lock, "utf8").trim() === "333",
+        fs.readFileSync(lock, 'utf8').trim() === '333'
     );
     check(
-      "lock: in the per-user lock dir, never the tree or the temp dir, and one per git dir",
+      'lock: in the per-user lock dir, never the tree or the temp dir, and one per git dir',
       path.dirname(lock) === lockDir() &&
         path.dirname(lock) !== os.tmpdir() &&
-        lockFile(`${gitDir}-other`) !== lock,
+        lockFile(`${gitDir}-other`) !== lock
     );
     // Review c048d222.2: TMPDIR must not move the lock, or two runs of one tree stop excluding each other.
     check(
       "lock: the dir ignores TMPDIR (XDG_RUNTIME_DIR, else the cache dir) and follows the user's own dir",
-      lockDir({ TMPDIR: "/a", XDG_RUNTIME_DIR: "/run/u1" }, "/h") ===
-        "/run/u1/rediacc/verify-changed" &&
-        lockDir({ TMPDIR: "/b", XDG_RUNTIME_DIR: "/run/u1" }, "/h") ===
-          "/run/u1/rediacc/verify-changed" &&
-        lockDir({ TMPDIR: "/a" }, "/h") === "/h/.cache/rediacc/verify-changed" &&
-        lockDir({ XDG_CACHE_HOME: "/c", TMPDIR: "/b" }, "/h") ===
-          "/c/rediacc/verify-changed" &&
-        lockDir({ XDG_RUNTIME_DIR: "relative" }, "/h") ===
-          "/h/.cache/rediacc/verify-changed",
+      lockDir({ TMPDIR: '/a', XDG_RUNTIME_DIR: '/run/u1' }, '/h') ===
+        '/run/u1/rediacc/verify-changed' &&
+        lockDir({ TMPDIR: '/b', XDG_RUNTIME_DIR: '/run/u1' }, '/h') ===
+          '/run/u1/rediacc/verify-changed' &&
+        lockDir({ TMPDIR: '/a' }, '/h') === '/h/.cache/rediacc/verify-changed' &&
+        lockDir({ XDG_CACHE_HOME: '/c', TMPDIR: '/b' }, '/h') === '/c/rediacc/verify-changed' &&
+        lockDir({ XDG_RUNTIME_DIR: 'relative' }, '/h') === '/h/.cache/rediacc/verify-changed'
     );
     // Review c048d222.1: a lock dir another user could write is refused, never used.
-    const base = fs.mkdtempSync(path.join(os.tmpdir(), "verify-lockdir-"));
+    const base = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-lockdir-'));
     try {
-      const mine = path.join(base, "rediacc", "verify-changed");
+      const mine = path.join(base, 'rediacc', 'verify-changed');
       secureLockDir(mine);
       const mode = fs.statSync(mine).mode & 0o777;
-      check("lock dir: created 0700", mode === 0o700);
+      check('lock dir: created 0700', mode === 0o700);
       let again = true;
       try {
         secureLockDir(mine);
       } catch {
         again = false;
       }
-      check("lock dir: a second call accepts the same dir", again);
+      check('lock dir: a second call accepts the same dir', again);
       fs.chmodSync(mine, 0o777);
-      let loose = "";
+      let loose = '';
       try {
         secureLockDir(mine);
       } catch (err) {
         loose = (err as Error).message;
       }
       check(
-        "lock dir: a group- or world-writable dir is refused with its path",
-        loose.includes(mine) && loose.includes("mode"),
+        'lock dir: a group- or world-writable dir is refused with its path',
+        loose.includes(mine) && loose.includes('mode')
       );
-      const link = path.join(base, "linked");
-      fs.mkdirSync(path.join(base, "elsewhere"), { mode: 0o700 });
-      fs.symlinkSync(path.join(base, "elsewhere"), link);
-      let viaLink = "";
+      const link = path.join(base, 'linked');
+      fs.mkdirSync(path.join(base, 'elsewhere'), { mode: 0o700 });
+      fs.symlinkSync(path.join(base, 'elsewhere'), link);
+      let viaLink = '';
       try {
         secureLockDir(link);
       } catch (err) {
         viaLink = (err as Error).message;
       }
-      check(
-        "lock dir: a symlink in its place is refused",
-        viaLink.includes(link),
-      );
+      check('lock dir: a symlink in its place is refused', viaLink.includes(link));
     } finally {
       fs.rmSync(base, { recursive: true, force: true });
     }
     releaseLock(gitDir);
-    check("lock: released, the file is gone", !fs.existsSync(lock));
+    check('lock: released, the file is gone', !fs.existsSync(lock));
   } finally {
     releaseLock(gitDir);
   }
@@ -857,10 +799,10 @@ try {
   );
   // The pytest selector gets the same base, so resolveBase itself is pinned (review a0b74b14.1).
   check(
-    "resolveBase: a lease with no --base resolves its record base; an explicit --base wins; the main checkout has none",
+    'resolveBase: a lease with no --base resolves its record base; an explicit --base wins; the main checkout has none',
     resolveBase(undefined, lease) === leaseTip &&
-      resolveBase("HEAD~1", lease) === "HEAD~1" &&
-      resolveBase(undefined, parent) === undefined,
+      resolveBase('HEAD~1', lease) === 'HEAD~1' &&
+      resolveBase(undefined, parent) === undefined
   );
   // Reviews e609e670.2 and 55313fc8.1: a record that exists but is corrupt, or names no commit, stops the run instead of falling back to the merge-base.
   // `pattern` scopes the throw to the lease-record error, so an unrelated failure (a git error) does not pass (review fdafb2f5.2, fdafb2f5.3).

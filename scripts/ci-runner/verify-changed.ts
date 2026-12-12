@@ -906,7 +906,8 @@ function execute(
   if (step.kind === 'script') return runHookScripts(step.scripts, deadline);
   let r: { rc: number; timedOut: boolean };
   if (step.kind === 'gate') r = runBounded('bash', ['-c', step.run], root, deadline);
-  else if (step.kind === 'vitest') r = runBounded('npx', step.args, path.join(root, step.cwd), deadline);
+  else if (step.kind === 'vitest')
+    r = runBounded('npx', step.args, path.join(root, step.cwd), deadline);
   else if (step.kind === 'style')
     r = runBounded(
       'npx',
