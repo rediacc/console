@@ -5553,12 +5553,11 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 1,
-      "done": 5,
-      "open_sigs": [
-        "00c59a6d"
-      ],
+      "open": 0,
+      "done": 6,
+      "open_sigs": [],
       "done_sigs": [
+        "00c59a6d",
         "353eada4",
         "a9d99213",
         "db829916",
