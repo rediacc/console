@@ -99,6 +99,21 @@ CASES = [
         True,
     ),
     (
+        "a helper named fastglob given a double star (e14f4cd0.1)",
+        "python3 - <<'PY'\nfor p in fastglob('**'):\n    open(p, 'w').write('')\nPY",
+        True,
+    ),
+    (
+        "a helper named fileglob given a double star (e14f4cd0.1)",
+        "python3 - <<'PY'\nfor p in fileglob('**', recursive=True):\n    open(p, 'w').write('')\nPY",
+        True,
+    ),
+    (
+        "a global statement is not a glob (e14f4cd0.1)",
+        "python3 - <<'PY'\nglobal X\nX = '**'\nopen('/tmp/x.txt', 'w').write(X)\nPY",
+        False,
+    ),
+    (
         "a recursive glob under a parent directory",
         "python3 - <<'PY'\nimport glob\nfor p in glob.glob('workers/../**', recursive=True):\n    open(p, 'w').write('')\nPY",
         True,
