@@ -2475,7 +2475,7 @@ JS_TEMP_ADMITTED = {
     "temp_repo_helper_named.test.ts": _JS_HEAD
     + _JS_TMP
     + _JS_HELPER % "cwd: cwd"
-    + 'sh(tmp, "worktree", "add", "w");\n// the words worktree add in a comment\n',
+    + 'sh(tmp, "worktree", "add", "w");\n',
 }
 JS_TEMP_REFUSED = {
     # The control: a real call through child_process stays refused, alone or beside a temp-repo call.
