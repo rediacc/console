@@ -527,3 +527,71 @@ def test_a_dry_run_commits_nothing(wl):
     assert wl.git("rev-parse", "HEAD").stdout.strip() == head
     assert is_open(wl)
     assert porcelain(wl) == [], porcelain(wl)
+
+
+TWO_BOXES = (
+    "# PLAN\nStatus: approved\nOwner: deadbeef\nDepends-On: no-dep -- x\nPriority: P2 -- s\n"
+    "Concurrency: parallel\nOwns: src/**\n\n## Boxes\n"
+    "- [ ] O1 [writer] add the greeting to src/app.py. Accept: `true` rc 0.\n"
+    "- [ ] O2 [writer] document the greeting in docs/greeting.md. Accept: `true` rc 0.\n"
+)
+
+
+def seed_two(wl):
+    """A scratch plan with two open boxes; returns the signatures of O1 and O2."""
+    seed(wl)
+    plan = wl.proj / REL
+    plan.write_text(TWO_BOXES, encoding="utf-8")
+    wl.git("add", "-A")
+    wl.git("commit", "-qm", "chore: two boxes")
+    boxes = PR.open_boxes(plan.read_text(encoding="utf-8"))
+    assert len(boxes) == 2, boxes
+    return boxes[0][3], boxes[1][3]
+
+
+def box_lines(wl):
+    return [
+        line
+        for line in (wl.proj / REL).read_text(encoding="utf-8").splitlines()
+        if line.startswith("- [")
+    ]
+
+
+def test_a_tick_verdict_turns_only_the_judged_box_to_x_on_disk(wl):
+    first, _second = seed_two(wl)
+    land(wl, first)
+    before = box_lines(wl)
+    got = wl.cli("--box-judge", ME, REL, first, "--write")
+    assert got.rc == 0, (got.out, got.err)
+    assert "judge tick" in got.out, got.out
+    after = box_lines(wl)
+    assert after[0].startswith("- [x] O1"), after
+    assert after[1] == before[1], after
+    assert after[1].startswith("- [ ] O2"), after
+
+
+def test_a_partial_verdict_leaves_the_box_line_unchanged(wl):
+    sig = seed(wl)
+    land(wl, sig)
+    wl.env["STUB_VERDICT"] = "partial"
+    wl.env["STUB_CLAUSES"] = "box"
+    wl.env["STUB_UNMET"] = "box"
+    text = (wl.proj / REL).read_text(encoding="utf-8")
+    got = wl.cli("--box-judge", ME, REL, sig, "--write")
+    assert got.rc == 0, (got.out, got.err)
+    assert "judge partial" in got.out, got.out
+    assert box_lines(wl) == [line for line in text.splitlines() if line.startswith("- [")]
+    assert "- [ ] O1" in (wl.proj / REL).read_text(encoding="utf-8")
+
+
+def test_a_tick_for_a_signature_naming_no_box_writes_nothing(wl):
+    first, _second = seed_two(wl)
+    land(wl, first)
+    text = (wl.proj / REL).read_text(encoding="utf-8")
+    head = wl.git("rev-parse", "HEAD").stdout.strip()
+    got = wl.cli("--box-judge", ME, REL, "deadbeef", "--write")
+    assert got.rc != 0 or "no open box" in got.out, (got.rc, got.out, got.err)
+    assert "deadbeef" in got.out + got.err, (got.out, got.err)
+    assert (wl.proj / REL).read_text(encoding="utf-8") == text
+    assert wl.git("rev-parse", "HEAD").stdout.strip() == head
+    assert investigations(wl, "deadbeef") == []
