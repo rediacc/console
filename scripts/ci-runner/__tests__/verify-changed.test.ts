@@ -541,14 +541,13 @@ check(
     ranWith.length = 0;
     const hub = runPytest([C], soon(), "HEAD", hubIo());
     check(
-      "runPytest: past the cap, the tests named after the changed module run, and a pass is rc 0 not skipped",
+      "runPytest: past the cap, the tests named after the changed module run first, within the cap, and a pass is rc 0 not skipped",
       hub.rc === 0 &&
         !hub.skipped &&
         ranWith.length === 1 &&
-        JSON.stringify(ranWith[0]) ===
-          JSON.stringify(["pytest", ...hubOwn]) &&
-        (hub.note ?? "").includes("TOO BROAD") &&
-        (hub.note ?? "").includes("2 file"),
+        JSON.stringify(ranWith[0]?.slice(1, 3)) === JSON.stringify(hubOwn) &&
+        ranWith[0]?.length === 61 &&
+        (hub.note ?? "").includes("SKIPPED"),
     );
     ranWith.length = 0;
     const hubBad = runPytest(

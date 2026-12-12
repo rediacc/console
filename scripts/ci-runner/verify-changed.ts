@@ -660,7 +660,12 @@ export function ownTests(file: string, tests: readonly string[]): string[] {
   const names = [`test_${stem}`, ...(pkg ? [`test_${pkg}_${stem}`] : [])];
   return tests.filter((t) => {
     const b = path.posix.basename(t);
-    return names.some((n) => b === `${n}.py` || b.startsWith(`${n}_`));
+    return names.some(
+      (n) =>
+        b === `${n}.py` ||
+        b.startsWith(`${n}_`) ||
+        (b.startsWith(`test-${n.slice(5)}`) && /^[._-]/.test(b.slice(`test-${n.slice(5)}`.length)))
+    );
   });
 }
 
