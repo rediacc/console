@@ -118,6 +118,7 @@ def test_rendered_field_missing_from_the_module_is_red(gate):
     with harness.temp_dir() as t:
         (t / "ScenarioReplay.astro").write_text("<div>{message.role}</div>\n", encoding="utf-8")
         result = run_gate(replay_dir=t)
+        # `steps` is also named in packages/www/src/lib/scenario-transcript.ts, which the gate counts as rendering it, so the control reads `runs`.
         gate.assert_exit_code(1, result.rc, "a module that renders only role")
-        gate.assert_contains(result.err, "rendered field steps never appears", "names steps")
+        gate.assert_contains(result.err, "rendered field runs never appears", "names runs")
     gate.log_pass("a rendered field the replay module never mentions turns the gate red")

@@ -137,6 +137,8 @@ PINS_TS = "scripts/pins/pins.ts"
 # The `current` branch of the pins writer's refusal, and the line shape every refusal is printed in, read from the writer's own source.
 CURRENT_WHY_RE = re.compile(r"v\.state === 'current'\)\s*why = `([^`]*)`;")
 CURRENT_PLACEHOLDER = "${v.current ?? 'no version'}"
+# The autobump never passes --to, so the writer words the tail as "no newer release".
+TO_PLACEHOLDER = "${sel.to?.length ? 'the version --to names' : 'no newer release'}"
 REFUSAL_LINE = "w.err.push(`REFUSED ${r.id}: ${r.why}`);"
 
 
@@ -147,13 +149,13 @@ def _writer_current_refusal(evr: str) -> str:
     )
     m = CURRENT_WHY_RE.search(source)
     assert m, "%s no longer words the already-current refusal where this test reads it" % PINS_TS
-    # Only the pinned-version placeholder is rendered. Any other interpolation the writer grows would make this fixture diverge from its real output, so it fails here instead.
+    # Only the pinned-version and --to placeholders are rendered. Any other interpolation the writer grows would make this fixture diverge from its real output, so it fails here instead.
     placeholders = set(re.findall(r"\$\{[^}]*\}", m.group(1)))
-    assert placeholders == {CURRENT_PLACEHOLDER}, (
+    assert placeholders == {CURRENT_PLACEHOLDER, TO_PLACEHOLDER}, (
         "%s interpolates %s into the already-current refusal; render each one here"
         % (PINS_TS, sorted(placeholders))
     )
-    why = m.group(1).replace(CURRENT_PLACEHOLDER, evr)
+    why = m.group(1).replace(CURRENT_PLACEHOLDER, evr).replace(TO_PLACEHOLDER, "no newer release")
     return "REFUSED %s: %s\n" % (ab.ENTRY_ID, why)
 
 
