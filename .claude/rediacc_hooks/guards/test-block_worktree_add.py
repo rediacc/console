@@ -2451,6 +2451,112 @@ for temp_name in TEMP_REPO_ADMITTED:
     else:
         print("temp-repo admission planted out: %s refused again" % temp_name)
 
+# worklist #7d30de1f: an edited JS test (`*.test.ts`) whose `git worktree add` runs only in a repository it made under os.tmpdir() through a one-spawn helper is admitted (`_without_temp_js_adds`); every other spelling keeps it refused. The shape is scripts/ci-runner/__tests__/verify-changed.test.ts.
+_JS_HEAD = (
+    'import { spawnSync, execFileSync } from "node:child_process";\n'
+    'import fs from "node:fs";\nimport os from "node:os";\nimport path from "node:path";\n'
+)
+_JS_HELPER = (
+    "const sh = (cwd: string, ...args: string[]): void => {\n"
+    '  const r = spawnSync("git", ["-c", "protocol.file.allow=always", ...args], {\n'
+    '    %s,\n    encoding: "utf8",\n  });\n'
+    '  if (r.status !== 0) throw new Error(`git ${args.join(" ")}: ${r.stderr}`);\n};\n'
+)
+_JS_TMP = (
+    'const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "fx-"));\n'
+    'const parent = path.join(tmp, "parent");\n'
+)
+_JS_ADD = 'sh(parent, "worktree", "add", "w");\n'
+JS_TEMP_ADMITTED = {
+    "temp_repo_helper.test.ts": _JS_HEAD
+    + _JS_TMP
+    + _JS_HELPER % "cwd"
+    + 'sh(parent, "worktree", "add", "-q", "--detach", path.join(tmp, "w"), "HEAD");\n',
+    "temp_repo_helper_named.test.ts": _JS_HEAD
+    + _JS_TMP
+    + _JS_HELPER % "cwd: cwd"
+    + 'sh(tmp, "worktree", "add", "w");\n// the words worktree add in a comment\n',
+}
+JS_TEMP_REFUSED = {
+    # The control: a real call through child_process stays refused, alone or beside a temp-repo call.
+    "real_exec.test.ts": _JS_HEAD + 'execFileSync("git", ["worktree", "add", "/tmp/x"]);\n',
+    "real_exec_and_temp.test.ts": _JS_HEAD
+    + _JS_TMP
+    + _JS_HELPER % "cwd"
+    + _JS_ADD
+    + 'execFileSync("git", ["worktree", "add", "/tmp/x"]);\n',
+    "repo_not_temp.test.ts": _JS_HEAD
+    + _JS_TMP
+    + _JS_HELPER % "cwd"
+    + 'const repo = process.cwd();\nsh(repo, "worktree", "add", "w");\n',
+    "repo_literal.test.ts": _JS_HEAD
+    + _JS_TMP
+    + _JS_HELPER % "cwd"
+    + 'sh(".", "worktree", "add", "w");\n',
+    "mkdtemp_dir.test.ts": _JS_HEAD
+    + 'const tmp = fs.mkdtempSync(path.join(".", "fx-"));\n'
+    + _JS_HELPER % "cwd"
+    + 'sh(tmp, "worktree", "add", "w");\n',
+    "climbs.test.ts": _JS_HEAD
+    + _JS_TMP.replace('"parent"', '"..", ".."')
+    + _JS_HELPER % "cwd"
+    + _JS_ADD,
+    "rebound.test.ts": _JS_HEAD + _JS_TMP + _JS_HELPER % "cwd" + _JS_ADD + 'parent = ".";\n',
+    "helper_ignores_cwd.test.ts": _JS_HEAD + _JS_TMP + _JS_HELPER % 'cwd: "."' + _JS_ADD,
+    "helper_dash_c.test.ts": _JS_HEAD
+    + _JS_TMP
+    + _JS_HELPER.replace('"-c",', '"-C", "..", "-c",') % "cwd"
+    + _JS_ADD,
+    "helper_also_shell.test.ts": _JS_HEAD
+    + _JS_TMP
+    + _JS_HELPER.replace(
+        "  if (r.status", '  execFileSync("sh", ["-c", args.join(" ")]);\n  if (r.status'
+    )
+    % "cwd"
+    + _JS_ADD,
+    "git_dir_env.test.ts": _JS_HEAD
+    + _JS_TMP
+    + _JS_HELPER % "cwd"
+    + 'process.env.GIT_DIR = "/x/.git";\n'
+    + _JS_ADD,
+    "tmpdir_set.test.ts": _JS_HEAD
+    + 'process.env.TMPDIR = ".";\n'
+    + _JS_TMP
+    + _JS_HELPER % "cwd"
+    + _JS_ADD,
+    "not_a_test.ts": _JS_HEAD + _JS_TMP + _JS_HELPER % "cwd" + _JS_ADD,
+}
+for js_name, js_text in {**JS_TEMP_ADMITTED, **JS_TEMP_REFUSED}.items():
+    pathlib.Path(FIXTURE_DIR, js_name).write_text(js_text, encoding="utf-8")
+JS_ROWS = [
+    ("js temp repo: %s" % n, n in JS_TEMP_REFUSED, "npx tsx %s/%s" % (FIXTURE_DIR, n))
+    for n in (*JS_TEMP_ADMITTED, *JS_TEMP_REFUSED)
+]
+JS_ROWS.append(
+    (
+        "js temp repo: the command sets TMPDIR",
+        True,
+        "TMPDIR=. npx tsx %s/temp_repo_helper.test.ts" % FIXTURE_DIR,
+    )
+)
+print("== a JS test's own temp repo (%d rows)" % len(JS_ROWS))
+for (js_label, js_want, js_cmd), js_got in zip(
+    JS_ROWS, _par(lambda r: run_guard(r[2]), JS_ROWS), strict=True
+):
+    check(js_label, js_want, js_cmd, js_got)
+JS_PLANT = (
+    "            elif family in SLASH_FAMILIES:\n                text = _without_temp_js_adds(text, run_, cmd, cwd)\n",
+    "            elif family in SLASH_FAMILIES:\n                pass\n",
+)
+for js_name in JS_TEMP_ADMITTED:
+    if run_guard("npx tsx %s/%s" % (FIXTURE_DIR, js_name), defect=JS_PLANT)[0] != 2:
+        failures.append("js temp repo plant: %s" % js_name)
+        print(
+            "*** FAIL *** with the JS temp-repo admission planted out, %s was not refused" % js_name
+        )
+    else:
+        print("js temp-repo admission planted out: %s refused again" % js_name)
+
 # c17b78d5.1: the substitution rows the scanner cannot reach yet (#2f71a5d3), reported on every run until the scanner keeps the outer run and they move into REFUSED above.
 for exp_name, exp_cmd in EXPECTED_REFUSED:
     exp_rc = run_guard(exp_cmd)[0]
