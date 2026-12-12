@@ -2,7 +2,9 @@
 
 CI runs on every push, so a real provider key in a test job spends money on each run; every CI test answers from the scripted provider in packages/shared/src/ai/scripted/ instead.
 
-A job receives a secret through a `secrets.<NAME>` expression, a name in the `secrets:` input of the bws-secrets action, an env key, or a `bws_env exec --profile <p>` whose consumer in .ci/config/secret-supply.json names it. A job receiving an AI provider secret is refused unless it is one of the named OPERATIONAL jobs (workflow file and job id) and runs no test command. The PR review, the watchdog classifier and the docs-proof triage (one model call per stale proof section, fetched on a workflow_dispatch only) call a model because calling one is their job, not to test anything; a `cd-*` deploy job only pushes a secret to a Worker (the read-only AI_GATEWAY_LOGS_TOKEN of the nightly credit reconcile), which spends nothing per run (operator ruling ASKED:2026-11-26T07:34Z).
+A job receives a secret through a `secrets.<NAME>` expression, a name in the `secrets:` input of the bws-secrets action, an env key, or a `bws_env exec --profile <p>` whose consumer in .ci/config/secret-supply.json names it. A job receiving an AI provider secret is refused unless it is one of the named OPERATIONAL jobs (workflow file and job id) and runs no test command. The PR review, the watchdog classifier and the docs-proof triage (one model call per stale proof section) call a model because calling one is their job, not to test anything; a `cd-*` deploy job only pushes a secret to a Worker (the read-only AI_GATEWAY_LOGS_TOKEN of the nightly credit reconcile), which spends nothing per run (operator ruling ASKED:2026-11-26T07:34Z).
+
+A DISPATCH_ONLY job runs on pull_request too, so its admission is checked, not described (review d647e218.2): every step that fetches its AI secret (a bws-secrets step naming one, or a `secrets.<NAME>` expression of one) carries an `if:` whose top-level `&&` conjuncts include `github.event_name == 'workflow_dispatch'` and `github.repository == '<REPOSITORY>'`, with no `||` beside them; any other step may read the key only from the `env.<NAME>` a guarded fetch wrote. A denylist such as `github.event_name != 'pull_request'` is refused, because a trigger added later (push, schedule, pull_request_target) would pass it.
 """
 
 from __future__ import annotations
@@ -37,6 +39,15 @@ OPERATIONAL = frozenset(
         ("quality-docs-proof.yml", "docs-proof"),
     }
 )
+
+#: The OPERATIONAL jobs whose workflow also runs on pull_request: admitted only while every AI-secret fetch is guarded to a maintainer's dispatch on this repository.
+DISPATCH_ONLY = frozenset({("quality-docs-proof.yml", "docs-proof")})
+REPOSITORY = "rediacc/console"
+DISPATCH_GUARD = (
+    "github.event_name == 'workflow_dispatch'",
+    "github.repository == '%s'" % REPOSITORY,
+)
+ENV_REF = re.compile(r"^\$\{\{\s*env\.([A-Za-z0-9_]+)\s*\}\}$")
 
 #: A run line that executes a test suite or the gate set.
 TEST_COMMAND = re.compile(
@@ -84,6 +95,59 @@ def runs_tests(job: dict) -> bool:
     return any(TEST_COMMAND.search(str(step.get("run", ""))) for step in job.get("steps") or [])
 
 
+def _conjuncts(condition: object) -> list[str] | None:
+    """The top-level `&&` terms of an `if:` with whitespace and quotes normalized, or None when it holds an `||`."""
+    text = str(condition or "").strip()
+    if text.startswith("${{") and text.endswith("}}"):
+        text = text[3:-2]
+    if "||" in text:
+        return None
+    return [re.sub(r"\s+", " ", term.strip()).replace('"', "'") for term in text.split("&&")]
+
+
+def _guarded(condition: object) -> bool:
+    terms = _conjuncts(condition)
+    return terms is not None and all(want in terms for want in DISPATCH_GUARD)
+
+
+def dispatch_gaps(job: dict) -> list[str]:
+    """Why a DISPATCH_ONLY job could receive its AI secret on a trigger other than a dispatch on REPOSITORY; empty when it cannot."""
+    gaps: list[str] = []
+    job_guarded = _guarded(job.get("if"))
+    outside = {k: v for k, v in job.items() if k != "steps"}
+    if not job_guarded:
+        found = set(SECRETS_EXPR.findall(json.dumps(outside, default=str)))
+        gaps.extend("job-level secrets.%s" % n for n in sorted(found) if AI_SECRET.search(n))
+    fetched: set[str] = set()
+    steps = job.get("steps") or []
+    for i, step in enumerate(steps):
+        label = step.get("name") or step.get("uses") or "step %d" % i
+        names = {
+            n
+            for n in _bws_names(step) | set(SECRETS_EXPR.findall(json.dumps(step, default=str)))
+            if AI_SECRET.search(n)
+        }
+        if not names:
+            continue
+        if job_guarded or _guarded(step.get("if")):
+            fetched |= names
+        else:
+            gaps.append(
+                "%s fetches %s without the dispatch guard" % (label, ", ".join(sorted(names)))
+            )
+    for i, step in enumerate(steps):
+        label = step.get("name") or step.get("uses") or "step %d" % i
+        for key, value in (step.get("env") or {}).items():
+            if not AI_SECRET.search(key):
+                continue
+            ref = ENV_REF.match(str(value).strip())
+            if ref is None or ref.group(1) not in fetched:
+                gaps.append("%s reads %s from %s, not a guarded fetch" % (label, key, value))
+    if not job_guarded:
+        gaps.extend("job env %s" % key for key in job.get("env") or {} if AI_SECRET.search(key))
+    return gaps
+
+
 def violations(name: str, workflow: dict, consumers: dict[str, set[str]]) -> list[str]:
     found = []
     for job_id, job in (workflow.get("jobs") or {}).items():
@@ -95,6 +159,8 @@ def violations(name: str, workflow: dict, consumers: dict[str, set[str]]) -> lis
         operational = (name, job_id) in OPERATIONAL and not runs_tests(job)
         if not operational:
             found.append("%s job %s receives %s" % (name, job_id, ", ".join(ai)))
+        elif (name, job_id) in DISPATCH_ONLY:
+            found.extend("%s job %s: %s" % (name, job_id, gap) for gap in dispatch_gaps(job))
     return found
 
 
@@ -222,3 +288,82 @@ def test_control_an_unnamed_ops_job_or_an_operational_job_running_tests_is_red()
     assert _job(step, "ops-claude-review.yml", "review") == []
     tested = step + "\n      - run: npx vitest run"
     assert _job(tested, "ops-claude-review.yml", "review") != []
+
+
+DISPATCH_JOB = """
+on:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  docs-proof:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && %s }}
+        uses: ./.github/actions/bws-secrets
+        with:
+          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          secrets: |
+            ANTHROPIC_CLAUDE_CODE_OAUTH_TOKEN > BWS_ANTHROPIC_CLAUDE_CODE_OAUTH_TOKEN
+      - name: Triage
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ env.BWS_ANTHROPIC_CLAUDE_CODE_OAUTH_TOKEN }}
+        run: npx tsx scripts/docs-proof/cli.ts --triage
+"""
+GUARD = "github.event_name == 'workflow_dispatch' && github.repository == 'rediacc/console'"
+
+
+def _dispatch(condition: str) -> list[str]:
+    return violations("quality-docs-proof.yml", yaml.safe_load(DISPATCH_JOB % condition), {})
+
+
+def test_the_live_docs_proof_fetch_carries_the_dispatch_guard() -> None:
+    """Review d647e218.2: the admission of quality-docs-proof.yml docs-proof rests on its parsed fetch condition, not on prose."""
+    workflow = _load(WORKFLOWS / "quality-docs-proof.yml")
+    job = workflow["jobs"]["docs-proof"]
+    assert dispatch_gaps(job) == []
+    fetch = [s for s in job["steps"] if "bws-secrets" in str(s.get("uses", ""))]
+    assert len(fetch) == 1, fetch
+    assert _guarded(fetch[0].get("if")), fetch
+
+
+def test_control_a_dispatch_only_job_with_the_guard_is_green() -> None:
+    assert _dispatch(GUARD) == []
+    assert (
+        _dispatch(
+            'github.repository == "rediacc/console" && github.event_name == "workflow_dispatch"'
+        )
+        == []
+    )
+
+
+def test_control_a_denylist_or_partial_guard_is_red() -> None:
+    """The shape d647e218 admitted on prose (`!= 'pull_request'`) passes a push, schedule or pull_request_target trigger, so it is refused."""
+    for condition in (
+        "github.event_name != 'pull_request'",
+        "github.event_name == 'workflow_dispatch'",
+        "github.repository == 'rediacc/console'",
+        "github.event_name == 'workflow_dispatch' || github.repository == 'rediacc/console'",
+        "true",
+    ):
+        assert _dispatch(condition) == [
+            (
+                "quality-docs-proof.yml job docs-proof: Fetch fetches ANTHROPIC_CLAUDE_CODE_OAUTH_TOKEN, "
+                "BWS_ANTHROPIC_CLAUDE_CODE_OAUTH_TOKEN without the dispatch guard"
+            ),
+            (
+                "quality-docs-proof.yml job docs-proof: Triage reads CLAUDE_CODE_OAUTH_TOKEN from "
+                "${{ env.BWS_ANTHROPIC_CLAUDE_CODE_OAUTH_TOKEN }}, not a guarded fetch"
+            ),
+        ], condition
+
+
+def test_control_a_direct_secret_read_beside_the_guarded_fetch_is_red() -> None:
+    workflow = yaml.safe_load(DISPATCH_JOB % GUARD)
+    workflow["jobs"]["docs-proof"]["steps"][1]["env"]["CLAUDE_CODE_OAUTH_TOKEN"] = (
+        "${{ secrets.ANTHROPIC_API_KEY }}"
+    )
+    assert violations("quality-docs-proof.yml", workflow, {}) == [
+        "quality-docs-proof.yml job docs-proof: Triage fetches ANTHROPIC_API_KEY without the dispatch guard",
+        "quality-docs-proof.yml job docs-proof: Triage reads CLAUDE_CODE_OAUTH_TOKEN from ${{ secrets.ANTHROPIC_API_KEY }}, not a guarded fetch",
+    ]

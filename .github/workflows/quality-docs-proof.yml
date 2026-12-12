@@ -7,7 +7,10 @@ name: Docs Proof
 # job fails and names the local command. The model CLI is the native binary the pinned Agent SDK already installs
 # with node_modules, so no extra pin is introduced.
 #
-# The key is fetched on a workflow_dispatch only. ANTHROPIC_CLAUDE_CODE_OAUTH_TOKEN is release-only in
+# The key is fetched on a workflow_dispatch of rediacc/console only: the fetch step's `if:` names that event and that
+# repository rather than excluding pull_request, so a trigger added later (push, schedule, pull_request_target) gets no
+# key either, and .ci/rediacc_ci/tests/test_no_ai_provider_secrets_in_ci.py refuses the job without that condition.
+# ANTHROPIC_CLAUDE_CODE_OAUTH_TOKEN is release-only in
 # .ci/config/bws-pr-path.json, and a pull-request run executes the PR's own code beside it, so check:ci-bws-pr-path
 # rule (i) refuses the fetch there: a PR with stale proofs fails naming `npm run docs:proof -- --triage`, run locally,
 # or a dispatch on the branch (`gh workflow run quality-docs-proof.yml --ref <branch>`) triages it in-run.
@@ -42,7 +45,7 @@ jobs:
         uses: ./.github/actions/setup-workspace
 
       - name: Fetch secrets from Bitwarden
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && github.event_name != 'pull_request' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && github.event_name == 'workflow_dispatch' && github.repository == 'rediacc/console' }}
         uses: ./.github/actions/bws-secrets
         with:
           access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
