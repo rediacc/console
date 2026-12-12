@@ -2172,6 +2172,40 @@ RUNTIME_GUARD_ROWS = [
         2,
         "python3 -c \"import re,sys;re.match('x','y');open(sys.argv[1],'w')\" %s" % _LOG,
     ),
+    # Review f008bb20.2: a shell string the program hands to a shell expands the bare `**` itself, with no word of the glob family in the text.
+    (
+        "block_roundlog_truncate",
+        2,
+        "python3 - <<'EOF'\nimport re\nre.match('x','y')\nfrom os import system as run\nrun('bash -c \": > **\"')\nEOF",
+    ),
+    (
+        "block_roundlog_truncate",
+        2,
+        "node - <<'EOF'\nconst c = require('child_process');\nc.execFileSync('sh', ['-c', ': > **']);\nEOF",
+    ),
+    (
+        "block_roundlog_truncate",
+        2,
+        "python3 - <<'EOF'\nimport re, sys\nre.match('x','y')\nfor n in ['**']:\n    open('agent/' + n, 'w')\nEOF",
+    ),
+    # Review f008bb20.1: `global` is not a glob call, so it must not keep the bare `**` in play.
+    (
+        "block_roundlog_truncate",
+        0,
+        "python3 - <<'EOF'\nimport re, sys\nP = sys.argv[1]\nglobal T\nT = open(P).read()\nre.match('x', T)\nopen(P, 'w').write(T.replace('**', ''))\nEOF",
+    ),
+    # The biome.json admit case: a literal `**` include list in a program that writes a literal non-log path stays allowed.
+    (
+        "block_roundlog_truncate",
+        0,
+        "python3 - <<'EOF'\nimport json, re\np = 'biome.json'\nd = json.load(open(p))\nre.match('x', 'y')\nd['files']['includes'] = ['**', '!**/dist']\njson.dump(d, open(p, 'w'))\nEOF",
+    ),
+    # Review f008bb20.3: a bare `**` stays refused where a log directory is spelled, with no expander word in the text.
+    (
+        "block_roundlog_truncate",
+        2,
+        "python3 - <<'EOF'\nimport re, sys\nre.match('x','y')\nd = 'agent'\nk = '**'\nopen(sys.argv[1], 'w')\nEOF\nls agent",
+    ),
 ]
 
 

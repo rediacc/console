@@ -264,7 +264,11 @@ _GLOB_CALL = r"glob|fnmatch|match"
 _LISTING = r"listdir|scandir|walk|iterdir|readdir|opendir|\bDir\b|children|each_child|\bFind\b"
 _LIVE = re.compile(f"{_SHELL_OR_NAME}|{_GLOB_CALL}|{_LISTING}")
 # `_LIVE` without the bare `match` (a string match expands nothing); `fnmatch` stays.
-_EXPANDS = re.compile(f"{_SHELL_OR_NAME}|glob|fnmatch|{_LISTING}")
+# Review f008bb20: `glob` is a call, not the start of `global`; and a string handed to a shell (`sh -c`, `bash -c`, `shell=True`, `os.system`, `os.popen`) is expanded by that shell, so it counts (`system`, `popen` and `subprocess` are already in `_SHELL_OR_NAME`).
+_SHELL_STRING = r"\b(?:ba|z|da|k|c)?sh\b\s+-\w*c\b|shell\s*[=:]\s*(?:True|true)"
+_EXPANDS = re.compile(
+    f"{_SHELL_OR_NAME}|{_SHELL_STRING}|(?<![A-Za-z])r?glob(?!al)|fnmatch|{_LISTING}"
+)
 # Perl and ruby open a PIPE through a mode or a leading or trailing `|` in a string (`open(F, "ls *.md |")`), and perl's `<*.md>` is a glob with no call at all.
 _LIVE_PERL_RUBY = re.compile(r"['\"]\s*-?\||\|-?\s*['\"]|<[^<>\n]*[*?\[{][^<>\n]*>")
 _IMPORT_WORDS = {
@@ -382,7 +386,7 @@ def _recursive_reaches_log_dir(alt, context=""):
 
 def _glob_reaches_log_dir(literal, context):
     """Can the glob `literal` name a file in a round-log directory? `context` is the text a bare glob's directory is read from: the program, the command around it and the run's directory (the comment above)."""
-    for token in literal.split():
+    for token in filter(None, re.split(r"[\s'\"`;|&()]+", literal)):
         for alt in shellscan._brace_alternatives(token):
             base = alt.rsplit("/", 1)[-1]
             if not (any(ch in base for ch in _GLOB) and _glob_meets_log(base)) and not re.search(
@@ -431,7 +435,11 @@ def _program_could_name_log(code, family="python", context=None):
     meeting = [
         literal
         for literal, at in literals
-        if _word_could_name_log(literal)
+        # A literal is read word by word too: a shell string (`': > **'`, `'rm agent/*.md'`) holds the glob as one of several words, and the shell it is handed to expands it (review f008bb20.2).
+        if (
+            _word_could_name_log(literal)
+            or any(map(_word_could_name_log, re.split(r"[\s'\"`;|&()]+", literal)))
+        )
         and _glob_reaches_log_dir(literal, code + "\n" + (context or ""))
         and not (
             literal in _DELIMITERS and not _NOT_TEXT.search(text) and _delimiter_as_text(text, at)
