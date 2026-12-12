@@ -368,7 +368,7 @@ ARG STATICCHECK_VERSION=0.8.2
 # golangci-lint v2 moved to the /v2 module path. Installing the old
 # `github.com/golangci/golangci-lint/cmd/golangci-lint` at a v2 version fails
 # outright, so the path below is not interchangeable with the pre-v2 one.
-ARG GOLANGCILINT_VERSION=2.15.0
+ARG GOLANGCILINT_VERSION=2.16.0
 ARG GOIMPORTS_VERSION=0.54.0
 # The `: "${X_VERSION:?...}"` guards are not decoration: without them an empty
 # build arg silently resolves to `@v`, which Go treats as a floating reference,
@@ -594,9 +594,9 @@ RUN ARCH=$(dpkg --print-architecture) \
 # check:ci-pin-freshness watches this pin and `npm run pins -- bump devcontainer:bw` rewrites
 # all three ARGs together; the CLI lives in a MONOREPO, so the driver filters tags by
 # the `cli-v` prefix rather than trusting /releases/latest.
-ARG BW_VERSION=2026.11.1
-ARG BW_SHA256_AMD64=4c074b8d7a4365075d6628a224f65f29e6797d806b0896850973997464346622
-ARG BW_SHA256_ARM64=6e85ed7939414a768a58aa40fff53e2ba79584bb7de73e47b97b206bfb532497
+ARG BW_VERSION=2026.11.2
+ARG BW_SHA256_AMD64=977bd4e52e0164285cd0567fc1767d5ce768eb325ca3cf6fde07ae0782f480c1
+ARG BW_SHA256_ARM64=194bb99a8c676440568a432d7411268e4cab5f8eed5a72facf21645f6f2e8730
 RUN ARCH=$(dpkg --print-architecture) \
     && case "$ARCH" in \
     amd64) BW_ASSET="bw-bit-linux-${BW_VERSION}.zip";       BW_SHA="${BW_SHA256_AMD64}" ;; \
