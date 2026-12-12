@@ -756,6 +756,40 @@ def test_repair_flag_entry_goes_first_and_hands_the_batch_its_area(common, monke
     assert "REDIACC_LAND_REPAIR" not in calls[1][1], "an inherited value never reaches a batch"
 
 
+def test_repair_flag_on_a_pending_queued_lease_promotes_its_entry_ahead(common):
+    open_area(common, "pkg:x")
+    for ids, me in ((["a-1"], "one"), (["b-1"], "two"), (["c-1"], "three")):
+        lq.enqueue(common, ids, me, None, spawn=lambda _c: None)
+    n = lq.enqueue(common, ["c-1"], "three", None, spawn=lambda _c: None, repair="pkg:x")
+    assert n == 3, "the existing entry is promoted, no new entry is queued"
+    assert sorted(lq.fold(common)) == [1, 2, 3]
+    entry = lq.fold(common)[3]
+    assert (entry["repair"], entry["repairs"]) == ("pkg:x", ["pkg:x"])
+    assert lq.queued_flagged_repairs(common, ["c-1"]) == {"c-1": "pkg:x"}
+    runs = FakeRuns()
+    lq.drain(common, runs.batch, runs.then)
+    assert runs.calls == [["c-1"], ["a-1"], ["b-1"]]
+
+
+def test_control_a_plain_requeue_of_a_pending_lease_is_still_refused(common):
+    open_area(common, "pkg:x")
+    lq.enqueue(common, ["a-1"], "one", None, spawn=lambda _c: None)
+    with pytest.raises(lq.QueueRefusedError, match="a-1 is already queued in entry 1"):
+        lq.enqueue(common, ["a-1"], "one", None, spawn=lambda _c: None)
+    assert "repair" not in lq.fold(common)[1]
+
+
+def test_repair_flag_on_a_running_entry_is_refused_and_leaves_it_alone(common, monkeypatch):
+    open_area(common, "pkg:x")
+    lq.enqueue(common, ["a-1"], "one", None, spawn=lambda _c: None)
+    _append = lq._append
+    _append(common, {"event": "start", "n": 1, "at": "t"})
+    monkeypatch.setattr(lq, "_drainer_alive", lambda _c: True)
+    with pytest.raises(lq.QueueRefusedError, match=r"running.*cannot be promoted"):
+        lq.enqueue(common, ["a-1"], "one", None, spawn=lambda _c: None, repair="pkg:x")
+    assert "repair" not in lq.fold(common)[1]
+
+
 def test_a_lease_deferred_on_an_area_is_retried_after_its_repair_lands(common):
     open_area(common, "pkg:x")
     records = common / "rediacc-worktrees"
