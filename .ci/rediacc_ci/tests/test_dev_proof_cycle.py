@@ -2830,7 +2830,7 @@ def test_vm_deferred_note_reads_the_snapshot_trees_receipt(repo):
 
 
 def test_every_vm_free_bench_box_is_collected_uncharged(tmp_path):
-    """Review 76f6e6ed.3, through the real flow: every bench check of the registry whose deploy is not renet-hash is collected with no ladder phase, so it never waits on the vm lane, red or green, whatever its `Needs:` says. CONTROL: the hostinger renet-hash box keeps its renet phase."""
+    """Review 76f6e6ed.3, through the real flow: every bench check of the registry whose deploy is not renet-hash and whose surfaces the fixture plan's Owns reaches (`plan_reaches`; a check the plan reaches no surface of is no live box of it) is collected with no ladder phase, so it never waits on the vm lane, red or green, whatever its `Needs:` says. CONTROL: the hostinger renet-hash box keeps its renet phase."""
     checks = proof_cycle.LT.registry()
     free = sorted(
         c
