@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
-import { cacheDirFor } from '../typecheck-cache-dir';
+import { cacheDirFor, cacheDirFor } from '../typecheck-cache-dir';
 import {
   changedFiles,
   classifyBound,
@@ -35,7 +35,6 @@ import {
   summarize,
   takeLock,
 } from "../verify-changed";
-import { cacheDirFor } from "../typecheck-cache-dir";
 
 /** The repository root, from this file's own path, never the launch directory (review a0b74b14.2). */
 const REPO_ROOT = path.resolve(import.meta.dirname, "..", "..", "..");
