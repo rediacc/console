@@ -416,6 +416,8 @@ export type Narrow =
       files: string[];
       why: Record<string, string>;
       level: string;
+      /** Test files the bounded selection left out; zero for a full level. */
+      skipped?: number;
     }
   | { kind: 'too-broad'; count: number; file: string; own: string[] }
   | { kind: 'none' };
@@ -481,7 +483,23 @@ export function narrowPytest(
     const b = path.posix.basename(t);
     return b === `test_${stem}.py` || b.startsWith(`test_${stem}_`);
   });
-  return { kind: 'too-broad', count: Math.max(count, direct.size), file, own };
+  // Bounded level: the file's own tests first, then the direct importers in name order, the cap's worth.
+  const ownSet = new Set(own);
+  const rest = [...direct.keys()].filter((t) => !ownSet.has(t)).sort((a, b) => a.localeCompare(b));
+  const candidates = [...own.slice().sort((a, b) => a.localeCompare(b)), ...rest];
+  if (candidates.length === 0)
+    return { kind: 'too-broad', count: Math.max(count, direct.size), file, own };
+  const files = candidates.slice(0, cap);
+  const why = Object.fromEntries(
+    files.map((t) => [t, direct.get(t) ?? `named test_${stem}*.py`])
+  );
+  return {
+    kind: 'files',
+    files,
+    why,
+    level: `bounded to ${files.length} of ${candidates.length} direct importers and own tests of ${file}`,
+    skipped: candidates.length - files.length,
+  };
 }
 
 function readJson<T>(file: string): T {
@@ -594,7 +612,7 @@ export function runPytest(
   return {
     rc: r.rc,
     notFinished: r.timedOut,
-    note: `${narrow.files.length} file(s), ${narrow.level}; ${ciNote}`,
+    note: `${narrow.files.length} file(s), ${narrow.level}${narrow.skipped ? `; SKIPPED ${narrow.skipped} test file(s) past the cap ${PYTEST_CAP}` : ''}; ${ciNote}`,
   };
 }
 

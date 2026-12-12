@@ -248,8 +248,25 @@ check(
   );
   const wide = narrowPytest([core], tests, facts, 60);
   check(
-    "narrow pytest: past the cap it says TOO BROAD with the file and the count, never runs 500 files",
-    wide.kind === "too-broad" && wide.file === core && wide.count === 500,
+    "narrow pytest: past the cap it runs a bounded selection (the cap's worth, sorted) and counts what it skipped",
+    wide.kind === "files" &&
+      wide.files.length === 60 &&
+      wide.skipped === 440 &&
+      JSON.stringify(wide.files) ===
+        JSON.stringify([...wide.files].sort((a, b) => a.localeCompare(b))),
+  );
+  const deepFacts: Record<string, ModuleFacts> = {
+    "pkg/deep.py": { imports: [], literals: [] },
+    "pkg/mid.py": { imports: ["pkg/deep.py"], literals: [] },
+  };
+  const deepTests: string[] = [];
+  for (let i = 0; i < 5; i++) {
+    deepFacts[`t/test_h${i}.py`] = { imports: ["pkg/mid.py"], literals: [] };
+    deepTests.push(`t/test_h${i}.py`);
+  }
+  check(
+    "narrow pytest: TOO BROAD survives when no direct importer or own test can be named",
+    narrowPytest(["pkg/deep.py"], deepTests, deepFacts, 2).kind === "too-broad",
   );
   const dropHop = narrowPytest([wake], tests, facts, 2);
   check(
@@ -396,11 +413,11 @@ check(
       }),
     );
     check(
-      "runPytest: past the cap it is SKIPPED TOO BROAD rc 0 and runs nothing",
+      "runPytest: past the cap it runs the cap's worth and says what it skipped, never NOTHING RAN",
       broad.rc === 0 &&
-        broad.skipped === true &&
-        (broad.note ?? "").includes("TOO BROAD") &&
-        ranWith.length === 0,
+        broad.skipped !== true &&
+        (broad.note ?? "").includes("SKIPPED 10 test file(s)") &&
+        ranWith.length === 1,
     );
     const noBin = runPytest(
       [C],
