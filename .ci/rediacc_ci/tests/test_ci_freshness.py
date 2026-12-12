@@ -657,3 +657,32 @@ def test_the_carried_budget_freshness_entry_names_keys_not_a_wildcard():
                 )
             ), key
             assert "*" not in key, key
+
+
+# --------------------------------------------------------------------------- LG10: an outage verdict is keyed as an outage ---------------------------------------------------------------------------
+
+_LANE_ENTRY = fr.Entry(
+    artifact=".ci/config/lane-durations.json",
+    producers=(),
+    check=("x",),
+    network=True,
+    cadence=("pr",),
+)
+
+
+def test_a_check_that_printed_the_outage_verdict_is_keyed_as_an_outage():
+    out = fr._keyed_output(
+        _LANE_ENTRY,
+        1,
+        "budget_report: gh exited 1\n  UPSTREAM REACHABILITY FAILURE (api.github.com)\n",
+    )
+    assert "::finding::freshness:outage:lane-durations" in out
+
+
+def test_a_crash_that_mentions_the_outage_verdict_is_still_unkeyed_failure():
+    """Control: a traceback is a defect whatever else it printed."""
+    out = fr._keyed_output(
+        _LANE_ENTRY, 1, "UPSTREAM REACHABILITY FAILURE\nTraceback (most recent call last)\n"
+    )
+    assert "freshness:unkeyed-failure:lane-durations" in out
+    assert "freshness:outage" not in out

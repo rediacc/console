@@ -110,7 +110,7 @@ if TYPE_CHECKING:
 
 from rediacc_ci import log, paths
 from rediacc_ci.ci.freshness import Keyed, emit_findings, key_part
-from rediacc_ci.core import gh_retry, ghx, xml_trusted
+from rediacc_ci.core import gh_retry, ghx, upstream, xml_trusted
 from rediacc_ci.testrun import e2e as e2e_run
 from rediacc_ci.well_known import GH_REPO
 
@@ -501,6 +501,33 @@ def fetch_jobs(repo: str, run_id: int) -> list[dict[str, Any]]:
             break
         page += 1
     return jobs
+
+
+# THE OUTAGE VERDICT (PLAN-local-load-github-feed.md LG10). A `gh` read that stayed a 5xx, a connection fault, a timeout or a rate limit after the retry budget is GitHub not answering, not a budget that drifted: it prints the same "UPSTREAM REACHABILITY FAILURE" sentence the external gates print (`rediacc_ci.core.upstream.report_unreachable`), which `ci_diagnose.py` reads as an outage, and `freshness` keys it `freshness:outage:<artifact>`. It stays a red (fails closed: unknown is unchecked), but it is named as an outage and never reads as a stale budget. A 4xx, an auth failure and a bad document are not outages and print as the failure they are.
+UNREADABLE_MARK = "unreadable after the retry budget"
+
+
+def is_outage(exc: ghx.GhError) -> bool:
+    """True when `exc` is GitHub not answering: a timeout, a rate limit, a 5xx or connection fault in its stderr, or the all-runs-skipped refusal (which is raised only for runs skipped on such a fault)."""
+    if isinstance(exc, ghx.GhBadOutputError | ghx.GhNotInstalledError):
+        return False
+    return (
+        exc.failure in (ghx.FAILURE_TIMED_OUT, ghx.FAILURE_RATE_LIMITED)
+        or gh_retry.is_transient(exc.stderr)
+        or UNREADABLE_MARK in exc.stderr
+    )
+
+
+def report_gh_failure(exc: ghx.GhError) -> None:
+    """Print one failed `gh` read: the outage verdict for an outage, the plain `budget_report: <error>` line for anything else."""
+    print("budget_report: %s" % exc, file=sys.stderr)
+    if is_outage(exc):
+        upstream.report_unreachable(
+            "GitHub Actions read(s)",
+            [("budget_report", "api.github.com", str(exc))],
+            "a drifted budget",
+            ("  and re-run the check once GitHub answers.",),
+        )
 
 
 def _jobs_or_skip(repo: str, run_id: Any) -> list[dict[str, Any]] | None:
@@ -1850,7 +1877,9 @@ def compute_lane_durations(
         if index < limit and jobs is not None
     ]
     if pr_runs[:limit] and not readable:
-        raise ghx.GhError([], 1, "every sampled PR run's jobs were unreadable", ghx.FAILURE_FAILED)
+        raise ghx.GhError(
+            [], 1, "every sampled PR run's jobs were %s" % UNREADABLE_MARK, ghx.FAILURE_FAILED
+        )
     pr_runs = [run for run, _ in readable]
     pr_jobs_by_run = [jobs for _, jobs in readable]
     wide_runs = [run for run, _ in wide]
@@ -1968,7 +1997,10 @@ def compute_lane_durations(
     main_fetched = [(run, _jobs_or_skip(repo, run["id"])) for run in main_runs]
     if main_runs and all(jobs is None for _, jobs in main_fetched):
         raise ghx.GhError(
-            [], 1, "every sampled main-push run's jobs were unreadable", ghx.FAILURE_FAILED
+            [],
+            1,
+            "every sampled main-push run's jobs were %s" % UNREADABLE_MARK,
+            ghx.FAILURE_FAILED,
         )
     main_runs = [run for run, jobs in main_fetched if jobs is not None]
     main_jobs_by_run = [jobs for _, jobs in main_fetched if jobs is not None]
@@ -3362,13 +3394,13 @@ def main(argv: list[str]) -> int:
                 lane_path, args.repo, args.workflow, args.branch, args.refresh_limit, as_of=as_of
             )
         except ghx.GhError as exc:
-            print("budget_report: %s" % exc, file=sys.stderr)
+            report_gh_failure(exc)
             return 1
 
     try:
         report = build_report(args.repo, args.workflow, args.branch, args.limit, args.status)
     except ghx.GhError as exc:
-        print("budget_report: %s" % exc, file=sys.stderr)
+        report_gh_failure(exc)
         return 1
 
     markdown = render_markdown(report)

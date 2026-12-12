@@ -4456,3 +4456,52 @@ def test_control_an_unindexed_sample_with_no_manifest_traces_to_the_lock_leg() -
     out, untraced = _trace_unindexed(None)
     assert untraced == set()
     assert out == {"Quality / Go": [(br.leg_plan_hash(["g1"]), 10.0)]}
+
+
+# --------------------------------------------------------------------------- LG10: an upstream outage is named as one, a real failure is not ---------------------------------------------------------------------------
+
+
+def _check_raises(monkeypatch, exc):
+    def _boom(*_a, **_k):
+        raise exc
+
+    monkeypatch.setattr(br, "check_lane_durations", _boom)
+
+
+@pytest.mark.parametrize(
+    ("stderr", "failure"),
+    [
+        ("gh: Server Error (HTTP 502)", br.ghx.FAILURE_FAILED),
+        ("gh: Service Unavailable (HTTP 503)", br.ghx.FAILURE_FAILED),
+        ("timed out after 60s", br.ghx.FAILURE_TIMED_OUT),
+        ("API rate limit exceeded", br.ghx.FAILURE_RATE_LIMITED),
+        ("every sampled PR run's jobs were %s" % br.UNREADABLE_MARK, br.ghx.FAILURE_FAILED),
+    ],
+)
+def test_a_github_outage_prints_the_outage_verdict_and_stays_red(
+    monkeypatch, capsys, stderr, failure
+):
+    _check_raises(monkeypatch, br.ghx.GhError(["gh", "api"], 1, stderr, failure))
+    assert br.main(["--check"]) == 1
+    err = capsys.readouterr().err
+    assert "UPSTREAM REACHABILITY FAILURE" in err
+    assert "not a drifted budget" in err
+
+
+@pytest.mark.parametrize("stderr", ["gh: Bad credentials (HTTP 401)", "gh: Not Found (HTTP 404)"])
+def test_a_definite_gh_answer_is_not_an_outage(monkeypatch, capsys, stderr):
+    """Control: a 4xx is GitHub answering, so it prints as the failure it is."""
+    _check_raises(monkeypatch, br.ghx.GhError(["gh", "api"], 1, stderr, br.ghx.FAILURE_FAILED))
+    assert br.main(["--check"]) == 1
+    assert "UPSTREAM REACHABILITY FAILURE" not in capsys.readouterr().err
+
+
+def test_a_bad_document_is_not_an_outage(monkeypatch, capsys):
+    _check_raises(
+        monkeypatch,
+        br.ghx.GhBadOutputError(
+            ["gh", "api"], 0, "Extra data (HTTP 502 text)", br.ghx.FAILURE_FAILED
+        ),
+    )
+    assert br.main(["--check"]) == 1
+    assert "UPSTREAM REACHABILITY FAILURE" not in capsys.readouterr().err

@@ -220,10 +220,12 @@ def run_check(argv: tuple[str, ...], root: Path, timeout: float) -> tuple[int, s
 # A check reports findings by exiting 1 (`budget_report --check`, `gate_costs --check`, and the registry's own contract); any other failing exit is something else: a usage error, a signal, a crash in a wrapper.
 FINDING_RC = 1
 _TRACEBACK = "Traceback (most recent call last)"
+# The sentence `rediacc_ci.core.upstream.report_unreachable` prints, which `ci_diagnose.py` reads as an outage (PLAN-local-load-github-feed.md LG10): a check that printed it could not ask GitHub, and its failure is keyed `freshness:outage:<artifact>` rather than `unkeyed-failure`.
+OUTAGE_VERDICT = "UPSTREAM REACHABILITY FAILURE"
 
 
 def _keyed_output(entry: Entry, rc: int, output: str) -> str:
-    """`output`, with a `::finding::` line appended when the keys a FAILED check printed do not account for its failure: `freshness:missing:<artifact>` for a registered artifact that is not there, `freshness:unchecked:<artifact>` for a check that timed out or could not start, and `freshness:unkeyed-failure:<artifact>` for one that failed in a way its producer has no key for. A failure with no key at all would sit beside carried keys unseen.
+    """`output`, with a `::finding::` line appended when the keys a FAILED check printed do not account for its failure: `freshness:missing:<artifact>` for a registered artifact that is not there, `freshness:unchecked:<artifact>` for a check that timed out or could not start, `freshness:outage:<artifact>` for one that printed the upstream outage verdict, and `freshness:unkeyed-failure:<artifact>` for one that failed in a way its producer has no key for. A failure with no key at all would sit beside carried keys unseen.
 
     KEYS PRINTED ARE NOT PROOF THE FAILURE IS KEYED (review 8abc48a1.2). A check that printed one keyed finding and then crashed, or exited with anything but the finding exit code, failed for a reason no key names; with that one key carried, the crash would pass the push guard as a known red. So a traceback in the output, or an exit other than `FINDING_RC`, adds `freshness:unkeyed-failure:<artifact>` beside the keys the check did print.
     """
@@ -236,6 +238,8 @@ def _keyed_output(entry: Entry, rc: int, output: str) -> str:
         kind = "unkeyed-failure"
     elif output.startswith("UNCHECKED:"):
         kind = "unchecked"
+    elif OUTAGE_VERDICT in output and _TRACEBACK not in output:
+        kind = "outage"
     elif not output.startswith("%s does not exist." % entry.artifact):
         kind = "unkeyed-failure"
     else:
