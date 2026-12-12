@@ -934,6 +934,7 @@ def test_an_exempt_key_is_never_demoted(proj):
         "pending-ask",
         "ask-refusals",
         "commit-remind",
+        "scheduled-stale",
     } == T.DEMOTE_EXEMPT
     table = table_of(proj)
     for n, key in enumerate(sorted(T.DEMOTE_EXEMPT)):
@@ -1000,3 +1001,52 @@ def test_the_commit_reminder_is_never_demoted(proj):
     assert table_of(proj)["checks"]["commit-remind"] == {"block": "on"}
     [ch] = T.candidates(table, T.stats(share_rows(SPARSE, 0, 100), NOW, table=table), NOW)
     assert (ch["key"], ch["direction"]) == (SPARSE, "demote")
+
+
+def test_the_scheduled_freshness_check_is_never_demoted(proj):
+    """Operator ruling 2026-11-21 (#5eb28959) orders the session to fix a scheduled workflow that stopped firing, and the fix is `gh workflow enable`, which the work measure (a commit or a tick) cannot see; the tuner demoted it 2026-12-12T19:33:14Z (eo-63ce92d2). CONTROL: a non-exempt key with the same 0/100 evidence is demoted."""
+    table = table_of(proj)
+    assert table["checks"]["scheduled-stale"] == {"block": "on"}
+    rows = share_rows("scheduled-stale", 0, 100, start=1)
+    assert T.candidates(table, T.stats(rows, NOW, table=table), NOW) == []
+    assert T.auto_pass(proj, ME, "test", now=NOW, rows=rows) == []
+    assert table_of(proj)["checks"]["scheduled-stale"] == {"block": "on"}
+    [ch] = T.candidates(table, T.stats(share_rows(SPARSE, 0, 100), NOW, table=table), NOW)
+    assert (ch["key"], ch["direction"]) == (SPARSE, "demote")
+
+
+def _demoted_before_exemption(proj, key):
+    table = table_of(proj)
+    table["checks"][key] = {"block": "none"}
+    table["tuned"] = {
+        key: {
+            "direction": "demote",
+            "from": {"block": "on"},
+            "tuned_at": "2026-10-13T00:00:00Z",
+            "review_after": "2026-10-27T00:00:00Z",
+            "evidence": "eo-00000001",
+        }
+    }
+    (proj / E.TABLE_REL).write_text(T.render(table), encoding="utf-8")
+    return table
+
+
+def test_an_exempt_key_demoted_before_its_exemption_is_promoted_back_by_the_next_pass(proj):
+    """RED before 2026-12-12: an exempt key the tuner had already demoted stayed off until a miss happened to follow it (commit-remind waited five hours for one), so an exemption fixed nothing in the live table and the only way back was a hand edit. Now the next pass restores the row the demotion took, with no outcome row needed. CONTROL: a non-exempt key demoted the same way with no miss stays off."""
+    table = _demoted_before_exemption(proj, "scheduled-stale")
+    [ch] = T.candidates(table, T.stats([], NOW, table=table), NOW)
+    assert (ch["key"], ch["direction"], ch["from"], ch["to"]) == (
+        "scheduled-stale",
+        "promote",
+        {"block": "none"},
+        {"block": "on"},
+    )
+    assert "DEMOTE_EXEMPT" in ch["reason"]
+    [line] = T.auto_pass(proj, ME, "test", now=NOW, rows=[])
+    assert line.startswith("effort-tune: promoted scheduled-stale"), line
+    after = table_of(proj)
+    assert after["checks"]["scheduled-stale"] == {"block": "on"}
+    assert after["tuned"]["scheduled-stale"]["direction"] == "promote"
+    # CONTROL: the same record on a key outside DEMOTE_EXEMPT, with no miss, changes nothing.
+    table = _demoted_before_exemption(proj, SPARSE)
+    assert T.candidates(table, T.stats([], NOW, table=table), NOW) == []

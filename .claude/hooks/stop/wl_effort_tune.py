@@ -58,6 +58,7 @@ DEMOTE_EXEMPT = frozenset(
         "pending-ask",  # resolved by asking or answering, unseen by the work measure
         "ask-refusals",  # resolved by rephrasing or parking the question, unseen by the work measure
         "commit-remind",  # CLAUDE.md fixes the 15-minute commit reminder in code; the tuner demoted it 2026-12-09T18:44Z (eo-42c16a3c)
+        "scheduled-stale",  # operator ruling 2026-11-21 (#5eb28959) orders the fix, `gh workflow enable`, which the work measure cannot see; the tuner demoted it 2026-12-12T19:33:14Z (eo-63ce92d2)
     }
 )
 # At most this many demotions per pass, lowest work share first, then most firings: the first pass on the real ledger had 23 candidates, and a pass that hides that many checks at once leaves too little speaking to notice which demotion was wrong. The rest wait for the next pass.
@@ -214,12 +215,32 @@ def precision(counts):
 
 
 def candidates(table, st, now=None):
-    """The changes the evidence supports, one per key at most: a re-promotion when a demoted key stayed quiet before a miss, else a demotion (`on` to `none`) of a key whose shown emissions rarely led to work, else a promotion (`none` to `on`) of a key whose hidden emissions usually did. A key the tuner promoted is not demoted again before its `review_after`: without that, a re-promotion on a miss would be undone by the next pass from the same low share, and the key would flap. A DEMOTE_EXEMPT key is never demoted, a demotion needs MIN_ROWS shown rows, and at most DEMOTE_CAP demotions are kept, lowest work share first, then most firings; promotions are never capped."""
+    """The changes the evidence supports, one per key at most: a re-promotion when a demoted key is DEMOTE_EXEMPT now (an exemption added after the demotion takes effect at the next pass, never by a hand edit) or stayed quiet before a miss, else a demotion (`on` to `none`) of a key whose shown emissions rarely led to work, else a promotion (`none` to `on`) of a key whose hidden emissions usually did. A key the tuner promoted is not demoted again before its `review_after`: without that, a re-promotion on a miss would be undone by the next pass from the same low share, and the key would flap. A DEMOTE_EXEMPT key is never demoted, a demotion needs MIN_ROWS shown rows, and at most DEMOTE_CAP demotions are kept, lowest work share first, then most firings; promotions are never capped."""
     now = now or _now()
     tuned = (table or {}).get("tuned") or {}
     out = []
+    # An exemption added after its key was demoted: the row the demotion took comes back at this pass, whether or not the key fired in the window.
+    for key in sorted(DEMOTE_EXEMPT):
+        prior = tuned.get(key) if isinstance(tuned.get(key), dict) else None
+        if not (prior and prior.get("direction") == "demote" and tunable(key, table)):
+            continue
+        entry, back = table["checks"][key], prior.get("from")
+        if isinstance(back, dict) and back != entry:
+            out.append(
+                _change(
+                    key,
+                    "promote",
+                    entry,
+                    back,
+                    "exempt re-promotion: demoted %s, and the key is DEMOTE_EXEMPT now"
+                    % prior.get("tuned_at"),
+                    [],
+                    None,
+                )
+            )
+    restored = {c["key"] for c in out}
     for key in sorted(st):
-        if not tunable(key, table):
+        if key in restored or not tunable(key, table):
             continue
         entry = table["checks"][key]
         slot = st[key]
