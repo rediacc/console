@@ -40,6 +40,9 @@ Every line below was re-read in /home/developer/console on 2026-12-07.
 - No `private/renet/pkg/vulndb`, `private/renet/pkg/inventory`, `repository_inventory.go` or `repository_scan.go` exists today. The highest drizzle migration is private/account/drizzle/0215_ai_runners.sql, so 0216 is free at write time.
 
 ## Boxes
+### Phase 1: the boxes
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 For every writer box the failing test and its fix land in one commit, with the red run quoted in the commit body; no red-only commit is pushed.
 

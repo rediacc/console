@@ -42,7 +42,9 @@ The brief (package/docs/04-chat-run-card.md, package/docs/05-app-chrome.md "Used
 
 Web accept commands run as `cd private/account/web && npx vitest run <path>`; CLI ones as `cd packages/cli && npx vitest run <path>`.
 
-### P0: first wave (start together)
+### Phase P0: first wave (start together)
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [ ] CS0 [writer] Split `ConversationView.tsx` with no behaviour change: the composer footer (effort and model wiring :647-655, the remember row :231,875-890), the approvals data (the GET and DELETE calls the panel uses), and the runs feed (`session-runs.ts` consumers, `useTrackContextNotes` :578) move into their own modules under `components/ai/chat/`, so CS6, CS7 and CS9 edit disjoint files. Owns (1): private/account/web/src/components/ai/chat/** (ConversationView.tsx and the new modules it splits into). Control: the chat suite passes unchanged before and after, and `wc -l private/account/web/src/components/ai/chat/ConversationView.tsx` reads at most 600. Accept: `npx vitest run src/components/ai` rc 0 and `cd private/account/web && npm run typecheck` rc 0.
   Brief: package/docs/07-agent-workflow.md section 1 rows "Composer selects" and "Approvals row" (the DOM the split separates); prepares package/docs/04-chat-run-card.md "Input footer" and "Approvals".
@@ -51,7 +53,9 @@ Web accept commands run as `cd private/account/web && npx vitest run <path>`; CL
   Accept: `for f in packages/cli/src/services/ai/__tests__/fixtures/present-transcript/*.json; do python3 -c "import json,sys; json.load(open(sys.argv[1]))" "$f" || exit 1; done` rc 0 with at least two files.
   Brief: package/docs/06-findings.md F1 (the conversation and its self-correction text); package/reference/screenshots/chat/00-before.jpg (the transcript as rendered); package/reference/preview/rdc-chat-simple.js (its hard-coded hostinger rows show the shape of the capture; the script itself is never run or ported).
 
-### P1: prompt and the split's consumers
+### Phase P1: prompt and the split's consumers
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [ ] CS1 [writer] The present card is gated on the stored result and the prose interprets (F1, C9, F7): the system prompt (`loop.ts:95-109`) tells the model that a run's result already shows in its run card's Result tab, so it does not `present` a table restating it, and reads the stored result before any `present` of other data; `ui-tools.ts` `present` refuses a table whose rows were not read from a stored result in this turn; the fact guard catches a table filled in beside the call; prose after a run gives counts, exceptions and a next step, and "nearly full" means 70% or more. Owns (7): packages/cli/src/services/ai/loop.ts, packages/cli/src/services/ai/ui-tools.ts, packages/cli/src/services/ai/fact-guard.ts, packages/cli/src/services/ai/__tests__/loop-prompt.test.ts, packages/cli/src/services/ai/__tests__/ui-tools.test.ts, packages/cli/src/services/ai/__tests__/fact-guard.test.ts, packages/cli/src/services/ai/__tests__/present-transcript.test.ts. Control: present-transcript.test.ts, replaying the CSL0 fixture, asserts no `present` table restates the run's rows, no final message opens with a correction about an earlier turn, and the fact guard flags a planted table filled beside the call; it fails on the current tree. Accept: `cd packages/cli && npx vitest run src/services/ai/__tests__/present-transcript.test.ts src/services/ai/__tests__/loop-prompt.test.ts src/services/ai/__tests__/ui-tools.test.ts src/services/ai/__tests__/fact-guard.test.ts` rc 0.
   Depends on: CSL0.
@@ -70,7 +74,9 @@ Web accept commands run as `cd private/account/web && npx vitest run <path>`; CL
   Brief: package/docs/05-app-chrome.md "\"Used in this session\" panel: removed" (its last sentence: a run index goes into the conversation title menu, not a panel); package/docs/02-decisions.md C12 (the option "runs in the title menu", chosen by the ruling).
   Analysis overrides: X3 (the panel's counts and runs list are unique features the brief missed), ruling ASKED:2026-12-06T09:27Z.
 
-### P2: the run card
+### Phase P2: the run card
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [x] CS2 [writer] The AI run card (`Timeline.tsx:68-83` with `CommandRow.tsx:122-188`): the question and "Ask" badge removed (:74-79); the always-on timing bar and legend removed, on collapsed cards too (:169-173), and the Show/Hide output chevron removed (:157-166); a tab row Result (default) · Steps · `<total time>` · Output on `ui/tabs.tsx` (a new underline variant; `role="tablist"`, arrows, Home and End); Breakdown at the row's right opens `StepTimingPanel` (controlled `open`); Copy at the right only on Output, reading "Copy (partial)" with an explaining name when `useStoredRun` says partial; failed, retrying and cancelled runs open on Steps at the failing step with the error inline; a running Result mounts RunScene and the finished result replaces it with "Show animation" to replay; one `aria-live="polite"` announcement on completion; the output comes through `useStoredRun` (PLAN-run-result-store.md RS0) and CommandRow's local `useStoredOutput` is deleted. Owns (6): private/account/web/src/components/ai/timeline/** (Timeline.tsx, CommandRow.tsx, a new RunCardTabs.tsx, timeline.test.tsx, command-row-steps.test.tsx, a new run-card-tabs.test.tsx), private/account/web/src/components/ui/tabs.tsx. Control: run-card-tabs.test.tsx (tab keyboard; a failed run opens Steps with the failing step in view; Copy reads "Copy (partial)" for a tail-only run; no "Ask" text in the card; Breakdown opens the Step timings dialog; a running card mounts RunScene) fails on the current tree. Accept: `npx vitest run src/components/ai/timeline/__tests__` rc 0.
   Depends on: PLAN-run-result-store.md#RS0, PLAN-run-animations.md#RA12, PLAN-run-animations.md#47dc0b03.
@@ -91,7 +97,9 @@ Web accept commands run as `cd private/account/web && npx vitest run <path>`; CL
   Analysis overrides: X17 (the two chat sites).
     (ticked) 2026-12-08T23:48:57Z by d778be9d: landed via 773f0509fb (account) in batch 1badff2b47; palette grep on Cards.tsx and ChatShell.tsx rc 1 (prints nothing), vitest timeline.test.tsx chat.test.tsx rc 0 on 2026-12-08
 
-### P3: the panel goes, then copy
+### Phase P3: the panel goes, then copy
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [ ] CS8 [writer] The side panel deleted last: `SessionRunsPanel.tsx`, its toggle and host in `AiChat.tsx` (:468,556-570,610-616), its mount in `ConversationView.tsx` (:97) and the portal at :944-967, and its tests, deleted; `session-runs.ts` stays; e2e 27-10's panel-toggle test removed. Before the deletion the lead confirms each panel feature has its test: the approvals menu (CS6 approval-chip.test.tsx), the runs list and counts (CS9 runs-in-chat.test.tsx), the per-run timings (CS2 run-card-tabs.test.tsx, Breakdown). Owns (4): private/account/web/src/components/ai/chat/** (SessionRunsPanel.tsx, ConversationView.tsx, session-runs-steps.test.tsx), private/account/web/src/pages/console/AiChat.tsx, private/account/web/src/pages/console/__tests__/ai-chat-page.test.tsx, private/account/e2e/tests/27-console/27-10-ai-keyboard.test.ts. Control: `grep -rn SessionRunsPanel private/account/web/src private/account/e2e` prints lines on the current tree and nothing after. Accept: `npx vitest run src/components/ai src/pages/console/__tests__/ai-chat-page.test.tsx` rc 0 and `! grep -rn SessionRunsPanel private/account/web/src private/account/e2e` rc 0 from the console root.
   Depends on: CS2, CS6, CS9.
@@ -105,7 +113,9 @@ Web accept commands run as `cd private/account/web && npx vitest run <path>`; CL
   Depends on: CS10.
   Brief: package/docs/07-agent-workflow.md section 2 step 7 and section 4 ("every new English string has an i18n key in all 13 locales").
 
-### P4: live proof
+### Phase P4: live proof
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [x] CSL1 [live] The branch account Worker and CLI executor deployed to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`); before and after screenshots, in Light and in one dark style, of the hostinger-style repos conversation on a bench machine (the Result tab table, no self-correction in the prose), a reload (the Result tab still draws), a failed run (opens on Steps), a running run (the animation in Result), the Breakdown dialog, the settings submenus, a mutating command's approval in the chat with Always here, the approvals chip menu with Revoke and Stop all, and "Runs in this chat"; saved to agent/programs/ui-refresh/state/screenshots/chat/ and recorded with `live_proof record`. Owns (1): agent/programs/ui-refresh/state/screenshots/chat/**.
   Accept: live-proof bench account-smoke

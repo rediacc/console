@@ -30,6 +30,9 @@ Every line below was re-read in /home/developer/console on 2026-12-07. The Kuber
 - No `private/renet/cmd/renet/repository_rehearse_kube.go`, `private/renet/pkg/rehearse/kube` or `packages/cli/src/services/repo/rehearse-kube.ts` exists today.
 
 ## Boxes
+### Phase 1: the boxes
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 For every writer box the failing test and its fix land in one commit, with the red run quoted in the commit body; no red-only commit is pushed.
 

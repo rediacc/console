@@ -90,7 +90,9 @@ R43 lets transport, routing and the page proceed before PQ0-PQ3. The header carr
 
 ## Boxes
 
-### Wave 0: spikes
+### Phase Wave 0: spikes
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [ ] BR0 [writer] The spike harness (Design D11): a minimal relay Worker with one hibernating object and a Node driver that measures the five facts and prints one row each with its value and unit; it deploys under a spike-only Worker name, deletes it at the end, and refuses to run against a production account id. Red first: the driver's own test against a local workerd fails before the harness exists.
   Depends on: none.
@@ -100,7 +102,9 @@ R43 lets transport, routing and the page proceed before PQ0-PQ3. The header carr
   Depends on: BR0.
   Owns: none -- runs only. Accept: `(cd private/ai-lab/spikes/relay && node run.mjs --account bench)` rc 0 printing five rows, and the spike Worker's deletion, recorded in the tick.
 
-### Wave 1
+### Phase Wave 1
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [ ] BR1 [writer] Frame codec and protocol types in the new workspace package `packages/ai-runner-protocol/` (Design D1, L2g): the six frame kinds, `assign` and its answer, the coded errors (`AI_RUNNER_OFFLINE`, `AI_RUNNER_BUSY`, `AI_RUNNER_LOST`, `AI_RUNNER_ALREADY_CONNECTED`) and the close codes, with a version in `hello` and no clear-body frame type. Red first: property and fuzz tests (round trip, truncation, oversized chunk, unknown kind and version mismatch refused).
   Depends on: BR21. BR21 puts the package on the proxy surface.
@@ -128,7 +132,9 @@ R43 lets transport, routing and the page proceed before PQ0-PQ3. The header carr
   Owns: private/account/src/routes/ai-runners.ts, private/account/src/services/ai-runner.service.ts, private/account/src/db/schema.ts, private/account/drizzle/**, private/account/tests/integration/ai-runners.test.ts
   Accept: `(cd private/account && npx vitest run tests/integration/ai-runners.test.ts)` rc 0, `npm run check:ci-destructive-migrations` rc 0 and `npm run vm:check -- --changed` VERIFIED
 
-### Wave 2
+### Phase Wave 2
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [ ] BR10 [writer] The `runner` profile kind (Design D5, D8): a preset with no base URL that names a runner set, resolved by the team-over-org rule, carrying the badge flag into the chat request. Coordinate: PLAN-console-ai-providers owns packages/shared/src/ai/**, and the program's on-prem plan (OP5) edits the same two files; block_plan_concurrency orders the three. Red first: tests where a team with its own profile never resolves the org runner and a runner profile with a base URL is refused.
   Depends on: PLAN-sma-onprem-ai.md#2b8ecc84. OP16 releases the two shared files for landing C.
@@ -147,7 +153,9 @@ R43 lets transport, routing and the page proceed before PQ0-PQ3. The header carr
   Owns: private/account/web/src/pages/AiRunners.tsx, private/account/web/src/components/console/ai-runners/**, private/account/web/src/i18n/locales/en/aiRunners.json
   Accept: `(cd private/account/web && npx vitest run src/components/console/ai-runners)` rc 0
 
-### Wave 3 (after PQ0-PQ3)
+### Phase Wave 3 (after PQ0-PQ3)
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [ ] BR8 [writer] Sealing on the v2 primitives (Design D4): the identity and sealing-key statements, the HPKE setup with the bound associated data, the exporter keys per direction, counter nonces and the final flag, the signed request header and the certificate check, built only on PLAN-post-quantum's PQ2 and PQ3 code. Red first: KAT vectors through the PQ1 harness, the property test that a frame sealed for runner A does not open with runner B's key, and refusals for a gap, a reorder, a repeat, a missing final flag, a request signed by another org's executor and a sealing key signed by a different identity.
   Depends on: BR1, PLAN-post-quantum.md#14c606fb, PLAN-post-quantum.md#448e1824, PLAN-post-quantum.md#3ddb6841, PLAN-post-quantum.md#31b39c94. PQ0 to PQ3 are the v2 seal and ML-DSA-65.
@@ -166,7 +174,9 @@ R43 lets transport, routing and the page proceed before PQ0-PQ3. The header carr
   Owns: workers/proxy/src/ai-runner-relay.ts, workers/proxy/src/__tests__/ai-runner-tripwire.test.ts, packages/cli/src/services/ai-runner/rotate.ts, private/account/src/services/ai-runner.service.ts, private/account/tests/integration/ai-runners-rotate.test.ts
   Accept: `(cd workers/proxy && npx vitest run src/__tests__/ai-runner-tripwire.test.ts)` rc 0 and `(cd private/account && npx vitest run tests/integration/ai-runners-rotate.test.ts)` rc 0
 
-### Wave 4
+### Phase Wave 4
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [ ] BR16 [writer] The two-org canary harness (Design D10): `ai_runner_canary.py` registers one runner for each of two bench orgs against a scripted echo server that logs every nonce it receives (no GPU), sends a per-org nonce through each org's chat, and exits 1 if any runner logged a foreign nonce. Red first: its unit test with a fake that leaks one nonce across orgs exits 1.
   Depends on: BR7, BR10.
@@ -184,7 +194,9 @@ R43 lets transport, routing and the page proceed before PQ0-PQ3. The header carr
   Depends on: none.
   Owns: none -- a worklist item only. Accept: the item id in the tick evidence, and `PYTHONPATH=.ci python3 -c "import json;assert any('ai-runner-protocol' in g for g in json.load(open('.ci/config/proof-tiers.json'))['surfaces']['proxy']['globs'])"` rc 0 once it lands.
 
-### Live (after PQ0-PQ3 and the redactor)
+### Phase Live (after PQ0-PQ3 and the redactor)
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [ ] BR19 [live] The two-org canary on the eu bench, after the redactor (PLAN-sma-secrets SC2 #6ec6e310 and SC4 #02921dde): deploy the account and proxy Workers to bench from this tree, then run BR16 against two bench orgs.
   Depends on: BR3, BR9, BR16, PLAN-post-quantum.md#14c606fb, PLAN-post-quantum.md#448e1824, PLAN-post-quantum.md#3ddb6841, PLAN-post-quantum.md#31b39c94, PLAN-sma-security-first.md#6ec6e310, PLAN-sma-security-first.md#02921dde.

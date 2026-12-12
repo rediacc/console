@@ -28,6 +28,9 @@ Every line below was re-read in /home/developer/console on 2026-12-07.
 - The web locale catalogs live at private/account/web/src/i18n/locales/<locale>/console.json in 13 locales; private/account/web/src/components/console/secrets/ does not exist yet.
 
 ## Boxes
+### Phase 1: the boxes
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [ ] FKC1 [lead] Ask the owners of PLAN-config-editor and PLAN-config-change-awareness (ConfigEditor.tsx) to hide reveal for repo secret paths; align with PLAN-sma-secrets SC5 and SC8; `ui/tabs.tsx` stays with PLAN-chat-surface.
   Depends on: none.

@@ -35,6 +35,9 @@ Every line below was re-read in /home/developer/console on 2026-12-07.
 - The `www-smoke` live check writes no row until a bench www deploy is recorded (.ci/config/proof-tiers.json, `tiers.live.checks.www-smoke`), so LP-bench closes only once that deploy exists.
 
 ## Boxes
+### Phase 1: the boxes
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [ ] FSL0 [live] Bench spike (02-review-r4.md section 4, tests 1 and 2): Traefik router precedence between two repos, and egress `none` mode on an Ubuntu-default host; the result decides FS2 and FS3's details.
   Depends on: none.

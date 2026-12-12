@@ -36,6 +36,9 @@ Updated: 2026-12-08
 - CI side (lease d778be9d-1156, queue entry 998): `.github/actions/bao-secrets` (same `NAME > ENV` lines as bws-secrets, OIDC role or token, line-by-line masking, retries), `.ci/config/bao-secret-map.json` (264 names: 247 `ci/release/`, 16 `ci/pr-safe/`, `ENTERPRISE_LOOKUP_PEPPER` under `enterprise/_shared/`, value in field `value`), the `bao_map` gate with a self-test, `bao_env.py` verbs, both test files placed on quality-pytest legs.
 
 ## Boxes
+### Phase 1: the boxes
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [x] OB1 [live] Verify the first 4 h openbao backup on hostinger (timer `repo.openbao.latest`, first run 20:00Z) through `./rdc.sh --config eu-bench backup status -m hostinger`, then a restore drill on a bench machine: `backup restore openbao --as openbao-drill`, read one value with the pr token, delete the drill copy. Accept: a snapshot from the 4 h target listed, the drill value reads back, the drill copy is gone.
   Local-route: rdc -- a hostinger backup timer and a bench restore through ./rdc.sh, not a GitHub nightly workflow

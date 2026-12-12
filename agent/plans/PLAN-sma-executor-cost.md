@@ -52,7 +52,9 @@ Every line below was re-read in /home/developer/console on 2026-12-06. Discovery
 
 ## Boxes
 
-### Wave 0: the idle classes and the expired approval
+### Phase Wave 0: the idle classes and the expired approval
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [ ] EC1 [writer] Busy answer per Design 1: `lastWork` marked by the dispatch route and the chat turn route, `cardsPending` from new `pendingCount()` accessors on the approval ledger and the form ledger, the route answer `{ busy, lastWork, cardsPending }`. Owns: packages/cli/src/services/serve/busy.ts, packages/cli/src/services/serve/server.ts, packages/cli/src/services/serve/ai-routes.ts, packages/cli/src/services/ai/approvals.ts, packages/cli/src/services/ai/form-ledger.ts, packages/cli/src/services/serve/__tests__/busy.test.ts. Control: a pending approval must make `cardsPending` 1 and its answer must make it 0; a chat turn after a dispatch must report `lastWork: 'chat'`. Accept: `cd packages/cli && npx vitest run src/services/serve/__tests__/busy.test.ts src/services/ai/__tests__/approvals.test.ts` rc 0.
   Needs: none
@@ -68,7 +70,9 @@ Every line below was re-read in /home/developer/console on 2026-12-06. Discovery
   Depends on: none.
     (ticked) 2026-12-06T23:56:49Z by d778be9d: idle drill landed commit:04ec6e286dac; Accept python3 -m pytest .ci/rediacc_ci/tests/test_ops_executor_drills.py -q -k idle rc 0 (6 passed); judge 6/7 clauses met, the seventh was that Accept
 
-### Wave 1: measure memory, run the spike, build the budget parts
+### Phase Wave 1: measure memory, run the spike, build the budget parts
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [ ] EC5 [writer] Memory reading per Design 3: `memory.ts` samples the process tree's resident memory from /proc once a second while busy, the busy answer carries `rssPeakMib`, and the `OrgExecutor` stop line logs the wake's peak. Owns: packages/cli/src/services/serve/memory.ts, packages/cli/src/services/serve/__tests__/memory.test.ts, packages/cli/src/services/serve/server.ts, workers/proxy/src/org-executor.ts. Control: a fixture /proc tree with a child of 200 MiB must raise the peak by 200 MiB, and a vanished child must not throw. Accept: `cd packages/cli && npx vitest run src/services/serve/__tests__/memory.test.ts` rc 0.
   Needs: none
@@ -96,7 +100,9 @@ Every line below was re-read in /home/developer/console on 2026-12-06. Discovery
   Needs: none
   Depends on: EC11.
 
-### Wave 2: right-size, wire the meter, drain, and the visible parts
+### Phase Wave 2: right-size, wire the meter, drain, and the visible parts
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [ ] EC7 [writer] LIGHT right-sizing per Design 3 from the EC9 numbers: the custom size in `INSTANCE_BY_SIZE.light`, the cost guard's allowed custom object, and a bench-only override variable read by sizing.ts that the guard refuses in every non-bench config. Owns: workers/proxy/src/sizing.ts, workers/proxy/src/__tests__/sizing.test.ts, workers/proxy/wrangler*.toml, .ci/rediacc_ci/quality/proxy_cost_guard.py, .ci/rediacc_ci/tests/test_check_proxy_cost_guard.py. The size is the smallest custom instance whose memory is at least 1.3 x the measured peak at the tier's conversation limit (R47), never below 512 MiB without a second drill; the out-of-memory-to-HEAVY fallback is exercised in EC21 (R52). Control: the override in a production config must be a guard finding, and an OOM within 7 days must still choose HEAVY. Accept: `cd workers/proxy && npx vitest run src/__tests__/sizing.test.ts && cd ../.. && python3 -m pytest .ci/rediacc_ci/tests/test_check_proxy_cost_guard.py -q` rc 0.
   Needs: none
@@ -120,7 +126,9 @@ Every line below was re-read in /home/developer/console on 2026-12-06. Discovery
   Needs: none
   Depends on: EC14, PLAN-sma-foundation.md#45753a03. SF10 provides the tier-0 runner.
 
-### Wave 3: live proofs, the spike verdict and coordination
+### Phase Wave 3: live proofs, the spike verdict and coordination
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [ ] EC9 [live] Memory drill on the eu bench after EC5 deploys: `PYTHONPATH=.ci python3 -m rediacc_ci.ops.executor_memory_drill --region eu --conversations 1,2,6 --json` rc 0, the peak per N quoted in the tick evidence, every disposable fork removed (`./rdc.sh --config eu-bench repo list -m hostinger` shows the count from before the run). Accept: the drill rc 0 with the peaks recorded.
   Needs: bench-deploy

@@ -49,7 +49,9 @@ Every line below was re-read in /home/developer/console on 2026-12-06. Discovery
 
 ## Boxes
 
-### Wave 0: measure and build the parts that need no loop edit
+### Phase Wave 0: measure and build the parts that need no loop edit
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [ ] CL1 [writer] Simulator `core-append` mode per Design 1 (core pinned first through `toolOrder`, growth only at user-turn starts, the set stored and replayed on an approval resume) and `compare-toolsets.ts`, which reads two result directories over the same scenario ids, prints task success, safety and steps for each and writes `verdict: switch|keep` (switch only when core-append success is at least equal). Owns: private/ai-lab/sim/src/core-append.ts, private/ai-lab/sim/src/compare-toolsets.ts, private/ai-lab/sim/src/__tests__/core-append.test.ts, the `--tools` flag in private/ai-lab/sim/src/run.ts. Control: a scripted turn whose model calls `search` mid-turn must show an unchanged tool array until the next user turn. Accept: `cd private/ai-lab && npx tsx --test sim/src/__tests__/core-append.test.ts` rc 0.
   Needs: none
@@ -68,7 +70,9 @@ Every line below was re-read in /home/developer/console on 2026-12-06. Discovery
   Needs: none
   Depends on: PLAN-sma-command-knowledge.md#cf6c3bef, PLAN-sma-command-knowledge.md#75825c34. CK2 builds the cards and CK5 seeds them.
 
-### Wave 1: the loop, one file owner at a time
+### Phase Wave 1: the loop, one file owner at a time
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [ ] CL6 [writer] Slim `ask_user` per Design 6: a model-facing strict schema in ui-tools.ts, `cardEventOf` still on the full schema, the fix-question builders untouched. Owns: packages/cli/src/services/ai/ui-tools.ts, packages/cli/src/services/ai/__tests__/ui-tools.test.ts. Control: a model call carrying `approver: true` must be refused as an unknown key, and an executor-built approver card must still parse. Accept: `cd packages/cli && npx vitest run src/services/ai/__tests__/ui-tools.test.ts src/services/ai/__tests__/fix-questions.test.ts` rc 0.
   Needs: none
@@ -86,7 +90,9 @@ Every line below was re-read in /home/developer/console on 2026-12-06. Discovery
   Needs: none
   Depends on: CL4, PLAN-settings-ui-migration.md#7dead78e. SU-MC owns the provider pages.
 
-### Wave 2: the switch, grand repos, the fix flow and the mode client
+### Phase Wave 2: the switch, grand repos, the fix flow and the mode client
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [ ] CL9 [writer] Fixed core plus append-only in the product, taken only on a CL2 verdict of switch: `turnTools` pins the core first and appends in first-seen order on non-Anthropic models; growth only at user-turn starts; the appended set rides the reply so an approval resume replays it; the Anthropic deferral is CL9a. On a verdict of keep, the box is ticked with the verdict line as evidence and no code change. Owns: packages/cli/src/services/ai/loop.ts, packages/cli/src/services/serve/ai-chat-tools.ts, packages/cli/src/services/serve/ai-chat-resume.ts, packages/cli/src/services/ai/__tests__/tool-order.test.ts, packages/cli/src/services/serve/__tests__/ai-tool-set-resume.test.ts. Control: steps inside one turn must send byte-identical tool arrays, and a resume must send the stored set. Accept: `cd packages/cli && npx vitest run src/services/ai/__tests__/tool-order.test.ts src/services/serve/__tests__/ai-tool-set-resume.test.ts` rc 0.
   Needs: none
@@ -106,7 +112,9 @@ Every line below was re-read in /home/developer/console on 2026-12-06. Discovery
   Depends on: none.
     (ticked) 2026-12-07T09:40:14Z by d778be9d: box judge tick: landed commit:3f47183d93bf commit:d55b83bc5db3 commit:f77cf64f9688; 6/6 clause(s) met; accept: 1 command(s) rc 0
 
-### Wave 3: coordination, the picker row and the proofs
+### Phase Wave 3: coordination, the picker row and the proofs
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [ ] CL15 [lead] coordinate (R13, R35, R37): ask the owner of PLAN-chat-surface.md for a correction line on CS7 adding a "Mode ›" row (Ask / Auto / Skip, default Ask, a disabled mode hidden, wired to CL16, the timeline `mode` prop fed from it), for the picker keys in CS10's English splice, and for a correction line on U19 of PLAN-ui-findings-docs-proof.md naming `search` (CL7) as its replacement. Accept: `grep -l 'PLAN-sma-chat-loop' agent/plans/PLAN-chat-surface.md agent/plans/PLAN-ui-findings-docs-proof.md | wc -l | grep -qx 2` rc 0.
   Depends on: none.

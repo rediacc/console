@@ -35,7 +35,9 @@ The brief asks to "keep the structured result (or a typed, bounded summary of it
 
 Web accept commands run as `cd private/account/web && npx vitest run <path>`, account ones as `cd private/account && npx vitest run <path>`, CLI ones as `cd packages/cli && npx vitest run <path>`, shared ones as `cd packages/shared && npx vitest run <path>`.
 
-### P0: first wave (start together)
+### Phase P0: first wave (start together)
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [x] RS0 [writer] Shell box, the stored-run reader: `lib/run-store/useStoredRun.ts` returns `{ phase, output, steps, result, partial }` for one run, today by moving the fetch-and-open logic of `CommandRow.tsx:51-83` (`useStoredOutput`) into it unchanged (the tail opens through `openRunTail`, `partial: true` whenever only the tail exists, `result` undefined); RS4 later switches its inside to the object without changing its shape. CommandRow keeps its local copy until PLAN-chat-surface.md CS2 imports this hook and deletes it. Owns (2): private/account/web/src/lib/run-store/useStoredRun.ts, private/account/web/src/lib/run-store/__tests__/use-stored-run.test.tsx. Control: use-stored-run.test.tsx (a sealed tail fixture opens to its text with `partial: true`; a locked config gives `phase: 'locked'`) fails on the current tree (no hook). Accept: `npx vitest run src/lib/run-store/__tests__/use-stored-run.test.tsx` rc 0.
   Brief: package/docs/06-findings.md F2 (the reader the Result tab needs after a reload); package/docs/04-chat-run-card.md "Run card anatomy" bullet "Output" ("Copy (partial)" when only the tail survived); package/reference/code/i18n/en-keys.json `console.run.copyPartialHint` (the 8 KiB wording the partial flag drives).
@@ -46,7 +48,9 @@ Web accept commands run as `cd private/account/web && npx vitest run <path>`, ac
   Analysis overrides: X2 (R2 object under a CEK subkey instead of a D1 column, ruling ASKED:2026-12-06T09:16Z; the 256 KiB cap matches `RAW_FOR_PAGE_LIMIT`).
     (ticked) 2026-12-07T09:39:47Z by d778be9d: box judge tick: landed commit:3f47183d93bf commit:d55b83bc5db3 commit:5a85a7755752 commit:7e2e2110493f; 10/10 clause(s) met; accept: 1 command(s) rc 0
 
-### P1: storage, executor, browser, purge
+### Phase P1: storage, executor, browser, purge
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [x] RS2 [writer] Account storage: an upload route for the executor (`PUT /console/runs/:id/result`, sealed bytes, refused whole above the cap plus the seal overhead) writes the object into CONFIG_BUCKET and pointer columns on `console_runs` (object key, byte count, a partial flag); a migration `*_console_run_result.sql` adds them and drops `tail` (numbered at landing); the per-org byte budget (64 MiB, an atomic SQL guard modelled on ai-conversation.service.ts:69-71,556-559) refuses an upload that would pass it; the size report `agent/programs/ui-refresh/state/run-result-size-report.md` records D1 bytes per run before and after and R2 bytes per run at the cap, per private/account/CLAUDE.md:193-197. Owns (12): private/account/src/services/console-run.service.ts, private/account/src/routes/console-runs.ts, private/account/src/dto/console-run.dto.ts, private/account/src/db/schema.ts, private/account/drizzle/*_console_run_result.sql, private/account/tests/integration/console-run-result.test.ts, private/account/tests/integration/console-run-store.test.ts, private/account/tests/integration/console-run-data.test.ts, private/account/tests/integration/console-run-routes.test.ts, private/account/tests/integration/console-run-lease.test.ts, private/account/tests/integration/console-runs-row-budget.test.ts, private/account/tests/integration/console-runs-args.test.ts. Control: console-run-result.test.ts (an upload lands at `run/<org>/<run>/<attempt>` and the row holds only the pointer; an upload past the budget is refused and stores nothing; the row has no `tail` field) fails on the current tree. Accept: `cd private/account && npx vitest run tests/integration/console-run-result.test.ts tests/integration/console-run-store.test.ts tests/integration/console-run-data.test.ts tests/integration/console-run-routes.test.ts tests/integration/console-runs-row-budget.test.ts tests/integration/console-runs-args.test.ts tests/integration/console-run-lease.test.ts` rc 0 and `test -s agent/programs/ui-refresh/state/run-result-size-report.md` rc 0.
   Depends on: RS1.
@@ -70,7 +74,9 @@ Web accept commands run as `cd private/account/web && npx vitest run <path>`, ac
   Analysis overrides: X2 (the existing purges at console-run.service.ts:370-386 and cloudflare.ts:511-520), ruling ASKED:2026-12-06T09:16Z (objects before rows).
     (ticked) 2026-12-09T04:51:37Z by d778be9d: landed via a31aadc246 (account: nightly purge builds the run service with CONFIG_BUCKET and r2RunObjectLister); accept vitest console-run-result-purge plus the wiring test rc 0, 6 passed on 2026-12-09
 
-### P2: live proof
+### Phase P2: live proof
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [x] RSL1 [live] The branch account and proxy Workers and the CLI executor deployed to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.deploy.deploy_proxy --target bench` and `PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`); from the chat, `rdc machine status <machine> --repositories` runs to the end; after a reload the run card's Result tab draws the same rows as live and Output offers "Copy" (or "Copy (partial)" for a cut result); `GET /console/runs/<id>` shows no tail and a pointer; the object exists under `run/<orgId>/<runId>/<attempt>`; a teammate on a second device opens the same result. Recorded with `live_proof record`.
   Accept: live-proof bench account-smoke

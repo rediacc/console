@@ -26,6 +26,9 @@ Every line below was re-read in /home/developer/console on 2026-12-07.
 - The option D artefacts (addendum, acknowledgement elements) are listed in 03-legal-research.md section 4; the questions for counsel are in its section 5.
 
 ## Boxes
+### Phase 1: the boxes
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [ ] FL1 [operator] Estonian counsel first, then US wording: the floor plus super-cap, the narrowed data-loss exclusion, the early-access addendum and the "lossless" wording.
   Depends on: none.

@@ -79,7 +79,9 @@ A `local` preset is admitted only where the executor runs as the on-prem daemon,
 
 ## Boxes
 
-### Wave 1
+### Phase Wave 1
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [ ] OP1 [writer] Renet GPU inventory v2: the nvidia-smi query adds `memory.free` and `compute_cap`, the row gains `memory_total_mib` and `memory_free_mib` as integers beside the kept string, and `renet system gpu-list --live` answers a fresh query instead of the recorded file (the recorded inventory stays the default). Red first: a parser test over a seven-field row and a `--live` test fail before the change.
   Depends on: none.
@@ -104,7 +106,9 @@ A `local` preset is admitted only where the executor runs as the on-prem daemon,
   Owns: packages/shared/src/ai/base-url.ts, packages/shared/src/ai/presets.ts, packages/shared/src/ai/profile.ts, packages/shared/src/ai/__tests__/base-url.test.ts, packages/shared/src/ai/__tests__/profile.test.ts, packages/cli/src/services/ai/provider.ts, private/account/web/src/components/console/ai-providers/**
   Accept: `(cd packages/shared && npx vitest run src/ai)` rc 0, `(cd packages/cli && npx vitest run src/services/ai/__tests__/provider.test.ts)` rc 0, `(cd private/account/web && npx vitest run src/components/console/ai-providers)` rc 0 and `npm run vm:check -- --changed` VERIFIED
 
-### Wave 2
+### Phase Wave 2
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [ ] OP6 [writer] The install `ai` step (Design A): the `--ai`, `--ai-slots`, `--ai-ctx` and `--ai-kv` flags, the `ai(choices)` prompt, `ai` in `INSTALL_STEPS` after `setup`, `ServerRecord.ai`, the `AI_*` box values written in `settings`, and English CLI strings. Red first: install tests where a machine-readable run with no GPU records `mode: off` with its reason, a 12 GB fake inventory records the 12 GB row, and a custom value that does not fit is refused naming the largest fit before any box change.
   Depends on: OP1, OP2, OP3.
@@ -126,7 +130,9 @@ A `local` preset is admitted only where the executor runs as the on-prem daemon,
   Depends on: none.
   Owns: none -- an operator answer recorded by OP9's next publish. Accept: an `ASKED:<minute>Z` per licence recorded in the tick and present in the stable catalog's licence blocks.
 
-### Wave 3
+### Phase Wave 3
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [ ] OP11 [writer] Fit check and load test: before `up`, `llama-fit-params` with the same `-c` and `-np` inside the pinned image must report no changes, else the step steps down one notch (slots, then context, then model) and retries once; if the image lacks the binary the step says so and relies on the load test. After `up`, a load test reads `GET /props`, sends S concurrent requests of about 4k tokens, reads nvidia-smi and records measured MiB and tokens per second; out of memory or a margin below M steps down once and is recorded; one request beyond the slot count gets the coded busy answer with a retry hint, not a hang. Red first: tests with a fake fit output that asks for changes and a fake out-of-memory load test, each producing exactly one step down, and a load-test control where request S+1 is answered busy.
   Depends on: OP6, OP7.
@@ -141,7 +147,9 @@ A `local` preset is admitted only where the executor runs as the on-prem daemon,
   Owns: packages/cli/src/services/server/bundle/index-slot.ts, packages/cli/src/services/server/__tests__/bundle-index.test.ts
   Accept: `(cd packages/cli && npx vitest run src/services/server/__tests__/bundle-index.test.ts)` rc 0
 
-### Wave 4
+### Phase Wave 4
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [ ] OP15 [writer] The twelve locales of this plan's new CLI keys through the naturalization pipeline (docs/i18n/CONVENTIONS.md), in this plan's PR (L1 b): stable strings, not tuning surfaces (R7), and R2 forbids merging them half-translated. The two docs pages are written by PLAN-sma-content-translation CT18 and translated by its wave CT11 (L1 c).
   (corrected 2026-12-06, review round 3, blocker 5) OP14, the English on-prem docs pages, moved to PLAN-sma-content-translation.md as CT18, ahead of the translation wave CT11 that translates them; no box of this plan depended on OP14. The lead repoints any reference to CT18's signature once that box exists.
@@ -153,7 +161,9 @@ A `local` preset is admitted only where the executor runs as the on-prem daemon,
   Depends on: none.
   Owns: none -- worklist items only. Accept: both item ids in the tick evidence.
 
-### Live
+### Phase Live
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [ ] OP-L1 [live] The GPU install on the development machine's RTX 3060: `rdc server install --ai auto` to a scratch domain on that machine records Gemma 4 12B QAT Q4_0 at 2 x 64k, the fit check reports no changes, the load test passes, `rdc server ai status` prints the measured numbers, and `rdc server ai configure --slots 8` is refused naming 2. The run takes the GPU lock of PLAN-sma-gpu-check GC5 (#3626c3ae) for its duration.
   Depends on: OP9, OP11, OP12, PLAN-sma-gpu-check.md#3626c3ae. GC5 holds the GPU lock.

@@ -231,6 +231,9 @@ For a `runner-hold:` item, also accept `released` when `wl_writersnow.runner_sta
 
 ## Tasks
 
+### Phase 1: the boxes
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 - [ ] **R20261209.1** Split `R.begin("judge")` (`.claude/hooks/stop/wl_checks.py:10156`) into steps inside `_stop_judge` (`:9265`): `judge-pre` (deferral audit and settle batch), `judge-facts` (`_judge_facts`, `cited_excerpts`, `closed_items`, trap lines), `judge-call` (`run_judge`), `judge-verdict` (everything after the call) and `judge-reggate` (`apply_regression_verdict` and `prove_new_gate`). Record them in the blocklog and `.stoptime` `ms`. `wl_hookreport` ranks them under "Stop-check timing". Test: .claude/rediacc_hooks/tests/test_wl_hookreport.py.
 - [ ] **R20261209.2** From one day of .1 rows, cut the largest step outside `judge-call`: cache its result per HEAD and store digest across stops, or limit `finished_in_lease` to the items rendered to the judge. Accept: the judge segment's p50 minus the call's p50 is below 60 s on the next window's rows. Test: .claude/rediacc_hooks/tests/test_wl_judge_facts.py.
 - [ ] **R20261209.3** Add `LH.land_waiting_item(rec, ids)`: true when the current worker or any `land:<lease>` in `lease_workers` names a lease in `land_waiting`. `wl_storestatus.worker_state` (`.claude/hooks/stop/wl_storestatus.py:228-245`) returns `W_QUEUE` for it. `wl_store.py:1985-1996` uses the same predicate in its expired branch. Test: .claude/rediacc_hooks/tests/test_wl_store_status.py.

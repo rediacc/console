@@ -33,7 +33,9 @@ The brief (package/docs/05-app-chrome.md, package/docs/03-themes.md "The Theme m
 
 Accept commands that name `npx vitest run` run as `cd private/account/web && npx vitest run <path>`; the others run from the console root.
 
-### P0: first wave (start together)
+### Phase P0: first wave (start together)
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [x] AC1 [writer] Sidebar default 288px and a single down chevron: `SIDEBAR_WIDTH_PX` becomes 288 (the default and the double-click reset; a width a user already stored stays), `ChevronsUpDown` becomes `ChevronDown` on the workspace and user menu triggers; Combobox.tsx keeps its icon. Owns (6): private/account/web/src/components/ui/sidebar.tsx, private/account/web/src/components/sidebar/WorkspaceSwitcher.tsx, private/account/web/src/components/sidebar/NavUser.tsx, private/account/web/src/components/sidebar/__tests__/sidebar-resize.test.tsx, private/account/web/src/components/sidebar/__tests__/workspace-switcher.test.tsx, private/account/web/src/components/sidebar/__tests__/nav-user.test.tsx. Control: a sidebar-resize test asserting the default and the reset are 288 and a trigger test asserting no `lucide-chevrons-up-down` icon in either trigger both fail on the current tree. Accept: `npx vitest run src/components/sidebar/__tests__/sidebar-resize.test.tsx src/components/sidebar/__tests__/workspace-switcher.test.tsx src/components/sidebar/__tests__/nav-user.test.tsx` rc 0.
   Brief: package/docs/05-app-chrome.md "Sidebar width: 288px" and "A single down chevron"; package/docs/02-decisions.md A1, A2; package/docs/07-agent-workflow.md section 1 rows "Workspace switcher chevron" and "Sidebar width".
@@ -48,7 +50,9 @@ Accept commands that name `npx vitest run` run as `cd private/account/web && npx
   Analysis overrides: ruling ASKED:2026-12-06T09:44Z (a shell in app chrome, compared against the specs by PLAN-ui-themes.md TH6, rather than generated from the specs).
     (ticked) 2026-12-06T20:06:32Z by d778be9d: commit:78aa23c673 read clause by clause on HEAD by a reader agent: commit a33d5ef2; lib/theme/styles.ts has 10 id entries per grep (nine styles plus ThemePreference type line match), 0 '#' characters. Accept `npx vitest run src/lib/theme/__tests__/styles.test.ts` rc=0, 6 passed.
 
-### P1: user menu (one NavUser lease at a time)
+### Phase P1: user menu (one NavUser lease at a time)
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [x] AC2 [writer] "Install app" in the user menu: `components/sidebar/InstallAppItem.tsx` renders a menu item with a download icon right above Sign out only while the shared controller from `sw/install-prompt.ts` holds a captured `beforeinstallprompt` (not installed); selecting it calls `prompt()` inside the same user gesture; the floating `sw/InstallPrompt.tsx` and its `App.tsx` mount are deleted; the label reuses `mobile.json` `installApp`. Owns (7): private/account/web/src/components/sidebar/InstallAppItem.tsx, private/account/web/src/components/sidebar/__tests__/install-app-item.test.tsx, private/account/web/src/components/sidebar/NavUser.tsx, private/account/web/src/sw/InstallPrompt.tsx, private/account/web/src/sw/install-prompt.ts, private/account/web/src/sw/__tests__/install-prompt-component.test.tsx, private/account/web/src/App.tsx. Control: install-app-item.test.tsx asserting the item is absent with no captured event, present after one, and calls `prompt()` on select fails on the current tree; afterwards `grep -rn "InstallPrompt" private/account/web/src --include=*.tsx` prints no component. Accept: `npx vitest run src/components/sidebar/__tests__/install-app-item.test.tsx src/sw/__tests__` rc 0.
   Depends on: AC1.
@@ -61,7 +65,9 @@ Accept commands that name `npx vitest run` run as `cd private/account/web && npx
   Analysis overrides: X11 (the real hook, key and callers), ruling ASKED:2026-12-06T09:16Z (device only, key `theme`).
     (ticked) 2026-12-08T08:42:05Z by d778be9d: AC5 met on the tip: account 0259eed2 (gitlink b96b2e6ebe); vitest use-theme + theme-submenu + nav-user 26 passed rc=0
 
-### P2: e2e and translations
+### Phase P2: e2e and translations
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [x] AC6 [writer] The e2e flows open the chip first: every helper and test that clicks `config-lock-button` or `config-unlock-button` opens the chip (a new id on the chip trigger) before the click, through one helper in `e2e/src/utils/header-unlock.ts` that the others call. Owns (21): private/account/e2e/src/utils/config-setup-ui.ts, private/account/e2e/src/utils/config-store-helpers.ts, private/account/e2e/src/utils/header-unlock.ts, private/account/e2e/src/utils/live-config-unlock.ts, private/account/e2e/src/utils/live-console-login.ts, private/account/e2e/tests/20-config-storage/20-08-passkey-journey.test.ts, private/account/e2e/tests/20-config-storage/20-09-password-journey.test.ts, private/account/e2e/tests/20-config-storage/20-10-require-passkey.test.ts, private/account/e2e/tests/20-config-storage/20-11-prf-provider-matrix.test.ts, private/account/e2e/tests/20-config-storage/20-13-shared-unlock.test.ts, private/account/e2e/tests/20-config-storage/20-14-key-roles.test.ts, private/account/e2e/tests/20-config-storage/20-91-live-unlock-noprf.test.ts, private/account/e2e/tests/27-console/27-02-console-unlocked.test.ts, private/account/e2e/tests/27-console/27-40-ai-pages.test.ts, private/account/e2e/tests/27-console/27-70-safe-mode.test.ts, private/account/e2e/tests/27-console/27-71-live-safe-mode.test.ts, private/account/e2e/tests/27-console/27-90-live-executor.test.ts, private/account/e2e/tests/27-console/27-91-live-two-orgs.test.ts, private/account/e2e/tests/27-console/27-92-live-egress-relocation.test.ts, private/account/e2e/tests/27-console/27-93-live-unlock-fixture.test.ts, private/account/e2e/tests/30-crawl/crawl-session.ts. Control: before the edit, 20-13 and 27-02 fail against the AC3 tree because the lock buttons sit inside the closed popover. Accept: `cd private/account/e2e && npx playwright test tests/20-config-storage/20-13-shared-unlock.test.ts tests/27-console/27-02-console-unlocked.test.ts tests/27-console/27-70-safe-mode.test.ts --project=chromium` rc 0.
   Depends on: AC3.
@@ -76,7 +82,9 @@ Accept commands that name `npx vitest run` run as `cd private/account/web && npx
   Depends on: AC7.
   Brief: package/docs/07-agent-workflow.md section 2 step 7 and section 4 ("every new English string has an i18n key in all 13 locales"); package/docs/02-decisions.md T8 (theme names stay as is in every locale).
 
-### P3: live proof
+### Phase P3: live proof
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [x] ACL1 [live] The branch account Worker deployed to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`); before and after screenshots, in Light and in one dark style, of: the sidebar at its 288px default and after a resize and a reload; both triggers with one chevron; the user menu with Theme (keyboard path: ArrowRight, arrows, Enter, ArrowLeft) and, in Chromium with the install prompt captured, Install app; the chip locked and unlocked with its popover, Lock now and Unlock config. Saved to agent/programs/ui-refresh/state/screenshots/chrome/. Owns (1): agent/programs/ui-refresh/state/screenshots/chrome/**.
   Accept: live-proof bench account-smoke

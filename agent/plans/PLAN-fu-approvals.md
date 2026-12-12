@@ -27,6 +27,9 @@ Every line below was re-read in /home/developer/console on 2026-12-07.
 - The highest migration in private/account/drizzle/ is 0215; PLAN-fu-detection.md DT10 takes 0216 and AK1 takes 0217, re-numbered at landing if main moved.
 
 ## Boxes
+### Phase 1: the boxes
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [x] AK1 [writer] Approver credential list: an entry is member, credential id, public key and relying-party id; a new entry is pending until one org admin signs it; storage in new private/account/drizzle/0217_*.sql and schema.ts, the shared shape in new packages/shared/src/approval/approver-list.ts, the service in new private/account/src/services/approver-list.service.ts, its routes in routes/fix-approvals.ts.
   Depends on: PLAN-config-unlock-security.md#A2.

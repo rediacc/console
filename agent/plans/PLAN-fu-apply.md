@@ -26,6 +26,9 @@ Every line below was re-read in /home/developer/console on 2026-12-07.
 - private/renet/pkg/apply/, private/renet/pkg/registrytags/ and private/renet/cmd/renet/repository_apply.go do not exist yet; packages/shared/src/policy/signed-envelope.ts is created by PLAN-fu-foundation.md FD14.
 
 ## Boxes
+### Phase 1: the boxes
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [ ] FAC1 [lead] I2: add the correction line "replaced by PLAN-fu-apply.md#FA5" under PLAN-sma-chat-loop.md CL14 and file a worklist item to that plan's owner.
   Depends on: none.

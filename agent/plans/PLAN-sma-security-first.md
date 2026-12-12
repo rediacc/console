@@ -29,6 +29,9 @@ Every line below was re-read in /home/developer/console on 2026-12-06.
 - Providers are built in one place, `createProviderModel` (packages/cli/src/services/ai/provider.ts:259).
 
 ## Boxes
+### Phase 1: the boxes
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 For every box of this plan the failing test and its fix land in one commit; the red run is quoted in the commit body, and no red-only commit is pushed (L2a). Until private/ai-lab exists, the writer brief names the lab copy of the program's private case lists.
 

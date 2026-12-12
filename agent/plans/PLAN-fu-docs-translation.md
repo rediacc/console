@@ -23,6 +23,9 @@ Every line below was re-read in /home/developer/console on 2026-12-07.
 - agent/programs/fork-upgrades/CHECKLIST.md does not exist yet.
 
 ## Boxes
+### Phase 1: the boxes
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [ ] DX1 [writer] English pages: rehearsal, change cases, unattended maintenance policies, the Secrets tab, the residual-leak statement, and "lossless" replaced by the mechanism (rollback point and restore).
   Depends on: PLAN-fu-surfaces.md#UXL1, PLAN-fu-legal.md#FL1, PLAN-fu-security-now.md#FS10.

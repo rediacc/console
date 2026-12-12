@@ -49,7 +49,9 @@ Facts re-read on 2026-12-06 in /home/developer/console, branch 1121-1. A writer 
 
 ## Boxes
 
-### Wave 1: the package and its gates
+### Phase Wave 1: the package and its gates
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [x] CK1 [writer] Create the `packages/ai-knowledge/` workspace: package.json (private, `@rediacc/ai-knowledge`), `src/schema.ts` (the zod card schema of Design 2), `src/load.ts` (reads `cards/<domain>.json`), empty domain files, and the rows in the root workspaces list, knip.jsonc and scripts/data/domains.json.
   Owns: packages/ai-knowledge/**, package.json, package-lock.json, knip.jsonc, scripts/data/domains.json. Red first: `src/__tests__/schema.test.ts` plants a card with no purpose, nine questions, an em dash and a `notFor` without `use`, and each is refused. Accept: `cd packages/ai-knowledge && npx vitest run` rc 0 and `npm run check:ci-domain-partition` rc 0
@@ -65,7 +67,9 @@ Facts re-read on 2026-12-06 in /home/developer/console, branch 1121-1. A writer 
 - [ ] CK4 [lead] Wire CK3: `npm run gen:gates -- --write`, `npx tsx scripts/ci-runner/path-trace.ts --gate check:ci-ai-command-cards --write`, the anti-vacuity registration and `npm run shard:place -- quality-pytest` for its pytest. Accept: `npm run gen:gates -- --check` rc 0
   Depends on: CK3.
 
-### Wave 2: the cards
+### Phase Wave 2: the cards
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [ ] CK5 [writer] Seed the cards of the leaves the capability map covers from the prototype's rdc-study/capability-map.jsonl and data/rewrites.json (purpose, intents to questions, neighbours to `notFor`, the description draft to `aiDescription`), one domain file per writer, every claim with a `sources` entry the writer re-read.
   The seeding script stays in the lease and is not committed; each commit names the zip sha256 and carries the proof line the bulk rule requires. Owns: packages/ai-knowledge/cards/**, .ci/config/ai-command-cards-baseline.json. Accept: `cd packages/ai-knowledge && npx tsx scripts/build-cards.ts` rc 0 and `npx tsx scripts/gates/check-ai-command-cards.ts` rc 0 with the seeded leaves removed from the baseline
@@ -83,7 +87,9 @@ Facts re-read on 2026-12-06 in /home/developer/console, branch 1121-1. A writer 
   Accept: `npx tsx scripts/gates/check-ai-command-cards.ts --require-human-notfor` rc 0, with the ai-lab result hash and the ai-lab commit that produced it named in the commit body
   Depends on: CK7, PLAN-sma-foundation.md#14eb66ca. SF6 is the imported study.
 
-### Wave 3: the shared landing (one vm:check, one bench proof)
+### Phase Wave 3: the shared landing (one vm:check, one bench proof)
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [ ] CK9 [writer] Text split from structure (Design 4): `tool-text.generated.json` from the cards, `description` out of `tools.generated.json`, the join in packages/shared/src/mcp/registry.ts, `descriptionOverride` deleted from command-metadata.ts and the builder, `ATTACH_WINDOW_NOTE` out of descriptions, advanced options hidden by `tier`.
   Owns: packages/ai-knowledge/scripts/**, packages/ai-knowledge/generated/**, packages/shared/src/mcp/**, packages/cli/src/config/command-metadata.ts, packages/cli/src/commands/mcp/tool-factory.ts, packages/cli/scripts/generate-mcp-registry.ts, packages/cli/scripts/lib/mcp-registry-build.ts. Red first: a tool with no text and a text naming a missing key each fail `mcpRegistryProblems`.
@@ -117,7 +123,9 @@ Facts re-read on 2026-12-06 in /home/developer/console, branch 1121-1. A writer 
   Needs: verified-vmcheck
   Depends on: CK9, CK10, CK11, CK12, CK13, CK14, CK15.
 
-### Wave 4: generators for the human pages and the llms section (published by PLAN-sma-content-translation)
+### Phase Wave 4: generators for the human pages and the llms section (published by PLAN-sma-content-translation)
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [x] CK16 [writer] `packages/www/scripts/generate-cli-command-pages.js` per Design 9: one page per leaf in the `generate-cli-docs.js` shape, `{{t:cli.*}}` keys for every human string, the new `docs.*` keys listed in its output for the translation wave, and exports the page data for a static route (PLAN-sma-content-translation CT9); it writes no file under src/content. Locale pages render only translated human strings (usage, options, rules); card text (questions, not-for) appears on the English page and in the llms outputs only.
   Owns: packages/www/scripts/generate-cli-command-pages.js, packages/www/scripts/__tests__/**. Red first: a test rendering `backup restore` into a temporary directory asserts its usage, rules block, related-command links and MCP tool name, and fails when any card prose appears in a non-English page. Accept: `cd packages/www && npx vitest run scripts/__tests__/generate-cli-command-pages.test.ts` rc 0
@@ -128,7 +136,9 @@ Facts re-read on 2026-12-06 in /home/developer/console, branch 1121-1. A writer 
   Depends on: CK2.
     (ticked) 2026-12-07T00:40:03Z by d778be9d: llms commands section landed commit:17df77ba4b; the judge read all 6 clauses met; llms-commands.test.ts rc 0 on the landed tree
 
-### Coordination and live proof
+### Phase Coordination and live proof
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [ ] CK18 [lead] Coordinate with the owners of the plans this one meets, one worklist item each: PLAN-sma-chat-loop adds the system-prompt sentence that replaces `ATTACH_WINDOW_NOTE` in the CK9 landing and builds its search index from command-cards.generated.json; PLAN-detached-jobs records that `ATTACH_WINDOW_NOTE` leaves the descriptions (its open boxes are live only); PLAN-ui-findings-docs-proof records that per-command pages are additive to its R1. Accept: the three item ids named in the tick evidence
   Depends on: none.

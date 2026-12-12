@@ -23,6 +23,9 @@ Every line below was re-read in /home/developer/console on 2026-12-07.
 - The external lab proofs named by KAL1 exist as open boxes: PLAN-csi-staging-redesign.md V1 and PLAN-canary-on-clusters.md C4. Both files read `Status: proposed` while agent/plans/QUEUE.md lists them as promoted (entries 129 and 143).
 
 ## Boxes
+### Phase 1: the boxes
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [x] KA1 [writer] Scale-to-zero stop and a restore of the whole snapshot set, in new private/renet/pkg/apply/kube/snapshot.go.
   Depends on: PLAN-fu-cluster-rehearsal.md#KR1.

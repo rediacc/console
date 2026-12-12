@@ -36,7 +36,9 @@ The brief (package/docs/03-themes.md) maps nine JSON specs onto the app's existi
 
 Accept commands that name `npx vitest run` run as `cd private/account/web && npx vitest run <path>`; the others run from the console root.
 
-### P0: first wave (start together)
+### Phase P0: first wave (start together)
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [x] TH1 [writer] Themes as data: the nine specs and their schema under private/account/web/src/styles/themes/, `scripts/gen/gen-theme-css.ts` (a port of the brief's generator, modelled on gen-animation-specs.ts with a `--check` mode) writing `styles/themes.generated.css` (the semantic and `--run-*` variables per `html[data-style="<id>"]`, plus `[data-swatch="<id>"]` rules for the menu swatches), `styles/theme-effects.css` (static effects only, off under `prefers-reduced-motion`), both imported from `styles/app.css`; the output registered in .ci/config/generated-artifacts.json with `when: pre-push` (registry, merged at landing). Owns (6): private/account/web/src/styles/themes/*.json, private/account/web/src/styles/themes.generated.css, private/account/web/src/styles/theme-effects.css, private/account/web/src/styles/app.css, scripts/gen/gen-theme-css.ts, private/account/web/src/styles/__tests__/themes-generated.test.ts. Control: deleting one spec makes `--check` exit 1, and the vitest test asserting one `html[data-style]` block per spec fails on the current tree (no generated file). Accept: `npx tsx scripts/gen/gen-theme-css.ts --check && npm run check:ci-generated-artifacts` rc 0 and `npx vitest run src/styles/__tests__/themes-generated.test.ts` rc 0.
   Brief: package/docs/03-themes.md "Token layers" and "The styles"; package/specs/themes/*.json (all nine, copied byte-for-byte as the starting values); package/schema/theme.schema.json; package/reference/code/theme/gen-theme-css.mjs (a sketch: its `vars()` token map is the mapping to keep, its CLI and paths are replaced); package/reference/screenshots/themes/*.jpg (the target look per style); package/docs/01-principles.md section 4 (a theme is data, no component change per theme).
@@ -48,7 +50,9 @@ Accept commands that name `npx vitest run` run as `cd private/account/web && npx
   Note: TH1 and TH2 both edit app.css (TH1 adds two imports, TH2 adds tokens); the second to land rebases onto the first.
     (ticked) 2026-12-08T22:39:13Z by d778be9d: TH2 accept rerun on 1121-1: cd private/account/web && npx vitest run src/components/console/animations/theme.test.ts src/styles/__tests__/run-markers.test.ts rc=0 (2 files, 21 tests); control recorded in account 4526de53 (new theme.test.ts cases failed on the prior tree); landed commit:2e956c21ba
 
-### P1: gate and the ruled hue move
+### Phase P1: gate and the ruled hue move
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [x] TH6 [writer] Gate `check:ci-theme-contrast`: `scripts/gates/check-theme-contrast.ts` with the repo gate header (model check-org-gate-sites.ts :25-29, lane quality-account), rules R1 to R6 from the brief plus R7 (every derived foreground on its own fill, `--warning-foreground` on `--warning` among them, at 4.5:1), R8 (the default Light and Dark values of app.css pass R1 to R7 too) and R9 (the spec ids equal the ids of private/account/web/src/lib/theme/styles.ts, both directions); `--selftest` with one planted defect per rule; the shrink-only baseline `.ci/config/theme-contrast-baseline.json` through scripts/lib/shrink-only-baseline.ts, seeded with watcher-red R4, warmth R4 and skytower R7, each with a `BLOCKER:` reason naming TH7; `.ci/rediacc_ci/tests/gates/test_gate_theme_contrast.py`; three-point wiring and the gate contract (package.json script, manifest.ts, gates.lock.json via `npm run gen:gates-lock`, the ci-quality.yml step; registry files, merged at landing). Owns (3): scripts/gates/check-theme-contrast.ts, .ci/config/theme-contrast-baseline.json, .ci/rediacc_ci/tests/gates/test_gate_theme_contrast.py. Control: each planted defect fails its own rule with a pinned diagnostic; a stale baseline entry fails; a spec deleted while styles.ts still lists it fails R9. Accept: `npx tsx scripts/gates/check-theme-contrast.ts --selftest && npx tsx scripts/gates/check-theme-contrast.ts && PYTHONPATH=.ci python3 -m pytest .ci/rediacc_ci/tests/gates/test_gate_theme_contrast.py -q && npm run check:ci-gate-contract` rc 0.
   Depends on: TH1, PLAN-app-chrome.md#AC4.
@@ -60,7 +64,9 @@ Accept commands that name `npx vitest run` run as `cd private/account/web && npx
   Brief: package/docs/03-themes.md "The gate" option (a); package/ci/theme-contrast-baseline.json "why" entries; package/specs/themes/watcher-red.json, warmth.json and skytower.json (the values being moved); package/reference/screenshots/themes/watcher-red.jpg and warmth.jpg (the accent to keep).
   Analysis overrides: X14 (Skytower joins the drain).
 
-### P2: state and timing colours (P2 priority)
+### Phase P2: state and timing colours (P2 priority)
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [x] TH3 [writer] State and timing colours from tokens (findings F3, F4): StepList done, failed, retrying and pending or not-run use `--success`, `--destructive`, `--warning` and `--muted-foreground`; duration and progress bars use one neutral token; StepBreakdown's 8 palette classes and legend, StepTimingPanel's place strokes and swatches, and RunStatusBar's palette classes read tokens (a small ordered set of neutral chart tokens declared in app.css, no Tailwind palette class). RunStatusBar.tsx takes class-name edits only; RunBlock.tsx is not touched here (RA-SPEC owns it and replaces its palette classes). Owns (9): private/account/web/src/components/console/StepList.tsx, private/account/web/src/components/console/StepBreakdown.tsx, private/account/web/src/components/console/StepTimingPanel.tsx, private/account/web/src/components/console/runs/RunStatusBar.tsx, private/account/web/src/components/console/__tests__/step-state-colors.test.tsx, private/account/web/src/components/console/__tests__/step-list.test.tsx, private/account/web/src/components/console/__tests__/StepBreakdown.test.tsx, private/account/web/src/components/console/__tests__/step-timing-legend.test.tsx, private/account/web/src/styles/app.css. Control: step-state-colors.test.tsx, asserting no `bg-primary` on a done mark and no `bg-(sky|violet|amber|emerald|rose|lime|cyan|fuchsia)-[0-9]` class in the four components, fails on the current tree. Accept: `npx vitest run src/components/console/__tests__/step-state-colors.test.tsx src/components/console/__tests__/step-list.test.tsx src/components/console/__tests__/StepBreakdown.test.tsx src/components/console/__tests__/StepTimingPanel.test.tsx src/components/console/__tests__/step-timing-legend.test.tsx` rc 0.
   Depends on: PLAN-run-animations.md#RA12.
@@ -68,7 +74,9 @@ Accept commands that name `npx vitest run` run as `cd private/account/web && npx
   Analysis overrides: X17 (the exact lines, and the RunStatusBar sibling the brief did not list; RunBlock's sibling goes to RA-SPEC by the lead decision of 2026-12-06); RA12's StepList code already landed (account 428132c5, X19).
     (ticked) 2026-12-08T22:39:16Z by d778be9d: TH3 accept rerun on 1121-1: cd private/account/web && npx vitest run <the five test files> rc=0 (5 files, 58 tests); control recorded in account a2b8a2b2 (step-state-colors.test.tsx failed 7 of 8 on the prior tree); RunBlock.tsx absent from a2b8a2b2 --stat; landed commit:2e956c21ba
 
-### P3: live proof
+### Phase P3: live proof
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [x] THL1 [live] The branch account Worker deployed to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`); each of the 12 Theme entries (System, Light, Dark and the nine styles) applied from the user menu to one chat with a finished and a failed run card; screenshots saved to agent/programs/ui-refresh/state/screenshots/themes/ beside the brief's set; the done marks are green and the failed marks use the moved danger hue in Watcher · Red and Warmth. Owns (1): agent/programs/ui-refresh/state/screenshots/themes/**.
   Accept: live-proof bench account-smoke

@@ -41,6 +41,9 @@ Every line below was re-read in /home/developer/console on 2026-12-07. The desig
 - No `private/renet/pkg/recipe`, `pkg/rehearse`, `pkg/fetchcache`, `pkg/hostcatalog` or `cmd/renet/repository_rehearse.go` exists today; the model publisher the host catalogue publisher copies is .ci/rediacc_ci/ops/publish_models.py.
 
 ## Boxes
+### Phase 1: the boxes
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 For every writer box the failing test and its fix land in one commit, with the red run quoted in the commit body; no red-only commit is pushed.
 

@@ -67,6 +67,7 @@ Each step is one commit, and none may land while another writer edits the same f
 - [x] S5 Flip the gate so the old location is fatal; move `census-plan-record.jsonl` to `agent/ledgers/`; move `agent/REPORT-*.md` under `agent/archive/`; regenerate.
     (ticked) 2026-09-22T19:53:55Z by d778be9d: .ci/scripts/quality/check_plan_folders.py:20 confirms F1 fatal since migration landed; agent/ledgers/census-plan-record.jsonl exists; agent/archive/REPORT-licensing-bigbang-2026-08-04.md exists, 0 agent/REPORT-*.md remain at root
 - [ ] S6 The sweeper's first run (`--sweep --write`) once a plan has aged, and the shadow-ledger drops after W1P6.
+  Note (2026-12-12): still open. The sweeper half waits on its retention clock (NOT-BEFORE 2026-10-31 has passed, so the first `--sweep --write` run is due and runs from a lease), and the shadow-ledger drop half waits on the 228 ledgers' docstring citations.
 
 ## Risks and first tests
 1. The move resets every `%cI` clock (git log does not follow renames), silently disarming plan-housekeeping for 33 days and the 90-day sweeper for 90. Test first; the mitigation is `First-Seen:` and reading the older date.

@@ -54,7 +54,9 @@ Overlaps: PLAN-ai-ask-form.md owns the form routes, PLAN-console-ai-credits.md o
 
 A box that fixes a finding with a private-record id lands its failing test and its fix in one commit; the red run is quoted in the commit body, and no red-only commit is pushed, since draft pushes are public (L2a). Until private/ai-lab exists, the writer brief names the lab copy of the program's private case lists. SC5 registers guards/secrets.ts in guards/registry.ts, which PLAN-sma-security-first GR1 creates.
 
-### Wave 1: the egress header, coordination, masking, placeholders, MCP, chips
+### Phase Wave 1: the egress header, coordination, masking, placeholders, MCP, chips
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [x] SC9 [writer] Gateway payload logging off (R22): ai-egress.ts sends the per-request header that disables payload logging, named as Cloudflare's AI Gateway logging page names it when the box is built (the page and the quoted sentence go in the test's header comment); `cf-aig-metadata` is unchanged.
   Depends on: none.
@@ -81,7 +83,9 @@ A box that fixes a finding with a private-record id lands its failing test and i
   Accept: `cd private/account/web && npx vitest run src/lib/ai/__tests__/redactions.test.ts src/components/ai/timeline/__tests__/secret-chip.test.tsx` rc 0
     (ticked) 2026-12-08T23:49:00Z by d778be9d: landed via 3c9c8b0923 (account) in batch 1badff2b47; accept vitest redactions.test.ts secret-chip.test.tsx rc 0 on 2026-12-08; reveal reads the sealed copy, no network call
 
-### Wave 2: canaries, translations, stored logs, live
+### Phase Wave 2: canaries, translations, stored logs, live
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [ ] SC12 [writer] Canary scenarios (R11): packages/cli/src/services/ai/__tests__/secret-canary.test.ts runs a scripted model over an estate holding canary secrets in each delivery form the private case list names, and captures every outgoing request body for each wire format (Anthropic, OpenAI-compatible, the Rediacc tier through a mock egress) and the recorder's sealed input; no canary value or spelling may appear. One mutant per layer (fence redaction, middleware, MCP pass) in check-guard-mutations.ts must turn it red.
   Depends on: SC5, SC6, SC7, PLAN-sma-security-first.md#6ec6e310, PLAN-sma-security-first.md#1a0f4f6a, PLAN-sma-security-first.md#02921dde, PLAN-sma-guardrails.md#964b0cd2. The cross-plan refs are SC2, SC3, SC4 and GR21, which edits check-guard-mutations.ts first.

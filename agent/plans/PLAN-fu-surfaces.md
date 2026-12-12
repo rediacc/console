@@ -25,6 +25,9 @@ Every line below was re-read in /home/developer/console on 2026-12-07.
 - private/account/src/routes/maintenance-policy.ts, private/renet/pkg/apply/exposure.go and packages/cli/src/commands/change.ts do not exist yet; top-level commands register in packages/cli/src/cli.ts (for example `registerAdvisoryCommand` at :4).
 
 ## Boxes
+### Phase 1: the boxes
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [ ] UX1 [writer] The change-case board: upgrade, security fix and maintenance cases in Advisories.tsx and badges.tsx; English keys in en/advisories.json.
   Depends on: PLAN-fu-detection.md#DT10, PLAN-fu-apply.md#FA9.

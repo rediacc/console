@@ -33,6 +33,9 @@ Every line below was re-read in /home/developer/console on 2026-12-07.
 - No `private/renet/pkg/inventory` (PLAN-fu-detection DT5 creates it) or `private/renet/pkg/changeresult` (PLAN-fu-foundation FD15 creates it) exists today.
 
 ## Boxes
+### Phase 1: the boxes
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 For every writer box the failing test and its fix land in one commit, with the red run quoted in the commit body; no red-only commit is pushed.
 

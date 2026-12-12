@@ -230,6 +230,7 @@ Beyond that, `agent/plans/PLAN-remove-autopilot.md` deletes the entire `.ci/redi
 - [x] Regenerate the plan-boxes ledger: `.ci/scripts/quality/check_plan_boxes.py --update` (writes `.ci/config/plan-boxes.json`), and confirm `check:ci-plan-citations`, `check:ci-plan-boxes`, `check:ci-plan-folders` exit 0.
     (ticked) 2026-09-23T19:11:22Z by d778be9d: check_plan_boxes.py --update ran: 141 plans, 150 open, 895 ticked (commit c164ee846).
 - [ ] Full CI green.
+  Note (2026-12-12): still open. Phase 2 is superseded by `D-M1` (section 9); this box closes with the next full `ci:quick` run on the batch that carries the routing docs, read at rc 0.
 
 ## 9. Superseded in part by the operator ruling of 2026-09-23 (`D-M1`)
 

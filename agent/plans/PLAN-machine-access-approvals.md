@@ -50,7 +50,9 @@ Facts read 2026-12-10. A writer re-reads a fact before relying on it.
 
 ## Boxes
 
-### Proofs and renet
+### Phase Proofs and renet
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [x] MA1 [writer] Shared proof formats: turn token, standing allowance and the holder's per-command signature, with the binding fields of R3 (org, authority generation, host key fingerprint, command digest or classes, holder key, expiry, nonce or counter, cap), canonical encoding and Ed25519 verification in WebCrypto. Red first: a token for fingerprint A verified against B fails, and a control with one flipped byte fails.
   Owns: packages/shared/src/machine-proof/** (new)
@@ -66,7 +68,9 @@ Facts read 2026-12-10. A writer re-reads a fact before relying on it.
   Depends on: MA2.
   Accept: `(cd private/renet && go test ./pkg/sshca/...)` rc 0 and `(cd packages/shared && npx vitest run src/ssh-ca)` rc 0.
 
-### Passes and keys
+### Phase Passes and keys
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [x] MA4 [writer] Pass classes and ranges per class (R1): a `console` class with its principal, forced command and no extensions; a device-certificate kind that grants no login; source ranges stored and validated per class; the machine trust line lists the new class. Red first: a console pass carrying a member range is refused at upload, and a member pass carrying the executor range is refused.
   Owns: packages/shared/src/ssh-ca/passes.ts, packages/shared/src/ssh-ca/certificate.ts, private/account/src/services/ssh-pass-issue.service.ts, private/account/src/services/ssh-pass.service.ts, private/account/drizzle/*_pass_classes.sql, private/renet/pkg/sshca/authorized_keys.go, private/renet/pkg/sshca/machine.go
@@ -86,7 +90,9 @@ Facts read 2026-12-10. A writer re-reads a fact before relying on it.
   Depends on: MA1, MA5.
   Accept: `(cd packages/cli && npx vitest run src/services/ai src/services/serve)` rc 0.
 
-### Approvals
+### Phase Approvals
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [ ] MA9 [writer] Work window and pending answers (R4, R12). Extends PLAN-cli-approval-tap.md AP6, AP8 and AP9: a window is opened by one passkey tap on chosen machines and is delivered as a standing allowance; a connector change outside a window answers `PENDING_APPROVAL` at once with the match code and the text telling the user to approve in the app; grants start read-only with a window of 0. Red first: an irreversible command inside an open window still answers pending.
   Owns: packages/shared/src/mcp-host/call.ts, packages/shared/src/mcp-host/confirm.ts, private/account/web/src/components/config/WorkWindow.tsx (new)
@@ -101,7 +107,9 @@ Facts read 2026-12-10. A writer re-reads a fact before relying on it.
   Depends on: none.
   Accept: `(cd private/account && npx vitest run tests/integration/doorbell.test.ts)` rc 0.
 
-### Portal
+### Phase Portal
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [x] MA8 [writer] The header warning bar (R11): one slot, the five priorities of the document, a status route computed from state the server already holds (2FA, store, kit, horizon, waiting devices), snooze for 7 days at priority 4 except an owner's 2FA warning, dismissal at priority 5, and the one-click re-sign dialog for passes and devices. The existing incident banner moves into the slot. Red first: with two conditions true only the higher shows.
   Owns: private/account/web/src/components/header-bar/** (new), private/account/web/src/components/Layout.tsx, private/account/src/routes/setup-status.ts (new)
@@ -113,7 +121,9 @@ Facts read 2026-12-10. A writer re-reads a fact before relying on it.
   Depends on: MA8.
   Accept: `(cd private/account/web && npx vitest run src/pages/__tests__/Onboarding.test.tsx)` rc 0 and `(cd packages/www && npm run build)` rc 0.
 
-### CLI and config
+### Phase CLI and config
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [x] MA12 [writer] Consent on pushing a stored key (R9): a push of a config holding `credentials.ssh.privateKey` stops with the warning text; an interactive run confirms; a non-interactive run needs one fixed flag and otherwise exits with a stable code and no prompt. Red first: a non-interactive push without the flag exits non-zero and writes nothing.
   Owns: packages/cli/src/services/config/synced-write.ts, packages/cli/src/commands/config-remote.ts
@@ -129,7 +139,9 @@ Facts read 2026-12-10. A writer re-reads a fact before relying on it.
   Depends on: MA4, MA14 (contract regeneration order).
   Accept: `(cd packages/cli && npx vitest run src/services/machine)` rc 0.
 
-### Chat onboarding and providers
+### Phase Chat onboarding and providers
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [ ] MA16 [writer] The three chat starters (R10) and the paste warning: starter chips that send fixed first messages, the form's provider dropdown showing only that provider's fields, and a check on the message box that warns when pasted text matches a secret shape and points to the form. Red first: a pasted provider-token shape shows the warning and is not sent without a second action.
   Owns: private/account/web/src/components/ai/chat/ChatEmptyState.tsx, private/account/web/src/components/ai/chat/Composer.tsx, private/account/web/src/components/ai/chat/FormCard.tsx
@@ -145,7 +157,9 @@ Facts read 2026-12-10. A writer re-reads a fact before relying on it.
   Depends on: MA16 (the untested warning is drawn in MA16's provider dropdown, which no form has yet; the gate and the refresh workflow have landed).
   Accept: `npx tsx scripts/gates/check-tofu-schema.ts` rc 0 and `(cd packages/cli && npx vitest run src/services/tofu)` rc 0.
 
-### Docs and locales
+### Phase Docs and locales
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [ ] MA19 [writer] Docs: the security document brought to "as built" for each landed box; www pages for connecting claude.ai and ChatGPT with a personal connector address, the pending-then-continue flow and the honest zero-knowledge statement; the stored-key and passes distinction in the config pages.
   Owns: private/account/docs/security/machine-access-and-approvals.md, packages/www/src/content/docs/en/ai-agents-connectors.md (new), packages/www/src/content/docs/en/architecture-config.md, packages/www/src/content/docs/en/tutorial-add-server.mdx
@@ -156,13 +170,17 @@ Facts read 2026-12-10. A writer re-reads a fact before relying on it.
   Depends on: those boxes.
   Accept: `npm run -s check:i18n` rc 0.
 
-### Lead
+### Phase Lead
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [ ] MA-L1 [lead] Finish machine re-enrolment under PLAN-config-unlock-security.md#F7 before MA2 leaves monitor mode on any machine.
 - [ ] MA-L2 [lead] Put two defaults to the operator: the per-machine cap of an allowance, and the default work-window length for connector grants (DEFAULT: 0).
 - [ ] MA-L3 [lead] Confirm the hosted executor's source ranges before MA4 writes them into console passes; they are observed, not published (packages/shared/src/config/network.ts:50-60).
 
-### Live
+### Phase Live
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [ ] MA-LV1 [live] Hostinger through `./rdc.sh --config eu-bench`: a console command runs with a console pass and a turn token; the same token replayed is refused; a token for another machine is refused. Accept: the evidence records each verdict line from renet with its digest.
 - [ ] MA-LV2 [live] eu bench: a new browser enrols, the admin bar lists it, one click signs, and the browser's next command runs. Accept: the evidence records the refusal code before signing and the run after.

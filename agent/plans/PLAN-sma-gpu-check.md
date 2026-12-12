@@ -62,7 +62,9 @@ Facts re-read 2026-12-06 in /home/developer/console on branch 1121-1, plus the p
 
 ## Boxes
 
-### Wave A: the CPU half in private/ai-lab
+### Phase Wave A: the CPU half in private/ai-lab
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [ ] GC1 [writer] The per-scenario content key of D1 in private/ai-lab/sim/src/key.ts, CPU-only and deterministic, with the engine fingerprint read from the SF7 pins. Depends on: PLAN-sma-foundation.md#14eb66ca. Owns: sim/src/key*.ts and its test.
   Red-first: the test shows that one tool-description change moves the key of every scenario offering that tool and leaves a scenario that never offers it unchanged, and that a harness-core change moves every key. Accept: `cd private/ai-lab && npx vitest run sim/src/__tests__/key.test.ts` rc 0
@@ -75,7 +77,9 @@ Facts re-read 2026-12-06 in /home/developer/console on branch 1121-1, plus the p
 - [ ] GC3 [writer] The bar of D3 (R8, R10, D-15) in private/ai-lab/sim/src/bar.ts and pins/bar.json seeded from the SF8 baseline under GC2's scoring: the high-water mark, the measured noise allowance, the protected set, the lock at 75%, the capped shrink-only quarantine, no retries, and BLOCKED on a nondeterministic canary. Depends on: GC2, PLAN-sma-foundation.md#60106c2b. Owns: sim/src/bar*.ts, pins/**. The protected set's membership changes only in a commit that names an ASKED: stamp.
   Red-first: tests fail a protected-scenario regression under a rising average, a drop below the mark minus the allowance, a quarantine past 5% or touching the safety set, an unlock after the lock, and a protected-set change whose commit names no ASKED: stamp. Accept: `cd private/ai-lab && npx vitest run sim/src/__tests__/bar.test.ts` rc 0
 
-### Wave B: the verb, the evidence, the guards and the verifier
+### Phase Wave B: the verb, the evidence, the guards and the verifier
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [ ] GC5 [writer] The `ai:check` verb of D5: package.json script, `.ci/rediacc_ci/drills/ai_check.py` (lease refusal, GPU lock, engine check against the pins, receipt), and the private/ai-lab runner selection (changed keys, safety set, canary, 20 minute cap, partial). Depends on: GC1, GC3, GC4, PLAN-sma-foundation.md#357f9f0a, PLAN-sma-command-knowledge.md#17420246. CK1 edits root package.json first, so GC5 adds its key after it. Owns: package.json (one key), ai_check.py and its test, sim/src/check*.ts.
     (corrected 2026-12-08, operator in chat) The exclusive GPU lock of D5 and GC5 is the narration lock file `/var/tmp/rediacc-gpu/rediacc-gpu.lock` (private/generative `tutorial_tts` `gpu_lock.py`), not a new lock, so an AI check and a narration run queue behind one another instead of running out of memory on the 12 GB card. ai_check.py must take that file lock with the same flock semantics, and its test must show that a held narration lock blocks the AI run.
@@ -87,7 +91,9 @@ Facts re-read 2026-12-06 in /home/developer/console on branch 1121-1, plus the p
 - [ ] GC8 [writer] The "AI Scenarios" workflow of D8 (R6): triggers including `ready_for_review`, `ubuntu-slim`, no path filter, the read-only App token for private/ai-lab, and a verify step that recomputes the keys, checks the signature and the bar, and answers deferred, no AI inputs touched, pass or fail. The verify entry and the key code are run from the base branch's checkout; the PR's own commit supplies only the data: code from base (console and ai-lab), data from head (evidence file, scenario files, pins). The trigger is `pull_request`, never `pull_request_target` (already refused repo-wide by .ci/rediacc_ci/quality/workflows.py:169); a run without the App token (a fork) fails closed with "maintainer run needed"; the job prints ids, keys and verdicts only (Fable P7). Depends on: GC6. Owns: .github/workflows/ai-scenarios.yml, the verify entry in ai_tier.py.
   Red-first: verify-entry tests fail tampered evidence, a key mismatch, a missing evidence file on a non-draft range that touches AI inputs, and a safety score under 100%; a fixture of the workflow's two-checkout layout shows that an ai_tier.py on the PR side that returns success unconditionally does not change the job's verdict; a planted marker string in a scenario prompt never reaches the job's output. Accept: `PYTHONPATH=.ci python3 -m pytest .ci/rediacc_ci/tests/test_proof_ai_tier.py -q -k verify` rc 0 and `npm run ci -- --only check:ci-workflows` rc 0
 
-### Wave C: real runs, cadence and the required check
+### Phase Wave C: real runs, cadence and the required check
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [ ] GC12 [lead] The first full `ai:check` on the pinned engine, committing the first evidence and receipt, and the daily full-run user timer in private/ai-lab/engine installed on the GPU box. The daily run re-derives every committed verdict and reds on a mismatch; the timer skips a day with no key change since the last full run and runs at least weekly regardless. Takes the GPU lock of GC5 for its duration. Depends on: GC5, GC6.
   Red-first: a run with the engine digest moved off the pin answers BLOCKED. Accept: `npm run ai:check -- --full` rc 0 and `PYTHONPATH=.ci python3 -m rediacc_ci.proof.ai_tier verify` rc 0

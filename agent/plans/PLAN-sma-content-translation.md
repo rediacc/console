@@ -46,7 +46,9 @@ Facts re-read on 2026-12-06 in /home/developer/console, branch 1121-1. A writer 
 
 ## Boxes
 
-### Wave A: the replay and its gates
+### Phase Wave A: the replay and its gates
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [x] CT1 [writer] Transcript loader `packages/www/src/lib/scenario-transcript.ts` (Design 1): parses the envelope and each message with the shared schemas and returns typed items for the component. Owns: packages/www/src/lib/scenario-transcript.ts, packages/www/src/lib/__tests__/scenario-transcript.test.ts.
   Red first: planted transcripts with an unknown message field, a step on a user message and a missing envelope field are each refused. Accept: `cd packages/www && npx vitest run src/lib/__tests__/scenario-transcript.test.ts` rc 0
@@ -67,7 +69,9 @@ Facts re-read on 2026-12-06 in /home/developer/console, branch 1121-1. A writer 
 - [ ] CT5 [lead] Wire CT4: `npm run gen:gates -- --write`, the path trace, the anti-vacuity registration and `npm run shard:place -- quality-pytest`. Accept: `npm run gen:gates -- --check` rc 0
   Depends on: CT4.
 
-### Wave B: evidence and scenario pages
+### Phase Wave B: evidence and scenario pages
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [ ] CT6 [live] Record the scenario runs (Design 6): 5 to 10 scenarios chosen from the passing ai-lab suite, each re-run on the eu bench with the tuned Gemma 4 12B through the real executor, the verifier verdict kept, the R20 redactor and the bench name table applied; the bench org uses a customer provider profile pointing at the development llama.cpp server through the lead's own tunnel with a bearer key, opened for the run and closed after (the documented c1 route), or the relay if PLAN-sma-byo-relay BR20 has landed; the estate is forks and disposable repos made for the run, and the recorded transcript is scanned by the SC12 canary patterns before it leaves private/ai-lab; and a parity picture from the real chat's Timeline per scenario for the review packet.
   Accept: each evidence record and its transcript sha256 committed in private/ai-lab, and the CT2 loader test passing over the imported transcripts with `cd packages/www && npx vitest run src/lib/__tests__/scenario-evidence.test.ts` rc 0
@@ -82,7 +86,9 @@ Facts re-read on 2026-12-06 in /home/developer/console, branch 1121-1. A writer 
   Accept: `npm run check:ci-i18n-www-translation-freshness` rc 0 and `npm run check:ci-i18n-www-docs-cli-usage` rc 0
   Depends on: CT8.
 
-### Wave C: per-command pages and the llms sections
+### Phase Wave C: per-command pages and the llms sections
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [x] CT9 [writer] Publish the per-command pages (Design 7) as one static route, `packages/www/src/pages/[lang]/docs/cli/[...command].astro`, whose `getStaticPaths` reads the page data CK16 exports; no file is written under src/content. The new `docs.*` keys go to cli.json in English with the 12 locales naturalized in the same commit.
   The commit body records build time and index size before and after. Fallback, taken when `build:www` passes 80% of its budget: one page per command group with anchors per command, same route file. Owns: packages/www/src/pages/[lang]/docs/cli/[...command].astro, packages/cli/src/i18n/locales/**, packages/www/public/search-index*.json.
@@ -101,7 +107,9 @@ Facts re-read on 2026-12-06 in /home/developer/console, branch 1121-1. A writer 
   Depends on: PLAN-sma-command-knowledge.md#7710a1ff. CK16 holds the page data the single page now reads.
     (ticked) 2026-12-08T01:41:41Z by d778be9d: commit:849b10ecff03 landed from lease d778be9d-1006
 
-### Wave D: the single translation wave
+### Phase Wave D: the single translation wave
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [ ] CT18 [writer] English on-prem AI docs (moved from PLAN-sma-onprem-ai OP14; L1 c, L2 f): a new on-premise-ai.md (what auto picks, the "N people can chat at once" table from the catalog with only the 12 GB row marked verified, `server ai status|configure`, the local profile) and an AI section in on-premise-offline.md naming the NVIDIA driver and container toolkit as offline prerequisites (D-22).
   Owns: packages/www/src/content/docs/en/on-premise-ai.md, packages/www/src/content/docs/en/on-premise-offline.md. Red first: before the pages land, a planted `rdc server ai configure` line with an unknown flag in a scratch copy fails the docs CLI usage validator, so the page's examples are proven against the real command tree. The pages stay English until CT11 translates them, and neither merges to main half-translated (R2, L1 c).
@@ -121,7 +129,9 @@ Facts re-read on 2026-12-06 in /home/developer/console, branch 1121-1. A writer 
 - [ ] CT13 [lead] Coordinate the CS11 hold (R37): one worklist item for the owner of PLAN-chat-surface.md to record on CS11 (#f5a38ea2) that its naturalization runs inside CT11, either by a `Depends-On:` on this plan's CT11 box or by ticking CS11 with CT11's landed sha. Accept: the item id and the owner's answer named in the tick evidence
   Depends on: none.
 
-### Live proof
+### Phase Live proof
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [ ] CT15 [live] The www pages on the local www runner: build and serve the branch, then read the built HTML of one scenario post, one per-command page and llms-full.txt in two locales for a phrase each box above wrote (a green build can render a previous page). Accept: `npm run build:www` rc 0 and the grep lines quoted in the tick evidence
   Local-route: www-local -- the branch builds and serves the site from the tree, since no bench www deploy is recorded yet

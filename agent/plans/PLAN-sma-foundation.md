@@ -57,22 +57,28 @@ Facts re-read 2026-12-06 in /home/developer/console on branch 1121-1. A writer r
 
 ## Boxes
 
-### Wave 0a: the repository and its reach
+### Phase Wave 0a: the repository and its reach
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [x] SF1 [operator] Install the org GitHub App on rediacc/ai-lab with the access it holds on rediacc/account, and push the seed commit (a README naming the R3 scope and a `.gitignore` for result caches and `__pycache__`) to the empty repository's `main`, which no agent push may create. Red-first: `gh api repos/rediacc/ai-lab/branches` lists nothing today. Accept: `gh api repos/rediacc/ai-lab/branches/main --jq .name` rc 0
   Depends on: none.
     (ticked) 2026-12-08T09:08:47Z by d778be9d: done by the session with operator authorization in chat 2026-12-08 09:0xZ: the rediacc-ci-cd app installation now selects rediacc/ai-lab (7 repositories); two seed commits created main on rediacc/ai-lab (a README naming the R3 scope, and a .gitignore for result caches and __pycache__); gh api repos/rediacc/ai-lab/branches/main --jq .name rc=0
-- [ ] SF2 [writer] Register private/ai-lab in `.gitmodules` (`branch = main`) at the SF1 seed commit, and name it in the three hardcoded lists (submodule_branches.py, scope-map.cjs, greenlight.cjs) in the same commit; correct the stale `linked_sub_prs.SUB_REPOS` mention in the gitx.py docstring. Depends on: SF1. Owns: .gitmodules, private/ai-lab (gitlink), the three list files, .ci/rediacc_ci/gitx.py docstring only.
+- [x] SF2 [writer] Register private/ai-lab in `.gitmodules` (`branch = main`) at the SF1 seed commit, and name it in the three hardcoded lists (submodule_branches.py, scope-map.cjs, greenlight.cjs) in the same commit; correct the stale `linked_sub_prs.SUB_REPOS` mention in the gitx.py docstring. Depends on: SF1. Owns: .gitmodules, private/ai-lab (gitlink), the three list files, .ci/rediacc_ci/gitx.py docstring only.
   Red-first: with only `.gitmodules` changed, `test_the_three_hardcoded_submodule_lists_still_agree_with_gitmodules` fails naming ai-lab. Accept: `python3 -m pytest .ci/rediacc_ci/tests/test_gitx.py -q` rc 0
-- [ ] SF3 [writer] Every workflow job that inits submodules scopes its App token to ai-lab only in the jobs on an allow-list in workflow_submodule_deps.py (quality-ai-lab, AI Scenarios, quality-submodule-branches and the jobs whose gates read private/ai-lab); every other job that inits submodules skips ai-lab explicitly, and the gate reds on an ai-lab token in a job off the list. Depends on: SF2. Owns: .github/workflows/*.yml (checkout steps and token lists only), workflow_submodule_deps.py and a new tests/gates/test_gate_workflow_submodule_deps.py placed by `npm run shard:place -- quality-pytest`.
+    (ticked) 2026-12-12T09:33:24Z by d778be9d: commit:a0468ae300 registered private/ai-lab (.gitmodules and the three lists) and commit:1b191ecf3b pinned the gitlink at the seed commit; accept test_gitx.py -q rc=0 (37 passed) 2026-12-12
+- [x] SF3 [writer] Every workflow job that inits submodules scopes its App token to ai-lab only in the jobs on an allow-list in workflow_submodule_deps.py (quality-ai-lab, AI Scenarios, quality-submodule-branches and the jobs whose gates read private/ai-lab); every other job that inits submodules skips ai-lab explicitly, and the gate reds on an ai-lab token in a job off the list. Depends on: SF2. Owns: .github/workflows/*.yml (checkout steps and token lists only), workflow_submodule_deps.py and a new tests/gates/test_gate_workflow_submodule_deps.py placed by `npm run shard:place -- quality-pytest`.
   Red-first: a workflow fixture granting ai-lab to an unlisted job fails, and a listed job whose token lacks ai-lab fails. Accept: `python3 -m pytest .ci/rediacc_ci/tests/gates/test_gate_workflow_submodule_deps.py -q` rc 0 and `npm run ci -- --only check:ci-workflow-submodule-deps` rc 0
+    (ticked) 2026-12-12T09:33:26Z by d778be9d: commit:5ba10613ef scoped private/ai-lab to an allow-list of jobs; accept test_gate_workflow_submodule_deps.py -q rc=0 (13 passed) and npm run ci -- --only check:ci-workflow-submodule-deps rc=0 2026-12-12
 - [x] SF4 [writer] The `quality-ai-lab` lane in ci-quality.yml mirroring `quality-account`, and the gate `check:ci-ai-lab` (scripts/gates/check-ai-lab.ts) running ai-lab's own lint, format check, typecheck and vitest, with its contract, controls and generated outputs. Depends on: SF2. Owns: ci-quality.yml (the new job), check-ai-lab.ts, the gen:gates outputs, private/ai-lab tool configs.
   Red-first: the selftest plants a lint error and a type error in a scratch copy and the gate exits non-zero; an empty ai-lab tree is CANNOT RUN, never green. Accept: `npm run ci -- --only check:ci-ai-lab` rc 0 and `npm run gen:gates -- --check` rc 0
     (ticked) 2026-12-09T17:09:59Z by d778be9d: commit:837ea5a1c6 check:ci-ai-lab rc=0 (lint, format, typecheck, test PASS); lane .github/workflows/ci-quality.yml:3453
 - [ ] SF5 [writer] The repo-wide gates reach ai-lab (R4): prose style keeps private/ai-lab in its corpus (the private/ exclusion narrowed), pins.json `submodules.scanned` gains private/ai-lab, and the lockfile, npmrc and tracked-credentials gates scan its files. Depends on: SF2. Owns: prose-style-rules.json, pins.json (the submodules block), the scope lists of those gates.
   Red-first: a planted secret-shaped token and a first-person sentence under private/ai-lab each turn their gate red. Accept: `npm run ci -- --only check:ci-prose-style,check:ci-tracked-credentials,check:ci-lockfile,check:ci-npmrc,check:ci-pin-registry` rc 0
 
-### Wave 0b: content, pins and the English-only list
+### Phase Wave 0b: content, pins and the English-only list
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [ ] SF6 [writer] Import the prototype zip (path and sha256 in Context 8) into private/ai-lab as sim/, results/, studies/ and discovery/ with PROVENANCE.md, drop `__pycache__`, make src/repo.ts resolve the console as `../..`, and record the loaded packages/shared/dist hash in every result row. The imported corpus enters the prose baseline once. Depends on: SF4, SF5. Owns: private/ai-lab/**.
   Red-first: the echo run from a checkout outside /home/developer/console fails today on the absolute import. Accept: `cd private/ai-lab && npx tsx sim/src/run.ts --model echo --scenarios all` rc 0 and `npm run ci -- --only check:ci-ai-lab` rc 0
@@ -88,7 +94,9 @@ Facts re-read 2026-12-06 in /home/developer/console on branch 1121-1. A writer r
   Red-first: with the entry removed and no locale copies, the freshness gate fails naming the post. Accept: `npm run ci -- --only check:ci-i18n-www-translation-freshness,check:ci-i18n-www-content,check:ci-content-quality` rc 0
     (ticked) 2026-12-08T11:50:05Z by d778be9d: Kubernetes fork post in all 13 locale folders and its English-only entry removed 3ec9ff8545 (grep count 0); accept: npm run ci -- --only check:ci-i18n-www-translation-freshness,check:ci-i18n-www-content,check:ci-content-quality rc=0 (3 gates ok)
 
-### Wave 0c: the suite and the baseline
+### Phase Wave 0c: the suite and the baseline
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [ ] SF9 [writer] The hold-out and paraphrase sets (D-29): private/ai-lab/scenarios/holdout/ seeded from a fixed split of studies/rdc-study/eval-set.jsonl, a loader that refuses a hold-out id in any overlay or `--scenarios` tuning run, and two to three paraphrases per core workflow. Depends on: SF6. Owns: private/ai-lab/scenarios/**, private/ai-lab/sim/src/scenarios*.ts.
   Red-first: a tuning run naming a hold-out id exits non-zero. Accept: `cd private/ai-lab && npx vitest run sim/src/__tests__/holdout.test.ts` rc 0

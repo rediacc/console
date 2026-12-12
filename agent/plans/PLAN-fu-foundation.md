@@ -45,6 +45,9 @@ Every line below was re-read in /home/developer/console on 2026-12-07.
 - No `private/renet/pkg/orgpolicy`, `private/renet/pkg/changeresult`, `private/renet/pkg/router/claims.go` (FS5 creates it) or `private/account/src/routes/machine-reports.ts` exists today.
 
 ## Boxes
+### Phase 1: the boxes
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 For every writer box the failing test and its fix land in one commit, with the red run quoted in the commit body; no red-only commit is pushed.
 

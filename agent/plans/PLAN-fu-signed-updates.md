@@ -27,6 +27,9 @@ Every line below was re-read in /home/developer/console on 2026-12-07.
 - The edge smoke after a deploy is `PYTHONPATH=.ci python3 -m rediacc_ci.deploy.verify_edge_endpoints` (the cd-release-edge.yml step), which needs `VERSION` set.
 
 ## Boxes
+### Phase 1: the boxes
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [ ] UM1 [writer] Verify a detached manifest signature against a pinned key; trust a binary hash only from a verified manifest; follow only https redirects, with a hop limit (packages/cli/src/services/update/updater.ts:33-42, :357-377, :460-477).
   Depends on: PLAN-post-quantum.md#PQ2.

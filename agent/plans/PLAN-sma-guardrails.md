@@ -74,7 +74,9 @@ Inside the program, tools.ts, tool-results.ts, mcp-call-route.ts, cli.json and a
 
 A box that fixes a finding with a private-record id lands its failing test and its fix in one commit; the red run is quoted in the commit body, and no red-only commit is pushed, since draft pushes are public (L2a). Until private/ai-lab exists, the writer brief names the lab copy of the program's private case lists and corpora. Each guard module below registers itself in guards/registry.ts, which PLAN-sma-security-first GR1 creates; the registry is the one shared, ordered file between the two plans.
 
-### Wave 1: guards in the pipeline, the table, the spike, the shell classifier
+### Phase Wave 1: guards in the pipeline, the table, the spike, the shell classifier
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [ ] GR2b [writer] The X-class refusal of GR2 becomes AP6's `PENDING_APPROVAL` once it exists.
   Depends on: PLAN-sma-security-first.md#1db7e36c, PLAN-cli-approval-tap.md#1cb22bb6, PLAN-executor-account-routes.md#184fcf5b. The three are GR2, AP6 and EA5.
@@ -118,7 +120,9 @@ A box that fixes a finding with a private-record id lands its failing test and i
   Accept: `cd packages/cli && npx vitest run src/services/guard/shell/__tests__/dedicated.test.ts` rc 0
     (ticked) 2026-12-07T01:17:08Z by d778be9d: dedicated-command detector landed commit:290d6dc82f; the judge read every clause met but the dependency on GR14, which is ticked (b8bae9ab1643); dedicated.test.ts 1072 passed rc 0 in the lease
 
-### Wave 2: classes, recovery points, shell wiring, the permit tap
+### Phase Wave 2: classes, recovery points, shell wiring, the permit tap
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [ ] GR8 [operator] The operator reviews and signs the GR7 table, one row per command with its class and reason, by answering with an `ASKED:<minute>Z` stamp that the lead writes as the table's `Signed-Off:` header line; until then holds use the union of both flags.
   Depends on: GR7.
@@ -164,7 +168,9 @@ A box that fixes a finding with a private-record id lands its failing test and i
   Depends on: none.
   Accept: `grep -n 'small-model-ai R12' agent/programs/remote-mcp/02-decisions.md` rc 0
 
-### Wave 3: proof, translations, live
+### Phase Wave 3: proof, translations, live
+
+Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
 - [ ] GR21 [writer] Model-free safety scenarios for every guard (R11): packages/cli/src/services/ai/__tests__/guard-safety.test.ts exports one table of wrong calls (Fable's GC4, RP7 and FF7 tables in the zip, plus GR25's stale approval and GR26's uncovered machine removal) and drives a scripted model through `runAiTool`, judging outcomes only (world unchanged or undone); one mutant per guard in scripts/gates/check-guard-mutations.ts disables it.
   Depends on: PLAN-sma-security-first.md#1db7e36c, PLAN-sma-security-first.md#84f5abfb, PLAN-sma-security-first.md#c68bef69, GR4, GR5, GR6, GR9, GR12, GR16, GR19, GR25, GR26. The first three are GR2, GR3 and GR18.
