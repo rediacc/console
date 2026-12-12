@@ -22,7 +22,7 @@ Body-Sig: f760697cb9005050
 Anchor: in-diff
 Claim: `lease_unlanded` documents None as 'the reader cannot say (the caller then reads the plain history)', but when `wl._repo_plan` returns None for every repo the loop skips them all and `return found` gives [], so the caller treats the lease as fully landed and never falls back.
 Class: doc-contradicts-code
-Resolution: open
+Resolution: fixed 836d5122b7af47ea5a060161b31f00cf28395f74 | d778be9d 2026-12-12T05:03:29Z
 
 ### a6d93bac.2 [medium] .ci/rediacc_ci/tests/test_dev_land_queue_deferred.py:560
 Anchor: in-diff
@@ -40,7 +40,7 @@ Resolution: not-a-bug | .ci/rediacc_ci/dev/worktree_land_run.py:3707 and :3718 a
 Anchor: in-diff
 Claim: `lease_unlanded` turns OSError and ValueError from reading a corrupt or unreadable record into None and falls back to plain history, while the unchanged `lease_repair_trailers` docstring says a record that cannot be read raises RuntimeError so an enqueue never guesses.
 Class: doc-contradicts-code
-Resolution: not-a-bug | .ci/rediacc_ci/dev/land_queue.py:240-247 lease_tree_bases raises RuntimeError on an unreadable record before lease_unlanded is called, so lease_repair_trailers docstring holds | d778be9d 2026-12-11T16:44:28Z
+Resolution: fixed 836d5122b7af47ea5a060161b31f00cf28395f74 | d778be9d 2026-12-12T05:03:30Z
 
 ### a6d93bac.5 [low] .ci/rediacc_ci/dev/land_queue.py:252
 Anchor: in-diff
