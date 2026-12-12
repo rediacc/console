@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-11T16:50:27.162Z",
+  "generatedAt": "2026-12-12T09:48:35.895Z",
   "legs": [
     {
       "index": 1,
@@ -552,6 +552,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_review_prompt_stdin.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_review_two_trees.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_scratch.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_session_start_cache.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_stop_speed_gh.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_subagent_ticks_resume.py",
         "pytest:.claude/rediacc_hooks/tests/test_writer_commit_verbs.py",
