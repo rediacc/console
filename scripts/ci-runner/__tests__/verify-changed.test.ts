@@ -311,6 +311,7 @@ check(
   const hooks = {
     scripts: Object.keys(texts),
     read: (p: string): string => texts[p] ?? "",
+    tests: [".claude/rediacc_hooks/tests/test_wl_named_elsewhere.py"],
   };
   const hookFs = (p: string): boolean => p in texts || p.endsWith(".py");
   const scriptStep = (files: string[]) =>
@@ -350,6 +351,10 @@ check(
       orphan.label.includes("directory"),
   );
   check(
+    "hook scripts: a module with a pytest-root test named after it takes no directory fallback (the pytest step runs that test)",
+    scriptStep([`${HOOKS}/wl_named_elsewhere.py`]) === undefined,
+  );
+  check(
     "hook scripts: a file outside the hook trees, a pytest-root test and a non-Python file plan no script",
     scriptStep([".ci/rediacc_ci/dev/land_queue.py"]) === undefined &&
       scriptStep([".claude/rediacc_hooks/tests/test_wl_starve.py"]) === undefined &&
@@ -369,7 +374,7 @@ check(
   check(
     "narrow pytest: .ci/rediacc_ci/dev/<stem>.py runs test_dev_<stem>*.py by name",
     got.kind === "files" &&
-      JSON.stringify(got.files) ===
+      JSON.stringify([...got.files].sort()) ===
         JSON.stringify([`${T}/test_dev_land_queue.py`, `${T}/test_dev_land_queue_drain.py`]) &&
       got.why[`${T}/test_dev_land_queue.py`] === `named after ${mod}`,
   );

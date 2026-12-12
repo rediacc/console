@@ -2,10 +2,12 @@
 /**
  * `npx tsx scripts/ci-runner/verify-changed.ts --changed [--base <ref>] [--timeout <s>] [--dry-run]`: the one verify command for a unit of work.
  *
- * WHY (agent/plans/PLAN-drain-throughput.md DT6, Design B). A writer used to assemble its own checks from three selectors and a typecheck, one command per step and several turns per unit. This maps the changed files to the four step kinds and runs them one after another (CPU stays low), one summary line per step, one exit code.
+ * WHY (agent/plans/PLAN-drain-throughput.md DT6, Design B). A writer used to assemble its own checks from three selectors and a typecheck, one command per step and several turns per unit. This maps the changed files to the five step kinds and runs them one after another (CPU stays low), one summary line per step, one exit code.
  *
  *   1. vitest: a changed `.ts`/`.tsx` file under a vitest package runs its sibling test (`__tests__/<name>.test.ts` or `<name>.test.ts`); a changed test runs itself; a file with no sibling falls back to `vitest related`.
  *   2. pytest: any changed `.py` runs the test files that import a changed file, import a module that imports it (one hop, never the transitive closure), or name it in their own literals; a changed test runs itself (`narrowPytest`). The import graph comes from `rediacc_ci.pytest_impact`'s map (run first so its cache is fresh), not a copy of its parser. Its own selection is the CI one and follows the transitive closure: one `.claude/hooks/stop` file reached 545 of 1292 test files through `wl_core`, which the CI selector calls FULL. Above PYTEST_CAP files the one-hop level is dropped; still above it the step says TOO BROAD, names the command to run, and is skipped. pytest runs through the repo's uv-tools pytest with the repo's addopts (`--dist loadgroup`) and `-n` workers; there is no `python3 -m pytest` fallback, since the system python has no pytest.
+ *      The tests named after a changed module run too (`ownTests`: `test_<stem>*.py`, and `test_<pkg>_<stem>*.py` for `.ci/rediacc_ci/<pkg>/<stem>.py`), since a test may reach its module only through a subprocess or a path the map cannot read.
+ *   2b. hook scripts: the colocated `test-*.py` control scripts under `.claude/hooks/` and `.claude/rediacc_hooks/` (outside its `tests/` pytest root) are run as subprocesses by test_hooks_delegates.py and check:ci-guard-mutations, never imported, so the pytest-impact map never lists them and a hook-only change once planned a pytest step that selected nothing (NOTHING RAN, lease d778be9d-1536). A changed script runs itself; a changed hook module runs its `test-<stem>.py`, the scripts that import it, and the scripts that name it; a module none of them reaches runs its directory's first scripts (`hookScriptsFor`). Each runs once under the toolchain python with a private TMPDIR, as test_hooks_delegates.py runs it.
  *   3. typecheck: one `tsc --noEmit` per touched project, through an incremental buildinfo in CACHE_DIR (typecheck-incremental.ts). A package-less file touches no project.
  *   4. gate: a changed `.ci/config/` file that a registered gate lists in its traced `paths` (scripts/ci-runner/gates.lock.json) runs that gate's registered `run` command, so a lease that only edits a gate's config is verified by the gate that reads it.
  *
@@ -43,6 +45,7 @@ const PROJECTS: readonly { dir: string; config: string }[] = [
 export type Step =
   | { kind: 'vitest'; label: string; cwd: string; args: string[] }
   | { kind: 'pytest'; label: string }
+  | { kind: 'script'; label: string; scripts: string[] }
   | { kind: 'typecheck'; label: string; config: string }
   | { kind: 'gate'; label: string; run: string };
 
@@ -68,15 +71,167 @@ export function siblingTest(file: string, exists: (p: string) => boolean): strin
   return [`${dir}/__tests__/${base}.test.ts`, `${dir}/${base}.test.ts`].find(exists);
 }
 
+/** The trees whose `test-*.py` control scripts run as subprocesses (test_hooks_delegates.py, check:ci-guard-mutations), never imported, so the pytest-impact map never lists them. */
+const HOOK_TREES = ['.claude/hooks/', '.claude/rediacc_hooks/'] as const;
+/** The pytest root inside the hook trees: its `test_*.py` files are in the pytest-impact map and run in the pytest step. */
+const HOOK_PYTEST_ROOT = '.claude/rediacc_hooks/tests/';
+const HOOK_SCRIPT_RE = /^test-[^/]+\.py$/;
+/** At most this many control scripts run in one step; the rest are counted in its label. */
+export const HOOK_SCRIPT_CAP = 20;
+/** A hook module no script imports, names or sits beside runs this many of its directory's scripts rather than none. */
+export const HOOK_FALLBACK_CAP = 4;
+
+/** The colocated control scripts of the hook trees and a reader for their text, so the planner can trace what each one imports. */
+export interface HookScripts {
+  scripts: readonly string[];
+  read: (p: string) => string;
+  /** The pytest-root tests (`.claude/rediacc_hooks/tests/test_*.py`): a module with a test named after it there is covered by the pytest step and takes no directory fallback. */
+  tests?: readonly string[];
+}
+
+function inHookTree(file: string): boolean {
+  return (
+    file.endsWith('.py') &&
+    HOOK_TREES.some((r) => file.startsWith(r)) &&
+    !file.startsWith(HOOK_PYTEST_ROOT)
+  );
+}
+
+/** Whether FILE is a colocated hook control script (`test-*.py` beside a hook or guard, outside the pytest root). */
+export function isHookScript(file: string): boolean {
+  return inHookTree(file) && HOOK_SCRIPT_RE.test(path.posix.basename(file));
+}
+
+/** Whether TEXT imports the module STEM (`import a.stem`, `import stem as s`, `from stem import x`, `from pkg import stem`). */
+export function importsStem(text: string, stem: string): boolean {
+  const last = (dotted: string): string =>
+    dotted
+      .trim()
+      .split(/\s+as\s+/)[0]
+      .split('.')
+      .pop() ?? '';
+  for (const m of text.matchAll(
+    /^[ \t]*(?:from[ \t]+([\w.]+)[ \t]+import[ \t]+\(?([^\n)#]*)|import[ \t]+([^\n#]+))/gm
+  )) {
+    if (m[3] !== undefined) {
+      if (m[3].split(',').some((part) => last(part) === stem)) return true;
+    } else if (last(m[1]) === stem || m[2].split(',').some((part) => last(part) === stem))
+      return true;
+  }
+  return false;
+}
+
+/**
+ * The control scripts a change set reaches, each with why: a changed script runs itself; a changed hook module runs its sibling `test-<stem>.py`, the scripts that import it, and the scripts that name it (`<stem>.py`, or the quoted stem when it is shaped like a name, as `literalNames` reads one).
+ * A hook module none of them reaches, and with no pytest-root test named after it, falls back to its own directory's scripts (HOOK_FALLBACK_CAP of them, by name), so a hook-only change never plans an empty floor. The whole selection is capped at HOOK_SCRIPT_CAP; `skipped` counts the rest.
+ */
+export function hookScriptsFor(
+  changed: readonly string[],
+  hooks: HookScripts
+): { scripts: string[]; why: Record<string, string>; skipped: number; fallback: string[] } {
+  const known = new Set(hooks.scripts);
+  const why = new Map<string, string>();
+  const fallback: string[] = [];
+  const texts = new Map<string, string>();
+  const text = (s: string): string => {
+    let t = texts.get(s);
+    if (t === undefined) {
+      t = hooks.read(s);
+      texts.set(s, t);
+    }
+    return t;
+  };
+  for (const file of [...changed].sort((a, b) => a.localeCompare(b))) {
+    if (!inHookTree(file)) continue;
+    if (isHookScript(file)) {
+      if (known.has(file)) why.set(file, 'changed script');
+      continue;
+    }
+    const dir = path.posix.dirname(file);
+    const stem = path.posix.basename(file).replace(/\.py$/, '');
+    const named = stem.length >= 6 && /[_-]/.test(stem);
+    let reached = 0;
+    for (const s of hooks.scripts) {
+      let reason: string | undefined;
+      if (s === `${dir}/test-${stem}.py`) reason = `own script of ${file}`;
+      else if (importsStem(text(s), stem)) reason = `imports ${file}`;
+      else if (
+        text(s).includes(`${stem}.py`) ||
+        (named && (text(s).includes(`"${stem}"`) || text(s).includes(`'${stem}'`)))
+      )
+        reason = `names ${file}`;
+      if (!reason) continue;
+      reached++;
+      if (!why.has(s)) why.set(s, reason);
+    }
+    if (reached > 0 || ownTests(file, hooks.tests ?? []).length > 0) continue;
+    const near = hooks.scripts
+      .filter((s) => path.posix.dirname(s) === dir)
+      .sort((a, b) => a.localeCompare(b))
+      .slice(0, HOOK_FALLBACK_CAP);
+    if (near.length > 0) fallback.push(file);
+    for (const s of near) if (!why.has(s)) why.set(s, `directory fallback for ${file}`);
+  }
+  const all = [...why.keys()].sort((a, b) => a.localeCompare(b));
+  const scripts = all.slice(0, HOOK_SCRIPT_CAP);
+  return {
+    scripts,
+    why: Object.fromEntries(scripts.map((s) => [s, why.get(s) ?? ''])),
+    skipped: all.length - scripts.length,
+    fallback,
+  };
+}
+
+/** Every colocated control script under the hook trees of ROOT (repo-relative, sorted), with a reader for its text. */
+export function hookScriptsIn(root: string = REPO_ROOT): HookScripts {
+  const scripts: string[] = [];
+  let tests: string[] = [];
+  try {
+    tests = fs
+      .readdirSync(path.join(root, HOOK_PYTEST_ROOT))
+      .filter((n) => /^test_.*\.py$/.test(n))
+      .map((n) => `${HOOK_PYTEST_ROOT}${n}`);
+  } catch {
+    // no pytest root: every unreached module takes the directory fallback
+  }
+  const walk = (rel: string): void => {
+    let entries: fs.Dirent[];
+    try {
+      entries = fs.readdirSync(path.join(root, rel), { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const e of entries) {
+      const child = `${rel}/${e.name}`;
+      if (e.isDirectory()) {
+        if (e.name !== '__pycache__' && `${child}/` !== HOOK_PYTEST_ROOT) walk(child);
+      } else if (e.isFile() && isHookScript(child)) scripts.push(child);
+    }
+  };
+  for (const tree of HOOK_TREES) walk(tree.replace(/\/$/, ''));
+  return {
+    scripts: scripts.sort((a, b) => a.localeCompare(b)),
+    tests,
+    read: (p) => {
+      try {
+        return fs.readFileSync(path.join(root, p), 'utf8');
+      } catch {
+        return '';
+      }
+    },
+  };
+}
+
 function put(map: Map<string, Set<string>>, key: string, value: string): void {
   map.set(key, (map.get(key) ?? new Set()).add(value));
 }
 
-/** The plan for a change set: vitest steps per package, one pytest step when a `.py` changed, one typecheck per touched project. */
+/** The plan for a change set: vitest steps per package, one pytest step when a `.py` changed, one step for the hook control scripts it reaches, one typecheck per touched project. */
 export function planSteps(
   changed: readonly string[],
   exists: (p: string) => boolean,
-  readers: GateReaders = new Map()
+  readers: GateReaders = new Map(),
+  hooks: HookScripts = { scripts: [], read: () => '' }
 ): Step[] {
   const steps: Step[] = [];
   const gates = new Set<string>();
@@ -116,6 +271,13 @@ export function planSteps(
       args: ['vitest', 'related', '--run', '--passWithNoTests', '--reporter=dot', ...files],
     });
   if (anyPy) steps.push({ kind: 'pytest', label: 'pytest (pytest_impact selection)' });
+  const hook = hookScriptsFor(changed, hooks);
+  if (hook.scripts.length > 0)
+    steps.push({
+      kind: 'script',
+      label: `hook scripts (${hook.scripts.length}${hook.skipped ? `, SKIPPED ${hook.skipped} past the cap ${HOOK_SCRIPT_CAP}` : ''}${hook.fallback.length ? `; directory fallback for ${hook.fallback.join(' ')}` : ''}): ${hook.scripts.map((s) => `${s} (${hook.why[s]})`).join(', ')}`,
+      scripts: hook.scripts,
+    });
   for (const config of [...touched].sort((a, b) => a.localeCompare(b)))
     steps.push({ kind: 'typecheck', label: `typecheck ${config}`, config });
   for (const run of [...gates].sort((a, b) => a.localeCompare(b)))
@@ -392,6 +554,64 @@ export function pytestCommand(
   return { cmd: bin, args: ['-q', '-n', String(n), ...files] };
 }
 
+/**
+ * The interpreter the hook control scripts run under: the uv-tools pytest venv's python (this tree's cache, else the main checkout's), the toolchain interpreter test_hooks_delegates.py runs them with (`sys.executable`), since a script may import a pytest-based fixture. No system-python fallback, as for pytest.
+ */
+export function hookPython(
+  root: string = REPO_ROOT,
+  exists: (p: string) => boolean = fs.existsSync
+): string | undefined {
+  const rel = path.join('.ci', 'cache', 'toolchain', 'uv-tools', 'pytest', 'bin', 'python');
+  const candidates = [path.join(root, rel)];
+  try {
+    const common = path.resolve(root, gitIn(root, ['rev-parse', '--git-common-dir']).trim());
+    candidates.push(path.join(path.dirname(common), rel));
+  } catch {
+    // not a git tree: the root's own cache is the only candidate
+  }
+  return candidates.find((c) => exists(c));
+}
+
+/** Runs each control script once, the way test_hooks_delegates.py does (no argv, a private TMPDIR, exit 0 to pass), one after another under the deadline; the first failure is the step's rc. */
+export function runHookScripts(
+  scripts: readonly string[],
+  deadline: number,
+  python: string | undefined = hookPython(),
+  run: typeof runBounded = runBounded
+): Omit<Result, 'label' | 'ms'> {
+  if (!python)
+    return {
+      rc: 1,
+      note: 'no repo python at .ci/cache/toolchain/uv-tools/pytest/bin/python; run `bash .ci/bootstrap.sh`',
+    };
+  const failed: string[] = [];
+  let rc = 0;
+  for (const script of scripts) {
+    const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-hook-script-'));
+    let r: { rc: number; timedOut: boolean };
+    try {
+      r = run(python, [script], REPO_ROOT, deadline, { TMPDIR: scratch });
+    } finally {
+      fs.rmSync(scratch, { recursive: true, force: true });
+    }
+    process.stdout.write(`  script rc=${r.rc} ${script}\n`);
+    if (r.timedOut)
+      return {
+        rc: NOT_FINISHED_RC,
+        notFinished: true,
+        note: `${script} passed the bound`,
+      };
+    if (r.rc !== 0) {
+      failed.push(script);
+      if (rc === 0) rc = r.rc;
+    }
+  }
+  return {
+    rc,
+    note: `${scripts.length} script(s)${failed.length ? `; failed: ${failed.join(' ')}` : ''}`,
+  };
+}
+
 /** The xdist worker count: the lease's own worker cap (lease_weight.py sets VITEST_MAX_WORKERS=4 in a lease), else 4. */
 function pytestWorkers(): number {
   const n = Number.parseInt(process.env.VITEST_MAX_WORKERS ?? '', 10);
@@ -411,6 +631,22 @@ export function literalNames(literal: string, file: string): boolean {
   if (lit === file || file.endsWith(`/${lit}`)) return true;
   const stem = path.posix.basename(file).replace(/\.[^.]+$/, '');
   return lit === stem && stem.length >= 6 && /[_-]/.test(stem);
+}
+
+/**
+ * The tests named after a module: `test_<stem>.py` and `test_<stem>_*.py`, and for `.ci/rediacc_ci/<pkg>/<stem>.py` also `test_<pkg>_<stem>.py` and `test_<pkg>_<stem>_*.py` (the `.ci/rediacc_ci/tests` naming, `test_dev_land_queue.py` for `dev/land_queue.py`).
+ * They run even when they reach the module only through a subprocess or a path the map cannot read.
+ */
+export function ownTests(file: string, tests: readonly string[]): string[] {
+  if (!file.endsWith('.py')) return [];
+  const stem = path.posix.basename(file).replace(/\.py$/, '');
+  if (stem === '__init__' || stem === 'conftest') return [];
+  const pkg = /^\.ci\/rediacc_ci\/([a-z0-9_]+)\/[^/]+\.py$/.exec(file)?.[1];
+  const names = [`test_${stem}`, ...(pkg ? [`test_${pkg}_${stem}`] : [])];
+  return tests.filter((t) => {
+    const b = path.posix.basename(t);
+    return names.some((n) => b === `${n}.py` || b.startsWith(`${n}_`));
+  });
 }
 
 export type Narrow =
@@ -445,6 +681,10 @@ export function narrowPytest(
     if (testSet.has(file)) {
       direct.set(file, 'changed test');
       continue;
+    }
+    for (const t of ownTests(file, tests)) {
+      if (!direct.has(t)) direct.set(t, `named after ${file}`);
+      reached.add(t);
     }
     const importers = Object.keys(facts).filter((m) => m !== file && importsOf(m).includes(file));
     const conftestDir =
@@ -482,10 +722,7 @@ export function narrowPytest(
     return pick(direct, 'direct importers only (one-hop level above the cap)');
   const [file, count] = [...perFile].sort((a, b) => b[1] - a[1])[0] ?? ['', direct.size];
   const stem = path.posix.basename(file).replace(/\.py$/, '');
-  const own = tests.filter((t) => {
-    const b = path.posix.basename(t);
-    return b === `test_${stem}.py` || b.startsWith(`test_${stem}_`);
-  });
+  const own = ownTests(file, tests);
   // Bounded level: the file's own tests first, then the direct importers in name order, the cap's worth.
   const ownSet = new Set(own);
   const rest = [...direct.keys()].filter((t) => !ownSet.has(t)).sort((a, b) => a.localeCompare(b));
@@ -493,9 +730,7 @@ export function narrowPytest(
   if (candidates.length === 0)
     return { kind: 'too-broad', count: Math.max(count, direct.size), file, own };
   const files = candidates.slice(0, cap);
-  const why = Object.fromEntries(
-    files.map((t) => [t, direct.get(t) ?? `named test_${stem}*.py`])
-  );
+  const why = Object.fromEntries(files.map((t) => [t, direct.get(t) ?? `named test_${stem}*.py`]));
   return {
     kind: 'files',
     files,
@@ -632,6 +867,7 @@ function execute(
       note: 'not started: bound reached',
     };
   if (step.kind === 'pytest') return runPytest(changed, deadline, base);
+  if (step.kind === 'script') return runHookScripts(step.scripts, deadline);
   let r: { rc: number; timedOut: boolean };
   if (step.kind === 'gate') r = runBounded('bash', ['-c', step.run], REPO_ROOT, deadline);
   else if (step.kind === 'vitest')
@@ -750,7 +986,8 @@ export function main(argv: string[]): number {
   const steps = planSteps(
     changed,
     (p) => fs.existsSync(path.join(REPO_ROOT, p)),
-    gateReaders(path.join(REPO_ROOT, 'scripts/ci-runner/gates.lock.json'))
+    gateReaders(path.join(REPO_ROOT, 'scripts/ci-runner/gates.lock.json')),
+    hookScriptsIn()
   );
   process.stdout.write(`verify: ${changed.length} changed file(s), ${steps.length} step(s)\n`);
   for (const f of changed) process.stdout.write(`  changed ${f}\n`);
