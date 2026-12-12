@@ -908,3 +908,15 @@ def test_review_2_a_dirty_path_with_odd_characters_is_kept_by_the_reason_parser(
         % (land_queue.land_preflight.DIRT_REASON)
     )
     assert land_queue.dirt_paths(why) == ["a+b.txt", "dir/x#1", "k=v.ts", "private/renet/go.sum"]
+
+
+def test_review_3_a_deferral_with_no_default_does_not_stand_the_block_down(
+    monkeypatch, tmp_path, common
+):
+    ask = _ask("[?] lease D-1 waits on QUEUE.md dirt, who owns it?")
+    assert len(_stop_with(monkeypatch, tmp_path, common, [ask])) == 1
+
+
+def test_review_4_a_lowercase_path_without_a_separator_is_kept():
+    why = "%s (justfile Makefile); nothing of it was picked" % land_queue.land_preflight.DIRT_REASON
+    assert land_queue.dirt_paths(why) == ["justfile", "Makefile"]

@@ -401,7 +401,7 @@ def dirt_paths(group):
 
 
 def asked_about(found, items, session_id, window_min=None, age_min=None):
-    """The subset of `found` (`dirt_deferred`) that an open deferral of this session (`items`, the worklist records; state `?`, owned by `session_id`) answers while its DEFAULT window is open: one whose text names every lease id of `found` as a whole word, or names every dirty path of `found`, stands the whole set down, because the operator has been asked about exactly this. A deferral past `window_min` minutes (its `upd` stamp, `age_min` reading it) answers nothing: its DEFAULT is due. Returns `[]` when no deferral answers."""
+    """The subset of `found` (`dirt_deferred`) that an open deferral of this session (`items`, the worklist records; state `?`, owned by `session_id`) answers while its DEFAULT window is open: one whose text carries a `DEFAULT:` and names every lease id of `found` as a whole word, or names every dirty path of `found`, stands the whole set down, because the operator has been asked about exactly this. A deferral past `window_min` minutes (its `upd` stamp, `age_min` reading it) answers nothing: its DEFAULT is due. Returns `[]` when no deferral answers."""
     if not found:
         return []
     if window_min is None:
@@ -419,6 +419,9 @@ def asked_about(found, items, session_id, window_min=None, age_min=None):
         if age is None or age >= window_min:
             continue
         text = " ".join(str(rec.get(k) or "") for k in ("text", "lastnote"))
+        # A deferral with no DEFAULT never executes, so it could only silence the block (review 21f0df86.1).
+        if not wl_core.DEFAULT_TOKEN.search(text):
+            continue
         words = set(re.findall(r"[\w./@-]+", text))
         if ids <= words or (paths and paths <= words):
             return list(found)
