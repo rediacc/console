@@ -67,22 +67,32 @@ describe('executeRdcCommand', () => {
     expect(result.duration_ms).toBe(142);
   });
 
-  it('returns success with null data for empty stdout', async () => {
+  it('returns success with the result envelope for empty stdout', async () => {
     setupExecFile({ stdout: '' });
 
     const result = await executeRdcCommand(['config', 'repositories'], baseOptions);
 
     expect(result.success).toBe(true);
-    expect(result.data).toBeNull();
+    // A finished command that printed nothing answers with its result envelope, not null.
+    expect(result.data).toMatchObject({
+      command: 'rdc config repositories',
+      outcome: 'ok',
+      exitCode: 0,
+    });
   });
 
-  it('returns success with null data for whitespace-only stdout', async () => {
+  it('returns success with the result envelope for whitespace-only stdout', async () => {
     setupExecFile({ stdout: '   \n  \n' });
 
     const result = await executeRdcCommand(['config', 'repositories'], baseOptions);
 
     expect(result.success).toBe(true);
-    expect(result.data).toBeNull();
+    // A finished command that printed nothing answers with its result envelope, not null.
+    expect(result.data).toMatchObject({
+      command: 'rdc config repositories',
+      outcome: 'ok',
+      exitCode: 0,
+    });
   });
 
   it('preserves warnings from the envelope', async () => {

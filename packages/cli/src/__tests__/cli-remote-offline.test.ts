@@ -196,6 +196,8 @@ describe('a remote config whose server is unreachable', () => {
       { mode: 0o600 }
     );
     const before = readFileSync(configFile(), 'utf8');
+    // The write sends a stored own SSH key, which a run without a terminal must consent to first; consent given, the refusal under test is the offline one.
+    process.env.RDC_ALLOW_STORED_KEY = '1';
     const run = await rdc('config', 'ssh', 'set', '--key', keyFile);
     expect(run.code).toBe(6);
     expect(run.errors).toContain(`Cannot save: config "${CONFIG}"`);

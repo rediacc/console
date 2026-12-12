@@ -518,6 +518,10 @@
             "type": "string",
             "description": "Machine name"
           },
+          "repo": {
+            "type": "string",
+            "description": "Back up only this repository (name or name:tag)"
+          },
           "background": {
             "description": "Start the job and return its job id at once instead of waiting for it.",
             "type": "boolean"
