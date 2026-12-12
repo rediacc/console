@@ -24,7 +24,7 @@ STOP = _REAL.parent
 _CI = _REAL.parents[3] / ".ci" / "rediacc_ci"
 ME = "cafe0000"
 SID = ME + "-0000-4000-8000-000000000000"
-FLOOR = 79
+FLOOR = 81
 
 
 def _by_file(name):
@@ -600,6 +600,33 @@ def case_never_land_bare():
     check(
         "R2: a bare --never hold without --by does not admit",
         refused(done, "cafe0000-1", "--by") or tail(done),
+        True,
+    )
+
+
+def case_never_land_bare_with_reason_and_retirement_evidence():
+    fx, _sha = _never_fx("never-bare-retired")
+    fx.hold("cafe0000-1", never=True)
+    item = fx.seed("land cafe0000-1", workers=["land:cafe0000-1"])
+    done = fx.tick(
+        item, "superseded, held never, exit 0 never-land:cafe0000-1 nocommit:no-tracked-change"
+    )
+    check(
+        "R2: a never hold with a written reason and no --by admits when the evidence names the retirement",
+        ticked(done) or tail(done),
+        True,
+    )
+
+
+def case_control_no_hold_still_refuses():
+    fx, _sha = _never_fx("never-no-hold")
+    item = fx.seed("land cafe0000-1", workers=["land:cafe0000-1"])
+    done = fx.tick(
+        item, "superseded, held never, exit 0 never-land:cafe0000-1 nocommit:no-tracked-change"
+    )
+    check(
+        "R2 control: a lease with no hold refuses even with retirement evidence",
+        refused(done, "cafe0000-1") or tail(done),
         True,
     )
 
@@ -1239,6 +1266,8 @@ CASES = [
     case_never_land_by_commit,
     case_never_land_by_plain_commit,
     case_never_land_bare,
+    case_never_land_bare_with_reason_and_retirement_evidence,
+    case_control_no_hold_still_refuses,
     case_never_land_no_token,
     case_never_land_supersedes,
     case_never_land_dropped,
