@@ -7649,6 +7649,55 @@ def test_teardown_leaves_a_pid_file_this_run_did_not_write_and_a_server_outside_
     assert "left alone" in out, out
 
 
+def _run_with_a_real_leg_server(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, *, kill: bool
+) -> tuple[subprocess.Popen[bytes], str]:
+    """A whole run whose external leg leaves a REAL process (a session leader, as `npx tsx` is) named in the account-server pid file. The world's teardown stop is the real `Host.stop_process_group` when `kill`, and a planted no-op when not. Returns the child and the run's output; the caller kills the child."""
+    child = subprocess.Popen(["sleep", "300"], start_new_session=True)
+    world = make_world(tmp_path)
+    _plant_leg_server(tmp_path, world, child.pid)
+    real = vm_check.Host()
+    monkeypatch.setattr(
+        world, "stop_process_group", lambda pid: real.stop_process_group(pid) if kill else ""
+    )
+    _rc, out, _receipt = run_areas(tmp_path, monkeypatch, world, {"multi-vm"})
+    return child, out
+
+
+def _gone(child: subprocess.Popen[bytes]) -> bool:
+    try:
+        child.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        return False
+    return True
+
+
+def test_the_account_server_an_external_leg_spawned_has_exited_when_the_drill_ends(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Regression gate (worklist #45f1e06a): the other teardown tests read the fake's `stopped_groups`. Here the leg's server is a real process and the assertion is that it has exited when the run returns. Red when the teardown stop is skipped (the planted-defect test below shows the child still running)."""
+    child, out = _run_with_a_real_leg_server(tmp_path, monkeypatch, kill=True)
+    try:
+        assert _gone(child), "the leg's server outlived the drill: " + out
+    finally:
+        with contextlib.suppress(ProcessLookupError):
+            os.killpg(child.pid, signal.SIGKILL)
+        child.wait(timeout=10)
+
+
+def test_a_teardown_that_skips_the_stop_leaves_the_leg_server_running_and_the_gate_sees_it(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Planted defect for the test above: with the teardown's stop skipped the real child is still running after the run, which is the state the gate asserts against."""
+    child, _out = _run_with_a_real_leg_server(tmp_path, monkeypatch, kill=False)
+    try:
+        assert not _gone(child)
+    finally:
+        with contextlib.suppress(ProcessLookupError):
+            os.killpg(child.pid, signal.SIGKILL)
+        child.wait(timeout=10)
+
+
 def test_host_stop_process_group_stops_a_real_session_and_its_grandchild(
     tmp_path: pathlib.Path,
 ) -> None:
