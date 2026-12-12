@@ -470,13 +470,11 @@ def queued_leases() -> tuple[set | None, str]:
 
 
 def land_drainer(root) -> bool:
-    """True when a land drainer lives (`wl_landqueue.live_entries_at`, one queue fold per stop); an unreadable queue is False."""
+    """True when a land drainer lives (`wl_landqueue.live_entries_at`, one queue fold per stop); an unreadable queue reads as no drainer."""
     import wl_landqueue
 
-    try:
-        got = wl_landqueue.live_entries_at(root)
-    except Exception:
-        return False
+    # live_entries_at answers None (and names the failure on stderr) for a queue it cannot read, so no handler is needed here.
+    got = wl_landqueue.live_entries_at(root)
     return bool(got and got[1])
 
 
