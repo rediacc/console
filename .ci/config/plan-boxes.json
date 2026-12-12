@@ -6317,19 +6317,19 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 4,
-      "done": 16,
+      "open": 2,
+      "done": 18,
       "open_sigs": [
-        "0f30f980",
         "114951f1",
-        "2f44fc06",
-        "40c6930d"
+        "2f44fc06"
       ],
       "done_sigs": [
+        "0f30f980",
         "203c921c",
         "2be92af1",
         "2e5d99e8",
         "38efe1b5",
+        "40c6930d",
         "4803406f",
         "4a4f83b3",
         "75d91648",

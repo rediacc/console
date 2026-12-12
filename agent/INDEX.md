@@ -723,7 +723,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-sync-docker-latest-tag-with-releases.md` | compacted | 61 | 0 | 0 | 4171 |
 | `agent/plans/PLAN-terms-region-notice.md` | proposed | 121 | 1 | 9 | 30404 |
 | `agent/plans/PLAN-test-advisor.md` | compacted | 39 | 0 | 0 | 2731 |
-| `agent/plans/PLAN-tested-on-bench.md` | approved | 338 | 4 | 16 | 48879 |
+| `agent/plans/PLAN-tested-on-bench.md` | approved | 340 | 2 | 18 | 49387 |
 | `agent/plans/PLAN-testing-surface-audit.md` | compacted | 38 | 0 | 0 | 3684 |
 | `agent/plans/PLAN-tick-tracking.md` | approved | 271 | 2 | 13 | 38278 |
 | `agent/plans/PLAN-tooling-code-reduction.md` | approved | 136 | 1 | 14 | 38935 |
