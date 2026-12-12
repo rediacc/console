@@ -330,8 +330,22 @@ def seg_intersect(p: str, q: str) -> str | None:
     return got
 
 
+_INTERSECT_MEMO: dict[tuple[str, str], str | None] = {}
+
+
 def path_intersect(p: str, q: str) -> str | None:
-    """A concrete path both globs match, or None. `**` spans zero or more whole segments; every other segment is matched by `seg_intersect`."""
+    """A concrete path both globs match, or None. `**` spans zero or more whole segments; every other segment is matched by `seg_intersect`.
+
+    A pure function of its two strings, so each pair is solved once per process: one stop on 2026-12-12 made 253,518 calls (20 s of the survey's box classification) over far fewer distinct pairs."""
+    key = (p, q)
+    if key in _INTERSECT_MEMO:
+        return _INTERSECT_MEMO[key]
+    got = _path_intersect(p, q)
+    _INTERSECT_MEMO[key] = got
+    return got
+
+
+def _path_intersect(p: str, q: str) -> str | None:
     sp = [s for s in p.split("/") if s]
     sq = [s for s in q.split("/") if s]
     memo: dict[tuple[int, int], list[str] | None] = {}

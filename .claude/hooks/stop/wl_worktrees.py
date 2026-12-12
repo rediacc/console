@@ -32,6 +32,7 @@ from typing import Any
 
 import wl_core as C
 import wl_leasehelp
+import wl_parallel
 import wl_roster
 import wl_scratch
 
@@ -1193,6 +1194,27 @@ def lands_it(record, session_id, role):
     return C.owned_by_me(str(record.get("owner") or "")[:8] or None, session_id)
 
 
+def _figures_ahead(mine, world, cache, pending, landing_branch):
+    """{lease id: (signature, figures)} for each lease of `mine` whose cached entry `survey` will not reuse, read at once (wl_parallel): each `figures` is a few read-only gits (`--no-optional-locks`), and fifteen leases in a row cost about 8 s of one stop on 2026-12-12.
+
+    Read ahead of `survey`'s loop, so a lease the loop then skips (held, parked, unknown) is read for nothing; the loop takes an answer only under the signature it computes itself and otherwise reads as before. A lease cut from the landing branch is left to the loop, whose tips come from `landing_tips` there."""
+    owed = []
+    for lease_id, record in mine:
+        repos = world["leases"].get(lease_id)
+        if not repos or (landing_branch and str(record.get("cut_from") or "") == landing_branch):
+            continue
+        pins = world["pins"].get(lease_id) or {}
+        sig = signature(repos, world["tips"], pins, pending)
+        entry = cache.get(lease_id) if isinstance(cache, dict) else None
+        if isinstance(entry, dict) and entry.get("sig") == sig and "paths" in entry:
+            continue
+        owed.append(
+            (lease_id, sig, (repos, world["tips"], pins, record.get("base") or {}, pending))
+        )
+    got = wl_parallel.map_ordered(figures, [args for _lid, _sig, args in owed])
+    return {lid: (sig, fig) for (lid, sig, _args), fig in zip(owed, got, strict=True)}
+
+
 def survey(root, session_id, items, live_fn, cache, role="", armed=None):
     """The stop's reading. `items` are the store's folded records, `live_fn` answers `live_work` when first needed, `cache` is what the last stop returned, `role` is this stop's tree role (wl_prscope.tree_role: `landing`, `development` or ""), and `armed` maps a lease id to the armed action covering it right now ({"item", "aid", "state"}; wl_checks.armed_lease_cover, agent/plans/PLAN-armed-actions.md Design 6).
 
@@ -1242,11 +1264,26 @@ def survey(root, session_id, items, live_fn, cache, role="", armed=None):
     landing = C.landing_record(pathlib.Path(root))
     landing_branch = landing["branch"] if landing else ""
     pending = pending_alive(world, root, live, leases, cwds)
+    # Each lease's holder and hold answered once, before the loop: the reads below (`_figures_ahead`) skip a held or parked lease exactly as the loop does, so neither spends a git status on one.
+    holders: dict[str, str] = {}
+    held_by: dict[str, tuple] = {}
+    if live is not None:
+        for lease_id, record in mine:
+            holders[lease_id] = _holder(lease_id, record, live, leases, cwds)
+            hold = world["holds"].get(lease_id)
+            if hold and not holders[lease_id]:
+                held_by[lease_id] = hold_check(hold, items, record)
+    skip = {lid for lid in holders if holders[lid] or (held_by.get(lid) or (None,))[0]}
+    ready = (
+        _figures_ahead([m for m in mine if m[0] not in skip], world, cache, pending, landing_branch)
+        if live is not None
+        else {}
+    )
     for lease_id, record in mine:
         if live is None:
             out["unknown"].append(lease_id)
             continue
-        if _holder(lease_id, record, live, leases, cwds):
+        if holders[lease_id]:
             out["held"].append(lease_id)
             continue
         raw_path = str(record.get("path") or "")
@@ -1259,7 +1296,7 @@ def survey(root, session_id, items, live_fn, cache, role="", armed=None):
                 )
         hold = world["holds"].get(lease_id)
         if hold:
-            found, why = hold_check(hold, items, record)
+            found, why = held_by[lease_id]
             if found:
                 state = found.get("state") if isinstance(found, dict) else ""
                 # A needs-decision or never hold is reported to the operator by its state, not hidden as an ordinary park.
@@ -1290,7 +1327,11 @@ def survey(root, session_id, items, live_fn, cache, role="", armed=None):
         entry = cache.get(lease_id) if isinstance(cache, dict) else None
         # An entry cached before `paths` existed is read again once, so its row can name its resolver classes.
         if not isinstance(entry, dict) or entry.get("sig") != sig or "paths" not in entry:
-            entry = figures(repos, tips, pins, record.get("base") or {}, pending)
+            ahead = ready.get(lease_id)
+            if ahead is not None and ahead[0] == sig:
+                entry = dict(ahead[1])
+            else:
+                entry = figures(repos, tips, pins, record.get("base") or {}, pending)
             if "doubt" in entry:
                 out["doubts"].append("%s: %s" % (lease_id, entry["doubt"]))
                 continue

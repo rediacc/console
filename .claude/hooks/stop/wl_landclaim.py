@@ -655,11 +655,17 @@ def audit(root, items, session_id, reader=None):
         return []
     r = reader if reader is not None else Reader(root)
     reopened = set()
+    # Each distinct lease id once, and the regex only where the id occurs as a substring at all, which it must for `_names_lease` to match: the same answer as every (open item, candidate) pair through the regex, which on 2026-12-12 was 2,703 open items times 945 candidates, 2.55 M regex searches and 540 s of one stop.
+    candidate_ids = list(dict.fromkeys(lid for _r, lid in candidates))
     for rec in items or ():
         if rec.get("state") in OPEN_STATES:
             reopened.update(bound_leases(rec))
             text = str(rec.get("text") or "")
-            reopened.update(lid for _r, lid in candidates if _names_lease(text, lid))
+            reopened.update(
+                lid
+                for lid in candidate_ids
+                if lid not in reopened and lid in text and _names_lease(text, lid)
+            )
     out = []
     seen = set()
     for rec, lease_id in candidates:

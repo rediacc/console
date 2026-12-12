@@ -31,6 +31,7 @@ import time
 import wl_ci
 import wl_core as C
 import wl_gh
+import wl_parallel
 
 # Fifteen minutes: a scheduled run lands at most a few times a day, and a red that is minutes old costs one stop of delay at worst.
 TTL_S = int(os.environ.get("WORKLIST_SCHED_RED_TTL_S", "900"))
@@ -372,6 +373,7 @@ def _fetch(root, owner, name, workflows, jobs_cache, now=None):
     now = time.time() if now is None else now
     rows = []
     new_jobs = {}
+    jobs_owed: list[tuple[dict, str]] = []
     registered = None
     for wf in workflows:
         runs = by_file.get(wf["file"], [])
@@ -427,11 +429,16 @@ def _fetch(root, owner, name, workflows, jobs_cache, now=None):
                 row["failed_jobs"] = list(jobs_cache[key])
                 new_jobs[key] = jobs_cache[key]
             else:
-                failed, jerr = _failed_jobs(root, owner, name, row["run_id"])
-                row["failed_jobs"] = failed
-                if not jerr:
-                    new_jobs[key] = failed
+                jobs_owed.append((row, key))
         rows.append(row)
+    # The uncached jobs reads are independent `gh` calls, made at once (wl_parallel; five in a row cost 14.6 s on 2026-12-12) and recorded in workflow order, so `new_jobs` and every row are what the one-at-a-time loop built. A return above discards them unread, as it discarded the serial loop's.
+    got = wl_parallel.map_ordered(
+        _failed_jobs, [(root, owner, name, row["run_id"]) for row, _key in jobs_owed]
+    )
+    for (row, key), (failed, jerr) in zip(jobs_owed, got, strict=True):
+        row["failed_jobs"] = failed
+        if not jerr:
+            new_jobs[key] = failed
     # Only the jobs of runs that are still somebody's newest red are kept: the map cannot grow without bound.
     return rows, "", new_jobs, undeclared_rows(by_file, {wf["file"] for wf in workflows})
 
