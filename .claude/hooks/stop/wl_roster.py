@@ -1099,6 +1099,10 @@ def roster(
             continue
         if w == QUEUE_WORKER:
             continue
+        if LH.is_land_worker(w) and land_staffed(root, w, recs):
+            # A `land:<lease>` WORKER IS NO AGENT: its work is committed in the lease and waits in the land queue. While the queue holds the lease (a pending or running entry with a drainer alive, wl_landqueue.live_entries_at, or the classify_items stamp for a deferral) it is staffed by that entry, so it reads covered, with no coverer to ping, rather than `unknown: no meta and not in the event`. In no live entry it falls through and stays unknown.
+            covered.extend((r["id"], w, "") for r in recs)
+            continue
         if w and (w in metas or w in live):
             coverer = covered_by(w)
             for r in recs:
@@ -2562,6 +2566,23 @@ def item_box_citations(text, entries, store):
         "report %s names box %s (%s, owed %s)" % (rid, sig, state, ",".join(halves) or "nothing")
         for sig, (rid, state, halves) in sorted(found.items())
     ]
+
+
+def land_staffed(root, worker, recs):
+    """True when every record of `recs` (leased to the `land:<lease>` `worker`) waits on a lease the land queue holds: stamped `land_waiting` by classify_items, or listed in a pending or running entry while a drainer lives (`wl_landqueue.live_entries_at`, one queue fold per stop). An unreadable queue (None) staffs nothing."""
+    lease_id = worker[len(LH.LAND_WORKER_PREFIX) :]
+    if all(r.get("land_waiting") for r in recs):
+        return True
+    try:
+        import wl_landqueue as LQ
+
+        got = LQ.live_entries_at(root)
+    except (ImportError, OSError, ValueError, RuntimeError):
+        return False
+    if not got:
+        return False
+    entries, drainer = got
+    return bool(drainer) and lease_id in (entries or {})
 
 
 def defect_rows(verdict):

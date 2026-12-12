@@ -1128,6 +1128,41 @@ def test_q3_a_lease_on_a_streaming_workflow_is_covered(wl):
     assert "wtest0001" not in v["status_due"], v["status_due"]
 
 
+# A `worker:land:<lease>` item waits in the land queue, so its lease in a live queue entry is staffed (the class sweep of the judge's STAFFING fix, wl_landqueue.live_entries_at); without the fix the roster read it `unknown: no meta and not in the event`.
+LAND_SNIPPET = VERDICT_SNIPPET.replace(
+    "v = R.roster(",
+    "import wl_landqueue as LQ\nLQ._LIVE_ENTRIES[str(C.project_root(C.project_start(ev)))] = ({'lease-x': (7, 'pending')}, DRAINER)\nv = R.roster(",
+)
+
+
+def land_verdict(fix, drainer: bool) -> dict:
+    snippet = LAND_SNIPPET.replace("DRAINER", repr(drainer))
+    proc = subprocess.run(
+        [sys.executable, "-c", snippet, str(wlfix.STOP_DIR)],
+        input=fix.event(),
+        capture_output=True,
+        text=True,
+        env=fix.stop_env(None),
+        check=False,
+    )
+    assert proc.returncode == 0, "the verdict snippet failed: %s" % proc.stderr[-800:]
+    return json.loads(proc.stdout)
+
+
+def test_q3l_a_lease_in_a_live_land_entry_is_covered_not_unknown(wl):
+    plant_lease(wl, "ld1", "land:lease-x")
+    v = land_verdict(wl, True)
+    assert v["unknown"] == [], v["unknown"]
+    assert ("ld1", "land:lease-x", "") in [tuple(c) for c in v["covered"]], v["covered"]
+    assert "land:lease-x" not in v["status_due"], v["status_due"]
+
+
+def test_q3m_control_a_land_lease_with_no_drainer_stays_unknown(wl):
+    plant_lease(wl, "ld1", "land:lease-x")
+    v = land_verdict(wl, False)
+    assert [tuple(u)[:2] for u in v["unknown"]] == [("ld1", "land:lease-x")], v["unknown"]
+
+
 def test_q3b_control_a_workflow_whose_agents_went_quiet_is_not_covered(wl):
     workflow_world(wl, 30)
     plant_lease(wl, "wf1", "wtest0001")
