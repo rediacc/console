@@ -92,7 +92,7 @@ export const MAJOR_MODES = ['refuse', 'allow-file', 'assisted'] as const;
 
 export interface PinSource {
   type: SourceType;
-  /** owner/repo, for github-release and github-tags. */
+  /** owner/repo, for github-release and github-tags; the model repository, for hf-file. */
   repo?: string;
   /** Release-tag prefix stripped to yield the pinned value (`cli-v`, `gopls/v`). */
   tagPrefix?: string;
@@ -100,7 +100,7 @@ export interface PinSource {
   package?: string;
   /** Module path, for go-list. */
   module?: string;
-  /** Image repository, for dockerhub and quay-tags. */
+  /** Image repository, for dockerhub and quay-tags; the path under ghcr.io, for ghcr-image. */
   image?: string;
   /** The image tag up to the build number, for ghcr-image (`server-cuda-b`): the tag is `<imageTagPrefix><N>`. */
   imageTagPrefix?: string;
@@ -335,10 +335,7 @@ export function registryProblems(raw: unknown): string[] {
           if (why) bad(`${at}.source.reason`, `source none ${why}`);
         }
         if (
-          (src.type === 'github-release' ||
-            src.type === 'github-tags' ||
-            src.type === 'ghcr-image' ||
-            src.type === 'hf-file') &&
+          (src.type === 'github-release' || src.type === 'github-tags' || src.type === 'hf-file') &&
           (typeof src.repo !== 'string' || !GH_REPO.test(src.repo))
         )
           bad(`${at}.source.repo`, `${String(src.type)} needs an owner/repo`);

@@ -2,22 +2,26 @@
  * The two upstream readers of the small-model-ai engine pins (PLAN-sma-foundation SF7): a ghcr
  * image source and a Hugging Face file source. Neither downloads a model or an image layer.
  *
- *   ghcr-image  The images of a project that tags a build per release (ggml-org/llama.cpp tags
- *               `b<N>` and publishes `ghcr.io/ggml-org/llama.cpp:server-cuda-b<N>`). The releases
- *               of `repo` named `<tagPrefix><N>` date each build; the image tag
- *               `<imageTagPrefix><N>` must exist in the registry, and its manifest digest (the
- *               sha256 of the manifest bytes the registry serves for that tag) is the pin. A build
- *               whose image is not pushed yet is skipped, never offered without its digest.
+ *   ghcr-image  The images of a project that tags a build number per image (ggml-org/llama.cpp
+ *               pushes `ghcr.io/ggml-org/llama.cpp:server-cuda-b<N>`). The candidates are read
+ *               from the registry itself: its tag list after the pinned tag (ghcr lists tags in
+ *               push order, so `last=<pinned tag>` answers what was pushed since), narrowed to
+ *               `<imageTagPrefix><N>` with N above the pinned one. Each candidate's manifest
+ *               digest (the sha256 of the manifest bytes the registry serves for that tag) is the
+ *               pin, and the index's own `org.opencontainers.image.created` annotation dates it.
+ *               GitHub releases are not read: llama.cpp pushes an image for a build that has no
+ *               release and marks every release a prerelease, so a release list named builds with
+ *               no image and missed the builds that had one, and the pin read `current` against
+ *               a registry several builds ahead (b13024 pinned, b13209 served, 2026-12-12).
  *   hf-file     One file of a Hugging Face model repository. The pinned value is the revision (a
  *               commit sha), the pinned hash is the sha256 the repository's tree records for the
  *               file (the LFS oid), read from the API without fetching the weights. The newest
  *               revision of `main` is the one candidate, dated by its commit.
  */
 import crypto from 'node:crypto';
-import { WK_GH_API_BASE } from '../../../../packages/shared/src/config/well-known.generated.js';
-import { NotCompared, UnreadableListing } from '../../upstream.js';
+import { UnreadableListing } from '../../upstream.js';
 import type { PinSource } from '../registry.js';
-import { byNewest, type Dated, newerThan, type Upstream } from './toolchain-upstream.js';
+import type { Dated, Upstream } from './toolchain-upstream.js';
 
 export const GHCR_BASE = 'https://ghcr.io/v2';
 export const HF_API = 'https://huggingface.co/api/models';
@@ -36,8 +40,13 @@ export const sha256Hex = (text: string): string =>
 export const ghcrManifestUrl = (image: string, tag: string): string =>
   `${GHCR_BASE}/${image}/manifests/${tag}`;
 
-const releasesUrl = (repo: string): string =>
-  `${WK_GH_API_BASE}/repos/${repo}/releases?per_page=50`;
+/** One page of the registry's tag list, in push order, after the tag `last`. */
+export const ghcrTagsUrl = (image: string, last: string): string =>
+  `${GHCR_BASE}/${image}/tags/list?n=${TAG_PAGE}&last=${encodeURIComponent(last)}`;
+
+/** Tags per tag-list page, and the most pages read in one inspection. */
+const TAG_PAGE = 1000;
+const MAX_PAGES = 10;
 
 function need(s: PinSource, ...keys: Array<keyof PinSource>): void {
   for (const k of keys)
@@ -45,44 +54,58 @@ function need(s: PinSource, ...keys: Array<keyof PinSource>): void {
       throw new UnreadableListing(`a ${s.type} source needs \`${k}\` in the registry`);
 }
 
-/** Builds of `source.image` newer than `current`, newest first, each with its manifest digest. */
+const escapeRe = (t: string): string => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** The instant an image index or manifest says it was created, or null when it says nothing. */
+function createdMs(body: string): number | null {
+  try {
+    const at = (JSON.parse(body) as { annotations?: Record<string, unknown> }).annotations?.[
+      'org.opencontainers.image.created'
+    ];
+    const ms = typeof at === 'string' ? Date.parse(at) : Number.NaN;
+    return Number.isNaN(ms) ? null : ms;
+  } catch {
+    throw new UnreadableListing('the manifest is not JSON');
+  }
+}
+
+/** Builds of `source.image` newer than `current`, newest first, each with its manifest digest and creation date. */
 export async function ghcrImageReleases(
   up: Upstream,
   source: PinSource,
   who: string,
   current: string | null
 ): Promise<AiFound[]> {
-  need(source, 'image', 'repo', 'imageTagPrefix');
-  const { image, repo, imageTagPrefix } = source as Required<PinSource>;
-  const prefix = source.tagPrefix ?? '';
-  const raw = await up.json(releasesUrl(repo), who);
-  if (!Array.isArray(raw)) throw new UnreadableListing('the response is not a release list');
-  const builds: Dated[] = [];
-  for (const r of raw as Array<{
-    tag_name?: string;
-    published_at?: string;
-    draft?: boolean;
-    prerelease?: boolean;
-  } | null>) {
-    const tag = r?.tag_name ?? '';
-    if (!r || r.draft || r.prerelease || !tag.startsWith(prefix)) continue;
-    const n = tag.slice(prefix.length);
-    if (!/^\d+$/.test(n)) continue;
-    builds.push({ version: n, publishedMs: r.published_at ? Date.parse(r.published_at) : null });
-  }
-  if (builds.length === 0)
-    throw new UnreadableListing(`no release of ${repo} is tagged ${prefix}<number>`);
-  const out: AiFound[] = [];
-  for (const b of newerThan(byNewest(builds), current).slice(0, CANDIDATES)) {
-    const tag = `${imageTagPrefix}${b.version}`;
-    let body: string;
-    try {
-      body = await up.text(ghcrManifestUrl(image, tag), who);
-    } catch (err) {
-      if (err instanceof NotCompared) continue;
-      throw err;
+  need(source, 'image', 'imageTagPrefix');
+  const { image, imageTagPrefix } = source as Required<PinSource>;
+  if (current === null || !/^\d+$/.test(current))
+    throw new UnreadableListing(
+      `the pinned build \`${current ?? ''}\` is not a number, so the tags pushed after it cannot be listed`
+    );
+  const own = new RegExp(`^${escapeRe(imageTagPrefix)}(\\d+)$`);
+  const seen = new Set<string>();
+  let last = `${imageTagPrefix}${current}`;
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const raw = (await up.json(ghcrTagsUrl(image, last), who)) as { tags?: unknown } | null;
+    if (!raw || !Array.isArray(raw.tags))
+      throw new UnreadableListing(`${image}: the tag list has no \`tags\` array`);
+    const tags = raw.tags.filter((t): t is string => typeof t === 'string');
+    for (const t of tags) {
+      const n = own.exec(t)?.[1];
+      if (n !== undefined && Number(n) > Number(current)) seen.add(n);
     }
-    out.push({ ...b, digests: new Map([[tag, sha256Hex(body)]]) });
+    if (tags.length < TAG_PAGE) break;
+    last = tags[tags.length - 1] as string;
+  }
+  const out: AiFound[] = [];
+  for (const n of [...seen].sort((x, y) => Number(y) - Number(x)).slice(0, CANDIDATES)) {
+    const tag = `${imageTagPrefix}${n}`;
+    const body = await up.text(ghcrManifestUrl(image, tag), who);
+    out.push({
+      version: n,
+      publishedMs: createdMs(body),
+      digests: new Map([[tag, sha256Hex(body)]]),
+    });
   }
   return out;
 }

@@ -490,8 +490,6 @@ async function build(mutant: ToolchainMutant | null): Promise<ControlCase[]> {
       source: {
         type: 'ghcr-image',
         image: IMG,
-        repo: IMG,
-        tagPrefix: 'b',
         imageTagPrefix: 'server-cuda-b',
       },
       safety: { mode: 'release-age', major: 'assisted' },
@@ -533,30 +531,48 @@ async function build(mutant: ToolchainMutant | null): Promise<ControlCase[]> {
         },
       ],
     };
-    const MANIFEST = '{"schemaVersion":2,"manifests":[]}\n';
-    const ghcrAnswers = (have: boolean): Record<string, string | object> => ({
-      [`${GH}/repos/${IMG}/releases?per_page=50`]: [
-        release('b101', '2026-12-02T00:00:00Z'),
-        release('b100', '2026-12-01T00:00:00Z'),
-      ],
-      ...(have ? { [`https://ghcr.io/v2/${IMG}/manifests/server-cuda-b101`]: MANIFEST } : {}),
+    const index = (created: string | null): string =>
+      `${JSON.stringify({
+        schemaVersion: 2,
+        manifests: [],
+        ...(created ? { annotations: { 'org.opencontainers.image.created': created } } : {}),
+      })}\n`;
+    const MANIFEST = index('2026-12-02T06:00:00Z');
+    const TAGS = `https://ghcr.io/v2/${IMG}/tags/list?n=1000`;
+    // The registry lists tags in push order after `last`: other variants, an older build pushed late,
+    // and two newer server-cuda builds, b103 with no `created` annotation. No GitHub release is read.
+    const ghcrAnswers = (
+      extra: Record<string, string | object> = {}
+    ): Record<string, string | object> => ({
+      [`${TAGS}&last=server-cuda-b100`]: {
+        tags: [
+          'full-cuda-b100',
+          'server-cuda-b99',
+          'server-cuda-b101',
+          'light-b101',
+          'server-cuda-b103',
+        ],
+      },
+      [`https://ghcr.io/v2/${IMG}/manifests/server-cuda-b101`]: MANIFEST,
+      [`https://ghcr.io/v2/${IMG}/manifests/server-cuda-b103`]: index(null),
+      ...extra,
     });
     const aiCtx = (root: string) => ctxOf(root);
-    const gi = await createToolchainDriver(stubUpstream(ghcrAnswers(true)), mutant).inspect(
+    const gi = await createToolchainDriver(stubUpstream(ghcrAnswers()), mutant).inspect(
       ghcrEntry,
       aiCtx(aiTree())
     );
     add(
-      'ghcr-image: the build newer than the pinned one is offered, dated by its GitHub release',
+      'ghcr-image: the builds pushed after the pinned tag are offered newest first, each dated by its index created annotation (none when it has none); an older build and other variants are not',
       gi.current === '100' &&
-        gi.releases.length === 1 &&
-        gi.releases[0].version === '101' &&
-        gi.releases[0].publishedMs === Date.parse('2026-12-02T00:00:00Z'),
+        gi.releases.map((r) => r.version).join(',') === '103,101' &&
+        gi.releases[0].publishedMs === null &&
+        gi.releases[1].publishedMs === Date.parse('2026-12-02T06:00:00Z'),
       JSON.stringify(gi)
     );
-    const gp = await createToolchainDriver(stubUpstream(ghcrAnswers(true)), mutant).plan(
+    const gp = await createToolchainDriver(stubUpstream(ghcrAnswers()), mutant).plan(
       ghcrEntry,
-      gi.releases[0],
+      gi.releases[1],
       aiCtx(aiTree())
     );
     add(
@@ -565,14 +581,45 @@ async function build(mutant: ToolchainMutant | null): Promise<ControlCase[]> {
         `image: ghcr.io/${IMG}:server-cuda-b101@sha256:${sha(MANIFEST)}\n`,
       textOf(gp, COMPOSE)
     );
-    const gn = await createToolchainDriver(stubUpstream(ghcrAnswers(false)), mutant).inspect(
-      ghcrEntry,
-      aiCtx(aiTree())
-    );
+    const fullPage = Array.from({ length: 1000 }, (_, i) => `light-b${i}`);
+    const gm = await createToolchainDriver(
+      stubUpstream(
+        ghcrAnswers({
+          [`${TAGS}&last=server-cuda-b100`]: { tags: fullPage },
+          [`${TAGS}&last=light-b999`]: { tags: ['server-cuda-b101'] },
+        })
+      ),
+      mutant
+    ).inspect(ghcrEntry, aiCtx(aiTree()));
     add(
-      'ghcr-image: a build whose image is not pushed yet is skipped, never offered without its digest',
+      'ghcr-image: a full tag-list page is followed from its last tag, so a build on the second page is offered',
+      gm.releases.map((r) => r.version).join(',') === '101',
+      JSON.stringify(gm)
+    );
+    const gn = await createToolchainDriver(
+      stubUpstream(
+        ghcrAnswers({ [`${TAGS}&last=server-cuda-b100`]: { tags: ['full-cuda-b101'] } })
+      ),
+      mutant
+    ).inspect(ghcrEntry, aiCtx(aiTree()));
+    add(
+      'ghcr-image: a build with no image of the pinned variant is never offered',
       gn.releases.length === 0,
       JSON.stringify(gn)
+    );
+    let noList = '';
+    try {
+      await createToolchainDriver(
+        stubUpstream(ghcrAnswers({ [`${TAGS}&last=server-cuda-b100`]: { errors: [] } })),
+        mutant
+      ).inspect(ghcrEntry, aiCtx(aiTree()));
+    } catch (err) {
+      noList = (err as Error).message;
+    }
+    add(
+      'ghcr-image: a tag list with no tags array is refused, never read as current',
+      noList.includes('no `tags` array'),
+      noList || 'inspect returned'
     );
     const HF = 'https://huggingface.co/api/models/fixture/gemma-GGUF';
     const newRev = hex('d', 40);
@@ -625,9 +672,7 @@ async function build(mutant: ToolchainMutant | null): Promise<ControlCase[]> {
     };
     add(
       'registry: a ghcr-image source without imageTagPrefix and an hf-file source without file are refused',
-      wholeReg({ type: 'ghcr-image', image: IMG, repo: IMG }).some((p) =>
-        p.includes('imageTagPrefix')
-      ) &&
+      wholeReg({ type: 'ghcr-image', image: IMG }).some((p) => p.includes('imageTagPrefix')) &&
         wholeReg({ type: 'hf-file', repo: 'fixture/gemma-GGUF' }).some((p) => p.includes('file')),
       'no problem named the missing field'
     );

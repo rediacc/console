@@ -6272,6 +6272,162 @@
       ],
       "derive": [],
       "literals": []
+    },
+    {
+      "id": "image:llama-cpp-server",
+      "kind": "leaf",
+      "name": "llama.cpp server image (CUDA build) of the ai-lab engine, by build tag and manifest digest",
+      "driver": "toolchain",
+      "source": {
+        "type": "ghcr-image",
+        "image": "ggml-org/llama.cpp",
+        "imageTagPrefix": "server-cuda-b"
+      },
+      "safety": {
+        "mode": "release-age",
+        "major": "assisted"
+      },
+      "holds": [],
+      "gates": [
+        "check:ci-pin-registry",
+        "check:ci-pin-freshness"
+      ],
+      "sites": [
+        {
+          "repo": "private/ai-lab",
+          "file": "engine/compose.yml",
+          "role": "version",
+          "match": "^[ \\t]+image: ghcr\\.io/ggml-org/llama\\.cpp:server-cuda-b(?<value>\\d+)@sha256:[0-9a-f]{64}$",
+          "expect": 1
+        },
+        {
+          "repo": "private/ai-lab",
+          "file": "engine/compose.yml",
+          "role": "sha256:image",
+          "match": "^[ \\t]+image: ghcr\\.io/ggml-org/llama\\.cpp:server-cuda-b\\d+@sha256:(?<value>[0-9a-f]{64})$",
+          "asset": "server-cuda-b{version}",
+          "expect": 1
+        }
+      ],
+      "derive": [],
+      "literals": []
+    },
+    {
+      "id": "model:gemma-4-12b-qat",
+      "kind": "leaf",
+      "name": "Gemma 4 12B QAT Q4_0 GGUF of the ai-lab engine (the publisher's file)",
+      "driver": "toolchain",
+      "source": {
+        "type": "hf-file",
+        "repo": "google/gemma-4-12B-it-qat-q4_0-gguf",
+        "file": "gemma-4-12b-it-qat-q4_0.gguf"
+      },
+      "safety": {
+        "mode": "release-age",
+        "major": "assisted"
+      },
+      "holds": [],
+      "gates": [
+        "check:ci-pin-registry",
+        "check:ci-pin-freshness"
+      ],
+      "sites": [
+        {
+          "repo": "private/ai-lab",
+          "file": "engine/models.env",
+          "role": "version",
+          "env": "GEMMA_QAT_REVISION",
+          "expect": 1
+        },
+        {
+          "repo": "private/ai-lab",
+          "file": "engine/models.env",
+          "role": "sha256:file",
+          "env": "GEMMA_QAT_SHA256",
+          "asset": "gemma-4-12b-it-qat-q4_0.gguf",
+          "expect": 1
+        }
+      ],
+      "derive": [],
+      "literals": []
+    },
+    {
+      "id": "model:bge-m3-q8",
+      "kind": "leaf",
+      "name": "bge-m3 Q8_0 GGUF of the ai-lab engine (a third-party conversion; BAAI publishes no GGUF)",
+      "driver": "toolchain",
+      "source": {
+        "type": "hf-file",
+        "repo": "gpustack/bge-m3-GGUF",
+        "file": "bge-m3-Q8_0.gguf"
+      },
+      "safety": {
+        "mode": "release-age",
+        "major": "assisted"
+      },
+      "holds": [],
+      "gates": [
+        "check:ci-pin-registry",
+        "check:ci-pin-freshness"
+      ],
+      "sites": [
+        {
+          "repo": "private/ai-lab",
+          "file": "engine/models.env",
+          "role": "version",
+          "env": "BGE_M3_REVISION",
+          "expect": 1
+        },
+        {
+          "repo": "private/ai-lab",
+          "file": "engine/models.env",
+          "role": "sha256:file",
+          "env": "BGE_M3_SHA256",
+          "asset": "bge-m3-Q8_0.gguf",
+          "expect": 1
+        }
+      ],
+      "derive": [],
+      "literals": []
+    },
+    {
+      "id": "image:ai-lab-engine-gate",
+      "kind": "leaf",
+      "name": "busybox image of the ai-lab engine's loopback forwarder (the tag and its multi-arch index digest)",
+      "driver": "docker",
+      "source": {
+        "type": "dockerhub",
+        "image": "busybox"
+      },
+      "safety": {
+        "mode": "assisted",
+        "major": "assisted"
+      },
+      "holds": [
+        ".ci/policy/.pins-upgrade-blocklist"
+      ],
+      "gates": [
+        "check:ci-pin-registry",
+        "check:ci-pin-freshness"
+      ],
+      "sites": [
+        {
+          "repo": "private/ai-lab",
+          "file": "engine/compose.yml",
+          "role": "version",
+          "match": "^[ \\t]+image: (?<value>busybox:[^@\\s]+)@sha256:[0-9a-f]{64}$",
+          "expect": 1
+        },
+        {
+          "repo": "private/ai-lab",
+          "file": "engine/compose.yml",
+          "role": "digest",
+          "match": "^[ \\t]+image: busybox:[^@\\s]+@(?<value>sha256:[0-9a-f]{64})$",
+          "expect": 1
+        }
+      ],
+      "derive": [],
+      "literals": []
     }
   ],
   "ignores": [
@@ -6319,6 +6475,10 @@
     "dockerhub:alpine": {
       "depth": 2,
       "why": "alpine releases in 3.x branches (3.23, 3.24), each its own package set and support window"
+    },
+    "dockerhub:busybox": {
+      "depth": 2,
+      "why": "busybox releases in 1.x lines (1.37, 1.38), each its own applet set"
     },
     "dockerhub:arangodb": {
       "depth": 2,
