@@ -895,5 +895,70 @@ control(
     (True, False),
 )
 
+# ---- RE-CUT TWIN: a lease refresh re-cuts the reviewed commit; the mark and the open-finding check agree -
+STAMPS = (
+    "\n(cherry picked from commit "
+    + "9" * 40
+    + ")\nLease: d778be9d-808\nWriter-Agent: a414e89787dfe2d2e\n"
+)
+
+
+def recut_fixture(name, twin, stamps=STAMPS):
+    """The reviewed commit is off the branch (a refresh replaced it). `twin`: the branch carries its re-cut copy, same message plus the landing's stamps, a different patch-id; else an unrelated commit."""
+    repo, reviewed, _fix = fixture(name)
+    message = git(repo, "log", "-1", "--format=%B", reviewed)
+    git(repo, "reset", "-q", "--hard", "HEAD~2")
+    (repo / "a.txt").write_text("two\n", encoding="utf-8")
+    (repo / "b.txt").write_text("extra\n", encoding="utf-8")
+    git(repo, "add", "-A")
+    msg = repo / "twin-msg.txt"
+    msg.write_text((message + stamps) if twin else "something else\n", encoding="utf-8")
+    git(repo, "commit", "-q", "-F", str(msg), "--", "a.txt", "b.txt")
+    msg.unlink()
+    (repo / "a.txt").write_text("three\n", encoding="utf-8")
+    git(repo, "commit", "-q", "-am", "fix")
+    return repo, reviewed, git(repo, "rev-parse", "HEAD")
+
+
+repo, reviewed, fix = recut_fixture("recut-twin", True)
+control(
+    "the reviewed commit is off the branch",
+    subprocess.run(
+        ["git", "-C", str(repo), "merge-base", "--is-ancestor", reviewed, "HEAD"], check=False
+    ).returncode,
+    1,
+)
+control("a re-cut twin: the mark is accepted", mark(repo, reviewed, fix), None)
+control("a re-cut twin: resolution is fixed", resolution(repo, reviewed).split()[1], "fixed")
+
+repo, reviewed, fix = recut_fixture("recut-none", False)
+refused = mark(repo, reviewed, fix)
+control(
+    "CONTROL: no landed copy stays refused",
+    refused is not None and "no fix descends" in refused and "not on this branch" in refused,
+    True,
+)
+control("CONTROL: the refusal marks nothing", resolution(repo, reviewed), "Resolution: open")
+repo, reviewed, fix = recut_fixture("recut-nolease", True, stamps="")
+refused = mark(repo, reviewed, fix)
+control(
+    "CONTROL: a same-message copy with no Lease trailer stays refused",
+    refused is not None and "not on this branch" in refused,
+    True,
+)
+for label, want_twin in (("recut-twin-state", True), ("recut-none-state", False)):
+    repo, reviewed, _fix = recut_fixture(label, want_twin)
+    st = R.branch_state(
+        str(repo),
+        BRANCH,
+        cfg={"block_at": "medium"}
+        | {k: v for k, v in R.load_config(str(repo)).items() if k != "block_at"},
+    )
+    control(
+        "open-finding check agrees with the mark: %s" % label,
+        (len(st["blocking"]), len(st["absent"])),
+        (1, 0) if want_twin else (0, 1),
+    )
+
 print("%d control(s), %d failed" % (Tally.count, Tally.fails))
 sys.exit(1 if Tally.fails else 0)

@@ -2708,6 +2708,7 @@ def branch_state(root, branch, cfg=None, items=None, repos=None, extra_repos=(),
         "reviews": [],
         "malformed": [],
         "blocking": [],
+        "absent": [],
         "advisory": [],
         "failed": [],
         "failed_stuck": [],
@@ -2748,6 +2749,10 @@ def branch_state(root, branch, cfg=None, items=None, repos=None, extra_repos=(),
             if kind != "open":
                 continue
             blocks = finding_blocks(f, block_rank)
+            if blocks and _work_absent(root, review, tip):
+                # The same reading `--review-mark` refuses with: the reviewed work is on the branch neither as itself nor as a copy, so there is nothing to fix and the finding is not listed as open.
+                st["absent"].append((path, f))
+                continue
             (st["blocking"] if blocks else st["advisory"]).append((path, f))
             if blocks and any(f.id in text for text in leased.values()):
                 st["blocking_in_flight"].append((path, f))
@@ -2764,6 +2769,19 @@ def branch_state(root, branch, cfg=None, items=None, repos=None, extra_repos=(),
         for sha in uncovered(root, repo, branch, cfg, walk_tip):
             st["uncovered"].append((label, sha))
     return st
+
+
+def _work_absent(root, review, tip="HEAD"):
+    """True when `branch_copies` finds the reviewed commit on the branch neither as itself nor as a copy (a cherry-pick line, a patch-id or a re-cut twin). False when it cannot tell: another branch's repo, a missing repo or a git failure leave the finding listed."""
+    try:
+        repo = repo_from_label(root, review.repo)
+        if not (repo / ".git").exists():
+            return False
+        return not branch_copies(
+            repo, review.sha, review.patch_id, tip if review.repo == "console" else "HEAD"
+        )
+    except (ValueError, OSError):
+        return False
 
 
 def _leased_items(items):
@@ -3597,7 +3615,49 @@ def branch_copies(repo, sha, pid, tip="HEAD"):
                 raise ValueError("git rev-list %s failed in %s (exit %s)" % (rng, repo, rc))
             ids = {c: patch_id(repo, c) for c in out.split()}
         found.extend(c for c, p in ids.items() if p == pid and c not in found)
+    if not found:
+        found.extend(_recut_twins(repo, sha, rng))
     return found
+
+
+# Lines a landing appends to a lease commit's message: the cherry-pick line and the two trailers `worktree land` stamps. A lease refresh re-cuts the commit (a new sha and often a new patch-id), so the reviewed message and the landed one differ by these lines only.
+_LAND_STAMP_RE = re.compile(
+    r"^(?:\(cherry picked from commit [0-9a-f]{40}\)|Lease: \S+|Writer-Agent: \S+)$"
+)
+
+
+_LEASE_LINE_RE = re.compile(r"^Lease: \S+$", re.MULTILINE)
+
+
+def _stripped_message(message):
+    """`message` without the lines a landing stamps on it, and without trailing blank lines."""
+    lines = [ln for ln in (message or "").splitlines() if not _LAND_STAMP_RE.match(ln.strip())]
+    return "\n".join(lines).strip()
+
+
+def _recut_twins(repo, sha, rng):
+    """The commits of `rng` that are a lease refresh's re-cut of the reviewed commit `sha`: the same message once the lines a landing stamps are set aside (so the subject, the PR-TASK and the Plan-Box trailers all match), carrying the landing's `Lease:` trailer, though the sha and the patch-id differ. [] when the reviewed commit cannot be read or no commit of the range matches.
+
+    A refresh rebases the lease's commits onto the live tip, which can change a patch-id, and `land` then cherry-picks the re-cut commit with a cherry-pick line naming the re-cut sha, not the reviewed one. Without this reading the Stop hook's open-finding check and `--review-mark` disagreed (a55a2a9d.1, 2026-12-12): one listed the finding, the other refused it as "not on this branch"."""
+    rc, message = git(repo, "show", "-s", "--format=%B", sha)
+    if rc != 0:
+        return []
+    want = _stripped_message(message)
+    subject = want.split("\n", 1)[0]
+    if not subject:
+        return []
+    rc, out = git(
+        repo, "log", "--format=%H%x1f%B%x1e", "--fixed-strings", "--grep=%s" % subject, rng
+    )
+    if rc != 0:
+        return []
+    twins = []
+    for record in out.split("\x1e"):
+        c, _, body = record.strip("\n").partition("\x1f")
+        # The landing's `Lease:` trailer is the proof the copy came out of a lease: a plain rebase or cherry-pick without it is found by patch-id or by its cherry-pick line, never by its message alone.
+        if c and c != sha and _LEASE_LINE_RE.search(body) and _stripped_message(body) == want:
+            twins.append(c)
+    return twins
 
 
 def absent_verdict(repo, review, tip="HEAD"):
