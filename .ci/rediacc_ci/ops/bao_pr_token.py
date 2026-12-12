@@ -33,11 +33,12 @@ import urllib.parse
 from typing import TYPE_CHECKING, Any
 
 from rediacc_ci.core import https
+from rediacc_ci.well_known import BAO_ORIGIN
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-DEFAULT_ADDR = "https://bao.rediacc.io"
+DEFAULT_ADDR = BAO_ORIGIN
 JWT_MOUNT = "gha"
 TARGET_NAME = "BAO_PR_TOKEN"
 DELAYS = (1.0, 2.0, 4.0, 8.0)

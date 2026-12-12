@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { WK_APEX_DOMAIN } from '../../config/well-known.generated.js';
 import {
   type AdminSignature,
   type ApproverEntry,
@@ -15,7 +16,7 @@ const base: ApproverEntry = {
   memberId: 'user-1',
   credentialId: 'Y3JlZDE',
   publicKey: 'cGtleTE',
-  rpId: 'rediacc.com',
+  rpId: WK_APEX_DOMAIN,
   createdAt: '2026-12-07T10:00:00Z',
   signature: null,
   revokedAt: null,

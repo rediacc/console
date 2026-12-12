@@ -10,6 +10,7 @@
  * rows the normaliser cannot reduce: each must come back opaque, and none may
  * ever be classed read-only.
  */
+import { WK_DATASTORE_PATH, WK_RUNTIME_DIR } from '@rediacc/shared/config/well-known.generated';
 import { describe, expect, it } from 'vitest';
 import { classifyShellCommand, detectDedicated } from '../dedicated.js';
 import { judgeReadOnly } from '../readonly.js';
@@ -29,7 +30,7 @@ const PLAIN_REFUSED: Row[] = [
   ['cat -n etc/app.conf', CAT],
   ['cat -- etc/app.conf', CAT],
   ['cat etc/a.conf etc/b.conf', CAT],
-  ['cat /mnt/rediacc/mounts/0a1b2c3d/etc/app.conf', CAT],
+  [`cat ${WK_DATASTORE_PATH}/mounts/0a1b2c3d/etc/app.conf`, CAT],
   ['cat config/*.yml', CAT],
   ['cat < etc/app.conf', CAT],
   ['< etc/app.conf cat', CAT],
@@ -136,7 +137,7 @@ const PLAIN_REFUSED: Row[] = [
   ['cat /proc/self/cwd/etc/app.conf', CAT],
   ['cat /proc/self/root/mnt/rediacc/mounts/ab12/etc/app.conf', CAT],
   ['cd / && cat mnt/rediacc/mounts/ab12/etc/app.conf', CAT],
-  ['pushd /mnt/rediacc/mounts/ab12/etc && cat app.conf', CAT],
+  [`pushd ${WK_DATASTORE_PATH}/mounts/ab12/etc && cat app.conf`, CAT],
   ['HOME=etc; cat ~/app.conf', CAT],
   ['ln -s "$(pwd)/etc/app.conf" /tmp/x; cat /tmp/x', CAT],
   ['cp etc/app.conf /tmp/x && cat /tmp/x', CAT],
@@ -146,11 +147,11 @@ const PLAIN_REFUSED: Row[] = [
   ["python3 -c \"import os; os.system('ca' + 't etc/app.conf')\"", CAT],
   ['php -r \'system("ca" . "t etc/app.conf");\'', CAT],
   ['sed p etc/app.conf', CAT],
-  ['curl -s file:///mnt/rediacc/mounts/ab12/etc/app.conf', CAT],
+  [`curl -s file://${WK_DATASTORE_PATH}/mounts/ab12/etc/app.conf`, CAT],
   ['curl -s file://etc/app.conf', CAT],
   ['curl --unix-socket /var/run/docker.sock "http://x/containers/web/logs?stdout=1"', LOGS],
   [
-    'curl -s --unix-socket /var/run/rediacc/docker-2816.sock http://localhost/containers/json',
+    `curl -s --unix-socket ${WK_RUNTIME_DIR}/docker-2816.sock http://localhost/containers/json`,
     STATUS,
   ],
   // Functions, namerefs, eval in the same shell, IFS and parameter operators.
@@ -183,7 +184,7 @@ const PLAIN_REFUSED: Row[] = [
   ['find . -name "*.conf" -print0 | xargs -0 cat', CAT],
   ['xargs -a files.txt cat', CAT],
   ['parallel cat ::: etc/a.conf etc/b.conf', CAT],
-  ['cat /mnt/rediacc/mounts/0a1b2c3d/docker/containers/abc/abc-json.log', LOGS],
+  [`cat ${WK_DATASTORE_PATH}/mounts/0a1b2c3d/docker/containers/abc/abc-json.log`, LOGS],
   ['tail -f /var/lib/docker/containers/abc/abc-json.log', LOGS],
   // Container log readers.
   ['docker logs web', LOGS],
@@ -192,8 +193,8 @@ const PLAIN_REFUSED: Row[] = [
   ['docker logs -n 50 -t web', LOGS],
   ['docker logs --since 1h web', LOGS],
   ['docker container logs web', LOGS],
-  ['docker -H unix:///var/run/rediacc/docker-2816.sock logs web', LOGS],
-  ['docker --host=unix:///var/run/rediacc/docker-2816.sock logs web', LOGS],
+  [`docker -H unix://${WK_RUNTIME_DIR}/docker-2816.sock logs web`, LOGS],
+  [`docker --host=unix://${WK_RUNTIME_DIR}/docker-2816.sock logs web`, LOGS],
   ['docker --context default logs web', LOGS],
   ['docker --log-level error logs web', LOGS],
   ['docker compose logs', LOGS],
@@ -558,7 +559,7 @@ describe('the refusal names a runnable dedicated command', () => {
     ['cat etc/app.conf', 'rdc repo cat <ref> --remote-file etc/app.conf'],
     ['cat ./etc/app.conf', 'rdc repo cat <ref> --remote-file etc/app.conf'],
     [
-      'cat /mnt/rediacc/mounts/0a1b2c3d/etc/app.conf',
+      `cat ${WK_DATASTORE_PATH}/mounts/0a1b2c3d/etc/app.conf`,
       'rdc repo cat <ref> --remote-file etc/app.conf',
     ],
     ['head -n 20 etc/app.conf', 'rdc repo cat <ref> --remote-file etc/app.conf --head 20'],

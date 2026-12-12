@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { WK_INFRA_DOMAIN } from '@rediacc/shared/config/well-known.generated';
+import { WK_INFRA_DOMAIN, WK_OPT_DIR } from '@rediacc/shared/config/well-known.generated';
 import { installRepoLicence } from '../../src/utils/licence';
 import { RenetFunctionsTestRunner } from '../../src/utils/renet-functions/RenetFunctionsTestRunner';
 import type { ExecResult } from '../../src/utils/renet-functions/types';
@@ -1141,7 +1141,7 @@ spec:
       );
       expect(ready.code, `zotprobe never Ready: ${ready.stderr.slice(-200)}`).toBe(0);
       // The blob store holds the committed index: the cache commits manifest lists, it does not only proxy them. The store root is read from the config zot runs with: kube_registry_up passes the bridge's datastore (`--datastore /mnt/rediacc` puts it at /mnt/rediacc/zot), so the /var/lib/rediacc/zot default is not where this cache lives (vm:check 2026-12-05 read the default and found no index).
-      const zotConfig = await w1.executeViaBridge('sudo cat /opt/rediacc/zot/config.json');
+      const zotConfig = await w1.executeViaBridge(`sudo cat ${WK_OPT_DIR}/zot/config.json`);
       expect(zotConfig.code, `zot config unreadable: ${zotConfig.stderr.slice(-200)}`).toBe(0);
       const zotRoot = (JSON.parse(zotConfig.stdout) as { storage?: { rootDirectory?: string } })
         .storage?.rootDirectory;

@@ -4,6 +4,7 @@
  * value shape to pass as.
  */
 import { describe, expect, it } from 'vitest';
+import { WK_DATASTORE_PATH } from '../../config/well-known.generated.js';
 import { changeResultSchema } from '../change-result.js';
 
 /** The two shapes renet's producers write (private/renet/pkg/changeresult/testdata/*.golden.json). */
@@ -57,7 +58,7 @@ describe('changeResultSchema detail', () => {
   });
 
   it.each([
-    ['repo_path', '/mnt/rediacc/mounts/mail'],
+    ['repo_path', `${WK_DATASTORE_PATH}/mounts/mail`],
     ['repo_path', 'mail'],
     ['container_image', 'mail'],
     ['repo_label', 'mail'],

@@ -2,7 +2,11 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
-import { WK_SITE_ORIGIN } from '@rediacc/shared/config/well-known.generated';
+import {
+  WK_ACCOUNT_DEFAULT_ORIGIN,
+  WK_SANDBOX_ORIGIN,
+  WK_SITE_ORIGIN,
+} from '@rediacc/shared/config/well-known.generated';
 import { describe, expect, it } from 'vitest';
 import { isAnalyticsHost, sectionForPath } from '../marketing-host';
 
@@ -54,8 +58,8 @@ describe('BaseLayout inline analytics scripts', () => {
     SITE_HOST,
     'localhost',
     'pr-1.rediacc.workers.dev',
-    'sandbox.rediacc.com',
-    'eu.rediacc.cloud',
+    new URL(WK_SANDBOX_ORIGIN).hostname,
+    new URL(WK_ACCOUNT_DEFAULT_ORIGIN).hostname,
   ])('host gate agrees with isAnalyticsHost for %s', (hostname) => {
     expect(runHostScript(hostname)).toBe(isAnalyticsHost(hostname));
   });

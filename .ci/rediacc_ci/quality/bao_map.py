@@ -67,6 +67,7 @@ from rediacc_ci import workflows
 from rediacc_ci.controls import plant
 from rediacc_ci.core import bao_env
 from rediacc_ci.quality import seams
+from rediacc_ci.well_known import BAO_ORIGIN, GH_REPO
 
 _SEAM = seams.scratch_root("BAO_MAP_ROOT", os.environ.get("BAO_MAP_ROOT"))
 ROOT = _SEAM or Path(__file__).resolve().parents[3]
@@ -77,10 +78,10 @@ SUPPLY_REL = ".ci/config/secret-supply.json"
 POLICY_DIR_REL = ".ci/config/bao-policies"
 ACTION_REF = "./.github/actions/bao-secrets"
 BWS_REF = "./.github/actions/bws-secrets"
-ADDR = "https://bao.rediacc.io"
+ADDR = BAO_ORIGIN
 FIELD = "value"
 MOUNTS = ["ci", "admin", "enterprise"]
-REPOSITORY = "rediacc/console"
+REPOSITORY = GH_REPO
 MAIN_REF = "refs/heads/main"
 PR_PATH_GITHUB_NAME = "BAO_PR_TOKEN"
 ENTERPRISE_PREFIX = "ENTERPRISE_"
@@ -250,7 +251,8 @@ LOCAL_TOKENS = {
 }
 
 WHY = [
-    "Which OpenBao KV v2 path each secret NAME is read from (https://bao.rediacc.io, field `value` of the latest version), and who may read it.",
+    "Which OpenBao KV v2 path each secret NAME is read from (%s, field `value` of the latest version), and who may read it."
+    % BAO_ORIGIN,
     ".github/actions/bao-secrets and rediacc_ci.core.bao_env translate NAME -> path through this file, so workflows name secrets, never paths.",
     "`classes` is the ONE hand-edited block: one plain sorted list per decided class (admin, archive, bin, local), plus `reasons`, a NAME -> one-line reason for every archive and bin name (the gate refuses one without; `PYTHONPATH=.ci python3 -m rediacc_ci.core.bao_env classes archive|bin|admin|all` lists them). Move a name by moving its line, then run `PYTHONPATH=.ci python3 -m rediacc_ci.quality.bao_map --write`.",
     "Everything else is GENERATED, never hand-edited: derived from `classes`, .ci/config/bws-secret-map.json (the names), .ci/config/bws-pr-path.json (the pr-safe class), the bws-secrets and bao-secrets requests of every workflow (with each job's environment) and the consumer profiles of .ci/config/secret-supply.json; .ci/config/bao-policies/ is rendered from the blocks below.",

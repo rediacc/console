@@ -14,6 +14,7 @@ import sys
 from rediacc_ci import paths
 from rediacc_ci.quality import workflow_submodule_deps as wsd
 from rediacc_ci.tests.gates import harness
+from rediacc_ci.well_known import GH_ORIGIN, RENET_REPO
 
 AI_LAB = "private/ai-lab"
 REPOS = {AI_LAB: "ai-lab", "private/renet": "renet"}
@@ -199,7 +200,10 @@ def test_real_lock_names_no_unlisted_reader(gate):
 
 def test_gitmodules_without_the_restricted_submodule_fails(gate):
     gate.log_test("a restricted path missing from .gitmodules is a broken rule, never a pass")
-    text = '[submodule "private/renet"]\n\tpath = private/renet\n\turl = https://github.com/rediacc/renet.git\n'
+    text = '[submodule "private/renet"]\n\tpath = private/renet\n\turl = %s/%s.git\n' % (
+        GH_ORIGIN,
+        RENET_REPO,
+    )
     repos, missing = wsd.restricted_repos(text, ALLOW)
     gate.assert_eq(missing, [AI_LAB], "the missing restricted path is reported")
     gate.assert_eq(repos, {}, "nothing is judged against a submodule that is not there")

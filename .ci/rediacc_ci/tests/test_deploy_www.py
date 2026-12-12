@@ -13,6 +13,7 @@ import pytest
 
 from rediacc_ci import paths
 from rediacc_ci.deploy import deploy_www as port
+from rediacc_ci.well_known import WWW_BENCH_HOST
 
 if typing.TYPE_CHECKING:
     import pathlib
@@ -26,7 +27,7 @@ def test_bench_config_names_its_own_worker_and_host() -> None:
     cfg = tomllib.loads(BENCH_TOML.read_text(encoding="utf-8"))
     prod = tomllib.loads((ROOT / "workers" / "www" / "wrangler.toml").read_text(encoding="utf-8"))
     assert cfg["name"] == "www-bench" != prod["name"]
-    assert cfg["routes"] == [{"pattern": "www.bench-eu.rediacc.cloud", "custom_domain": True}]
+    assert cfg["routes"] == [{"pattern": WWW_BENCH_HOST, "custom_domain": True}]
     assert cfg["assets"] == prod["assets"]
     assert cfg["main"] == prod["main"]
     assert cfg["services"] == [{"binding": "ACCOUNT", "service": "account-bench"}]

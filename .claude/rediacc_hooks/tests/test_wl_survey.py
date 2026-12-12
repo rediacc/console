@@ -12,6 +12,7 @@ import importlib
 import pathlib
 
 import pytest
+from rediacc_ci.well_known import ACCOUNT_DEFAULT_ORIGIN
 
 from rediacc_hooks import plan_gate, syspath
 from rediacc_hooks.tests.test_plan_gate import _plan_root
@@ -272,7 +273,7 @@ TARGET_BOXES = {
     "B2": "- [ ] B2 [hostinger] the backup timer fires on the machine\n"
     "  - Accept: `bash .ci/scripts/drills/backup-timer.sh hostinger` rc 0\n",
     "B3": "- [ ] B3 [prod] the health page answers on production\n"
-    "  - Accept: `curl -fsS https://eu.rediacc.cloud/health` rc 0\n",
+    "  - Accept: `curl -fsS %s/health` rc 0\n" % ACCOUNT_DEFAULT_ORIGIN,
     "B4": "- [ ] B4 [bench] the changed suites pass before the bench deploy\n"
     "  - Accept: `npm run vm:check -- --changed` rc 0\n",
     "B5": "- [ ] B5 [prod] the production receipt of the fixture plan\n",

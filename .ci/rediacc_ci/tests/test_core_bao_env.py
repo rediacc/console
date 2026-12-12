@@ -19,6 +19,7 @@ import pytest
 
 from rediacc_ci import paths
 from rediacc_ci.core import bao_env
+from rediacc_ci.well_known import BAO_ORIGIN
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -153,7 +154,7 @@ def _map(tmp: Path, secrets: dict[str, str]) -> Path:
     path.write_text(
         json.dumps(
             {
-                "addr": "https://bao.rediacc.io",
+                "addr": BAO_ORIGIN,
                 "field": "value",
                 "mounts": ["ci", "admin", "enterprise"],
                 **ACCESS,
@@ -299,7 +300,7 @@ def test_action_role_logs_in_with_the_audience(tmp_path, bao):
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert VALUE in genv
     oidc = next(e for e in bao.log if e["path"].startswith("/oidc"))
-    assert parse_qs(urlsplit(oidc["path"]).query)["audience"] == ["https://bao.rediacc.io"]
+    assert parse_qs(urlsplit(oidc["path"]).query)["audience"] == [BAO_ORIGIN]
     login = next(e for e in bao.log if e["path"] == "/v1/auth/gha/login")
     assert login["body"] == {"role": "release", "jwt": JWT}
     for secret in (JWT, TOKEN, VALUE):
@@ -333,7 +334,7 @@ def test_action_malformed_and_empty_requests(tmp_path, bao):
 
 def test_action_yml_contract():
     text = (ACTION_DIR / "action.yml").read_text(encoding="utf-8")
-    for needle in ("secrets:", "role:", "token:", "addr:", "https://bao.rediacc.io", "fetch.py"):
+    for needle in ("secrets:", "role:", "token:", "addr:", BAO_ORIGIN, "fetch.py"):
         assert needle in text, needle
     assert "uses:" not in text.split("runs:", 1)[1], (
         "the actions allowlist admits no third-party action"

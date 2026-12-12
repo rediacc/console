@@ -3,6 +3,7 @@
  * program's private case list (discovery report 08, section 2) with invented values, so no real
  * secret and no concrete leak transcript lives in this public tree.
  */
+import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
 
 /** A repo secret the config knows by exact value (env-mode and file-mode delivery). */
 export const DB_PASSWORD = 'p4ss-W0rd-shop-db-2026';
@@ -166,7 +167,7 @@ export const NEVER_REDACT: readonly string[] = [
   // counters beside secret-sounding words, and the tokens a model reads as numbers
   'token_count=1532 max_tokens: 4096 password_length=12',
   // machine, repo, datastore and strategy names
-  'machine hostinger repo gitlab:prod datastore /mnt/rediacc strategy nightly-r2',
+  `machine hostinger repo gitlab:prod datastore ${WK_DATASTORE_PATH} strategy nightly-r2`,
   // an error code and a plain sentence
   'AI_FORM_NOT_ANSWERED: the form was not answered; retry with a fresh form',
   // a long hex commit id and a base64-looking run (the catch-all the feedback scrubber uses would eat these)

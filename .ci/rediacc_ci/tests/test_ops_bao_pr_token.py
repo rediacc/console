@@ -8,6 +8,7 @@ from typing import Any, cast
 import pytest
 
 from rediacc_ci.ops import bao_pr_token as bpt
+from rediacc_ci.well_known import BAO_ORIGIN, GH_REPO
 
 JWT = "jwt-value-must-be-masked"
 MINTER = "minter-login-token"
@@ -16,7 +17,7 @@ ENV = {
     "ACTIONS_ID_TOKEN_REQUEST_URL": "https://token.actions.example/oidc?api-version=2.0",
     "ACTIONS_ID_TOKEN_REQUEST_TOKEN": "runner-request-token",
     "GH_TOKEN": "app-token",
-    "GH_REPO": "rediacc/console",
+    "GH_REPO": GH_REPO,
 }
 
 
@@ -65,15 +66,15 @@ def test_mints_writes_on_stdin_and_revokes_the_login():
     assert oidc_url.startswith(ENV["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=")
     assert oidc_url.endswith("audience=https%3A%2F%2Fbao.rediacc.io")
     login = fake.calls[1]
-    assert login[1] == "https://bao.rediacc.io/v1/auth/gha/login"
+    assert login[1] == BAO_ORIGIN + "/v1/auth/gha/login"
     assert login[2] == {"role": "pr-minter", "jwt": JWT}
     create = fake.calls[2]
-    assert create[1] == "https://bao.rediacc.io/v1/auth/token/create/pr-safe"
+    assert create[1] == BAO_ORIGIN + "/v1/auth/token/create/pr-safe"
     assert create[2] == {"ttl": "7200s"}
     assert create[3]["X-Vault-Token"] == MINTER
-    assert fake.calls[3][1] == "https://bao.rediacc.io/v1/auth/token/revoke-self"
+    assert fake.calls[3][1] == BAO_ORIGIN + "/v1/auth/token/revoke-self"
     [(argv, stdin)] = fake.gh
-    assert argv == ["gh", "secret", "set", "BAO_PR_TOKEN", "--repo", "rediacc/console"]
+    assert argv == ["gh", "secret", "set", "BAO_PR_TOKEN", "--repo", GH_REPO]
     assert stdin == PR_TOKEN.encode()
     for value in (JWT, MINTER, PR_TOKEN):
         assert "::add-mask::" + value in out
@@ -131,9 +132,7 @@ class _Resp:
 
 
 def _http_error(code):
-    return urllib.error.HTTPError(
-        "https://bao.rediacc.io/v1/x", code, "err", cast("Any", None), None
-    )
+    return urllib.error.HTTPError(BAO_ORIGIN + "/v1/x", code, "err", cast("Any", None), None)
 
 
 def _opener(answers):
@@ -151,7 +150,7 @@ def test_call_retries_a_5xx_and_a_429_then_returns():
     sleeps: list[Any] = []
     opener = _opener([_http_error(503), _http_error(429), _Resp(b'{"ok": true}')])
     assert bpt.call(
-        "GET", "https://bao.rediacc.io/v1/x", what="probe", opener=opener, sleep=sleeps.append
+        "GET", BAO_ORIGIN + "/v1/x", what="probe", opener=opener, sleep=sleeps.append
     ) == {"ok": True}
     assert sleeps == [1.0, 2.0]
 
@@ -162,7 +161,7 @@ def test_call_does_not_retry_a_4xx_and_names_no_body():
     with pytest.raises(bpt.MintError) as err:
         bpt.call(
             "POST",
-            "https://bao.rediacc.io/v1/x",
+            BAO_ORIGIN + "/v1/x",
             body={"jwt": JWT},
             what="login",
             opener=opener,
@@ -177,9 +176,7 @@ def test_call_outage_after_retries_is_code_2():
     sleeps: list[Any] = []
     opener = _opener([urllib.error.URLError("down")] * (len(bpt.DELAYS) + 1))
     with pytest.raises(bpt.MintError) as err:
-        bpt.call(
-            "GET", "https://bao.rediacc.io/v1/x", what="probe", opener=opener, sleep=sleeps.append
-        )
+        bpt.call("GET", BAO_ORIGIN + "/v1/x", what="probe", opener=opener, sleep=sleeps.append)
     assert err.value.code == 2
     assert sleeps == list(bpt.DELAYS)
 

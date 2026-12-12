@@ -46,6 +46,9 @@ jobs:
             .ci/config
             .ci/rediacc_ci
 
+      - name: Load well-known
+        run: grep '^WK_' .ci/config/well-known.env >> "$GITHUB_ENV"
+
       - uses: ./.github/actions/profiler
         with:
           runner-label: ubuntu-latest
@@ -75,7 +78,7 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           GH_REPO: ${{ github.repository }}
-          BAO_ADDR: https://bao.rediacc.io
+          BAO_ADDR: ${{ env.WK_BAO_ORIGIN }}
           BAO_ROLE: pr-minter
           BAO_TOKEN_ROLE: pr-safe
           BAO_TTL_SECONDS: "7200"
