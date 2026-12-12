@@ -665,7 +665,7 @@ def main(argv) -> int:
             flush=True,
         )
         # Leave one minute inside the harness timeout this start was armed with, so the harness never kills a waiting duplicate.
-        ended = join(me, doc, limit=time.time() + harness_timeout_ms(minutes) / 1000.0 - 60.0)
+        ended = join(me, doc, limit=time.time() + harness_timeout_ms(int(minutes)) / 1000.0 - 60.0)
         print(
             "JOINED: session %s's timer (pid %s) ended at %s" % (me, doc.get("pid"), _hhmm(ended))
         )

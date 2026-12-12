@@ -1093,7 +1093,7 @@ def tip_verdicts(root, ids, run_tip):
                 continue
         if rc not in (0, 1):
             return None, "the tip run gave rc=%d: %s" % (rc, _tail(out, 200))
-        verdicts = {}
+        verdicts: dict[Any, Any] = {}
         for line in (out or "").splitlines():
             m = TIP_ID_RE.match(line)
             if m and m.group(2) in ids:

@@ -435,7 +435,7 @@ def class_rows(doc: dict, which: str) -> list[dict]:
     classes: dict = raw_classes if isinstance(raw_classes, dict) else {}
     raw_reasons = classes.get("reasons")
     reasons: dict = raw_reasons if isinstance(raw_reasons, dict) else {}
-    secrets = doc.get("secrets") or {}
+    secrets: dict = doc.get("secrets") or {}
     chosen = CLASS_NAMES if which == "all" else (which,)
     return [
         {

@@ -2044,8 +2044,12 @@ def _generate(plan, run, ctx, before, messages):
     changed = git(live, "diff", "--name-only", "%s..HEAD" % before).stdout.split()
     artifacts = _registry(live).get("artifacts", [])
     dirty = _status_paths(live)
-    chosen, seen, moved, ran = [], set(), [], []
-    moved_at, ran_at = {}, {}
+    chosen: list[Any] = []
+    seen: set[Any] = set()
+    moved: list[Any] = []
+    ran: list[Any] = []
+    moved_at: dict[Any, Any] = {}
+    ran_at: dict[Any, Any] = {}
     rounds = len(artifacts) + 1
     for _round in range(rounds + 1):
         fresh = _choose(run, artifacts, [*changed, *moved], seen)
@@ -3745,7 +3749,7 @@ def lease_unlanded(live, lease_id):
     record_path = root / ".git" / wl.RECORD_DIR / ("%s.json" % lease_id)
     try:
         record = json.loads(record_path.read_text(encoding="utf-8"))
-        found = []
+        found: list[Any] = []
         for key in [*sorted(k for k in record.get("base", {}) if k != "."), "."]:
             plan = wl._repo_plan(root, record, key)
             if plan is not None:

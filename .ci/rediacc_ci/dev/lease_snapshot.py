@@ -232,7 +232,7 @@ def queued_leases(main):
         text = (pathlib.Path(main) / ".git" / LAND_QUEUE).read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError):
         return set()
-    out = set()
+    out: set[str] = set()
     for line in text.splitlines():
         try:
             ev = json.loads(line)

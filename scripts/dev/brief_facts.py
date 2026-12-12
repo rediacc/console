@@ -268,6 +268,8 @@ def _plan_counter():
     spec = importlib.util.spec_from_file_location(
         "_rediacc_paths", ROOT / ".ci" / "rediacc_ci" / "paths.py"
     )
+    if spec is None or spec.loader is None:
+        raise ImportError("cannot load .ci/rediacc_ci/paths.py")
     paths = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(paths)
     paths.on_sys_path(paths.hooks_stop_dir(ROOT))

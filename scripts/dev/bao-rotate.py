@@ -122,7 +122,8 @@ def mint(doc: dict, admin_token: str, kind: str, period: str) -> str:
         answer = _call(doc, "POST", "auth/token/create-orphan", admin_token, body)
     except bc.BaoError as exc:
         raise RefusedError("minting failed (%s)" % exc.kind) from None
-    auth = answer.get("auth") if isinstance(answer.get("auth"), dict) else {}
+    raw_auth = answer.get("auth")
+    auth: dict = raw_auth if isinstance(raw_auth, dict) else {}
     fresh = auth.get("client_token")
     if not isinstance(fresh, str) or not fresh:
         raise RefusedError("minting answered no token")

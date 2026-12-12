@@ -15,6 +15,7 @@ WHAT THE DEPLOY STEP DOES (`judge`). Every migration in the config's `migrations
 from __future__ import annotations
 
 import dataclasses
+import importlib
 import json
 import pathlib
 import re
@@ -105,8 +106,8 @@ HERE = pathlib.Path(__file__).resolve().parents[3]
 paths.on_sys_path(paths.hooks_stop_dir(HERE))
 
 try:
-    import wl_planbox
-    import wl_planrec
+    wl_planbox: typing.Any = importlib.import_module("wl_planbox")
+    wl_planrec: typing.Any = importlib.import_module("wl_planrec")
 except ImportError as _exc:  # reported per box as unresolvable, never passed
     wl_planbox = wl_planrec = None
     IMPORT_ERROR = str(_exc)

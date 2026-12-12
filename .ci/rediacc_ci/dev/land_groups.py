@@ -40,14 +40,14 @@ def groups(ids, paths_of, links, cap=GROUP_CAP):
     ids = list(dict.fromkeys(ids))
     place = {i: n for n, i in enumerate(ids)}
     area_sets, link_sets = _Sets(ids), _Sets(ids)
-    owner = {}
+    owner: dict[str, str] = {}
     for lease_id in ids:
         for key in area_keys(paths_of.get(lease_id)):
             if key in owner:
                 area_sets.union(owner[key], lease_id)
             else:
                 owner[key] = lease_id
-    by_group = {}
+    by_group: dict[str, str] = {}
     for lease_id in ids:
         link = links.get(lease_id)
         if link is None:
@@ -65,15 +65,15 @@ def groups(ids, paths_of, links, cap=GROUP_CAP):
     unknown = [i for i in ids if not area_keys(paths_of.get(i))]
     for lease_id in unknown[1:]:
         area_sets.union(unknown[0], lease_id)
-    components = {}
+    components: dict[str, list[str]] = {}
     for lease_id in ids:
         components.setdefault(area_sets.find(lease_id), []).append(lease_id)
     out = []
     for members in components.values():
-        atoms = {}
+        atoms: dict[str, list[str]] = {}
         for lease_id in members:
             atoms.setdefault(link_sets.find(lease_id), []).append(lease_id)
-        chunk = []
+        chunk: list[str] = []
         for atom in atoms.values():
             if chunk and len(chunk) + len(atom) > cap:
                 out.append(chunk)

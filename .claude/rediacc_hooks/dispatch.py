@@ -36,6 +36,7 @@ import sys
 import threading
 import time
 import traceback
+from typing import Any
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
@@ -226,7 +227,7 @@ def record_stop(session, checks, blocked=False, lead_key="", ms=None, ledger=Non
         for k, v in (checks or {}).items()
         if isinstance(v, (int, float)) and not isinstance(v, bool)
     }
-    record = {
+    record: dict[str, Any] = {
         "chain": STOP_CHAIN,
         "refused_by": None,
         "lead_key": lead_key or None,
