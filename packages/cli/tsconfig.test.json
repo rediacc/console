@@ -34,7 +34,8 @@
     //
     // `../..` (the repo root) rather than `.`: schema.test.ts imports the root
     // `scripts/gates/check-tofu-schema.ts` verdict functions, which in turn reach
-    // `scripts/lib/*`, so the reachable tree is the whole repo.
+    // `scripts/lib/*`. rootDir only bounds which files may be reached; the files
+    // actually compiled are the import closure of the test files.
     "rootDir": "../.."
   },
   "include": ["src/**/*.ts", "src/types/*.d.ts", "vitest.config.ts", "vitest.windows.config.ts"],
