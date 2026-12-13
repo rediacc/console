@@ -770,7 +770,7 @@ def lock_readers(
         wf_name = pathlib.PurePosixPath(str(ci.get("workflow", ""))).name
         job_id = str(ci.get("job", ""))
         entry_paths = entry.get("paths") or []
-        # `git ls-files --recurse-submodules` is traced as every gitlink at once, so the cache hash moves with any submodule commit. That names the files without reading their source, and the job's checkout rule (the skip, above) decides whether the source is on disk at all. A bare gitlink among all of them is a listing, never a read of one.
+        # `git ls-files --recurse-submodules` is traced as every gitlink at once, and a read inside one submodule is traced as that same bare gitlink, so the two are told apart only by the set: a trace naming ALL gitlinks is a listing. A gate that reads ai-lab source AND lists every submodule is not caught here, and cannot succeed in an unlisted job either: the checkout rule above keeps ai-lab off that job's disk, and a listing tolerates its absence.
         enumerates = bool(every) and every <= set(entry_paths)
         for path, allow in sorted(restricted.items()):
             reads = [
@@ -851,6 +851,9 @@ def restricted_controls() -> list[str]:
         failures.append("restricted rule: a listing of every gitlink was flagged as a read")
     if not lock_readers([every], allow, [path, "private/other", "private/third"])[0]:
         failures.append("restricted rule: a partial gitlink set was taken for a listing")
+    alone = {**every, "paths": [path]}
+    if not lock_readers([alone], allow, [path, "private/other"])[0]:
+        failures.append("restricted rule: the bare ai-lab gitlink alone was taken for a listing")
     inside = {**every, "paths": [f"{path}/README.md", "private/other"]}
     if not lock_readers([inside], allow, [path, "private/other"])[0]:
         failures.append("restricted rule: a read inside ai-lab among every gitlink was missed")
