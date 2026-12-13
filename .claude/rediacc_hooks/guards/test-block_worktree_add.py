@@ -1909,10 +1909,7 @@ REVERSE = [
     ),
     *(
         ("_could_spell reads letters (%s)" % name, LETTERS_PLANT, _row(WORD_ROWS, name))
-        for name in (
-            "an unknown git verb beside the guard's name",
-            "an unread write beside worktrees and address",
-        )
+        for name in ("an unknown git verb beside the guard's name",)
     ),
     # #3dc774ff: with file names read as the phrase again, each row naming this file is refused again; with no session variable, prose handed to worklist.py behind `$CLAUDE_PROJECT_DIR` is.
     *(

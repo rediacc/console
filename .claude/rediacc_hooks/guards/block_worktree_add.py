@@ -984,6 +984,77 @@ def _mask_file_names(text):
     )
 
 
+# A SCRIPT THE SAME COMMAND REWRITES IS NOT THE SCRIPT ON DISK (#30cffe10). The hook reads a script before the command runs, so an earlier clause that rewrites it ran whatever it wrote: measured at 74314c2fd9, `sed -i ... s.sh; bash s.sh`, `perl -pi`, `python3 -c 'open("s.sh","w")...'`, `node -e`, `awk ... > s.sh`, `tee s.sh < f`, `cp "$X" s.sh`, `x=$(printf 'git worktree %s x' add); echo "$x" > s.sh` and an unquoted heredoc holding a substitution were each rc 0 when the command did not itself spell the verb, and a lease writer got through the same way. So such a run is refused, naming the clause, whatever the command's words: the write and the run go in two Bash calls, and the second is judged on the file as written.
+# A write whose bytes the walk knows exactly (`shellscan._written_scripts` holds its text: a quoted heredoc, a literal printf or echo, a copy of a readable file) is still judged on those bytes, the operator-ruled appended heredoc (#a43284ad) included; an append is judged on the disk text with the appended text after it, since `printf 'git $W add x' >> s.sh` completes a `W=worktree` the disk holds. Every other write the walk records (`shellscan.write_records`: in place, a tool's output option, `git checkout`, a Python write call, a truncate, a word it cannot expand) counts, as does an inline program (`-c`, `-e`) whose text names the script's file name and a program or script run with the script's path among its arguments. OUT OF REACH, stated: a program that writes the script without being told its name (`./gen.sh; bash out.sh`), and a script that rewrites itself.
+_KNOWN_WRITES = frozenset(("redirect", "append", "tee", "copy"))
+_NOT_REWRITES = frozenset(("unread", "remove"))
+
+
+def _clause(run_):
+    return _shorten(shlex.join([run_.name, *run_.argv]), 60)
+
+
+def _earlier_rewrite(run_, targets, cmd, cwd):
+    """`(clause, appended)` for the script `run_` runs from one of `targets` (with `run_` None, a file some run of `cmd` reads on stdin, every run counted): `clause` names the first earlier run of `cmd` that may write it with bytes the walk does not know (None when none does), and `appended` says an earlier run appends to it, so the bytes that run are the disk's text followed by what `shellscan._written_scripts` recorded."""
+    runs = list(shellscan.every_run(cmd))
+    idx = len(runs) if run_ is None else next((i for i, r in enumerate(runs) if r is run_), None)
+    if not idx:
+        return None, False
+    earlier = runs[:idx]
+    targets = [t for t in dict.fromkeys(targets) if t]
+    if not targets:
+        return None, False
+    written = shellscan._written_scripts(cmd, run_, cwd)
+    names = {os.path.basename(t) for t in targets}
+    appended = False
+    for rec in shellscan.write_records(cmd, cwd):
+        if not any(rec.run is r for r in earlier) or rec.how in _NOT_REWRITES:
+            continue
+        if rec.how == "unknown":
+            if not rec.word:
+                continue
+            pattern = "".join(
+                ".*" if i % 2 else re.escape(piece)
+                for i, piece in enumerate(rec.word.split(shellscan._UNRESOLVED))
+            )
+            if not any(
+                re.fullmatch(pattern, t) or re.fullmatch(pattern, os.path.basename(t))
+                for t in targets
+            ):
+                continue
+            return _clause(rec.run), False
+        if rec.path not in targets:
+            continue
+        if rec.how in _KNOWN_WRITES and written.get(rec.path) is not None:
+            appended = appended or rec.append or rec.how == "append"
+            continue
+        return _clause(rec.run), False
+    for prior in earlier:
+        text, kind = shellscan.interpreter_program(prior, cmd, cwd)
+        if kind == "inline" and text and any(n in text for n in names):
+            return _clause(prior), False
+        own = shellscan.script_target(prior, cwd, cmd)
+        if own is None or own in targets:
+            continue
+        words = [*prior.argv, *(prior.xargv or ())]
+        if any(os.path.basename(w) in names for w in words if "/" in w or w in names):
+            return _clause(prior), False
+    return None, appended
+
+
+def _with_disk(target, text):
+    """The disk's text of `target` with `text` after it: the bytes a script an earlier run appended `text` to holds when it runs. `text` alone for a file that does not exist yet, and None for one the hook cannot read in full (a pipe, a device, past the size cap), which is a rewrite of unknown bytes."""
+    try:
+        if not os.path.exists(target):
+            return text
+        if os.path.isfile(target) and os.path.getsize(target) <= shellscan._SCRIPT_MAX:
+            with open(target, "rb") as handle:
+                return handle.read().decode("utf-8", "replace") + "\n" + text
+    except OSError:
+        pass
+    return None
+
+
 def _shell_script(run_, cmd, cwd):
     """`(text, kind)` for a shell script run by path, read under the rules `shellscan.interpreter_program` reads an interpreter's script by: what an earlier run of the same command wrote into it, else the file on disk, a tracked and unchanged one exempt. A file that does not exist, and a compiled binary, are `(None, None)`. The phrase is searched before git is asked whether the file is tracked, so a script that does not name it costs no `git status`."""
     if not shellscan.shell_script_operand(run_, cmd, cwd):
@@ -1127,14 +1198,19 @@ def _redirect_verdict(family, word, cmd, cwd, depth):
     dirs = {None} | {run_.cwd for run_ in shellscan.every_run(cmd)}
     for run_cwd in sorted(dirs, key=lambda d: d or ""):
         target = shellscan._script_path(word, run_cwd, cwd)
+        # A file the same command rewrites with bytes the walk cannot read is refused whatever the command's words (#30cffe10, `_earlier_rewrite`).
+        clause, appended = _earlier_rewrite(None, [target], cmd, cwd)
+        if clause:
+            return "rewritten:" + clause
         if target in written:
-            if written[target] is None:
-                if _spells_invocation(cmd, lease=True):
-                    return "unjudgeable"
-            else:
-                verdict = _file_verdict(family, written[target], depth + 1)
-                if verdict:
-                    return verdict
+            text = written[target]
+            if text is not None and appended:
+                text = _with_disk(target, text)
+            if text is None:
+                return "rewritten:" + word
+            verdict = _file_verdict(family, text, depth + 1)
+            if verdict:
+                return verdict
         reason, text = _stdin_file(target)
         verdict = "unread" if reason else (_file_verdict(family, text, depth + 1) if text else None)
         if verdict and not _tracked_unchanged(target):
@@ -2397,14 +2473,18 @@ def _script_verdict(cmd, depth, cwd):
                 return "unjudgeable"
             # What this same command WROTE to the operand is judged as the script it is (design review of dd6898eb0): `printf 'git %s add %s\n' worktree /p > $G/a.sh; bash $G/a.sh` keeps the two words apart on the command line, and the rebuilt run below carries no earlier write. A write whose content the walk cannot read is unjudgeable once the command could spell a verb at all (the broad `_could_spell`, since the content is unknown): with no such word, `cat f > $G/b.sh; bash $G/b.sh` stays allowed, and UNJUDGEABLE_MESSAGE, which says the command names a worktree verb, stays true.
             family = _interpreter_name(run_.name) or "shell"
-            for word in dict.fromkeys((operand, known)):
-                target = shellscan._script_path(word, run_.cwd, cwd)
+            targets = [shellscan._script_path(w, run_.cwd, cwd) for w in (operand, known)]
+            clause, appended = _earlier_rewrite(run_, targets, cmd, cwd)
+            if clause:
+                return "rewritten:" + clause
+            for target in dict.fromkeys(targets):
                 if target in written:
                     if written[target] is None:
-                        if _could_spell(cmd):
-                            return "unjudgeable"
-                        continue
-                    verdict = _file_verdict(family, written[target], depth + 1)
+                        return "rewritten:" + _clause(run_)
+                    text = _with_disk(target, written[target]) if appended else written[target]
+                    if text is None:
+                        return "rewritten:" + _clause(run_)
+                    verdict = _file_verdict(family, text, depth + 1)
                     if verdict:
                         return verdict
             if "$" not in known:
@@ -2416,6 +2496,10 @@ def _script_verdict(cmd, depth, cwd):
                 if verdict:
                     return verdict
             continue
+        target = shellscan.script_target(run_, cwd, cmd)
+        clause, appended = _earlier_rewrite(run_, [target], cmd, cwd)
+        if clause:
+            return "rewritten:" + clause
         if _unread_reason(run_, cmd, cwd):
             return "unread"
         if _reads_stdin_operand(run_):
@@ -2428,6 +2512,10 @@ def _script_verdict(cmd, depth, cwd):
         if kind not in ("file", "unjudgeable"):
             text, kind = _shell_script(run_, cmd, cwd)
             family = "shell"
+        if kind == "file" and text and appended:
+            text = _with_disk(target, text)
+            if text is None:
+                return "rewritten:" + _clause(run_)
         if kind == "file" and text:
             if family == "python":
                 text = _without_temp_repo_adds(text, run_, cmd, cwd)
@@ -2436,6 +2524,9 @@ def _script_verdict(cmd, depth, cwd):
             verdict = _file_verdict(family, text, depth + 1)
             if verdict:
                 return verdict
+        elif kind == "unjudgeable" and target in shellscan._written_scripts(cmd, run_, cwd):
+            # An earlier run wrote it with bytes the walk cannot read (#30cffe10).
+            return "rewritten:" + _clause(run_)
         elif kind == "unjudgeable" and _spells_invocation(cmd, lease=True):
             return "unjudgeable"
     return None
@@ -2543,6 +2634,14 @@ UNJUDGEABLE_MESSAGE = (
     + "."
 )
 
+# The "rewritten:<clause>" verdict (#30cffe10): an earlier clause of the same command writes the script a later clause runs.
+REWRITTEN_MESSAGE = (
+    "❌ BLOCKED: an earlier clause of this command, `%s`, may write the script a later clause "
+    "runs, and this hook reads the script before the command runs, so whether the bytes that run "
+    "call `git worktree add` cannot be judged. Run the write and the script as two separate Bash "
+    "calls; the second is judged on the file as written."
+)
+
 UNREAD_MESSAGE = (
     "❌ BLOCKED: this runs a script, by path or read on stdin from a file, that this "
     "hook could not read in full (larger than the hook reads, unreadable, a directory or zip an "
@@ -2595,6 +2694,9 @@ def run(ev):
         key, _, producer = verdict.partition(":")
         if key == "unread" and producer:
             ev.warn(UNREAD_STDIN_MESSAGE % producer)
+            return hookio.DENY
+        if key == "rewritten":
+            ev.warn(REWRITTEN_MESSAGE % producer)
             return hookio.DENY
         # An unjudgeable or unread script found nothing, and a script naming the phrase was refused for its text: the note says where a worktree verb was found, so it is for the other verdicts only.
         ev.warn(
