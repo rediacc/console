@@ -2729,10 +2729,37 @@ UNREAD_STDIN_MESSAGE = (
 )
 
 
-def run(ev):
-    cmd = ev.field("tool_input", "command")
-    if cmd == "":
-        return hookio.ALLOW
+# A WRAPPER'S COMMAND IS JUDGED TOO (#2271ce1b). The memory-cap wrapper `block_uncapped_heavy_run` demands, `python3 .ci/rediacc_ci/dev/lease_weight.py [--heavy] <root> <command>`, and `systemd-run [<options>] <command>` start their command from their own argv, which the walk does not open: an edited test-block_lease_boundary.py was refused bare and ran wrapped, and `systemd-run --user --scope git worktree add ../x` ran (rc 0, 2026-12-14). The wrapper's command is judged as a command typed in `<root>`; for `systemd-run`, whose options this does not parse, every tail that starts at a word without a dash is judged, an over-reading that refuses only a tail which itself would be refused.
+WRAPPER_DEPTH = 3
+
+
+def _wrapped(cmd, cwd, depth=0):
+    """`(command, cwd)` for each command a `lease_weight.py` or `systemd-run` run in `cmd` starts, nested wrappers included."""
+    found = []
+    for run_ in shellscan.every_run(cmd) if depth < WRAPPER_DEPTH else ():
+        words = [run_.name, *run_.argv]
+        bases = [shellscan._base(w) for w in words]
+        here = os.path.join(cwd or "", run_.cwd) if run_.cwd else cwd
+        tails = []
+        at = 1 if _interpreter_name(run_.name) == "python" else 0
+        if len(bases) > at and bases[at] == "lease_weight.py":
+            rest = words[at + 1 :]
+            rest = rest[1:] if rest[:1] == ["--heavy"] else rest
+            if len(rest) >= 2:
+                tails.append((rest[1:], os.path.join(here or "", rest[0])))
+        elif bases[0] == "systemd-run":
+            tails += [
+                (words[k:], here) for k in range(1, len(words)) if not words[k].startswith("-")
+            ]
+        for tail, where in tails:
+            inner = shlex.join(tail)
+            found.append((inner, where))
+            found += _wrapped(inner, where, depth + 1)
+    return found
+
+
+def _refusal(ev, cmd, cwd):
+    """The message refusing `cmd` run in `cwd`, or None."""
     messages = {
         "git": GIT_MESSAGE,
         "run.sh": RUN_SH_MESSAGE,
@@ -2742,34 +2769,41 @@ def run(ev):
         "script": SCRIPT_MESSAGE,
         "unread": UNREAD_MESSAGE,
     }
-    verdict = _direct_verdict(cmd, ev.field("cwd") or None)
+    verdict = _direct_verdict(cmd, cwd)
     if verdict:
-        ev.warn(messages[verdict])
-        return hookio.DENY
+        return messages[verdict]
     project = ev.project_dir
     store = commit_policy.common_dir(project)
     landing = runs_landing_verb(
         cmd,
-        ev.field("cwd") or project,
+        cwd or project,
         landing_paths(project),
         lambda here: bool(store) and commit_policy.common_dir(here) == store,
     )
     if landing:
-        ev.warn(LANDING_MESSAGE)
-        return hookio.DENY
-    verdict = _program_verdict(cmd, 0, ev.field("cwd") or None)
-    if verdict:
-        key, _, producer = verdict.partition(":")
-        if key == "unread" and producer:
-            ev.warn(UNREAD_STDIN_MESSAGE % producer)
+        return LANDING_MESSAGE
+    verdict = _program_verdict(cmd, 0, cwd)
+    if not verdict:
+        return None
+    key, _, producer = verdict.partition(":")
+    if key == "unread" and producer:
+        return UNREAD_STDIN_MESSAGE % producer
+    if key == "rewritten":
+        return REWRITTEN_MESSAGE % producer
+    # An unjudgeable or unread script found nothing, and a script naming the phrase was refused for its text: the note says where a worktree verb was found, so it is for the other verdicts only.
+    return messages[key] + (
+        "" if key in ("unjudgeable", "unread", "script") else " " + PROGRAM_NOTE
+    )
+
+
+def run(ev):
+    cmd = ev.field("tool_input", "command")
+    if cmd == "":
+        return hookio.ALLOW
+    cwd = ev.field("cwd") or None
+    for each, where in [(cmd, cwd), *_wrapped(cmd, cwd)]:
+        message = _refusal(ev, each, where)
+        if message:
+            ev.warn(message)
             return hookio.DENY
-        if key == "rewritten":
-            ev.warn(REWRITTEN_MESSAGE % producer)
-            return hookio.DENY
-        # An unjudgeable or unread script found nothing, and a script naming the phrase was refused for its text: the note says where a worktree verb was found, so it is for the other verdicts only.
-        ev.warn(
-            messages[key]
-            + ("" if key in ("unjudgeable", "unread", "script") else " " + PROGRAM_NOTE)
-        )
-        return hookio.DENY
     return hookio.ALLOW

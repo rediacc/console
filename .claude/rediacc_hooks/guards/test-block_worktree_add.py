@@ -2657,6 +2657,39 @@ for temp_name in TEMP_REPO_ADMITTED:
     else:
         print("temp-repo admission planted out: %s refused again" % temp_name)
 
+# #2271ce1b: the memory-cap wrapper the heavy-run guard demands (`lease_weight.py [--heavy] <root> <command>`) and `systemd-run` start their command from their own argv, which the walk does not open, so an edited script spelling the verb, and the typed verb itself, ran through either with rc 0 at 72ae58d53a.
+WRAP = "python3 %s/.ci/rediacc_ci/dev/lease_weight.py" % ROOT
+WRAPPED_ROWS = [
+    (
+        "wrapped: lease_weight --heavy runs an edited script",
+        True,
+        "%s --heavy %s python3 %s/test-real_checkout.py" % (WRAP, ROOT, FIXTURE_DIR),
+    ),
+    ("wrapped: lease_weight runs the verb", True, "%s %s git worktree add ../x" % (WRAP, ROOT)),
+    (
+        "wrapped: systemd-run runs an edited script",
+        True,
+        "systemd-run --user --scope -p MemoryMax=1G python3 %s/test-real_checkout.py" % FIXTURE_DIR,
+    ),
+    (
+        "wrapped: systemd-run runs the verb",
+        True,
+        "systemd-run --user --scope git worktree add ../x",
+    ),
+    (
+        "wrapped: lease_weight --heavy runs a temp-repo test",
+        False,
+        "%s --heavy %s python3 %s/test-temp_repo_helper.py" % (WRAP, ROOT, FIXTURE_DIR),
+    ),
+    ("wrapped: lease_weight runs git status", False, "%s --heavy %s git status" % (WRAP, ROOT)),
+    ("wrapped: systemd-run runs true", False, "systemd-run --user --scope -p MemoryMax=1G true"),
+]
+print("== a wrapper's own command (%d rows)" % len(WRAPPED_ROWS))
+for (wrap_label, wrap_want, wrap_cmd), wrap_got in zip(
+    WRAPPED_ROWS, _par(lambda r: run_guard(r[2]), WRAPPED_ROWS), strict=True
+):
+    check(wrap_label, wrap_want, wrap_cmd, wrap_got)
+
 # worklist #7d30de1f: an edited JS test (`*.test.ts`) whose `git worktree add` runs only in a repository it made under os.tmpdir() through a one-spawn helper is admitted (`_without_temp_js_adds`); every other spelling keeps it refused. The shape is scripts/ci-runner/__tests__/verify-changed.test.ts.
 _JS_HEAD = (
     'import { spawnSync, execFileSync } from "node:child_process";\n'
