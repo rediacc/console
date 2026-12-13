@@ -842,10 +842,11 @@ def test_an_old_reason_that_carried_the_stop_line_words_parses_to_the_path_alone
 def test_the_writer_names_only_the_dirty_paths_of_every_preflight_line():
     pre = land_queue.land_preflight
     lines = pre.preflight_lines(
-        ["private/renet/go.sum", "scripts/gen/a.ts"], ["private/renet/go.sum"]
+        ["private/renet/go.sum", "scripts/gen/a.ts", "justfile"],
+        ["private/renet/go.sum", "justfile"],
     ) + pre.preflight_lines([], [], dirty_submodules=["private/x"])
     got = sorted({p for line in lines for p in pre.line_paths(line)})
-    assert got == ["private/renet/go.sum", "private/x", "scripts/gen/a.ts"]
+    assert got == ["justfile", "private/renet/go.sum", "private/x", "scripts/gen/a.ts"]
     reason = land_queue.worktree_land_run._dirt_line("D-1", got)
     assert land_queue.dirt_paths(reason.split(": ", 2)[2]) == got
 
@@ -862,20 +863,31 @@ def _stop_with(monkeypatch, tmp_path, common, items):
     return _drive_stop(monkeypatch, tmp_path, common, [_row("D-1")], items=items)
 
 
-def test_an_open_deferral_naming_the_lease_stands_the_block_down(monkeypatch, tmp_path, common):
-    ask = _ask("[?] lease D-1 waits on QUEUE.md dirt. DEFAULT: wait")
+def test_a_peers_open_deferral_naming_the_lease_stands_the_block_down(
+    monkeypatch, tmp_path, common
+):
+    ask = _ask("[?] lease D-1 waits on QUEUE.md dirt. DEFAULT: wait", owner="ffffffff")
     assert _stop_with(monkeypatch, tmp_path, common, [ask]) == []
 
 
-def test_an_open_deferral_naming_the_dirty_path_stands_the_block_down(
+def test_this_sessions_own_deferral_naming_the_lease_does_not_stand_the_block_down(
     monkeypatch, tmp_path, common
 ):
-    ask = _ask("[?] who owns agent/plans/QUEUE.md and CLAUDE.md? DEFAULT: wait")
+    """Review b543da03.1: the session writes its own `[?]` item, so it could silence the block by filing one."""
+    own = _ask("[?] lease D-1 waits on QUEUE.md dirt. DEFAULT: wait")
+    untagged = dict(own, owner=None)
+    assert len(_stop_with(monkeypatch, tmp_path, common, [own, untagged])) == 1
+
+
+def test_a_peers_open_deferral_naming_the_dirty_path_stands_the_block_down(
+    monkeypatch, tmp_path, common
+):
+    ask = _ask("[?] who owns agent/plans/QUEUE.md and CLAUDE.md? DEFAULT: wait", owner="ffffffff")
     assert _stop_with(monkeypatch, tmp_path, common, [ask]) == []
 
 
 def test_control_a_deferral_naming_another_lease_still_blocks(monkeypatch, tmp_path, common):
-    ask = _ask("[?] lease D-10 waits on something else. DEFAULT: wait")
+    ask = _ask("[?] lease D-10 waits on something else. DEFAULT: wait", owner="ffffffff")
     assert len(_stop_with(monkeypatch, tmp_path, common, [ask])) == 1
 
 
@@ -883,22 +895,19 @@ def test_control_a_deferral_past_its_window_still_blocks(monkeypatch, tmp_path, 
     old = (datetime.datetime.now(datetime.UTC) - datetime.timedelta(hours=3)).strftime(
         "%Y-%m-%dT%H:%M:%SZ"
     )
-    ask = _ask("[?] lease D-1 waits. DEFAULT: wait", upd=old)
+    ask = _ask("[?] lease D-1 waits. DEFAULT: wait", upd=old, owner="ffffffff")
     assert len(_stop_with(monkeypatch, tmp_path, common, [ask])) == 1
 
 
-def test_control_a_peers_or_a_closed_item_does_not_stand_the_block_down(
-    monkeypatch, tmp_path, common
-):
-    peer = _ask("[?] lease D-1 waits. DEFAULT: wait", owner="ffffffff")
-    done = _ask("lease D-1 waits. DEFAULT: wait", state="x")
-    assert len(_stop_with(monkeypatch, tmp_path, common, [peer, done])) == 1
+def test_control_a_closed_item_does_not_stand_the_block_down(monkeypatch, tmp_path, common):
+    done = _ask("lease D-1 waits. DEFAULT: wait", state="x", owner="ffffffff")
+    assert len(_stop_with(monkeypatch, tmp_path, common, [done])) == 1
 
 
 def test_review_1_a_deferral_with_an_unreadable_stamp_does_not_stand_the_block_down(
     monkeypatch, tmp_path, common
 ):
-    ask = _ask("[?] lease D-1 waits. DEFAULT: wait", upd="not-a-stamp")
+    ask = _ask("[?] lease D-1 waits. DEFAULT: wait", upd="not-a-stamp", owner="ffffffff")
     assert len(_stop_with(monkeypatch, tmp_path, common, [ask])) == 1
 
 
@@ -913,7 +922,7 @@ def test_review_2_a_dirty_path_with_odd_characters_is_kept_by_the_reason_parser(
 def test_review_3_a_deferral_with_no_default_does_not_stand_the_block_down(
     monkeypatch, tmp_path, common
 ):
-    ask = _ask("[?] lease D-1 waits on QUEUE.md dirt, who owns it?")
+    ask = _ask("[?] lease D-1 waits on QUEUE.md dirt, who owns it?", owner="ffffffff")
     assert len(_stop_with(monkeypatch, tmp_path, common, [ask])) == 1
 
 

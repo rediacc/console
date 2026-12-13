@@ -401,7 +401,7 @@ def dirt_paths(group):
 
 
 def asked_about(found, items, session_id, window_min=None, age_min=None):
-    """The subset of `found` (`dirt_deferred`) that an open deferral of this session (`items`, the worklist records; state `?`, owned by `session_id`) answers while its DEFAULT window is open: one whose text carries a `DEFAULT:` and names every lease id of `found` as a whole word, or names every dirty path of `found`, stands the whole set down, because the operator has been asked about exactly this. A deferral past `window_min` minutes (its `upd` stamp, `age_min` reading it) answers nothing: its DEFAULT is due. Returns `[]` when no deferral answers."""
+    """The subset of `found` (`dirt_deferred`) that an open deferral of ANOTHER session (`items`, the worklist records; state `?`, tagged to a session other than `session_id`, never this session's own or an untagged one, which the agent could file to silence the block) answers while its DEFAULT window is open: one whose text carries a `DEFAULT:` and names every lease id of `found` as a whole word, or names every dirty path of `found`, stands the whole set down, because the operator has been asked about exactly this. A deferral past `window_min` minutes (its `upd` stamp, `age_min` reading it) answers nothing: its DEFAULT is due. Returns `[]` when no deferral answers."""
     if not found:
         return []
     if window_min is None:
@@ -412,7 +412,12 @@ def asked_about(found, items, session_id, window_min=None, age_min=None):
     ids = {h.lease_id for h in found}
     paths = {p for h in found for p in h.paths}
     for rec in items or ():
-        if rec.get("state") != "?" or not wl_core.owned_by_me(rec.get("owner"), session_id):
+        # Only a peer's item counts: this session writes its own `[?]` items, so one naming the lease would let the agent silence the block by filing it (review b543da03.1).
+        if (
+            rec.get("state") != "?"
+            or rec.get("owner") is None
+            or wl_core.owned_by_me(rec.get("owner"), session_id)
+        ):
             continue
         age = age_min(rec.get("upd", ""))
         # An unreadable stamp is no open window: `dirt_split` also reads an age nobody can read as an old one.
@@ -438,7 +443,7 @@ def dirt_split(found, now=None, limit=DIRT_HOLD_SECONDS):
 
 
 def check_dirt(got, common, now=None, items=(), session_id=""):
-    """The holds of `dirt_deferred` over a stop's survey `got` (its `unlanded` rows, which leave out the leases a live writer holds, the parked ones and the armed ones: the session's own finished leases) that block the stop: all of them once one has held its lease over DIRT_HOLD_SECONDS, else none (`check_dirt_advice` names those). None of them block while an open deferral of `session_id` in `items` answers them (`asked_about`); `check_dirt_advice` carries them then."""
+    """The holds of `dirt_deferred` over a stop's survey `got` (its `unlanded` rows, which leave out the leases a live writer holds, the parked ones and the armed ones: the session's own finished leases) that block the stop: all of them once one has held its lease over DIRT_HOLD_SECONDS, else none (`check_dirt_advice` names those). None of them block while an open deferral of another session in `items` answers them (`asked_about`); `check_dirt_advice` carries them then."""
     _queued, deferred = queue_view(common)
     found = dirt_deferred(got.get("unlanded") or (), deferred)
     if asked_about(found, items, session_id):
@@ -447,7 +452,7 @@ def check_dirt(got, common, now=None, items=(), session_id=""):
 
 
 def check_dirt_advice(got, common, now=None, items=(), session_id=""):
-    """The holds of `dirt_deferred` over `got` that are advice: all of them while none has held its lease over DIRT_HOLD_SECONDS or while an open deferral of `session_id` in `items` answers them (`asked_about`), else none (`check_dirt` blocks on those)."""
+    """The holds of `dirt_deferred` over `got` that are advice: all of them while none has held its lease over DIRT_HOLD_SECONDS or while an open deferral of another session in `items` answers them (`asked_about`), else none (`check_dirt` blocks on those)."""
     _queued, deferred = queue_view(common)
     found = dirt_deferred(got.get("unlanded") or (), deferred)
     if asked_about(found, items, session_id):
@@ -499,7 +504,7 @@ def dirt_advice_lines(found, me, now=None, asked=False):
         return ""
     ids = " ".join(lease_id for lease_id, _paths in found)
     when = (
-        "an open deferral of this session asks the operator about it, so this does not block until its DEFAULT window closes"
+        "an open deferral of another session asks the operator about it, so this does not block until its DEFAULT window closes"
         if asked
         else "this blocks the stop at %d min" % (DIRT_HOLD_SECONDS // 60)
     )
