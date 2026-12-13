@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import builtins
 import datetime
 import importlib.util
 import json
@@ -11,6 +12,8 @@ import subprocess
 import threading
 import time
 import types
+
+import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 _SPEC = importlib.util.spec_from_file_location(
@@ -388,6 +391,12 @@ def test_record_and_mark_fixed_fold_by_seen(tmp_path: pathlib.Path, monkeypatch)
     before = p.read_text(encoding="utf-8")
     assert BT.main(["--mark-fixed", "nothing like it", "abc1234"]) == 1
     assert p.read_text(encoding="utf-8") == before
+
+
+@pytest.fixture(autouse=True)
+def _table_numbers_restored(monkeypatch):
+    """Every test gets its own TABLE_NUMBERS; the printers and gather_table_numbers mutate the global."""
+    monkeypatch.setattr(BT, "TABLE_NUMBERS", {})
 
 
 def test_mark_run_appends_a_row_and_last_run_reads_this_sessions_newest(
@@ -1613,3 +1622,24 @@ def test_lease_history_runs_no_command_and_reads_only_the_given_log(tmp_path, mo
     s = _sink()
     BT.slice_lease_history(s, p, SLICE_NOW)
     assert s.numbers["entries_never_started"] == 1
+
+
+def test_lease_history_opens_only_the_given_queue_log(tmp_path, monkeypatch) -> None:
+    opened: list[str] = []
+    real_open, real_path_open = builtins.open, pathlib.Path.open
+
+    def rec_open(f, *a, **k):
+        opened.append(str(f))
+        return real_open(f, *a, **k)
+
+    def rec_path_open(self, *a, **k):
+        opened.append(str(self))
+        return real_path_open(self, *a, **k)
+
+    p = _jsonl(tmp_path / "q.jsonl", [_enq(1, "2026-12-09T01:00:00Z", ["m-1"])])
+    monkeypatch.setattr(builtins, "open", rec_open)
+    monkeypatch.setattr(pathlib.Path, "open", rec_path_open)
+    BT.slice_lease_history(_sink(), p, SLICE_NOW)
+    monkeypatch.undo()
+    assert opened, "the slice read nothing through open()"
+    assert set(opened) == {str(p)}
