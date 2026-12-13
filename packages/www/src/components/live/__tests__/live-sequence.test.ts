@@ -1,15 +1,18 @@
+import type { AiMessageBody } from '@rediacc/shared/ai/seal';
 import { describe, expect, it } from 'vitest';
 import { sampleChats } from '../../../data/sample-chats';
 import {
+  contentOf,
   delayOf,
   framesOf,
   initialState,
   isHolding,
-  LIVE_TIMING,
+  LIVE_READING,
   type LiveState,
   nextState,
   partialReply,
   questionOf,
+  readingMsOf,
   viewOf,
 } from '../live-sequence';
 
@@ -66,13 +69,15 @@ describe('live chat sequence', () => {
       expect(questions[view.chat]?.startsWith(view.value)).toBe(true);
       expect(view.messages).toEqual([]);
     }
-    expect(total).toBeGreaterThan(sampleChats.length * LIVE_TIMING.hold);
+    expect(total).toBeGreaterThan(sampleChats.length * LIVE_READING.holdMin);
   });
 
-  it('types about 35 ms per character and holds the finished chat about 4 s', () => {
+  it('types about 35 ms per character and holds the finished chat for its reading time', () => {
     const typing: LiveState = { chat: 1, phase: 'typing', n: 3 };
     expect(delayOf(typing, frames, questions)).toBe(35);
-    expect(delayOf(initialState(frames), frames, questions)).toBe(4000);
+    const hold = delayOf(initialState(frames), frames, questions);
+    expect(hold).toBeGreaterThanOrEqual(LIVE_READING.holdMin);
+    expect(hold).toBeLessThanOrEqual(LIVE_READING.holdMax);
     const sent = nextState(
       { chat: 1, phase: 'typing', n: questions[1]?.length ?? 0 },
       frames,
@@ -80,5 +85,39 @@ describe('live chat sequence', () => {
     );
     expect(sent).toEqual({ chat: 1, phase: 'reveal', n: 0 });
     expect(viewOf(sent, frames, questions)).toMatchObject({ value: '', running: true });
+  });
+
+  it('paces each reply step by what it adds: more words or rows stay up longer, inside the bounds', () => {
+    const say = (text: string, calls = 0): AiMessageBody =>
+      ({
+        role: 'assistant',
+        text,
+        steps: [
+          {
+            calls: Array.from({ length: calls }, (_, i) => ({
+              toolCallId: `c${i}`,
+              toolName: 'repo_list',
+            })),
+          },
+        ],
+      }) as AiMessageBody;
+    const q: AiMessageBody = { role: 'user', text: 'q' };
+    const short = [[q], [q, say('Done.')], [q, say('Done.')]];
+    const long = [[q], [q, say('word '.repeat(10), 1)], [q, say('word '.repeat(10), 1)]];
+    const shortMs = readingMsOf(short, 1);
+    const longMs = readingMsOf(long, 1);
+    expect(longMs).toBeGreaterThan(shortMs);
+    expect(longMs).toBe(10 * LIVE_READING.perWord + 1 * LIVE_READING.perRow);
+    const step = (chat: AiMessageBody[][]) =>
+      delayOf(
+        { chat: 0, phase: 'reveal', n: 1 },
+        [[...chat, [...chat[chat.length - 1], q]]],
+        ['q']
+      );
+    expect(step(short)).toBe(LIVE_READING.stepMin);
+    expect(step(long)).toBe(longMs);
+    const huge = [[q], [q, say('word '.repeat(60), 3)], [q, say('word '.repeat(60), 3)]];
+    expect(step(huge)).toBe(LIVE_READING.stepMax);
+    expect(contentOf([q, say('a b c', 3)])).toEqual({ words: 4, rows: 3 });
   });
 });

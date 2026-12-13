@@ -97,7 +97,6 @@
     "components/console/StepTimingPanel.tsx:arbitrary:text-[11px]",
     "components/console/StepTimingPanel.tsx:arbitrary:w-[720px]",
     "components/console/TrustClaim.tsx:card-margin:<Card mb-6>",
-    "components/console/animations/parts.tsx:arbitrary:rounded-[10px]",
     "components/console/command-line/CommandLine.tsx:arbitrary:focus-visible:ring-[3px]",
     "components/console/command-line/CommandLine.tsx:arbitrary:focus-within:ring-[3px]",
     "components/console/command-line/CommandLine.tsx:arbitrary:text-[10px]",

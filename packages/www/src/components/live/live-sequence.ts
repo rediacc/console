@@ -28,11 +28,52 @@ export const LIVE_TIMING = {
   send: 450,
   /** After the user bubble, before the first reply step. */
   think: 1000,
-  /** Between reply steps. */
-  step: 1100,
-  /** The finished chat. */
-  hold: 4000,
 } as const;
+
+/**
+ * Reading time, not a fixed beat (operator feedback 2026-12-13: some frames were gone before they could be read).
+ * A frame stays up for what it newly added: about 215 words a minute for text and a fixed glance per command
+ * row, inside a floor and a ceiling. The finished chat holds for its last addition plus a base, so a long reply
+ * gets longer than a one-line answer.
+ */
+export const LIVE_READING = {
+  /** Per newly shown word of reply text (about 215 words a minute). */
+  perWord: 280,
+  /** Per newly shown command row (read as a unit: command, badge, rows). */
+  perRow: 1600,
+  /** Bounds of one reply step. */
+  stepMin: 1200,
+  stepMax: 7000,
+  /** The finished chat: base plus its last addition, inside these bounds. */
+  holdBase: 2200,
+  holdMin: 3500,
+  holdMax: 11000,
+} as const;
+
+const words = (text: string): number => text.split(/\s+/).filter(Boolean).length;
+
+/** What a frame shows that can be read: words of all text and the number of command rows. */
+export function contentOf(messages: readonly AiMessageBody[]): { words: number; rows: number } {
+  let w = 0;
+  let rows = 0;
+  for (const m of messages) {
+    w += words(m.text ?? '');
+    for (const step of m.steps ?? []) rows += step.calls?.length ?? 0;
+  }
+  return { words: w, rows };
+}
+
+/** Milliseconds to read what frame `n` of a chat added over frame `n - 1`. */
+export function readingMsOf(frames: readonly AiMessageBody[][], n: number): number {
+  const now = contentOf(frames[n] ?? []);
+  const before = n > 0 ? contentOf(frames[n - 1] ?? []) : { words: 0, rows: 0 };
+  return (
+    Math.max(0, now.words - before.words) * LIVE_READING.perWord +
+    Math.max(0, now.rows - before.rows) * LIVE_READING.perRow
+  );
+}
+
+const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v));
 
 /**
  * An assistant reply cut after its first `k` model steps, with the text those steps wrote (their `textChars`).
@@ -102,8 +143,16 @@ export function delayOf(
     if (state.n === 0) return LIVE_TIMING.typeStart;
     return state.n < (questions[state.chat]?.length ?? 0) ? LIVE_TIMING.perChar : LIVE_TIMING.send;
   }
-  if (isHolding(state, frames)) return LIVE_TIMING.hold;
-  return state.n === 0 ? LIVE_TIMING.think : LIVE_TIMING.step;
+  const chat = frames[state.chat] ?? [];
+  if (isHolding(state, frames)) {
+    return clamp(
+      LIVE_READING.holdBase + readingMsOf(chat, state.n),
+      LIVE_READING.holdMin,
+      LIVE_READING.holdMax
+    );
+  }
+  if (state.n === 0) return LIVE_TIMING.think;
+  return clamp(readingMsOf(chat, state.n), LIVE_READING.stepMin, LIVE_READING.stepMax);
 }
 
 /** What the state draws: the bar's text, the messages, and whether a turn is running (Send shows as Stop). */
