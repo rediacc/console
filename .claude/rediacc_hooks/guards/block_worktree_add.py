@@ -994,8 +994,19 @@ def _clause(run_):
     return _shorten(shlex.join([run_.name, *run_.argv]), 60)
 
 
-def _earlier_rewrite(run_, targets, cmd, cwd):
-    """`(clause, appended)` for the script `run_` runs from one of `targets` (with `run_` None, a file some run of `cmd` reads on stdin, every run counted): `clause` names the first earlier run of `cmd` that may write it with bytes the walk does not know (None when none does), and `appended` says an earlier run appends to it, so the bytes that run are the disk's text followed by what `shellscan._written_scripts` recorded."""
+def _known_writer(run_):
+    """Does `run_` put out bytes `shellscan.writer_text` reads exactly? An `echo` or `printf` prints its own words; a `cat` or `tee` prints its stdin, which is known only when every source of it is a heredoc or here-string. `writer_text` reads a `< file` stdin as empty and a pipeline producer by its words, so `tee s.sh < f` and `curl u | tee s.sh` were recorded as known text (#30cffe10)."""
+    base = shellscan._base(run_.name)
+    if base in ("echo", "printf"):
+        return True
+    stages = run_.feed_stages
+    return bool(stages) and all(stage.kind == "data" for stage in stages)
+
+
+def _earlier_rewrite(run_, targets, cmd, cwd, depth=0):
+    """`(clause, appended)` for the script `run_` runs from one of `targets` (with `run_` None, a file some run of `cmd` reads on stdin, every run counted): `clause` names the first earlier run of `cmd` that may write it with bytes the walk does not know (None when none does), and `appended` says an earlier run appends to it, so the bytes that run are the disk's text followed by what `shellscan._written_scripts` recorded.
+
+    Only the typed command (`depth` 0) is refused for a rewrite: inside a script the hook already read, a write and a run of another file are that script's own run-time work, the edge every built string sits on, and refusing them refused every edited script that stages a temp file (the edited-router rows)."""
     runs = list(shellscan.every_run(cmd))
     idx = len(runs) if run_ is None else next((i for i, r in enumerate(runs) if r is run_), None)
     if not idx:
@@ -1007,11 +1018,18 @@ def _earlier_rewrite(run_, targets, cmd, cwd):
     written = shellscan._written_scripts(cmd, run_, cwd)
     names = {os.path.basename(t) for t in targets}
     appended = False
-    for rec in shellscan.write_records(cmd, cwd):
+    clause = None
+    # The base `shellscan._script_path` resolves the targets against when the event names no directory.
+    records = shellscan.write_records(cmd, cwd or os.getcwd())
+    # A word the walk cannot expand is a possible landing only where the run writes at all: a redirect target (`index` None) or a word of a run with a write the tables name. A word of a command they do not list (`[[ -z "${X:-}" ]]`) is not one.
+    writers = {
+        id(rec.run) for rec in records if rec.how not in _NOT_REWRITES and rec.how != "unknown"
+    }
+    for rec in records:
         if not any(rec.run is r for r in earlier) or rec.how in _NOT_REWRITES:
             continue
         if rec.how == "unknown":
-            if not rec.word:
+            if not rec.word or (rec.index is not None and id(rec.run) not in writers):
                 continue
             pattern = "".join(
                 ".*" if i % 2 else re.escape(piece)
@@ -1022,13 +1040,22 @@ def _earlier_rewrite(run_, targets, cmd, cwd):
                 for t in targets
             ):
                 continue
-            return _clause(rec.run), False
+            clause = clause or _clause(rec.run)
+            continue
         if rec.path not in targets:
             continue
-        if rec.how in _KNOWN_WRITES and written.get(rec.path) is not None:
+        if (
+            rec.how in _KNOWN_WRITES
+            and written.get(rec.path) is not None
+            and (rec.how == "copy" or _known_writer(rec.run))
+        ):
             appended = appended or rec.append or rec.how == "append"
             continue
-        return _clause(rec.run), False
+        clause = clause or _clause(rec.run)
+    if depth:
+        return None, appended
+    if clause:
+        return clause, False
     for prior in earlier:
         text, kind = shellscan.interpreter_program(prior, cmd, cwd)
         if kind == "inline" and text and any(n in text for n in names):
@@ -1199,7 +1226,7 @@ def _redirect_verdict(family, word, cmd, cwd, depth):
     for run_cwd in sorted(dirs, key=lambda d: d or ""):
         target = shellscan._script_path(word, run_cwd, cwd)
         # A file the same command rewrites with bytes the walk cannot read is refused whatever the command's words (#30cffe10, `_earlier_rewrite`).
-        clause, appended = _earlier_rewrite(None, [target], cmd, cwd)
+        clause, appended = _earlier_rewrite(None, [target], cmd, cwd, depth)
         if clause:
             return "rewritten:" + clause
         if target in written:
@@ -1207,10 +1234,14 @@ def _redirect_verdict(family, word, cmd, cwd, depth):
             if text is not None and appended:
                 text = _with_disk(target, text)
             if text is None:
-                return "rewritten:" + word
-            verdict = _file_verdict(family, text, depth + 1)
-            if verdict:
-                return verdict
+                if not depth:
+                    return "rewritten:" + word
+                if _spells_invocation(cmd, lease=True):
+                    return "unjudgeable"
+            else:
+                verdict = _file_verdict(family, text, depth + 1)
+                if verdict:
+                    return verdict
         reason, text = _stdin_file(target)
         verdict = "unread" if reason else (_file_verdict(family, text, depth + 1) if text else None)
         if verdict and not _tracked_unchanged(target):
@@ -2474,16 +2505,20 @@ def _script_verdict(cmd, depth, cwd):
             # What this same command WROTE to the operand is judged as the script it is (design review of dd6898eb0): `printf 'git %s add %s\n' worktree /p > $G/a.sh; bash $G/a.sh` keeps the two words apart on the command line, and the rebuilt run below carries no earlier write. A write whose content the walk cannot read is unjudgeable once the command could spell a verb at all (the broad `_could_spell`, since the content is unknown): with no such word, `cat f > $G/b.sh; bash $G/b.sh` stays allowed, and UNJUDGEABLE_MESSAGE, which says the command names a worktree verb, stays true.
             family = _interpreter_name(run_.name) or "shell"
             targets = [shellscan._script_path(w, run_.cwd, cwd) for w in (operand, known)]
-            clause, appended = _earlier_rewrite(run_, targets, cmd, cwd)
+            clause, appended = _earlier_rewrite(run_, targets, cmd, cwd, depth)
             if clause:
                 return "rewritten:" + clause
             for target in dict.fromkeys(targets):
                 if target in written:
-                    if written[target] is None:
-                        return "rewritten:" + _clause(run_)
-                    text = _with_disk(target, written[target]) if appended else written[target]
+                    text = written[target]
+                    if text is not None and appended:
+                        text = _with_disk(target, text)
                     if text is None:
-                        return "rewritten:" + _clause(run_)
+                        if not depth:
+                            return "rewritten:" + _clause(run_)
+                        if _could_spell(cmd):
+                            return "unjudgeable"
+                        continue
                     verdict = _file_verdict(family, text, depth + 1)
                     if verdict:
                         return verdict
@@ -2497,7 +2532,7 @@ def _script_verdict(cmd, depth, cwd):
                     return verdict
             continue
         target = shellscan.script_target(run_, cwd, cmd)
-        clause, appended = _earlier_rewrite(run_, [target], cmd, cwd)
+        clause, appended = _earlier_rewrite(run_, [target], cmd, cwd, depth)
         if clause:
             return "rewritten:" + clause
         if _unread_reason(run_, cmd, cwd):
@@ -2515,7 +2550,7 @@ def _script_verdict(cmd, depth, cwd):
         if kind == "file" and text and appended:
             text = _with_disk(target, text)
             if text is None:
-                return "rewritten:" + _clause(run_)
+                kind = "unjudgeable"
         if kind == "file" and text:
             if family == "python":
                 text = _without_temp_repo_adds(text, run_, cmd, cwd)
@@ -2524,7 +2559,11 @@ def _script_verdict(cmd, depth, cwd):
             verdict = _file_verdict(family, text, depth + 1)
             if verdict:
                 return verdict
-        elif kind == "unjudgeable" and target in shellscan._written_scripts(cmd, run_, cwd):
+        elif (
+            kind == "unjudgeable"
+            and not depth
+            and target in shellscan._written_scripts(cmd, run_, cwd)
+        ):
             # An earlier run wrote it with bytes the walk cannot read (#30cffe10).
             return "rewritten:" + _clause(run_)
         elif kind == "unjudgeable" and _spells_invocation(cmd, lease=True):
