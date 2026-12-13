@@ -1769,3 +1769,17 @@ def test_a_checked_out_scanned_submodule_contributes_its_tracked_files():
         if not (ROOT / sub / ".git").exists():
             continue
         assert any(f.startswith(sub + "/") for f in ps.tracked_files(ROOT)), sub
+
+
+def test_the_private_exclusion_keeps_ai_lab_in_the_corpus():
+    """`private/` is excluded subtree by subtree, so ai-lab prose is judged while the other private submodules stay out."""
+    assert ps.admitted("private/ai-lab/README.md", GLOBALS)
+    assert ps.admitted("private/ai-lab/src/x.ts", GLOBALS)
+    assert not ps.admitted("private/account/README.md", GLOBALS)
+    assert not ps.admitted(".ci/rediacc_ci/private/x.py", GLOBALS)
+    assert "private" not in GLOBALS["exclude_dirs"]
+
+
+def test_the_pin_registry_scans_ai_lab():
+    pins = json.loads((ROOT / ".ci/config/pins.json").read_text(encoding="utf-8"))
+    assert "private/ai-lab" in pins["submodules"]["scanned"]
