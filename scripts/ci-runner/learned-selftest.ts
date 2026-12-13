@@ -201,13 +201,24 @@ function decide(
   );
 }
 
-/** The lock ids that `text` names: a colon id as a whole token, a colon-less id only when quoted. */
-// A gate id with a colon (`check:x`) cannot be an English word, so any whole-token use names it. A colon-less id (the `pins` entry point) is also an ordinary word, so only a quoted use (a string literal naming it) counts as naming the gate.
 /** The run's own lifecycle events: the sampler's `load-sample` rows are time-driven and can land anywhere in a stream, run-end included. */
 function lifecycleEvents(events: Record<string, unknown>[]): Record<string, unknown>[] {
   return events.filter((e) => e.ev !== 'load-sample');
 }
 
+/** Whether a stopped run's events are the stage-stop stream: lifecycle only, ending in run-end with no receipt and exit 3. */
+function isStageStopStream(events: Record<string, unknown>[]): boolean {
+  const lifecycle = lifecycleEvents(events);
+  const end = lifecycle.at(-1);
+  return (
+    lifecycle.map((e) => e.ev).join() === 'run-start,gate-red,stage-done,run-end' &&
+    end?.receipt === 'none' &&
+    end?.exit === 3
+  );
+}
+
+/** The lock ids that `text` names: a colon id as a whole token, a colon-less id only when quoted. */
+// A gate id with a colon (`check:x`) cannot be an English word, so any whole-token use names it. A colon-less id (the `pins` entry point) is also an ordinary word, so only a quoted use (a string literal naming it) counts as naming the gate.
 function gateIdsIn(text: string, ids: readonly string[]): string[] {
   const esc = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   return ids.filter((id) =>
@@ -573,28 +584,21 @@ export async function learnedSelftest(): Promise<{
         fs.readFileSync(receipt, 'utf8') === receiptBytes,
         'T8: a stopped run must leave the receipt file byte-identical'
       );
-      // The load sampler emits `load-sample` events on its own clock, so the lifecycle stream is judged without them.
-      const stoppedEvents = lifecycleEvents(stopped.events);
-      const kinds = stoppedEvents.map((e) => e.ev).join();
-      const end = stoppedEvents.at(-1);
       check(
-        kinds === 'run-start,gate-red,stage-done,run-end' &&
-          end?.receipt === 'none' &&
-          end?.exit === 3,
-        `T8: the events stream must be run-start, gate-red, stage-done, run-end (receipt none, exit 3), got ${JSON.stringify(stoppedEvents)}`
+        isStageStopStream(stopped.events),
+        `T8: the events stream must be run-start, gate-red, stage-done, run-end (receipt none, exit 3), got ${JSON.stringify(stopped.events)}`
       );
-      const planted = lifecycleEvents([
-        { ev: 'run-start' },
-        { ev: 'load-sample' },
-        { ev: 'gate-red' },
-        { ev: 'stage-done' },
-        { ev: 'run-end', receipt: 'none', exit: 3 },
-        { ev: 'load-sample' },
-      ]);
       check(
-        planted.map((e) => e.ev).join() === 'run-start,gate-red,stage-done,run-end' &&
-          planted.at(-1)?.exit === 3,
-        'T8 CONTROL: a load-sample before or after run-end must not move the lifecycle stream or its last event'
+        isStageStopStream([
+          { ev: 'run-start' },
+          { ev: 'load-sample' },
+          { ev: 'gate-red' },
+          { ev: 'stage-done' },
+          { ev: 'run-end', receipt: 'none', exit: 3 },
+          { ev: 'load-sample' },
+        ]) &&
+          !isStageStopStream([{ ev: 'run-start' }, { ev: 'run-end', receipt: 'none', exit: 3 }]),
+        'T8 CONTROL: a load-sample before or after run-end must not fail the stage-stop stream, and a stream missing its events must'
       );
       check(
         control.code === 1 &&
