@@ -252,3 +252,21 @@ def test_no_workflow_echoes_a_preview_host_substitution() -> None:
                 bad.append("%s:%d" % (path.name, lineno))
     assert calls, "no preview_host call found: this test cannot fail"
     assert not bad, "preview_host exit code swallowed by echo: %s" % ", ".join(bad)
+
+
+JQ_SWALLOWED = re.compile(r"""echo\s+["'][^"']*\$\(\s*jq\b""")
+
+
+def test_no_workflow_echoes_a_jq_substitution() -> None:
+    """`echo "matrix=$(jq ...)" >> "$GITHUB_OUTPUT"` exits 0 when jq fails, so the job output is empty and the step passes; jq is read into a variable first."""
+    jq_lines = 0
+    bad = []
+    for path in WORKFLOWS:
+        for lineno, line in enumerate(path.read_text().splitlines(), 1):
+            if line.lstrip().startswith("#") or "jq" not in line:
+                continue
+            jq_lines += 1
+            if JQ_SWALLOWED.search(line):
+                bad.append("%s:%d" % (path.name, lineno))
+    assert jq_lines, "no jq call found: this test cannot fail"
+    assert not bad, "jq exit code swallowed by echo: %s" % ", ".join(bad)

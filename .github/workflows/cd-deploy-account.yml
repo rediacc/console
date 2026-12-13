@@ -81,7 +81,9 @@ jobs:
           # the secrets step exited 1, so every account deploy hard-failed.
           # regions.json NESTS the bucket under backupR2.name, so this maps as
           # well as selects. One shared Worker set per region: no edge fields.
-          echo "matrix=$(jq -c '{include: [.regions[] | {id, domain, secretSuffix, sesRegion, workerName, backupBucket: .backupR2.name, r2Jurisdiction}]}' regions.json)" >> "$GITHUB_OUTPUT"
+          # Read into a variable first: `echo "...$(cmd)"` exits 0 whatever `cmd` did, so a jq failure would pass the step with an empty matrix.
+          matrix="$(jq -c '{include: [.regions[] | {id, domain, secretSuffix, sesRegion, workerName, backupBucket: .backupR2.name, r2Jurisdiction}]}' regions.json)"
+          echo "matrix=${matrix}" >> "$GITHUB_OUTPUT"
 
   # Build SPA once (shared across all regions)
   build:
