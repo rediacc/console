@@ -1,5 +1,5 @@
 ---
-title: "Fork a Running Kubernetes Cluster in 46 Seconds"
+title: "Fork a Running Kubernetes Cluster, Data Included"
 description: "Rediacc now forks or moves a whole running Kubernetes cluster, data included, to another machine or datacenter with a short cutover. The measured numbers are inside."
 author: Rediacc
 publishedDate: 2026-07-07
@@ -13,7 +13,9 @@ featured: true
 language: en
 ---
 
-> **TL;DR.** Rediacc can now fork or move a whole running Kubernetes cluster, data included, to another machine or datacenter. In our KVM test lab, a 2-node cluster fork took about 46 seconds. A cross-machine migrate had a cutover of about 16 seconds. This is not zero downtime, and we will not call it that. It is a short, measured cutover. Nobody else ships this at all.
+> Updated 2026-12-13: numbers re-measured on the current architecture.
+
+> **TL;DR.** Rediacc can now fork or move a whole running Kubernetes cluster, data included, to another machine or datacenter. In our KVM test lab, a cluster fork took about 85 seconds on a single node and 125 to 161 seconds across several nodes, and the parent kept serving: 4941 of 4943 health samples answered (99.96%). A same-Ceph migrate had a cutover of 21.6 seconds, or 53 to 56 seconds counted end to end. This is not zero downtime, and we will not call it that. It is a short, measured cutover. Nobody else ships this at all.
 
 ## The one-file story, so far
 
@@ -41,12 +43,12 @@ The honest numbers, measured end to end in the KVM test lab:
 
 | Operation | What it does | Measured |
 |---|---|---|
-| Namespace fork | Clone one repo's namespace plus PVs in place | ~1 to 5 s |
-| Single-image RBD fork | Copy-on-write one Ceph-backed PV clone | ~5 s |
-| Whole 2-node cluster fork | Drain, reflink control plane and agent, rewrite identity to new IPs, parent untouched | ~46 s |
-| Cross-machine cluster migrate | Hot pre-copy plus the stop-and-restart cutover | ~16 s cutover |
+| Ceph group snapshot | Copy-on-write snapshot of the cluster's volumes, parent keeps serving | 1.2 to 8.7 s |
+| Datastore fork | Copy-on-write clone of a datastore | 0.3 to 10.5 s |
+| Whole cluster fork | Group snapshot, fresh identity for the fork, parent untouched | ~85 s single node, 125 to 161 s multinode |
+| Same-Ceph cluster migrate | Fenced remap with zero bytes copied, then restart on the destination | 21.6 s cutover, 53 to 56 s end to end |
 
-Fork leaves the parent running and untouched. Migrate pre-copies while the cluster keeps serving, then stops, sends the final delta, and restarts on the destination. The cutover is those 16 seconds.
+Fork leaves the parent running and untouched. Migrate pre-copies while the cluster keeps serving, then stops, sends the final delta, and restarts on the destination. On the same Ceph, the cutover measured 21.6 seconds as the orchestrator counts it, and 53 to 56 seconds when the node-side volume unwind is counted inside the window. The longer figure is the honest one to plan with.
 
 ## Why nobody else ships this
 
@@ -72,8 +74,8 @@ Workloads restart on the destination during a migrate cutover. This is not live 
 
 The default consistency is crash-consistent: the same semantics as a power cycle. Application-consistent copies are available when the workload's filesystems are frozen during the copy.
 
-The numbers above come from our KVM test lab on a 2-node cluster. Your hardware and cluster size will change them. The shape of the story holds because the copies are copy-on-write, but measure on your own gear before you promise anything to your own team.
+The numbers above come from our KVM test lab. Your hardware and cluster size will change them. The shape of the story holds because the copies are copy-on-write, but measure on your own gear before you promise anything to your own team.
 
 ## Try it
 
-The full walkthrough, including the object model and the storage layout, lives in the [Kubernetes docs](/en/docs/kubernetes). If you already run Rediacc, update the CLI and start with a namespace fork. It takes a few seconds, and it is the same mentality all the way up.
+The full walkthrough, including the object model and the storage layout, lives in the [Kubernetes docs](/en/docs/kubernetes). If you already run Rediacc, update the CLI and start with a namespace fork. It is the same mentality all the way up.

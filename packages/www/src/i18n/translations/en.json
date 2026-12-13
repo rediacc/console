@@ -212,9 +212,9 @@
     "after": {
       "label": "With Rediacc",
       "points": [
-        "A perfect copy in 60 seconds.",
-        "Hourly backups. No extra storage.",
-        "Recovery tested in 60 seconds.",
+        "A perfect copy in seconds.",
+        "Backups upload only what changed.",
+        "Restores you can test before you need them.",
         "Every dev gets a fresh copy."
       ]
     }
@@ -320,7 +320,7 @@
     "home": {
       "meta": {
         "title": "Rediacc: Clone Production. Break Nothing.",
-        "description": "Clone production in 60 seconds. Recover from disasters in under 5 minutes. Self-hosted, runs on your hardware.",
+        "description": "Clone production in seconds. Recover whole systems from backups. Self-hosted, runs on your hardware.",
         "keywords": "infrastructure automation, development environments, disaster recovery, DevOps automation, CI/CD pipeline, cloud infrastructure, development operations, Model Context Protocol, AI-safe infrastructure"
       }
     },
@@ -2956,14 +2956,14 @@
       },
       "environmentCloning": {
         "label": "Environment Cloning",
-        "blurb": "Clone production in 60 seconds",
+        "blurb": "Clone production in seconds",
         "meta": {
           "title": "Environment Cloning - Clone Production Fast | Rediacc",
           "description": "Spin up exact copies of production (application, database, and configuration) for development and testing. No tickets. No waiting.",
           "keywords": "environment cloning, production clone, development environment, instant provisioning, btrfs clone, copy-on-write, ephemeral environments"
         },
         "hero": {
-          "title": "Clone production in 60 seconds",
+          "title": "Clone production in seconds",
           "subtitle": "Make an exact copy of production <span class=\"sp-emphasis\">in seconds</span>. The app, the database, and the settings. No tickets. No waiting.",
           "ctaLabel": "Start cloning"
         },
@@ -3015,7 +3015,7 @@
               }
             ],
             "newLabel": "With Rediacc",
-            "newSteps": ["Run", "60s", "Done"]
+            "newSteps": ["Run", "Seconds", "Done"]
           }
         },
         "calculator": {
@@ -3046,7 +3046,7 @@
           "footnote": "Based on $160K avg total compensation ($92/hr fully loaded). Env wait cost: blocked time × 60% productivity impact. Context switching: $24K-$50K/dev/year. 69% of developers lose 8+ hours weekly to inefficiencies (Atlassian 2024). Developers aren't fully idle while waiting, but cascading dependencies compound across sprints. Conservative estimates; actual savings are often higher."
         },
         "howItWorks": {
-          "title": "One command. Sixty seconds.",
+          "title": "One command. A few seconds.",
           "steps": [
             {
               "title": "Run",
@@ -3055,7 +3055,7 @@
             },
             {
               "title": "Clone",
-              "description": "An exact copy of production starts in 60 seconds. Same system, settings, and data.",
+              "description": "An exact copy of production starts in seconds. Same system, settings, and data.",
               "icon": "copy"
             },
             {
@@ -3123,19 +3123,19 @@
             },
             "arrow": {
               "label": "Clone",
-              "time": "47s"
+              "time": "Seconds"
             }
           }
         },
         "techDiff": {
-          "title": "Why 60-second clones are possible",
-          "description": "Here's the trick: Rediacc copies at the <span class=\"sp-emphasis\">storage layer</span>, not the file level. A 241 GB copy finishes in under a second and uses almost no extra space. Only changed parts take new space later. Ten copies of that 241 GB setup can fit in under 12 GB.",
+          "title": "Why clones take seconds",
+          "description": "Here's the trick: Rediacc copies at the <span class=\"sp-emphasis\">storage layer</span>, not the file level. The copy shares blocks, so its time does not grow with data size in practice (a 2 GB repo copies in 0.1 s). For example, ten copies of a 241 GB setup can fit in under 12 GB of extra space if little changes.",
           "traditionalLabel": "Traditional approach",
           "rediaccLabel": "Rediacc (storage-layer clones)",
           "rows": [
             {
               "traditional": "Docker volume copy: full data copy, takes minutes to hours",
-              "rediacc": "Storage-layer copy: under a second, any size"
+              "rediacc": "Storage-layer copy: shares blocks, does not grow with data size in practice"
             },
             {
               "traditional": "AWS EBS snapshot: slow first reads, $0.75/snap/AZ/hr for fast restore",
@@ -3151,7 +3151,7 @@
             },
             {
               "traditional": "Staging a Kubernetes app means building a second cluster",
-              "rediacc": "A namespace forks in 1 to 5 seconds, like any repo"
+              "rediacc": "A namespace forks like any repo"
             }
           ]
         },
@@ -3159,7 +3159,7 @@
           "title": "What it includes",
           "items": [
             {
-              "title": "60-second environments",
+              "title": "Environments in seconds",
               "description": "Go from request to a working setup in under a minute. No more waiting days for a server.",
               "icon": "zap"
             },
@@ -3177,7 +3177,7 @@
         },
         "comparison": {
           "title": "No other tool clones a full stack",
-          "description": "Developer tools clone code. Database tools clone data. Only Rediacc clones both, together, in 60 seconds.",
+          "description": "Developer tools clone code. Database tools clone data. Only Rediacc clones both, together, in seconds.",
           "capabilityLabel": "Capability",
           "features": [
             {
@@ -3202,7 +3202,7 @@
             },
             {
               "name": "Setup time",
-              "values": ["Minutes", "Minutes", "Minutes", "Minutes", "Seconds", "<60s"],
+              "values": ["Minutes", "Minutes", "Minutes", "Minutes", "Seconds", "Seconds"],
               "refs": [9, 10, 11, 12, 13, 0]
             },
             {
@@ -3347,14 +3347,14 @@
           },
           "withAnnual": "$24,120",
           "withAnnualLabel": "Annual savings",
-          "footnote": "Rediacc uses btrfs copy-on-write: clones share storage blocks with production, using ~1% additional disk. Environments spin up in <60s and auto-destroy via configurable TTL. The bill covers one production server, not 15 copies."
+          "footnote": "Rediacc uses btrfs copy-on-write: clones share storage blocks with production, using ~1% additional disk. Environments spin up in seconds and auto-destroy via configurable TTL. The bill covers one production server, not 15 copies."
         },
         "howItWorks": {
           "title": "One command. Zero waste.",
           "steps": [
             {
               "title": "Spin up",
-              "description": "Make an exact copy of production on demand. Takes 52 seconds. Costs pennies, because the copy shares disk space with the original.",
+              "description": "Make an exact copy of production on demand. Takes seconds. Costs pennies, because the copy shares disk space with the original.",
               "icon": "zap"
             },
             {
@@ -3443,7 +3443,7 @@
             },
             {
               "traditional": "15–30 minutes to set up each new environment",
-              "rediacc": "52 seconds to create an exact copy of production"
+              "rediacc": "Seconds to create an exact copy of production"
             },
             {
               "traditional": "A staging Kubernetes cluster: a second set of nodes, paid 24/7",
@@ -3482,7 +3482,7 @@
               "refs": [0, 7, 0, 0, 0]
             },
             {
-              "name": "Setup in under 60 seconds",
+              "name": "Setup in seconds",
               "values": ["cross", "cross", "check", "check", "rediacc"],
               "refs": [0, 0, 8, 9, 0]
             }
@@ -3596,7 +3596,7 @@
               }
             ],
             "newLabel": "WITH REDIACC",
-            "newSteps": ["Run one command", "47s", "100% match"]
+            "newSteps": ["Run one command", "Seconds", "100% match"]
           }
         },
         "calculator": {
@@ -3694,7 +3694,7 @@
             },
             "arrow": {
               "label": "BTRFS COW",
-              "time": "47 seconds"
+              "time": "Seconds"
             }
           }
         },
@@ -3718,11 +3718,11 @@
             },
             {
               "traditional": "Days to set up, with no proof it matches",
-              "rediacc": "47 seconds, with an automatic parity check (--verify-parity)"
+              "rediacc": "Seconds, from a fork that matches production by construction"
             },
             {
               "traditional": "A staging cluster built from the same YAML still drifts from prod",
-              "rediacc": "rdc cluster fork copies the running cluster, data included. 46 seconds in our lab"
+              "rediacc": "rdc cluster fork copies the running cluster, data included. About 85 seconds, and the parent keeps serving: 99.96% of health checks answered"
             }
           ]
         },
@@ -3782,7 +3782,7 @@
               "refs": [0, 6, 0, 0, 0]
             },
             {
-              "name": "Ready in under 60 seconds",
+              "name": "Ready in seconds",
               "values": ["cross", "cross", "check", "check", "rediacc"],
               "refs": [0, 0, 7, 8, 0]
             }
@@ -3936,11 +3936,11 @@
             "arrows": [
               {
                 "icon": "bolt",
-                "label": "52s"
+                "label": "Seconds"
               },
               {
                 "icon": "check-circle",
-                "label": "3m 14s"
+                "label": "Minutes"
               }
             ]
           }
@@ -3961,7 +3961,7 @@
             },
             {
               "traditional": "15 to 30 min to set up a test environment",
-              "rediacc": "52 seconds to copy an entire production stack"
+              "rediacc": "Seconds to copy an entire production stack"
             },
             {
               "traditional": "Manual cleanup, forgotten environments",
@@ -4066,21 +4066,21 @@
         }
       },
       "immutableBackups": {
-        "label": "Immutable Backups",
-        "blurb": "Backups that ransomware can’t touch",
+        "label": "Delayed-Deletion Backups",
+        "blurb": "Backups a hacked server cannot delete",
         "meta": {
-          "title": "Immutable Backups - Ransomware-Proof Backups | Rediacc",
-          "description": "Backups are immutable from the moment they’re created. No one can change them. Not hackers. Not even the owner.",
-          "keywords": "immutable backups, ransomware protection, btrfs snapshots, backup verification, disaster recovery, copy-on-write, sealed backups"
+          "title": "Ransomware-Resistant Backups with Delayed Deletion | Rediacc",
+          "description": "Machines cannot delete their backups. A delete waits a server-enforced window and can be undone. The store only sees ciphertext.",
+          "keywords": "delayed deletion backups, ransomware protection, btrfs snapshots, backup verification, disaster recovery, copy-on-write"
         },
         "hero": {
-          "title": "Backups that ransomware can’t touch",
-          "subtitle": "Backups lock the moment they're made. <span class=\"sp-emphasis\">No one can change them</span>. Not hackers. Not even the owner.",
+          "title": "Backups a hacked server cannot delete",
+          "subtitle": "A machine can add backups but cannot delete them. <span class=\"sp-emphasis\">Deletes wait a server-enforced window</span>, 7 days by default, and can be undone.",
           "ctaLabel": "Start protecting backups"
         },
         "problem": {
           "title": "Ransomware targets backups first",
-          "description": "Picture this. It's 3 AM and ransomware just hit. The backups are encrypted too. Here's why: attackers hunt down the backups first. In fact, 94% of ransomware victims had their backups targeted during the attack (Sophos 2024). If a backup can be changed, it will be. Backups have to lock shut the second they're made.",
+          "description": "Picture this. It's 3 AM and ransomware just hit. The backups are encrypted too. Here's why: attackers hunt down the backups first. In fact, 94% of ransomware victims had their backups targeted during the attack (Sophos 2024). If a machine can delete its own backups, so can the attacker on it. Backups must not depend on the machine they protect.",
           "statCallouts": [
             {
               "number": "94%",
@@ -4121,30 +4121,30 @@
           },
           "annualLabel": "Annual exposure",
           "withResults": {
-            "downtime": "<5 min",
+            "downtime": "Minutes",
             "revenue": "~$0",
             "labor": "~$200",
             "reputation": "$0"
           },
           "withAnnual": "~$200",
-          "footnote": "Revenue at risk based on $9,000/min avg downtime cost (Splunk/Oxford Economics 2024). Recovery labor: 6 engineers × recovery hours × $200/hr blended rate. Reputation cost estimated as a percentage of direct costs (industry estimate). With Rediacc: immutable snapshots restore in under 5 minutes, so downtime approaches zero."
+          "footnote": "Revenue at risk based on $9,000/min avg downtime cost (Splunk/Oxford Economics 2024). Recovery labor: 6 engineers × recovery hours × $200/hr blended rate. Reputation cost estimated as a percentage of direct costs (industry estimate). With Rediacc: a restore starts from a snapshot already in the store, so downtime is shorter."
         },
         "howItWorks": {
-          "title": "One command. Total protection.",
+          "title": "Create-only uploads. Delayed deletes.",
           "steps": [
             {
               "title": "Back up",
-              "description": "Run rdc repo push production --immutable. The data is saved and locked right away.",
+              "description": "Backups upload only the changed cells, encrypted before they leave the machine. The machine gets create-only access.",
               "icon": "download"
             },
             {
-              "title": "Lock",
-              "description": "The lock happens in the storage layer itself. No changes allowed. Not by ransomware. Not by an admin with the top password.",
+              "title": "Wait",
+              "description": "A delete waits a server-enforced window, 7 days by default. Run rdc backup immutability show to read it and rdc backup immutability set 7 to change it. Until it passes, a delete can be undone.",
               "icon": "lock"
             },
             {
               "title": "Recover",
-              "description": "When disaster hits, a clean backup is ready. The whole setup is back in under 5 minutes.",
+              "description": "When disaster hits, the snapshots are still there. Run rdc backup restore my-app@eu-1 -m eu-1 --as my-app-restored --up to bring the whole repository back.",
               "icon": "refresh"
             }
           ],
@@ -4174,78 +4174,78 @@
               "size": "380 GB"
             },
             "clone": {
-              "title": "Immutable Backup",
-              "status": "Sealed",
+              "title": "Protected Backup",
+              "status": "Retained",
               "cardClass": "sealed",
               "services": [
                 {
                   "name": "gitlab",
-                  "port": "read-only"
+                  "port": "retained"
                 },
                 {
                   "name": "postgres",
-                  "port": "read-only"
+                  "port": "retained"
                 },
                 {
                   "name": "mailcow",
-                  "port": "read-only"
+                  "port": "retained"
                 },
                 {
                   "name": "redis",
-                  "port": "read-only"
+                  "port": "retained"
                 }
               ],
               "containerCount": "4 containers",
-              "size": "380 GB · locked"
+              "size": "380 GB · retained"
             },
             "arrow": {
-              "label": "Seal",
+              "label": "Push",
               "time": "",
               "icon": "lock-arrow"
             }
           }
         },
         "techDiff": {
-          "title": "Why ransomware can’t encrypt these backups",
-          "description": "Rediacc takes a read-only copy, a frozen snapshot of the files at one moment. Once that copy is sealed, the <span class=\"sp-emphasis\">storage layer itself blocks any change</span>. This isn't a software lock that malware can pick. Even with the top admin password, ransomware can't encrypt, change, or delete a sealed copy.",
+          "title": "Why a hacked server cannot erase these backups",
+          "description": "A machine only has create-only access to its backups, so malware on it cannot delete or overwrite them. Deletes go through the account server and wait a window, <span class=\"sp-emphasis\">7 days by default</span>. The store only sees ciphertext. This is delayed deletion, not WORM storage.",
           "traditionalLabel": "Traditional backup tools",
-          "rediaccLabel": "Rediacc (locked in storage)",
+          "rediaccLabel": "Rediacc (delayed deletion)",
           "rows": [
             {
               "traditional": "Software 'locks' that an admin password can switch off",
-              "rediacc": "Read-only copies guarded by the storage layer, safe even with the top admin password"
+              "rediacc": "Create-only uploads: malware on the server cannot delete its backups"
             },
             {
               "traditional": "Backups sit as normal files on disk, easy to find and encrypt",
-              "rediacc": "Copies live in the storage layer, hidden from regular malware"
+              "rediacc": "Backups are ciphertext in the store, which never sees plaintext"
             },
             {
               "traditional": "'Backup completed' is the only proof on offer",
-              "rediacc": "We copy, boot, and health-check it daily, so it's truly verified"
+              "rediacc": "Snapshots climb from unverified to verified to proven as checks pass"
             },
             {
               "traditional": "Full copy each time: 380 GB × 30 days = 11.4 TB of storage",
-              "rediacc": "Shortcut copies: 30 daily backups share data (~40 GB total)"
+              "rediacc": "Only changed 4 MiB cells are uploaded, so daily backups share data"
             }
           ]
         },
         "comparison": {
-          "title": "The only backup locked in the storage layer itself",
-          "description": "Other backup tools promise locked backups using software locks. Ransomware can pick those locks. Rediacc builds the lock into the storage layer, where ransomware can't reach.",
+          "title": "Backups a hacked server cannot delete",
+          "description": "Other backup tools promise locked backups using software locks. Rediacc takes a different route: machines cannot delete their backups, and deletes wait a server-enforced window that can be undone.",
           "capabilityLabel": "Capability",
           "features": [
             {
-              "name": "Locked backups",
+              "name": "Protected from deletion",
               "values": ["check", "check", "check", "check", "cross", "rediacc"],
               "refs": [4, 5, 6, 7, 0, 0]
             },
             {
-              "name": "Locked in the storage layer",
+              "name": "Create-only uploads from machines",
               "values": ["cross", "cross", "cross", "cross", "cross", "rediacc"],
               "refs": [0, 0, 0, 0, 0, 0]
             },
             {
-              "name": "Automatic daily restore test",
+              "name": "Automatic restore tests",
               "values": ["check", "cross", "cross", "cross", "cross", "rediacc"],
               "refs": [8, 0, 0, 0, 0, 0]
             },
@@ -4261,7 +4261,7 @@
             },
             {
               "name": "Recovery time",
-              "values": ["Minutes", "Minutes", "Minutes", "Minutes", "Seconds", "<5 min"],
+              "values": ["Minutes", "Minutes", "Minutes", "Minutes", "Seconds", "Minutes"],
               "refs": [14, 15, 16, 17, 18, 0]
             },
             {
@@ -4469,7 +4469,7 @@
             },
             {
               "title": "Move",
-              "description": "Send it to any server, cloud, or provider. The data stays locked the whole trip. AES-256 never turns off.",
+              "description": "Send it to any server, cloud, or provider. The data stays locked the whole trip. LUKS2 encryption never turns off.",
               "icon": "arrow-right-circle"
             },
             {
@@ -4529,7 +4529,7 @@
               "size": "Integrity confirmed"
             },
             "arrow": {
-              "label": "AES-256",
+              "label": "LUKS2",
               "time": "Encrypted Channel",
               "icon": "arrow-right-circle-arrow"
             }
@@ -4569,7 +4569,7 @@
             {
               "icon": "lock",
               "title": "Encryption in transit",
-              "description": "Data stays locked with AES-256 at every step. We never unlock it, not even for a second."
+              "description": "Data stays under LUKS2 encryption at every step. We never unlock it, not even for a second."
             },
             {
               "icon": "package",
@@ -4586,8 +4586,8 @@
         "proof": {
           "items": [
             {
-              "value": "~16 s",
-              "label": "Cutover when a running Kubernetes cluster moves to another machine after a hot pre-copy.",
+              "value": "Under 1 min",
+              "label": "End to end, when a running Kubernetes cluster moves to another machine on the same Ceph. The cutover itself measured 21.6 s.",
               "methodLabel": "Measured in the KVM test lab. Read the method.",
               "methodologyHref": "/blog/fork-a-running-kubernetes-cluster"
             }
@@ -4703,7 +4703,7 @@
         "blurb": "Full environment recovery in minutes",
         "meta": {
           "title": "Instant Recovery - Full Environment Restore | Rediacc",
-          "description": "Not just files. Entire environments (servers, configs, databases) restored and running in minutes.",
+          "description": "Not just files. Entire environments (servers, configs, databases) restored and running from one command.",
           "keywords": "instant recovery, full environment restore, btrfs clone, disaster recovery, backup restore, point-in-time recovery, health checks, single-command recovery"
         },
         "hero": {
@@ -4759,7 +4759,7 @@
               }
             ],
             "newLabel": "With Rediacc",
-            "newSteps": ["Run restore", "3m 47s", "Running"]
+            "newSteps": ["Run restore", "Minutes", "Running"]
           }
         },
         "calculator": {
@@ -4784,24 +4784,24 @@
           },
           "annualLabel": "Annual downtime cost",
           "withResults": {
-            "recoveryTime": "<5 min",
+            "recoveryTime": "Minutes",
             "labor": "$17",
             "churn": "Negligible"
           },
           "withAnnual": "$868",
-          "footnote": "File-level recovery: 2 hrs/service provisioning + reconfiguration. Revenue lost: downtime hours × hourly revenue. Staff labor: 2 engineers × recovery hours × $200/hr. Churn: 20% of lost revenue from SLA breaches. Rediacc: btrfs clone restores full environment in under 5 minutes with one command and no rebuilding."
+          "footnote": "File-level recovery: 2 hrs/service provisioning + reconfiguration. Revenue lost: downtime hours × hourly revenue. Staff labor: 2 engineers × recovery hours × $200/hr. Churn: 20% of lost revenue from SLA breaches. Rediacc: one command restores the full environment with no rebuilding."
         },
         "howItWorks": {
           "title": "One command. Everything back.",
           "steps": [
             {
               "title": "Select",
-              "description": "Run rdc repo snapshot list production. Pick any saved point in the backup history.",
+              "description": "Run rdc backup list my-app@eu-1 -m eu-1. Pick any saved point in the backup history.",
               "icon": "clock"
             },
             {
               "title": "Restore",
-              "description": "Run rdc restore production --from <snapshot>. Our storage engine brings back the whole setup in one shot.",
+              "description": "Run rdc backup restore my-app@eu-1 -m eu-1 --as my-app-restored --at <snapshot-id> --up. Our storage engine brings back the whole setup in one shot.",
               "icon": "refresh"
             },
             {
@@ -4862,7 +4862,7 @@
             },
             "arrow": {
               "label": "Restore",
-              "time": "3m 47s",
+              "time": "Minutes",
               "icon": "refresh-arrow"
             }
           }
@@ -4883,7 +4883,7 @@
             },
             {
               "traditional": "Hours of manual work. Each service rebuilt and tested on its own.",
-              "rediacc": "Under 5 minutes. All services come up together with automatic health checks."
+              "rediacc": "Minutes. All services come up together with automatic health checks."
             },
             {
               "traditional": "Settings drift between the backup and the live setup",
@@ -4913,7 +4913,7 @@
         },
         "comparison": {
           "title": "Recovery power, side by side",
-          "description": "Most backup tools restore files. None bring back a full running setup with verified health checks in under 5 minutes.",
+          "description": "Most backup tools restore files. None bring back a full running setup with verified health checks in one command.",
           "capabilityLabel": "Capability",
           "features": [
             {
@@ -4922,7 +4922,7 @@
               "refs": [0, 0, 0, 0, 0]
             },
             {
-              "name": "Recovery in under 5 minutes",
+              "name": "Recovery in minutes",
               "values": ["check", "check", "check", "check", "rediacc"],
               "refs": [4, 5, 6, 7, 0]
             },
@@ -4955,7 +4955,7 @@
         },
         "bottomCta": {
           "title": "Be back online in minutes, not days",
-          "description": "Restore the first setup in under 5 minutes. Start the 14-day free trial.",
+          "description": "Restore the first setup in minutes. Start the 14-day free trial.",
           "primaryCta": "Start free trial",
           "command": "rdc repo pull production --from daily-2026-02-27"
         },
@@ -5081,7 +5081,7 @@
               }
             ],
             "newLabel": "With Rediacc",
-            "newSteps": ["Clone", "60s", "Patch & verify"]
+            "newSteps": ["Clone", "Seconds", "Patch & verify"]
           }
         },
         "calculator": {
@@ -5116,7 +5116,7 @@
           "steps": [
             {
               "title": "Clone",
-              "description": "Run one command. An exact copy of the live setup spins up in 60 seconds.",
+              "description": "Run one command. An exact copy of the live setup spins up in seconds.",
               "icon": "terminal"
             },
             {
@@ -5182,7 +5182,7 @@
             },
             "arrow": {
               "label": "Clone",
-              "time": "52s",
+              "time": "Seconds",
               "icon": "copy-arrow"
             }
           }
@@ -5242,7 +5242,7 @@
               "refs": [0, 0, 0, 0, 0]
             },
             {
-              "name": "Copy ready in under 60s",
+              "name": "Copy ready in seconds",
               "values": ["cross", "cross", "cross", "cross", "rediacc"],
               "refs": [0, 0, 0, 0, 0]
             },
@@ -5409,7 +5409,7 @@
           "steps": [
             {
               "title": "Set policies",
-              "description": "Run rdc config backup-strategy set. Set how long to keep data for each rule or data type.",
+              "description": "Run rdc backup strategy set nightly --retention last=7,daily=7,weekly=4,monthly=6. Set how long to keep data for each rule.",
               "icon": "sliders"
             },
             {
@@ -5419,7 +5419,7 @@
             },
             {
               "title": "Audit",
-              "description": "Run rdc retention report for a full audit-ready report in seconds. It exports straight to the security log tool.",
+              "description": "Run rdc backup retention preview my-app to see what the rules keep and what they drop, before anything is deleted.",
               "icon": "clipboard-check"
             }
           ],
@@ -5497,7 +5497,7 @@
             },
             {
               "traditional": "3-6 weeks audit preparation",
-              "rediacc": "Instant audit-ready reports via rdc retention report"
+              "rediacc": "Preview what a rule keeps or drops via rdc backup retention preview"
             },
             {
               "traditional": "No proof backups are restorable",
@@ -5551,7 +5551,7 @@
           "title": "Make compliance automatic",
           "description": "Set the first retention rule in 30 seconds. Start the 14-day free trial.",
           "primaryCta": "Start free trial",
-          "command": "rdc config backup-strategy set --cron '0 2 * * *'"
+          "command": "rdc backup strategy set nightly --destination offsite --cron '0 2 * * *'"
         },
         "references": {
           "items": [
@@ -5651,12 +5651,12 @@
         "blurb": "When AWS goes down, the business stays up",
         "meta": {
           "title": "Cloud Outage Protection - Stay Online Always | Rediacc",
-          "description": "The infrastructure runs on multiple clouds. When one fails, the others take over. Automatically.",
-          "keywords": "cloud outage protection, multi-cloud failover, cross-cloud replication, disaster recovery, cloud redundancy, automatic failover, btrfs replication"
+          "description": "Keep backups on more than one site. When one cloud fails, restore on another with one command.",
+          "keywords": "cloud outage protection, multi-cloud, cross-cloud backup, disaster recovery, cloud redundancy, btrfs replication"
         },
         "hero": {
           "title": "When AWS goes down, the business stays up",
-          "subtitle": "Apps run across more than one cloud. When one cloud goes down, the others <span class=\"sp-emphasis\">take over on their own</span>. Nobody gets paged.",
+          "subtitle": "Backups live on more than one site. When one cloud goes down, <span class=\"sp-emphasis\">restoring on another is one command</span>.",
           "ctaLabel": "Start staying online"
         },
         "problem": {
@@ -5707,7 +5707,7 @@
               }
             ],
             "newLabel": "With Rediacc",
-            "newSteps": ["Detect", "<30s", "Online"]
+            "newSteps": ["Detect", "One command", "Online"]
           }
         },
         "calculator": {
@@ -5742,17 +5742,17 @@
           "steps": [
             {
               "title": "Replicate",
-              "description": "Run one command: rdc replicate production --target secondary. Only the data that changed moves, not the whole thing. So it stays fast and cheap.",
+              "description": "Run rdc backup strategy set daily --destination offsite. Only the changed 4 MiB cells are uploaded, not the whole thing. So it stays fast and cheap.",
               "icon": "copy"
             },
             {
               "title": "Monitor",
-              "description": "Rediacc checks the primary site around the clock. The moment it fails, we know. It plugs into existing tools like Grafana and Prometheus.",
+              "description": "Rediacc tracks the last run and result of every backup destination with rdc backup status, so a stale or failing site shows up early.",
               "icon": "eye"
             },
             {
               "title": "Failover",
-              "description": "Traffic moves to a healthy site in under 30 seconds. DNS updates on its own. No manual step.",
+              "description": "Run rdc backup restore on a healthy machine at another site. The repository comes back from the backups already stored there.",
               "icon": "refresh"
             }
           ],
@@ -5809,14 +5809,14 @@
             },
             "arrow": {
               "label": "Failover",
-              "time": "22s",
+              "time": "One command",
               "icon": "refresh-arrow"
             }
           }
         },
         "techDiff": {
           "title": "Why cross-cloud replication is fast and cheap",
-          "description": "Rediacc only copies the data that changed since last time. Take a 380 GB setup where 2.4 GB changes today. Rediacc moves 2.4 GB, not 380 GB. That <span class=\"sp-emphasis\">cuts bandwidth by 98%</span>. It can run all the time or on a schedule.",
+          "description": "Rediacc only copies the data that changed since last time. Take a 380 GB setup where a little changes today: only the changed cells move, not the whole 380 GB. It can run all the time or on a schedule.",
           "traditionalLabel": "Traditional approach",
           "rediaccLabel": "Rediacc (btrfs send/receive)",
           "rows": [
@@ -5830,7 +5830,7 @@
             },
             {
               "traditional": "Manual DNS switch: 15-60 minutes of engineer time",
-              "rediacc": "Automatic health check and DNS switch in under 30 seconds"
+              "rediacc": "Restore on another site with one command"
             },
             {
               "traditional": "Data-out fees: $0.09/GB, ~$34/sync for 380 GB full image",
@@ -5843,8 +5843,8 @@
           "items": [
             {
               "icon": "cloud",
-              "title": "Always online",
-              "description": "One cloud fails and another takes over. No one has to step in. The switch fires the moment a health check fails. It hooks into the monitoring tools already running."
+              "title": "Ready on another site",
+              "description": "One cloud fails and the backups on another are ready to restore. It works with the backup destinations already configured."
             },
             {
               "icon": "layers",
@@ -5859,8 +5859,8 @@
           ]
         },
         "comparison": {
-          "title": "No other tool fails over across clouds in seconds",
-          "description": "Cloud-built tools only copy data inside their own cloud. Backup tools take hours to restore. Rediacc copies across any provider and fails over in under 30 seconds.",
+          "title": "Back up across clouds, restore on any other",
+          "description": "Cloud-built tools only copy data inside their own cloud. Backup tools take hours to restore. Rediacc copies across any provider and restores on another site with one command.",
           "capabilityLabel": "Capability",
           "features": [
             {
@@ -5869,12 +5869,12 @@
               "refs": [0, 4, 5, 6, 0]
             },
             {
-              "name": "Failover under 30 seconds",
+              "name": "Restore on another site, one command",
               "values": ["cross", "cross", "cross", "cross", "rediacc"],
               "refs": [0, 0, 0, 0, 0]
             },
             {
-              "name": "Sends only changes (98% savings)",
+              "name": "Sends only changes",
               "values": ["cross", "check", "check", "check", "rediacc"],
               "refs": [0, 7, 8, 9, 0]
             },
@@ -5889,7 +5889,7 @@
               "refs": [0, 10, 11, 0, 0]
             },
             {
-              "name": "Automatic DNS failover",
+              "name": "Restore on another site, no rebuild",
               "values": ["cross", "cross", "check", "cross", "rediacc"],
               "refs": [0, 0, 12, 0, 0]
             },
@@ -6028,7 +6028,7 @@
               }
             ],
             "newLabel": "With Rediacc",
-            "newSteps": ["Run test", "4 min", "Report"]
+            "newSteps": ["Run test", "Minutes", "Report"]
           }
         },
         "calculator": {
@@ -6109,7 +6109,7 @@
               "services": [
                 {
                   "name": "RTO",
-                  "port": "22s"
+                  "port": "Seconds"
                 },
                 {
                   "name": "RPO",
@@ -6129,7 +6129,7 @@
             },
             "arrow": {
               "label": "Simulate",
-              "time": "4m 12s",
+              "time": "Minutes",
               "icon": "flask-arrow"
             }
           }
@@ -6146,7 +6146,7 @@
             },
             {
               "traditional": "3-5 days to plan, assemble team, execute",
-              "rediacc": "One command, 4 minutes, automated"
+              "rediacc": "One command, automated"
             },
             {
               "traditional": "Tested once a year (if ever), quarterly at best",
@@ -6158,7 +6158,7 @@
             },
             {
               "traditional": "Kubernetes DR drill: keep a second cluster in sync, then hope",
-              "rediacc": "Fork the whole cluster in 46 seconds and run the drill on the copy"
+              "rediacc": "Fork the whole cluster in about 85 seconds while the parent keeps serving, and run the drill on the copy"
             }
           ]
         },
@@ -6185,8 +6185,8 @@
         "proof": {
           "items": [
             {
-              "value": "~46 s",
-              "label": "Time to fork a whole running 2-node Kubernetes cluster. The parent is left untouched.",
+              "value": "~85 s",
+              "label": "Time to fork a whole running single-node Kubernetes cluster. The parent kept serving: 99.96% of health checks answered.",
               "methodLabel": "Measured in the KVM test lab. Read the method.",
               "methodologyHref": "/blog/fork-a-running-kubernetes-cluster"
             }
@@ -6194,7 +6194,7 @@
         },
         "comparison": {
           "title": "DR testing tools compared",
-          "description": "Most DR tools back up data. Few test the full failover. None do it in 4 minutes with zero production impact.",
+          "description": "Most DR tools back up data. Few test the full failover. None do it from one command with zero production impact.",
           "capabilityLabel": "Capability",
           "features": [
             {
@@ -6208,7 +6208,7 @@
               "refs": [0, 3, 4, 5, 0]
             },
             {
-              "name": "Under 5 minutes",
+              "name": "One-command drill",
               "values": ["cross", "cross", "cross", "cross", "rediacc"],
               "refs": [0, 0, 0, 0, 0]
             },
@@ -6236,7 +6236,7 @@
         },
         "bottomCta": {
           "title": "Test the failover plan today",
-          "description": "Run the first DR test in under 5 minutes. Start the 14-day free trial.",
+          "description": "Run the first DR test in minutes. Start the 14-day free trial.",
           "primaryCta": "Start free trial",
           "command": "rdc repo push production --to secondary --checkpoint"
         },
@@ -6424,7 +6424,7 @@
             },
             "arrow": {
               "label": "Verify",
-              "time": "47s",
+              "time": "Seconds",
               "icon": "check-arrow"
             }
           }
@@ -6627,7 +6627,7 @@
               }
             ],
             "newLabel": "With Rediacc",
-            "newSteps": ["Copy + patch", "<4 min", "Verified", "Deploy"]
+            "newSteps": ["Copy + patch", "Minutes", "Verified", "Deploy"]
           }
         },
         "calculator": {
@@ -6660,7 +6660,7 @@
             },
             {
               "title": "Copy + Patch",
-              "description": "Copy production in 47 seconds. Apply the fix to the copy. Run full tests against real data and settings.",
+              "description": "Copy production in seconds. Apply the fix to the copy. Run full tests against real data and settings.",
               "icon": "copy"
             },
             {
@@ -6702,13 +6702,13 @@
                   "3/3 services, healthy",
                   "0 regressions, verified"
                 ],
-                "footer": "Total time: 3m 41s · zero downtime"
+                "footer": "Production untouched"
               }
             ],
             "arrows": [
               {
                 "icon": "bolt",
-                "label": "47s + 2m"
+                "label": "Seconds"
               },
               {
                 "icon": "arrow-right-circle",
@@ -6729,7 +6729,7 @@
             },
             {
               "traditional": "Days to weeks (staging setup + testing)",
-              "rediacc": "Under 4 minutes (copy + patch + verify)"
+              "rediacc": "Minutes (copy, patch, verify)"
             },
             {
               "traditional": "Untested patches can break production",
@@ -6752,7 +6752,7 @@
             {
               "icon": "clock",
               "title": "Same-day fixes",
-              "description": "Go from a new CVE to a tested production fix in under 4 minutes. No more month-long exposure."
+              "description": "Go from a new CVE to a tested production fix in minutes. No more month-long exposure."
             },
             {
               "icon": "check-circle",
@@ -6763,9 +6763,9 @@
         },
         "bottomCta": {
           "title": "Patch faster. Patch safer.",
-          "description": "Verify the first patch in under 4 minutes. Start the 14-day free trial.",
+          "description": "Verify the first patch in minutes. Start the 14-day free trial.",
           "primaryCta": "Start free trial",
-          "command": "rdc term production cve-2026-1234-fix"
+          "command": "rdc repo fork production --tag cve-fix"
         },
         "references": {
           "items": [
@@ -6845,7 +6845,7 @@
               }
             ],
             "newLabel": "WITH REDIACC",
-            "newSteps": ["Run pentest", "47s", "7 weak spots found"]
+            "newSteps": ["Run pentest", "Seconds", "7 weak spots found"]
           }
         },
         "calculator": {
@@ -6878,7 +6878,7 @@
           "steps": [
             {
               "title": "Clone",
-              "description": "Make an exact copy of production in 47 seconds. It's a real copy, not a guess. Our storage engine does it without using extra disk space.",
+              "description": "Make an exact copy of production in seconds. It's a real copy, not a guess. Our storage engine does it without using extra disk space.",
               "icon": "copy"
             },
             {
@@ -6931,7 +6931,7 @@
             "arrows": [
               {
                 "icon": "bolt",
-                "label": "btrfs CoW · 47s"
+                "label": "btrfs CoW · seconds"
               },
               {
                 "icon": "arrow-right-circle",
@@ -6960,7 +6960,7 @@
             },
             {
               "traditional": "Days to weeks for staging",
-              "rediacc": "47 seconds to copy"
+              "rediacc": "Seconds to copy"
             },
             {
               "traditional": "1-2x per year (manual)",
@@ -6994,7 +6994,7 @@
         },
         "bottomCta": {
           "title": "Find the weak spots before attackers do",
-          "description": "Run the first pentest in under 60 seconds. Start the 14-day free trial.",
+          "description": "Run the first pentest in minutes. Start the 14-day free trial.",
           "primaryCta": "Start free trial",
           "command": "rdc repo fork production --tag pentest"
         },
@@ -7017,7 +7017,7 @@
         "meta": {
           "title": "Full Encryption Control | Rediacc",
           "description": "Every backup is encrypted with locally owned keys. Not the vendor's keys. Not shared keys. One owner only.",
-          "keywords": "encryption, zero-knowledge, customer-held keys, AES-256, backup encryption"
+          "keywords": "encryption, zero-knowledge, customer-held keys, LUKS2, backup encryption"
         },
         "hero": {
           "title": "Own the keys. Own the encryption. No exceptions.",
@@ -7080,12 +7080,12 @@
           "steps": [
             {
               "title": "Generate",
-              "description": "Run rdc keygen production. This makes a 4096-bit key pair that never leaves the machine. No one else gets a copy.",
+              "description": "Every repository is created with its own LUKS2 key, held in the owner's config. No one else gets a copy.",
               "icon": "key"
             },
             {
               "title": "Encrypt",
-              "description": "Every backup gets locked with AES-256-GCM using that key. Data stays encrypted on disk and on the move. It happens automatically.",
+              "description": "Every repository is stored under LUKS2 encryption using that key. Data stays encrypted on disk and on the move. It happens automatically.",
               "icon": "lock"
             },
             {
@@ -7126,19 +7126,19 @@
               "services": [
                 {
                   "name": "gitlab",
-                  "port": "AES-256"
+                  "port": "LUKS2"
                 },
                 {
                   "name": "nextcloud",
-                  "port": "AES-256"
+                  "port": "LUKS2"
                 },
                 {
                   "name": "mailcow",
-                  "port": "AES-256"
+                  "port": "LUKS2"
                 },
                 {
                   "name": "mariadb",
-                  "port": "AES-256"
+                  "port": "LUKS2"
                 }
               ],
               "containerCount": "Local key only",
@@ -7146,7 +7146,7 @@
             },
             "arrow": {
               "label": "Encrypt",
-              "time": "AES-256-GCM",
+              "time": "LUKS2",
               "icon": "lock-arrow"
             }
           }
@@ -7196,7 +7196,7 @@
               "refs": [7, 8, 9, 10, 0]
             },
             {
-              "name": "AES-256 encryption on disk",
+              "name": "LUKS2 encryption on disk",
               "values": ["check", "check", "check", "check", "rediacc"],
               "refs": [11, 12, 13, 14, 0]
             },
@@ -7635,7 +7635,7 @@
             },
             {
               "title": "Protect",
-              "description": "We sign each log with SHA-256, a fingerprint that proves it has not changed. Not even the top admin can edit a record without it showing.",
+              "description": "We sign each log with SHA-256, a fingerprint that proves it has not changed. Any edit breaks the signature chain and shows up.",
               "icon": "shield"
             },
             {
@@ -7671,7 +7671,7 @@
             },
             "clone": {
               "title": "Audit Log",
-              "status": "Tamper-Proof",
+              "status": "Tamper-Evident",
               "cardClass": "sealed",
               "services": [
                 {
@@ -7692,7 +7692,7 @@
                 }
               ],
               "containerCount": "100% verified",
-              "size": "Immutable"
+              "size": "Tamper-evident"
             },
             "arrow": {
               "label": "Seal",
@@ -7735,8 +7735,8 @@
             },
             {
               "icon": "shield",
-              "title": "Tamper-proof logs",
-              "description": "Each entry is signed and linked to the one before it. Not even the top admin can change a record without breaking the chain. Auditors love that."
+              "title": "Tamper-evident logs",
+              "description": "Each entry is signed and linked to the one before it. Any edit breaks the signature chain and shows up. Auditors love that."
             },
             {
               "icon": "file-text",
@@ -8043,7 +8043,7 @@
             },
             {
               "traditional": "Recovery testing grows with data size. Days for large repos.",
-              "rediacc": "Instant copy via btrfs. 100 GB and 100 TB copy in the same seconds."
+              "rediacc": "Instant copy via btrfs. The copy shares blocks, so it does not grow with data size in practice."
             }
           ]
         },
@@ -8234,7 +8234,7 @@
             "regulatory": "Regulatory / reputation"
           },
           "withAnnual": "Annual downtime cost",
-          "footnote": "Revenue loss based on hourly rate × recovery hours. Recovery labor: 6 engineers × $200/hr blended rate. Customer churn: estimated 20% of direct revenue loss. Regulatory: $50K base + scales with severity. With Rediacc: <5 min restore from immutable snapshot eliminates extended downtime."
+          "footnote": "Revenue loss based on hourly rate × recovery hours. Recovery labor: 6 engineers × $200/hr blended rate. Customer churn: estimated 20% of direct revenue loss. Regulatory: $50K base + scales with severity. With Rediacc: restoring from a snapshot avoids extended downtime."
         },
         "howItWorks": {
           "title": "One command. Back online.",
@@ -8251,7 +8251,7 @@
             },
             {
               "title": "Restore",
-              "description": "The full system is back online in under 5 minutes. Every container, all the data, all the settings.",
+              "description": "The full system is back online in minutes. Every container, all the data, all the settings.",
               "icon": "refresh"
             }
           ],
@@ -8308,7 +8308,7 @@
             },
             "arrow": {
               "label": "Restore",
-              "time": "3m 12s",
+              "time": "Minutes",
               "icon": "refresh-arrow"
             }
           }
@@ -8325,7 +8325,7 @@
             },
             {
               "traditional": "Restore backup from far-away storage: hours to days for big datasets",
-              "rediacc": "Local copy, no data transfer: restore 500 GB in under 60 seconds"
+              "rediacc": "Local copy, no data transfer needed"
             },
             {
               "traditional": "Set up network, services, and SSL again by hand: easy to get wrong",
@@ -8348,7 +8348,7 @@
               "refs": [0, 0, 0, 0, 4, 0]
             },
             {
-              "name": "Recovery under 5 minutes",
+              "name": "Whole-system recovery in minutes",
               "values": ["check", "check", "check", "check", "check", "rediacc"],
               "refs": [5, 6, 7, 8, 9, 0]
             },
@@ -8518,7 +8518,7 @@
               }
             ],
             "newLabel": "WITH REDIACC",
-            "newSteps": ["Pre-copy", "16s cutover", "Live"]
+            "newSteps": ["Pre-copy", "Under a minute", "Live"]
           }
         },
         "howItWorks": {
@@ -8531,12 +8531,12 @@
             },
             {
               "title": "Fork in place",
-              "description": "One command clones every image, copy-on-write. A 2-node cluster forked in 46 seconds in our lab. The parent keeps running.",
+              "description": "One command clones every image, copy-on-write. A single-node cluster forks in about 85 seconds, and the parent keeps serving: 99.96% of health checks answered.",
               "icon": "git-branch"
             },
             {
               "title": "Migrate with a short cutover",
-              "description": "Rediacc pre-copies while the cluster runs. Then it stops, sends the final delta, and restarts on the new machine. Measured cutover: 16 seconds.",
+              "description": "Rediacc pre-copies while the cluster runs. Then it stops, sends the final delta, and restarts on the new machine. The same-Ceph move took under a minute end to end.",
               "icon": "arrow-right-circle"
             }
           ],
@@ -8588,11 +8588,11 @@
                 }
               ],
               "containerCount": "Fork",
-              "size": "46s"
+              "size": "~85s"
             },
             "arrow": {
               "label": "Fork",
-              "time": "46s",
+              "time": "~85s",
               "icon": "arrow-right-circle-arrow"
             }
           }
@@ -8613,11 +8613,11 @@
             },
             {
               "traditional": "A cluster clone means re-provisioning and redeploying",
-              "rediacc": "A 2-node cluster fork took 46 seconds in our lab. The parent keeps running"
+              "rediacc": "A single-node cluster fork took about 85 seconds in our lab. The parent keeps serving"
             },
             {
               "traditional": "Cutover plans span a weekend",
-              "rediacc": "Measured cutover: 16 seconds. Workloads restart on the destination"
+              "rediacc": "Same-Ceph move: cutover 21.6 s, 53 to 56 s end to end. Workloads restart on the destination"
             }
           ]
         },
@@ -8637,7 +8637,7 @@
             {
               "icon": "git-branch",
               "title": "One mentality for everything",
-              "description": "A Kubernetes app is a namespace. Fork it like any repo: 1 to 5 seconds, data included. Same commands as any Docker repo."
+              "description": "A Kubernetes app is a namespace. Fork it like any repo, data included. Same commands as any Docker repo."
             }
           ]
         },
@@ -8682,7 +8682,7 @@
           "title": "Give the cluster an exit route",
           "description": "Fork it, test the move, then migrate for real. Start the 14-day free trial.",
           "primaryCta": "Start free trial",
-          "command": "rdc cluster fork prod --tag staging"
+          "command": "rdc cluster fork prod --to staging --tag staging"
         },
         "references": {
           "items": [
@@ -8830,7 +8830,7 @@
             },
             {
               "title": "Move with one command",
-              "description": "Run one command and it moves to the new provider. It sends only what changed, not everything. Zero downtime.",
+              "description": "Run one command and it moves to the new provider. It sends only what changed, not everything. The old copy keeps running until the cutover.",
               "icon": "arrow-right-circle"
             },
             {
@@ -8892,7 +8892,7 @@
             },
             "arrow": {
               "label": "Migrate",
-              "time": "38 min",
+              "time": "Minutes",
               "icon": "arrow-right-circle-arrow"
             }
           }
@@ -8981,7 +8981,7 @@
               "refs": [0, 9, 10, 0, 0]
             },
             {
-              "name": "Move with zero downtime",
+              "name": "Move with a short, measured cutover",
               "values": ["cross", "cross", "check", "cross", "rediacc"],
               "refs": [0, 0, 11, 0, 0]
             }
@@ -9070,12 +9070,12 @@
       "forDevops": {
         "meta": {
           "title": "Rediacc for DevOps: Clone Prod, Recover Fast",
-          "description": "Clone production in 60 seconds, roll back in under 5 minutes, run on owned hardware. CLI-first DR for DevOps teams.",
+          "description": "Clone production in seconds, go back to any commit, run on owned hardware. CLI-first DR for DevOps teams.",
           "keywords": "devops, infrastructure automation, CLI, btrfs snapshots, self-hosted, environment cloning, instant rollback, production parity"
         },
         "hero": {
           "title": "Clone prod in a minute. Roll back in five. Stop filing tickets.",
-          "subtitle": "CLI-first infrastructure that clones production in <span class=\"sp-emphasis\">60 seconds</span>, rolls back in under five minutes, and runs on self-owned hardware. No tickets. No waiting. The data never leaves.",
+          "subtitle": "CLI-first infrastructure that clones production in <span class=\"sp-emphasis\">seconds</span>, goes back to any commit, and runs on self-owned hardware. No tickets. No waiting. The data never leaves.",
           "ctaLabel": "Start free trial"
         },
         "problem": {
@@ -9123,7 +9123,7 @@
               }
             ],
             "newLabel": "With Rediacc",
-            "newSteps": ["rdc ceph snapshot create", "52s", "Done"]
+            "newSteps": ["rdc repo fork production --tag dev", "Seconds", "Done"]
           }
         },
         "howItWorks": {
@@ -9131,7 +9131,7 @@
           "steps": [
             {
               "title": "Clone",
-              "description": "Run rdc ceph snapshot create production. Btrfs CoW takes a sub-second snapshot of everything: app, database, config.",
+              "description": "Run rdc repo fork production --tag dev-sarah. Btrfs copy-on-write makes a copy of everything that shares blocks with the original: app, database, config.",
               "icon": "terminal"
             },
             {
@@ -9141,7 +9141,7 @@
             },
             {
               "title": "Recover",
-              "description": "Something breaks? Roll back in seconds. Immutable snapshots mean no data is ever lost.",
+              "description": "Something breaks? Go back with rdc repo checkout production --tag v1. A commit is a fork that cannot change.",
               "icon": "shield"
             }
           ],
@@ -9196,19 +9196,19 @@
             },
             "arrow": {
               "label": "Clone",
-              "time": "52s"
+              "time": "Seconds"
             }
           }
         },
         "techDiff": {
-          "title": "Why 60-second clones are possible",
-          "description": "Rediacc uses btrfs copy-on-write snapshots at the filesystem level. A snapshot of a 380 GB production environment completes in <span class=\"sp-emphasis\">sub-seconds</span> and consumes zero additional storage initially. As the clone diverges, only changed blocks use new space.",
+          "title": "Why clones take seconds",
+          "description": "Rediacc uses btrfs copy-on-write at the filesystem level. The copy shares blocks with production and uses almost no extra storage at first, so its time does not grow with data size in practice (a 2 GB repo copies in 0.1 s). As the clone diverges, only changed blocks use new space.",
           "traditionalLabel": "Traditional approach",
           "rediaccLabel": "Rediacc (btrfs CoW)",
           "rows": [
             {
               "traditional": "Docker volume copy: full data copy, minutes to hours",
-              "rediacc": "Metadata-only snapshot: sub-second, any size"
+              "rediacc": "Metadata-only copy: shares blocks, does not grow with data size in practice"
             },
             {
               "traditional": "pg_dump 380 GB: 12-36 hours, one DB engine at a time",
@@ -9220,11 +9220,11 @@
             },
             {
               "traditional": "Rollback: restore from backup (30+ min)",
-              "rediacc": "Rollback: btrfs snapshot switch (<5 min)"
+              "rediacc": "Rollback: check out an earlier commit"
             },
             {
               "traditional": "Cloning a Kubernetes cluster: re-provision, redeploy, re-seed data",
-              "rediacc": "rdc cluster fork copies it, data included. 46 seconds in our lab"
+              "rediacc": "rdc cluster fork copies it, data included. About 85 seconds, and the parent keeps serving"
             }
           ]
         },
@@ -9314,7 +9314,7 @@
               }
             ],
             "newLabel": "With Rediacc",
-            "newSteps": ["Detect", "Rollback", "<5 min"]
+            "newSteps": ["Detect", "Rollback", "Minutes"]
           }
         },
         "calculator": {
@@ -9338,7 +9338,7 @@
           "withResults": {
             "blockedTime": "60% less",
             "sprintCapacity": "Near zero",
-            "contextSwitching": "<5 minutes",
+            "contextSwitching": "Minutes",
             "quarterlySlip": "None"
           },
           "withAnnual": "Calculate",
@@ -9346,7 +9346,7 @@
         },
         "techDiff": {
           "title": "How Rediacc protects the infrastructure",
-          "description": "Rediacc runs on owned hardware, using btrfs copy-on-write snapshots for instant backups and recovery. Every snapshot is immutable at the filesystem level. Ransomware can't encrypt what the kernel protects. Recovery means <span class=\"sp-emphasis\">flipping a pointer, not restoring terabytes</span>.",
+          "description": "Rediacc runs on owned hardware, using btrfs copy-on-write snapshots for instant backups and recovery. Machines cannot delete their backups, and deletes wait a server-enforced window. Recovery means <span class=\"sp-emphasis\">flipping a pointer, not restoring terabytes</span>.",
           "traditionalLabel": "Cloud / legacy DR",
           "rediaccLabel": "Rediacc (self-hosted)",
           "rows": [
@@ -9402,11 +9402,11 @@
               "values": ["check", "cross", "check", "cross", "rediacc"]
             },
             {
-              "name": "Filesystem-level immutability",
+              "name": "Read-only commits and delayed-deletion backups",
               "values": ["cross", "cross", "cross", "cross", "rediacc"]
             },
             {
-              "name": "Instant recovery (<5 min)",
+              "name": "Fast recovery (minutes)",
               "values": ["cross", "cross", "cross", "check", "rediacc"]
             },
             {
@@ -9522,7 +9522,7 @@
           "withResults": {
             "blockedTime": "60% less",
             "sprintCapacity": "Minimized",
-            "contextSwitching": "<5 minutes",
+            "contextSwitching": "Minutes",
             "quarterlySlip": "100% owned"
           },
           "withAnnual": "Calculate",

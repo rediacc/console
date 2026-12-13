@@ -11,6 +11,8 @@
  * - json-cli-command-invalid: rdc commands in translation JSON string values (--strict only)
  * - invalid-rediacc-url: URLs with rediacc domains not in the allowlist
  * - claim-overstatement: audit-trail wording the product does not back (docs, blog, translation JSON)
+ * - json-prose-cli-invalid: rdc commands anywhere in en.json prose (--strict only, outside the P7 backlog)
+ * - json-prose-flag-unknown: bare --flag tokens in en.json prose must exist in the command tree (--strict only, outside the P7 backlog)
  *
  * Usage:
  *   node scripts/validate-content-accuracy.js           # docs + URLs (CI default)
@@ -26,6 +28,7 @@ import {
   WK_SITE_ORIGIN,
 } from '../../shared/src/config/well-known.generated.ts';
 import { parseRdcCommand } from './lib/cli-reference-catalog.js';
+import { isKnownFlag, proseReportable, scanJsonProse } from './lib/json-prose-cli.js';
 import { findRegressions, loadBacklog, writeBacklog } from './lib/p7-backlog.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -154,7 +157,12 @@ const INLINE_REPORTABLE_REASONS = new Set([
   'unknown-global-option',
 ]);
 
-function validateRdcCommands(commands, errors, rule) {
+function validateRdcCommands(
+  commands,
+  errors,
+  rule,
+  reportable = (parsed) => INLINE_REPORTABLE_REASONS.has(parsed.reason)
+) {
   for (const cmd of commands) {
     let text = cmd.text.replace(/^\$\s*/, '');
     // Stop at pipes, redirects, semicolons
@@ -181,12 +189,48 @@ function validateRdcCommands(commands, errors, rule) {
     if (rootCmd && TREE_UNLISTED_COMMANDS.has(rootCmd)) continue;
 
     const parsed = parseRdcCommand(text);
-    if (!parsed.ok && INLINE_REPORTABLE_REASONS.has(parsed.reason)) {
+    if (!parsed.ok && reportable(parsed)) {
       const message = formatParseError(parsed);
       const suggestion = suggestedFix(parsed);
       addError(errors, rule, cmd.file, cmd.line, message, text, suggestion);
     }
   }
+}
+
+// ---------------------------------------------------------------------------
+// Rules 5 and 6: json-prose-cli-invalid, json-prose-flag-unknown (English prose)
+// ---------------------------------------------------------------------------
+
+/** Findings of the two English prose rules for one translation JSON text. Never backlogged: any finding fails --strict. */
+export function findJsonProseIssues(jsonText, file) {
+  const found = [];
+  const { commands, flags } = scanJsonProse(jsonText, file);
+  for (const cmd of commands) {
+    const before = found.length;
+    validateRdcCommands([cmd], found, 'json-prose-cli-invalid', (parsed) =>
+      proseReportable(parsed, INLINE_REPORTABLE_REASONS)
+    );
+    for (const item of found.slice(before)) item.message += ` at ${cmd.key}`;
+  }
+  for (const entry of flags) {
+    if (isKnownFlag(entry.flag)) continue;
+    const message = `Unknown flag ${entry.flag} (no rdc command defines it) at ${entry.key}`;
+    addError(found, 'json-prose-flag-unknown', file, entry.line, message, entry.flag, null);
+  }
+  return found;
+}
+
+/** Prints the prose findings on their own, apart from the backlog; returns the exit code they force. */
+function printProseFindings(found) {
+  if (found.length === 0) return 0;
+  console.log(colors.red(`\n✗ English prose CLI check (outside the P7 backlog, always fatal):`));
+  for (const item of found) {
+    console.log(colors.red(`  ✗ [${item.rule}] ${item.file}:${item.line}`));
+    console.log(colors.dim(`    ${item.message}`));
+    console.log(colors.cyan(`    → ${item.matchedText}`));
+    if (item.suggestion) console.log(colors.cyan(`    → ${item.suggestion}`));
+  }
+  return 1;
 }
 
 /** Stand-in when the CLI parser rejects a command without naming a reason. */
@@ -198,6 +242,8 @@ function formatParseError(parsed) {
       return `Unknown global option: ${parsed.flag}`;
     case 'unknown-command':
       return `Unknown command: rdc ${parsed.near}`;
+    case 'excess-positional-args':
+      return `Unknown subcommand under "rdc ${parsed.commandPath}"`;
     case 'unknown-option':
       return `Unknown option ${parsed.flag} for "rdc ${parsed.commandPath}"`;
     default:
@@ -518,6 +564,8 @@ Rules (always enforced):
 
 Rules (--strict only — otherwise warnings):
   json-cli-command-invalid  rdc commands in translation JSON strings must be valid
+  json-prose-cli-invalid    rdc commands anywhere in en.json prose must be valid (never backlogged)
+  json-prose-flag-unknown   bare --flags in en.json prose must exist in the command tree (never backlogged)
 `);
     process.exit(0);
   }
@@ -527,6 +575,7 @@ Rules (--strict only — otherwise warnings):
 
   const errors = [];
   const warnings = [];
+  const proseFindings = [];
 
   // Scan markdown docs — always enforced
   for (const lang of LANGUAGES) {
@@ -572,9 +621,13 @@ Rules (--strict only — otherwise warnings):
     validateUrls(urls, errors);
 
     validateClaims(content, file, errors);
+
+    // English prose is the source of truth; the 12 locales follow it in the translation wave.
+    if (strict && lang === 'en') proseFindings.push(...findJsonProseIssues(content, file));
   }
 
-  process.exit(printSummary(errors, warnings));
+  const code = printSummary(errors, warnings);
+  process.exit(Math.max(code, printProseFindings(proseFindings)));
 }
 
 // Compares real paths so a symlinked start still runs main(). A path that cannot be resolved throws, so the process exits non-zero instead of passing without checking anything.
