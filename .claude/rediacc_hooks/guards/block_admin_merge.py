@@ -430,21 +430,38 @@ def _gh_label_add(words, text):
     return ""
 
 
+def _curl_method(words):
+    """The method a `curl -X/--request` or `wget --method` names, upper-cased, or "" when none is named."""
+    method = ""
+    for i, word in enumerate(words):
+        nxt = words[i + 1] if i + 1 < len(words) else ""
+        if word in ("-X", "--request", "--method"):
+            method = nxt
+        elif word.startswith(("--request=", "--method=")):
+            method = word.partition("=")[2]
+        elif word.startswith("-X") and len(word) > 2:
+            method = word[2:]
+    return method.upper()
+
+
 def _curl_label_add(words, text):
-    """Whether a walked `curl`/`wget` sends to a GitHub labels endpoint a body naming the label or read from a file."""
-    if not any(_LABELS_URL.match(w) for w in words):
+    """Whether a walked `curl`/`wget` sends to a GitHub labels endpoint a body that names the label or that the text does not show.
+
+    A named DELETE or GET is a removal or a read and passes. Any other send asks when the label is in the text, when a non-URL word holds an `@` (curl's `-d @f`, `-F labels=@f`, `--data-urlencode labels@f`, stdin's `@-`) or a value the walk could not evaluate (`-d "$(cat f)"`), or when a flag sends a file (`-T`, `--upload-file`, `--post-file`, `--body-file`), reviews e587bc74.2 and 885bd931.1.
+    """
+    urls = [w for w in words if _LABELS_URL.match(w)]
+    if not urls:
         return False
-    if not any(w.startswith(_CURL_SENDS) for w in words) and not any(
-        w in ("-X", "--request", "--method") or w.startswith(("-X", "--request=", "--method="))
-        for w in words
-    ):
+    method = _curl_method(words)
+    if method in ("DELETE", "GET", "HEAD"):
         return False
-    # A body the text does not show (a file, stdin, a value the walk could not evaluate) may name the label, so it asks (review e587bc74.2).
+    if not method and not any(w.startswith(_CURL_SENDS) for w in words):
+        return False
+    rest = [w for w in words if w not in urls]
     return (
         bool(_LABEL.search(text))
-        or any(shellscan.unresolved(w) for w in words)
-        or any("@" in w for w in words if w.startswith(("@", "-")))
-        or any(w.startswith(_FILE_BODIES) for w in words)
+        or any("@" in w or shellscan.unresolved(w) for w in rest)
+        or any(w.startswith(_FILE_BODIES) for w in rest)
     )
 
 

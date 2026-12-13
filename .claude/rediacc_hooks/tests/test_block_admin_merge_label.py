@@ -79,6 +79,11 @@ REFUSED = [
     "gh label edit old-name --name operational-reason",
     "sh -c 'gh pr edit 42 --add-label operational-reason'",
     "gh pr edit 42 -loperational-reason",
+    "curl -F labels=@labels.json https://api.github.com/repos/rediacc/console/issues/42/labels",
+    "curl --data-urlencode labels@f.txt https://api.github.com/repos/rediacc/console/issues/42/labels",
+    "curl -X POST --upload-file f.json https://api.github.com/repos/rediacc/console/issues/42/labels",
+    "curl -T f.json https://api.github.com/repos/rediacc/console/issues/42/labels",
+    "wget --post-file=f.json https://api.github.com/repos/rediacc/console/issues/42/labels",
     "gh pr create -t t -b b -l=bug,operational-reason",
     "gh label edit old-name -noperational-reason",
     'curl -X POST -d "$(cat labels.json)" https://api.github.com/repos/rediacc/console/issues/42/labels',
@@ -104,6 +109,7 @@ ADMITTED = [
     "echo 'gh pr edit 42 --add-label operational-reason'",
     "gh api repos/rediacc/console/issues/42/labels -X POST -f 'labels[]=bug'",
     "gh pr edit 42 -lbug",
+    'curl -X DELETE -H "Authorization: token $(cat tok)" https://api.github.com/repos/rediacc/console/issues/42/labels/bug',
     'curl -X POST -d \'{"labels":["bug"]}\' https://api.github.com/repos/rediacc/console/issues/42/labels',
 ]
 
