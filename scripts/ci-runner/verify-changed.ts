@@ -22,6 +22,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isEntryPoint } from '../lib/entry-point.js';
+import { grantedCores } from './lease-client';
 import { CACHE_DIR, cacheFile } from './typecheck-cache-dir';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -843,7 +844,7 @@ export function runPytest(
     };
   if (narrow.kind === 'too-broad') {
     const cmd = narrow.own.length
-      ? `python3 .ci/rediacc_ci/dev/lease_weight.py --heavy . .ci/cache/toolchain/uv-tools/bin/pytest -q -n 4 ${narrow.own.join(' ')}`
+      ? `python3 .ci/rediacc_ci/dev/lease_weight.py --heavy . .ci/cache/toolchain/uv-tools/bin/pytest -q -n ${grantedCores()} ${narrow.own.join(' ')}`
       : `no test_${path.posix.basename(narrow.file, '.py')}*.py exists; name the unit's own acceptance test`;
     return {
       rc: 0,

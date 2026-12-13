@@ -61,7 +61,7 @@ import threading
 import time
 from typing import Any
 
-from rediacc_ci import log, paths, proc
+from rediacc_ci import core_lease, log, paths, proc
 from rediacc_ci.ci import gate_model
 from rediacc_ci.core import gh_retry
 from rediacc_ci.dev import (
@@ -152,8 +152,8 @@ FORWARDED_ENV_NAMES = ("CF_BREAK_GLASS", "COMMIT_POLICY_OK")
 FORWARDED_ENV_PREFIXES = ("REDIACC_ALLOW_",)
 THEN_TARGETS = ("vm", "bench", "hostinger")
 FLOOR_TIMEOUT = 3600
-# How many leases' floors of one batch run at the same time (`floor_reds`). Each floor is its own `lease_weight --heavy` scope (MemoryMax 40% of RAM, no queueing lock) and, with verify-changed's bounded pytest, about four xdist workers; three at once fill the heavy core pool without leaving the pane's own work starved, where one at a time made a batch of seven leases wait over an hour on floors alone (batch 1407, 17:03-17:45Z on 2026-12-11).
-FLOOR_WORKERS = 3
+# How many leases' floors of one batch run at the same time (`floor_reds`). Each floor is its own `lease_weight --heavy` scope (MemoryMax 40% of RAM, no queueing lock) and, with verify-changed's bounded pytest, about four xdist workers; the grant divided by four floors at once fill the heavy core pool without leaving the pane's own work starved, where one at a time made a batch of seven leases wait over an hour on floors alone (batch 1407, 17:03-17:45Z on 2026-12-11).
+FLOOR_WORKERS = max(1, core_lease.granted_cores() // 4)
 CANARY_TIMEOUT = 1800
 FLOOR_TAIL = 600
 USAGE = "land --queue <lease id>... --me <prefix> [--keep] [--repair <area>|all] [--then proof-cycle[:vm,bench,hostinger] [--task <id>]] | land --queue --status"

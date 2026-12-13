@@ -175,6 +175,7 @@ PLAN_RECORDS = (
 #: 2026-12-08 (item #4eac7404, check:ci-record-paths red on the tree with 57 undeclared readers): 73 -> 78. check:ci-config-parity, check:ci-hook-exec-baseline, check:ci-operator-rulings, check:ci-ops-health and check:ci-unsatisfiable-pid-wait join on the over-count rule. Their import closures reach plan_lifecycle.py (cites agent/plans, agent/INDEX.md and plan-boxes.json at :53 and :79-80), live_tier.py:38 (cites live-proof.jsonl), commit_policy.py:241 (scan root agent/) or wl_away.py:153 (a *.jsonl glob); check:ci-unsatisfiable-pid-wait joins through the `names: ['**']` of its lock entry (gates.lock.json:31875), like check:ci-domain-partition.
 #: 2026-12-08 (merge groups MG3, check:ci-plan-groups): 78 -> 79. check:ci-plan-groups joins as a real reader: it judges the plan groups of agent/plans/PLAN-*.md at the merge base and the head (plan_groups.py PLANS_DIR), and its `lists` hold `.ci/rediacc_ci/quality`, so the derivation reaches every record through its sibling modules.
 #: 2026-12-11 (tests red on the tip, item #96af438f): 79 -> 95. Sixteen gates joined through the `names: ['**']` their lock entries carry since the 2026-12-09 re-trace of the gates converted to tracked-glob (ee1e2e5547, 454afd9980, 01c064b3b0), a whole-name-set listing like check:ci-skip-constructs: check:ci-css-dom-refs, check:ci-dead-css, check:ci-external-links, check:ci-gate-mutations, check:ci-i18n-docs-inline, check:ci-i18n-docs-untranslated, check:ci-i18n-hardcoded-strings, check:ci-nis2-quotes, check:ci-no-client-key-composition, check:ci-override-ranges, check:ci-python-types, check:ci-runtime-imports-are-deps, check:ci-shared-constant-duplication, check:ci-svg-theme-reach, check:ci-test-file-orphans and check:i18n:key-usage; the policy lists each as a declared reader of every record.
+#: 2026-12-13 (tip reds #6c282751): 95 -> 96. check:ci-paths-origin joins: scripts/ci-runner/verify-changed.ts:56 names `.ci/config/` (GATE_CONFIG_PREFIX), which the derivation reads as a read of .ci/config/plan-boxes.json, and the gate imports verify-changed.
 PLAN_READERS = frozenset(
     {
         "check:ci-account-env-retired",
@@ -231,6 +232,7 @@ PLAN_READERS = frozenset(
         "check:ci-operator-rulings",
         "check:ci-ops-health",
         "check:ci-override-ranges",
+        "check:ci-paths-origin",
         "check:ci-pipefail-grep-q",
         "check:ci-plan-bindings",
         "check:ci-plan-boxes",
@@ -387,8 +389,8 @@ def test_the_plan_records_have_exactly_the_measured_readers(real_derivation):
         readers |= set(derived[glob]) - set(by_glob[glob]["notReaders"])
         declared |= set(by_glob[glob]["readers"])
     assert readers == PLAN_READERS, (sorted(readers - PLAN_READERS), sorted(PLAN_READERS - readers))
-    # The dated comments above are the decision record and say 95; the literal is the set they count.
-    assert len(PLAN_READERS) == 95, "PLAN_READERS holds %d; update the dated comments" % len(
+    # The dated comments above are the decision record and say 96; the literal is the set they count.
+    assert len(PLAN_READERS) == 96, "PLAN_READERS holds %d; update the dated comments" % len(
         PLAN_READERS
     )
     assert declared == PLAN_READERS, sorted(declared ^ PLAN_READERS)

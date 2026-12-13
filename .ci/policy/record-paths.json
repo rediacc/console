@@ -2801,6 +2801,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:26108 (declared) names **"
         },
         {
+          "id": "check:ci-paths-origin",
+          "evidence": "scripts/ci-runner/verify-changed.ts:56 (root) .ci/config/"
+        },
+        {
           "id": "check:ci-pipefail-grep-q",
           "evidence": "scripts/ci-runner/gates.lock.json:4278 (declared) names **"
         },

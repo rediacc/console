@@ -2789,7 +2789,12 @@ def test_the_floor_ids_are_read_whole_including_spaces_in_a_parameter():
 # ---- the floors of a batch run at the same time (bounded by FLOOR_WORKERS), each verdict on its own lease.
 
 
-def test_the_floors_of_a_batch_overlap_in_time_and_keep_each_verdict_on_its_lease(common, tmp_path):
+def test_the_floors_of_a_batch_overlap_in_time_and_keep_each_verdict_on_its_lease(
+    common, tmp_path, monkeypatch
+):
+    monkeypatch.setattr(
+        lq, "FLOOR_WORKERS", 2
+    )  # the width is sized by the grant; the overlap needs two
     names = ["a-1", "b-1", "c-1"]
     trees = {_lease_record(common, tmp_path, i): i for i in names}
     both_started = threading.Barrier(2, timeout=10)
