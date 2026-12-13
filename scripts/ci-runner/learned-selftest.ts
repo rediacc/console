@@ -568,13 +568,15 @@ export async function learnedSelftest(): Promise<{
         fs.readFileSync(receipt, 'utf8') === receiptBytes,
         'T8: a stopped run must leave the receipt file byte-identical'
       );
-      const kinds = stopped.events.map((e) => e.ev).join();
-      const end = stopped.events.at(-1);
+      // The load sampler emits `load-sample` events on its own clock (one at start), so the sequence is judged without them.
+      const stoppedEvents = stopped.events.filter((e) => e.ev !== 'load-sample');
+      const kinds = stoppedEvents.map((e) => e.ev).join();
+      const end = stoppedEvents.at(-1);
       check(
         kinds === 'run-start,gate-red,stage-done,run-end' &&
           end?.receipt === 'none' &&
           end?.exit === 3,
-        `T8: the events stream must be run-start, gate-red, stage-done, run-end (receipt none, exit 3), got ${JSON.stringify(stopped.events)}`
+        `T8: the events stream must be run-start, gate-red, stage-done, run-end (receipt none, exit 3), got ${JSON.stringify(stoppedEvents)}`
       );
       check(
         control.code === 1 &&

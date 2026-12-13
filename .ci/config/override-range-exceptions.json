@@ -8,9 +8,9 @@
     {
       "lockfile": "package-lock.json",
       "dependent": "node_modules/miniflare",
-      "dependency": "ws",
-      "declared": "8.21.0",
-      "reason": "BLOCKER: miniflare (cloudflare/workers-sdk) pins ws to exactly 8.21.0 in every release, which GHSA-37g9-w4hg-h9qr (fixed in 8.23.0) makes the override floor reject; it is test-only in packages/shared, operator ruling ASKED:2026-12-03 keeps it; retire this entry when a miniflare release accepts ws >=8.23"
+      "dependency": "zod",
+      "declared": "4.6.6",
+      "reason": "BLOCKER: miniflare (cloudflare/workers-sdk) pins zod to exactly 4.6.6 in every release, while the zod override holds the tree on the one physical copy private/account pins exactly (4.6.7), because @rediacc/shared crosses that repo boundary and two zod installs make TS treat the v4/core ZodType interfaces as distinct nominal types; miniflare is test-only in packages/shared, so the 0.0.1 patch difference is accepted; retire this entry when a miniflare release accepts zod >=4.6.7"
     }
   ]
 }
