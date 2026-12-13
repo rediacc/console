@@ -887,6 +887,17 @@ def _promote_pending(common, entries, ids, repair, repairs):
     return n
 
 
+def lease_id_of(raw):
+    """A queue id as its lease id: an id typed as the lease's tree path (relative or absolute, with or without a trailing slash, `.claude/worktrees/<id>`) names the lease by the path's last part (entry 1687 stored `.claude/worktrees/d778be9d-1560` and its batch refused `no lease record`; entry 1634 did the same with an absolute path). The same rule as `wl_landqueue._lease_id`."""
+    text = str(raw).rstrip("/")
+    return text.rsplit("/", 1)[-1] if "/" in text else text
+
+
+def unrecorded_leases(common, ids):
+    """The ids among `ids` with no lease record under `rediacc-worktrees/`: the batch would refuse each by name, so `--queue` refuses it before queueing."""
+    return [i for i in ids if not (pathlib.Path(common) / RECORD_DIR / ("%s.json" % i)).is_file()]
+
+
 def enqueue(
     common,
     ids,
@@ -905,6 +916,7 @@ def enqueue(
     """Append one entry and start a drainer when none runs; returns its number. `repair` is the `--repair` area; `trailers(common, ids)` reads the leases' `Land-Repair:` areas (default `lease_repair_trailers`); `resolved(common, ids, me, root)` is the hand-resolution refusal (default `resolved_review_refusal`), and `shared(common, ids, root)` the shared-path warning lines (default `shared_path_warnings`), printed once the entry is queued. `empty(common, ids)` names the leases holding no unlanded commit (default `empty_leases`); one refuses the enqueue. `rebasing(common, ids)` names the leases with a rebase in progress (default `rebasing_leases`); one refuses the enqueue too."""
     common = pathlib.Path(common)
     root = queue_root(common)
+    ids = [lease_id_of(i) for i in ids]
     if then:
         parse_then(then)
     if task and not then:
@@ -3202,6 +3214,14 @@ def cmd_queue(args, me, common, spawn=_spawn_drainer):
         return 1
     if not ids:
         log.error("--queue takes one or more lease ids: %s" % USAGE)
+        return 1
+    ids = [lease_id_of(i) for i in ids]
+    missing = unrecorded_leases(common, ids)
+    if missing:
+        log.error(
+            "refused: no lease record %s, so nothing was queued (a lease id or its tree path names one under rediacc-worktrees/)"
+            % ", ".join(missing)
+        )
         return 1
     try:
         n = enqueue(common, ids, me, then, spawn=spawn, task=task, repair=repair, keep=keep)

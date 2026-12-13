@@ -268,7 +268,16 @@ def test_then_proof_cycle_carries_the_task_id_the_enqueue_gave(common, monkeypat
     assert "--task" not in second, "an enqueue with no --task leaves the proof cycle's own default"
 
 
+def _plant_records(common, *ids):
+    """An empty lease record per id, so `--queue` finds each lease."""
+    record_dir = common / lq.RECORD_DIR
+    record_dir.mkdir(exist_ok=True)
+    for lease_id in ids:
+        (record_dir / ("%s.json" % lease_id)).write_text("{}", encoding="utf-8")
+
+
 def test_cli_task_flag_is_stored_and_refused_where_it_means_nothing(common, capsys):
+    _plant_records(common, "a-1", "a-2")
     assert (
         lq.cmd_queue(
             ["--queue", "a-1", "--then", "proof-cycle", "--task", "29d3123a"],
@@ -719,6 +728,7 @@ def test_a_merged_batch_picks_the_repair_entry_first(common):
 
 
 def test_repair_flag_on_an_area_not_open_is_refused_with_the_open_list(common, capsys):
+    _plant_records(common, "a-1")
     open_area(common, "pkg:packages/www", "pkg:packages/cli")
     assert lq.cmd_queue(["--queue", "a-1", "--repair", "pkg:packages/wwww"], "me", common) == 1
     err = capsys.readouterr().err
@@ -749,6 +759,7 @@ def test_repair_flag_with_a_comma_list_says_it_takes_one_area(common, capsys):
 
 
 def test_repair_flag_entry_goes_first_and_hands_the_batch_its_area(common, monkeypatch, tmp_path):
+    _plant_records(common, "loc-1", "a-1")
     open_area(common, "pkg:packages/www")
     monkeypatch.setenv("REDIACC_LAND_REPAIR", '{"stale": "pkg:other"}')
     lq.enqueue(common, ["a-1"], "one", None, spawn=lambda _c: None)
@@ -2696,6 +2707,7 @@ def test_control_without_keep_the_batch_carries_every_lease(common, monkeypatch)
 
 
 def test_cmd_queue_takes_keep(common):
+    _plant_records(common, "k-1")
     spawned: list[Any] = []
     assert lq.cmd_queue(["--queue", "k-1", "--keep"], "me", common, spawn=spawned.append) == 0
     assert lq.fold(common)[1]["keep"] == ["k-1"]
@@ -3223,3 +3235,35 @@ def test_a_lease_deferred_under_a_later_entry_does_not_count_as_running_in_its_o
     lq._append(common, {"event": "deferred", "n": 2, "id": "a-1", "why": "floor red", "at": "t"})
     monkeypatch.setattr(lq, "_drainer_alive", lambda _c: True)
     assert lq.enqueue(common, ["a-1"], "one", None, spawn=lambda _c: None) == 3
+
+
+@pytest.mark.parametrize(
+    "spelled",
+    [
+        ".claude/worktrees/p-1",
+        ".claude/worktrees/p-1/",
+        "/abs/checkout/.claude/worktrees/p-1",
+        "/abs/checkout/.claude/worktrees/p-1/",
+        "p-1",
+    ],
+)
+def test_queue_stores_a_path_id_as_its_lease_id(common, spawned_none, spelled):
+    _plant_records(common, "p-1")
+    assert lq.cmd_queue(["--queue", spelled], "me", common, spawn=spawned_none) == 0
+    assert lq.fold(common)[1]["ids"] == ["p-1"]
+
+
+def test_queue_refuses_an_id_with_no_lease_record_before_queueing(common, capsys):
+    assert lq.cmd_queue(["--queue", ".claude/worktrees/nope-1"], "me", common) == 1
+    assert "no lease record nope-1" in capsys.readouterr().err
+    assert lq.fold(common) == {}, "nothing was queued"
+
+
+def test_enqueue_itself_reduces_a_path_id(common):
+    lq.enqueue(common, ["/x/.claude/worktrees/q-1/"], "me", None, spawn=lambda _c: None)
+    assert lq.fold(common)[1]["ids"] == ["q-1"]
+
+
+@pytest.fixture
+def spawned_none():
+    return lambda _c: None
