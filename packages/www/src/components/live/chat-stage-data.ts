@@ -6,33 +6,14 @@
 import { loadUiResources } from '@rediacc/account-ui';
 import type { SampleChat } from '../../data/sample-chats';
 import type { ChatRun } from './ChatRunReplay';
-import {
-  fixtureFileOf,
-  isReplayFamily,
-  paceOf,
-  type ReplayFamily,
-  type RunData,
-} from './family-replay-data';
+import { RUN_DATA, SCENARIO } from './chat-run-data';
+import { fixtureFileOf, isReplayFamily, paceOf, type ReplayFamily } from './family-replay-data';
 import type { ChatNotes, LiveChat } from './LiveChatDemo';
 import { replayRun } from './replay-props';
 import { CVE_SUMMARY_TEXT } from './step-captions';
 
 type Translate = (key: string, fallback?: string) => string;
 type Catalog = Readonly<Record<string, unknown>>;
-
-/** Invented names for what a chat's fixture reports, matching the chat's own text. */
-const RUN_DATA: Readonly<Record<string, RunData>> = {
-  'fork-a-repo': { parent: 'billing-api', fork: 'billing-api:upgrade' },
-  'move-a-repo': { repo: 'mail', source: '{source}', target: '{target}', bytes: 2_147_483_648 },
-  'fix-a-cve': { machine: 'fra-1' },
-};
-
-/** The scenario a chat's run plays: the backup question is a status check (the verification variant). */
-const SCENARIO: Readonly<Record<string, string>> = {
-  'check-backups': 'status',
-  // The check succeeds (exit 0) and finds an exposure: the picture finishes with warnings for the finding.
-  'fix-a-cve': 'warnings',
-};
 
 /** The portal strings for a page: its language over English, as the islands read them. */
 export async function chatStrings(lang: string) {

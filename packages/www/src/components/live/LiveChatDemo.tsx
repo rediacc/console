@@ -143,6 +143,11 @@ export interface LiveChatDemoProps {
   notes?: Readonly<Record<string, ChatNotes>>;
   /** The caption line's intent labels ("Result", "Why"); a chat's intent shows only with them. */
   intentLabels?: IntentLabels;
+  /**
+   * A line that follows the result once it shows, for example the constellation's "Also when · <alsoWhen>"
+   * (ConstellationPlayer.tsx). Its room is kept while hidden, so nothing moves when it appears.
+   */
+  resultNote?: { label: string; text: string };
 }
 
 export interface ChatNotes {
@@ -188,6 +193,21 @@ function SummaryCard({ title, lines }: { title: string; lines: readonly string[]
         ))}
       </ul>
     </section>
+  );
+}
+
+/** The line after the result (`resultNote`): hidden, its room kept, until the result shows. */
+function ResultNote({ note, shown }: { note: { label: string; text: string }; shown: boolean }) {
+  return (
+    <p
+      className="lv-also"
+      data-shown={shown ? 'true' : 'false'}
+      aria-hidden={shown ? undefined : true}
+    >
+      <span className="lv-caption__count">{note.label}</span>
+      <span className="lv-caption__sep">·</span>
+      <span>{note.text}</span>
+    </p>
   );
 }
 
@@ -575,6 +595,7 @@ export function LiveChat({
   tag,
   notes,
   intentLabels,
+  resultNote,
   host,
 }: Omit<LiveChatDemoProps, 'lang' | 'resources'> & { host?: ChatHost }) {
   const [playKey, setPlayKey] = useState(0);
@@ -691,6 +712,7 @@ export function LiveChat({
           host={host}
         />
       )}
+      {resultNote && <ResultNote note={resultNote} shown={intent.resultShown} />}
       {host && <p className="lv-replay__caption">{caption}</p>}
     </div>
   );

@@ -10745,6 +10745,13 @@
     "intent": {
       "result": "Result",
       "why": "Why"
+    },
+    "constellation": {
+      "alsoWhen": "Also when",
+      "readFull": "Read the full solution",
+      "close": "Close the chat",
+      "replay": "Replay",
+      "loading": "Loading the chat"
     }
   },
   "aiPage": {

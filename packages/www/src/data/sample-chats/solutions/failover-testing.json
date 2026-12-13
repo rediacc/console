@@ -1,34 +1,34 @@
 {
   "id": "failover-testing",
-  "title": "Rehearse a failover of prod",
-  "family": "cow-clone",
-  "fixture": "cluster-rehearse",
-  "source": "cluster rehearse --on: contract.json (\"fork the cluster onto a destination as an ephemeral throwaway ... gate on health, then discard it. The parent is never touched\"); --on required (packages/cli/src/commands/cluster/index.ts:273). k3s clusters only.",
+  "title": "Run a restore drill on a standby",
+  "family": "backup-vault",
+  "fixture": "frames",
+  "source": "Restore drill on a standby machine, the page's own bottomCta (failoverTesting.bottomCta.command): contract.json backup restore (--as restores beside the original, --at a snapshot id, --up starts it and gates on health with --health-window, C:1357); snapshot id shape packages/cli/src/commands/backup-restore-chunk.ts:37; drill then delete, docs backup-restore-verify.md:46-53. Replaces cluster rehearse (k3s clusters only, fact check failover-testing).",
   "intent": {
     "worry": "Nobody has ever tested our failover plan",
-    "result": "A throwaway copy of the cluster, a health gate, then discarded.",
+    "result": "A drill copy of shop restored on a standby machine and healthy.",
     "alternates": [
-      "I changed the cluster setup and want to check it",
+      "I changed our backup setup and want to check it",
       "An auditor asks for proof of a DR test"
     ],
-    "alsoWhen": "A new spare cluster was just added"
+    "alsoWhen": "A new standby machine was just added"
   },
   "messages": [
     {
       "role": "user",
-      "text": "Rehearse a failover of the prod cluster on spare, so we know the plan works without touching prod"
+      "text": "Run a failover drill: restore shop from last night's backup on hel-1, without touching the live shop"
     },
     {
       "role": "assistant",
-      "text": "A throwaway copy of prod came up on spare and passed its health checks, then it was discarded. prod was not touched.",
+      "text": "A drill copy, shop-drill, is running on hel-1 from the 02:00 snapshot and passed its health checks. The live shop on fra-1 was not touched.",
       "runs": [
         {
           "toolCallId": "c1",
           "runId": "run-failover-testing-01",
-          "pathKey": "cluster rehearse",
-          "commandLine": "rdc cluster rehearse prod --on spare",
+          "pathKey": "backup restore",
+          "commandLine": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --at 20261212T020000Z-7c41e9a2b5d03f18 --up",
           "ok": true,
-          "summary": "rehearsal of prod on spare: forked, health gate passed, discarded"
+          "summary": "restored shop snapshot 20261212T020000Z-7c41e9a2b5d03f18 -> shop-drill@hel-1, started, healthy"
         }
       ],
       "steps": [
@@ -36,20 +36,23 @@
           "calls": [
             {
               "toolCallId": "c1",
-              "toolName": "cluster_rehearse",
+              "toolName": "backup_restore",
               "input": {
-                "cluster": "prod",
-                "on": "spare"
+                "ref": "shop@fra-1",
+                "machine": "hel-1",
+                "as": "shop-drill",
+                "at": "20261212T020000Z-7c41e9a2b5d03f18",
+                "up": true
               },
               "outcome": "ok",
               "exitCode": 0,
               "handle": "run-failover-testing-01",
-              "output": "rehearsal of prod on spare: forked, health gate passed, discarded"
+              "output": "restored shop snapshot 20261212T020000Z-7c41e9a2b5d03f18 -> shop-drill@hel-1, started, healthy"
             }
           ]
         },
         {
-          "textChars": 116
+          "textChars": 139
         }
       ]
     }

@@ -152,7 +152,10 @@ function leadTextOf(kind: IntentLead, intent: ShownIntent | undefined) {
   return { label: intent.labels.why, text: intent.worry };
 }
 
-/** Everything a player draws of a chat's intent: the cloud, the hidden line, and the caption line's lead. */
+/**
+ * Everything a player draws of a chat's intent: the cloud, the hidden line, the caption line's lead, and whether
+ * the result shows (the constellation's player adds its "Also when" line after it).
+ */
 export function useIntent({
   worry,
   result,
@@ -179,10 +182,11 @@ export function useIntent({
   const resultShown = useResultShown({ final: Boolean(intent) && final, holdMs, playing, reduced });
   const mode = cloudModeOf(reduced, height);
   const lead = leadTextOf(leadOf({ mode, typing, resultShown }), intent);
-  if (!intent) return { cloud: null, srLine: null, lead: undefined };
+  if (!intent) return { cloud: null, srLine: null, lead: undefined, resultShown: false };
   return {
     cloud: <IntentCloud text={intent.worry} typing={typing} mode={mode} canvasHeight={height} />,
     srLine: <p className="sr-only">{intent.worry}</p>,
     lead,
+    resultShown,
   };
 }
