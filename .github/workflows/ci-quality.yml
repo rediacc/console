@@ -183,7 +183,8 @@ jobs:
         run: |
           npm run --silent ci:quick -- --list > "$RUNNER_TEMP/quick-plan.txt"
           planned=$(grep -c '^gate ' "$RUNNER_TEMP/quick-plan.txt" || :)
-          echo "quick lane: $planned gate(s) planned, floor $QUICK_LANE_FLOOR; $(head -1 "$RUNNER_TEMP/quick-plan.txt")"
+          first_line="$(head -1 "$RUNNER_TEMP/quick-plan.txt")"
+          echo "quick lane: $planned gate(s) planned, floor $QUICK_LANE_FLOOR; ${first_line}"
           if [ "$planned" -lt "$QUICK_LANE_FLOOR" ]; then
             echo "::error::the quick lane planned $planned gate(s), under its floor of $QUICK_LANE_FLOOR. The runner is not seeing the manifest, so a green here would mean nothing."
             exit 1

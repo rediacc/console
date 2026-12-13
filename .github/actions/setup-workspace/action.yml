@@ -137,7 +137,7 @@ runs:
         node_v="$(node --version)"; npm_v="$(npm --version)"; pin="$(PYTHONPATH=.ci python3 -m rediacc_ci.core.toolchain pin npm)" || { echo "::error::the npm pin could not be read from .devcontainer/toolchain.env"; exit 1; }
         [[ "$node_v" == "v${NODE_MAJOR}."* ]] || { echo "::error::the image's node is $node_v, not major ${NODE_MAJOR}"; exit 1; }
         [[ -n "$pin" && "$npm_v" == "$pin" ]] || { echo "::error::the image's npm is ${npm_v}, the pinned NPM_VERSION is '${pin}'. Rebuild the image and bump its digest pin (PLAN-two-track-merge-dev R1)."; exit 1; }
-        echo "image toolchain: ${CI_RUNNER_IMAGE} node ${node_v} npm ${npm_v} $(python3 --version)"
+        py_v="$(python3 --version)"; echo "image toolchain: ${CI_RUNNER_IMAGE} node ${node_v} npm ${npm_v} ${py_v}"
         digest="${CI_RUNNER_IMAGE##*@sha256:}"; echo "key=img-node${node_v}-npm${npm_v}-${digest:0:12}" >> "$GITHUB_OUTPUT"
 
     - id: cache-root

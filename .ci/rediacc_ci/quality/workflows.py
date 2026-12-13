@@ -585,6 +585,41 @@ def check_sudo_preserve_env(errors: Errors, root: pathlib.Path, workflow_dir: st
         )
 
 
+ECHO_SUBST_RE = re.compile(r"""\b(?:echo|printf)\b[^#\n]*\$\(\s*(?!date\b)(\S)""")
+
+
+def echo_substitution_hits(lines: list[str]) -> list[tuple[int, str]]:
+    """Uncommented `echo`/`printf` lines whose argument runs a `$(command)` other than `date`.
+
+    `echo "x=$(cmd)"` exits with echo's status, so a `cmd` that fails (an account refusal, a jq error) passes the step and leaves the value empty. Read the output into a variable first (`v="$(cmd)"`), where `set -e` sees the failure.
+    """
+    out: list[tuple[int, str]] = []
+    for number, line in enumerate(lines, start=1):
+        if COMMENT_RE.match(line):
+            continue
+        if "::error::" in line or "::warning::" in line:
+            continue
+        if ECHO_SUBST_RE.search(line):
+            out.append((number, line))
+    return out
+
+
+def check_echo_substitution(errors: Errors, root: pathlib.Path, workflow_dir: str) -> None:
+    """No run step may print a command substitution whose failure matters."""
+    for short, _full, path in step_targets(root, workflow_dir):
+        hits = echo_substitution_hits(read_lines(path))
+        if not hits:
+            continue
+        errors.report(
+            '`echo "...$(cmd)"` in %s: echo\'s exit status masks a failure of cmd' % short,
+            [
+                *["    %s:%d: %s" % (short, number, line.strip()) for number, line in hits],
+                '    Fix: `v="$(cmd)"` on its own line, then `echo "...${v}"`.',
+                "",
+            ],
+        )
+
+
 SUDO_ENV_RE = re.compile(
     r"(^|[;&|(`]|\$\()[ \t]*(?:[A-Za-z_][A-Za-z0-9_]*=(?:\"[^\"]*\"|'[^']*'|[^\s\"'])*[ \t]+)*sudo[ \t]+env([ \t]|$)"
 )
@@ -1025,6 +1060,7 @@ def main(argv: list[str] | None = None) -> int:
     check_pr_environment_names(errors, root, workflow_dir)
     check_sudo_preserve_env(errors, root, workflow_dir)
     check_sudo_env_drops(errors, root, workflow_dir)
+    check_echo_substitution(errors, root, workflow_dir)
     check_gh_slurp_jq(errors, root, files)
     retention_lines = check_retention_days(errors, root, files)
 
@@ -1270,6 +1306,41 @@ def selftest() -> int:
     ctl.truthy(
         "PLANT: an expression is unknown, and unknown is a finding",
         retention_finding("${{ inputs.days }}", 3),
+    )
+
+    # -- the echo-substitution rule -----------------------------------------
+    ctl.check(
+        "PLANT: echo of a $(python3 ...) substitution is a finding",
+        [
+            n
+            for n, _ in echo_substitution_hits(['  echo "ID=$(python3 -m x account-id)" >> "$F"\n'])
+        ],
+        [1],
+    )
+    ctl.check(
+        "PLANT: printf of a $(jq ...) substitution is a finding",
+        [n for n, _ in echo_substitution_hits(["  printf 'm=%s' \"$(jq -c . r.json)\"\n"])],
+        [1],
+    )
+    ctl.check(
+        "MIRROR: echo of a variable is fine",
+        echo_substitution_hits(['  echo "ID=${account_id}" >> "$F"\n']),
+        [],
+    )
+    ctl.check(
+        "MIRROR: $(date ...) cannot fail in a way that matters",
+        echo_substitution_hits(['  echo "key=a-$(date -u +%Y-%m)" >> "$O"\n']),
+        [],
+    )
+    ctl.check(
+        "MIRROR: an ::error:: diagnostic naming a command is fine",
+        echo_substitution_hits(["  echo \"::error::node is '$(command -v node)'\"; exit 1\n"]),
+        [],
+    )
+    ctl.check(
+        "MIRROR: a commented line is skipped",
+        echo_substitution_hits(['  # echo "x=$(cmd)"\n']),
+        [],
     )
 
     # -- the whole gate, over a fixture tree --------------------------------
