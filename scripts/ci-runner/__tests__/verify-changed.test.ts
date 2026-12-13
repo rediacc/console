@@ -926,6 +926,20 @@ try {
     JSON.stringify({ type: 'module' })
   );
   fs.writeFileSync(path.join(fixtureRoot, FIXTURE_PROJECT, 'tsconfig.json'), fixtureTsconfig);
+  // The fixture's own gate lock: its `run` command differs from any gate of this checkout, so a plan that read this checkout's lock cannot name it.
+  fs.mkdirSync(path.join(fixtureRoot, 'scripts/ci-runner'), { recursive: true });
+  fs.mkdirSync(path.join(fixtureRoot, '.ci/config'), { recursive: true });
+  fs.writeFileSync(
+    path.join(fixtureRoot, 'scripts/ci-runner/gates.lock.json'),
+    JSON.stringify([
+      {
+        id: 'fixture-gate',
+        gate: true,
+        run: 'echo FIXTURE-GATE',
+        paths: ['.ci/config/fixture.json'],
+      },
+    ])
+  );
   sh(fixtureRoot, 'add', '.');
   sh(fixtureRoot, 'commit', '-q', '-m', 'base');
   const src = path.join(fixtureRoot, FIXTURE_PROJECT, 'src');
@@ -948,6 +962,17 @@ try {
     if (!(sawFixture && r.status === c.wantRc && c.want.every((w) => w.test(out))))
       console.log(`  rc=${r.status} fixture-seen=${sawFixture}\n${r.stdout}${r.stderr}`);
   }
+  // Review e195d26b.1: a gate's `run` and the tree it executes in come from one checkout, so the lock is read from the root, never from this checkout.
+  fs.writeFileSync(path.join(fixtureRoot, '.ci/config/fixture.json'), '{}\n');
+  const gated = spawnSync(
+    'npx',
+    ['tsx', path.join(repoRoot, 'scripts/ci-runner/verify-changed.ts'), '--changed', '--dry-run'],
+    { cwd: repoRoot, encoding: 'utf8', env: { ...process.env, VERIFY_CHANGED_ROOT: fixtureRoot } }
+  );
+  check(
+    "gate step: a VERIFY_CHANGED_ROOT run plans the root's own gate lock",
+    gated.status === 0 && /gate echo FIXTURE-GATE/.test(gated.stdout)
+  );
 } finally {
   fs.rmSync(path.join(fixtureRoot, 'node_modules'), { force: true });
   fs.rmSync(fixtureRoot, { recursive: true, force: true });

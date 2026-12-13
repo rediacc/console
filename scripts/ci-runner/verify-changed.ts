@@ -1037,7 +1037,8 @@ export function main(argv: string[], root: string = REPO_ROOT): number {
   const steps = planSteps(
     changed,
     (p) => fs.existsSync(path.join(root, p)),
-    gateReaders(path.join(REPO_ROOT, 'scripts/ci-runner/gates.lock.json')),
+    // The lock and the tree its `run` commands execute in come from the same checkout.
+    gateReaders(path.join(root, 'scripts/ci-runner/gates.lock.json')),
     hookScriptsIn()
   );
   if (root !== REPO_ROOT)
