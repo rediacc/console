@@ -1,5 +1,5 @@
 ---
-title: "Çalışan Bir Kubernetes Kümesini 46 Saniyede Fork'layın"
+title: "Çalışan Bir Kubernetes Kümesini Verisiyle Birlikte Fork'layın"
 description: "Rediacc artık çalışan bir Kubernetes kümesini verisiyle birlikte fork'layabiliyor veya başka bir makineye ya da veri merkezine kısa bir geçişle taşıyabiliyor. Ölçülen sayılar yazının içinde."
 author: Rediacc
 publishedDate: 2026-07-07T00:00:00.000Z
@@ -11,12 +11,14 @@ tags:
   - k3s
 featured: true
 language: tr
-sourceHash: "938672617cc75eef"
-sourceCommit: c8a8908f7412252e302fe5280980c35d5cae82da
+sourceHash: "5c93cc464bff1b4e"
+sourceCommit: 93783ca630fde28333ebf98e04f8cd52136233ce
 translatedFrom: en
 ---
 
-> **Özet.** Rediacc artık çalışan bir Kubernetes kümesinin tamamını, verisi dahil, fork'layabilir veya başka bir makineye ya da veri merkezine taşıyabilir. KVM test laboratuvarımızda 2 düğümlü bir kümenin fork'u yaklaşık 46 saniye sürdü. Makineler arası bir taşımada geçiş süresi yaklaşık 16 saniyeydi. Bu sıfır kesinti değildir ve biz de öyle adlandırmayacağız. Kısa ve ölçülmüş bir geçiştir. Bunu başka kimse sunmuyor.
+> 2026-12-13 güncellemesi: sayılar güncel mimaride yeniden ölçüldü.
+
+> **Özet.** Rediacc artık çalışan bir Kubernetes kümesinin tamamını, verisi dahil, fork'layabilir veya başka bir makineye ya da veri merkezine taşıyabilir. KVM test laboratuvarımızda bir küme fork'u tek düğümde yaklaşık 85 saniye, birden çok düğümde 125 ila 161 saniye sürdü ve üst küme hizmet vermeyi sürdürdü: 4943 sağlık örneğinin 4941'i yanıt verdi (%99,96). Aynı Ceph içindeki bir taşımada geçiş süresi 21,6 saniyeydi, uçtan uca sayıldığında ise 53 ila 56 saniye. Bu sıfır kesinti değildir ve biz de öyle adlandırmayacağız. Kısa ve ölçülmüş bir geçiştir. Bunu başka kimse sunmuyor.
 
 ## Şimdiye kadarki tek dosya hikâyesi
 
@@ -44,12 +46,12 @@ KVM test laboratuvarında baştan sona ölçülen dürüst sayılar:
 
 | İşlem | Ne yapar | Ölçülen |
 |---|---|---|
-| Ad alanı fork'u | Bir deponun ad alanını ve PV'lerini yerinde klonlar | ~1 ila 5 sn |
-| Tek imaj RBD fork'u | Ceph tabanlı tek bir PV'nin copy-on-write klonu | ~5 sn |
-| 2 düğümlü tüm küme fork'u | Boşaltma, kontrol düzlemi ve ajan için reflink, kimliği yeni IP'lere göre yeniden yazma, üst küme dokunulmadan kalır | ~46 sn |
-| Makineler arası küme taşıma | Sıcak ön kopyalama ve durdur-yeniden başlat geçişi | ~16 sn geçiş |
+| Ceph grup anlık görüntüsü | Kümenin birimlerinin copy-on-write anlık görüntüsü, üst küme hizmet vermeye devam eder | 1,2 ila 8,7 sn |
+| Veri deposu fork'u | Bir veri deposunun copy-on-write klonu | 0,3 ila 10,5 sn |
+| Tüm küme fork'u | Grup anlık görüntüsü, fork için yeni kimlik, üst küme dokunulmadan kalır | tek düğümde ~85 sn, çok düğümde 125 ila 161 sn |
+| Aynı Ceph içinde küme taşıma | Hiç bayt kopyalamadan çitlenmiş yeniden eşleme, ardından hedefte yeniden başlatma | 21,6 sn geçiş, uçtan uca 53 ila 56 sn |
 
-Fork, üst kümeyi çalışır ve dokunulmamış bırakır. Taşıma, küme hizmet vermeye devam ederken önceden kopyalar, sonra durdurur, son farkı gönderir ve hedefte yeniden başlatır. Geçiş, işte o 16 saniyedir.
+Fork, üst kümeyi çalışır ve dokunulmamış bırakır. Taşıma, küme hizmet vermeye devam ederken önceden kopyalar, sonra durdurur, son farkı gönderir ve hedefte yeniden başlatır. Aynı Ceph üzerinde geçiş süresi, orkestratörün saydığı biçimde 21,6 saniye ölçüldü; düğüm tarafındaki birimlerin geri sökülmesi de pencereye dahil edildiğinde 53 ila 56 saniye. Plan yaparken dürüst olan, uzun olan rakamdır.
 
 ## Bunu neden başkası sunmuyor
 
@@ -75,8 +77,8 @@ Taşıma geçişi sırasında iş yükleri hedefte yeniden başlar. Bu canlı ta
 
 Varsayılan tutarlılık çökme tutarlılığıdır: elektrik kesintisiyle aynı anlambilim. İş yükünün dosya sistemleri kopyalama sırasında dondurulursa uygulama tutarlı kopyalar da mümkündür.
 
-Yukarıdaki sayılar KVM test laboratuvarımızdaki 2 düğümlü bir kümeden geliyor. Sizin donanımınız ve küme boyutunuz bunları değiştirir. Kopyalar copy-on-write olduğu için hikâyenin şekli korunur, ama kendi ekibinize bir söz vermeden önce kendi donanımınızda ölçün.
+Yukarıdaki sayılar KVM test laboratuvarımızdan geliyor. Başka donanım ve küme boyutları bunları değiştirir. Kopyalar copy-on-write olduğu için hikâyenin şekli korunur, ama her ekip bir söz vermeden önce kendi donanımında ölçmeli.
 
 ## Deneyin
 
-Nesne modeli ve depolama düzeni dahil tam anlatım [Kubernetes belgelerinde](/tr/docs/kubernetes) yer alıyor. Zaten Rediacc kullanıyorsanız CLI'yı güncelleyin ve bir ad alanı fork'uyla başlayın. Birkaç saniye sürer ve en üst katmana kadar aynı mantıktır.
+Nesne modeli ve depolama düzeni dahil tam anlatım [Kubernetes belgelerinde](/tr/docs/kubernetes) yer alıyor. Zaten Rediacc kullanan ekipler CLI'yı güncelleyip bir ad alanı fork'uyla başlayabilir. En üst katmana kadar aynı mantıktır.

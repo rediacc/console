@@ -1,5 +1,5 @@
 ---
-title: "Forgi töötav Kubernetes klaster 46 sekundiga"
+title: "Forgi töötav Kubernetes klaster koos andmetega"
 description: "Rediacc oskab nüüd forkida või teisaldada kogu töötava Kubernetes klastri koos andmetega teise masinasse või andmekeskusesse, lühikese ümberlülitusega. Mõõdetud numbrid on sees."
 author: Rediacc
 publishedDate: 2026-07-07T00:00:00.000Z
@@ -11,12 +11,14 @@ tags:
   - k3s
 featured: true
 language: et
-sourceHash: "938672617cc75eef"
-sourceCommit: c8a8908f7412252e302fe5280980c35d5cae82da
+sourceHash: "5c93cc464bff1b4e"
+sourceCommit: 93783ca630fde28333ebf98e04f8cd52136233ce
 translatedFrom: en
 ---
 
-> **Lühidalt.** Rediacc oskab nüüd forkida või teisaldada kogu töötava Kubernetes klastri koos andmetega teise masinasse või andmekeskusesse. Meie KVM-testlaboris kulus 2-sõlmelise klastri forgil umbes 46 sekundit. Masinate vahelise migratsiooni ümberlülitus kestis umbes 16 sekundit. See ei ole null seisakuga lahendus ja me ei hakka seda nii nimetama. See on lühike, mõõdetud ümberlülitus. Seda ei paku keegi teine.
+> Uuendatud 2026-12-13: numbrid on praeguse arhitektuuriga uuesti mõõdetud.
+
+> **Lühidalt.** Rediacc oskab nüüd forkida või teisaldada kogu töötava Kubernetes klastri koos andmetega teise masinasse või andmekeskusesse. Meie KVM-testlaboris kulus klastri forgil ühe sõlmega umbes 85 sekundit ja mitme sõlmega 125 kuni 161 sekundit ning algne klaster teenindas edasi: 4941 tervisekontrollist 4943-st said vastuse (99,96%). Migratsiooni ümberlülitus samas Cephis kestis 21,6 sekundit ehk otsast lõpuni arvestatuna 53 kuni 56 sekundit. See ei ole null seisakuga lahendus ja me ei hakka seda nii nimetama. See on lühike, mõõdetud ümberlülitus. Seda ei paku keegi teine.
 
 ## Ühe faili lugu seni
 
@@ -44,12 +46,12 @@ Ausad numbrid, mõõdetud otsast lõpuni KVM-testlaboris:
 
 | Toiming | Mida see teeb | Mõõdetud |
 |---|---|---|
-| Nimeruumi fork | Kloonib ühe hoidla nimeruumi ja PV-d kohapeal | ~1 kuni 5 s |
-| Ühe RBD tõmmise fork | Cephil põhineva PV copy-on-write klooni loomine | ~5 s |
-| Terve 2-sõlmelise klastri fork | Tühjendamine, juhtplaani ja agendi reflink, identiteedi ümberkirjutamine uutele IP-aadressidele, algne jääb puutumata | ~46 s |
-| Klastri migratsioon masinate vahel | Kuum eelkopeerimine ja peatamise-taaskäivitamise ümberlülitus | ~16 s ümberlülitus |
+| Cephi grupi hetktõmmis | Klastri köidete copy-on-write hetktõmmis, algne jätkab teenindamist | 1,2 kuni 8,7 s |
+| Andmesalve fork | Andmesalve copy-on-write kloon | 0,3 kuni 10,5 s |
+| Terve klastri fork | Grupi hetktõmmis, forgile uus identiteet, algne jääb puutumata | ~85 s ühe sõlmega, 125 kuni 161 s mitme sõlmega |
+| Klastri migratsioon samas Cephis | Piiratud ümberkaardistus ilma ühegi baidi kopeerimiseta, seejärel taaskäivitus sihtkohas | 21,6 s ümberlülitus, 53 kuni 56 s otsast lõpuni |
 
-Fork jätab algse töötama ja puutumata. Migratsioon kopeerib eelnevalt, kuni klaster jätkab teenindamist, seejärel peatub, saadab viimase erinevuse ja käivitub sihtkohas uuesti. Ümberlülitus on need 16 sekundit.
+Fork jätab algse töötama ja puutumata. Migratsioon kopeerib eelnevalt, kuni klaster jätkab teenindamist, seejärel peatub, saadab viimase erinevuse ja käivitub sihtkohas uuesti. Samas Cephis mõõdeti ümberlülituseks 21,6 sekundit nii, nagu orkestreerija seda loeb, ja 53 kuni 56 sekundit, kui aknasse arvestada ka köidete lahtiühendamine sõlmede poolel. Planeerimisel on ausam pikem number.
 
 ## Miks seda keegi teine ei paku
 
@@ -75,8 +77,8 @@ Migratsiooni ümberlülituse ajal käivituvad töökoormused sihtkohas uuesti. S
 
 Vaikimisi on järjepidevus krahhikindel: samasugune nagu voolukatkestuse korral. Rakendusekindlad koopiad on võimalikud, kui töökoormuse failisüsteemid kopeerimise ajaks külmutatakse.
 
-Ülaltoodud numbrid pärinevad meie KVM-testlaborist 2-sõlmelise klastriga. Sinu riistvara ja klastri suurus muudavad neid. Üldpilt kehtib, sest koopiad on copy-on-write, kuid enne oma meeskonnale midagi lubamist mõõda oma seadmetel.
+Ülaltoodud numbrid pärinevad meie KVM-testlaborist. Muu riistvara ja klastri suurus muudavad neid. Üldpilt kehtib, sest koopiad on copy-on-write, kuid iga meeskond peaks enne millegi lubamist mõõtma oma seadmetel.
 
 ## Proovi ära
 
-Täielik juhend koos objektimudeli ja salvestusstruktuuriga on [Kubernetese dokumentatsioonis](/et/docs/kubernetes). Kui kasutad juba Rediacci, uuenda CLI ja alusta nimeruumi forgist. See võtab paar sekundit ja on sama mõtteviis kõigil tasemetel.
+Täielik juhend koos objektimudeli ja salvestusstruktuuriga on [Kubernetese dokumentatsioonis](/et/docs/kubernetes). Rediacci juba kasutavad meeskonnad saavad CLI uuendada ja alustada nimeruumi forgist. See on sama mõtteviis kõigil tasemetel.

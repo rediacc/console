@@ -1,5 +1,5 @@
 ---
-title: "Einen laufenden Kubernetes-Cluster in 46 Sekunden forken"
+title: "Einen laufenden Kubernetes-Cluster samt Daten forken"
 description: "Rediacc forkt oder verschiebt jetzt einen ganzen laufenden Kubernetes-Cluster samt Daten auf eine andere Maschine oder in ein anderes Rechenzentrum, mit kurzer Umschaltzeit. Die gemessenen Zahlen stehen im Beitrag."
 author: Rediacc
 publishedDate: 2026-07-07T00:00:00.000Z
@@ -11,12 +11,14 @@ tags:
   - k3s
 featured: true
 language: de
-sourceHash: "938672617cc75eef"
-sourceCommit: c8a8908f7412252e302fe5280980c35d5cae82da
+sourceHash: "5c93cc464bff1b4e"
+sourceCommit: 93783ca630fde28333ebf98e04f8cd52136233ce
 translatedFrom: en
 ---
 
-> **Kurzfassung.** Rediacc kann jetzt einen ganzen laufenden Kubernetes-Cluster samt Daten forken oder auf eine andere Maschine oder in ein anderes Rechenzentrum verschieben. In unserem KVM-Testlabor dauerte der Fork eines Clusters mit 2 Knoten rund 46 Sekunden. Eine Migration zwischen Maschinen hatte eine Umschaltzeit von rund 16 Sekunden. Das ist keine Null-Ausfallzeit, und so nennen wir es auch nicht. Es ist eine kurze, gemessene Umschaltung. Das liefert sonst niemand.
+> Aktualisiert am 2026-12-13: Zahlen auf der aktuellen Architektur neu gemessen.
+
+> **Kurzfassung.** Rediacc kann jetzt einen ganzen laufenden Kubernetes-Cluster samt Daten forken oder auf eine andere Maschine oder in ein anderes Rechenzentrum verschieben. In unserem KVM-Testlabor dauerte ein Cluster-Fork auf einem einzelnen Knoten rund 85 Sekunden und über mehrere Knoten 125 bis 161 Sekunden, und das Original lief weiter: 4941 von 4943 Health-Proben wurden beantwortet (99,96 %). Eine Migration innerhalb desselben Ceph hatte eine Umschaltzeit von 21,6 Sekunden, Ende zu Ende gerechnet 53 bis 56 Sekunden. Das ist keine Null-Ausfallzeit, und so nennen wir es auch nicht. Es ist eine kurze, gemessene Umschaltung. Das liefert sonst niemand.
 
 ## Die Geschichte der einen Datei, bisher
 
@@ -44,12 +46,12 @@ Die ehrlichen Zahlen, durchgängig im KVM-Testlabor gemessen:
 
 | Vorgang | Was passiert | Gemessen |
 |---|---|---|
-| Namespace-Fork | Namespace eines Repositorys samt PVs an Ort und Stelle klonen | ~1 bis 5 s |
-| Fork eines einzelnen RBD-Images | Copy-on-Write-Klon eines Ceph-basierten PV | ~5 s |
-| Fork eines ganzen Clusters mit 2 Knoten | Drain, Reflink von Control Plane und Agent, Identität auf neue IPs umschreiben, Original unberührt | ~46 s |
-| Cluster-Migration zwischen Maschinen | Heißes Vorab-Kopieren plus Stopp-und-Neustart-Umschaltung | ~16 s Umschaltzeit |
+| Ceph-Gruppen-Snapshot | Copy-on-Write-Snapshot der Cluster-Volumes, das Original bedient weiter Anfragen | 1,2 bis 8,7 s |
+| Datastore-Fork | Copy-on-Write-Klon eines Datastores | 0,3 bis 10,5 s |
+| Fork eines ganzen Clusters | Gruppen-Snapshot, frische Identität für den Fork, Original unberührt | ~85 s mit einem Knoten, 125 bis 161 s mit mehreren |
+| Cluster-Migration im selben Ceph | Abgesicherte Neuzuordnung ohne kopierte Bytes, dann Neustart am Ziel | 21,6 s Umschaltzeit, 53 bis 56 s Ende zu Ende |
 
-Ein Fork lässt das Original laufen und unberührt. Eine Migration kopiert vorab, während der Cluster weiter Anfragen bedient, stoppt dann, sendet das letzte Delta und startet am Ziel neu. Die Umschaltzeit sind diese 16 Sekunden.
+Ein Fork lässt das Original laufen und unberührt. Eine Migration kopiert vorab, während der Cluster weiter Anfragen bedient, stoppt dann, sendet das letzte Delta und startet am Ziel neu. Im selben Ceph maß die Umschaltzeit 21,6 Sekunden, so wie der Orchestrator sie zählt, und 53 bis 56 Sekunden, wenn das Abbauen der Volumes auf den Knoten im Zeitfenster mitgezählt wird. Mit der längeren Zahl plant man ehrlicherweise.
 
 ## Warum das sonst niemand liefert
 
@@ -75,8 +77,8 @@ Beim Umschalten einer Migration starten die Workloads am Ziel neu. Das ist keine
 
 Die Standardkonsistenz ist Crash-Konsistenz: dieselbe Semantik wie bei einem Stromausfall. Anwendungskonsistente Kopien sind möglich, wenn die Dateisysteme der Workloads während des Kopierens eingefroren werden.
 
-Die Zahlen oben stammen aus dem KVM-Testlabor mit einem Cluster aus 2 Knoten. Eigene Hardware und Clustergröße verändern sie. Das Gesamtbild bleibt gültig, weil die Kopien Copy-on-Write sind, aber vor jedem Versprechen an das eigene Team lohnt sich eine Messung auf der eigenen Hardware.
+Die Zahlen oben stammen aus dem KVM-Testlabor. Andere Hardware und Clustergrößen verändern sie. Das Gesamtbild bleibt gültig, weil die Kopien Copy-on-Write sind, aber jedes Team sollte auf der eigenen Hardware messen, bevor es etwas verspricht.
 
 ## Ausprobieren
 
-Die vollständige Anleitung samt Objektmodell und Speicherlayout steht in der [Kubernetes-Dokumentation](/de/docs/kubernetes). Wer Rediacc bereits nutzt, aktualisiert die CLI und beginnt mit einem Namespace-Fork. Der dauert ein paar Sekunden und folgt demselben Prinzip auf jeder Ebene.
+Die vollständige Anleitung samt Objektmodell und Speicherlayout steht in der [Kubernetes-Dokumentation](/de/docs/kubernetes). Wer Rediacc bereits nutzt, aktualisiert die CLI und beginnt mit einem Namespace-Fork. Das Prinzip bleibt auf jeder Ebene dasselbe.

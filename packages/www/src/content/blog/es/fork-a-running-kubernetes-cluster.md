@@ -1,5 +1,5 @@
 ---
-title: "Haz un fork de un clúster de Kubernetes en marcha en 46 segundos"
+title: "Haz un fork de un clúster de Kubernetes en marcha, datos incluidos"
 description: "Rediacc ya puede hacer un fork o mover un clúster de Kubernetes completo en marcha, con sus datos, a otra máquina u otro centro de datos con un corte breve. Las cifras medidas están dentro."
 author: Rediacc
 publishedDate: 2026-07-07T00:00:00.000Z
@@ -11,12 +11,14 @@ tags:
   - k3s
 featured: true
 language: es
-sourceHash: "938672617cc75eef"
-sourceCommit: c8a8908f7412252e302fe5280980c35d5cae82da
+sourceHash: "5c93cc464bff1b4e"
+sourceCommit: 93783ca630fde28333ebf98e04f8cd52136233ce
 translatedFrom: en
 ---
 
-> **Resumen.** Rediacc ya puede hacer un fork o mover un clúster de Kubernetes completo en marcha, datos incluidos, a otra máquina u otro centro de datos. En nuestro laboratorio de pruebas con KVM, el fork de un clúster de 2 nodos tardó unos 46 segundos. Una migración entre máquinas tuvo un corte de unos 16 segundos. No es cero downtime y no lo vamos a llamar así. Es un corte breve y medido. Nadie más ofrece esto.
+> Actualizado el 2026-12-13: cifras medidas de nuevo con la arquitectura actual.
+
+> **Resumen.** Rediacc ya puede hacer un fork o mover un clúster de Kubernetes completo en marcha, datos incluidos, a otra máquina u otro centro de datos. En nuestro laboratorio de pruebas con KVM, el fork de un clúster tardó unos 85 segundos con un solo nodo y entre 125 y 161 segundos con varios, y el original siguió dando servicio: respondieron 4941 de 4943 comprobaciones de salud (99,96 %). Una migración dentro del mismo Ceph tuvo un corte de 21,6 segundos, o de 53 a 56 segundos contados de extremo a extremo. No es cero downtime y no lo vamos a llamar así. Es un corte breve y medido. Nadie más ofrece esto.
 
 ## La historia del archivo único, hasta ahora
 
@@ -44,12 +46,12 @@ Las cifras reales, medidas de extremo a extremo en el laboratorio KVM:
 
 | Operación | Qué hace | Medido |
 |---|---|---|
-| Fork de espacio de nombres | Clona en el sitio el espacio de nombres de un repositorio y sus PV | ~1 a 5 s |
-| Fork de una imagen RBD | Clon copy-on-write de un PV respaldado por Ceph | ~5 s |
-| Fork de un clúster completo de 2 nodos | Drenar, reflink del plano de control y del agente, reescribir la identidad con las IP nuevas, el original intacto | ~46 s |
-| Migración de clúster entre máquinas | Precopia en caliente más el corte de parada y reinicio | ~16 s de corte |
+| Snapshot de grupo de Ceph | Snapshot copy-on-write de los volúmenes del clúster, el original sigue dando servicio | 1,2 a 8,7 s |
+| Fork de datastore | Clon copy-on-write de un datastore | 0,3 a 10,5 s |
+| Fork de un clúster completo | Snapshot de grupo, identidad nueva para el fork, el original intacto | ~85 s con un nodo, 125 a 161 s con varios |
+| Migración de clúster dentro del mismo Ceph | Remapeo con fencing sin copiar ni un byte y reinicio en el destino | 21,6 s de corte, 53 a 56 s de extremo a extremo |
 
-El fork deja el original en marcha e intacto. La migración precopia mientras el clúster sigue dando servicio, luego se detiene, envía el delta final y reinicia en el destino. El corte son esos 16 segundos.
+El fork deja el original en marcha e intacto. La migración precopia mientras el clúster sigue dando servicio, luego se detiene, envía el delta final y reinicia en el destino. Con el mismo Ceph, el corte midió 21,6 segundos tal como lo cuenta el orquestador, y de 53 a 56 segundos si se cuenta dentro de la ventana el desmontaje de los volúmenes en los nodos. La cifra más larga es la honesta para planificar.
 
 ## Por qué nadie más ofrece esto
 
@@ -75,8 +77,8 @@ Durante el corte de una migración, las cargas de trabajo se reinician en el des
 
 La consistencia por defecto es de tipo crash: la misma semántica que un corte de corriente. Hay copias consistentes con la aplicación cuando los sistemas de archivos de la carga se congelan durante la copia.
 
-Las cifras anteriores salen de nuestro laboratorio KVM con un clúster de 2 nodos. Tu hardware y el tamaño de tu clúster las cambiarán. La forma de la historia se mantiene porque las copias son copy-on-write, pero conviene medir en tu propio equipo antes de prometer nada a tu equipo.
+Las cifras anteriores salen de nuestro laboratorio KVM. Otro hardware y otros tamaños de clúster las cambiarán. La forma de la historia se mantiene porque las copias son copy-on-write, pero cada equipo debería medir en su propio equipo antes de prometer nada.
 
 ## Pruébalo
 
-La guía completa, con el modelo de objetos y la disposición del almacenamiento, está en la [documentación de Kubernetes](/es/docs/kubernetes). Si ya usas Rediacc, actualiza la CLI y empieza con un fork de espacio de nombres. Tarda unos segundos y es la misma idea en todos los niveles.
+La guía completa, con el modelo de objetos y la disposición del almacenamiento, está en la [documentación de Kubernetes](/es/docs/kubernetes). Quien ya usa Rediacc puede actualizar la CLI y empezar con un fork de espacio de nombres. Es la misma idea en todos los niveles.

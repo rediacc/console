@@ -1,5 +1,5 @@
 ---
-title: "Fai il fork di un cluster Kubernetes in esecuzione in 46 secondi"
+title: "Fai il fork di un cluster Kubernetes in esecuzione, dati inclusi"
 description: "Rediacc ora esegue il fork o sposta un intero cluster Kubernetes in esecuzione, dati inclusi, su un'altra macchina o in un altro datacenter, con un breve cutover. I numeri misurati sono nell'articolo."
 author: Rediacc
 publishedDate: 2026-07-07T00:00:00.000Z
@@ -11,12 +11,14 @@ tags:
   - k3s
 featured: true
 language: it
-sourceHash: "938672617cc75eef"
-sourceCommit: c8a8908f7412252e302fe5280980c35d5cae82da
+sourceHash: "5c93cc464bff1b4e"
+sourceCommit: 93783ca630fde28333ebf98e04f8cd52136233ce
 translatedFrom: en
 ---
 
-> **In breve.** Rediacc ora può fare il fork o spostare un intero cluster Kubernetes in esecuzione, dati inclusi, su un'altra macchina o in un altro datacenter. Nel nostro laboratorio di test KVM, il fork di un cluster a 2 nodi ha richiesto circa 46 secondi. Una migrazione tra macchine ha avuto un cutover di circa 16 secondi. Non è zero downtime e non lo chiameremo così. È un cutover breve e misurato. Nessun altro offre questa possibilità.
+> Aggiornato il 2026-12-13: numeri rimisurati sull'architettura attuale.
+
+> **In breve.** Rediacc ora può fare il fork o spostare un intero cluster Kubernetes in esecuzione, dati inclusi, su un'altra macchina o in un altro datacenter. Nel nostro laboratorio di test KVM, il fork di un cluster ha richiesto circa 85 secondi su un solo nodo e da 125 a 161 secondi su più nodi, e il genitore ha continuato a servire: 4941 controlli di salute su 4943 hanno ricevuto risposta (99,96%). Una migrazione sullo stesso Ceph ha avuto un cutover di 21,6 secondi, ovvero da 53 a 56 secondi contati end to end. Non è zero downtime e non lo chiameremo così. È un cutover breve e misurato. Nessun altro offre questa possibilità.
 
 ## La storia del file unico, finora
 
@@ -44,12 +46,12 @@ I numeri onesti, misurati end to end nel laboratorio KVM:
 
 | Operazione | Cosa fa | Misurato |
 |---|---|---|
-| Fork di namespace | Clona sul posto il namespace di un repository e i suoi PV | ~1-5 s |
-| Fork di una singola immagine RBD | Clone copy-on-write di un PV su Ceph | ~5 s |
-| Fork di un intero cluster a 2 nodi | Drain, reflink del control plane e dell'agent, riscrittura dell'identità con i nuovi IP, genitore intatto | ~46 s |
-| Migrazione di cluster tra macchine | Pre-copia a caldo più cutover con arresto e riavvio | ~16 s di cutover |
+| Snapshot di gruppo Ceph | Snapshot copy-on-write dei volumi del cluster, il genitore continua a servire | da 1,2 a 8,7 s |
+| Fork di datastore | Clone copy-on-write di un datastore | da 0,3 a 10,5 s |
+| Fork di un intero cluster | Snapshot di gruppo, identità nuova per il fork, genitore intatto | ~85 s con un nodo, da 125 a 161 s con più nodi |
+| Migrazione di cluster sullo stesso Ceph | Rimappatura con fencing senza copiare un byte, poi riavvio sulla destinazione | 21,6 s di cutover, da 53 a 56 s end to end |
 
-Il fork lascia il genitore in esecuzione e intatto. La migrazione pre-copia mentre il cluster continua a servire, poi si ferma, invia il delta finale e riparte sulla destinazione. Il cutover sono quei 16 secondi.
+Il fork lascia il genitore in esecuzione e intatto. La migrazione pre-copia mentre il cluster continua a servire, poi si ferma, invia il delta finale e riparte sulla destinazione. Sullo stesso Ceph, il cutover è stato di 21,6 secondi secondo il conteggio dell'orchestratore, e di 53-56 secondi se si conta dentro la finestra anche lo smontaggio dei volumi lato nodo. Per pianificare, la cifra più lunga è quella onesta.
 
 ## Perché nessun altro lo offre
 
@@ -75,8 +77,8 @@ Durante il cutover di una migrazione i carichi di lavoro si riavviano sulla dest
 
 La consistenza predefinita è crash-consistent: la stessa semantica di un'interruzione di corrente. Sono disponibili copie application-consistent quando i filesystem del carico vengono congelati durante la copia.
 
-I numeri qui sopra vengono dal nostro laboratorio KVM su un cluster a 2 nodi. Il tuo hardware e la dimensione del cluster li cambieranno. L'impostazione regge perché le copie sono copy-on-write, ma misura sul tuo hardware prima di promettere qualcosa al tuo team.
+I numeri qui sopra vengono dal nostro laboratorio KVM. Altro hardware e altre dimensioni del cluster li cambieranno. L'impostazione regge perché le copie sono copy-on-write, ma ogni team dovrebbe misurare sul proprio hardware prima di promettere qualcosa.
 
 ## Provalo
 
-La guida completa, con il modello a oggetti e il layout dello storage, è nella [documentazione Kubernetes](/it/docs/kubernetes). Se usi già Rediacc, aggiorna la CLI e parti da un fork di namespace. Richiede pochi secondi ed è la stessa logica a ogni livello.
+La guida completa, con il modello a oggetti e il layout dello storage, è nella [documentazione Kubernetes](/it/docs/kubernetes). I team che usano già Rediacc possono aggiornare la CLI e partire da un fork di namespace. È la stessa logica a ogni livello.
