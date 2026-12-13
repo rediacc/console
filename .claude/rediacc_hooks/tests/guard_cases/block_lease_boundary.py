@@ -40,4 +40,12 @@ ENVS: list[tuple[str, dict[str, str], dict[str, str]]] = [
 ]
 
 
-EDGE_CASES = load_table("block_lease_boundary", "EDGE_CASES")
+# The shared submodule store (#fc1415d1): a lease's `submodule update` rewrote the main checkout's `core.worktree`.
+EDGE_CASES = [
+    *load_table("block_lease_boundary", "EDGE_CASES"),
+    ("a submodule update", "git submodule update --checkout private/account"),
+    ("a submodule init after a chain", "true && git -C . submodule --quiet init"),
+    ("a core.worktree write", "git config core.worktree /tmp/x"),
+    ("control: submodule status", "git submodule status"),
+    ("control: reading core.worktree", "git config --get core.worktree"),
+]

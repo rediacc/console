@@ -11,8 +11,11 @@ REFUSED IN A LEASE:
   git branch that makes, moves, copies or deletes a branch; update-ref; symbolic-ref with a target
   git commit whose committed paths hold a gitlink or anything under `agent/`
   gh pr <anything>; a `gh api` call that writes
+  git submodule update, init, sync, absorbgitdirs, deinit, add, set-url; a git config that writes `core.worktree`
 
 `merge`, `pull`, `am`, `update-ref`, `symbolic-ref` and a branch delete are beyond the plan's list: each is the same act by another verb, and a lease's refs are the live checkout's.
+
+THE SHARED SUBMODULE STORE (#fc1415d1, 2026-12-13). A submodule's git dir lives once under the common dir (`.git/modules/<path>`), so its config is the main checkout's too. A writer's `git submodule update --checkout private/account` in a lease rewrote that store's `core.worktree` to the lease path and broke the main checkout's submodule until a hand repair. The verbs that write the store or the superproject's shared config are refused. `status`, `summary`, a bare `git submodule` and `foreach` pass, and so does a `git config` that only reads `core.worktree` (one operand, `--get*`, `get`, `--list`) or a transient `git -c core.worktree=...`.
 
 THE GIT-LEVEL TWIN. `pre-commit` and `pre-push` in `.claude/rediacc_hooks/git/` refuse a lease's gitlink and `agent/**` commits and every push, for a subprocess this hook never sees, and refuse a pin push from every repository.
 
@@ -41,7 +44,30 @@ MESSAGE = (
 ALWAYS_REFUSED = frozenset(
     ("push", "switch", "cherry-pick", "rebase", "merge", "pull", "am", "worktree")
 )
-JUDGED = ALWAYS_REFUSED | {"checkout", "branch", "update-ref", "symbolic-ref", "commit"}
+JUDGED = ALWAYS_REFUSED | {
+    "checkout",
+    "branch",
+    "update-ref",
+    "symbolic-ref",
+    "commit",
+    "submodule",
+    "config",
+}
+SUBMODULE_WRITES = frozenset(
+    ("update", "init", "sync", "absorbgitdirs", "deinit", "add", "set-url")
+)
+SHARED_STORE = (
+    "the submodule git dir under .git/modules is shared with the main checkout, so this rewrites "
+    "its config (core.worktree) for every tree. `./run.sh worktree refresh <id>` seeds the "
+    "lease's submodules at their gitlinks."
+)
+CONFIG_READ_FLAGS = frozenset(
+    ("--get", "--get-all", "--get-regexp", "--get-urlmatch", "--list", "-l", "--show-origin")
+)
+CONFIG_WRITE_FLAGS = frozenset(("--unset", "--unset-all", "--replace-all", "--add", "--edit", "-e"))
+CONFIG_WITH_VALUE = frozenset(
+    ("--file", "-f", "--blob", "--type", "--default", "--comment", "--value")
+)
 PREFILTER = re.compile(r"\b(?:git|gh)\b")
 
 
@@ -67,6 +93,35 @@ def _branch_writes(args):
         return True
     parsed = shellscan.git_args("branch", args)
     return parsed.on("delete") or parsed.on("D")
+
+
+def _submodule_verb(args):
+    """The `git submodule` subcommand past its own options; "" for the bare form, a status."""
+    return next((word for word in args if not word.startswith("-")), "")
+
+
+def _config_writes_worktree(args):
+    """Does this `git config` write `core.worktree`? A read (one operand, `--get*`, `get`, `--list`) does not."""
+    operands = []
+    k = 0
+    while k < len(args):
+        word = args[k]
+        if word in CONFIG_WITH_VALUE:
+            k += 2
+            continue
+        if not word.startswith("-"):
+            operands.append(word)
+        k += 1
+    if not any(word.lower() == "core.worktree" for word in operands):
+        return False
+    flags = {word.split("=", 1)[0] for word in args if word.startswith("-")}
+    if flags & CONFIG_WRITE_FLAGS:
+        return True
+    if operands[0] in ("set", "unset", "rename-section", "remove-section", "edit"):
+        return True
+    if flags & CONFIG_READ_FLAGS or operands[0] in ("get", "list"):
+        return False
+    return len(operands) > 1
 
 
 def _commit_reason(run_, cmd, repo, base):
@@ -96,6 +151,13 @@ def _git_reason(run_, cmd, repo, here, base):
         return "`git update-ref` writes a ref, and a lease's refs are the live checkout's."
     if sub == "symbolic-ref" and len([word for word in args if not word.startswith("-")]) > 1:
         return "this `git symbolic-ref` moves HEAD, and a lease stays on its detached HEAD."
+    if sub == "submodule" and _submodule_verb(args) in SUBMODULE_WRITES:
+        return "`git submodule %s` does not run in a lease: %s" % (
+            _submodule_verb(args),
+            SHARED_STORE,
+        )
+    if sub == "config" and _config_writes_worktree(args):
+        return "a `git config` write of core.worktree does not run in a lease: %s" % SHARED_STORE
     if sub == "commit":
         return _commit_reason(run_, cmd, repo, base)
     return ""

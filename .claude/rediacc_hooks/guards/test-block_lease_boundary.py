@@ -243,6 +243,25 @@ REFUSED = [
     ("gh pr, a read", "gh pr view 1"),
     ("gh pr, a global flag", "gh pr -R o/r create --title x --body y"),
     ("gh api, writing", "gh api -X POST repos/o/r/pulls -f title=x"),
+    # The submodule store is shared with the main checkout: `submodule update` from a lease rewrote its `core.worktree` (#fc1415d1).
+    ("git submodule update", "git submodule update --checkout %s" % SUBPATH),
+    ("git submodule init", "git submodule init"),
+    ("git submodule sync", "git submodule sync --recursive"),
+    ("git submodule absorbgitdirs", "git submodule absorbgitdirs"),
+    ("git submodule deinit", "git submodule deinit -f %s" % SUBPATH),
+    ("git submodule add", "git submodule add ../x private/x"),
+    ("git submodule set-url", "git submodule set-url %s ../y" % SUBPATH),
+    ("a submodule option before the verb", "git submodule --quiet update"),
+    ("a global option before submodule", "git -c protocol.file.allow=always submodule update"),
+    ("a -C from inside, submodule", "git -C . submodule update --init"),
+    ("a chain, submodule", "true && git submodule update"),
+    ("a semicolon chain, submodule", "echo x; git submodule update"),
+    ("git config core.worktree", "git config core.worktree /tmp/x"),
+    ("git config set core.worktree", "git config set core.worktree /tmp/x"),
+    ("git config --unset core.worktree", "git config --unset core.worktree"),
+    ("git config --file core.worktree", "git config --file .git/config core.worktree /tmp/x"),
+    ("git config, mixed case key", "git config Core.WorkTree /tmp/x"),
+    ("git -C config core.worktree", "git -C %s config core.worktree /tmp/x" % SUBPATH),
 ]
 
 # In another lease, whose index holds the row's state.
@@ -282,6 +301,21 @@ ALLOWED_ELSEWHERE = [
     ("another repository's tree", "git switch main", STRANGER),
     ("the main submodule", "git switch main", MAIN / SUBPATH),
     ("-C out to the main checkout", "git -C %s switch main" % MAIN, LEASE),
+    (
+        "submodule update from the main checkout",
+        "git submodule update --checkout %s" % SUBPATH,
+        MAIN,
+    ),
+    ("-C out to the main checkout, submodule", "git -C %s submodule update" % MAIN, LEASE),
+    # Reads of the shared store.
+    ("git submodule status", "git submodule status", LEASE),
+    ("a bare git submodule", "git submodule", LEASE),
+    ("git submodule summary", "git submodule summary", LEASE),
+    ("git config, reading core.worktree", "git config core.worktree", LEASE),
+    ("git config --get core.worktree", "git config --get core.worktree", LEASE),
+    ("git config get core.worktree", "git config get core.worktree", LEASE),
+    ("git config, another key", "git config user.name x", LEASE),
+    ("git -c core.worktree, transient", "git -c core.worktree=/tmp/x status", LEASE),
 ]
 
 # Every refused row, verbatim, from the main checkout: not this guard's business.
