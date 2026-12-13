@@ -925,6 +925,19 @@
           "unchanged": "Access keys on \"{{name}}\" already up to date ({{path}})",
           "setupFailed": "Access key push to {{name}} failed: {{error}}"
         }
+      },
+      "enrol": {
+        "descriptionShort": "Enrol a machine: one password login installs the trust line",
+        "description": "First contact with a machine. Logs in once with a password, installs the organization's SSH trust line through renet, pins the host key and forgets the password. For owners and admins; other members raise an approval.",
+        "optionPassword": "First-contact password (sensitive; used once and never stored)",
+        "optionUser": "First-contact login user",
+        "optionRole": "Your organization role (owner, admin or member)",
+        "optionNoticeFile": "Path of the signed SSH notice to install",
+        "passwordMissing": "No password was given, or it was already used; submit the form again",
+        "noticeMissing": "--notice-file is required",
+        "approvalUnavailable": "Raising an approval for enrolment is not available yet",
+        "success": "Machine \"{{name}}\" enrolled",
+        "pending": "Enrolment is waiting for an approval (request {{id}})"
       }
     },
     "ops": {

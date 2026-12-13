@@ -3,6 +3,7 @@ import { t } from '../../i18n/index.js';
 import { isAgentEnvironment } from '../../utils/agent-guard.js';
 import { registerAccessCommands } from './access.js';
 import { registerConvergeCommand } from './converge.js';
+import { registerEnrolCommand } from './enrol.js';
 import { registerGpuCommands } from './gpu.js';
 import { registerHealthCommand } from './health.js';
 import { registerInfraCommands } from './infra.js';
@@ -31,6 +32,7 @@ export function registerMachineCommands(program: Command): void {
   registerRestartServicesCommand(machine);
   registerInfraCommands(machine, program);
   registerAccessCommands(machine, program);
+  registerEnrolCommand(machine);
 
   machine.addHelpText(
     'after',
