@@ -600,7 +600,7 @@ def age_record(root, name):
 
 
 def settle_snapshot(root, name, deadline_s=120.0):
-    """Wait for the detached snapshot build the `lease` verb starts (`lease_snapshot.spawn_write`) to finish. It runs `git status` with its cwd inside every lease tree, and a gc run that reads the process list meanwhile keeps the tree under rule 2 (`1 process(es) work inside it`), which under load turned `deleted 1` and `1 not fully removed` into `KEEP`. The build is done once the snapshot names the lease and its lock is free."""
+    """Wait for the detached snapshot build the `lease` verb starts (`lease_snapshot.spawn_write`) to finish. It runs `git status` with its cwd inside every lease tree, and a gc run that reads the process list meanwhile keeps the tree under rule 2 (`1 process(es) work inside it`), which under load turned `deleted 1` and `1 not fully removed` into `KEEP`. The build is done once the snapshot names the lease, its lock is taken without blocking and no rebuild mark is pending; a lock held past `deadline_s` fails the wait instead of hanging it."""
     target = lease_snapshot.snapshot_path(root)
     lock = target.with_name(target.name + lease_snapshot.LOCK_SUFFIX)
     stop = time.monotonic() + deadline_s
@@ -611,11 +611,39 @@ def settle_snapshot(root, name, deadline_s=120.0):
             named = False
         if named and lock.exists():
             with open(lock, "a", encoding="utf-8") as handle:
-                fcntl.flock(handle, fcntl.LOCK_EX)
-            return
+                try:
+                    fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BlockingIOError:
+                    # A builder still holds the lock: the build is not done, so poll again within the deadline.
+                    time.sleep(0.05)
+                    continue
+                if not target.with_name(target.name + lease_snapshot.PENDING_SUFFIX).exists():
+                    return
         time.sleep(0.05)
     message = "the snapshot build for lease %s did not finish in %ss" % (name, deadline_s)
     raise AssertionError(message)
+
+
+def test_settle_snapshot_fails_at_its_deadline_while_a_builder_holds_the_lock(tmp_path):
+    """Review 2c4d4b90.1: the wait is bounded even when the build lock is never released."""
+    target = lease_snapshot.snapshot_path(tmp_path)
+    target.parent.mkdir(parents=True)
+    target.write_text(json.dumps({"leases": {"held": {}}}), encoding="utf-8")
+    lock = target.with_name(target.name + lease_snapshot.LOCK_SUFFIX)
+
+    def hung(*_args):
+        pytest.fail("settle_snapshot blocked on the lock past its deadline")
+
+    previous = signal.signal(signal.SIGALRM, hung)
+    signal.alarm(20)
+    try:
+        with open(lock, "a", encoding="utf-8") as builder:
+            fcntl.flock(builder, fcntl.LOCK_EX)
+            with pytest.raises(AssertionError, match="did not finish"):
+                settle_snapshot(tmp_path, "held", deadline_s=0.5)
+    finally:
+        signal.alarm(0)
+        signal.signal(signal.SIGALRM, previous)
 
 
 def make_tree(repo, name, *, fresh=False):
