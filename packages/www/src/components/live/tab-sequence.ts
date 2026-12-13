@@ -17,8 +17,8 @@
  * opens on its question typed in full beside the worry (reducedTab).
  */
 import type { AiMessageBody } from '@rediacc/shared/ai/seal';
-import { finalHoldOf, typeStartOf } from './intent';
-import { LIVE_TIMING, partialReply, questionOf } from './live-sequence';
+import { finalHoldOf, INTENT_TIMING, typeStartOf } from './intent';
+import { LIVE_READING, LIVE_TIMING, partialReply, questionOf } from './live-sequence';
 import {
   captionAt,
   positionsOf,
@@ -36,6 +36,8 @@ export interface TabPlan {
   after: readonly number[];
   /** The chat carries an intent (its worry's cloud and its result). */
   intent: boolean;
+  /** How long its result shows at the end (intent.ts resultMsOf); 3 s by default. */
+  resultMs: number;
 }
 
 /**
@@ -64,15 +66,34 @@ export const TAB_TIMING = {
   answerBeforeAfter: 2500,
   /** The least time per event of the picture. */
   stepMs: 250,
+  /** The longest reading hold of the line and of the finished chat (F5 review, item 4). */
+  readMax: 8000,
 } as const;
 
 export function tabPlanOf(
   messages: readonly AiMessageBody[],
   track: ReplayTrack,
   after: readonly number[] = [],
-  intent = false
+  intent = false,
+  resultMs: number = INTENT_TIMING.resultMs
 ): TabPlan {
-  return { question: questionOf(messages), messages, track, after, intent };
+  return { question: questionOf(messages), messages, track, after, intent, resultMs };
+}
+
+const wordsOf = (text: string): number => text.split(/\s+/).filter(Boolean).length;
+
+/** The words of the reply's model step `k` (0: the short line, 2: the closing text). */
+function stepWords(plan: TabPlan, k: number): number {
+  const reply = plan.messages[1];
+  const steps = reply?.steps ?? [];
+  if (!reply || k >= steps.length) return 0;
+  const from = steps.slice(0, k).reduce((sum, step) => sum + (step.textChars ?? 0), 0);
+  return wordsOf(reply.text.slice(from, from + (steps[k]?.textChars ?? 0)));
+}
+
+/** A hold of at least `least`, longer when its `words` take longer to read (LIVE_READING.perWord). */
+function readHold(least: number, words: number, base = 0): number {
+  return Math.max(least, Math.min(TAB_TIMING.readMax, base + words * LIVE_READING.perWord));
 }
 
 export function initialTab(): TabState {
@@ -119,10 +140,11 @@ export function nextTab(state: TabState, plan: TabPlan): TabState {
   }
 }
 
-/** The finished chat's hold, the state its result shows in (isFinalTab). */
+/** The finished chat's hold, the state its result shows in (isFinalTab): its closing text read, then the result. */
 export function finalHoldMsOf(plan: TabPlan): number {
   const last = plan.after.at(-1);
-  return finalHoldOf(last ?? TAB_TIMING.answer, plan.intent);
+  const answer = readHold(TAB_TIMING.answer, stepWords(plan, 2), LIVE_READING.holdBase);
+  return finalHoldOf(last ?? answer, plan.intent, plan.resultMs);
 }
 
 /** The state is the finished chat's last hold (or its fade): a chat's result shows in its last 3 s. */
@@ -149,7 +171,7 @@ export function delayOfTab(state: TabState, plan: TabPlan): number {
     case 'sent':
       return TAB_TIMING.sent;
     case 'line':
-      return TAB_TIMING.line;
+      return readHold(TAB_TIMING.line, stepWords(plan, 0));
     case 'run':
       return replayDelay({ pos: state.pos, fading: false }, plan.track, {
         ...REPLAY_TIMING,
@@ -157,7 +179,9 @@ export function delayOfTab(state: TabState, plan: TabPlan): number {
         holdMs: TAB_TIMING.settled,
       });
     case 'answer':
-      return plan.after.length > 0 ? TAB_TIMING.answerBeforeAfter : finalHoldMsOf(plan);
+      return plan.after.length > 0
+        ? readHold(TAB_TIMING.answerBeforeAfter, stepWords(plan, 2))
+        : finalHoldMsOf(plan);
     case 'after':
       return state.beat >= plan.after.length - 1
         ? finalHoldMsOf(plan)
@@ -209,14 +233,17 @@ export function viewOfTab(
   }
 }
 
-/** The caption shown: the first until the picture plays, then the picture's own, then the later steps'. */
+/**
+ * The caption shown: none (-1, the intro line) until the picture plays, then the picture's own, then the later
+ * steps' (F5 review, item 1: the first caption, about the picture, showed over the worry's cloud).
+ */
 export function captionOfTab(state: TabState, plan: TabPlan): number {
   const own = plan.track.anchors.length;
   if (state.phase === 'run') return captionAt(plan.track, state.pos);
   if (state.phase === 'answer') return own - 1;
   if (state.phase === 'after') return own + state.beat;
   if (state.phase === 'fade') return own - 1 + (plan.after.length > 0 ? state.beat + 1 : 0);
-  return 0;
+  return -1;
 }
 
 /**

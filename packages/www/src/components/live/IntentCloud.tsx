@@ -38,17 +38,19 @@ export function useCanvasHeight(ref: RefObject<HTMLElement | null>): number | un
 }
 
 /**
- * Whether the result shows: from the last 3 s of the finished chat's hold (`holdMs`) while it plays, through
+ * Whether the result shows: from the last `resultMs` of the finished chat's hold (`holdMs`) while it plays, through
  * its fade; at once on the end frame under reduced motion. A paused end frame keeps its own caption.
  */
 export function useResultShown({
   final,
   holdMs,
+  resultMs,
   playing,
   reduced,
 }: {
   final: boolean;
   holdMs: number;
+  resultMs?: number;
   playing: boolean;
   reduced: boolean;
 }): boolean {
@@ -63,9 +65,9 @@ export function useResultShown({
       return;
     }
     if (!playing) return;
-    const timer = window.setTimeout(() => setShown(true), resultDelayOf(holdMs));
+    const timer = window.setTimeout(() => setShown(true), resultDelayOf(holdMs, resultMs));
     return () => window.clearTimeout(timer);
-  }, [final, holdMs, playing, reduced]);
+  }, [final, holdMs, resultMs, playing, reduced]);
   return shown;
 }
 
@@ -164,6 +166,7 @@ export function useIntent({
   typing,
   final,
   holdMs,
+  resultMs,
   playing,
   reduced,
 }: {
@@ -174,12 +177,20 @@ export function useIntent({
   typing: boolean;
   final: boolean;
   holdMs: number;
+  /** How long the result shows at the end of the hold (intent.ts resultMsOf); 3 s by default. */
+  resultMs?: number;
   playing: boolean;
   reduced: boolean;
 }) {
   const height = useCanvasHeight(viewRef);
   const intent = shownIntentOf(worry, result, labels);
-  const resultShown = useResultShown({ final: Boolean(intent) && final, holdMs, playing, reduced });
+  const resultShown = useResultShown({
+    final: Boolean(intent) && final,
+    holdMs,
+    ...(resultMs === undefined ? {} : { resultMs }),
+    playing,
+    reduced,
+  });
   const mode = cloudModeOf(reduced, height);
   const lead = leadTextOf(leadOf({ mode, typing, resultShown }), intent);
   if (!intent) return { cloud: null, srLine: null, lead: undefined, resultShown: false };

@@ -4,9 +4,10 @@
  * a pause or play toggle. Every control is a real button with a label; the arrow keys move along the dots (one
  * tab stop, roving focus). A step pauses autoplay (use-autoplay.ts).
  *
- * `prefix` leads the line in place of the step count, for example the hero's "Chat 1 of 4" (round 3, item 9: a
- * second count beside it was unreadable; the dots still show the chat's steps). `line` replaces the caption (the
- * hero's unlock). `tag` adds a small note to the line, for example "rdc = the CLI on your servers". `lead` takes the
+ * `prefix` leads the line before the step count in a player of several chats: "Chat 1 of 3 · Step 2 of 7 · ..."
+ * (F5 review, item 2: "Chat 1 of 3" above seven dots read as seven chats; the dots are the shown chat's steps). One
+ * chat reads "Step 2 of 7 · ...". `line` replaces the step count and the caption (the hero's unlock, or the intro
+ * line before a chat's first caption). `tag` adds a small note to the line, for example "rdc = the CLI on your servers". `lead` takes the
  * whole line for a chat's intent (IntentCloud.tsx): "Result · <result>" in its last 3 s, "Why · <worry>" where the
  * cloud has no room; label and text are separate strings, so a right-to-left page orders them itself. Under
  * prefers-reduced-motion nothing plays, so the toggle is left out; the steps still work.
@@ -207,7 +208,7 @@ export function StepNav({
   );
 }
 
-/** The caption line's usual words: the chat count or the step count, the caption, the tag. */
+/** The caption line's usual words: the chat count, the step count and the caption (or the `line`), the tag. */
 function StepLine({
   prefix,
   line,
@@ -229,7 +230,7 @@ function StepLine({
           <span className="lv-caption__sep">·</span>
         </>
       )}
-      {!prefix && line === undefined && (
+      {line === undefined && (
         <>
           <span className="lv-caption__count">{count}</span>
           <span className="lv-caption__sep">·</span>

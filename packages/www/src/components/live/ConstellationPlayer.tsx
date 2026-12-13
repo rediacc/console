@@ -7,11 +7,12 @@
  * One chat, told as a story by LiveChatDemo.tsx's `LiveChat` with this player as its host: the worry's cloud
  * beside the thinking person while the question types (after the same 1.4 s pause), the user bubble, the reply
  * with its command row and the run animation under it (ChatRunReplay.tsx), the bar under the history, the step
- * control (StepNav.tsx), "Result · ..." at the end and after it this player's own "Also when · ..." line. The
- * chat loops on its own with its one fixed worry; a manual replay (the Replay button, or the next step past the
- * last caption) shows the intent's alternates in turn (intent.ts worryOf). A step back past the first caption
- * shows the finished chat. Under prefers-reduced-motion nothing plays by itself: the question and its worry show
- * still, the steps still step, and the run shows its end frame.
+ * control (StepNav.tsx), "Result · ..." at the end and after it this player's own "Also useful when ..."
+ * sentence, the end held at least 6 s (PLAYER_RESULT_PACE). The chat loops on its own with its one fixed
+ * worry; a manual replay (the Replay button, or the next step past the last caption) shows the intent's
+ * alternates in turn (intent.ts worryOf). A step back past the first caption shows the finished chat. Under
+ * prefers-reduced-motion nothing plays by itself: the question and its worry show still, the steps still step,
+ * and the run shows its end frame.
  *
  * Under the chat: the illustration caption (the run is synthetic) and the link to the full solution page.
  */
@@ -22,6 +23,7 @@ import { type RefObject, useCallback, useId, useMemo, useRef, useState } from 'r
 import type { ChatHost } from './chat-host';
 import { type IntentLabels, worryOf } from './intent';
 import { type ChatNotes, LiveChat } from './LiveChatDemo';
+import type { ResultPace } from './live-sequence';
 import type { SolutionChat } from './solution-chat-loader';
 import { type CaptionSet, STORY_CAPTIONS, type StepCaptions } from './step-captions';
 import { useAutoplay } from './use-autoplay';
@@ -98,6 +100,12 @@ function Icon({ d }: { d: string }) {
 
 const noop = () => undefined;
 
+/**
+ * The end state (the result and its "Also useful when" line) holds at least 6 s, longer when the two lines take
+ * longer to read, before the chat loops (F5 review, item 3).
+ */
+export const PLAYER_RESULT_PACE: ResultPace = { leastMs: 6000, withAlsoWhen: true };
+
 /** The chat told: LiveChat as a story, hosted by the player (autoplay, visibility, loop and replays). */
 function PlayerChat({
   data,
@@ -144,6 +152,7 @@ function PlayerChat({
       passkeyAccepted={data.passkey.accepted}
       intentLabels={data.intentLabels}
       {...(alsoWhen ? { resultNote: { label: data.labels.alsoWhen, text: alsoWhen } } : {})}
+      resultPace={PLAYER_RESULT_PACE}
       host={host}
     />
   );

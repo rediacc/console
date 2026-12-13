@@ -909,12 +909,15 @@ button.sp-illustration-trigger:focus-visible {
 .sp-step:not(:last-child)::after {
   content: '';
   position: absolute;
-  top: 28px;
-  /* Same reason as the timeline arrowhead above: `right` put this connector on the
-     wrong side of the step under RTL. The gradient is directional too, so it is
-     flipped for RTL rather than left running against the reading order. */
-  inset-inline-end: -16px;
-  width: 32px;
+  /* The connector runs from this step's circle to the next one's, on the circles'
+     centre line (F5 review, item 7: a short dash floated mid-gap). Steps share the
+     row equally (flex: 1) with a 32px gap, so the next circle's centre sits one
+     step width plus 32px away; the line leaves 8px clear of each 56px circle.
+     Logical insets keep it on the reading side under RTL; the gradient is
+     directional too, so it is flipped for RTL. */
+  top: 27px;
+  inset-inline-start: calc(50% + 36px);
+  width: calc(100% - 40px);
   height: 2px;
   background: linear-gradient(90deg, var(--color-brand-fill), var(--color-brand-glow));
 }
@@ -981,12 +984,6 @@ button.sp-illustration-trigger:focus-visible {
   justify-content: center;
 }
 
-/* `property` pages render an unnumbered list (SPHowItWorks.astro): their steps
-   are facets, not an order, so the connector between them would assert a
-   sequence the content does not have. */
-.sp-steps--plain .sp-step:not(:last-child)::after {
-  content: none;
-}
 .sp-step h3 {
   font-size: var(--font-size-xl);
   font-weight: 600;
@@ -1902,15 +1899,26 @@ button.sp-illustration-trigger:focus-visible {
    used to sit here was deleted with its 13 i18n keys: it named the free trial
    a third time in one band, after the description and the button. The command
    line stays quieter than the paragraph above it. */
+/* One line that never breaks inside a token: a narrow screen scrolls it sideways, the "$" stays at its start
+   (F5 review, item 5). Centred while it fits; wider, it starts at the left edge. */
 .sp-cta-command {
   margin-top: 24px;
+  max-width: 100%;
+  overflow-x: auto;
+  text-align: center;
   font-family: var(--sp-font-mono);
   font-size: var(--font-size-sm);
   color: var(--color-text-tertiary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
+}
+.sp-cta-command-line {
+  display: inline-block;
+  padding: 4px 0;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  white-space: pre;
+  text-align: start;
 }
 .sp-cta-command-prompt {
   color: var(--color-brand-on-band);

@@ -22,7 +22,7 @@ export const CHAT_SLUGS: ReadonlySet<string> = new Set(
 
 /** The player's own words (keys `visual.constellation.*`). */
 export const PLAYER_TEXT = {
-  alsoWhen: ['visual.constellation.alsoWhen', 'Also when'],
+  alsoWhen: ['visual.constellation.alsoWhen', 'Also useful when'],
   readFull: ['visual.constellation.readFull', 'Read the full solution'],
   close: ['visual.constellation.close', 'Close the chat'],
   replay: ['visual.constellation.replay', 'Replay'],

@@ -42,8 +42,7 @@ const isSignup = opensAccountSignup(ctaHref);
     )}
     {bottomCta.command && (
       <div class="sp-cta-command">
-        <span class="sp-cta-command-prompt">$</span>
-        {bottomCta.command}
+        <code class="sp-cta-command-line"><span class="sp-cta-command-prompt">$</span> {bottomCta.command}</code>
       </div>
     )}
   </div>

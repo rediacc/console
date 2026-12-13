@@ -2,11 +2,13 @@ import type { WireEvent } from '@rediacc/shared/cli-contract/wire';
 import { describe, expect, it } from 'vitest';
 import { sampleChats } from '../../../data/sample-chats';
 import { PICTURE_ACTS } from '../home-acts';
+import { LIVE_READING } from '../live-sequence';
 import { positionsOf, trackOf } from '../replay-sequence';
 import { CAPTION_ANCHORS } from '../step-captions';
 import {
   captionOfTab,
   delayOfTab,
+  finalHoldMsOf,
   finalTab,
   initialTab,
   isRunning,
@@ -63,7 +65,11 @@ describe('a home tab told as a chat', () => {
     expect(isRunning(last, plan)).toBe(false);
     expect(runs.slice(0, -1).every((s) => isRunning(s, plan))).toBe(true);
     expect(captionOfTab(finalTab(plan), plan)).toBe(CAPTION_ANCHORS.backup.length - 1);
-    expect(captionOfTab(initialTab(), plan)).toBe(0);
+    // Before the picture plays no step caption shows (the intro line does), F5 review item 1.
+    expect(captionOfTab(initialTab(), plan)).toBe(-1);
+    for (const s of onePass().filter((x) => ['typing', 'sent', 'line'].includes(x.phase)))
+      expect(captionOfTab(s, plan)).toBe(-1);
+    expect(captionOfTab({ ...initialTab(), phase: 'run' }, plan)).toBe(0);
   });
 
   it('jumps to each caption: its picture state, the last with the answer', () => {
@@ -144,5 +150,30 @@ describe('a tab that tells more after its picture settles (the Fork tab windows)
     expect(plan.after).toEqual([]);
     expect(viewOfTab(finalTab(plan), plan).beat).toBe(-1);
     expect(nextTab(finalTab(plan), plan).phase).toBe('fade');
+  });
+});
+
+describe('reading time (F5 review, item 4)', () => {
+  const [question, reply] = chat.messages;
+  if (!question || !reply) throw new Error('no question or reply');
+  const longText = 'word '.repeat(20);
+  const steps = reply.steps ?? [];
+  const longReply = {
+    ...reply,
+    text: `${longText}${reply.text.slice(steps[0]?.textChars ?? 0)}`,
+    steps: steps.map((s, i) => (i === 0 ? { ...s, textChars: longText.length } : s)),
+  };
+  const long = tabPlanOf([question, longReply], plan.track);
+
+  it('holds a long assistant line for its reading time, a short one for the usual beat', () => {
+    const line = { ...initialTab(), phase: 'line' } as const;
+    // "Backing up billing-api to the encrypted store.": 7 words.
+    expect(delayOfTab(line, plan)).toBe(Math.max(1800, 7 * LIVE_READING.perWord));
+    expect(delayOfTab(line, long)).toBe(20 * LIVE_READING.perWord);
+  });
+
+  it('holds a long result past the 3 s', () => {
+    const withResult = tabPlanOf(chat.messages, plan.track, [], true, 6000);
+    expect(finalHoldMsOf(withResult)).toBeGreaterThanOrEqual(6000 + 1500);
   });
 });

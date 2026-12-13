@@ -53,7 +53,7 @@ import { ForkWindows } from './ForkWindows';
 import type { ReplayFamily } from './family-replay-data';
 import { FORK_STEP_MS, FORK_STEPS, type ForkAddress, type ForkWindowsLabels } from './fork-windows';
 import { useIntent } from './IntentCloud';
-import type { IntentLabels } from './intent';
+import { type IntentLabels, resultMsOf } from './intent';
 import { firstCallIdOf } from './live-sequence';
 import { fillEvents, fillMessages, fillRegions, pairValues } from './regions';
 import { frameIndexOf, trackOf } from './replay-sequence';
@@ -307,6 +307,7 @@ function useTabIntent({
     typing: state.phase === 'typing',
     final: isFinalTab(state, plan),
     holdMs: finalHoldMsOf(plan),
+    resultMs: plan.resultMs,
     playing,
     reduced,
   });
@@ -368,9 +369,10 @@ export function TabChat({
         messages,
         trackOf(events, anchors, captionMs),
         windows ? FORK_AFTER : NO_AFTER,
-        Boolean(intent)
+        Boolean(intent),
+        resultMsOf([intent ? fillRegions(intent.result, pair) : undefined])
       ),
-    [messages, events, anchors, windows, captionMs, intent]
+    [messages, events, anchors, windows, captionMs, intent, pair]
   );
   const frames = useMemo(() => framesOf(events), [events]);
   const [state, setState] = useTabTimeline(plan, host, reduced);
@@ -480,6 +482,7 @@ export function TabChat({
           playing={play.auto}
           noToggle={reduced}
           prefix={host.prefix}
+          line={step < 0 ? (captions.intro ?? '') : undefined}
           lead={intentShown.lead}
           ring={reduced ? undefined : ring}
           onSelect={(i) => go(seekTab(plan, i))}

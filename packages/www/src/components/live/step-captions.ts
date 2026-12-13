@@ -22,7 +22,8 @@ export const CAPTION_SETS = {
   fork: {
     source: 'billing-api keeps running untouched',
     shared: 'Fork shares the same disk blocks',
-    reflink: '2 GiB copied in 64 ms',
+    // The run's row still reads Running here: later steps finish the fork (F5 review, item 1).
+    reflink: 'Copied in 64 ms, finishing setup',
     diverge: 'Only fork changes take space',
   },
   backup: {
@@ -165,17 +166,28 @@ export const NAV_TEXT = {
   chats: ['visual.nav.chats', 'Sample chats'],
 } as const;
 
-/** "2 of 5": the template keeps its placeholders, the island fills them. */
+/**
+ * "Step 2 of 5": the template keeps its placeholders, the island fills them. A player of several chats leads it
+ * with the chat count: "Chat 1 of 3 · Step 2 of 7", the dots being the steps of the chat shown (F5 review, item 2).
+ */
 export const PROGRESS_KEY = 'visual.captions.progress';
-export const PROGRESS_EN = '{{current}} of {{total}}';
+export const PROGRESS_EN = 'Step {{current}} of {{total}}';
+
+/**
+ * The line before a chat's first step caption, while its worry and its question are on screen (F5 review, item 1:
+ * the first caption showed over the worry's cloud, ahead of its picture).
+ */
+export const INTRO_TEXT = ['visual.captions.hero.ask', 'Ask in plain words'] as const;
 
 export type NavLabels = { -readonly [K in keyof typeof NAV_TEXT]: string };
 
-/** What the islands take: the captions in order, the progress template and the control's words. */
+/** What the islands take: the captions in order, the progress template, the control's words, the intro line. */
 export interface StepCaptions {
   items: string[];
   progress: string;
   nav: NavLabels;
+  /** The line shown before the first caption (no step is current then). */
+  intro?: string;
 }
 
 type Translate = (key: string, fallback?: string) => string;
@@ -193,7 +205,12 @@ export function captionsOf(t: Translate, set: CaptionSet): StepCaptions {
   const items = Object.entries(CAPTION_SETS[set]).map(([step, en]) =>
     t(`visual.captions.${set}.${step}`, en)
   );
-  return { items, progress: t(PROGRESS_KEY, PROGRESS_EN), nav: navLabelsOf(t) };
+  return {
+    items,
+    progress: t(PROGRESS_KEY, PROGRESS_EN),
+    nav: navLabelsOf(t),
+    intro: t(...INTRO_TEXT),
+  };
 }
 
 /** The plain labels of a tab's shown steps in the page's language, by step name. */
@@ -211,7 +228,7 @@ export function fill(template: string, values: Readonly<Record<string, string | 
   );
 }
 
-/** "2 of 5 · Fork shares the same disk blocks" split in its two parts. */
+/** "Step 2 of 5 · Fork shares the same disk blocks" split in its two parts. */
 export function progressOf(captions: StepCaptions, index: number): { count: string; text: string } {
   const total = captions.items.length;
   const at = Math.min(Math.max(0, index), Math.max(0, total - 1));
@@ -225,12 +242,13 @@ export function progressOf(captions: StepCaptions, index: number): { count: stri
  * A story chat's caption set and the frame each caption starts at (live-sequence.ts framesOf). fix-a-cve:
  * 0 the question, 1 the check's row, 2 the finding and the fork of a safe copy, 3 the copy fixed and checked,
  * 4 the snapshot of production, 5 the held start on production, 6 the passkey, 7 the same row switched to
- * Succeeded, 8 production checked again, 9 the closing line.
+ * Succeeded, 8 production checked again, 9 the closing line. The first caption (exposure) waits for the check's
+ * row; the question alone shows the intro line (F5 review, item 1).
  */
 export const STORY_CAPTIONS: Readonly<
   Record<string, { set: CaptionSet; cues: readonly number[] }>
 > = {
-  'fix-a-cve': { set: 'ai', cues: [0, 2, 3, 4, 5, 6, 8] },
+  'fix-a-cve': { set: 'ai', cues: [1, 2, 3, 4, 5, 6, 8] },
 };
 
 /** The passkey moment's sheet (PasskeyMoment.tsx) and the reduced-motion note in its place (LiveChatDemo.tsx). */

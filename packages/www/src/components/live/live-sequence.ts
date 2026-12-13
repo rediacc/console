@@ -20,7 +20,7 @@
  * does the resumed reply's text appear (blind panel round 0: "Waiting for approval" next to "Succeeded").
  */
 import type { AiMessageBody } from '@rediacc/shared/ai/seal';
-import { finalHoldOf, typeStartOf } from './intent';
+import { finalHoldOf, INTENT_TIMING, resultMsOf, typeStartOf } from './intent';
 import { APPROVE_SHEET_MS, passkeyBeats, UNLOCK_SHEET_MS } from './passkey-moment';
 
 /**
@@ -47,6 +47,8 @@ export interface LivePlan {
   unlock: boolean;
   /** Per chat: it carries an intent (its worry's cloud and its result). None by default. */
   intents?: readonly boolean[];
+  /** Per chat with an intent: how long its result shows at the end (intent.ts resultMsOf). 3 s by default. */
+  resultMs?: readonly number[];
 }
 
 /**
@@ -72,10 +74,10 @@ export const LIVE_TIMING = {
   /** After the last character, before the bar clears and the bubble appears. */
   send: 450,
   /**
-   * After the user bubble, before the first reply step: the tour's "One real rdc command runs" beat, at least
-   * a caption's reading time (blind panel round 1, fix 1: each caption at least 2.5 s).
+   * After the user bubble, before the first reply step. The bubble keeps the "Ask" caption; the "Runs one rdc
+   * command" caption waits for the command row (F5 review, item 4: it sat on an almost empty panel for 2.5 s).
    */
-  think: 2500,
+  think: 1200,
   /** A story's start frame (the question, sent) holds this long with its first caption. */
   start: 1500,
   /** A row waiting for the passkey (round 1: it held 9 to 12 s). */
@@ -264,20 +266,48 @@ export function questionOf(messages: readonly AiMessageBody[]): string {
   return messages.find((m) => m.role === 'user')?.text ?? '';
 }
 
-/** The plan of the given chats; `story` tells the first chat alone, `unlock` opens a tour on the locked config. */
+/** What a plan reads of a chat's intent: its result and the line read with it. */
+interface PlanIntent {
+  result?: string;
+  alsoWhen?: string;
+}
+
+/** How a plan holds each chat's result: the least time, and whether its "Also useful when" line is read with it. */
+export interface ResultPace {
+  leastMs?: number;
+  withAlsoWhen?: boolean;
+}
+
+/**
+ * The plan of the given chats; `story` tells the first chat alone, `unlock` opens a tour on the locked config,
+ * `pace` sets how long each result holds (3 s or its reading time by default).
+ */
 export function planOf(
-  chats: readonly { messages: readonly AiMessageBody[]; intent?: unknown }[],
+  chats: readonly { messages: readonly AiMessageBody[]; intent?: PlanIntent | undefined }[],
   story = false,
-  unlock = false
+  unlock = false,
+  pace: ResultPace = {}
 ): LivePlan {
   const told = story ? chats.slice(0, 1) : chats;
+  const least = pace.leastMs ?? INTENT_TIMING.resultMs;
   return {
     frames: told.map((chat) => framesOf(chat.messages)),
     questions: told.map((chat) => questionOf(chat.messages)),
     story,
     unlock: unlock && !story,
     intents: told.map((chat) => Boolean(chat.intent)),
+    resultMs: told.map((chat) =>
+      resultMsOf(
+        [chat.intent?.result, pace.withAlsoWhen ? chat.intent?.alsoWhen : undefined],
+        least
+      )
+    ),
   };
+}
+
+/** How long chat `chat`'s result shows (3 s for a plan without its results' times). */
+export function resultMsAt(plan: LivePlan, chat: number): number {
+  return plan.resultMs?.[chat] ?? INTENT_TIMING.resultMs;
 }
 
 /** Whether chat `chat` carries an intent. */
@@ -385,7 +415,7 @@ function revealDelay(state: LiveState, plan: LivePlan): number {
   if (isHolding(state, plan)) {
     // The finished chat also holds its result's 3 s when it carries an intent.
     const hold = plan.story ? ms : clamp(ms, TOUR_PACE.holdMin, TOUR_PACE.holdMax);
-    return finalHoldOf(hold, hasIntent(plan, state.chat));
+    return finalHoldOf(hold, hasIntent(plan, state.chat), resultMsAt(plan, state.chat));
   }
   if (plan.story || chat[state.n]?.approval) return ms;
   return Math.min(ms, TOUR_PACE.stepMax);
@@ -454,25 +484,35 @@ export function viewOf(state: LiveState, plan: LivePlan): LiveView {
 /** How many captions a tour has: ask, run, see, answer (captionOf without cues). */
 export const TOUR_CAPTIONS = 4;
 
-/** The last cue at or before frame `n`. */
+/** The last cue at or before frame `n`; -1 before the first cue. */
 function cueAt(cues: readonly number[], n: number): number {
-  let at = 0;
+  let at = -1;
   for (const [i, cue] of cues.entries()) if (cue <= n) at = i;
   return at;
 }
 
+/** The first frame of a chat that shows a command row (1 when none does). */
+export function firstRowFrameOf(frames: readonly ChatFrame[]): number {
+  const at = frames.findIndex((frame) => contentOf(frame.messages).rows > 0);
+  return at < 0 ? Math.min(1, Math.max(0, frames.length - 1)) : at;
+}
+
 /**
- * The caption the state shows; -1 while a tour unlocks (the unlock line shows in place of the numbered one).
- * With `cues` (the frame index each caption starts at, ascending from 0), the last cue at or before the frame;
- * typing shows the first. Without, the tour's four beats: the question typing, the turn running, the reply's
- * rows, the finished answer.
+ * The caption the state shows, tied to what the frame draws (F5 review, item 1: a caption ran ahead of its
+ * picture). -1 for none: while a tour unlocks (the unlock line shows), and in a story with `cues` while its
+ * question types and before its first cue (the intro line shows: the worry's cloud and the question are on
+ * screen, not yet what the first caption tells).
+ * With `cues` (the frame index each caption starts at, ascending), the last cue at or before the frame. Without,
+ * the four beats: the question typing and sent, the first command row, the frames after it, the finished answer.
  */
 export function captionOf(state: LiveState, plan: LivePlan, cues?: readonly number[]): number {
   if (state.phase === 'unlock') return -1;
+  if (cues) return state.phase === 'typing' ? -1 : cueAt(cues, state.n);
   if (state.phase === 'typing') return 0;
-  if (cues) return cueAt(cues, state.n);
   if (state.phase === 'fade' || isHolding(state, plan)) return TOUR_CAPTIONS - 1;
-  return state.n === 0 ? 1 : 2;
+  const row = firstRowFrameOf(plan.frames[state.chat] ?? []);
+  if (state.n < row) return 0;
+  return state.n === row ? 1 : 2;
 }
 
 /** The tool call id of a chat's first command row (the first call of its first assistant reply), if any. */
@@ -493,8 +533,8 @@ export function beatsOf(cues?: readonly number[]): number {
 }
 
 /**
- * The state that shows beat `beat` of chat `chat` (the step control's jump): a story's cue frame; in a tour the
- * question typed in full, the question sent, the first reply step, or the finished chat.
+ * The state that shows beat `beat` of chat `chat` (the step control's jump): a story's cue frame; without cues
+ * the question typed in full, the first command row, the frame after it, or the finished chat.
  */
 export function seekBeat(
   plan: LivePlan,
@@ -509,8 +549,9 @@ export function seekBeat(
     return { chat, phase: 'reveal', n };
   }
   if (beat <= 0) return { chat, phase: 'typing', n: plan.questions[chat]?.length ?? 0 };
-  if (beat === 1) return { chat, phase: 'reveal', n: 0 };
-  if (beat === 2) return { chat, phase: 'reveal', n: Math.min(1, last) };
+  const row = Math.min(last, firstRowFrameOf(plan.frames[chat] ?? []));
+  if (beat === 1) return { chat, phase: 'reveal', n: row };
+  if (beat === 2) return { chat, phase: 'reveal', n: Math.min(row + 1, last) };
   return { chat, phase: 'reveal', n: last };
 }
 
@@ -528,7 +569,9 @@ export function stepBeat(
   if (state.phase === 'unlock') return delta > 0 ? seekBeat(plan, 0, 0, cues) : state;
   const beats = beatsOf(cues);
   const chats = Math.max(1, plan.frames.length);
-  const flat = state.chat * beats + captionOf(state, plan, cues) + delta;
+  // Before the first caption (-1), next is the first and previous the beat before the first.
+  const at0 = captionOf(state, plan, cues);
+  const flat = state.chat * beats + (at0 < 0 && delta < 0 ? 0 : at0) + delta;
   const total = chats * beats;
   const at = ((flat % total) + total) % total;
   return seekBeat(plan, Math.floor(at / beats), at % beats, cues);

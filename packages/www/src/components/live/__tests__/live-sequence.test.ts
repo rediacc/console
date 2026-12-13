@@ -6,6 +6,7 @@ import {
   contentOf,
   delayOf,
   finalState,
+  firstRowFrameOf,
   framesOf,
   initialState,
   isHolding,
@@ -150,12 +151,16 @@ describe('live chat sequence (tour)', () => {
     expect(contentOf([q, say('a b c', 3)])).toEqual({ words: 4, rows: 3 });
   });
 
-  it('captions the tour in four beats: ask, run, see, answer', () => {
+  it('captions the tour in four beats: ask, run (with the first command row), see, answer', () => {
     expect(TOUR_CAPTIONS).toBe(Object.keys(CAPTION_SETS.hero).length);
+    const row = firstRowFrameOf(plan.frames[1] ?? []);
+    expect(row).toBeGreaterThan(0);
     expect(captionOf({ chat: 1, phase: 'typing', n: 4 }, plan)).toBe(0);
-    expect(captionOf({ chat: 1, phase: 'reveal', n: 0 }, plan)).toBe(1);
-    expect(captionOf({ chat: 1, phase: 'reveal', n: 1 }, plan)).toBe(2);
+    // The sent question alone keeps "Ask" (F5 review, item 4: "Runs one rdc command" over an empty panel).
+    expect(captionOf({ chat: 1, phase: 'reveal', n: 0 }, plan)).toBe(0);
+    expect(captionOf({ chat: 1, phase: 'reveal', n: row }, plan)).toBe(1);
     const last = (plan.frames[1]?.length ?? 1) - 1;
+    if (row + 1 < last) expect(captionOf({ chat: 1, phase: 'reveal', n: row + 1 }, plan)).toBe(2);
     expect(captionOf({ chat: 1, phase: 'reveal', n: last }, plan)).toBe(3);
     expect(captionOf({ chat: 1, phase: 'fade', n: last }, plan)).toBe(3);
   });
@@ -221,11 +226,12 @@ describe('live chat sequence (story)', () => {
     const state = initialState(story);
     expect(state).toEqual({ chat: 0, phase: 'typing', n: 0 });
     expect(viewOf(state, story).messages).toEqual([]);
-    expect(captionOf(state, story, STORY_CAPTIONS['fix-a-cve'].cues)).toBe(0);
+    // No step caption over the worry and the question (F5 review, item 1): the intro line shows.
+    expect(captionOf(state, story, STORY_CAPTIONS['fix-a-cve'].cues)).toBe(-1);
     const sent = { chat: 0, phase: 'reveal', n: 0 } as const;
     expect(viewOf(sent, story).messages).toEqual([cve.messages[0]]);
     expect(delayOf(sent, story)).toBe(LIVE_TIMING.start);
-    expect(captionOf(sent, story, STORY_CAPTIONS['fix-a-cve'].cues)).toBe(0);
+    expect(captionOf(sent, story, STORY_CAPTIONS['fix-a-cve'].cues)).toBe(-1);
   });
 
   it('tells one chat and loops through a fade back to typing its question', () => {
@@ -246,7 +252,9 @@ describe('live chat sequence (story)', () => {
     if (!story0) throw new Error('no fix-a-cve story captions');
     expect(story0.cues).toHaveLength(Object.keys(CAPTION_SETS[story0.set]).length);
     const at = (n: number) => captionOf({ chat: 0, phase: 'reveal', n }, story, story0.cues);
-    expect([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(at)).toEqual([0, 0, 1, 2, 3, 4, 5, 5, 6, 6]);
+    expect([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(at)).toEqual([-1, 0, 1, 2, 3, 4, 5, 5, 6, 6]);
+    // The exposure caption starts with the check's row.
+    expect(firstRowFrameOf(story.frames[0] ?? [])).toBe(story0.cues[0]);
     expect(story.frames[0]?.[story0.cues[5] ?? -1]?.approval).toBe(true);
   });
 });
@@ -294,15 +302,23 @@ describe('live chat sequence (tour that unlocks first)', () => {
 });
 
 describe('the step control (navigation)', () => {
-  it('jumps to each tour beat of a chat: question typed, sent, first reply step, finished', () => {
+  it('jumps to each tour beat of a chat: question typed, first row, the frame after it, finished', () => {
     const q = plan.questions[1]?.length ?? 0;
     const last = (plan.frames[1]?.length ?? 1) - 1;
+    const row = firstRowFrameOf(plan.frames[1] ?? []);
     expect(seekBeat(plan, 1, 0)).toEqual({ chat: 1, phase: 'typing', n: q });
-    expect(seekBeat(plan, 1, 1)).toEqual({ chat: 1, phase: 'reveal', n: 0 });
-    expect(seekBeat(plan, 1, 2)).toEqual({ chat: 1, phase: 'reveal', n: 1 });
+    expect(seekBeat(plan, 1, 1)).toEqual({ chat: 1, phase: 'reveal', n: row });
+    expect(seekBeat(plan, 1, 2)).toEqual({ chat: 1, phase: 'reveal', n: Math.min(row + 1, last) });
     expect(seekBeat(plan, 1, 3)).toEqual({ chat: 1, phase: 'reveal', n: last });
-    for (let beat = 0; beat < 4; beat++)
+    for (const beat of row + 1 < last ? [0, 1, 2, 3] : [0, 1, 3])
       expect(captionOf(seekBeat(plan, 1, beat), plan)).toBe(beat);
+  });
+
+  it('steps from the intro line (no caption yet) to the first cue, and back to the end', () => {
+    const cues = STORY_CAPTIONS['fix-a-cve'].cues;
+    const intro = { chat: 0, phase: 'reveal', n: 0 } as const;
+    expect(stepBeat(story, intro, 1, cues)).toEqual(seekBeat(story, 0, 0, cues));
+    expect(stepBeat(story, intro, -1, cues)).toEqual(seekBeat(story, 0, cues.length - 1, cues));
   });
 
   it('steps across chats in a tour and wraps; from the unlock, next is the first question', () => {
@@ -343,11 +359,15 @@ describe('the hero pace (round 3)', () => {
     }
   });
 
-  it('holds each answer 2.5 to 3 s, stretched to 4.5 s for a chat with a result', () => {
+  it('holds each answer 2.5 to 3 s, stretched for a chat with a result to its reading time', () => {
     const holdOf = (p: LivePlan, chat: number) =>
       delayOf({ chat, phase: 'reveal', n: (p.frames[chat]?.length ?? 1) - 1 }, p);
-    // 1.5 s of the last caption, then the 3 s result (intent.ts).
-    expect(plan.frames.map((_, chat) => holdOf(plan, chat))).toEqual(plan.frames.map(() => 4500));
+    // 1.5 s of the last caption, then the result: 3 s, or its reading time when longer (intent.ts resultMsOf).
+    for (const [chat] of plan.frames.entries()) {
+      const result = plan.resultMs?.[chat] ?? 0;
+      expect(result).toBeGreaterThanOrEqual(3000);
+      expect(holdOf(plan, chat)).toBe(result + 1500);
+    }
     const plain = planOf(sampleChats.map(({ messages }) => ({ messages })));
     for (const [chat] of plain.frames.entries()) {
       expect(holdOf(plain, chat)).toBeGreaterThanOrEqual(2500);

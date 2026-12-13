@@ -3024,7 +3024,7 @@
           "steps": [
             {
               "title": "Run",
-              "description": "A developer runs one command. No tickets to file. No approvals to wait on.",
+              "description": "A developer runs one command. No tickets to file; only risky steps ask for a passkey.",
               "icon": "terminal"
             },
             {
@@ -5274,16 +5274,6 @@
             {
               "traditional": "Kubernetes DR drill: keep a second cluster in sync, then hope",
               "rediacc": "Fork the whole cluster in about 85 seconds while the parent keeps serving, and run the drill on the copy"
-            }
-          ]
-        },
-        "proof": {
-          "items": [
-            {
-              "value": "~85 s",
-              "label": "Time to fork a whole running single-node Kubernetes cluster. The parent kept serving: 99.96% of health checks answered.",
-              "methodLabel": "Measured in the KVM test lab. Read the method.",
-              "methodologyHref": "/blog/fork-a-running-kubernetes-cluster"
             }
           ]
         },
@@ -8755,7 +8745,7 @@
       }
     },
     "captions": {
-      "progress": "{{current}} of {{total}}",
+      "progress": "Step {{current}} of {{total}}",
       "hero": {
         "ask": "Ask in plain words",
         "run": "Runs one rdc command",
@@ -8765,7 +8755,7 @@
       "fork": {
         "source": "billing-api keeps running untouched",
         "shared": "Fork shares the same disk blocks",
-        "reflink": "2 GiB copied in 64 ms",
+        "reflink": "Copied in 64 ms, finishing setup",
         "diverge": "Only fork changes take space"
       },
       "backup": {
@@ -8875,7 +8865,7 @@
       "why": "Why"
     },
     "constellation": {
-      "alsoWhen": "Also when",
+      "alsoWhen": "Also useful when",
       "readFull": "Read the full solution",
       "close": "Close the chat",
       "replay": "Replay",
@@ -8926,22 +8916,22 @@
       "heading": "Measured, not promised",
       "fork": {
         "value": "64 ms",
-        "label": "Reflink copy of a 2 GiB repo",
+        "label": "2 GiB repo copy",
         "source": "Fork tutorial"
       },
       "migration": {
         "value": "20.5 s",
-        "label": "Live migration downtime, 2 GiB repo",
+        "label": "2 GiB live move downtime",
         "source": "Migration tutorial"
       },
       "delta": {
         "value": "4.2 s",
-        "label": "Final 23.1 MB delta during that migration",
+        "label": "Final 23.1 MB sync",
         "source": "Migration tutorial"
       },
       "cluster": {
         "value": "99.96%",
-        "label": "Parent health checks answered during a cluster fork",
+        "label": "Health checks answered mid-fork",
         "source": "Field notes"
       }
     },

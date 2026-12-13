@@ -47,8 +47,10 @@ const { t } = createTranslator(lang);
     padding: 0 var(--space-12) var(--space-16);
   }
 
+  /* About 760px wide, the window as tall as its 16:9 poster plus the header (F5 review, item 8: at 960px the
+     poster's own white ground read as a tall empty area). */
   .sp-home-video-inner {
-    max-width: 60rem;
+    max-width: 760px;
     margin: 0 auto;
   }
 
@@ -62,6 +64,8 @@ const { t } = createTranslator(lang);
   }
 
   .sp-home-video-inner :global(.sp-home-video-frame .video-player-mount) {
+    aspect-ratio: 16 / 9;
+    max-width: none;
     border-radius: 0;
   }
 

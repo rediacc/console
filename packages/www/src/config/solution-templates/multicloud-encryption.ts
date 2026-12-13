@@ -52,7 +52,9 @@ export const overrides: Record<string, SolutionTemplateOverride> = {
         recent: { key: 'failoverDrill', en: 'Run a restore drill on a standby' },
       },
     },
-    sections: SECTIONS_WITH_PROOF,
+    // No proof band (F5 review, item 6): the measured number is a Kubernetes cluster fork, not this page's
+    // restore drill, and no restore-drill number has a source yet.
+    sections: SECTIONS,
   },
   'kubernetes-cluster-mobility': {
     template: {

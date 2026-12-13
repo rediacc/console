@@ -4,6 +4,7 @@ import { heroChats, homeChats, sampleChats } from '../../../data/sample-chats';
 import {
   captionOf,
   delayOf,
+  firstRowFrameOf,
   type LivePlan,
   type LiveState,
   nextState,
@@ -117,7 +118,8 @@ describe('sceneSegment: elapsed over duration', () => {
     const q = tour.questions[0]?.length ?? 0;
     const states: LiveState[] = [];
     for (let at = start; captionOf(at, tour) === 0; at = nextState(at, tour)) states.push(at);
-    expect(states).toHaveLength(q + 1);
+    // The typing states, then the sent question until the first command row (the "Ask" caption stays).
+    expect(states).toHaveLength(q + 1 + firstRowFrameOf(tour.frames[0] ?? []));
     const total = states.reduce((sum, s) => sum + delayOf(s, tour), 0);
     const third = states[3] as LiveState;
     const elapsed = states.slice(0, 3).reduce((sum, s) => sum + delayOf(s, tour), 0);
@@ -145,8 +147,8 @@ describe('sceneStartOf: reset', () => {
   });
 
   it('restarts on a new scene and on a chat switch', () => {
-    const sent: LiveState = { chat: 0, phase: 'reveal', n: 0 };
-    expect(sceneStartOf(typing, typed, sent, tour, undefined, false)).toBe(sent);
+    const row: LiveState = { chat: 0, phase: 'reveal', n: firstRowFrameOf(tour.frames[0] ?? []) };
+    expect(sceneStartOf(typing, typed, row, tour, undefined, false)).toBe(row);
     const other: LiveState = { chat: 1, phase: 'typing', n: 1 };
     expect(sceneStartOf(typing, typed, other, tour, undefined, false)).toBe(other);
   });

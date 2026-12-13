@@ -23,8 +23,12 @@ export const INTENT_TIMING = {
   pauseMs: 1400,
   /** The fade out on send, as the user bubble appears. */
   toBubbleMs: 250,
-  /** The result caption: the last part of a chat. */
+  /** The result caption: the last part of a chat, at least (a longer result holds its reading time, resultMsOf). */
   resultMs: 3000,
+  /** Reading time per word of the result line (and a line read with it), about 215 words a minute. */
+  perWord: 280,
+  /** A glance before the words of the result line start to count. */
+  resultBaseMs: 1000,
   /** The finished chat's own last caption reads at least this long before the result replaces it. */
   captionBeforeResultMs: 1500,
 } as const;
@@ -41,15 +45,34 @@ export function typeStartOf(typeStartMs: number, hasIntent: boolean): number {
   return Math.max(typeStartMs, INTENT_TIMING.fadeInMs + INTENT_TIMING.pauseMs);
 }
 
-/** A finished chat's hold: long enough for its last caption and then the result's 3 s. */
-export function finalHoldOf(holdMs: number, hasIntent: boolean): number {
-  if (!hasIntent) return holdMs;
-  return Math.max(holdMs, INTENT_TIMING.resultMs + INTENT_TIMING.captionBeforeResultMs);
+const wordCount = (text: string): number => text.split(/\s+/).filter(Boolean).length;
+
+/**
+ * How long a chat's result shows (F5 review, item 4: a long result left before it could be read): its reading
+ * time, never less than `leastMs` (3 s by default; the constellation's player holds its result and its "Also
+ * useful when" line 6 s). `texts` are every line read in that time.
+ */
+export function resultMsOf(
+  texts: readonly (string | undefined)[],
+  leastMs: number = INTENT_TIMING.resultMs
+): number {
+  const words = texts.reduce((sum, text) => sum + wordCount(text ?? ''), 0);
+  return Math.max(leastMs, INTENT_TIMING.resultBaseMs + words * INTENT_TIMING.perWord);
 }
 
-/** How far into the finished chat's hold the result replaces the caption: its last 3 s. */
-export function resultDelayOf(holdMs: number): number {
-  return Math.max(0, holdMs - INTENT_TIMING.resultMs);
+/** A finished chat's hold: long enough for its last caption and then the result's time (3 s by default). */
+export function finalHoldOf(
+  holdMs: number,
+  hasIntent: boolean,
+  resultMs: number = INTENT_TIMING.resultMs
+): number {
+  if (!hasIntent) return holdMs;
+  return Math.max(holdMs, resultMs + INTENT_TIMING.captionBeforeResultMs);
+}
+
+/** How far into the finished chat's hold the result replaces the caption: its last `resultMs` (3 s by default). */
+export function resultDelayOf(holdMs: number, resultMs: number = INTENT_TIMING.resultMs): number {
+  return Math.max(0, holdMs - resultMs);
 }
 
 export type CloudMode = 'cloud' | 'static' | 'caption';
@@ -101,6 +124,20 @@ export function worryOf(
   const pool = [intent.worry, ...(intent.alternates ?? [])];
   if (!manual || pool.length === 1) return intent.worry;
   return pool[replay % pool.length] ?? intent.worry;
+}
+
+/**
+ * A line that continues a lead into one sentence (F5 review, item 3: "Also when · A new site ..." read as a
+ * fragment): "Also useful when" + "a new site is ready and the old one closes." The first letter drops to lower
+ * case unless the first word is "I" or an acronym ("AI"); a closing full stop is added when the line has none.
+ */
+export function continuedLine(text: string): string {
+  const trimmed = text.trim();
+  if (!trimmed) return trimmed;
+  const first = trimmed.split(/\s+/)[0] ?? '';
+  const keep = first === 'I' || first.startsWith("I'") || /^[A-Z]{2,}/.test(first);
+  const head = keep ? trimmed : trimmed.charAt(0).toLowerCase() + trimmed.slice(1);
+  return /[.!?]$/.test(head) ? head : `${head}.`;
 }
 
 /** The words of the caption line's two leads (keys `visual.intent.*`). */

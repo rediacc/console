@@ -183,10 +183,18 @@
   display: flex;
   gap: var(--space-2);
   margin: 0;
-  padding: 0 0 var(--space-2);
+  /* Room past the last chip, so it scrolls clear of the fade. */
+  padding: 0 var(--space-8) var(--space-2) 0;
   overflow-x: auto;
   list-style: none;
   scrollbar-width: thin;
+  /* The row fades out at its trailing edge: more chips scroll in from there (F5 review, item 9). */
+  mask-image: linear-gradient(to right, black calc(100% - var(--space-8)), transparent);
+}
+
+[dir='rtl'] .st-chips__list {
+  padding: 0 0 var(--space-2) var(--space-8);
+  mask-image: linear-gradient(to left, black calc(100% - var(--space-8)), transparent);
 }
 
 .st-chips .st-chips__chip {
@@ -335,6 +343,12 @@
 
   .st-chat {
     padding: var(--space-5) var(--space-4) var(--space-4);
+  }
+
+  /* The full-screen button sits in the frame's top corner: the user's bubble keeps clear of it (F5 review,
+     item 9: its "User" label was clipped). */
+  .st-stage [data-role='user'] {
+    margin-inline-end: 36px;
   }
 }
 

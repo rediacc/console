@@ -117,10 +117,11 @@ describe('step captions', () => {
   it('reads as a numbered progress line', () => {
     const captions = captionsOf((_key, fallback) => fallback ?? '', 'fork');
     expect(progressOf(captions, 1)).toEqual({
-      count: '2 of 4',
+      count: 'Step 2 of 4',
       text: 'Fork shares the same disk blocks',
     });
-    expect(progressOf(captions, 99).count).toBe('4 of 4');
+    expect(progressOf(captions, 99).count).toBe('Step 4 of 4');
+    expect(captions.intro).toBe('Ask in plain words');
     expect(captions.nav.chat).toBe('Chat {{current}} of {{total}}');
   });
 });

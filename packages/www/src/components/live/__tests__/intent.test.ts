@@ -3,12 +3,14 @@ import { homeChats } from '../../../data/sample-chats';
 import {
   CLOUD_MIN_CANVAS,
   cloudModeOf,
+  continuedLine,
   FIGURE_SMALL_CANVAS,
   figureSizeOf,
   finalHoldOf,
   INTENT_TIMING,
   leadOf,
   resultDelayOf,
+  resultMsOf,
   typeStartOf,
   worryOf,
 } from '../intent';
@@ -196,5 +198,42 @@ describe('where the worry and the result show', () => {
     expect([0, 1, 2, 3].map((n) => worryOf(intent, n))).toEqual(['a', 'a', 'a', 'a']);
     expect([0, 1, 2, 3].map((n) => worryOf(intent, n, true))).toEqual(['a', 'b', 'c', 'a']);
     expect(worryOf({ worry: 'a' }, 3, true)).toBe('a');
+  });
+
+  it('holds a long result for its reading time, never under its least (F5 review, items 3 and 4)', () => {
+    expect(resultMsOf(['Done'])).toBe(INTENT_TIMING.resultMs);
+    const long = 'word '.repeat(20);
+    expect(resultMsOf([long])).toBe(INTENT_TIMING.resultBaseMs + 20 * INTENT_TIMING.perWord);
+    expect(resultMsOf(['Done'], 6000)).toBe(6000);
+    expect(resultMsOf([long, long], 6000)).toBe(
+      INTENT_TIMING.resultBaseMs + 40 * INTENT_TIMING.perWord
+    );
+    expect(finalHoldOf(2500, true, 6000)).toBe(6000 + INTENT_TIMING.captionBeforeResultMs);
+    expect(resultDelayOf(7500, 6000)).toBe(1500);
+  });
+
+  it("holds the constellation player's result and its also-when line at least 6 s", () => {
+    const chat = homeChats.find((c) => c.intent);
+    if (!chat?.intent) throw new Error('no chat with an intent');
+    const withAlso = { ...chat, intent: { ...chat.intent, alsoWhen: 'A server is being retired' } };
+    const plan = planOf([withAlso], true, false, { leastMs: 6000, withAlsoWhen: true });
+    const last = (plan.frames[0]?.length ?? 1) - 1;
+    const hold = delayOf({ chat: 0, phase: 'reveal', n: last }, plan);
+    const result = plan.resultMs?.[0] ?? 0;
+    expect(result).toBeGreaterThanOrEqual(6000);
+    expect(hold - resultDelayOf(hold, result)).toBe(result);
+  });
+
+  it('reads the also-when line as one sentence after its label', () => {
+    expect(continuedLine('A new site is ready and the old one closes')).toBe(
+      'a new site is ready and the old one closes.'
+    );
+    expect(continuedLine("I need yesterday's data next to today's")).toBe(
+      "I need yesterday's data next to today's."
+    );
+    expect(continuedLine('AI agents ran commands.')).toBe('AI agents ran commands.');
+    expect(continuedLine('An AI agent ran commands on my behalf')).toBe(
+      'an AI agent ran commands on my behalf.'
+    );
   });
 });

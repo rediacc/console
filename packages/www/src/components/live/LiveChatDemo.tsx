@@ -61,7 +61,7 @@ import type { ChatHost } from './chat-host';
 import { useFollowNewest } from './chat-scroll';
 import { useChatSwitch } from './chat-switch';
 import { useIntent } from './IntentCloud';
-import type { IntentLabels } from './intent';
+import { continuedLine, type IntentLabels } from './intent';
 import {
   beatsOf,
   captionOf,
@@ -75,7 +75,9 @@ import {
   type LiveView,
   nextState,
   planOf,
+  type ResultPace,
   reducedState,
+  resultMsAt,
   seekBeat,
   stepBeat,
   viewOf,
@@ -150,6 +152,8 @@ export interface LiveChatDemoProps {
    * (ConstellationPlayer.tsx). Its room is kept while hidden, so nothing moves when it appears.
    */
   resultNote?: { label: string; text: string };
+  /** How long each chat's result holds at the end (live-sequence.ts planOf); 3 s or its reading time by default. */
+  resultPace?: ResultPace;
 }
 
 export interface ChatNotes {
@@ -198,7 +202,10 @@ function SummaryCard({ title, lines }: { title: string; lines: readonly string[]
   );
 }
 
-/** The line after the result (`resultNote`): hidden, its room kept, until the result shows. */
+/**
+ * The line after the result (`resultNote`), one sentence: "Also useful when a new site is ready." Hidden, its
+ * room kept, until the result shows.
+ */
 function ResultNote({ note, shown }: { note: { label: string; text: string }; shown: boolean }) {
   return (
     <p
@@ -206,9 +213,8 @@ function ResultNote({ note, shown }: { note: { label: string; text: string }; sh
       data-shown={shown ? 'true' : 'false'}
       aria-hidden={shown ? undefined : true}
     >
-      <span className="lv-caption__count">{note.label}</span>
-      <span className="lv-caption__sep">·</span>
-      <span>{note.text}</span>
+      <span className="lv-caption__count">{note.label}</span>{' '}
+      <span>{continuedLine(note.text)}</span>
     </p>
   );
 }
@@ -334,6 +340,8 @@ function DemoNav({
     }
     go(stepBeat(plan, state, delta, cues));
   };
+  // Before the first caption: the unlock's line, or the intro line while the worry and the question show.
+  const introLine = state.phase === 'unlock' ? unlockCaption : (captions.intro ?? '');
   const prefix =
     host?.prefix ??
     (plan.story
@@ -346,8 +354,8 @@ function DemoNav({
         index={index}
         playing={play.auto}
         noToggle={reduced}
-        prefix={index < 0 ? undefined : prefix}
-        line={index < 0 ? unlockCaption : undefined}
+        prefix={state.phase === 'unlock' ? undefined : prefix}
+        line={index < 0 ? introLine : undefined}
         tag={plan.story ? undefined : tag}
         lead={lead}
         ring={reduced ? undefined : ring}
@@ -573,6 +581,7 @@ function useChatIntent({
     typing: state.phase === 'typing',
     final: holding || state.phase === 'fade',
     holdMs: holding ? delayOf(state, plan) : 0,
+    resultMs: resultMsAt(plan, state.chat),
     playing,
     reduced,
   });
@@ -601,11 +610,15 @@ export function LiveChat({
   notes,
   intentLabels,
   resultNote,
+  resultPace,
   host,
 }: Omit<LiveChatDemoProps, 'lang' | 'resources'> & { host?: ChatHost }) {
   const [playKey, setPlayKey] = useState(0);
   const { pair, chats, runs } = useFilledChats(templates, templateRuns, playKey);
-  const plan = useMemo(() => planOf(chats, story, unlock), [chats, story, unlock]);
+  const plan = useMemo(
+    () => planOf(chats, story, unlock, resultPace),
+    [chats, story, unlock, resultPace]
+  );
   const firstCalls = useMemo(() => chats.map((chat) => firstCallIdOf(chat.messages)), [chats]);
 
   const rootRef = useRef<HTMLDivElement>(null);

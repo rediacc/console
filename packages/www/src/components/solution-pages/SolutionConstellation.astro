@@ -261,7 +261,8 @@ const popTitleId = `cx-pop-t-${preset}-${currentSlug ?? slugs.length}`;
               data-track="cta_click"
               data-track-label="constellation-all-solutions"
             >
-              {centreText}
+              <span>{centreText}</span>
+              <span aria-hidden="true">→</span>
             </a>
           )
         }
@@ -460,11 +461,16 @@ const popTitleId = `cx-pop-t-${preset}-${currentSlug ?? slugs.length}`;
     color: var(--cx-muted);
     max-width: 440px;
   }
+  /* The map's way to every solution reads as a link with an arrow (F5 review, item 3). */
   a.cx-centre--link {
-    color: var(--cx-ink);
+    gap: 6px;
+    color: var(--color-brand-primary);
     font-weight: 600;
     text-decoration: none;
     text-underline-offset: 4px;
+  }
+  .cx--on-dark a.cx-centre--link {
+    color: var(--cx-ink);
   }
   a.cx-centre--link:hover {
     text-decoration: underline;
@@ -493,8 +499,15 @@ const popTitleId = `cx-pop-t-${preset}-${currentSlug ?? slugs.length}`;
     text-decoration: none;
     font-size: var(--font-size-sm);
   }
+  /* The page's own node: bold, its dot filled larger with a ring (F5 review, item 3). */
   .cx-n--current {
-    color: var(--cx-muted);
+    color: var(--cx-ink);
+    font-weight: 600;
+  }
+  .cx-n--current .cx-dot {
+    width: 10px;
+    height: 10px;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--cx-cat, var(--cx-ink)) 30%, transparent);
   }
   .cx-dot {
     flex: none;
@@ -636,7 +649,8 @@ const popTitleId = `cx-pop-t-${preset}-${currentSlug ?? slugs.length}`;
       transition: color 0.2s ease;
     }
     .cx--geo .cx-nav .cx-n:hover .cx-lbl,
-    .cx--geo .cx-nav .cx-n:focus-visible .cx-lbl {
+    .cx--geo .cx-nav .cx-n:focus-visible .cx-lbl,
+    .cx--geo .cx-nav .cx-n--current .cx-lbl {
       color: var(--cx-ink);
     }
     .cx--geo .cx-nav .cx-n--current .cx-dot {
@@ -707,7 +721,7 @@ const popTitleId = `cx-pop-t-${preset}-${currentSlug ?? slugs.length}`;
     }
     .cx--geo .cx-player {
       position: sticky;
-      top: 88px;
+      top: calc(var(--nav-top-offset, 57px) + var(--space-4, 16px));
       margin: 0;
     }
     .cx--geo .cx-nav .cx-n[aria-expanded='true'] .cx-lbl {
@@ -821,8 +835,14 @@ const popTitleId = `cx-pop-t-${preset}-${currentSlug ?? slugs.length}`;
       },
       focusPlayer: () => {
         slot.querySelector<HTMLElement>('[data-cxp-heading]')?.focus({ preventScroll: true });
-        if (!root.classList.contains('cx--playing'))
-          slot.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
+        // The whole panel below the fixed site header (F5 review, item 3: its top and the command hid under
+        // it). html's scroll-padding-top carries the header's height, so a start alignment clears it. Beside
+        // the stage the panel is sticky: the row it sits in is what scrolls.
+        const top = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+        const box = slot.getBoundingClientRect();
+        if (box.top >= top && box.bottom <= window.innerHeight) return;
+        const target = root.classList.contains('cx--playing') ? body : slot;
+        target.scrollIntoView({ block: 'start', behavior: reduced() ? 'auto' : 'smooth' });
       },
       focusNode: (slug) => nodeOf(slug)?.focus(),
       navigate: (href) => window.location.assign(href),
