@@ -46,7 +46,6 @@
     "components/ai/chat/FormCard.tsx:arbitrary:max-h-[60vh]",
     "components/ai/chat/SessionRunsPanel.tsx:palette:bg-emerald-500",
     "components/ai/chat/SessionRunsPanel.tsx:palette:bg-sky-500",
-    "components/ai/chat/UserRunCard.tsx:arbitrary:max-w-[85%]",
     "components/ai/drawer/AiPanel.tsx:arbitrary:sm:w-[28rem]",
     "components/ai/feedback/ContextNoteCard.tsx:arbitrary:max-w-[calc(100vw-2rem)]",
     "components/ai/feedback/ContextNoteCard.tsx:arbitrary:w-[26rem]",
