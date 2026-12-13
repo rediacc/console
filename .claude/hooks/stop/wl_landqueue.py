@@ -88,9 +88,7 @@ def _queued(lq, common):
 def queue_view(common):
     """`(queued ids, {deferred id: entry})` of the land queue under the git common dir `common`."""
     lq = _land_queue()
-    return _queued(lq, common), {
-        _lease_id(k): v for k, v in lq.deferred_leases(common).items()
-    }
+    return _queued(lq, common), {_lease_id(k): v for k, v in lq.deferred_leases(common).items()}
 
 
 def check(got, common):
@@ -123,7 +121,7 @@ def queued_alive(common):
 
 
 def live_entries(common):
-    """`({lease id: (entry number, state)}, drainer alive)` under the git common dir `common`: every lease of an entry whose batch has not run yet or still runs (pending, or running with no `batch` event, the reading of `queued_ids`), each with the first such entry that lists it, and whether a drainer holds its lock now. A lease the queue set aside (`set_aside_ids`: its latest event is a `deferred` one) is not listed even while an entry that still names it is open, since a fresh `--queue` may take it. Keys are the ids the entries carry; the main checkout's 6677107567 additionally reduces a path-enqueued id through `_lease_id`, which a tree refreshed past it carries and this one does not yet. One fold of the queue log."""
+    """`({lease id: (entry number, state)}, drainer alive)` under the git common dir `common`: every lease of an entry whose batch has not run yet or still runs (pending, or running with no `batch` event, the reading of `queued_ids`), each with the first such entry that lists it, and whether a drainer holds its lock now. A lease the queue set aside (`set_aside_ids`: its latest event is a `deferred` one) is not listed even while an entry that still names it is open, since a fresh `--queue` may take it. Keys are lease ids: a path-enqueued id is reduced through `_lease_id`, on both the entries and the set-aside ids, before they are compared. One fold of the queue log."""
     lq = _land_queue()
     out: dict[str, tuple] = {}
     aside = {_lease_id(i) for i in lq.set_aside_ids(common)}
