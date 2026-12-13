@@ -2767,12 +2767,13 @@ VACUOUS_OUT = (
 )
 
 
-def test_a_vacuous_floor_lands_the_lease_and_the_log_says_vacuous(common, tmp_path):
+def test_a_vacuous_floor_defers_the_lease_and_names_its_own_acceptance_check(common, tmp_path):
     runs = _floor_case(common, tmp_path, lambda _tree: (1, VACUOUS_OUT), TipRuns(()))
-    assert runs.calls == [["a-1"]], "the lease reaches the batch"
-    assert lq.deferred_leases(common) == {}
-    text = lq.log_path(common, 1).read_text(encoding="utf-8")
-    assert "floor: vacuous: lease a-1 no step maps to the changed files" in text
+    assert runs.calls == [], "a floor that verified nothing lands nothing"
+    why = lq.deferred_leases(common)["a-1"]["why"]
+    assert "floor vacuous: no step maps to the changed files" in why
+    assert "acceptance check" in why
+    assert "AG-1" in why, "the author agent is named"
 
 
 def test_control_a_floor_with_a_red_step_and_a_vacuous_line_is_still_deferred(common, tmp_path):
@@ -3169,3 +3170,56 @@ def test_the_queued_floor_hands_verify_changed_its_own_deadline(monkeypatch, tmp
     deadline = int(argv[argv.index("--timeout") + 1])
     assert deadline == lq.FLOOR_DEADLINE
     assert 600 < deadline < seen["timeout"]
+
+
+def _rebasing_tree(common, tmp_path, lease_id, repo="."):
+    """A lease record whose `repo` is a real git repo with `rebase-merge` under its git dir."""
+    tree = tmp_path / "trees" / lease_id
+    (tree / repo).mkdir(parents=True)
+    subprocess.run(["git", "init", "-q", str(tree / repo)], check=True)
+    (tree / repo / ".git" / "rebase-merge").mkdir()
+    record_dir = common / lq.RECORD_DIR
+    record_dir.mkdir(exist_ok=True)
+    (record_dir / ("%s.json" % lease_id)).write_text(
+        json.dumps({"path": str(tree), "base": {repo: "0" * 40}}), encoding="utf-8"
+    )
+
+
+def _enqueue_plain(common, lease_id):
+    return lq.enqueue(
+        common,
+        [lease_id],
+        "me",
+        None,
+        spawn=lambda _c: None,
+        empty=lambda _c, _i: [],
+        trailers=lambda _c, _i: [],
+    )
+
+
+@pytest.mark.parametrize("repo", [".", "private/sub"])
+def test_a_lease_with_a_rebase_in_progress_is_refused_in_the_console_or_a_submodule(
+    common, tmp_path, repo
+):
+    _rebasing_tree(common, tmp_path, "r-1", repo)
+    with pytest.raises(lq.QueueRefusedError, match="r-1 has a rebase in progress"):
+        _enqueue_plain(common, "r-1")
+    assert lq.fold(common) == {}, "nothing was queued"
+
+
+def test_control_a_lease_without_a_rebase_is_queued(common, tmp_path):
+    tree = _lease_record(common, tmp_path, "c-1")
+    subprocess.run(["git", "init", "-q", str(tree)], check=True)
+    assert _enqueue_plain(common, "c-1") == 1
+
+
+def test_a_lease_deferred_under_a_later_entry_does_not_count_as_running_in_its_own(
+    common, monkeypatch
+):
+    """Lease 1494's shape: entry 1 lists the lease, entry 2 (another batch) set it aside."""
+    lq.enqueue(common, ["a-1"], "one", None, spawn=lambda _c: None)
+    lq._append(common, {"event": "start", "n": 1, "at": "t"})
+    lq.enqueue(common, ["b-1"], "one", None, spawn=lambda _c: None)
+    lq._append(common, {"event": "deferred", "n": 2, "id": "a-1", "why": "floor red", "at": "t"})
+    monkeypatch.setattr(lq, "_drainer_alive", lambda _c: True)
+    assert lq.enqueue(common, ["a-1"], "one", None, spawn=lambda _c: None) == 3

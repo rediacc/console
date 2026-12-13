@@ -351,6 +351,31 @@ def empty_leases(common, ids):
     return empty
 
 
+def rebasing_leases(common, ids):
+    """`{lease id: repo}` of the leases among `ids` whose tree, in the console or a submodule of its record, has a rebase in progress (`rebase-merge` or `rebase-apply` under the git dir): its HEAD is mid-rebase, so what the batch would pick is not the lease's work. A lease with no record or tree, or a directory git cannot read, is not named here (the batch refuses a missing lease by name)."""
+    found_in = {}
+    for lease_id in ids:
+        found = lease_tree_bases(common, lease_id)
+        if found is None or not found[0].is_dir():
+            continue
+        tree, bases = found
+        for repo in sorted(bases):
+            for marker in ("rebase-merge", "rebase-apply"):
+                out = git_bounded.run(
+                    ["git", "-C", str(tree / repo), "rev-parse", "--git-path", marker],
+                    capture_output=True,
+                    text=True,
+                )
+                if out.returncode != 0 or not out.stdout.strip():
+                    continue
+                where = pathlib.Path(out.stdout.strip())
+                if not where.is_absolute():
+                    where = tree / repo / where
+                if where.is_dir():
+                    found_in.setdefault(lease_id, repo)
+    return found_in
+
+
 def _git_names(cwd, *args):
     """The path lines `git -C <cwd> <args>` prints, as a set; RuntimeError names a failed git."""
     out = git_bounded.run(["git", "-C", str(cwd), *args], capture_output=True, text=True)
@@ -665,8 +690,10 @@ def set_aside_ids(common, entries=None):
         return set()
     found = set()
     for ev in _events(common):
-        if ev.get("event") == "deferred" and ev.get("n") in running and ev.get("id") in held:
-            found.add(ev["id"])
+        if ev.get("event") == "enqueue":
+            found.difference_update(ev.get("ids") or ())  # queued again after an older deferral
+        elif ev.get("event") == "deferred" and ev.get("id") in held:
+            found.add(ev["id"])  # under any entry: a later batch that merged this one may defer it (lease 1494)
     for n in running:
         try:
             text = log_path(common, n).read_text(encoding="utf-8", errors="replace")
@@ -873,8 +900,9 @@ def enqueue(
     resolved=None,
     empty=None,
     keep=False,
+    rebasing=None,
 ):
-    """Append one entry and start a drainer when none runs; returns its number. `repair` is the `--repair` area; `trailers(common, ids)` reads the leases' `Land-Repair:` areas (default `lease_repair_trailers`); `resolved(common, ids, me, root)` is the hand-resolution refusal (default `resolved_review_refusal`), and `shared(common, ids, root)` the shared-path warning lines (default `shared_path_warnings`), printed once the entry is queued. `empty(common, ids)` names the leases holding no unlanded commit (default `empty_leases`); one refuses the enqueue."""
+    """Append one entry and start a drainer when none runs; returns its number. `repair` is the `--repair` area; `trailers(common, ids)` reads the leases' `Land-Repair:` areas (default `lease_repair_trailers`); `resolved(common, ids, me, root)` is the hand-resolution refusal (default `resolved_review_refusal`), and `shared(common, ids, root)` the shared-path warning lines (default `shared_path_warnings`), printed once the entry is queued. `empty(common, ids)` names the leases holding no unlanded commit (default `empty_leases`); one refuses the enqueue. `rebasing(common, ids)` names the leases with a rebase in progress (default `rebasing_leases`); one refuses the enqueue too."""
     common = pathlib.Path(common)
     root = queue_root(common)
     if then:
@@ -906,6 +934,18 @@ def enqueue(
         raise QueueRefusedError(
             "lease %s holds no commit beyond the live branch, so nothing was queued: commit in the lease first"
             % ", ".join(nothing)
+        )
+    stopped = (rebasing_leases if rebasing is None else rebasing)(common, ids)
+    if stopped:
+        raise QueueRefusedError(
+            "lease %s has a rebase in progress (%s), so nothing was queued: finish it with `worktree refresh <id> --resolve`, or drop it with `--abort`"
+            % (
+                ", ".join(sorted(stopped)),
+                ", ".join(
+                    "%s in %s" % (i, "the console" if r == "." else r)
+                    for i, r in sorted(stopped.items())
+                ),
+            )
         )
     try:
         repairs = set((trailers or lease_repair_trailers)(common, ids))
@@ -1136,7 +1176,7 @@ def tip_verdicts(root, ids, run_tip):
 
 
 def floor_vacuous(rc, out):
-    """The reason verify-changed gave when its floor ran zero steps, else None. A vacuous floor (rc=1, the `verify: VACUOUS:` line, no step line) checked nothing, so it is no red: the lease lands and the log says so."""
+    """The reason verify-changed gave when its floor ran zero steps, else None. A vacuous floor (rc=1, the `verify: VACUOUS:` line, no step line) checked nothing, so it cannot pass a lease: `floor_reds` defers it until the lease's own acceptance check has run."""
     if rc != 1:
         return None
     found = FLOOR_VACUOUS_RE.search(out or "")
@@ -1226,9 +1266,11 @@ def floor_reds(common, n, entry, run_floor, path, run_tip=None):
             continue
         vacuous = floor_vacuous(rc, out)
         if vacuous is not None:
-            known_lines.append(
-                "floor: vacuous: lease %s %s; nothing was verified, not deferred\n"
-                % (lease_id, vacuous)
+            # A floor that ran no step verified nothing, so it cannot vouch for the lease: the lease waits for its own acceptance check instead of landing unverified (review 8ad4bc29.1).
+            author = lease_author(common, lease_id)
+            reds[lease_id] = (
+                "floor vacuous: %s; nothing was verified, so run the lease's own acceptance check (the plan box's accept command) in its tree, then queue it again%s"
+                % (vacuous, "; resume author agent %s" % author if author else "")
             )
             continue
         new, compared = floor_compare(entry.get("root") or ".", rc, out, run_tip)
