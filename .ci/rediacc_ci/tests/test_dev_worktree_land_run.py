@@ -2112,6 +2112,11 @@ def test_batch_a_new_red_names_its_lease_without_a_bisect_and_the_other_two_tick
     assert made[0][1].ran == FULL, lines
     assert made[1][1].ran == [], "the red lease is neither ticked, reviewed nor collected"
     assert made[2][1].ran == FULL, lines
+    judged = [line for line in lines if line.startswith("step judge ") and " rc=" in line]
+    assert judged == ["step judge l1 rc=0 0s", "step judge l3 rc=0 0s"], (
+        "the judge is withheld for the red lease: %s" % lines
+    )
+    assert not made[1][1].accepts_seen, "the red lease's judge is never handed accepts"
     reds = [line for line in lines if line.startswith("red: lease ")]
     assert len(reds) == 1, lines
     assert reds[0].startswith("red: lease l2: new red: g:f2.txt"), reds
@@ -7535,10 +7540,8 @@ def test_bb6_a_batch_judges_each_green_lease_with_the_batch_accepts(repo, tmp_pa
     assert not any(line.startswith("step ticks") for line in lines), "the direct tick is gone"
     assert all(m[1].accepts_seen for m in made), "each judge is handed the accept results"
     for _item, calls, _sha in made:
-        for seen in calls.accepts_seen:
-            assert all(
-                {"command", "rc", "sig", "plan"} <= set(row) and row["rc"] == 0 for row in seen
-            ), "the judge is handed the accept rows of the landing, each green: %s" % seen
+        # The fixtures serve no box, so the landing ran no accept command: each judge is called exactly once, with exactly the (empty) rows of its own landing.
+        assert calls.accepts_seen == [[]], calls.accepts_seen
 
 
 def test_bb6_no_stop_or_recover_line_sends_the_operator_to_the_direct_tick():
@@ -7554,13 +7557,24 @@ def test_bb6_no_stop_or_recover_line_sends_the_operator_to_the_direct_tick():
     stop = next(line for line in emitted if line.startswith("stop: "))
     assert "--ticks --run" not in stop, stop
     assert "land <id> --all --me <me>" in stop, stop
-    source = pathlib.Path(run.__file__).read_text()
+    tree = ast.parse(pathlib.Path(run.__file__).read_text())
+    docstrings = {
+        id(node.body[0].value)
+        for node in ast.walk(tree)
+        if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef))
+        and node.body
+        and isinstance(node.body[0], ast.Expr)
+        and isinstance(node.body[0].value, ast.Constant)
+    }
     emitting = [
-        line
-        for line in source.splitlines()
-        if "--ticks --run" in line and line.lstrip().startswith(('"', "'"))
+        node.lineno
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Constant)
+        and isinstance(node.value, str)
+        and id(node) not in docstrings
+        and "--ticks --run" in node.value
     ]
-    assert emitting == [], emitting
+    assert emitting == [], "string literals naming the direct tick at lines %s" % emitting
 
 
 def test_bb6_a_batch_red_judge_withholds_that_lease_only(repo, tmp_path):

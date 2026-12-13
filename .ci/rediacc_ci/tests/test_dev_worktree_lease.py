@@ -1622,7 +1622,9 @@ def picked_since(root, before):
     return shas.split()
 
 
-def test_land_all_lands_the_lease_step_by_step_and_collects_the_tree(landing, monkeypatch, capsys):
+def test_land_all_lands_the_lease_step_by_step_and_collects_the_tree(
+    landing, monkeypatch, capsys, stub_box_judge
+):
     repo, tree = landing.repo, landing.tree
     lease_commit(tree, "chk.txt", CHECK_TRUE + "Land-Check: test -f chk.txt\n")
     before = {d: spike.must(d, "rev-parse", "HEAD") for d in (repo.root, repo.root / SUB)}
@@ -1638,6 +1640,9 @@ def test_land_all_lands_the_lease_step_by_step_and_collects_the_tree(landing, mo
     assert not tree.exists(), "gc --write of this lease removes the landed tree"
     assert seen["review"] == ["feedface"]
     assert [s[1] for s in seen["after"]] == ["feedface"]
+    # BB6: `_cmd_all` wires the judge to this session and this lease, over the accept rows the landing ran.
+    assert [(me, lease_id) for me, lease_id, _a in stub_box_judge] == [("feedface", LAND_ID)]
+    assert isinstance(stub_box_judge[0][2], list), "the judge is handed the run's accept rows"
     assert not (repo.root / ".git" / "rediacc-land.lock").exists()
     # Review 744ba39c.1: rail 4 runs once, with every landed pick, the submodule's included.
     landed = [sha for d, head in before.items() for sha in picked_since(d, head)]
