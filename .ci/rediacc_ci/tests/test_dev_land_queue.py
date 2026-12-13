@@ -3012,3 +3012,9 @@ def test_a_lease_the_floor_set_aside_can_be_queued_again_while_the_batch_runs(
         gate.set()
         drainer.join(20)
     assert not drainer.is_alive()
+    after = False
+    for ev in lq._events(common):
+        if ev.get("event") == "enqueue" and ev.get("n") == 3:
+            after = True
+        elif after and ev.get("event") == "deferred" and ev.get("id") == "f-2" and ev.get("n") == 1:
+            raise AssertionError("entry 1's end re-listed the re-queued f-2 as deferred: %s" % ev)
