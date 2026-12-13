@@ -1,10 +1,7 @@
 {
   "job cancel": {
     "purpose": "Cancels a running detached job.",
-    "for": [
-      "cancel a job",
-      "stop a detached job"
-    ],
+    "for": ["cancel a job", "stop a detached job"],
     "notFor": [],
     "questions": [
       "cancel a job",
@@ -13,9 +10,7 @@
       "abort a background job",
       "terminate the job"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Cancels a running detached job.",
     "cliOnly": null,
     "sources": [
@@ -32,10 +27,7 @@
   },
   "job dismiss": {
     "purpose": "Gives up on job tickets locally without calling the machine.",
-    "for": [
-      "dismiss a job ticket",
-      "forget a job locally"
-    ],
+    "for": ["dismiss a job ticket", "forget a job locally"],
     "notFor": [],
     "questions": [
       "dismiss a job ticket",
@@ -44,9 +36,7 @@
       "drop a ticket for a job that vanished",
       "clear job tickets from the local side"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Gives up on job tickets locally without calling the machine.",
     "cliOnly": null,
     "sources": [
@@ -63,10 +53,7 @@
   },
   "job gc": {
     "purpose": "Removes finished jobs and their logs.",
-    "for": [
-      "clean up old jobs",
-      "remove finished jobs"
-    ],
+    "for": ["clean up old jobs", "remove finished jobs"],
     "notFor": [],
     "questions": [
       "clean up old jobs",
@@ -75,9 +62,7 @@
       "garbage collect jobs",
       "free space from finished jobs"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Removes finished jobs and their logs.",
     "cliOnly": null,
     "sources": [
@@ -94,10 +79,7 @@
   },
   "job list": {
     "purpose": "Lists the detached jobs on a machine, newest first.",
-    "for": [
-      "what jobs are running",
-      "list jobs"
-    ],
+    "for": ["what jobs are running", "list jobs"],
     "notFor": [],
     "questions": [
       "what jobs are running",
@@ -106,9 +88,7 @@
       "which detached jobs exist",
       "latest jobs on a machine"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Lists the detached jobs on a machine, newest first.",
     "cliOnly": null,
     "sources": [
@@ -125,10 +105,7 @@
   },
   "job logs": {
     "purpose": "Replays or follows the event log of a detached job.",
-    "for": [
-      "show job logs",
-      "follow a job log"
-    ],
+    "for": ["show job logs", "follow a job log"],
     "notFor": [],
     "questions": [
       "show job logs",
@@ -137,9 +114,7 @@
       "replay job output",
       "tail a background job"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Replays or follows the event log of a detached job.",
     "cliOnly": null,
     "sources": [
@@ -156,10 +131,7 @@
   },
   "job status": {
     "purpose": "Shows the status of a detached job.",
-    "for": [
-      "is the job done",
-      "job status"
-    ],
+    "for": ["is the job done", "job status"],
     "notFor": [],
     "questions": [
       "is the job done",
@@ -168,9 +140,7 @@
       "did the job finish",
       "check a background job"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Shows the status of a detached job.",
     "cliOnly": null,
     "sources": [
@@ -187,10 +157,7 @@
   },
   "job wait": {
     "purpose": "Resumes following a job from its ticket, then acknowledges it and exits with the job's exit code.",
-    "for": [
-      "wait for a job",
-      "resume following a job"
-    ],
+    "for": ["wait for a job", "resume following a job"],
     "notFor": [],
     "questions": [
       "wait for a job",
@@ -199,9 +166,7 @@
       "get the exit code of a job",
       "reattach to a detached job"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Resumes following a job from its ticket, then acknowledges it and exits with the job's exit code.",
     "cliOnly": null,
     "sources": [

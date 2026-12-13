@@ -1,10 +1,7 @@
 {
   "incident status": {
     "purpose": "Lists incidents or shows one with its deadline clocks.",
-    "for": [
-      "show incidents",
-      "what incidents are open"
-    ],
+    "for": ["show incidents", "what incidents are open"],
     "notFor": [],
     "questions": [
       "show incidents",
@@ -13,9 +10,7 @@
       "how long until the incident deadline",
       "list security incidents"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Lists incidents or shows one with its deadline clocks.",
     "cliOnly": null,
     "sources": [

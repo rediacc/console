@@ -1,10 +1,7 @@
 {
   "feedback list": {
     "purpose": "Lists feedback reports and their status.",
-    "for": [
-      "list the feedback reports",
-      "what feedback was sent"
-    ],
+    "for": ["list the feedback reports", "what feedback was sent"],
     "notFor": [],
     "questions": [
       "list the feedback reports",
@@ -13,9 +10,7 @@
       "which reports are open",
       "feedback history"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Lists feedback reports and their status.",
     "cliOnly": null,
     "sources": [
@@ -32,10 +27,7 @@
   },
   "feedback report": {
     "purpose": "Previews a feedback report and sends it.",
-    "for": [
-      "send feedback",
-      "report a problem"
-    ],
+    "for": ["send feedback", "report a problem"],
     "notFor": [],
     "questions": [
       "send feedback",
@@ -44,9 +36,7 @@
       "tell the team about an issue",
       "submit a feedback report"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Previews a feedback report and sends it.",
     "cliOnly": null,
     "sources": [
@@ -63,10 +53,7 @@
   },
   "feedback show": {
     "purpose": "Shows one feedback report.",
-    "for": [
-      "show a feedback report",
-      "read one report"
-    ],
+    "for": ["show a feedback report", "read one report"],
     "notFor": [],
     "questions": [
       "show a feedback report",
@@ -75,9 +62,7 @@
       "open a feedback report",
       "details of a feedback report"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Shows one feedback report.",
     "cliOnly": null,
     "sources": [

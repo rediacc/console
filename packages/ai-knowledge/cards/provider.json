@@ -1,10 +1,7 @@
 {
   "provider add": {
     "purpose": "Adds a cloud provider.",
-    "for": [
-      "add a cloud provider",
-      "connect a provider"
-    ],
+    "for": ["add a cloud provider", "connect a provider"],
     "notFor": [],
     "questions": [
       "add a cloud provider",
@@ -13,9 +10,7 @@
       "configure a provider",
       "set up a provider for provisioning"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Adds a cloud provider.",
     "cliOnly": null,
     "sources": [
@@ -32,10 +27,7 @@
   },
   "provider list": {
     "purpose": "Lists the configured cloud providers.",
-    "for": [
-      "list providers",
-      "which cloud providers are configured"
-    ],
+    "for": ["list providers", "which cloud providers are configured"],
     "notFor": [],
     "questions": [
       "list providers",
@@ -44,9 +36,7 @@
       "what providers exist",
       "configured cloud accounts"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Lists the configured cloud providers.",
     "cliOnly": null,
     "sources": [
@@ -63,10 +53,7 @@
   },
   "provider remove": {
     "purpose": "Removes a cloud provider configuration.",
-    "for": [
-      "remove a cloud provider",
-      "delete a provider"
-    ],
+    "for": ["remove a cloud provider", "delete a provider"],
     "notFor": [],
     "questions": [
       "remove a cloud provider",
@@ -75,9 +62,7 @@
       "disconnect a cloud account",
       "drop a provider config"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Removes a cloud provider configuration.",
     "cliOnly": null,
     "sources": [

@@ -1,10 +1,7 @@
 {
   "config access list": {
     "purpose": "Lists the access keys of the config.",
-    "for": [
-      "list access keys",
-      "which access keys exist"
-    ],
+    "for": ["list access keys", "which access keys exist"],
     "notFor": [],
     "questions": [
       "list access keys",
@@ -13,9 +10,7 @@
       "who has access to this config",
       "show the keys on the config"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Lists the access keys of the config.",
     "cliOnly": null,
     "sources": [
@@ -32,10 +27,7 @@
   },
   "config clear": {
     "purpose": "Clears the defaults, either all of them or one named key.",
-    "for": [
-      "reset the defaults",
-      "clear a default value"
-    ],
+    "for": ["reset the defaults", "clear a default value"],
     "notFor": [],
     "questions": [
       "reset the defaults",
@@ -44,9 +36,7 @@
       "remove all config defaults",
       "unset a default"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Clears the defaults, either all of them or one named key.",
     "cliOnly": null,
     "sources": [
@@ -63,10 +53,7 @@
   },
   "config field list": {
     "purpose": "Lists every registered sensitivity pointer template with its kind and commit and encrypt policy.",
-    "for": [
-      "which config fields are sensitive",
-      "list field policies"
-    ],
+    "for": ["which config fields are sensitive", "list field policies"],
     "notFor": [],
     "questions": [
       "which config fields are sensitive",
@@ -75,9 +62,7 @@
       "what are the sensitivity pointers",
       "which values get encrypted"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Lists every registered sensitivity pointer template with its kind and commit and encrypt policy.",
     "cliOnly": null,
     "sources": [
@@ -94,10 +79,7 @@
   },
   "config field set": {
     "purpose": "Writes a config value at a JSON Pointer.",
-    "for": [
-      "set a config field",
-      "write a value into the config"
-    ],
+    "for": ["set a config field", "write a value into the config"],
     "notFor": [],
     "questions": [
       "set a config field",
@@ -106,9 +88,7 @@
       "update one field of the config",
       "edit the config at a path"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Writes a config value at a JSON Pointer.",
     "cliOnly": null,
     "sources": [
@@ -125,10 +105,7 @@
   },
   "config field unset": {
     "purpose": "Deletes a config value at a JSON Pointer.",
-    "for": [
-      "delete a config field",
-      "remove a value from the config"
-    ],
+    "for": ["delete a config field", "remove a value from the config"],
     "notFor": [],
     "questions": [
       "delete a config field",
@@ -137,9 +114,7 @@
       "erase one config field",
       "drop a value at a path"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Deletes a config value at a JSON Pointer.",
     "cliOnly": null,
     "sources": [
@@ -156,10 +131,7 @@
   },
   "config prune": {
     "purpose": "Sweeps stale leftovers out of the local config file.",
-    "for": [
-      "clean up the config",
-      "remove stale config entries"
-    ],
+    "for": ["clean up the config", "remove stale config entries"],
     "notFor": [],
     "questions": [
       "clean up the config",
@@ -168,9 +140,7 @@
       "tidy leftovers in the config",
       "the config has junk in it"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Sweeps stale leftovers out of the local config file.",
     "cliOnly": null,
     "sources": [
@@ -187,10 +157,7 @@
   },
   "config reconcile": {
     "purpose": "Rebuilds runtime state from what the machines actually hold. Fixes stale attach and routing data.",
-    "for": [
-      "rebuild config state from the machines",
-      "reconcile the config with reality"
-    ],
+    "for": ["rebuild config state from the machines", "reconcile the config with reality"],
     "notFor": [],
     "questions": [
       "rebuild config state from the machines",
@@ -199,9 +166,7 @@
       "resync runtime state",
       "fix drift between config and machines"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Rebuilds runtime state from what the machines hold. Fixes stale attach and routing data.",
     "cliOnly": null,
     "sources": [
@@ -218,10 +183,7 @@
   },
   "config set": {
     "purpose": "Sets a default value such as the team, region or bridge.",
-    "for": [
-      "set a default",
-      "change the default team"
-    ],
+    "for": ["set a default", "change the default team"],
     "notFor": [],
     "questions": [
       "set a default",
@@ -230,9 +192,7 @@
       "choose a default bridge",
       "configure a default value"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Sets a default value such as the team, region or bridge.",
     "cliOnly": null,
     "sources": [
@@ -249,10 +209,7 @@
   },
   "config show": {
     "purpose": "Shows the details of the current config, with sensitive values redacted; --reveal never shows repo secret values.",
-    "for": [
-      "show the config",
-      "what config is in use"
-    ],
+    "for": ["show the config", "what config is in use"],
     "notFor": [],
     "questions": [
       "show the config",
@@ -261,9 +218,7 @@
       "print the configuration",
       "what are the defaults"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Shows the details of the current config, with sensitive values redacted; --reveal never shows repo secret values.",
     "cliOnly": null,
     "sources": [

@@ -1,10 +1,7 @@
 {
   "cluster create": {
     "purpose": "Provisions a cluster from its configuration.",
-    "for": [
-      "create a cluster",
-      "provision the cluster"
-    ],
+    "for": ["create a cluster", "provision the cluster"],
     "notFor": [],
     "questions": [
       "create a cluster",
@@ -13,9 +10,7 @@
       "build a cluster from config",
       "set up a cluster"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Provisions a cluster from its configuration.",
     "cliOnly": null,
     "sources": [
@@ -32,10 +27,7 @@
   },
   "cluster destroy": {
     "purpose": "Destroys a cluster together with all of its members.",
-    "for": [
-      "delete a cluster",
-      "destroy the cluster"
-    ],
+    "for": ["delete a cluster", "destroy the cluster"],
     "notFor": [],
     "questions": [
       "delete a cluster",
@@ -44,9 +36,7 @@
       "remove a cluster and its nodes",
       "this cluster is no longer needed"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Destroys a cluster together with all of its members.",
     "cliOnly": null,
     "sources": [
@@ -63,10 +53,7 @@
   },
   "cluster evict": {
     "purpose": "Removes one node from its cluster.",
-    "for": [
-      "remove a node from the cluster",
-      "evict a node"
-    ],
+    "for": ["remove a node from the cluster", "evict a node"],
     "notFor": [],
     "questions": [
       "remove a node from the cluster",
@@ -75,9 +62,7 @@
       "kick a node out",
       "drop a cluster member"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Removes one node from its cluster.",
     "cliOnly": null,
     "sources": [
@@ -94,10 +79,7 @@
   },
   "cluster fork": {
     "purpose": "Clones a whole cluster together with its data.",
-    "for": [
-      "clone a cluster",
-      "fork the cluster"
-    ],
+    "for": ["clone a cluster", "fork the cluster"],
     "notFor": [],
     "questions": [
       "clone a cluster",
@@ -106,9 +88,7 @@
       "make a test copy of the cluster",
       "duplicate the whole cluster"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Clones a whole cluster together with its data.",
     "cliOnly": null,
     "sources": [
@@ -125,10 +105,7 @@
   },
   "cluster join": {
     "purpose": "Adds a machine to a cluster as an agent.",
-    "for": [
-      "add a machine to the cluster",
-      "join a node to a cluster"
-    ],
+    "for": ["add a machine to the cluster", "join a node to a cluster"],
     "notFor": [],
     "questions": [
       "add a machine to the cluster",
@@ -137,9 +114,7 @@
       "grow the cluster with a new node",
       "enroll a server in the cluster"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Adds a machine to a cluster as an agent.",
     "cliOnly": null,
     "sources": [
@@ -156,10 +131,7 @@
   },
   "cluster migrate": {
     "purpose": "Moves a whole cluster to another place.",
-    "for": [
-      "move the cluster",
-      "migrate the cluster elsewhere"
-    ],
+    "for": ["move the cluster", "migrate the cluster elsewhere"],
     "notFor": [],
     "questions": [
       "move the cluster",
@@ -168,9 +140,7 @@
       "shift the cluster to new machines",
       "transfer a cluster"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Moves a whole cluster to another place.",
     "cliOnly": null,
     "sources": [
@@ -187,10 +157,7 @@
   },
   "cluster rehearse": {
     "purpose": "Boots an ephemeral throwaway fork of a cluster, health gates it, then discards it.",
-    "for": [
-      "rehearse a cluster change",
-      "test a cluster in a throwaway copy"
-    ],
+    "for": ["rehearse a cluster change", "test a cluster in a throwaway copy"],
     "notFor": [],
     "questions": [
       "rehearse a cluster change",
@@ -199,9 +166,7 @@
       "dry run the cluster before touching it",
       "try the cluster and discard it"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Boots an ephemeral throwaway fork of a cluster, health gates it, then discards it.",
     "cliOnly": null,
     "sources": [
@@ -218,10 +183,7 @@
   },
   "cluster scale": {
     "purpose": "Scales a cluster pool up or down.",
-    "for": [
-      "scale the cluster",
-      "add more nodes to a pool"
-    ],
+    "for": ["scale the cluster", "add more nodes to a pool"],
     "notFor": [],
     "questions": [
       "scale the cluster",
@@ -230,9 +192,7 @@
       "change the pool size",
       "resize the cluster"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Scales a cluster pool up or down.",
     "cliOnly": null,
     "sources": [
@@ -249,10 +209,7 @@
   },
   "cluster snapshot create": {
     "purpose": "Takes a snapshot of a whole cluster.",
-    "for": [
-      "snapshot the cluster",
-      "take a cluster snapshot"
-    ],
+    "for": ["snapshot the cluster", "take a cluster snapshot"],
     "notFor": [],
     "questions": [
       "snapshot the cluster",
@@ -261,9 +218,7 @@
       "checkpoint the entire cluster",
       "back up cluster state"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Takes a snapshot of a whole cluster.",
     "cliOnly": null,
     "sources": [
@@ -280,10 +235,7 @@
   },
   "cluster snapshot list": {
     "purpose": "Lists the snapshots of a cluster.",
-    "for": [
-      "list cluster snapshots",
-      "what snapshots does the cluster have"
-    ],
+    "for": ["list cluster snapshots", "what snapshots does the cluster have"],
     "notFor": [],
     "questions": [
       "list cluster snapshots",
@@ -292,9 +244,7 @@
       "which cluster checkpoints exist",
       "cluster snapshot history"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Lists the snapshots of a cluster.",
     "cliOnly": null,
     "sources": [
@@ -311,10 +261,7 @@
   },
   "cluster status": {
     "purpose": "Shows the clusters and their pools.",
-    "for": [
-      "show the clusters",
-      "cluster status"
-    ],
+    "for": ["show the clusters", "cluster status"],
     "notFor": [],
     "questions": [
       "show the clusters",
@@ -323,9 +270,7 @@
       "how are the cluster pools",
       "list clusters and pools"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Shows the clusters and their pools.",
     "cliOnly": null,
     "sources": [

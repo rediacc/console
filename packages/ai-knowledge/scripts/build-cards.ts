@@ -207,7 +207,34 @@ export function buildCards(opts: BuildOptions = {}): BuildResult {
 
   if (problems.length > 0) return { problems, output: '', cards };
   const body = { $comment: GENERATED_HEADER, schema: 1, cards };
-  return { problems, output: `${JSON.stringify(body, null, 2)}\n`, cards };
+  return { problems, output: `${formatJson(body)}\n`, cards };
+}
+
+/**
+ * JSON.stringify with two-space indent, except an array of scalars that fits the formatter's
+ * 100-column line prints flat, so the output is already what `biome format` writes.
+ */
+export function formatJson(value: unknown, indent = '', lead = 0): string {
+  if (Array.isArray(value)) {
+    if (value.length === 0) return '[]';
+    if (value.every((v) => v === null || typeof v !== 'object')) {
+      const flat = `[${value.map((v) => JSON.stringify(v)).join(', ')}]`;
+      if (indent.length + lead + flat.length + 1 <= 100) return flat;
+    }
+    const inner = `${indent}  `;
+    return `[\n${value.map((v) => `${inner}${formatJson(v, inner)}`).join(',\n')}\n${indent}]`;
+  }
+  if (value && typeof value === 'object') {
+    const entries = Object.entries(value);
+    if (entries.length === 0) return '{}';
+    const inner = `${indent}  `;
+    const body = entries.map(([k, v]) => {
+      const key = `${JSON.stringify(k)}: `;
+      return `${inner}${key}${formatJson(v, inner, key.length)}`;
+    });
+    return `{\n${body.join(',\n')}\n${indent}}`;
+  }
+  return JSON.stringify(value);
 }
 
 /** Count each aiDescription with the pinned tokenizer; one request at a time. */

@@ -1,10 +1,7 @@
 {
   "legal credits": {
     "purpose": "Shows the third party attributions and license compliance information.",
-    "for": [
-      "show third party licenses",
-      "what open source is used"
-    ],
+    "for": ["show third party licenses", "what open source is used"],
     "notFor": [],
     "questions": [
       "show third party licenses",
@@ -13,9 +10,7 @@
       "license compliance info",
       "credits for dependencies"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Shows the third party attributions and license compliance information.",
     "cliOnly": null,
     "sources": [
@@ -32,10 +27,7 @@
   },
   "legal terms": {
     "purpose": "Shows the legal documents, the Terms version and the acceptance on record.",
-    "for": [
-      "show the terms",
-      "which terms were accepted"
-    ],
+    "for": ["show the terms", "which terms were accepted"],
     "notFor": [],
     "questions": [
       "show the terms",
@@ -44,9 +36,7 @@
       "show legal documents",
       "terms of service acceptance"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Shows the legal documents, the Terms version and the acceptance on record.",
     "cliOnly": null,
     "sources": [

@@ -1,10 +1,7 @@
 {
   "stack propose": {
     "purpose": "Proposes stack labels from the running containers of a repository.",
-    "for": [
-      "propose stack labels",
-      "suggest labels for the containers"
-    ],
+    "for": ["propose stack labels", "suggest labels for the containers"],
     "notFor": [],
     "questions": [
       "propose stack labels",
@@ -13,9 +10,7 @@
       "what stack labels fit this repo",
       "generate stack labels"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Proposes stack labels from the running containers of a repository.",
     "cliOnly": null,
     "sources": [

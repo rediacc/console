@@ -1,10 +1,7 @@
 {
   "backup browse": {
     "purpose": "Lists the files inside a repository or, with the at option, inside a stored backup snapshot.",
-    "for": [
-      "what files are in the backup",
-      "browse a backup snapshot"
-    ],
+    "for": ["what files are in the backup", "browse a backup snapshot"],
     "notFor": [],
     "questions": [
       "what files are in the backup",
@@ -13,9 +10,7 @@
       "look inside a stored backup",
       "show the files a repo contains"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Lists the files inside a repository or, with the at option, inside a stored backup snapshot.",
     "cliOnly": null,
     "sources": [
@@ -32,10 +27,7 @@
   },
   "backup cancel": {
     "purpose": "Cancels a backup that is currently running on a remote machine.",
-    "for": [
-      "stop the running backup",
-      "cancel the backup"
-    ],
+    "for": ["stop the running backup", "cancel the backup"],
     "notFor": [],
     "questions": [
       "stop the running backup",
@@ -44,9 +36,7 @@
       "kill the backup job on the machine",
       "a backup was started by mistake, stop it"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Cancels a backup that is currently running on a remote machine.",
     "cliOnly": null,
     "sources": [
@@ -63,10 +53,7 @@
   },
   "backup check": {
     "purpose": "Proves a stored snapshot opens with the passphrase by restoring a single file from it.",
-    "for": [
-      "can the backup be opened",
-      "test that a snapshot is restorable"
-    ],
+    "for": ["can the backup be opened", "test that a snapshot is restorable"],
     "notFor": [],
     "questions": [
       "can the backup be opened",
@@ -75,9 +62,7 @@
       "check a stored snapshot",
       "verify this backup can be restored"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Proves a stored snapshot opens with the passphrase by restoring a single file from it.",
     "cliOnly": null,
     "sources": [
@@ -94,10 +79,7 @@
   },
   "backup immutability show": {
     "purpose": "Shows the delayed deletion window currently in force for stored backups.",
-    "for": [
-      "how long before a backup delete takes effect",
-      "show the immutability window"
-    ],
+    "for": ["how long before a backup delete takes effect", "show the immutability window"],
     "notFor": [],
     "questions": [
       "how long before a backup delete takes effect",
@@ -106,9 +88,7 @@
       "is the backup protected from deletion",
       "show backup deletion delay"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Shows the delayed deletion window currently in force for stored backups.",
     "cliOnly": null,
     "sources": [
@@ -125,10 +105,7 @@
   },
   "backup list": {
     "purpose": "Lists the backup artifacts that exist on a machine.",
-    "for": [
-      "what backups exist",
-      "list backups on a machine"
-    ],
+    "for": ["what backups exist", "list backups on a machine"],
     "notFor": [],
     "questions": [
       "what backups exist",
@@ -137,9 +114,7 @@
       "which backups exist",
       "what can be restored from"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Lists the backup artifacts that exist on a machine.",
     "cliOnly": null,
     "sources": [
@@ -156,10 +131,7 @@
   },
   "backup manifests": {
     "purpose": "Lists the backup snapshot manifests the server has recorded.",
-    "for": [
-      "show backup manifests",
-      "list snapshot manifests"
-    ],
+    "for": ["show backup manifests", "list snapshot manifests"],
     "notFor": [],
     "questions": [
       "show backup manifests",
@@ -168,9 +140,7 @@
       "what snapshots does the server know",
       "list recorded backup snapshots"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Lists the backup snapshot manifests the server has recorded.",
     "cliOnly": null,
     "sources": [
@@ -187,10 +157,7 @@
   },
   "backup reconcile": {
     "purpose": "Resets a repository's stored bytes ledger to what the store actually holds. Never deletes a chunk.",
-    "for": [
-      "fix the backup storage numbers",
-      "the stored bytes ledger is wrong"
-    ],
+    "for": ["fix the backup storage numbers", "the stored bytes ledger is wrong"],
     "notFor": [],
     "questions": [
       "fix the backup storage numbers",
@@ -199,9 +166,7 @@
       "backup usage does not match the store",
       "reset the stored bytes ledger"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Resets a repository's stored bytes ledger to what the store actually holds. Never deletes a chunk.",
     "cliOnly": null,
     "sources": [
@@ -218,10 +183,7 @@
   },
   "backup repair": {
     "purpose": "Re-uploads chunks the store lost or holds wrong, using this machine's anchor.",
-    "for": [
-      "the backup store lost chunks",
-      "repair a damaged backup"
-    ],
+    "for": ["the backup store lost chunks", "repair a damaged backup"],
     "notFor": [],
     "questions": [
       "the backup store lost chunks",
@@ -230,9 +192,7 @@
       "fix corrupted chunks in the store",
       "backup verify found bad chunks, repair them"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Re-uploads chunks the store lost or holds wrong, using this machine's anchor.",
     "cliOnly": null,
     "sources": [
@@ -249,10 +209,7 @@
   },
   "backup restore": {
     "purpose": "Turns a backup artifact into a live repository, optionally under a new name or on another machine.",
-    "for": [
-      "restore the backup",
-      "bring a backup back as a repository"
-    ],
+    "for": ["restore the backup", "bring a backup back as a repository"],
     "notFor": [],
     "questions": [
       "restore the backup",
@@ -261,9 +218,7 @@
       "restore a backup onto another machine",
       "rebuild a repo from its backup"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Turns a backup artifact into a live repository, optionally under a new name or on another machine.",
     "cliOnly": null,
     "sources": [
@@ -280,10 +235,7 @@
   },
   "backup retention preview": {
     "purpose": "Shows which snapshots the next retention sweep would delete and how much space that frees.",
-    "for": [
-      "what would retention delete",
-      "preview the next backup sweep"
-    ],
+    "for": ["what would retention delete", "preview the next backup sweep"],
     "notFor": [],
     "questions": [
       "what would retention delete",
@@ -292,9 +244,7 @@
       "which snapshots will be pruned",
       "dry run of backup retention"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Shows which snapshots the next retention sweep would delete and how much space that frees.",
     "cliOnly": null,
     "sources": [
@@ -311,10 +261,7 @@
   },
   "backup run": {
     "purpose": "Runs a backup of a repository right now instead of waiting for its schedule.",
-    "for": [
-      "back up now",
-      "run a backup immediately"
-    ],
+    "for": ["back up now", "run a backup immediately"],
     "notFor": [],
     "questions": [
       "back up now",
@@ -323,9 +270,7 @@
       "start a backup right away",
       "make a backup before changing something"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Runs a backup of a repository right now instead of waiting for its schedule.",
     "cliOnly": null,
     "sources": [
@@ -342,10 +287,7 @@
   },
   "backup schedule": {
     "purpose": "Deploys a machine's backup schedule to the machine as systemd timers.",
-    "for": [
-      "install the backup schedule",
-      "deploy scheduled backups to a machine"
-    ],
+    "for": ["install the backup schedule", "deploy scheduled backups to a machine"],
     "notFor": [],
     "questions": [
       "install the backup schedule",
@@ -354,9 +296,7 @@
       "push the backup timers to the server",
       "make backups run automatically"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Deploys a machine's backup schedule to the machine as systemd timers.",
     "cliOnly": null,
     "sources": [
@@ -373,10 +313,7 @@
   },
   "backup snapshot": {
     "purpose": "Uploads a chunk store snapshot: a full inventory first, then only the changed cells.",
-    "for": [
-      "upload a snapshot to the store",
-      "take a chunk store snapshot"
-    ],
+    "for": ["upload a snapshot to the store", "take a chunk store snapshot"],
     "notFor": [],
     "questions": [
       "upload a snapshot to the store",
@@ -385,9 +322,7 @@
       "push a snapshot of the repo to backup storage",
       "create a store snapshot"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Uploads a chunk store snapshot: a full inventory first, then only the changed cells.",
     "cliOnly": null,
     "sources": [
@@ -404,10 +339,7 @@
   },
   "backup status": {
     "purpose": "Shows the backup status and the timer state on a remote machine.",
-    "for": [
-      "are the backups running",
-      "show backup status"
-    ],
+    "for": ["are the backups running", "show backup status"],
     "notFor": [],
     "questions": [
       "are the backups running",
@@ -416,9 +348,7 @@
       "check the backup timers",
       "what is the backup state on this machine"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Shows the backup status and the timer state on a remote machine.",
     "cliOnly": null,
     "sources": [
@@ -435,10 +365,7 @@
   },
   "backup strategy bind": {
     "purpose": "Binds a backup strategy to a machine so its schedule is deployed there.",
-    "for": [
-      "attach a backup strategy to a machine",
-      "use this strategy on that machine"
-    ],
+    "for": ["attach a backup strategy to a machine", "use this strategy on that machine"],
     "notFor": [],
     "questions": [
       "attach a backup strategy to a machine",
@@ -447,9 +374,7 @@
       "apply a backup strategy to a server",
       "make a machine follow a strategy"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Binds a backup strategy to a machine so its schedule is deployed there.",
     "cliOnly": null,
     "sources": [
@@ -466,10 +391,7 @@
   },
   "backup strategy list": {
     "purpose": "Lists every backup strategy that is defined.",
-    "for": [
-      "what backup strategies exist",
-      "list backup strategies"
-    ],
+    "for": ["what backup strategies exist", "list backup strategies"],
     "notFor": [],
     "questions": [
       "what backup strategies exist",
@@ -478,9 +400,7 @@
       "which strategies are configured",
       "show all backup plans"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Lists every backup strategy that is defined.",
     "cliOnly": null,
     "sources": [
@@ -497,10 +417,7 @@
   },
   "backup strategy remove": {
     "purpose": "Removes a backup strategy or one of its destinations.",
-    "for": [
-      "delete a backup strategy",
-      "remove a backup destination"
-    ],
+    "for": ["delete a backup strategy", "remove a backup destination"],
     "notFor": [],
     "questions": [
       "delete a backup strategy",
@@ -509,9 +426,7 @@
       "get rid of a backup plan",
       "remove where backups are sent"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Removes a backup strategy or one of its destinations.",
     "cliOnly": null,
     "sources": [
@@ -528,10 +443,7 @@
   },
   "backup strategy set": {
     "purpose": "Creates a backup strategy or updates an existing one: destinations, schedule and retention.",
-    "for": [
-      "create a backup strategy",
-      "change how often backups run"
-    ],
+    "for": ["create a backup strategy", "change how often backups run"],
     "notFor": [],
     "questions": [
       "create a backup strategy",
@@ -540,9 +452,7 @@
       "update a strategy",
       "set the backup retention"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Creates a backup strategy or updates an existing one: destinations, schedule and retention.",
     "cliOnly": null,
     "sources": [
@@ -559,10 +469,7 @@
   },
   "backup strategy show": {
     "purpose": "Shows the details of one backup strategy.",
-    "for": [
-      "show a backup strategy",
-      "what does this strategy do"
-    ],
+    "for": ["show a backup strategy", "what does this strategy do"],
     "notFor": [],
     "questions": [
       "show a backup strategy",
@@ -571,9 +478,7 @@
       "how is this strategy configured",
       "read the backup plan"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Shows the details of one backup strategy.",
     "cliOnly": null,
     "sources": [
@@ -590,10 +495,7 @@
   },
   "backup strategy unbind": {
     "purpose": "Unbinds a backup strategy from a machine so its schedule stops being deployed there.",
-    "for": [
-      "detach a strategy from a machine",
-      "stop backups on this machine"
-    ],
+    "for": ["detach a strategy from a machine", "stop backups on this machine"],
     "notFor": [],
     "questions": [
       "detach a strategy from a machine",
@@ -602,9 +504,7 @@
       "remove the strategy from the server",
       "machine should no longer use this strategy"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Unbinds a backup strategy from a machine so its schedule stops being deployed there.",
     "cliOnly": null,
     "sources": [
@@ -621,10 +521,7 @@
   },
   "backup toc-key sync": {
     "purpose": "Installs a repository's listing key on its machine, or replaces a different one.",
-    "for": [
-      "install the listing key",
-      "sync the table of contents key"
-    ],
+    "for": ["install the listing key", "sync the table of contents key"],
     "notFor": [],
     "questions": [
       "install the listing key",
@@ -633,9 +530,7 @@
       "replace the repo listing key",
       "push the toc key to the machine"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Installs a repository's listing key on its machine, or replaces a different one.",
     "cliOnly": null,
     "sources": [
@@ -652,10 +547,7 @@
   },
   "backup undelete": {
     "purpose": "Cancels a delayed snapshot delete before it takes effect.",
-    "for": [
-      "undo a snapshot delete",
-      "a snapshot was deleted by mistake"
-    ],
+    "for": ["undo a snapshot delete", "a snapshot was deleted by mistake"],
     "notFor": [],
     "questions": [
       "undo a snapshot delete",
@@ -664,9 +556,7 @@
       "recover a snapshot marked for deletion",
       "stop the delayed delete"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Cancels a delayed snapshot delete before it takes effect.",
     "cliOnly": null,
     "sources": [
@@ -683,10 +573,7 @@
   },
   "backup usage": {
     "purpose": "Shows backup storage quota, stored bytes and the usage of each repository.",
-    "for": [
-      "how much backup space is in use",
-      "show the backup quota"
-    ],
+    "for": ["how much backup space is in use", "show the backup quota"],
     "notFor": [],
     "questions": [
       "how much backup space is in use",
@@ -695,9 +582,7 @@
       "is the backup limit near",
       "how big are the backups"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Shows backup storage quota, stored bytes and the usage of each repository.",
     "cliOnly": null,
     "sources": [
@@ -714,10 +599,7 @@
   },
   "backup verify": {
     "purpose": "Verifies a repository's backup anchor against the chunk store.",
-    "for": [
-      "verify the backups",
-      "is the backup intact"
-    ],
+    "for": ["verify the backups", "is the backup intact"],
     "notFor": [],
     "questions": [
       "verify the backups",
@@ -726,9 +608,7 @@
       "are all backup chunks present",
       "validate backup integrity"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Verifies a repository's backup anchor against the chunk store.",
     "cliOnly": null,
     "sources": [

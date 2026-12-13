@@ -1,10 +1,7 @@
 {
   "plan refresh": {
     "purpose": "Refreshes the licenses from the account server.",
-    "for": [
-      "refresh the license",
-      "update licenses"
-    ],
+    "for": ["refresh the license", "update licenses"],
     "notFor": [],
     "questions": [
       "refresh the license",
@@ -13,9 +10,7 @@
       "sync licenses from the account",
       "the license looks old"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Refreshes the licenses from the account server.",
     "cliOnly": null,
     "sources": [
@@ -32,10 +27,7 @@
   },
   "plan status": {
     "purpose": "Shows the subscription and the license state of a machine.",
-    "for": [
-      "show the plan",
-      "what is the subscription"
-    ],
+    "for": ["show the plan", "what is the subscription"],
     "notFor": [],
     "questions": [
       "show the plan",
@@ -44,9 +36,7 @@
       "is this machine licensed",
       "plan and license status"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Shows the subscription and the license state of a machine.",
     "cliOnly": null,
     "sources": [

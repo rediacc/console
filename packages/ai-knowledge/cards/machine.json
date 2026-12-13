@@ -1,10 +1,7 @@
 {
   "machine access remove": {
     "purpose": "Unbinds an access key from a machine.",
-    "for": [
-      "remove an access key from a machine",
-      "unbind a key"
-    ],
+    "for": ["remove an access key from a machine", "unbind a key"],
     "notFor": [],
     "questions": [
       "remove an access key from a machine",
@@ -13,9 +10,7 @@
       "take a key off a server",
       "stop this key reaching the machine"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Unbinds an access key from a machine.",
     "cliOnly": null,
     "sources": [
@@ -32,10 +27,7 @@
   },
   "machine access set": {
     "purpose": "Binds an access key to a machine.",
-    "for": [
-      "bind an access key to a machine",
-      "give a key access to a machine"
-    ],
+    "for": ["bind an access key to a machine", "give a key access to a machine"],
     "notFor": [],
     "questions": [
       "bind an access key to a machine",
@@ -44,9 +36,7 @@
       "allow this key on a machine",
       "set machine access"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Binds an access key to a machine.",
     "cliOnly": null,
     "sources": [
@@ -63,10 +53,7 @@
   },
   "machine access show": {
     "purpose": "Shows the access keys bound to a machine and the ranges each resolves to there.",
-    "for": [
-      "which keys access this machine",
-      "show machine access"
-    ],
+    "for": ["which keys access this machine", "show machine access"],
     "notFor": [],
     "questions": [
       "which keys access this machine",
@@ -75,9 +62,7 @@
       "list keys bound to a machine",
       "what ranges does a key resolve to"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Shows the access keys bound to a machine and the ranges each resolves to there.",
     "cliOnly": null,
     "sources": [
@@ -94,10 +79,7 @@
   },
   "machine add": {
     "purpose": "Adds a machine to the current config.",
-    "for": [
-      "add a machine",
-      "register a server"
-    ],
+    "for": ["add a machine", "register a server"],
     "notFor": [],
     "questions": [
       "add a machine",
@@ -106,9 +88,7 @@
       "connect a new machine",
       "include a host in the config"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Adds a machine to the current config.",
     "cliOnly": null,
     "sources": [
@@ -125,10 +105,7 @@
   },
   "machine converge": {
     "purpose": "Moves stale repository daemons onto the current runtime layout.",
-    "for": [
-      "converge a machine",
-      "update stale repository daemons"
-    ],
+    "for": ["converge a machine", "update stale repository daemons"],
     "notFor": [],
     "questions": [
       "converge a machine",
@@ -137,9 +114,7 @@
       "fix old daemons on a machine",
       "bring a machine up to the current layout"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Moves stale repository daemons onto the current runtime layout.",
     "cliOnly": null,
     "sources": [
@@ -156,10 +131,7 @@
   },
   "machine deprovision": {
     "purpose": "Destroys a cloud provisioned machine and removes it from the config.",
-    "for": [
-      "destroy a cloud machine",
-      "deprovision a server"
-    ],
+    "for": ["destroy a cloud machine", "deprovision a server"],
     "notFor": [],
     "questions": [
       "destroy a cloud machine",
@@ -168,9 +140,7 @@
       "tear down a provisioned machine",
       "shut down and delete a cloud host"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Destroys a cloud provisioned machine and removes it from the config.",
     "cliOnly": null,
     "sources": [
@@ -187,10 +157,7 @@
   },
   "machine gpu list": {
     "purpose": "Lists a machine's GPUs, CDI devices and grants.",
-    "for": [
-      "list gpus",
-      "which gpus does the machine have"
-    ],
+    "for": ["list gpus", "which gpus does the machine have"],
     "notFor": [],
     "questions": [
       "list gpus",
@@ -199,9 +166,7 @@
       "gpu grants on a machine",
       "what graphics devices are available"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Lists a machine's GPUs, CDI devices and grants.",
     "cliOnly": null,
     "sources": [
@@ -218,10 +183,7 @@
   },
   "machine health": {
     "purpose": "Checks a machine's health for CI and CD pipelines.",
-    "for": [
-      "is the machine healthy",
-      "check machine health"
-    ],
+    "for": ["is the machine healthy", "check machine health"],
     "notFor": [],
     "questions": [
       "is the machine healthy",
@@ -230,9 +192,7 @@
       "run the machine health check",
       "is this server ok"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Checks a machine's health for CI and CD pipelines.",
     "cliOnly": null,
     "sources": [
@@ -249,10 +209,7 @@
   },
   "machine infra push": {
     "purpose": "Pushes the infrastructure configuration to a machine.",
-    "for": [
-      "push the infra config",
-      "apply infrastructure settings to a machine"
-    ],
+    "for": ["push the infra config", "apply infrastructure settings to a machine"],
     "notFor": [],
     "questions": [
       "push the infra config",
@@ -261,9 +218,7 @@
       "send infra settings to the server",
       "sync infrastructure to a machine"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Pushes the infrastructure configuration to a machine.",
     "cliOnly": null,
     "sources": [
@@ -280,10 +235,7 @@
   },
   "machine infra set": {
     "purpose": "Sets the infrastructure configuration of a machine.",
-    "for": [
-      "set the infra config",
-      "change infrastructure settings"
-    ],
+    "for": ["set the infra config", "change infrastructure settings"],
     "notFor": [],
     "questions": [
       "set the infra config",
@@ -292,9 +244,7 @@
       "set the public domain for a machine",
       "edit machine infra"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Sets the infrastructure configuration of a machine.",
     "cliOnly": null,
     "sources": [
@@ -311,10 +261,7 @@
   },
   "machine infra show": {
     "purpose": "Shows the infrastructure configuration of a machine.",
-    "for": [
-      "show infra config",
-      "what infrastructure is configured"
-    ],
+    "for": ["show infra config", "what infrastructure is configured"],
     "notFor": [],
     "questions": [
       "show infra config",
@@ -323,9 +270,7 @@
       "how is the machine infrastructure set",
       "read the infra config"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Shows the infrastructure configuration of a machine.",
     "cliOnly": null,
     "sources": [
@@ -342,10 +287,7 @@
   },
   "machine infra tls clear": {
     "purpose": "Removes the cached TLS certificates.",
-    "for": [
-      "clear the certificate cache",
-      "delete cached certificates"
-    ],
+    "for": ["clear the certificate cache", "delete cached certificates"],
     "notFor": [],
     "questions": [
       "clear the certificate cache",
@@ -354,9 +296,7 @@
       "reset the certificate cache",
       "wipe TLS cache"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Removes the cached TLS certificates.",
     "cliOnly": null,
     "sources": [
@@ -373,10 +313,7 @@
   },
   "machine infra tls push": {
     "purpose": "Uploads the cached TLS certificates to a machine.",
-    "for": [
-      "push the certificates",
-      "upload TLS certificates to a machine"
-    ],
+    "for": ["push the certificates", "upload TLS certificates to a machine"],
     "notFor": [],
     "questions": [
       "push the certificates",
@@ -385,9 +322,7 @@
       "send the certs to the server",
       "install cached TLS certs"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Uploads the cached TLS certificates to a machine.",
     "cliOnly": null,
     "sources": [
@@ -404,10 +339,7 @@
   },
   "machine infra tls status": {
     "purpose": "Shows the inventory of cached certificates.",
-    "for": [
-      "show cached certificates",
-      "what certificates are cached"
-    ],
+    "for": ["show cached certificates", "what certificates are cached"],
     "notFor": [],
     "questions": [
       "show cached certificates",
@@ -416,9 +348,7 @@
       "list cached TLS certs",
       "are the certificates cached"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Shows the inventory of cached certificates.",
     "cliOnly": null,
     "sources": [
@@ -435,10 +365,7 @@
   },
   "machine list": {
     "purpose": "Lists the machines in the config.",
-    "for": [
-      "list machines",
-      "what machines exist"
-    ],
+    "for": ["list machines", "what machines exist"],
     "notFor": [],
     "questions": [
       "list machines",
@@ -447,9 +374,7 @@
       "which machines are configured",
       "list hosts"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Lists the machines in the config.",
     "cliOnly": null,
     "sources": [
@@ -466,10 +391,7 @@
   },
   "machine provision": {
     "purpose": "Provisions a new machine on a cloud provider using OpenTofu.",
-    "for": [
-      "provision a machine",
-      "create a cloud server"
-    ],
+    "for": ["provision a machine", "create a cloud server"],
     "notFor": [],
     "questions": [
       "provision a machine",
@@ -478,9 +400,7 @@
       "get a new machine from the provider",
       "launch a cloud machine"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Provisions a new machine on a cloud provider using OpenTofu.",
     "cliOnly": null,
     "sources": [
@@ -497,10 +417,7 @@
   },
   "machine prune": {
     "purpose": "Prunes orphaned resources and stale snapshots on a machine.",
-    "for": [
-      "prune a machine",
-      "clean orphaned resources"
-    ],
+    "for": ["prune a machine", "clean orphaned resources"],
     "notFor": [],
     "questions": [
       "prune a machine",
@@ -509,9 +426,7 @@
       "free space on a server",
       "garbage collect a machine"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Prunes orphaned resources and stale snapshots on a machine.",
     "cliOnly": null,
     "sources": [
@@ -528,10 +443,7 @@
   },
   "machine remove": {
     "purpose": "Removes a machine from the config.",
-    "for": [
-      "remove a machine",
-      "delete a server from the config"
-    ],
+    "for": ["remove a machine", "delete a server from the config"],
     "notFor": [],
     "questions": [
       "remove a machine",
@@ -540,9 +452,7 @@
       "unregister a host",
       "drop a machine"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Removes a machine from the config.",
     "cliOnly": null,
     "sources": [
@@ -559,10 +469,7 @@
   },
   "machine repair": {
     "purpose": "Runs the safe fixes for a machine's health findings, then checks it again.",
-    "for": [
-      "repair a machine",
-      "fix machine health problems"
-    ],
+    "for": ["repair a machine", "fix machine health problems"],
     "notFor": [],
     "questions": [
       "repair a machine",
@@ -571,9 +478,7 @@
       "apply safe repairs",
       "the health check failed, fix it"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Runs the safe fixes for a machine's health findings, then checks it again.",
     "cliOnly": null,
     "sources": [
@@ -590,10 +495,7 @@
   },
   "machine restart-services": {
     "purpose": "Restarts the renet daemons onto the installed binary.",
-    "for": [
-      "restart machine services",
-      "restart the renet daemons"
-    ],
+    "for": ["restart machine services", "restart the renet daemons"],
     "notFor": [],
     "questions": [
       "restart machine services",
@@ -602,9 +504,7 @@
       "restart daemons on a machine",
       "pick up the new renet binary"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Restarts the renet daemons onto the installed binary.",
     "cliOnly": null,
     "sources": [
@@ -621,10 +521,7 @@
   },
   "machine scan-keys": {
     "purpose": "Scans the SSH host keys of the machines in the current config.",
-    "for": [
-      "scan ssh host keys",
-      "refresh host keys"
-    ],
+    "for": ["scan ssh host keys", "refresh host keys"],
     "notFor": [],
     "questions": [
       "scan ssh host keys",
@@ -633,9 +530,7 @@
       "ssh host key changed, rescan",
       "collect host keys"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Scans the SSH host keys of the machines in the current config.",
     "cliOnly": null,
     "sources": [
@@ -652,10 +547,7 @@
   },
   "machine setup": {
     "purpose": "Provisions a remote machine so it can hold repositories.",
-    "for": [
-      "set up a machine",
-      "prepare a server for repositories"
-    ],
+    "for": ["set up a machine", "prepare a server for repositories"],
     "notFor": [],
     "questions": [
       "set up a machine",
@@ -664,9 +556,7 @@
       "initialize a new host",
       "bootstrap a machine"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Provisions a remote machine so it can hold repositories.",
     "cliOnly": null,
     "sources": [
@@ -683,10 +573,7 @@
   },
   "machine status": {
     "purpose": "Shows the status of a machine.",
-    "for": [
-      "machine status",
-      "how is the machine"
-    ],
+    "for": ["machine status", "how is the machine"],
     "notFor": [],
     "questions": [
       "machine status",
@@ -695,9 +582,7 @@
       "is the machine up",
       "resources on a machine"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Shows the status of a machine.",
     "cliOnly": null,
     "sources": [

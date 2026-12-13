@@ -1,10 +1,7 @@
 {
   "datastore attach": {
     "purpose": "Attaches a datastore to a machine.",
-    "for": [
-      "attach a datastore",
-      "connect a datastore to a machine"
-    ],
+    "for": ["attach a datastore", "connect a datastore to a machine"],
     "notFor": [],
     "questions": [
       "attach a datastore",
@@ -13,9 +10,7 @@
       "use this datastore on that machine",
       "plug a datastore into a machine"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Attaches a datastore to a machine.",
     "cliOnly": null,
     "sources": [
@@ -32,10 +27,7 @@
   },
   "datastore create": {
     "purpose": "Creates a named datastore on a machine.",
-    "for": [
-      "create a datastore",
-      "make a new datastore"
-    ],
+    "for": ["create a datastore", "make a new datastore"],
     "notFor": [],
     "questions": [
       "create a datastore",
@@ -44,9 +36,7 @@
       "a datastore for shared data is needed",
       "provision a datastore"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Creates a named datastore on a machine.",
     "cliOnly": null,
     "sources": [
@@ -63,10 +53,7 @@
   },
   "datastore delete": {
     "purpose": "Destroys a datastore and everything in it.",
-    "for": [
-      "delete a datastore",
-      "destroy a datastore and its data"
-    ],
+    "for": ["delete a datastore", "destroy a datastore and its data"],
     "notFor": [],
     "questions": [
       "delete a datastore",
@@ -75,9 +62,7 @@
       "wipe a datastore",
       "this datastore is no longer needed"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Destroys a datastore and everything in it.",
     "cliOnly": null,
     "sources": [
@@ -94,10 +79,7 @@
   },
   "datastore detach": {
     "purpose": "Detaches a datastore from the machine it is attached to.",
-    "for": [
-      "detach a datastore",
-      "disconnect a datastore"
-    ],
+    "for": ["detach a datastore", "disconnect a datastore"],
     "notFor": [],
     "questions": [
       "detach a datastore",
@@ -106,9 +88,7 @@
       "stop using a datastore on this machine",
       "release a datastore"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Detaches a datastore from the machine it is attached to.",
     "cliOnly": null,
     "sources": [
@@ -125,10 +105,7 @@
   },
   "datastore fork": {
     "purpose": "Forks a datastore copy on write, so the copy is near instant.",
-    "for": [
-      "fork a datastore",
-      "copy a datastore quickly"
-    ],
+    "for": ["fork a datastore", "copy a datastore quickly"],
     "notFor": [],
     "questions": [
       "fork a datastore",
@@ -137,9 +114,7 @@
       "make a test copy of a datastore",
       "snapshot copy of a datastore"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Forks a datastore copy on write, so the copy is near instant.",
     "cliOnly": null,
     "sources": [
@@ -156,10 +131,7 @@
   },
   "datastore list": {
     "purpose": "Lists the named datastores.",
-    "for": [
-      "what datastores exist",
-      "list datastores"
-    ],
+    "for": ["what datastores exist", "list datastores"],
     "notFor": [],
     "questions": [
       "what datastores exist",
@@ -168,9 +140,7 @@
       "which datastores exist",
       "datastores on a machine"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Lists the named datastores.",
     "cliOnly": null,
     "sources": [
@@ -187,10 +157,7 @@
   },
   "datastore resize": {
     "purpose": "Grows or shrinks a datastore.",
-    "for": [
-      "resize a datastore",
-      "make a datastore bigger"
-    ],
+    "for": ["resize a datastore", "make a datastore bigger"],
     "notFor": [],
     "questions": [
       "resize a datastore",
@@ -199,9 +166,7 @@
       "grow the datastore",
       "change datastore size"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Grows or shrinks a datastore.",
     "cliOnly": null,
     "sources": [
@@ -218,10 +183,7 @@
   },
   "datastore snapshot create": {
     "purpose": "Takes a snapshot of a datastore.",
-    "for": [
-      "snapshot a datastore",
-      "take a datastore snapshot"
-    ],
+    "for": ["snapshot a datastore", "take a datastore snapshot"],
     "notFor": [],
     "questions": [
       "snapshot a datastore",
@@ -230,9 +192,7 @@
       "checkpoint a datastore",
       "back up a datastore point in time"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Takes a snapshot of a datastore.",
     "cliOnly": null,
     "sources": [
@@ -249,10 +209,7 @@
   },
   "datastore snapshot list": {
     "purpose": "Lists the snapshots of a datastore.",
-    "for": [
-      "list datastore snapshots",
-      "what snapshots does the datastore have"
-    ],
+    "for": ["list datastore snapshots", "what snapshots does the datastore have"],
     "notFor": [],
     "questions": [
       "list datastore snapshots",
@@ -261,9 +218,7 @@
       "which datastore checkpoints exist",
       "datastore snapshots"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Lists the snapshots of a datastore.",
     "cliOnly": null,
     "sources": [
@@ -280,10 +235,7 @@
   },
   "datastore status": {
     "purpose": "Shows the state of one datastore.",
-    "for": [
-      "datastore status",
-      "show one datastore"
-    ],
+    "for": ["datastore status", "show one datastore"],
     "notFor": [],
     "questions": [
       "datastore status",
@@ -292,9 +244,7 @@
       "is the datastore attached",
       "details of a datastore"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Shows the state of one datastore.",
     "cliOnly": null,
     "sources": [

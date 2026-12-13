@@ -1,10 +1,7 @@
 {
   "vscode expose": {
     "purpose": "Exposes the VS Code of a repository at its public hostname.",
-    "for": [
-      "expose vscode",
-      "open vscode in the browser"
-    ],
+    "for": ["expose vscode", "open vscode in the browser"],
     "notFor": [],
     "questions": [
       "expose vscode",
@@ -13,9 +10,7 @@
       "give vscode a public url",
       "share the editor"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Exposes the VS Code of a repository at its public hostname.",
     "cliOnly": null,
     "sources": [
@@ -32,10 +27,7 @@
   },
   "vscode serve status": {
     "purpose": "Shows whether the browser VS Code server is running.",
-    "for": [
-      "is vscode running",
-      "vscode server status"
-    ],
+    "for": ["is vscode running", "vscode server status"],
     "notFor": [],
     "questions": [
       "is vscode running",
@@ -44,9 +36,7 @@
       "is the editor server up",
       "show vscode status"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Shows whether the browser VS Code server is running.",
     "cliOnly": null,
     "sources": [
@@ -63,10 +53,7 @@
   },
   "vscode serve stop": {
     "purpose": "Stops the browser VS Code server.",
-    "for": [
-      "stop vscode",
-      "shut down the browser editor"
-    ],
+    "for": ["stop vscode", "shut down the browser editor"],
     "notFor": [],
     "questions": [
       "stop vscode",
@@ -75,9 +62,7 @@
       "stop serving the editor",
       "end the editor session"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Stops the browser VS Code server.",
     "cliOnly": null,
     "sources": [
@@ -94,10 +79,7 @@
   },
   "vscode unexpose": {
     "purpose": "Stops the exposed VS Code of a repository.",
-    "for": [
-      "unexpose vscode",
-      "remove the public editor"
-    ],
+    "for": ["unexpose vscode", "remove the public editor"],
     "notFor": [],
     "questions": [
       "unexpose vscode",
@@ -106,9 +88,7 @@
       "take the editor offline",
       "hide vscode"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Stops the exposed VS Code of a repository.",
     "cliOnly": null,
     "sources": [
