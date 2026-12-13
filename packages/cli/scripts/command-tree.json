@@ -8618,6 +8618,24 @@
               "descriptionKey": "commands.server.bundle.optionNoModels",
               "mandatory": false,
               "defaultValue": null
+            },
+            {
+              "flags": "--no-ai",
+              "descriptionKey": "commands.server.bundle.optionNoAi",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--ai-model <id:quant>",
+              "descriptionKey": "commands.server.bundle.optionAiModel",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--ai-for-vram <GB>",
+              "descriptionKey": "commands.server.bundle.optionAiForVram",
+              "mandatory": false,
+              "defaultValue": null
             }
           ],
           "arguments": [],

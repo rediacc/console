@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = 'e2d8728e22cb0b93';
+export const CLI_CONTRACT_VERSION = '5695dc5d34e783ab';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "e2d8728e22cb0b93",
+  "version": "5695dc5d34e783ab",
   "languages": [
     "ar",
     "de",
@@ -18453,6 +18453,39 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "advanced",
           "descriptionKey": "commands.server.bundle.optionNoModels",
           "label": "Leave the detection models out of the bundle"
+        },
+        {
+          "flags": "--no-ai",
+          "long": "no-ai",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.server.bundle.optionNoAi",
+          "label": "Leave the on-prem AI models out of the bundle"
+        },
+        {
+          "flags": "--ai-model <id:quant>",
+          "long": "ai-model",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.server.bundle.optionAiModel",
+          "label": "Ship one AI model, as <id>:<quant>, instead of every tier"
+        },
+        {
+          "flags": "--ai-for-vram <GB>",
+          "long": "ai-for-vram",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.server.bundle.optionAiForVram",
+          "label": "Ship the AI model a GPU with this many GB of VRAM serves"
         }
       ],
       "positionals": [],

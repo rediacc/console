@@ -7,7 +7,7 @@ order: 2
 language: tr
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/tr/cli.json
-sourceHash: "e6b4f30c520e894f"
+sourceHash: "660800af55e7c54e"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -6167,6 +6167,9 @@ rdc server bundle [options]
 | `--image <ref>` | {{t:cli.commands.server.bundle.optionImage}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--with-cli <platforms>` | {{t:cli.commands.server.bundle.optionWithCli}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--no-models` | {{t:cli.commands.server.bundle.optionNoModels}} | {{t:cli.docs.optionLabels.no}} | - |
+| `--no-ai` | {{t:cli.commands.server.bundle.optionNoAi}} | {{t:cli.docs.optionLabels.no}} | - |
+| `--ai-model <id:quant>` | {{t:cli.commands.server.bundle.optionAiModel}} | {{t:cli.docs.optionLabels.no}} | - |
+| `--ai-for-vram <GB>` | {{t:cli.commands.server.bundle.optionAiForVram}} | {{t:cli.docs.optionLabels.no}} | - |
 
 
 <a id="cli-local-server-cert"></a>

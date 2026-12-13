@@ -2850,5 +2850,8 @@ Build an offline bundle (images, renet, manifest, checksums) for an air-gapped i
 - `--image <ref>`: Bundle this local image instead of pulling a tag
 - `--with-cli <platforms>`: Also download this CLI version's binaries for these platforms, comma-separated: linux-x64, linux-arm64, mac-x64, mac-arm64, win-x64, win-arm64
 - `--no-models`: Leave the detection models out of the bundle
+- `--no-ai`: Leave the on-prem AI models out of the bundle
+- `--ai-model <id:quant>`: Ship one AI model, as <id>:<quant>, instead of every tier
+- `--ai-for-vram <GB>`: Ship the AI model a GPU with this many GB of VRAM serves
 
 > MCP excluded: Pulls and saves several GB of images with the local Docker and writes them to disk; use the CLI.
