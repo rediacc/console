@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-13T10:00:39.234Z",
+  "generatedAt": "2026-12-13T19:20:30.539Z",
   "legs": [
     {
       "index": 1,
@@ -457,6 +457,7 @@
         "pytest:.ci/rediacc_ci/tests/test_onprem_suite_orphan.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_apply_cf_redirect_rules.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_bench_production.py",
+        "pytest:.ci/rediacc_ci/tests/test_ops_bench_production_stop_override.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_build_server.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_login_bench.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_observability_volume.py",
@@ -624,6 +625,7 @@
         "pytest:.ci/rediacc_ci/tests/test_deploy_proxy_configs.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_set_preview_worker_secrets.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_signer.py",
+        "pytest:.ci/rediacc_ci/tests/test_deploy_signer_stop_override.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_verify_stable_endpoints.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_commit_overlap.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_delta_exempt.py",
