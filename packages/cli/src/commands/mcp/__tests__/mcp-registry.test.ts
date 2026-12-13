@@ -30,7 +30,8 @@ describe('MCP registry', () => {
     const committed = readFileSync(REGISTRY_PATH, 'utf-8');
     expect(
       isRegistryCurrent(committed, buildMcpRegistry(CLI_CONTRACT)),
-      'tools.generated.json is stale; run: npm run generate:mcp-registry -w @rediacc/cli'
+      staleSharedDistProblem(SOURCE_CONTRACT_VERSION, CLI_CONTRACT_VERSION) ??
+        'tools.generated.json is stale; run: npm run generate:mcp-registry -w @rediacc/cli'
     ).toBe(true);
   });
 

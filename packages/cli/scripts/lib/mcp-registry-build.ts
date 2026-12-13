@@ -100,7 +100,7 @@ export function buildMcpRegistry(
 }
 
 /**
- * The registry is built from two readers of the CLI contract: the generator and the test pass the source module, while `buildAllTools` (tool-factory, executor) reads the built `@rediacc/shared` dist. A dist built before the last contract regeneration makes the two disagree, so the freshness check failed on a registry the generator would not change. Returns the refusal naming the real fix, or null when both carry the same contract.
+ * The registry is built from two readers of the CLI contract: the contract passed to `buildMcpRegistry` (the generator passes the source module, the test the built `@rediacc/shared` dist) and `buildAllTools` (tool-factory, executor), which always reads the dist. A dist built before the last contract regeneration makes the two disagree, so the freshness check failed on a registry the generator would not change. Returns the refusal naming the real fix, or null when source and dist carry the same contract.
  */
 export function staleSharedDistProblem(sourceVersion: string, distVersion: string): string | null {
   return sourceVersion === distVersion
