@@ -303,7 +303,7 @@ describe('JOB_PLANS coverage', () => {
   });
 
   it('machine enrol stays an exception: a password login is never a spooled job', () => {
-    expect(JOB_EXCEPTIONS['machine enrol']).toMatch(/password/);
+    expect(JOB_EXCEPTIONS['machine enrol']).toMatch(/never enter a job spool/);
     expect(Object.keys(JOB_PLANS)).not.toContain('machine enrol');
   });
 });
