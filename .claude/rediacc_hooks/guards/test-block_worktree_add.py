@@ -1109,6 +1109,18 @@ REFUSED += [
         "an unknown git verb, a lease verb on a lease path",
         "git $(echo worktree) remove .claude/worktrees/x",
     ),
+    (
+        "an unknown git verb, a lease verb run inside a lease",
+        "git -C .claude/worktrees/x $(echo worktree) prune",
+    ),
+]
+# 36e4fc52.1: a bare lease name is the suffix git resolves, so it is lease evidence too; driven on the helper with a name passed in, as HELPER drives `names_lease`. Each `want` False row is a control: a name that is not a lease, or no lease verb operand at all.
+LEASE_EVIDENCE_HELPER = [
+    ("git $(echo worktree) remove w2-proof", ["w2-proof", "w9"], True),
+    ("git $(echo worktree) move worktrees/w2-proof /tmp/y", ["w2-proof"], True),
+    ("git $(echo worktree) remove w2-proof", ["other"], False),
+    ("git $(echo worktree) remove /tmp/w2-proof", ["w2-proof"], False),
+    ("git $(echo status) --short", ["w2-proof"], False),
 ]
 REFUSED += [
     ("the last path part git, a variable directory", '"$D/git" worktree add x'),
@@ -1647,6 +1659,22 @@ for word, here, names, want in HELPER:
     if got != want:
         failures.append("helper: %s" % word)
     print("%-40s want=%-5s got=%-5s %s" % (word, want, got, "ok" if got == want else "*** FAIL"))
+
+print("== the unknown verb's lease evidence, on the helper (%d rows)" % len(LEASE_EVIDENCE_HELPER))
+for ev_command, ev_names, ev_want in LEASE_EVIDENCE_HELPER:
+    ev_got = None
+    for ev_run in guard.shellscan.every_run(ev_command):
+        if ev_run.name != "git":
+            continue
+        ev_at, _ = guard.shellscan._git_verb_at(ev_run.argv)
+        if ev_at is not None:
+            ev_got = guard._lease_evidence(ev_run, ev_run.argv, ev_at, ev_names)
+    if ev_got is not ev_want:
+        failures.append("lease evidence: %s %s" % (ev_command, ev_names))
+    print(
+        "%-46s want=%-5s got=%-5s %s"
+        % (ev_command, ev_want, ev_got, "ok" if ev_got is ev_want else "*** FAIL")
+    )
 
 print("== the landing paths, on real repositories")
 # `landing_paths` answers the fixed sibling of a main checkout, adds the path a landing record binds, and names no sibling for a repository whose store is not a `.git` directory beside its tree (a submodule's `.git/modules/<name>`, here a separate git dir).

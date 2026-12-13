@@ -353,9 +353,9 @@ def runs_worktree_add(cmd, depth=0):
             if words:
                 verb, rest = words[0], words[1:] + rest
         if _unknown_word(verb):
-            # The git arm doubts an unknown verb beside `add` or `create` anywhere. A lease verb (`move`, `lock`, ...) anywhere is evidence only for a run that forwards its caller's words (`exec "$TOOL" "$@"`) or whose own words name a lease tree (#5bf7c67f: an edited lease_weight.py was refused for its docstring, `move` in one sentence and `./run.sh worktree proof` in another, around a backtick substitution read as a git run).
+            # The git arm doubts an unknown verb beside `add` or `create` anywhere. A lease verb (`move`, `lock`, ...) anywhere is evidence only for a run that forwards its caller's words (`exec "$TOOL" "$@"`), runs inside a lease, or whose own words name a lease tree the way the lease arm reads them (#5bf7c67f: an edited lease_weight.py was refused for its docstring, `move` in one sentence and `./run.sh worktree proof` in another, around a backtick substitution read as a git run).
             if _could_spell(cmd, lease=False) or (
-                _could_spell(cmd) and _lease_evidence([verb, *rest])
+                _could_spell(cmd) and _lease_evidence(run_, argv, at)
             ):
                 return True
             continue
@@ -2603,13 +2603,17 @@ def _could_spell(text, lease=True):
 POSITIONAL = re.compile(r"\$\{?[@*1-9]")
 
 
-def _lease_evidence(words):
-    """Do a git run's verb and the words after it forward the caller's words (a positional parameter, `$@`, `$1`, `${*}`), whose value the hook never sees, or name a path under `.claude/worktrees` (LEASE_PATH)?"""
-    return any(
-        POSITIONAL.search(w) or LEASE_PATH.search(os.path.normpath(w))
-        for w in words
-        if w and not w.startswith("-")
-    )
+def _lease_evidence(run_, argv, at, names=None):
+    """Could the git run `argv`, whose verb at `at` the walk cannot know, act on a lease tree? Yes when its verb or a later word forwards the caller's words (a positional parameter, `$@`, `$1`, `${*}`), whose value the hook never sees, when its `-C` chain lands inside `.claude/worktrees`, or when a later word names a lease tree by path or by the suffix git resolves (`names_lease`, as `runs_lease_verb` reads it). `names` is `_lease_names()`, passed in so the suffix can be driven without a tree on disk."""
+    rest = [w for w in argv[at + 1 :] if w and not w.startswith("-")]
+    if any(POSITIONAL.search(w) for w in [argv[at], *rest]):
+        return True
+    here = _git_target.place(run_.cwd or "", argv[:at])
+    if LEASE_PATH.search(os.path.normpath(here or ".")):
+        return True
+    if names is None:
+        names = _lease_names() if _in_this_checkout(here) else []
+    return any(names_lease(w, here, names) for w in rest)
 
 
 def shell_verdict(cmd, depth=0):
