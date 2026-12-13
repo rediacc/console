@@ -15,11 +15,11 @@
   "that shrank by 29 can still hide one brand-new violation. Comparing sizes is not",
   "the same claim as diffing the sets."
  ],
- "count": 2037,
- "files": 547,
+ "count": 2034,
+ "files": 546,
  "by_rule": {
-  "R1": 996,
-  "R11": 97,
+  "R1": 994,
+  "R11": 96,
   "R18": 1,
   "R2": 557,
   "R7": 386
@@ -4103,11 +4103,6 @@
     "4467927f96cfd5d5"
    ]
   },
-  "packages/www/plans/kimi-svg-regeneration.md": {
-   "R11": [
-    "d9ace01b089df77a"
-   ]
-  },
   "packages/www/plans/tfans/00-overview.md": {
    "R11": [
     "c915dd92c65bbb25"
@@ -4226,8 +4221,6 @@
     "1e4f9f184e3b0e6e",
     "2b56b315b0f07b24",
     "70386c260b664a2b",
-    "882fd8eb84b9f18f",
-    "9c8e23a7240063fd",
     "a35cc51a53cae80d",
     "faf54effd33c69b6"
    ]

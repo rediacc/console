@@ -395,6 +395,8 @@ const PLACEHOLDER_PATTERNS: RegExp[] = [
   /\.id$/, // Section anchor IDs (e.g. sections.introduction.id = "introduction")
   /\.cardClass$/, // CSS class names in solution pages
   /\.icon$/, // Icon identifiers
+  /\.tone$/, // Diagram legend tone enum (muted, progress, warning, done, fork, failed): DiagramFigure indexes a class table by this value, so a translated tone renders no swatch
+  /^~?[\d.,]+\s?(?:ms|s|%)$/, // A measured value is digits and a unit symbol ("64 ms", "99.96%"), the same in every locale that writes Latin digits
   /\.command$/, // CLI command strings in bottomCta/hero sections
   /\.ctaSlug$/, // CTA slug identifiers for persona pages
   /^~?\$[\d,.]+$/, // Dollar amounts ($0, $990, ~$200, $18,000)
