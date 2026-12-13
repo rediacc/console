@@ -208,6 +208,24 @@ def test_finish_refuses_a_red_floor_and_keeps_the_claim(root, tmp_path, capsys):
     assert "rc=1" in err
 
 
+def test_finish_runs_the_floor_inside_the_heavy_scope(root, tmp_path):
+    fake = Fake(tmp_path)
+    assert _start(root, fake) == 0
+    lease = ss.load_claims(root)["cyber"]["lease_path"]
+    assert ss.finish(root, "cyber", seams=fake.seams()) == 0
+    floor = next(c for c in fake.calls if c[0] == "run" and "verify-changed.ts" in " ".join(c[1]))
+    assert floor[1][:4] == ("python3", ".ci/rediacc_ci/dev/lease_weight.py", "--heavy", ".")
+    assert floor[1][4:] == ("npx", "tsx", "scripts/ci-runner/verify-changed.ts", "--changed")
+    assert floor[2] == lease
+
+
+def test_the_store_of_a_main_checkout_is_read_without_git(tmp_path):
+    (tmp_path / ".git").mkdir()
+    (tmp_path / ".git" / ss.STORE_NAME).write_text(json.dumps({"x": {"areas": ["a/**"]}}))
+    assert ss.claimed(["a/b.py"], root=tmp_path) == "x"
+    assert ss.overlapping(["a/c/**"], root=tmp_path) == "x"
+
+
 def test_finish_refuses_a_dirty_tree_and_names_the_paths(root, tmp_path, capsys):
     fake = Fake(tmp_path, dirty=" M packages/www/src/a.ts\n?? packages/www/new.md\n")
     assert _start(root, fake) == 0

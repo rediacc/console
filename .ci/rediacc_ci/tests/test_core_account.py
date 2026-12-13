@@ -876,7 +876,9 @@ def test_the_writer_stamp_names_this_pid_namespace() -> None:
 
 
 def _run_rotation_subcommand_via_bash(args: list[str]) -> subprocess.CompletedProcess:
-    """`./run.sh rotation <args>`, the real dispatcher, against the real `private/account` manifest."""
+    """`./run.sh rotation <args>`, the real dispatcher, against the real `private/account` manifest.
+
+    REDIACC_LEASE_WEIGHTED=1: in a lease root `run.sh` re-execs once through `lease_weight.py`, which prints a stderr line of its own (`lease_weight: no user session bus; ...`) the port never prints, so the stderr comparison failed in every lease run outside a heavy scope. The flag says the re-exec already happened, so the router runs the verb directly, as it does in the main checkout."""
     return subprocess.run(
         ["./run.sh", "rotation", *args],
         cwd=str(paths.repo_root()),
@@ -884,6 +886,7 @@ def _run_rotation_subcommand_via_bash(args: list[str]) -> subprocess.CompletedPr
         text=True,
         check=False,
         timeout=60,
+        env={**os.environ, "REDIACC_LEASE_WEIGHTED": "1"},
     )
 
 

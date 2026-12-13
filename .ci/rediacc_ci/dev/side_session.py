@@ -14,6 +14,7 @@ import dataclasses
 import datetime
 import fcntl
 import fnmatch
+import importlib
 import json
 import os
 import pathlib
@@ -25,7 +26,6 @@ import time
 from typing import TYPE_CHECKING, Any
 
 from rediacc_ci import paths
-from rediacc_ci.dev import worktree_lease
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable
@@ -35,6 +35,8 @@ TEMPLATE = ".ci/config/side-sessions.template.md"
 AREAS = ".ci/config/side-areas.json"
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,31}$")
 FLOOR = ["npx", "tsx", "scripts/ci-runner/verify-changed.ts", "--changed"]
+# `finish` runs the floor in the lease's memory-capped heavy scope, as the rules file asks of every heavy command; the scope also sets REDIACC_LEASE_WEIGHTED, so a `./run.sh` a test spawns in the lease does not re-exec and print to stderr.
+HEAVY = ["python3", ".ci/rediacc_ci/dev/lease_weight.py", "--heavy", "."]
 CLAUDE = ["claude", "--dangerously-skip-permissions", "--safe-mode", "--chrome"]
 # Text Claude Code's input footer shows once the prompt takes keys; bypass mode labels the footer with the second.
 READY_MARKS = ("? for shortcuts", "bypass permissions on")
@@ -70,7 +72,12 @@ def _tmux(argv: list[str]) -> tuple[int, str]:
     return done.returncode, done.stdout
 
 
+# Resolved on use, not imported: `worktree_lease` costs ~120 ms to import, and the plan-concurrency guard imports this module on every writer spawn for `overlapping` alone.
+LEASE_MODULE = "rediacc_ci.dev.worktree_lease"
+
+
 def _cut_lease(root: pathlib.Path, owner: str) -> pathlib.Path:
+    worktree_lease = importlib.import_module(LEASE_MODULE)
     return pathlib.Path(worktree_lease.make_lease(root, owner=owner))
 
 
@@ -107,6 +114,10 @@ def _git_path(cwd: str | os.PathLike[str], flag: str) -> pathlib.Path:
 
 
 def store_path(root: str | os.PathLike[str]) -> pathlib.Path:
+    """`<git common dir>/rediacc-side-sessions.json`. A main checkout's `.git` directory is the common dir, read with no git call (the plan-concurrency guard asks on every writer spawn); a lease's `.git` file goes through git."""
+    dot = pathlib.Path(root) / ".git"
+    if dot.is_dir():
+        return dot.resolve() / STORE_NAME
     return _git_path(root, "--git-common-dir") / STORE_NAME
 
 
@@ -428,7 +439,7 @@ def finish(root: pathlib.Path, name: str, *, seams: Seams | None = None) -> int:
         _err("no side session named %s" % name)
         return 1
     lease = claim["lease_path"]
-    rc, out = seams.run(list(FLOOR), lease)
+    rc, out = seams.run([*HEAVY, *FLOOR], lease)
     print("FLOOR verify-changed rc=%d" % rc)
     _, porcelain = seams.run(["git", "status", "--porcelain"], lease)
     dirty = [line[3:] for line in porcelain.splitlines() if line.strip()]
@@ -512,7 +523,7 @@ def status(root: pathlib.Path, *, seams: Seams | None = None) -> int:
 
 def _default_me() -> str:
     try:
-        return worktree_lease._default_owner()
+        return importlib.import_module(LEASE_MODULE)._default_owner()
     except (ImportError, RuntimeError):
         return ""
 

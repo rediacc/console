@@ -46,6 +46,7 @@ import contextlib
 import os
 import pathlib
 import re
+import sys
 import time
 
 from rediacc_hooks import hookio, syspath
@@ -160,6 +161,32 @@ def handover_lease(text, root, worklist):
     return lease, ""
 
 
+SIDE_CLAIMS_FILE = "rediacc-side-sessions.json"
+SIDE_EXITS = """
+Do one of these:
+  - wait for the side session: /side-finish %s (`./run.sh side finish %s`) lands its lease and releases the area
+  - narrow this writer's `Owns:` off the side session's area
+  - dispatch read-only work as subagent_type Plan or Explore
+"""
+
+
+def side_holder(root, declared):
+    """`(name, globs)` of the side session (`./run.sh side start`) whose claimed area overlaps the globs `declared`, else None. Nothing is imported when the checkout holds no claim file; otherwise `rediacc_ci.dev.side_session.overlapping` answers, imported from this checkout's `.ci` with the insert scoped and removed. Raises when the claims cannot be read; the caller fails open, loudly."""
+    dot = pathlib.Path(root) / ".git"
+    if not declared or (dot.is_dir() and not (dot / SIDE_CLAIMS_FILE).is_file()):
+        return None
+    cipath = str(hookio.repo_root() / ".ci")
+    inserted = syspath.on_sys_path(cipath)
+    try:
+        from rediacc_ci.dev import side_session
+    finally:
+        if inserted and cipath in sys.path:
+            sys.path.remove(cipath)
+    claims = side_session.load_claims(root)
+    name = side_session.overlapping(declared, claims)
+    return None if name is None else (name, tuple(claims[name].get("areas", ())))
+
+
 def _refuse(event, verdict, kind, exits):
     head = HEAD.get(
         verdict.kind, "BLOCKED: this %r writer breaks plan concurrency (" + verdict.kind + ")."
@@ -246,6 +273,31 @@ def run(event):
             )
         )
         return hookio.ALLOW
+
+    # A SIDE SESSION'S AREA (./run.sh side start): a second AI session works it in its own lease with no hooks, so a writer whose `Owns:` overlaps it is refused before any claim row is written. A landing-cut handover (rule 7) shares no tree with it and is not judged here.
+    if declared and not admitted_lease:
+        try:
+            held = side_holder(root, declared)
+        except Exception as exc:
+            held = None
+            event.warn_raw(
+                "plan-concurrency: the side-session claims could not be read (%s: %s), so this %r spawn's Owns were not checked against them.\n"
+                % (type(exc).__name__, str(exc)[:160], kind)
+            )
+        if held is not None:
+            name, globs = held
+            event.warn_raw(
+                "BLOCKED: this %r writer would edit files side session %s claims.\n\n  side session %s holds %s\n  this writer's Owns: %s\n%s"
+                % (
+                    kind,
+                    name,
+                    name,
+                    ", ".join(globs),
+                    ", ".join(declared),
+                    SIDE_EXITS % (name, name),
+                )
+            )
+            return hookio.DENY
 
     judged_against: list[dict] = []
 

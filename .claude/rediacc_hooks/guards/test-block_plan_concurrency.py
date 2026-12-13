@@ -80,8 +80,9 @@ def world(
     editors=(),
     handovers=(),
     records=(),
+    sides=(),
 ):
-    """A fresh fixture. `plans` maps a name to its X lines (without Priority); `writers`/`finished`/`editors` are first prompts of this session's live/finished/live-and-editing general-purpose agents (an editor's last record is an in-flight Edit call); `items` are (id, owner, text); `leases` are (id, owner, worker, minutes ahead)."""
+    """A fresh fixture. `sides` are (name, area globs) claims of `./run.sh side start`, written where `side_session.store_path` reads a main checkout's. `plans` maps a name to its X lines (without Priority); `writers`/`finished`/`editors` are first prompts of this session's live/finished/live-and-editing general-purpose agents (an editor's last record is an in-flight Edit call); `items` are (id, owner, text); `leases` are (id, owner, worker, minutes ahead)."""
     if BASE.exists():
         shutil.rmtree(BASE)
     proj = BASE / "proj"
@@ -149,6 +150,11 @@ def world(
     (BASE / "store" / "fixture.jsonl").write_text(
         "".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8"
     )
+    if sides:
+        (proj / ".git" / "rediacc-side-sessions.json").write_text(
+            json.dumps({name: {"name": name, "areas": list(globs)} for name, globs in sides}),
+            encoding="utf-8",
+        )
     store = proj / ".git" / "rediacc-worktrees"
     for lease_id, tree in records:
         store.mkdir(exist_ok=True)
@@ -497,6 +503,27 @@ CASES: list[tuple[str, dict[str, typing.Any], typing.Any, int, typing.Any]] = [
         payload("fix a typo"),
         0,
         ["declares no `Owns:` line"],
+    ),
+    (
+        "s1 a spawn whose Owns overlap a side session's claimed area is refused",
+        {"plans": {"f": PAR_F}, "sides": [("cyber", ["packages/www/**"])]},
+        payload("fix the header\nOwns: packages/www/src/**"),
+        2,
+        ["side session cyber", "packages/www/**", "/side-finish cyber"],
+    ),
+    (
+        "s1c CONTROL: disjoint Owns beside the same side claim are admitted",
+        {"plans": {"f": PAR_F}, "sides": [("cyber", ["packages/www/**"])]},
+        payload("fix the parser\nOwns: packages/cli/**"),
+        0,
+        [],
+    ),
+    (
+        "s2 an Owns glob wider than the side area is refused too",
+        {"plans": {"f": PAR_F}, "sides": [("cyber", ["packages/www/**"])]},
+        payload("sweep the packages\nOwns: packages/**"),
+        2,
+        ["side session cyber"],
     ),
     (
         "i1 an isolated spawn overlapping a live plan is admitted with a note",
