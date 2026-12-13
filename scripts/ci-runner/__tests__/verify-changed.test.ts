@@ -290,6 +290,19 @@ check(
     "narrow pytest: TOO BROAD survives when no direct importer or own test can be named",
     narrowPytest(["pkg/deep.py"], deepTests, deepFacts, 2).kind === "too-broad",
   );
+  const hubM = "pkg/hub.py";
+  const hubTests = Array.from({ length: 5 }, (_, i) => `tests/test_u_${i}.py`);
+  const hubOwnH = "tests/test-hub_x.py";
+  const hubFacts: Record<string, { imports: string[]; literals: string[] }> =
+    Object.fromEntries(hubTests.map((t) => [t, { imports: [hubM], literals: [] }]));
+  hubFacts[hubOwnH] = { imports: [], literals: [] };
+  const hubGot = narrowPytest([hubM], [...hubTests, hubOwnH], hubFacts, 3);
+  check(
+    "narrow pytest: a test-<stem>_x.py own test outside the importers is labelled by the pattern that matched",
+    hubGot.kind === "files" &&
+      hubGot.files[0] === hubOwnH &&
+      hubGot.why[hubOwnH] === "named test-hub[._-]*",
+  );
   const dropHop = narrowPytest([wake], tests, facts, 2);
   check(
     "narrow pytest: past the cap with importers-of-importers, the direct level alone runs",
