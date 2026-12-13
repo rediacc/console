@@ -356,7 +356,7 @@ USER vscode
 # /^ARG\s+([A-Z0-9]+)_VERSION=/ -- the base carries no underscore, so a
 # GOLANGCI_LINT_VERSION would not match at all and the freshness gate would
 # silently watch nothing. Renaming it means widening the shared parser first.
-ARG GOPLS_VERSION=0.24.0
+ARG GOPLS_VERSION=0.25.0
 ARG DLV_VERSION=1.27.2
 # staticcheck ships TWO names for one build: the GitHub release is tagged
 # with a calendar version while the Go module version is STATICCHECK_VERSION below (written without the
@@ -484,7 +484,7 @@ USER root
 # Pinned to an exact release; the values below are whatever the last bump chose.
 # Bumping is a one-line edit per tool; there is deliberately no freshness gate on
 # these two, because a CLI whose version nothing depends on is not worth a red build.
-ARG CODEX_VERSION=0.176.0
+ARG CODEX_VERSION=0.177.3
 ARG GEMINI_CLI_VERSION=0.73.0
 #
 # NPM_BEFORE is the release-age cutoff (`PYTHONPATH=.ci python3 -m rediacc_ci.core.release_age
