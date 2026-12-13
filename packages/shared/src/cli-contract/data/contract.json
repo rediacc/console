@@ -1,5 +1,5 @@
 {
-  "version": "d0c294a268d882fc",
+  "version": "377312bfe1730301",
   "languages": [
     "ar",
     "de",
@@ -20896,6 +20896,10 @@
     },
     {
       "code": "STATE_MISMATCH",
+      "origin": "user"
+    },
+    {
+      "code": "STORED_KEY_CONSENT_REQUIRED",
       "origin": "user"
     },
     {

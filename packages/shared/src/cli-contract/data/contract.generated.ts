@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = 'd0c294a268d882fc';
+export const CLI_CONTRACT_VERSION = '377312bfe1730301';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "d0c294a268d882fc",
+  "version": "377312bfe1730301",
   "languages": [
     "ar",
     "de",
@@ -20904,6 +20904,10 @@ export const CLI_CONTRACT: CliContract = {
     },
     {
       "code": "STATE_MISMATCH",
+      "origin": "user"
+    },
+    {
+      "code": "STORED_KEY_CONSENT_REQUIRED",
       "origin": "user"
     },
     {
