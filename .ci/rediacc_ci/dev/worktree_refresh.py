@@ -427,6 +427,31 @@ def _how_to_go_on(lease_id, tree):
     )
 
 
+_MARKER_STARTS = ("<<<<<<< ", "||||||| ", ">>>>>>> ")
+
+
+def _is_marker(text):
+    """A conflict marker line: `<<<<<<< `, `||||||| ` or `>>>>>>> ` at the start, or `=======` and nothing else."""
+    return text.startswith(_MARKER_STARTS) or text.rstrip("\r") == "======="
+
+
+def _marker_lines(tree):
+    """`path:line` for each conflict marker line the staged settlement adds (read from the index diff, so a marker line a file already carried is no finding)."""
+    diff = spike.git(tree, "diff", "--cached", "--no-color", "--no-ext-diff", "-U0", "--no-renames")
+    found = []
+    path, number = "", 0
+    for line in diff.stdout.splitlines():
+        if line.startswith("+++ "):
+            path = line[4:].removeprefix("b/")
+        elif line.startswith("@@"):
+            number = int(line.split("+", 1)[1].split(" ", 1)[0].split(",")[0]) - 1
+        elif line.startswith("+"):
+            number += 1
+            if _is_marker(line[1:]):
+                found.append("%s:%d" % (path, number))
+    return found
+
+
 def _continue(lease_id, key, tree):
     """Go on with the rebase stopped in `tree`. Returns when it finished; raises `RefreshStoppedError` when it is still stopped: on paths not settled yet, on the next commit's conflict, or on a continue git refused."""
     left = _conflicts(tree)
@@ -434,6 +459,14 @@ def _continue(lease_id, key, tree):
         message = "the stopped rebase of %s still holds unsettled paths: %s; %s" % (
             key,
             ", ".join(left),
+            _how_to_go_on(lease_id, tree),
+        )
+        raise RefreshStoppedError(message)
+    marked = _marker_lines(tree)
+    if marked:
+        message = "the staged settlement of %s still holds conflict marker lines: %s; %s" % (
+            key,
+            ", ".join(marked),
             _how_to_go_on(lease_id, tree),
         )
         raise RefreshStoppedError(message)

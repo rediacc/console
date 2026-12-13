@@ -641,6 +641,44 @@ def test_refresh_resolve_takes_a_staged_sibling_edit_into_the_continued_commit(t
     assert (tree / "sibling.txt").read_text(encoding="utf-8") == "companion\n"
 
 
+MARKERS = {
+    "ours": "<" * 7 + " HEAD",
+    "base": "|" * 7 + " base",
+    "sep": "=" * 7,
+    "theirs": ">" * 7 + " lease",
+}
+
+
+@pytest.mark.parametrize("which", sorted(MARKERS))
+def test_refresh_resolve_refuses_a_staged_conflict_marker_line(tmp_path, which):
+    repo, tree, _before, _tip, _sub_tip = stopped_lease(tmp_path)
+    assert run_refresh(repo.root, "r", "--resolve").returncode == 1
+    settle(tree, "settled\n%s\nmore\n" % MARKERS[which])
+    result = run_refresh(repo.root, "r", "--resolve")
+    assert result.returncode == 1, result.stdout
+    assert "conflict marker" in result.stderr
+    assert "code.txt:2" in result.stderr
+    assert rebasing(tree), "nothing was committed; the rebase stays stopped"
+    settle(tree)
+    assert run_refresh(repo.root, "r", "--resolve").returncode == 0
+
+
+def test_refresh_resolve_admits_a_line_that_only_mentions_a_marker(tmp_path):
+    repo, tree, _before, _tip, _sub_tip = stopped_lease(tmp_path)
+    assert run_refresh(repo.root, "r", "--resolve").returncode == 1
+    text = "see %s and %s\n  %s\n%s tail\n" % (
+        "<" * 7,
+        "=" * 7 + " x",
+        "=" * 7,
+        "=" * 8,
+    )
+    settle(tree, text)
+    result = run_refresh(repo.root, "r", "--resolve")
+    assert result.returncode == 0, result.stderr
+    assert not rebasing(tree)
+    assert (tree / "code.txt").read_text(encoding="utf-8") == text
+
+
 def test_refresh_resolve_control_a_settlement_alone_prints_no_settles_line(tmp_path):
     repo, tree, _before, _tip, _sub_tip = stopped_lease(tmp_path)
     assert run_refresh(repo.root, "r", "--resolve").returncode == 1
