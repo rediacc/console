@@ -150,7 +150,7 @@ function PlayerChat({
 }
 
 /**
- * The player's own play state: autoplay (a step pauses it for a while), whether it is on screen, and which play
+ * The player's own play state: autoplay (a step pauses it until play is pressed), whether it is on screen, and which play
  * of the chat shows. The chat loops with its fixed worry; Replay and a step past the last caption replay it by
  * hand (the next worry); a step before the first caption shows it finished.
  */

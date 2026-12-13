@@ -3,7 +3,7 @@
  * by its own engine (TabChatDemo.tsx with a large run picture, or LiveChatDemo.tsx's story with its passkey
  * moment), under one step control that reads "Chat N of M".
  *
- * The player owns what spans the chats: autoplay (a step pauses it for a while, use-autoplay.ts), whether the
+ * The player owns what spans the chats: autoplay (a step pauses it until play is pressed, use-autoplay.ts), whether the
  * stage is on screen, the chat shown and the sidebar's recents (chat-switch.ts: a recent starts its chat from the
  * question; the shown chat's recent is marked current). A chat hands back where it would loop (the next chat
  * starts) and when a step goes past its first caption (the previous chat, finished) or its last (the next chat).

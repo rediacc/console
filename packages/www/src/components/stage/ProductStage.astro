@@ -336,7 +336,7 @@ const exitLabel = t('visual.stage.exitFullscreen', 'Exit full screen');
         first.focus();
       }
     });
-    // A swipe across the chat steps the stage's control (which pauses autoplay for a while).
+    // A swipe across the chat steps the stage's control (which pauses autoplay until play is pressed).
     let from: { x: number; y: number } | null = null;
     const main = stage.querySelector<HTMLElement>('.st-stage__main');
     main?.addEventListener('pointerdown', (event) => {

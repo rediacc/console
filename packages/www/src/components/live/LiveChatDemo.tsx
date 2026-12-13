@@ -30,7 +30,7 @@
  * never to the lock. Reduced motion skips it with the rest of the motion.
  *
  * The step control under the bar (StepNav.tsx) jumps to any caption's beat of the chat shown, steps back and
- * forth (across chats in a tour, under "Chat 1 of 4") and pauses; a step pauses autoplay for a while
+ * forth (across chats in a tour, under "Chat 1 of 4") and pauses; a step pauses autoplay until play is pressed
  * (use-autoplay.ts). Under reduced motion nothing plays by itself and the control still steps.
  *
  * `renderAnimation` puts content under a command row; without it, `runs` puts each chat's run animation (a
