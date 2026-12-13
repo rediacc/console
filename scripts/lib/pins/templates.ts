@@ -264,8 +264,8 @@ export function templateEntry(img: ComposeImage, id: string, copies = 1): PinEnt
       repo: tree.repo,
       file: repoFile(tree, img.file),
       role: 'version',
-      // The tag must start with a version, as isPinned requires: a line edited to `:latest` leaves the site matching nothing, which check:ci-pin-registry reports.
-      match: `${lead}(?<value>${esc(img.image)}:v?\\d[^\\s"'@#]*)`,
+      // A tag that starts with a version must keep starting with one, as isPinned requires: a line edited to `:latest` leaves the site matching nothing, which check:ci-pin-registry reports. A digest-pinned reference whose tag is not a version (`server-cuda-b13024`) matches any tag, since isPinned admits it by its digest.
+      match: `${lead}(?<value>${esc(img.image)}:${/^v?\d/.test(img.tag) ? 'v?\\d' : ''}[^\\s"'@#]*)`,
       expect: copies,
     });
   if (img.digest !== null)
@@ -685,6 +685,15 @@ export function selftestCases(): ControlCase[] {
         'renet:proxy.traefik',
       ].join(),
     detail: multi.entries.map((e) => e.id).join(),
+  });
+  const ghcrLine = 'x:\n  image: ghcr.io/a/b:server-cuda-b1@sha256:' + 'd'.repeat(64) + '\n';
+  const ghcrFile = 'packages/cli/templates/t/docker-compose.yml';
+  const ghcrImg = composeImages(ghcrLine, ghcrFile)[0];
+  const ghcrSite = ghcrImg ? templateEntry(ghcrImg, 'cli-template:t.b').sites[0] : undefined;
+  cases.push({
+    name: 'a digest-pinned reference whose tag is not a version still gets a version site that matches its own line',
+    ok: !!ghcrSite && new RegExp(ghcrSite.match ?? '(?!)', 'm').test(ghcrLine),
+    detail: ghcrSite?.match ?? 'no site',
   });
   cases.push({
     name: 'the leaf of a reference written on two lines expects both, and a second tag of the same image in one file gets its service',

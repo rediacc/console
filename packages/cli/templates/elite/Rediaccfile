@@ -67,6 +67,47 @@ load_images() {
   fi
 }
 
+# The `ai` compose profile belongs to every compose call (down and ps too) so the AI containers are stopped
+# and listed with the rest; whether they START is up()'s decision from AI_MODE (off by default).
+ai_profile() {
+  export COMPOSE_PROFILES="${COMPOSE_PROFILES:+${COMPOSE_PROFILES},}ai"
+}
+
+# Prepares the AI services when AI_MODE is not off: validates the sizing values, derives the chat server's
+# total context (slots x context per slot, which compose cannot compute), generates the bearer key into
+# secrets.env once, and refuses to start without both model files, so a missing model fails here, loudly.
+ai_prepare() {
+  case "${AI_MODE:-off}" in
+    off) return 0 ;;
+    auto | custom) ;;
+    *)
+      echo "secrets.env: AI_MODE must be auto, custom or off, not ${AI_MODE}" >&2
+      return 1
+      ;;
+  esac
+  local var
+  for var in AI_SLOTS AI_CTX; do
+    if [[ ! "${!var:-}" =~ ^[1-9][0-9]*$ ]]; then
+      echo "secrets.env: ${var} must be a positive integer for AI_MODE=${AI_MODE}" >&2
+      return 1
+    fi
+  done
+  export AI_CTX_TOTAL=$((AI_SLOTS * AI_CTX))
+  local file
+  for file in chat embed; do
+    if [[ ! -f "data/ai/models/${file}.gguf" ]]; then
+      echo "AI_MODE=${AI_MODE}: data/ai/models/${file}.gguf is missing" >&2
+      return 1
+    fi
+  done
+  if [[ -z "${AI_API_KEY:-}" ]]; then
+    AI_API_KEY=$(head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n') || return 1
+    printf 'AI_API_KEY=%s\n' "$AI_API_KEY" >>secrets.env || return 1
+    export AI_API_KEY
+  fi
+  ai_profile
+}
+
 up() {
   load_secrets || return 1
   mkdir -p data/web data/rustfs || return 1
@@ -74,17 +115,20 @@ up() {
   mkdir -p -m 0700 data/web/cert-inbox || return 1
   chmod 0700 data/web/cert-inbox || return 1
   load_images || return 1
+  ai_prepare || return 1
 
   renet compose -- up -d
 }
 
 down() {
   load_secrets || return 1
+  ai_profile
   renet compose -- down
 }
 
 info() {
   load_secrets || return 1
+  ai_profile
   renet compose -- ps
 }
 
