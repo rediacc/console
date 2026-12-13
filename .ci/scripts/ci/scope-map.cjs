@@ -204,6 +204,14 @@ const RULES = [
     full: 'harness',
   },
 
+  // The docs-proof CLI and the tofu provider pin tool plus its data are EXECUTED by workflow jobs: quality-docs-proof.yml runs `scripts/docs-proof/cli.ts --triage`, and tofu-provider-refresh.yml runs `scripts/pins/tofu-provider-pins.ts --lock` and diffs scripts/pins/data/tofu-providers. A delta touching only one of them changes what those jobs do.
+  { name: 'scripts-docs-proof-cli', match: (p) => p === 'scripts/docs-proof/cli.ts', full: 'harness' },
+  {
+    name: 'scripts-tofu-provider-pins',
+    match: (p) => p === 'scripts/pins/tofu-provider-pins.ts' || matchPrefix('scripts/pins/data/tofu-providers')(p),
+    full: 'harness',
+  },
+
   // Everything else under scripts/: the check-* gates, their shared libs and data snapshots, the local ci-runner, and operator tooling. Traced 2026-08-06: nothing here is reachable from any of the 18 scoped keys.
   { name: 'scripts-gates', match: matchPrefix('scripts/'), modules: ['gates'] },
   { name: 'eslint-harness', match: matchPrefix('eslint-rules/'), full: 'harness' },
