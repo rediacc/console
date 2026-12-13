@@ -2595,7 +2595,7 @@
       "sourcesHash": "30284c4778b8813df56eb44efa232f7332f34f7aaca04284f4e724b0356a506c"
     },
     "provider add": {
-      "purpose": "Adds a cloud provider.",
+      "purpose": "Adds a cloud provider; the API token is read from an environment variable named by --token-env, never put on the command line.",
       "for": ["add a cloud provider", "connect a provider"],
       "notFor": [],
       "questions": [
@@ -2606,7 +2606,7 @@
         "set up a provider for provisioning"
       ],
       "heldOut": [4],
-      "aiDescription": "Adds a cloud provider.",
+      "aiDescription": "Adds a cloud provider. Pass the API token through --token-env, never as an argument.",
       "cliOnly": null,
       "sources": [
         {
@@ -2615,9 +2615,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "721a3b21147aebd81e7ce5faed7209a18a115a25e46bd3c9bf46e4f9bd23e719"
+        "by": "ck6-recheck",
+        "at": "2026-12-13",
+        "sourceHash": "302c8fa371dad8f8a4e00dc7367698b8420bb5f46e265224214ef630b73b4d09"
       },
       "sourcesHash": "299c308d105d88ddd1f9d61c5bd750fa6fbb3773b30ade7ac21876c0d4d3a45e"
     },
@@ -2643,8 +2643,8 @@
       ],
       "review": {
         "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "721a3b21147aebd81e7ce5faed7209a18a115a25e46bd3c9bf46e4f9bd23e719"
+        "at": "2026-12-13",
+        "sourceHash": "302c8fa371dad8f8a4e00dc7367698b8420bb5f46e265224214ef630b73b4d09"
       },
       "sourcesHash": "6f401f15a02e5a34664b5b82fc6139352262a79fea231c44d672ef23cc3c1eff"
     },
@@ -2670,8 +2670,8 @@
       ],
       "review": {
         "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "721a3b21147aebd81e7ce5faed7209a18a115a25e46bd3c9bf46e4f9bd23e719"
+        "at": "2026-12-13",
+        "sourceHash": "302c8fa371dad8f8a4e00dc7367698b8420bb5f46e265224214ef630b73b4d09"
       },
       "sourcesHash": "d5b957d287b6a148a1d702ae53c583c34d9789bc4875304392aac8631869fb62"
     },
