@@ -3065,7 +3065,8 @@ def cmd_recheck(common, area, run_gates=None, root=None):
             wrote = fh.read().decode("utf-8", "replace").splitlines()
     except OSError:
         wrote = []
-    tail = [x for x in wrote if " recheck: " in x]
+    mine = " pid %d recheck: " % os.getpid()
+    tail = [x for x in wrote if mine in x]
     sys.stdout.write("".join(x + "\n" for x in tail))
     if closed:
         with _flock(pathlib.Path(common) / QUEUE_LOCK):

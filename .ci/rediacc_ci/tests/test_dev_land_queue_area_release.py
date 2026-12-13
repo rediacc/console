@@ -514,6 +514,31 @@ def test_the_drainer_log_creates_its_directory(common):
     assert "hello" in (common / lq.LOG_DIR / lq.DRAINER_LOG).read_text()
 
 
-def test_the_drainer_log_degrades_to_a_warning_when_its_directory_cannot_be_made(common):
+def test_the_drainer_log_degrades_to_a_warning_when_its_directory_cannot_be_made(common, capsys):
+    """Review d45fbebf.3: the warning is emitted, not only a missing raise."""
     (common / lq.LOG_DIR).write_text("a file where the directory belongs\n")
     lq._drainer_log(common, "hello")  # must not raise
+    assert "cannot be written" in capsys.readouterr().err
+
+
+def test_the_recheck_verb_prints_no_line_another_process_appended(common, checkout, capsys):
+    """Review d45fbebf.1: a recheck line a concurrent drainer (another pid) appends meanwhile is not this run's."""
+    _marker(common, {GATE: AREA})
+
+    def gates(tree, names):
+        lq._log_dir(common).mkdir(parents=True, exist_ok=True)
+        with open(lq._log_dir(common) / lq.DRAINER_LOG, "a", encoding="utf-8") as out:
+            out.write("2026-12-13T00:00:00Z pid 1 recheck: the open area other read again\n")
+        return Gates("ok")(tree, names)
+
+    assert lq.cmd_recheck(common, AREA, run_gates=gates, root=checkout) == 0
+    out = capsys.readouterr().out
+    assert "pid %d" % lq.os.getpid() in out, out
+    assert "pid 1 " not in out, out
+
+
+def test_the_recheck_verb_prints_every_line_of_a_run_over_all_areas(common, checkout, capsys):
+    """Review d45fbebf.2: no cap on the lines; `all` over six areas prints six verdicts."""
+    _marker(common, {"check:g%d" % i: "area:a%d" % i for i in range(6)})
+    assert lq.cmd_recheck(common, "all", run_gates=Gates("ok"), root=checkout) == 0
+    assert capsys.readouterr().out.count(" recheck: the open area ") == 6
