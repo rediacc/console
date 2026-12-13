@@ -898,6 +898,16 @@ def armed_coverer(rec, worker, start, now, armed_blocks=True):
     return ARMED_COVERER + str(arm["aid"])
 
 
+def _own_wait(aid, m, metas, start, now):
+    """The shell agent `aid` waits on per its own transcript (`transcript_waiting`), or "" when none is armed or `wl_stuckshell` calls the wait stuck: `live_estimate`'s `live_wait`, for the roster's listed agents."""
+    wshell = transcript_waiting(m["jsonl"], now)
+    if not wshell:
+        return ""
+    import wl_stuckshell as S
+
+    return "" if S.classify({aid: wshell}, metas, S.report_entries(start), now) else wshell
+
+
 def roster(
     event, fold, session_id, state_doc=None, cwd=None, verdicts=None, now=None, armed_blocks=True
 ):
@@ -934,8 +944,12 @@ def roster(
             and jsonl is not None
             and proven_finished(jsonl, now, m.get("name", ""), cwd, session_id)
         ):
-            finished.add(aid)
-            continue
+            # A LISTED AGENT THAT ENDED ITS TURN TO WAIT ON ITS OWN SHELL is live, the reading `live_estimate` gives the cap check: `armed_waiters` skips every agent the event lists, so without this the lease check called it a finished worker while the next stop, with the event no longer listing it, called it an unleased writer (2026-12-12, a559914919e1332ce).
+            wshell = _own_wait(aid, m, metas, start, now)
+            if not wshell:
+                finished.add(aid)
+                continue
+            waiters[aid] = wshell
         live[aid] = {
             "id": aid,
             "type": str(b.get("agent_type") or m.get("type") or "?"),
