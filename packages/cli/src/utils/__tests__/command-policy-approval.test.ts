@@ -271,7 +271,7 @@ describe('a recovery run whose session could not be opened (review 8a89f5a1.3)',
 });
 
 describe('a --proxy run (box AP4, the proxy path of D4)', () => {
-  const PROXY = ['--proxy', 'https://executor.example'];
+  const PROXY = ['--proxy', 'https://executor.example'] as const;
 
   it('a gated proxied command raises, waits, and leaves for the executor only on the receipt for its own digest', async () => {
     useRemote(true);

@@ -220,7 +220,7 @@ describe('the second net', () => {
   });
 
   describe('structural keys are exempt only at their schema positions', () => {
-    const KEYS = ['type', 'role', 'data', 'mediaType', 'toolName', 'toolCallId', 'providerOptions'];
+    const KEYS = ['type', 'role', 'data', 'mediaType', 'toolName', 'toolCallId', 'providerOptions'] as const;
     /** One object carrying the secret under every structural key name, nested once more. */
     const planted = (): Record<string, unknown> => ({
       ...Object.fromEntries(KEYS.map((key) => [key, SECRET])),

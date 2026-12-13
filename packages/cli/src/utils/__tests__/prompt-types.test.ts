@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 // Real inquirer, no mock: a prompt type the installed version dropped (as 'list' was in 14.0.0) only fails here.
-const USED_TYPES = ['password', 'confirm', 'input', 'select'];
+const USED_TYPES = ['password', 'confirm', 'input', 'select'] as const;
 const SRC_ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const WRAPPER_IMPORT = /['"]inquirer['"]|from\s+['"][^'"]*\/prompt(?:\.js)?['"]/;
 const TYPE_LITERAL = /\btype:\s*(['"`])([A-Za-z0-9_-]+)\1/g;

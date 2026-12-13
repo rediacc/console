@@ -1,7 +1,7 @@
 import type { CatalogCredentials, CatalogImage, CatalogRegion, CatalogSize, FetchLike } from './types.js';
 
 const ARM = 'https://management.azure.com';
-const IMAGE_PUBLISHERS = ['Canonical', 'Debian'];
+const IMAGE_PUBLISHERS = ['Canonical', 'Debian'] as const;
 
 export interface AzureContext {
   credentials: CatalogCredentials;

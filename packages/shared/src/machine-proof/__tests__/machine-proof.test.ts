@@ -27,7 +27,7 @@ const FP_C = 'SHA256:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC';
 const ORG = 'org-1';
 const GEN = 3;
 const NOW = 1_800_000_000;
-const ARGV = ['renet', 'repo', 'up', '--name', 'mail'];
+const ARGV = ['renet', 'repo', 'up', '--name', 'mail'] as const;
 
 async function expectCode(p: Promise<unknown>, code: MachineProofErrorCode): Promise<void> {
   const err = await p.then(

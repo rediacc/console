@@ -71,7 +71,7 @@ const AGENT_VARS = [
   'COPILOT_CLI',
   'CURSOR_TRACE_ID',
   'REDIACC_DRILL_RAW_READ',
-];
+] as const;
 const saved: Record<string, string | undefined> = {};
 
 function setAgent(on: boolean): void {

@@ -21,10 +21,10 @@ import {
   presignPasses,
 } from '../index.js';
 
-const ORG = ['10.0.0.0/8'];
-const EXECUTOR = ['198.51.100.0/24'];
+const ORG = ['10.0.0.0/8'] as const;
+const EXECUTOR = ['198.51.100.0/24'] as const;
 
-async function presignOne(kind: PassKind, principal: string, consoleSourceRanges = EXECUTOR) {
+async function presignOne(kind: PassKind, principal: string, consoleSourceRanges: readonly string[] = EXECUTOR) {
   const authority = await generateEd25519KeyPair();
   const key = await generateEd25519KeyPair();
   const [pass] = await presignPasses({
