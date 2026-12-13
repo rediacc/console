@@ -40,7 +40,8 @@ describe('loadSolutionChat (the real files)', () => {
       const text = JSON.stringify(loaded.run?.events.filter((e) => e.type === 'run_data'));
       for (const name of FIXTURE_NAMES) expect(text).not.toContain(name);
     } else {
-      // Inspect, destructive and plain answers draw the row alone.
+      // A plain answer (no family) draws the row alone.
+      expect(loaded.chat.family).toBeNull();
       expect(loaded.run).toBeUndefined();
     }
   });
@@ -74,6 +75,30 @@ describe('loadSolutionChat (the real files)', () => {
   it('labels the run steps from the page strings', async () => {
     const loaded = await loadSolutionChat('rapid-recovery', LABELS);
     expect(loaded.run?.stepLabels).toEqual({ ssh_connect: 'Connect to the machine' });
+  });
+
+  it.each([
+    'data-sovereignty',
+    'immutable-backups',
+    'retention-compliance',
+    'infrastructure-costs',
+  ])('%s draws its picture (inspect, destructive)', async (slug) => {
+    const loaded = await loadSolutionChat(slug, LABELS);
+    expect(loaded.run?.family).toBe(loaded.chat.family);
+    expect(loaded.run?.events.some((e) => e.type === 'result' || e.type === 'step_done')).toBe(
+      true
+    );
+  });
+
+  it.each([
+    ['inspect', 'synthetic'],
+    ['destructive', 'frames'],
+    ['lifecycle', 'repo-down'],
+    ['traffic', 'repo-route-switch'],
+  ] as const)('the %s family replays its %s fixture', async (family, fixture) => {
+    const run = await runOf({ id: `demo-${family}`, family, fixture, messages: [] }, LABELS);
+    expect(run?.family).toBe(family);
+    expect(run?.events.length).toBeGreaterThan(1);
   });
 
   it('rejects an unknown slug', async () => {
@@ -127,7 +152,9 @@ describe('loadSolutionChat (lazy)', () => {
 
   it('a missing fixture draws the row alone', async () => {
     expect(await runOf(full, {}, {})).toBeUndefined();
-    expect(await runOf({ ...full, family: 'inspect' }, {}, {})).toBeUndefined();
+    expect(
+      await runOf({ ...full, family: 'inspect', fixture: 'synthetic' }, {}, {})
+    ).toBeUndefined();
     expect(await runOf({ ...full, family: null, fixture: null }, {}, {})).toBeUndefined();
   });
 });

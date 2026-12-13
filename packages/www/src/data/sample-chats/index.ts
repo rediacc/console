@@ -42,6 +42,7 @@ const SAMPLE_FAMILIES = [
   'lifecycle',
   'destructive',
   'inspect',
+  'traffic',
 ] as const;
 type SampleFamily = (typeof SAMPLE_FAMILIES)[number];
 

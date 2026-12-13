@@ -2,7 +2,7 @@
   "id": "instant-recovery",
   "title": "Bring billing-api back from backup",
   "family": "backup-vault",
-  "fixture": "frames",
+  "fixture": "backup-restore",
   "source": "backup restore --as --up: contract.json backup restore (--up gates on health, --health-window default 300 s); the page step 2 uses the same shape.",
   "intent": {
     "worry": "Our whole app is broken, not just a few files",

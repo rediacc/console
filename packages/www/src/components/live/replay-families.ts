@@ -5,7 +5,11 @@
  */
 import BackupVault from '@rediacc/account-ui/run-animations/families/backup-vault';
 import CowClone from '@rediacc/account-ui/run-animations/families/cow-clone';
+import Destructive from '@rediacc/account-ui/run-animations/families/destructive';
 import HealthCheck from '@rediacc/account-ui/run-animations/families/health-check';
+import Inspect from '@rediacc/account-ui/run-animations/families/inspect';
+import Lifecycle from '@rediacc/account-ui/run-animations/families/lifecycle';
+import Traffic from '@rediacc/account-ui/run-animations/families/traffic';
 import Transfer from '@rediacc/account-ui/run-animations/families/transfer';
 import type { FamilyComponent } from '@rediacc/account-ui/run-animations/RunAnimation';
 import type { ReplayFamily } from './family-replay-data';
@@ -15,4 +19,8 @@ export const replayFamilies: Readonly<Record<ReplayFamily, FamilyComponent>> = {
   'backup-vault': BackupVault,
   transfer: Transfer,
   'health-check': HealthCheck,
+  inspect: Inspect,
+  destructive: Destructive,
+  lifecycle: Lifecycle,
+  traffic: Traffic,
 };

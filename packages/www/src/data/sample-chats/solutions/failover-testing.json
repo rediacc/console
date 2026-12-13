@@ -2,7 +2,7 @@
   "id": "failover-testing",
   "title": "Run a restore drill on a standby",
   "family": "backup-vault",
-  "fixture": "frames",
+  "fixture": "backup-restore",
   "source": "Restore drill on a standby machine, the page's own bottomCta (failoverTesting.bottomCta.command): contract.json backup restore (--as restores beside the original, --at a snapshot id, --up starts it and gates on health with --health-window, C:1357); snapshot id shape packages/cli/src/commands/backup-restore-chunk.ts:37; drill then delete, docs backup-restore-verify.md:46-53. Replaces cluster rehearse (k3s clusters only, fact check failover-testing).",
   "intent": {
     "worry": "Nobody has ever tested our failover plan",

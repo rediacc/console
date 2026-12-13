@@ -407,6 +407,44 @@
 }
 
 /*
+ * The scene progress ring around the play or pause button (StepNav.tsx SceneRing, scene-progress.ts): a thin arc
+ * in the primary tone, one segment per state of the timeline (a Web Animation of its dash offset), paused with it. Centred at 28px, so the 44px full-screen hit area (stage.css) keeps its size.
+ */
+.lv-nav__button--toggle {
+  position: relative;
+}
+
+.lv-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 28px;
+  height: 28px;
+  transform: translate(-50%, -50%) rotate(-90deg);
+  pointer-events: none;
+}
+
+.lv-ring circle {
+  fill: none;
+  stroke-width: 2;
+}
+
+.lv-ring__track {
+  stroke: color-mix(in oklch, var(--primary) 18%, transparent);
+}
+
+.lv-ring__arc {
+  stroke: var(--primary);
+  stroke-dasharray: 100 100;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lv-ring {
+    display: none;
+  }
+}
+
+/*
  * Two lines are reserved and at most two show, so a chat's result ("Result · ...", IntentCloud.tsx) or a long
  * caption never moves the controls or the frame. Inline flow, so a right-to-left page orders label and text.
  */

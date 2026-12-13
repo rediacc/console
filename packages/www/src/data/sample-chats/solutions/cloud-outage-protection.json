@@ -2,7 +2,7 @@
   "id": "cloud-outage-protection",
   "title": "Bring shop up in Paris",
   "family": "backup-vault",
-  "fixture": "frames",
+  "fixture": "backup-restore",
   "source": "backup restore with an explicit snapshot id: contract.json backup restore; a snapshot id skips the probe of the down source machine (packages/cli/src/commands/backup-restore-chunk.ts:188-244); id shape backup-restore-chunk.ts:37.",
   "intent": {
     "worry": "Our cloud region is down and shop must run somewhere",

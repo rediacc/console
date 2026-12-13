@@ -2,7 +2,7 @@
   "id": "rapid-recovery",
   "title": "Restore shop from before the attack",
   "family": "backup-vault",
-  "fixture": "frames",
+  "fixture": "backup-restore",
   "source": "backup restore --at <RFC3339 time>: contract.json backup restore (\"a snapshot id or an RFC3339 time\"); docs backup-restore.md (a time resolves to the newest snapshot at or before it).",
   "intent": {
     "worry": "We were hit overnight and need the last clean state",

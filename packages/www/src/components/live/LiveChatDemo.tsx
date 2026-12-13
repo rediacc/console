@@ -91,11 +91,13 @@ import {
   type RegionPair,
 } from './regions';
 import { StepNav } from './StepNav';
+import { liveTimeline } from './scene-progress';
 import { fill, type StepCaptions } from './step-captions';
 import { UNLOCK_TARGET, UnlockGate } from './UnlockGate';
 import { type Autoplay, useAutoplay } from './use-autoplay';
 import { useOnScreen } from './use-on-screen';
 import { useRegionPair } from './use-region-pair';
+import { useSceneRing, useStateTimer } from './use-scene-ring';
 
 /** What the demo needs of a sample chat (the page leaves out the maintainer notes). */
 export interface LiveChat {
@@ -294,6 +296,7 @@ function DemoNav({
   unlockCaption,
   tag,
   play,
+  playing,
   reduced,
   onState,
   lead,
@@ -306,16 +309,22 @@ function DemoNav({
   unlockCaption: string;
   tag: string | undefined;
   play: Autoplay;
+  /** The timeline's timer runs (autoplay, on screen): the scene ring fills only then. */
+  playing: boolean;
   reduced: boolean;
   onState: (state: LiveState) => void;
   lead: { label: string; text: string } | undefined;
   host: ChatHost | undefined;
 }) {
+  const [manualState, setManualState] = useState<LiveState | undefined>(undefined);
   const go = (next: LiveState) => {
     play.interact();
+    setManualState(next);
     onState(next);
   };
   const index = captionOf(state, plan, cues);
+  const timeline = useMemo(() => liveTimeline(plan, cues), [plan, cues]);
+  const ring = useSceneRing(timeline, state, manualState, playing);
   const step = (delta: -1 | 1) => {
     const edge = delta < 0 ? index <= 0 : index >= beatsOf(cues) - 1;
     if (host && plan.story && edge && state.phase !== 'unlock') {
@@ -341,6 +350,7 @@ function DemoNav({
         line={index < 0 ? unlockCaption : undefined}
         tag={plan.story ? undefined : tag}
         lead={lead}
+        ring={reduced ? undefined : ring}
         onSelect={(i) => go(seekBeat(plan, state.phase === 'unlock' ? 0 : state.chat, i, cues))}
         onPrev={() => step(-1)}
         onNext={() => step(1)}
@@ -462,18 +472,13 @@ function useLiveTimeline(
     if (story && !onScreen && !reduced) setState(initialState(plan));
   }, [story, onScreen, reduced, plan]);
 
-  useEffect(() => {
-    if (!playing) return;
-    const timer = window.setTimeout(
-      () => {
-        // A story inside a player hands over to the next chat where it would loop.
-        if (story && state.phase === 'fade' && endRef.current) endRef.current();
-        else setState((current) => nextState(current, plan));
-      },
-      delayOf(state, plan)
-    );
-    return () => window.clearTimeout(timer);
-  }, [playing, state, plan, story]);
+  // The scene ring (scene-progress.ts) is drawn from this timer's schedule; a pause keeps the state's remaining
+  // time, so the state and the ring resume where they stopped.
+  useStateTimer(state, playing, delayOf(state, plan), () => {
+    // A story inside a player hands over to the next chat where it would loop.
+    if (story && state.phase === 'fade' && endRef.current) endRef.current();
+    else setState((current) => nextState(current, plan));
+  });
   return [state, setState];
 }
 
@@ -706,6 +711,7 @@ export function LiveChat({
           unlockCaption={unlockCaption}
           tag={tag}
           play={play}
+          playing={playing}
           reduced={reduced}
           onState={setState}
           lead={intent.lead}

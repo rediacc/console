@@ -9,7 +9,16 @@
 import type { WireEvent } from '@rediacc/shared/cli-contract/wire';
 
 /** The families the website draws. Each has its component in replay-families.ts. */
-export const REPLAY_FAMILIES = ['cow-clone', 'backup-vault', 'transfer', 'health-check'] as const;
+export const REPLAY_FAMILIES = [
+  'cow-clone',
+  'backup-vault',
+  'transfer',
+  'health-check',
+  'inspect',
+  'destructive',
+  'lifecycle',
+  'traffic',
+] as const;
 export type ReplayFamily = (typeof REPLAY_FAMILIES)[number];
 
 export function isReplayFamily(name: string | null): name is ReplayFamily {

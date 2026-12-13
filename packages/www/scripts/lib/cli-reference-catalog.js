@@ -656,6 +656,10 @@ export function parseRdcCommand(commandText) {
     commandPath: found.commandPath,
     entry,
     commandText,
+    // The values as read: positionals in order, and each value option by the flag as written (`-m`). The site's
+    // run labels read the same values from a sample chat's command (src/components/live/command-args.ts).
+    positionals: positionalValues,
+    options: Object.fromEntries(optionValues),
   };
 }
 

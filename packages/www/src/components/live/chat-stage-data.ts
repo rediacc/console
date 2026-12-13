@@ -6,7 +6,7 @@
 import { loadUiResources } from '@rediacc/account-ui';
 import type { SampleChat } from '../../data/sample-chats';
 import type { ChatRun } from './ChatRunReplay';
-import { RUN_DATA, SCENARIO } from './chat-run-data';
+import { omitRunData, RUN_DATA_OMIT, runDataOf, SCENARIO } from './chat-run-data';
 import { fixtureFileOf, isReplayFamily, paceOf, type ReplayFamily } from './family-replay-data';
 import type { ChatNotes, LiveChat } from './LiveChatDemo';
 import { replayRun } from './replay-props';
@@ -54,14 +54,11 @@ export function chatRunsOf(
   for (const chat of chats) {
     if (!isReplayFamily(chat.family)) continue;
     const scenario = SCENARIO[chat.id] ?? 'succeeded';
-    const run = replayRun(
-      chat.family,
-      fixtureFileOf(chat.fixture),
-      scenario,
-      catalog,
-      RUN_DATA[chat.id]
+    const run = replayRun(chat.family, fixtureFileOf(chat.fixture), scenario, catalog, (events) =>
+      runDataOf(chat, events)
     );
-    runs[chat.id] = { ...run, stepMs: paceOf(run.events.length, 2200, 120, 500) };
+    const events = omitRunData(run.events, RUN_DATA_OMIT[chat.id] ?? []);
+    runs[chat.id] = { ...run, events, stepMs: paceOf(events.length, 2200, 120, 500) };
     families.add(chat.family);
   }
   return { runs, families: [...families] };

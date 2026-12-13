@@ -1,27 +1,90 @@
 /**
- * Which scenario a sample chat's run plays and the invented names it reports (`run_data`), by chat id, so the
- * picture names what the chat's text names. Pure and shared: the server resolves the hero chats' runs with it
+ * Which scenario a sample chat's run plays and the invented names it reports (`run_data`), by chat, so the picture
+ * names what the chat's text names. Pure and shared: the server resolves the hero chats' runs with it
  * (chat-stage-data.ts) and the constellation's lazy loader resolves the solution chats' runs in the browser
  * (solution-chat-loader.ts). The names are invented (sample regions, sample apps); the fixtures are synthetic.
+ *
+ * The names come from the chat's own command line (the first run's `commandLine`, read by command-args.ts): the
+ * repo, its machine, the restored copy (`--as`), a move's source and target, a fork's parent and name. A move
+ * chat's line holds the region placeholders (`{source}`), which the island fills per play (regions.ts).
  */
+import type { AiMessageBody } from '@rediacc/shared/ai/seal';
+import type { WireEvent } from '@rediacc/shared/cli-contract/wire';
+import { commandArgs, commandLabels } from './command-args';
 import type { RunData } from './family-replay-data';
 
 const GIB_2 = 2_147_483_648;
 
-/** Invented names for what a chat's fixture reports, matching the chat's own text. */
-export const RUN_DATA: Readonly<Record<string, RunData>> = {
-  'fork-a-repo': { parent: 'billing-api', fork: 'billing-api:upgrade' },
-  'move-a-repo': { repo: 'mail', source: '{source}', target: '{target}', bytes: GIB_2 },
-  'fix-a-cve': { machine: 'fra-1' },
-  // The solution chats (src/data/sample-chats/solutions).
-  'ai-pentesting': { parent: 'shop', fork: 'shop:pentest' },
-  'production-parity': { parent: 'billing-api', fork: 'billing-api:debug' },
-  'safe-os-testing': { parent: 'mail', fork: 'mail:patch-test' },
+/**
+ * Names a family draws even when its fixture's scenario reports none: a move's machines, a fork's two names, the
+ * object an inspection, a removal or a lifecycle or route change acts on. Every other family labels only what its
+ * fixture reports (a restore's `artifact`, `machine`, `as`; a check's `machine`).
+ */
+const FAMILY_LABELS: Readonly<Record<string, readonly string[]>> = {
+  transfer: ['repo', 'source', 'target'],
+  'cow-clone': ['parent', 'fork'],
+  inspect: ['repo', 'machine'],
+  destructive: ['repo', 'machine'],
+  lifecycle: ['repo', 'machine'],
+  traffic: ['repo', 'machine'],
+};
+
+/**
+ * What a chat's picture shows that its command line does not carry: a move's size (the tutorial's 2 GiB repo,
+ * tutorial-live-migration.cast), the machine of a check whose command names none, a cluster's source.
+ */
+export const RUN_DATA_EXTRA: Readonly<Record<string, RunData>> = {
+  'move-a-repo': { bytes: GIB_2 },
+  'migration-safety': { bytes: GIB_2 },
   'backup-verification': { machine: 'fra-1' },
   'continuous-security-testing': { machine: 'par-1' },
-  'migration-safety': { repo: 'billing-api', source: 'fra-1', target: 'hel-1', bytes: GIB_2 },
-  'kubernetes-cluster-mobility': { repo: 'prod', source: 'fra-cluster', target: 'ams-cluster' },
+  'kubernetes-cluster-mobility': { source: 'fra-cluster' },
 };
+
+/** The chat fields the run data reads. */
+export interface RunDataChat {
+  id: string;
+  family: string | null;
+  messages: readonly AiMessageBody[];
+}
+
+/** The first run's command line and path, the one the picture plays under. */
+export function firstCommand(
+  messages: readonly AiMessageBody[]
+): { commandLine: string; pathKey: string } | undefined {
+  for (const message of messages) {
+    for (const run of message.runs ?? []) {
+      if (run.commandLine && run.pathKey)
+        return { commandLine: run.commandLine, pathKey: run.pathKey };
+    }
+  }
+  return undefined;
+}
+
+/** The text keys a stream reports as `run_data`. */
+function reportedNames(events: readonly WireEvent[]): Set<string> {
+  const keys = new Set<string>();
+  for (const e of events) {
+    if (e.type === 'run_data' && e.key !== undefined && typeof e.value === 'string')
+      keys.add(e.key);
+  }
+  return keys;
+}
+
+/**
+ * The invented `run_data` of a chat's run: the names its command carries, limited to those its family draws or its
+ * fixture's events report, then RUN_DATA_EXTRA.
+ */
+export function runDataOf(chat: RunDataChat, events: readonly WireEvent[]): RunData {
+  const command = firstCommand(chat.messages);
+  const args = command ? commandArgs(command.commandLine, command.pathKey) : undefined;
+  const wanted = reportedNames(events);
+  for (const key of FAMILY_LABELS[chat.family ?? ''] ?? []) wanted.add(key);
+  const labels = args ? commandLabels(args) : {};
+  const out: Record<string, string | number> = {};
+  for (const [key, value] of Object.entries(labels)) if (wanted.has(key)) out[key] = value;
+  return { ...out, ...(RUN_DATA_EXTRA[chat.id] ?? {}) };
+}
 
 /**
  * Numbers a chat's fixture reports that its chat must not show: the cluster move has no measured size or
@@ -39,3 +102,11 @@ export const SCENARIO: Readonly<Record<string, string>> = {
   'fix-a-cve': 'warnings',
   'continuous-security-testing': 'warnings',
 };
+
+/** The events without the numbers a chat must not show (RUN_DATA_OMIT). */
+export function omitRunData(events: readonly WireEvent[], keys: readonly string[]): WireEvent[] {
+  if (keys.length === 0) return [...events];
+  return events.filter(
+    (e) => !(e.type === 'run_data' && e.key !== undefined && keys.includes(e.key))
+  );
+}

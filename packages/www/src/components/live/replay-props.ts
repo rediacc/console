@@ -22,7 +22,7 @@ export interface ReplayRun {
 
 /**
  * One fixture scenario as a replay: the scenario asked for or the nearest one with events, the events with the
- * site's invented names (`data`), and the catalog labels of its steps. Throws on an unknown fixture, so a renamed
+ * site's invented names (`data`, or a function of the scenario's events), and the catalog labels of its steps. Throws on an unknown fixture, so a renamed
  * fixture fails the build instead of drawing an empty stage.
  */
 export function replayRun(
@@ -30,7 +30,7 @@ export function replayRun(
   fixture: string,
   scenario: string,
   consoleCatalog: Readonly<Record<string, unknown>>,
-  data?: RunData
+  data?: RunData | ((events: readonly WireEvent[]) => RunData)
 ): ReplayRun {
   const info = listFixtures().find((f) => f.family === family && f.fixture === fixture);
   if (!info) throw new Error(`No run animation fixture ${family}/${fixture}`);
@@ -40,6 +40,7 @@ export function replayRun(
     (s) => fixtureEvents(family, fixture, s).length > 0
   );
   if (!picked) throw new Error(`Fixture ${family}/${fixture} has no scenario with events`);
-  const events = inventRunData(fixtureEvents(family, fixture, picked), data);
+  const raw = fixtureEvents(family, fixture, picked);
+  const events = inventRunData(raw, typeof data === 'function' ? data(raw) : data);
   return { family, events, stepLabels: pickStepLabels(consoleCatalog, stepNamesOf(events)) };
 }

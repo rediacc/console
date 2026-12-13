@@ -59,6 +59,7 @@ import { fillEvents, fillMessages, fillRegions, pairValues } from './regions';
 import { frameIndexOf, trackOf } from './replay-sequence';
 import { useRunningMark } from './running-mark';
 import { StepNav } from './StepNav';
+import { tabTimeline } from './scene-progress';
 import type { CaptionAnchor, StepCaptions } from './step-captions';
 import {
   captionOfTab,
@@ -76,6 +77,7 @@ import {
   viewOfTab,
 } from './tab-sequence';
 import { useRegionPair } from './use-region-pair';
+import { useSceneRing, useStateTimer } from './use-scene-ring';
 
 export interface TabChatProps {
   lang: string;
@@ -261,17 +263,12 @@ function useTabTimeline(plan: TabPlan, host: ChatHost, reduced: boolean) {
   );
   const endRef = useRef(host.onEnd);
   endRef.current = host.onEnd;
-  useEffect(() => {
-    if (!auto || !onScreen) return;
-    const timer = window.setTimeout(
-      () => {
-        if (state.phase === 'fade') endRef.current();
-        else setState((s) => nextTab(s, plan));
-      },
-      delayOfTab(state, plan)
-    );
-    return () => window.clearTimeout(timer);
-  }, [auto, onScreen, state, plan]);
+  // The scene ring (scene-progress.ts) is drawn from this timer's schedule; a pause keeps the state's remaining
+  // time, so the state and the ring resume where they stopped.
+  useStateTimer(state, auto && onScreen, delayOfTab(state, plan), () => {
+    if (state.phase === 'fade') endRef.current();
+    else setState((s) => nextTab(s, plan));
+  });
 
   // Reduced motion opens on the question beside its worry (or the finished chat; a step back from the next chat
   // keeps the finished chat); a stage scrolled back into view starts from the question.
@@ -426,10 +423,14 @@ export function TabChat({
         {...(proofKind && proofs ? { proof: { kind: proofKind, labels: proofs.labels } } : {})}
       />
     ) : null;
+  const [manualState, setManualState] = useState<TabState | undefined>(undefined);
   const go = (next: TabState) => {
     play.interact();
+    setManualState(next);
     setState(next);
   };
+  const timeline = useMemo(() => tabTimeline(plan), [plan]);
+  const ring = useSceneRing(timeline, state, manualState, playing);
   const last = captions.items.length - 1;
   const stepBy = (delta: -1 | 1) => {
     if ((delta < 0 && step <= 0) || (delta > 0 && step >= last)) {
@@ -480,6 +481,7 @@ export function TabChat({
           noToggle={reduced}
           prefix={host.prefix}
           lead={intentShown.lead}
+          ring={reduced ? undefined : ring}
           onSelect={(i) => go(seekTab(plan, i))}
           onPrev={() => stepBy(-1)}
           onNext={() => stepBy(1)}

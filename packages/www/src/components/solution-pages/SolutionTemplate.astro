@@ -37,7 +37,7 @@ import SPComparisonTable from './SPComparisonTable.astro';
 import SPSources from './SPSources.astro';
 import SPBottomCta from './SPBottomCta.astro';
 import SolutionConstellation from './SolutionConstellation.astro';
-import { slugsForRole } from './constellation';
+import { relatedSlugs } from './constellation';
 
 interface Props {
   lang: Language;
@@ -159,7 +159,7 @@ const hasDetails = showProblem || showMechanism || showComparison;
       lang={lang}
       preset="related"
       focus={role}
-      slugs={slugsForRole(role)}
+      slugs={relatedSlugs(role)}
       currentSlug={slug}
       heading={t('solutions.constellation.title', 'Explore Other Solutions')}
       player

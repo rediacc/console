@@ -14,7 +14,10 @@ import type { AiMessageBody } from '@rediacc/shared/ai/seal';
 import type { WireEvent } from '@rediacc/shared/cli-contract/wire';
 import type { ChatIntent, SampleFamily } from '../../data/sample-chats';
 import type { ChatRun } from './ChatRunReplay';
-import { RUN_DATA, RUN_DATA_OMIT, SCENARIO } from './chat-run-data';
+import { omitRunData, RUN_DATA_OMIT, runDataOf, SCENARIO } from './chat-run-data';
+
+export { omitRunData };
+
 import {
   fixtureFileOf,
   inventRunData,
@@ -76,9 +79,9 @@ const SHARED_FILES: Loaders<ChatFile> = import.meta.glob<ChatFile>(
     import: 'default',
   }
 );
-// The four families the site draws (family-replay-data.ts REPLAY_FAMILIES), one chunk per fixture file.
+// The families the site draws (family-replay-data.ts REPLAY_FAMILIES), one chunk per fixture file.
 const FIXTURE_FILES: Loaders<FixtureModule> = import.meta.glob<FixtureModule>(
-  '../../../../../private/account/ui/src/run-animations/families/fixtures/{cow-clone,backup-vault,transfer,health-check}/*.{json,ts}'
+  '../../../../../private/account/ui/src/run-animations/families/fixtures/{cow-clone,backup-vault,transfer,health-check,inspect,destructive,lifecycle,traffic}/*.{json,ts}'
 );
 const STRING_FILES: Loaders<Record<string, unknown>> = import.meta.glob<Record<string, unknown>>(
   '../../../../../private/account/web/src/i18n/locales/*/{aiChat,aiTimeline}.json',
@@ -115,21 +118,13 @@ function framesScenarios(mod: FixtureModule): Record<string, WireEvent[]> {
   return out;
 }
 
-/** The events without the numbers a chat must not show (chat-run-data.ts RUN_DATA_OMIT). */
-export function omitRunData(events: readonly WireEvent[], keys: readonly string[]): WireEvent[] {
-  if (keys.length === 0) return [...events];
-  return events.filter(
-    (e) => !(e.type === 'run_data' && e.key !== undefined && keys.includes(e.key))
-  );
-}
-
 /**
  * The run a chat plays under its first command row: its fixture's scenario with the chat's invented names, paced
- * to about 2.2 s like the hero chats' runs (chat-stage-data.ts chatRunsOf). Undefined for a family the site does
+ * to about 2.2 s like the hero chats' runs, named from the chat's own command (chat-run-data.ts runDataOf), (chat-stage-data.ts chatRunsOf). Undefined for a family the site does
  * not draw, a chat with no family, or a fixture that is missing (the row then draws alone).
  */
 export async function runOf(
-  chat: Pick<ChatFile, 'id' | 'family' | 'fixture'>,
+  chat: Pick<ChatFile, 'id' | 'family' | 'fixture' | 'messages'>,
   stepLabels: Readonly<Record<string, unknown>>,
   fixtures: Loaders<FixtureModule> = FIXTURE_FILES
 ): Promise<ChatRun | undefined> {
@@ -147,8 +142,9 @@ export async function runOf(
     (s) => (scenarios[s]?.length ?? 0) > 0
   );
   if (!picked) return undefined;
+  const raw = scenarios[picked] ?? [];
   const events = omitRunData(
-    inventRunData(scenarios[picked] ?? [], RUN_DATA[chat.id]),
+    inventRunData(raw, runDataOf(chat, raw)),
     RUN_DATA_OMIT[chat.id] ?? []
   );
   return {

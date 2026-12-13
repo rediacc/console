@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SOLUTION_PAGES } from '../../../config/solution-pages';
-import { buildConstellation, slugsForRole } from '../constellation';
+import { buildConstellation, relatedSlugs, slugsForRole } from '../constellation';
 
 /** The solution page template's "Explore Other Solutions": the page's own arm opens across the top. */
 describe('related constellation preset', () => {
@@ -58,5 +58,70 @@ describe('related constellation preset', () => {
     const withFocus = buildConstellation('compact', copy, false, 'copy');
     expect(withFocus).toEqual(before);
     expect(Object.keys(SOLUTION_PAGES).length).toBeGreaterThan(0);
+  });
+});
+
+/** The related node set: the page's group plus neighbours of every other arm, so no anchor stands alone. */
+describe('relatedSlugs', () => {
+  it.each(['copy', 'test', 'recover', 'property'] as const)(
+    'a %s page shows its group and two or three nodes on every other arm',
+    (role) => {
+      const slugs = relatedSlugs(role);
+      expect(slugs).toEqual(expect.arrayContaining(slugsForRole(role)));
+      expect(new Set(slugs).size).toBe(slugs.length);
+      for (const arm of ['copy', 'test', 'recover'] as const) {
+        const on = slugsForRole(arm).filter((s) => slugs.includes(s));
+        if (arm === role) expect(on).toEqual(slugsForRole(arm));
+        else {
+          expect(on.length).toBeGreaterThanOrEqual(2);
+          expect(on.length).toBeLessThanOrEqual(3);
+        }
+      }
+      for (const s of slugs) expect(SOLUTION_PAGES[s]).toBeDefined();
+    }
+  );
+
+  /** Neighbours below their anchor, inside the frame, labels under the dots, at least 120 apart. */
+  const hangs = (l: ReturnType<typeof buildConstellation>, arm: 'copy' | 'test' | 'recover') => {
+    const anchorY = l.anchors.find((a) => a.role === arm)?.y ?? Number.POSITIVE_INFINITY;
+    const nodes = l.arms[arm];
+    const xs = nodes.map((n) => n.x).sort((a, b) => a - b);
+    return {
+      count: nodes.length,
+      below: nodes.every((n) => n.y > anchorY && n.y < l.height && !n.flip),
+      minGap: Math.min(...xs.slice(1).map((x, i) => x - (xs[i] as number))),
+    };
+  };
+  /** The closest two points of the figure (anchors and nodes). */
+  const closest = (l: ReturnType<typeof buildConstellation>) => {
+    const all = [...l.anchors, ...Object.values(l.arms).flat()];
+    return Math.min(
+      ...all.flatMap((a, i) => all.slice(i + 1).map((b) => Math.hypot(a.x - b.x, a.y - b.y)))
+    );
+  };
+
+  it.each([
+    ['copy', ['test', 'recover']],
+    ['test', ['copy', 'recover']],
+    ['property', ['copy', 'test', 'recover']],
+  ] as const)(
+    'a %s page hangs the neighbours below their anchors, inside the frame and apart',
+    (role, arms) => {
+      const l = buildConstellation('related', relatedSlugs(role), false, role);
+      for (const arm of arms) {
+        const h = hangs(l, arm);
+        expect(h.count).toBeGreaterThanOrEqual(2);
+        expect(h.below).toBe(true);
+        expect(h.minGap).toBeGreaterThanOrEqual(120);
+      }
+      // No node sits on another node or an anchor.
+      expect(closest(l)).toBeGreaterThan(60);
+    }
+  );
+
+  it('mirrors the neighbours in RTL', () => {
+    const ltr = buildConstellation('related', relatedSlugs('copy'), false, 'copy');
+    const rtl = buildConstellation('related', relatedSlugs('copy'), true, 'copy');
+    expect(rtl.arms.test.map((n) => n.x)).toEqual(ltr.arms.test.map((n) => ltr.width - n.x));
   });
 });

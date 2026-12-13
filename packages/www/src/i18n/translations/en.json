@@ -3043,7 +3043,7 @@
         },
         "techDiff": {
           "title": "Why clones take seconds",
-          "description": "Rediacc copies at the <span class=\"sp-emphasis\">storage layer</span>, not file by file. A fork points at the original's blocks, and only what it changes takes new space. On the recorded tutorial run, the data of a 2 GB repository copied in 64 ms.",
+          "description": "Rediacc copies at the <span class=\"sp-emphasis\">storage layer</span>, not file by file. A fork points at the original's blocks, and only what it changes takes new space. On the recorded tutorial run, the data of a 2 GiB repository copied in 64 ms.",
           "traditionalLabel": "Traditional approach",
           "rediaccLabel": "Rediacc (storage-layer clones)",
           "rows": [
@@ -3180,7 +3180,7 @@
           "items": [
             {
               "value": "64 ms",
-              "label": "To copy the data of a 2 GB repository into its fork.",
+              "label": "To copy the data of a 2 GiB repository into its fork.",
               "methodLabel": "Recorded in the forking tutorial. See the run.",
               "methodologyHref": "/docs/tutorial-forking"
             },

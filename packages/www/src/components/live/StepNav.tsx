@@ -10,9 +10,23 @@
  * whole line for a chat's intent (IntentCloud.tsx): "Result · <result>" in its last 3 s, "Why · <worry>" where the
  * cloud has no room; label and text are separate strings, so a right-to-left page orders them itself. Under
  * prefers-reduced-motion nothing plays, so the toggle is left out; the steps still work.
+ *
+ * `ring` draws the scene progress ring around the toggle (scene-progress.ts): a thin circle that fills over the
+ * current scene and is full when it ends. One segment per state of the timeline, from `from` to `to` over `ms`, a
+ * Web Animation paused while the timer is (`running` false). Decorative: no number, hidden from assistive
+ * technology, and hidden under reduced motion by the stylesheet as well.
  */
-import { type KeyboardEvent, useRef } from 'react';
+import { type KeyboardEvent, useLayoutEffect, useRef } from 'react';
 import { fill, progressOf, type StepCaptions } from './step-captions';
+
+/** One segment of the scene ring (scene-progress.ts SceneSegment), keyed per timeline state. */
+export interface StepRing {
+  key: number;
+  from: number;
+  to: number;
+  ms: number;
+  running: boolean;
+}
 
 export interface StepNavProps {
   captions: StepCaptions;
@@ -26,6 +40,8 @@ export interface StepNavProps {
   line?: string;
   tag?: string;
   lead?: { label: string; text: string };
+  /** The scene progress ring around the toggle; none without it. */
+  ring?: StepRing;
   onSelect: (index: number) => void;
   onPrev: () => void;
   onNext: () => void;
@@ -47,6 +63,54 @@ function Icon({ d }: { d: string }) {
   );
 }
 
+/** The ring's dash offset for a share of the scene (the circle's path length is 100). */
+export const ringOffset = (share: number): number => 100 - 100 * Math.min(1, Math.max(0, share));
+
+/**
+ * The scene ring: a track and an arc that fills from `from` to `to` over `ms` (a Web Animation, restarted per
+ * segment by its key), paused while `running` is false and resumed from the same point.
+ */
+function SceneRing({ ring }: { ring: StepRing }) {
+  const arc = useRef<SVGCircleElement>(null);
+  const animation = useRef<Animation | undefined>(undefined);
+  const { key, from, to, ms, running } = ring;
+  const runningRef = useRef(running);
+  useLayoutEffect(() => {
+    runningRef.current = running;
+    if (running) animation.current?.play();
+    else animation.current?.pause();
+  }, [running]);
+  useLayoutEffect(() => {
+    const el = arc.current;
+    if (!el || typeof el.animate !== 'function') return;
+    const fill = el.animate(
+      [{ strokeDashoffset: ringOffset(from) }, { strokeDashoffset: ringOffset(to) }],
+      { id: `scene-ring-${key}`, duration: Math.max(0, ms), easing: 'linear', fill: 'both' }
+    );
+    if (!runningRef.current) fill.pause();
+    animation.current = fill;
+    return () => {
+      fill.cancel();
+      if (animation.current === fill) animation.current = undefined;
+    };
+  }, [key, from, to, ms]);
+  return (
+    <svg className="lv-ring" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+      <circle className="lv-ring__track" cx="16" cy="16" r="14" pathLength={100} />
+      <circle
+        ref={arc}
+        className="lv-ring__arc"
+        cx="16"
+        cy="16"
+        r="14"
+        pathLength={100}
+        strokeDashoffset={ringOffset(to)}
+        data-running={running ? 'true' : 'false'}
+      />
+    </svg>
+  );
+}
+
 export function StepNav({
   captions,
   index,
@@ -56,6 +120,7 @@ export function StepNav({
   line,
   tag,
   lead,
+  ring,
   onSelect,
   onPrev,
   onNext,
@@ -118,10 +183,11 @@ export function StepNav({
         {!noToggle && (
           <button
             type="button"
-            className="lv-nav__button"
+            className="lv-nav__button lv-nav__button--toggle"
             aria-label={playing ? nav.pause : nav.play}
             onClick={onToggle}
           >
+            {ring && <SceneRing ring={ring} />}
             <Icon d={playing ? ICON.pause : ICON.play} />
           </button>
         )}
