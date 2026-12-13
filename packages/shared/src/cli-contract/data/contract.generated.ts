@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = 'c66f2086a668500e';
+export const CLI_CONTRACT_VERSION = '626845eb3627c73e';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "c66f2086a668500e",
+  "version": "626845eb3627c73e",
   "languages": [
     "ar",
     "de",
@@ -8861,17 +8861,6 @@ export const CLI_CONTRACT: CliContract = {
       "severity": "caution",
       "options": [
         {
-          "flags": "--password <password>",
-          "long": "password",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.machine.enrol.optionPassword",
-          "label": "First-contact password (sensitive; used once and never stored)"
-        },
-        {
           "flags": "--password-env <var>",
           "long": "password-env",
           "valueTaking": true,
@@ -8880,7 +8869,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.machine.enrol.optionPasswordEnv",
-          "label": "Read the first-contact password from this environment variable, keeping it off the command line"
+          "label": "Read the first-contact password from this environment variable instead of prompting for it"
         },
         {
           "flags": "--user <user>",

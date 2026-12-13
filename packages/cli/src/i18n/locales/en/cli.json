@@ -929,17 +929,16 @@
       "enrol": {
         "descriptionShort": "Enrol a machine: one password login installs the trust line",
         "description": "First contact with a machine. Logs in once with a password, installs the organization's SSH trust line through renet, pins the host key and forgets the password. For owners and admins; an approval for other members is not available yet.",
-        "optionPassword": "First-contact password (sensitive; used once and never stored)",
         "optionUser": "First-contact login user",
         "optionRole": "Your organization role (owner, admin or member)",
         "optionNoticeFile": "Path of the signed SSH notice to install",
-        "passwordMissing": "No password was given, or it was already used; submit the form again",
+        "passwordMissing": "No password was given or it was already used; set the variable named by --password-env or run in a terminal to be prompted",
         "noticeMissing": "--notice-file is required",
         "approvalUnavailable": "Raising an approval for enrolment is not available yet",
         "success": "Machine \"{{name}}\" enrolled",
         "pending": "Enrolment is waiting for an approval (request {{id}})",
-        "optionPasswordEnv": "Read the first-contact password from this environment variable, keeping it off the command line",
-        "passwordConflict": "Use either --password or --password-env, not both"
+        "optionPasswordEnv": "Read the first-contact password from this environment variable instead of prompting for it",
+        "passwordPrompt": "First-contact password (used once, never stored)"
       }
     },
     "ops": {

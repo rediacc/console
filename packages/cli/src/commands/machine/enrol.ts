@@ -1,7 +1,8 @@
 /**
  * `rdc machine enrol <machine>`: first contact with a machine (agent/plans/PLAN-machine-access-approvals.md
  * MA15). One password login installs the org's trust line through renet and pins the host key; the
- * password is a sensitive option, taken once and never written anywhere.
+ * password is sensitive: it comes from the environment variable --password-env names or from a hidden
+ * prompt, never from argv, and it is taken once and never written anywhere.
  */
 
 import { readFile } from 'node:fs/promises';
@@ -20,16 +21,16 @@ import {
 import { connectWithPassword } from '../../services/machine/enrol-session.js';
 import { handleError, ValidationError } from '../../utils/errors.js';
 import { scanHostKeys } from '../../utils/host-keys.js';
+import { askPassword } from '../../utils/prompt.js';
 
 interface EnrolOptions {
-  password?: string;
   passwordEnv?: string;
   user: string;
   role: EnrolRole;
   noticeFile?: string;
 }
 
-/** A password that can be taken once: the option value, then nothing. */
+/** A password that can be taken once: the resolved value, then nothing. */
 function onceTaker(value: string | undefined): () => PasswordTake {
   let remaining = value;
   return () => {
@@ -42,19 +43,17 @@ function onceTaker(value: string | undefined): () => PasswordTake {
   };
 }
 
-/** The password from --password or, off argv, from the variable --password-env names. */
-function passwordFrom(options: EnrolOptions): string | undefined {
-  if (options.password !== undefined && options.passwordEnv !== undefined) {
-    throw new ValidationError(t('commands.machine.enrol.passwordConflict'));
-  }
+/** The password from the variable --password-env names, else a hidden prompt; never argv. */
+async function passwordFrom(options: EnrolOptions): Promise<string | undefined> {
   if (options.passwordEnv !== undefined) return process.env[options.passwordEnv];
-  return options.password;
+  if (!process.stdin.isTTY) return undefined;
+  return askPassword(t('commands.machine.enrol.passwordPrompt'));
 }
 
-function depsFor(options: EnrolOptions): EnrolDeps {
+function depsFor(options: EnrolOptions, password: string | undefined): EnrolDeps {
   let scanned = '';
   return {
-    takePassword: onceTaker(passwordFrom(options)),
+    takePassword: onceTaker(password),
     scanHostKey: async (host, port) => {
       scanned = await scanHostKeys(host, port);
       return scanned;
@@ -78,7 +77,6 @@ export function registerEnrolCommand(machine: Command): void {
     .argument('<machine>', t('options.name'))
     .summary(t('commands.machine.enrol.descriptionShort'))
     .description(t('commands.machine.enrol.description'))
-    .option('--password <password>', t('commands.machine.enrol.optionPassword'))
     .option('--password-env <var>', t('commands.machine.enrol.optionPasswordEnv'))
     .option('--user <user>', t('commands.machine.enrol.optionUser'), 'root')
     .option('--role <role>', t('commands.machine.enrol.optionRole'), 'admin')
@@ -93,7 +91,7 @@ export function registerEnrolCommand(machine: Command): void {
           user: options.user,
           role: options.role,
         };
-        const result = await enrolMachine(depsFor(options), input);
+        const result = await enrolMachine(depsFor(options, await passwordFrom(options)), input);
         if (result.status === 'enrolled') {
           outputService.success(t('commands.machine.enrol.success', { name }));
         } else {
