@@ -32,14 +32,21 @@ export interface ReleaseHost {
   baseUrl(): string;
   /** GET `url` as text; throws a `ServerError` naming the URL when the host does not answer 2xx. */
   fetchText(url: string): Promise<string>;
-  /** GET `url` into the file `dest`; throws a `ServerError` naming the URL when the host does not answer 2xx. */
-  download(url: string, dest: string): Promise<void>;
+  /** GET `url` into the file `dest` (mode 0o755 unless `mode` is given); throws a `ServerError` naming the URL when the host does not answer 2xx. */
+  download(url: string, dest: string, mode?: number): Promise<void>;
   /**
    * GET `url` into `dest`, hashing as it streams and continuing a partial `dest` with a `Range` request when the host
-   * honours one. A continuation whose sha256 is not `expectedSha256` is discarded and fetched once from the start.
+   * honours one. A partial file already `expectedBytes` long (or longer) that does not hash to `expectedSha256` is
+   * removed first, since a range past its end would answer 416 on every run. A continuation whose sha256 is not
+   * `expectedSha256` is discarded and fetched once from the start.
    * Returns the sha256 of the file written; the caller refuses a mismatch.
    */
-  downloadResume(url: string, dest: string, expectedSha256: string): Promise<string>;
+  downloadResume(
+    url: string,
+    dest: string,
+    expectedSha256: string,
+    expectedBytes: number
+  ): Promise<string>;
 }
 
 export interface ProcResult {

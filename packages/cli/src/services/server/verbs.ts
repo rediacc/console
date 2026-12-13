@@ -30,7 +30,8 @@ import {
   readBootRejected,
   readLiveCert,
 } from './licence.js';
-import { recordFile, type ServerRecord } from './state.js';
+import { aiEnv } from './install-ai.js';
+import { type AiRecord, recordFile, type ServerRecord } from './state.js';
 import { readTemplateEdits, writeTemplateSums } from './template-guard.js';
 import type { ServerDeps } from './types.js';
 
@@ -244,9 +245,10 @@ export async function serverUpgrade(
     ? serverImageOf(manifest).ref
     : upgradeImage(opts, facts.values.ELITE_IMAGE ?? record.image);
   await placeUpgradeImage(deps, where, image, opts);
-  if (manifest && opts.bundle) {
-    await uploadRecordedAi(deps, where, opts.bundle, manifest, record.ai);
-  }
+  const aiRecord =
+    manifest && opts.bundle
+      ? await refreshAi(deps, where, opts.bundle, manifest, record)
+      : undefined;
 
   if (reapply) {
     await reapplyTemplate(deps, where, repoRef, { from: facts.templateVersion, to: builtin });
@@ -256,7 +258,11 @@ export async function serverUpgrade(
     );
   }
 
-  await setBoxEnv(deps, where, { ELITE_IMAGE: image, TAG: imageTag(image) });
+  await setBoxEnv(deps, where, {
+    ELITE_IMAGE: image,
+    TAG: imageTag(image),
+    ...(aiRecord ? aiEnv(aiRecord) : {}),
+  });
   await restart(deps, where, record, repoRef);
   return {
     domain: record.domain,
@@ -265,6 +271,28 @@ export async function serverUpgrade(
     templateReapplied: reapply,
     templateVersion: reapply ? builtin : facts.templateVersion,
   };
+}
+
+/**
+ * Copy the bundled model the recorded card serves and, when the new bundle put a different model on the box, keep the
+ * record and the `AI_*` values naming it. Undefined when nothing was copied or the choice did not change.
+ */
+async function refreshAi(
+  deps: ServerDeps,
+  where: Where,
+  dir: string,
+  manifest: BundleManifest,
+  record: ServerRecord
+): Promise<AiRecord | undefined> {
+  const choice = await uploadRecordedAi(deps, where, dir, manifest, record.ai);
+  const ai = record.ai;
+  if (!choice || !ai) return undefined;
+  const { model, quant, slots, ctx, kv } = choice;
+  if (ai.model === model && ai.quant === quant) return undefined;
+  const updated: AiRecord = { ...ai, model, quant, slots, ctx, kv, measured: false };
+  const stored = { ...record, ai: updated };
+  await deps.writePrivate(recordFile(record.domain), `${JSON.stringify(stored, null, 2)}\n`);
+  return updated;
 }
 
 /** `repo up`, waiting for health; a cert still in `secrets.env` moves into the inbox first. */

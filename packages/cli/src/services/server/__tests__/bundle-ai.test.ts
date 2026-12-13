@@ -165,6 +165,22 @@ describe('streaming with resume, licences and flag conflicts', () => {
     await expect(built({}, served)).rejects.toThrow(/licenseMismatch/);
   });
 
+  it('a licence id with path parts cannot place its file outside ai/licenses/', async () => {
+    const { manifest, fake } = await built({}, mirror({ spdx: '../../evil/x' }));
+    const licences = (manifest.ai ?? []).filter((f) => f.file.includes('licenses'));
+    expect(licences).toHaveLength(1);
+    expect(licences[0].file).toMatch(/^ai\/licenses\/[\w.-]+\.txt$/);
+    expect(licences[0].file).not.toContain('..');
+    expect(Object.keys(fake.files).filter((f) => f.includes('evil') && !f.startsWith(`${OUT}/ai/licenses/`))).toEqual([]);
+  });
+
+  it('writes a licence readable and not executable (0644)', async () => {
+    const { fake } = await built();
+    const modes = fake.calls.filter((c) => c.startsWith('release MODE ') && c.includes('/licenses/'));
+    expect(modes).toHaveLength(1);
+    expect(modes[0].endsWith(' 644')).toBe(true);
+  });
+
   it('--ai-model with --ai-for-vram is refused before anything is fetched', async () => {
     m.keys = [{ alg: 'ed25519', key: pub }];
     const fake = makeFake({ release: mirror() });

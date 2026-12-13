@@ -26,7 +26,7 @@ export const TIERS = [
   { id: 'fx-embed', rank: 4, arch: 'bert', bytes: GIB / 2, body: 'weights-embed' },
 ];
 
-const entry = (t: (typeof TIERS)[number]) => ({
+const entry = (t: (typeof TIERS)[number], spdx = 'apache-2.0') => ({
   id: t.id,
   family: 'fixture',
   rank: t.rank,
@@ -45,7 +45,7 @@ const entry = (t: (typeof TIERS)[number]) => ({
       file_type: 'gguf',
     },
   ],
-  license: { spdx: 'apache-2.0', link: 'https://example.invalid/l', file_sha256: sha('LICENSE') },
+  license: { spdx, link: 'https://example.invalid/l', file_sha256: sha('LICENSE') },
   ctx_max: 131072,
   kv: {
     block_count: 4,
@@ -65,13 +65,13 @@ const entry = (t: (typeof TIERS)[number]) => ({
 });
 
 /** What the data bucket serves under `ai/`: the signed pointer and manifest, and every object. */
-export function mirror(tamper?: { object?: string; unsigned?: boolean }): Record<string, string> {
+export function mirror(tamper?: { object?: string; unsigned?: boolean; spdx?: string }): Record<string, string> {
   const manifest = JSON.stringify({
     schema: 1,
     seq: 7,
     alg: 'ed25519',
     created_at: '2026-12-06T00:00:00Z',
-    models: TIERS.map(entry),
+    models: TIERS.map((t) => entry(t, tamper?.spdx)),
   });
   const pointer = JSON.stringify({
     channel: 'stable',

@@ -156,10 +156,12 @@ async function streamInto(url: string, dest: string, resume: boolean): Promise<s
 export const release: ReleaseHost = {
   baseUrl: () => getReleasesBaseUrl(),
   fetchText: async (url) => (await releaseGet(url)).text(),
-  downloadResume: async (url, dest, expectedSha256) => {
-    // A file already complete is kept as it is: a range request past its end would answer 416.
-    if ((await sizeOf(dest)) > 0 && (await sha256File(dest)) === expectedSha256) {
-      return expectedSha256;
+  downloadResume: async (url, dest, expectedSha256, expectedBytes) => {
+    const have = await sizeOf(dest);
+    if (have > 0) {
+      // A file already complete is kept as it is: a range request past its end would answer 416.
+      if ((await sha256File(dest)) === expectedSha256) return expectedSha256;
+      if (have >= expectedBytes) await rm(dest, { force: true });
     }
     const resumed = await streamInto(url, dest, true);
     if (resumed === expectedSha256) return resumed;
@@ -167,13 +169,13 @@ export const release: ReleaseHost = {
     await rm(dest, { force: true });
     return streamInto(url, dest, false);
   },
-  download: async (url, dest) => {
+  download: async (url, dest, mode = 0o755) => {
     const response = await releaseGet(url);
     // `releaseGet` refuses a response without a body.
     try {
       await pipeline(
         Readable.fromWeb(response.body as WebReadableStream),
-        createWriteStream(dest, { mode: 0o755 })
+        createWriteStream(dest, { mode })
       );
     } catch (error) {
       // A body that fails mid-stream leaves a partial file, which must not stay in the bundle directory.

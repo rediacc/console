@@ -72,7 +72,12 @@ async function fetchObject(
   const rel = objectRel(file.sha256);
   const dest = join(out, AI_DIR, rel);
   await deps.makeDir(dirname(dest));
-  const sha256 = await deps.release.downloadResume(`${AI_ORIGIN}/${rel}`, dest, file.sha256);
+  const sha256 = await deps.release.downloadResume(
+    `${AI_ORIGIN}/${rel}`,
+    dest,
+    file.sha256,
+    file.bytes
+  );
   // The size is bound by the sha256 the signed catalog lists, so the catalog's own byte count stands in for it.
   verifyObjectAgainst(manifest, file.sha256, { sha256, bytes: file.bytes });
   return { file: `${AI_DIR}/${rel}`, sha256 };
@@ -89,9 +94,9 @@ async function fetchLicenses(
   for (const { license } of entries) {
     if (seen.has(license.file_sha256)) continue;
     seen.add(license.file_sha256);
-    const file = `${AI_DIR}/licenses/${license.spdx}-${license.file_sha256.slice(0, 8)}.txt`;
+    const file = `${AI_DIR}/licenses/${license.spdx.replace(/[^\w-]+/g, '_')}-${license.file_sha256.slice(0, 8)}.txt`;
     await deps.makeDir(dirname(join(out, file)));
-    await deps.release.download(license.link, join(out, file));
+    await deps.release.download(license.link, join(out, file), 0o644);
     const sha256 = await deps.sha256File(join(out, file));
     if (sha256 !== license.file_sha256) {
       throw new ServerError(

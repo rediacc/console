@@ -413,8 +413,9 @@ export function makeFake(opts: FakeOptions = {}): Fake {
           ? Promise.reject(new ServerError(`cliDownloadFailed ${url} HTTP 404`))
           : Promise.resolve(body);
       },
-      download(url, dest) {
+      download(url, dest, mode) {
         calls.push(`release GET ${url}`);
+        if (mode !== undefined) calls.push(`release MODE ${dest} ${mode.toString(8)}`);
         const body = opts.release?.[url] ?? FAKE_MODELS[url];
         if (body === undefined) {
           return Promise.reject(new ServerError(`cliDownloadFailed ${url} HTTP 404`));
