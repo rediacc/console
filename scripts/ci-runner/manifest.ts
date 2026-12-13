@@ -7635,6 +7635,7 @@ export const GATES: readonly GateSpec[] = [
       'scripts/ci-runner/__tests__/host-memory.test.ts',
       'scripts/ci-runner/__tests__/lease-client-record.test.ts',
       'scripts/ci-runner/__tests__/lease-seed.test.ts',
+      'scripts/ci-runner/__tests__/load-sample.test.ts',
       'scripts/ci-runner/__tests__/pid-alive-quick-clone.test.ts',
       'scripts/ci-runner/__tests__/pid-alive-runtmp.test.ts',
       'scripts/ci-runner/__tests__/run-events-lease.test.ts',
