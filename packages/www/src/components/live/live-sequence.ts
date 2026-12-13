@@ -170,3 +170,15 @@ export function viewOf(
     running: !isHolding(state, frames),
   };
 }
+
+/** The tool call id of a chat's first command row (the first call of its first assistant reply), if any. */
+export function firstCallIdOf(messages: readonly AiMessageBody[]): string | undefined {
+  for (const message of messages) {
+    if (message.role !== 'assistant') continue;
+    for (const step of message.steps ?? []) {
+      const id = step.calls?.[0]?.toolCallId;
+      if (id) return id;
+    }
+  }
+  return undefined;
+}

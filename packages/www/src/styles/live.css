@@ -48,3 +48,153 @@
     padding: var(--space-4) var(--space-3) var(--space-3);
   }
 }
+
+/*
+ * A run animation family replaying a fixture (src/components/live/FamilyReplay.tsx) inside a ProductStage body.
+ * The portal draws the family about 360px wide in a run card; here the same picture is scaled up with `zoom`
+ * (text, strokes and spacing together, so it reads as the product, only larger), centered, with the command
+ * above and the caption below.
+ */
+.lv-replay {
+  --lv-replay-zoom: 1.7;
+
+  position: absolute;
+  inset: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-family);
+  line-height: 1.5;
+}
+
+/* Centered as a block; the picture's reserved height (below) keeps the command and caption still while it grows. */
+.lv-replay__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6);
+  height: 100%;
+  padding: var(--space-6);
+}
+
+.lv-replay__command {
+  margin: 0;
+  max-width: 100%;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.lv-replay__command code {
+  font-family: var(--font-family-mono);
+  color: var(--foreground);
+}
+
+.lv-replay__art {
+  width: 360px;
+  /* The tallest family end frame here (cow-clone: picture, names, note, result line) at its drawn size. */
+  min-height: 185px;
+  max-width: 100%;
+  zoom: var(--lv-replay-zoom);
+}
+
+.lv-replay__figure {
+  justify-content: center;
+  margin: 0;
+}
+
+.lv-replay__caption {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
+
+/* The run's steps, a dot each: drawn only where the families drop their picture (below 400px). */
+.lv-replay__steps {
+  display: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-sm);
+}
+
+.lv-replay__step {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--muted-foreground);
+}
+
+.lv-replay__step::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+}
+
+.lv-replay__step[data-state='active'] {
+  color: var(--foreground);
+}
+
+.lv-replay__step[data-state='active']::before {
+  border-color: var(--foreground);
+}
+
+.lv-replay__step[data-state='done'] {
+  color: var(--foreground);
+}
+
+.lv-replay__step[data-state='done']::before {
+  border-color: var(--run-original);
+  background: var(--run-original);
+}
+
+.lv-replay__step[data-state='failed']::before {
+  border-color: var(--run-failed);
+  background: var(--run-failed);
+}
+
+@media (max-width: 1024px) {
+  .lv-replay {
+    --lv-replay-zoom: 1.4;
+  }
+}
+
+@media (max-width: 760px) {
+  .lv-replay {
+    --lv-replay-zoom: 1;
+  }
+
+  .lv-replay__inner {
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-3);
+  }
+}
+
+/* The families' own narrow breakpoint (theme.ts NARROW_LAYOUT_MAX_PX = 400). */
+@media (max-width: 399.98px) {
+  .lv-replay__art {
+    min-height: 0;
+  }
+
+  .lv-replay__steps {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+}
+
+/* A family under the first command row of a sample chat: the run card's own size. */
+.lv-run {
+  max-width: 360px;
+  margin-top: var(--space-2);
+}
+
+.lv-run__figure {
+  margin: 0;
+}

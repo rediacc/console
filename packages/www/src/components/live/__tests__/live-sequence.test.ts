@@ -107,7 +107,7 @@ describe('live chat sequence', () => {
     const shortMs = readingMsOf(short, 1);
     const longMs = readingMsOf(long, 1);
     expect(longMs).toBeGreaterThan(shortMs);
-    expect(longMs).toBe(10 * LIVE_READING.perWord + 1 * LIVE_READING.perRow);
+    expect(longMs).toBe(10 * LIVE_READING.perWord + LIVE_READING.perRow);
     const step = (chat: AiMessageBody[][]) =>
       delayOf(
         { chat: 0, phase: 'reveal', n: 1 },

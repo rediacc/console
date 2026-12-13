@@ -38,3 +38,19 @@ export const migrateSteps = [
 
 /** "Total: 88.0s" in the same recording. */
 export const migrateTotalMs = 88000;
+
+/**
+ * The commands the home SystemTabs replays stand for (src/components/live/FamilyReplayStage.astro). The replays
+ * play the shared package's SYNTHETIC fixtures; these lines and the `replayData` names are invented to match.
+ */
+export const replayCommands = {
+  fork: 'rdc repo fork billing-api@eu-1 --tag upgrade-test',
+  backup: 'rdc backup run billing-api -m eu-1',
+  migrate: 'rdc repo migrate billing-api@eu-1 --to eu-2',
+} as const;
+
+/** Invented `run_data` values for those replays (the fixtures' own names never reach the page). */
+export const replayData = {
+  fork: { parent: 'billing-api', fork: 'billing-api:upgrade-test' },
+  migrate: { repo: 'billing-api', source: 'eu-1', target: 'eu-2', bytes: 2_147_483_648 },
+} as const;

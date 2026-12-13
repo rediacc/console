@@ -10,8 +10,9 @@
  * Motion stops when the stage leaves the viewport or the tab is hidden, and never starts under
  * prefers-reduced-motion: then the first chat stays complete and no timer runs.
  *
- * `renderAnimation` puts content under a command row (a live run animation from the shared package); without it
- * the rows draw alone.
+ * `renderAnimation` puts content under a command row; without it, `runs` puts each chat's run animation (a
+ * shared family replaying its synthetic fixture once, ChatRunReplay.tsx) under the chat's first command row; with
+ * neither the rows draw alone.
  */
 // Deep paths, never the package index: the index also re-exports AssistantText (markdown through streamdown,
 // and zod schemas built at load by @rediacc/shared/ai/suggestion), which bundlers keep as a side effect.
@@ -22,8 +23,10 @@ import { UiI18nProvider, type UiResources } from '@rediacc/account-ui/i18n';
 import { UiRoot } from '@rediacc/account-ui/UiRoot';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import type { SampleChat } from '../../data/sample-chats';
+import { type ChatRun, ChatRunReplay } from './ChatRunReplay';
 import {
   delayOf,
+  firstCallIdOf,
   framesOf,
   initialState,
   type LiveState,
@@ -31,6 +34,7 @@ import {
   questionOf,
   viewOf,
 } from './live-sequence';
+import { useOnScreen } from './use-on-screen';
 
 /** What the demo needs of a sample chat (the page leaves out the maintainer notes). */
 export interface LiveChat {
@@ -52,6 +56,8 @@ export interface LiveChatDemoProps {
   caption: string;
   /** Content under one command row of a reply, for example a run animation; nothing by default. */
   renderAnimation?: (step: ChatStep, chat: LiveChat) => ReactNode;
+  /** Each chat's run animation by chat id, drawn under its first command row when `renderAnimation` is not given. */
+  runs?: Readonly<Record<string, ChatRun>>;
 }
 
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
@@ -69,28 +75,6 @@ function useReducedMotion(): boolean {
   return reduced;
 }
 
-/** Whether the element is on screen and its tab is shown. */
-function useOnScreen(ref: React.RefObject<HTMLElement | null>): boolean {
-  const [inView, setInView] = useState(false);
-  const [tabShown, setTabShown] = useState(true);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(([entry]) =>
-      setInView(entry?.isIntersecting ?? false)
-    );
-    observer.observe(el);
-    const sync = () => setTabShown(document.visibilityState === 'visible');
-    sync();
-    document.addEventListener('visibilitychange', sync);
-    return () => {
-      observer.disconnect();
-      document.removeEventListener('visibilitychange', sync);
-    };
-  }, [ref]);
-  return inView && tabShown;
-}
-
 export default function LiveChatDemo({
   lang,
   resources,
@@ -98,9 +82,11 @@ export default function LiveChatDemo({
   placeholder,
   caption,
   renderAnimation,
+  runs,
 }: LiveChatDemoProps) {
   const frames = useMemo(() => chats.map((chat) => framesOf(chat.messages)), [chats]);
   const questions = useMemo(() => chats.map((chat) => questionOf(chat.messages)), [chats]);
+  const firstCalls = useMemo(() => chats.map((chat) => firstCallIdOf(chat.messages)), [chats]);
   const [state, setState] = useState<LiveState>(() => initialState(frames));
 
   const rootRef = useRef<HTMLDivElement>(null);
@@ -138,8 +124,13 @@ export default function LiveChatDemo({
     if (el && !reduced) el.scrollTop = el.scrollHeight;
   }, [state, reduced]);
 
-  const renderStep =
-    renderAnimation && chat ? (step: ChatStep) => renderAnimation(step, chat) : undefined;
+  const run = chat ? runs?.[chat.id] : undefined;
+  const firstCall = firstCalls[state.chat];
+  const chatRun = (step: ChatStep) =>
+    run && step.id === firstCall ? <ChatRunReplay run={run} playing={onScreen} /> : null;
+  let renderStep: ((step: ChatStep) => ReactNode) | undefined;
+  if (renderAnimation && chat) renderStep = (step) => renderAnimation(step, chat);
+  else if (run) renderStep = chatRun;
 
   return (
     <UiRoot className="lv-demo">

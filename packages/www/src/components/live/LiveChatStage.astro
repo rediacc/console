@@ -3,6 +3,9 @@
  * The live chat demo, ready to drop into a ProductStage's default slot: loads the portal strings for the page's
  * language on the server (only the namespaces the island reads), hands the island the sample chats (without their maintainer notes), and brings the
  * shared UI's stylesheets. The island starts when the stage scrolls into view.
+ *
+ * Each chat's first command row plays its run animation family: the chat's synthetic fixture (`family`,
+ * `fixture`), resolved here with invented names, plus only the console strings those families read.
  */
 import { loadUiResources } from '@rediacc/account-ui';
 import '@rediacc/account-ui/tokens.generated.css';
@@ -11,19 +14,51 @@ import { sampleChats } from '../../data/sample-chats';
 import type { Language } from '../../i18n/types';
 import { createTranslator } from '../../i18n/utils';
 import LiveChatDemo from './LiveChatDemo';
+import type { ChatRun } from './ChatRunReplay';
+import {
+  fixtureFileOf,
+  isReplayFamily,
+  paceOf,
+  pickConsoleStrings,
+  type ReplayFamily,
+  type RunData,
+} from './family-replay-data';
+import { replayRun } from './replay-props';
 import '../../styles/live.css';
 
 interface Props {
   lang: Language;
+  /** The sample chat to start with (the others follow in their order); the first by default. */
+  start?: string;
 }
 
-const { lang } = Astro.props;
+/** Invented names for what a chat's fixture reports, matching the chat's own text. */
+const RUN_DATA: Readonly<Record<string, RunData>> = {
+  'fork-a-repo': { parent: 'billing-api', fork: 'billing-api:upgrade-test' },
+  'move-a-repo': { repo: 'mail', source: 'eu-1', target: 'eu-2', bytes: 2_147_483_648 },
+  'fix-a-cve': { machine: 'eu-1' },
+};
+
+const { lang, start } = Astro.props;
 const { t } = createTranslator(lang);
 // Only the namespaces the chat parts read travel in the island's props (`console` alone is about 160 KB);
 // a run animation added under a command row adds the namespaces it reads here.
-const { aiChat, aiTimeline } = await loadUiResources(lang);
-const resources = { aiChat, aiTimeline };
-const chats = sampleChats.map(({ id, family, fixture, messages }) => ({ id, family, fixture, messages }));
+const [en, local] = await Promise.all([loadUiResources('en'), loadUiResources(lang)]);
+const { aiChat, aiTimeline } = local;
+const catalog = { ...(en.console ?? {}), ...(local.console ?? {}) };
+const all = sampleChats.map(({ id, family, fixture, messages }) => ({ id, family, fixture, messages }));
+const at = Math.max(0, all.findIndex((chat) => chat.id === start));
+const chats = [...all.slice(at), ...all.slice(0, at)];
+const runs: Record<string, ChatRun> = {};
+const families = new Set<ReplayFamily>();
+for (const chat of chats) {
+  if (!isReplayFamily(chat.family)) continue;
+  const run = replayRun(chat.family, fixtureFileOf(chat.fixture), 'succeeded', catalog, RUN_DATA[chat.id]);
+  // Played once in about two and a half seconds: the row is read in under two.
+  runs[chat.id] = { ...run, stepMs: paceOf(run.events.length, 2500, 120, 500) };
+  families.add(chat.family);
+}
+const resources = { aiChat, aiTimeline, console: pickConsoleStrings(catalog, [...families]) };
 ---
 
 <LiveChatDemo
@@ -33,4 +68,5 @@ const chats = sampleChats.map(({ id, family, fixture, messages }) => ({ id, fami
   chats={chats}
   placeholder={t('home.stage.ask')}
   caption={t('home.stage.illustration')}
+  runs={runs}
 />
