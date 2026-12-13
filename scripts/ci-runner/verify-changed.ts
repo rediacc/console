@@ -238,7 +238,7 @@ function put(map: Map<string, Set<string>>, key: string, value: string): void {
   map.set(key, (map.get(key) ?? new Set()).add(value));
 }
 
-/** The plan for a change set: vitest steps per package, one pytest step when a `.py` changed, one step for the hook control scripts it reaches, one typecheck per touched project, one gate per config reader, one style step over the changed JS/TS files that exist. */
+/** The plan for a change set: vitest steps per package, one pytest step when a `.py` changed, one step for the hook control scripts it reaches, one typecheck per touched project, one gate per reader of a changed or deleted config, one style step over the changed JS/TS files that exist. */
 export function planSteps(
   changed: readonly string[],
   exists: (p: string) => boolean,
@@ -429,11 +429,13 @@ export function resolveBase(base?: string, root: string = REPO_ROOT): string | u
   return git(['merge-base', 'HEAD', tip]).trim();
 }
 
-/** The changed paths of the lease or the working tree, deleted files left out; a submodule gitlink is expanded into the files changed inside it. */
+/** The changed paths of the lease or the working tree; a deleted file is left out except under `.ci/config/`, whose reader gates must still run. A submodule gitlink is expanded into the files changed inside it. */
 export function changedFiles(base?: string, root: string = REPO_ROOT): string[] {
   const git = (args: string[]): string => gitIn(root, args);
   const from = resolveBase(base, root);
   const set = new Set(lines(git(['diff', '--name-only', '--diff-filter=d', from ?? 'HEAD'])));
+  for (const f of lines(git(['diff', '--name-only', '--diff-filter=D', from ?? 'HEAD'])))
+    if (f.startsWith(GATE_CONFIG_PREFIX)) set.add(f);
   for (const f of lines(git(['ls-files', '--others', '--exclude-standard']))) set.add(f);
   // A gitlink path carries no file a step can map: replace it with what changed inside the submodule.
   for (const sub of gitlinkPaths(root)) {

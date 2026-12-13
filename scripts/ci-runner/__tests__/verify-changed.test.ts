@@ -94,9 +94,17 @@ check(
   'control: the same file with no reader plans nothing (still vacuous)',
   planSteps([GATE_CFG], (p) => p === GATE_CFG).length === 0
 );
+// Review 8ad4bc29.2: a lease that deletes a config its gate reads must run that gate, which proves nothing still needs the file; the reader list comes from the lock, never from the file's existence.
+const deleted = planSteps([GATE_CFG], () => false, readers);
 check(
-  'a deleted config plans the gate that reads it (8ad4bc29.2)',
-  planSteps([GATE_CFG], () => false, readers).length === 1
+  "a deleted .ci/config file a gate reads plans that gate's run command",
+  deleted.length === 1 &&
+    deleted[0].kind === 'gate' &&
+    deleted[0].label === 'gate npm run check:ci-settings-ui-lint-exclusions'
+);
+check(
+  'control: a deleted config with no reader plans nothing',
+  planSteps([GATE_CFG], () => false).length === 0
 );
 check(
   'control: a file outside .ci/config never maps to a gate',
@@ -988,6 +996,23 @@ try {
     "gate step: a VERIFY_CHANGED_ROOT run plans the root's own gate lock",
     gated.status === 0 && /gate echo FIXTURE-GATE/.test(gated.stdout)
   );
+  // Review 8ad4bc29.2: a committed config the lease deletes stays in the change set and plans its reader gate.
+  sh(fixtureRoot, 'add', '.ci/config/fixture.json');
+  sh(fixtureRoot, 'commit', '-q', '-m', 'config');
+  fs.rmSync(path.join(fixtureRoot, '.ci/config/fixture.json'));
+  const removed = spawnSync(
+    'npx',
+    ['tsx', path.join(repoRoot, 'scripts/ci-runner/verify-changed.ts'), '--changed', '--dry-run'],
+    { cwd: repoRoot, encoding: 'utf8', env: { ...process.env, VERIFY_CHANGED_ROOT: fixtureRoot } }
+  );
+  check(
+    'gate step: a deleted gate-read config plans its reader gate',
+    removed.status === 0 &&
+      removed.stdout.includes('changed .ci/config/fixture.json') &&
+      /gate echo FIXTURE-GATE/.test(removed.stdout)
+  );
+  if (!/gate echo FIXTURE-GATE/.test(removed.stdout))
+    console.log(`  rc=${removed.status}\n${removed.stdout}${removed.stderr}`);
 } finally {
   fs.rmSync(path.join(fixtureRoot, 'node_modules'), { force: true });
   fs.rmSync(fixtureRoot, { recursive: true, force: true });
