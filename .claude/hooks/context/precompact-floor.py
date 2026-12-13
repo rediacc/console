@@ -137,6 +137,8 @@ def main():
             _sp = importlib.util.spec_from_file_location(
                 "syspath", Path(__file__).resolve().parents[2] / "rediacc_hooks" / "syspath.py"
             )
+            if _sp is None or _sp.loader is None:
+                raise ImportError("cannot load the bootstrap module")
             syspath = importlib.util.module_from_spec(_sp)
             _sp.loader.exec_module(syspath)
             syspath.on_sys_path(Path(project) / ".claude" / "hooks" / "stop")

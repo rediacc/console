@@ -46,6 +46,8 @@ HOOKS = ROOT / ".claude" / "hooks" / "stop"
 _SPEC = importlib.util.spec_from_file_location(
     "_rediacc_paths", ROOT / ".ci" / "rediacc_ci" / "paths.py"
 )
+if _SPEC is None or _SPEC.loader is None:
+    raise ImportError("cannot load the bootstrap module")
 _PATHS = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(_PATHS)
 TIMEOUT_S = 240

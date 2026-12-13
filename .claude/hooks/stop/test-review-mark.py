@@ -20,7 +20,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from typing import Any
+from typing import Any, cast
 
 import wl_review as R
 
@@ -970,7 +970,7 @@ def _failing_twin_log(repo_arg, *args, **kw):
     return _real_git(repo_arg, *args, **kw)
 
 
-R.git = _failing_twin_log
+R.git = cast("Any", _failing_twin_log)
 try:
     repo, reviewed, _fix = recut_fixture("recut-gitfail", False)
     st = R.branch_state(str(repo), BRANCH, cfg=dict(R.load_config(str(repo)), block_at="medium"))

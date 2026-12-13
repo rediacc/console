@@ -10,6 +10,7 @@ import random
 import re
 import threading
 import time
+from typing import Any, cast
 
 import pytest
 
@@ -144,7 +145,11 @@ def test_the_width_is_the_cores_this_process_may_use(monkeypatch):
 
 class _Reader:
     def __init__(self, leases):
-        self.world = {"leases": {lid: {} for lid in leases}, "pins": {}, "holds": {}}
+        self.world: dict[str, Any] = {
+            "leases": {lid: {} for lid in leases},
+            "pins": {},
+            "holds": {},
+        }
 
     def count(self, _lease_id):
         return {"state": LC.STATE_UNLANDED, "n": 2, "probe": ""}
@@ -152,7 +157,7 @@ class _Reader:
 
 def _audit_reference(items, session_id, reader):
     """The audit as it read before 2026-12-12: every (open item, candidate) pair through `_names_lease`."""
-    candidates = []
+    candidates: list[Any] = []
     for rec in items:
         if rec.get("state") != "x" or not LC.C.owned_by_me(rec.get("owner"), session_id):
             continue
@@ -215,9 +220,11 @@ def test_the_audit_answers_as_every_pair_through_the_regex_did():
 
 def test_the_audit_runs_the_regex_only_where_the_lease_id_occurs(monkeypatch):
     items, leases, me = _store(300, 1500)
-    calls = []
+    calls: list[Any] = []
     real = LC._names_lease
-    monkeypatch.setattr(LC, "_names_lease", lambda t, lid: calls.append(1) or real(t, lid))
+    monkeypatch.setattr(
+        LC, "_names_lease", lambda t, lid: cast("Any", calls).append(1) or real(t, lid)
+    )
     LC.audit("/nonexistent", items, me, reader=_Reader(leases))
     # Each open text names at most a couple of ids as a substring; every pair would be 300 * 1500.
     assert len(calls) < 3 * 1500, len(calls)
@@ -233,9 +240,11 @@ def test_path_intersect_answers_each_pair_once_and_as_before(monkeypatch):
     ]
     want = {(a, b): PC._path_intersect(a, b) for a in globs for b in globs}
     PC._INTERSECT_MEMO.clear()
-    solved = []
+    solved: list[Any] = []
     real = PC._path_intersect
-    monkeypatch.setattr(PC, "_path_intersect", lambda a, b: solved.append((a, b)) or real(a, b))
+    monkeypatch.setattr(
+        PC, "_path_intersect", lambda a, b: cast("Any", solved).append((a, b)) or real(a, b)
+    )
     for _round in range(3):
         for (a, b), w in want.items():
             assert PC.path_intersect(a, b) == w
@@ -292,13 +301,13 @@ def test_the_scheduled_jobs_reads_are_made_at_once_and_recorded_in_workflow_orde
 
 def test_survey_reads_each_leases_figures_at_once_and_reuses_them(monkeypatch):
     leases = ["L%d" % n for n in range(WIDTH)]
-    world = {
+    world: dict[str, Any] = {
         "leases": {lid: {"console": {"path": "/x/" + lid, "head": "h"}} for lid in leases},
         "pins": {},
         "tips": {"console": "t"},
     }
-    mine = [(lid, {"base": {}}) for lid in leases]
-    calls = []
+    mine: list[Any] = [(lid, {"base": {}}) for lid in leases]
+    calls: list[Any] = []
 
     def figures(repos, _tips, _pins, _base, _pending):
         calls.append(sorted(repos))

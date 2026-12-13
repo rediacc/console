@@ -12,6 +12,7 @@ import subprocess
 import sys
 import threading
 import time
+from typing import Any, cast
 
 import pytest
 
@@ -148,7 +149,10 @@ def test_control_the_collision_control_retries_a_batch_that_saw_none(repo):
     assert len(seen) == 3
     seen.clear()
     assert (
-        _collisions_eventually(repo, None, attempts=4, collide=lambda *_a: seen.append(1) or 0) == 0
+        _collisions_eventually(
+            repo, None, attempts=4, collide=lambda *_a: cast("Any", seen).append(1) or 0
+        )
+        == 0
     )
     assert len(seen) == 4
 

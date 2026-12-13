@@ -29,6 +29,8 @@ except ImportError:
     _SPEC = importlib.util.spec_from_file_location(
         "_rediacc_paths", pathlib.Path(__file__).resolve().parents[1] / "paths.py"
     )
+    if _SPEC is None or _SPEC.loader is None:
+        raise ImportError("cannot load the bootstrap module") from None
     _PATHS = importlib.util.module_from_spec(_SPEC)
     _SPEC.loader.exec_module(_PATHS)
     _PATHS.on_sys_path(pathlib.Path(__file__).resolve().parents[2])

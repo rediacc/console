@@ -23,6 +23,8 @@ def main() -> int:
     spec = importlib.util.spec_from_file_location(
         "_rediacc_paths", REPO / ".ci" / "rediacc_ci" / "paths.py"
     )
+    if spec is None or spec.loader is None:
+        raise ImportError("cannot load the bootstrap module")
     paths = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(paths)
     paths.on_sys_path(REPO / ".ci" / "scripts" / "quality")

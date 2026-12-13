@@ -149,6 +149,8 @@ def tree_map_text():
     spec = importlib.util.spec_from_file_location(
         "syspath", Path(__file__).resolve().parents[2] / "rediacc_hooks" / "syspath.py"
     )
+    if spec is None or spec.loader is None:
+        raise ImportError("cannot load the bootstrap module")
     syspath = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(syspath)
     syspath.on_sys_path(ci)

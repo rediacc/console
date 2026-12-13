@@ -460,7 +460,7 @@ def _body_reason(text, cwd, depth):
                 continue
             # A body is not tokenised by the guard, so a launcher (`npx vitest`) is opened here.
             inner = unwrap(words[0], words[1:])
-            found = heavy_reason(*inner, cwd, depth + 1) if inner else None
+            found = heavy_reason(inner[0], inner[1], cwd, depth + 1) if inner else None
             if found:
                 return found
     return None
@@ -535,7 +535,7 @@ def heavy_reason(name, argv, cwd=None, depth=0):
     base = name.rsplit("/", 1)[-1]
     if base in WRAPPERS:
         inner = unwrap(name, argv)
-        return heavy_reason(*inner, cwd, depth) if inner else None
+        return heavy_reason(inner[0], inner[1], cwd, depth) if inner else None
     args = list(argv)
     if args and set(args) <= LIGHT_FLAGS:
         return None

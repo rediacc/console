@@ -7458,7 +7458,7 @@ def judged_calls(repo, verdict, lines=("box judged",), rc=0):
 
         return steps(box_text)._replace(judge=judge)
 
-    calls.steps = make
+    cast("Any", calls).steps = make
     return calls
 
 
