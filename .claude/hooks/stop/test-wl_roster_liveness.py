@@ -6,11 +6,13 @@
 Auto-discovered by TAILED in .claude/rediacc_hooks/tests/test_hooks_delegates.py. The Stop hook's "LEASED TO A FINISHED WORKER" (`leased_dead`) and "UNLEASED WRITER" (`unleased`) rows both come from `wl_roster.roster`, and `live_estimate` is the cap check's reading. An agent that ended its turn to wait on its own background shell is live to all of them, whether the harness event lists it as running or not (2026-12-12: agent a559914919e1332ce read as finished, then as an unleased writer one stop later). A finished agent with no armed shell, one whose armed shell already reported back, and one quiet past WAIT_HORIZON_MIN stay finished. Nothing here touches the real store: the fold is in memory and the transcripts live in a temp config dir.
 """
 
+import atexit
 import datetime
 import importlib.util
 import json
 import os
 import pathlib
+import shutil
 import tempfile
 import time
 
@@ -87,6 +89,7 @@ def agent_lines(armed, reported):
 def verdict(armed=True, reported=False, age_s=60, listed=True, lead_notice=False):
     """`wl_roster.roster` for a lease on AID, the agent's transcript last written `age_s` seconds ago."""
     where = tempfile.mkdtemp(prefix="roster-liveness-")
+    atexit.register(shutil.rmtree, where, ignore_errors=True)
     old = os.environ.get("CLAUDE_CONFIG_DIR")
     os.environ["CLAUDE_CONFIG_DIR"] = where
     try:

@@ -168,13 +168,14 @@ def roster_open(stamped):
         state_doc={},
         cwd=where,
     )
-    return v["open"], [i for i, _w, _why in v["unknown"]]
+    return v["open"], [i for i, _w, _why in v["unknown"]], [i for i, _w, _c in v["covered"]]
 
 
-opened, unknown = roster_open(True)
+opened, unknown, covered = roster_open(True)
 check("roster: a land-waiting expired item is not open", opened, [])
-check("roster: a land-waiting expired item stays under its land worker", unknown, ["c3c3c3c3"])
-opened, unknown = roster_open(False)
+check("roster: a land-waiting expired item is covered by its land worker, not unknown", unknown, [])
+check("roster: a land-waiting expired item reads covered", covered, ["c3c3c3c3"])
+opened, unknown, covered = roster_open(False)
 check("roster: control, the same item unstamped is open", opened, ["c3c3c3c3"])
 check("roster: control, the unstamped item is under no worker", unknown, [])
 
