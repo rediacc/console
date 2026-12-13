@@ -2506,6 +2506,11 @@ STATIC: list[Case] = [
         "review-file-shell-write CONTROL: a > before the print keyword is a comparison, not a redirect (#825d9a8d)",
     ),
     case(
+        "check 2 guards/block_review_file_shell_write.py",
+        bash_json("awk 'NR>5 {print > \"x\"}' agent/reviews/0000-0/x.md"),
+        "review-file-shell-write: an awk print that redirects after a comparison is refused",
+    ),
+    case(
         "check 0 guards/block_review_file_shell_write.py",
         bash_json("awk '$3 > 5' agent/reviews/0000-0/x.md"),
         "review-file-shell-write CONTROL: an awk program that prints nothing redirects nothing",
@@ -2526,7 +2531,7 @@ STATIC: list[Case] = [
         bash_json("awk '{print > \"x\"}' /tmp/agent-reviews-list.txt"),
         "review-file-shell-write CONTROL: the same redirecting awk program over a file that is not a review file",
     ),
-    # Review fd4eda1a.3: the rule is lexical. This program prints nothing; the letters `print` beside a `|` inside its regex read as a program that may redirect, and the refusal is a stated over-read in the direction that fails closed.
+    # Review fd4eda1a.3: regex literals are masked (#825d9a8d), so this program, which prints nothing, is no redirect.
     case(
         "check 0 guards/block_review_file_shell_write.py",
         bash_json("awk '/print|x/' agent/reviews/0000-0/x.md"),

@@ -139,6 +139,7 @@ def verdict(armed=True, reported=False, age_s=60, listed=True, lead_notice=False
             os.environ.pop("CLAUDE_CONFIG_DIR", None)
         else:
             os.environ["CLAUDE_CONFIG_DIR"] = old
+        shutil.rmtree(where, ignore_errors=True)
 
 
 def dead(v):

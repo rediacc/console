@@ -295,7 +295,8 @@ def run_executor(repo):
         cwd=str(repo),
         capture_output=True,
         text=True,
-        env=_env(),
+        # The executor roots at CLAUDE_PROJECT_DIR before cwd (wl_core.project_start), so the fixture pins it.
+        env=_env(CLAUDE_PROJECT_DIR=str(repo)),
         check=False,
         timeout=300,
     )
