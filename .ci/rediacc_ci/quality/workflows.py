@@ -585,7 +585,9 @@ def check_sudo_preserve_env(errors: Errors, root: pathlib.Path, workflow_dir: st
         )
 
 
-ECHO_SUBST_RE = re.compile(r"""\b(?:echo|printf)\b[^#\n]*\$\(\s*(?!date\b)(\S)""")
+ECHO_SUBST_RE = re.compile(
+    r"""\b(?:echo|printf)\b(?![ \t]+["']?::(?:error|warning)::)[^\n]*?\$\(\s*(?!date\b)(\S)"""
+)
 
 
 def echo_substitution_hits(lines: list[str]) -> list[tuple[int, str]]:
@@ -596,8 +598,6 @@ def echo_substitution_hits(lines: list[str]) -> list[tuple[int, str]]:
     out: list[tuple[int, str]] = []
     for number, line in enumerate(lines, start=1):
         if COMMENT_RE.match(line):
-            continue
-        if "::error::" in line or "::warning::" in line:
             continue
         if ECHO_SUBST_RE.search(line):
             out.append((number, line))
@@ -1338,6 +1338,21 @@ def selftest() -> int:
         [],
     )
     ctl.check(
+        "PLANT: a trailing `|| echo ::error::` does not exempt an earlier masked substitution",
+        [
+            n
+            for n, _ in echo_substitution_hits(
+                ['  echo "k=$(cmd)" >> "$O" || echo "::error::failed"\n']
+            )
+        ],
+        [1],
+    )
+    ctl.check(
+        "PLANT: a # before the substitution does not hide it",
+        [n for n, _ in echo_substitution_hits(['  echo "PR #${n}: $(cmd)"\n'])],
+        [1],
+    )
+    ctl.check(
         "MIRROR: a commented line is skipped",
         echo_substitution_hits(['  # echo "x=$(cmd)"\n']),
         [],
@@ -1379,6 +1394,20 @@ def selftest() -> int:
             "jobs:\n  q:\n    steps:\n" + upload % ("b" * 40, "3"), encoding="utf-8"
         )
         ctl.check("MIRROR: the same upload at retention-days 3 passes", run(root), 0)
+        (wf / "echo.yml").write_text(
+            "jobs:\n  q:\n    steps:\n      - name: Out\n"
+            '        run: echo "id=$(python3 -m x account-id)" >> "$GITHUB_ENV"\n',
+            encoding="utf-8",
+        )
+        ctl.check("PLANT: echo of a $(cmd) in a workflow reds the whole gate", run(root), 1)
+        (wf / "echo.yml").write_text(
+            "jobs:\n  q:\n    steps:\n      - name: Out\n        run: |\n"
+            '          id="$(python3 -m x account-id)"\n'
+            '          echo "id=${id}" >> "$GITHUB_ENV"\n',
+            encoding="utf-8",
+        )
+        ctl.check("MIRROR: the variable form passes the whole gate", run(root), 0)
+        (wf / "echo.yml").unlink()
         record.unlink()
         ctl.check("REFUSAL: a missing retention record reds, never passes", run(root), 1)
         record.write_text('{"days": 3}\n', encoding="utf-8")
