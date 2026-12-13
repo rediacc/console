@@ -36,7 +36,7 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 - Branch: 1121-1, PR #607 open.
 - Landing tree: branch 1104-1, PR #605 merged.
 - Development tree: branch 1121-1, draft PR #607 open.
-- Live plans (178):
+- Live plans (177):
   - agent/plans/PLAN-ciquick-cpu.md -- 31 of 38 boxes ticked, the PR body's `Plan:` line
   - agent/plans/PLAN-backup-program.md -- 190 of 192 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
   - agent/plans/PLAN-sandbox-tenant-separation.md -- 7 of 8 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
@@ -75,7 +75,7 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - agent/plans/PLAN-hostinger-to-bench.md -- 18 of 22 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
   - agent/plans/PLAN-multi-region-bench.md -- 21 of 23 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
   - agent/plans/PLAN-root-api-token.md -- 13 of 15 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
-  - agent/plans/PLAN-site-entry-points.md -- 8 of 11 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
+  - agent/plans/PLAN-site-entry-points.md -- 9 of 11 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
   - agent/plans/PLAN-root-grants.md -- 13 of 19 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
   - agent/plans/PLAN-push-decoupling.md -- 20 of 23 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
   - agent/plans/PLAN-stop-hook-store-status.md -- 6 of 9 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
@@ -105,7 +105,6 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - agent/plans/PLAN-rmcp-local-mcp.md -- 11 of 13 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
   - agent/plans/PLAN-rmcp-orphan-recovery.md -- 5 of 8 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
   - agent/plans/PLAN-rmcp-remote-worker.md -- 19 of 27 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
-  - agent/plans/PLAN-rmcp-docs.md -- 19 of 20 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
   - agent/plans/PLAN-forensics-capture.md -- 12 of 13 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
   - agent/plans/PLAN-forensics-shipping.md -- 15 of 16 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
   - agent/plans/PLAN-forensics-detection.md -- 13 of 15 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
@@ -125,7 +124,7 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - agent/plans/PLAN-datastore-migrate-correctness.md -- 11 of 13 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
   - agent/plans/PLAN-backup-toc-exact-opt-in.md -- 3 of 10 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
   - agent/plans/PLAN-vscode-browser-exposure.md -- 7 of 10 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
-  - agent/plans/PLAN-release-notes.md -- 9 of 13 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
+  - agent/plans/PLAN-release-notes.md -- 10 of 13 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
   - agent/plans/PLAN-pr-path-ephemeral-credentials.md -- 8 of 13 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
   - agent/plans/PLAN-windows-lane.md -- 17 of 32 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
   - agent/plans/PLAN-config-sealed-local.md -- 9 of 10 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
@@ -165,7 +164,7 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - agent/plans/PLAN-cluster-live-proofs.md -- 7 of 18 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
   - agent/plans/PLAN-multicluster-local-suite.md -- 5 of 6 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
   - agent/plans/PLAN-terms-region-notice.md -- 9 of 10 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
-  - agent/plans/PLAN-www-funnel-truthfulness.md -- 10 of 12 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
+  - agent/plans/PLAN-www-funnel-truthfulness.md -- 11 of 12 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
   - agent/plans/PLAN-cncf-conformance.md -- 2 of 5 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
   - agent/plans/PLAN-family-loop-migrate.md -- 6 of 10 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
   - agent/plans/PLAN-zot-manifest-list-commit.md -- 5 of 9 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
@@ -196,8 +195,8 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - agent/plans/PLAN-sma-executor-cost.md -- 7 of 24 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
   - agent/plans/PLAN-sma-onprem-ai.md -- 3 of 19 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
   - agent/plans/PLAN-sma-byo-relay.md -- 2 of 23 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
-  - agent/plans/PLAN-sma-content-translation.md -- 5 of 20 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
-  - agent/plans/PLAN-fu-security-now.md -- 6 of 16 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
+  - agent/plans/PLAN-sma-content-translation.md -- 6 of 20 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
+  - agent/plans/PLAN-fu-security-now.md -- 7 of 16 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
   - agent/plans/PLAN-fu-signed-updates.md -- 1 of 7 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
   - agent/plans/PLAN-fu-legal.md -- 1 of 6 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
   - agent/plans/PLAN-fu-secrets.md -- 4 of 12 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
@@ -210,7 +209,7 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - agent/plans/PLAN-fu-apply.md -- 1 of 14 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
   - agent/plans/PLAN-fu-surfaces.md -- 1 of 14 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
   - agent/plans/PLAN-fu-cluster-apply.md -- 1 of 5 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
-  - agent/plans/PLAN-fu-docs-translation.md -- 0 of 5 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
+  - agent/plans/PLAN-fu-docs-translation.md -- 1 of 5 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
   - agent/plans/PLAN-openbao-migration.md -- 2 of 10 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
   - agent/plans/PLAN-local-load-github-feed.md -- 5 of 12 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
   - agent/plans/PLAN-machine-access-approvals.md -- 5 of 29 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
@@ -219,26 +218,26 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - epic 9f92c43e, plan agent/plans/PLAN-stop-hook-rulings-campaign.md, outside the set, 1 commit(s) on the branch, 0 open item(s): agent tooling: ci-trace follows any workflow, /wisdom questions the session own conduct
   - epic 79b7e92e, no plan, 4436 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
   - epic 422370f4, no plan, 1 commit(s) on the branch, 0 open item(s): Java4Shell CVE-2026-114938 triage (hostinger + templates)
-  - epic a43284ad, no plan, 1837 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
+  - epic a43284ad, no plan, 1860 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
   - epic 7d163780, no plan, 6 commit(s) on the branch, 0 open item(s): fork-upgrades program: plans and program folder for fork-based upgrades and fixes (detection, rehearsal, apply, approvals, secrets, security now)
-- Writers: 5 live (session d778be9d): worker:a5ef5e58c549f7f69, worker:a47cfe46d431d21cd, worker:a15a932df297114ef, worker:ac3f1c621ee0f06e6, worker:acc8173aa25da5f5e.
-- Leased items: 170: #002f87a6 (worker:land:d778be9d-1395, d778be9d), #005ed4d2 (worker:boc4l7dir, d778be9d), #01b826c4 (worker:a5ef5e58c549f7f69, d778be9d), #023c9149 (worker:land:d778be9d-1553, d778be9d), #02b7f202 (worker:land:d778be9d-1352, d778be9d), #04f91167 (worker:land:d778be9d-1360, d778be9d), #0532fe52 (worker:land:d778be9d-1563, d778be9d), #06f9ab62 (worker:land:d778be9d-1526, d778be9d), #0940c9b9 (worker:land:d778be9d-1420, d778be9d), #0967f786 (worker:land:d778be9d-1517, d778be9d), #09d2a457 (worker:land:d778be9d-1352, d778be9d), #0a0883f7 (worker:land:d778be9d-1221, d778be9d), and 158 more.
-- Next plan: agent/plans/PLAN-cli-approval-tap.md, Generated entry 1 (every Promoted plan is live work already); starts once it is promoted into ## Promoted, beside the live plans.
+- Writers: 2 live (session d778be9d): worker:acc8173aa25da5f5e, worker:a117afc7aa99c8399.
+- Leased items: 162: #002f87a6 (worker:land:d778be9d-1395, d778be9d), #01b826c4 (worker:land:d778be9d-1573, d778be9d), #023c9149 (worker:land:d778be9d-1553, d778be9d), #02b7f202 (worker:land:d778be9d-1352, d778be9d), #04f91167 (worker:land:d778be9d-1360, d778be9d), #0532fe52 (worker:land:d778be9d-1563, d778be9d), #0940c9b9 (worker:land:d778be9d-1420, d778be9d), #09d2a457 (worker:land:d778be9d-1352, d778be9d), #0a0883f7 (worker:land:d778be9d-1221, d778be9d), #0a6eae94 (worker:land:d778be9d-1570, d778be9d), #0cee711b (worker:land:d778be9d-1558, d778be9d), #0e83f3c1 (worker:land:d778be9d-1536, d778be9d), and 150 more.
+- Next plan: agent/plans/PLAN-console-private.md, Generated entry 1 (every Promoted plan is live work already); starts once it is promoted into ## Promoted, beside the live plans.
 - Promoted readings (runtime, from the judgment and progress ledgers and the box ledger history):
-  - Open boxes wait on: code 390, live run 343, done but not ticked 3, time 18, operator 31, GitHub 41, unsure 6.
-  - Partly done: 7 open boxes with landed parts (7 parts landed), 0 of them waiting only on a live run (0 parts owed).
-  - Pace, last 24 hours to the newest tick (2026-12-13T01:23Z): 15 ticked, 0 added.
-  - Pace, last 7 days to the newest tick (2026-12-13T01:23Z): 368 ticked, 484 added.
-  - 10-day pace of the Promoted plans, to the newest tick (2026-12-13T01:23Z): 65 ticked/day, 78 added/day, net -13/day.
-  - Estimated completion: no net date, the queue is growing (adding 78 boxes/day, ticking 65/day).
-  - Estimated completion at the ticking pace alone: 2026-12-26 (832 open boxes at 65 ticked/day).
-  - Leases open: 144 (1 with a live writer, 1 made after the gc reading; gc reading as of 2026-12-13T07:38Z, 3m old).
+  - Open boxes wait on: code 390, live run 336, done but not ticked 3, time 18, operator 31, GitHub 41, unsure 6.
+  - Partly done: 8 open boxes with landed parts (8 parts landed), 0 of them waiting only on a live run (0 parts owed).
+  - Pace, last 24 hours to the newest tick (2026-12-13T07:47Z): 24 ticked, 0 added.
+  - Pace, last 7 days to the newest tick (2026-12-13T07:47Z): 304 ticked, 484 added.
+  - 10-day pace of the Promoted plans, to the newest tick (2026-12-13T07:47Z): 61 ticked/day, 78 added/day, net -17/day.
+  - Estimated completion: no net date, the queue is growing (adding 78 boxes/day, ticking 61/day).
+  - Estimated completion at the ticking pace alone: 2026-12-27 (825 open boxes at 61 ticked/day).
+  - Leases open: 147 (0 with a live writer; gc reading as of 2026-12-13T08:05Z, 7m old).
   - Leases finished and waiting to land (not queued, deferred or held): 5.
-  - Leases in the landing queue: 76 (72 pending, 4 running).
-  - Leases deferred by a landing batch: 26 (batch refused before picking 9, other 6, needs hand resolution 5, held 4, waits on another lease 1, uncommitted work 1).
+  - Leases in the landing queue: 86 (82 pending, 4 running).
+  - Leases deferred by a landing batch: 20 (needs hand resolution 7, other 7, held 4, waits on another lease 1, uncommitted work 1).
   - Leases held, do not land: 15.
-  - Leases collectable by gc: 0.
-  - Oldest finished lease waiting to land: d778be9d-661, 7d 1h since its writer finished.
+  - Leases collectable by gc: 8.
+  - Oldest finished lease waiting to land: d778be9d-661, 7d 2h since its writer finished.
   - PLAN-ciquick-cpu.md: code 2, live run 5; est. done 2027-02-21 at 0.1 ticked/day.
   - PLAN-backup-program.md: code 1, GitHub 1; no recent ticks.
   - PLAN-sandbox-tenant-separation.md: operator 1; no recent ticks.
@@ -277,7 +276,7 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - PLAN-hostinger-to-bench.md: live run 4; est. done 2026-12-27 at 0.3 ticked/day.
   - PLAN-multi-region-bench.md: live run 2; est. done 2026-12-23 at 0.2 ticked/day.
   - PLAN-root-api-token.md: code 1, time 1; no recent ticks.
-  - PLAN-site-entry-points.md: live run 2, time 1; no recent ticks.
+  - PLAN-site-entry-points.md: live run 1, time 1; est. done 2027-01-02 at 0.1 ticked/day.
   - PLAN-root-grants.md: code 1, live run 3, operator 2; est. done 2027-01-12 at 0.2 ticked/day.
   - PLAN-push-decoupling.md: live run 3; no recent ticks.
   - PLAN-stop-hook-store-status.md: code 2, time 1; no recent ticks.
@@ -307,7 +306,6 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - PLAN-rmcp-local-mcp.md: live run 2; est. done 2026-12-23 at 0.2 ticked/day.
   - PLAN-rmcp-orphan-recovery.md: live run 3; est. done 2027-01-12 at 0.1 ticked/day.
   - PLAN-rmcp-remote-worker.md: live run 8; est. done 2027-01-22 at 0.2 ticked/day.
-  - PLAN-rmcp-docs.md: live run 1; est. done 2026-12-15 at 0.9 ticked/day.
   - PLAN-forensics-capture.md: code 1; est. done 2026-12-18 at 0.2 ticked/day.
   - PLAN-forensics-shipping.md: code 1; est. done 2026-12-17 at 0.3 ticked/day.
   - PLAN-forensics-detection.md: code 2; est. done 2027-01-02 at 0.1 ticked/day.
@@ -319,7 +317,7 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - PLAN-native-host-rdc-feedback.md: code 1; est. done 2026-12-23 at 0.1 ticked/day.
   - PLAN-host-temp-disposal.md: code 1, live run 1, time 1; no recent ticks.
   - PLAN-cf-token-hardening.md: live run 2, operator 2, unsure 1; est. done 2027-02-01 at 0.1 ticked/day.
-  - PLAN-nightly-green.md: live run 2, GitHub 1; est. done 2026-12-19 at 0.5 ticked/day.
+  - PLAN-nightly-green.md: live run 2, GitHub 1; est. done 2026-12-21 at 0.4 ticked/day.
   - PLAN-backup-schedule-origin-guard.md: live run 1; no recent ticks.
   - PLAN-release-credits-compliance.md: live run 2; est. done 2027-01-02 at 0.1 ticked/day.
   - PLAN-reggate-debt-collection.md: code 2; est. done 2026-12-23 at 0.2 ticked/day.
@@ -327,22 +325,22 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - PLAN-datastore-migrate-correctness.md: live run 2; est. done 2026-12-18 at 0.4 ticked/day.
   - PLAN-backup-toc-exact-opt-in.md: code 6, live run 1; no recent ticks.
   - PLAN-vscode-browser-exposure.md: code 2, live run 1; est. done 2027-01-12 at 0.1 ticked/day.
-  - PLAN-release-notes.md: code 2, live run 1, GitHub 1; est. done 2026-12-21 at 0.5 ticked/day.
+  - PLAN-release-notes.md: code 2, GitHub 1; est. done 2026-12-23 at 0.3 ticked/day.
   - PLAN-pr-path-ephemeral-credentials.md: live run 1, operator 3, GitHub 1; est. done 2026-12-26 at 0.4 ticked/day.
-  - PLAN-windows-lane.md: code 4, live run 9, GitHub 2; est. done 2026-12-27 at 1.1 ticked/day.
+  - PLAN-windows-lane.md: code 4, live run 9, GitHub 2; est. done 2026-12-28 at 1.0 ticked/day.
   - PLAN-config-sealed-local.md: live run 1; est. done 2026-12-16 at 0.4 ticked/day.
   - PLAN-proxied-licence-tunnel-auth-fix.md: live run 1; est. done 2026-12-16 at 0.4 ticked/day.
   - PLAN-executor-account-routes.md: live run 2; est. done 2026-12-20 at 0.3 ticked/day.
   - PLAN-pricing-partner-directory.md: live run 1; est. done 2026-12-23 at 0.1 ticked/day.
   - PLAN-pricing-seat-repo-caps.md: live run 1; est. done 2026-12-23 at 0.1 ticked/day.
   - PLAN-pricing-cpu-ceiling.md: live run 2; est. done 2027-01-02 at 0.1 ticked/day.
-  - PLAN-pricing-free-professional.md: live run 1; est. done 2026-12-17 at 0.3 ticked/day.
-  - PLAN-pricing-billing-upgrade.md: live run 1; est. done 2026-12-15 at 0.6 ticked/day.
-  - PLAN-pricing-coupons.md: live run 1; est. done 2026-12-18 at 0.2 ticked/day.
+  - PLAN-pricing-free-professional.md: live run 1; est. done 2026-12-18 at 0.2 ticked/day.
+  - PLAN-pricing-billing-upgrade.md: live run 1; est. done 2026-12-23 at 0.1 ticked/day.
+  - PLAN-pricing-coupons.md: live run 1; est. done 2026-12-23 at 0.1 ticked/day.
   - PLAN-pricing-public-calculator.md: live run 1; est. done 2026-12-18 at 0.2 ticked/day.
-  - PLAN-account-api-health.md: code 1, live run 2; est. done 2026-12-19 at 0.5 ticked/day.
-  - PLAN-cloud-inventory.md: code 9, live run 3; est. done 2027-01-02 at 0.6 ticked/day.
-  - PLAN-preprod-simulation.md: live run 2, GitHub 1; est. done 2026-12-17 at 0.8 ticked/day.
+  - PLAN-account-api-health.md: code 1, live run 2; est. done 2026-12-23 at 0.3 ticked/day.
+  - PLAN-cloud-inventory.md: code 9, live run 3; est. done 2027-02-11 at 0.2 ticked/day.
+  - PLAN-preprod-simulation.md: live run 2, GitHub 1; est. done 2026-12-28 at 0.2 ticked/day.
   - PLAN-ciquick-gate-contract.md: code 1; no recent ticks.
   - PLAN-netaudit-cost.md: code 1, live run 2, GitHub 1; no recent ticks.
   - PLAN-ui-defect-classes.md: live run 1; est. done 2026-12-23 at 0.1 ticked/day.
@@ -353,7 +351,7 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - PLAN-config-unlock-security.md: live run 9; est. done 2027-03-13 at 0.1 ticked/day.
   - PLAN-agent-tree-lifecycle.md: code 1; no recent ticks.
   - PLAN-legal-wording-consistency.md: code 1; est. done 2026-12-23 at 0.1 ticked/day.
-  - PLAN-config-editor.md: live run 1; est. done 2026-12-15 at 0.7 ticked/day.
+  - PLAN-config-editor.md: live run 1; est. done 2026-12-15 at 0.6 ticked/day.
   - PLAN-tutorial-recorder-licence.md: live run 3, operator 1; est. done 2026-12-23 at 0.4 ticked/day.
   - PLAN-fix-upgrade-drills-flat-daemon-bringup.md: code 1; est. done 2026-12-23 at 0.1 ticked/day.
   - PLAN-ghcr-registry-cleanup.md: operator 1, GitHub 1; est. done 2026-12-20 at 0.3 ticked/day.
@@ -361,13 +359,13 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - PLAN-stop-hook-retro-20261122.md: time 1; no recent ticks.
   - PLAN-stop-hook-retro-20261125.md: time 1; no recent ticks.
   - PLAN-stop-hook-retro-20261202.md: time 2; est. done 2026-12-20 at 0.3 ticked/day.
-  - PLAN-cluster-crosssite-transport.md: live run 1; est. done 2026-12-23 at 0.1 ticked/day.
-  - PLAN-csi-staging-redesign.md: live run 3; est. done 2026-12-18 at 0.7 ticked/day.
+  - PLAN-cluster-crosssite-transport.md: live run 1; no recent ticks.
+  - PLAN-csi-staging-redesign.md: live run 3; est. done 2026-12-23 at 0.3 ticked/day.
   - PLAN-kubelet-cgroup-rediacc-slice.md: live run 3; est. done 2027-01-12 at 0.1 ticked/day.
-  - PLAN-cluster-live-proofs.md: live run 10, operator 1; est. done 2027-01-01 at 0.6 ticked/day.
+  - PLAN-cluster-live-proofs.md: live run 10, operator 1; est. done 2027-01-10 at 0.4 ticked/day.
   - PLAN-multicluster-local-suite.md: live run 1; est. done 2026-12-15 at 0.5 ticked/day.
-  - PLAN-terms-region-notice.md: live run 1; est. done 2026-12-15 at 0.5 ticked/day.
-  - PLAN-www-funnel-truthfulness.md: live run 1, operator 1; est. done 2026-12-15 at 1.0 ticked/day.
+  - PLAN-terms-region-notice.md: live run 1; est. done 2026-12-18 at 0.2 ticked/day.
+  - PLAN-www-funnel-truthfulness.md: operator 1; est. done 2026-12-15 at 0.8 ticked/day.
   - PLAN-cncf-conformance.md: code 1, live run 2; no recent ticks.
   - PLAN-family-loop-migrate.md: code 1, live run 3; est. done 2026-12-21 at 0.5 ticked/day.
   - PLAN-zot-manifest-list-commit.md: code 1, live run 3; est. done 2026-12-23 at 0.4 ticked/day.
@@ -387,7 +385,7 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - PLAN-settings-ui-gates.md: code 3, live run 4; est. done 2027-01-17 at 0.2 ticked/day.
   - PLAN-app-chrome.md: code 2; est. done 2026-12-16 at 0.7 ticked/day.
   - PLAN-ui-themes.md: code 1; est. done 2026-12-15 at 0.5 ticked/day.
-  - PLAN-chat-surface.md: code 9, live run 1; est. done 2027-01-07 at 0.4 ticked/day.
+  - PLAN-chat-surface.md: code 9, live run 1; partly done 1 (0 waiting only on a live run); est. done 2027-01-07 at 0.4 ticked/day.
   - PLAN-sma-foundation.md: code 5; est. done 2026-12-21 at 0.7 ticked/day.
   - PLAN-sma-security-first.md: code 2; partly done 1 (0 waiting only on a live run); est. done 2026-12-16 at 0.8 ticked/day.
   - PLAN-sma-guardrails.md: code 15, live run 2, operator 1; est. done 2027-01-05 at 0.8 ticked/day.
@@ -398,8 +396,8 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - PLAN-sma-executor-cost.md: code 16, live run 1; est. done 2027-01-07 at 0.7 ticked/day.
   - PLAN-sma-onprem-ai.md: code 11, live run 3, operator 2; est. done 2027-02-05 at 0.3 ticked/day.
   - PLAN-sma-byo-relay.md: code 18, live run 3; est. done 2027-03-28 at 0.2 ticked/day.
-  - PLAN-sma-content-translation.md: code 10, live run 4, done but not ticked 1; partly done 1 (0 waiting only on a live run); est. done 2027-01-12 at 0.5 ticked/day.
-  - PLAN-fu-security-now.md: code 5, live run 5; partly done 1 (0 waiting only on a live run); est. done 2026-12-30 at 0.6 ticked/day.
+  - PLAN-sma-content-translation.md: code 10, live run 3, done but not ticked 1; partly done 1 (0 waiting only on a live run); est. done 2027-01-06 at 0.6 ticked/day.
+  - PLAN-fu-security-now.md: code 5, live run 4; partly done 1 (0 waiting only on a live run); est. done 2026-12-26 at 0.7 ticked/day.
   - PLAN-fu-signed-updates.md: code 3, live run 2, operator 1; est. done 2027-02-11 at 0.1 ticked/day.
   - PLAN-fu-legal.md: code 3, operator 2; est. done 2027-02-01 at 0.1 ticked/day.
   - PLAN-fu-secrets.md: code 6, live run 2; est. done 2027-01-02 at 0.4 ticked/day.
@@ -412,7 +410,7 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - PLAN-fu-apply.md: code 10, live run 3; est. done 2027-04-22 at 0.1 ticked/day.
   - PLAN-fu-surfaces.md: code 10, live run 3; est. done 2027-04-22 at 0.1 ticked/day.
   - PLAN-fu-cluster-apply.md: code 1, live run 3; est. done 2027-01-22 at 0.1 ticked/day.
-  - PLAN-fu-docs-translation.md: code 4, live run 1; no recent ticks.
+  - PLAN-fu-docs-translation.md: code 4; est. done 2027-01-22 at 0.1 ticked/day.
   - PLAN-openbao-migration.md: code 6, live run 1, operator 1; partly done 1 (0 waiting only on a live run); est. done 2027-01-22 at 0.2 ticked/day.
   - PLAN-local-load-github-feed.md: code 5, live run 1, GitHub 1; est. done 2026-12-27 at 0.5 ticked/day.
   - PLAN-machine-access-approvals.md: code 16, live run 6, done but not ticked 2; est. done 2027-01-30 at 0.5 ticked/day.
