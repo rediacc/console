@@ -21,8 +21,8 @@
         {
           "toolCallId": "c1",
           "runId": "run-backup-02",
-          "pathKey": "backup run",
-          "commandLine": "rdc backup run billing-api -m fra-1",
+          "pathKey": "backup snapshot",
+          "commandLine": "rdc backup snapshot billing-api@fra-1",
           "ok": true,
           "summary": "billing-api  snapshot 14:02  uploaded 92 MB of changed cells  encrypted"
         }

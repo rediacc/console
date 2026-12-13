@@ -40,7 +40,7 @@ export const PICTURE_ACTS: Readonly<Record<string, PictureAct>> = {
     family: 'backup-vault',
     fixture: 'frames',
     set: 'backup',
-    command: 'rdc backup run billing-api -m fra-1',
+    command: 'rdc backup snapshot billing-api@fra-1',
   },
   'move-billing-api': {
     family: 'transfer',

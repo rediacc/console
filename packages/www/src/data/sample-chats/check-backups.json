@@ -3,10 +3,10 @@
   "title": "Last night's backups",
   "family": "backup-vault",
   "fixture": "frames (frames.ts, no named JSON fixture)",
-  "source": "Backup behaviour: PLAN-backup-program.md live records",
+  "source": "Backup behaviour: PLAN-backup-program.md live records (changed cells only, encrypted store; snapshots climb unverified, verified, proven). backup snapshot uploads a chunk-store snapshot (changed cells after the first inventory) and backup verify checks the anchor against the chunk store, a sample of cells by default (contract.json; docs backup-restore.md names backup snapshot the main path).",
   "intent": {
     "worry": "I deploy today. I need last night's backups to be good.",
-    "result": "Every repo has last night's snapshot. The newest are verified."
+    "result": "mail backed up today. All three newest snapshots verified."
   },
   "messages": [
     {
@@ -15,7 +15,7 @@
     },
     {
       "role": "assistant",
-      "text": "Yes, all three repos have a snapshot from last night, and the newest ones are verified. Only changed 4 MiB cells were uploaded, and the store sees only encrypted data.",
+      "text": "mail has a fresh snapshot, and only changed cells were uploaded. The newest snapshot of all three repos is now verified.",
       "runs": [
         {
           "toolCallId": "c1",
@@ -23,7 +23,39 @@
           "pathKey": "backup status",
           "commandLine": "rdc backup status -m fra-1",
           "ok": true,
-          "summary": "billing-api ok 02:10 verified; mail ok 02:14 verified; shop-web ok 02:21 verified"
+          "summary": "billing-api ok 02:10 unverified; mail ok 3 days ago verified; shop-web ok 02:21 unverified"
+        },
+        {
+          "toolCallId": "c2",
+          "runId": "run-backup-02",
+          "pathKey": "backup snapshot",
+          "commandLine": "rdc backup snapshot mail@fra-1",
+          "ok": true,
+          "summary": "mail  snapshot 09:12  uploaded only changed cells  encrypted"
+        },
+        {
+          "toolCallId": "c3",
+          "runId": "run-backup-03",
+          "pathKey": "backup verify",
+          "commandLine": "rdc backup verify mail@fra-1",
+          "ok": true,
+          "summary": "mail@fra-1  verified (sampled cells match the store)"
+        },
+        {
+          "toolCallId": "c4",
+          "runId": "run-backup-04",
+          "pathKey": "backup verify",
+          "commandLine": "rdc backup verify billing-api@fra-1",
+          "ok": true,
+          "summary": "billing-api@fra-1  verified (sampled cells match the store)"
+        },
+        {
+          "toolCallId": "c5",
+          "runId": "run-backup-05",
+          "pathKey": "backup verify",
+          "commandLine": "rdc backup verify shop-web@fra-1",
+          "ok": true,
+          "summary": "shop-web@fra-1  verified (sampled cells match the store)"
         }
       ],
       "steps": [
@@ -38,14 +70,449 @@
               "outcome": "ok",
               "exitCode": 0,
               "handle": "run-backup-01",
-              "output": "repo         last run   result   newest snapshot   verify\nbilling-api  02:10      ok       02:10             verified\nmail         02:14      ok       02:14             verified\nshop-web     02:21      ok       02:21             verified"
+              "output": "repo         last run     result   newest snapshot   verify\nbilling-api  02:10        ok       02:10             unverified\nmail         3 days ago   ok       3 days ago        verified\nshop-web     02:21        ok       02:21             unverified"
             }
           ]
         },
         {
-          "textChars": 167
+          "calls": [
+            {
+              "toolCallId": "c2",
+              "toolName": "backup_snapshot",
+              "input": {
+                "repo-ref": "mail@fra-1"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-backup-02",
+              "output": "mail  snapshot 09:12  uploaded only changed cells  encrypted"
+            }
+          ]
+        },
+        {
+          "textChars": 65,
+          "calls": [
+            {
+              "toolCallId": "c3",
+              "toolName": "backup_verify",
+              "input": {
+                "repo-ref": "mail@fra-1"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-backup-03",
+              "output": "mail@fra-1  verified (sampled cells match the store)"
+            },
+            {
+              "toolCallId": "c4",
+              "toolName": "backup_verify",
+              "input": {
+                "repo-ref": "billing-api@fra-1"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-backup-04",
+              "output": "billing-api@fra-1  verified (sampled cells match the store)"
+            },
+            {
+              "toolCallId": "c5",
+              "toolName": "backup_verify",
+              "input": {
+                "repo-ref": "shop-web@fra-1"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-backup-05",
+              "output": "shop-web@fra-1  verified (sampled cells match the store)"
+            }
+          ]
+        },
+        {
+          "textChars": 55
         }
       ]
     }
-  ]
+  ],
+  "trunk": [
+    {
+      "role": "user",
+      "text": "Are last night's backups OK?"
+    },
+    {
+      "role": "assistant",
+      "text": "billing-api and shop-web have last night's snapshot, not yet verified.",
+      "runs": [
+        {
+          "toolCallId": "c1",
+          "runId": "run-backup-01",
+          "pathKey": "backup status",
+          "commandLine": "rdc backup status -m fra-1",
+          "ok": true,
+          "summary": "billing-api ok 02:10 unverified; mail ok 3 days ago verified; shop-web ok 02:21 unverified"
+        }
+      ],
+      "steps": [
+        {
+          "calls": [
+            {
+              "toolCallId": "c1",
+              "toolName": "backup_status",
+              "input": {
+                "machine": "fra-1"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-backup-01",
+              "output": "repo         last run     result   newest snapshot   verify\nbilling-api  02:10        ok       02:10             unverified\nmail         3 days ago   ok       3 days ago        verified\nshop-web     02:21        ok       02:21             unverified"
+            }
+          ]
+        },
+        {
+          "textChars": 70
+        }
+      ],
+      "question": {
+        "toolCallId": "q1",
+        "questions": [
+          {
+            "header": "Backup",
+            "question": "mail's last backup is 3 days old. What should I do?",
+            "options": [
+              {
+                "label": "Back up mail now, then verify",
+                "description": "mail gets a fresh snapshot. Then the newest snapshot of each repo is checked against the store.",
+                "recommended": true
+              },
+              {
+                "label": "Only verify the others",
+                "description": "billing-api and shop-web are checked. mail stays 3 days old."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "branches": {
+    "back-up-and-verify": {
+      "result": "mail backed up today. All three newest snapshots verified.",
+      "family": "backup-vault",
+      "fixture": "frames",
+      "messages": [
+        {
+          "role": "user",
+          "text": "Backup: Back up mail now, then verify",
+          "questionAnswer": {
+            "toolCallId": "q1",
+            "questions": [
+              {
+                "header": "Backup",
+                "question": "mail's last backup is 3 days old. What should I do?",
+                "options": [
+                  {
+                    "label": "Back up mail now, then verify",
+                    "description": "mail gets a fresh snapshot. Then the newest snapshot of each repo is checked against the store.",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Only verify the others",
+                    "description": "billing-api and shop-web are checked. mail stays 3 days old."
+                  }
+                ]
+              }
+            ],
+            "answers": [
+              {
+                "selected": ["Back up mail now, then verify"]
+              }
+            ]
+          }
+        },
+        {
+          "role": "assistant",
+          "text": "mail has a fresh snapshot, and only changed cells were uploaded. The newest snapshot of all three repos is now verified.",
+          "runs": [
+            {
+              "toolCallId": "c2",
+              "runId": "run-backup-02",
+              "pathKey": "backup snapshot",
+              "commandLine": "rdc backup snapshot mail@fra-1",
+              "ok": true,
+              "summary": "mail  snapshot 09:12  uploaded only changed cells  encrypted"
+            },
+            {
+              "toolCallId": "c3",
+              "runId": "run-backup-03",
+              "pathKey": "backup verify",
+              "commandLine": "rdc backup verify mail@fra-1",
+              "ok": true,
+              "summary": "mail@fra-1  verified (sampled cells match the store)"
+            },
+            {
+              "toolCallId": "c4",
+              "runId": "run-backup-04",
+              "pathKey": "backup verify",
+              "commandLine": "rdc backup verify billing-api@fra-1",
+              "ok": true,
+              "summary": "billing-api@fra-1  verified (sampled cells match the store)"
+            },
+            {
+              "toolCallId": "c5",
+              "runId": "run-backup-05",
+              "pathKey": "backup verify",
+              "commandLine": "rdc backup verify shop-web@fra-1",
+              "ok": true,
+              "summary": "shop-web@fra-1  verified (sampled cells match the store)"
+            }
+          ],
+          "steps": [
+            {
+              "calls": [
+                {
+                  "toolCallId": "c2",
+                  "toolName": "backup_snapshot",
+                  "input": {
+                    "repo-ref": "mail@fra-1"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-backup-02",
+                  "output": "mail  snapshot 09:12  uploaded only changed cells  encrypted"
+                }
+              ]
+            },
+            {
+              "textChars": 65,
+              "calls": [
+                {
+                  "toolCallId": "c3",
+                  "toolName": "backup_verify",
+                  "input": {
+                    "repo-ref": "mail@fra-1"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-backup-03",
+                  "output": "mail@fra-1  verified (sampled cells match the store)"
+                },
+                {
+                  "toolCallId": "c4",
+                  "toolName": "backup_verify",
+                  "input": {
+                    "repo-ref": "billing-api@fra-1"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-backup-04",
+                  "output": "billing-api@fra-1  verified (sampled cells match the store)"
+                },
+                {
+                  "toolCallId": "c5",
+                  "toolName": "backup_verify",
+                  "input": {
+                    "repo-ref": "shop-web@fra-1"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-backup-05",
+                  "output": "shop-web@fra-1  verified (sampled cells match the store)"
+                }
+              ]
+            },
+            {
+              "textChars": 55
+            }
+          ]
+        }
+      ]
+    },
+    "verify-others": {
+      "result": "billing-api and shop-web verified. mail's snapshot is still 3 days old.",
+      "family": "health-check",
+      "fixture": "synthetic",
+      "messages": [
+        {
+          "role": "user",
+          "text": "Backup: Only verify the others",
+          "questionAnswer": {
+            "toolCallId": "q1",
+            "questions": [
+              {
+                "header": "Backup",
+                "question": "mail's last backup is 3 days old. What should I do?",
+                "options": [
+                  {
+                    "label": "Back up mail now, then verify",
+                    "description": "mail gets a fresh snapshot. Then the newest snapshot of each repo is checked against the store.",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Only verify the others",
+                    "description": "billing-api and shop-web are checked. mail stays 3 days old."
+                  }
+                ]
+              }
+            ],
+            "answers": [
+              {
+                "selected": ["Only verify the others"]
+              }
+            ]
+          }
+        },
+        {
+          "role": "assistant",
+          "text": "billing-api and shop-web are verified. mail still has only its snapshot from 3 days ago.",
+          "runs": [
+            {
+              "toolCallId": "c2",
+              "runId": "run-backup-02",
+              "pathKey": "backup verify",
+              "commandLine": "rdc backup verify billing-api@fra-1",
+              "ok": true,
+              "summary": "billing-api@fra-1  verified (sampled cells match the store)"
+            },
+            {
+              "toolCallId": "c3",
+              "runId": "run-backup-03",
+              "pathKey": "backup verify",
+              "commandLine": "rdc backup verify shop-web@fra-1",
+              "ok": true,
+              "summary": "shop-web@fra-1  verified (sampled cells match the store)"
+            }
+          ],
+          "steps": [
+            {
+              "calls": [
+                {
+                  "toolCallId": "c2",
+                  "toolName": "backup_verify",
+                  "input": {
+                    "repo-ref": "billing-api@fra-1"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-backup-02",
+                  "output": "billing-api@fra-1  verified (sampled cells match the store)"
+                },
+                {
+                  "toolCallId": "c3",
+                  "toolName": "backup_verify",
+                  "input": {
+                    "repo-ref": "shop-web@fra-1"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-backup-03",
+                  "output": "shop-web@fra-1  verified (sampled cells match the store)"
+                }
+              ]
+            },
+            {
+              "textChars": 88
+            }
+          ]
+        }
+      ]
+    },
+    "typed": {
+      "result": "mail backed up today and verified.",
+      "family": "backup-vault",
+      "fixture": "frames",
+      "messages": [
+        {
+          "role": "user",
+          "text": "Backup: Back up mail, then verify it",
+          "questionAnswer": {
+            "toolCallId": "q1",
+            "questions": [
+              {
+                "header": "Backup",
+                "question": "mail's last backup is 3 days old. What should I do?",
+                "options": [
+                  {
+                    "label": "Back up mail now, then verify",
+                    "description": "mail gets a fresh snapshot. Then the newest snapshot of each repo is checked against the store.",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Only verify the others",
+                    "description": "billing-api and shop-web are checked. mail stays 3 days old."
+                  }
+                ]
+              }
+            ],
+            "answers": [
+              {
+                "selected": [],
+                "other": "Back up mail, then verify it"
+              }
+            ]
+          }
+        },
+        {
+          "role": "assistant",
+          "text": "mail has a fresh snapshot, and only changed cells were uploaded. It is read back and verified.",
+          "runs": [
+            {
+              "toolCallId": "c2",
+              "runId": "run-backup-02",
+              "pathKey": "backup snapshot",
+              "commandLine": "rdc backup snapshot mail@fra-1",
+              "ok": true,
+              "summary": "mail  snapshot 09:12  uploaded only changed cells  encrypted"
+            },
+            {
+              "toolCallId": "c3",
+              "runId": "run-backup-03",
+              "pathKey": "backup verify",
+              "commandLine": "rdc backup verify mail@fra-1",
+              "ok": true,
+              "summary": "mail@fra-1  verified (sampled cells match the store)"
+            }
+          ],
+          "steps": [
+            {
+              "calls": [
+                {
+                  "toolCallId": "c2",
+                  "toolName": "backup_snapshot",
+                  "input": {
+                    "repo-ref": "mail@fra-1"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-backup-02",
+                  "output": "mail  snapshot 09:12  uploaded only changed cells  encrypted"
+                }
+              ]
+            },
+            {
+              "textChars": 65,
+              "calls": [
+                {
+                  "toolCallId": "c3",
+                  "toolName": "backup_verify",
+                  "input": {
+                    "repo-ref": "mail@fra-1"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-backup-03",
+                  "output": "mail@fra-1  verified (sampled cells match the store)"
+                }
+              ]
+            },
+            {
+              "textChars": 29
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "typedOrder": {
+    "text": "Back up mail, then verify it",
+    "branch": "typed"
+  }
 }
