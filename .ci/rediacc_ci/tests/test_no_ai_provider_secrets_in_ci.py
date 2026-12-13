@@ -4,7 +4,7 @@ CI runs on every push, so a real provider key in a test job spends money on each
 
 A job receives a secret through a `secrets.<NAME>` expression, a name in the `secrets:` input of the bws-secrets action, an env key, or a `bws_env exec --profile <p>` whose consumer in .ci/config/secret-supply.json names it. A job receiving an AI provider secret is refused unless it is one of the named OPERATIONAL jobs (workflow file and job id) and runs no test command. The PR review, the watchdog classifier and the docs-proof triage (one model call per stale proof section) call a model because calling one is their job, not to test anything; a `cd-*` deploy job only pushes a secret to a Worker (the read-only AI_GATEWAY_LOGS_TOKEN of the nightly credit reconcile), which spends nothing per run (operator ruling ASKED:2026-11-26T07:34Z).
 
-A DISPATCH_ONLY job runs on pull_request too, so its admission is checked, not described (review d647e218.2): every step that fetches its AI secret (a bws-secrets step naming one, or a `secrets.<NAME>` expression of one) carries an `if:` whose top-level `&&` conjuncts include `github.event_name == 'workflow_dispatch'` and `github.repository == '<REPOSITORY>'`, with no `||` beside them; any other step may read the key only from the `env.<NAME>` a guarded fetch wrote. A denylist such as `github.event_name != 'pull_request'` is refused, because a trigger added later (push, schedule, pull_request_target) would pass it.
+A DISPATCH_ONLY job runs on pull_request too, so its admission is checked, not described (review d647e218.2): every step that fetches its AI secret (a bws-secrets step naming one, a `secrets.<NAME>` expression of one, or a `bws_env exec --profile <p>` whose consumer names one) carries an `if:` whose top-level `&&` conjuncts include `github.event_name == 'workflow_dispatch'` and `github.repository == '<REPOSITORY>'`, with no `||` beside them; any other step may read the key only from the `env.<NAME>` a guarded fetch wrote. A denylist such as `github.event_name != 'pull_request'` is refused, because a trigger added later (push, schedule, pull_request_target) would pass it.
 """
 
 from __future__ import annotations
@@ -110,7 +110,7 @@ def _guarded(condition: object) -> bool:
     return terms is not None and all(want in terms for want in DISPATCH_GUARD)
 
 
-def dispatch_gaps(job: dict) -> list[str]:
+def dispatch_gaps(job: dict, consumers: dict[str, set[str]] | None = None) -> list[str]:
     """Why a DISPATCH_ONLY job could receive its AI secret on a trigger other than a dispatch on REPOSITORY; empty when it cannot."""
     gaps: list[str] = []
     job_guarded = _guarded(job.get("if"))
@@ -122,11 +122,11 @@ def dispatch_gaps(job: dict) -> list[str]:
     steps = job.get("steps") or []
     for i, step in enumerate(steps):
         label = step.get("name") or step.get("uses") or "step %d" % i
-        names = {
-            n
-            for n in _bws_names(step) | set(SECRETS_EXPR.findall(json.dumps(step, default=str)))
-            if AI_SECRET.search(n)
-        }
+        text = json.dumps(step, default=str)
+        read = _bws_names(step) | set(SECRETS_EXPR.findall(text))
+        for profile in PROFILE_ARG.findall(text):
+            read |= (consumers or {}).get(profile, set())
+        names = {n for n in read if AI_SECRET.search(n)}
         if not names:
             continue
         if job_guarded or _guarded(step.get("if")):
@@ -160,7 +160,9 @@ def violations(name: str, workflow: dict, consumers: dict[str, set[str]]) -> lis
         if not operational:
             found.append("%s job %s receives %s" % (name, job_id, ", ".join(ai)))
         elif (name, job_id) in DISPATCH_ONLY:
-            found.extend("%s job %s: %s" % (name, job_id, gap) for gap in dispatch_gaps(job))
+            found.extend(
+                "%s job %s: %s" % (name, job_id, gap) for gap in dispatch_gaps(job, consumers)
+            )
     return found
 
 
@@ -321,7 +323,7 @@ def test_the_live_docs_proof_fetch_carries_the_dispatch_guard() -> None:
     """Review d647e218.2: the admission of quality-docs-proof.yml docs-proof rests on its parsed fetch condition, not on prose."""
     workflow = _load(WORKFLOWS / "quality-docs-proof.yml")
     job = workflow["jobs"]["docs-proof"]
-    assert dispatch_gaps(job) == []
+    assert dispatch_gaps(job, _consumer_names()) == []
     fetch = [s for s in job["steps"] if "bws-secrets" in str(s.get("uses", ""))]
     assert len(fetch) == 1, fetch
     assert _guarded(fetch[0].get("if")), fetch
@@ -366,4 +368,28 @@ def test_control_a_direct_secret_read_beside_the_guarded_fetch_is_red() -> None:
     assert violations("quality-docs-proof.yml", workflow, {}) == [
         "quality-docs-proof.yml job docs-proof: Triage fetches ANTHROPIC_API_KEY without the dispatch guard",
         "quality-docs-proof.yml job docs-proof: Triage reads CLAUDE_CODE_OAUTH_TOKEN from ${{ secrets.ANTHROPIC_API_KEY }}, not a guarded fetch",
+    ]
+
+
+def test_control_an_unguarded_profile_fetch_or_a_non_ai_env_name_is_red() -> None:
+    """Review 3827b4d8.1 and .2: a `bws_env exec --profile` step and a non-AI env key holding `secrets.<AI>` are fetches too."""
+    consumers = {"ai-profile": {"OPENAI_API_KEY"}}
+    workflow = yaml.safe_load(DISPATCH_JOB % GUARD)
+    steps = workflow["jobs"]["docs-proof"]["steps"]
+    steps.append(
+        {
+            "name": "Profile",
+            "run": "python3 -m rediacc_ci.core.bws_env exec --profile ai-profile -- true",
+        }
+    )
+    assert violations("quality-docs-proof.yml", workflow, consumers) == [
+        "quality-docs-proof.yml job docs-proof: Profile fetches OPENAI_API_KEY without the dispatch guard"
+    ]
+    steps[-1]["if"] = "${{ %s }}" % GUARD
+    assert violations("quality-docs-proof.yml", workflow, consumers) == []
+    steps.append(
+        {"name": "Alias", "run": "true", "env": {"MY_KEY": "${{ secrets.ANTHROPIC_API_KEY }}"}}
+    )
+    assert violations("quality-docs-proof.yml", workflow, consumers) == [
+        "quality-docs-proof.yml job docs-proof: Alias fetches ANTHROPIC_API_KEY without the dispatch guard"
     ]
