@@ -310,6 +310,21 @@ export function requiredFreeBytes(jobs: number, maxLogMb: number): number {
 }
 
 /**
+ * Fits the parallel width to the disk: the most jobs (down to 1) whose logs plus the 20 GiB headroom fit `free`. `fits` is false when even one job does not, and `need` is then the one-job requirement, so the caller refuses at once instead of polling.
+ */
+export function fitJobs(
+  free: number,
+  jobs: number,
+  maxLogMb: number
+): { jobs: number; fits: boolean; need: number } {
+  for (let j = Math.max(1, jobs); j >= 1; j--) {
+    const need = requiredFreeBytes(j, maxLogMb);
+    if (free >= need) return { jobs: j, fits: true, need };
+  }
+  return { jobs: 1, fits: false, need: requiredFreeBytes(1, maxLogMb) };
+}
+
+/**
  * Waits until `need` bytes are free on the log filesystem, polling, and gives up after `maxWaitMs` (10 minutes). `statfs` and `pollMs` are seams for the selftest.
  */
 export async function waitForFreeSpace(
@@ -1108,9 +1123,16 @@ async function main(argv: string[]): Promise<number> {
   const unreached: Array<{ id: string; state: string }> = [];
   if (args.mode !== 'sparse') {
     const ownClosure = needsClosure(SELF_ID, lockById);
+    // Size the pool to the disk before any trace starts: fewer jobs when the full width would not fit, an at-once refusal when not even one does.
+    const fit = fitJobs(freeBytes(runRoot('path-trace-')), args.jobs, args.maxLogMb);
+    if (fit.fits && fit.jobs < args.jobs) {
+      console.error(
+        `trace-honest: free space fits ${fit.jobs} of ${args.jobs} jobs (${Math.round(fit.need / GIB)} GiB needed); running ${fit.jobs}`
+      );
+    }
     await claimPool(
       selected,
-      args.jobs,
+      fit.jobs,
       ({ id }) => traceClaims(byId.get(id) as LockEntry),
       async ({ id, why }) => {
         const e = byId.get(id) as LockEntry;
@@ -1130,16 +1152,15 @@ async function main(argv: string[]): Promise<number> {
           return;
         }
         // Wait for room for every parallel trace's logs before each one starts; refuse rather than fill the disk.
-        const space = await waitForFreeSpace(
-          runRoot('path-trace-'),
-          requiredFreeBytes(args.jobs, args.maxLogMb)
-        );
+        const space = await waitForFreeSpace(runRoot('path-trace-'), fit.need, {
+          maxWaitMs: fit.fits ? undefined : 0,
+        });
         if (!space.ok) {
           traced++;
           findings.push({
             id,
             mode: 'trace',
-            what: `not traced: free space on the log filesystem stayed at ${Math.round(space.free / GIB)} GiB for ${Math.round(space.waitedMs / 60_000)} min, below the ${Math.round(requiredFreeBytes(args.jobs, args.maxLogMb) / GIB)} GiB (jobs x --max-log-mb + 20 GiB) a trace needs`,
+            what: `not traced: free space on the log filesystem was ${(space.free / GIB).toFixed(1)} GiB after ${Math.round(space.waitedMs / 60_000)} min, below the ${(fit.need / GIB).toFixed(1)} GiB (${fit.jobs} job x --max-log-mb + 20 GiB) a trace needs`,
             fix: 'free disk space (the host-temp sweep, or remove old path-trace-* run dirs) or lower --jobs or --max-log-mb, then re-run',
           });
           console.error(`  trace  FAIL  ${id} (refused: free space)`);
@@ -2372,6 +2393,18 @@ async function capCases(check: (ok: boolean, label: string) => void): Promise<vo
   );
   const enough = await waitForFreeSpace('/x', need, { statfs: () => need, pollMs: 10 });
   check(enough.ok && enough.waitedMs < 50, 'CONTROL: enough free space starts at once');
+  const full = requiredFreeBytes(6, 8192);
+  const plenty = fitJobs(full + 1, 6, 8192);
+  check(plenty.fits && plenty.jobs === 6, `CONTROL: plenty of space keeps all 6 jobs (${plenty.jobs})`);
+  const fewer = fitJobs(requiredFreeBytes(3, 8192) + 5, 6, 8192);
+  check(fewer.fits && fewer.jobs === 3, `space below the full need but enough for 3 runs 3 jobs (${fewer.jobs})`);
+  const none = fitJobs(requiredFreeBytes(1, 8192) - 1, 6, 8192);
+  check(
+    !none.fits && none.need === requiredFreeBytes(1, 8192),
+    `too little for one job refuses with the one-job need (${none.need})`
+  );
+  const instant = await waitForFreeSpace('/x', none.need, { statfs: () => 1024, pollMs: 10, maxWaitMs: 0 });
+  check(!instant.ok && instant.waitedMs < 50 && instant.free === 1024, 'an unfit disk refuses at once, naming free bytes');
 }
 
 /** The child side of `tempDisposalCases`: builds one real sparse tree in the run dir, installs the entry hook, then idles (mode `noop` only touches the run dir and exits; mode `plain` runs a fixture gate through `runPlain`). */
