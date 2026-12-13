@@ -309,25 +309,34 @@
   border-radius: 3px;
 }
 
-.vk-swatch--ink {
-  background: var(--illustration-ink);
-}
-
+/* Swatches match the run legend (the portal's run animations): teal original, purple fork or copy,
+   blue in progress, amber warning or waiting, green done, red failed, grey retired or encrypted. */
 .vk-swatch--muted {
-  background: var(--illustration-ink-soft);
-  opacity: 0.55;
+  background: var(--run-cancelled);
 }
 
-.vk-swatch--accent {
-  background: var(--illustration-accent);
+.vk-swatch--original {
+  background: var(--run-original);
 }
 
-.vk-swatch--clone {
-  background: var(--illustration-clone);
+.vk-swatch--fork {
+  background: var(--run-fork);
 }
 
-.vk-swatch--alert {
-  background: var(--illustration-alert);
+.vk-swatch--progress {
+  background: var(--run-progress);
+}
+
+.vk-swatch--warning {
+  background: var(--run-partial);
+}
+
+.vk-swatch--done {
+  background: var(--run-done);
+}
+
+.vk-swatch--failed {
+  background: var(--run-failed);
 }
 
 /* ---- RunCardMock ---- */

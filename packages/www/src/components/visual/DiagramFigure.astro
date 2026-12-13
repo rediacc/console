@@ -2,21 +2,24 @@
 /**
  * A textless diagram (operator decision L4) with its words in HTML.
  *
- * The SVG is inlined, not referenced through <img>, because it paints from the
- * `--illustration-*` custom properties that flip with the theme; an external
+ * The figure carries `.rdui`, the account UI root that declares the run tokens (`--run-original`,
+ * `--run-fork`, ...) the pictures paint with, so they follow light and dark like the portal's run
+ * animations. The SVG is inlined, not referenced through <img>, because it paints from the
+ * custom properties that flip with the theme; an external
  * SVG document cannot see them. Same pattern as src/utils/solution-illustration.ts.
  *
  * The accessible name sits on the picture wrapper rather than on <figure>: a
  * role="img" element hides its descendants from assistive technology, and the
  * caption and legend must stay readable.
  */
+import '@rediacc/account-ui/tokens.generated.css';
 import '../../styles/visual.css';
 
 interface Props {
   slug: string;
   alt: string;
   caption?: string;
-  legend?: { tone: 'ink' | 'muted' | 'accent' | 'clone' | 'alert'; text: string }[];
+  legend?: { tone: 'muted' | 'original' | 'fork' | 'progress' | 'warning' | 'done' | 'failed'; text: string }[];
 }
 
 const { slug, alt, caption, legend = [] } = Astro.props;
@@ -35,18 +38,20 @@ if (!svg && import.meta.env.DEV) {
 
 // Literal class names so the dead-css gate can see each one in use.
 const toneClass = {
-  ink: 'vk-swatch--ink',
   muted: 'vk-swatch--muted',
-  accent: 'vk-swatch--accent',
-  clone: 'vk-swatch--clone',
-  alert: 'vk-swatch--alert',
+  original: 'vk-swatch--original',
+  fork: 'vk-swatch--fork',
+  progress: 'vk-swatch--progress',
+  warning: 'vk-swatch--warning',
+  done: 'vk-swatch--done',
+  failed: 'vk-swatch--failed',
 };
 const hasCaption = Boolean(caption) || legend.length > 0;
 ---
 
 {
   svg && (
-    <figure class="vk-diagram">
+    <figure class="vk-diagram rdui">
       <div class="vk-diagram__art" role="img" aria-label={alt} set:html={svg} />
       {hasCaption && (
         <figcaption class="vk-diagram__caption">

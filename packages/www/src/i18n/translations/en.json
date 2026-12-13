@@ -3365,7 +3365,7 @@
             },
             {
               "title": "Tear down",
-              "description": "The copy deletes itself after a set timer. The disk space comes back right away. Nothing keeps charging.",
+              "description": "Delete the copy with one command when the work is done. The disk space comes back right away. Nothing sits idle.",
               "icon": "clock"
             }
           ],
@@ -4276,7 +4276,7 @@
           "title": "Stop worrying about ransomware",
           "description": "Protect the production servers. Create a free account.",
           "primaryCta": "Create free account",
-          "command": "rdc repo push production --to backup-vault"
+          "command": "rdc backup immutability show"
         },
         "references": {
           "items": [
@@ -4475,7 +4475,7 @@
             },
             {
               "title": "Verify",
-              "description": "A fingerprint check confirms every file arrived whole. If one byte is off, it undoes the move on its own.",
+              "description": "If anything fails before the cutover, the source stays where it was with all its data. The old copy is deleted only after the new server starts.",
               "icon": "check-circle"
             }
           ],
@@ -4640,7 +4640,7 @@
           "title": "Migrate safely, every time",
           "description": "Locked migration is built in. Create a free account.",
           "primaryCta": "Create free account",
-          "command": "rdc repo push production --to secondary"
+          "command": "rdc repo migrate production --to server-2"
         },
         "references": {
           "items": [
@@ -4958,7 +4958,7 @@
           "title": "Be back online in minutes, not days",
           "description": "Restore the first setup. Create a free account.",
           "primaryCta": "Create free account",
-          "command": "rdc repo pull production --from daily-2026-02-27"
+          "command": "rdc backup restore my-app@server-1 -m server-1 --as my-app-restored --up"
         },
         "references": {
           "items": [
@@ -5122,7 +5122,7 @@
             },
             {
               "title": "Test",
-              "description": "Install patches, upgrades, kernel updates. Break things on purpose. The real servers stay safe.",
+              "description": "Install package and image updates, database upgrades and config changes. Break things on purpose. The real servers stay safe.",
               "icon": "flask"
             },
             {
@@ -5351,7 +5351,7 @@
         },
         "hero": {
           "title": "Keep data as long as the law requires",
-          "subtitle": "Set how long to keep backups. Rediacc keeps them that long, then cleans up. HIPAA, SOC2, and GDPR rules are <span class=\"sp-emphasis\">covered from day one</span>.",
+          "subtitle": "Set how long to keep backups, down to yearly copies. Rediacc keeps them that long, then cleans up, and <span class=\"sp-emphasis\">shows what goes before it goes</span>.",
           "ctaLabel": "Set retention rules"
         },
         "problem": {
@@ -5903,9 +5903,9 @@
         },
         "bottomCta": {
           "title": "Don’t bet the business on one cloud",
-          "description": "Copy data across sites. Create a free account.",
+          "description": "Restore on another site. Create a free account.",
           "primaryCta": "Create free account",
-          "command": "rdc repo push production --to secondary-dc"
+          "command": "rdc backup restore my-app@server-1 -m server-2 --as my-app --at <snapshot-id> --up"
         },
         "references": {
           "items": [
@@ -6069,12 +6069,12 @@
             },
             {
               "title": "Observe",
-              "description": "Watch every step as it happens. We measure recovery speed and data loss. Every service gets logged. It plugs into existing monitoring tools.",
+              "description": "Watch every step as it happens. The copy comes up on the standby, and every service has to pass its health check. Then the copy is thrown away.",
               "icon": "eye"
             },
             {
               "title": "Verify",
-              "description": "Get a clear pass or fail report. It shows recovery speed, data loss, and each service's health. Fix the gaps before they turn into real outages.",
+              "description": "Get a clear pass or fail from the health checks, service by service. Fix the gaps before they turn into real outages.",
               "icon": "check-circle"
             }
           ],
@@ -6239,7 +6239,7 @@
           "title": "Test the failover plan today",
           "description": "Run the first DR test. Create a free account.",
           "primaryCta": "Create free account",
-          "command": "rdc repo push production --to secondary --checkpoint"
+          "command": "rdc backup restore my-app@server-1 -m standby-1 --as my-app-drill --up"
         },
         "references": {
           "items": [
@@ -6359,17 +6359,17 @@
           "steps": [
             {
               "title": "Back up",
-              "description": "Run rdc repo push production. Our storage engine grabs a frozen copy of the whole stack in one instant.",
+              "description": "Run rdc backup snapshot my-app. Only the parts that changed are uploaded, and the store sees only encrypted data.",
               "icon": "download"
             },
             {
               "title": "Verify",
-              "description": "We copy each backup, boot it up, and run health checks. We don’t just trust “backup completed.” We actually restore and test it.",
+              "description": "Every run spot-checks what it uploaded, and a daily check verifies one repository in full. A test restore from the store proves the backup really opens.",
               "icon": "check-circle"
             },
             {
               "title": "Alert",
-              "description": "If anything fails, the alert lands right away. It works with PagerDuty, Slack, and email. No dashboard to check.",
+              "description": "If a backup or a check fails, the account gets a daily digest email. rdc machine health shows the failure too and exits non-zero.",
               "icon": "bell"
             }
           ],
@@ -6500,7 +6500,7 @@
           "title": "Never trust an unverified backup",
           "description": "Verify the first backup. Create a free account.",
           "primaryCta": "Create free account",
-          "command": "rdc backup verify my-app"
+          "command": "rdc backup verify my-app --restore-test"
         },
         "references": {
           "items": [
@@ -7407,17 +7407,17 @@
           "steps": [
             {
               "title": "Schedule",
-              "description": "Pick a test frequency: daily, weekly, or a custom schedule. Choose a quiet time so scans don't disturb monitoring.",
+              "description": "Run the check from any scheduler: daily, weekly, or the day a new advisory lands. It only reads versions and config, so the live systems are not changed.",
               "icon": "clock"
             },
             {
-              "title": "Copy + Attack",
-              "description": "We make a fresh copy of the live systems automatically. AI attacks it using real data and the real setup. Then we destroy the copy.",
+              "title": "Copy + Test",
+              "description": "One command makes a fresh copy of the live systems, with no stored secrets and only container registries reachable. Point any scanner at it, then delete the copy.",
               "icon": "copy"
             },
             {
               "title": "Report + Alert",
-              "description": "Results land in Slack, email, or any existing tool. Each report ranks the holes, explains the fix, and shows the trend.",
+              "description": "Each container gets a verdict: exposed, vulnerable but unreachable, unaffected or unknown. The advisory is signature-checked before any probe runs.",
               "icon": "clipboard-check"
             }
           ],
@@ -7518,9 +7518,9 @@
         },
         "bottomCta": {
           "title": "Close the window attackers count on",
-          "description": "Set up the first daily test. Create a free account.",
+          "description": "Run the first advisory check. Create a free account.",
           "primaryCta": "Create free account",
-          "command": "rdc backup restore production@primary --as production-verify -m primary --up"
+          "command": "rdc advisory check RDC-2026-0001"
         },
         "references": {
           "items": [
@@ -7631,12 +7631,12 @@
           "steps": [
             {
               "title": "Log",
-              "description": "Every backup, restore, login, key change, and config edit gets recorded automatically. No setup. No opt-in.",
+              "description": "Every change, refusal and secret reveal made through rdc is logged, and the portal records sign-ins and account events. No setup. No opt-in.",
               "icon": "eye"
             },
             {
               "title": "Protect",
-              "description": "We sign each log with SHA-256, a fingerprint that proves it has not changed. Any edit breaks the signature chain and shows up.",
+              "description": "Each log line carries the SHA-256 fingerprint of the line before it. Any edit or deleted line breaks the chain and shows up.",
               "icon": "shield"
             },
             {
@@ -7732,7 +7732,7 @@
             {
               "icon": "eye",
               "title": "Complete visibility",
-              "description": "Every backup, restore, login, key change, config edit, and user action. Each one is stamped with the time, the user, and the context."
+              "description": "Every config change, refused command and secret reveal made through rdc. Each line is stamped with the time, the actor and the command."
             },
             {
               "icon": "shield",
@@ -7790,9 +7790,9 @@
         },
         "bottomCta": {
           "title": "See everything. Miss nothing.",
-          "description": "Make the first audit report. Create a free account.",
+          "description": "Verify the first audit chain. Create a free account.",
           "primaryCta": "Create free account",
-          "command": "rdc repo status production"
+          "command": "rdc config audit verify"
         },
         "references": {
           "items": [
@@ -7954,12 +7954,12 @@
             },
             {
               "title": "Hold keys",
-              "description": "Keys never leave the customer side. They are made there, not here. We never see data unscrambled. One command shows who holds each key.",
+              "description": "Keys never leave the customer side. They are made there, not here. We never see data unscrambled. The portal lists who holds each key.",
               "icon": "key"
             },
             {
               "title": "Prove it",
-              "description": "Run one command for a signed report on who holds every key. It satisfies the main EU rules: SecNumCloud 3.2, BSI C5:2026, the ANSSI-BSI joint declaration, and EDPB Recommendations 01/2020 Use Case 2.",
+              "description": "Run one command to see whether the config is encrypted and which data region holds it. Secrets stay redacted unless a person asks to reveal them.",
               "icon": "shield"
             }
           ],
@@ -8112,7 +8112,7 @@
         },
         "bottomCta": {
           "title": "Stop renting data back from a US-owned provider.",
-          "description": "Run the first key-custody check. Create a free account.",
+          "description": "Check where the config lives. Create a free account.",
           "primaryCta": "Create free account",
           "command": "rdc config show"
         },
@@ -8379,7 +8379,7 @@
           "title": "Don't let recovery be slower than the attack",
           "description": "Protect the production servers. Create a free account.",
           "primaryCta": "Create free account",
-          "command": "rdc repo pull production --from backup-vault --force"
+          "command": "rdc backup restore production@server-1 -m server-1 --as production-clean --at <snapshot-id> --up"
         },
         "references": {
           "items": [
@@ -8992,7 +8992,7 @@
           "title": "Take back control of the infrastructure",
           "description": "Run it anywhere. Move it anytime. Create a free account.",
           "primaryCta": "Create free account",
-          "command": "rdc repo push production --to new-provider --checkpoint"
+          "command": "rdc repo migrate production --to new-provider"
         },
         "references": {
           "items": [
@@ -10510,262 +10510,241 @@
       "rowsCount": "{{count}} rows"
     },
     "diagrams": {
-      "oneFileTwoLives": {
-        "alt": "A grid of disk cells for a parent repository beside a fork that shares nearly every cell and changes only three, above a timeline with a tiny copy segment and a long app start segment.",
-        "caption": "The reflink disk copy takes 64 ms; the rest is app start.",
-        "legend": [
-          {
-            "tone": "accent",
-            "text": "Parent disk cells"
-          },
-          {
-            "tone": "clone",
-            "text": "Cells the fork changed"
-          },
-          {
-            "tone": "muted",
-            "text": "Shared cells point back"
-          }
-        ]
-      },
-      "sameHostIsolation": {
-        "alt": "One host holds a parent repository and a fork side by side, with a shield between them: the fork's call aimed at the parent turns back into the fork's own database and cross-repo traffic is blocked.",
-        "caption": "Each repo gets its own Docker daemon; calls to the parent stay in the fork.",
-        "legend": [
-          {
-            "tone": "accent",
-            "text": "Parent repo and its daemon"
-          },
-          {
-            "tone": "clone",
-            "text": "Fork with its own copies"
-          },
-          {
-            "tone": "alert",
-            "text": "Cross-repo traffic blocked"
-          }
-        ]
-      },
-      "whatAForkGets": {
-        "alt": "Three columns show what a fork copies, what is new, and what is locked down, ending in an empty vault and a gate that lets only registry traffic through.",
-        "caption": "A fork starts with an empty secrets map and registry-only outbound traffic.",
-        "legend": [
-          {
-            "tone": "accent",
-            "text": "Copied from the parent"
-          },
-          {
-            "tone": "clone",
-            "text": "New for the fork"
-          },
-          {
-            "tone": "alert",
-            "text": "Blocked by default"
-          }
-        ]
-      },
-      "gitForServers": {
-        "alt": "A commit graph in which each node is a server, with a branch for a fork, a diff marker between two nodes, a merge back, locked commits and an open working tip.",
-        "caption": "Commit, branch, diff and merge whole servers; a commit refuses to mount.",
-        "legend": [
-          {
-            "tone": "accent",
-            "text": "Main line commits"
-          },
-          {
-            "tone": "clone",
-            "text": "Branch created by a fork"
-          },
-          {
-            "tone": "ink",
-            "text": "Open working tip"
-          }
-        ]
-      },
-      "clusterHeartbeat": {
-        "alt": "A three-node parent cluster with an unbroken heartbeat line beneath it, while a snapshot arrow builds a fork cluster that receives its own new certificate.",
-        "caption": "The parent served 4941 of 4943 health samples during a cluster fork.",
-        "legend": [
-          {
-            "tone": "accent",
-            "text": "Parent cluster, heartbeat unbroken"
-          },
-          {
-            "tone": "clone",
-            "text": "Fork cluster from a snapshot"
-          },
-          {
-            "tone": "clone",
-            "text": "New certificate for the fork"
-          }
-        ]
-      },
-      "changedCells": {
-        "alt": "Two disk snapshots drawn as grids of cells; in the second only a few cells are highlighted, and only those travel to the cloud.",
-        "caption": "A rerun uploads only changed 4 MiB cells: 92 MB, not the whole disk.",
-        "legend": [
-          {
-            "tone": "muted",
-            "text": "Unchanged cells stay put"
-          },
-          {
-            "tone": "accent",
-            "text": "Changed cells are uploaded"
-          },
-          {
-            "tone": "ink",
-            "text": "The cloud store"
-          }
-        ]
-      },
-      "whoHoldsWhat": {
-        "alt": "A machine holds the only key and can only upload, the store holds scrambled cells, a person holds the passphrase, and deletes wait a window and can be undone.",
-        "caption": "Machines can only add backups. Deletes wait a window and can be undone.",
-        "legend": [
-          {
-            "tone": "accent",
-            "text": "Machine: key, upload only"
-          },
-          {
-            "tone": "alert",
-            "text": "No delete from the machine"
-          },
-          {
-            "tone": "clone",
-            "text": "Person: passphrase opens the index"
-          },
-          {
-            "tone": "ink",
-            "text": "Store holds only ciphertext"
-          }
-        ]
-      },
-      "oneFileBack": {
-        "alt": "An index card lists the files, a magnifier finds one entry, five cells out of many are fetched, and a single file comes back.",
-        "caption": "One file restored by fetching 5 of 256 cells, hash identical.",
-        "legend": [
-          {
-            "tone": "accent",
-            "text": "Index entry found"
-          },
-          {
-            "tone": "accent",
-            "text": "Only 5 of 256 cells fetched"
-          },
-          {
-            "tone": "ink",
-            "text": "The file, hash identical"
-          }
-        ]
-      },
-      "trustLadder": {
-        "alt": "Three rising steps: an unverified snapshot, a verified snapshot with a check over hashed cells, and a proven snapshot restored and opened.",
-        "caption": "Snapshots climb three steps: unverified, verified, proven.",
-        "legend": [
-          {
-            "tone": "ink",
-            "text": "Unverified: taken, not checked"
-          },
-          {
-            "tone": "accent",
-            "text": "Verified: cells match their hashes"
-          },
-          {
-            "tone": "accent",
-            "text": "Proven: restored and opened"
-          }
-        ]
-      },
       "secretsRedaction": {
-        "alt": "A terminal with two highlighted secret values passes through a filter; the model card shows them masked, the person card shows them with a hidden-from-AI chip.",
+        "alt": "A terminal with two amber secret values passes through a blue redactor; the model card shows them as grey locked chips, the person card keeps the values with a lock chip.",
         "caption": "Secrets are masked before the model sees them; you still see the value.",
         "legend": [
           {
-            "tone": "alert",
+            "tone": "warning",
             "text": "Secret values in tool output"
           },
           {
-            "tone": "accent",
+            "tone": "progress",
             "text": "Redactor, plus a second scan of the prompt"
           },
           {
-            "tone": "ink",
-            "text": "Hidden-from-AI chip for the person"
+            "tone": "muted",
+            "text": "Hidden-from-AI chip, locked"
           }
         ]
       },
       "approvals": {
-        "alt": "An AI proposes one command, it waits for a passkey approval on a phone, then runs once; a changed target voids the approval.",
+        "alt": "A command waits for a passkey on a phone, then runs once and turns green; in the second row the target changed, the approval fades and a new target appears.",
         "caption": "An approval signs exactly one command, once, and is void if the target changed.",
         "legend": [
           {
-            "tone": "ink",
+            "tone": "progress",
             "text": "Command waits for a person"
           },
           {
-            "tone": "accent",
+            "tone": "warning",
             "text": "Passkey approval, one run"
           },
           {
-            "tone": "alert",
+            "tone": "done",
+            "text": "Ran once"
+          },
+          {
+            "tone": "fork",
             "text": "Target changed: approval void"
           }
         ]
       },
       "guards": {
-        "alt": "A model sends several requests at three guards; only the one that passes every guard reaches the server.",
+        "alt": "A model sends four requests; three stop at a gate, and only the one that clears all three gates reaches the server.",
         "caption": "Guards hold even when the model is wrong.",
         "legend": [
           {
-            "tone": "accent",
-            "text": "Only targets you named"
+            "tone": "progress",
+            "text": "Three guards in a row"
           },
           {
-            "tone": "ink",
-            "text": "Shell allow-list"
+            "tone": "failed",
+            "text": "Refused at a guard"
           },
           {
-            "tone": "alert",
-            "text": "Disguised commands refused"
+            "tone": "done",
+            "text": "Cleared every guard"
           }
         ]
       },
       "byoModel": {
-        "alt": "Several model providers plug into one socket on the console, while the key stays in an encrypted vault and never travels to the cloud.",
+        "alt": "Three model providers plug into one socket on the console, while the key stays in a locked vault and the way to the cloud is closed.",
         "caption": "Bring Anthropic or any OpenAI-compatible endpoint; keys never reach Rediacc.",
         "legend": [
           {
-            "tone": "ink",
+            "tone": "progress",
             "text": "Any provider, one socket"
           },
           {
-            "tone": "accent",
+            "tone": "warning",
             "text": "Key in your encrypted config"
           },
           {
-            "tone": "alert",
+            "tone": "muted",
             "text": "No key sent to Rediacc"
           }
         ]
       },
       "watchOver": {
-        "alt": "A radar sweeps a list of repositories, one finding opens a chat with a proposed fix, a phone approves it and the repository gets a check mark.",
+        "alt": "A radar sweeps a list of repositories, one amber finding opens a chat with a proposed fix, a phone approves it and the repository gets a green check.",
         "caption": "The babysitter checks known exploited CVEs and waits for your approval to fix.",
         "legend": [
           {
-            "tone": "alert",
+            "tone": "warning",
             "text": "Finding from KEV and OSV"
           },
           {
-            "tone": "clone",
+            "tone": "fork",
             "text": "Chat opened with a proposed fix"
           },
           {
-            "tone": "accent",
+            "tone": "done",
             "text": "Approved on phone, repo fixed"
           }
         ]
       }
+    },
+    "shell": {
+      "orgKind": "Customer account",
+      "newChat": "New chat",
+      "search": "Search",
+      "recentsHeading": "Recents",
+      "nav": {
+        "inventory": "Inventory",
+        "machines": "Machines",
+        "console": "Console",
+        "runs": "Runs",
+        "audit": "Audit"
+      },
+      "recents": {
+        "backups": "Are last night's backups OK?",
+        "fork": "Copy billing-api for an upgrade test",
+        "move": "Move mail to {targetCity}",
+        "cve": "Known exploited vulnerabilities on Frankfurt",
+        "backupNow": "Back up billing-api now",
+        "moveBillingApi": "Move billing-api to {targetCity}"
+      }
+    },
+    "captions": {
+      "progress": "{{current}} of {{total}}",
+      "hero": {
+        "ask": "Ask in plain words",
+        "run": "Runs one rdc command",
+        "see": "Shows what ran",
+        "answer": "Shows the result"
+      },
+      "fork": {
+        "source": "billing-api keeps running untouched",
+        "shared": "Fork shares the same disk blocks",
+        "reflink": "2 GiB copied in 64 ms",
+        "diverge": "Only fork changes take space"
+      },
+      "backup": {
+        "changed": "Only changed 4 MiB cells upload",
+        "encrypted": "Encrypted before it leaves",
+        "store": "Store sees only encrypted data",
+        "keep": "Uploads are create-only",
+        "verified": "Snapshot verified (read back)",
+        "cellHint": "4 MiB cell = a piece of the disk"
+      },
+      "migrate": {
+        "copy": "Copy data while app runs",
+        "sync": "Brief stop, final sync",
+        "downtime": "20.5 s downtime, 2 GiB app",
+        "done": "Now live on {targetCity}"
+      },
+      "ai": {
+        "exposure": "Exposure to known exploited vulnerability",
+        "safeCopy": "Fix tried on a safe copy",
+        "waiting": "Waiting for your passkey",
+        "signs": "Passkey signs exactly one command",
+        "copyClean": "Copy checked: not exposed",
+        "snapshot": "Snapshot before touching production",
+        "fixed": "Production fixed and checked again"
+      },
+      "forkWindows": {
+        "address": "Fork live at its own address",
+        "upgrade": "Upgrade only the copy",
+        "serving": "Production keeps serving",
+        "blocked": "Copies can't email or charge"
+      }
+    },
+    "passkey": {
+      "sheet": "Use your passkey to approve this one command",
+      "note": "A passkey tap approved this one command.",
+      "unlockSheet": "Use your passkey to unlock the config",
+      "unlockCaption": "Unlock once; your keys stay on your device",
+      "accepted": "Passkey accepted"
+    },
+    "nav": {
+      "previous": "Previous step",
+      "next": "Next step",
+      "pause": "Pause",
+      "play": "Play",
+      "steps": "Steps",
+      "step": "Step {{current}}: {{text}}",
+      "chat": "Chat {{current}} of {{total}}",
+      "rdcTag": "rdc = the CLI on your servers",
+      "chats": "Sample chats"
+    },
+    "steps": {
+      "network_floor": "Set up network",
+      "cow_sync": "Flush data to disk",
+      "cow_reflink": "Share disk blocks",
+      "step_claim": "Start the copy",
+      "identity_refresh": "Give fork its own name",
+      "luks_unmount": "Lock encrypted disk",
+      "compose_down": "Stop the app",
+      "docker_stop": "Stop containers",
+      "dns": "Point traffic to new machine",
+      "repo_delete": "Remove old copy",
+      "config": "Load settings",
+      "ssh_connect": "Connect to machine",
+      "machine_verify": "Check machine identity",
+      "backup_push": "Upload changed parts",
+      "snapshot": "Take snapshot",
+      "transfer": "Copy data",
+      "cutover_complete": "Switch-over done"
+    },
+    "forkWindows": {
+      "alt": "Two browser windows: the live shop keeps taking orders at its address while its fork, at the same address with -fork-upgrade added and HTTPS at once, gets the upgrade and a test order but is blocked from emailing customers or charging cards.",
+      "shop": "acme shop",
+      "live": "Live",
+      "orders": "Orders today",
+      "copied": "Copied in 64 ms",
+      "upgraded": "Upgrade applied",
+      "testOrder": "Test order placed",
+      "unchanged": "Live shop unchanged",
+      "email": "Send confirmation email",
+      "charge": "Charge card",
+      "blocked": "Blocked: test copies can't email customers or take payments",
+      "note": "Shares the original's disk; only changes take space. The original keeps serving.",
+      "atFork": "{{count}} at fork",
+      "plusTest": "+ 1 test",
+      "stillTaking": "still taking orders"
+    },
+    "backupProof": {
+      "noDelete": "Machines can't delete",
+      "delete": "Delete",
+      "readBack": "Read back and checked"
+    },
+    "summary": {
+      "cve": {
+        "severity": "Known exploited vulnerability · critical",
+        "title": "Summary",
+        "exposed": "Was exposed: RDC-2026-0001 (known exploited, critical)",
+        "fixed": "Fixed: image v2.4 → v2.4.1",
+        "recheck": "Re-check: not exposed"
+      }
+    },
+    "stage": {
+      "fullscreen": "View full screen",
+      "exitFullscreen": "Exit full screen"
+    },
+    "intent": {
+      "result": "Result",
+      "why": "Why"
     }
   },
   "aiPage": {
@@ -10838,43 +10817,7 @@
     "stage": {
       "prompt": "Which repos are running on eu-1?",
       "ask": "Ask about your servers",
-      "illustration": "An illustration of a run; names and timings are made up.",
-      "migrate": {
-        "caption": "Selected steps from a recorded 2 GB migration. Total 88.0 s, downtime 20.5 s.",
-        "steps": {
-          "bulk": "Bulk copy",
-          "checkpoint": "Checkpoint",
-          "delta": "Final delta",
-          "stop": "Stop services",
-          "start": "Start services"
-        }
-      }
-    },
-    "system": {
-      "heading": "One system for every copy of production",
-      "tabsLabel": "What Rediacc does",
-      "tabs": {
-        "fork": {
-          "label": "Fork",
-          "heading": "Fork a running server in seconds",
-          "line": "A 2 GB repo copies in 64 ms. The fork gets its own network and no secrets."
-        },
-        "backup": {
-          "label": "Backup",
-          "heading": "Back up only what changed",
-          "line": "Only changed 4 MiB cells are uploaded, and the store sees only ciphertext."
-        },
-        "migrate": {
-          "label": "Migrate",
-          "heading": "Move a live repo to another machine",
-          "line": "A running 2 GB repo moved with 20.5 s of downtime."
-        },
-        "ai": {
-          "label": "AI",
-          "heading": "An AI that never sees your secrets",
-          "line": "Secrets are masked before the model reads them. A person approves risky steps."
-        }
-      }
+      "illustration": "An illustration of a run; names and timings are made up."
     }
   }
 }
