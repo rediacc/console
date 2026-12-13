@@ -130,8 +130,6 @@
     "components/machines/IdentityBadge.tsx:palette:text-amber-700",
     "components/org-security/LevelPicker.tsx:arbitrary:grid-cols-[1fr_repeat(3,minmax(0,1fr))]",
     "components/settings/CodeTooltip.tsx:arbitrary:font-[inherit]",
-    "components/settings/SettingsDialog.tsx:arbitrary:h-[85vh]",
-    "components/settings/SettingsDialog.tsx:arbitrary:max-h-[85vh]",
     "components/sidebar/AdminBanner.tsx:palette:bg-amber-200",
     "components/sidebar/AdminBanner.tsx:palette:dark:bg-amber-900",
     "components/sidebar/AdminBanner.tsx:palette:dark:focus-visible:outline-amber-50",
