@@ -2177,9 +2177,18 @@ async function heavyLockTimerSelftest(
       env,
       stdio: 'ignore',
     });
-    // The owner file is written once the lock is taken, so its presence is the proof the holder holds it.
-    const deadline = Date.now() + 20_000;
-    while (!fs.existsSync(path.join(pool, 'heavy.owner'))) {
+    // The handshake: the owner file names the holder's own pid once the lock is taken, so that file (not a timer) is the proof the holder holds it. The bound is only a generous backstop against a hung holder, and a holder that exits first fails at once.
+    const deadline = Date.now() + 120_000;
+    const owned = (): boolean => {
+      try {
+        return JSON.parse(fs.readFileSync(path.join(pool, 'heavy.owner'), 'utf8')).pid === holder.pid;
+      } catch {
+        return false;
+      }
+    };
+    while (!owned()) {
+      if (holder.exitCode !== null)
+        throw new Error('heavy-lock selftest: the holder exited before it took the lock');
       if (Date.now() >= deadline)
         throw new Error('heavy-lock selftest: the holder never took the lock');
       await new Promise((r) => setTimeout(r, 20));
@@ -2221,14 +2230,18 @@ async function heavyLockTimerSelftest(
     'CONTROL: a live owner names its checkout and pid'
   );
   try {
-    const first = await hold(2.5);
+    // The holder stays until the contender has printed enough notices to have waited past its own timer; nothing here races a wall-clock lease against how fast the contender starts on a loaded host.
+    const first = await hold(600);
     const notices: string[] = [];
     const waited = await execGate(heavyGate('selftest:heavy-wait-then-short', 'sleep 0.2'), {
       ...wrapOpts,
-      timeoutMs: 1_500,
-      heavyWaitMs: 15_000,
+      timeoutMs: 1_000,
+      heavyWaitMs: 120_000,
       heavyNoticeMs: 400,
-      heavyNotice: (l) => notices.push(l),
+      heavyNotice: (l) => {
+        notices.push(l);
+        if (notices.length === 5) first.kill('SIGKILL');
+      },
     });
     require_(
       notices.length >= 2 &&
@@ -2238,12 +2251,11 @@ async function heavyLockTimerSelftest(
             l.includes(`held by ${other} (pid ${first.pid}`) &&
             /\d+s so far/.test(l)
         ),
-      `CONTROL: a gate queued 2.5 s for the heavy lock with a 0.4 s notice interval must print at least two lines naming the gate, the holder (checkout and pid) and the wait so far, got ${JSON.stringify(notices)}`
+      `CONTROL: a gate queued for the heavy lock with a 0.4 s notice interval must print at least two lines naming the gate, the holder (checkout and pid) and the wait so far, got ${JSON.stringify(notices)}`
     );
-    first.kill('SIGKILL');
     require_(
-      waited.code === 0 && waited.timedOutMs === undefined && (waited.lockWaitMs ?? 0) >= 1_500,
-      `a heavy gate that waits 2.5 s for the lock and then runs 0.2 s must pass inside its 1.5 s timer, got code ${waited.code}, timedOutMs ${waited.timedOutMs}, lockWaitMs ${waited.lockWaitMs}: ${waited.stderr.trim()}`
+      waited.code === 0 && waited.timedOutMs === undefined && (waited.lockWaitMs ?? 0) > 1_000,
+      `a heavy gate that waits past its 1 s timer for the lock and then runs 0.2 s must pass inside that timer, got code ${waited.code}, timedOutMs ${waited.timedOutMs}, lockWaitMs ${waited.lockWaitMs}: ${waited.stderr.trim()}`
     );
     const long = await execGate(heavyGate('selftest:heavy-run-too-long', 'sleep 15'), {
       ...wrapOpts,
@@ -2257,7 +2269,7 @@ async function heavyLockTimerSelftest(
         long.stderr.includes('counted from the heavy lock'),
       `CONTROL: a heavy gate whose run passes its timer after the lock is taken must still time out, got timedOutMs ${long.timedOutMs}, code ${long.code}, lockWaitMs ${long.lockWaitMs}`
     );
-    const second = await hold(15);
+    const second = await hold(600);
     const starved = await execGate(heavyGate('selftest:heavy-wait-over', 'true'), {
       ...wrapOpts,
       timeoutMs: 15_000,
