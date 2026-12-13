@@ -699,6 +699,83 @@ WORLD_CASES += [
     ),
 ]
 
+# #83e95e93: a fold cut short refused any `agent` component, so the plan-concurrency suite (`proj / "agent" / "plans" / ...` under the system temp directory, `proj` bound past four times) and a heredoc rebinding one name from plan paths to a guard file were read as store writes. A literal component after `agent` that names no store settles it; a store directory reached through the cut stays refused.
+(WORLD / "tools/plan_suite.py").write_text(
+    (pathlib.Path(__file__).resolve().parent / "test-block_plan_concurrency.py").read_text(
+        encoding="utf-8"
+    ),
+    encoding="utf-8",
+)
+_REBOUND = "".join(
+    "p = pathlib.Path('agent/plans/PLAN-%s.md')\nprint(p.read_text())\n" % c for c in "abcd"
+)
+_GETTEMP = (
+    "import os, pathlib, tempfile\n"
+    "BASE = pathlib.Path(tempfile.gettempdir()) / ('planconc-%d' % os.getpid())\n"
+)
+_FOUR_WORLDS = "proj = world()\n" * 4
+WORLD_CASES += [
+    (
+        "the plan-concurrency suite read as an unreviewed script",
+        "python3 tools/plan_suite.py",
+        False,
+    ),
+    (
+        "a heredoc rebinding a plan path name to a guard file",
+        _PY
+        + "import pathlib\n"
+        + _REBOUND
+        + "p = pathlib.Path('.claude/rediacc_hooks/guards/block_plan_concurrency.py')\n"
+        "p.write_text(p.read_text().replace('x', 'x'))\nEOF",
+        False,
+    ),
+    (
+        "a temp-rooted fixture writing under agent/plans",
+        _PY + _GETTEMP + "def world():\n    proj = BASE / 'proj'\n"
+        "    (proj / 'agent' / 'plans').mkdir(parents=True, exist_ok=True)\n"
+        "    (proj / 'agent' / 'plans' / 'PLAN-p.md').write_text('x')\n    return proj\n"
+        + _FOUR_WORLDS
+        + "EOF",
+        False,
+    ),
+    (
+        "a cut fold reaching a store directory through a rebound name",
+        _PY + _GETTEMP + "def world():\n    proj = BASE / 'proj'\n"
+        "    (proj / 'agent' / sub / 'x.jsonl').write_text('x')\n    return proj\n"
+        + "".join("sub = '%s'\n" % s for s in ("a", "b", "c", "d", "work" + "list"))
+        + _FOUR_WORLDS
+        + "EOF",
+        True,
+    ),
+    (
+        "a cut fold over a literal ledger path",
+        _PY
+        + "import pathlib\n"
+        + "proj = pathlib.Path('.')\n" * 5
+        + "(proj / 'agent' / 'led"
+        + "gers' / 'effort-outcomes.jsonl').write_text('x')\nEOF",
+        True,
+    ),
+    (
+        "a cut fold stepping back out of agent/plans into a store",
+        _PY
+        + "import pathlib\n"
+        + "proj = pathlib.Path('.')\n" * 5
+        + "(proj / 'agent' / 'plans' / '..' / 'reg' 'gate' / 'main.jsonl').write_text('x')\nEOF",
+        True,
+    ),
+    (
+        "a cut fold through agent/.. into a store",
+        _PY
+        + "import pathlib\n"
+        + "proj = pathlib.Path('.')\n" * 5
+        + "(proj / 'agent' / '..' / 'agent' / sub).write_text('x')\n"
+        + "".join("sub = '%s'\n" % s for s in ("a", "b", "c", "d", "work" + "list/x.jsonl"))
+        + "EOF",
+        True,
+    ),
+]
+
 SHELL_CASES = load_table(STEM, "SHELL_CASES")
 # A refused row must name a real store of the world: a fixture that drifted to paths nothing holds would judge nothing.
 if not all((WORLD / rel).exists() for rel in FILES):

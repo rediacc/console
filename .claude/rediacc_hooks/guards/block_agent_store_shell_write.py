@@ -247,8 +247,20 @@ _STORE_PIECE = re.compile(
     + r"[\w.-]))"
     r"|(?<![\w.-])(?:reggate|worklist|ledgers)(?![\w.-])"
 )
+# The `agent` component followed, across a literal separator only (`/`, or a closing quote, a `/` or `,` and an opening quote), by a literal component that names no store, is not `.` or `..`, and ends there (`agent/plans/`, `'agent' / 'plans' /`): whatever the cut fold dropped, that path lies under agent/plans, not under a store (#83e95e93: the HEAD test-block_plan_concurrency.py writes `proj / "agent" / "plans" / ...` and was refused).
+_AGENT_ELSEWHERE = re.compile(
+    r"""agent(?:/|["']\s*[/,]\s*["'])(?!(?:reggate|worklist|ledgers|\.\.?)(?![\w.-]))[\w.-]+(?:/|["']\s*[/,)])"""
+)
 # A directory naming the repo's agent/ directory or a path inside it.
 _AGENT_DIR = re.compile(r"(?:\A|/)agent(?:/|\Z)")
+
+
+def _store_piece(text):
+    """Does `text`, a path a cut fold reaches, hold a store piece that could still spell a store: a store directory name, or an `agent` component not followed by a literal component naming something else?"""
+    return any(
+        m.group() != "agent" or not _AGENT_ELSEWHERE.match(text, m.start())
+        for m in _STORE_PIECE.finditer(text)
+    )
 
 
 def _agent_temp_store(text):
@@ -559,7 +571,7 @@ def _py_store_write(code, env=None, cwd=".", argv="", cmd=""):
             if any(STORE_TEXT.search(t) or _agent_temp_store(t) for t in seen):
                 return True
             # A fold cut short may have dropped the combination that spells a store, so a store piece anywhere in what the path reaches refuses.
-            if cut[0] and any(_STORE_PIECE.search(t) for t in seen):
+            if cut[0] and any(_store_piece(t) for t in seen):
                 return True
         # A write whose path does not reduce to literal text is judged by the whole call: a store path anywhere in it refuses (review e8851dda.1), since what it opens cannot be read.
         writes = bool(targets) or (name == "open" and not node.args and node.keywords)
