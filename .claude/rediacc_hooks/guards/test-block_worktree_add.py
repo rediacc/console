@@ -1025,7 +1025,7 @@ DOLLAR_FALSE_POSITIVES = [
         "./run.sh worktree gc --write --id x; python3 $R/%s --tick a 1f removed" % WORKLIST,
     ),
 ]
-# #91fcb384: words that only CONTAIN the letters, each refused before the fix (the guard's own name joined by `_`, `worktrees` beside `address`). The first three are the measured misfire's shapes: a `$W` script path after an earlier write, unassigned, and from a substitution; the last two reach the broad `_could_spell` through an unknown git verb and an unreadable write.
+# #91fcb384: words that only CONTAIN the letters, each refused before the fix (the guard's own name joined by `_`, `worktrees` beside `address`). The first three are the measured misfire's shapes: a `$W` script path after an earlier write, unassigned, and from a substitution; the last reaches the broad `_could_spell` through an unknown git verb.
 WORD_ROWS = [
     (
         "the guard's name in a review mark, after a write",
@@ -1048,10 +1048,7 @@ WORD_ROWS = [
         "an unknown git verb beside the guard's name",
         "git $(echo status) --short; echo block_worktree_add",
     ),
-    (
-        "an unread write beside worktrees and address",
-        "cat $X > $G/b.sh; bash $G/b.sh 'the worktrees address it'",
-    ),
+    # The fifth row, `cat $X > $G/b.sh; bash $G/b.sh 'the worktrees address it'`, is refused since #30cffe10 for the unread write alone (REWRITE_ROWS), whatever its words.
 ]
 # #91fcb384: a program name the walk cannot know is judged as git. Each ran with rc 0 before.
 UNKNOWN_PROGRAM_ROWS = [
@@ -1249,8 +1246,140 @@ SHAPE_ALLOWED = [
     ),
 ]
 
+# #30cffe10: ONE COMMAND THAT EDITS A SCRIPT AND THEN RUNS IT. The hook reads the script before the command runs, so an earlier clause that rewrites it with bytes the hook cannot know ran unjudged: each row below was rc 0 at 74314c2fd9 (a lease writer got through the same way). The disk copies are clean, so only the write can carry the verb. A write whose bytes the hook knows exactly (a quoted heredoc, a literal printf, a copy of a readable file) is still judged on those bytes, and an append on the disk text plus the appended text.
+REWRITE_FIXTURES = {
+    "rw_sed.sh": "echo hi\n",
+    "rw_perl.sh": "echo hi\n",
+    "rw_py.sh": "echo hi\n",
+    "rw_node.sh": "echo hi\n",
+    "rw_awk.sh": "echo hi\n",
+    "rw_tee.sh": "echo hi\n",
+    "rw_cp.sh": "echo hi\n",
+    "rw_mv.sh": "echo hi\n",
+    "rw_built.sh": "echo hi\n",
+    "rw_heredoc.sh": "echo hi\n",
+    "rw_unknown.sh": "echo hi\n",
+    "rw_var.sh": "echo hi\n",
+    "rw_tool.sh": "echo hi\n",
+    "rw_sed.py": "print(1)\n",
+    "rw_append.sh": "W=worktree\n",
+    "rw_clean.sh": "echo hi\n",
+    "rw_other.txt": "a\n",
+}
+for rw_name, rw_text in REWRITE_FIXTURES.items():
+    pathlib.Path(FIXTURE_DIR, rw_name).write_text(rw_text, encoding="utf-8")
+RW = FIXTURE_DIR
+REWRITE_ROWS = [
+    (
+        "rewrite: sed -i then bash",
+        "sed -i 's/hi/there/' %s/rw_sed.sh; bash %s/rw_sed.sh" % (RW, RW),
+    ),
+    (
+        "rewrite: sed -i then sh, chained",
+        "sed -i 's/hi/x/' %s/rw_sed.sh && sh %s/rw_sed.sh" % (RW, RW),
+    ),
+    (
+        "rewrite: sed -i then source",
+        "sed -i 's/hi/x/' %s/rw_sed.sh; source %s/rw_sed.sh" % (RW, RW),
+    ),
+    (
+        "rewrite: sed -i then python",
+        "sed -i 's/1/2/' %s/rw_sed.py; python3 %s/rw_sed.py" % (RW, RW),
+    ),
+    (
+        "rewrite: perl -pi then bash",
+        "perl -pi -e 's/hi/x/' %s/rw_perl.sh; bash %s/rw_perl.sh" % (RW, RW),
+    ),
+    (
+        "rewrite: python -c writes then bash",
+        'python3 -c \'open("%s/rw_py.sh","w").write("x")\'; bash %s/rw_py.sh' % (RW, RW),
+    ),
+    (
+        "rewrite: node -e writes then bash",
+        'node -e \'require("fs").writeFileSync("%s/rw_node.sh","x")\'; bash %s/rw_node.sh'
+        % (RW, RW),
+    ),
+    (
+        "rewrite: awk redirect then bash",
+        "awk 1 %s/rw_clean.sh > %s/rw_awk.sh; bash %s/rw_awk.sh" % (RW, RW, RW),
+    ),
+    (
+        "rewrite: tee from a file then bash",
+        "tee %s/rw_tee.sh < /etc/hostname; bash %s/rw_tee.sh" % (RW, RW),
+    ),
+    ("rewrite: cp of an unknown source", 'cp "$X" %s/rw_cp.sh && bash %s/rw_cp.sh' % (RW, RW)),
+    ("rewrite: mv of an unknown source", 'mv "$X" %s/rw_mv.sh && bash %s/rw_mv.sh' % (RW, RW)),
+    (
+        "rewrite: a built verb echoed in",
+        "x=$(printf 'git worktree %%s x' add); echo \"$x\" > %s/rw_built.sh; bash %s/rw_built.sh"
+        % (RW, RW),
+    ),
+    (
+        "rewrite: an unquoted heredoc with a substitution",
+        "cat > %s/rw_heredoc.sh <<EOF\n$(printf 'git %%s add x' worktree)\nEOF\nbash %s/rw_heredoc.sh"
+        % (RW, RW),
+    ),
+    (
+        "rewrite: an in-place edit of a path the walk cannot expand",
+        "sed -i 's/hi/x/' \"$F\"; bash %s/rw_unknown.sh" % RW,
+    ),
+    (
+        "rewrite: sed -i then a $-path run",
+        "G=%s; sed -i 's/hi/x/' $G/rw_var.sh; bash $G/rw_var.sh" % RW,
+    ),
+    (
+        "rewrite: an unread write then a $-path run",
+        "cat $X > $G/b.sh; bash $G/b.sh 'the worktrees address it'",
+    ),
+    (
+        "rewrite: a program handed the script's path",
+        "python3 %s/rw_gen.py %s/rw_tool.sh; bash %s/rw_tool.sh" % (RW, RW, RW),
+    ),
+    (
+        "rewrite: an append completing the verb on disk",
+        "printf 'git $W add x\\n' >> %s/rw_append.sh; bash %s/rw_append.sh" % (RW, RW),
+    ),
+]
+REFUSED += REWRITE_ROWS
+REWRITE_CONTROLS = [
+    ("rewrite control: a clean script", "bash %s/rw_clean.sh" % RW),
+    ("rewrite control: a clean script by sh", "sh %s/rw_clean.sh" % RW),
+    (
+        "rewrite control: an unrelated redirect first",
+        "echo x > %s/rw_other.txt; bash %s/rw_clean.sh" % (RW, RW),
+    ),
+    (
+        "rewrite control: an unrelated sed -i first",
+        "sed -i 's/a/b/' %s/rw_other.txt; bash %s/rw_clean.sh" % (RW, RW),
+    ),
+    (
+        "rewrite control: an unrelated python write first",
+        'python3 -c \'open("%s/rw_other.txt","w").write("x")\'; bash %s/rw_clean.sh' % (RW, RW),
+    ),
+    ("rewrite control: chmod then run", "chmod +x %s/rw_clean.sh && %s/rw_clean.sh" % (RW, RW)),
+    ("rewrite control: a reader first", "cat %s/rw_clean.sh; bash %s/rw_clean.sh" % (RW, RW)),
+    (
+        "rewrite control: a syntax check first",
+        "bash -n %s/rw_clean.sh && bash %s/rw_clean.sh" % (RW, RW),
+    ),
+    (
+        "rewrite control: the write comes after the run",
+        "bash %s/rw_clean.sh; sed -i 's/hi/x/' %s/rw_clean.sh" % (RW, RW),
+    ),
+    ("rewrite control: output redirected", "bash %s/rw_clean.sh > %s/rw_other.txt" % (RW, RW)),
+    (
+        "rewrite control: a quoted heredoc written then run",
+        "cat > %s/rw_known.sh <<'EOF'\necho hi\nEOF\nbash %s/rw_known.sh" % (RW, RW),
+    ),
+    (
+        "rewrite control: a copy of a readable script",
+        "cp %s/rw_clean.sh %s/rw_copy.sh && bash %s/rw_copy.sh" % (RW, RW, RW),
+    ),
+]
+
 ALLOWED = [
     *SHAPE_ALLOWED,
+    *REWRITE_CONTROLS,
     *NAME_ROWS,
     *SESSION_ROWS,
     *DATA_ROWS,
