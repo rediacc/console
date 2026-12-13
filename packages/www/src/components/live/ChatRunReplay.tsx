@@ -21,6 +21,8 @@ export interface ChatRun {
   events: readonly WireEvent[];
   stepMs: number;
   stepLabels: Record<string, string>;
+  /** The tool call id of the command row it plays under (picture-run.ts); the chat's first row without one. */
+  at?: string;
 }
 
 export function ChatRunReplay({ run, playing }: { run: ChatRun; playing: boolean }) {

@@ -8,8 +8,8 @@
  * resources, `escapeValue: false`): `ns:key` and the hook's namespace, nested and dotted keys (getPath, then
  * deepFind), plurals by Intl.PluralRules with the `_zero` lookup at count 0, `defaultValue`, `{{var}}` and
  * `{{- var}}` with dotted paths (a missing variable stays as written, one passed as undefined becomes empty),
- * the key itself when nothing is found, and the object sentence when a key names a branch. Nesting (`$t(`),
- * formatters (`{{x, number}}`) and contexts are not supported: the portal namespaces use none
+ * the key itself when nothing is found, and the object sentence when a key names a branch. Nesting (a
+ * dollar-sign t call inside a value), formatters (`{{x, number}}`) and contexts are not supported: the portal namespaces use none
  * (src/components/live/__tests__/i18n-lite.test.ts compares every key of every locale with the real library).
  */
 

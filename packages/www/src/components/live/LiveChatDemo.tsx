@@ -34,8 +34,13 @@
  * (use-autoplay.ts). Under reduced motion nothing plays by itself and the control still steps.
  *
  * `renderAnimation` puts content under a command row; without it, `runs` puts each chat's run animation (a
- * shared family replaying its synthetic fixture once, ChatRunReplay.tsx) under the chat's first command row; with
- * neither the rows draw alone.
+ * shared family replaying its synthetic fixture once, ChatRunReplay.tsx) under the chat's first command row, or
+ * under the row its key names (`<chat id>/<call id>`), never while that row waits for its passkey; with neither the
+ * rows draw alone.
+ *
+ * A chat with a question card is told by QuestionChat.tsx (a lazy chunk, question-chat-lazy.ts, re-exported here so
+ * its dynamic import shares this chunk's preload list), which wraps this component: `decorate` adds the card's
+ * beats to the plan, and `dock` draws the card above the bar in place of the plain bar.
  */
 // Deep paths, never the package index: the index also re-exports AssistantText (markdown through streamdown,
 // and zod schemas built at load by @rediacc/shared/ai/suggestion), which bundlers keep as a side effect.
@@ -109,7 +114,32 @@ export interface LiveChat {
   fixture: SampleChat['fixture'];
   messages: SampleChat['messages'];
   intent?: SampleChat['intent'];
+  /**
+   * A question card (src/data/sample-chats `trunk`, `branches`, `typedOrder`): only QuestionChat.tsx plays it, one
+   * answer's path at a time; this component alone plays `messages`, the recommended answer told as one turn.
+   */
+  trunk?: SampleChat['trunk'];
+  branches?: SampleChat['branches'];
+  typedOrder?: SampleChat['typedOrder'];
+  /** The answer a path plays (question-path.ts pathChatOf). */
+  path?: string;
+  /** Each answer's step captions and their frames, by branch id (question-captions.ts, resolved to strings). */
+  paths?: Readonly<Record<string, { items: string[]; cues: number[] }>>;
 }
+
+/** What a host's `dock` draws in place of the chat bar (QuestionChat.tsx): the timeline and the bar's look. */
+export interface DockContext {
+  plan: LivePlan;
+  state: LiveState;
+  setState: (state: LiveState) => void;
+  view: LiveView;
+  play: Autoplay;
+  reduced: boolean;
+}
+
+// The question card's lazy player, re-exported so its dynamic import sits in this chunk and shares its preload
+// list with the run families' (check:ci-client-bundle-budget counts that list in the first JavaScript).
+export { preloadQuestionChat, questionChat } from './question-chat-lazy';
 
 export interface LiveChatDemoProps {
   lang: string;
@@ -161,6 +191,12 @@ export interface LiveChatDemoProps {
   resultNote?: { label: string; text: string };
   /** How long each chat's result holds at the end (live-sequence.ts planOf); 3 s or its reading time by default. */
   resultPace?: ResultPace;
+  /** Changes the plan once built (QuestionChat.tsx adds the question card's beats). */
+  decorate?: (plan: LivePlan) => LivePlan;
+  /** Draws the chat bar and what docks above it, in place of the plain bar (QuestionChat.tsx's card). */
+  dock?: (context: DockContext) => ReactNode;
+  /** The "Something else" field's tooltip where a demo cannot type an order (read by QuestionChat.tsx). */
+  otherTitle?: string;
 }
 
 export interface ChatNotes {
@@ -478,11 +514,15 @@ function useLiveTimeline(
   );
   const endRef = useRef(onEnd);
   endRef.current = onEnd;
+  const planRef = useRef(plan);
+  planRef.current = plan;
   // Reduced motion (also when switched on mid-loop) opens on the question beside its worry, or the first chat
-  // complete; a step back from the next chat keeps the finished chat.
+  // complete; a step back from the next chat keeps the finished chat. A new plan alone (a question card's pick)
+  // keeps the state.
   useEffect(() => {
-    if (reduced) setState(entry === 'end' ? finalState(plan) : reducedState(plan));
-  }, [reduced, plan, entry]);
+    if (reduced)
+      setState(entry === 'end' ? finalState(planRef.current) : reducedState(planRef.current));
+  }, [reduced, entry]);
 
   // A story leaving the screen (its tab closed) starts again from its question when it comes back.
   useEffect(() => {
@@ -520,10 +560,14 @@ function stepRenderer({
   renderAnimation: LiveChatDemoProps['renderAnimation'];
   note: string | undefined;
 }): (step: ChatStep) => ReactNode {
-  const run = chat ? runs?.[chat.id] : undefined;
   const animation = (step: ChatStep): ReactNode => {
     if (renderAnimation && chat) return renderAnimation(step, chat);
-    return run && step.id === firstCall ? <ChatRunReplay run={run} playing={playing} /> : null;
+    // A run keyed by its row (`<chat id>/<call id>`, a question card's path), else the chat's under its first row;
+    // never under a row still waiting for its passkey (it plays once the row switches to its result).
+    const run =
+      runs?.[`${chat?.id}/${step.id}`] ??
+      (step.id === firstCall ? runs?.[chat?.id ?? ''] : undefined);
+    return run && step.state !== 'awaiting' ? <ChatRunReplay run={run} playing={playing} /> : null;
   };
   return (step) => (
     <>
@@ -621,14 +665,16 @@ export function LiveChat({
   intentLabels,
   resultNote,
   resultPace,
+  decorate,
+  dock,
   host,
 }: Omit<LiveChatDemoProps, 'lang' | 'resources'> & { host?: ChatHost }) {
   const [playKey, setPlayKey] = useState(0);
   const { pair, chats, runs } = useFilledChats(templates, templateRuns, playKey);
-  const plan = useMemo(
-    () => planOf(chats, story, unlock, resultPace),
-    [chats, story, unlock, resultPace]
-  );
+  const plan = useMemo(() => {
+    const built = planOf(chats, story, unlock, resultPace);
+    return decorate ? decorate(built) : built;
+  }, [chats, story, unlock, resultPace, decorate]);
   const firstCalls = useMemo(() => chats.map((chat) => firstCallIdOf(chat.messages)), [chats]);
 
   const rootRef = useRef<HTMLDivElement>(null);
@@ -701,7 +747,7 @@ export function LiveChat({
         data-fading={view.fading ? 'true' : 'false'}
       >
         <div ref={scrollRef} className="lv-demo__scroll">
-          <ChatMessageList messages={view.messages} renderStep={renderStep} />
+          <ChatMessageList messages={view.messages} renderStep={renderStep} showQuestions />
           {summary && <SummaryCard title={summary.title} lines={summary.lines} />}
         </div>
         {intent.cloud}
@@ -716,15 +762,19 @@ export function LiveChat({
           LockView={lockView}
         />
       </div>
-      <div className="lv-demo__bar" aria-hidden="true" inert>
-        <ChatBarView
-          value={view.value}
-          placeholder={placeholder}
-          running={view.running}
-          disabled={view.unlock !== null}
-          variant="hero"
-        />
-      </div>
+      {dock ? (
+        dock({ plan, state, setState, view, play, reduced })
+      ) : (
+        <div className="lv-demo__bar" aria-hidden="true" inert>
+          <ChatBarView
+            value={view.value}
+            placeholder={placeholder}
+            running={view.running}
+            disabled={view.unlock !== null}
+            variant="hero"
+          />
+        </div>
+      )}
       {reduced && heldOnce && <p className="lv-demo__note">{passkeyNote}</p>}
       {captions && (
         <DemoNav

@@ -4,9 +4,10 @@
  * (chat-stage-data.ts) and the constellation's lazy loader resolves the solution chats' runs in the browser
  * (solution-chat-loader.ts). The names are invented (sample regions, sample apps); the fixtures are synthetic.
  *
- * The names come from the chat's own command line (the first run's `commandLine`, read by command-args.ts): the
- * repo, its machine, the restored copy (`--as`), a move's source and target, a fork's parent and name. A move
- * chat's line holds the region placeholders (`{source}`), which the island fills per play (regions.ts).
+ * The names come from the chat's own command line (the run the picture plays under, picture-run.ts; the first run
+ * by default; read by command-args.ts): the repo, its machine, the restored copy (`--as`), a move's source and
+ * target, a fork's parent and name. A move chat's line holds the region placeholders (`{source}`), which the island
+ * fills per play (regions.ts).
  */
 import type { AiMessageBody } from '@rediacc/shared/ai/seal';
 import type { WireEvent } from '@rediacc/shared/cli-contract/wire';
@@ -70,11 +71,15 @@ function reportedNames(events: readonly WireEvent[]): Set<string> {
 }
 
 /**
- * The invented `run_data` of a chat's run: the names its command carries, limited to those its family draws or its
- * fixture's events report, then RUN_DATA_EXTRA.
+ * The invented `run_data` of a chat's run: the names its command carries (`command`, the run the picture plays
+ * under; the first run by default), limited to those its family draws or its fixture's events report, then
+ * RUN_DATA_EXTRA.
  */
-export function runDataOf(chat: RunDataChat, events: readonly WireEvent[]): RunData {
-  const command = firstCommand(chat.messages);
+export function runDataOf(
+  chat: RunDataChat,
+  events: readonly WireEvent[],
+  command: { commandLine: string; pathKey: string } | undefined = firstCommand(chat.messages)
+): RunData {
   const args = command ? commandArgs(command.commandLine, command.pathKey) : undefined;
   const wanted = reportedNames(events);
   for (const key of FAMILY_LABELS[chat.family ?? ''] ?? []) wanted.add(key);

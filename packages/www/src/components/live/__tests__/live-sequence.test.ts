@@ -24,12 +24,15 @@ import {
   TOUR_CAPTIONS,
   viewOf,
 } from '../live-sequence';
+import { askPlanOf, pathChatOf, pickingMsOf } from '../question-path';
 import { CAPTION_SETS, STORY_CAPTIONS } from '../step-captions';
 
 const plan = planOf(sampleChats);
 const cve = sampleChats.find((chat) => chat.id === 'fix-a-cve');
 if (!cve) throw new Error('no fix-a-cve sample chat');
 const story = planOf([cve], true);
+/** The story as the player tells it: the card's recommended path, with the card's two beats. */
+const pathStory = askPlanOf(planOf([pathChatOf(cve)], true), pickingMsOf(cve));
 const callsOf = (m: AiMessageBody) => (m.steps ?? []).flatMap((s) => s.calls ?? []);
 
 /** Every state from the first until the first chat starts typing again. */
@@ -247,15 +250,17 @@ describe('live chat sequence (story)', () => {
     expect(seen[fade + 1]).toEqual(initialState(story));
   });
 
-  it('cues each AI caption on its frame', () => {
+  it('cues each AI caption on its frame of the recommended path', () => {
     const story0 = STORY_CAPTIONS['fix-a-cve'];
     if (!story0) throw new Error('no fix-a-cve story captions');
-    expect(story0.cues).toHaveLength(Object.keys(CAPTION_SETS[story0.set]).length);
-    const at = (n: number) => captionOf({ chat: 0, phase: 'reveal', n }, story, story0.cues);
-    expect([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(at)).toEqual([-1, 0, 1, 2, 3, 4, 5, 5, 6, 6]);
-    // The exposure caption starts with the check's row.
-    expect(firstRowFrameOf(story.frames[0] ?? [])).toBe(story0.cues[0]);
-    expect(story.frames[0]?.[story0.cues[5] ?? -1]?.approval).toBe(true);
+    expect(story0.cues).toHaveLength(8);
+    const at = (n: number) => captionOf({ chat: 0, phase: 'reveal', n }, pathStory, story0.cues);
+    const frames = Array.from({ length: pathStory.frames[0]?.length ?? 0 }, (_, n) => n);
+    expect(frames.map(at)).toEqual([-1, 0, 1, 1, 1, 2, 3, 4, 5, 6, 6, 7, 7]);
+    // The exposure caption starts with the check's row, the second with the card.
+    expect(firstRowFrameOf(pathStory.frames[0] ?? [])).toBe(story0.cues[0]);
+    expect(pathStory.frames[0]?.[story0.cues[1] ?? -1]?.ms).toBeGreaterThanOrEqual(4000);
+    expect(pathStory.frames[0]?.[story0.cues[6] ?? -1]?.approval).toBe(true);
   });
 });
 
@@ -317,8 +322,10 @@ describe('the step control (navigation)', () => {
   it('steps from the intro line (no caption yet) to the first cue, and back to the end', () => {
     const cues = STORY_CAPTIONS['fix-a-cve'].cues;
     const intro = { chat: 0, phase: 'reveal', n: 0 } as const;
-    expect(stepBeat(story, intro, 1, cues)).toEqual(seekBeat(story, 0, 0, cues));
-    expect(stepBeat(story, intro, -1, cues)).toEqual(seekBeat(story, 0, cues.length - 1, cues));
+    expect(stepBeat(pathStory, intro, 1, cues)).toEqual(seekBeat(pathStory, 0, 0, cues));
+    expect(stepBeat(pathStory, intro, -1, cues)).toEqual(
+      seekBeat(pathStory, 0, cues.length - 1, cues)
+    );
   });
 
   it('steps across chats in a tour and wraps; from the unlock, next is the first question', () => {
@@ -336,13 +343,13 @@ describe('the step control (navigation)', () => {
 
   it('jumps to each story cue and wraps within the story', () => {
     const cues = STORY_CAPTIONS['fix-a-cve'].cues;
-    const last = (story.frames[0]?.length ?? 1) - 1;
+    const last = (pathStory.frames[0]?.length ?? 1) - 1;
     cues.forEach((cue, beat) => {
       const n = beat === cues.length - 1 ? last : cue;
-      expect(seekBeat(story, 0, beat, cues)).toEqual({ chat: 0, phase: 'reveal', n });
+      expect(seekBeat(pathStory, 0, beat, cues)).toEqual({ chat: 0, phase: 'reveal', n });
     });
-    const lastBeat = seekBeat(story, 0, cues.length - 1, cues);
-    expect(stepBeat(story, lastBeat, 1, cues)).toEqual(seekBeat(story, 0, 0, cues));
+    const lastBeat = seekBeat(pathStory, 0, cues.length - 1, cues);
+    expect(stepBeat(pathStory, lastBeat, 1, cues)).toEqual(seekBeat(pathStory, 0, 0, cues));
   });
 });
 

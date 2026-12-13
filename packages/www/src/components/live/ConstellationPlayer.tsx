@@ -14,18 +14,22 @@
  * prefers-reduced-motion nothing plays by itself: the question and its worry show still, the steps still step,
  * and the run shows its end frame.
  *
+ * A chat with a question card (vulnerability management, vendor lock-in) is told by QuestionChat.tsx, the home
+ * player's lazy card player: each answer's captions come as indices into the chat's caption set
+ * (solution-chat-loader.ts `paths`) and are turned into strings here.
+ *
  * Under the chat: the illustration caption (the run is synthetic) and the link to the full solution page.
  */
 import { UiI18nProvider, type UiResources } from '@rediacc/account-ui/i18n';
 import { useReducedMotion } from '@rediacc/account-ui/run-animations/useReducedMotion';
 import { UiRoot } from '@rediacc/account-ui/UiRoot';
-import { type RefObject, useCallback, useId, useMemo, useRef, useState } from 'react';
+import { type RefObject, Suspense, useCallback, useId, useMemo, useRef, useState } from 'react';
 import type { ChatHost } from './chat-host';
 import { type IntentLabels, worryOf } from './intent';
-import { type ChatNotes, LiveChat } from './LiveChatDemo';
+import { type ChatNotes, LiveChat, questionChat } from './LiveChatDemo';
 import type { ResultPace } from './live-sequence';
 import type { SolutionChat } from './solution-chat-loader';
-import { type CaptionSet, STORY_CAPTIONS, type StepCaptions } from './step-captions';
+import type { CaptionSet, StepCaptions } from './step-captions';
 import { useAutoplay } from './use-autoplay';
 import { useOnScreen } from './use-on-screen';
 
@@ -120,26 +124,38 @@ function PlayerChat({
   at: PlayAt;
   host: ChatHost;
 }) {
-  const { chat, run } = loaded;
-  // The objects key LiveChat's plan: kept stable per play.
+  const { chat, run, story, paths } = loaded;
+  const own = story ? data.captions[story.set] : undefined;
+  // The objects key LiveChat's plan: kept stable per play. A chat with a question card carries each answer's
+  // captions as strings of its set (question-captions.ts).
   const intent = chat.intent;
   const worry = intent ? worryOf(intent, at.manual, at.manual > 0) : undefined;
-  const chats = useMemo(
-    () => [intent && worry ? { ...chat, intent: { ...intent, worry } } : chat],
-    [chat, intent, worry]
+  const chats = useMemo(() => {
+    const shown = intent && worry ? { ...chat, intent: { ...intent, worry } } : chat;
+    if (!paths || !own) return [shown];
+    const strings = Object.entries(paths).map(([branch, p]) => [
+      branch,
+      { items: p.items.map((i) => own.items[i] ?? ''), cues: p.cues },
+    ]);
+    return [{ ...shown, paths: Object.fromEntries(strings) }];
+  }, [chat, intent, worry, paths, own]);
+  const runs = useMemo(
+    () => loaded.runs ?? (run ? { [chat.id]: run } : undefined),
+    [loaded.runs, chat.id, run]
   );
-  const runs = useMemo(() => (run ? { [chat.id]: run } : undefined), [chat.id, run]);
-  const notes = useMemo(
-    () => (data.notes[chat.id] ? { [chat.id]: data.notes[chat.id] } : undefined),
-    [data.notes, chat.id]
-  );
-  const story = STORY_CAPTIONS[chat.id];
-  const own = story ? data.captions[story.set] : undefined;
+  const notes = useMemo(() => {
+    const mine = Object.entries(data.notes).filter(
+      ([key]) => key === chat.id || key.startsWith(`${chat.id}/`)
+    );
+    return mine.length > 0 ? Object.fromEntries(mine) : undefined;
+  }, [data.notes, chat.id]);
   const captions = own ?? data.captions.hero;
   const alsoWhen = intent?.alsoWhen;
+  // A chat with a question card: its lazy player (question-chat-lazy.ts), the chunk the home player also uses.
+  const Story = chat.trunk ? questionChat() : LiveChat;
 
   return (
-    <LiveChat
+    <Story
       key={at.key}
       chats={chats}
       {...(runs ? { runs } : {})}
@@ -155,6 +171,7 @@ function PlayerChat({
       intentLabels={data.intentLabels}
       {...(alsoWhen ? { resultNote: { label: data.labels.alsoWhen, text: alsoWhen } } : {})}
       resultPace={PLAYER_RESULT_PACE}
+      otherTitle={data.caption}
       host={host}
     />
   );
@@ -249,7 +266,9 @@ export function ConstellationPlayer({
           <div className="cxp__frame">
             <div className="lv-demo">
               {ready ? (
-                <PlayerChat data={data} loaded={ready} at={at} host={host} />
+                <Suspense fallback={<p className="cxp__loading">{data.labels.loading}</p>}>
+                  <PlayerChat data={data} loaded={ready} at={at} host={host} />
+                </Suspense>
               ) : (
                 <p className="cxp__loading">{data.labels.loading}</p>
               )}

@@ -3,7 +3,8 @@
  * one player (HomeChatPlayer.tsx) takes it. A chat with a large run picture (home-acts.ts PICTURE_ACTS: the fork's
  * browser windows, the backup's proofs, the move's cutover) is told by TabChatDemo.tsx; any other chat is told as
  * a story by LiveChatDemo.tsx (its run under the first command row when the site draws its family, its own cues
- * and notes when it has them, the plain ask, run, see, answer captions otherwise).
+ * and notes when it has them, the plain ask, run, see, answer captions otherwise), or by QuestionChat.tsx when it
+ * asks a question card (every answer's runs, captions, cues and summary card).
  *
  * Also collects the families the chats play, so the page passes only their console strings. The fixtures are
  * synthetic: the caption under every chat says the run is an illustration with made-up names and timings.
@@ -14,6 +15,9 @@ import type { ReplayFamily } from './family-replay-data';
 import { forkCaptionsOf, forkWindowsLabelsOf } from './fork-windows';
 import type { PlayerChat } from './HomeChatPlayer';
 import { PICTURE_ACTS } from './home-acts';
+import type { ChatNotes } from './LiveChatDemo';
+import { pathCuesOf, storyOf } from './question-captions';
+import { defaultBranchOf } from './question-path';
 import { replayRun } from './replay-props';
 import {
   BACKUP_PROOF_TEXT,
@@ -23,6 +27,7 @@ import {
   plainStepsOf,
   SHOWN_STEPS,
   STORY_CAPTIONS,
+  type StepCaptions,
   TAB_HINTS,
   type TabSet,
 } from './step-captions';
@@ -51,6 +56,45 @@ function pictureExtras(set: TabSet, t: Translate) {
     ...(captionMs ? { captionMs } : {}),
     ...(proofs ? { proofs } : {}),
   };
+}
+
+/** Each answer's captions as strings of the chat's caption set, by branch id (question-captions.ts). */
+function pathStringsOf(
+  chat: SampleChat,
+  own: StepCaptions
+): Record<string, { items: string[]; cues: number[] }> | undefined {
+  const cues = pathCuesOf(chat);
+  if (!cues) return undefined;
+  const strings = Object.entries(cues).map(([branch, p]) => [
+    branch,
+    { items: p.items.map((i) => own.items[i] ?? ''), cues: p.cues },
+  ]);
+  return Object.fromEntries(strings);
+}
+
+/**
+ * A story's captions: its own set and cues, else the plain ask, run, see, answer; a chat with a question card opens
+ * on its default answer's captions and carries every answer's (`paths`).
+ */
+function storyCaptionsOf(chat: SampleChat, t: Translate) {
+  const story = storyOf(chat) ?? STORY_CAPTIONS[chat.id];
+  const own = captionsOf(t, story ? story.set : 'hero');
+  const paths = pathStringsOf(chat, own);
+  const opening = paths?.[defaultBranchOf(chat) ?? ''];
+  return {
+    captions: opening ? { ...own, items: opening.items } : own,
+    cues: story?.cues,
+    paths,
+  };
+}
+
+/** A chat's notes: its own and its answers' (`<chat id>/<branch id>`); undefined with none. */
+function notesOfChat(
+  notes: Record<string, ChatNotes>,
+  id: string
+): Record<string, ChatNotes> | undefined {
+  const mine = Object.entries(notes).filter(([key]) => key === id || key.startsWith(`${id}/`));
+  return mine.length > 0 ? Object.fromEntries(mine) : undefined;
 }
 
 /** The chats for the player, and the families whose console strings the page must pass. */
@@ -87,21 +131,25 @@ export function playerChatsOf(
     };
   }
 
-  /** A chat told as a story: its run under the first row, its own cues and summary card when it has them. */
+  /**
+   * A chat told as a story: its run under the first row, its own cues and summary card when it has them. A chat
+   * with a question card carries every answer's captions and cues (question-captions.ts) and opens on its default
+   * answer's; its runs and notes cover every answer (`<chat id>/<branch id>`).
+   */
   function storyChat(chat: SampleChat): PlayerChat {
-    const story = STORY_CAPTIONS[chat.id];
-    const live = [liveChatOf(chat)];
+    const { captions, cues, paths } = storyCaptionsOf(chat, t);
+    const live = [{ ...liveChatOf(chat), ...(paths ? { paths } : {}) }];
     const { runs, families: used } = chatRunsOf(live, catalog);
     for (const family of used) families.add(family);
-    const notes = chatNotesOf(t);
+    const notes = notesOfChat(chatNotesOf(t), chat.id);
     return {
       kind: 'story',
       chatId: chat.id,
       chats: live,
       runs,
-      captions: captionsOf(t, story ? story.set : 'hero'),
-      ...(story ? { cues: story.cues } : {}),
-      ...(notes[chat.id] ? { notes: { [chat.id]: notes[chat.id] } } : {}),
+      captions,
+      ...(cues ? { cues } : {}),
+      ...(notes ? { notes } : {}),
     };
   }
 

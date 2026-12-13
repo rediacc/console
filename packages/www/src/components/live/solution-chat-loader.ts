@@ -14,7 +14,7 @@
  */
 import type { AiMessageBody } from '@rediacc/shared/ai/seal';
 import type { WireEvent } from '@rediacc/shared/cli-contract/wire';
-import type { ChatIntent, SampleFamily } from '../../data/sample-chats';
+import type { ChatBranch, ChatIntent, SampleFamily, TypedOrder } from '../../data/sample-chats';
 import type { ChatRun } from './ChatRunReplay';
 import { omitRunData, RUN_DATA_OMIT, runDataOf, SCENARIO } from './chat-run-data';
 
@@ -31,6 +31,9 @@ import {
   stepNamesOf,
 } from './family-replay-data';
 import type { LiveChat } from './LiveChatDemo';
+import { familyRunOf, pictureRunOf } from './picture-run';
+import { type PathCues, pathCuesOf, storyOf } from './question-captions';
+import type { CaptionSet } from './step-captions';
 
 /** Lazy glob loaders by path (`import.meta.glob` without `eager`). */
 export interface Loaders<T> {
@@ -44,6 +47,10 @@ export interface ChatFile {
   fixture: string | null;
   intent?: ChatIntent;
   messages: AiMessageBody[];
+  /** A question card (src/data/sample-chats index.ts): the trunk and one branch per answer. */
+  trunk?: AiMessageBody[];
+  branches?: Record<string, ChatBranch>;
+  typedOrder?: TypedOrder;
 }
 
 /** A solution page's chat that reuses a chat of the parent folder. */
@@ -64,11 +71,19 @@ interface JsonFixture {
   events?: WireEvent[] | Record<string, WireEvent[]>;
 }
 
-/** What the player plays for one solution: the chat (its intent the page's own) and its run, when drawn. */
+/**
+ * What the player plays for one solution: the chat (its intent the page's own) and its run, when drawn. A chat
+ * with a question card also carries its trunk's and its answers' runs (`runs`, keyed `<chat id>` and
+ * `<chat id>/<branch id>`), its caption set with its default answer's cues (`story`) and every answer's captions
+ * as indices into that set (`paths`, question-captions.ts).
+ */
 export interface SolutionChat {
   slug: string;
   chat: LiveChat;
   run?: ChatRun;
+  runs?: Record<string, ChatRun>;
+  story?: { set: CaptionSet; cues: readonly number[] };
+  paths?: Record<string, PathCues>;
 }
 
 const SOLUTION_FILES: Loaders<ChatFile | ChatRefFile> = import.meta.glob<ChatFile | ChatRefFile>(
@@ -115,33 +130,46 @@ function framesScenarios(mod: FixtureModule): Record<string, WireEvent[]> {
   return out;
 }
 
+/** A family's fixture file's scenarios, or undefined when the file is missing. */
+async function fixtureScenariosOf(
+  fixtures: Loaders<FixtureModule>,
+  family: ReplayFamily,
+  file: string
+): Promise<Record<string, WireEvent[]> | undefined> {
+  const load =
+    loaderOf(fixtures, `/${family}/${file}.json`) ?? loaderOf(fixtures, `/${family}/${file}.ts`);
+  return load ? scenariosOf(await load()) : undefined;
+}
+
 /**
- * The run a chat plays under its first command row: its fixture's scenario with the chat's invented names, paced
- * to about 2.2 s like the hero chats' runs, named from the chat's own command (chat-run-data.ts runDataOf), (chat-stage-data.ts chatRunsOf). Undefined for a family the site does
- * not draw, a chat with no family, or a fixture that is missing (the row then draws alone).
+ * The run a chat plays under the row of its family (picture-run.ts; `at`), else its first command row: its fixture's
+ * scenario with the chat's invented names, paced to about 2.2 s like the hero chats' runs (chat-stage-data.ts
+ * chatRunsOf), named from that row's command (chat-run-data.ts runDataOf). Undefined for a family the site does not
+ * draw, a chat with no family, or a fixture that is missing (the row then draws alone).
  */
 export async function runOf(
   chat: Pick<ChatFile, 'id' | 'family' | 'fixture' | 'messages'>,
   stepLabels: Readonly<Record<string, unknown>>,
-  fixtures: Loaders<FixtureModule> = FIXTURE_FILES
+  fixtures: Loaders<FixtureModule> = FIXTURE_FILES,
+  { scenario, only = false }: { scenario?: string; only?: boolean } = {}
 ): Promise<ChatRun | undefined> {
   if (!isReplayFamily(chat.family)) return undefined;
+  // The row it plays under (picture-run.ts); `only`: a trunk shows a picture only under a row of its own family.
+  const at = (only ? familyRunOf : pictureRunOf)(chat.messages, chat.family);
+  if (only && !at) return undefined;
   const family: ReplayFamily = chat.family;
-  const file = fixtureFileOf(chat.fixture);
-  const load =
-    loaderOf(fixtures, `/${family}/${file}.json`) ?? loaderOf(fixtures, `/${family}/${file}.ts`);
-  if (!load) return undefined;
-  const scenarios = scenariosOf(await load());
+  const scenarios = await fixtureScenariosOf(fixtures, family, fixtureFileOf(chat.fixture));
+  if (!scenarios) return undefined;
   const names = Object.keys(scenarios);
   const picked = pickScenario(
     names,
-    SCENARIO[chat.id] ?? 'succeeded',
+    scenario ?? SCENARIO[chat.id] ?? 'succeeded',
     (s) => (scenarios[s]?.length ?? 0) > 0
   );
   if (!picked) return undefined;
   const raw = scenarios[picked] ?? [];
   const events = omitRunData(
-    inventRunData(raw, runDataOf(chat, raw)),
+    inventRunData(raw, runDataOf(chat, raw, at)),
     RUN_DATA_OMIT[chat.id] ?? []
   );
   return {
@@ -149,19 +177,56 @@ export async function runOf(
     events,
     stepMs: paceOf(events.length, 2200, 120, 500),
     stepLabels: pickStepLabels(stepLabels, stepNamesOf(events)),
+    ...(at ? { at: at.toolCallId } : {}),
   };
+}
+
+/** A chat with a question card: its trunk's run (only under a row of the chat's family) and each answer's. */
+async function cardRunsOf(
+  chat: ChatFile,
+  stepLabels: Readonly<Record<string, unknown>>,
+  fixtures: Loaders<FixtureModule> | undefined
+): Promise<Record<string, ChatRun>> {
+  const out: Record<string, ChatRun> = {};
+  const trunk = await runOf({ ...chat, messages: chat.trunk ?? [] }, stepLabels, fixtures, {
+    only: true,
+  });
+  if (trunk) out[chat.id] = trunk;
+  for (const [branch, b] of Object.entries(chat.branches ?? {})) {
+    const source = { id: chat.id, family: b.family, fixture: b.fixture, messages: b.messages };
+    const run = await runOf(source, stepLabels, fixtures, { scenario: 'succeeded' });
+    if (run) out[`${chat.id}/${branch}`] = run;
+  }
+  return out;
 }
 
 /** A chat file as the player takes it, with the page's own intent when the file is a ref. */
 function liveChatOf(file: ChatFile, intent: ChatIntent | undefined): LiveChat {
   const shown = intent ?? file.intent;
+  const card = file.trunk && file.branches ? { trunk: file.trunk, branches: file.branches } : {};
   return {
     id: file.id,
     family: file.family,
     fixture: file.fixture,
     messages: file.messages,
     ...(shown ? { intent: shown } : {}),
+    ...card,
+    ...(file.typedOrder ? { typedOrder: file.typedOrder } : {}),
   };
+}
+
+/** A solution's chat file, and the page's own intent when the file is a ref to a shared chat. */
+async function chatFileOf(
+  slug: string,
+  files: { solutions?: Loaders<ChatFile | ChatRefFile>; shared?: Loaders<ChatFile> }
+): Promise<{ chat: ChatFile; intent?: ChatIntent }> {
+  const load = loaderOf(files.solutions ?? SOLUTION_FILES, `/${slug}.json`);
+  if (!load) throw new Error(`No solution chat ${slug}`);
+  const file = await load();
+  if (!isRef(file)) return { chat: file };
+  const shared = loaderOf(files.shared ?? SHARED_FILES, `/${file.ref}.json`);
+  if (!shared) throw new Error(`No sample chat ${file.ref} for ${slug}`);
+  return { chat: await shared(), intent: file.intent };
 }
 
 /**
@@ -177,17 +242,14 @@ export async function loadSolutionChat(
     fixtures?: Loaders<FixtureModule>;
   } = {}
 ): Promise<SolutionChat> {
-  const load = loaderOf(files.solutions ?? SOLUTION_FILES, `/${slug}.json`);
-  if (!load) throw new Error(`No solution chat ${slug}`);
-  const file = await load();
-  let chat: ChatFile;
-  let intent: ChatIntent | undefined;
-  if (isRef(file)) {
-    const shared = loaderOf(files.shared ?? SHARED_FILES, `/${file.ref}.json`);
-    if (!shared) throw new Error(`No sample chat ${file.ref} for ${slug}`);
-    chat = await shared();
-    intent = file.intent;
-  } else chat = file;
+  const { chat, intent } = await chatFileOf(slug, files);
+  const live = liveChatOf(chat, intent);
+  if (live.trunk) {
+    const story = storyOf(live);
+    const paths = pathCuesOf(live);
+    const runs = await cardRunsOf(chat, stepLabels, files.fixtures);
+    return { slug, chat: live, runs, ...(story ? { story } : {}), ...(paths ? { paths } : {}) };
+  }
   const run = await runOf(chat, stepLabels, files.fixtures);
-  return { slug, chat: liveChatOf(chat, intent), ...(run ? { run } : {}) };
+  return { slug, chat: live, ...(run ? { run } : {}) };
 }

@@ -32,6 +32,11 @@ export interface ChatFrame {
   held?: boolean;
   approval?: boolean;
   resolved?: boolean;
+  /**
+   * A beat that waits on the person, not on a turn: it shows this many milliseconds, never cut by the tour's pace,
+   * and no turn runs meanwhile (the question card's asking and picking frames, question-path.ts).
+   */
+  ms?: number;
 }
 
 /** What the timeline plays: each chat's frames, each chat's question, and the mode. */
@@ -417,7 +422,7 @@ function revealDelay(state: LiveState, plan: LivePlan): number {
     const hold = plan.story ? ms : clamp(ms, TOUR_PACE.holdMin, TOUR_PACE.holdMax);
     return finalHoldOf(hold, hasIntent(plan, state.chat), resultMsAt(plan, state.chat));
   }
-  if (plan.story || chat[state.n]?.approval) return ms;
+  if (plan.story || chat[state.n]?.approval || chat[state.n]?.ms) return ms;
   return Math.min(ms, TOUR_PACE.stepMax);
 }
 
@@ -431,6 +436,7 @@ function storyDelay(state: LiveState, plan: LivePlan, chat: readonly ChatFrame[]
   }
   if (state.n === 0) return plan.story ? LIVE_TIMING.start : LIVE_TIMING.think;
   const frame = chat[state.n];
+  if (frame?.ms) return frame.ms;
   if (frame?.approval) return LIVE_TIMING.approval;
   if (frame?.resolved) return LIVE_TIMING.succeeded;
   if (frame?.held) return LIVE_TIMING.waiting;
@@ -474,7 +480,7 @@ export function viewOf(state: LiveState, plan: LivePlan): LiveView {
   return {
     value: '',
     messages: frame?.messages ?? [],
-    running: state.phase === 'reveal' && !isHolding(state, plan),
+    running: state.phase === 'reveal' && !isHolding(state, plan) && !frame?.ms,
     approval: Boolean(frame?.approval),
     fading: state.phase === 'fade',
     unlock: null,

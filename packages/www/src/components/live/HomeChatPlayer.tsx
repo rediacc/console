@@ -10,17 +10,27 @@
  *
  * A solution page's hero (SolutionChatStage.astro) plays one chat with it: the chat loops, and the step control
  * shows the step count instead of "Chat 1 of 1".
+ *
+ * A story chat with a question card is told by QuestionChat.tsx, a lazy chunk fetched when such a chat is shown or
+ * is next (question-chat-lazy.ts; held statically on the server, so the server HTML is complete and hydration keeps
+ * it until the chunk arrives).
  */
 import { UiI18nProvider, type UiResources } from '@rediacc/account-ui/i18n';
 import { useReducedMotion } from '@rediacc/account-ui/run-animations/useReducedMotion';
 import { UiRoot } from '@rediacc/account-ui/UiRoot';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ChatRun } from './ChatRunReplay';
 import type { ChatHost } from './chat-host';
 import { useChatSwitch } from './chat-switch';
 import { afterEnd, FIRST_AT, type PlayerAt, pastEdge, pickedAt } from './home-acts';
 import type { IntentLabels } from './intent';
-import { type ChatNotes, LiveChat, type LiveChat as LiveChatData } from './LiveChatDemo';
+import {
+  type ChatNotes,
+  LiveChat,
+  type LiveChat as LiveChatData,
+  preloadQuestionChat,
+  questionChat,
+} from './LiveChatDemo';
 import { preloadFamilies } from './replay-families';
 import { fill, type StepCaptions } from './step-captions';
 import { TabChat, type TabChatProps } from './TabChatDemo';
@@ -47,6 +57,10 @@ export interface StoryChat {
 
 export type PlayerChat = PictureChat | StoryChat;
 
+/** Whether a chat asks a question card (told by QuestionChat.tsx, a lazy chunk). */
+const asks = (chat: PlayerChat | undefined) =>
+  chat?.kind === 'story' && chat.chats.some((c) => c.trunk);
+
 /** The run animation families a chat plays (its picture's, or each run's under its command rows). */
 function familiesOf(chat: PlayerChat | undefined) {
   if (!chat) return [];
@@ -67,6 +81,8 @@ export interface HomeChatPlayerProps {
   chatCount: string;
   intentLabels: IntentLabels;
   passkey: { sheet: string; note: string; accepted: string };
+  /** The question card's "Something else" tooltip where the demo cannot type (step-captions.ts QUESTION_TEXT). */
+  otherTitle: string;
 }
 
 export default function HomeChatPlayer({
@@ -78,6 +94,7 @@ export default function HomeChatPlayer({
   chatCount,
   intentLabels,
   passkey,
+  otherTitle,
 }: HomeChatPlayerProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
@@ -114,9 +131,13 @@ export default function HomeChatPlayer({
   };
   const chat = chats[at.index];
   // The shown chat's families and the next one's: each family but the fork's is its own chunk (replay-families.ts).
+  // A chat with a question card loads its player the same way.
   useEffect(() => {
-    preloadFamilies([...familiesOf(chats[at.index]), ...familiesOf(chats[(at.index + 1) % total])]);
+    const next = chats[(at.index + 1) % total];
+    preloadFamilies([...familiesOf(chats[at.index]), ...familiesOf(next)]);
+    if (asks(chats[at.index]) || asks(next)) preloadQuestionChat();
   }, [chats, at.index, total]);
+  const Story = asks(chat) ? questionChat() : LiveChat;
 
   return (
     <UiRoot className="lv-demo">
@@ -134,22 +155,25 @@ export default function HomeChatPlayer({
             />
           )}
           {chat?.kind === 'story' && (
-            <LiveChat
-              key={at.key}
-              chats={chat.chats}
-              runs={chat.runs}
-              story
-              captions={chat.captions}
-              {...(chat.cues ? { cues: chat.cues } : {})}
-              notes={chat.notes}
-              placeholder={placeholder}
-              caption={caption}
-              passkeySheet={passkey.sheet}
-              passkeyNote={passkey.note}
-              passkeyAccepted={passkey.accepted}
-              intentLabels={intentLabels}
-              host={host}
-            />
+            <Suspense fallback={null}>
+              <Story
+                key={at.key}
+                chats={chat.chats}
+                runs={chat.runs}
+                story
+                captions={chat.captions}
+                {...(chat.cues ? { cues: chat.cues } : {})}
+                notes={chat.notes}
+                placeholder={placeholder}
+                caption={caption}
+                passkeySheet={passkey.sheet}
+                passkeyNote={passkey.note}
+                passkeyAccepted={passkey.accepted}
+                intentLabels={intentLabels}
+                otherTitle={otherTitle}
+                host={host}
+              />
+            </Suspense>
           )}
         </div>
       </UiI18nProvider>

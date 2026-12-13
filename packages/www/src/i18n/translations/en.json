@@ -8778,13 +8778,27 @@
         "signs": "Passkey signs exactly one command",
         "copyClean": "Copy checked: not exposed",
         "snapshot": "Snapshot before touching production",
-        "fixed": "Production fixed and checked again"
+        "fixed": "Production fixed and checked again",
+        "asks": "Asks before it changes anything",
+        "paused": "Shop paused behind a maintenance page",
+        "promoted": "Fixed copy live, orders open again",
+        "switched": "Visitors now reach the fixed copy",
+        "reported": "Only reported, nothing changed"
       },
       "forkWindows": {
         "address": "Fork live at its own address",
         "upgrade": "Upgrade only the copy",
         "serving": "Production keeps serving",
         "blocked": "Copies can't email or charge"
+      },
+      "question": {
+        "asks": "Asks before it changes anything",
+        "status": "Reads each repo's newest backup",
+        "snapshot": "Backs up mail, changed cells only",
+        "verify": "Reads snapshots back to verify them",
+        "moveSnap": "Read-only snapshot before the move",
+        "moving": "Copies data while mail keeps running",
+        "checkTarget": "Checks the target machine, moves nothing"
       }
     },
     "passkey": {
@@ -8852,7 +8866,10 @@
         "title": "Summary",
         "exposed": "Was exposed: RDC-2026-0001 (known exploited, critical)",
         "fixed": "Fixed: image v2.4 → v2.4.1",
-        "recheck": "Re-check: not exposed"
+        "recheck": "Re-check: not exposed",
+        "promoted": "Fixed: the fixed copy now serves as billing-api",
+        "switched": "Visitors moved to the fixed copy (v2.4.1)",
+        "unchanged": "Changed: nothing, as asked"
       }
     },
     "stage": {
@@ -8869,6 +8886,9 @@
       "close": "Close the chat",
       "replay": "Replay",
       "loading": "Loading the chat"
+    },
+    "question": {
+      "otherDemo": "In this demo, pick one of the options above"
     }
   },
   "aiPage": {

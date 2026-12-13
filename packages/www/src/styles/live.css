@@ -348,6 +348,46 @@
   }
 }
 
+/*
+ * The question card (QuestionChat.tsx): the portal's card (@rediacc/account-ui QuestionCardView) docked above the
+ * chat bar while the reply asks, as the portal's ConversationView docks it. It rises in, and the passkey moment's
+ * pointer (.lv-moment) glides over it when nobody picks. Skip and close are left out: the demo has no path for
+ * them. The card keeps to 60% of the chat's height (72% on a phone, where it matters more than the history above
+ * it) and scrolls inside past that.
+ */
+.lv-ask {
+  position: relative;
+  flex: none;
+  max-height: 60%;
+  padding-top: var(--space-3);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  animation: lv-rise 250ms ease-out;
+}
+
+.lv-ask [data-testid='ai-question-skip'],
+.lv-ask [data-testid='ai-question-close'] {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .lv-ask {
+    max-height: 72%;
+    padding-top: var(--space-2);
+  }
+}
+
+/* The constellation's frame is a fixed 600px with its own lines under the bar: the card keeps to half of it. */
+.cxp .lv-ask {
+  max-height: 48%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lv-ask {
+    animation: none;
+  }
+}
+
 /* Under reduced motion: one line under a chat that held a call for a passkey, in place of the moment. */
 .lv-demo__note {
   flex: none;

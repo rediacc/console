@@ -32,7 +32,14 @@ describe('loadSolutionChat (the real files)', () => {
     expect(loaded.chat.messages[0]?.role).toBe('user');
     expect(loaded.chat.intent?.worry).toBeTruthy();
     expect(loaded.chat.intent?.alsoWhen).toBeTruthy();
-    if (isReplayFamily(loaded.chat.family)) {
+    if (loaded.chat.trunk) {
+      // A chat with a question card: each answer's run and captions (asserted below), no single run.
+      expect(loaded.run).toBeUndefined();
+      const byName = (a: string, b: string) => a.localeCompare(b);
+      expect(Object.keys(loaded.paths ?? {}).sort(byName)).toEqual(
+        Object.keys(loaded.chat.branches ?? {}).sort(byName)
+      );
+    } else if (isReplayFamily(loaded.chat.family)) {
       expect(loaded.run?.family).toBe(loaded.chat.family);
       expect(loaded.run?.events.length).toBeGreaterThan(1);
       expect(loaded.run?.stepMs).toBeGreaterThanOrEqual(120);
@@ -69,6 +76,30 @@ describe('loadSolutionChat (the real files)', () => {
     expect(keys).not.toContain('bytes');
     expect(keys).not.toContain('downtimeMs');
     expect(keys).toEqual(expect.arrayContaining(['repo', 'source', 'target']));
+  });
+
+  it('a ref to a chat with a question card carries its trunk, its answers, their runs and captions', async () => {
+    const cve = await loadSolutionChat('vulnerability-management', LABELS);
+    expect(cve.chat.id).toBe('fix-a-cve');
+    expect(cve.story?.set).toBe('ai');
+    // The trunk's check row plays its health picture; each answer that runs a drawn family plays its own.
+    expect(cve.runs?.['fix-a-cve']).toMatchObject({ family: 'health-check', at: 'c1' });
+    expect(cve.runs?.['fix-a-cve/copy-first']).toMatchObject({ family: 'health-check', at: 'c3' });
+    // Traffic is not a family the site draws (family-replay-data.ts), and the report runs nothing.
+    expect(cve.runs?.['fix-a-cve/pause-and-switch']).toBeUndefined();
+    expect(cve.runs?.['fix-a-cve/switch-now']).toBeUndefined();
+    expect(cve.runs?.['fix-a-cve/report']).toBeUndefined();
+    expect(cve.paths?.report?.cues).toEqual([1, 2, 5]);
+    // The move draws its transfer picture under the move, after the snapshot fork.
+    const move = await loadSolutionChat('vendor-lock-in', LABELS);
+    expect(move.runs?.['move-a-repo']).toBeUndefined();
+    expect(move.runs?.['move-a-repo/snapshot-first']).toMatchObject({
+      family: 'transfer',
+      at: 'c2',
+    });
+    const names = JSON.stringify(move.runs?.['move-a-repo/snapshot-first']?.events);
+    expect(names).toContain('{source}');
+    expect(names).toContain('{target}');
   });
 
   it('labels the run steps from the page strings', async () => {

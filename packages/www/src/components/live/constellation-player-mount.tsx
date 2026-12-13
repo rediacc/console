@@ -17,6 +17,7 @@ import {
   type PlayerPageData,
   type PlayerSolution,
 } from './ConstellationPlayer';
+import { preloadQuestionChat } from './LiveChatDemo';
 import { preloadFamilies } from './replay-families';
 
 export interface MountedPlayer {
@@ -50,7 +51,10 @@ export function mountPlayer(
 
   return {
     show(solution) {
-      preloadFamilies([data.chats[solution.slug]?.run?.family]);
+      const loaded = data.chats[solution.slug];
+      // A chat with a question card: every answer's picture and the card's player (question-chat-lazy.ts).
+      preloadFamilies([loaded?.run, ...Object.values(loaded?.runs ?? {})].map((r) => r?.family));
+      if (loaded?.chat.trunk) preloadQuestionChat();
       // Synchronous, so the caller can move focus to the heading right after.
       flushSync(() => render(solution));
     },

@@ -9,9 +9,11 @@
 import type { WireEvent } from '@rediacc/shared/cli-contract/wire';
 
 /**
- * The families the website draws. Each has its component in replay-families.ts, and every one ships in the hero
- * player's first JavaScript, so a family is listed only while a sample chat plays it (lifecycle and traffic, 5 KB,
- * left on 2026-12-13 when no chat did; the sample chat tests fail on a chat whose family is not listed).
+ * The families the website draws. Each has its component in replay-families.ts, and each one's loader ships in the
+ * hero player's first JavaScript, so a family is listed only while a sample chat plays it (lifecycle and traffic, 5
+ * KB, left on 2026-12-13 when no chat did; the sample chat tests fail on a chat whose family is not listed). The
+ * vulnerability chat's answers that promote or switch to the fixed copy name traffic and draw no picture: adding it
+ * back cost 432 B of that first JavaScript (check:ci-client-bundle-budget, 2026-12-13), more than its margin.
  */
 export const REPLAY_FAMILIES = [
   'cow-clone',
