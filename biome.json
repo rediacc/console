@@ -210,7 +210,6 @@
         "!private/account/web/src/components/AttestationModal.tsx",
         "!private/account/web/src/components/EligibilityCard.tsx",
         "!private/account/web/src/components/ai/chat/ConversationView.tsx",
-        "!private/account/web/src/components/ai/chat/ModelPicker.tsx",
         "!private/account/web/src/components/ai/chat/ShareDialog.tsx",
         "!private/account/web/src/components/ai/speech/SpeechInput.tsx",
         "!private/account/web/src/components/ai/unattended/UnattendedWindowOption.tsx",

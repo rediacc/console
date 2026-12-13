@@ -534,11 +534,6 @@
     },
     {
       "plugin": "no-raw-select",
-      "file": "private/account/web/src/components/ai/chat/ModelPicker.tsx",
-      "reason": "BLOCKER: still renders a raw <select> (seeded 2026-12-11). PLAN-chat-surface.md migrates it (taken out of PLAN-settings-ui-migration.md SU-ME by the 2026-12-06 correction) and deletes this entry with its biome.json exclusion."
-    },
-    {
-      "plugin": "no-raw-select",
       "file": "private/account/web/src/components/ai/chat/ShareDialog.tsx",
       "reason": "BLOCKER: still renders a raw <select> (seeded 2026-12-11). PLAN-chat-surface.md migrates it (taken out of PLAN-settings-ui-migration.md SU-ME by the 2026-12-06 correction) and deletes this entry with its biome.json exclusion."
     },
