@@ -235,6 +235,15 @@ def test_the_real_private_projects_are_found_when_checked_out() -> None:
     assert "private/account/web" in found
 
 
+def test_the_real_ai_lab_project_is_found_and_judged_when_checked_out() -> None:
+    """The ai-lab submodule's own npm project is in the derived list, and its `.npmrc` goes through the same findings as account's, so a weakened file there turns the gate red."""
+    root = paths.repo_root()
+    if not (root / "private" / "ai-lab" / "package-lock.json").is_file():
+        pytest.skip("private/ai-lab is not checked out")
+    assert "private/ai-lab" in npmrc.private_project_dirs(root)
+    assert npmrc.project_findings(root, "private/ai-lab") == []
+
+
 def _seed_tree_file(root: pathlib.Path, rel: str, body: str) -> None:
     target = root / rel
     target.parent.mkdir(parents=True, exist_ok=True)

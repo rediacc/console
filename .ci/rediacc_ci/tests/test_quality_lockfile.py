@@ -81,6 +81,14 @@ def test_the_real_tree_installs_the_pin_everywhere() -> None:
     assert lf.ci_npm_findings(root, lf.npm_pin(root)) == []
 
 
+def test_the_real_ai_lab_lockfile_is_discovered_when_checked_out() -> None:
+    """ai-lab's lockfile is walked like account's, so its canonical form and install pin are judged."""
+    root = paths.repo_root()
+    if not (root / "private" / "ai-lab" / "package-lock.json").is_file():
+        pytest.skip("private/ai-lab is not checked out")
+    assert "private/ai-lab/package-lock.json" in lf.discover(root)
+
+
 def test_a_bare_setup_node_step_is_a_finding(tmp_path: pathlib.Path) -> None:
     """The planted defect property D exists for: a workflow step that would install with Node's bundled npm 10."""
     lf.scaffold(tmp_path)
