@@ -30,6 +30,7 @@ import {
   releaseLock,
   resolveBase,
   runBounded,
+  runHookScripts,
   runPytest,
   secureLockDir,
   siblingTest,
@@ -1071,6 +1072,31 @@ try {
     );
   } finally {
     fs.rmSync(ioRoot, { recursive: true, force: true });
+  }
+}
+
+{
+  // Review 463aba8b.1: a root with no toolchain python refuses the script step; it never falls back to this checkout's python.
+  const bare = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-hook-python-'));
+  try {
+    let ran = 0;
+    const fakeRun = (() => {
+      ran++;
+      return { rc: 0, timedOut: false };
+    }) as unknown as typeof runBounded;
+    const r = runHookScripts(
+      ['.claude/hooks/test-x.py'],
+      Date.now() + 60_000,
+      bare,
+      undefined,
+      fakeRun
+    );
+    check(
+      'hook scripts: a root with no repo python is refused (rc 1), never run under this checkout python',
+      r.rc === 1 && ran === 0 && /no repo python/.test(r.note ?? '')
+    );
+  } finally {
+    fs.rmSync(bare, { recursive: true, force: true });
   }
 }
 
