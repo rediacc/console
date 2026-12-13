@@ -1,5 +1,5 @@
 /**
- * Server side only (Astro frontmatter of LiveChatStage.astro and HomeChatStage.astro): what the chat islands
+ * Server side only (Astro frontmatter of HomeChatStage.astro and SolutionChatStage.astro): what the chat islands
  * need of the sample chats, resolved once. Never import this from an island: replay-props.ts reads the shared
  * package's fixtures.
  */

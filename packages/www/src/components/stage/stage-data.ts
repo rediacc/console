@@ -19,8 +19,8 @@ export const statusRows = [
 
 /**
  * The portal shell's sidebar recents (ProductStage.astro): each one a sample chat a visitor can pick. The /ai
- * hero plays HERO_RECENTS' chats in turn; the home hero's one player plays HOME_RECENTS' (in
- * src/data/sample-chats HOME_CHAT_IDS order, a test keeps them equal). Keys `visual.shell.recents.<key>`;
+ * hero's player plays AI_RECENTS' chats in turn, the home hero's player HOME_RECENTS' (in src/data/sample-chats
+ * AI_CHAT_IDS and HOME_CHAT_IDS order; a test keeps them equal). Keys `visual.shell.recents.<key>`;
  * `{targetCity}` follows the move chat's drawn pair (live/regions.ts).
  */
 /** One recent: its key under `visual.shell.recents`, the English fallback and the sample chat it plays. */
@@ -30,11 +30,10 @@ export interface StageRecent {
   readonly chat: string;
 }
 
-export const HERO_RECENTS = [
-  { key: 'fork', en: 'Copy billing-api for an upgrade test', chat: 'fork-a-repo' },
-  { key: 'backups', en: "Are last night's backups OK?", chat: 'check-backups' },
-  { key: 'move', en: 'Move mail to {targetCity}', chat: 'move-a-repo' },
+export const AI_RECENTS = [
   { key: 'cve', en: 'Known exploited vulnerabilities on Frankfurt', chat: 'fix-a-cve' },
+  { key: 'backups', en: "Are last night's backups OK?", chat: 'check-backups' },
+  { key: 'fork', en: 'Copy billing-api for an upgrade test', chat: 'fork-a-repo' },
 ] as const;
 
 export const HOME_RECENTS = [

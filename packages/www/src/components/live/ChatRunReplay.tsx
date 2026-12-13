@@ -15,7 +15,7 @@ import { FamilyFrame } from './FamilyFrame';
 import type { ReplayFamily } from './family-replay-data';
 import { useRunningMark } from './running-mark';
 
-/** One chat's run, resolved by the page (LiveChatStage.astro). */
+/** One chat's run, resolved by the page (player-chats.ts, chat-stage-data.ts chatRunsOf). */
 export interface ChatRun {
   family: ReplayFamily;
   events: readonly WireEvent[];

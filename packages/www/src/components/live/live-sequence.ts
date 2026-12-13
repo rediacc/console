@@ -104,7 +104,7 @@ export const LIVE_READING = {
   perWord: 280,
   /**
    * Per newly shown command row, read as a unit with the run picture under it: the picture plays in about 2.2 s
-   * (LiveChatStage.astro) and settles 1.2 s later (the families' SETTLE_MS), and the sentence after the row
+   * (chat-stage-data.ts chatRunsOf) and settles 1.2 s later (the families' SETTLE_MS), and the sentence after the row
    * waits until it has settled (blind panel round 0: the answer showed while the picture still ran).
    */
   perRow: 3500,

@@ -7,7 +7,7 @@
  *
  * The sidebar is mostly a picture: the organization, New chat, Search, the console nav and the user are hidden
  * from assistive technology and inert, since they lead nowhere. Its Recents are real: a labelled list of buttons,
- * one per sample chat (stage-data.ts HERO_RECENTS, or HOME_RECENTS with `recents="home"`), that switch the chat the
+ * one per sample chat (stage-data.ts AI_RECENTS, or HOME_RECENTS with `recents="home"`), that switch the chat the
  * stage plays (operator addition, round 3). A recent starts its chat in the island (the `lv:select-chat` window
  * event, live/chat-events.ts); the island reports the chat it shows (`lv:chat-shown`) and the recent is marked
  * current. Below 900px the sidebar is hidden; the same recents show as a row of chips above the frame.
@@ -22,7 +22,7 @@
  * regions).
  *
  * Two modes:
- *   - live (default): renders the default slot (LiveChatStage, HomeChatStage).
+ *   - live (default): renders the default slot (HomeChatStage, SolutionChatStage).
  *   - `placeholder`: renders the named slot `placeholder` if given, otherwise a static stand-in: a prompt, a
  *     run card for an invented `rdc machine status fra-1 --repositories` result, and a chat bar picture.
  *
@@ -37,7 +37,7 @@ import { createTranslator } from '../../i18n/utils';
 import type { Language } from '../../i18n/types';
 import { FIXED_PAIR, fillRegions, hasRegions } from '../live/regions';
 import {
-  HERO_RECENTS,
+  AI_RECENTS,
   HOME_RECENTS,
   type StageRecent,
   statusColumns,
@@ -56,10 +56,10 @@ interface Props {
   id?: string;
   class?: string;
   /**
-   * Which sample chats the recents switch: the /ai hero's four (default), the home player's, or a page's own
+   * Which sample chats the recents switch: the /ai hero's (default), the home player's, or a page's own
    * list (a solution page's hero lists its one chat, SolutionTemplate.astro).
    */
-  recents?: 'hero' | 'home' | readonly StageRecent[];
+  recents?: 'ai' | 'home' | readonly StageRecent[];
 }
 
 const {
@@ -68,7 +68,7 @@ const {
   label,
   id,
   class: className,
-  recents: recentsMode = 'hero',
+  recents: recentsMode = 'ai',
 } = Astro.props;
 const { t } = createTranslator(lang);
 
@@ -108,7 +108,7 @@ const nav = (
 ).map(([key, en]) => ({ key, label: t(`visual.shell.nav.${key}`, en) }));
 /** The sample chats the recents pick (the first one current); the first render names the move's fixed pair. */
 const recents: readonly StageRecent[] =
-  typeof recentsMode !== 'string' ? recentsMode : recentsMode === 'home' ? HOME_RECENTS : HERO_RECENTS;
+  typeof recentsMode !== 'string' ? recentsMode : recentsMode === 'home' ? HOME_RECENTS : AI_RECENTS;
 const recentList = recents.map((r, i) => {
   const template = t(`visual.shell.recents.${r.key}`, r.en);
   return {

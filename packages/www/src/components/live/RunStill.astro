@@ -1,0 +1,43 @@
+---
+/**
+ * A home player chat's run picture at rest (RunStill.tsx), server-rendered with no client directive: the chat's
+ * synthetic fixture (home-acts.ts PICTURE_ACTS) with the same invented names and plain step labels the hero's
+ * player draws, so a section can show the picture large without a second player.
+ *
+ * The fixtures are synthetic; the page captions the picture as an illustration (home.stage.illustration).
+ */
+import '@rediacc/account-ui/tokens.generated.css';
+import '@rediacc/account-ui/ui.generated.css';
+import type { Language } from '../../i18n/types';
+import { createTranslator } from '../../i18n/utils';
+import RunStill from './RunStill';
+import { chatStrings } from './chat-stage-data';
+import { pickConsoleStrings } from './family-replay-data';
+import { PICTURE_ACTS } from './home-acts';
+import { replayRun } from './replay-props';
+import { plainStepsOf, SHOWN_STEPS } from './step-captions';
+import '../../styles/live.css';
+
+interface Props {
+  lang: Language;
+  /** A sample chat with a large run picture (home-acts.ts PICTURE_ACTS). */
+  chat: string;
+}
+
+const { lang, chat } = Astro.props;
+const act = PICTURE_ACTS[chat];
+if (!act) throw new Error(`No run picture for ${chat}`);
+const { t } = createTranslator(lang);
+const { catalog } = await chatStrings(lang);
+const run = replayRun(act.family, act.fixture, 'succeeded', catalog, act.data);
+const stepLabels = { ...run.stepLabels, ...plainStepsOf(t, act.set) };
+---
+
+<RunStill
+  lang={lang}
+  resources={{ console: pickConsoleStrings(catalog, [act.family]) }}
+  family={act.family}
+  events={run.events}
+  stepLabels={stepLabels}
+  shownSteps={SHOWN_STEPS[act.set]}
+/>

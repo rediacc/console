@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { HOME_CHAT_IDS, homeChats, sampleChats } from '../../../data/sample-chats';
-import { HOME_RECENTS } from '../../stage/stage-data';
+import {
+  AI_CHAT_IDS,
+  aiChats,
+  HOME_CHAT_IDS,
+  homeChats,
+  sampleChats,
+} from '../../../data/sample-chats';
+import { AI_RECENTS, HOME_RECENTS } from '../../stage/stage-data';
 import { afterEnd, FIRST_AT, PICTURE_ACTS, pastEdge, pickedAt } from '../home-acts';
 import { CAPTION_SETS, NAV_TEXT, STORY_CAPTIONS } from '../step-captions';
 
@@ -63,5 +69,24 @@ describe('the home player (one player in the hero)', () => {
       entry: 'start',
       key: 8,
     });
+  });
+});
+
+describe('the /ai hero (the same player with the AI chats)', () => {
+  it('leads with the approval story, then a read-only check and a fork', () => {
+    expect(aiChats.map((c) => c.id)).toEqual(['fix-a-cve', 'check-backups', 'fork-a-repo']);
+    expect(aiChats.map((c) => c.id)).toEqual([...AI_CHAT_IDS]);
+    // The lead chat holds a command for a passkey: the approval story.
+    const calls = (aiChats[0]?.messages ?? [])
+      .flatMap((m) => m.steps ?? [])
+      .flatMap((s) => s.calls ?? []);
+    expect(calls.some((c) => c.outcome === 'held')).toBe(true);
+    for (const chat of aiChats) expect(chat.intent, chat.id).toBeDefined();
+  });
+
+  it('maps every sidebar recent to its chat, in the play order', () => {
+    expect(AI_RECENTS.map((r) => r.chat)).toEqual([...AI_CHAT_IDS]);
+    const keys = AI_RECENTS.map((r) => r.key);
+    expect(new Set(keys).size).toBe(keys.length);
   });
 });

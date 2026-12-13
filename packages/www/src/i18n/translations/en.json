@@ -207,19 +207,17 @@
     "before": {
       "label": "Without Rediacc",
       "points": [
-        "Your team waits days for a test copy. And it still doesn't match.",
-        "Backups take weeks. Many fail without warning.",
-        "Your recovery plan says 4 hours. Real life is 4 days.",
-        "Devs write code on the live site. The test copy is weeks old."
+        "A change gets tried on a stale test copy, or on the live system.",
+        "A full backup sends the whole disk again, every time.",
+        "A script or an AI with production access runs whatever it decides."
       ]
     },
     "after": {
       "label": "With Rediacc",
       "points": [
-        "A perfect copy in seconds.",
-        "Backups upload only what changed.",
-        "Restores you can test before you need them.",
-        "Every dev gets a fresh copy."
+        "A full copy of the live system that shares its disk until something changes.",
+        "Only changed 4 MiB cells upload, and the store sees only ciphertext.",
+        "Anything risky waits for your passkey: one command, approved once."
       ]
     }
   },
@@ -8629,7 +8627,6 @@
     "diagrams": {
       "secretsRedaction": {
         "alt": "A terminal with two amber secret values passes through a blue redactor; the model card shows them as grey locked chips, the person card keeps the values with a lock chip.",
-        "caption": "Secrets are masked before the model sees them; you still see the value.",
         "legend": [
           {
             "tone": "warning",
@@ -8669,7 +8666,6 @@
       },
       "guards": {
         "alt": "A model sends four requests; three stop at a gate, and only the one that clears all three gates reaches the server.",
-        "caption": "Guards hold even when the model is wrong.",
         "legend": [
           {
             "tone": "progress",
@@ -8687,7 +8683,6 @@
       },
       "byoModel": {
         "alt": "Three model providers plug into one socket on the console, while the key stays in a locked vault and the way to the cloud is closed.",
-        "caption": "Bring Anthropic or any OpenAI-compatible endpoint; keys never reach Rediacc.",
         "legend": [
           {
             "tone": "progress",
@@ -8705,7 +8700,6 @@
       },
       "watchOver": {
         "alt": "A radar sweeps a list of repositories, one amber finding opens a chat with a proposed fix, a phone approves it and the repository gets a green check.",
-        "caption": "The babysitter checks known exploited CVEs and waits for your approval to fix.",
         "legend": [
           {
             "tone": "warning",
@@ -8932,12 +8926,12 @@
       "heading": "Measured, not promised",
       "fork": {
         "value": "64 ms",
-        "label": "Reflink copy of a 2 GB repo",
+        "label": "Reflink copy of a 2 GiB repo",
         "source": "Fork tutorial"
       },
       "migration": {
         "value": "20.5 s",
-        "label": "Live migration downtime, 2 GB repo",
+        "label": "Live migration downtime, 2 GiB repo",
         "source": "Migration tutorial"
       },
       "delta": {
@@ -8959,6 +8953,9 @@
       "prompt": "Which repos are running on eu-1?",
       "ask": "Ask about your servers",
       "illustration": "An illustration of a run; names and timings are made up."
+    },
+    "video": {
+      "title": "How Rediacc works"
     }
   }
 }

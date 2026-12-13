@@ -4,10 +4,14 @@
  *
  * Picture first: H1 and one line (no hero buttons, operator decision n6;
  * the nav and the closing band carry the actions), then a full-width
- * ProductStage (the live chat demo: the portal's chat parts from the shared
- * UI package replaying invented sample chats), then five rows that each
- * pair one short claim with one textless diagram. The step-timings row left
- * in phase 2: the stage already shows the same run card.
+ * ProductStage playing the home hero's one player (live/HomeChatStage.astro)
+ * with the AI chats (src/data/sample-chats AI_CHAT_IDS): it leads with the
+ * approval story (a known exploited CVE: rehearse the fix on a fork, a
+ * snapshot, a passkey for the one production command, apply, re-check, a
+ * summary) told after the visitor's worry, then a read-only check and a fork;
+ * the sidebar's Recents switch them. Then five rows that each pair one short
+ * claim with one textless diagram and its legend; the diagram captions left
+ * (phase 5): each one restated its row's line.
  * Claims are the shipped AI facts only (secret redaction, passkey approvals,
  * guards, bring-your-own model, the CVE watch).
  */
@@ -16,7 +20,8 @@ import SPBottomCta from '../../components/solution-pages/SPBottomCta.astro';
 import DiagramFigure from '../../components/visual/DiagramFigure.astro';
 import FeatureShowcase from '../../components/visual/FeatureShowcase.astro';
 import ProductStage from '../../components/stage/ProductStage.astro';
-import LiveChatStage from '../../components/live/LiveChatStage.astro';
+import HomeChatStage from '../../components/live/HomeChatStage.astro';
+import { aiChats } from '../../data/sample-chats';
 import { createTranslator } from '../../i18n/utils';
 import { getLanguagePaths } from '../../i18n/language-utils';
 import type { Language } from '../../i18n/types';
@@ -46,8 +51,8 @@ const features = [
         <h1 class="ai-hero__title">{t('aiPage.hero.title')}</h1>
         <p class="ai-hero__subtitle">{t('aiPage.hero.subtitle')}</p>
       </div>
-      <ProductStage lang={lang} id="ai-hero" label={t('aiPage.hero.stageLabel')}>
-        <LiveChatStage lang={lang} />
+      <ProductStage lang={lang} id="ai-hero" label={t('aiPage.hero.stageLabel')} recents="ai">
+        <HomeChatStage lang={lang} chats={aiChats} />
       </ProductStage>
     </section>
 
@@ -63,7 +68,6 @@ const features = [
             <DiagramFigure
               slug={slug}
               alt={t(`visual.diagrams.${diagram}.alt`)}
-              caption={t(`visual.diagrams.${diagram}.caption`)}
               legend={to(`visual.diagrams.${diagram}.legend` as 'visual.diagrams.approvals.legend')}
             />
           </div>

@@ -1,7 +1,7 @@
 ---
 /**
  * The home hero's one player (HomeChatPlayer.tsx, home-acts.ts), ready to drop into a ProductStage's default slot
- * with `recents="home"`. Resolves on the server what the island needs and nothing more: per chat, either its run
+ * with `recents="home"`; the /ai hero plays its own chats with it (`chats`, src/data/sample-chats aiChats). Resolves on the server what the island needs and nothing more: per chat, either its run
  * picture (the scenario's events with invented names, the plain labels of its steps, its caption set, the fork's
  * browser windows, the backup's proofs) or the vulnerability story (its run, cues and summary card); the portal
  * strings the chat parts read and the families' few console strings (the lang's catalog over English).
@@ -11,7 +11,7 @@
  */
 import '@rediacc/account-ui/tokens.generated.css';
 import '@rediacc/account-ui/ui.generated.css';
-import { homeChats } from '../../data/sample-chats';
+import { homeChats, type SampleChat } from '../../data/sample-chats';
 import type { Language } from '../../i18n/types';
 import { createTranslator } from '../../i18n/utils';
 import HomeChatPlayer from './HomeChatPlayer';
@@ -24,13 +24,15 @@ import '../../styles/live.css';
 
 interface Props {
   lang: Language;
+  /** The chats the player tells, in order (default: the home hero's). */
+  chats?: readonly SampleChat[];
 }
 
-const { lang } = Astro.props;
+const { lang, chats: told = homeChats } = Astro.props;
 const { t } = createTranslator(lang);
 const { aiChat, aiTimeline, catalog } = await chatStrings(lang);
 // Each chat with its own engine (player-chats.ts): the large run picture, or the story.
-const { chats, families } = playerChatsOf(homeChats, t, catalog);
+const { chats, families } = playerChatsOf(told, t, catalog);
 const resources = {
   aiChat,
   aiTimeline,
