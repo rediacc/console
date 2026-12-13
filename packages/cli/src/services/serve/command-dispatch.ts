@@ -63,6 +63,9 @@ import { missingMandatoryProblem, optionValueProblem } from './contract-values.j
 import { stampedStep } from './request-timing.js';
 import { currentRunConfig } from './sliced-config.js';
 
+/** The source a Commander option reports when no flag, env or config set it. */
+const DEFAULT_OPTION_SOURCE = 'cli';
+
 /** The place a step runs when no table row names one. */
 const DEFAULT_STEP_PLACE = 'executor';
 
@@ -391,7 +394,7 @@ export function resolveSecretsBeforeAction(
           command.setOptionValueWithSource(
             key,
             swapped,
-            command.getOptionValueSource(key) ?? 'cli'
+            command.getOptionValueSource(key) ?? DEFAULT_OPTION_SOURCE
           );
         }
       }

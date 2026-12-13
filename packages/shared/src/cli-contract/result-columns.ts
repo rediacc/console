@@ -14,6 +14,8 @@
  */
 import data from './data/result-columns.json' with { type: 'json' };
 
+const DEFAULT_SIZE_UNIT = 'B';
+
 /** The row's name, with the fork marker. */
 export interface NameColumn {
   id: string;
@@ -111,7 +113,7 @@ export function sizeBytes(value: unknown): number | null {
   if (typeof value !== 'string') return null;
   const match = /^\s*(\d+(?:\.\d+)?)\s*([BKMGTP])?(?:i?B)?\s*$/i.exec(value);
   if (!match) return null;
-  const exponent = SIZE_UNITS[(match[2] ?? 'B').toUpperCase()];
+  const exponent = SIZE_UNITS[(match[2] ?? DEFAULT_SIZE_UNIT).toUpperCase()];
   return Math.round(Number(match[1]) * 1024 ** exponent);
 }
 

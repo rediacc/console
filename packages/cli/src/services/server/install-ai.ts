@@ -26,6 +26,9 @@ import type { InstallOptions } from './install-options.js';
 import type { AiRecord } from './state.js';
 import { AI_KV_TYPES, type ServerDeps } from './types.js';
 
+const DEFAULT_AI_KV = 'f16';
+const DEFAULT_AI_MODE = 'auto';
+
 export type AiRequest = { kind: 'auto' } | { kind: 'off' } | ({ kind: 'custom' } & CustomRequest);
 
 /** `<model>:<quant>`: names the box's secrets.env can hold, so a bad one is refused here and not at the settings step. */
@@ -53,7 +56,7 @@ function parseCustom(given: string, opts: InstallOptions): AiRequest {
   if (!NAMED.test(given) || colon <= 0) {
     throw new ValidationError(t('commands.server.ai.errors.badAi', { value: given }));
   }
-  const kv = opts.aiKv ?? 'f16';
+  const kv = opts.aiKv ?? DEFAULT_AI_KV;
   if (!(AI_KV_TYPES as readonly string[]).includes(kv)) {
     throw new ValidationError(
       t('commands.server.ai.errors.badKv', { value: kv, allowed: AI_KV_TYPES.join(', ') })
@@ -71,7 +74,7 @@ function parseCustom(given: string, opts: InstallOptions): AiRequest {
 
 /** The request the flags state, refused before any machine change when a flag is malformed or stray. */
 export function parseAiRequest(opts: InstallOptions): AiRequest {
-  const given = opts.ai ?? 'auto';
+  const given = opts.ai ?? DEFAULT_AI_MODE;
   if (given !== 'auto' && given !== 'off') return parseCustom(given, opts);
   const tuning = tuningFlags(opts);
   if (tuning.length > 0) {
@@ -222,8 +225,8 @@ export async function resolveAi(
         t('commands.server.ai.errors.doesNotFit', { reason: checked.reason })
       );
     }
-    const { kind: _kind, ...asked } = request;
-    return { mode: 'custom', ...asked, ...base };
+    const { model, quant, slots, ctx, kv } = request;
+    return { mode: 'custom', model, quant, slots, ctx, kv, ...base };
   }
   const sized = sizeAuto(catalog.models, gpu.freeMiB, gpu.totalMiB);
   if (!sized.ok) return off('too-small', sized.reason);

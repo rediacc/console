@@ -12,6 +12,9 @@ import type {
   ProviderCatalog,
 } from './types.js';
 
+const DEFAULT_AWS_QUERY_REGION = 'us-east-1';
+const DEFAULT_AZURE_QUERY_REGION = 'eastus';
+
 export { FALLBACK_CATALOGS } from './fallbacks.js';
 export * from './types.js';
 
@@ -82,11 +85,11 @@ async function fetchSigned(provider: 'aws' | 'azure', options: FetchCatalogOptio
   try {
     let lists: { regions: CatalogRegion[]; sizes: CatalogSize[]; images: CatalogImage[] };
     if (provider === 'aws') {
-      const ctx = { credentials, fetchImpl, region: options.queryRegion ?? 'us-east-1', now: (options.now ?? (() => new Date()))() };
+      const ctx = { credentials, fetchImpl, region: options.queryRegion ?? DEFAULT_AWS_QUERY_REGION, now: (options.now ?? (() => new Date()))() };
       const [regions, sizes, images] = await Promise.all([awsRegions(ctx), awsSizes(ctx), awsImages(ctx)]);
       lists = { regions, sizes, images };
     } else {
-      lists = await azureLists({ credentials, fetchImpl, location: options.queryRegion ?? 'eastus' });
+      lists = await azureLists({ credentials, fetchImpl, location: options.queryRegion ?? DEFAULT_AZURE_QUERY_REGION });
     }
     if (lists.regions.length === 0 || lists.sizes.length === 0) throw new Error('empty list');
     return { provider, source: 'live', ...lists };

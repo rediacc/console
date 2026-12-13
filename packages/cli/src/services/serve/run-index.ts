@@ -60,6 +60,9 @@ import {
   RunStream,
 } from './run-index-types.js';
 
+const DEFAULT_RUN_METHOD = 'POST';
+const DEFAULT_RUN_CONTENT_TYPE = 'application/json';
+
 export {
   type JobFollow,
   type RunIndex,
@@ -111,10 +114,10 @@ class Shipper {
   ): Promise<{ reason: string; retry: boolean } | undefined> {
     try {
       const response = await this.fetchImpl(target.url ?? this.url, {
-        method: target.method ?? 'POST',
+        method: target.method ?? DEFAULT_RUN_METHOD,
         headers: {
           authorization: `Bearer ${this.options.executorToken}`,
-          'content-type': target.contentType ?? 'application/json',
+          'content-type': target.contentType ?? DEFAULT_RUN_CONTENT_TYPE,
         },
         body,
       });

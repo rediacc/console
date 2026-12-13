@@ -129,6 +129,9 @@ import { writeTemplateSums } from './template-guard.js';
 import { applyTls } from './tls.js';
 import type { LicenceMode, ServerDeps, TlsMethod } from './types.js';
 
+const DEFAULT_RECORDED_AI_MODE = 'off';
+const DEFAULT_AI_REASON = 'flag';
+
 const DEFAULT_LICENCE: LicenceMode = 'auto';
 
 /** A repo-create failure that names the Terms of Service gets the rerun hint for the root flag; any other failure (a full disk, a refused start) passes unchanged. */
@@ -198,7 +201,7 @@ export class ServerInstall {
       ...(this.record.subscriptionId ? { subscriptionId: this.record.subscriptionId } : {}),
       image: this.plan.image,
       tls: this.plan.tls,
-      ai: this.record.ai?.mode ?? 'off',
+      ai: this.record.ai?.mode ?? DEFAULT_RECORDED_AI_MODE,
     };
   }
 
@@ -434,7 +437,7 @@ export class ServerInstall {
       outputService.info(
         ai.mode === 'off'
           ? t('commands.server.ai.off', {
-              reason: aiReasonText(ai.reason ?? 'flag', ai.detail),
+              reason: aiReasonText(ai.reason ?? DEFAULT_AI_REASON, ai.detail),
             })
           : t('commands.server.ai.chosen', {
               model: ai.model,

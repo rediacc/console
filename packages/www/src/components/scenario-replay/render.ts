@@ -1,6 +1,8 @@
 import type { AiMessageBody } from '@rediacc/shared/ai/seal';
 import type { ReplayLabels, ScenarioTranscript } from './types';
 
+const DEFAULT_CHIP_CLASS = 'sr-chip';
+
 /**
  * The top-level fields of `AiMessageBodySchema` this replay renders. The coverage gate (CT4)
  * reads this list: a field of the schema that is neither here nor in
@@ -48,7 +50,7 @@ const CHIP_CLASS: Record<string, string> = {
 };
 
 function chip(kind: string, label: string): string {
-  return `<span class="${CHIP_CLASS[kind] ?? 'sr-chip'}">${esc(label)}</span>`;
+  return `<span class="${CHIP_CLASS[kind] ?? DEFAULT_CHIP_CLASS}">${esc(label)}</span>`;
 }
 
 function commandRow(
