@@ -27,7 +27,7 @@ rdc config:     init list show current delete set clear recover prune edit recon
                 field {get set unset rotate list}    audit {log tail verify}
                 ssh {set show remove}
                 master-password {set change remove}    seal {status on off}
-rdc machine:    add remove list status setup scan-keys health repair prune converge restart-services
+rdc machine:    add remove list status setup scan-keys health repair prune converge restart-services enrol
                 provision deprovision
                 access {set remove show push}
                 gpu {list}
@@ -97,6 +97,7 @@ Fifty-three differences. The first thirteen are deliberate and each is traceable
 | `backup` with no critical-tier verbs | `backup {churn undelete}` + `backup immutability {show set}` | PLAN-backup-critical-tier: `churn` measures a repository before a target is set, and the other three manage delayed deletion. |
 | `backup` with no integrity verbs | `backup {check repair}` + `backup toc-key sync` | PLAN-backup-integrity: `check` proves a snapshot opens with the passphrase, `repair` re-uploads a corrupt chunk from the machine's anchor, and `toc-key sync` installs the browse-listing public key. |
 | `machine` with no `restart-services` | `machine restart-services` | PLAN-renet-runtime-converge: restarts the renet daemons that still run a replaced binary, one unit at a time, each confirmed live on the installed binary before the next, and with `--include-docker` also each repository's supervisor. This transcript postdates it. |
+| `machine` with no `enrol` | `machine enrol <machine>` | PLAN-machine-access-approvals MA15: first contact with a machine. One password login (from `--password-env` or a hidden prompt, never argv) installs the org's trust line through renet and pins the host key. The password is taken once and written nowhere. It reaches the machine, so it is machine-plane. This transcript postdates it. |
 | `config` with no `access` | `config access {add remove ranges list}` | PLAN-ssh-key-source-ranges: the config-wide registry of SSH keys and their allowed IPv4 and IPv6 source ranges. `add --hosted-executor` attaches the ranges of the hosted executor; `ranges` edits a key's ranges and `list` reads them. |
 | `machine` with no `access` | `machine access {set remove show push}` | PLAN-ssh-key-source-ranges: assigns a key to a machine with per-machine range overrides, shows the access lines in effect, and `push` writes them to the machine (`--dry-run` previews; a push that would lock out the current session is refused). All four run on the machine side or edit the config, so they are machine-plane. |
 | `repo` with no `prune` | `repo prune` | PLAN-repo-docker-storage-prune: classifies a repository's Docker storage (unused images, build cache, stopped containers, orphan overlay2 directories) and reclaims it. It is a dry run unless `--apply`, and `--apply --offline` also stops the repository's daemon for the run. It runs on the machine, so it is machine-plane and proxy-capable. |
