@@ -6,7 +6,7 @@
  *
  *   1. vitest: a changed `.ts`/`.tsx` file under a vitest package runs its sibling test (`__tests__/<name>.test.ts` or `<name>.test.ts`); a changed test runs itself; a file with no sibling falls back to `vitest related`.
  *   2. pytest: any changed `.py` runs the test files that import a changed file, import a module that imports it (one hop, never the transitive closure), or name it in their own literals; a changed test runs itself (`narrowPytest`). The import graph comes from `rediacc_ci.pytest_impact`'s map (run first so its cache is fresh), not a copy of its parser. Its own selection is the CI one and follows the transitive closure: one `.claude/hooks/stop` file reached 545 of 1292 test files through `wl_core`, which the CI selector calls FULL. Above PYTEST_CAP files the one-hop level is dropped; still above it the step says TOO BROAD, names the command to run, and is skipped. pytest runs through the repo's uv-tools pytest with the repo's addopts (`--dist loadgroup`) and `-n` workers; there is no `python3 -m pytest` fallback, since the system python has no pytest.
- *      The tests named after a changed module run too (`ownTests`: `test_<stem>*.py`, and `test_<pkg>_<stem>*.py` for `.ci/rediacc_ci/<pkg>/<stem>.py`), since a test may reach its module only through a subprocess or a path the map cannot read.
+ *      The tests named after a changed module run too (`ownTests`: `test_<stem>*.py`, `test-<stem>` then `.`, `_` or `-`, and `test_<pkg>_<stem>*.py` for `.ci/rediacc_ci/<pkg>/<stem>.py`), since a test may reach its module only through a subprocess or a path the map cannot read.
  *   2b. hook scripts: the colocated `test-*.py` control scripts under `.claude/hooks/` and `.claude/rediacc_hooks/` (outside its `tests/` pytest root) are run as subprocesses by test_hooks_delegates.py and check:ci-guard-mutations, never imported, so the pytest-impact map never lists them and a hook-only change once planned a pytest step that selected nothing (NOTHING RAN, lease d778be9d-1536). A changed script runs itself; a changed hook module runs its `test-<stem>.py`, the scripts that import it, and the scripts that name it; a module none of them reaches runs its directory's first scripts (`hookScriptsFor`). Each runs once under the toolchain python with a private TMPDIR, as test_hooks_delegates.py runs it.
  *   3. typecheck: one `tsc --noEmit` per touched project, through an incremental buildinfo in CACHE_DIR (typecheck-incremental.ts). A package-less file touches no project.
  *   4. gate: a changed `.ci/config/` file that a registered gate lists in its traced `paths` (scripts/ci-runner/gates.lock.json) runs that gate's registered `run` command, so a lease that only edits a gate's config is verified by the gate that reads it.
@@ -683,7 +683,7 @@ export type Narrow =
 
 /**
  * The narrow pytest selection for a change set (module docstring, step 2). `tests` are the map's test files, `facts` the per-module imports and literals.
- * Level one: a changed test file, a test that imports a changed file, a test that names one, and a test that imports a direct importer of one. Above `cap`, level two drops the direct importers. Above `cap` again it is TOO BROAD, with the changed file that reaches the most tests and the tests named after it (`test_<stem>*.py`).
+ * Level one: a changed test file, a test that imports a changed file, a test that names one, and a test that imports a direct importer of one. Above `cap`, level two drops the direct importers. Above `cap` again it is TOO BROAD, with the changed file that reaches the most tests and the tests named after it (`test_<stem>.py`, `test_<stem>_*.py`, `test-<stem>` then `.`, `_` or `-`).
  */
 export function narrowPytest(
   changed: readonly string[],
@@ -750,7 +750,13 @@ export function narrowPytest(
   if (candidates.length === 0)
     return { kind: 'too-broad', count: Math.max(count, direct.size), file, own };
   const files = candidates.slice(0, cap);
-  const why = Object.fromEntries(files.map((t) => [t, direct.get(t) ?? `named test_${stem}*.py`]));
+  const why = Object.fromEntries(
+    files.map((t) => [
+      t,
+      direct.get(t) ??
+        (path.posix.basename(t).startsWith('test-') ? `named test-${stem}[._-]*` : `named test_${stem}*.py`),
+    ])
+  );
   return {
     kind: 'files',
     files,
