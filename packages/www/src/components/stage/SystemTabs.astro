@@ -1,0 +1,162 @@
+---
+/**
+ * "One system": four tabs (Fork, Backup, Migrate, AI), each a short heading,
+ * one line and a large ProductStage.
+ *
+ * Slots, one per tab: `fork`, `backup`, `migrate`, `ai`. A filled slot renders
+ * live inside that tab's stage; an empty one shows the static stand-in (a
+ * phase-1 diagram, or a run card for Migrate). Example for the later wave:
+ *
+ *   <SystemTabs lang={lang}>
+ *     <ForkReplay slot="fork" client:visible ... />
+ *   </SystemTabs>
+ *
+ * Every panel is server-rendered; panels other than the first carry `hidden`.
+ * The script below follows the WAI-ARIA tabs pattern: roving tabindex, Left /
+ * Right / Home / End move and select. An island inside a hidden panel should
+ * use `client:visible` so it starts when its tab opens.
+ */
+import ProductStage from './ProductStage.astro';
+import DiagramFigure from '../visual/DiagramFigure.astro';
+import RunCardMock from '../visual/RunCardMock.astro';
+import { runCardLabels } from '../visual/run-card-labels';
+import { createTranslator } from '../../i18n/utils';
+import type { Language } from '../../i18n/types';
+import { migrateCommand, migrateSteps } from './stage-data';
+import '../../styles/stage.css';
+
+interface Props {
+  lang: Language;
+  /** Prefix for tab and panel ids; change it if a page renders two. */
+  id?: string;
+}
+
+const { lang, id = 'system' } = Astro.props;
+const { t, to } = createTranslator(lang);
+
+const tabs = [
+  { key: 'fork', diagram: 'one-file-two-lives', diagramKey: 'oneFileTwoLives' },
+  { key: 'backup', diagram: 'changed-cells', diagramKey: 'changedCells' },
+  { key: 'migrate', diagram: null, diagramKey: null },
+  { key: 'ai', diagram: 'secrets-redaction', diagramKey: 'secretsRedaction' },
+] as const;
+
+const live = {
+  fork: Astro.slots.has('fork'),
+  backup: Astro.slots.has('backup'),
+  migrate: Astro.slots.has('migrate'),
+  ai: Astro.slots.has('ai'),
+};
+
+const steps = migrateSteps.map((step) => ({
+  label: t(`home.stage.migrate.steps.${step.key}`),
+  ms: step.ms,
+}));
+---
+
+<section class="st-system" aria-labelledby={`${id}-heading`}>
+  <div class="st-system__head">
+    <h2 class="st-system__title" id={`${id}-heading`}>{t('home.system.heading')}</h2>
+    <div class="segmented st-system__tabs" role="tablist" aria-label={t('home.system.tabsLabel')} data-st-tabs>
+      {
+        tabs.map((tab, i) => (
+          <button
+            type="button"
+            class="segmented__item st-system__tab"
+            role="tab"
+            id={`${id}-tab-${tab.key}`}
+            aria-controls={`${id}-panel-${tab.key}`}
+            aria-selected={i === 0 ? 'true' : 'false'}
+            tabindex={i === 0 ? 0 : -1}
+            data-track="cta_click"
+            data-track-label={`system-tab-${tab.key}`}
+          >
+            {t(`home.system.tabs.${tab.key}.label`)}
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  {
+    tabs.map((tab, i) => (
+      <div
+        class="st-system__panel"
+        role="tabpanel"
+        id={`${id}-panel-${tab.key}`}
+        aria-labelledby={`${id}-tab-${tab.key}`}
+        tabindex="0"
+        hidden={i !== 0}
+      >
+        <div class="st-system__text">
+          <h3 class="st-system__heading">{t(`home.system.tabs.${tab.key}.heading`)}</h3>
+          <p class="st-system__line">{t(`home.system.tabs.${tab.key}.line`)}</p>
+        </div>
+        <ProductStage lang={lang} size="panel" placeholder={!live[tab.key]} id={`${id}-${tab.key}`}>
+          {tab.key === 'fork' && <slot name="fork" />}
+          {tab.key === 'backup' && <slot name="backup" />}
+          {tab.key === 'migrate' && <slot name="migrate" />}
+          {tab.key === 'ai' && <slot name="ai" />}
+          <div slot="placeholder" class="st-system__stand-in">
+            {tab.diagram ? (
+              <DiagramFigure
+                slug={tab.diagram}
+                alt={t(`visual.diagrams.${tab.diagramKey}.alt`)}
+                caption={t(`visual.diagrams.${tab.diagramKey}.caption`)}
+                legend={to(`visual.diagrams.${tab.diagramKey}.legend` as 'visual.diagrams.approvals.legend')}
+              />
+            ) : (
+              <div class="st-system__run">
+                <RunCardMock
+                  command={migrateCommand}
+                  status="succeeded"
+                  tab="steps"
+                  steps={steps}
+                  labels={runCardLabels(t)}
+                />
+                <p class="st-system__note">{t('home.stage.illustration')}</p>
+              </div>
+            )}
+          </div>
+        </ProductStage>
+      </div>
+    ))
+  }
+</section>
+
+<script>
+  // WAI-ARIA tabs with automatic activation. No framework: one listener per tablist.
+  function initSystemTabs(list: HTMLElement) {
+    const tabs = Array.from(list.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const select = (next: HTMLButtonElement, focus: boolean) => {
+      for (const tab of tabs) {
+        const on = tab === next;
+        tab.setAttribute('aria-selected', String(on));
+        tab.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(tab.getAttribute('aria-controls') ?? '');
+        if (panel) panel.hidden = !on;
+      }
+      if (focus) next.focus();
+    };
+    list.addEventListener('click', (event) => {
+      const tab = (event.target as HTMLElement).closest<HTMLButtonElement>('[role="tab"]');
+      if (tab && tabs.includes(tab)) select(tab, false);
+    });
+    list.addEventListener('keydown', (event) => {
+      const current = tabs.indexOf(document.activeElement as HTMLButtonElement);
+      if (current < 0) return;
+      const last = tabs.length - 1;
+      const target = {
+        ArrowRight: current === last ? 0 : current + 1,
+        ArrowLeft: current === 0 ? last : current - 1,
+        Home: 0,
+        End: last,
+      }[event.key];
+      if (target === undefined) return;
+      event.preventDefault();
+      select(tabs[target], true);
+    });
+  }
+
+  for (const list of document.querySelectorAll<HTMLElement>('[data-st-tabs]')) initSystemTabs(list);
+</script>

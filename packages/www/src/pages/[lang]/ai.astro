@@ -2,19 +2,20 @@
 /**
  * The AI page: what the console AI does and the limits it works inside.
  *
- * Picture first: a product frame with a run card, then five rows that each
- * pair one short claim with one textless diagram, then the step timings.
+ * Picture first: H1 and one line (no hero buttons, operator decision n6;
+ * the nav and the closing band carry the actions), then a full-width
+ * ProductStage (a static stand-in until the live chat island lands through
+ * the shared UI package), then five rows that each pair one short claim with
+ * one textless diagram. The step-timings row left in phase 2: the stage
+ * already shows the same run card.
  * Claims are the shipped AI facts only (secret redaction, passkey approvals,
  * guards, bring-your-own model, the CVE watch).
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import AccountLink from '../../components/AccountLink.astro';
 import SPBottomCta from '../../components/solution-pages/SPBottomCta.astro';
 import DiagramFigure from '../../components/visual/DiagramFigure.astro';
 import FeatureShowcase from '../../components/visual/FeatureShowcase.astro';
-import ProductFrame from '../../components/visual/ProductFrame.astro';
-import RunCardMock from '../../components/visual/RunCardMock.astro';
-import { runCardLabels } from '../../components/visual/run-card-labels';
+import ProductStage from '../../components/stage/ProductStage.astro';
 import { createTranslator } from '../../i18n/utils';
 import { getLanguagePaths } from '../../i18n/language-utils';
 import type { Language } from '../../i18n/types';
@@ -26,25 +27,6 @@ export const getStaticPaths = getLanguagePaths;
 
 const { lang } = Astro.params as { lang: Language };
 const { t, to } = createTranslator(lang);
-const labels = runCardLabels(t);
-
-// Invented data only. `rdc machine status <machine> --repositories` is a real command.
-const command = 'rdc machine status eu-1 --repositories';
-const columns = ['Repo', 'State', 'Used'];
-const rows = [
-  ['● billing-api', 'Running · 4 containers', '5.9 / 12 GB'],
-  ['● mail', 'Running · 2 containers', '4.2 / 6 GB'],
-  ['● acme-web', 'Running · 7 containers', '7.5 / 16 GB'],
-  ['○ ops', 'Mounted · idle', '0.1 / 1 GB'],
-  ['○ mail:test', 'Fork · not mounted', '1.8 / 6 GB'],
-];
-const steps = [
-  { label: 'Account server', ms: 200 },
-  { label: 'Routing', ms: 116 },
-  { label: 'AI turn', ms: 2700 },
-  { label: 'SSH connect', ms: 820 },
-  { label: 'Renet run', ms: 1400 },
-];
 
 // One row per shipped capability: [aiPage.rows key, diagram slug, visual.diagrams key].
 const features = [
@@ -59,28 +41,11 @@ const features = [
 <BaseLayout lang={lang} title={t('aiPage.meta.title')} description={t('aiPage.meta.description')} ogType="website">
   <main class="ai-page">
     <section class="ai-hero">
-      <div class="ai-hero__inner">
-        <div class="ai-hero__text">
-          <p class="ai-hero__eyebrow">{t('aiPage.hero.eyebrow')}</p>
-          <h1 class="ai-hero__title">{t('aiPage.hero.title')}</h1>
-          <p class="ai-hero__subtitle">{t('aiPage.hero.subtitle')}</p>
-          <div class="ai-hero__actions">
-            <AccountLink
-              label={t('getStarted.cta.primary')}
-              className="btn btn-primary"
-              trackEvent="cta_click"
-              trackLabel="ai-hero-get-started"
-              trackDest="account"
-            />
-            <a href={`/${lang}/docs/ai-console`} class="btn btn-secondary">{t('aiPage.hero.docs')}</a>
-          </div>
-        </div>
-        <div class="ai-hero__visual">
-          <ProductFrame variant="browser" title="console">
-            <RunCardMock command={command} status="succeeded" columns={columns} rows={rows} labels={labels} />
-          </ProductFrame>
-        </div>
+      <div class="ai-hero__text">
+        <h1 class="ai-hero__title">{t('aiPage.hero.title')}</h1>
+        <p class="ai-hero__subtitle">{t('aiPage.hero.subtitle')}</p>
       </div>
+      <ProductStage lang={lang} placeholder id="ai-hero" label={t('aiPage.hero.stageLabel')} />
     </section>
 
     {
@@ -102,17 +67,6 @@ const features = [
         </FeatureShowcase>
       ))
     }
-
-    <FeatureShowcase
-      heading={t('aiPage.steps.heading')}
-      body={t('aiPage.steps.body')}
-      reverse
-      id="ai-steps"
-    >
-      <ProductFrame slot="visual" variant="panel">
-        <RunCardMock command={command} status="succeeded" tab="steps" steps={steps} rows={rows} labels={labels} />
-      </ProductFrame>
-    </FeatureShowcase>
 
     <SPBottomCta
       lang={lang}

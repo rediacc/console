@@ -19,11 +19,17 @@
  *     which showed only the word "SERVERS" at 390;
  *   - the secondary CTA, so one action reads as the action;
  *   - then, in round 6, the primary CTA too (operator decision n6: no CTA
- *     buttons in any hero). The hero states the claim; the actions live in
- *     the sections below.
+ *     buttons in any hero). n6 still holds: the hero states the claim; the
+ *     actions are the nav's "Get Started" and the closing band.
+ *
+ * Phase 2 of the cyber redesign (2026-12-13, aikido.dev as the reference for
+ * scale) leads with a ProductStage: H1, one line, then the product itself at
+ * full content width. The two-sentence `hero.subtitle` gave way to the
+ * one-line `home.hero.line`.
  */
 import type { Language } from '../../i18n/types';
 import { createTranslator } from '../../i18n/utils';
+import ProductStage from '../stage/ProductStage.astro';
 
 interface Props {
   lang: Language;
@@ -36,12 +42,10 @@ const { t } = createTranslator(lang);
 <section class="sp-home-hero">
   <div class="sp-home-hero-inner">
     <h1>{t('hero.title')}{t('hero.titleHighlight')}</h1>
-    {/* set:html, not <Sentences>: hero.subtitle wraps its unique-feature phrases in
-        `<span class="sp-emphasis">`, and Sentences renders its text through a plain
-        `{}` interpolation (auto-escaped), which would print the tags literally. This
-        is two sentences, so the per-sentence line-wrap control Sentences buys is a
-        small trade against getting the tags to render at all. */}
-    <p class="sp-home-hero-sub" set:html={t('hero.subtitle')} />
+    <p class="sp-home-hero-sub">{t('home.hero.line')}</p>
+  </div>
+  <div class="sp-home-hero-stage">
+    <ProductStage lang={lang} placeholder id="home-hero" label={t('home.hero.stageLabel')} />
   </div>
 </section>
 
@@ -53,8 +57,14 @@ const { t } = createTranslator(lang);
      letting the header overlap the first child. */
   .sp-home-hero {
     background: var(--color-bg-band);
-    padding: calc(var(--nav-top-offset, 3.5rem) + var(--space-16)) var(--space-12) var(--space-16);
+    padding: calc(var(--nav-top-offset, 3.5rem) + var(--space-16)) var(--space-6) var(--space-16);
     text-align: center;
+  }
+
+  .sp-home-hero-stage {
+    max-width: var(--max-width);
+    margin: var(--space-12) auto 0;
+    text-align: left;
   }
 
   .sp-home-hero-inner {
@@ -68,9 +78,9 @@ const { t } = createTranslator(lang);
 
   .sp-home-hero h1 {
     margin: 0;
-    font-size: var(--font-size-4xl);
+    font-size: clamp(2.25rem, 5vw, 3.75rem);
     font-weight: 700;
-    line-height: 1.15;
+    line-height: 1.05;
     letter-spacing: var(--tracking-tight);
     color: var(--color-heading);
   }
@@ -85,7 +95,11 @@ const { t } = createTranslator(lang);
 
   @media (max-width: 900px) {
     .sp-home-hero {
-      padding: calc(var(--nav-top-offset, 3.5rem) + var(--space-10)) var(--space-6) var(--space-10);
+      padding: calc(var(--nav-top-offset, 3.5rem) + var(--space-10)) var(--space-4) var(--space-10);
+    }
+
+    .sp-home-hero-stage {
+      margin-top: var(--space-8);
     }
   }
 </style>

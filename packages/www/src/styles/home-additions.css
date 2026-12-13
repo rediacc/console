@@ -1,12 +1,10 @@
-/* Home page additions (proof band and AI section). Prefix: ha-. */
-.ha-proof,
-.ha-ai {
+/* Home page additions (proof band). Prefix: ha-. */
+.ha-proof {
   width: 100%;
 }
 
 @media (max-width: 640px) {
-  .ha-proof,
-  .ha-ai {
+  .ha-proof {
     overflow-x: clip;
   }
 }

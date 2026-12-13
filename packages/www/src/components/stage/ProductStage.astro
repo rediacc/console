@@ -1,0 +1,94 @@
+---
+/**
+ * The large product frame a page leads with: full content width, a reserved
+ * height, the portal's browser chrome.
+ *
+ * Two modes:
+ *   - live (default): renders the default slot. The later wave drops a React
+ *     island here (the portal chat bar, a RunAnimation replay), for example
+ *     `<ProductStage lang={lang}><StageChat client:visible ... /></ProductStage>`.
+ *   - `placeholder`: renders the named slot `placeholder` if given, otherwise a
+ *     static stand-in: a prompt, a run card for an invented
+ *     `rdc machine status eu-1 --repositories` result, and a chat bar picture.
+ *
+ * The frame's height is fixed by CSS (stage.css, `--st-stage-h`) in both
+ * modes, so swapping the stand-in for the island moves nothing below it. The
+ * body is `position: relative` and clips overflow; an island fills it with
+ * `height: 100%` (or `position: absolute; inset: 0`).
+ */
+import ProductFrame from '../visual/ProductFrame.astro';
+import RunCardMock from '../visual/RunCardMock.astro';
+import { runCardLabels } from '../visual/run-card-labels';
+import { createTranslator } from '../../i18n/utils';
+import type { Language } from '../../i18n/types';
+import { statusColumns, statusCommand, statusRows } from './stage-data';
+import '../../styles/stage.css';
+
+interface Props {
+  lang: Language;
+  /** Text in the address pill. */
+  title?: string;
+  /** `hero` is the page's lead frame (560px); `panel` sits inside SystemTabs (560px, a smaller mobile floor). */
+  size?: 'hero' | 'panel';
+  /** Render the static stand-in instead of the default slot. */
+  placeholder?: boolean;
+  /** Accessible name for the stage region. */
+  label?: string;
+  /** Stable hook for islands and tests: `data-stage="<id>"`. */
+  id?: string;
+  class?: string;
+}
+
+const {
+  lang,
+  title = 'console',
+  size = 'hero',
+  placeholder = false,
+  label,
+  id,
+  class: className,
+} = Astro.props;
+const { t } = createTranslator(lang);
+
+// Literal class names so the dead-css gate can see each one in use.
+const sizeClass = { hero: 'st-stage--hero', panel: 'st-stage--panel' }[size];
+---
+
+<div
+  class:list={['st-stage', sizeClass, className]}
+  data-stage={id}
+  data-stage-mode={placeholder ? 'placeholder' : 'live'}
+  role={label ? 'group' : undefined}
+  aria-label={label}
+>
+  <ProductFrame variant="browser" title={title} class="st-stage__frame">
+    {
+      placeholder ? (
+        <slot name="placeholder">
+          <div class="st-chat">
+            <div class="st-chat__thread">
+              <p class="st-chat__bubble">{t('home.stage.prompt')}</p>
+              <RunCardMock
+                command={statusCommand}
+                status="succeeded"
+                columns={statusColumns}
+                rows={statusRows}
+                labels={runCardLabels(t)}
+              />
+            </div>
+            <div class="st-chat__bar" aria-hidden="true">
+              <span class="st-chat__hint">{t('home.stage.ask')}</span>
+              <span class="st-chat__send">
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none">
+                  <path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" />
+                </svg>
+              </span>
+            </div>
+          </div>
+        </slot>
+      ) : (
+        <slot />
+      )
+    }
+  </ProductFrame>
+</div>

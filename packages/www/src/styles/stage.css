@@ -1,0 +1,236 @@
+/*
+ * Product stages (src/components/stage/): the large framed product picture a
+ * page leads with, and the "one system" tabs. Prefix: st-.
+ *
+ * The frame's height is reserved here so a live island replacing the static
+ * stand-in shifts nothing. Desktop: a fixed height. Narrow screens: content
+ * height with a floor, so an island should fit within `--st-stage-min`.
+ * Tokens only, so dark mode follows the theme.
+ */
+
+.st-stage {
+  --st-stage-h: 560px;
+  --st-stage-min: 460px;
+
+  width: 100%;
+  max-width: var(--max-width);
+  margin: 0 auto;
+}
+
+.st-stage--panel {
+  --st-stage-h: 560px;
+  --st-stage-min: 380px;
+}
+
+.st-stage__frame {
+  display: flex;
+  flex-direction: column;
+  height: var(--st-stage-h);
+}
+
+.st-stage__frame > .vk-frame__body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0;
+}
+
+/* ---- The default stand-in: a prompt, a run card, a chat bar picture ---- */
+.st-chat {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-width: 920px;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-6) var(--space-6);
+}
+
+.st-chat__thread {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-height: 0;
+}
+
+.st-chat__bubble {
+  align-self: flex-end;
+  max-width: 80%;
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border-radius: 16px;
+  background: var(--color-brand-tint);
+  color: var(--color-heading);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+}
+
+.st-chat__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-bg-alt);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.st-chat__hint {
+  flex: 1;
+  overflow: hidden;
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.st-chat__send {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: var(--color-brand-fill);
+  color: var(--color-on-brand);
+}
+
+.st-chat__send svg {
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---- SystemTabs ---- */
+.st-system {
+  padding: var(--space-20) var(--space-4);
+}
+
+.st-system__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-6);
+  max-width: var(--max-width);
+  margin: 0 auto var(--space-10);
+  text-align: center;
+}
+
+.st-system__title {
+  max-width: 100%;
+  margin: 0;
+  overflow-wrap: break-word;
+  color: var(--color-heading);
+  font-size: var(--font-size-4xl);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-tight);
+  line-height: 1.1;
+}
+
+.st-system__tabs {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.st-system__tab {
+  flex: none;
+  min-width: 6.5rem;
+  justify-content: center;
+}
+
+.st-system__panel {
+  max-width: var(--max-width);
+  margin: 0 auto;
+}
+
+.st-system__panel:focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+.st-system__text {
+  max-width: 640px;
+  margin: 0 auto var(--space-8);
+  text-align: center;
+}
+
+.st-system__heading {
+  margin: 0;
+  overflow-wrap: break-word;
+  color: var(--color-heading);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-tight);
+  line-height: 1.2;
+}
+
+.st-system__line {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-lg);
+  line-height: 1.5;
+}
+
+.st-system__stand-in {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: var(--space-6);
+}
+
+.st-system__stand-in .vk-diagram {
+  width: 100%;
+  max-width: 620px;
+  margin: 0;
+}
+
+.st-system__run {
+  width: 100%;
+  max-width: 760px;
+}
+
+.st-system__note {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-xs);
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  .st-stage__frame {
+    height: auto;
+    min-height: var(--st-stage-min);
+  }
+
+  .st-chat {
+    padding: var(--space-5) var(--space-4) var(--space-4);
+  }
+
+  .st-system {
+    padding: var(--space-12) var(--space-4);
+  }
+
+  .st-system__title {
+    font-size: var(--font-size-3xl);
+  }
+
+  .st-system__tabs {
+    flex-wrap: nowrap;
+  }
+
+  .st-system__tab {
+    min-width: 0;
+    padding-inline: var(--space-3);
+  }
+
+  .st-system__stand-in {
+    padding: var(--space-4);
+  }
+}

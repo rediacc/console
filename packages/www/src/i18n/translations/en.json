@@ -10774,10 +10774,9 @@
       "description": "The console AI never sees secrets, asks a person to approve anything risky, works inside guards, runs on your own model and watches for known exploited CVEs."
     },
     "hero": {
-      "eyebrow": "Console AI",
       "title": "AI that runs your servers, safely",
       "subtitle": "Ask in plain words. The AI never sees your secrets, and nothing risky runs without your approval.",
-      "docs": "Read the AI docs"
+      "stageLabel": "The console AI answering a question about a machine"
     },
     "rows": {
       "secrets": {
@@ -10800,10 +10799,6 @@
         "heading": "A watch that finds problems first",
         "body": "It checks known exploited CVEs, opens a chat per finding, proposes a fix and waits for your approval. Push alerts tell you."
       }
-    },
-    "steps": {
-      "heading": "See every step and how long it took",
-      "body": "Each answer lists its steps with timings, from the account server to the command run on your machine."
     },
     "cta": {
       "title": "Put an AI you trust to work",
@@ -10836,11 +10831,49 @@
         "source": "Field notes"
       }
     },
-    "ai": {
-      "eyebrow": "AI",
-      "heading": "An AI that never sees your secrets",
-      "body": "Secrets are masked before the model reads anything, and a person approves every risky step with a passkey.",
-      "cta": "How the AI stays safe"
+    "hero": {
+      "line": "Rediacc copies your whole live system in seconds, on servers you own.",
+      "stageLabel": "The Rediacc console answering a question about a machine"
+    },
+    "stage": {
+      "prompt": "Which repos are running on eu-1?",
+      "ask": "Ask about your servers",
+      "illustration": "An illustration of a run; names and timings are made up.",
+      "migrate": {
+        "steps": {
+          "bulk": "Copy the bulk, source online",
+          "checkpoint": "Checkpoint the running processes",
+          "delta": "Send the final delta",
+          "restore": "Restore on eu-2",
+          "dns": "Point DNS at eu-2"
+        }
+      }
+    },
+    "system": {
+      "heading": "One system for every copy of production",
+      "tabsLabel": "What Rediacc does",
+      "tabs": {
+        "fork": {
+          "label": "Fork",
+          "heading": "Fork a running server in seconds",
+          "line": "A 2 GB repo copies in 64 ms. The fork gets its own network and no secrets."
+        },
+        "backup": {
+          "label": "Backup",
+          "heading": "Back up only what changed",
+          "line": "Only changed 4 MiB cells are uploaded, and the store sees only ciphertext."
+        },
+        "migrate": {
+          "label": "Migrate",
+          "heading": "Move a live repo to another machine",
+          "line": "A running 2 GB repo moved with 20.5 s of downtime."
+        },
+        "ai": {
+          "label": "AI",
+          "heading": "An AI that never sees your secrets",
+          "line": "Secrets are masked before the model reads anything, and a person approves every risky step."
+        }
+      }
     }
   }
 }
