@@ -387,6 +387,19 @@ Write the access keys bound to a machine into its authorized_keys, adopting an e
 
 > MCP excluded: Rewrites the machine's authorized_keys from the config's access bindings. Who can log in is an operator decision.
 
+### rdc machine enrol <machine>
+
+First contact with a machine. Logs in once with a password, installs the organization's SSH trust line through renet, pins the host key and forgets the password. For owners and admins; an approval for other members is not available yet.
+
+**Options:**
+
+- `--password-env <var>`: Read the first-contact password from this environment variable instead of prompting for it
+- `--user <user>`: First-contact login user (default: root)
+- `--role <role>`: Your organization role (owner, admin or member) (default: admin)
+- `--notice-file <path>`: Path of the signed SSH notice to install
+
+> MCP excluded: Logs in with a first-contact password and installs the SSH trust line on a machine. Who can log in is an operator decision.
+
 ### rdc provider add <name>
 
 Add a cloud provider
