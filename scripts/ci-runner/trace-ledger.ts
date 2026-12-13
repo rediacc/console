@@ -2948,13 +2948,13 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     seconds: 0.8,
   },
   'check:ci-settings-ui-lint-exclusions': {
-    tracedAt: '2026-12-11T15:53Z',
-    tree: '0bd63bed24988d01c074afca6da8f8dbe8c1cb04',
+    tracedAt: '2026-12-13T07:50Z',
+    tree: 'b8d9166c1b15a5c9b1ab728cc54d054cc3950ffa',
     verdict: 'paths',
-    reads: 25,
-    listed: 6,
+    reads: 26,
+    listed: 7,
     coveragePct: 0.1,
-    seconds: 16.1,
+    seconds: 5.8,
   },
   'check:ci-setup-port-parity': {
     tracedAt: '2026-11-29T18:17Z',

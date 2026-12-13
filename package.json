@@ -166,7 +166,7 @@
     "check:ci-account-no-raw-fetch": "tsx scripts/gates/check-account-no-raw-fetch.ts --selftest && tsx scripts/gates/check-account-no-raw-fetch.ts",
     "check:ci-account-live-state-leases": "tsx scripts/gates/check-account-live-state-leases.ts --selftest && tsx scripts/gates/check-account-live-state-leases.ts",
     "check:ci-security-levels": "tsx scripts/gates/check-security-levels.ts --selftest && tsx scripts/gates/check-security-levels.ts",
-    "check:ci-settings-ui-lint-exclusions": "tsx scripts/gates/check-settings-ui-lint-exclusions.ts --selftest && tsx scripts/gates/check-settings-ui-lint-exclusions.ts",
+    "check:ci-settings-ui-lint-exclusions": "tsx scripts/__tests__/check-settings-ui-plugins.control.ts && tsx scripts/gates/check-settings-ui-lint-exclusions.ts --selftest && tsx scripts/gates/check-settings-ui-lint-exclusions.ts",
     "check:ci-org-gate-sites": "tsx scripts/gates/check-org-gate-sites.ts --selftest && tsx scripts/gates/check-org-gate-sites.ts",
     "check:ci-theme-contrast": "tsx scripts/gates/check-theme-contrast.ts --selftest && tsx scripts/gates/check-theme-contrast.ts",
     "check:ci-page-title-labels": "tsx scripts/gates/check-page-title-labels.ts --selftest && tsx scripts/gates/check-page-title-labels.ts",

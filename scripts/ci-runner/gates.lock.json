@@ -33278,6 +33278,7 @@
       "biome.json",
       "package.json",
       "private/account",
+      "scripts/__tests__/check-settings-ui-plugins.control.ts",
       "scripts/gates/__tests__/check-settings-ui-lint-exclusions.test.ts",
       "scripts/gates/check-settings-ui-lint-exclusions.ts",
       "scripts/lib/console.ts",
@@ -33290,6 +33291,7 @@
     "lists": [
       "",
       "scripts",
+      "scripts/__tests__",
       "scripts/gates",
       "scripts/gates/__tests__",
       "scripts/lib"
