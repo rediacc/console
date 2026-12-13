@@ -26,6 +26,7 @@ import {
   type PytestIo,
   planSteps,
   pytestCommand,
+  pytestIoFor,
   releaseLock,
   resolveBase,
   runBounded,
@@ -1033,6 +1034,27 @@ try {
   fs.rmSync(path.join(fixtureRoot, 'node_modules'), { force: true });
   fs.rmSync(fixtureRoot, { recursive: true, force: true });
   fs.rmSync(cacheDirFor(fixtureRoot), { recursive: true, force: true });
+}
+
+{
+  // Review a0d25df9.1: the runPytest cases pass their own io, so the default io of a root is driven here itself; a regression to REPO_ROOT in the selector's cwd, the cache dir or the pytest binary fails this case.
+  const ioRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-pytest-io-'));
+  try {
+    const bin = path.join(ioRoot, '.ci', 'cache', 'toolchain', 'uv-tools', 'bin', 'pytest');
+    fs.mkdirSync(path.dirname(bin), { recursive: true });
+    fs.writeFileSync(bin, '');
+    const io = pytestIoFor(ioRoot);
+    const sel = io.select(['-c', 'import os; print(os.getcwd())'], 30);
+    check(
+      'pytest io: the selector runs in the root, and the cache and the pytest binary are taken from the root',
+      sel.status === 0 &&
+        sel.stdout?.trim() === fs.realpathSync(ioRoot) &&
+        io.cacheDir === path.join(ioRoot, '.ci', 'cache', 'pytest-impact') &&
+        io.command(['t.py'])?.cmd === bin
+    );
+  } finally {
+    fs.rmSync(ioRoot, { recursive: true, force: true });
+  }
 }
 
 process.exit(failed === 0 ? 0 : 1);

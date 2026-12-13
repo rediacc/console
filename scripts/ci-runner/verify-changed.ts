@@ -796,7 +796,7 @@ export interface PytestIo {
 }
 
 /** The pytest outside world of one checkout: the selector, its cache and the command all read `root`. */
-function pytestIoFor(root: string): PytestIo {
+export function pytestIoFor(root: string): PytestIo {
   return {
     select: (args, left) =>
       spawnSync('timeout', ['-k', String(KILL_GRACE_S), String(left), 'python3', ...args], {
