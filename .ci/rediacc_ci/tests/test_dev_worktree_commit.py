@@ -336,6 +336,8 @@ def test_a_refusal_after_an_admitting_note_is_the_last_stderr_line(leased, tmp_p
     assert "an `Owns-Reported:` line naming its paths admits it" in last, result.stderr
     assert "landing-owned" not in last, result.stderr
     assert "landing-owned: doc-regions" in result.stderr, "the note is still shown, above the cause"
+    assert "notes printed before the refusal:\n" in result.stderr, result.stderr
+    assert "each admitted" not in result.stderr, result.stderr
 
 
 def test_a_multi_line_refusal_ends_on_a_refused_line():
