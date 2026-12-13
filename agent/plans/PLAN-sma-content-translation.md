@@ -17,6 +17,7 @@ Live-Proof: bench -- the scenario pages, the replay component, the per-command p
 - Fable review items adopted as design: MC4 and MC5 (the replay, its truthfulness rules and the reviewer-only parity picture), D13 (a real re-run is a small model driving real commands against bench, so it waits for the guardrails), I6 (string deltas small enough are translated in the commit that adds them; prose pages wait for the wave).
 - Lead decisions L1 (stable UI strings ship with 13 locales inside the plan that adds them; docs and www prose that tuning changes waits for this wave) and L2 (f: on-prem and relay docs pages ride this wave; i: the www proof records a bench receipt).
 - Sources: discovery reports 06 and 07 ("Marketing chat component", sections 1.2 and 5), in the prototype zip `/home/developer/.cache/rediacc/ai-lab/prototype-20261206T2111Z.zip` (sha256 3201359176a73fb5f0defeefce6406c00349adf515b8a4bed5dc81d88ac6bb0c).
+- R25b (ASKED:2026-12-13T08:09Z, agent/programs/small-model-ai/02-decisions.md) supersedes the presentation half of R25: scenario pages render the chat with the shared chat components from a private shared package in private/account, so the www build needs that submodule; the data contract, evidence gating, caption and approval binding of R25 stand. Boxes that existed only for the www-native renderer are retired or ticked against R25b as the shared package lands.
 
 ## Context
 
