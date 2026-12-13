@@ -526,7 +526,8 @@ check(
         ranWith.length === 1,
     );
     const hubOwn = ["tests/test_changed_a.py", "tests/test-changed_b.py"];
-    const hubAll = [...many, ...hubOwn];
+    const lookalike = "tests/test-changedkeys.py";
+    const hubAll = [...many, ...hubOwn, lookalike];
     const hubIo = () =>
       mkIo({
         readJson: (file) =>
@@ -534,7 +535,7 @@ check(
             ? { tests: Object.fromEntries(hubAll.map((t) => [t, {}])) }
             : {
                 entries: Object.fromEntries(
-                  hubAll.map((t) => [t, { imports: [C], literals: [] }]),
+                  hubAll.map((t) => [t, { imports: t === lookalike ? [] : [C], literals: [] }]),
                 ),
               },
       });
@@ -547,7 +548,9 @@ check(
         ranWith.length === 1 &&
         JSON.stringify(ranWith[0]?.slice(1, 3)) === JSON.stringify(hubOwn) &&
         ranWith[0]?.length === 61 &&
-        (hub.note ?? "").includes("SKIPPED"),
+        !ranWith[0]?.includes(lookalike) &&
+        (hub.note ?? "").includes("60 file(s)") &&
+        (hub.note ?? "").includes("SKIPPED 12 test file(s) past the cap"),
     );
     ranWith.length = 0;
     const hubBad = runPytest(
