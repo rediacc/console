@@ -7,7 +7,7 @@ Bench signs with the production key, and once a production machine backs up thro
   3. `refuse_ids` -- the drills' cleanup refuses to delete rows of a declared subscription and deletes nothing.
   4. `signer_stop_refusal` -- the enterprise proofs' signer stop and region cut (`rediacc_ci.deploy.deploy_signer.stop_signer`, reached by `enterprise proof signer --bench` and `region-loss --bench`) refuse a bench signer while the file declares anything for its region (`signer-bench-<region>`), and while it declares nothing at all (the unarmed guard fails closed, as for reset_bench), before any secret is deleted.
 
-THE ONE OVERRIDE (operator ruling ASKED:2026-12-13T08:02Z: the bench signer drills may stop signer-bench-eu briefly, between hostinger's scheduled backups, restarted at once). A declared-subscription refusal of a signer STOP is lifted only by an operator answer `ASKED:<YYYY-MM-DDTHH:MM>Z` (the flag `--protected-stop-asked`, or `STOP_ASKED_ENV` from the proof cycle) that `rediacc_ci.deploy.deploy_signer.stop_refusal` admits: the minute proven against this session's transcript, `asked_age_refusal` (no older than `STOP_ASKED_MAX_AGE_S`, not in the future), and `backup_window_refusal` (each declared machine of the signer's region read through `read_backup_timers`, with no backup running and no backup timer inside the `STOP_BUDGET_S` stop window, `drills.backup_window`'s own lead and tail around it; a read that fails refuses). It never lifts an empty or unreadable declaration, a region cut (`cut_region`), or a production signer.
+THE ONE OVERRIDE (operator ruling ASKED:2026-12-13T08:02Z: the bench signer drills may stop signer-bench-eu briefly, between hostinger's scheduled backups, restarted at once). A declared-subscription refusal of a signer STOP is lifted only by an operator answer `ASKED:<YYYY-MM-DDTHH:MM>Z` (the flag `--protected-stop-asked`, or `STOP_ASKED_ENV` from the proof cycle) that `rediacc_ci.deploy.deploy_signer.stop_refusal` admits: the minute proven against this session's transcript, `asked_age_refusal` (no older than `STOP_ASKED_MAX_AGE_S`, not in the future), and `backup_window_refusal` (each declared machine of the signer's region read through `read_backup_timers`, with no backup running and no backup timer inside the `STOP_BUDGET_S` stop window, `drills.backup_window`'s own lead and tail around it; a read that fails refuses). Rolling per-repo backups (hostinger's 5 min mail) may fail during the stop and are ignored (`backup_window.is_rolling`, operator ruling ASKED:2026-12-13T08:25Z); the nightly, the openbao backup and the verify jobs still block. The same answer admits the region's cut (`cut_region`) under the same checks (ASKED:2026-12-13T08:25Z). It never lifts an empty or unreadable declaration or a production signer.
 
 Each entry names the `region` of the bench that holds it (`eu`, `us`, `asia`), and a refusal covers only that region: a us wipe is not stopped by an eu subscription. A refusal asked without a region (a drill's `refuse_ids`) covers every entry. There is no override flag. A file that cannot be read or parsed, or an entry without a UUID `subscription_id`, is a refusal too: the guard fails closed. `target_refusal` is reset_bench's third check, also before any credential: the database and buckets the region's bench config names must be bench-named and bound by no production region config (`workers/account/wrangler.<region>.toml`).
 """
@@ -314,7 +314,7 @@ def backup_window_refusal(
     entries: Sequence[Protected],
     read: Callable[[str, str], tuple[int, str]] | None = None,
 ) -> str | None:
-    """Why the backup schedule of the machines declared in `signer`'s region forbids a `STOP_BUDGET_S` stop now, or None when each is clear: no backup running, and no backup timer within `backup_window`'s lead before or tail after any moment of the stop. A machine that cannot be read, a read with no timer listed, and an entry naming no machine all refuse (an unchecked window is not a clear one)."""
+    """Why the backup schedule of the machines declared in `signer`'s region forbids a `STOP_BUDGET_S` stop now, or None when each is clear: no backup running, and no backup timer within `backup_window`'s lead before or tail after any moment of the stop; rolling per-repo timers are ignored (`ignore_rolling`). A machine that cannot be read, a read with no timer listed, and an entry naming no machine all refuse (an unchecked window is not a clear one)."""
     region = signer.removeprefix(SIGNER_PREFIX)
     held = for_region(entries, region) if signer.startswith(SIGNER_PREFIX) else []
     if not held:
@@ -338,7 +338,7 @@ def backup_window_refusal(
             )
             continue
         clear, why = backup_window.window_verdict(
-            out, run_s=STOP_BUDGET_S, require_timer=True, check_running=True
+            out, run_s=STOP_BUDGET_S, require_timer=True, check_running=True, ignore_rolling=True
         )
         if not clear:
             problems.append("%s: %s" % (machine, why))

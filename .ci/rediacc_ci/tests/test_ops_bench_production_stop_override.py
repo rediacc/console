@@ -169,3 +169,56 @@ def test_the_override_reads_the_environment_name_the_proof_reads():
 def test_the_proofs_stop_fits_the_stop_budget():
     """The signer verb's stop: one settle for the named error, then up to two starts each settled (`_restore`); a minute per start for the redeploy."""
     assert 3 * proof.SETTLE_S + 2 * 60 <= bp.STOP_BUDGET_S
+
+
+# -- rolling per-repo timers (operator ruling ASKED:2026-12-13T08:25Z) ------------------
+
+# hostinger as read 2026-12-13T08:18Z: mail every 5 min, openbao every 4 h, the nightly and the verify jobs.
+HOSTINGER = (
+    "NEXT                        LEFT     LAST                        PASSED  UNIT                                                        ACTIVATES\n"
+    "Sun 2026-12-13 08:20:43 UTC 1min 52s Sun 2026-12-13 08:15:44 UTC 3min ago rediacc-backup-nightly-hot.repo.mail.latest.timer           rediacc-backup-nightly-hot.repo.mail.latest.service\n"
+    "Sun 2026-12-13 12:00:24 UTC 3h 41min Sun 2026-12-13 08:00:25 UTC 18min ago rediacc-backup-nightly-hot.repo.openbao.latest.timer        rediacc-backup-nightly-hot.repo.openbao.latest.service\n"
+    "Mon 2026-12-14 01:06:00 UTC 16h      Sun 2026-12-13 01:06:00 UTC 7h ago   rediacc-backup-nightly-hot.repo.mail.latest.verify.timer    rediacc-backup-nightly-hot.repo.mail.latest.verify.service\n"
+    "Mon 2026-12-14 02:00:00 UTC 17h      Sun 2026-12-13 02:00:10 UTC 6h ago   rediacc-backup-nightly-hot.timer                            rediacc-backup-nightly-hot.service\n"
+    "Mon 2026-12-14 05:25:00 UTC 21h      Sun 2026-12-13 05:25:00 UTC 2h ago   rediacc-backup-nightly-hot.verify.timer                     rediacc-backup-nightly-hot.verify.service\n"
+    "\n5 timers listed.\nNOW=%d\nRUNNING-BEGIN\n%sRUNNING-END\n"
+)
+
+
+def hostinger(now: int, running: str = "") -> str:
+    return HOSTINGER % (now, running)
+
+
+def test_the_rolling_mail_backup_does_not_block_the_stop():
+    # 09:00Z: inside mail's window, an hour past openbao's tail, far from the nightly
+    assert bp.backup_window_refusal("signer-bench-eu", EU, reader(hostinger(at(13, 9)))) is None
+
+
+def test_a_running_rolling_backup_does_not_block_the_stop():
+    running = (
+        "rediacc-backup-nightly-hot.repo.mail.latest.service loaded active running x\n"
+        "4242 renet backup push mail\n"
+    )
+    assert (
+        bp.backup_window_refusal("signer-bench-eu", EU, reader(hostinger(at(13, 9), running)))
+        is None
+    )
+
+
+def test_the_openbao_backup_still_blocks():
+    # 08:30Z: within 45 min after openbao at 08:00:25Z
+    why = bp.backup_window_refusal("signer-bench-eu", EU, reader(hostinger(at(13, 8, 30))))
+    assert why
+    assert "openbao" in why
+
+
+def test_a_nightly_inside_the_window_still_refuses_with_rolling_timers_listed():
+    why = bp.backup_window_refusal("signer-bench-eu", EU, reader(hostinger(at(14, 1, 55))))
+    assert why
+    assert "rediacc-backup-nightly-hot.timer" in why
+
+
+def test_a_verify_job_inside_the_window_still_refuses():
+    why = bp.backup_window_refusal("signer-bench-eu", EU, reader(hostinger(at(14, 5, 20))))
+    assert why
+    assert "verify" in why

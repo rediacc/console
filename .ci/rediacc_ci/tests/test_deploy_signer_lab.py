@@ -471,12 +471,11 @@ def test_a_protected_bench_signer_is_admitted_with_a_proven_operator_answer(
     assert ds.stop_refusal(signer, asked=ASKED, protected=here) == ""
     run = FakeRun(json.dumps([{"name": "ACCOUNT_ED25519_PUBLIC_KEY"}]))
     ds.stop_signer(signer, asked=ASKED, run=run, env=KEYS, protected=here)
-    # the answer lifts the stop, never the region cut (operator ruling ASKED:2026-12-13T08:02Z)
-    with pytest.raises(proof.LabError, match="never a region cut"):
-        ds.cut_region(region, asked=ASKED, run=run, env=KEYS, protected=here)
-    assert len([c for c in run.calls if "delete" in c]) == 1
+    # the same answer admits the region cut (operator ruling ASKED:2026-12-13T08:25Z)
+    ds.cut_region(region, asked=ASKED, run=run, env=KEYS, protected=here)
+    assert len([c for c in run.calls if "delete" in c]) == 2
     err = capsys.readouterr().err
-    assert err.count(ASKED) == 1, err
+    assert err.count(ASKED) == 2, err
     assert signer in err
     # control: an unprotected bench signer prints no override line
     clear = _protected_in("us" if region != "us" else "eu")
@@ -520,7 +519,7 @@ def test_a_well_formed_minute_no_operator_answer_proves_does_not_admit(
     run = FakeRun()
     with pytest.raises(proof.LabError, match="not proven"):
         ds.stop_signer("signer-bench-eu", asked=ASKED, run=run, env=KEYS, protected=here)
-    with pytest.raises(proof.LabError, match="never a region cut"):
+    with pytest.raises(proof.LabError, match="not proven"):
         ds.cut_region("eu", asked=ASKED, run=run, env=KEYS, protected=here)
     assert run.calls == []
 

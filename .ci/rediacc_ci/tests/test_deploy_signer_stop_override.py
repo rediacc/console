@@ -120,14 +120,43 @@ def test_an_unreadable_schedule_is_refused(monkeypatch):
     assert "unchecked" in ds.stop_refusal("signer-bench-eu", asked=ASKED, protected=here)
 
 
-def test_the_override_never_admits_a_region_cut():
+def test_the_override_admits_the_eu_cut_under_the_same_answer():
+    """Operator ruling ASKED:2026-12-13T08:25Z: the eu cut is admitted under the same clear window and answer."""
     run = FakeRun()
-    with pytest.raises(proof.LabError, match="never a region cut"):
+    ds.cut_region("eu", asked=ASKED, run=run, env=KEYS, protected=here)
+    assert run.deletes() == 1
+
+
+def test_the_cut_is_refused_with_no_answer():
+    run = FakeRun()
+    with pytest.raises(proof.LabError, match="not stopped or cut"):
+        ds.cut_region("eu", run=run, env=KEYS, protected=here)
+    assert run.calls == []
+
+
+def test_the_cut_is_refused_with_a_stale_answer(monkeypatch):
+    monkeypatch.setattr(bp, "clock", lambda: at(14, 9))
+    monkeypatch.setattr(bp, "read_backup_timers", lambda _r, _m: (0, table(at(14, 9))))
+    run = FakeRun()
+    with pytest.raises(proof.LabError, match="ask again"):
         ds.cut_region("eu", asked=ASKED, run=run, env=KEYS, protected=here)
     assert run.calls == []
-    # control: the same answer admits the stop
-    ds.stop_signer("signer-bench-eu", asked=ASKED, run=run, env=KEYS, protected=here)
-    assert run.deletes() == 1
+
+
+def test_the_cut_is_refused_with_a_nightly_inside_the_window(monkeypatch):
+    monkeypatch.setattr(bp, "read_backup_timers", lambda _r, _m: (0, table(at(14, 1, 55))))
+    run = FakeRun()
+    with pytest.raises(proof.LabError, match="scheduled backups"):
+        ds.cut_region("eu", asked=ASKED, run=run, env=KEYS, protected=here)
+    assert run.calls == []
+
+
+def test_a_cut_that_raises_still_restarts(monkeypatch):
+    started: list[str] = []
+    monkeypatch.setattr(ds, "start_signer", lambda signer, **_kw: started.append(signer))
+    with pytest.raises(proof.LabError, match="exited 1"):
+        ds.cut_region("eu", asked=ASKED, run=FakeRun(rc=1), env=KEYS, protected=here)
+    assert started == ["signer-bench-eu"]
 
 
 def test_a_cut_of_an_unprotected_region_needs_no_override():
