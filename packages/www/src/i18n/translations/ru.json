@@ -2170,7 +2170,7 @@
             "question": "Как происходит оплата?"
           },
           {
-            "answer": "Отмена во время пробного периода не приводит к списанию. При отмене платного плана функции остаются до конца цикла, потом переход на Community. Репозитории работают всё это время.",
+            "answer": "Отмена во время 14-дневного пробного периода не приводит к списанию. При отмене платного плана функции остаются до конца цикла, потом переход на Community. Репозитории работают всё это время.",
             "question": "Что будет, если я отменю подписку?"
           }
         ]
@@ -2310,21 +2310,21 @@
         "values": {
           "business": {
             "floatingLicenses": "от 1 до 39",
-            "jobsPerMonth": "10,000",
+            "jobsPerMonth": "5,000+",
             "repositories": "250 на лицензию",
-            "repoSize": "200 GB",
+            "repoSize": "500 GB",
             "usersTeams": "Неограниченно"
           },
           "community": {
-            "floatingLicenses": "2",
+            "floatingLicenses": "1",
             "jobsPerMonth": "100",
             "repositories": "5",
             "repoSize": "10 GB",
             "usersTeams": "1"
           },
           "enterprise": {
-            "floatingLicenses": "25+",
-            "jobsPerMonth": "25,000+",
+            "floatingLicenses": "Индивидуально",
+            "jobsPerMonth": "15,000+",
             "repositories": "Неограниченно",
             "repoSize": "1 TB+",
             "usersTeams": "Неограниченно"
@@ -2338,9 +2338,9 @@
           },
           "professional": {
             "floatingLicenses": "от 1 до 5",
-            "jobsPerMonth": "1,000",
+            "jobsPerMonth": "2,000+",
             "repositories": "100 на лицензию",
-            "repoSize": "50 GB",
+            "repoSize": "100 GB",
             "usersTeams": "25"
           }
         }

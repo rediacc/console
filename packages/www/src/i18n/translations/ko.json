@@ -2318,21 +2318,21 @@
         "values": {
           "business": {
             "floatingLicenses": "1~39",
-            "jobsPerMonth": "20,000",
+            "jobsPerMonth": "5,000+",
             "repositories": "250 라이선스당",
             "repoSize": "500 GB",
             "usersTeams": "무제한"
           },
           "community": {
-            "floatingLicenses": "4",
-            "jobsPerMonth": "1,000",
+            "floatingLicenses": "1",
+            "jobsPerMonth": "100",
             "repositories": "5",
-            "repoSize": "20 GB",
+            "repoSize": "10 GB",
             "usersTeams": "1"
           },
           "enterprise": {
-            "floatingLicenses": "50+",
-            "jobsPerMonth": "100,000+",
+            "floatingLicenses": "맞춤형",
+            "jobsPerMonth": "15,000+",
             "repositories": "무제한",
             "repoSize": "1 TB+",
             "usersTeams": "무제한"
@@ -2346,7 +2346,7 @@
           },
           "professional": {
             "floatingLicenses": "1~5",
-            "jobsPerMonth": "5,000",
+            "jobsPerMonth": "2,000+",
             "repositories": "100 라이선스당",
             "repoSize": "100 GB",
             "usersTeams": "25"

@@ -2321,13 +2321,13 @@
         "values": {
           "business": {
             "floatingLicenses": "1 a 39",
-            "jobsPerMonth": "10.000",
+            "jobsPerMonth": "5.000+",
             "repositories": "250 por licencia",
-            "repoSize": "200 GB",
+            "repoSize": "500 GB",
             "usersTeams": "Ilimitados"
           },
           "community": {
-            "floatingLicenses": "2",
+            "floatingLicenses": "1",
             "jobsPerMonth": "100",
             "repositories": "5",
             "repoSize": "10 GB",
@@ -2335,7 +2335,7 @@
           },
           "enterprise": {
             "floatingLicenses": "Personalizado",
-            "jobsPerMonth": "25.000+",
+            "jobsPerMonth": "15.000+",
             "repositories": "Ilimitados",
             "repoSize": "1 TB+",
             "usersTeams": "Ilimitados"
@@ -2349,9 +2349,9 @@
           },
           "professional": {
             "floatingLicenses": "1 a 5",
-            "jobsPerMonth": "1.000",
+            "jobsPerMonth": "2.000+",
             "repositories": "100 por licencia",
-            "repoSize": "50 GB",
+            "repoSize": "100 GB",
             "usersTeams": "25"
           }
         }
