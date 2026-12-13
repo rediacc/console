@@ -81,6 +81,11 @@ VERBS: tuple[Verb, ...] = (
         entry="worktree_main",
     ),
     Verb(
+        name="side",
+        summary="start | finish | status of a side session (a second AI session in its own lease and tmux window)",
+        module="rediacc_ci.dev.side_session",
+    ),
+    Verb(
         name="backup-ref",
         summary="sync | list | restore | prune | status of refs/backup/<branch>/ on the GitLab remote",
         module="rediacc_ci.dev.backup_ref",

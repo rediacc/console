@@ -1,0 +1,40 @@
+{
+  "_doc": "Per-area build and check commands for the rules file `./run.sh side start` writes (.ci/rediacc_ci/dev/side_session.py). A key is an area glob; a side session's area glob takes the first key that covers it. An area with no entry gets `fallback`. Every block also ends with the landing's own check, `npx tsx scripts/ci-runner/verify-changed.ts --changed`. Commands run from the lease root. `claude_command` is the command the tmux window runs.",
+  "claude_command": "claude --dangerously-skip-permissions --safe-mode --chrome",
+  "fallback": {
+    "description": "",
+    "install": ["npm ci && npm run install:natives"],
+    "build": [],
+    "check": []
+  },
+  "areas": {
+    "packages/www/**": {
+      "description": "the marketing and docs website (Astro)",
+      "install": ["npm ci && npm run install:natives", "cd packages/shared && npm run build"],
+      "build": ["python3 .ci/rediacc_ci/dev/lease_weight.py --heavy . npm run build -w @rediacc/www"],
+      "check": ["python3 .ci/rediacc_ci/dev/lease_weight.py --heavy . npm run test:unit -w @rediacc/www"]
+    },
+    "private/account/**": {
+      "description": "the account server and its web portal (a submodule)",
+      "install": [
+        "npm ci && npm run install:natives",
+        "cd private/account && npm ci",
+        "cd private/account/web && npm ci"
+      ],
+      "build": ["python3 .ci/rediacc_ci/dev/lease_weight.py --heavy . npm --prefix private/account/web run build"],
+      "check": [
+        "python3 .ci/rediacc_ci/dev/lease_weight.py --heavy . npm --prefix private/account/web test",
+        "python3 .ci/rediacc_ci/dev/lease_weight.py --heavy . npm --prefix private/account run typecheck"
+      ]
+    },
+    "packages/cli/**": {
+      "description": "the rdc CLI (Commander.js)",
+      "install": ["npm ci && npm run install:natives", "cd packages/shared && npm run build"],
+      "build": ["python3 .ci/rediacc_ci/dev/lease_weight.py --heavy . npm run build -w @rediacc/cli"],
+      "check": [
+        "npx tsc --noEmit --project packages/cli/tsconfig.json",
+        "python3 .ci/rediacc_ci/dev/lease_weight.py --heavy . npm test -w @rediacc/cli"
+      ]
+    }
+  }
+}

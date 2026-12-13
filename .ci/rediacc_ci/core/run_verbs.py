@@ -187,6 +187,8 @@ DEVELOPMENT COMMANDS:
   dev                 Start the www (marketing site) development server
   (rdc)               Use ./rdc.sh instead (standalone CLI runner)
   worktree <cmd>      Manage git worktrees (create, switch, prune, list)
+  side start|finish|status
+                      A side session: a second AI session in its own lease and tmux window
   backup-ref sync     Back up the checked-out branch to refs/backup/ on GitLab
   i18n lock --surface <s>
                       Regenerate and commit one surface's translation hash manifest (and its gitlink)
