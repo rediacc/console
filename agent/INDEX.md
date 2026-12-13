@@ -686,7 +686,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-scope-gates-split.md` | compacted | 38 | 0 | 0 | 2608 |
 | `agent/plans/PLAN-sentence-aware-wrapping.md` | compacted | 38 | 0 | 0 | 2804 |
 | `agent/plans/PLAN-settings-ui-components.md` | approved | 51 | 0 | 6 | 15553 |
-| `agent/plans/PLAN-settings-ui-gates.md` | approved | 67 | 7 | 2 | 10729 |
+| `agent/plans/PLAN-settings-ui-gates.md` | approved | 68 | 6 | 3 | 10962 |
 | `agent/plans/PLAN-settings-ui-migration.md` | approved | 76 | 10 | 1 | 42849 |
 | `agent/plans/PLAN-shell-command-gate-regex-fix.md` | compacted | 39 | 0 | 0 | 3165 |
 | `agent/plans/PLAN-shell-resource-profiling.md` | compacted | 38 | 0 | 0 | 3311 |
