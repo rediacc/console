@@ -43,7 +43,7 @@ def install(config: pytest.Config) -> None:
 class _TempdirCache:
     """Gives every test its own `tempfile.tempdir` cache.
 
-    A test that sets TMPDIR to its `tmp_path` and then calls `tempfile.mkstemp()` without a `dir=` fills the process-wide `tempfile.tempdir` cache with that directory, and the cache outlives the test's env restore. Every later test in the same xdist worker then writes its temp files into a directory that is not its own and may be gone: `test_wl_reportfold.py::test_liveness_ladder_reads_worker_lead_by_the_lead_covered_rule` followed by `test_dev_worktree_land_run.py` failed 41 tests with FileNotFoundError on `<tmp_path>/land-all-*.msg` (2026-12-12, worklist #f24785b4). The value from before the test is put back after it, so a test that primed the cache on purpose is not undone for the next one.
+    A test that sets TMPDIR to its `tmp_path` and then calls `tempfile.mkstemp()` without a `dir=` fills the process-wide `tempfile.tempdir` cache with that directory, and the cache outlives the test's env restore. Every later test in the same xdist worker then writes its temp files into a directory that is not its own and may be gone: `test_wl_reportfold.py::test_liveness_ladder_reads_worker_lead_by_the_lead_covered_rule` followed by `test_dev_worktree_land_run.py` failed 41 tests with FileNotFoundError on `<tmp_path>/land-all-*.msg` (2026-12-12, worklist #f24785b4). The value from before the test is put back after it, so whatever a test primes into the cache is undone before the next test runs.
     """
 
     @pytest.fixture(autouse=True)

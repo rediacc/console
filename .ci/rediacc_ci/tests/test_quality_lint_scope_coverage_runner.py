@@ -48,5 +48,6 @@ def test_an_exempt_file_is_also_outside_biome_includes() -> None:
         includes = json.load(fh)["files"]["includes"]
     negated = {i[1:] for i in includes if i.startswith("!")}
     for suffix in lsc.BIOME_EXEMPT_SUFFIX:
-        if suffix.startswith("packages/") and suffix.endswith(".js"):
+        # A suffix naming one repo-relative file (no leading "." or "/") must be negated by that path; the extension and directory-tail forms match by pattern.
+        if not suffix.startswith((".", "/")):
             assert suffix in negated, f"{suffix} is exempt but biome.json does not negate it"
