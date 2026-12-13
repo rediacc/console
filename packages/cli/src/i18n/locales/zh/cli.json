@@ -767,6 +767,7 @@
           "description": "验证所有审计条目上 SHA-256 哈希链的完整性"
         }
       },
+      "storedKeyPushPrompt": "仍要发送已保存的 SSH 密钥吗？",
       "certCache": {
         "noBaseDomain": "机器未配置 baseDomain",
         "noCacheForDomain": "未找到 {{domain}} 的证书缓存",

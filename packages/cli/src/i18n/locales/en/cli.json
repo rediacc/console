@@ -218,6 +218,7 @@
     "config": {
       "descriptionShort": "Manage config files",
       "description": "Manage configuration files: create, switch, edit, reconcile state, and cross-cutting facilities (fields, audit, SSH keys, remote sync).",
+      "storedKeyPushPrompt": "Push the stored SSH key anyway?",
       "prune": {
         "descriptionShort": "Sweep stale leftovers from the local config file",
         "description": "Remove dead weight from the local config file at ~/.config/rediacc/<config>.json. Three buckets are cleaned, all pure-local (no SSH/renet calls): (1) ACME cert-cache entries whose anchor GUID/repo/machine is no longer in the active config; (2) archived repositories whose grace period has expired (default 7 days, see defaults.pruneGraceDays); (3) dangling cross-references (machine→strategy, strategy→repo). Resources still in use, credentials, storage tokens, and known-hosts are never touched. Default behavior is to apply changes; pass --dry-run to preview only.",

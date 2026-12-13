@@ -767,6 +767,7 @@
           "description": "すべての監査エントリにおける SHA-256 ハッシュチェーンの整合性を検証"
         }
       },
+      "storedKeyPushPrompt": "保存済みの SSH 鍵を送信しますか？",
       "certCache": {
         "noBaseDomain": "マシンにbaseDomainが設定されていません",
         "noCacheForDomain": "{{domain}} の証明書キャッシュが見つかりません",

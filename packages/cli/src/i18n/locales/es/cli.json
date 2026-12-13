@@ -767,6 +767,7 @@
           "description": "Verificar la integridad de la cadena SHA-256 de todas las entradas de auditoría"
         }
       },
+      "storedKeyPushPrompt": "¿Enviar de todos modos la clave SSH almacenada?",
       "certCache": {
         "noBaseDomain": "La máquina no tiene baseDomain configurado",
         "noCacheForDomain": "No se encontró caché de certificados para {{domain}}",

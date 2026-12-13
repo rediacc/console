@@ -767,6 +767,7 @@
           "description": "Проверить целостность SHA-256-цепочки по всем записям аудита"
         }
       },
+      "storedKeyPushPrompt": "Всё равно отправить сохранённый SSH-ключ?",
       "certCache": {
         "noBaseDomain": "У машины не настроен baseDomain",
         "noCacheForDomain": "Кэш сертификатов для {{domain}} не найден",

@@ -767,6 +767,7 @@
           "description": "التحقق من سلامة سلسلة تجزئة SHA-256 عبر جميع إدخالات التدقيق"
         }
       },
+      "storedKeyPushPrompt": "هل تريد إرسال مفتاح SSH المخزَّن على أي حال؟",
       "certCache": {
         "noBaseDomain": "الجهاز لا يحتوي على baseDomain مُعدّ",
         "noCacheForDomain": "لم يتم العثور على ذاكرة تخزين مؤقت للشهادات لـ {{domain}}",

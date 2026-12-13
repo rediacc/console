@@ -767,6 +767,7 @@
           "description": "Tüm denetim girdilerinde SHA-256 hash zincirinin bütünlüğünü doğrula"
         }
       },
+      "storedKeyPushPrompt": "Saklanan SSH anahtarı yine de gönderilsin mi?",
       "certCache": {
         "noBaseDomain": "Makinede baseDomain yapılandırılmamış",
         "noCacheForDomain": "{{domain}} için sertifika önbelleği bulunamadı",

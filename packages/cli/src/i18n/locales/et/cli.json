@@ -767,6 +767,7 @@
           "description": "Kinnita SHA-256 räsiahela terviklikkus kõigi auditikirjete üleselt"
         }
       },
+      "storedKeyPushPrompt": "Kas saata salvestatud SSH-võti siiski?",
       "certCache": {
         "noBaseDomain": "Masinal ei ole baseDomain seadistatud",
         "noCacheForDomain": "Domeeni {{domain}} sertifikaadi vahemälu ei leitud",

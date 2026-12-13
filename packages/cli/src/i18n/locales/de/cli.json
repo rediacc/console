@@ -767,6 +767,7 @@
           "description": "Integrität der SHA-256-Hash-Kette über alle Audit-Einträge prüfen"
         }
       },
+      "storedKeyPushPrompt": "Gespeicherten SSH-Schlüssel trotzdem übertragen?",
       "certCache": {
         "noBaseDomain": "Maschine hat keine baseDomain konfiguriert",
         "noCacheForDomain": "Kein Zertifikats-Cache für {{domain}} gefunden",

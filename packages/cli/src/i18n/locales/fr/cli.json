@@ -767,6 +767,7 @@
           "description": "Vérifier l'intégrité de la chaîne SHA-256 de toutes les entrées d'audit"
         }
       },
+      "storedKeyPushPrompt": "Envoyer quand même la clé SSH stockée ?",
       "certCache": {
         "noBaseDomain": "La machine n'a pas de baseDomain configuré",
         "noCacheForDomain": "Aucun cache de certificats trouvé pour {{domain}}",

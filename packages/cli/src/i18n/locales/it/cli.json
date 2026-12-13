@@ -767,6 +767,7 @@
           "description": "Verifica l'integrità della catena di hash SHA-256 su tutte le voci di audit"
         }
       },
+      "storedKeyPushPrompt": "Inviare comunque la chiave SSH memorizzata?",
       "certCache": {
         "noBaseDomain": "Il macchinario non ha un baseDomain configurato",
         "noCacheForDomain": "Nessuna cache certificati trovata per {{domain}}",

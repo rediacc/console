@@ -767,6 +767,7 @@
           "description": "모든 감사 항목에 걸친 SHA-256 해시 체인 무결성을 검증합니다"
         }
       },
+      "storedKeyPushPrompt": "저장된 SSH 키를 그래도 보내시겠습니까?",
       "certCache": {
         "noBaseDomain": "머신에 baseDomain이 설정되어 있지 않습니다",
         "noCacheForDomain": "{{domain}}에 대한 인증서 캐시를 찾을 수 없습니다",

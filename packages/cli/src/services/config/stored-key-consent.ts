@@ -73,8 +73,9 @@ export async function assertStoredKeyConsent(
   const { ValidationError } = await import('../../utils/errors.js');
   if (await isInteractiveHuman()) {
     const { askConfirm } = await import('../../utils/prompt.js');
+    const { t } = await import('../../i18n/index.js');
     writeStderr(`Warning: ${STORED_KEY_WARNING}\n`);
-    if (await askConfirm('Push the stored SSH key anyway?', false)) return;
+    if (await askConfirm(t('commands.config.storedKeyPushPrompt'), false)) return;
     throw new ValidationError(`${STORED_KEY_REFUSAL_CODE}: push declined, nothing was written.`);
   }
   throw new ValidationError(
