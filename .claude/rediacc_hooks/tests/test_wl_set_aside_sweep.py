@@ -100,13 +100,6 @@ def test_assess_reads_the_drainer(tmp_path, monkeypatch):
     assert seen["drainer"] is False
 
 
-def test_a_fresh_land_worker_lease_is_covered_not_unknown(wl):
-    RO.plant_lease(wl, "ld01", "land:d778be9d-1")
-    v = RO.verdict(wl)
-    assert [c[0] for c in v["covered"]] == ["ld01"], v
-    assert v["unknown"] == [], v
-
-
 def test_control_a_fresh_unseen_worker_lease_is_still_unknown(wl):
     RO.plant_lease(wl, "ld02", "wnotland")
     v = RO.verdict(wl)

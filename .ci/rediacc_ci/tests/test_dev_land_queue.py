@@ -2953,8 +2953,9 @@ def test_a_not_finished_pytest_step_is_never_tip_compared():
     assert line == "no tip compare: a step did not finish (pytest (pytest_impact selection))"
 
 
-def test_a_multi_line_queue_refusal_ends_on_a_refused_line(common, capsys, monkeypatch):
+def test_a_multi_line_queue_refusal_ends_on_a_refused_line(common, tmp_path, capsys, monkeypatch):
     """#9a13ef98: a refusal of several lines buried its `refused:` line above the detail."""
+    subprocess.run(["git", "init", "-q", str(_lease_record(common, tmp_path, "w1"))], check=True)
 
     def refuse(*_args, **_kwargs):
         raise lq.QueueRefusedError("first cause\nsecond line\nthird line")
