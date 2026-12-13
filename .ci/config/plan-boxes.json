@@ -6622,16 +6622,15 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 1,
-      "done": 5,
-      "open_sigs": [
-        "f72bf4c8"
-      ],
+      "open": 0,
+      "done": 6,
+      "open_sigs": [],
       "done_sigs": [
         "1ed83d80",
         "2f5fbd64",
         "5f843189",
         "d59a1d90",
+        "f72bf4c8",
         "f8e14c10"
       ]
     },
