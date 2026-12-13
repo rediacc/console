@@ -1136,7 +1136,7 @@ HANDOVER_BOX_WORLD = {
 }
 
 # The binding states the fake `wl_boxaudit.bindings` answers, keyed as the plan's D1 names them: (plan rel, sig) -> row.
-BOUND_ROWS = {
+BOUND_ROWS: dict[tuple[str, str], dict[str, typing.Any]] = {
     ("agent/plans/PLAN-p.md", "aaaa1111"): {
         "state": "IN-FLIGHT",
         "lease": "cafe0000-9",
@@ -1163,10 +1163,6 @@ def _bound_held(_root):
 
 def _unreadable(_root):
     raise OSError("lease store unreadable")
-
-
-class _FakeBoxaudit(types.ModuleType):
-    bindings: typing.Callable[..., object]
 
 
 def fake_boxaudit(read):
