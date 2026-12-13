@@ -4,7 +4,7 @@ WHY A SECOND LAYER (the commit-policy plan in agent/plans, section 5.3; operator
 
 WHAT EACH HOOK REFUSES (the rules are `commit_policy`'s, shared with the pre-bash guards):
 
-  commit-msg              an author or committer email under the reserved `.invalid` domain in this checkout's own repositories, a fixture repository excepted (`fixture_ident_refusal` below); a CI skip token; a commit on `main` that is not a well-formed `[hotfix]`; `[hotfix]` off `main`; `[no-review]` on a non-writing path or on a `[hotfix]`; a commit from a lease tree without a valid `Plan-Box:` trailer (`lease_plan_box_refusal` below).
+  commit-msg              an author or committer email under the reserved `.invalid` domain in this checkout's own repositories, a fixture repository excepted (`fixture_ident_refusal` below); a `Co-Authored-By:` trailer; a CI skip token; a commit on `main` that is not a well-formed `[hotfix]`; `[hotfix]` off `main`; `[no-review]` on a non-writing path or on a `[hotfix]`; a commit from a lease tree without a valid `Plan-Box:` trailer (`lease_plan_box_refusal` below).
   reference-transaction   in the `prepared` state, a new `refs/heads/*` (old oid all zeros AND the name not yet resolving: a forced move of an existing branch also arrives with zeros, and is not a creation) that breaks the one-branch rule: outside a submodule, only from `main`, with no other live branch and an `MMDD-N` name; in a submodule, only the console's current branch name. LOCAL FACTS ONLY: no `gh`, so a branch counts as live until its upstream is gone.
   pre-commit              a commit from a lease tree (`commit_policy.lease_root`) that stages a gitlink or a path under `agent/`; a commit, other than the land's own, in a checkout where a live `worktree land` holds the land lock and a cherry-pick is stopped (`land_pick_commit_refusal` below: any commit there clears `CHERRY_PICK_HEAD` and the land's continue fails); a commit whose staged `.py` blobs fail `ruff check` or `ruff format --check` (`python_lint_pre_commit` below; an absent ruff is a note, never a refusal); a commit that stages a gen-docs provider input and leaves a generated doc region drifted in the COMMITTED tree (the section above `gen_docs_pre_commit` says how it stays fast), and a commit that stages an input of a generated artifact enrolled in `.ci/config/generated-artifacts.json` and leaves that artifact stale in the committed tree (`artifacts.py` beside this file); in a lease tree neither generated-file check refuses on staleness, each prints a `landing-owned:` note instead (`_lease_tree`), and so does a running land's own `cherry-pick --continue` in the main checkout (`_land_pick`).
   pre-push                a push sending or naming a pin under `refs/worktrees/`, from every repository; any push from a lease tree; a push to `main` other than the fast-forward fallback (one ref, a real commit, the live branch's pushed tip, the remote `main` its ancestor; box M2 of PLAN-plan-per-pr-loop, operator ruling 2026-10-02) or the agent hotfix push (`[hotfix]` commits citing a red Console CI or CD run on `main` with a ci:quick receipt for the pushed tree; operator ruling 2026-12-05, `hotfix_push.py` beside this file, which also appends its row to `agent/ledgers/hotfix-pushes.jsonl`) or the GitLab mirror push (below), a delete of `main` included; a push creating a remote branch that is not the current one; a push of the backup paths that no VERIFIED backup receipt covers (box J10 of PLAN-backup-program, `backup_receipt_refusal` below). A line a live release run lists is admitted instead (box W1-D of PLAN-local-release, `_release_admitted` below). A push naming `refs/backup/**` meets the backup-ref rules instead of all of these (Design G of PLAN-local-first-delivery, `backup_push` below): the repository's pinned GitLab project only, nothing else in the push, create or fast-forward, immutable snapshots, and incremental session-link and secret scans.
@@ -101,6 +101,8 @@ SESSION_ADVICE = (
     "Generated-with-Claude-Code footer in a commit message. Strip that line."
 )
 SCISSORS = "# ------------------------ >8 ------------------------"
+# NO CO-AUTHORED-BY LINE (CLAUDE.md rule 1, console is PUBLIC): the harness attribution reminder asks for one and the repo rule takes precedence, but no hook refused it (2026-12-13, commit 35fdaf2764).
+COAUTHOR = re.compile(r"^[ \t]*co-authored-by[ \t]*:", re.IGNORECASE | re.MULTILINE)
 
 
 def session_leak(msg: str) -> str:
@@ -187,6 +189,11 @@ def commit_msg(argv: list[str]) -> int:
     leaked = session_leak(msg)
     if leaked:
         return _refuse("the message carries `%s`.\n%s" % (leaked, SESSION_ADVICE))
+    if COAUTHOR.search(msg):
+        return _refuse(
+            "the message carries a `Co-Authored-By:` trailer. CLAUDE.md rule 1 forbids it in this\n"
+            "public repository, whatever the harness attribution reminder says. Strip that line."
+        )
     cfg = cp.load_config(CONSOLE_ROOT)
     found = cp.skip_tokens(msg, cfg)
     if found:
