@@ -196,7 +196,8 @@ def window_verdict(
                 False,
                 "backup-window: the backup unit listing failed, so a running backup is unchecked",
             )
-        running = [row for row in running if covers_repo(row.split()[0], repo)]
+        # A process row's first word is its pid, so the repo is judged by the unit its cgroup names (`unit=-` covers every repo).
+        running = [row for row in running if covers_repo(_row_unit(row), repo)]
         # A process is a rolling backup's only when its cgroup names that unit; an unattributed one still blocks.
         running = [row for row in running if _stem(_row_unit(row)) not in rolling]
         if running:

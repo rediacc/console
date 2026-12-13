@@ -209,6 +209,16 @@ def test_another_repos_running_service_does_not_block_but_the_targets_does() -> 
     assert not bw.window_verdict(other, NOON, repo="mail")[0]
 
 
+def test_another_repos_running_process_is_judged_by_its_unit_not_its_pid() -> None:
+    """Sibling sweep of a93345b3be: a process row starts with its pid, so the repo filter read the pid as the unit and every repo's process blocked every other repo."""
+    unit = "rediacc-backup-nightly-hot.repo.mail.latest.service"
+    other = MAIL.replace(
+        "RUNNING-BEGIN\n", "RUNNING-BEGIN\n4242 unit=%s renet backup push mail\n" % unit
+    )
+    assert bw.window_verdict(other, NOON, repo="demo-heartbeat")[0]
+    assert not bw.window_verdict(other, NOON, repo="mail")[0]
+
+
 def test_a_backup_process_with_no_unit_blocks_every_repo() -> None:
     proc = MAIL.replace("RUNNING-BEGIN\n", "RUNNING-BEGIN\n4242 renet backup snapshot x\n")
     assert not bw.window_verdict(proc, NOON, repo="demo-heartbeat")[0]
