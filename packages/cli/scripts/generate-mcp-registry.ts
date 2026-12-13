@@ -38,7 +38,10 @@ if (staleDist) {
   process.exit(1);
 }
 if (process.env.REDIACC_MCP_REGISTRY_TARGET) {
-  process.stderr.write(`REDIACC_MCP_REGISTRY_TARGET is set: using ${shown}, not the tracked registry\n`);
+  const tracked = target === path.resolve(cliRoot, REGISTRY_REL_PATH);
+  process.stderr.write(
+    `REDIACC_MCP_REGISTRY_TARGET is set: using ${shown}${tracked ? ', which is the tracked registry' : ', not the tracked registry'}\n`
+  );
 }
 const registry = buildMcpRegistry(CLI_CONTRACT);
 const problems = mcpRegistryProblems(registry);

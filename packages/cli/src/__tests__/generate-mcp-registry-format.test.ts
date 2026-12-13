@@ -42,7 +42,13 @@ describe('generate-mcp-registry formatter failure', () => {
       expect(failed.stderr).toContain('biome format failed');
       expect(fs.readFileSync(scratch, 'utf-8')).toBe(planted);
 
-      // Control: a successful run rewrites the planted file. Biome leaves a gitignored path unformatted, so this shows biome exiting 0 and the write happening, not the line folding; the bytes are judged by content (the committed registry) and by the tail (one newline, not the planted two).
+      // Control: a successful run rewrites the planted file. Biome leaves a gitignored path unformatted, so the real run shows biome exiting 0 and the write happening, and a stand-in formatter that prefixes a marker shows the written bytes are the formatter's stdout; the bytes are judged by content (the committed registry) and by the tail (one newline, not the planted two).
+      const marker = path.join(dir, 'fake-biome.sh');
+      fs.writeFileSync(marker, '#!/bin/sh\nprintf "%s\\n" "FORMATTED-BY-BIOME"\ncat\n', { mode: 0o755 });
+      const marked = run(marker, scratch);
+      expect(marked.status).toBe(0);
+      expect(fs.readFileSync(scratch, 'utf-8').startsWith('FORMATTED-BY-BIOME\n{')).toBe(true);
+
       const ok = run(undefined, scratch);
       expect(ok.status).toBe(0);
       const rewritten = fs.readFileSync(scratch, 'utf-8');
@@ -59,6 +65,8 @@ describe('generate-mcp-registry formatter failure', () => {
   }, 120_000);
 
   it('with no override the generator resolves the tracked registry as its target and finds it current', () => {
+    const before = fs.readFileSync(target, 'utf-8');
+    const beforeMtime = fs.statSync(target).mtimeMs;
     const checked = spawnSync(tsx, [script, '--check'], {
       cwd: cliRoot,
       encoding: 'utf-8',
@@ -66,5 +74,7 @@ describe('generate-mcp-registry formatter failure', () => {
     });
     expect(checked.status).toBe(0);
     expect(checked.stdout).toContain('tools.generated.json is current');
+    expect(fs.readFileSync(target, 'utf-8')).toBe(before);
+    expect(fs.statSync(target).mtimeMs).toBe(beforeMtime);
   }, 120_000);
 });
