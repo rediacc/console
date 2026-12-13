@@ -663,9 +663,13 @@ def test_refresh_resolve_refuses_a_staged_conflict_marker_line(tmp_path, which):
     assert run_refresh(repo.root, "r", "--resolve").returncode == 0
 
 
-def test_marker_lines_refuses_when_the_index_diff_fails(tmp_path):
+def test_marker_lines_refuses_when_the_index_diff_fails(tmp_path, monkeypatch):
     """A `git diff --cached` that exits nonzero is a refusal naming the command, never an empty marker list."""
-    with pytest.raises(refresh_mod.RefreshStoppedError, match=r"git diff --cached"):
+    failed = subprocess.CompletedProcess(["git"], 128, stdout="", stderr="fatal: boom")
+    monkeypatch.setattr(spike, "git", lambda *_a, **_k: failed)
+    with pytest.raises(
+        refresh_mod.RefreshStoppedError, match=r"git diff --cached.*exited 128.*boom"
+    ):
         refresh_mod._marker_lines(str(tmp_path))
 
 
