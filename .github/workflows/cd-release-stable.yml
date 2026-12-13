@@ -242,22 +242,32 @@ jobs:
 
       - name: Dry run summary
         if: inputs.dry_run == true
+        env:
+          SOAK_VERSION: ${{ steps.soak.outputs.version }}
+          EDGE_VERSION: ${{ steps.edge.outputs.version }}
+          SOAK_READY: ${{ steps.soak.outputs.ready }}
+          SOAK_PATH: ${{ steps.soak.outputs.path }}
         run: |
           {
             echo "## Stable Promotion (dry run, nothing written)"
-            echo "- Selected version: ${{ steps.soak.outputs.version }} (newest edge: ${{ steps.edge.outputs.version }})"
-            echo "- Ready: ${{ steps.soak.outputs.ready }}, decided by: ${{ steps.soak.outputs.path }} (soak days: ${{ env.SOAK_DAYS }})"
+            echo "- Selected version: ${SOAK_VERSION} (newest edge: ${EDGE_VERSION})"
+            echo "- Ready: ${SOAK_READY}, decided by: ${SOAK_PATH} (soak days: ${SOAK_DAYS})"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Summary
         if: steps.result.outputs.promoted == 'true' && inputs.dry_run != true
+        env:
+          SOAK_VERSION: ${{ steps.soak.outputs.version }}
+          EDGE_VERSION: ${{ steps.edge.outputs.version }}
+          STABLE_VERSION: ${{ steps.stable.outputs.version }}
+          SOAK_PATH: ${{ steps.soak.outputs.path }}
         run: |
           {
             echo "## Stable Promotion"
-            echo "- Promoted version: ${{ steps.soak.outputs.version }} (newest edge: ${{ steps.edge.outputs.version }})"
-            echo "- Previous stable: ${{ steps.stable.outputs.version }}"
-            echo "- Trigger: ${{ github.event_name }}, decided by: ${{ steps.soak.outputs.path }} (soak days: ${{ env.SOAK_DAYS }})"
-            echo "- R2: CLI, APT, RPM, APK, Archlinux promoted; Docker: all images retagged :${{ steps.soak.outputs.version }} -> :stable"
+            echo "- Promoted version: ${SOAK_VERSION} (newest edge: ${EDGE_VERSION})"
+            echo "- Previous stable: ${STABLE_VERSION}"
+            echo "- Trigger: ${GITHUB_EVENT_NAME}, decided by: ${SOAK_PATH} (soak days: ${SOAK_DAYS})"
+            echo "- R2: CLI, APT, RPM, APK, Archlinux promoted; Docker: all images retagged :${SOAK_VERSION} -> :stable"
           } >> "$GITHUB_STEP_SUMMARY"
 
   # Verify stable endpoints after deployment

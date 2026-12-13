@@ -69,7 +69,7 @@ THE CD-PREFLIGHT PINS (PLAN-cd-errors-in-ci W4) ride the same phase and read a f
 THE EXTERNAL-GATE PINS (operator rulings 2026-10-13, "Everything fails closed, nightly included", and 2026-10-14, "Extend to all seven") ride the same phase and read a fifth file, `ci-quality.yml` (`QUALITY_WORKFLOW_FILE` overrides it). Every gate that asks a host outside the repository (`UPSTREAM_GATES`: the two pin freshness gates (embed assets, and check:ci-pin-freshness, which took over the devcontainer and real-provider pins in PLAN-tooling-code-reduction.md CR4c), actions, external links, DKIM, Go dependencies and npm dependencies) is hard on a pull request, on the nightly and on a dispatch.
 `analyse_upstream_gates` refuses: a gate with no step; an `if:` other than the lane guard plus the label hold (a gate-bind shard conjunct `matrix.shard == N` is allowed, since it cannot tell one cadence from another); a job whose announcer does not name the gate under `no-external-quality`; and a ci.yml whose `external_quality` can resolve to `skip` off a pull request.
 
-THE WORKFLOW-ESTATE PINS (2026-10-23) ride the same phase and read EVERY workflow and composite action (`estate_files`, the set `check:ci-workflows` walks): `pipe-no-pipefail` refuses a `run:` that pipes with no pipefail in force (commit 2f3035966), and `dispatch-write-off-default-branch` refuses a write-capable job in a `workflow_dispatch` workflow without `DEFAULT_BRANCH_GUARD` as a top-level `&&` conjunct of its `if:` (commit b0bf0b164). Zero files or zero run steps is red. The comment block above `PIPEFAIL_KINDS` carries the rules.
+THE WORKFLOW-ESTATE PINS (2026-10-23) ride the same phase and read EVERY workflow and composite action (`estate_files`, the set `check:ci-workflows` walks): `pipe-no-pipefail` refuses a `run:` that pipes with no pipefail in force (commit 2f3035966), and `dispatch-write-off-default-branch` refuses a write-capable job in a `workflow_dispatch` workflow without `DEFAULT_BRANCH_GUARD` as a top-level `&&` conjunct of its `if:` (commit b0bf0b164), and `expr-into-github-file` refuses a `run:` line holding a `${{ }}` that writes into $GITHUB_OUTPUT, $GITHUB_ENV, $GITHUB_STEP_SUMMARY or $GITHUB_PATH (regression gate reggate:ccec8306). Zero files, zero run steps or zero runner-file writes is red. The comment blocks above `PIPEFAIL_KINDS` and `EXPR_WRITE_KINDS` carry the rules.
 
 WHEN IT RUNS. Only when the ci.yml under test IS the real one, or when `CD_WORKFLOW_FILE` is set explicitly. The recorded fixture cases point `WORKFLOW_FILE` at a synthetic ci.yml; judging the live cd-release-edge.yml beside a synthetic ci.yml would mix two worlds, and adding bytes to those runs would falsify the twin's goldens. `npm run check:ci-workflow-invariants` and the gate test both drive the real ci.yml, so both run this phase,
 and its success line prints the shape (tag job, its ancestors, job count, push count) so a collapse is visible.
@@ -2240,6 +2240,137 @@ def analyse_pipefail(doc: object) -> tuple[list[tuple[str, str]], int, int]:
     return out, runs, pipes
 
 
+# THE EXPRESSION-WRITE PIN (2026-12-13, regression gate reggate:ccec8306). GitHub substitutes every `${{ }}` into the `run:` text BEFORE the shell reads it, so `echo "x=${{ ... }}" >> "$GITHUB_OUTPUT"` writes whatever the expression held, newlines and quotes included: one value can add its own `KEY=value` line to `$GITHUB_ENV` (a `BASH_ENV` or `NODE_OPTIONS` there runs code in every later step) or a second output, or close the shell string around it. The fix maps the expression in the step's `env:` and writes the shell variable, whose value the shell never re-parses. `expr-into-github-file` refuses a `run:` line holding `${{` that reaches one of the four runner files, in each form a script spells the write: a redirect (`>>`, `>`) or `tee [-a]` on the same logical line (backslash continuations joined), a line inside a heredoc whose opener writes the file (`cat >> "$GITHUB_ENV" <<EOF`), and a line inside a block whose closer writes it (`{ ... } >> "$GITHUB_OUTPUT"`, `( ... )`, `for|while|until ... done >>`, `if ... fi >>`). The pwsh spelling `$env:GITHUB_OUTPUT` counts too. A line whose first non-blank is `#` is a comment and is not read.
+EXPR_WRITE_KINDS = ("expr-into-github-file",)
+_GH_FILE = r"\$(?:env:)?\{?GITHUB_(OUTPUT|ENV|STEP_SUMMARY|PATH)\b\}?"
+_GH_WRITE_RE = re.compile(
+    r"(?:>>?|>\|)\s*[\"']?"
+    + _GH_FILE
+    + r"|\btee\b[^|;&\n]*?[\"']?"
+    + _GH_FILE
+    + r"|\b(?:Add-Content|Out-File|Set-Content)\b[^|;\n]*?"
+    + _GH_FILE,
+    re.IGNORECASE,
+)
+_GH_HEREDOC_RE = re.compile(r"(?<!<)<<(-?)\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\2")
+# A block opener and the closer that ends it: a line ending in `{` (a group or a function body), `(` alone, or a compound keyword whose closer is not on the same line.
+_GH_BLOCKS = (
+    (re.compile(r"(?:^|[\s;&|])\{\s*$"), re.compile(r"^\s*\}")),
+    (re.compile(r"^\s*\(\s*$"), re.compile(r"^\s*\)")),
+    (re.compile(r"^\s*(?:for|while|until)\b"), re.compile(r"^\s*done\b")),
+    (re.compile(r"^\s*if\b"), re.compile(r"^\s*fi\b")),
+    (re.compile(r"^\s*case\b"), re.compile(r"^\s*esac\b")),
+)
+_GH_SAME_LINE_CLOSER = re.compile(r"(?:^|[;&\s])(?:done|fi|esac)\b|\}\s*(?:[<>|;&]|$)")
+
+
+def _logical_lines(script: str) -> list[tuple[int, str]]:
+    """(0-based first physical line, joined text) per logical line: a trailing backslash continues onto the next physical line."""
+    out: list[tuple[int, str]] = []
+    start, parts = None, []
+    for idx, line in enumerate(script.split("\n")):
+        if start is None:
+            start = idx
+        if line.endswith("\\"):
+            parts.append(line[:-1])
+            continue
+        parts.append(line)
+        out.append((start, " ".join(parts)))
+        start, parts = None, []
+    if parts and start is not None:
+        out.append((start, " ".join(parts)))
+    return out
+
+
+def expr_write_lines(script: str) -> list[tuple[int, str, str]]:
+    """(1-based physical line, the line's text, the runner file it reaches) for each `${{` line whose output reaches a GitHub runner file.
+
+    Exported so the tests drive each form without a workflow around it. Each physical line is reported once, at its first reason.
+    """
+    phys = script.split("\n")
+    found: dict[int, str] = {}
+
+    def flag(idx: int, var: str) -> None:
+        if "${{" in phys[idx] and not phys[idx].lstrip().startswith("#") and idx not in found:
+            found[idx] = var
+
+    logical = _logical_lines(script)
+    stack: list[tuple[int, int]] = []  # (block kind, logical index of its opener)
+    heredoc: tuple[str, bool, str | None] | None = None
+    for li, (start, text) in enumerate(logical):
+        span = range(start, logical[li + 1][0] if li + 1 < len(logical) else len(phys))
+        if heredoc is not None:
+            delim, dash, var = heredoc
+            line = phys[start]
+            if (line.lstrip("\t") if dash else line).rstrip() == delim:
+                heredoc = None
+            elif var:
+                flag(start, var)
+            continue
+        if text.lstrip().startswith("#"):
+            continue
+        write = _GH_WRITE_RE.search(text)
+        var = "GITHUB_" + write.group(write.lastindex).upper() if write else None
+        if var:
+            for idx in span:
+                flag(idx, var)
+        doc = _GH_HEREDOC_RE.search(text)
+        if doc:
+            heredoc = (doc.group(3), bool(doc.group(1)), var)
+        for kind, (opener, closer) in enumerate(_GH_BLOCKS):
+            if stack and stack[-1][0] == kind and closer.match(text):
+                _kind, opened = stack.pop()
+                if var:
+                    for inner in range(logical[opened][0], span.stop):
+                        flag(inner, var)
+                break
+            if opener.match(text) and not (kind >= 2 and _GH_SAME_LINE_CLOSER.search(text)):
+                stack.append((kind, li))
+                break
+    return [(idx + 1, phys[idx], found[idx]) for idx in sorted(found)]
+
+
+def analyse_expr_writes(doc: object) -> tuple[list[tuple[str, int, str]], int]:
+    """(findings, runs that write a runner file) for one workflow or composite action document. A finding is (step label, line within the script, `the line|the file`)."""
+    if not isinstance(doc, dict):
+        return [], 0
+    steps: list[tuple[str, int, dict]] = []
+    jobs = doc.get("jobs")
+    if isinstance(jobs, dict):
+        for jname, job in jobs.items():
+            steps += [(str(jname), i, st) for i, st in enumerate(_steps(job))]
+    action_runs = doc.get("runs")
+    if isinstance(action_runs, dict):
+        steps += [("<composite>", i, st) for i, st in enumerate(_steps(action_runs))]
+    out: list[tuple[str, int, str]] = []
+    writers = 0
+    for jname, i, st in steps:
+        script = st.get("run")
+        if not isinstance(script, str):
+            continue
+        writers += bool(_GH_WRITE_RE.search(script))
+        for line_no, line, var in expr_write_lines(script):
+            out.append((_step_label(jname, i, st), line_no, "%s|%s" % (line.strip(), var)))
+    return out, writers
+
+
+def locate_expr_writes(raw: str, findings: list[tuple[str, int, str]]) -> list[str]:
+    """Each finding as `<file line>: <label> writes ... into $VAR`, the file line found by a cursor that only moves forward, since steps and their lines appear in file order (three identical lines in one file map to three lines)."""
+    lines = raw.split("\n")
+    cursor = 0
+    out = []
+    for label, script_line, packed in findings:
+        text, var = packed.rsplit("|", 1)
+        where = "run line %d" % script_line
+        for idx in range(cursor, len(lines)):
+            if text and lines[idx].strip().endswith(text):
+                where = "%d" % (idx + 1)
+                cursor = idx + 1
+                break
+        out.append("%s: %s writes `%s` into $%s" % (where, label, text, var))
+    return out
+
+
 def _strip_expr(cond: str) -> str:
     cond = cond.strip()
     if cond.startswith("${{") and cond.endswith("}}"):
@@ -2395,6 +2526,16 @@ def estate_message_for(kind: str, name: str, path: str) -> str | None:
             "b0bf0b164). Fix: make `%s` a top-level `&&` conjunct of the job's `if:`."
             % (path, name, DEFAULT_BRANCH_GUARD)
         )
+    if kind == "expr-into-github-file":
+        var = name.rsplit("$", 1)[-1] if "$" in name else "GITHUB_OUTPUT"
+        return (
+            "INVARIANT-FAIL: expr-into-github-file: %s:%s. GitHub substitutes `${{ }}` into the "
+            "script before the shell runs, so a value holding a newline or a quote writes its own "
+            "lines into $%s (a KEY=value in GITHUB_ENV reaches every later step) "
+            "(regression gate reggate:ccec8306). Fix: map the expression in the step's `env:` "
+            '(`VALUE: ${{ ... }}`) and write the shell variable (`echo "key=${VALUE}"`).'
+            % (path, name, var)
+        )
     if kind == "estate-no-files":
         return (
             "INVARIANT-FAIL: workflow-estate: no workflow or action file under %s (nothing to check cannot pass)"
@@ -2422,7 +2563,7 @@ def _estate_phase(root_dir: str) -> tuple[list[str], list[str]]:
         return cache[rel]
 
     errors: list[str] = []
-    runs = pipes = dispatchable = writers = 0
+    runs = pipes = dispatchable = writers = file_writers = 0
     for rel in files:
         try:
             doc = load(rel)
@@ -2434,6 +2575,15 @@ def _estate_phase(root_dir: str) -> tuple[list[str], list[str]]:
             continue
         found, r, p = analyse_pipefail(doc)
         runs, pipes = runs + r, pipes + p
+        efound, fw = analyse_expr_writes(doc)
+        file_writers += fw
+        if efound:
+            with open(os.path.join(root_dir, rel), encoding="utf-8") as handle:
+                raw = handle.read()
+            errors += [
+                estate_message_for("expr-into-github-file", where, rel) or ""
+                for where in locate_expr_writes(raw, efound)
+            ]
         try:
             dfound, w = analyse_dispatch(doc, load)
         except SetupExitError as exc:
@@ -2445,16 +2595,25 @@ def _estate_phase(root_dir: str) -> tuple[list[str], list[str]]:
         errors += [m for k, n in found + dfound if (m := estate_message_for(k, n, rel)) is not None]
     if runs == 0:
         errors.append(estate_message_for("estate-no-runs", str(len(files)), "") or "")
+    elif file_writers == 0:
+        errors.append(
+            "INVARIANT-FAIL: workflow-estate: %d run step(s) read but none writes $GITHUB_OUTPUT, "
+            "$GITHUB_ENV, $GITHUB_STEP_SUMMARY or $GITHUB_PATH (the expression-write pin checked "
+            "nothing)" % runs
+        )
     if errors:
         return errors, []
     return [], [
         "workflow estate holds: %d file(s), %d run step(s), %d piping, each under shell: bash "
         "or set -o pipefail; %d workflow_dispatch workflow(s), %d write-capable job(s), each "
-        "guarded to the default branch" % (len(files), runs, pipes, dispatchable, writers),
+        "guarded to the default branch; %d run step(s) write a runner file, none with a "
+        "`${{ }}` on the writing line"
+        % (len(files), runs, pipes, dispatchable, writers, file_writers),
         (
             "  Blind spot: a pipe inside backticks is not read, nor a pipe in a script a run "
             "step calls, nor a job with no permissions block on a repository whose default "
-            "token can write."
+            "token can write, nor a runner file written through `exec >>` or a script the step "
+            "calls."
         ),
     ]
 

@@ -574,7 +574,9 @@ jobs:
       - name: Compute VM image cache key
         if: steps.bake.outputs.hit != 'true'
         id: vm-image-key
-        run: echo "key=vm-base-image-e2e-${{ matrix.os-image }}-$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
+        env:
+          OS_IMAGE: ${{ matrix.os-image }}
+        run: echo "key=vm-base-image-e2e-${OS_IMAGE}-$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
       - name: Restore VM base image cache
         if: steps.bake.outputs.hit != 'true'
         id: vm-image-cache
@@ -874,7 +876,9 @@ jobs:
       - name: Compute VM image cache key
         if: steps.bake.outputs.hit != 'true'
         id: vm-image-key
-        run: echo "key=vm-base-image-e2e-${{ matrix.os-image }}-$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
+        env:
+          OS_IMAGE: ${{ matrix.os-image }}
+        run: echo "key=vm-base-image-e2e-${OS_IMAGE}-$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
       - name: Restore VM base image cache
         if: steps.bake.outputs.hit != 'true'
         id: vm-image-cache
@@ -1634,7 +1638,9 @@ jobs:
       # (vm-base-image-e2e-<distro>-YYYY-MM). Restore only, never saved here.
       - name: Compute VM image cache key
         id: vm-image-key
-        run: echo "key=vm-base-image-e2e-${{ matrix.os-image }}-$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
+        env:
+          OS_IMAGE: ${{ matrix.os-image }}
+        run: echo "key=vm-base-image-e2e-${OS_IMAGE}-$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
       - name: Restore VM base image cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:

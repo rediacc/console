@@ -262,7 +262,7 @@ jobs:
 
       - name: Compute VM image cache key
         id: vm-image-key
-        run: echo "key=vm-base-image-e2e-probe-${{ env.VM_IMAGE }}-$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
+        run: echo "key=vm-base-image-e2e-probe-${VM_IMAGE}-$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
       - name: Restore VM base image cache
         id: vm-image-cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

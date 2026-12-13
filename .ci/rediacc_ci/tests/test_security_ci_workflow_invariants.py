@@ -2619,7 +2619,11 @@ def test_the_pre_fix_obs_ceph_autobump_is_refused_and_the_fix_passes() -> None:
 
 
 def test_every_estate_kind_has_a_message() -> None:
-    for kind in ci_workflow_invariants.PIPEFAIL_KINDS + ci_workflow_invariants.DISPATCH_KINDS:
+    for kind in (
+        ci_workflow_invariants.PIPEFAIL_KINDS
+        + ci_workflow_invariants.DISPATCH_KINDS
+        + ci_workflow_invariants.EXPR_WRITE_KINDS
+    ):
         assert ci_workflow_invariants.estate_message_for(kind, "0", "x") is not None, kind
 
 
@@ -2645,7 +2649,7 @@ def test_a_dispatch_analysis_setup_error_is_a_finding_not_a_traceback(
     monkeypatch.setattr(ci_workflow_invariants, "load_workflow", workflows.load)
     (tmp_path / ".github/workflows").mkdir(parents=True)
     (tmp_path / ".github/workflows/x.yml").write_text(
-        "on: push\njobs:\n  a:\n    steps:\n      - run: echo hi\n"
+        'on: push\njobs:\n  a:\n    steps:\n      - run: echo a=1 >> "$GITHUB_OUTPUT"\n'
     )
 
     def boom(_doc, _load=None):
@@ -2708,6 +2712,9 @@ def test_the_real_workflow_estate_holds() -> None:
     assert files >= 30, info[0]
     assert runs >= 500, info[0]
     assert pipes >= 10, info[0]
+    writes = re.search(r"; (\d+) run step\(s\) write a runner file, none with a", info[0])
+    assert writes, info[0]
+    assert int(writes.group(1)) >= 50, info[0]
 
 
 def test_planted_violations_in_a_copy_of_the_real_tree_go_red(tmp_path) -> None:
@@ -2755,6 +2762,171 @@ def test_the_estate_reads_every_workflow_and_action_check_ci_workflows_reads() -
     assert unread == set(), unread
     assert ".github/actions/profiler/nest-probe/action.yml" in estate
     assert len(estate) >= 30, sorted(estate)
+
+
+# ---- the expression-write pin (2026-12-13, regression gate reggate:ccec8306) ----
+#
+# GitHub substitutes `${{ }}` into a `run:` before the shell reads it, so a line that writes one into $GITHUB_OUTPUT, $GITHUB_ENV, $GITHUB_STEP_SUMMARY or $GITHUB_PATH writes whatever the expression held, newlines included. EXPR_PRE_FIX is the tree before the sweep that routed the 16 such lines (cd-release-stable, ci-build-docker, ci-vm-bake, ct-e2e-probe, ct-tests) through `env:`; it is already on the branch, so a cherry-pick does not move it. Each form is driven in both directions over literal scripts, over the pre-fix files read from git history, and over a planted copy of the real tree in the real invocation.
+
+EXPR_PRE_FIX = "dfb6ab42a0"
+EXPR_FIXED_FILES = {
+    ".github/workflows/cd-release-stable.yml": 6,
+    ".github/workflows/ci-build-docker.yml": 5,
+    ".github/workflows/ci-vm-bake.yml": 1,
+    ".github/workflows/ct-e2e-probe.yml": 1,
+    ".github/workflows/ct-tests.yml": 3,
+}
+
+
+def expr_lines(script: str) -> list[tuple[int, str]]:
+    return [(n, var) for n, _line, var in ci_workflow_invariants.expr_write_lines(script)]
+
+
+@pytest.mark.parametrize(
+    ("script", "expected"),
+    [
+        ('echo "x=${{ github.head_ref }}" >> "$GITHUB_OUTPUT"\n', [(1, "GITHUB_OUTPUT")]),
+        ("echo x=${{ github.head_ref }} >>$GITHUB_ENV\n", [(1, "GITHUB_ENV")]),
+        ('echo "x=${{ github.head_ref }}" > "${GITHUB_ENV}"\n', [(1, "GITHUB_ENV")]),
+        ('echo "${{ inputs.dir }}" >> $GITHUB_PATH\n', [(1, "GITHUB_PATH")]),
+        (
+            'echo "x=${{ github.head_ref }}" | tee -a "$GITHUB_STEP_SUMMARY"\n',
+            [(1, "GITHUB_STEP_SUMMARY")],
+        ),
+        ('echo "x=${{ github.head_ref }}" | tee "$GITHUB_OUTPUT"\n', [(1, "GITHUB_OUTPUT")]),
+        (
+            'echo "x=${{ github.head_ref }}" \\\n  >> "$GITHUB_OUTPUT"\n',
+            [(1, "GITHUB_OUTPUT")],
+        ),
+        (
+            '{\n  echo "## t"\n  echo "- ${{ steps.a.outputs.v }}"\n} >> "$GITHUB_STEP_SUMMARY"\n',
+            [(3, "GITHUB_STEP_SUMMARY")],
+        ),
+        ('(\n  echo "v=${{ inputs.v }}"\n) >> "$GITHUB_ENV"\n', [(2, "GITHUB_ENV")]),
+        (
+            'cat >> "$GITHUB_STEP_SUMMARY" <<EOF\nplain\n- ${{ steps.a.outputs.v }}\nEOF\n',
+            [(3, "GITHUB_STEP_SUMMARY")],
+        ),
+        (
+            "cat <<'EOF' >> \"$GITHUB_ENV\"\nV=${{ inputs.v }}\nEOF\n",
+            [(2, "GITHUB_ENV")],
+        ),
+        (
+            'tee -a "$GITHUB_OUTPUT" <<-EOF\n\tv=${{ inputs.v }}\n\tEOF\n',
+            [(2, "GITHUB_OUTPUT")],
+        ),
+        (
+            'for x in a b; do\n  echo "$x=${{ inputs.v }}"\ndone >> "$GITHUB_OUTPUT"\n',
+            [(2, "GITHUB_OUTPUT")],
+        ),
+        (
+            'if true; then\n  echo "v=${{ inputs.v }}"\nfi >> "$GITHUB_ENV"\n',
+            [(2, "GITHUB_ENV")],
+        ),
+        (
+            '"v=${{ inputs.v }}" | Out-File -FilePath $env:GITHUB_OUTPUT -Append\n',
+            [(1, "GITHUB_OUTPUT")],
+        ),
+    ],
+)
+def test_an_expression_written_into_a_runner_file_is_refused(script, expected) -> None:
+    assert expr_lines(script) == expected
+
+
+@pytest.mark.parametrize(
+    "script",
+    [
+        # The fix: the value travels through the step's env: map.
+        'echo "x=${VALUE}" >> "$GITHUB_OUTPUT"\n',
+        '{\n  echo "## t"\n  echo "- ${VALUE}"\n} >> "$GITHUB_STEP_SUMMARY"\n',
+        # An expression on a line that writes nothing (cd-release-stable's Set promotion result shape).
+        'if [[ "${{ steps.a.outputs.skip }}" == "true" ]]; then\n  echo "p=false" >> "$GITHUB_OUTPUT"\nfi\n',
+        # A block whose closer writes no runner file.
+        '{\n  echo "${{ inputs.v }}"\n} > out.txt\necho ok >> "$GITHUB_OUTPUT"\n',
+        # A heredoc into another file, with a runner-file write after its terminator.
+        'cat > cfg <<EOF\nv=${{ inputs.v }}\nEOF\necho done=1 >> "$GITHUB_OUTPUT"\n',
+        # A one-line loop opens no block, so the later `}` closer cannot pull its expression into a write.
+        'for x in ${{ inputs.list }}; do echo "$x"; done\n{\n  echo a\n} >> "$GITHUB_ENV"\n',
+        # A function body's closing brace is not mistaken for a redirected group.
+        'f() {\n  echo "${{ inputs.v }}"\n}\nf\necho a >> "$GITHUB_ENV"\n',
+        # A comment.
+        '# echo "x=${{ inputs.v }}" >> "$GITHUB_OUTPUT"\necho a\n',
+        # The runner file handed to a script as an argument is not a shell write of the line.
+        'python3 -m x --output "$GITHUB_OUTPUT" --ref "${{ github.ref }}"\n',
+    ],
+)
+def test_an_expression_that_never_reaches_a_runner_file_passes(script) -> None:
+    assert expr_lines(script) == []
+
+
+def test_the_expression_write_findings_name_the_file_line() -> None:
+    """Three identical lines in one file map to three distinct file lines, in order."""
+    run = 'echo "k=${{ matrix.os }}" >> "$GITHUB_OUTPUT"'
+    raw = "\n".join(["jobs:", "  a:", "    steps:"] + ["      - run: " + run] * 3) + "\n"
+    doc = yaml_doc(raw)
+    findings, writers = ci_workflow_invariants.analyse_expr_writes(doc)
+    assert writers == 3
+    located = ci_workflow_invariants.locate_expr_writes(raw, findings)
+    assert [w.split(":", 1)[0] for w in located] == ["4", "5", "6"], located
+    assert "into $GITHUB_OUTPUT" in located[0]
+
+
+@pytest.mark.parametrize(("path", "count"), sorted(EXPR_FIXED_FILES.items()))
+def test_the_pre_fix_expression_writes_are_refused_and_the_fix_passes(path, count) -> None:
+    """THE HISTORICAL CONTROL: each file before the sweep holds its exact count of findings; the file on the tree holds none and still writes a runner file (or the pass is vacuous)."""
+    before, _w = ci_workflow_invariants.analyse_expr_writes(yaml_doc(git_blob(EXPR_PRE_FIX, path)))
+    assert len(before) == count, before
+    after, writers = ci_workflow_invariants.analyse_expr_writes(
+        yaml_doc((ROOT / path).read_text(encoding="utf-8"))
+    )
+    assert after == [], after
+    assert writers >= 1
+
+
+def test_an_estate_with_no_runner_file_write_is_an_error_never_a_pass(
+    tmp_path, monkeypatch
+) -> None:
+    monkeypatch.setattr(ci_workflow_invariants, "load_workflow", workflows.load)
+    (tmp_path / ".github/workflows").mkdir(parents=True)
+    wf = tmp_path / ".github/workflows/x.yml"
+    wf.write_text("on: push\njobs:\n  a:\n    steps:\n      - run: echo hi\n")
+    errors, info = ci_workflow_invariants._estate_phase(str(tmp_path))
+    assert info == []
+    assert len(errors) == 1, errors
+    assert "the expression-write pin checked nothing" in errors[0], errors
+    wf.write_text('on: push\njobs:\n  a:\n    steps:\n      - run: echo a=1 >> "$GITHUB_OUTPUT"\n')
+    errors, info = ci_workflow_invariants._estate_phase(str(tmp_path))
+    assert errors == [], errors
+    assert "1 run step(s) write a runner file" in info[0], info
+
+
+def test_a_planted_expression_write_in_a_copy_of_the_real_tree_goes_red(tmp_path) -> None:
+    """THE CONTROL ON THE REAL INVOCATION: the port's main over a copy of the real .github with ct-tests.yml's first cache-key step reverted to the raw expression names that file and line; nothing else in the copy is red."""
+    shutil.copytree(ROOT / ".github", tmp_path / ".github")
+    ct = tmp_path / ".github/workflows/ct-tests.yml"
+    text = ct.read_text(encoding="utf-8")
+    fixed = 'run: echo "key=vm-base-image-e2e-${OS_IMAGE}-$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"'
+    planted = (
+        'run: echo "key=vm-base-image-e2e-${{ matrix.os-image }}-$(date -u +%Y-%m)" >> '
+        '"$GITHUB_OUTPUT"'
+    )
+    head, _sep, tail = text.partition(fixed)
+    assert _sep, "the fixed cache-key step moved"
+    ct.write_text(head + planted + tail, encoding="utf-8")
+    line = (head + planted).count("\n") + 1
+    proc = subprocess.run(
+        [PYTHON, str(PORT)],
+        env=env_for(REDIACC_CI_ROOT=str(tmp_path)),
+        cwd=str(ROOT),
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=120,
+    )
+    assert proc.returncode == 1, proc.stderr
+    expected = "expr-into-github-file: .github/workflows/ct-tests.yml:%d: " % line
+    assert expected in proc.stderr, proc.stderr
+    assert proc.stderr.count("INVARIANT-FAIL") == 1, proc.stderr
 
 
 # --------------------------------------------------------------------------- the local release order (PLAN-local-release W3-B)

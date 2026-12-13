@@ -304,7 +304,7 @@ jobs:
         run: |
           case "${{ matrix.variant }}" in
             onprem)
-              echo "image_path=${{ env.WK_IMAGE_REGISTRY }}/server" >> "$GITHUB_OUTPUT"
+              echo "image_path=${WK_IMAGE_REGISTRY}/server" >> "$GITHUB_OUTPUT"
               echo "account_entry=on-premise" >> "$GITHUB_OUTPUT"
               ;;
           esac
@@ -409,7 +409,7 @@ jobs:
         run: |
           case "${{ matrix.variant }}" in
             onprem)
-              echo "image_path=${{ env.WK_IMAGE_REGISTRY }}/server" >> "$GITHUB_OUTPUT"
+              echo "image_path=${WK_IMAGE_REGISTRY}/server" >> "$GITHUB_OUTPUT"
               echo "account_entry=on-premise" >> "$GITHUB_OUTPUT"
               ;;
           esac
@@ -461,7 +461,7 @@ jobs:
         run: |
           case "${{ matrix.variant }}" in
             onprem)
-              echo "image_path=${{ env.WK_IMAGE_REGISTRY }}/server" >> "$GITHUB_OUTPUT"
+              echo "image_path=${WK_IMAGE_REGISTRY}/server" >> "$GITHUB_OUTPUT"
               ;;
           esac
 
@@ -808,10 +808,12 @@ jobs:
             ${{ env.WK_IMAGE_REGISTRY }}/devcontainer:latest-arm64
 
       - name: Verify
+        env:
+          DATE_TAG: ${{ steps.tags.outputs.date_tag }}
         run: |
           docker buildx imagetools inspect ${{ env.WK_IMAGE_REGISTRY }}/devcontainer:latest
           {
             echo "## Devcontainer Image Published"
-            echo "- **latest:** \`${{ env.WK_IMAGE_REGISTRY }}/devcontainer:latest\`"
-            echo "- **dated:** \`${{ env.WK_IMAGE_REGISTRY }}/devcontainer:${{ steps.tags.outputs.date_tag }}\`"
+            echo "- **latest:** \`${WK_IMAGE_REGISTRY}/devcontainer:latest\`"
+            echo "- **dated:** \`${WK_IMAGE_REGISTRY}/devcontainer:${DATE_TAG}\`"
           } >> "$GITHUB_STEP_SUMMARY"
