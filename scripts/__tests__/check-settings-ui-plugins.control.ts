@@ -75,4 +75,8 @@ if (failures.length > 0) {
   for (const f of failures) console.error(`${RED}FAIL${NC} ${f}`);
   process.exit(1);
 }
-console.log(`${GREEN}OK${NC} ${PLANTS.length} plugins each red on a planted element, silent in components/ui and on a clean page`);
+// One PASS line per control, the report line check:ci-standalone-selftests counts.
+for (const p of PLANTS) {
+  console.log(`  ${GREEN}PASS${NC}  ${p.plugin} goes red on a planted element and stays silent in components/ui`);
+}
+console.log(`  ${GREEN}PASS${NC}  a clean page draws no plugin diagnostic`);

@@ -135,6 +135,8 @@ export const SELFTESTS: Readonly<Record<string, Standalone>> = {
   'scripts/__tests__/check-docs-proofs-resolve.test.ts': { args: [] },
   // check:ci-docs-proofs end to end on a real temp git repository: each red plant beside its green twin.
   'scripts/__tests__/check-docs-proofs.control.test.ts': { args: [] },
+  // the five settings-UI Biome plugins (biome-plugins/no-raw-*.grit, no-inline-style-prop.grit): each goes red on a planted element, silent in components/ui and on a clean page.
+  'scripts/__tests__/check-settings-ui-plugins.control.ts': { args: [] },
   // the screenshot proofs (scripts/docs-proof/shots.ts): a changed component flags its page and image, an unchanged tree flags nothing.
   'scripts/__tests__/check-docs-proofs-shots.test.ts': {
     args: [],
