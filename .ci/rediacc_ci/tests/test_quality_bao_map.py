@@ -395,4 +395,8 @@ def test_main_refuses_an_unknown_argument_naming_it(argv, capsys):
 
 
 def test_main_accepts_its_two_flags():
+    """Both declared flags parse; `--write` is checked at the parser, since driving it through `main` would rewrite the real map (the `--write` tests above drive it end to end on a fixture tree)."""
+    assert gate.parse_args(["--selftest"]).selftest is True
+    assert gate.parse_args(["--write"]).write is True
+    assert not gate.parse_args([]).write
     assert gate.main(["--selftest"]) == 0
