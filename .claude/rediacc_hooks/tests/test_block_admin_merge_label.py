@@ -83,6 +83,7 @@ REFUSED = [
     "curl --data-urlencode labels@f.txt https://api.github.com/repos/rediacc/console/issues/42/labels",
     "curl -X POST --upload-file f.json https://api.github.com/repos/rediacc/console/issues/42/labels",
     "curl -T f.json https://api.github.com/repos/rediacc/console/issues/42/labels",
+    'curl -d -XDELETE -d \'{"labels":["operational-reason"]}\' https://api.github.com/repos/rediacc/console/issues/42/labels',
     "wget --post-file=f.json https://api.github.com/repos/rediacc/console/issues/42/labels",
     "gh pr create -t t -b b -l=bug,operational-reason",
     "gh label edit old-name -noperational-reason",

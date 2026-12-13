@@ -447,15 +447,15 @@ def _curl_method(words):
 def _curl_label_add(words, text):
     """Whether a walked `curl`/`wget` sends to a GitHub labels endpoint a body that names the label or that the text does not show.
 
-    A named DELETE or GET is a removal or a read and passes. Any other send asks when the label is in the text, when a non-URL word holds an `@` (curl's `-d @f`, `-F labels=@f`, `--data-urlencode labels@f`, stdin's `@-`) or a value the walk could not evaluate (`-d "$(cat f)"`), or when a flag sends a file (`-T`, `--upload-file`, `--post-file`, `--body-file`), reviews e587bc74.2 and 885bd931.1.
+    A call that sends no body and names no method, or DELETE, GET or HEAD, is a removal or a read and passes; a body flag makes it a send whatever method a word names. Any other send asks when the label is in the text, when a non-URL word holds an `@` (curl's `-d @f`, `-F labels=@f`, `--data-urlencode labels@f`, stdin's `@-`) or a value the walk could not evaluate (`-d "$(cat f)"`), or when a flag sends a file (`-T`, `--upload-file`, `--post-file`, `--body-file`), reviews e587bc74.2 and 885bd931.1.
     """
     urls = [w for w in words if _LABELS_URL.match(w)]
     if not urls:
         return False
-    method = _curl_method(words)
-    if method in ("DELETE", "GET", "HEAD"):
-        return False
-    if not method and not any(w.startswith(_CURL_SENDS) for w in words):
+    # A word that sends a body makes the call a send whatever method a word names: `-d -XDELETE` is a data value, and curl still POSTs (review 12dc132a.1).
+    if not any(w.startswith((*_CURL_SENDS, *_FILE_BODIES)) for w in words) and (
+        _curl_method(words) in ("", "DELETE", "GET", "HEAD")
+    ):
         return False
     rest = [w for w in words if w not in urls]
     return (
