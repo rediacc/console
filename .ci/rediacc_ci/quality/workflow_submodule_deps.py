@@ -751,7 +751,9 @@ LOCK = pathlib.Path(
 
 
 def lock_readers(
-    lock: list[dict], restricted: dict[str, dict[str, str]]
+    lock: list[dict],
+    restricted: dict[str, dict[str, str]],
+    all_subs: list[str] | None = None,
 ) -> tuple[list[tuple[str, str, str]], int]:
     """`(findings, gates judged)`: a gate whose TRACED `paths` names a restricted submodule reads it, so the CI job that runs it must be on that submodule's allow-list.
 
@@ -759,6 +761,7 @@ def lock_readers(
     """
     findings: list[tuple[str, str, str]] = []
     judged = 0
+    every = set(all_subs or [])
     for entry in lock:
         ci = entry.get("ci") or {}
         if ci.get("kind") != "step":
@@ -766,8 +769,13 @@ def lock_readers(
         judged += 1
         wf_name = pathlib.PurePosixPath(str(ci.get("workflow", ""))).name
         job_id = str(ci.get("job", ""))
+        entry_paths = entry.get("paths") or []
+        # `git ls-files --recurse-submodules` is traced as every gitlink at once, so the cache hash moves with any submodule commit. That names the files without reading their source, and the job's checkout rule (the skip, above) decides whether the source is on disk at all. A bare gitlink among all of them is a listing, never a read of one.
+        enumerates = bool(every) and every <= set(entry_paths)
         for path, allow in sorted(restricted.items()):
-            reads = [p for p in entry.get("paths") or [] if p == path or p.startswith(path + "/")]
+            reads = [
+                p for p in entry_paths if (p == path and not enumerates) or p.startswith(path + "/")
+            ]
             if reads and _allowed(wf_name, job_id, allow) is None:
                 findings.append(
                     (
@@ -833,6 +841,19 @@ def restricted_controls() -> list[str]:
         failures.append("restricted rule: a gate reading ai-lab in an unlisted job was not flagged")
     listed = {**reader, "ci": {**step, "job": "listed"}}
     lister = {"id": "check:y", "lists": ["private"], "ci": {**step, "job": "other"}}
+    # A gate tracing every gitlink (a `--recurse-submodules` listing) is not a reader of one.
+    every = {
+        "id": "check:z",
+        "paths": [path, "private/other"],
+        "ci": {**step, "job": "other"},
+    }
+    if lock_readers([every], allow, [path, "private/other"])[0]:
+        failures.append("restricted rule: a listing of every gitlink was flagged as a read")
+    if not lock_readers([every], allow, [path, "private/other", "private/third"])[0]:
+        failures.append("restricted rule: a partial gitlink set was taken for a listing")
+    inside = {**every, "paths": [f"{path}/README.md", "private/other"]}
+    if not lock_readers([inside], allow, [path, "private/other"])[0]:
+        failures.append("restricted rule: a read inside ai-lab among every gitlink was missed")
     if lock_readers([listed, lister], allow)[0]:
         failures.append("restricted rule: a listed reader or a listing of private/ was flagged")
     return failures
@@ -1072,7 +1093,7 @@ def main() -> int:
     except (OSError, json.JSONDecodeError) as exc:
         print(f"{RED}x{NC} {LOCK} cannot be read ({exc}), so no gate's reads can be judged")
         return 1
-    lock_findings, gates_judged = lock_readers(lock, RESTRICTED)
+    lock_findings, gates_judged = lock_readers(lock, RESTRICTED, submodule_paths())
     if gates_judged == 0:
         print(f"{RED}x{NC} the gate lock names no CI step, so the reader rule judged nothing")
         return 1

@@ -191,7 +191,7 @@ def test_gate_reading_ai_lab_in_an_unlisted_job_is_refused(gate):
 def test_real_lock_names_no_unlisted_reader(gate):
     gate.log_test("the real gate lock: every gate that reads private/ai-lab runs in a listed job")
     lock = json.loads(wsd.LOCK.read_text(encoding="utf-8"))
-    found, judged = wsd.lock_readers(lock, wsd.RESTRICTED)
+    found, judged = wsd.lock_readers(lock, wsd.RESTRICTED, wsd.submodule_paths())
     gate.assert_eq(judged > 300, True, "hundreds of CI gates are judged")
     gate.assert_eq(joined(found), "", "no unlisted job runs a gate that reads the suite")
     gate.log_pass("the real lock carries no unlisted reader")
