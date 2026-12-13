@@ -1,7 +1,7 @@
 {
   "lane": "test-account-e2e",
   "of": 4,
-  "generatedAt": "2026-12-05T13:35:47.413Z",
+  "generatedAt": "2026-12-13T13:56:40.466Z",
   "legs": [
     {
       "index": 1,
@@ -32,7 +32,8 @@
         "account-e2e:30-crawl/30-00-controls.test.ts",
         "account-e2e:20-config-storage/20-15-key-change.test.ts",
         "account-e2e:20-config-storage/20-92-live-key-change.test.ts",
-        "account-e2e:27-console/27-94-live-ssh-pass.test.ts"
+        "account-e2e:27-console/27-94-live-ssh-pass.test.ts",
+        "account-e2e:05-settings/05-02-layout.test.ts"
       ]
     },
     {
@@ -136,7 +137,8 @@
         "account-e2e:30-crawl/30-01-crawl.test.ts",
         "account-e2e:20-config-storage/20-90-live-unlock-prf.test.ts",
         "account-e2e:20-config-storage/20-93-live-company.test.ts",
-        "account-e2e:28-advisories/28-01-advisories.test.ts"
+        "account-e2e:28-advisories/28-01-advisories.test.ts",
+        "account-e2e:05-settings/05-03-axe.test.ts"
       ]
     }
   ]
