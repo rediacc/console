@@ -285,7 +285,8 @@ describe('ConsoleAuditEventSchema', () => {
       expect(parse({ ...changed, key: 'db_password' })).toBe(false);
       expect(parse({ ...changed, key: 'A'.repeat(65) })).toBe(false);
       expect(parse({ ...changed, action: 'reveal' })).toBe(false);
-      const { change: _omit, ...noCounter } = changed;
+      const noCounter: Partial<typeof changed> = { ...changed };
+      delete noCounter.change;
       expect(parse(noCounter)).toBe(false);
     });
 

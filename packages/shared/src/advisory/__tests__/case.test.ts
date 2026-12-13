@@ -95,7 +95,8 @@ describe('advisory case contract', () => {
   it('carries a case kind, defaults a row without one to a security fix, and refuses an unknown kind', () => {
     expect(ADVISORY_CASE_KINDS).toEqual(['security_fix', 'upgrade', 'maintenance']);
     expect(advisoryCaseRowSchema.parse({ ...row, kind: 'upgrade' }).kind).toBe('upgrade');
-    const { kind: _kind, ...legacy } = row;
+    const legacy: Partial<typeof row> = { ...row };
+    delete legacy.kind;
     expect(advisoryCaseRowSchema.parse(legacy).kind).toBe('security_fix');
     expect(advisoryCaseRowSchema.safeParse({ ...row, kind: 'rollback' }).success).toBe(false);
   });

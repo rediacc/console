@@ -47,8 +47,9 @@ function declares(typeName: string, path: string): boolean {
 }
 
 function fieldPaths(column: ResultColumn): string[] {
-  const { id: _id, kind: _kind, ...paths } = column;
-  return Object.values(paths) as string[];
+  return Object.entries(column)
+    .filter(([key]) => key !== 'id' && key !== 'kind')
+    .map(([, value]) => value as string);
 }
 
 describe('result-columns.json', () => {
