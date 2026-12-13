@@ -3644,7 +3644,7 @@ def _console_paths(plan):
 
 
 def _cascade_artifacts(live, paths):
-    """`_generator_artifacts` plus every artifact the later generate rounds reach: one that reads a tracked output of an artifact already chosen (`command-tree` feeding `cli-docs`), repeated until no new one joins, as `_generate` does round by round."""
+    """`_generator_artifacts` plus every artifact the later generate rounds reach: one that reads a tracked output of an artifact already chosen (`command-tree` feeding `cli-docs`), repeated until no new one joins, as `_generate` does round by round. Every tracked output of a chosen artifact counts as moved: whether a generator changes its output is known only by running it, so the preflight over-approximates and may defer a lease for a dirty input a round would not reach, which is the safe side (the generate step would stop after the picks)."""
     chosen = _generator_artifacts(live, paths)
     tracked = None
     while True:
