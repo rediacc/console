@@ -196,3 +196,33 @@ def test_a_stop_that_holds_does_not_restart(monkeypatch):
     monkeypatch.setattr(ds, "start_signer", lambda signer, **_kw: started.append(signer))
     ds.stop_signer("signer-bench-eu", asked=ASKED, run=FakeRun(), env=KEYS, protected=here)
     assert started == []
+
+
+def test_a_stop_that_raises_a_non_lab_error_still_restarts(monkeypatch):
+    """Review 902a579f.1: only LabError restarted, so an OSError from wrangler after the delete left the key deleted."""
+    started: list[str] = []
+    monkeypatch.setattr(ds, "start_signer", lambda signer, **_kw: started.append(signer))
+
+    def failing(_argv, _cwd, _stdin):
+        raise OSError("wrangler vanished")
+
+    with pytest.raises(proof.LabError, match="wrangler vanished") as err:
+        ds.stop_signer("signer-bench-eu", asked=ASKED, run=failing, env=KEYS, protected=here)
+    assert started == ["signer-bench-eu"]
+    assert "restarted" in str(err.value)
+
+
+def test_a_restart_whose_readback_fails_does_not_claim_the_restart_failed(monkeypatch):
+    """Review 902a579f.2: start_signer succeeded, the secret read-back raised, and the message said the restart failed."""
+    monkeypatch.setattr(ds, "start_signer", lambda _signer, **_kw: None)
+
+    def run(argv, _cwd, _stdin):
+        if "list" in argv:
+            raise OSError("list broke")
+        return ds.Result(1, "", "")
+
+    with pytest.raises(proof.LabError) as err:
+        ds.stop_signer("signer-bench-eu", asked=ASKED, run=run, env=KEYS, protected=here)
+    text = str(err.value)
+    assert "was restarted but its secrets could not be read back" in text
+    assert "the restart failed" not in text

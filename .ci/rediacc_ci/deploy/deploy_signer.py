@@ -930,7 +930,7 @@ def stop_signer(
             raise proof.LabError(
                 "%s still holds %s after wrangler secret delete" % (signer, PRIVATE_KEY)
             )
-    except proof.LabError as exc:
+    except proof.LAB_ERRORS as exc:
         raise proof.LabError(
             "%s; %s" % (exc, _restart_after_failed_stop(signer, run, source))
         ) from None
@@ -944,22 +944,23 @@ def stop_signer(
 
 def _restart_after_failed_stop(signer: str, run: Runner, env: typing.Mapping[str, str]) -> str:
     """Start `signer` again after a stop that failed past its delete, and say whether it holds its private key once more. Never raises: it runs on the way out of a failure."""
+    redeploy = "run deploy_signer --target %s" % signer.removeprefix("signer-")
     try:
         start_signer(signer, run=run, env=env)
+    except proof.LAB_ERRORS as exc:
+        return "the restart failed (%s: %s); %s" % (type(exc).__name__, exc, redeploy)
+    try:
         held = PRIVATE_KEY in secret_names(signer, run=run)
     except proof.LAB_ERRORS as exc:
-        return "the restart failed (%s: %s); run deploy_signer --target %s" % (
+        return "%s was restarted but its secrets could not be read back (%s: %s); %s" % (
+            signer,
             type(exc).__name__,
             exc,
-            signer.removeprefix("signer-"),
+            redeploy,
         )
     if held:
         return "%s was restarted and holds %s again" % (signer, PRIVATE_KEY)
-    return "%s was restarted but lists no %s; run deploy_signer --target %s" % (
-        signer,
-        PRIVATE_KEY,
-        signer.removeprefix("signer-"),
-    )
+    return "%s was restarted but lists no %s; %s" % (signer, PRIVATE_KEY, redeploy)
 
 
 def start_signer(
