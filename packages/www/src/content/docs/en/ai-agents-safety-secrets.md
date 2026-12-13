@@ -45,9 +45,7 @@ Reads such as `config show`, `config field get` and `config edit --dump --redact
 
 The 8-character suffix is a short digest. It distinguishes two values and cannot be reversed. `--reveal` works only for a human on an interactive terminal. Agents are refused, and each grant or refusal is audited.
 
-## Hidden from AI in the web portal chat
-
-The [web portal chat](/en/docs/ai-console) masks secrets in tool output before the model reads it. The redactor knows the exact values of the secrets the conversation has opened (config fields of kind `secret` or `credential`, and registered repo secrets), expanded into their common spellings, and also masks values that match known secret patterns, such as key-value pairs, command-line flags and credentials inside URLs. The model reads a placeholder in place of each value.
+The [web portal chat](/en/docs/ai-console) also masks secrets in tool output before the model reads it. The redactor knows the exact values of the secrets the conversation has opened (config fields of kind `secret` or `credential`, and registered repo secrets), expanded into their common spellings, and also masks values that match known secret patterns, such as key-value pairs, command-line flags and credentials inside URLs. The model reads a placeholder in place of each value.
 
 A second check scans the whole outgoing prompt for known values. A value that slipped past the first mask is replaced there, and the event is counted as `secret_redacted_late`.
 
