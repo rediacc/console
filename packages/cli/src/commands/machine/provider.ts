@@ -6,6 +6,7 @@ import { outputService } from '../../services/core/output.js';
 import type { CloudProviderConfig, OutputFormat, ProviderSSHKeyConfig } from '../../types/index.js';
 import { assertResourceName } from '../../utils/config-schema.js';
 import { handleError } from '../../utils/errors.js';
+import { askPassword } from '../../utils/prompt.js';
 
 /** Apply custom provider fields from CLI options to a config object. */
 function applyCustomProviderFields(
@@ -31,34 +32,30 @@ function applyCustomProviderFields(
 }
 
 /**
- * Read the provider API token from the environment variable --token-env names. This keeps the token
- * off argv, which every local user can read from /proc/<pid>/cmdline; --token is the sensitive
- * alternative, masked wherever the command line is recorded.
+ * The provider API token never comes from argv (every local user can read it from
+ * /proc/<pid>/cmdline and it lands in shell history): it is read from the environment variable
+ * --token-env names, or typed at a hidden prompt when stdin is a terminal.
  */
-function readTokenFromEnv(varName: string): string {
-  const value = process.env[varName];
-  if (!value?.trim()) {
-    throw new Error(t('commands.provider.add.tokenEnvEmpty', { name: varName }));
+export async function resolveApiToken(options: { tokenEnv?: string }): Promise<string> {
+  if (options.tokenEnv !== undefined) {
+    const value = process.env[options.tokenEnv];
+    if (!value?.trim()) {
+      throw new Error(t('commands.provider.add.tokenEnvEmpty', { name: options.tokenEnv }));
+    }
+    return value.trim();
   }
-  return value.trim();
-}
-
-/** The API token from --token or, failing that, from the variable --token-env names. */
-function resolveApiToken(options: Record<string, string | undefined>): string {
-  if (options.token !== undefined && options.tokenEnv !== undefined) {
-    throw new Error(t('commands.provider.add.tokenConflict'));
-  }
-  if (options.token !== undefined) {
-    if (!options.token.trim()) throw new Error(t('commands.provider.add.tokenEmpty'));
-    return options.token.trim();
-  }
-  if (options.tokenEnv === undefined) throw new Error(t('commands.provider.add.tokenRequired'));
-  return readTokenFromEnv(options.tokenEnv);
+  if (!process.stdin.isTTY) throw new Error(t('commands.provider.add.tokenRequired'));
+  const typed = (await askPassword(t('commands.provider.add.tokenPrompt'))).trim();
+  if (!typed) throw new Error(t('commands.provider.add.tokenEmpty'));
+  return typed;
 }
 
 /** Build a CloudProviderConfig from CLI options. */
-function buildProviderConfig(options: Record<string, string | undefined>): CloudProviderConfig {
-  const config: CloudProviderConfig = { apiToken: resolveApiToken(options) };
+function buildProviderConfig(
+  options: Record<string, string | undefined>,
+  apiToken: string
+): CloudProviderConfig {
+  const config: CloudProviderConfig = { apiToken };
 
   if (options.provider) config.provider = options.provider;
   if (options.source) config.source = options.source;
@@ -85,7 +82,6 @@ export function registerProviderCommands(program: Command): void {
     .description(t('commands.provider.add.description'))
     .option('--provider <source>', t('commands.provider.add.optionProvider'))
     .option('--source <source>', t('commands.provider.add.optionSource'))
-    .option('--token <token>', t('commands.provider.add.optionToken'))
     .option('--token-env <var>', t('commands.provider.add.optionTokenEnv'))
     .option('--region <region>', t('commands.provider.add.optionRegion'))
     .option('--type <type>', t('commands.provider.add.optionInstanceType'))
@@ -117,7 +113,7 @@ export function registerProviderCommands(program: Command): void {
           );
         }
 
-        const providerConfig = buildProviderConfig(options);
+        const providerConfig = buildProviderConfig(options, await resolveApiToken(options));
         await configService.addCloudProvider(name, providerConfig);
         outputService.success(
           t('commands.provider.add.success', {

@@ -875,35 +875,75 @@ describe('subscription command helpers', () => {
   // ─── login --token - ─────────────────────────────────────────────────
 
   describe('login token source', () => {
-    it('takes a literal --token value as given and never reads stdin', async () => {
-      await expect(resolveLoginToken('rdt_literal')).resolves.toBe('rdt_literal');
+    afterEach(() => {
+      delete process.env.LOGIN_TEST_TOKEN;
+    });
+
+    it('refuses a literal token value, never reads stdin and never echoes the token', async () => {
+      const refusal = resolveLoginToken({ token: 'rdt_literal' });
+      await expect(refusal).rejects.toThrow('commands.auth.login.tokenOnArgv');
+      await expect(refusal).rejects.not.toThrow('rdt_literal');
       expect(mockReadStdinValue).not.toHaveBeenCalled();
     });
 
     it('reads the token from stdin for `-`, so it never reaches argv', async () => {
       mockReadStdinValue.mockResolvedValue('  rdt_from_stdin\r');
-      await expect(resolveLoginToken('-')).resolves.toBe('rdt_from_stdin');
+      await expect(resolveLoginToken({ token: '-' })).resolves.toBe('rdt_from_stdin');
       expect(mockReadStdinValue).toHaveBeenCalledTimes(1);
     });
 
     it('refuses an empty stdin rather than logging in with no token', async () => {
       mockReadStdinValue.mockResolvedValue('\n');
-      await expect(resolveLoginToken('-')).rejects.toThrow('commands.auth.login.emptyToken');
+      await expect(resolveLoginToken({ token: '-' })).rejects.toThrow(
+        'commands.auth.login.emptyToken'
+      );
     });
 
-    it('trims a literal --token and refuses one that is only whitespace', async () => {
-      await expect(resolveLoginToken('  rdt_literal \t')).resolves.toBe('rdt_literal');
-      for (const blank of [' ', '\t\n', '']) {
-        await expect(resolveLoginToken(blank)).rejects.toThrow('commands.auth.login.emptyToken');
-      }
+    it('reads and trims the variable --token-env names, without reading stdin', async () => {
+      process.env.LOGIN_TEST_TOKEN = ' rdt_from_env \n';
+      await expect(resolveLoginToken({ tokenEnv: 'LOGIN_TEST_TOKEN' })).resolves.toBe(
+        'rdt_from_env'
+      );
       expect(mockReadStdinValue).not.toHaveBeenCalled();
     });
 
+    it('refuses an unset or blank --token-env variable', async () => {
+      await expect(resolveLoginToken({ tokenEnv: 'LOGIN_TEST_TOKEN' })).rejects.toThrow(
+        'commands.auth.login.tokenEnvEmpty'
+      );
+      process.env.LOGIN_TEST_TOKEN = '  ';
+      await expect(resolveLoginToken({ tokenEnv: 'LOGIN_TEST_TOKEN' })).rejects.toThrow(
+        'commands.auth.login.tokenEnvEmpty'
+      );
+    });
+
+    it('refuses --token with --token-env', async () => {
+      process.env.LOGIN_TEST_TOKEN = 'rdt_from_env';
+      await expect(resolveLoginToken({ token: '-', tokenEnv: 'LOGIN_TEST_TOKEN' })).rejects.toThrow(
+        'commands.auth.login.tokenConflict'
+      );
+    });
+
+    it('asks for no token when neither option is given (the device-code flow)', async () => {
+      await expect(resolveLoginToken({})).resolves.toBeUndefined();
+      expect(mockReadStdinValue).not.toHaveBeenCalled();
+    });
+
+    it('declares --token-env and takes no literal --token value in its help', () => {
+      const program = new Command();
+      registerAuthCommands(program);
+      const login = program.commands.find((c) => c.name() === 'auth')?.commands.find((c) => c.name() === 'login');
+      const flags = (login?.options ?? []).map((o) => o.long);
+      expect(flags).toContain('--token-env');
+      expect(login?.options.find((o) => o.long === '--token')?.flags).toBe('-t, --token <source>');
+    });
+
     // The token is read and refused before the region prompt and the server resolution run, so a bad token leaves no prompt and no rewritten server behind it.
-    for (const [label, argv, stdin] of [
-      ['an empty stdin for --token -', ['--token', '-'], '\n'],
-      ['a whitespace-only --token', ['--token', '   '], undefined],
-      ['an empty --token', ['--token', ''], undefined],
+    for (const [label, argv, stdin, reason] of [
+      ['an empty stdin for --token -', ['--token', '-'], '\n', 'emptyToken'],
+      ['a whitespace-only --token', ['--token', '   '], undefined, 'tokenOnArgv'],
+      ['an empty --token', ['--token', ''], undefined, 'tokenOnArgv'],
+      ['a literal --token', ['--token', 'rdt_literal'], undefined, 'tokenOnArgv'],
     ] as const) {
       it(`login refuses ${label} before the region prompt or the server sync`, async () => {
         mockReadAccountPointer.mockReturnValue({} as { accountServer: string });
@@ -916,7 +956,7 @@ describe('subscription command helpers', () => {
 
         expect(mockHandleError).toHaveBeenCalledTimes(1);
         expect(String(mockHandleError.mock.calls[0][0])).toContain(
-          'commands.auth.login.emptyToken'
+          `commands.auth.login.${reason}`
         );
         expect(mockDiscoverRegions).not.toHaveBeenCalled();
         expect(mockPromptRegionSelection).not.toHaveBeenCalled();

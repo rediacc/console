@@ -7,7 +7,7 @@ order: 2
 language: ru
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/ru/cli.json
-sourceHash: "15a8555cf417fdf9"
+sourceHash: "243ab1dba0203fdf"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -5692,7 +5692,8 @@ rdc auth login [options]
 
 | {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
 |------|-------------|----------|---------|
-| `-t, --token <token>` | {{t:cli.options.apiToken}} | {{t:cli.docs.optionLabels.no}} | - |
+| `-t, --token <source>` | {{t:cli.options.apiToken}} | {{t:cli.docs.optionLabels.no}} | - |
+| `--token-env <var>` | {{t:cli.commands.auth.login.optionTokenEnv}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--password-stdin` | {{t:cli.commands.auth.login.optionPasswordStdin}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--server <url>` | {{t:cli.options.serverUrl}} | {{t:cli.docs.optionLabels.no}} | - |
 
@@ -5982,7 +5983,6 @@ rdc provider add <name> [options]
 |------|-------------|----------|---------|
 | `--provider <source>` | {{t:cli.commands.provider.add.optionProvider}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--source <source>` | {{t:cli.commands.provider.add.optionSource}} | {{t:cli.docs.optionLabels.no}} | - |
-| `--token <token>` | {{t:cli.commands.provider.add.optionToken}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--token-env <var>` | {{t:cli.commands.provider.add.optionTokenEnv}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--region <region>` | {{t:cli.commands.provider.add.optionRegion}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--type <type>` | {{t:cli.commands.provider.add.optionInstanceType}} | {{t:cli.docs.optionLabels.no}} | - |

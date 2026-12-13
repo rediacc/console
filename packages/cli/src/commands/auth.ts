@@ -197,16 +197,36 @@ export async function resolveAndSyncServer(options: { server?: string }): Promis
   return serverUrl;
 }
 
-/** The `--token` value, or, for `-`, the token read from stdin: that form keeps the token off argv and out of the process list. Either form is trimmed, and an empty or whitespace-only token is refused. */
-export async function resolveLoginToken(option: string): Promise<string> {
-  const token = (option === '-' ? await readStdinValue() : option).trim();
+/**
+ * The login token, never from argv (shell history, `ps` and /proc/<pid>/cmdline would show it):
+ * `--token -` reads it from stdin, `--token-env <var>` from that environment variable. A literal
+ * `--token <value>` is refused. The token is trimmed and an empty or whitespace-only one is refused;
+ * undefined means no token was asked for, which is the device-code flow.
+ */
+export async function resolveLoginToken(options: {
+  token?: string;
+  tokenEnv?: string;
+}): Promise<string | undefined> {
+  if (options.token !== undefined && options.tokenEnv !== undefined) {
+    throw new ValidationError(t('commands.auth.login.tokenConflict'));
+  }
+  if (options.token !== undefined && options.token !== '-') {
+    throw new ValidationError(t('commands.auth.login.tokenOnArgv'));
+  }
+  if (options.token === undefined && options.tokenEnv === undefined) return undefined;
+  const raw = options.token === '-' ? await readStdinValue() : process.env[options.tokenEnv ?? ''];
+  const token = (raw ?? '').trim();
   if (token.length === 0) {
-    throw new ValidationError(t('commands.auth.login.emptyToken'));
+    throw new ValidationError(
+      options.token === '-'
+        ? t('commands.auth.login.emptyToken')
+        : t('commands.auth.login.tokenEnvEmpty', { name: options.tokenEnv })
+    );
   }
   return token;
 }
 
-/** `auth login --token`: validate the token against the server, check its scope against the current team, store it and report the plan. */
+/** `auth login --token -` or `--token-env`: validate the token against the server, check its scope against the current team, store it and report the plan. */
 async function loginWithToken(token: string, serverUrl: string): Promise<void> {
   const status = await withSpinner(
     t('commands.auth.login.validating'),
@@ -254,13 +274,14 @@ async function loginWithToken(token: string, serverUrl: string): Promise<void> {
 /** Headless login input: REDIACC_LOGIN_EMAIL + REDIACC_LOGIN_PASSWORD (or --password-stdin). Read before any prompt or server rewrite so a refusal leaves nothing behind. */
 function readPasswordLoginInput(options: {
   token?: string;
+  tokenEnv?: string;
   passwordStdin?: boolean;
 }): Promise<Awaited<ReturnType<typeof resolvePasswordLoginInput>> | undefined> {
   const stdin = Boolean(options.passwordStdin);
-  if (options.token !== undefined && stdin) {
+  if ((options.token !== undefined || options.tokenEnv !== undefined) && stdin) {
     return Promise.reject(new ValidationError(t('commands.auth.login.tokenAndPassword')));
   }
-  if (options.token !== undefined || !wantsPasswordLogin(stdin)) return Promise.resolve(undefined);
+  if (options.token !== undefined || options.tokenEnv !== undefined || !wantsPasswordLogin(stdin)) return Promise.resolve(undefined);
   return resolvePasswordLoginInput(stdin);
 }
 
@@ -276,16 +297,16 @@ export function registerAuthCommands(program: Command): void {
     .command('login')
     .summary(t('commands.auth.login.descriptionShort'))
     .description(t('commands.auth.login.description'))
-    .option('-t, --token <token>', t('options.apiToken'))
+    .option('-t, --token <source>', t('options.apiToken'))
+    .option('--token-env <var>', t('commands.auth.login.optionTokenEnv'))
     .option('--password-stdin', t('commands.auth.login.optionPasswordStdin'))
     .option('--server <url>', t('options.serverUrl'))
     .action(async (options) => {
       try {
         await assertActiveConfigExists();
         const passwordLogin = await readPasswordLoginInput(options);
-        // Read and validate the token FIRST: a refused token (empty stdin, whitespace) must not leave a region prompt or a server rewrite behind it. `--token ""` is a token given and refused, not the device-code flow.
-        let token =
-          options.token === undefined ? undefined : await resolveLoginToken(String(options.token));
+        // Read and validate the token FIRST: a refused token (a literal value, empty stdin or variable, whitespace) must not leave a region prompt or a server rewrite behind it. `--token ""` is a token given and refused, not the device-code flow.
+        let token = await resolveLoginToken(options);
 
         if (options.server) {
           await persistExplicitServer(options.server);

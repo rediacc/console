@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '626845eb3627c73e';
+export const CLI_CONTRACT_VERSION = '8296407d5c70ab11';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "626845eb3627c73e",
+  "version": "8296407d5c70ab11",
   "languages": [
     "ar",
     "de",
@@ -193,7 +193,7 @@ export const CLI_CONTRACT: CliContract = {
       "severity": "caution",
       "options": [
         {
-          "flags": "-t, --token <token>",
+          "flags": "-t, --token <source>",
           "long": "token",
           "short": "t",
           "valueTaking": true,
@@ -203,7 +203,18 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "advanced",
           "sensitive": true,
           "descriptionKey": "options.apiToken",
-          "label": "API token (rdt_...). Pass `-` to read it from stdin (keeps it out of the process list)."
+          "label": "Read the API token (rdt_...) from stdin: pass `-` (a token value on the command line is refused)."
+        },
+        {
+          "flags": "--token-env <var>",
+          "long": "token-env",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.auth.login.optionTokenEnv",
+          "label": "Read the API token from this environment variable instead of stdin"
         },
         {
           "flags": "--password-stdin",
@@ -11330,18 +11341,6 @@ export const CLI_CONTRACT: CliContract = {
           "label": "Custom OpenTofu provider source (e.g., vultr/vultr)"
         },
         {
-          "flags": "--token <token>",
-          "long": "token",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "sensitive": true,
-          "descriptionKey": "commands.provider.add.optionToken",
-          "label": "Provider API token (sensitive: masked wherever the command line is recorded; prefer --token-env to keep it off the process list)"
-        },
-        {
           "flags": "--token-env <var>",
           "long": "token-env",
           "valueTaking": true,
@@ -11350,7 +11349,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.provider.add.optionTokenEnv",
-          "label": "Name of the environment variable holding the provider API token, which keeps the token off the command line"
+          "label": "Name of the environment variable holding the provider API token; without it the command prompts for the token on a terminal"
         },
         {
           "flags": "--region <region>",

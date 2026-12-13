@@ -1197,12 +1197,6 @@
               "defaultValue": null
             },
             {
-              "flags": "--token <token>",
-              "descriptionKey": "commands.provider.add.optionToken",
-              "mandatory": false,
-              "defaultValue": null
-            },
-            {
               "flags": "--token-env <var>",
               "descriptionKey": "commands.provider.add.optionTokenEnv",
               "mandatory": false,
@@ -7931,8 +7925,14 @@
           "descriptionKey": "commands.auth.login.description",
           "options": [
             {
-              "flags": "-t, --token <token>",
+              "flags": "-t, --token <source>",
               "descriptionKey": "options.apiToken",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--token-env <var>",
+              "descriptionKey": "commands.auth.login.optionTokenEnv",
               "mandatory": false,
               "defaultValue": null
             },
