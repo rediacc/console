@@ -1,6 +1,6 @@
 """The live-proof recorder (agent/plans/PLAN-tested-on-bench.md Design item 4): run one registry check against bench or hostinger and, on a VERIFIED run, append its receipt row to the committed ledger.
 
-    PYTHONPATH=.ci python3 -m rediacc_ci.ops.live_proof record --plan <rel> --box <sig> --target bench|hostinger --check <id> [--region eu] [--machine <alias>] [--by <session>] [--vm-waived ASKED:<YYYY-MM-DDTHH:MM>Z [--transcript <path>]] [--write [--ledger-root <main checkout>]]
+    PYTHONPATH=.ci python3 -m rediacc_ci.ops.live_proof record --plan <rel> --box <sig> --target bench|hostinger --check <id> [--region eu] [--machine <alias>] [--by <session>] [--vm-waived ASKED:<YYYY-MM-DDTHH:MM>Z] [--protected-stop-asked ASKED:<YYYY-MM-DDTHH:MM>Z] [--transcript <path>] [--write [--ledger-root <main checkout>]]
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.live_proof verify [--plan <rel>]
 
 RECORD. A dry run is the default; `--write` appends the row to `agent/ledgers/live-proof.jsonl`, and only a VERIFIED row. Every run, refused or not, keeps its full log at `.ci/cache/live-proof/<id>.log` (gitignored) and prints the id. There is no `--retro` (operator ruling 3): every receipt is a fresh run. Exit 0 VERIFIED, 1 FAILED or NOT_VERIFIED (nothing written), 2 a request the registry or the plan refuses (nothing run).
@@ -44,7 +44,7 @@ from typing import TYPE_CHECKING, Any
 from rediacc_ci import log, paths
 from rediacc_ci.core import jsonl_append, secrets
 from rediacc_ci.deploy import deploy_proxy, deploy_record, deploy_www, proxy_configs
-from rediacc_ci.ops import cf_auth, deploy_bench, login_bench
+from rediacc_ci.ops import bench_production, cf_auth, deploy_bench, login_bench
 from rediacc_ci.proof import live_tier as LT
 from rediacc_ci.proof import receipt as R
 from rediacc_ci.proof import surfaces as S
@@ -262,6 +262,7 @@ class Request:
     machine: str | None = None
     by: str = ""
     vm_waived: str | None = None
+    protected_stop_asked: str | None = None
 
 
 @dataclasses.dataclass
@@ -533,7 +534,13 @@ def _bench_login_needed(argv: Sequence[str], result: Result) -> bool:
 
 
 def _relogin_and_retry(
-    root: pathlib.Path, world: World, log_: _Log, label: str, item: LT.Run, failed: Result
+    root: pathlib.Path,
+    world: World,
+    log_: _Log,
+    label: str,
+    item: LT.Run,
+    failed: Result,
+    step_env: Mapping[str, str] | None = None,
 ) -> Result:
     """Run `npm run login:bench` once for the step's bench region (agent-allowed, idempotent; operator order 2026-10-30) and rerun the step; the failed answer stands when the login fails."""
 
@@ -551,7 +558,7 @@ def _relogin_and_retry(
         )
         log_.add(f"# `{text}`: {reason}; {label} is not retried")
         return failed
-    retried = world.run(item.argv, root, item.step.timeout_s, None)
+    retried = world.run(item.argv, root, item.step.timeout_s, step_env)
     log_.run(label + " (retry after login:bench)", item.argv, retried)
     return retried
 
@@ -735,6 +742,34 @@ def _check_waiver(req: Request, world: World) -> None:
         )
 
 
+def _stop_asked_env(req: Request, world: World) -> dict[str, str] | None:
+    """The environment of the check's steps under the protected-signer override (operator ruling ASKED:2026-12-13T08:02Z), or None to run them as before (inheriting this process's). RequestError before anything runs when the answer cannot admit a stop.
+
+    `--protected-stop-asked` must have the minute shape, be at most a day old (`bench_production.asked_age_refusal` at `world.now`) and match an AskUserQuestion answer in the transcript (`world.asked`, as `--vm-waived`); its steps then run with `bench_production.STOP_ASKED_ENV` set to it. Without the flag, an answer already in the environment (the proof cycle's `--protected-stop-asked` exports it) is checked for shape and age only, since the proof proves it against the session transcript itself, and the steps inherit it. With neither, nothing changes: the guard refuses the stop and the step is held."""
+    token = req.protected_stop_asked
+    inherited = world.environ.get(bench_production.STOP_ASKED_ENV, "").strip()
+    if token is None and not inherited:
+        return None
+    given = token if token is not None else inherited
+    flag = "--protected-stop-asked" if token is not None else f"${bench_production.STOP_ASKED_ENV}"
+    now = datetime.strptime(world.now(), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=UTC).timestamp()
+    why = bench_production.asked_age_refusal(given, now)
+    if why:
+        raise RequestError(f"{flag}: {why}")
+    if token is None:
+        return None
+    if not world.asked(token, world.transcript):
+        where = (
+            f"the transcript {world.transcript}"
+            if world.transcript
+            else f"no transcript (pass --transcript <path> or set ${TRANSCRIPT_ENV})"
+        )
+        raise RequestError(
+            f"--protected-stop-asked {token} matches no AskUserQuestion answer in {where}; no protected signer is stopped"
+        )
+    return {**world.environ, bench_production.STOP_ASKED_ENV: token}
+
+
 def record(
     root: pathlib.Path,
     req: Request,
@@ -753,6 +788,7 @@ def record(
         if why is not None:
             raise RequestError(why)
     _check_waiver(req, world)
+    step_env = _stop_asked_env(req, world)
     plan = _read_plan(root, req, check, world)
     req = dataclasses.replace(req, by=_by(req, world.environ))
     names = LT.row_surfaces(plan.touched, check, req.target)
@@ -775,6 +811,10 @@ def record(
         "deployed_head": None,
         "confirmed_live": False,
     }
+    if req.protected_stop_asked:
+        log_.add(
+            f"# protected signer stop asked {req.protected_stop_asked}: a declared bench signer may be stopped briefly, clear of the scheduled backups"
+        )
     run = _Run(req, check, names, ident, log_, deploy)
     refused = R.identity_refusal(ident, LT.judge_surfaces(names, check))
     if refused is not None:
@@ -811,11 +851,11 @@ def record(
     relogged = False
     for item in LT.expand(check, req.target, req.machine, req.region):
         label = item.step.id + (f"@{item.machine}" if item.machine else "")
-        result = world.run(item.argv, root, item.step.timeout_s, None)
+        result = world.run(item.argv, root, item.step.timeout_s, step_env)
         log_.run(label, item.argv, result)
         if not relogged and _bench_login_needed(item.argv, result):
             relogged = True
-            result = _relogin_and_retry(root, world, log_, label, item, result)
+            result = _relogin_and_retry(root, world, log_, label, item, result, step_env)
         run.argv.append(list(item.argv))
         run.rc = result.rc
         stop = _step_refusal(run, item.step, item.machine, result)
@@ -1042,9 +1082,17 @@ def _parser() -> argparse.ArgumentParser:
         help="go on when no VM receipt admits the head tree, on a proven operator answer; the row records the waiver",
     )
     rec.add_argument(
+        "--protected-stop-asked",
+        default=None,
+        metavar="ASKED:<YYYY-MM-DDTHH:MM>Z",
+        help="the operator answer (at most a day old, proven in the transcript) that lets the "
+        "check's steps stop a bench signer the bench-production declaration protects, clear of "
+        "its machines' scheduled backups; never a region cut or a production signer",
+    )
+    rec.add_argument(
         "--transcript",
         default=None,
-        help=f"the lead transcript --vm-waived is proven against (default: ${TRANSCRIPT_ENV})",
+        help=f"the lead transcript --vm-waived and --protected-stop-asked are proven against (default: ${TRANSCRIPT_ENV})",
     )
     rec.add_argument("--write", action="store_true", help="append a VERIFIED row to the ledger")
     rec.add_argument(
@@ -1094,6 +1142,7 @@ def main(argv: list[str] | None = None) -> int:
         args.machine,
         args.by,
         args.vm_waived,
+        args.protected_stop_asked,
     )
     try:
         checks = LT.registry()

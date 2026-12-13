@@ -2001,3 +2001,101 @@ def test_a_regional_www_run_is_refused_for_want_of_a_regional_deploy(bed: Bed) -
     with pytest.raises(LP.RequestError, match="no per-region deploy"):
         bed.record(bed.request("www-smoke", region="us"))
     assert bed.fake.calls == []
+
+
+# ------------------------------------------------------------------ the protected signer stop (operator ruling ASKED:2026-12-13T08:02Z)
+
+STOP_ASKED = "ASKED:2026-10-28T09:30Z"
+STOP_ENV = "ENTERPRISE_PROOF_PROTECTED_STOP_ASKED"
+
+
+def _stop_world(bed: Bed, asked: _Asked, **environ: str) -> LP.World:
+    world = dataclasses.replace(bed.lp_world(), asked=asked, transcript="/t/lead.jsonl")
+    world.environ = {**world.environ, **environ}
+    return world
+
+
+def test_the_enterprise_steps_carry_a_proven_fresh_stop_answer(bed: Bed) -> None:
+    sigs = _enterprise_plan(bed)
+    asked = _Asked()
+    req = LP.Request(
+        PLAN_REL,
+        sigs["the enterprise proofs on bench"],
+        "bench",
+        "enterprise-proof",
+        protected_stop_asked=STOP_ASKED,
+    )
+    out = bed.record(req, world=_stop_world(bed, asked))
+    assert out.status == R.VERIFIED, out.message
+    assert asked.calls == [(STOP_ASKED, "/t/lead.jsonl")]
+    envs = [
+        e
+        for c, e in zip(bed.fake.calls, bed.fake.envs, strict=True)
+        if bed.fake.key(c) == "enterprise"
+    ]
+    assert len(envs) == 2
+    assert all(e is not None and e[STOP_ENV] == STOP_ASKED for e in envs), envs
+
+
+def test_without_an_answer_the_steps_run_as_before(bed: Bed) -> None:
+    sigs = _enterprise_plan(bed)
+    req = LP.Request(PLAN_REL, sigs["the enterprise proofs on bench"], "bench", "enterprise-proof")
+    out = bed.record(req)
+    assert out.status == R.VERIFIED, out.message
+    assert all(e is None for e in bed.fake.envs), "no answer: the steps inherit, nothing is added"
+
+
+@pytest.mark.parametrize(
+    ("token", "proven", "said"),
+    [
+        ("ASKED:2026-10-27T09:59Z", True, "ask again"),
+        ("ASKED:2026-10-28T13:00Z", True, "future"),
+        ("2026-10-28T09:30Z", True, "not an operator answer"),
+        (STOP_ASKED, False, "matches no AskUserQuestion answer"),
+    ],
+)
+def test_a_stale_malformed_or_unproven_stop_answer_refuses_before_any_step(
+    bed: Bed, token: str, proven: bool, said: str
+) -> None:
+    sigs = _enterprise_plan(bed)
+    req = LP.Request(
+        PLAN_REL,
+        sigs["the enterprise proofs on bench"],
+        "bench",
+        "enterprise-proof",
+        protected_stop_asked=token,
+    )
+    with pytest.raises(LP.RequestError, match=said):
+        bed.record(req, world=_stop_world(bed, _Asked(proven)))
+    assert bed.fake.calls == []
+
+
+def test_a_stale_answer_inherited_from_the_proof_cycle_refuses_before_any_step(bed: Bed) -> None:
+    sigs = _enterprise_plan(bed)
+    req = LP.Request(PLAN_REL, sigs["the enterprise proofs on bench"], "bench", "enterprise-proof")
+    world = _stop_world(bed, _Asked(), **{STOP_ENV: "ASKED:2026-10-20T09:30Z"})
+    with pytest.raises(LP.RequestError, match=rf"\${STOP_ENV}: .*ask again"):
+        bed.record(req, world=world)
+    assert bed.fake.calls == []
+    # control: a fresh inherited answer runs, inherited (the proof proves it against the session transcript)
+    out = bed.record(req, world=_stop_world(bed, _Asked(), **{STOP_ENV: STOP_ASKED}))
+    assert out.status == R.VERIFIED, out.message
+
+
+def test_the_command_line_takes_protected_stop_asked() -> None:
+    args = LP._parser().parse_args(
+        [
+            "record",
+            "--plan",
+            "p",
+            "--box",
+            "b",
+            "--target",
+            "bench",
+            "--check",
+            "enterprise-proof",
+            "--protected-stop-asked",
+            STOP_ASKED,
+        ]
+    )
+    assert args.protected_stop_asked == STOP_ASKED

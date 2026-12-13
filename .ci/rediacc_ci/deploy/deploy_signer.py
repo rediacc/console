@@ -856,16 +856,24 @@ def _require_bench_signer(signer: str) -> None:
 
 
 BENCH_SIGNER_PREFIX = "signer-bench-"
+# The operator answer lifts a protected signer's stop, never its region cut (operator ruling ASKED:2026-12-13T08:02Z).
+CUT_REFUSAL = (
+    "the operator answer admits a brief stop of a protected bench signer, never a region cut"
+)
 
 
 def stop_refusal(
     signer: str,
     *,
     asked: str = "",
+    cut: bool = False,
     protected: typing.Callable[[], typing.Sequence[bench_production.Protected]] | None = None,
+    now: typing.Callable[[], float] | None = None,
+    timers: typing.Callable[[str, str], tuple[int, str]] | None = None,
 ) -> str:
     """Why `signer` must not be stopped or cut, or "" when it may. The declaration (`.ci/config/bench-production.json`, or `protected`) is read first, whatever the name: `bench_production.signer_stop_refusal` over it refuses a signer whose region holds a declared subscription and refuses every signer while the declaration is empty, and an unreadable declaration is a refusal too (the guard fails closed).
     The name prefix never short-circuits that read (review b7ad4251.1). A declared-subscription refusal is lifted only by `asked` (operator ruling ASKED:2026-12-08T13:33Z), an operator answer `proof.asked_refusal` accepts (well formed, a bench signer, and its minute proven against an AskUserQuestion answer in this session's transcript); it never lifts an empty or unreadable declaration's refusal.
+    The answer lifts a STOP only (operator ruling ASKED:2026-12-13T08:02Z), never a region cut (`cut`), and only while `bench_production.asked_age_refusal` finds it at most a day old at `now` (default the host clock) and `bench_production.backup_window_refusal` finds every declared machine of the region clear of its scheduled backups for a `STOP_BUDGET_S` stop (read through `timers`, default `bench_production.read_backup_timers`; a failed read refuses).
     With no refusal declared, a bench signer (`signer-bench-*`) may be stopped briefly for enterprise fail-over checks (operator ruling ASKED:2026-12-08T11:36Z), and any other signer is a production signer and stays refused, whatever `asked` says."""
     try:
         entries = (protected or bench_production.load)()
@@ -873,7 +881,12 @@ def stop_refusal(
     except bench_production.ProductionRefusalError as exc:
         return str(exc)
     if reason and entries and asked:
-        why = proof.asked_refusal(signer, asked)
+        why = (
+            (CUT_REFUSAL if cut else "")
+            or proof.asked_refusal(signer, asked)
+            or bench_production.asked_age_refusal(asked, (now or bench_production.clock)())
+            or bench_production.backup_window_refusal(signer, entries, timers)
+        )
         if not why:
             return ""
         reason = "%s; %s" % (reason, why)
@@ -889,17 +902,20 @@ def stop_signer(
     run: Runner = run_process,
     env: typing.Mapping[str, str] | None = None,
     protected: typing.Callable[[], typing.Sequence[bench_production.Protected]] | None = None,
+    cut: bool = False,
 ) -> None:
     """Stop a bench signer by deleting its private-key secret; `start_signer` redeploys it, which re-pushes the key. Bench only.
 
     The Worker is not deleted: a caller's `LICENSE_SIGNER` service binding does not reattach to a recreated Worker (account-bench answered SIGNER_UNAVAILABLE after the 2026-11-12 restart until a full deploy_bench). A signer without its private key refuses with SIGNER_KEY_UNSET, which its callers read as SIGNER_UNAVAILABLE. The secret list is read back after the delete, and a list still naming the key is a LabError.
 
-    A bench signer is admitted by `stop_refusal` (ASKED:2026-12-08T11:36Z) only when the declaration refuses nothing in its region, or when `asked` names an operator answer that lifts a declared-subscription refusal, which is printed to stderr once the stop held; a production signer stays refused. Refused before the delete unless every name the redeploy refuses without (`deploy`'s check: CLOUDFLARE_API_TOKEN and both key names) is bound: on 2026-11-12 `proof signer --bench` without the deploy-signer profile stopped signer-bench-eu, failed the restart on the missing key and left bench signing down (SIGNER_UNAVAILABLE). A restart can still fail on Cloudflare's side; this refuses only what is knowable before the delete."""
+    A bench signer is admitted by `stop_refusal` (ASKED:2026-12-08T11:36Z) only when the declaration refuses nothing in its region, or when `asked` names an operator answer that lifts a declared-subscription refusal, which is printed to stderr once the stop held; a production signer stays refused. Refused before the delete unless every name the redeploy refuses without (`deploy`'s check: CLOUDFLARE_API_TOKEN and both key names) is bound: on 2026-11-12 `proof signer --bench` without the deploy-signer profile stopped signer-bench-eu, failed the restart on the missing key and left bench signing down (SIGNER_UNAVAILABLE). A restart can still fail on Cloudflare's side; this refuses only what is knowable before the delete.
+
+    A stop that fails once the delete was sent (wrangler exits non-zero, the read-back fails or still names the key) restarts the signer before it raises, and the LabError says whether the restarted signer holds its key again: a raised stop never leaves bench signing down for the caller to notice. `cut` is a region cut (`cut_region`), which the operator answer never admits."""
     _require_bench_signer(signer)
     refusal = stop_refusal(signer, protected=protected)
     overridden = bool(refusal and asked)
     if overridden:
-        refusal = stop_refusal(signer, asked=asked, protected=protected)
+        refusal = stop_refusal(signer, asked=asked, cut=cut, protected=protected)
     if refusal:
         raise proof.LabError(refusal)
     source = os.environ if env is None else env
@@ -909,23 +925,48 @@ def stop_signer(
             "%s is not stopped: its restart needs %s set (bind with bws_env exec --profile %s)"
             % (signer, ", ".join(missing), PROFILE)
         )
-    res = _wrangler(
-        run, [*wrangler.ARGV, "secret", "delete", PRIVATE_KEY, "--name", signer], stdin="y\n"
-    )
-    if res.rc != 0:
-        raise proof.LabError(
-            "wrangler secret delete %s --name %s exited %d" % (PRIVATE_KEY, signer, res.rc)
+    try:
+        res = _wrangler(
+            run, [*wrangler.ARGV, "secret", "delete", PRIVATE_KEY, "--name", signer], stdin="y\n"
         )
-    if PRIVATE_KEY in secret_names(signer, run=run):
+        if res.rc != 0:
+            raise proof.LabError(
+                "wrangler secret delete %s --name %s exited %d" % (PRIVATE_KEY, signer, res.rc)
+            )
+        if PRIVATE_KEY in secret_names(signer, run=run):
+            raise proof.LabError(
+                "%s still holds %s after wrangler secret delete" % (signer, PRIVATE_KEY)
+            )
+    except proof.LabError as exc:
         raise proof.LabError(
-            "%s still holds %s after wrangler secret delete" % (signer, PRIVATE_KEY)
-        )
+            "%s; %s" % (exc, _restart_after_failed_stop(signer, run, source))
+        ) from None
     if overridden:
         # Printed only once the stop held (review 646208e7.2): a refused or failed stop never reads as a stopped signer.
         print(
             "%s is protected and was stopped under the operator answer %s" % (signer, asked),
             file=sys.stderr,
         )
+
+
+def _restart_after_failed_stop(signer: str, run: Runner, env: typing.Mapping[str, str]) -> str:
+    """Start `signer` again after a stop that failed past its delete, and say whether it holds its private key once more. Never raises: it runs on the way out of a failure."""
+    try:
+        start_signer(signer, run=run, env=env)
+        held = PRIVATE_KEY in secret_names(signer, run=run)
+    except proof.LAB_ERRORS as exc:
+        return "the restart failed (%s: %s); run deploy_signer --target %s" % (
+            type(exc).__name__,
+            exc,
+            signer.removeprefix("signer-"),
+        )
+    if held:
+        return "%s was restarted and holds %s again" % (signer, PRIVATE_KEY)
+    return "%s was restarted but lists no %s; run deploy_signer --target %s" % (
+        signer,
+        PRIVATE_KEY,
+        signer.removeprefix("signer-"),
+    )
 
 
 def start_signer(
@@ -971,8 +1012,8 @@ def cut_region(
     env: typing.Mapping[str, str] | None = None,
     protected: typing.Callable[[], typing.Sequence[bench_production.Protected]] | None = None,
 ) -> None:
-    """Bench only: stop the region's bench signer, under `stop_signer`'s refusals and its `asked` override. Its control database is not cut (see the module docstring)."""
-    stop_signer(_bench_signer(region), asked=asked, run=run, env=env, protected=protected)
+    """Bench only: stop the region's bench signer, under `stop_signer`'s refusals; the `asked` override never admits a cut of a protected signer (`CUT_REFUSAL`). Its control database is not cut (see the module docstring)."""
+    stop_signer(_bench_signer(region), asked=asked, run=run, env=env, protected=protected, cut=True)
 
 
 def restore_region(

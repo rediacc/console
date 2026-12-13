@@ -7,18 +7,24 @@ Bench signs with the production key, and once a production machine backs up thro
   3. `refuse_ids` -- the drills' cleanup refuses to delete rows of a declared subscription and deletes nothing.
   4. `signer_stop_refusal` -- the enterprise proofs' signer stop and region cut (`rediacc_ci.deploy.deploy_signer.stop_signer`, reached by `enterprise proof signer --bench` and `region-loss --bench`) refuse a bench signer while the file declares anything for its region (`signer-bench-<region>`), and while it declares nothing at all (the unarmed guard fails closed, as for reset_bench), before any secret is deleted.
 
+THE ONE OVERRIDE (operator ruling ASKED:2026-12-13T08:02Z: the bench signer drills may stop signer-bench-eu briefly, between hostinger's scheduled backups, restarted at once). A declared-subscription refusal of a signer STOP is lifted only by an operator answer `ASKED:<YYYY-MM-DDTHH:MM>Z` (the flag `--protected-stop-asked`, or `STOP_ASKED_ENV` from the proof cycle) that `rediacc_ci.deploy.deploy_signer.stop_refusal` admits: the minute proven against this session's transcript, `asked_age_refusal` (no older than `STOP_ASKED_MAX_AGE_S`, not in the future), and `backup_window_refusal` (each declared machine of the signer's region read through `read_backup_timers`, with no backup running and no backup timer inside the `STOP_BUDGET_S` stop window, `drills.backup_window`'s own lead and tail around it; a read that fails refuses). It never lifts an empty or unreadable declaration, a region cut (`cut_region`), or a production signer.
+
 Each entry names the `region` of the bench that holds it (`eu`, `us`, `asia`), and a refusal covers only that region: a us wipe is not stopped by an eu subscription. A refusal asked without a region (a drill's `refuse_ids`) covers every entry. There is no override flag. A file that cannot be read or parsed, or an entry without a UUID `subscription_id`, is a refusal too: the guard fails closed. `target_refusal` is reset_bench's third check, also before any credential: the database and buckets the region's bench config names must be bench-named and bound by no production region config (`workers/account/wrangler.<region>.toml`).
 """
 
 from __future__ import annotations
 
+import datetime
 import json
 import re
+import subprocess
+import time
 import tomllib
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from rediacc_ci import paths
+from rediacc_ci.drills import backup_window, lib
 
 if TYPE_CHECKING:
     import pathlib
@@ -38,6 +44,19 @@ MANIFEST_QUERY = (
 # The word every name a wipe touches carries, and the production account configs whose bindings it must not share.
 BENCH_MARK = "bench"
 PRODUCTION_CONFIG = "workers/account/wrangler.%s.toml"
+
+# The operator override of a declared signer-stop refusal (see the module docstring). The environment name is the one `rediacc_ci.enterprise.proof` reads and `proof_cycle --protected-stop-asked` sets.
+STOP_ASKED_ENV = "ENTERPRISE_PROOF_PROTECTED_STOP_ASKED"
+STOP_ASKED_RE = re.compile(r"ASKED:(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})Z\Z")
+# An answer older than this admits nothing: a ruling is for the drills of the day it was given.
+STOP_ASKED_MAX_AGE_S = 24 * 60 * 60
+# The clock skew an answer minute may sit ahead of this host's clock.
+STOP_ASKED_SKEW_S = 5 * 60
+# The longest a stop admitted under the override may last: the proofs' stop, settle and two settled restarts fit inside it (pinned against `enterprise.proof.SETTLE_S` by the tests). The backup window is judged over this whole span.
+STOP_BUDGET_S = 10 * 60
+# The bench config that reaches a declared machine (`eu-bench` holds hostinger).
+BENCH_CONFIG = "%s-bench"
+TIMER_READ_TIMEOUT_S = 180
 
 
 class ProductionRefusalError(Exception):
@@ -226,3 +245,107 @@ def refuse_ids(
             "refusing to delete rows of a declared production subscription (%s): %s"
             % (CONFIG_REL, _describe(hit))
         )
+
+
+def clock() -> float:
+    """The host clock an operator answer's age is judged by; a seam for the tests."""
+    return time.time()
+
+
+def asked_age_refusal(asked: str, now: float) -> str | None:
+    """Why the operator answer `asked` is too old or malformed to admit a stop at epoch `now`, or None: its minute must parse, be at most `STOP_ASKED_MAX_AGE_S` old and no more than `STOP_ASKED_SKEW_S` ahead."""
+    m = STOP_ASKED_RE.fullmatch(asked or "")
+    at = None
+    if m:
+        try:
+            at = datetime.datetime.strptime(m.group(1), "%Y-%m-%dT%H:%M").replace(
+                tzinfo=datetime.UTC
+            )
+        except ValueError:
+            at = None
+    if at is None:
+        return "the override %r is not an operator answer ASKED:<YYYY-MM-DDTHH:MM>Z" % (asked,)
+    age = now - at.timestamp()
+    if age > STOP_ASKED_MAX_AGE_S:
+        return (
+            "the override %s is %d h old; an answer admits a stop for %d h only, so ask again"
+            % (
+                asked,
+                age // 3600,
+                STOP_ASKED_MAX_AGE_S // 3600,
+            )
+        )
+    if age < -STOP_ASKED_SKEW_S:
+        return "the override %s lies in the future of this host's clock" % asked
+    return None
+
+
+def read_backup_timers(region: str, machine: str) -> tuple[int, str]:
+    """(rc, stdout) of `drills.backup_window.timers_script` run on `machine` through `./rdc.sh --config <region>-bench term connect`; a timeout or a missing program is a non-zero rc. The timer schedule is the point of the read and no rdc command reports it, so it names itself to the CLI's dedicated-wrapper guard."""
+    command = backup_window.timers_script()
+    argv = [
+        *lib.raw_read_argv(command),
+        "./rdc.sh",
+        "--config",
+        BENCH_CONFIG % region,
+        "term",
+        "connect",
+        machine,
+        "-c",
+        command,
+    ]
+    try:
+        proc = subprocess.run(
+            argv,
+            cwd=str(paths.repo_root()),
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            timeout=TIMER_READ_TIMEOUT_S,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return 127, str(exc)
+    return proc.returncode, proc.stdout or ""
+
+
+def backup_window_refusal(
+    signer: str,
+    entries: Sequence[Protected],
+    read: Callable[[str, str], tuple[int, str]] | None = None,
+) -> str | None:
+    """Why the backup schedule of the machines declared in `signer`'s region forbids a `STOP_BUDGET_S` stop now, or None when each is clear: no backup running, and no backup timer within `backup_window`'s lead before or tail after any moment of the stop. A machine that cannot be read, a read with no timer listed, and an entry naming no machine all refuse (an unchecked window is not a clear one)."""
+    region = signer.removeprefix(SIGNER_PREFIX)
+    held = for_region(entries, region) if signer.startswith(SIGNER_PREFIX) else []
+    if not held:
+        return (
+            "the override admits only a bench signer whose region holds a declared subscription, not %s"
+            % signer
+        )
+    machines = sorted({e.machine for e in held})
+    if "" in machines:
+        return (
+            "a declared subscription of %s names no machine, so its backup schedule cannot be read"
+            % region
+        )
+    reader = read or read_backup_timers
+    problems = []
+    for machine in machines:
+        rc, out = reader(region, machine)
+        if rc != 0:
+            problems.append(
+                "%s: the timer read failed (rc=%d), so the window is unchecked" % (machine, rc)
+            )
+            continue
+        clear, why = backup_window.window_verdict(
+            out, run_s=STOP_BUDGET_S, require_timer=True, check_running=True
+        )
+        if not clear:
+            problems.append("%s: %s" % (machine, why))
+    if not problems:
+        return None
+    return "a %d min stop of %s is not clear of the scheduled backups: %s" % (
+        STOP_BUDGET_S // 60,
+        signer,
+        "; ".join(problems),
+    )

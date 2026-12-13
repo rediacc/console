@@ -1,0 +1,169 @@
+"""`deploy_signer.stop_refusal`, `stop_signer` and `cut_region` under the operator override of a declared bench signer (operator ruling ASKED:2026-12-13T08:02Z): fresh, proven, clear of the scheduled backups, a stop and never a cut, and a stop that fails restarts."""
+
+from __future__ import annotations
+
+import datetime as dt
+import json
+
+import pytest
+
+from rediacc_ci.deploy import deploy_signer as ds
+from rediacc_ci.enterprise import proof
+from rediacc_ci.ops import bench_production as bp
+
+ASKED = "ASKED:2026-12-13T08:02Z"
+KEYS = {
+    "CLOUDFLARE_API_TOKEN": "t",
+    "ACCOUNT_ED25519_PRIVATE_KEY": "k",
+    "ACCOUNT_ED25519_PUBLIC_KEY": "p",
+}
+SUB = "11111111-2222-4333-8444-555555555555"
+
+
+def here():
+    return [bp.Protected(SUB, "hostinger", "production licences", "eu")]
+
+
+def elsewhere():
+    return [bp.Protected(SUB, "hostinger", "production licences", "us")]
+
+
+def at(day: int, h: int, m: int = 0) -> float:
+    return dt.datetime(2026, 12, day, h, m, tzinfo=dt.UTC).timestamp()
+
+
+def table(now: float) -> str:
+    return (
+        "NEXT                        LEFT  LAST                        PASSED  UNIT                             ACTIVATES\n"
+        "Mon 2026-12-14 02:00:00 UTC 17h   Sun 2026-12-13 02:00:00 UTC 7h ago  rediacc-backup-nightly.timer     rediacc-backup-nightly.service\n"
+        f"\n1 timers listed.\nNOW={int(now)}\nRUNNING-BEGIN\nRUNNING-END\n"
+    )
+
+
+class FakeRun:
+    """Wrangler: `secret list` answers `listed`, every other call exits `rc`."""
+
+    def __init__(self, rc: int = 0, listed: tuple[str, ...] = ("ACCOUNT_ED25519_PUBLIC_KEY",)):
+        self.calls: list[list[str]] = []
+        self.rc, self.listed = rc, listed
+
+    def __call__(self, argv, _cwd, _stdin):
+        self.calls.append(list(argv))
+        if "list" in argv:
+            return ds.Result(0, json.dumps([{"name": n} for n in self.listed]), "")
+        return ds.Result(self.rc, "", "")
+
+    def deletes(self) -> int:
+        return len([c for c in self.calls if "delete" in c])
+
+
+@pytest.fixture(autouse=True)
+def _world(monkeypatch, tmp_path):
+    """09:00Z on the ruling's day, hostinger's nightly at 02:00Z, and this session's transcript holding the answer."""
+    monkeypatch.setattr(ds.wrangler, "require", lambda _cwd, _env=None: list(ds.wrangler.ARGV))
+    monkeypatch.setattr(bp, "clock", lambda: at(13, 9))
+    monkeypatch.setattr(bp, "read_backup_timers", lambda _r, _m: (0, table(at(13, 9))))
+    ask = {
+        "timestamp": "2026-12-13T08:00:00.000Z",
+        "message": {"content": [{"type": "tool_use", "name": "AskUserQuestion", "id": "toolu_q"}]},
+    }
+    answer = {
+        "timestamp": "2026-12-13T08:02:10.000Z",
+        "message": {"content": [{"type": "tool_result", "tool_use_id": "toolu_q"}]},
+    }
+    path = tmp_path / "session.jsonl"
+    path.write_text("".join(json.dumps(r) + "\n" for r in (ask, answer)), encoding="utf-8")
+    monkeypatch.setattr(proof, "session_transcript", lambda: str(path))
+
+
+def test_no_override_is_refused():
+    run = FakeRun()
+    assert "not stopped or cut" in ds.stop_refusal("signer-bench-eu", protected=here)
+    with pytest.raises(proof.LabError, match="not stopped or cut"):
+        ds.stop_signer("signer-bench-eu", run=run, env=KEYS, protected=here)
+    assert run.calls == []
+
+
+def test_a_valid_override_clear_of_the_backups_is_admitted():
+    run = FakeRun()
+    assert ds.stop_refusal("signer-bench-eu", asked=ASKED, protected=here) == ""
+    ds.stop_signer("signer-bench-eu", asked=ASKED, run=run, env=KEYS, protected=here)
+    assert run.deletes() == 1
+
+
+def test_a_stale_override_is_refused(monkeypatch):
+    monkeypatch.setattr(bp, "clock", lambda: at(14, 9))
+    monkeypatch.setattr(bp, "read_backup_timers", lambda _r, _m: (0, table(at(14, 9))))
+    run = FakeRun()
+    reason = ds.stop_refusal("signer-bench-eu", asked=ASKED, protected=here)
+    assert "ask again" in reason
+    assert ".ci/config/bench-production.json" in reason
+    with pytest.raises(proof.LabError, match="ask again"):
+        ds.stop_signer("signer-bench-eu", asked=ASKED, run=run, env=KEYS, protected=here)
+    assert run.calls == []
+
+
+def test_a_backup_inside_the_stop_window_is_refused(monkeypatch):
+    # the machine's own clock reads 01:55Z: the 02:00Z nightly falls inside the stop
+    monkeypatch.setattr(bp, "read_backup_timers", lambda _r, _m: (0, table(at(14, 1, 55))))
+    run = FakeRun()
+    reason = ds.stop_refusal("signer-bench-eu", asked=ASKED, protected=here)
+    assert "scheduled backups" in reason
+    assert "hostinger" in reason
+    with pytest.raises(proof.LabError, match="scheduled backups"):
+        ds.stop_signer("signer-bench-eu", asked=ASKED, run=run, env=KEYS, protected=here)
+    assert run.calls == []
+
+
+def test_an_unreadable_schedule_is_refused(monkeypatch):
+    monkeypatch.setattr(bp, "read_backup_timers", lambda _r, _m: (255, ""))
+    assert "unchecked" in ds.stop_refusal("signer-bench-eu", asked=ASKED, protected=here)
+
+
+def test_the_override_never_admits_a_region_cut():
+    run = FakeRun()
+    with pytest.raises(proof.LabError, match="never a region cut"):
+        ds.cut_region("eu", asked=ASKED, run=run, env=KEYS, protected=here)
+    assert run.calls == []
+    # control: the same answer admits the stop
+    ds.stop_signer("signer-bench-eu", asked=ASKED, run=run, env=KEYS, protected=here)
+    assert run.deletes() == 1
+
+
+def test_a_cut_of_an_unprotected_region_needs_no_override():
+    run = FakeRun()
+    ds.cut_region("eu", run=run, env=KEYS, protected=elsewhere)
+    assert run.deletes() == 1
+
+
+@pytest.mark.parametrize(
+    ("rc", "listed", "said"),
+    [
+        (1, ("ACCOUNT_ED25519_PUBLIC_KEY",), "exited 1"),
+        (0, (ds.PRIVATE_KEY,), "still holds"),
+    ],
+)
+def test_a_stop_that_raises_still_restarts(monkeypatch, rc, listed, said):
+    started: list[str] = []
+    monkeypatch.setattr(ds, "start_signer", lambda signer, **_kw: started.append(signer))
+    run = FakeRun(rc=rc, listed=listed)
+    with pytest.raises(proof.LabError, match=said) as err:
+        ds.stop_signer("signer-bench-eu", asked=ASKED, run=run, env=KEYS, protected=here)
+    assert started == ["signer-bench-eu"]
+    assert "restarted" in str(err.value)
+
+
+def test_a_restart_that_fails_names_the_redeploy(monkeypatch):
+    def broken(_signer, **_kw):
+        raise proof.LabError("deploy refused")
+
+    monkeypatch.setattr(ds, "start_signer", broken)
+    with pytest.raises(proof.LabError, match="deploy_signer --target bench-eu"):
+        ds.stop_signer("signer-bench-eu", asked=ASKED, run=FakeRun(rc=1), env=KEYS, protected=here)
+
+
+def test_a_stop_that_holds_does_not_restart(monkeypatch):
+    started: list[str] = []
+    monkeypatch.setattr(ds, "start_signer", lambda signer, **_kw: started.append(signer))
+    ds.stop_signer("signer-bench-eu", asked=ASKED, run=FakeRun(), env=KEYS, protected=here)
+    assert started == []

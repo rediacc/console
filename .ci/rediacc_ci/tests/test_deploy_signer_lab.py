@@ -28,6 +28,19 @@ def _no_session_transcript(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _clear_of_backups_on_the_answer_day(monkeypatch):
+    """The override's age and backup-window checks (operator ruling ASKED:2026-12-13T08:02Z) read a clock of 2026-12-08T14:00Z, half an hour after `ASKED`, and a machine schedule clear of every backup; `test_deploy_signer_stop_override.py` drives both refusals."""
+    now = 1796738400  # 2026-12-08T14:00:00Z
+    monkeypatch.setattr(bench_production, "clock", lambda: float(now))
+    table = (
+        "NEXT                        LEFT  LAST                        PASSED  UNIT                             ACTIVATES\n"
+        "Wed 2026-12-09 02:00:00 UTC 12h   Tue 2026-12-08 02:00:00 UTC 12h ago rediacc-backup-nightly.timer     rediacc-backup-nightly.service\n"
+        "\n1 timers listed.\nNOW=%d\nRUNNING-BEGIN\nRUNNING-END\n" % now
+    )
+    monkeypatch.setattr(bench_production, "read_backup_timers", lambda _r, _m: (0, table))
+
+
+@pytest.fixture(autouse=True)
 def _nothing_declared(monkeypatch):
     """The live `.ci/config/bench-production.json` decides nothing here; a test that needs a declaration passes one. The default read returns one entry held by a region no signer is named for, because an EMPTY declaration refuses every stop (review 856c142a.1)."""
     monkeypatch.setattr(
@@ -458,10 +471,12 @@ def test_a_protected_bench_signer_is_admitted_with_a_proven_operator_answer(
     assert ds.stop_refusal(signer, asked=ASKED, protected=here) == ""
     run = FakeRun(json.dumps([{"name": "ACCOUNT_ED25519_PUBLIC_KEY"}]))
     ds.stop_signer(signer, asked=ASKED, run=run, env=KEYS, protected=here)
-    ds.cut_region(region, asked=ASKED, run=run, env=KEYS, protected=here)
-    assert len([c for c in run.calls if "delete" in c]) == 2
+    # the answer lifts the stop, never the region cut (operator ruling ASKED:2026-12-13T08:02Z)
+    with pytest.raises(proof.LabError, match="never a region cut"):
+        ds.cut_region(region, asked=ASKED, run=run, env=KEYS, protected=here)
+    assert len([c for c in run.calls if "delete" in c]) == 1
     err = capsys.readouterr().err
-    assert err.count(ASKED) == 2, err
+    assert err.count(ASKED) == 1, err
     assert signer in err
     # control: an unprotected bench signer prints no override line
     clear = _protected_in("us" if region != "us" else "eu")
@@ -483,7 +498,7 @@ def test_the_operator_answer_line_is_printed_only_after_the_stop_held(
         ds.stop_signer("signer-bench-eu", asked=ASKED, run=FakeRun(rc=1), env=KEYS, protected=here)
     still = FakeRun(json.dumps([{"name": ds.PRIVATE_KEY}]))
     with pytest.raises(proof.LabError, match="still holds"):
-        ds.cut_region("eu", asked=ASKED, run=still, env=KEYS, protected=here)
+        ds.stop_signer("signer-bench-eu", asked=ASKED, run=still, env=KEYS, protected=here)
     assert ASKED not in capsys.readouterr().err
     # control: a stop that holds prints the line
     held = FakeRun(json.dumps([{"name": "ACCOUNT_ED25519_PUBLIC_KEY"}]))
@@ -505,7 +520,7 @@ def test_a_well_formed_minute_no_operator_answer_proves_does_not_admit(
     run = FakeRun()
     with pytest.raises(proof.LabError, match="not proven"):
         ds.stop_signer("signer-bench-eu", asked=ASKED, run=run, env=KEYS, protected=here)
-    with pytest.raises(proof.LabError, match="not proven"):
+    with pytest.raises(proof.LabError, match="never a region cut"):
         ds.cut_region("eu", asked=ASKED, run=run, env=KEYS, protected=here)
     assert run.calls == []
 
