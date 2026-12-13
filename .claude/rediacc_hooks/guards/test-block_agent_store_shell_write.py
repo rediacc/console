@@ -476,6 +476,11 @@ WORLD_CASES = [
         True,
     ),
     (
+        "a spaced agent path object with a literal plans component past the bound (review 0f000416.1)",
+        "python3 - <<'EOF'\nimport gzip, pathlib, sys\ns = 'a/'\ns = 'b/'\ns = 'c/'\ns = 'd/'\ns = 'e/'\nroot = pathlib.Path('r')\n(root / s / 'agent' / 'plans' / 'x.md').write_text('x')\nEOF",
+        False,
+    ),
+    (
         "an agent directory and a literal non-store name joined to an unread part past the bound (review 62df89fc.1)",
         "python3 - <<'EOF'\nimport gzip, pathlib, sys\ns = 'a/'\ns = 'b/'\ns = 'c/'\ns = 'd/'\ns = 'e/'\nd = sys.argv[1]\nopen(s + 'agent/plans' + d, 'a')\nEOF",
         True,

@@ -242,7 +242,7 @@ _NOT_STORE_DIR = r"(?!(?:reggate|worklist|ledgers)(?![\w.-]))"
 _STORE_PIECE = re.compile(
     r"(?<![\w.-])agent(?![\w.-])(?![\"']?\s*/(?:\s*[\"'])?"
     + _NOT_STORE_DIR
-    + r"[\w.-]+[\"']?\s*/(?:\s*[\"'])?[\w.-])"
+    + r"[\w.-]+[\"']?\s*/\s*[\"']?[\w.-])"
     r"|(?<![\w.-])(?:reggate|worklist|ledgers)(?![\w.-])"
 )
 # The `agent` component followed, across a literal separator only (`/`, or a closing quote, a `/` or `,` and an opening quote), by a literal component that names no store, is not `.` or `..`, and ends there (`agent/plans/`, `'agent' / 'plans' /`): whatever the cut fold dropped, that path lies under agent/plans, not under a store (#83e95e93: the HEAD test-block_plan_concurrency.py writes `proj / "agent" / "plans" / ...` and was refused).
