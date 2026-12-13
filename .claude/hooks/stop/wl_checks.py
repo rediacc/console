@@ -3424,11 +3424,31 @@ def lease_authors(items, lease_ids, session_id):
     out = {}
     for lease_id, recs in hits.items():
         recs.sort(key=lambda r: str(r.get("lease_at") or r.get("upd") or ""))
-        out[lease_id] = next(
-            ((_resume_agent_of(r), r["id"]) for r in reversed(recs) if _resume_agent_of(r)),
-            ("", recs[-1]["id"]),
+        # A report fold names the agent that reported the lease; it wins over the item's own worker, since a fold can land on another writer's item (2026-12-13: lease d778be9d-1457 of agent a8065697e3f71d7fb was folded into a65add120fbc27a64's item, and the resume went to the wrong writer).
+        folded = next((a for r in reversed(recs) for a in _folded_authors(r, lease_id)), "")
+        out[lease_id] = (
+            (folded, recs[-1]["id"])
+            if folded
+            else next(
+                ((_resume_agent_of(r), r["id"]) for r in reversed(recs) if _resume_agent_of(r)),
+                ("", recs[-1]["id"]),
+            )
         )
     return out
+
+
+RESUME_FOLD_RE = re.compile(
+    r"report fold: agent ([A-Za-z0-9][A-Za-z0-9_-]*) \| leases=([A-Za-z0-9_,.-]+)"
+)
+
+
+def _folded_authors(rec, lease_id):
+    """The agents a report fold in `rec`'s last note names for `lease_id` (`report fold: agent <id> | leases=<a>,<b>`)."""
+    return [
+        m.group(1)
+        for m in RESUME_FOLD_RE.finditer(str(rec.get("lastnote") or ""))
+        if lease_id in m.group(2).split(",")
+    ]
 
 
 def standing_review_writer(items, session_id, own_agents):

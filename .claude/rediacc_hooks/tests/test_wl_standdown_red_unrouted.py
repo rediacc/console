@@ -250,3 +250,17 @@ def test_control_the_same_deferral_without_a_hold_is_routed(tmp_path, monkeypatc
     event = {"cwd": str(root), "transcript_path": ""}
     rows = K.resume_author_stop_rows(event, SESSION, root, [WRITER_ITEM])
     assert [r["subject"] for r in rows] == ["lease:%s" % LEASE], rows
+
+
+def test_a_report_fold_names_the_author_over_the_items_own_worker() -> None:
+    """Lease d778be9d-1457's report was folded into another writer's item; the resume went to that item's worker (2026-12-13)."""
+    other = "a65add120fbc27a6"
+    item = dict(
+        _item("shape seed writer agent %s (d778be9d)" % other, [other]),
+        lastnote="report fold: agent %s | leases=%s | sha:abc" % (AUTHOR, LEASE),
+    )
+    assert K.lease_authors([item], [LEASE], SESSION)[LEASE][0] == AUTHOR
+
+
+def test_control_without_a_fold_the_items_worker_stays_the_author() -> None:
+    assert K.lease_authors([WRITER_ITEM], [LEASE], SESSION)[LEASE][0] == AUTHOR
