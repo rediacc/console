@@ -1994,3 +1994,10 @@ def test_a_step_the_bench_production_guard_refused_is_held_and_names_the_guard()
 def test_control_a_signer_step_failing_for_another_reason_stays_failed(out: str) -> None:
     got = LP._step_refusal(cast("Any", None), SIGNER_STEP, None, LP.Result(1, out, ""))
     assert got == (R.FAILED, LP.CODE_FAILED, "step signer exited 1")
+
+
+def test_a_regional_www_run_is_refused_for_want_of_a_regional_deploy(bed: Bed) -> None:
+    """Review d3acc6f4.1: cache_for gave bench-www-cache the default region's record for a `--region` run, so a regional www-smoke row could be VERIFIED against the eu www-bench deploy."""
+    with pytest.raises(LP.RequestError, match="no per-region deploy"):
+        bed.record(bed.request("www-smoke", region="us"))
+    assert bed.fake.calls == []

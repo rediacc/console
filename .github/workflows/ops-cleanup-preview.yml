@@ -95,7 +95,10 @@ jobs:
       - name: Select the preview account
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ env.BWS_CLOUDFLARE_ACCOUNT_ID }}
-        run: echo "PREVIEW_CLOUDFLARE_ACCOUNT_ID=$(PYTHONPATH=.ci python3 -m rediacc_ci.deploy.preview_host account-id --preview-only)" >> "$GITHUB_ENV"
+        # The id is read into a variable first: `echo "...$(cmd)"` exits 0 whatever `cmd` did, so the refusal would pass the step and leave the id empty.
+        run: |
+          account_id="$(PYTHONPATH=.ci python3 -m rediacc_ci.deploy.preview_host account-id --preview-only)"
+          echo "PREVIEW_CLOUDFLARE_ACCOUNT_ID=${account_id}" >> "$GITHUB_ENV"
 
       # Legacy sweep: no deploy publishes a Pages branch any more (previews are the `pv-` Workers below), so
       # this only clears Pages deployments left under the old `pr-<n>` branch name (PLAN-preview-signer N2).

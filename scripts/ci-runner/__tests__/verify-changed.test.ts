@@ -95,8 +95,8 @@ check(
   planSteps([GATE_CFG], (p) => p === GATE_CFG).length === 0,
 );
 check(
-  "control: a deleted config plans no gate",
-  planSteps([GATE_CFG], () => false, readers).length === 0,
+  "a deleted config plans the gate that reads it (8ad4bc29.2)",
+  planSteps([GATE_CFG], () => false, readers).length === 1,
 );
 check(
   "control: a file outside .ci/config never maps to a gate",

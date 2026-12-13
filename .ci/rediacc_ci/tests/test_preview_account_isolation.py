@@ -221,6 +221,13 @@ def test_the_cleanup_sweep_refuses_the_main_account_fallback(monkeypatch, capsys
     assert "refusing the main-account fallback" in out.err
     for step in _select_steps(CLEANUP):
         assert "account-id --preview-only" in step["run"]
+        # Review ef6a3f91.1: the refusal's exit code must reach the step, so the call is an assignment, never a substitution inside `echo`.
+        assert not re.search(r"echo[^\n]*\$\(", step["run"]), "the refusal is swallowed by echo"
+        assert re.search(
+            r'^account_id="\$\(.*preview_host account-id --preview-only\)"$',
+            step["run"],
+            re.MULTILINE,
+        )
 
 
 def test_no_workflow_comment_claims_the_unset_subdomain_fails() -> None:

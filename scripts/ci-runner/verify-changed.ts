@@ -246,7 +246,8 @@ export function planSteps(
   let anyAccountLocale = false;
   for (const file of [...changed].sort((a, b) => a.localeCompare(b))) {
     if (file.endsWith('.py')) anyPy = true;
-    if (file.startsWith(GATE_CONFIG_PREFIX) && exists(file))
+    // A deleted config maps too: the gate that reads it fails on the missing file, which is the check (review 8ad4bc29.2).
+    if (file.startsWith(GATE_CONFIG_PREFIX))
       for (const run of readers.get(file) ?? []) gates.add(run);
     if (ACCOUNT_LOCALE_RE.test(file)) anyAccountLocale = true;
     const project = projectOf(file);
