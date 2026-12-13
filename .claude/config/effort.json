@@ -135,7 +135,7 @@
       "block": "on"
     },
     "ladder-investigate": {
-      "block": "on"
+      "block": "none"
     },
     "ladder-gone": {
       "block": "on"
@@ -429,7 +429,7 @@
       "block": "on"
     },
     "scheduled-stale": {
-      "block": "on"
+      "block": "none"
     },
     "scheduled-stale-bug": {
       "block": "on"
@@ -543,5 +543,123 @@
       "block": "on"
     }
   },
-  "tuned": {}
+  "tuned": {
+    "agent-hint": {
+      "direction": "promote",
+      "from": {
+        "block": "none"
+      },
+      "tuned_at": "2026-12-11T16:49:21Z",
+      "review_after": "2026-12-25T16:49:21Z",
+      "evidence": "eo-a8ad83d9"
+    },
+    "deploy-inventory": {
+      "direction": "promote",
+      "from": {
+        "block": "none"
+      },
+      "tuned_at": "2026-12-09T22:40:24Z",
+      "review_after": "2026-12-23T22:40:24Z",
+      "evidence": "eo-930792fd, eo-1fea3d9c"
+    },
+    "lessons-weekly": {
+      "direction": "promote",
+      "from": {
+        "block": "none"
+      },
+      "tuned_at": "2026-12-09T22:40:24Z",
+      "review_after": "2026-12-23T22:40:24Z",
+      "evidence": "eo-2d19589e"
+    },
+    "orphans": {
+      "direction": "promote",
+      "from": {
+        "block": "none"
+      },
+      "tuned_at": "2026-12-11T16:49:21Z",
+      "review_after": "2026-12-25T16:49:21Z",
+      "evidence": "eo-c431cd72"
+    },
+    "commit-review-note": {
+      "direction": "promote",
+      "from": {
+        "block": "none"
+      },
+      "tuned_at": "2026-12-10T01:50:48Z",
+      "review_after": "2026-12-24T01:50:48Z",
+      "evidence": "eo-27fd5873, eo-2e490234, eo-c7ba744f"
+    },
+    "handoff": {
+      "direction": "promote",
+      "from": {
+        "block": "none"
+      },
+      "tuned_at": "2026-12-11T16:49:21Z",
+      "review_after": "2026-12-25T16:49:21Z",
+      "evidence": "eo-60bde8dd"
+    },
+    "ladder": {
+      "direction": "promote",
+      "from": {
+        "block": "none"
+      },
+      "tuned_at": "2026-12-10T01:50:48Z",
+      "review_after": "2026-12-24T01:50:48Z",
+      "evidence": "eo-bf47f2c6, eo-ffde54cd"
+    },
+    "plan-pr-open": {
+      "direction": "promote",
+      "from": {
+        "block": "none"
+      },
+      "tuned_at": "2026-12-11T10:43:30Z",
+      "review_after": "2026-12-25T10:43:30Z",
+      "evidence": "eo-baeda8ab, eo-460e7691"
+    },
+    "plan-tasks": {
+      "direction": "promote",
+      "from": {
+        "block": "none"
+      },
+      "tuned_at": "2026-12-11T16:49:21Z",
+      "review_after": "2026-12-25T16:49:21Z",
+      "evidence": "eo-d2772b2c, eo-656f5927"
+    },
+    "commit-review": {
+      "direction": "promote",
+      "from": {
+        "block": "none"
+      },
+      "tuned_at": "2026-12-11T10:43:30Z",
+      "review_after": "2026-12-25T10:43:30Z",
+      "evidence": "eo-ae7cd5c6"
+    },
+    "commit-remind": {
+      "direction": "promote",
+      "from": {
+        "block": "none"
+      },
+      "tuned_at": "2026-12-12T14:27:45Z",
+      "review_after": "2026-12-26T14:27:45Z",
+      "evidence": "eo-147d31a0"
+    },
+    "scheduled-stale": {
+      "direction": "demote",
+      "from": {
+        "block": "on"
+      },
+      "tuned_at": "2026-12-12T19:33:14Z",
+      "review_after": "2026-12-26T19:33:14Z",
+      "evidence": "eo-63ce92d2, eo-007baaa3, eo-526ae878, eo-d291b083, eo-20c076c1, eo-7f767088, eo-2ad20ab3, eo-91fdcc70, eo-2b388224, eo-8ab6e51c, eo-f5d119c2, eo-3e9580e9"
+    },
+    "ladder-investigate": {
+      "direction": "demote",
+      "from": {
+        "block": "on"
+      },
+      "tuned_at": "2026-12-13T06:26:40Z",
+      "review_after": "2026-12-27T06:26:40Z",
+      "evidence": "eo-f7fbebfb, eo-f7fbebfb, eo-f7fbebfb, eo-f7fbebfb, eo-d068089c, eo-29a2f4d0, eo-aa708618, eo-73e52d2a, eo-dc7ee29a, eo-81bba179, eo-81bba179, eo-177ebda8"
+    }
+  }
 }
