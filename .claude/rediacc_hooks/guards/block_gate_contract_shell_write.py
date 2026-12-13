@@ -10,7 +10,7 @@ A LOADED SCRIPT IS A RUN. A Python program that loads a script by a literal path
 
 A TARGET BEHIND A VARIABLE MAY LAND (operator ruling 2026-12-07). `for f in manifest.ts gates.lock.json; do git show :scripts/ci-runner/$f > scripts/ci-runner/$f; done` was allowed, because the walk hands the redirect target as typed and `scripts/ci-runner/$f` is neither file; it overwrote the manifest and corrupted the lock. A target holding an expansion is read by `_write_rules.may_land`: a `for` variable is each word of its list, an assigned one its value, and an unknown one any text, which may name either file when `scripts/` is spelled at a component boundary of the target. `echo > /tmp/$f` passes.
 
-A PATH HANDED TO A FUNCTION OR A SCRIPT IS AN ARGUMENT (#2909ba0e). A command the tables do not list reads as "unread", every word of it a possible landing. A function the same command defines is judged by its body with the call's arguments bound in place of `$1`..`$9`, `$@` and `$*`, a call whose binding this cannot model (`shift`, `${1:-x}`, an argument holding an expansion) refusing on any body write to a positional parameter (review 9776d867.1: `w() { echo x > "$1"; }; w <lock>` was admitted) and a call one such function makes of another judged with its own arguments (review 7f28c55c.1), and a shell script whose text is readable is judged by what that text writes (a landing on either file, a write to a word holding an expansion, a program the walk cannot read); `measure scripts/ci-runner/gates.lock.json` and `bash m.sh <lock>` over a reader pass. An unreadable script, and any other unlisted command, still refuse.
+A PATH HANDED TO A FUNCTION OR A SCRIPT IS AN ARGUMENT (#2909ba0e). A command the tables do not list reads as "unread", every word of it a possible landing. A function the same command defines is judged by its body with the call's arguments bound in place of `$1`..`$9`, `$@` and `$*`, a call whose binding this cannot model (`shift`, `${1:-x}`, an argument holding an expansion) refusing on any body write to a positional parameter (review 9776d867.1: `w() { echo x > "$1"; }; w <lock>` was admitted) and a call one such function makes of another judged with its own arguments (review 7f28c55c.1), and a shell script whose text is readable is judged by what that text writes (a landing on either file, a write to a word holding an expansion, a program the walk cannot read); `measure scripts/ci-runner/gates.lock.json` and `bash m.sh <lock>` over a reader pass. A `strace` run is judged by its `-o` file and the command it traces (#a3948f56), so `strace -o /tmp/t tsx <reader> --lock <lock>` passes and `strace -o <lock> true` refuses. An unreadable script, and any other unlisted command, still refuse.
 
 RESIDUE: a path assembled from parts in non-Python code, and a loader handed a computed path, are not read. check:ci-gate-contract and check:ci-gates-lock still judge the result.
 
@@ -476,12 +476,72 @@ def _function_call_writes(run, cwd, cmd, depth, judging=frozenset()):
     return any(True for _ in _findings(bound, cwd, records, depth + 1, False, False))
 
 
+# strace 6 (#a3948f56): the short options that take a value, and the ones that take none. `-o` (`--output`) is its one file write; every other word from the first operand on is the traced command.
+_STRACE_VALUE = frozenset("abeEIoOpPsSuUX")
+_STRACE_FLAG = frozenset("cCdDfFhikn qrtTvVwxyYzZ".replace(" ", ""))
+
+
+def _strace_run(argv):
+    """`(outputs, command)` for a strace argv, or None when an option is one this does not know or the output is a pipe (`-o '|cmd'`)."""
+    outputs, k = [], 0
+    while k < len(argv) and argv[k].startswith("-") and argv[k] != "-":
+        arg = argv[k]
+        if arg == "--":
+            k += 1
+            break
+        if arg.startswith("--"):
+            key, eq, value = arg[2:].partition("=")
+            if not eq:
+                return None
+            if key == "output":
+                outputs.append(value)
+            k += 1
+            continue
+        at, value = 1, None
+        while at < len(arg) and arg[at] in _STRACE_FLAG:
+            at += 1
+        if at < len(arg):
+            if arg[at] not in _STRACE_VALUE:
+                return None
+            value = arg[at + 1 :] or (argv[k + 1] if k + 1 < len(argv) else None)
+            if value is None:
+                return None
+            k += 1 if arg[at + 1 :] else 2
+            if arg[at] == "o":
+                outputs.append(value)
+            continue
+        k += 1
+    if any(o.startswith(("|", "!")) for o in outputs):
+        return None
+    return outputs, argv[k:]
+
+
+def _traced_only(run, cwd, depth):
+    """Is a strace run a reader: its `-o` file lands on neither registry file and the command it traces writes neither?"""
+    parsed = _strace_run(list(run.argv)) if depth < _LOAD_DEPTH else None
+    if parsed is None:
+        return False
+    outputs, inner = parsed
+    if any(
+        _lands(o, cwd) or _write_rules.may_land(o, run, PROTECTED, lambda p: _lands(p, cwd))
+        for o in outputs
+    ):
+        return False
+    if not inner:
+        return True
+    traced = shlex.join(inner)
+    records = shellscan.write_records(traced, cwd)
+    return not any(True for _ in _findings(traced, cwd, records, depth + 1))
+
+
 def _argument_only(write, cwd, cmd, depth=0):
     """Is an "unread" landing only an argument (#2909ba0e)? The command is a function this command defines whose body, with the call's arguments bound, writes neither file (`_function_call_writes`), or a shell script whose own text is readable and writes nothing a handed path could reach: no landing on either file, no write to a word holding an expansion (`$1`, `$@`), and no program the walk cannot read. A script this hook cannot read stays a write, as does any command the tables do not list."""
     run = write.run
     if run is None:
         return False
     base = run.name.rsplit("/", 1)[-1]
+    if base == "strace" and not _defines_function(base, cmd):
+        return _traced_only(run, cwd, depth)
     if "/" not in run.name and _defines_function(base, cmd):
         return not _function_call_writes(run, cwd, cmd, depth)
     if not (base in shellscan.SHELL_NAMES or "/" in run.name):

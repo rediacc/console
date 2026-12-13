@@ -446,6 +446,22 @@ ARGUMENTS = [
         True,
     ),
     ("an unreadable command handed the lock", here("zzz-unknown " + LOCK), True),
+    # #a3948f56: strace runs the command after its options and writes only its -o file, so a reader traced under it reads the lock.
+    (
+        "strace tracing a reader handed the lock",
+        here("strace -f -o /tmp/st.txt tsx scripts/lib/tree-write-sites.ts --lock " + LOCK),
+        False,
+    ),
+    ("strace tracing cat of the lock", here("strace -e trace=openat cat " + LOCK), False),
+    ("strace writing its trace into the lock", here("strace -o %s true" % LOCK), True),
+    (
+        "strace writing its trace into the lock by --output",
+        here("strace --output=%s true" % LOCK),
+        True,
+    ),
+    ("strace tracing sed -i on the lock", here("strace -f sed -i s/a/b/ " + LOCK), True),
+    ("strace piping its trace to a command", here("strace -o '|sh' cat " + LOCK), True),
+    ("strace with an option it does not know", here("strace -Q x cat " + LOCK), True),
 ]
 
 
