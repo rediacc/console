@@ -73,10 +73,18 @@ def dropped(rows, queued, deferred, held=()):
     ]
 
 
+def _lease_id(raw) -> str:
+    """A queue id as the lease id: an entry enqueued by its tree path (`land --queue /abs/.claude/worktrees/<id>`) names the lease by that path's last part, so a reader keyed on the lease id finds it (2026-12-13: entry 1634 listed d778be9d-1525 by path and its item read as unstaffed)."""
+    text = str(raw).rstrip("/")
+    return text.rsplit("/", 1)[-1] if "/" in text else text
+
+
 def queue_view(common):
     """`(queued ids, {deferred id: entry})` of the land queue under the git common dir `common`."""
     lq = _land_queue()
-    return lq.queued_ids(common), lq.deferred_leases(common)
+    return {_lease_id(i) for i in lq.queued_ids(common)}, {
+        _lease_id(k): v for k, v in lq.deferred_leases(common).items()
+    }
 
 
 def check(got, common):
@@ -95,17 +103,17 @@ HELD_DEFERRAL = "is held for "
 def land_waiting(common):
     """The lease ids the land queue under `common` still attends to: an entry whose batch has not run or still runs while the drainer lives (the same reading as `covered`), or a deferral that is not a hold (`HELD_DEFERRAL`: the lease never lands on purpose). The queue's own readers (`queued_ids`, `_drainer_alive`, `deferred_leases`) decide; a lease that landed, is held never-land or left the queue is not listed, nor a queued one whose drainer is dead, since nothing runs its entry. Raises when the queue cannot be read."""
     lq = _land_queue()
-    out = set(lq.queued_ids(common)) if lq._drainer_alive(common) else set()
+    out = {_lease_id(i) for i in lq.queued_ids(common)} if lq._drainer_alive(common) else set()
     for lease_id, entry in lq.deferred_leases(common).items():
         if not str((entry or {}).get("why") or "").startswith(HELD_DEFERRAL):
-            out.add(lease_id)
+            out.add(_lease_id(lease_id))
     return out
 
 
 def queued_alive(common):
     """The lease ids of the land queue's pending or running entries under `common` while a drainer lives, else the empty set. Deferrals are not queued and never count (unlike `land_waiting`)."""
     lq = _land_queue()
-    return set(lq.queued_ids(common)) if lq._drainer_alive(common) else set()
+    return {_lease_id(i) for i in lq.queued_ids(common)} if lq._drainer_alive(common) else set()
 
 
 def live_entries(common):
@@ -116,7 +124,7 @@ def live_entries(common):
         if entry.get("state") == "done" or "batch_rc" in entry:
             continue
         for lease_id in entry.get("ids") or ():
-            out.setdefault(str(lease_id), (n, entry.get("state") or "pending"))
+            out.setdefault(_lease_id(lease_id), (n, entry.get("state") or "pending"))
     return out, bool(lq._drainer_alive(common))
 
 

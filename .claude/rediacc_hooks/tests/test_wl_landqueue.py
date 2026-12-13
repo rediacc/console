@@ -254,7 +254,6 @@ def _drive_stop(
             lease_repair_trailers=land_queue.lease_repair_trailers,
             open_areas=land_queue.open_areas,
             fold=land_queue.fold,
-            lease_repair_trailers=land_queue.lease_repair_trailers,
             _drainer_alive=lambda _c: alive,
             staged_dirs=land_queue.staged_dirs,
             worktree_land_run=land_queue.worktree_land_run,
@@ -792,3 +791,18 @@ def test_control_a_normal_open_area_read_records_no_doubt(monkeypatch, tmp_path,
     got = _unlanded_blocks(monkeypatch, tmp_path, common, [_row("X-1")])
     assert len(got) == 1
     assert _drive_stop.__dict__["last"].get("doubts", []) == []
+
+
+def test_a_lease_enqueued_by_its_tree_path_reads_as_queued_by_its_id(common):
+    """Entry 1634 listed lease d778be9d-1525 by its tree path; a reader keyed on the id read it as unqueued (2026-12-13)."""
+    land_queue.enqueue(common, ["/x/.claude/worktrees/Q-1"], "me", None, spawn=lambda _c: None)
+    queued, _deferred = LQ.queue_view(common)
+    assert "Q-1" in queued
+    assert LQ.dropped([_row("Q-1")], queued, _deferred) == []
+    entries, _alive = LQ.live_entries(common)
+    assert "Q-1" in entries
+
+
+def test_control_a_plain_lease_id_stays_unchanged():
+    assert LQ._lease_id("d778be9d-1525") == "d778be9d-1525"
+    assert LQ._lease_id("/a/b/agent-x/") == "agent-x"
