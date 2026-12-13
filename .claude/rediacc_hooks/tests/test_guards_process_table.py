@@ -14,6 +14,8 @@ No other guard reads the process table, so only those three guards' cases need t
 THE ASSERTIONS ARE THE DIFFERENTIAL'S OWN, UNCHANGED. Every test below calls the differential's helpers (`python_fields`, `golden_for`, `case_env`, ...) through the module object, never by importing a `test_*` name into this namespace (pytest would collect it a second time here). The two anti-vacuity controls are parametrised per guard in both files: a guard's verdict depends only on its own cases, so splitting the loop by stem changes scheduling and nothing else. `test_the_partition_covers_every_guard` is what proves the two halves together still cover every guard exactly once.
 """
 
+import fcntl
+import importlib
 import os
 import subprocess
 import time
@@ -51,9 +53,26 @@ def test_the_partition_covers_every_guard():
     )
 
 
-def test_a_dead_process_world_is_rebuilt(fixture_work):
-    """A running-script world whose shells died comes back before the next case (#af1d1d05)."""
+def test_a_dead_process_world_is_rebuilt(fixture_work, monkeypatch):
+    """A running-script world whose shells died comes back before the next case (#af1d1d05).
+
+    SLOW TEST #3d3a3a9e: 151.7 s on a loaded machine, against 0.15 s alone. The world's fixed-path flock waits up to 300 s for a peer's pytest run, and that wait is not what this test proves, so it is bounded to 3 s here (the builder itself proceeds after its wait, the same way). The rebuild below is still real: the shells are killed and polled, never slept on.
+    """
     stem = "block_bash_write_to_running_script"
+    table = importlib.import_module("rediacc_hooks.tests.guard_cases." + stem)
+
+    def bounded_lock(world):
+        deadline = time.monotonic() + 3.0
+        fd = os.open(os.path.join(world, ".lock"), os.O_CREAT | os.O_RDWR, 0o600)
+        while time.monotonic() < deadline:
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except OSError:
+                time.sleep(0.05)
+        table._LOCK_FDS.append(fd)
+
+    monkeypatch.setattr(table, "_hold_world_lock", bounded_lock)
     module = guards.load(stem)
     extra = {label: env for label, env, _ in gd.environments(module)}["running"]
     gd.case_env(stem, extra, {}, fixture_work)
