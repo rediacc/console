@@ -22,7 +22,7 @@ Body-Sig: bc20aa616e50e50e
 Anchor: in-diff
 Claim: The new `(?<![A-Za-z])r?glob(?!al)` drops the old substring match on `glob`, so a helper such as `fastglob('**')` or `fileglob(...)` no longer counts as an expander and a bare `**` aimed at a round-log directory is admitted where the previous `glob` alternative refused it.
 Class: security
-Resolution: open
+Resolution: fixed 5e60680a9fbf624f4655bb64554a889f65f4d158 | d778be9d 2026-12-13T09:03:48Z
 
 ### e14f4cd0.2 [medium] .claude/rediacc_hooks/guards/block_roundlog_truncate.py:268
 Anchor: in-diff
