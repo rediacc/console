@@ -306,6 +306,7 @@ describe('CLI contract', () => {
       'repo policy set --egress-shells=bound|exempt',
       'repo pull --strategy=auto|physical|shared',
       'repo push --strategy=auto|physical|shared',
+      'repo secret set --fork=none|placeholder|test-value',
       'repo secret set --mode=env|file',
       'serve --mode=daemon|container',
       'server bundle --arch=amd64|arm64',
