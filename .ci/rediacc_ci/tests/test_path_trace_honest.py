@@ -40,6 +40,8 @@ def _gate(gid: str, run: str, gate_paths: list[str] | None) -> dict[str, object]
 
 def _repo(root: pathlib.Path, lock: list[dict[str, object]]) -> pathlib.Path:
     files = {"a.txt": "a", "b.txt": "b", "tool.sh": "#!/bin/sh\n"}
+    # import-drift (a --quick step) refuses a tree that lists no TypeScript or JavaScript file as VACUOUS, so the fixture carries one.
+    files["filler/mod.ts"] = "export {};\n"
     files.update({f"filler/f{i}.txt": "x" for i in range(20)})
     files[".ci/policy/record-paths.json"] = json.dumps({"version": 1, "records": []}) + "\n"
     files["scripts/ci-runner/gates.lock.json"] = json.dumps(lock, indent=2) + "\n"
@@ -64,9 +66,13 @@ def fixture_repo(tmp_path: pathlib.Path) -> pathlib.Path:
     )
 
 
+# A trace first waits (10 minutes, then fails) for jobs x --max-log-mb + 20 GiB free on the log filesystem. The defaults are sized for the real estate (cpus/4 jobs, 8 GiB each: 68 GiB on a 24-core host), so on a host with less free than that every trace test sat in the wait until the 300 s subprocess timeout. The fixture traces one `cat`, so it asks for one job and a 64 MB log cap: the verdict under test is unchanged, only the disk precondition is sized to the fixture.
+FIXTURE_SIZING = ("--jobs", "1", "--max-log-mb", "64")
+
+
 def _run(root: pathlib.Path, *args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        [str(TSX), str(TOOL), "--root", str(root), *args],
+        [str(TSX), str(TOOL), "--root", str(root), *FIXTURE_SIZING, *args],
         capture_output=True,
         text=True,
         timeout=300,
