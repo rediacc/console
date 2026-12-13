@@ -320,7 +320,7 @@ diagrams.guards = () => {
   return s;
 };
 
-/** Bring your own model: any provider plugs into one socket; the key stays in a vault. */
+/** A customer-chosen model: any provider plugs into one socket; the key stays in a vault. */
 diagrams['byo-model'] = () => {
   let s = '';
   // Three providers (outside cards, grey).

@@ -130,7 +130,7 @@ export interface LiveChatDemoProps {
   captions?: StepCaptions;
   /** The frame index each caption starts at (live-sequence.ts captionOf); the tour's four beats by default. */
   cues?: readonly number[];
-  /** The passkey sheet's line, for example "Use your passkey to approve this one command". */
+  /** The passkey sheet's one line (visual.passkey.sheet in en.json). */
   passkeySheet: string;
   /** Open the tour on the locked config and unlock it with a passkey first, once per page view. */
   unlock?: boolean;
@@ -141,7 +141,7 @@ export interface LiveChatDemoProps {
   passkeyNote: string;
   /** The passkey sheet's tick line, for example "Passkey accepted". */
   passkeyAccepted?: string;
-  /** A small note on a tour's caption line, for example "rdc = the CLI on your servers". */
+  /** A small note on a tour's caption line (visual.nav.rdcTag in en.json). */
   tag?: string;
   /** Per chat id: a subtitle under its first command row, and a summary card its story ends on. */
   notes?: Readonly<Record<string, ChatNotes>>;

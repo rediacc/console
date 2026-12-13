@@ -7,7 +7,7 @@
  * `prefix` leads the line before the step count in a player of several chats: "Chat 1 of 3 · Step 2 of 7 · ..."
  * (F5 review, item 2: "Chat 1 of 3" above seven dots read as seven chats; the dots are the shown chat's steps). One
  * chat reads "Step 2 of 7 · ...". `line` replaces the step count and the caption (the hero's unlock, or the intro
- * line before a chat's first caption). `tag` adds a small note to the line, for example "rdc = the CLI on your servers". `lead` takes the
+ * line before a chat's first caption). `tag` adds a small note to the line, for example visual.nav.rdcTag. `lead` takes the
  * whole line for a chat's intent (IntentCloud.tsx): "Result · <result>" in its last 3 s, "Why · <worry>" where the
  * cloud has no room; label and text are separate strings, so a right-to-left page orders them itself. Under
  * prefers-reduced-motion nothing plays, so the toggle is left out; the steps still work.

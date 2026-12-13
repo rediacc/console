@@ -137,9 +137,8 @@ const BASE_PAGES: Record<string, SolutionPageConfig> = {
     contentKey: 'environmentCloning',
     role: 'copy',
     category: 'dev-env',
-    // The template pilot: the stage, the film, the measured fork, the steps with the timeline, the mechanism and
-    // the comparison folded under them, the related solutions and the free account. The cost calculator, the
-    // benefit cards and the PDF brief left with the long form.
+    // The template pilot: the stage, the film, the measured fork, the steps with the timeline, the mechanism and the comparison folded under them,
+    // the related solutions and the free account. The cost calculator, the benefit cards and the PDF brief left with the long form.
     sections: [
       'hero',
       'video',

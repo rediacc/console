@@ -129,7 +129,7 @@ export function worryOf(
 /**
  * A line that continues a lead into one sentence (F5 review, item 3: "Also when · A new site ..." read as a
  * fragment): "Also useful when" + "a new site is ready and the old one closes." The first letter drops to lower
- * case unless the first word is "I" or an acronym ("AI"); a closing full stop is added when the line has none.
+ * case unless the first word is the first-person pronoun or an acronym ("AI"); a closing full stop is added when the line has none.
  */
 export function continuedLine(text: string): string {
   const trimmed = text.trim();

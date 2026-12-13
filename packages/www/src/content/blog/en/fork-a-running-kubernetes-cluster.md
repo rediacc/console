@@ -74,8 +74,8 @@ Workloads restart on the destination during a migrate cutover. This is not live 
 
 The default consistency is crash-consistent: the same semantics as a power cycle. Application-consistent copies are available when the workload's filesystems are frozen during the copy.
 
-The numbers above come from our KVM test lab. Your hardware and cluster size will change them. The shape of the story holds because the copies are copy-on-write, but measure on your own gear before you promise anything to your own team.
+The numbers above come from our KVM test lab. Other hardware and cluster sizes will change them. The shape of the story holds because the copies are copy-on-write, but each team should measure on its own gear before promising anything.
 
 ## Try it
 
-The full walkthrough, including the object model and the storage layout, lives in the [Kubernetes docs](/en/docs/kubernetes). If you already run Rediacc, update the CLI and start with a namespace fork. It is the same mentality all the way up.
+The full walkthrough, including the object model and the storage layout, lives in the [Kubernetes docs](/en/docs/kubernetes). Teams already running Rediacc can update the CLI and start with a namespace fork. It is the same mentality all the way up.

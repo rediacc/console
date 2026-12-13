@@ -18,7 +18,7 @@ import { APPROVE_SHEET_MS, passkeyBeats } from './passkey-moment';
 export interface PasskeyMomentProps {
   /** The control the pointer presses; without one the pointer stays out and the sheet still shows. */
   target: HTMLElement | null;
-  /** The sheet's one line, for example "Use your passkey to approve this one command". */
+  /** The sheet's one line (visual.passkey.sheet in en.json). */
   sheetText: string;
   /** Runs when the moment ends. */
   onDone?: () => void;
