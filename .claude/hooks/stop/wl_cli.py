@@ -3776,7 +3776,7 @@ MASTER_SET_USAGE = (
 def _master_set_cli(argv):
     """`--master-set <me>`: record this session as the development master (operator ruling R61, wl_master).
 
-    The explicit claim, from any state: no marker, a live master, a stale one, a defective one. It takes the role from a live master too, because the operator decides which session drives the loop and the displaced session reads the new marker in its next peer line. Refused from the landing tree (its session keeps its landing role) and from a tree with no repository, since the marker lives in the common git dir. The session written is the full id the environment names when it names one, so the Stop event's id matches it exactly.
+    The explicit claim, from any state: no marker, a live master, a stale one, a defective one. It takes the role from a live master too, because the operator decides which session drives the loop and the displaced session reads the new marker in its next peer line. Refused from the landing tree (its session keeps its landing role), from a lease tree (a writer is never the master) and from a tree with no repository, since the marker lives in the common git dir. The session written is the full id the environment names when it names one, so the Stop event's id matches it exactly.
     """
     import wl_master
 
@@ -3793,6 +3793,11 @@ def _master_set_cli(argv):
         _die2(
             "--master-set: %s is the landing tree; its session keeps the landing role and the Stop hook "
             "already drives it. The development master is claimed from the main checkout." % tree
+        )
+    if kind == wl_master.LEASE:
+        _die2(
+            "--master-set: %s is a lease tree; a writer's session is never the master. "
+            "The development master is claimed from the main checkout." % tree
         )
     sid = C.resolve_session_id()
     session = sid if sid and C.same_session(sid, me) else me

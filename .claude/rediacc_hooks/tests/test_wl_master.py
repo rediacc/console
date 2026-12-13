@@ -419,3 +419,19 @@ def test_a_start_with_no_repository_is_undecidable_and_runs_the_battery(tmp_path
     assert v.kind == MS.NO_REPO
     assert v.role == MS.MASTER, v
     assert "the full battery runs" in v.why
+
+
+def test_master_set_is_refused_from_a_lease_tree_and_taken_from_the_main_checkout(wl):
+    """Review d7a54c03.2: the refusal text says the development master is claimed from the main checkout, but only the landing tree was refused, so a writer in a lease could write the marker. The control is the same claim from the main checkout, which succeeds."""
+    wl.reg_repo()
+    lease = wl.proj / ".claude" / "worktrees" / "x-1"
+    lease.parent.mkdir(parents=True, exist_ok=True)
+    _git(wl.proj, "worktree", "add", "-q", "--detach", str(lease))
+    env = dict(wl.env)
+    env["CLAUDE_PROJECT_DIR"] = str(lease)
+    got = wl.cli("--master-set", wlfix.ME, env=env)
+    assert got.rc != 0, got.out + got.err
+    assert "lease" in (got.out + got.err)
+    assert not (wl.proj / ".git" / "rediacc-master.json").exists()
+    ok = wl.cli("--master-set", wlfix.ME)
+    assert ok.rc == 0, ok.out + ok.err
