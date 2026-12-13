@@ -111,8 +111,39 @@ def test_dirty_paths_never_collides_with_git_add(repo):
     assert _collisions(repo, lambda: worktree.dirty_paths(repo)) == 0
 
 
+COLLISION_ATTEMPTS = 8
+
+
+def _collisions_eventually(repo, reader, attempts=COLLISION_ATTEMPTS, collide=None):
+    """Total index.lock failures over up to `attempts` batches of adds, stopping at the first batch that collides. One batch of 100 adds beside a plain status is a race that sometimes sees no collision on a loaded machine (a floor run of 1900 tests under xdist did), so the positive control retries; the negative test above still needs zero in its single batch."""
+    collide = collide or _collisions
+    total = 0
+    for _ in range(attempts):
+        total += collide(repo, reader)
+        if total:
+            break
+    return total
+
+
 def test_control_plain_status_still_collides(repo):
-    assert _collisions(repo, lambda: _plain_status(repo)) > 0
+    assert _collisions_eventually(repo, lambda: _plain_status(repo)) > 0
+
+
+def test_control_the_collision_control_retries_a_batch_that_saw_none(repo):
+    """The positive control passes when a later batch collides, and still fails when none of its attempts does."""
+    seen = []
+
+    def third_batch_collides(_repo, _reader):
+        seen.append(1)
+        return 1 if len(seen) == 3 else 0
+
+    assert _collisions_eventually(repo, None, collide=third_batch_collides) == 1
+    assert len(seen) == 3
+    seen.clear()
+    assert (
+        _collisions_eventually(repo, None, attempts=4, collide=lambda *_a: seen.append(1) or 0) == 0
+    )
+    assert len(seen) == 4
 
 
 def test_control_a_read_that_finishes_after_the_adds_is_not_an_overlapping_read(repo):
