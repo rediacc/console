@@ -102,10 +102,11 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
   Owns: private/account/src/routes/action-requests.ts, private/account/web/src/pages/approve/PendingDialog.tsx (new), private/account/web/src/pages/approve/action-api.ts, packages/mobile/src/shell.ts, packages/cli/src/services/approval/qr.ts (new)
   Depends on: PLAN-cli-approval-tap.md#AP3, #AP4.
   Accept: `(cd private/account && npx vitest run tests/integration/action-request-pending.test.ts)` rc 0 and `(cd private/account/web && npx vitest run src/pages/approve)` rc 0.
-- [ ] MA11 [writer] Doorbells (R6): a personal doorbell per user and an admin doorbell per org, each one signed webhook with an HMAC header over body and timestamp, an ids-only payload, one attempt and no retry queue. Rung on raise for the approver, and for admins on waiting devices and expiring passes. Red first: the payload test fails when any command, machine or repository text is present.
+- [x] MA11 [writer] Doorbells (R6): a personal doorbell per user and an admin doorbell per org, each one signed webhook with an HMAC header over body and timestamp, an ids-only payload, one attempt and no retry queue. Rung on raise for the approver, and for admins on waiting devices and expiring passes. Red first: the payload test fails when any command, machine or repository text is present.
   Owns: private/account/src/services/doorbell/** (new), private/account/src/routes/doorbells.ts (new), private/account/drizzle/*_doorbells.sql, private/account/web/src/components/settings/Doorbell.tsx (new)
   Depends on: none.
   Accept: `(cd private/account && npx vitest run tests/integration/doorbell.test.ts)` rc 0.
+    (ticked) 2026-12-13T09:14:07Z by d778be9d: present: doorbells landed (commit:a113470447), doorbell integration test 11 passed rc 0
 
 ### Phase Portal
 

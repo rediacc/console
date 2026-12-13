@@ -607,7 +607,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-local-first-delivery.md` | approved | 117 | 1 | 14 | 26550 |
 | `agent/plans/PLAN-local-load-github-feed.md` | approved | 72 | 7 | 5 | 25441 |
 | `agent/plans/PLAN-localize-cheat-sheet-rendering.md` | compacted | 50 | 0 | 0 | 4436 |
-| `agent/plans/PLAN-machine-access-approvals.md` | approved | 203 | 24 | 5 | 28473 |
+| `agent/plans/PLAN-machine-access-approvals.md` | approved | 204 | 23 | 6 | 28608 |
 | `agent/plans/PLAN-multi-region-bench.md` | approved | 348 | 2 | 21 | 60245 |
 | `agent/plans/PLAN-multicluster-local-suite.md` | proposed | 67 | 1 | 5 | 13023 |
 | `agent/plans/PLAN-native-host-rdc-feedback.md` | approved | 50 | 1 | 8 | 10979 |
